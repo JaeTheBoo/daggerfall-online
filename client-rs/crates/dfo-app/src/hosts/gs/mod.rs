@@ -19,9 +19,6 @@ pub mod pump;
 pub mod swing;
 pub mod told;
 pub mod vitals;
-// shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
-// peers' draw dresses each look with hosts.wear's kits.
-#[allow(dead_code)]
 pub mod wear;
 
 use dfo_audio::clips::{hit_sound_for, ENEMY_HIT_VOLUME};
@@ -110,6 +107,15 @@ pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
         .replace("{skill}", skill)
 }
 
+/// The pools after the server's `harm` rows took `harm` off this player's health (gsFoesHost.js servedRoll's
+/// damage through the dungeon's own door, which floors the health at none).
+// shortcut: foeDamageScaled's scale is 1 (the held foes' damageScale is not carried on the harm row); carry it when
+// the led foe record does.
+pub fn harmed(v: dfo_net::gs_hosts::vitals::Vitals, harm: f64) -> dfo_net::gs_hosts::vitals::Vitals {
+    let dmg = dfo_combat::damage::stock::foe_damage_scaled(false, None, harm);
+    dfo_net::gs_hosts::vitals::Vitals { health: (v.health - dmg).max(0.0), ..v }
+}
+
 /// The game server's display hosts of one page.
 pub struct GsDisplay {
     pub blows: blow::Blows,
@@ -123,6 +129,10 @@ pub struct GsDisplay {
     pub last: GsOut,
     /// The hit sounds' roll.
     seed: u32,
+    /// Each peer's look as the server holds it worn (gsWearHost.js `dressedLook`), by relay id, for the peers' draw.
+    pub dressed: Vec<(String, Value)>,
+    /// The corpse window's asks of this frame (hosts::windows::corpse), read before the bodies' pump.
+    pub asks: Vec<crate::hosts::windows::corpse::CorpseAsk>,
     /// The damage frame's pass (dfo_rulesm served_swings): which reached foes wait for the server's verdict.
     pub served: dfo_rulesm::served_swings::ServedSwings,
     /// The bow's machine, when the hand holds one; the shots loosed, for their numbers; when the draw began.
@@ -143,6 +153,8 @@ impl Default for GsDisplay {
             text: Default::default(),
             last: Default::default(),
             seed: 0,
+            dressed: Vec::new(),
+            asks: Default::default(),
             served: Default::default(),
             machine: dfo_combat::swing::WeaponMachine::new(false, false),
             bow: dfo_combat::swing::WeaponMachine::new(true, false),
@@ -177,6 +189,24 @@ impl GsDisplay {
         for key in pool.keys() {
             if pool.get(key).is_some_and(|f| f.body == BodyWord::Held) && self.bodies.of(key).is_none() {
                 pool.set_body(key, BodyWord::Refused);
+            }
+        }
+        // the corpse window's intents: a held body's window and takes (claimed of the server by the ledger), a
+        // peer's body peeked at once
+        for a in std::mem::take(&mut self.asks) {
+            use crate::hosts::windows::corpse::{BodyRef, CorpseAsk};
+            match a {
+                CorpseAsk::Open(BodyRef::Held(k)) => self.bodies.window(k, true, now, lane.as_deref(), &mut out),
+                CorpseAsk::Close(BodyRef::Held(k)) => self.bodies.window(k, false, now, lane.as_deref(), &mut out),
+                CorpseAsk::Take { body: BodyRef::Held(k), row, n } => {
+                    self.bodies.take(k, row, n, now, lane.as_deref(), &mut out)
+                }
+                CorpseAsk::Open(BodyRef::Peer { from, seq }) => dungeon.bodies.peek_now(&from, seq),
+                // a layout body's presses are the room's (room_loot `door`, read off the same presses); a peer's
+                // body's takes wait on its owner (exteriorFoes.js)
+                CorpseAsk::Open(BodyRef::Layout(_))
+                | CorpseAsk::Close(BodyRef::Layout(_) | BodyRef::Peer { .. })
+                | CorpseAsk::Take { body: BodyRef::Layout(_) | BodyRef::Peer { .. }, .. } => {}
             }
         }
         self.bodies.pump(now, lane.as_deref(), &mut out);
@@ -257,6 +287,22 @@ impl GsDisplay {
             }
             _ => {}
         }
+    }
+
+    /// The peers' looks dressed with the wear host's kits: a peer the server holds a kit for wears its rows in place
+    /// of the look's own items; one with none keeps its look. A peer with no look is not drawn.
+    pub fn dress<'a>(
+        &mut self,
+        peers: impl Iterator<Item = (&'a str, &'a Value)>,
+        kits: &indexmap::IndexMap<String, Vec<Value>>,
+    ) {
+        self.dressed = peers
+            .filter(|(_, look)| look.is_object())
+            .map(|(id, look)| {
+                let worn = kits.get(id).map_or_else(|| look.clone(), |rows| wear::dressed_look(look, rows));
+                (id.to_owned(), worn)
+            })
+            .collect();
     }
 
     /// What the last frame's verdicts play (gsBlowHost.js landServedBlow, landServedShot; gsMaulHost.js verdict), and
@@ -421,6 +467,39 @@ impl GsDisplay {
             GsEvent::Frame(json!({ "t": "calm", "i": 1, "m": 0, "s": 1 })),
             GsEvent::Frame(json!({ "t": "worn", "q": 1, "why": "busy" })),
         ]
+    }
+}
+
+#[cfg(test)]
+mod dress_tests {
+    use super::*;
+
+    #[test]
+    fn a_harm_row_lowers_the_health_to_none_at_most() {
+        let v = dfo_net::gs_hosts::vitals::Vitals {
+            health: 50.0,
+            max_health: 50.0,
+            magicka: 0.0,
+            max_magicka: 0.0,
+            fatigue: 0.0,
+            max_fatigue: 0.0,
+        };
+        assert_eq!(harmed(v, 6.0).health, 44.0);
+        assert_eq!(harmed(v, 80.0).health, 0.0);
+        assert_eq!(harmed(v, 6.0).max_health, 50.0);
+    }
+
+    #[test]
+    fn a_peer_with_a_kit_wears_the_servers_rows() {
+        let mut g = GsDisplay::default();
+        let look = json!({ "items": [{ "equipSlot": 18, "templateIndex": 1 }] });
+        let none = Value::Null;
+        let mut kits = indexmap::IndexMap::new();
+        kits.insert("a".to_owned(), vec![json!({ "equipSlot": 18, "templateIndex": 9 })]);
+        g.dress([("a", &look), ("b", &look), ("c", &none)].into_iter(), &kits);
+        assert_eq!(g.dressed.len(), 2, "no look, no draw");
+        assert_eq!(g.dressed[0].1["items"][0]["templateIndex"], json!(9));
+        assert_eq!(g.dressed[1].1, look);
     }
 }
 

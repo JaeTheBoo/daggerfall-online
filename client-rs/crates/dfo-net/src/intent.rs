@@ -35,6 +35,8 @@ pub struct NetWorld {
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
+    pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
     pub chat: ChatLog,
     /// The hub's social picture: the friends and party panel's and the party HUD's state (`Feed::social`,
@@ -58,6 +60,8 @@ pub struct NetWorld {
     /// out through [`NetWorld::take_account_asks`] and come back through [`NetWorld::heard_account`]; its Staff tab
     /// copies land in [`NetWorld::chat`].
     pub staff: crate::pane_feed::StaffBox,
+    /// The peer menu's and the profile card's rows (ui/inbound_open.rs). // pkg-panels-open
+    pub open: ui::inbound_open::OpenBook, // pkg-panels-open
     /// A signed-in account session stands (`storedSession`): the staff box asks the service only then.
     pub signed_in: bool,
     /// The foes other clients own, as their frames tell them ([`crate::foe_feed`]).
@@ -71,6 +75,9 @@ pub struct NetWorld {
     /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through src/systems/automap/automap.js
     /// mergePartyAutomap), for the live dungeon's record.
     amap: std::collections::BTreeSet<String>,
+    /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
+    /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
+    graves: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -81,6 +88,8 @@ pub struct NetWorld {
     automap_key: Option<String>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
     orders: Vec<String>,
+    /// The account read's data (`readAccount`), as the shop and the Aurum read it.
+    account_read: Option<serde_json::Value>,
     /// The game server's events past the room guard since the last frame ([`NetWorld::heard_gs`]).
     gs: Vec<crate::gs::GsEvent>,
     /// The approved POIs (`src/poi/poiFeed.js`): the game layer runs [`crate::poi_feed::pump`] on it once a frame and
@@ -90,7 +99,43 @@ pub struct NetWorld {
     /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
     /// each answer to `prof.heard`.
     pub prof: crate::prof_ground::ProfGround,
+    /// pkg-worldhosts: the grants the relay signed for my asks (`onGrant`'s `ok` answers' `gr`, src/net/online.js:4103),
+    /// the Colossus proofs heard (`hearMaulProof`, src/net/maulProof.js) and the relay's version word, for the
+    /// combat list's social hosts to drain (src/scenes/grantHost.js, src/scenes/seasonHost.js).
+    pub grants_signed: Vec<serde_json::Value>,
+    pub maul_proofs: Vec<serde_json::Value>,
+    pub relay_v: Option<String>,
+    // pkg-winrows-netrows
+    /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
+    pub win: crate::win_feed::WinFeed,
+    /// pkg-worldhosts: the seats' list and my guild (src/scenes/seatHallHost.js deps), read through the account asks.
+    pub seats: crate::seat_feed::SeatFeed,
+    /// The outdoor scene hosts' relay words since the last frame ([`SCENE3_WORDS`], oldest first): the game layer
+    /// takes them with [`NetWorld::take_scene3_words`] and hands each to its host.
+    scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
+    pub answers: crate::win_answers::WinAnswers,
+    pub acct: crate::ui::inbound_acct::AcctBook, // pkg-panels-acct
+    /// The relay's words the app's scene hosts hear themselves ([`HOST_WORDS`], each with its args), in order, until
+    /// the app drains them once a frame.
+    pub host_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
+    /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
+    host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
 }
+
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
+pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+
+/// How many words are kept for a game layer that has not taken them (a frame never hears this many).
+const SCENE3_WORDS_KEPT: usize = 256;
+
+/// The relay's words handed on to the app's scene hosts as heard: the dungeon room's Delve word (`online.onDelve`),
+/// the hub's Hollow record (`link.onSd`), the realm's hall, fight and receipt words, and a party mate's pose
+/// (`link.onParty`, whose kept kills the quest machine counts).
+pub const HOST_WORDS: [&str; 6] = ["onDelve", "onSd", "onSdHall", "onSdFight", "onSdReceipt", "onParty"];
+/// The words kept for a driver that never drains them: the oldest go first.
+const HOST_WORDS_MAX: usize = 256;
 
 fn axis(plus: bool, minus: bool) -> f64 {
     f64::from(u8::from(plus)) - f64::from(u8::from(minus))
@@ -128,6 +173,11 @@ impl NetWorld {
 
     /// The acts asked since the last call, oldest first: requests for the game layer to put to the server.
     pub fn take_acts(&mut self) -> Vec<Intent> {
+        // noticeWindow.js act: the board read afresh after an act that went well // pkg-panels-open
+        if std::mem::take(&mut self.open.reread) {
+            let read = UiAsk { screen: "notice".into(), verb: "Tab".into(), args: vec!["Notices".into()] };
+            self.acts.push(Intent::Ui(read)); // pkg-panels-open
+        }
         std::mem::take(&mut self.acts)
     }
 
@@ -215,6 +265,11 @@ impl NetWorld {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
 
+    /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
+    pub fn relay_now(&self, wall_ms: f64) -> f64 {
+        self.sky.relay_now(wall_ms)
+    }
+
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
     /// kept on `tab`, and a bubble over somebody else.
     pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {
@@ -225,6 +280,11 @@ impl NetWorld {
 
     /// The player's sheet as the game holds it; the open door and the map's circles stay on it, and each item's
     /// picture is drawn for the player's body ([`crate::item_icons::fill_icons`]).
+    /// The transport mode the motor rides in (`WorldView::transport`).
+    pub fn set_transport(&mut self, mode: &str) {
+        mode.clone_into(&mut self.view.transport);
+    }
+
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
@@ -232,6 +292,12 @@ impl NetWorld {
             crate::item_icons::fill_icons(&mut p);
             p
         });
+    }
+
+    /// The player's sheet, for the windows a press opens on the client's side (a room's person's popup, talk and
+    /// trade staging); None before a character is entered.
+    pub fn player_mut(&mut self) -> Option<&mut Player> {
+        self.player.as_mut()
     }
 
     /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
@@ -282,21 +348,67 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
-        ui::route(ask, &mut self.books)
+        if let Some(r) = self.open.route(ask) {
+            return r; // pkg-panels-open
+        }
+        // pkg-winrows-netrows2: a press sent to the service waits for its answer
+        let route = ui::route(ask, &mut self.books);
+        if let UiRoute::Account(a) = &route {
+            self.answers.sent(&a.path, ask);
+        }
+        route
+    }
+
+    /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.graves)
+    }
+
+    /// The account read's data, once answered.
+    pub fn account_read(&self) -> Option<&serde_json::Value> {
+        self.account_read.as_ref()
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
-        self.staff.take_asks()
+        let mut asks = self.staff.take_asks();
+        // pkg-worldhosts: the seat hall's reads, once signed in
+        if self.signed_in {
+            asks.extend(self.seats.take_asks(self.wall, self.prof.character.as_deref()));
+        }
+        asks.extend(self.trade.take_asks()); // pkg-panels-trade
+        asks.append(&mut self.acct.take_asks()); // pkg-panels-acct
+        asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        // pkg-winrows-netrows2: a window's press answered goes back to its window
+        let pressed = self.answers.heard(&ask.path, answer);
+        if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
+            self.books.hosts.heard_realm(answer);
+            if self.host_answers.len() >= HOST_WORDS_MAX {
+                self.host_answers.remove(0);
+            }
+            let body = ask.body.clone().unwrap_or(serde_json::Value::Null);
+            self.host_answers.push((ask.route, body, answer.clone()));
+            return true;
+        }
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
+        // pkg-panels-open
+        self.open.heard_account(ask.route, answer);
+        // pkg-worldhosts
+        if self.seats.heard(ask, answer, self.wall) {
+            return true;
+        }
+        if self.trade.heard_account(ask, answer) {
+            return true; // pkg-panels-trade
+        }
         match ask.route {
+            _ if self.acct.heard(ask, answer, self.wall) => return true, // pkg-panels-acct
             // src/scenes/chatSafetyHost.js adoptList: the block list as the service holds it now
             "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {
                 crate::chat_safety::adopt_blocks(&mut self.chat, data);
@@ -309,11 +421,33 @@ impl NetWorld {
                 }
                 return true;
             }
+            // src/ui/accountFlow.js: the account read's cards (`shopCardOf`, `aurumCardOf` read them where shown)
+            "readAccount" if ok => {
+                self.account_read = Some(data.clone());
+                return true;
+            }
+            // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
+            "accountGuilds.mine" if ok => {
+                if let Some(mut p) = self.player.take() {
+                    p.guild = crate::guild_view::guild_of_mine(answer);
+                    self.player = Some(p);
+                }
+            }
             _ => {}
         }
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
         self.staff_copies();
-        heard
+        heard || pressed
+    }
+
+    /// The scene hosts' answers heard since the last take, oldest first: `(route, the ask's body, the answer)`.
+    pub fn take_host_answers(&mut self) -> Vec<(&'static str, serde_json::Value, serde_json::Value)> {
+        std::mem::take(&mut self.host_answers)
+    }
+
+    /// The realm join's answer's data (`{ id, lease, seq }`): the record's place the scene hosts' acts name.
+    pub fn realm_joined(&mut self, data: &serde_json::Value) {
+        self.books.hosts.joined(data);
     }
 
     /// A token's issued identity (src/scenes/world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
@@ -399,6 +533,19 @@ impl NetWorld {
     fn heard_place(&mut self, on: &str, args: &[serde_json::Value]) {
         let data = args.get(1).unwrap_or(&serde_json::Value::Null);
         let relay = self.sky.relay_now(self.wall);
+        // pkg-worldhosts: src/scenes/grantHost.js's session answers and src/net/maulProof.js's proofs
+        match on {
+            "onGrant" => {
+                let g = args.first().unwrap_or(&serde_json::Value::Null);
+                if let Some(gr) =
+                    g.get("gr").filter(|gr| gr.is_object() && g.get("k").and_then(|k| k.as_str()) == Some("ok"))
+                {
+                    self.grants_signed.push(gr.clone());
+                }
+            }
+            "hearMaulProof" => self.maul_proofs.extend(args.first().cloned()),
+            _ => {}
+        }
         match on {
             "onFoes" if self.foes_here(data) => {
                 self.foes.heard(on, args, self.wall / 1000.0);
@@ -535,11 +682,31 @@ impl NetWorld {
         }
     }
 
+    /// The outdoor scene hosts' relay words heard since the last call, oldest first: each its `on` and its args.
+    pub fn take_scene3_words(&mut self) -> Vec<(&'static str, Vec<serde_json::Value>)> {
+        std::mem::take(&mut self.scene3_words)
+    }
+
     /// What the relay said: a chat line becomes a notice for the HUD and, said by somebody else, a bubble over them;
     /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
+        self.open.heard(ev); // pkg-panels-open
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
+            // pkg-winrows-netrows
+            self.win.heard(on, args);
+            if SCENE3_WORDS.contains(on) {
+                if self.scene3_words.len() >= SCENE3_WORDS_KEPT {
+                    self.scene3_words.remove(0);
+                }
+                self.scene3_words.push((*on, args.clone()));
+            }
+            if HOST_WORDS.contains(on) {
+                if self.host_words.len() >= HOST_WORDS_MAX {
+                    self.host_words.remove(0);
+                }
+                self.host_words.push((*on, args.clone()));
+            }
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -577,7 +744,19 @@ impl NetWorld {
             relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
             }
+            // src/scenes/world.js online.onOverworld: a cell's graves searched go to the search party (its `heard`)
+            relay::Event::Feature { on: "onOverworld", args } => {
+                let msg = args.first();
+                if msg.and_then(|m| m.get("k")).and_then(|k| k.as_str()) == Some("gr") {
+                    let rows = msg.and_then(|m| m.get("rows")).and_then(|r| r.as_array());
+                    self.graves.extend(rows.into_iter().flatten().cloned());
+                }
+            }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
+            relay::Event::Feature { on: on @ "onEg", args } => {
+                self.trade.heard_relay(on, args, self.sky.relay_now(self.wall));
+                // pkg-panels-trade
+            }
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
                 let key = args.get(2).and_then(|k| k.as_str());
@@ -599,7 +778,11 @@ impl NetWorld {
                     self.chat.set_shown("party", self.social.picture.party.is_some());
                 }
             }
-            relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::Relay(v) => {
+                self.social.lead_ok = relay_supports_party_lead(v);
+                // pkg-worldhosts
+                self.relay_v = Some(v.clone());
+            }
             relay::Event::World(shared) => self.sections.room_memory(shared),
             relay::Event::Clock(offset) => {
                 self.sky.heard_clock(*offset);
@@ -664,7 +847,34 @@ impl WorldSource for NetWorld {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_signed_grant_and_a_maul_proof_are_kept_for_the_social_hosts() {
+        let mut w = NetWorld::new();
+        let ok = serde_json::json!({ "k": "ok", "id": "a1", "gr": { "g": "g1", "q": "c1", "x": 5 } });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![ok] });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![serde_json::json!({ "k": "no" })] });
+        w.heard_relay(&relay::Event::Feature { on: "hearMaulProof", args: vec![serde_json::json!({ "p": 1 })] });
+        w.heard_relay(&relay::Event::Relay("world300".into()));
+        assert_eq!(w.grants_signed.len(), 1);
+        assert_eq!(w.grants_signed[0]["g"], "g1");
+        assert_eq!(w.maul_proofs.len(), 1);
+        assert_eq!(w.relay_v.as_deref(), Some("world300"));
+    }
     use serde_json::json;
+
+    #[test]
+    fn the_scene_hosts_words_wait_for_the_app_and_others_do_not() {
+        let mut w = NetWorld::new();
+        w.heard_relay(&relay::Event::Feature { on: "onDelve", args: vec![json!({ "k": "st" }), json!("dg:1")] });
+        w.heard_relay(&relay::Event::Feature { on: "onRoll", args: vec![json!({})] });
+        assert_eq!(w.host_words, vec![("onDelve", vec![json!({ "k": "st" }), json!("dg:1")])]);
+        for _ in 0..HOST_WORDS_MAX + 5 {
+            w.heard_relay(&relay::Event::Feature { on: "onSd", args: vec![json!({ "s": 1 })] });
+        }
+        assert_eq!(w.host_words.len(), HOST_WORDS_MAX, "a driver that never drains keeps the newest");
+        assert_eq!(w.host_words[0].0, "onSd");
+    }
 
     #[test]
     fn keys_and_look_become_the_motors_input_and_acts_wait_for_the_game() {
@@ -764,6 +974,18 @@ mod tests {
     }
 
     #[test]
+    fn the_scene_hosts_words_are_kept_until_taken() {
+        let mut w = NetWorld::new();
+        w.heard_relay(&relay::Event::Feature { on: "onWildRef", args: vec![json!({"k": "rc"})] });
+        w.heard_relay(&relay::Event::Feature { on: "onWildRoom", args: vec![json!({"k": "cr"}), json!("r1")] });
+        w.heard_relay(&relay::Event::Feature { on: "onArena", args: vec![json!({})] });
+        let words = w.take_scene3_words();
+        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onWildRef", "onWildRoom"]);
+        assert_eq!(words[1].1[1], json!("r1"));
+        assert!(w.take_scene3_words().is_empty(), "taken once");
+    }
+
+    #[test]
     fn the_panes_saves_read_the_views_the_world_built() {
         let mut w = NetWorld::new();
         w.books.social.character = Some("c1".into());
@@ -780,5 +1002,28 @@ mod tests {
         };
         let UiRoute::Account(a) = w.route_ui(&ask, &[]) else { panic!("a withdraw") };
         assert_eq!(a.body.unwrap()["id"], json!(9));
+    }
+
+    #[test]
+    fn the_scene_hosts_asks_carry_the_records_place_and_their_answers_wait_for_the_app() {
+        let mut w = NetWorld::new();
+        let reclaim = UiAsk { screen: "wild".into(), verb: "reclaim".into(), args: vec!["e1".into()] };
+        assert_eq!(w.route_ui(&reclaim, &[]), UiRoute::Window, "no realm session yet");
+        w.realm_joined(&json!({"id": "char-14", "lease": "l-1", "seq": 3}));
+        let UiRoute::Account(a) = w.route_ui(&reclaim, &[]) else { panic!("an act on the record") };
+        assert_eq!(a.body.as_ref().unwrap()["realm"], json!({"id": "char-14", "lease": "l-1", "seq": 3}));
+        let answer = json!({"ok": true, "data": {"item": null, "realm": {"seq": 4}}});
+        assert!(w.heard_account(&a, &answer));
+        assert_eq!(
+            w.take_host_answers(),
+            vec![(
+                "accountWild.reclaim",
+                json!({"r": "e1", "realm": {"id": "char-14", "lease": "l-1", "seq": 3}}),
+                answer
+            )]
+        );
+        assert!(w.take_host_answers().is_empty());
+        let UiRoute::Account(a) = w.route_ui(&reclaim, &[]) else { panic!("asked again") };
+        assert_eq!(a.body.unwrap()["realm"]["seq"], 4, "the record moved with the answer");
     }
 }

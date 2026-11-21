@@ -41,6 +41,31 @@ pub enum Action {
     Press(Intent),
     /// CenterView: level the look.
     CenterView,
+    /// StealMode, GrabMode, InfoMode, TalkMode: the interaction mode a press works in.
+    Mode(Mode),
+}
+
+/// The interaction mode (src/player/interactionMode.js, default Grab): Steal picks a locked door; the others refuse it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Mode {
+    Steal,
+    #[default]
+    Grab,
+    Info,
+    Talk,
+}
+
+impl Mode {
+    /// interactionModeText: the HUD's line for the mode taken.
+    pub fn line(self) -> String {
+        let word = match self {
+            Mode::Steal => "steal",
+            Mode::Grab => "grab",
+            Mode::Info => "info",
+            Mode::Talk => "dialogue",
+        };
+        format!("Interaction is now in {word} mode.")
+    }
 }
 
 /// What each of this client's actions does, by its src/systems/inputActions.js name; the keys are [`Bindings`]'. The actions
@@ -63,6 +88,10 @@ pub fn action_of(name: &str) -> Option<Action> {
         "LookUp" => hold(Hold::LookUp),
         "LookDown" => hold(Hold::LookDown),
         "CenterView" => Some(Action::CenterView),
+        "StealMode" => Some(Action::Mode(Mode::Steal)),
+        "GrabMode" => Some(Action::Mode(Mode::Grab)),
+        "InfoMode" => Some(Action::Mode(Mode::Info)),
+        "TalkMode" => Some(Action::Mode(Mode::Talk)),
         "Jump" => press(Intent::Jump),
         "Crouch" => press(Intent::Crouch),
         "Rest" => press(Intent::Rest),
@@ -100,11 +129,29 @@ pub struct Input {
     pub pitch: f32,
     /// Walk mode latched (host/walk.rs): the motor walks as if Sneak were held.
     pub walk: bool,
+    /// The interaction mode, and whether it changed since the HUD last said it.
+    pub mode: Mode,
+    pub mode_changed: bool,
 }
 
 impl Input {
     pub fn new(yaw: f32, pitch: f32) -> Input {
-        Input { down: HashSet::new(), held: HashSet::new(), presses: Vec::new(), yaw, pitch, walk: false }
+        Input {
+            down: HashSet::new(),
+            held: HashSet::new(),
+            presses: Vec::new(),
+            yaw,
+            pitch,
+            walk: false,
+            mode: Mode::Grab,
+            mode_changed: false,
+        }
+    }
+
+    /// A key or button bound to action `name` is down now: a press action held (the gathering act's steady hand).
+    // shortcut: a pad's or touch's synthetic key is not kept in `down`, so only keys and mouse buttons hold.
+    pub fn action_down(&self, binds: &Bindings, name: &str) -> bool {
+        self.down.iter().any(|b| binds.actions(*b).contains(&name))
     }
 
     /// A key or button went down or up. A held key's repeats are no new press.
@@ -132,6 +179,7 @@ impl Input {
                 }
                 Action::Press(i) if fresh => self.presses.push(i),
                 Action::CenterView if fresh => self.pitch = 0.0,
+                Action::Mode(m) if fresh => (self.mode, self.mode_changed) = (m, true),
                 _ => {}
             }
         }
@@ -234,6 +282,15 @@ mod tests {
         assert_eq!(find(Key(K::Escape)), None, "Escape opens the pause window");
         let mut seen = HashSet::new();
         assert!(crate::bindings::DEFAULTS.iter().all(|(c, _)| seen.insert(*c)), "one action a button");
+    }
+
+    #[test]
+    fn a_press_action_reads_as_held_while_its_key_is_down() {
+        let (mut i, b) = (Input::new(0.0, 0.0), Bindings::defaults());
+        i.button(&b, Key(K::KeyE), true);
+        assert!(i.action_down(&b, "Interact") && !i.action_down(&b, "Jump"));
+        i.button(&b, Key(K::KeyE), false);
+        assert!(!i.action_down(&b, "Interact"));
     }
 
     #[test]

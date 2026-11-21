@@ -5,7 +5,7 @@
 
 use crate::account_routes as ar;
 use crate::ui::UiRoute;
-use dfo_intent::{Intent, ShopAsk, VendorAsk};
+use dfo_intent::{Intent, LevelAsk, ShopAsk, VendorAsk};
 use serde_json::{json, Value};
 
 /// How many regions the Vendor page's picker steps over: all of Tamriel's, 0..70.
@@ -22,6 +22,12 @@ pub struct ActBooks {
     pub vendor_region: Option<i64>,
     /// The region whose traders the page read last (`_st.foundFor`).
     pub vendor_read: Option<i64>,
+    /// The character's level now (`entity.level`): a level-up asks for the next one. None before the world said it.
+    pub level: Option<i64>,
+    /// The rollout is the Oghma Infinium's read (charsheet.js `oghma`), not a level.
+    pub oghma: bool,
+    /// The rollout's points as placed, in STAT_KEYS_ORDER (charsheet.js `spreadOf(base, working)`).
+    pub spread: [i64; 8],
 }
 
 impl ActBooks {
@@ -76,8 +82,31 @@ pub fn act_route(intent: &Intent, b: &mut ActBooks) -> Option<UiRoute> {
             ShopAsk::Exit => UiRoute::Window,
             _ => UiRoute::Local("the shop's own window (the trade, the talk or the guild service it opens)"),
         },
+        Intent::LevelUp(ask) => level_up(*ask, b),
         _ => return None,
     })
+}
+
+/// src/ui/charsheet.js `_ask` over src/systems/levelUpAct.js: the rollout places its points on this client, and its
+/// confirm is the realm's `levelUp` act `{ s, to }` (the next level), or the Oghma's `oghma` act `{ s }`. The act's
+/// rule (`levelUpRefusal`, `spreadRefusal`) judges the spread; a confirm before the level is known asks nothing.
+fn level_up(ask: LevelAsk, b: &mut ActBooks) -> UiRoute {
+    match ask {
+        LevelAsk::Raise(i) | LevelAsk::Lower(i) if i >= b.spread.len() => UiRoute::Refused,
+        LevelAsk::Raise(i) => {
+            b.spread[i] += 1;
+            UiRoute::Window
+        }
+        LevelAsk::Lower(i) => {
+            b.spread[i] = (b.spread[i] - 1).max(0);
+            UiRoute::Window
+        }
+        LevelAsk::Ascend if b.oghma => UiRoute::Act { k: "oghma", a: json!({ "s": std::mem::take(&mut b.spread) }) },
+        LevelAsk::Ascend => match b.level {
+            Some(l) => UiRoute::Act { k: "levelUp", a: json!({ "s": std::mem::take(&mut b.spread), "to": l + 1 }) },
+            None => UiRoute::Refused,
+        },
+    }
 }
 
 #[cfg(test)]
@@ -99,5 +128,28 @@ mod tests {
         b.region_here = None;
         assert_eq!(act_route(&Intent::Vendor(VendorAsk::Collect), &mut b), Some(UiRoute::Window));
         assert_eq!(act_route(&Intent::Jump, &mut b), None);
+    }
+
+    #[test]
+    fn the_rollout_places_its_points_here_and_asks_the_next_level() {
+        let mut b = ActBooks::default();
+        let go = |a: LevelAsk, b: &mut ActBooks| act_route(&Intent::LevelUp(a), b).unwrap();
+        assert_eq!(go(LevelAsk::Ascend, &mut b), UiRoute::Refused, "the level is not known yet");
+        b.level = Some(7);
+        for a in [LevelAsk::Raise(0), LevelAsk::Raise(0), LevelAsk::Raise(7), LevelAsk::Lower(3), LevelAsk::Lower(7)] {
+            assert_eq!(go(a, &mut b), UiRoute::Window);
+        }
+        assert_eq!(go(LevelAsk::Raise(8), &mut b), UiRoute::Refused, "no ninth attribute");
+        assert_eq!(
+            go(LevelAsk::Ascend, &mut b),
+            UiRoute::Act { k: "levelUp", a: json!({"s": [2, 0, 0, 0, 0, 0, 0, 0], "to": 8}) }
+        );
+        assert_eq!(b.spread, [0; 8], "a confirm starts the next rollout empty");
+        b.oghma = true;
+        go(LevelAsk::Raise(1), &mut b);
+        assert_eq!(
+            go(LevelAsk::Ascend, &mut b),
+            UiRoute::Act { k: "oghma", a: json!({"s": [0, 1, 0, 0, 0, 0, 0, 0]}) }
+        );
     }
 }

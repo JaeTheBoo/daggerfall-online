@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use crate::action::Kind;
 use crate::bind::{NpcData, SiteKey};
+use crate::message::Message;
 use crate::parser::Seat;
 use crate::quest::Globals;
 use crate::quest::{Ctx, Host, NoHost, Quest};
@@ -320,6 +321,14 @@ impl Machine {
     /// The quest of this uid, mutably (a host sets clicks, kills and the world's bindings on its resources).
     pub fn quest_mut(&mut self, uid: u64) -> Option<&mut Quest> {
         self.quests.iter_mut().find(|q| q.uid == uid)
+    }
+
+    /// `getAllQuestLogMessages` (QuestMachine.cs:616-635): the journal's active page, every running quest's log
+    /// entries as their messages, in the order the quests started and the entries were written. A quest set aside
+    /// (`isShelved`) is the Abandoned list's, and an ended quest's log is gone.
+    pub fn all_quest_log_messages(&self) -> Vec<&Message> {
+        let running = self.quests.iter().filter(|q| q.shelved_at.is_none());
+        running.flat_map(|q| q.log_messages().unwrap_or_default().iter().filter_map(|e| q.message(e.message))).collect()
     }
 
     /// Runs `f` on one quest with the rest of the machine as its host.
@@ -711,5 +720,32 @@ impl Machine {
         IndividualSetup::Home(
             self.active_faction_persons(faction_id).first().map(|(uid, r)| (*uid, r.symbol.name.clone())),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn quest(uid: u64, log: &[i32], ids: &[i32]) -> Quest {
+        let mut q = Quest::new(uid, Box::new(parser::NoDice));
+        q.messages = ids.iter().map(|&id| Message::new(id, &[format!("m{id}")])).collect();
+        for (step, &m) in log.iter().enumerate() {
+            q.add_log_step(step as i32, m, 0.0);
+        }
+        q
+    }
+
+    #[test]
+    fn the_journal_reads_each_running_quests_log_in_order() {
+        let mut m = Machine::new(QuestTables::default(), Box::new(|_| Box::new(parser::NoDice)));
+        let mut ended = quest(2, &[1011], &[1011]);
+        ended.complete = true;
+        let mut shelved = quest(3, &[1011], &[1011]);
+        shelved.shelved_at = Some(5);
+        // a log entry whose message the script lacks is skipped
+        m.quests = vec![quest(1, &[1012, 1011, 1099], &[1011, 1012]), ended, shelved, quest(4, &[1000], &[1000])];
+        let ids: Vec<i32> = m.all_quest_log_messages().iter().map(|x| x.id).collect();
+        assert_eq!(ids, vec![1012, 1011, 1000]);
     }
 }

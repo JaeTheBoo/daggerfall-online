@@ -44,6 +44,17 @@ impl FoeTraits {
         WinOut { says: vec![boss_traits_met_line(name, words)], ..Default::default() }
     }
 
+    /// A foe met with its trait mask (bossTraits.js:bossTraitsOfMask, bossTraitWords: dfo-rulesf's): its traits' words
+    /// said, none when the mask holds none. The traits given (giveBossTraits) stay the server's.
+    pub fn met_mask(name: &str, mask: f64, leader: bool, colossus: bool) -> WinOut {
+        let most = dfo_rulesf::systems::boss_traits::boss_traits_most(leader, colossus);
+        let traits = dfo_rulesf::systems::boss_traits::boss_traits_of_mask(mask, Some(most));
+        if traits.is_empty() {
+            return WinOut::default();
+        }
+        Self::lord_met(name, &dfo_rulesf::systems::boss_traits::boss_trait_words(&traits))
+    }
+
     /// A foe gone: its lines are forgotten.
     pub fn forget(&mut self, key: &str) {
         self.wrath.remove(key);
@@ -64,5 +75,6 @@ mod tests {
         assert!(t.read("f", "Lord", &json!({ "bv": 40 })).says.is_empty());
         assert_eq!(t.read("f", "Lord", &json!({ "bv": 0 })).says, vec![boss_ward_broke_line("Lord")]);
         assert!(t.read("f", "Lord", &json!({ "bv": 0 })).says.is_empty());
+        assert!(FoeTraits::met_mask("Lord", 0.0, true, false).says.is_empty());
     }
 }

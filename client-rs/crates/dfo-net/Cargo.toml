@@ -41,10 +41,13 @@ dfo-actors = { path = "../dfo-actors" }
 dfo-hosts = { path = "../dfo-hosts" }
 dfo-scene = { path = "../dfo-scene" }
 dfo-ui-panes = { path = "../dfo-ui-panes" }
+dfo-ui-desk = { path = "../dfo-ui-desk" }
 dfo-ui-cards = { path = "../dfo-ui-cards" }
 # the staff message box's book (net/staffMessages.js) and the purse with its letters (court.js totalGoldAmount)
 dfo-powers = { path = "../dfo-powers" }
 dfo-rulesd = { path = "../dfo-rulesd" }
+# the Reforge's binds (pkg-panels-acct: inbound_acct reforge_model)
+dfo-rulesc = { path = "../dfo-rulesc" }
 # a fresh request id, as crypto.getRandomValues (ui/rids.rs)
 getrandom = "0.3"
 # an approved POI asset is the bytes its sha256 names (poi_feed.rs, as poiFeed.js digests them)

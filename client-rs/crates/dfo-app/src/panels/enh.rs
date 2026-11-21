@@ -297,6 +297,111 @@ enum Hit {
     Trade(TradeRequest),
     Menu(MenuRequest),
     Shop(MerchantRequest),
+    Timers(dfo_ui_enhanced::play::timers::TimersRequest),
+    Store(dfo_ui_enhanced::goods::shop::ShopRequest),
+}
+
+/// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
+enum Over {
+    Timers(dfo_ui_enhanced::play::timers::TimersData),
+    Shop(Box<dfo_ui_enhanced::goods::shop::ShopData>),
+}
+
+impl Over {
+    fn timers() -> Over {
+        // the rows are read fresh each draw from the shared clock (timers_at)
+        Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
+    }
+
+    /// src/ui/enhanced/enhancedShop.js over the account read ([`super::enh_shop`]).
+    fn shop(read: Option<&serde_json::Value>) -> Over {
+        Over::Shop(Box::new(super::enh_shop::shop_data(read, wall_ms())))
+    }
+}
+
+/// The page's wall clock, ms.
+// shortcut: the wall clock stands for the relay's (`relayNow`); upgrade when the online feed hands its offset here.
+fn wall_ms() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64)
+}
+
+/// The page's zone at wall `ms`: minutes east of UTC (the JS's Date reads the page's own zone).
+#[cfg(unix)]
+fn local_offset_min(ms: f64) -> f64 {
+    let t = (ms / 1000.0) as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed to it; a zeroed tm is a valid value to overwrite.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    let ok = unsafe { !libc::localtime_r(&t, &mut tm).is_null() };
+    if ok {
+        tm.tm_gmtoff as f64 / 60.0
+    } else {
+        0.0
+    }
+}
+
+/// shortcut: off unix the local times are said in UTC; upgrade with the platform's zone call.
+#[cfg(not(unix))]
+fn local_offset_min(_ms: f64) -> f64 {
+    0.0
+}
+
+/// The schedule's doors the Timers window reads with no world source. shortcut: the kills' days, the boards' door and
+/// the ketch stations answer none and the provinces their fallback (as the event board's host); upgrade with
+/// src/scenes/world.js `timersSource` on the online feed.
+struct ClockOnly;
+
+impl dfo_events::board::timers::TimerHost for ClockOnly {
+    fn gate_fell_at(&self, _day: f64) -> Option<f64> {
+        None
+    }
+    fn serpent_fell_at(&self, _day: f64) -> Option<f64> {
+        None
+    }
+    fn board_door(&self) -> bool {
+        false
+    }
+    fn ketch_station_here(&self, _x: f64, _y: f64) -> Option<f64> {
+        None
+    }
+    fn province_name(&self, _lane: f64, fallback: Option<&str>) -> String {
+        fallback.unwrap_or_default().to_string()
+    }
+}
+
+/// The Timers window at `now` (src/ui/enhanced/enhancedTimers.js over src/systems/eventTimers.js `eventTimerRows`,
+/// `timerGroups`, `timerText`, `localWhenText`): the schedule's rows by group, the chip and the scroll kept.
+/// `fronts`: the provinces' turns stand (world.js timersSource: `!!gateOmen?.lanesOk()`).
+fn timers_at(
+    t: &dfo_ui_enhanced::play::timers::TimersData,
+    now: f64,
+    fronts: bool,
+) -> dfo_ui_enhanced::play::timers::TimersData {
+    use dfo_events::board::timers::{event_timer_rows, local_when_text, timer_groups, timer_text};
+    use dfo_ui_enhanced::play::timers::{TimerGroup, TimerRow, TimersData};
+    let rows = event_timer_rows(&serde_json::json!({ "now": now, "fronts": fronts }), &ClockOnly);
+    let groups = timer_groups(&rows)
+        .into_iter()
+        .map(|g| TimerGroup {
+            id: g.id.to_string(),
+            live: g.live,
+            rows: g
+                .rows
+                .into_iter()
+                .map(|r| TimerRow {
+                    count: timer_text(r.at - now),
+                    when: local_when_text(r.at, now, local_offset_min(r.at)),
+                    id: r.id,
+                    kind: r.kind,
+                    title: r.title,
+                    place: r.where_,
+                    detail: r.detail,
+                    live: r.live,
+                    door: r.door.map(str::to_string),
+                })
+                .collect(),
+        })
+        .collect();
+    TimersData { groups, showing: t.showing.clone(), scroll: t.scroll }
 }
 
 /// Which screen, and what of it this window keeps between frames.
@@ -325,11 +430,12 @@ pub struct EnhPanel {
     kind: Kind,
     last: Sheet<Hit>,
     pointer: Pointer,
+    over: Option<Over>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default() }
+        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -400,7 +506,18 @@ impl EnhPanel {
         let icon = |i: &Item| c.icons.get(&crate::itemart::key(who, i)).copied().flatten();
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
-            Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
+            Kind::Menu(d) => {
+                let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
+                match &self.over {
+                    Some(Over::Timers(t)) => {
+                        let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
+                        s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
+                    }
+                    Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
+                    None => {}
+                }
+                s
+            }
             Kind::Pack { tab, picked, scroll, sift } => {
                 inventory::sheet(v, &InventoryData { doll: c.doll, ..pack(p, *tab, *picked, *scroll, sift, &icon) })
                     .map(Hit::Pack)
@@ -441,7 +558,35 @@ impl EnhPanel {
                 Out::Send(Intent::Ui(a))
             }
             (_, Hit::Ask(i)) => Out::Send(i),
+            (Kind::Menu(d), Hit::Timers(r)) => {
+                use dfo_ui_enhanced::play::timers::TimersRequest as T;
+                match (r, &mut self.over) {
+                    (T::Close, _) | (T::Open, _) => (self.over, d.window) = (None, None),
+                    (T::Group(g), Some(Over::Timers(t))) => (t.showing, t.scroll) = (g, 0.0),
+                    (T::Scroll, _) => {}
+                    (r @ T::Door(_), _) => return Out::Send(self.ask(&r)),
+                    _ => {}
+                }
+                Out::None
+            }
+            (Kind::Menu(d), Hit::Store(r)) => {
+                use dfo_ui_enhanced::goods::shop::ShopRequest as S;
+                match (r, &mut self.over) {
+                    (S::Close | S::Outside, _) => (self.over, d.window) = (None, None),
+                    (S::Inside, _) => {}
+                    (S::Section(i), Some(Over::Shop(x))) => (x.section, x.scroll) = (i, 0.0),
+                    (S::Slide(i), Some(Over::Shop(x))) => x.slide = i,
+                    (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
+                    (r, _) => return Out::Send(self.ask(&r)),
+                }
+                Out::None
+            }
             (Kind::Menu(d), Hit::Menu(r)) => {
+                match r {
+                    MenuRequest::OpenTimers => self.over = Some(Over::timers()),
+                    MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
+                    _ => {}
+                }
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
             }
             (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
@@ -569,6 +714,11 @@ impl EnhPanel {
     /// The window's way out: a talk says goodbye, a trade or a shop tells the world, the menu goes back a page.
     fn back(&mut self, c: &PCtx) -> Out {
         match &mut self.kind {
+            // Escape shuts the timers' or the shop's window back to the pause face (their own `key`).
+            Kind::Menu(d) if self.over.is_some() || d.window == Some(enhanced_menu::Window::Other) => {
+                (self.over, d.window) = (None, None);
+                Out::None
+            }
             Kind::Menu(d) => match enhanced_menu::key(d, MenuKey::Back) {
                 Some(r) => self.act(Hit::Menu(r), c),
                 None => Out::Close,
@@ -682,6 +832,23 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         | MenuRequest::PlusCursor(_)
         | MenuRequest::ItemHover(_)
         | MenuRequest::Crossbar(_) => return Ok(Out::Classic(Screen::Settings)),
+        // The pause face's doors put their window up at once (src/ui/enhanced/enhancedMenu.js openTimers, openShop,
+        // the post's envelope and the season's laurel) and still ask the world for its rows.
+        // shortcut: the timers' and shop's windows draw as the held face (Window::Other) until their rows are on the
+        // wire; the post shows once the world's rows come. PARTLY.
+        MenuRequest::OpenTimers | MenuRequest::OpenShop => {
+            d.window = Some(enhanced_menu::Window::Other);
+            return Err(r);
+        }
+        MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
+            d.window = Some(enhanced_menu::Window::Season(Default::default()));
+            return Err(r);
+        }
+        MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Close)
+        | MenuRequest::Post(dfo_ui_enhanced::menu::enhanced_post::PostRequest::Close) => {
+            d.window = None;
+            return Err(r);
+        }
         r => return Err(r),
     }
     Ok(Out::None)
@@ -1398,6 +1565,66 @@ mod tests {
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Tab(2)), &c), Out::None, "a tab is the window's own");
         assert!(matches!(e.kind, Kind::Pack { tab: 2, .. }));
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
+    }
+
+    fn pause_with(c: &PCtx, r: MenuRequest) -> (EnhPanel, Out) {
+        let mut e = EnhPanel::twin(Screen::Pause).unwrap();
+        let out = e.act(Hit::Menu(r), c);
+        (e, out)
+    }
+
+    #[test]
+    fn the_hourglass_opens_the_timers_and_escape_shuts_them() {
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, out) = pause_with(&c, MenuRequest::OpenTimers);
+        assert!(matches!(out, Out::Send(_)), "the world is still asked for its rows");
+        assert!(matches!(e.over, Some(Over::Timers(_))));
+        assert_eq!(e.back(&c), Out::None, "escape shuts the window, not the menu");
+        assert!(e.over.is_none());
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+        assert_eq!(e.back(&c), Out::Close, "a second escape leaves the menu");
+    }
+
+    #[test]
+    fn the_shop_door_opens_the_shop_and_its_close_shuts_it() {
+        use dfo_ui_enhanced::goods::shop::ShopRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::OpenShop);
+        assert!(matches!(e.over, Some(Over::Shop(_))));
+        assert_eq!(e.act(Hit::Store(ShopRequest::Section(1)), &c), Out::None);
+        assert_eq!(e.act(Hit::Store(ShopRequest::Close), &c), Out::None);
+        assert!(e.over.is_none());
+    }
+
+    #[test]
+    fn the_laurel_opens_the_season_and_its_close_shuts_it() {
+        use dfo_ui_enhanced::menu::enhanced_season::SeasonRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, out) = pause_with(&c, MenuRequest::Season(SeasonRequest::Open));
+        assert!(matches!(out, Out::Send(_)));
+        assert!(matches!(&e.kind, Kind::Menu(d) if matches!(d.window, Some(enhanced_menu::Window::Season(_)))));
+        e.act(Hit::Menu(MenuRequest::Season(SeasonRequest::Close)), &c);
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+    }
+
+    #[test]
+    fn the_post_close_shuts_the_post() {
+        use dfo_ui_enhanced::menu::enhanced_post::PostRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Inside);
+        if let Kind::Menu(d) = &mut e.kind {
+            d.window = Some(enhanced_menu::Window::Other);
+        }
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Close)), &c);
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
     }
 
     #[test]

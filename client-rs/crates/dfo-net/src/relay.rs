@@ -586,6 +586,12 @@ fn str_of(m: &Value, k: &str) -> Option<String> {
 }
 
 impl RelaySession {
+    // pkg-winrows-netrows
+    /// The relay's address this session reaches, empty before one is set.
+    pub fn url(&self) -> &str {
+        self.url.as_deref().unwrap_or("")
+    }
+
     /// A session (`new OnlineSession(...)`). `rand` is `Math.random`'s shape, `wave` the page's one, `wall` the wall
     /// clock, `minter` the host's minter's hooks (when `config.mints`).
     pub fn new(
@@ -741,6 +747,12 @@ impl RelaySession {
     }
 
     /// When the next retry is due (ms), if one is waiting.
+    /// src/net/online.js `gateLanesOk`: the relay keeps the lanes past the Bay (wire.js relaySupportsGateLanes, the
+    /// welcome's `v` at WORLD_WIDE_RELAY_MIN or past it).
+    pub fn gate_lanes_ok(&self) -> bool {
+        rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::WORLD_WIDE_RELAY_MIN)
+    }
+
     pub fn retry_at(&self) -> Option<f64> {
         self.retry_at
     }

@@ -8,6 +8,8 @@ use serde_json::Value;
 use super::WinOut;
 use crate::panels::PanelId;
 
+pub const SCREEN: &str = "captain";
+
 pub const UNPORTED: &[(&str, &str)] = &[
     (
         "captain",
@@ -16,7 +18,9 @@ pub const UNPORTED: &[(&str, &str)] = &[
     ("captain", "src/scenes/naval/navalOffice.js:pageContracts, pageCharts (the office's rows)"),
 ];
 
+// shortcut: the page's rows (a crown, the marque, the log) wait on the captain pane's feed; read them there.
 /// A crown's row on the page.
+#[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct CrownRow {
     pub crown: String,
@@ -30,18 +34,22 @@ pub struct CaptainPage;
 
 impl CaptainPage {
     /// A crown's row: its perks refused at `PERKS_REFUSED_AT` notoriety.
+    #[allow(dead_code)]
     pub fn crown(crown: &str, rank: f64, notoriety: f64) -> CrownRow {
         CrownRow { crown: crown.into(), rank, notoriety, perks: perks_of(rank, notoriety) }
     }
 
+    #[allow(dead_code)]
     pub const REFUSED_AT: f64 = PERKS_REFUSED_AT;
 
     /// The letter's days left at `at` (the captain's minutes): at least one while it stands.
+    #[allow(dead_code)]
     pub fn marque_days(until: f64, at: f64) -> f64 {
         ((until - at) / 1440.0).ceil().max(1.0)
     }
 
     /// The log's lines (the ledger's `log`).
+    #[allow(dead_code)]
     pub fn log(log: &Value) -> Vec<(String, String)> {
         log_lines(log)
     }
