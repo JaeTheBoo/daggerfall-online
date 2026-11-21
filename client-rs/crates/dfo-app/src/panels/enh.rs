@@ -717,7 +717,7 @@ impl EnhPanel {
                     (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
                     (S::Folio(f), Some(Over::Shop(x))) => {
                         let read = c.feed.account_read.as_ref();
-                        *x = Box::new(super::enh_shop::heard(x, read, wall_ms(), self.folio_heard, &c.feed.pass_said));
+                        **x = super::enh_shop::heard(x, read, wall_ms(), self.folio_heard, &c.feed.pass_said);
                         if let Some(a) = super::enh_shop::folio_press(x, read, wall_ms(), f) {
                             self.folio_heard = c.feed.pass_said.0;
                             return Out::Send(Intent::Ui(a));
