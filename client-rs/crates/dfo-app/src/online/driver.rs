@@ -420,6 +420,7 @@ impl Driver {
             Done::Joined(v) => match Self::refusal(&v) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
+                    world.acct.joined(&v["data"]); // pkg-panels-acct
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }

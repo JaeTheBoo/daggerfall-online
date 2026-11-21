@@ -61,6 +61,8 @@ pub fn stable_owned(record: &Value) -> (bool, bool) {
 /// kept whole (its `data`), the latest one standing; the windows read them in dfo-app's `fill_acct`.
 #[derive(Debug, Default)]
 pub struct AcctBook {
+    /// The realm record joined (`/v1/realm/join`'s `{ id, lease, seq }`), for realmSaves.js `realmGoldAct`.
+    pub realm: Option<(String, String, f64)>,
     /// `accountDecor.list` (POST /v1/homes/decor): the room's decor view (src/ui/decorPanel.js `view`).
     pub decor: Option<Value>,
     /// `accountHomes.rooms` (POST /v1/homes/rooms): the house's rooms to rent (decorPanel.js Rent view).
@@ -208,6 +210,11 @@ impl AcctBook {
                 return false;
             }
             "accountFirmament.state" | "accountFirmament.set" | "accountFirmament.respec" if ok => {
+                // realmGoldAct: the service says when the record moved (`data.realm.seq`)
+                if let (Some(r), Some(seq)) = (self.realm.as_mut(), data.pointer("/realm/seq").and_then(Value::as_f64))
+                {
+                    r.2 = seq;
+                }
                 // firmamentBook.js: `set` and `respec` answer the tree as it stands now, as `state` does
                 if data.get("tree").is_some() {
                     self.firmament = Some(Firmament::apply(self.firmament.as_ref(), data));
@@ -220,6 +227,17 @@ impl AcctBook {
             _ => return false,
         }
         true
+    }
+
+    /// The realm join's answer (`data`): the record's id, lease and sequence (realmSaves.js `rejoin`).
+    pub fn joined(&mut self, data: &Value) {
+        let id = data.get("id").and_then(Value::as_str);
+        let lease = data.get("lease").and_then(Value::as_str);
+        let seq = data.get("seq").and_then(Value::as_f64);
+        self.realm = match (id, lease, seq) {
+            (Some(i), Some(l), Some(q)) => Some((i.into(), l.into(), q)),
+            _ => None,
+        };
     }
 
     /// Online, the room the player stands in (`online.room`): a building's room names its house, as worldModes.js's
@@ -287,6 +305,8 @@ impl AcctBook {
                 self.firm_pending = None;
                 return Some(UiRoute::Window);
             }
+            // openShare: the build code is on the side panel (CLIENT-DECIDES)
+            "Share" => return Some(UiRoute::Window),
             "Accept" | "Respec" => {
                 let ch = self.character.clone().map_or(Value::Null, Value::String);
                 let mut b = [0u8; 15];
@@ -296,9 +316,13 @@ impl AcctBook {
                 let a = if ask.verb == "Accept" {
                     crate::account_routes::account_firmament_set(&ch, &Value::String(law::pack_tree(&t)), &rid)
                 } else {
-                    // shortcut: the respec goes without the realm's gold act (realmSaves.js realmGoldAct) and its
-                    // region; the service refuses it where a realm is needed. Upgrade with the realm gold act.
-                    crate::account_routes::account_firmament_respec(&ch, &rid, &Value::Null, &Value::Null)
+                    // firmamentBook.js `respec` through realmSaves.js `realmGoldAct`: the realm record's
+                    // { id, lease, seq } as joined. No realm: 'realm-needed', asked of no one.
+                    // shortcut: one try (REALM_ACT_TRIES' retries on a transient word are not made), and no region
+                    // (the wallet's). Upgrade when the client keeps a realm session.
+                    let Some(at) = self.realm.as_ref() else { return Some(UiRoute::Refused) };
+                    let at = serde_json::json!({ "id": at.0, "lease": at.1, "seq": at.2 });
+                    crate::account_routes::account_firmament_respec(&ch, &rid, &at, &Value::Null)
                 };
                 return Some(a.map_or(UiRoute::Refused, |a| {
                     self.asks.push(a);
@@ -779,5 +803,24 @@ mod tests {
             assert_eq!(s.empty, 1);
             assert_eq!(s.gems[0].extract_why, Some("gold"));
         }
+    }
+
+    #[test]
+    fn the_respec_pays_through_the_realm_joined() {
+        let mut b = AcctBook::default();
+        b.shown(Some("firmament"), Some("c1"));
+        let a = b.take_asks().remove(0);
+        b.heard(&a, &json!({"ok": true, "data": {"tree": "", "stars": 4, "renown": 3}}), 0.0);
+        let ask = |verb: &str| dfo_intent::UiAsk { screen: "firmament".into(), verb: verb.into(), args: vec![] };
+        assert!(matches!(b.press(&ask("Respec")), Some(super::super::UiRoute::Refused)));
+        assert!(matches!(b.press(&ask("Share")), Some(super::super::UiRoute::Window)));
+        b.joined(&json!({"id": "c1", "lease": "L", "seq": 7}));
+        assert!(matches!(b.press(&ask("Respec")), Some(super::super::UiRoute::Window)));
+        let sent = b.take_asks().remove(0);
+        assert_eq!(sent.route, "accountFirmament.respec");
+        let body = format!("{:?}", sent.body);
+        assert!(body.contains("\"lease\"") && body.contains('7'), "{body}");
+        b.heard(&sent, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
+        assert_eq!(b.realm.as_ref().map(|r| r.2), Some(8.0));
     }
 }

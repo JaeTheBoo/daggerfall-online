@@ -903,8 +903,10 @@ impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
 /// (dfo-powers' FIRM_NODES/FIRM_EDGES), the tree held, pathTo and refundTakes, the purses (pointsLeft).
 /// The window's edits are kept by dfo-net (AcctBook::press, `firm_pending`); the summary is `summaryOf` (treeStats,
 /// overCap, statDef's ring).
-// shortcut: a star's card has its name, kind and stat words; the search reads the sky's names and nothing else; the
-// FIRM-STATUS line and the build code (Share) are not drawn. Upgrade with the rest of firmamentWindow.js's model.
+/// FIRM-STATUS (firmamentLive.js `firmamentStatus` over the committed tree, online) and Share's `buildCode`.
+// shortcut: a star's card has its name, kind and stat words; the search reads the sky's names and nothing else. The
+// status knows no duel and no mentoring (sigilDueling, the mentor's share), and a pasted code is not loaded (the code is
+// shown on the side panel; CLIENT-DECIDES: no clipboard). Upgrade when the duel and mentor reach the feed.
 struct Firm {
     nodes: Vec<dfo_ui_world::firmament::FirmNode>,
     edges: Vec<dfo_ui_world::firmament::FirmEdge>,
@@ -949,6 +951,16 @@ impl Firm {
 }
 
 impl dfo_ui_world::firmament::FirmamentState for Firm {
+    fn status(&self) -> Option<(String, bool)> {
+        // firmamentStatus: read (a record answered), no birthsign accepted yet, else active
+        Some(match self.committed.start {
+            None => ("Your stars are off until you choose a birthsign and press Accept.".into(), false),
+            Some(_) => ("Your accepted stars are active.".into(), true),
+        })
+    }
+    fn build_code(&self) -> Option<String> {
+        dfo_powers::firmament::law::build_code(&self.f.tree)
+    }
     fn nodes(&self) -> &[dfo_ui_world::firmament::FirmNode] {
         &self.nodes
     }
