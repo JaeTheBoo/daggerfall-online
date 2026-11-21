@@ -10,6 +10,7 @@
 //! ([`pads`]).
 
 pub mod arena; // pkg-dungeon-windows
+pub mod arena_gate; // pkg-dungeon-windows
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;

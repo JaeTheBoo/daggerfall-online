@@ -386,6 +386,9 @@ impl NetWorld {
         if let Some(r) = self.trade.route_bounty(ask) {
             return r; // pkg-panels-trade
         }
+        if ask.screen == "arena" {
+            return ui::arena_gate::route(&ask.verb); // pkg-dungeon-windows
+        }
         if let Some(r) = self.acct.press(ask) {
             return r; // pkg-panels-acct
         }

@@ -28,6 +28,8 @@ pub struct ArenaDoor {
     pub page: usize,
     /// A banner is worn (`arenaJoined`): the pause and season doors stand only then.
     pub joined: bool,
+    /// What arenaGate.js windowAct reads when a press comes.
+    pub gate: super::arena_gate::GateIn,
 }
 
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
@@ -73,7 +75,10 @@ pub fn door_of(save: &Value, game_minutes: f64, wall_now_s: f64, page: &str) -> 
         wall_now_s,
         draw: &mut draw,
     });
-    ArenaDoor { model: model_of(&board), page: page_of(page), joined }
+    // shortcut: away from the gate and with the account's climb unread (no accountArena.board answer is kept), so
+    // Wager, Watch and Fight are refused in the gate's words until the gate's own host stands on this client.
+    let gate = super::arena_gate::GateIn { at_gate: false, health_share, climb: None };
+    ArenaDoor { model: model_of(&board), page: page_of(page), joined, gate }
 }
 
 /// arenaFighters.js drawName: a name on DFRandom seeded `seed` - Monster1's for bank 8, else `personName(bank, gender)`.
@@ -347,10 +352,17 @@ struct Arena {
 }
 
 impl Arena {
-    fn out(&mut self, r: Option<ArenaRequest>) -> Out {
+    /// A press through the gate (arenaGate.js windowAct): refused here in its words, else the server's `arena` ask.
+    fn out(&mut self, r: Option<ArenaRequest>, gate: super::arena_gate::GateIn) -> Out {
         match r {
             Some(ArenaRequest::Exit) => Out::Close,
-            Some(r) => r.ask().map_or(Out::None, |a| Out::Send(dfo_intent::Intent::Ui(a))),
+            Some(ArenaRequest::Act(kind, data)) => {
+                if let Err(why) = super::arena_gate::press(&kind, &gate) {
+                    self.win.answered(false, why);
+                    return Out::None;
+                }
+                Out::Send(dfo_intent::Intent::Ui(dfo_intent::UiAsk { screen: "arena".into(), verb: kind, args: data }))
+            }
             None => Out::None,
         }
     }
@@ -360,11 +372,11 @@ impl Panel for Arena {
     fn id(&self) -> PanelId {
         PanelId::Arena
     }
-    fn input(&mut self, ev: PEv, _c: &PCtx) -> Out {
+    fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
         match ev {
             PEv::Key { code, .. } => {
                 let r = self.win.key(code);
-                self.out(r)
+                self.out(r, c.feed.arena.as_ref().map(|d| d.gate).unwrap_or_default())
             }
             PEv::Wheel { dy, .. } => {
                 self.win.scroll = (self.win.scroll + dy).max(0.0);
@@ -373,7 +385,7 @@ impl Panel for Arena {
             PEv::Down { x, y, right: false, .. } => {
                 let Some(hit) = self.sheet.hit_at(x, y) else { return Out::None };
                 let r = self.win.press(hit);
-                self.out(r)
+                self.out(r, c.feed.arena.as_ref().map(|d| d.gate).unwrap_or_default())
             }
             _ => Out::None,
         }
@@ -410,9 +422,12 @@ mod tests {
     #[test]
     fn a_press_goes_out_as_an_arena_ask() {
         let mut a = Arena { win: ArenaWindow::default(), sheet: Sheet::new(), words: ArenaWords::default() };
-        let out = a.out(Some(ArenaRequest::Act("fight".into(), vec!["9".into()])));
+        let here = super::super::arena_gate::GateIn { at_gate: true, health_share: 1.0, climb: Some(true) };
+        let away = super::super::arena_gate::GateIn::default();
+        assert!(matches!(a.out(Some(ArenaRequest::Act("fight".into(), vec![])), away), Out::None));
+        let out = a.out(Some(ArenaRequest::Act("fight".into(), vec!["9".into()])), here);
         let Out::Send(dfo_intent::Intent::Ui(u)) = out else { panic!("{out:?}") };
         assert_eq!((u.screen.as_str(), u.verb.as_str(), u.args.as_slice()), ("arena", "fight", &["9".to_string()][..]));
-        assert!(matches!(a.out(Some(ArenaRequest::Exit)), Out::Close));
+        assert!(matches!(a.out(Some(ArenaRequest::Exit), away), Out::Close));
     }
 }
