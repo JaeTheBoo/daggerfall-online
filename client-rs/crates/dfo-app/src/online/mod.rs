@@ -381,6 +381,38 @@ impl OnlineWorld {
             .collect()
     }
 
+    // pkg-winrows-relayfeeds
+    /// src/scenes/auraHost.js's peers: each drawn peer's aura and kit as its introduction vouched them
+    /// (online.js auraOf, armoryOf), at its feet in this page's scene, its facing and whether it rides.
+    // shortcut: the newest pose stands for the play-out's `shown`, and no dragon seat lifts the feet (peerLift).
+    pub fn aura_peers(&self) -> Vec<crate::hosts::magic::aura::AuraPeer> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        let tagged = self.peers_here();
+        let word = |v: &serde_json::Value| v.as_str().map(str::to_owned);
+        tagged
+            .into_iter()
+            .filter_map(|t| {
+                let p = r.peers.get(&t.id)?;
+                let (aura, kit) = (word(&p.au), word(&p.ak));
+                if aura.is_none() && kit.is_none() {
+                    return None;
+                }
+                let yaw = dfo_netrest::peer::climb::peer_body_yaw(Some(&p.pose)).as_f64().unwrap_or(0.0);
+                let rd = dfo_net::smooth::truthy(p.pose.get("rd"));
+                let bench = p.pose.get("bench").and_then(serde_json::Value::as_f64).unwrap_or(0.0) as i32;
+                Some(crate::hosts::magic::aura::AuraPeer {
+                    id: t.id,
+                    feet: t.feet,
+                    yaw,
+                    aura,
+                    kit,
+                    mounted: dfo_hosts::auras::peer_mounted(rd, bench),
+                    veiled: t.concealed,
+                })
+            })
+            .collect()
+    }
+
     /// pkg-dungeon: the peers at their feet in this page's scene, the frame its own pose is told from: the open
     /// air's (and a building's street's) origin, a dungeon's own frame.
     pub fn peers_here(&self) -> Vec<crate::hosts::combat::staff::Tagged> {

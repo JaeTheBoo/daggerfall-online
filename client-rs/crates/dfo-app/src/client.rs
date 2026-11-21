@@ -1419,8 +1419,7 @@ impl Client {
             }
             self.magic.feed.frame = o.cast_frame();
             // gsout: my own aura and kit at my feet, as the service last stated them
-            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and a rider's
-            // fold and the travel view are not read; feed them once the relay and the view carry them.
+            // shortcut: a rider's fold and the travel view are not read; feed them once the view carries them.
             let (own_aura, own_kit) = o.own_aura();
             let pose = dfo_intent::WorldSource::view(&o.world).pose;
             let spawned = dfo_intent::WorldSource::view(&o.world).place.is_some();
@@ -1432,6 +1431,7 @@ impl Client {
                 yaw: pose.yaw.into(),
                 own_aura,
                 own_kit,
+                peers: o.aura_peers(), // pkg-winrows-relayfeeds
                 ..Default::default()
             };
         }
