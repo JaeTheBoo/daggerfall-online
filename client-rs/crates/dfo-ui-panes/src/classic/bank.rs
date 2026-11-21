@@ -20,6 +20,8 @@ pub const AMOUNT_MAX_CHARS: usize = 9;
 pub const BANK_LABELS: [[f64; 2]; 4] = [[150.0, 14.0], [156.0, 24.0], [96.0, 34.0], [71.0, 44.0]];
 pub const INPUT_RECT: [f64; 4] = [113.0, 146.0, 103.0, 12.0];
 pub const EXIT_RECT: [f64; 4] = [92.0, 159.0, 40.0, 19.0];
+/// The silver sale's row (bankWindow.js `sellMarks`, the port's own): drawn under the ship buttons, right of EXIT.
+pub const MARKS_RECT: [f64; 4] = [140.0, 164.0, 77.0, 8.0];
 
 /// The ten buttons, in the JS's hit order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,6 +61,8 @@ pub enum Txn {
     WithdrawLetter,
     RepayLoan,
     BorrowLoan,
+    /// The port's own silver sale (bankWindow.js MARKS_ENTRY).
+    SellMarks,
 }
 
 /// What the caller's ledger reads: the label faces, and whether a loan stands to repay.
@@ -69,6 +73,9 @@ pub struct BankView {
     pub loan_due: String,
     pub loan_by: String,
     pub has_loan: bool,
+    /// The silver sale's row: its words and whether it may be pressed (bankWindow.js enabled('sellMarks')); None
+    /// where the Marks service is not read.
+    pub marks: Option<(String, bool)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -210,6 +217,14 @@ impl BankWindow {
         if in_panel(EXIT_RECT, vx, vy) {
             return if self.txn == Txn::None { BankIntent::Close } else { BankIntent::Click };
         }
+        if in_panel(MARKS_RECT, vx, vy) {
+            // bankWindow.js _button('sellMarks'): the amount field, when the service may sell
+            if self.txn == Txn::None && v.marks.as_ref().is_some_and(|m| m.1) {
+                self.open_input(Txn::SellMarks);
+                return BankIntent::Click;
+            }
+            return BankIntent::None;
+        }
         let Some((b, _)) = BUTTONS.iter().find(|(_, r)| in_panel(*r, vx, vy)) else { return BankIntent::None };
         if !self.enabled(*b, v) {
             return BankIntent::None;
@@ -234,6 +249,9 @@ impl BankWindow {
         let faces = [&v.account, &v.inventory, &v.loan_due, &v.loan_by];
         for (t, [x, y]) in faces.into_iter().zip(BANK_LABELS) {
             shadow_text(out, font, t, m, px + x, py + y, Label::default());
+        }
+        if let Some((t, _)) = &v.marks {
+            shadow_text(out, font, t, m, px + MARKS_RECT[0], py + MARKS_RECT[1], Label::default());
         }
         if self.txn != Txn::None {
             let text = format!("{}_", self.value);

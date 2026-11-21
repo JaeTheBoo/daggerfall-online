@@ -97,6 +97,7 @@ pub fn fill(f: &mut Feed) {
         loan_due: "200".into(),
         loan_by: "3 Rain's Hand".into(),
         has_loan: true,
+        marks: None,
     });
     let cell = |stack| ItemCell { stack, ..ItemCell::default() };
     let potion = PotionView {

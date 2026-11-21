@@ -88,6 +88,7 @@ pub fn bank_view(entity: &Value, region: i64, online: bool, own: Option<f64>) ->
         loan_due: text(here.get("loanTotal")),
         loan_by: due_short(here.get("loanDueDate"), own),
         has_loan: number(here.get("loanTotal")) > 0.0,
+        marks: None,
     })
 }
 

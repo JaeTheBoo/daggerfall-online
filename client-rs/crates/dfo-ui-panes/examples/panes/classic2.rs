@@ -160,6 +160,7 @@ fn bank(ctx: &mut Ctx) -> R {
             loan_due: "200".into(),
             loan_by: "3 Rain's Hand".into(),
             has_loan: true,
+            marks: None,
         };
         if layer == "main" {
             w.open_input(Txn::DepositGold);

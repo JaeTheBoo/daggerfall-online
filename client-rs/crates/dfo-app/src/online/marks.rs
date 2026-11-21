@@ -19,7 +19,6 @@ use serde_json::{json, Map, Value};
 
 /// marksLaw.js MARKS_BANK: the gold a Mark buys, and the most sold a day.
 pub const GOLD_PER_MARK: u64 = 8;
-#[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
 pub const MARKS_PER_DAY: u64 = 300;
 /// marksBook.js RETRY: the errors asked again.
 const RETRY: [&str; 2] = ["offline", "server"];
@@ -110,13 +109,11 @@ fn keep(store: &mut dyn MarksStore, key: &str, sale: Option<&Sale>) {
 
 impl MarksBook {
     /// The kept sale of this account and character, if one waits.
-    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
     pub fn kept(store: &dyn MarksStore, account: &str, character: Option<&str>) -> Option<Sale> {
         table(store).get(&slot(account, character)).and_then(Sale::of)
     }
 
     /// `pending`: a sale of this account's and character's waits to settle, or an ask is out.
-    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
     pub fn pending(&self, store: &dyn MarksStore, account: Option<&str>, character: Option<&str>) -> bool {
         self.busy.is_some() || account.is_some_and(|a| Self::kept(store, a, character).is_some())
     }
@@ -134,7 +131,6 @@ impl MarksBook {
     }
 
     /// `sell(marks, credit, where)`: the sale kept, then asked (the sale to send), or the words why not.
-    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
     pub fn sell(
         &mut self,
         store: &mut dyn MarksStore,
@@ -233,7 +229,6 @@ impl MarksBook {
     }
 
     /// The session dropped with an ask out: the ask is let go (the sale stays kept, to settle under the same id).
-    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
     pub fn dropped(&mut self) {
         self.busy = None;
     }

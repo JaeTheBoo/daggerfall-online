@@ -40,7 +40,8 @@ pub mod wild_book;
 pub mod legacy_feet;
 // pkg-worldhosts-passes
 pub mod marks;
-// pkg-winrows-rulesx: the port towns near the player
+mod marks_bank; // pkg-panels-shops
+                // pkg-winrows-rulesx: the port towns near the player
 pub mod harbour_rows;
 // pkg-winrows-timers: the event board's online answers
 pub mod timers_rows;
@@ -651,6 +652,10 @@ impl OnlineWorld {
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        let marks = self.marks_row(); // pkg-panels-shops
+        if let Some(v) = feed.bank_ledger.as_mut() {
+            v.marks = marks; // pkg-panels-shops
+        }
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
@@ -754,6 +759,7 @@ impl WorldSource for OnlineWorld {
         let intents = self.crafts.take(&mut self.driver, &mut self.world, intents); // pkg-dungeon-prof
                                                                                     // a shop's shelf open takes its window's presses first (online/shelf.rs)
         let intents = self.driver.shelf_take(&mut self.world, &intents);
+        let intents = self.marks_commit(&intents); // pkg-panels-shops
         let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
         // pkg-worldhosts-passes: the ledger's amounts go through the realm's home (bankActAsk.js bankAsk)
         for i in intents.iter_mut() {
@@ -1350,7 +1356,6 @@ mod tests {
 // pkg-worldhosts-passes
 /// The Marks the bank's window reads (bankWindow.js `hooks.marks`): `open` the currency open to this account (None
 /// before the service said), the balance, today's counts, and `pending` a sale waiting to settle or an ask out.
-#[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct MarksState {
     pub open: Option<bool>,
@@ -1391,7 +1396,6 @@ impl OnlineWorld {
     }
 
     /// The Marks hook: the state the bank's window reads (`marks.open()`, `balance()`, `today()`, `pending()`).
-    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
     pub fn marks_state(&self) -> MarksState {
         let (acct, ch) = self.marks_who();
         let store = NetStore(store());
@@ -1405,7 +1409,6 @@ impl OnlineWorld {
 
     /// The Marks hook: `sellMarks(n)` at this bank (marksBook.js sell). Err with the words when it is not asked; the
     /// sale's own words come as the service answers, on the driver's line.
-    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
     pub fn sell_marks(&mut self, n: u64) -> Result<(), String> {
         let (acct, ch) = self.marks_who();
         let mut store = NetStore(store());
