@@ -54,7 +54,7 @@ fn ask(a: &Ask) -> Value {
 
 #[test]
 fn d_townbook() {
-    check("d_townbook.json", 45, |_name, a| {
+    check("d_townbook.json", 32, |_name, a| {
         let mut h = Host {
             now: f(&a[0]),
             relay: a[1].as_f64(),

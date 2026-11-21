@@ -4,6 +4,8 @@
 // over fake deps, through the death and the birth that lead there. Each step keeps what it answered, the lines said,
 // the deps it called, the dice it drew, the line's record by its print and what the one played carries.
 const src = '../../../src/';
+// a founding mints its line's id off the wall clock: pinned, so a run writes the same fixture
+Date.now = () => 1_800_000_000_000;
 const { createLegacyHost } = await import(`${src}scenes/legacyHost.js`);
 const { MODELS } = await import(`${src}systems/legacy/family.js`);
 const { legacySettings } = await import(`${src}systems/legacy/settings.js`);
