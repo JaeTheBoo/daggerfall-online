@@ -888,6 +888,8 @@ impl Client {
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        // pkg-worldhosts-passes: the jungle's haze in every world program's fog (hazeGlsl.js, fogFactorAt)
+        self.renderer.set_haze(self.world.hosted.draws.haze_law);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {

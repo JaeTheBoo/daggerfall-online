@@ -3,8 +3,8 @@
 //! (dfo-hosts `land::jungle::HazeOut`: `sky_haze` is uHazeSky, `haze` uJungleHaze). [`haze_at`] and
 //! [`haze_sky_mix`] are the shader's law on the CPU, term for term (world/jungle/jungleHaze.js hazeTransmittance).
 //!
-//! Not drawn: the haze's world half (every world program's fog block takes hazeAt in the JS); a host pass is not
-//! handed the depth it needs, and fog.wgsl does not carry the law yet.
+//! The world half is fog.wgsl's: every world program's fog_factor_at multiplies in hazeAt over the frame's
+//! `jungle_haze` (fogGlsl.js fogFactorAt), which the host hands the renderer through `Renderer::set_haze`.
 
 use crate::creature_pass::OVER_KEEP_ALPHA;
 use crate::renderer::{pipeline, shader, uniform_group, uniform_layout, PipeDesc};
