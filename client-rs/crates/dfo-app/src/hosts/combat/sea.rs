@@ -284,10 +284,8 @@ fn fleet_list(now: f64, feed: &SeaFeed) -> Option<FleetList> {
     let size = dfo_terrain::TERRAIN_SIZE;
     let to_scene = |x: f64, y: f64| ((x - f64::from(o.0)) * size, (f64::from(o.1) + 1.0 - y) * size);
     let ((ax, az), (bx, bz)) = (to_scene(a.0, a.1), to_scene(b.0, b.1));
-    let len = match (bx - ax).hypot(bz - az) {
-        l if l == 0.0 => 1.0,
-        l => l,
-    };
+    // `Math.hypot(...) || 1`
+    let len = Some((bx - ax).hypot(bz - az)).filter(|l| *l != 0.0 && !l.is_nan()).unwrap_or(1.0);
     let (dx, dz) = ((bx - ax) / len, (bz - az) / len);
     let at = |x: f64, z: f64, st: [f64; 2]| [x + dz * st[0] - dx * st[1], 0.0, z - dx * st[0] - dz * st[1]];
     let ships = (f.ships.iter())
