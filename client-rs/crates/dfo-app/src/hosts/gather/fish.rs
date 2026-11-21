@@ -17,7 +17,6 @@ use super::haul::label;
 pub const UNPORTED: &[(&str, &str)] = &[
     ("fish", "src/scenes/professionsHost.js:waterAt / waterY / busy (no helm and no water read at the cast stand)"),
     ("fish", "src/scenes/professionsHost.js:trophy (a trophy fish into the pack: the pack is the service's)"),
-    ("fish", "src/systems/firmamentLive.js:firmActMult (the Firmament's patient line: the act takes 1)"),
 ];
 
 /// `NET_WHERE_WORDS`: where the ground refuses the cast.
@@ -66,7 +65,7 @@ pub fn start(n: &Node, p: &Plan, rows: &dyn GatherRows, seed: f64) -> Result<Sta
             hour: rows.hour(),
             storm: rows.storm(),
             gentle: rows.gentle(),
-            firm: 1.0,
+            firm: rows.act_mult("fishing"),
         },
         Box::new(move || dice.next_f64()),
         rows.school_at(),

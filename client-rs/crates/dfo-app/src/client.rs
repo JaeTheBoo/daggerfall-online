@@ -2995,6 +2995,8 @@ impl Client {
                     collider: Some(&o.collider),
                     schools: self.stream.gather.schools(),
                     look: (eye, fwd),
+                    // pkg-dungeon: the committed tree, not the window's pending edits (firmamentLive.js's in force)
+                    firm: o.world.acct.firmament.as_ref().map(|f| f.tree.clone()),
                 };
                 let out = self.gather.step(&f, &rows, &input);
                 o.driver.gather_pose = out.pose;

@@ -119,6 +119,10 @@ pub trait GatherRows {
     fn gentle(&self) -> bool {
         false
     }
+    /// `firmActMult(profession)`: the Firmament's widening of a gathering act's window, 1 with no tree in force.
+    fn act_mult(&self, _profession: &str) -> f64 {
+        1.0
+    }
     /// The weather word falling on the player (`fallingWeather().word`).
     fn weather(&self) -> String {
         String::new()
@@ -196,6 +200,8 @@ pub struct BookRows<'a> {
     /// The day's schools standing on the streamed water, and the look (eye, direction) a cast is thrown along.
     pub schools: Vec<dfo_seats::fish::SchoolPlace>,
     pub look: ([f64; 3], [f64; 3]),
+    /// The character's committed Firmament tree, online (firmamentLive.js `setFirmamentTree`); None unread.
+    pub firm: Option<dfo_powers::firmament::Tree>,
 }
 
 impl BookRows<'_> {
@@ -230,6 +236,12 @@ impl GatherRows for BookRows<'_> {
     fn harvested(&self) -> Vec<Harvested> {
         self.harvested.take()
     }
+    fn act_mult(&self, profession: &str) -> f64 {
+        let mut live = dfo_powers::firmament::live::FirmamentLive::new();
+        live.set_tree(self.firm.as_ref());
+        live.set_online(true);
+        live.act_mult(profession)
+    }
     fn tired_in_water(&self) -> bool {
         self.tired
     }
@@ -254,5 +266,32 @@ impl GatherRows for BookRows<'_> {
         // the node's own upright stands this short of the ray's end
         let room = l - 0.35;
         room <= 0.0 || c.raycast(from, d.map(|v| v / l), room, false) >= room
+    }
+}
+
+#[cfg(test)]
+mod firm_tests {
+    use super::*;
+
+    #[test]
+    fn a_gathering_act_takes_the_firmaments_widening_and_one_with_no_tree() {
+        let book = dfo_trades::professions::book::ProfBook::new(0.0);
+        let rows = |firm| BookRows {
+            book: &book,
+            nodes: Vec::new(),
+            pack: Vec::new(),
+            harvested: Default::default(),
+            gentle: false,
+            tired: false,
+            cards: false,
+            collider: None,
+            schools: Vec::new(),
+            look: ([0.0; 3], [0.0, 0.0, 1.0]),
+            firm,
+        };
+        assert_eq!(rows(None).act_mult("herbalism"), 1.0);
+        assert_eq!(NoRows.act_mult("fishing"), 1.0);
+        // a tree with no sign is none in force
+        assert_eq!(rows(Some(dfo_powers::firmament::Tree::default())).act_mult("fishing"), 1.0);
     }
 }
