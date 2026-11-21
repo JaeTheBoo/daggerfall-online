@@ -15,6 +15,7 @@ pub mod caravan;
 pub mod dragon;
 pub mod draw;
 pub mod forecast;
+pub mod land;
 pub mod landform_sites;
 pub mod monument;
 pub mod online_feed;
@@ -31,6 +32,7 @@ pub mod sweeps;
 pub mod tamriel_roads;
 pub mod town_meets;
 pub mod trees;
+pub mod weather;
 pub mod wild_drop;
 pub mod wild_escrow;
 pub mod wild_seize;
@@ -83,6 +85,15 @@ pub struct Scenes3Hosts {
     pub bay_gate: Option<Option<rite_feed::BayGate>>,
     /// The Starfall's nights over the gate's scan (the online rows' stars).
     pub stars: online_feed::StarNights,
+    /// The Bay's places by pixel, for the town meets.
+    bay_places: land::BayPlaces,
+    /// The towns the eye's pixel meets, read at `meets_at`.
+    pub meets: Option<Vec<(i32, i32, town_meets::Outline)>>,
+    meets_at: Option<(i32, i32)>,
+    /// The weather map over the land and the snow's lattice, made at the first ground.
+    pub weather: Option<weather::Weather>,
+    /// The forecast line last said.
+    forecast_said: String,
 }
 
 impl Scenes3Hosts {
@@ -116,10 +127,30 @@ impl Scenes3Hosts {
             saddle: Default::default(),
             town_meets: Default::default(),
             sky: None,
-            arena2: None,
             snow_feed: None,
             bay_gate: None,
-            stars: online_feed::StarNights::new(arena2),
+            stars: online_feed::StarNights::new(arena2.clone()),
+            arena2,
+            bay_places: Default::default(),
+            meets: None,
+            meets_at: None,
+            weather: None,
+            forecast_said: String::new(),
+        }
+    }
+
+    /// The overworld forecast (overworldForecastHost.js `line`, which the travel view's sky shows): read off the weather
+    /// map at the eye and said on the HUD when it changes.
+    // shortcut: no journey is handed in (Travel Options' way ahead), so the line is always the place's own.
+    fn forecast_frame(&mut self, f: &HostFrame, out: &mut HostOut) {
+        let (Some(w), Some(g)) = (self.weather.as_ref(), f.loaded.and_then(|l| l.ground.as_ref())) else { return };
+        let field = weather::field_of([f.eye[0], f.eye[2]], g.origin());
+        let minute = dfo_travel::clock::shared_classic_minutes(f.wall_ms);
+        let at = |x: f64, z: f64, m: f64| w.forecast_at(x, z, m);
+        let line = self.forecast.line(f.wall_ms, field, minute, false, &at, None, &|_, _, _| String::new());
+        if f.outside && !line.is_empty() && line != self.forecast_said {
+            out.says.push(line.clone());
+            self.forecast_said = line;
         }
     }
 
@@ -179,6 +210,8 @@ impl Scenes3Hosts {
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
         self.tick_snow(f);
+        // outhosts: the forecast line off the weather map
+        self.forecast_frame(f, out);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
         self.witches.frame(f, self.town_map_id, online, out);
@@ -190,6 +223,8 @@ impl Scenes3Hosts {
         // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
         // app; the watch is not asked to defend until they are.
         self.raid.frame(self.raid_word.as_ref(), false, out);
+        // outhosts: the saddle's read off the view's transport mode
+        self.saddle.step(f);
     }
 }
 

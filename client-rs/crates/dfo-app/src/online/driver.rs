@@ -178,6 +178,8 @@ pub struct Driver {
     // naval
     /// The hub's sea words (`onWdun`: the fleets' `st` and `fd`), for the sea's ventures.
     pub wdun: Vec<Value>,
+    /// The horse and the cart the save's pack holds (mountRig.js's transport rows), which the mount toggles through.
+    pub owned: dfo_ui_cards::transport::Owned,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -345,6 +347,7 @@ impl Driver {
             wref: Vec::new(),
             staff: StaffWords::default(),
             wdun: Vec::new(),
+            owned: Default::default(),
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -571,6 +574,8 @@ impl Driver {
         self.pack = super::sheet::pack_tools(save);
         self.entity = Some(save.clone());
         self.worn = Some(crate::hosts::gs::pump::worn_of_save(save));
+        let items = save["items"].as_array().map_or(&[][..], Vec::as_slice);
+        self.owned = dfo_net::pane_feed::transport_owned(items, false);
         // the profession book reads as the save's character (`characterIdOf(playerEntity)`), from a new book each entry
         let character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
         super::prof::rejoined(&mut world.prof, character);
