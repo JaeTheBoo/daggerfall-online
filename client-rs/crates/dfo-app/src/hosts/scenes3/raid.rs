@@ -104,9 +104,7 @@ mod tests {
         assert!(defenders_allowed(None));
         assert!(defenders_allowed(Some(&json!({ "crimeCommitted": 0 }))));
         assert!(!defenders_allowed(Some(&json!({ "crimeCommitted": 3 }))));
-        let beast = |ended: bool| {
-            json!({ "activeEffects": [{ "kind": "racialOverride", "racial": "lycanthropy", "isTransformed": true, "ended": ended }] })
-        };
+        let beast = |ended: bool| json!({ "activeEffects": [{ "kind": "racialOverride", "racial": "lycanthropy", "isTransformed": true, "ended": ended }] });
         assert!(!defenders_allowed(Some(&beast(false))));
         assert!(defenders_allowed(Some(&beast(true))));
     }

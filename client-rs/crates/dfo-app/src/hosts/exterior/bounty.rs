@@ -121,11 +121,8 @@ impl BayGround {
         if bay && !(x > 0 && y > 0 && x < 999 && y < 499) {
             return false;
         }
-        let placed = if bay {
-            self.places.contains(&(x, y))
-        } else {
-            crate::places::town_on_pixel_past(&self.arena2, xi, yi)
-        };
+        let placed =
+            if bay { self.places.contains(&(x, y)) } else { crate::places::town_on_pixel_past(&self.arena2, xi, yi) };
         if placed || spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE) {
             return false;
         }
