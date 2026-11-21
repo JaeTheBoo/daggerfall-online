@@ -53,6 +53,16 @@ pub struct Basics {
     pub seducer_transform2_frames: Option<Vec<i32>>,
     /// The row casts no shadow (src/characters/enemy/foeLook.js setupFoeLook).
     pub no_shadow: Option<bool>,
+    /// The bare blow's damage (formulas.js chooseEnemyWeapon), a zero-damage hit's parry ring, the blood's index,
+    /// the team (gsLedHost.js kindTeam), the loot table and map chance (enemyLoot.js), the soul's points.
+    pub min_damage: Option<i32>,
+    pub max_damage: Option<i32>,
+    pub parry_sounds: Option<bool>,
+    pub blood_index: Option<i32>,
+    pub team: Option<String>,
+    pub loot_table_key: Option<String>,
+    pub map_chance: Option<f64>,
+    pub soul_pts: Option<f64>,
 }
 
 impl Basics {

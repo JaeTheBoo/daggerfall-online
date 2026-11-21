@@ -207,7 +207,10 @@ impl DungeonHosts {
         let opts = || dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
         if let Some(p) = &self.pack {
             for (feet, yaw) in p.members() {
-                own.stand(p.mobile_type as u16, feet, yaw, opts());
+                let n = own.stand(p.mobile_type as u16, feet, yaw, opts());
+                // shortcut: the pack carries no marks yet (super dungeon, growth, champion, elite), so the dress is
+                // plain; hand the spawn's marks here once the pack word names them.
+                own.dress(n, &crate::hosts::gs::own_scale::Marks::default());
             }
         }
     }

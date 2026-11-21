@@ -24,7 +24,7 @@ use dfo_assets::woods::WoodsFile;
 use dfo_hosts::sea::deep_host::DeepBuild;
 use dfo_hosts::sea::ocean_holes::Pit;
 use dfo_intent::world_pixel_key;
-use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
+use dfo_render::lab_grass::{floor_records_of, grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
@@ -87,6 +87,8 @@ struct RingTown {
     ground: Pixel,
     /// pkg-worldhosts: its merchant yards in the scene (pixelBuild.js `merchantYards` over every built town).
     yards: Vec<crate::world::yards_host::FolkSite>,
+    /// Its headstones in the scene when it is a graveyard (pixelBuild.js pixelGraves over every built pixel).
+    graves: Vec<crate::places::StoneBox>,
 }
 
 /// A town's stamp on its pixel: the stamped tiles, the rect flattened and the level it is flattened to (None: the
@@ -106,7 +108,7 @@ struct Builder {
 type WaterLook = ([f32; 3], Vec<PuddleMask>);
 
 /// A ground archive's grass: the records a blade stands on (src/render/labGrass.js grassRecordsOf) and each record's mean colour.
-type GrassLook = (Vec<usize>, Vec<[f64; 3]>);
+type GrassLook = (Vec<usize>, Vec<[f64; 3]>, Vec<usize>);
 
 /// An archive read: each record's flat size, its textures, and a ground archive's water and grass.
 type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<(WaterLook, GrassLook)>);
@@ -142,6 +144,7 @@ pub struct Ground {
     towns: HashMap<(i32, i32), SceneData>,
     /// pkg-worldhosts: each ring town's yards, in the scene.
     ring_yards: HashMap<(i32, i32), Vec<crate::world::yards_host::FolkSite>>,
+    ring_graves: HashMap<(i32, i32), Vec<crate::places::StoneBox>>,
     /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
     asked: HashSet<(i32, i32)>,
     /// The neighbours still to ask, nearest first.
@@ -346,10 +349,26 @@ fn ring_town(
         };
         m.yards.iter().map(|y| (at(y), folk)).collect()
     });
-    Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px, yards: yards.unwrap_or_default() }))
+    let graves = if loc.map_table_data.location_type == crate::places::GRAVEYARD {
+        crate::places::tombstone_boxes(&town.scene, &town.model_meshes)
+    } else {
+        Vec::new()
+    };
+    Ok(Some(RingTown {
+        scene: town.scene,
+        textures: town.textures,
+        ground: px,
+        yards: yards.unwrap_or_default(),
+        graves,
+    }))
 }
 
 impl Ground {
+    /// The ring's graveyards: each one's pixel and its headstones in the scene.
+    pub fn ring_graves(&self) -> impl Iterator<Item = ((i32, i32), &[crate::places::StoneBox])> {
+        self.ring_graves.iter().map(|(&p, g)| (p, g.as_slice()))
+    }
+
     /// pkg-worldhosts: the yards of the ring's towns built about the eye, in the scene.
     pub fn ring_yards(&self) -> impl Iterator<Item = &crate::world::yards_host::FolkSite> {
         self.ring_yards.values().flatten()
@@ -420,6 +439,7 @@ impl Ground {
             grass: HashMap::new(),
             towns: HashMap::new(),
             ring_yards: HashMap::new(),
+            ring_graves: HashMap::new(),
             asked: HashSet::new(),
             queue: Vec::new(),
             in_flight: None,
@@ -472,6 +492,11 @@ impl Ground {
     /// Every held pixel and its heightmap samples (the motor's floor reads them).
     pub fn held_pixels(&self) -> impl Iterator<Item = ((i32, i32), &[f32])> {
         self.pixels.iter().map(|(&p, px)| (p, px.samples.as_slice()))
+    }
+
+    /// The town's own scene as the stamp stood it, before the ground joins it.
+    pub fn town_scene(&self) -> &SceneData {
+        &self.town
     }
 
     /// The towns' meshes (the town's own and the ring neighbours' landed), without the ground's: the motor's walls.
@@ -573,8 +598,19 @@ impl Ground {
     // shortcut: a puddle record's dry part, road painters' paths, winter and a star's or a rite's clearing are not
     // asked (the app builds no roads or seasons yet); add them with those.
     pub fn grass_at(&self, x: f64, z: f64) -> Option<f64> {
+        self.keep_at(x, z, false)
+    }
+
+    /// src/scenes/world.js frameGrass `keep(x, z, true)`: the jungle floor's keep, on its records (labGrass.js
+    /// floorRecordsOf: the dirt and the grass by their place, whatever their colour) and the meadow's other laws.
+    pub fn floor_at(&self, x: f64, z: f64) -> Option<f64> {
+        self.keep_at(x, z, true)
+    }
+
+    fn keep_at(&self, x: f64, z: f64, floor: bool) -> Option<f64> {
         static WATER: std::sync::OnceLock<[u8; 256]> = std::sync::OnceLock::new();
-        let (byte, (records, _), p, lx, lz) = self.grass_tile(x, z)?;
+        let (byte, (grass, _, floors), p, lx, lz) = self.grass_tile(x, z)?;
+        let records = if floor { floors } else { grass };
         let rec = (byte >> 2) as usize;
         let wet = WATER.get_or_init(|| water_mask_table(true))[byte as usize] != 0;
         if rec == 0 || wet || !records.contains(&rec) {
@@ -586,7 +622,7 @@ impl Ground {
 
     /// src/scenes/world.js frameGrass `ground`: the mean colour of the tile under (x, z), for a blade's root.
     pub fn grass_colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
-        let (byte, (_, means), ..) = self.grass_tile(x, z)?;
+        let (byte, (_, means, _), ..) = self.grass_tile(x, z)?;
         means.get((byte >> 2) as usize).copied()
     }
 
@@ -684,6 +720,7 @@ impl Ground {
                     self.pixels.insert(p, t.ground);
                     self.towns.insert(p, t.scene);
                     self.ring_yards.insert(p, t.yards);
+                    self.ring_graves.insert(p, t.graves);
                     // The pixel stands again with its town on it: its hosts stand theirs afresh.
                     self.events.push(PixelEvent::Built(p));
                     landed.get_or_insert_with(Vec::new).extend(t.textures);
@@ -740,6 +777,7 @@ impl Ground {
         }
         self.towns.retain(|p, _| wanted.contains(p));
         self.ring_yards.retain(|p, _| wanted.contains(p));
+        self.ring_graves.retain(|p, _| wanted.contains(p));
         self.asked.retain(|p| wanted.contains(p));
         // A neighbour that left the ring while it waited is never built.
         self.queue.retain(|p| wanted.contains(p));
@@ -989,7 +1027,7 @@ fn archive_textures(arena2: &Path, palette: &DfPalette, archive: u16, flat: bool
     }
     let tiles: Vec<Tile> =
         layers.iter().map(|l| Tile { width: l.width as usize, height: l.height as usize, colors: &l.colors }).collect();
-    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect());
+    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect(), floor_records_of(&tiles));
     let water = layers.first().map(|w| (body_color(w), puddle_masks(&layers).unwrap_or_default()));
     Ok((sizes, out, water.map(|w| (w, grass))))
 }
@@ -1027,6 +1065,29 @@ mod tests {
         let (mut g, _) = arkbridge_ground()?;
         let (scene, tex) = g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().expect("the first call builds");
         Some((g, scene, tex))
+    }
+
+    /// The Rainforest's ground is the Swamp's (402): its grass is an olive mud the meadow's colour test refuses, so
+    /// about the eye at pixel (903, 273) only the jungle floor's keep (its records by place) takes the ground.
+    #[test]
+    fn the_jungle_floor_keeps_the_swamp_grass_the_meadow_refuses() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        if !dfo_terrain::continent::default_path().exists() {
+            return;
+        }
+        let mut g = Ground::open(&a, (903, 273)).unwrap();
+        let mid = TERRAIN_SIZE / 2.0;
+        g.follow([mid as f32, 0.0, mid as f32], FrameFit::default()).unwrap();
+        let ring = |keep: &dyn Fn(f64, f64) -> Option<f64>| {
+            (0..64)
+                .filter(|i| {
+                    let an = *i as f64 / 64.0 * std::f64::consts::TAU;
+                    keep(mid + 10.0 * an.cos(), mid + 10.0 * an.sin()).is_some()
+                })
+                .count()
+        };
+        assert_eq!(ring(&|x, z| g.grass_at(x, z)), 0, "the meadow stands none on the swamp's grass");
+        assert!(ring(&|x, z| g.floor_at(x, z)) > 48, "the floor takes the ground about the eye");
     }
 
     #[test]

@@ -18,6 +18,8 @@ const SPRITE_FIELDS = [
   'primaryAttackAnimFrames', 'primaryAttackAnimFrames2', 'primaryAttackAnimFrames3', 'primaryAttackAnimFrames4',
   'primaryAttackAnimFrames5', 'chanceForAttack2', 'chanceForAttack3', 'chanceForAttack4', 'chanceForAttack5',
   'spellAnimFrames', 'rangedAttackAnimFrames', 'seducerTransform1Frames', 'seducerTransform2Frames', 'noShadow',
+  // the fight's and the loot's: a weapon's choice, a parry's ring, the blood, the team, the loot table and map
+  'minDamage', 'maxDamage', 'parrySounds', 'bloodIndex', 'team', 'lootTableKey', 'mapChance', 'soulPts',
 ];
 
 /** Every vanilla row's sprite fields, keyed by mobile id (absent fields left out, as the JS rows leave them). */

@@ -33,6 +33,10 @@ for _ in $(seq 1 120); do
 done
 [ -s "$OUT/run.json" ] || { echo "the servers never came up"; cat "$OUT/servers.log"; exit 1; }
 cd "$crate_root"
+# the ground the gather, fell and fish steps stand on: the continent bake, made once if this machine has none
+cont="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
+[ -s "$cont" ] || (cd conformance && node --input-type=module -e \
+  "await (await import('./assets/world.mjs')).default(process.argv[1])" "$ARENA2_PATH")
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
 # the level-up through the character's home (headless): Ascend's `do` and the home's `did`

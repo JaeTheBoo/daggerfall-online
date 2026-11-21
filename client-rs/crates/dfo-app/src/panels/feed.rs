@@ -89,7 +89,12 @@ pub struct Feed {
     pub seat: S<dyn SeatState>,
     pub broker: S<dyn BrokerState>,
     pub vendors: S<super::vendor_tab::VendorsFeed>, // pkg-panels-trade
-    pub work: S<super::work_tab::WorkFeed>,         // pkg-panels-trade
+    /// The post box's last answer (`/v1/post/box`) and the pieces read (`/v1/post/read`'s `data.post`).
+    pub post_box: Option<serde_json::Value>,
+    pub post_read: Vec<serde_json::Value>,
+    /// What the season window reads past the clock (seasonBookModel's `boards`, `signedIn`); None offline.
+    pub season: Option<serde_json::Value>,
+    pub work: S<super::work_tab::WorkFeed>, // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
     pub account: S<dyn AccountState>,
@@ -232,6 +237,8 @@ pub struct Feed {
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,
+    /// The saddle panel's data while the rider sits a horse or a cart (hosts/scenes3 `ride_frame`).
+    pub saddle: Option<dfo_ui_enhanced::play::saddle::SaddleData>,
     /// A Yes/No (or OK) box the world asks.
     pub ask_box: Option<super::uicards::AskBox>,
     /// A timed act's wait window: its word and its seconds.

@@ -155,6 +155,8 @@ pub struct RoomPerson {
     pub archive: u16,
     pub record: u16,
     pub faction_id: f64,
+    /// The record's position (the arena's gate people are found by it).
+    pub position: u32,
 }
 
 /// One of a room's action doors (interiorLayout.js actionDoors): its closed box and its open turn (native units).
@@ -200,11 +202,11 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
     let action_doors = laid
         .action_doors
         .iter()
-        .map(|d| {
-            let (centre, size) =
-                kit.model(d.placed.model_id).map_or(([0.0; 3], [1.0, 2.0, 0.2]), |m| bounds(&m.positions));
+        // a door whose model this data set lacks is skipped, as load_interior lays no mesh for it
+        .filter_map(|d| {
+            let (centre, size) = bounds(&kit.model(d.placed.model_id)?.positions);
             let door = Door { matrix: d.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size };
-            ActionDoor { door, open_rotation: d.open_rotation }
+            Some(ActionDoor { door, open_rotation: d.open_rotation })
         })
         .collect();
     let s = GLOBAL;
@@ -217,6 +219,7 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
             archive: o.texture_archive,
             record: o.texture_record,
             faction_id: f64::from(o.faction_id),
+            position: o.position as u32,
         })
         .collect();
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
@@ -269,6 +272,28 @@ pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
     };
     let id = loc.map_table_data.map_id as u32;
     (id > 0).then(|| format!("dungeon:m{id}{tag}"))
+}
+
+/// worldModes.js roomIdentity's dungeon arm for a Bay dungeon: its MAPS row's mapId, region and name, and the size
+/// it is built at online (smallerDungeons.js dungeonRoomSize). None where the place is no Bay dungeon.
+// shortcut: no `instance` (placeInstance) and no curated `+n`: the client lays neither; add them with those slots.
+pub fn dungeon_identity(arena2: &Path, place: &Place) -> Option<serde_json::Value> {
+    let Place::Dungeon { .. } = place else { return None };
+    let loc = crate::places::bay_row(arena2, place).ok()??;
+    let site = DungeonSite::of_location(&loc)?;
+    let size = match online_size(&site, false) {
+        dfo_scene::dungeon::DungeonSize::Medium => "medium",
+        dfo_scene::dungeon::DungeonSize::Small => "small",
+        dfo_scene::dungeon::DungeonSize::Full => "full",
+    };
+    Some(serde_json::json!({
+        "kind": "dungeon",
+        "mapId": loc.map_table_data.map_id as u32,
+        "regionIndex": loc.region_index,
+        "name": loc.name,
+        "size": size,
+        "instance": null,
+    }))
 }
 
 /// activate.js `rayAabb`: the ray's distance to the box, 0 from inside it, or None when it misses.

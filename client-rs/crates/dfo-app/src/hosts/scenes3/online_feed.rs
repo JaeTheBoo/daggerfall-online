@@ -32,6 +32,7 @@ pub fn wind_day(climate: i32, pixel: (i32, i32), wall_ms: f64) -> WindDay {
         minutes: shared_classic_minutes(wall_ms),
         mode: DebugMode::Auto,
         gust_test: false,
+        heading: None,
     }
 }
 

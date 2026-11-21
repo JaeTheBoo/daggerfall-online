@@ -53,6 +53,10 @@ pub struct Loaded {
     pub town: Option<TownMap>,
     /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
     pub door_meshes: Vec<usize>,
+    /// A graveyard's headstones (pixelBuild.js pixelGraves): each one's scene box, numbered in the build's order.
+    pub graves: Vec<StoneBox>,
+    /// Each placed model's mesh and id (`Built::model_meshes`).
+    pub model_meshes: Vec<(usize, u32)>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -224,6 +228,8 @@ impl Loaded {
             ground: None,
             town: None,
             door_meshes: b.door_meshes,
+            graves: Vec::new(),
+            model_meshes: b.model_meshes,
         }
     }
 
@@ -403,11 +409,47 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     }
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
-            Ok(g) => stand_on(&mut town, g),
+            Ok(g) => {
+                // the stones as the stamp stood them on the ground (the town's meshes, in their own order)
+                if !town.graves.is_empty() {
+                    town.graves = tombstone_boxes(g.town_scene(), &town.model_meshes);
+                }
+                stand_on(&mut town, g)
+            }
             Err(e) => eprintln!("dfo-app: {} stands alone, with no ground ({e})", loc.name),
         }
     }
     Ok(town)
+}
+
+/// A headstone's box in the scene (min, max).
+pub type StoneBox = ([f64; 3], [f64; 3]);
+
+/// DFRegion.LocationTypes.Graveyard.
+pub const GRAVEYARD: u32 = 12;
+
+/// pixelBuild.js pixelGraves: each headstone model's box in the scene, in the build's order.
+pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<StoneBox> {
+    let mut out = Vec::new();
+    for &(i, id) in models {
+        if !dfo_rulesf::systems::searchables::is_tombstone_model(f64::from(id)) {
+            continue;
+        }
+        let Some(m) = scene.meshes.get(i) else { continue };
+        let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+        for p in m.positions.chunks_exact(3) {
+            let t = &m.model;
+            for a in 0..3 {
+                let v = f64::from(t[a] * p[0] + t[4 + a] * p[1] + t[8 + a] * p[2] + t[12 + a]);
+                lo[a] = lo[a].min(v);
+                hi[a] = hi[a].max(v);
+            }
+        }
+        if lo[0] <= hi[0] {
+            out.push((lo, hi));
+        }
+    }
+    out
 }
 
 /// A Bay town laid from its row: the town, the row as it was laid for the stamp to read (a walled city's ring already
@@ -421,6 +463,10 @@ fn bay_town(
     let own = own_for(&grid.block_names);
     let mut town = Loaded::from_built(lay_grid_with(arena2, blocks, &grid, Some(&own))?, Kind::Exterior);
     town.sky_base = Some(loc.climate.sky_base);
+    // SEARCH1: a Graveyard's headstones are searched (DFRegion LocationTypes.Graveyard, 12)
+    if loc.map_table_data.location_type == GRAVEYARD {
+        town.graves = tombstone_boxes(&town.scene, &town.model_meshes);
+    }
     let mut laid = loc.clone();
     laid.exterior.exterior_data.block_names = grid.block_names.clone();
     Ok((town, laid, grid, own))
@@ -499,6 +545,8 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        graves: Vec::new(),
+        model_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {
@@ -510,7 +558,7 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
 /// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
 /// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
 pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
-    let (bake, _) = PAST_THE_BAY.get()?.as_ref()?;
+    let bake = places_bake()?;
     let p = bake.arena_on(px, py)?;
     let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|k| *k == p.province)?;
     Some(crate::world::yards_host::TownFolk {
@@ -524,22 +572,38 @@ pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::y
 /// capital's centre pixel.
 type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
-/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
-static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
+/// The places bake (dfo-scene `PlacesBake`: the world's roll past the Bay, the JS's `arenaPlaceOnPixel`,
+/// `countryPlaceOnPixel` and the capitals' pins), read once for the whole client (seconds) and shared read-only by
+/// every host that asks, from any thread. None without the bake, said once.
+pub fn places_bake() -> Option<&'static PlacesBake> {
+    static BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
+    BAKE.get_or_init(|| {
+        PlacesBake::load_default()
+            .map_err(|e| eprintln!("dfo-app: no places bake, only ground past the Bay ({e})"))
+            .ok()
+    })
+    .as_ref()
+}
+
+/// MAPS.BSA's templates the bake's places clone (dfo-scene `Templates`), read once under the game's data and shared
+/// as [`places_bake`] is. None while MAPS.BSA will not read (asked again next time: a bad path is not kept).
+pub fn place_templates(arena2: &Path) -> Option<&'static Templates> {
+    static TEMPLATES: OnceLock<Templates> = OnceLock::new();
+    if let Some(t) = TEMPLATES.get() {
+        return Some(t);
+    }
+    let [m, c, p] = maps_bytes(arena2).ok()?;
+    let maps = MapsFile::new(&m, &c, &p).ok()?;
+    let t = Templates::new(&all_locations(&maps));
+    Some(TEMPLATES.get_or_init(|| t))
+}
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
 /// Also answers the grid's own blocks and a capital slice's centre pixel, for the stamp.
 fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<PastTheBay>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
-        Ok(bake) => Some((bake, Templates::new(&all_locations(&maps)))),
-        Err(e) => {
-            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
-            None
-        }
-    });
-    let Some((bake, templates)) = rolled else { return Ok(None) };
+    let (Some(bake), Some(templates)) = (places_bake(), place_templates(arena2)) else { return Ok(None) };
     let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
     // load_place's own-block step, kept here so the bake and templates above are read once, not per town.
     let mut own = own_for(&grid.block_names);
@@ -613,6 +677,17 @@ mod tests {
         assert_eq!(&scene.meshes[0].model[12..15], &[11.0, 5.0, -3.0]);
         assert_eq!(scene.meshes[0].model[0], 1.0, "the rotation stays");
         assert_eq!(scene.billboards[0].bases[0], [10.0, 5.0, -1.0]);
+    }
+
+    #[test]
+    fn the_places_bake_and_templates_are_read_once_and_shared() {
+        let Some(bake) = places_bake() else { return };
+        assert!(std::ptr::eq(bake, places_bake().unwrap()), "one bake for every asker");
+        let Some(a) = arena2() else { return };
+        let t = place_templates(&a).expect("the templates");
+        assert!(std::ptr::eq(t, place_templates(&a).unwrap()));
+        let ports = bake.arena.iter().filter(|p| p.port && t.arena_template(p).is_some()).count();
+        assert!(ports > 0, "the bake's ports clone MAPS templates");
     }
 
     fn arena2() -> Option<std::path::PathBuf> {
@@ -725,6 +800,22 @@ mod tests {
     }
 
     #[test]
+    fn a_graveyards_headstones_are_its_searchable_stones() {
+        let Some(a) = arena2() else { return };
+        let [m, c, p] = maps_bytes(&a).unwrap();
+        let maps = MapsFile::new(&m, &c, &p).unwrap();
+        let all = dfo_scene::build::all_locations(&maps);
+        let yard = all.iter().find(|l| l.map_table_data.location_type == GRAVEYARD).expect("the Bay has graveyards");
+        let place = bay_place(&a, &yard.region_name, &yard.name, false);
+        let l = load(&a, &place, false).unwrap();
+        assert!(!l.graves.is_empty(), "{} has headstones", yard.name);
+        assert!(l.graves.iter().all(|(lo, hi)| (0..3).all(|i| lo[i] <= hi[i])));
+        let town = all.iter().find(|l| l.map_table_data.location_type == dfo_scene::places::types::TOWN_CITY).unwrap();
+        let city = load(&a, &bay_place(&a, &town.region_name, &town.name, false), false).unwrap();
+        assert!(city.graves.is_empty(), "only a graveyard's stones are searched");
+    }
+
+    #[test]
     fn a_place_is_found_by_its_pixel_not_its_names() {
         let Some(a) = arena2() else { return };
         let Place::Dungeon { px, py, kind, .. } = bay_place(&a, "Daggerfall", "Privateer's Hold", true) else {
@@ -763,10 +854,10 @@ mod tests {
             eprintln!("skipped: no continent or places bake (node conformance/run-all.mjs)");
             return;
         }
-        let bake = PlacesBake::load_default().unwrap();
+        let bake = places_bake().unwrap();
         // Mournhold's slice, Solitude's, and a countryside town.
         for (px, py) in [(3293, 550), (1569, -430), (1592, -424)] {
-            let want = dfo_scene::load_place(&a, &bake, px, py).unwrap().expect("a town stands there");
+            let want = dfo_scene::load_place(&a, bake, px, py).unwrap().expect("a town stands there");
             let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
             let alone = load(&a, &place, false).unwrap();
             assert_eq!((alone.kind, alone.entry.eye), (Kind::Exterior, want.eye), "({px}, {py})");

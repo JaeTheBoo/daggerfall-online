@@ -20,7 +20,7 @@ use super::{WinFrame, WinOut};
 
 pub const UNPORTED: &[(&str, &str)] = &[(
     "eventBoard",
-    "src/scenes/world.js:timersSource (the online feed hands no source yet: the board stands down until it does)",
+    "src/scenes/world.js:timersSource (the gates, serpent, Super dungeon, stars, Elite, seats and raids answer none online)",
 )];
 
 /// The source's doors the board reads. shortcut: the kills' days, the Elite boards' door and the ketch stations

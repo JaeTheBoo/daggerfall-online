@@ -595,6 +595,10 @@ dependencies = [
  "dfo-rulesp",
  "dfo-rulesq",
  "dfo-rulest",
+ "dfo-rulestalk",
+ "dfo-rulesw",
+ "dfo-rulesx",
+ "dfo-rulesy",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -632,6 +636,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "sha2",
  "tokio",
  "windows-sys 0.59.0",
  "winit",
@@ -1319,6 +1324,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ruless"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-realm",
+ "dfo-rulesd",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "dfo-ui-social",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulest"
 version = "0.1.0"
 dependencies = [
@@ -1328,6 +1354,92 @@ dependencies = [
  "dfo-rulesg",
  "dfo-tail",
  "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulestalk"
+version = "0.1.0"
+dependencies = [
+ "dfo-rulesd",
+ "dfo-society",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesu"
+version = "0.1.0"
+dependencies = [
+ "dfo-hosts",
+ "dfo-items",
+ "dfo-powers",
+ "dfo-rulesh",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesw"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-audio",
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-net",
+ "dfo-powers",
+ "dfo-rulesd",
+ "dfo-rulesm",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesx"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-rulesd",
+ "dfo-rulesg",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-travel",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesy"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-rulese",
+ "dfo-rulesg",
+ "dfo-rulest",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-terrain",
+ "dfo-travel",
+ "dfo-wire",
  "serde_json",
 ]
 

@@ -143,8 +143,30 @@ fn press_door(r: &mut Run, building: bool) -> bool {
     press_door_to(r, building, &|_| true)
 }
 
+/// The town's doors keep their hours (building_locks): before a press the run holds the shared clock at the day's
+/// noon, so a house's door opens whatever hour the run starts at. The local relay's clock is the wall's, and its next
+/// room's welcome sets the clock back.
+fn hold_noon(r: &mut Run) {
+    let law = dfo_travel::clock::SkyLaw::default();
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64() * 1000.0;
+    // the sky's law has its own stretches: step a real minute at a time to the next sky hour past ten
+    let off = (0..60 * 24 * 7)
+        .map(|m| f64::from(m) * 60_000.0)
+        .find(|off| (600.0..800.0).contains(&law.minutes_at(wall + off).rem_euclid(1440.0)))
+        .unwrap_or(0.0);
+    // a room's welcome can set the relay's clock back between frames: hold again until the doors read the hour
+    for _ in 0..120 {
+        r.online().world.hold_clock(off);
+        r.frame();
+        if (600..800).contains(&r.c.interior.world.minute) {
+            break;
+        }
+    }
+}
+
 /// As [`press_door`], at the nearest building door whose room `room` takes.
 fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -> bool {
+    hold_noon(r);
     let place = r.c.source.view().place.clone();
     let ways = r.c.interior.doors_here();
     let feet = r.feet();
@@ -359,6 +381,22 @@ fn local_play() {
         r.frame();
     }
     let shot = r.shot("tavern_open");
+    // the Room press: the realm act rentRoom through the home for the room the player stands in (DFO_CHAR_HOME=1);
+    // with no home the realm's line is said instead
+    let said_before = r.online().driver.said.len();
+    let seat = r.online().driver.room.clone();
+    r.c.input.push(crate::panels::ask_named("tavern", "room", Vec::new()));
+    let home = r.online().driver.home_on;
+    let rented = met
+        && r.until(10, |r| {
+            let d = &r.online().driver;
+            match home {
+                true => d.acts_sent.contains(&"rentRoom") && d.acts_asked.is_empty(),
+                false => d.said.len() > said_before,
+            }
+        });
+    let rent_said: Vec<String> = r.online().driver.said.iter().skip(said_before).cloned().collect();
+    all &= r.step("tavern_room", rented, json!({"room": seat, "home": home, "said": rent_said}));
     r.c.input.push(crate::panels::ask_named("tavern", "exit", Vec::new()));
     let gone = met && r.until(5, |r| door(r).is_none());
     all &= r.step(
@@ -488,6 +526,34 @@ fn local_play() {
     let said = json!({"refused": said_it, "stayed": stayed, "place": format!("{:?}", r.c.source.view().place),
         "relay_frames": r.relay_sent.lock().unwrap().len() - sent.0});
     all &= r.step("travel_refused", ok, said);
+
+    // 10b. psea: the sea's boards are read from the account service for the picked character: the season's and the
+    // bounty's each answered with a board or a refusal's sentence, never left asking
+    let ask = |v: &str| crate::hosts::combat::ask("account", v, vec![]);
+    r.c.input.push(ask("sea-season"));
+    r.c.input.push(ask("sea-bounty"));
+    let heard = |b: &crate::hosts::combat::sea::Board| b.board.is_some() || b.line.is_some();
+    let ok = r.until(20, |r| heard(&r.c.combat.sea.season) && heard(&r.c.combat.sea.bounty));
+    let (s, b) = (&r.c.combat.sea.season, &r.c.combat.sea.bounty);
+    let said = json!({"season": s.board, "season_line": s.line, "bounty": b.board, "bounty_line": b.line});
+    all &= r.step("sea_boards", ok, said);
+
+    // psea: the Holdings tab's sea windows over the save's ledgers: the captain's stars and the Fleet page open on
+    // the world's rows (the save's captain ledger and fleet ledger), and the ether chart's word stands at the pixel
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let feed = &r.c.panels.feed;
+    let level = feed.captain.as_ref().map(|c| c.captain.level);
+    let ships = feed.fleet.as_deref().map(|f| f.ships().len());
+    let chart = feed.chart.as_deref().map(|c| (c.word().px, c.word().py, c.word().charted.len()));
+    let stars = r.c.panels.open(crate::panels::PanelId::Captain, skin, &player);
+    r.frame();
+    r.c.panels.close();
+    let fleet = r.c.panels.open(crate::panels::PanelId::Fleet, skin, &player);
+    r.frame();
+    r.c.panels.close();
+    let ok = level.is_some() && ships.is_some() && chart.is_some() && stars && fleet;
+    let said = json!({"captain_level": level, "ships": ships, "chart": chart, "stars": stars, "fleet": fleet});
+    all &= r.step("sea_holdings", ok, said);
 
     // 11. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
     // lists at once), the character entered once more, and the book read again from the account service stands the
@@ -1160,6 +1226,41 @@ fn local_level_up() {
         .iter()
         .any(|t| t.starts_with(r#"{"t":"ck","n":"#) && t.contains(&format!(r#"\"mapPixel\":{{\"x\":{x},"#))));
     assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "the home never kept the checkpoint");
+    // the window hosts' rows: the tracker's lease names the home, and a kept checkpoint told its locks (none here)
+    assert!(
+        w.world.roll_lease.as_deref().is_some_and(|l| l.starts_with("home.")),
+        "roll lease: {:?}",
+        w.world.roll_lease
+    );
+    assert_eq!(w.world.pieces_locked, Some(vec![]), "a landed checkpoint names its locks");
+    assert!(w.world.sign_in_line.is_none(), "let in: out of the line");
+    // comeBack: the socket drops, the session says hello again on a new token and goes on; a checkpoint lands after
+    w.driver.drop_home_socket();
+    assert!(until(&mut w, &[], 10, &|w| w.driver.home_away()), "the drop was never heard");
+    assert!(until(&mut w, &[], 30, &|w| !w.driver.home_away()), "the home never came back: {:?}", w.driver.said);
+    let landed = w.driver.home_landed();
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "no checkpoint landed after the return");
+    println!("local come back: the home took the hello again");
+    // a money act through the home (realmActs.js doAct): the spec reset, its gold the home's change
+    let ask = dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: "specReset".into(),
+        args: vec![r#"{"family":"arcane"}"#.into()],
+    };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    assert_eq!(w.driver.act_waiting(), Some("specReset"), "the act went: {:?}", w.driver.said);
+    assert!(sent.lock().unwrap().iter().any(|t| t.contains(r#""k":"specReset","a":{"family":"arcane","i":""#)));
+    let ok = until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none());
+    let e = w.driver.entity_mut().unwrap().clone();
+    assert!(
+        ok && e["arcanePath"].as_str().is_none() && e["goldPieces"].as_f64() == Some(0.0),
+        "the reset: {:?} {}",
+        w.driver.said,
+        e["goldPieces"]
+    );
+    println!("local spec reset: the path gone, its gold the home's change");
     w.driver.leave_home();
     w.tick(1.0 / 60.0, &[]);
     std::thread::sleep(Duration::from_millis(500));
