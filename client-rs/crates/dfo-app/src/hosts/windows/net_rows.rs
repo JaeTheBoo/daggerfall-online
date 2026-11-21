@@ -1252,6 +1252,35 @@ mod slice_tests {
     use super::*;
 
     #[test]
+    fn a_town_past_the_bay_and_a_capitals_slice_read_off_the_places_bake() {
+        // TAMRIEL-WIDE: Skyrim's Dawnstar and Solitude, past the Bay's edge
+        let text = r#"{ "version": 1,
+            "capitals": [ null, { "key": "solitude", "px": 1900, "py": 250, "slices": [[1900, 250, 230, 0]] } ],
+            "arena": [ { "bx": 2000, "by": 300, "province": "Skyrim", "provinceIndex": 1, "id": 4, "kind": "town",
+                "name": "Dawnstar", "port": true, "climate": 230, "look": 0 } ],
+            "country": [] }"#;
+        let bake = dfo_scene::places::PlacesBake::from_json(text).expect("a bake");
+        let at = |px, py| dfo_intent::Place::Exterior { px, py, region: String::new(), location: String::new() };
+        let t = town_of(None, &at(2000, 300), (2000, 300), Some(&bake)).expect("Dawnstar stands");
+        assert_eq!((t.name.as_str(), t.location_type, t.capital.is_none()), ("Dawnstar", 1, true));
+        let stood = dfo_rulesg::past_bay_rows::StoodPlace {
+            name: "Dawnstar".into(),
+            bx: 2000.0,
+            by: 300.0,
+            kind: "town".into(),
+            port: true,
+            pinned: false,
+            province_index: 1.0,
+            id: 4.0,
+        };
+        assert_eq!(t.map_id, f64::from(dfo_rulesg::past_bay_rows::arena_place_id(&stood)));
+        let c = town_of(None, &at(1900, 250), (1900, 250), Some(&bake)).expect("Solitude stands");
+        assert_eq!(c.capital, Some((1, "Solitude".to_string(), 1900, 250)));
+        assert_eq!(c.map_id, f64::from(dfo_rulesg::past_bay_rows::capital_place_id(1.0, 0.0)), "its centre slice");
+        assert!(town_of(None, &at(1950, 280), (1950, 280), Some(&bake)).is_none(), "the wilds between");
+    }
+
+    #[test]
     fn the_imperial_slices_are_named_as_the_js_names_them() {
         let got: Vec<String> =
             [0, 100, 250, 300, 311, 312, 330, 400, 624].into_iter().map(imperial_slice_name).collect();
