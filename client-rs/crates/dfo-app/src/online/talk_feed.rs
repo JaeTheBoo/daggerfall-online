@@ -73,11 +73,6 @@ pub struct TownFacts {
 /// `buildBuildingDirectory(exteriorBuildings, blocks)` for the town at `place`, and its name.
 /// Past the Bay the town is the place the world's registry holds there (crate::places::past_location, read on
 /// `trace`'s province), not a MAPS row (TAMRIEL-WIDE).
-pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(String, Vec<Building>, TownFacts)> {
-    directory_at(arena2, place, save, None)
-}
-
-/// directory_here with the province's trace, for a town past the Bay.
 pub fn directory_at(
     arena2: &Path,
     place: &Place,
@@ -409,6 +404,6 @@ mod tests {
         }
         // a Bay town still reads its MAPS.BSA row
         let bay = Place::Exterior { px: 207, py: 213, region: "Daggerfall".into(), location: "Daggerfall".into() };
-        assert!(directory_here(&a, &bay, &Value::Null).is_some_and(|d| !d.1.is_empty()));
+        assert!(directory_at(&a, &bay, &Value::Null, None).is_some_and(|d| !d.1.is_empty()));
     }
 }
