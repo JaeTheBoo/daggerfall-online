@@ -124,19 +124,8 @@ const TECH_BAD_COLOR: [f32; 3] = [0.95, 0.32, 0.3];
 /// shafts falling on `point` for `until` s, or a swing that strikes all round from `feet` out to `reach`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum TechAct {
-    Rain {
-        point: [f64; 3],
-        radius: f64,
-        t: f64,
-        until: f64,
-    },
-    // shortcut: no swing runs in the client yet (techniques.js runSwing); its ring is drawn once one does
-    #[allow(dead_code)]
-    Swing {
-        feet: [f64; 3],
-        reach: f64,
-        t: f64,
-    },
+    Rain { point: [f64; 3], radius: f64, t: f64, until: f64 },
+    Swing { feet: [f64; 3], reach: f64, t: f64 },
 }
 
 /// A held aim: the technique, its target, and the feet of the foes the target may name.
@@ -205,6 +194,29 @@ pub fn technique_marks(
     out
 }
 
+/// techniqueMarks over the runner's state: its held aim (its technique by id) and its swing (a blow all round, its
+/// clock), with `rain` a Volley falling.
+pub fn runner_marks(
+    now: f64,
+    run: &dfo_rulesn::technique_run::TechRunner<dfo_combat::technique::aim::AimTarget>,
+    foes: &[Option<[f64; 3]>],
+    rain: Option<TechAct>,
+) -> Vec<dfo_render::foe_telegraph::FoeMark> {
+    use dfo_combat::technique::blow::BlowArc;
+    let aim = run.aim.as_ref().and_then(|a| {
+        let tech = dfo_combat::technique::roster::technique_by_id(&a.hand.id)?;
+        Some((tech, &a.target, foes))
+    });
+    let swing = run.swing.as_ref().and_then(|s| {
+        let b = &s.blow;
+        let feet = b.feet.filter(|_| b.arc == BlowArc::All && b.lane.is_none())?;
+        Some(TechAct::Swing { feet, reach: b.reach, t: s.t })
+    });
+    let mut out = technique_marks(now, aim, swing);
+    out.extend(technique_marks(now, None, rain));
+    out
+}
+
 #[cfg(test)]
 mod foe_tests {
     use super::*;
@@ -228,5 +240,29 @@ mod foe_tests {
         assert_eq!((m[0].flash, m[0].own.unwrap().p), (1.0, [4.0, 0.0]), "its last quarter second flashes");
         assert!(technique_marks(0.0, None, Some(TechAct::Swing { feet: [0.0; 3], reach: 2.5, t: 0.7 })).is_empty());
         assert!(technique_marks(0.0, None, None).is_empty());
+    }
+
+    #[test]
+    fn the_runners_round_swing_is_a_ring_at_the_feet() {
+        use dfo_combat::technique::blow::{Blow, BlowArc};
+        let mut run = dfo_rulesn::technique_run::TechRunner::default();
+        let blow = Blow {
+            id: "whirl".into(),
+            mult: 1.0,
+            wounded: 0.0,
+            to_hit: 0.0,
+            reach: 3.0,
+            arc: BlowArc::All,
+            single: false,
+            lane: None,
+            target: None,
+            feet: Some([1.0, 0.0, 1.0]),
+            yaw: 0.0,
+        };
+        run.begin_swing(blow, true);
+        run.run_swing(0.3, false, false, Some([2.0, 0.0, 2.0]), None);
+        let m = runner_marks(0.0, &run, &[], None);
+        assert_eq!((m.len(), m[0].origin, m[0].own.unwrap().p), (1, [2.0, 0.0, 2.0], [3.0, 0.0]));
+        assert!((m[0].t - 0.5).abs() < 1e-6);
     }
 }

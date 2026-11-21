@@ -75,9 +75,13 @@ pub struct WorldScene {
     pub gate: Option<super::telegraph::GateFloor>,
     /// The foes' wound-up blows (src/render/foeTelegraph.js draws their marks).
     pub blows: Vec<super::telegraph::SceneBlow>,
-    /// The player's running technique, for its ground marks (combat/techniques.js techniqueMarks).
-    // shortcut: the client runs no technique aim yet (techniques.js `_s.aim`); the held aim's marks wait for it
+    /// The player's running technique, for its ground marks (combat/techniques.js techniqueMarks): a Volley falling.
     pub tech_act: Option<super::telegraph::TechAct>,
+    /// The technique key's runner (dfo-rulesn, techniques.js stepTechnique's aim and stepAct's swing): its held aim
+    /// and its swing draw their marks.
+    pub tech: dfo_rulesn::technique_run::TechRunner<dfo_combat::technique::aim::AimTarget>,
+    /// The foes' feet as the aim's target indexes them.
+    pub tech_foes: Vec<Option<[f64; 3]>>,
     /// The siege, the dragon, the camps, the lighthouses and the deck fires (sections.rs).
     pub sections: super::sections::SectionRows,
     /// Come Sail Away's boats standing in the world (the relay's boat rows once the feed carries them).
@@ -387,7 +391,12 @@ impl WorldFrame {
         };
         let mut marks = super::telegraph::foe_marks(&self.scene.blows, now_ms / 1000.0, feet);
         // the player's own marks right after the foes' (renderer.drawFoeTelegraphs' second call)
-        marks.extend(super::telegraph::technique_marks(now_ms / 1000.0, None, self.scene.tech_act));
+        marks.extend(super::telegraph::runner_marks(
+            now_ms / 1000.0,
+            &self.scene.tech,
+            &self.scene.tech_foes,
+            self.scene.tech_act,
+        ));
         self.foe_marks = if marks.is_empty() {
             0
         } else {
