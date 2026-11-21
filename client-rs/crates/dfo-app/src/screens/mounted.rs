@@ -7,6 +7,7 @@
 pub mod boxes;
 pub mod doors;
 pub mod load_classic;
+pub mod widgets;
 
 use boxes::{BoxAnswer, DecisionBox, InputBox};
 use dfo_intent::{Event, Hud, Intent, Player};
@@ -77,6 +78,9 @@ pub struct Mounted {
     seed: u64,
     /// The screen last drawn on, pixels.
     size: (f64, f64),
+    /// The classic widgets opened by a key or a door (widgets.rs).
+    pub widgets: widgets::Widgets,
+    art: Option<widgets::WidgetArt>,
 }
 
 impl Mounted {
@@ -132,6 +136,7 @@ impl Mounted {
             _ => {}
         }
         let door = player.and_then(|p| p.door.clone());
+        self.widgets.door(door.as_deref(), player);
         if self.modal.as_ref().map(|(d, _)| d) != door.as_ref() {
             // shortcut: the offer's words and the shown page's lines are not on the wire; the prompt's rows stand in.
             // Upgrade when the door carries its rows. PARTLY.
@@ -202,6 +207,55 @@ impl Mounted {
         true
     }
 
+    /// The widgets' pictures, read once on the first draw with ARENA2 at hand.
+    pub fn load_art(
+        &mut self,
+        gpu: &dfo_render::Gpu,
+        ui: &mut dfo_ui::gpu::UiRenderer,
+        arena2: Option<&std::path::Path>,
+    ) {
+        if self.art.is_none() {
+            self.art = Some(arena2.map(|a| widgets::WidgetArt::load(gpu, ui, a)).unwrap_or_default());
+        }
+    }
+
+    /// A key down or up for the classic widgets, `actions` the key's bindings: the UseMagicItem key opens the
+    /// use-magic-item window (src/ui/input.js `case 'UseMagicItem'`). True when a widget took it.
+    pub fn widget_key(
+        &mut self,
+        code: &str,
+        ch: Option<char>,
+        down: bool,
+        actions: &[&str],
+        p: Option<&Player>,
+    ) -> bool {
+        let closes = code == "Escape" || actions.contains(&"UseMagicItem");
+        if let Some(out) = self.widgets.key(code, ch, down, closes) {
+            self.intents.extend(out);
+            return true;
+        }
+        if down && self.modal.is_none() && actions.contains(&"UseMagicItem") {
+            if let Some(p) = p {
+                self.widgets.open_magic(p);
+                return self.widgets.is_open();
+            }
+        }
+        false
+    }
+
+    /// A press at window pixels `(x, y)` for the classic widgets: true when one is up.
+    pub fn widget_click(&mut self, x: f64, y: f64, font: &Font) -> bool {
+        if !self.widgets.is_open() {
+            return false;
+        }
+        let n = native_metrics(self.size.0, self.size.1);
+        let (vx, vy) = ((x - n.ox) / n.s, (y - n.oy) / n.s);
+        if let Some(out) = self.widgets.click(font, vx, vy, self.clock) {
+            self.intents.extend(out);
+        }
+        true
+    }
+
     /// A press at window pixels `(x, y)` on a `w` x `h` screen: true when a modal took it.
     pub fn click(&mut self, x: f64, y: f64) -> bool {
         let (w, h) = self.size;
@@ -263,6 +317,7 @@ impl Mounted {
     pub fn veiled(&self) -> bool {
         self.dead_since.is_some()
             || self.modal.is_some()
+            || self.widgets.is_open()
             || self.prison.is_some()
             || self.loading.as_ref().is_some_and(|l| l.hud_veiled())
     }
@@ -292,6 +347,9 @@ impl Mounted {
             Some((_, Modal::Load(l))) => l.draw(q, font, w, h),
             Some((_, Modal::Door(d))) => d.draw(q, font, w, h),
             None => {}
+        }
+        if let Some(a) = &self.art {
+            self.widgets.draw(q, font, a, w, h);
         }
         if let Some(p) = &self.prison {
             p.draw(q, None, font, w, h);
