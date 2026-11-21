@@ -1167,6 +1167,15 @@ impl Client {
             // hosts3-peers: the players drawn here, which a ping's look can name (world.js pingCrowd's peers)
             // hosts3-peers2: those a pick may land on (openPeers): a concealed one only when a party mate
             f.peers = self.peers.open_peers(&o.world.social.picture.party_peers());
+            // hosts3-peers2: the place's foes and the street's walkers, for the ping's subject
+            let foe = |m: &dfo_intent::Mobile| match m.kind {
+                dfo_intent::MobileKind::Monster { mobile_type, .. } => {
+                    Some((i64::from(mobile_type), m.feet.map(f64::from)))
+                }
+                _ => None,
+            };
+            f.foes = dfo_intent::WorldSource::view(&o.world).mobiles.iter().filter_map(foe).collect();
+            f.persons = self.living.street_people();
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
