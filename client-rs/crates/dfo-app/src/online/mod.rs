@@ -9,6 +9,7 @@ pub mod front;
 pub mod ground;
 pub mod prof;
 pub mod save;
+pub mod sea;
 pub mod sheet;
 
 #[cfg(test)]
@@ -287,6 +288,19 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// The sea hosts' online rows (hosts/combat/sea.rs `SeaFeed`): live with a realm character in a room, my peer id,
+    /// the wreck receipts the referee signed since the last frame; and the account's answers to their asks.
+    pub fn sea_feed(&mut self, feed: &mut crate::hosts::combat::sea::SeaFeed) -> Vec<sea::SeaAnswer> {
+        let relay = self.driver.relay.as_ref();
+        feed.live = self.driver.picked.is_some() && relay.is_some();
+        feed.me = relay.map(|r| r.id.clone());
+        feed.receipts.append(&mut self.driver.sea.receipts);
+        feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        std::mem::take(&mut self.driver.sea.answers)
+    }
+}
+
+impl OnlineWorld {
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).
@@ -306,11 +320,22 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view, ship or home row reaches the online build yet; those panes stay closed
+        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
+        // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
+        // shipLocation, is not read); the server's answer to the boarding decides.
+        let ship = sea::save_ships(self.driver.entity.as_ref());
+        if let Some(p) = self.world.player().filter(|p| (p.owned_ship, p.lent_ship) != ship) {
+            let mut p = p.clone();
+            (p.owned_ship, p.lent_ship) = ship;
+            self.world.set_player(Some(p));
+        }
+        let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
         let rows = crate::panels::netfeed::PaneRows {
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
+            ship: dfo_economy::bank::sails_ship(&holder),
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);

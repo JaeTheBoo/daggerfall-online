@@ -584,6 +584,15 @@ impl Client {
             self.combat.gs.session = seat.and_then(|o| o.driver.gs.take());
             self.seat_lent = self.combat.gs.session.is_some();
         }
+        // psea: the sea's hosts read the pixel I stand on and, online, the realm session's rows and answers
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        self.combat.feed.sea.pixel =
+            ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| (f64::from(x), f64::from(y)));
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            for a in o.sea_feed(&mut self.combat.feed.sea) {
+                self.combat.sea.heard(self.clock_ms, &a.verb, &a.args, &a.reply);
+            }
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
