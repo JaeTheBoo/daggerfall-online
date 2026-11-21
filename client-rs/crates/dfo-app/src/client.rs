@@ -575,6 +575,7 @@ impl Client {
             let (st, feed) = (&mut self.combat.staff, &self.combat.feed.staff);
             let intents = crate::hosts::staff3::input::claim(st, feed, intents, self.clock_ms, false, &mut staff_out);
             self.staff_said(staff_out);
+            let intents = crate::hosts::staff3::input::claim_editor(&mut self.staff3.poi, intents);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -585,6 +586,9 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        // pkg-staff input: the POI editor's door, then its eye flown and made the frame's (poiEditorMount.js enter,
+        // world.js `poiEditor.cameraFrame` and the frame's eye)
+        self.staff_editor_frame(dt);
         crate::world::seams::read(self.source.view());
         self.online_rows();
         self.junction_step(false);
@@ -1208,6 +1212,8 @@ impl Client {
             (self.cam.eye, self.cam.yaw, self.cam.pitch) = (p.eye, p.yaw, p.pitch);
         }
         self.combat.screen = [f64::from(width), f64::from(height)];
+        // pkg-staff input: the cursor's ray
+        self.staff3.screen = (f64::from(width), f64::from(height));
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.shown_weather();
         let layout = self.renderer.frame_layout();
@@ -1374,10 +1380,12 @@ impl Client {
                 look: self.combat.staff.dragon.look(),
                 lift,
                 covered,
+                eye: cam.eye.map(f64::from),
                 project: &project,
             };
             self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], &scene);
         }
+        self.staff_draw_gizmo(gpu, target, width, height); // pkg-staff input
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();
             if f.up() {
@@ -1958,6 +1966,11 @@ impl Client {
         if self.staff_key(code, down, repeat) {
             return true;
         }
+        // pkg-staff input: the editor open, its keys are the windows' or nothing's, never the body's (frameMotor held)
+        if down && self.staff3.poi.on {
+            self.panel_key(code, down, repeat);
+            return true;
+        }
         // pkg-screens: a mounted modal takes the key first.
         let taken = (down && {
             let c = format!("{code:?}");
@@ -2006,6 +2019,75 @@ impl Client {
         true
     }
 
+    // pkg-staff input: the editor's door (offline, outdoors, on foot), its eye flown, and the frame's camera set to it
+    fn staff_editor_frame(&mut self, dt: f64) {
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+        let v = self.source.view();
+        let outdoors = matches!(v.place, Some(Place::Exterior { .. }));
+        // poiEditorMount.js enter: on foot (isOnFoot), no travel view up; the app's rides are the dragon alone
+        let on_foot = !v.overworld && !self.combat.staff.dragon.riding();
+        let c = &self.cam;
+        let eye =
+            dfo_scene::poi::editor_eye::EyeCam { pos: c.eye.map(f64::from), yaw: c.yaw.into(), pitch: c.pitch.into() };
+        let was = self.staff3.poi.on;
+        if let Some(no) = self.staff3.editor_door(online, outdoors && on_foot, eye) {
+            if let Some(h) = &mut self.hud {
+                h.text.say(no);
+            }
+        }
+        let poi = &mut self.staff3.poi;
+        if poi.on != was {
+            // poiEditorMount.js enter/exit worldKeysUp: no key held as the editor opened or closed walks the body
+            self.input.release_all();
+        }
+        if !poi.on {
+            return;
+        }
+        poi.camera_frame(dt);
+        self.cam.eye = poi.cam.pos.map(|v| v as f32);
+        self.cam.yaw = poi.cam.yaw as f32;
+        self.cam.pitch = poi.cam.pitch as f32;
+    }
+
+    // pkg-staff input: a pointer event for the open POI editor (`phase` 0 down, 1 move, 2 up) over the world alone:
+    // the cursor's ray (rayAt) and the world's answers (the stood POIs' pick, the drawn ground) handed to it.
+    fn staff_pointer(&mut self, phase: u8, x: f64, y: f64, right: bool) -> bool {
+        if !self.staff3.poi.on || self.screens.is_open() || self.panels.is_open() {
+            return false;
+        }
+        use crate::hosts::staff3::input;
+        let ray = input::ray_at(&self.cam, self.staff3.screen, (x, y));
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let (cam, screen, panels) = (&self.cam, self.staff3.screen, &self.panels);
+        let (shift, ctrl, alt) = (panels.shift, panels.ctrl, false);
+        let button = if right { 2 } else { 0 };
+        let poi = &mut self.staff3.poi;
+        input::with_world(ground, &self.stream.poi, cam, screen, |w, v| match phase {
+            0 => poi.pointer_down(button, (x, y), alt, ray, w, v),
+            1 => poi.pointer_move((x, y), ctrl, ray, w, v),
+            _ => poi.pointer_up(button, shift, ray, w),
+        })
+    }
+
+    // pkg-staff input: the gizmo's lines over the world (world.js drawLines: over everything, the glass too)
+    fn staff_draw_gizmo(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
+        if !self.staff3.poi.on {
+            return;
+        }
+        use crate::hosts::staff3::input;
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let (cam, screen) = (&self.cam, self.staff3.screen);
+        let poi = &self.staff3.poi;
+        let lines = input::with_world(ground, &self.stream.poi, cam, screen, |w, v| poi.lines(w, v));
+        if lines.is_empty() {
+            return;
+        }
+        let q = input::gizmo_quads(&lines, cam, screen);
+        if let Some(art) = self.screens.art.as_mut() {
+            art.ui.draw(gpu, target, width, height, &q, None);
+        }
+    }
+
     // pkg-staff input
     fn staff_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
         if self.screens.is_open() {
@@ -2051,6 +2133,10 @@ impl Client {
         if !right && !self.screens.is_open() && self.staff_press(x, y) {
             return true;
         }
+        // pkg-staff input: the open POI editor's press (poiEditorHost.js pointerDown)
+        if self.staff_pointer(0, x, y, right) {
+            return true;
+        }
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
@@ -2061,6 +2147,10 @@ impl Client {
 
     /// A mouse button for the game: its bound action.
     pub fn button(&mut self, b: crate::input::Button, down: bool) {
+        // pkg-staff input: the body is held while the POI editor is open (poiEditorMount.js frameMotor); releases go on
+        if down && self.staff3.poi.on {
+            return;
+        }
         self.input.button(&self.screens.bindings, b, down);
         // hosts3-social: the party ping's key
         let ping = down && crate::hosts::combat::social::ping_key(&self.screens.bindings.actions(b), b);
@@ -2069,6 +2159,10 @@ impl Client {
 
     /// A press let go, for the screen that is up.
     pub fn release(&mut self, x: f64, y: f64, right: bool) {
+        // pkg-staff input: poiEditorHost.js pointerUp
+        if self.staff_pointer(2, x, y, right) {
+            return;
+        }
         if self.panel_pointer(|v| PEv::Up { v, x, y, right }, x, y) {
             return;
         }
@@ -2080,6 +2174,10 @@ impl Client {
         self.pointer_at = (x, y);
         // pkg-staff draw: a crowd under the pointer opens its list
         self.staff_paint.hover(x, y);
+        // pkg-staff input: poiEditorHost.js pointerMove
+        if self.staff_pointer(1, x, y, false) {
+            return;
+        }
         if self.panel_pointer(|v| PEv::Move { v, x, y }, x, y) {
             return;
         }

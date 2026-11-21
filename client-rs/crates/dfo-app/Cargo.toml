@@ -110,6 +110,8 @@ gilrs = { version = "0.11", optional = true }
 # pkg-staff draw: the freeze's end in the host's own time zone (localtime_r), as the JS's toLocaleString
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Time"] }
 
 [dev-dependencies]
 # The walk conformance test encodes the motor frame as the game server reads it.
