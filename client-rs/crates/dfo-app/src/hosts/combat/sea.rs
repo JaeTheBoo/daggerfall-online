@@ -19,6 +19,12 @@ use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
 use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye, storm_here};
 use dfo_ui_world::etherchart::compass_point;
 use dfo_scene::naval::flag::Flag;
+use dfo_sysb::naval::quays::DOCK_REFUSED;
+use dfo_tail::yards::shipyard::{
+    ship_buy_price, ship_spec, shipyard_short, CounterLaw, Skills, SHIPYARD_HULLS, SHIPYARD_NO_SAIL,
+};
+use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState, YardPage};
+use dfo_ui_world::naval::yard::YardState;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -41,6 +47,75 @@ pub const SEA_WRECK_KEPT_MAX: usize = 16;
 /// src/scenes/seaBountyHost.js `boardRetryMs`.
 pub fn board_retry_ms(fails: f64) -> f64 {
     SEA_BOARD_FRESH_MS.min(SEA_BOARD_READ_RETRY_MS * 2f64.powf((fails - 1.0).max(0.0)))
+}
+
+/// The shipmaster's window's host half (src/scenes/shipyardHost.js `model`): the yard pressed and the buyer at the
+/// counter. The ships for sale are the laws' (shipSpec, shipBuyPrice); a deal is the server's (`shipyard_act`).
+#[derive(Clone, Debug, Default)]
+pub struct YardHere {
+    /// The yard's name, its shipmaster's, its town.
+    pub title: String,
+    pub keeper: Option<String>,
+    pub town: String,
+    /// The purse, the buyer's Mercantile and Personality, and the counter's law (online, condition prices).
+    pub gold: f64,
+    pub skills: (f64, f64),
+    pub law: CounterLaw,
+    /// Come Sail Away is on (a ship can be sailed).
+    pub sailing: bool,
+}
+
+impl ShipyardState for YardHere {
+    fn model(&self, page: YardPage, uid: Option<&str>) -> ShipyardModel {
+        let gold = self.gold.max(0.0).floor();
+        let base = ShipyardModel {
+            page,
+            uid: uid.map(str::to_owned),
+            title: if self.title.is_empty() { "The Shipyard".into() } else { self.title.clone() },
+            keeper: self.keeper.clone(),
+            gold,
+            ..ShipyardModel::default()
+        };
+        if page != YardPage::Ships {
+            // shortcut: the fleet, the shipwright, the refits and the crew hall read the Fleet's ledger and the sea fight
+            // (src/scenes/fleetHost.js, src/scenes/naval/navalHost.js), not in dfo-app; those pages stand empty.
+            return base;
+        }
+        let sk = Skills { mercantile: self.skills.0, personality: self.skills.1 };
+        let ships = SHIPYARD_HULLS
+            .iter()
+            .map(|&hull| {
+                let s = ship_spec(hull);
+                let asked = ship_buy_price(s.price, sk, self.law);
+                let why = if !self.sailing {
+                    Some(SHIPYARD_NO_SAIL.to_owned())
+                } else {
+                    (gold < asked).then(|| shipyard_short(asked))
+                };
+                ForSale {
+                    hull: hull as u32,
+                    name: s.name.into(),
+                    line: s.line.into(),
+                    length: s.length,
+                    beam: s.beam,
+                    crew: s.crew as i64,
+                    hands: s.hands as i64,
+                    guns: s.guns as i64,
+                    barrels: s.barrels,
+                    ram: s.ram,
+                    hull_hp: s.hull_hp as i64,
+                    sail_hp: s.sail_hp as i64,
+                    docks: !DOCK_REFUSED.contains(&hull),
+                    asked,
+                    why,
+                }
+            })
+            .collect();
+        ShipyardModel { ships, ..base }
+    }
+    fn yard(&self) -> Option<&dyn YardState> {
+        None
+    }
 }
 
 /// What the sea's hosts read each frame.
@@ -357,6 +432,18 @@ mod tests {
         h.step(0.0, &feed, &mut Out::default());
         assert_eq!(h.flies, vec![true, false], "only the ship with colours flies cloth");
         assert_eq!(h.flags[0].top, [0.0, 10.0, 0.0]);
+    }
+
+    #[test]
+    fn the_slips_show_every_hull_at_the_counters_price_and_why_not() {
+        let yard = YardHere { gold: 100.0, sailing: true, skills: (5.0, 50.0), ..YardHere::default() };
+        let m = yard.model(YardPage::Ships, None);
+        assert_eq!(m.ships.len(), SHIPYARD_HULLS.len());
+        assert!(m.ships.iter().all(|s| s.asked > 100.0 && s.why == Some(shipyard_short(s.asked))));
+        assert!(m.ships.iter().any(|s| !s.docks), "the big ship anchors off");
+        let off = YardHere { gold: 1e9, ..YardHere::default() }.model(YardPage::Ships, None);
+        assert!(off.ships.iter().all(|s| s.why.as_deref() == Some(SHIPYARD_NO_SAIL)));
+        assert!(yard.model(YardPage::Fleet, None).fleet.is_empty());
     }
 
     #[test]
