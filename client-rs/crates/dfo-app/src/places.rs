@@ -803,7 +803,7 @@ mod tests {
         let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
         let row = town_row(&a, &place).unwrap().expect("a row past the Bay");
         let zone = street_zone(px, py, &row);
-        let r = zone.rect.clone().unwrap();
+        let r = zone.rect.unwrap();
         assert!(zone.has_exterior && r.max_x > r.min_x);
         let street = ((px, py), zone);
         let mid = [(r.min_x + r.max_x) / 2.0, 0.0, (r.min_z + r.max_z) / 2.0];
