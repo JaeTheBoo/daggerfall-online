@@ -26,6 +26,14 @@ pub fn harvest_body(req: &Value, character: &str, rid: &str) -> Value {
     body
 }
 
+/// A fresh draw in [0, 1) for the ids a body's stamp and a cast mint (the JS's crypto fill and `Math.random`).
+pub fn dice() -> f64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+    (h.finish() >> 11) as f64 / (1u64 << 53) as f64
+}
+
 /// Harvests need no recipe law.
 struct NoLaws;
 impl BookLaws for NoLaws {

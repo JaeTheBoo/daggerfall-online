@@ -140,6 +140,11 @@ pub struct OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// The body swims (the net's water, fishHost.js `inWater`).
+    pub fn swimming(&self) -> bool {
+        self.motor.as_ref().is_some_and(PlayerMotor::swimming)
+    }
+
     /// The live build: the account service (`DFO_ACCOUNT`, see [`account_base`], else `serviceBase` of the stored
     /// override), the relay (`DFO_RELAY`, else its default address) and the app's store under its config folder.
     pub fn live(front: Front) -> std::io::Result<Self> {
