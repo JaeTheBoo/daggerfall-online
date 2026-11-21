@@ -496,8 +496,9 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         let gs_hosts = &mut self.combat.gs;
-        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, gs_hosts.hosts.loot.lane(), &mut self.dungeon);
+        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, gs_hosts.hosts.loot.lane_mut(), &mut self.dungeon);
         if let Some(session) = gs_hosts.session.as_mut() {
             gs.up.iter().for_each(|f| _ = session.send_frame(f));
         }
