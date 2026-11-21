@@ -136,13 +136,10 @@ impl OpenBook {
                 return None;
             }
             // spellMakerWindow.js buy: `bookAct(entity, 'spellMake', a)` -> realmActs.js doAct -> realmHome.js act,
-            // the home's `{ t: 'do', k, a }` frame. The act's args are built here; dfo-net has no realm home link.
-            // shortcut: Unported until a home session exists in dfo-net, then send `spell_make_act` down it.
+            // the home's `{ t: 'do', k, a }` frame, sent by the driver down realm_session's HomeSession.
             ("spellmaker", "spellMake") => {
                 return Some(match spell_make_act(&ask.args) {
-                    Some(_) => {
-                        UiRoute::Unported("realmHome.js act: the home's `do` frame (spellMake); no home link yet")
-                    }
+                    Some(a) => UiRoute::HomeAct { k: "spellMake", a },
                     None => UiRoute::Refused,
                 });
             }
@@ -218,7 +215,7 @@ mod tests {
         let args = ["[[1,0,1,1]]", "2", "0", "Bolt", "3"].map(String::from).to_vec();
         assert_eq!(spell_make_act(&args).unwrap()["m"], "Bolt");
         let ask = UiAsk { screen: "spellmaker".into(), verb: "spellMake".into(), args };
-        assert!(matches!(b.route(&ask), Some(UiRoute::Unported(_))));
+        assert!(matches!(b.route(&ask), Some(UiRoute::HomeAct { k: "spellMake", .. })));
         let pick = UiAsk { screen: "packpick".into(), verb: "Pick".into(), args: vec!["7".into()] };
         assert!(matches!(b.route(&pick), Some(UiRoute::Local(_))));
     }

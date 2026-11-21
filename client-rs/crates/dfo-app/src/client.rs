@@ -1024,6 +1024,10 @@ impl Client {
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
         self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;
+        // pkg-panels-open: enhancedHotbar.js secondOn = pvpSpellMenu.js inForce (my flag up, or the menu open)
+        // shortcut: quickslots.js hotbarSetName is taken as 'pvp' whenever the flag is up; upgrade when sets are ported.
+        let pvp_up = self.combat.pvp.flag.on() || self.panels.shown() == Some(crate::panels::PanelId::PvpMenu); // pkg-panels-open
+        self.panels.hotbar_pvp = pvp_up.then(|| "PvP spells".to_string()); // pkg-panels-open
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
         // src/ui/lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
         // the codex's chime for a first find; both are DAGGER.SND clips (src/systems/soundClips.js).

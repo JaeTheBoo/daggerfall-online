@@ -48,6 +48,8 @@ pub enum UiRoute {
     Unported(&'static str),
     /// Not a press this window makes (an unknown verb or arguments that do not read).
     Refused,
+    /// A realm act down the realm home's socket (realmHome.js act: `{ t: 'do', k, a }`). // pkg-panels-open
+    HomeAct { k: &'static str, a: Value }, // pkg-panels-open
 }
 
 /// What the routes read beyond the press: the rows the window was shown when it was pressed (a row's id, a peer's

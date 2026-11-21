@@ -565,6 +565,10 @@ pub struct Panels {
     grim_desk: Option<Option<(TexId, f64, f64)>>,
     /// The movable HUD's layout and its editor (Alt+U).
     pub arrange: hudedit::HudArrange,
+    /// pkg-panels-open: the hotbar's PvP door's word while the PvP set is up (enhancedHotbar.js secondOn), set by the
+    /// host each frame, and the hotbar's last drawn sheet for its presses.
+    pub hotbar_pvp: Option<String>, // pkg-panels-open
+    hotbar_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>>, // pkg-panels-open
 }
 
 impl Default for Panels {
@@ -606,6 +610,8 @@ impl Panels {
             grimoire: false,
             grim_desk: None,
             arrange: hudedit::HudArrange::default(),
+            hotbar_pvp: None,   // pkg-panels-open
+            hotbar_sheet: None, // pkg-panels-open
         }
     }
 
@@ -948,6 +954,14 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        // pkg-panels-open: enhancedHotbar.js pvpBtn click -> openHotbarSecondSet (pvpSpellMenu.js openMenu)
+        // shortcut: the bar's slots stand empty, so a slot press does nothing; the HUD editor's moves of the bar are
+        // not applied to its hits. Upgrade when the feed carries the hotbar's slots.
+        use dfo_ui_enhanced::play::hotbar::HotbarRequest; // pkg-panels-open
+        if let Some(HotbarRequest::SecondSet) = self.hotbar_sheet.as_ref().and_then(|s| s.hit_at(x, y)) {
+            self.intents.push(ask_named("hotbar", "PvpSet", vec![])); // pkg-panels-open
+            return true; // pkg-panels-open
+        }
         // The spire's buttons are kept from its last draw, so they answer only while the world still shows it.
         if self.feed.spire.is_none() {
             return false;
@@ -1044,7 +1058,10 @@ impl Panels {
                     self.arrange.seen.clear();
                     let bar =
                         hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
-                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange);
+                    // pkg-panels-open: the drawn hotbar's sheet kept for its presses (hud_click)
+                    let pvp = self.hotbar_pvp.clone(); // pkg-panels-open
+                    self.hotbar_sheet = // pkg-panels-open
+                        e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, pvp);
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();
