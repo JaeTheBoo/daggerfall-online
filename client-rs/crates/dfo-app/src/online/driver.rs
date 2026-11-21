@@ -1172,12 +1172,76 @@ impl Driver {
                     }
                     route
                 }
+                // pkg-worldhosts: vendorPage.js's presses on the page's own traders (vendorHost.js vendorTake,
+                // vendorCollectGold) and its read of them (marketBook.myVendors)
+                Intent::Vendor(v) if self.vendor_press(v, world, books, now) => continue,
                 other => match dfo_net::acts::act_route(other, books) {
                     Some(r) => r,
                     None => continue,
                 },
             };
             self.send_route(route, now);
+        }
+    }
+
+    /// pkg-worldhosts: a Vendor page press this answers: Take back names its piece's listing (marketBook.cancel, through
+    /// the Vendors tab's own route and answer), Collect asks the realm's gold act for the region here, Close drops the
+    /// page, and a read of the region's traders also reads mine. Whether `v` was one of those (else the acts route it).
+    fn vendor_press(
+        &mut self,
+        v: &dfo_intent::VendorAsk,
+        world: &mut NetWorld,
+        books: &dfo_net::acts::ActBooks,
+        now: f64,
+    ) -> bool {
+        use dfo_intent::{VendorAsk, WorldSource};
+        let ui = |screen: &str, verb: &str, args: Vec<String>| dfo_intent::UiAsk {
+            screen: screen.into(),
+            verb: verb.into(),
+            args,
+        };
+        match v {
+            VendorAsk::TakeBack { trader, piece } => {
+                let id = world
+                    .player()
+                    .and_then(|p| p.vendor.as_ref())
+                    .and_then(|v| v.traders.get(*trader)?.pieces.get(*piece))
+                    .map(|p| p.id.clone())
+                    .filter(|id| !id.is_empty());
+                let Some(id) = id else { return true };
+                let route = dfo_net::ui::route(&ui("vendors", "TakeBack", vec![id]), &mut world.books);
+                self.send_route(route, now);
+                self.vendor_mine(books, now);
+                true
+            }
+            VendorAsk::Collect => {
+                match books.region_here {
+                    Some(r) => {
+                        let _ = self.trade_act(&ui("vendor", "collectGold", vec![r.to_string()]), world);
+                    }
+                    None => self.said.push("You can only collect your takings in a region with a bank.".into()),
+                }
+                true
+            }
+            VendorAsk::Close => {
+                if let Some(p) = world.player_mut() {
+                    p.vendor = None;
+                }
+                false
+            }
+            VendorAsk::Region(_) | VendorAsk::Search(_) => {
+                self.vendor_mine(books, now);
+                false
+            }
+            _ => false,
+        }
+    }
+
+    /// marketBook.myVendors for the character playing; its answer lays the page (NetWorld::heard_account).
+    fn vendor_mine(&mut self, books: &dfo_net::acts::ActBooks, now: f64) {
+        let c = books.character.clone().map_or(Value::Null, Value::String);
+        if let Ok(a) = dfo_net::account_routes::account_market_my_vendors(&c) {
+            self.send_route(UiRoute::Account(a), now);
         }
     }
 

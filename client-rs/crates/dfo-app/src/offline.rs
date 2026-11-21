@@ -251,7 +251,7 @@ pub(crate) fn sample_loot() -> Loot {
 }
 
 fn sample_vendor() -> Vendor {
-    let piece = |name: &str, price, at| VendorPiece { name: name.into(), price, at };
+    let piece = |name: &str, price, at| VendorPiece { name: name.into(), price, at, ..VendorPiece::default() };
     Vendor {
         now: NOW,
         traders: vec![Trader {
@@ -568,7 +568,7 @@ impl OfflineViewer {
                 }
             }
             VendorAsk::Search(q) => {
-                let hit = VendorPiece { name: format!("{q} (sample)"), price: 120, at: 0.0 };
+                let hit = VendorPiece { name: format!("{q} (sample)"), price: 120, at: 0.0, ..VendorPiece::default() };
                 v.hits = vec![(hit, "Wayrest".into(), false)];
                 v.query = q;
             }

@@ -557,6 +557,9 @@ pub struct VendorPiece {
     pub name: String,
     pub price: i64,
     pub at: f64,
+    /// The market's listing id (a piece on a trader's), for its Take back; empty for a sale or a hit.
+    #[serde(default)]
+    pub id: String,
 }
 
 /// One of the player's traders.

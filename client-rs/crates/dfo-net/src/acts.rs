@@ -44,6 +44,62 @@ impl ActBooks {
     }
 }
 
+/// marketBook.myVendors' path: the Vendor page's own traders, their stock, what sold and the takings.
+pub const MY_VENDORS_PATH: &str = "/v1/market/myvendors";
+
+/// The Vendor page's `mine` read as the page lays it (vendorPage.js drawVendorPage's YOUR TRADERS, FOR SALE and SOLD):
+/// each trader with the stock it holds (the listing id kept for Take back), the sales newest first, the takings.
+/// A refusal keeps what the page held, with the service's words. `prior`'s search and region stay.
+pub fn vendor_of_mine(answer: &Value, prior: Option<&dfo_intent::Vendor>, now: f64) -> dfo_intent::Vendor {
+    use dfo_intent::{Trader, VendorPiece};
+    let mut v = prior.cloned().unwrap_or_default();
+    v.now = now;
+    if answer["ok"] != Value::Bool(true) {
+        let why = answer["error"].as_str().unwrap_or("server");
+        v.error = Some(crate::account::account_refusal_text(why).to_string());
+        return v;
+    }
+    let d = &answer["data"];
+    let name = |it: &Value| -> String {
+        ["name", "shortName"].iter().find_map(|k| it[*k].as_str()).unwrap_or("a piece").to_string()
+    };
+    let num = |x: &Value| x.as_f64().unwrap_or(0.0);
+    let list = |k: &str| d[k].as_array().cloned().unwrap_or_default();
+    let stock = list("stock");
+    v.traders = list("traders")
+        .iter()
+        .map(|t| Trader {
+            // shortcut: the trader's town is named by its map id; the page's townOf reads the world's map table
+            town: format!("Town {}", t["map"]),
+            pieces: stock
+                .iter()
+                .filter(|l| l["vendor"]["map"] == t["map"] && l["vendor"]["id"] == t["id"])
+                .map(|l| VendorPiece {
+                    name: name(&l["item"]),
+                    price: num(&l["price"]) as i64,
+                    at: num(&l["expiresAt"]),
+                    id: l["id"].as_str().map(str::to_string).unwrap_or_else(|| l["id"].to_string()),
+                })
+                .collect(),
+        })
+        .collect();
+    let mut sold: Vec<Value> = list("sold");
+    sold.extend(list("patronSold"));
+    sold.sort_by(|a, b| num(&b["at"]).total_cmp(&num(&a["at"])));
+    v.sold = sold
+        .iter()
+        .map(|s| VendorPiece {
+            name: name(&s["item"]),
+            price: num(&s["gets"]) as i64,
+            at: num(&s["at"]),
+            id: String::new(),
+        })
+        .collect();
+    v.takings = num(&d["gold"]) as i64;
+    v.error = None;
+    v
+}
+
 /// The route an act takes, or None for an act that is not a shop's or the Vendor page's (the motor's, the hotbar's
 /// ...: the game layer's own).
 pub fn act_route(intent: &Intent, b: &mut ActBooks) -> Option<UiRoute> {
@@ -165,5 +221,22 @@ mod tests {
             go(LevelAsk::Ascend, &mut b),
             UiRoute::Act { k: "oghma", a: json!({"s": [0, 1, 0, 0, 0, 0, 0, 0]}) }
         );
+    }
+
+    #[test]
+    fn my_traders_are_laid_with_their_stock_and_the_listing_kept() {
+        let ans = json!({"ok": true, "data": {
+            "traders": [{"map": 7, "id": "v1"}],
+            "stock": [{"id": "L9", "price": 40, "expiresAt": 99, "item": {"name": "Dagger"}, "vendor": {"map": 7, "id": "v1"}}],
+            "sold": [{"item": {"name": "Ring"}, "gets": 12, "at": 5}],
+            "gold": 12
+        }});
+        let v = vendor_of_mine(&ans, None, 1.0);
+        assert_eq!(v.traders.len(), 1);
+        assert_eq!(v.traders[0].pieces[0].id, "L9");
+        assert_eq!(v.sold[0].price, 12);
+        assert_eq!(v.takings, 12);
+        let err = vendor_of_mine(&json!({"ok": false, "error": "server"}), Some(&v), 2.0);
+        assert!(err.error.is_some() && err.traders.len() == 1);
     }
 }

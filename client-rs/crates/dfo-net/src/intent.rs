@@ -607,6 +607,15 @@ impl NetWorld {
         if self.seats.heard(ask, answer, self.wall) {
             return true;
         }
+        // pkg-worldhosts: vendorPage.js's `mine` (marketBook.myVendors), the page's own traders laid on the player
+        if ask.path == crate::acts::MY_VENDORS_PATH {
+            let now = self.wall / 1000.0;
+            if let Some(p) = self.player_mut() {
+                let v = crate::acts::vendor_of_mine(answer, p.vendor.as_ref(), now);
+                p.vendor = Some(v);
+            }
+            return true;
+        }
         if self.trade.heard_account(ask, answer) {
             return true; // pkg-panels-trade
         }
