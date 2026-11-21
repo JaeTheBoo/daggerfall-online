@@ -40,6 +40,10 @@ pub struct NetWorld {
     pub post_heard: u64,
     /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
     pub post_read: Vec<serde_json::Value>,
+    /// The season window's boards (src/scenes/seasonBookHost.js): each row's `{ state, data }`, by row id.
+    pub season_boards: serde_json::Map<String, serde_json::Value>,
+    /// The wall instant the boards were last asked (asked at a window's opening, no oftener than a minute).
+    season_asked: Option<f64>,
     /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
     pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
@@ -332,6 +336,10 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        if ask.screen == "pause" && ask.verb == "Season" && ask.args.first().map(String::as_str) == Some("Open") {
+            self.ask_season_boards();
+            return UiRoute::Window;
+        }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
         if let UiRoute::Account(a) = &route {
@@ -360,6 +368,48 @@ impl NetWorld {
         }
         asks.extend(self.trade.take_asks()); // pkg-panels-trade
         asks
+    }
+
+    /// seasonBookHost.js read({ opening }): the boards asked as the window opens, at most once a minute, and only for
+    /// someone signed in; each row reads "asking" until its answer lands.
+    fn ask_season_boards(&mut self) {
+        const FRESH_MS: f64 = 60_000.0;
+        if !self.signed_in || self.season_asked.is_some_and(|t| self.wall - t < FRESH_MS) {
+            return;
+        }
+        self.season_asked = Some(self.wall);
+        let ar = crate::account_routes::account_arena_board;
+        let asks = [
+            ("arena", ar()),
+            ("spire", crate::account_routes::account_eg_board()),
+            ("iliac", crate::account_routes::account_iliac_board()),
+            ("gambit", crate::account_routes::account_gambit_board()),
+        ];
+        for (row, a) in asks {
+            if let Ok(a) = a {
+                self.season_boards.insert(row.into(), serde_json::json!({ "state": "asking" }));
+                self.trade.asks.push(a);
+            }
+        }
+    }
+
+    /// A season board's answer kept under its row; an `/v1/eg/board` answer is the breach's too, so it is not taken.
+    fn heard_season(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let row = match path {
+            "/v1/arena/board" => "arena",
+            "/v1/eg/board" => "spire",
+            "/v1/iliac/board" => "iliac",
+            "/v1/gambit/board" => "gambit",
+            _ => return false,
+        };
+        if !self.season_boards.contains_key(row) {
+            return false;
+        }
+        let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
+        let state = if ok { "ok" } else { "failed" };
+        let data = answer.get("data").cloned().unwrap_or(serde_json::Value::Null);
+        self.season_boards.insert(row.into(), serde_json::json!({ "state": state, "data": data }));
+        row != "spire"
     }
 
     /// src/net/serverPost.js: the box's look and a piece's read, kept for the post window; the route's books learn the
@@ -407,7 +457,7 @@ impl NetWorld {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         self.open.heard_account(ask.route, answer); // pkg-panels-open
-        if self.heard_post(&ask.path, answer) {
+        if self.heard_post(&ask.path, answer) || self.heard_season(&ask.path, answer) {
             return true;
         }
         // pkg-worldhosts

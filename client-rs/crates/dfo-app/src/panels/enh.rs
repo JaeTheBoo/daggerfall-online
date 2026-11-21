@@ -509,6 +509,12 @@ impl EnhPanel {
             Kind::Menu(d) => {
                 let mut d = live_menu(d, p);
                 live_post(&mut d, c.feed);
+                if let (Some(enhanced_menu::Window::Season(w)), Some(src)) = (&mut d.window, &c.feed.season) {
+                    *w = dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+                        scroll: w.scroll,
+                        ..season_from(wall_ms(), src)
+                    };
+                }
                 let d = &d;
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
@@ -887,11 +893,20 @@ fn season_now() -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
 }
 
 fn season_at(now: f64) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    season_from(now, &serde_json::json!({}))
+}
+
+/// The book from what the window reads (`src`: the boards and whether anyone is signed in), at `now`.
+fn season_from(now: f64, src: &serde_json::Value) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
     use dfo_ui_enhanced::menu::enhanced_season::{SeasonData, SeasonDoor, SeasonRow, SeasonSection};
     use serde_json::Value;
     let fest = dfo_trades::festival::festival_next(now).map(|f| (f.from_ms, f.to_ms));
     let open = dfo_trades::festival::festival_at(now).is_some();
-    let book = dfo_rulesc::systems::season_book::season_book_model(&serde_json::json!({ "now": now }), fest, open);
+    let mut src = src.clone();
+    if let Some(o) = src.as_object_mut() {
+        o.insert("now".into(), serde_json::json!(now));
+    }
+    let book = dfo_rulesc::systems::season_book::season_book_model(&src, fest, open);
     let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(str::to_string);
     let sections = book.get("sections").and_then(Value::as_array).map(|all| {
         all.iter()
@@ -1947,6 +1962,19 @@ mod tests {
         feed.post_box = Some(serde_json::json!({"ok": false, "error": "post-needs-account"}));
         super::live_post(&mut refused, &feed);
         assert!(matches!(&refused.window, Some(enhanced_menu::Window::Post(w)) if w.state == PostBoxState::Guest));
+    }
+
+    #[test]
+    fn the_season_reads_the_boards() {
+        let src = serde_json::json!({"signedIn": true, "boards": {
+            "spire": {"state": "ok", "data": {"best": {"h": 7}}},
+            "iliac": {"state": "asking"}
+        }});
+        let d = super::season_from(1_795_284_000_000.0, &src);
+        let rows = &d.sections.unwrap()[0].rows;
+        let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap().standing.clone();
+        assert_eq!(at("spire").as_deref(), Some("Your best Descent: Hall 7"));
+        assert_eq!(at("iliac").as_deref(), Some("Reading the board..."));
     }
 
     #[test]

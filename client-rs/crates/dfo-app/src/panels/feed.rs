@@ -90,6 +90,8 @@ pub struct Feed {
     /// The post box's last answer (`/v1/post/box`) and the pieces read (`/v1/post/read`'s `data.post`).
     pub post_box: Option<serde_json::Value>,
     pub post_read: Vec<serde_json::Value>,
+    /// What the season window reads past the clock (seasonBookModel's `boards`, `signedIn`); None offline.
+    pub season: Option<serde_json::Value>,
     pub work: S<super::work_tab::WorkFeed>, // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
