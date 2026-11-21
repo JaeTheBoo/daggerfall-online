@@ -515,11 +515,23 @@ pub struct EnhPanel {
     over: Option<Over>,
     /// The Screenshots section's pane state (shotsPane.js: the shot opened large, the armed Delete, the scroll).
     shots: dfo_ui_panes::shots::ShotsPane,
+    /// The shots' pictures uploaded: (id, full) to its texture and size; made again when the gallery's list changes.
+    shot_tex: std::cell::RefCell<std::collections::HashMap<(u64, bool), dfo_ui_panes::shots::Picture>>,
+    shot_seen: Option<crate::host::shots::ShotPictures>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None, shots: Default::default() }
+        EnhPanel {
+            id,
+            kind,
+            last: Sheet::new(),
+            pointer: Pointer::default(),
+            over: None,
+            shots: Default::default(),
+            shot_tex: Default::default(),
+            shot_seen: None,
+        }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -637,10 +649,10 @@ impl EnhPanel {
                 if let (true, Some(data), Some((_, area))) =
                     (shots_here, c.feed.shots.as_ref(), enhanced_menu::section_body_area())
                 {
-                    // shortcut: the tiles stand without their pictures (no thumbnail textures uploaded yet); upload
-                    // each kept thumb through the panel's art when the tiles want them.
-                    let none = |_: u64| None;
-                    s.extend(self.shots.clone().sheet(v, area, data, &none, &none).map(Hit::Shots));
+                    let tex = self.shot_tex.borrow();
+                    let thumb = |id: u64| tex.get(&(id, false)).copied();
+                    let full = |id: u64| tex.get(&(id, true)).copied();
+                    s.extend(self.shots.clone().sheet(v, area, data, &thumb, &full).map(Hit::Shots));
                 }
                 match &self.over {
                     Some(Over::Timers(t)) => {
@@ -1329,6 +1341,34 @@ fn shows_more(before: &[&str], after: &[&str]) -> bool {
 /// The menu's character marks from the live player (enhancedMenu.js profile mark and the Continue card): its name and
 /// level, the build this client was made from, no unread post count until the post rows are on the wire.
 // shortcut: the world clock, the save's place and play time are not on the seam; the sample's clock stands.
+impl EnhPanel {
+    /// shotsPane.js's `<img>`s: each kept thumbnail uploaded once a list, and the shot opened large.
+    // shortcut: a list's textures are left to the UI atlas when the list changes (no free call on it); upgrade with one.
+    fn upload_shots(&mut self, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        let pics = &c.feed.shot_pictures;
+        if self.shot_seen.as_ref().is_none_or(|s| !std::sync::Arc::ptr_eq(s, pics)) {
+            self.shot_seen = Some(pics.clone());
+            self.shot_tex.borrow_mut().clear();
+        }
+        let mut tex = self.shot_tex.borrow_mut();
+        let mut put = |key: (u64, bool), png: &[u8]| {
+            if tex.contains_key(&key) || png.is_empty() {
+                return;
+            }
+            if let Ok(img) = super::decode_png_bytes(png) {
+                let (w, h) = (img.width as f64, img.height as f64);
+                tex.insert(key, (up(&img), w, h));
+            }
+        };
+        for (id, thumb, full) in pics.iter() {
+            put((*id, false), thumb);
+            if self.shots.viewing == Some(*id) {
+                put((*id, true), full);
+            }
+        }
+    }
+}
+
 /// The menu shows its Screenshots section: the boot shell's, or the pause System page's.
 fn shots_section(d: &MenuData) -> bool {
     d.section == Section::Screenshots
@@ -1622,8 +1662,11 @@ impl Panel for EnhPanel {
         }
     }
 
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(art) = c.enh else { return };
+        if matches!(&self.kind, Kind::Menu(d) if shots_section(d)) {
+            self.upload_shots(c, up);
+        }
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
         }

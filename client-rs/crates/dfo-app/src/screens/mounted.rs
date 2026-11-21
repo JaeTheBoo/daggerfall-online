@@ -209,6 +209,11 @@ impl Mounted {
                     let ok = player.and_then(|p| p.prompt.as_ref()).is_some_and(|q| !q.yes_no);
                     Some((DECISION_DOOR.into(), Modal::Decision(DecisionBox::new(rows, ok))))
                 }
+                // courtHeld.js's plea and defence boxes, on the rows the court's answer wrote
+                Some(d @ (crate::online::court::COURT_DOOR | crate::online::court::DEFENCE_DOOR)) => {
+                    let rows = player.map(|p| p.door_rows.clone()).unwrap_or_default();
+                    Some((d.into(), Modal::Decision(DecisionBox::new(rows, false))))
+                }
                 Some(INPUT_DOOR) => {
                     let b = InputBox::new(rows, "", "", boxes::DEFAULT_INPUT_MAX, false);
                     Some((INPUT_DOOR.into(), Modal::Input(b)))

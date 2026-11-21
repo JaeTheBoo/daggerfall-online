@@ -319,6 +319,8 @@ impl Client {
             }
             Err(e) => return Err(e),
         };
+        self.interior.stand_tables(want.as_ref().filter(|_| !demo), &mut loaded); // pkg-screens: a tavern's card tables
+        self.cards.stand(); // pkg-screens: a new place stands the player from the table
         if let Some(a) = self.arena2.as_deref() {
             world::add_window_masks(a, &mut loaded.textures, &loaded.scene);
         }
@@ -546,6 +548,10 @@ impl Client {
         }
         // pkg-worldhosts: the shake folded into the view (betterAmbience.js view)
         self.view_shake.apply(&mut self.cam);
+        // pkg-screens: seated at a card table, the eye is the seat's
+        if let Some(v) = self.cards.view {
+            (self.cam.eye, self.cam.yaw, self.cam.pitch) = (v.eye, self.input.yaw, self.input.pitch);
+        }
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -631,11 +637,12 @@ impl Client {
             &mut self.shots,
             &mut self.panels.intents,
             &mut self.panels.feed.shots,
+            &mut self.panels.feed.shot_pictures,
             &mut sb.store,
             &sb.bindings,
             enhanced,
         );
-        // the card table panel's presses go to the table's host; seated, its panel stands up
+        // the card table strip's presses go to the table's host
         self.panels.intents.retain(|i| match i {
             dfo_intent::Intent::Ui(u) if u.screen == "cardTable" => {
                 self.cards.press(&u.verb, u.args.first().and_then(|a| a.parse().ok()));
@@ -643,10 +650,6 @@ impl Client {
             }
             _ => true,
         });
-        if self.panels.feed.card_hud.is_some() && !self.panels.is_open() {
-            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
-            self.panels.open(crate::panels::PanelId::CardTable, skin, player);
-        }
         // pkg-screens end
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             // hosts3-gaps4: the transport window's pick sets the view's ride (mountRig.js onMode; the mode is ours)
@@ -822,6 +825,30 @@ impl Client {
                 crate::hosts::card_table::tick(&mut self.cards, &mut o.world, &mut o.driver, self.clock_ms);
             }
             self.panels.feed.card_hud = self.cards.model(self.clock_ms);
+            // pkg-screens: a press on a tavern's card table seats the player; a body that moves stands him up
+            if let Some(i) = self.interior.take_table() {
+                let body = self.source.view().pose.eye;
+                let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+                crate::hosts::card_table::sit_at(
+                    &mut self.cards,
+                    &self.interior.tables,
+                    i,
+                    body,
+                    self.interior.quality(),
+                    online,
+                    self.clock_ms,
+                );
+                if let Some(v) = self.cards.view {
+                    (self.input.yaw, self.input.pitch) = (v.yaw, v.pitch);
+                }
+            }
+            let moved = self.cards.view.is_some_and(|v| {
+                let e = self.source.view().pose.eye;
+                (0..3).any(|k| (e[k] - v.body[k]).abs() > 0.05)
+            });
+            if moved {
+                self.cards.stand();
+            }
             // pkg-screens: a press on a palace's Hall of Records shelf reads the seat's Chronicle
             let shelf = self.interior.take_shelf();
             if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
