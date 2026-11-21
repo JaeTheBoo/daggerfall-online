@@ -99,6 +99,9 @@ pub struct NetWorld {
     pub grants_signed: Vec<serde_json::Value>,
     pub maul_proofs: Vec<serde_json::Value>,
     pub relay_v: Option<String>,
+    // pkg-winrows-netrows
+    /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
+    pub win: crate::win_feed::WinFeed,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -580,6 +583,8 @@ impl NetWorld {
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
+            // pkg-winrows-netrows
+            self.win.heard(on, args);
         }
         match ev {
             relay::Event::Chat(line) => {

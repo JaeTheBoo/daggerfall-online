@@ -586,6 +586,12 @@ fn str_of(m: &Value, k: &str) -> Option<String> {
 }
 
 impl RelaySession {
+    // pkg-winrows-netrows
+    /// The relay's address this session reaches, empty before one is set.
+    pub fn url(&self) -> &str {
+        self.url.as_deref().unwrap_or("")
+    }
+
     /// A session (`new OnlineSession(...)`). `rand` is `Math.random`'s shape, `wave` the page's one, `wall` the wall
     /// clock, `minter` the host's minter's hooks (when `config.mints`).
     pub fn new(

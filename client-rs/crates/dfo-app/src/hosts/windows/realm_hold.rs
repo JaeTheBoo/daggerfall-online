@@ -8,10 +8,32 @@ use super::WinOut;
 /// The most pieces a notice names; past it the rest are counted.
 pub const NAMED_MAX: usize = 3;
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("realmHold", "src/net/realm/lockedPieces.js:setRealmLocked, lockedPiecesOf (the locked keys: the realm's rows)"),
-    ("realmHold", "src/scenes/realmHoldHost.js:stowedKeysOf (the stowed keys read off the landed save)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[(
+    "realmHold",
+    "src/net/realm/lockedPieces.js:setRealmLocked, lockedPiecesOf (the locked keys: the realm's rows)",
+)];
+
+/// `stowedReader`: the stowed keys off the session's last landed save, parsed once a landing
+/// (src/scenes/realmHoldHost.js `stowedKeysOf`).
+#[derive(Default)]
+pub struct Stowed {
+    text: Option<String>,
+    keys: Vec<String>,
+}
+
+impl Stowed {
+    /// The keys for `landed` (the save's text), parsed again only when it changed; an unreadable save stows nothing.
+    pub fn keys(&mut self, landed: Option<&str>) -> &[String] {
+        if landed != self.text.as_deref() {
+            self.text = landed.map(str::to_owned);
+            self.keys = landed
+                .and_then(|t| serde_json::from_str(t).ok())
+                .map(|v| dfo_rulesk::stowed::stowed_keys_of(&v))
+                .unwrap_or_default();
+        }
+        &self.keys
+    }
+}
 
 const TAIL_ONE: &str = "It stays with you and cannot be traded, sold, dropped or stored where others can take it. \
      Your other pieces and your trading are not affected.";
@@ -72,5 +94,15 @@ mod tests {
         let n = pieces_locked_notice(&names, 5).unwrap();
         assert!(n.starts_with("The realm has locked 5 of your pieces (a, b, c and 2 more): it found"), "{n}");
         assert!(pieces_locked_notice(&[], 2).unwrap().starts_with("The realm has locked 2 of your pieces: it found"));
+    }
+
+    #[test]
+    fn stowed_keys_skip_the_own_lists_and_reparse_only_on_a_new_landing() {
+        let mut st = Stowed::default();
+        assert!(st.keys(None).is_empty());
+        assert!(st.keys(Some("not json")).is_empty());
+        let own = r#"{"items":[{"uid":"a1","templateIndex":3}]}"#;
+        assert!(st.keys(Some(own)).is_empty());
+        assert_eq!(st.keys(Some("{}")).len(), 0);
     }
 }

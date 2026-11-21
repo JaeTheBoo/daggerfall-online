@@ -1302,28 +1302,63 @@ impl Client {
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
-        // pworld: online, the town on the player's pixel and the world's word that the character stands; a used item
-        // that is the save's Portal Book (world.js openPortal)
-        let (online, books) = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
-            Some(o) => {
-                let used = intents.iter().filter_map(|i| match i {
+        // pworld: online, a used item that is the save's Portal Book (world.js openPortal)
+        let books: Vec<_> = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            Some(o) => intents
+                .iter()
+                .filter_map(|i| match i {
                     dfo_intent::Intent::UseItem { item } => {
                         crate::hosts::windows::portal_book::book_of(o.driver.entity.as_ref()?, *item)
                     }
                     _ => None,
-                });
-                let books: Vec<_> = used.collect();
-                (Some(o.window_rows()), books)
-            }
-            None => (None, Vec::new()),
+                })
+                .collect(),
+            None => Vec::new(),
         };
-        let rows: &dyn crate::hosts::windows::feed::WindowRows = match &online {
-            Some(r) => r,
-            None => &crate::hosts::windows::feed::NoRows,
+        // pkg-winrows-netrows: online the sessions' rows, offline nothing heard
+        // pkg-winrows-callers
+        let fare_online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+        let net_rows = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| {
+            use crate::hosts::windows::net_rows::{NetRows, SessionOf};
+            let d = &o.driver;
+            let session = d.relay.as_ref().map(|r| SessionOf {
+                url: r.url(),
+                room: r.room.as_deref(),
+                terminal: r.terminal,
+                superseded: r.superseded,
+            });
+            let stands = d.picked.is_some() && d.room.is_some();
+            // shortcut: no map pixel handed to the chase yet (None withdraws every band); pass the player's pixel when
+            // the online source exposes it
+            let mut rows = NetRows::of(&mut o.world, session, stands, None);
+            // pworld: the town on the player's pixel
+            rows.town = o.window_rows().town;
+            rows
+        });
+        let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
+            Some(r) => Box::new(r),
+            None => Box::new(crate::hosts::windows::feed::NoRows),
         };
+        let rows = &*rows;
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
         let mut out = self.windows.step(&f, rows, intents).clone();
+        // pkg-winrows-callers
+        // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
+        // shortcut: no horse or cart row reaches the client and the map's popup shows no fare yet; feed both when they do.
+        if (self.screens.shown() == Some(crate::screens::Screen::Travel)) != self.windows.fare.is_some() {
+            let ship = player.is_some_and(|p| p.owned_ship.is_some());
+            self.windows.fare = self.windows.fare.is_none().then(|| {
+                crate::hosts::windows::travel_fare::TravelFare::deps(
+                    player,
+                    (false, false, ship),
+                    fare_online,
+                    None,
+                    None,
+                ) // shortcut: no knight order row online yet; pass OrderRead when it is
+            });
+        }
+        // pkg-winrows-callers end
         // notrows: the event board, its switches off the prefs shelf, its plate for the HUD's draw
         let store = &self.screens.store;
         let piece_off = dfo_ui_hud::layout::hidden(&self.panels.arrange.prefs, &self.panels.arrange.layout, "events");
