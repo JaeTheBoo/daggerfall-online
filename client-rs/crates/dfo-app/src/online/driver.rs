@@ -111,6 +111,8 @@ enum Done {
     Harvest(Box<(Value, String, Value)>),
     /// A sea host's ask answered: its verb, its words, the reply.
     Sea(Box<super::sea::SeaAnswer>),
+    /// The guild logo's file (its id, its bytes), or an empty file where it could not be read.
+    Logo(String, Vec<u8>),
 }
 
 /// The online driver.
@@ -183,6 +185,11 @@ pub struct Driver {
     pub place: Option<SavePlace>,
     /// The relay room joined.
     pub room: Option<String>,
+    /// The seat whose Hall of Records was asked for (worldModes.js `recordsReading`: one read at a time).
+    records: Option<serde_json::Value>,
+    /// The guild logo asked for, and its file once read (the screens take it).
+    logo_asked: Option<String>,
+    pub logo: Option<(String, Vec<u8>)>,
     front: Front,
     /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
     /// room stood in, whether the seat serves the open world.
@@ -217,6 +224,8 @@ pub struct Driver {
     pub(crate) acts_sent: Vec<&'static str>,
     /// A home act a window asked (doAct): its `n`, its name and its arguments.
     act_asked: Option<(i64, String, Value)>,
+    /// The sign-in line's waits so far this boot (mintHomeTokenInLine `spent`).
+    line_spent_ms: f64,
     /// When the last checkpoint went (the page clock, ms).
     ckd_at: f64,
     /// The page clock at the last pump (ms): the home's clocks run on it.
@@ -405,6 +414,9 @@ impl Driver {
             picked: None,
             place: None,
             room: None,
+            records: None,
+            logo_asked: None,
+            logo: None,
             front,
             served: Vec::new(),
             said: Vec::new(),
@@ -420,6 +432,7 @@ impl Driver {
             level_asked: None,
             acts_asked: Vec::new(),
             trade_lend: Default::default(), // pkg-panels-trade
+            line_spent_ms: 0.0,
             ckd_at: 0.0,
             clock: 0.0,
             trade_held: None,               // pkg-panels-trade
@@ -486,6 +499,8 @@ impl Driver {
         if v["error"] == json!("auth") {
             forget_session(&*self.store, Some(&self.account));
         }
+        // the answer the player is shown a line for, on the log: a code alone does not say what failed
+        eprintln!("dfo-app: the account service refused: {}", dfo_net::js::stringify(v));
         self.front.lock().refused(&why);
     }
 
@@ -494,6 +509,7 @@ impl Driver {
     pub fn pump(&mut self, world: &mut NetWorld, now: f64) {
         self.clock = now;
         let _g = self.rt.enter();
+        self.read_logo(world);
         let asks = self.front.lock().take_asks();
         for a in asks {
             match a {
@@ -575,23 +591,36 @@ impl Driver {
                         world.signed_in = true;
                         self.front.lock().list(l.characters);
                     }
-                    Err(_) => self.front.lock().refused(account_refusal_text("server")),
+                    Err(e) => {
+                        eprintln!("dfo-app: the realm list did not read ({e}): {}", dfo_net::js::stringify(&v["data"]));
+                        self.front.lock().refused(account_refusal_text("server"))
+                    }
                 },
             },
             // mintHomeTokenInLine: told `queue`, the boot waits in the sign-in line and asks again
             Done::HomeToken(id, v) if v["error"] == "queue" => {
-                world.sign_in_line = Some(v["position"].as_i64().or_else(|| v["data"]["position"].as_i64()));
+                let pick = |k: &str| v[k].as_i64().or_else(|| v["data"][k].as_i64());
+                // lineHoldMs: the told wait within the line's bounds, a tenth's jitter; HOME_LINE_WAIT_MAX_MS in all
+                let ms = dfo_net::realm_session::line_hold_ms(pick("wait"), rand01());
+                if self.line_spent_ms + ms > dfo_net::realm_session::HOME_LINE_WAIT_MAX_MS {
+                    world.sign_in_line = None;
+                    self.line_spent_ms = 0.0;
+                    self.back_to_pick(account_refusal_text("queue"));
+                    return;
+                }
+                self.line_spent_ms += ms;
+                world.sign_in_line = Some(pick("position"));
                 let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
                 let body = dfo_net::realm_session::home_token_body(&id);
-                // shortcut: a fixed 3 s wait, not lineHoldMs's told hold with jitter; upgrade when a line is seen live
                 self.rt.spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    tokio::time::sleep(std::time::Duration::from_millis(ms as u64)).await;
                     let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
                     let _ = tx.send(Done::HomeToken(id, v));
                 });
             }
             Done::HomeToken(id, v) => {
                 world.sign_in_line = None;
+                self.line_spent_ms = 0.0;
                 // homeToken: a token that names the character, in play or at rest
                 let back = self.home.as_ref().is_some_and(|h| h.away);
                 match (Self::refusal(&v), v["data"]["token"].as_str()) {
@@ -600,11 +629,16 @@ impl Driver {
                         self.home_tok = Some(tok.to_string());
                         self.relay_socks.open(HOME_SOCK, dfo_net::realm_session::home_url(&self.relay_url, &id));
                     }
-                    // shortcut: a rejoin's token refusal waits its backoff, the fatal words (FATAL) too; upgrade
-                    // when the account service's refusals are sorted for the home
+                    // hello's FATAL: a token refused for good ends the session; any other waits its backoff
                     (_, _) if back => {
+                        let word = v["error"].as_str().unwrap_or("server");
                         if let Some(h) = self.home.as_mut() {
-                            h.again_failed();
+                            if dfo_net::realm_session::HOME_FATAL.contains(&word) {
+                                let ev = h.end(word);
+                                self.home_events(ev, world, now);
+                            } else {
+                                h.again_failed();
+                            }
                         }
                     }
                     (None, Some(tok)) => {
@@ -615,7 +649,10 @@ impl Driver {
                         let url = dfo_net::realm_session::home_url(&self.relay_url, &id);
                         self.relay_socks.open(HOME_SOCK, url);
                     }
-                    (why, _) => self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string())),
+                    (why, _) => {
+                        eprintln!("dfo-app: the home's token was refused: {}", dfo_net::js::stringify(&v));
+                        self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string()))
+                    }
                 }
             }
             // pkg-winrows-reach2: the realm's boot refused in the realm door's words (src/scenes/world.js
@@ -667,6 +704,7 @@ impl Driver {
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }
+            Done::Logo(id, bytes) => self.logo = Some((id, bytes)),
             Done::Harvest(h) => {
                 let (req, rid, v) = *h;
                 let who = (world.prof.account.clone(), world.prof.character.clone());
@@ -681,6 +719,11 @@ impl Driver {
                 let interior = ["accountHomes.", "accountDecor.list", "accountGuilds.mine"];
                 if interior.iter().any(|r| ask.route.starts_with(r)) {
                     self.home_heard.push((ask.clone(), v.clone()));
+                }
+                if ask.path == "/v1/seats/records" {
+                    if let Some(seat) = self.records.take() {
+                        hall_of_records(world, &seat, &v);
+                    }
                 }
                 world.heard_account(&ask, &v);
                 for step in self.trade_lend.answered(&ask, &v, now) {
@@ -700,6 +743,7 @@ impl Driver {
     }
 
     fn back_to_pick(&self, why: &str) {
+        eprintln!("dfo-app: back to the pick: {why}");
         let mut f = self.front.lock();
         f.stage = Stage::Pick;
         f.note = Some(why.to_string());
@@ -1065,6 +1109,11 @@ impl Driver {
                     }
                     continue;
                 }
+                // pkg-screens: guildBook.js readShop, buyWare (guildShopPage.js's Buy)
+                Intent::Guild(a) => match guild_route(a, world) {
+                    Some(r) => r,
+                    None => continue,
+                },
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
@@ -1158,6 +1207,9 @@ impl Driver {
                 return;
             }
             SockEvent::Text(_, text) => {
+                if !h.ready && !text.starts_with(r#"{"t":"ready""#) {
+                    eprintln!("dfo-app: the home before its ready: {}", text.chars().take(300).collect::<String>());
+                }
                 let (events, out) = h.heard(&text, now);
                 for f in out {
                     self.relay_socks.send(HOME_SOCK, f);
@@ -1165,6 +1217,7 @@ impl Driver {
                 events
             }
             SockEvent::Closed(_, code, why) => {
+                eprintln!("dfo-app: the home's socket closed: {code} {why}");
                 h.jitter = rand01();
                 let rejoin = h.away;
                 let ev = h.closed_at(code, (!why.is_empty()).then_some(why.as_str()), now);
@@ -1286,6 +1339,9 @@ impl Driver {
                     if let Some(b) = boot.as_ref().filter(|b| b.restored) {
                         save = b.save.clone();
                         self.said.push(RESTORED.to_string());
+                    }
+                    if boot.as_ref().is_some_and(|b| b.stranded) {
+                        self.said.push(STRANDED.to_string());
                     }
                     if let (Some(c), Some(h)) = (copy.as_ref(), self.home.as_ref()) {
                         c.claim(&h.mark);
@@ -1871,6 +1927,33 @@ impl Driver {
         });
     }
 
+    /// guildArmsBook.js guildLogoSrc: the approved logo's picture, read once an id (`/v1/guilds/logo/:id`).
+    fn read_logo(&mut self, world: &NetWorld) {
+        use dfo_intent::WorldSource;
+        let id = world.player().and_then(|p| p.guild.as_ref()).and_then(|g| g.logo.clone());
+        let Some(id) = id.filter(|id| self.logo_asked.as_ref() != Some(id)) else { return };
+        self.logo_asked = Some(id.clone());
+        let Ok(ask) = dfo_net::account_routes::guild_logo_url(&json!(id)) else { return };
+        let (url, tx) = (format!("{}{}", self.account.base, ask.path), self.tx.clone());
+        self.rt.spawn(async move {
+            let bytes = match reqwest::get(&url).await {
+                Ok(r) if r.status().is_success() => r.bytes().await.map(|b| b.to_vec()).unwrap_or_default(),
+                _ => Vec::new(),
+            };
+            let _ = tx.send(Done::Logo(id, bytes));
+        });
+    }
+
+    /// worldModes.js openHallOfRecords: the seat's Chronicle asked for (`seatBook.records`), unless a read is out.
+    pub fn read_records(&mut self, seat: serde_json::Value, now: f64) {
+        if self.records.is_some() {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_seats_records(&seat["key"]) else { return };
+        self.records = Some(seat);
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
     fn send_route(&mut self, route: UiRoute, now: f64) {
         match route {
             UiRoute::Relay(f) => {
@@ -1918,6 +2001,85 @@ impl Driver {
     }
 }
 
+/// guildBook.js readShop and buyWare on the wire: the character's shop read; a buy under its request id (the guild's,
+/// the ware's and the count owned when pressed, `_silver`'s key). The guild's other acts are not routed here.
+fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute> {
+    use dfo_intent::{GuildAsk, WorldSource};
+    use dfo_net::account_routes as ar;
+    let c = json!(world.books.social.character.clone()?);
+    let ask = match a {
+        GuildAsk::ReadShop => ar::account_guilds_shop(&c),
+        GuildAsk::Buy(ware) => {
+            let g = world.player().and_then(|p| p.guild.as_ref());
+            // the ware's standing words carry its count owned (guildWareState)
+            let owned = g.and_then(|g| g.wares.iter().find(|w| w.key == *ware)).map_or("", |w| w.state.as_str());
+            let name = g.map_or("", |g| g.name.as_str());
+            let rid = world.books.social.rids.once('m', &format!("ware:{ware}"), &format!("{name}|{ware}|{owned}"))?;
+            ar::account_guilds_shop_buy(&c, &json!(ware), &json!(rid))
+        }
+        _ => return None,
+    };
+    ask.ok().map(UiRoute::Account)
+}
+
+/// world.js hallOfRecordsRead, ui/hallOfRecords.js hallOfRecordsTokens: the records' answer as the Hall's page at its
+/// door, or the shut line (onlineHomes.js HALL_OF_RECORDS_SHUT) where it could not be read.
+// shortcut: the Roll of Arms knows only the seat's own guilds' arms (world.js seatArmsOf also reads guildBook.guild,
+// whose tag the client does not hold), and no region's chapters (`hallDoor.history`); upgrade when both ride the client.
+fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_json::Value) {
+    use dfo_seats::seat_law::{hall_of_records_chapters, hall_of_records_title, HALL_OF_RECORDS_EMPTY};
+    let data = v.get("data").filter(|_| v.get("ok") == Some(&serde_json::Value::Bool(true)));
+    let Some(d) = data else {
+        world.notice("The Hall of Records cannot be read now.");
+        return;
+    };
+    let rows = d["rows"].as_array().cloned().unwrap_or_default();
+    let chapters = hall_of_records_chapters(&rows, seat, d["zero"].as_f64());
+    let title = hall_of_records_title(Some(seat));
+    let roll = records_roll(&rows, seat, d["zero"].as_f64());
+    let book =
+        dfo_ui_cards::hall_of_records::hall_of_records_rows(&title, HALL_OF_RECORDS_EMPTY, &chapters, &roll, "", &[]);
+    let lines = book.iter().skip(2).map(|r| r.text.clone());
+    if let Some(p) = world.player_mut() {
+        p.door_rows = std::iter::once(title).chain(lines).collect();
+    }
+    world.set_door(Some(crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR.into()));
+}
+
+/// hallOfRecords.js hallOfRecordsRoll: each row's Chronicle line's guilds, in the order the line names them, with the
+/// arms `seatArmsOf` knows (heraldrySwatch.js heraldryLookup over the seat).
+fn records_roll(rows: &[serde_json::Value], seat: &serde_json::Value, zero: Option<f64>) -> Vec<String> {
+    use dfo_seats::seat_law::{chronicle_line, guild_words};
+    use dfo_ui_cards::hall_of_records::{hall_of_records_roll, RollGuild};
+    let mut look = dfo_ui_cards::heraldry::swatch::HeraldryLookup::default();
+    let sources = [seat.clone()];
+    let named_guild = |g: &serde_json::Value| g["tag"].is_string() && g["name"].is_string();
+    let mut lines = Vec::new();
+    for r in rows {
+        let Some(line) = chronicle_line(r, seat, zero) else { continue };
+        let mut named: Vec<(usize, &serde_json::Value)> = r["data"]
+            .as_object()
+            .into_iter()
+            .flat_map(|o| o.values())
+            .filter(|g| named_guild(g))
+            .filter_map(|g| line.find(&guild_words(g)).map(|at| (at, g)))
+            .collect();
+        named.sort_by_key(|(at, _)| *at);
+        let guilds = named
+            .into_iter()
+            .map(|(_, g)| {
+                let now = Some(&g["now"]).filter(|n| named_guild(n));
+                let tag = now.unwrap_or(g)["tag"].as_str().unwrap_or_default().to_string();
+                let name = now.unwrap_or(g)["name"].as_str();
+                let arms = look.arms(&sources, &tag, Some(name)).map(|a| dfo_ui_cards::heraldry::heraldry_text(&a));
+                RollGuild { words: guild_words(g), tag, now_words: now.map(guild_words), arms }
+            })
+            .collect();
+        lines.push(guilds);
+    }
+    hall_of_records_roll(&lines)
+}
+
 /// `REALM_RESTORED_TEXT` (realmSaves.js): said once a boot played the device's copy.
 const RESTORED: &str =
     "Your last save had not reached the realm when you left. This device kept it, and you continue from it.";
@@ -1928,16 +2090,20 @@ struct BootSave {
     restored: bool,
     #[allow(dead_code)] // the join's A8 line reads it; the home's boot says one line either way
     missed: bool,
+    /// The copy was set aside (strandUnsent), and the player is told where it waits.
+    stranded: bool,
 }
+
+/// `realmStrandedText()` (realmSaves.js).
+const STRANDED: &str = "This device kept a save of this character that did not reach the realm, and the character was played somewhere else since. That save may hold progress you do not have now. It is set aside on this device, not played. To keep it, recover it from this character\u{2019}s tile at the Online door.";
 
 /// `homeBootSave` (realmHome.js): the home's save, or the device's copy of one the home never took when it continues
 /// the home's: a later save of the page that stamped it, or one built on that very save, the home's server fields
 /// over it. A copy the home holds, or one built on a save another page replaced, is forgotten.
-// shortcut: a copy past a service move is dropped, not set aside (settleMovedCopy); upgrade with the stranded copies.
 fn home_boot_save(copy: &dfo_net::realm_session::HomeCopy, seq: i64, svc: Option<i64>, text: &str) -> BootSave {
     use dfo_net::realm_session::{stamp_in, stamp_of, HOME_STAMP_FIELD};
     let home: Value = serde_json::from_str(text).unwrap_or(Value::Null);
-    let plain = BootSave { save: home.clone(), restored: false, missed: false };
+    let plain = BootSave { save: home.clone(), restored: false, missed: false, stranded: false };
     let Some(kept) = copy.read().filter(|_| home.is_object()) else { return plain };
     let snap: Value = serde_json::from_str(&kept.text).unwrap_or(Value::Null);
     let (hs, ks) = (stamp_in(text), snap.is_object().then(|| stamp_in(&kept.text)).flatten());
@@ -1955,10 +2121,14 @@ fn home_boot_save(copy: &dfo_net::realm_session::HomeCopy, seq: i64, svc: Option
         if let Some(o) = save.as_object_mut() {
             o.shift_remove(HOME_STAMP_FIELD);
         }
-        return BootSave { save, restored: true, missed: kept.missed };
+        return BootSave { save, restored: true, missed: kept.missed, stranded: false };
     }
-    copy.forget();
-    plain
+    // settleMovedCopy: a copy the home never took, played on elsewhere since, is set aside; any other goes
+    if !kept.missed || kept.text == text {
+        copy.forget();
+        return plain;
+    }
+    BootSave { stranded: copy.strand(seq, wall_ms()), ..plain }
 }
 
 /// onLockedKeys / onTradeHeld (realmSaves.js): a landed checkpoint's locks and trade hold, for the window hosts.
@@ -2046,6 +2216,18 @@ fn write_level(save: &mut Value, me: &Character) {
 mod tests {
     use super::tests_support::{Hand, Scripted};
     use super::*;
+
+    #[test]
+    fn the_roll_of_arms_names_the_seats_guilds_with_their_arms() {
+        let wolf = json!({ "field": "azure", "border": "gold", "device": "wolf" });
+        let g = json!({ "tag": "SH", "name": "Silver Hand" });
+        let seat = json!({ "key": "k", "name": "Daggerfall", "holder": { "guild": { "tag": "SH", "name": "Silver Hand", "heraldry": wolf } } });
+        let rows = vec![json!({ "kind": "held", "week": 1, "data": { "guild": g } })];
+        let roll = records_roll(&rows, &seat, None);
+        assert_eq!(roll.len(), 1, "{roll:?}");
+        assert!(roll[0].contains("Wolf"), "{roll:?}");
+        assert!(records_roll(&rows, &json!({ "key": "k", "name": "Daggerfall" }), None).is_empty());
+    }
 
     #[test]
     fn the_hubs_staff_words_are_kept_for_the_staff_hosts() {
@@ -2202,6 +2384,11 @@ mod tests {
         // a service move past the copy: the home's save plays
         c.keep(1, r#"{"level":9,"realmCk":"0123456789abcdef.5"}"#, "", false, None, 0.0);
         assert!(!home_boot_save(&c, 1, Some(4), home).restored);
+        // a missed copy another page played past: set aside, the player told
+        c.keep(1, r#"{"level":9,"realmCk":"fedcba9876543210.5"}"#, "", true, None, 0.0);
+        let b = home_boot_save(&c, 3, None, home);
+        assert!(!b.restored && b.stranded && c.read().is_none());
+        assert!(st.get("dagger.realm.stranded.c1").is_some());
     }
 
     #[test]

@@ -264,6 +264,7 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
         treasure: Vec::new(),
         people: vec![person.clone()],
         action_doors: vec![action],
+        shelves: Vec::new(),
     });
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd).is_empty());
@@ -377,4 +378,35 @@ fn a_dungeons_room_identity_keys_its_pings_to_its_map_and_size() {
     // the ping's room is the relay room's map and size (`dungeon:m<id>.m` and `d:<id>.medium`)
     let map = room.trim_start_matches("dungeon:m").split('.').next().unwrap().to_string();
     assert!(ping.k.starts_with(&format!("d:{map}.")), "{} vs {room}", ping.k);
+}
+
+#[test]
+fn a_palace_shelf_reads_the_hall_of_records_where_the_seats_keep_one() {
+    let room = Place::Interior { block: "PALAAM01.RMB".into(), record: 0 };
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&room), &mut bare(Kind::Interior));
+    h.doors = Some(Vec::new());
+    h.lay_room(&doors::Room {
+        doors: Vec::new(),
+        markers: Vec::new(),
+        treasure: Vec::new(),
+        people: Vec::new(),
+        action_doors: Vec::new(),
+        shelves: vec![door_at(0.0)],
+    });
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    let palace =
+        context::Building { building_type: PALACE, faction_id: 0.0, quality: 0.0, ground: 0.0, town_blocks: 0.0 };
+    // a house's shelf, or a palace's with no seat here, is geometry
+    h.building = Some(context::Building { building_type: 17.0, ..palace });
+    h.records_here = true;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd), vec![Intent::Activate]);
+    h.building = Some(palace);
+    h.records_here = false;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd), vec![Intent::Activate]);
+    assert!(!h.take_shelf());
+    h.records_here = true;
+    assert!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd).is_empty());
+    assert!(h.take_shelf());
+    assert!(!h.take_shelf(), "taken once");
 }

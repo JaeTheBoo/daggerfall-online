@@ -602,6 +602,20 @@ impl Client {
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
+        let picked: Vec<String> = self
+            .panels
+            .intents
+            .iter()
+            .filter_map(|i| match i {
+                // pkg-screens: the Enhanced list picker's pick goes back to its owner, the travel map
+                dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER => u.args.first().cloned(),
+                _ => None,
+            })
+            .collect();
+        self.panels
+            .intents
+            .retain(|i| !matches!(i, dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER));
+        picked.iter().for_each(|name| self.screens.find_place(name));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             // hosts3-gaps4: the transport window's pick sets the view's ride (mountRig.js onMode; the mode is ours)
             if let dfo_intent::Intent::Ui(a) = &i {
@@ -721,6 +735,10 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
+            // pkg-screens: the Hall of Records' shelves act where the seats keep one in this town
+            self.interior.records_here =
+                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some_and(|o| o.records_here());
+            // pkg-screens end
             // pkg-winrows-streetpress: a street walker before the door takes the press first (the nearest hit wins);
             // the place's walls stop it (OnlineWorld::floor's collider)
             let street_here = matches!(place, None | Some(dfo_intent::Place::Exterior { .. }));
@@ -763,6 +781,18 @@ impl Client {
                     m.questlines_act("wyrd-met", 1.0); // pkg-panels-open
                 }
             }
+            // pkg-screens: the guild logo's file, read, to the guild window
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                if let Some((id, bytes)) = o.driver.logo.take() {
+                    self.screens.set_logo(id, bytes);
+                }
+            }
+            // pkg-screens: a press on a palace's Hall of Records shelf reads the seat's Chronicle
+            let shelf = self.interior.take_shelf();
+            if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+                o.read_records();
+            }
+            // pkg-screens end
             let met = self.interior.take_met();
             // pkg-winrows-residents
             let met = met.or(street_met);
@@ -1521,6 +1551,17 @@ impl Client {
             }
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
+        // pkg-screens: classicLootPanel's pile under the crosshair, and the quick door's take of its lit row
+        self.mounted.pile =
+            crate::screens::mounted::loot_pick::pile_frame(&self.gs.bodies, &self.combat.gs.game.pool, &self.cam); // pkg-screens
+        if let Some((key, row)) = self.mounted.pile_take.take() {
+            let mut out = crate::hosts::gs::GsOut::default(); // pkg-screens
+            let lane = self.combat.gs.hosts.loot.lane(); // pkg-screens
+            self.gs.bodies.take(key, row, 1.0, self.clock_ms, lane, &mut out); // pkg-screens
+            if let Some(session) = self.combat.gs.session.as_mut() {
+                out.up.iter().for_each(|f| _ = session.send_frame(f)); // pkg-screens
+            } // pkg-screens
+        }
         // hosts3-dungeon2: the vitals pump and its held report (gsShadowHost.js pump), and a cut's pools shown
         let gs_mode = self.combat.feed.gs.mode.unwrap_or(dfo_net::gs_hosts::Mode::Other);
         // gsout: the whole pump (vitals, led, wear), in the room's frame the cast door tells in, with the save's set
@@ -1723,11 +1764,19 @@ impl Client {
             self.mounted.fall = self.skin().is_enhanced();
             self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
             self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
+            self.mounted.interior_door = matches!(self.source.view().place, Some(Place::Interior { .. })); // pkg-screens
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             sounds.extend(self.mounted.sounds.drain(..).map(|id| (id, None)));
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             // pkg-screens
             self.panels.death = self.mounted.death_data();
+            // pkg-screens: the armed travel map's pick opens the teleport popup on TELE00I0 (teleportPopUp.js)
+            if let Some(name) = self.screens.teleport_open.take() {
+                self.panels.feed.teleport = Some(name); // pkg-screens
+                let (skin, player) = (self.skin(), Ctx::of(&*self.source).player); // pkg-screens
+                self.panels.open(crate::panels::PanelId::Teleport, skin, player);
+                // pkg-screens
+            }
             // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
             if self.mounted.wants_shot() {
                 let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
@@ -2272,6 +2321,20 @@ impl Client {
         if busy {
             return;
         }
+        // pkg-screens: listPicker.js draws enhancedPicker.js's window under Enhanced Plus
+        if skin == crate::panels::Skin::EnhancedPlus {
+            if let Some(items) = self.screens.take_list() {
+                self.panels.mount(Box::new(EnhPanel::pick(items)));
+                return;
+            }
+        }
+        // pkg-screens: a book read under the Enhanced skins is enhancedBook.js's, from the classic reader's lines
+        if let Some(lines) = self.screens.book_lines() {
+            self.screens.hand_over();
+            self.panels.mount(Box::new(EnhPanel::read(&lines)));
+            return;
+        }
+        // pkg-screens end
         if let Some(twin) = self.screens.shown().filter(|s| crate::panels::enh::twin_of(*s)).and_then(EnhPanel::twin) {
             self.screens.hand_over();
             self.panels.mount(Box::new(twin));
