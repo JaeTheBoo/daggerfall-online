@@ -410,9 +410,15 @@ pub fn questline_of(title: &str) -> Option<&'static str> {
 /// src/ui/growth/growthTab.js `growthSections`, `growthDue` and `levelPage` over the record; the Specs page's
 /// families from systems/arcanePaths.js and martialPaths.js (`pathOf`, `pathChoices`, `pathPossible`, and the martial
 /// three), and the Firmament's due count from the kept Firmament record (firmamentBook `state`, `pointsLeft`).
-// shortcut: each path's skill pair stands (skillStandText), its passive and signature lines and the skill swap are not
-// read; the page lists the paths with Chosen/Available/Not yet. Upgrade with specGuide.js's model.
+/// specGuide.js `specGuideModel`: each family's skills and each path's pair as `skillStand`, its passive (pathWords /
+/// martialWords) and its signature (the spell and its rider, the technique and its text), and the skill swap
+/// (systems/skillSwap.js swapOutChoices, swapInChoices, swapTradeChoices, skillSwapRefusal).
+// shortcut: a path's states are Chosen/Closed/Available/Not yet (pathState's 'ready', 'slots' and 'never' read as
+// 'reach'); the signature's spellLines/techniqueLines and the Reset refusal are not read. Upgrade when the guide's
+// pathState is ported whole.
 struct Growth {
+    sheet: dfo_sheet::Character,
+    gold: f64,
     level: u32,
     owed: bool,
     specs: SpecModel,
@@ -438,25 +444,48 @@ impl Growth {
             None => PathState::Reach,
         };
         let a_held = ap::path_of(arc).map(|p| p.0.to_string());
+        let stand = |id: usize| skill_stand(&m.sheet, e, id);
         let a_paths = dfo_magic::power::paths()
             .iter()
-            .map(|p| SpecPath {
-                id: p.0.clone(),
-                name: ap::path_words(&p.0).map_or_else(|| p.0.clone(), |w| w.name.to_string()),
-                pair_text: ap::path_schools_text(p),
-                state: state(a_held.as_deref(), &a_open, &p.0),
-                ..SpecPath::default()
+            .map(|p| {
+                let w = ap::path_words(&p.0);
+                SpecPath {
+                    id: p.0.clone(),
+                    name: w.map_or_else(|| p.0.clone(), |w| w.name.to_string()),
+                    pair_text: ap::path_schools_text(p),
+                    pair: p.1.iter().map(|&s| stand(s)).collect(),
+                    state: state(a_held.as_deref(), &a_open, &p.0),
+                    passive: w.map(|w| (w.passive_name.to_string(), w.passive.to_string())).unwrap_or_default(),
+                    signature: w
+                        .map(|w| dfo_ui_systems::growth::Signature {
+                            spell: true,
+                            name: w.spell.into(),
+                            text: w.rider.into(),
+                            lines: Vec::new(),
+                        })
+                        .unwrap_or_default(),
+                }
             })
             .collect();
         let m_held = mp::martial_path_of(&m).map(|p| p.id.to_string());
         let m_paths = mp::MARTIAL_PATHS
             .iter()
-            .map(|p| SpecPath {
-                id: p.id.into(),
-                name: p.words().name,
-                pair_text: mp::martial_skills_text(p),
-                state: state(m_held.as_deref(), &m_open, p.id),
-                ..SpecPath::default()
+            .map(|p| {
+                let w = p.words();
+                SpecPath {
+                    id: p.id.into(),
+                    pair_text: mp::martial_skills_text(p),
+                    pair: p.skills.iter().map(|&s| stand(s)).collect(),
+                    state: state(m_held.as_deref(), &m_open, p.id),
+                    passive: (w.passive_name.clone(), w.passive.clone()),
+                    signature: dfo_ui_systems::growth::Signature {
+                        spell: false,
+                        name: w.technique.clone(),
+                        text: format!("{} {}", w.technique_text, w.rider),
+                        lines: Vec::new(),
+                    },
+                    name: w.name,
+                }
             })
             .collect();
         let name_of = |paths: &Vec<SpecPath>, h: &Option<String>| {
@@ -467,6 +496,7 @@ impl Growth {
             held: name_of(&a_paths, &a_held),
             possible: ap::path_possible(&m.sheet),
             class_possible: true,
+            skills: dfo_sheet::skills::MAGIC_SKILLS.iter().map(|&s| stand(s)).collect(),
             open: a_open.len() as u32,
             paths: a_paths,
             ..FamilyModel::default()
@@ -476,6 +506,7 @@ impl Growth {
             held: name_of(&m_paths, &m_held),
             possible: mp::martial_possible(&m),
             class_possible: true,
+            skills: mp::MARTIAL_SKILLS.iter().map(|&s| stand(s)).collect(),
             open: m_open.len() as u32,
             paths: m_paths,
             ..FamilyModel::default()
@@ -485,11 +516,20 @@ impl Growth {
             let left = dfo_powers::firmament::law::points_left(&f.tree.keys, f.stars, f.craft);
             (left.stars.max(0.0) as u32) + (left.craft.max(0.0) as u32)
         });
+        use dfo_sysb::sw::skill_swap as sw;
+        let swap_out = sw::swap_out_choices(&m.sheet)
+            .iter()
+            .filter_map(|j| j.number())
+            .map(|n| (n as u32, skill_name(n as usize)))
+            .collect();
+        let swap_in = sw::swap_in_choices(&m.sheet).into_iter().map(|n| (n as u32, skill_name(n))).collect();
         Growth {
+            gold: dfo_net::ui::inbound_acct::total_gold(e),
             level,
             owed: e.get("readyToLevelUp").is_some_and(|v| v.as_bool().unwrap_or(v.as_f64().is_some_and(|n| n != 0.0))),
-            specs: SpecModel { master_on, families: vec![arcane, martial], ..SpecModel::default() },
+            specs: SpecModel { master_on, families: vec![arcane, martial], swap_out, swap_in, ..SpecModel::default() },
             firm_due,
+            sheet: m.sheet,
         }
     }
 }
@@ -522,6 +562,54 @@ impl GrowthState for Growth {
     }
     fn spec_model(&self) -> SpecModel {
         self.specs.clone()
+    }
+    // specGuide.js swap.in / swap.trade: the outsiders, then another group's class skills
+    fn swap_ins(&self, out: u32) -> Vec<(u32, String)> {
+        use dfo_sysb::sw::skill_swap as sw;
+        let mut v: Vec<(u32, String)> = self.specs.swap_in.clone();
+        v.extend(
+            sw::swap_trade_choices(&self.sheet, out as usize)
+                .iter()
+                .filter_map(|j| j.number())
+                .map(|n| (n as u32, skill_name(n as usize))),
+        );
+        v
+    }
+    // specGuide.js swap.refusal: skillSwapRefusal over the purse; slotsLeft's warning
+    fn swap_pick(&self, out: u32, inn: u32) -> dfo_ui_systems::growth::SwapPick {
+        use dfo_sysb::sw::skill_swap as sw;
+        dfo_ui_systems::growth::SwapPick {
+            refusal: sw::skill_swap_refusal(&self.sheet, out as usize, inn as usize, self.gold),
+            warns: Vec::new(),
+        }
+    }
+}
+
+fn skill_name(id: usize) -> String {
+    dfo_sheet::skills::SKILL_NAMES_EN.get(id).map_or_else(String::new, |s| s.to_string())
+}
+
+/// specGuide.js `skillStand(entity, id)`: the value the game reads (masterCappedSkill), its group, and its state.
+fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_systems::growth::SkillStand {
+    use dfo_sheet::master as ms;
+    use dfo_ui_systems::growth::SkillState;
+    let raw = e.pointer(&format!("/skills/{id}")).and_then(Value::as_f64).unwrap_or(0.0);
+    let value = ms::master_capped_skill(sheet, raw, Some(id)).round().max(0.0) as i32;
+    let group = ms::career_group_of(sheet, id);
+    let mastered = ms::is_mastered_skill(sheet, id);
+    let state = match group {
+        _ if mastered => SkillState::Mastered,
+        None => SkillState::Misc,
+        Some(g) if ms::mastery_slots(sheet, g).left == 0 => SkillState::Full,
+        Some(_) if value >= 100 => SkillState::Ready,
+        Some(_) => SkillState::Climb,
+    };
+    dfo_ui_systems::growth::SkillStand {
+        name: skill_name(id),
+        value,
+        group: group.map(|g| format!("{g:?}").to_lowercase()),
+        mastered,
+        state,
     }
 }
 
@@ -1332,6 +1420,25 @@ mod tests {
         assert!(f.wardrobe.as_deref().unwrap().pieces().is_empty());
         let (ships, rows) = f.bank.unwrap();
         assert!(ships && rows.len() == 2 && rows[0].text == "Price : 100000 gold");
+    }
+
+    #[test]
+    fn growth_stands_each_skill_and_says_each_paths_passive() {
+        let e = serde_json::json!({
+            "level": 9, "goldPieces": 0, "skills": { "22": 100, "23": 40 },
+            "career": { "primarySkills": [22], "majorSkills": [23], "minorSkills": [] },
+        });
+        let g = Growth::of(&e, None);
+        let arcane = &g.specs.families[0];
+        assert_eq!(arcane.skills.len(), 6);
+        let destr = arcane.skills.iter().find(|s| s.value == 100).expect("a skill at 100");
+        assert_eq!(destr.state, dfo_ui_systems::growth::SkillState::Ready);
+        assert!(arcane.paths.iter().all(|p| !p.passive.0.is_empty() && !p.signature.name.is_empty()));
+        assert!(g.specs.families[1].paths.iter().all(|p| p.pair.len() == 2 && !p.signature.spell));
+        assert!(!g.specs.swap_out.is_empty() && !g.specs.swap_in.is_empty());
+        use dfo_ui_systems::growth::GrowthState;
+        let out = g.specs.swap_out[0].0;
+        assert!(g.swap_pick(out, g.specs.swap_in[0].0).refusal.is_some(), "no gold for the swap");
     }
 
     #[test]
