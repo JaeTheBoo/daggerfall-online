@@ -273,6 +273,8 @@ impl DungeonHosts {
         if let Some(h) = &mut self.hours {
             views.extend(h.views(gpu, renderer)?);
         }
+        // hosts3-sd
+        views.extend(crate::hosts::sd::take_views());
         if !views.is_empty() || std::mem::take(&mut self.drawn) {
             renderer.set_views(gpu, &views);
         }

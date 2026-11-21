@@ -115,6 +115,11 @@ pub struct Client {
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
     /// The doors walked through into a building or a dungeon and back out (hosts/interior), and its two hosts.
     pub interior: crate::hosts::interior::InteriorHosts,
+    // hosts3-sd
+    /// The Abyss Dungeon's hosts in the Shattered Hour (hosts/sd), stepped after the dungeon's.
+    pub sd: crate::hosts::sd::SdHosts,
+    /// The Sky-Ketch's deck drawn (hosts/ketch), posed by the combat list's fight host.
+    pub ketch: crate::hosts::ketch::deck_host::KetchDeckHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
     /// The client-run quest machine (hosts/quest).
@@ -199,6 +204,9 @@ impl Client {
             combat: Default::default(),
             dungeon: Default::default(),
             interior: crate::hosts::interior::InteriorHosts::new(arena2.clone()),
+            // hosts3-sd
+            sd: crate::hosts::sd::SdHosts::new(),
+            ketch: Default::default(),
             gs: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
@@ -509,6 +517,9 @@ impl Client {
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         self.interior.step(&hf, &mut host_out);
+        // hosts3-sd
+        // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
+        self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -697,11 +708,24 @@ impl Client {
         self.world.sea = self.sea;
         let mut lighting = self.lighting.clone();
         self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // hosts3-sd
+        self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {
             eprintln!("boats: {e}");
+        }
+        // hosts3-sd
+        if let Err(e) = self.sd.draw(gpu, &mut self.renderer, self.dungeon.hours.as_ref().map(|h| &h.fight)) {
+            eprintln!("abyss hosts: {e}");
+        }
+        let (fight, eye) = (&self.combat.fight, self.cam.eye.map(f64::from));
+        match self.ketch.views(gpu, &mut self.renderer, fight.deck.as_ref().map(|p| (p, fight.deck_look.as_ref())), eye)
+        {
+            Ok(views) => crate::hosts::sd::push_views(views),
+            Err(e) => eprintln!("ketch deck: {e}"),
         }
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");

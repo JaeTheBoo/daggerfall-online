@@ -14,8 +14,10 @@ pub mod exterior;
 pub mod gather;
 pub mod gs;
 pub mod interior;
+pub mod ketch;
 pub mod living;
 pub mod quest;
+pub mod sd;
 // shortcut: the window hosts' doors wait for the windows' presses and the online driver's answers (feed::WindowRows);
 // drop this allow when a source fills the rows and the windows call the doors.
 #[allow(dead_code)]
