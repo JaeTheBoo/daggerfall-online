@@ -11,6 +11,7 @@
 pub mod account;
 pub mod account_io;
 pub mod account_routes;
+// realmSaves.js createRealmSession: the playing tab's checkpoints.
 pub mod acts;
 pub mod backoff;
 pub mod chat_log;
@@ -22,6 +23,7 @@ pub mod grant_law;
 pub mod gs;
 pub mod gs_feed;
 pub mod gs_hosts;
+pub mod guild_view;
 pub mod haul_cards;
 pub mod hud_events;
 pub mod identity;
@@ -31,6 +33,8 @@ pub mod js;
 pub mod pane_feed;
 pub mod poi_feed;
 pub mod prof_ground;
+pub mod realm_saves;
+pub mod realm_session;
 pub mod relay;
 pub mod rooms;
 pub mod scene_feed;

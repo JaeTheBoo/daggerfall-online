@@ -5,14 +5,16 @@
 //! server's: no route names one. A press the JS keeps on its own page (a tab, a scroll, a close) routes to
 //! [`UiRoute::Window`]; one the JS hands to another of its own windows or game steps routes to [`UiRoute::Local`].
 //! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems), `world`
-//! (dfo-ui-world), `enh` (dfo-ui-enhanced, the hotbar and the Spire's HUD) and `panes` (dfo-ui-panes' and dfo-ui-cards'
-//! new panes). `args` holds the helpers every family reads its arguments with.
+//! (dfo-ui-world), `enh` (dfo-ui-enhanced, the hotbar and the Spire's HUD), `panes` (dfo-ui-panes' and dfo-ui-cards'
+//! new panes) and `screens` (the classic screens and the windows at a door). `args` holds the helpers every family
+//! reads its arguments with.
 
 pub mod args;
 pub mod enh;
 pub mod inbound_open;
 pub mod panes;
 pub mod rids;
+pub mod screens;
 pub mod social;
 pub mod systems;
 pub mod world;
@@ -67,5 +69,6 @@ pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
         .or_else(|| world::route(&ask.screen, &ask.verb, &a, &books.world))
         .or_else(|| enh::route(&ask.screen, &ask.verb, &a, &books.enh))
         .or_else(|| panes::route(&ask.screen, &ask.verb, &a, &books.panes, books.social.character.as_deref()))
+        .or_else(|| screens::route(&ask.screen, &ask.verb, &a))
         .unwrap_or(UiRoute::Refused)
 }

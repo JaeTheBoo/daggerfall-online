@@ -617,6 +617,7 @@ dependencies = [
  "gilrs",
  "image-webp",
  "jpeg-decoder",
+ "libc",
  "png",
  "reqwest",
  "serde",

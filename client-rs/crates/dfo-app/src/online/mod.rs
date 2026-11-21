@@ -11,6 +11,8 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod steps;
+pub mod town;
 
 #[cfg(test)]
 mod local_play;
@@ -145,6 +147,8 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    /// The town sheet's state for the place it was read at (town.rs), read once a place.
+    town: Option<(Place, Option<town::OnlineTown>)>,
 }
 
 impl OnlineWorld {
@@ -186,6 +190,7 @@ impl OnlineWorld {
             region: -1,
             sheet: None,
             counter: Default::default(),
+            town: None,
         }
     }
 
@@ -343,6 +348,10 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        feed.account_read = self.world.account_read().cloned();
+        // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
+        feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
+        self.town_feed(feed);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
@@ -375,6 +384,28 @@ impl OnlineWorld {
         };
         let wall = || driver_wall_s() * 1000.0;
         self.stream.pump(&mut self.world, hosts, &on, &wall);
+    }
+}
+
+impl OnlineWorld {
+    /// feed.town from the place under the player (town.rs): read once a place, the player's feet put on it each frame.
+    fn town_feed(&mut self, feed: &mut crate::panels::feed::Feed) {
+        let place = self.world.view().place.clone();
+        if self.town.as_ref().map(|t| &t.0) != place.as_ref() {
+            let read = || {
+                let (p, save) = (place.as_ref()?, self.driver.entity.as_ref()?);
+                town::town_here(&dfo_assets::arena2_path()?, p, save)
+            };
+            self.town = place.clone().map(|p| (p, read()));
+        }
+        // shortcut: the feet are read in the town's frame as the world's (TownMap's origin, the world origin); upgrade
+        // when a town is laid off the origin online
+        let pose = &self.world.view().pose;
+        let me = (f64::from(pose.eye[0]), f64::from(pose.eye[2]), f64::from(pose.yaw));
+        feed.town = match self.town.as_ref().and_then(|t| t.1.clone()) {
+            Some(t) => Some(Box::new(town::OnlineTown { me: Some(me), ..t })),
+            None => None,
+        };
     }
 }
 

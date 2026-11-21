@@ -83,6 +83,8 @@ pub struct NetWorld {
     automap_key: Option<String>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
     orders: Vec<String>,
+    /// The account read's data (`readAccount`), as the shop and the Aurum read it.
+    account_read: Option<serde_json::Value>,
     /// The game server's events past the room guard since the last frame ([`NetWorld::heard_gs`]).
     gs: Vec<crate::gs::GsEvent>,
     /// The approved POIs (`src/poi/poiFeed.js`): the game layer runs [`crate::poi_feed::pump`] on it once a frame and
@@ -301,6 +303,11 @@ impl NetWorld {
         ui::route(ask, &mut self.books)
     }
 
+    /// The account read's data, once answered.
+    pub fn account_read(&self) -> Option<&serde_json::Value> {
+        self.account_read.as_ref()
+    }
+
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
@@ -325,6 +332,18 @@ impl NetWorld {
                     self.orders.push(o.to_string());
                 }
                 return true;
+            }
+            // src/ui/accountFlow.js: the account read's cards (`shopCardOf`, `aurumCardOf` read them where shown)
+            "readAccount" if ok => {
+                self.account_read = Some(data.clone());
+                return true;
+            }
+            // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
+            "accountGuilds.mine" if ok => {
+                if let Some(mut p) = self.player.take() {
+                    p.guild = crate::guild_view::guild_of_mine(answer);
+                    self.player = Some(p);
+                }
             }
             _ => {}
         }
