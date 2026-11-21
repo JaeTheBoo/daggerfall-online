@@ -2,6 +2,8 @@
 //! Veil, an Arena port's past the Bay, the Bay's own ports round it), read again only when the pixel changes, and the
 //! harbour book over them. The harbours' shapes and the book are not ported: the host keeps the towns near.
 
+pub const SCREEN: &str = "harbour";
+
 pub const UNPORTED: &[(&str, &str)] = &[
     ("harbour", "src/systems/naval/harbourBook.js:createHarbourBook, harbourOf, HARBOUR_TOWN_ORDER (the harbours)"),
     ("harbour", "src/systems/naval/harbourKeep.js:harbourKeep (a harbour's keep)"),

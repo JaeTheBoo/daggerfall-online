@@ -457,8 +457,13 @@ impl PoiEditorHost {
             (_, "Escape") => {
                 if self.drag.take().is_some() {
                     self.edit.cancel();
-                } else if self.placing.take().is_none() {
+                } else if self.placing.take().is_some() {
+                } else if self.edit.selection().is_some() {
                     self.edit.select(None);
+                } else {
+                    // CLIENT-DECIDES: with nothing to let go, Escape leaves (back to the body) as the panel's Exit
+                    // does (poiEditorMount.js exit 'back'); the JS's Escape stops at the selection.
+                    self.exit();
                 }
             }
             _ => return false,

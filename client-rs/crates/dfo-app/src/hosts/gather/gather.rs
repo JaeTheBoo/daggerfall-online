@@ -303,7 +303,8 @@ impl GatherHost {
     }
 
     /// `findTarget`: the node in the aim cone nearest the look.
-    fn find_target(f: &GatherFrame, nodes: Vec<Node>) -> Option<(Node, f64)> {
+    fn find_target(f: &GatherFrame, rows: &dyn GatherRows) -> Option<(Node, f64)> {
+        let nodes = rows.nodes();
         let aim: Vec<Aimable> = nodes
             .iter()
             .map(|n| Aimable {
@@ -315,9 +316,8 @@ impl GatherHost {
                 yields: n.yields,
             })
             .collect();
-        // shortcut: the clear-sight ray (the collider between the eye and the node) is not cast; cast it once the
-        // client's collider is handed to the hosts.
-        let first = aim_cone(f.eye, f.fwd, &aim).into_iter().next()?;
+        // the first seen through the place's collider, nearest the look first
+        let first = aim_cone(f.eye, f.fwd, &aim).into_iter().find(|s| rows.clear(f.eye, s.at))?;
         nodes.into_iter().nth(first.index).map(|n| (n, first.pitch))
     }
 
@@ -566,7 +566,7 @@ impl GatherHost {
             }
             return out;
         }
-        self.target = if f.live { Self::find_target(f, rows.nodes()) } else { None };
+        self.target = if f.live { Self::find_target(f, rows) } else { None };
         if let Some((t, pitch)) = &self.target {
             let plans = rows_for(t, rows, Some(*pitch));
             let ready: Vec<&Plan> = plans.iter().filter(|p| p.ready).collect();
@@ -649,5 +649,28 @@ mod tests {
         assert!(lines.iter().any(|l| l.starts_with("+15 Herbalism XP")), "{lines:?}");
         assert!(lines.contains(&"Herbalism 0 -> 25"), "{lines:?}");
         assert_eq!(out.banner.as_deref(), Some("Apprentice Herbalist"));
+    }
+
+    #[test]
+    fn a_node_behind_the_collider_is_no_target_and_the_next_seen_is() {
+        struct Walled(Vec<Node>);
+        impl GatherRows for Walled {
+            fn nodes(&self) -> Vec<Node> {
+                self.0.clone()
+            }
+            // a wall stands across x = 0..1 between the eye and anything past z = 1
+            fn clear(&self, _from: [f64; 3], to: [f64; 3]) -> bool {
+                !(to[0] > -0.1 && to[2] > 1.0)
+            }
+        }
+        let (mut ahead, mut aside) = (patch(1.0), patch(2.0));
+        ahead.at = [0.0, 0.0, 2.0];
+        aside.at = [-0.3, 0.0, 2.0];
+        aside.key = "herb:1:2:3:1".into();
+        let f = GatherFrame { eye: [0.0, 0.3, 0.0], fwd: [0.0, 0.0, 1.0], live: true, ..Default::default() };
+        let rows = Walled(vec![ahead.clone(), aside.clone()]);
+        let (t, _) = GatherHost::find_target(&f, &rows).expect("the one seen");
+        assert_eq!(t.key, aside.key, "the nearer the look is behind the wall");
+        assert!(GatherHost::find_target(&f, &Walled(vec![ahead])).is_none());
     }
 }

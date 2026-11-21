@@ -111,6 +111,8 @@ pub struct GsHostsHere {
     /// The feel's readout lines, refreshed once a second while it measures.
     pub readout_text: Option<String>,
     last_ms: Option<f64>,
+    /// When the room was first told where the body stands (gsShadowHost.js `bodyAt`); None since the welcome.
+    pub(crate) body_at: Option<f64>,
 }
 
 /// The name the struct is wired under in the host list.
@@ -155,6 +157,7 @@ impl GsHostsHere {
             readout: Rate::new(1000.0 / READOUT_EVERY_MS),
             readout_text: None,
             last_ms: None,
+            body_at: None,
         }
     }
 

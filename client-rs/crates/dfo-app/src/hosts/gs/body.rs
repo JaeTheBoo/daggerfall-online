@@ -14,6 +14,7 @@ use dfo_items::inventory::is_gold_pieces;
 use dfo_items::Item;
 use dfo_loot::claims::{ClaimHands, ClaimLedger, ClaimRef};
 use dfo_net::gs_hosts::loot::{LootBase, LootLane};
+use dfo_rulesi::room_claims::{compose_room_view, Pending, RoomState, Seen};
 use dfo_scenerules::scenes::top::room_loot_host::{room_lapsed_text, room_settle_moves, Settle};
 use serde_json::{json, Map, Value};
 
@@ -152,43 +153,34 @@ fn compose(body: &mut Body, ledger: &ClaimLedger, lane: Option<&LootLane>) {
         return;
     }
     let pending = ledger.pending(&body.canon);
-    let pend_place = |i: usize| pending.places.iter().find(|(p, _)| *p == i as f64).map_or(0.0, |e| e.1);
     let pend_stored = |id: &str| pending.stored.iter().find(|(s, _)| s == id).map_or(0.0, |e| e.1);
     let nums = |k: &str| w.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
-    let taken: Vec<f64> = nums("x").iter().filter_map(Value::as_f64).collect();
-    let counts: Vec<(f64, f64)> =
-        nums("c").iter().filter_map(|c| Some((c.get(0)?.as_f64()?, c.get(1)?.as_f64()?))).collect();
-    let (mut list, mut seen) = (Vec::new(), Vec::new());
-    for (i, it) in base.items.iter().enumerate() {
-        if taken.contains(&(i as f64)) {
-            continue;
-        }
-        let full = base.full.get(i).copied().flatten();
-        let had = counts.iter().find(|(p, _)| *p == i as f64).map(|e| e.1).or(full).unwrap_or(1.0);
-        let left = had - pend_place(i);
-        if left <= 0.0 {
-            continue;
-        }
-        let mut piece = it.clone();
-        if let Some(full) = full {
-            piece["stackCount"] = json!(left.min(full));
-        }
-        seen.push((At::P(i), piece_count(&piece), piece.clone()));
-        list.push(piece);
-    }
-    let stored = nums("s");
+    // src/systems/roomLoot.js composeRoomView (dfo-rulesi `compose_room_view`), as gsBodyHost.js:62 calls it: the
+    // base places left at their counts, then the stored pieces, each less this player's claims in flight
+    let mut state = RoomState::new(Default::default());
+    state.taken = nums("x").iter().filter_map(Value::as_f64).collect();
+    state.counts = nums("c").iter().filter_map(|c| Some((c.get(0)?.as_f64()?, c.get(1)?.as_f64()?))).collect();
     let ids = w.get("si").and_then(Value::as_array);
-    for (i, it) in stored.iter().enumerate() {
+    for (i, it) in nums("s").into_iter().enumerate().filter(|(_, it)| it.is_object()) {
         let id = ids.and_then(|s| s.get(i)).and_then(Value::as_str).map_or_else(|| format!("s:{i}"), str::to_owned);
-        let left = piece_count(it) - pend_stored(&id);
-        if left <= 0.0 || !it.is_object() {
-            continue;
-        }
-        let mut piece = it.clone();
-        piece["stackCount"] = json!(left);
-        seen.push((At::Sp(id), left, piece.clone()));
-        list.push(piece);
+        state.stored.push(it);
+        state.ids.push(id);
     }
+    let pend = Pending {
+        places: pending.places.iter().map(|(p, n)| (*p, *n)).collect(),
+        stored: pending.stored.iter().map(|(s, n)| (s.clone(), *n)).collect(),
+        puts: Vec::new(),
+    };
+    let mut items = base.items.clone();
+    let (mut list, shown) = compose_room_view(&mut items, &base.full, &state, &[], Some(&pend));
+    let mut seen: Vec<(At, f64, Value)> = shown
+        .into_iter()
+        .zip(&list)
+        .filter_map(|(s, piece)| match s? {
+            Seen::Place { p, n } => Some((At::P(p as usize), n, piece.clone())),
+            Seen::Stored { sp, n } => Some((At::Sp(sp), n, piece.clone())),
+        })
+        .collect();
     if body.bonus.is_none() {
         body.bonus =
             lane.and_then(|l| l.bonus.get(&body.canon)).filter(|r| Some(r.g) == generation(w)).map(|r| Bonus {
@@ -498,9 +490,6 @@ impl Bodies {
         }
     }
 
-    // shortcut: window, take and pending are the body window's doors (hosts/windows/corpse.rs, a stub so far), which
-    // reaches the body by hosts::combat::foes `loot_targets`; drop the allows once it calls them.
-    #[allow(dead_code)]
     /// The window over pool foe `key`'s body opened (`opened`) or closed (`closed`: its takes are read now).
     pub fn window(&mut self, key: u64, open: bool, now: f64, lane: Option<&LootLane>, out: &mut GsOut) {
         let Some(b) = self.bodies.get_mut(&key) else { return };

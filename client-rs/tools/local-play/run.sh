@@ -3,6 +3,7 @@
 # (servers.mjs), then the whole Rust client, headless, signing in and playing against them
 # (crates/dfo-app/src/online/local_play.rs). Needs ARENA2_PATH, the repo's node_modules (npm ci) and a GPU
 # adapter wgpu can open (a software one does). Writes everything to $OUT (default: a fresh temp folder):
+# LOCAL_PLAY_START=dungeon with LOCAL_PLAY_TEST=online::local_play::local_play_dungeon runs the dungeon loot claim.
 # run.json (the servers), local-play.json (each step and both sockets' traffic), shots/v*_<step>.png, gs.log.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -21,9 +22,19 @@ for _ in $(seq 1 120); do
 done
 [ -s "$OUT/run.json" ] || { echo "the servers never came up"; cat "$OUT/servers.log"; exit 1; }
 cd "$crate_root"
+# the ground the gather, fell and fish steps stand on: the continent bake, made once if this machine has none
+cont="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
+[ -s "$cont" ] || (cd conformance && node --input-type=module -e \
+  "await (await import('./assets/world.mjs')).default(process.argv[1])" "$ARENA2_PATH")
+# the servers stand the character homes (CHAR_HOME on): a tab's join of a saved character is refused with 'home', so
+# the pick boots through the home as the page does
+export DFO_CHAR_HOME="${DFO_CHAR_HOME:-1}"
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_play
+  "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
 # the level-up through the character's home (headless): Ascend's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_level_up
+# a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
+DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
+  online::local_play::local_spell_rename
 echo "local play: $OUT"

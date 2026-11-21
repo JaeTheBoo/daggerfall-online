@@ -189,6 +189,13 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
         level: me.level.num() as i32,
         level_up: level_up_of(me, &[0; 8]),
         gold: save["goldPieces"].as_f64().unwrap_or(0.0) as i64,
+        // playerHistory.js `lines`: the entity's backStory, each line as a string
+        history: save["backStory"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|l| l.as_str().map_or_else(|| l.to_string(), str::to_string))
+            .collect(),
         ..Player::default()
     };
     for (k, s) in Stat::ALL.iter().enumerate() {
@@ -200,10 +207,12 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
             name: SKILL_NAMES_EN[s].into(),
             value: display_skill_value(me, s) as i32,
             page: page_of(me, s),
+            mastered: dfo_sheet::master::master_skills_active(me) && dfo_sheet::master::is_mastered_skill(me, s),
         })
         .collect();
     skills.sort_by_key(|s| s.page);
     p.skills = skills;
+    p.master_rows = master_rows(me);
     let raw = save["items"].as_array().into_iter().flatten();
     let lines: Vec<Item> = raw
         .filter_map(|v| dfo_items::Item::from_value(v).map(|it| (v, it)))
@@ -214,8 +223,46 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     let carried = p.items.iter().map(|i| i.weight).sum::<f32>();
     p.encumbrance = (carried.round() as i32, dfo_sheet::derived::entity_max_encumbrance(me) as i32);
     p.notes = notes_of(save);
+    p.finished = finished_of(save);
     p.discovered = Some(discovered_of(save));
     p
+}
+
+/// charsheet.js's Master Skills row per skill page, online (where it is always on): a career page counts its group's
+/// masteries, the others say the switch; M's OK box says the group's count and the rule, or what Master Skills is.
+fn master_rows(me: &Character) -> Vec<(String, Vec<String>)> {
+    use dfo_sheet::master::{mastery_slots, CareerGroup};
+    const INFO: [&str; 12] = [
+        "Master Skills",
+        "",
+        "You can now master 3 primary, 2 major and",
+        "1 minor skill once each reaches 100. A mastered",
+        "skill can climb past 100, up to 200.",
+        "Each point past 100 is much slower to earn",
+        "and gives a smaller boost.",
+        "Past 100 a skill only learns from tough foes;",
+        "weak ones and repeating it will not help.",
+        "Below 100, skills rise as before.",
+        "Dangerous dungeons send stronger enemies.",
+        "Values may change during development.",
+    ];
+    let groups = [(CareerGroup::Primary, "Primary"), (CareerGroup::Major, "Major"), (CareerGroup::Minor, "Minor")];
+    (0..4)
+        .map(|page| match groups.get(page) {
+            Some((g, name)) => {
+                let sl = mastery_slots(me, *g);
+                let rows = vec![
+                    format!("{name} skills: {} of {} mastered.", sl.used, sl.max),
+                    String::new(),
+                    "A skill can be mastered once it reaches 100.".into(),
+                    "A mastered skill can climb past 100,".into(),
+                    "up to 200. This cannot be undone.".into(),
+                ];
+                (format!("Mastered {}/{}  (M)", sl.used, sl.max), rows)
+            }
+            None => ("Master Skills: On  (M)".into(), INFO.iter().map(|r| r.to_string()).collect()),
+        })
+        .collect()
 }
 
 /// The discovered places' keys as the save keeps them (src/systems/discovery.js `snapshotDiscovery`'s `locations`,
@@ -227,8 +274,17 @@ fn discovered_of(save: &Value) -> Vec<u32> {
 
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
 /// lines with the header and talk prefixes), as the journal prints them: the prefixes off, the blank lines out.
-fn notes_of(save: &Value) -> Vec<Vec<String>> {
-    let entries = save["quest"]["notebook"]["notebookEntries"].as_array();
+pub(crate) fn notes_of(save: &Value) -> Vec<Vec<String>> {
+    entries_of(save, "notebookEntries")
+}
+
+/// The finished quests' entries as the save keeps them (questBridge snapshot's `notebook.finishedQuestEntries`).
+pub(crate) fn finished_of(save: &Value) -> Vec<Vec<String>> {
+    entries_of(save, "finishedQuestEntries")
+}
+
+fn entries_of(save: &Value, list: &str) -> Vec<Vec<String>> {
+    let entries = save["quest"]["notebook"][list].as_array();
     let words = |e: &Value| {
         let tokens = dfo_sysb::nr::notebook::convert_lines(e);
         tokens.into_iter().filter(|t| !t.text.is_empty()).map(|t| t.text).collect()
@@ -307,6 +363,17 @@ mod tests {
         assert_eq!((lv.pool, lv.rows[0].value, lv.rows[4].delta), (0, 62, 3));
         assert!(lv.rows.iter().all(|r| !r.can_raise) && lv.rows[4].can_lower);
         assert_eq!(player_of(&s, &me, String::new(), String::new(), false, 0).level_up.map(|l| l.pool), Some(5));
+    }
+
+    #[test]
+    fn each_skill_page_has_its_master_skills_row() {
+        let s = save();
+        let me: Character = serde_json::from_value(s.clone()).unwrap();
+        let rows = player_of(&s, &me, String::new(), String::new(), false, 0).master_rows;
+        assert_eq!(rows.len(), 4);
+        assert_eq!(rows[0].0, "Mastered 0/3  (M)");
+        assert_eq!(rows[2].1[0], "Minor skills: 0 of 1 mastered.");
+        assert_eq!(rows[3].0, "Master Skills: On  (M)");
     }
 
     #[test]

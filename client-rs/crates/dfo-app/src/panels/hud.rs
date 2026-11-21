@@ -52,6 +52,9 @@ pub struct Layers {
     /// The quads the chat's peek and the party list drew this frame (the movable HUD's `chat` and `party` pieces).
     pub chat_run: std::ops::Range<usize>,
     pub party_run: std::ops::Range<usize>,
+    /// The town panel and its presses since the host last read them.
+    pub town: dfo_ui_hud::town_panel::TownPanel,
+    pub town_presses: Vec<dfo_ui_hud::town_panel::TownPress>,
 }
 
 impl Layers {
@@ -140,10 +143,16 @@ impl Layers {
             }
         }
         self.prof.draw(q, w, h, s, font);
+        if let Some(v) = &f.town_panel {
+            self.town.draw(q, font, v, (w, h), (w / 2.0, 52.0));
+        }
         if let Some(a) = &f.act {
             draw_reticle(q, a, w / 2.0, h / 2.0, s, h, font, None);
         }
         self.voices.draw(q, w, h, font);
+        if let Some(t) = &f.combat_feel {
+            draw_combat_feel(q, t, font, s);
+        }
         let mut top = 0.0;
         if let Some((v, carrying)) = &f.ketch {
             let r = ketch::draw_ketch_hud(q, &ketch::ketch_hud_model(v, *carrying), w, h, font);
@@ -275,6 +284,28 @@ fn junction_disc(plus: bool) -> UiImage {
     UiImage { width: N, height: N, rgba }
 }
 
+/// src/ui/combatFeelReadout.js's box: the readout's lines over a dark plate in the top-left corner, 8 px in.
+fn draw_combat_feel(q: &mut Quads, text: &str, font: &dfo_ui::text::Font, s: f64) {
+    let line = (f64::from(font.fnt.fixed_height) + 2.0) * s;
+    let wide = text.lines().map(|l| dfo_ui::text::measure_text(&font.fnt, l)).fold(0.0, f64::max) * s;
+    let n = text.lines().count() as f64;
+    let (x, y, pad) = (8.0, 8.0, 4.0 * s);
+    let plate = [14.0 / 255.0, 16.0 / 255.0, 19.0 / 255.0, 0.65];
+    q.push(dfo_ui::Quad {
+        tex: None,
+        x,
+        y,
+        w: wide + 2.0 * pad,
+        h: n * line + 2.0 * pad,
+        uv: dfo_ui::FULL_UV,
+        color: plate,
+    });
+    let ink = [233.0 / 255.0, 228.0 / 255.0, 217.0 / 255.0, 1.0];
+    for (i, l) in text.lines().enumerate() {
+        dfo_ui::text::draw_text(q, font, l, x + pad, y + pad + i as f64 * line, s, ink);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -323,5 +354,19 @@ mod tests {
         feed.junction = None;
         assert!(!draw(&mut layers, &feed));
         assert_eq!(uploads, 2, "the same pixel and heading reuse the picture");
+    }
+    #[test]
+    fn the_combat_feel_readout_stands_on_its_plate_in_the_corner_while_measured() {
+        let (player, icons) = (dfo_intent::Player::default(), Default::default());
+        let mut layers = Layers::default();
+        let plated = |layers: &mut Layers, feed: &Feed| {
+            let c = PCtx::bare(feed, &player, &icons, Dress::new(Skin::Classic, None));
+            let mut q = Quads::new();
+            layers.draw(&mut q, &c, &mut |_| TexId(9));
+            q.iter().any(|q| q.tex.is_none() && (q.x, q.y) == (8.0, 8.0) && q.color[3] == 0.65)
+        };
+        assert!(!plated(&mut layers, &Feed::default()));
+        let feed = Feed { combat_feel: Some("rtt 40 ms\nframe 16 ms".into()), ..Feed::default() };
+        assert!(plated(&mut layers, &feed));
     }
 }

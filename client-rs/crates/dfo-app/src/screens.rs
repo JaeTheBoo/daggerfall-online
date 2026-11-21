@@ -15,6 +15,8 @@
 // pkg-screens: the full-screen widgets mounted on the world's word (death, blood, prison, loading, loot).
 pub mod mounted;
 
+use dfo_ui_cards::history::{HistoryAct, PlayerHistory};
+use dfo_ui_panes::listpicker::{ListPicker, PickerAnswer};
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;
@@ -85,10 +87,11 @@ pub enum Screen {
     Vendor,
     LevelUp,
     Prompt,
+    History,
 }
 
 impl Screen {
-    pub const NAMES: [(&'static str, Screen); 22] = [
+    pub const NAMES: [(&'static str, Screen); 23] = [
         ("title", Screen::Title),
         ("menu", Screen::Menu),
         ("pause", Screen::Pause),
@@ -111,6 +114,7 @@ impl Screen {
         ("vendor", Screen::Vendor),
         ("levelup", Screen::LevelUp),
         ("prompt", Screen::Prompt),
+        ("history", Screen::History),
     ];
 
     pub fn from_name(name: &str) -> Option<Screen> {
@@ -411,6 +415,8 @@ enum Window {
     Guild(GuildWindow),
     Vendor(VendorWindow),
     LevelUp(LevelUpWindow),
+    /// The character's back story (src/ui/playerHistory.js), opened from the sheet's History button.
+    History(PlayerHistory),
     /// The world's question: the screens' box over nothing else.
     Prompt,
 }
@@ -431,8 +437,6 @@ enum Ask {
     SheetName,
     /// The travel map's find field (travelMapWindow.js:_openFindBox).
     TravelFind,
-    /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
-    TravelPick(Vec<String>),
     /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
@@ -501,6 +505,9 @@ pub struct Screens {
     pub cues: crate::sound::CueBus,
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
+    pub save_row: bool, // pkg-panels-open
+    /// The start menu's New Game asked for character creation (startWindow.js newGame: chargen follows).
+    pub chargen_row: bool,
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -512,8 +519,12 @@ pub struct Screens {
     /// The window's size at the last draw, for clicks.
     size: (f64, f64),
     clock: f64,
+    /// The list picker over the travel map (listPicker.js ListPickerWindow), and the names it picks from.
+    list: Option<ListPicker>,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// pkg-dungeon: the dungeon meshes the automap reveal has seen, for the classic window's plan (None outside).
+    pub dungeon_seen: Option<std::collections::HashSet<usize>>,
     /// The town map's view mode: it outlives a close, as the JS window's module-scope mode does.
     map_mode: ViewMode,
     /// The town map's background a hotkey picked (`extautomap::BACKGROUND_NAMES`), kept across closes as the JS's
@@ -785,15 +796,24 @@ impl CharSheetState for Shows<'_> {
     }
     fn skills(&self, page: usize) -> Vec<SkillRow> {
         let rows = self.ctx.player.skills.iter().filter(|s| s.page as usize == page);
-        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: false })
+        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: s.mastered })
             .collect()
     }
-    // shortcut: no hand-to-hand damage line, master skills or rollout; the seam carries none yet.
-    fn hand_to_hand(&self, _page: usize) -> Option<String> {
-        None
+    // shortcut: no rollout on the sheet (the level-up window owns it); online Master Skills is always on, so its row
+    // is the OK box, never the offline switch.
+    /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
+    /// CalculateHandToHandMin/MaxDamage of the live value).
+    fn hand_to_hand(&self, page: usize) -> Option<String> {
+        use dfo_combat::damage::stock::{hand_to_hand_max_damage, hand_to_hand_min_damage};
+        let name = dfo_sheet::skills::SKILL_NAMES_EN
+            [dfo_sheet::skills::SKILL_KEYS.iter().position(|k| *k == "HandToHand").unwrap_or(0)];
+        let s = self.ctx.player.skills.iter().find(|s| s.page as usize == page && s.name == name)?;
+        let v = f64::from(s.value);
+        Some(format!("{name} dmg: {}-{}", hand_to_hand_min_damage(v), hand_to_hand_max_damage(v)))
     }
-    fn skill_footer(&self, _page: usize) -> Vec<(char, String)> {
-        Vec::new()
+    fn skill_footer(&self, page: usize) -> Vec<(char, String)> {
+        let row = page.checked_sub(1).and_then(|i| self.ctx.player.master_rows.get(i));
+        row.map(|(w, _)| vec![('M', w.clone())]).unwrap_or_default()
     }
     fn rollout(&self) -> Option<Rollout> {
         None
@@ -838,7 +858,10 @@ impl JournalState for Shows<'_> {
         let entries = match mode {
             JournalMode::ActiveQuests => &self.ctx.player.quests,
             JournalMode::Notebook => &self.ctx.player.notes,
-            JournalMode::FinishedQuests | JournalMode::Messages => return Vec::new(),
+            JournalMode::FinishedQuests => &self.ctx.player.finished,
+            // notebook.js: the messages are the unsaved ring (`messages`, never in the save), empty after a load;
+            // shortcut: online the quest machine's messages do not reach the ring yet.
+            JournalMode::Messages => return Vec::new(),
         };
         let token = |l: &String| JournalToken { kind: TokenKind::Text, text: l.clone() };
         entries.iter().map(|e| e.iter().map(token).collect()).collect()
@@ -864,13 +887,17 @@ impl Screens {
             sounds: Vec::new(),
             cues: crate::sound::CueBus::default(),
             overhauls: false,
+            save_row: false, // pkg-panels-open
+            chargen_row: false,
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
             info: None,
             size: (1.0, 1.0),
             clock: 0.0,
+            list: None,
             plan_due: false,
+            dungeon_seen: None,
             map_mode: ViewMode::Original,
             ext_background: None,
             town: None,
@@ -954,6 +981,8 @@ impl Screens {
             }
             Screen::Logbook => Window::Journal(QuestJournal::new(JournalMode::ActiveQuests)),
             Screen::Notebook => Window::Journal(QuestJournal::new(JournalMode::Notebook)),
+            // charSheetNav.js `history: () => new PlayerHistoryWindow(entity)`: the back story the save carries
+            Screen::History => Window::History(PlayerHistory::new(p.history.clone())),
             Screen::Spellbook => Window::Spellbook(Spellbook::new(false, &spell_rows(ctx))),
             Screen::Book => return false,
             Screen::Talk => match &p.talk {
@@ -1027,9 +1056,29 @@ impl Screens {
         Ok(())
     }
 
+    /// The list picker's names, taken for its Enhanced twin (listPicker.js: under Enhanced Plus the list is
+    /// enhancedPicker.js's window).
+    pub fn take_list(&mut self) -> Option<Vec<String>> {
+        self.list.take().map(|l| l.items)
+    }
+
+    /// A name picked from the list, found on the travel map (travelMapWindow.js findLocation).
+    pub fn find_place(&mut self, name: &str) {
+        self.travel_find(name);
+    }
+
+    /// The classic reader's lines while a book is up.
+    pub fn book_lines(&self) -> Option<Vec<dfo_ui::book::BookLine>> {
+        match &self.open {
+            Some((_, Window::Book(r))) => Some(r.lines.clone()),
+            _ => None,
+        }
+    }
+
     fn close(&mut self) {
         self.open = None;
         self.host_box = None;
+        self.list = None;
     }
 
     /// A box over the window up, answered into `ask`.
@@ -1048,6 +1097,16 @@ impl Screens {
         self.boxes.boxes.retain(|b| !gone.contains(&b.id));
         if self.boxes.done() && self.shown() == Some(Screen::Prompt) {
             self.close();
+        }
+    }
+
+    /// The list picker answered: a pick finds the place on the map (travelMapWindow.js findLocation), a cancel closes it.
+    fn picked(&mut self, a: PickerAnswer) {
+        let Some(l) = self.list.take() else { return };
+        if let PickerAnswer::Pick(i) = a {
+            if let Some(name) = l.items.get(i) {
+                self.travel_find(name);
+            }
         }
     }
 
@@ -1070,12 +1129,6 @@ impl Screens {
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
-            // teleportPopUp.js Yes: the teleport asked of the world under the popup's name, as panes.rs's popup asks it
-            (Ask::TravelPick(names), BoxAnswer::Pick(i)) => {
-                if let Some(name) = names.get(i) {
-                    self.travel_find(name);
-                }
-            }
             // spellbookWindow.js:_rename: a non-empty answer only.
             (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
                 self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
@@ -1146,6 +1199,12 @@ impl Screens {
             }
             return true;
         }
+        if let Some(l) = self.list.as_mut() {
+            if let Some(a) = l.key(&name) {
+                self.picked(a);
+            }
+            return true;
+        }
         let toggle = !repeat && opens == Some(*shown);
         // The pause window closes on Escape's release; the spellbook and the travel map are told of their key.
         if toggle && !matches!(shown, Screen::Pause | Screen::Spellbook | Screen::Travel) {
@@ -1165,6 +1224,13 @@ impl Screens {
             }
             return true;
         }
+        if let Some(l) = self.list.as_mut().filter(|_| self.open.is_some()) {
+            let now = self.clock * 1000.0;
+            if let Some(a) = at.and_then(|(vx, vy)| l.click(vx, vy, now)) {
+                self.picked(a);
+            }
+            return true;
+        }
         self.is_open() && self.route(Ev::Click { at, right }, ctx)
     }
 
@@ -1179,6 +1245,10 @@ impl Screens {
     /// The pointer moved to window pixels `(x, y)`: the travel map's and the spellbook's hover, the automap's drag.
     pub fn pointer(&mut self, x: f64, y: f64, ctx: &Ctx) {
         let Some((vx, vy)) = point_to_native(native_metrics(self.size.0, self.size.1), x, y) else { return };
+        if let Some(l) = self.list.as_mut() {
+            l.hover(vx, vy, false);
+            return;
+        }
         match (self.open.as_mut(), self.art.as_ref()) {
             (Some((_, Window::Travel(t))), Some(art)) => {
                 if let Some(world) = art.world.as_ref() {
@@ -1200,6 +1270,10 @@ impl Screens {
 
     /// The wheel turned (positive: down the page).
     pub fn wheel(&mut self, dy: f64, ctx: &Ctx) {
+        if let Some(l) = self.list.as_mut() {
+            l.wheel(dy.signum());
+            return;
+        }
         if self.boxes.done() {
             self.route(Ev::Wheel(dy), ctx);
         }
@@ -1319,7 +1393,16 @@ impl Screens {
             Window::Menu(m) => match ev {
                 Ev::Click { at: Some((x, y)), right: false } => match m.click(x, y) {
                     Some(StartAction::Exit) => Act::Quit,
-                    Some(StartAction::Load | StartAction::NewGame) => Act::Close,
+                    // startWindow.js / menu.js: Load opens the slot window, New Game hands on to chargen; the client opens
+                    // either panel where it is fed, and the menu stays up where it is not.
+                    Some(StartAction::Load) => {
+                        self.save_row = true;
+                        Act::None
+                    }
+                    Some(StartAction::NewGame) => {
+                        self.chargen_row = true;
+                        Act::None
+                    }
                     None => Act::None,
                 },
                 _ => Act::None,
@@ -1340,6 +1423,7 @@ impl Screens {
                     PauseIntent::Continue => Act::Close,
                     PauseIntent::ExitToMenu => Act::Open(Screen::Menu),
                     PauseIntent::Save | PauseIntent::Load => {
+                        self.save_row = true; // pkg-panels-open: pauseWindow.js openSave, the save window where a slot store is
                         pw.note(vec!["The server keeps your game.".into()]);
                         Act::None
                     }
@@ -1408,8 +1492,13 @@ impl Screens {
                     SheetIntent::Level => Act::Send(ui_ask("sheet", "info", vec!["level".into()])),
                     SheetIntent::Health => Act::Send(ui_ask("sheet", "info", vec!["health".into()])),
                     SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
-                    SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
+                    SheetIntent::History => Act::Open(Screen::History),
                     // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
+                    // charsheet.js _masterSkillsPrompt online: the OK box with the group's count or the rule
+                    SheetIntent::SkillFooter('M') if sheet.page > 0 => match p.master_rows.get(sheet.page - 1) {
+                        Some((_, rows)) => Act::Ask(Ask::Note, rows.clone(), BoxKind::Click),
+                        None => Act::Send(ui_ask("sheet", "skillFooter", vec!["M".into()])),
+                    },
                     SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
                     // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
                     SheetIntent::RolloutSelect(_) | SheetIntent::RolloutPlus | SheetIntent::RolloutMinus => Act::None,
@@ -1447,10 +1536,10 @@ impl Screens {
                             BoxKind::Field { label: "Find".into(), numeric: false, max: 32, value: String::new() };
                         Act::Ask(Ask::TravelFind, vec!["Enter name of place : ".into()], field)
                     }
-                    // listPicker.js:ListPickerWindow over the region's names.
+                    // travelMapWindow.js:_showLocationList: listPicker.js ListPickerWindow over the region's names
                     TravelIntent::List(names) => {
-                        let picker = BoxKind::Picker { items: names.clone(), at: 0 };
-                        Act::Ask(Ask::TravelPick(names), Vec::new(), picker)
+                        self.list = Some(ListPicker::new(names, 0));
+                        Act::None
                     }
                     TravelIntent::None => Act::None,
                 }
@@ -1493,6 +1582,21 @@ impl Screens {
                     Act::Close
                 } else {
                     Act::None
+                }
+            }
+            Window::History(h) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => h.key(code),
+                    Ev::Click { at: Some((x, y)), .. } => h.click(x, y),
+                    Ev::Wheel(dy) => {
+                        h.wheel(dy);
+                        None
+                    }
+                    _ => None,
+                };
+                match a {
+                    Some(HistoryAct::Close) => Act::Close,
+                    _ => Act::None,
                 }
             }
             Window::Journal(j) => {
@@ -1559,6 +1663,12 @@ impl Screens {
                         Act::None
                     }
                     SpellIntent::BuyConfirmed(i) => Act::SendClose(ui_ask("spellbook", "buy", vec![i.to_string()])),
+                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
+                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
+                    SpellIntent::PickIcon(i) => {
+                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
+                        // pkg-panels-open
+                    }
                     _ => Act::None,
                 }
             }
@@ -1903,7 +2013,8 @@ impl Screens {
                 art.update_doll(gpu, ctx.player);
             }
             Window::Automap(v) if self.plan_due => {
-                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode);
+                let seen = self.dungeon_seen.as_ref().filter(|_| v.frame.is_none());
+                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode, seen);
                 self.plan_due = false;
             }
             _ => {}
@@ -1966,6 +2077,10 @@ impl Screens {
                 };
                 draw_window_marked(&mut q, &art.automap, m, fill, plan, None, yaw, "", font, Some(marked));
             }
+            Window::History(h) => {
+                draw_backdrop(&mut q, fw, fh, BLACK);
+                h.draw(&mut q, Some(art.logbook), m, font);
+            }
             Window::Journal(j) => {
                 draw_backdrop(&mut q, fw, fh, BLACK);
                 j.draw(&mut q, &shows, Some(art.logbook), font, &art.fonts[0], Some(&art.boxes), m);
@@ -2008,6 +2123,9 @@ impl Screens {
             Window::Vendor(v) => v.draw(&mut q, &shows, fw, fh, font),
             Window::LevelUp(l) => l.draw(&mut q, &shows, fw, fh, font),
             Window::Prompt => {}
+        }
+        if let Some(l) = self.list.as_mut() {
+            l.draw(&mut q, fw, fh, art.list_picker, font);
         }
         self.boxes.draw(&mut q, m, font, Some(&art.boxes));
         art.ui.draw(gpu, target, width, height, &q, None);
@@ -2114,7 +2232,7 @@ mod tests {
         let item = |id, tab, worn| Item { id, name: format!("item {id}"), tab, stack: 1, worn, ..Item::default() };
         Player {
             items: vec![item(1, 0, None), item(2, 1, None), item(3, 0, None), item(4, 1, Some(4))],
-            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4 }],
+            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4, mastered: false }],
             ..Player::default()
         }
     }

@@ -107,6 +107,12 @@ impl Input {
         Input { down: HashSet::new(), held: HashSet::new(), presses: Vec::new(), yaw, pitch, walk: false }
     }
 
+    /// A key or button bound to action `name` is down now: a press action held (the gathering act's steady hand).
+    // shortcut: a pad's or touch's synthetic key is not kept in `down`, so only keys and mouse buttons hold.
+    pub fn action_down(&self, binds: &Bindings, name: &str) -> bool {
+        self.down.iter().any(|b| binds.actions(*b).contains(&name))
+    }
+
     /// A key or button went down or up. A held key's repeats are no new press.
     pub fn button(&mut self, binds: &Bindings, b: Button, down: bool) {
         let fresh = if down {
@@ -234,6 +240,15 @@ mod tests {
         assert_eq!(find(Key(K::Escape)), None, "Escape opens the pause window");
         let mut seen = HashSet::new();
         assert!(crate::bindings::DEFAULTS.iter().all(|(c, _)| seen.insert(*c)), "one action a button");
+    }
+
+    #[test]
+    fn a_press_action_reads_as_held_while_its_key_is_down() {
+        let (mut i, b) = (Input::new(0.0, 0.0), Bindings::defaults());
+        i.button(&b, Key(K::KeyE), true);
+        assert!(i.action_down(&b, "Interact") && !i.action_down(&b, "Jump"));
+        i.button(&b, Key(K::KeyE), false);
+        assert!(!i.action_down(&b, "Interact"));
     }
 
     #[test]

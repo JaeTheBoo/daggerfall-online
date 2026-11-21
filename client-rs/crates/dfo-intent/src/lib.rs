@@ -141,6 +141,9 @@ pub struct WorldView {
     /// The travel view (the overworld map): no snow lies and no creatures stand.
     #[serde(default)]
     pub overworld: bool,
+    /// How the player travels (TransportManager's mode: `Foot`, `Horse`, `Cart`, `Ship`, `Dragon`); empty is on foot.
+    #[serde(default)]
+    pub transport: String,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -261,6 +264,9 @@ pub struct Skill {
     pub value: i32,
     /// The sheet's page: 1 primary, 2 major, 3 minor, 4 miscellaneous.
     pub page: u8,
+    /// The skill is one of the character's mastered skills (masterSkills.js isMasteredSkill).
+    #[serde(default)]
+    pub mastered: bool,
 }
 
 /// One spell in the player's spellbook.
@@ -301,11 +307,18 @@ pub struct Player {
     /// The carried weight and the most the player can carry, kg.
     pub encumbrance: (i32, i32),
     pub skills: Vec<Skill>,
+    /// The skill pages' Master Skills row (charsheet.js SOFTCAP3/4), pages 1..4 in order: the row's words and the rows
+    /// its OK box says when M is pressed. Empty where the world does not say.
+    #[serde(default)]
+    pub master_rows: Vec<(String, Vec<String>)>,
     pub items: Vec<Item>,
     /// The active quests' journal entries, each a list of lines.
     pub quests: Vec<Vec<String>>,
     /// The notebook's entries.
     pub notes: Vec<Vec<String>>,
+    /// The finished quests' entries (the notebook's `finishedQuestEntries`).
+    #[serde(default)]
+    pub finished: Vec<Vec<String>>,
     pub spells: Vec<Spell>,
     /// The conversation the server has open, if any.
     pub talk: Option<Talk>,
@@ -329,6 +342,9 @@ pub struct Player {
     /// The level-up rollout, while one is open.
     #[serde(default)]
     pub level_up: Option<LevelUp>,
+    /// The character's back story (the save's `backStory`), as the history window pages it.
+    #[serde(default)]
+    pub history: Vec<String>,
     /// The quest the HUD's tracker card shows.
     #[serde(default)]
     pub tracker: Option<Tracker>,
@@ -340,6 +356,9 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The rows the client itself read for the door's window (a Hall of Records' page); the prompt's rows otherwise.
+    #[serde(default)]
+    pub door_rows: Vec<String>,
     /// The circles the travel map draws: each held bounty's and each revenant lair heard of (src/ui/bounty/bountyMapMark.js).
     #[serde(default)]
     pub map_marks: Vec<MapMark>,
@@ -813,6 +832,7 @@ mod tests {
             climate: Some(231),
             weather_style: Some(5),
             overworld: false,
+            transport: "Horse".into(),
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);

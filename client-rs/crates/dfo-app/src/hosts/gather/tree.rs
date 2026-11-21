@@ -13,7 +13,7 @@ use super::gather::{Act, Plan, Started};
 use super::haul::label;
 
 pub const UNPORTED: &[(&str, &str)] =
-    &[("tree", "src/scenes/treeHost.js:felled (the tree's fall, its stump and its logs: drawn by no pass yet)")];
+    &[("tree", "src/scenes/treeHost.js:felled (the tree's fall and the logs at its foot: the stump stands, world/stream/gather.rs)")];
 
 /// `treePlan`: what E does at a tree.
 pub fn plan(n: &Node, rows: &dyn GatherRows) -> Plan {

@@ -2,9 +2,9 @@
 //! (dfo-scene `events::Weight`), the line a watcher is owed, the show's sounds and kicks (dfo-hosts
 //! `foes::new_era::NewEraEar::hear`) and the engines' bed while the gunship flies.
 //!
-//! Not drawn: the burning sky, the gunship, the bombs, the clouds, the ground's cracks and the white canvas need the
-//! New Era pass (src/render/newEraPass.js) and the canvas (src/ui/newEraCanvas.js), which dfo-render and the HUD do not
-//! hold. The made sounds (dfo-hosts NEWERA_SOUND_KEYS) are posted by key; the app's engine has not registered them, so
+//! Drawn by dfo-render's `new_era_pass` (src/render/newEraPass.js): the burning sky, the blasts' glows, the sky's
+//! cracks, the shocks' domes and the clouds. Not drawn: the gunship, the bombs and the ground's cracks (the pass does
+//! not hold them) and the white canvas (src/ui/newEraCanvas.js, not in the HUD). The made sounds (dfo-hosts NEWERA_SOUND_KEYS) are posted by key; the app's engine has not registered them, so
 //! only the game's own clips (the horse, the storm) are heard. The deep voice is said as its caption's words.
 
 use dfo_audio::cues::{Clip as AClip, Cue, Opts3d};
@@ -15,6 +15,10 @@ use dfo_scene::events::newera::{
     create_new_era, new_era_cue, new_era_drops, new_era_phase, new_era_plane, new_era_shards, Drop, Shard, NEWERA_CUES,
 };
 use dfo_scene::events::Weight;
+// pkg-worldhosts-passes
+use dfo_render::new_era_pass::{NewEraShow, ShowPuff};
+use dfo_scene::events::newera::{new_era_cloud, new_era_dome, new_era_sky_cracks, NEWERA_GLOW_S};
+// pkg-worldhosts-passes end
 
 use super::{HostFrame, HostOut};
 
@@ -42,6 +46,12 @@ pub struct NewEraHost {
     dice: Mulberry32,
     /// The hub's last live word heard (dfo-net SceneBook::live), so a word is set once.
     heard: serde_json::Value,
+    // pkg-worldhosts-passes
+    /// newEraHost.js `pins`: each landed drop's eye and ground zero's ground, read once.
+    pins: std::collections::HashMap<usize, ([f64; 3], f64)>,
+    /// newEraHost.js `sky`: the stage's sky cracks (newEraSkyCracks).
+    sky: (Vec<[f64; 3]>, [f64; 3]),
+    // pkg-worldhosts-passes end
 }
 
 impl Default for NewEraHost {
@@ -55,6 +65,8 @@ impl Default for NewEraHost {
             bed_on: false,
             dice: Mulberry32::new(0x6e_65_77_61),
             heard: serde_json::Value::Null,
+            pins: Default::default(),
+            sky: (Vec::new(), [0.0; 3]),
         }
     }
 }
@@ -118,6 +130,9 @@ impl NewEraHost {
             self.drops = new_era_drops(self.era.at);
             self.shards = new_era_shards((self.era.at / 1000.0).floor());
             self.ear.last_t = None;
+            // pkg-worldhosts-passes
+            self.sky = new_era_sky_cracks(self.era.at);
+            self.pins.clear();
         }
         let sec = phase.t;
         let plane = new_era_plane(sec, self.era.at);
@@ -173,5 +188,56 @@ impl NewEraHost {
             self.release_bed(out, stand);
         }
         self.ear.last_t = if self.era.on() { Some(sec) } else { None };
+        // pkg-worldhosts-passes: the show drawn (newEraHost.js frame's `shown` and draw)
+        if phase.world {
+            out.new_era = Some(self.show(f, sec, weight, phase.burn * weight, phase.crack * weight));
+        }
+    }
+
+    /// newEraHost.js draw: each landed drop's cloud, dome and glow, the burn and the sky's cracks, round `f.eye`.
+    /// shortcut: the gunship, the bombs and the ground's cracks are not handed (dfo-render's pass does not draw them).
+    fn show(&mut self, f: &HostFrame, sec: f64, weight: f64, burn: f64, crack: f64) -> NewEraShow {
+        let eye = f.eye;
+        let v = |a: [f64; 3]| a.map(|c| c as f32);
+        let mut show = NewEraShow {
+            burn: burn as f32,
+            sky_crack: crack as f32,
+            sky_from: self.sky.0.iter().map(|w| v(*w)).collect(),
+            sky_offset: v(self.sky.1),
+            seconds: sec,
+            lum: 1.0,
+            ..NewEraShow::default()
+        };
+        for drop in &self.drops {
+            if sec < drop.drop_at {
+                continue;
+            }
+            // pinOf: the eye and the ground under ground zero, read the first frame the drop falls
+            let (pin_eye, ground) = *self
+                .pins
+                .entry(drop.index)
+                .or_insert_with(|| (eye, f.ground_at(eye[0] + drop.to[0], eye[2] + drop.to[1]).unwrap_or(eye[1])));
+            if sec < drop.land_at {
+                continue;
+            }
+            let zero = [pin_eye[0] + drop.to[0], ground, pin_eye[2] + drop.to[1]];
+            let age = sec - drop.land_at;
+            for p in new_era_cloud(age, drop.seed) {
+                show.puffs.push(ShowPuff {
+                    at: v([zero[0] + p.at[0], zero[1] + p.at[1], zero[2] + p.at[2]]),
+                    size: p.size as f32,
+                    heat: p.heat as f32,
+                    alpha: (p.alpha * weight) as f32,
+                    seed: ((drop.seed % 1000) as f64 / 1000.0) as f32,
+                });
+            }
+            let [radius, alpha] = new_era_dome(age, drop.dist);
+            if alpha > 0.0 {
+                show.domes.push((v(zero), radius as f32, (alpha * weight) as f32));
+            }
+            let way = unit([zero[0] - eye[0], zero[1] + 300.0 - eye[1], zero[2] - eye[2]]);
+            show.glows.push((v(way), ((-age / NEWERA_GLOW_S).exp() * weight) as f32));
+        }
+        show
     }
 }

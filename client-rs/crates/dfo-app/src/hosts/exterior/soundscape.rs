@@ -5,15 +5,28 @@
 //!
 //! Not asked yet: Come Sail Away's port and boat (no boat host stands in the app, so I am never aboard), the town's
 //! smithy and tavern doors (the loaded town keeps no door list), the wind drive's strength (the default air), and the
-//! made beds (`ensure` answers false: the app's engine registers no made bed, so surf, lap, marsh and the town's
-//! murmur stay unheard while the wild's and the weather's clips play).
+//! town's murmur and tavern beds (made of the people's voices, which no host hands here). The beds of SOUND_BEDS (surf,
+//! lap, marsh) are made once and registered with the engine the client hands ([`SoundscapeHost::engine`]).
 
+use std::sync::{Arc, Mutex};
+
+use dfo_audio::beds::MadeStore;
 use dfo_audio::cues::Cue;
+use dfo_audio::engine::AudioEngine;
 use dfo_audio::made::Mulberry32;
 use dfo_audio::scape::{SeaAir, WorldAir};
 use dfo_hosts::sea::sound::{shore_edge, Asked, ScapeFrame, ScapeIn, Soundscape};
 
 use super::{HostFrame, HostOut};
+
+/// soundJobs.js ensureBed: bed `key` made once and registered with `engine`'s bank; false with no engine (or bank).
+fn ensure_bed(made: &mut MadeStore, engine: Option<&Arc<Mutex<AudioEngine>>>, key: &str) -> bool {
+    let Some(e) = engine else { return false };
+    made.ensure_bed(key, &mut |key, s, rate| {
+        let Ok(mut e) = e.lock() else { return false };
+        e.bank.as_mut().map(|b| b.register(key, s.to_vec(), rate)).is_some()
+    })
+}
 
 /// src/scenes/soundscapeHost.js's state: the host half, the two drivers and their dice.
 pub struct SoundscapeHost {
@@ -24,6 +37,9 @@ pub struct SoundscapeHost {
     dice: Mulberry32,
     /// A driver has sounded since the last stop (so a stop is posted once).
     live: bool,
+    /// The engine the made beds are registered with (soundJobs.js ensureBed), None headless before the client sets it.
+    pub engine: Option<Arc<Mutex<AudioEngine>>>,
+    made: MadeStore,
 }
 
 impl Default for SoundscapeHost {
@@ -35,6 +51,8 @@ impl Default for SoundscapeHost {
             world: WorldAir::default(),
             dice: Mulberry32::new(0x50_5d_5c_a9),
             live: false,
+            engine: None,
+            made: MadeStore::default(),
         }
     }
 }
@@ -93,7 +111,8 @@ impl SoundscapeHost {
             fight: false,
             in_town: f.loaded.is_some_and(|l| l.town.is_some()),
         };
-        let mut ensure = |_: &str| false;
+        let (made, engine) = (&mut self.made, &self.engine);
+        let mut ensure = |k: &str| ensure_bed(made, engine.as_ref(), k);
         let cues: Vec<Cue> = match self.host.frame(f.dt, &input, &self.asked, false) {
             ScapeFrame::Sea(s) => {
                 let mut c = self.world.stop();
@@ -108,5 +127,22 @@ impl SoundscapeHost {
         };
         self.live = true;
         out.cues.extend(cues);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_bed_is_made_once_into_the_engines_bank() {
+        let mut made = MadeStore::default();
+        assert!(!ensure_bed(&mut made, None, dfo_audio::scape::SURF_NAME), "no engine: not yet");
+        let audio = crate::audio::Audio::open(None);
+        assert!(ensure_bed(&mut made, Some(&audio.engine), dfo_audio::scape::SURF_NAME));
+        let bank = audio.engine.lock().unwrap();
+        assert!(bank.bank.as_ref().and_then(|b| b.index_for_key(dfo_audio::scape::SURF_NAME)).is_some());
+        drop(bank);
+        assert!(!ensure_bed(&mut made, Some(&audio.engine), "murmur"), "no bed of SOUND_BEDS");
     }
 }
