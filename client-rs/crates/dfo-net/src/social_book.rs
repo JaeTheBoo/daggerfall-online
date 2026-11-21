@@ -10,6 +10,7 @@
 use dfo_economy::mail::{letter_age_text, MailBox, MailState as BoxIs};
 use dfo_society::social::{Note, SocialEvent, SocialState as Picture};
 use dfo_ui_social::party::{Effect, PartyHudState, Pose, Seat};
+use dfo_ui_social::party_ping::Pg;
 use dfo_ui_social::social::{
     Asker, BoxState, Friend, Invitation, Letter, MailState, Member, MemberPose, OpenLetter, Party, SocialState,
 };
@@ -168,6 +169,26 @@ impl SocialBook {
             }
         }
         out
+    }
+
+    /// The party mates' pings as their poses carry them (`onParty`'s `p.pg`, validPartyPose): each mate of my party whose
+    /// pose holds one with a place key and finite numbers. The ping host keeps the stamps it heard
+    /// (src/scenes/partyPingHost.js `hear`), so the same pose read again is no new ping.
+    pub fn mate_pings(&self) -> Vec<(String, Pg)> {
+        let pg_of = |g: &Value| {
+            let n = |k: &str| g.get(k).and_then(Value::as_f64).filter(|v| v.is_finite());
+            Some(Pg {
+                k: g.get("k")?.as_str()?.to_string(),
+                x: n("x")?,
+                y: n("y")?,
+                z: n("z")?,
+                at: n("at")?,
+                n: g.get("n").and_then(Value::as_str).map(str::to_string),
+                e: g.get("e").is_some_and(|e| e.as_bool() == Some(true) || e.as_f64().is_some_and(|v| v != 0.0)),
+            })
+        };
+        let others = self.picture.others();
+        others.iter().filter_map(|m| Some((m.row.acct.clone(), pg_of(pose_of(&m.p)?.get("pg")?)?))).collect()
     }
 
     /// What the windows read this frame at `local_ms`: the picture worded, the lapsed invites dropped, and each

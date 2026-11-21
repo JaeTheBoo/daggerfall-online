@@ -61,6 +61,9 @@ pub struct SocialFeed {
     /// The ping key this frame, and the HUD hiding the world (a window up).
     pub ping_pressed: bool,
     pub blocked: bool,
+    /// The ping's clock (`social.now()`: the wall, the hub's offset added), which a ping's stamp is read on; the page
+    /// clock where none is fed.
+    pub ping_now: Option<f64>,
     /// Party mates' pings heard (account, pose field).
     pub pings: Vec<(String, Pg)>,
     /// The cell's grave rows heard (`gr`): [px, py, n, minute, acct, name].
@@ -370,22 +373,23 @@ impl SocialHosts {
         let mut w = PingHere { feed, cam, col, ground: loaded };
         let eye = cam.eye.map(|v| v as f64);
         let dir = cam.forward().map(|v| v as f64);
+        let pnow = feed.ping_now.unwrap_or(now);
         for (acct, g) in &feed.pings {
-            if self.ping.hear(&w, now, acct, g) {
+            if self.ping.hear(&w, pnow, acct, g) {
                 out.intents.push(ask("sound", "ping", vec![]));
             }
         }
-        if self.ping.frame(&mut w, now, feed.ping_pressed, feed.blocked, eye, dir) {
+        if self.ping.frame(&mut w, pnow, feed.ping_pressed, feed.blocked, eye, dir) {
             out.intents.push(ask("sound", "ping", vec![]));
         }
         if self.ping.unsent() {
-            if let Some(pg) = self.ping.pose_field(now) {
+            if let Some(pg) = self.ping.pose_field(pnow) {
                 let pg = json!({ "k": pg.k, "x": pg.x, "y": pg.y, "z": pg.z, "at": pg.at, "n": pg.n, "e": pg.e });
                 out.intents.push(ask("party", "ping", vec![pg.to_string()]));
             }
             self.ping.sent();
         }
-        self.ping_draw = self.ping.draw(&w, now);
+        self.ping_draw = self.ping.draw(&w, pnow);
         self.season_frame(now, feed, out);
         self.maul_frame(now, feed, out);
         if feed.book_open {
@@ -671,6 +675,123 @@ pub fn castle_at(guild: Option<&Value>, map_id: &Value) -> Option<Value> {
     Some(json!({ "guild": id, "key": c["key"], "epoch": c.get("epoch"), "region": c.get("region") }))
 }
 
+/// The party ping's key (src/systems/inputActions.js `PartyPing`): the button bound to it, or the middle button while
+/// nothing else is bound there (the JS's stock `Mouse2` bind, which this client's defaults do not carry).
+pub fn ping_key(actions: &[&str], b: crate::input::Button) -> bool {
+    use crate::input::Button;
+    actions.contains(&"PartyPing") || (actions.is_empty() && b == Button::Mouse(winit::event::MouseButton::Middle))
+}
+
+/// The party hosts' inputs from the online world (src/scenes/world.js createWorldPartyPing's deps and
+/// createSearchParty's lens): my account and party off the hub's picture, the mates' pings off their poses, the
+/// ping's clock (`social.now()` at `wall_ms`), my name (`me`, the character's), the cell's grave rows heard and the
+/// shared clock's minute (`worldMinutes`), and where I stand: the place's mode, my feet, the pixel under them and the
+/// scene's origin pixel (a cell's). The ping key, `blocked` and `grave_ok` are the client's own.
+pub fn fill_online(
+    feed: &mut SocialFeed,
+    world: &mut dfo_net::intent::NetWorld,
+    place: Option<&Place>,
+    feet: [f64; 3],
+    origin: Option<(i32, i32)>,
+    me: Option<&str>,
+    wall_ms: f64,
+) {
+    let p = &world.social.picture;
+    feed.acct.clone_from(&p.acct);
+    feed.name = me.map(str::to_string).or_else(|| p.name.clone()).unwrap_or_default();
+    feed.party = p.party.iter().flat_map(|v| &v.members).map(|m| (m.row.acct.clone(), m.row.name.clone())).collect();
+    feed.pings = world.social.mate_pings();
+    feed.ping_now = Some(p.now(wall_ms));
+    feed.graves = world.take_graves();
+    feed.minute = dfo_travel::clock::shared_classic_minutes(world.sky_clock().0);
+    // a viewer's block names no mode the ping knows, so it pings nowhere (a None mode is the open world's)
+    feed.mode = Some(
+        match place {
+            Some(Place::Exterior { .. }) => "exterior",
+            Some(Place::Dungeon { .. }) => "dungeon",
+            Some(Place::Interior { .. }) => "interior",
+            _ => "none",
+        }
+        .to_string(),
+    );
+    feed.feet = Some(feet);
+    feed.origin = origin;
+    feed.pixel = match place {
+        Some(Place::Exterior { .. }) => origin.map(|(x, y)| {
+            let (cx, cz) = map_pixel_to_world_coords(x, y);
+            let (px, py) = dfo_terrain::stream::world_coord_to_map_pixel(
+                feet[0] * SCENE_MAP_RATIO + cx,
+                feet[2] * SCENE_MAP_RATIO + cz,
+            );
+            (f64::from(px), f64::from(py))
+        }),
+        Some(pl) => pl.pixel().map(|(x, y)| (f64::from(x), f64::from(y))),
+        None => None,
+    };
+    // shortcut: no room identity (worldModes.js roomIdentity: a dungeon's mapId and size, a building's key) reaches the
+    // client, so a ping stands in the open world only. Fill `room_id` once the place carries them.
+    feed.room_id = None;
+}
+
+/// One frame's ping over the world as screen quads at `w` x `h`: each mark's pin with its author above and its name
+/// and distance below (src/render/partyPingLabels.js), and the routes as dots (src/render/partyPingDraw.js).
+/// `project` gives a scene point's share of the screen.
+// shortcut: the route is screen dots drawn over everything, not the JS's depth-tested floor strip; move it into a
+// dfo-render pass when one takes world lines.
+pub fn ping_quads(
+    d: &PingDraw,
+    project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
+    w: f64,
+    h: f64,
+    font: &dfo_ui::text::Font,
+) -> dfo_ui::Quads {
+    use dfo_ui::text::{draw_text, measure_text};
+    let mut q = dfo_ui::Quads::new();
+    let solid = |q: &mut dfo_ui::Quads, x: f64, y: f64, s: f64, color: [f64; 4]| {
+        q.push(dfo_ui::Quad { tex: None, x, y, w: s, h: s, uv: dfo_ui::FULL_UV, color })
+    };
+    for r in &d.ribbons {
+        let c = [r.color[0], r.color[1], r.color[2], r.alpha];
+        for seg in r.pts.windows(2) {
+            let len = dist2(&seg[0], &seg[1]).sqrt();
+            let steps = (len / 0.75).ceil().clamp(1.0, 200.0) as usize;
+            for i in 0..steps {
+                let t = i as f64 / steps as f64;
+                let p = [0, 1, 2].map(|k| seg[0][k] + (seg[1][k] - seg[0][k]) * t);
+                if let Some([x, y]) = project(p) {
+                    solid(&mut q, x * w - 1.5, y * h - 1.5, 3.0, c);
+                }
+            }
+        }
+    }
+    let line = font.fnt.fixed_height as f64;
+    for l in &d.labels {
+        let (x, y, a) = (l.x * w, l.y * h, l.alpha.clamp(0.0, 1.0));
+        let ink = [l.color[0], l.color[1], l.color[2]].map(|v| f64::from(v) / 255.0);
+        solid(&mut q, x - 6.0, y - 6.0, 16.0, [0.0, 0.0, 0.0, 0.85 * a]);
+        solid(&mut q, x - 8.0, y - 8.0, 16.0, [ink[0], ink[1], ink[2], a]);
+        let mut say = |text: &str, ty: f64, color: [f64; 3]| {
+            let tw = measure_text(&font.fnt, text);
+            draw_text(&mut q, font, text, x - tw / 2.0, ty, 1.0, [color[0], color[1], color[2], a]);
+        };
+        let words = [0.85, 0.81, 0.68];
+        if !l.author.is_empty() {
+            say(&l.author, y - 10.0 - line, ink);
+        }
+        let mut under = y + 10.0;
+        if !l.name.is_empty() {
+            say(&l.name, under, words);
+            under += line + 1.0;
+        }
+        say(&l.dist, under, words);
+    }
+    q
+}
+
+fn dist2(a: &[f64; 3], b: &[f64; 3]) -> f64 {
+    (0..3).map(|k| (a[k] - b[k]).powi(2)).sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -812,5 +933,98 @@ mod tests {
         assert!(seat_hall_here(&json!({ "tier": "town" }), None).is_none());
         let g = json!({ "id": "g1", "castles": [{ "key": 7, "epoch": 2 }] });
         assert_eq!(castle_at(Some(&g), &json!(7)).unwrap()["epoch"], 2);
+    }
+
+    /// A party: me and Bob, Bob's pose carrying a ping `at` (wall ms) at the place `k`.
+    fn party_world(k: &str, at: f64) -> dfo_net::intent::NetWorld {
+        use dfo_net::relay::Event;
+        let mut w = dfo_net::intent::NetWorld::new();
+        let member =
+            |acct: &str| json!({"acct": acct, "name": acct, "online": true, "seen": null, "peers": [], "p": null});
+        let party = json!({"t": "social", "k": "state", "acct": "aMe_x", "name": "Me", "friends": [], "in": [], "out": [],
+            "invites": [], "party": {"id": "P1_x", "leader": "aMe_x", "members": [member("aMe_x"), member("aBob")]}});
+        w.heard_relay(&Event::Feature { on: "onSocial", args: vec![party] });
+        let pose = json!({"h": 10, "pg": {"k": k, "x": 0.0, "y": 0.0, "z": 0.0, "at": at, "n": "Rat"}});
+        w.heard_relay(&Event::Feature { on: "onParty", args: vec![json!("aBob"), pose] });
+        w
+    }
+
+    #[test]
+    fn a_mates_ping_off_the_hubs_picture_lands_in_the_open_world() {
+        let place = Place::Exterior { px: 100, py: 201, region: String::new(), location: String::new() };
+        // my feet in the middle of the scene's origin pixel
+        let (cx, cz) = map_pixel_to_world_coords(100, 201);
+        let (ax, az) = map_pixel_to_world_coords(101, 200);
+        let feet = [(ax - cx) / 2.0 / SCENE_MAP_RATIO, 0.0, (az - cz) / 2.0 / SCENE_MAP_RATIO];
+        let mut feed = SocialFeed::default();
+        let wall = 1.9e12;
+        let mut world = party_world("w:100.201", wall - 100.0);
+        fill_online(&mut feed, &mut world, Some(&place), feet, Some((100, 201)), Some("Ada"), wall);
+        assert_eq!(feed.pixel, Some((100.0, 201.0)));
+        assert_eq!(feed.acct.as_deref(), Some("aMe_x"));
+        assert_eq!(feed.name, "Ada");
+        assert_eq!(feed.party.len(), 2);
+        assert_eq!(feed.pings.len(), 1, "Bob's, not mine");
+        let mut h = SocialHosts::default();
+        let mut out = Out::default();
+        h.step(0.0, &feed, &WorldView::default(), None, &Camera::new(1.0), &mut out);
+        // it fades in on the ping's clock
+        feed.ping_now = Some(wall + 300.0);
+        h.step(0.0, &feed, &WorldView::default(), None, &Camera::new(1.0), &mut out);
+        assert!(!h.ping_draw.marks.is_empty(), "Bob's mark stands");
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.screen == "sound")));
+        // another place's ping is not mine to see
+        let mut world = party_world("w:7.7", wall - 100.0);
+        fill_online(&mut feed, &mut world, Some(&place), feet, Some((100, 201)), None, wall);
+        feed.ping_now = Some(wall + 300.0);
+        let mut h = SocialHosts::default();
+        h.step(0.0, &feed, &WorldView::default(), None, &Camera::new(1.0), &mut out);
+        assert!(h.ping_draw.marks.is_empty());
+    }
+
+    #[test]
+    fn the_ping_draws_its_pin_words_and_route_dots() {
+        use dfo_assets::fnt::{FntFile, FntGlyph};
+        use dfo_ui_social::party_ping::{PingLabel, RibbonDraw};
+        let glyphs = (0..240).map(|_| FntGlyph { width: 4, data: vec![0xff; 32] }).collect();
+        let font =
+            dfo_ui::text::Font { fnt: FntFile { fixed_width: 5, fixed_height: 7, glyphs }, tex: dfo_ui::TexId(0) };
+        let label = PingLabel {
+            id: 1,
+            x: 0.5,
+            y: 0.5,
+            name: "Rat".into(),
+            elite: false,
+            alpha: 1.0,
+            author: "Bob".into(),
+            color: [255, 0, 0],
+            dist: "12m".into(),
+        };
+        let ribbon = RibbonDraw { pts: vec![[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]], color: [1.0, 0.0, 0.0], alpha: 1.0 };
+        let d = PingDraw { marks: Vec::new(), ribbons: vec![ribbon], labels: vec![label] };
+        let q = ping_quads(&d, &|p| Some([p[0] / 10.0, 0.5]), 200.0, 100.0, &font);
+        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 4, "a dot each 0.75 along 3");
+        assert!(q.iter().any(|q| q.tex.is_none() && q.w == 16.0 && q.color[0] == 1.0), "the pin in its colour");
+        assert!(q.iter().any(|q| q.tex.is_some()), "its words");
+        assert!(ping_quads(&PingDraw::default(), &|_| None, 200.0, 100.0, &font).is_empty());
+    }
+
+    #[test]
+    fn a_grave_my_mate_searched_is_heard_off_the_cell_and_locks_for_me() {
+        use dfo_net::relay::Event;
+        let mut world = party_world("w:1.1", 0.0);
+        let rows =
+            json!({"k": "gr", "rows": [[-150, 1912, 3, 10.0, "aBob", "Bob"], [-150, 1912, 4, 10.0, "aStranger"]]});
+        world.heard_relay(&Event::Feature { on: "onOverworld", args: vec![rows, json!("cell:1")] });
+        let place = Place::Exterior { px: -150, py: 1912, region: String::new(), location: String::new() };
+        let mut feed = SocialFeed::default();
+        fill_online(&mut feed, &mut world, Some(&place), [0.0; 3], Some((-150, 1912)), None, 0.0);
+        assert_eq!(feed.graves.len(), 2);
+        assert!(world.take_graves().is_empty(), "each row handed once");
+        feed.minute = 20.0;
+        let mut h = SocialHosts::default();
+        h.step(0.0, &feed, &WorldView::default(), None, &Camera::new(1.0), &mut Out::default());
+        assert!(h.graves.cooldown_left(&search_key("g-150,1912", "3"), 20.0) > 0.0, "my mate's stone");
+        assert_eq!(h.graves.cooldown_left(&search_key("g-150,1912", "4"), 20.0), 0.0, "a stranger's locks nothing");
     }
 }

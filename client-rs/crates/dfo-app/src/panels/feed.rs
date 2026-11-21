@@ -121,6 +121,8 @@ pub struct Feed {
     pub ketch: Option<(KetchView, bool)>,
     pub warden: Option<(WardenFight, f64)>,
     pub star_tracker: Option<StarTracker>,
+    /// The combat feel's readout lines (`?perf=combat`, the gs host's), drawn in the top-left corner.
+    pub combat_feel: Option<String>,
     pub star_master: Option<StarMaster>,
     pub remnant: Option<RemnantFight>,
     pub sd_title: Option<SdTitleCard>,

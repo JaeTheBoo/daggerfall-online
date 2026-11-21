@@ -63,6 +63,9 @@ dfo-rulesl = { path = "../dfo-rulesl" }
 dfo-rulesi = { path = "../dfo-rulesi" }
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
+# a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
+dfo-rulesh = { path = "../dfo-rulesh" }
+dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the front door: the intro film, its gate and its overlay
 dfo-ui-intro = { path = "../dfo-ui-intro" }

@@ -71,6 +71,9 @@ pub struct NetWorld {
     /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through src/systems/automap/automap.js
     /// mergePartyAutomap), for the live dungeon's record.
     amap: std::collections::BTreeSet<String>,
+    /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
+    /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
+    graves: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -95,6 +98,13 @@ pub struct NetWorld {
     pub win: crate::win_feed::WinFeed,
     // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
     pub answers: crate::win_answers::WinAnswers,
+    // pkg-winrows-netrows3: the Roll's tracker (npcRollTracker.js), its lease and its words for the windows
+    pub roll: crate::roll_tracker::RollTracker,
+    pub roll_lease: Option<String>,
+    pub roll_events: Vec<crate::roll_tracker::RollEvent>,
+    /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
+    pub roll_values: Option<crate::roll_tracker::Reps>,
+    pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -301,15 +311,42 @@ impl NetWorld {
         route
     }
 
+    /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.graves)
+    }
+
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
-        self.staff.take_asks()
+        #[allow(unused_mut)]
+        let mut asks = self.staff.take_asks();
+        // pkg-winrows-netrows3: the Roll's poll (npcRollTracker.js tick), at most one out
+        let character = self.books.social.character.clone();
+        if let Some(a) = self.roll.tick(
+            self.wall,
+            character.as_deref(),
+            self.roll_lease.as_deref(),
+            self.roll_values.as_ref(),
+            self.roll_members.as_deref(),
+        ) {
+            asks.push(a);
+        }
+        asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        // pkg-winrows-netrows3: the Roll's answer adopted, its values written back
+        if matches!(ask.route, "rollRead" | "rollClaim") {
+            let (w, ev) = self.roll.heard(answer, self.roll_lease.as_deref(), self.roll_values.as_ref(), self.wall);
+            if let Some(w) = w {
+                self.roll_values.get_or_insert_with(Default::default).extend(w);
+            }
+            self.roll_events.extend(ev);
+            return true;
+        }
         // pkg-winrows-netrows2: a window's press answered goes back to its window
         let pressed = self.answers.heard(&ask.path, answer);
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
@@ -596,6 +633,14 @@ impl NetWorld {
             }
             relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
+            }
+            // src/scenes/world.js online.onOverworld: a cell's graves searched go to the search party (its `heard`)
+            relay::Event::Feature { on: "onOverworld", args } => {
+                let msg = args.first();
+                if msg.and_then(|m| m.get("k")).and_then(|k| k.as_str()) == Some("gr") {
+                    let rows = msg.and_then(|m| m.get("rows")).and_then(|r| r.as_array());
+                    self.graves.extend(rows.into_iter().flatten().cloned());
+                }
             }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
             relay::Event::Feature { on: "onAmap", args } => {

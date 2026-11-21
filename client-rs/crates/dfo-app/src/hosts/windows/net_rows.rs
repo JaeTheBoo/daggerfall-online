@@ -5,7 +5,7 @@
 //! `town_here`, `town_name` (the town stood in), `econ_town` (the trait's, off `town_here`). Every other method stays the
 //! trait's default: dfo-net hears no wire word for it yet (see the package report's gaps).
 
-use super::feed::{Answer, HostWord, Mate, Near, RoomSession, TownHere, WindowRows};
+use super::feed::{Answer, HostWord, Mate, Near, RollWord, RoomSession, TownHere, WindowRows};
 use dfo_net::intent::NetWorld;
 use serde_json::Value;
 
@@ -20,6 +20,9 @@ pub struct NetRows {
     pub words: Vec<HostWord>,
     pub town: Option<TownHere>,
     pub answers: Vec<Answer>,
+    // pkg-winrows-netrows3: the Roll's words (npcRollTracker.js) and the active book's memberships
+    pub roll: Vec<RollWord>,
+    pub memberships: Vec<i64>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -73,7 +76,31 @@ impl NetRows {
             terminal: s.terminal,
             superseded: s.superseded,
         });
-        Self { session, party, near, stands, yeets: world.win.take_park_yeets(), words, town: None, answers }
+        // src/scenes/rollNoticeHost.js: the tracker's words, taken (a stop is said by the console alone here)
+        use dfo_net::roll_tracker::RollEvent;
+        let roll = std::mem::take(&mut world.roll_events)
+            .into_iter()
+            .filter_map(|e| match e {
+                RollEvent::Standing { changes, first } => Some(RollWord::Standing { changes, first }),
+                RollEvent::Ceiling(l) => Some(RollWord::Ceiling(l)),
+                RollEvent::Full(l) => Some(RollWord::Full(l)),
+                RollEvent::Capped(l) => Some(RollWord::Capped(l)),
+                RollEvent::Stopped(_) => None,
+            })
+            .collect();
+        let memberships = world.roll.memberships.clone();
+        Self {
+            session,
+            party,
+            near,
+            stands,
+            yeets: world.win.take_park_yeets(),
+            words,
+            town: None,
+            answers,
+            roll,
+            memberships,
+        }
     }
 }
 
@@ -120,6 +147,12 @@ impl NetRows {
 }
 
 impl WindowRows for NetRows {
+    fn roll_words(&self) -> Vec<RollWord> {
+        self.roll.clone()
+    }
+    fn roll_memberships(&self) -> Vec<i64> {
+        self.memberships.clone()
+    }
     fn answers(&self) -> Vec<Answer> {
         self.answers.clone()
     }
