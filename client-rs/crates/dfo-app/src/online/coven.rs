@@ -12,6 +12,8 @@ const COVEN_IDS: u32 = 0x4100_0000;
 /// Which coven box stands, by its prompt id.
 #[derive(Default)]
 pub struct CovenBoxes {
+    /// The foes a failed coven summoning stands: their mobile type and how many (taken by the client's combat).
+    foes: Option<(u16, usize)>,
     asked: u32,
     offer: Option<u32>,
     said: Option<u32>,
@@ -82,7 +84,15 @@ impl super::OnlineWorld {
             }
         };
         match dfo_rulesd::systems::service_acts::SUMMON_ANSWERS.get(kind).copied() {
-            Some("failed") => self.coven_box(said(ds::SUMMON_TEXT_FAILED, "The daedra does not answer.".into()), false),
+            Some("failed") => {
+                // DaggerfallQuestPopupWindow.cs:257: a coven's failure spawns one to three of one daedric kind
+                // (daedraSummonedWindow.js COVEN_FAIL_FOE_COUNT), at 4..64 from the player
+                let roll = |n: usize| ((crate::online::driver::rand01() * n as f64) as usize).min(n - 1);
+                let kind = ds::DAEDRIC_FOES[roll(ds::DAEDRIC_FOES.len())];
+                let count = COVEN_FAIL_FOE_COUNT.0 + roll(COVEN_FAIL_FOE_COUNT.1 + 1 - COVEN_FAIL_FOE_COUNT.0);
+                self.coven.foes = Some((dfo_realm::dex::enums::mobile_type(kind) as u16, count));
+                self.coven_box(said(ds::SUMMON_TEXT_FAILED, "The daedra does not answer.".into()), false);
+            }
             Some("greeting") => {
                 let rows = said(ds::SUMMON_TEXT_BEFORE, format!("{} has met you before.", daedra.name));
                 self.coven_box(rows, false);
@@ -94,6 +104,11 @@ impl super::OnlineWorld {
             },
             _ => {}
         }
+    }
+
+    /// The foes a failed summoning owes the scene, once.
+    pub fn take_summon_foes(&mut self) -> Option<(u16, usize)> {
+        self.coven.foes.take()
     }
 
     fn coven_box(&mut self, rows: Vec<String>, yes_no: bool) {
@@ -114,6 +129,64 @@ impl super::OnlineWorld {
     }
 }
 
+/// daedraSummonedWindow.js COVEN_FAIL_FOE_COUNT: the least and the most.
+const COVEN_FAIL_FOE_COUNT: (usize, usize) = (1, 3);
+/// worldModes.js spawnDaedricPunishment's ring for a coven's failure.
+pub const COVEN_FAIL_RING: (f64, f64) = (4.0, 64.0);
+/// hostEnchant.js LOOSE_FOE_PLACE_ATTEMPTS.
+const LOOSE_FOE_PLACE_ATTEMPTS: usize = 12;
+
+/// hostEnchant.js standLooseFoe's spot for each of `count` foes: placeFoeFreely's ring (dfo-rulesd scene_mount) over
+/// `col`, from the player's centre (its feet, yaw and field of view in degrees), each spot held against the ones already taken and `foes`. A foe with no spot after
+/// its attempts does not stand.
+// shortcut: a flying kind is not lifted 1.5 (none of the daedric five flies).
+pub fn loose_spots(
+    col: &dfo_motor::collider::Collider,
+    (feet, yaw, fov_degrees): ([f64; 3], f64, f64),
+    count: usize,
+    ring: (f64, f64),
+    foes: &[[f64; 3]],
+    rolls: &mut dyn FnMut() -> f64,
+) -> Vec<[f64; 3]> {
+    use dfo_rulesd::systems::quest::scene_mount::{place_foe_freely, RingEnv, RingHit};
+    let mut taken: Vec<[f64; 3]> = foes.to_vec();
+    let mut out = Vec::new();
+    for _ in 0..count {
+        let mut spot = None;
+        for _ in 0..LOOSE_FOE_PLACE_ATTEMPTS {
+            let mut raycast = |o: [f64; 3], d: [f64; 3], reach: f64| {
+                let (hit, normal) = col.raycast_normal(o, d, reach, false);
+                (hit.dist < reach).then(|| RingHit {
+                    point: [o[0] + d[0] * hit.dist, o[1] + d[1] * hit.dist, o[2] + d[2] * hit.dist],
+                    normal: normal.unwrap_or([-d[0], -d[1], -d[2]]),
+                    distance: hit.dist,
+                })
+            };
+            let held = taken.clone();
+            let mut overlap = |p: [f64; 3], r: f64| {
+                held.iter().any(|f| (f[0] - p[0]).hypot(f[2] - p[2]) < r * 2.0 && (f[1] - p[1]).abs() < 2.0)
+            };
+            let mut env = RingEnv {
+                player: [feet[0], feet[1] + 0.9, feet[2]],
+                yaw,
+                fov_degrees,
+                rolls: &mut *rolls,
+                raycast: &mut raycast,
+                overlap: &mut overlap,
+            };
+            spot = place_foe_freely(&mut env, ring.0, ring.1, true);
+            if spot.is_some() {
+                break;
+            }
+        }
+        if let Some(s) = spot {
+            taken.push(s);
+            out.push(s);
+        }
+    }
+    out
+}
+
 /// offerBoxes' fail: TEXT.RSC's "you're too late" record.
 fn fail_rows() -> Vec<String> {
     text_rows(FAIL_TEXT_ID as u32)
@@ -129,4 +202,31 @@ fn text_rows(id: u32) -> Vec<String> {
         .iter()
         .flat_map(|l| l.split('\n').map(str::trim).filter(|t| !t.is_empty()).map(str::to_string).collect::<Vec<_>>())
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    struct Flat;
+    impl dfo_motor::terrain::HeightSource for Flat {
+        fn height_at(&self, _x: f64, _z: f64) -> f64 {
+            0.0
+        }
+    }
+
+    #[test]
+    fn a_failed_summonings_foes_stand_in_the_ring_apart() {
+        let mut col = dfo_motor::collider::Collider::with_ground(Box::new(Flat));
+        // a room's floor, 200 across
+        let quad = [-100.0, 0.0, -100.0, 100.0, 0.0, -100.0, 100.0, 0.0, 100.0, -100.0, 0.0, 100.0];
+        let id = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        col.add_mesh("floor", &quad, &[0, 2, 1, 0, 3, 2], &id, None);
+        let mut dice = crate::hosts::gs::own_foes::xorshift(7);
+        let spots = super::loose_spots(&col, ([0.0; 3], 0.0, 60.0), 3, super::COVEN_FAIL_RING, &[], &mut dice);
+        assert_eq!(spots.len(), 3);
+        for s in &spots {
+            let d = s[0].hypot(s[2]);
+            assert!((4.0..=64.0).contains(&d), "{s:?}");
+        }
+        assert!((spots[0][0] - spots[1][0]).hypot(spots[0][2] - spots[1][2]) > 1.0);
+    }
 }

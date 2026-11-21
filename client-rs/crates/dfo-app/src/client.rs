@@ -823,7 +823,35 @@ impl Client {
             let intents = self.yards.take_press(intents, eye, fwd);
             // pkg-worldhosts: the coven's Quest (covenWindow.js onQuest) on this client's quest machine
             let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
-                Some(o) => o.coven_quest(intents, &mut self.quest),
+                Some(o) => {
+                    let intents = o.coven_quest(intents, &mut self.quest);
+                    // worldModes.js spawnDaedricPunishment: a failed coven summoning's foes, stood loose round the player
+                    if let Some((kind, count)) = o.take_summon_foes() {
+                        let e = eye.map(f64::from);
+                        let feet = [e[0], e[1] - dfo_motor::motor::EYE_HEIGHT, e[2]];
+                        let own = &mut self.combat.gs.game.own;
+                        let held: Vec<[f64; 3]> = own.foes.iter().map(|f| f.ai.feet).collect();
+                        let mut dice = crate::hosts::gs::own_foes::xorshift((self.clock_ms as u32) | 1);
+                        let ring = crate::online::coven::COVEN_FAIL_RING;
+                        let yaw = f64::from(self.input.yaw);
+                        let fov = f64::from(self.cam.fov_y_rad).to_degrees();
+                        let spots = crate::online::coven::loose_spots(
+                            o.floor().0,
+                            (feet, yaw, fov),
+                            count,
+                            ring,
+                            &held,
+                            &mut dice,
+                        );
+                        for s in spots {
+                            let to_me = (feet[0] - s[0]).atan2(feet[2] - s[2]);
+                            let opts =
+                                dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
+                            own.stand(kind, s, to_me, opts);
+                        }
+                    }
+                    intents
+                }
                 None => intents,
             };
             // pkg-worldhosts end
