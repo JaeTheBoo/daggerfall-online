@@ -185,7 +185,11 @@ pub enum SeatLine {
     },
     Gift,
     /// One material's Give with its count (seatWorks.js drawSeatGifts onGive(key, n)). // pkg-panels-open
-    GiftOf { material: String, units: i64 }, // pkg-panels-open
+    // pkg-panels-open
+    GiftOf {
+        material: String,
+        units: i64,
+    },
 }
 
 /// A Broker insignia row.

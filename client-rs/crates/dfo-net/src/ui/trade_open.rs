@@ -409,9 +409,13 @@ impl TradeBook {
         if let Some(o) = self.outgoing.take_if(|o| now - o.at > ASK_TTL_MS) {
             self.send(json!({"k": "cancel", "to": o.peer, "s": o.s, "why": "timeout"}));
             let secs = ASK_TTL_MS / 1000.0;
-            self.said.push(format!("{} did not accept within {secs} seconds. The trade offer is withdrawn.", name_of(&o.peer)));
+            self.said.push(format!(
+                "{} did not accept within {secs} seconds. The trade offer is withdrawn.",
+                name_of(&o.peer)
+            ));
         }
-        let (old, keep): (Vec<_>, Vec<_>) = std::mem::take(&mut self.incoming).into_iter().partition(|a| now - a.at > ASK_TTL_MS);
+        let (old, keep): (Vec<_>, Vec<_>) =
+            std::mem::take(&mut self.incoming).into_iter().partition(|a| now - a.at > ASK_TTL_MS);
         self.incoming = keep;
         for a in old {
             self.said.push(format!("{}'s trade offer expired.", name_of(&a.peer)));

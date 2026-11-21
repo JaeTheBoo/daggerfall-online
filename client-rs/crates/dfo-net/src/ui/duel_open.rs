@@ -88,6 +88,9 @@ impl DuelHost for DuelEnv {
     fn on_end(&mut self, _duel: &Duel, _end: &DuelEnd) {}
 }
 
+/// A duel row: label, act, enabled, why not.
+pub type DuelRowWords = (String, String, bool, Option<String>);
+
 /// The manager and its host.
 #[derive(Debug, Default)]
 pub struct DuelBook {
@@ -105,7 +108,7 @@ impl DuelBook {
     }
 
     /// world.js duelActionsFor: `(label, k, enabled, why)` and whether a Decline row shows.
-    pub fn actions_for(&self, peer: &str) -> (Option<(String, String, bool, Option<String>)>, bool) {
+    pub fn actions_for(&self, peer: &str) -> (Option<DuelRowWords>, bool) {
         match self.mgr.state_for(peer) {
             "incoming" => {
                 let can = self.env.can();
@@ -117,7 +120,8 @@ impl DuelBook {
                     None
                 };
                 let ok = why.is_none() && can.is_none();
-                let row = ("Accept duel".into(), "duel.accept".into(), ok, Some(why.unwrap_or_else(|| "not now".into())));
+                let row =
+                    ("Accept duel".into(), "duel.accept".into(), ok, Some(why.unwrap_or_else(|| "not now".into())));
                 (Some(row), true)
             }
             "live" => (Some(("Yield the duel".into(), "duel.yield".into(), true, None)), false),

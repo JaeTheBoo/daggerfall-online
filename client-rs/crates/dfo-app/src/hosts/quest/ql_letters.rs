@@ -80,7 +80,8 @@ impl super::QuestHost {
         for (id, title) in ids {
             if !keep.contains_key(&id) {
                 // runner.offerQuest: the first step's script, parsed without starting it
-                let first = dfo_quest::questlines::lines::line_by_id(&id).and_then(|l| l.steps.first()).map(|s| s.quest);
+                let first =
+                    dfo_quest::questlines::lines::line_by_id(&id).and_then(|l| l.steps.first()).map(|s| s.quest);
                 let Some(src) = first.and_then(|f| dfo_quest::World::quest_source(&mut world, f)) else { continue };
                 let seed = id.bytes().fold(now as u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
                 let dice = Box::new(super::Roll(seed));
@@ -110,7 +111,8 @@ mod tests {
 
     #[test]
     fn a_letter_joins_its_rows_by_paragraph() {
-        let rows: Vec<String> = ["Dear friend,", "", "Come to", "the docks. ", "", "", "A friend"].map(String::from).into();
+        let rows: Vec<String> =
+            ["Dear friend,", "", "Come to", "the docks. ", "", "", "A friend"].map(String::from).into();
         assert_eq!(letter_text(&rows), "Dear friend,\n\nCome to the docks.\n\nA friend");
         assert_eq!(giver_of("introSea"), "a harbormaster");
     }

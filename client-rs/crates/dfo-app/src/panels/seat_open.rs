@@ -314,7 +314,8 @@ pub fn orders(
         } else {
             dfo_ui_marks::seat_works::GiftPlace::Stockpile
         };
-        let (head, rule) = (dfo_ui_marks::seat_works::gift_head(place), dfo_ui_marks::seat_works::gift_rule_line(place));
+        let (head, rule) =
+            (dfo_ui_marks::seat_works::gift_head(place), dfo_ui_marks::seat_works::gift_rule_line(place));
         out.push((line(format!("{head}. {rule}"), None), NetLine::Window));
         // seatWorks.js drawSeatGifts: each material it takes that the member holds, a count (1..most) and Give
         let giving = typed.giving.clone();
@@ -322,7 +323,10 @@ pub fn orders(
         let place_word = g["place"].as_str().unwrap_or("stockpile");
         let choices = dfo_seats::gift::gift_choices(place_word, |k| have(k, 0), |k| have(k, 1));
         if choices.is_empty() {
-            out.push((line("You hold none of what it takes, in your Stores or your bag.".into(), None), NetLine::Window));
+            out.push((
+                line("You hold none of what it takes, in your Stores or your bag.".into(), None),
+                NetLine::Window,
+            ));
         }
         let all = dfo_seats::gift::gift_materials("camp");
         for c in choices {
