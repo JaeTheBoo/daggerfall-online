@@ -58,9 +58,11 @@ impl SnowfallHost {
 
 // pkg-worldhosts-passes: the snowpack stood over the streamed ground and drawn (snowfallHost.js tick and draw).
 //
-// shortcut (named): no settlements' rectangles and no Basic Roads are handed the snow (every tile reads as wild), the
-// blanket's tiles are not drawn, and the surface's rise is the wild depth everywhere (the masks' resolve is the pass's
-// flag-back, dfo-render snow_surface.rs).
+// shortcut (named): the settlements and Basic Roads are the Bay's (past the Bay a tile reads as wild: TESA's curves,
+// snowfallNetworkBeyond, are not read); a road's authored tiles inside a town are not marked (authoredTiles) and its
+// crossings' joins (arenaJoinByte) are not added; the blanket's hole round the nearer tiers is cut by whole
+// triangles; the surface's rise is the wild depth everywhere (the masks' resolve is dfo-render snow_surface.rs's
+// flag-back).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -70,7 +72,10 @@ use dfo_render::snow_surface::SnowTier;
 use dfo_terrain::nature::walk_ground_at;
 use dfo_terrain::sampler::TERRAIN_SIZE;
 use dfo_terrain::snow::ground::surface_normal_at;
-use dfo_terrain::snow::law::{BasicRoadsTerrain, Rect, SnowCoverage, SnowSettings, SNOW_MASK_ARCHIVES};
+use dfo_terrain::snow::law::{
+    is_vanilla_location, location_rect, road_corners, BasicRoadsTerrain, Rect, RoadNet as SnowRoadNet, SnowCoverage,
+    SnowSettings, TileRect, SNOW_MASK_ARCHIVES,
+};
 use dfo_terrain::snow::runtime::{
     SnowFrameIn, SnowPlayer, SnowTile, SnowUniforms, SnowWorld, SnowfallRuntime, Tile, SNOW_SURFACE_OFFSET,
 };
@@ -78,6 +83,7 @@ use dfo_terrain::snow::ToGlobal;
 
 /// A held pixel as the snow reads it (snowGround.js's tile).
 struct PixelTile {
+    roads: Option<Rc<BasicRoadsTerrain>>,
     map: (i32, i32),
     corner: [f64; 2],
     samples: Vec<f32>,
@@ -122,7 +128,7 @@ impl SnowTile for PixelTile {
         surface_normal_at(&self.normals, lx, lz)
     }
     fn roads(&self) -> Option<Rc<BasicRoadsTerrain>> {
-        None
+        self.roads.clone()
     }
 }
 
@@ -130,6 +136,10 @@ impl SnowTile for PixelTile {
 /// player's pixel.
 #[derive(Default)]
 struct StreamedSnow {
+    /// ARENA2, where the Bay's locations are read (None: no settlements).
+    arena2: Option<std::path::PathBuf>,
+    /// Each map pixel's vanilla location: its rectangle (global metres) and its tiles' (None: no location there).
+    places: RefCell<HashMap<(i32, i32), Option<(Rect, TileRect)>>>,
     tiles: RefCell<HashMap<(i32, i32), Tile>>,
     origin: RefCell<(i32, i32)>,
     player: RefCell<(i32, i32)>,
@@ -175,8 +185,66 @@ impl SnowWorld for StreamedSnow {
         }
         out
     }
-    fn settlements(&self, _: f64, _: f64, _: f64, _: f64) -> Vec<Rect> {
-        Vec::new()
+    /// snowfallHost.js settlementsIn: the vanilla locations' rectangles on the map pixels a global box touches.
+    fn settlements(&self, min_x: f64, min_z: f64, max_x: f64, max_z: f64) -> Vec<Rect> {
+        let (x0, x1) = ((min_x / TERRAIN_SIZE).floor() as i32, (max_x / TERRAIN_SIZE).floor() as i32);
+        let (y0, y1) = (499 - (max_z / TERRAIN_SIZE).floor() as i32, 499 - (min_z / TERRAIN_SIZE).floor() as i32);
+        let mut out = Vec::new();
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                if let Some((r, _)) = self.place_of(x, y) {
+                    out.push(r);
+                }
+            }
+        }
+        out
+    }
+}
+
+impl StreamedSnow {
+    /// The vanilla location on a Bay pixel (ContentReader.HasLocation + GetLocation), read once a pixel.
+    fn place_of(&self, x: i32, y: i32) -> Option<(Rect, TileRect)> {
+        if let Some(p) = self.places.borrow().get(&(x, y)) {
+            return *p;
+        }
+        let found = self.arena2.as_deref().and_then(|a| {
+            let place = dfo_intent::Place::Exterior { px: x, py: y, region: String::new(), location: String::new() };
+            let loc = crate::places::bay_row(a, &place).ok().flatten()?;
+            let d = &loc.exterior.exterior_data;
+            let (w, h) = (d.width as i32, d.height as i32);
+            if !is_vanilla_location(loc.map_table_data.location_type as i32) || w == 0 || h == 0 {
+                return None;
+            }
+            let o = dfo_terrain::location::tile_origin(&loc);
+            let tiles = TileRect { x_min: o.0, x_max: o.0 + w * 16 - 1, y_min: o.1, y_max: o.1 + h * 16 - 1 };
+            Some((location_rect(x, y, o, w, h), tiles))
+        });
+        self.places.borrow_mut().insert((x, y), found);
+        found
+    }
+}
+
+/// Basic Roads' net (the repo's vendor/roads-hazelnut), read once.
+fn basic_roads() -> Option<&'static dfo_terrain::roads::RoadNet> {
+    static NET: std::sync::OnceLock<Option<dfo_terrain::roads::RoadNet>> = std::sync::OnceLock::new();
+    NET.get_or_init(|| dfo_terrain::roads::RoadNet::load(&dfo_terrain::roads::default_dir()).ok()).as_ref()
+}
+
+/// snowfallHost.js snowfallNetwork over Basic Roads' arrays (no join bytes): a Bay pixel's network.
+fn snow_network(net: &dfo_terrain::roads::RoadNet, x: i32, y: i32) -> SnowRoadNet {
+    let at = |a: &[u8], px: i32| {
+        if (0..1000).contains(&px) && (0..500).contains(&y) {
+            i32::from(a[(px + y * 1000) as usize])
+        } else {
+            0
+        }
+    };
+    SnowRoadNet {
+        roads: at(&net.roads, x),
+        paths: at(&net.tracks, x),
+        road_corners: road_corners(at(&net.roads, x - 1), at(&net.roads, x + 1)),
+        path_corners: road_corners(at(&net.tracks, x - 1), at(&net.tracks, x + 1)),
+        kind_at: None,
     }
 }
 
@@ -202,7 +270,8 @@ impl SnowfallHost {
         if self.stand.is_none() && !self.masks_failed {
             match read_masks().map(|m| SnowCoverage::new(&m)) {
                 Some(Ok(c)) => {
-                    let world = Rc::new(StreamedSnow::default());
+                    let arena2 = Some(ground.arena2().to_path_buf());
+                    let world = Rc::new(StreamedSnow { arena2, ..StreamedSnow::default() });
                     let rt = SnowfallRuntime::new(world.clone(), Rc::new(c), Rc::new(SnowSettings::default()));
                     self.stand = Some(SnowStand { world, runtime: rt });
                 }
@@ -218,7 +287,17 @@ impl SnowfallHost {
             for (k, c, samples, normals, bytes, archive) in pixels {
                 let fresh = tiles.get(&k).is_none_or(|t| t.tile_map() != bytes);
                 if fresh {
+                    // snowGround.js roads: Basic Roads' network on a Bay pixel, classified over its tiles
+                    let roads = basic_roads().filter(|_| dfo_terrain::in_bay(k.0, k.1)).and_then(|net| {
+                        let n = snow_network(net, k.0, k.1);
+                        if (n.roads | n.road_corners | n.paths | n.path_corners) == 0 {
+                            return None;
+                        }
+                        let rect = s.world.place_of(k.0, k.1).map_or(TileRect::default(), |p| p.1);
+                        BasicRoadsTerrain::new(k.0, k.1, bytes, &[0; 16384], &n, &rect).ok().map(Rc::new)
+                    });
                     let t = PixelTile {
+                        roads,
                         map: k,
                         corner: [f64::from(c[0]), f64::from(c[1])],
                         samples: samples.to_vec(),
@@ -274,6 +353,29 @@ impl SnowfallHost {
             let m = &s.runtime.mid;
             out.snow.push(tier(&m.pos, &m.nrm, &m.index, u.origin));
         }
+        // the blanket's tiles (snowfallSurface.js draw: each ready overlay at its tile's origin), the hole round the
+        // nearer tiers cut where a triangle's centre lies inside the inner radius
+        if shown.blanket {
+            let b = &s.runtime.blanket;
+            for (_, o) in &b.overlays {
+                let o = o.borrow();
+                if !o.ready || o.dead || o.pos.is_empty() {
+                    continue;
+                }
+                s.runtime.blanket_uniforms(&o, false, &mut u);
+                let mut t = tier(&o.pos, &o.nrm, &b.index, u.origin);
+                let (hx, hz, r) = (u.inner[0] as f32, u.inner[1] as f32, u.inner[3] as f32);
+                let p = &t.pos;
+                let keep = |tri: &[u32]| {
+                    let c = |k: usize| tri.iter().map(|&i| p[i as usize * 3 + k]).sum::<f32>() / 3.0;
+                    r <= 0.0 || (c(0) - hx).hypot(c(2) - hz) >= r
+                };
+                t.index = t.index.chunks_exact(3).filter(|tri| keep(tri)).flatten().copied().collect();
+                if !t.index.is_empty() {
+                    out.snow.push(t);
+                }
+            }
+        }
     }
 }
 
@@ -296,6 +398,7 @@ mod stand_tests {
         *w.origin.borrow_mut() = (100, 200);
         assert_eq!(w.to_global(5.0, 6.0), [100.0 * TERRAIN_SIZE + 5.0, 299.0 * TERRAIN_SIZE + 6.0]);
         let t: Tile = Rc::new(PixelTile {
+            roads: None,
             map: (100, 201),
             corner: [0.0, -TERRAIN_SIZE],
             samples: vec![],

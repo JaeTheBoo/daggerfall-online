@@ -799,6 +799,11 @@ impl Ground {
     }
 
     // pkg-worldhosts-passes
+    /// The ARENA2 folder the ground reads (the snow's settlements read the Bay's locations there).
+    pub fn arena2(&self) -> &Path {
+        &self.arena2
+    }
+
     /// The pixels held as the snow reads them (src/scenes/snowGround.js): each map pixel, its south-west corner in the
     /// scene, its height samples, its grid normals, its tile bytes (row 0 south) and its ground archive.
     pub fn snow_pixels(&self) -> Vec<SnowPixel<'_>> {
