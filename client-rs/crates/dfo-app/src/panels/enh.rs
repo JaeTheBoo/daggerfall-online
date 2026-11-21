@@ -2379,12 +2379,14 @@ mod tests {
     fn the_post_reads_the_box_answer() {
         use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
         let p = crate::offline::sample_player();
-        let mut feed = super::super::Feed::default();
-        feed.post_box = Some(serde_json::json!({"ok": true, "data": {"post": [
+        let mut feed = super::super::Feed {
+            post_box: Some(serde_json::json!({"ok": true, "data": {"post": [
             {"id": "p1", "from": "The Realm", "subject": "A gift", "sentAt": 1_795_284_000, "read": false,
              "item": {"name": "Ebony Dagger", "rarity": "rare"}, "claimed": false}
-        ], "reports": {"unread": 2, "open": 3}}}));
-        feed.post_read = vec![serde_json::json!({"id": "p1", "body": "For you."})];
+        ], "reports": {"unread": 2, "open": 3}}})),
+            post_read: vec![serde_json::json!({"id": "p1", "body": "For you."})],
+            ..Default::default()
+        };
         let icons = Icons::new();
         let c = ctx(&feed, &p, &icons);
         let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
