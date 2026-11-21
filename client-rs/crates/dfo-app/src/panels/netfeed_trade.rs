@@ -73,6 +73,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         held: stores.map(|o| o.iter().map(|(k, v)| (k.clone(), v.as_i64().unwrap_or(0))).collect()).unwrap_or_default(),
         region_names: dfo_assets::maps::REGION_NAMES.iter().map(|n| n.to_string()).collect(),
         now_s,
+        pack: items.as_array().cloned().unwrap_or_default(),
     }));
     feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
@@ -143,7 +144,31 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // breach's rooms); upgrade when the Spire's scene is on the net world.
     let now = world.sky_clock().0;
     // the bounty board (src/scenes/bountyHost.js openBoard/boardRows): the town the player stands outside
-    feed.bounty = bounty_at(world, rows).map(|at| Box::new(super::trade_rules::bounty::LiveBounty::new(at)) as _);
+    // the party as bountyHost.js deps.social reads it: my account, whether I am in one, the mates' `{ acct, name, p }`
+    let social = world.social.picture.party.as_ref().map(|p| dfo_trades::bounty::host::Social {
+        acct: (!me.is_empty()).then(|| me.clone()),
+        in_party: p.members.len() > 1,
+        mates: p
+            .members
+            .iter()
+            .filter(|m| m.row.acct != me)
+            .map(|m| serde_json::json!({ "acct": m.row.acct, "name": m.row.name, "p": m.p, "online": m.row.online }))
+            .collect(),
+    });
+    let presses = std::mem::take(&mut world.trade.bounty_presses);
+    feed.bounty = bounty_at(world, rows).map(|at| {
+        let b = super::trade_rules::bounty::LiveBounty::with(at, world.trade.bounty_save.as_ref(), social);
+        if !presses.is_empty() {
+            let (save, said) = b.apply(&presses);
+            world.trade.bounty_save = Some(save.clone());
+            for line in said {
+                world.trade_said(line);
+            }
+            return Box::new(super::trade_rules::bounty::LiveBounty::with(b.at.clone(), Some(&save), b.social.clone()))
+                as _;
+        }
+        Box::new(b) as _
+    });
     feed.eg_hud = t.eg.as_ref().and_then(|e| {
         let mine = (!me.is_empty()).then_some(me.as_str());
         let in_spire = dfo_events::elite::link::eg_live_held(e)
@@ -179,7 +204,18 @@ fn row_of(r: &MarketRowIn) -> MarketRow {
     };
     let where_ = dfo_assets::maps::REGION_NAMES.get(r.region.max(0) as usize).map_or("", |n| n).to_string();
     MarketRow {
-        name: if r.units > 1 { format!("{} x{}", r.name, r.units) } else { r.name.clone() },
+        name: {
+            // marketTab.js: a material by the catalogue, a piece by its minted long name (marketPieceName)
+            let n = match &r.piece {
+                Some(p) => super::trade_rules::names::minted_piece_name(p),
+                None => r.name.clone(),
+            };
+            if r.units > 1 {
+                format!("{n} x{}", r.units)
+            } else {
+                n
+            }
+        },
         // marketTab.js: the courier's time on the row's road, or that none knows it (its fee is the pick's, in `ask`)
         cols: vec![
             format!("{price} each"),

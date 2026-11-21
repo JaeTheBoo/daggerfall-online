@@ -295,7 +295,15 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        if let Some(r) = self.trade.route_bounty(ask) {
+            return r; // pkg-panels-trade
+        }
         ui::route(ask, &mut self.books)
+    }
+
+    /// A line the trade panels' hosts say (bountyHost.js deps.say), as a HUD notice. // pkg-panels-trade
+    pub fn trade_said(&mut self, line: String) {
+        self.events.push(Event::Notice(line)); // pkg-panels-trade
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which

@@ -47,9 +47,14 @@ fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBo
             Some(r) => acct(ar::account_writs_decline(&json!(id), &r)),
             None => UiRoute::Refused,
         },
-        // shortcut: the fill picker lists the save's pieces that answer a commission and fulfils through the realm's
-        // piece act (writBook.js fulfil, realmPieceAct); upgrade once the save's pieces are on the client.
-        "Fill" => UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act"),
+        // writBook.js fulfil({ region, commission, provenance, wear }, piece): the piece the fill picker chose (args:
+        // commission, provenance, wear). shortcut: the JS sends it only through the realm's piece act
+        // (marketBook.js realmPieceAct: the piece taken out of the realm record inside its hold), and no realm act
+        // rides this client's wire, so the press stays here; upgrade when realm acts are on dfo-net.
+        "Fill" => match (a.at(1), num(2)) {
+            (Some(_), Some(_)) => UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act"),
+            _ => UiRoute::Refused,
+        },
         // workTab.js writForm: post({ region, material, units, pay })
         "PostWrit" => match (a.at(0), num(1), num(2)) {
             (Some(m), Some(units), Some(pay)) => match rid(format!("post|{m}|{units}|{pay}")) {
@@ -115,6 +120,12 @@ pub struct TradeInbound {
     /// The last writ act's answer (`{ ok, data, error }`), and how many were heard (workTab.js act's word).
     pub work_said: Option<Value>,
     pub work_said_n: u64,
+    /// The bounty ledger's save record (bountyHost.js getSaveData: held, paid, dropped, paidIds), kept for the session.
+    // shortcut: the JS keeps it in the save's mod data (registerModSaveData BOUNTY_VENDOR), which rides no account, hub
+    // or relay message, so a session starts with an empty ledger; upgrade when the save's mod data is on NetWorld.
+    pub bounty_save: Option<Value>,
+    /// The board's Take, Drop and Share presses (verb, bounty id) since the feed last applied them.
+    pub bounty_presses: Vec<(String, String)>,
 }
 
 /// The writs' acts' paths (accountWrits.*), whose answer is the Work tab's word.
@@ -171,6 +182,20 @@ pub fn route(
 }
 
 impl TradeInbound {
+    /// The bounty board's ledger presses (bountyWindow.js take/drop/share, through bountyHost.js take/drop/share): held
+    /// here and run by the feed's bounty host against the ledger. None for another press.
+    pub fn route_bounty(&mut self, ask: &dfo_intent::UiAsk) -> Option<super::UiRoute> {
+        if ask.screen != "bounty" || !matches!(ask.verb.as_str(), "Take" | "Drop" | "Share") {
+            return None;
+        }
+        let id = ask.args.first().cloned().unwrap_or_default();
+        if id.is_empty() {
+            return Some(super::UiRoute::Refused);
+        }
+        self.bounty_presses.push((ask.verb.clone(), id));
+        Some(super::UiRoute::Local("bountyHost.js take/drop/share: the ledger on NetWorld (trade.bounty_save)"))
+    }
+
     /// A route sent: a market read marks the tab busy. Whether it was one.
     pub fn sent(&mut self, ask: &Ask) -> bool {
         let read = ask.path == MARKET_READ_PATH;
@@ -305,6 +330,8 @@ pub struct MarketRowIn {
     /// The courier's road from the board's hub, map pixels (`row.road.road`; marketTab.js courierOf), and its seconds.
     pub road: Option<f64>,
     pub road_s: Option<f64>,
+    /// A crafted piece's record (`row.piece`), named by the client's mint (marketPieceName).
+    pub piece: Option<Value>,
 }
 
 /// The rows of a market read's answer (`data.rows`, an auction view's `data.auctions`).
@@ -335,6 +362,7 @@ fn market_row(r: &Value) -> Option<MarketRowIn> {
         next: n("next"),
         road: r.get("road").and_then(|x| x.get("road")).and_then(Value::as_f64),
         road_s: r.get("road").and_then(|x| x.get("seconds")).and_then(Value::as_f64),
+        piece: r.get("piece").filter(|p| p.is_object()).cloned(),
     })
 }
 
