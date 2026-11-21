@@ -903,6 +903,17 @@ mod tests {
         let mut h = StaffHosts::default();
         h.follow_entered(false, 0.0);
         assert!(h.follow.failed.is_none(), "nothing was entering");
+        let mut waits = Vec::new();
+        for k in 0..6 {
+            h.follow.entering = Some("x|1,2".into());
+            h.follow_entered(false, 0.0);
+            waits.push(h.follow.retry_ms);
+            assert_eq!(h.follow.retry_at, h.follow.retry_ms, "try {k}");
+        }
+        assert_eq!(waits, [5000.0, 10000.0, 20000.0, 40000.0, 60000.0, 60000.0], "doubling to a minute");
+        h.follow.entering = Some("x|1,2".into());
+        h.follow_entered(true, 0.0);
+        assert_eq!(h.follow.retry_ms, FOLLOW_RETRY_MS, "a follow that took starts the wait over");
         assert!(follow_in_frame(Some(&json!({ "kind": "gate" })), "dungeon"));
         assert!(!follow_in_frame(Some(&json!({ "kind": "gate" })), "exterior"));
     }
