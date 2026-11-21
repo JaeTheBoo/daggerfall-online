@@ -84,7 +84,7 @@ enum Done {
     /// A token's issued identity (`onIssued`).
     Issued(Value),
     /// An answer to one of the net world's own account asks.
-    Asked(dfo_net::ui::Ask, Value),
+    Asked(Box<(dfo_net::ui::Ask, Value)>),
 }
 
 /// The online driver.
@@ -245,7 +245,7 @@ impl Driver {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
             self.rt.spawn(async move {
                 let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
-                let _ = tx.send(Done::Asked(ask, v));
+                let _ = tx.send(Done::Asked(Box::new((ask, v))));
             });
         }
         self.pump_relay(world, now);
@@ -253,7 +253,7 @@ impl Driver {
         if let Some(Intent::Ui(ask)) = self.doors.frame(wall_ms()) {
             let links: Vec<&RelaySession> = self.relay.iter().collect();
             let route = world.route_ui(&ask, &links);
-            self.send_route(route, world, now);
+            self.send_route(route, now);
         }
     }
 
@@ -309,7 +309,8 @@ impl Driver {
                 }
             }
             Done::Issued(who) => world.adopt_issued(&who),
-            Done::Asked(ask, v) => {
+            Done::Asked(asked) => {
+                let (ask, v) = *asked;
                 world.heard_account(&ask, &v);
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
@@ -463,11 +464,11 @@ impl Driver {
                     None => continue,
                 },
             };
-            self.send_route(route, world, now);
+            self.send_route(route, now);
         }
     }
 
-    fn send_route(&mut self, route: UiRoute, world: &mut NetWorld, now: f64) {
+    fn send_route(&mut self, route: UiRoute, now: f64) {
         match route {
             UiRoute::Relay(f) => {
                 if let Some(r) = self.relay.as_mut() {
@@ -488,12 +489,12 @@ impl Driver {
                 let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
                 self.rt.spawn(async move {
                     let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
-                    let _ = tx.send(Done::Asked(ask, v));
+                    let _ = tx.send(Done::Asked(Box::new((ask, v))));
                 });
             }
             UiRoute::Many(all) => {
                 for r in all {
-                    self.send_route(r, world, now);
+                    self.send_route(r, now);
                 }
             }
             // shortcut: the relay session's named sends (send_social, send_eg ...) are not dispatched by name yet;
@@ -553,5 +554,51 @@ pub(crate) mod tests_support {
         fn poll(&mut self) -> Option<SockEvent> {
             self.inbox.lock().unwrap().pop_front()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tests_support::{Hand, Scripted};
+    use super::*;
+    use dfo_net::identity::{MemStorage, SESSION_KEY};
+
+    fn driver(answers: Vec<(String, u16, Value)>, store: Arc<MemStorage>, front: &Front) -> Driver {
+        let t = Scripted::default();
+        *t.answers.lock().unwrap() = answers;
+        let cfg = Config {
+            base: "https://accounts.test.invalid".into(),
+            relay: "wss://relay.test.invalid".into(),
+            store,
+            transport: Arc::new(t),
+            relay_socks: Box::new(Hand::default()),
+            gs_socks: Box::new(Hand::default()),
+        };
+        Driver::new(cfg, front.clone()).unwrap()
+    }
+
+    fn pump_until(d: &mut Driver, w: &mut NetWorld, done: impl Fn() -> bool) {
+        for i in 0..500 {
+            d.pump(w, f64::from(i));
+            if done() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        panic!("never came");
+    }
+
+    #[test]
+    fn a_kept_session_lists_at_once_and_an_auth_refusal_forgets_it() {
+        let store = Arc::new(MemStorage::new());
+        store.set(SESSION_KEY, r#"{"id":"a","name":"Ada","kind":"linked","sessionId":"s","secret":"old"}"#);
+        let front = Front::default();
+        let refused = vec![("/v1/realm".to_string(), 401, json!({"error": "auth"}))];
+        let mut d = driver(refused, store.clone(), &front);
+        assert!(matches!(front.lock().stage, Stage::Busy(_)), "no form: the kept session is tried first");
+        let mut w = NetWorld::new();
+        pump_until(&mut d, &mut w, || front.lock().stage == Stage::SignIn);
+        assert_eq!(store.get(SESSION_KEY), None, "a session the service no longer honours is forgotten");
+        assert!(front.lock().note.is_some() && !w.signed_in);
     }
 }
