@@ -333,6 +333,7 @@ impl LivingWorld {
             climate: climate.map_or(232.0, f64::from),
             resident: Some(resident_json(&res)),
             topics: Vec::new(),
+            building_key: None,
         };
         (intents, Some(met))
     }

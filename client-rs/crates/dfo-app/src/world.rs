@@ -220,6 +220,8 @@ pub fn demo() -> Loaded {
         door_meshes: Vec::new(),
         graves: Vec::new(),
         model_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     }
 }
 

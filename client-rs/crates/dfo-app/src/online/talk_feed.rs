@@ -236,6 +236,7 @@ impl OnlineWorld {
         tt: &mut TownTalk,
         host: &mut TownTalkHost,
         dir: &mut TalkDirectory,
+        work: &mut crate::hosts::interior::work::Work,
     ) -> Vec<Intent> {
         let Some(met) = self.counter.talk_met().cloned() else {
             return host.step(intents, tt, None, &TalkCtx::default(), None, 0);
@@ -275,6 +276,14 @@ impl OnlineWorld {
         };
         let Some(p) = self.world.player_mut() else { return intents };
         let skill = |n: &str| p.skills.iter().find(|s| s.name == n).map_or(0.0, |s| f64::from(s.value));
+        let questors: Vec<(String, String)> = work
+            .questors(usize::try_from(facts.bank).unwrap_or(0))
+            .into_iter()
+            .map(|(name, key)| {
+                let b = directory.iter().find(|b| i64::from(b.building_key) == key);
+                (name, b.map(|b| b.name.clone()).unwrap_or_default())
+            })
+            .collect();
         let ctx = TalkCtx {
             directory,
             town_name,
@@ -300,15 +309,18 @@ impl OnlineWorld {
                 .filter(|r| !r.is_empty())
                 .map_or_else(|| race_of_bank(facts.bank).to_string(), str::to_string),
             orgs: facts.orgs,
-            // shortcut: the town's questor pool (npcSession.js buildQuestorPool) is built by the interior host's work
-            // pool, which is not on this branch; hand its questors in here once both stand on one branch.
-            work_available: false,
-            questors: Vec::new(),
-            questor: 0,
+            // the town's questor pool (npcSession.js npcsWithWork), named, each building by the directory's word
+            work_available: !questors.is_empty(),
+            questors,
+            questor: work.selected(),
             news,
         };
         let seed = self.born.elapsed().as_nanos() as u64;
         let out = host.step(intents, tt, p.talk.as_mut(), &ctx, rsc.as_ref(), seed);
+        // setRandomQuestor: the talk's draw is the pool's standing questor (and the quest stands' person)
+        if let Some(i) = host.questor_drawn {
+            work.select(i);
+        }
         let found: Vec<u32> = std::mem::take(&mut host.discovered);
         if !found.is_empty() {
             self.discover(dir, &found);

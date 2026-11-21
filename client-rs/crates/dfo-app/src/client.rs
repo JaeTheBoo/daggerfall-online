@@ -735,6 +735,10 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let now_ms = self.interior.world.now_ms;
             self.interior.homes.character = o.driver.character_id();
+            // the player's standing for a greeting's reaction (the save the driver holds)
+            if let Some(e) = o.driver.entity.as_ref() {
+                self.interior.standing = crate::hosts::interior::people::Standing::of(e);
+            }
             let social = &o.world.social.picture;
             let members = social
                 .party
@@ -772,6 +776,10 @@ impl Client {
             persons.filter_map(|p| p.faction_id).map(i64::from).collect()
         });
         self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
+        // the quest machine's people at the building stood in (sceneMount.js standNPC)
+        if let Some(m) = self.quest.machine.as_ref() {
+            self.interior.mount_quests(m.quests());
+        }
         // the instance door's quests (instancePlaces.js's read of the machine), and the epochs it minted kept on them
         if let Some(m) = self.quest.machine.as_mut() {
             for (uid, e) in self.interior.instance.minted.drain(..) {
@@ -922,7 +930,13 @@ impl Client {
             let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 Some(o) => {
                     let w = &mut self.windows;
-                    o.town_talk(intents, &mut w.town_talk, &mut w.town_talk_host, &mut w.town_talk_dir)
+                    o.town_talk(
+                        intents,
+                        &mut w.town_talk,
+                        &mut w.town_talk_host,
+                        &mut w.town_talk_dir,
+                        &mut self.interior.work,
+                    )
                 }
                 None => intents,
             };
@@ -2930,15 +2944,22 @@ impl Client {
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end
-            // pkg-worldhosts: a trader pressed in its home (worldModes.js openHomeVendor), the window hosts' word
-            let words = self.interior.vendor_words.drain(..).filter_map(|a| match a {
+            // pkg-winrows-decor: an Activate at a home's trader (worldModes.js activateDecor -> openHomeVendor)
+            let hd = &mut self.windows.home_decor;
+            hd.heard(&rows.answers);
+            // pkg-worldhosts: the interior host's own trader press (openHomeVendor) routed through the decor host
+            let routed = self.interior.vendor_words.drain(..).filter_map(|a| match a {
                 crate::hosts::interior::decor::Act::Vendor { vendor, own, owner } => {
                     Some(crate::hosts::windows::feed::HostWord::VendorHome { vendor, own, owner })
                 }
                 _ => None,
             });
-            let rows = rows.with_words(words.collect());
+            let pressed =
+                matches!(place, Some(Place::Interior { .. })) && intents.contains(&dfo_intent::Intent::Activate);
+            hd.press(routed.collect(), self.cam.eye.map(f64::from), self.cam.forward().map(f64::from), pressed);
             // pkg-worldhosts end
+            let rows = rows.with_words(std::mem::take(&mut hd.words));
+            // pkg-winrows-decor end
             // pkg-winrows-wtwin: the `/town` lines typed, with the region stood in (townEconHost.js regionHere)
             let region = Some(o.region_index()).filter(|r| *r >= 0);
             let typed = std::mem::take(&mut self.windows.town_econ.typed);

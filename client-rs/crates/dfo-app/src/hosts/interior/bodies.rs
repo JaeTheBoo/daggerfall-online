@@ -63,7 +63,7 @@ pub fn look_of(p: &RoomPerson, file: &FactionFile, k: RoomKeys) -> Option<Value>
         || d.faction_id == CHILDREN_FACTION_ID;
     let data = PersonData {
         child,
-        quest_person: false,
+        quest_person: p.quest_person,
         npc_flat: dfo_scene::castles::is_npc_flat(p.archive),
         female: d.gender == 1,
         name_seed: d.name_seed,
@@ -149,6 +149,15 @@ mod tests {
     }
 
     fn test_person() -> RoomPerson {
-        RoomPerson { pos: [0.0; 3], archive: 182, record: 0, faction_id: 0.0, position: 0, raw: [0; 3], flags: 0 }
+        RoomPerson {
+            pos: [0.0; 3],
+            archive: 182,
+            record: 0,
+            faction_id: 0.0,
+            position: 0,
+            raw: [0; 3],
+            flags: 0,
+            quest_person: false,
+        }
     }
 }
