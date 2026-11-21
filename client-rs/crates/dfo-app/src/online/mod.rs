@@ -169,9 +169,6 @@ impl OnlineWorld {
     }
 }
 
-/// The longest the window waits on the stream's calls in one frame.
-const STREAM_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
-
 impl OnlineWorld {
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows into
     /// its feed (panels/netfeed.rs) and the stream's online calls over its hosts (world/stream/online.rs).
@@ -189,12 +186,13 @@ impl OnlineWorld {
         if self.driver.place.is_none() {
             return;
         }
-        let store = self.driver.store();
-        let session = dfo_net::identity::stored_session(store);
+        let store = self.driver.shared_store();
+        let session = dfo_net::identity::stored_session(&*store);
+        let rt = self.driver.handle();
         let on = crate::world::stream::online::Online {
+            rt: &rt,
             client: &self.http,
             account: self.driver.account(),
-            who: dfo_net::account_routes::Who::Stored(store),
             base: Some(&self.driver.account().base),
             store,
             character: self.driver.picked.as_ref().map(|r| r.id.clone()),
@@ -202,10 +200,7 @@ impl OnlineWorld {
             dungeon: None,
         };
         let wall = || driver_wall_s() * 1000.0;
-        // shortcut: the stream's calls are awaited in the frame (a POI feed read, a profession ask), so a slow service
-        // holds the window up to STREAM_WAIT; split world/stream/online.rs into asks and answers to run them beside it.
-        let pump = self.stream.pump(&mut self.world, hosts, &on, &wall);
-        let _ = self.driver.block_on(tokio::time::timeout(STREAM_WAIT, pump));
+        self.stream.pump(&mut self.world, hosts, &on, &wall);
     }
 }
 

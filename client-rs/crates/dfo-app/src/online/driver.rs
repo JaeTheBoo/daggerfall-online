@@ -300,13 +300,14 @@ impl Driver {
         &self.account
     }
 
-    pub fn store(&self) -> &dyn Storage {
-        &*self.store
+    /// The store, shared with the calls the runtime runs.
+    pub fn shared_store(&self) -> Arc<dyn Storage> {
+        self.store.clone()
     }
 
-    /// Run `f` to its end on the runtime, the window's thread waiting.
-    pub fn block_on<F: std::future::Future>(&self, f: F) -> F::Output {
-        self.rt.block_on(f)
+    /// The runtime the calls run on, beside the window's thread.
+    pub fn handle(&self) -> tokio::runtime::Handle {
+        self.rt.handle().clone()
     }
 
     fn heard(&mut self, done: Done, world: &mut NetWorld, now: f64) {
