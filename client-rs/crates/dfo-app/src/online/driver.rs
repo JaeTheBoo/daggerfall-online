@@ -1080,6 +1080,12 @@ impl Driver {
         true
     }
 
+    /// pkg-panels-trade: whether a trade act's lease is out with the home (the local play's Buy waits on it).
+    #[cfg(test)]
+    pub fn trade_busy(&self) -> bool {
+        self.trade_lend.busy()
+    }
+
     /// pkg-panels-trade: a trade panel's realm act (ui/lend_trade.rs, realmSaves.js realmGoldAct over the home's
     /// `transact`): the lend asked of the home. Whether the press was one (then it is answered here).
     fn trade_act(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {

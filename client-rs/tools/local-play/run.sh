@@ -11,6 +11,11 @@ crate_root="$(cd "$here/../.." && pwd)"
 : "${ARENA2_PATH:?set ARENA2_PATH to the ARENA2 folder}"
 OUT="${OUT:-$(mktemp -d -t dfo-local-play-XXXXXX)}"
 mkdir -p "$OUT"
+# the continent's bake (outside the repo) the open country's ground reads: made from ARENA2 once, when missing
+bake="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
+if [ ! -s "$bake" ]; then
+  node --input-type=module -e "const m = await import('$crate_root/conformance/assets/world.mjs'); await m.default(process.env.ARENA2_PATH);"
+fi
 rm -f "$OUT/run.json"
 node "$here/servers.mjs" "$OUT/run.json" > "$OUT/servers.log" 2>&1 &
 servers=$!
@@ -30,4 +35,7 @@ DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-a
 # a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_spell_rename
+# pkg-panels-trade: one Buy at the seeded hired trader through the character home's lease
+DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
+  online::local_play::local_vendor_buy
 echo "local play: $OUT"
