@@ -57,6 +57,22 @@ impl RecordFrame<'_> {
         }
     }
 
+    /// groundFrameNative: the same for a record in native coordinates (a pile, a foe, a guard), turned into the
+    /// scene by `local_from_world` (streamingWorld.js localFromWorld).
+    pub fn ground_frame_native(
+        &self,
+        nx: f64,
+        nz: f64,
+        y: f64,
+        local_from_world: impl Fn(f64, f64) -> [f64; 2],
+    ) -> f64 {
+        if !self.landform {
+            return y;
+        }
+        let [x, z] = local_from_world(nx, nz);
+        self.ground_frame_height(y, x, z)
+    }
+
     /// The town's blend's move under a record, 0 where the record already stands nearer today's ground.
     fn town_move(&self, yy: f64, x: f64, z: f64, meet: f64) -> f64 {
         let d = self.town_moved.map_or(0.0, |f| f(x, z));
