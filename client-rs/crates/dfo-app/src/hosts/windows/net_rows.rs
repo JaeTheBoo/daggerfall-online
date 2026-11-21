@@ -267,6 +267,15 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-locksig
+impl NetRows {
+    /// The frame's rows with the words the client made itself (a locked door met: lock_meet.rs).
+    pub fn with_words(mut self, mut words: Vec<HostWord>) -> Self {
+        self.words.append(&mut words);
+        self
+    }
+}
+
 impl WindowRows for NetRows {
     // pkg-winrows-profwords
     fn potion_door(&self) -> Option<super::potion::Door> {
