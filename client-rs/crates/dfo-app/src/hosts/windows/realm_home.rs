@@ -8,10 +8,12 @@ use super::WinOut;
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("realmHome", "src/scenes/realmHomeHost.js:openRealmBoot, createRealmSession (the boot and the home's session)"),
-    // the act channel: the home's `do` frame ({t:'do', n, k, a, m}) and its `did`, and the join's checkpoint that
-    // carries an act run here; the level-up runs here meanwhile (online/driver.rs level_ask)
-    ("realmHome", "src/systems/realmHome.js:createHomeSession askKept/askAct (the realm acts' channel, ~1300 lines)"),
-    ("realmHome", "src/systems/realmSaves.js:createRealmSession (the join's save checkpoints)"),
+    // the act channel (dfo_net::realm_session) carries the level-up; these parts of the home's session do not yet
+    (
+        "realmHome",
+        "src/systems/realmHome.js:createHomeSession comeBack, keepUnsent, mintHomeTokenInLine, askKept's retries",
+    ),
+    ("realmHome", "src/systems/realmHome.js:createHomeSession drain (the home's `ck` checkpoints: realm_saves.rs's)"),
     ("realmHome", "src/systems/realmSaves.js:realmRefusalText (the restored line after a hand-off)"),
 ];
 

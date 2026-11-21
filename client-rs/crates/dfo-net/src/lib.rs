@@ -34,6 +34,7 @@ pub mod pane_feed;
 pub mod poi_feed;
 pub mod prof_ground;
 pub mod realm_saves;
+pub mod realm_session;
 pub mod relay;
 pub mod rooms;
 pub mod scene_feed;
