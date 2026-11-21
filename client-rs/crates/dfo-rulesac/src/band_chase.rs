@@ -107,7 +107,16 @@ fn spent_here(list: &mut Vec<String>, id: &str, max: usize) {
 
 /// A peer's word heard (`bandHear`, `seaRaidHear`): kept unless a fresh cell word for it says better (a region's word,
 /// held longer than `word_ms`, gives way to one). Whether it was kept.
-fn hear_peer(peer: &mut IndexMap<String, PeerWord>, id: &str, e: &Value, from: &str, hold: f64, aged: f64, now: f64, word_ms: f64) -> bool {
+fn hear_peer(
+    peer: &mut IndexMap<String, PeerWord>,
+    id: &str,
+    e: &Value,
+    from: &str,
+    hold: f64,
+    aged: f64,
+    now: f64,
+    word_ms: f64,
+) -> bool {
     if let Some(cur) = peer.get(id) {
         if hold > word_ms && cur.hold <= word_ms && now - cur.at < cur.hold {
             return false;
@@ -118,8 +127,36 @@ fn hear_peer(peer: &mut IndexMap<String, PeerWord>, id: &str, e: &Value, from: &
     true
 }
 
+/// `JSON.stringify(v)` with the JS's own number text (a whole number has no `.0`).
+fn js_stringify(v: &Value) -> String {
+    match v {
+        Value::Number(n) => {
+            n.as_f64().map_or_else(|| n.to_string(), |x| if x.is_finite() { dfo_js::num_str(x) } else { "null".into() })
+        }
+        Value::Array(a) => format!("[{}]", a.iter().map(js_stringify).collect::<Vec<_>>().join(",")),
+        Value::Object(o) => {
+            format!(
+                "{{{}}}",
+                o.iter()
+                    .map(|(k, v)| format!("{}:{}", Value::String(k.clone()), js_stringify(v)))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            )
+        }
+        _ => v.to_string(),
+    }
+}
+
 /// `bandWord` / `seaRaidWord`: whether my word must ride the cell's frame; with `frame` it is written there as `key`.
-fn word_on(frame: Option<&mut Value>, full: bool, held: bool, spent_any: bool, word_key: &mut String, field: &str, word: impl FnOnce() -> Value) -> bool {
+fn word_on(
+    frame: Option<&mut Value>,
+    full: bool,
+    held: bool,
+    spent_any: bool,
+    word_key: &mut String,
+    field: &str,
+    word: impl FnOnce() -> Value,
+) -> bool {
     if !held && !spent_any {
         if word_key.is_empty() {
             return false;
@@ -131,7 +168,7 @@ fn word_on(frame: Option<&mut Value>, full: bool, held: bool, spent_any: bool, w
         return true;
     }
     let word = word();
-    let key = serde_json::to_string(&word).unwrap_or_default();
+    let key = js_stringify(&word);
     if !full && !held && key == *word_key {
         return false;
     }
@@ -345,7 +382,17 @@ impl<B: Chasee, M: Clone> BandBook<B, M> {
     /// `bandHear(from, raw, hold, aged)`: a peer's band word. `pixel` is my map pixel (`playerTravelPixel()`),
     /// `band_ms` the shared clock, `my_id` my account id (`online?.id ?? ''`).
     #[allow(clippy::too_many_arguments)]
-    pub fn hear(&mut self, from: &str, raw: &Value, hold: f64, aged: f64, perf_now: f64, pixel: (f64, f64), band_ms: f64, my_id: &str) {
+    pub fn hear(
+        &mut self,
+        from: &str,
+        raw: &Value,
+        hold: f64,
+        aged: f64,
+        perf_now: f64,
+        pixel: (f64, f64),
+        band_ms: f64,
+        my_id: &str,
+    ) {
         let at = band_pixel_of(pixel.0, pixel.1);
         let life = (band_ms / BAND_LIFE_MS).floor();
         for e in valid_band_word(raw).as_array().into_iter().flatten() {
@@ -372,7 +419,9 @@ impl<B: Chasee, M: Clone> BandBook<B, M> {
     pub fn word(&mut self, frame: Option<&mut Value>, full: bool) -> bool {
         let chases: Vec<(String, (f64, f64))> = self.chase.iter().map(|(id, c)| (id.clone(), c.pos)).collect();
         let spent = &self.spent_at;
-        word_on(frame, full, !chases.is_empty(), !spent.is_empty(), &mut self.word_key, "bd", || chase_word_of(&chases, spent))
+        word_on(frame, full, !chases.is_empty(), !spent.is_empty(), &mut self.word_key, "bd", || {
+            chase_word_of(&chases, spent)
+        })
     }
 
     /// `bandFrame(now, dt)`: a wanderer that notices me (under the view) chases; a chase closes, stands its foes at
@@ -463,7 +512,14 @@ impl<B: Chasee, M: Clone> BandBook<B, M> {
             let perf = door.perf_now();
             let p = self.place(b, ms, perf, |b, ms| door.wander(b, ms));
             let d = dfo_motor::jsmath::hypot2(p.0 - feet.0, p.1 - feet.1) / NATIVE_PER_M;
-            let step = AlertStep { dist_m: d, reach_m: sight, stealth, scaled_dt: sdt, now: now / 1000.0, ..AlertStep::default() };
+            let step = AlertStep {
+                dist_m: d,
+                reach_m: sight,
+                stealth,
+                scaled_dt: sdt,
+                now: now / 1000.0,
+                ..AlertStep::default()
+            };
             if !self.wild.step(&id, step, &mut || door.roll()).alerted {
                 continue;
             }
@@ -471,8 +527,16 @@ impl<B: Chasee, M: Clone> BandBook<B, M> {
                 self.spent.insert(id);
                 continue;
             }
-            let chase =
-                BandChase { band: b.clone(), pos: p, gain_at: self.clock, best: d, dist: d, tries: 0.0, retry_at: 0.0, yaw: None };
+            let chase = BandChase {
+                band: b.clone(),
+                pos: p,
+                gain_at: self.clock,
+                best: d,
+                dist: d,
+                tries: 0.0,
+                retry_at: 0.0,
+                yaw: None,
+            };
             self.chase.insert(id, chase);
         }
     }
@@ -489,7 +553,11 @@ pub fn said_spent_stale(id: &str, band_life: f64, raid_life: f64) -> bool {
 }
 
 /// `overworldLedgerHeard({ k: 'sp', ids })`: the cell's spent bands and raiders, spent here.
-pub fn ledger_heard_spent<B: Chasee, M: Clone, R: Chasee>(ids: &[String], bands: &mut BandBook<B, M>, raids: &mut RaidBook<R>) {
+pub fn ledger_heard_spent<B: Chasee, M: Clone, R: Chasee>(
+    ids: &[String],
+    bands: &mut BandBook<B, M>,
+    raids: &mut RaidBook<R>,
+) {
     for id in ids {
         if id.starts_with('b') {
             bands.heard_spent(id);
@@ -620,7 +688,17 @@ impl<R: Chasee> RaidBook<R> {
 
     /// `seaRaidHear(from, raw, hold, aged)`: a peer's raider word (`bandHear`'s, on my own map pixel).
     #[allow(clippy::too_many_arguments)]
-    pub fn hear(&mut self, from: &str, raw: &Value, hold: f64, aged: f64, perf_now: f64, pixel: (f64, f64), raid_ms: f64, my_id: &str) {
+    pub fn hear(
+        &mut self,
+        from: &str,
+        raw: &Value,
+        hold: f64,
+        aged: f64,
+        perf_now: f64,
+        pixel: (f64, f64),
+        raid_ms: f64,
+        my_id: &str,
+    ) {
         let life = (raid_ms / RAIDER_LIFE_MS).floor();
         for e in valid_raider_word(raw).as_array().into_iter().flatten() {
             let id = e[0].as_str().unwrap_or("");
@@ -650,9 +728,12 @@ impl<R: Chasee> RaidBook<R> {
 
     /// `seaRaidWord(frame, full)`: `bandWord`'s, as `sr`.
     pub fn word(&mut self, door: &dyn RaidDoor<R>, frame: Option<&mut Value>, full: bool) -> bool {
-        let held: Vec<(String, Native)> = self.held(door).into_iter().map(|(id, (x, z))| (id, Native { x, z })).collect();
+        let held: Vec<(String, Native)> =
+            self.held(door).into_iter().map(|(id, (x, z))| (id, Native { x, z })).collect();
         let spent = &self.spent_at;
-        word_on(frame, full, !held.is_empty(), !spent.is_empty(), &mut self.word_key, "sr", || raider_word_of(&held, spent))
+        word_on(frame, full, !held.is_empty(), !spent.is_empty(), &mut self.word_key, "sr", || {
+            raider_word_of(&held, spent)
+        })
     }
 
     /// `raidFrame(dt)`: at sea, a sail sighted under the view gives chase; each chase steps, is lost or comes
@@ -685,7 +766,10 @@ impl<R: Chasee> RaidBook<R> {
             let sight = raider_sight(door.night());
             for r in self.view(door) {
                 let id = r.chase_id().to_string();
-                if self.spent.contains(&id) || self.chase.contains_key(&id) || peer_chase(&mut self.peer, &id, door.perf_now()).is_some() {
+                if self.spent.contains(&id)
+                    || self.chase.contains_key(&id)
+                    || peer_chase(&mut self.peer, &id, door.perf_now()).is_some()
+                {
                     continue;
                 }
                 let (x, z) = r.chase_at();
@@ -702,7 +786,10 @@ impl<R: Chasee> RaidBook<R> {
             let contact = if up { RAIDER_CONTACT_M } else { RAIDER_CONTACT_PLAY_M };
             let quarry = Native { x: here.0, z: here.1 };
             let pos = Native { x: c.pos.0, z: c.pos.1 };
-            let step = raider_chase_step(pos, quarry, dt, scale, contact, self.clock, c.best, c.best_at, &mut |x, z| door.sea(x, z));
+            let step =
+                raider_chase_step(pos, quarry, dt, scale, contact, self.clock, c.best, c.best_at, &mut |x, z| {
+                    door.sea(x, z)
+                });
             let c = self.chase.get_mut(&id).expect("chase kept");
             c.pos = (step.pos.x, step.pos.z);
             c.best = step.best;

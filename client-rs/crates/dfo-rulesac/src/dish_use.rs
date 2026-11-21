@@ -97,7 +97,9 @@ pub fn dish_use(
     if let Some(effects) = effects {
         let laid = {
             let door: &dyn DishDoor = door;
-            cook::feed_effect(effects, d, hand, &|n, k| door.feast_entry(n, k), &mut |e, n, k, r| door.bundle(e, n, k, r))
+            cook::feed_effect(effects, d, hand, &|n, k| door.feast_entry(n, k), &mut |e, n, k, r| {
+                door.bundle(e, n, k, r)
+            })
         };
         if laid.is_empty() {
             lines.push(cook::dish_stands_line(Some(d)));
