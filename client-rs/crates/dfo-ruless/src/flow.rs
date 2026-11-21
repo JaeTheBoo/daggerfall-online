@@ -379,6 +379,8 @@ pub struct ChargenFlow<'a> {
     /// The race screen's back: the wizard is cancelled.
     pub cancelled: bool,
     pick_bar: Option<VerticalScrollBar>,
+    /// PCAAO's `fixedStrengthDamageModifier` (on by default): the damage label's formula is (STR-50)/10, not /5.
+    pub pcaao_fixed_strength: bool,
 }
 
 /// `freshCareer(career)`: a distinct copy (the JS re-reads the CFG; the arrays are copied).
@@ -481,6 +483,7 @@ impl<'a> ChargenFlow<'a> {
             sum_reflexes: 0,
             cancelled: false,
             pick_bar: None,
+            pcaao_fixed_strength: true,
         }
     }
 
@@ -592,7 +595,11 @@ impl<'a> ChargenFlow<'a> {
             .unwrap_or(f64::from(0x1000));
         let mult = dfo_sheet::special::spell_point_multiplier(bits);
         Some([
-            sign(dfo_sheet::derived::damage_modifier(s("strength"))),
+            sign(if self.pcaao_fixed_strength {
+                dfo_sheet::derived::pcaao_damage_modifier(s("strength"))
+            } else {
+                dfo_sheet::derived::damage_modifier(s("strength"))
+            }),
             dfo_js::num_str(dfo_sheet::derived::max_encumbrance(s("strength"))),
             dfo_js::num_str(dfo_sheet::derived::spell_points_for(s("intelligence"), mult)),
             dfo_js::num_str(dfo_sheet::derived::magic_resist(s("willpower"))),
@@ -1183,6 +1190,11 @@ impl<'a> ChargenFlow<'a> {
             let s = bar.scroll;
             self.set_pick_scroll(s);
         }
+    }
+
+    /// The picker's bar once a press or a hover has made it: its scroll and whether its thumb is dragged.
+    pub fn pick_bar_state(&self) -> Option<(i64, bool)> {
+        self.pick_bar.as_ref().map(|b| (b.scroll, b.dragging))
     }
 
     /// `releasePickBar()`.
