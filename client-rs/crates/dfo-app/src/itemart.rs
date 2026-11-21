@@ -15,7 +15,7 @@ use serde_json::json;
 pub type IconKey = (u16, u16, Option<(u8, DyeTarget)>);
 
 /// The item rules the law reads, as the client boots them.
-fn rules() -> &'static ItemRules {
+pub(crate) fn rules() -> &'static ItemRules {
     static RULES: OnceLock<ItemRules> = OnceLock::new();
     RULES.get_or_init(|| ItemRules::new(Rri::default()))
 }

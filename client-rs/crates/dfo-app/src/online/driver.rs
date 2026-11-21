@@ -471,19 +471,20 @@ impl Driver {
             fatigue: me.fatigue.num(),
             max_fatigue: dfo_sheet::stats::max_fatigue(&me),
         });
-        // shortcut: the sheet shows the name, race and book only; the rest of the save's sheet is not read yet
-        world.set_player(Some(dfo_intent::Player {
-            name: row.as_ref().map_or_else(String::new, |r| r.name.clone()),
-            race: summary["race"].as_str().unwrap_or("Breton").to_string(),
-            spells: self.book.iter().map(book_spell).collect(),
-            ..Default::default()
-        }));
-        // shortcut: no sheet is claimed (gsSheetOf), as the weapon in hand is not read off the save's items yet; the
-        // server then stands the seat on its own sheet. Claim it with the hand's template when the items are read.
+        let mut player = super::sheet::player_of(
+            save,
+            &me,
+            row.as_ref().map_or_else(String::new, |r| r.name.clone()),
+            summary["race"].as_str().unwrap_or("Breton").to_string(),
+            summary["gender"] == json!("female"),
+            summary["face"].as_u64().unwrap_or(0) as u8,
+        );
+        player.spells = self.book.iter().map(book_spell).collect();
+        world.set_player(Some(player));
         self.hello = HelloParts {
             stats: json!({ "speed": self.stats.speed, "running": self.stats.running, "swimming": self.stats.swimming,
                 "jump": jump_base(&me) }),
-            sheet: None,
+            sheet: super::sheet::gs_sheet_json(save, &me),
             vitals: VitalsHost::hello(),
             bt: build_tag(std::env::var("DFO_BUILD_TAG").ok()),
         };

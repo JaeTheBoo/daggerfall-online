@@ -8,6 +8,7 @@ pub mod driver;
 pub mod front;
 pub mod ground;
 pub mod save;
+pub mod sheet;
 
 #[cfg(test)]
 mod local_play;
