@@ -42,6 +42,14 @@ impl Lanes {
         self.lanes.values_mut().flat_map(|h| h.frame(t)).collect()
     }
 
+    /// The hub's last record of `lane`'s Hollow (the Bay's is lane 0), read-only: the notice board's Super dungeon
+    /// card.
+    // shortcut: read by the panels' notice card once it shows the Hollow (the pkg-panels track).
+    #[allow(dead_code)]
+    pub fn record(&self, lane: u32) -> Option<&Value> {
+        self.lanes.get(&lane)?.record()
+    }
+
     /// The event board's Super dungeon row (sdLanes.js `timers`): the Bay's Hollow (`rec`, `name`, `site`) and each
     /// province lane's beside it (`lane`, `province`, `mine` when `here` is the theatre I stand in).
     // shortcut: `name` and `site` are null, as no world scan stands the Hollows here (hollowOf); the board's row then
@@ -98,6 +106,8 @@ mod tests {
         assert_eq!(l.focus(Some(p)), 3);
         assert_eq!(l.focus(Some(5.0 * SD_LANE_SPAN + 1.0)), 0, "a lane with no host falls back to the Bay's");
         assert_eq!(l.focus(None), 0);
+        assert_eq!(l.record(3).map(|r| &r["ph"]), Some(&json!("found")));
+        assert!(l.record(0).is_none());
         let t = l.timers(Some(3));
         assert!(t["rec"].is_null(), "the Bay's Hollow unheard");
         assert_eq!(t["lanes"][0]["rec"]["ph"], "found");
