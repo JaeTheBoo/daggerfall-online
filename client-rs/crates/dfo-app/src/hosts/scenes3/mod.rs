@@ -310,17 +310,23 @@ impl Scenes3Hosts {
     /// The monument where its town stands (world.js `site(id)`).
     // shortcut: the Stewart slice (the Imperial City's) is not built in the app, so only LeFay's monument stands.
     /// The land workers' frame: the roads re-ordered about the player's pixel `at` and their worker pumped; a road
-    /// layer that landed sweeps the built pixels `held` it reaches (tamrielSweepsHost.js `arenaRoadsLanded`). Answers
-    /// the pixels to build again.
+    /// layer that landed sweeps the built pixels `held` it reaches (tamrielSweepsHost.js `arenaRoadsLanded`), and the
+    /// landform sites' table refreshed (landformSitesHost.js `refresh`). Answers the pixels to build again.
+    // shortcut: the ground keeps its in-flight pixel and owed list to itself; a pixel in flight as a site moves is not
+    // asked again once it publishes (the door passes over owed ones). Hand them in when the ground answers them.
     pub fn land_step(&mut self, at: Option<(i32, i32)>, held: impl Iterator<Item = (i32, i32)>) -> sweeps::Sweep {
         self.roads.frame(at);
+        let held: Vec<[i32; 2]> = held.map(|(x, y)| [x, y]).collect();
+        let sites = self.landform_sites.refresh(self.ports.sites.take(), &held, &[], |_| false);
+        let mut sweep = sweeps::Sweep { far: sites.again, ..sweeps::Sweep::default() };
         if self.roads.pump().is_empty() {
-            return sweeps::Sweep::default();
+            return sweep;
         }
         let built: Vec<_> =
-            held.map(|(px, py)| dfo_hosts::land::sweeps::BuiltPixel { px, py, ..Default::default() }).collect();
+            held.iter().map(|&[px, py]| dfo_hosts::land::sweeps::BuiltPixel { px, py, ..Default::default() }).collect();
         let layer = &self.roads.layer;
-        self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false)
+        sweep.far.extend(self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false).far);
+        sweep
     }
 
     /// tamrielSweepsHost.js `sweepCapitalPixels`' skyline and prebuild sweeps, outdoors on the stream's ground, and
@@ -329,7 +335,7 @@ impl Scenes3Hosts {
         let g = f.loaded.and_then(|l| l.ground.as_ref()).filter(|_| f.outside);
         let eye = f.eye.map(|v| v as f32);
         let current = g.map(|g| g.pixel_at(eye)).map(|(x, y)| [x, y]);
-        self.ports.step(current.map(|[x, y]| (x, y)));
+        self.ports.step(current.map(|[x, y]| (x, y)), self.arena2.as_deref());
         self.capital_centre = self.ports.capital_centre(0);
         let at = skyline::SkylineIn { current, centre: self.capital_centre, ring: self.far_ring.as_ref() };
         let built = |x, y| g.is_some_and(|g| g.built((x, y)).is_some());
