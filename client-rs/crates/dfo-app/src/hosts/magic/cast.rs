@@ -5,6 +5,7 @@
 
 use dfo_net::gs_hosts::magic::{Cast, CastCtx, MagicEvent, Spell, Token, SPELL_REFUSED_TEXT};
 use dfo_net::gs_hosts::{HostEvent, Mode, RoomAt};
+use dfo_sysa::mysticism::SILENCED_TEXT;
 use serde_json::Value;
 
 use crate::hosts::combat::gs::GsHostsHere;
@@ -49,14 +50,12 @@ impl CastDoor {
     }
 }
 
-/// What the magic host told the game this frame, as HUD lines: a refused cast's.
-// shortcut: the JS says the silence's own line when the player holds one; the client's view carries no silence yet,
-// so a refusal always reads SPELL_REFUSED_TEXT.
-pub fn told_lines(told: &[HostEvent]) -> Vec<String> {
-    told.iter()
-        .filter(|e| matches!(e, HostEvent::Magic(MagicEvent::Refused)))
-        .map(|_| SPELL_REFUSED_TEXT.to_string())
-        .collect()
+/// What the magic host told the game this frame, as HUD lines: a refused cast's, which says the silence when the
+/// player holds one (gsMagicHost.js told: `silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT`).
+// shortcut: `silenced` is MagicFeed's, which the online driver does not fill yet (the wire carries no activeEffects).
+pub fn told_lines(told: &[HostEvent], silenced: bool) -> Vec<String> {
+    let line = if silenced { SILENCED_TEXT } else { SPELL_REFUSED_TEXT };
+    told.iter().filter(|e| matches!(e, HostEvent::Magic(MagicEvent::Refused))).map(|_| line.to_string()).collect()
 }
 
 #[cfg(test)]
@@ -76,6 +75,7 @@ mod tests {
     #[test]
     fn a_refusal_reads_the_fizzle_line() {
         let told = [HostEvent::Magic(MagicEvent::Refused), HostEvent::Magic(MagicEvent::CastsOff)];
-        assert_eq!(told_lines(&told), vec![SPELL_REFUSED_TEXT.to_string()]);
+        assert_eq!(told_lines(&told, false), vec![SPELL_REFUSED_TEXT.to_string()]);
+        assert_eq!(told_lines(&told, true), vec![SILENCED_TEXT.to_string()]);
     }
 }

@@ -32,6 +32,8 @@ pub struct MagicFeed {
     /// The room's frame a cell's or a building's cast is told in (the online driver's); None in a dungeon.
     pub frame: Option<crate::online::CastFrame>,
     pub aura: aura::AuraFeed,
+    /// The player holds a silence (mysticism.js silenceBlocksCast), so a refused cast says it.
+    pub silenced: bool,
 }
 
 /// What a frame of the magic hosts asks of the game.
@@ -66,8 +68,8 @@ pub struct LitCandle {
 
 /// A book record's Light effect on the caster, as its duration in rounds (src/systems/effects.js rollDuration); None
 /// when the spell lights nothing (no Light effect, or not cast on the caster: DFU's StartLight is the player's only).
-// shortcut: the caster's level is taken as 1 (the online sheet carries no level yet); read it when the sheet does.
-pub fn light_rounds(record: &Value) -> Option<f64> {
+/// `level` is the caster's level (src/systems/effects.js rollDuration).
+pub fn light_rounds(record: &Value, level: f64) -> Option<f64> {
     if record["rangeType"].as_u64() != Some(0) {
         return None;
     }
@@ -78,7 +80,7 @@ pub fn light_rounds(record: &Value) -> Option<f64> {
         .iter()
         .find(|e| byte(&e["type"]) == Some(15) && byte(&e["subType"]) == Some(255))?;
     let n = |k: &str| e[k].as_f64().unwrap_or(0.0);
-    let mult = (1.0 / n("durationPerLevel").max(1.0)).floor().max(1.0);
+    let mult = (level / n("durationPerLevel").max(1.0)).floor().max(1.0);
     Some(n("durationBase") + n("durationMod") * mult)
 }
 
@@ -145,13 +147,14 @@ impl MagicHosts {
             }
             self.cast.send(i, eye, dir, mode, self.feed.frame, &self.feed.book, gs);
             // the page lights its own candle at the release (hostMagic.js), as the JS applies the cast to itself
-            if let Some(rounds) = self.feed.book.get(i).and_then(light_rounds) {
+            let level = player.map_or(1.0, |p| f64::from(p.level.max(1)));
+            if let Some(rounds) = self.feed.book.get(i).and_then(|r| light_rounds(r, level)) {
                 let wobble = self.candle.take().unwrap_or_default().wobble;
                 self.candle = Some(LitCandle { until_ms: now_ms + rounds * ROUND_MS, wobble });
             }
         }
         self.flights.step(dt, ground);
-        let told = cast::told_lines(&gs.told.events);
+        let told = cast::told_lines(&gs.told.events, self.feed.silenced);
         // a refused cast lands nothing, its candle included
         if !told.is_empty() {
             self.candle = None;
@@ -218,12 +221,13 @@ mod tests {
         use serde_json::json;
         let light = json!({"rangeType": 0, "effects": [{"type": 15, "subType": 255, "durationBase": 3,
             "durationMod": 2, "durationPerLevel": 4}]});
-        assert_eq!(light_rounds(&light), Some(5.0), "level 1: the per-level multiplier clamps at 1");
-        assert_eq!(light_rounds(&json!({"rangeType": 2, "effects": light["effects"]})), None, "not on the caster");
+        assert_eq!(light_rounds(&light, 1.0), Some(5.0), "level 1: the per-level multiplier clamps at 1");
+        assert_eq!(light_rounds(&light, 9.0), Some(7.0), "level 9: floor(9 / 4) = 2 steps");
+        assert_eq!(light_rounds(&json!({"rangeType": 2, "effects": light["effects"]}), 1.0), None, "not on the caster");
         let std = json!({"rangeType": 0, "effects": [{"type": 15, "subType": -1, "durationBase": 1, "durationMod": 1,
             "durationPerLevel": 1}]});
-        assert_eq!(light_rounds(&std), Some(2.0), "SPELLS.STD's signed byte");
-        assert_eq!(light_rounds(&json!({"rangeType": 0, "effects": [{"type": 8, "subType": 255}]})), None);
+        assert_eq!(light_rounds(&std, 1.0), Some(2.0), "SPELLS.STD's signed byte");
+        assert_eq!(light_rounds(&json!({"rangeType": 0, "effects": [{"type": 8, "subType": 255}]}), 1.0), None);
         let mut h = MagicHosts::default();
         h.feed.book = vec![light];
         let mut gs = GsHostsHere::new(None, false);
