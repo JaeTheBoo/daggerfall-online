@@ -170,7 +170,10 @@ impl Hosts {
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
         let first = scene.meshes.len();
         scene.meshes.extend(self.poi.meshes().cloned());
-        self.no_cast = (self.poi.casts().enumerate()).filter(|&(_, c)| !c).map(|(k, _)| first + k).collect();
+        self.no_cast = (self.poi.meshes_casting().map(|(_, c)| c).enumerate())
+            .filter(|&(_, c)| !c)
+            .map(|(k, _)| first + k)
+            .collect();
         scene.meshes.extend(self.landmarks.meshes().cloned());
         scene.billboards.extend(self.gather.billboards().cloned());
         textures.extend(self.ocean_holes.textures());
