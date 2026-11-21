@@ -33,6 +33,11 @@ fn may(rank: i64, power: &str, powers: &Value) -> bool {
     rank == GUILD_RANK_MASTER || powers[power].as_array().is_some_and(|r| r.iter().any(|x| x.as_i64() == Some(rank)))
 }
 
+/// JS truthiness of a view field: present, not null, false, 0 or "".
+fn truthy(v: &Value) -> bool {
+    !(v.is_null() || *v == Value::Bool(false) || v.as_f64() == Some(0.0) || v.as_str() == Some(""))
+}
+
 /// The Player's guild from the `mine` answer: None for a character in none (`guild: null`) or a refused read.
 pub fn guild_of_mine(answer: &Value) -> Option<Guild> {
     if answer.get("ok") != Some(&Value::Bool(true)) {
@@ -60,6 +65,14 @@ pub fn guild_of_mine(answer: &Value) -> Option<Guild> {
         })
         .collect();
     let master = may(rank, "renameRanks", powers_v);
+    // guildLogoPage.js guildLogoNodes: the approved logo, a review under way, and whether this rank sends one
+    // (socialPanel.js `guildMay(me, 'logo', v.powers)`; the guildmaster's alone while the table says `[0]`)
+    let logo = dfo_ui_cards::guild::logo_view(&dfo_ui_cards::guild::LogoFacts {
+        approved: truthy(&v["logo"]),
+        under_review: truthy(&v["logoReview"]),
+        may: may(rank, "logo", powers_v),
+        master_only: powers_v.get("logo").is_none_or(|l| *l == serde_json::json!([0])),
+    });
     Some(Guild {
         name: v["name"].as_str().unwrap_or_default().to_string(),
         marks: v["treasury"].as_i64().unwrap_or(0),
@@ -77,6 +90,10 @@ pub fn guild_of_mine(answer: &Value) -> Option<Guild> {
             .filter_map(|q| q["name"].as_str().map(str::to_string))
             .collect(),
         can_answer: may(rank, "invite", powers_v),
+        logo_state: logo.state,
+        logo_send: logo.can_send,
+        logo_withdraw: logo.can_withdraw,
+        logo_take_down: logo.can_take_down,
         ..Guild::default()
     })
 }
@@ -104,5 +121,12 @@ mod tests {
         // none, or a refusal: no guild
         assert!(guild_of_mine(&json!({ "ok": true, "data": { "guild": null } })).is_none());
         assert!(guild_of_mine(&json!({ "ok": false })).is_none());
+        // the logo card: the guildmaster may send one; a review under way may be withdrawn
+        assert!(g.logo_send && !g.logo_withdraw && !g.logo_take_down);
+        assert!(g.logo_state.starts_with("A square picture"));
+        let a = json!({ "ok": true, "data": { "guild": { "name": "H", "rank": 2, "logo": "k1", "logoReview": { "at": 1 } } } });
+        let g = guild_of_mine(&a).unwrap();
+        assert!(g.logo_state.starts_with("Approved.") && g.logo_state.contains("under review"));
+        assert!(!g.logo_send && !g.logo_withdraw && !g.logo_take_down);
     }
 }
