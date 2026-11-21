@@ -519,6 +519,7 @@ impl Driver {
             Done::Joined(v) => match Self::refusal(&v) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
+                    world.realm_joined(&v["data"]);
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
@@ -1082,6 +1083,10 @@ impl Driver {
             (a.get(0).and_then(Value::as_str).unwrap_or("").to_string(), a.get(1).cloned().unwrap_or(Value::Null))
         };
         match send {
+            // hosts3-sends: a Delve act from the dungeon's page
+            "send_delve" => {
+                r.send_delve(arg, now);
+            }
             "send_social" => {
                 r.send_social(arg, now);
             }

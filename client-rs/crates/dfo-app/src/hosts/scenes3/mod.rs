@@ -10,6 +10,7 @@
 // this allow once those land.
 #![allow(dead_code)]
 
+pub mod answers;
 pub mod aurum;
 pub mod automap_toggle;
 pub mod caravan;

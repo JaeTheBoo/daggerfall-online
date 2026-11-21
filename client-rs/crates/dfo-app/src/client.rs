@@ -604,12 +604,23 @@ impl Client {
         let wall_ms =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         // hosts3-dungeon: the court's state while its floor is shown (his host's words), and the breach's circle
-        // shortcut: the wall clock stands for the relay's (NetWorld keeps its offset private); read it once it is public.
         let court = self.world.scene.gate.is_some().then(|| self.source.as_any_mut());
         self.dungeon.court = court
             .and_then(|o| o.downcast_mut::<crate::online::OnlineWorld>())
-            .map(|o| (o.world.gate.state().clone(), wall_ms));
-        self.dungeon.step_eg(self.world.scene.elite.as_ref());
+            .map(|o| (o.world.gate.state().clone(), o.world.relay_now(wall_ms)));
+        // hosts3-gaps2: the breach's door words, and the relay's words the scene hosts hear (Delve, Hollow, realm, party)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let open = |h| online.as_ref().is_some_and(|o| o.world.scene.eg_gate_open(h));
+        self.dungeon.step_eg(self.world.scene.elite.as_ref(), open);
+        if let Some(o) = online {
+            let (words, party) = (std::mem::take(&mut o.world.host_words), &o.world.social.picture);
+            let h = crate::hosts::dungeon::heard::Hearers {
+                dungeon: &mut self.dungeon,
+                sd: &mut self.sd,
+                quest: &mut self.quest,
+            };
+            crate::hosts::dungeon::heard::route(words, h, &|a| party.in_my_party(a), wall_ms);
+        }
         // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
@@ -678,6 +689,24 @@ impl Client {
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
         self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
+        // hosts3-sends: the service's answers to the scene hosts' asks, each to the host that asked; online, the Delve's
+        // plan word and the questlines' claims due are sent
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let (answers, signed) =
+            online.map_or((Vec::new(), None), |o| (o.world.take_host_answers(), Some(o.world.signed_in)));
+        for (route, body, a) in answers {
+            if route == "accountQuestlines.claim" {
+                host_out.says.extend(self.quest.claim_answered(&body, &a, wall_ms, self.source.player()));
+            } else {
+                self.scenes3.answered(route, &body, &a, wall_ms, &mut host_out);
+            }
+        }
+        if let Some(signed) = signed {
+            if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
+                host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+            }
+            self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
+        }
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -884,6 +913,17 @@ impl Client {
             }
         }
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
+        // hosts3-sends: the corpse window's presses over a dungeon layout body (`corpse:N`) go to the room's claims
+        let free = self.windows.corpse.window.open.is_none();
+        let mut claims = Vec::new();
+        for i in &frame_intents {
+            if let dfo_intent::Intent::Ui(a) = i {
+                if a.screen == crate::hosts::windows::corpse::SCREEN {
+                    self.dungeon.room.door(a, free, &mut claims);
+                }
+            }
+        }
+        claims.into_iter().for_each(|i| self.input.push(i));
         // pkg-dungeon: the corpse window's Activate and presses, as intents for the held bodies' claims and peeks
         {
             let e = self.source.view().pose.eye.map(f64::from);

@@ -132,6 +132,14 @@ impl WildEscrowHost {
         }
     }
 
+    /// A collect's answer by the receipt it was asked with (the ask names the receipt, the queue its drop key).
+    pub fn collected_receipt(&mut self, receipt: &str, a: &Answer, line: Option<String>, now: f64, out: &mut HostOut) {
+        let r = self.collects.iter().find(|(_, c)| c.receipt == receipt).map(|(r, _)| r.clone());
+        if let Some(r) = r {
+            self.collected(&r, a, line, now, out);
+        }
+    }
+
     /// A collect's answer; `line` the line the item makes (policy or last gold, letter or the piece), from the
     /// answer's item.
     pub fn collected(&mut self, r: &str, a: &Answer, line: Option<String>, now: f64, out: &mut HostOut) {
