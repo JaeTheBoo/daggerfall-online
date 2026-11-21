@@ -1,7 +1,8 @@
 //! The local play run: the whole client, headless, against local copies of the account service, the relay and the
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
-//! enters, walks ten seconds, goes through a town door and back out, casts one spell, gathers one thing and skins one
-//! body, and writes each step's outcome and a frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
+//! enters, walks ten seconds, goes through a town door and back out, casts one spell, gathers one thing, skins one
+//! body and casts the net once, and writes each step's outcome and a frame after each step. It runs only when
+//! DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -14,6 +15,7 @@ use dfo_net::wire_io::{SockEvent, Wire};
 use dfo_render::Gpu;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
+use dfo_travel::forage_loot::ft;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 
@@ -22,6 +24,7 @@ use super::front::{Front, Key, Stage};
 use super::OnlineWorld;
 use crate::client::Client;
 use crate::hosts::gather::feed::{BookRows, Kind, Node};
+use crate::hosts::gather::fish::{Angler, Casts};
 use crate::hosts::gather::hunt::Bodies;
 use crate::hosts::gather::{GatherFrame, GatherHosts, GatherInput};
 use crate::hosts::interior::Walked;
@@ -291,6 +294,32 @@ fn local_play() {
     let said = json!({"foe": foe, "node": body.map(|n| n.key), "asked": asked, "reply": reply});
     all &= r.step("hunt", ok, said);
 
+    // 8. fish: the net's cast stands at the player's pixel on its streamed ground (the town has no water to swim in,
+    // so the swimming body is said here), the net's act is played there under Gentle acts, and the haul's harvest
+    // goes to the service and comes back answered
+    let here = r.c.source.view().place.as_ref().and_then(Place::pixel);
+    let ground = here.and_then(|p| r.c.gather_stood().into_iter().find(|s| (s.x, s.y) == p));
+    let feet = r.feet();
+    let now_ms = super::driver_wall_s() * 1000.0;
+    let cast = ground.as_ref().and_then(|s| {
+        let a = Angler {
+            pixel: (s.x, s.y),
+            climate: s.climate,
+            region: s.region,
+            in_water: true,
+            eye: [feet[0], feet[1] + 1.6, feet[2]],
+            fwd: [0.0, 0.0, 1.0],
+        };
+        Casts::default().node(&a, &[ft::FISHING_NET], now_ms, |_| false, super::prof::dice)
+    });
+    r.online().driver.last_harvest = None;
+    let asked = cast.as_ref().is_some_and(|n| gather(&mut r, n, true));
+    let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
+    let reply = r.online().driver.last_harvest.clone();
+    let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true) && v["data"]["kind"] == json!("fish"));
+    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply});
+    all &= r.step("fish", ok, said);
+
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
     assert!(all, "a step failed: {}", report.display());
@@ -322,7 +351,7 @@ fn write_report(path: &Path, r: &Run) {
 /// The gathering host's act at node `n`, played from a stance a metre and a half off it with the eye on its aim
 /// point: E pressed, then held until the act asks its harvest, which goes up through the client's input. Whether it
 /// asked one.
-/// `gentle` plays it under the Gentle acts setting (the knife's line held, not drawn).
+/// `gentle` plays it under the Gentle acts setting (the knife's line held, not drawn; the net's tug taken by itself).
 fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
     let aim = [n.at[0], n.at[1] + n.lift, n.at[2]];
     let eye = [aim[0], n.at[1] + 1.6, aim[2] - 1.5];
@@ -339,7 +368,8 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
         gentle,
     };
     let mut intents = Vec::new();
-    for i in 0..600 {
+    // a net's wait runs to half a minute of the act's own clock
+    for i in 0..2400 {
         let wall_ms = super::driver_wall_s() * 1000.0;
         let f =
             GatherFrame { dt: 0.05, now_ms: wall_ms, wall_ms, eye, fwd, feet: eye, live: true, ..Default::default() };
