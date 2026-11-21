@@ -205,7 +205,7 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     // a house (18) at three in the morning: shut
     let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
     h.doors = Some(vec![WayDoor { building: Some(shop), ..way(DoorType::Building) }]);
-    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true };
+    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true, steal: false };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
     assert!(h.pending.is_none());
@@ -216,6 +216,17 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     assert_eq!(out.says[0], dfo_sysa::building_locks::LOCKED_EXTERIOR_DOOR_TEXT);
     assert_eq!(out.says.len(), 2);
     assert_eq!(out.cues.len(), 1, "the bash sounds");
+    // in Steal mode the shut door asks the lockpick, and the window's word that it opened walks in
+    h.world.steal = true;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
+    let (lock, key) = h.pick.take().expect("the lockpick asked");
+    assert_eq!(lock, 5.0);
+    assert!(key.starts_with("front:7:"), "{key}");
+    let opened = crate::hosts::windows::ask("lockpick", "opened", &[&key, "frontDoor"]);
+    assert_eq!(h.take_door(vec![opened.clone()], Some(&street), eye, fwd), vec![opened]);
+    assert!(matches!(h.pending, Some(Step { how: Way::Room { .. }, .. })), "picked: in");
+    h.pending = None;
+    h.world.steal = false;
     // at noon it stands open: the press walks in, and a swing at an open door walks in too
     h.world.minute = 720;
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);

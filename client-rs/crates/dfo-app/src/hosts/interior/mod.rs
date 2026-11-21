@@ -48,6 +48,8 @@ pub struct DoorWorld {
     pub level: f64,
     pub lockpick: f64,
     pub online: bool,
+    /// The interaction mode is Steal.
+    pub steal: bool,
 }
 
 /// The room's treasure piles as the host's dropped-loot pool holds them: key, place, the stock's source.
@@ -149,6 +151,10 @@ pub struct InteriorHosts {
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
+    /// A locked street door met in Steal mode: the lockpick's ask (lock, key), taken by the client for lockpickHost
+    /// frontDoor; and the door it stands for, entered once the window says the lock opened.
+    pub pick: Option<(f64, String)>,
+    picking: Option<(String, usize)>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -210,6 +216,7 @@ impl InteriorHosts {
         (self.shown, self.doors, self.shift) = (shown.cloned(), None, [0.0; 3]);
         self.entry = loaded.entry.eye.map(f64::from);
         self.piles.0.clear();
+        (self.pick, self.picking) = (None, None);
         // the room left: each person's host is destroyed, unstood with the room
         self.people.iter_mut().for_each(|(_, h)| _ = h.destroy(true));
         (self.people, self.action_doors, self.building) = (Vec::new(), Vec::new(), None);
@@ -292,6 +299,15 @@ impl InteriorHosts {
         eye: [f32; 3],
         dir: [f32; 3],
     ) -> Vec<Intent> {
+        if let Some(i) = self.lock_opened(&intents) {
+            // the press comes back `picked`: past the lock, on to the door (the gates already answered)
+            let ways = self.doors_here();
+            if let Some(how) = self.way_through(&ways, i, eye.map(f64::from)) {
+                let to = Place::Interior { block: ways[i].block.clone(), record: ways[i].record };
+                self.pending = Some(Step { to, from: source.cloned(), how });
+            }
+            return intents;
+        }
         let press = intents.iter().position(|i| *i == Intent::Activate);
         let swing = intents.iter().position(|i| *i == Intent::Attack);
         let Some(at) = press.or(swing) else { return intents };
@@ -330,7 +346,15 @@ impl InteriorHosts {
                 }
                 // shortcut: the lockpick host is not stood by the client and it reads no Steal mode, so no press
                 // reaches the pick; stand lockpickHost.frontDoor here once it does.
-                DoorGate::Pick | DoorGate::Pass => return intents,
+                DoorGate::Pick => {
+                    let key = front_key(&ways[i]);
+                    let lock =
+                        ways[i].building.map_or(0.0, |b| dfo_sysa::building_locks::building_lock_value(b.quality));
+                    (self.pick, self.picking) = (Some((lock, key.clone())), Some((key, i)));
+                    intents.remove(at);
+                    return intents;
+                }
+                DoorGate::Pass => return intents,
                 DoorGate::Bash { .. } | DoorGate::Dungeon | DoorGate::Enter => {}
             }
         } else if is_bash {
@@ -415,6 +439,21 @@ impl InteriorHosts {
         Some(true)
     }
 
+    /// The lockpick window's word that the lock asked for at a street door opened (lockpickHost's frontDoor tail): the
+    /// door it stands for.
+    fn lock_opened(&mut self, intents: &[Intent]) -> Option<usize> {
+        let (key, i) = self.picking.as_ref()?;
+        let opened = intents.iter().any(|it| {
+            matches!(it, Intent::Ui(a) if a.screen == "lockpick" && a.verb == "opened"
+                && a.args.first() == Some(key) && a.args.get(1).map(String::as_str) == Some("frontDoor"))
+        });
+        let i = *i;
+        opened.then(|| {
+            self.picking = None;
+            i
+        })
+    }
+
     /// worldModes.js activateStaticDoor's gates for the street door `w`; a bash on a shut door is rolled here offline
     /// (doorBash.js bashRolled), and online is the seat's (a shut door does not give).
     fn gate(&mut self, w: &WayDoor, is_bash: bool) -> DoorGate {
@@ -443,8 +482,7 @@ impl InteriorHosts {
             duel: false,
             building: w.building.is_some(),
             opened,
-            // shortcut: the client has no interaction mode; Steal is never worn
-            steal: false,
+            steal: world.steal,
             locked_lines: [locks::LOCKED_EXTERIOR_DOOR_TEXT.into(), look],
         };
         let gate = static_door_gate(&press, &mut self.cues);
@@ -547,6 +585,12 @@ impl InteriorHosts {
         self.ground.step(f);
         self.marks.step(f);
     }
+}
+
+/// The front door's lock key (`front:<town>:<building key>`).
+fn front_key(w: &WayDoor) -> String {
+    let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
+    format!("front:{}:{key}", w.map_id)
 }
 
 /// A fresh draw in [0, 1) for an offline bash.
