@@ -12,6 +12,9 @@ The window rows' flag-backs, second batch: the rule halves the window rows' trac
 | `mentor` | src/systems/mentorMode.js `groupReferenceLevel`, `mentorEngages`, `mentorTargetLevel`, `mentorWorldLevel`, `mentorProfile`, `refreshMentor`, `pupilMentorLevel`, `refreshPupil`, `createMentorPresence` | `b_mentor` |
 | `foe_traits` | src/scenes/foeTraitsHost.js `traitWire`, `traitWireKey`, `readTraitWire` (over src/systems/eliteFoes.js `promoteEliteFoe` and src/systems/bossTraits.js `giveBossTraits`), `traitsAuthority`, `hostLordTraits`, `strikeTraits`, `traitsFrame` | `c_traits` |
 | `legacy` | src/scenes/legacyHost.js `createLegacyHost`: `onDeath`, `writeDeath`, `decideDeath`, `raisable`, `raise`, `raised`, `askRaise`, `raiseAnswered`, `takeBack`, `giveTollBack`, `pageGone`, `entomb`, `deathOutcome`, `willRise`, `succeed`, `play`, `takeBorn`, `placeHere`, `onBorn`, `payEstateOf`, `tick` (with `takeDeeds`, `remainsStep`, `layToRest`, `weddingStep`, `weddingNow`, `childrenStep`), `mantleRefusal`, `passMantle`, `topicRows`, `answerTopic`, `answerDeed`; src/characters/nameHelper.js's banks for a birth (`DfNameBanks`) | `e_legacy` (`e_legacy.json`, `f_kin.json`), `g_rest` |
+| `book_lines` | src/ui/bookReader.js `layoutLocalizedBookLines`, `parseBookColor`, `parseBookScale`; src/formats/textRsc.js `markupTokens` | `h_gaps` |
+| `work_words` | src/ui/workTab.js `paidText`, `writWalledText` | `h_gaps` |
+| `marks_lines` | src/net/marksBook.js `createMarksBook`'s `set`, `strikeLine`, `findLine` (and `MARKS_TEXT.cappedStar`) | `h_gaps` |
 | `town_book` | src/net/townEconBook.js `createTownEconBook`: `refresh`, `shareOf`, `regionalOf`, `stopped`, `heard`, `keepWatch`, `watchHeldCount`, `seaDeal`, `claim`, `witness` | `d_townbook` |
 
 ## Each JS file's end
@@ -54,6 +57,51 @@ DONE
 - wildBands.js (the inbox's "Next"): NOT REACHED. No such file is in the source (src/, server/, any branch's history).
   `wildBands` is a name in src/scenes/world.js (`const wildBands = createWildAlert()`), over
   src/systems/wild/wildAlert.js, which is PORTED ELSEWHERE (dfo-arena `wild::alert`).
+
+## The audit's rule gaps (parity-20261121d)
+
+DONE here
+- src/scenes/legacyHost.js `takeDeeds`, `remainsStep`, `layToRest`, `weddingStep`, `passMantle` (`legacy`, `g_rest`).
+- src/ui/bookReader.js `layoutLocalizedBookLines` and src/formats/textRsc.js `markupTokens` (`book_lines`).
+- src/ui/workTab.js `paidText`, `writWalledText` (`work_words`). The cards (`guildWritCard`, `contractCard`,
+  `commissionCard`, `budgetLine`) are DRAWING; `writLeftText`, `seatWritPlace` are PORTED ELSEWHERE (dfo-scenerules
+  `ui::top::work_tab`), `commissionPieceText` too (dfo-rulese `scenes::work`).
+- src/net/marksBook.js `strikeLine`, `findLine` (`marks_lines`); the words are PORTED ELSEWHERE (dfo-netrest
+  `side::marks_book`).
+
+PORTED ELSEWHERE
+- src/systems/bulletinBoard.js `bulletinBoardRows`: dfo-sysa `bulletin_board::bulletin_board_rows`.
+- `lockedPiecesOf` (src/systems/item/itemIds.js): dfo-rulesc `systems::item::item_ids::locked_pieces_of`.
+  `setRealmLocked` (src/systems/item/itemBound.js) is a module setter; the Rust hands the locked keys in instead
+  (dfo-rulesc `systems::item::marks` `Binds.realm_locked`, dfo-economy `trade_modes::is_realm_locked`).
+- src/systems/lockpick/lockpickSounds.js `createLockEar`: dfo-audio `ears::LockEar` (the cue; playing it is I/O).
+- src/world/actionSystem.js `lockpicked`: dfo-trades `lockpick::host::lockpicked` (its caller opens the door).
+- `mintMarketPiece`, `asMinted` (src/systems/smithItems.js): dfo-rulesd `systems::smith_mint`.
+- src/systems/naval/tradeGoods.js `mintGood`: dfo-sea `cargo::mint_good`.
+- src/systems/smithItems.js `craftedText`: dfo-rulesd `systems::smith_items::crafted_text`.
+- src/net/chainLaw.js (all eleven exports): dfo-rulesc `net::chain_law`.
+- src/ui/craftXpWords.js `craftXpText`: dfo-scenerules `ui::top::craft_xp_words::craft_xp_text`.
+- src/systems/cookItems.js `shareFeastWith`: dfo-sysa `cook_items::share_feast_with`.
+- src/scenes/stationFeeHost.js `createStationFees`: the press's routing and words are dfo-app
+  `hosts::windows::station_fee`; the fee and refund requests are WIRING.
+- src/ui/bankWindow.js `sellMarks`: its press and commit are dfo-scenerules `ui::top::bank_window`; the sale's
+  request is WIRING.
+
+WIRING / DRAWING
+- src/systems/foraging/foragingInstall.js `wearForagingTool`: WIRING - a guard over the item system's `wear`
+  (item condition and breaking), which is not a foraging rule.
+- src/systems/hunt/trophies.js `trophyDoor`: WIRING - a closure over `giveTrophySaved` (the save's door);
+  `mintTrophy` is PORTED ELSEWHERE (dfo-trades `hunt::trophies`).
+- src/scenes/wagon/wagonWardenShow.js `createWardenShows`: DRAWING (the thrown wagon's flight and tumble).
+- src/ui/revenantStarsWindow.js's sky descriptor: DRAWING (dfo-ui-desk `sky::SkyState` is its shape); the `rvn*`
+  words are PORTED ELSEWHERE (dfo-scenerules `ui::top::revenant_stars_window`).
+
+NOT REACHED (left for the next batch)
+- src/net/motherlodeBook.js `heard`, `refused`: methods of `createMotherlodeBook`'s whole state machine (its reads,
+  `settle`'s warnings and the turn's clock); they need the book ported with them.
+- src/systems/tradePack.js `createMarketGoods` (a 69-line stateful factory over the vendor's stock).
+- src/ui/collections/wardrobeCatalogue.js `WARDROBE` (a 400-line table), `wardrobeAvail`, `wardrobeHeld`,
+  `questlineOf`.
 
 ## CLIENT-DECIDES
 

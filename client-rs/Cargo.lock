@@ -1192,6 +1192,7 @@ dependencies = [
 name = "dfo-rulesp"
 version = "0.1.0"
 dependencies = [
+ "dfo-economy",
  "dfo-events",
  "dfo-items",
  "dfo-js",
