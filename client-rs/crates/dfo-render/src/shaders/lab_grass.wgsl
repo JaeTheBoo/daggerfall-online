@@ -30,6 +30,10 @@ struct Frame {
     indirect_color: vec4<f32>,
     points: array<vec4<f32>, 48>,
     point_colors: array<vec4<f32>, 48>,
+    art_mode: vec4<f32>,     // x the ladder pick's switch (0 the meadow's own), y its steps, z its last variant
+    art_var: array<vec4<f32>, 8>,   // the set's variants: scale, stiffness, sway
+    art_box: array<vec4<f32>, 8>,   // their sprites' boxes: u0, u1, v0, v1
+    art_pick: array<vec4<f32>, 8>,  // the ladder's steps: variant, poor share, lush share
 };
 
 struct Slot {
@@ -120,36 +124,40 @@ fn vs_main(v: VsIn) -> VsOut {
     var m_dir = vec2<f32>(1.0, 0.0);
     var m_lean = vec2<f32>(0.0);
     if (art) {
-        // MEADOW_VARIANTS' scale, stiffness and sway; MEADOW_BOXES (u0, u1, v0, v1)
-        var scales = array<f32, 5>(1.3333333333333333, 1.3333333333333333, 1.3333333333333333, 1.3333333333333333, 2.25);
-        var stiffs = array<f32, 5>(1.0, 1.0, 1.0, 1.0, 0.3);
-        var sways = array<f32, 5>(1.0, 1.0, 1.0, 1.0, 0.6);
-        var boxes = array<vec4<f32>, 5>(
-            vec4<f32>(0.09375, 0.90625, 0.0, 0.75),
-            vec4<f32>(0.09375, 0.90625, 0.0, 0.5625),
-            vec4<f32>(0.03125, 0.96875, 0.0, 0.65625),
-            vec4<f32>(0.03125, 0.96875, 0.0, 0.65625),
-            vec4<f32>(0.03125, 0.984375, 0.0, 0.8125),
-        );
         let lush = smoothstep(0.3, 0.7, inst2.z);
-        let mb = mix(0.008, 0.02, lush);
-        let mf = mix(0.01, 0.14, lush);
-        let md = mix(0.24, 0.02, lush);
         let mr = v.pb.w;
-        if (mr < mb) {
-            m_var = 4.0;
-        } else if (mr < mb + mf) {
-            m_var = 2.0;
-        } else if (mr < mb + mf + md) {
-            m_var = 3.0;
-        } else if ((mr - mb - mf - md) / (1.0 - mb - mf - md) < mix(0.62, 0.3, lush)) {
-            m_var = 1.0;
+        if (F.art_mode.x > 0.5) {
+            // labGrass.js ladderPick: the set's shares off the width byte in order, the last variant the rest
+            m_var = F.art_mode.z;
+            var at = 0.0;
+            for (var s = 0; s < i32(F.art_mode.y); s++) {
+                let step = F.art_pick[s];
+                at += mix(step.y, step.z, lush);
+                if (mr < at) {
+                    m_var = step.x;
+                    break;
+                }
+            }
+        } else {
+            let mb = mix(0.008, 0.02, lush);
+            let mf = mix(0.01, 0.14, lush);
+            let md = mix(0.24, 0.02, lush);
+            if (mr < mb) {
+                m_var = 4.0;
+            } else if (mr < mb + mf) {
+                m_var = 2.0;
+            } else if (mr < mb + mf + md) {
+                m_var = 3.0;
+            } else if ((mr - mb - mf - md) / (1.0 - mb - mf - md) < mix(0.62, 0.3, lush)) {
+                m_var = 1.0;
+            }
         }
         let k = i32(m_var);
-        h *= scales[k] * mix(0.8, 1.25, lush);
-        m_stiff = stiffs[k];
-        m_sway = sways[k];
-        let b = boxes[k];
+        let mv = F.art_var[k];
+        h *= mv.x * mix(0.8, 1.25, lush);
+        m_stiff = mv.y;
+        m_sway = mv.z;
+        let b = F.art_box[k];
         m_c = mix(b.xz, b.yw, v.corner);
         let m_yaw = hash(v.pa.xy * 64.0);
         let m_a = (m_yaw + fract(v.card)) * PI;

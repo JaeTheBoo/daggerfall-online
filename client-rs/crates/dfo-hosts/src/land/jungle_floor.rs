@@ -3,6 +3,10 @@
 //! claims a point the meadow's own grass keeps out. The field itself (src/render/labGrass.js) is the grass pass's; this is
 //! when it is made, its density and seed, and which points it claims.
 
+use dfo_terrain::jungle::region::{jungle_depth_at, jungle_floor_draw, jungle_nine, jungle_share, JungleField};
+
+use super::jungle::Where;
+
 /// src/render/jungleFloorArt.js JUNGLE_FLOOR_ARCHIVE.
 pub const JUNGLE_FLOOR_ARCHIVE: u32 = 500;
 /// Plants a square metre where the floor is whole (src/render/jungleFloorArt.js JUNGLE_FLOOR_PLANTS_M2, from a Node run).
@@ -52,9 +56,53 @@ impl Floor {
     }
 }
 
+/// src/scenes/jungleHost.js `depthAt`: how deep in the jungle a placed point stands (m, negative outside), -inf where the
+/// field cannot reach.
+pub fn depth_at(field: &mut JungleField, at: Where) -> f64 {
+    jungle_nine(field, at.px, at.py)
+        .map_or(f64::NEG_INFINITY, |nine| jungle_depth_at(at.px, at.py, &nine, at.lx, at.lz))
+}
+
+/// src/scenes/jungleHost.js `floorClaims`: whether the jungle's floor claims a placed point, its own draw
+/// (jungleFloorDraw of its world place) under the layout's share there (jungleShare). The meadow keeps out of it.
+pub fn floor_claims(field: &mut JungleField, at: Where) -> bool {
+    let share = jungle_share(depth_at(field, at));
+    let (wx, wz) = at.abs();
+    share > 0.0 && jungle_floor_draw(wx, wz) < share
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // From src/world/jungle/jungleRegion.js under Node: jungleField({ width: 1000, height: 500 }) at pixel (902, 271),
+    // points (30 + 67.3k, -(15 + 61.7k)): their depthAt and floorClaims.
+    #[test]
+    fn claims_and_depth_are_the_js() {
+        let mut field = JungleField::bantha(1000, 500);
+        let js = [
+            (-341.33266396873273, false),
+            (-227.38279140587974, false),
+            (-131.98727184694928, false),
+            (-37.74639264883467, false),
+            (78.82992574604124, false),
+            (148.98445263708732, true),
+            (253.22234880824882, true),
+            (339.736047821463, true),
+            (421.046787465786, true),
+            (501.9546139193269, true),
+            (562.1224535341864, true),
+            (599.8924368409955, true),
+        ];
+        for (k, (depth, claims)) in js.into_iter().enumerate() {
+            let at = Where { px: 902, py: 271, lx: 30.0 + k as f64 * 67.3, lz: -(15.0 + k as f64 * 61.7) };
+            assert!((depth_at(&mut field, at) - depth).abs() < 1e-6, "depth {k}");
+            assert_eq!(floor_claims(&mut field, at), claims, "claims {k}");
+        }
+        let far = Where { px: 5, py: 5, lx: 0.0, lz: 0.0 };
+        assert_eq!(depth_at(&mut field, far), f64::NEG_INFINITY);
+        assert!(!floor_claims(&mut field, far));
+    }
 
     #[test]
     fn floor_numbers_and_gate() {

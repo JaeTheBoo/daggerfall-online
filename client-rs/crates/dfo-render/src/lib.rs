@@ -30,6 +30,7 @@ pub mod ghostfence_glow;
 pub mod gpu;
 pub mod graht_oak_art;
 pub mod grass_art;
+pub mod jungle_floor_art;
 pub mod kill_fx;
 pub mod lab_grass;
 pub mod light_clusters;
