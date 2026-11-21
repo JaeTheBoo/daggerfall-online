@@ -155,6 +155,8 @@ pub struct TownBook {
     pub seats: Option<Vec<Value>>,
     pub patrons: HashMap<i64, Vec<Value>>,
     atlas_done: bool,
+    /// The atlas check's word, made on its own thread (atlasHost.js checks at idle, never on a frame).
+    atlas_rx: Option<std::sync::mpsc::Receiver<DriveWord>>,
     far_done: bool,
     deeds_for: Option<String>,
     quests_at: Option<u32>,
@@ -244,9 +246,17 @@ impl TownBook {
     ) -> Vec<DriveWord> {
         let mut out = Vec::new();
         if let (Some(reg), Some(a2)) = (self.reg.clone(), arena2) {
+            if let Some(w) = self.atlas_rx.as_ref().and_then(|rx| rx.try_recv().ok()) {
+                self.atlas_rx = None;
+                out.push(w);
+            }
             if !self.atlas_done {
                 self.atlas_done = true;
-                out.push(atlas_check(&reg, a2));
+                // every town's location read off MAPS takes seconds: the frames go on while it is made
+                let (tx, rx) = std::sync::mpsc::channel();
+                let (reg, a2) = (Arc::clone(&reg), a2.to_path_buf());
+                std::thread::spawn(move || tx.send(atlas_check(&reg, &a2)));
+                self.atlas_rx = Some(rx);
             }
             if !self.far_done {
                 self.far_done = true;
@@ -330,10 +340,15 @@ fn atlas_check(reg: &Registry, arena2: &Path) -> DriveWord {
             Some((0..f.count()).filter_map(|i| f.block_name(i).map(str::to_string)).collect::<Vec<_>>())
         })
         .unwrap_or_default();
+    // MAPS parsed once for every town: a parse per town held the first frame past half a minute
+    let maps = reg.maps.as_ref().and_then(|b| MapsFile::new(&b[0], &b[1], &b[2]).ok());
     let locations = reg
         .towns
         .iter()
-        .filter_map(|t| Some((f64::from(t.map_id), serde_json::to_value(reg.location(t)?).ok()?)))
+        .filter_map(|t| {
+            let l = maps.as_ref()?.location(t.region, t.location).ok()?;
+            Some((f64::from(t.map_id), serde_json::to_value(l).ok()?))
+        })
         .collect();
     DriveWord::AtlasCheck { places: reg.places(), served, locations }
 }
@@ -406,6 +421,27 @@ mod tests {
         assert!(b.drive(None, Some(&e), true, Some((5, "T", "R", 1.0, 2.0))).is_empty());
         assert_eq!(owed_house(&e).unwrap().rank, Some(9.0));
         assert!(owed_house(&json!({ "guildMemberships": { "mortal": { "40": { "rank": 9, "flags": 2 } } } })).is_none());
+    }
+
+    #[test]
+    fn the_atlas_check_runs_off_the_frame_and_lands_once() {
+        let mut b = TownBook { reg: Some(Arc::new(reg())), ..Default::default() };
+        let a2 = Path::new("/no/arena2/here");
+        let first = b.drive(Some(a2), None, false, None);
+        assert!(!first.iter().any(|w| matches!(w, DriveWord::AtlasCheck { .. })), "never on the frame that asks");
+        let t = std::time::Instant::now();
+        let landed = loop {
+            let w = b.drive(Some(a2), None, false, None);
+            if let Some(DriveWord::AtlasCheck { places, .. }) =
+                w.into_iter().find(|w| matches!(w, DriveWord::AtlasCheck { .. }))
+            {
+                break places;
+            }
+            assert!(t.elapsed().as_secs() < 10, "the check never landed");
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        };
+        assert_eq!(landed.len(), 2);
+        assert!(b.drive(Some(a2), None, false, None).is_empty(), "once");
     }
 }
 
