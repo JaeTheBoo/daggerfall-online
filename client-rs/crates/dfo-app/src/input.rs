@@ -100,11 +100,21 @@ pub struct Input {
     pub pitch: f32,
     /// Walk mode latched (host/walk.rs): the motor walks as if Sneak were held.
     pub walk: bool,
+    // pkg-winrows-lockmode: PlayerActivate's mode (src/player/interactionMode.js), set by the mode keys
+    pub mode: dfo_motor::camera::interaction::InteractionMode,
 }
 
 impl Input {
     pub fn new(yaw: f32, pitch: f32) -> Input {
-        Input { down: HashSet::new(), held: HashSet::new(), presses: Vec::new(), yaw, pitch, walk: false }
+        Input {
+            down: HashSet::new(),
+            held: HashSet::new(),
+            presses: Vec::new(),
+            yaw,
+            pitch,
+            walk: false,
+            mode: Default::default(),
+        }
     }
 
     /// A key or button went down or up. A held key's repeats are no new press.
@@ -115,6 +125,10 @@ impl Input {
             self.down.remove(&b);
             false
         };
+        // pkg-winrows-lockmode
+        if fresh {
+            self.ask_modes(binds.actions(b));
+        }
         for action in binds.actions(b).into_iter().filter_map(action_of) {
             match action {
                 Action::Hold(h) if down => {
@@ -140,6 +154,10 @@ impl Input {
     /// A pad's or touch's synthetic key on a binding code: its actions, held while down. The pad pairs its downs and
     /// ups, so no down set is kept for these.
     pub fn code(&mut self, binds: &Bindings, code: &str, down: bool) {
+        // pkg-winrows-lockmode
+        if down {
+            self.ask_modes(binds.code_actions(code));
+        }
         for action in binds.code_actions(code).into_iter().filter_map(action_of) {
             match action {
                 Action::Hold(h) if down => {
@@ -152,6 +170,15 @@ impl Input {
                 Action::CenterView if down => self.pitch = 0.0,
                 _ => {}
             }
+        }
+    }
+
+    // pkg-winrows-lockmode: interactionMode.js `askInteractionMode` then `setInteractionMode` for each mode key
+    fn ask_modes<'a>(&mut self, actions: impl IntoIterator<Item = &'a str>) {
+        use dfo_motor::camera::interaction::mode_for_action;
+        for m in actions.into_iter().filter_map(mode_for_action) {
+            self.mode.ask(m);
+            self.mode.set(m);
         }
     }
 

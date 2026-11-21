@@ -1266,10 +1266,12 @@ impl Client {
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)
             let lm = &mut self.windows.lock_meet;
-            lm.arrive(place.as_ref(), self.arena2.as_deref());
+            // pkg-winrows-lockmode: the dungeon host's own layout, the mode keys' mode and the Gentle acts setting
+            lm.arrive(place.as_ref(), self.dungeon.site.as_ref());
             if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
                 let (eye, fwd) = (self.cam.eye, self.cam.forward());
-                lm.activate(eye.map(f64::from), fwd.map(f64::from), e);
+                let gentle = self.screens.store.get("pref:gentleActs", "false").eq_ignore_ascii_case("true");
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode.mode, gentle);
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end

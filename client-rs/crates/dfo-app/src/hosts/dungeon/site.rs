@@ -20,27 +20,53 @@ type V3 = [f64; 3];
 const EDITOR_FLATS_ARCHIVE: u16 = 199;
 const FIXED_TREASURE_FLATS_ARCHIVE: u16 = 216;
 
-/// A dungeon on the Bay as its hosts read it.
+/// A dungeon as its hosts read it: a Bay dungeon, or a lair past the Bay.
 pub struct DungeonData {
-    /// The MAPS row in the JS location's shape (camelCase fields).
+    /// The MAPS row in the JS location's shape (camelCase fields); a lair's is made up from its site.
     pub loc: Value,
     pub laid: DungeonLayout,
     /// Each laid block's layout markers, block-local, in object order.
     pub markers: Vec<Vec<Marker>>,
+    /// The site's MapTableData.MapId (a lair's is its place id): what a door's lock is keyed by.
+    pub map_id: u32,
 }
 
-/// The dungeon of a place on the Bay, laid out again as places.rs builds it, with its markers.
-// shortcut: BLOCKS.BSA and MAPS.BSA are read a second time on entry, and a lair past the Bay is not laid (no host
-// stands there); keep the layout on dfo-scene's Built when the hosts need more of it.
+/// The dungeon of a place laid out again as places.rs builds it, with its markers: the Bay's row on its pixel, else
+/// the lair of its kind past the Bay (places.rs load_off_row, src/scenes/tamrielPlacesHost.js lairAt).
+// shortcut: BLOCKS.BSA and MAPS.BSA are read a second time on entry; keep the layout on dfo-scene's Built when the
+// hosts need more of it. A spawned dungeon is not laid (places.rs lays none either).
 pub fn dungeon_of(arena2: &Path, place: &Place) -> Option<DungeonData> {
-    let loc = crate::places::bay_row(arena2, place).ok()??;
-    let site = DungeonSite::of_location(&loc)?;
+    let (site, loc) = match crate::places::bay_row(arena2, place).ok()? {
+        Some(loc) => (DungeonSite::of_location(&loc)?, serde_json::to_value(&loc).ok()?),
+        None => lair_of(arena2, place)?,
+    };
+    laid_site(arena2, &site, loc)
+}
+
+/// A site laid out at the online size with its markers, `loc` standing for its location.
+pub fn laid_site(arena2: &Path, site: &DungeonSite, loc: Value) -> Option<DungeonData> {
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA").ok()?;
     let blocks = BlocksFile::new(&blocks_bytes).ok()?;
-    let plan = plan_dungeon(&site, online_size(&site, false), false);
-    let laid = layout_dungeon(&blocks, &site, &plan.blocks, |_| Vec::new()).ok()?;
+    let plan = plan_dungeon(site, online_size(site, false), false);
+    let laid = layout_dungeon(&blocks, site, &plan.blocks, |_| Vec::new()).ok()?;
     let markers = laid.blocks.iter().map(|b| markers_of(&blocks, b.block_index)).collect();
-    Some(DungeonData { loc: serde_json::to_value(&loc).ok()?, laid, markers })
+    Some(DungeonData { loc, laid, markers, map_id: site.map_id })
+}
+
+/// A lair past the Bay: its site, and a location standing for it (its map id, type and climate).
+fn lair_of(arena2: &Path, place: &Place) -> Option<(DungeonSite, Value)> {
+    let Place::Dungeon { px, py, kind, .. } = *place else { return None };
+    if dfo_terrain::in_bay(px, py) {
+        return None;
+    }
+    let climate = crate::exterior::Ground::open(arena2, (px, py)).ok()?.climate().ok()?;
+    let site = dfo_scene::build::lair_site(arena2, px, py, kind as u32, climate).ok()?;
+    let loc = serde_json::json!({
+        "hasDungeon": true,
+        "mapTableData": { "mapId": site.map_id, "dungeonType": site.dungeon_type },
+        "climate": { "worldClimate": climate },
+    });
+    Some((site, loc))
 }
 
 /// rdbLayout.js's `markers`: each editor marker (archive None) and fixed treasure flat, scaled as the layout's.
