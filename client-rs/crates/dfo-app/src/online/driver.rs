@@ -1025,7 +1025,8 @@ impl Driver {
         true
     }
 
-    /// pkg-panels-trade: whether a trade act's lease is out with the home.
+    /// pkg-panels-trade: whether a trade act's lease is out with the home (the local play's Buy waits on it).
+    #[cfg(test)]
     pub fn trade_busy(&self) -> bool {
         self.trade_lend.busy()
     }
