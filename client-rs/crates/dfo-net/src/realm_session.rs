@@ -28,6 +28,14 @@ pub const ACT_ANSWER_MS: f64 = 8_000.0;
 pub const ACT_RETRY_MS: f64 = 1_000.0;
 /// `HOME_AGAIN_MAX_MS`: the longest wait between `last` asks.
 pub const HOME_AGAIN_MAX_MS: f64 = 15_000.0;
+/// `HOME_AGAIN_MS`: the first wait before a lost socket's hello goes again (comeBack).
+pub const HOME_AGAIN_MS: f64 = 1_000.0;
+/// `ACT_RETRIES`: the most times askKept asks an act again.
+pub const ACT_RETRIES: u32 = 3;
+/// `ACT_ASK_AGAIN` (actKinds.js): the refusals that can change by the next ask.
+pub const ACT_ASK_AGAIN: [&str; 8] = ["hello", "held", "leaving", "busy", "judge", "unlanded", "again", "sheet"];
+/// `REALM_UNSENT_PREFIX` (realmSaves.js): the device's copy's keys.
+pub const UNSENT_PREFIX: &str = "dagger.realm.unsent.";
 /// `HOME_CLOSE`: refused, replaced, lost.
 pub const HOME_CLOSE_REFUSED: u16 = 4400;
 pub const HOME_CLOSE_REPLACED: u16 = 4409;
@@ -213,6 +221,8 @@ pub enum HomeEvent {
     Missed { n: i64, why: String },
     /// The session ended for good, in the door's word.
     Lost(String),
+    /// comeBack's hello found the home holding this page's save: the session goes on at the home's `seq`.
+    Back { seq: i64 },
 }
 
 /// One act asked and not yet answered.
@@ -221,12 +231,29 @@ struct Asked {
     n: i64,
     /// When its clock runs out (the page clock, ms).
     until: f64,
+    /// askKept's act, its arguments and the asks so far, for asking again.
+    k: String,
+    a: Value,
+    tries: u32,
+    /// The `n` the act was first asked as: its answer is told by that number.
+    first: i64,
+}
+
+/// An act askKept asks again once its backoff runs out.
+#[derive(Debug, Clone)]
+struct AskAgain {
+    k: String,
+    a: Value,
+    tries: u32,
+    at: f64,
+    first: i64,
 }
 
 /// The act that timed out, until the home says whether it kept it (keepLate).
 #[derive(Debug, Clone)]
 struct Unresolved {
     n: i64,
+    first: i64,
     next_ask: f64,
     wait: f64,
 }
@@ -258,6 +285,17 @@ pub struct HomeSession {
     pub stamp: Option<(String, i64)>,
     /// A checkpoint not kept since the last one that was (`missed`).
     pub missed: bool,
+    /// comeBack: the socket dropped after a ready, and the session waits to say hello again.
+    pub away: bool,
+    again_ms: f64,
+    again_at: Option<f64>,
+    /// A hello on its way after a drop: its ready is a rejoin, not a boot.
+    rejoining: bool,
+    /// The newest checkpoint's text (`latest`), sent again to a home that holds less.
+    latest: Option<CkJob>,
+    again: Option<AskAgain>,
+    /// The page's 0..1 draw for the next backoff (the caller's `rand`).
+    pub jitter: f64,
 }
 
 /// One checkpoint: its stamped text, its summary, its number and the change it was told up to.
@@ -289,6 +327,13 @@ impl HomeSession {
             landed_n: 0,
             stamp: None,
             missed: false,
+            away: false,
+            again_ms: HOME_AGAIN_MS,
+            again_at: None,
+            rejoining: false,
+            latest: None,
+            again: None,
+            jitter: 0.5,
         }
     }
 
@@ -301,7 +346,7 @@ impl HomeSession {
     /// Whether an act may be asked now: the home holds the character, and none waits (realmActs.js doAct's one at a
     /// time, a timed-out one too).
     pub fn can_act(&self) -> bool {
-        self.ready && self.lost.is_none() && self.asked.is_none() && self.unresolved.is_none()
+        self.ready && self.lost.is_none() && self.asked.is_none() && self.unresolved.is_none() && self.again.is_none()
     }
 
     /// askKept's frame for act `k` with arguments `a`: `{ t: 'do', n, k, a, m }`. None while another waits or no
@@ -315,8 +360,64 @@ impl HomeSession {
         let n = self.act_n;
         // a checkpoint ahead of the frame is answered first: the whole wait is ACT_WAIT_MAX_MS
         let wait = if self.running.is_some() { HOME_ANSWER_MS + ACT_ANSWER_MS } else { ACT_ANSWER_MS };
-        self.asked = Some(Asked { n, until: now + wait });
-        Some((n, stringify(&json!({ "t": "do", "n": n, "k": k, "a": a, "m": self.mark }))))
+        let frame = stringify(&json!({ "t": "do", "n": n, "k": k, "a": a, "m": self.mark }));
+        self.asked = Some(Asked { n, until: now + wait, k: k.into(), a, tries: 0, first: n });
+        Some((n, frame))
+    }
+
+    /// askKept: an answer that can change by the next ask goes again after a backoff, ACT_RETRIES times at most;
+    /// a timeout never does (it may have landed). Answers the event to tell, or None while it is asked again.
+    fn kept(&mut self, asked: Asked, answer: ActAnswer, now: f64) -> Option<HomeEvent> {
+        let again =
+            matches!(&answer, ActAnswer::No { why } if why == "offline" || ACT_ASK_AGAIN.contains(&why.as_str()));
+        if !again || self.lost.is_some() || asked.tries >= ACT_RETRIES {
+            return Some(HomeEvent::Did { n: asked.first, answer, late: false });
+        }
+        let ms = ACT_RETRY_MS * f64::from(1u32 << asked.tries) * (0.75 + self.jitter / 2.0);
+        self.again =
+            Some(AskAgain { k: asked.k, a: asked.a, tries: asked.tries + 1, at: now + ms, first: asked.first });
+        None
+    }
+
+    /// The act asked again (askKept's next turn): a new `n`, its frame, or an `offline` answer with no home to hear it.
+    fn ask_again(&mut self, now: f64, ev: &mut Vec<HomeEvent>, out: &mut Vec<String>) {
+        let Some(g) = self.again.take_if(|g| now >= g.at) else { return };
+        self.act_n += 1;
+        let n = self.act_n;
+        let asked = Asked { n, until: now + ACT_ANSWER_MS, k: g.k, a: g.a, tries: g.tries, first: g.first };
+        if !self.ready {
+            ev.extend(self.kept(asked, ActAnswer::No { why: "offline".into() }, now));
+            return;
+        }
+        out.push(stringify(&json!({ "t": "do", "n": n, "k": asked.k, "a": asked.a, "m": self.mark })));
+        self.asked = Some(asked);
+    }
+
+    /// The newest checkpoint's stamped text and the stamp the home last held (`base`), for the device's copy.
+    pub fn latest(&self) -> Option<(&str, Option<String>)> {
+        let base = self.stamp.as_ref().map(|(m, n)| format!("{m}.{n}"));
+        self.latest.as_ref().map(|j| (j.text.as_str(), base))
+    }
+
+    /// comeBack's next hello is due: the caller mints a token and opens the socket again. Clears the wait.
+    pub fn again_due(&mut self, now: f64) -> bool {
+        if !self.away || self.rejoining || self.lost.is_some() {
+            return false;
+        }
+        let at = *self.again_at.get_or_insert(now + self.again_ms * (0.5 + self.jitter));
+        if now < at {
+            return false;
+        }
+        self.again_at = None;
+        self.again_ms = (self.again_ms * 2.0).min(HOME_AGAIN_MAX_MS);
+        self.rejoining = true;
+        true
+    }
+
+    /// A rejoin's token or socket failed short of a ready: the next hello waits its backoff.
+    pub fn again_failed(&mut self) {
+        self.rejoining = false;
+        self.hello_until = None;
     }
 
     /// A checkpoint of the save (createHomeSession checkpoint, drain): stamped with this page's mark and count, sent
@@ -328,6 +429,7 @@ impl HomeSession {
         self.ck_n += 1;
         let text = stamped_text(&stringify(save), &self.mark, self.ck_n);
         let job = CkJob { text, summary: summary_of(save), n: self.ck_n, ca: self.ca, again: false };
+        self.latest = Some(job.clone());
         self.pending = Some(job);
         self.drain(now)
     }
@@ -402,6 +504,9 @@ impl HomeSession {
                 return (ev, out);
             }
             let Some(text) = self.reader.take(&f) else { return (ev, out) };
+            if self.rejoining {
+                return self.back(&f, &text, now);
+            }
             self.ready = true;
             self.hello_until = None;
             self.seq = f["seq"].as_i64().unwrap_or(0);
@@ -440,16 +545,45 @@ impl HomeSession {
             // a `did` for this page: its mark, or none (the answer on the socket that asked)
             "did" if f["m"].is_null() || f["m"].as_str() == Some(self.mark.as_str()) => {
                 let n = f["n"].as_i64().unwrap_or(-1);
-                if self.asked.as_ref().is_some_and(|a| a.n == n) {
-                    self.asked = None;
-                    ev.push(HomeEvent::Did { n, answer: did_answer(&f), late: false });
-                } else if self.unresolved.as_ref().is_some_and(|u| u.n == n) {
-                    self.unresolved = None;
-                    ev.push(HomeEvent::Did { n, answer: did_answer(&f), late: true });
+                if let Some(a) = self.asked.take_if(|a| a.n == n) {
+                    ev.extend(self.kept(a, did_answer(&f), now));
+                } else if let Some(u) = self.unresolved.take_if(|u| u.n == n) {
+                    ev.push(HomeEvent::Did { n: u.first, answer: did_answer(&f), late: true });
                 }
             }
             _ => {}
         }
+        (ev, out)
+    }
+
+    /// hello's rejoin: the home's save must be this page's, or the one it held when this page last heard it, with no
+    /// service move since; else the character moved on without this page (`seq`).
+    fn back(&mut self, f: &Value, text: &str, now: f64) -> (Vec<HomeEvent>, Vec<String>) {
+        let (mut ev, mut out) = (Vec::new(), Vec::new());
+        self.rejoining = false;
+        self.hello_until = None;
+        let s = stamp_in(text);
+        let seq = f["seq"].as_i64().unwrap_or(0);
+        let ours = s.as_ref().is_some_and(|(m, n)| *m == self.mark && *n <= self.ck_n);
+        let moved = f["svc"].as_i64().is_some_and(|v| v > self.seq);
+        if moved || (!ours && !(s == self.stamp && (s.is_some() || seq == self.seq))) {
+            self.lose("seq".into(), &mut ev);
+            return (ev, out);
+        }
+        let behind = s != self.stamp;
+        self.seq = seq;
+        self.stamp = s;
+        self.again_ms = HOME_AGAIN_MS;
+        self.away = false;
+        self.ready = true;
+        if let Some(u) = &self.unresolved {
+            out.push(self.last_frame(u.n));
+        }
+        if behind && self.pending.is_none() {
+            self.pending = self.latest.clone();
+        }
+        out.extend(self.drain(now));
+        ev.push(HomeEvent::Back { seq });
         (ev, out)
     }
 
@@ -468,23 +602,49 @@ impl HomeSession {
         }
         self.lost = Some(why.clone());
         self.asked = None;
+        self.away = false;
+        self.again = None;
         self.unresolved = None;
         ev.push(HomeEvent::Lost(why));
     }
 
     /// The socket closed (attach's close): the code's word, and an act that waited answered `offline`.
     pub fn closed(&mut self, code: u16, why: Option<&str>) -> Vec<HomeEvent> {
+        self.closed_at(code, why, f64::NAN)
+    }
+
+    /// [`HomeSession::closed`] at `now`: a socket that drops after a ready comes back (comeBack); the home's own
+    /// closes, and a drop before the first ready, end the session.
+    pub fn closed_at(&mut self, code: u16, why: Option<&str>, now: f64) -> Vec<HomeEvent> {
         let mut ev = Vec::new();
-        if let Some(a) = self.asked.take() {
-            ev.push(HomeEvent::Did { n: a.n, answer: ActAnswer::No { why: "offline".into() }, late: false });
-        }
         let word = match code {
-            HOME_CLOSE_LOST => home_word(Some(why.unwrap_or("stale"))),
-            HOME_CLOSE_REPLACED => "lease".into(),
-            HOME_CLOSE_REFUSED => home_word(Some(why.unwrap_or("token"))),
-            _ => "offline".into(),
+            HOME_CLOSE_LOST => Some(home_word(Some(why.unwrap_or("stale")))),
+            HOME_CLOSE_REPLACED => Some("lease".into()),
+            HOME_CLOSE_REFUSED => Some(home_word(Some(why.unwrap_or("token")))),
+            _ => None,
         };
-        self.lose(word, &mut ev);
+        let booted = self.ready || self.away;
+        if let Some(a) = self.asked.take() {
+            let t = if now.is_nan() { 0.0 } else { now };
+            ev.extend(self.kept(a, ActAnswer::No { why: "offline".into() }, t));
+        }
+        match word {
+            Some(w) => self.lose(w, &mut ev),
+            None if booted && !now.is_nan() => {
+                self.ready = false;
+                self.away = true;
+                self.rejoining = false;
+                self.hello_until = None;
+                self.reader = PartsReader::default();
+                // the checkpoint on its way went with the socket: it waits on the device, and goes on the return
+                if let Some((n, _, job)) = self.running.take() {
+                    self.missed = true;
+                    self.pending.get_or_insert(job);
+                    ev.push(HomeEvent::Missed { n, why: "offline".into() });
+                }
+            }
+            None => self.lose("offline".into(), &mut ev),
+        }
         ev
     }
 
@@ -494,19 +654,23 @@ impl HomeSession {
         let (mut ev, mut out): (Vec<HomeEvent>, Vec<String>) = (Vec::new(), Vec::new());
         if self.hello_until.is_some_and(|u| now >= u) {
             self.hello_until = None;
-            self.lose("offline".into(), &mut ev);
+            if self.rejoining {
+                self.again_failed();
+            } else {
+                self.lose("offline".into(), &mut ev);
+            }
         }
+        self.ask_again(now, &mut ev, &mut out);
         // no answer: it waits on the device, and the next checkpoint carries it
         if let Some((n, _, _)) = self.running.take_if(|r| now >= r.1) {
             self.missed = true;
             ev.push(HomeEvent::Missed { n, why: "offline".into() });
             out.extend(self.drain(now));
         }
-        if let Some(a) = self.asked.as_ref().filter(|a| now >= a.until) {
+        if let Some(a) = self.asked.take_if(|a| now >= a.until) {
             let n = a.n;
-            self.asked = None;
-            ev.push(HomeEvent::Did { n, answer: ActAnswer::No { why: "timeout".into() }, late: false });
-            self.unresolved = Some(Unresolved { n, next_ask: now, wait: ACT_RETRY_MS });
+            ev.push(HomeEvent::Did { n: a.first, answer: ActAnswer::No { why: "timeout".into() }, late: false });
+            self.unresolved = Some(Unresolved { n, next_ask: now, wait: ACT_RETRY_MS, first: a.first });
         }
         if let Some(u) = self.unresolved.as_mut().filter(|u| now >= u.next_ask) {
             let n = u.n;
@@ -516,6 +680,91 @@ impl HomeSession {
         }
         (ev, out)
     }
+}
+
+/// The device's copy of a save the home has not kept (RESCUE-SAVE), under realmSaves.js's keys: `keepUnsent`,
+/// `readUnsent`, `forgetUnsent`, `claimUnsent`.
+// shortcut: a copy is kept as it stands, never packed (`packUnsent`), and a stranded one is not yielded; upgrade
+// when the client keeps saves past REALM_UNSENT_PACK_OVER.
+pub struct HomeCopy {
+    pub storage: std::sync::Arc<dyn crate::identity::Storage>,
+    pub id: String,
+}
+
+/// `readUnsent`'s record.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Kept {
+    pub seq: i64,
+    pub text: String,
+    pub missed: bool,
+    pub base: Option<String>,
+}
+
+impl HomeCopy {
+    fn key(&self, tail: &str) -> String {
+        format!("{UNSENT_PREFIX}{}{tail}", self.id)
+    }
+    /// `keepUnsent`: false when the device kept nothing, or another page holds the copy.
+    pub fn keep(&self, seq: i64, text: &str, lease: &str, missed: bool, base: Option<&str>, at: f64) -> bool {
+        let st = &self.storage;
+        if seq < 1 || text.is_empty() || st.get(&self.key(".lease")).is_some_and(|o| !lease.is_empty() && o != lease) {
+            return false;
+        }
+        let prev = st.get(&self.key(".at"));
+        st.remove(&self.key(".at"));
+        if !st.set(&self.key(""), text) {
+            match prev {
+                Some(p) => st.set(&self.key(".at"), &p),
+                None => self.forget(),
+            };
+            return false;
+        }
+        let mut rec = serde_json::Map::new();
+        rec.insert("seq".into(), seq.into());
+        rec.insert("at".into(), json!(at));
+        if !lease.is_empty() {
+            rec.insert("lease".into(), lease.into());
+        }
+        if missed {
+            rec.insert("missed".into(), true.into());
+        }
+        if let Some(b) = base.filter(|b| !b.is_empty()) {
+            rec.insert("base".into(), b.into());
+        }
+        st.set(&self.key(".at"), &stringify(&Value::Object(rec))) || {
+            self.forget();
+            false
+        }
+    }
+    /// `readUnsent`: None for no copy, or a packed one this client cannot open.
+    pub fn read(&self) -> Option<Kept> {
+        let at: Value = serde_json::from_str(&self.storage.get(&self.key(".at"))?).ok()?;
+        let text = self.storage.get(&self.key("")).filter(|t| !t.is_empty() && !t.starts_with("gzip64:"))?;
+        Some(Kept {
+            seq: at["seq"].as_i64()?,
+            text,
+            missed: at["missed"] == json!(true),
+            base: at["base"].as_str().filter(|b| !b.is_empty()).map(str::to_string),
+        })
+    }
+    /// `forgetUnsent`.
+    pub fn forget(&self) -> bool {
+        self.storage.remove(&self.key(".at"));
+        self.storage.remove(&self.key(""))
+    }
+    /// `claimUnsent`: the copy is this page's.
+    pub fn claim(&self, lease: &str) {
+        if !lease.is_empty() && !self.storage.set(&self.key(".lease"), lease) {
+            self.storage.remove(&self.key(".lease"));
+        }
+    }
+}
+
+/// `stampOf(word)`: a stamp's `mark.n`, or None.
+pub fn stamp_of(word: Option<&str>) -> Option<(String, i64)> {
+    let (mark, n) = word?.split_once('.')?;
+    (mark.len() == 16 && mark.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).then_some(())?;
+    Some((mark.to_string(), n.parse().ok()?))
 }
 
 /// `didAnswer(f)`.
@@ -615,5 +864,73 @@ mod tests {
         let mut s = HomeSession::new("0123456789abcdef".into());
         ready(&mut s);
         assert_eq!(s.closed(HOME_CLOSE_LOST, None), vec![HomeEvent::Lost("lease".into())]);
+    }
+
+    #[test]
+    fn a_dropped_socket_comes_back_and_the_checkpoint_goes_again() {
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        ready(&mut s);
+        let save = json!({"level": 2});
+        assert_eq!(s.checkpoint(&save, 0.0).len(), 1);
+        let ev = s.closed_at(1006, None, 10.0);
+        assert!(matches!(&ev[0], HomeEvent::Missed { n: 1, .. }) && s.away && s.lost.is_none());
+        assert!(!s.again_due(10.0), "the first wait is HOME_AGAIN_MS");
+        assert!(s.again_due(10.0 + HOME_AGAIN_MS));
+        let _ = s.hello("v1.t", 1_100.0);
+        // the home still holds the boot's unstamped save: this page's, so the session goes on and sends the newest
+        let r = json!({"t":"ready","seq":1,"tn":0,"i":0,"of":1,"d":"{\"level\":1}"});
+        let (ev, out) = s.heard(&r.to_string(), 1_200.0);
+        assert!(matches!(&ev[0], HomeEvent::Back { seq: 1 }) && s.ready && !s.away);
+        assert!(out[0].starts_with(r#"{"t":"ck","n":1,"#), "the missed checkpoint went on the return");
+    }
+
+    #[test]
+    fn a_rejoin_to_a_save_another_page_stamped_is_lost() {
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        ready(&mut s);
+        s.closed_at(1006, None, 0.0);
+        assert!(!s.again_due(0.0) && s.again_due(5_000.0));
+        let d = stringify(&json!({"level": 3, "realmCk": "fedcba9876543210.4"}));
+        let r = json!({"t":"ready","seq":2,"tn":0,"i":0,"of":1,"d":d});
+        let (ev, _) = s.heard(&r.to_string(), 5_000.0);
+        assert!(matches!(&ev[0], HomeEvent::Lost(w) if w == "seq"));
+    }
+
+    #[test]
+    fn an_act_refused_for_now_is_asked_again_and_a_timeout_is_not() {
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        ready(&mut s);
+        s.jitter = 0.5;
+        let (n, _) = s.act("levelUp", json!({"to": 2}), 0.0).unwrap();
+        let (ev, _) =
+            s.heard(&format!(r#"{{"t":"did","n":{n},"ok":false,"why":"busy","m":"0123456789abcdef"}}"#), 10.0);
+        assert!(ev.is_empty() && !s.can_act(), "busy: asked again after the backoff");
+        let (_, out) = s.tick(10.0 + ACT_RETRY_MS);
+        assert_eq!(out, vec![r#"{"t":"do","n":2,"k":"levelUp","a":{"to":2},"m":"0123456789abcdef"}"#.to_string()]);
+        let (ev, _) = s.tick(20_000.0);
+        assert!(
+            matches!(&ev[0], HomeEvent::Did { n: 1, answer: ActAnswer::No { why }, .. } if why == "timeout"),
+            "told as first asked"
+        );
+    }
+
+    #[test]
+    fn the_device_copy_keeps_reads_and_forgets() {
+        let st = std::sync::Arc::new(crate::identity::MemStorage::default());
+        let c = HomeCopy { storage: st.clone(), id: "c1".into() };
+        assert!(c.keep(3, "{\"level\":2}", "0123456789abcdef", true, Some("0123456789abcdef.2"), 7.0));
+        assert_eq!(
+            crate::identity::Storage::get(&*st, "dagger.realm.unsent.c1.at").unwrap(),
+            r#"{"seq":3,"at":7,"lease":"0123456789abcdef","missed":true,"base":"0123456789abcdef.2"}"#
+        );
+        assert_eq!(
+            c.read().unwrap(),
+            Kept { seq: 3, text: "{\"level\":2}".into(), missed: true, base: Some("0123456789abcdef.2".into()) }
+        );
+        c.claim("fedcba9876543210");
+        assert!(!c.keep(4, "{}", "0123456789abcdef", false, None, 8.0), "another page holds the copy");
+        c.forget();
+        assert!(c.read().is_none());
+        assert_eq!(stamp_of(Some("0123456789abcdef.2")), Some(("0123456789abcdef".into(), 2)));
     }
 }

@@ -472,6 +472,11 @@ impl Client {
         self.cam.eye = std::array::from_fn(|i| prev[i] + (now[i] - prev[i]) * a);
         self.cam.yaw = self.input.yaw;
         self.cam.pitch = self.input.pitch;
+        // pkg-screens: the death's eye (world.js `cam.pos[1] -= overlay.drop`, deathScreen.js tiltView)
+        if let Some((drop, pitch)) = self.mounted.death_eye(self.cam.pitch) {
+            self.cam.eye[1] -= drop; // pkg-screens
+            self.cam.pitch = pitch; // pkg-screens
+        } // pkg-screens
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped

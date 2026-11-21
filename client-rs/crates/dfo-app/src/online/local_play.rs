@@ -1066,6 +1066,41 @@ fn local_level_up() {
         .iter()
         .any(|t| t.starts_with(r#"{"t":"ck","n":"#) && t.contains(&format!(r#"\"mapPixel\":{{\"x\":{x},"#))));
     assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "the home never kept the checkpoint");
+    // the window hosts' rows: the tracker's lease names the home, and a kept checkpoint told its locks (none here)
+    assert!(
+        w.world.roll_lease.as_deref().is_some_and(|l| l.starts_with("home.")),
+        "roll lease: {:?}",
+        w.world.roll_lease
+    );
+    assert_eq!(w.world.pieces_locked, Some(vec![]), "a landed checkpoint names its locks");
+    assert!(w.world.sign_in_line.is_none(), "let in: out of the line");
+    // comeBack: the socket drops, the session says hello again on a new token and goes on; a checkpoint lands after
+    w.driver.drop_home_socket();
+    assert!(until(&mut w, &[], 10, &|w| w.driver.home_away()), "the drop was never heard");
+    assert!(until(&mut w, &[], 30, &|w| !w.driver.home_away()), "the home never came back: {:?}", w.driver.said);
+    let landed = w.driver.home_landed();
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "no checkpoint landed after the return");
+    println!("local come back: the home took the hello again");
+    // a money act through the home (realmActs.js doAct): the spec reset, its gold the home's change
+    let ask = dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: "specReset".into(),
+        args: vec![r#"{"family":"arcane"}"#.into()],
+    };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    assert_eq!(w.driver.act_waiting(), Some("specReset"), "the act went: {:?}", w.driver.said);
+    assert!(sent.lock().unwrap().iter().any(|t| t.contains(r#""k":"specReset","a":{"family":"arcane","i":""#)));
+    let ok = until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none());
+    let e = w.driver.entity_mut().unwrap().clone();
+    assert!(
+        ok && e["arcanePath"].as_str().is_none() && e["goldPieces"].as_f64() == Some(0.0),
+        "the reset: {:?} {}",
+        w.driver.said,
+        e["goldPieces"]
+    );
+    println!("local spec reset: the path gone, its gold the home's change");
     w.driver.leave_home();
     w.tick(1.0 / 60.0, &[]);
     std::thread::sleep(Duration::from_millis(500));
