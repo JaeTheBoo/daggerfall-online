@@ -76,7 +76,8 @@ pub struct Door<'a> {
 }
 
 impl dfo_rulesac::dish_use::DishDoor for Door<'_> {
-    // shortcut: the survival arc is not kept online yet; a dish is eaten as with the arc off.
+    // shortcut: the JS runs the survival arc online (Casual by default), but this client keeps no survival record,
+    // needs or tier online yet; a dish is eaten as with the arc off until that arc is ported.
     fn survival_on(&self) -> bool {
         false
     }
@@ -87,11 +88,14 @@ impl dfo_rulesac::dish_use::DishDoor for Door<'_> {
         let it: dfo_travel::survival::CarriedItem = serde_json::from_value(item.clone()).unwrap_or_default();
         dfo_travel::survival::food_name(&it)
     }
-    /// effects.js `assignModBundle`: a self-cast Spell bundle entry of `kind`, the next bundle id.
-    // shortcut: pushActive's sinks and rolls are not run; a dish's kinds (a Fortify, the stamina) roll nothing.
+    /// effects.js `assignModBundle`: a self-cast Spell bundle entry of `kind`, the page's next bundle id, pushed with its
+    /// first round run (pushActive). A dish's kinds (a Fortify, the stamina) do nothing on a round, so the round is
+    /// its count alone.
     fn bundle(&self, effects: &mut Vec<Value>, name: &str, kind: &str, rounds: f64) -> Value {
-        let id = effects.iter().filter_map(|a| a.get("bundleId").and_then(Value::as_f64)).fold(0.0, f64::max) + 1.0;
-        let e = json!({ "kind": kind, "roundsRemaining": rounds, "bundleId": id, "bundleName": name,
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static SEQ: AtomicU64 = AtomicU64::new(0);
+        let id = SEQ.fetch_add(1, Ordering::Relaxed) + 1;
+        let e = json!({ "kind": kind, "roundsRemaining": rounds - 1.0, "bundleId": id, "bundleName": name,
             "bundleType": "Spell", "bundleIcon": 0, "bundleSelfCast": true });
         effects.push(e.clone());
         e
