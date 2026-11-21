@@ -17,6 +17,7 @@ pub mod body;
 pub mod maul;
 pub mod told;
 
+use dfo_items::locale::LocaleText;
 use dfo_net::gs_hosts::foes::FoesEvent;
 use dfo_net::gs_hosts::led::LedEvent;
 use dfo_net::gs_hosts::loot::{LootEvent, LootLane};
@@ -57,11 +58,16 @@ pub struct GsOut {
     pub given: Vec<(Value, f64)>,
 }
 
-/// src/scenes/hostCombat.js `calmLine`: the HUD line for a foe of kind `m` talked down with language skill `s`.
-pub fn calm_line(m: u32, s: u32) -> String {
-    let foe = dfo_arena::arena::ladder::enemy_display_name(i64::from(m)).unwrap_or("The enemy");
+/// src/scenes/hostCombat.js `calmLine`: the HUD line for a foe of kind `m` talked down with language skill `s`, in the
+/// player's language (`text`: the foe's localised name, then the Port table's `gs.calm.line`).
+pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
+    let port = |key: &str, en: &str| text.read_table("Port_Strings", key).unwrap_or(en).to_owned();
+    let shown = dfo_arena::arena::ladder::enemy_display_name(i64::from(m)).map(str::to_owned);
+    let foe = text.enemy_name(&json!(m), Some(shown.unwrap_or_else(|| port("gs.calm.foe", "The enemy"))));
     let skill = dfo_sheet::skills::SKILL_NAMES_EN.get(s as usize).copied().unwrap_or("");
-    format!("{foe} is pacified by your {skill} skill.")
+    port("gs.calm.line", "{foe} is pacified by your {skill} skill.")
+        .replace("{foe}", &foe.unwrap_or_default())
+        .replace("{skill}", skill)
 }
 
 /// The game server's display hosts of one page.
@@ -70,6 +76,8 @@ pub struct GsDisplay {
     pub blows: blow::Blows,
     pub mauls: maul::Mauls,
     pub bodies: body::Bodies,
+    /// The player's language for the lines said here; English (no table) until the client loads a locale.
+    pub text: LocaleText,
     /// The last frame's rows, for the draw and the tests.
     pub last: GsOut,
 }
@@ -160,7 +168,7 @@ impl GsDisplay {
                     d.bodies.hear(GS_FOE_OWNER, data.get("k").and_then(Value::as_str), bw);
                 }
             }
-            HostEvent::Foes(FoesEvent::Calm { m, s }) => out.lines.push(calm_line(*m, *s)),
+            HostEvent::Foes(FoesEvent::Calm { m, s }) => out.lines.push(calm_line(*m, *s, &self.text)),
             HostEvent::Loot(LootEvent::Words { k, l }) => out.words.push((k.clone(), l.clone())),
             HostEvent::Vitals(VitalsEvent::Died) => out.died = true,
             HostEvent::Wear(WearEvent::Refused(line)) => out.lines.push((*line).to_owned()),
@@ -231,6 +239,15 @@ mod tests {
         assert!(out.died);
         assert_eq!(out.plays, vec![Play::Harm(4.0)]);
         assert_eq!(out.words.len(), 1);
+    }
+
+    #[test]
+    fn the_calm_line_is_said_in_the_players_language() {
+        let mut text = LocaleText::default();
+        text.locale = "de".into();
+        text.patch("de", "Port_Strings", [("gs.calm.line".to_string(), "{foe} beruhigt ({skill}).".to_string())]);
+        assert_eq!(calm_line(0, 1, &text), "Rat beruhigt (Etiquette).");
+        assert_eq!(calm_line(0, 1, &LocaleText::default()), "Rat is pacified by your Etiquette skill.");
     }
 
     #[test]
