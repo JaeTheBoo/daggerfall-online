@@ -180,6 +180,8 @@ pub trait CorpsePrefab {
     fn sphere(&self) -> Option<([f64; 3], f64)> {
         None
     }
+    /// A spell's missile met the prefab's trigger (`struck(spell, casterLevel, caster)`), by its element.
+    fn struck(&mut self, _element: u8) {}
     /// The runner's word that the body is gone (`gone(kind)`); false: the prefab has no road of its own.
     fn gone(&mut self, _kind: u8) -> bool {
         false
@@ -341,6 +343,24 @@ impl CorpsePrefabs {
         })
     }
 
+    /// The missiles in flight against the pool's bodies (DEX5b): one that meets a body's prefab trigger is spent on it
+    /// (its `struck`), and answers the body's key; the others fly on. `missiles` is each one's place and element.
+    // shortcut: a copy's missile (a body another page runs) only strikes the local prefab; its bundle to the runner
+    // (`send`, wire.js hitSpellFields) waits on the missile carrying its spell record and the caster's level.
+    pub fn missiles(&mut self, missiles: &[([f64; 3], u8)], reach: f64) -> Vec<(usize, u64)> {
+        let foes: Vec<(u64, BodyFate)> = self.fates.iter().map(|(k, f)| (*k, *f)).collect();
+        let mut hit = Vec::new();
+        for (i, (pos, element)) in missiles.iter().enumerate() {
+            if let Some(k) = self.struck(*pos, &foes, reach) {
+                if let Some(p) = self.prefabs.get_mut(&k) {
+                    p.struck(*element);
+                }
+                hit.push((i, k));
+            }
+        }
+        hit
+    }
+
     /// The bodies with a prefab standing.
     pub fn minted(&self) -> HashSet<u64> {
         self.prefabs.keys().copied().collect()
@@ -414,6 +434,16 @@ mod tests {
         assert_eq!(c.window.open, None, "the window closes with the body");
         c.settle(4, &mut lying.clone(), 1);
         assert!(c.minted().is_empty());
+    }
+
+    #[test]
+    fn a_missile_at_a_prefabs_trigger_is_spent_on_it() {
+        let mut c = CorpsePrefabs::default();
+        c.register(1618, 20, |_| Some(Box::new(Troll(0))));
+        let lying = BodyFate { dead: true, corpse: true, ..Default::default() };
+        c.mint(4, &lying, Some((1618, 20)));
+        c.fates.insert(4, lying);
+        assert_eq!(c.missiles(&[([5.0, 0.0, 0.0], 0), ([0.5, 0.0, 0.0], 1)], 0.45), vec![(1, 4)]);
     }
 
     #[test]

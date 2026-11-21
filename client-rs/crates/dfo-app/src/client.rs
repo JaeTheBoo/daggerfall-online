@@ -766,6 +766,15 @@ impl Client {
             let fates: Vec<(u64, bool, u16, u8)> =
                 pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
             self.windows.corpse.pool_frame(&fates, dt);
+            // a spell's missile meets a body's prefab trigger (corpseMarker.js corpsePrefabStruck) and is spent on it
+            let flying: Vec<([f64; 3], u8)> = self.magic.flights.missiles.iter().map(|m| (m.pos, m.element)).collect();
+            let reach = crate::hosts::magic::flight::MISSILE_COLLIDER_RADIUS;
+            let spent: Vec<usize> = self.windows.corpse.missiles(&flying, reach).into_iter().map(|h| h.0).collect();
+            let mut i = 0;
+            self.magic.flights.missiles.retain(|_| {
+                i += 1;
+                !spent.contains(&(i - 1))
+            });
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
             if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
