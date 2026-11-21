@@ -36,14 +36,23 @@ pub fn apply(ask: &UiAsk, save: &mut Value, book: &mut Vec<Value>) -> bool {
             let name = |v: &Value| v["name"].as_str().unwrap_or_default().to_string();
             book.sort_by_key(name);
             if *book == before {
-                // shortcut: the record's `cost` stands for rawSpellPointCost (spellbookWindow.js confirmSort);
-                // upgrade when the classic cost formula is ported for made spells.
-                book.sort_by(|a, b| a["cost"].as_f64().unwrap_or(0.0).total_cmp(&b["cost"].as_f64().unwrap_or(0.0)));
+                // rawSpellPointCost through the host's castCost (world.js: calculateCastCost(sp, playerEntity).sp)
+                let me: dfo_sheet::character::Character = serde_json::from_value(save.clone()).unwrap_or_default();
+                let cost = |v: &Value| raw_spell_point_cost(v, &me);
+                book.sort_by(|a, b| cost(a).total_cmp(&cost(b)));
             }
             keep_book(save, book)
         }
         _ => false,
     }
+}
+
+/// spellbookWindow.js `rawSpellPointCost`: the spell's cast cost in spell points for the caster `me`.
+// shortcut: dfo_magic's calculate_cast_cost leaves out the port's player modifiers (calculateCastCost's
+// portMods); upgrade when those are ported.
+fn raw_spell_point_cost(v: &Value, me: &dfo_sheet::character::Character) -> f64 {
+    let rec = dfo_magic::record::SpellRecord::from_value(v);
+    dfo_magic::cost::calculate_cast_cost(&rec, &|k| dfo_sheet::skills::skill_value(me, k), true).sp
 }
 
 /// The book back on the save as save.js reads it (`snap.spells`: a whole record loads whole).
@@ -113,9 +122,9 @@ mod tests {
         assert_eq!(book[0]["name"], "a");
         assert!(!apply(&ask("spellbook", "swap", &["1", "1"]), &mut save, &mut book), "the end holds");
         assert!(apply(&ask("spellbook", "sort", &[]), &mut save, &mut book));
-        assert_eq!(book[0]["name"], "b", "sorted by name changed nothing, so by cost");
+        assert_eq!(book[0]["name"], "a", "sorted by name changed nothing; by cost the even spells keep their places");
         assert!(apply(&ask("spellbook", "delete", &["0"]), &mut save, &mut book));
-        assert_eq!(save["spells"], json!([{"name": "a", "cost": 2}]));
+        assert_eq!(save["spells"], json!([{"name": "b", "cost": 1}]));
     }
 
     #[test]
