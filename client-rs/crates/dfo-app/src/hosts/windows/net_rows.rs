@@ -1302,3 +1302,27 @@ mod slice_tests {
     }
 }
 // pkg-worldhosts-passes end
+
+// pkg-winrows-pastbay
+#[cfg(test)]
+mod pastbay_tests {
+    use super::*;
+
+    #[test]
+    fn a_town_past_the_bay_is_a_town_here() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(bake) = dfo_scene::places::PlacesBake::load_default() else { return };
+        let p = bake.arena.iter().find(|p| p.kind == "town" && !dfo_terrain::in_bay(p.bx, p.by)).unwrap();
+        let place = dfo_intent::Place::Exterior { px: p.bx, py: p.by, region: String::new(), location: String::new() };
+        let t = town_at(Some(&a), Some(&place), crate::places::places_bake()).expect("a town past the Bay");
+        assert_eq!((t.name.as_str(), t.map_id), (p.name.as_str(), f64::from(dfo_scene::places::arena_place_id(p))));
+        assert!(t.capital.is_none());
+        // a capital's slice names its capital and centre
+        if let Some(pin) = bake.capitals.iter().flatten().next() {
+            let place =
+                dfo_intent::Place::Exterior { px: pin.px, py: pin.py, region: String::new(), location: String::new() };
+            let t = town_at(Some(&a), Some(&place), crate::places::places_bake()).expect("a capital");
+            assert_eq!(t.capital.map(|c| (c.2, c.3)), Some((pin.px, pin.py)));
+        }
+    }
+}
