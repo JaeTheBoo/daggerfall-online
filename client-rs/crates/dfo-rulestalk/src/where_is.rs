@@ -21,6 +21,17 @@ pub trait TalkText {
     }
     /// discovery.js `discoverBuilding`: the map reveal of `%hnt`.
     fn discover(&mut self, _b: &Building) {}
+    /// The town's spoken rumors, expanded (rumorMill.js `getValidRumors()` then `_expandCommon`), each its weight.
+    fn rumors(&mut self) -> Vec<(String, u32)> {
+        Vec::new()
+    }
+    /// answerPipeline.js deps `expandQuestTokens(questID, tokens)`: a quest answer's tokens as text.
+    fn quest_tokens(&mut self, _quest_id: u64, tokens: &serde_json::Value) -> String {
+        let list = tokens.as_array().map(Vec::as_slice).unwrap_or(&[]);
+        list.iter().filter_map(|t| t["text"].as_str()).collect()
+    }
+    /// A quest building marked on the map (getKeySubjectBuildingOnMap's markLocationOnMap).
+    fn mark_quest_building(&mut self, _key: i64, _name: &str) {}
 }
 
 /// townTalk.js `questionText(building)`: a greeting first (7215 + tone), a follow-up later (7218 + tone), the name
