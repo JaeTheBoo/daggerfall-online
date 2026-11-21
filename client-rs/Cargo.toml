@@ -48,6 +48,7 @@ members = [
     "crates/dfo-rulesv",
     "crates/dfo-rulesy",
     "crates/dfo-rulesz",
+    "crates/dfo-rulesx",
     "crates/dfo-scene",
     "crates/dfo-scenerules",
     "crates/dfo-sea",
