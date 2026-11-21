@@ -189,7 +189,7 @@ mod tests {
         let f0 = HostFrame { view: &view, enhanced: true, ..crate::hosts::scenes3::tests::frame_at(0.0) };
         let mut h = crate::hosts::scenes3::Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
         let step = |h: &mut crate::hosts::scenes3::Scenes3Hosts, f: &HostFrame| {
-            h.ride_frame(f, true, false, 0.0, false, "auto", None).and_then(|d| d.saddle)
+            h.ride_frame(f, true, false, 0.0, false, "auto").and_then(|d| d.saddle)
         };
         assert!(step(&mut h, &f0).is_some_and(|s| s.mode == "Horse"));
         let f1 = HostFrame { eye: [0.5, 1.7, 0.0], ..f0 };
