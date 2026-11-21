@@ -718,10 +718,17 @@ impl Client {
             // pkg-winrows-towntalk2 end
             // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
             let intents = {
+                // pkg-winrows-talkctx: the resident's regard and the town's name ride the press's ctx
+                let talk = self.source.player().and_then(|p| p.talk.clone());
+                let (regard, town) = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                    Some(o) => o.talk_ctx_of(talk.as_ref(), &self.windows.town_talk_dir),
+                    None => (0.0, String::new()),
+                };
                 let player = self.source.player();
                 let talk = player.and_then(|p| p.talk.as_ref());
                 // pkg-winrows-towntalk: the talk's tone and the sheet ride the legacy press
-                crate::hosts::windows::talk_topics::route_toned(intents, talk, &self.windows.town_talk, player)
+                let tt = &self.windows.town_talk;
+                crate::hosts::windows::talk_topics::route_ctx(intents, talk, tt, player, regard, &town)
             };
             // pkg-winrows-talk end
             // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey

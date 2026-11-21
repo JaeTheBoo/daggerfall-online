@@ -43,13 +43,25 @@ fn sheet_of(p: Option<&dfo_intent::Player>) -> (f64, f64) {
 
 /// `route` with the talk's tone (townTalk.js openTalkWindow `answer(row)`): a legacy row's press carries the tone's
 /// taste and topicRows' ctx (dfo_rulestalk::answer_pick).
-// shortcut: regard 0 and no town name (the Living World's regards and the town's book are not on the client); feed
-// them when they reach the frame.
+/// With no regard heard and no town known: regard 0 and an empty town name.
 pub fn route_toned(
     intents: Vec<Intent>,
     talk: Option<&Talk>,
     tt: &dfo_rulestalk::TownTalk,
     player: Option<&dfo_intent::Player>,
+) -> Vec<Intent> {
+    route_ctx(intents, talk, tt, player, 0.0, "")
+}
+
+// pkg-winrows-talkctx
+/// `route_toned` with topicRows' whole ctx: the resident's regard (residentRegard) and the town's name.
+pub fn route_ctx(
+    intents: Vec<Intent>,
+    talk: Option<&Talk>,
+    tt: &dfo_rulestalk::TownTalk,
+    player: Option<&dfo_intent::Player>,
+    regard: f64,
+    town: &str,
 ) -> Vec<Intent> {
     let (per, eti) = sheet_of(player);
     let Some(t) = talk.filter(|t| t.resident.is_some() && !t.topics.is_empty()) else { return intents };
@@ -61,7 +73,7 @@ pub fn route_toned(
                 let res = t.resident.clone().unwrap_or_default();
                 let topic = t.topics[n as usize - first].clone();
                 let taste = tt.taste(0);
-                let ctx = dfo_rulestalk::legacy_ctx(0.0, per, eti, "");
+                let ctx = dfo_rulestalk::legacy_ctx(regard, per, eti, town);
                 Intent::Ui(UiAsk {
                     screen: SCREEN.into(),
                     verb: "Topic".into(),
