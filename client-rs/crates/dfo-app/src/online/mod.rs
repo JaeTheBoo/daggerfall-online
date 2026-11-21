@@ -1216,6 +1216,9 @@ mod tests {
         let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
         let dir = dir.map(|v| (v / l) as f32);
         assert!(h.take_door(vec![Intent::Activate], Some(&street), eye.map(|v| v as f32), dir).is_empty());
+        // a greeting's box holds the step until it shuts
+        h.popup = None;
+        h.release();
         let room = h.want(run.w.view().place.clone()).unwrap();
         let mut inside = crate::places::load(&a, &room, false).unwrap();
         h.arrive(Some(&room), &mut inside);
