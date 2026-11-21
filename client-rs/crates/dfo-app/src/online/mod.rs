@@ -11,6 +11,7 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod staff_link;
 pub mod town;
 pub mod towns;
 
@@ -269,13 +270,15 @@ impl OnlineWorld {
     // pkg-staff feed
     /// The follow's target as my relay shows them (net/staffHook.js `peer`: by account, or by socket id): its pose and
     /// whether it rides (`rd`).
-    // shortcut: the JS reads the eye's own room (a second socket); this reads the page's own peers, so a target in
-    // another room is unseen. Upgrade when the driver holds the eye's socket.
+    /// The eye's own link answers while the follow's links stand (staff_link.rs); before, the page's own peers.
     pub fn staff_seen(
         &self,
         target: Option<&str>,
         pid: Option<&str>,
     ) -> Option<(dfo_powers::staff::hook::HookPose, bool)> {
+        if let Some(l) = self.driver.staff_links.as_ref() {
+            return l.seen(pid);
+        }
         let r = self.driver.relay.as_ref()?;
         let p = r
             .peers
