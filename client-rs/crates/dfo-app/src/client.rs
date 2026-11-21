@@ -1272,6 +1272,8 @@ impl Client {
             });
             let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);
             self.combat.feed.fight.hurt += a.struck;
+            let heard = self.arena.heard(&a.cues, &self.audio.engine);
+            self.audio.bus.post_all(heard);
             // arenaBouts.js relayWord `hp` -> myHealth: my shown health is the relay's share of my whole
             if let Some((h, _)) = a.my_health {
                 if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
@@ -2832,7 +2834,9 @@ impl Client {
         let now = self.clock_ms;
         let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let Some(o) = o else { return };
-        let _ = self.arena.shout(dir, now, &mut |c| o.world.arena.cheer(c));
+        let Some(cues) = self.arena.shout(dir, now, &mut |c| o.world.arena.cheer(c)) else { return };
+        let heard = self.arena.sound.cue(&cues, 1.0);
+        self.audio.bus.post_all(heard);
     }
 
     // pkg-staff draw: the staff layers' press, topmost first; true when they took it

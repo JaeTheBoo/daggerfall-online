@@ -5,6 +5,7 @@
 
 pub mod draw;
 pub mod relay_bout;
+pub mod sound;
 
 use dfo_arena::arena::scenes::HudModel;
 use dfo_arena::duel::arena_law::ArenaOut;
@@ -70,6 +71,9 @@ pub struct ArenaHost {
     pub hit: Option<draw::StandsHit>,
     /// The floor's place while the book holds a bout (`floor_name`).
     pub floor: Option<String>,
+    /// The stands heard.
+    pub sound: sound::CrowdSound,
+    last: Option<f64>,
 }
 
 impl ArenaHost {
@@ -80,6 +84,22 @@ impl ArenaHost {
             (Some(name), Some(Place::Exterior { .. })) => Some(Place::Block { name: name.clone() }),
             _ => source,
         }
+    }
+
+    /// The frame's cues heard and the bed set at the crowd's mood, `near` 1 in the floor's level (relayFrame `C.near ?? 1`),
+    /// the bed stopped with no bout (stopBout's `sound.stop()`).
+    pub fn heard(
+        &mut self,
+        cues: &[(String, f64)],
+        engine: &std::sync::Arc<std::sync::Mutex<dfo_audio::engine::AudioEngine>>,
+    ) -> Vec<dfo_audio::cues::Cue> {
+        let mood = self.bout.as_ref().and_then(|b| b.crowd.as_ref()).map(|c| c.mood);
+        if mood.is_some() {
+            self.sound.ensure(engine);
+        }
+        let mut out = self.sound.cue(cues, 1.0);
+        out.extend(self.sound.bed(mood, 1.0));
+        out
     }
 
     /// The stands' press `dir` (1 cheer, -1 boo), `send` asking the relay: the crowd's cue names, None refused.
@@ -103,6 +123,8 @@ impl ArenaHost {
             Some((o, _)) => self.bout = Some(RelayBout::start(RelayAsk { o: o.to_owned(), ..RelayAsk::default() })),
             None => self.bout = None,
         }
+        let dt = self.last.map_or(0.0, |l| (now - l) / 1000.0);
+        self.last = Some(now);
         let Some(b) = self.bout.as_mut() else {
             self.hud = None;
             return out;
@@ -115,6 +137,10 @@ impl ArenaHost {
             out.struck += h.struck.unwrap_or(0.0);
             out.my_health = h.my_health.or(out.my_health);
             out.cues.extend(h.cues.into_iter().map(|c| (c.s, c.v)));
+        }
+        // relayFrame: the crowd settles each frame
+        if let Some(c) = b.crowd.as_mut() {
+            dfo_arena::arena::crowd::crowd_tick(c, dt);
         }
         self.hud = b.hud(now, None);
         out
