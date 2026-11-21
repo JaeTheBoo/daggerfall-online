@@ -12,9 +12,10 @@ const DECKS_MAX: usize = 12;
 const NAME_MAX: usize = 40;
 
 fn binder(save: &mut Value) -> Option<&mut Value> {
-    save["items"].as_array_mut()?.iter_mut().find(|i| {
-        i["templateIndex"].as_i64() == Some(BINDER_TEMPLATE) && i["group"].as_str() == Some(BINDER_GROUP)
-    })
+    save["items"]
+        .as_array_mut()?
+        .iter_mut()
+        .find(|i| i["templateIndex"].as_i64() == Some(BINDER_TEMPLATE) && i["group"].as_str() == Some(BINDER_GROUP))
 }
 
 /// A save-only press: whether `screen`/`verb` was one, and the words to say. The save is changed in place.

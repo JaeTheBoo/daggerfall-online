@@ -377,6 +377,14 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        // playClock.js knock: the play beat rides a heartbeat (heartbeat.js `body.beat`); signed out, it is dropped
+        if ask.screen == "playClock" && ask.verb == "beat" {
+            if !self.signed_in {
+                return UiRoute::Local("heartbeat.js: signed out, the knock dropped");
+            }
+            return crate::account_routes::create_heartbeat(&serde_json::json!({ "beat": true }))
+                .map_or(UiRoute::Refused, UiRoute::Account);
+        }
         if ask.screen == "pause" && ask.verb == "Season" && ask.args.first().map(String::as_str) == Some("Open") {
             self.ask_season_boards();
             return UiRoute::Window;
