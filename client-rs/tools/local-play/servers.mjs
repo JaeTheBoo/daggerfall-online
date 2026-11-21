@@ -66,7 +66,10 @@ const ITEMS = [
   { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
 ];
 const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD } : { position: { mapPixel: PIXEL } };
-layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS });
+// the dungeon run fights a layout foe in a pack of rats and imps: a newborn's 50 health falls before the foe does,
+// so the throwaway save carries a deep pool (the seat's most health is its record's, seatVitals.js _max)
+const DEEP = START === 'dungeon' ? { maxHealth: 5000, health: 5000 } : {};
+layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, ...DEEP, spells: SPELLS, items: ITEMS });
 // a second throwaway account whose character owes a level: its held skill sum past the start, so the home's act
 // channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
 const LEVELER = 'LocalLeveler';

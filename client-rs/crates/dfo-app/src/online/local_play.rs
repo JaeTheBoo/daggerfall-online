@@ -820,8 +820,12 @@ fn local_play_dungeon() {
     let mut killed = None;
     let t = Instant::now();
     // a debug build draws about a frame a second in the dungeon: ten minutes of wall time to fell it
+    // one foe to the end: the nearest one changes as the pack moves, and the blows spread over them
+    let mut target = None;
     while t.elapsed() < Duration::from_secs(600) {
-        let Some((k, at)) = held(&mut r) else { break };
+        let kept = target.and_then(|k| foes_heard(&r).into_iter().find(|f| f.0 == k && !f.2).map(|f| (f.0, f.1)));
+        let Some((k, at)) = kept.or_else(|| held(&mut r)) else { break };
+        target = Some(k);
         let feet = r.feet();
         let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];
         let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
@@ -833,6 +837,8 @@ fn local_play_dungeon() {
         for _ in 0..6 {
             r.frame();
         }
+        let (hits, heard) = (r.gs_said("\"t\":\"hit\"").len(), r.gs_sent.lock().unwrap().len());
+        eprintln!("local play: swinging at {k}, {flat:.1} m off, {hits} hits up, {heard} frames, {:?} in", t.elapsed());
         if foes_heard(&r).iter().any(|f| f.0 == k && f.2) {
             killed = Some(k);
             break;
