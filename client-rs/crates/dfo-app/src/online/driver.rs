@@ -131,6 +131,8 @@ pub struct Driver {
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
+    /// The bodies this player's blows felled (the hunt host's loose nodes).
+    pub bodies: crate::hosts::gather::hunt::Bodies,
 }
 
 /// SPELLS.STD's records from ARENA2, empty without it.
@@ -277,6 +279,7 @@ impl Driver {
             pack: Vec::new(),
             harvested: Vec::new(),
             last_harvest: None,
+            bodies: Default::default(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {

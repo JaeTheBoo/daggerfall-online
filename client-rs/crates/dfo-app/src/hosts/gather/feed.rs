@@ -176,6 +176,8 @@ pub struct BookRows<'a> {
     pub nodes: Vec<Node>,
     pub pack: Vec<i64>,
     pub harvested: std::cell::RefCell<Vec<Harvested>>,
+    /// The Gentle acts setting.
+    pub gentle: bool,
 }
 
 impl BookRows<'_> {
@@ -203,6 +205,9 @@ impl GatherRows for BookRows<'_> {
     }
     fn tool(&self, template: i64) -> bool {
         self.pack.contains(&template)
+    }
+    fn gentle(&self) -> bool {
+        self.gentle
     }
     fn harvested(&self) -> Vec<Harvested> {
         self.harvested.take()

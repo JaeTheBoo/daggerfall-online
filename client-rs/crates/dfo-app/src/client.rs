@@ -967,11 +967,25 @@ impl Client {
         // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
         let out = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             Some(o) => {
+                let mut nodes = self.stream.gather.nodes();
+                // the server's word that my blow felled a pool foe stamps its body (huntHost.js's kill listener)
+                let pool = &self.combat.gs.game.pool;
+                for e in &self.combat.gs.told.events {
+                    use dfo_net::gs_hosts::{led::LedEvent, HostEvent};
+                    let HostEvent::Led(LedEvent::Sync { key, mine: true, .. }) = e else { continue };
+                    let Some(f) = pool.get(*key) else { continue };
+                    let id = std::array::from_fn(|_| (crate::online::prof::dice() * 256.0) as u8);
+                    o.driver.bodies.stamp(*key, i64::from(f.mobile), f.feet, wall_ms, id);
+                }
+                let lying = |k: u64| pool.get(k).filter(|f| f.dead).map(|f| f.feet);
+                nodes.extend(o.driver.bodies.nodes(lying, &o.driver.pack, wall_ms));
                 let rows = BookRows {
                     book: &o.world.prof.book,
-                    nodes: self.stream.gather.nodes(),
+                    nodes,
                     pack: o.driver.pack.clone(),
                     harvested: std::mem::take(&mut o.driver.harvested).into(),
+                    // shortcut: the Gentle acts setting is not read yet (no prefs store); read it once one stands.
+                    gentle: false,
                 };
                 self.gather.step(&f, &rows, &input)
             }
