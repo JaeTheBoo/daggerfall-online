@@ -358,6 +358,10 @@ pub struct Player {
     pub owned_ship: Option<f64>,
     #[serde(default)]
     pub lent_ship: Option<f64>,
+    /// The places the character has discovered, by their discovery keys (src/systems/discovery.js `discoveryKeyOf`:
+    /// a Bay place's map id's low 20 bits); None where the world keeps no set (every place shows).
+    #[serde(default)]
+    pub discovered: Option<Vec<u32>>,
 }
 
 /// An open container's side of the pack: its window title and what it holds.
