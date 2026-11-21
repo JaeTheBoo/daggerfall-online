@@ -481,6 +481,12 @@ impl Client {
         // shortcut: no wind; the app has no sky deck, so windDrive is off (world.js setFlatWind null). Hand
         // wind_drive's [wind_v, clock, gust] once the sky's cloud wind is read.
         self.stream.landmarks.sky(&self.lighting.fog, None);
+        // pkg-winrows-jflats: the road layer past the Bay as it lands (Paths.past), for the roadside pairs
+        let landed = self.scenes3.roads.queue.len() + self.scenes3.roads.pending;
+        self.stream.landmarks.past(&self.scenes3.roads.layer, landed);
+        // shortcut: Windfall's law is handed off (all zero, windfallUniforms with no frame), as the app runs no
+        // Windfall frame; hand windfall_uniforms of its WindFrame and the view's right once it does.
+        self.stream.landmarks.windfall([0.0; 8], [1.0, 0.0, 0.0]);
         match self.stream.step(g, eye, settle) {
             Ok(Some((mut scene, mut textures))) => {
                 // hosts3-sd2: the Ghostfence's pylons and Ghostgate on the built pixels
@@ -495,6 +501,8 @@ impl Client {
                 }
                 // the POI parts whose `shadow` is off
                 self.renderer.set_no_cast(self.stream.no_cast.iter().copied());
+                // pkg-winrows-jflats: the landmarks' casters, drawn into the sun's maps alone
+                self.renderer.set_cast_only(self.stream.cast_only.iter().copied());
                 if let Err(e) = self.show_water(gpu, water) {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
