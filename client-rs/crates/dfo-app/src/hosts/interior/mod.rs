@@ -55,6 +55,8 @@ pub struct DoorWorld {
     pub online: bool,
     /// The interaction mode is Steal.
     pub steal: bool,
+    /// The game server runs the street (doorBash.js bashServed): it rolls a bash.
+    pub served: bool,
 }
 
 /// The room's treasure piles as the host's dropped-loot pool holds them: key, place, the stock's source.
@@ -159,6 +161,11 @@ pub struct InteriorHosts {
     /// A locked street door met in Steal mode: the lockpick's ask (lock, key), taken by the client for lockpickHost
     /// frontDoor; and the door it stands for, entered once the window says the lock opened.
     pub pick: Option<(f64, String)>,
+    /// A bash ask for the game server's seat (`{ t: 'deed', k: 'bs', q, m, o, lv, g }`), taken by the client; and the
+    /// ask waiting on its answer (q, the door's mark).
+    pub bash_ask: Option<serde_json::Value>,
+    bashing: Option<(u32, String)>,
+    bash_q: u32,
     /// The marks' draw pass.
     pub mark_pass: draw::MarkPasses,
     /// The place's surfaces, which stop the activation ray (a door behind a wall is not pressed).
@@ -480,6 +487,26 @@ impl InteriorHosts {
         Some(crate::hosts::windows::ask("stock", "open", &[key, &source.json()]))
     }
 
+    /// gsBashLaw.js readGsBashAnswer's answer to the bash asked: a door that gave is walked through (broken in); a
+    /// crime noticed is the server's to tell.
+    pub fn bash_answered(&mut self, q: u32, open: bool, source: Option<&Place>, eye: [f32; 3]) {
+        let Some((asked, mark)) = self.bashing.take() else { return };
+        if asked != q {
+            self.bashing = Some((asked, mark));
+            return;
+        }
+        if !open || self.pending.is_some() {
+            return;
+        }
+        let ways = self.doors_here();
+        let Some(i) = ways.iter().position(|w| front_key(w) == mark) else { return };
+        self.greet(&ways[i], false, true);
+        if let Some(how) = self.way_through(&ways, i, eye.map(f64::from)) {
+            let to = Place::Interior { block: ways[i].block.clone(), record: ways[i].record };
+            self.pending = Some(Step { to, from: source.cloned(), how });
+        }
+    }
+
     /// The lockpick window's word that the lock asked for at a street door opened (lockpickHost's frontDoor tail): the
     /// door it stands for.
     fn lock_opened(&mut self, intents: &[Intent]) -> Option<usize> {
@@ -559,8 +586,18 @@ impl InteriorHosts {
         };
         let gate = static_door_gate(&press, &mut self.cues);
         let DoorGate::Bash { opened } = gate else { return gate };
-        // CLIENT-DECIDES: online the game server's seat rolls the bash and its crime; the client walks in only
-        // through a door that stood open.
+        // CLIENT-DECIDES: where the game server runs the street (doorBash.js bashServed) its seat rolls the bash and
+        // its crime (seatBash.js): the ask goes out and the door waits on the answer.
+        if world.online && world.served {
+            let mark = front_key(w);
+            self.bash_q += 1;
+            let lv = lock.trunc().clamp(0.0, dfo_wire::gs::laws::DEED_LOCK_MOST) as i64;
+            let frame = serde_json::json!({ "t": "deed", "k": "bs", "q": self.bash_q, "m": mark, "o": u8::from(opened), "lv": lv, "g": 0 });
+            self.bash_ask = Some(frame);
+            self.bashing = Some((self.bash_q, mark));
+            return DoorGate::Pass;
+        }
+        // online with no seat the client walks in only through a door that stood open
         let gives = if world.online {
             opened
         } else {

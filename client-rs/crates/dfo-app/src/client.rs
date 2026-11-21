@@ -512,8 +512,9 @@ impl Client {
             (f64::from(p.level), f64::from(pick))
         });
         let steal = self.input.mode == crate::input::Mode::Steal;
+        let served = self.combat.gs.session.is_some();
         self.interior.world =
-            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal };
+            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal, served };
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
@@ -595,6 +596,22 @@ impl Client {
         if let Some(rows) = self.source.gs_rows().and_then(|b| b.downcast::<dfo_net::gs_feed::GsRows>().ok()) {
             self.combat.feed.gs.events.extend(rows.events);
         }
+        // pkg-worldhosts: a street door's bash asked of the seat, and the seat's answer (gsBashLaw.js readGsBashAnswer)
+        if let Some(f) = self.interior.bash_ask.take() {
+            if let Some(gs) = self.combat.gs.session.as_mut() {
+                gs.send_frame(&f);
+            }
+        }
+        for e in &self.combat.feed.gs.events {
+            let dfo_net::gs::GsEvent::Frame(f) = e else { continue };
+            if f["t"] == "deed" && f["k"] == "bs" {
+                if let Some(q) = f["q"].as_u64() {
+                    let place = self.source.view().place.clone();
+                    self.interior.bash_answered(q as u32, f["ok"] == 1, place.as_ref(), self.cam.eye);
+                }
+            }
+        }
+        // pkg-worldhosts end
         // online, the combat list's hosts speak on the driver's seat: one socket, as the JS page has one
         if self.combat.gs.session.is_none() {
             let seat = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
