@@ -148,7 +148,11 @@ impl Hosts {
         let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
         let mut scene = base.clone();
+        if self.gather.ground.is_some() {
+            textures.extend(g.flat_archive(gather::NODE_FLAT_ARCHIVE));
+        }
         self.gather.sink(&mut scene, &|a, r| g.flat_size(a, r));
+        scene.billboards.extend(self.gather.node_flats(&|a, r| g.flat_size(a, r)));
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
         scene.meshes.extend(self.poi.meshes().cloned());
         scene.meshes.extend(self.landmarks.meshes().cloned());

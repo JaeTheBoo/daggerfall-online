@@ -14,8 +14,8 @@
 //!
 //! Departures, named: no rocks (the pixel's rock pieces are not kept), so a node is never kept out of one; the
 //! forests' and the jungle's own trees are not laid, so only DFU's scatter's trees stand nodes; no verge (roads); the town's rect is the scene's own town's only; the jungle word is the Bay's Bantha field
-//! (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt is not ported). The node's own look (a herb's flat, a vein's
-//! rock) is not drawn: only its mark.
+//! (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt is not ported). A patch's plant and a vein's or boulder's ore
+//! stand as item flats (`node_flats`), unwashed.
 
 use std::collections::HashMap;
 
@@ -26,6 +26,9 @@ use dfo_render::{BillboardBatch, TexKey};
 use dfo_rulesg::gather_stand::{pixel_nodes, ForestFlat, GatherNode, LocationRect, PixelEntry, Terrain};
 use dfo_rulesg::node_law::Ground;
 use dfo_terrain::floracover::is_tree_record;
+use dfo_trades::professions::materials::mined_material;
+
+use crate::hosts::gather::haul::rules;
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -33,6 +36,10 @@ use crate::world::TextureData;
 /// The marks' glow (gatherHost.js NODE_MARK's warm gold).
 const MARK_KEY: TexKey = TexKey::new(9105, 0, 0);
 const MARK_RGBA: [u8; 4] = [255, 214, 110, 200];
+
+/// The item flats' archive the herb patches, veins and boulders draw from (herbHost.js HERB_FLAT_ARCHIVE, mineHost.js
+/// ORE_FLAT_ARCHIVE).
+pub const NODE_FLAT_ARCHIVE: u16 = dfo_hosts::land::gather::ORE_FLAT_ARCHIVE;
 
 /// The kinds' `gone` (herbHost.js, mineHost.js, treeHost.js, fishHost.js): the book's `taken` names a node by the
 /// harvest it gave (`"<node>|<harvest>"`), so a patch is gone once both its herbs and its food are.
@@ -82,7 +89,8 @@ pub struct GatherStand {
     marked: Vec<String>,
     marks: Option<BillboardBatch>,
     sent: bool,
-    /// The felled trees' nature flats (archive, record, scene base), and whether they moved since the last frame.
+    /// The felled trees' nature flats (archive, record, scene base), and whether they or the nodes standing moved since
+    /// the last frame.
     felled: Vec<(u16, u32, [f32; 3])>,
     felled_moved: bool,
 }
@@ -265,10 +273,64 @@ impl GatherStand {
                 l.flats.iter().filter(|(a, r, _)| is_tree_record(u32::from(*a), *r)).collect();
             felled.extend(gone.iter().filter_map(|n| trees.get(n.flat.as_ref()?.id as usize).map(|f| **f)));
         }
-        if felled != self.felled {
-            self.felled = felled;
-            self.felled_moved = true;
+        self.felled = felled;
+        self.felled_moved = true;
+    }
+
+    /// The kinds' `flatsOf` (herbHost.js, mineHost.js): each standing patch's plant and each vein's and boulder's ore
+    /// or stone as item flats of NODE_FLAT_ARCHIVE about its foot, batched by picture and scale. A tree is its
+    /// forest's own flat and a school is never drawn. `size` is a flat's billboard size in the archive.
+    // shortcut: an ore's wash (ORE_WASH, the batch tint) is not worn - the renderer's billboards take no tint yet;
+    // the ores still differ by their own item pictures.
+    pub fn node_flats(&self, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>) -> Vec<BillboardBatch> {
+        use dfo_hosts::land::gather::{mine_flats, mine_record, mine_scale, patch_flats, MineWhat, PATCH_SCALE};
+        let mut groups: Vec<((u16, u32), Vec<[f32; 3]>)> = Vec::new();
+        for s in self.pixels.values() {
+            for n in &s.nodes {
+                let slot = n.slot.unwrap_or(0.0) as u32;
+                let (record, scale, centers) = match (n.kind, n.what) {
+                    ("herb", _) => {
+                        let Some(r) = n.herb.and_then(|t| rules().book.by_index(t as f64)?.world_texture_record) else {
+                            continue;
+                        };
+                        (r as u16, PATCH_SCALE, patch_flats(slot, n.local))
+                    }
+                    ("mine", what) => {
+                        let what = match what {
+                            Some("boulder") => MineWhat::Boulder,
+                            Some("dvein") => MineWhat::DVein,
+                            Some("motherlode") => MineWhat::Motherlode,
+                            _ => MineWhat::Vein,
+                        };
+                        let own = n
+                            .material
+                            .and_then(mined_material)
+                            .filter(|m| m.group.is_some())
+                            .and_then(|m| rules().book.by_index(m.template_index as f64)?.world_texture_record)
+                            .map(|r| r as u16);
+                        (mine_record(what, own), mine_scale(what), mine_flats(what, slot, n.local))
+                    }
+                    _ => continue,
+                };
+                let c = s.corner;
+                let bases = centers
+                    .iter()
+                    .map(|p| [(p[0] + f64::from(c[0])) as f32, p[1] as f32, (p[2] + f64::from(c[1])) as f32]);
+                let key = (record, (scale * 100.0) as u32);
+                match groups.iter_mut().find(|(k, _)| *k == key) {
+                    Some((_, b)) => b.extend(bases),
+                    None => groups.push((key, bases.collect())),
+                }
+            }
         }
+        groups
+            .into_iter()
+            .filter_map(|((record, scale), bases)| {
+                let [w, h] = size(NODE_FLAT_ARCHIVE, u32::from(record))?;
+                let k = scale as f32 / 100.0;
+                Some(BillboardBatch { texture: TexKey::new(NODE_FLAT_ARCHIVE, record, 0), size: [w * k, h * k], bases })
+            })
+            .collect()
     }
 
     /// How many felled trees are sunk now.
@@ -420,6 +482,37 @@ mod tests {
         h.ground = Some(ground(px, false, 3));
         h.frame(&climate, &land, at);
         assert!(h.billboards().next().is_none());
+    }
+
+    #[test]
+    fn the_patches_veins_and_boulders_stand_as_item_flats_about_their_feet() {
+        // TAMRIEL-WIDE: past the Bay
+        let px = (1100, 260);
+        let (samples, tiles) = flat();
+        let land =
+            |p: (i32, i32)| (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None, flats: &[] });
+        let climate = |p: (i32, i32)| (p == px).then_some((231, None));
+        let mut h = GatherStand::default();
+        h.built(&BuiltPixel { key: world_pixel_key(px.0, px.1), corner: [0.0, 0.0], pit: None });
+        h.ground = Some(ground(px, true, 1));
+        h.frame(&climate, &land, [400.0, 0.0, 400.0]);
+        let nodes: Vec<&GatherNode> = h.pixels.values().flat_map(|s| &s.nodes).collect();
+        let want: usize = nodes
+            .iter()
+            .map(|n| match (n.kind, n.what) {
+                ("herb", _) => 5,
+                ("mine", Some("motherlode")) => 7,
+                ("mine", _) => 3,
+                _ => 0,
+            })
+            .sum();
+        assert!(want > 0, "patches or veins stand");
+        let size = |a: u16, _r: u32| (a == NODE_FLAT_ARCHIVE).then_some([1.0, 2.0]);
+        let batches = h.node_flats(&size);
+        assert!(batches.iter().all(|b| b.texture.archive == NODE_FLAT_ARCHIVE && b.size[0] > 1.0));
+        assert_eq!(batches.iter().map(|b| b.bases.len()).sum::<usize>(), want, "every node's flats, no tree's");
+        // an archive that will not load stands none
+        assert!(h.node_flats(&|_, _| None).is_empty());
     }
 
     #[test]

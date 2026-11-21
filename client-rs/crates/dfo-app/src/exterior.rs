@@ -449,6 +449,25 @@ impl Ground {
         self.pixels.get(&p).map(|px| px.flats.as_slice())
     }
 
+    /// A flat archive the gathering nodes draw from (an item archive), read once: its textures, to send, the first
+    /// time; none after, or where it will not load.
+    pub fn flat_archive(&mut self, a: u16) -> Vec<TextureData> {
+        if self.archives.contains_key(&a) {
+            return Vec::new();
+        }
+        match archive_textures(&self.arena2, &self.palette, a, true) {
+            Ok((sizes, tex, _)) => {
+                self.archives.insert(a, Some(sizes));
+                tex
+            }
+            Err(e) => {
+                eprintln!("dfo-app: texture archive {a} did not load ({e})");
+                self.archives.insert(a, None);
+                Vec::new()
+            }
+        }
+    }
+
     /// A nature flat's billboard size (archive, record), once its archive is read.
     pub fn flat_size(&self, archive: u16, record: u32) -> Option<[f32; 2]> {
         self.archives.get(&archive)?.as_ref()?.get(record as usize).copied()
