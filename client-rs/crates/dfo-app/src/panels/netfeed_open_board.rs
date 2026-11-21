@@ -41,8 +41,15 @@ fn town_of(region: &str, location: &str) -> Town {
         t.map_id = Some(loc.map_table_data.map_id as i64);
         let v = serde_json::to_value(&loc).unwrap_or(Value::Null);
         let name_of = |r: i64| dfo_rulesd::systems::town::seats::default_region_name(r);
-        // shortcut: no hub test (regionHubs.byMapId); a hub seat reads as a plain one until the hubs are ported
-        t.seat = dfo_rulesd::systems::town::seats::seat_of_location(&v, &name_of, &|_| false);
+        // world.js townSeats' isHub: regionHubs.byMapId (regionHubs.js pickRegionHubs) over the region's own rows; one
+        // region's rows decide its hub, so only this region's are read
+        let rows: Vec<Value> = (0..reg.location_count as usize)
+            .filter_map(|i| maps.location_in(&reg, ri, i).ok())
+            .filter_map(|l| serde_json::to_value(&l).ok())
+            .collect();
+        let hubs = dfo_realm::region::hubs::pick_region_hubs(&rows, &dfo_realm::region::hubs::region_name_of, &|_| true);
+        let is_hub = |k: u32| hubs.by_map_id.iter().any(|(m, _)| *m == k);
+        t.seat = dfo_rulesd::systems::town::seats::seat_of_location(&v, &name_of, &is_hub);
     });
     t
 }
@@ -96,7 +103,13 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         return;
     }
     // noticeWindow.js load: `seenAtOpen = book.seenAt(map)`, then `book.markSeen(map)` (noticeBook.js: the newest `at`)
-    // shortcut: the marks live for the session, not in the page's storage; keep them in the app's store to upgrade
+    // CLIENT-DECIDES: the marks are kept in the config folder's notice_seen.json, as the JS keeps them in the page's storage
+    let path = crate::store::config_dir().map(|d| d.join("notice_seen.json"));
+    if world.open.seen_at.is_empty() {
+        let kept = path.as_ref().and_then(|p| std::fs::read_to_string(p).ok());
+        let kept: std::collections::HashMap<String, f64> = kept.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        world.open.seen_at.extend(kept.into_iter().filter_map(|(k, v)| Some((k.parse().ok()?, v))));
+    }
     let map = town.map_id.unwrap_or(0);
     let data = world.open.board.as_ref().and_then(|r| r.as_ref().ok());
     if let (Some(d), None) = (data, world.open.seen_open) {
@@ -104,6 +117,14 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         let ats = ["notices", "notes"].into_iter().filter_map(|k| d[k].as_array()).flatten();
         let newest = ats.filter_map(|x| x["at"].as_f64()).fold(0.0, f64::max);
         world.open.seen_at.insert(map, newest);
+        let out: std::collections::HashMap<String, f64> =
+            world.open.seen_at.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+        if let (Some(p), Ok(text)) = (path.as_ref(), serde_json::to_string(&out)) {
+            if let Some(d) = p.parent() {
+                let _ = std::fs::create_dir_all(d);
+            }
+            let _ = std::fs::write(p, text);
+        }
     }
     // the boards' times are the service's wall clock, seconds
     let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
