@@ -151,6 +151,8 @@ pub struct NetWorld {
     /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
     /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
     host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
+    /// pkg-worldhosts-passes: the Marks book's answers (route, request body, answer), until the app drains them.
+    pub marks_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
     // pkg-winrows-netrows3: the Roll's tracker (npcRollTracker.js), its lease and its words for the windows
     pub roll: crate::roll_tracker::RollTracker,
     pub roll_lease: Option<String>,
@@ -626,6 +628,13 @@ impl NetWorld {
             self.roll_events.extend(ev);
             return true;
         }
+        // pkg-worldhosts-passes: the Marks book's asks (marksBook.js refresh, sell, settle) answered to the app's book
+        if matches!(ask.route, "accountMarks.balance" | "accountMarks.exchange") {
+            let body = ask.body.clone().unwrap_or(serde_json::Value::Null);
+            self.marks_answers.push((ask.route, body, answer.clone()));
+            return true;
+        }
+        // pkg-worldhosts-passes end
         // pkg-winrows-netrows2: a window's press answered goes back to its window
         let pressed = self.answers.heard(&ask.path, answer);
         if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
