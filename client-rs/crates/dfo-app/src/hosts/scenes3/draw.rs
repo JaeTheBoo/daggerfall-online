@@ -16,7 +16,9 @@ use dfo_render::camera::Camera;
 use dfo_render::far_landmarks::LandmarkMesh;
 use dfo_render::far_ring::{FarLandmark, FarRingPass};
 use dfo_render::flag_cloth::{FlagClothPass, FlagPicture, FLAG_TEX_W};
+use dfo_render::ocean_holes_pass::{HolesFrame, OceanHolesPass};
 use dfo_render::particles_pass::{ParticleEffect, ParticlesPass};
+use dfo_render::serpent_pass::{SerpentFrame, SerpentPass};
 use dfo_render::{wgpu, Gpu, Stage, WorldPasses};
 use dfo_rulesl::wind_model::WindModel;
 use dfo_scene::naval::flag::RawFlag;
@@ -42,6 +44,8 @@ struct Built {
     armory: ArmoryPass,
     far: FarRingPass,
     particles: ParticlesPass,
+    serpent: SerpentPass,
+    holes: OceanHolesPass,
 }
 
 /// The passes this track adds to the world frame, built on the first frame drawn.
@@ -56,6 +60,10 @@ pub struct Passes {
     pub landmarks: Vec<LandmarkFeed>,
     /// The sea's spray this frame (the serpent host's landings).
     pub particles: Vec<ParticleEffect>,
+    /// The sea serpent this frame (serpentHost.js `drawFrame`), None while none swims here.
+    pub serpent: Option<SerpentFrame>,
+    /// The ocean pits' discs and miasma this frame (the stream's ocean holes host).
+    pub holes: HolesFrame,
     /// The sky's wind (wind.js createWindModel): enhanced skies only, None under the classic sky's calm.
     pub wind: Option<WindModel>,
 }
@@ -69,6 +77,8 @@ impl Passes {
             armory: Vec::new(),
             landmarks: Vec::new(),
             particles: Vec::new(),
+            serpent: None,
+            holes: HolesFrame::default(),
             wind: None,
         }
     }
@@ -101,6 +111,8 @@ impl Passes {
             armory: ArmoryPass::new(&gpu.device, format, layout),
             far: FarRingPass::new(&gpu.device, format, layout),
             particles: ParticlesPass::new(&gpu.device, format, layout),
+            serpent: SerpentPass::new(&gpu.device, format, layout),
+            holes: OceanHolesPass::new(&gpu.device, format, layout),
         });
         let raws: HashMap<&str, RawFlag> = flags.iter().map(|f| (f.key.as_str(), RawFlag::from(&f.flag))).collect();
         let list: Vec<_> = flags
@@ -133,6 +145,8 @@ impl Passes {
             .collect();
         b.far.set(&gpu.device, &gpu.queue, &lms);
         b.particles.set(&gpu.device, &self.particles);
+        b.serpent.set(&gpu.device, self.serpent.as_ref(), dfo_events::serpent::body::SEG_LEN);
+        b.holes.set(&gpu.device, &self.holes);
     }
 }
 
@@ -145,7 +159,17 @@ impl WorldPasses for Chain<'_> {
         let Some(b) = &self.1.built else { return };
         match stage {
             // world.js: the ships' flags with the banners, in the opaque world
-            Stage::Opaque => b.flag.draw(pass),
+            // world.js: the serpent's body with the opaque world, its marks over the sea's top
+            // oceanHolesRender.js: the pit's black and underside with the opaque world, the core and miasma after the sea
+            Stage::Opaque => {
+                b.flag.draw(pass);
+                b.serpent.draw_body(pass);
+                b.holes.draw_early(pass);
+            }
+            Stage::Water => {
+                b.serpent.draw_sea(pass);
+                b.holes.draw_late(pass);
+            }
             // the far ring between the sky and anything nearer
             Stage::Sky => b.far.draw(pass),
             // the auras over the world, with the hosts' added shows

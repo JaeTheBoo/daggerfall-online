@@ -8,6 +8,7 @@
 pub mod building_names;
 pub mod legacy;
 pub mod pipeline;
+pub mod quest_topics;
 pub mod tone;
 pub mod topics;
 pub mod where_is;

@@ -11,10 +11,11 @@
 
 pub mod arena; // pkg-dungeon-windows
 pub mod arena_gate; // pkg-dungeon-windows
-pub mod arena_model; // pkg-screens
 pub mod automap;
+pub mod card_table; // pkg-screens
 pub mod cards;
 pub mod controls_pop;
+pub mod deckplan;
 pub mod decor_catalogue; // pkg-panels-open
 pub mod desk;
 pub mod dial;
@@ -29,7 +30,7 @@ pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
-pub mod netfeed_open;
+mod netfeed_open;
 pub mod netfeed_open_decor; // pkg-panels-open
 pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open
@@ -37,6 +38,7 @@ pub mod openers;
 pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod rest_open; // pkg-panels-open
 pub mod revenant_rows; // pkg-dungeon-windows
 pub mod rumour_open; // pkg-panels-open
 pub mod samples;
@@ -157,6 +159,7 @@ panel_ids! {
     Plunder = "plunder",
     Yard = "yard",
     Fleet = "fleet",
+    DeckPlan = "deckplan",
     EgBoard = "egboard",
     EgStart = "egstart",
     EgPanel = "egpanel",
@@ -362,6 +365,12 @@ pub trait Panel {
         Out::None
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId);
+    // pkg-worldhosts-passes
+    /// The Season book's window is this panel's up (seasonBookHost.js reads while it is open).
+    fn season_book_open(&self) -> bool {
+        false
+    }
+    // pkg-worldhosts-passes end
     fn answered(&mut self, _tag: &'static str, _text: String, _c: &PCtx) -> Out {
         Out::None
     }
@@ -595,6 +604,8 @@ pub struct Panels {
     pub decor_button: bool, // pkg-panels-open
     decor_rect: Option<(f64, f64, f64, f64)>, // pkg-panels-open
     hotbar_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>>, // pkg-panels-open
+    /// pkg-screens: the card table's strip at the screen's foot (cardTableHud.js), over the world while seated.
+    pub card: card_table::CardStrip,
     /// The saddle panel's last drawn sheet (its buttons), None while it is not drawn.
     saddle_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::saddle::SaddleRequest>>,
     /// The saddle panel's presses this frame, for the saddle's host (saddleHost.js onRequest).
@@ -645,6 +656,7 @@ impl Panels {
             decor_button: false, // pkg-panels-open
             decor_rect: None,    // pkg-panels-open
             hotbar_sheet: None,  // pkg-panels-open
+            card: Default::default(),
             saddle_sheet: None,
             saddle_presses: Vec::new(),
         }
@@ -653,6 +665,13 @@ impl Panels {
     pub fn is_open(&self) -> bool {
         self.open.is_some()
     }
+
+    // pkg-worldhosts-passes
+    /// The Season book's window is up (the window on top holds it).
+    pub fn season_book_open(&self) -> bool {
+        self.open.as_ref().is_some_and(|p| p.season_book_open())
+    }
+    // pkg-worldhosts-passes end
 
     pub fn shown(&self) -> Option<PanelId> {
         self.open.as_ref().map(|p| p.id())
@@ -731,6 +750,7 @@ impl Panels {
         social::make(id, &self.feed, player)
             .or_else(|| systems::make(id, &self.feed, player))
             .or_else(|| worldui::make(id, &self.feed, player))
+            .or_else(|| deckplan::make(id, &self.feed, player))
             .or_else(|| desk::make(id, &self.feed, player))
             .or_else(|| panes::make(id, &self.feed, player))
             .or_else(|| cards::make(id, &self.feed, player))
@@ -995,6 +1015,11 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        // pkg-screens: the card table's strip
+        if let Some(i) = self.card.press(x, y, self.feed.card_hud.as_ref()) {
+            self.intents.extend(i);
+            return true;
+        }
         // pkg-panels-open: enhancedHotbar.js pvpBtn click -> openHotbarSecondSet (pvpSpellMenu.js openMenu)
         // shortcut: the bar's slots stand empty, so a slot press does nothing; the HUD editor's moves of the bar are
         // not applied to its hits. Upgrade when the feed carries the hotbar's slots.
@@ -1171,8 +1196,9 @@ impl Panels {
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
-                // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
-                // their sheets put them; upgrade when those panels take an offset.
+                self.card.draw(&mut q, &c); // pkg-screens
+                                            // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
+                                            // their sheets put them; upgrade when those panels take an offset.
                 for (id, run) in [("chat", self.layers.chat_run.clone()), ("party", self.layers.party_run.clone())] {
                     if skin.is_enhanced() && !run.is_empty() {
                         self.arrange.apply(&mut q[run.clone()], std::slice::from_ref(&(0..run.len())), &[(id, 0..1)]);

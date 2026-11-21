@@ -120,16 +120,112 @@ pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option
 
 /// The Professions window's rows online (src/ui/professions/profPages.js and craftHall.js over the book the service
 /// answered): each track's rank, bar and XP line, and the Stores' counts. A snapshot of the book, made each frame.
-// shortcut: the stations, recipes, specialisation cards and first-time standings need the recipe law's tables in the
-// client; they stand empty until a station's rows are served (stationHere is false, so no station page opens).
+// shortcut: a work with an act (a mason's cut) is not listed; it is worked as a recipe is.
 pub struct Hall {
     tracks: serde_json::Map<String, Value>,
     stores: serde_json::Map<String, Value>,
+    /// The building the player stands in (its DFU type), whose stations are worked here.
+    building: Option<i64>,
+    /// What the service says the character made (crafts, works, brews), for the first-time standings.
+    made: Option<[Vec<String>; 3]>,
 }
 
 impl Hall {
     pub fn of(book: &ProfBook) -> Hall {
-        Hall { tracks: book.state.tracks.clone(), stores: book.state.stores.clone() }
+        Hall {
+            tracks: book.state.tracks.clone(),
+            stores: book.state.stores.clone(),
+            building: None,
+            made: book.state.made.clone(),
+        }
+    }
+
+    /// The Hall where the player stands in building `b` (prof_craft.rs `here`).
+    pub fn at(self, building: Option<i64>) -> Hall {
+        Hall { building, ..self }
+    }
+
+    /// A station's craft is worked here.
+    fn works_here(&self, prof: &str) -> bool {
+        !prof.is_empty() && super::prof_craft::here(&super::prof_craft::station_of(prof), self.building).is_some()
+    }
+
+    /// A station's own works are worked here (the forge's smelts, the alchemist's brews).
+    fn works_at(&self, station: &str) -> bool {
+        super::prof_craft::station_at(station).is_some_and(|st| super::prof_craft::here(&st, self.building).is_some())
+    }
+
+    /// profPages.js `workOf`: what a station may work of a material (book.js `storesWorkable`: own, bought, loose).
+    fn held(&self, key: &str) -> i64 {
+        let n = |k: &str| self.stores.get(key).and_then(|v| v.get(k)).and_then(Value::as_f64).unwrap_or(0.0);
+        (n("own") + n("bought") + n(dfo_trades::professions::ground::LOOSE_ORIGIN).trunc()) as i64
+    }
+
+    /// profPages.js's work rows for a station: its no-act works (`WORK_RECIPES` by station), and at the alchemy
+    /// station DFU's potions (`POTION_RECIPES`), each with what the Stores make of it.
+    fn works(&self, station: &str, here: bool) -> Vec<dfo_ui_systems::professions::WorkRow> {
+        use dfo_trades::professions::works::{work_open, works};
+        use dfo_ui_systems::professions::WorkRow;
+        let name = |k: &str| crate::hosts::gather::haul::label(k, 1.0, false);
+        let mut rows: Vec<WorkRow> = works()
+            .all()
+            .filter(|w| w.station == station && w.act.is_none())
+            .map(|w| {
+                let most = w.inputs.iter().map(|i| self.held(&i.key) / (i.n.max(1.0) as i64)).min().unwrap_or(0);
+                let from: Vec<String> = w.inputs.iter().map(|i| format!("{} {}", i.n, name(&i.key))).collect();
+                let prefix = w.id.split(':').next().unwrap_or("");
+                let mut verb = prefix.to_string();
+                if let Some(c) = verb.get_mut(0..1) {
+                    c.make_ascii_uppercase();
+                }
+                let open = work_open(Some(w), self.rank_of(w.xp.unwrap_or("smithing")));
+                WorkRow {
+                    id: w.id.clone(),
+                    line: format!("{} from {}", name(&w.out), from.join(", ")),
+                    verb,
+                    most,
+                    enabled: here && open && most > 0,
+                }
+            })
+            .collect();
+        if station == "alchemy" {
+            let rank = self.rank_of("alchemy");
+            rows.extend(dfo_magic::alchemy::potions().iter().map(|p| {
+                // profPages.js: the cauldron `brewKeys` fills, and whether the Stores hold what `brewSpends` spends.
+                let held = |k: &str| self.held(k) as f64;
+                let keys = dfo_magic::alchemy::brew_keys(Some(p), &held);
+                let spends = dfo_magic::alchemy::brew_spends(Some(p), &keys).unwrap_or_default();
+                let most = i64::from(!spends.is_empty() && spends.iter().all(|(k, n)| held(k) >= f64::from(*n)));
+                WorkRow {
+                    id: format!("brew:{}", p.id),
+                    line: format!("{} (rank {})", p.name, p.rank),
+                    verb: "Brew".into(),
+                    most: most.min(1),
+                    enabled: here && rank >= p.rank && most > 0,
+                }
+            }));
+        }
+        rows
+    }
+
+    /// craftHall.js `firstStanding`: a track's first-time bonuses, None while the service has not said what was made.
+    fn firsts(&self, track: &str) -> Option<dfo_ui_systems::professions::hall::Standing> {
+        let keys = first_makes_of(track);
+        if keys.is_empty() {
+            return Some(Default::default());
+        }
+        let spent = first_makes_spent(self.made.as_ref()?, track);
+        let share = FIRST_MAKE_SHARE
+            .iter()
+            .find(|(t, _)| *t == dfo_trades::professions::law::track_of(track))
+            .map_or(0, |(_, n)| *n);
+        // shortcut: the service's `closed` tracks are not in the book's `made`; a closed craft reads as open.
+        Some(dfo_ui_systems::professions::hall::Standing {
+            all: keys.len() as i64,
+            spent: spent as i64,
+            share,
+            closed: false,
+        })
     }
 
     /// A track's row (`trackHeader`): `trackBar`, `xpLine` and `toNextWords` under the crafter's limit.
@@ -164,9 +260,185 @@ impl Hall {
             rank_name: rank_name(rank).into(),
             bar,
             xp_line,
-            firsts: String::new(),
+            firsts: if gathering {
+                String::new()
+            } else {
+                dfo_ui_systems::professions::hall::firsts_line(self.firsts(id))
+            },
         }
     }
+}
+
+impl Hall {
+    /// profPages.js's specialisation cards (`SPEC_RANKS`): each rank's choices, the one chosen (`specsAt`, a written
+    /// change standing at once), locked under the rank, and a paid change's gate (a change on its way, the week's lock).
+    fn specs(&self, id: &str, rank: f64) -> Vec<dfo_ui_systems::professions::SpecRank> {
+        use dfo_trades::professions::law as l;
+        use dfo_ui_systems::professions::{SpecCard, SpecRank};
+        let t = self.tracks.get(id).cloned().unwrap_or(Value::Null);
+        let (s50, s100) = l::specs_at(&t);
+        let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+        let lock = l::respec_lock_until(&t, now_s);
+        let coming = t.get("respec_to").is_some_and(|v| v.as_str().is_some_and(|s| !s.is_empty()));
+        let merged = !l::disciplines_of(l::track_of(id)).is_empty();
+        l::SPEC_RANKS
+            .iter()
+            .map(|&r| {
+                let r = f64::from(r);
+                let chosen = if r == 50.0 { &s50 } else { &s100 };
+                let cards = l::specialisations(l::track_of(id), r).unwrap_or_default();
+                SpecRank {
+                    rank: r as i64,
+                    chosen: chosen.as_str().map(str::to_string),
+                    locked: rank < r,
+                    waits: coming || lock.is_some(),
+                    lock_until: lock.map(day_of),
+                    trial_until: l::spec_trial_until(&t, r, now_s).map(day_of),
+                    cost: l::RESPEC_MARKS as i64,
+                    days: l::RESPEC_DAYS as i64,
+                    cards: cards
+                        .iter()
+                        .map(|c| SpecCard {
+                            id: c.id.into(),
+                            name: c.name.into(),
+                            text: c.text.into(),
+                            of: merged
+                                .then(|| l::spec_discipline(c.id).map(l::discipline_name))
+                                .flatten()
+                                .map(str::to_string),
+                            later: c.later.map(str::to_string),
+                            coming: None,
+                        })
+                        .collect(),
+                    ..Default::default()
+                }
+            })
+            .collect()
+    }
+}
+
+/// profPages.js STATION_TILES: a station's id, its tile's name, and the craft whose recipes (recipeLaw RECIPES) it makes.
+const STATIONS: [(&str, &str, &str); 9] = [
+    ("forge", "Forge", ""),
+    ("anvil", "Anvil", "smithing"),
+    ("workbench", "Workbench", "carpentry"),
+    ("loom", "Loom", "outfitting"),
+    ("mason", "Mason's bench", "masonry"),
+    ("fire", "Fire", "cooking"),
+    ("jeweller", "Jeweler's bench", "jewelcrafting"),
+    ("alchemy", "Alchemy", ""),
+    ("enchant", "Enchanting", ""),
+];
+
+/// recipeLaw.js `FIRST_MAKE_SHARE`: what one first-make pays on each crafting track.
+pub const FIRST_MAKE_SHARE: [(&str, i64); 4] =
+    [("smithing", 500), ("outfitting", 518), ("building", 1832), ("provisioning", 3171)];
+
+/// recipeLaw.js `firstCraftKey`: a recipe's pattern at its tier.
+fn first_craft_key(r: &Value) -> String {
+    let tier = r.get("tier").and_then(Value::as_f64).unwrap_or(f64::NAN);
+    format!("{}@{}", str_of(r, "product"), dfo_travel::js::num_str(tier))
+}
+
+/// recipeLaw.js `firstMakesOf`: a track's first-makes in the tables' order (the recipes, the works with an act that
+/// pay, DFU's potions that pay), read once.
+pub fn first_makes_of(track: &str) -> &'static [String] {
+    use std::collections::HashMap;
+    use std::sync::OnceLock;
+    static ALL: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
+    let all = ALL.get_or_init(|| {
+        use dfo_trades::professions::law::track_of;
+        let mut m: HashMap<String, Vec<String>> = HashMap::new();
+        let mut put = |t: &str, k: String| {
+            let l = m.entry(track_of(t).to_string()).or_default();
+            if !l.contains(&k) {
+                l.push(k);
+            }
+        };
+        for r in dfo_rulesd::net::recipe_law::recipes() {
+            put(str_of(r, "profession"), first_craft_key(r));
+        }
+        let counter = dfo_trades::professions::materials::counter_only();
+        for w in dfo_trades::professions::works::works().all() {
+            let counter_made = !w.inputs.is_empty() && w.inputs.iter().all(|i| counter.contains(&i.key.as_str()));
+            if w.act.is_some() && !counter_made {
+                put(w.xp.unwrap_or("smithing"), w.id.clone());
+            }
+        }
+        for p in dfo_magic::alchemy::potions() {
+            if dfo_magic::alchemy::brew_first_pays(p) {
+                put("alchemy", p.id.clone());
+            }
+        }
+        m
+    });
+    all.get(dfo_trades::professions::law::track_of(track)).map_or(&[], Vec::as_slice)
+}
+
+/// recipeLaw.js `firstMakesSpent`: how many of a track's first-makes the made list has spent.
+pub fn first_makes_spent(made: &[Vec<String>; 3], track: &str) -> usize {
+    let mine = first_makes_of(track);
+    let mut out: Vec<String> = Vec::new();
+    for id in &made[0] {
+        if let Some(r) = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!(id))) {
+            out.push(first_craft_key(r));
+        }
+    }
+    out.extend(made[1].iter().chain(&made[2]).cloned());
+    out.sort();
+    out.dedup();
+    out.iter().filter(|k| mine.contains(k)).count()
+}
+
+fn str_of<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or("")
+}
+
+impl Hall {
+    fn rank_of(&self, id: &str) -> f64 {
+        self.tracks.get(id).and_then(|t| t.get("rank")).and_then(Value::as_f64).unwrap_or(0.0)
+    }
+    fn own(&self, key: &str) -> i64 {
+        self.stores.get(key).and_then(|v| v.get("own")).and_then(Value::as_f64).unwrap_or(0.0) as i64
+    }
+    /// recipeOpen over the track's rank and its rank-100 choice.
+    fn open(&self, r: &Value) -> bool {
+        let prof = str_of(r, "profession");
+        let rank = self.rank_of(prof);
+        let s100 = dfo_trades::professions::law::specs_at(self.tracks.get(prof).unwrap_or(&Value::Null)).1;
+        let later = r.get("later").is_some_and(|l| !l.is_null());
+        let spec = r.get("spec").and_then(Value::as_str);
+        !later
+            && rank >= r.get("rank").and_then(Value::as_f64).unwrap_or(0.0)
+            && spec.is_none_or(|s| s100.as_str() == Some(s))
+    }
+    /// Each input as the Stores hold it: its line, and whether it is short.
+    fn inputs(&self, r: &Value) -> Vec<(String, bool)> {
+        let list = r.get("inputs").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+        list.iter()
+            .map(|i| {
+                let (key, n) = (str_of(i, "key"), i.get("n").and_then(Value::as_i64).unwrap_or(1));
+                let have = self.own(key);
+                (dfo_ui_systems::professions::hall::input_line(key, have, n), have < n)
+            })
+            .collect()
+    }
+}
+
+/// A unix second as its day (YYYY-MM-DD, UTC), as the cards name a date.
+fn day_of(s: f64) -> String {
+    let days = (s / 86_400.0).floor() as i64;
+    // civil from days (Howard Hinnant's algorithm)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
 }
 
 impl dfo_ui_systems::professions::ProfState for Hall {
@@ -175,10 +447,13 @@ impl dfo_ui_systems::professions::ProfState for Hall {
     }
     fn pane(&self, id: &str) -> dfo_ui_systems::professions::ProfPane {
         let row = self.row(id, dfo_trades::professions::law::is_gathering(id));
+        let specs = self.specs(id, row.rank as f64);
         dfo_ui_systems::professions::ProfPane {
             crafting: !row.gathering,
             row,
             limit_rule: self.limit_rule(),
+            firsts: self.firsts(id),
+            specs,
             ..Default::default()
         }
     }
@@ -199,13 +474,73 @@ impl dfo_ui_systems::professions::ProfState for Hall {
         dfo_scenerules::ui::top::craft_xp_words::limit_rule_line(&past)
     }
     fn station_here(&self) -> bool {
-        false
+        STATIONS.iter().any(|(id, _, p)| self.works_here(p) || self.works_at(id))
     }
     fn stations(&self) -> Vec<dfo_ui_systems::professions::StationView> {
-        Vec::new()
+        use dfo_rulesd::net::recipe_law::recipes;
+        use dfo_ui_systems::professions::{RecipeRow, StationView};
+        STATIONS
+            .iter()
+            .map(|(id, head, prof)| {
+                let rows: Vec<&Value> =
+                    recipes().iter().filter(|r| !prof.is_empty() && str_of(r, "profession") == *prof).collect();
+                let mut families: Vec<(String, String)> = Vec::new();
+                for r in &rows {
+                    let f = str_of(r, "family");
+                    if !families.iter().any(|(k, _)| k == f) {
+                        let mut w = f.to_string();
+                        if let Some(c) = w.get_mut(0..1) {
+                            c.make_ascii_uppercase();
+                        }
+                        families.push((f.to_string(), w));
+                    }
+                }
+                let recipes = rows
+                    .iter()
+                    .map(|r| RecipeRow {
+                        id: str_of(r, "id").into(),
+                        name: str_of(r, "name").into(),
+                        family: str_of(r, "family").into(),
+                        rank: r.get("rank").and_then(Value::as_i64).unwrap_or(0),
+                        open: self.open(r),
+                        can: self.open(r) && self.inputs(r).iter().all(|(_, short)| !short),
+                        raw: false,
+                        later: r.get("later").and_then(Value::as_str).map(str::to_string),
+                        first: None,
+                    })
+                    .collect();
+                let here = self.works_here(prof) || self.works_at(id);
+                // shortcut: a disenchant (the pack's crafted pieces into Essence) is not worked online yet.
+                let mut notes =
+                    if here { Vec::new() } else { vec![format!("Go to a {} to work here.", head.to_lowercase())] };
+                if *id == "enchant" {
+                    notes.push("Disenchanting is not yet open to online characters.".into());
+                }
+                StationView {
+                    id: (*id).into(),
+                    here,
+                    head: format!("The {head}"),
+                    notes,
+                    works: self.works(id, here),
+                    families,
+                    recipes,
+                    ..Default::default()
+                }
+            })
+            .collect()
     }
-    fn recipe(&self, _station: &str, _recipe: &str) -> Option<dfo_ui_systems::professions::RecipeDetail> {
-        None
+    fn recipe(&self, _station: &str, recipe: &str) -> Option<dfo_ui_systems::professions::RecipeDetail> {
+        let r = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!(recipe)))?;
+        let inputs = self.inputs(r);
+        let ready = self.works_here(str_of(r, "profession")) && self.open(r) && inputs.iter().all(|(_, short)| !short);
+        Some(dfo_ui_systems::professions::RecipeDetail {
+            name: str_of(r, "name").into(),
+            rank: r.get("rank").and_then(Value::as_i64).unwrap_or(0),
+            inputs,
+            ready,
+            most: i64::from(ready),
+            ..Default::default()
+        })
     }
     fn stores(&self) -> Vec<dfo_ui_systems::professions::hall::StoreEntry> {
         use dfo_trades::professions::materials::material;
@@ -302,5 +637,58 @@ mod tests {
         let s = h.stores();
         assert_eq!((s[0].own, s[0].bought), (4, 1));
         assert!(h.limit_rule().starts_with("Only 2 crafts"));
+    }
+
+    #[test]
+    fn each_station_lists_its_recipes_and_what_the_stores_hold_for_them() {
+        use dfo_ui_systems::professions::ProfState;
+        let mut book = ProfBook::new(0.0);
+        book.state.stores.insert("ingot:iron".into(), json!({ "own": 3 }));
+        book.state.stores.insert("metal:tin".into(), json!({ "own": 1 }));
+        let h = Hall::of(&book);
+        let st = h.stations();
+        let anvil = st.iter().find(|s| s.id == "anvil").expect("the anvil");
+        let dagger = anvil.recipes.iter().find(|r| r.id == "dagger:iron").expect("an iron dagger");
+        assert!(dagger.open && dagger.can, "{dagger:?}");
+        assert!(anvil.families.iter().any(|(k, w)| k == "weapons" && w == "Weapons"));
+        let d = h.recipe("anvil", "dagger:iron").expect("its detail");
+        assert_eq!(d.inputs.len(), 2);
+        assert!(d.inputs.iter().all(|(_, short)| !short));
+        assert!(st.iter().find(|s| s.id == "forge").is_some_and(|s| s.recipes.is_empty()));
+    }
+
+    #[test]
+    fn the_pane_shows_each_ranks_specialisation_cards_and_the_one_chosen() {
+        use dfo_ui_systems::professions::ProfState;
+        let mut book = ProfBook::new(0.0);
+        book.state
+            .tracks
+            .insert("mining".into(), json!({ "profession": "mining", "xp": 100000, "rank": 60, "spec50": "x" }));
+        let p = Hall::of(&book).pane("mining");
+        assert_eq!(p.specs.len(), 2);
+        assert_eq!((p.specs[0].rank, p.specs[0].locked, p.specs[0].chosen.as_deref()), (50, false, Some("x")));
+        assert!(p.specs[1].locked && !p.specs[0].cards.is_empty());
+        assert_eq!(day_of(86_400.0 * 365.0), "1971-01-01");
+    }
+}
+
+#[cfg(test)]
+mod first_tests {
+    use super::*;
+
+    #[test]
+    fn a_track_counts_its_first_makes_and_the_ones_spent() {
+        let all = first_makes_of("smithing");
+        assert!(!all.is_empty());
+        assert!(first_makes_of("enchanting").is_empty());
+        let r = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!("dagger:iron"))).expect("the dagger");
+        assert!(all.contains(&first_craft_key(r)));
+        let made = [vec!["dagger:iron".to_string()], Vec::new(), Vec::new()];
+        assert_eq!(first_makes_spent(&made, "smithing"), 1);
+        let mut book = ProfBook::new(0.0);
+        book.state.made = Some(made);
+        let st = Hall::of(&book).firsts("smithing").expect("the standing");
+        assert_eq!((st.all, st.spent, st.share), (all.len() as i64, 1, 500));
+        assert_eq!(Hall::of(&ProfBook::new(0.0)).firsts("smithing"), None);
     }
 }

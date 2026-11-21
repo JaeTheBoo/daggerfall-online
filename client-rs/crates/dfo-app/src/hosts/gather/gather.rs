@@ -46,7 +46,6 @@ pub const SPEC_LINE: &str = "You can now choose a specialization on the Professi
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("gather", "src/scenes/gatherHost.js:createGatherHost deps.choose / deps.lit (no list window or plaque menu: the first pressable row is pressed)"),
-    ("gather", "src/net/marksBook.js:findLine (a find's line where no card stands: its card is said)"),
     ("gather", "src/systems/foraging/foragingInstall.js:wearForagingTool (the tool worn by one: the pack's, the world's)"),
     ("gather", "src/systems/questlines/qlActs.js:setActSink (GatherHost.acts hears the acts; no client quest machine is its sink yet)"),
 ];
@@ -325,6 +324,10 @@ pub struct GatherHost {
     /// The peers' gathering pose (peerGather.js `createGatherPose`) and the acts started, the pose's ids.
     pose: GatherPose,
     acts_started: u64,
+    /// The Marks book's balance and day's counts as the harvests' finds and strikes told them (marksBook.js).
+    marks: dfo_rulesp::marks_lines::MarksState,
+    /// The Motherlodes as the strikes' answers told them (motherlodeBook.js heard / refused).
+    pub lodes: mine::Lodes,
 }
 
 impl Default for GatherHost {
@@ -343,6 +346,8 @@ impl Default for GatherHost {
             gathered: GatheredLog::default(),
             pose: GatherPose::new(),
             acts_started: 0,
+            marks: dfo_rulesp::marks_lines::MarksState { balance: Value::Null, open: Value::Null, today: Value::Null },
+            lodes: mine::Lodes::default(),
         }
     }
 }
@@ -361,8 +366,8 @@ impl GatherHost {
     }
 
     /// `findTarget`: the node in the aim cone nearest the look.
-    fn find_target(f: &GatherFrame, rows: &dyn GatherRows) -> Option<(Node, f64)> {
-        let nodes = rows.nodes();
+    fn find_target(f: &GatherFrame, rows: &dyn GatherRows, lodes: &mine::Lodes) -> Option<(Node, f64)> {
+        let nodes: Vec<Node> = rows.nodes().into_iter().filter(|n| lodes.stands(n)).collect();
         let aim: Vec<Aimable> = nodes
             .iter()
             .map(|n| Aimable {
@@ -506,6 +511,9 @@ impl GatherHost {
                 _ if r["error"].as_str() == Some("lapsed") => Answer::Lapsed,
                 _ => Answer::Refused(r["error"].as_str().map(str::to_string)),
             };
+            if let Some(e) = r["error"].as_str() {
+                self.lodes.refused(&h.node, e);
+            }
             let events = p.fall.answered(&answer, &Self::node_now(rows, &h.node, p.harvest));
             self.fallen(&events);
         }
@@ -538,11 +546,15 @@ impl GatherHost {
                 // shortcut: the trophy fish is not put in the pack here (the JS host adds the item to the save); the
                 // pack is the service's online, so its line waits on the service naming the trophy among the goods.
             }
-            let cards: Vec<Card> = if f.live && rows.cards() {
+            let mut cards: Vec<Card> = if f.live && rows.cards() {
                 harvest_hauls(d, species.map(|s| s.item_name.as_str()), &note, cc)
             } else {
                 Vec::new()
             };
+            // lootRarity.js lootRarityOn: the tiers coloured only while the setting is on
+            if !rows.rarity_on() {
+                cards.iter_mut().for_each(|c| c.entry.rarity = None);
+            }
             let hauled = !cards.is_empty();
             let where_ = goods_where(d);
             if !hauled {
@@ -596,6 +608,16 @@ impl GatherHost {
             if hauled && carry && num(d.pointer("/put/over")) > 0.0 && f.now_ms - self.over_said_at >= OVER_SAID_MS {
                 self.over_said_at = f.now_ms;
                 out.toast(BAG_OVER_WEIGHT, false);
+            }
+            // gatherHost.js SILVER-FINDS: a find's line where no card stands (the balance kept either way); a
+            // Motherlode's `marks` is its strike (mineHost.js answered, marksBook.js strikeLine)
+            let lode = dfo_trades::bounty::js::truthy(d.get("motherlode"));
+            self.lodes.heard(d);
+            if let Some(m) = d.get("marks").filter(|m| !m.is_null()) {
+                let line = if lode { self.marks.strike_line(m, "lode") } else { self.marks.find_line(m, "gather") };
+                if let Some(line) = line.filter(|l| !l.is_empty() && !hauled) {
+                    out.toast(&line, false);
+                }
             }
             let after = d.pointer("/track/rank").and_then(Value::as_f64).unwrap_or(before);
             if after > before {
@@ -689,7 +711,7 @@ impl GatherHost {
         }
         self.pose.frame(None);
         out.pose = self.pose.fields(None);
-        self.target = if f.live { Self::find_target(f, rows) } else { None };
+        self.target = if f.live { Self::find_target(f, rows, &self.lodes) } else { None };
         if let Some((t, pitch)) = &self.target {
             let plans = rows_for(t, rows, Some(*pitch));
             let ready: Vec<&Plan> = plans.iter().filter(|p| p.ready).collect();
@@ -775,6 +797,24 @@ mod tests {
     }
 
     #[test]
+    fn a_harvests_find_says_its_silver_and_keeps_the_balance() {
+        let rows = Rows { node: patch(1.0), said: RefCell::new(Vec::new()) };
+        let mut h = GatherHost::default();
+        rows.said.borrow_mut().push(Harvested {
+            node: "herb:1:2:3:0".into(),
+            reply: json!({ "ok": true, "data": { "material": "metal:silver", "qty": 1, "xp": 5,
+                "marks": { "struck": 3, "balance": 40, "today": { "found": 2, "max": 9 } },
+                "track": { "profession": "herbalism", "rank": 1 } } }),
+            before: None,
+        });
+        let out = h.frame(&GatherFrame::default(), &rows, &GatherInput::default());
+        let want = dfo_netrest::side::marks_book::text_found(3.0, Some(40.0), "gather");
+        assert!(out.toasts.iter().any(|(t, _)| *t == want), "{:?}", out.toasts);
+        assert_eq!(h.marks.balance, json!(40.0));
+        assert_eq!(h.marks.today["gathered"], json!(2.0));
+    }
+
+    #[test]
     fn an_answered_haul_is_a_catch_heard_each_time_and_logged_once() {
         use std::rc::Rc;
         let key = "haul:1200:300:20000:888888888888";
@@ -816,8 +856,8 @@ mod tests {
         aside.key = "herb:1:2:3:1".into();
         let f = GatherFrame { eye: [0.0, 0.3, 0.0], fwd: [0.0, 0.0, 1.0], live: true, ..Default::default() };
         let rows = Walled(vec![ahead.clone(), aside.clone()]);
-        let (t, _) = GatherHost::find_target(&f, &rows).expect("the one seen");
+        let (t, _) = GatherHost::find_target(&f, &rows, &Default::default()).expect("the one seen");
         assert_eq!(t.key, aside.key, "the nearer the look is behind the wall");
-        assert!(GatherHost::find_target(&f, &Walled(vec![ahead])).is_none());
+        assert!(GatherHost::find_target(&f, &Walled(vec![ahead]), &Default::default()).is_none());
     }
 }

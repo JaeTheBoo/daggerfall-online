@@ -168,6 +168,11 @@ pub struct Room {
     pub action_doors: Vec<ActionDoor>,
     /// The room's shelf-set models (interiorContext.js `shelves`: isShopShelfModel), each a box about its bounds.
     pub shelves: Vec<Door>,
+    /// The record's first enter marker, else its rest marker (where a tavern's card table walk starts), and every
+    /// marker's and flat's point (what the table keeps off).
+    pub enter: Option<[f64; 3]>,
+    pub marker_points: Vec<[f64; 3]>,
+    pub flats: Vec<[f64; 3]>,
 }
 
 /// One of a room's people as its record lays it.
@@ -179,6 +184,11 @@ pub struct RoomPerson {
     pub faction_id: f64,
     /// The record's position (the arena's gate people are found by it).
     pub position: u32,
+    /// The record's own coordinates and flags (staticNpcData's hash and gender).
+    pub raw: [i32; 3],
+    pub flags: u8,
+    /// A person a quest stood (standQuestFlatIn), not the room's own record.
+    pub quest_person: bool,
 }
 
 /// One of a room's action doors (interiorLayout.js actionDoors): its closed box and its open turn (native units).
@@ -252,6 +262,9 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
             record: o.texture_record,
             faction_id: f64::from(o.faction_id),
             position: o.position as u32,
+            raw: [o.x_pos, o.y_pos, o.z_pos],
+            flags: o.flags,
+            quest_person: false,
         })
         .collect();
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
@@ -263,6 +276,9 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
         people,
         action_doors,
         shelves,
+        enter: laid.enter_marker(),
+        marker_points: laid.markers.iter().map(|m| m.pos).collect(),
+        flats: laid.flats.iter().map(|f| f.pos).collect(),
     })
 }
 

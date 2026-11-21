@@ -2,7 +2,7 @@
 // camera, alpha-cut at 0.5. Kept: the quad's placement and uv, the attenuation-only point lights, the indirect light,
 // the emission law, the fog, and the blended phase's spectral and concealed looks (cut at 0.1, the texel's alpha).
 // Kept too: a foe's tells (systems/hitFlash.js): the struck red, an elite's warmth, rim and embers, a wind-up's glint.
-// Kept too: the elite pad (the quad widened past the sprite for the rim and embers).
+// Kept too: the elite pad (the quad widened past the sprite for the rim and embers), and the sun map at the base.
 // Not ported yet: the wind sway, the felled tree's tip, the lamp facing, the low-poly trees, dissolve, vein cracks,
 // the batch tint and dye, the cloud shadow, the window light and the Deep Waters fog (see SHADERS.md).
 struct Batch {
@@ -21,6 +21,8 @@ struct VsOut {
   @builtin(position) pos: vec4<f32>,
   @location(0) uv: vec2<f32>,
   @location(1) bb_world: vec3<f32>,
+  // EL_BB_VS_EXT vBBSunVis: the sun map's word at the flat's base, one value for the whole quad
+  @location(2) @interpolate(flat) sun_vis: f32,
 };
 
 const LUM = vec3<f32>(0.299, 0.587, 0.114);
@@ -128,6 +130,10 @@ fn vs_main(@location(0) a_center: vec3<f32>, @location(1) a_corner: vec2<f32>) -
   // Textures are bottom-up (v = 0 is the image's bottom), so the quad's top samples v = 1.
   o.uv = vec2<f32>(cu.x + 0.5, cu.y + 0.5);
   o.bb_world = world;
+  o.sun_vis = 1.0;
+  if (dot(frame.bb_sun.xyz, frame.bb_sun.xyz) > 0.0) {
+    o.sun_vis = sun_shadow_soft_at(a_center + vec3<f32>(0.0, 0.5, 0.0), vec3<f32>(0.0, 1.0, 0.0), batch.size.y);
+  }
   o.pos = frame.proj * frame.view * vec4<f32>(world, 1.0);
   return o;
 }
@@ -173,7 +179,7 @@ fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   let albedo = max(tex.rgb - emission, vec3<f32>(0.0));
   let id = length(frame.indirect.xyz - i.bb_world);
   let iatt = clamp(1.0 - id / max(frame.indirect.w, 1e-4), 0.0, 1.0);
-  var lit = albedo * (frame.bb_tint.xyz + frame.bb_sun.xyz + point_acc + iatt * iatt * frame.indirect_color.xyz) + emission;
+  var lit = albedo * (frame.bb_tint.xyz + frame.bb_sun.xyz * i.sun_vis + point_acc + iatt * iatt * frame.indirect_color.xyz) + emission;
   if (mode == 2.0) { lit *= 0.12; }   // SHADE_DARK (systems/concealDraw.js)
   if (mode == 5.0) { lit = mix(lit, vec3<f32>(0.95, 0.06, 0.04), batch.conceal.z); }
   lit = elite_glow_lit(lit, albedo + emission, max(batch.fx.y, 0.0));

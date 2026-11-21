@@ -127,6 +127,28 @@ impl Cue {
     }
 }
 
+/// `PEER_SOUND_PROFILE` (src/net/remotePlayers.js): another player's sounds play at them, full inside 6 m and silent
+/// past 30, on the linear fall.
+pub const PEER_REF_DISTANCE: f64 = 6.0;
+pub const PEER_MAX_DISTANCE: f64 = 30.0;
+
+/// `peerInEarshot(f, eye)`: past the far edge nothing is made at all.
+pub fn peer_in_earshot(at: [f64; 3], eye: [f64; 3]) -> bool {
+    let d = [at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]];
+    (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt() < PEER_MAX_DISTANCE
+}
+
+/// `peerSound(audio, clip, at, volume)`: a peer's sound, played at them on the peers' profile.
+pub fn peer_sound(clip: u32, at: [f64; 3], volume: f64) -> Cue {
+    let opts = Opts3d {
+        ref_distance: Some(PEER_REF_DISTANCE),
+        max_distance: Some(PEER_MAX_DISTANCE),
+        distance_model: Some("linear"),
+        ..Default::default()
+    };
+    Cue::Play3d { clip: Clip::Index(clip), pos: at, volume, opts }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

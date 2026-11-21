@@ -443,6 +443,7 @@ impl Scenes3Hosts {
         self.serpent.place(origin.filter(|_| f.outside), f.sea);
         self.serpent.frame(f, out);
         self.passes.particles = self.serpent.particles();
+        self.passes.serpent = self.serpent.draw_frame(f.wall_ms);
         self.sweep_skyline(f);
         self.tick_snow(f);
         self.tick_forecast(f);

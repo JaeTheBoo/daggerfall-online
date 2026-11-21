@@ -60,6 +60,8 @@ pub mod tamriel_trace;
 // pkg-dungeon
 pub mod cyrodiil_zone;
 pub mod telegraph;
+// pkg-winrows-poistars
+pub mod theatre_stars;
 pub mod theatres;
 // shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not
 // stood in dfo-app. Drop the allow once a sinking or a boarding calls it.
@@ -72,6 +74,8 @@ pub mod veil_party;
 pub mod travel_dungeons;
 pub mod view_shake;
 pub mod wind;
+// pkg-winrows-wtworld
+pub mod rocket_voice;
 pub mod yard_draw;
 pub mod yards_host;
 
@@ -216,6 +220,8 @@ pub fn demo() -> Loaded {
         door_meshes: Vec::new(),
         graves: Vec::new(),
         model_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     }
 }
 

@@ -3,10 +3,8 @@
 //! player's setting has them on (npcMarksOn: `npcMarks` not false).
 //!
 //! A room's people are offered ([`room_candidates`]: markKindOf over each one's click route, staticNpcRouteIn and
-//! routeMark, against FACTION.TXT and the room's building). Only bodies the Morrowind lane stands are marked (a classic
-//! sprite's picture is its own mark), and the client stands no such lane yet, so each candidate's body height is 0
-//! and nothing is placed.
-// shortcut: each candidate's body height stays 0 until a Morrowind people lane stands in dfo-app.
+//! routeMark, against FACTION.TXT and the room's building). Only bodies the people lane stands are marked (a classic
+//! sprite's picture is its own mark): each candidate's height is its body's (bodies.rs), 0 for a billboard.
 
 use std::collections::BTreeMap;
 
@@ -146,7 +144,8 @@ pub fn room_candidates(
                 quest: {
                     let id = p.faction_id as i64;
                     let individual = fs.dict.get(&id).is_some_and(|f| f.faction_type == INDIVIDUAL);
-                    individual && pools.quest_factions.contains(&id)
+                    // a person a quest stood wears the quest's mark (npcMarks.gather's questFlats)
+                    p.quest_person || (individual && pools.quest_factions.contains(&id))
                 },
                 // the work pool's questor (world.js offersWork), where the person's faction is known
                 offers_work: fs.dict.contains_key(&(p.faction_id as i64)) && work.offers(p.position),
@@ -199,6 +198,9 @@ mod tests {
             record: 0,
             faction_id: 500.0,
             position: 0,
+            raw: [0; 3],
+            flags: 0,
+            quest_person: false,
         };
         let host = super::super::context::InteriorPerson { faction_id: 500.0, active: Some(true) };
         let c = room_candidates(&[(p.clone(), host.clone())], shop, &fs, &Pools::default(), &Default::default());

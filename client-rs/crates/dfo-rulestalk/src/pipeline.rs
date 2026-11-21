@@ -7,6 +7,7 @@ use dfo_rulesd::systems::topic_tree::{question_type as qt, ListItem};
 use dfo_society::talk::{ANSWERS_TO_DIRECTIONS, ANSWERS_TO_NON_DIRECTIONS, KNOWLEDGE_MODIFIERS};
 use dfo_sysa::answer_pipeline::{get_classic_question_index, organization_info_record};
 
+use crate::quest_topics::QuestTopics;
 use crate::tone::TownTalk;
 use crate::where_is::TalkText;
 
@@ -14,6 +15,9 @@ use crate::where_is::TalkText;
 pub const TELL_ME_ABOUT_RECORD: i64 = 7212;
 pub const WHERE_IS_RECORD: i64 = 7225;
 pub const NEWS_RECORD: i64 = 7231;
+/// rumorMill.js `OUT_OF_NEWS_RECORD_INDEX`, `MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS`.
+pub const OUT_OF_NEWS_RECORD: i64 = 1457;
+pub const MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS: u32 = 1;
 /// answerPipeline.js `WORK_RECORDS`.
 pub const WORK_RECORDS: [i64; 4] = [8078, 8075, 8076, 8077];
 /// answerPipeline.js `TALK_STRINGS` the ladder speaks.
@@ -37,6 +41,9 @@ pub struct NpcSession {
     pub answers_given: u32,
     /// `npcsKnowEverything()`.
     pub knows_everything: bool,
+    /// The Work answer asked for npcSession.setRandomQuestor (answerPipeline.js `deps.setRandomQuestor`): the host
+    /// draws from its pool and clears it.
+    pub questor_draw: bool,
 }
 
 /// src/formats/netRuntime.js `stringHash`: Java's string hash over UTF-16 units.
@@ -44,10 +51,20 @@ fn string_hash(s: &str) -> i32 {
     s.encode_utf16().fold(0i32, |h, c| h.wrapping_shl(5).wrapping_sub(h).wrapping_add(i32::from(c)))
 }
 
-/// answerPipeline.js `getNPCKnowledgeAboutItem`, the seeded 1..20 roll against the knowledge modifier.
-// shortcut: no quest topics on the client, so the region gate and the same-building arm read as the JS does with no
-// tree (known, not in it); feed a TopicTree once quests reach the client.
+/// answerPipeline.js `getNPCKnowledgeAboutItem` with no tree: the seeded 1..20 roll against the knowledge modifier.
 pub fn npc_knowledge(item: &ListItem, npc_seed: u32, s: &NpcSession) -> i32 {
+    npc_knowledge_in(&mut item.clone(), npc_seed, s, None)
+}
+
+/// answerPipeline.js `getNPCKnowledgeAboutItem`: the tree's region gate and same-building arm, then the roll.
+// shortcut: the quest person's building dependency (currentKeySubjectBuildingKey over listTopicLocation) is not read;
+// upgrade when the Where is list carries the tree's location groups.
+pub fn npc_knowledge_in(item: &mut ListItem, npc_seed: u32, s: &NpcSession, topics: Option<&QuestTopics>) -> i32 {
+    match topics.and_then(|q| q.knowledge_gate(item)) {
+        Some(false) => return DOES_NOT_KNOW,
+        Some(true) => return KNOWS,
+        None => {}
+    }
     if s.is_spy_master || s.knows_everything {
         return KNOWS;
     }
@@ -103,26 +120,37 @@ pub fn question_of(t: &TownTalk, x: &mut dyn TalkText, reaction: f64, npc_name: 
     with_opening(t, x, reaction, npc_name, &q, &key)
 }
 
-/// The answer's `%hnt`/`%hnt2` (talkMacros.js `dialogHint`): an organization's own record, else the resolving error.
-// shortcut: the quest arms (getDialogHint's anyInfo, getKeySubjectPersonHint) answer the resolving error; quests are
-// the server's, so feed their tokens when the client holds the quest topics.
-fn hint(x: &mut dyn TalkText, item: &ListItem) -> String {
-    if item.question_type == qt::ORGANIZATION_INFO {
-        let id = organization_info_record(f64::from(item.index)) as i64;
-        return x.variant(id, RESOLVING_ERROR);
+/// The answer's `%hnt`/`%hnt2` (talkMacros.js `dialogHint`, `dialogHint2`): an organization's own record, a quest
+/// row's getDialogHint/getDialogHint2, a quest person's getKeySubjectPersonHint, else the resolving error.
+fn hint(x: &mut dyn TalkText, item: &ListItem, two: bool, s: &NpcSession, topics: Option<&QuestTopics>) -> String {
+    match (item.question_type, topics) {
+        (qt::ORGANIZATION_INFO, _) => {
+            let id = organization_info_record(f64::from(item.index)) as i64;
+            x.variant(id, RESOLVING_ERROR)
+        }
+        (qt::QUEST_LOCATION | qt::QUEST_PERSON | qt::QUEST_ITEM, Some(q)) if two => {
+            q.dialog_hint2(x, item, s.is_spy_master)
+        }
+        (qt::QUEST_LOCATION | qt::QUEST_PERSON | qt::QUEST_ITEM, Some(q)) => q.dialog_hint(x, item),
+        (qt::PERSON, Some(q)) => q.person_hint(x, item),
+        _ => RESOLVING_ERROR.into(),
     }
-    RESOLVING_ERROR.into()
 }
 
 fn record(x: &mut dyn TalkText, id: i64, item: &ListItem) -> String {
+    record_in(x, id, item, &NpcSession::default(), None)
+}
+
+fn record_in(x: &mut dyn TalkText, id: i64, item: &ListItem, s: &NpcSession, topics: Option<&QuestTopics>) -> String {
     let raw = x.variant(id, "");
     let mut out = String::new();
     let mut rest = raw.as_str();
     while let Some(i) = rest.find("%hnt") {
         out.push_str(&rest[..i]);
         let tail = &rest[i + 4..];
+        let two = tail.starts_with('2');
         rest = tail.strip_prefix('2').unwrap_or(tail);
-        out.push_str(&hint(x, item));
+        out.push_str(&hint(x, item, two, s, topics));
     }
     out.push_str(rest);
     x.expand(&out).replace("%key", item.caption.as_deref().unwrap_or(""))
@@ -141,31 +169,78 @@ pub fn answer_of(
     work_available: bool,
     where_am_i: (&str, &str),
 ) -> String {
+    answer_in(t, x, item, s, tier, npc_seed, work_available, where_am_i, None)
+}
+
+/// rumorMill.js `getNewsOrRumors(session)`: the one-answer gate, then a weighted pick of the valid rumors
+/// (`weightedRandomRumor`), else the out-of-news record.
+pub fn news_or_rumors(x: &mut dyn TalkText, s: &mut NpcSession) -> String {
+    if s.answers_given >= MAX_ANSWERS_TELL_ME_ABOUT_OR_RUMORS && !s.is_spy_master && !s.knows_everything {
+        let raw = x.variant(OUT_OF_NEWS_RECORD, "");
+        return x.expand(&raw);
+    }
+    let valid = x.rumors();
+    let Some(first) = valid.first() else {
+        let raw = x.variant(OUT_OF_NEWS_RECORD, "");
+        return x.expand(&raw);
+    };
+    let (mut total, mut pick) = (0u32, first.0.clone());
+    for (text, weight) in &valid {
+        let r = (x.roll() * f64::from(total + weight)) as u32;
+        if r >= total {
+            pick = text.clone();
+        }
+        total += weight;
+    }
+    s.answers_given += 1;
+    pick
+}
+
+/// [`answer_of`] over the quest topics (answerPipeline.js `getAnswerText` with `deps.tree`).
+#[allow(clippy::too_many_arguments)]
+pub fn answer_in(
+    t: &mut TownTalk,
+    x: &mut dyn TalkText,
+    item: &mut ListItem,
+    s: &mut NpcSession,
+    tier: u8,
+    npc_seed: u32,
+    work_available: bool,
+    where_am_i: (&str, &str),
+    topics: Option<&QuestTopics>,
+) -> String {
     let base = 3 * s.social_group.min(4) + usize::from(tier.min(2));
     let answer = match item.question_type {
         qt::WHERE_AM_I => ANSWER_WHERE_AM_I.replace("{0}", where_am_i.0).replace("{1}", where_am_i.1),
+        qt::NEWS => news_or_rumors(x, s),
         qt::LOCAL_BUILDING | qt::PERSON | qt::THING => {
             if item.npc_knowledge_about_item == 0 {
-                item.npc_knowledge_about_item = npc_knowledge(item, npc_seed, s);
+                item.npc_knowledge_about_item = npc_knowledge_in(item, npc_seed, s, topics);
             }
             let knows = item.npc_knowledge_about_item != DOES_NOT_KNOW || s.knows_everything;
-            record(x, ANSWERS_TO_DIRECTIONS[if knows { 15 } else { 0 } + base], item)
+            record_in(x, ANSWERS_TO_DIRECTIONS[if knows { 15 } else { 0 } + base], item, s, topics)
         }
         qt::ORGANIZATION_INFO | qt::QUEST_LOCATION | qt::QUEST_PERSON | qt::QUEST_ITEM => {
             if item.npc_knowledge_about_item == 0 {
-                item.npc_knowledge_about_item = npc_knowledge(item, npc_seed, s);
+                item.npc_knowledge_about_item = npc_knowledge_in(item, npc_seed, s, topics);
             }
-            let gate_closed = s.answers_given >= 1 && !s.is_spy_master && !s.knows_everything;
+            // getAnswerTellMeAboutTopic: the topic's own building keeps the gate open
+            let same = topics.is_some_and(|q| q.same_building(item));
+            let gate_closed = s.answers_given >= 1 && !same && !s.is_spy_master && !s.knows_everything;
             if item.npc_knowledge_about_item == DOES_NOT_KNOW || gate_closed {
-                record(x, ANSWERS_TO_NON_DIRECTIONS[base], item)
+                record_in(x, ANSWERS_TO_NON_DIRECTIONS[base], item, s, topics)
             } else {
                 s.answers_given += 1;
-                record(x, ANSWERS_TO_NON_DIRECTIONS[15 + base], item)
+                record_in(x, ANSWERS_TO_NON_DIRECTIONS[15 + base], item, s, topics)
             }
         }
-        // setRandomQuestor is the server's: the client only says the record
         qt::WORK if !work_available => record(x, WORK_RECORDS[0], item),
-        qt::WORK => record(x, WORK_RECORDS[1 + usize::from(tier.min(2))], item),
+        qt::WORK => {
+            // the record reads the standing questor (%pqn, %pqp); the draw follows it, as getAnswerText's order
+            let a = record(x, WORK_RECORDS[1 + usize::from(tier.min(2))], item);
+            s.questor_draw = tier > 0;
+            a
+        }
         _ => String::new(),
     };
     t.questions_asked += 1;
@@ -225,6 +300,40 @@ mod tests {
         assert_eq!(s.answers_given, 1);
         // the gate has closed: the doesn't-know record
         assert_eq!(answer_of(&mut t, &mut x, &mut i, &mut s, 1, 1, false, ("", "")), "r7267");
+    }
+
+    struct News(Vec<(String, u32)>);
+    impl TalkText for News {
+        fn variant(&mut self, id: i64, _f: &str) -> String {
+            format!("r{id}")
+        }
+        fn roll(&mut self) -> f64 {
+            0.99
+        }
+        fn rumors(&mut self) -> Vec<(String, u32)> {
+            self.0.clone()
+        }
+    }
+
+    #[test]
+    fn news_answers_once_then_is_out_of_news() {
+        let mut s = NpcSession::default();
+        let mut x = News(vec![("a".into(), 1), ("b".into(), 1)]);
+        assert_eq!(news_or_rumors(&mut x, &mut s), "b");
+        assert_eq!(news_or_rumors(&mut x, &mut s), "r1457");
+        assert_eq!(news_or_rumors(&mut News(vec![]), &mut NpcSession::default()), "r1457");
+        let mut spy = NpcSession { is_spy_master: true, answers_given: 3, ..NpcSession::default() };
+        assert_eq!(news_or_rumors(&mut x, &mut spy), "b");
+    }
+
+    #[test]
+    fn work_asks_for_a_questor_past_tier_zero() {
+        let (mut t, mut s) = (TownTalk::default(), NpcSession::default());
+        let w = &mut work_list_item();
+        answer_of(&mut t, &mut Ids(vec![]), w, &mut s, 0, 1, true, ("", ""));
+        assert!(!s.questor_draw);
+        answer_of(&mut t, &mut Ids(vec![]), w, &mut s, 1, 1, true, ("", ""));
+        assert!(s.questor_draw);
     }
 
     #[test]

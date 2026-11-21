@@ -71,14 +71,28 @@ pub struct TownFacts {
 }
 
 /// `buildBuildingDirectory(exteriorBuildings, blocks)` for the town at `place`, and its name.
-pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(String, Vec<Building>, TownFacts)> {
-    let Place::Exterior { region, location, .. } = place else { return None };
+/// Past the Bay the town is the place the world's registry holds there (crate::places::past_location, read on
+/// `trace`'s province), not a MAPS row (TAMRIEL-WIDE).
+pub fn directory_at(
+    arena2: &Path,
+    place: &Place,
+    save: &Value,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+) -> Option<(String, Vec<Building>, TownFacts)> {
+    let Place::Exterior { px, py, region, location } = place else { return None };
     let read = |n: &str| dfo_scene::build::read_arena2(arena2, n).ok();
-    let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
-    let maps = MapsFile::new(&m, &c, &p).ok()?;
-    let r = maps.region_index(region)?;
-    let reg = maps.region(r).ok()?;
-    let loc = maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?;
+    let (loc, region_name) = if dfo_terrain::in_bay(*px, *py) {
+        // BAY-OWN: a Bay town's own MAPS.BSA row
+        let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
+        let maps = MapsFile::new(&m, &c, &p).ok()?;
+        let r = maps.region_index(region)?;
+        let reg = maps.region(r).ok()?;
+        (maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?, reg.name.clone())
+    } else {
+        let (loc, r) = crate::places::past_location(arena2, trace, *px, *py).ok()??;
+        let name = usize::try_from(r).ok().and_then(|i| dfo_assets::maps::REGION_NAMES.get(i)).map_or("", |n| *n);
+        (loc, name.to_string())
+    };
     let bb = read("BLOCKS.BSA")?;
     let file = BlocksFile::new(&bb).ok()?;
     let data = |d: &dfo_assets::blocks::BuildingData| tb::BuildingData {
@@ -141,7 +155,7 @@ pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(Str
         .iter()
         .map(|id| factions.as_ref().and_then(|f| f.faction(i64::from(*id))).map(|x| x.name.clone()).unwrap_or_default())
         .collect();
-    let facts = TownFacts { region_name: reg.name.clone(), region, bank: i64::from(bank), orgs, book: book.clone() };
+    let facts = TownFacts { region_name, region, bank: i64::from(bank), orgs, book: book.clone() };
     let mut namer = TownNamer {
         town: loc.name.clone(),
         bank: bank.max(0) as usize,
@@ -206,6 +220,25 @@ pub struct TalkDirectory {
     at: Option<Place>,
     town: Option<(String, Vec<Building>, TownFacts)>,
     rsc: Option<&'static [u8]>,
+    /// The traced map, for the province past the Bay (read once; None inside when it will not read).
+    trace: Option<Option<crate::world::tamriel_trace::TamrielTrace>>,
+    /// The rumor mill the talk's "Any news?" reads (read once).
+    rumours: Option<Option<crate::panels::rumour_open::TownRumours>>,
+}
+
+/// world.js `nameBankHere`: past the Bay the province's bank (tamrielPeople.js `provinceNameBank` over
+/// `provinceKeyBeyondBay`), else the region's.
+pub fn bank_here(trace: Option<&crate::world::tamriel_trace::TamrielTrace>, px: i32, py: i32, region_bank: i64) -> i64 {
+    trace
+        .and_then(|t| t.law.province_key_beyond_bay(&t.fit, px, py))
+        .and_then(dfo_rulesg::tamriel_people::province_name_bank)
+        .map_or(region_bank, i64::from)
+}
+
+/// world.js `raceOfCurrentRegion`: the race of the bank (nameHelper.js BANK_TYPES inverted), else Breton.
+pub fn race_of_bank(bank: i64) -> &'static str {
+    const RACES: [&str; 8] = ["Breton", "Redguard", "Nord", "DarkElf", "HighElf", "WoodElf", "Khajiit", "Imperial"];
+    usize::try_from(bank).ok().and_then(|b| RACES.get(b)).copied().unwrap_or("Breton")
 }
 
 impl OnlineWorld {
@@ -217,6 +250,7 @@ impl OnlineWorld {
         tt: &mut TownTalk,
         host: &mut TownTalkHost,
         dir: &mut TalkDirectory,
+        work: &mut crate::hosts::interior::work::Work,
     ) -> Vec<Intent> {
         let Some(met) = self.counter.talk_met().cloned() else {
             return host.step(intents, tt, None, &TalkCtx::default(), None, 0);
@@ -225,11 +259,15 @@ impl OnlineWorld {
         let save = self.driver.entity.clone().unwrap_or(Value::Null);
         let arena2 = dfo_assets::arena2_path();
         if dir.at != place {
+            if let Some(a) = arena2.as_ref() {
+                dir.trace.get_or_insert_with(|| crate::world::tamriel_trace::TamrielTrace::load(a).ok());
+            }
+            let t = dir.trace.as_ref().and_then(Option::as_ref);
             dir.town = match (&arena2, &place) {
-                (Some(a), Some(p)) => directory_here(a, p, &save),
+                (Some(a), Some(p)) => directory_at(a, p, &save, t),
                 _ => None,
             };
-            dir.at = place;
+            dir.at = place.clone();
         }
         if dir.rsc.is_none() {
             if let Some(b) = arena2.as_ref().and_then(|a| dfo_scene::build::read_arena2(a, "TEXT.RSC").ok()) {
@@ -239,9 +277,31 @@ impl OnlineWorld {
         let rsc = dir.rsc.and_then(|b| dfo_assets::text_rsc::TextRsc::load(b, true).ok());
         let eye = self.world.view().pose.eye;
         let res_id = met.resident.as_ref().and_then(|r| r["id"].as_str()).map(str::to_string);
-        let (town_name, directory, facts) = dir.town.clone().unwrap_or_default();
+        let (town_name, directory, mut facts) = dir.town.clone().unwrap_or_default();
+        if let Some(a) = arena2.as_ref() {
+            let t = dir.trace.get_or_insert_with(|| crate::world::tamriel_trace::TamrielTrace::load(a).ok());
+            if let Some((px, py)) = place.as_ref().and_then(Place::pixel) {
+                facts.bank = bank_here(t.as_ref(), px, py, facts.bank);
+            }
+            let m = dir.rumours.get_or_insert_with(|| crate::panels::rumour_open::TownRumours::load(a).ok());
+            if let Some(m) = m.as_mut() {
+                m.step((self.world.sky_clock().0 / 86_400_000.0).floor() as i64);
+            }
+        }
+        let news = match dir.rumours.as_ref().and_then(Option::as_ref) {
+            Some(m) if dir.town.is_some() => m.talk(facts.region),
+            _ => Vec::new(),
+        };
         let Some(p) = self.world.player_mut() else { return intents };
         let skill = |n: &str| p.skills.iter().find(|s| s.name == n).map_or(0.0, |s| f64::from(s.value));
+        let questors: Vec<(String, String)> = work
+            .questors(usize::try_from(facts.bank).unwrap_or(0))
+            .into_iter()
+            .map(|(name, key)| {
+                let b = directory.iter().find(|b| i64::from(b.building_key) == key);
+                (name, b.map(|b| b.name.clone()).unwrap_or_default())
+            })
+            .collect();
         let ctx = TalkCtx {
             directory,
             town_name,
@@ -259,12 +319,26 @@ impl OnlineWorld {
             region_name: facts.region_name,
             region: facts.region,
             name_bank: facts.bank,
-            npc_race: met.resident.as_ref().and_then(|r| r["race"].as_str()).unwrap_or_default().to_string(),
+            // talkMacros.js oath: the person's race, else raceOfCurrentRegion
+            npc_race: met
+                .resident
+                .as_ref()
+                .and_then(|r| r["race"].as_str())
+                .filter(|r| !r.is_empty())
+                .map_or_else(|| race_of_bank(facts.bank).to_string(), str::to_string),
             orgs: facts.orgs,
-            work_available: false,
+            // the town's questor pool (npcSession.js npcsWithWork), named, each building by the directory's word
+            work_available: !questors.is_empty(),
+            questors,
+            questor: work.selected(),
+            news,
         };
         let seed = self.born.elapsed().as_nanos() as u64;
         let out = host.step(intents, tt, p.talk.as_mut(), &ctx, rsc.as_ref(), seed);
+        // setRandomQuestor: the talk's draw is the pool's standing questor (and the quest stands' person)
+        if let Some(i) = host.questor_drawn {
+            work.select(i);
+        }
         let found: Vec<u32> = std::mem::take(&mut host.discovered);
         if !found.is_empty() {
             self.discover(dir, &found);
@@ -290,9 +364,58 @@ impl OnlineWorld {
         self.driver.checkpoint(now);
     }
 
+    // pkg-winrows-talkctx
+    /// The talk's resident regard and the town's name, for the legacy press's ctx (legacyHost.js topicRows).
+    pub fn talk_ctx_of(&self, talk: Option<&dfo_intent::Talk>, dir: &TalkDirectory) -> (f64, String) {
+        let res: Option<Value> = talk.and_then(|t| t.resident.as_deref()).and_then(|r| serde_json::from_str(r).ok());
+        let regard = res.as_ref().and_then(|r| self.resident_regard(r));
+        let town = dir.town.as_ref().map(|t| t.0.clone()).unwrap_or_default();
+        (regard.unwrap_or(0.0), town)
+    }
+    // pkg-winrows-talkctx end
+
     /// A resident's regard of the character today, for the legacy rows (talkTopics' `lay`).
     pub fn resident_regard(&self, res: &Value) -> Option<f64> {
         let save = self.driver.entity.as_ref()?;
         regard_of(save, res["id"].as_str()?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bank_and_race_past_the_bay() {
+        assert_eq!((race_of_bank(2), race_of_bank(7), race_of_bank(-1)), ("Nord", "Imperial", "Breton"));
+        assert_eq!(bank_here(None, 1600, -300, 0), 0);
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(t) = crate::world::tamriel_trace::TamrielTrace::load(&a).map_err(|e| eprintln!("trace: {e}, skipped"))
+        else {
+            return;
+        };
+        // Skyrim's people are Nords; a Bay pixel keeps its region's bank
+        assert_eq!(bank_here(Some(&t), 1600, -300, 0), 2);
+        assert_eq!(bank_here(Some(&t), 207, 213, 1), 1);
+    }
+
+    // pkg-winrows-pastbay
+    #[test]
+    fn a_town_past_the_bay_has_its_directory() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(bake) = dfo_scene::places::PlacesBake::load_default() else { return };
+        let t = crate::world::tamriel_trace::TamrielTrace::load(&a).ok();
+        // an Arena city-state past the Bay: its template's buildings named under its own name and province
+        let p = bake.arena.iter().find(|p| p.kind == "city-state" && !dfo_terrain::in_bay(p.bx, p.by)).unwrap();
+        let place = Place::Exterior { px: p.bx, py: p.by, region: String::new(), location: p.name.clone() };
+        let (name, dir, facts) = directory_at(&a, &place, &Value::Null, t.as_ref()).expect("a directory");
+        assert_eq!(name, p.name);
+        assert!(!dir.is_empty(), "buildings listed");
+        if t.is_some() {
+            assert!((62..=70).contains(&facts.region), "a province's region, not the Bay's: {}", facts.region);
+        }
+        // a Bay town still reads its MAPS.BSA row
+        let bay = Place::Exterior { px: 207, py: 213, region: "Daggerfall".into(), location: "Daggerfall".into() };
+        assert!(directory_at(&a, &bay, &Value::Null, None).is_some_and(|d| !d.1.is_empty()));
     }
 }

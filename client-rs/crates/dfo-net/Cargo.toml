@@ -64,6 +64,7 @@ dfo-rulesg = { path = "../dfo-rulesg" }
 # the grant reader (grant_law.rs, net/grantLaw.js): its signature check and bytesFromB64url
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 dfo-netrest = { path = "../dfo-netrest" }
+dfo-arena = { path = "../dfo-arena" } # pkg-dungeon-windows: the arena online's law (ui/arena_gate)
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 indexmap = "2"
 regex = "1"

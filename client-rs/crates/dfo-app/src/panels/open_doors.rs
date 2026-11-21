@@ -33,6 +33,65 @@ pub fn wait_real_seconds(minutes: f64) -> f64 {
     (minutes / 60.0 * WAIT_PER_HOUR * 100.0).round() / 100.0
 }
 
+/// world.js noticeSdCard: sdOmen.js sdNoticeCard over sdMapMark, the Bay's Hollow (lane 0) as the hub last said it.
+// shortcut: no world scan stands the Hollow's site or name here, so the card names "An Abyss Dungeon" with no town
+// (sdMapMark itself answers null without a site); upgrade when the Hollows' scan feeds sdHost.hollow().
+pub fn sd_card(rec: Option<&Value>) -> Option<(String, String)> {
+    use dfo_events::super_dungeon::{law, omen};
+    let rec: law::SdRecord = serde_json::from_value(rec?.clone()).ok()?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as f64;
+    if !law::sd_marked(law::sd_phase(Some(&rec), now)) {
+        return None;
+    }
+    let words = omen::sd_state_words(Some(&rec), now);
+    let label = if words.is_empty() { "An Abyss Dungeon".to_string() } else { format!("An Abyss Dungeon - {words}") };
+    let mark = omen::SdMapMark {
+        day: rec.s,
+        cx: 0.0,
+        cy: 0.0,
+        r: 0.0,
+        label,
+        phase: String::new(),
+        tip: omen::SdTip { title: String::new(), lines: Vec::new() },
+    };
+    omen::sd_notice_card(Some(&mark), "").map(|c| (c.subject.to_string(), c.body))
+}
+
+/// foragingWait.js saneWait: seconds in [0, FORAGING_WAIT_MAX_SECONDS], a label cut to 60; None with no time.
+// shortcut: the held boxes are not read; upgrade when the quest's boxes ride the feed.
+pub fn sane_wait(r: Option<&Value>) -> Option<(f64, Option<String>)> {
+    let r = r.filter(|r| r.is_object())?;
+    let secs = r.get("seconds").and_then(Value::as_f64).filter(|s| s.is_finite() && *s > 0.0)?;
+    let label = r.get("label").and_then(Value::as_str).map(|l| l.chars().take(60).collect());
+    Some((secs.min(wait_real_seconds(8.0 * 60.0)), label))
+}
+
+/// A tutorials press written to the prefs file. A failed write keeps it for nothing (the JS's shelf may fail too).
+fn tutorial_pref(verb: &str, arg: &str) {
+    use super::netfeed_open::{tutorial_prefs, tutorial_prefs_path};
+    let mut p = tutorial_prefs();
+    if !p.is_object() {
+        p = json!({});
+    }
+    match verb {
+        "MarkSeen" => {
+            let new: Vec<Value> = serde_json::from_str(arg).unwrap_or_default();
+            let mut seen = p["tutorialsSeen"].as_array().cloned().unwrap_or_default();
+            new.into_iter().filter(|v| !seen.contains(v)).collect::<Vec<_>>().into_iter().for_each(|v| seen.push(v));
+            p["tutorialsSeen"] = Value::Array(seen);
+        }
+        "SetPopups" => p["tutorialPopups"] = Value::Bool(arg == "true"),
+        "ShowAllAgain" => p = json!({ "tutorialsSeen": [], "tutorialPopups": true }),
+        _ => return,
+    }
+    if let Some(path) = tutorial_prefs_path() {
+        if let Some(d) = path.parent() {
+            let _ = std::fs::create_dir_all(d);
+        }
+        let _ = std::fs::write(path, p.to_string());
+    }
+}
+
 /// The PvP set's store (ui/pvpSpellMenu.js PVP_SET_STORE `dfo.pvpBar.v2`), kept as a file in the app's config folder.
 /// CLIENT-DECIDES: a client-local pref, as the JS keeps it in the page's storage.
 #[derive(Default)]
@@ -117,6 +176,14 @@ pub struct Doors {
     pub take_line: Option<String>,
     /// The town rumours (rumour_open.rs), loaded at the first board read (None: not yet asked; Some(None): no data).
     pub rumours: Option<Option<crate::panels::rumour_open::TownRumours>>,
+    /// world.js inspectPeer: Inspect was pressed, and the card opens when its answer is on the feed.
+    inspect: bool,
+    /// yesNoBox.js: the question up last, so a new one opens its box once.
+    asked: Option<Vec<String>>,
+    /// foragingWait.js record: the entity's `foragingWait` (`{ seconds, label }`, made safe), set by the host each
+    /// frame; and the record whose page already opened, so it opens once.
+    pub forage: Option<(f64, Option<String>)>,
+    forage_shown: Option<(f64, Option<String>)>,
 }
 
 impl Doors {
@@ -129,6 +196,10 @@ impl Doors {
             decor_here: false,
             take_line: None,
             rumours: None,
+            inspect: false,
+            asked: None,
+            forage: None,
+            forage_shown: None,
         }
     }
 
@@ -136,6 +207,21 @@ impl Doors {
     pub fn step(&mut self, intents: &[Intent], feed: &mut Feed, player: &Player) -> (Vec<PanelId>, Vec<Intent>) {
         let (mut open, mut send) = (Vec::new(), Vec::new());
         feed.pvp_kit = Some(self.pvp.view());
+        // yesNoBox.js: the world's question opens its box when it is new (feed.ask_box, filled online)
+        let rows = feed.ask_box.as_ref().map(|b| b.rows.clone());
+        if rows.is_some() && rows != self.asked {
+            open.push(PanelId::AskBox);
+        }
+        self.asked = rows;
+        // foragingWait.js tick -> open: a pending wait (the foraging tool's, or one a save brought) opens its page
+        // shortcut: the client cannot write the record back (intents only), so a record opens its page once; upgrade
+        // when the wait's end reaches the entity.
+        if self.forage.as_ref().is_some_and(|r| r.0 > 0.0) && self.forage != self.forage_shown {
+            let (secs, label) = self.forage.clone().unwrap_or_default();
+            feed.wait = Some((dfo_ui_social::scene_words::wait_line(label.as_deref().unwrap_or("")), secs));
+            open.push(PanelId::Wait);
+            self.forage_shown = self.forage.clone();
+        }
         for i in intents {
             match i {
                 // guildServiceFlow.js SERVICE_DESTINATION: the hall's service opens its maker
@@ -188,13 +274,19 @@ impl Doors {
                         }
                         open.push(PanelId::Wyrd);
                     }
+                    // world.js inspectPeer: the peer menu's Inspect asks the card; it opens once answered
+                    ("peermenu", "profile.inspect") => self.inspect = true,
                     ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
                     ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
+                    // marketTab.js listForm: List opens packPicker.js packPickerNode over the market
+                    ("market", "List") => open.push(PanelId::PackPick),
                     // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
                     // CLIENT-DECIDES: Holdings opens its first section the feed has (stable, revenants, collections)
                     ("pause", "PauseTab") => match a.args.first().map(String::as_str) {
                         Some("growth") => open.push(PanelId::Growth),
                         Some("family") => open.push(PanelId::Family),
+                        // enhancedMenu.js drawTutorialsPane: the Tutorials tab's pane
+                        Some("tutorials") => open.push(PanelId::Tutorials),
                         // shortcut: the Quests tab's questline cards stand as their own window over the journal
                         Some("quests") => open.push(PanelId::Questlines),
                         Some("holdings") => {
@@ -203,6 +295,11 @@ impl Doors {
                         _ => {}
                     },
                     ("pvpmenu", _) => self.pvp.answer(a),
+                    // tutorials.js markTutorialsSeen / setTutorialPopups / the pane's Show all again, on the prefs
+                    ("tutorials", verb) => {
+                        tutorial_pref(verb, a.args.first().map(String::as_str).unwrap_or(""));
+                        feed.tutorials = None;
+                    }
                     // foragingWait.js add: the quest's raised time online, a wait of real seconds
                     ("quest", "RaiseTime") => {
                         let Some(secs) = a.args.first().and_then(|s| s.parse::<f64>().ok()) else { continue };
@@ -217,6 +314,10 @@ impl Doors {
                 _ => {}
             }
         }
+        if self.inspect && feed.profile_card.is_some() {
+            self.inspect = false;
+            open.push(PanelId::Profile);
+        }
         (open, send)
     }
 }
@@ -228,6 +329,7 @@ pub fn opens_over(id: PanelId) -> bool {
         id,
         PanelId::Growth
             | PanelId::Family
+            | PanelId::Tutorials
             | PanelId::Questlines
             | PanelId::Stable
             | PanelId::Revenants
@@ -235,6 +337,7 @@ pub fn opens_over(id: PanelId) -> bool {
             | PanelId::Firmament
             | PanelId::PvpMenu
             | PanelId::IconPicker
+            | PanelId::PackPick
     )
 }
 
@@ -289,6 +392,29 @@ mod tests {
         let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wait]);
         assert_eq!(f.wait, Some(("Time passes...".to_string(), 24.0)));
+        // foraging's own wait (the entity's record) opens the page once
+        d.forage = sane_wait(Some(&json!({"seconds": 999, "label": "Chop and Gather Wood"})));
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert_eq!((o, f.wait.clone()), (vec![PanelId::Wait], Some(("Chop and Gather Wood...".to_string(), 64.0))));
+        assert!(d.step(&[], &mut f, &Player::default()).0.is_empty());
+        let (o, _) = d.step(&[ui("pause", "PauseTab", &["tutorials"])], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::Tutorials]);
+    }
+
+    #[test]
+    fn answers_open_the_profile_card_and_the_ask_box() {
+        let mut d = Doors::default();
+        let mut f = Feed::default();
+        let (o, _) = d.step(&[ui("peermenu", "profile.inspect", &["p1"])], &mut f, &Player::default());
+        assert!(o.is_empty());
+        f.profile_card = Some(Default::default());
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::Profile]);
+        f.ask_box = Some(crate::panels::uicards::AskBox { rows: vec!["Leave?".into()], ok_only: false });
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::AskBox]);
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert!(o.is_empty());
     }
 
     #[test]

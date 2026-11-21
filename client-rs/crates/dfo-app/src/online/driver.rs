@@ -9,6 +9,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use super::court;
 use dfo_intent::Intent;
 use dfo_net::account::account_refusal_text;
 use dfo_net::account_io::{Account, Minter, Transport};
@@ -510,7 +511,9 @@ impl Driver {
         self.clock = now;
         let _g = self.rt.enter();
         self.read_logo(world);
-        let asks = self.front.lock().take_asks();
+        let mut asks = self.front.lock().take_asks();
+        self.said.append(&mut world.acct.said); // pkg-panels-acct
+        asks.extend(self.family_leave(world.acct.leave.take(), now)); // pkg-panels-acct
         for a in asks {
             match a {
                 FrontAsk::SignIn { handle, password } => {
@@ -557,6 +560,25 @@ impl Driver {
         }
         self.pump_relay(world, now);
         self.pump_gs(world, now);
+        // tradeSession.js mgr.tick (and duelSession.js tick): the asks' ages, the range rule, the frames out // pkg-panels-open
+        if let Some(r) = self.relay.as_ref() {
+            world.open.relay_says(r.trade_ok(), r.duel_ok(), &r.id); // pkg-panels-open
+        } // pkg-panels-open
+        for r in world.open.tick_sessions() {
+            self.send_route(r, now); // pkg-panels-open
+        } // pkg-panels-open
+        self.said.append(&mut world.open.take_said()); // pkg-panels-open
+    }
+
+    /// pkg-dungeon-windows: what the arena hall's link is made with (online/arena.rs): the relay and the page's minter.
+    pub(crate) fn arena_parts(&self) -> (String, Minter) {
+        (self.relay_url.clone(), self.minter.clone())
+    }
+
+    /// pkg-dungeon-prof: what a craft's own door calls the service with (online/prof_craft.rs): the account, the
+    /// sign-in's secret and the runtime.
+    pub(crate) fn craft_parts(&self) -> (Account, Option<String>, tokio::runtime::Handle) {
+        (self.account.clone(), self.secret(), self.rt.handle().clone())
     }
 
     pub fn account(&self) -> &Account {
@@ -713,7 +735,17 @@ impl Driver {
                 self.last_harvest = Some(reply.clone());
                 self.harvested.push(crate::hosts::gather::feed::Harvested { node, reply, before: None });
             }
-            Done::Sea(a) => self.sea.answers.push(*a),
+            Done::Sea(a) => {
+                // realmGoldAct: an act's answer moves the record's place; the prizes' pieces go into the pack
+                world.books.hosts.heard_realm(&a.reply);
+                let ok = a.reply.get("ok") == Some(&Value::Bool(true));
+                if ok && matches!(a.verb.as_str(), "sea-prize-collect" | "sea-prize-reclaim") {
+                    if let Some(save) = self.entity.as_mut() {
+                        super::sea::prizes_to_pack(save, &a.reply);
+                    }
+                }
+                self.sea.answers.push(*a);
+            }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 let interior = ["accountHomes.", "accountDecor.list", "accountGuilds.mine"];
@@ -726,6 +758,20 @@ impl Driver {
                     }
                 }
                 world.heard_account(&ask, &v);
+                // pkg-worldhosts: marketBook.js collectGold's apply: the gold moved into that region's account
+                // vendorPage.js townOf: the page's traders named off the world's towns
+                if ask.path == dfo_net::acts::MY_VENDORS_PATH {
+                    let now_s = now / 1000.0;
+                    if let Some(p) = world.player_mut() {
+                        let town = |m: f64| crate::places::town_of_map_id(m as u32);
+                        p.vendor = Some(dfo_net::acts::vendor_of_mine(&v, p.vendor.as_ref(), now_s, &town));
+                    }
+                }
+                if ask.path == "/v1/market/gold" {
+                    if let Some(e) = self.entity.as_mut() {
+                        bank_collected(e, &ask, &v);
+                    }
+                }
                 for step in self.trade_lend.answered(&ask, &v, now) {
                     self.trade_step(step, world); // pkg-panels-trade
                 }
@@ -733,6 +779,32 @@ impl Driver {
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
+            }
+        }
+    }
+
+    /// pkg-panels-acct: legacyHost.js switchTo's `play` (world.js loadCharacter: online a member is a realm character
+    /// of their own, joined through the realm's boot, never one the roster does not hold) and the mantle's end: the
+    /// rooms left, then the member picked, or the characters shown.
+    fn family_leave(&mut self, leave: Option<Option<String>>, now: f64) -> Option<FrontAsk> {
+        let to = leave?;
+        if let Some(id) = &to {
+            if !self.front.lock().rows.iter().any(|r| &r.id == id) {
+                self.said.push("That member is not one of your realm characters.".into());
+                return None;
+            }
+        }
+        if let Some(r) = self.relay.as_mut() {
+            r.leave(now);
+        }
+        if self.home.take().is_some() {
+            self.relay_socks.close(HOME_SOCK, 1000, "switch".into());
+        }
+        match to {
+            Some(id) => Some(FrontAsk::Pick(id)),
+            None => {
+                self.back_to_pick("The mantle has passed. Choose who carries the line on.");
+                None
             }
         }
     }
@@ -766,12 +838,8 @@ impl Driver {
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
-        let look = json!({
-            "race": summary["race"].as_str().unwrap_or("Breton"),
-            "gender": if summary["gender"] == json!("female") { "female" } else { "male" },
-            "faceIndex": summary["face"].as_i64().unwrap_or(0),
-            "items": crate::hosts::peers::look_items(save), // hosts3-peers
-        });
+        // hosts3-peers2: composeLook; shortcut: capes are shown (the client has no cape switch yet)
+        let look = crate::hosts::peers::compose_look(&summary, save, true);
         let config = RelayConfig {
             url: self.relay_url.clone(),
             id: format!("p{}", fresh(12)),
@@ -970,6 +1038,52 @@ impl Driver {
         true
     }
 
+    /// src/scenes/shipBoardHost.js boardOrDisembark: the Ship row's press is this client's own teleport, never a
+    /// server ask. Aboard (on the ship's pixel with a boarding kept) it goes back where the boarding was; else to the
+    /// ship's pixel, the boarding remembered on the save (`boardShipPosition`, a save owner field). Args: the pixel
+    /// "x,y", the feet "x,y,z" and the yaw, as hosts/combat/sea.rs board_or_disembark sends them.
+    // shortcut: the arrival stands at the pixel's entry, not the remembered spot (no pose hook in the online arrival),
+    // and the bank's linked cabin (enterLinkedBankCabin) is not offered first. Upgrade with an arrival pose.
+    fn ship_board(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld, now: f64) {
+        use dfo_sysb::sw::ship::{ship_memory, ship_transition, Boarding};
+        let nums = |i: usize| -> Vec<f64> {
+            ask.args.get(i).map_or(Vec::new(), |a| a.split(',').filter_map(|n| n.trim().parse().ok()).collect())
+        };
+        let (pixel, feet) = (nums(0), nums(1));
+        let (&[px, py], &[fx, fy, fz]) = (pixel.as_slice(), feet.as_slice()) else { return };
+        let yaw = ask.args.get(2).and_then(|y| y.parse::<f64>().ok()).unwrap_or(0.0);
+        let Some(save) = self.entity.as_mut() else { return };
+        let (owned_ship, lent_ship) = super::sea::save_ships(Some(save));
+        let holder = dfo_economy::bank::ShipHolder { owned_ship, lent_ship, ..Default::default() };
+        let kept = &save["boardShipPosition"];
+        let board = kept["pos"].as_array().filter(|p| p.len() == 3).map(|p| Boarding {
+            map_pixel: (kept["mapPixel"]["x"].as_f64().unwrap_or(0.0), kept["mapPixel"]["y"].as_f64().unwrap_or(0.0)),
+            pos: [0, 1, 2].map(|i| p[i].as_f64().unwrap_or(0.0)),
+            compensation_free: kept["compensationFree"].as_bool().unwrap_or(false),
+        });
+        let Some(t) = ship_transition(&holder, board.as_ref(), Some((px, py))) else { return };
+        // world.js veilRefused: no boarding across the Veil; leaving the ship always goes back where it was boarded
+        let ether = |x: f64, y: f64| dfo_travel::route::in_ether(x as i64, y as i64);
+        if board.is_none() && ether(px, py) != ether(t.go.0, t.go.1) {
+            self.said.push("The Bay's magic does not reach across the Veil. Only the crossing does.".into());
+            return;
+        }
+        save["boardShipPosition"] = if t.remember_position {
+            let b = ship_memory((px, py), [fx, fy, fz], 0.0);
+            json!({ "mapPixel": { "x": px, "y": py }, "pos": b.pos, "yaw": yaw, "compensationFree": true })
+        } else {
+            Value::Null
+        };
+        let (gx, gy) = (t.go.0 as i32, t.go.1 as i32);
+        world.set_world_place(gx, gy, None, None);
+        world.set_transport("Foot");
+        let room = dfo_travel::world::world_room(f64::from(gx), f64::from(gy));
+        if let Some(r) = self.relay.as_mut() {
+            r.join(&room, None, now);
+            self.room = Some(room);
+        }
+    }
+
     /// pkg-staff feed: a follow token answered for `room` (None: refused), handed to the link waiting on it.
     // shortcut: nothing answers the `staff`/`token` intent yet - the JS asks the Staff Panel (staffHook.js askToken),
     // which mints on a live staff session (server-account/src/staffFollow.js /v1/staff/follow). Wire it when the
@@ -1114,6 +1228,25 @@ impl Driver {
                     Some(r) => r,
                     None => continue,
                 },
+                Intent::Ui(ask) if ask.screen == "ship" && ask.verb == "board" => {
+                    self.ship_board(ask, world, now);
+                    continue;
+                }
+                // fleetHost.js act `deck` (the deck plan's Save layout): the save's Fleet ledger keeps her fittings
+                Intent::Ui(ask) if ask.screen == "fleet" && ask.verb == "deck" => {
+                    if let (Some(save), Some((uid, list))) = (self.entity.as_mut(), ask.args.split_first()) {
+                        self.said.push(super::sea::set_ship_deck(save, uid, list).1);
+                    }
+                    continue;
+                }
+                // fleetHost.js act `figurehead` (the carving panel's Carve/Remove): the save's Fleet ledger keeps it
+                Intent::Ui(ask) if ask.screen == "fleet" && ask.verb == "figurehead" => {
+                    let n = ask.args.get(1).and_then(|n| n.parse().ok()).unwrap_or(usize::MAX);
+                    if let (Some(save), Some(uid)) = (self.entity.as_mut(), ask.args.first()) {
+                        self.said.push(super::sea::carve_figurehead(save, uid, n).1.into());
+                    }
+                    continue;
+                }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
@@ -1133,11 +1266,41 @@ impl Driver {
                     continue;
                 }
                 Intent::Ui(ask) if ask.screen == "account" && ask.verb.starts_with("sea-") => {
-                    self.sea_ask(ask);
+                    self.sea_ask(ask, world.books.hosts.realm.clone());
+                    continue;
+                }
+                // seawireC: etherHost.js buyChart on this client's save (online/ether.rs buy_chart)
+                Intent::Ui(ask) if ask.screen == "ether" && ask.verb == "buyChart" => {
+                    let at = |i: usize| ask.args.get(i).and_then(|a| a.parse::<f64>().ok());
+                    if let (Some(save), Some(px), Some(py)) = (self.entity.as_mut(), at(0), at(1)) {
+                        self.said.push(super::ether::buy_chart(save, px, py));
+                    }
                     continue;
                 }
                 Intent::UseItem { item } if self.book_use(*item) => continue,
                 Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
+                // prisonScreen.js onEndPrisonTime: the days served, the door goes
+                Intent::Ui(ask) if ask.screen == "prison" && ask.verb == "Served" => {
+                    world.prison_days = None;
+                    world.set_door(None);
+                    continue;
+                }
+                // courtHeld.js runHeldCourt: an arrest (a surrender's `1`) asks the home's `arrest`
+                Intent::Ui(ask) if ask.screen == court::ARREST_SCREEN && ask.verb == "Arrest" => {
+                    let voluntary = ask.args.first().is_some_and(|v| v == "1");
+                    self.realm_act(world, "arrest", court::arrest_args(voluntary), now);
+                    continue;
+                }
+                // the plea box's N opens the defence box; G, D and L ask the home's `plea`
+                Intent::Ui(ask) if ask.screen == court::COURT_DOOR && ask.verb == "No" => {
+                    court::defence(world);
+                    continue;
+                }
+                Intent::Ui(ask) if court::plea_of(&ask.screen, &ask.verb).is_some() => {
+                    let p = court::plea_of(&ask.screen, &ask.verb).unwrap_or(court::GUILTY);
+                    self.realm_act(world, "plea", json!({ "p": p }), now);
+                    continue;
+                }
                 Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
                     let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
                     self.realm_act(world, &ask.verb, a, now);
@@ -1166,12 +1329,76 @@ impl Driver {
                     }
                     route
                 }
+                // pkg-worldhosts: vendorPage.js's presses on the page's own traders (vendorHost.js vendorTake,
+                // vendorCollectGold) and its read of them (marketBook.myVendors)
+                Intent::Vendor(v) if self.vendor_press(v, world, books, now) => continue,
                 other => match dfo_net::acts::act_route(other, books) {
                     Some(r) => r,
                     None => continue,
                 },
             };
             self.send_route(route, now);
+        }
+    }
+
+    /// pkg-worldhosts: a Vendor page press this answers: Take back names its piece's listing (marketBook.cancel, through
+    /// the Vendors tab's own route and answer), Collect asks the realm's gold act for the region here, Close drops the
+    /// page, and a read of the region's traders also reads mine. Whether `v` was one of those (else the acts route it).
+    fn vendor_press(
+        &mut self,
+        v: &dfo_intent::VendorAsk,
+        world: &mut NetWorld,
+        books: &dfo_net::acts::ActBooks,
+        now: f64,
+    ) -> bool {
+        use dfo_intent::{VendorAsk, WorldSource};
+        let ui = |screen: &str, verb: &str, args: Vec<String>| dfo_intent::UiAsk {
+            screen: screen.into(),
+            verb: verb.into(),
+            args,
+        };
+        match v {
+            VendorAsk::TakeBack { trader, piece } => {
+                let id = world
+                    .player()
+                    .and_then(|p| p.vendor.as_ref())
+                    .and_then(|v| v.traders.get(*trader)?.pieces.get(*piece))
+                    .map(|p| p.id.clone())
+                    .filter(|id| !id.is_empty());
+                let Some(id) = id else { return true };
+                let route = dfo_net::ui::route(&ui("vendors", "TakeBack", vec![id]), &mut world.books);
+                self.send_route(route, now);
+                self.vendor_mine(books, now);
+                true
+            }
+            VendorAsk::Collect => {
+                match books.region_here {
+                    Some(r) => {
+                        let _ = self.trade_act(&ui("vendor", "collectGold", vec![r.to_string()]), world);
+                    }
+                    None => self.said.push("You can only collect your takings in a region with a bank.".into()),
+                }
+                true
+            }
+            VendorAsk::Close => {
+                if let Some(p) = world.player_mut() {
+                    p.vendor = None;
+                }
+                false
+            }
+            VendorAsk::Region(_) | VendorAsk::Search(_) => {
+                self.vendor_mine(books, now);
+                false
+            }
+            _ => false,
+        }
+    }
+
+    /// marketBook.myVendors for the character playing; its answer lays the page (NetWorld::heard_account).
+    fn vendor_mine(&mut self, books: &dfo_net::acts::ActBooks, now: f64) {
+        let c = books.character.clone().map_or(Value::Null, Value::String);
+        if let Ok(a) = dfo_net::account_routes::account_market_my_vendors(&c) {
+            self.send_route(UiRoute::Account(a), now);
         }
     }
 
@@ -1381,8 +1608,8 @@ impl Driver {
                     self.level_answered(answer, world);
                 }
                 HomeEvent::Did { n, answer, .. } if self.act_asked.as_ref().is_some_and(|a| a.0 == n) => {
-                    if let Some((_, k, _)) = self.act_asked.take() {
-                        self.act_answered(&k, answer, world);
+                    if let Some((_, k, a)) = self.act_asked.take() {
+                        self.act_answered(&k, &a, answer, world);
                     }
                 }
                 // takeChange: a change the home told, placed in the save as it comes (the act's gold among them)
@@ -1517,6 +1744,12 @@ impl Driver {
             None => self.said.push("Wait for the realm to answer your last change.".into()),
         }
         true
+    }
+
+    /// pkg-panels-trade: whether a trade act's lease is out with the home (the local play's Buy waits on it).
+    #[cfg(test)]
+    pub fn trade_busy(&self) -> bool {
+        self.trade_lend.busy()
     }
 
     /// pkg-panels-trade: a trade panel's realm act (ui/lend_trade.rs, realmSaves.js realmGoldAct over the home's
@@ -1705,10 +1938,23 @@ impl Driver {
     /// already placed as it came (takeChange), and the page runs no half of its own here, so lined's fix is none.
     // shortcut: no page half runs on a yes (a bank window's transaction words, a ship's scenes); upgrade as each
     // window is ported and hands its half here.
-    fn act_answered(&mut self, k: &str, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+    fn act_answered(&mut self, k: &str, a: &Value, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
         use dfo_net::realm_session::ActAnswer;
         match answer {
-            ActAnswer::Yes { set, .. } => {
+            ActAnswer::Yes { set, cr, .. } => {
+                // arrestFlow.js SwitchToPrisonScreen: a court that sent the player to prison opens its days
+                // (courtActs.js answered: `cr.o` the outcome, `cr.d` the days)
+                if let Some(d) =
+                    cr.as_ref().filter(|c| c["o"] == "prison").and_then(|c| c["d"].as_i64()).filter(|d| *d > 0)
+                {
+                    world.prison_days = Some(d);
+                    world.set_door(Some("prison".into()));
+                }
+                match k {
+                    "arrest" => court::arrested(cr.as_ref(), world, &mut self.said),
+                    "plea" => court::sentenced(cr.as_ref(), a["p"].as_i64().unwrap_or(0), world, &mut self.said),
+                    _ => {}
+                }
                 if let Some(save) = self.entity.as_mut() {
                     for (f, v) in set.iter() {
                         save[f.as_str()] = v.clone();
@@ -1905,6 +2151,10 @@ impl Driver {
             "send_relay_cfg" => {
                 r.send_relay_cfg(arg, now);
             }
+            // duelSession.js `send` = online.sendDuel(data): to the peer
+            "send_duel" => {
+                r.send_duel(arg, None, now);
+            }
             // the relay's other named sends (send_delve ...)
             _ => {
                 r.send_named(send, arg, now);
@@ -1915,12 +2165,17 @@ impl Driver {
 
     /// A sea host's account ask (online/sea.rs `sea_ask`), sent for the picked character; its answer comes back as
     /// [`Done::Sea`].
-    fn sea_ask(&mut self, ask: &dfo_intent::UiAsk) {
-        let Some(a) = super::sea::sea_ask(&ask.verb, &ask.args, self.picked.as_ref().map(|p| p.id.as_str())) else {
+    /// An act on the record with no realm session is answered `realm-needed` unasked, as realmGoldAct answers it.
+    fn sea_ask(&mut self, ask: &dfo_intent::UiAsk, realm: Option<Value>) {
+        let (verb, args) = (ask.verb.clone(), ask.args.clone());
+        let Some(a) =
+            super::sea::sea_ask(&ask.verb, &ask.args, self.picked.as_ref().map(|p| p.id.as_str()), realm.as_ref())
+        else {
+            let reply = json!({ "ok": false, "error": "realm-needed" });
+            self.sea.answers.push(super::sea::SeaAnswer { verb, args, reply });
             return;
         };
         let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
-        let (verb, args) = (ask.verb.clone(), ask.args.clone());
         self.rt.spawn(async move {
             let reply = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
             let _ = tx.send(Done::Sea(Box::new(super::sea::SeaAnswer { verb, args, reply })));
@@ -1990,7 +2245,11 @@ impl Driver {
                     // pkg-panels-open
                     Some(h) => match h.act(k, a, wall_ms()) {
                         // pkg-panels-open
-                        Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame), // pkg-panels-open
+                        // the act's `did` is answered as a screen's act is (act_answered: the book's change, or why not)
+                        Some((n, frame)) => {
+                            self.acts_asked.push((n, k)); // pkg-panels-open
+                            self.relay_socks.send(HOME_SOCK, frame); // pkg-panels-open
+                        }
                         None => self.said.push("Wait for the realm to answer your last change.".into()), // pkg-panels-open
                     }, // pkg-panels-open
                     None => self.said.push("The realm is not reachable.".into()), // pkg-panels-open CLIENT-DECIDES
@@ -2024,8 +2283,7 @@ fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute
 
 /// world.js hallOfRecordsRead, ui/hallOfRecords.js hallOfRecordsTokens: the records' answer as the Hall's page at its
 /// door, or the shut line (onlineHomes.js HALL_OF_RECORDS_SHUT) where it could not be read.
-// shortcut: the Roll of Arms knows only the seat's own guilds' arms (world.js seatArmsOf also reads guildBook.guild,
-// whose tag the client does not hold), and no region's chapters (`hallDoor.history`); upgrade when both ride the client.
+// shortcut: no region's chapters (`hallDoor.history`); upgrade when dfo-rulesz chapterChronicleLine rides the client.
 fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_json::Value) {
     use dfo_seats::seat_law::{hall_of_records_chapters, hall_of_records_title, HALL_OF_RECORDS_EMPTY};
     let data = v.get("data").filter(|_| v.get("ok") == Some(&serde_json::Value::Bool(true)));
@@ -2036,7 +2294,11 @@ fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_jso
     let rows = d["rows"].as_array().cloned().unwrap_or_default();
     let chapters = hall_of_records_chapters(&rows, seat, d["zero"].as_f64());
     let title = hall_of_records_title(Some(seat));
-    let roll = records_roll(&rows, seat, d["zero"].as_f64());
+    let mine = dfo_intent::WorldSource::player(world)
+        .and_then(|p| p.guild.as_ref())
+        .map(guild_source)
+        .unwrap_or(serde_json::Value::Null);
+    let roll = records_roll(&rows, &[mine, seat.clone()], seat, d["zero"].as_f64());
     let book =
         dfo_ui_cards::hall_of_records::hall_of_records_rows(&title, HALL_OF_RECORDS_EMPTY, &chapters, &roll, "", &[]);
     let lines = book.iter().skip(2).map(|r| r.text.clone());
@@ -2047,12 +2309,16 @@ fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_jso
 }
 
 /// hallOfRecords.js hallOfRecordsRoll: each row's Chronicle line's guilds, in the order the line names them, with the
-/// arms `seatArmsOf` knows (heraldrySwatch.js heraldryLookup over the seat).
-fn records_roll(rows: &[serde_json::Value], seat: &serde_json::Value, zero: Option<f64>) -> Vec<String> {
+/// arms `seatArmsOf` knows (world.js: heraldryLookup over `[guildBook.guild, seatBook.data]`, here `sources`).
+fn records_roll(
+    rows: &[serde_json::Value],
+    sources: &[serde_json::Value],
+    seat: &serde_json::Value,
+    zero: Option<f64>,
+) -> Vec<String> {
     use dfo_seats::seat_law::{chronicle_line, guild_words};
     use dfo_ui_cards::hall_of_records::{hall_of_records_roll, RollGuild};
     let mut look = dfo_ui_cards::heraldry::swatch::HeraldryLookup::default();
-    let sources = [seat.clone()];
     let named_guild = |g: &serde_json::Value| g["tag"].is_string() && g["name"].is_string();
     let mut lines = Vec::new();
     for r in rows {
@@ -2071,13 +2337,27 @@ fn records_roll(rows: &[serde_json::Value], seat: &serde_json::Value, zero: Opti
                 let now = Some(&g["now"]).filter(|n| named_guild(n));
                 let tag = now.unwrap_or(g)["tag"].as_str().unwrap_or_default().to_string();
                 let name = now.unwrap_or(g)["name"].as_str();
-                let arms = look.arms(&sources, &tag, Some(name)).map(|a| dfo_ui_cards::heraldry::heraldry_text(&a));
+                let arms = look.arms(sources, &tag, Some(name)).map(|a| dfo_ui_cards::heraldry::heraldry_text(&a));
                 RollGuild { words: guild_words(g), tag, now_words: now.map(guild_words), arms }
             })
             .collect();
         lines.push(guilds);
     }
     hall_of_records_roll(&lines)
+}
+
+/// guildBook.guild as heraldryIndex reads it: `{ tag, name, heraldry }`.
+fn guild_source(g: &dfo_intent::Guild) -> serde_json::Value {
+    let heraldry = g.arms.as_ref().map(|a| {
+        let mut h = json!({ "field": a.field, "border": a.border, "device": a.device });
+        for (k, v) in [("division", &a.division), ("field2", &a.field2), ("charge", &a.charge)] {
+            if let Some(v) = v {
+                h[k] = json!(v);
+            }
+        }
+        h
+    });
+    json!({ "tag": g.tag, "name": g.name, "heraldry": heraldry })
 }
 
 /// `REALM_RESTORED_TEXT` (realmSaves.js): said once a boot played the device's copy.
@@ -2212,6 +2492,19 @@ fn write_level(save: &mut Value, me: &Character) {
     }
 }
 
+/// pkg-worldhosts: world.js realmWallet(region).bank(n): the takings the market moved (`data.gold`, a whole number
+/// over 0) into the region's account (goldRegion: online, the Empire's account where it stands), else the purse.
+fn bank_collected(e: &mut Value, ask: &dfo_net::account::door::Ask, v: &Value) {
+    let Some(n) = v["data"]["gold"].as_i64().filter(|n| *n > 0 && v["ok"] == Value::Bool(true)) else { return };
+    let region = ask.body.as_ref().and_then(|b| b["region"].as_i64()).unwrap_or(0);
+    let len = e["bankAccounts"].as_array().map_or(0, Vec::len);
+    let at = dfo_economy::bank::gold_region(len, region, true);
+    match e["bankAccounts"].get_mut(at as usize).filter(|a| a.is_object()) {
+        Some(a) => a["accountGold"] = json!(a["accountGold"].as_f64().unwrap_or(0.0) + n as f64),
+        None => e["goldPieces"] = json!(e["goldPieces"].as_f64().unwrap_or(0.0) + n as f64),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::tests_support::{Hand, Scripted};
@@ -2223,10 +2516,23 @@ mod tests {
         let g = json!({ "tag": "SH", "name": "Silver Hand" });
         let seat = json!({ "key": "k", "name": "Daggerfall", "holder": { "guild": { "tag": "SH", "name": "Silver Hand", "heraldry": wolf } } });
         let rows = vec![json!({ "kind": "held", "week": 1, "data": { "guild": g } })];
-        let roll = records_roll(&rows, &seat, None);
+        let roll = records_roll(&rows, std::slice::from_ref(&seat), &seat, None);
         assert_eq!(roll.len(), 1, "{roll:?}");
         assert!(roll[0].contains("Wolf"), "{roll:?}");
-        assert!(records_roll(&rows, &json!({ "key": "k", "name": "Daggerfall" }), None).is_empty());
+        let bare = json!({ "key": "k", "name": "Daggerfall" });
+        assert!(records_roll(&rows, std::slice::from_ref(&bare), &bare, None).is_empty());
+        let mine = dfo_intent::Guild {
+            tag: "SH".into(),
+            name: "Silver Hand".into(),
+            arms: Some(dfo_intent::GuildArms {
+                field: "azure".into(),
+                border: "gold".into(),
+                device: "wolf".into(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert_eq!(records_roll(&rows, &[guild_source(&mine), bare.clone()], &bare, None).len(), 1);
     }
 
     #[test]
@@ -2293,6 +2599,49 @@ mod tests {
         d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
         assert_eq!(d.said, vec![dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL.to_string()]);
         assert!(w.take_acts().is_empty(), "the act was taken, not left for another send");
+    }
+
+    #[test]
+    fn the_ship_row_boards_the_ship_and_brings_the_captain_back_where_she_boarded() {
+        let front = Front::default();
+        let mut d = driver(Vec::new(), Arc::new(MemStorage::new()), &front);
+        d.entity = Some(json!({ "ownedShip": 1 }));
+        let mut w = NetWorld::new();
+        let press = |at: &str| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: "ship".into(),
+                verb: "board".into(),
+                args: vec![at.into(), "1,2,3".into(), "0.5".into()],
+            })
+        };
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[press("120,40")]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert!(
+            matches!(dfo_intent::WorldSource::view(&w).place, Some(dfo_intent::Place::Exterior { px: 5, py: 5, .. })),
+            "the large ship's pixel"
+        );
+        let kept = &d.entity.as_ref().unwrap()["boardShipPosition"];
+        assert_eq!(kept["mapPixel"], json!({ "x": 120.0, "y": 40.0 }));
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[press("5,5")]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert!(
+            matches!(
+                dfo_intent::WorldSource::view(&w).place,
+                Some(dfo_intent::Place::Exterior { px: 120, py: 40, .. })
+            ),
+            "back where she boarded"
+        );
+        assert!(d.entity.as_ref().unwrap()["boardShipPosition"].is_null(), "the boarding forgotten");
+        d.entity = Some(json!({}));
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[press("120,40")]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert!(
+            matches!(
+                dfo_intent::WorldSource::view(&w).place,
+                Some(dfo_intent::Place::Exterior { px: 120, py: 40, .. })
+            ),
+            "no ship, no move"
+        );
     }
 
     #[test]
@@ -2403,5 +2752,18 @@ mod tests {
         pump_until(&mut d, &mut w, || front.lock().stage == Stage::SignIn);
         assert_eq!(store.get(SESSION_KEY), None, "a session the service no longer honours is forgotten");
         assert!(front.lock().note.is_some() && !w.signed_in);
+    }
+
+    #[test]
+    fn collected_takings_land_in_the_regions_account_else_the_purse() {
+        let mut ask = dfo_net::account_routes::account_market_gold(&json!({"character": "c", "region": 3})).unwrap();
+        ask.body = Some(json!({"character": "c", "region": 3}));
+        let ans = json!({"ok": true, "data": {"gold": 40}});
+        let mut e = json!({"goldPieces": 5, "bankAccounts": [{"accountGold": 1}, {"accountGold": 2}, {"accountGold": 3}, {"accountGold": 10}]});
+        bank_collected(&mut e, &ask, &ans);
+        assert_eq!(e["bankAccounts"][3]["accountGold"].as_f64(), Some(50.0));
+        let mut none = json!({"goldPieces": 5});
+        bank_collected(&mut none, &ask, &ans);
+        assert_eq!(none["goldPieces"].as_f64(), Some(45.0));
     }
 }

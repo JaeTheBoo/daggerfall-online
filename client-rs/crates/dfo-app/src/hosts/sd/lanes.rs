@@ -45,8 +45,6 @@ impl Lanes {
 
     /// The hub's last record of `lane`'s Hollow (the Bay's is lane 0), read-only: the notice board's Super dungeon
     /// card.
-    // shortcut: read by the panels' notice card once it shows the Hollow (the pkg-panels track).
-    #[allow(dead_code)]
     pub fn record(&self, lane: u32) -> Option<&Value> {
         self.lanes.get(&lane)?.record()
     }

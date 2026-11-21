@@ -2,15 +2,329 @@
 //! `setFamilyProvider`) over a family record the account holds (`/v1/realm/lineages`): the person's card
 //! (`personCard`, `personChips`, `ageWord`, `livesLine`), Play as and Pass the mantle with their refusals, the House
 //! page (`drawHousePage`, `deedLine`) and the guide (`familyGuide`). The law is dfo-tail's legacy port.
-// CLIENT-DECIDES: online no fight is read here (`deps.inFight` false: the realm refuses a switch mid-fight itself),
-// the toll is the Standard share (`legacySettings().tollShare` 0.06), and Family In World reads on.
-// shortcut: a press (Play as, Pass the mantle, Make this the family home, the seat) goes out as a UI intent only;
-// the switch's save-and-join (legacyHost.js switchTo, passMantle) is the realm character's and the seat needs the town
-// stood (familySeatHere). Upgrade when the realm session plays another member.
+//! The presses (legacyHost.js switchTo, passMantle, moveFamilySeat, markHome) are taken by [`take_press`]: the line
+//! written through the realm (realmLineagePut), the switch a join of the member's own realm character, the mantle the
+//! elder's tombstone (realmDie 'retired').
+// The dials (legacySettings) are the room's online value, else the player's saved switch (modSettings.js
+// `dfjs-mod-settings` in the app's storage), else the declared default.
 
 use dfo_tail::legacy::{age, family as fam, household};
 use dfo_ui_social::family::{CardAct, HouseView, Model};
 use serde_json::Value;
+
+/// What the provider reads of the world (legacyHost.js deps): a fight near, the dials, the place stood.
+#[derive(Debug, Clone, Default)]
+pub struct Ctx {
+    pub in_fight: bool,
+    /// `legacySettings()`.
+    pub settings: Value,
+    /// legacyHost.js `placeHere()`: the town stood, `{ region, loc, mapId }`.
+    pub here: Option<Value>,
+}
+
+/// LEGACY_TEXT.fight.
+pub const FIGHT: &str = "Not while you are in a fight.";
+
+/// The world as the provider reads it.
+// shortcut: inFight is a monster within FIGHT_NEAR metres (the JS reads the foes' senses: areEnemiesNearby, a duel,
+// a hostile ship); upgrade when the client keeps the foes' AI state.
+pub fn ctx_of(world: &dfo_net::intent::NetWorld) -> Ctx {
+    use dfo_intent::{MobileKind, WorldSource};
+    const FIGHT_NEAR: f32 = 27.0;
+    let v = world.view();
+    let eye = v.pose.eye;
+    let in_fight = v.mobiles.iter().any(|m| {
+        matches!(m.kind, MobileKind::Monster { .. }) && (m.feet[0] - eye[0]).hypot(m.feet[2] - eye[2]) < FIGHT_NEAR
+    });
+    let page = dfo_realm::settings::mods::Page { online: true, room_roll: 0 };
+    let store = saved_switches();
+    let dial = |k: &str| store.get(fam::LEGACY_MOD, k, page).unwrap_or(Value::Null);
+    let settings = dfo_tail::legacy::leaf::legacy_settings(&dial);
+    Ctx { in_fight, settings, here: v.place.as_ref().and_then(town_here) }
+}
+
+/// modSettings.js `load()`: the player's saved switches, from the app's net storage (appStorage's seam).
+// shortcut: read once a run; a switch changed while playing is read at the next start. Upgrade when the client
+// writes the switches itself.
+fn saved_switches() -> &'static dfo_realm::settings::mods::ModStore {
+    use dfo_net::identity::Storage;
+    static STORE: std::sync::OnceLock<dfo_realm::settings::mods::ModStore> = std::sync::OnceLock::new();
+    STORE.get_or_init(|| {
+        let dir = crate::store::config_dir().map(|d| d.join("net"));
+        let raw = dir.and_then(|d| dfo_net::identity::FileStorage::new(d).get(dfo_realm::settings::mods::STORE_KEY));
+        dfo_realm::settings::mods::ModStore::load(raw.as_deref()).0
+    })
+}
+
+/// placeHere's town (world.js `town: (h) => ...`): an exterior stood on a town's pixel (`isTownEntry`). On the Bay the
+/// map names it; past the Bay the world's own places do (a capital's slice, an Arena city, town or village).
+// shortcut: inside a building no town is read.
+/// The pixel last read and its town.
+type TownAt = ((i32, i32), Option<Value>);
+
+fn town_here(place: &dfo_intent::Place) -> Option<Value> {
+    let dfo_intent::Place::Exterior { px, py, region, location } = place else { return None };
+    // read once a pixel: the map file is not read again while the player stands on it
+    thread_local! {
+        static AT: std::cell::RefCell<Option<TownAt>> = const { std::cell::RefCell::new(None) };
+    }
+    AT.with(|c| {
+        let mut c = c.borrow_mut();
+        match &*c {
+            Some((k, v)) if *k == (*px, *py) => v.clone(),
+            _ => {
+                let v = if dfo_travel::world::in_bay(f64::from(*px), f64::from(*py)) {
+                    town_at_pixel(*px, *py)
+                } else {
+                    town_past_the_bay(*px, *py, region, location)
+                };
+                *c = Some(((*px, *py), v.clone()));
+                v
+            }
+        }
+    })
+}
+
+/// The world's places past the Bay (dfo-scene's bake, as worldPlaces' `tesa` rows stand them), read once.
+fn past_bay() -> Option<&'static dfo_scene::places::PlacesBake> {
+    static BAKE: std::sync::OnceLock<Option<dfo_scene::places::PlacesBake>> = std::sync::OnceLock::new();
+    BAKE.get_or_init(|| dfo_scene::places::PlacesBake::load_default().ok()).as_ref()
+}
+
+/// pastBayRows.js's row on (px, py) as placeHere's town: a capital's slice (a TownCity, its map id capitalPlaceId)
+/// or an Arena place (arenaPlaceId; every kind a town). The region is the province; the name the place's, else the
+/// name the server gave the place stood.
+fn town_past_the_bay(px: i32, py: i32, region: &str, location: &str) -> Option<Value> {
+    town_in(past_bay()?, px, py, region, location)
+}
+
+fn town_in(bake: &dfo_scene::places::PlacesBake, px: i32, py: i32, region: &str, location: &str) -> Option<Value> {
+    use dfo_rulesg::past_bay_rows::capital_place_id;
+    let or = |a: &str, b: &str| if a.is_empty() { b.to_string() } else { a.to_string() };
+    if let Some((k, s, _, _)) = bake.capital_on(px, py) {
+        let d = &dfo_scene::places::CAPITALS[k].dims;
+        let centre = (d.my * d.w + d.mx) as usize;
+        let so = if s == centre { 0 } else { 1 + if s < centre { s } else { s - 1 } };
+        let key = dfo_scene::places::CAPITALS[k].key;
+        return Some(serde_json::json!({ "region": or(region, key), "loc": or(location, key),
+            "mapId": capital_place_id(k as f64, so as f64) }));
+    }
+    let p = bake.arena_on(px, py)?;
+    Some(serde_json::json!({ "region": or(region, &p.province), "loc": or(location, &p.name),
+        "mapId": dfo_scene::places::arena_place_id(p) }))
+}
+
+fn town_at_pixel(px: i32, py: i32) -> Option<Value> {
+    let (px, py) = (&px, &py);
+    let bytes = crate::places::maps_bytes(&dfo_assets::arena2_path()?).ok()?;
+    let [a, b, c] = &bytes;
+    let maps = dfo_assets::maps::MapsFile::new(a, b, c).ok()?;
+    // BAY-OWN: MAPS.BSA's region table is the Bay's own data
+    let ri = maps.region_index_at(*px, *py);
+    let reg = maps.region(usize::try_from(ri).ok()?).ok()?;
+    let i = reg.map_table.iter().position(|row| {
+        let lon = i32::try_from(row.longitude).unwrap_or(0);
+        let lat = i32::try_from(row.latitude).unwrap_or(0);
+        dfo_assets::maps::longitude_latitude_to_map_pixel(lon, lat) == (*px, *py)
+    })?;
+    let row = &reg.map_table[i];
+    let e = serde_json::json!({ "locationType": row.location_type });
+    dfo_tail::legacy::places::is_town_entry(Some(&e)).then(|| {
+        serde_json::json!({ "region": reg.name, "loc": reg.map_names.get(i).cloned().unwrap_or_default(),
+            "mapId": row.map_id as u32 })
+    })
+}
+
+/// legacyHost.js `familySeatHere()`: the town stood, when it is not the seat already.
+pub fn seat_here(f: &Value, ctx: &Ctx) -> Option<Value> {
+    let me = fam::current_of(f)?;
+    if f.get("pending").is_some_and(|v| !v.is_null()) || !fam::is_alive(Some(me)) {
+        return None;
+    }
+    let t = ctx.here.clone()?;
+    let seat = f.get("seat");
+    let same = |k: &str| seat.and_then(|st| st.get(k)) == t.get(k);
+    (!(same("loc") && same("region"))).then_some(t)
+}
+
+/// The shown line (a lineage entry `{ id, rev, record }`): the one whose record names the played character, else the
+/// first.
+pub fn mine(lines: &[Value], me: Option<&str>) -> Option<usize> {
+    let names = |l: &Value| {
+        let ps = l.pointer("/record/people").and_then(Value::as_array);
+        ps.is_some_and(|ps| ps.iter().any(|p| me.is_some() && p.get("character").and_then(Value::as_str) == me))
+    };
+    lines.iter().position(names).or((!lines.is_empty()).then_some(0))
+}
+
+/// A Family window press (inbound_acct::FamilyAsk) taken over the save: legacyHost.js switchTo, passMantle,
+/// moveFamilySeat, markHome. Each writes the line through the realm; what it says goes to the player.
+/// The line a refused online switch says.
+pub const SWITCH_SHUT: &str = "Switching to another family member is not open online yet. Your game is safe.";
+
+pub fn take_press(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Option<f64>, ctx: &Ctx) {
+    use dfo_net::ui::inbound_acct::FamilyAsk;
+    let Some(asked) = world.acct.family_asked.take() else { return };
+    let me = e.get("id").and_then(Value::as_str);
+    let lines = world.acct.lineages.clone().unwrap_or_default();
+    let Some(l) = mine(&lines, me).and_then(|i| lines.get(i)) else { return };
+    let mut f = l.get("record").cloned().unwrap_or(Value::Null);
+    let (id, base) = (l.get("id").cloned().unwrap_or(Value::Null), l.get("rev").cloned().unwrap_or(Value::Null));
+    let acct = &mut world.acct;
+    match asked {
+        FamilyAsk::Play(pid) => {
+            let Some(p) = fam::person_of(&f, Some(&pid.into())).cloned() else { return };
+            let Some(act) = play_act(&f, &p) else { return };
+            if let Some(why) = act.why.or(ctx.in_fight.then(|| FIGHT.to_string())) {
+                acct.said.push(why);
+                return;
+            }
+            // world.js loadCharacter: online a member is a realm character of their own
+            // shortcut: a member with no realm character yet (play's birth) is not born here; upgrade with the
+            // realm's birth door (legacyRealmBirth).
+            let cid = p.get("characterId").or(p.get("character")).and_then(Value::as_str).map(str::to_string);
+            let Some(cid) = cid else {
+                acct.said.push(format!("{} has no realm character yet.", s(&p, "given")));
+                return;
+            };
+            // legacyHost.js switchTo saves first (saveNow). The client holds no checkpoint session
+            // (realmSaves.js createRealmSession), so a put of its copy could overwrite what the realm keeps.
+            // shortcut: the switch is refused online; upgrade when the client runs a realm checkpoint session.
+            let _ = cid;
+            acct.said.push(SWITCH_SHUT.into());
+        }
+        FamilyAsk::Mantle => {
+            let Some(p) = fam::current_of(&f).cloned() else { return };
+            let Some(act) = mantle_act(&f, &p) else { return };
+            if let Some(why) = act.why.or(ctx.in_fight.then(|| FIGHT.to_string())) {
+                acct.said.push(why);
+                return;
+            }
+            let rules = dfo_items::ItemRules::new(dfo_items::Rri::default());
+            let items = e.get("items").and_then(Value::as_array).cloned().unwrap_or_default();
+            let name = fam::full_name_of(s(&p, "given"), s(&p, "surname"));
+            let bequest: Vec<Value> = dfo_tail::legacy::heirloom::pick_heirloom(&rules, &items)
+                .map(|it| {
+                    let (line, house) = (f.get("id").cloned().unwrap_or_default(), f.get("surname").cloned());
+                    let house = house.unwrap_or_default();
+                    let of = p.get("id").cloned().unwrap_or_default();
+                    dfo_tail::legacy::heirloom::mark_heirloom(&rules, it, &line, &house, &of, &name.clone().into())
+                })
+                .into_iter()
+                .collect();
+            let at = minutes.unwrap_or(0.0).floor();
+            if let Some(q) = f
+                .get_mut("people")
+                .and_then(Value::as_array_mut)
+                .and_then(|ps| ps.iter_mut().find(|q| q.get("id") == p.get("id")))
+            {
+                q["retired"] = at.into();
+            }
+            f["pending"] = serde_json::json!({ "fallenId": p.get("id"), "at": at, "estate": 0, "bequest": bequest });
+            fam::touch(&mut f);
+            // entomb: the realm's tombstone under the joined lease; no realm, no retirement (notSaved)
+            if !acct.ask_die("retired") {
+                acct.said.push("Your game could not be saved here right now.".into());
+                return;
+            }
+            acct.lineage_put(&id, &f, &base);
+        }
+        FamilyAsk::Seat => {
+            let Some(t) = seat_here(&f, ctx) else {
+                let pending = f.get("pending").is_some_and(|v| !v.is_null());
+                acct.said.push(if pending {
+                    "Wait until the Succession is settled.".into()
+                } else {
+                    "To move the family seat, stand anywhere in another town, or at a home your family owns.".into()
+                });
+                return;
+            };
+            let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+            let was = f.pointer("/seat/at").and_then(Value::as_f64).unwrap_or(0.0);
+            let mut seat = t.clone();
+            seat["at"] = (was + 1.0).max(wall as f64).into();
+            f["seat"] = seat;
+            let named = fam::name_at_seat(&mut f);
+            fam::touch(&mut f);
+            acct.lineage_put(&id, &f, &base);
+            acct.said.push(format!("The house moves its seat: {} is your family's seat.", s(&t, "loc")));
+            if named {
+                let w = dfo_tail::legacy::leaf::house_word(f.get("surname"));
+                acct.said.push(format!("Your house takes its seat's name: the house of {w}."));
+            }
+        }
+        FamilyAsk::Home(i) => {
+            let Some(h) = f.get("houses").and_then(Value::as_array).and_then(|hs| hs.get(i)).cloned() else { return };
+            if household::set_family_home(&mut f, &h) {
+                fam::touch(&mut f);
+                acct.lineage_put(&id, &f, &base);
+            }
+        }
+    }
+}
+
+/// The mantle's Succession (world.js openLegacySuccession over legacyHost.js `fallOutcome`), while it waits.
+pub fn succession(
+    world: &dfo_net::intent::NetWorld,
+    e: &Value,
+    ctx: &Ctx,
+) -> Option<dfo_ui_systems::legacy::Succession> {
+    if !world.acct.heir_wait {
+        return None;
+    }
+    let lines = world.acct.lineages.as_deref().unwrap_or_default();
+    let f = lines.get(mine(lines, e.get("id").and_then(Value::as_str))?)?.get("record")?;
+    let fall = dfo_tail::legacy::host::fall_outcome(f, Some(&ctx.settings));
+    (!fall.is_null()).then(|| crate::hosts::windows::legacy::succession_of(f, &fall))
+}
+
+/// The Succession's press: legacyHost.js `succeed(choice)` (the heir made current, of age, then played) or `endLine`.
+// shortcut: a newborn heir is not born online (addChild, legacyRealmBirth); upgrade with the realm's birth door.
+pub fn take_heir(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Option<f64>) {
+    let Some(asked) = world.acct.heir_asked.take() else { return };
+    let lines = world.acct.lineages.clone().unwrap_or_default();
+    let Some(l) = mine(&lines, e.get("id").and_then(Value::as_str)).and_then(|i| lines.get(i)) else { return };
+    let mut f = l.get("record").cloned().unwrap_or(Value::Null);
+    let (id, base) = (l.get("id").cloned().unwrap_or(Value::Null), l.get("rev").cloned().unwrap_or(Value::Null));
+    let acct = &mut world.acct;
+    let Some(key) = asked else {
+        fam::end_family(&mut f, minutes.unwrap_or(0.0).floor().into());
+        acct.lineage_put(&id, &f, &base);
+        acct.heir_wait = false;
+        acct.leave = Some(None);
+        return;
+    };
+    if key == "newborn" {
+        acct.said.push("A newborn heir cannot be raised online yet. Choose a grown member of the house.".into());
+        acct.open_succession = true;
+        return;
+    }
+    let pid = key.strip_prefix('p').and_then(|n| n.parse::<i64>().ok()).map(Value::from);
+    let heir = fam::person_of(&f, pid.as_ref())
+        .cloned()
+        .filter(|h| fam::is_alive(Some(h)) && kind(h) == "member" && h.get("retired").is_none_or(Value::is_null));
+    let Some(heir) = heir else {
+        acct.said.push("That one cannot take up the name now.".into());
+        acct.open_succession = true;
+        return;
+    };
+    if let Some(q) = f
+        .get_mut("people")
+        .and_then(Value::as_array_mut)
+        .and_then(|ps| ps.iter_mut().find(|q| q.get("id") == heir.get("id")))
+    {
+        q["minor"] = false.into();
+    }
+    fam::set_current(&mut f, heir.get("id").unwrap_or(&Value::Null));
+    fam::touch(&mut f);
+    acct.lineage_put(&id, &f, &base);
+    acct.heir_wait = false;
+    let cid = heir.get("characterId").or(heir.get("character")).and_then(Value::as_str).map(str::to_string);
+    if cid.is_none() {
+        acct.said.push(format!("{} has no realm character yet.", s(&heir, "given")));
+    }
+    acct.leave = Some(cid);
+}
 
 fn s<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or("")
@@ -410,7 +724,7 @@ pub fn house_view(f: &Value) -> HouseView {
         },
         model: model_of(f),
         facts,
-        // shortcut: familySeatHere needs the town stood; the move is not offered online yet
+        // familySeatHere is the provider's (Family::house, over the place stood)
         seat_here: None,
         seat_hint,
         seat: seat.map(|st| s(st, "loc").to_string()),
@@ -454,12 +768,72 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn a_seat_past_the_bay_is_the_world_place_stood() {
+        let bake = dfo_scene::places::PlacesBake::from_json(
+            r#"{"version":1,"capitals":[],"country":[],"arena":[{"bx":-862,"by":300,"province":"Skyrim",
+            "provinceIndex":3,"id":12,"kind":"town","name":"Riverwood","port":false,"climate":0,"look":0}]}"#,
+        )
+        .unwrap();
+        let t = town_in(&bake, -862, 300, "", "").expect("a town past the Bay");
+        assert_eq!((t["region"].as_str(), t["loc"].as_str()), (Some("Skyrim"), Some("Riverwood")));
+        assert!(t["mapId"].as_u64().is_some());
+        assert!(town_in(&bake, -861, 300, "", "").is_none());
+        // the server's names stand over the bake's
+        assert_eq!(town_in(&bake, -862, 300, "Skyrim", "Riverwood Hold").unwrap()["loc"], "Riverwood Hold");
+    }
+
+    #[test]
     fn guide_numbers_are_the_laws() {
         use dfo_tail::legacy::{heirloom as hl, marriage as mr};
         assert_eq!((hl::HEIRLOOM_GEN_MAX, hl::BLESSING_POINTS, hl::BLESSING_SKILL_MAX), (5.0, 3.0, 9.0));
         assert_eq!((mr::AFFECTION_MAX, mr::CHILD_DAYS, mr::CHILDREN_MAX), (100.0, 30.0, 6));
         let g = family_guide(Some(Model::Enduring), 0.06);
         assert!(g[1].1.contains("takes 6% of") && g[1].1.contains("From 75%"));
+    }
+
+    #[test]
+    fn presses_write_the_line_and_play_the_member() {
+        use dfo_net::ui::inbound_acct::FamilyAsk;
+        let rec = json!({
+            "id": "L1", "model": "enduring", "surname": "Hlaalu", "currentId": 1, "rev": 3,
+            "seat": { "loc": "Daggerfall", "region": "Daggerfall" },
+            "people": [
+                { "id": 1, "given": "Ysolde", "surname": "Hlaalu", "characterId": "c1", "character": "c1", "gen": 0 },
+                { "id": 2, "given": "Bran", "surname": "Hlaalu", "characterId": "c2", "gen": 1, "parents": [1] }
+            ]
+        });
+        let mut w = dfo_net::intent::NetWorld::default();
+        w.acct.lineages = Some(vec![json!({ "id": "L1", "rev": 3, "record": rec })]);
+        let e = json!({ "id": "c1", "items": [] });
+        // a fight near refuses the switch
+        let fight = Ctx { in_fight: true, ..Ctx::default() };
+        w.acct.family_asked = Some(FamilyAsk::Play(2));
+        take_press(&mut w, &e, Some(10.0), &fight);
+        assert_eq!(w.acct.said, vec![FIGHT.to_string()]);
+        assert!(w.acct.leave.is_none());
+        // online the switch is refused: no put of the save, no lineage change, no switch
+        w.acct.said.clear();
+        w.acct.realm = Some(("r1".into(), "L".into(), 4.0));
+        w.acct.family_asked = Some(FamilyAsk::Play(2));
+        take_press(&mut w, &e, Some(10.0), &Ctx::default());
+        assert!(w.acct.leave.is_none() && w.acct.take_asks().is_empty());
+        assert_eq!(w.acct.said, vec![SWITCH_SHUT.to_string()]);
+        // the mantle's Succession: the heir chosen is made current and played
+        w.acct.leave = None;
+        w.acct.heir_wait = true;
+        w.acct.heir_asked = Some(Some("p2".into()));
+        take_heir(&mut w, &e, Some(10.0));
+        assert_eq!(w.acct.leave, Some(Some("c2".into())));
+        assert!(!w.acct.heir_wait);
+        assert_eq!(w.acct.take_asks()[0].route, "realmLineagePut");
+        w.acct.leave = None;
+        // the seat moves to the town stood (Wayrest), said
+        let here = Ctx { here: Some(json!({ "region": "Wayrest", "loc": "Wayrest", "mapId": 9 })), ..Ctx::default() };
+        assert_eq!(seat_here(&rec, &here).unwrap()["loc"], "Wayrest");
+        w.acct.family_asked = Some(FamilyAsk::Seat);
+        take_press(&mut w, &e, Some(10.0), &here);
+        assert!(w.acct.said.last().unwrap().contains("Wayrest is your family's seat"));
+        assert!(format!("{:?}", w.acct.take_asks()[0].body).contains("Wayrest"));
     }
 
     #[test]

@@ -11,11 +11,6 @@ use dfo_ui_systems::rest::{RestState, RestVitals};
 use super::netfeed::PaneRows;
 use super::Feed;
 
-/// How near a player stands for F to open their menu, metres.
-// CLIENT-DECIDES: the nearest within reach stands for the JS's ray pick (player/socialPick.js).
-// shortcut: no ray or concealment test; upgrade when the scene's pick reaches the panels.
-const PEER_REACH: f64 = 3.0;
-
 /// The rest window's reads online: the world's vitals and its clock.
 struct NetRest {
     vitals: RestVitals,
@@ -53,7 +48,9 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     if feed.tutorials.is_none() {
         feed.tutorials = Some(tutorials_view());
     }
+    trade_near(world);
     feed.peer_menu = peer_in_front(world).map(|peer| {
+        let trade = world.open.trade.actions_for(&peer);
         // world.js peerActsFor: the social picture's actionsFor, Inspect always
         let a = world.social.picture.actions_for(&peer);
         let acts = PeerActions {
@@ -62,6 +59,12 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             why_not_friend: a.why_not_friend.map(str::to_string),
             why_not_invite: a.why_not_invite.map(str::to_string),
             can_inspect: Some(true),
+            // world.js tradeActionsFor (relay version, range, the manager's state); duelActionsFor
+            can_trade: Some(trade.0),
+            why_not_trade: trade.1,
+            trade_label: trade.2,
+            duel_row: duel_row(world, &peer),
+            can_decline_duel: world.open.duel.actions_for(&peer).1,
             ..PeerActions::default()
         };
         (world.open.name_of(&peer), peer, acts)
@@ -79,24 +82,68 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
 }
 
-/// The nearest player within reach of the player's feet.
-fn peer_in_front(world: &NetWorld) -> Option<String> {
-    let here = world.here?;
-    let d = |p: &[f64; 3]| (0..3).map(|i| (p[i] - here[i]).powi(2)).sum::<f64>().sqrt();
-    world
-        .near
-        .iter()
-        .map(|(id, at)| (id, d(at)))
-        .filter(|(_, r)| *r <= PEER_REACH)
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(id, _)| id.clone())
+/// world.js duelActionsFor: 'Accept duel' (with its why) while their challenge waits, 'Yield the duel' while ours is on.
+fn duel_row(world: &NetWorld, peer: &str) -> Option<dfo_ui_desk::social::DuelRow> {
+    let (row, _) = world.open.duel.actions_for(peer);
+    row.map(|(label, k, enabled, why)| dfo_ui_desk::social::DuelRow { label, k, enabled, why })
 }
 
-/// tutorialsPane.js's book: every page of the catalogue (dfo-sysb's port of `TUTORIALS`), the popups on.
-// shortcut: the pages read and the popups' switch are not read from the prefs shelf; upgrade when the shelf is fed.
+/// world.js tradeNear: each peer within TRADE_RANGE_M of my feet (tradeSession.js inTradeRange).
+// shortcut: my feet are the eye less PLAYER_EYE_M; upgrade when the view carries the body's feet.
+fn trade_near(world: &mut NetWorld) {
+    const PLAYER_EYE_M: f64 = 1.6;
+    let e = world.view().pose.eye;
+    let me = [e[0] as f64, e[1] as f64 - PLAYER_EYE_M, e[2] as f64];
+    let near = world
+        .near
+        .iter()
+        .map(|(id, f)| {
+            (id.clone(), dfo_economy::trade::in_trade_range(Some(&me), Some(f), dfo_economy::trade::TRADE_RANGE_M))
+        })
+        .collect();
+    world.open.trade.near = near;
+    // duelSession.js near / ringFor: the same feet, for the duel's host
+    // (the duel's law reads natives: scene metres times NATIVES_PER_M)
+    let nat = |p: [f64; 3]| p.map(|v| v * dfo_arena::duel::session::NATIVES_PER_M);
+    world.open.duel.env.my_feet = Some(nat(me));
+    world.open.duel.env.feet = world.near.iter().map(|(id, f)| (id.clone(), nat(*f))).collect();
+}
+
+/// socialPick.js pickPeerInFront: the peer the camera's ray meets first (townTalk.js rayPersonDistance), within
+/// SOCIAL_REACH. A tie keeps the first.
+fn peer_in_front(world: &NetWorld) -> Option<String> {
+    use dfo_rulesf::player::social_pick::SOCIAL_REACH;
+    let (eye, fwd) = world.open.aim?;
+    let mut best: Option<(&String, f64)> = None;
+    for (id, feet) in &world.near {
+        let d = dfo_rulesg::road_strike::ray_person_distance(eye, fwd, *feet);
+        if d < best.map_or(f64::INFINITY, |b| b.1) {
+            best = Some((id, d));
+        }
+    }
+    best.filter(|b| b.1 <= SOCIAL_REACH).map(|b| b.0.clone())
+}
+
+/// The tutorials' prefs file (tutorials.js TUTORIALS_SEEN_PREF, TUTORIAL_POPUPS_PREF on uiPrefs' shelf).
+// CLIENT-DECIDES: a client-local pref, as the JS keeps it in the page's storage.
+pub fn tutorial_prefs_path() -> Option<std::path::PathBuf> {
+    crate::store::config_dir().map(|d| d.join("tutorials.json"))
+}
+
+/// The prefs as stored: `{ tutorialsSeen: [...], tutorialPopups: bool }`.
+pub fn tutorial_prefs() -> serde_json::Value {
+    tutorial_prefs_path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+/// tutorialsPane.js's book: every page of the catalogue (dfo-sysb's port of `TUTORIALS`), the pages read and the
+/// popups' switch from the prefs (tutorials.js seenTutorials, tutorialPopupsOn).
 fn tutorials_view() -> TutorialsView {
+    let prefs = tutorial_prefs();
     use dfo_sysb::swb::tutorials::{tutorial_groups, tutorials};
-    let pages = tutorials(true)
+    let pages: Vec<Page> = tutorials(true)
         .iter()
         .map(|t| Page {
             id: t.id.clone(),
@@ -107,7 +154,19 @@ fn tutorials_view() -> TutorialsView {
             points: t.points.clone(),
         })
         .collect();
-    TutorialsView { pages, groups: tutorial_groups().to_vec(), seen: Default::default(), popups_on: true }
+    let seen = prefs["tutorialsSeen"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.as_str().map(str::to_string))
+        .filter(|id| pages_have(&pages, id))
+        .collect();
+    let popups_on = prefs["tutorialPopups"] != serde_json::Value::Bool(false);
+    TutorialsView { pages, groups: tutorial_groups().to_vec(), seen, popups_on }
+}
+
+fn pages_have(pages: &[Page], id: &str) -> bool {
+    pages.iter().any(|p| p.id == id)
 }
 
 #[path = "netfeed_open_board.rs"]
@@ -120,8 +179,9 @@ mod tests {
     #[test]
     fn online_the_rest_reads_the_world_and_f_finds_the_player_in_front() {
         let mut w = NetWorld::new();
-        w.here = Some([0.0, 0.0, 0.0]);
-        w.near = vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0])];
+        w.open.aim = Some(([0.0, 1.6, 0.0], [1.0, 0.0, 0.0]));
+        w.near =
+            vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0]), ("side".into(), [0.0, 0.0, 1.0])];
         let mut f = Feed::default();
         fill_open(&mut f, &mut w, &PaneRows { online: true, ..Default::default() });
         assert_eq!(f.peer_menu.as_ref().map(|m| m.1.as_str()), Some("p1"));
