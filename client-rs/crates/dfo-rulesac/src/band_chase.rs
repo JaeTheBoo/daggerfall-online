@@ -107,6 +107,7 @@ fn spent_here(list: &mut Vec<String>, id: &str, max: usize) {
 
 /// A peer's word heard (`bandHear`, `seaRaidHear`): kept unless a fresh cell word for it says better (a region's word,
 /// held longer than `word_ms`, gives way to one). Whether it was kept.
+#[allow(clippy::too_many_arguments)]
 fn hear_peer(
     peer: &mut IndexMap<String, PeerWord>,
     id: &str,
@@ -652,6 +653,7 @@ impl<R> Default for RaidBook<R> {
 impl<R: Chasee> RaidBook<R> {
     /// `travelViewRaiders()`: the raiders about the traveller, read again each [`TV_RAID_LIST_MS`]; a new life lets
     /// the last life's spent ones go (a chase's own stays) and what was said or heard of lives gone.
+    #[allow(clippy::neg_cmp_op_on_partial_ord)]
     pub fn view(&mut self, door: &mut dyn RaidDoor<R>) -> Vec<R> {
         let t = door.perf_now();
         if t - self.at < TV_RAID_LIST_MS {
