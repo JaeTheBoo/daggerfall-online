@@ -372,6 +372,7 @@ impl NetWorld {
         }
         asks.extend(self.trade.take_asks()); // pkg-panels-trade
         asks.append(&mut self.acct.take_asks()); // pkg-panels-acct
+        asks.extend(self.open.decor_again(&self.acct, self.wall)); // pkg-panels-open
         asks
     }
 

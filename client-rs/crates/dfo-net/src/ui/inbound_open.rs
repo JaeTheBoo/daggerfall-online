@@ -14,6 +14,10 @@ use serde_json::{json, Value};
 use super::UiRoute;
 use crate::relay::Event;
 
+/// decorRoom.js DECOR_LIST_RETRY_MS / DECOR_LIST_RETRY_MAX_MS.
+const DECOR_LIST_RETRY_MS: f64 = 2_000.0;
+const DECOR_LIST_RETRY_MAX_MS: f64 = 30_000.0;
+
 /// The names the room said and the profile asked for.
 #[derive(Debug, Default)]
 pub struct OpenBook {
@@ -25,6 +29,8 @@ pub struct OpenBook {
     door: Option<Option<String>>,
     /// The town the board stands in: (region, location) names, its map id, its region index and its seat.
     pub town: Option<Town>,
+    /// decorRoom.js askDecorList's next ask: (wall ms, its wait).
+    decor_retry: Option<(f64, f64)>,
     /// The board's last read (`accountBoard.read`): its data, or its refusal; None while unread.
     pub board: Option<Result<Value, String>>,
     /// The writs' last read (`accountProf.writs`), as the board's.
@@ -108,6 +114,32 @@ impl OpenBook {
                 self.reread |= ok;
             }
             _ => {}
+        }
+    }
+
+    /// decorRoom.js askDecorList: while the decorator is shown and its room's list has not come (`r.data.pieces`), the
+    /// list is asked again, after DECOR_LIST_RETRY_MS doubling up to DECOR_LIST_RETRY_MAX_MS. The first ask is
+    /// AcctBook::shown's. `wall` is the wall clock (ms).
+    // shortcut: an ask still in flight (10 s wait) may be asked again; upgrade when the service's answers say which
+    // ask they close.
+    pub fn decor_again(&mut self, acct: &super::inbound_acct::AcctBook, wall: f64) -> Option<crate::ui::Ask> {
+        let have = acct.decor.as_ref().is_some_and(|d| d.get("pieces").is_some_and(Value::is_array));
+        let house = acct.house.as_ref().filter(|_| acct.shown_panel() == Some("decor") && !have);
+        let Some((m, b)) = house else {
+            self.decor_retry = None;
+            return None;
+        };
+        match self.decor_retry {
+            None => {
+                self.decor_retry = Some((wall + DECOR_LIST_RETRY_MS, DECOR_LIST_RETRY_MS));
+                None
+            }
+            Some((at, wait)) if wall >= at => {
+                let next = (2.0 * wait).min(DECOR_LIST_RETRY_MAX_MS);
+                self.decor_retry = Some((wall + next, next));
+                crate::account_routes::account_decor_list(m, b, &Value::Null, &Value::Null).ok()
+            }
+            Some(_) => None,
         }
     }
 

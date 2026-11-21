@@ -569,9 +569,13 @@ impl Client {
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
+            self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
             if self.interior.take_wyrd() {
                 self.input.push(crate::panels::ask_named("wyrd", "Open", vec![]));
-                // pkg-panels-open
+                // pkg-panels-open: witchesHost.js shop -> noteAct('wyrd-met') (qlActs.js), heard by the quest machine
+                if let Some(m) = self.quest.machine.as_mut() {
+                    m.questlines_act("wyrd-met", 1.0); // pkg-panels-open
+                }
             }
             let met = self.interior.take_met();
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {

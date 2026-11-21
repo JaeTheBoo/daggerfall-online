@@ -380,6 +380,11 @@ impl AcctBook {
         self.asks.extend(asks.into_iter().flatten());
     }
 
+    /// The window shown now, as the last [`AcctBook::shown`] named it. // pkg-panels-open
+    pub fn shown_panel(&self) -> Option<&str> {
+        self.shown.as_deref() // pkg-panels-open
+    }
+
     /// The reads owed the service now, oldest first.
     pub fn take_asks(&mut self) -> Vec<Ask> {
         std::mem::take(&mut self.asks)
