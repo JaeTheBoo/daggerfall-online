@@ -16,7 +16,6 @@ use std::collections::BTreeMap;
 
 use dfo_intent::{Place, WorldView};
 use dfo_motor::collider::Collider;
-use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 use dfo_render::Camera;
 use dfo_rulesf::systems::searchables::{search_key, SearchLedger, SEARCH_COOLDOWN_MINUTES};
 use dfo_seats::seat_law::{seat_banner_of, seat_hall_of};
@@ -24,6 +23,7 @@ use dfo_society::automap::Aabb;
 use dfo_society::guild_law::guild_may;
 use dfo_society::guild_words::English;
 use dfo_society::party_ping::{ping_place, PingPlace, RayCollider, RayHit};
+use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 use dfo_trades::pass::host::{camp_reach, presence, CampReach, Presence, TremorBeat};
 use dfo_trades::pass::world::Fissure;
 use dfo_ui_enhanced::menu::season_reads::{SeasonReads, SeasonSource};

@@ -17,13 +17,13 @@ use dfo_arena::wild::ether::{ether_band_index, in_ether};
 use dfo_arena::wild::text::{ether_ring_name, ether_way_word};
 use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
 use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye, storm_here};
-use dfo_ui_world::etherchart::compass_point;
 use dfo_scene::naval::flag::Flag;
 use dfo_sysb::naval::quays::DOCK_REFUSED;
 use dfo_tail::yards::shipyard::{
     ship_buy_price, ship_spec, shipyard_short, CounterLaw, Skills, SHIPYARD_HULLS, SHIPYARD_NO_SAIL,
 };
 use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState, YardPage};
+use dfo_ui_world::etherchart::compass_point;
 use dfo_ui_world::naval::yard::YardState;
 use serde_json::Value;
 use std::collections::BTreeMap;

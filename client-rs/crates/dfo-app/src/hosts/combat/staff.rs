@@ -16,6 +16,7 @@ use dfo_powers::staff::boss_pilot::BossPilot;
 use dfo_powers::staff::chat::{ChatOut, StaffChat, STAFF_POLL_MS};
 use dfo_powers::staff::hook::{FollowHook, HookPose};
 use dfo_powers::staff::teleport::{staff_destination_key, staff_pull_allowed, staff_pull_line, STAFF_PULLED_LINE};
+use dfo_ui_cards::staff_flat_map::{FlatPlayer, FlatView, Land};
 use dfo_ui_hud::staff_pilot::pilot_bar_model;
 use dfo_ui_social::chat_safety::staff_line_acts;
 use dfo_ui_systems::staff::{
@@ -57,6 +58,145 @@ pub struct TagMenu {
     pub name: String,
     pub sub: String,
     pub rows: Vec<&'static str>,
+}
+
+/// src/scenes/staffFlatMapHost.js: the Bay's politic map (BAY-OWN: POLITIC.PAK's map pixels), a region box's margin,
+/// the politic map's regions (src/net/wire.js CHAT_REGION_COUNT), and the urgency's order.
+const FLAT_MAP_W: i32 = 1000;
+const FLAT_MAP_H: i32 = 500;
+const FLAT_MARGIN: i32 = 4;
+const FLAT_REGIONS: i32 = 71;
+fn flat_rank(level: &str) -> u8 {
+    match level {
+        "high" => 0,
+        "medium" => 1,
+        "low" => 2,
+        _ => 3,
+    }
+}
+
+/// The staff's flat map (src/scenes/staffFlatMapHost.js): one region from above, its travellers dotted by their flag.
+/// The land is the politic map's (`politicAt`: 128 + a region, under 128 the sea).
+#[derive(Default)]
+pub struct FlatMap {
+    open: bool,
+    region: Option<i32>,
+    boxes: BTreeMap<i32, Option<[i32; 4]>>,
+    /// This frame's sheet while open.
+    pub view: Option<FlatView>,
+}
+
+impl FlatMap {
+    /// `boxOf`: a region's own box on the politic map, grown by the margin, found once.
+    // shortcut: a province's land lies past the Bay's map and is looked for over the continent's frame in the JS
+    // (src/world/tamriel/tamrielFrame.js tamrielFrameInBay), not ported; a province has no box, so no land shows.
+    fn box_of(&mut self, r: i32, politic_at: &dyn Fn(i32, i32) -> i32) -> Option<[i32; 4]> {
+        if let Some(b) = self.boxes.get(&r) {
+            return *b;
+        }
+        let mut b: Option<[i32; 4]> = None;
+        if !dfo_assets::maps::is_province_region(r) {
+            for y in 0..FLAT_MAP_H {
+                for x in 0..FLAT_MAP_W {
+                    if politic_at(x, y) - 128 == r {
+                        let k = b.get_or_insert([x, y, x, y]);
+                        *k = [k[0].min(x), k[1].min(y), k[2].max(x), k[3].max(y)];
+                    }
+                }
+            }
+        }
+        let b = b.map(|k| {
+            let m = FLAT_MARGIN;
+            [(k[0] - m).max(0), (k[1] - m).max(0), (k[2] + m).min(FLAT_MAP_W - 1), (k[3] + m).min(FLAT_MAP_H - 1)]
+        });
+        self.boxes.insert(r, b);
+        b
+    }
+
+    /// Shift+N: open on the region the staff member stands in (else the last one), or close; the link told which.
+    pub fn toggle(&mut self, pixel: Option<(i32, i32)>, politic_at: &dyn Fn(i32, i32) -> i32, out: &mut Out) -> bool {
+        self.open = !self.open;
+        if self.open {
+            let here = pixel.map(|(x, y)| politic_at(x, y) - 128).filter(|r| (0..FLAT_REGIONS).contains(r));
+            let r = here.or(self.region).unwrap_or(0);
+            self.region = Some(r);
+            out.intents.push(ask("staff-map", "pick", vec![r.to_string()]));
+        } else {
+            self.view = None;
+            out.intents.push(ask("staff-map", "pick", vec![]));
+        }
+        self.open
+    }
+
+    /// The sheet's region step (`onRegion`), wrapping round the regions.
+    pub fn step_region(&mut self, by: i32, out: &mut Out) {
+        let r = (self.region.unwrap_or(0) + by).rem_euclid(FLAT_REGIONS);
+        self.region = Some(r);
+        out.intents.push(ask("staff-map", "pick", vec![r.to_string()]));
+    }
+
+    /// The frame while open: the region's travellers as the link last heard them (`answer`: `{ region, list, state }`),
+    /// most urgent first, the hint, the box and me in it.
+    pub fn frame(
+        &mut self,
+        answer: Option<&Value>,
+        flag_of: &dyn Fn(Option<&str>) -> Option<StaffFlag>,
+        pixel: Option<(i32, i32)>,
+        politic_at: &dyn Fn(i32, i32) -> i32,
+    ) {
+        let Some(region) = self.region.filter(|_| self.open) else { return };
+        let ours = answer.filter(|v| v.get("region").and_then(Value::as_i64) == Some(i64::from(region)));
+        let list = ours.and_then(|v| v.get("list")).and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
+        let mut players: Vec<FlatPlayer> = list
+            .iter()
+            .map(|p| {
+                let flag = flag_of(p.get("sub").and_then(Value::as_str));
+                let level = flag
+                    .as_ref()
+                    .and_then(|f| f.level.clone())
+                    .or_else(|| flag.as_ref().filter(|f| f.watch).map(|_| "low".to_owned()));
+                let line = staff_tag_words(flag.as_ref(), 0, false);
+                FlatPlayer {
+                    id: p.get("id").and_then(Value::as_str).unwrap_or("").into(),
+                    name: p.get("name").and_then(Value::as_str).unwrap_or("").into(),
+                    line: (!line.is_empty()).then_some(line),
+                    level,
+                    px: p.get("px").and_then(Value::as_f64).unwrap_or(f64::NAN),
+                    py: p.get("py").and_then(Value::as_f64).unwrap_or(f64::NAN),
+                }
+            })
+            .collect();
+        let rank = |p: &FlatPlayer| flat_rank(p.level.as_deref().unwrap_or(""));
+        players.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| a.name.cmp(&b.name)));
+        let state = ours.and_then(|v| v.get("state")).and_then(Value::as_str).unwrap_or("connecting");
+        let hint = match state {
+            "hide" => "Turn Hide me on (the bar at the top) to watch a region - it opens only while you are hidden."
+                .to_owned(),
+            "open" => format!(
+                "{} traveller{} outdoors - indoors and dungeons send no position",
+                players.len(),
+                if players.len() == 1 { "" } else { "s" }
+            ),
+            _ => "Connecting…".to_owned(),
+        };
+        let bbox = self.box_of(region, politic_at);
+        let me = pixel.filter(|&(x, y)| bbox.is_some_and(|b| x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]));
+        let name = dfo_assets::maps::REGION_NAMES.get(region as usize).map_or(format!("#{region}"), |n| n.to_string());
+        self.view =
+            Some(FlatView { name, hint, bbox, players, me: me.map(|(x, y)| (f64::from(x) + 0.5, f64::from(y) + 0.5)) });
+    }
+
+    /// `landAt`: a map pixel's land against the open region.
+    pub fn land_at(&self, x: i32, y: i32, politic_at: &dyn Fn(i32, i32) -> i32) -> Land {
+        let p = politic_at(x, y);
+        if Some(p - 128) == self.region {
+            Land::Own
+        } else if p < 128 {
+            Land::Sea
+        } else {
+            Land::Other
+        }
+    }
 }
 
 /// A tag's click waiting on the hub's search: the socket, the name, the query and the answer the hub held at the ask.
@@ -107,6 +247,9 @@ pub struct StaffFeed {
     pub flags: BTreeMap<String, StaffFlag>,
     /// The hub's last search answer (`hubFound`: `{ q, l: [{ id, sub }] }`).
     pub hub_found: Option<Value>,
+    /// My map pixel, and the flat map's link's last answer (net/staffMap.js `answer`: `{ region, list, state }`).
+    pub pixel: Option<(i32, i32)>,
+    pub flat_answer: Option<Value>,
     /// A frozen screen hides me (`Hide me`).
     pub hidden: bool,
 }
@@ -156,6 +299,9 @@ pub struct StaffHosts {
     dismissed: Vec<(String, String)>,
     dismissed_dirty: bool,
     dismissed_loaded: bool,
+    /// The flat map (Shift+N) and the politic map it reads, read from ARENA2 the first time it opens.
+    pub flat: FlatMap,
+    politic: Option<Option<dfo_assets::pak::PakFile>>,
     pub draw: StaffDraw,
 }
 
@@ -176,6 +322,8 @@ impl Default for StaffHosts {
             dismissed: Vec::new(),
             dismissed_dirty: false,
             dismissed_loaded: false,
+            flat: FlatMap::default(),
+            politic: None,
             draw: StaffDraw::default(),
         }
     }
@@ -433,6 +581,40 @@ impl StaffHosts {
             })
             .collect();
         self.draw.tags = crowded(tagged);
+        if let Some(Some(m)) = &self.politic {
+            // MapsFile politic_index: POLITIC.PAK at +1 X
+            let politic = |x: i32, y: i32| m.value(x + 1, y);
+            let mut flat = std::mem::take(&mut self.flat);
+            flat.frame(feed.flat_answer.as_ref(), &|sub| self.flag_of(feed, sub), feed.pixel, &politic);
+            self.flat = flat;
+        }
+    }
+
+    /// Shift+N (the staff view's `flatMap().toggle()`): only while the view is on and the politic map reads.
+    pub fn toggle_flat_map(&mut self, feed: &StaffFeed, out: &mut Out) -> bool {
+        let glyphs: Vec<&str> = feed.glyphs.iter().map(String::as_str).collect();
+        if !feed.panel || staff_line_acts(&glyphs).is_empty() {
+            return false;
+        }
+        let pak = self.politic.get_or_insert_with(|| {
+            let bytes = dfo_assets::arena2_path().and_then(|a| crate::places::maps_bytes(&a).ok())?;
+            dfo_assets::maps::MapsFile::new(&bytes[0], &bytes[1], &bytes[2]).ok().map(|m| m.politic_pak)
+        });
+        let Some(m) = pak else { return false };
+        self.flat.toggle(feed.pixel, &|x, y| m.value(x + 1, y), out)
+    }
+
+    /// A dot's or a row's press on the flat map (`choose`): the tag menu for that traveller.
+    pub fn flat_pick(&mut self, now: f64, id: &str, feed: &StaffFeed, out: &mut Out) {
+        let ours = feed.flat_answer.as_ref().and_then(|v| v.get("list")).and_then(Value::as_array);
+        let p = ours.and_then(|l| l.iter().find(|p| p.get("id").and_then(Value::as_str) == Some(id)));
+        let Some(p) = p else { return };
+        let name = p.get("name").and_then(Value::as_str).unwrap_or("");
+        let sub = p.get("sub").and_then(Value::as_str).filter(|s| dfo_powers::staff::follow::id_ok(s));
+        match sub.map(str::to_owned).or_else(|| self.known.get(id).cloned()) {
+            Some(sub) => self.chosen(&sub, name, feed),
+            None => self.search(now, id, name, feed, out),
+        }
     }
 
     /// `flagOf`: the panel's flag on an account, none once this staff member dismissed what it says.
@@ -668,6 +850,52 @@ mod tests {
         let mut out = Out::default();
         lost.step(STAFF_FIND_WAIT_MS, &feed, &|_| None, &mut out);
         assert_eq!(out.mid, vec![no_account_text("Ann")]);
+    }
+
+    #[test]
+    fn the_flat_map_opens_on_my_region_with_its_travellers_most_urgent_first() {
+        // a made politic map: region 17 a block of land in a sea, region 18 beside it
+        let politic = |x: i32, y: i32| match (x, y) {
+            (10..=19, 10..=14) => 128 + 17,
+            (20..=29, 10..=14) => 128 + 18,
+            _ => 0,
+        };
+        let mut f = FlatMap::default();
+        let mut out = Out::default();
+        assert!(f.toggle(Some((12, 11)), &politic, &mut out));
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.args == ["17"])));
+        let answer = json!({ "region": 17, "state": "open", "list": [
+            { "id": "s1", "name": "Bo", "px": 11, "py": 11 },
+            { "id": "s2", "sub": "acct1", "name": "Zed", "px": 12, "py": 12 },
+        ]});
+        let red = StaffFlag { level: Some("high".into()), why: "gold".into(), watch: false };
+        let flag_of = |s: Option<&str>| (s == Some("acct1")).then(|| red.clone());
+        f.frame(Some(&answer), &flag_of, Some((12, 11)), &politic);
+        let v = f.view.clone().unwrap();
+        assert_eq!(v.players[0].name, "Zed", "the flagged first");
+        assert_eq!(v.bbox, Some([6, 6, 23, 18]));
+        assert_eq!(v.me, Some((12.5, 11.5)));
+        assert!(v.hint.starts_with("2 travellers"));
+        assert_eq!(f.land_at(20, 10, &politic), Land::Other);
+        f.step_region(-18, &mut out);
+        assert_eq!(f.region, Some(70), "wraps round the regions");
+        assert!(!f.toggle(None, &politic, &mut out));
+    }
+
+    #[test]
+    fn the_flat_map_reads_the_games_politic_map() {
+        if dfo_assets::arena2_path().is_none_or(|a| !a.join("MAPS.BSA").exists()) {
+            return eprintln!("flat map: no ARENA2, skipped");
+        }
+        let mut h = StaffHosts::default();
+        // Daggerfall's own pixel: the region of Daggerfall (17)
+        let feed = StaffFeed { pixel: Some((207, 213)), ..flagged() };
+        let mut out = Out::default();
+        assert!(h.toggle_flat_map(&feed, &mut out));
+        h.step(0.0, &feed, &|_| None, &mut Out::default());
+        let v = h.flat.view.clone().unwrap();
+        assert_eq!(v.name, "Daggerfall");
+        assert!(v.bbox.is_some() && v.me.is_some(), "{v:?}");
     }
 
     #[test]

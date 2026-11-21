@@ -71,6 +71,7 @@ impl CombatHosts {
     /// engine and the swing, src/scenes/hostMagic.js and hostCombat.js) step first as the place's own frame does; the
     /// game server's hosts route what the session heard; then the world's pollers (the PvP flag, its rules and the
     /// hunt), the staff follow and view, the party's ping, and the sea's hosts last, as src/scenes/world.js frames them.
+    #[allow(clippy::too_many_arguments)]
     pub fn step(
         &mut self,
         now_ms: f64,
