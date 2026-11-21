@@ -140,9 +140,11 @@ pub struct GsHostsHere {
     /// The own foes' collider over the place's meshes, and the place it was baked for.
     own_collider: Option<(String, dfo_motor::collider::Collider)>,
     /// My own foes that fell (their number and where they lie), for their bodies to be minted; the client drains it.
-    pub own_fell: Vec<(u64, [f64; 3], u16)>,
+    pub own_fell: Vec<(u64, [f64; 3], Vec<dfo_items::Item>)>,
     /// The blows my own foes landed at me this frame that the page judges (their reach), for the damage door.
     pub own_at_me: Vec<(u64, bool)>,
+    /// My held foes' blows at each other this frame (server numbers), for the maul door to ask.
+    pub own_mauls: Vec<(u64, u64)>,
 }
 
 /// The name the struct is wired under in the host list.
@@ -195,6 +197,7 @@ impl GsHostsHere {
             own_collider: None,
             own_fell: Vec::new(),
             own_at_me: Vec::new(),
+            own_mauls: Vec::new(),
         }
     }
 
@@ -275,6 +278,7 @@ impl GsHostsHere {
                     }
                 }
                 FoeBlow::AtMe { n, reaches, .. } => self.own_at_me.push((*n, *reaches)),
+                FoeBlow::Maul { gs, at } => self.own_mauls.push((*gs, *at)),
                 FoeBlow::AtFoe { .. } => {}
             }
         }
