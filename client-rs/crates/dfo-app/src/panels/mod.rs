@@ -21,6 +21,7 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
+pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
 pub mod netfeed_open;

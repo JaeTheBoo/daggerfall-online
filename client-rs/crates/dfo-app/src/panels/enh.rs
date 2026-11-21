@@ -775,7 +775,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         }
         MenuRequest::Go(s) => d.section = s,
         MenuRequest::Level(l) => d.home_level = l,
-        MenuRequest::PauseTab(t) => d.pause_tab = t,
+        MenuRequest::PauseTab(t) => return Ok(Out::Send(super::open_doors::pause_tab(&mut d.pause_tab, t))), // pkg-panels-open
         MenuRequest::Sys(s) => d.sys = s,
         MenuRequest::Category(i) => {
             (s.category, s.scroll, d.scroll) = (i, 0.0, 0.0);

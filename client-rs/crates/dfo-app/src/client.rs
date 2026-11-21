@@ -1634,12 +1634,16 @@ impl Client {
     // pkg-panels-open: begin
     /// The open package's doors: a press that opens another window, the PvP store's answers, the online wait.
     fn open_doors_step(&mut self, intents: &[dfo_intent::Intent]) {
-        let (open, send) = self.open_doors.step(intents, &mut self.panels.feed);
+        let player = Ctx::of(&*self.source).player;
+        let (open, send) = self.open_doors.step(intents, &mut self.panels.feed, player);
         send.into_iter().for_each(|i| self.input.push(i));
         let skin = self.skin();
+        // a door over a window: the first of the step's that opens stands
+        let mut over = false;
         for id in open {
-            if !self.panels.is_open() {
-                self.panels.open(id, skin, Ctx::of(&*self.source).player);
+            let may = !self.panels.is_open() || (crate::panels::open_doors::opens_over(id) && !over);
+            if may && self.panels.open(id, skin, Ctx::of(&*self.source).player) {
+                over |= crate::panels::open_doors::opens_over(id);
             }
         }
         // noticeWindow.js load (and the Work tab's writs), seatTab.js load: each window reads when it opens

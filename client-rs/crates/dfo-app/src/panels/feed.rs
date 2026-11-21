@@ -76,6 +76,8 @@ pub type DungeonSheet = (Plan, Vec<Floor>, i32, Option<(f64, f64, f64)>);
 
 #[derive(Default)]
 pub struct Feed {
+    /// The icon picker's last pick for the spell maker: (pick count, icon). // pkg-panels-open
+    pub maker_icon: Option<(u32, i32)>, // pkg-panels-open
     // dfo-ui-social
     pub chat: S<dyn ChatState>,
     pub social: S<dyn SocialState>,
