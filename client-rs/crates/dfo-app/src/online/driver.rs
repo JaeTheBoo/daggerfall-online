@@ -1109,6 +1109,11 @@ impl Driver {
                 // shortcut: the hall's quality (0) and band (1) until the guild's host hands them
                 ("spellBuy", json!({ "s": r.index, "q": 0, "f": 1 }))
             }
+            // charsheet.js _masterSkillsPrompt's Yes: `_act(e, 'master', { id })`
+            ("sheet", "master") => match n(0) {
+                Some(id) => ("master", json!({ "id": id as i64 })),
+                None => return false,
+            },
             // spellbookWindow.js renameButton: `{ x, m }`
             ("spellbook", "rename") => match (n(0), ask.args.get(1)) {
                 (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
@@ -1151,8 +1156,15 @@ impl Driver {
                     save[k.as_str()] = v.clone();
                 }
                 self.book = book_of(save, &std_spells());
+                let me = self.me();
                 if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
                     p.spells = self.book.iter().map(book_spell).collect();
+                    // a mastery moved the skills: the sheet's rows and its Master Skills row read again
+                    if let (Some(me), Some(save)) = (me, self.entity.as_ref()) {
+                        let fresh = super::sheet::player_of(save, &me, String::new(), String::new(), false, 0);
+                        (p.skills, p.master_rows, p.master_picks) =
+                            (fresh.skills, fresh.master_rows, fresh.master_picks);
+                    }
                     world.set_player(Some(p));
                 }
             }

@@ -439,6 +439,8 @@ enum Ask {
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
     JournalNote(i32),
+    /// charsheet.js _masterSkillsPrompt: master skill `id`? (Yes: the realm's `master` act).
+    Master(u32),
 }
 
 /// A DFO window's request as a [`UiAsk`] intent: the client asks, the server decides.
@@ -502,6 +504,8 @@ pub struct Screens {
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
     pub save_row: bool, // pkg-panels-open
+    /// The mastery the sheet's M offered last (charsheet.js `_masteryPick`): a second M offers the next.
+    mastery_pick: usize,
     /// The start menu's New Game asked for character creation (startWindow.js newGame: chargen follows).
     pub chargen_row: bool,
     /// The start menu's Exit: the window closes.
@@ -881,6 +885,7 @@ impl Screens {
             cues: crate::sound::CueBus::default(),
             overhauls: false,
             save_row: false, // pkg-panels-open
+            mastery_pick: usize::MAX,
             chargen_row: false,
             quit: false,
             intents: Vec::new(),
@@ -1079,6 +1084,7 @@ impl Screens {
         match (ask, a.answer) {
             (Ask::World(id), _) => self.intents.push(Intent::Answer { id, yes }),
             (Ask::TradeConfirm, _) if yes => self.intents.push(Intent::Trade(TradeAsk::Confirm)),
+            (Ask::Master(id), _) if yes => self.intents.push(ui_ask("sheet", "master", vec![id.to_string()])),
             (Ask::RenameRank(rank), BoxAnswer::Input(name)) => {
                 self.intents.push(Intent::Guild(GuildAsk::RenameRank { rank, name }))
             }
@@ -1441,6 +1447,23 @@ impl Screens {
                     SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
                     // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
                     // charsheet.js _masterSkillsPrompt online: the OK box with the group's count or the rule
+                    // a career page with a skill ready: its Yes/No, the next one on each M (SOFTCAP6)
+                    SheetIntent::SkillFooter('M')
+                        if p.master_picks.get(sheet.page.wrapping_sub(1)).is_some_and(|v| !v.is_empty()) =>
+                    {
+                        let picks = &p.master_picks[sheet.page - 1];
+                        self.mastery_pick = self.mastery_pick.wrapping_add(1);
+                        let (id, rows) = &picks[self.mastery_pick % picks.len()];
+                        let mut rows = rows.clone();
+                        if picks.len() > 1 {
+                            rows.push(String::new());
+                            rows.push(format!(
+                                "{} skills are ready. Choose No, then press M to see the next.",
+                                picks.len()
+                            ));
+                        }
+                        Act::Ask(Ask::Master(*id), rows, BoxKind::YesNo)
+                    }
                     SheetIntent::SkillFooter('M') if sheet.page > 0 => match p.master_rows.get(sheet.page - 1) {
                         Some((_, rows)) => Act::Ask(Ask::Note, rows.clone(), BoxKind::Click),
                         None => Act::Send(ui_ask("sheet", "skillFooter", vec!["M".into()])),

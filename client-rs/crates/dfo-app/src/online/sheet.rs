@@ -176,6 +176,7 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     skills.sort_by_key(|s| s.page);
     p.skills = skills;
     p.master_rows = master_rows(me);
+    p.master_picks = master_picks(me);
     let raw = save["items"].as_array().into_iter().flatten();
     let lines: Vec<Item> = raw
         .filter_map(|v| dfo_items::Item::from_value(v).map(|it| (v, it)))
@@ -224,6 +225,46 @@ fn master_rows(me: &Character) -> Vec<(String, Vec<String>)> {
                 (format!("Mastered {}/{}  (M)", sl.used, sl.max), rows)
             }
             None => ("Master Skills: On  (M)".into(), INFO.iter().map(|r| r.to_string()).collect()),
+        })
+        .collect()
+}
+
+/// masteryCandidates by career page, each with masteryChoiceRows' words (a realm character is online: Master Skills on).
+fn master_picks(me: &Character) -> Vec<Vec<(u32, Vec<String>)>> {
+    use dfo_sheet::master::{career_group_of, mastery_refusal, mastery_slots, CareerGroup};
+    let me = &Character { online: true, ..me.clone() };
+    let groups = [
+        (CareerGroup::Primary, "Primary", "primary"),
+        (CareerGroup::Major, "Major", "major"),
+        (CareerGroup::Minor, "Minor", "minor"),
+    ];
+    groups
+        .iter()
+        .map(|(g, title, word)| {
+            (0..SKILL_COUNT)
+                .filter(|s| career_group_of(me, *s) == Some(*g) && mastery_refusal(me, *s).is_none())
+                .map(|s| {
+                    let sl = mastery_slots(me, *g);
+                    let name = SKILL_NAMES_EN[s];
+                    let after = sl.left.saturating_sub(1);
+                    let last = if after > 0 {
+                        format!("After this: {after} {word} {} left.", if after == 1 { "mastery" } else { "masteries" })
+                    } else {
+                        format!("This would be your last {word} mastery.")
+                    };
+                    let rows = vec![
+                        format!("Master {name}?"),
+                        String::new(),
+                        format!("{name} has reached 100. If you master it,"),
+                        "it can climb past 100, up to 200.".into(),
+                        String::new(),
+                        "This decision cannot be undone.".into(),
+                        format!("{title} skills: you can master {}.", sl.max),
+                        last,
+                    ];
+                    (s as u32, rows)
+                })
+                .collect()
         })
         .collect()
 }
@@ -327,6 +368,19 @@ mod tests {
         assert_eq!(rows[0].0, "Mastered 0/3  (M)");
         assert_eq!(rows[2].1[0], "Minor skills: 0 of 1 mastered.");
         assert_eq!(rows[3].0, "Master Skills: On  (M)");
+    }
+
+    #[test]
+    fn a_skill_at_100_is_offered_for_mastery_on_its_page() {
+        let mut s = save();
+        s["skills"][22] = json!(100);
+        let me: Character = serde_json::from_value(s.clone()).unwrap();
+        let picks = player_of(&s, &me, String::new(), String::new(), false, 0).master_picks;
+        assert_eq!(picks[0].len(), 1);
+        assert_eq!(picks[0][0].0, 22);
+        assert!(picks[0][0].1[0].starts_with("Master "));
+        assert_eq!(picks[0][0].1.last().unwrap(), "After this: 2 primary masteries left.");
+        assert!(picks[1].is_empty() && picks[2].is_empty());
     }
 
     #[test]

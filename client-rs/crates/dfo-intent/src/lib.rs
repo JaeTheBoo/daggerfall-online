@@ -311,6 +311,10 @@ pub struct Player {
     /// its OK box says when M is pressed. Empty where the world does not say.
     #[serde(default)]
     pub master_rows: Vec<(String, Vec<String>)>,
+    /// The career pages' skills that can be mastered now (masteryCandidates), pages 1..3: each skill's index and the
+    /// rows its Yes/No box asks with (masteryChoiceRows).
+    #[serde(default)]
+    pub master_picks: Vec<Vec<(u32, Vec<String>)>>,
     pub items: Vec<Item>,
     /// The active quests' journal entries, each a list of lines.
     pub quests: Vec<Vec<String>>,
