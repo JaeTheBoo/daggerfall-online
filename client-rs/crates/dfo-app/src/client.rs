@@ -472,6 +472,11 @@ impl Client {
         self.cam.eye = std::array::from_fn(|i| prev[i] + (now[i] - prev[i]) * a);
         self.cam.yaw = self.input.yaw;
         self.cam.pitch = self.input.pitch;
+        // pkg-screens: the death's eye (world.js `cam.pos[1] -= overlay.drop`, deathScreen.js tiltView)
+        if let Some((drop, pitch)) = self.mounted.death_eye(self.cam.pitch) {
+            self.cam.eye[1] -= drop; // pkg-screens
+            self.cam.pitch = pitch; // pkg-screens
+        } // pkg-screens
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -530,6 +535,20 @@ impl Client {
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
+        let picked: Vec<String> = self
+            .panels
+            .intents
+            .iter()
+            .filter_map(|i| match i {
+                // pkg-screens: the Enhanced list picker's pick goes back to its owner, the travel map
+                dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER => u.args.first().cloned(),
+                _ => None,
+            })
+            .collect();
+        self.panels
+            .intents
+            .retain(|i| !matches!(i, dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER));
+        picked.iter().for_each(|name| self.screens.find_place(name));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
@@ -566,8 +585,18 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
+            // pkg-screens: the Hall of Records' shelves act where the seats keep one in this town
+            self.interior.records_here =
+                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some_and(|o| o.records_here());
+            // pkg-screens end
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
+            // pkg-screens: a press on a palace's Hall of Records shelf reads the seat's Chronicle
+            let shelf = self.interior.take_shelf();
+            if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+                o.read_records();
+            }
+            // pkg-screens end
             let met = self.interior.take_met();
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
@@ -1527,6 +1556,20 @@ impl Client {
         if busy {
             return;
         }
+        // pkg-screens: listPicker.js draws enhancedPicker.js's window under Enhanced Plus
+        if skin == crate::panels::Skin::EnhancedPlus {
+            if let Some(items) = self.screens.take_list() {
+                self.panels.mount(Box::new(EnhPanel::pick(items)));
+                return;
+            }
+        }
+        // pkg-screens: a book read under the Enhanced skins is enhancedBook.js's, from the classic reader's lines
+        if let Some(lines) = self.screens.book_lines() {
+            self.screens.hand_over();
+            self.panels.mount(Box::new(EnhPanel::read(&lines)));
+            return;
+        }
+        // pkg-screens end
         if let Some(twin) = self.screens.shown().filter(|s| crate::panels::enh::twin_of(*s)).and_then(EnhPanel::twin) {
             self.screens.hand_over();
             self.panels.mount(Box::new(twin));

@@ -227,6 +227,25 @@ impl OnlineWorld {
         self.driver.room = Some(room);
     }
 
+    /// worldModes.js hallOfRecordsHere: the seats keep a Hall of Records in the town the player stands in.
+    pub fn records_here(&self) -> bool {
+        self.records_seat().is_some()
+    }
+
+    fn records_seat(&self) -> Option<serde_json::Value> {
+        let id = self.world.open.town.as_ref()?.map_id?;
+        self.world.seats.seat_here(&serde_json::json!(id)).cloned()
+    }
+
+    /// A press on a palace's Hall of Records shelf (worldModes.js openShelf): its Chronicle read.
+    pub fn read_records(&mut self) {
+        let now = self.now();
+        match self.records_seat() {
+            Some(seat) => self.driver.read_records(seat, now),
+            None => self.world.notice("The Hall of Records cannot be read now."),
+        }
+    }
+
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
     pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
         self.counter.met(&mut self.world, met);
@@ -531,7 +550,16 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
+        let mut intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
+        // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
+        let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
+        if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {
+            intents.remove(at);
+            if let Some(p) = self.world.player_mut() {
+                p.door_rows.clear();
+            }
+            self.world.set_door(None);
+        }
         self.world.tick(dt, &intents);
         // src/systems/transport.js toggleMount: on foot the horse, then the cart; mounted, down again
         if let Some(m) = self.motor.as_mut().filter(|_| intents.contains(&Intent::Transport)) {

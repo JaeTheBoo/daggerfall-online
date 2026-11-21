@@ -79,6 +79,8 @@ pub struct ScreenArt {
     pub automap: AutomapArt,
     pub travel: TravelMapArt,
     pub logbook: Art,
+    /// The list picker's panel (listPicker.js PICK00I0.IMG).
+    pub list_picker: Art,
     pub spellbook: Art,
     pub book: Art,
     /// The player's composed paper doll (110x184), its layers for `slot_at`, and what it shows.
@@ -192,6 +194,7 @@ impl ScreenArt {
                 compass_box: img("COMPBOX.IMG", pal, &mut up)?,
             },
             logbook: img("LGBK00I0.IMG", pal, &mut up)?,
+            list_picker: img(dfo_ui_panes::listpicker::PICKER_IMG, pal, &mut up)?,
             spellbook: img("SPBK00I0.IMG", pal, &mut up)?,
             book: img("BOOK00I0.IMG", pal, &mut up)?,
             doll: None,

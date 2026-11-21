@@ -142,6 +142,8 @@ pub struct Room {
     pub people: Vec<RoomPerson>,
     /// The room's action doors, each a box about its model's bounds (the closed matrix).
     pub action_doors: Vec<ActionDoor>,
+    /// The room's shelf-set models (interiorContext.js `shelves`: isShopShelfModel), each a box about its bounds.
+    pub shelves: Vec<Door>,
 }
 
 /// One of a room's people as its record lays it.
@@ -203,6 +205,16 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
             ActionDoor { door, open_rotation: d.open_rotation }
         })
         .collect();
+    // interiorContext.js: a placement whose model is a shop shelf's (shopStock.js isShopShelfModel) is a shelf
+    let shelves = laid
+        .placements
+        .iter()
+        .filter(|p| dfo_tail::decor::catalogue::is_shop_shelf_model(Some(&serde_json::json!(p.placed.model_id))))
+        .filter_map(|p| {
+            let (centre, size) = bounds(&kit.model(p.placed.model_id)?.positions);
+            Some(Door { matrix: p.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size })
+        })
+        .collect();
     let s = GLOBAL;
     let people = rmb.sub_records[record as usize]
         .interior
@@ -223,6 +235,7 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
         treasure,
         people,
         action_doors,
+        shelves,
     })
 }
 
