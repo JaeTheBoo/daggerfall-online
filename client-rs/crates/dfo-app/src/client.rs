@@ -1080,7 +1080,13 @@ impl Client {
         if (self.screens.shown() == Some(crate::screens::Screen::Travel)) != self.windows.fare.is_some() {
             let ship = player.is_some_and(|p| p.owned_ship.is_some());
             self.windows.fare = self.windows.fare.is_none().then(|| {
-                crate::hosts::windows::travel_fare::TravelFare::deps(player, (false, false, ship), fare_online, None)
+                crate::hosts::windows::travel_fare::TravelFare::deps(
+                    player,
+                    (false, false, ship),
+                    fare_online,
+                    None,
+                    None,
+                ) // pkg-winrows-drive: the map id slot rules2 added, unfed
             });
         }
         // pkg-winrows-callers end
