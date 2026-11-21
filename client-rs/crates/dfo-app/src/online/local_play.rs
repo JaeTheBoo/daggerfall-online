@@ -433,7 +433,9 @@ fn pworld(r: &mut Run) -> bool {
     let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
     let title = r.c.panels.feed.town.as_ref().map(|t| t.title());
     let opened = r.c.panels.open(crate::panels::PanelId::HeldTown, skin, &player);
-    for _ in 0..30 {
+    // the sheet is made at its first draw and rises over the frames after it
+    r.shot("held_town_first");
+    for _ in 0..60 {
         r.frame();
     }
     let shot = r.shot("held_town");
