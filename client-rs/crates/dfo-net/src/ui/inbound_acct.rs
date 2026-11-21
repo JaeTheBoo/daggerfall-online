@@ -268,10 +268,13 @@ pub struct ForgeRow {
     /// The Reforge's card: identified, and each line (`affixLine`) with its Reforge's and Hone's refusal where the line
     /// takes one (`Some(None)`: it may be pressed).
     pub identified: bool,
-    pub lines: Vec<(String, Option<Option<&'static str>>, Option<Option<&'static str>>)>,
+    pub lines: Vec<(String, Press, Press)>,
     /// `honePrice(it)`.
     pub hone: Option<(f64, f64)>,
 }
+
+/// A line's press: `None` none on the line, `Some(None)` it may be pressed, `Some(Some(why))` refused.
+pub type Press = Option<Option<&'static str>>;
 
 /// The Reforge pages' model (reforgeWindow.js `render`'s rows) over the record's pack and purse.
 #[derive(Debug, Clone, PartialEq, Default)]
