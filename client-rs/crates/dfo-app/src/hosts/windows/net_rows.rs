@@ -52,6 +52,18 @@ pub struct NetRows {
     pub harbour: crate::online::harbour_rows::Harbour,
     // pkg-winrows-rulesx: the realm's locked ledger keys (session.onPiecesLocked, all of them, not just the fresh)
     pub locked_keys: Vec<String>,
+    // pkg-winrows-timers: the events' lines for the board this frame (eventNotices.js takeEventNotices)
+    pub event_lines: Vec<dfo_events::board::notices::Notice>,
+}
+
+// pkg-winrows-timers
+/// What the client holds for the event board's source beyond the NetWorld: the Bay's star nights and gate scan, the
+/// region stood in (0..70, None at sea), whether the Timers window reads (`ask`) and the seat ask's last moment.
+pub struct TimersHeld<'a> {
+    pub stars: Option<&'a mut crate::hosts::scenes3::online_feed::StarNights>,
+    pub region: Option<f64>,
+    pub ask: bool,
+    pub seat_ask: &'a mut dfo_rulesx::timers_source::SeatAsk,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -365,6 +377,10 @@ impl WindowRows for NetRows {
     fn event_source(&self) -> Option<Value> {
         self.book2.event.clone()
     }
+    // pkg-winrows-timers
+    fn event_lines(&self) -> Vec<dfo_events::board::notices::Notice> {
+        self.event_lines.clone()
+    }
     fn town_name(&self, map_id: f64) -> Option<String> {
         if let Some(t) = self.town.as_ref().filter(|t| t.map_id == map_id) {
             return Some(t.name.clone());
@@ -647,14 +663,59 @@ mod realmrows_tests {
 
     #[test]
     fn the_timers_source_reads_the_relays_clock_and_the_pixel_past_the_bay_too() {
-        let w = NetWorld::default();
+        let mut w = NetWorld::default();
+        let mut ask = dfo_rulesx::timers_source::SeatAsk::default();
+        // pkg-winrows-timers: no source before the relay's clock is heard
+        assert!(NetRows::default()
+            .with_timers(&mut w, 1000.0, None, TimersHeld { stars: None, region: None, ask: false, seat_ask: &mut ask })
+            .book2
+            .event
+            .is_none());
+        w.heard_relay(&dfo_net::relay::Event::Clock(5.0));
         for me in [(200.0, 150.0), (-40.0, 300.0)] {
-            let r = NetRows::default().with_timers(&w, 1000.0, Some(me));
+            let r = NetRows::default().with_timers(
+                &mut w,
+                1000.0,
+                Some(me),
+                TimersHeld { stars: None, region: None, ask: false, seat_ask: &mut ask },
+            );
             let e = r.book2.event.expect("a source online");
+            assert_eq!(e["now"], serde_json::json!(1005.0));
             assert_eq!(e["pixel"], serde_json::json!({ "x": me.0, "y": me.1 }));
             assert_eq!(e["seatsOpen"], Value::Bool(false));
             assert!(e["raids"].is_null() && e["sd"].is_null());
         }
+    }
+
+    // pkg-winrows-timers
+    #[test]
+    fn the_seats_week_and_a_gate_s_fall_reach_the_board() {
+        let mut w = NetWorld::default();
+        w.heard_relay(&dfo_net::relay::Event::Clock(0.0));
+        let list = dfo_net::account_routes::account_seats_list().unwrap();
+        let ans = serde_json::json!({ "ok": true, "data": { "seats": [{ "key": 7, "battle": null }], "zero": 2900 } });
+        assert!(w.seats.heard(&list, &ans, 0.0));
+        w.social.picture.acct = Some("me".into());
+        let day = dfo_events::gate::law::gate_at(1.0e6, 0.0).day;
+        let fell = serde_json::json!({ "k": "fell", "d": day, "at": 9.0e5, "top": ["Hero"], "n": 1 });
+        assert!(w.gate.heard("onGate", &[fell], 0.0));
+        let mut ask = dfo_rulesx::timers_source::SeatAsk::default();
+        // the Timers window's read asks the list; the board's does not
+        let t = TimersHeld { stars: None, region: Some(17.0), ask: true, seat_ask: &mut ask };
+        let r = NetRows::default().with_timers(&mut w, 1.0e6, Some((1210.0, -40.0)), t);
+        assert_eq!(ask.last, 1.0e6, "the seat list is asked");
+        let e = r.book2.event.clone().expect("a source");
+        assert_eq!(e["seatsOpen"], Value::Bool(true));
+        assert_eq!(e["zero"], serde_json::json!(2900));
+        assert_eq!(e["seats"][0]["key"], serde_json::json!(7));
+        assert!(e["elite"].is_null(), "no call held");
+        assert_eq!(e["gate"]["fellAt"]["at"], serde_json::json!(9.0e5));
+        assert_eq!(e["region"], serde_json::json!("Daggerfall"));
+        let lines = r.event_lines();
+        assert_eq!(lines.len(), 1, "the fall said once");
+        assert!(lines[0].text.contains("in the wilds"));
+        let t = TimersHeld { stars: None, region: None, ask: false, seat_ask: &mut ask };
+        assert!(NetRows::default().with_timers(&mut w, 1.0e6, None, t).event_lines.is_empty());
     }
 
     #[test]
@@ -984,26 +1045,65 @@ mod leftovers_tests {
 
 // pkg-winrows-lastrows
 impl NetRows {
-    /// The frame's rows with the remains' feet and the census's towns.
-    /// pkg-winrows-rulesx: the event board's source (world.js timersSource, its law dfo-rulesx
-    /// `timers_source`) on the relay's clock, the player's pixel `me` its pixel.
-    // shortcut: no clockHeard flag is kept (the sky's offset is read as heard), the board never asks the seat list,
-    // and the gates, serpent, Super dungeon, stars, Elite, seats and raids answer none until their books are kept
-    // online.
-    pub fn with_timers(mut self, world: &NetWorld, wall_ms: f64, me: Option<(f64, f64)>) -> Self {
+    /// pkg-winrows-rulesx, pkg-winrows-timers: the event board's source (world.js timersSource, its law dfo-rulesx
+    /// `timers_source`) on the relay's clock once it is heard, the player's pixel `me` its pixel: the Bay gate's site
+    /// and its kills, the stars of the theatre stood in, my company's Elite call and the seats' week. `t.ask` is the
+    /// Timers window's own read, which asks the seat list (an intent: the service answers).
+    // shortcut: the serpent's site and kill, the Super dungeon, the province gates' lanes, the Elite boards' door and
+    // the raids answer none (no serpent omen, sdHost or raidingParties runs online); upgrade as each is kept here.
+    pub fn with_timers(mut self, world: &mut NetWorld, wall_ms: f64, me: Option<(f64, f64)>, t: TimersHeld) -> Self {
+        use crate::online::timers_rows::{elite_timers, gate_fell_notice, star_lane};
         let now = world.relay_now(wall_ms);
         let pixel = me.map_or(Value::Null, |(x, y)| serde_json::json!({ "x": x, "y": y }));
-        let t = dfo_rulesx::timers_source::TimersIn {
+        let day = dfo_events::gate::law::gate_at(now, 0.0).day;
+        let gate_site = t.stars.as_deref().and_then(|s| s.gate_site(now, world.gate.fell_at(day)));
+        let stars = t.stars.map(|s| {
+            let book = &world.scene;
+            Value::Array(s.timer_rows(now, star_lane(t.region), &|k| book.star_decided(k)))
+        });
+        let acct = world.social.picture.acct.clone().filter(|a| !a.is_empty());
+        let open = world.seats.open.map(Value::Bool);
+        let input = dfo_rulesx::timers_source::TimersIn {
             online: true,
-            clock_heard: now.is_finite(),
+            clock_heard: world.clock_heard(),
             now,
             pixel,
-            seat_open: Some(Value::Bool(false)),
+            gate_site: gate_site.clone(),
+            stars,
+            elite: elite_timers(world.scene.eg_state(), acct.as_deref(), now),
+            seat_open: open,
+            seats: world.seats.list.clone(),
+            zero: world.seats.zero.map(Value::from),
+            region: t.region.and_then(|r| dfo_assets::maps::REGION_NAMES.get(r as usize)).map(|n| n.to_string()),
             ..Default::default()
         };
-        let mut ask = dfo_rulesx::timers_source::SeatAsk::default();
-        self.book2.event =
-            dfo_rulesx::timers_source::timers_source(&t, false, &mut ask, || {}, |_| Value::Null, now - wall_ms);
+        // travelPorts.js hasPortFor's members' Harbours, off the same seats' list
+        let guild = world.seats.guild.as_ref().and_then(|g| g.get("id")).and_then(Value::as_str);
+        let open_list = (world.seats.open == Some(true)).then_some(world.seats.list.as_ref()).flatten();
+        self.harbour.seat_ports = std::sync::Arc::new(crate::online::harbour_rows::seat_ports(open_list, guild));
+        let mut asked = false;
+        let src = dfo_rulesx::timers_source::timers_source(
+            &input,
+            t.ask,
+            t.seat_ask,
+            || asked = true,
+            |_| Value::Null,
+            now - wall_ms,
+        );
+        if asked {
+            world.seats.ask_list(wall_ms);
+        }
+        // the kills' days the board's TimerHost reads (gateLink.js fellAt), carried in the source
+        self.book2.event = src.map(|mut v| {
+            if let Some(f) = world.gate.fell_at(day) {
+                v["gate"]["fellAt"] = serde_json::json!({ "day": day, "at": f });
+            }
+            v
+        });
+        // shortcut: a fall is said near the day's current site alone (gateOmen.siteOf of an older day is not kept).
+        for (d, f) in world.gate.take_falls() {
+            self.event_lines.push(gate_fell_notice(d, &f, gate_site.as_ref(), wall_ms));
+        }
         self
     }
 
@@ -1013,6 +1113,7 @@ impl NetRows {
         self
     }
 
+    /// The frame's rows with the remains' feet and the census's towns.
     pub fn with_remains(mut self, feet: Vec<(Value, [f64; 3])>, census: Vec<dfo_society::lw_census::LwTown>) -> Self {
         self.feet = feet;
         self.census = census;
