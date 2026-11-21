@@ -73,7 +73,9 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e, fctx)));
     feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
     if let Some(f) = &acct.firmament {
-        feed.firmament = Some(Box::new(Firm::of(f, acct.firm_pending.as_ref())));
+        let mut firm = Firm::of(f, acct.firm_pending.as_ref());
+        firm.said = acct.firm_said.clone();
+        feed.firmament = Some(Box::new(firm));
     }
 }
 
@@ -1209,6 +1211,7 @@ struct Firm {
     f: dfo_net::ui::inbound_acct::Firmament,
     /// The committed tree (`f.tree` is the pending one the window shows).
     committed: dfo_powers::firmament::Tree,
+    said: Option<(String, bool)>,
 }
 
 impl Firm {
@@ -1242,7 +1245,7 @@ impl Firm {
         if let Some(p) = pending {
             shown.tree = p.clone();
         }
-        Firm { nodes, edges, f: shown, committed: f.tree.clone() }
+        Firm { nodes, edges, f: shown, committed: f.tree.clone(), said: None }
     }
 }
 
@@ -1256,6 +1259,9 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
     }
     fn build_code(&self) -> Option<String> {
         dfo_powers::firmament::law::build_code(&self.f.tree)
+    }
+    fn said(&self) -> Option<(String, bool)> {
+        self.said.clone()
     }
     fn nodes(&self) -> &[dfo_ui_world::firmament::FirmNode] {
         &self.nodes

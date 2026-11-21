@@ -65,6 +65,8 @@ pub struct AcctBook {
     /// and the realm's refusal (`None` on a yes); the window is told it once (reforgeWindow.js `say`).
     pub forge_told: Option<(u64, ForgeAsk, Option<String>)>,
     forge_n: u64,
+    /// firmamentWindow.js loadBuild's line (`say`): the words and whether they are good news.
+    pub firm_said: Option<(String, bool)>,
     /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
     pub family_asked: Option<FamilyAsk>,
     /// The character to play next (legacyHost.js switchTo's `play`, world.js `loadCharacter`: online a member is a
@@ -380,13 +382,24 @@ impl AcctBook {
             // firmamentWindow.js loadBuild: treeOfCode, then treeFault over this character's purses; the tree becomes
             // the window's changes. A refused code is Refused (the box's words are not said here).
             "Load" => {
-                let Ok(tree) = law::tree_of_code(key) else { return Some(UiRoute::Refused) };
-                let v = serde_json::json!({ "start": tree.start, "keys": tree.keys });
-                if law::tree_fault(&v, stars, craft).is_some() {
-                    return Some(UiRoute::Refused);
-                }
-                self.firm_pending = Some(tree);
-                return Some(UiRoute::Window);
+                let (ok, words) = match law::tree_of_code(key) {
+                    Err(e) => (false, build_refusal(e).to_string()),
+                    Ok(tree) => {
+                        let v = serde_json::json!({ "start": tree.start, "keys": tree.keys });
+                        match law::tree_fault(&v, stars, craft) {
+                            Some("firm-points") => (false, points_line(&tree.keys, stars, craft)),
+                            Some(fault) => (false, build_refusal(fault).to_string()),
+                            None => {
+                                let same = self.firmament.as_ref().is_some_and(|f| f.tree == tree);
+                                self.firm_pending = Some(tree);
+                                // shortcut: the silver the left-out stars cost (loadedCost) is not said
+                                (true, if same { "You already have that build." } else { BUILD_LOADED }.to_string())
+                            }
+                        }
+                    }
+                };
+                self.firm_said = Some((words, ok));
+                return Some(if ok { UiRoute::Window } else { UiRoute::Refused });
             }
             "Accept" | "Respec" => {
                 let ch = self.character.clone().map_or(Value::Null, Value::String);
@@ -426,6 +439,9 @@ impl AcctBook {
         // a window opened fresh says no answer of an earlier one
         if matches!(panel, Some("reforge" | "lift")) {
             self.forge_told = None;
+        }
+        if panel == Some("firmament") {
+            self.firm_said = None;
         }
         self.character = character.map(str::to_string);
         use crate::account_routes as r;
@@ -653,6 +669,32 @@ pub struct ReforgeModel {
     pub every_magic: Option<(usize, f64)>,
     /// Those Magic pieces' ids, for the salvage act.
     pub magic_uids: Vec<String>,
+}
+
+const BUILD_LOADED: &str = "Build loaded. Press Accept to keep it.";
+
+/// firmamentWindow.js `BUILD_REFUSALS[why]`, else 'You can't learn that build.'.
+fn build_refusal(why: &str) -> &'static str {
+    match why {
+        "build-code" | "firm-key" => "Not a valid build code.",
+        "build-sky" => "That code is from a different version of the Firmament. Ask for a new code.",
+        "build-start" | "firm-start" => "That build has no valid birthsign.",
+        "firm-path" => "That build has a star that isn't connected to its birthsign.",
+        _ => "You can't learn that build.",
+    }
+}
+
+/// loadBuild's points line ('firm-points'): what the build needs against the purses.
+fn points_line(keys: &[String], stars: f64, craft: f64) -> String {
+    let c = dfo_powers::firmament::law::firm_cost_of(keys);
+    let need = c.combat.max(c.combat + c.life - craft);
+    let n = |v: f64, one: &str| format!("{v} {one}{}", if v == 1.0 { "" } else { "s" });
+    let have = format!("You have {} and {}.", n(stars, "Star"), n(craft, "Craft point"));
+    if c.life > 0.0 {
+        format!("That build needs {} and up to {}. {have}", n(need, "Star"), n(c.life, "Craft point"))
+    } else {
+        format!("That build needs {}. {have}", n(need, "Star"))
+    }
 }
 
 /// A Family window press (familyPages.js): Play as a person, Pass the mantle, move the seat, make a house the home.
@@ -1196,6 +1238,13 @@ mod tests {
         assert!(body.contains("\"lease\"") && body.contains('7'), "{body}");
         b.heard(&sent, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
         assert_eq!(b.realm.as_ref().map(|r| r.2), Some(8.0));
+        let load =
+            |c: &str| dfo_intent::UiAsk { screen: "firmament".into(), verb: "Load".into(), args: vec![c.into()] };
+        assert!(matches!(b.press(&load("nonsense")), Some(super::super::UiRoute::Refused)));
+        assert_eq!(b.firm_said, Some(("Not a valid build code.".into(), false)));
+        assert!(
+            points_line(&[], 4.0, 0.0).starts_with("That build needs 0 Stars. You have 4 Stars and 0 Craft points.")
+        );
     }
 
     #[test]
