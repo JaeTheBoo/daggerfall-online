@@ -703,6 +703,27 @@ fn pworld(r: &mut Run) -> bool {
     all
 }
 
+/// The account transport, each call's path and answer told on stderr, so a run stuck on a call shows which one.
+struct Told(dfo_net::account_io::HttpTransport);
+
+impl dfo_net::account_io::Transport for Told {
+    fn send(
+        &self,
+        req: dfo_net::account::Request,
+    ) -> futures_util::future::BoxFuture<'static, Result<dfo_net::account::Answer, dfo_net::account::Failure>> {
+        use futures_util::FutureExt;
+        let path = req.url.clone();
+        eprintln!("account ask {} {path}", req.method);
+        self.0
+            .send(req)
+            .map(move |a| {
+                eprintln!("account answer {path}: {:?}", a.as_ref().map(|a| a.status));
+                a
+            })
+            .boxed()
+    }
+}
+
 /// The dungeon loot claim, run with LOCAL_PLAY_START=dungeon (tools/local-play/run.sh): the save stands in the start
 /// dungeon, the run walks to a foe the game server holds and fights it down, Activates its body, takes the first row
 /// and closes the window, and the claim must go up and the server's verdict (`y`) come back.
@@ -729,7 +750,7 @@ fn local_play_dungeon() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(Told(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))),
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
         gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
         hub_socks: Box::new(WireSockets(Wire::new())),
@@ -741,6 +762,9 @@ fn local_play_dungeon() {
     let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
     let report = Path::new(&run_file).with_file_name("local-play-dungeon.json");
 
+    // the first frame reads the atlas (town_book.rs atlas_check: MAPS over every town), half a minute in a debug
+    // build: take it before the sign-in's waits start
+    r.frame();
     {
         let mut f = front.lock();
         f.text(servers["handle"].as_str().unwrap());
@@ -753,7 +777,11 @@ fn local_play_dungeon() {
     let ok = ok && r.until(30, |_| front.lock().stage == Stage::Playing);
     let inside = |r: &Run| matches!(r.c.source.view().place, Some(Place::Dungeon { .. }));
     let ok = ok && r.until(90, |r| inside(r) && r.seat_open());
-    let said = json!({"place": format!("{:?}", r.c.source.view().place), "seat_open": r.seat_open()});
+    let (stage, note) = {
+        let f = front.lock();
+        (format!("{:?}", f.stage), f.note.clone())
+    };
+    let said = json!({"place": format!("{:?}", r.c.source.view().place), "seat_open": r.seat_open(), "stage": stage, "note": note});
     let entered = r.step("enter_dungeon", ok, said);
     if !entered {
         write_report(&report, &r);
@@ -791,7 +819,8 @@ fn local_play_dungeon() {
     // walk to it and swing until it falls, facing it each frame
     let mut killed = None;
     let t = Instant::now();
-    while t.elapsed() < Duration::from_secs(180) {
+    // a debug build draws about a frame a second in the dungeon: ten minutes of wall time to fell it
+    while t.elapsed() < Duration::from_secs(600) {
         let Some((k, at)) = held(&mut r) else { break };
         let feet = r.feet();
         let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];

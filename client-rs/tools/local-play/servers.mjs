@@ -78,6 +78,7 @@ svc.env.IDENTITY_PUBLIC_KEY = publicB64;
 // the professions switch, on for every account here, so the run's gather step finds the book open
 svc.env.PROFESSIONS_OPEN = 'on';
 const account = http.createServer(async (req, res) => {
+  const t0 = Date.now();
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const body = chunks.length ? Buffer.concat(chunks) : undefined;
@@ -88,6 +89,8 @@ const account = http.createServer(async (req, res) => {
       headers,
       body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
     });
+    // each call's line in servers.log with its time, so a run stuck on a call shows which one
+    console.log(`account ${req.method} ${req.url.split('?')[0]} ${answer.status} ${Date.now() - t0} ms`);
     res.writeHead(answer.status, Object.fromEntries(answer.headers));
     res.end(Buffer.from(await answer.arrayBuffer()));
   } catch (e) {
