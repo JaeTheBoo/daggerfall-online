@@ -141,6 +141,8 @@ impl Scenes3Hosts {
         // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
         // app; the watch is not asked to defend until they are.
         self.raid.frame(self.raid_word.as_ref(), false, out);
+        // outhosts: the saddle's read off the view's transport mode
+        self.saddle.step(f);
     }
 }
 

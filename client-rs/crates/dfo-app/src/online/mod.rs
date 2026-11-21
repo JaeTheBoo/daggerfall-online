@@ -254,7 +254,8 @@ impl OnlineWorld {
             jumped: motor.jumped,
             acc: motor.acc,
             water: None,
-            unmodelled: false,
+            // gsShadowHost.js unmodelled: the server does not replay a ride
+            unmodelled: dfo_motor::ride::is_riding(motor.ride.mode),
             world: (!self.inside && room_at.is_none())
                 .then(|| [native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
         };
@@ -316,6 +317,13 @@ fn driver_wall_s() -> f64 {
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         self.world.tick(dt, intents);
+        // src/systems/transport.js toggleMount: on foot the horse, then the cart; mounted, down again
+        if let Some(m) = self.motor.as_mut().filter(|_| intents.contains(&Intent::Transport)) {
+            let o = &self.driver.owned;
+            let mode = dfo_motor::ride::toggle_mount(m.ride.mode, o.horse, o.cart, false);
+            m.set_transport_mode(mode);
+            self.world.set_transport(&format!("{mode:?}"));
+        }
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);

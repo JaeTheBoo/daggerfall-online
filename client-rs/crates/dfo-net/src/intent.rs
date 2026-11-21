@@ -218,6 +218,11 @@ impl NetWorld {
 
     /// The player's sheet as the game holds it; the open door and the map's circles stay on it, and each item's
     /// picture is drawn for the player's body ([`crate::item_icons::fill_icons`]).
+    /// The transport mode the motor rides in (`WorldView::transport`).
+    pub fn set_transport(&mut self, mode: &str) {
+        mode.clone_into(&mut self.view.transport);
+    }
+
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
