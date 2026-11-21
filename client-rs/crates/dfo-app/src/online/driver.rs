@@ -519,6 +519,7 @@ impl Driver {
             Done::Joined(v) => match Self::refusal(&v) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
+                    world.realm_joined(&v["data"]);
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
@@ -1096,8 +1097,10 @@ impl Driver {
             "send_relay_cfg" => {
                 r.send_relay_cfg(arg, now);
             }
-            // shortcut: other named sends are dropped; add each when a route emits it.
-            _ => {}
+            // the relay's other named sends (send_delve ...)
+            _ => {
+                r.send_named(send, arg, now);
+            }
         }
     }
     // pkg-panels-open: end

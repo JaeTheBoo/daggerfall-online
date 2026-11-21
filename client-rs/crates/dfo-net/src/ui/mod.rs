@@ -6,11 +6,13 @@
 //! [`UiRoute::Window`]; one the JS hands to another of its own windows or game steps routes to [`UiRoute::Local`].
 //! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems), `world`
 //! (dfo-ui-world), `enh` (dfo-ui-enhanced, the hotbar and the Spire's HUD), `panes` (dfo-ui-panes' and dfo-ui-cards'
-//! new panes), `screens` (the classic screens and the windows at a door) and `verbs` (the classic screens' journal,
-//! spellbook and pack). `args` holds the helpers every family reads its arguments with.
+//! new panes), `screens` (the classic screens and the windows at a door), `verbs` (the classic screens' journal,
+//! spellbook and pack) and `hosts` (the app's scene hosts' requests). `args` holds the helpers every family reads
+//! its arguments with.
 
 pub mod args;
 pub mod enh;
+pub mod hosts;
 pub mod inbound_acct;
 pub mod inbound_open;
 pub mod inbound_trade; // pkg-panels-trade
@@ -66,6 +68,7 @@ pub struct UiBooks {
     pub enh: enh::EnhBooks,
     pub panes: panes::PaneBooks,
     pub verbs: verbs::VerbBooks,
+    pub hosts: hosts::HostBooks,
 }
 
 /// The request `ask` makes, as the JS sends it for the same press.
@@ -79,5 +82,6 @@ pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
         .or_else(|| panes::route(&ask.screen, &ask.verb, &a, &books.panes, books.social.character.as_deref()))
         .or_else(|| screens::route(&ask.screen, &ask.verb, &a))
         .or_else(|| verbs::route(&ask.screen, &ask.verb, &a, &books.verbs))
+        .or_else(|| hosts::route(&ask.screen, &ask.verb, &a, &books.hosts))
         .unwrap_or(UiRoute::Refused)
 }

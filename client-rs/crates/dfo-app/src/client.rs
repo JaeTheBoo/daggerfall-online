@@ -612,12 +612,23 @@ impl Client {
         let wall_ms =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         // hosts3-dungeon: the court's state while its floor is shown (his host's words), and the breach's circle
-        // shortcut: the wall clock stands for the relay's (NetWorld keeps its offset private); read it once it is public.
         let court = self.world.scene.gate.is_some().then(|| self.source.as_any_mut());
         self.dungeon.court = court
             .and_then(|o| o.downcast_mut::<crate::online::OnlineWorld>())
-            .map(|o| (o.world.gate.state().clone(), wall_ms));
-        self.dungeon.step_eg(self.world.scene.elite.as_ref());
+            .map(|o| (o.world.gate.state().clone(), o.world.relay_now(wall_ms)));
+        // hosts3-gaps2: the breach's door words, and the relay's words the scene hosts hear (Delve, Hollow, realm, party)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let open = |h| online.as_ref().is_some_and(|o| o.world.scene.eg_gate_open(h));
+        self.dungeon.step_eg(self.world.scene.elite.as_ref(), open);
+        if let Some(o) = online {
+            let (words, party) = (std::mem::take(&mut o.world.host_words), &o.world.social.picture);
+            let h = crate::hosts::dungeon::heard::Hearers {
+                dungeon: &mut self.dungeon,
+                sd: &mut self.sd,
+                quest: &mut self.quest,
+            };
+            crate::hosts::dungeon::heard::route(words, h, &|a| party.in_my_party(a), wall_ms);
+        }
         // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
@@ -686,6 +697,24 @@ impl Client {
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
         self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
+        // hosts3-sends: the service's answers to the scene hosts' asks, each to the host that asked; online, the Delve's
+        // plan word and the questlines' claims due are sent
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let (answers, signed) =
+            online.map_or((Vec::new(), None), |o| (o.world.take_host_answers(), Some(o.world.signed_in)));
+        for (route, body, a) in answers {
+            if route == "accountQuestlines.claim" {
+                host_out.says.extend(self.quest.claim_answered(&body, &a, wall_ms, self.source.player()));
+            } else {
+                self.scenes3.answered(route, &body, &a, wall_ms, &mut host_out);
+            }
+        }
+        if let Some(signed) = signed {
+            if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
+                host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+            }
+            self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
+        }
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -896,13 +925,36 @@ impl Client {
             }
         }
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
+        // hosts3-sends: the corpse window's presses over a dungeon layout body (`corpse:N`) go to the room's claims
+        let free = self.windows.corpse.window.open.is_none();
+        let mut claims = Vec::new();
+        for i in &frame_intents {
+            if let dfo_intent::Intent::Ui(a) = i {
+                if a.screen == crate::hosts::windows::corpse::SCREEN {
+                    self.dungeon.room.door(a, free, &mut claims);
+                }
+            }
+        }
+        claims.into_iter().for_each(|i| self.input.push(i));
         // pkg-dungeon: the corpse window's Activate and presses, as intents for the held bodies' claims and peeks
         {
             let e = self.source.view().pose.eye.map(f64::from);
             let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
             let bodies = &self.gs.bodies;
             let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
-            let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
+            // a peer's foe's body is read through its owner (bodyLootHost.js); a held foe's is the server's
+            let pool = &self.combat.gs.game.pool;
+            let targets: Vec<String> = pool
+                .loot_targets(feet, &shut)
+                .into_iter()
+                .map(|t| {
+                    let k = t.strip_prefix("foeCorpse:").and_then(|k| k.parse().ok());
+                    match k.and_then(|k| pool.get(k)) {
+                        Some(f) if f.owner != dfo_wire::gs::GS_FOE_OWNER => format!("peerCorpse:{}:{}", f.owner, f.id),
+                        _ => t,
+                    }
+                })
+                .collect();
             let pool = &self.combat.gs.game.pool;
             let fates: Vec<(u64, bool, u16, u8)> =
                 pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
@@ -963,6 +1015,13 @@ impl Client {
                 .collect();
             if !moved.is_empty() {
                 o.world.heard_take(&dfo_loot::rarity::Ladder::new(crate::itemart::rules()), &moved);
+            }
+            // pkg-dungeon: a foe's blow the server rolled lands on this player's health (gsFoesHost.js servedRoll:
+            // foeDamageScaled, then the dungeon's servedFoeBlow), so the reported count falls with the server's
+            if harm > 0.0 && !died {
+                let v = crate::hosts::gs::harmed(self.combat.gs.vitals(), harm);
+                self.combat.gs.set_vitals(v);
+                o.world.heard_vitals(&v);
             }
             if died {
                 let v = dfo_net::gs_hosts::vitals::Vitals { health: 0.0, ..self.combat.gs.vitals() };
@@ -1424,16 +1483,28 @@ impl Client {
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
         }
-        // pkg-dungeon: the corpse window's plaque over the open body's composed list (classicLootPanel.js)
-        if let (Some(crate::hosts::windows::corpse::BodyRef::Held(k)), Some(art)) =
-            (self.windows.corpse.window.open.as_ref(), self.screens.art.as_mut())
-        {
-            if let Some(b) = self.gs.bodies.of(*k).filter(|b| b.filled) {
-                let f = crate::hosts::windows::corpse::plaque_of("Corpse", &b.list, &|_| false);
+        // pkg-dungeon: the corpse window's plaque over the open body's composed list (classicLootPanel.js): a held
+        // body's from the server's list, a peer's from the records its reader holds (bodyLootHost.js stateOf)
+        if let Some(art) = self.screens.art.as_mut() {
+            use crate::hosts::windows::corpse::{plaque_of, BodyRef};
+            let w = &self.windows.corpse.window;
+            let shown = match w.open.as_ref() {
+                Some(BodyRef::Held(k)) => {
+                    self.gs.bodies.of(*k).filter(|b| b.filled).map(|b| plaque_of("Corpse", &b.list, &|_| false))
+                }
+                Some(BodyRef::Peer { from, seq }) => self.dungeon.bodies.state(from, *seq).map(|st| {
+                    let title = if st == dfo_loot::body_loot::BodyState::Born { "Corpse" } else { "Corpse (reading)" };
+                    plaque_of(title, &self.dungeon.bodies.rows(from, *seq), &|_| false)
+                }),
+                // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
+                Some(BodyRef::Layout(_)) | None => None,
+            };
+            if let Some(f) = shown {
                 let mut q = dfo_ui::Quads::new();
                 let m = dfo_ui::native::native_metrics(f64::from(width), f64::from(height));
                 let reticle = Some(dfo_ui::native::NATIVE_H / 2.0);
-                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, None, None, reticle, None);
+                let lit = Some(w.lit);
+                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, lit, None, reticle, None);
                 art.ui.draw(gpu, target, width, height, &q, None);
             }
         }
