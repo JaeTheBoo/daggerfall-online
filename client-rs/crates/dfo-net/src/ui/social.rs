@@ -838,7 +838,28 @@ fn market(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     };
     match verb {
         "EditQuery" | "BidStep" | "OpenSuppliers" => UiRoute::Window,
-        "OpenListForm" => UiRoute::Local("the inline List form (its own button sends)"),
+        // marketTab.js listForm's List (the `material` kind, silver): marketBook `list(req)`, its id kept for
+        // `list|<req>`. shortcut: the Stores' units only, none put in from the bag first (marketTab fromCarried);
+        // upgrade when the bag's carried units are on the feed
+        "ListMaterial" => {
+            let (Some(material), Some(units), Some(price), Some(c), Some(region)) =
+                (a.named("material"), a.u32("units", 1), a.u32("price", 2), b.character.clone(), b.region)
+            else {
+                return UiRoute::Refused;
+            };
+            let mut m = Map::new();
+            m.insert("region".into(), json!(region));
+            m.insert("kind".into(), st("material"));
+            m.insert("material".into(), st(material));
+            m.insert("units".into(), json!(units));
+            m.insert("price".into(), json!(price));
+            m.insert("hubs".into(), b.market_hubs.clone());
+            at(&mut m);
+            match market_id(b, &format!("list|{}", stringify(&Value::Object(m.clone())))) {
+                Some(rid) => acct(ar::account_market_list(&with_character(&c, &m, rid))),
+                None => UiRoute::Refused,
+            }
+        }
         // marketTab.js orderForm's Post: marketBook `order(req)`, its id kept for `order|<req>` (a press asked again)
         "PostOrder" => {
             let (Some(material), Some(units), Some(price), Some(c), Some(region)) =

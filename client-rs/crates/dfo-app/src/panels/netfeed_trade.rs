@@ -7,6 +7,7 @@ use dfo_net::intent::NetWorld;
 use dfo_net::ui::inbound_trade::{market_rows, market_total, MarketRowIn};
 use dfo_ui_social::broker::{BrokerOffer, BrokerPick, BrokerState};
 use dfo_ui_social::market::{MarketQuery, MarketRead, MarketRow, MarketSection, MarketState, MarketView};
+use dfo_ui_social::market_list::Listable;
 use dfo_ui_world::elitegates::{BoardState, BoardView, StartModel, StartState};
 
 use super::trade_rules::eg::{eg_board_view, eg_start_model};
@@ -96,7 +97,23 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         now_s,
         pack: items.as_array().cloned().unwrap_or_default(),
     }));
-    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
+    // marketTab.js listForm `held(key)`: the Stores' units by material (shortcut: the bag's carried units not added)
+    let listable = stores
+        .map(|o| {
+            o.iter()
+                .filter_map(|(k, v)| {
+                    let n = v.as_i64().filter(|n| *n > 0)?;
+                    let name = super::trade_rules::names::material_name(k);
+                    Some(Listable {
+                        key: k.clone(),
+                        name: format!("{name} ({n})"),
+                        units: n.min(u32::MAX as i64) as u32,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road, listable }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
     use dfo_tail::sigil::broker as sb;
     let count = |locked| sb::stone_count_of(&items, &sb::stones_locked(&items, locked)) as i64;
@@ -379,9 +396,36 @@ struct LiveMarket {
     region: i64,
     now_s: f64,
     road: Vec<String>,
+    listable: Vec<Listable>,
 }
 
 impl MarketState for LiveMarket {
+    fn listable(&self) -> Vec<Listable> {
+        self.listable.clone()
+    }
+    // marketTab.js listForm refresh, a silver material: the listings' cap, the worth's bound, the fee, what reaches
+    // the seller. shortcut: no seat's Tithe read (m.tithe), so the words say "before any Tithe"
+    fn list_hint(&self, worth: u64) -> (String, bool) {
+        use dfo_economy::market as m;
+        let up = self.data.as_ref().and_then(|d| d.pointer("/counts/listings")).and_then(Value::as_f64);
+        if up.unwrap_or(0.0) >= m::MARKET_LISTINGS_MAX {
+            let n = m::MARKET_LISTINGS_MAX;
+            return (format!("You have {n} listings up, the most allowed here. Cancel one or wait for a sale."), false);
+        }
+        let worth = worth as f64;
+        if worth > m::MARKET_WORTH_MAX {
+            let most = m::marks_text(m::MARKET_WORTH_MAX);
+            return (format!("A listing is worth at most {most} - list fewer, or ask less."), false);
+        }
+        let fee = m::listing_fee(worth);
+        let hint = format!(
+            "Fee {}, kept if you cancel. Up for 72 hours on every board. If it all sells you get {}, after {}% tax, before any Tithe.",
+            m::marks_text(fee),
+            m::marks_text(m::seller_gets(worth, 0.0)),
+            m::sale_tax(100.0)
+        );
+        (hint, fee <= self.silver as f64)
+    }
     fn wallet(&self) -> String {
         format!("Your silver: {}", dfo_economy::market::marks_text(self.silver as f64))
     }
