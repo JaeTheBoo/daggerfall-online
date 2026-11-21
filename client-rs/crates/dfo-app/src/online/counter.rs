@@ -158,6 +158,16 @@ impl Counter {
         world.set_door(None);
     }
 
+    /// The door a hall's service opens on this client (SERVICE_DESTINATION's windows the client draws), or None for a
+    /// service the server answers.
+    fn hall_door(service: &str) -> Option<&'static str> {
+        match dfo_society::guild_service_flow::service_destination(service)? {
+            "guildServiceDaedraSummoning" => Some(crate::screens::mounted::DAEDRA_DOOR),
+            "guildServiceSpellMaker" => Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR),
+            _ => None,
+        }
+    }
+
     /// The tick's presses this answers taken out; the rest for the world.
     #[cfg(test)]
     pub fn answer(&mut self, world: &mut NetWorld, intents: &[Intent]) -> Vec<Intent> {
@@ -220,6 +230,7 @@ impl Counter {
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
         let hall_mode = self.hall_kind.and_then(hall_service_mode);
+        let service = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("");
         let opened = talk_of(m);
         let Some(p) = world.player_mut() else { return false };
         let trade = |mode| Some(Trade { mode, ..Trade::default() });
@@ -237,6 +248,15 @@ impl Counter {
                     Some(Some(mode)) => p.trade = trade(mode),
                     _ => world.set_door(Some(crate::panels::PanelId::Teleport.name().into())),
                 }
+            }
+            // worldModes.js openGuildService's destinations: the hall's Summon is the daedra's window
+            // (guildServiceDaedraSummoning), its Make Spells the spell maker (guildServiceSpellMaker)
+            Intent::Shop(ShopAsk::Service)
+                if matches!(p.shop.as_ref().map(|s| &s.kind), Some(ShopKind::Hall { .. }))
+                    && Self::hall_door(service).is_some() =>
+            {
+                p.shop = None;
+                world.set_door(Self::hall_door(service).map(str::to_string));
             }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
@@ -985,6 +1005,13 @@ mod tests {
         c.leave(&mut w);
         let p = w.player().unwrap();
         assert!(p.shop.is_none() && p.trade.is_none() && p.talk.is_none() && p.door.is_none());
+    }
+
+    #[test]
+    fn a_halls_summon_and_make_spells_open_their_windows() {
+        assert_eq!(Counter::hall_door("DaedraSummoning"), Some(crate::screens::mounted::DAEDRA_DOOR));
+        assert_eq!(Counter::hall_door("MakeSpells"), Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR));
+        assert_eq!(Counter::hall_door("Training"), None, "the server's");
     }
 
     #[test]

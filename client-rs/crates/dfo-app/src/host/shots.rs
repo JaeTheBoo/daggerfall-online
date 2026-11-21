@@ -160,6 +160,9 @@ pub fn shots_data(
     }
 }
 
+/// Each kept shot's id, thumbnail and full picture (PNG), shared with the pane's window.
+pub type ShotPictures = std::sync::Arc<Vec<(u64, Vec<u8>, Vec<u8>)>>;
+
 /// `SHOT_DOWNLOAD_PREF` and loadingScreen.js `LOADING_PREF`, as the store keeps them.
 const DOWNLOAD_PREF: &str = "pref:shotDownload";
 const LOADING_PREF: &str = "pref:loadingScreen";
@@ -170,6 +173,7 @@ pub fn heard_asks(
     shots: &mut Shots,
     intents: &mut Vec<dfo_intent::Intent>,
     feed: &mut Option<dfo_ui_panes::shots::ShotsData>,
+    pictures: &mut ShotPictures,
     store: &mut crate::store::Store,
     bindings: &crate::bindings::Bindings,
     enhanced: bool,
@@ -214,6 +218,8 @@ pub fn heard_asks(
     let mut d = shots_data(&shots.gallery, key, loading, "Settings > Interface > Loading screens", download);
     d.said = said;
     *feed = Some(d);
+    let rows = shots.gallery.list().into_iter().map(|r| (r.id, r.thumb, r.blob)).collect();
+    *pictures = std::sync::Arc::new(rows);
 }
 
 #[cfg(test)]
@@ -246,13 +252,13 @@ mod shots_data_tests {
         let mut intents = vec![ask("loading", &["1", "false"]), dfo_intent::Intent::Ui(Default::default())];
         let (mut feed, mut store) = (None, crate::store::Store::default());
         let b = crate::bindings::Bindings::defaults();
-        heard_asks(&mut shots, &mut intents, &mut feed, &mut store, &b, true);
+        heard_asks(&mut shots, &mut intents, &mut feed, &mut Default::default(), &mut store, &b, true);
         assert_eq!(intents.len(), 1, "only the pane's asks are taken");
         let d = feed.clone().unwrap();
         assert!(!d.shots[0].loading);
         assert_eq!(d.key.as_deref(), Some(crate::bindings::key_label("F8").as_str()));
         let mut intents = vec![ask("delete", &["1"])];
-        heard_asks(&mut shots, &mut intents, &mut feed, &mut store, &b, true);
+        heard_asks(&mut shots, &mut intents, &mut feed, &mut Default::default(), &mut store, &b, true);
         assert!(feed.unwrap().shots.is_empty());
     }
 }

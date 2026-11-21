@@ -5,16 +5,19 @@
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
 pub mod counter;
+pub mod court;
 pub mod driver;
 pub mod ether;
 pub mod front;
 pub mod ground;
+pub mod pack_watch;
 pub mod prof;
 // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
 pub mod sea;
 pub mod sheet;
+pub mod shelf;
 pub mod staff_link;
 pub mod steps;
 pub mod town;
@@ -313,6 +316,12 @@ impl OnlineWorld {
             Some(seat) => self.driver.read_records(seat, now),
             None => self.world.notice("The Hall of Records cannot be read now."),
         }
+    }
+
+    /// A press on a shop's shelf (hosts/interior): its list asked of the home, its window opened when it comes.
+    pub fn open_shelf(&mut self, i: usize, bt: i64, quality: f64) {
+        let now = self.now();
+        self.driver.open_shelf(i, bt, quality, now);
     }
 
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
@@ -710,7 +719,9 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let mut intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
+        // a shop's shelf open takes its window's presses first (online/shelf.rs)
+        let intents = self.driver.shelf_take(&mut self.world, intents);
+        let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {

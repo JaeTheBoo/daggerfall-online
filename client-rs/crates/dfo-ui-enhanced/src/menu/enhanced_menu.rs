@@ -243,6 +243,11 @@ pub const STATS_SECTIONS: [(&str, &str); 6] = [
     ("effects", "Effects"),
 ];
 
+/// vendorPage.js `VENDOR_PAGE_SECTIONS`: the Vendor page, on the Stats tab's rail after the professions'.
+pub const VENDOR_PAGE_SECTIONS: [(&str, &str); 1] = [("vendor", "Vendor")];
+/// The door the Vendor page's rail entry opens: the client asks `door` / `vendor`, and vendorPage's host answers.
+pub const VENDOR_DOOR: &str = "vendor";
+
 /// `SOCIAL_GROUP_NAMES`.
 pub const SOCIAL_GROUP_NAMES: [&str; 5] = ["Commoners", "Merchants", "Scholars", "Nobility", "Underworld"];
 
@@ -380,7 +385,7 @@ pub enum Block {
 }
 
 /// One row of a journal rail, and the archive heading before it, if any.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct JournalRow {
     pub id: String,
     pub label: String,

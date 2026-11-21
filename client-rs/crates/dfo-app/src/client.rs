@@ -319,6 +319,8 @@ impl Client {
             }
             Err(e) => return Err(e),
         };
+        self.interior.stand_tables(want.as_ref().filter(|_| !demo), &mut loaded); // pkg-screens: a tavern's card tables
+        self.cards.stand(); // pkg-screens: a new place stands the player from the table
         if let Some(a) = self.arena2.as_deref() {
             world::add_window_masks(a, &mut loaded.textures, &loaded.scene);
         }
@@ -546,6 +548,10 @@ impl Client {
         }
         // pkg-worldhosts: the shake folded into the view (betterAmbience.js view)
         self.view_shake.apply(&mut self.cam);
+        // pkg-screens: seated at a card table, the eye is the seat's
+        if let Some(v) = self.cards.view {
+            (self.cam.eye, self.cam.yaw, self.cam.pitch) = (v.eye, self.input.yaw, self.input.pitch);
+        }
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -631,11 +637,12 @@ impl Client {
             &mut self.shots,
             &mut self.panels.intents,
             &mut self.panels.feed.shots,
+            &mut self.panels.feed.shot_pictures,
             &mut sb.store,
             &sb.bindings,
             enhanced,
         );
-        // the card table panel's presses go to the table's host; seated, its panel stands up
+        // the card table strip's presses go to the table's host
         self.panels.intents.retain(|i| match i {
             dfo_intent::Intent::Ui(u) if u.screen == "cardTable" => {
                 self.cards.press(&u.verb, u.args.first().and_then(|a| a.parse().ok()));
@@ -643,10 +650,6 @@ impl Client {
             }
             _ => true,
         });
-        if self.panels.feed.card_hud.is_some() && !self.panels.is_open() {
-            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
-            self.panels.open(crate::panels::PanelId::CardTable, skin, player);
-        }
         // pkg-screens end
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             // hosts3-gaps4: the transport window's pick sets the view's ride (mountRig.js onMode; the mode is ours)
@@ -822,12 +825,44 @@ impl Client {
                 crate::hosts::card_table::tick(&mut self.cards, &mut o.world, &mut o.driver, self.clock_ms);
             }
             self.panels.feed.card_hud = self.cards.model(self.clock_ms);
+            // pkg-screens: a press on a tavern's card table seats the player; a body that moves stands him up
+            if let Some(i) = self.interior.take_table() {
+                let body = self.source.view().pose.eye;
+                let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+                crate::hosts::card_table::sit_at(
+                    &mut self.cards,
+                    &self.interior.tables,
+                    i,
+                    body,
+                    self.interior.quality(),
+                    online,
+                    self.clock_ms,
+                );
+                if let Some(v) = self.cards.view {
+                    (self.input.yaw, self.input.pitch) = (v.yaw, v.pitch);
+                }
+            }
+            let moved = self.cards.view.is_some_and(|v| {
+                let e = self.source.view().pose.eye;
+                (0..3).any(|k| (e[k] - v.body[k]).abs() > 0.05)
+            });
+            if moved {
+                self.cards.stand();
+            }
             // pkg-screens: a press on a palace's Hall of Records shelf reads the seat's Chronicle
             let shelf = self.interior.take_shelf();
             if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.read_records();
             }
             // pkg-screens end
+            // a shop's shelf opens its wares to buy, the home's roll (stockLists.js)
+            let shop_shelf = self.interior.take_shop_shelf();
+            let quality = self.interior.building_quality();
+            if let (Some((i, bt)), Some(o)) =
+                (shop_shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.open_shelf(i, bt, quality);
+            }
             let met = self.interior.take_met();
             // pkg-winrows-residents
             let met = met.or(street_met);
@@ -1042,7 +1077,9 @@ impl Client {
         let mobiles = [self.source.view().mobiles.as_slice(), &layout.mobiles(self.clock_ms, false)].concat();
         pool.step(&tells, &mobiles);
         self.dungeon.lying = pool.lying();
-        self.audio.bus.post_all(pool.cues.drain(..));
+        // the Audio tab's Monster Volume (monsterVolume.js): what a foe calls and strikes with
+        let loud = crate::panels::enh::volume_of(&self.screens.store, "Prefs/monsterVolume");
+        self.audio.bus.post_all(pool.cues.drain(..).map(|c| scaled(c, loud)));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // pkg-worldhosts: the town's merchant yards (src/scenes/merchantYardsHost.js frame), outdoors on the town's own
         let town = loaded.and_then(|l| l.town.as_ref()).filter(|_| outside);
@@ -2317,6 +2354,17 @@ impl Client {
         self.panels.layers.forecast.clone_from(&self.scenes3.forecast_line);
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
+        // the Enhanced Controls pane's Confirm: the bindings saved and in force; else the pane reads the ones in force
+        match self.panels.bindings_out.take() {
+            Some(b) => {
+                b.save();
+                self.screens.bindings = b;
+            }
+            None if self.panels.bindings != self.screens.bindings => {
+                self.panels.bindings = self.screens.bindings.clone()
+            }
+            None => {}
+        }
         for (key, value) in self.panels.prefs.drain(..) {
             store.set(key, value);
             store.save();
@@ -3579,6 +3627,16 @@ fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
         (Some(u), Some(k)) if u != k && sheet(u) && sheet(k) => Some(k),
         _ => None,
     }
+}
+
+/// A cue at `k` times its own volume.
+fn scaled(mut c: dfo_audio::cues::Cue, k: f64) -> dfo_audio::cues::Cue {
+    use dfo_audio::cues::Cue;
+    match &mut c {
+        Cue::OneShot { volume, .. } | Cue::Play3d { volume, .. } => *volume *= k,
+        _ => {}
+    }
+    c
 }
 
 #[cfg(test)]

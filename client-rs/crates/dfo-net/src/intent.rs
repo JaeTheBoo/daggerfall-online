@@ -51,6 +51,8 @@ pub struct NetWorld {
     pub post_heard: u64,
     /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
     pub post_read: Vec<serde_json::Value>,
+    /// A claim's answer (`/v1/post/claim`), for the game layer that asked it under the home's lend.
+    pub post_claimed: Option<serde_json::Value>,
     /// The season window's boards (src/scenes/seasonBookHost.js): each row's `{ state, data }`, by row id.
     pub season_boards: serde_json::Map<String, serde_json::Value>,
     /// The wall instant the boards were last asked (asked at a window's opening, no oftener than a minute).
@@ -339,7 +341,12 @@ impl NetWorld {
     }
 
     pub fn set_player(&mut self, player: Option<Player>) {
+        let rows = self.player.as_ref().map(|p| p.door_rows.clone()).unwrap_or_default();
         self.player = player.map(|mut p| {
+            // the rows the client read for the open door stay while it stands
+            if p.door_rows.is_empty() && self.door.is_some() {
+                p.door_rows = rows;
+            }
             p.door = self.door.clone();
             p.prison_days = self.prison_days;
             p.map_marks = self.marks.clone();
@@ -362,6 +369,9 @@ impl NetWorld {
 
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
+            if door.is_none() {
+                p.door_rows.clear();
+            }
             p.door = door.clone();
             p.prison_days = self.prison_days;
         }
@@ -557,6 +567,10 @@ impl NetWorld {
                     .collect();
                 self.post_box = Some(answer.clone());
                 self.post_heard += 1;
+                true
+            }
+            "/v1/post/claim" => {
+                self.post_claimed = Some(answer.clone());
                 true
             }
             "/v1/post/read" => {
