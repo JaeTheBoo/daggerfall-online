@@ -78,17 +78,16 @@ type Drawn = (Vec<f32>, Vec<usize>, Vec<f32>, Vec<usize>);
 #[derive(Default)]
 pub struct LandDraw {
     last: Option<Drawn>,
-    mesh: Option<MeshData>,
+    /// The baked meshes drawn now: what casts no shadow, then the nearest casters (each with its still positions
+    /// and each vertex's lean, and whether it casts).
+    baked: Vec<Baked>,
     land: HashMap<(usize, u32, usize), Option<LandMesh>>,
     oaks: HashMap<(usize, usize), Stamp>,
     sent: bool,
     /// The fog's reach and the wind (None: still) this frame.
     reach: Option<f64>,
     wind: Option<[f64; 4]>,
-    /// The baked positions before the lean, and each vertex's root x, z and lean share (sway_offset's).
-    still: Vec<f32>,
-    leans: Vec<[f32; 3]>,
-    /// The mesh leans now (its positions are not `still`).
+    /// The meshes lean now (their positions are not `still`).
     leaning: bool,
 }
 
@@ -96,7 +95,7 @@ impl LandDraw {
     /// A new place: nothing drawn; the pictures go up again.
     pub fn new_place(&mut self) {
         self.last = None;
-        self.mesh = None;
+        self.baked.clear();
         self.sent = false;
     }
 
@@ -128,36 +127,47 @@ impl LandDraw {
             false
         } else {
             self.last = Some(sig);
-            let had = self.mesh.is_some();
-            self.mesh = self.bake(&lf, &gf);
+            let had = !self.baked.is_empty();
+            self.baked = self.bake(&lf, &gf);
             self.leaning = false;
-            had || self.mesh.is_some()
+            had || !self.baked.is_empty()
         };
         self.lean() || moved
     }
 
-    /// The wind's lean on the baked mesh (or the still mesh back once the wind drops). True when it moved.
+    /// The wind's lean on the baked meshes (or the still meshes back once the wind drops). True when they moved.
     fn lean(&mut self) -> bool {
-        let Some(m) = self.mesh.as_mut() else { return false };
-        let Some(wind) = self.wind.filter(|_| self.leans.iter().any(|l| l[2] > 0.0)) else {
+        let leans = self.baked.iter().any(|b| b.leans.iter().any(|l| l[2] > 0.0));
+        let Some(wind) = self.wind.filter(|_| leans) else {
             if std::mem::take(&mut self.leaning) {
-                m.positions.clone_from(&self.still);
+                for b in &mut self.baked {
+                    b.mesh.positions.clone_from(&b.still);
+                }
                 return true;
             }
             return false;
         };
-        for (i, l) in self.leans.iter().enumerate() {
-            let d = sway_offset(wind, [f64::from(l[0]), f64::from(l[1])], f64::from(l[2]));
-            m.positions[i * 3] = self.still[i * 3] + d[0] as f32;
-            m.positions[i * 3 + 2] = self.still[i * 3 + 2] + d[1] as f32;
+        for b in &mut self.baked {
+            for (i, l) in b.leans.iter().enumerate() {
+                let d = sway_offset(wind, [f64::from(l[0]), f64::from(l[1])], f64::from(l[2]));
+                b.mesh.positions[i * 3] = b.still[i * 3] + d[0] as f32;
+                b.mesh.positions[i * 3 + 2] = b.still[i * 3 + 2] + d[1] as f32;
+            }
         }
         self.leaning = true;
         true
     }
 
-    /// The mesh drawn now.
+    /// The meshes drawn now.
     pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
-        self.mesh.iter()
+        self.baked.iter().map(|b| &b.mesh)
+    }
+
+    /// The meshes drawn now with whether each casts into the sun's maps, in [`Self::meshes`]' order: the nearest
+    /// casters (grahtHost.js and landPropsHost.js `castIn`, GRAHT_DRAW and LAND_DRAW's castReach and casters, the
+    /// landmarks' bodied kinds only) cast, the rest do not.
+    pub fn meshes_casting(&self) -> impl Iterator<Item = (&MeshData, bool)> {
+        self.baked.iter().map(|b| (&b.mesh, b.casts))
     }
 
     /// The graht-oaks' pictures, once.
@@ -182,16 +192,9 @@ impl LandDraw {
         out
     }
 
-    fn bake(&mut self, lf: &InstanceFrame, gf: &InstanceFrame) -> Option<MeshData> {
-        let mut m = MeshData {
-            positions: Vec::new(),
-            normals: Vec::new(),
-            uvs: Vec::new(),
-            indices: Vec::new(),
-            draws: Vec::new(),
-            model: dfo_render::IDENTITY,
-        };
-        let mut leans = Vec::new();
+    fn bake(&mut self, lf: &InstanceFrame, gf: &InstanceFrame) -> Vec<Baked> {
+        let mut parts = [false, true].map(Baked::new);
+        let casters: Vec<[f64; 2]> = lf.casters.kept.iter().chain(&gf.casters.kept).map(|c| [c[2], c[4]]).collect();
         let maxv = dfo_hosts::land::instanced::land_max_variants();
         let lods = LAND_LODS as usize;
         for (b, (&start, &count)) in lf.starts.iter().zip(&lf.counts).enumerate() {
@@ -211,8 +214,8 @@ impl LandDraw {
                 size_y: land_measures(kind, v).map_or(0.0, |ms| ms.top),
             };
             stamp_all(
-                &mut m,
-                &mut leans,
+                &mut parts,
+                &casters,
                 &stamp,
                 &lf.instances[start * LPT_INSTANCE_FLOATS..(start + count) * LPT_INSTANCE_FLOATS],
             );
@@ -224,22 +227,55 @@ impl LandDraw {
             let (v, lod) = (b / GRAHT_LODS, b % GRAHT_LODS);
             let stamp = self.oaks.entry((v, lod)).or_insert_with(|| oak_proxy(v, lod));
             stamp_all(
-                &mut m,
-                &mut leans,
+                &mut parts,
+                &casters,
                 stamp,
                 &gf.instances[start * LPT_INSTANCE_FLOATS..(start + count) * LPT_INSTANCE_FLOATS],
             );
         }
-        self.still.clone_from(&m.positions);
-        self.leans = leans;
-        (!m.indices.is_empty()).then_some(m)
+        parts
+            .into_iter()
+            .filter(|b| !b.mesh.indices.is_empty())
+            .map(|mut b| {
+                b.still.clone_from(&b.mesh.positions);
+                b
+            })
+            .collect()
     }
 }
 
-/// Every instance ([x, y, z, yaw, scale] in the scene) of one mesh, turned by its yaw and scaled, into `m`.
-/// Each vertex's lean goes into `leans`: its root's x, z and its share (BB_VS's uSway * uSize.y * aScale * lean²).
-fn stamp_all(m: &mut MeshData, leans: &mut Vec<[f32; 3]>, s: &Stamp, rows: &[f32]) {
+/// A baked mesh: its still positions, each vertex's root x, z and lean share (sway_offset's), and whether it casts.
+struct Baked {
+    mesh: MeshData,
+    still: Vec<f32>,
+    leans: Vec<[f32; 3]>,
+    casts: bool,
+}
+
+impl Baked {
+    fn new(casts: bool) -> Baked {
+        let mesh = MeshData {
+            positions: Vec::new(),
+            normals: Vec::new(),
+            uvs: Vec::new(),
+            indices: Vec::new(),
+            draws: Vec::new(),
+            model: dfo_render::IDENTITY,
+        };
+        Baked { mesh, still: Vec::new(), leans: Vec::new(), casts }
+    }
+}
+
+/// Every instance ([x, y, z, yaw, scale] in the scene) of one mesh, turned by its yaw and scaled, into the casting
+/// part where it stands at one of `casters` (x, z), else the other. Each vertex's lean is its root's x, z and its
+/// share (BB_VS's uSway * uSize.y * aScale * lean²).
+// shortcut: a caster casts at its drawn LOD as part of the drawn mesh, not as grahtHost.js's own LOD 0 caster
+// meshes; a caster culled from the view casts nothing. Split them once the renderer draws shadow-only meshes.
+fn stamp_all(parts: &mut [Baked; 2], casters: &[[f64; 2]], s: &Stamp, rows: &[f32]) {
     for r in rows.chunks_exact(LPT_INSTANCE_FLOATS) {
+        let (x0, z0) = (f64::from(r[0]), f64::from(r[2]));
+        let casts = casters.iter().any(|c| (c[0] - x0).abs() < 1e-3 && (c[1] - z0).abs() < 1e-3);
+        let Baked { mesh: m, leans, .. } = &mut parts[usize::from(casts)];
         let (c, sn, k) = (r[3].cos(), r[3].sin(), r[4]);
         for &([first, count], tex) in &s.subs {
             if count == 0 {
@@ -346,9 +382,10 @@ mod tests {
         let held = [HeldSets { props: &[], graht: &trees, t: [0.0; 3] }];
         let mut d = LandDraw::default();
         assert!(d.look(&held, [0.0, 2.0, 0.0]));
-        let m = d.meshes().next().expect("the near oak");
-        assert!(m.check().is_ok());
-        assert!(m.draws.iter().all(|dr| dr.texture.archive == GRAHT_ARCHIVE), "the far one is past the reach");
+        for m in d.meshes() {
+            assert!(m.check().is_ok());
+            assert!(m.draws.iter().all(|dr| dr.texture.archive == GRAHT_ARCHIVE));
+        }
         assert!(!d.look(&held, [0.0, 2.0, 0.0]), "nothing changed, nothing rebuilt");
         assert_eq!(d.textures().len(), 1 + GRAHT_VARIANTS);
         assert!(d.textures().is_empty());
@@ -364,10 +401,12 @@ mod tests {
         let mut d = LandDraw::default();
         d.sky(&Fog::Linear { start: 0.0, end: 5000.0 }, None);
         assert!(d.look(&held, [0.0, 2.0, 0.0]));
-        let far = d.meshes().next().unwrap().positions.len();
+        let total = |d: &LandDraw| d.meshes().map(|m| m.positions.len()).sum::<usize>();
+        let far = total(&d);
+        assert_eq!(d.meshes_casting().map(|(_, c)| c).collect::<Vec<_>>(), [false, true], "the far oak casts none");
         d.sky(&Fog::Linear { start: 0.0, end: 500.0 }, None);
         assert!(d.look(&held, [0.0, 2.0, 0.0]));
-        assert!(d.meshes().next().unwrap().positions.len() < far, "the far oak is past the nearer fog");
+        assert!(total(&d) < far, "the far oak is past the nearer fog");
         let still = d.meshes().next().unwrap().positions.clone();
         d.sky(&Fog::Linear { start: 0.0, end: 500.0 }, Some([3.0, 0.0, 1.0, 1.0]));
         assert!(d.look(&held, [0.0, 2.0, 0.0]), "the wind moves it every frame");

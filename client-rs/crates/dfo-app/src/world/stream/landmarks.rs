@@ -333,6 +333,11 @@ impl Landmarks {
         self.changed |= self.draw.look(&held, eye);
     }
 
+    /// The landmarks' meshes with whether each casts a shadow (land_draw.rs LandDraw::meshes_casting).
+    pub fn meshes_casting(&self) -> impl Iterator<Item = (&MeshData, bool)> {
+        self.draw.meshes_casting()
+    }
+
     /// The frame's fog and wind (land_draw.rs LandDraw::sky).
     pub fn sky(&mut self, fog: &dfo_render::Fog, wind: Option<[f64; 4]>) {
         self.draw.sky(fog, wind);
