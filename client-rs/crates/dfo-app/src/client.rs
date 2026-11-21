@@ -1224,7 +1224,11 @@ impl Client {
             self.combat.feed.sea.clock = Some(o.as_ref().map_or_else(|| wall() * 1000.0, |o| o.world.sky_clock().0));
             self.combat.feed.sea.hub = o.map(|o| o.sea_words()).unwrap_or_default();
             let weather = self.shown_weather();
+            // seawireC: the boards are read while the yard window is up (seaBountyHost.js `office`, the tab's read)
+            // shortcut: read on any of its tabs, not only the harbourmaster's (the window's tab is its own).
+            let office = self.panels.shown() == Some(crate::panels::PanelId::Yard);
             let sea = &mut self.combat.feed.sea;
+            sea.office = office;
             // shortcut: the relay's `wildOk` (the open sea's word) is not read; a session standing in a place is live.
             sea.live = online && self.source.view().place.is_some();
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
@@ -2016,6 +2020,7 @@ impl Client {
         fx.kill.add.extend(self.sd.sparks());
         fx.spell = self.magic.flights.fx.build();
         self.renderer.set_fx(gpu, &fx);
+        self.scenes3.passes.holes = self.stream.ocean_holes.frame();
         self.scenes3.passes.set(
             gpu,
             self.renderer.frame_layout(),

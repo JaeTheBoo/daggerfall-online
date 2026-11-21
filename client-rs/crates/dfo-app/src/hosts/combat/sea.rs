@@ -25,7 +25,7 @@ use dfo_tail::yards::shipyard::{
 };
 use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState, YardPage};
 use dfo_ui_world::etherchart::compass_point;
-use dfo_ui_world::naval::yard::YardState;
+use dfo_ui_world::naval::yard::{Wanted, WantedRow, YardState};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -152,6 +152,10 @@ pub struct SeaFeed {
     /// The shared clock (`raidNowMs`: the relay's ms online, the wall's offline) the storms, the fleets and the
     /// receipts' ends are read on; none steps on the frame's clock.
     pub clock: Option<f64>,
+    /// The gold a bounty post here may be paid from (seaBountyHost.js `purseOf`; none known reads any) and the
+    /// region its account is banked in (`deps.region`).
+    pub purse: Option<f64>,
+    pub region: Option<i64>,
 }
 
 /// A board read from the account service (the season's, the bounty's): read when stale, one at a time.
@@ -212,6 +216,8 @@ struct Wreck {
     r: String,
     expires: f64,
     captain: bool,
+    /// Her killer boarded her in time (`b === 1`).
+    boarded: bool,
     at: f64,
     busy: bool,
 }
@@ -241,6 +247,14 @@ pub struct SeaHosts {
     pub fleet: Option<(Option<FleetList>, bool)>,
     /// A sailing to tell the hub is down this frame (`{ k: 'fk', n }`); the client calls `told` when the word left.
     pub tell: Option<f64>,
+    /// The bounty board's act asked and not yet answered, the line its answer said (seaBountyHost.js `busy`,
+    /// `actLine`), and the posts asked so far (each its own request id).
+    bounty_busy: bool,
+    bounty_act: Option<(String, bool)>,
+    posts: u64,
+    /// The lines and asks an answer left for the next frame (an answer comes between frames).
+    said: Vec<String>,
+    owed: Vec<dfo_intent::Intent>,
 }
 
 impl Default for SeaHosts {
@@ -263,8 +277,17 @@ impl Default for SeaHosts {
             fk_at: f64::NEG_INFINITY,
             fleet: None,
             tell: None,
+            bounty_busy: false,
+            bounty_act: None,
+            posts: 0,
+            said: Vec::new(),
+            owed: Vec::new(),
         }
     }
+}
+
+fn pieces(n: usize) -> String {
+    format!("{n} {}", if n == 1 { "piece" } else { "pieces" })
 }
 
 fn band_name(x: f64) -> String {
@@ -315,6 +338,8 @@ impl SeaHosts {
     /// One frame: the ventures' step (the exterior's, `seaVentures.step(strikes)`), the wrecks carried, the boards
     /// read while the tab is shown, the flags flown.
     pub fn step(&mut self, now: f64, feed: &SeaFeed, out: &mut Out) {
+        out.mid.append(&mut self.said);
+        out.intents.append(&mut self.owed);
         for w in &feed.hub {
             self.hub_word(now, w, feed.pixel, out);
         }
@@ -464,7 +489,8 @@ impl SeaHosts {
                 out.mid.push("You did not board her in time. Her hold stays her captain's.".into());
             }
             let at = if killer { now + SEA_WRECK_SLACK_S * 1000.0 } else { now };
-            self.wrecks.push(Wreck { rc: rc.as_str().unwrap_or("").into(), r, expires: e, captain, at, busy: false });
+            let rc = rc.as_str().unwrap_or("").into();
+            self.wrecks.push(Wreck { rc, r, expires: e, captain, boarded, at, busy: false });
             while self.wrecks.len() > SEA_WRECK_KEPT_MAX {
                 self.wrecks.remove(0);
             }
@@ -483,12 +509,14 @@ impl SeaHosts {
         }
     }
 
-    /// The service answered a wreck's carry: settled, or tried again later for a transient refusal.
-    pub fn wreck_answered(&mut self, now: f64, r: &str, error: Option<&str>) {
-        let Some(i) = self.wrecks.iter().position(|w| w.r == r) else { return };
+    /// The service answered a wreck's carry: settled (her role and whether she was boarded answered), or tried again
+    /// later for a transient refusal.
+    pub fn wreck_answered(&mut self, now: f64, r: &str, error: Option<&str>) -> Option<(bool, bool)> {
+        let i = self.wrecks.iter().position(|w| w.r == r)?;
         match error.filter(|e| SEA_WRECK_TRANSIENT.contains(e)) {
             None => {
-                self.wrecks.remove(i);
+                let w = self.wrecks.remove(i);
+                return Some((w.captain, w.boarded));
             }
             Some(_) => {
                 let w = &mut self.wrecks[i];
@@ -496,6 +524,7 @@ impl SeaHosts {
                 w.at = now + if w.captain { SEA_WRECK_CAPTAIN_RETRY_MS } else { SEA_WRECK_RETRY_MS };
             }
         }
+        None
     }
 
     /// The account's answer to one of my asks (`{ ok, error, data }`): a board read (its data, or the refusal's
@@ -514,12 +543,164 @@ impl SeaHosts {
             "sea-wreck" => {
                 let rc = Value::String(args.first().cloned().unwrap_or_default());
                 let r = read_sea_wreck(&rc).and_then(|c| c.claims.get("r").and_then(Value::as_str).map(str::to_owned));
-                if let Some(r) = r {
-                    self.wreck_answered(now, &r, (!ok).then_some(error));
+                let settled = r.and_then(|r| self.wreck_answered(now, &r, (!ok).then_some(error)));
+                let data = reply.get("data").unwrap_or(&Value::Null);
+                match settled {
+                    // asCaptain's apply: her hold's pieces taken, said
+                    // shortcut: the naval host's `takeHold` (the pieces out of her live hold) is not run here; the
+                    // count is the service's `took`, else its `n`. Upgrade when the naval host runs online.
+                    Some((true, boarded)) if ok => {
+                        let took = data.get("took").and_then(Value::as_array).map_or(0, Vec::len);
+                        let n = if took > 0 {
+                            took
+                        } else {
+                            data.get("n").and_then(Value::as_f64).unwrap_or(0.0).floor().max(0.0) as usize
+                        };
+                        if n > 0 {
+                            self.said
+                                .push(format!("Your wreck was boarded and her hold plundered: {} taken.", pieces(n)));
+                        } else if boarded {
+                            self.said
+                                .push("Your wreck was boarded, but nothing in her hold was worth the taking.".into());
+                        }
+                    }
+                    // asKiller: boarded, my prizes collected after the wreck
+                    Some((false, true)) if ok => {
+                        self.owed.push(ask("account", "sea-prize-collect", vec!["wreck".into()]))
+                    }
+                    _ => {}
                 }
+            }
+            "sea-bounty-post" | "sea-bounty-collect" | "sea-prize-collect" | "sea-prize-reclaim" => {
+                self.bounty_acted(verb, args, ok, error, reply.get("data").unwrap_or(&Value::Null));
             }
             _ => {}
         }
+    }
+
+    /// src/scenes/seaBountyHost.js `office`: the harbourmaster's tab's Wanted section as last read; None off the realm.
+    /// `purse` is what a post here may be paid from (none known reads any).
+    pub fn wanted(&self, live: bool, purse: Option<f64>) -> Option<Wanted> {
+        if !live {
+            return None;
+        }
+        let b = self.bounty.board.as_ref().and_then(dfo_sea::law::read_sea_board);
+        let n = |f: fn(&dfo_sea::law::SeaBoard) -> i64| b.as_ref().map_or(0, f);
+        Some(Wanted {
+            asking: b.is_none(),
+            busy: self.bounty_busy || self.bounty.reading,
+            purse,
+            rows: (b.iter().flat_map(|b| &b.wanted))
+                .map(|w| WantedRow {
+                    id: w.char.clone(),
+                    name: w.name.clone(),
+                    kills: w.kills,
+                    bounty: w.bounty as f64,
+                })
+                .collect(),
+            posts: dfo_sea::law::SEA_BOUNTY_POSTS.iter().map(|&p| p as f64).collect(),
+            owed: n(|b| b.owed) as f64,
+            refund: n(|b| b.refund) as f64,
+            mine: n(|b| b.mine) as f64,
+            prizes: n(|b| b.prizes),
+            back: n(|b| b.back),
+            line: self.bounty_act.clone().or_else(|| self.bounty.line.clone().map(|l| (l, true))),
+        })
+    }
+
+    /// The Wanted section's presses (the yard window's `Post`, `Collect`, `CollectPrizes`, `Reclaim`): seaBountyHost.js
+    /// `post`, `collect` and `prizesAct`, one at a time. Each act of gold or of the prizes is asked of the service.
+    pub fn yard_press(&mut self, now: f64, intents: &[dfo_intent::Intent], feed: &SeaFeed, out: &mut Out) {
+        for a in intents.iter().filter_map(|i| match i {
+            dfo_intent::Intent::Ui(a) if a.screen == "yard" => Some(a),
+            _ => None,
+        }) {
+            // etherHost.js buyChart: the freeport the ship lies at (navalPortHere: a port isle within sight of her)
+            if a.verb == "BuyChart" {
+                let port = feed.pixel.and_then(|p| {
+                    let near = dfo_terrain::ether::isles_near(p.0, p.1, 3.0);
+                    near.into_iter().find(|(_, i)| i.kind == dfo_terrain::ether::Kind::Port)
+                });
+                if let Some((_, i)) = port {
+                    out.intents.push(ask("ether", "buyChart", vec![i.px.to_string(), i.py.to_string()]));
+                }
+                continue;
+            }
+            if !feed.live || self.bounty_busy {
+                continue;
+            }
+            let arg = |k: &str| a.args.iter().find_map(|x| x.strip_prefix(k)?.strip_prefix('='));
+            let (verb, args) = match a.verb.as_str() {
+                "Post" => {
+                    let (Some(id), Some(name)) = (arg("id"), arg("name")) else { continue };
+                    let Some(gold) = arg("gold").and_then(|g| g.parse::<f64>().ok()) else { continue };
+                    if feed.purse.is_some_and(|p| p < gold) {
+                        // never asked: the purse and the bank would be held below nothing
+                        let g = dfo_economy::market::gold_text(gold.round());
+                        self.bounty_act = Some((format!("You do not have {g} to post."), true));
+                        continue;
+                    }
+                    // CLIENT-DECIDES: only the post's request id (`ridOf`); one asked twice is one post
+                    self.posts += 1;
+                    // the wall clock, not the host's, so a restarted client never repeats an earlier session's id
+                    let wall =
+                        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+                    let rid = format!("sb{wall:x}{:04x}", self.posts);
+                    ("sea-bounty-post", vec![id.to_owned(), gold.to_string(), rid, name.to_owned()])
+                }
+                "Collect" => ("sea-bounty-collect", vec![]),
+                "CollectPrizes" => ("sea-prize-collect", vec![]),
+                "Reclaim" => ("sea-prize-reclaim", vec![]),
+                _ => continue,
+            };
+            let mut args = args;
+            args.push(format!("region={}", feed.region.unwrap_or(0)));
+            self.bounty_busy = true;
+            out.intents.push(ask("account", verb, args));
+        }
+    }
+
+    /// The board's act answered (seaBountyHost.js `act` and `prizesAct`): its line said, the board read again. A
+    /// killer's own prize collect (`wreck`) says its line mid-screen instead.
+    fn bounty_acted(&mut self, verb: &str, args: &[String], ok: bool, error: &str, d: &Value) {
+        let own = args.first().is_some_and(|a| a == "wreck");
+        let gold = |k: &str| dfo_economy::market::gold_text(d.get(k).and_then(Value::as_f64).unwrap_or(0.0).round());
+        let items = d.get("items").and_then(Value::as_array).map_or(0, Vec::len);
+        let line = if !ok {
+            Some(dfo_net::account::account_refusal_text(error).to_owned())
+        } else {
+            match verb {
+                "sea-bounty-post" if d.get("repeat").is_some_and(|r| r.as_bool() == Some(true)) => {
+                    Some("That bounty was already posted.".into())
+                }
+                "sea-bounty-post" => {
+                    let n = args.get(1).and_then(|g| g.parse::<f64>().ok()).unwrap_or(0.0);
+                    let name = args.get(3).map_or("", String::as_str);
+                    let posted = dfo_economy::market::gold_text(n.round());
+                    Some(format!("You post {posted} on {name}'s head. The bounty stands at {}.", gold("bounty")))
+                }
+                "sea-bounty-collect" if d.get("gold").and_then(Value::as_f64).unwrap_or(0.0) > 0.0 => {
+                    Some(format!("You collect {} in bounties. It is in your account here.", gold("gold")))
+                }
+                "sea-bounty-collect" => Some("Nothing is owed you.".into()),
+                "sea-prize-collect" if items > 0 => {
+                    Some(format!("Plunder from a wreck's hold is in your pack: {}.", pieces(items)))
+                }
+                "sea-prize-reclaim" if items > 0 => {
+                    Some(format!("Goods your killer never collected are back in your pack: {}.", pieces(items)))
+                }
+                _ => None,
+            }
+        };
+        if own {
+            self.said.extend(line.filter(|_| ok));
+            return;
+        }
+        if let Some(l) = line {
+            self.bounty_act = Some((l, !ok));
+        }
+        self.bounty_busy = false;
+        self.bounty.next_at = f64::NEG_INFINITY;
     }
 
     /// A press in the shipmaster's window (createShipyardHost `act`): every act of gold or a ship goes to the server.
@@ -609,6 +790,118 @@ mod tests {
         let mut out = Out::default();
         h.step(20.0, &feed, &mut out);
         assert!(out.intents.is_empty(), "both boards wait their time");
+    }
+
+    #[test]
+    fn the_wanted_section_posts_and_collects_one_act_at_a_time_and_says_each_answer() {
+        use serde_json::json;
+        let press = |verb: &str, args: &[&str]| {
+            dfo_intent::Intent::Ui(dfo_intent::UiAsk {
+                screen: "yard".into(),
+                verb: verb.into(),
+                args: args.iter().map(|a| a.to_string()).collect(),
+            })
+        };
+        let mut h = SeaHosts::default();
+        assert!(h.wanted(false, None).is_none(), "offline: no section");
+        assert!(h.wanted(true, None).expect("a section").asking);
+        let board = json!({ "ok": true, "data": { "wanted": [{ "char": "k9", "name": "Vess", "kills": 2, "bounty": 900 }], "owed": 50, "prizes": 1 } });
+        h.heard(0.0, "sea-bounty", &[], &board);
+        let w = h.wanted(true, Some(600.0)).expect("a section");
+        assert!(!w.asking && !w.busy);
+        assert_eq!((w.rows[0].id.as_str(), w.rows[0].bounty, w.owed, w.prizes), ("k9", 900.0, 50.0, 1));
+        assert_eq!(w.posts, vec![500.0, 2000.0, 10_000.0]);
+        let feed = SeaFeed { live: true, purse: Some(600.0), region: Some(17), ..SeaFeed::default() };
+        let mut out = Out::default();
+        h.yard_press(5.0, &[press("Post", &["id=k9", "name=Vess", "gold=2000"])], &feed, &mut out);
+        assert!(out.intents.is_empty(), "a post the purse cannot pay is never asked");
+        assert_eq!(h.wanted(true, None).unwrap().line, Some(("You do not have 2,000 gold to post.".into(), true)));
+        h.yard_press(
+            5.0,
+            &[press("Post", &["id=k9", "name=Vess", "gold=500"]), press("Collect", &[])],
+            &feed,
+            &mut out,
+        );
+        let [dfo_intent::Intent::Ui(a)] = &out.intents[..] else { panic!("one act at a time: {:?}", out.intents) };
+        assert_eq!(
+            (a.verb.as_str(), &a.args[0], &a.args[1], &a.args[3], &a.args[4]),
+            ("sea-bounty-post", &"k9".to_string(), &"500".to_string(), &"Vess".to_string(), &"region=17".to_string())
+        );
+        assert!(dfo_sea::law::sea_bounty_rid_ok(&a.args[2]), "{}", a.args[2]);
+        assert!(h.wanted(true, None).unwrap().busy);
+        let args = a.args.clone();
+        h.heard(6.0, "sea-bounty-post", &args, &json!({ "ok": true, "data": { "bounty": 1400 } }));
+        let w = h.wanted(true, None).unwrap();
+        assert_eq!(w.line, Some(("You post 500 gold on Vess's head. The bounty stands at 1,400 gold.".into(), false)));
+        assert!(!w.busy);
+        let mut out = Out::default();
+        h.step(7.0, &SeaFeed { office: true, ..feed.clone() }, &mut out);
+        assert_eq!(out.intents.len(), 2, "the board read again after the act (and the season's): {:?}", out.intents);
+        h.heard(8.0, "sea-prize-collect", &[], &json!({ "ok": true, "data": { "items": [{}, {}] } }));
+        assert_eq!(
+            h.wanted(true, None).unwrap().line,
+            Some(("Plunder from a wreck's hold is in your pack: 2 pieces.".into(), false))
+        );
+        h.heard(9.0, "sea-bounty-collect", &[], &json!({ "ok": false, "error": "realm-needed" }));
+        assert_eq!(
+            h.wanted(true, None).unwrap().line,
+            Some((dfo_net::account::account_refusal_text("realm-needed").into(), true))
+        );
+    }
+
+    /// A wreck's receipt as the referee words it (`n1.<claims>.<sig>`), unpadded base64url.
+    fn wreck_rc(f: &str, k: &str, b: u8) -> String {
+        const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        let c = serde_json::json!({ "f": f, "k": k, "c": "r00000000000000000001", "kc": "r00000000000000000002",
+            "r": "0123456789ab", "u": 7, "b": b, "m": "sea:1", "i": 0, "e": 3000 })
+        .to_string();
+        let (bytes, mut s) = (c.as_bytes(), String::new());
+        for ch in bytes.chunks(3) {
+            let n = ch.iter().enumerate().fold(0u32, |n, (i, &v)| n | u32::from(v) << (16 - 8 * i));
+            for i in 0..=ch.len() {
+                s.push(A[(n >> (18 - 6 * i) & 63) as usize] as char);
+            }
+        }
+        format!("n1.{s}.sig")
+    }
+
+    #[test]
+    fn a_wreck_carried_says_her_hold_and_a_boarding_killer_collects_his_prizes() {
+        use serde_json::json;
+        let mut h = SeaHosts::default();
+        let cap = wreck_rc("capt", "kill", 1);
+        let feed = SeaFeed { live: true, me: Some("capt".into()), receipts: vec![json!(cap)], ..SeaFeed::default() };
+        let mut out = Out::default();
+        h.step(0.0, &feed, &mut out);
+        let [dfo_intent::Intent::Ui(a)] = &out.intents[..] else { panic!("{:?}", out.intents) };
+        assert_eq!((a.verb.as_str(), a.args[1].as_str()), ("sea-wreck", "captain"));
+        h.heard(1.0, "sea-wreck", &a.args.clone(), &json!({ "ok": true, "data": { "took": [{}, {}] } }));
+        let mut out = Out::default();
+        h.step(2.0, &SeaFeed { receipts: vec![], ..feed }, &mut out);
+        assert_eq!(out.mid, vec!["Your wreck was boarded and her hold plundered: 2 pieces taken.".to_string()]);
+        assert!(out.intents.is_empty(), "settled: never asked again");
+
+        let mut h = SeaHosts::default();
+        let rc = wreck_rc("capt", "kill", 1);
+        let feed = SeaFeed { live: true, me: Some("kill".into()), receipts: vec![json!(rc)], ..SeaFeed::default() };
+        h.step(0.0, &feed, &mut Out::default());
+        let mut out = Out::default();
+        h.step(SEA_WRECK_SLACK_S * 1000.0, &SeaFeed { receipts: vec![], ..feed.clone() }, &mut out);
+        let [dfo_intent::Intent::Ui(a)] = &out.intents[..] else { panic!("{:?}", out.intents) };
+        assert_eq!(a.args[1], "killer");
+        h.heard(6000.0, "sea-wreck", &a.args.clone(), &json!({ "ok": true, "data": {} }));
+        let mut out = Out::default();
+        h.step(6001.0, &SeaFeed { receipts: vec![], ..feed }, &mut out);
+        let [dfo_intent::Intent::Ui(p)] = &out.intents[..] else { panic!("{:?}", out.intents) };
+        assert_eq!((p.verb.as_str(), p.args.as_slice()), ("sea-prize-collect", &["wreck".to_string()][..]));
+        h.heard(6002.0, "sea-prize-collect", &p.args.clone(), &json!({ "ok": true, "data": { "items": [{}] } }));
+        let mut out = Out::default();
+        h.step(6003.0, &SeaFeed::default(), &mut out);
+        assert_eq!(out.mid, vec!["Plunder from a wreck's hold is in your pack: 1 piece.".to_string()]);
+        assert!(
+            h.wanted(true, None).unwrap().line.is_none(),
+            "the killer's own collect is said mid-screen, not on the board"
+        );
     }
 
     #[test]
