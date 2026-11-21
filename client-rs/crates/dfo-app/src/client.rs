@@ -1210,6 +1210,15 @@ impl Client {
             };
             let legacy = o.book.legacy_rows(&li);
             let rows = rows.with_legacy(legacy);
+            // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)
+            let lm = &mut self.windows.lock_meet;
+            lm.arrive(place.as_ref(), self.arena2.as_deref());
+            if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
+                let (eye, fwd) = (self.cam.eye, self.cam.forward());
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e);
+            }
+            let rows = rows.with_words(std::mem::take(&mut lm.words));
+            // pkg-winrows-locksig end
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
@@ -1230,7 +1239,21 @@ impl Client {
         let rows = &*rows;
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
+        // pkg-winrows-locksig: the lock's ear on the skin's clips, the lock-*.wav clips registered once
+        self.windows.lock_plus = self.skin().is_plus();
+        if !self.windows.lock_meet.clips_loaded {
+            self.windows.lock_meet.clips_loaded = true;
+            if let Ok(mut e) = self.audio.engine.lock() {
+                let dir = crate::hosts::windows::lock_meet::sfx_dir();
+                for (k, pcm, rate) in crate::hosts::windows::lock_meet::lock_clips(&dir) {
+                    e.bank.as_mut().map(|b| b.register(k, pcm, rate));
+                }
+            }
+        }
+        // pkg-winrows-locksig end
         let out = self.windows.step(&f, rows, intents).clone();
+        // pkg-winrows-locksig
+        self.audio.bus.post_all(out.cues.iter().cloned());
         // pkg-winrows-plumb: world.js bandHear's `wildBands.forget(id)` for a chase yielded to a peer.
         // shortcut: wildBands (src/systems/wildBands.js) is not ported, so the yielded ids are drained and dropped; forget them there when it is.
         self.windows.region_chase.yielded.clear();

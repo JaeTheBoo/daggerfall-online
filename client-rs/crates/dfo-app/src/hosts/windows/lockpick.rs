@@ -16,10 +16,7 @@ pub const SCREEN: &str = "lockpick";
 /// src/ui/lockpickWindow.js LOCK_WORDS.gentlePress.
 const GENTLE_PRESS: &str = "Gentle work is on, so the pins are not lifted one by one. Use Auto attempt.";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("lockpick", "src/systems/lockpick/lockpickSounds.js:createLockEar (the pick's sounds: no sound row in WinOut)"),
-    ("lockpick", "src/world/actionSystem.js:lockpicked (the graph's door swung: the world's)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 // pkg-winrows-smallports
 /// src/ui/lockpickWindow.js LOCK_WORDS for a machine answer (lockpickAct.js's keys), `left` the picks after a snap.
@@ -53,6 +50,8 @@ pub struct LockpickDoor {
     last_ms: Option<f64>,
     /// The die's state (xorshift).
     die: u64,
+    // pkg-winrows-locksig: the machine's answers this frame, for the ear (lock_meet.rs createLockEar)
+    pub heard: Vec<String>,
 }
 
 /// The tail's name on the wire.
@@ -65,7 +64,7 @@ fn tail_word(t: &Tail) -> &'static str {
 }
 
 impl LockpickDoor {
-    fn key(&self) -> String {
+    pub fn key(&self) -> String {
         self.host.attempt.as_ref().map(|a| a.key.clone()).unwrap_or_default()
     }
 
@@ -182,6 +181,8 @@ impl LockpickDoor {
             }
         };
         // the window hears the answer (its words and moment), and tells a break or an open back as its `Break`/`Open`
+        // pkg-winrows-locksig
+        self.heard.extend(answer.map(str::to_string));
         if let (Some(d), Some(a)) = (self.door.as_mut(), answer.and_then(answer_of)) {
             d.answer = Some((d.answer.map_or(1, |(n, _)| n + 1), a));
         }
