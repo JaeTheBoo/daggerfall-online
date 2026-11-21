@@ -14,10 +14,10 @@ pub const SCREEN: &str = "marketPieces";
 #[allow(dead_code)]
 pub const UNNAMED_PIECE: &str = "a crafted piece";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)"),
-    ("marketPieces", "src/systems/market/marketHubs.js:createMarketHubs (the hubs a board reaches)"),
-];
+// pkg-winrows-drive: marketPiecesHost.js `marketHubs` (createMarketHubs) is dfo-realm's MarketHubs, held once on
+// vendor::VendorHost::hubs, which the vendor's buy reads as the JS's vendorHost does.
+pub const UNPORTED: &[(&str, &str)] =
+    &[("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)")];
 
 /// Where a piece lies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
