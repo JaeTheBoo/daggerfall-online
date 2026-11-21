@@ -12,9 +12,9 @@ const { swingSoundFor } = await import(`${src}systems/soundClips.js`);
 const { drainBlowEffects } = await import(`${src}systems/blowEffects.js`);
 const { totalWeight } = await import(`${src}systems/inventory.js`);
 const { setValue } = await import(`${src}systems/settings/settings.js`);
-const { rulestCases, mulberry32 } = await import('./cases.mjs');
+const { ruleswCases, mulberry32 } = await import('./cases.mjs');
 
-const { add, write } = rulestCases();
+const { add, write } = ruleswCases();
 const rng = mulberry32(14014);
 const pick = (a) => a[Math.floor(rng() * a.length)];
 const pt = () => [rng() * 20 - 10, rng() * 3, rng() * 20 - 10];

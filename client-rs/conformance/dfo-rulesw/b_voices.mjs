@@ -6,9 +6,9 @@ const src = '../../../src/';
 const H = await import(`${src}scenes/hostCombat.js`);
 const { setValue } = await import(`${src}systems/settings/settings.js`);
 const { RACES } = await import(`${src}systems/races.js`);
-const { rulestCases, mulberry32 } = await import('./cases.mjs');
+const { ruleswCases, mulberry32 } = await import('./cases.mjs');
 
-const { add, write } = rulestCases();
+const { add, write } = ruleswCases();
 const rng = mulberry32(140);
 const pick = (a) => a[Math.floor(rng() * a.length)];
 /** A die that keeps what it gave. */

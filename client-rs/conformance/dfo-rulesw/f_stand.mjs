@@ -13,9 +13,9 @@ const { CHAMPION_TRAITS } = await import(`${src}systems/champions.js`);
 const { MOBILE_TEAMS } = await import(`${src}characters/enemy/enemyTargets.js`);
 const { ADAPTATIONS, WEAKNESSES } = await import(`${src}systems/revenant/revenantFeud.js`);
 const { WOUNDS } = await import(`${src}systems/revenant/revenantUnquiet.js`);
-const { rulestCases, mulberry32 } = await import('./cases.mjs');
+const { ruleswCases, mulberry32 } = await import('./cases.mjs');
 
-const { add, write } = rulestCases();
+const { add, write } = ruleswCases();
 const rng = mulberry32(15151);
 const pick = (a) => a[Math.floor(rng() * a.length)];
 const some = (a, p = 0.3) => a.filter(() => rng() < p);

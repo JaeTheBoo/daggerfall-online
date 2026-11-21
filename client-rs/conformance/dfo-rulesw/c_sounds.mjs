@@ -8,9 +8,9 @@ const H = await import(`${src}scenes/hostCombat.js`);
 const { EnemySoundSource } = await import(`${src}characters/enemy/enemySounds.js`);
 const { setPref } = await import(`${src}systems/uiPrefs.js`);
 const { monsterVolume, companionVolume } = await import(`${src}systems/monsterVolume.js`);
-const { rulestCases, mulberry32 } = await import('./cases.mjs');
+const { ruleswCases, mulberry32 } = await import('./cases.mjs');
 
-const { add, write } = rulestCases();
+const { add, write } = ruleswCases();
 const rng = mulberry32(1400);
 const pick = (a) => a[Math.floor(rng() * a.length)];
 const pt = () => [rng() * 30 - 15, rng() * 4, rng() * 30 - 15];

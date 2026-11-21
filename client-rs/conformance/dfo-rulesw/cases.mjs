@@ -11,7 +11,7 @@ const tag = (_k, v) =>
   typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)) ? `#num:${Object.is(v, -0) ? '-0' : String(v)}` : v;
 
 /** A case list: `add(name, args, answer)`, then `write(file)`. */
-export function rulestCases() {
+export function ruleswCases() {
   const cases = [];
   return {
     add: (name, args, answer) => cases.push([name, args, answer === undefined ? null : answer]),

@@ -8,9 +8,9 @@ const H = await import(`${src}scenes/hostCombat.js`);
 const { setFeudGate, setFeudWeakTest } = await import(`${src}systems/feudLedger.js`);
 const { weaponSkillUsed } = await import(`${src}characters/weapons.js`);
 const { getItemHands, ITEM_HANDS } = await import(`${src}characters/equipTable.js`);
-const { rulestCases, mulberry32 } = await import('./cases.mjs');
+const { ruleswCases, mulberry32 } = await import('./cases.mjs');
 
-const { add, write } = rulestCases();
+const { add, write } = ruleswCases();
 const rng = mulberry32(14141);
 const pick = (a) => a[Math.floor(rng() * a.length)];
 const pt = () => [rng() * 20 - 10, rng() * 3, rng() * 20 - 10];

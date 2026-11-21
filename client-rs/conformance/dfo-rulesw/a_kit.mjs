@@ -5,9 +5,9 @@
 const src = '../../../src/';
 const H = await import(`${src}scenes/hostCombat.js`);
 const { SKILLS } = await import(`${src}systems/skills.js`);
-const { rulestCases, mulberry32 } = await import('./cases.mjs');
+const { ruleswCases, mulberry32 } = await import('./cases.mjs');
 
-const { add, write } = rulestCases();
+const { add, write } = ruleswCases();
 const rng = mulberry32(14);
 const pick = (a) => a[Math.floor(rng() * a.length)];
 const uses = () => Object.fromEntries(Array.from({ length: 35 }, (_, i) => [i, 0]));
