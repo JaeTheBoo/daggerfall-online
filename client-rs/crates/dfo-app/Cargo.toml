@@ -103,6 +103,8 @@ dfo-tail = { path = "../dfo-tail" }
 dfo-economy = { path = "../dfo-economy" }
 # pkg-winrows-rulesp: the window rows' flag-backs, second batch (legacy, town book, mentor, traits, warden, starts)
 dfo-rulesp = { path = "../dfo-rulesp" }
+# pkg-winrows-rulesx: the window rows' rules, third batch (room size, anchor landing, harbour towns, timers source)
+dfo-rulesx = { path = "../dfo-rulesx" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
