@@ -264,6 +264,9 @@ pub struct Skill {
     pub value: i32,
     /// The sheet's page: 1 primary, 2 major, 3 minor, 4 miscellaneous.
     pub page: u8,
+    /// The skill is one of the character's mastered skills (masterSkills.js isMasteredSkill).
+    #[serde(default)]
+    pub mastered: bool,
 }
 
 /// One spell in the player's spellbook.
@@ -304,11 +307,18 @@ pub struct Player {
     /// The carried weight and the most the player can carry, kg.
     pub encumbrance: (i32, i32),
     pub skills: Vec<Skill>,
+    /// The skill pages' Master Skills row (charsheet.js SOFTCAP3/4), pages 1..4 in order: the row's words and the rows
+    /// its OK box says when M is pressed. Empty where the world does not say.
+    #[serde(default)]
+    pub master_rows: Vec<(String, Vec<String>)>,
     pub items: Vec<Item>,
     /// The active quests' journal entries, each a list of lines.
     pub quests: Vec<Vec<String>>,
     /// The notebook's entries.
     pub notes: Vec<Vec<String>>,
+    /// The finished quests' entries (the notebook's `finishedQuestEntries`).
+    #[serde(default)]
+    pub finished: Vec<Vec<String>>,
     pub spells: Vec<Spell>,
     /// The conversation the server has open, if any.
     pub talk: Option<Talk>,

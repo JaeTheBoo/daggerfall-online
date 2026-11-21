@@ -359,6 +359,22 @@ fn local_play() {
         r.frame();
     }
     let shot = r.shot("tavern_open");
+    // the Room press: the realm act rentRoom through the home for the room the player stands in (DFO_CHAR_HOME=1);
+    // with no home the realm's line is said instead
+    let said_before = r.online().driver.said.len();
+    let seat = r.online().driver.room.clone();
+    r.c.input.push(crate::panels::ask_named("tavern", "room", Vec::new()));
+    let home = r.online().driver.home_on;
+    let rented = met
+        && r.until(10, |r| {
+            let d = &r.online().driver;
+            match home {
+                true => d.acts_sent.contains(&"rentRoom") && d.acts_asked.is_empty(),
+                false => d.said.len() > said_before,
+            }
+        });
+    let rent_said: Vec<String> = r.online().driver.said.iter().skip(said_before).cloned().collect();
+    all &= r.step("tavern_room", rented, json!({"room": seat, "home": home, "said": rent_said}));
     r.c.input.push(crate::panels::ask_named("tavern", "exit", Vec::new()));
     let gone = met && r.until(5, |r| door(r).is_none());
     all &= r.step(
@@ -909,13 +925,11 @@ fn gather(r: &mut Run, n: &Node, gentle: bool, strike: bool) -> bool {
     asked
 }
 
-/// The level-up through the character's home, end to end on the local servers: the leveler's account signs in, its
-/// pick boots through the home (`DFO_CHAR_HOME`'s switch), the rollout offers the owed level, five points go on
-/// Strength, and Ascend's `do` frame is answered by the home's `did`, which closes the window at the next level.
-/// Headless: the online world alone, no GPU and no ARENA2.
+/// pkg-screens: a spellbook's new name asked of the character's home (spellbookWindow.js renameButton's spellEdit act):
+/// the `do` frame goes and the home's `did` writes the book back.
 #[test]
-fn local_level_up() {
-    use dfo_intent::{LevelAsk, WorldSource};
+fn local_spell_rename() {
+    use dfo_intent::{UiAsk, WorldSource};
     let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
         return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
     };
@@ -957,6 +971,70 @@ fn local_level_up() {
     }
     assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
     front.lock().key(Key::Enter);
+    let ok = until(&mut w, &[], 30, &|w| w.player().is_some_and(|p| !p.spells.is_empty()));
+    assert!(ok, "the home never handed over a save with a spellbook: {:?}", front.lock().note);
+    let ask = UiAsk { screen: "spellbook".into(), verb: "rename".into(), args: vec!["0".into(), "Local Bolt".into()] };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    let frame = r#""k":"spellEdit","a":{"m":"Local Bolt","x":0}"#;
+    let went = sent.lock().unwrap().iter().any(|t| t.contains(r#""t":"do""#) && t.contains("spellEdit"));
+    assert!(went, "the do frame went ({frame})");
+    let ok = until(&mut w, &[], 20, &|w| w.player().is_some_and(|p| p.spells[0].name == "Local Bolt"));
+    let said = w.driver.said.clone();
+    assert!(ok, "the home's did never wrote the new name: {said:?}");
+    eprintln!("local spell rename: done, said {said:?}");
+}
+
+/// The level-up through the character's home, end to end on the local servers: the leveler's account signs in, its
+/// pick boots through the home (`DFO_CHAR_HOME`'s switch), the rollout offers the owed level, five points go on
+/// Strength, and Ascend's `do` frame is answered by the home's `did`, which closes the window at the next level.
+/// Headless: the online world alone, no GPU and no ARENA2.
+#[test]
+fn local_level_up() {
+    use dfo_intent::{LevelAsk, WorldSource};
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let lv = &servers["leveler"];
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let boot = |cfg: Config, front: &Front| {
+        let mut driver = Driver::new(cfg, front.clone()).unwrap();
+        driver.home_on = true;
+        OnlineWorld::new(driver)
+    };
+    let mut w = boot(cfg, &front);
+    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(lv["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(lv["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
     let ok = until(&mut w, &[], 30, &|w| w.player().is_some_and(|p| p.level_up.is_some()));
     let note = front.lock().note.clone();
     assert!(ok, "the home never handed over a save that owes a level: {note:?} {:?}", w.player().map(|p| p.level));
@@ -974,5 +1052,85 @@ fn local_level_up() {
     assert!(ok, "the home's did never took the level: {said:?}");
     // the window closes, or offers the next level owed with a fresh pool (levelUpAct's checkForLevelUp)
     assert!(w.player().unwrap().level_up.as_ref().is_none_or(|l| l.pool == 5), "the rollout moved on");
+    // a checkpoint through the home (realmHome.js drain): a page field set, sent, kept (`ckd`); then a second boot's
+    // ready hands back the save with it, so the home holds what the page checkpointed
+    let landed = w.driver.home_landed();
+    let e = w.driver.entity_mut().unwrap();
+    let x = e["position"]["mapPixel"]["x"].as_i64().unwrap() + 1;
+    e["position"]["mapPixel"]["x"] = json!(x);
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(sent
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|t| t.starts_with(r#"{"t":"ck","n":"#) && t.contains(&format!(r#"\"mapPixel\":{{\"x\":{x},"#))));
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "the home never kept the checkpoint");
+    // the window hosts' rows: the tracker's lease names the home, and a kept checkpoint told its locks (none here)
+    assert!(
+        w.world.roll_lease.as_deref().is_some_and(|l| l.starts_with("home.")),
+        "roll lease: {:?}",
+        w.world.roll_lease
+    );
+    assert_eq!(w.world.pieces_locked, Some(vec![]), "a landed checkpoint names its locks");
+    assert!(w.world.sign_in_line.is_none(), "let in: out of the line");
+    // comeBack: the socket drops, the session says hello again on a new token and goes on; a checkpoint lands after
+    w.driver.drop_home_socket();
+    assert!(until(&mut w, &[], 10, &|w| w.driver.home_away()), "the drop was never heard");
+    assert!(until(&mut w, &[], 30, &|w| !w.driver.home_away()), "the home never came back: {:?}", w.driver.said);
+    let landed = w.driver.home_landed();
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "no checkpoint landed after the return");
+    println!("local come back: the home took the hello again");
+    // a money act through the home (realmActs.js doAct): the spec reset, its gold the home's change
+    let ask = dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: "specReset".into(),
+        args: vec![r#"{"family":"arcane"}"#.into()],
+    };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    assert_eq!(w.driver.act_waiting(), Some("specReset"), "the act went: {:?}", w.driver.said);
+    assert!(sent.lock().unwrap().iter().any(|t| t.contains(r#""k":"specReset","a":{"family":"arcane","i":""#)));
+    let ok = until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none());
+    let e = w.driver.entity_mut().unwrap().clone();
+    assert!(
+        ok && e["arcanePath"].as_str().is_none() && e["goldPieces"].as_f64() == Some(0.0),
+        "the reset: {:?} {}",
+        w.driver.said,
+        e["goldPieces"]
+    );
+    println!("local spec reset: the path gone, its gold the home's change");
+    w.driver.leave_home();
+    w.tick(1.0 / 60.0, &[]);
+    std::thread::sleep(Duration::from_millis(500));
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let front = Front::default();
+    let mut again = boot(cfg, &front);
+    {
+        let mut f = front.lock();
+        f.text(lv["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(lv["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut again, &[], 30, &|_| front.lock().stage == Stage::Pick), "the second sign-in");
+    front.lock().key(Key::Enter);
+    let held = until(&mut again, &[], 30, &|w| {
+        w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
+    });
+    let (stage, note) = {
+        let f = front.lock();
+        (f.stage.clone(), f.note.clone())
+    };
+    let pos = again.driver.entity_mut().map(|e| e["position"].clone());
+    assert!(held, "the second boot's save lacks the checkpoint: {stage:?} {note:?} {pos:?} want x {x}");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
 }

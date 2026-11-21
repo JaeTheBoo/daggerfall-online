@@ -15,6 +15,7 @@ use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSou
 use dfo_items::Item;
 use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
+use serde_json::Value;
 
 /// A world source fed by the sessions.
 #[derive(Debug, Default)]
@@ -30,11 +31,33 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    /// The roll tracker's lease (npcRollTracker.js): `home.<mark>` on a home, the join's lease otherwise.
+    pub roll_lease: Option<String>,
+    /// The character's standing the tracker reads: the save's `factionRep`.
+    pub roll_values: Option<Value>,
+    /// The save's `guildMemberships`, for the tracker.
+    pub roll_members: Option<Value>,
+    /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
+    pub sign_in_line: Option<Option<i64>>,
+    /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
+    pub pieces_locked: Option<Vec<String>>,
+    /// The trade hold a checkpoint told (realmSaves.js:onTradeHeld), and its `tradeHeldWhy`.
+    pub trade_held: Option<String>,
+    pub trade_held_why: Option<Value>,
     /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
     marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The post box's last answer (`/v1/post/box`, src/net/serverPost.js look) and how many were heard.
+    pub post_box: Option<serde_json::Value>,
+    pub post_heard: u64,
+    /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
+    pub post_read: Vec<serde_json::Value>,
+    /// The season window's boards (src/scenes/seasonBookHost.js): each row's `{ state, data }`, by row id.
+    pub season_boards: serde_json::Map<String, serde_json::Value>,
+    /// The wall instant the boards were last asked (asked at a window's opening, no oftener than a minute).
+    season_asked: Option<f64>,
     /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
     pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
@@ -337,6 +360,10 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        if ask.screen == "pause" && ask.verb == "Season" && ask.args.first().map(String::as_str) == Some("Open") {
+            self.ask_season_boards();
+            return UiRoute::Window;
+        }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
         if let UiRoute::Account(a) = &route {
@@ -367,6 +394,85 @@ impl NetWorld {
         asks
     }
 
+    /// seasonBookHost.js read({ opening }): the boards asked as the window opens, at most once a minute, and only for
+    /// someone signed in; each row reads "asking" until its answer lands.
+    fn ask_season_boards(&mut self) {
+        const FRESH_MS: f64 = 60_000.0;
+        if !self.signed_in || self.season_asked.is_some_and(|t| self.wall - t < FRESH_MS) {
+            return;
+        }
+        self.season_asked = Some(self.wall);
+        let ar = crate::account_routes::account_arena_board;
+        let asks = [
+            ("arena", ar()),
+            ("spire", crate::account_routes::account_eg_board()),
+            ("iliac", crate::account_routes::account_iliac_board()),
+            ("gambit", crate::account_routes::account_gambit_board()),
+        ];
+        for (row, a) in asks {
+            if let Ok(a) = a {
+                self.season_boards.insert(row.into(), serde_json::json!({ "state": "asking" }));
+                self.trade.asks.push(a);
+            }
+        }
+    }
+
+    /// A season board's answer kept under its row; an `/v1/eg/board` answer is the breach's too, so it is not taken.
+    fn heard_season(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let row = match path {
+            "/v1/arena/board" => "arena",
+            "/v1/eg/board" => "spire",
+            "/v1/iliac/board" => "iliac",
+            "/v1/gambit/board" => "gambit",
+            _ => return false,
+        };
+        if !self.season_boards.contains_key(row) {
+            return false;
+        }
+        let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
+        let state = if ok { "ok" } else { "failed" };
+        let data = answer.get("data").cloned().unwrap_or(serde_json::Value::Null);
+        self.season_boards.insert(row.into(), serde_json::json!({ "state": state, "data": data }));
+        row != "spire"
+    }
+
+    /// src/net/serverPost.js: the box's look and a piece's read, kept for the post window; the route's books learn the
+    /// heads (a gift still waiting is never thrown) and the pieces read (opened once a sitting).
+    fn heard_post(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let data = answer.get("data").unwrap_or(answer);
+        match path {
+            "/v1/post/box" => {
+                let e = &mut self.books.enh;
+                e.post_looking = false;
+                let heads = data.get("post").and_then(|p| p.as_array()).map(Vec::as_slice).unwrap_or(&[]);
+                e.post = heads
+                    .iter()
+                    .filter_map(|h| {
+                        Some(ui::enh::PostHead {
+                            id: h.get("id")?.as_str()?.to_string(),
+                            item: h.get("item").is_some_and(|i| !i.is_null()),
+                            claimed: h.get("claimed") == Some(&serde_json::Value::Bool(true)),
+                        })
+                    })
+                    .collect();
+                self.post_box = Some(answer.clone());
+                self.post_heard += 1;
+                true
+            }
+            "/v1/post/read" => {
+                if let Some(p) = data.get("post").filter(|p| p.get("id").is_some()) {
+                    let id = p.get("id").cloned();
+                    self.books.enh.post_opened.extend(id.as_ref().and_then(|i| i.as_str()).map(str::to_string));
+                    self.post_read.retain(|q| q.get("id") != id.as_ref());
+                    self.post_read.push(p.clone());
+                    self.post_heard += 1;
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
@@ -375,7 +481,10 @@ impl NetWorld {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         self.open.heard_account(ask.route, answer); // pkg-panels-open
-                                                    // pkg-worldhosts
+        if self.heard_post(&ask.path, answer) || self.heard_season(&ask.path, answer) {
+            return true;
+        }
+        // pkg-worldhosts
         if self.seats.heard(ask, answer, self.wall) {
             return true;
         }
@@ -915,7 +1024,8 @@ mod tests {
         w.signed_in = true;
         w.tick_sky(10_000.0);
         w.heard_relay(&relay::Event::Feature { on: "onStaffMessage", args: vec![json!("m1")] });
-        let asks = w.take_account_asks();
+        // the seats list is also asked on a signed-in tick; this test reads only the staff ask
+        let asks: Vec<_> = w.take_account_asks().into_iter().filter(|a| a.path != "/v1/seats/list").collect();
         assert!(matches!(asks.as_slice(), [a] if a.path == "/v1/safety/staff-messages"), "asked with no press");
         let answer = json!({"ok": true, "data": {"messages": [{"id": "m1", "from": "Asynian", "text": "Hi"}]}});
         assert!(w.heard_account(&asks[0], &answer));

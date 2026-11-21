@@ -472,6 +472,11 @@ impl Client {
         self.cam.eye = std::array::from_fn(|i| prev[i] + (now[i] - prev[i]) * a);
         self.cam.yaw = self.input.yaw;
         self.cam.pitch = self.input.pitch;
+        // pkg-screens: the death's eye (world.js `cam.pos[1] -= overlay.drop`, deathScreen.js tiltView)
+        if let Some((drop, pitch)) = self.mounted.death_eye(self.cam.pitch) {
+            self.cam.eye[1] -= drop; // pkg-screens
+            self.cam.pitch = pitch; // pkg-screens
+        } // pkg-screens
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -1128,8 +1133,20 @@ impl Client {
         // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
         {
             let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            self.mounted.online = self.front.is_some(); // pkg-screens: the death holds and rises online
+            self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
+            self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            self.panels.death = self.mounted.death_data(); // pkg-screens
+                                                           // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
+            if self.mounted.wants_shot() {
+                let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
+                let roll = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0.0, |d| d.subsec_nanos() as f64 / 1e9);
+                self.mounted.offer_shot(shots.then(|| self.shots.gallery.loading_shot(roll)).flatten());
+            }
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }
@@ -1510,6 +1527,11 @@ impl Client {
         if std::mem::take(&mut self.screens.save_row) && self.panels.feed.save.is_some() {
             self.screens.hand_over();
             self.panels.open(crate::panels::PanelId::Save, skin, player);
+        }
+        // startWindow.js New Game: character creation, where the world fed the chargen panel.
+        if std::mem::take(&mut self.screens.chargen_row) && self.panels.feed.chargen.is_some() {
+            self.screens.hand_over();
+            self.panels.open(crate::panels::PanelId::Chargen, skin, player);
         }
         if std::mem::take(&mut self.screens.overhauls) {
             self.panels.open(crate::panels::PanelId::Overhauls, skin, player);

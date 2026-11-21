@@ -550,7 +550,7 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let mut intents = self.counter.answer(&mut self.world, intents);
+        let mut intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {
@@ -581,6 +581,7 @@ impl WorldSource for OnlineWorld {
 
     fn drain_events(&mut self) -> Vec<Event> {
         let mut said: Vec<Event> = self.driver.said.drain(..).map(Event::Notice).collect();
+        said.extend(self.driver.books_opened.drain(..).map(Event::Book));
         said.extend(self.world.drain_events());
         said
     }

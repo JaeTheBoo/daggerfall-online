@@ -292,11 +292,18 @@ fn shop_ask(i: &ShopIntent) -> Option<ShopAsk> {
     })
 }
 
+/// The door the world opens the travel map at for a teleport (world.js openTeleportMap, portalStoneHost.js).
+pub const TELEPORT_MAP_DOOR: &str = "teleportmap";
+
 /// The screen the world has open, the most pressing first: a question, a trade, a talk, the rollout, a shop popup,
 /// the traders page.
 fn world_screen(p: &Player) -> Option<Screen> {
     if p.prompt.is_some() {
         return Some(Screen::Prompt);
+    }
+    // the guild's teleport service and a portal stone open the travel map armed (world.js openTeleportMap)
+    if p.door.as_deref() == Some(TELEPORT_MAP_DOOR) {
+        return Some(Screen::Travel);
     }
     if p.trade.is_some() {
         return Some(Screen::Trade);
@@ -431,6 +438,8 @@ enum Ask {
     /// The travel map's find field (travelMapWindow.js:_openFindBox).
     TravelFind,
     /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
+    /// The teleport popup over the armed map's pick (teleportPopUp.js), its destination.
+    Teleport(String),
     /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
@@ -482,6 +491,9 @@ enum Act {
 /// The screen states the player sees through, and the window up, if any.
 pub struct Screens {
     open: Option<(Screen, Window)>,
+    /// travelMapWindow.js `teleportationTravel`: the map open now was armed for a teleport (activateTeleportationTravel),
+    /// one visit only.
+    teleport_arm: bool,
     pub art: Option<ScreenArt>,
     /// The player's settings and bindings, kept on this computer.
     pub store: Store,
@@ -495,6 +507,8 @@ pub struct Screens {
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
     pub save_row: bool, // pkg-panels-open
+    /// The start menu's New Game asked for character creation (startWindow.js newGame: chargen follows).
+    pub chargen_row: bool,
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -783,15 +797,24 @@ impl CharSheetState for Shows<'_> {
     }
     fn skills(&self, page: usize) -> Vec<SkillRow> {
         let rows = self.ctx.player.skills.iter().filter(|s| s.page as usize == page);
-        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: false })
+        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: s.mastered })
             .collect()
     }
-    // shortcut: no hand-to-hand damage line, master skills or rollout; the seam carries none yet.
-    fn hand_to_hand(&self, _page: usize) -> Option<String> {
-        None
+    // shortcut: no rollout on the sheet (the level-up window owns it); online Master Skills is always on, so its row
+    // is the OK box, never the offline switch.
+    /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
+    /// CalculateHandToHandMin/MaxDamage of the live value).
+    fn hand_to_hand(&self, page: usize) -> Option<String> {
+        use dfo_combat::damage::stock::{hand_to_hand_max_damage, hand_to_hand_min_damage};
+        let name = dfo_sheet::skills::SKILL_NAMES_EN
+            [dfo_sheet::skills::SKILL_KEYS.iter().position(|k| *k == "HandToHand").unwrap_or(0)];
+        let s = self.ctx.player.skills.iter().find(|s| s.page as usize == page && s.name == name)?;
+        let v = f64::from(s.value);
+        Some(format!("{name} dmg: {}-{}", hand_to_hand_min_damage(v), hand_to_hand_max_damage(v)))
     }
-    fn skill_footer(&self, _page: usize) -> Vec<(char, String)> {
-        Vec::new()
+    fn skill_footer(&self, page: usize) -> Vec<(char, String)> {
+        let row = page.checked_sub(1).and_then(|i| self.ctx.player.master_rows.get(i));
+        row.map(|(w, _)| vec![('M', w.clone())]).unwrap_or_default()
     }
     fn rollout(&self) -> Option<Rollout> {
         None
@@ -836,7 +859,10 @@ impl JournalState for Shows<'_> {
         let entries = match mode {
             JournalMode::ActiveQuests => &self.ctx.player.quests,
             JournalMode::Notebook => &self.ctx.player.notes,
-            JournalMode::FinishedQuests | JournalMode::Messages => return Vec::new(),
+            JournalMode::FinishedQuests => &self.ctx.player.finished,
+            // notebook.js: the messages are the unsaved ring (`messages`, never in the save), empty after a load;
+            // shortcut: online the quest machine's messages do not reach the ring yet.
+            JournalMode::Messages => return Vec::new(),
         };
         let token = |l: &String| JournalToken { kind: TokenKind::Text, text: l.clone() };
         entries.iter().map(|e| e.iter().map(token).collect()).collect()
@@ -853,6 +879,7 @@ impl Screens {
     pub fn new(art: Option<ScreenArt>, config: Option<&std::path::Path>) -> Screens {
         Screens {
             open: None,
+            teleport_arm: false,
             art,
             store: Store::open(config),
             bindings: Bindings::open(config),
@@ -861,6 +888,7 @@ impl Screens {
             cues: crate::sound::CueBus::default(),
             overhauls: false,
             save_row: false, // pkg-panels-open
+            chargen_row: false,
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -929,6 +957,7 @@ impl Screens {
                 Ok(w) => {
                     // pkg-screens: travelMapWindow.js:checkLocationDiscovered, online the save's discovery set.
                     w.known = p.discovered.clone().map(|v| v.into_iter().collect());
+                    self.teleport_arm = p.door.as_deref() == Some(TELEPORT_MAP_DOOR);
                     Window::Travel(TravelMap::new(Filters::default()))
                 }
                 Err(e) => {
@@ -1100,6 +1129,8 @@ impl Screens {
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
+            // teleportPopUp.js Yes: the teleport asked of the world under the popup's name, as panes.rs's popup asks it
+            (Ask::Teleport(name), _) if yes => self.intents.push(ui_ask("teleport", "Teleport", vec![name])),
             // spellbookWindow.js:_rename: a non-empty answer only.
             (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
                 self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
@@ -1364,7 +1395,16 @@ impl Screens {
             Window::Menu(m) => match ev {
                 Ev::Click { at: Some((x, y)), right: false } => match m.click(x, y) {
                     Some(StartAction::Exit) => Act::Quit,
-                    Some(StartAction::Load | StartAction::NewGame) => Act::Close,
+                    // startWindow.js / menu.js: Load opens the slot window, New Game hands on to chargen; the client opens
+                    // either panel where it is fed, and the menu stays up where it is not.
+                    Some(StartAction::Load) => {
+                        self.save_row = true;
+                        Act::None
+                    }
+                    Some(StartAction::NewGame) => {
+                        self.chargen_row = true;
+                        Act::None
+                    }
                     None => Act::None,
                 },
                 _ => Act::None,
@@ -1456,6 +1496,11 @@ impl Screens {
                     SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
                     SheetIntent::History => Act::Open(Screen::History),
                     // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
+                    // charsheet.js _masterSkillsPrompt online: the OK box with the group's count or the rule
+                    SheetIntent::SkillFooter('M') if sheet.page > 0 => match p.master_rows.get(sheet.page - 1) {
+                        Some((_, rows)) => Act::Ask(Ask::Note, rows.clone(), BoxKind::Click),
+                        None => Act::Send(ui_ask("sheet", "skillFooter", vec!["M".into()])),
+                    },
                     SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
                     // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
                     SheetIntent::RolloutSelect(_) | SheetIntent::RolloutPlus | SheetIntent::RolloutMinus => Act::None,
@@ -1471,6 +1516,18 @@ impl Screens {
                 };
                 match a {
                     TravelIntent::Close => Act::Close,
+                    // travelMapWindow.js:_pick under `teleportationTravel`: the teleport popup, no journey
+                    // shortcut: the popup is the yes/no message box over its words, not TELE00I0's art; upgrade by
+                    // mounting dfo_ui_panes' TeleportPopUp here.
+                    TravelIntent::Travel { region, map_index } if self.teleport_arm => {
+                        match world.name_of(region, map_index) {
+                            Some(name) => {
+                                let rows = vec![format!("Teleport to {name}?")];
+                                Act::Ask(Ask::Teleport(name), rows, BoxKind::YesNo)
+                            }
+                            None => Act::None,
+                        }
+                    }
                     TravelIntent::Travel { region, map_index } => match world.pixel_of(region, map_index) {
                         Some((px, py)) => Act::SendClose(Intent::Travel { px, py }),
                         None => Act::Close,
@@ -2177,7 +2234,7 @@ mod tests {
         let item = |id, tab, worn| Item { id, name: format!("item {id}"), tab, stack: 1, worn, ..Item::default() };
         Player {
             items: vec![item(1, 0, None), item(2, 1, None), item(3, 0, None), item(4, 1, Some(4))],
-            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4 }],
+            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4, mastered: false }],
             ..Player::default()
         }
     }
@@ -2345,5 +2402,12 @@ mod tests {
         assert_eq!(bay_pixel(Some(&at(200, 150))), Some((200, 150)));
         assert_eq!(bay_pixel(Some(&at(-300, 150))), None, "past the Bay");
         assert_eq!(bay_pixel(None), None);
+    }
+
+    #[test]
+    fn the_teleport_door_opens_the_travel_map_armed() {
+        let p = Player { door: Some(TELEPORT_MAP_DOOR.into()), ..Player::default() };
+        assert_eq!(world_screen(&p), Some(Screen::Travel));
+        assert_eq!(world_screen(&Player::default()), None);
     }
 }
