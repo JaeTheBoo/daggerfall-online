@@ -159,6 +159,13 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
         level: me.level.num() as i32,
         level_up: level_up_of(me, &[0; 8]),
         gold: save["goldPieces"].as_f64().unwrap_or(0.0) as i64,
+        // playerHistory.js `lines`: the entity's backStory, each line as a string
+        history: save["backStory"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|l| l.as_str().map_or_else(|| l.to_string(), str::to_string))
+            .collect(),
         ..Player::default()
     };
     for (k, s) in Stat::ALL.iter().enumerate() {
