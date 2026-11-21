@@ -10,7 +10,32 @@
 
 use dfo_events::raid::parties::{attack_line, cleansed_line, withdrawn_line};
 
+use serde_json::Value;
+
 use super::{ask, HostOut};
+
+/// raidHost.js `defendersAllowed` on the save entity: no crime in hand and no beast (dfo-powers
+/// `raid_defenders_allowed`). No entity (offline) reads as a fresh player: no crime, no curse.
+pub fn defenders_allowed(entity: Option<&Value>) -> bool {
+    use dfo_powers::forms::{Curse, FormsEntity, LycanthropyCurse};
+    let Some(e) = entity else { return true };
+    // JS truthiness: a crime's number (CRIMES, 0 none) or a flag
+    let crime = match e.get("crimeCommitted") {
+        None | Some(Value::Null | Value::Bool(false)) => false,
+        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(_) => true,
+    };
+    // lycanthropy.js liveLycanthropy: the racialOverride lycanthropy entry not ended
+    let is_transformed = e["activeEffects"].as_array().into_iter().flatten().any(|a| {
+        a["kind"] == "racialOverride"
+            && a["racial"] == "lycanthropy"
+            && !a["ended"].as_bool().unwrap_or(false)
+            && a["isTransformed"].as_bool().unwrap_or(false)
+    });
+    let curse = is_transformed.then(|| Curse::Lycanthropy(LycanthropyCurse { is_transformed, ..Default::default() }));
+    dfo_powers::forms::scenes::raid_defenders_allowed(&FormsEntity { curse, ..Default::default() }, crime)
+}
 
 /// The raid on the town I stand in, as the relay keeps it.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -72,6 +97,19 @@ impl RaidHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_watch_refuses_a_criminal_and_a_beast() {
+        use serde_json::json;
+        assert!(defenders_allowed(None));
+        assert!(defenders_allowed(Some(&json!({ "crimeCommitted": 0 }))));
+        assert!(!defenders_allowed(Some(&json!({ "crimeCommitted": 3 }))));
+        let beast = |ended: bool| {
+            json!({ "activeEffects": [{ "kind": "racialOverride", "racial": "lycanthropy", "isTransformed": true, "ended": ended }] })
+        };
+        assert!(!defenders_allowed(Some(&beast(false))));
+        assert!(defenders_allowed(Some(&beast(true))));
+    }
 
     #[test]
     fn a_raid_is_announced_once_defended_once_and_its_end_said_once() {

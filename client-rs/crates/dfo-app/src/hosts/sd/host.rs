@@ -26,11 +26,16 @@ impl HubHost {
         self.heard.record()
     }
 
-    /// The lines owed and due at `t`.
-    pub fn frame(&mut self, t: f64) -> Vec<String> {
-        // shortcut: no world scan answers hollowOf here, so every line waits SD_LINE_WAIT_MS and names no place;
-        // feed the scan's answer once the world host stands the Hollows' lanes
-        self.heard.say_owed(t, &mut |_| HollowRead::Pending, &|_| String::new(), "")
+    /// The lines owed and due at `t`; `province` the lane's province ("" for the Bay's lane, whose lines name the
+    /// record's region: world.js `regionName`).
+    pub fn frame(&mut self, t: f64, province: &str) -> Vec<String> {
+        // shortcut: no world scan answers hollowOf here (no Bay scan, sdTemplates or sdHollowLocation stands), so every
+        // line waits SD_LINE_WAIT_MS and names no city; feed the scan's answer once the world host stands the Hollows
+        let region_name = |r: f64| {
+            let named = (r >= 0.0).then(|| dfo_assets::maps::REGION_NAMES.get(r as usize)).flatten();
+            named.copied().unwrap_or("").to_owned()
+        };
+        self.heard.say_owed(t, &mut |_| HollowRead::Pending, &region_name, province)
     }
 }
 
@@ -44,10 +49,12 @@ mod tests {
     fn a_found_hollow_is_said_once_its_wait_has_run() {
         let mut h = HubHost::default();
         h.heard(&json!({ "s": 1, "ph": "dormant" }), 0.0);
-        h.heard(&json!({ "s": 1, "ph": "found", "fb": "Someone" }), 10.0);
-        assert!(h.frame(20.0).is_empty(), "its place not known yet");
-        let lines = h.frame(10.0 + SD_LINE_WAIT_MS);
+        h.heard(&json!({ "s": 1, "ph": "found", "fb": "Someone", "r": 17 }), 10.0);
+        assert!(h.frame(20.0, "").is_empty(), "its place not known yet");
+        let lines = h.frame(10.0 + SD_LINE_WAIT_MS, "");
         assert!(!lines.is_empty(), "said with the plain words");
-        assert!(h.frame(10.0 + SD_LINE_WAIT_MS + 1.0).is_empty(), "once");
+        let region = dfo_assets::maps::REGION_NAMES[17];
+        assert!(lines[0].contains(region), "the Bay's line names its region: {lines:?}");
+        assert!(h.frame(10.0 + SD_LINE_WAIT_MS + 1.0, "").is_empty(), "once");
     }
 }

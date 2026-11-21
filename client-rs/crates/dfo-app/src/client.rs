@@ -1040,6 +1040,8 @@ impl Client {
         // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.gate_falls = online.as_ref().map_or_else(Default::default, |o| o.world.gate.falls().collect());
+        self.scenes3.defenders_allowed =
+            crate::hosts::scenes3::raid::defenders_allowed(online.as_ref().and_then(|o| o.driver.entity.as_ref()));
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
         // pkg-worldhosts: the theatres past the Bay scanned once, outdoors online
