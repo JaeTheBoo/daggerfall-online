@@ -209,6 +209,9 @@ pub struct WindowHosts {
     pub econ_witnessed: Option<f64>,
     // pkg-winrows-legacy
     pub legacy: legacy::LegacyHost,
+    // pkg-winrows-towntalk
+    /// The town talk's tone and gate (townTalk.js createTownTalk).
+    pub town_talk: dfo_rulestalk::TownTalk,
     // pkg-winrows-reach2
     /// The start's question's rows, for the panels' feed (`feed.start_choice`) as [`crate::panels::PanelId::StartChoice`]
     /// opens.
