@@ -496,6 +496,9 @@ pub struct GuildWare {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Guild {
     pub name: String,
+    /// The approved logo's id (the view's `logo`), its picture served at `/v1/guilds/logo/:id`.
+    #[serde(default)]
+    pub logo: Option<String>,
     /// The shop, or why it could not be read.
     pub shop_error: Option<String>,
     pub shop_open: bool,

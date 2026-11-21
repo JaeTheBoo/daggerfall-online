@@ -591,6 +591,12 @@ impl Client {
             // pkg-screens end
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
+            // pkg-screens: the guild logo's file, read, to the guild window
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                if let Some((id, bytes)) = o.driver.logo.take() {
+                    self.screens.set_logo(id, bytes);
+                }
+            }
             // pkg-screens: a press on a palace's Hall of Records shelf reads the seat's Chronicle
             let shelf = self.interior.take_shelf();
             if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
@@ -995,6 +1001,17 @@ impl Client {
             }
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
+        // pkg-screens: classicLootPanel's pile under the crosshair, and the quick door's take of its lit row
+        self.mounted.pile =
+            crate::screens::mounted::loot_pick::pile_frame(&self.gs.bodies, &self.combat.gs.game.pool, &self.cam); // pkg-screens
+        if let Some((key, row)) = self.mounted.pile_take.take() {
+            let mut out = crate::hosts::gs::GsOut::default(); // pkg-screens
+            let lane = self.combat.gs.hosts.loot.lane(); // pkg-screens
+            self.gs.bodies.take(key, row, 1.0, self.clock_ms, lane, &mut out); // pkg-screens
+            if let Some(session) = self.combat.gs.session.as_mut() {
+                out.up.iter().for_each(|f| _ = session.send_frame(f)); // pkg-screens
+            } // pkg-screens
+        }
         // hosts3-dungeon2: the vitals pump and its held report (gsShadowHost.js pump), and a cut's pools shown
         let gs_mode = self.combat.feed.gs.mode.unwrap_or(dfo_net::gs_hosts::Mode::Other);
         // gsout: the whole pump (vitals, led, wear), in the room's frame the cast door tells in, with the save's set
@@ -1144,10 +1161,18 @@ impl Client {
             self.mounted.online = self.front.is_some(); // pkg-screens: the death holds and rises online
             self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
             self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
+            self.mounted.interior_door = matches!(self.source.view().place, Some(Place::Interior { .. })); // pkg-screens
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             self.panels.death = self.mounted.death_data(); // pkg-screens
-                                                           // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
+                                                           // pkg-screens: the armed travel map's pick opens the teleport popup on TELE00I0 (teleportPopUp.js)
+            if let Some(name) = self.screens.teleport_open.take() {
+                self.panels.feed.teleport = Some(name); // pkg-screens
+                let (skin, player) = (self.skin(), Ctx::of(&*self.source).player); // pkg-screens
+                self.panels.open(crate::panels::PanelId::Teleport, skin, player);
+                // pkg-screens
+            } // pkg-screens
+              // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
             if self.mounted.wants_shot() {
                 let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
                 let roll = std::time::SystemTime::now()

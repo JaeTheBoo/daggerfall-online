@@ -129,12 +129,13 @@ impl Shelf {
             }
             return None;
         }
-        let mut next =
+        let first =
             save["items"].as_array().map_or(0, |a| a.iter().filter_map(|i| i["id"].as_u64()).max().unwrap_or(0)) + 1;
         let (mut told, mut arrivals) = (Told::new(), Vec::new());
         let mut staged = std::mem::take(&mut self.staged);
         staged.sort_unstable();
-        for (n, k) in staged.iter().enumerate().rev() {
+        for (m, (n, k)) in staged.iter().enumerate().rev().enumerate() {
+            let next = first + m as u64;
             let mut it = self.list.remove(*k);
             let pay = prices[n];
             it["id"] = json!(next);
@@ -146,7 +147,6 @@ impl Shelf {
             if let Some(items) = save["items"].as_array_mut() {
                 items.push(it);
             }
-            next += 1;
         }
         save["goldPieces"] = json!(gold - bill as f64);
         p.gold = (gold as i64) - bill;
@@ -174,14 +174,12 @@ impl Shelf {
 /// (packWatch.js settled). The words to say, if any.
 pub fn settle(told: &Told, f: Option<&Value>, save: &mut Value, p: &mut Player) -> Option<String> {
     let rs = f.filter(|f| f["ok"] == json!(true)).and_then(|f| f["rs"].as_array());
-    let refused: Vec<&(String, u64, i64)> = match rs {
-        Some(rs) => told
-            .iter()
-            .filter(|(i, ..)| rs.iter().any(|r| r["i"] == json!(i) && r["no"].as_bool() == Some(true)))
-            .collect(),
-        // no answer: the pieces stay, as the page keeps them until the next look (packWatch's waits)
-        None => return None,
-    };
+    // no answer: the pieces stay, as the page keeps them until the next look (packWatch's waits)
+    let rs = rs?;
+    let refused: Vec<&(String, u64, i64)> = told
+        .iter()
+        .filter(|(i, ..)| rs.iter().any(|r| r["i"] == json!(i) && r["no"].as_bool() == Some(true)))
+        .collect();
     if refused.is_empty() {
         return None;
     }

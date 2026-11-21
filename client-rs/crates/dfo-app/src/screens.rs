@@ -437,9 +437,6 @@ enum Ask {
     SheetName,
     /// The travel map's find field (travelMapWindow.js:_openFindBox).
     TravelFind,
-    /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
-    /// The teleport popup over the armed map's pick (teleportPopUp.js), its destination.
-    Teleport(String),
     /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
@@ -498,6 +495,8 @@ pub struct Screens {
     /// travelMapWindow.js `teleportationTravel`: the map open now was armed for a teleport (activateTeleportationTravel),
     /// one visit only.
     teleport_arm: bool,
+    /// The armed map's pick, for the client to open the teleport popup over it (teleportPopUp.js).
+    pub teleport_open: Option<String>,
     pub art: Option<ScreenArt>,
     /// The player's settings and bindings, kept on this computer.
     pub store: Store,
@@ -526,6 +525,8 @@ pub struct Screens {
     /// The window's size at the last draw, for clicks.
     size: (f64, f64),
     clock: f64,
+    /// The guild's logo: its id, its file's bytes until drawn, and its picture once uploaded.
+    logo: Option<(String, Vec<u8>, Option<Art>)>,
     /// The list picker over the travel map (listPicker.js ListPickerWindow), and the names it picks from.
     list: Option<ListPicker>,
     /// The automap's top view is made at its next draw.
@@ -563,6 +564,8 @@ struct Shows<'a> {
     ctx: &'a Ctx<'a>,
     art: &'a ScreenArt,
     info: Option<u64>,
+    /// The guild's logo picture once uploaded.
+    logo: Option<Art>,
 }
 
 impl Shows<'_> {
@@ -694,6 +697,7 @@ impl GuildState for Shows<'_> {
             can_send: g.logo_send,
             can_withdraw: g.logo_withdraw,
             can_take_down: g.logo_take_down,
+            picture: self.logo,
         }
     }
     fn foot(&self) -> String {
@@ -887,6 +891,7 @@ impl Screens {
         Screens {
             open: None,
             teleport_arm: false,
+            teleport_open: None,
             art,
             store: Store::open(config),
             bindings: Bindings::open(config),
@@ -903,6 +908,7 @@ impl Screens {
             info: None,
             size: (1.0, 1.0),
             clock: 0.0,
+            logo: None,
             list: None,
             plan_due: false,
             dungeon_seen: None,
@@ -1075,6 +1081,11 @@ impl Screens {
         self.travel_find(name);
     }
 
+    /// The guild logo's file, read from the service (guildArmsBook.js guildLogoSrc).
+    pub fn set_logo(&mut self, id: String, bytes: Vec<u8>) {
+        self.logo = Some((id, bytes, None));
+    }
+
     /// The classic reader's lines while a book is up.
     pub fn book_lines(&self) -> Option<Vec<dfo_ui::book::BookLine>> {
         match &self.open {
@@ -1139,8 +1150,6 @@ impl Screens {
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
-            // teleportPopUp.js Yes: the teleport asked of the world under the popup's name, as panes.rs's popup asks it
-            (Ask::Teleport(name), _) if yes => self.intents.push(ui_ask("teleport", "Teleport", vec![name])),
             // spellbookWindow.js:_rename: a non-empty answer only.
             (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
                 self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
@@ -1395,7 +1404,7 @@ impl Screens {
     /// Hand one input to the window up and carry out its answer.
     fn route(&mut self, ev: Ev, ctx: &Ctx) -> bool {
         let (Some((_, w)), Some(art)) = (self.open.as_mut(), self.art.as_ref()) else { return false };
-        let shows = Shows { ctx, art, info: self.info };
+        let shows = Shows { ctx, art, info: self.info, logo: self.logo.as_ref().and_then(|l| l.2) };
         let p = ctx.player;
         let act = match w {
             Window::Title(_) => match ev {
@@ -1555,13 +1564,13 @@ impl Screens {
                 match a {
                     TravelIntent::Close => Act::Close,
                     // travelMapWindow.js:_pick under `teleportationTravel`: the teleport popup, no journey
-                    // shortcut: the popup is the yes/no message box over its words, not TELE00I0's art; upgrade by
-                    // mounting dfo_ui_panes' TeleportPopUp here.
+                    // on TELE00I0's art: the panes' TeleportPopUp, which the client opens once the map is down (the
+                    // DFO windows draw only with no classic screen up, so the map closes under the popup here)
                     TravelIntent::Travel { region, map_index } if self.teleport_arm => {
                         match world.name_of(region, map_index) {
                             Some(name) => {
-                                let rows = vec![format!("Teleport to {name}?")];
-                                Act::Ask(Ask::Teleport(name), rows, BoxKind::YesNo)
+                                self.teleport_open = Some(name);
+                                Act::Close
                             }
                             None => Act::None,
                         }
@@ -2094,8 +2103,20 @@ impl Screens {
         if let Window::Trade(_) = w {
             art.set_trade_mode(trade_mode(ctx.player.trade.as_ref().map_or(TradeKind::Buy, |t| t.mode)));
         }
+        // guildLogoPage.js: the logo's picture, read as its file is (a PNG or a WebP), up once
+        if let Some(l) = self.logo.as_mut().filter(|l| l.2.is_none() && !l.1.is_empty()) {
+            let bytes = std::mem::take(&mut l.1);
+            let img = crate::panels::decode_png_bytes(&bytes).or_else(|_| crate::panels::decode_webp_bytes(&bytes));
+            match img {
+                Ok(i) => {
+                    let tex = art.ui.upload(gpu, i.width, i.height, &i.rgba);
+                    l.2 = Some(Art { tex, w: f64::from(i.width), h: f64::from(i.height) });
+                }
+                Err(e) => eprintln!("dfo-app: the guild's logo was not read ({e})"),
+            }
+        }
         let art = &*art;
-        let shows = Shows { ctx, art, info: self.info };
+        let shows = Shows { ctx, art, info: self.info, logo: self.logo.as_ref().and_then(|l| l.2) };
         let font = art.font();
         match w {
             Window::Title(t) => {
