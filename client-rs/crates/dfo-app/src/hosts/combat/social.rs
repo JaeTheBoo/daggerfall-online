@@ -743,9 +743,7 @@ pub fn fill_online(
         Some(pl) => pl.pixel().map(|(x, y)| (f64::from(x), f64::from(y))),
         None => None,
     };
-    // shortcut: no room identity (worldModes.js roomIdentity: a dungeon's mapId and size, a building's key) reaches the
-    // client, so a ping stands in the open world only. Fill `room_id` once the place carries them.
-    feed.room_id = None;
+    // `room_id` (worldModes.js roomIdentity) is the caller's: it reads the place's MAPS row once a place.
 }
 
 /// One frame's ping over the world as screen quads at `w` x `h`: each mark's pin with its author above and its name

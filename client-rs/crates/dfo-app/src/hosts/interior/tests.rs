@@ -352,3 +352,21 @@ fn a_greetings_box_holds_the_step_until_it_shuts() {
     h.release();
     assert_eq!(h.want(Some(street.clone())), Some(room));
 }
+
+#[test]
+fn a_dungeons_room_identity_keys_its_pings_to_its_map_and_size() {
+    let Some(a) = arena2() else { return };
+    // BAY-OWN: the viewer's names alone, no world pixel.
+    let street =
+        Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Privateer's Hold".into() };
+    let hold = doors::dungeon_place(&a, &street).expect("the hold's row has a dungeon");
+    let id = doors::dungeon_identity(&a, &hold).expect("a Bay dungeon has an identity");
+    assert_eq!(id["kind"], "dungeon");
+    assert!(doors::dungeon_identity(&a, &street).is_none(), "a street is no dungeon");
+    let room = doors::dungeon_room(&a, &street).unwrap();
+    let ping = dfo_society::party_ping::ping_place(Some("dungeon"), Some(&id), None).expect("a dungeon ping place");
+    assert_eq!(ping.space, "dungeon");
+    // the ping's room is the relay room's map and size (`dungeon:m<id>.m` and `d:<id>.medium`)
+    let map = room.trim_start_matches("dungeon:m").split('.').next().unwrap().to_string();
+    assert!(ping.k.starts_with(&format!("d:{map}.")), "{} vs {room}", ping.k);
+}

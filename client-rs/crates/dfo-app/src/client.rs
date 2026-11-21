@@ -52,6 +52,9 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    // pkg-dungeon: the place's room identity for the party ping (worldModes.js roomIdentity), read once a place
+    room_ident: Option<(Option<Place>, Option<serde_json::Value>)>,
+    // pkg-dungeon end
     // pkg-screens
     pub mounted: crate::screens::mounted::Mounted,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
@@ -209,6 +212,9 @@ impl Client {
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            // pkg-dungeon
+            room_ident: None,
+            // pkg-dungeon end
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
             panels: Panels::default(),
@@ -939,6 +945,17 @@ impl Client {
                 me.as_deref(),
                 wall,
             );
+            // pkg-dungeon: a dungeon's pings stand in its room (party_ping.js pingPlace's `d:` key)
+            if self.room_ident.as_ref().is_none_or(|(p, _)| *p != place) {
+                let id = place
+                    .as_ref()
+                    .zip(self.arena2.as_deref())
+                    .and_then(|(p, a)| crate::hosts::interior::doors::dungeon_identity(a, p));
+                self.room_ident = Some((place.clone(), id));
+            }
+            let f = &mut self.combat.feed.social;
+            f.room_id = self.room_ident.as_ref().and_then(|(_, id)| id.clone());
+            // pkg-dungeon end
             // the relay keeps the graves (net/online.js owGraveOk)
             f.grave_ok = o.driver.relay.as_ref().is_some_and(|r| r.ok("owGrave"));
             f.online = true;

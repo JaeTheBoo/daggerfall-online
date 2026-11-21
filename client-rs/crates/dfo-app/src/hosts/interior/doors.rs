@@ -271,6 +271,28 @@ pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
     (id > 0).then(|| format!("dungeon:m{id}{tag}"))
 }
 
+/// worldModes.js roomIdentity's dungeon arm for a Bay dungeon: its MAPS row's mapId, region and name, and the size
+/// it is built at online (smallerDungeons.js dungeonRoomSize). None where the place is no Bay dungeon.
+// shortcut: no `instance` (placeInstance) and no curated `+n`: the client lays neither; add them with those slots.
+pub fn dungeon_identity(arena2: &Path, place: &Place) -> Option<serde_json::Value> {
+    let Place::Dungeon { .. } = place else { return None };
+    let loc = crate::places::bay_row(arena2, place).ok()??;
+    let site = DungeonSite::of_location(&loc)?;
+    let size = match online_size(&site, false) {
+        dfo_scene::dungeon::DungeonSize::Medium => "medium",
+        dfo_scene::dungeon::DungeonSize::Small => "small",
+        dfo_scene::dungeon::DungeonSize::Full => "full",
+    };
+    Some(serde_json::json!({
+        "kind": "dungeon",
+        "mapId": loc.map_table_data.map_id as u32,
+        "regionIndex": loc.region_index,
+        "name": loc.name,
+        "size": size,
+        "instance": null,
+    }))
+}
+
 /// activate.js `rayAabb`: the ray's distance to the box, 0 from inside it, or None when it misses.
 pub fn ray_aabb(origin: [f64; 3], dir: [f64; 3], (min, max): ([f64; 3], [f64; 3])) -> Option<f64> {
     let (mut t_min, mut t_max) = (0.0f64, f64::INFINITY);
