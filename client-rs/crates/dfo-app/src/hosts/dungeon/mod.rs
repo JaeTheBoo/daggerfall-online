@@ -1,7 +1,7 @@
 //! The dungeon's scene hosts in the client's frame (src/scenes/dungeonContext.js): made as a dungeon is shown, stepped
-//! once a frame after the world's hosts, in dungeonContext's order, and drawn after the boats. Today one stands: an
-//! Abyss Dungeon's end ([`abyss`], sdEnd.js and sdHost.js's readouts), fed by the hub's word on its Hollow. Online that
-//! word has no feed field yet; the offline viewer's `--scene abyss` gives a sample.
+//! once a frame after the exterior's hosts on the same [`HostFrame`], in dungeonContext's order, and drawn after the
+//! boats. Today one stands: an Abyss Dungeon's end ([`abyss`], sdEnd.js and sdHost.js's readouts), fed by the hub's
+//! word on its Hollow. Online that word has no feed field yet; the offline viewer's `--scene abyss` gives a sample.
 //!
 //! The dungeon's collider is the motor's (dfo-motor `Collider`) over the place's meshes, as the JS host bakes its own.
 
@@ -21,17 +21,9 @@ use dfo_scene::dungeon_dress::{DressBlock, DressLayout};
 use dfo_worldrules::sd::dungeon::SdRecord;
 
 use abyss::{Abyss, AbyssAsk, AbyssWord};
+use dfo_scene::build::EYE_HEIGHT;
 
-type V3 = [f64; 3];
-
-/// What the dungeon's hosts hand the client this frame.
-#[derive(Debug, Default, PartialEq)]
-pub struct DungeonOut {
-    /// Lines over the middle of the screen (setMidScreenText).
-    pub lines: Vec<String>,
-    /// The Abyss end's step: through to the Shattered Hour, or back to the way in.
-    pub ask: Option<AbyssAsk>,
-}
+use super::exterior::{HostFrame, HostOut};
 
 /// The dungeon's hosts.
 #[derive(Default)]
@@ -39,8 +31,12 @@ pub struct DungeonHosts {
     pub abyss: Option<Abyss>,
     /// The word the next Abyss stands with (the offline sample's; the hub's once the feed carries it).
     pub abyss_word: Option<AbyssWord>,
+    /// The Abyss end's last step asked (through to the Shattered Hour, or back to the way in); nothing answers it yet.
+    pub ask: Option<AbyssAsk>,
     /// The meshes the last frame drew.
     drawn: bool,
+    /// The last frame's wall clock (ms since the epoch): the hub's record is on it.
+    now: f64,
 }
 
 /// The motor's collider over the place's meshes (each at its own placement).
@@ -98,22 +94,22 @@ impl DungeonHosts {
         self.abyss = Some(Abyss::new(word, collider_of(scene), dress_blocks(&laid), from));
     }
 
-    /// One frame at `now` (ms): the feet and the eye as the motor and the camera stand them.
-    pub fn step(&mut self, now: f64, feet: Option<V3>, yaw: f64, eye: Option<V3>) -> DungeonOut {
-        let mut out = DungeonOut::default();
+    /// One frame of the client's [`HostFrame`] (`yaw` the heading): the lines go on `out`'s says.
+    pub fn step(&mut self, f: &HostFrame, yaw: f64, out: &mut HostOut) {
+        self.now = f.wall_ms;
+        let feet = [f.eye[0], f.eye[1] - EYE_HEIGHT, f.eye[2]];
         // dungeonContext.js's frame: the delve's ledgers (7315), then the Abyss end (7405)
         if let Some(a) = &mut self.abyss {
-            let (lines, ask) = a.frame(now, feet, yaw, eye);
-            out.lines.extend(lines);
-            out.ask = ask;
+            let (lines, ask) = a.frame(f.wall_ms, Some(feet), yaw, Some(f.eye));
+            out.says.extend(lines);
+            self.ask = ask.or(self.ask);
         }
-        out
     }
 
     /// The hosts' lights joined to the place's: the carried torch kept first, the rest the nearest to the eye.
-    pub fn light(&self, lighting: &mut Lighting, carried: bool, eye: [f32; 3], now: f64) {
+    pub fn light(&self, lighting: &mut Lighting, carried: bool, eye: [f32; 3]) {
         let Some(a) = &self.abyss else { return };
-        let mine = a.lights(now);
+        let mine = a.lights(self.now);
         if mine.is_empty() {
             return;
         }
@@ -127,9 +123,9 @@ impl DungeonHosts {
     /// Put the hosts' meshes on the renderer and set this frame's views.
     // shortcut: the movers' one view list is set here alone, so a dungeon's end and the sea's boats never share a
     // frame; join them when a ship sails inside.
-    pub fn draw(&mut self, gpu: &Gpu, renderer: &mut Renderer, now: f64) -> Result<(), String> {
+    pub fn draw(&mut self, gpu: &Gpu, renderer: &mut Renderer) -> Result<(), String> {
         let views: Vec<MeshView> = match &mut self.abyss {
-            Some(a) => a.views(gpu, renderer, now)?,
+            Some(a) => a.views(gpu, renderer, self.now)?,
             None => Vec::new(),
         };
         if !views.is_empty() || std::mem::take(&mut self.drawn) {
@@ -155,10 +151,29 @@ mod tests {
     #[test]
     fn the_hosts_step_in_order_and_light_beside_the_torch() {
         let mut h = DungeonHosts::default();
-        assert_eq!(h.step(0.0, Some([0.0; 3]), 0.0, None), DungeonOut::default(), "no dungeon, no hosts");
+        let view = dfo_intent::WorldView::default();
+        let store = crate::store::Store::default();
+        let f = HostFrame {
+            dt: 0.05,
+            wall_ms: 0.0,
+            view: &view,
+            eye: [0.0; 3],
+            fwd: [0.0, 0.0, 1.0],
+            outside: false,
+            loaded: None,
+            sea: None,
+            enhanced: false,
+            own_sounds: false,
+            paused: false,
+            fog: [0.0; 3],
+            store: &store,
+        };
+        let mut out = HostOut::default();
+        h.step(&f, 0.0, &mut out);
+        assert!(out.says.is_empty() && h.ask.is_none(), "no dungeon, no hosts");
         let light = dfo_render::PointLight { pos: [0.0; 3], range: 1.0, color: [1.0; 3] };
         let mut l = Lighting { points: vec![light; MAX_POINT_LIGHTS], ..Default::default() };
-        h.light(&mut l, true, [0.0; 3], 0.0);
+        h.light(&mut l, true, [0.0; 3]);
         assert_eq!(l.points.len(), MAX_POINT_LIGHTS);
     }
 

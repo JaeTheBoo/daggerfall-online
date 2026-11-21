@@ -29,13 +29,18 @@ mod doll;
 mod exterior;
 mod film;
 mod host;
+mod hosts;
 mod hud;
 mod input;
 mod intro;
 mod itemart;
 mod junction;
+#[allow(dead_code)] // land_view_read waits on the world host reading the radius (outdoor.rs keeps DFU's 3)
+mod land_view;
 mod offline;
 mod outdoor;
+#[allow(dead_code)] // no worn UI pack is chosen in the app yet; the classic art loaders ask PackArt once one is
+mod pack_art;
 mod panels;
 mod places;
 mod rate;
@@ -102,6 +107,8 @@ struct Args {
     dress: Option<String>,
     /// `--scene town|dungeon|sea|elite|wilds`: a place with what the world frame's hosts show in it.
     scene: Option<String>,
+    /// `--host newera`: an exterior host's offline sample (hosts/exterior), its word as the relay would give it.
+    host: Option<String>,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -179,6 +186,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
         out.pose = Some(Pose { eye: [x, y, z], yaw: yaw.to_radians(), pitch: pitch.to_radians() });
     }
     out.snapshot = value("--snapshot")?.map(str::to_owned);
+    out.host = value("--host")?.map(str::to_owned);
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     if let Some(v) = value("--screen")? {
@@ -250,7 +258,9 @@ fn source(args: &Args) -> OfflineViewer {
 /// `--scene elite`: the hall no place of the world names, shown while the source names none. `--scene abyss`: the
 /// Hollow's word its dungeon's end stands with, held before the dungeon is shown.
 fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
-    client.dungeon.abyss_word = (args.scene.as_deref() == Some("abyss")).then(|| world::dungeon::sample_word(0.0));
+    let wall_ms =
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    client.dungeon.abyss_word = (args.scene.as_deref() == Some("abyss")).then(|| hosts::dungeon::sample_word(wall_ms));
     if args.scene.as_deref() == Some("elite") {
         let arena2 = dfo_assets::arena2_path().ok_or("--scene elite needs ARENA2 (set ARENA2_PATH)")?;
         client.staged = Some(world::scenes::elite_hall(&arena2)?);
@@ -260,6 +270,11 @@ fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
 
 /// `--scene`: what the world frame's hosts show, round where the eye stands after the place's first frame.
 fn stage_scene(client: &mut Client, args: &Args) {
+    if let Some(h) = &args.host {
+        let wall =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        client.hosts.stage(h, wall);
+    }
     if let Some(name) = &args.scene {
         let eye = client.source.view().pose.eye.map(f64::from);
         client.world.scene = world::scenes::stage(name, eye, 0.0);

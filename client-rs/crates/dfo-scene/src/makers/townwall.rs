@@ -1175,6 +1175,12 @@ pub fn town_wall_model(pieces: &[Piece], mut classic: impl FnMut(u32) -> Option<
 
 /// townWallCells: the town-map cells (64 a block side) each piece covers, row-major from the south-west.
 pub fn town_wall_cells(wall: &TownWall, w: usize, h: usize) -> Vec<u8> {
+    town_wall_cells_grown(wall, w, h, 0.0)
+}
+
+/// townWallCells with its `grow`: each piece's foot grown `grow` metres every way (the fabric keeps clear of a cell
+/// that touches the wall at all).
+pub fn town_wall_cells_grown(wall: &TownWall, w: usize, h: usize, grow: f64) -> Vec<u8> {
     let s = AUTOMAP_SIDE;
     let c = BLOCK_M / s as f64;
     let (ww, hh) = ((w * s) as i64, (h * s) as i64);
@@ -1186,15 +1192,15 @@ pub fn town_wall_cells(wall: &TownWall, w: usize, h: usize) -> Vec<u8> {
         let [wx, wz] = p.out;
         let (ux, uz) = (wz, -wx);
         let r = hypot(&[hl, ht]);
-        let x0 = 0.max(((p.at[0] - r - 0.0) / c).floor() as i64);
-        let x1 = (ww - 1).min(((p.at[0] + r + 0.0) / c).floor() as i64);
-        let y0 = 0.max(((p.at[1] - r - 0.0) / c).floor() as i64);
-        let y1 = (hh - 1).min(((p.at[1] + r + 0.0) / c).floor() as i64);
+        let x0 = 0.max(((p.at[0] - r - 2.0 * grow) / c).floor() as i64);
+        let x1 = (ww - 1).min(((p.at[0] + r + 2.0 * grow) / c).floor() as i64);
+        let y0 = 0.max(((p.at[1] - r - 2.0 * grow) / c).floor() as i64);
+        let y1 = (hh - 1).min(((p.at[1] + r + 2.0 * grow) / c).floor() as i64);
         for gy in y0..=y1 {
             for gx in x0..=x1 {
                 let dx = (gx as f64 + 0.5) * c - p.at[0];
                 let dz = (gy as f64 + 0.5) * c - p.at[1];
-                if (dx * ux + dz * uz).abs() <= hl && (dx * wx + dz * wz).abs() <= ht {
+                if (dx * ux + dz * uz).abs() <= hl + grow && (dx * wx + dz * wz).abs() <= ht + grow {
                     out[(gy * ww + gx) as usize] = 1;
                 }
             }

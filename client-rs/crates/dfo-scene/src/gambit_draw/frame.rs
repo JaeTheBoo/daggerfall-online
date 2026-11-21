@@ -183,7 +183,8 @@ impl GambitTableDraw {
     }
 
     /// draw: one frame of `scene`. `atlas_cell` paints the card atlas's cells on the first frame (a key's picture,
-    /// GAMBIT_CELL_W x GAMBIT_CELL_H RGBA top row first; None leaves it clear). Nothing after destroy.
+    /// GAMBIT_CELL_W x GAMBIT_CELL_H RGBA top row first; None leaves it clear): the game's own pictures are
+    /// [`super::gambit_cell_picture`]. Nothing after destroy.
     pub fn draw(&mut self, scene: &GambitScene, atlas_cell: &mut dyn FnMut(&str) -> Option<Picture>) -> Vec<Cmd> {
         let mut out = Vec::new();
         if !self.alive {
