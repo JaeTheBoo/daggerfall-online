@@ -751,8 +751,8 @@ impl InteriorHosts {
         let ask = homes::DoorAsk {
             map_id: w.map_id,
             key: home_key(w),
-            building_type: f64::from(b.building_type),
-            faction_id: f64::from(b.faction_id),
+            building_type: b.building_type,
+            faction_id: b.faction_id,
             info: self.world.info,
             steal: self.world.steal,
             is_bash,

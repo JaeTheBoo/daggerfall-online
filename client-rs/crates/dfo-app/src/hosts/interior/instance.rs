@@ -146,13 +146,13 @@ mod tests {
         assert_eq!(owner.len(), OWNER_HEX);
         let base = "interior:m1500123.77";
         let ins = format!("{base}.i{owner}.0badf00d");
-        let mut d = InstanceDoor::default();
-        d.feed = Feed {
+        let feed = Feed {
             online: true,
             instance_ok: true,
             account: Some("acct-one".into()),
             members: vec![json!({ "acct": "acct-two", "name": "Bo", "online": true, "p": { "ins": ins } })],
         };
+        let mut d = InstanceDoor { feed, ..Default::default() };
         let AtDoor::Ask(b) = d.at_door(Site::building(Some(base.into()), false)) else { panic!("a choice") };
         assert_eq!(b.options[1].1, "2 - Bo's instance");
         assert_eq!(d.picked("Digit2"), Some(Some(ins.clone())));
