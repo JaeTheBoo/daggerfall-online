@@ -95,8 +95,7 @@ pub struct Scenes3Hosts {
     pub landform_sites: landform_sites::LandformSites,
     pub sweeps: sweeps::SweepsHost,
     pub skyline: skyline::SkylineHost,
-    /// The Imperial City's centre pixel on the live fit (tamrielCapitals.js `capitalCentrePixel(0)`): None until the
-    /// capitals' placing is in the app.
+    /// The Imperial City's centre pixel (tamrielCapitals.js `capitalCentrePixel(0)`), off the places bake.
     pub capital_centre: Option<[i32; 2]>,
     /// The far ring's ground grid (farRing.js `_ringY`): None until the far ring's relief is built in the app.
     pub far_ring: Option<skyline::RingGround>,
@@ -136,7 +135,7 @@ impl Scenes3Hosts {
             town_map_id: None,
             towns: Default::default(),
             stood_towns: Vec::new(),
-            ports: ports::PortsHost,
+            ports: Default::default(),
             wild_drop: Default::default(),
             wild_escrow: Default::default(),
             wild_seize: Default::default(),
@@ -324,11 +323,14 @@ impl Scenes3Hosts {
         self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false)
     }
 
-    /// tamrielSweepsHost.js `sweepCapitalPixels`' skyline and prebuild sweeps, outdoors on the stream's ground.
+    /// tamrielSweepsHost.js `sweepCapitalPixels`' skyline and prebuild sweeps, outdoors on the stream's ground, and
+    /// the Arena port near the player (tamrielPortsHost.js `arenaPortNear`).
     fn sweep_skyline(&mut self, f: &HostFrame) {
         let g = f.loaded.and_then(|l| l.ground.as_ref()).filter(|_| f.outside);
         let eye = f.eye.map(|v| v as f32);
         let current = g.map(|g| g.pixel_at(eye)).map(|(x, y)| [x, y]);
+        self.ports.step(current.map(|[x, y]| (x, y)));
+        self.capital_centre = self.ports.capital_centre(0);
         let at = skyline::SkylineIn { current, centre: self.capital_centre, ring: self.far_ring.as_ref() };
         let built = |x, y| g.is_some_and(|g| g.built((x, y)).is_some());
         self.skyline.sweep(&at, g.map(|g| g.origin()), built, &mut self.passes.landmarks);

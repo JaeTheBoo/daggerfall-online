@@ -4,9 +4,9 @@
 //! (`imperialLandmarkMesh`) are made once, all 625, on a worker thread, so the frame only lifts and hands them in, a
 //! SKYLINE_BUDGET_MS share a frame. The prebuild's picks are dfo-hosts `land::town::prebuild_wanted`.
 //!
-//! Seams: the city's centre pixel (tamrielCapitals.js `capitalCentrePixel`) and the far ring's ground grid
-//! (farRing.js `groundAt`) are the caller's, None until the app has them; the prebuild's slice worker
-//! (imperialPrebuildWorker.js) is not in the app, so the wanted slices are kept for it and not built.
+//! The city's centre pixel is the places bake's (`ports::PortsHost::capital_centre`). Seams: the far ring's ground
+//! grid (farRing.js `groundAt`) is the caller's, None until the app builds the far ring's relief; the prebuild's slice
+//! worker (imperialPrebuildWorker.js) is not in the app, so the wanted slices are kept for it and not built.
 
 use std::time::{Duration, Instant};
 
