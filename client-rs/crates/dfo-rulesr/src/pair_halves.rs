@@ -111,6 +111,7 @@ mod tests {
 
     /// Node's readPair on the same files: halves' counts, runs, bounds, first vertex, roots and bases.
     #[test]
+    #[allow(clippy::excessive_precision)] // node prints the f32 fixture at f64 width
     fn the_pairs_halves_are_nodes() {
         let texts: Vec<(String, String)> = JUNGLE_SPECIES
             .iter()
