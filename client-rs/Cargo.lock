@@ -834,6 +834,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "dfo-actors",
+ "dfo-arena",
  "dfo-combat",
  "dfo-economy",
  "dfo-events",

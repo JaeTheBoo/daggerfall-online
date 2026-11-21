@@ -519,6 +519,11 @@ impl Driver {
         self.pump_gs(world, now);
     }
 
+    /// pkg-dungeon-windows: what the arena hall's link is made with (online/arena.rs): the relay and the page's minter.
+    pub(crate) fn arena_parts(&self) -> (String, Minter) {
+        (self.relay_url.clone(), self.minter.clone())
+    }
+
     pub fn account(&self) -> &Account {
         &self.account
     }
