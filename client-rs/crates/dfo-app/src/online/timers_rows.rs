@@ -30,7 +30,7 @@ pub fn elite_timers(eg: &Value, me: Option<&str>, now: f64) -> Option<Value> {
     let h = num(eg.get("h"));
     let deep = same && h > 0.0;
     let (ca, cl) = (num(eg.get("ca")), num(eg.get("cl")));
-    let until = deep.then(|| if ca > 0.0 { ca + cl } else { now + cl });
+    let until = deep.then_some(if ca > 0.0 { ca + cl } else { now + cl });
     let end = if same { eg.get("end").cloned().unwrap_or(Value::Null) } else { Value::Null };
     Some(json!({
         "op": c.get("op").cloned().unwrap_or(Value::Null),
