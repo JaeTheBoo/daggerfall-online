@@ -264,6 +264,7 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
         position: 0,
         raw: [0; 3],
         flags: 0,
+        quest_person: false,
     };
     let action = doors::ActionDoor { door: door_at(0.0), open_rotation: 512 };
     h.lay_room(&doors::Room {
@@ -400,4 +401,21 @@ fn a_towns_street_people_leave_its_billboards_and_take_looks() {
     let file = people::factions(&a).expect("FACTION.TXT");
     let b = bodies::Bodies::of(&people, &file, bodies::RoomKeys { region_race: 1, ..Default::default() });
     assert_eq!(b.looks.len(), people.len());
+}
+
+#[test]
+fn a_quest_person_stands_in_the_lane_with_the_quest_mark() {
+    let mut h = InteriorHosts::new(None);
+    h.factions = Some(Default::default());
+    let i = h.stand_quest_person(182, 2, [1.0, 0.0, 1.0], 0.0, [10, 0, 10]);
+    assert!(h.people[i].0.quest_person);
+    assert_eq!(h.marks.people.len(), 1);
+    h.free_quest_person(i);
+    assert!(!h.people[i].1.is_active());
+    let file = dfo_assets::faction::FactionFile::default();
+    let keys = bodies::RoomKeys { region_race: 1, ..Default::default() };
+    assert!(
+        bodies::look_of(&h.people[i].0, &file, keys).is_some(),
+        "a quest's person takes a body by the quest's word"
+    );
 }

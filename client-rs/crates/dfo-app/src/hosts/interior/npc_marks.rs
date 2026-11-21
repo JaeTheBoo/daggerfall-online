@@ -144,7 +144,8 @@ pub fn room_candidates(
                 quest: {
                     let id = p.faction_id as i64;
                     let individual = fs.dict.get(&id).is_some_and(|f| f.faction_type == INDIVIDUAL);
-                    individual && pools.quest_factions.contains(&id)
+                    // a person a quest stood wears the quest's mark (npcMarks.gather's questFlats)
+                    p.quest_person || (individual && pools.quest_factions.contains(&id))
                 },
                 // the work pool's questor (world.js offersWork), where the person's faction is known
                 offers_work: fs.dict.contains_key(&(p.faction_id as i64)) && work.offers(p.position),
@@ -199,6 +200,7 @@ mod tests {
             position: 0,
             raw: [0; 3],
             flags: 0,
+            quest_person: false,
         };
         let host = super::super::context::InteriorPerson { faction_id: 500.0, active: Some(true) };
         let c = room_candidates(&[(p.clone(), host.clone())], shop, &fs, &Pools::default(), &Default::default());

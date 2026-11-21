@@ -776,7 +776,13 @@ impl Client {
             let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 Some(o) => {
                     let w = &mut self.windows;
-                    o.town_talk(intents, &mut w.town_talk, &mut w.town_talk_host, &mut w.town_talk_dir)
+                    o.town_talk(
+                        intents,
+                        &mut w.town_talk,
+                        &mut w.town_talk_host,
+                        &mut w.town_talk_dir,
+                        &mut self.interior.work,
+                    )
                 }
                 None => intents,
             };

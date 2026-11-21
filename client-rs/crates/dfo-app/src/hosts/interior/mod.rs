@@ -238,7 +238,7 @@ pub struct InteriorHosts {
     pools: npc_marks::Pools,
     pools_changed: bool,
     /// The town's work pool (npcSession npcsWithWork), for the work mark.
-    work: work::Work,
+    pub work: work::Work,
     /// The room's people lane: who stands in a body, and how tall.
     bodies: bodies::Bodies,
     /// The building key of the room shown (the decor list's answer is matched to it).
@@ -1173,6 +1173,46 @@ impl InteriorHosts {
         Some(BookHouse { home, deed, map_id, building_key: key as u32, landing, yaw: n[0].atan2(n[2]) })
     }
 
+    /// worldModes.js standQuestFlat and offerQuestStands: a person a quest stands in the place shown (its picture, its
+    /// placed feet, its faction and its marker's position, the identity's hash), offered to the people lane as a quest
+    /// person (personLook's `questPerson`) and marked with the quest's mark. Answers its index for
+    /// [`InteriorHosts::free_quest_person`].
+    // shortcut: the quest machine stands no person yet (its standNPC adapter is not in dfo-quest); its host calls this
+    #[allow(dead_code)]
+    pub fn stand_quest_person(
+        &mut self,
+        archive: u16,
+        record: u16,
+        feet: [f64; 3],
+        faction_id: f64,
+        marker: [i32; 3],
+    ) -> usize {
+        let person = doors::RoomPerson {
+            pos: feet,
+            archive,
+            record,
+            faction_id,
+            position: 0,
+            raw: marker,
+            flags: 0,
+            quest_person: true,
+        };
+        let mut host = context::InteriorPerson { faction_id, active: None };
+        host.set_active(true, false);
+        self.people.push((person, host));
+        self.offer_marks();
+        self.people.len() - 1
+    }
+
+    /// A quest's person gone (the stand's destroy): no body, no billboard, no mark.
+    #[allow(dead_code)]
+    pub fn free_quest_person(&mut self, i: usize) {
+        if let Some((_, h)) = self.people.get_mut(i).filter(|(p, _)| p.quest_person) {
+            h.set_active(false, false);
+            self.offer_marks();
+        }
+    }
+
     /// The standing bodies as the peers' dolls draw them.
     pub fn body_dolls(&self) -> Vec<(String, serde_json::Value, [f64; 3])> {
         let people: Vec<_> = self.people.iter().map(|(p, _)| p.clone()).collect();
@@ -1399,6 +1439,7 @@ fn street_person(p: &dfo_scene::rmb::StreetPerson) -> (doors::RoomPerson, contex
         position: p.position,
         raw: p.raw,
         flags: p.flags,
+        quest_person: false,
     };
     let mut host = context::InteriorPerson { faction_id: person.faction_id, active: None };
     host.set_active(true, false);
