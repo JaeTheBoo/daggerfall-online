@@ -202,7 +202,12 @@ impl Client {
             front: None,
             source,
             ground,
-            renderer: Renderer::new(gpu, format),
+            renderer: {
+                // the sun map (shadowPass.js): a sun with height casts, offline and online alike
+                let mut r = Renderer::new(gpu, format);
+                r.set_sun_shadows(true);
+                r
+            },
             hud,
             sprites: Sprites::new(arena2.clone()),
             audio: Audio::open(arena2.as_deref()),
@@ -329,6 +334,8 @@ impl Client {
             a.reveal.set_doors(&loaded.door_meshes);
         }
         // pkg-dungeon end
+        // a new place's meshes are others: the last ground's no-cast marks do not name them
+        self.renderer.set_no_cast([]);
         self.renderer.load_scene(gpu, &self.scene)?;
         self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
         self.dungeon.stand_own(&mut self.combat.gs.game.own); // hosts3-gaps6: the dungeon's own foes
@@ -464,6 +471,8 @@ impl Client {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
                 }
+                // the POI parts whose `shadow` is off
+                self.renderer.set_no_cast(self.stream.no_cast.iter().copied());
                 if let Err(e) = self.show_water(gpu, water) {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
