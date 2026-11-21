@@ -21,9 +21,11 @@ pub mod ports;
 pub mod raid;
 pub mod raid_sites;
 pub mod rite;
+pub mod rite_feed;
 pub mod saddle;
 pub mod serpent;
 pub mod snow_cover;
+pub mod snow_feed;
 pub mod sweeps;
 pub mod tamriel_roads;
 pub mod town_meets;
@@ -35,6 +37,7 @@ pub mod witches;
 
 pub use crate::hosts::combat::ask;
 pub use crate::hosts::exterior::{HostFrame, HostOut};
+use dfo_travel::clock::shared_classic_minutes;
 
 /// This list's hosts and passes.
 pub struct Scenes3Hosts {
@@ -67,6 +70,14 @@ pub struct Scenes3Hosts {
     pub sweeps: sweeps::SweepsHost,
     pub saddle: saddle::SaddleHost,
     pub town_meets: town_meets::TownMeetsHost,
+    /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
+    pub sky: Option<(f64, f64)>,
+    /// The game's data, read for the snow lane's climates.
+    pub arena2: Option<std::path::PathBuf>,
+    /// The snow lane's lattice, loaded on the lane's first frame (None: not yet asked; Some(None): no data).
+    pub snow_feed: Option<Option<snow_feed::SnowFeed>>,
+    /// The Bay lane's breach the rite stands at, loaded on the first online frame (as `snow_feed`).
+    pub bay_gate: Option<Option<rite_feed::BayGate>>,
 }
 
 impl Scenes3Hosts {
@@ -98,18 +109,65 @@ impl Scenes3Hosts {
             sweeps: Default::default(),
             saddle: Default::default(),
             town_meets: Default::default(),
+            sky: None,
+            arena2: None,
+            snow_feed: None,
+            bay_gate: None,
         }
+    }
+
+    /// The snow host's tick over the lattice: on the enhanced lane outdoors, once the world's whole clock is known
+    /// (offline the app keeps the minute of the day only, and the pack would roll back each midnight).
+    fn tick_snow(&mut self, f: &HostFrame) {
+        let now = self.sky.map(|(ms, _)| shared_classic_minutes(ms)).filter(|_| f.enhanced && f.outside);
+        if now.is_some() && self.snow_feed.is_none() {
+            let loaded = self.arena2.as_deref().map(snow_feed::SnowFeed::load);
+            if let Some(Err(e)) = &loaded {
+                eprintln!("snow cover: {e}");
+            }
+            self.snow_feed = Some(loaded.and_then(Result::ok));
+        }
+        match (now, self.snow_feed.as_mut().and_then(Option::as_mut)) {
+            (Some(now), Some(feed)) => {
+                let (lattice, climate) = feed.parts();
+                let cap_ash = |cx, cy| snow_feed::SnowFeed::cap_ash(climate, cx, cy);
+                self.snow_cover.tick(f, Some((lattice, &cap_ash, now)));
+            }
+            _ => self.snow_cover.tick(f, None),
+        }
+    }
+
+    /// The rite's site off the Bay lane's omen (gateLanes.js `nearCurrent`): online only, as the gate is.
+    fn feed_rite(&mut self, out: &mut HostOut) {
+        let Some((now, _)) = self.sky else {
+            self.rite.feed.site = None;
+            return;
+        };
+        if self.bay_gate.is_none() {
+            let loaded = self.arena2.as_deref().map(rite_feed::BayGate::load);
+            if let Some(Err(e)) = &loaded {
+                eprintln!("gate omen: {e}");
+            }
+            self.bay_gate = Some(loaded.and_then(Result::ok));
+        }
+        let rite = &self.rite;
+        let site = self
+            .bay_gate
+            .as_mut()
+            .and_then(Option::as_mut)
+            .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
+        self.rite.feed.site = site;
     }
 
     /// The hosts' frame, in world.js's order.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         let online = self.wild_session;
-        self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather);
+        let wind = self.sky.map(|(ms, approach)| (shared_classic_minutes(ms), approach));
+        self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather, wind);
+        self.feed_rite(out);
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
-        // shortcut: no SnowpackLattice stands in the app (its WeatherMap needs the land and the climate history); hand
-        // it in here when the world streams them.
-        self.snow_cover.tick(f, None);
+        self.tick_snow(f);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
         self.witches.frame(f, self.town_map_id, online, out);

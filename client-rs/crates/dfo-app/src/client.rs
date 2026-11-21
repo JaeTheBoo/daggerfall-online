@@ -511,6 +511,10 @@ impl Client {
             .and_then(|o| o.downcast_mut::<crate::online::OnlineWorld>())
             .map(|o| (o.world.gate.state().clone(), wall_ms));
         self.dungeon.step_eg(self.world.scene.elite.as_ref());
+        // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        self.scenes3.sky = online.map(|o| o.world.sky_clock());
+        self.scenes3.arena2.clone_from(&self.arena2);
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         let hf = crate::hosts::exterior::HostFrame {
