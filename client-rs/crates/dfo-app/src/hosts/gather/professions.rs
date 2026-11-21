@@ -14,7 +14,6 @@ pub const UNPORTED: &[(&str, &str)] = &[
     ("professions", "src/ui/craftXpWords.js:craftXpText (a craft's XP line)"),
     ("professions", "src/scenes/stationFeeHost.js:createStationFees (a station's fee through the home)"),
     ("professions", "src/systems/cookItems.js:shareFeastWith (a feast shared with the party: the relay's)"),
-    ("professions", "src/ui/pickupFeed.js:showHaul's lode row (dfo-ui-social's feed draws no Motherlode row)"),
 ];
 
 /// The view in degrees (yaw, pitch) of a look's direction, as professionsHost.js's `view()` says the camera's: the
@@ -29,12 +28,11 @@ pub fn frame_of(dt: f64, clocks: (f64, f64), eye: [f64; 3], fwd: [f64; 3], feet:
     GatherFrame { dt, now_ms: clocks.0, wall_ms: clocks.1, eye, fwd, view: view_of(fwd), feet, live }
 }
 
-/// The keys the act reads from this frame's intents: E pressed, a strike (the swing's or the activation's press).
-// shortcut: the client's input keeps Interact as a press, not a hold, so `held` is false and the steady hand, the net's
-// wind and the knife's trace need the tool's Use; read the held key once dfo-app's Input keeps it.
-pub fn input_of(intents: &[Intent]) -> GatherInput {
+/// The keys the act reads from this frame's intents: E pressed, E `held` down (the steady hand, the net's wind, the
+/// knife's trace), a strike (the swing's or the activation's press).
+pub fn input_of(intents: &[Intent], held: bool) -> GatherInput {
     let has = |i: &Intent| intents.iter().any(|x| x == i);
-    GatherInput { held: false, attack: has(&Intent::Attack), choice: false, press: has(&Intent::Interact) }
+    GatherInput { held, attack: has(&Intent::Attack), choice: false, press: has(&Intent::Interact) }
 }
 
 /// A put-in's answer (`deposit`'s line): "3 Iron Ore put in the Stores."
@@ -74,8 +72,9 @@ mod tests {
 
     #[test]
     fn the_keys_and_the_look_are_the_pages() {
-        let i = input_of(&[Intent::Interact]);
+        let i = input_of(&[Intent::Interact], false);
         assert!(i.press && !i.attack && !i.held);
+        assert!(input_of(&[], true).held, "E kept down holds the act");
         let f = frame_of(0.05, (0.0, 0.0), [0.0; 3], [0.0, 0.0, 1.0], [0.0; 3], true);
         assert_eq!((f.fwd, f.view), ([0.0, 0.0, 1.0], (0.0, 0.0)));
         assert_eq!(fee_text("smith", 5.0, "anvil"), "The smith asks 5 gold for the use of the anvil.");

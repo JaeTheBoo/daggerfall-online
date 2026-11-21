@@ -129,7 +129,7 @@ pub struct OnlineWorld {
     pub driver: Driver,
     books: dfo_net::acts::ActBooks,
     motor: Option<PlayerMotor>,
-    collider: Collider,
+    pub(crate) collider: Collider,
     origin: Option<(i32, i32)>,
     /// The place is a dungeon (its own frame), not the open world.
     inside: bool,
@@ -368,6 +368,8 @@ impl OnlineWorld {
             p.quests = journal;
             self.world.set_player(Some(p));
         }
+        // ptrades: the Professions window reads the book the service answered, not the samples
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
         if self.driver.place.is_none() {
             return;
         }

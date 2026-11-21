@@ -1204,9 +1204,11 @@ impl Client {
         use crate::hosts::gather::{feed::BookRows, feed::NoRows, professions};
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let f = professions::frame_of(dt, (self.clock_ms, wall_ms), eye, fwd, eye, !covered);
-        let input = professions::input_of(intents);
+        // ptrades: E kept down holds the act (the steady hand, the net's wind, the knife's trace)
+        let input = professions::input_of(intents, self.input.action_down(&self.screens.bindings, "Interact"));
         // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
         let here = self.source.view().place.as_ref().and_then(Place::pixel);
+        let (fatigue, cards) = (self.source.view().hud.fatigue, self.skin().is_enhanced() && !covered);
         let out = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             Some(o) => {
                 let mut nodes = self.stream.gather.nodes();
@@ -1241,6 +1243,12 @@ impl Client {
                     harvested: std::mem::take(&mut o.driver.harvested).into(),
                     // shortcut: the Gentle acts setting is not read yet (no prefs store); read it once one stands.
                     gentle: false,
+                    // ptrades: the net's tired refusal and the haul cards, from the HUD's fatigue and the skin
+                    tired: dfo_seats::fish::too_tired_for_the_water(o.swimming(), fatigue.0.into(), fatigue.1.into()),
+                    cards,
+                    collider: Some(&o.collider),
+                    schools: self.stream.gather.schools(),
+                    look: (eye, fwd),
                 };
                 self.gather.step(&f, &rows, &input)
             }
@@ -1260,6 +1268,18 @@ impl Client {
     #[cfg(test)]
     pub(crate) fn gather_nodes(&self) -> Vec<crate::hosts::gather::feed::Node> {
         self.stream.gather.nodes()
+    }
+
+    /// The day's fish schools on the streamed water now (the run's fish step reads them).
+    #[cfg(test)]
+    pub(crate) fn gather_schools(&self) -> usize {
+        self.stream.gather.schools().len()
+    }
+
+    /// The felled trees sunk from the streamed ground now (the run's fell step reads them).
+    #[cfg(test)]
+    pub(crate) fn felled_trees(&self) -> usize {
+        self.stream.gather.felled_count()
     }
 
     /// The streamed pixels the gathering hosts stand on, with their climate and region (the run's cast reads one).

@@ -1,10 +1,10 @@
 //! The local play run: the whole client, headless, against local copies of the account service, the relay and the
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
 //! enters, walks ten seconds, goes through a town door and back out, opens a townsman's talk and a smith's
-//! popup, talk, sell and repair windows, casts one spell, gathers one thing, opens the inventory's paper doll,
-//! rejoins to see the harvest kept, skins one body, casts the net once, reads the town panel, the held town sheet,
-//! the transport window and the Portal Book, and writes each step's outcome and a frame after each step. It runs
-//! only when DFO_LOCAL_PLAY names the servers' run file.
+//! popup, talk, sell and repair windows, casts one spell, gathers one thing and reads it on the Professions window,
+//! opens the inventory's paper doll, rejoins to see the harvest kept, skins one body, casts the net once, reads the
+//! town panel, the held town sheet, the transport window and the Portal Book, fells one tree, and writes each step's
+//! outcome and a frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -338,7 +338,7 @@ fn local_play() {
     let d2 = |n: &Node| (n.at[0] - feet[0]).powi(2) + (n.at[2] - feet[2]).powi(2);
     let nodes = r.c.gather_nodes();
     let pick = nodes.iter().filter(|n| n.kind == Kind::Herb).min_by(|a, b| d2(a).total_cmp(&d2(b))).cloned();
-    let asked = open && pick.as_ref().is_some_and(|n| gather(&mut r, n, false));
+    let asked = open && pick.as_ref().is_some_and(|n| gather(&mut r, n, false, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true));
@@ -346,6 +346,22 @@ fn local_play() {
     let said = json!({"open": open, "nodes": nodes.len(), "node": key, "asked": asked,
         "reply": reply, "character": r.online().world.prof.character.clone()});
     all &= r.step("gather", ok, said);
+
+    // 7b. the Professions window opened by its key reads the book the service answered: the herb's XP stands on the
+    // Herbalism row (not the offline samples)
+    r.c.key(KeyCode::ArrowDown, true, false);
+    r.c.key(KeyCode::ArrowDown, false, false);
+    let shown = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Professions));
+    for _ in 0..30 {
+        r.frame();
+    }
+    let rows = r.c.panels.feed.professions.as_ref().map(|s| s.professions()).unwrap_or_default();
+    let herb = rows.iter().find(|p| p.id == "herbalism").map(|p| p.xp_line.clone()).unwrap_or_default();
+    let ok = shown && ok && !herb.is_empty() && !herb.starts_with("0 /");
+    all &= r.step("professions", ok, json!({"shown": shown, "herbalism": herb, "rows": rows.len()}));
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(5, |r| !r.c.panels.is_open());
 
     // 8. the paper doll: the inventory opened by its key (the classic screen, or its Enhanced twin window) draws the
     // save's worn longsword and cuirass
@@ -444,7 +460,7 @@ fn local_play() {
     bodies.stamp(1, foe, at, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
     let body = bodies.nodes(|_| Some(at), &[SKINNING_KNIFE.template_index], now_ms).pop();
     r.online().driver.last_harvest = None;
-    let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true));
+    let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true) && v["data"]["kind"] == json!("hide"));
@@ -470,15 +486,53 @@ fn local_play() {
         Casts::default().node(&a, &[ft::FISHING_NET], now_ms, |_| false, super::prof::dice)
     });
     r.online().driver.last_harvest = None;
-    let asked = cast.as_ref().is_some_and(|n| gather(&mut r, n, true));
+    let asked = cast.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true) && v["data"]["kind"] == json!("fish"));
-    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply});
+    let schools = r.c.gather_schools();
+    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply, "schools": schools});
     all &= r.step("fish", ok, said);
 
     // 14. the world and town rows: the town panel, the held town sheet, the transport window and the Portal Book
     all &= pworld(&mut r);
+
+    // 15. fell: the nearest common tree's chop is played (the test save carries no Wood-Axe, so one is said to be in
+    // the pack, as the hunt's knife is); once the service counts its logs taken, the tree leaves the nodes (no mark,
+    // no prompt) and its own flat sinks from the ground, its stump stood where it grew
+    let feet = r.feet();
+    let d2 = |n: &Node| (n.at[0] - feet[0]).powi(2) + (n.at[2] - feet[2]).powi(2);
+    let nodes = r.c.gather_nodes();
+    let pick =
+        nodes.iter().filter(|n| n.kind == Kind::Tree && n.tier <= 1.0).min_by(|a, b| d2(a).total_cmp(&d2(b))).cloned();
+    r.online().driver.pack.push(ft::WOOD_AXE);
+    r.online().driver.last_harvest = None;
+    let asked = pick.as_ref().is_some_and(|n| gather(&mut r, n, true, true));
+    let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
+    let reply = r.online().driver.last_harvest.clone();
+    let plan = pick.as_ref().map(|n| {
+        let o = r.online();
+        let rows = BookRows {
+            book: &o.world.prof.book,
+            nodes: Vec::new(),
+            pack: o.driver.pack.clone(),
+            harvested: Default::default(),
+            gentle: true,
+            tired: false,
+            cards: false,
+            collider: None,
+            schools: Vec::new(),
+            look: ([0.0; 3], [0.0, 0.0, 1.0]),
+        };
+        let p = crate::hosts::gather::tree::plan(n, &rows);
+        format!("{} ({}, ready {})", p.verb, p.rest, p.ready)
+    });
+    let key = pick.map(|n| n.key).unwrap_or_default();
+    let sunk = answered && r.until(20, |r| r.c.felled_trees() > 0 && r.c.gather_nodes().iter().all(|n| n.key != key));
+    let ok = sunk && reply.as_ref().is_some_and(|v| v["ok"] == json!(true));
+    let said = json!({"trees": nodes.iter().filter(|n| n.kind == Kind::Tree).count(), "node": key, "plan": plan, "asked": asked,
+        "reply": reply, "felled": r.c.felled_trees()});
+    all &= r.step("fell", ok, said);
 
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
@@ -618,8 +672,9 @@ fn write_report(path: &Path, r: &Run) {
 /// The gathering host's act at node `n`, played from a stance a metre and a half off it with the eye on its aim
 /// point: E pressed, then held until the act asks its harvest, which goes up through the client's input. Whether it
 /// asked one.
-/// `gentle` plays it under the Gentle acts setting (the knife's line held, not drawn; the net's tug taken by itself).
-fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
+/// `gentle` plays it under the Gentle acts setting (the knife's line held, not drawn; the net's tug taken by itself);
+/// `strike` swings each frame too (an axe's chops, a pick's blows: each lands once the last swing is down).
+fn gather(r: &mut Run, n: &Node, gentle: bool, strike: bool) -> bool {
     let aim = [n.at[0], n.at[1] + n.lift, n.at[2]];
     let eye = [aim[0], n.at[1] + 1.6, aim[2] - 1.5];
     let d = [aim[0] - eye[0], aim[1] - eye[1], aim[2] - eye[2]];
@@ -633,6 +688,11 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
         pack: o.driver.pack.clone(),
         harvested: Default::default(),
         gentle,
+        tired: false,
+        cards: false,
+        collider: None,
+        schools: Vec::new(),
+        look: ([0.0; 3], [0.0, 0.0, 1.0]),
     };
     let mut intents = Vec::new();
     // a net's wait runs to half a minute of the act's own clock
@@ -640,7 +700,7 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
         let wall_ms = super::driver_wall_s() * 1000.0;
         let f =
             GatherFrame { dt: 0.05, now_ms: wall_ms, wall_ms, eye, fwd, feet: eye, live: true, ..Default::default() };
-        let input = GatherInput { press: i == 0, held: i > 0, ..Default::default() };
+        let input = GatherInput { press: i == 0, held: i > 0, attack: strike && i > 0, ..Default::default() };
         intents = host.step(&f, &rows, &input).intents;
         if !intents.is_empty() {
             break;

@@ -157,6 +157,8 @@ pub struct HaulWords {
     pub row: Option<(String, f64, String)>,
     /// A note card's one line.
     pub note: String,
+    /// A Motherlode's own row (`haul-lode`): its silver struck, the purse it leaves, its miners.
+    pub lode: Option<(String, String, String)>,
 }
 
 /// One pickup (`pickupEntry`): its key makes two pickups one card.
@@ -368,8 +370,7 @@ impl PickupFeed {
             return 0;
         }
         let k = hud_scale;
-        let heights: Vec<f64> =
-            cards.iter().map(|c| if c.entry.haul.is_some() { HAUL_CARD_H } else { CARD_H } * k).collect();
+        let heights: Vec<f64> = cards.iter().map(|c| card_height(&c.entry) * k).collect();
         let lower = band.lower - PICKUP_FEED_GAP * k;
         let upper = band.upper + PICKUP_FEED_GAP * k;
         let (top, shown) = pickup_feed_layout(band.base, upper, lower, &heights, PICKUP_CARD_GAP * k);
@@ -394,6 +395,18 @@ impl PickupFeed {
         shown
     }
 }
+
+/// A card's height at HUD scale 1: a Motherlode's has its own row under the bar's.
+fn card_height(e: &PickupEntry) -> f64 {
+    match &e.haul {
+        Some(h) if h.lode.is_some() => HAUL_CARD_H + LODE_ROW_H,
+        Some(_) => HAUL_CARD_H,
+        None => CARD_H,
+    }
+}
+
+/// The Motherlode row's height (`.haul-row`'s line).
+const LODE_ROW_H: f64 = 14.0;
 
 /// A card's natural width at HUD scale 1.
 fn card_width(font: &Font, e: &PickupEntry) -> f64 {
@@ -480,6 +493,21 @@ fn draw_card(out: &mut Quads, font: &Font, e: &PickupEntry, r: [f64; 4], s: f64,
             rect(out, bx, ry + 3.0 * k, bw * fill.clamp(0.0, 1.0), 4.0 * k, a(fill_c));
             bx += bw + 6.0 * k;
             text(out, end, bx, ry, small, STONE_HI);
+        }
+        if let Some((silver, held, miners)) = &h.lode {
+            let ry = y + if h.row.is_some() { 32.0 } else { 18.0 } * k;
+            let mut lx = tx;
+            // no silver struck, no coin
+            if !silver.is_empty() {
+                rect(out, lx, ry + 2.0 * k, 10.0 * k, 10.0 * k, a(SILVER));
+                lx += 16.0 * k;
+                lx += text(out, silver, lx, ry, small, SILVER_HI) + 6.0 * k;
+            }
+            if !held.is_empty() {
+                text(out, held, lx, ry, small, STONE_HI);
+            }
+            let mw = measure_text(&font.fnt, &bitmap_text(miners)) * small;
+            text(out, miners, right - mw, ry, small, STONE_HI);
         }
         return;
     }
