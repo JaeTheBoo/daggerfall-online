@@ -389,6 +389,11 @@ impl OnlineWorld {
         )
     }
 
+    /// The region last stood in (-1 none).
+    pub fn region(&self) -> i64 {
+        self.region
+    }
+
     /// world.js seatedPeerFeet: the others seated at a card table (a pose's `st`), at their feet in the room's frame.
     pub fn seated_peer_feet(&self) -> Vec<[f64; 3]> {
         let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };

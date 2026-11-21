@@ -48,7 +48,22 @@ pub struct Seated {
     /// CARDS4: the regulars' game at this cloth (cardTableSession.js), its regulars' names and the chairs free for them.
     local: Option<CardTableSession<fn() -> u32>>,
     names: Vec<String>,
-    free: usize,
+    free: Vec<usize>,
+    /// The table's chairs, and the tavern its regulars are seeded by.
+    chair_seats: Vec<dfo_scene::cards::tables::Seat>,
+    folk: Folk,
+    /// Each regular's seed, bank and gender, by name order (regularSeeds).
+    seeds: Vec<(u32, u32, u32)>,
+    /// cardBark: a regular's line over his head, `(session seat, text, said at)`.
+    barks: Vec<(usize, String, f64)>,
+}
+
+/// The tavern the regulars belong to: its building key, its town's map id and the region stood in (-1 unknown).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Folk {
+    pub key: i64,
+    pub town: u32,
+    pub region: i64,
 }
 
 /// worldModes.js cardRand32: the table's own source.
@@ -56,18 +71,78 @@ fn rand32() -> u32 {
     (crate::online::driver::rand01() * 4_294_967_296.0) as u32
 }
 
-/// worldModes.js tavernRegulars over regularSeeds: the same names each evening, one for each free chair (at most 5).
-// shortcut: seeded without the building's key and home town (the room's building does not carry them here) and named
-// from the Breton bank; seed from both, and the province's bank, when the interior host keeps them.
-fn tavern_regulars(table: i64, n: usize) -> Vec<String> {
-    (0..n.clamp(1, 5))
+/// worldModes.js regularSeeds: each regular's seed (the building's key and its town), name bank and gender.
+// shortcut: the bank is the region's (mapsTables.js REGION_NAME_BANKS, Daggerfall's for none); past the Bay the JS reads
+// the province's people (host.provinceBank); read it when the client keeps the province's bank.
+fn regular_seeds(f: Folk, n: usize) -> Vec<(u32, u32, u32)> {
+    let banks = &dfo_sysb::naval::ship_name_bank::REGION_NAME_BANKS;
+    let bank = usize::try_from(f.region).ok().and_then(|r| banks.get(r)).copied().unwrap_or(banks[0]) as u32;
+    let town = f.town.wrapping_mul(0x9E37_79B1);
+    (0..n)
         .map(|i| {
-            let seed = (31 + i as u32 * 7919 + 1) ^ (table as u32).wrapping_mul(0x9E37_79B1);
-            let gender = (i % 2) as f64;
-            dfo_netrest::names::region::seeded_person_name(f64::from(seed), 0.0, gender, None, -1.0, None)
-                .unwrap_or_else(|| format!("Regular {}", i + 1))
+            let seed = ((f.key as u32).wrapping_mul(31).wrapping_add(i as u32 * 7919).wrapping_add(1)) ^ town;
+            (seed, bank, (i % 2) as u32)
         })
         .collect()
+}
+
+/// worldModes.js tavernRegulars: the same names each evening at this building, one for each free chair (1 to 5).
+fn tavern_regulars(f: Folk, n: usize) -> (Vec<String>, Vec<(u32, u32, u32)>) {
+    let seeds = regular_seeds(f, n.clamp(1, 5));
+    let names = seeds
+        .iter()
+        .enumerate()
+        .map(|(i, &(seed, bank, gender))| {
+            let region = f.region as f64;
+            dfo_netrest::names::region::seeded_person_name(
+                f64::from(seed),
+                f64::from(bank),
+                f64::from(gender),
+                None,
+                region,
+                None,
+            )
+            .unwrap_or_else(|| format!("Regular {}", i + 1))
+        })
+        .collect();
+    (names, seeds)
+}
+
+/// cardRegulars.js regularBark: a regular's words for his play (`act`, `won`, `leave`), or None.
+pub fn regular_bark(e: &Value, roll: f64) -> Option<String> {
+    let one = |l: &[&str]| l[((roll * l.len() as f64).floor() as usize).min(l.len() - 1)].to_string();
+    let to = num(&e["to"]);
+    match e["t"].as_str()? {
+        "act" if e["allIn"] == json!(true) => Some(one(&["All of it.", "Everything I have.", "I'm all in."])),
+        "act" => match e["type"].as_str()? {
+            "raise" if e["bet"] == json!(true) => Some(one(&[&format!("{to}."), &format!("Bet {to}.")])),
+            "raise" => Some(one(&[&format!("Raise. {to}."), &format!("Make it {to}.")])),
+            "call" => Some(one(&["I'll see that.", "Call.", "I'm in."])),
+            "check" => Some(one(&["Check.", "I'll knock."])),
+            "fold" => Some(one(&["Not this one.", "I'm out.", "Fold."])),
+            _ => None,
+        },
+        "won" => Some(one(&["Mine, I think.", "Ha! Pay up.", "Lady luck."])),
+        "leave" => Some(one(&["That's me cleaned out.", "Gods. I'm done for the night."])),
+        _ => None,
+    }
+}
+
+/// The id a regular is drawn by: his table's key and his seat (`card:${key}:${i}`), hashed.
+fn regular_id(f: Folk, table: i64, i: usize) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    format!("card:{}:{}:{table}:{i}", f.town, f.key).hash(&mut h);
+    h.finish() | (1 << 63)
+}
+
+/// A JS number's words (a whole number without its point).
+fn num(v: &Value) -> String {
+    match v.as_f64() {
+        Some(f) if f.fract() == 0.0 => format!("{}", f as i64),
+        Some(f) => format!("{f}"),
+        None => "undefined".into(),
+    }
 }
 
 /// Where the seated player looks from (cardSeat's eye, yaw and pitch), and the body's eye when it sat: a body that
@@ -144,7 +219,11 @@ impl CardTable {
             stake_seated: false,
             local: None,
             names: Vec::new(),
-            free: 0,
+            free: Vec::new(),
+            chair_seats: Vec::new(),
+            folk: Folk::default(),
+            seeds: Vec::new(),
+            barks: Vec::new(),
         };
         if !gold {
             self.out.push(sit_word(&mut s, now));
@@ -156,13 +235,64 @@ impl CardTable {
     /// openCardGame with no relay that deals: the regulars' game's buy-in, `free` chairs left for them.
     // shortcut: always the friendly game (chips, no regulars' book); the native client keeps no offline purse, so the
     // gold game and regularsFor/regularsAfter's book wait for one.
-    pub fn sit_regulars(&mut self, (table, chair, chairs): (i64, i64, i64), stakes: Stakes, free: usize, now: f64) {
+    pub fn sit_regulars(&mut self, (table, chair, chairs): (i64, i64, i64), stakes: Stakes, now: f64) {
         self.sit((table, chair, chairs), stakes, "", 0, false, now);
         if let Some(g) = self.seat.as_mut() {
-            (g.remote, g.phase, g.free) = (None, "buyin".into(), free);
-            g.names = tavern_regulars(table, free);
+            (g.remote, g.phase) = (None, "buyin".into());
         }
         self.out.retain(|w| w["op"] != "sit");
+    }
+
+    /// The chairs at the seat's table (`seats`), those free for the regulars, and whose tavern it is.
+    pub fn chairs(&mut self, seats: &[dfo_scene::cards::tables::Seat], free: Vec<usize>, folk: Folk) {
+        let Some(g) = self.seat.as_mut() else { return };
+        (g.names, g.seeds) = tavern_regulars(folk, free.len());
+        (g.chair_seats, g.free, g.folk) = (seats.to_vec(), free, folk);
+    }
+
+    /// cardRegularsNow over regularsToStand: the regulars still at the table, each in his chair, as the room's people.
+    // shortcut: drawn as a townsperson's standing sprite of his race (the sprite lane), without his clothes or the
+    // seated pose; the Morrowind body layers pose him when the client draws peers' bodies.
+    pub fn regulars_now(&self) -> Vec<dfo_intent::Mobile> {
+        let Some(g) = self.seat.as_ref() else { return Vec::new() };
+        let Some(s) = g.local.as_ref() else { return Vec::new() };
+        let mut out = Vec::new();
+        for (i, seat) in s.seats.iter().enumerate() {
+            if seat.kind != "patron" || seat.gone {
+                continue;
+            }
+            let Some(at) = i.checked_sub(1).and_then(|k| g.free.get(k)).and_then(|c| g.chair_seats.get(*c)) else {
+                continue;
+            };
+            let Some(&(seed, bank, gender)) = g.names.iter().position(|n| *n == seat.name).and_then(|k| g.seeds.get(k))
+            else {
+                continue;
+            };
+            let look = dfo_scene::cards::regulars::regular_look(seed, bank, gender, None);
+            let archive = dfo_mobiles::person_archive(&look.race, gender == 1, look.face_index as usize);
+            out.push(dfo_intent::Mobile {
+                id: regular_id(g.folk, g.table, i),
+                kind: dfo_intent::MobileKind::Person { archive },
+                anim: dfo_intent::MobileAnim::Idle,
+                feet: at.feet.map(|v| v as f32),
+                yaw: at.yaw as f32,
+            });
+        }
+        out
+    }
+
+    /// The regulars' lines over their heads now (BARK_MS each), at the head over each one's chair.
+    pub fn barks_now(&self, now: f64) -> Vec<([f64; 3], &str)> {
+        let Some(g) = self.seat.as_ref() else { return Vec::new() };
+        let head = dfo_scene::cards::regulars::REGULAR_HEAD_M;
+        g.barks
+            .iter()
+            .filter(|b| now - b.2 < dfo_scene::cards::regulars::BARK_MS)
+            .filter_map(|(i, text, _)| {
+                let at = i.checked_sub(1).and_then(|k| g.free.get(k)).and_then(|c| g.chair_seats.get(*c))?;
+                Some(([at.feet[0], at.feet[1] + head, at.feet[2]], text.as_str()))
+            })
+            .collect()
     }
 
     /// The regulars' game's frame (cardGameFrame): the patrons' thought and the deal, the events into the log.
@@ -179,7 +309,27 @@ impl CardTable {
             if !line.is_empty() {
                 g.log.push(line);
             }
+            // cardBark: a regular says his play; a showdown's winners their win
+            let roll = f64::from(rand32()) / 4_294_967_296.0;
+            let (said, by): (Value, Vec<usize>) = match e["t"].as_str() {
+                Some("act" | "leave") => (e.clone(), e["seat"].as_u64().map(|k| k as usize).into_iter().collect()),
+                Some("showdown") => (
+                    json!({ "t": "won" }),
+                    dfo_arena::card::hud::showdown_winners(&e)
+                        .iter()
+                        .flat_map(|w| w.seats.iter().filter_map(|x| x.as_u64().map(|k| k as usize)))
+                        .collect(),
+                ),
+                _ => continue,
+            };
+            for k in by.into_iter().filter(|k| s.seats.get(*k).is_some_and(|x| x.kind == "patron")) {
+                if let Some(text) = regular_bark(&said, roll) {
+                    g.barks.retain(|b| b.0 != k);
+                    g.barks.push((k, text, now));
+                }
+            }
         }
+        g.barks.retain(|b| now - b.2 < dfo_scene::cards::regulars::BARK_MS);
         let cut = g.log.len().saturating_sub(LOG_KEPT);
         g.log.drain(..cut);
         if let Some(why) = s.over.clone().filter(|_| g.phase != "over") {
@@ -288,13 +438,10 @@ impl CardTable {
             return;
         }
         // cardPress alone: Play the regulars leaves the relay's table for the regulars' buy-in
-        if id == "regulars" && g.remote.is_some() && g.free > 0 {
+        if id == "regulars" && g.remote.is_some() && !g.free.is_empty() {
             self.stands_due.push(g.table);
             (g.remote, g.phase) = (None, "buyin".into());
             g.log.clear();
-            if g.names.is_empty() {
-                g.names = tavern_regulars(g.table, g.free);
-            }
             return;
         }
         if g.remote.is_none() && !g.gold {
@@ -321,14 +468,14 @@ impl CardTable {
             if g.phase != "buyin" {
                 return;
             }
-            if g.free == 0 {
+            if g.free.is_empty() {
                 self.said.push("There is no chair left at this table for a regular.".into());
                 return;
             }
             let Some(b) = buy_in_range((FRIENDLY_CHIPS_BB * g.stakes.bb) as f64, g.stakes.bb) else { return };
             let amount = value.unwrap_or(b.min).clamp(b.min, b.max);
             let mut r: fn() -> u32 = rand32;
-            let patrons = seat_patrons(&g.names, g.stakes.bb, &mut r, g.free + 1);
+            let patrons = seat_patrons(&g.names, g.stakes.bb, &mut r, g.free.len() + 1);
             let you = PlayerIn { id: "you".into(), name: "You".into(), stack: amount };
             g.local = Some(CardTableSession::new(you, &patrons, g.stakes, rand32 as fn() -> u32, now));
             g.phase = "playing".into();
@@ -371,7 +518,7 @@ impl CardTable {
             waiting: r.seated() < 2 && r.state.as_ref().is_none_or(|s| s["hand"].is_null()),
             clock: (r.clock_left(now) / 1000.0).ceil(),
             error: r.error.clone(),
-            regulars: Some(g.free > 0),
+            regulars: Some(!g.free.is_empty()),
             gold: g.gold,
         });
         let buy_in = if g.gold { g.purse } else { (FRIENDLY_CHIPS_BB * g.stakes.bb) as f64 };
@@ -412,6 +559,8 @@ pub fn sit_at(
     let Some(t) = tables.get(i) else { return };
     // worldModes.js sitAtCardTable: another player's chair is theirs (takenSeats over host.seatedPeers)
     let peers = online.as_ref().map(|o| o.seated_peer_feet()).unwrap_or_default();
+    let folk = Folk { key: t.keyed.0, town: t.keyed.1, region: online.as_ref().map_or(-1, |o| o.region()) };
+    let free_of = |k: usize, taken: &[usize]| (0..t.seats.len()).filter(|c| *c != k && !taken.contains(c)).collect();
     let regulars = |ct: &mut CardTable, taken: &[usize]| {
         let Some(k) =
             dfo_scene::cards::tables::nearest_free_seat(&t.seats, f64::from(body[0]), f64::from(body[2]), taken)
@@ -419,9 +568,9 @@ pub fn sit_at(
             ct.said.push("Every seat at this table is taken.".into());
             return;
         };
-        let free = t.seats.len().saturating_sub(taken.len() + 1);
         let stakes = dfo_arena::card::session::stakes_for(quality);
-        ct.sit_regulars((i as i64, k as i64, t.seats.len() as i64), stakes, free, now);
+        ct.sit_regulars((i as i64, k as i64, t.seats.len() as i64), stakes, now);
+        ct.chairs(&t.seats, free_of(k, taken), folk);
         let st = t.seats[k];
         ct.view = Some(SeatView {
             eye: st.eye.map(|v| v as f32),
@@ -463,9 +612,7 @@ pub fn sit_at(
     let st = seats[k];
     let stakes = dfo_arena::card::session::stakes_for(quality);
     ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, t.gold, now);
-    if let Some(g) = ct.seat.as_mut() {
-        g.free = seats.len().saturating_sub(taken.len() + 1);
-    }
+    ct.chairs(seats, free_of(k, &taken), folk);
     let eye = st.eye.map(|v| v as f32);
     ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body, seat: st });
 }
@@ -605,7 +752,19 @@ mod tests {
     #[test]
     fn the_regulars_deal_without_a_relay_and_the_hand_plays_on() {
         let mut c = CardTable::default();
-        c.sit_regulars((0, 0, 4), Stakes { sb: 1, bb: 2 }, 3, 0.0);
+        c.sit_regulars((0, 0, 4), Stakes { sb: 1, bb: 2 }, 0.0);
+        let seat = dfo_scene::cards::tables::Seat {
+            x: 0.0,
+            z: 0.0,
+            floor_y: 0.0,
+            side: dfo_scene::cards::tables::Side::PosX,
+            feet: [0.0; 3],
+            top: 0.8,
+            eye: [0.0; 3],
+            yaw: 0.0,
+            pitch: 0.0,
+        };
+        c.chairs(&[seat; 4], vec![1, 2, 3], Folk { key: 5, town: 9, region: 17 });
         assert!(c.out.is_empty(), "no word goes to a relay");
         assert_eq!(c.model(0.0).map(|_| ()), Some(()));
         c.press("deal", Some(200));
@@ -614,8 +773,17 @@ mod tests {
             c.local_frame(f64::from(t) * 100.0);
         }
         assert!(!c.seat.as_ref().unwrap().log.is_empty(), "the hands are told");
+        assert!(!c.regulars_now().is_empty(), "the regulars sit in their chairs");
         c.stand();
         assert!(c.said.iter().any(|l| l == "You leave the friendly game."));
         assert!(c.out.is_empty());
+    }
+
+    #[test]
+    fn a_regular_barks_his_play() {
+        let raise = json!({ "t": "act", "type": "raise", "to": 12, "bet": true });
+        assert_eq!(regular_bark(&raise, 0.9).as_deref(), Some("Bet 12."));
+        assert_eq!(regular_bark(&json!({ "t": "won" }), 0.0).as_deref(), Some("Mine, I think."));
+        assert_eq!(regular_bark(&json!({ "t": "hand" }), 0.0), None);
     }
 }

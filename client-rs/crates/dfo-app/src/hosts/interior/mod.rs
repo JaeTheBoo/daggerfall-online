@@ -96,6 +96,8 @@ enum Way {
         room: Option<String>,
         frame: [f64; 16],
         building: Option<Building>,
+        /// The building's key and its town's map id (worldModes.js cardTableKey's and regularSeeds' seeds).
+        keyed: (i64, u32),
     },
     /// Into the street's dungeon through `door`, and the dungeon's relay room.
     Dungeon { street: Place, door: Door, room: Option<String> },
@@ -232,13 +234,16 @@ impl InteriorHosts {
     /// The room about to be shown, before its scene is uploaded: a tavern's card tables stood in it.
     pub fn stand_tables(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         self.tables.clear();
-        let Some(Step { to, how: Way::Room { building: Some(b), .. }, .. }) = self.pending.as_ref() else { return };
+        let Some(Step { to, how: Way::Room { building: Some(b), keyed, .. }, .. }) = self.pending.as_ref() else {
+            return;
+        };
         let (Some(a), Place::Interior { block, record }) = (self.arena2.as_deref(), to) else { return };
         if shown != Some(to) || b.building_type != tables::TAVERN {
             return;
         }
         if let Ok(room) = doors::room_of(a, block, *record) {
             self.tables = tables::stand_tables(&room, loaded);
+            self.tables.iter_mut().for_each(|t| t.keyed = *keyed);
         }
     }
 
@@ -268,7 +273,7 @@ impl InteriorHosts {
         let Some(step) = step.filter(|s| &s.to == place) else { return };
         let arena2 = self.arena2.clone();
         match step.how {
-            Way::Room { street, door, siblings, room, frame, building } => {
+            Way::Room { street, door, siblings, room, frame, building, .. } => {
                 self.walked = Some(Walked::Into { room, frame: Some(frame) });
                 // interiorLanding from the street door, whose centre in the room's frame is its own model-local one
                 let room = arena2.as_deref().map(|a| match place {
@@ -610,6 +615,7 @@ impl InteriorHosts {
                             room,
                             frame: w.door.matrix,
                             building: w.building,
+                            keyed: (key, w.map_id),
                         }
                     }
                 })

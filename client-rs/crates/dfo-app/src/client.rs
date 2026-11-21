@@ -1286,6 +1286,9 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
+        // pkg-screens: the regulars sit in their chairs (cardRegulars.js), drawn as the room's people are
+        let joined: Vec<dfo_intent::Mobile> = mobiles.iter().copied().chain(self.cards.regulars_now()).collect();
+        let mobiles = &joined;
         if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
@@ -1491,6 +1494,19 @@ impl Client {
         // pkg-screens: the mounted widgets over the world and HUD, under the windows.
         if !front_up {
             if let Some(art) = self.screens.art.as_mut() {
+                // pkg-screens: the regulars' lines over their heads (cardRegulars.js regularBark, BARK_MS)
+                let (bw, bh, cam) = (f64::from(width), f64::from(height), &self.cam);
+                let mut bq = dfo_ui::Quads::new();
+                for (at, text) in self.cards.barks_now(self.clock_ms) {
+                    if let Some([x, y]) = crate::hosts::combat::project(cam, at) {
+                        let tw = dfo_ui::text::measure_text(&art.fonts[3].fnt, text);
+                        let (x, y) = (x * bw - tw / 2.0, y * bh);
+                        dfo_ui::text::draw_text(&mut bq, &art.fonts[3], text, x, y, 1.0, [1.0, 1.0, 0.85, 1.0]);
+                    }
+                }
+                if !bq.is_empty() {
+                    art.ui.draw(gpu, target, width, height, &bq, None);
+                }
                 self.mounted.load_art(gpu, &mut art.ui, self.arena2.as_deref());
                 let mut q = dfo_ui::Quads::new();
                 self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
