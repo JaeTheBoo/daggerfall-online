@@ -100,6 +100,10 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
 
+# pkg-staff draw: the freeze's end in the host's own time zone (localtime_r), as the JS's toLocaleString
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 # The walk conformance test encodes the motor frame as the game server reads it.
 dfo-wire = { path = "../dfo-wire" }
