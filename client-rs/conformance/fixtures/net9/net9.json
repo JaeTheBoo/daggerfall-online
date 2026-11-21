@@ -1,0 +1,3814 @@
+{
+ "glint": [
+  {
+   "op": "rec",
+   "at": 10,
+   "rec": {
+    "i": 7,
+    "t": 5,
+    "h": 50
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 10,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 10.1,
+   "rec": {
+    "i": 7,
+    "wk": 0,
+    "wy": 0.25,
+    "wl": 700,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 1
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 10.1,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.9
+   ]
+  },
+  {
+   "op": "read",
+   "at": 10.3,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.2
+   ]
+  },
+  {
+   "op": "read",
+   "at": 10.75,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.8000000000000043
+   ]
+  },
+  {
+   "op": "read",
+   "at": 10.79,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.9600000000000009
+   ]
+  },
+  {
+   "op": "read",
+   "at": 10.81,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 11,
+   "rec": {
+    "i": 7,
+    "wk": 10,
+    "wy": 0.25,
+    "wl": 500,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 2
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 11,
+   "glint": [
+    1,
+    0.12,
+    0.08,
+    0.2
+   ]
+  },
+  {
+   "op": "read",
+   "at": 11.2,
+   "glint": [
+    1,
+    0.12,
+    0.08,
+    0.2
+   ]
+  },
+  {
+   "op": "read",
+   "at": 11.45,
+   "glint": [
+    1,
+    0.12,
+    0.08,
+    0.7999999999999972
+   ]
+  },
+  {
+   "op": "rec",
+   "at": 11.46,
+   "rec": {
+    "i": 7,
+    "wk": 42,
+    "wy": 0.25,
+    "wl": 0,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 2
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 11.46,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 12,
+   "rec": {
+    "i": 7,
+    "wk": 17,
+    "wy": 0.25,
+    "wl": 800,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 3
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 12.1,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 12.2,
+   "rec": {
+    "i": 7
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 12.2,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 13,
+   "rec": {
+    "i": 7,
+    "wk": 3,
+    "wy": 0.25,
+    "wl": 3000,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 4
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 13.5,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.2
+   ]
+  },
+  {
+   "op": "rec",
+   "at": 13.6,
+   "rec": {
+    "i": 7,
+    "ws": 1
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 13.6,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 14,
+   "rec": {
+    "i": 7,
+    "wk": 4,
+    "wy": 0.25,
+    "wl": 300,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 5
+   },
+   "ok": true
+  },
+  {
+   "op": "rec",
+   "at": 14.1,
+   "rec": {
+    "i": 7,
+    "wk": 5,
+    "wy": 0.25,
+    "wl": 900,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 6
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 14.1,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.43333333333333507
+   ]
+  },
+  {
+   "op": "read",
+   "at": 14.5,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.2
+   ]
+  },
+  {
+   "op": "rec",
+   "at": 15,
+   "rec": {
+    "i": 7,
+    "wk": 6,
+    "wy": 0.25,
+    "wl": 400,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 6
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 15,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 16,
+   "rec": {
+    "i": 7,
+    "wk": 6,
+    "wy": 0.25,
+    "wl": 400,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 7,
+    "ws": 2
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 16.1,
+   "glint": [
+    1,
+    0.42,
+    0.12,
+    0.2
+   ]
+  },
+  {
+   "op": "rec",
+   "at": 16.2,
+   "rec": {
+    "i": 7,
+    "ws": 2
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 16.2,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 17,
+   "rec": {
+    "i": 7,
+    "wk": 9,
+    "wy": 0.25,
+    "wl": 100,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 8
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 17.01,
+   "glint": [
+    1,
+    0.12,
+    0.08,
+    0.6400000000000006
+   ]
+  },
+  {
+   "op": "rec",
+   "at": 18,
+   "rec": {
+    "i": 7,
+    "wk": 7,
+    "wy": 0.25,
+    "wl": 100,
+    "wo": [
+     1,
+     0,
+     2
+    ],
+    "wn": 9
+   },
+   "ok": false
+  },
+  {
+   "op": "read",
+   "at": 18,
+   "glint": null
+  },
+  {
+   "op": "rec",
+   "at": 19,
+   "rec": {
+    "i": 7,
+    "d": 1
+   },
+   "ok": true
+  },
+  {
+   "op": "read",
+   "at": 19,
+   "glint": null
+  }
+ ],
+ "bosses": [
+  {
+   "data": {
+    "sb": [
+     [
+      3,
+      200
+     ]
+    ],
+    "rz": [
+     [
+      3,
+      "s.abcdef12"
+     ]
+    ]
+   },
+   "bosses": [
+    3
+   ]
+  },
+  {
+   "data": {
+    "sb": [
+     [
+      3,
+      200
+     ]
+    ],
+    "rz": [
+     [
+      4,
+      "s.abcdef12"
+     ]
+    ]
+   },
+   "bosses": []
+  },
+  {
+   "data": {
+    "sb": [
+     [
+      3,
+      100
+     ]
+    ],
+    "rz": [
+     [
+      3,
+      "s.abcdef12"
+     ]
+    ]
+   },
+   "bosses": []
+  },
+  {
+   "data": {
+    "sb": [
+     [
+      3,
+      200
+     ],
+     [
+      4,
+      200
+     ]
+    ],
+    "rz": [
+     [
+      3,
+      "1:20:300"
+     ],
+     [
+      4,
+      "1:20:300"
+     ]
+    ]
+   },
+   "bosses": [
+    3
+   ]
+  },
+  {
+   "data": {
+    "sb": [
+     [
+      3,
+      200
+     ]
+    ],
+    "rz": [
+     [
+      3,
+      "nope"
+     ]
+    ]
+   },
+   "bosses": []
+  },
+  {
+   "data": {
+    "sb": "x",
+    "rz": [
+     [
+      3,
+      "s.abcdef12"
+     ]
+    ]
+   },
+   "bosses": []
+  }
+ ],
+ "chat": {
+  "lines": [
+   [
+    "local",
+    {
+     "id": "sockCyd1",
+     "name": "Cyd",
+     "text": "old",
+     "at": 5,
+     "sub": "acctCyd",
+     "sg": "g0"
+    },
+    1000000
+   ],
+   [
+    "local",
+    {
+     "id": "sockBob1",
+     "name": "Bob",
+     "text": "too old",
+     "at": 6,
+     "sub": "acctBob",
+     "sg": "g1"
+    },
+    1000000
+   ],
+   [
+    "local",
+    {
+     "id": "sockCyd1",
+     "name": "Cyd",
+     "text": "hello",
+     "at": 7,
+     "sub": "acctCyd",
+     "sg": "g2"
+    },
+    109000000
+   ],
+   [
+    "local",
+    {
+     "id": "sockDee1",
+     "name": "Dee",
+     "text": "unstamped",
+     "at": 8,
+     "sub": "acctDee"
+    },
+    109000000
+   ],
+   [
+    "local",
+    {
+     "id": "sockBob1",
+     "name": "Bob",
+     "text": "drawn",
+     "raw": "as stamped",
+     "at": 9,
+     "sub": "acctBob",
+     "sg": "g3"
+    },
+    109000000
+   ],
+   [
+    "trade",
+    {
+     "id": "sockBob1",
+     "name": "Bob",
+     "text": "buy",
+     "at": 10,
+     "sub": "acctBob",
+     "sg": "g4"
+    },
+    109000000
+   ],
+   [
+    "local",
+    {
+     "id": "sockEve1",
+     "name": "Eve",
+     "text": "x",
+     "at": 11,
+     "sub": "acctEve",
+     "sg": "g5"
+    },
+    109000000
+   ],
+   [
+    "local",
+    {
+     "id": "sockBob1",
+     "name": "Bob",
+     "text": "same",
+     "raw": "same",
+     "at": 12,
+     "sub": "acctBob",
+     "sg": "g6"
+    },
+    109000000
+   ],
+   [
+    "local",
+    {
+     "name": "Game",
+     "text": "a notice",
+     "system": true
+    },
+    109000000
+   ]
+  ],
+  "now": 109000005,
+  "menus": [
+   {
+    "glyphs": [],
+    "seq": 1,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 2,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 3,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 4,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 5,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 7,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 8,
+    "rows": [
+     {
+      "label": "Report: Harassment or bullying",
+      "menu": []
+     },
+     {
+      "label": "Report: Hate or slurs",
+      "menu": []
+     },
+     {
+      "label": "Report: Sexual remarks",
+      "menu": []
+     },
+     {
+      "label": "Report: Threats",
+      "menu": []
+     },
+     {
+      "label": "Report: Spam or scams",
+      "menu": []
+     },
+     {
+      "label": "Report: Something else",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [],
+    "seq": 9,
+    "rows": []
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 1,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 2,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 3,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 4,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 5,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 7,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 8,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "seq": 9,
+    "rows": []
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 1,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 2,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 3,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 4,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 5,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 7,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 8,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Freeze",
+      "menu": []
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "seq": 9,
+    "rows": []
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 1,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 2,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 3,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Cyd for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 4,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Dee for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 5,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 7,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Eve for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 8,
+    "rows": [
+     {
+      "label": "Follow",
+      "menu": []
+     },
+     {
+      "label": "TP",
+      "menu": []
+     },
+     {
+      "label": "Message on screen",
+      "menu": []
+     },
+     {
+      "label": "Mute…",
+      "menu": [
+       {
+        "label": "30 min",
+        "menu": []
+       },
+       {
+        "label": "1 hour",
+        "menu": []
+       },
+       {
+        "label": "1 day",
+        "menu": []
+       },
+       {
+        "label": "7 days",
+        "menu": []
+       }
+      ]
+     },
+     {
+      "label": "Ban…",
+      "menu": [
+       {
+        "label": "1 day",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 1 day",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "7 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 7 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "30 days",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for 30 days",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       },
+       {
+        "label": "For good",
+        "menu": [
+         {
+          "label": "Confirm: ban Bob for good",
+          "menu": []
+         },
+         {
+          "label": "Ban with a reason (typed in chat)",
+          "menu": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Notes",
+      "menu": []
+     },
+     {
+      "label": "Watch",
+      "menu": []
+     },
+     {
+      "label": "Block",
+      "menu": []
+     }
+    ]
+   },
+   {
+    "glyphs": [
+     "shadowfang"
+    ],
+    "seq": 9,
+    "rows": []
+   }
+  ],
+  "reports": [
+   {
+    "sub": "acctBob",
+    "max": 16,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     },
+     {
+      "tab": "trade",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 10,
+      "text": "buy",
+      "sg": "g4"
+     },
+     {
+      "tab": "local",
+      "sub": "acctEve",
+      "name": "Eve",
+      "at": 11,
+      "text": "x",
+      "sg": "g5"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 12,
+      "text": "same",
+      "sg": "g6"
+     }
+    ]
+   },
+   {
+    "sub": "acctBob",
+    "max": 2,
+    "lines": [
+     {
+      "tab": "trade",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 10,
+      "text": "buy",
+      "sg": "g4"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 12,
+      "text": "same",
+      "sg": "g6"
+     }
+    ]
+   },
+   {
+    "sub": "acctCyd",
+    "max": 16,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     }
+    ]
+   },
+   {
+    "sub": "acctCyd",
+    "max": 2,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     }
+    ]
+   },
+   {
+    "sub": "acctDee",
+    "max": 16,
+    "lines": []
+   },
+   {
+    "sub": "acctDee",
+    "max": 2,
+    "lines": []
+   },
+   {
+    "sub": "acctZed",
+    "max": 16,
+    "lines": []
+   },
+   {
+    "sub": "acctZed",
+    "max": 2,
+    "lines": []
+   },
+   {
+    "sub": "acctCyd",
+    "seq": 1,
+    "lines": []
+   },
+   {
+    "sub": "acctBob",
+    "seq": 2,
+    "lines": []
+   },
+   {
+    "sub": "acctCyd",
+    "seq": 3,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     }
+    ]
+   },
+   {
+    "sub": "acctDee",
+    "seq": 4,
+    "lines": []
+   },
+   {
+    "sub": "acctBob",
+    "seq": 5,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     }
+    ]
+   },
+   {
+    "sub": "acctEve",
+    "seq": 7,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctCyd",
+      "name": "Cyd",
+      "at": 7,
+      "text": "hello",
+      "sg": "g2"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     },
+     {
+      "tab": "local",
+      "sub": "acctEve",
+      "name": "Eve",
+      "at": 11,
+      "text": "x",
+      "sg": "g5"
+     }
+    ]
+   },
+   {
+    "sub": "acctBob",
+    "seq": 8,
+    "lines": [
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 9,
+      "text": "as stamped",
+      "sg": "g3"
+     },
+     {
+      "tab": "local",
+      "sub": "acctEve",
+      "name": "Eve",
+      "at": 11,
+      "text": "x",
+      "sg": "g5"
+     },
+     {
+      "tab": "local",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 12,
+      "text": "same",
+      "sg": "g6"
+     }
+    ]
+   },
+   {
+    "sub": "acctBob",
+    "seq": 6,
+    "lines": [
+     {
+      "tab": "trade",
+      "sub": "acctBob",
+      "name": "Bob",
+      "at": 10,
+      "text": "buy",
+      "sg": "g4"
+     }
+    ]
+   }
+  ],
+  "presses": [
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Report: Spam or scams"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/safety/report",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "reason": "spam",
+       "note": "",
+       "lines": [
+        {
+         "tab": "local",
+         "sub": "acctBob",
+         "name": "Bob",
+         "at": 9,
+         "text": "as stamped",
+         "sg": "g3"
+        },
+        {
+         "tab": "local",
+         "sub": "acctEve",
+         "name": "Eve",
+         "at": 11,
+         "text": "x",
+         "sg": "g5"
+        },
+        {
+         "tab": "local",
+         "sub": "acctBob",
+         "name": "Bob",
+         "at": 12,
+         "text": "same",
+         "sg": "g6"
+        }
+       ]
+      }
+     }
+    ],
+    "said": [
+     "Reported Bob. The moderators will see it. /block Bob hides them from you now."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Report: Spam or scams"
+    ],
+    "seq": 5,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/safety/report",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "reason": "spam",
+       "note": "",
+       "lines": [
+        {
+         "tab": "local",
+         "sub": "acctCyd",
+         "name": "Cyd",
+         "at": 7,
+         "text": "hello",
+         "sg": "g2"
+        },
+        {
+         "tab": "local",
+         "sub": "acctBob",
+         "name": "Bob",
+         "at": 9,
+         "text": "as stamped",
+         "sg": "g3"
+        }
+       ]
+      }
+     }
+    ],
+    "said": [
+     "Reported Bob. The moderators will see it. /block Bob hides them from you now."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Report: Spam or scams"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": true,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "You have been signed out. Sign in again."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Block"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": true,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "You have been signed out. Sign in again."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "TP"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [],
+    "said": [],
+    "tps": [
+     "sockBob1"
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "TP"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": [
+     [
+      "sockBob1",
+      "acctBob"
+     ]
+    ],
+    "sent": [],
+    "said": [],
+    "tps": [
+     "sockBob1"
+    ]
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "TP"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": [
+     [
+      "sockBob1",
+      "acctZed"
+     ]
+    ],
+    "sent": [],
+    "said": [
+     "That player is not online."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctDee",
+    "path": [
+     "Report: Threats"
+    ],
+    "seq": 4,
+    "id": "sockDee1",
+    "out": false,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "There is nothing they said here to report. You can only report lines you saw while you were online."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [],
+    "sub": "acctBob",
+    "path": [
+     "Block"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/safety/block",
+      "method": "POST",
+      "body": {
+       "target": "acctBob"
+      }
+     }
+    ],
+    "said": [
+     "You blocked Bob. You will not see their lines, invites or requests. /unblock Bob undoes it."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "Mute…",
+     "30 min"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/mod/mute",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "minutes": 30
+      }
+     }
+    ],
+    "said": [
+     "Bob is muted for 30 minutes. It takes effect when they next connect."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "Mute…",
+     "7 days"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/mod/mute",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "minutes": 10080
+      }
+     }
+    ],
+    "said": [
+     "Bob is muted for 10080 minutes. It takes effect when they next connect."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "mod"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "Ban…",
+     "7 days",
+     "Confirm: ban Bob for 7 days"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/mod/ban",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "days": 7
+      }
+     }
+    ],
+    "said": [
+     "{name} is banned until Invalid Date."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "Ban…",
+     "For good",
+     "Confirm: ban Bob for good"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [
+     {
+      "path": "/v1/mod/ban",
+      "method": "POST",
+      "body": {
+       "target": "acctBob",
+       "days": 0
+      }
+     }
+    ],
+    "said": [
+     "{name} is banned until Invalid Date."
+    ],
+    "tps": []
+   },
+   {
+    "glyphs": [
+     "dev"
+    ],
+    "sub": "acctBob",
+    "path": [
+     "Freeze"
+    ],
+    "seq": 8,
+    "id": "sockBob1",
+    "out": false,
+    "peers": null,
+    "sent": [],
+    "said": [
+     "Staff Panel: Freeze Bob. Nothing opens without the Staff Panel extension."
+    ],
+    "tps": []
+   }
+  ]
+ }
+}

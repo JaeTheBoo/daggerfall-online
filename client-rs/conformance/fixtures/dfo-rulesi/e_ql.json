@@ -1,0 +1,1 @@
+[["places",["real"],{"rows":131,"has":true,"row":["0","14","21"],"home":null}],["places",["schema: *name,p1,p2,p3\r\n-- a comment\r\nhome, 0, 1, 2\r\ntempleArkay, 9, 9, 9\r\n"],{"rows":2,"has":true,"row":["9","9","9"],"home":["0","1","2"]}],["places",["schema: *name,p1,p2,p3\r\nhome, 0, 1, 2"],{"rows":2,"has":true,"row":["0","14","21"],"home":["0","1","2"]}]]

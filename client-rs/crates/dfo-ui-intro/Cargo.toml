@@ -1,0 +1,23 @@
+[package]
+name = "dfo-ui-intro"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's front screens: the intro landscape and cue, the title flame, character slots, pack picker, tutorial and leveling choices, drawn with dfo-ui."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-ui-systems = { path = "../dfo-ui-systems" }
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+dfo-render = { path = "../dfo-render" }
+# The film's set is grown on dfo-scene's mesh kit; its continent is dfo-ui-frame's.
+dfo-scene = { path = "../dfo-scene" }
+dfo-ui-frame = { path = "../dfo-ui-frame" }
+
+[dev-dependencies]
+naga = { version = "30", features = ["wgsl-in"] }
+png = "0.18"
+serde_json.workspace = true

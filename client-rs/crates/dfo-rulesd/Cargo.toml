@@ -1,0 +1,70 @@
+[package]
+name = "dfo-rulesd"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rule files dfo-rulesc did not reach: the src/net laws, the src/systems, ai and characters files the triage marked RULE that no crate names, and the JS dfo-rulesc waited on."
+
+[dependencies]
+# the types and laws dfo-rulesc already ports (owned fields, craft book, decor pack, puppet blows)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# V8's ieee754 math (sin, cos, hypot, atan2, fround) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the JS value rules (truthiness, Number to string, rounding, UTF-16 lengths)
+dfo-items = { path = "../dfo-items" }
+# the world pixel key and bound (TAMRIEL-WIDE)
+dfo-intent = { path = "../dfo-intent" }
+# the held clock (heldClock.js) and the shared classic clock (wire.js sharedClassicMinutes)
+# survival's needs, tiers, temperature words and rest (needs.js, difficulty.js, temperature.js, rest.js)
+dfo-travel = { path = "../dfo-travel" }
+# the professions' works, materials and names (professionLaw.js) the chain, master and temper laws read
+dfo-trades = { path = "../dfo-trades" }
+# The elite-gate floor law (egFloor.js) builds on its shapes, hazards and vents.
+dfo-events = { path = "../dfo-events" }
+# wornListOk (sheetSlice.js), the worn set an owned copy's wear event names
+dfo-sheet = { path = "../dfo-sheet" }
+# the arena season a sea season is counted in (seaSeasonLaw.js reads arenaLaw.js arenaSeasonOf)
+# the Arena's season clock (arenaLaw.js)
+dfo-arena = { path = "../dfo-arena" }
+# the towns' navgrid and its A* (townPaths.js) the town walk searches over
+dfo-society = { path = "../dfo-society" }
+# deedsOfHouses (net/homeLaw.js): the house deeds whose rooms a character holds
+# the Seats' week and Season clock (townSeatLaw.js)
+dfo-seats = { path = "../dfo-seats" }
+# the spell maker's rules (spellNameOk, iconOk, the made indices, the effect setting keys)
+# the potion recipes and their keys (potionRecipes.js)
+dfo-magic = { path = "../dfo-magic" }
+# dismantleStones (sigil/sigilBroker.js): the Embers a bound ware dismantles into, which a destroy offers instead
+# the English message formatter (textManager.js t: arguments and plurals)
+dfo-tail = { path = "../dfo-tail" }
+# savedItemLists (save/save.js): every item list a save holds, as pointers
+dfo-realm = { path = "../dfo-realm" }
+# applyTextPatches and TextPatch (questlines/qlSheets.js), which the quest patches share
+dfo-quest = { path = "../dfo-quest" }
+# Unity's Random.Range(float) and insideUnitCircle, as the passive fish already port them
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the province regions past the Bay (maps.rs)
+dfo-assets = { path = "../dfo-assets" }
+# the boats' hull prices, builds and yard stores (comeSailAwayHulls.js, navalShips.js, navalYard.js)
+dfo-sea = { path = "../dfo-sea" }
+# a garment's dress class (clothingStanding.js dressClassOf, in its rarity ladder)
+dfo-loot = { path = "../dfo-loot" }
+# dishOf and the cook's hands (cook_items.rs) a product record's hand is held to; the classic encounter tables
+dfo-sysa = { path = "../dfo-sysa" }
+# the enchant chain the Item Maker's act ends in (enchanting.js applyEnchantments)
+dfo-rulese = { path = "../dfo-rulese" }
+# the home's swing bank and its draw (refereeUses.js) the owned copy's uses are paced by
+dfo-netrest = { path = "../dfo-netrest" }
+# the solitary kinds (mobileFactions.js SOLITARY_TYPES)
+dfo-sysb = { path = "../dfo-sysb" }
+# the tactics numbers, the tell law, the live blow marks and the navmesh the enemy motor and its brain run on
+dfo-actors = { path = "../dfo-actors" }
+# mintGem (gems.js): an extracted gem whole again; the haggle's skills a tavern room is priced with (tradeModes.js)
+dfo-economy = { path = "../dfo-economy" }
+# the JS string order the item maker sorts its secondary lists by, and Number to string
+dfo-js = { path = "../dfo-js" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

@@ -1,0 +1,27 @@
+[package]
+name = "dfo-trades"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Trades and their kin: professions, hunting, lockpicks, bounties, festivals, the battle pass, horses, wagons and upkeep."
+
+[dependencies]
+# Array.prototype.sort as V8 runs it, for the comparators the JS sorts with
+dfo-js = { path = "../dfo-js" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-motor = { path = "../dfo-motor" }
+dfo-items = { path = "../dfo-items" }
+dfo-travel = { path = "../dfo-travel" }
+dfo-arena = { path = "../dfo-arena" }
+dfo-society = { path = "../dfo-society" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-quest = { path = "../dfo-quest" }
+dfo-magic = { path = "../dfo-magic" }
+dfo-wire = { path = "../dfo-wire" }
+
+[dev-dependencies]
+# The wagon test reads model 41214 as the scene builds it (meshReader.js dfMeshToModel).
+dfo-scene = { path = "../dfo-scene" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

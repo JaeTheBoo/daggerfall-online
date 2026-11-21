@@ -1,0 +1,3211 @@
+{
+ "books": {
+  "character": "c-ada1",
+  "realm": "r-ada1",
+  "region": 61,
+  "board_map": 9031,
+  "notice_tab": "",
+  "now_ms": 1000000,
+  "in_party": true,
+  "in_guild": true,
+  "peer_why": {
+   "p-me": [
+    "that is you",
+    "that is you"
+   ],
+   "p-full": [
+    null,
+    "the party is full"
+   ]
+  },
+  "notes": {
+   "n:1": "note-1",
+   "g:2": "gnote-2",
+   "d:3": "notice-3"
+  },
+  "writs": [
+   "w-1",
+   "w-2"
+  ],
+  "chapters": [
+   {
+    "faction": 41,
+    "acts": [
+     {
+      "Focus": "trade"
+     },
+     {
+      "Back": "old"
+     },
+     {
+      "Patron": 250
+     }
+    ]
+   }
+  ],
+  "market_hubs": [
+   [
+    61,
+    1650,
+    -220
+   ],
+   [
+    17,
+    412,
+    303
+   ]
+  ],
+  "market_board": [
+   1650,
+   -220
+  ],
+  "market_families": [
+   "metal",
+   "cloth"
+  ],
+  "market_held": [
+   "p-2",
+   "p-1",
+   "p-2"
+  ],
+  "market_rows": [
+   {
+    "id": "l-1",
+    "gold": false,
+    "next": null,
+    "price": 12,
+    "region": 61,
+    "road": null,
+    "mine": false
+   },
+   {
+    "id": "l-2",
+    "gold": false,
+    "next": null,
+    "price": 30,
+    "region": 17,
+    "road": 1316,
+    "mine": false
+   },
+   {
+    "id": "au-1",
+    "gold": false,
+    "next": 120,
+    "price": 100,
+    "region": 61,
+    "road": null,
+    "mine": false
+   },
+   {
+    "id": "l-3",
+    "gold": false,
+    "next": null,
+    "price": 30,
+    "region": 17,
+    "road": null,
+    "mine": false
+   },
+   {
+    "id": "l-4",
+    "gold": false,
+    "next": null,
+    "price": 5,
+    "region": 61,
+    "road": null,
+    "mine": true
+   }
+  ],
+  "market_lines": [
+   [
+    {
+     "Cancel": "l-9"
+    },
+    {
+     "Withdraw": "o-3"
+    },
+    {
+     "Fill": {
+      "id": "o-4",
+      "price": 20,
+      "units": 50,
+      "left": 30,
+      "region": 17,
+      "road": 1316,
+      "have": 40
+     }
+    },
+    {
+     "Fill": {
+      "id": "o-5",
+      "price": 9,
+      "units": 10,
+      "left": 4,
+      "region": 61,
+      "road": null,
+      "have": 9
+     }
+    },
+    {
+     "Fill": {
+      "id": "o-6",
+      "price": 20,
+      "units": 10,
+      "left": 10,
+      "region": 17,
+      "road": null,
+      "have": 10
+     }
+    },
+    {
+     "Fill": {
+      "id": "o-7",
+      "price": 1,
+      "units": 10,
+      "left": 10,
+      "region": 17,
+      "road": 1316,
+      "have": 10
+     }
+    },
+    {
+     "Fill": {
+      "id": "o-8",
+      "price": 9,
+      "units": 10,
+      "left": 6,
+      "region": 61,
+      "road": null,
+      "have": 0
+     }
+    },
+    {
+     "Fill": {
+      "id": "o-9",
+      "price": 9,
+      "units": 10,
+      "left": 6,
+      "region": 61,
+      "road": null,
+      "have": 3
+     }
+    }
+   ]
+  ],
+  "seat_key": 7,
+  "seat_region": 61,
+  "chapters_held": true,
+  "seat_tithe_cap": 15,
+  "seat_tribute_room": 250,
+  "seat_battle": [
+   "Sign",
+   "Unsign",
+   "Hire",
+   {
+    "WithdrawHire": "Brann"
+   }
+  ],
+  "seat_mine": [
+   {
+    "Politics": [
+     "fealty-accept",
+     "ORD"
+    ]
+   },
+   {
+    "Politics": [
+     "pact-decline",
+     "KIN"
+    ]
+   },
+   {
+    "Offer": "vassal"
+   },
+   {
+    "Offer": "liege"
+   },
+   {
+    "Offer": null
+   }
+  ],
+  "seat_orders": [
+   "Tithe",
+   "Edict",
+   "EdictBack",
+   "Window",
+   {
+    "Works": [
+     "walls",
+     true
+    ]
+   },
+   "Gift"
+  ],
+  "insignia": [
+   {
+    "id": "ins-a",
+    "key": "lexicon",
+    "kind": "title",
+    "slot": null,
+    "worn": false
+   },
+   {
+    "id": "ins-b",
+    "key": "radiance",
+    "kind": "aura",
+    "slot": null,
+    "worn": true
+   },
+   {
+    "id": "ins-c",
+    "key": "eternalhalo",
+    "kind": "armory",
+    "slot": "head",
+    "worn": false
+   }
+  ],
+  "panoply": [
+   "pan-1"
+  ],
+  "draft": {
+   "subject": "Iron wanted",
+   "body": "Bring\n\n ten ingots",
+   "days": 7,
+   "button": "letter",
+   "notice_subject": "Maintenance",
+   "notice_body": "Tonight.",
+   "notice_days": 3,
+   "guild_subject": "Muster",
+   "guild_body": "At dusk",
+   "guild_days": 1,
+   "bid:au-1": 150,
+   "fill:o-4": 25,
+   "fill:o-5": 4,
+   "hire_handle": "Brann",
+   "hire_fee": 9000,
+   "tag": "  ORD ",
+   "tithe": 40,
+   "edict": "bounty",
+   "set_aside": 300,
+   "day": 2,
+   "hour": 19,
+   "gift_material": "iron",
+   "gift_units": 12
+  }
+ },
+ "cases": [
+  {
+   "screen": "social",
+   "verb": "LookAtLetters",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "GET",
+     "path": "/v1/mail/inbox",
+     "body": null
+    }
+   ]
+  },
+  {
+   "screen": "social",
+   "verb": "OpenGuild",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/guilds/mine",
+     "body": {
+      "character": "c-ada1"
+     }
+    },
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/guilds/invites",
+     "body": {}
+    }
+   ]
+  },
+  {
+   "screen": "social",
+   "verb": "OpenLetter",
+   "args": [
+    "m-7"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/mail/read",
+     "body": {
+      "id": "m-7"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "social",
+   "verb": "DeleteLetter",
+   "args": [
+    "m-7"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/mail/delete",
+     "body": {
+      "id": "m-7"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "social",
+   "verb": "SendLetter",
+   "args": [
+    "to=Bob",
+    "account=Some(\"aBob1\")",
+    "subject=Hi\\tthere",
+    "body=Line one\\n\\n\\nLine  two\\n"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/mail/send",
+     "body": {
+      "to": "Bob",
+      "toAccount": "aBob1",
+      "subject": "Hi there",
+      "body": "Line one\n\nLine two"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "social",
+   "verb": "SendLetter",
+   "args": [
+    "to= Bobby ",
+    "account=None",
+    "subject=Re: plans",
+    "body=Yes"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/mail/send",
+     "body": {
+      "to": "Bobby",
+      "subject": "Re: plans",
+      "body": "Yes"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "social",
+   "verb": "SendLetter",
+   "args": [
+    "to=x",
+    "account=None",
+    "subject=s",
+    "body=b"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "social",
+   "verb": "SendLetter",
+   "args": [
+    "to=Bobby",
+    "account=None",
+    "subject=",
+    "body=b"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "account",
+   "verb": "SignOut",
+   "args": [
+    "everywhere=true"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/auth/logout",
+     "body": {
+      "all": true
+     }
+    }
+   ]
+  },
+  {
+   "screen": "account",
+   "verb": "SignOut",
+   "args": [
+    "everywhere=false"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/auth/logout",
+     "body": {
+      "all": false
+     }
+    }
+   ]
+  },
+  {
+   "screen": "account",
+   "verb": "Acknowledge",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "GET",
+     "path": "/v1/account",
+     "body": null
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Tab",
+   "args": [
+    "Notices"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/read",
+     "body": {
+      "map": 9031
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Tab",
+   "args": [
+    "Work"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/writs/list",
+     "body": {
+      "character": "c-ada1",
+      "region": 61
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Tab",
+   "args": [
+    "Guilds"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/guilds/board",
+     "body": {
+      "character": "c-ada1"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Retry",
+   "args": [],
+   "b": {
+    "notice_tab": "work"
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/writs/list",
+     "body": {
+      "character": "c-ada1",
+      "region": 61
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Pin",
+   "args": [],
+   "b": null,
+   "group": "pin",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/pin",
+     "body": {
+      "map": 9031,
+      "subject": "Iron wanted",
+      "body": "Bring\n\n ten ingots",
+      "days": 7,
+      "button": "letter",
+      "character": "c-ada1",
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Pin",
+   "args": [],
+   "b": null,
+   "group": "pin",
+   "answer": null,
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/pin",
+     "body": {
+      "map": 9031,
+      "subject": "Iron wanted",
+      "body": "Bring\n\n ten ingots",
+      "days": 7,
+      "button": "letter",
+      "character": "c-ada1",
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Pin",
+   "args": [],
+   "b": null,
+   "group": "pin",
+   "answer": "server",
+   "keep": false,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/pin",
+     "body": {
+      "map": 9031,
+      "subject": "Iron wanted",
+      "body": "Bring\n\n ten ingots",
+      "days": 7,
+      "button": "letter",
+      "character": "c-ada1",
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Pin",
+   "args": [],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "fill:o-4": 25,
+     "fill:o-5": 4,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": "pin",
+   "answer": "server",
+   "keep": false,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/pin",
+     "body": {
+      "map": 9031,
+      "subject": "Iron wanted",
+      "body": "Bring\n\n ten ingots",
+      "days": 7,
+      "button": null,
+      "character": "c-ada1",
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "PinGuild",
+   "args": [],
+   "b": null,
+   "group": "gpin",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/guilds/board/pin",
+     "body": {
+      "character": "c-ada1",
+      "subject": "Muster",
+      "body": "At dusk",
+      "days": 1,
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "PinGuild",
+   "args": [],
+   "b": null,
+   "group": "gpin",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/guilds/board/pin",
+     "body": {
+      "character": "c-ada1",
+      "subject": "Muster",
+      "body": "At dusk",
+      "days": 1,
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "PostNotice",
+   "args": [],
+   "b": null,
+   "group": "notice",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/notice",
+     "body": {
+      "subject": "Maintenance",
+      "body": "Tonight.",
+      "days": 3,
+      "rid": "n*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "TakeDown",
+   "args": [
+    "n:1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/take-down",
+     "body": {
+      "id": "note-1"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Report",
+   "args": [
+    "n:1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/report",
+     "body": {
+      "id": "note-1"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Restore",
+   "args": [
+    "n:1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/mod/restore",
+     "body": {
+      "id": "note-1"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "Remove",
+   "args": [
+    "n:1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/mod/remove",
+     "body": {
+      "id": "note-1"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "RemoveNotice",
+   "args": [
+    "d:3"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/board/notice/remove",
+     "body": {
+      "id": "notice-3"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "TakeDownGuild",
+   "args": [
+    "g:2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/guilds/board/take-down",
+     "body": {
+      "character": "c-ada1",
+      "id": "gnote-2"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "TakeWrit",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": "writ",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/writs/deliver",
+     "body": {
+      "character": "c-ada1",
+      "id": "w-2",
+      "rid": "p*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "TakeWrit",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": "writ",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/writs/deliver",
+     "body": {
+      "character": "c-ada1",
+      "id": "w-2",
+      "rid": "p*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "ChapterAct",
+   "args": [
+    "chapter=0",
+    "act=0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/chapters/focus",
+     "body": {
+      "character": "r-ada1",
+      "faction": 41,
+      "region": 61,
+      "focus": "trade"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "ChapterAct",
+   "args": [
+    "chapter=0",
+    "act=1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/chapters/back",
+     "body": {
+      "character": "r-ada1",
+      "faction": 41,
+      "region": 61,
+      "side": "old"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "notice",
+   "verb": "ChapterAct",
+   "args": [
+    "chapter=0",
+    "act=2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/chapters/patron",
+     "body": {
+      "character": "r-ada1",
+      "faction": 41,
+      "region": 61,
+      "marks": 250,
+      "rid": "m*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Read",
+   "args": [
+    "MarketQuery { view: Materials, family: Some(0), tier: 2, sort: 0, quality: 0, page: 0, gold: false }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/read",
+     "body": {
+      "character": "c-ada1",
+      "view": "materials",
+      "region": 61,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "family": "metal",
+      "board": [
+       1650,
+       -220
+      ],
+      "tier": 2
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Read",
+   "args": [
+    "MarketQuery { view: Crafted, family: None, tier: 0, sort: 3, quality: 2, page: 1, gold: true }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/read",
+     "body": {
+      "character": "c-ada1",
+      "view": "crafted",
+      "region": 61,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "family": null,
+      "board": [
+       1650,
+       -220
+      ],
+      "currency": "gold",
+      "page": 1,
+      "sort": "quality",
+      "quality": 2
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Read",
+   "args": [
+    "MarketQuery { view: Mine, family: None, tier: 0, sort: 0, quality: 0, page: 0, gold: false }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/read",
+     "body": {
+      "character": "c-ada1",
+      "view": "mine",
+      "region": 61,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "board": [
+       1650,
+       -220
+      ],
+      "pieces": [
+       "p-1",
+       "p-2"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Read",
+   "args": [
+    "MarketQuery { view: Auctions, family: Some(1), tier: 0, sort: 1, quality: 0, page: 0, gold: false }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/read",
+     "body": {
+      "character": "c-ada1",
+      "view": "auctions",
+      "region": 61,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "family": "cloth",
+      "board": [
+       1650,
+       -220
+      ],
+      "sort": "cheap"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=0",
+    "units=5"
+   ],
+   "b": null,
+   "group": "buy0",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/buy",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "listing": "l-1",
+      "units": 5,
+      "max": 60,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=0",
+    "units=5"
+   ],
+   "b": null,
+   "group": "buy0",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/buy",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "listing": "l-1",
+      "units": 5,
+      "max": 60,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=1",
+    "units=45"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/buy",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "listing": "l-2",
+      "units": 45,
+      "max": 1511,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=1",
+    "units=20"
+   ],
+   "b": null,
+   "group": "buy1",
+   "answer": "rate",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/buy",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "listing": "l-2",
+      "units": 45,
+      "max": 1511,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=1",
+    "units=21"
+   ],
+   "b": null,
+   "group": "buy1",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/buy",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "listing": "l-2",
+      "units": 45,
+      "max": 1511,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=3",
+    "units=2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "market",
+   "verb": "Buy",
+   "args": [
+    "row=4",
+    "units=1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "market",
+   "verb": "Bid",
+   "args": [
+    "2"
+   ],
+   "b": null,
+   "group": "bid",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/bid",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "auction": "au-1",
+      "amount": 150,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Bid",
+   "args": [
+    "2"
+   ],
+   "b": null,
+   "group": "bid",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/bid",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "auction": "au-1",
+      "amount": 150,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Bid",
+   "args": [
+    "2"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 7,
+     "fill:o-4": 25,
+     "fill:o-5": 4,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/bid",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "auction": "au-1",
+      "amount": 120,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Report",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/report",
+     "body": {
+      "listing": "l-2"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Remove",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/remove",
+     "body": {
+      "listing": "l-2"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=0"
+   ],
+   "b": null,
+   "group": "cancel",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/cancel",
+     "body": {
+      "character": "c-ada1",
+      "listing": "l-9",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=0"
+   ],
+   "b": null,
+   "group": "cancel",
+   "answer": "server",
+   "keep": false,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/cancel",
+     "body": {
+      "character": "c-ada1",
+      "listing": "l-9",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": null,
+   "group": "unorder",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": null,
+   "group": "unorder",
+   "answer": "rate",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": null,
+   "group": "unorder",
+   "answer": "auth",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": null,
+   "group": "unorder",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": {
+    "now_ms": 1600000
+   },
+   "group": "unorder",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": {
+    "now_ms": 1600001
+   },
+   "group": "unorder",
+   "answer": "server",
+   "keep": false,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=1"
+   ],
+   "b": {
+    "character": "c-bob2"
+   },
+   "group": "unorder",
+   "answer": "server",
+   "keep": false,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/unorder",
+     "body": {
+      "order": "o-3",
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=2"
+   ],
+   "b": null,
+   "group": "fill",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/fill",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "order": "o-4",
+      "units": 25,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "least": 367,
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=2"
+   ],
+   "b": null,
+   "group": "fill",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/fill",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "order": "o-4",
+      "units": 25,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "least": 367,
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=3"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/fill",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "order": "o-5",
+      "units": 4,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "least": 34,
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=2"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/fill",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "order": "o-4",
+      "units": 30,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "least": 462,
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=7"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/market/fill",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "order": "o-9",
+      "units": 3,
+      "hubs": [
+       [
+        61,
+        1650,
+        -220
+       ],
+       [
+        17,
+        412,
+        303
+       ]
+      ],
+      "least": 25,
+      "board": [
+       1650,
+       -220
+      ],
+      "rid": "k*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=4"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=5"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "market",
+   "verb": "Line",
+   "args": [
+    "section=0",
+    "line=6"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "seat",
+   "verb": "Retry",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/standings",
+     "body": {
+      "key": 7,
+      "character": "c-ada1"
+     }
+    },
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/forts",
+     "body": {
+      "key": 7
+     }
+    },
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/gifts",
+     "body": {
+      "character": "c-ada1",
+      "region": 61
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Pledge",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/pledge",
+     "body": {
+      "character": "c-ada1",
+      "key": 7
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Unpledge",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/pledge",
+     "body": {
+      "character": "c-ada1",
+      "key": null,
+      "region": 61
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "PayTribute",
+   "args": [
+    "105"
+   ],
+   "b": null,
+   "group": "tribute",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/tribute",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "marks": 100,
+      "rid": "m*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "PayTribute",
+   "args": [
+    "109"
+   ],
+   "b": null,
+   "group": "tribute",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/tribute",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "marks": 100,
+      "rid": "m*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "PayTribute",
+   "args": [
+    "250"
+   ],
+   "b": null,
+   "group": "tribute",
+   "answer": "server",
+   "keep": false,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/tribute",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "marks": 250,
+      "rid": "m*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "PayTribute",
+   "args": [
+    "260"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "seat",
+   "verb": "Relinquish",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/relinquish",
+     "body": {
+      "character": "c-ada1",
+      "key": 7
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "ReadRecords",
+   "args": [],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/records",
+     "body": {
+      "key": 7
+     }
+    },
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/chapters/history",
+     "body": {
+      "region": 61
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Battle",
+   "args": [
+    "0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/siege/sign",
+     "body": {
+      "character": "c-ada1",
+      "key": 7
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Battle",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/siege/unsign",
+     "body": {
+      "key": 7
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Battle",
+   "args": [
+    "2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/siege/hire",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "handle": "Brann",
+      "fee": 5000
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Battle",
+   "args": [
+    "2"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "fill:o-4": 25,
+     "fill:o-5": 4,
+     "hire_handle": "  Brann \t",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/siege/hire",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "handle": "Brann",
+      "fee": 5000
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Battle",
+   "args": [
+    "2"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "fill:o-4": 25,
+     "fill:o-5": 4,
+     "hire_handle": "   ",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "seat",
+   "verb": "Battle",
+   "args": [
+    "3"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/siege/withdraw",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "handle": "Brann"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Mine",
+   "args": [
+    "0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/fealty/accept",
+     "body": {
+      "character": "c-ada1",
+      "tag": "ORD"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Mine",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/pact/break",
+     "body": {
+      "character": "c-ada1",
+      "tag": "KIN"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Mine",
+   "args": [
+    "2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/fealty",
+     "body": {
+      "character": "c-ada1",
+      "tag": "ORD",
+      "as": "vassal"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Mine",
+   "args": [
+    "3"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/fealty",
+     "body": {
+      "character": "c-ada1",
+      "tag": "ORD",
+      "as": "liege"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Mine",
+   "args": [
+    "4"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/pact",
+     "body": {
+      "character": "c-ada1",
+      "tag": "ORD"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/tithe",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "pct": 15
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/edict",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "edict": "bounty",
+      "setAside": 300
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "1"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "fill:o-4": 25,
+     "fill:o-5": 4,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "bounty",
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/edict",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "edict": "bounty",
+      "setAside": 200
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "1"
+   ],
+   "b": {
+    "draft": {
+     "subject": "Iron wanted",
+     "body": "Bring\n\n ten ingots",
+     "days": 7,
+     "button": "letter",
+     "notice_subject": "Maintenance",
+     "notice_body": "Tonight.",
+     "notice_days": 3,
+     "guild_subject": "Muster",
+     "guild_body": "At dusk",
+     "guild_days": 1,
+     "bid:au-1": 150,
+     "fill:o-4": 25,
+     "fill:o-5": 4,
+     "hire_handle": "Brann",
+     "hire_fee": 9000,
+     "tag": "  ORD ",
+     "tithe": 40,
+     "edict": "levy",
+     "set_aside": 300,
+     "day": 2,
+     "hour": 19,
+     "gift_material": "iron",
+     "gift_units": 12
+    }
+   },
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/edict",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "edict": "levy"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/edict",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "edict": null
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "3"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/window",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "day": 2,
+      "hour": 19
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "4"
+   ],
+   "b": null,
+   "group": "fort",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/fort/fund",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "work": "walls",
+      "rid": "m*",
+      "port": true
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "4"
+   ],
+   "b": null,
+   "group": "fort",
+   "answer": "server",
+   "keep": true,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/fort/fund",
+     "body": {
+      "character": "c-ada1",
+      "key": 7,
+      "work": "walls",
+      "rid": "m*",
+      "port": true
+     }
+    }
+   ]
+  },
+  {
+   "screen": "seat",
+   "verb": "Order",
+   "args": [
+    "5"
+   ],
+   "b": null,
+   "group": "gift",
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/seats/give",
+     "body": {
+      "character": "c-ada1",
+      "region": 61,
+      "material": "iron",
+      "units": 12,
+      "rid": "m*"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "broker",
+   "verb": "BuyInsignia",
+   "args": [
+    "0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "broker",
+   "verb": "WearInsignia",
+   "args": [
+    "0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/account/title",
+     "body": {
+      "title": "lexicon"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "broker",
+   "verb": "WearInsignia",
+   "args": [
+    "1"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/account/aura",
+     "body": {
+      "aura": null
+     }
+    }
+   ]
+  },
+  {
+   "screen": "broker",
+   "verb": "WearInsignia",
+   "args": [
+    "2"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/account/armory",
+     "body": {
+      "slot": "head",
+      "piece": "eternalhalo"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "broker",
+   "verb": "BuyPanoply",
+   "args": [
+    "0"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Open(\"p-letter\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/post/read",
+     "body": {
+      "id": "p-letter"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Open(\"p-read\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Throw(\"p-gift\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": []
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Throw(\"p-letter\")"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/post/delete",
+     "body": {
+      "id": "p-letter"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Post",
+   "args": [
+    "Retry"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "GET",
+     "path": "/v1/post/box",
+     "body": null
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Account",
+   "args": [
+    "SignOut { everywhere: true }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/auth/logout",
+     "body": {
+      "all": true
+     }
+    }
+   ]
+  },
+  {
+   "screen": "pause",
+   "verb": "Account",
+   "args": [
+    "SignOut { everywhere: false }"
+   ],
+   "b": null,
+   "group": null,
+   "answer": "server",
+   "keep": null,
+   "routes": [
+    {
+     "kind": "Account",
+     "method": "POST",
+     "path": "/v1/auth/logout",
+     "body": {
+      "all": false
+     }
+    }
+   ]
+  }
+ ]
+}

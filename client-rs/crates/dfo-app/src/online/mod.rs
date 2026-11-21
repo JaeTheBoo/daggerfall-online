@@ -1,0 +1,413 @@
+//! The online build (`--online`, and the default once a session is kept): [`OnlineWorld`] is the client's
+//! [`WorldSource`]. It holds dfo-net's [`NetWorld`] (what the window draws), the [`driver::Driver`] (the account,
+//! the relay and the game server seat) and the player's motor, which steps the body between the server's words as
+//! src/player/motor.js does; the game server replays the same inputs and corrects it. The window's sign-in and pick
+//! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
+
+pub mod driver;
+pub mod front;
+pub mod save;
+
+use std::sync::Arc;
+use std::time::Instant;
+
+use dfo_intent::{Event, Intent, Place, Player, Pose, WorldSource, WorldView};
+use dfo_motor::collider::Collider;
+use dfo_motor::motor::{Input, PlayerMotor, Stats, EYE_HEIGHT};
+use dfo_motor::terrain::HeightSource;
+use dfo_net::gs::{MotorReport, PumpContext, RoomFrame};
+use dfo_net::intent::NetWorld;
+use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
+
+use driver::{Config, Driver, WireSockets};
+use front::Front;
+
+/// Ground at one height everywhere.
+// shortcut: the body stands on a flat floor at the place's entry, not on the streamed terrain or the town's
+// meshes; feed the collider the exterior's ground and blocks when the world host exposes them.
+struct Flat(f64);
+
+impl HeightSource for Flat {
+    fn height_at(&self, _x: f64, _z: f64) -> f64 {
+        self.0
+    }
+}
+
+/// world.js campToWire, the inverse of `world::online::camp_to_scene`: a scene point as the wire's native world point,
+/// the scene's origin being pixel `origin`'s corner.
+fn scene_to_native(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
+    let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
+    [p[0] * SCENE_MAP_RATIO + cx, p[1], p[2] * SCENE_MAP_RATIO + cz]
+}
+
+/// The app's net store: the kept session (`SESSION_KEY`) and the service override, under the config folder.
+fn store() -> Arc<dyn dfo_net::identity::Storage> {
+    let dir = crate::store::config_dir().map_or_else(|| std::env::temp_dir().join("dfo-online"), |d| d.join("net"));
+    Arc::new(dfo_net::identity::FileStorage::new(dir))
+}
+
+/// A session is kept from an earlier run (`storedSession`): the online build is then the default.
+pub fn kept_session() -> bool {
+    dfo_net::identity::stored_session(&*store()).is_some()
+}
+
+/// A source the client can also reach as itself (the online one's frame hooks): any [`WorldSource`].
+pub trait AppSource: WorldSource + std::any::Any {
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any;
+}
+
+impl<T: WorldSource + 'static> AppSource for T {
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
+    }
+}
+
+/// The client's source while online.
+pub struct OnlineWorld {
+    pub world: NetWorld,
+    pub driver: Driver,
+    books: dfo_net::acts::ActBooks,
+    motor: Option<PlayerMotor>,
+    collider: Collider,
+    origin: Option<(i32, i32)>,
+    born: Instant,
+    /// The stream's online calls (world/stream/online.rs) and their HTTP client.
+    stream: crate::world::stream::online::StreamOnline,
+    http: reqwest::Client,
+}
+
+impl OnlineWorld {
+    /// The live build: the account service (`serviceBase` of the stored override), the relay's default address and
+    /// the app's store under its config folder.
+    pub fn live(front: Front) -> std::io::Result<Self> {
+        let store = store();
+        let stored = store.get(dfo_net::identity::SERVICE_KEY);
+        let cfg = Config {
+            base: dfo_net::account::service_base(stored.as_deref()),
+            relay: std::env::var("DFO_RELAY")
+                .unwrap_or_else(|_| "wss://daggerfall-online.mackcothran.workers.dev".into()),
+            store,
+            transport: Arc::new(dfo_net::account_io::HttpTransport::new(std::time::Duration::from_secs(20))),
+            relay_socks: Box::new(WireSockets(dfo_net::wire_io::Wire::new())),
+            gs_socks: Box::new(WireSockets(dfo_net::wire_io::Wire::new())),
+        };
+        Ok(Self::new(Driver::new(cfg, front)?))
+    }
+
+    pub fn new(driver: Driver) -> Self {
+        OnlineWorld {
+            world: NetWorld::new(),
+            driver,
+            books: dfo_net::acts::ActBooks::default(),
+            motor: None,
+            collider: Collider::new(),
+            origin: None,
+            born: Instant::now(),
+            stream: Default::default(),
+            http: reqwest::Client::new(),
+        }
+    }
+
+    fn now(&self) -> f64 {
+        self.born.elapsed().as_secs_f64() * 1000.0
+    }
+
+    /// One motor update: the fix the seat waits with, the step, the seat's batch, the relay's pose and the eye.
+    fn step(&mut self, dt: f64, now: f64) {
+        let (Some(motor), Some(origin)) = (self.motor.as_mut(), self.origin) else { return };
+        let m = self.world.motor_input();
+        let (yaw, pitch) = self.world.look();
+        // the open world's frame: the seat reads the body in the world's metres (gsShadowHost roomFrame's exterior arm)
+        let frame = RoomFrame { at: None, turn: None };
+        if let Some(fix) = self.driver.gs.as_mut().and_then(|g| g.before_update(Some(&frame))) {
+            motor.place(fix);
+        }
+        let input = Input {
+            forward: m.forward,
+            strafe: m.strafe,
+            run: m.run,
+            auto_run: m.auto_run,
+            back: m.back,
+            sneak: m.sneak,
+            jump: m.jump,
+            up: m.up,
+            down: m.down,
+            crouch: m.crouch,
+        };
+        motor.update(&self.collider, dt, &input, yaw, pitch);
+        let feet = motor.pos.map(f64::from);
+        let native = scene_to_native(feet, origin);
+        let report = MotorReport {
+            pos: feet,
+            jumped: motor.jumped,
+            acc: motor.acc,
+            water: None,
+            unmodelled: false,
+            world: Some([native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
+        };
+        if let (Some(g), Some(r)) = (self.driver.gs.as_mut(), self.driver.relay.as_ref()) {
+            let ctx = PumpContext::from_relay(r, Some(frame), false, driver_wall_s());
+            g.after_update(now, dt, &m, yaw, pitch, &report, &ctx);
+        }
+        // a cell room's pose is in the wire's native frame (world.js sceneToOnline = campToWire)
+        if let Some(r) = self.driver.relay.as_mut() {
+            let mv = u8::from(m.forward != 0.0 || m.strafe != 0.0);
+            let pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            r.send_pose(pose, now);
+        }
+        // the window's camera stands at the eye; the seat and the relay were told the feet
+        self.world.heard_motor(&MotorReport { pos: motor.eye(), ..report });
+    }
+}
+
+/// The longest the window waits on the stream's calls in one frame.
+const STREAM_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
+
+impl OnlineWorld {
+    /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows into
+    /// its feed (panels/netfeed.rs) and the stream's online calls over its hosts (world/stream/online.rs).
+    pub fn frame_hooks(
+        &mut self,
+        doors: &mut crate::host::doors::Doors,
+        feed: &mut crate::panels::feed::Feed,
+        hosts: &mut crate::world::stream::Hosts,
+    ) {
+        for (setter, v) in self.driver.served.drain(..) {
+            doors.serve(setter, &v);
+        }
+        // shortcut: no served entity, guild view or home row reaches the online build yet, so only the ask box fills
+        crate::panels::netfeed::fill(feed, &mut self.world, &crate::panels::netfeed::PaneRows::default());
+        if self.driver.place.is_none() {
+            return;
+        }
+        let store = self.driver.store();
+        let session = dfo_net::identity::stored_session(store);
+        let on = crate::world::stream::online::Online {
+            client: &self.http,
+            account: self.driver.account(),
+            who: dfo_net::account_routes::Who::Stored(store),
+            base: Some(&self.driver.account().base),
+            store,
+            character: self.driver.picked.as_ref().map(|r| r.id.clone()),
+            account_id: session.and_then(|s| s["id"].as_str().map(str::to_string)),
+            dungeon: None,
+        };
+        let wall = || driver_wall_s() * 1000.0;
+        // shortcut: the stream's calls are awaited in the frame (a POI feed read, a profession ask), so a slow service
+        // holds the window up to STREAM_WAIT; split world/stream/online.rs into asks and answers to run them beside it.
+        let pump = self.stream.pump(&mut self.world, hosts, &on, &wall);
+        let _ = self.driver.block_on(tokio::time::timeout(STREAM_WAIT, pump));
+    }
+}
+
+fn driver_wall_s() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
+}
+
+impl WorldSource for OnlineWorld {
+    fn tick(&mut self, dt: f64, intents: &[Intent]) {
+        self.world.tick(dt, intents);
+        let now = self.now();
+        self.world.tick_sky(driver_wall_s() * 1000.0);
+        self.driver.pump(&mut self.world, now);
+        self.driver.send_acts(&mut self.world, &mut self.books, now);
+        self.step(dt, now);
+    }
+
+    fn view(&self) -> &WorldView {
+        self.world.view()
+    }
+
+    fn drain_events(&mut self) -> Vec<Event> {
+        self.world.drain_events()
+    }
+
+    /// The place loaded: the body stood at its entry, on its floor, and the seat told it was placed.
+    fn arrived(&mut self, place: &Place, entry: Pose) {
+        let e = entry.eye.map(f64::from);
+        let feet = [e[0], e[1] - EYE_HEIGHT, e[2]];
+        let mut motor = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None });
+        motor.spawn(feet[0], feet[1], feet[2]);
+        self.collider = Collider::with_ground(Box::new(Flat(feet[1])));
+        self.motor = Some(motor);
+        self.origin = place.pixel();
+        self.world.tick(0.0, &[Intent::Look { yaw: entry.yaw, pitch: entry.pitch }]);
+        if let Some(g) = self.driver.gs.as_mut() {
+            g.anchor();
+        }
+    }
+
+    fn player(&self) -> Option<&Player> {
+        self.world.player()
+    }
+
+    fn scene_rows(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        self.world.scene_rows(now_ms)
+    }
+
+    fn gs_rows(&mut self) -> Option<Box<dyn std::any::Any>> {
+        self.world.gs_rows()
+    }
+
+    fn poi_rows(&self) -> Option<Box<dyn std::any::Any>> {
+        self.world.poi_rows()
+    }
+
+    fn gather_ground(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        self.world.gather_ground(now_ms)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! Sign in, pick, enter, one move: the recorded session's own answers and frames (dfo-replay's
+    //! `fixtures/replay/session.jsonl`, the real JS client against this repo's servers) played to the driver, the
+    //! realm's rows (which that recording has none of) made here. No live service is reached.
+
+    use super::driver::tests_support::{Hand, Scripted};
+    use super::*;
+    use dfo_intent::MoveKeys;
+    use dfo_net::identity::{MemStorage, Storage, SESSION_KEY};
+    use dfo_net::wire_io::SockEvent;
+    use front::{Key, Stage};
+    use serde_json::{json, Value};
+
+    fn recording() -> Vec<Value> {
+        let p =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/replay/session.jsonl");
+        std::fs::read_to_string(p)
+            .unwrap()
+            .lines()
+            .filter(|l| !l.trim().is_empty())
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect()
+    }
+
+    fn answer_of(recs: &[Value], path: &str) -> Value {
+        recs.iter().find(|r| r["wire"] == "account" && r["req"]["url"].as_str().unwrap().ends_with(path)).unwrap()
+            ["res"]["body"]
+            .clone()
+    }
+
+    fn relay_msg(recs: &[Value], t: &str, wire: &str) -> String {
+        recs.iter()
+            .filter(|r| r["wire"] == wire && r["step"]["op"] == "msg")
+            .map(|r| r["step"]["data"].as_str().unwrap().to_string())
+            .find(|d| d.starts_with(&format!("{{\"t\":\"{t}\"")))
+            .unwrap()
+    }
+
+    /// Ticks until `done` holds (the runtime's answers land between ticks), at most two seconds.
+    #[track_caller]
+    fn until(w: &mut OnlineWorld, intents: &[Intent], mut done: impl FnMut(&mut OnlineWorld) -> bool) {
+        for _ in 0..1000 {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        panic!("never came: front {:?}", w.driver.picked.as_ref().map(|p| &p.id));
+    }
+
+    fn sent(h: &Hand, has: &str) -> Vec<String> {
+        h.out
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|o| o["text"].as_str())
+            .filter(|t| t.contains(has))
+            .map(String::from)
+            .collect()
+    }
+
+    #[test]
+    fn sign_in_pick_enter_and_one_move() {
+        let recs = recording();
+        let t = Scripted::default();
+        let row = json!({"id": "char-14", "name": "Ada", "summary": {"level": 1, "className": "Mage", "race": "Breton",
+            "gender": "female", "face": 2}, "seq": 3, "bytes": 120, "playing": false, "customs": false, "createdAt": 1,
+            "updatedAt": 2, "lineage": null, "person": null, "house": null});
+        *t.answers.lock().unwrap() = vec![
+            ("/v1/auth/login".into(), 200, answer_of(&recs, "/v1/auth/login")),
+            ("/v1/auth/token".into(), 200, answer_of(&recs, "/v1/auth/token")),
+            ("/v1/realm".into(), 200, json!({"characters": [row], "max": 4})),
+            (
+                "/v1/realm/join".into(),
+                200,
+                json!({"id": "char-14", "lease": "l-1", "seq": 3, "bytes": 120, "gzip": false}),
+            ),
+            ("/v1/realm/char-14/data".into(), 200, json!({"v": 1, "position": {"mapPixel": {"x": 213, "y": 340}}})),
+        ];
+        let store = Arc::new(MemStorage::new());
+        let (relay, gs) = (Hand::default(), Hand::default());
+        let front = Front::default();
+        let cfg = Config {
+            base: "https://accounts.replay.invalid".into(),
+            relay: "wss://relay.replay.invalid".into(),
+            store: store.clone(),
+            transport: Arc::new(t.clone()),
+            relay_socks: Box::new(relay.clone()),
+            gs_socks: Box::new(gs.clone()),
+        };
+        let mut w = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+
+        // 1. sign in: the form's handle and password, the service's session kept, the password nowhere but the call
+        {
+            let mut f = front.lock();
+            f.text("Ada");
+            f.key(Key::Tab);
+            f.text("a good long one");
+            f.key(Key::Enter);
+        }
+        until(&mut w, &[], |_| front.lock().stage == Stage::Pick);
+        let kept = store.get(SESSION_KEY).unwrap();
+        assert!(kept.contains("\"secret\":\"secret-12\"") && !kept.contains("good long"), "{kept}");
+        let login = t.sent.lock().unwrap().iter().find(|r| r.url.ends_with("/v1/auth/login")).unwrap().body.clone();
+        assert_eq!(login.as_deref(), Some(r#"{"handle":"Ada","password":"a good long one","label":null}"#));
+        assert!(w.world.signed_in);
+
+        // 2. pick: the join, the save read, its place and its cell room joined
+        front.lock().key(Key::Enter);
+        until(&mut w, &[], |_| front.lock().stage == Stage::Playing);
+        let place = Place::Exterior { px: 213, py: 340, region: String::new(), location: String::new() };
+        assert_eq!(w.view().place, Some(place.clone()));
+        let opened = relay.out.lock().unwrap()[0].clone();
+        assert_eq!(opened, json!({"op": "open", "sock": 1, "url": "wss://relay.replay.invalid/room/world:13,21"}));
+        let mut doors = crate::host::doors::Doors::default();
+        for (setter, v) in w.driver.served.drain(..) {
+            doors.serve(setter, &v);
+        }
+        assert!(doors.server_holds_foes_here(), "the doors stand in the cell room, which the seat serves");
+
+        // 3. enter: the relay's hello with the minted token, its welcome naming the game server, the seat's hello
+        w.arrived(&place, Pose { eye: [0.0, 1.6, 0.0], yaw: 0.0, pitch: 0.0 });
+        relay.inbox.lock().unwrap().push_back(SockEvent::Open(1));
+        until(&mut w, &[], |_| !sent(&relay, "\"t\":\"hello\"").is_empty());
+        assert!(sent(&relay, "\"t\":\"hello\"")[0].contains("\"name\":\"Ada\""));
+        // the recording's seat stood on a port of the run's; a real address carries a number
+        let welcome = relay_msg(&recs, "welcome", "relay").replace(":PORT", ":7444");
+        relay.inbox.lock().unwrap().push_back(SockEvent::Text(1, welcome));
+        until(&mut w, &[], |w| w.driver.gs.is_some());
+        until(&mut w, &[], |_| gs.out.lock().unwrap().iter().any(|o| o["op"] == "open"));
+        assert_eq!(gs.out.lock().unwrap()[0]["url"], "ws://127.0.0.1:7444/play");
+        gs.inbox.lock().unwrap().push_back(SockEvent::Open(1));
+        until(&mut w, &[], |_| !sent(&gs, "\"t\":\"hello\"").is_empty());
+        let hello = &sent(&gs, "\"t\":\"hello\"")[0];
+        assert!(hello.contains("\"tok\":\"token-21\"") && hello.contains("\"room\":\"world:13,21\""), "{hello}");
+        let welcome = relay_msg(&recs, "welcome", "gs").replace("dungeon:m123", "world:13,21");
+        gs.inbox.lock().unwrap().push_back(SockEvent::Text(1, welcome));
+        until(&mut w, &[], |w| w.driver.gs.as_ref().is_some_and(|g| g.is_open()));
+
+        // a peer in the room (the recording's Bowen): a body alone in its room is posed only now and then
+        relay.inbox.lock().unwrap().push_back(SockEvent::Text(1, relay_msg(&recs, "join", "relay")));
+        // 4. one move: the forward key is the motor's input, batched to the seat as `in` frames, and the relay's pose
+        let eye0 = w.view().pose.eye;
+        let walk = [Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() })];
+        until(&mut w, &walk, |_| sent(&gs, "\"t\":\"in\"").iter().any(|f| f.contains(",1,0,")));
+        until(&mut w, &walk, |_| sent(&relay, "\"t\":\"pose\"").iter().any(|p| p.contains("\"mv\":1")));
+        let eye1 = w.view().pose.eye;
+        assert!(eye1 != eye0 && (eye1[1] - 1.6).abs() < 0.2, "{eye0:?} -> {eye1:?}");
+        assert!(w.drain_events().iter().all(|e| !format!("{e:?}").contains("good long")));
+    }
+}

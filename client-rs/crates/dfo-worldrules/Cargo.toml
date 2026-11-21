@@ -1,0 +1,21 @@
+[package]
+name = "dfo-worldrules"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The src/world rules the drawing crates handed back: spawned dungeons, entrances, gates, the sea floor's spawns, interiors, the Abyss's parts and the other rule-only world files."
+
+[dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
+# V8's ieee754 math (sin, cos, hypot, atan2, fround) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the world pixel key (TAMRIEL-WIDE)
+dfo-intent = { path = "../dfo-intent" }
+# the gate's night plans, courts and yaw, the ketch's deck and room key (the made places' records)
+dfo-events = { path = "../dfo-events" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

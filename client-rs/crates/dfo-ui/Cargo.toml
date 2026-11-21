@@ -1,0 +1,18 @@
+[package]
+name = "dfo-ui"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The 2D layer over the 3D frame: classic bitmap-font text, IMG/CIF art on the 320x200 screen, button hit tests and the HUD."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+# Only for its Gpu (device and queue) and the wgpu it re-exports; dfo-ui draws with its own pipeline.
+dfo-render = { path = "../dfo-render" }
+bytemuck = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+png = "0.18"

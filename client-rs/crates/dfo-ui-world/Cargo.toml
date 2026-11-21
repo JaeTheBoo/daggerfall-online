@@ -1,0 +1,20 @@
+[package]
+name = "dfo-ui-world"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's world screens beyond classic Daggerfall: the held map and its ink, the town and wild maps, the ether chart, the firmament, the fleet and naval windows, the gate and Elite Gate windows and the POI panels."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-intent = { path = "../dfo-intent" }
+# the dungeon sheet's frame: storeys, sheets, stairs and the floor plan (automap_floors)
+dfo-society = { path = "../dfo-society" }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+serde_json.workspace = true
+png = "0.18"

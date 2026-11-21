@@ -1,0 +1,58 @@
+[package]
+name = "dfo-rulesg"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rule files the drawing trace handed back: camps and sites shared over the wire, the foes' handover, the world's ports and places past the Bay, the living world's watch, road and remains, and the sea's rams, PvP seams and passing hulls."
+
+[dependencies]
+# JS number printing, trim, UTF-16 lengths
+dfo-js = { path = "../dfo-js" }
+# V8's Math (hypot, atan2, round) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the wire's bounds (FOE_SEQ_MAX, FOES_FRAME_MAX)
+dfo-wire = { path = "../dfo-wire" }
+# JSON.stringify and truthiness of a frame's values
+dfo-items = { path = "../dfo-items" }
+# pickSpecies and the passive fish catalogue (passiveFish.js)
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the world grid: inBay, worldPixelKey, areaAt, districtOf, areaOfDistrict
+dfo-travel = { path = "../dfo-travel" }
+# maskMapId (travelPorts.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# isPortTownType (portPlaces.js); the ram's law (navalRam.js)
+dfo-sysb = { path = "../dfo-sysb" }
+# seaBears (fortLaw.js)
+dfo-seats = { path = "../dfo-seats" }
+# the sea's ships: hullBuild, velocityOf, forwardOfYaw, flatUnit, navalHitData, BRACE_TAKEN
+dfo-sea = { path = "../dfo-sea" }
+# rollGroupComposition (campEncounters.js), chooseRandomEnemy (encounters.js)
+dfo-rulesd = { path = "../dfo-rulesd" }
+dfo-sysa = { path = "../dfo-sysa" }
+# the living world's seed and keepsake (lwRng, textSeed, mintKeepsake)
+dfo-society = { path = "../dfo-society" }
+# a boarded wreck's prize pieces (wildDropLaw.js wildTakeTook)
+dfo-arena = { path = "../dfo-arena" }
+# the hero registry's law halves (egHeroFrags.js) and the loot generator (loot.js)
+dfo-loot = { path = "../dfo-loot" }
+# the quest machine's tables and the questlines' patches (questline_lines, apply_text_patches)
+dfo-quest = { path = "../dfo-quest" }
+# the held Mauls and the claim's pace (seasonHost.js)
+# the nodes' law (node_law.rs): gateHash and the sky's clock, the provinces' ground and the kingdoms, the Jungle of
+# Bantha's rows, and the mined materials' tiers
+dfo-events = { path = "../dfo-events" }
+dfo-netrest = { path = "../dfo-netrest" }
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-trades = { path = "../dfo-trades" }
+regex = "1"
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }
+dfo-net = { path = "../dfo-net" }
+# the tests only: the jungle field, the forest field, the trails and the walk law (dfo-terrain), and the graht-oaks
+# and the canopy's share (dfo-scene) that the hosts wire over jungle_nature's tiles
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-scene = { path = "../dfo-scene" }

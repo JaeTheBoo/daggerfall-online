@@ -1,0 +1,105 @@
+[package]
+name = "dfo-app"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The desktop shell: a winit window that shows the server's state and sends intents only."
+
+[dependencies]
+dfo-render = { path = "../dfo-render" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-scene = { path = "../dfo-scene" }
+dfo-intent = { path = "../dfo-intent" }
+dfo-mobiles = { path = "../dfo-mobiles" }
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-audio = { path = "../dfo-audio" }
+dfo-video = { path = "../dfo-video" }
+dfo-hosts = { path = "../dfo-hosts" }
+dfo-actors = { path = "../dfo-actors" }
+dfo-ui-social = { path = "../dfo-ui-social" }
+dfo-ui-systems = { path = "../dfo-ui-systems" }
+dfo-ui-world = { path = "../dfo-ui-world" }
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+dfo-ui-desk = { path = "../dfo-ui-desk" }
+# the skin card's pictures (the Eye of the Beholder sprite law)
+dfo-fpview = { path = "../dfo-fpview" }
+# the captain tree's law (captainTree.js), behind the captain's stars
+dfo-sysb = { path = "../dfo-sysb" }
+# the quick dial and its classic door art
+dfo-ui-hud = { path = "../dfo-ui-hud" }
+# the panes' rows from the wire (pane_feed) and the net world's ask box
+dfo-net = { path = "../dfo-net" }
+# the window stack and its unfold
+dfo-ui-frame = { path = "../dfo-ui-frame" }
+# kit_slot_of: the PvP menu's made slots, from the sample and the account's kit rows
+dfo-arena = { path = "../dfo-arena" }
+dfo-ui-panes = { path = "../dfo-ui-panes" }
+# the transport window and the world's boxes (uia-cards)
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+dfo-ui-marks = { path = "../dfo-ui-marks" }
+dfo-society = { path = "../dfo-society" }
+# the item picture law (inventoryItemImage and its dye)
+dfo-items = { path = "../dfo-items" }
+# the Travel Options follow journey and its settings bag, at the mods' declared defaults
+dfo-travel = { path = "../dfo-travel" }
+dfo-realm = { path = "../dfo-realm" }
+# eliteGlow: an elite foe's pulse
+dfo-events = { path = "../dfo-events" }
+# The dungeon hosts' collider and the Abyss end's laws.
+dfo-motor = { path = "../dfo-motor" }
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the dungeon hosts' rules: the Delve host's and room loot's (dfo-scenerules), a peer's body's wire (dfo-loot), a
+# bounty pack's lair (dfo-trades)
+dfo-scenerules = { path = "../dfo-scenerules" }
+dfo-loot = { path = "../dfo-loot" }
+dfo-trades = { path = "../dfo-trades" }
+# the host doors and the rules side's hosts: the doors' checks, the laws they wrap
+dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+dfo-netrest = { path = "../dfo-netrest" }
+# the front door: the intro film, its gate and its overlay
+dfo-ui-intro = { path = "../dfo-ui-intro" }
+# the sea's hull builds, ship classes and Come Sail Away's carry, which the passage, the decks and the fleets read
+dfo-sea = { path = "../dfo-sea" }
+# the relay's limits a place aboard a sea ship is held to (POSE_ABOARD_LOCAL_MAX)
+dfo-wire = { path = "../dfo-wire" }
+# the rams at sea (navalRams.js) and the damage they lay, under the rams host
+dfo-rulesg = { path = "../dfo-rulesg" }
+dfo-quest = { path = "../dfo-quest" }
+# the combat list's hosts (src/hosts/combat): the staff laws, the fight's feel and casts, the season, the seats
+dfo-powers = { path = "../dfo-powers" }
+dfo-combat = { path = "../dfo-combat" }
+dfo-magic = { path = "../dfo-magic" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-seats = { path = "../dfo-seats" }
+dfo-sysa = { path = "../dfo-sysa" }
+# the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
+dfo-tail = { path = "../dfo-tail" }
+# the window hosts' market words (goldText) and the craft writ's goods
+dfo-economy = { path = "../dfo-economy" }
+winit = "0.30"
+# the online driver's POI asks (dfo-net's poi_feed takes its client)
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+png = "0.18"
+# grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.
+jpeg-decoder = { version = "0.3", default-features = false }
+# The front door's two credits' logos (src/assets/intro/*.webp).
+image-webp = "0.2"
+serde.workspace = true
+serde_json.workspace = true
+# the online driver's runtime beside the window: the sockets' and the account calls' tasks (src/online)
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
+gilrs = { version = "0.11", optional = true }
+
+[dev-dependencies]
+# The walk conformance test encodes the motor frame as the game server reads it.
+dfo-wire = { path = "../dfo-wire" }
+
+[features]
+# Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
+audio = ["dfo-audio/device"]
+# Gamepads through gilrs, read each frame into the pad layer.
+gamepad = ["dep:gilrs"]

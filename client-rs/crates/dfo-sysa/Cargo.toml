@@ -1,0 +1,37 @@
+[package]
+name = "dfo-sysa"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Client rules of the remaining game systems (src/systems, list a): what the client shows and the intents it sends."
+
+[dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
+dfo-motor = { path = "../dfo-motor" }
+# rules already ported that these systems read: alchemy's recipes, chapters, guilds, homes, decor, wagons
+dfo-magic = { path = "../dfo-magic" }
+dfo-events = { path = "../dfo-events" }
+dfo-society = { path = "../dfo-society" }
+dfo-seats = { path = "../dfo-seats" }
+dfo-tail = { path = "../dfo-tail" }
+dfo-travel = { path = "../dfo-travel" }
+dfo-trades = { path = "../dfo-trades" }
+dfo-items = { path = "../dfo-items" }
+# part b: the item rules and their mints, the loot ladder, the crews
+dfo-loot = { path = "../dfo-loot" }
+dfo-sea = { path = "../dfo-sea" }
+# part b: the collider's World and ground ray (flightStop), the loot buff's step (renownLoot), a card record (foeLootCap)
+dfo-combat = { path = "../dfo-combat" }
+dfo-arena = { path = "../dfo-arena" }
+# part b: graphemes.js reads grapheme clusters (UAX 29), as Intl.Segmenter does
+unicode-segmentation = "1"
+# part c: the sheet (Master Skills, the character), the text core's English formatter
+dfo-sheet = { path = "../dfo-sheet" }
+# part c: the item record (a JSON map) and the trade window's Identify roll
+dfo-economy = { path = "../dfo-economy" }
+regex = "1"
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

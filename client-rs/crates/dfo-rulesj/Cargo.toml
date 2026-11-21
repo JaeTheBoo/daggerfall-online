@@ -1,0 +1,43 @@
+[package]
+name = "dfo-rulesj"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The land and road rules the drawing trace handed back: Red Mountain's ghostfence, the graht oak's mesh law, road fights, stands and teams, windmills, curated people, wagons and merchant yards."
+
+[dependencies]
+# Math.round, JS sort and number printing
+dfo-js = { path = "../dfo-js" }
+# the world's grid and samples (TERRAIN_SIZE, STREAMING_TERRAIN_SCALE, BAY_H) and perlinNoise
+dfo-terrain = { path = "../dfo-terrain" }
+# heartsAnchor (tamrielBiomes.js) and the fit the volcano's frame stands on
+dfo-rulesg = { path = "../dfo-rulesg" }
+# V8's Math.sin, bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the graht-oak's seed and skeleton (jungle::graht)
+dfo-scene = { path = "../dfo-scene" }
+# the town walk's grid rules (dfo-rulesc systems::travel::town_walk) and its NavGrid (dfo-society)
+dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-society = { path = "../dfo-society" }
+# inBay (dfo-travel) and REGION_NAMES (dfo-events starfall::sites)
+dfo-travel = { path = "../dfo-travel" }
+dfo-events = { path = "../dfo-events" }
+# the wagons' look rotation (dfo-powers mounts::quat) and the ground's offset (dfo-trades horse::law)
+dfo-powers = { path = "../dfo-powers" }
+dfo-trades = { path = "../dfo-trades" }
+# the seated hips' height (player::seat) a driver's bench seat stands on
+dfo-actors = { path = "../dfo-actors" }
+# the yards' placing ground, sites and laws (yards) and the classic buildings' boxes (static_buildings)
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the armory's pieces and kits a Broker's row reads (side::armory)
+dfo-netrest = { path = "../dfo-netrest" }
+# the caravan room's saved anchor (caravan_room)
+dfo-sysa = { path = "../dfo-sysa" }
+# the atlas reads the JS's plain records
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+# the fence's pixel sets keep the JS Set's and Map's insertion order
+indexmap = "2"
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }

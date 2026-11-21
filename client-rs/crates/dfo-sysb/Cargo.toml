@@ -1,0 +1,45 @@
+[package]
+name = "dfo-sysb"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The remaining game systems' client rules, list b: the sea's trades and crews, portals, stock, standing, theft, tutorials and the other src/systems files no other crate ports."
+
+[dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
+dfo-motor = { path = "../dfo-motor" }
+# JS value semantics (truthiness, Number to string, rounding, UTF-16 lengths): the shared helpers in js.rs build on it
+dfo-items = { path = "../dfo-items" }
+# the skill ids, the sheet's rules
+dfo-sheet = { path = "../dfo-sheet" }
+# the shoplifting chance and Dice100
+dfo-combat = { path = "../dfo-combat" }
+# the haggle, the online essentials' half and the holidays
+dfo-economy = { path = "../dfo-economy" }
+# the professions' act laws (the trace's points and tolerance)
+dfo-trades = { path = "../dfo-trades" }
+# the wires' limits (the travellers' clocks, the world pixel bound)
+dfo-wire = { path = "../dfo-wire" }
+# the Table reader (Utility/Table.cs) for a pack's text databases
+dfo-quest = { path = "../dfo-quest" }
+# the spell maker's record builder and the arcane paths (the signature spells)
+dfo-magic = { path = "../dfo-magic" }
+# the blow ceiling (powerCeiling.js blowRoom)
+dfo-loot = { path = "../dfo-loot" }
+# the sky's calendar law (a banishment's thirty days)
+dfo-travel = { path = "../dfo-travel" }
+# the arena's shared rules, the sea's ships, the guilds and factions (the naval systems)
+dfo-arena = { path = "../dfo-arena" }
+dfo-sea = { path = "../dfo-sea" }
+dfo-society = { path = "../dfo-society" }
+# the nr group: the rules other crates already port, reused rather than copied
+dfo-tail = { path = "../dfo-tail" }
+dfo-events = { path = "../dfo-events" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+# the relay rooms the practice door asks about (wire.js streamsFoes), in the tests alone
+dfo-net = { path = "../dfo-net" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

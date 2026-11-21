@@ -1,0 +1,18 @@
+[package]
+name = "dfo-sea"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The sea's client rules: the naval and Come Sail Away wires, the ballistics, the helm and the sea boards."
+
+[dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
+serde.workspace = true
+# A peer's word must parse to the exact double V8 printed, as JSON.parse does.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+dfo-motor = { path = "../dfo-motor" }
+# the name filter a ship's name goes through, and the trade goods' item templates
+dfo-items = { path = "../dfo-items" }
+# Math.acos as V8 answers it: fdlibm's routine (dfo_motor::jsmath has none yet).
+libm = "0.2"

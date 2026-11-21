@@ -1,0 +1,29 @@
+[package]
+name = "dfo-terrain"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The exterior ground of a world map pixel (src/world/terrain) as mesh buffers for dfo-render."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-render = { path = "../dfo-render" }
+dfo-mw = { path = "../dfo-mw" }
+# V8's fdlibm pow (dfo_motor::camera::pow), for the JS's `**`
+dfo-motor = { path = "../dfo-motor" }
+# fdlibm's atan (musl's port), the function V8's Math.atan calls: the seafloor's slope rounds as the JS's
+libm = "0.2"
+# raw deflate for the snow track field's save record (already in the lockfile)
+miniz_oxide = "0.8"
+# the land layer's rows (src/world/land/landEdits.json), their keys kept in the file's order for its stamp
+serde_json = { workspace = true, features = ["preserve_order"] }
+
+[dev-dependencies]
+# the coast and bed chunks are parsed and validated as wgpu would take them
+naga = { version = "30", features = ["wgsl-in"] }
+serde_json.workspace = true
+# the Imperial City's land law (imperialLand), handed to the continent bake's test as the game hands it
+dfo-scene = { path = "../dfo-scene" }
+png = "0.18"

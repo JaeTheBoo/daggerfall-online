@@ -1,0 +1,29 @@
+[package]
+name = "dfo-ui-cards"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's small windows, cards and doors (armour, set, sigil and temperature cards, message boxes, guild pages, map marks, shop and service doors), drawn with dfo-ui."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-ui = { path = "../dfo-ui" }
+# The card text folds the JS's arrows and dots to the FNT faces' ASCII with the enhanced sheet's own fold.
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+# The map marks paint on the world maps' CPU ink canvas.
+dfo-ui-world = { path = "../dfo-ui-world" }
+# The heraldry's laws (heraldryOf, heraldryInk, the colours and devices) are the naval flag's.
+dfo-scene = { path = "../dfo-scene" }
+# The heraldry lookup by tag (heraldryIndex, armsNamed) is the net side's.
+dfo-netrest = { path = "../dfo-netrest" }
+# The heraldry pictures are SVG text painted with the icons' SVG painter.
+dfo-ui-systems = { path = "../dfo-ui-systems" }
+# The device art table and the heraldry lookup rows are JSON.
+serde_json.workspace = true
+# The picked guild logo is written as a PNG for the service.
+png = "0.18"
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }

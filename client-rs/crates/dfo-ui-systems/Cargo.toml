@@ -1,0 +1,19 @@
+[package]
+name = "dfo-ui-systems"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's system windows beyond classic Daggerfall (professions, collections, reforge, rest, grimoire, decor, wardrobe, growth, bounty, questlines, revenant, super dungeon, starfall, ketch, legacy, icons) and the gamepad and touch input maps, drawn with dfo-ui."
+
+[dependencies]
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-assets = { path = "../dfo-assets" }
+# The icons' still drawings (src/icons/art.json) are rendered with tiny-skia.
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+png = "0.18"

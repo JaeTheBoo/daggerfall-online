@@ -1,0 +1,68 @@
+[package]
+name = "dfo-net"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The client's sessions: the relay's rooms, the game server's seat and the account service, as src/net runs them."
+
+[dependencies]
+# the shared JS semantics: number printing, Math.round, trim, UTF-16 order, the JS sort, ToInt32
+dfo-js = { path = "../dfo-js" }
+dfo-wire = { path = "../dfo-wire" }
+dfo-intent = { path = "../dfo-intent" }
+dfo-travel = { path = "../dfo-travel" }
+dfo-items = { path = "../dfo-items" }
+# the Materials Bag's table (materialsBag.js isMaterialItem) the loot filter reads
+dfo-sysa = { path = "../dfo-sysa" }
+# a race's morphology (races.js raceByKey) for the items' pictures
+dfo-sheet = { path = "../dfo-sheet" }
+# the item rarity ladder the pickup cards and the loot banners word a piece with (hud_events.rs)
+dfo-loot = { path = "../dfo-loot" }
+# the Iliac cards a banner names (hud_events.rs)
+dfo-realm = { path = "../dfo-realm" }
+# graphemes, as Intl.Segmenter cuts a bubble (hud_events.rs)
+unicode-segmentation = "1"
+# the chat window's state types, which the chat book fills (chat_log.rs)
+dfo-ui-social = { path = "../dfo-ui-social" }
+# the market's courier fee and fill tax, the Sellsword fee cap the social routes hold a press to (ui/social.rs)
+dfo-economy = { path = "../dfo-economy" }
+dfo-seats = { path = "../dfo-seats" }
+# the enhanced pack page (packPages.js pageOf) and the struck-part tables the armour figure weighs (window_fields.rs)
+dfo-scenerules = { path = "../dfo-scenerules" }
+dfo-combat = { path = "../dfo-combat" }
+# the hub's social picture (net/social.js SocialState), which the social book words (social_book.rs)
+dfo-society = { path = "../dfo-society" }
+# the Starfall's clock and site keys, the Elite circle's hall, the tamed dragon (scene_feed.rs, pane_feed.rs)
+dfo-events = { path = "../dfo-events" }
+# the puppets' wind-up glint: the brain state foeGlint reads, the blows' shapes and colours (foe_feed.rs)
+dfo-actors = { path = "../dfo-actors" }
+# the types the world frame and the new panes draw from (scene_feed.rs, pane_feed.rs): the star in the sky, the Rocket's
+# event word, the bank's and the Ranks page's views, the transport window's rows
+dfo-hosts = { path = "../dfo-hosts" }
+dfo-scene = { path = "../dfo-scene" }
+dfo-ui-panes = { path = "../dfo-ui-panes" }
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+# the staff message box's book (net/staffMessages.js) and the purse with its letters (court.js totalGoldAmount)
+dfo-powers = { path = "../dfo-powers" }
+dfo-rulesd = { path = "../dfo-rulesd" }
+# a fresh request id, as crypto.getRandomValues (ui/rids.rs)
+getrandom = "0.3"
+# an approved POI asset is the bytes its sha256 names (poi_feed.rs, as poiFeed.js digests them)
+sha2 = "0.10"
+# the profession book (net/profBook.js) and the nodes' law (net/nodeLaw.js) the gathering ground stands from (prof_ground.rs)
+dfo-trades = { path = "../dfo-trades" }
+dfo-rulesg = { path = "../dfo-rulesg" }
+# the grant reader (grant_law.rs, net/grantLaw.js): its signature check and bytesFromB64url
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+dfo-netrest = { path = "../dfo-netrest" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+indexmap = "2"
+regex = "1"
+url = "2"
+tokio = { version = "1", features = ["rt", "macros", "time", "sync"] }
+tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros", "time", "sync", "net", "test-util"] }

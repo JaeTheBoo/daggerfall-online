@@ -1,0 +1,167 @@
+{
+ "now": 5000000000,
+ "steps": [
+  {
+   "r": {
+    "ok": true,
+    "data": {
+     "letters": [
+      {
+       "id": "letter-0000000001",
+       "from": "Bobby",
+       "title": null,
+       "glyphs": [],
+       "subject": "Iron",
+       "sentAt": 4999970,
+       "read": false
+      },
+      {
+       "id": "letter-0000000002",
+       "from": "x",
+       "title": null,
+       "glyphs": [],
+       "subject": "From a system",
+       "sentAt": 4992800,
+       "read": true
+      },
+      {
+       "id": "letter-0000000003",
+       "from": "Ada Two",
+       "title": null,
+       "glyphs": [],
+       "subject": "Spaces",
+       "sentAt": 4910000,
+       "read": false
+      }
+     ],
+     "max": 50
+    }
+   },
+   "state": "ready",
+   "word": "",
+   "letters": [
+    [
+     "letter-0000000001",
+     "Bobby",
+     "Iron",
+     false,
+     "just now",
+     true
+    ],
+    [
+     "letter-0000000002",
+     "x",
+     "From a system",
+     true,
+     "2 h ago",
+     false
+    ],
+    [
+     "letter-0000000003",
+     "Ada Two",
+     "Spaces",
+     false,
+     "yesterday",
+     false
+    ]
+   ],
+   "max": 50
+  },
+  {
+   "r": {
+    "ok": false,
+    "error": "server"
+   },
+   "state": "error",
+   "word": "The account service had a problem. Try again.",
+   "letters": [
+    [
+     "letter-0000000001",
+     "Bobby",
+     "Iron",
+     false,
+     "just now",
+     true
+    ],
+    [
+     "letter-0000000002",
+     "x",
+     "From a system",
+     true,
+     "2 h ago",
+     false
+    ],
+    [
+     "letter-0000000003",
+     "Ada Two",
+     "Spaces",
+     false,
+     "yesterday",
+     false
+    ]
+   ],
+   "max": 50
+  },
+  {
+   "r": {
+    "ok": true,
+    "data": {
+     "letters": [
+      {
+       "id": "letter-0000000003",
+       "from": "Ada",
+       "title": null,
+       "glyphs": [],
+       "subject": "Back",
+       "sentAt": 4740800,
+       "read": true
+      }
+     ]
+    }
+   },
+   "state": "ready",
+   "word": "",
+   "letters": [
+    [
+     "letter-0000000003",
+     "Ada",
+     "Back",
+     true,
+     "3 days ago",
+     true
+    ]
+   ],
+   "max": 50
+  },
+  {
+   "r": {
+    "ok": false,
+    "error": "mail-needs-account"
+   },
+   "state": "guest",
+   "word": "Letters need a username and a password. Give this account one and you can send and receive them.",
+   "letters": [],
+   "max": 50
+  },
+  {
+   "r": {
+    "ok": false,
+    "error": "signed-out"
+   },
+   "state": "error",
+   "word": "Sign in to an account to send and read letters.",
+   "letters": [],
+   "max": 50
+  },
+  {
+   "r": {
+    "ok": false,
+    "error": "rate"
+   },
+   "state": "error",
+   "word": "Too many attempts. Wait a few minutes and try again.",
+   "letters": [],
+   "max": 50
+  }
+ ]
+}

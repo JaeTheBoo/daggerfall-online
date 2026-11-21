@@ -1,0 +1,13 @@
+{
+ "LIVE_EVENTS": [
+  "dread",
+  "sunbaby",
+  "rocket",
+  "newera"
+ ],
+ "CHAT_LINE_CHANNELS": [
+  "party",
+  "guild",
+  "staff"
+ ]
+}

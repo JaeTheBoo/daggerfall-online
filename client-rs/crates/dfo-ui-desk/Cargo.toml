@@ -1,0 +1,27 @@
+[package]
+name = "dfo-ui-desk"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's larger windows beyond classic Daggerfall (item maker, shipyard, sky, stats card, profile, lockpick, wyrd, PvP spell menu, bank, spyglass, social menu), drawn with dfo-ui."
+
+[dependencies]
+dfo-js = { path = "../dfo-js" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-ui-world = { path = "../dfo-ui-world" }
+dfo-actors = { path = "../dfo-actors" }
+dfo-ui-social = { path = "../dfo-ui-social" }
+dfo-trades = { path = "../dfo-trades" }
+# menu_picture: a piece's inventory picture
+dfo-items = { path = "../dfo-items" }
+dfo-society = { path = "../dfo-society" }
+dfo-arena = { path = "../dfo-arena" }
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+serde_json.workspace = true
+
+[dev-dependencies]
+# the captain tree's law, filled into the captain shot as the world would
+dfo-sysb = { path = "../dfo-sysb" }
+dfo-render = { path = "../dfo-render" }
+png = "0.18"

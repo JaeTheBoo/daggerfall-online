@@ -1,0 +1,24 @@
+[package]
+name = "dfo-mobiles"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The mobile sprite pick: which TEXTURE record and frame a monster, class foe or townsperson shows, ported from src/characters/mobile."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+# jsmath: V8's Math.sin, cos, exp, atan2 and hypot, for the body motion's bit-for-bit match with the JS.
+dfo-mw = { path = "../dfo-mw" }
+# textSeed (systems/livingWorld/seed.js): the seed a resident's and a placed figure's body is dressed off.
+dfo-society = { path = "../dfo-society" }
+# A placed figure's caption read for its wardrobe role (peopleBodies.js FIGURE_ROLE_WORDS).
+regex = "1"
+serde.workspace = true
+# float_roundtrip: the conformance fixture's sizes are exact JS doubles; the default parse can be one ulp off.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+png = "0.18"

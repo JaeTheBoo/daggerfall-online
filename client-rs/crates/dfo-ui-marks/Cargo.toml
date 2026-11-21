@@ -1,0 +1,19 @@
+[package]
+name = "dfo-ui-marks"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DFO Online's map marks and world plaques: the inked dungeon map, the automap's beacons, the quest lens, rail and marks, the plaque under the crosshair, heraldry, the province and quad maps and the event, node, boat, ore and fissure marks, drawn with dfo-ui."
+
+[dependencies]
+dfo-js = { path = "../dfo-js" }
+dfo-assets = { path = "../dfo-assets" }
+dfo-ui = { path = "../dfo-ui" }
+dfo-ui-world = { path = "../dfo-ui-world" }
+dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
+dfo-intent = { path = "../dfo-intent" }
+serde_json.workspace = true
+
+[dev-dependencies]
+dfo-render = { path = "../dfo-render" }
+png = "0.18"

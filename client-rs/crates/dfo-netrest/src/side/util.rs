@@ -1,0 +1,91 @@
+//! What the side modules share beyond `crate::peer::util`'s value rules: JavaScript's `String(number)` in full, a
+//! string as `JSON.stringify` writes it, base64url as the identity token reads it, and UTF-16 key order.
+
+pub use dfo_js::num_str as js_num_str;
+
+/// `JSON.stringify(s)` for a string: quotes, `\"`, `\\`, the short escapes and `\u00XX` for the other controls.
+pub fn json_quote(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+pub use dfo_js::utf16_cmp;
+
+const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+/// src/net/identityToken.js `bytesFromB64url`: base64url (no padding) to bytes, None for anything else - as `atob` reads it,
+/// a length that leaves one odd character is refused and leftover bits are dropped.
+pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
+    if s.is_empty() || s.len() % 4 == 1 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(s.len() * 3 / 4);
+    let (mut acc, mut bits) = (0u32, 0u32);
+    for c in s.bytes() {
+        let v = B64.iter().position(|&b| b == c)? as u32;
+        acc = (acc << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+            acc &= (1 << bits) - 1;
+        }
+    }
+    Some(out)
+}
+
+/// src/net/identityToken.js `b64urlFromBytes`: bytes to base64url with no padding.
+pub fn b64url_encode(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    for ch in bytes.chunks(3) {
+        let n = ch.iter().fold(0u32, |a, &b| (a << 8) | u32::from(b)) << (8 * (3 - ch.len()));
+        for i in 0..=ch.len() {
+            out.push(B64[((n >> (18 - 6 * i)) & 63) as usize] as char);
+        }
+    }
+    out
+}
+
+/// `new TextDecoder().decode(bytes)`: UTF-8 with bad sequences replaced and a leading byte-order mark dropped.
+pub fn text_decode(bytes: &[u8]) -> String {
+    let s = String::from_utf8_lossy(bytes);
+    s.strip_prefix('\u{feff}').unwrap_or(&s).to_string()
+}
+
+pub use crate::js::{js_space, js_trim};
+
+/// A JS string's `length`: its UTF-16 code units.
+pub fn js_len(s: &str) -> usize {
+    s.encode_utf16().count()
+}
+
+/// `JSON.stringify(v)` of a JSON value, keys in the value's own order and numbers as JS writes them.
+pub fn js_json(v: &serde_json::Value) -> String {
+    use serde_json::Value;
+    match v {
+        Value::Null => "null".into(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => n.as_f64().filter(|x| x.is_finite()).map_or("null".into(), js_num_str),
+        Value::String(s) => json_quote(s),
+        Value::Array(a) => format!("[{}]", a.iter().map(js_json).collect::<Vec<_>>().join(",")),
+        Value::Object(m) => {
+            let parts: Vec<String> = m.iter().map(|(k, v)| format!("{}:{}", json_quote(k), js_json(v))).collect();
+            format!("{{{}}}", parts.join(","))
+        }
+    }
+}

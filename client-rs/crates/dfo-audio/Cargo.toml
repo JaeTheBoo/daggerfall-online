@@ -1,0 +1,23 @@
+[package]
+name = "dfo-audio"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Sound and music playback ported from src/systems/audio.js, music.js and song/: the mix and song choice are device-free and matched to the JS by conformance/assets/audiomix.mjs."
+
+[features]
+# The sound card output (cpal). Off by default so the logic builds and tests with no system audio library
+# (Linux needs libasound2-dev for it).
+device = ["dep:cpal"]
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+cpal = { version = "0.18", optional = true }
+# The convolution reverb's FFTs.
+realfft = "3.5"
+# Loose WAVs over DAGGER.SND clips and music packs (ogg, mp3, m4a, flac, wav), decoded as the browser would.
+symphonia = { version = "0.6", default-features = false, features = ["ogg", "vorbis", "mp3", "isomp4", "aac", "flac", "wav", "pcm", "adpcm"] }
+
+[dev-dependencies]
+# Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }

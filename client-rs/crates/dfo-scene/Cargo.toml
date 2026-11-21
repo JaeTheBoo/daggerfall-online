@@ -1,0 +1,31 @@
+[package]
+name = "dfo-scene"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "ARENA2 blocks laid out as the JS client lays them out (src/world), handed to dfo-render as SceneData."
+
+[dependencies]
+dfo-assets = { path = "../dfo-assets" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-worldrules = { path = "../dfo-worldrules" }
+dfo-render = { path = "../dfo-render" }
+# King's Gambit's law (its roster, layouts and tiles), for the board's draw
+dfo-arena = { path = "../dfo-arena" }
+# the card faces: the Iliac catalog (the cloth's atlas, the gambit's unit pictures) and the loot's tier colours
+dfo-realm = { path = "../dfo-realm" }
+dfo-loot = { path = "../dfo-loot" }
+# the gambit draw's recorded canvas, replayed into RGBA
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+# the card faces' words, drawn in the vendored Liberation Serif (fonts/)
+ab_glyph = "0.2"
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# fdlibm's pow, tan, asin and atan2 (musl's port), the functions V8's Math calls for them
+libm = "0.2"
+
+[dev-dependencies]
+png = "0.18"
+# the quay plans in the fixture are read back to the bit, as JSON.parse reads them
+serde_json = { workspace = true, features = ["float_roundtrip"] }

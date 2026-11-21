@@ -1,0 +1,51 @@
+[package]
+name = "dfo-hosts"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The scene hosts' display duties (src/scenes): what the street, the dungeon and their marks show, as data for dfo-render and dfo-audio. No rule is decided here."
+
+[dependencies]
+dfo-intent = { path = "../dfo-intent" }
+# The RMB blocks a town's gates are read from (land/town_gates.rs).
+dfo-assets = { path = "../dfo-assets" }
+# homeLaw.js's look (home_look_of, its climates and sets), which a painted house wears (land/home_look.rs).
+dfo-seats = { path = "../dfo-seats" }
+# JS Math.round, trim, ToInt32, Math.hypot, hash32 and the JS sort, as the rules crates share them.
+dfo-js = { path = "../dfo-js" }
+dfo-render = { path = "../dfo-render" }
+dfo-mobiles = { path = "../dfo-mobiles" }
+# perlin_noise (world/perlin.js): the camera shake's noise.
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-mw = { path = "../dfo-mw" }
+# the Hollow's fight state (super_dungeon), read by the halls' rigs and voices.
+dfo-events = { path = "../dfo-events" }
+# the Hollow's body measures (sd::remnant), which its rig turns.
+dfo-scene = { path = "../dfo-scene" }
+# the made sounds' levelling, filters and seeded die (made.rs), which the Spire's air and horn are built with.
+dfo-audio = { path = "../dfo-audio" }
+# the Morrowind spell effects' placements (spellfx.rs), which the magic effects stand by.
+# the sea's laws (battery muzzles, oriented boxes, quaternions), which the aim camera and the helm's loads read.
+dfo-sea = { path = "../dfo-sea" }
+# seaLanes.js, passage.js, shipLife.js, seaTasks.js (dfo-sysb::naval): the naval wiring files read their laws.
+dfo-sysb = { path = "../dfo-sysb" }
+# standingHorses.js and horseCoats.js: a stand flat's horse.
+dfo-worldrules = { path = "../dfo-worldrules" }
+dfo-trades = { path = "../dfo-trades" }
+# The Sky-Ketch's, the gate's and the Hour's meshes and look numbers (ketch, gate, sd hosts).
+# The events' deck plans, courts and clocks the hosts read (ketch, gate, sd hosts).
+# decorLaw.js (dfo-tail::decor): which base keys a room may keep out.
+dfo-tail = { path = "../dfo-tail" }
+# V8's hypot (jsmath), so a distance sorts and compares as the JS's does.
+dfo-motor = { path = "../dfo-motor" }
+# The delve ledger's raw JSON, and the link's bodies and the room's words as the relay sends them.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# A place of interest's matrices and lights (poiRuntime.js), placed by the land host.
+dfo-actors = { path = "../dfo-actors" }
+# the living world's trips, wagons, seeds and lines, which the roads' parties are laid out by.
+dfo-society = { path = "../dfo-society" }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# Parses the vein crack's WGSL block in its test, as wgpu would.
+naga = { version = "30", features = ["wgsl-in"] }

@@ -1,0 +1,10 @@
+[package]
+name = "dfo-motor"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The player motor (src/player/motor.js), step for step: the game server replays it."
+
+[dependencies]
+serde_json.workspace = true
+libm = "0.2"

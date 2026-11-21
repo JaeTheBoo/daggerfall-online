@@ -1,0 +1,28 @@
+[package]
+name = "dfo-fpview"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The first-person weapon view: the swing machine's frame clock, the item's animation set, the metal dye, Weapon Widget's sheathe, bob and inertia, and the arm's pace tables. Display only."
+
+[dependencies]
+dfo-js = { path = "../dfo-js" }
+dfo-assets = { path = "../dfo-assets" }
+# The weapon tables and the screen placement live in dfo-render's fp_weapon; this crate feeds them.
+dfo-render = { path = "../dfo-render" }
+# apply_dye_to_index: ChangeDye's metal tables.
+dfo-ui = { path = "../dfo-ui" }
+# jsmath: Math.hypot and Math.sin as V8 computes them, for the bit-for-bit match with the JS.
+dfo-mw = { path = "../dfo-mw" }
+# The Eye Of The Beholder rig and sprite tables (vendor/*.json) and the camera's settings values.
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# lantern_swing: the hip lantern's pendulum, which the sprite body's lantern drives.
+dfo-scene = { path = "../dfo-scene" }
+# The climb's gaits, wall frame, tremble and parkour numbers the climbing hands read, and V8's Math.
+dfo-motor = { path = "../dfo-motor" }
+
+[dev-dependencies]
+# Exact float parsing: the fixtures hold JS doubles that must read back bit for bit.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+png = "0.18"
