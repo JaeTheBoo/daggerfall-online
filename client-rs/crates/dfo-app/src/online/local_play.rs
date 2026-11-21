@@ -298,7 +298,59 @@ fn local_play() {
     r.c.key(KeyCode::Escape, false, false);
     r.until(5, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
 
-    // 8. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
+    // 8. the windows read the world's rows, never the viewer's samples: the held map's sheet stands the player on the
+    // save's pixel, the transport pane reads the save's items, the spellbook lists the save's book and the notebook
+    // opens on the save's notes
+    let samples = r.c.panels.feed.chat.is_some() || r.c.panels.feed.notice.is_some();
+    let me = r.c.panels.feed.held.as_ref().and_then(|h| h.player());
+    let on_pixel = me.is_some_and(|(x, y, _)| (x.floor() as i64, y.floor() as i64) == px);
+    let transport = r.c.panels.feed.transport.is_some();
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let opened = r.c.panels.open(crate::panels::PanelId::HeldMap, skin, &player);
+    // the sheet is made at its first draw and rises over the frames after it
+    let target = dfo_ui::gpu::offscreen_target(&r.gpu, W, H);
+    r.c.draw(&r.gpu, &target.create_view(&Default::default()), W, H);
+    for _ in 0..60 {
+        r.frame();
+    }
+    let ok = !samples && on_pixel && transport && opened;
+    let said = json!({"samples": samples, "player": me, "pixel": px, "transport": transport, "opened": opened,
+        "ink": r.c.panels.feed.ink.is_some(), "places": r.c.panels.feed.held.as_ref().map(|h| h.find_rows().len())});
+    all &= r.step("held_map", ok, said);
+    r.c.panels.close();
+    let book: Vec<Value> = r.online().book().iter().map(|s| s["name"].clone()).collect();
+    let spells: Vec<String> = player.spells.iter().map(|s| s.name.clone()).collect();
+    let shown = r.c.screens.open(Screen::Spellbook, &crate::screens::Ctx::of(&*r.c.source));
+    for _ in 0..30 {
+        r.frame();
+    }
+    let ok = shown && !spells.is_empty() && book.iter().map(|n| n.as_str().unwrap_or_default()).eq(spells.iter());
+    all &= r.step("spellbook", ok, json!({"shown": shown, "book": book, "rows": spells}));
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(5, |r| r.c.screens.shown().is_none());
+    let shown = r.c.screens.open(Screen::Notebook, &crate::screens::Ctx::of(&*r.c.source));
+    for _ in 0..30 {
+        r.frame();
+    }
+    let notes = r.c.source.player().map(|p| (p.notes.len(), p.quests.len()));
+    all &= r.step("journal", shown, json!({"shown": shown, "notes_quests": notes}));
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(5, |r| r.c.screens.shown().is_none());
+
+    // 9. a trip over land asked on the travel map is refused with the lane's words, and nothing goes up for it
+    let sent = (r.relay_sent.lock().unwrap().len(), r.gs_said("travel").len());
+    r.c.input.push(Intent::Travel { px: px.0 as i32 + 40, py: px.1 as i32 });
+    let refusal = dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL;
+    let said_it = r.until(5, |r| r.c.hud.as_ref().is_some_and(|h| h.text.lines.iter().any(|l| l == refusal)));
+    let stayed = at(&r);
+    let ok = said_it && stayed && r.gs_said("travel").len() == sent.1;
+    let said = json!({"refused": said_it, "stayed": stayed, "place": format!("{:?}", r.c.source.view().place),
+        "relay_frames": r.relay_sent.lock().unwrap().len() - sent.0});
+    all &= r.step("travel_refused", ok, said);
+
+    // 10. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
     // lists at once), the character entered once more, and the book read again from the account service stands the
     // harvested node taken, as it stood before
     let taken = |r: &mut Run| ["herbs", "food"].map(|h| r.online().world.prof.book.taken(&key, h));

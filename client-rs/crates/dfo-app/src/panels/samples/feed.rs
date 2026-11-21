@@ -336,7 +336,7 @@ fn eg_recap() -> eg::Recap {
 }
 
 /// The Bay's sheet inked from MAPS, CLIMATE, POLITIC and WOODS, the player beside Daggerfall, and the regions' names.
-fn bay() -> Option<(held::Bay, Vec<String>)> {
+pub(crate) fn bay() -> Option<(held::Bay, Vec<String>)> {
     let (mb, cb, pb, wb) =
         (arena2_read("MAPS.BSA")?, arena2_read("CLIMATE.PAK")?, arena2_read("POLITIC.PAK")?, arena2_read("WOODS.WLD")?);
     let maps = MapsFile::new(&mb, &cb, &pb).ok()?;

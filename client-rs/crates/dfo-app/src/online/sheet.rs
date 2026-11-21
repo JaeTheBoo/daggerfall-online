@@ -121,7 +121,19 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     p.items = items.iter().enumerate().map(|(i, it)| line_of(i, it, &p)).collect();
     let carried = p.items.iter().map(|i| i.weight).sum::<f32>();
     p.encumbrance = (carried.round() as i32, dfo_sheet::derived::entity_max_encumbrance(me) as i32);
+    p.notes = notes_of(save);
     p
+}
+
+/// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
+/// lines with the header and talk prefixes), as the journal prints them: the prefixes off, the blank lines out.
+fn notes_of(save: &Value) -> Vec<Vec<String>> {
+    let entries = save["quest"]["notebook"]["notebookEntries"].as_array();
+    let words = |e: &Value| {
+        let tokens = dfo_sysb::nr::notebook::convert_lines(e);
+        tokens.into_iter().filter(|t| !t.text.is_empty()).map(|t| t.text).collect()
+    };
+    entries.into_iter().flatten().map(words).collect()
 }
 
 /// The pack's templates a tool test finds (foragingInstall.js `foragingToolIn`: any template not worn to nothing).
@@ -218,5 +230,25 @@ mod tests {
         let mut bare = save();
         bare["items"] = json!([]);
         assert!(gs_sheet_json(&bare, &me).unwrap().get("w").is_none());
+    }
+
+    #[test]
+    fn the_notebook_reads_the_saves_entries_without_their_prefixes() {
+        let mut s = save();
+        s["quest"] = json!({ "notebook": { "notebookEntries": [
+            ["D:4th of Morning Star", "Buy a better shield.", ""],
+            ["Q:Where is Lysandus?", "A:Ask at the palace."]
+        ] } });
+        let me: Character = serde_json::from_value(s.clone()).unwrap();
+        let p = player_of(&s, &me, "Hero".into(), "Breton".into(), false, 0);
+        assert_eq!(
+            p.notes,
+            vec![
+                vec!["4th of Morning Star".to_string(), "Buy a better shield.".into()],
+                vec!["Where is Lysandus?".into(), "Ask at the palace.".into()],
+            ]
+        );
+        // a save with no quest envelope has an empty notebook
+        assert!(player_of(&save(), &me, String::new(), String::new(), false, 0).notes.is_empty());
     }
 }

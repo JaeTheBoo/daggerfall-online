@@ -17,6 +17,7 @@ pub mod social_b;
 pub mod social_c;
 pub mod social_d;
 
+pub(crate) use feed::bay;
 pub use feed::feed;
 
 /// The examples' frame, pixels.

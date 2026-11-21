@@ -538,7 +538,10 @@ impl App {
             _ => None,
         };
         // Behind the splash the first place loads at its first frame after it, not before it shows.
-        client.sample_feed(&gpu);
+        // online the windows read the world's rows (online/mod.rs frame_hooks), never the viewer's samples
+        if !online {
+            client.sample_feed(&gpu);
+        }
         client.skin_override = self.args.skin.clone();
         client.dress_override = self.args.dress.clone();
         stage_hall(&mut client, &self.args)?;

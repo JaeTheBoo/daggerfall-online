@@ -3,10 +3,14 @@
 //! account service said (the entity, the guild's view, the home) and hands them here each time they change; the net
 //! world's own staff box is its ask box.
 
+use std::sync::Arc;
+
 use dfo_net::account_io::Account;
 use dfo_net::intent::NetWorld;
 use dfo_net::pane_feed::{bank_view, transport_owned, HomeDoorRow};
 use dfo_net::relay::RelaySession;
+use dfo_ui_world::heldmap::{FindEntry, HeldMapState, HeldPick, TravelOpts};
+use dfo_ui_world::ink::InkModel;
 use serde_json::Value;
 
 use super::cards::HomeDoor;
@@ -73,6 +77,65 @@ fn door(r: HomeDoorRow) -> HomeDoor {
     HomeDoor { map_id: r.map_id, building: r.building, giving: r.giving, answer: r.offer.map(|o| (o, true)) }
 }
 
+/// The world sheet's rows, read once from ARENA2: the ink, the places the Find box lists and the regions' names.
+pub type SheetRows = (Arc<(InkModel, Vec<FindEntry>)>, Vec<String>);
+
+/// The world sheet's rows as the offline viewer reads them; None without ARENA2.
+pub fn sheet_rows() -> Option<SheetRows> {
+    let (bay, regions) = super::samples::bay()?;
+    Some((Arc::new((bay.model, bay.rows)), regions))
+}
+
+/// The held map's world sheet: its ink and the regions' names (set once), and the player where the world stands
+/// them (`player`: map pixel and heading).
+pub fn map(feed: &mut Feed, rows: &SheetRows, player: Option<(f64, f64, f64)>) {
+    if feed.ink.is_none() {
+        feed.ink = Some(rows.0 .0.clone());
+        feed.region_names = rows.1.clone();
+    }
+    feed.held = Some(Box::new(WorldSheet { rows: Arc::clone(&rows.0), player }));
+}
+
+/// The held world map online.
+// shortcut: every Bay place is listed found and the trip card says nothing (online, land trips are walked, not
+// priced). Read the save's discovered places and the walked trip's estimate when the accelerated travel is ported.
+struct WorldSheet {
+    rows: Arc<(InkModel, Vec<FindEntry>)>,
+    player: Option<(f64, f64, f64)>,
+}
+
+impl HeldMapState for WorldSheet {
+    fn frame(&self) -> [f64; 4] {
+        [0.0, 0.0, 1000.0, 500.0]
+    }
+    fn player(&self) -> Option<(f64, f64, f64)> {
+        self.player
+    }
+    fn pick_at(&self, x: f64, y: f64, reach: f64) -> Option<HeldPick> {
+        let d = |r: &&FindEntry| (r.pixel.0 as f64 + 0.5 - x).hypot(r.pixel.1 as f64 + 0.5 - y);
+        let r = self.rows.1.iter().filter(|r| d(r) < reach).min_by(|a, b| d(a).total_cmp(&d(b)))?;
+        Some(HeldPick {
+            name: r.name.clone(),
+            region_name: r.region_name.clone(),
+            pixel: r.pixel,
+            coords: false,
+            past_bay: r.past_bay,
+        })
+    }
+    fn hover_at(&self, x: f64, y: f64, reach: f64) -> Option<String> {
+        self.pick_at(x, y, reach).map(|p| p.name)
+    }
+    fn find_rows(&self) -> Vec<FindEntry> {
+        self.rows.1.clone()
+    }
+    fn trip_words(&self, _: &HeldPick, _: TravelOpts) -> Vec<String> {
+        Vec::new()
+    }
+    fn teleporting(&self) -> bool {
+        false
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,6 +158,34 @@ mod tests {
             (d.map_id, d.building, d.answer.map(|(o, yes)| (o.id, o.price, yes))),
             (7, 42, Some(("o1".into(), 500, true)))
         );
+    }
+
+    #[test]
+    fn the_world_sheet_stands_the_player_and_picks_the_places_rows() {
+        let row = |name: &str, region: &str, pixel| FindEntry {
+            name: name.into(),
+            region_name: region.into(),
+            pixel,
+            past_bay: false,
+            port: false,
+            discovered: true,
+        };
+        let rows: SheetRows = (
+            Arc::new((
+                InkModel::default(),
+                vec![row("Daggerfall", "Daggerfall", (208, 213)), row("Wayrest", "Wayrest", (850, 200))],
+            )),
+            vec!["Alik'r Desert".into()],
+        );
+        let mut f = Feed::default();
+        map(&mut f, &rows, Some((208.5, 213.5, 0.0)));
+        map(&mut f, &rows, Some((209.5, 213.5, 1.0)));
+        let held = f.held.as_deref().expect("the sheet");
+        assert_eq!(held.player(), Some((209.5, 213.5, 1.0)), "the latest frame's player");
+        let pick = held.pick_at(850.0, 201.0, 4.0).expect("Wayrest within reach");
+        assert_eq!((pick.name.as_str(), pick.region_name.as_str(), pick.pixel), ("Wayrest", "Wayrest", (850, 200)));
+        assert!(held.pick_at(500.0, 400.0, 4.0).is_none() && held.trip_words(&pick, Default::default()).is_empty());
+        assert_eq!((f.ink.is_some(), f.region_names.len(), held.find_rows().len()), (true, 1, 2));
     }
 
     /// Every ask the panes send is one the net world routes (none falls to Refused).
