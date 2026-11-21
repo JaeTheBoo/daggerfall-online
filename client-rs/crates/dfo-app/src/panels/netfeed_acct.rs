@@ -418,9 +418,10 @@ pub fn questline_of(title: &str) -> Option<&'static str> {
 /// specGuide.js `specGuideModel`: each family's skills and each path's pair as `skillStand`, its passive (pathWords /
 /// martialWords) and its signature (the spell and its rider, the technique and its text), and the skill swap
 /// (systems/skillSwap.js swapOutChoices, swapInChoices, swapTradeChoices, skillSwapRefusal).
-// shortcut: a path's states are Chosen/Closed/Available/Not yet (pathState's 'ready', 'slots' and 'never' read as
-// 'reach'); the signature's spellLines/techniqueLines and the Reset refusal are not read. Upgrade when the guide's
-// pathState is ported whole.
+/// specGuide.js `pathState` whole (chosen, open, ready, reach, closed, slots, never) and the list's order, the martial
+/// signature's `techniqueLines`, `resetModel`'s refusal and the swap's warnings (lockTurn, shortfall, slotsLeft).
+// shortcut: the arcane signature's spellLines need spellFrame/effectWords (not ported); the Reset's gold reads the
+// pack only (resetGold's account gold is not on this client). Upgrade when the spellbook's effect words are ported.
 struct Growth {
     sheet: dfo_sheet::Character,
     gold: f64,
@@ -442,15 +443,35 @@ impl Growth {
         // arcanePaths.js pathChoices / martialPaths.js martialChoices: the paths open now
         let a_open: Vec<String> = ap::path_choices(&m.sheet, arc).iter().map(|p| p.0.to_string()).collect();
         let m_open: Vec<String> = mp::martial_choices(&m).iter().map(|p| p.id.to_string()).collect();
-        let state = |held: Option<&str>, open: &[String], id: &str| match held {
+        // specGuide.js pathState
+        let sheet = &m.sheet;
+        let free = |pair: &[usize], open: &[String], id: &str| {
+            use dfo_ui_systems::growth::SkillState as S;
+            if open.iter().any(|o| o == id) {
+                return PathState::Open;
+            }
+            let st: Vec<S> = pair.iter().map(|&s| skill_stand(sheet, e, s).state).collect();
+            if st.contains(&S::Misc) {
+                PathState::Never
+            } else if st.contains(&S::Full) || dfo_sheet::master::masterable_count(sheet, pair) < 2 {
+                PathState::Slots
+            } else if master_on && st.iter().all(|s| matches!(s, S::Mastered | S::Ready)) {
+                PathState::Ready
+            } else {
+                PathState::Reach
+            }
+        };
+        let state = |held: Option<&str>, open: &[String], pair: &[usize], id: &str| match held {
             Some(h) if h == id => PathState::Chosen,
-            Some(_) => PathState::Closed,
-            None if open.iter().any(|o| o == id) => PathState::Open,
-            None => PathState::Reach,
+            Some(_) => match free(pair, &[], id) {
+                s @ (PathState::Never | PathState::Slots) => s,
+                _ => PathState::Closed,
+            },
+            None => free(pair, open, id),
         };
         let a_held = ap::path_of(arc).map(|p| p.0.to_string());
         let stand = |id: usize| skill_stand(&m.sheet, e, id);
-        let a_paths = dfo_magic::power::paths()
+        let a_paths: Vec<SpecPath> = dfo_magic::power::paths()
             .iter()
             .map(|p| {
                 let w = ap::path_words(&p.0);
@@ -459,7 +480,7 @@ impl Growth {
                     name: w.map_or_else(|| p.0.clone(), |w| w.name.to_string()),
                     pair_text: ap::path_schools_text(p),
                     pair: p.1.iter().map(|&s| stand(s)).collect(),
-                    state: state(a_held.as_deref(), &a_open, &p.0),
+                    state: state(a_held.as_deref(), &a_open, &p.1, &p.0),
                     passive: w.map(|w| (w.passive_name.to_string(), w.passive.to_string())).unwrap_or_default(),
                     signature: w
                         .map(|w| dfo_ui_systems::growth::Signature {
@@ -473,7 +494,7 @@ impl Growth {
             })
             .collect();
         let m_held = mp::martial_path_of(&m).map(|p| p.id.to_string());
-        let m_paths = mp::MARTIAL_PATHS
+        let m_paths: Vec<SpecPath> = mp::MARTIAL_PATHS
             .iter()
             .map(|p| {
                 let w = p.words();
@@ -481,13 +502,13 @@ impl Growth {
                     id: p.id.into(),
                     pair_text: mp::martial_skills_text(p),
                     pair: p.skills.iter().map(|&s| stand(s)).collect(),
-                    state: state(m_held.as_deref(), &m_open, p.id),
+                    state: state(m_held.as_deref(), &m_open, &p.skills, p.id),
                     passive: (w.passive_name.clone(), w.passive.clone()),
                     signature: dfo_ui_systems::growth::Signature {
                         spell: false,
                         name: w.technique.clone(),
                         text: format!("{} {}", w.technique_text, w.rider),
-                        lines: Vec::new(),
+                        lines: technique_lines(p),
                     },
                     name: w.name,
                 }
@@ -496,7 +517,39 @@ impl Growth {
         let name_of = |paths: &Vec<SpecPath>, h: &Option<String>| {
             h.as_ref().and_then(|h| paths.iter().find(|p| &p.id == h)).map(|p| (p.id.clone(), p.name.clone()))
         };
+        // specGuide.js resetModel's refusal: no other path could open (afterReset over the record with none held),
+        // else specResetRefusal over the purse
+        let gold = dfo_net::ui::inbound_acct::total_gold(e);
+        let reset = |fam: dfo_sysb::sw::spec_reset::Family, held: &Option<String>, others: bool, word: &str, paths: &[SpecPath]| {
+            let h = held.as_ref()?;
+            if !others {
+                let name = paths.iter().find(|p| &p.id == h).map_or(h.as_str(), |p| p.name.as_str());
+                return Some(format!(
+                    "No other {word} path can open for you, so a reset would only let you choose {name} again."
+                ));
+            }
+            let have = dfo_sysb::sw::spec_reset::reset_gold(gold, None);
+            dfo_sysb::sw::spec_reset::spec_reset_refusal(Some(fam), true, have, true)
+        };
+        let reach = |s: PathState| matches!(s, PathState::Open | PathState::Ready | PathState::Reach);
+        let a_bare: Vec<String> = ap::path_choices(&m.sheet, None).iter().map(|p| p.0.to_string()).collect();
+        let a_others = dfo_magic::power::paths()
+            .iter()
+            .any(|p| Some(&p.0) != a_held.as_ref() && reach(free(&p.1, &a_bare, &p.0)));
+        let m_bare: Vec<String> = {
+            let mut b = mp::MartialEntity::of(e);
+            b.martial_path = None;
+            mp::martial_choices(&b).iter().map(|p| p.id.to_string()).collect()
+        };
+        let m_others = mp::MARTIAL_PATHS
+            .iter()
+            .any(|p| Some(p.id) != m_held.as_deref() && reach(free(&p.skills, &m_bare, p.id)));
+        let a_reset = reset(dfo_sysb::sw::spec_reset::Family::Arcane, &a_held, a_others, "arcane", &a_paths);
+        let m_reset = reset(dfo_sysb::sw::spec_reset::Family::Martial, &m_held, m_others, "martial", &m_paths);
+        let a_paths = spec_order(a_paths);
+        let m_paths = spec_order(m_paths);
         let arcane = FamilyModel {
+            reset_refusal: a_reset,
             id: Family::Arcane,
             held: name_of(&a_paths, &a_held),
             possible: ap::path_possible(&m.sheet),
@@ -507,6 +560,7 @@ impl Growth {
             ..FamilyModel::default()
         };
         let martial = FamilyModel {
+            reset_refusal: m_reset,
             id: Family::Martial,
             held: name_of(&m_paths, &m_held),
             possible: mp::martial_possible(&m),
@@ -585,9 +639,85 @@ impl GrowthState for Growth {
         use dfo_sysb::sw::skill_swap as sw;
         dfo_ui_systems::growth::SwapPick {
             refusal: sw::skill_swap_refusal(&self.sheet, out as usize, inn as usize, self.gold),
-            warns: Vec::new(),
+            warns: swap_warns(&self.sheet, out as usize, inn as usize),
         }
     }
+}
+
+/// specGuide.js's list order: SPEC_STATES, then the nearest (the points its pair still owes 100), then the law's.
+fn spec_order(mut paths: Vec<dfo_ui_systems::growth::SpecPath>) -> Vec<dfo_ui_systems::growth::SpecPath> {
+    let owed = |p: &dfo_ui_systems::growth::SpecPath| -> i32 {
+        p.pair.iter().map(|s| if s.mastered { 0 } else { (100 - s.value).max(0) }).sum()
+    };
+    // a stable sort keeps the law's order last
+    paths.sort_by_key(|p| (p.state as u8, owed(p)));
+    paths
+}
+
+/// specGuide.js `techniqueLines(path)`: each of the path's weapons' form, its cooldown and its fatigue.
+fn technique_lines(p: &dfo_sysa::martial_paths::Path) -> Vec<String> {
+    p.forms()
+        .into_iter()
+        .filter_map(|(family, id)| {
+            let f = dfo_sysa::martial_paths::signature_by_id(id)?;
+            let weapon = match family {
+                "longBlade" => "Long blade",
+                "shortBlade" => "Short blade",
+                "axe" => "Axe",
+                "blunt" => "Blunt weapon",
+                "archery" => "Bow",
+                "handToHand" => "Bare hands",
+                other => other,
+            };
+            let n = |k: &str| f.get(k).map(|v| v.to_string()).unwrap_or_default();
+            Some(format!("{weapon}: {}-second cooldown, {} fatigue.", n("cooldown"), n("fatigue")))
+        })
+        .collect()
+}
+
+/// specGuide.js drawSpecGuide's swap warnings: the class sum's shortfall (swapShortfall, none on Oblivion's bar), the
+/// mastery slots spent on either side (slotsLeft), and the 95 lock it starts or ends (lockTurn, Master Skills off).
+fn swap_warns(sheet: &dfo_sheet::Character, out: usize, inn: usize) -> Vec<String> {
+    use dfo_sheet::master as ms;
+    let word = |g: Option<ms::CareerGroup>| g.map(|g| format!("{g:?}").to_lowercase()).unwrap_or_default();
+    let (group, other) = (ms::career_group_of(sheet, out), ms::career_group_of(sheet, inn));
+    let (o, i) = (skill_name(out), skill_name(inn));
+    let mut w = Vec::new();
+    let short = if dfo_sheet::level::uses_virtue_leveling(sheet) {
+        0.0
+    } else {
+        dfo_sysb::sw::skill_swap::swap_shortfall(sheet, out, inn).ceil()
+    };
+    if short > 0.0 {
+        let pts = if short == 1.0 { "1 point".to_string() } else { format!("{short} points") };
+        w.push(format!("Your level stays, but your class skills then earn nothing toward your next level until they make up {pts}."));
+    }
+    if group.is_some_and(|g| ms::mastery_slots(sheet, g).left == 0) {
+        w.push(format!("Your {} mastery slots are spent, so {i} could never be mastered.", word(group)));
+    }
+    if other.is_some_and(|g| ms::mastery_slots(sheet, g).left == 0) {
+        w.push(format!("Your {} mastery slots are spent, so {o} could never be mastered.", word(other)));
+    }
+    if !ms::master_skills_active(sheet) {
+        let before = dfo_sheet::advance::already_mastered_a_skill(sheet);
+        let swapped = dfo_sheet::Character {
+            career: dfo_sysb::sw::skill_swap::swapped_career(sheet, out, inn).0,
+            ..sheet.clone()
+        };
+        let after = dfo_sheet::advance::already_mastered_a_skill(&swapped);
+        let from_primary = other == Some(ms::CareerGroup::Primary);
+        let (li, lo) = if from_primary { (&o, &i) } else { (&i, &o) };
+        match (before == after, after) {
+            (true, _) => {}
+            (false, Some(true)) => {
+                w.push(format!("With Master Skills off, {li} at 100 as a primary skill holds your other skills at 95."))
+            }
+            (false, _) => w.push(format!(
+                "With Master Skills off, your other skills are no longer held at 95 once {lo} leaves your primary skills."
+            )),
+        }
+    }
+    w
 }
 
 fn skill_name(id: usize) -> String {
