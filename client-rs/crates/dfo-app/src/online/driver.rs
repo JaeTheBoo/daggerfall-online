@@ -124,6 +124,8 @@ pub struct Driver {
     pub stats: Stats,
     /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
     pub said: Vec<String>,
+    /// The level-up rollout's points as placed, in STAT_KEYS_ORDER, until Ascend (the screens' spread).
+    spread: [i32; 8],
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -290,6 +292,7 @@ impl Driver {
             front,
             served: Vec::new(),
             said: Vec::new(),
+            spread: [0; 8],
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -653,6 +656,10 @@ impl Driver {
                     self.said.push(dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL.to_string());
                     continue;
                 }
+                Intent::LevelUp(a) => {
+                    self.level_ask(world, *a);
+                    continue;
+                }
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     world.route_ui(ask, &links)
@@ -664,6 +671,56 @@ impl Driver {
             };
             self.send_route(route, now);
         }
+    }
+
+    /// The level-up rollout's presses. A raise or a lower moves the screens' spread (CLIENT-DECIDES: the points'
+    /// placing is the player's, and the act's refusal judges it). Ascend asks src/systems/realmActs.js:doAct's
+    /// `levelUp` act (`{ to, s }`); with no home's session that act runs here (doAct's `runHere`,
+    /// src/systems/levelUpAct.js:levelUpAct), on the save's entity.
+    // shortcut: the join session's checkpoint (realmSaves.js createRealmSession) and the home's `do` frame
+    // (realmHome.js askKept) are not on the Rust wire, so the level stands for this session only; upgrade once the
+    // save's write is ported.
+    fn level_ask(&mut self, world: &mut NetWorld, a: dfo_intent::LevelAsk) {
+        use dfo_intent::LevelAsk;
+        let Some(save) = self.entity.as_mut() else { return };
+        let mut me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
+        me.online = true;
+        let pool = dfo_sheet::level::ONLINE_BONUS_POOL as i32 - self.spread.iter().sum::<i32>();
+        match a {
+            LevelAsk::Raise(i) if i < 8 && pool > 0 => self.spread[i] += 1,
+            LevelAsk::Lower(i) if i < 8 && self.spread[i] > 0 => self.spread[i] -= 1,
+            LevelAsk::Ascend => {
+                let ask = dfo_sheet::level::LevelUpAsk {
+                    to: Some(me.level_or1() + 1.0),
+                    s: Some(self.spread.iter().map(|&n| f64::from(n)).collect()),
+                };
+                let r = dfo_sheet::level::level_up_act(&mut me, &ask);
+                self.said.push(r.text);
+                if r.ok {
+                    self.spread = [0; 8];
+                    save["level"] = json!(me.level.num());
+                    save["maxHealth"] = json!(me.max_health.num());
+                    save["health"] = json!(me.health.num());
+                    save["currentLevelUpSkillSum"] = json!(me.current_level_up_skill_sum.num());
+                    save["readyToLevelUp"] = json!(me.ready_to_level_up.truthy());
+                    save["pendingLevel"] = Value::Null;
+                    save["pendingBonusPool"] = Value::Null;
+                    let stats_held = save["stats"].is_object();
+                    for s in Stat::ALL.into_iter().filter(|_| stats_held) {
+                        save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
+                    }
+                }
+            }
+            _ => return,
+        }
+        let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() else { return };
+        p.level = me.level.num() as i32;
+        for (k, s) in Stat::ALL.iter().enumerate() {
+            let permanent = me.stats.as_ref().map_or(0.0, |st| st.or0(*s));
+            p.stats[k] = (live_stat(&me, *s) as i32, permanent as i32);
+        }
+        p.level_up = super::sheet::level_up_of(&me, &self.spread);
+        world.set_player(Some(p));
     }
 
     /// A gathering host's harvest (`book.harvest(req)`, `req` its JSON): sent to `accountProf.harvest` as the book's
