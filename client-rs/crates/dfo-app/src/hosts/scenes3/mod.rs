@@ -22,6 +22,7 @@ pub mod monument;
 pub mod online_feed;
 pub mod ports;
 pub mod raid;
+pub mod raid_feed;
 pub mod raid_sites;
 pub mod ride;
 pub mod rite;
@@ -54,6 +55,8 @@ struct StoodTown {
     key: i64,
     map_id: i64,
     monument: Option<((lefay::Monument, lefay::Spot), [f64; 2])>,
+    /// Its walk grid, for a raid's places.
+    grid: raid_sites::TownGrid,
 }
 
 /// The town's walking grid as the monument's search reads it (a weight in each cell's high nibble).
@@ -91,7 +94,11 @@ pub struct Scenes3Hosts {
     pub raid: raid::RaidHost,
     /// The raid on the town the player stands in (the relay's word; none offline).
     pub raid_word: Option<raid::RaidWord>,
+    /// The day's raids and the relay's cleanses, which `raid_word` is read off online.
+    pub raid_feed: raid_feed::RaidFeed,
     pub raid_sites: raid_sites::RaidSites,
+    /// The active raid's square and ways in my town (raidSitesHost.js `square`, `way`).
+    pub raid_places: Option<raid_sites::RaidPlaces>,
     pub forecast: forecast::ForecastHost,
     pub roads: tamriel_roads::TamrielRoadsHost,
     pub landform_sites: landform_sites::LandformSites,
@@ -146,6 +153,8 @@ impl Scenes3Hosts {
             wild_session: false,
             raid: Default::default(),
             raid_word: None,
+            raid_feed: Default::default(),
+            raid_places: None,
             raid_sites: Default::default(),
             forecast: Default::default(),
             roads: Default::default(),
@@ -236,6 +245,8 @@ impl Scenes3Hosts {
         let (w, room) = (args.first().unwrap_or(&Value::Null), args.get(1).and_then(Value::as_str));
         match (on, w.get("k").and_then(Value::as_str)) {
             ("onWildRef", Some("rc")) => self.wild_rc_in(w, room, me, now, out),
+            // raidingParties.js raidRelayWord: a raid's cleanse on the town's cell or the hub
+            ("onRaid", _) => self.raid_feed.heard(w),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
                 if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
@@ -284,7 +295,8 @@ impl Scenes3Hosts {
             .then(|| lefay_nav(&*b.grid))
             .and_then(|nav| lefay::monument_spot_of(false, true, Some(&nav)))
             .map(|s| (s, b.origin));
-        self.stood_towns.push(StoodTown { key: b.key, map_id: b.town.map_id as i64, monument });
+        let grid = raid_sites::TownGrid::copy(&*b.grid, b.origin);
+        self.stood_towns.push(StoodTown { key: b.key, map_id: b.town.map_id as i64, monument, grid });
     }
 
     /// A pixel's town let go.
@@ -348,7 +360,25 @@ impl Scenes3Hosts {
         self.wild_seize.frame(f, |_| false, out);
         // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
         // app; the watch is not asked to defend until they are.
+        // hosts3-gaps7: the raid on my town off the day's roll, outdoors on the shared clock (FindCurrentRaid)
+        let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel).filter(|_| f.outside);
+        if let Some((ms, _)) = self.sky {
+            self.raid_word = self.raid_feed.frame(self.arena2.as_deref(), shared_classic_minutes(ms), here);
+        }
         self.raid.frame(self.raid_word.as_ref(), false, out);
+        self.raid_sites_frame(f, here);
+    }
+
+    /// The active raid's places in the town stood on my pixel, found once a raid.
+    fn raid_sites_frame(&mut self, f: &HostFrame, here: Option<(i32, i32)>) {
+        let key = self.raid_word.as_ref().filter(|r| r.active).map(|r| r.key.as_str());
+        if self.raid_places.as_ref().map(|p| p.key.as_str()) == key {
+            return;
+        }
+        let pixel = here.map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
+        let town = self.stood_towns.iter().find(|t| Some(t.key) == pixel);
+        let ground = |x, z| f.ground_at(x, z).unwrap_or(0.0);
+        self.raid_places = key.zip(town).and_then(|(k, t)| self.raid_sites.places(k, &t.grid, &ground));
     }
 
     /// The ride's frame (exterior.js's saddle step, then the dragon's view): the rider put on foot indoors, the
