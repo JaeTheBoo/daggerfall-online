@@ -17,7 +17,7 @@ use dfo_ui_world::ink::Limits;
 use dfo_ui_world::ink::{ink_names, paint_caret, paint_ink_static, pen, to_paper, InkOpts};
 use dfo_ui_world::inkplan::{draw_floor_strip, floor_strip_layout, paint_plan, FloorMarks};
 use dfo_ui_world::kit::upload_image;
-use dfo_ui_world::mapui::{draw_strip, font_measure, strip_layout, MapContext, MapScale, SheetSlot};
+use dfo_ui_world::mapui::{draw_strip, font_measure, strip_hit, strip_layout, MapContext, MapScale, Sheet, SheetSlot};
 use dfo_ui_world::town::sheet::{TownBlock, TownSheet};
 use dfo_ui_world::town::SheetView;
 
@@ -215,6 +215,22 @@ impl Panel for Held {
             }
             return Out::None;
         }
+        // mapStrip.js `stripHit` (heldMap.js's press arm): a tab of the strip puts its sheet up, where the place has it.
+        if let PEv::Down { x, y, right: false, .. } = ev {
+            let p = win.stage().paper();
+            if win.paper_point(x, y).is_some() {
+                let slot: SheetSlot = SheetSlot::new(strip_context(self.id), None, None);
+                let layout = strip_layout(&slot, p.w.round(), Some(&font_measure(c.font)), false);
+                if let Some(tab) = strip_hit(&layout, x - p.x, y - p.y) {
+                    let to = match tab {
+                        Sheet::World => PanelId::HeldMap,
+                        Sheet::Town => PanelId::HeldTown,
+                        Sheet::Automap => PanelId::HeldDungeon,
+                    };
+                    return if to != self.id && has_state(to, c.feed) { Out::Open(to) } else { Out::None };
+                }
+            }
+        }
         // heldMap.js: the map moves under the pen - drag to pan, wheel to zoom (`_zoomBy(exp(-dy * 0.0012))`), on the
         // town sheet as on the world's.
         if let (PanelId::HeldTown, Some((sheet, view))) = (self.id, self.sheet.as_mut()) {
@@ -400,6 +416,15 @@ impl Panel for Held {
         let slot: SheetSlot = SheetSlot::new(context, None, None);
         draw_strip(q, c.font, &strip_layout(&slot, pw as f64, Some(&font_measure(c.font)), false), at);
         self.wp.draw(q, c);
+    }
+}
+
+/// The place each held sheet is opened from (the strip's offer).
+fn strip_context(id: PanelId) -> MapContext {
+    match id {
+        PanelId::HeldTown => MapContext::Town,
+        PanelId::HeldDungeon => MapContext::Dungeon,
+        _ => MapContext::Wilderness,
     }
 }
 
