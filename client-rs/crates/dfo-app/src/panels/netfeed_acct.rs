@@ -2054,7 +2054,11 @@ fn piece_stat_words(item: Option<&Value>) -> String {
     let Some(it) = dfo_items::Item::from_value(it) else { return String::new() };
     let rules = crate::itemart::rules();
     let hands = rules.item_hands_line(&it, false).map(|_| {
-        if rules.item_hands(&it, false) == dfo_items::equip::Hands::Both { "Two-handed" } else { "One-handed" }
+        if rules.item_hands(&it, false) == dfo_items::equip::Hands::Both {
+            "Two-handed"
+        } else {
+            "One-handed"
+        }
     });
     let family = match rules.item_armor_type_line(&it) {
         Some("Leather") => Some("Leather armor"),
@@ -2149,7 +2153,8 @@ mod tests {
     fn a_piece_says_what_it_is() {
         use serde_json::json;
         assert_eq!(super::piece_stat_words(Some(&json!({ "name": "x" }))), "");
-        let w = super::piece_stat_words(Some(&json!({ "itemGroup": "Weapons", "templateIndex": 113, "stackCount": 1 })));
+        let w =
+            super::piece_stat_words(Some(&json!({ "itemGroup": "Weapons", "templateIndex": 113, "stackCount": 1 })));
         assert!(w.ends_with(" kg"), "{w}");
         assert!(super::piece_affix_lines(Some(&json!({ "affixes": [] }))).is_empty());
     }
@@ -2259,4 +2264,3 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
-
