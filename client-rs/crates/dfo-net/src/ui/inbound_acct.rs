@@ -73,6 +73,9 @@ pub struct AcctBook {
     pub town: Option<Value>,
     /// The character's Firmament record (src/net/firmament/firmamentBook.js `apply`), from `accountFirmament.*`.
     pub firmament: Option<Firmament>,
+    /// The account's wardrobe (`readAccount`'s `data.wardrobe`, and each wear's answer, which is the wardrobe after
+    /// it): what the Collections page and the Wyrd Sister read as held and worn.
+    pub wardrobe: Option<Value>,
     /// The house the decor asks name: its map id and building key (the home door's row, set by the game layer).
     pub house: Option<(Value, Value)>,
     /// The window shown now ([`AcctBook::shown`]).
@@ -187,6 +190,19 @@ impl AcctBook {
                 self.festival.learn(if ok { data } else { answer }, now_ms);
                 return false;
             }
+            // accountFlow.js / festivalClient.js loadWardrobe: the account's wardrobe
+            "readAccount" if ok => match data.get("wardrobe") {
+                Some(w) if w.is_object() => self.wardrobe = Some(w.clone()),
+                _ => return false,
+            },
+            // accountClient.js equipTitle/equipAura/equipIcon/equipArmory: the wardrobe after the write
+            "equipTitle" | "equipAura" | "equipIcon" | "equipArmory" if ok && data.is_object() => {
+                let w = self.wardrobe.get_or_insert_with(|| Value::Object(Default::default()));
+                if let (Some(w), Some(d)) = (w.as_object_mut(), data.as_object()) {
+                    w.extend(d.iter().map(|(k, v)| (k.clone(), v.clone())));
+                }
+                return false;
+            }
             "accountFirmament.state" | "accountFirmament.set" | "accountFirmament.respec" if ok => {
                 // firmamentBook.js: `set` and `respec` answer the tree as it stands now, as `state` does
                 if data.get("tree").is_some() {
@@ -219,7 +235,9 @@ impl AcctBook {
             // familyPages.js setFamilyProvider: the provider reads the lines realmLine.js `pull` keeps
             Some("family") => vec![r::realm_lineages()],
             // witchesHost.js wyrd deps `load`: refreshFestival (accountFestival.mine)
-            Some("wyrd") => vec![r::account_festival_mine()],
+            Some("wyrd") => vec![r::account_festival_mine(), r::read_account()],
+            // collectionsPage.js: the account's wardrobe (accountFlow.js readAccount)
+            Some("collections") => vec![r::read_account()],
             // firmamentBook.js `read`: the character's tree and purses
             Some("firmament" | "sky" | "growth") if character.is_some() => vec![r::account_firmament_state(&ch)],
             _ => vec![],

@@ -24,7 +24,6 @@ use super::Feed;
 pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let Some(e) = rows.entity else { return };
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
-    feed.collections = Some(Box::new(Looks::of(e)));
     feed.growth = Some(Box::new(Growth::of(e)));
     feed.bank = Some((true, ship_rows()));
     feed.item_maker = Some(Box::new(Maker::of(e)));
@@ -39,9 +38,13 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
     let wall = world.sky_clock().0;
     let acct = &world.acct;
+    let mut looks = Looks::of(e);
+    looks.wardrobe = acct.wardrobe.clone();
+    looks.wall = wall;
+    feed.collections = Some(Box::new(looks));
     feed.decor = Some(Box::new(Decor::of(acct.decor.as_ref(), acct.rooms.as_ref())));
     feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e)));
-    feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), wall }));
+    feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
     if let Some(f) = &acct.firmament {
         feed.firmament = Some(Box::new(Firm::of(f)));
     }
@@ -197,11 +200,14 @@ impl WardrobeState for Wardrobe {
     }
 }
 
-/// src/ui/collectionsPage.js's Looks part over the record (`lookGroups`).
-// shortcut: the wardrobe kinds' entries (titles, auras, ...) need wardrobeCatalogue.js WARDROBE/wardrobeAvail (883
-// lines, flagged to the rules thread) and the gathered parts need the hub's trophy and fish books; both are empty.
+/// src/ui/collectionsPage.js over the record (`lookGroups`) and the account's wardrobe (the wardrobe kinds, through
+/// wardrobeCatalogue.js's WARDROBE, wardrobeAvail and wardrobeHeld).
+// shortcut: the gathered parts need the hub's trophy and fish books; they are empty.
 struct Looks {
     groups: Vec<LookGroup>,
+    /// The account's wardrobe as dfo-net last heard it (inbound_acct::AcctBook `wardrobe`), and the relay's clock.
+    wardrobe: Option<Value>,
+    wall: f64,
 }
 
 impl Looks {
@@ -228,7 +234,7 @@ impl Looks {
                     .collect(),
             })
             .collect();
-        Looks { groups }
+        Looks { groups, wardrobe: None, wall: 0.0 }
     }
 }
 
@@ -236,11 +242,13 @@ impl CollectionsState for Looks {
     fn account(&self) -> AccountStage {
         AccountStage::In { busy: false, said: None }
     }
-    fn entries(&self, _: WardrobeKind) -> Vec<WardrobeEntry> {
-        Vec::new()
+    fn entries(&self, kind: WardrobeKind) -> Vec<WardrobeEntry> {
+        // shortcut: unread (no readAccount answer yet), the page lists nothing rather than every entry as not held
+        let Some(w) = &self.wardrobe else { return Vec::new() };
+        wardrobe_entries(kind, w, self.wall)
     }
     fn festival_until(&self) -> String {
-        String::new()
+        festival_until_text(self.wall)
     }
     fn look_groups(&self) -> Vec<LookGroup> {
         self.groups.clone()
@@ -248,6 +256,141 @@ impl CollectionsState for Looks {
     fn gathered(&self, _: Gathered) -> Vec<GatheredRow> {
         Vec::new()
     }
+}
+
+#[path = "netfeed_acct_wardrobe.rs"]
+mod catalogue;
+
+/// wardrobeCatalogue.js `HELD_LIST`: the wardrobe's list holding each kind.
+fn held_list(kind: &str) -> &'static str {
+    match kind {
+        "title" => "titles",
+        "aura" => "auras",
+        "armory" => "armoryHeld",
+        "icon" => "icons",
+        _ => "glyphs",
+    }
+}
+
+fn catalogue_entry(kind: &str, key: &str) -> Option<&'static catalogue::Entry> {
+    catalogue::ENTRIES.iter().find(|e| e.kind == kind && e.key == key)
+}
+
+/// wardrobeCatalogue.js `wardrobeHeld(kind, key, wardrobe)`: a character's own is never the account's; a `via` entry
+/// follows its title.
+fn wardrobe_held(kind: &str, key: &str, w: &Value) -> bool {
+    let e = catalogue_entry(kind, key);
+    if e.is_some_and(|e| e.scope == Some("character")) {
+        return false;
+    }
+    if let Some(via) = e.and_then(|e| e.via) {
+        return wardrobe_held(kind, via, w);
+    }
+    w.get(held_list(kind)).and_then(Value::as_array).is_some_and(|l| l.iter().any(|k| k.as_str() == Some(key)))
+}
+
+/// wardrobeCatalogue.js `wardrobeWorn(kind, key, wardrobe)`.
+// shortcut: an armory piece is worn when the kit (`armory`) names it in any slot (armoryKitPieces/armoryPieceOf's slot
+// is not read). Upgrade when armoryLaw.js is ported.
+fn wardrobe_worn(kind: &str, key: &str, w: &Value) -> bool {
+    if catalogue_entry(kind, key).is_some_and(|e| e.via.is_some()) || !wardrobe_held(kind, key, w) {
+        return false;
+    }
+    match kind {
+        "glyph" => {
+            !w.get("glyphsOff").and_then(Value::as_array).is_some_and(|l| l.iter().any(|k| k.as_str() == Some(key)))
+        }
+        "armory" => {
+            w.get("armory").and_then(Value::as_object).is_some_and(|o| o.values().any(|v| v.as_str() == Some(key)))
+        }
+        _ => w.get(kind).and_then(Value::as_str) == Some(key),
+    }
+}
+
+/// battlePassLaw.js PASS_SEASONS: each season's `tracksFromMs` (Season One's tracks from 1 November 2026, UTC).
+const PASS_TRACKS_FROM: &[(&str, f64)] = &[("s1", 1_793_491_200_000.0)];
+
+/// wardrobeCatalogue.js `wardrobeAvail(e, nowMs)`: a seasonal entry against the festival's dates, a pass item against
+/// its season's first day.
+// shortcut: no shop card is read (the `store` entries keep the catalogue's word, as the JS does with none read).
+fn wardrobe_avail(e: &catalogue::Entry, now_ms: f64) -> &'static str {
+    match e.avail {
+        "pass" => match PASS_TRACKS_FROM.iter().find(|(id, _)| Some(*id) == e.season) {
+            None => "retired",
+            Some((_, from)) if now_ms >= *from => "pass",
+            Some(_) => "dormant",
+        },
+        "seasonal" if dfo_trades::festival::festival_at(now_ms).is_some() => "seasonal",
+        "seasonal" => "offseason",
+        a => a,
+    }
+}
+
+/// wardrobeCatalogue.js `festivalUntilText(nowMs)`: the open festival's last day ("7 November"), or "".
+fn festival_until_text(now_ms: f64) -> String {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let Some(f) = dfo_trades::festival::festival_at(now_ms) else { return String::new() };
+    let days = ((f.to_ms - 1.0) / 86_400_000.0).floor() as i64;
+    // civil from days (Howard Hinnant's), UTC
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    format!("{d} {}", MONTHS[(m - 1) as usize])
+}
+
+/// wardrobeCatalogue.js `wardrobeEntries(kind)` read against the account's wardrobe at `now_ms`.
+fn wardrobe_entries(kind: WardrobeKind, w: &Value, now_ms: f64) -> Vec<WardrobeEntry> {
+    let kind_of = |k: &str| WardrobeKind::ALL.into_iter().find(|x| x.id() == k);
+    catalogue::ENTRIES
+        .iter()
+        .filter(|e| e.kind == kind.id())
+        .map(|e| WardrobeEntry {
+            key: e.key.into(),
+            name: e.name.into(),
+            src: e.src.into(),
+            avail: wardrobe_avail(e, now_ms).into(),
+            note: e.note.map(str::to_string),
+            held: wardrobe_held(e.kind, e.key, w),
+            worn: wardrobe_worn(e.kind, e.key, w),
+            known: e.scope != Some("character"),
+            counted: e.via.is_none() && e.scope != Some("character"),
+            via: e.via.map(|v| catalogue_entry(e.kind, v).map_or(v, |x| x.name).to_string()),
+            look: e.look.map(str::to_string),
+            how: e.how.into(),
+            with: e
+                .with
+                .iter()
+                .filter_map(|kk| {
+                    let (k, key) = kk.split_once(':')?;
+                    Some((kind_of(k)?, key.to_string(), catalogue_entry(k, key).map_or(key, |x| x.name).to_string()))
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+/// wardrobeCatalogue.js `questlineOf(title)`: the questline (its qlLines.js id) whose ending pays `title`.
+#[allow(dead_code)]
+pub fn questline_of(title: &str) -> Option<&'static str> {
+    catalogue::QUESTLINE_OF.iter().find(|(t, _)| *t == title).map(|(_, l)| *l)
 }
 
 /// src/ui/growth/growthTab.js `growthSections`, `growthDue` and `levelPage` over the record.
@@ -511,11 +654,12 @@ impl dfo_ui_social::family::FamilyState for Family {
 
 /// src/ui/wyrdWindow.js over the festival as dfo-net last heard it (festivalClient.js `festivalState`,
 /// `festivalFindsToday`, `festivalShut`) at the relay's clock `wall`.
-// shortcut: `worn` (festivalWardrobe, the account wardrobe's load) is read as nothing worn, `night` as the festival's
-// own eve only (the sky's day of the year is the world's), and the cards' lines are empty. Upgrade when the account
-// wardrobe answer is kept.
+// shortcut: `night` is read as the festival's own eve only (the sky's day of the year is the world's), and the cards'
+// lines are empty. Upgrade when the sky's day of the year reaches the feed.
 struct Wyrd {
     f: dfo_net::ui::inbound_acct::Festival,
+    /// The account's wardrobe (festivalClient.js adoptWardrobe's source, readAccount).
+    w: Option<Value>,
     wall: f64,
 }
 
@@ -528,8 +672,22 @@ impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
             taken: self.f.taken,
         }
     }
+    /// festivalClient.js `festivalWardrobe()` (adoptWardrobe over readAccount's wardrobe).
     fn worn(&self) -> dfo_ui_desk::wyrd::Worn {
-        dfo_ui_desk::wyrd::Worn::default()
+        let Some(w) = &self.w else { return dfo_ui_desk::wyrd::Worn::default() };
+        let one = |k: &str| w.get(k).and_then(Value::as_str).map(str::to_string);
+        dfo_ui_desk::wyrd::Worn {
+            title: one("title"),
+            aura: one("aura"),
+            icon: one("icon"),
+            titles: w
+                .get("titles")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|t| t.as_str().map(str::to_string))
+                .collect(),
+        }
     }
     fn shut(&self) -> Option<String> {
         // festivalShut: outside its days, or the service said shut
@@ -809,5 +967,16 @@ mod tests {
         assert!(f.wardrobe.as_deref().unwrap().pieces().is_empty());
         let (ships, rows) = f.bank.unwrap();
         assert!(ships && rows.len() == 2 && rows[0].text == "Price : 100000 gold");
+    }
+
+    #[test]
+    fn the_wardrobe_catalogue_reads_held_and_worn() {
+        let w = serde_json::json!({ "titles": ["spirewalker"], "title": "spirewalker" });
+        let titles = wardrobe_entries(WardrobeKind::Title, &w, 0.0);
+        let s = titles.iter().find(|e| e.key == "spirewalker").unwrap();
+        assert!(s.held && s.worn && s.src == "spire");
+        assert!(titles.iter().filter(|e| e.key != "spirewalker").all(|e| !e.worn));
+        assert_eq!(questline_of("doorwarden"), Some("burningDoors"));
+        assert!(!wardrobe_entries(WardrobeKind::Glyph, &w, 0.0).is_empty());
     }
 }
