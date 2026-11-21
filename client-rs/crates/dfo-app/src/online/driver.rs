@@ -200,6 +200,8 @@ pub struct Driver {
     shelf_roll: Option<(i64, String, f64)>,
     shelf: Option<super::shelf::Shelf>,
     shelf_told: Vec<(i64, super::shelf::Told)>,
+    /// The pack watch over the save's lists: arrivals told to the home each second (packWatch.js).
+    pack_watch: Option<super::pack_watch::PackWatch>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     /// The screen acts sent to the home, in order (what a run reads back).
@@ -400,6 +402,7 @@ impl Driver {
             level_asked: None,
             claim: None,
             shelf_roll: None,
+            pack_watch: None,
             shelf: None,
             shelf_told: Vec::new(),
             acts_asked: Vec::new(),
@@ -731,6 +734,7 @@ impl Driver {
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
         self.entity = Some(save.clone());
+        self.pack_watch = Some(super::pack_watch::PackWatch::new(save));
         self.worn = Some(crate::hosts::gs::pump::worn_of_save(save));
         let items = save["items"].as_array().map_or(&[][..], Vec::as_slice);
         self.owned = dfo_net::pane_feed::transport_owned(items, false);
@@ -1128,6 +1132,19 @@ impl Driver {
             }
         }
         let Some(h) = self.home.as_mut() else { return };
+        if let (Some(w), Some(save)) = (self.pack_watch.as_mut(), self.entity.as_ref()) {
+            if w.due(now / 1000.0) {
+                if let Some((arrivals, asks)) = w.read(save) {
+                    match h.pack(arrivals, now) {
+                        Some((q, frame)) => {
+                            w.pending = Some((q, asks));
+                            self.relay_socks.send(HOME_SOCK, frame);
+                        }
+                        None => w.unsent(&asks),
+                    }
+                }
+            }
+        }
         let (events, out) = h.tick(now);
         for f in out {
             self.relay_socks.send(HOME_SOCK, f);
@@ -1630,6 +1647,20 @@ impl Driver {
                     }
                     Err(why) => self.said.push(account_refusal_text(&why).to_string()),
                 }
+            }
+            "packed" if self.pack_watch.as_ref().is_some_and(|w| w.pending.as_ref().is_some_and(|p| p.0 == q)) => {
+                let (Some(w), Some(save)) = (self.pack_watch.as_mut(), self.entity.as_mut()) else { return };
+                let Some((_, asks)) = w.pending.take() else { return };
+                let (line, changed) = w.answer(asks, frame.as_ref(), save);
+                if changed {
+                    if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                        let ids: Vec<u64> =
+                            save["items"].as_array().into_iter().flatten().filter_map(|i| i["id"].as_u64()).collect();
+                        p.items.retain(|i| ids.contains(&i.id));
+                        world.set_player(Some(p));
+                    }
+                }
+                self.said.extend(line);
             }
             "packed" => {
                 let Some(at) = self.shelf_told.iter().position(|(n, _)| *n == q) else { return };
