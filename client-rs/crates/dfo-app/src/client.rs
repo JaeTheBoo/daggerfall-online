@@ -135,7 +135,7 @@ pub struct Client {
     /// reads (nothing yet: the online driver's seam).
     pub windows: crate::hosts::windows::WindowHosts,
     /// The gathering and professions hosts (hosts/gather), stepped after the window hosts, fed what
-    /// [`hosts::gather::feed`] reads (nothing yet: the professions stay shut).
+    /// [`hosts::gather::feed`] reads (online, the profession book and the streamed nodes; offline nothing: shut).
     pub gather: crate::hosts::gather::GatherHosts,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
@@ -355,6 +355,10 @@ impl Client {
         let gather = self.source.gather_ground(wall_ms);
         if let Some(g) = gather.and_then(|b| b.downcast::<dfo_net::prof_ground::GatherGround>().ok()) {
             self.stream.gather.ground = Some(*g);
+        }
+        // online, the book asks the witnesses' word on every built pixel the stream stands
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.prof.stand_pixels(self.stream.gather.stood());
         }
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         match self.stream.step(g, eye, settle) {
@@ -935,10 +939,23 @@ impl Client {
 
     /// The gathering hosts' frame: their toasts, banner, prompt and cards to the HUD, their harvests to the world.
     fn gather_step(&mut self, dt: f64, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
-        use crate::hosts::gather::{feed::NoRows, professions};
+        use crate::hosts::gather::{feed::BookRows, feed::NoRows, professions};
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let f = professions::frame_of(dt, (self.clock_ms, wall_ms), eye, fwd, eye, !covered);
-        let out = self.gather.step(&f, &NoRows, &professions::input_of(intents));
+        let input = professions::input_of(intents);
+        // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
+        let out = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            Some(o) => {
+                let rows = BookRows {
+                    book: &o.world.prof.book,
+                    nodes: self.stream.gather.nodes(),
+                    pack: o.driver.pack.clone(),
+                    harvested: std::mem::take(&mut o.driver.harvested).into(),
+                };
+                self.gather.step(&f, &rows, &input)
+            }
+            None => self.gather.step(&f, &NoRows, &input),
+        };
         self.panels.feed.prof_toasts.extend(out.toasts);
         self.panels.feed.prof_banner = out.banner.or(self.panels.feed.prof_banner.take());
         self.panels.layers.prof.prompt = out.prompt;
@@ -947,6 +964,12 @@ impl Client {
             self.panels.layers.pickups.push(out.cards.into_iter().map(|c| c.entry).collect(), self.clock_ms);
         }
         out.intents.into_iter().for_each(|i| self.input.push(i));
+    }
+
+    /// The gathering nodes standing on the streamed ground now (the local play run aims at one).
+    #[cfg(test)]
+    pub(crate) fn gather_nodes(&self) -> Vec<crate::hosts::gather::feed::Node> {
+        self.stream.gather.nodes()
     }
 
     fn panel_size(&self) -> (u32, u32) {

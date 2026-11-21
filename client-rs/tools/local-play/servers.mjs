@@ -55,6 +55,8 @@ layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, p
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
+// the professions switch, on for every account here, so the run's gather step finds the book open
+svc.env.PROFESSIONS_OPEN = 'on';
 const account = http.createServer(async (req, res) => {
   const chunks = [];
   for await (const c of req) chunks.push(c);

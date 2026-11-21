@@ -19,6 +19,8 @@ use super::driver::{Config, Driver, Sockets, WireSockets};
 use super::front::{Front, Key, Stage};
 use super::OnlineWorld;
 use crate::client::Client;
+use crate::hosts::gather::feed::{BookRows, Kind, Node};
+use crate::hosts::gather::{GatherFrame, GatherHosts, GatherInput};
 use crate::hosts::interior::Walked;
 
 const W: u32 = 960;
@@ -252,10 +254,20 @@ fn local_play() {
     let said = json!({"cast": r.gs_said("\"t\":\"cast\"").last(), "answer": answer, "hud": format!("{:?}", r.c.source.view().hud)});
     all &= r.step("cast", sent && taken, said);
 
-    // 6. gather one thing: BLOCKED until the online driver feeds the gathering hosts (see gather_blocked)
-    let shot = r.shot("gather");
-    eprintln!("local play: gather: BLOCKED {}", gather_blocked());
-    r.steps.push(json!({"step": "gather", "ok": false, "blocked": gather_blocked(), "shot": shot}));
+    // 6. gather one thing: the book opens on the service's word, the nodes stand on the streamed ground, the act is
+    // played at the nearest herb patch, and the harvest it asks goes to the service and comes back answered
+    let open = r.until(40, |r| r.online().world.prof.book.state.open == Some(true) && !r.c.gather_nodes().is_empty());
+    let feet = r.feet();
+    let d2 = |n: &Node| (n.at[0] - feet[0]).powi(2) + (n.at[2] - feet[2]).powi(2);
+    let nodes = r.c.gather_nodes();
+    let pick = nodes.iter().filter(|n| n.kind == Kind::Herb).min_by(|a, b| d2(a).total_cmp(&d2(b))).cloned();
+    let asked = open && pick.as_ref().is_some_and(|n| gather(&mut r, n));
+    let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
+    let reply = r.online().driver.last_harvest.clone();
+    let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true));
+    let said = json!({"open": open, "nodes": nodes.len(), "node": pick.map(|n| n.key), "asked": asked,
+        "reply": reply, "character": r.online().world.prof.character.clone()});
+    all &= r.step("gather", ok, said);
 
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
@@ -285,9 +297,35 @@ fn write_report(path: &Path, r: &Run) {
     std::fs::write(path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
-/// Why the run gathers nothing yet: the gathering hosts read `NoRows` online, so their book stays shut and no node
-/// stands. Turn the step into a press at a node once both pieces land.
-fn gather_blocked() -> &'static str {
-    "the online source fills no GatherRows (the professions book's state, the streamed pixels' nodes, the answers), \
-     and no route sends UiAsk accountProf/harvest to dfo_net::account_routes::account_prof_harvest"
+/// The gathering host's act at node `n`, played from a stance a metre and a half off it with the eye on its aim
+/// point: E pressed, then held until the act asks its harvest, which goes up through the client's input. Whether it
+/// asked one.
+fn gather(r: &mut Run, n: &Node) -> bool {
+    let aim = [n.at[0], n.at[1] + n.lift, n.at[2]];
+    let eye = [aim[0], n.at[1] + 1.6, aim[2] - 1.5];
+    let d = [aim[0] - eye[0], aim[1] - eye[1], aim[2] - eye[2]];
+    let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+    let fwd = d.map(|v| v / l);
+    let mut host = GatherHosts::new();
+    let o = r.online();
+    let rows = BookRows {
+        book: &o.world.prof.book,
+        nodes: vec![n.clone()],
+        pack: o.driver.pack.clone(),
+        harvested: Default::default(),
+    };
+    let mut intents = Vec::new();
+    for i in 0..600 {
+        let wall_ms = super::driver_wall_s() * 1000.0;
+        let f =
+            GatherFrame { dt: 0.05, now_ms: wall_ms, wall_ms, eye, fwd, feet: eye, live: true, ..Default::default() };
+        let input = GatherInput { press: i == 0, held: i > 0, ..Default::default() };
+        intents = host.step(&f, &rows, &input).intents;
+        if !intents.is_empty() {
+            break;
+        }
+    }
+    let asked = !intents.is_empty();
+    intents.into_iter().for_each(|i| r.c.input.push(i));
+    asked
 }

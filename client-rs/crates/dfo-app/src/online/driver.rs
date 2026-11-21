@@ -90,6 +90,10 @@ enum Done {
     Issued(Value),
     /// An answer to one of the net world's own account asks.
     Asked(Box<(dfo_net::ui::Ask, Value)>),
+    /// An answer to one of the profession book's ground reads, by its ticket.
+    Prof(u64, Value),
+    /// A harvest's answer: the gathering host's request, the id it was sent under, the reply.
+    Harvest(Box<(Value, String, Value)>),
 }
 
 /// The online driver.
@@ -122,6 +126,11 @@ pub struct Driver {
     pub said: Vec<String>,
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
+    /// The pack's templates the gathering tools are found among (`foragingToolIn`).
+    pub pack: Vec<i64>,
+    /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
+    pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
+    pub last_harvest: Option<Value>,
 }
 
 /// SPELLS.STD's records from ARENA2, empty without it.
@@ -265,6 +274,9 @@ impl Driver {
             said: Vec::new(),
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
+            pack: Vec::new(),
+            harvested: Vec::new(),
+            last_harvest: None,
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -327,6 +339,14 @@ impl Driver {
         }
         while let Ok(done) = self.rx.try_recv() {
             self.heard(done, world, now);
+        }
+        // the profession book's reads, on gatherHost.js tick's schedule (the book keeps the wall clock)
+        for a in world.prof.take_asks(wall_ms()) {
+            let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+            self.rt.spawn(async move {
+                let v = account.call(secret.as_deref(), &a.ask.path, a.ask.body.as_ref(), false).await;
+                let _ = tx.send(Done::Prof(a.id, v));
+            });
         }
         for ask in world.take_account_asks() {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
@@ -404,6 +424,17 @@ impl Driver {
                 }
             }
             Done::Issued(who) => world.adopt_issued(&who),
+            Done::Prof(id, v) => {
+                world.prof.heard(id, &v, wall_ms());
+            }
+            Done::Harvest(h) => {
+                let (req, rid, v) = *h;
+                let who = (world.prof.account.clone(), world.prof.character.clone());
+                let reply = super::prof::heard_harvest(&mut world.prof.book, who, &req, &rid, &v, wall_ms());
+                let node = req["node"].as_str().unwrap_or_default().to_string();
+                self.last_harvest = Some(reply.clone());
+                self.harvested.push(crate::hosts::gather::feed::Harvested { node, reply, before: None });
+            }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 world.heard_account(&ask, &v);
@@ -461,6 +492,9 @@ impl Driver {
         let me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
         self.stats = motor_stats(&me);
         self.book = book_of(save, &std_spells());
+        self.pack = super::sheet::pack_tools(save);
+        // the profession book reads as the save's character (`characterIdOf(playerEntity)`)
+        world.prof.character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
         // the shown pools, and so the seat's `vit`, start from the save's entity as the JS page's do; the server's
         // vitals replace them as they come
         world.heard_vitals(&dfo_net::gs_hosts::vitals::Vitals {
@@ -573,6 +607,10 @@ impl Driver {
     pub fn send_acts(&mut self, world: &mut NetWorld, books: &mut dfo_net::acts::ActBooks, now: f64) {
         for act in world.take_acts() {
             let route = match &act {
+                Intent::Ui(ask) if ask.screen == crate::hosts::gather::gather::HARVEST && ask.verb == "harvest" => {
+                    self.harvest(world, ask.args.first().map_or("", String::as_str));
+                    continue;
+                }
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     world.route_ui(ask, &links)
@@ -584,6 +622,27 @@ impl Driver {
             };
             self.send_route(route, now);
         }
+    }
+
+    /// A gathering host's harvest (`book.harvest(req)`, `req` its JSON): sent to `accountProf.harvest` as the book's
+    /// `send` builds it; the answer comes back as [`Done::Harvest`]. With no character the book's own refusal is said.
+    fn harvest(&mut self, world: &NetWorld, req: &str) {
+        let req: Value = serde_json::from_str(req).unwrap_or(Value::Null);
+        let node = req["node"].as_str().unwrap_or_default().to_string();
+        let Some(c) = world.prof.character.clone() else {
+            let reply = json!({ "ok": false, "error": "prof-character" });
+            self.harvested.push(crate::hosts::gather::feed::Harvested { node, reply, before: None });
+            return;
+        };
+        let rid = fresh(16);
+        let Ok(ask) = dfo_net::account_routes::account_prof_harvest(&super::prof::harvest_body(&req, &c, &rid)) else {
+            return;
+        };
+        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+        self.rt.spawn(async move {
+            let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
+            let _ = tx.send(Done::Harvest(Box::new((req, rid, v))));
+        });
     }
 
     fn send_route(&mut self, route: UiRoute, now: f64) {

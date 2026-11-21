@@ -168,3 +168,43 @@ pub trait GatherRows {
 pub struct NoRows;
 
 impl GatherRows for NoRows {}
+
+/// The reader online: the profession book as the account service last said it, the nodes standing on the streamed
+/// ground, the pack's templates (its tools) and the harvests answered since the last frame.
+pub struct BookRows<'a> {
+    pub book: &'a dfo_trades::professions::book::ProfBook,
+    pub nodes: Vec<Node>,
+    pub pack: Vec<i64>,
+    pub harvested: std::cell::RefCell<Vec<Harvested>>,
+}
+
+impl BookRows<'_> {
+    fn track(&self, profession: &str) -> Option<&Value> {
+        self.book.state.tracks.get(profession)
+    }
+}
+
+impl GatherRows for BookRows<'_> {
+    fn open(&self) -> bool {
+        self.book.state.open == Some(true)
+    }
+    fn nodes(&self) -> Vec<Node> {
+        self.nodes.clone()
+    }
+    fn rank(&self, profession: &str) -> f64 {
+        self.track(profession).and_then(|t| t.get("rank")).and_then(Value::as_f64).unwrap_or(0.0)
+    }
+    fn spec(&self, profession: &str, at: u32) -> Option<String> {
+        let specs = self.track(profession)?.get("specs")?;
+        specs.get(at.to_string()).and_then(Value::as_str).map(str::to_string)
+    }
+    fn taken(&self, node: &str, harvest: &str) -> bool {
+        self.book.taken(node, harvest)
+    }
+    fn tool(&self, template: i64) -> bool {
+        self.pack.contains(&template)
+    }
+    fn harvested(&self) -> Vec<Harvested> {
+        self.harvested.take()
+    }
+}

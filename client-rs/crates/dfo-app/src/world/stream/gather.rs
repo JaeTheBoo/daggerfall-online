@@ -107,6 +107,46 @@ impl GatherStand {
         out
     }
 
+    /// The nodes standing now, in the scene, as the gathering hosts read them (the kinds' `nodesOf`): each with its
+    /// pixel's climate and region, which the harvest names, and its kind's mark height.
+    pub fn nodes(&self) -> Vec<crate::hosts::gather::feed::Node> {
+        use crate::hosts::gather::feed::{Kind, Node};
+        use dfo_hosts::land::gather::{BOULDER_MARK, PATCH_MARK, TREE_MARK, VEIN_MARK};
+        self.pixels
+            .values()
+            .flat_map(|s| s.nodes.iter().map(move |n| (s, n)))
+            .filter_map(|(s, n)| {
+                let (kind, mark) = match (n.kind, n.what) {
+                    ("herb", _) => (Kind::Herb, PATCH_MARK),
+                    ("mine", Some("boulder")) => (Kind::Mine, BOULDER_MARK),
+                    ("mine", _) => (Kind::Mine, VEIN_MARK),
+                    ("tree", _) => (Kind::Tree, TREE_MARK),
+                    _ => return None,
+                };
+                let c = s.corner;
+                Some(Node {
+                    key: n.key.clone(),
+                    kind,
+                    what: n.what.map(str::to_string),
+                    tier: n.tier.unwrap_or(1.0),
+                    material: n.material.map(str::to_string),
+                    herb: n.herb,
+                    foe: None,
+                    at: [n.local[0] + f64::from(c[0]), n.local[1], n.local[2] + f64::from(c[1])],
+                    lift: n.lift.unwrap_or(0.0),
+                    mark_h: mark.h,
+                    reach: n.reach,
+                    loose: false,
+                    yields: false,
+                    region: s.land.and_then(|l| l.1).map(f64::from),
+                    climate: s.land.map(|l| f64::from(l.0)),
+                    closes_at_s: None,
+                    watch: None,
+                })
+            })
+            .collect()
+    }
+
     /// The frame: each new pixel's climate read through `climate`, the node tables stood again on `land` when the
     /// book's word or the pixels moved, and the marks about `eye` laid. Whether the marks drawn changed.
     pub fn frame<'a>(
