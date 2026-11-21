@@ -180,6 +180,8 @@ pub struct Driver {
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
+    /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
+    acts_asked: Vec<(i64, &'static str)>,
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -362,6 +364,7 @@ impl Driver {
             home: None,
             home_tok: None,
             level_asked: None,
+            acts_asked: Vec::new(),
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -835,6 +838,7 @@ impl Driver {
                     self.level_ask(world, *a);
                     continue;
                 }
+                Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -863,6 +867,7 @@ impl Driver {
         }
         if let Some(mut p) = world.player().cloned() {
             p.notes = super::sheet::notes_of(save);
+            p.finished = super::sheet::finished_of(save);
             p.spells = self.book.iter().map(book_spell).collect();
             world.set_player(Some(p));
         }
@@ -923,6 +928,10 @@ impl Driver {
                         None => self.back_to_pick(account_refusal_text("no-data")),
                     }
                 }
+                HomeEvent::Did { n, answer, .. } if self.acts_asked.iter().any(|(m, _)| *m == n) => {
+                    self.acts_asked.retain(|(m, _)| *m != n);
+                    self.act_answered(answer, world);
+                }
                 HomeEvent::Did { n, answer, late } if self.level_asked == Some(n) || late => {
                     self.level_asked = None;
                     self.level_answered(answer, world);
@@ -935,6 +944,85 @@ impl Driver {
                     }
                 }
             }
+        }
+    }
+
+    /// pkg-screens: a classic screen's press that is a realm act (src/systems/realmActs.js doAct through the home's
+    /// `do`): the tavern's room (serviceAsk.js rentThroughHome: `rentRoom`), the spellbook's purchase and new name
+    /// (bookActs.js bookAct: `spellBuy`, `spellEdit`). Whether the press was one of these (then it is answered here).
+    fn screen_act(&mut self, ask: &dfo_intent::UiAsk) -> bool {
+        let n = |i: usize| ask.args.get(i).and_then(|a| a.parse::<f64>().ok());
+        let (k, a): (&'static str, Value) = match (ask.screen.as_str(), ask.verb.as_str()) {
+            // the room's map, building, nights, quality and the order's free room, as the tavern's opener hands them
+            ("tavern", "room") => match (n(0), n(1), n(2)) {
+                (Some(m), Some(b), Some(d)) => {
+                    let k = i64::from(n(4).is_some_and(|f| f != 0.0));
+                    (
+                        "rentRoom",
+                        json!({ "m": m as i64, "b": b as i64, "d": d as i64, "q": n(3).unwrap_or(0.0) as i64, "k": k }),
+                    )
+                }
+                // shortcut: the tavern's opener (the doors branch) hands no building yet; nothing is asked
+                _ => return false,
+            },
+            // spellbookWindow.js confirmTrade: the shop's index, the hall's quality and its band
+            ("spellbook", "buy") => {
+                let Some(i) = n(0) else { return false };
+                // loadSpellsForSale: the file's spells, none of its internal ('!') ones, by name
+                let mut offer: Vec<_> = std_spells().into_iter().filter(|r| !r.name.starts_with('!')).collect();
+                offer.sort_by(|a, b| a.name.cmp(&b.name));
+                offer.dedup_by_key(|r| r.index);
+                let Some(r) = offer.get(i as usize) else { return false };
+                // shortcut: the hall's quality (0) and band (1) until the guild's host hands them
+                ("spellBuy", json!({ "s": r.index, "q": 0, "f": 1 }))
+            }
+            // spellbookWindow.js renameButton: `{ x, m }`
+            ("spellbook", "rename") => match (n(0), ask.args.get(1)) {
+                (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
+                _ => return false,
+            },
+            _ => return false,
+        };
+        // doAct: a money act carries an id of its own (actIdOf, 8 random bytes in hex)
+        let a = if matches!(k, "spellBuy" | "rentRoom") {
+            let mut a = a;
+            a["i"] = json!(fresh(16).to_lowercase());
+            a
+        } else {
+            a
+        };
+        let home = self.home.as_mut().filter(|h| h.ready && h.lost.is_none());
+        let Some(h) = home else {
+            self.said.push("The realm did not answer. Try again in a moment.".into());
+            return true;
+        };
+        match h.act(k, a, wall_ms()) {
+            Some((n, frame)) => {
+                self.acts_asked.push((n, k));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("Wait for the realm to answer your last change.".into()),
+        }
+        true
+    }
+
+    /// The home's answer to a screen's act (realmActs.js answered): the fields its rule moved written into the save,
+    /// and the sheet the windows read rebuilt (its spells); a no said as the realm's words.
+    fn act_answered(&mut self, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+        use dfo_net::realm_session::ActAnswer;
+        match answer {
+            ActAnswer::Yes { set, .. } => {
+                let Some(save) = self.entity.as_mut() else { return };
+                for (k, v) in set.iter() {
+                    save[k.as_str()] = v.clone();
+                }
+                self.book = book_of(save, &std_spells());
+                if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                    p.spells = self.book.iter().map(book_spell).collect();
+                    world.set_player(Some(p));
+                }
+            }
+            no => self.level_answered(no, world),
         }
     }
 
