@@ -27,15 +27,21 @@ for _ in $(seq 1 120); do
 done
 [ -s "$OUT/run.json" ] || { echo "the servers never came up"; cat "$OUT/servers.log"; exit 1; }
 cd "$crate_root"
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
+# each test runs even when one before it failed; the run exits non-zero at the end if any did (pkg-panels-trade)
+failed=()
+play() {
+  DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact "$1" ||
+    failed+=("$1")
+}
+play "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
 # the level-up through the character's home (headless): Ascend's `do` and the home's `did`
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_level_up
+play online::local_play::local_level_up
 # a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_spell_rename
+play online::local_play::local_spell_rename
 # pkg-panels-trade: one Buy at the seeded hired trader through the character home's lease
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_vendor_buy
+play online::local_play::local_vendor_buy
 echo "local play: $OUT"
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "local play failed: ${failed[*]}"
+  exit 1
+fi

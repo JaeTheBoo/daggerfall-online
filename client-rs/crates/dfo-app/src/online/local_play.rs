@@ -138,6 +138,22 @@ fn press_door(r: &mut Run, building: bool) -> bool {
     press_door_to(r, building, &|_| true)
 }
 
+/// A street door the gate lets through at the world's hour (interior's `gate`): a locked house or a shut shop
+/// refuses the press, so a step that picks one fails by the clock alone. pkg-panels-trade
+fn opens_now(r: &Run, w: &WayDoor) -> bool {
+    use dfo_sysa::building_locks as locks; // pkg-panels-trade
+    let world = &r.c.interior.world; // pkg-panels-trade
+    w.building.is_none_or(|b| {
+        locks::building_is_unlocked(&locks::DoorAsk {
+            building_type: Some(b.building_type),
+            hour: f64::from(world.minute / 60),
+            online: world.online,
+            faction_id: b.faction_id,
+            ..Default::default()
+        })
+    }) // pkg-panels-trade
+}
+
 /// As [`press_door`], at the nearest building door whose room `room` takes.
 fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -> bool {
     let place = r.c.source.view().place.clone();
@@ -149,7 +165,7 @@ fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -
     };
     let pick = ways
         .iter()
-        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w)))
+        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w) && opens_now(r, w))) // pkg-panels-trade
         .min_by(|x, y| d2(x).total_cmp(&d2(y)));
     let Some(w) = pick else { return false };
     let (dp, n) = (door_world_position(&w.door), door_world_normal(&w.door));
