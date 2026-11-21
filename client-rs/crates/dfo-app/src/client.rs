@@ -1265,6 +1265,8 @@ impl Client {
         self.panels.watch(player, skin, free);
         self.panels.frame(dt, player, self.screens.art.as_ref(), skin, &self.screens.store);
         let covered = !free || self.panels.is_open();
+        // hosts3-gaps5: the forecast line to the travel view's sky slot
+        self.panels.layers.forecast.clone_from(&self.scenes3.forecast_line);
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
         for (key, value) in self.panels.prefs.drain(..) {
