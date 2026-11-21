@@ -12,6 +12,17 @@ crate_root="$(cd "$here/../.." && pwd)"
 OUT="${OUT:-$(mktemp -d -t dfo-local-play-XXXXXX)}"
 mkdir -p "$OUT"
 rm -f "$OUT/run.json"
+# the relay stands character homes (CHAR_HOME on), and the account refuses a plain tab's join of a homed character:
+# the client joins through its home
+export DFO_CHAR_HOME=1
+# A worktree's node_modules may be a link to another clone's, installed from an older package.json without `ws`
+# (the game server's socket). Put the version this package.json names beside the game server, where Node's resolve
+# finds it first, and leave the linked folder alone.
+repo_root="$(cd "$crate_root/.." && pwd)"
+if ! (cd "$repo_root/game-server" && node -e "require.resolve('ws')" 2>/dev/null); then
+  ws_ver="$(node -p "require('$repo_root/package.json').devDependencies.ws")"
+  npm install --no-save --no-package-lock --no-audit --no-fund --prefix "$repo_root/game-server" "ws@$ws_ver"
+fi
 node "$here/servers.mjs" "$OUT/run.json" > "$OUT/servers.log" 2>&1 &
 servers=$!
 trap 'kill "$servers" 2>/dev/null || true' EXIT
