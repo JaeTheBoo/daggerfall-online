@@ -9,6 +9,7 @@
 
 pub mod fight;
 pub mod foes;
+pub mod grave_press;
 pub mod gs;
 pub mod pvp;
 pub mod sea;

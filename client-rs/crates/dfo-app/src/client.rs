@@ -643,6 +643,14 @@ impl Client {
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
+            // pkg-dungeon: a press on a graveyard's headstone searches it (worldModes.js's `grave:` arm)
+            let intents = {
+                let graves = self.loaded.as_ref().map_or(&[][..], |l| &l.graves[..]);
+                let (e, d) = (eye.map(f64::from), fwd.map(f64::from));
+                let feet = [e[0], e[1] - dfo_motor::motor::EYE_HEIGHT, e[2]];
+                self.combat.social.presses.take(intents, place.as_ref(), graves, e, d, feet)
+            };
+            // pkg-dungeon end
             // online, a press on a room's person opens their window (hosts/interior people)
             self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
             if self.interior.take_wyrd() {

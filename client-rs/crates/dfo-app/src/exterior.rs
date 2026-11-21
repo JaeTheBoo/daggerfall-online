@@ -468,6 +468,11 @@ impl Ground {
         self.pixels.iter().map(|(&p, px)| (p, px.samples.as_slice()))
     }
 
+    /// The town's own scene as the stamp stood it, before the ground joins it.
+    pub fn town_scene(&self) -> &SceneData {
+        &self.town
+    }
+
     /// The towns' meshes (the town's own and the ring neighbours' landed), without the ground's: the motor's walls.
     pub fn town_meshes(&self) -> impl Iterator<Item = &MeshData> {
         self.town.meshes.iter().chain(self.towns.values().flat_map(|t| t.meshes.iter()))

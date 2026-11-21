@@ -36,6 +36,8 @@ fn bare(kind: Kind) -> Loaded {
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        graves: Vec::new(),
+        model_meshes: Vec::new(),
     }
 }
 
