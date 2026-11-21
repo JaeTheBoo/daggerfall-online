@@ -25,6 +25,10 @@ pub struct NetRows {
     pub memberships: Vec<i64>,
     // pkg-winrows-plumb: the picked character's save entity (the online driver's `entity`), None before a pick
     pub entity: Option<Value>,
+    // pkg-winrows-wsbook: online/world_book.rs's rows
+    pub challenge: Option<super::standing::Challenge>,
+    pub wagon: Option<[f64; 2]>,
+    pub drive: Vec<super::feed::DriveWord>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -103,6 +107,9 @@ impl NetRows {
             roll,
             memberships,
             entity: None,
+            challenge: None,
+            wagon: None,
+            drive: Vec::new(),
         }
     }
 }
@@ -158,7 +165,34 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-wsbook
+impl NetRows {
+    /// The frame's rows the online world book keeps (crate::online::world_book).
+    pub fn with_book(mut self, book: &mut crate::online::world_book::WorldBook, region: i64) -> Self {
+        use crate::online::world_book::WorldBook;
+        let e = self.entity.as_ref();
+        let name =
+            usize::try_from(region).ok().and_then(|i| dfo_assets::maps::REGION_NAMES.get(i)).copied().unwrap_or("");
+        self.challenge = book.challenge(e, region, name);
+        self.wagon = WorldBook::wagon_anchor(e);
+        if let Some(race) = book.start_ask(e) {
+            self.drive.push(super::feed::DriveWord::StartAsk { race });
+        }
+        self
+    }
+}
+
 impl WindowRows for NetRows {
+    // pkg-winrows-wsbook
+    fn challenge(&self) -> Option<super::standing::Challenge> {
+        self.challenge.clone()
+    }
+    fn wagon_anchor(&self) -> Option<[f64; 2]> {
+        self.wagon
+    }
+    fn drive_words(&self) -> Vec<super::feed::DriveWord> {
+        self.drive.clone()
+    }
     // pkg-winrows-plumb
     /// src/scenes/legacyHost.js `deps.entity`: the save entity's fields the host reads.
     fn legacy_entity(&self) -> Option<Value> {

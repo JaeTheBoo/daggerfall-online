@@ -1184,6 +1184,9 @@ impl Client {
             let me_id = sp.peers.first().or(sp.acct.as_ref()).cloned().unwrap_or_default();
             let entity = d.entity.clone();
             let rows = NetRows::of(&mut o.world, session, stands, me).with_town(town).with_entity(entity);
+            // pkg-winrows-wsbook: the rows the online world book keeps
+            let region = o.region_index();
+            let rows = rows.with_book(&mut o.book, region);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)

@@ -11,6 +11,8 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+// pkg-winrows-wsbook
+pub mod world_book;
 
 #[cfg(test)]
 mod local_play;
@@ -145,9 +147,16 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
+    pub book: world_book::WorldBook,
 }
 
 impl OnlineWorld {
+    // pkg-winrows-wsbook
+    /// The region the player last stood in outdoors (REGION_NAMES' index, -1 before any).
+    pub fn region_index(&self) -> i64 {
+        self.region
+    }
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
@@ -186,6 +195,7 @@ impl OnlineWorld {
             region: -1,
             sheet: None,
             counter: Default::default(),
+            book: Default::default(), // pkg-winrows-wsbook
         }
     }
 
