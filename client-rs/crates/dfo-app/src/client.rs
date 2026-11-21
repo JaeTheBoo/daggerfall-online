@@ -1203,6 +1203,21 @@ impl Client {
             let pl = dfo_intent::WorldSource::player(&o.world);
             let (shop, gold) = (pl.and_then(|p| p.shop.clone()), pl.map_or(0, |p| p.gold));
             let rows = rows.with_prof(&mut o.prof_rows, &o.world.prof.book, shop.as_ref(), intents, gold.max(0) as u64);
+            // pkg-winrows-legrows: the legacy host's reads (the store, the save, the place, the view's minute)
+            let store = &self.screens.store;
+            let get = |k: &str| Some(store.get(k, "").to_string()).filter(|v| !v.is_empty());
+            let minute = dfo_intent::WorldSource::view(o).minute;
+            let li = crate::online::world_book::LegacyIn {
+                entity: o.driver.entity.as_ref(),
+                store: &get,
+                town: rows.town.as_ref(),
+                region,
+                place: place.as_ref(),
+                minute,
+                arena2: self.arena2.as_deref(),
+            };
+            let legacy = o.book.legacy_rows(&li);
+            let rows = rows.with_legacy(legacy);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)

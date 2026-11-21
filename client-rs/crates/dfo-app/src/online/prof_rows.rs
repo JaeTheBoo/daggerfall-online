@@ -178,17 +178,15 @@ impl ProfRows {
                             }
                         }
                         // stationFeeHost.js createStationFees press: the brew at the station is a work, its fee asked
-                        "Mix" => {
-                            if self.station {
-                                words.push(HostWord::StationWork {
-                                    // shortcut: actThroughHome() read as the book's `stations`; read the home's hold
-                                    // when it reaches the client.
-                                    through_home: book.state.stations,
-                                    station: "alchemy".into(),
-                                    fee,
-                                    free_room: None,
-                                });
-                            }
+                        "Mix" if self.station => {
+                            words.push(HostWord::StationWork {
+                                // shortcut: actThroughHome() read as the book's `stations`; read the home's hold
+                                // when it reaches the client.
+                                through_home: book.state.stations,
+                                station: "alchemy".into(),
+                                fee,
+                                free_room: None,
+                            });
                         }
                         _ => {}
                     }

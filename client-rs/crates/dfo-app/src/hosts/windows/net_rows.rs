@@ -34,6 +34,8 @@ pub struct NetRows {
     pub fighting: bool,
     // pkg-winrows-profwords: the professions book's rows (online/prof_rows.rs)
     pub prof: Option<crate::online::prof_rows::ProfFrame>,
+    // pkg-winrows-legrows: the legacy host's rows (online/world_book.rs legacy_rows)
+    pub legacy: crate::online::world_book::LegacyRows,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -118,6 +120,7 @@ impl NetRows {
             exit: None,
             fighting: false,
             prof: None,
+            legacy: Default::default(),
         }
     }
 }
@@ -247,6 +250,15 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-legrows
+impl NetRows {
+    /// The frame's rows with the legacy host's reads.
+    pub fn with_legacy(mut self, legacy: crate::online::world_book::LegacyRows) -> Self {
+        self.legacy = legacy;
+        self
+    }
+}
+
 impl WindowRows for NetRows {
     // pkg-winrows-profwords
     fn potion_door(&self) -> Option<super::potion::Door> {
@@ -264,6 +276,31 @@ impl WindowRows for NetRows {
         let p = self.prof.as_ref()?;
         let w = p.writs.iter().find(|w| w.get("id").and_then(Value::as_str) == Some(id))?;
         Some((craft_book(&p.writs), p.items.clone(), writ_of(w)))
+    }
+    // pkg-winrows-legrows
+    fn legacy_on(&self) -> bool {
+        self.legacy.on
+    }
+    fn legacy_line(&self) -> Option<super::feed::LegacyLine> {
+        self.legacy.line.clone()
+    }
+    fn legacy_settings(&self) -> Option<Value> {
+        self.legacy.settings.clone()
+    }
+    fn legacy_town(&self) -> Option<Value> {
+        self.legacy.town.clone()
+    }
+    fn legacy_clock(&self) -> Option<super::feed::LegacyClock> {
+        self.legacy.clock
+    }
+    fn legacy_at_place(&self, place: &Value) -> bool {
+        crate::online::world_book::legacy_at_place(self.legacy.pixel, place)
+    }
+    fn legacy_at_rest(&self) -> bool {
+        self.legacy.at_rest
+    }
+    fn legacy_temple(&self) -> Option<f64> {
+        self.legacy.temple
     }
     // pkg-winrows-wsbook
     fn challenge(&self) -> Option<super::standing::Challenge> {
