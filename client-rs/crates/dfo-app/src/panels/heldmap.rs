@@ -91,14 +91,12 @@ struct HeldArt {
     paper_src: [f64; 4],
 }
 
-/// The JS's art folder, beside client-rs.
-// shortcut: read from the source tree at run time; a packaged client ships the picture beside the binary.
-fn art_path() -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../public/art/held-map.png")
-}
+/// The held map's picture (public/art/held-map.png), built into the binary so a packaged client carries it.
+const HELD_MAP_PNG: &[u8] = include_bytes!("../../../../../public/art/held-map.png");
 
 fn load_art(up: &mut dyn FnMut(&UiImage) -> TexId) -> Option<HeldArt> {
-    let mut raw = super::decode_png(&art_path()).map_err(|e| eprintln!("dfo-app: no held map art ({e})")).ok()?;
+    let mut raw =
+        super::decode_png_bytes(HELD_MAP_PNG).map_err(|e| eprintln!("dfo-app: no held map art ({e})")).ok()?;
     let (aw, ah) = (raw.width as usize, raw.height as usize);
     extend_cuffs(&mut raw.rgba, aw, ah, CUFF_BAND, 128);
     let sprite = upload_image(&raw, up);
