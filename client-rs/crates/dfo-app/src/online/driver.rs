@@ -662,7 +662,7 @@ impl Driver {
             // pkg-dungeon: a hit frame with records answers a peek (bodyLootHost.js onHit's `br`)
             if let Event::Feature { on: "onHit", args } = &e {
                 if let (Some(from), Some(d)) = (args.first().and_then(Value::as_str), args.get(1)) {
-                    if d.get("br").is_some_and(Value::is_array) {
+                    if ["br", "bp", "bq"].iter().any(|k| d.get(*k).is_some_and(Value::is_array)) {
                         self.body_answers.push((from.to_owned(), d.clone()));
                     }
                 }

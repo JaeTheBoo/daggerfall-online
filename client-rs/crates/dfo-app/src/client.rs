@@ -876,14 +876,24 @@ impl Client {
             let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
             let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
             let pool = &self.combat.gs.game.pool;
-            let fates: Vec<(u64, bool)> =
-                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead))).collect();
+            let fates: Vec<(u64, bool, u16, u8)> =
+                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
             self.windows.corpse.pool_frame(&fates, dt);
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
             if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 for (from, d) in o.driver.body_answers.drain(..) {
-                    self.dungeon.bodies.answer_frame(&from, &d);
+                    if d.get("br").is_some() {
+                        self.dungeon.bodies.answer_frame(&from, &d);
+                        continue;
+                    }
+                    let asker = o.world.near.iter().find(|(id, _)| *id == from).map(|p| p.1);
+                    let back = self.dungeon.own_bodies.heard(&from, &d, asker, None, self.clock_ms);
+                    // a verdict frame is handed to the hit lane now: its flight is settled as sent
+                    if back.as_ref().is_some_and(|f| f.get("bv").is_some()) {
+                        self.dungeon.own_bodies.frame_settled();
+                    }
+                    o.driver.body_peeks.extend(back);
                 }
                 o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
             }

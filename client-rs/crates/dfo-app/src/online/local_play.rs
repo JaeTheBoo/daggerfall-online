@@ -652,6 +652,146 @@ fn pworld(r: &mut Run) -> bool {
     all
 }
 
+/// The dungeon loot claim, run with LOCAL_PLAY_START=dungeon (tools/local-play/run.sh): the save stands in the start
+/// dungeon, the run walks to a foe the game server holds and fights it down, Activates its body, takes the first row
+/// and closes the window, and the claim must go up and the server's verdict (`y`) come back.
+#[test]
+fn local_play_dungeon() {
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    if servers["start"] != json!("dungeon") {
+        return eprintln!("skipped: the servers stand the save in town (LOCAL_PLAY_START=dungeon)");
+    }
+    for k in ["account", "relay", "gs"] {
+        let u = servers[k].as_str().unwrap();
+        assert!(u.contains("//127.0.0.1:"), "the run reaches local servers only: {k} {u}");
+    }
+    let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
+    let shots = Path::new(&run_file).parent().unwrap().join("shots-dungeon");
+    std::fs::create_dir_all(&shots).unwrap();
+    let relay_sent: Arc<Mutex<Vec<String>>> = Arc::default();
+    let gs_sent: Arc<Mutex<Vec<String>>> = Arc::default();
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
+        gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
+    };
+    let world = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+    let gpu = Gpu::headless().expect("a GPU adapter");
+    let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
+    c.front = Some(front.clone());
+    let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    let report = Path::new(&run_file).with_file_name("local-play-dungeon.json");
+
+    {
+        let mut f = front.lock();
+        f.text(servers["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(servers["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    let ok = r.until(30, |_| front.lock().stage == Stage::Pick);
+    front.lock().key(Key::Enter);
+    let ok = ok && r.until(30, |_| front.lock().stage == Stage::Playing);
+    let inside = |r: &Run| matches!(r.c.source.view().place, Some(Place::Dungeon { .. }));
+    let ok = ok && r.until(90, |r| inside(r) && r.seat_open());
+    let said = json!({"place": format!("{:?}", r.c.source.view().place), "seat_open": r.seat_open()});
+    let entered = r.step("enter_dungeon", ok, said);
+    if !entered {
+        write_report(&report, &r);
+        panic!("the save never stood in the dungeon with a seat: {}", report.display());
+    }
+
+    // a foe the server holds: the pool's nearest living one
+    let held = |r: &mut Run| {
+        let feet = r.feet();
+        let pool = &r.c.combat.gs.game.pool;
+        let d = |p: [f64; 3]| ((p[0] - feet[0]).powi(2) + (p[2] - feet[2]).powi(2)).sqrt();
+        pool.keys()
+            .into_iter()
+            .filter_map(|k| pool.get(k).filter(|f| !f.dead).map(|f| (k, f.feet)))
+            .min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
+    };
+    let ok = r.until(60, |r| held(r).is_some());
+    let first = held(&mut r);
+    r.step("held_foe", ok, json!({"foe": first.map(|f| f.0), "at": first.map(|f| f.1)}));
+
+    // walk to it and swing until it falls, facing it each frame
+    let mut killed = None;
+    let t = Instant::now();
+    while t.elapsed() < Duration::from_secs(180) {
+        let Some((k, at)) = held(&mut r) else { break };
+        let feet = r.feet();
+        let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];
+        let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
+        r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+        r.c.key(KeyCode::KeyW, flat > 1.6, false);
+        if flat <= 2.4 {
+            r.c.input.push(Intent::Attack);
+        }
+        for _ in 0..6 {
+            r.frame();
+        }
+        if r.c.combat.gs.game.pool.get(k).is_some_and(|f| f.dead) {
+            killed = Some(k);
+            break;
+        }
+    }
+    r.c.key(KeyCode::KeyW, false, false);
+    let ok = killed.is_some();
+    r.step("kill_held_foe", ok, json!({"foe": killed, "hits": r.gs_said("\"t\":\"hit\"").len()}));
+
+    // its body: shut until the server's list comes, then Activate, take the first row, close
+    let k = killed.unwrap_or(u64::MAX);
+    let filled = r.until(30, |r| r.c.gs.bodies.of(k).is_some_and(|b| b.filled && !b.list.is_empty()));
+    let claims = r.gs_said("\"t\":\"claim\"").len();
+    let heard = r.gs_sent.lock().unwrap().len();
+    if filled {
+        if let Some(at) = r.c.combat.gs.game.pool.get(k).map(|f| f.feet) {
+            let feet = r.feet();
+            let d = [at[0] - feet[0], at[1] - (feet[1] + 1.6), at[2] - feet[2]];
+            let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
+            r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+        }
+        r.c.input.push(Intent::Activate);
+        r.frame();
+        let ui = |verb: &str, args: &[&str]| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: crate::hosts::windows::corpse::SCREEN.into(),
+                verb: verb.into(),
+                args: args.iter().map(|a| a.to_string()).collect(),
+            })
+        };
+        r.c.input.push(ui("open", &[&format!("foeCorpse:{k}")]));
+        r.frame();
+        r.c.input.push(ui("take", &["0", "1"]));
+        r.frame();
+        r.c.input.push(ui("close", &[]));
+    }
+    let list = r.c.gs.bodies.of(k).map(|b| b.list.clone());
+    r.step("body_opened", filled, json!({"list": list}));
+    let sent = filled && r.until(10, |r| r.gs_said("\"t\":\"claim\"").len() > claims);
+    let frame = r.gs_said("\"t\":\"claim\"").last().cloned();
+    r.step("claim_up", sent, json!({"frame": frame}));
+    let verdict =
+        |r: &Run| r.gs_sent.lock().unwrap()[heard..].iter().any(|t| t.starts_with("heard ") && t.contains("\\\"y\\\""));
+    let answered = sent && r.until(15, |r| verdict(r));
+    let after: Vec<String> = r.gs_sent.lock().unwrap()[heard..]
+        .iter()
+        .filter(|t| t.starts_with("heard ") && t.contains("loot"))
+        .cloned()
+        .collect();
+    r.step("y_verdict", answered, json!({"heard": after, "pending": r.c.gs.bodies.pending()}));
+    write_report(&report, &r);
+    assert!(answered, "the dungeon loot claim was not answered: {}", report.display());
+}
+
 /// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,
 /// and what the seat said in the second after.
 fn cast(r: &mut Run, index: u32) -> (bool, Vec<String>) {
