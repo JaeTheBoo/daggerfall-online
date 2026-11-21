@@ -1,8 +1,8 @@
 //! The Player view's sheet from a realm save (the entity save.js restores): class, level, gold, the attributes,
 //! the skills by the career's groups, the pack, and the game server hello's `sheet` claim (src/net/gsSheet.js).
 
-use dfo_intent::{Item, Player, Skill};
-use dfo_items::equip::slot;
+use dfo_intent::{Item, Look, Player, Skill};
+use dfo_items::equip::{slot, Hands};
 use dfo_items::inventory::is_enchanted;
 use dfo_items::weapons::{weapon_skill_used, HAND_WRAPS_TEMPLATE};
 use dfo_sheet::character::{Character, Stat};
@@ -28,9 +28,33 @@ fn tab_of(it: &dfo_items::Item) -> u8 {
     }
 }
 
-/// One pack line from a save item. Its picture is the law's for the player's body.
-// shortcut: no `look` is built, so the paper doll draws no worn piece online; build one from the picture law's
-// archive and record when the doll window is wired to the online view.
+/// A save item's doll fields (paperDoll.js `paperdollItemImage` reads them): the group, the template's player
+/// picture, draw order and variants, and the item's own material, variant, dye, slot and artifact record. None for a
+/// group the doll does not wear or a template the book lacks.
+fn look_of(it: &dfo_items::Item) -> Option<Look> {
+    let groups = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
+    let group = groups.iter().position(|g| it.in_group(g))? as u8;
+    let ti = it.template_index()?;
+    let t = rules().book.by_index(ti)?;
+    let n = |v: Option<f64>| v.unwrap_or(0.0) as i32;
+    Some(Look {
+        group,
+        template: ti as i32,
+        archive: n(t.player_texture_archive),
+        record: n(t.player_texture_record),
+        variants: n(t.variants),
+        draw_order: n(t.draw_order_or_effect),
+        material: n(it.num("material")),
+        variant: n(it.num("variant")),
+        dye: it.num("dye").map(|d| d as u8),
+        slot: it.num("equipSlot").map_or(-1, |s| s as i32),
+        either_hand: group == 3 && rules().item_hands(it, false) == Hands::Either,
+        artifact_record: it.is_true("artifact").then(|| it.num("playerTextureRecord")).flatten().map(|r| r as i32),
+        hand_wraps: it.is_template(HAND_WRAPS_TEMPLATE),
+    })
+}
+
+/// One pack line from a save item. Its picture is the law's for the player's body; a worn piece carries its look.
 fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
     let r = rules();
     let stack = it.num_or("stackCount", 1.0).max(1.0);
@@ -48,6 +72,7 @@ fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
         weight: (r.effective_unit_weight_kg(it) * stack) as f32,
         worn: it.num("equipSlot").map(|s| s as u8),
         condition,
+        look: look_of(it),
         ..Item::default()
     }
 }
@@ -160,6 +185,25 @@ mod tests {
         assert!(p.items[0].name.contains("Longsword"), "{}", p.items[0].name);
         assert_eq!((p.items[1].tab, p.items[1].stack), (2, 2));
         assert_eq!(p.encumbrance.1, 90);
+    }
+
+    #[test]
+    fn worn_pieces_carry_their_doll_look() {
+        let mut s = save();
+        s["items"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "group": "Armor", "templateIndex": 102, "material": 0x0203, "variant": 2, "equipSlot": 18 }));
+        let me: Character = serde_json::from_value(s.clone()).unwrap();
+        let p = player_of(&s, &me, "Tester".into(), "Breton".into(), false, 0);
+        let sword = p.items[0].look.clone().expect("the worn longsword's look");
+        assert_eq!((sword.group, sword.template, sword.slot, sword.material), (3, 120, 19, 3));
+        assert!(sword.record > 0 && sword.archive > 0, "{sword:?}");
+        let cuirass = p.items[2].look.clone().expect("the cuirass's look");
+        assert_eq!((cuirass.group, cuirass.material, cuirass.variant, cuirass.slot), (2, 0x0203, 2, 18));
+        // the doll draws both, a gem has no look
+        assert_eq!(crate::doll::doll_key(&p).3.len(), 2);
+        assert!(p.items[1].look.is_none());
     }
 
     #[test]
