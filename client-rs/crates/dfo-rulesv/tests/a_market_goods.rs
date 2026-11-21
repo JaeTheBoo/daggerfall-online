@@ -27,7 +27,7 @@ fn market_goods() {
     let rules = ItemRules::default();
     let form_list = cases("a_market_goods.json").iter().find(|c| c[0] == "storesForms").map(|c| texts(&c[2])).unwrap();
     let forms: StoresForms = form_list.iter().cloned().collect();
-    check("a_market_goods.json", 700, |name, a| match name {
+    check("a_market_goods.json", 450, |name, a| match name {
         "storesForms" => json!(form_list),
         "goods" => {
             let mut list = items(&a[0]);

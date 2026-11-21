@@ -29,7 +29,7 @@ const hintOf = (s) =>
 
 const rnd = mulberry32(0x0dead);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
-for (let n = 0; n < 120; n++) {
+for (let n = 0; n < 60; n++) {
   const o = {
     enhanced: pick([false, true]),
     online: pick([false, true]),

@@ -17,6 +17,8 @@ dfo-js = { path = "../dfo-js" }
 dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-sysa = { path = "../dfo-sysa" }
 dfo-arena = { path = "../dfo-arena" }
+# the gate court's blows: HOST_BLOWS and hostVerdict
+dfo-events = { path = "../dfo-events" }
 # the world grid: inWorldGrid, inBay, worldPixelKey
 dfo-travel = { path = "../dfo-travel" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

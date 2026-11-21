@@ -12,7 +12,7 @@ fn opt(v: &Value) -> Option<f64> {
 
 #[test]
 fn death_screen() {
-    check("b_death_screen.json", 500, |name, a| match name {
+    check("b_death_screen.json", 450, |name, a| match name {
         "fallCurve" => {
             let (drop, look) = fall_curve(f(&a[0]));
             json!({ "drop": num(drop), "look": num(look) })

@@ -3,4 +3,5 @@
 
 pub mod aurora_sky;
 pub mod death_screen;
+pub mod gate_blows;
 pub mod market_goods;

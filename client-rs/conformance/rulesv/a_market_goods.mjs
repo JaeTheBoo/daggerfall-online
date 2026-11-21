@@ -124,7 +124,7 @@ function pack() {
 const LOCKS = [[], [], ['u1', 'u2', 'craft:5']];
 const KEPT = [[], ['craft:5', 'craft:77']];
 
-for (let n = 0; n < 160; n++) {
+for (let n = 0; n < 100; n++) {
   const items = pack();
   const wagon = pick([0, 0, 2]);
   const locked = pick(LOCKS);

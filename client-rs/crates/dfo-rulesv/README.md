@@ -9,6 +9,7 @@ crates. `conformance/rulesv.fixture.mjs` runs each `conformance/rulesv/<part>.mj
 | `market_goods` | src/systems/tradePack.js: the pack's wire, take, restore, give; goodItemOf; createMarketGoods (goods, good, goodName, receive) | `a_market_goods` |
 | `death_screen` | src/ui/deathScreen.js: fallCurve, riseHint, DeathScreen (drop, tiltView, tick, restoreView, holdSeconds, canRise, respawnIn, input, the classic hint) | `b_death_screen` |
 | `aurora_sky` | src/world/tamriel/skyrimAurora.js: auroraRoll, auroraNight, auroraNightBase, auroraNightStrength, auroraDark, auroraClear, skyrimRows, skyTheatreAt (the sea scan), auroraLatitude, auroraSky, auroraTarget | `c_aurora` |
+| `gate_blows` | src/scenes/gate/gateHost.js frame's blow lines: standing, each body's wind-up cue, landing cue and verdict on my feet | `d_gate_blows` |
 
 ## DONE
 
@@ -17,6 +18,8 @@ crates. `conformance/rulesv.fixture.mjs` runs each `conformance/rulesv/<part>.mj
   splitStack's fresh mint is not ported; the market always takes whole stacks).
 - src/world/tamriel/skyrimAurora.js: `aurora_sky` (the land through `AuroraLand`; cases on the Bay, in Skyrim, at sea
   past it and off the grid).
+- src/scenes/gate/gateHost.js: the blows' verdicts on my feet, `gate_blows` (proved by driving the real
+  createGateHost). The rest of the host (looks, acts, shapes, lights, the gone's words) is DRAWING or dfo-hosts'.
 - src/ui/deathScreen.js: `death_screen`. Its `draw` is DRAWING (the enhanced face is dfo-ui-enhanced `talk::death`).
 
 ## PORTED ELSEWHERE
@@ -67,4 +70,4 @@ town meets, jungle storeys, static doors, hollowOf (rules12); chargen (rules13);
 
 ## CLIENT-DECIDES
 
-None yet.
+- `gate_blows::BlowMarks::step`: src/scenes/gate/gateHost.js:253, a host blow judged on my machine lands on me.
