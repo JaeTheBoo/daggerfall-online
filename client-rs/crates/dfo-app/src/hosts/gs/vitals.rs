@@ -31,6 +31,35 @@ pub fn items_used(save: &Value, intents: &[Intent]) -> Vec<f64> {
         .collect()
 }
 
+/// src/combat/pvpPotions.js's drink as its listener hears it (`toldEvery(potionKindsOf(item), potionRecipeKey)`): each
+/// potion the frame's uses drink, by the kinds its recipe's bundle lands (dfo-rulesc potion_bundle) and its recipe.
+// shortcut: told as the drink is asked; DFU's recipes only (the realm's override rows are not loaded here), and out
+// of a fight every effect lands (`whole`), as the page has no PvP fight switch online yet.
+pub fn potions_drunk(save: &Value, intents: &[Intent]) -> Vec<(Vec<&'static str>, f64)> {
+    let items: Vec<&Value> = save["items"].as_array().into_iter().flatten().filter(|v| v.is_object()).collect();
+    let by_id = |id: u64| {
+        items
+            .iter()
+            .enumerate()
+            .find(|(i, it)| it.get("id").and_then(Value::as_f64).map_or(*i as u64, |n| n as u64) == id)
+    };
+    let book = dfo_rulesc::systems::potions::Potions::default();
+    intents
+        .iter()
+        .filter_map(|i| match i {
+            Intent::UseItem { item } => by_id(*item).map(|(_, it)| *it),
+            _ => None,
+        })
+        .filter_map(|it| it.get("potionRecipeKey").and_then(Value::as_f64).filter(|k| *k != 0.0))
+        .map(|key| {
+            let bundle = book.potion_bundle(key as i32);
+            let effects = bundle.as_ref().and_then(|b| b.get("effects")).and_then(Value::as_array);
+            let kinds = dfo_rulesf::combat::pvp_potions::potion_kinds_of(effects.map_or(&[][..], Vec::as_slice), true);
+            (kinds, key)
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -49,5 +78,15 @@ mod tests {
         ] });
         let used = items_used(&save, &[Intent::UseItem { item: 0 }, Intent::UseItem { item: 9 }, Intent::Rest]);
         assert_eq!(used, vec![1703.0]);
+    }
+
+    #[test]
+    fn a_potion_is_heard_by_its_recipe() {
+        let save =
+            serde_json::json!({ "items": [{ "group": "UselessItems1", "templateIndex": 1, "potionRecipeKey": 7 }] });
+        let d = potions_drunk(&save, &[Intent::UseItem { item: 0 }]);
+        assert_eq!(d.len(), 1);
+        assert_eq!(d[0].1, 7.0);
+        assert!(potions_drunk(&serde_json::json!({ "items": [{}] }), &[Intent::UseItem { item: 0 }]).is_empty());
     }
 }
