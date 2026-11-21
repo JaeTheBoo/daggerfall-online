@@ -601,6 +601,14 @@ impl Client {
         // pkg-staff feed: the hub's staff words, my glyphs, the hub's search answer and where I stand, for the staff
         // hosts (src/scenes/world.js's staff wiring). The relay and the hub decide who is staff; this only carries words.
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            // the follow's own links (src/net/staffHook.js `tick`): the token each hello needs is asked as an intent;
+            // the panel mints it for staff alone, so the server's check stands
+            let h = &self.combat.staff.hook;
+            let (target, ly) = (h.target().map(str::to_owned), h.layer());
+            let asks = o.driver.staff_follow(target.as_deref(), self.combat.staff.eye.as_ref(), ly, self.clock_ms);
+            for (sub, room) in asks {
+                self.input.push(crate::hosts::combat::ask("staff", "token", vec![sub, room]));
+            }
             let (words, glyphs, found) = o.staff_rows();
             let st = &mut self.combat.feed.staff;
             (st.frozen, st.nudged) = (words.frozen, words.nudged);
@@ -612,6 +620,7 @@ impl Client {
             st.hidden = words.hidden;
             let h = &self.combat.staff.hook;
             let seen = o.staff_seen(h.target(), h.pid());
+            st.eye_room = o.driver.staff_links.as_ref().and_then(|l| l.eye_room().map(str::to_owned));
             (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
         }
         let (view, player) = (self.source.view(), self.source.player());
