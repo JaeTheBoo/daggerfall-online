@@ -57,8 +57,9 @@ pub mod town_econ;
 pub mod town_panel;
 #[allow(dead_code)]
 pub mod town_walk;
-#[allow(dead_code)]
 pub mod travel_fare;
+// pkg-winrows-popup
+pub mod trip_popup;
 pub mod vendor;
 #[allow(dead_code)]
 pub mod warden;
@@ -147,7 +148,6 @@ pub struct WindowHosts {
     pub craft_writ: craft_writ::CraftWritHost,
     pub portal_book: portal_book::PortalBookHost,
     pub captain: captain::CaptainPage,
-    #[allow(dead_code)]
     pub travel_fare: travel_fare::TravelFare,
     #[allow(dead_code)]
     pub station_fee: station_fee::StationFees,
@@ -204,6 +204,9 @@ pub struct WindowHosts {
     /// What the drive words stood, for the world to take: a hall's or a spawn's location, the starts' quest reads,
     /// the far start's pixel, the warden's town, the mentor and pupil as they stand.
     pub drive: Driven,
+    // pkg-winrows-popup
+    /// A map pick held for the travel popup (travelPopUp.js).
+    pub trip: Option<trip_popup::Trip>,
 }
 
 // pkg-winrows-drive
