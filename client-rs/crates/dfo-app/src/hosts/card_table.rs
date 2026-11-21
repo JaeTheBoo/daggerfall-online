@@ -54,6 +54,8 @@ pub struct SeatView {
     pub yaw: f32,
     pub pitch: f32,
     pub body: [f32; 3],
+    /// The chair itself: the pose the others read (`modes.seatPose`).
+    pub seat: dfo_scene::cards::tables::Seat,
 }
 
 /// The card table host: the seat, the words due to the relay, and the stands it kept.
@@ -285,8 +287,6 @@ impl CardTable {
 
 /// sitAtCardTable: a press on the room's table `i` - the nearest free seat to the body, the view moved to it, and
 /// the relay's table asked for that chair. Offline, or at the gold table, the player is told why not.
-// shortcut: another player's chair is not kept from the pick (`host.seatedPeers`, the wire's seat pose) and the seated
-// body is not said on the wire (`modes.seatPose`); upgrade when the relay's peers carry their seat.
 pub fn sit_at(
     ct: &mut CardTable,
     tables: &[crate::hosts::interior::tables::RoomTable],
@@ -297,6 +297,8 @@ pub fn sit_at(
     now: f64,
 ) {
     let Some(t) = tables.get(i) else { return };
+    // worldModes.js sitAtCardTable: another player's chair is theirs (takenSeats over host.seatedPeers)
+    let peers = online.as_ref().map(|o| o.seated_peer_feet()).unwrap_or_default();
     let Some(o) = online else {
         ct.said.push(if t.gold { GOLD_BARRED_REALM } else { NOT_DEALING }.into());
         return;
@@ -312,7 +314,8 @@ pub fn sit_at(
         return;
     }
     let seats = &t.seats;
-    let pick = dfo_scene::cards::tables::nearest_free_seat(seats, f64::from(body[0]), f64::from(body[2]), &[]);
+    let taken = dfo_scene::cards::tables::taken_seats(seats, &peers);
+    let pick = dfo_scene::cards::tables::nearest_free_seat(seats, f64::from(body[0]), f64::from(body[2]), &taken);
     let Some(k) = pick else {
         ct.said.push("Every seat at this table is taken.".into());
         return;
@@ -321,7 +324,12 @@ pub fn sit_at(
     let stakes = dfo_arena::card::session::stakes_for(quality);
     ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, t.gold, now);
     let eye = st.eye.map(|v| v as f32);
-    ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body });
+    ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body, seat: st });
+}
+
+/// seatPose.js seatTopByte: the table's top above the feet in SEAT_TOP_STEP steps, 1..POSE_SEAT_TOP_MAX (wire.js).
+pub fn seat_top_byte(top: f64) -> i64 {
+    ((top / 0.05).round() as i64).clamp(1, 40)
 }
 
 /// CARD_GOLD_BARRED, and the friendly game's absence offline.
@@ -357,6 +365,8 @@ pub fn tick(
     now: f64,
 ) {
     let frames = world.take_holdem();
+    // worldModes.js modes.seatPose: the seat's feet, its facing and `st` (seatPose.js seatTopByte) while seated
+    driver.seat_pose = ct.view.as_ref().map(|v| (v.seat.feet, v.seat.yaw, seat_top_byte(v.seat.top)));
     let character = driver.realm_character();
     // the gold book: its stakes asked, their answers, the relay's cash-outs kept (and acked), the sat stakes marked
     let room = driver.relay.as_ref().and_then(|r| r.room.clone());

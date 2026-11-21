@@ -174,6 +174,8 @@ pub struct Driver {
     records: Option<serde_json::Value>,
     /// The card tables' gold acts and stakes book (online/gold_act.rs).
     pub gold: super::gold_act::GoldActs,
+    /// The card seat this body sits on (worldModes.js modes.seatPose): its feet in the room, its facing, its `st`.
+    pub seat_pose: Option<([f64; 3], f64, i64)>,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -392,6 +394,7 @@ impl Driver {
             room: None,
             records: None,
             gold: Default::default(),
+            seat_pose: None,
             logo_asked: None,
             logo: None,
             front,
