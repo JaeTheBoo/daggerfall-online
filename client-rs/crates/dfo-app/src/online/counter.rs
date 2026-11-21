@@ -67,7 +67,7 @@ impl Counter {
             // pkg-dungeon: worldModes.js:openTavern: the keeper's window, its drinks as the talk's rows
             // shortcut: the drinks alone, in the talk window; the food, the water and the room wait on a tavern window.
             NpcRoute::Merchant { service: "tavern" } => {
-                let rows = tavern_rows(self.held.as_ref());
+                let rows = tavern_rows(self.held.as_ref(), &m);
                 let options = rows.iter().map(|r| r.text.clone()).collect();
                 if let Some(p) = world.player_mut() {
                     (p.shop, p.talk) = (None, Some(Talk { lines: m.greeting.clone(), options }));
@@ -105,8 +105,20 @@ impl Counter {
 
     fn take(&mut self, world: &mut NetWorld, i: &Intent) -> bool {
         if let (Intent::TalkPick(n), Some(rows)) = (i, &self.tavern) {
-            let Some(row) = rows.get(usize::from(*n)) else { return true };
-            let line = self.drink(row.strength.unwrap_or(f64::NAN));
+            let Some(row) = rows.get(usize::from(*n)).cloned() else { return true };
+            let gold = world.player_mut().map_or(0, |p| p.gold);
+            // tavernWindow.js onPick: the purse too light refuses (record 454) before anything is poured
+            let line = if (gold as f64) < row.price {
+                dfo_economy::trade_modes::SERVICE_POOR_TEXT
+            } else {
+                // court.js:deductGold on the page's purse, as the JS pays a drink: no realm act carries it.
+                // CLIENT-DECIDES: the drink's price comes off the page's purse; the realm's record of the purse is
+                // the server's, and the JS sends it nothing for a drink.
+                if let Some(p) = world.player_mut() {
+                    p.gold -= row.price.max(0.0) as i64;
+                }
+                self.drink(row.strength.unwrap_or(f64::NAN))
+            };
             if let Some(t) = world.player_mut().and_then(|p| p.talk.as_mut()) {
                 t.lines = vec![line.into()];
             }
@@ -162,7 +174,6 @@ impl Counter {
 impl Counter {
     /// pkg-dungeon: a drink poured (tavernWindow.js onPick): tavernDrink, then tavernRefresh's place used when it gives.
     /// CLIENT-DECIDES: the client writes the thirst and the drunk counter; the vitals host carries the pools.
-    // shortcut: the coin is not taken; the purse is the server's and it holds no tavern intent yet.
     fn drink(&mut self, strength: f64) -> &'static str {
         let endurance = self.held.as_ref().and_then(|s| s.pointer("/stats/endurance")).and_then(|v| v.as_f64());
         let r = dfo_travel::tavern::tavern_drink(&mut self.survival, strength, endurance.unwrap_or(50.0), None);
@@ -176,12 +187,12 @@ impl Counter {
 /// gsPlaceUses.js GS_VIT_PLACES.drink.
 const GS_VIT_PLACE_DRINK: f64 = 2.0;
 
-/// pkg-dungeon: tavernMenu.js:tavernMenu's drink rows, priced online, at the save's own hour.
-// shortcut: the room's region, climate and quality are not held here; the climate default and quality 0 stand in.
-fn tavern_rows(save: Option<&serde_json::Value>) -> Vec<dfo_travel::tavern::MenuRow> {
+/// pkg-dungeon: tavernMenu.js:tavernMenu's drink rows, priced online, at the save's own hour, keyed by the room's
+/// region, climate and quality (worldModes.js:openTavern's regionIndex, climateIndex and quality).
+fn tavern_rows(save: Option<&serde_json::Value>, m: &Met) -> Vec<dfo_travel::tavern::MenuRow> {
     let minutes = save.and_then(|s| s.get("lastGameMinutes")).and_then(|v| v.as_f64()).unwrap_or(0.0);
     let hour = ((minutes / 60.0).floor() % 24.0 + 24.0) % 24.0;
-    let menu = dfo_travel::tavern::tavern_menu(232.0, -1.0, 0.0, hour, Some(minutes), true);
+    let menu = dfo_travel::tavern::tavern_menu(m.climate, m.region, m.quality, hour, Some(minutes), true);
     menu.rows.into_iter().filter(|r| r.kind == dfo_travel::tavern::RowKind::Drink).collect()
 }
 
@@ -244,7 +255,15 @@ mod tests {
     use dfo_intent::{Item, Player, WorldSource};
 
     fn met(route: NpcRoute) -> Met {
-        Met { route, greeting: vec!["Well met.".into()], npc_faction: 0, building_type: 0 }
+        Met {
+            route,
+            greeting: vec!["Well met.".into()],
+            npc_faction: 0,
+            building_type: 0,
+            quality: 0.0,
+            region: -1.0,
+            climate: 232.0,
+        }
     }
 
     fn world() -> NetWorld {
@@ -256,12 +275,17 @@ mod tests {
     #[test]
     fn a_tavern_keeper_pours_and_a_drink_is_a_place_used() {
         let mut w = world();
+        w.player_mut().unwrap().gold = 1000;
         let mut c = Counter::default();
         c.met(&mut w, met(NpcRoute::Merchant { service: "tavern" }));
         let options = w.player_mut().unwrap().talk.clone().unwrap().options;
         assert!(!options.is_empty());
         assert!(c.answer(&mut w, &[Intent::TalkPick(0)]).is_empty());
         assert_eq!(c.places_used, vec![GS_VIT_PLACE_DRINK]);
+        assert!(w.player_mut().unwrap().gold < 1000, "the drink is paid");
+        w.player_mut().unwrap().gold = 0;
+        c.answer(&mut w, &[Intent::TalkPick(0)]);
+        assert_eq!(c.places_used.len(), 1, "no coin, no drink");
         assert!(c.answer(&mut w, &[Intent::Goodbye]).is_empty());
         assert!(c.tavern.is_none());
     }
