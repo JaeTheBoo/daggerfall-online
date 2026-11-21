@@ -983,8 +983,10 @@ impl Driver {
                 _ => return false,
             },
             // pkg-panels-acct: the Reforge's presses as their realm acts (craftAsk.js craftPresses); a refused one stays the window's
-            ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| dfo_net::ui::inbound_acct::reforge_act(&dfo_net::ui::inbound_acct::reforge_model(e), &ask.args)) {
-                Some(ka) => ka, // pkg-panels-acct
+            ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| {
+                dfo_net::ui::inbound_acct::reforge_act(&dfo_net::ui::inbound_acct::reforge_model(e), &ask.args)
+            }) {
+                Some(ka) => ka,       // pkg-panels-acct
                 None => return false, // pkg-panels-acct
             }, // pkg-panels-acct
             _ => return false,

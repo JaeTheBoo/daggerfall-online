@@ -41,7 +41,9 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         feed.captain = Some(c);
     }
     feed.revenants = Some(Box::new(book));
-    feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model(e))));
+    let scry = scry_rows(world);
+    let at = scry.as_ref().map(|(rows, at)| (&rows[..], *at));
+    feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model_at(e, at))));
     // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
     // it lands (asked on opening, AcctBook::shown)
     if let Some((m, b, home)) = rows.home {
@@ -520,7 +522,11 @@ impl Growth {
         // specGuide.js resetModel's refusal: no other path could open (afterReset over the record with none held),
         // else specResetRefusal over the purse
         let gold = dfo_net::ui::inbound_acct::total_gold(e);
-        let reset = |fam: dfo_sysb::sw::spec_reset::Family, held: &Option<String>, others: bool, word: &str, paths: &[SpecPath]| {
+        let reset = |fam: dfo_sysb::sw::spec_reset::Family,
+                     held: &Option<String>,
+                     others: bool,
+                     word: &str,
+                     paths: &[SpecPath]| {
             let h = held.as_ref()?;
             if !others {
                 let name = paths.iter().find(|p| &p.id == h).map_or(h.as_str(), |p| p.name.as_str());
@@ -533,17 +539,15 @@ impl Growth {
         };
         let reach = |s: PathState| matches!(s, PathState::Open | PathState::Ready | PathState::Reach);
         let a_bare: Vec<String> = ap::path_choices(&m.sheet, None).iter().map(|p| p.0.to_string()).collect();
-        let a_others = dfo_magic::power::paths()
-            .iter()
-            .any(|p| Some(&p.0) != a_held.as_ref() && reach(free(&p.1, &a_bare, &p.0)));
+        let a_others =
+            dfo_magic::power::paths().iter().any(|p| Some(&p.0) != a_held.as_ref() && reach(free(&p.1, &a_bare, &p.0)));
         let m_bare: Vec<String> = {
             let mut b = mp::MartialEntity::of(e);
             b.martial_path = None;
             mp::martial_choices(&b).iter().map(|p| p.id.to_string()).collect()
         };
-        let m_others = mp::MARTIAL_PATHS
-            .iter()
-            .any(|p| Some(p.id) != m_held.as_deref() && reach(free(&p.skills, &m_bare, p.id)));
+        let m_others =
+            mp::MARTIAL_PATHS.iter().any(|p| Some(p.id) != m_held.as_deref() && reach(free(&p.skills, &m_bare, p.id)));
         let a_reset = reset(dfo_sysb::sw::spec_reset::Family::Arcane, &a_held, a_others, "arcane", &a_paths);
         let m_reset = reset(dfo_sysb::sw::spec_reset::Family::Martial, &m_held, m_others, "martial", &m_paths);
         let a_paths = spec_order(a_paths);
@@ -1272,6 +1276,48 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
     }
 }
 
+thread_local! {
+    /// MAPS.BSA, CLIMATE.PAK and POLITIC.PAK, read once (None: no ARENA2 here).
+    static SCRY_MAPS: std::cell::RefCell<Option<Option<[Vec<u8>; 3]>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// world.js `scryWhere`: the region the player stands in, its map table as lootScry.js `scryRows` reads it, and the
+/// player's map pixel. None away from a map pixel or without the game's data.
+fn scry_rows(world: &NetWorld) -> Option<(Vec<dfo_loot::scry::ScryRow>, (f64, f64))> {
+    use dfo_intent::{Place, WorldSource};
+    let (px, py) = match world.view().place.clone()? {
+        Place::Exterior { px, py, .. } | Place::Dungeon { px, py, .. } => (px, py),
+        _ => return None,
+    };
+    SCRY_MAPS.with(|m| {
+        let mut m = m.borrow_mut();
+        let bytes = m.get_or_insert_with(|| crate::places::maps_bytes(&dfo_assets::arena2_path()?).ok());
+        let [a, b, c] = bytes.as_ref()?;
+        let maps = dfo_assets::maps::MapsFile::new(a, b, c).ok()?;
+        // BAY-OWN: MAPS.BSA's region table is the Bay's own data (scryWhere reads it the same way)
+        let reg = maps.region(maps.region_index_at(px, py).max(0) as usize).ok()?;
+        let rows = reg
+            .map_table
+            .iter()
+            .enumerate()
+            .map(|(i, row)| {
+                let (x, y) =
+                    dfo_loot::scry::longitude_latitude_to_map_pixel(f64::from(row.longitude), f64::from(row.latitude));
+                dfo_loot::scry::ScryRow {
+                    map_id: f64::from(row.map_id),
+                    discovered: row.discovered,
+                    dungeon_type: f64::from(row.dungeon_type),
+                    name: reg.map_names.get(i).cloned().unwrap_or_default(),
+                    region_name: reg.name.clone(),
+                    x,
+                    y,
+                }
+            })
+            .collect();
+        Some((rows, (f64::from(px), f64::from(py))))
+    })
+}
+
 /// src/ui/reforgeWindow.js `mountReforgeWindow` over inbound_acct's `reforge_model`: the Reforge's rows and the
 /// picked piece's card, the Salvage's rows with SALVAGE EVERY MAGIC, the Imbue's rows.
 /// renderCodex/renderImprint/renderScry and renderSockets' card (Set, Unset asked first, Extract).
@@ -1340,13 +1386,18 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
                 .0
                 .codex
                 .iter()
-                .map(|r| Offer {
-                    name: r.name.clone().unwrap_or_else(|| "Unfound".into()),
-                    sub: match r.day {
-                        Some(d) => format!("{} · found on day {d}", r.group),
-                        None => format!("{} · {}", r.group, r.hint),
+                .map(|r| match r.kind {
+                    // the list's heads (the count line, each part's) and a set's pieces
+                    "head" => Offer { name: r.group.clone(), ..Offer::default() },
+                    "set" => Offer { sub: r.group.clone(), ..Offer::default() },
+                    _ => Offer {
+                        name: r.name.clone().unwrap_or_else(|| "Unfound".into()),
+                        sub: match r.day {
+                            Some(d) => format!("{} · found on day {d}", r.group),
+                            None => format!("{} · {}", r.group, r.hint),
+                        },
+                        ..Offer::default()
                     },
-                    ..Offer::default()
                 })
                 .collect(),
             ReforgePage::Imprint => self
@@ -1414,7 +1465,9 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
         match page {
             ReforgePage::Sockets => return self.0.sockets.get(i).map(socket_card),
             ReforgePage::Imprint => return self.0.imprint.get(i).map(imprint_card),
-            ReforgePage::Codex => return self.0.codex.get(i).map(codex_card),
+            ReforgePage::Codex => {
+                return self.0.codex.get(i).filter(|r| r.kind == "legendary" || r.kind == "gilded").map(codex_card)
+            }
             _ => {}
         }
         let r = self.0.reforge.get(i).filter(|_| page == ReforgePage::Reforge)?;
@@ -1528,7 +1581,8 @@ fn imprint_card(r: &dfo_net::ui::inbound_acct::ImprintRow) -> dfo_ui_systems::re
 
 /// reforgeWindow.js renderCodex's card: the record's label and group, a found one's lines and its day, the hint.
 fn codex_card(r: &dfo_net::ui::inbound_acct::CodexRow) -> dfo_ui_systems::reforge::ReforgeCard {
-    let mut lines = vec![(format!("Legendary · {}", r.group), None)];
+    let label = if r.kind == "gilded" { "Gilded" } else { "Legendary" };
+    let mut lines = vec![(format!("{label} · {}", r.group), None)];
     match r.day {
         Some(d) => {
             lines.extend(r.lines.iter().map(|l| (l.clone(), None)));

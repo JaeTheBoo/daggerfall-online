@@ -321,6 +321,17 @@ impl AcctBook {
             }
             // openShare: the build code is on the side panel (CLIENT-DECIDES)
             "Share" => return Some(UiRoute::Window),
+            // firmamentWindow.js loadBuild: treeOfCode, then treeFault over this character's purses; the tree becomes
+            // the window's changes. A refused code is Refused (the box's words are not said here).
+            "Load" => {
+                let Ok(tree) = law::tree_of_code(key) else { return Some(UiRoute::Refused) };
+                let v = serde_json::json!({ "start": tree.start, "keys": tree.keys });
+                if law::tree_fault(&v, stars, craft).is_some() {
+                    return Some(UiRoute::Refused);
+                }
+                self.firm_pending = Some(tree);
+                return Some(UiRoute::Window);
+            }
             "Accept" | "Respec" => {
                 let ch = self.character.clone().map_or(Value::Null, Value::String);
                 let mut b = [0u8; 15];
@@ -585,9 +596,14 @@ fn forge_gen() -> &'static dfo_loot::generate::Gen {
 /// `reforgeableLines`) and the picked piece's card, the Salvage's (salvageable first, then the classic pieces that say
 /// why) with SALVAGE EVERY MAGIC, and the Imbue's (`imbueTarget`). The law is dfo-rulesd's reforge.rs.
 // shortcut: the realm's locked templates (Binds `realm_locked`) are read as none and the potion book as the default;
-// the Codex lists the Legendaries only (codexGilded and codexSets are not ported), and Scry knows no map rows (scryWhere
-// is the map's), so each family says 'nowhere'. Upgrade when the map's dungeon rows reach the feed.
 pub fn reforge_model(record: &Value) -> ReforgeModel {
+    reforge_model_at(record, None)
+}
+
+/// [`reforge_model`] with the scryers' region (world.js `scryWhere`: the region's map rows, lootScry.js `scryRows`,
+/// and the player's map pixel), so Scry names the nearest hidden place.
+// shortcut: the player's own discovery store (hasDiscoveredLocationId) is not read; only the table's Discovered flag.
+pub fn reforge_model_at(record: &Value, scry_at: Option<(&[dfo_loot::scry::ScryRow], (f64, f64))>) -> ReforgeModel {
     use dfo_rulesd::systems::reforge::{hone_price, reforge_price, salvage_shards, Forge, Payer};
     let gen = forge_gen();
     let rules = &gen.rules;
@@ -690,7 +706,7 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
         .collect();
     let codex_rec = record.pointer("/modData/LootCodex").cloned().unwrap_or(Value::Null);
     let found = |id: &str| dfo_loot::imprint::codex_found_in(&ladder, &codex_rec, id);
-    let codex = codex_rows(&ladder, &codex_rec);
+    let codex = codex_list(&ladder, &codex_rec);
     let shards = shards_held(&items);
     let imprint = items
         .iter()
@@ -728,7 +744,15 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
                 family: f,
                 words: dfo_loot::scry::scry_family_words(f).unwrap_or(f).to_string(),
                 places,
-                why: dfo_loot::scry::scry_refusal(ladder.on, f, &[], None, &|_| false, shards, gold),
+                why: dfo_loot::scry::scry_refusal(
+                    ladder.on,
+                    f,
+                    scry_at.map_or(&[][..], |s| s.0),
+                    scry_at.map(|s| s.1),
+                    &|_| false,
+                    shards,
+                    gold,
+                ),
             }
         })
         .collect();
@@ -880,6 +904,56 @@ fn socket_card(
         choice_ids,
         ..ForgeRow::default()
     }
+}
+
+/// reforgeWindow.js renderCodex's list: the count line, the Gilded head and rows (`codexGilded`), the Legendaries'
+/// head and rows (`codexRows`), then each Aetheric set's head and its pieces (`codexSets`). Heads are rows of kind
+/// `head` (no card); a set's pieces are one row of kind `set`.
+fn codex_list(ladder: &dfo_loot::rarity::Ladder, rec: &Value) -> Vec<CodexRow> {
+    let c = dfo_loot::codex::Codex::restore(ladder, rec);
+    let n = c.count(ladder);
+    let k = |w: &str| n.get(w).and_then(Value::as_u64).unwrap_or(0);
+    let head = |t: String| CodexRow { kind: "head", group: t, ..CodexRow::default() };
+    let mut out = vec![head(format!(
+        "{} of {} Gilded · {} of {} Legendaries · {} of {} Aetheric",
+        k("gilded"),
+        k("gildeds"),
+        k("legendary"),
+        k("legendaries"),
+        k("aetheric"),
+        k("aetherics")
+    ))];
+    out.push(head(format!("Gilded - {} of {} found", k("gilded"), k("gildeds"))));
+    for g in c.gilded_rows() {
+        let st = |w: &str| g.get(w).and_then(Value::as_str).map(str::to_string);
+        let mut lines = Vec::new();
+        if let Some(p) = g.get("power").filter(|p| !p.is_null()) {
+            lines.push(ladder.power_line(Some(p)));
+        }
+        lines.extend(st("lore"));
+        out.push(CodexRow {
+            id: st("id").unwrap_or_default(),
+            kind: "gilded",
+            name: st("name"),
+            group: st("group").unwrap_or_default(),
+            day: g.get("day").and_then(Value::as_f64),
+            hint: st("hint").unwrap_or_default(),
+            lines,
+        });
+    }
+    out.push(head(format!("Legendaries - {} of {} found", k("legendary"), k("legendaries"))));
+    out.extend(codex_rows(ladder, rec));
+    for set in c.sets() {
+        let id = set.get("set").and_then(Value::as_str).unwrap_or("");
+        let pieces: Vec<&Value> = set.get("pieces").and_then(Value::as_array).into_iter().flatten().collect();
+        let got = pieces.iter().filter(|p| p.get("found") == Some(&Value::Bool(true))).count();
+        let name = dfo_items::sigils::set_by_id(id).map_or(id.to_string(), |s| s.name.clone());
+        out.push(head(format!("{name} - {got} of {}", pieces.len())));
+        let words: Vec<String> =
+            pieces.iter().map(|p| p.get("name").and_then(Value::as_str).unwrap_or("?").to_string()).collect();
+        out.push(CodexRow { kind: "set", group: words.join(" · "), ..CodexRow::default() });
+    }
+    out
 }
 
 /// lootCodex.js `codexRows()` over the save's codex (`modData.LootCodex`, `{ legendary: { id: day } }`).

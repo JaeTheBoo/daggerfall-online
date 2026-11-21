@@ -89,9 +89,8 @@ pub fn person_chips(f: &Value, p: &Value) -> Vec<String> {
             .into(),
         );
     }
-    let rest = died.and_then(|_| {
-        f.get("remains").and_then(Value::as_array)?.iter().find(|r| r.get("of") == p.get("id"))
-    });
+    let rest =
+        died.and_then(|_| f.get("remains").and_then(Value::as_array)?.iter().find(|r| r.get("of") == p.get("id")));
     match rest {
         Some(r) if s(r, "state") == "rested" => out.push("At peace".into()),
         Some(r) => out.push(if s(r, "state") == "taken" { "Carried home" } else { "Lies unclaimed" }.into()),
@@ -117,7 +116,10 @@ pub fn person_chips(f: &Value, p: &Value) -> Vec<String> {
     if died.is_none() && p.get("characterId").is_none_or(Value::is_null) && !current && kind(p) == "member" {
         out.push("Not yet played".into());
     }
-    if died.is_none() && kind(p) == "member" && model_of(f) == Model::Bloodline && p.get("heir") == Some(&Value::Bool(true))
+    if died.is_none()
+        && kind(p) == "member"
+        && model_of(f) == Model::Bloodline
+        && p.get("heir") == Some(&Value::Bool(true))
     {
         out.push("Has an heir".into());
     }
@@ -229,7 +231,9 @@ pub fn card_lines(f: &Value, p: &Value) -> Vec<String> {
             let v = st.get(k).map(|v| v.to_string()).unwrap_or_default();
             out.push(format!("{}: {v}", cap(k)));
         }
-    } else if let Some(b) = p.get("blood").filter(|b| STAT_KEYS.iter().any(|k| b.get(k).and_then(Value::as_f64).unwrap_or(0.0) > 0.0)) {
+    } else if let Some(b) =
+        p.get("blood").filter(|b| STAT_KEYS.iter().any(|k| b.get(k).and_then(Value::as_f64).unwrap_or(0.0) > 0.0))
+    {
         out.push("The blood".into());
         for k in STAT_KEYS {
             if let Some(v) = b.get(k).and_then(Value::as_f64).filter(|v| *v > 0.0) {
@@ -238,14 +242,21 @@ pub fn card_lines(f: &Value, p: &Value) -> Vec<String> {
         }
     }
     for (label, key) in [("Primary skills", "primary"), ("Major skills", "major"), ("Minor skills", "minor")] {
-        let ids: Vec<i64> =
-            p.pointer(&format!("/groups/{key}")).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_i64).collect();
+        let ids: Vec<i64> = p
+            .pointer(&format!("/groups/{key}"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_i64)
+            .collect();
         if ids.is_empty() {
             continue;
         }
         out.push(label.into());
         for id in ids {
-            let sk = dfo_sheet::skills::SKILL_NAMES_EN.get(id as usize).map_or_else(|| format!("Skill {id}"), |n| n.to_string());
+            let sk = dfo_sheet::skills::SKILL_NAMES_EN
+                .get(id as usize)
+                .map_or_else(|| format!("Skill {id}"), |n| n.to_string());
             let k = id.to_string();
             let v = match p.get("skills") {
                 Some(sv) if sv.is_object() || sv.is_array() => {
@@ -304,14 +315,13 @@ pub fn mantle_act(f: &Value, p: &Value) -> Option<CardAct> {
         return None;
     }
     let given = s(p, "given");
-    let why = f
-        .get("pending")
-        .filter(|v| !v.is_null())
-        .map(|_| "Wait until the Succession is settled.".to_string());
+    let why = f.get("pending").filter(|v| !v.is_null()).map(|_| "Wait until the Succession is settled.".to_string());
     Some(CardAct {
         label: "Pass the mantle".into(),
         armed_label: "Yes, pass the mantle".into(),
-        arm_text: format!("{given} will retire for good, to keep the house. Press again to choose who carries the line on."),
+        arm_text: format!(
+            "{given} will retire for good, to keep the house. Press again to choose who carries the line on."
+        ),
         why,
     })
 }
@@ -361,9 +371,7 @@ pub fn house_view(f: &Value) -> HouseView {
         .collect();
     let mut fallen: Vec<&&Value> = people
         .iter()
-        .filter(|p| {
-            p.get("died").is_some_and(|d| !d.is_null() && s(d, "cause") != "gone") && kind(p) != "union"
-        })
+        .filter(|p| p.get("died").is_some_and(|d| !d.is_null() && s(d, "cause") != "gone") && kind(p) != "union")
         .collect();
     let at = |p: &Value| p.pointer("/died/at").and_then(Value::as_f64).unwrap_or(0.0);
     fallen.sort_by(|a, b| at(b).partial_cmp(&at(a)).unwrap_or(std::cmp::Ordering::Equal));
@@ -389,13 +397,16 @@ pub fn house_view(f: &Value) -> HouseView {
             (format!("{} - {}{wed}", name(p), identity_line(p)), words.join(" "))
         })
         .collect();
-    let seat_hint = seat.is_some()
-        && f.get("pending").is_none_or(Value::is_null)
-        && me.is_some_and(|m| fam::is_alive(Some(m)));
+    let seat_hint =
+        seat.is_some() && f.get("pending").is_none_or(Value::is_null) && me.is_some_and(|m| fam::is_alive(Some(m)));
     HouseView {
         title: {
             let w = dfo_tail::legacy::leaf::house_word(f.get("surname"));
-            if w.is_empty() { "The House".into() } else { format!("The House of {w}") }
+            if w.is_empty() {
+                "The House".into()
+            } else {
+                format!("The House of {w}")
+            }
         },
         model: model_of(f),
         facts,
