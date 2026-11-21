@@ -90,7 +90,7 @@ impl RocketVoice {
             );
         }
         // shortcut: the traveller stands at the eye less its height; upgrade with the motor's feet
-        let stand = [eye[0], eye[1] - EYE_HEIGHT as f64, eye[2]];
+        let stand = [eye[0], eye[1] - EYE_HEIGHT, eye[2]];
         let key = (self.rocket.at, ph.cycle);
         if self.flight_key != Some(key) {
             self.flight_key = Some(key);
