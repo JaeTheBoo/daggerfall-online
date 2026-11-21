@@ -206,6 +206,25 @@ pub struct TalkDirectory {
     at: Option<Place>,
     town: Option<(String, Vec<Building>, TownFacts)>,
     rsc: Option<&'static [u8]>,
+    /// The traced map, for the province past the Bay (read once; None inside when it will not read).
+    trace: Option<Option<crate::world::tamriel_trace::TamrielTrace>>,
+    /// The rumor mill the talk's "Any news?" reads (read once).
+    rumours: Option<Option<crate::panels::rumour_open::TownRumours>>,
+}
+
+/// world.js `nameBankHere`: past the Bay the province's bank (tamrielPeople.js `provinceNameBank` over
+/// `provinceKeyBeyondBay`), else the region's.
+pub fn bank_here(trace: Option<&crate::world::tamriel_trace::TamrielTrace>, px: i32, py: i32, region_bank: i64) -> i64 {
+    trace
+        .and_then(|t| t.law.province_key_beyond_bay(&t.fit, px, py))
+        .and_then(dfo_rulesg::tamriel_people::province_name_bank)
+        .map_or(region_bank, i64::from)
+}
+
+/// world.js `raceOfCurrentRegion`: the race of the bank (nameHelper.js BANK_TYPES inverted), else Breton.
+pub fn race_of_bank(bank: i64) -> &'static str {
+    const RACES: [&str; 8] = ["Breton", "Redguard", "Nord", "DarkElf", "HighElf", "WoodElf", "Khajiit", "Imperial"];
+    usize::try_from(bank).ok().and_then(|b| RACES.get(b)).copied().unwrap_or("Breton")
 }
 
 impl OnlineWorld {
@@ -229,7 +248,7 @@ impl OnlineWorld {
                 (Some(a), Some(p)) => directory_here(a, p, &save),
                 _ => None,
             };
-            dir.at = place;
+            dir.at = place.clone();
         }
         if dir.rsc.is_none() {
             if let Some(b) = arena2.as_ref().and_then(|a| dfo_scene::build::read_arena2(a, "TEXT.RSC").ok()) {
@@ -239,7 +258,21 @@ impl OnlineWorld {
         let rsc = dir.rsc.and_then(|b| dfo_assets::text_rsc::TextRsc::load(b, true).ok());
         let eye = self.world.view().pose.eye;
         let res_id = met.resident.as_ref().and_then(|r| r["id"].as_str()).map(str::to_string);
-        let (town_name, directory, facts) = dir.town.clone().unwrap_or_default();
+        let (town_name, directory, mut facts) = dir.town.clone().unwrap_or_default();
+        if let Some(a) = arena2.as_ref() {
+            let t = dir.trace.get_or_insert_with(|| crate::world::tamriel_trace::TamrielTrace::load(a).ok());
+            if let Some((px, py)) = place.as_ref().and_then(Place::pixel) {
+                facts.bank = bank_here(t.as_ref(), px, py, facts.bank);
+            }
+            let m = dir.rumours.get_or_insert_with(|| crate::panels::rumour_open::TownRumours::load(a).ok());
+            if let Some(m) = m.as_mut() {
+                m.step((self.world.sky_clock().0 / 86_400_000.0).floor() as i64);
+            }
+        }
+        let news = match dir.rumours.as_ref().and_then(Option::as_ref) {
+            Some(m) if dir.town.is_some() => m.talk(facts.region),
+            _ => Vec::new(),
+        };
         let Some(p) = self.world.player_mut() else { return intents };
         let skill = |n: &str| p.skills.iter().find(|s| s.name == n).map_or(0.0, |s| f64::from(s.value));
         let ctx = TalkCtx {
@@ -259,9 +292,20 @@ impl OnlineWorld {
             region_name: facts.region_name,
             region: facts.region,
             name_bank: facts.bank,
-            npc_race: met.resident.as_ref().and_then(|r| r["race"].as_str()).unwrap_or_default().to_string(),
+            // talkMacros.js oath: the person's race, else raceOfCurrentRegion
+            npc_race: met
+                .resident
+                .as_ref()
+                .and_then(|r| r["race"].as_str())
+                .filter(|r| !r.is_empty())
+                .map_or_else(|| race_of_bank(facts.bank).to_string(), str::to_string),
             orgs: facts.orgs,
+            // shortcut: the town's questor pool (npcSession.js buildQuestorPool) is built by the interior host's work
+            // pool, which is not on this branch; hand its questors in here once both stand on one branch.
             work_available: false,
+            questors: Vec::new(),
+            questor: 0,
+            news,
         };
         let seed = self.born.elapsed().as_nanos() as u64;
         let out = host.step(intents, tt, p.talk.as_mut(), &ctx, rsc.as_ref(), seed);
@@ -294,5 +338,24 @@ impl OnlineWorld {
     pub fn resident_regard(&self, res: &Value) -> Option<f64> {
         let save = self.driver.entity.as_ref()?;
         regard_of(save, res["id"].as_str()?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bank_and_race_past_the_bay() {
+        assert_eq!((race_of_bank(2), race_of_bank(7), race_of_bank(-1)), ("Nord", "Imperial", "Breton"));
+        assert_eq!(bank_here(None, 1600, -300, 0), 0);
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(t) = crate::world::tamriel_trace::TamrielTrace::load(&a).map_err(|e| eprintln!("trace: {e}, skipped"))
+        else {
+            return;
+        };
+        // Skyrim's people are Nords; a Bay pixel keeps its region's bank
+        assert_eq!(bank_here(Some(&t), 1600, -300, 0), 2);
+        assert_eq!(bank_here(Some(&t), 207, 213, 1), 1);
     }
 }

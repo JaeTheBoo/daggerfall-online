@@ -33,7 +33,11 @@ impl QuestTopics<'_> {
                 .filter(|i| [qt::QUEST_LOCATION, qt::QUEST_PERSON, qt::QUEST_ITEM].contains(&i.question_type))
                 .collect()
         };
-        [quest_rows(&self.tree.list_tell_me_about), flat_topics(&self.tree.list_person), flat_topics(&self.tree.list_thing)]
+        [
+            quest_rows(&self.tree.list_tell_me_about),
+            flat_topics(&self.tree.list_person),
+            flat_topics(&self.tree.list_thing),
+        ]
     }
 
     /// answerPipeline.js `getNPCKnowledgeAboutItem`'s tree arms: Some(false) out of the region, Some(true) in the
