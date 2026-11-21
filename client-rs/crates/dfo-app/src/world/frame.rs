@@ -180,6 +180,10 @@ pub struct WorldFrame {
     foe_marks: usize,
     /// The player's telegraph contrast (systems/uiPrefs.js `telegraphContrast`): the bolder foe marks.
     pub telegraph_contrast: bool,
+    /// The party ping's routes this frame (partyPingDraw.js): each ribbon's triangles, colour and alpha.
+    pub ping_ribbons: Vec<dfo_render::ping_route::Ribbon>,
+    ping_route: Option<dfo_render::ping_route::PingRoutePass>,
+    ping_routes: usize,
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
@@ -226,6 +230,9 @@ impl WorldFrame {
             foe_telegraph: None,
             foe_marks: 0,
             telegraph_contrast: false,
+            ping_ribbons: Vec::new(),
+            ping_route: None,
+            ping_routes: 0,
             deep: None,
             sea: None,
             sections: Default::default(),
@@ -455,6 +462,15 @@ impl WorldFrame {
             // shortcut: no snow rise reaches the frame (render/snowfallGlsl.js snowSurfaceRise); a dungeon has none
             pass.set(&gpu.device, &marks, self.telegraph_contrast, 0.0)
         };
+        self.ping_routes = if self.ping_ribbons.is_empty() {
+            0
+        } else {
+            let fmt = self.format;
+            let pass = self
+                .ping_route
+                .get_or_insert_with(|| dfo_render::ping_route::PingRoutePass::new(&gpu.device, fmt, frame_layout));
+            pass.set(&gpu.device, &self.ping_ribbons)
+        };
         // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
@@ -462,7 +478,7 @@ impl WorldFrame {
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
-        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks
+        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks + self.ping_routes
     }
 
     /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
@@ -623,6 +639,10 @@ impl WorldPasses for WorldFrame {
                 // a foe's blow lies on its ground beside them (foeTelegraph.js)
                 if let Some(t) = self.foe_telegraph.as_ref().filter(|_| self.foe_marks > 0) {
                     t.draw(pass);
+                }
+                // the party ping's route over the floors, after the opaque world (partyPingDraw.js)
+                if let Some(r) = self.ping_route.as_ref().filter(|_| self.ping_routes > 0) {
+                    r.draw(pass);
                 }
                 if self.elite_on {
                     self.elite.draw_under(pass);
