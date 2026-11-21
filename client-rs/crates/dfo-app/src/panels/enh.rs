@@ -1003,6 +1003,18 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let k = port_switch(&key).expect("matched");
             return Ok(Out::Pref(k, (at == 1).to_string()));
         }
+        MenuRequest::SetSegment { key, at } if port_row(&key).is_some() => {
+            let row = port_row(&key).expect("matched");
+            return Ok(port_row_press(&row, Some(at), 0, store).unwrap_or(Out::None));
+        }
+        MenuRequest::Step { key, delta } if port_row(&key).is_some() => {
+            let row = port_row(&key).expect("matched");
+            return Ok(port_row_press(&row, None, delta, store).unwrap_or(Out::None));
+        }
+        MenuRequest::RowAct(ref k) if port_row(k).is_some() => {
+            let row = port_row(k).expect("matched");
+            return Ok(port_row_press(&row, None, 0, store).unwrap_or(Out::None));
+        }
         MenuRequest::SetSegment { key, at } => return Ok(segment_pref(&key, at, store).map_or(Out::None, pref)),
         MenuRequest::Step { key, delta } => {
             let next = law(&key).and_then(|l| Some((l.key.as_str(), step_value(l, store.raw(l), delta, false)?)));
@@ -1598,6 +1610,162 @@ fn port_switch(item: &str) -> Option<&'static str> {
     PORT_SWITCHES.iter().find(|(i, _)| *i == item).map(|(_, k)| *k)
 }
 
+/// enhancedMenu.js's other port rows: a choice among values (a bar up to four, else stepped through), a number
+/// stepped in its range, or a press. Each is kept in the player's own store.
+enum PortRow {
+    Choice { key: &'static str, default: &'static str, choices: &'static [(&'static str, &'static str)] },
+    Number { key: &'static str, default: f64, min: f64, max: f64, step: f64, pct: bool },
+    /// A press that sets `key` to `value` (Reset UI clears the layout).
+    Act { label: &'static str, key: &'static str, value: &'static str },
+}
+
+const TOUCH_ACTIONS: [(&str, &str); 20] = [
+    ("none", "None"),
+    ("Jump", "Jump"),
+    ("ReadyWeapon", "Ready or sheathe weapon"),
+    ("Attack", "Attack"),
+    ("Interact", "Interact (the use key)"),
+    ("CastSpell", "Spellbook"),
+    ("RecastSpell", "Ready the last spell"),
+    ("UseMagicItem", "Use magic item"),
+    ("Crouch", "Crouch and sneak"),
+    ("Run", "Run"),
+    ("AutoRun", "Auto run"),
+    ("SwitchHand", "Switch hand"),
+    ("Rest", "Rest"),
+    ("Inventory", "Inventory"),
+    ("CharacterSheet", "Character sheet"),
+    ("AutoMap", "Map"),
+    ("TravelMap", "Travel map"),
+    ("LogBook", "Journal"),
+    ("Transport", "Transport"),
+    ("WeaponTechnique", "Weapon technique (hold to aim)"),
+];
+
+fn port_row(item: &str) -> Option<PortRow> {
+    use PortRow::*;
+    let vol = |key| Number { key, default: 1.0, min: 0.0, max: 1.0, step: 0.05, pct: true };
+    let sens = |key| Number { key, default: 1.0, min: 0.25, max: 4.0, step: 0.25, pct: false };
+    Some(match item {
+        "port:hudScale" => Number { key: "Prefs/hudScale", default: 1.0, min: 0.5, max: 2.0, step: 0.05, pct: false },
+        "port:mapScale" => Choice {
+            key: "Prefs/mapScale",
+            default: "auto",
+            choices: &[
+                ("auto", "Auto"),
+                ("0.75", "0.75\u{d7}"),
+                ("1", "1.00\u{d7}"),
+                ("1.25", "1.25\u{d7}"),
+                ("1.5", "1.50\u{d7}"),
+                ("1.75", "1.75\u{d7}"),
+                ("2", "2.00\u{d7}"),
+            ],
+        },
+        "port:monsterVolume" => vol("Prefs/monsterVolume"),
+        "port:companionVolume" => vol("Prefs/companionVolume"),
+        "port:horseVolume" => vol("Prefs/horseVolume"),
+        "port:animalVolume" => vol("Prefs/animalVolume"),
+        "port:touchLookSensitivity" => sens("Prefs/touchLookSensitivity"),
+        "port:touchGyroSensitivity" => sens("Prefs/touchGyroSensitivity"),
+        "port:touchStickAnchor" => Choice {
+            key: "Prefs/touchStickAnchor",
+            default: "float",
+            choices: &[("float", "Floating"), ("fixed", "Fixed")],
+        },
+        "port:foeBarStyle" => {
+            Choice { key: "Prefs/foeBarStyle", default: "bar", choices: &[("bar", "Bar"), ("blade", "Blade")] }
+        }
+        "port:hudLock" => {
+            Choice { key: "Prefs/hudLocked", default: "true", choices: &[("false", "Off"), ("true", "On")] }
+        }
+        "port:hudBars" => {
+            Choice { key: "Prefs/hudBarsSplit", default: "false", choices: &[("false", "Off"), ("true", "On")] }
+        }
+        "port:hudReset" => Act { label: "Reset", key: "Prefs/hudLayout", value: "" },
+        "port:graphicsBackend" => Choice {
+            key: "Prefs/graphicsBackend",
+            default: "default",
+            choices: &[("default", "Direct3D 11"), ("vulkan", "Vulkan")],
+        },
+        "port:dangerPalette" => Choice {
+            key: "Prefs/dangerPalette",
+            default: "standard",
+            choices: &[("standard", "Standard"), ("contrast", "High contrast"), ("deutan", "Deutan-Protan"), ("tritan", "Tritan")],
+        },
+        "port:telegraphFill" => Choice {
+            key: "Prefs/telegraphFill",
+            default: "1",
+            choices: &[("1", "100%"), ("0.85", "85%"), ("0.7", "70%"), ("0.5", "50%")],
+        },
+        "port:peerSpellShake" => Choice {
+            key: "Prefs/peerSpellShake",
+            default: "1",
+            choices: &[("1", "Full"), ("0.5", "Half"), ("0", "Off")],
+        },
+        "port:techniqueMotion" => Choice {
+            key: "Prefs/techniqueMotion",
+            default: "1",
+            choices: &[("1", "Full"), ("0.75", "75%"), ("0.5", "Half"), ("0.25", "Low"), ("0", "Off")],
+        },
+        "port:touchButton1" => Choice { key: "Prefs/touchButton1", default: "Jump", choices: &TOUCH_ACTIONS },
+        "port:touchButton2" => Choice { key: "Prefs/touchButton2", default: "ReadyWeapon", choices: &TOUCH_ACTIONS },
+        "port:touchButton3" => Choice { key: "Prefs/touchButton3", default: "Interact", choices: &TOUCH_ACTIONS },
+        _ => return None,
+    })
+}
+
+/// Where a choice row stands: the stored value's place, the default's for anything else.
+fn choice_at(key: &str, default: &str, choices: &[(&str, &str)], store: &Store) -> usize {
+    let now = store.get(key, default);
+    // a number kept as `0.50` is the `0.5` choice
+    let same = |a: &str, b: &str| a == b || matches!((a.parse::<f64>(), b.parse::<f64>()), (Ok(x), Ok(y)) if x == y);
+    let place = |v: &str| choices.iter().position(|c| same(c.0, v));
+    place(now).or_else(|| place(default)).unwrap_or(0)
+}
+
+fn number_now(default: f64, min: f64, max: f64, key: &str, store: &Store) -> f64 {
+    store.get(key, "").parse::<f64>().ok().filter(|n| n.is_finite()).unwrap_or(default).clamp(min, max)
+}
+
+/// A port row's control as it stands.
+fn port_row_value(r: &PortRow, store: &Store) -> RowValue {
+    match r {
+        PortRow::Choice { key, default, choices } => {
+            let at = choice_at(key, default, choices, store);
+            if choices.len() <= 4 {
+                RowValue::Bar { labels: choices.iter().map(|c| c.1.to_string()).collect(), at }
+            } else {
+                RowValue::Step(choices[at].1.to_string())
+            }
+        }
+        PortRow::Number { key, default, min, max, pct, .. } => {
+            let n = number_now(*default, *min, *max, key, store);
+            RowValue::Step(if *pct { format!("{}%", (n * 100.0).round()) } else { format!("{n:.2}\u{d7}") })
+        }
+        PortRow::Act { label, .. } => RowValue::Action((*label).into()),
+    }
+}
+
+/// A press on a port row: a bar's segment, a step either way, or its act. The store write, if it moves.
+fn port_row_press(r: &PortRow, segment: Option<usize>, delta: i32, store: &Store) -> Option<Out> {
+    match r {
+        PortRow::Choice { key, default, choices } => {
+            let now = choice_at(key, default, choices, store);
+            let to = match segment {
+                Some(at) => at,
+                None => (now as i64 + i64::from(delta.signum())).clamp(0, choices.len() as i64 - 1) as usize,
+            };
+            (to != now && to < choices.len()).then(|| Out::Pref(key, choices[to].0.into()))
+        }
+        PortRow::Number { key, default, min, max, step, .. } => {
+            let now = number_now(*default, *min, *max, key, store);
+            let next = ((now + f64::from(delta) * step).clamp(*min, *max) * 100.0).round() / 100.0;
+            (next != now).then(|| Out::Pref(key, next.to_string()))
+        }
+        PortRow::Act { key, value, .. } => Some(Out::Pref(key, (*value).into())),
+    }
+}
+
 const ALL_OFF: &str = "Turn Everything Off";
 /// FEATURES_RESTORE_PREF: what All off turned off, by row, for Restore.
 const RESTORE_KEEP: &str = "UI/FeaturesRestore";
@@ -1705,6 +1873,7 @@ fn setting_row(item: &str, store: &Store) -> Option<SettingRow> {
             let on = port.is_some_and(|k| store.get(k, "false") == "true");
             (RowValue::Bar { labels: vec!["Off".into(), "On".into()], at: usize::from(on) }, false)
         }
+        (None, "open") if port_row(item).is_some() => (port_row_value(&port_row(item).expect("matched"), store), false),
         (None, "number") => (RowValue::Step(format_value(l, raw)), false),
         (None, "colour" | "text") => (RowValue::Value(format_value(l, raw)), false),
         (None, "open") => (RowValue::Action("Open".into()), false),
@@ -2704,6 +2873,24 @@ mod tests {
         ctl.act(Q::Defaults, &saved);
         ctl.act(Q::Answer(Answer::Yes), &saved);
         assert_eq!(ctl.st.b, saved.reset_defaults());
+    }
+
+    #[test]
+    fn the_other_port_rows_are_choices_numbers_and_presses_kept_in_the_store() {
+        let mut store = Store::default();
+        use super::{port_row, port_row_press, port_row_value, setting_row};
+        let v = |item: &str, store: &Store| port_row_value(&port_row(item).unwrap(), store);
+        assert_eq!(v("port:hudScale", &store), RowValue::Step("1.00\u{d7}".into()));
+        let up = port_row_press(&port_row("port:monsterVolume").unwrap(), None, -1, &store);
+        assert!(matches!(up, Some(Out::Pref("Prefs/monsterVolume", ref n)) if n == "0.95"));
+        assert!(port_row_press(&port_row("port:animalVolume").unwrap(), None, 1, &store).is_none(), "held at the top");
+        assert_eq!(v("port:foeBarStyle", &store), RowValue::Bar { labels: vec!["Bar".into(), "Blade".into()], at: 0 });
+        let blade = port_row_press(&port_row("port:foeBarStyle").unwrap(), Some(1), 0, &store);
+        assert!(matches!(blade, Some(Out::Pref("Prefs/foeBarStyle", ref b)) if b == "blade"));
+        assert_eq!(v("port:touchButton1", &store), RowValue::Step("Jump".into()));
+        store.set("Prefs/telegraphFill", "0.50".into());
+        assert_eq!(v("port:telegraphFill", &store), RowValue::Bar { labels: vec!["100%".into(), "85%".into(), "70%".into(), "50%".into()], at: 3 });
+        assert!(matches!(setting_row("port:hudReset", &store).unwrap().value, RowValue::Action(_)));
     }
 
     #[test]
