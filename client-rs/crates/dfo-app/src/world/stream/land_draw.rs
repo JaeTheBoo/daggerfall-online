@@ -238,13 +238,14 @@ impl LandDraw {
         let mut near = vec![Vec::new(); JUNGLE_SPECIES.len() + PAIR_HALVES];
         let mut far = Vec::new();
         for h in held {
-            for r in h.trees.chunks_exact(JUNGLE_TREE_FLOATS) {
+            let rows: Vec<&[f32]> = h.trees.chunks_exact(JUNGLE_TREE_FLOATS).collect();
+            for (i, r) in rows.iter().enumerate() {
                 let s = (r[5] as usize).min(JUNGLE_SPECIES.len() - 1);
                 let p = [0, 1, 2].map(|i| (f64::from(r[i]) + h.t[i]) as f32);
                 let d = (f64::from(p[0]) - eye[0]).hypot(f64::from(p[2]) - eye[2]);
-                // standRoadside: near the eye a pair's tree is its half of the owner's file, at the pair's height
-                let half =
-                    (r[6] >= 0.0).then_some(r[6] as usize).filter(|&k| self.halves.get(k).is_some_and(Option::is_some));
+                // standRoadside: near the eye a pair's tree is its half of the owner's file, at the pair's height,
+                // only while the pair is whole: both halves and both trees' species' far pictures to hand over to
+                let half = (r[6] >= 0.0).then_some(r[6] as usize).filter(|&k| self.pair_whole(&rows, i, k));
                 if door && d < LPT_NEAR_M.min(reach) {
                     match half {
                         Some(k) => {
@@ -259,6 +260,23 @@ impl LandDraw {
             }
         }
         (near, far)
+    }
+
+    /// standRoadside's `whole`: the pair of row `i` (half `k`; its other tree the row beside it, side 0 then 1) has both
+    /// its halves and both its trees' species' far pictures.
+    fn pair_whole(&self, rows: &[&[f32]], i: usize, k: usize) -> bool {
+        let other = if k % 2 == 0 { i.checked_add(1) } else { i.checked_sub(1) };
+        let Some(o) = other.and_then(|o| rows.get(o)).filter(|o| o[6] >= 0.0 && o[6] as usize == k ^ 1) else {
+            return false;
+        };
+        let pics = match &self.door {
+            Some(Some(d)) => d.as_slice(),
+            _ => &[],
+        };
+        [(k, rows[i][5]), (k ^ 1, o[5])].iter().all(|&(h, s)| {
+            self.halves.get(h).is_some_and(Option::is_some)
+                && pics.get(s as usize).is_some_and(|(_, t)| !t.rgba.is_empty())
+        })
     }
 
     /// The wind's lean on the baked meshes (or the still meshes back once the wind drops). True when they moved.
@@ -679,8 +697,8 @@ mod tests {
 
     #[test]
     fn a_pairs_tree_is_its_half_near_and_its_species_far() {
-        // the fig pair's second tree (kind 1, side 1: half 3), the fig, at the pair's height 2
-        let rows = [10.0f32, 0.0, 10.0, 0.0, 1.0, 2.0, 3.0, 2.0, 900.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 2.0];
+        // the fig pair (kind 1: halves 2 and 3), the fig, at the pair's height 2: its second tree near, its first far
+        let rows = [900.0f32, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 10.0, 0.0, 10.0, 0.0, 1.0, 2.0, 3.0, 2.0];
         let held = [HeldSets { props: &[], graht: &[], trees: &rows, t: [0.0; 3] }];
         let mut d = LandDraw::default();
         assert!(d.look(&held, [0.0, 2.0, 0.0]));
@@ -691,5 +709,17 @@ mod tests {
         let half = d.halves[3].as_ref().unwrap();
         assert_eq!(m.positions.len(), half.positions.len(), "the half, not the species' mesh");
         assert!((m.positions[1] - (half.positions[1] + 2.0)).abs() < 1e-4, "stood at the pair's height");
+    }
+
+    #[test]
+    fn a_tree_whose_pair_is_not_whole_stands_as_its_species() {
+        // half 3 with no half 2 beside it: standRoadside's `whole` fails, the tree is the fig's own mesh
+        let rows = [10.0f32, 0.0, 10.0, 0.0, 1.0, 2.0, 3.0, 2.0];
+        let held = [HeldSets { props: &[], graht: &[], trees: &rows, t: [0.0; 3] }];
+        let mut d = LandDraw::default();
+        assert!(d.look(&held, [0.0, 2.0, 0.0]));
+        let m = d.meshes().next().expect("the near tree's mesh");
+        let half = d.halves[3].as_ref().unwrap();
+        assert_ne!(m.positions.len(), half.positions.len(), "the species' mesh, not the half");
     }
 }
