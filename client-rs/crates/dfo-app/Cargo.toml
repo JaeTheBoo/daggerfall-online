@@ -59,6 +59,8 @@ dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
+# pkg-dungeon: the served swing's damage-frame pass (served_swings)
+dfo-rulesm = { path = "../dfo-rulesm" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)

@@ -92,6 +92,8 @@ pub struct GsDisplay {
     pub last: GsOut,
     /// The hit sounds' roll.
     seed: u32,
+    /// The damage frame's pass (dfo_rulesm served_swings): which reached foes wait for the server's verdict.
+    pub served: dfo_rulesm::served_swings::ServedSwings,
     /// The local player's weapon machine.
     machine: dfo_combat::swing::WeaponMachine,
 }
@@ -106,6 +108,7 @@ impl Default for GsDisplay {
             text: Default::default(),
             last: Default::default(),
             seed: 0,
+            served: Default::default(),
             machine: dfo_combat::swing::WeaponMachine::new(false, false),
         }
     }
@@ -243,9 +246,26 @@ impl GsDisplay {
     /// looking `fwd` is kept for its verdict and its `hit` queued (gsLedHost.js `struck`), with the strike as its way.
     /// Answers how many.
     pub fn press(&mut self, now: f64, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3], way: Option<&str>) -> usize {
+        use dfo_rulesm::served_swings::ReachedFoe;
         let keys = self.swings.reached(pool, eye, fwd);
+        // gsBlowHost.js servedSwings at the damage frame: each reached foe the held door holds is the server's
+        let reached: Vec<ReachedFoe> = keys
+            .iter()
+            .map(|k| ReachedFoe {
+                id: *k,
+                led_held: self.swings.of(*k).is_some(),
+                own_from: true,
+                room_foe: false,
+                enc_id: None,
+                gs: self.swings.of(*k).map(|i| i as f64),
+                sur_i: None,
+                index: -1.0,
+            })
+            .collect();
         let hand = blow::SwingHand { way: way.map(str::to_owned), ..blow::SwingHand::default() };
-        keys.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, hand.clone())).count()
+        let led: Vec<u64> =
+            self.served.swing(&reached, false, now).into_iter().filter(|r| r.led).map(|r| r.foe).collect();
+        led.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, hand.clone())).count()
     }
 
     /// The local player's weapon machine (src/characters/weaponStates.js machineAttack, machineStep): a press starts a
