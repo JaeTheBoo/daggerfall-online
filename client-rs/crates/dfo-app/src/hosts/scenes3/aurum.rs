@@ -30,21 +30,61 @@ use crate::hosts::dungeon::site::DungeonData;
 /// roomBaseRoll.js RANDOM_TREASURE_MARKER_RECORD: an editor marker's record for a random treasure pile.
 const RANDOM_TREASURE_MARKER: u32 = 19;
 
-/// The dungeon's own collider as the coffer's foot reads it (src/player/collider.js over dungeon/collider_of).
-// shortcut: collider_of keeps every mesh in one kind, so no door or mover box is listed and every hit is the
-// dungeon's; split the buckets when the client keeps the doors apart.
-pub struct DungeonRays<'a>(pub &'a Collider);
+/// The dungeon's collider as the coffer's foot reads it (src/player/collider.js over dungeon/collider_of): the
+/// level's action doors (`Loaded::door_meshes`) kept apart from its own mesh, as their own buckets are in the JS.
+pub struct DungeonRays {
+    all: Collider,
+    walls: Collider,
+    doors: Vec<String>,
+    boxes: Vec<Aabb>,
+}
 
-impl AurumCollider for DungeonRays<'_> {
+impl DungeonRays {
+    pub fn of(scene: &dfo_render::SceneData, door_meshes: &[usize]) -> Self {
+        let all = crate::hosts::dungeon::collider_of(scene);
+        let mut walls = Collider::new();
+        for (i, m) in scene.meshes.iter().enumerate().filter(|(i, _)| !door_meshes.contains(i)) {
+            let p: Vec<f64> = m.positions.iter().map(|&v| f64::from(v)).collect();
+            let ix: Vec<usize> = m.indices.iter().map(|&v| v as usize).collect();
+            walls.add_mesh(&format!("m{i}"), &p, &ix, &m.model.map(f64::from), None);
+        }
+        let boxes = door_meshes.iter().filter_map(|&i| scene.meshes.get(i).and_then(mesh_box)).collect();
+        let doors = door_meshes.iter().map(|&i| crate::hosts::interior::swing::key_of(i)).collect();
+        DungeonRays { all, walls, doors, boxes }
+    }
+
+    /// Every mesh, the doors with the rest (the piles' floors).
+    pub fn collider(&self) -> &Collider {
+        &self.all
+    }
+}
+
+/// A mesh's box in the scene: its points under its model (column-major).
+fn mesh_box(m: &dfo_render::MeshData) -> Option<Aabb> {
+    let t = m.model.map(f64::from);
+    let pts = m.positions.chunks_exact(3).map(|p| {
+        let [x, y, z] = [p[0], p[1], p[2]].map(f64::from);
+        [0, 1, 2].map(|k| t[k] * x + t[4 + k] * y + t[8 + k] * z + t[12 + k])
+    });
+    pts.fold(None, |b: Option<Aabb>, p| {
+        Some(match b {
+            None => Aabb { min: p, max: p },
+            Some(b) => Aabb { min: [0, 1, 2].map(|k| b.min[k].min(p[k])), max: [0, 1, 2].map(|k| b.max[k].max(p[k])) },
+        })
+    })
+}
+
+impl AurumCollider for DungeonRays {
     fn other_boxes(&mut self) -> Vec<Aabb> {
-        Vec::new()
+        self.boxes.clone()
     }
     fn raycast_hit(&mut self, from: [f64; 3], dir: [f64; 3], max: f64) -> Option<(String, f64)> {
-        let d = self.0.raycast(from, dir, max, false);
-        d.is_finite().then(|| ("dungeon".to_owned(), d))
+        let h = self.all.raycast_hit(from, dir, max, false);
+        let door = h.bucket.is_some_and(|b| self.doors.iter().any(|k| k == self.all.key(b)));
+        h.dist.is_finite().then(|| (if door { "door" } else { "dungeon" }.to_owned(), h.dist))
     }
     fn raycast_mesh(&mut self, from: [f64; 3], dir: [f64; 3], max: f64) -> f64 {
-        self.0.raycast(from, dir, max, false)
+        self.walls.raycast(from, dir, max, false)
     }
 }
 
@@ -257,6 +297,7 @@ impl super::Scenes3Hosts {
         &mut self,
         site: Option<&DungeonData>,
         scene: &dfo_render::SceneData,
+        door_meshes: &[usize],
         arena2: Option<&Path>,
         account: Option<&str>,
         note: Option<&str>,
@@ -267,14 +308,14 @@ impl super::Scenes3Hosts {
             self.aurum.leave();
             return false;
         };
-        let collider = crate::hosts::dungeon::collider_of(scene);
-        let Some(piles) = piles_of(d, a2, &collider) else {
+        let mut rays = DungeonRays::of(scene, door_meshes);
+        let Some(piles) = piles_of(d, a2, rays.collider()) else {
             self.aurum.leave();
             return false;
         };
         let id = dfo_scenerules::scenes::top::aurum_cache_host::aurum_cache_place_of(Some(&d.loc), false);
         let kept = AurumHost::kept(note, acct, aurum_week(now_ms));
-        self.aurum.stand(id, &piles, &mut DungeonRays(&collider), &kept, true, out)
+        self.aurum.stand(id, &piles, &mut rays, &kept, true, out)
     }
 }
 
@@ -288,6 +329,25 @@ mod tests {
     use super::*;
     use dfo_scenerules::scenes::top::aurum_cache_host::{Aabb, AURUM_CACHE_KEY};
     use serde_json::json;
+
+    #[test]
+    fn a_door_is_its_own_bucket_and_box_never_the_dungeons_mesh() {
+        let quad = |x: f32| dfo_render::MeshData {
+            positions: vec![x, 0.0, -1.0, x, 0.0, 1.0, x, 2.0, 1.0, x, 2.0, -1.0],
+            normals: [1.0, 0.0, 0.0].repeat(4),
+            uvs: vec![0.0; 8],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            draws: Vec::new(),
+            model: dfo_motor::movers::IDENTITY,
+        };
+        let scene = dfo_render::SceneData { meshes: vec![quad(1.0), quad(3.0)], ..Default::default() };
+        let mut r = DungeonRays::of(&scene, &[0]);
+        assert_eq!(r.other_boxes(), vec![Aabb { min: [1.0, 0.0, -1.0], max: [1.0, 2.0, 1.0] }]);
+        let east = [1.0, 0.0, 0.0];
+        assert_eq!(r.raycast_hit([0.0, 1.0, 0.0], east, 10.0), Some(("door".to_owned(), 1.0)));
+        assert_eq!(r.raycast_hit([2.0, 1.0, 0.0], east, 10.0), Some(("dungeon".to_owned(), 1.0)));
+        assert_eq!(r.raycast_mesh([0.0, 1.0, 0.0], east, 10.0), 3.0, "the door is not the dungeon's mesh");
+    }
 
     struct Open;
     impl AurumCollider for Open {

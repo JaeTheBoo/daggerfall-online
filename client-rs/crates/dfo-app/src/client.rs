@@ -371,7 +371,8 @@ impl Client {
         let site = self.dungeon.site.as_ref();
         let now =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
-        self.scenes3.stand_aurum(site, &self.scene, self.arena2.as_deref(), me.as_deref(), note, now, &mut said);
+        let (a2, doors) = (self.arena2.as_deref(), &loaded.door_meshes);
+        self.scenes3.stand_aurum(site, &self.scene, doors, a2, me.as_deref(), note, now, &mut said);
         if let Some(h) = &mut self.hud {
             said.says.iter().for_each(|t| h.text.say(t));
         }
