@@ -25,6 +25,7 @@ pub mod doors;
 pub mod ground_frame;
 pub mod npc_marks;
 pub mod people;
+pub mod tables; // pkg-screens
 
 /// buildingType Palace (BUILDING_TYPES.Palace).
 const PALACE: f64 = dfo_sysa::building_locks::types::PALACE;
@@ -161,6 +162,9 @@ pub struct InteriorHosts {
     /// Online, a hall's or temple's bookshelf holds its chapter's roll; a press on one this tick, by its faction.
     pub rolls_here: bool,
     roll_pressed: Option<f64>,
+    /// A tavern room's card tables, and a press on one this tick (worldModes.js sitAtCardTable).
+    pub tables: Vec<tables::RoomTable>,
+    table_pressed: Option<usize>,
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
@@ -221,6 +225,29 @@ impl InteriorHosts {
 
     /// The client has loaded `shown` (None: the demo stands in for a place that would not load): a step into it puts
     /// its landing on `loaded`'s entry, which the client then hands the source.
+    /// The room about to be shown, before its scene is uploaded: a tavern's card tables stood in it.
+    pub fn stand_tables(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
+        self.tables.clear();
+        let Some(Step { to, how: Way::Room { building: Some(b), .. }, .. }) = self.pending.as_ref() else { return };
+        let (Some(a), Place::Interior { block, record }) = (self.arena2.as_deref(), to) else { return };
+        if shown != Some(to) || b.building_type != tables::TAVERN {
+            return;
+        }
+        if let Ok(room) = doors::room_of(a, block, *record) {
+            self.tables = tables::stand_tables(&room, loaded);
+        }
+    }
+
+    /// The room's building's quality (a tavern's stakes), 10 where none is known.
+    pub fn quality(&self) -> f64 {
+        self.building.as_ref().map_or(10.0, |b| b.quality)
+    }
+
+    /// A press on a card table this tick, taken.
+    pub fn take_table(&mut self) -> Option<usize> {
+        self.table_pressed.take()
+    }
+
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
@@ -353,6 +380,18 @@ impl InteriorHosts {
                 intents.remove(at);
                 return intents;
             }
+        }
+        // worldModes.js shelvesAct's card table arm: a press on one seats the player (the client's card host)
+        let presses: Vec<Door> = self.tables.iter().map(|t| t.press).collect();
+        if let Some((i, t)) =
+            doors::pick(eye, dir, &presses).filter(|(_, t)| !is_bash && door.is_none_or(|(_, d)| *t < d))
+        {
+            match t > doors::DOOR_REACH {
+                true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                false => self.table_pressed = Some(i),
+            }
+            intents.remove(at);
+            return intents;
         }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
