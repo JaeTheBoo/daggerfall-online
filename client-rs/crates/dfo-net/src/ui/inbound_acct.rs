@@ -466,6 +466,8 @@ fn sky_ids(args: &[String]) -> Vec<String> {
 /// One piece a Reforge page lists (src/ui/reforgeWindow.js `mountReforgeWindow`'s rows), as reforge.js's law reads it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ForgeRow {
+    /// The piece's id (`it.uid`), which a realm act names (craftAsk.js `pressed`).
+    pub uid: String,
     /// `nameOf(it)` (itemLongName) and `tierLabel(it)`.
     pub name: String,
     pub tier: String,
@@ -490,6 +492,8 @@ pub struct ForgeRow {
     pub gems: Vec<GemSet>,
     pub empty: usize,
     pub choices: Vec<(String, Option<&'static str>)>,
+    /// Each choice's gem id (`gemsHeld`), as `gemSet`'s `g` names it.
+    pub choice_ids: Vec<String>,
 }
 
 /// A set gem on renderSockets' card.
@@ -498,6 +502,7 @@ pub struct GemSet {
     /// The socket's index (`at`), the gem's name (`GEM_NAMES`) and `${name}: ${affixLabel(gemLine(it, gem))}`.
     pub at: usize,
     pub gem: String,
+    pub id: String,
     pub line: String,
     pub extract: f64,
     pub extract_why: Option<&'static str>,
@@ -520,6 +525,9 @@ pub struct CodexRow {
 /// renderImprint's row: a Rare, its `imprintLine`, and its choices (`imprintChoices`) with `imprintRefusal`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ImprintRow {
+    pub uid: String,
+    /// Each choice's Legendary id (`imprint`'s `x`).
+    pub choice_ids: Vec<String>,
     pub name: String,
     pub tier: String,
     pub now: String,
@@ -557,7 +565,16 @@ pub struct ReforgeModel {
     pub scry: Vec<ScryRow>,
     /// LOOT18 `everyMagic(rows)`: the Magic pieces Salvage may break now and their shards, two at the least.
     pub every_magic: Option<(usize, f64)>,
+    /// Those Magic pieces' ids, for the salvage act.
+    pub magic_uids: Vec<String>,
 }
+
+/// `SERVICE_PIECES_MOST` (src/net/realm/actKinds.js): the most pieces one salvage act names.
+const SERVICE_PIECES_MOST: usize = 16;
+
+/// The Reforge's realm acts, each a gold act (actKinds.js `craft` is `money`): doAct gives each its own id `i`.
+pub const CRAFT_GOLD_KINDS: [&str; 9] =
+    ["reforge", "hone", "imbue", "curseLift", "salvage", "gemSet", "gemUnset", "gemExtract", "imprint"];
 
 fn forge_gen() -> &'static dfo_loot::generate::Gen {
     static GEN: std::sync::OnceLock<dfo_loot::generate::Gen> = std::sync::OnceLock::new();
@@ -592,6 +609,7 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
     };
     let pair = |p: dfo_rulesd::systems::reforge::Price| (p.shards, p.gold);
     let row = |it: &dfo_items::Item| ForgeRow {
+        uid: uid_of(it),
         name: rules.item_long_name(it, Default::default()),
         tier: ladder.tier_label(it),
         identified: dfo_items::inventory::item_is_identified(it),
@@ -680,9 +698,11 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
         .map(|it| {
             let r = row(it);
             let now = ladder.imprint_line(it);
+            let recs =
+                if now.is_empty() { dfo_loot::imprint::imprint_choices_of(&ladder, it, &found) } else { Vec::new() };
+            let choice_ids = recs.iter().map(|rec| rec.id.clone()).collect();
             let choices = if now.is_empty() {
-                dfo_loot::imprint::imprint_choices_of(&ladder, it, &found)
-                    .into_iter()
+                recs.into_iter()
                     .map(|rec| {
                         let p = ladder.power_of(&rec.id);
                         let pn = p.as_ref().and_then(|p| p.get("name")).and_then(Value::as_str).unwrap_or("");
@@ -695,7 +715,7 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
             } else {
                 Vec::new()
             };
-            ImprintRow { name: r.name, tier: r.tier, now, choices }
+            ImprintRow { uid: r.uid, choice_ids, name: r.name, tier: r.tier, now, choices }
         })
         .collect();
     let scry = dfo_loot::scry::scry_families()
@@ -723,8 +743,85 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
         reforge,
         salvage,
         imbue,
+        magic_uids: magics.iter().map(|it| uid_of(it)).collect(),
         every_magic: (magics.len() >= 2)
             .then(|| (magics.len(), magics.iter().map(|it| salvage_shards(Some(it))).sum())),
+    }
+}
+
+fn uid_of(it: &dfo_items::Item) -> String {
+    it.get("uid").and_then(Value::as_str).unwrap_or_default().to_string()
+}
+
+/// A Reforge window press (`reforge`/`lift` `Press { page, at }`, its args as the panel's request words them) as the
+/// realm act craftAsk.js `craftPresses` asks through the home (actKinds.js: `reforge`/`hone` `{u, x}`, `imbue`,
+/// `curseLift` `{u}`, `gemSet` `{u, g}`, `gemUnset`/`gemExtract` `{u, x}`, `imprint` `{u, x}`, `salvage` `{u: [..]}`).
+/// `None` for a press refused here (the window says why) or one that is no realm act (Scry, a row with no press).
+pub fn reforge_act(m: &ReforgeModel, args: &[String]) -> Option<(&'static str, Value)> {
+    use serde_json::json;
+    let word = |k: &str| args.iter().find_map(|a| a.strip_prefix(k)).map(str::trim).unwrap_or("");
+    let page = word("page:");
+    let at = word("at:");
+    let num = |k: &str| -> Option<usize> {
+        let i = at.find(k)? + k.len();
+        at[i..].trim_start().split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
+    };
+    let ok = |u: &str| (!u.is_empty()).then(|| Value::String(u.to_string()));
+    if at == "EveryMagic" {
+        // salvageAsk over LOOT18 everyMagic: the Magic pieces Salvage may break now
+        // shortcut: one part of SERVICE_PIECES_MOST (salvageAsk asks the rest one after another); press again for more
+        let u: Vec<Value> = m.magic_uids.iter().filter_map(|u| ok(u)).take(SERVICE_PIECES_MOST).collect();
+        return (!u.is_empty()).then(|| ("salvage", json!({ "u": u })));
+    }
+    if let Some(row) = at.strip_prefix("Row(").and_then(|r| r.trim_end_matches(')').trim().parse::<usize>().ok()) {
+        let pick = |rows: &[ForgeRow]| rows.get(row).filter(|r| r.why.is_none()).and_then(|r| ok(&r.uid));
+        return match page {
+            "Salvage" => pick(&m.salvage).map(|u| ("salvage", json!({ "u": [u] }))),
+            "Imbue" => pick(&m.imbue).map(|u| ("imbue", json!({ "u": u }))),
+            "Lift" => pick(&m.lift).map(|u| ("curseLift", json!({ "u": u }))),
+            _ => None,
+        };
+    }
+    let (row, line) = (num("row:")?, num("line:")?);
+    // the card's line 0 is the tier
+    let l = line.checked_sub(1)?;
+    match page {
+        "Reforge" => {
+            let r = m.reforge.get(row)?;
+            let (_, re, ho) = r.lines.get(l)?;
+            // the card holds one press a line: the Reforge's where the line takes one, else the Hone's
+            let (k, why) = match (re, ho) {
+                (Some(w), _) => ("reforge", *w),
+                (None, Some(w)) => ("hone", *w),
+                _ => return None,
+            };
+            why.is_none().then_some(())?;
+            Some((k, json!({ "u": ok(&r.uid)?, "x": l })))
+        }
+        "Sockets" => {
+            let r = m.sockets.get(row)?;
+            let u = ok(&r.uid)?;
+            if let Some(g) = r.gems.get(l / 2) {
+                // Extract, then Unset (asked first), on each set gem
+                return if l % 2 == 0 {
+                    g.extract_why.is_none().then(|| ("gemExtract", json!({ "u": u, "x": g.at })))
+                } else {
+                    g.unset_why.is_none().then(|| ("gemUnset", json!({ "u": u, "x": g.at })))
+                };
+            }
+            // the empty sockets' line, then each gem held
+            let c = l.checked_sub(2 * r.gems.len() + 1)?;
+            let (_, why) = r.choices.get(c)?;
+            why.is_none().then_some(())?;
+            Some(("gemSet", json!({ "u": u, "g": r.choice_ids.get(c)? })))
+        }
+        "Imprint" => {
+            let r = m.imprint.get(row)?;
+            let (_, why) = r.choices.get(l)?;
+            why.is_none().then_some(())?;
+            Some(("imprint", json!({ "u": ok(&r.uid)?, "x": r.choice_ids.get(l)? })))
+        }
+        _ => None,
     }
 }
 
@@ -746,6 +843,7 @@ fn socket_card(
             let name = gem_name(gem).unwrap_or_else(|| gem.to_string());
             Some(GemSet {
                 at,
+                id: gem.to_string(),
                 line: format!("{name}: {}", label(gem)),
                 gem: name,
                 extract: dfo_rulesd::systems::reforge::extract_price(it, Some(at)).unwrap_or(0.0),
@@ -755,12 +853,16 @@ fn socket_card(
         })
         .collect();
     let empty = dfo_loot::rarity::mint::empty_sockets(it);
+    let held: Vec<(String, f64)> = if empty == 0 {
+        Vec::new()
+    } else {
+        dfo_rulesd::systems::reforge::gems_held(&payer.items).into_iter().filter(|(_, n)| *n > 0.0).collect()
+    };
+    let choice_ids = held.iter().map(|(g, _)| g.clone()).collect();
     let choices = if empty == 0 {
         Vec::new()
     } else {
-        dfo_rulesd::systems::reforge::gems_held(&payer.items)
-            .into_iter()
-            .filter(|(_, n)| *n > 0.0)
+        held.into_iter()
             .map(|(g, n)| {
                 let name = gem_name(&g).unwrap_or_else(|| g.clone());
                 (format!("{name} ({n}) - {}", label(&g)), forge.set_gem_refusal(it, &g, &payer.items, None))
@@ -771,9 +873,11 @@ fn socket_card(
         name: ladder.rules.item_long_name(it, Default::default()),
         tier: ladder.tier_label(it),
         identified: dfo_items::inventory::item_is_identified(it),
+        uid: uid_of(it),
         gems,
         empty,
         choices,
+        choice_ids,
         ..ForgeRow::default()
     }
 }

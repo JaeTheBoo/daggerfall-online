@@ -982,10 +982,15 @@ impl Driver {
                 (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
                 _ => return false,
             },
+            // pkg-panels-acct: the Reforge's presses as their realm acts (craftAsk.js craftPresses); a refused one stays the window's
+            ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| dfo_net::ui::inbound_acct::reforge_act(&dfo_net::ui::inbound_acct::reforge_model(e), &ask.args)) {
+                Some(ka) => ka, // pkg-panels-acct
+                None => return false, // pkg-panels-acct
+            }, // pkg-panels-acct
             _ => return false,
         };
         // doAct: a money act carries an id of its own (actIdOf, 8 random bytes in hex)
-        let a = if matches!(k, "spellBuy" | "rentRoom") {
+        let a = if matches!(k, "spellBuy" | "rentRoom") || dfo_net::ui::inbound_acct::CRAFT_GOLD_KINDS.contains(&k) {
             let mut a = a;
             a["i"] = json!(fresh(16).to_lowercase());
             a
