@@ -946,6 +946,12 @@ impl Driver {
                     world.set_door(None);
                     continue;
                 }
+                // arrestFlow.js surrenderToChallenge: "come quietly" at the watch's stop goes to court as a surrender
+                // shortcut: a guard's blow (onGuardHit's surrender box) is not seen online; upgrade when hits name a guard
+                Intent::Ui(ask) if ask.screen == crate::hosts::windows::standing::SCREEN && ask.verb == "surrender" => {
+                    self.realm_act(world, "arrest", court::arrest_args(true), now);
+                    continue;
+                }
                 // courtHeld.js runHeldCourt: an arrest (a surrender's `1`) asks the home's `arrest`
                 Intent::Ui(ask) if ask.screen == court::ARREST_SCREEN && ask.verb == "Arrest" => {
                     let voluntary = ask.args.first().is_some_and(|v| v == "1");
