@@ -422,7 +422,7 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let intents = self.input.take_tick();
-            self.source.tick(TICK, &intents);
+            self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
@@ -477,7 +477,10 @@ impl Client {
             Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
             _ => dfo_net::gs_hosts::Mode::Other,
         });
-        let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
+        self.combat.feed.fight.held = overlay;
+        self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
+        self.combat.feed.sea.flags_shown = outside;
+        let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }
@@ -491,6 +494,7 @@ impl Client {
         if let Some(h) = &mut self.hud {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
+        self.combat.staff.keep_dismissed(&mut self.screens.store);
         let (view, player) = (self.source.view(), self.source.player());
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {

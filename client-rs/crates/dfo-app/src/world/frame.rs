@@ -145,7 +145,7 @@ pub struct WorldFrame {
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
     pub sections: super::sections::Sections,
-    boats: Option<super::boats::Boats>,
+    pub(crate) boats: Option<super::boats::Boats>,
     boats_ms: Option<f64>,
     /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
     towers_shown: bool,

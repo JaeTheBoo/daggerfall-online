@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use dfo_hosts::sea::flags::FlagBoat;
 use dfo_hosts::sea::pool::{BoatId, BoatKind, BoatModels, BoatPool, Cull, MeshJob, MeshRef};
 use dfo_hosts::sea::spawn::{boat_asset_needs, default_dir, set_boat_variant, spawn_into, ModPrefabs, SpawnCtx};
 use dfo_render::movers::{MeshView, ViewOf};
@@ -51,6 +52,8 @@ pub struct Boats {
     mod_data: Option<(ModPrefabs, Bundle)>,
     staged: Vec<SeaBoat>,
     ids: Vec<BoatId>,
+    /// Each boat's FlagObject (the flags' reader), as `ids`.
+    flag_nodes: Vec<Option<dfo_scene::prefab::node::NodeId>>,
     keys: HashMap<MeshRef, u64>,
     next_key: u64,
     /// A classic model's sphere once it is up (None: ARCH3D has none).
@@ -70,11 +73,34 @@ impl Boats {
             mod_data: None,
             staged: Vec::new(),
             ids: Vec::new(),
+            flag_nodes: Vec::new(),
             keys: HashMap::new(),
             next_key: KEY_BASE,
             classic: HashMap::new(),
             drawn: 0,
         }
+    }
+
+    /// src/scenes/shipFlagHost.js's boats: each standing boat's deed uid and where her FlagObject flies (its place,
+    /// its forward), whether she stands and her fade. The flag itself is the caller's (the Fleet's ledger).
+    pub fn flag_boats(&self) -> Vec<(Option<String>, FlagBoat)> {
+        let t = &self.pool.tree;
+        (self.ids.iter().zip(&self.flag_nodes).enumerate())
+            .filter_map(|(i, (id, node))| {
+                let b = self.pool.boat(*id)?;
+                let phase = b.uid.as_deref().and_then(|u| u.parse().ok()).unwrap_or(i as f64);
+                let boat = FlagBoat {
+                    hull: usize::try_from(b.hull).unwrap_or(0),
+                    top: node.map(|n| t.position(n)),
+                    forward: node.map_or([0.0, 0.0, 1.0], |n| t.forward(n)),
+                    active: t.active_in_hierarchy(b.root),
+                    fade: b.fade,
+                    phase,
+                    flag: None,
+                };
+                Some((b.uid.clone(), boat))
+            })
+            .collect()
     }
 
     fn key(&mut self, r: &MeshRef) -> u64 {
@@ -94,6 +120,7 @@ impl Boats {
         }
         self.pool.destroy_all();
         self.ids.clear();
+        self.flag_nodes.clear();
         self.staged = boats.to_vec();
         for job in self.pool.take_jobs() {
             if let MeshJob::Destroy(r) = job {
@@ -142,6 +169,7 @@ impl Boats {
             self.pool.tree.set_position(root, b.at);
             self.pool.tree.set_rotation(root, ctx.player.1);
             self.ids.push(id);
+            self.flag_nodes.push(boat.flag_object);
         }
         // the classic models her helpers stand go up as keyed meshes now, their spheres kept for the cull
         for (id, m) in models {
