@@ -30,6 +30,8 @@ pub struct Reveal {
     since: f64,
     /// The rows that are closed action doors: the JS's door buckets (dungeonContext.js isDoorBucket).
     doors: std::collections::HashSet<String>,
+    /// The rows whose action models stand moved off their start (dungeonContext.js isMovedBucket).
+    moved: std::collections::HashSet<String>,
 }
 
 /// The rows' triangles as the reveal's collider: the nearest hit, keyed by its row.
@@ -102,6 +104,16 @@ impl Reveal {
         self.doors = meshes.iter().map(|i| format!("m{i}")).collect();
     }
 
+    /// The meshes of the action models standing off their start: any acting model whose state is not `start`, a
+    /// special door among them (dungeonContext.js isMovedBucket: `state != null && state !== 'start' && (kind !==
+    /// 'door' || special)`). A ray that meets one reveals nothing, as a door's.
+    // CLIENT-DECIDES: no action model moves in the port yet (actionSystem.js), so nothing calls this with a mesh; the
+    // dungeon's action host hands its moved meshes here once it steps them.
+    #[allow(dead_code)] // shortcut: no caller until the dungeon steps its action models
+    pub fn set_moved(&mut self, meshes: &[usize]) {
+        self.moved = meshes.iter().map(|i| format!("m{i}")).collect();
+    }
+
     /// One frame of `dt` s at the eye looking along `fwd`: a scan each SCAN_INTERVAL_S, its reveal put on `world`.
     pub fn tick(&mut self, world: &mut SheetWorld, dt: f64, eye: [f64; 3], fwd: [f64; 3]) {
         self.since += dt;
@@ -112,11 +124,13 @@ impl Reveal {
         let mut col = Tris(&self.rows);
         let doors = &self.doors;
         let is_door = |k: &str| doors.contains(k);
+        let moved = &self.moved;
+        let is_moved = |k: &str| moved.contains(k);
         let mut ctx = RevealCtx {
             collider: &mut col,
             model: &self.model,
             is_door_bucket: (!doors.is_empty()).then_some(&is_door as &dyn Fn(&str) -> bool),
-            is_moved_bucket: None,
+            is_moved_bucket: (!moved.is_empty()).then_some(&is_moved as &dyn Fn(&str) -> bool),
             rays: 0,
         };
         reveal_tick(&mut self.record, eye, fwd, &mut ctx);
@@ -251,6 +265,13 @@ mod tests {
         };
         let mut f = feed_of(&dfo_render::scene::SceneData { meshes: vec![mesh], billboards: vec![] });
         f.reveal.set_doors(&[0]);
+        let mut g = f.clone();
+        g.reveal.set_doors(&[]);
+        g.reveal.set_moved(&[0]);
+        for _ in 0..3 {
+            g.reveal.tick(&mut g.world, 0.2, [0.0, 1.7, 0.0], [0.0, 0.0, 1.0]);
+        }
+        assert!(g.world.record.revealed.is_empty(), "a moved model's row stays hidden");
         for _ in 0..3 {
             f.reveal.tick(&mut f.world, 0.2, [0.0, 1.7, 0.0], [0.0, 0.0, 1.0]);
         }

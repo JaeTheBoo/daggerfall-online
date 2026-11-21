@@ -376,8 +376,15 @@ pub fn load_block(arena2: &Path, name: &str) -> Result<Built, String> {
         let layout = layout_rdb_block(rdb, true);
         let table = climate::DEFAULT_TEXTURE_TABLE;
         let remap = |a: u32, _r: u32| climate::apply_texture_table(a as i32, &table, TEMPERATE.0);
-        for p in layout.placements.iter().chain(&layout.action_doors) {
+        for p in &layout.placements {
             b.place(p, [0.0; 2], &remap)?;
+        }
+        for p in &layout.action_doors {
+            let at = b.meshes.len();
+            b.place(p, [0.0; 2], &remap)?;
+            if b.meshes.len() > at {
+                b.door_meshes.push(at);
+            }
         }
         for f in &layout.flats {
             b.flat(f, [0.0; 2], true);
