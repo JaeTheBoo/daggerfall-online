@@ -35,12 +35,66 @@ pub fn grid_town(nav: &dyn NavGrid) -> Option<(Streets, [Option<[i64; 2]>; 4])> 
     Some((s, edges))
 }
 
+/// A stood town's walk grid, copied for its raid's places (the living world takes the build's own), and its location
+/// frame's scene origin (x, z).
+pub struct TownGrid {
+    w: usize,
+    h: usize,
+    weights: Vec<f32>,
+    pub origin: [f64; 2],
+}
+
+impl TownGrid {
+    pub fn copy(g: &dyn NavGrid, origin: [f64; 2]) -> TownGrid {
+        let (w, h) = (g.width(), g.height());
+        let weights = (0..h as i64).flat_map(|y| (0..w as i64).map(move |x| g.weight_at(x, y) as f32)).collect();
+        TownGrid { w, h, weights, origin }
+    }
+}
+
+impl NavGrid for TownGrid {
+    fn width(&self) -> usize {
+        self.w
+    }
+    fn height(&self) -> usize {
+        self.h
+    }
+    fn weight_at(&self, x: i64, y: i64) -> f64 {
+        let ok = (0..self.w as i64).contains(&x) && (0..self.h as i64).contains(&y);
+        if ok {
+            f64::from(self.weights[y as usize * self.w + x as usize])
+        } else {
+            0.0
+        }
+    }
+}
+
+/// A raid's places in its town: its key, the square (scene) and the refugees' way in from each side.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RaidPlaces {
+    pub key: String,
+    pub square: [f64; 3],
+    pub ways: [Option<Vec<[f64; 3]>>; 4],
+}
+
 #[derive(Default)]
 pub struct RaidSites {
     scratch: PathScratch,
 }
 
 impl RaidSites {
+    /// The raid `key`'s square and ways in the stood town `g` (None where its grid has no streets).
+    // CLIENT-DECIDES in the JS: the Standard-Bearer at the square and the refugees on these ways are stood by the
+    // page; here they are kept as places only, for the server's own to stand on.
+    pub fn places(&mut self, key: &str, g: &TownGrid, ground: &dyn Fn(f64, f64) -> f64) -> Option<RaidPlaces> {
+        let (streets, edges) = grid_town(g)?;
+        let o = g.origin;
+        let to_scene = move |x: f64, y: f64| [o[0] + x, o[1] + y];
+        let t = RaidTown { nav: g, square: streets.square, edges, to_scene: &to_scene, streets: Some(&streets) };
+        let ways = [0, 1, 2, 3].map(|side| self.way(&t, side, ground));
+        Some(RaidPlaces { key: key.to_owned(), square: self.square(&t, ground), ways })
+    }
+
     /// `square(raid)`: the town's square in the scene.
     pub fn square(&self, t: &RaidTown, ground: &dyn Fn(f64, f64) -> f64) -> [f64; 3] {
         let s = (t.to_scene)((t.square[0] as f64 + 0.5) * NAV_CELL, (t.square[1] as f64 + 0.5) * NAV_CELL);
@@ -105,5 +159,10 @@ mod tests {
         assert_eq!(way.last().copied(), Some(s.square(&t, &|_, _| 2.0)));
         let t = RaidTown { edges: [None; 4], ..t };
         assert!(s.way(&t, 1, &|_, _| 0.0).is_none(), "no edge on that side");
+        let g = TownGrid::copy(&Open, [100.0, 200.0]);
+        let p = s.places("r1", &g, &|_, _| 2.0).expect("an open town's places");
+        let c = (4.5) * NAV_CELL;
+        assert_eq!(p.square, [100.0 + c, 2.0, 200.0 + c]);
+        assert!(p.ways[0].as_ref().is_some_and(|w| w.last() == Some(&p.square)));
     }
 }

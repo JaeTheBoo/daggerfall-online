@@ -42,6 +42,11 @@ impl WildSeizeHost {
         self.owed.len() + self.asked.len()
     }
 
+    /// The rooms of the seizures owed, whose relays the frame asks whether they sign the collect.
+    pub fn rooms(&self) -> impl Iterator<Item = &str> {
+        self.owed.values().map(|s| s.room.as_str())
+    }
+
     /// The frame: each due seizure leaves as a `wild fall` request (receipt, room, the collect flag when its room signs
     /// the collect, the body's place).
     pub fn frame(&mut self, f: &HostFrame, collect_at: impl Fn(&str) -> bool, out: &mut HostOut) {
@@ -60,6 +65,14 @@ impl WildSeizeHost {
             }
             out.intents.push(ask("wild", "fall", args));
             self.asked.insert(k, s);
+        }
+    }
+
+    /// The fall's answer by the receipt it was asked with.
+    pub fn answered_receipt(&mut self, receipt: &str, deposit: bool, error: Option<&str>, now: f64) {
+        let key = self.asked.iter().find(|(_, s)| s.receipt == receipt).map(|(k, _)| k.clone());
+        if let Some(k) = key {
+            self.answered(&k, deposit, error, now);
         }
     }
 
@@ -86,6 +99,7 @@ mod tests {
         let mut h = WildSeizeHost::default();
         let s = Seize { receipt: "rc".into(), room: "w1".into(), at: None, due: 1000.0, tries: 0, grace_waited: false };
         h.owe("k", s);
+        assert_eq!(h.rooms().collect::<Vec<_>>(), vec!["w1"], "the owed room, for its relay's collect word");
         let mut out = HostOut::default();
         h.frame(&frame_at(500.0), |_| false, &mut out);
         assert!(out.intents.is_empty(), "not due yet");

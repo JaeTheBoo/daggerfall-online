@@ -1,5 +1,5 @@
 // Port of src/render/renderer.js VS + FS: the textured world mesh program (models, buildings, dungeon blocks).
-// Kept: the sun, moon and trilight ambient terms, the 16 point lights, the indirect light, the emission law
+// Kept: the sun (with the Enhanced Lighting lane's sun map, sun_shadow.wgsl), moon and trilight ambient terms, the 16 point lights, the indirect light, the emission law
 // ("emission cancels out other lights"), the window style on the glass and the fog. Not ported yet: the cloud
 // shadow, the real windows and window light, the third (automap) light, the automap modes and slice,
 // the Deep Waters fog (see SHADERS.md). Alpha is a cutout: a texel under half is dropped.
@@ -46,7 +46,9 @@ fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   // decoded with no clear index (a wall's mortar is palette index 0), so only a cut picture carries alpha.
   if (tex.a < 0.5) { discard; }
   let n = normalize(i.normal);
-  let diff = max(dot(n, frame.light_dir.xyz), 0.0);
+  var diff = max(dot(n, frame.light_dir.xyz), 0.0);
+  // EL2: the sun map (sun_shadow.wgsl), read only where the sun lights the face
+  if (frame.light_dir.w > 0.0 && diff > 0.0) { diff *= sun_shadow_at(i.world_pos, n); }
   let mdiff = max(dot(n, frame.moon_dir.xyz), 0.0);
   // uEmissionColor: white for a record's own glow, the window style for a window's glass (renderer.rs builds both).
   let emission = textureSample(t_emission, s_tex, i.uv).rgb * EMISSION_COLOR;

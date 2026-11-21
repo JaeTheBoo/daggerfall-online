@@ -47,7 +47,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::Spyglass if f.glass.is_some() => Box::new(Glass { view: SpyglassView::default(), tube: None }),
         PanelId::Lockpick => {
             let l = f.lock.as_ref()?;
-            Box::new(Lock(LockpickWindow::new(&l.what, &l.difficulty, l.seed, l.gentle)))
+            Box::new(Lock(LockpickWindow::new(&l.what, &l.difficulty, l.seed, l.gentle), 0))
         }
         PanelId::Wyrd if f.wyrd.is_some() => Box::new(Wyrd(WyrdWindow::default(), Vec::new())),
         PanelId::Shipyard if f.shipyard.is_some() => Box::new(Shipyard(ShipyardWindow::default(), Vec::new())),
@@ -62,7 +62,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             card.flipped = true;
             Box::new(Stats(card, None))
         }
-        PanelId::Sky if f.sky.is_some() => Box::new(Sky(None)),
+        PanelId::Sky if f.sky_now().is_some() => Box::new(Sky(None)),
         PanelId::Captain if f.captain.is_some() => Box::new(Captain(None, Vec::new())),
         PanelId::Coven if f.coven => Box::new(Coven(CovenWindow::default(), false, Vec::new())),
         PanelId::PvpMenu if f.pvp_kit.is_some() => {
@@ -82,6 +82,8 @@ pub struct LockDoor {
     pub seed: u32,
     pub gentle: bool,
     pub view: dfo_ui_desk::lockpick::LockView,
+    /// The machine's last answer and its count, for the window's words and moment (`answered`).
+    pub answer: Option<(u32, dfo_ui_desk::lockpick::Answer)>,
 }
 
 fn sent<R: std::fmt::Debug>(id: PanelId, rs: Vec<R>, close: impl Fn(&R) -> bool) -> Out {
@@ -291,7 +293,7 @@ impl Panel for Glass {
     }
 }
 
-struct Lock(LockpickWindow);
+struct Lock(LockpickWindow, u32);
 
 impl Panel for Lock {
     fn id(&self) -> PanelId {
@@ -307,9 +309,17 @@ impl Panel for Lock {
         };
         sent(PanelId::Lockpick, rs, |r| *r == LockRequest::Leave)
     }
-    fn frame(&mut self, dt: f64, _c: &PCtx) -> Out {
+    fn frame(&mut self, dt: f64, c: &PCtx) -> Out {
         self.0.tick(dt);
-        Out::None
+        // a new answer of the machine: its words and moment, and a break or an open told the door (`deps.onAnswer`)
+        let Some(l) = c.feed.lock.as_ref() else { return Out::None };
+        match l.answer {
+            Some((n, a)) if n != self.1 => {
+                self.1 = n;
+                sent(PanelId::Lockpick, self.0.answered(&l.view, a).into_iter().collect(), |_| false)
+            }
+            _ => Out::None,
+        }
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         if let Some(l) = c.feed.lock.as_ref() {
@@ -447,7 +457,7 @@ impl Panel for Sky {
         PanelId::Sky
     }
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
-        let Some(s) = c.feed.sky.as_deref() else { return Out::Close };
+        let Some(s) = c.feed.sky_now() else { return Out::Close };
         let win = self.0.get_or_insert_with(|| SkyWindow::new(s, c.w, c.h, false));
         let r = match ev {
             PEv::Key { code, .. } => win.key(s, code),
@@ -474,7 +484,7 @@ impl Panel for Sky {
         }
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
-        let Some(s) = c.feed.sky.as_deref() else { return };
+        let Some(s) = c.feed.sky_now() else { return };
         let win = self.0.get_or_insert_with(|| SkyWindow::new(s, c.w, c.h, false));
         win.draw(q, c.font, s, up);
     }

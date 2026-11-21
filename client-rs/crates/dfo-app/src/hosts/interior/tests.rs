@@ -36,6 +36,8 @@ fn bare(kind: Kind) -> Loaded {
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        graves: Vec::new(),
+        model_meshes: Vec::new(),
     }
 }
 
@@ -145,6 +147,8 @@ fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
     let eye = [p[0] + n[0] * 2.0, p[1], p[2] + n[2] * 2.0];
     let ev = eye.map(|v| v as f32);
     assert!(h.take_door(vec![Intent::Activate], Some(&street), ev, at_door(eye, &w.door)).is_empty());
+    // a greeting's box holds the step until it shuts
+    (h.popup, h.held) = (None, false);
     let room = h.want(Some(street.clone())).unwrap();
     assert_eq!(room, Place::Interior { block: w.block.clone(), record: w.record });
     let mut inside = crate::places::load(&a, &room, false).unwrap();
@@ -207,9 +211,18 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     let mut h = InteriorHosts::new(None);
     h.arrive(Some(&street), &mut bare(Kind::Exterior));
     // a house (18) at three in the morning: shut
-    let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
+    let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0, ..Default::default() };
     h.doors = Some(vec![WayDoor { building: Some(shop), ..way(DoorType::Building) }]);
-    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true };
+    h.world = DoorWorld {
+        minute: 180,
+        level: 1.0,
+        lockpick: 5.0,
+        online: true,
+        steal: false,
+        served: false,
+        presentation: 1,
+        ..Default::default()
+    };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
     assert!(h.pending.is_none());
@@ -220,6 +233,17 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     assert_eq!(out.says[0], dfo_sysa::building_locks::LOCKED_EXTERIOR_DOOR_TEXT);
     assert_eq!(out.says.len(), 2);
     assert_eq!(out.cues.len(), 1, "the bash sounds");
+    // in Steal mode the shut door asks the lockpick, and the window's word that it opened walks in
+    h.world.steal = true;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
+    let (lock, key) = h.pick.take().expect("the lockpick asked");
+    assert_eq!(lock, 5.0);
+    assert!(key.starts_with("front:7:"), "{key}");
+    let opened = crate::hosts::windows::ask("lockpick", "opened", &[&key, "frontDoor"]);
+    assert_eq!(h.take_door(vec![opened.clone()], Some(&street), eye, fwd), vec![opened]);
+    assert!(matches!(h.pending, Some(Step { how: Way::Room { .. }, .. })), "picked: in");
+    h.pending = None;
+    h.world.steal = false;
     // at noon it stands open: the press walks in, and a swing at an open door walks in too
     h.world.minute = 720;
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
@@ -232,14 +256,26 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
     let mut h = InteriorHosts::new(None);
     h.arrive(Some(&room), &mut bare(Kind::Interior));
     h.doors = Some(Vec::new());
-    let person = doors::RoomPerson { pos: [1.0, 0.0, 1.0], archive: 182, record: 0, faction_id: 0.0 };
+    let person = doors::RoomPerson {
+        pos: [1.0, 0.0, 1.0],
+        archive: 182,
+        record: 0,
+        faction_id: 0.0,
+        position: 0,
+        raw: [0; 3],
+        flags: 0,
+    };
     let action = doors::ActionDoor { door: door_at(0.0), open_rotation: 512 };
     h.lay_room(&doors::Room {
+        enter: None,
+        marker_points: Vec::new(),
+        flats: Vec::new(),
         doors: Vec::new(),
         markers: Vec::new(),
         treasure: Vec::new(),
         people: vec![person.clone()],
         action_doors: vec![action],
+        shelves: Vec::new(),
     });
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd).is_empty());
@@ -256,5 +292,151 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
         })
         .collect();
     assert_eq!(clips, [94, 7]);
+    assert_eq!(h.still_flats(), vec![(182, 0, [1.0, 0.0, 1.0])]);
+    h.piles.0.push((
+        "treasure:0".into(),
+        [2.0, 0.0, 2.0],
+        context::treasure_source(
+            0,
+            Building { building_type: 15.0, faction_id: 0.0, quality: 1.0, ..Default::default() },
+            None,
+        ),
+    ));
+    assert_eq!(h.still_flats()[1], (204, 0, [2.0, 0.0, 2.0]), "a pile wears the clothing archive's first record");
     assert_eq!(out.room_people, vec![person]);
+    // the pile on the ray: its stock asked
+    let ask = h.take_door(vec![Intent::Activate], Some(&room), [2.0, 0.5, 0.5], [0.0, 0.0, 1.0]);
+    let Some(Intent::Ui(a)) = ask.first() else { panic!("{ask:?}") };
+    assert_eq!((a.screen.as_str(), a.verb.as_str(), a.args[0].as_str()), ("stock", "open", "treasure:0"));
+    assert_eq!(a.args[1], r#"{"k":"treasure","i":0,"bt":15}"#);
+}
+
+#[test]
+fn a_wall_between_the_eye_and_the_door_stops_the_press() {
+    let street = street();
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    h.doors = Some(vec![way(DoorType::Building)]);
+    // a wall half a metre in front of the eye, across the ray
+    h.walls = doors::Walls(vec![[[-5.0, -5.0, -1.5], [5.0, -5.0, -1.5], [0.0, 5.0, -1.5]]]);
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![Intent::Activate]);
+    assert!(h.pending.is_none());
+    h.walls = doors::Walls::default();
+    assert!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd).is_empty());
+}
+
+#[test]
+fn a_served_bash_asks_the_seat_and_its_answer_opens_the_door() {
+    let street = street();
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    let house = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0, ..Default::default() };
+    h.doors = Some(vec![WayDoor { building: Some(house), ..way(DoorType::Building) }]);
+    h.world = DoorWorld {
+        minute: 180,
+        level: 1.0,
+        lockpick: 5.0,
+        online: true,
+        steal: false,
+        served: true,
+        presentation: 1,
+        ..Default::default()
+    };
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    assert_eq!(h.take_door(vec![Intent::Attack], Some(&street), eye, fwd), vec![Intent::Attack]);
+    let f = h.bash_ask.take().expect("the seat is asked");
+    assert_eq!(
+        (f["t"].as_str(), f["k"].as_str(), f["q"].as_u64(), f["o"].as_u64(), f["lv"].as_i64()),
+        (Some("deed"), Some("bs"), Some(1), Some(0), Some(5))
+    );
+    assert!(h.pending.is_none(), "the door waits on the seat");
+    h.bash_answered(2, true, Some(&street), [0.0, 1.0, -2.0]);
+    assert!(h.pending.is_none(), "another ask's answer");
+    h.bash_answered(1, true, Some(&street), [0.0, 1.0, -2.0]);
+    assert!(matches!(h.pending, Some(Step { how: Way::Room { .. }, .. })), "the door gave");
+}
+
+#[test]
+fn a_greetings_box_holds_the_step_until_it_shuts() {
+    let (street, room) = (street(), Place::Interior { block: "RESIAM01.RMB".into(), record: 2 });
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    h.doors = Some(vec![way(DoorType::Building)]);
+    h.take_door(vec![Intent::Activate], Some(&street), [0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    (h.popup, h.held) = (Some(vec!["Welcome.".into()]), true);
+    assert_eq!(h.want(Some(street.clone())), Some(street.clone()), "held behind the box");
+    assert!(!h.held(), "the box is not up yet");
+    h.popup.take();
+    assert!(h.held());
+    h.release();
+    assert_eq!(h.want(Some(street.clone())), Some(room));
+}
+
+#[test]
+fn a_dungeons_room_identity_keys_its_pings_to_its_map_and_size() {
+    let Some(a) = arena2() else { return };
+    // BAY-OWN: the viewer's names alone, no world pixel.
+    let street =
+        Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Privateer's Hold".into() };
+    let hold = doors::dungeon_place(&a, &street).expect("the hold's row has a dungeon");
+    let id = doors::dungeon_identity(&a, &hold).expect("a Bay dungeon has an identity");
+    assert_eq!(id["kind"], "dungeon");
+    assert!(doors::dungeon_identity(&a, &street).is_none(), "a street is no dungeon");
+    let room = doors::dungeon_room(&a, &street).unwrap();
+    let ping = dfo_society::party_ping::ping_place(Some("dungeon"), Some(&id), None).expect("a dungeon ping place");
+    assert_eq!(ping.space, "dungeon");
+    // the ping's room is the relay room's map and size (`dungeon:m<id>.m` and `d:<id>.medium`)
+    let map = room.trim_start_matches("dungeon:m").split('.').next().unwrap().to_string();
+    assert!(ping.k.starts_with(&format!("d:{map}.")), "{} vs {room}", ping.k);
+}
+
+#[test]
+fn a_palace_shelf_reads_the_hall_of_records_where_the_seats_keep_one() {
+    let room = Place::Interior { block: "PALAAM01.RMB".into(), record: 0 };
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&room), &mut bare(Kind::Interior));
+    h.doors = Some(Vec::new());
+    h.lay_room(&doors::Room {
+        enter: None,
+        marker_points: Vec::new(),
+        flats: Vec::new(),
+        doors: Vec::new(),
+        markers: Vec::new(),
+        treasure: Vec::new(),
+        people: Vec::new(),
+        action_doors: Vec::new(),
+        shelves: vec![door_at(0.0)],
+    });
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    let palace =
+        context::Building { building_type: PALACE, faction_id: 0.0, quality: 0.0, ground: 0.0, town_blocks: 0.0 };
+    // a house's shelf, or a palace's with no seat here, is geometry
+    h.building = Some(context::Building { building_type: 17.0, ..palace });
+    h.records_here = true;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd), vec![Intent::Activate]);
+    h.building = Some(palace);
+    h.records_here = false;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd), vec![Intent::Activate]);
+    assert!(!h.take_shelf());
+    h.records_here = true;
+    assert!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd).is_empty());
+    assert!(h.take_shelf());
+    assert!(!h.take_shelf(), "taken once");
+}
+
+#[test]
+fn a_tavern_rooms_people_take_dressed_looks() {
+    let Some(a) = arena2() else { return };
+    let room = doors::room_of(&a, "TVRNAL01.RMB", 0).expect("the tavern room");
+    let file = people::factions(&a).expect("FACTION.TXT");
+    let b = bodies::Bodies::of(&room.people, &file, bodies::RoomKeys { region_race: 1, ..Default::default() });
+    assert!(!room.people.is_empty() && b.looks.iter().any(Option::is_some), "{:?}", room.people);
+}
+
+#[test]
+fn no_house_is_kept_from_the_street_or_a_closed_room() {
+    let h = InteriorHosts::new(None);
+    assert_eq!(h.book_house([0.0; 3], true, false), None);
+    assert_eq!(h.book_house([0.0; 3], true, true), None);
 }

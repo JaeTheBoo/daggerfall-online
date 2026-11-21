@@ -3,10 +3,13 @@
 //! the ground under it, and taken down with its pixel or when the feed drops it. The feed's law is dfo-actors'
 //! `poi::feed`; the same-build and height rules are dfo-hosts' `land::poi`; the mesh is dfo-scene's `poi_mesh`.
 //!
-//! Departures, named: a POI stands whole in one frame once its bytes are held (the JS steps it under a 4 ms budget);
-//! a part's picture is its material's colour over its texture with no emission bake, no sampler and no blend sort
-//! (src/poi/poiRuntime.js bakeAlbedoSteps' rows and bleedClearSteps, bakeEmissionSteps are not applied); the part's
-//! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
+//! Departures, named: a POI stands whole once its bytes are held, stands kept to the 4 ms budget a frame between
+//! POIs (the JS steps within one);
+//! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
+//! `poi_bakes`) with its emission map (bakeEmissionSteps) as its glow, and no sampler and no blend sort; the part's
+//! scale rides in its model matrix; a part casts the sun's shadow while its `shadow` holds. Its colliders
+//! ([`PoiStand::colliders`]) and lights ([`PoiStand::lights`]) are the client's to file and light. The bytes come in
+//! through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
@@ -17,6 +20,23 @@ use dfo_hosts::land::poi::{place_parts, poi_height, same_build, scene_part, POI_
 use dfo_render::{MeshData, MeshDraw, TexKey};
 use dfo_scene::poi_mesh::{decode_poi_mesh, PoiMesh};
 use serde_json::Value;
+
+/// poiHost.js POI_STAND_BUDGET_MS: a frame's stands run this long, at least one.
+const POI_STAND_BUDGET_MS: f64 = 4.0;
+/// poiHost.js FLICKER_HZ and FLICKER_DEPTH: a light's flicker, steps a second and how far it dips.
+const FLICKER_HZ: f64 = 12.0;
+const FLICKER_DEPTH: f64 = 0.25;
+
+/// A JS value's truthiness (a light's `flicker`).
+fn js_truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
+        Value::String(s) => !s.is_empty(),
+        _ => true,
+    }
+}
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -29,6 +49,14 @@ struct Stood {
     doc: Value,
     draft: bool,
     meshes: Vec<MeshData>,
+    /// pkg-worldhosts: its lights in the scene (poiHost.js `lightsOf` over `placeMatrix`, the pixel's corner added).
+    lights: Vec<(dfo_render::PointLight, bool)>,
+    /// Which parts are solid (poiHost.js `collide`: the part's `collide` is 'mesh').
+    collide: Vec<bool>,
+    // pkg-worldhosts-passes
+    /// Each mesh's part casts into the sun's shadow maps (the part's `shadow`, poiHost.js drawSeen's NO_SHADOW).
+    casts: Vec<bool>,
+    // pkg-worldhosts-passes end
     /// The height it was placed at (NaN: no ground under it yet).
     y: f64,
 }
@@ -86,7 +114,14 @@ impl PoiStand {
         });
         let mut changed = before != self.standing.len();
         self.missing.clear();
+        // pkg-worldhosts: poiHost.js POI_STAND_BUDGET_MS - stands this frame while the budget lasts, at least one
+        // (shortcut: a stand runs whole, so the budget is checked between stands, not between a bake's slices)
+        let clock = std::time::Instant::now();
+        let mut stood = 0usize;
         for (id, (e, corner)) in want {
+            if stood > 0 && clock.elapsed().as_secs_f64() * 1000.0 >= POI_STAND_BUDGET_MS {
+                break;
+            }
             if self.failed.get(&id).is_some_and(|&t| now - t < POI_RETRY_MS) {
                 continue;
             }
@@ -105,10 +140,24 @@ impl PoiStand {
             if !y.is_finite() {
                 continue;
             }
+            stood += 1;
             match self.stand(&e, t, y) {
-                Ok(Some(meshes)) => {
+                Ok(Some((meshes, casts))) => {
                     self.failed.remove(&id);
-                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, y });
+                    let pl = dfo_actors::poi::runtime::place_matrix(&place, y);
+                    let lights = dfo_actors::poi::runtime::lights_of(&e.doc, &pl)
+                        .iter()
+                        .map(|l| dfo_render::PointLight {
+                            pos: [(l.at[0] + t[0]) as f32, (l.at[1] + t[1]) as f32, (l.at[2] + t[2]) as f32],
+                            range: l.range as f32,
+                            color: [0, 1, 2].map(|k| l.color.get(k).copied().unwrap_or(0.0) as f32),
+                        })
+                        .zip(dfo_actors::poi::runtime::lights_of(&e.doc, &pl).iter().map(|l| js_truthy(&l.flicker)))
+                        .collect();
+                    let collide = (e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice).iter())
+                        .map(|p| p.get("collide").and_then(Value::as_str) == Some("mesh"))
+                        .collect();
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, casts, lights, collide, y });
                     changed = true;
                 }
                 Ok(None) => {}
@@ -131,13 +180,53 @@ impl PoiStand {
         self.standing.values().flat_map(|s| &s.meshes)
     }
 
+    /// pkg-worldhosts: every standing POI's lights at wall clock `now` (ms), a flickering one's range stepped
+    /// (poiHost.js `lights`: FLICKER_HZ steps a second, each a hash of the light and the step, down to FLICKER_DEPTH).
+    pub fn lights(&self, now: f64) -> Vec<dfo_render::PointLight> {
+        let tick = (now / (1000.0 / FLICKER_HZ)).floor() as i64 as i32;
+        let mut out = Vec::new();
+        for s in self.standing.values() {
+            for (i, (l, flicker)) in s.lights.iter().enumerate() {
+                let f = if *flicker {
+                    let h =
+                        (tick.wrapping_add((i as i32).wrapping_mul(7919))).wrapping_mul(2_654_435_761u32 as i32) as u32;
+                    1.0 - FLICKER_DEPTH * f64::from(h % 1000) / 1000.0
+                } else {
+                    1.0
+                };
+                out.push(dfo_render::PointLight { range: (f64::from(l.range) * f) as f32, ..*l });
+            }
+        }
+        out
+    }
+
+    /// pkg-worldhosts: each standing POI's solid parts for the motor's collider (poiHost.js `collide`), by the POI's id
+    /// and the part's index.
+    pub fn colliders(&self) -> impl Iterator<Item = (String, &MeshData)> {
+        self.standing.iter().flat_map(|(id, s)| {
+            s.meshes
+                .iter()
+                .enumerate()
+                .filter(|(k, _)| s.collide.get(*k).copied().unwrap_or(false))
+                .map(move |(k, m)| (format!("{id}:{k}"), m))
+        })
+    }
+
+    // pkg-worldhosts-passes
+    /// The POIs' meshes standing now with whether each casts a shadow, in [`Self::meshes`]' order (dfo-render
+    /// `Renderer::set_no_cast` takes the ones that do not).
+    pub fn meshes_casting(&self) -> impl Iterator<Item = (&MeshData, bool)> {
+        self.standing.values().flat_map(|s| s.meshes.iter().zip(s.casts.iter().copied()))
+    }
+    // pkg-worldhosts-passes end
+
     /// The pictures made since the last call.
     pub fn textures(&mut self) -> Vec<TextureData> {
         std::mem::take(&mut self.textures)
     }
 
     /// One POI's parts placed at height `y` in the pixel whose translation is `t`; None while a byte is not held.
-    fn stand(&mut self, e: &FeedEntry, t: [f64; 3], y: f64) -> Result<Option<Vec<MeshData>>, String> {
+    fn stand(&mut self, e: &FeedEntry, t: [f64; 3], y: f64) -> Result<Option<Parts>, String> {
         let parts = e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let mut meshes = Vec::new();
         for p in parts {
@@ -155,6 +244,9 @@ impl PoiStand {
             meshes.iter().map(|m| (m.bounds_min.map(|v| v as f64), m.bounds_max.map(|v| v as f64))).collect();
         let placed = place_parts(&e.doc, y, &bounds);
         let mut out = Vec::new();
+        // pkg-worldhosts-passes: each part's `shadow` (absent or false: none, poiHost.js `p.shadow ? undefined : NO_SHADOW`)
+        let casts = parts.iter().map(|p| p.get("shadow").and_then(Value::as_bool).unwrap_or(false)).collect();
+        // pkg-worldhosts-passes end
         for ((p, mesh), at) in parts.iter().zip(&meshes).zip(&placed) {
             let (model, _) = scene_part(at, t);
             let materials = p.get("materials").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
@@ -165,7 +257,7 @@ impl PoiStand {
             }
             out.push(part_mesh(mesh, &keys, model, det3(&at.local) < 0.0));
         }
-        Ok(Some(out))
+        Ok(Some((out, casts)))
     }
 
     /// A material's picture's key, made once a look (its colour over its texture); None while the texture is not held.
@@ -191,31 +283,77 @@ impl PoiStand {
             None => (1, 1, vec![255; 4]),
         };
         let key = TexKey::new(POI_ARCHIVE, self.book.record_of(&look) as u16, 0);
-        self.textures.push(TextureData::plain(key, image.0, image.1, albedo(image.2, m)));
+        // pkg-worldhosts-passes: the emission map (poiRuntime.js bakeEmissionSteps) as the picture's glow
+        let glow_image = match m.get("emissive").and_then(Value::as_str) {
+            Some(sha) => {
+                let Some(bytes) = self.assets.get(sha) else {
+                    self.missing.push(sha.to_string());
+                    return None;
+                };
+                crate::panels::decode_png_bytes(bytes).ok().map(|i| (i.width, i.height, i.rgba))
+            }
+            None => None,
+        };
+        let glow = emission(glow_image, (image.0, image.1), m);
+        let (w, h) = (image.0 as usize, image.1 as usize);
+        let mut td = TextureData::plain(key, image.0, image.1, albedo(image.2, w, h, m));
+        td.glow = glow;
+        self.textures.push(td);
+        // pkg-worldhosts-passes end
         self.sent.insert(look, key);
         Some(key)
     }
 }
 
-/// bakeAlbedoSteps' colour: the picture through the material's colour, its alpha cut or kept (rows as decoded).
-fn albedo(mut rgba: Vec<u8>, m: &Value) -> Vec<u8> {
-    let c: Vec<f64> = (0..4)
-        .map(|i| m.get("color").and_then(|c| c.get(i)).and_then(Value::as_f64).unwrap_or(1.0).clamp(0.0, 1.0))
-        .collect();
-    let alpha = m.get("alpha").and_then(Value::as_str).unwrap_or("opaque");
-    let cut = m.get("cutoff").and_then(Value::as_f64).unwrap_or(0.5).clamp(0.0, 1.0);
-    for px in rgba.chunks_exact_mut(4) {
-        for k in 0..3 {
-            px[k] = (px[k] as f64 * c[k]).round() as u8;
-        }
-        let a = px[3] as f64 / 255.0 * c[3];
-        px[3] = match alpha {
-            "blend" => (a * 255.0).round() as u8,
-            "cutout" if a < cut => 0,
-            _ => 255,
-        };
+// pkg-worldhosts-passes
+/// A POI's part meshes and whether each casts a shadow.
+type Parts = (Vec<MeshData>, Vec<bool>);
+
+/// bakeEmissionSteps (dfo-rulesn poi_bakes::bake_emission): the emissive picture (`glow`, decoded) times the emissive
+/// colour at the albedo's size, its rows turned back to the decoded order the albedo keeps. None for a material that
+/// emits nothing, or for an emissive picture whose size is not the albedo's (the glow layer shares its texture's).
+fn emission(glow: Option<(u32, u32, Vec<u8>)>, size: (u32, u32), m: &Value) -> Option<Vec<u8>> {
+    use dfo_rulesn::poi_bakes::{bake_emission, Picture, PoiMaterial};
+    let list = |k: &str| {
+        m.get(k).and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(f64::NAN)).collect())
+    };
+    let mat = PoiMaterial {
+        emissive: m.get("emissive").and_then(Value::as_str).is_some(),
+        emissive_color: list("emissiveColor"),
+        ..Default::default()
+    };
+    if glow.as_ref().is_some_and(|g| (g.0, g.1) != size) {
+        eprintln!("dfo-app: a POI's emissive picture is not its texture's size; it is drawn without its glow");
+        return None;
     }
-    rgba
+    let pic = glow.map(|(w, h, data)| Picture { width: w as usize, height: h as usize, data });
+    let (bw, bh, c) = bake_emission(pic.as_ref(), &mat, (size.0 as usize, size.1 as usize))?;
+    let row = bw * 4;
+    Some((0..bh).rev().flat_map(|y| c[y * row..(y + 1) * row].iter().copied()).collect())
+}
+// pkg-worldhosts-passes end
+
+/// The material as dfo-rulesn's bakes read it (poiRuntime.js: `color`, `alpha`, `cutoff`, `emissive`,
+/// `emissiveColor`).
+fn poi_material(m: &Value) -> dfo_rulesn::poi_bakes::PoiMaterial {
+    let list = |k: &str| {
+        m.get(k).and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(f64::NAN)).collect())
+    };
+    dfo_rulesn::poi_bakes::PoiMaterial {
+        color: list("color"),
+        alpha: m.get("alpha").and_then(Value::as_str).map(str::to_string),
+        cutoff: m.get("cutoff").and_then(Value::as_f64),
+        emissive: m.get("emissive").is_some_and(|e| !e.is_null()),
+        emissive_color: list("emissiveColor"),
+    }
+}
+
+/// pkg-worldhosts: src/poi/poiRuntime.js bakeAlbedoSteps (and bleedClearSteps) run whole (dfo-rulesn `poi_bakes`),
+/// its color32 rows (row 0 the bottom) turned back to the decoded order the part's UVs read.
+fn albedo(rgba: Vec<u8>, w: usize, h: usize, m: &Value) -> Vec<u8> {
+    let pic = dfo_rulesn::poi_bakes::Picture { width: w, height: h, data: rgba };
+    let Some((w, h, out)) = dfo_rulesn::poi_bakes::bake_albedo(Some(&pic), &poi_material(m)) else { return pic.data };
+    out.chunks_exact(w * 4).rev().take(h).flatten().copied().collect()
 }
 
 /// A part's mesh in the scene: one draw a submesh in its material's picture, a two-sided one's back faces added, the
@@ -299,6 +437,9 @@ mod tests {
         assert!(h.frame(&flat, 0.0));
         let m: Vec<_> = h.meshes().collect();
         assert_eq!(m.len(), 1);
+        // pkg-worldhosts-passes: the part's `shadow: false` rides beside its mesh
+        assert_eq!(h.meshes_casting().map(|(_, c)| c).collect::<Vec<_>>(), [false]);
+        // pkg-worldhosts-passes end
         // snap: the ground (12) plus its place's y (0.5), at its pixel's corner plus its place.
         assert_eq!([m[0].model[12], m[0].model[13], m[0].model[14]], [-719.2, 12.5, 609.6]);
         let tex = h.textures();
@@ -326,4 +467,15 @@ mod tests {
         assert!(h.frame(&|_, _| Some(0.0), 0.0), "the same build in a new colour stands again");
         assert_eq!(h.textures().len(), 2);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn an_emissive_colour_bakes_a_glow_and_a_plain_material_none() {
+        let m = serde_json::json!({ "emissiveColor": [1.0, 0.5, 0.0] });
+        let g = emission(None, (1, 1), &m).expect("a colour alone glows");
+        assert_eq!(&g[..3], &[255, 128, 0]);
+        assert!(emission(None, (1, 1), &serde_json::json!({})).is_none());
+        assert!(emission(Some((2, 2, vec![255; 16])), (1, 1), &m).is_none(), "a size not the texture's");
+    }
+    // pkg-worldhosts-passes end
 }

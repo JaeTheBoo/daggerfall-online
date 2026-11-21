@@ -14,13 +14,10 @@ use crate::panels::PanelId;
 /// The window the presses name.
 pub const SCREEN: &str = "vendor";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    (
-        "vendor",
-        "src/net/marketArrivals.js:createMarketArrivals (the sweep's road read and settle: the world's; the clock is here)",
-    ),
-    ("vendor", "src/systems/tradePack.js:createMarketGoods (good, goodName, goods: the pack's pieces offered)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[(
+    "vendor",
+    "src/systems/tradePack.js:createMarketGoods (good, receive: the pack's take/restore/give, the world's pack)",
+)];
 
 /// A trader's row as the market reads it (`/v1/market/vendors`, `/v1/market/vendor-stock`).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -168,6 +165,16 @@ impl VendorHost {
         }
     }
 
+    /// The world's answer to a sweep (`{ road, settle, me }`): marketArrivals.js `mine` read off the road, then the
+    /// clock set again (`swept`).
+    pub fn sweep_answered(&mut self, data: &Value, now_ms: f64) {
+        let road = data.get("road").cloned().unwrap_or_default();
+        let settle = data.get("settle").cloned().unwrap_or_default();
+        let on_road = road.pointer("/state/road").or_else(|| road.get("road")).and_then(Value::as_array);
+        let mine = dfo_economy::market_book::mine_on_road(on_road.map_or(&[][..], Vec::as_slice), data.get("me"));
+        self.swept(&road, &settle, &mine, now_ms);
+    }
+
     /// A sweep's answer: the clock set again (marketArrivals.js `after`; the pack says what came).
     pub fn swept(&mut self, road: &Value, settle: &Value, mine: &[Value], now_ms: f64) {
         self.arrivals.swept(road, settle, mine, now_ms);
@@ -257,7 +264,12 @@ impl VendorHost {
             "Goods for sale, paid from your purse."
         };
         self.stall = Some(Stall { vendor: vendor.into(), own, title, sub: sub.into() });
-        WinOut { intents: vec![ask(SCREEN, "stock", &[vendor])], opens: vec![PanelId::Notice], ..Default::default() }
+        let mut intents = vec![ask(SCREEN, "stock", &[vendor])];
+        // vendorHost.js the stall's `settle: () => arrivals.sweep()`: a kept buy's piece collected as the stall opens.
+        if self.arrivals.begin() == dfo_economy::market_book::Tick::Sweep {
+            intents.push(ask(SCREEN, "sweep", &[]));
+        }
+        WinOut { intents, opens: vec![PanelId::Notice], ..Default::default() }
     }
 
     /// The stall's stock read: the waypoint's work is done once its trader is reached.
@@ -272,12 +284,71 @@ impl VendorHost {
     }
 }
 
+// pkg-winrows-smallports
+/// One of the pack's pieces as the List form offers it: its index in the pack, its long name, why it may not go.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Good {
+    pub at: usize,
+    pub name: String,
+    pub why: Option<String>,
+}
+
+// pkg-winrows-smallports
+/// src/systems/tradePack.js:createMarketGoods `goods()`: the pack's pieces, those a market piece keeps (`kept`, by
+/// provenance) left out, each with why it may not go in the List form's words (dfo-economy goodRefusal /
+/// GOOD_REFUSAL_WORDS; a piece the trade's wire will not carry is `shape`; the loaded wagon WAGON_LOADED_MARKET_WORDS).
+/// `wire_ok` is the pack's `wire` (dfo-economy whole_lot) on the piece at its whole count, `refusal` packTradeRefusal at
+/// an index, `name` itemLongName: the caller's item rules.
+pub fn market_goods(
+    items: &[dfo_items::Item],
+    forms: &dfo_economy::market::StoresForms,
+    kept: &dyn Fn(&str) -> bool,
+    wire_ok: &dyn Fn(&dfo_items::Item) -> bool,
+    refusal: &dyn Fn(usize) -> Option<&'static str>,
+    name: &dyn Fn(&dfo_items::Item) -> String,
+) -> Vec<Good> {
+    use dfo_economy::{market as m, trade_modes as tm};
+    let mut out = Vec::new();
+    for (at, item) in items.iter().enumerate() {
+        if item.0.get("provenance").and_then(Value::as_str).is_some_and(kept) {
+            continue;
+        }
+        let rec = Value::Object(item.0.clone());
+        let why = m::good_refusal(forms, &rec).or_else(|| (!wire_ok(item)).then_some("shape"));
+        let loaded = why.is_none() && refusal(at) == Some(tm::WAGON_LOADED_TRADE_TEXT);
+        let why = match why {
+            Some(w) => Some(m::good_refusal_words(w).unwrap_or(w).to_string()),
+            None if loaded => Some(tm::WAGON_LOADED_MARKET_WORDS.to_string()),
+            None => None,
+        };
+        out.push(Good { at, name: name(item), why });
+    }
+    out
+}
+
+// pkg-winrows-smallports
+/// createMarketGoods `goodName(rec)`: a record named as the pack names it (`item` the record through the wire's
+/// clamp), else "a piece".
+pub fn good_name(item: Option<&dfo_items::Item>, name: &dyn Fn(&dfo_items::Item) -> String) -> String {
+    item.map_or_else(|| "a piece".to_string(), name)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
 
     // pkg-winrows-drive
+    #[test]
+    fn a_stall_opened_sweeps_and_the_answer_ends_the_sweep() {
+        let mut v = VendorHost::default();
+        let out = v.open_home_vendor(true, "v1", false, "");
+        assert!(out.intents.contains(&ask(SCREEN, "sweep", &[])));
+        assert!(v.arrivals.sweeping);
+        v.sweep_answered(&serde_json::json!({ "road": { "ok": true }, "settle": { "ok": true } }), 0.0);
+        assert!(!v.arrivals.sweeping);
+    }
+
     #[test]
     fn the_arrivals_clock_asks_a_sweep_when_it_fires() {
         let mut v = VendorHost::default();
@@ -340,5 +411,38 @@ mod tests {
         assert!(h.waypoint_on(&row, Some("Wayrest")).says[0].starts_with("Waypoint set: Bo's house in Wayrest."));
         h.stocked(&json!({ "ok": true, "data": { "vendor": { "map": 7, "buildingKey": 3 } } }));
         assert!(h.waypoint.is_none());
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_goods_carry_the_js_words() {
+        let it = |v: Value| dfo_items::Item(v.as_object().unwrap().clone());
+        let items = vec![
+            it(json!({ "itemGroup": "Weapons", "templateIndex": 1, "equipSlot": 3, "name": "Sword" })),
+            it(json!({ "itemGroup": "Weapons", "templateIndex": 1, "name": "Kept", "provenance": "k1" })),
+            it(json!({ "itemGroup": "Weapons", "templateIndex": 1, "name": "Wagon" })),
+            it(json!({ "itemGroup": "Weapons", "templateIndex": 1, "name": "Axe" })),
+            it(json!({ "itemGroup": "Weapons", "templateIndex": 1, "name": "Odd" })),
+        ];
+        let name = |i: &dfo_items::Item| i.0["name"].as_str().unwrap_or("").to_string();
+        let g = market_goods(
+            &items,
+            &Default::default(),
+            &|p| p == "k1",
+            &|i| i.0["name"] != "Odd",
+            &|at| (at == 2).then_some(dfo_economy::trade_modes::WAGON_LOADED_TRADE_TEXT),
+            &name,
+        );
+        let whys: Vec<_> = g.iter().map(|g| (g.at, g.why.as_deref())).collect();
+        assert_eq!(
+            whys,
+            vec![
+                (0, Some("worn - take it off first")),
+                (2, Some("your wagon. Empty it first")),
+                (3, None),
+                (4, Some("not an item the market knows")),
+            ]
+        );
+        assert_eq!(good_name(None, &name), "a piece");
     }
 }

@@ -34,9 +34,8 @@ const GS_REACH = 'all';
 // LOCAL_PLAY_START=hall: the save stands in Daggerfall, a town with guild halls, for the spell maker step // pkg-panels-open
 const START = ['dungeon', 'hall'].includes(process.env.LOCAL_PLAY_START) ? process.env.LOCAL_PLAY_START : 'town'; // pkg-panels-open
 const DAGGERFALL = { x: 207, y: 213 }; // pkg-panels-open
-// the dungeon run's seat is counted and logged, never cut to death (seatVitals.js GS_VITALS=measure), so the fight
-// lasts until the claim; the town run keeps the server's default
-const SURVIVE = START === 'dungeon' ? { GS_VITALS: 'measure' } : {};
+// LOCAL_PLAY_VITALS=measure: the seat's count is logged, never cut to death (seatVitals.js); unset, the server's default
+const SURVIVE = process.env.LOCAL_PLAY_VITALS === 'measure' ? { GS_VITALS: 'measure' } : {};
 const HOLD = { pixel: { x: 109, y: 158 }, mapId: 187853213 };
 
 const out = process.argv[2];
@@ -77,7 +76,10 @@ layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, .
 // channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
 const LEVELER = 'LocalLeveler';
 const lv = await svc.seated(LEVELER);
-layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400, spells: SPELLS });
+// it wears the same pack, so the peers' run (hosts/peers/local.rs) sees it dressed
+layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400,
+  // a path held and its reset's price in the purse, so the spec reset's money act can be asked end to end
+  arcanePath: 'battlemage', goldPieces: 200000, spells: SPELLS, items: ITEMS });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;

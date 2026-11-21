@@ -7,6 +7,9 @@ file in `src/shaders/`. Each WGSL file's header names its JS program and what it
 `frame.wgsl` holds the uniforms the world programs share. `fog.wgsl` ports `src/render/fogGlsl.js` FOG_GLSL (the
 linear, exp and exp2 fog); the focus, the haze and the Deep Waters fog are not ported yet.
 
+`sun_shadow.wgsl` ports `src/render/shadowPass.js` SHADOW_GLSL's sun half (the three cascades, the four-tap kernel, the
+handover band); the world and flat programs read it at group 3 while `Renderer::set_sun_shadows` is on.
+
 Two chunks wait for the terrain and Enhanced Lighting programs that include them. `wet.wgsl` ports
 `src/render/wetGlsl.js` (the wet ground, puddles and ripples; `wet.rs` fills its dials). `ecotone.wgsl` ports
 `src/render/ecotoneGlsl.js` (the biome blend; `ecotone.rs` fills its dials and bindings). The classic look's
@@ -179,9 +182,9 @@ Left out of the ported programs, for later work:
 | src/render/rocketPass.js | ROCKET_HORSE_VS + ROCKET_HORSE_FS | Rocket event flying horses and clouds | no |
 | src/render/serpentRender.js | MESH_VS + MESH_FS | sea serpent body | no |
 | src/render/serpentRender.js | FLAT_VS + FLAT_FS | sea serpent marks | no |
-| src/render/shadowPass.js | mesh/terrain/char/charSkin VS + DEPTH_FS (shadowDepthPrograms) | shadow map depth, opaque casters | no |
-| src/render/shadowPass.js | mesh VS + DEPTH_CUT_FS | shadow depth, cutout meshes | no |
-| src/render/shadowPass.js | bb/mesh/char/charSkin VS + DEPTH_BB_FS | shadow depth, alpha-tested flats and bodies | no |
+| src/render/shadowPass.js | mesh/terrain/char/charSkin VS + DEPTH_FS (shadowDepthPrograms) | shadow map depth, opaque casters | **yes**: `sun_depth.wgsl` + the mesh stage in `sun_shadow.rs` (the sun's three cascades; no cube maps, no bodies' skins) |
+| src/render/shadowPass.js | mesh VS + DEPTH_CUT_FS | shadow depth, cutout meshes | **yes**: `sun_depth.wgsl` (one program cuts every mesh at half alpha) |
+| src/render/shadowPass.js | bb/mesh/char/charSkin VS + DEPTH_BB_FS | shadow depth, alpha-tested flats and bodies | **yes**: `sun_depth.wgsl` + the flat stage in `sun_shadow.rs` (flats only; no wind sway) |
 | src/render/shadowPass.js | mesh VS + DEPTH_GLASS_FS | shadow depth, building window glass cut | no |
 | src/render/shadowPass.js | DEPTH_COPY_VS + DEPTH_COPY_FS | shadow cache depth copy | no |
 | src/render/shipFlagPass.js | FLAG_VS + FLAG_FS (FLAG_PROGRAMS) | ship flag at the masthead | **yes**: `flag_cloth.wgsl` |

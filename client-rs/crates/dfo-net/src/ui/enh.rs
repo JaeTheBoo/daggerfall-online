@@ -128,7 +128,10 @@ fn post(a: &Args, b: &EnhBooks) -> UiRoute {
     let id = fields.first().map(String::as_str);
     let head = |id: &str| b.post.iter().find(|p| p.id == id);
     match (verb, id) {
-        ("OpenWindow" | "Close" | "Back" | "ReportDoor" | "InboxDoor", _) => UiRoute::Window,
+        // the envelope looks at the box (serverPost.js look), unless a look is out
+        ("OpenWindow", _) if b.post_looking => UiRoute::Window,
+        ("OpenWindow", _) => account(ar::post_box_call()),
+        ("Close" | "Back" | "ReportDoor" | "InboxDoor", _) => UiRoute::Window,
         ("Open", Some(id)) if b.post_opened.iter().any(|o| o == id) => UiRoute::Window,
         ("Open", Some(id)) => account(ar::post_read_call(&json!(id))),
         ("Throw", Some(id)) if head(id).is_some_and(|p| p.item && !p.claimed) => UiRoute::Window,

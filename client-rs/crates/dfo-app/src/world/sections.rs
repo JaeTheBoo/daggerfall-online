@@ -109,7 +109,7 @@ const TOWER_KEY: u64 = 0x1164_7000_0001;
 const TOWER_FIRE_KEY: u64 = 0x1164_7000_0002;
 
 /// A yard model (dfo-scene's port meshes) as the renderer's mesh, its pictures by archive and record.
-fn yard_mesh(m: dfo_scene::mesh::ModelMesh) -> dfo_render::MeshData {
+pub(crate) fn yard_mesh(m: dfo_scene::mesh::ModelMesh) -> dfo_render::MeshData {
     let draws = (m.draws.iter())
         .map(|d| dfo_render::MeshDraw {
             first_index: d.start_index,
@@ -122,7 +122,7 @@ fn yard_mesh(m: dfo_scene::mesh::ModelMesh) -> dfo_render::MeshData {
 }
 
 /// merchantYardsHost.js yardToScene as a matrix: the place's frame turned `yaw` degrees and stood at `at`.
-fn yard_matrix(at: [f64; 3], yaw: f64) -> dfo_render::camera::Mat4 {
+pub(crate) fn yard_matrix(at: [f64; 3], yaw: f64) -> dfo_render::camera::Mat4 {
     let a = yaw.to_radians();
     let (c, s) = (a.cos() as f32, a.sin() as f32);
     let [x, y, z] = at.map(|v| v as f32);

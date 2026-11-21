@@ -90,6 +90,8 @@ pub struct Built {
     /// The meshes (indices into `scene.meshes`) that are a dungeon's action doors: their colliders are the JS's door
     /// buckets (dungeonContext.js isDoorBucket), which the automap's reveal looks past.
     pub door_meshes: Vec<usize>,
+    /// Each placed model's mesh and its model id (a searcher's kinds, a graveyard's headstones).
+    pub model_meshes: Vec<(usize, u32)>,
 }
 
 /// ARENA2 files by name, case-insensitively (the data ships upper case).
@@ -180,6 +182,7 @@ struct Builder<'p> {
     climate_free: HashSet<u32>,
     /// The meshes placed as action doors.
     door_meshes: Vec<usize>,
+    model_meshes: Vec<(usize, u32)>,
 }
 
 impl<'p> Builder<'p> {
@@ -196,6 +199,7 @@ impl<'p> Builder<'p> {
             own_textures: HashMap::new(),
             climate_free: HashSet::new(),
             door_meshes: Vec::new(),
+            model_meshes: Vec::new(),
         })
     }
 
@@ -261,6 +265,7 @@ impl<'p> Builder<'p> {
                 MeshDraw { first_index: d.start_index, index_count: d.index_count, texture }
             })
             .collect();
+        self.model_meshes.push((self.meshes.len(), p.model_id));
         self.meshes.push(MeshData {
             positions: m.positions,
             normals: m.normals,
@@ -349,6 +354,7 @@ impl<'p> Builder<'p> {
             lights,
             ambient,
             door_meshes: self.door_meshes,
+            model_meshes: self.model_meshes,
         }
     }
 }
@@ -605,6 +611,13 @@ pub fn load_dungeon(arena2: &Path, region: &str, location: &str, online: bool) -
 /// (px, py), copying the template lairPick's hash takes of that kind and laid out to its own plan, in `world_climate`.
 /// Whether a lair stands there at all is the world's roll (`crate::dungeon` docs).
 pub fn load_lair(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32) -> Result<Built, String> {
+    let site = lair_site(arena2, px, py, kind, world_climate)?;
+    let size = dungeon::online_size(&site, false);
+    load_site(arena2, &site, size)
+}
+
+/// The lair of `kind` on world pixel (px, py) as a site (load_lair's site), for the hosts that read its layout.
+pub fn lair_site(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32) -> Result<DungeonSite, String> {
     let (maps_b, climate_b, politic_b) =
         (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
     let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
@@ -614,9 +627,7 @@ pub fn load_lair(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32)
     let c = dungeon::lair_cell_of(px, py).ok_or("that pixel is off the lair grid")?;
     let template = dungeon::lair_template_at(&templates, kind, c).ok_or("no template of that kind")?;
     let base = dfo_assets::maps::world_climate_settings(world_climate).climate_type;
-    let site = dungeon::lair_site_of(template, &pools, c, world_climate, base).ok_or("its kind lays no plan")?;
-    let size = dungeon::online_size(&site, false);
-    load_site(arena2, &site, size)
+    dungeon::lair_site_of(template, &pools, c, world_climate, base).ok_or_else(|| "its kind lays no plan".into())
 }
 
 /// Every MAPS.BSA location (the lairs' templates read them all); a region or location that does not read is skipped,
@@ -690,8 +701,16 @@ pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, 
     let laid = interior::layout_interior(rmb, index, record, |id| interior_model(&mut b, id))?;
     let climate_base = TEMPERATE.0;
     let remap = |a: u32, r: u32| climate::apply_climate(a as i32, r as i32, climate_base, Season::Summer);
-    for p in laid.placements.iter().map(|p| &p.placed).chain(laid.action_doors.iter().map(|d| &d.placed)) {
+    for p in laid.placements.iter().map(|p| &p.placed) {
         b.place(p, [0.0; 2], &remap)?;
+    }
+    // the room's action doors, each its own mesh, which the interior host swings
+    for p in laid.action_doors.iter().map(|d| &d.placed) {
+        let at = b.meshes.len();
+        b.place(p, [0.0; 2], &remap)?;
+        if b.meshes.len() > at {
+            b.door_meshes.push(at);
+        }
     }
     for f in &laid.flats {
         b.flat(f, [0.0; 2], false);

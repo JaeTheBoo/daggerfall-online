@@ -1,0 +1,23 @@
+[package]
+name = "dfo-rulest"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The places past the Bay: TAMRIEL1's cities on a trace, and each province's made towns and villages, placed and named."
+
+[dependencies]
+# hash32 (blockHash.js)
+dfo-js = { path = "../dfo-js" }
+# V8's Math.hypot, so the snaps and the spacing match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the trace, the fit and PROVINCE_OF_ID (tamrielLand.js, tamrielFrame.js)
+dfo-terrain = { path = "../dfo-terrain" }
+# DFRandom (dfRandom.js)
+dfo-items = { path = "../dfo-items" }
+# NameHelper's banks and firstName (nameHelper.js)
+dfo-tail = { path = "../dfo-tail" }
+# provinceNameBank (tamrielPeople.js)
+dfo-rulesg = { path = "../dfo-rulesg" }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

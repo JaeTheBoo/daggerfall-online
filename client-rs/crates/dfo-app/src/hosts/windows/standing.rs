@@ -11,8 +11,65 @@ pub const SCREEN: &str = "standing";
 /// The watch looks this often, ms.
 pub const STANDING_LOOK_MS: f64 = 1000.0;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("standing", "src/scenes/cityGuards.js:guardSeesPlayer (a guard's sight of the player)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
+
+// pkg-winrows-smallports
+/// src/scenes/cityGuards.js GUARD_NPC_SPAWN_RANGE, GUARD_SEEN_ANGLE.
+pub const GUARD_NPC_SPAWN_RANGE: f64 = 77.5;
+pub const GUARD_SEEN_ANGLE: f64 = 95.0;
+
+/// A wandering NPC of the pool as the watch's eye reads it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Watcher {
+    pub guard: bool,
+    pub pos: [f64; 3],
+    pub fwd_yaw: f64,
+}
+
+fn angle_deg(v: [f64; 3], fwd: [f64; 3]) -> f64 {
+    let l = v[0].hypot(v[2]);
+    let l = if l == 0.0 { 1e-9 } else { l };
+    let f = fwd[0].hypot(fwd[2]);
+    let f = if f == 0.0 { 1e-9 } else { f };
+    let cos = (v[0] * fwd[0] + v[2] * fwd[2]) / (l * f);
+    cos.clamp(-1.0, 1.0).acos() * 180.0 / std::f64::consts::PI
+}
+
+// pkg-winrows-smallports
+/// src/scenes/cityGuards.js:guardSeesPlayer: the first guard of the pool within GUARD_NPC_SPAWN_RANGE, facing the player
+/// within GUARD_SEEN_ANGLE, whose eye (0.7 up) reaches the player's chest (0.6 up) unblocked (`raycast`, the collider's
+/// hit distance, NaN/inf none) and uncovered (`cover`, ai/cover.js coverDistance with sight). Its index, or None.
+/// CLIENT-DECIDES: the watch's stop is asked of the world only when a guard sees.
+pub fn guard_sees_player(
+    feet: [f64; 3],
+    pool: &[Watcher],
+    raycast: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+    cover: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+) -> Option<usize> {
+    for (i, p) in pool.iter().enumerate() {
+        if !p.guard {
+            continue;
+        }
+        let to = [feet[0] - p.pos[0], feet[1] - p.pos[1], feet[2] - p.pos[2]];
+        let dist = (to[0] * to[0] + to[1] * to[1] + to[2] * to[2]).sqrt();
+        if dist > GUARD_NPC_SPAWN_RANGE {
+            continue;
+        }
+        if angle_deg(to, [p.fwd_yaw.sin(), 0.0, p.fwd_yaw.cos()]) > GUARD_SEEN_ANGLE {
+            continue;
+        }
+        let eye = [p.pos[0], p.pos[1] + 0.7, p.pos[2]];
+        let d = if dist == 0.0 { 1.0 } else { dist };
+        let dir = [to[0] / d, (to[1] + 0.6) / d, to[2] / d];
+        let hit = raycast(eye, dir, dist);
+        if (!hit.is_finite() || hit >= dist - 1e-3)
+            && cover(eye, dir, dist).partial_cmp(&(dist - 1e-3)) != Some(std::cmp::Ordering::Less)
+        {
+            return Some(i);
+        }
+    }
+    None
+}
 
 /// A stop the world says (`open(region, clocks)`'s reads).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -226,5 +283,19 @@ mod tests {
             legal_notice_line("X", 0, -1, "", None),
             "Your standing with the law of X falls (-1). You are a common citizen."
         );
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn a_guard_sees_in_his_cone_and_range_past_no_wall() {
+        let none = |_: [f64; 3], _: [f64; 3], _: f64| f64::INFINITY;
+        let g = |guard| Watcher { guard, pos: [0.0, 0.0, 0.0], fwd_yaw: 0.0 };
+        assert_eq!(guard_sees_player([0.0, 0.0, 10.0], &[g(false), g(true)], &none, &none), Some(1));
+        assert_eq!(guard_sees_player([10.0, 0.0, 0.0], &[g(true)], &none, &none), Some(0)); // 90 deg <= 95
+        assert_eq!(guard_sees_player([0.0, 0.0, -10.0], &[g(true)], &none, &none), None); // behind
+        assert_eq!(guard_sees_player([0.0, 0.0, 78.0], &[g(true)], &none, &none), None); // past 77.5
+        let wall = |_: [f64; 3], _: [f64; 3], _: f64| 5.0;
+        assert_eq!(guard_sees_player([0.0, 0.0, 10.0], &[g(true)], &wall, &none), None);
+        assert_eq!(guard_sees_player([0.0, 0.0, 10.0], &[g(true)], &none, &wall), None);
     }
 }

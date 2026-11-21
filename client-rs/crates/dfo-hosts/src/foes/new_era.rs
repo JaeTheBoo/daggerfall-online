@@ -196,3 +196,196 @@ pub fn engine_bed_volume(weight: f64, plane_pos: [f64; 3]) -> f64 {
     let away = plane_pos[0].hypot(plane_pos[1]).hypot(plane_pos[2]);
     1.6 * weight * (1400.0 / away).min(1.0)
 }
+
+// pkg-worldhosts-passes: the made sounds (src/world/newEraEvent.js "The sounds, made"), registered by the app host.
+
+/// newEraEvent.js NEWERA_RATE
+pub const NEWERA_RATE: f64 = 22050.0;
+
+/// newEraEvent.js seededRng (src/systems/wind/wind.js mulberry32).
+fn rng(seed: u32) -> impl FnMut() -> f64 {
+    let mut m = dfo_audio::made::Mulberry32::new(seed);
+    move || m.next_f64()
+}
+fn tone_at(freq: f64, sec: f64) -> f64 {
+    (2.0 * std::f64::consts::PI * freq * sec).sin()
+}
+/// newEraEvent.js normalise, then into the engine's f32 (a Float32Array).
+fn normalise(s: Vec<f64>, peak: f64) -> Vec<f32> {
+    let top = s.iter().fold(0.0f64, |t, v| t.max(v.abs()));
+    s.into_iter().map(|v| (if top > 0.0 { v * (peak / top) } else { v }) as f32).collect()
+}
+fn count(sec: f64) -> usize {
+    (sec * NEWERA_RATE).round() as usize
+}
+
+/// newEraRumbleSamples
+pub fn new_era_rumble_samples() -> Vec<f32> {
+    let n = count(5.0);
+    let mut draw = rng(0x4e01);
+    let (mut brown, mut low1, mut low2, mut swell) = (0.0, 0.0, 0.0, 0.5);
+    let mut out = vec![0.0; n];
+    for (i, o) in out.iter_mut().enumerate() {
+        let k = i as f64 / n as f64;
+        if i % 512 == 0 {
+            swell = swell * 0.7 + draw() * 0.3;
+        }
+        brown = brown * 0.995 + (draw() - 0.5) * 0.2;
+        low1 += 0.02 * (brown - low1);
+        low2 += 0.02 * (low1 - low2);
+        let env = (k / 0.12).min(1.0) * ((1.0 - k) / 0.3).min(1.0);
+        *o = low2 * env * (0.6 + 0.8 * swell);
+    }
+    normalise(out, 0.9)
+}
+
+/// newEraBoomSamples
+pub fn new_era_boom_samples() -> Vec<f32> {
+    let n = count(6.5);
+    let mut draw = rng(0x4e02);
+    let (mut low1, mut low2, mut phase) = (0.0, 0.0, 0.0);
+    let mut out = vec![0.0; n];
+    for (i, o) in out.iter_mut().enumerate() {
+        let sec = i as f64 / NEWERA_RATE;
+        let noise = draw() - 0.5;
+        let cut = 0.02 + 0.23 * (-sec / 0.5).exp();
+        low1 += cut * (noise - low1);
+        low2 += cut * (low1 - low2);
+        let body = low2 * ((-sec / 1.4).exp() + 0.4 * (-sec / 3.5).exp()) * (sec / 0.01).min(1.0);
+        let t = (sec / 2.0).min(1.0);
+        phase += (55.0 + (28.0 - 55.0) * t) / NEWERA_RATE;
+        let thump = (2.0 * std::f64::consts::PI * phase).sin() * (-sec / 1.0).exp() * 0.35;
+        let snap = if sec < 0.04 { noise * (1.0 - sec / 0.04) * 0.6 } else { 0.0 };
+        *o = body * 4.0 + thump + snap;
+    }
+    let tail = count(0.4);
+    for i in 0..tail {
+        out[n - 1 - i] *= i as f64 / tail as f64;
+    }
+    normalise(out, 0.95)
+}
+
+/// newEraEngineSamples
+pub fn new_era_engine_samples() -> Vec<f32> {
+    let n = count(2.0);
+    let out = (0..n)
+        .map(|i| {
+            let sec = i as f64 / NEWERA_RATE;
+            let mut sum = 0.0;
+            for freq in [67.5, 68.0, 68.5, 69.0] {
+                for h in 1..=8 {
+                    sum += tone_at(freq * h as f64, sec) / h as f64;
+                }
+            }
+            sum + 0.12 * tone_at(1150.0, sec)
+        })
+        .collect();
+    normalise(out, 0.8)
+}
+
+/// newEraWhistleSamples
+pub fn new_era_whistle_samples() -> Vec<f32> {
+    let n = count(4.0);
+    let mut phase = 0.0f64;
+    let out = (0..n)
+        .map(|i| {
+            let k = i as f64 / n as f64;
+            let freq = 1500.0
+                * (380.0f64 / 1500.0).powf(k)
+                * (1.0 + 0.006 * (2.0 * std::f64::consts::PI * 5.0 * k * 4.0).sin());
+            phase += freq / NEWERA_RATE;
+            phase -= phase.floor();
+            let env = (k / 0.1).min(1.0) * (0.5 + 0.5 * k) * ((1.0 - k) / 0.05).min(1.0);
+            (2.0 * std::f64::consts::PI * phase).sin() * env
+        })
+        .collect();
+    normalise(out, 0.6)
+}
+
+/// newEraCrackSamples
+pub fn new_era_crack_samples() -> Vec<f32> {
+    let n = count(1.4);
+    let mut draw = rng(0x4e03);
+    let (mut snap, mut last, mut low) = (0.0, 0.0, 0.0);
+    let out = (0..n)
+        .map(|i| {
+            let k = i as f64 / n as f64;
+            if draw() < 0.004 * (1.0 - k) {
+                snap = 0.6 + 0.4 * draw();
+            }
+            snap *= 0.985;
+            let noise = draw() - 0.5;
+            let high = noise - last;
+            last = noise;
+            low += 0.01 * (noise - low);
+            high * snap + low * 3.0 * (1.0 - k)
+        })
+        .collect();
+    normalise(out, 0.85)
+}
+
+/// newEraTearSamples
+pub fn new_era_tear_samples() -> Vec<f32> {
+    let n = count(1.2);
+    let mut draw = rng(0x4e04);
+    let (mut grain, mut low1, mut low2) = (0.0, 0.0, 0.0);
+    let out = (0..n)
+        .map(|i| {
+            let k = i as f64 / n as f64;
+            if i % 90 == 0 {
+                grain = if draw() < 0.7 { 0.3 + 0.7 * draw() } else { 0.05 };
+            }
+            let noise = draw() - 0.5;
+            low1 += 0.35 * (noise - low1);
+            low2 += 0.05 * (noise - low2);
+            let env = (std::f64::consts::PI * k).sin().powf(0.6);
+            (low1 - low2) * grain * env
+        })
+        .collect();
+    normalise(out, 0.7)
+}
+
+/// newEraDroneSamples
+pub fn new_era_drone_samples() -> Vec<f32> {
+    let n = count(7.0);
+    let out = (0..n)
+        .map(|i| {
+            let (sec, k) = (i as f64 / NEWERA_RATE, i as f64 / n as f64);
+            let tone = tone_at(43.0, sec) + 0.5 * tone_at(86.0, sec) + 0.25 * tone_at(129.0, sec);
+            tone * (sec / 1.5).min(1.0) * (1.0 - k).powf(1.5)
+        })
+        .collect();
+    normalise(out, 0.8)
+}
+
+/// newEraHost.js NEWERA_SOUNDS: each key with what makes it.
+pub fn new_era_made_sounds() -> Vec<(&'static str, Vec<f32>)> {
+    let make: [fn() -> Vec<f32>; 7] = [
+        new_era_rumble_samples,
+        new_era_boom_samples,
+        new_era_engine_samples,
+        new_era_whistle_samples,
+        new_era_crack_samples,
+        new_era_tear_samples,
+        new_era_drone_samples,
+    ];
+    NEWERA_SOUND_KEYS.iter().zip(make).map(|((_, key), m)| (*key, m())).collect()
+}
+
+#[cfg(test)]
+mod made_tests {
+    use super::*;
+
+    #[test]
+    fn the_made_sounds_peak_where_the_js_says() {
+        let s = new_era_made_sounds();
+        let peaks = [0.9, 0.95, 0.8, 0.6, 0.85, 0.7, 0.8];
+        let secs = [5.0, 6.5, 2.0, 4.0, 1.4, 1.2, 7.0];
+        for ((k, v), (p, sec)) in s.iter().zip(peaks.iter().zip(secs)) {
+            assert!(k.starts_with("newera:"));
+            assert_eq!(v.len(), (sec * NEWERA_RATE).round() as usize);
+            let top = v.iter().fold(0.0f32, |t, x| t.max(x.abs()));
+            assert!((f64::from(top) - p).abs() < 1e-5, "{k} {top}");
+        }
+    }
+}

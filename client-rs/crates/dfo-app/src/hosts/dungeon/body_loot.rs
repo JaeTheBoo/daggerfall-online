@@ -108,8 +108,6 @@ impl BodyLoot {
     }
 
     /// `stateOf`: what the reader makes of a body, None for a body never heard of.
-    // shortcut: read by the body's plaque once the corpse window draws (hosts/windows/corpse.rs).
-    #[allow(dead_code)]
     pub fn state(&self, from: &str, seq: i64) -> Option<BodyState> {
         self.readers.get(&(from.to_owned(), seq)).map(|r| body_state_of(Some(&r.digest), &r.items))
     }
@@ -137,6 +135,21 @@ impl BodyLoot {
         out
     }
 
+    /// The pieces the reader holds of a peer's body, in place order, for its plaque: each place not gone whose record
+    /// reads as a piece (a hidden or unreadable one is not shown).
+    pub fn rows(&self, from: &str, seq: i64) -> Vec<Value> {
+        let Some(r) = self.readers.get(&(from.to_owned(), seq)) else { return Vec::new() };
+        r.items
+            .iter()
+            .enumerate()
+            .filter(|(p, _)| !dfo_loot::body_loot::place_gone(&r.digest, *p))
+            .filter_map(|(_, rec)| match rec {
+                Some(Record::Piece(it)) => Some(Value::Object(it.0.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// The body's window opened: an unborn body is peeked on the next update, past its retry.
     pub fn peek_now(&mut self, from: &str, seq: i64) {
         if let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) {
@@ -157,8 +170,6 @@ pub const PUPPET_LEAP_SLACK: f64 = 2.0;
 
 /// The owner's half (bodyLootHost.js `ownerPeek`, `ownerClaims` through dfo-rulesm `BodyOwner`): the bodies of foes
 /// this page owns, minted as they fall, and a peer's peek or claim on one answered on the hit lane.
-// shortcut: the Rust client owns no foes yet (the game server holds them, GS_REACH), so nothing mints a body here;
-// a peer's word answers NotMine until an owned pool calls `mint`.
 pub struct OwnBodies {
     owner: dfo_rulesm::body_owner::BodyOwner,
     bodies: HashMap<i64, (dfo_rulesm::body_owner::OwnBody, [f64; 3])>,
@@ -178,7 +189,6 @@ impl Default for OwnBodies {
 
 impl OwnBodies {
     /// `ownState(f)`: a dead foe of mine (`seq`) lying at `at`, its pieces (whole stack, shareable record).
-    #[allow(dead_code)]
     pub fn mint(&mut self, seq: i64, at: [f64; 3], pieces: &[(Option<f64>, Option<Value>)]) {
         let st = self.owner.mint(seq as f64, pieces);
         self.bodies.insert(seq, (st, at));
@@ -277,5 +287,6 @@ mod tests {
         assert_eq!(b.update(0.0, Some([0.0; 3]), &at).len(), 1);
         assert!(b.answer_frame("peer", &frame));
         assert_ne!(b.state("peer", 7), Some(BodyState::Unborn));
+        assert!(b.rows("peer", 7).is_empty(), "an unreadable record is not shown");
     }
 }
