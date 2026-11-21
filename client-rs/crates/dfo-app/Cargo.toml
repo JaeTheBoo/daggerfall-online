@@ -72,13 +72,15 @@ dfo-rulesi = { path = "../dfo-rulesi" }
 dfo-rulesk = { path = "../dfo-rulesk" }
 # pkg-dungeon: bodyLootHost.js owner half and the served swing's damage-frame pass (served_swings)
 dfo-rulesm = { path = "../dfo-rulesm" }
+# hostCombat.js's combat laws: the own foes' landing, voices and sounds
+dfo-rulesw = { path = "../dfo-rulesw" }
+dfo-rulesy = { path = "../dfo-rulesy" }
 # pkg-dungeon: the wear host's kits map
 indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
 dfo-ruleso = { path = "../dfo-ruleso" }
 dfo-rulest = { path = "../dfo-rulest" }
-dfo-rulesy = { path = "../dfo-rulesy" }
 # the roads past the Bay: a region's build and the road router (scenes3 tamriel_roads)
 dfo-rulesr = { path = "../dfo-rulesr" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
