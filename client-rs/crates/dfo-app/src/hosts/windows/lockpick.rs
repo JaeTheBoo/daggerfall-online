@@ -21,6 +21,25 @@ pub const UNPORTED: &[(&str, &str)] = &[
     ("lockpick", "src/world/actionSystem.js:lockpicked (the graph's door swung: the world's)"),
 ];
 
+// pkg-winrows-smallports
+/// src/ui/lockpickWindow.js LOCK_WORDS for a machine answer (lockpickAct.js's keys), `left` the picks after a snap.
+pub fn lock_word(answer: &str, left: i64) -> Option<String> {
+    use dfo_ui_desk::lockpick::{answer_words, Answer as A};
+    let a = match answer {
+        "lift" => A::Lift,
+        "springy" => A::Springy,
+        "set" => A::Set,
+        "false-set" => A::FalseSet,
+        "already" => A::Already,
+        "slip" => A::Slip,
+        "break" => A::Break,
+        "open" => A::Open,
+        "none" => A::None,
+        _ => return None,
+    };
+    Some(answer_words(a, left).0)
+}
+
 #[derive(Default)]
 pub struct LockpickDoor {
     pub host: LockpickHost,
@@ -159,6 +178,14 @@ impl LockpickDoor {
             }
         };
         let mut out = WinOut { lock: self.fed(), ..Default::default() };
+        // pkg-winrows-smallports: src/ui/lockpickWindow.js LOCK_WORDS[answer] (dfo-ui-desk answer_words), said; a snap
+        // counts the picks the door holds less the one gone.
+        if let Some(line) = answer.and_then(|a| {
+            let left = self.door.as_ref().map_or(0, |d| d.view.picks - 1).max(0);
+            lock_word(a, left)
+        }) {
+            out.says.push(line);
+        }
         if let Some(a @ ("break" | "open")) = answer {
             out.intents.push(ask(SCREEN, a, &[&self.key()]));
         }
@@ -223,5 +250,18 @@ mod tests {
         assert_eq!(out.lock.map(|l| l.seed), Some(dfo_trades::lockpick::lock_seed("k")));
         assert_eq!(d.answer(&mut items, "open").intents, vec![ask(SCREEN, "open", &["k"])]);
         assert_eq!(d.close(true, true).intents, vec![ask(SCREEN, "opened", &["k", "frontDoor"])]);
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_answers_carry_the_js_words() {
+        assert_eq!(lock_word("set", 0).as_deref(), Some("Click. The pin sets."));
+        assert_eq!(lock_word("break", 2).as_deref(), Some("Your lockpick snaps! 2 left."));
+        assert_eq!(lock_word("break", 0).as_deref(), Some("Your last lockpick snaps!"));
+        assert_eq!(
+            lock_word("false-set", 0).as_deref(),
+            Some("A false set. That pin is a spool, cut narrow so it catches early. Lift it and set it again.")
+        );
+        assert_eq!(lock_word("bogus", 0), None);
     }
 }
