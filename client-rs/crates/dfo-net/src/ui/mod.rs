@@ -15,6 +15,9 @@ pub mod rids;
 pub mod social;
 pub mod systems;
 pub mod world;
+// pkg-winrows-reach
+pub mod hosts;
+// pkg-winrows-reach end
 
 pub use crate::account_routes::Ask;
 use dfo_intent::UiAsk;
@@ -66,5 +69,8 @@ pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
         .or_else(|| world::route(&ask.screen, &ask.verb, &a, &books.world))
         .or_else(|| enh::route(&ask.screen, &ask.verb, &a, &books.enh))
         .or_else(|| panes::route(&ask.screen, &ask.verb, &a, &books.panes, books.social.character.as_deref()))
+        // pkg-winrows-reach
+        .or_else(|| hosts::route(&ask.screen, &ask.verb, &a, books.social.character.as_deref()))
+        // pkg-winrows-reach end
         .unwrap_or(UiRoute::Refused)
 }
