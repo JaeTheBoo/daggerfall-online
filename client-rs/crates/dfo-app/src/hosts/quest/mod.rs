@@ -314,6 +314,32 @@ mod tests {
         assert_eq!(again.machine.as_ref().map(|m| m.quests().len()), Some(1));
     }
 
+    struct Zero;
+    impl dfo_quest::Dice for Zero {
+        fn draw(&mut self, _: &str) -> f64 {
+            0.0
+        }
+    }
+
+    #[test]
+    fn the_journal_carries_every_entry_and_the_tracker_the_latest() {
+        let script = "Quest: JOURNAL1\nQRC:\nQuestorOffer:  [1000]\n<ce>Offer.\n\nMessage:  1011\nThe first entry.\n\n\
+Message:  1012\nThe second entry.\n\nQBN:\n\n--\tQuest start-up:\n";
+        let lines: Vec<String> = script.lines().map(str::to_string).collect();
+        let mut h = QuestHost::with_where(Box::new(lens::NoWhere));
+        let mut acts = QuestActs::default();
+        let mut w = ClientWorld { now: 0.0, player: None, acts: &mut acts, places: None };
+        let m = h.machine.as_mut().expect("the pack's tables parse");
+        let q = m.parse(&lines, 0, &mut w, Box::new(Zero)).expect("it parses");
+        let uid = m.start(q, &mut w).expect("it starts");
+        let q = m.quest_mut(uid).unwrap();
+        q.log.push(dfo_quest::quest::LogEntry { step: 0, message: 1011, time: 1.0 });
+        q.log.push(dfo_quest::quest::LogEntry { step: 1, message: 1012, time: 2.0 });
+        h.look(None);
+        assert_eq!(h.looked[0].lines, ["The first entry.", "", "The second entry."]);
+        assert_eq!(h.looked[0].latest, ["The second entry."]);
+    }
+
     #[test]
     fn a_find_past_the_bay_keeps_its_own_pixel() {
         // TAMRIEL-WIDE: a place past the Bay has no MAPS row; its site's pixel is the Find's.
