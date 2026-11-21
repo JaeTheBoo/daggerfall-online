@@ -55,6 +55,7 @@ fn way(kind: DoorType) -> WayDoor {
         record: 2,
         cell: [1, 0],
         map_id: 7,
+        tavern: false,
         building: None,
     }
 }

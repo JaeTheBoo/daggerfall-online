@@ -14,9 +14,20 @@ use serde_json::{json, Value};
 use super::UiRoute;
 use crate::relay::Event;
 
+/// decorRoom.js DECOR_LIST_RETRY_MS / DECOR_LIST_RETRY_MAX_MS.
+const DECOR_LIST_RETRY_MS: f64 = 2_000.0;
+const DECOR_LIST_RETRY_MAX_MS: f64 = 30_000.0;
+
 /// The names the room said and the profile asked for.
 #[derive(Debug, Default)]
 pub struct OpenBook {
+    /// The room the decorator stands in, while it is the player's own house: its block and record (decorTool.js
+    /// decorHere), set by the client each frame.
+    pub decor_room: Option<(String, u32)>,
+    /// The questlines on offer at the notice board, `(id, title)` (questlineOffers.js board), set by the client.
+    pub lines: Vec<(String, String)>,
+    /// The reader's guild board (`accountBoard.guildRead`).
+    pub guild_board: Option<Result<Value, String>>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).
     names: HashMap<String, String>,
     /// The profile being asked for, and its card once answered (`_profileAsk`, `onCard`'s `d.card`).
@@ -25,12 +36,17 @@ pub struct OpenBook {
     door: Option<Option<String>>,
     /// The town the board stands in: (region, location) names, its map id, its region index and its seat.
     pub town: Option<Town>,
+    /// decorRoom.js askDecorList's next ask: (wall ms, its wait).
+    decor_retry: Option<(f64, f64)>,
     /// The board's last read (`accountBoard.read`): its data, or its refusal; None while unread.
     pub board: Option<Result<Value, String>>,
     /// The writs' last read (`accountProf.writs`), as the board's.
     pub writs: Option<Result<Value, String>>,
     /// The seat's standings (`accountSeats.standings`), as the board's.
     pub standings: Option<Result<Value, String>>,
+    /// The seat's works and stockpile (`accountSeats.forts`) and where the guild gives (`accountSeats.gifts`).
+    pub forts: Option<Result<Value, String>>,
+    pub gifts: Option<Result<Value, String>>,
     /// The last act's word (noticeWindow.js `word`): whether it went well, and the refusal named.
     pub word: Option<(bool, String)>,
     /// An act answered well: the board is read again (noticeWindow.js act: `deps.book.cached(map)`).
@@ -101,6 +117,9 @@ impl OpenBook {
             "accountBoard.read" => self.board = Some(got()),
             "accountProf.writs" => self.writs = Some(got()),
             "accountSeats.standings" => self.standings = Some(got()),
+            "accountBoard.guildRead" => self.guild_board = Some(got()),
+            "accountSeats.forts" => self.forts = Some(got()),
+            "accountSeats.gifts" => self.gifts = Some(got()),
             // noticeWindow.js act: the act's word, the board read afresh after one that went well
             r if r.starts_with("accountBoard.") => {
                 let why = answer.get("error").and_then(Value::as_str).unwrap_or("offline");
@@ -108,6 +127,32 @@ impl OpenBook {
                 self.reread |= ok;
             }
             _ => {}
+        }
+    }
+
+    /// decorRoom.js askDecorList: while the decorator is shown and its room's list has not come (`r.data.pieces`), the
+    /// list is asked again, after DECOR_LIST_RETRY_MS doubling up to DECOR_LIST_RETRY_MAX_MS. The first ask is
+    /// AcctBook::shown's. `wall` is the wall clock (ms).
+    // shortcut: an ask still in flight (10 s wait) may be asked again; upgrade when the service's answers say which
+    // ask they close.
+    pub fn decor_again(&mut self, acct: &super::inbound_acct::AcctBook, wall: f64) -> Option<crate::ui::Ask> {
+        let have = acct.decor.as_ref().is_some_and(|d| d.get("pieces").is_some_and(Value::is_array));
+        let house = acct.house.as_ref().filter(|_| acct.shown_panel() == Some("decor") && !have);
+        let Some((m, b)) = house else {
+            self.decor_retry = None;
+            return None;
+        };
+        match self.decor_retry {
+            None => {
+                self.decor_retry = Some((wall + DECOR_LIST_RETRY_MS, DECOR_LIST_RETRY_MS));
+                None
+            }
+            Some((at, wait)) if wall >= at => {
+                let next = (2.0 * wait).min(DECOR_LIST_RETRY_MAX_MS);
+                self.decor_retry = Some((wall + next, next));
+                crate::account_routes::account_decor_list(m, b, &Value::Null, &Value::Null).ok()
+            }
+            Some(_) => None,
         }
     }
 
@@ -136,13 +181,10 @@ impl OpenBook {
                 return None;
             }
             // spellMakerWindow.js buy: `bookAct(entity, 'spellMake', a)` -> realmActs.js doAct -> realmHome.js act,
-            // the home's `{ t: 'do', k, a }` frame. The act's args are built here; dfo-net has no realm home link.
-            // shortcut: Unported until a home session exists in dfo-net, then send `spell_make_act` down it.
+            // the home's `{ t: 'do', k, a }` frame, sent by the driver down realm_session's HomeSession.
             ("spellmaker", "spellMake") => {
                 return Some(match spell_make_act(&ask.args) {
-                    Some(_) => {
-                        UiRoute::Unported("realmHome.js act: the home's `do` frame (spellMake); no home link yet")
-                    }
+                    Some(a) => UiRoute::HomeAct { k: "spellMake", a },
                     None => UiRoute::Refused,
                 });
             }
@@ -218,7 +260,7 @@ mod tests {
         let args = ["[[1,0,1,1]]", "2", "0", "Bolt", "3"].map(String::from).to_vec();
         assert_eq!(spell_make_act(&args).unwrap()["m"], "Bolt");
         let ask = UiAsk { screen: "spellmaker".into(), verb: "spellMake".into(), args };
-        assert!(matches!(b.route(&ask), Some(UiRoute::Unported(_))));
+        assert!(matches!(b.route(&ask), Some(UiRoute::HomeAct { k: "spellMake", .. })));
         let pick = UiAsk { screen: "packpick".into(), verb: "Pick".into(), args: vec!["7".into()] };
         assert!(matches!(b.route(&pick), Some(UiRoute::Local(_))));
     }

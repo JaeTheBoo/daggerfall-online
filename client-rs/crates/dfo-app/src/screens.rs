@@ -1545,6 +1545,12 @@ impl Screens {
                 match a {
                     SpellIntent::Close => Act::Close,
                     SpellIntent::Use(i) => Act::SendClose(Intent::ReadySpell { spell: i as u32 }),
+                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
+                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
+                    SpellIntent::PickIcon(i) => {
+                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
+                        // pkg-panels-open
+                    }
                     // spellbookWindow.js:deleteSpell, _swap, sortSpells: the server keeps the book.
                     SpellIntent::Delete(i) => Act::Send(ui_ask("spellbook", "delete", vec![i.to_string()])),
                     SpellIntent::Swap { i, dir } => {
@@ -1568,12 +1574,6 @@ impl Screens {
                         Act::None
                     }
                     SpellIntent::BuyConfirmed(i) => Act::SendClose(ui_ask("spellbook", "buy", vec![i.to_string()])),
-                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
-                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
-                    SpellIntent::PickIcon(i) => {
-                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
-                        // pkg-panels-open
-                    }
                     _ => Act::None,
                 }
             }

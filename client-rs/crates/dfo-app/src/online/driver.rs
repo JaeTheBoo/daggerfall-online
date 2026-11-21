@@ -1535,9 +1535,18 @@ impl Driver {
                 }
             }
             UiRoute::RelaySend { send, arg } => self.relay_send(send, &arg, now), // pkg-panels-open
-            // verbs: shortcut: the realm home's act socket (realmHome.js `act`, a `{t:'do'}` frame) is not ported, so
-            // a realm act goes nowhere yet; upgrade when the home's link is.
-            UiRoute::Act { .. } => {}
+            // realmHome.js act: down the home's socket while it holds the character // pkg-panels-open
+            UiRoute::Act { k, a } | UiRoute::HomeAct { k, a } => {
+                match self.home.as_mut().filter(|h| h.ready && h.lost.is_none()) {
+                    // pkg-panels-open
+                    Some(h) => match h.act(k, a, wall_ms()) {
+                        // pkg-panels-open
+                        Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame), // pkg-panels-open
+                        None => self.said.push("Wait for the realm to answer your last change.".into()), // pkg-panels-open
+                    }, // pkg-panels-open
+                    None => self.said.push("The realm is not reachable.".into()), // pkg-panels-open CLIENT-DECIDES
+                }
+            } // pkg-panels-open
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }

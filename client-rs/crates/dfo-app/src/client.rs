@@ -635,6 +635,14 @@ impl Client {
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
+            self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
+            if self.interior.take_wyrd() {
+                self.input.push(crate::panels::ask_named("wyrd", "Open", vec![]));
+                // pkg-panels-open: witchesHost.js shop -> noteAct('wyrd-met') (qlActs.js), heard by the quest machine
+                if let Some(m) = self.quest.machine.as_mut() {
+                    m.questlines_act("wyrd-met", 1.0); // pkg-panels-open
+                }
+            }
             let met = self.interior.take_met();
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
@@ -1877,6 +1885,10 @@ impl Client {
         // pkg-dungeon end
         self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;
+        // pkg-panels-open: enhancedHotbar.js secondOn = pvpSpellMenu.js inForce (my flag up, or the menu open)
+        // shortcut: quickslots.js hotbarSetName is taken as 'pvp' whenever the flag is up; upgrade when sets are ported.
+        let pvp_up = self.combat.pvp.flag.on() || self.panels.shown() == Some(crate::panels::PanelId::PvpMenu); // pkg-panels-open
+        self.panels.hotbar_pvp = pvp_up.then(|| "PvP spells".to_string()); // pkg-panels-open
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
         // src/ui/lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
         // the codex's chime for a first find; both are DAGGER.SND clips (src/systems/soundClips.js).
@@ -1939,8 +1951,39 @@ impl Client {
     // pkg-panels-open: begin
     /// The open package's doors: a press that opens another window, the PvP store's answers, the online wait.
     fn open_doors_step(&mut self, intents: &[dfo_intent::Intent]) {
+        // decorTool.js frame: decorHere where the room stood in is mine (worldModes.js decorRoomHere, houseOwnedAt)
+        let here = self.interior.building().map(|(street, m, k)| (street.clone(), m, k));
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let entity = online.and_then(|o| o.driver.entity.clone());
+        self.open_doors.decor_here = match (here, entity) {
+            (Some((Place::Exterior { region, .. }, m, k)), Some(e)) => {
+                let r = dfo_assets::maps::REGION_NAMES.iter().position(|n| *n == region).map_or(-1, |r| r as i64);
+                crate::panels::open_doors::house_owned_at(&e, r, m, k)
+            }
+            _ => false,
+        };
+        let room = self.interior.room().filter(|_| self.open_doors.decor_here);
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.open.decor_room = room;
+        }
+        if self.open_doors.decor_here && self.panels.feed.decor.is_none() {
+            self.panels.feed.decor = Some(Box::new(crate::panels::open_doors::NetDecor));
+        }
+        self.panels.decor_button = self.open_doors.decor_here;
         let player = Ctx::of(&*self.source).player;
         let (open, send) = self.open_doors.step(intents, &mut self.panels.feed, player);
+        // noticeWindow.js Help wanted: the board's questline offers, and a card's Take
+        let player = Ctx::of(&*self.source).player.clone();
+        if let Some(id) = self.open_doors.take_line.take() {
+            let said = self.quest.take_board_line(&id, Some(&player));
+            if let Some(h) = self.hud.as_mut() {
+                h.text.say(&said);
+            }
+        }
+        let lines = self.quest.board_lines(Some(&player));
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.open.lines = lines;
+        }
         send.into_iter().for_each(|i| self.input.push(i));
         let skin = self.skin();
         // a door over a window: the first of the step's that opens stands
@@ -1961,6 +2004,7 @@ impl Client {
                 Some(crate::panels::PanelId::Notice) => {
                     self.input.push(ask("notice", "Tab", &["Notices"]));
                     self.input.push(ask("notice", "Tab", &["Work"]));
+                    self.input.push(ask("notice", "Tab", &["Guilds"]));
                 }
                 Some(crate::panels::PanelId::Seat) => self.input.push(ask("seat", "Retry", &[])),
                 _ => {}

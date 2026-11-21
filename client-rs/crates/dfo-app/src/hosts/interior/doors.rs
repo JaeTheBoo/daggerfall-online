@@ -40,6 +40,8 @@ pub struct WayDoor {
     /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
     pub cell: [i32; 2],
     pub map_id: u32,
+    /// The building is a tavern (BuildingTypes.Tavern, 15): a Wyrd Sister stands at its door in the festival.
+    pub tavern: bool, // pkg-panels-open
     /// The building's record (its BuildingData: type, faction, quality), on a town's building door.
     pub building: Option<super::context::Building>,
 }
@@ -108,6 +110,8 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
                 record,
                 cell: [x as i32, y as i32],
                 map_id,
+                // pkg-panels-open: witchesDecor.js witchesDressing stands a Wyrd Sister at each tavern's door
+                tavern: rmb.fld_header.building_data_list.get(record as usize).is_some_and(|b| b.building_type == 15),
                 building: (kind == DoorType::Building).then(|| building_of(record)).flatten(),
             };
             for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {

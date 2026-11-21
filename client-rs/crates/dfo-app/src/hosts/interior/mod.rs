@@ -110,6 +110,7 @@ enum Way {
         siblings: Vec<Door>,
         room: Option<String>,
         frame: [f64; 16],
+        bkey: (u32, i64), // pkg-panels-open
         building: Option<Building>,
     },
     /// Into the street's dungeon through `door`, and the dungeon's relay room.
@@ -127,6 +128,8 @@ struct Inside {
     /// The street door walked in through (the grid frame), and its building's doors.
     door: Door,
     siblings: Vec<Door>,
+    /// The building walked into: its town's map id and building key (pkg-panels-open).
+    building: Option<(u32, i64)>, // pkg-panels-open
 }
 
 /// A step through a door the client has shown, for an online source: the relay room the place meets in.
@@ -159,6 +162,8 @@ pub struct InteriorHosts {
     room_read: Option<people::RoomPeople>,
     faction_file: Option<dfo_assets::faction::FactionFile>,
     met: Option<people::Met>,
+    /// pkg-panels-open: a Wyrd Sister was pressed this tick (witchesHost.js shop), once.
+    wyrd: bool, // pkg-panels-open
     pub ground: ground_frame::GroundFrame,
     pub marks: npc_marks::NpcMarks,
     pub world: DoorWorld,
@@ -272,7 +277,7 @@ impl InteriorHosts {
         let Some(step) = step.filter(|s| &s.to == place) else { return };
         let arena2 = self.arena2.clone();
         match step.how {
-            Way::Room { street, door, siblings, room, frame, building } => {
+            Way::Room { street, door, siblings, room, frame, building, bkey } => {
                 self.walked = Some(Walked::Into { room, frame: Some(frame) });
                 // interiorLanding from the street door, whose centre in the room's frame is its own model-local one
                 let room = arena2.as_deref().map(|a| match place {
@@ -299,12 +304,12 @@ impl InteriorHosts {
                     Some((at, n)) => loaded.entry = pose_at(at, n),
                     None => self.says.push(NOTHING_OF_VALUE_TEXT.into()),
                 }
-                self.inside = Some(Inside { street, place: place.clone(), door, siblings });
+                self.inside = Some(Inside { street, place: place.clone(), door, siblings, building: Some(bkey) });
             }
             Way::Dungeon { street, door, room } => {
                 self.walked = Some(Walked::Into { room, frame: None });
                 // the dungeon's own entry (its enter marker); a departure from dungeonEntranceLanding's exit door, named
-                self.inside = Some(Inside { street, place: place.clone(), door, siblings: vec![door] });
+                self.inside = Some(Inside { street, place: place.clone(), door, siblings: vec![door], building: None });
             }
             Way::Street { at, siblings } => {
                 (self.inside, self.walked) = (None, Some(Walked::Street));
@@ -381,6 +386,15 @@ impl InteriorHosts {
             }
         }
         let door = doors::pick(eye, dir, &list);
+        // pkg-panels-open: a Wyrd Sister before the door takes the press (worldModes.js activateStaticNpc pn.witch)
+        if let Some((_, t)) = wyrd_hit(&ways, eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d)) {
+            match t > people::PERSON_REACH {
+                true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                false => self.wyrd = true,
+            }
+            intents.remove(at);
+            return intents;
+        }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
         if let Some((met, t)) = person {
@@ -772,6 +786,7 @@ impl InteriorHosts {
                             siblings,
                             room,
                             frame: w.door.matrix,
+                            bkey: (w.map_id, key as i64),
                             building: w.building,
                         }
                     }
@@ -795,6 +810,14 @@ impl InteriorHosts {
     }
 
     /// The doors of the place shown, read on the first press there (in the scene's frame).
+    /// pkg-panels-open: the Wyrd Sisters standing at this street's tavern doors (witchesDecor.js witchesDressing).
+    pub fn wyrd_sisters(&mut self) -> Vec<[f64; 3]> {
+        match self.shown {
+            Some(Place::Exterior { .. }) => wyrd_spots(&self.doors_here()), // pkg-panels-open
+            _ => Vec::new(),
+        }
+    }
+
     pub(crate) fn doors_here(&mut self) -> Vec<WayDoor> {
         if let Some(d) = &self.doors {
             return d.clone();
@@ -835,10 +858,30 @@ impl InteriorHosts {
         ))
     }
 
+    /// pkg-panels-open: the building stood in (a town's room walked into by its street door): the street, the
+    /// town's map id and the building key (worldModes.js interiorBuilding).
+    pub fn building(&self) -> Option<(&Place, u32, i64)> {
+        let i = self.inside.as_ref()?;
+        i.building.map(|(m, k)| (&i.street, m, k))
+    }
+
+    /// pkg-panels-open: the room stood in, inside a building (its block and record), for the decorator's built-in view.
+    pub fn room(&self) -> Option<(String, u32)> {
+        match &self.inside.as_ref()?.place {
+            Place::Interior { block, record } => Some((block.clone(), *record)),
+            _ => None,
+        }
+    }
+
     /// The place shown (a building's room while the source names its street), for the local play run.
     #[cfg(test)]
     pub fn shown(&self) -> Option<&Place> {
         self.shown.as_ref()
+    }
+
+    /// pkg-panels-open: a Wyrd Sister pressed this tick, once.
+    pub fn take_wyrd(&mut self) -> bool {
+        std::mem::take(&mut self.wyrd)
     }
 
     /// The press on a person this tick took, once (for the source, which opens its window).
@@ -922,6 +965,7 @@ fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>,
         record: 0,
         cell: [0; 2],
         map_id: 0,
+        tavern: false,
         building: None,
     };
     match place {
@@ -953,4 +997,41 @@ mod layout_tests {
         let k = |l| dfo_worldrules::interior::interior_location_key(7.0, 5.0, l);
         assert_eq!(k(Some(super::layout_stamp(7).as_str())), k(None), "the classic stamp keys the plain room");
     }
+}
+
+/// pkg-panels-open: witchesDecor.js witchesDressing's Wyrd Sisters while the festival is open (festivalLaw.js
+/// festivalOpen, by the wall clock): one at each tavern door of the street, `sisterAlong` past the jamb on the house's
+/// side (the seeded roll) and `sisterOut` out from its face; the nearest the ray meets, and how far.
+// shortcut: she is not drawn (FLATS.CFG 179.2), the far side is not tried when the near is blocked, and her side is
+// witch_step_side's roll; upgrade when the street's dressing is stood (witchesDecor.js, pixelBuild.js).
+fn wyrd_hit(ways: &[WayDoor], eye: [f64; 3], dir: [f64; 3]) -> Option<(usize, f64)> {
+    let sisters: Vec<people::Person> =
+        wyrd_spots(ways).into_iter().map(|at| people::Person { at, faction_id: 0 }).collect();
+    people::pick(eye, dir, &sisters)
+}
+
+/// pkg-panels-open: witchesDecor.js dressTown's sisters while festivalOpen: each tavern street door's Wyrd Sister spot
+/// (`sisterAlong` past the jamb on witch_step_side's side, `sisterOut` out), at the door's centre height.
+// shortcut: the far side is not tried when the near side is blocked (dressTown's `clear`); upgrade when the street's
+// flats are filed here.
+fn wyrd_spots(ways: &[WayDoor]) -> Vec<[f64; 3]> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    if !dfo_trades::festival::festival_open(now) {
+        return Vec::new();
+    }
+    let (along, out) = (1.3, 1.6);
+    ways.iter()
+        .filter(|w| w.tavern && w.kind == DoorType::Building)
+        .map(|w| {
+            let (c, n) = (door_world_position(&w.door), door_world_normal(&w.door));
+            let len = n[0].hypot(n[2]).max(1e-9);
+            let o = [n[0] / len, n[2] / len];
+            let a = [-o[1], o[0]];
+            let half = w.door.size[0].abs().max(w.door.size[2].abs()) / 2.0;
+            let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
+            let s = f64::from(dfo_worldrules::witches::witch_step_side(f64::from(w.map_id), key as f64));
+            let d = s * (half + along);
+            [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out]
+        })
+        .collect()
 }
