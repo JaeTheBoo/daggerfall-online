@@ -3,8 +3,10 @@
 //! mushroom clouds' puffs far to near. The show is the New Era host's (dfo-app hosts/exterior/new_era.rs, from
 //! src/scenes/newEraHost.js draw); the colours are src/world/newEraEvent.js's.
 //!
-//! Not drawn (flag-back): the gunship and its bombs (newEraPass.js gunshipMesh, bombMesh, NEWERA_MESH_VS/FS) and the
-//! ground's cracks (NEWERA_GROUND_VS/FS and the host's grid, layGrid). The white canvas is the HUD's
+//! The ground's cracks (NEWERA_GROUND_VS/FS) are cut from a grid the host lays (newEraHost.js layGrid).
+//!
+//! Not drawn (flag-back): the gunship and its bombs (newEraPass.js gunshipMesh, bombMesh, NEWERA_MESH_VS/FS). The
+//! white canvas is the HUD's
 //! (src/ui/newEraCanvas.js), not this pass's.
 
 use crate::creature_pass::OVER_KEEP_ALPHA;
@@ -32,7 +34,19 @@ pub struct ShowPuff {
     pub seed: f32,
 }
 
-/// What the host hands the pass a frame (newEraPass.js draw's `show`, less the plane, the bombs and the ground).
+/// The ground's cracks (newEraPass.js draw's `show.ground`): how far they have run, the scene's origin against where
+/// they were first seen, where they spread from, their reach and cell, and the grid (triangles, xyz) they are cut from.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ShowGround {
+    pub crack: f32,
+    pub anchor: [f32; 2],
+    pub origin: [f32; 2],
+    pub reach: f32,
+    pub cell: f32,
+    pub grid: Vec<f32>,
+}
+
+/// What the host hands the pass a frame (newEraPass.js draw's `show`, less the plane and the bombs).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct NewEraShow {
     pub burn: f32,
@@ -48,6 +62,7 @@ pub struct NewEraShow {
     pub seconds: f64,
     /// newEraPass.js draw's `lum`: the light the smoke takes.
     pub lum: f32,
+    pub ground: Option<ShowGround>,
 }
 
 /// newEraPass.js draw `lum`: max(0.35, mean ambient + 0.6 sun), 1 with no light.
@@ -125,6 +140,10 @@ pub(crate) fn sources() -> [String; 3] {
     ]
 }
 
+pub(crate) fn ground_source() -> String {
+    head() + include_str!("shaders/new_era_ground.wgsl")
+}
+
 /// The uniform block of a show.
 pub fn show_block(show: &NewEraShow) -> Vec<f32> {
     let time = show.seconds.rem_euclid(600.0) as f32;
@@ -161,6 +180,10 @@ pub struct NewEraPass {
     sky_on: bool,
     domes: Option<(wgpu::Buffer, u32)>,
     puffs: Option<(wgpu::Buffer, u32)>,
+    ground: wgpu::RenderPipeline,
+    ground_layout: wgpu::BindGroupLayout,
+    /// The grid, its vertex count, the block it was drawn with and the grid it was made from (made again on a change).
+    grid: Option<(wgpu::Buffer, u32, wgpu::BindGroup, Vec<f32>)>,
 }
 
 impl NewEraPass {
@@ -207,10 +230,45 @@ impl NewEraPass {
         };
         let dome = make("new era dome", &dome_src, &[Some(dome_vb), Some(inst(1))], wgpu::CompareFunction::Less);
         let puff = make("new era puff", &puff_src, &[Some(inst(0))], wgpu::CompareFunction::Less);
+        let ground_layout = uniform_layout(device, wgpu::ShaderStages::VERTEX_FRAGMENT);
+        let ground = {
+            let module = shader(device, "new era ground", &ground_source());
+            pipeline(
+                device,
+                format,
+                PipeDesc {
+                    label: "new era ground",
+                    module: &module,
+                    layouts: &[frame_layout, &layout, &ground_layout],
+                    buffers: &[Some(wgpu::VertexBufferLayout {
+                        array_stride: 12,
+                        step_mode: wgpu::VertexStepMode::Vertex,
+                        attributes: &wgpu::vertex_attr_array![0 => Float32x3],
+                    })],
+                    cull: None,
+                    depth_write: false,
+                    depth_compare: wgpu::CompareFunction::LessEqual,
+                    blend: Some(OVER_KEEP_ALPHA),
+                },
+            )
+        };
         let mesh = dome_mesh(DOME_RINGS, DOME_SEGS);
         let dome_mesh =
             (buffer(device, bytemuck::cast_slice(&mesh), wgpu::BufferUsages::VERTEX), (mesh.len() / 3) as u32);
-        NewEraPass { sky, dome, puff, dome_mesh, layout, group: None, sky_on: false, domes: None, puffs: None }
+        NewEraPass {
+            sky,
+            dome,
+            puff,
+            dome_mesh,
+            layout,
+            group: None,
+            sky_on: false,
+            domes: None,
+            puffs: None,
+            ground,
+            ground_layout,
+            grid: None,
+        }
     }
 
     /// The frame's show (None: nothing), seen from `eye`. Answers how many draws it will make.
@@ -220,6 +278,7 @@ impl NewEraPass {
         self.puffs = None;
         let Some(show) = show else {
             self.group = None;
+            self.grid = None;
             return 0;
         };
         let block = show_block(show);
@@ -239,7 +298,24 @@ impl NewEraPass {
         if !puffs.is_empty() {
             self.puffs = Some((vb(&puffs), (puffs.len() / 8) as u32));
         }
-        usize::from(self.sky_on) + usize::from(self.domes.is_some()) + usize::from(self.puffs.is_some())
+        // the ground's cracks: the grid made again only when the host lays another
+        match show.ground.as_ref().filter(|g| g.crack > 0.001 && g.grid.len() >= 9) {
+            None => self.grid = None,
+            Some(g) => {
+                let block = [g.anchor[0], g.anchor[1], g.origin[0], g.origin[1], g.crack, g.reach, g.cell, 0.0];
+                let bg = uniform_group(device, &self.ground_layout, bytemuck::cast_slice(&block)).1;
+                let same = self.grid.as_ref().is_some_and(|x| x.3 == g.grid);
+                let (buf, n) = match self.grid.take() {
+                    Some((b, n, _, _)) if same => (b, n),
+                    _ => (vb(&g.grid), (g.grid.len() / 3) as u32),
+                };
+                self.grid = Some((buf, n, bg, g.grid.clone()));
+            }
+        }
+        usize::from(self.sky_on)
+            + usize::from(self.domes.is_some())
+            + usize::from(self.puffs.is_some())
+            + usize::from(self.grid.is_some())
     }
 
     /// The sky, the domes and the puffs, after the world (the flats' stage, as the Rocket's). Bind group 0 bound.
@@ -249,6 +325,13 @@ impl NewEraPass {
             pass.set_pipeline(&self.sky);
             pass.set_bind_group(1, g, &[]);
             pass.draw(0..3, 0..1);
+        }
+        if let Some((b, n, bg, _)) = &self.grid {
+            pass.set_pipeline(&self.ground);
+            pass.set_bind_group(1, g, &[]);
+            pass.set_bind_group(2, bg, &[]);
+            pass.set_vertex_buffer(0, b.slice(..));
+            pass.draw(0..*n, 0..1);
         }
         if let Some((b, n)) = &self.domes {
             pass.set_pipeline(&self.dome);
@@ -275,6 +358,7 @@ mod tests {
         for (i, s) in sources().iter().enumerate() {
             crate::creature_pass::tests::validate(&format!("new era {i}"), s);
         }
+        crate::creature_pass::tests::validate("new era ground", &ground_source());
     }
 
     #[test]
