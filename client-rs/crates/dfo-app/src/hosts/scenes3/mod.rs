@@ -291,6 +291,14 @@ impl Scenes3Hosts {
         // pkg-panels-trade
     }
 
+    /// gateOmen.js `currents()` for the event board: every lane's omen with its lane, the Bay's (lane 0) first.
+    // shortcut: only the Bay lane's omen stands in this client (the provinces' lanes need their theatre scans), so the
+    // list is the Bay's alone. Add the lanes' omens when they stand.
+    pub fn gate_currents(&self) -> Vec<(u32, &dfo_events::gate::omen::OmenCurrent)> {
+        let bay = self.bay_gate.as_ref().and_then(Option::as_ref).and_then(rite_feed::BayGate::current);
+        bay.map(|c| (0, c)).into_iter().collect()
+    }
+
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
     /// `me` my wild self (wildSelf: the hub's account), `now` the wall clock (ms).
     pub fn heard(&mut self, on: &str, args: &[Value], me: Option<&str>, now: f64, out: &mut HostOut) {

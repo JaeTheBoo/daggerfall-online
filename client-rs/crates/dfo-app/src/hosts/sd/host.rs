@@ -21,6 +21,11 @@ impl HubHost {
         self.heard.heard(w, now);
     }
 
+    /// The hub's last record of this lane's Hollow (sdHost.js `record()`), None while unheard.
+    pub fn record(&self) -> Option<&Value> {
+        self.heard.record()
+    }
+
     /// The lines owed and due at `t`.
     pub fn frame(&mut self, t: f64) -> Vec<String> {
         // shortcut: no world scan answers hollowOf here, so every line waits SD_LINE_WAIT_MS and names no place;

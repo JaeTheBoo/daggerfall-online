@@ -7,9 +7,10 @@
 
 use std::collections::BTreeMap;
 
+use dfo_assets::maps::PROVINCE_REGION_NAMES;
 use dfo_events::super_dungeon::law::{sd_lane_of, sd_lane_open};
 use dfo_hosts::sd::lanes::sd_focus;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::host::HubHost;
 
@@ -39,6 +40,29 @@ impl Lanes {
     /// One frame of every lane's host: the lines owed and due at `t`, the Bay's first.
     pub fn frame(&mut self, t: f64) -> Vec<String> {
         self.lanes.values_mut().flat_map(|h| h.frame(t)).collect()
+    }
+
+    /// The event board's Super dungeon row (sdLanes.js `timers`): the Bay's Hollow (`rec`, `name`, `site`) and each
+    /// province lane's beside it (`lane`, `province`, `mine` when `here` is the theatre I stand in).
+    // shortcut: `name` and `site` are null, as no world scan stands the Hollows here (hollowOf); the board's row then
+    // reads the record alone. Feed them with the scans.
+    // shortcut: read by the event board's source once its window feeds it (the winrows track).
+    #[allow(dead_code)]
+    pub fn timers(&self, here: Option<u32>) -> Value {
+        let one = |h: &HubHost| json!({ "rec": h.record(), "name": null, "site": null });
+        let mut v = self.lanes.get(&0).map_or_else(|| one(&HubHost::default()), one);
+        let lanes: Vec<Value> = (self.lanes.iter().filter(|(l, _)| **l != 0))
+            .map(|(&lane, h)| {
+                let mut o = one(h);
+                o["lane"] = json!(lane);
+                o["province"] =
+                    json!(lane.checked_sub(1).and_then(|i| PROVINCE_REGION_NAMES.get(i as usize)).unwrap_or(&""));
+                o["mine"] = json!(here == Some(lane));
+                o
+            })
+            .collect();
+        v["lanes"] = Value::Array(lanes);
+        v
     }
 
     /// The lane in focus: the one I stand in (`standing` my slot), else the Bay's.
@@ -74,5 +98,10 @@ mod tests {
         assert_eq!(l.focus(Some(p)), 3);
         assert_eq!(l.focus(Some(5.0 * SD_LANE_SPAN + 1.0)), 0, "a lane with no host falls back to the Bay's");
         assert_eq!(l.focus(None), 0);
+        let t = l.timers(Some(3));
+        assert!(t["rec"].is_null(), "the Bay's Hollow unheard");
+        assert_eq!(t["lanes"][0]["rec"]["ph"], "found");
+        assert_eq!((t["lanes"][0]["lane"].as_u64(), t["lanes"][0]["mine"].as_bool()), (Some(3), Some(true)));
+        assert_eq!(t["lanes"][0]["province"], PROVINCE_REGION_NAMES[2]);
     }
 }
