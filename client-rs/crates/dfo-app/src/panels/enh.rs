@@ -507,6 +507,7 @@ impl EnhPanel {
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => {
+                let d = &live_menu(d, p);
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
                     Some(Over::Timers(t)) => {
@@ -740,9 +741,9 @@ impl EnhPanel {
             Kind::Menu(d) => {
                 // The menu's panes keep no length: a turn down stands only while it brings a new line into view.
                 let old = d.scroll;
-                let before = enhanced_menu::sheet(v, d);
+                let before = enhanced_menu::sheet(v, &live_menu(d, c.player));
                 d.scroll = (old + dy).max(0.0);
-                if dy > 0.0 && !shows_more(&before.words(), &enhanced_menu::sheet(v, d).words()) {
+                if dy > 0.0 && !shows_more(&before.words(), &enhanced_menu::sheet(v, &live_menu(d, c.player)).words()) {
                     d.scroll = old;
                 }
             }
@@ -890,6 +891,25 @@ fn shows_more(before: &[&str], after: &[&str]) -> bool {
         }
         None => true,
     })
+}
+
+/// The menu's character marks from the live player (enhancedMenu.js profile mark and the Continue card): its name and
+/// level, the build this client was made from, no unread post count until the post rows are on the wire.
+// shortcut: the world clock, the save's place and play time are not on the seam; the sample's clock stands.
+fn live_menu(d: &MenuData, p: &Player) -> MenuData {
+    let mut d = d.clone();
+    let build = option_env!("DFO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).to_string();
+    (d.build, d.about.build, d.marks.post) = (build.clone(), build, None);
+    if p.name.is_empty() {
+        return d;
+    }
+    d.profile = Some(p.name.clone());
+    if let Some(c) = d.cards.iter_mut().find(|c| !c.empty) {
+        c.title = p.name.clone();
+        c.meta = vec![format!("{} {}", p.race, p.class).trim().to_string()];
+        c.stats = vec![("Level".into(), p.level.to_string())];
+    }
+    d
 }
 
 const RESET_ALL: &str = "Reset Everything";
@@ -1644,6 +1664,25 @@ mod tests {
         assert!(matches!(e.kind, Kind::Pack { tab: 3, .. }), "left of the first tab is the last");
         e.cycle_tab(1, &c);
         assert!(matches!(e.kind, Kind::Pack { tab: 0, .. }));
+    }
+
+    #[test]
+    fn the_menu_names_the_live_character_and_drops_the_samples_post_count() {
+        let d = samples::menu::data(Mode::Pause, Section::Home);
+        let p = Player {
+            name: "Brynja".into(),
+            race: "Nord".into(),
+            class: "Warrior".into(),
+            level: 3,
+            ..Player::default()
+        };
+        let l = live_menu(&d, &p);
+        assert_eq!(l.profile.as_deref(), Some("Brynja"));
+        let card = l.cards.iter().find(|c| !c.empty).unwrap();
+        assert_eq!((card.title.as_str(), card.meta[0].as_str()), ("Brynja", "Nord Warrior"));
+        assert_eq!(card.stats, vec![("Level".to_string(), "3".to_string())]);
+        assert_eq!(l.marks.post, None);
+        assert_eq!(live_menu(&d, &Player::default()).profile, d.profile, "no character: the profile stands");
     }
 
     #[test]
