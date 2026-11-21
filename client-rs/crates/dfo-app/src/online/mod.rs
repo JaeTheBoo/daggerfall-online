@@ -32,6 +32,8 @@ pub mod wild_book;
 pub mod legacy_feet;
 // pkg-winrows-rulesx: the port towns near the player
 pub mod harbour_rows;
+// pkg-winrows-timers: the event board's online answers
+pub mod timers_rows;
 
 #[cfg(test)]
 mod local_play;
@@ -178,6 +180,8 @@ pub struct OnlineWorld {
     pub prof_rows: prof_rows::ProfRows,
     /// The town sheet's state for the place it was read at (town.rs), read once a place.
     town: Option<(Place, Option<town::OnlineTown>)>,
+    // pkg-winrows-timers: world.js `_timersSeatAsk`
+    pub timers_seat_ask: dfo_rulesx::timers_source::SeatAsk,
 }
 
 impl OnlineWorld {
@@ -244,6 +248,7 @@ impl OnlineWorld {
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
             town: None,
+            timers_seat_ask: Default::default(), // pkg-winrows-timers
         }
     }
 

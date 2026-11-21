@@ -20,16 +20,18 @@ use super::{WinFrame, WinOut};
 
 pub const UNPORTED: &[(&str, &str)] = &[(
     "eventBoard",
-    "src/scenes/world.js:timersSource (the gates, serpent, Super dungeon, stars, Elite, seats and raids answer none online)",
+    "src/scenes/world.js:timersSource (the serpent, the Super dungeon, the province gates and the raids answer none online)",
 )];
 
-/// The source's doors the board reads. shortcut: the kills' days, the Elite boards' door and the ketch stations
-/// answer none, the province names their fallback; upgrade when the online feed carries them.
-struct NoDoors;
+/// The source's doors the board reads: the gate's kill of its day as the source carries it (`gate.fellAt`, gateLink.js
+/// `fellAt`). shortcut: the serpent's kill, the Elite boards' door and the ketch stations answer none, the province
+/// names their fallback; upgrade when the online feed carries them.
+struct Doors<'a>(&'a Value);
 
-impl TimerHost for NoDoors {
-    fn gate_fell_at(&self, _day: f64) -> Option<f64> {
-        None
+impl TimerHost for Doors<'_> {
+    fn gate_fell_at(&self, day: f64) -> Option<f64> {
+        let f = self.0.pointer("/gate/fellAt")?;
+        (f.get("day").and_then(Value::as_f64) == Some(day)).then(|| f.get("at").and_then(Value::as_f64)).flatten()
     }
     fn serpent_fell_at(&self, _day: f64) -> Option<f64> {
         None
@@ -208,7 +210,8 @@ impl EventBoardHost {
             self.read_at = Some(f.now_ms);
             let src = rows.event_source();
             let opts = BoardOptions { max: EVENT_TALL_ROWS, ..BoardOptions::default() };
-            let model = event_board_model(src.as_ref().unwrap_or(&Value::Null), &NoDoors, opts, &shown);
+            let src_v = src.as_ref().unwrap_or(&Value::Null);
+            let model = event_board_model(src_v, &Doors(src_v), opts, &shown);
             self.offset_ms = if model.now.is_finite() { model.now - f.now_ms } else { 0.0 };
             if src.is_some() && self.watch_from.is_none() && model.now.is_finite() {
                 self.watch_from = Some(model.now);
@@ -319,6 +322,14 @@ mod tests {
         assert_eq!(v.rows.len(), 1);
         assert_eq!(v.more, "3 more in Timers");
         assert!(b.fitted(720.0, &|_| false).is_none());
+    }
+
+    #[test]
+    fn the_gate_s_kill_is_read_off_the_source() {
+        let src = serde_json::json!({ "gate": { "fellAt": { "day": 40.0, "at": 12.0 } } });
+        assert_eq!(Doors(&src).gate_fell_at(40.0), Some(12.0));
+        assert_eq!(Doors(&src).gate_fell_at(41.0), None);
+        assert_eq!(Doors(&Value::Null).gate_fell_at(40.0), None);
     }
 
     #[test]

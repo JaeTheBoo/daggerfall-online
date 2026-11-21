@@ -301,6 +301,13 @@ impl NetWorld {
         self.sky.minutes_at(self.wall)
     }
 
+    // pkg-winrows-timers
+    /// Whether the relay's clock has been heard (world.js `_sharedClockHeard`): before it every relay moment would
+    /// count on this machine's clock.
+    pub fn clock_heard(&self) -> bool {
+        self.sky.clock_heard()
+    }
+
     /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
     pub fn relay_now(&self, wall_ms: f64) -> f64 {
         self.sky.relay_now(wall_ms)
