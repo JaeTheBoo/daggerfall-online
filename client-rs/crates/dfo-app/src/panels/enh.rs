@@ -475,6 +475,8 @@ enum Kind {
         at: f64,
         tab: usize,
     },
+    /// The summoned daedra's words (`daedra`), as daedraSummonedWindow.js pages and answers them.
+    Daedra(dfo_ui_cards::daedra::DaedraSummoned),
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -576,6 +578,11 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Potion { at: 0.0, recipes: None })
     }
 
+    /// enhancedPort.js over enhancedPorts.js `daedra`: the summoned daedra's words under the Enhanced skins.
+    pub fn daedra(d: dfo_ui_cards::daedra::DaedraSummoned) -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Daedra(d))
+    }
+
     /// enhancedPort.js over enhancedPorts.js `itemMaker`: the item maker under the Enhanced skins.
     pub fn maker() -> EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Maker { at: 0.0, tab: 0 })
@@ -635,6 +642,7 @@ impl EnhPanel {
             (Kind::Transport(_), _) => PanelId::Transport.name().into(),
             (Kind::Potion { .. }, _) => PanelId::Potion.name().into(),
             (Kind::Maker { .. }, _) => PanelId::ItemMaker.name().into(),
+            (Kind::Daedra(_), _) => crate::screens::mounted::DAEDRA_DOOR.into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
@@ -706,6 +714,9 @@ impl EnhPanel {
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
+            Kind::Daedra(d) => {
+                port::sheet(v, &ports::daedra(None, None, &d.chunk, d.last_chunk, d.answered)).map(Hit::Port)
+            }
             Kind::Maker { at, tab } => match c.feed.item_maker.as_deref() {
                 Some(m) => port::sheet_at(v, &ports::item_maker(&maker_state(m, *tab)), *at).map(Hit::Port),
                 None => Sheet::new(),
@@ -954,6 +965,10 @@ impl EnhPanel {
                     _ => Out::None,
                 },
             },
+            // the daedra's acts are DaedraSummoned's key and click, asked at its door as mounted.rs asks them
+            (Kind::Daedra(d), Hit::Port(port::PortRequest::Act(a))) => {
+                daedra_out(if a == "continue" { d.click() } else { d.key(&a) })
+            }
             // the item maker's acts are ItemMakerWindow's MakerRequests, asked as the classic window asks them
             (Kind::Maker { at, tab }, Hit::Port(r)) => {
                 use dfo_ui_desk::itemmaker::{MakerRequest as M, TAB_PAGES};
@@ -1123,6 +1138,7 @@ impl EnhPanel {
             Kind::Trade { .. } => Out::SendClose(Intent::Trade(TradeAsk::Close)),
             Kind::Shop | Kind::Port(_) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
             Kind::Coven(_) => Out::SendClose(super::ask(PanelId::Coven, "Close", Vec::new())),
+            Kind::Daedra(d) => daedra_out(d.key("Escape")),
             _ => Out::Close,
         }
     }
@@ -3204,6 +3220,17 @@ fn maker_state(m: &dyn dfo_ui_desk::itemmaker::ItemMakerState, tab: usize) -> po
         keeps_name: false,
         powers: rows(m.powers()),
         side_effects: rows(m.side_effects()),
+    }
+}
+
+/// A daedra's act as its door's ask: an answer stays up for the reply, a close shuts the window.
+fn daedra_out(a: Option<dfo_ui_cards::daedra::DaedraAct>) -> Out {
+    use dfo_ui_cards::daedra::DaedraAct;
+    let door = crate::screens::mounted::DAEDRA_DOOR;
+    match a {
+        Some(DaedraAct::Answer(yes)) => Out::Send(crate::panels::ask_named(door, "Answer", vec![yes.to_string()])),
+        Some(DaedraAct::Close) => Out::SendClose(crate::panels::ask_named(door, "Close", Vec::new())),
+        None => Out::None,
     }
 }
 

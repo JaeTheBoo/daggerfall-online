@@ -1703,6 +1703,12 @@ impl Client {
             self.panels.mount(Box::new(EnhPanel::potion()));
             return;
         }
+        if self.panels.shown().is_none() {
+            if let Some(d) = self.mounted.take_daedra() {
+                self.panels.mount(Box::new(EnhPanel::daedra(d)));
+                return;
+            }
+        }
         if self.panels.shown() == Some(crate::panels::PanelId::ItemMaker) {
             self.panels.mount(Box::new(EnhPanel::maker()));
             return;

@@ -189,6 +189,8 @@ pub struct Mounted {
     pub online: bool,
     /// The Enhanced skins are on: the death's face is the enhanced one (panels draw it).
     pub enhanced: bool,
+    /// The daedra's words went to the Enhanced skins' ported window, which answers for it.
+    daedra_ported: bool,
     /// The place a move is bound for, or the one stood in (loadingScreen.js `loadingPlaceOf`): the screen's place line.
     pub place: String,
     /// The loading screen's faces (the `--data` face at 44, 15 and 14 px), once rasterised.
@@ -303,6 +305,7 @@ impl Mounted {
             // shortcut: the offer's words and the shown page's lines are not on the wire; the prompt's rows stand in.
             // Upgrade when the door carries its rows. PARTLY.
             let rows: Vec<String> = player.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default();
+            self.daedra_ported = false;
             self.modal = match door.as_deref() {
                 Some(DAEDRA_DOOR) => {
                     let t: Vec<Token> = rows.into_iter().flat_map(|r| [Token::Text(r), Token::Break]).collect();
@@ -362,6 +365,9 @@ impl Mounted {
             }
             // the screen holds the top: no other window takes a key under it but the quickload (its F11 hint)
             return code != "F11";
+        }
+        if self.daedra_ported && matches!(self.modal, Some((_, Modal::Daedra(_)))) {
+            return false;
         }
         let Some((door, m)) = self.modal.as_mut() else { return false };
         let ask = |verb: &str, args: Vec<String>| crate::panels::ask_named(door, verb, args);
@@ -482,6 +488,9 @@ impl Mounted {
     /// A press at window pixels `(x, y)` on a `w` x `h` screen: true when a modal took it.
     pub fn click(&mut self, x: f64, y: f64) -> bool {
         let (w, h) = self.size;
+        if self.daedra_ported && matches!(self.modal, Some((_, Modal::Daedra(_)))) {
+            return false;
+        }
         let Some((door, m)) = self.modal.as_mut() else { return false };
         let n = native_metrics(w, h);
         let (vx, vy) = ((x - n.ox) / n.s, (y - n.oy) / n.s);
@@ -551,6 +560,17 @@ impl Mounted {
             let caption = shot_caption(&s.place, s.at);
             (s.blob, caption)
         });
+    }
+
+    /// The daedra's words for the Enhanced skins' ported window, once a summoning; from then on that window answers.
+    pub fn take_daedra(&mut self) -> Option<DaedraSummoned> {
+        match &self.modal {
+            Some((_, Modal::Daedra(d))) if self.enhanced && !self.daedra_ported => {
+                self.daedra_ported = true;
+                Some(d.clone())
+            }
+            _ => None,
+        }
     }
 
     /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
@@ -634,6 +654,7 @@ impl Mounted {
             shadow_text(q, font, &d.hint(), m, 0.0, centre + 6.0, hint);
         }
         match self.modal.as_mut() {
+            Some((_, Modal::Daedra(_))) if self.daedra_ported => {}
             Some((_, Modal::Daedra(d))) => d.draw(q, None, m, font),
             Some((_, Modal::Page(p))) => p.draw(q, m, font),
             Some((_, Modal::Decision(b))) => b.draw(q, font, art, w, h),
