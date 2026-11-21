@@ -519,6 +519,7 @@ impl Client {
         self.seat_back();
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
+            o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
             // hosts3-social: the chat's book and the hub's picture into their windows (offline keeps the samples)
             let p = &mut self.panels;

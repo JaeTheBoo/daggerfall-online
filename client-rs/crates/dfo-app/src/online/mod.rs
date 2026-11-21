@@ -452,6 +452,7 @@ impl OnlineWorld {
             online: true,
             ..Default::default()
         };
+        self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
         // the held town sheet: the town on the player's pixel and the body in it
         let title = self.window_rows().town.map(|t| t.name);
