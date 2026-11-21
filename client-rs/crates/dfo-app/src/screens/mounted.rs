@@ -8,6 +8,7 @@ pub mod boxes;
 pub mod death;
 pub mod doors;
 pub mod load_classic;
+pub mod loot_pick;
 pub mod pixel_ground;
 pub mod widgets;
 
@@ -93,8 +94,6 @@ pub struct Mounted {
     shot_waiting: Option<(Vec<u8>, String)>,
     /// The screen up now has asked the gallery for its picture (once a screen).
     shot_asked: bool,
-    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once.
-    ground: Option<dfo_ui::TexId>,
     prison: Option<PrisonScreen>,
     loading: Option<Loading>,
     loot: Option<(LootFrame, f64)>,
@@ -105,6 +104,21 @@ pub struct Mounted {
     /// The classic widgets opened by a key or a door (widgets.rs).
     pub widgets: widgets::Widgets,
     art: Option<widgets::WidgetArt>,
+    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once per window size: the size
+    /// it was drawn for, and the size the screen stands at now.
+    ground: Option<(dfo_ui::TexId, (f64, f64))>,
+    ground_want: (f64, f64),
+    /// The pile under the crosshair this frame (classicLootFrame): its body's key and frame, over a loot arrival's.
+    pub pile: Option<(u64, LootFrame)>,
+    /// The place a move is bound for is a building's inside: its load is the hotbar's ring (interiorLoadMark.js).
+    pub interior_door: bool,
+    interior: dfo_ui_hud::interior_load::InteriorLoad,
+    /// The place stood in, once loaded, was a building's inside.
+    inside: bool,
+    /// The pile row the activate key took (the quick door's take), for the client to ask of the body.
+    pub pile_take: Option<(u64, usize)>,
+    /// The pile's lit row and the body it was lit on (quickLoot.js's selection, moved by the wheel).
+    pile_lit: (u64, usize),
 }
 
 impl Mounted {
@@ -169,7 +183,10 @@ impl Mounted {
         let at_prison = player.and_then(|p| p.door.as_deref()) == Some(PRISON_DOOR);
         match (&self.prison, at_prison) {
             // shortcut: the sentence's days are not on the wire; one day shows until the world says them. PARTLY.
-            (None, true) => self.prison = Some(PrisonScreen::new(1, None)),
+            (None, true) => {
+                let days = player.and_then(|p| p.prison_days).unwrap_or(1).max(1);
+                self.prison = Some(PrisonScreen::new(days, None));
+            }
             (Some(_), false) => self.prison = None,
             _ => {}
         }
@@ -192,6 +209,11 @@ impl Mounted {
                     let ok = player.and_then(|p| p.prompt.as_ref()).is_some_and(|q| !q.yes_no);
                     Some((DECISION_DOOR.into(), Modal::Decision(DecisionBox::new(rows, ok))))
                 }
+                // courtHeld.js's plea and defence boxes, on the rows the court's answer wrote
+                Some(d @ (crate::online::court::COURT_DOOR | crate::online::court::DEFENCE_DOOR)) => {
+                    let rows = player.map(|p| p.door_rows.clone()).unwrap_or_default();
+                    Some((d.into(), Modal::Decision(DecisionBox::new(rows, false))))
+                }
                 Some(INPUT_DOOR) => {
                     let b = InputBox::new(rows, "", "", boxes::DEFAULT_INPUT_MAX, false);
                     Some((INPUT_DOOR.into(), Modal::Input(b)))
@@ -205,6 +227,16 @@ impl Mounted {
             };
         }
         let now_ms = self.clock * 1000.0;
+        // interiorLoadMark.js: a building's door loads under a ring over the hotbar, the full screen aside
+        // ...going in or coming out: the place stood in before the move was a building's inside too
+        if busy && (self.interior_door || self.inside) && !self.interior.on() {
+            self.interior.mark(true, now_ms);
+        }
+        if !busy {
+            self.inside = self.interior_door;
+        }
+        self.interior.sync(busy);
+        let busy = busy && !self.interior.aside();
         if let Some(l) = self.loading.as_mut() {
             l.sync(now_ms, busy, &self.place, "Loading");
             if !l.shown() && !l.held() {
@@ -280,11 +312,13 @@ impl Mounted {
                 self.shot = Some((still, self.clock * 1000.0, caption));
             }
         }
-        if self.ground.is_none() {
-            // shortcut: drawn once for a 1280 x 720 viewport and still (`t` 0), not once per window size with the
-            // menu's drift; upgrade when the loading screen tracks the window size
-            let (gw, gh, rgba) = pixel_ground::draw(1280.0, 720.0, 0.0);
-            self.ground = Some(ui.upload(gpu, gw, gh, &rgba));
+        // groundFor: drawn again only when the window's size moved, while a loading screen stands
+        let want = self.ground_want;
+        if self.loading.is_some() && want.0 > 0.0 && self.ground.is_none_or(|g| g.1 != want) {
+            // shortcut: a size's texture is not freed when the next is drawn (the renderer frees none); a resize
+            // during a load is rare, upgrade with the renderer's texture free
+            let (gw, gh, rgba) = pixel_ground::draw(want.0, want.1, 0.0);
+            self.ground = Some((ui.upload(gpu, gw, gh, &rgba), want));
         }
     }
 
@@ -302,6 +336,13 @@ impl Mounted {
         if let Some(out) = self.widgets.key(code, ch, down, closes) {
             self.intents.extend(out);
             return true;
+        }
+        // the quick door: the activate key takes the pile's lit row (the first), one piece of its stack
+        if down && self.modal.is_none() && actions.contains(&"ActivateCenterObject") {
+            if let Some((key, _)) = &self.pile {
+                self.pile_take = Some((*key, self.lit_row()));
+                return true;
+            }
         }
         if down && self.modal.is_none() && actions.contains(&"UseMagicItem") {
             if let Some(p) = p {
@@ -401,6 +442,25 @@ impl Mounted {
     }
 
     /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
+    /// The pile's lit row, on the body under the crosshair now (a new body lights its first).
+    fn lit_row(&self) -> usize {
+        match &self.pile {
+            Some((key, f)) if *key == self.pile_lit.0 => self.pile_lit.1.min(f.rows.len().saturating_sub(1)),
+            _ => 0,
+        }
+    }
+
+    /// The wheel over a pile (quickLoot.js `scroll`): the lit row moves one a notch, held to the rows. True when
+    /// a pile took it.
+    pub fn pile_wheel(&mut self, dy: f64) -> bool {
+        let Some((key, f)) = &self.pile else { return false };
+        let (key, n) = (*key, f.rows.len());
+        let at = self.lit_row();
+        let next = if dy > 0.0 { (at + 1).min(n.saturating_sub(1)) } else { at.saturating_sub(1) };
+        self.pile_lit = (key, next);
+        true
+    }
+
     pub fn death_data(&self) -> Option<dfo_ui_enhanced::talk::death::DeathData> {
         let d = self.death.as_ref().filter(|d| !d.is_reset())?;
         Some(dfo_ui_enhanced::talk::death::DeathData {
@@ -440,7 +500,9 @@ impl Mounted {
         if let Some(t) = self.blood_tex {
             self.blood.draw(q, t, blood_art::BLOOD_BASE, w, h);
         }
-        if let Some((f, _)) = &self.loot {
+        if let Some((_, f)) = &self.pile {
+            draw_loot_panel(q, m, font, f, Some(self.lit_row()), None, None, None);
+        } else if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
         if let Some(d) = self.death.as_ref().filter(|_| !self.enhanced) {
@@ -466,6 +528,8 @@ impl Mounted {
         if let Some(p) = &self.prison {
             p.draw(q, None, font, w, h);
         }
+        // the ring over the hotbar, 108 px up at the HUD's scale (interiorLoadMark.js)
+        self.interior.draw(q, (w / 2.0, h - 108.0), self.clock * 1000.0);
         if let Some(l) = &self.loading {
             let now = self.clock * 1000.0;
             let a = l.opacity(now);
@@ -473,7 +537,17 @@ impl Mounted {
                 let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
                 let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
                 let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
-                l.draw(q, &faces, w, h, now, self.ground, shot, caption);
+                self.ground_want = (w, h);
+                let tex = self.ground.map(|g| g.0);
+                let from = q.len();
+                l.draw(q, &faces, w, h, now, tex, shot, caption);
+                // `.px-ground`: 150% of the screen from -25%, drifting to 4%, 2% of itself over 160 s and back
+                if let Some(g) = q[from..].iter_mut().find(|g| g.tex.is_some() && g.tex == tex) {
+                    let t = (self.clock / 160.0) % 2.0;
+                    let k = if t <= 1.0 { t } else { 2.0 - t };
+                    let (gw, gh) = (w * 1.5, h * 1.5);
+                    (g.x, g.y, g.w, g.h) = (-w * 0.25 + gw * 0.04 * k, -h * 0.25 + gh * 0.02 * k, gw, gh);
+                }
             } else if a > 0.0 {
                 q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
                 let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
@@ -649,5 +723,29 @@ mod tests {
         assert!(m.loot.is_some());
         m.frame(LOOT_HOLD + 0.1);
         assert!(m.loot.is_none());
+    }
+
+    #[test]
+    fn a_buildings_door_loads_under_the_ring_not_the_screen() {
+        let mut m = Mounted { interior_door: true, ..Mounted::default() };
+        m.watch(&Hud::default(), None, true);
+        assert!(m.interior.on() && m.interior.aside());
+        m.watch(&Hud::default(), None, false);
+        assert!(!m.interior.on());
+        // coming out: the move's place is outside, the one left a building's
+        m.interior_door = false;
+        m.watch(&Hud::default(), None, true);
+        assert!(m.interior.on(), "the ring on the way out too");
+        m.watch(&Hud::default(), None, false);
+        m.watch(&Hud::default(), None, true);
+        assert!(!m.interior.aside(), "outside to outside: the full screen");
+    }
+
+    #[test]
+    fn the_prison_door_counts_the_courts_days() {
+        let mut m = Mounted::default();
+        let p = Player { door: Some(PRISON_DOOR.into()), prison_days: Some(5), ..Player::default() };
+        m.watch(&Hud::default(), Some(&p), false);
+        assert_eq!(m.prison.as_ref().map(|p| p.days), Some(5));
     }
 }

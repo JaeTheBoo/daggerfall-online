@@ -17,7 +17,11 @@
    3,
    4,
    5
-  ]
+  ],
+  "minDamage": 1,
+  "maxDamage": 4,
+  "team": "Vermin",
+  "mapChance": 0
  },
  "1": {
   "maleTexture": 256,
@@ -42,7 +46,13 @@
    2,
    3,
    1
-  ]
+  ],
+  "minDamage": 2,
+  "maxDamage": 15,
+  "team": "Magic",
+  "lootTableKey": "D",
+  "mapChance": 1,
+  "soulPts": 1000
  },
  "2": {
   "maleTexture": 257,
@@ -62,7 +72,13 @@
    3,
    3,
    3
-  ]
+  ],
+  "minDamage": 1,
+  "maxDamage": 8,
+  "team": "Spriggans",
+  "lootTableKey": "B",
+  "mapChance": 0,
+  "soulPts": 1000
  },
  "3": {
   "maleTexture": 258,
@@ -79,7 +95,11 @@
    -1,
    2,
    3
-  ]
+  ],
+  "minDamage": 2,
+  "maxDamage": 12,
+  "team": "Vermin",
+  "mapChance": 0
  },
  "4": {
   "maleTexture": 259,
@@ -98,7 +118,11 @@
    -1,
    3,
    0
-  ]
+  ],
+  "minDamage": 1,
+  "maxDamage": 8,
+  "team": "Bears",
+  "mapChance": 0
  },
  "5": {
   "maleTexture": 260,
@@ -118,7 +142,11 @@
    3,
    4,
    5
-  ]
+  ],
+  "minDamage": 1,
+  "maxDamage": 10,
+  "team": "Tigers",
+  "mapChance": 0
  },
  "6": {
   "maleTexture": 261,
@@ -138,7 +166,11 @@
    3,
    4,
    5
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Spiders",
+  "mapChance": 0
  },
  "7": {
   "maleTexture": 262,
@@ -167,7 +199,14 @@
    5,
    0
   ],
-  "chanceForAttack2": 50
+  "chanceForAttack2": 50,
+  "minDamage": 1,
+  "maxDamage": 6,
+  "parrySounds": true,
+  "team": "Orcs",
+  "lootTableKey": "A",
+  "mapChance": 0,
+  "soulPts": 1000
  },
  "8": {
   "maleTexture": 263,
@@ -208,7 +247,14 @@
    3,
    4
   ],
-  "chanceForAttack2": 50
+  "chanceForAttack2": 50,
+  "minDamage": 5,
+  "maxDamage": 15,
+  "parrySounds": true,
+  "team": "Centaurs",
+  "lootTableKey": "C",
+  "mapChance": 1,
+  "soulPts": 3000
  },
  "9": {
   "maleTexture": 264,
@@ -226,7 +272,12 @@
    2,
    -1,
    2
-  ]
+  ],
+  "minDamage": 1,
+  "maxDamage": 10,
+  "team": "Werecreatures",
+  "mapChance": 0,
+  "soulPts": 1000
  },
  "10": {
   "maleTexture": 265,
@@ -246,7 +297,13 @@
    4,
    -1,
    5
-  ]
+  ],
+  "minDamage": 1,
+  "maxDamage": 5,
+  "team": "Nymphs",
+  "lootTableKey": "C",
+  "mapChance": 1,
+  "soulPts": 10000
  },
  "11": {
   "maleTexture": 266,
@@ -292,7 +349,11 @@
    0
   ],
   "chanceForAttack2": 33,
-  "chanceForAttack3": 33
+  "chanceForAttack3": 33,
+  "minDamage": 2,
+  "maxDamage": 12,
+  "team": "Aquatic",
+  "mapChance": 0
  },
  "12": {
   "maleTexture": 267,
@@ -324,7 +385,14 @@
    1,
    0
   ],
-  "chanceForAttack2": 50
+  "chanceForAttack2": 50,
+  "minDamage": 5,
+  "maxDamage": 15,
+  "parrySounds": true,
+  "team": "Orcs",
+  "lootTableKey": "A",
+  "mapChance": 1,
+  "soulPts": 1000
  },
  "13": {
   "maleTexture": 268,
@@ -341,7 +409,13 @@
    2,
    -1,
    3
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Harpies",
+  "lootTableKey": "D",
+  "mapChance": 0,
+  "soulPts": 3000
  },
  "14": {
   "maleTexture": 269,
@@ -358,7 +432,12 @@
    1,
    2,
    2
-  ]
+  ],
+  "minDamage": 2,
+  "maxDamage": 12,
+  "team": "Werecreatures",
+  "mapChance": 0,
+  "soulPts": 1000
  },
  "15": {
   "maleTexture": 270,
@@ -378,7 +457,14 @@
    -1,
    4,
    5
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "parrySounds": true,
+  "bloodIndex": 2,
+  "team": "Undead",
+  "lootTableKey": "H",
+  "mapChance": 1
  },
  "16": {
   "maleTexture": 271,
@@ -399,7 +485,13 @@
    4,
    -1,
    5
-  ]
+  ],
+  "minDamage": 10,
+  "maxDamage": 30,
+  "team": "Giants",
+  "lootTableKey": "F",
+  "mapChance": 1,
+  "soulPts": 3000
  },
  "17": {
   "maleTexture": 272,
@@ -426,7 +518,12 @@
    3,
    4
   ],
-  "chanceForAttack2": 50
+  "chanceForAttack2": 50,
+  "minDamage": 15,
+  "maxDamage": 50,
+  "team": "Undead",
+  "lootTableKey": "G",
+  "mapChance": 1
  },
  "18": {
   "maleTexture": 273,
@@ -452,7 +549,14 @@
    0,
    0
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 10,
+  "maxDamage": 35,
+  "bloodIndex": 2,
+  "team": "Undead",
+  "lootTableKey": "I",
+  "mapChance": 1,
+  "soulPts": 30000
  },
  "19": {
   "maleTexture": 274,
@@ -471,7 +575,14 @@
    -1,
    3,
    4
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "bloodIndex": 2,
+  "team": "Undead",
+  "lootTableKey": "E",
+  "mapChance": 1,
+  "soulPts": 10000
  },
  "20": {
   "maleTexture": 275,
@@ -490,7 +601,11 @@
    2,
    1,
    0
-  ]
+  ],
+  "minDamage": 15,
+  "maxDamage": 25,
+  "team": "Scorpions",
+  "mapChance": 0
  },
  "21": {
   "maleTexture": 276,
@@ -566,7 +681,14 @@
    3,
    3,
    3
-  ]
+  ],
+  "minDamage": 2,
+  "maxDamage": 20,
+  "parrySounds": true,
+  "team": "Orcs",
+  "lootTableKey": "U",
+  "mapChance": 3,
+  "soulPts": 3000
  },
  "22": {
   "maleTexture": 277,
@@ -587,7 +709,12 @@
    -1,
    4,
    0
-  ]
+  ],
+  "minDamage": 10,
+  "maxDamage": 15,
+  "team": "Magic",
+  "mapChance": 0,
+  "soulPts": 3000
  },
  "23": {
   "maleTexture": 278,
@@ -612,7 +739,14 @@
    0,
    0
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 20,
+  "maxDamage": 45,
+  "bloodIndex": 2,
+  "team": "Undead",
+  "lootTableKey": "I",
+  "mapChance": 1,
+  "soulPts": 30000
  },
  "24": {
   "maleTexture": 279,
@@ -655,7 +789,14 @@
    0
   ],
   "chanceForAttack2": 33,
-  "chanceForAttack3": 33
+  "chanceForAttack3": 33,
+  "minDamage": 5,
+  "maxDamage": 50,
+  "parrySounds": true,
+  "team": "Orcs",
+  "lootTableKey": "T",
+  "mapChance": 2,
+  "soulPts": 1000
  },
  "25": {
   "maleTexture": 280,
@@ -691,7 +832,14 @@
    3,
    3
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 50,
+  "maxDamage": 100,
+  "parrySounds": true,
+  "team": "Daedra",
+  "lootTableKey": "J",
+  "mapChance": 0,
+  "soulPts": 50000
  },
  "26": {
   "maleTexture": 281,
@@ -724,7 +872,14 @@
    3,
    3
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 15,
+  "maxDamage": 50,
+  "parrySounds": true,
+  "team": "Daedra",
+  "lootTableKey": "J",
+  "mapChance": 0,
+  "soulPts": 50000
  },
  "27": {
   "maleTexture": 282,
@@ -774,7 +929,14 @@
    1,
    3,
    3
-  ]
+  ],
+  "minDamage": 15,
+  "maxDamage": 50,
+  "parrySounds": true,
+  "team": "Daedra",
+  "lootTableKey": "E",
+  "mapChance": 0,
+  "soulPts": 10000
  },
  "28": {
   "maleTexture": 283,
@@ -801,7 +963,13 @@
    5,
    5
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 20,
+  "maxDamage": 50,
+  "team": "Undead",
+  "lootTableKey": "Q",
+  "mapChance": 3,
+  "soulPts": 70000
  },
  "29": {
   "maleTexture": 284,
@@ -847,7 +1015,13 @@
    6,
    7,
    8
-  ]
+  ],
+  "minDamage": 15,
+  "maxDamage": 50,
+  "team": "Daedra",
+  "lootTableKey": "Q",
+  "mapChance": 1,
+  "soulPts": 150000
  },
  "30": {
   "maleTexture": 285,
@@ -874,7 +1048,13 @@
    5,
    5
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 20,
+  "maxDamage": 60,
+  "team": "Undead",
+  "lootTableKey": "Q",
+  "mapChance": 3,
+  "soulPts": 100000
  },
  "31": {
   "maleTexture": 286,
@@ -930,7 +1110,14 @@
    1,
    3,
    3
-  ]
+  ],
+  "minDamage": 15,
+  "maxDamage": 50,
+  "parrySounds": true,
+  "team": "Daedra",
+  "lootTableKey": "S",
+  "mapChance": 0,
+  "soulPts": 800000
  },
  "32": {
   "maleTexture": 287,
@@ -958,7 +1145,14 @@
    2,
    3,
    4
-  ]
+  ],
+  "minDamage": 70,
+  "maxDamage": 100,
+  "bloodIndex": 2,
+  "team": "Undead",
+  "lootTableKey": "S",
+  "mapChance": 4,
+  "soulPts": 100000
  },
  "33": {
   "maleTexture": 288,
@@ -986,7 +1180,14 @@
    2,
    3,
    4
-  ]
+  ],
+  "minDamage": 70,
+  "maxDamage": 100,
+  "bloodIndex": 2,
+  "team": "Undead",
+  "lootTableKey": "S",
+  "mapChance": 4,
+  "soulPts": 250000
  },
  "34": {
   "maleTexture": 289,
@@ -1003,7 +1204,11 @@
    2,
    -1,
    3
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Dragonlings",
+  "mapChance": 0
  },
  "35": {
   "maleTexture": 290,
@@ -1023,7 +1228,12 @@
    3,
    4
   ],
-  "noShadow": true
+  "noShadow": true,
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Magic",
+  "mapChance": 0,
+  "soulPts": 30000
  },
  "36": {
   "maleTexture": 291,
@@ -1042,7 +1252,13 @@
    -1,
    3,
    4
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "parrySounds": true,
+  "team": "Magic",
+  "mapChance": 0,
+  "soulPts": 30000
  },
  "37": {
   "maleTexture": 292,
@@ -1061,7 +1277,12 @@
    -1,
    3,
    4
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Magic",
+  "mapChance": 0,
+  "soulPts": 30000
  },
  "38": {
   "maleTexture": 293,
@@ -1087,13 +1308,20 @@
    3,
    4
   ],
-  "chanceForAttack2": 50
+  "chanceForAttack2": 50,
+  "minDamage": 5,
+  "maxDamage": 15,
+  "parrySounds": true,
+  "team": "Magic",
+  "mapChance": 0,
+  "soulPts": 30000
  },
  "39": {
   "maleTexture": 0,
   "femaleTexture": 0,
   "behaviour": "General",
-  "affinity": "None"
+  "affinity": "None",
+  "team": "PlayerEnemy"
  },
  "40": {
   "maleTexture": 295,
@@ -1110,7 +1338,12 @@
    -1,
    2,
    3
-  ]
+  ],
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Dragonlings",
+  "mapChance": 0,
+  "soulPts": 500000
  },
  "41": {
   "maleTexture": 296,
@@ -1149,7 +1382,13 @@
    7
   ],
   "chanceForAttack2": 33,
-  "chanceForAttack3": 33
+  "chanceForAttack3": 33,
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Aquatic",
+  "lootTableKey": "R",
+  "mapChance": 0,
+  "soulPts": 10000
  },
  "42": {
   "maleTexture": 297,
@@ -1195,7 +1434,13 @@
    0
   ],
   "chanceForAttack2": 33,
-  "chanceForAttack3": 33
+  "chanceForAttack3": 33,
+  "minDamage": 5,
+  "maxDamage": 15,
+  "team": "Aquatic",
+  "lootTableKey": "R",
+  "mapChance": 0,
+  "soulPts": 10000
  },
  "128": {
   "maleTexture": 486,
@@ -1246,7 +1491,10 @@
    2,
    3,
    3
-  ]
+  ],
+  "team": "KnightsAndMages",
+  "lootTableKey": "U",
+  "mapChance": 3
  },
  "129": {
   "maleTexture": 476,
@@ -1307,7 +1555,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "P",
+  "mapChance": 1
  },
  "130": {
   "maleTexture": 490,
@@ -1376,7 +1628,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "U",
+  "mapChance": 2
  },
  "131": {
   "maleTexture": 478,
@@ -1419,7 +1675,10 @@
    1,
    2,
    3
-  ]
+  ],
+  "team": "KnightsAndMages",
+  "lootTableKey": "U",
+  "mapChance": 3
  },
  "132": {
   "maleTexture": 486,
@@ -1470,7 +1729,10 @@
    2,
    3,
    3
-  ]
+  ],
+  "team": "KnightsAndMages",
+  "lootTableKey": "U",
+  "mapChance": 1
  },
  "133": {
   "maleTexture": 490,
@@ -1539,7 +1801,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "Criminals",
+  "lootTableKey": "U",
+  "mapChance": 1
  },
  "134": {
   "maleTexture": 484,
@@ -1599,7 +1865,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "O",
+  "mapChance": 2
  },
  "135": {
   "maleTexture": 484,
@@ -1659,7 +1929,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "Criminals",
+  "lootTableKey": "O",
+  "mapChance": 1
  },
  "136": {
   "maleTexture": 480,
@@ -1719,7 +1993,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "Criminals",
+  "lootTableKey": "O",
+  "mapChance": 1
  },
  "137": {
   "maleTexture": 484,
@@ -1779,7 +2057,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "O",
+  "mapChance": 0
  },
  "138": {
   "maleTexture": 484,
@@ -1839,7 +2121,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "Criminals",
+  "lootTableKey": "O",
+  "mapChance": 2
  },
  "139": {
   "maleTexture": 480,
@@ -1899,7 +2185,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "Criminals",
+  "lootTableKey": "O",
+  "mapChance": 0
  },
  "140": {
   "maleTexture": 488,
@@ -1953,7 +2243,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "T",
+  "mapChance": 1
  },
  "141": {
   "maleTexture": 482,
@@ -1995,7 +2289,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "C",
+  "mapChance": 0
  },
  "142": {
   "maleTexture": 482,
@@ -2037,7 +2335,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "C",
+  "mapChance": 1
  },
  "143": {
   "maleTexture": 488,
@@ -2091,7 +2393,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "Criminals",
+  "lootTableKey": "T",
+  "mapChance": 0
  },
  "144": {
   "maleTexture": 488,
@@ -2145,7 +2451,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "T",
+  "mapChance": 0
  },
  "145": {
   "maleTexture": 488,
@@ -2199,7 +2509,11 @@
    1,
    2,
    3
-  ]
+  ],
+  "parrySounds": true,
+  "team": "KnightsAndMages",
+  "lootTableKey": "T",
+  "mapChance": 1
  },
  "146": {
   "maleTexture": 399,
@@ -2218,6 +2532,9 @@
    2,
    3,
    4
-  ]
+  ],
+  "parrySounds": true,
+  "team": "CityWatch",
+  "mapChance": 0
  }
 }

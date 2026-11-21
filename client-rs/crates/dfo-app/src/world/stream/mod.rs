@@ -9,12 +9,17 @@
 pub mod budget;
 pub mod gather;
 pub mod land;
+// pkg-winrows-landprops
+pub mod land_draw;
 pub mod landmarks;
 pub mod living;
 pub mod midring;
 pub mod ocean_holes;
 pub mod online;
 pub mod poi;
+// pkg-winrows-livingidx
+pub mod living_names;
+// pkg-winrows-livingidx end
 
 use std::time::Instant;
 
@@ -87,6 +92,8 @@ pub struct Hosts {
     // shortcut: a clone of the ground's scene is kept; hand the renderer the hosts' meshes on their own when it can
     // load meshes apart from the scene.
     base: Option<SceneData>,
+    /// The last scene's meshes that cast no sun shadow, by index (dfo-render `Renderer::set_no_cast`).
+    pub no_cast: Vec<usize>,
 }
 
 impl Hosts {
@@ -115,6 +122,7 @@ impl Hosts {
         self.gather.new_place();
         self.land.new_place();
         self.base = None;
+        self.no_cast.clear();
     }
 
     /// The ground's step about `eye` (`settle`: everything owed, waited for), the pixels it built and let go handed
@@ -155,7 +163,9 @@ impl Hosts {
             Some(PixelLand { samples, tiles, rect, flats: g.pixel_flats(p).unwrap_or(&[]) })
         };
         self.landmarks.frame(&g.lands_frame(), &land);
-        let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from));
+        // pkg-winrows-landprops
+        self.landmarks.look(eye.map(f64::from));
+        let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from), self.frame_ms / 1000.0);
         let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
         let mut scene = base.clone();
@@ -165,7 +175,12 @@ impl Hosts {
         self.gather.sink(&mut scene, &|a, r| g.flat_size(a, r));
         scene.billboards.extend(self.gather.node_flats(&|a, r| g.flat_size(a, r)));
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
+        let first = scene.meshes.len();
         scene.meshes.extend(self.poi.meshes().cloned());
+        self.no_cast = (self.poi.meshes_casting().map(|(_, c)| c).enumerate())
+            .filter(|&(_, c)| !c)
+            .map(|(k, _)| first + k)
+            .collect();
         scene.meshes.extend(self.landmarks.meshes().cloned());
         scene.billboards.extend(self.gather.billboards().cloned());
         textures.extend(self.ocean_holes.textures());

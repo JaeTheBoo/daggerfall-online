@@ -9,6 +9,12 @@
 //! the rest go to the world as intents, mostly the classic screens' own (Equip, ReadySpell, TalkPick ...), else an
 //! [`Intent::Ui`] with the crate's request. Nothing here decides an outcome or a price.
 
+use dfo_ui_enhanced::talk::book as reader;
+use dfo_ui_enhanced::talk::picker;
+use dfo_ui_enhanced::talk::{port, ports};
+
+/// The list picker's name in its asks: a pick names the row's text.
+pub const LIST_PICKER: &str = "listpicker";
 use std::collections::HashMap;
 
 use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind};
@@ -310,6 +316,7 @@ pub fn twin_of(s: Screen) -> bool {
             | Screen::Trade
             | Screen::Merchant
             | Screen::Repair
+            | Screen::Hall
             | Screen::LevelUp
     )
 }
@@ -346,6 +353,10 @@ enum Hit {
     Timers(dfo_ui_enhanced::play::timers::TimersRequest),
     Level(level_up::LevelUpRequest),
     Store(dfo_ui_enhanced::goods::shop::ShopRequest),
+    Read(reader::BookRequest),
+    Pick(picker::PickerRequest),
+    Port(port::PortRequest),
+    Shots(dfo_ui_panes::shots::ShotsHit),
 }
 
 /// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
@@ -472,6 +483,13 @@ enum Kind {
         scroll: [f64; 2],
     },
     Shop,
+    /// A guild hall's service window as a ported window (src/ui/enhanced/enhancedPort.js over enhancedPorts.js's
+    /// `guild` spec), its body scrolled.
+    Port(f64),
+    /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
+    Pick(picker::PickerData),
+    /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
+    Read(reader::BookData),
     /// The level-up rollout (levelUpView.js under Enhanced): the focused attribute, the ribbon's skill, the blurb's scroll.
     LevelUp {
         focus: usize,
@@ -495,11 +513,25 @@ pub struct EnhPanel {
     last: Sheet<Hit>,
     pointer: Pointer,
     over: Option<Over>,
+    /// The Screenshots section's pane state (shotsPane.js: the shot opened large, the armed Delete, the scroll).
+    shots: dfo_ui_panes::shots::ShotsPane,
+    /// The shots' pictures uploaded: (id, full) to its texture and size; made again when the gallery's list changes.
+    shot_tex: std::cell::RefCell<std::collections::HashMap<(u64, bool), dfo_ui_panes::shots::Picture>>,
+    shot_seen: Option<crate::host::shots::ShotPictures>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None }
+        EnhPanel {
+            id,
+            kind,
+            last: Sheet::new(),
+            pointer: Pointer::default(),
+            over: None,
+            shots: Default::default(),
+            shot_tex: Default::default(),
+            shot_seen: None,
+        }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -515,6 +547,26 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Shot(name.into()))
     }
 
+    /// The Enhanced book over the classic reader's lines (bookDoor.js: `isEnhanced()` opens enhancedBook.js's
+    /// window in the classic reader's place, from its model's lines).
+    pub fn read(lines: &[dfo_ui::book::BookLine]) -> EnhPanel {
+        let title = lines.iter().find(|l| !l.text.trim().is_empty()).map_or(String::new(), |l| l.text.clone());
+        let line = |l: &dfo_ui::book::BookLine| reader::BookLine {
+            text: l.text.clone(),
+            center: l.center,
+            face: l.font.clamp(0, 255) as u8,
+            color: None,
+        };
+        let d = reader::BookData { title, author: String::new(), lines: lines.iter().map(line).collect(), spread: 0 };
+        EnhPanel::new(PanelId::Enhanced, Kind::Read(d))
+    }
+
+    /// enhancedPicker.js over the list picker's names: a pick goes back to the list's owner as a `listpicker` ask.
+    pub fn pick(items: Vec<String>) -> EnhPanel {
+        let d = picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 };
+        EnhPanel::new(PanelId::Enhanced, Kind::Pick(d))
+    }
+
     /// The twin of classic screen `s`.
     pub fn twin(s: Screen) -> Option<EnhPanel> {
         let kind = match s {
@@ -525,6 +577,7 @@ impl EnhPanel {
             Screen::Talk => Kind::Talk(TalkUi::default()),
             Screen::Trade => Kind::Trade { tab: 0, picked: None, scroll: [0.0; 2] },
             Screen::Merchant | Screen::Repair => Kind::Shop,
+            Screen::Hall => Kind::Port(0.0),
             Screen::LevelUp => Kind::LevelUp { focus: 0, ribbon_at: 0, scroll: 0.0 },
             _ => return None,
         };
@@ -536,6 +589,7 @@ impl EnhPanel {
             Kind::Talk(_) => Some(Screen::Talk),
             Kind::Trade { .. } => Some(Screen::Trade),
             Kind::Shop => Some(Screen::Merchant),
+            Kind::Port(_) => Some(Screen::Hall),
             Kind::LevelUp { .. } => Some(Screen::LevelUp),
             _ => None,
         }
@@ -553,6 +607,9 @@ impl EnhPanel {
             (Kind::Talk(_), _) => "talk".into(),
             (Kind::Trade { .. }, _) => "trade".into(),
             (Kind::Shop, _) => "merchant".into(),
+            (Kind::Read(_), _) => "book".into(),
+            (Kind::Pick(_), _) => LIST_PICKER.into(),
+            (Kind::Port(_), _) => "hall".into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
@@ -582,8 +639,21 @@ impl EnhPanel {
                         ..season_from(wall_ms(), src)
                     };
                 }
+                let shots_here = c.feed.shots.is_some() && shots_section(&d);
+                if shots_here {
+                    d.cards.clear(); // the gallery pane stands in the section's body instead
+                }
                 let d = &d;
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
+                // shotsPane.js: the gallery into the menu's Screenshots body
+                if let (true, Some(data), Some((_, area))) =
+                    (shots_here, c.feed.shots.as_ref(), enhanced_menu::section_body_area())
+                {
+                    let tex = self.shot_tex.borrow();
+                    let thumb = |id: u64| tex.get(&(id, false)).copied();
+                    let full = |id: u64| tex.get(&(id, true)).copied();
+                    s.extend(self.shots.clone().sheet(v, area, data, &thumb, &full).map(Hit::Shots));
+                }
                 match &self.over {
                     Some(Over::Timers(t)) => {
                         let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
@@ -608,6 +678,12 @@ impl EnhPanel {
                 trade::sheet(v, &counter(p, *tab, *picked, *scroll, &icon)).map(Hit::Trade)
             }
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
+            Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
+            Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
+            Kind::Port(at) => match hall_port(p) {
+                Some(view) => port::sheet_at(v, &view, *at).map(Hit::Port),
+                None => Sheet::new(),
+            },
             Kind::LevelUp { focus, ribbon_at, scroll } => match &p.level_up {
                 Some(l) => level_up::sheet(v, &level_frame(p, l, *focus, *ribbon_at, *scroll)).map(Hit::Level),
                 None => Sheet::new(),
@@ -661,6 +737,18 @@ impl EnhPanel {
                 }
                 Out::None
             }
+            // pkg-dungeon-windows: enhancedSeason.js seasonSource doors.arena: the Arena window on its team page, once a
+            // banner is worn (arenaJoined)
+            (
+                Kind::Menu(_),
+                Hit::Menu(MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Door(
+                    dfo_ui_enhanced::menu::enhanced_season::SeasonDoor::Arena,
+                ))),
+            ) if c.feed.arena.as_ref().is_some_and(|a| a.joined) => Out::Open(PanelId::Arena),
+            (Kind::Menu(_), Hit::Shots(h)) => match self.shots.press(&h) {
+                Some(r) => Out::Send(Intent::Ui(r.ask())),
+                None => Out::None,
+            },
             (Kind::Menu(d), Hit::Menu(r)) => {
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
@@ -782,6 +870,40 @@ impl EnhPanel {
                 TradeRequest::Inside | TradeRequest::No => Out::None,
                 r => Out::Send(self.ask(&r)),
             },
+            // enhancedBook.js: a leaf turns within the book's spreads; Exit is the model's own close
+            (Kind::Read(_), Hit::Read(reader::BookRequest::Exit)) => Out::Close,
+            // enhancedPort.js: each act is the classic window's own press
+            (Kind::Port(at), Hit::Port(r)) => match r {
+                port::PortRequest::Scroll(max) => {
+                    *at = at.clamp(0.0, max);
+                    Out::None
+                }
+                port::PortRequest::Act(a) => match hall_act(&a) {
+                    Some(ShopAsk::Exit) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+                    Some(ask) => Out::Send(Intent::Shop(ask)),
+                    None => Out::None,
+                },
+            },
+            (Kind::Pick(d), Hit::Pick(r)) => match r {
+                picker::PickerRequest::Select(i) => {
+                    d.selected = i as i32;
+                    Out::None
+                }
+                picker::PickerRequest::Pick(i) => match d.items.get(i) {
+                    Some(name) => Out::SendClose(crate::panels::ask_named(LIST_PICKER, "pick", vec![name.clone()])),
+                    None => Out::None,
+                },
+                picker::PickerRequest::Cancel => Out::Close,
+            },
+            (Kind::Read(d), Hit::Read(reader::BookRequest::Turn(n))) => {
+                let last = c.enh.map_or(0, |art| {
+                    let v = View::new(c.w, c.h, c.dress, art.fonts(c.dress));
+                    reader::spreads(&v, d).saturating_sub(1)
+                });
+                let at = (d.spread / 2) as i64 + i64::from(n);
+                d.spread = (at.clamp(0, last as i64) as usize) * 2;
+                Out::None
+            }
             (Kind::LevelUp { focus, ribbon_at, scroll }, Hit::Level(r)) => {
                 use dfo_intent::LevelAsk;
                 use level_up::LevelUpRequest as L;
@@ -827,7 +949,7 @@ impl EnhPanel {
             },
             Kind::Talk(_) => Out::SendClose(Intent::Goodbye),
             Kind::Trade { .. } => Out::SendClose(Intent::Trade(TradeAsk::Close)),
-            Kind::Shop => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+            Kind::Shop | Kind::Port(_) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
             _ => Out::Close,
         }
     }
@@ -860,6 +982,16 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
+            Kind::Port(at) => {
+                let max = self.last.hits().into_iter().find_map(|(_, h)| match h {
+                    Hit::Port(port::PortRequest::Scroll(m)) => Some(m),
+                    _ => None,
+                });
+                *at = (*at + dy).clamp(0.0, max.unwrap_or(0.0));
+            }
+            Kind::Read(_) if dy != 0.0 => {
+                self.act(Hit::Read(reader::BookRequest::Turn(dy.signum() as i32)), c);
+            }
             Kind::LevelUp { scroll, .. } => *scroll = (*scroll + dy).max(0.0),
             _ => {}
         }
@@ -1209,6 +1341,40 @@ fn shows_more(before: &[&str], after: &[&str]) -> bool {
 /// The menu's character marks from the live player (enhancedMenu.js profile mark and the Continue card): its name and
 /// level, the build this client was made from, no unread post count until the post rows are on the wire.
 // shortcut: the world clock, the save's place and play time are not on the seam; the sample's clock stands.
+impl EnhPanel {
+    /// shotsPane.js's `<img>`s: each kept thumbnail uploaded once a list, and the shot opened large.
+    // shortcut: a list's textures are left to the UI atlas when the list changes (no free call on it); upgrade with one.
+    fn upload_shots(&mut self, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        let pics = &c.feed.shot_pictures;
+        if self.shot_seen.as_ref().is_none_or(|s| !std::sync::Arc::ptr_eq(s, pics)) {
+            self.shot_seen = Some(pics.clone());
+            self.shot_tex.borrow_mut().clear();
+        }
+        let mut tex = self.shot_tex.borrow_mut();
+        let mut put = |key: (u64, bool), png: &[u8]| {
+            if tex.contains_key(&key) || png.is_empty() {
+                return;
+            }
+            if let Ok(img) = super::decode_png_bytes(png) {
+                let (w, h) = (img.width as f64, img.height as f64);
+                tex.insert(key, (up(&img), w, h));
+            }
+        };
+        for (id, thumb, full) in pics.iter() {
+            put((*id, false), thumb);
+            if self.shots.viewing == Some(*id) {
+                put((*id, true), full);
+            }
+        }
+    }
+}
+
+/// The menu shows its Screenshots section: the boot shell's, or the pause System page's.
+fn shots_section(d: &MenuData) -> bool {
+    d.section == Section::Screenshots
+        || (d.mode == Mode::Pause && d.pause_tab == PauseTab::System && d.sys == Section::Screenshots)
+}
+
 fn live_menu(d: &MenuData, p: &Player) -> MenuData {
     let mut d = d.clone();
     let build = option_env!("DFO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).to_string();
@@ -1387,6 +1553,12 @@ impl Panel for EnhPanel {
         self.twin_screen()
     }
 
+    // pkg-worldhosts-passes
+    fn season_book_open(&self) -> bool {
+        matches!(&self.kind, Kind::Menu(d) if matches!(d.window, Some(enhanced_menu::Window::Season(_))))
+    }
+    // pkg-worldhosts-passes end
+
     fn quick_act(&mut self, x: f64, y: f64, c: &PCtx) -> Option<Out> {
         let Kind::Pack { picked, .. } = &mut self.kind else { return None };
         let Some(Hit::Pack(InventoryRequest::Pick { id, .. })) = self.last.hit_at(x, y) else { return None };
@@ -1432,6 +1604,18 @@ impl Panel for EnhPanel {
                 sift.open = None;
                 return Out::None;
             }
+        }
+        if let (Kind::Pick(d), PEv::Key { code, .. }) = (&self.kind, ev) {
+            return match picker::key(code, d) {
+                Some(r) => self.act(Hit::Pick(r), c),
+                None => Out::None,
+            };
+        }
+        if let (Kind::Read(_), PEv::Key { code, .. }) = (&self.kind, ev) {
+            return match reader::book_key(code) {
+                Some(r) => self.act(Hit::Read(r), c),
+                None => Out::None,
+            };
         }
         if let (Kind::LevelUp { focus, ribbon_at, scroll }, PEv::Key { code, .. }, Some(l)) =
             (&self.kind, &ev, c.player.level_up.as_ref())
@@ -1484,8 +1668,11 @@ impl Panel for EnhPanel {
         }
     }
 
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(art) = c.enh else { return };
+        if matches!(&self.kind, Kind::Menu(d) if shots_section(d)) {
+            self.upload_shots(c, up);
+        }
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
         }
@@ -1493,6 +1680,38 @@ impl Panel for EnhPanel {
         self.last = self.build(&v, c, art);
         self.last.draw(&art.kit(c.dress), art.fonts(c.dress), q);
     }
+}
+
+/// enhancedPorts.js `guild`: the hall's popup as the world holds it (guildServiceWindow.js's rows).
+// shortcut: no rank's needs or way back (`rankNeeds`, `wayBack`) and no hall title: the world sends neither yet.
+fn hall_port(p: &Player) -> Option<port::PortView> {
+    let Some(ShopKind::Hall { member, service, reforge, lift, heal_curse, .. }) = p.shop.as_ref().map(|s| &s.kind)
+    else {
+        return None;
+    };
+    let w = ports::GuildState {
+        member: *member,
+        service: service.clone(),
+        reforge: *reforge,
+        lift: *lift,
+        heal_curse: *heal_curse,
+        ..ports::GuildState::default()
+    };
+    Some(ports::guild(&w))
+}
+
+/// The guild spec's acts as the popup's presses.
+fn hall_act(a: &str) -> Option<ShopAsk> {
+    Some(match a {
+        "join" => ShopAsk::Join,
+        "talk" => ShopAsk::Talk,
+        "service" => ShopAsk::Service,
+        "healCurse" => ShopAsk::HealCurse,
+        "reforge" => ShopAsk::Reforge,
+        "lift" => ShopAsk::Lift,
+        "exit" => ShopAsk::Exit,
+        _ => return None,
+    })
 }
 
 /// levelUpView.js's model under Enhanced (`levelUpModel`) from the world's rollout: the crown, the rows as the rules
@@ -1538,7 +1757,24 @@ fn level_frame(
         rows,
         focus,
         can_ascend: l.pool == 0 || l.all_maxed,
-        ribbon: l.ribbon.iter().map(|n| level_up::RibbonSkill { name: n.clone(), ..Default::default() }).collect(),
+        ribbon: l
+            .ribbon
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let f = l.ribbon_facts.get(i);
+                level_up::RibbonSkill {
+                    name: n.clone(),
+                    value: f.map_or(0, |f| f.0),
+                    risen: f.is_some_and(|f| f.1),
+                    group: f.map_or_else(String::new, |f| f.2.clone()),
+                    ..Default::default()
+                }
+            })
+            .collect(),
+        progress: l.progress.as_ref().map_or_else(level_up::Progress::default, |(label, now, max, cap)| {
+            level_up::Progress { label: label.clone(), now: *now, max: *max, cap: *cap, carried: 0 }
+        }),
         ribbon_at,
         blurb_scroll: scroll,
         ..level_up::LevelUpFrame::default()
@@ -2035,6 +2271,22 @@ mod tests {
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
     }
 
+    #[test]
+    fn the_screenshots_pane_asks_the_gallery() {
+        use dfo_ui_panes::shots::{ShotsHit, ShotsRequest};
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let mut e = EnhPanel::twin(Screen::Pause).unwrap();
+        let out = e.act(Hit::Shots(ShotsHit::Ask(ShotsRequest::Loading(3, false))), &c);
+        assert!(matches!(out, Out::Send(Intent::Ui(ref u)) if u.screen == "shots" && u.verb == "loading"), "{out:?}");
+        assert_eq!(e.act(Hit::Shots(ShotsHit::Open(3)), &c), Out::None, "opening a shot is the pane's own");
+        let mut d = samples::menu::data(Mode::Boot, Section::Screenshots);
+        assert!(shots_section(&d));
+        d.section = Section::Home;
+        assert!(!shots_section(&d));
+    }
+
     fn pause_with(c: &PCtx, r: MenuRequest) -> (EnhPanel, Out) {
         let mut e = EnhPanel::twin(Screen::Pause).unwrap();
         let out = e.act(Hit::Menu(r), c);
@@ -2276,6 +2528,37 @@ mod tests {
         assert_eq!(t.back(&c), Out::SendClose(Intent::Goodbye));
         let mut b = EnhPanel::twin(Screen::Spellbook).unwrap();
         b.act(Hit::Book(BookRequest::Pick(2)), &c);
+        let line = |t: &str| dfo_ui::book::BookLine { text: t.into(), center: false, font: 5 };
+        let mut r = EnhPanel::read(&[line(""), line("The Real Barenziah"), line("Volume I")]);
+        let Kind::Read(d) = &r.kind else { panic!() };
+        assert_eq!((d.title.as_str(), d.lines.len(), d.lines[1].face), ("The Real Barenziah", 3, 5));
+        assert_eq!(r.act(Hit::Read(reader::BookRequest::Turn(-1)), &c), Out::None);
+        assert_eq!(r.act(Hit::Read(reader::BookRequest::Exit), &c), Out::Close);
+        let mut k = EnhPanel::pick(vec!["Daggerfall".into(), "Wayrest".into()]);
+        assert_eq!(k.act(Hit::Pick(picker::PickerRequest::Select(1)), &c), Out::None);
+        let Out::SendClose(dfo_intent::Intent::Ui(a)) = k.act(Hit::Pick(picker::PickerRequest::Pick(1)), &c) else {
+            panic!()
+        };
+        assert_eq!((a.screen.as_str(), a.args), (LIST_PICKER, vec!["Wayrest".to_string()]));
+        assert!(twin_of(Screen::Hall));
+        let mut h = EnhPanel::twin(Screen::Hall).unwrap();
+        assert_eq!(h.act(Hit::Port(port::PortRequest::Act("join".into())), &c), Out::Send(Intent::Shop(ShopAsk::Join)));
+        assert_eq!(
+            h.act(Hit::Port(port::PortRequest::Act("exit".into())), &c),
+            Out::SendClose(Intent::Shop(ShopAsk::Exit))
+        );
+        let hall = ShopKind::Hall {
+            member: false,
+            service: "Training".into(),
+            key: None,
+            reforge: true,
+            lift: false,
+            heal_curse: false,
+        };
+        let hp =
+            Player { shop: Some(dfo_intent::Shop { kind: hall, portal: None, wardrobe: None }), ..Player::default() };
+        let view = hall_port(&hp).unwrap();
+        assert_eq!(view.sub, "Not a member");
         assert_eq!(b.act(Hit::Book(BookRequest::Ready), &c), Out::SendClose(Intent::ReadySpell { spell: 2 }));
         let m = sheet_model(&p, &dfo_intent::Hud::default());
         assert_eq!(m.attributes[0], ("Strength".into(), 55));

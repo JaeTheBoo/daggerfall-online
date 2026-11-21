@@ -28,6 +28,7 @@ pub mod raid_sites;
 pub mod ride;
 pub mod rite;
 pub mod rite_feed;
+pub mod roads_feed;
 pub mod saddle;
 pub mod serpent;
 pub mod skyline;
@@ -372,6 +373,7 @@ impl Scenes3Hosts {
     // shortcut: the ground keeps its in-flight pixel and owed list to itself; a pixel in flight as a site moves is not
     // asked again once it publishes (the door passes over owed ones). Hand them in when the ground answers them.
     pub fn land_step(&mut self, at: Option<(i32, i32)>, held: impl Iterator<Item = (i32, i32)>) -> sweeps::Sweep {
+        self.roads.boot(self.arena2.as_deref(), at);
         self.roads.frame(at);
         let held: Vec<[i32; 2]> = held.map(|(x, y)| [x, y]).collect();
         let sites = self.landform_sites.refresh(self.ports.sites.take(), &held, &[], |_| false);

@@ -15,7 +15,7 @@ use dfo_scene::build::{all_locations, lay_grid_with, load_site, read_arena2, EYE
 use dfo_scene::dungeon::{online_size, DungeonSite};
 use dfo_scene::makers::townwall::add_town_wall;
 use dfo_scene::own::{own_for, OwnBake};
-use dfo_scene::places::{arena_place_id, place_at, PlacesBake, Stand, Templates, TownGrid};
+use dfo_scene::places::{arena_place_id, place_at_with, PlacesBake, Stand, Templates, TownGrid};
 use dfo_scene::Built;
 use dfo_terrain::{in_bay, TERRAIN_SIZE};
 
@@ -54,7 +54,7 @@ pub struct Loaded {
     /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
     pub door_meshes: Vec<usize>,
     /// A graveyard's headstones (pixelBuild.js pixelGraves): each one's scene box, numbered in the build's order.
-    pub graves: Vec<([f64; 3], [f64; 3])>,
+    pub graves: Vec<StoneBox>,
     /// Each placed model's mesh and id (`Built::model_meshes`).
     pub model_meshes: Vec<(usize, u32)>,
 }
@@ -70,6 +70,8 @@ pub struct TownMap {
     /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
     /// yardSitesOf), in the location's frame about `origin`.
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
+    /// The Arena's block's corner (world/arena/arenaCity.js ARENA_BLOCK), in the location's frame about `origin`.
+    pub arena: Option<[f64; 2]>,
     /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
     pub ic_slice: Option<i32>, // pkg-panels-open
     /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
@@ -124,7 +126,22 @@ impl TownMap {
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
+        // pixelBuild.js arenaOrigin: the colosseum's block's corner, in the town's frame about `origin`
+        let side = dfo_scene::build::RMB_SIDE;
+        let w = grid.width.max(1);
+        let arena =
+            grid.block_names.iter().take(grid.width * grid.height).position(|b| b.eq_ignore_ascii_case(ARENA_BLOCK));
+        let arena = arena.map(|i| [(i % w) as f64 * side, (i / w) as f64 * side]);
+        TownMap {
+            width: grid.width,
+            height: grid.height,
+            cells,
+            origin: [0.0; 2],
+            yards,
+            ic_slice: None,
+            folk: None,
+            arena,
+        }
     }
 }
 
@@ -422,11 +439,14 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     Ok(town)
 }
 
+/// A headstone's box in the scene (min, max).
+pub type StoneBox = ([f64; 3], [f64; 3]);
+
 /// DFRegion.LocationTypes.Graveyard.
 pub const GRAVEYARD: u32 = 12;
 
 /// pixelBuild.js pixelGraves: each headstone model's box in the scene, in the build's order.
-pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<([f64; 3], [f64; 3])> {
+pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<StoneBox> {
     let mut out = Vec::new();
     for &(i, id) in models {
         if !dfo_rulesf::systems::searchables::is_tombstone_model(f64::from(id)) {
@@ -491,14 +511,20 @@ pub(crate) type RingPlace = (Loaded, Location, OwnBake, Option<(i32, i32)>);
 /// A pixel the game's rows leave empty: an exterior is the town the world host stands past the Bay (a capital's slice,
 /// an Arena place, the countryside's) on its ground, else its bare ground; a dungeon past the Bay is the lair of its
 /// kind on the pixel's lair cell (lairs stand past the Bay only, src/scenes/tamrielPlacesHost.js lairAt).
-// shortcut: the dungeons of the capitals, Arena places and countryside are not laid out; add them when dfo-scene
-// builds them.
+// A capital's centre's dungeon is its castle (capital_castle_site); past the Bay the JS stands no other dungeon on an
+// Arena place or a countryside town (tamrielPlacesHost.js: a country row's dungeon is a lair's).
 fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
     if matches!(place, Place::Dungeon { .. }) && in_bay(px, py) {
         return Err(format!("no dungeon on the Bay's pixel ({px}, {py})"));
     }
     let g = Ground::open(arena2, (px, py))?;
     if let Place::Dungeon { kind, .. } = place {
+        // pkg-worldhosts: a capital's centre stands its castle's halls (capitalCastles.js), any other pixel its lair
+        live_bake(arena2);
+        if let Some(site) = capital_castle_site(px, py, g.climate()?) {
+            let built = load_site(arena2, &site, online_size(&site, false))?;
+            return Ok(Loaded::from_built(built, Kind::Dungeon));
+        }
         let built = dfo_scene::build::load_lair(arena2, px, py, *kind as u32, g.climate()?)?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
@@ -552,6 +578,135 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
 }
 
+/// pkg-worldhosts: the bake with its Arena places stood live on the Tamriel trace (world/tamriel_places.rs); the
+/// bake's own when the trace will not load.
+fn live_arena(arena2: &Path, bake: PlacesBake) -> PlacesBake {
+    match crate::world::tamriel_trace::TamrielTrace::load(arena2) {
+        Ok(t) => {
+            // the capitals' pins first: the Arena places pin on them and keep off their spans
+            let mut bake = bake;
+            bake.capitals = crate::world::tamriel_places::capital_pins(&t, &bake);
+            let live = crate::world::tamriel_places::arena_places(&t, &bake);
+            // the countryside's live roll keeps the trace for its provinces' town looks
+            let t: &'static _ = Box::leak(Box::new(t));
+            if let Some(templates) = place_templates(arena2) {
+                let _ = LIVE_COUNTRY.set(crate::world::tamriel_places::CountryLive::new(arena2, t, templates));
+            }
+            bake.with_arena(live)
+        }
+        Err(e) => {
+            eprintln!("dfo-app: the Arena places stand as baked ({e})");
+            bake
+        }
+    }
+}
+
+/// src/world/capitalCastles.js: the Bay castles whose halls a capital borrows (palace blocks, then borders) and
+/// whose each capital (CAPITALS' order) borrows (CAPITAL_CASTLE_HALLS).
+/// A castle's halls (block, x, z) and its border blocks.
+type Halls = (&'static [(&'static str, i32, i32)], &'static [&'static str]);
+const CASTLE_HALLS: [Halls; 3] = [
+    (
+        &[("S0000160.RDB", 0, 0)],
+        &[
+            "B0000010.RDB",
+            "B0000011.RDB",
+            "B0000012.RDB",
+            "B0000013.RDB",
+            "B0000014.RDB",
+            "B0000001.RDB",
+            "B0000002.RDB",
+            "B0000003.RDB",
+            "B0000004.RDB",
+            "B0000005.RDB",
+        ],
+    ),
+    (
+        &[("S0000040.RDB", 0, 0), ("S0000041.RDB", -1, 0)],
+        &[
+            "B0000005.RDB",
+            "B0000006.RDB",
+            "B0000007.RDB",
+            "B0000008.RDB",
+            "B0000010.RDB",
+            "B0000011.RDB",
+            "B0000012.RDB",
+            "B0000013.RDB",
+            "B0000014.RDB",
+            "B0000001.RDB",
+            "B0000002.RDB",
+        ],
+    ),
+    (
+        &[("S0000080.RDB", 0, 0), ("S0000081.RDB", -1, 0)],
+        &[
+            "B0000006.RDB",
+            "B0000007.RDB",
+            "B0000008.RDB",
+            "B0000009.RDB",
+            "B0000010.RDB",
+            "B0000011.RDB",
+            "B0000012.RDB",
+            "B0000013.RDB",
+            "B0000014.RDB",
+            "B0000001.RDB",
+            "B0000002.RDB",
+        ],
+    ),
+];
+/// CAPITAL_CASTLE_HALLS by capital: 0 Daggerfall's, 1 Sentinel's, 2 Wayrest's.
+const CAPITAL_CASTLE: [usize; 7] = [2, 1, 2, 0, 0, 1, 0];
+/// capitalCastles.js CASTLE_DUNGEON_TYPE: the crown castles' (HumanStronghold).
+const CASTLE_DUNGEON_TYPE: u8 = 2;
+
+/// capitalCastles.js capitalCastleBlocks(k): the halls where the Bay lays them, the first the start, then each open side
+/// (north, west, east, south) closed by the castle's border blocks in turn.
+/// Departure (named): the halls are the Bay's own blocks, not the port's renamed copies with the Bay court stood down
+/// and re-seated (castleKeeps, castleSeated); the copies' block registry is not in the app.
+pub fn capital_castle_blocks(k: usize) -> Option<Vec<dfo_scene::dungeon::BlockRef>> {
+    use dfo_scene::dungeon::BlockRef;
+    let (halls, borders) = CASTLE_HALLS[*CAPITAL_CASTLE.get(k)?];
+    let at: std::collections::HashSet<(i32, i32)> = halls.iter().map(|h| (h.1, h.2)).collect();
+    let mut closed = std::collections::HashSet::new();
+    let mut out: Vec<BlockRef> = (halls.iter().enumerate())
+        .map(|(i, h)| BlockRef { name: h.0.into(), x: h.1, z: h.2, starting: i == 0 })
+        .collect();
+    let mut b = 0;
+    for &(_, x, z) in halls {
+        for (dx, dz) in [(0, -1), (-1, 0), (1, 0), (0, 1)] {
+            let key = (x + dx, z + dz);
+            if at.contains(&key) || !closed.insert(key) {
+                continue;
+            }
+            out.push(BlockRef { name: borders[b % borders.len()].into(), x: key.0, z: key.1, starting: false });
+            b += 1;
+        }
+    }
+    Some(out)
+}
+
+/// pkg-worldhosts: a capital's castle on its centre pixel past the Bay (tamrielCapitals.js synthesizeCapitalLocation's
+/// `castle`, the centre slice's only), as a dungeon site; None off a capital's centre.
+fn capital_castle_site(px: i32, py: i32, world_climate: i32) -> Option<dfo_scene::dungeon::DungeonSite> {
+    let bake = places_bake()?;
+    let (k, _, _, _) = bake.capital_on(px, py)?;
+    let pin = bake.capitals.get(k)?.as_ref()?;
+    if (pin.px, pin.py) != (px, py) {
+        return None;
+    }
+    let map_id = dfo_rulesg::past_bay_rows::capital_place_id(k as f64, 0.0);
+    Some(dfo_scene::dungeon::DungeonSite {
+        map_id,
+        location_id: map_id,
+        world_climate,
+        climate_base: dfo_assets::maps::world_climate_settings(world_climate).climate_type,
+        dungeon_type: CASTLE_DUNGEON_TYPE,
+        blocks: capital_castle_blocks(k)?,
+        game_made: false,
+        keep_whole: true,
+    })
+}
+
 /// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
 /// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
 pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
@@ -565,21 +720,32 @@ pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::y
     })
 }
 
+/// pkg-worldhosts: the places bake with the capitals' pins and the Arena places stood live on the trace (live_arena),
+/// read once under the game's data (seconds); the town builder past the Bay stands on it.
+static LIVE_BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
+/// The countryside's live roll, set by [`live_arena`]; the bake's rows stand while it is None.
+static LIVE_COUNTRY: OnceLock<Option<crate::world::tamriel_places::CountryLive>> = OnceLock::new();
+fn live_bake(arena2: &Path) -> Option<&'static PlacesBake> {
+    LIVE_BAKE
+        .get_or_init(|| {
+            PlacesBake::load_default()
+                .map_err(|e| eprintln!("dfo-app: no towns past the Bay, only their ground ({e})"))
+                .ok()
+                .map(|b| live_arena(arena2, b))
+        })
+        .as_ref()
+}
+
 /// A town past the Bay laid: its build, its made-up row, its map, its own blocks and, for a capital's slice, the
 /// capital's centre pixel.
 type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
 /// The places bake (dfo-scene `PlacesBake`: the world's roll past the Bay, the JS's `arenaPlaceOnPixel`,
 /// `countryPlaceOnPixel` and the capitals' pins), read once for the whole client (seconds) and shared read-only by
-/// every host that asks, from any thread. None without the bake, said once.
+/// every host that asks, from any thread, its Arena places stood live when the game's data reads. None without the
+/// bake, said once.
 pub fn places_bake() -> Option<&'static PlacesBake> {
-    static BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
-    BAKE.get_or_init(|| {
-        PlacesBake::load_default()
-            .map_err(|e| eprintln!("dfo-app: no places bake, only ground past the Bay ({e})"))
-            .ok()
-    })
-    .as_ref()
+    live_bake(&dfo_assets::arena2_path().unwrap_or_default())
 }
 
 /// MAPS.BSA's templates the bake's places clone (dfo-scene `Templates`), read once under the game's data and shared
@@ -600,8 +766,13 @@ pub fn place_templates(arena2: &Path) -> Option<&'static Templates> {
 fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<PastTheBay>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    let (Some(bake), Some(templates)) = (places_bake(), place_templates(arena2)) else { return Ok(None) };
-    let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
+    let (Some(bake), Some(templates)) = (live_bake(arena2), place_templates(arena2)) else { return Ok(None) };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let Some((stand, grid)) = place_at_with(bake, templates, blocks, px, py, &country) else { return Ok(None) };
     // load_place's own-block step, kept here so the bake and templates above are read once, not per town.
     let mut own = own_for(&grid.block_names);
     if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
@@ -657,9 +828,116 @@ pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
+// pkg-winrows-livingwide
+/// A town past the Bay as the world's registry holds it (src/world/worldWide/worldPlaces.js placeOfRow): its location
+/// row, its region (a province's, 62..70), its area (worldGrid.js) and whether it is a port.
+pub(crate) struct PastBayRow {
+    pub loc: Location,
+    pub region: i64,
+    pub area: i64,
+    pub port: bool,
+}
+
+/// The row the living world reads for the town on pixel (px, py) past the Bay (src/scenes/livingWorld/livingIndex.js
+/// townAt over src/world/pastBayRows.js pastBayPlaceRows and tamrielPlacesHost.js countryLocationAt). `trace` names
+/// the province under a place (worldGrid.js theatreAt); none leaves its area and region -1 and a country place
+/// unnamed. None on the Bay, where no town stands, or with no places bake.
+pub(crate) fn living_row_past_the_bay(
+    maps: &MapsFile,
+    blocks: &BlocksFile,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+    px: i32,
+    py: i32,
+) -> Result<Option<PastBayRow>, String> {
+    use crate::world::stream::living_names::{capital_name, country_name, country_name_seed};
+    use dfo_travel::world::{area_of_district, district_of, region_of_theatre, theatre_of_area};
+    if in_bay(px, py) {
+        return Ok(None);
+    }
+    let Some(bake) = places_bake() else { return Ok(None) };
+    // the shared templates read off the game's data; else these MAPS.BSA rows
+    let own;
+    let templates = match dfo_assets::arena2_path().as_deref().and_then(place_templates) {
+        Some(t) => t,
+        None => {
+            own = Templates::new(&all_locations(maps));
+            &own
+        }
+    };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let Some((stand, grid)) = place_at_with(bake, templates, blocks, px, py, &country) else { return Ok(None) };
+    let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
+    // worldPlaces.js placeOfRow: a row's own area, else areaAt under the pixel.
+    let area_here = || trace.map_or(-1, |t| crate::world::theatres::area_at(t, i64::from(px), i64::from(py)));
+    let (map_id, name, kind, area, port) = match &stand {
+        // tamrielCapitals.js capitalPlaceId, capitalSliceOrdinal and capitalSliceName; a capital is a TownCity (0).
+        Stand::Capital { k, s } => {
+            let cap = &dfo_scene::places::CAPITALS[*k];
+            let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
+            let so = if *s == centre { 0 } else { 1 + if *s < centre { *s } else { *s - 1 } };
+            let (name, province) = capital_name(cap.key).unwrap_or((cap.key, ""));
+            // pastBayRows.js: every slice in its capital's province's district.
+            let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|q| *q == province).map_or(-1, |i| i as i64);
+            let (cx, cy) = district_of(i64::from(px), i64::from(py));
+            // tamrielCapitals.js capitalSlicePort: the centre is the harbour's slice but for the Imperial City's
+            // Waterfront, a port where the place of its name pinned on it is one.
+            let pin_port = bake.arena.iter().any(|p| p.bx == px && p.by == py && p.port);
+            let port = *s == centre && *k != 0 && pin_port;
+            // shortcut: a street is named as its capital (capitalSliceName's street names are not ported); the
+            // living world reads a capital's centre alone, so upgrade when a reader stands on a street.
+            let id = dfo_rulesg::past_bay_rows::capital_place_id(*k as f64, so as f64);
+            (id, name.to_string(), 0, if t > 0 { area_of_district(t, cx, cy) } else { area_here() }, port)
+        }
+        Stand::Arena { place, .. } => {
+            let p = &bake.arena[*place];
+            (arena_place_id(p), p.name.clone(), 0, area_here(), p.port)
+        }
+        // tamrielPlacesHost.js countryRollAt: named off its province's bank (tamrielPeople.js provinceNameBank).
+        Stand::Country { kind, .. } => {
+            let bank = trace
+                .and_then(|t| t.law.province_key_beyond_bay(&t.fit, px, py))
+                .and_then(dfo_rulesg::tamriel_people::province_name_bank);
+            // shortcut: no province under it (or no trace) leaves it unnamed, where the JS takes the clamp's
+            // region's bank (getNameBankOfRegion); upgrade when MapsFile's region clamp past the Bay is read here.
+            let name = bank.map_or_else(String::new, |b| country_name(*kind, b, country_name_seed(px, py)));
+            let id = dfo_scene::places::country_place_id(dfo_scene::places::country_ordinal(px, py).unwrap_or(0));
+            (id, name, *kind, area_here(), false)
+        }
+    };
+    let ext = &mut loc.exterior.exterior_data;
+    (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
+    loc.climate = grid.climate;
+    loc.map_table_data.map_id = map_id as _;
+    loc.map_table_data.location_type = kind as _;
+    loc.name = name;
+    loc.region_name = String::new();
+    // worldPlaces.js placeOfRow, WW-R: past the Bay its province's region.
+    let region = region_of_theatre(theatre_of_area(area as f64));
+    Ok(Some(PastBayRow { loc, region, area, port }))
+}
+// pkg-winrows-livingwide end
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// capitalCastles.js capitalCastleBlocks: Alinor (past the Bay) borrows Daggerfall's halls, closed on four sides;
+    /// Solitude Sentinel's two, closed on six.
+    #[test]
+    fn a_capitals_castle_past_the_bay_is_its_bay_castles_halls_closed_round() {
+        let a = capital_castle_blocks(3).unwrap();
+        assert_eq!((a[0].name.as_str(), a[0].x, a[0].z, a[0].starting), ("S0000160.RDB", 0, 0, true));
+        assert_eq!(a.len(), 5);
+        assert_eq!((a[1].name.as_str(), a[1].x, a[1].z), ("B0000010.RDB", 0, -1));
+        let s = capital_castle_blocks(1).unwrap();
+        assert_eq!(s.len(), 8);
+        assert_eq!((s[1].name.as_str(), s[1].x, s[1].z), ("S0000041.RDB", -1, 0));
+        assert!(capital_castle_blocks(9).is_none());
+    }
     use dfo_intent::WorldView;
     use dfo_render::{BillboardBatch, MeshData, TexKey, IDENTITY};
 

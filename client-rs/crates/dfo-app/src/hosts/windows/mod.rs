@@ -34,13 +34,16 @@ pub mod lockpick;
 // pkg-winrows-locksig
 pub mod lock_meet;
 // pkg-winrows-decor
-pub mod home_decor;
-// pkg-winrows-legacy
+pub mod aim;
+pub mod home_decor; // pkg-winrows-streetpress
+                    // pkg-winrows-legacy
 pub mod legacy;
 // pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
 pub mod market_pieces;
 pub mod mentor;
 pub mod talk_topics;
+// pkg-winrows-towntalk2
+pub mod town_talk;
 // pkg-winrows-netrows
 pub mod net_rows;
 pub mod order_house;
@@ -59,7 +62,6 @@ pub mod standing;
 pub mod starts;
 pub mod station_fee;
 pub mod town_econ;
-#[allow(dead_code)]
 pub mod town_panel;
 #[allow(dead_code)]
 pub mod town_walk;
@@ -212,6 +214,9 @@ pub struct WindowHosts {
     // pkg-winrows-towntalk
     /// The town talk's tone and gate (townTalk.js createTownTalk).
     pub town_talk: dfo_rulestalk::TownTalk,
+    // pkg-winrows-towntalk2: the talk's own rows (Where is, the tone) and the town's directory they read
+    pub town_talk_host: town_talk::TownTalkHost,
+    pub town_talk_dir: crate::online::talk_feed::TalkDirectory,
     // pkg-winrows-reach2
     /// The start's question's rows, for the panels' feed (`feed.start_choice`) as [`crate::panels::PanelId::StartChoice`]
     /// opens.
@@ -608,6 +613,8 @@ impl WindowHosts {
         // pkg-winrows-econroute: the book's account and relay clock
         self.town_econ.page().me = rows.econ_me();
         self.town_econ.page().relay_now_s = rows.econ_relay_now_s();
+        // pkg-winrows-econday: the book's clock is the wall's (townEconBook.js nowMs)
+        self.town_econ.page().wall_ms = f.wall_ms;
         out.take(self.town_econ.claim_frame(rows.online(), f.now_ms));
         // mentorHost.js frame: refreshPupil over the near partners' levels, at my level.
         if let Some(p) = f.player {

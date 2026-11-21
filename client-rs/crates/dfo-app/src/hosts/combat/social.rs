@@ -91,6 +91,28 @@ pub struct SocialFeed {
     /// The seats where I stand: the seat by its map id, and my guild (`{ id, rank, powers, castles }`).
     pub seat: Option<Value>,
     pub guild: Option<Value>,
+    /// The other players drawn here: name and feet in the scene.
+    pub peers: Vec<(String, [f64; 3])>,
+}
+
+/// world.js's crowd picks for a ping: no walking persons are fed, the peers through `pickPeerInFront` on
+/// `rayPersonDistance`.
+struct PeerPicks<'a>(&'a [(String, [f64; 3])]);
+
+impl dfo_society::party_ping_caption::CaptionPicks for PeerPicks<'_> {
+    fn nearest_person(&mut self, _eye: [f64; 3], _dir: [f64; 3]) -> Option<(f64, Option<String>)> {
+        None
+    }
+    fn peer_in_front(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<(f64, Option<String>)> {
+        let mut best: Option<(f64, &String)> = None;
+        for (name, feet) in self.0 {
+            let d = dfo_rulesg::road_strike::ray_person_distance(eye, dir, *feet);
+            if d < best.map_or(f64::INFINITY, |b| b.0) {
+                best = Some((d, name));
+            }
+        }
+        best.filter(|b| b.0 <= reach).map(|(d, n)| (d, Some(n.clone())))
+    }
 }
 
 /// The place's collider as the ping asks it (the motor's, over the place's meshes).
@@ -164,8 +186,14 @@ impl PingWorld for PingHere<'_> {
     fn nav_route(&mut self, _place: &str, _from: [f64; 3], _to: [f64; 3]) -> Option<Option<Vec<[f64; 3]>>> {
         Some(None)
     }
-    fn subject(&mut self, _eye: [f64; 3], _dir: [f64; 3], _reach: f64) -> Option<PingSubject> {
-        None
+    /// world.js's `pingSubject` with only its crowd's peers fed. shortcut: no foes, objects or walking persons are
+    /// fed yet; feed them when the combat host's picks reach this world.
+    fn subject(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<PingSubject> {
+        use dfo_society::party_ping_caption::{ping_crowd, ping_subject};
+        let has = self.col.is_some();
+        let col = self.col.as_mut().map(|c| c as &mut dyn RayCollider);
+        let crowd = ping_crowd(eye, dir, reach, &mut PeerPicks(&self.feed.peers), col);
+        ping_subject(has, None, None, &crowd).map(|s| PingSubject { name: s.name, elite: s.elite, dist: s.dist })
     }
     fn buildings(&self) -> Vec<Aabb> {
         Vec::new()
@@ -384,6 +412,7 @@ impl SocialHosts {
                 super::grave_press::GravePress::TooFar => {
                     out.mid.push(crate::hosts::interior::doors::TOO_FAR_TEXT.into())
                 }
+                super::grave_press::GravePress::Epitaph(t) => out.talk.push(t.into()),
             }
         }
         self.graves_frame(now, feed, out);
@@ -759,14 +788,74 @@ pub fn fill_online(
     // `room_id` (worldModes.js roomIdentity) is the caller's: it reads the place's MAPS row once a place.
 }
 
+// pkg-worldhosts-passes
+/// seasonBookHost.js `read({ opening })`'s feed: the book's window up (`opening` its first frame: no source held yet),
+/// the realm's season now, and each board's answer as the service gave it (dfo-net holds the replies under their rows,
+/// `{ state, data }`); an answer is the reads' once it is no longer asking. Offline nothing answers.
+pub fn feed_book(
+    feed: &mut SocialFeed,
+    hosts: &mut SocialHosts,
+    open: bool,
+    boards: Option<&serde_json::Map<String, Value>>,
+) {
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    feed.book_opening = open && hosts.book_source.is_none();
+    feed.book_open = open;
+    feed.season = dfo_rulesc::systems::season_book::realm_season_at(wall).n as i64;
+    for (id, row) in boards.into_iter().flatten() {
+        let a = match row.get("state").and_then(Value::as_str) {
+            Some("ok") => {
+                let data = row.get("data").cloned().unwrap_or(Value::Null);
+                let season = data.get("season").and_then(Value::as_i64);
+                dfo_ui_enhanced::menu::season_reads::Answer::Ok { season, data }
+            }
+            Some("failed") => dfo_ui_enhanced::menu::season_reads::Answer::Failed,
+            _ => continue,
+        };
+        hosts.season_book.answer(id, a);
+    }
+}
+
+/// The book's source as the Season window reads it (feed.season's `{ boards, signedIn }`): each board the reads hold,
+/// over what the feed had for its row.
+pub fn book_into_window(src: &SeasonSource<Value>, season: &mut Value) {
+    use dfo_ui_enhanced::menu::season_reads::Shown;
+    let Some(o) = season.as_object_mut() else { return };
+    o.insert("signedIn".into(), Value::Bool(src.signed_in));
+    let boards = o.entry("boards").or_insert_with(|| Value::Object(Default::default()));
+    let Some(b) = boards.as_object_mut() else { return };
+    for (id, shown) in &src.boards {
+        let row = match shown {
+            Shown::Asking => serde_json::json!({ "state": "asking" }),
+            Shown::Failed => serde_json::json!({ "state": "failed" }),
+            Shown::Ok(d) => serde_json::json!({ "state": "ok", "data": d }),
+        };
+        b.insert((*id).to_string(), row);
+    }
+}
+// pkg-worldhosts-passes end
+
+/// The party ping's routes as the floor pass draws them (partyPingDraw.js): each ribbon dfo-society's dashed strip.
+pub fn ping_ribbons(d: &PingDraw) -> Vec<dfo_render::ping_route::Ribbon> {
+    let shape = dfo_society::party_ping::RibbonShape::default();
+    d.ribbons
+        .iter()
+        .filter(|r| r.pts.len() > 1)
+        .map(|r| dfo_render::ping_route::Ribbon {
+            verts: dfo_society::party_ping::path_ribbon(&r.pts, &shape).into_iter().map(|v| v as f32).collect(),
+            color: r.color.map(|c| c as f32),
+            alpha: r.alpha as f32,
+        })
+        .filter(|r| !r.verts.is_empty())
+        .collect()
+}
+
 /// One frame's ping over the world as screen quads at `w` x `h`: each mark's pin with its author above and its name
-/// and distance below (src/render/partyPingLabels.js), and the routes as dots (src/render/partyPingDraw.js).
+/// and distance below (src/render/partyPingLabels.js); the routes are the floor pass's ([`ping_ribbons`]).
 /// `project` gives a scene point's share of the screen.
-// shortcut: the route is screen dots drawn over everything, not the JS's depth-tested floor strip; move it into a
-// dfo-render pass when one takes world lines.
 pub fn ping_quads(
     d: &PingDraw,
-    project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
+    _project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
     w: f64,
     h: f64,
     font: &dfo_ui::text::Font,
@@ -776,20 +865,6 @@ pub fn ping_quads(
     let solid = |q: &mut dfo_ui::Quads, x: f64, y: f64, s: f64, color: [f64; 4]| {
         q.push(dfo_ui::Quad { tex: None, x, y, w: s, h: s, uv: dfo_ui::FULL_UV, color })
     };
-    for r in &d.ribbons {
-        let c = [r.color[0], r.color[1], r.color[2], r.alpha];
-        for seg in r.pts.windows(2) {
-            let len = dist2(&seg[0], &seg[1]).sqrt();
-            let steps = (len / 0.75).ceil().clamp(1.0, 200.0) as usize;
-            for i in 0..steps {
-                let t = i as f64 / steps as f64;
-                let p = [0, 1, 2].map(|k| seg[0][k] + (seg[1][k] - seg[0][k]) * t);
-                if let Some([x, y]) = project(p) {
-                    solid(&mut q, x * w - 1.5, y * h - 1.5, 3.0, c);
-                }
-            }
-        }
-    }
     let line = font.fnt.fixed_height as f64;
     for l in &d.labels {
         let (x, y, a) = (l.x * w, l.y * h, l.alpha.clamp(0.0, 1.0));
@@ -821,6 +896,17 @@ fn dist2(a: &[f64; 3], b: &[f64; 3]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ping_names_the_nearest_peer_under_the_look_within_reach() {
+        use dfo_society::party_ping_caption::CaptionPicks;
+        let peers = vec![("Far".to_string(), [0.0, 0.0, 9.0]), ("Near".to_string(), [0.0, 0.0, 4.0])];
+        let mut p = PeerPicks(&peers);
+        let (eye, fwd) = ([0.0, 1.6, 0.0], [0.0, 0.0, 1.0]);
+        assert_eq!(p.peer_in_front(eye, fwd, 64.0).map(|h| h.1), Some(Some("Near".into())));
+        assert!(p.peer_in_front(eye, fwd, 3.0).is_none(), "past the reach is nothing");
+        assert!(p.peer_in_front(eye, [0.0, 0.0, -1.0], 64.0).is_none(), "behind is nothing");
+    }
 
     #[test]
     fn a_turns_stands_of_one_kind_are_one_mint_split_at_its_most() {
@@ -1036,7 +1122,11 @@ mod tests {
         let ribbon = RibbonDraw { pts: vec![[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]], color: [1.0, 0.0, 0.0], alpha: 1.0 };
         let d = PingDraw { marks: Vec::new(), ribbons: vec![ribbon], labels: vec![label] };
         let q = ping_quads(&d, &|p| Some([p[0] / 10.0, 0.5]), 200.0, 100.0, &font);
-        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 4, "a dot each 0.75 along 3");
+        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 0, "the route is the floor pass's");
+        let r = ping_ribbons(&d);
+        assert_eq!(r.len(), 1);
+        assert!(r[0].verts.len() >= 18 && r[0].verts.len().is_multiple_of(9), "dashed triangles: {}", r[0].verts.len());
+        assert_eq!(r[0].color, [1.0, 0.0, 0.0]);
         assert!(q.iter().any(|q| q.tex.is_none() && q.w == 16.0 && q.color[0] == 1.0), "the pin in its colour");
         assert!(q.iter().any(|q| q.tex.is_some()), "its words");
         assert!(ping_quads(&PingDraw::default(), &|_| None, 200.0, 100.0, &font).is_empty());
@@ -1060,4 +1150,29 @@ mod tests {
         assert!(h.graves.cooldown_left(&search_key("g-150,1912", "3"), 20.0) > 0.0, "my mate's stone");
         assert_eq!(h.graves.cooldown_left(&search_key("g-150,1912", "4"), 20.0), 0.0, "a stranger's locks nothing");
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn the_book_opens_reads_its_answers_and_draws_them_in_the_window() {
+        let (mut feed, mut h) =
+            (SocialFeed { acct: Some("a1".into()), ..SocialFeed::default() }, SocialHosts::default());
+        feed_book(&mut feed, &mut h, true, None);
+        assert!(feed.book_open && feed.book_opening && feed.season >= 1);
+        h.book_source = Some(h.season_book.source(true, 0.0, feed.season, Some("a1"), false, false, None));
+        let mut boards = serde_json::Map::new();
+        boards.insert(
+            "iliac".into(),
+            serde_json::json!({ "state": "ok", "data": { "season": feed.season, "rows": [] } }),
+        );
+        feed_book(&mut feed, &mut h, true, Some(&boards));
+        assert!(!feed.book_opening, "the source held: no longer the first frame");
+        let src = h.season_book.source(false, 1.0, feed.season, Some("a1"), false, false, None);
+        let mut season = serde_json::json!({ "boards": {}, "signedIn": false });
+        book_into_window(&src, &mut season);
+        assert_eq!(season["signedIn"], true);
+        assert_eq!(season["boards"]["iliac"]["state"], "ok");
+        feed_book(&mut feed, &mut h, false, None);
+        assert!(!feed.book_open);
+    }
+    // pkg-worldhosts-passes end
 }

@@ -36,6 +36,32 @@ pub const ACT_RETRIES: u32 = 3;
 pub const ACT_ASK_AGAIN: [&str; 8] = ["hello", "held", "leaving", "busy", "judge", "unlanded", "again", "sheet"];
 /// `REALM_UNSENT_PREFIX` (realmSaves.js): the device's copy's keys.
 pub const UNSENT_PREFIX: &str = "dagger.realm.unsent.";
+/// realmHome.js FATAL: the words a hello or its token never recover from (REALM_LOST and the home's own).
+pub const HOME_FATAL: [&str; 12] = [
+    "lease",
+    "no-realm-character",
+    "auth",
+    "signed-out",
+    "reload",
+    "dead",
+    "banned",
+    "frozen",
+    "seq",
+    "no-data",
+    "token",
+    "unbooted",
+];
+/// HOME_LINE_WAIT_MAX_MS: the longest a boot waits in the sign-in line in all.
+pub const HOME_LINE_WAIT_MAX_MS: f64 = 300_000.0;
+
+/// accountClient.js `lineHoldMs(wait, rand)`: the told wait held within MINT_LINE_WAIT_MIN_MS..MAX, a tenth's jitter.
+pub fn line_hold_ms(wait: Option<i64>, rand: f64) -> f64 {
+    const MIN: f64 = 1_000.0;
+    const MAX: f64 = 30_000.0;
+    let told = wait.map_or(MIN, |w| w as f64).clamp(MIN, MAX);
+    (told * (1.0 + 0.1 * rand)).round().min(MAX)
+}
+
 /// `HOME_CLOSE`: refused, replaced, lost.
 pub const HOME_CLOSE_REFUSED: u16 = 4400;
 pub const HOME_CLOSE_REPLACED: u16 = 4409;
@@ -461,6 +487,13 @@ impl HomeSession {
         true
     }
 
+    /// The session ends on `word` (a rejoin's token refused for good): the events to tell.
+    pub fn end(&mut self, word: &str) -> Vec<HomeEvent> {
+        let mut ev = Vec::new();
+        self.lose(home_word(Some(word)), &mut ev);
+        ev
+    }
+
     /// A rejoin's token or socket failed short of a ready: the next hello waits its backoff.
     pub fn again_failed(&mut self) {
         self.rejoining = false;
@@ -734,10 +767,69 @@ impl HomeSession {
     }
 }
 
+/// `REALM_UNSENT_PACK_OVER`: a copy longer than this (UTF-16 units) is kept packed.
+pub const UNSENT_PACK_OVER: usize = 512 * 1024;
+/// `REALM_UNSENT_PACKED`: a packed copy's head.
+pub const UNSENT_PACKED: &str = "gzip64:";
+/// `REALM_STRANDED_PREFIX`: a copy set aside, played on elsewhere since.
+pub const STRANDED_PREFIX: &str = "dagger.realm.stranded.";
+
+const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+fn crc32(bytes: &[u8]) -> u32 {
+    let mut c = !0u32;
+    for &b in bytes {
+        c ^= u32::from(b);
+        for _ in 0..8 {
+            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+        }
+    }
+    !c
+}
+
+/// `packUnsent`: the text gzipped, then base64, behind UNSENT_PACKED.
+pub fn pack_unsent(text: &str) -> String {
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff];
+    gz.extend(miniz_oxide::deflate::compress_to_vec(text.as_bytes(), 6));
+    gz.extend(crc32(text.as_bytes()).to_le_bytes());
+    gz.extend((text.len() as u32).to_le_bytes());
+    let mut out = String::from(UNSENT_PACKED);
+    for ch in gz.chunks(3) {
+        let n =
+            (u32::from(ch[0]) << 16) | (u32::from(*ch.get(1).unwrap_or(&0)) << 8) | u32::from(*ch.get(2).unwrap_or(&0));
+        for i in 0..4 {
+            out.push(if i <= ch.len() { B64[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
+        }
+    }
+    out
+}
+
+/// `unpackUnsent`: a packed copy's text, or None.
+pub fn unpack_unsent(kept: &str) -> Option<String> {
+    let b64 = kept.strip_prefix(UNSENT_PACKED)?.trim_end_matches('=');
+    let mut bytes = Vec::with_capacity(b64.len() * 3 / 4);
+    let (mut acc, mut bits) = (0u32, 0);
+    for c in b64.bytes() {
+        acc = (acc << 6) | B64.iter().position(|&b| b == c)? as u32;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            bytes.push((acc >> bits) as u8);
+        }
+    }
+    // the gzip member: a 10-byte head (no optional fields from a page), the deflate, crc32, size
+    if bytes.len() < 18 || bytes[0..3] != [0x1f, 0x8b, 8] || bytes[3] != 0 {
+        return None;
+    }
+    let raw = miniz_oxide::inflate::decompress_to_vec(&bytes[10..bytes.len() - 8]).ok()?;
+    let text = String::from_utf8(raw).ok()?;
+    let crc = u32::from_le_bytes(bytes[bytes.len() - 8..bytes.len() - 4].try_into().ok()?);
+    (crc == crc32(text.as_bytes())).then_some(text)
+}
+
 /// The device's copy of a save the home has not kept (RESCUE-SAVE), under realmSaves.js's keys: `keepUnsent`,
-/// `readUnsent`, `forgetUnsent`, `claimUnsent`.
-// shortcut: a copy is kept as it stands, never packed (`packUnsent`), and a stranded one is not yielded; upgrade
-// when the client keeps saves past REALM_UNSENT_PACK_OVER.
+/// `readUnsent`, `forgetUnsent`, `claimUnsent`, `strandUnsent`. A copy past UNSENT_PACK_OVER is kept packed.
+// shortcut: a stranded copy is not yielded for room (`setYieldingStranded`); upgrade when a device runs short.
 pub struct HomeCopy {
     pub storage: std::sync::Arc<dyn crate::identity::Storage>,
     pub id: String,
@@ -764,7 +856,8 @@ impl HomeCopy {
         }
         let prev = st.get(&self.key(".at"));
         st.remove(&self.key(".at"));
-        if !st.set(&self.key(""), text) {
+        let packed = (text.encode_utf16().count() > UNSENT_PACK_OVER).then(|| pack_unsent(text));
+        if !st.set(&self.key(""), packed.as_deref().unwrap_or(text)) {
             match prev {
                 Some(p) => st.set(&self.key(".at"), &p),
                 None => self.forget(),
@@ -791,7 +884,8 @@ impl HomeCopy {
     /// `readUnsent`: None for no copy, or a packed one this client cannot open.
     pub fn read(&self) -> Option<Kept> {
         let at: Value = serde_json::from_str(&self.storage.get(&self.key(".at"))?).ok()?;
-        let text = self.storage.get(&self.key("")).filter(|t| !t.is_empty() && !t.starts_with("gzip64:"))?;
+        let kept = self.storage.get(&self.key("")).filter(|t| !t.is_empty())?;
+        let text = if kept.starts_with(UNSENT_PACKED) { unpack_unsent(&kept)? } else { kept };
         Some(Kept {
             seq: at["seq"].as_i64()?,
             text,
@@ -804,6 +898,27 @@ impl HomeCopy {
         self.storage.remove(&self.key(".at"));
         self.storage.remove(&self.key(""))
     }
+    /// `strandUnsent`: the copy set aside under the stranded keys (the Online door can recover it), then forgotten.
+    pub fn strand(&self, record_seq: i64, now_ms: f64) -> bool {
+        let st = &self.storage;
+        let sk = format!("{STRANDED_PREFIX}{}", self.id);
+        let rec: Option<Value> = st.get(&self.key(".at")).and_then(|r| serde_json::from_str(&r).ok());
+        let text = st.get(&self.key("")).filter(|t| !t.is_empty());
+        let kept = match (rec.filter(|r| r["seq"].is_i64()), text) {
+            (Some(r), Some(t)) => {
+                st.remove(&format!("{sk}.at"));
+                st.remove(&sk);
+                let at = r["at"].as_f64().map_or(Value::Null, |a| json!(a));
+                let player = r["player"].as_str().map_or(Value::Null, |p| json!(p));
+                let meta = json!({ "seq": r["seq"], "recordSeq": record_seq, "at": at, "strandedAt": now_ms, "player": player });
+                st.set(&sk, &t) && st.set(&format!("{sk}.at"), &stringify(&meta))
+            }
+            _ => false,
+        };
+        self.forget();
+        kept
+    }
+
     /// `claimUnsent`: the copy is this page's.
     pub fn claim(&self, lease: &str) {
         if !lease.is_empty() && !self.storage.set(&self.key(".lease"), lease) {
@@ -1003,5 +1118,29 @@ mod tests {
         c.forget();
         assert!(c.read().is_none());
         assert_eq!(stamp_of(Some("0123456789abcdef.2")), Some(("0123456789abcdef".into(), 2)));
+    }
+
+    #[test]
+    fn a_large_copy_is_packed_and_read_back() {
+        let st = std::sync::Arc::new(crate::identity::MemStorage::default());
+        let c = HomeCopy { storage: st.clone(), id: "c2".into() };
+        let big = format!("{{\"note\":\"{}\"}}", "ab".repeat(UNSENT_PACK_OVER / 2 + 10));
+        assert!(c.keep(2, &big, "", false, None, 1.0));
+        assert!(crate::identity::Storage::get(&*st, "dagger.realm.unsent.c2").unwrap().starts_with("gzip64:"));
+        assert_eq!(c.read().unwrap().text, big);
+        assert_eq!(unpack_unsent(&pack_unsent("héllo")).as_deref(), Some("héllo"));
+        // a gzip64 of "hi" from another gzip writer (its head and level differ)
+        assert_eq!(unpack_unsent("gzip64:H4sIAAAAAAAC/8vIBACsKpPYAgAAAA==").as_deref(), Some("hi"));
+        assert!(c.strand(9, 5.0) && c.read().is_none());
+        let meta = crate::identity::Storage::get(&*st, "dagger.realm.stranded.c2.at").unwrap();
+        assert_eq!(meta, r#"{"seq":2,"recordSeq":9,"at":1,"strandedAt":5,"player":null}"#);
+    }
+
+    #[test]
+    fn the_line_holds_the_told_wait() {
+        assert_eq!(line_hold_ms(Some(5_000), 0.0), 5_000.0);
+        assert_eq!(line_hold_ms(Some(5_000), 1.0), 5_500.0);
+        assert_eq!(line_hold_ms(None, 0.5), 1_050.0);
+        assert_eq!(line_hold_ms(Some(90_000), 1.0), 30_000.0);
     }
 }

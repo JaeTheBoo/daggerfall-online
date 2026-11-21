@@ -109,6 +109,35 @@ pub fn route(screen: &str, verb: &str, a: &Args, character: Option<&str>) -> Opt
             (Some(map), Some(key)) => account(ar::account_decor_list(&map, &key, &json!(false), &json!(false))),
             _ => Refused,
         },
+        // pkg-winrows-homeroutes
+        // worldModes.js:openHomeTransfer -> homeTransferWindow.js:openHomeTransfer: the press opens the name box; the
+        // service is asked (homes.transfer) only once a name is typed, so the press itself sends nothing.
+        ("homes", "transfer") => Local("homeTransferWindow.js openHomeTransfer: the name box opens first"),
+        // worldModes.js:openHomeRent -> homeRent.js:homeRooms -> accountHomes.rooms: POST /v1/homes/rooms.
+        ("homes", "rent") => match (num(a.at(0)), num(a.at(1))) {
+            (Some(map), Some(key)) => account(ar::account_homes_rooms(&map, &key, &ch())),
+            _ => Refused,
+        },
+        // worldModes.js:activateDecor -> decorUse.js:useDecorPiece: a placed fire opens the camp window and the
+        // cooking station the Stores page; both are this client's.
+        ("decor", "hearth") => Local("decorUse.js useDecorPiece: camps.activate('hearth:') on this client"),
+        ("decor", "stores") => Local("decorUse.js useDecorPiece: the Stores page at The Fire"),
+        // worldModes.js:activateDecor -> musicBoxPress.js:openMusicBox: the tune is the save's (setBoxPick).
+        ("decor", "music") => Local("musicBoxPress.js openMusicBox: the tune picked in the save"),
+        // worldModes.js:useDecorStation: the maker window or the Stores page; no guild is asked.
+        ("decor", "station") => Local("worldModes.js useDecorStation: the station's maker on this client"),
+        // worldModes.js:activateDecor -> decorGrants.js:openOwnChest: the save's own chest window.
+        ("decor", "chest") if a.at(2) == Some("own") => Local("decorGrants.js openOwnChest: the save's chest window"),
+        // decorGrants.js:openSharedChest -> accountDecor.use { op: 'list', hold: true }: POST /v1/homes/decor/use.
+        // shortcut: the ask carries no building key, so a 4th arg is needed; upgrade when the interior host sends it.
+        ("decor", "chest") => match (num(a.at(0)), a.at(1), a.at(2), num(a.at(3))) {
+            (Some(map), Some(id), Some("shared"), Some(key)) => account(ar::account_decor_use(&json!({
+                "mapId": map, "buildingKey": key, "character": ch(), "id": id, "op": "list", "hold": true,
+            }))),
+            _ => Refused,
+        },
+        ("decor", _) => Refused,
+        // pkg-winrows-homeroutes end
         ("homes" | "marketPieces" | "mentor" | "orderHouse" | "craftWrit", _) => Refused,
         _ => return None,
     };
@@ -142,6 +171,35 @@ mod tests {
         assert!(matches!(go("vendor", "stock", &[r#"{"map":7,"id":"p1"}"#]), UiRoute::Account(_)));
         assert_eq!(go("vendor", "stock", &["x"]), UiRoute::Refused);
         assert!(route("other", "x", &Args::new(&[]), None).is_none());
+    }
+
+    // pkg-winrows-homeroutes
+    #[test]
+    fn the_home_and_decor_presses_are_routed() {
+        assert!(matches!(go("homes", "transfer", &["7", "300"]), UiRoute::Local(_)));
+        match go("homes", "rent", &["7", "300"]) {
+            UiRoute::Account(a) => assert!(format!("{a:?}").contains("/v1/homes/rooms")),
+            r => panic!("{r:?}"),
+        }
+        assert_eq!(go("homes", "rent", &["x", "300"]), UiRoute::Refused);
+        for v in ["hearth", "stores", "music", "station"] {
+            assert!(matches!(go("decor", v, &["7", "p1"]), UiRoute::Local(_)), "{v}");
+        }
+        assert!(matches!(go("decor", "chest", &["7", "p1", "own"]), UiRoute::Local(_)));
+        match go("decor", "chest", &["7", "p1", "shared", "300"]) {
+            UiRoute::Account(a) => assert!(format!("{a:?}").contains("/v1/homes/decor/use")),
+            r => panic!("{r:?}"),
+        }
+        assert_eq!(go("decor", "chest", &["7", "p1", "shared"]), UiRoute::Refused);
+        // the whole route: systems.rs lets these presses through
+        let mut books = crate::ui::UiBooks::default();
+        let ask = |v: &str, args: &[&str]| dfo_intent::UiAsk {
+            screen: "decor".into(),
+            verb: v.into(),
+            args: args.iter().map(|s| s.to_string()).collect(),
+        };
+        assert!(matches!(crate::ui::route(&ask("music", &["7", "p1"]), &mut books), UiRoute::Local(_)));
+        assert!(matches!(crate::ui::route(&ask("Act", &[]), &mut books), UiRoute::Local(_)));
     }
 
     // pkg-winrows-econroute

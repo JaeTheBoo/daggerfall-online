@@ -579,8 +579,10 @@ fn local_play() {
     let foe = (0..256).find(|m| hide_of_foe(*m as f64).is_some_and(|h| h.tier == 1.0)).unwrap_or(0);
     let at = [feet[0] + 1.0, feet[1], feet[2]];
     let mut bodies = Bodies::default();
-    bodies.stamp(1, foe, at, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
-    let body = bodies.nodes(|_| Some(at), &[SKINNING_KNIFE.template_index], now_ms).pop();
+    bodies.stamp(1, foe, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
+    let lies =
+        dfo_rulesq::hunt_bodies::PoolFoe { dead: true, corpse: true, entity: Some(1), at: Some(at), loot_key: None };
+    let body = bodies.nodes("street", &[lies], &[SKINNING_KNIFE.template_index], now_ms).pop();
     r.online().driver.last_harvest = None;
     let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
@@ -1200,10 +1202,20 @@ fn local_level_up() {
         f.key(Key::Enter);
     }
     assert!(until(&mut again, &[], 30, &|_| front.lock().stage == Stage::Pick), "the second sign-in");
-    front.lock().key(Key::Enter);
-    let held = until(&mut again, &[], 30, &|w| {
-        w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
-    });
+    // the home still holds the character while its linger runs after the first page left: the account mints a
+    // token with no idle character in it, and the home refuses it (`token`); the player picks again, as here
+    let mut held = false;
+    for _ in 0..10 {
+        front.lock().note = None;
+        front.lock().key(Key::Enter);
+        held = until(&mut again, &[], 8, &|w| {
+            w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
+                || front.lock().note.is_some()
+        }) && again.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x));
+        if held {
+            break;
+        }
+    }
     let (stage, note) = {
         let f = front.lock();
         (f.stage.clone(), f.note.clone())
@@ -1295,6 +1307,8 @@ fn local_peer_and_tavern() {
                 && front.lock().stage == Stage::Playing
                 && p.driver.relay.as_ref().is_some_and(|x| !x.peers.is_empty())
         });
+    // hosts3-peers: the doll side, which this step checks
+    r.c.peers.sprites_on = false;
     // the peer's page has no body of its own: it stands two metres off the drawn player's pose, as it hears it
     let drawn = entered
         && both(&mut r, 30, &|r, p| {

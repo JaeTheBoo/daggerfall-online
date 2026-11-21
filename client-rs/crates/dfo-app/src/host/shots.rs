@@ -83,6 +83,16 @@ impl Shots {
         Some(kept)
     }
 
+    /// `deleteShot`: the record and its two files.
+    pub fn delete(&mut self, id: u64) {
+        self.gallery.delete(id);
+        if let Some(dir) = &self.dir {
+            let _ = std::fs::remove_file(dir.join(format!("{id}.png")));
+            let _ = std::fs::remove_file(dir.join(format!("{id}-thumb.png")));
+        }
+        self.save_index();
+    }
+
     fn save_index(&self) {
         let Some(dir) = &self.dir else { return };
         let rows: Vec<Value> = self
@@ -112,5 +122,143 @@ mod tests {
         assert_eq!(back.gallery.count(), 1);
         assert_eq!(back.gallery.get(1).map(|r| (r.place.as_str(), r.blob.len() > 8)), Some(("Daggerfall", true)));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// shotsPane.js renderShotsPane's reads: `listShots()` (newest first), `GALLERY_MAX`, the key, `loadingWordsKey()`,
+/// `optionPath('feat:loading-screen')` and `SHOT_DOWNLOAD_PREF`, as the pane's [`dfo_ui_panes::shots::ShotsData`].
+pub fn shots_data(
+    gallery: &Gallery,
+    key: Option<String>,
+    loading: dfo_ui_panes::shots::LoadingWords,
+    loading_path: &str,
+    download: bool,
+) -> dfo_ui_panes::shots::ShotsData {
+    let shots = gallery
+        .list()
+        .into_iter()
+        .map(|r| {
+            let (y, m, d, ..) = crate::hosts::staff3::staff_draw::civil_local((r.at / 1000.0).floor() as i64);
+            dfo_ui_panes::shots::Shot {
+                id: r.id,
+                place: r.place,
+                day: (d as u32, m as u32, y as i32),
+                w: r.w as u32,
+                h: r.h as u32,
+                loading: r.loading,
+            }
+        })
+        .collect();
+    dfo_ui_panes::shots::ShotsData {
+        shots,
+        max: dfo_ui_frame::loading::GALLERY_MAX,
+        key,
+        loading,
+        loading_path: loading_path.into(),
+        download,
+        said: None,
+    }
+}
+
+/// Each kept shot's id, thumbnail and full picture (PNG), shared with the pane's window.
+pub type ShotPictures = std::sync::Arc<Vec<(u64, Vec<u8>, Vec<u8>)>>;
+
+/// `SHOT_DOWNLOAD_PREF` and loadingScreen.js `LOADING_PREF`, as the store keeps them.
+const DOWNLOAD_PREF: &str = "pref:shotDownload";
+const LOADING_PREF: &str = "pref:loadingScreen";
+
+/// shotsPane.js's presses on the gallery (`ShotsRequest`, taken out of `intents`), then the pane's reads again
+/// whenever the gallery or a press changed them.
+pub fn heard_asks(
+    shots: &mut Shots,
+    intents: &mut Vec<dfo_intent::Intent>,
+    feed: &mut Option<dfo_ui_panes::shots::ShotsData>,
+    pictures: &mut ShotPictures,
+    store: &mut crate::store::Store,
+    bindings: &crate::bindings::Bindings,
+    enhanced: bool,
+) {
+    use dfo_intent::Intent;
+    let mut changed = feed.as_ref().is_none_or(|d| d.shots.len() != shots.gallery.count());
+    let mut said = None;
+    intents.retain(|i| {
+        let Intent::Ui(u) = i else { return true };
+        if u.screen != "shots" {
+            return true;
+        }
+        let id = || u.args.first().and_then(|a| a.parse::<u64>().ok()).unwrap_or(0);
+        let on = |k: usize| u.args.get(k).is_some_and(|a| a == "true");
+        match u.verb.as_str() {
+            "download" => store.set(DOWNLOAD_PREF, on(0).to_string()),
+            "loading" => {
+                shots.gallery.set_loading(id(), on(1));
+                shots.save_index();
+            }
+            "delete" => {
+                shots.delete(id());
+            }
+            // shortcut: no file picker or save dialog in the window yet; the pane says so. Upgrade with one.
+            _ => said = Some("Adding and saving pictures is not ready in this client yet.".to_string()),
+        }
+        store.save();
+        changed = true;
+        false
+    });
+    if !changed {
+        return;
+    }
+    let key = bindings.dicts[0].keys.get("PrintScreen").map(|c| crate::bindings::key_label(c));
+    let loading = match (enhanced, store.get(LOADING_PREF, "shots")) {
+        (false, _) => dfo_ui_panes::shots::LoadingWords::Classic,
+        (true, "art") => dfo_ui_panes::shots::LoadingWords::Art,
+        (true, "off") => dfo_ui_panes::shots::LoadingWords::Off,
+        _ => dfo_ui_panes::shots::LoadingWords::Shots,
+    };
+    let download = store.get(DOWNLOAD_PREF, "true") != "false";
+    let mut d = shots_data(&shots.gallery, key, loading, "Settings > Interface > Loading screens", download);
+    d.said = said;
+    *feed = Some(d);
+    let rows = shots.gallery.list().into_iter().map(|r| (r.id, r.thumb, r.blob)).collect();
+    *pictures = std::sync::Arc::new(rows);
+}
+
+#[cfg(test)]
+mod shots_data_tests {
+    use super::*;
+
+    #[test]
+    fn the_pane_reads_the_gallery_newest_first() {
+        let mut g = Gallery::default();
+        for at in [1.0e12, 1.7e12] {
+            let _ = g.keep(at, "Daggerfall", 8.0, 4.0, Vec::new(), Vec::new());
+        }
+        let d = shots_data(&g, Some("F12".into()), Default::default(), "Options > Loading", true);
+        assert_eq!(d.shots.len(), 2);
+        assert!(d.shots[0].day.2 >= 2023, "{:?}", d.shots[0]);
+        assert_eq!(d.max, dfo_ui_frame::loading::GALLERY_MAX);
+    }
+
+    #[test]
+    fn the_panes_asks_change_the_gallery() {
+        let mut shots = Shots::open(None);
+        let _ = shots.gallery.keep(1.0e12, "Daggerfall", 8.0, 4.0, Vec::new(), Vec::new());
+        let ask = |verb: &str, args: &[&str]| {
+            dfo_intent::Intent::Ui(dfo_intent::UiAsk {
+                screen: "shots".into(),
+                verb: verb.into(),
+                args: args.iter().map(|a| a.to_string()).collect(),
+            })
+        };
+        let mut intents = vec![ask("loading", &["1", "false"]), dfo_intent::Intent::Ui(Default::default())];
+        let (mut feed, mut store) = (None, crate::store::Store::default());
+        let b = crate::bindings::Bindings::defaults();
+        heard_asks(&mut shots, &mut intents, &mut feed, &mut Default::default(), &mut store, &b, true);
+        assert_eq!(intents.len(), 1, "only the pane's asks are taken");
+        let d = feed.clone().unwrap();
+        assert!(!d.shots[0].loading);
+        assert_eq!(d.key.as_deref(), Some(crate::bindings::key_label("F8").as_str()));
+        let mut intents = vec![ask("delete", &["1"])];
+        heard_asks(&mut shots, &mut intents, &mut feed, &mut Default::default(), &mut store, &b, true);
+        assert!(feed.unwrap().shots.is_empty());
     }
 }

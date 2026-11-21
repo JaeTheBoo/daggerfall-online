@@ -25,6 +25,40 @@ fn talk_of(m: &Met) -> Talk {
 }
 // pkg-winrows-talk
 
+/// shopRows.js `of(buildingType)`: the Portal Stone's row at every shop (isShop), the Wardrobe's at a Clothing Store,
+/// an Armorer and a Weaponsmith (appearances.js isWardrobeShop). Their presses are the realm's and the overlay's.
+fn shop_rows(building_type: f64) -> (Option<String>, Option<String>) {
+    let shards = dfo_events::gate::spoils::PORTAL_STONE_SHARDS;
+    let portal =
+        dfo_realm::realism::variants::is_shop(building_type).then(|| format!("Portal Stone ({shards} shards)"));
+    let wardrobe = WARDROBE_SHOPS.contains(&building_type).then(|| "Wardrobe".to_string());
+    (portal, wardrobe)
+}
+
+/// appearances.js WARDROBE_SHOPS: ClothingStore, Armorer, WeaponSmith.
+const WARDROBE_SHOPS: [f64; 3] = [6.0, 2.0, 13.0];
+
+/// worldModes.js openGuildService's hooks: `member` (showsJoinButton inverted, over the save's memberships), the
+/// service's shortcut letter (serviceShortcutButton's default key), the Mages Guild's Identify priest's Reforge row,
+/// the Holy Order's Cure Disease priest's Lift row, and Heal Curse under any Cure Disease.
+// shortcut: lootRarity.js lootRarityOn is taken as on, as hosts/gather/haul.rs takes it.
+fn hall_of(kind: &str, service: String, guild_group: i64, save: Option<&Value>) -> ShopKind {
+    use dfo_society::guild_service_flow::{service_shortcut_button, shows_join_button};
+    use dfo_society::guilds::{GUILD_GROUP_HOLY_ORDER, GUILD_GROUP_MAGES_GUILD};
+    let (memberships, _, _) = held_of(save);
+    let key = service_shortcut_button(kind)
+        .and_then(|b| dfo_ui_panes::shortcuts::SHORTCUT_TEXT.iter().find(|(n, _)| *n == b))
+        .and_then(|(_, k)| k.chars().next());
+    ShopKind::Hall {
+        member: !shows_join_button(&memberships, guild_group),
+        service,
+        key,
+        reforge: guild_group == GUILD_GROUP_MAGES_GUILD && kind == "Identify",
+        lift: guild_group == GUILD_GROUP_HOLY_ORDER && kind == "CureDisease",
+        heal_curse: kind == "CureDisease",
+    }
+}
+
 /// A Words reader with no runtime strings: each label reads its English.
 struct English;
 impl dfo_society::guild_words::Words for English {}
@@ -47,9 +81,8 @@ impl Counter {
     /// A press on a person: their route's window, over whatever the last person opened.
     pub fn met(&mut self, world: &mut NetWorld, m: Met) {
         self.leave(world);
-        let shop = |kind| Some(Shop { kind, portal: None, wardrobe: None });
-        // shortcut: a shop's Portal Stone and Wardrobe rows (src/scenes/shopRows.js) and a member's hall art wait on
-        // the realm's rows; pass them through once the client holds them.
+        let (portal, wardrobe) = shop_rows(m.building_type as f64);
+        let shop = |kind| Some(Shop { kind, portal: portal.clone(), wardrobe: wardrobe.clone() });
         let (popup, talk) = match &m.route {
             NpcRoute::Merchant { service: "repair" } => (shop(ShopKind::Repair), false),
             NpcRoute::Merchant { service: "sell" } => (shop(ShopKind::Merchant { service: "Sell".into() }), false),
@@ -63,14 +96,11 @@ impl Counter {
                     .extend(push_effects(world, m.npc_faction, self.held.as_ref()).into_iter().map(|c| c as f64));
                 let kind = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("Training");
                 let service = dfo_society::guild_service_flow::service_label(kind, &English);
-                let hall = ShopKind::Hall {
-                    member: false,
-                    service,
-                    key: None,
-                    reforge: false,
-                    lift: false,
-                    heal_curse: false,
+                let guild_group = match m.route {
+                    NpcRoute::GuildService { guild_group, .. } => guild_group,
+                    _ => unreachable!(),
                 };
+                let hall = hall_of(kind, service, guild_group, self.held.as_ref());
                 (shop(hall), false)
             }
             NpcRoute::WitchesCoven => {
@@ -107,6 +137,16 @@ impl Counter {
         world.set_door(None);
     }
 
+    /// The door a hall's service opens on this client (SERVICE_DESTINATION's windows the client draws), or None for a
+    /// service the server answers.
+    fn hall_door(service: &str) -> Option<&'static str> {
+        match dfo_society::guild_service_flow::service_destination(service)? {
+            "guildServiceDaedraSummoning" => Some(crate::screens::mounted::DAEDRA_DOOR),
+            "guildServiceSpellMaker" => Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR),
+            _ => None,
+        }
+    }
+
     /// The tick's presses this answers taken out; the rest for the world.
     #[cfg(test)]
     pub fn answer(&mut self, world: &mut NetWorld, intents: &[Intent]) -> Vec<Intent> {
@@ -118,14 +158,15 @@ impl Counter {
     pub fn answer_on(&mut self, world: &mut NetWorld, intents: &[Intent], mut save: Option<&mut Value>) -> Vec<Intent> {
         let mut rest = Vec::new();
         for i in intents {
-            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) {
+            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) && !repair(world, i, save.as_deref_mut()) {
                 rest.push(i.clone());
             }
         }
         let skills = world_skills(world);
-        if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| t.mode == TradeKind::Sell) {
+        let priced = |m: &TradeKind| matches!(m, TradeKind::Sell | TradeKind::Repair);
+        if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| priced(&t.mode)) {
             if let Some(save) = save.as_deref() {
-                t.cost = sale_price(save, &t.remote, skills);
+                t.cost = trade_price(save, &t.remote, skills, &t.mode);
             }
         }
         rest
@@ -158,6 +199,7 @@ impl Counter {
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
         let opened = talk_of(m);
+        let service = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("");
         let Some(p) = world.player_mut() else { return false };
         let trade = |mode| Some(Trade { mode, ..Trade::default() });
         match i {
@@ -166,9 +208,20 @@ impl Counter {
                 p.shop = None;
                 p.talk = Some(opened);
             }
+            // worldModes.js openGuildService's destinations: the hall's Summon is the daedra's window
+            // (guildServiceDaedraSummoning), its Make Spells the spell maker (guildServiceSpellMaker)
+            Intent::Shop(ShopAsk::Service)
+                if matches!(p.shop.as_ref().map(|s| &s.kind), Some(ShopKind::Hall { .. }))
+                    && Self::hall_door(service).is_some() =>
+            {
+                p.shop = None;
+                world.set_door(Self::hall_door(service).map(str::to_string));
+            }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
-                world.set_door(Some(crate::panels::PanelId::Bank.name().into()));
+                // pkg-worldhosts-passes: Banking is the bank's ledger (DaggerfallBankingWindow); its Buy Ship and Buy
+                // House open the purchase window
+                world.set_door(Some(crate::panels::PanelId::BankLedger.name().into()));
             }
             Intent::Shop(ShopAsk::Service | ShopAsk::Sell)
                 if matches!(p.shop.as_ref().map(|s| &s.kind), Some(ShopKind::Merchant { .. } | ShopKind::Repair)) =>
@@ -206,6 +259,15 @@ impl Counter {
         true
     }
 }
+
+// pkg-winrows-towntalk2
+impl Counter {
+    /// The person whose talk is open, unless it pours a tavern's drinks.
+    pub fn talk_met(&self) -> Option<&Met> {
+        self.met.as_ref().filter(|_| self.tavern.is_none())
+    }
+}
+// pkg-winrows-towntalk2 end
 
 impl Counter {
     /// pkg-dungeon: a drink poured (tavernWindow.js onPick): tavernDrink, then tavernRefresh's place used when it gives.
@@ -296,8 +358,14 @@ fn world_skills(world: &mut NetWorld) -> dfo_economy::trade_modes::Skills {
 /// The counter's quality where the room's own is not on the client (shopStock.js's average shop).
 const SHOP_QUALITY: f64 = 10.0;
 
-/// The basket's sale price (shopStock.js tradeCost "Sell", then calculateTradePrice selling, online).
-fn sale_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::trade_modes::Skills) -> i64 {
+/// The basket's price (shopStock.js tradeCost of the mode, then calculateTradePrice, online): a sale's selling, a
+/// repair's buying.
+fn trade_price(
+    save: &Value,
+    staged: &[dfo_intent::Item],
+    skills: dfo_economy::trade_modes::Skills,
+    mode: &TradeKind,
+) -> i64 {
     use dfo_economy::trade_modes::{calculate_trade_price, CostOptions, Counter as Shop};
     let items: Vec<dfo_items::Item> =
         save_items(save, staged).into_iter().filter_map(|(_, v)| dfo_items::Item::from_value(v)).collect();
@@ -315,8 +383,9 @@ fn sale_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::tr
         using_identify_spell: false,
         is_being_repaired: None,
     };
-    let cost = shop.trade_cost("Sell", &items, &o).cost;
-    calculate_trade_price(cost, SHOP_QUALITY, skills, true, true) as i64
+    let selling = *mode == TradeKind::Sell;
+    let cost = shop.trade_cost(if selling { "Sell" } else { "Repair" }, &items, &o).cost;
+    calculate_trade_price(cost, SHOP_QUALITY, skills, selling, true) as i64
 }
 
 /// The save's records of the staged pieces, with their places in `items`.
@@ -343,6 +412,37 @@ fn sell(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
     save["goldPieces"] = serde_json::json!(gold);
     (t.remote, t.cost) = (Vec::new(), 0);
     p.gold = gold as i64;
+    true
+}
+
+/// A repair confirmed (worldModes.js commitTrade's Repair arm, InstantRepairs: repairWhole): the price leaves the
+/// save's purse and each staged piece stands at its full condition, back in the pack. Whether `i` was that.
+// shortcut: InstantRepairs only; the smith's queue (leaveForRepair, updateRepairTimes) is not kept online.
+fn repair(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
+    let Intent::Trade(TradeAsk::Confirm) = i else { return false };
+    let Some(save) = save else { return false };
+    let Some(p) = world.player_mut() else { return false };
+    let Some(t) = p.trade.as_mut().filter(|t| t.mode == TradeKind::Repair && !t.remote.is_empty()) else {
+        return false;
+    };
+    let price = t.cost.max(0);
+    let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+    if (gold as i64) < price {
+        return true;
+    }
+    let mended: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
+    if let Some(items) = save["items"].as_array_mut() {
+        for n in mended {
+            let max = items[n]["maxCondition"].clone();
+            if max.is_number() {
+                items[n]["currentCondition"] = max;
+            }
+        }
+    }
+    save["goldPieces"] = serde_json::json!(gold - price as f64);
+    p.items.append(&mut t.remote);
+    t.cost = 0;
+    p.gold = (gold as i64) - price;
     true
 }
 
@@ -454,7 +554,7 @@ mod tests {
         let mut c = Counter::default();
         c.met(&mut w, met(NpcRoute::Merchant { service: "banking" }));
         c.answer(&mut w, &[Intent::Shop(ShopAsk::Service)]);
-        assert_eq!(w.player().unwrap().door.as_deref(), Some("bank"));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("bankledger")); // pkg-worldhosts-passes
         c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
         assert_eq!(w.player().unwrap().door, None);
         c.answer(&mut w, &[Intent::Shop(ShopAsk::Repair)]);
@@ -466,6 +566,13 @@ mod tests {
         c.leave(&mut w);
         let p = w.player().unwrap();
         assert!(p.shop.is_none() && p.trade.is_none() && p.talk.is_none() && p.door.is_none());
+    }
+
+    #[test]
+    fn a_halls_summon_and_make_spells_open_their_windows() {
+        assert_eq!(Counter::hall_door("DaedraSummoning"), Some(crate::screens::mounted::DAEDRA_DOOR));
+        assert_eq!(Counter::hall_door("MakeSpells"), Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR));
+        assert_eq!(Counter::hall_door("Training"), None, "the server's");
     }
 
     #[test]
@@ -488,5 +595,50 @@ mod tests {
         assert_eq!(save["goldPieces"].as_f64(), Some(100.0 + cost as f64));
         assert_eq!(save["items"].as_array().unwrap().len(), 1);
         assert_eq!(w.player().unwrap().gold, 100 + cost);
+    }
+
+    #[test]
+    fn a_repair_confirmed_pays_and_mends_the_piece_whole() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save = serde_json::json!({"goldPieces": 1000, "items": [
+            {"id": 7, "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 10, "maxCondition": 100}
+        ]});
+        c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
+        c.answer_on(
+            &mut w,
+            &[Intent::Shop(ShopAsk::Repair), Intent::Trade(TradeAsk::Pick { item: 7, remote: false })],
+            Some(&mut save),
+        );
+        let cost = w.player().unwrap().trade.as_ref().unwrap().cost;
+        assert!(cost > 0, "the repair is priced");
+        assert!(c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save)).is_empty());
+        assert_eq!(save["goldPieces"].as_f64(), Some(1000.0 - cost as f64));
+        assert_eq!(save["items"][0]["currentCondition"].as_f64(), Some(100.0));
+        assert!(w.player().unwrap().items.iter().any(|x| x.id == 7), "the piece is back in the pack");
+    }
+
+    #[test]
+    fn a_shop_shows_its_portal_stone_row_and_a_smith_its_wardrobe() {
+        assert_eq!(shop_rows(13.0), (Some("Portal Stone (5 shards)".into()), Some("Wardrobe".into())));
+        assert_eq!(shop_rows(9.0).1, None);
+        assert_eq!(shop_rows(3.0), (None, None));
+    }
+
+    #[test]
+    fn a_temple_priest_offers_lift_and_heal_curse_and_a_mages_identify_the_reforge() {
+        let ShopKind::Hall { reforge, lift, heal_curse, key, .. } =
+            hall_of("CureDisease", "Cure Disease".into(), dfo_society::guilds::GUILD_GROUP_HOLY_ORDER, None)
+        else {
+            panic!("a hall")
+        };
+        assert!(!reforge && lift && heal_curse);
+        assert!(key.is_some());
+        let ShopKind::Hall { reforge, lift, .. } =
+            hall_of("Identify", "Identify".into(), dfo_society::guilds::GUILD_GROUP_MAGES_GUILD, None)
+        else {
+            panic!("a hall")
+        };
+        assert!(reforge && !lift);
     }
 }

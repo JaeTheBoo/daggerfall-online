@@ -170,8 +170,6 @@ pub const PUPPET_LEAP_SLACK: f64 = 2.0;
 
 /// The owner's half (bodyLootHost.js `ownerPeek`, `ownerClaims` through dfo-rulesm `BodyOwner`): the bodies of foes
 /// this page owns, minted as they fall, and a peer's peek or claim on one answered on the hit lane.
-// shortcut: the Rust client owns no foes yet (the game server holds them, GS_REACH), so nothing mints a body here;
-// a peer's word answers NotMine until an owned pool calls `mint`.
 pub struct OwnBodies {
     owner: dfo_rulesm::body_owner::BodyOwner,
     bodies: HashMap<i64, (dfo_rulesm::body_owner::OwnBody, [f64; 3])>,
@@ -191,7 +189,6 @@ impl Default for OwnBodies {
 
 impl OwnBodies {
     /// `ownState(f)`: a dead foe of mine (`seq`) lying at `at`, its pieces (whole stack, shareable record).
-    #[allow(dead_code)]
     pub fn mint(&mut self, seq: i64, at: [f64; 3], pieces: &[(Option<f64>, Option<Value>)]) {
         let st = self.owner.mint(seq as f64, pieces);
         self.bodies.insert(seq, (st, at));

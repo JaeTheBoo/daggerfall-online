@@ -26,6 +26,10 @@ pub struct Harbour {
     /// `etherSea` (src/world/ethericSea.js etherSeaOn).
     // shortcut: the client lays no Eltheric Ocean, so the client passes false; pass the sea's switch when it stands.
     pub ether: bool,
+    // pkg-winrows-timers
+    /// The map ids where a Harbour stands at a seat my guild holds (world.js setSeatHarbours over fortLaw.js
+    /// `harbourPortFor`): travelPorts.js `hasPortFor`'s members' ports.
+    pub seat_ports: Arc<Vec<f64>>,
 }
 
 impl std::fmt::Debug for Harbour {
@@ -61,7 +65,7 @@ impl Harbour {
         if dfo_terrain::in_bay(x, y) {
             return None;
         }
-        self.bake.as_deref()?.arena_on(x, y).filter(|p| p.port)
+        self.bake?.arena_on(x, y).filter(|p| p.port)
     }
 
     fn bay_town(&self, x: i64, y: i64) -> Option<&crate::online::town_book::Town> {
@@ -132,9 +136,9 @@ impl HarbourLookups<HarbourLoc> for Harbour {
         // longitudeLatitudeToMapPixel's inverse on a pixel's corner (exact multiples of 128 either side of 0)
         (l.map_id, l.px as f64 * 128.0, (499 - l.py) as f64 * 128.0)
     }
-    // world.js csaIsPortTown
-    // shortcut: a members' Harbour at a seat (hasPortFor) is not read, and past the Bay the registry's ports are
-    // Arena's alone (worldPorts.at over TESA's rows waits on the past-Bay registry online).
+    // world.js csaIsPortTown; in the Bay travelPorts.js `hasPortFor`: the town's port, or a members' Harbour at its seat
+    // shortcut: past the Bay the registry's ports are Arena's alone (worldPorts.at over TESA's rows waits on the
+    // past-Bay registry online).
     fn is_port_town(&self, x: i64, y: i64) -> bool {
         if self.ether && i32_of(x).zip(i32_of(y)).is_some_and(|(a, b)| dfo_terrain::ether::in_ether(a, b)) {
             return self.ether_port_at(x, y).is_some();
@@ -143,7 +147,7 @@ impl HarbourLookups<HarbourLoc> for Harbour {
             return self.arena_port_at(x, y).is_some();
         }
         match (self.reg.as_deref(), self.bay_town(x, y)) {
-            (Some(r), Some(t)) => r.is_port(t),
+            (Some(r), Some(t)) => r.is_port(t) || self.seat_ports.contains(&f64::from(t.map_id)),
             _ => false,
         }
     }
@@ -173,6 +177,22 @@ impl HarbourLookups<HarbourLoc> for Harbour {
     fn location_at(&self, x: i64, y: i64) -> Option<HarbourLoc> {
         self.arena_port_at(x, y).map(|_| loc(x, y))
     }
+}
+
+// pkg-winrows-timers
+/// world.js setSeatHarbours: each listed seat (`seats`, the seats' list while open to me) where a Harbour stands and
+/// my guild (`guild`, its id) holds it (fortLaw.js `harbourPortFor`), by its map id.
+// shortcut: a seat's key read as the map id it stands on (seatAtMapId's town-to-seat book is not kept online).
+pub fn seat_ports(seats: Option<&serde_json::Value>, guild: Option<&str>) -> Vec<f64> {
+    let rows = seats.and_then(serde_json::Value::as_array).map_or(&[][..], Vec::as_slice);
+    rows.iter()
+        .filter(|s| {
+            let holder = s.pointer("/holder/guild/id").and_then(serde_json::Value::as_str);
+            let harbour = s.pointer("/forts/harbour").and_then(serde_json::Value::as_f64).unwrap_or(0.0);
+            dfo_seats::fort::harbour_port_for(holder, harbour, guild)
+        })
+        .filter_map(|s| s.get("key").and_then(serde_json::Value::as_f64))
+        .collect()
 }
 
 #[cfg(test)]
@@ -208,5 +228,25 @@ mod tests {
             let (x, y) = dfo_rulesg::bay_places::longitude_latitude_to_map_pixel(lon, lat);
             assert_eq!((m, x, y), (None, px as f64, py as f64));
         }
+    }
+
+    // pkg-winrows-timers
+    #[test]
+    fn a_members_harbour_at_my_guild_s_seat_is_a_port() {
+        let seats = serde_json::json!([
+            { "key": 42, "holder": { "guild": { "id": "g1" } }, "forts": { "harbour": 3 } },
+            { "key": 43, "holder": { "guild": { "id": "g2" } }, "forts": { "harbour": 3 } },
+            { "key": 44, "holder": { "guild": { "id": "g1" } }, "forts": { "harbour": 0 } },
+        ]);
+        let ports = seat_ports(Some(&seats), Some("g1"));
+        assert_eq!(ports, vec![42.0]);
+        assert!(seat_ports(Some(&seats), None).is_empty(), "no guild, no members' port");
+        let t = Town { map_id: 42, name: "Port".into(), px: 200, py: 150, region: 1, location: 3, kind: 0 };
+        let mut h = Harbour { reg: Some(Arc::new(Registry::of(vec![t]))), ..Harbour::default() };
+        assert!(!h.is_port_town(200, 150));
+        h.seat_ports = Arc::new(ports);
+        assert!(h.is_port_town(200, 150));
+        // TAMRIEL-WIDE: past the Bay a seat's port is not read off the Bay's towns
+        assert!(!h.is_port_town(-40, 300));
     }
 }

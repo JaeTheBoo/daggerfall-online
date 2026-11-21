@@ -42,6 +42,9 @@ pub struct TownEconHost {
     // pkg-winrows-econroute
     /// The town walked into: its (region, location index) off the registry, which the book's report carries.
     pub place: Option<(f64, f64)>,
+    // pkg-winrows-wtwin
+    /// The `/town` lines typed since the last frame's rows (world.js onSend -> `townEcon.command`).
+    pub typed: Vec<String>,
 }
 
 /// The book's door onto the page (townEconHost.js's `storage`, `me`, `isTownPixel`, `relayNowS`).
@@ -54,10 +57,42 @@ pub struct BookPage {
     pub relay_now_s: Option<f64>,
     /// The econ towns' map pixels (`isEconTown(locAt(x, y))`).
     pub town_pixels: std::collections::HashSet<(i64, i64)>,
-    // shortcut: the storage lives for the page (appStorage is the device's); upgrade when the app's storage is fed.
     store: HashMap<String, String>,
     die: u64,
+    // pkg-winrows-econday
+    /// The wall clock, ms (`Date.now()`, the book's `nowMs`), fed each frame; 0 until fed.
+    pub wall_ms: f64,
+    /// Where the store is kept on this device (appStorage.js: the device's storage, not the save or the service).
+    store_file: Option<std::path::PathBuf>,
 }
+
+// pkg-winrows-econday
+impl BookPage {
+    /// The store read from `file` (a JSON object of the book's keys) and written back there at each set.
+    // CLIENT-DECIDES: one JSON file under the client's config folder stands for the page's localStorage keys.
+    pub fn keep_in(&mut self, file: Option<std::path::PathBuf>) {
+        if let Some(f) = &file {
+            let kept: Option<HashMap<String, String>> =
+                std::fs::read_to_string(f).ok().and_then(|t| serde_json::from_str(&t).ok());
+            self.store.extend(kept.unwrap_or_default());
+        }
+        self.store_file = file;
+    }
+}
+
+/// dayTurn.js `dayTurnMs`: this page's moment in the day's turn, chosen once a run, at random, inside
+/// DAY_TURN_SPREAD_MS (ten minutes) past 00:00 UTC.
+// CLIENT-DECIDES: the run's own die (the clock's nanoseconds) stands for Math.random.
+pub fn day_turn_ms() -> f64 {
+    static TURN: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+    *TURN.get_or_init(|| {
+        let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
+        (n as f64 / 1e9 * DAY_TURN_SPREAD_MS).floor() % DAY_TURN_SPREAD_MS
+    })
+}
+
+/// dayTurn.js DAY_TURN_SPREAD_MS.
+pub const DAY_TURN_SPREAD_MS: f64 = 600_000.0;
 
 impl dfo_rulesp::town_book::TownBookHost for BookPage {
     fn now_ms(&self) -> f64 {
@@ -82,6 +117,11 @@ impl dfo_rulesp::town_book::TownBookHost for BookPage {
     }
     fn set_item(&mut self, key: &str, value: String) {
         self.store.insert(key.into(), value);
+        // a store that cannot be written is the page's alone (the JS's storage full or gone)
+        if let Some(f) = &self.store_file {
+            let _ = f.parent().map(std::fs::create_dir_all);
+            let _ = std::fs::write(f, serde_json::to_string(&self.store).unwrap_or_default());
+        }
     }
 }
 
@@ -163,6 +203,26 @@ impl TownEconHost {
         })
     }
 
+    // pkg-winrows-wtwin
+    /// world.js onSend: a chat line the town's command takes is claimed here, kept for the frame's rows and not sent
+    /// on as chat (`townEcon.command(text, say)` returning true).
+    pub fn claim(&mut self, intents: Vec<dfo_intent::Intent>) -> Vec<dfo_intent::Intent> {
+        intents
+            .into_iter()
+            .filter(|i| match i {
+                dfo_intent::Intent::Ui(a) if a.screen == "chat" && a.verb == "Send" => {
+                    let text = a.args.get(1).map_or("", String::as_str);
+                    let mine = parse_town_command(text).is_some_and(|c| !matches!(c, BookCommand::NoteRemove(_)));
+                    if mine {
+                        self.typed.push(text.to_string());
+                    }
+                    !mine
+                }
+                _ => true,
+            })
+            .collect()
+    }
+
     /// A strike's answer.
     pub fn struck(r: &Value, key: &str) -> String {
         if r.get("ok").and_then(Value::as_bool) == Some(true) {
@@ -241,9 +301,13 @@ impl TownEconHost {
         if !online {
             return WinOut::default();
         }
-        self.page.now_ms = now_ms;
-        // shortcut: the book's day turns at midnight (dayTurn.js dayTurnMs reads the page's start); feed it then.
-        let book = self.book.get_or_insert_with(|| dfo_rulesp::town_book::TownBook::new(0.0));
+        // townEconBook.js `nowMs = () => Date.now()`: the book's clock is the wall's once fed (its day the UTC day)
+        self.page.now_ms = if self.page.wall_ms > 0.0 { self.page.wall_ms } else { now_ms };
+        // townEconHost.js `turnMs: dayTurnMs()`, the store appStorage's (the device's)
+        if self.book.is_none() {
+            self.page.keep_in(crate::store::config_dir().map(|d| d.join("townecon.json")));
+        }
+        let book = self.book.get_or_insert_with(|| dfo_rulesp::town_book::TownBook::new(day_turn_ms()));
         book.claim(&mut self.page, false);
         book.refresh(&self.page);
         self.book_asks()
@@ -728,5 +792,51 @@ mod tests {
         assert_eq!(lines[2], "No guild holds this area.");
         assert!(lines[3].contains("A <a>"));
         assert_eq!(h.panel_lines_at(&Seats, 7.0).len(), 2, "a null area leaves control out");
+    }
+
+    // pkg-winrows-wtwin
+    #[test]
+    fn a_town_line_is_claimed_and_chat_passes() {
+        let send = |t: &str| {
+            dfo_intent::Intent::Ui(dfo_intent::UiAsk {
+                screen: "chat".into(),
+                verb: "Send".into(),
+                args: vec!["local".into(), t.into()],
+            })
+        };
+        let mut h = TownEconHost::default();
+        let left = h.claim(vec![send("/town audit"), send("hello"), send("/town strike 12")]);
+        assert_eq!(left, vec![send("hello")]);
+        assert_eq!(h.typed, vec!["/town audit".to_string(), "/town strike 12".to_string()]);
+    }
+
+    // pkg-winrows-econday
+    #[test]
+    fn the_page_turns_its_day_inside_the_spread_once_a_run() {
+        let t = super::day_turn_ms();
+        assert!((0.0..super::DAY_TURN_SPREAD_MS).contains(&t));
+        assert_eq!(super::day_turn_ms(), t, "chosen once");
+    }
+
+    #[test]
+    fn the_books_store_outlives_the_page_on_this_device() {
+        use dfo_rulesp::town_book::TownBookHost;
+        let dir = std::env::temp_dir().join(format!("dfo-econday-{}", std::process::id()));
+        let f = dir.join("townecon.json");
+        let mut a = super::BookPage::default();
+        a.keep_in(Some(f.clone()));
+        a.set_item("townecon.towns", "{\"1\":5}".into());
+        let mut b = super::BookPage::default();
+        b.keep_in(Some(f));
+        assert_eq!(b.get_item("townecon.towns").as_deref(), Some("{\"1\":5}"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_books_clock_is_the_walls_once_fed() {
+        let mut h = TownEconHost::default();
+        h.page().wall_ms = 1.7e12;
+        let _ = h.claim_frame(true, 5.0);
+        assert_eq!(h.page().now_ms, 1.7e12);
     }
 }

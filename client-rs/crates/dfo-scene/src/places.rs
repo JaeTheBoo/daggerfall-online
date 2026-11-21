@@ -107,6 +107,16 @@ impl PlacesBake {
         Ok(Self { capitals: raw.capitals, arena: raw.arena, arena_at, country })
     }
 
+    /// The same bake with its Arena places stood again (src/world/arenaPlaces.js arenaPixels on the live trace).
+    pub fn with_arena(mut self, arena: Vec<ArenaPlace>) -> Self {
+        self.arena_at.clear();
+        for (i, p) in arena.iter().enumerate() {
+            self.arena_at.entry((p.bx, p.by)).or_insert(i);
+        }
+        self.arena = arena;
+        self
+    }
+
     pub fn load_default() -> Result<Self, String> {
         let p = default_path();
         let text =
@@ -289,6 +299,18 @@ fn outlined(t: &Location, map_id: u32, blocks: &BlocksFile, round: bool, climate
 /// THE PLACE ON A PIXEL PAST THE BAY (`_locationToBuild`'s order: a capital, an Arena place, the countryside) and its
 /// grid; None where none of them stands (a lair or bare ground). Not on the Bay: the caller asks only past it.
 pub fn place_at(bake: &PlacesBake, t: &Templates, blocks: &BlocksFile, px: i32, py: i32) -> Option<(Stand, TownGrid)> {
+    place_at_with(bake, t, blocks, px, py, &|x, y| bake.country.get(&(x, y)).cloned())
+}
+
+/// [`place_at`] with the countryside's row read from `country` (a live roll) in place of the bake's.
+pub fn place_at_with(
+    bake: &PlacesBake,
+    t: &Templates,
+    blocks: &BlocksFile,
+    px: i32,
+    py: i32,
+    country: &dyn Fn(i32, i32) -> Option<CountryPlace>,
+) -> Option<(Stand, TownGrid)> {
     if let Some((k, s, climate, look)) = bake.capital_on(px, py) {
         if let Some(grid) = capital_grid(t, blocks, k, s, climate_of(climate, look)) {
             return Some((Stand::Capital { k, s }, grid));
@@ -302,7 +324,7 @@ pub fn place_at(bake: &PlacesBake, t: &Templates, blocks: &BlocksFile, px: i32, 
             return Some((Stand::Arena { place, template: tl.map_table_data.map_id as u32 }, grid));
         }
     }
-    let c = bake.country.get(&(px, py))?;
+    let c = country(px, py)?;
     let tl = t.country_template(c.kind, px, py)?;
     let grid = outlined(tl, country_place_id(country_ordinal(px, py)?), blocks, round, climate_of(c.climate, c.look));
     Some((Stand::Country { kind: c.kind, template: tl.map_table_data.map_id as u32 }, grid))

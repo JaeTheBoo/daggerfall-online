@@ -62,7 +62,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let land = GroundWoods { bay: &woods, continent: &continent };
     let ground = EtherWoods { under: &land };
     let net = RoadNet::load(&default_dir())?;
-    let roads = Some(RoadJob { net: &net, water: true, smooth: true });
+    let roads = Some(RoadJob { net: &net, water: true, smooth: true, past: None });
     let blocks_bytes = read(&arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes)?;
     let palette = DfPalette::from_file(&read(&arena2, "ART_PAL.COL")?, "ART_PAL.COL")?;

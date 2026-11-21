@@ -183,6 +183,10 @@ pub struct WorldFrame {
     foe_marks: usize,
     /// The player's telegraph contrast (systems/uiPrefs.js `telegraphContrast`): the bolder foe marks.
     pub telegraph_contrast: bool,
+    /// The party ping's routes this frame (partyPingDraw.js): each ribbon's triangles, colour and alpha.
+    pub ping_ribbons: Vec<dfo_render::ping_route::Ribbon>,
+    ping_route: Option<dfo_render::ping_route::PingRoutePass>,
+    ping_routes: usize,
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
@@ -197,6 +201,9 @@ pub struct WorldFrame {
     // pkg-worldhosts-passes
     /// The scene hosts' draws in dfo-render's creature, aurora, haze, New Era, snow and particle passes.
     pub hosted: super::hosted::HostedPasses,
+    // pkg-winrows-wtworld: the Rocket's voice and what it owes the client this frame
+    rocket_voice: super::rocket_voice::RocketVoice,
+    rocket_out: super::rocket_voice::VoiceOut,
     // pkg-worldhosts-passes end
 }
 
@@ -229,6 +236,9 @@ impl WorldFrame {
             foe_telegraph: None,
             foe_marks: 0,
             telegraph_contrast: false,
+            ping_ribbons: Vec::new(),
+            ping_route: None,
+            ping_routes: 0,
             deep: None,
             sea: None,
             sections: Default::default(),
@@ -238,6 +248,8 @@ impl WorldFrame {
             yard_views: Vec::new(),
             towers_shown: false,
             hosted: Default::default(),
+            rocket_voice: Default::default(), // pkg-winrows-wtworld
+            rocket_out: Default::default(),   // pkg-winrows-wtworld
         }
     }
 
@@ -250,11 +262,25 @@ impl WorldFrame {
             let w = self.wind.get_or_insert_with(super::wind::Wind::default);
             w.step(day, outside, weather, eye.map(|v| v as f64), dt);
         }
+        // pkg-winrows-wtworld: rocketHost.js frame, every client frame drawn or not
+        let o = self.rocket_voice.step(self.scene.rocket.as_ref(), now_ms, eye.map(|v| v as f64), dt);
+        self.rocket_out.cues.extend(o.cues);
+        self.rocket_out.says.extend(o.says);
+        self.rocket_out.made.extend(o.made);
     }
 
     /// The hosts' sounds since the last call, for the audio bus.
     pub fn take_cues(&mut self) -> Vec<dfo_audio::cues::Cue> {
-        self.wind.as_mut().map_or_else(Vec::new, |w| std::mem::take(&mut w.cues))
+        let mut cues = self.wind.as_mut().map_or_else(Vec::new, |w| std::mem::take(&mut w.cues));
+        cues.append(&mut self.rocket_out.cues); // pkg-winrows-wtworld
+        cues
+    }
+
+    // pkg-winrows-wtworld
+    /// The Rocket's owed lines and its made samples, handed to the host frame's `says` and `made`.
+    pub fn take_rocket_words(&mut self, says: &mut Vec<String>, made: &mut Vec<(String, Vec<f32>, f64)>) {
+        says.append(&mut self.rocket_out.says);
+        made.append(&mut self.rocket_out.made);
     }
 
     /// A new place: the grass field grown on the last one's ground is dropped.
@@ -458,6 +484,15 @@ impl WorldFrame {
             // shortcut: no snow rise reaches the frame (render/snowfallGlsl.js snowSurfaceRise); a dungeon has none
             pass.set(&gpu.device, &marks, self.telegraph_contrast, 0.0)
         };
+        self.ping_routes = if self.ping_ribbons.is_empty() {
+            0
+        } else {
+            let fmt = self.format;
+            let pass = self
+                .ping_route
+                .get_or_insert_with(|| dfo_render::ping_route::PingRoutePass::new(&gpu.device, fmt, frame_layout));
+            pass.set(&gpu.device, &self.ping_ribbons)
+        };
         // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
@@ -465,7 +500,7 @@ impl WorldFrame {
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
-        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks
+        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks + self.ping_routes
     }
 
     /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
@@ -627,6 +662,10 @@ impl WorldPasses for WorldFrame {
                 // a foe's blow lies on its ground beside them (foeTelegraph.js)
                 if let Some(t) = self.foe_telegraph.as_ref().filter(|_| self.foe_marks > 0) {
                     t.draw(pass);
+                }
+                // the party ping's route over the floors, after the opaque world (partyPingDraw.js)
+                if let Some(r) = self.ping_route.as_ref().filter(|_| self.ping_routes > 0) {
+                    r.draw(pass);
                 }
                 if self.elite_on {
                     self.elite.draw_under(pass);
