@@ -102,7 +102,16 @@ pub struct NetWorld {
     // pkg-winrows-netrows
     /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
     pub win: crate::win_feed::WinFeed,
+    /// The outdoor scene hosts' relay words since the last frame ([`SCENE3_WORDS`], oldest first): the game layer
+    /// takes them with [`NetWorld::take_scene3_words`] and hands each to its host.
+    scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
 }
+
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
+pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+
+/// How many words are kept for a game layer that has not taken them (a frame never hears this many).
+const SCENE3_WORDS_KEPT: usize = 256;
 
 fn axis(plus: bool, minus: bool) -> f64 {
     f64::from(u8::from(plus)) - f64::from(u8::from(minus))
@@ -578,6 +587,11 @@ impl NetWorld {
         }
     }
 
+    /// The outdoor scene hosts' relay words heard since the last call, oldest first: each its `on` and its args.
+    pub fn take_scene3_words(&mut self) -> Vec<(&'static str, Vec<serde_json::Value>)> {
+        std::mem::take(&mut self.scene3_words)
+    }
+
     /// What the relay said: a chat line becomes a notice for the HUD and, said by somebody else, a bubble over them;
     /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
@@ -585,6 +599,12 @@ impl NetWorld {
             self.heard_place(on, args);
             // pkg-winrows-netrows
             self.win.heard(on, args);
+            if SCENE3_WORDS.contains(on) {
+                if self.scene3_words.len() >= SCENE3_WORDS_KEPT {
+                    self.scene3_words.remove(0);
+                }
+                self.scene3_words.push((*on, args.clone()));
+            }
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -832,6 +852,18 @@ mod tests {
         assert!(matches!(w.route_ui(&press("askbox", "OK"), &[]), UiRoute::Local(_)));
         assert!(w.ask_box().is_none());
         assert!(matches!(w.take_account_asks().as_slice(), [a] if a.path == "/v1/safety/staff-message-ok"));
+    }
+
+    #[test]
+    fn the_scene_hosts_words_are_kept_until_taken() {
+        let mut w = NetWorld::new();
+        w.heard_relay(&relay::Event::Feature { on: "onWildRef", args: vec![json!({"k": "rc"})] });
+        w.heard_relay(&relay::Event::Feature { on: "onWildRoom", args: vec![json!({"k": "cr"}), json!("r1")] });
+        w.heard_relay(&relay::Event::Feature { on: "onArena", args: vec![json!({})] });
+        let words = w.take_scene3_words();
+        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onWildRef", "onWildRoom"]);
+        assert_eq!(words[1].1[1], json!("r1"));
+        assert!(w.take_scene3_words().is_empty(), "taken once");
     }
 
     #[test]
