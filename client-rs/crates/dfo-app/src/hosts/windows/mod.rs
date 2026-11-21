@@ -614,6 +614,11 @@ impl WindowHosts {
         // pkg-winrows-chase2: zoneHallsHost.js standOf: a hall stood today kept in the halls' index
         self.zone_halls.keep(self.drive.stood.as_ref());
         // pkg-winrows-chase2 end
+        // pkg-winrows-naval: world.js wildHallsRoll keeps the hall I stand in until I leave it
+        let inside = rows.dungeon_pixel().map(|(x, y)| format!("{x},{y}"));
+        if inside != self.zone_halls.inside {
+            self.zone_halls.stand_in(inside);
+        }
         // vendorHost.js: the arrivals started once online, their timer run; townEconBook.js: the Watch's claim.
         if rows.online() && !self.drive.arrivals_started {
             self.drive.arrivals_started = true;

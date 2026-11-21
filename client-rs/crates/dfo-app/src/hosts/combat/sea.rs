@@ -17,7 +17,9 @@ use dfo_arena::wild::ether::{ether_band_index, in_ether};
 use dfo_arena::wild::text::{ether_ring_name, ether_way_word};
 use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
 use dfo_intent::Player;
-use dfo_rulesc::systems::sea::events::{fleet_at, fleet_of, fleet_place, storm_at, storm_eye, storm_here};
+use dfo_rulesc::systems::sea::events::{
+    fleet_at, fleet_of, fleet_place, storm_at, storm_eye, storm_here, storm_strike_of,
+};
 use dfo_scene::naval::flag::Flag;
 use dfo_sysb::naval::quays::DOCK_REFUSED;
 use dfo_tail::yards::shipyard::{
@@ -241,7 +243,38 @@ pub struct SeaHosts {
     pub fleet: Option<(Option<FleetList>, bool)>,
     /// A sailing to tell the hub is down this frame (`{ k: 'fk', n }`); the client calls `told` when the word left.
     pub tell: Option<f64>,
+    // pkg-winrows-naval
+    /// The ship I sail, as the naval host keeps her (navalHost.js `myBoatState(boatInPlay())`), while aboard.
+    pub my_ship: Option<MyShip>,
+    /// The page's own stream for a strike's lot (`Math.random`).
+    rng: u64,
 }
+
+// pkg-winrows-naval
+/// My ship's damage as a storm strike reads it (navalDamage.js createShipDamage: hull, canvas, fire).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MyShip {
+    pub damage: dfo_rulesg::ship_damage::ShipDamage,
+    pub sail: f64,
+    pub max_sail: f64,
+    /// She was set alight (`ignite`).
+    pub fire: bool,
+}
+
+/// seaEvents.js `strikeShip`: a strike laid on a ship afloat, hurt by stormHurt, never under her last timber by it
+/// alone. Answers whether it struck her.
+pub fn strike_ship(ship: Option<&mut MyShip>, strike: Option<&dfo_rulesc::systems::sea::events::Strike>) -> bool {
+    let (Some(s), Some(k)) = (ship, strike) else { return false };
+    if !s.damage.afloat() {
+        return false;
+    }
+    let (hull, sail, crew, fire) = dfo_rulesc::systems::sea::events::storm_hurt(s.damage.max_hull, s.max_sail, k);
+    s.damage.apply(hull, crew, 1.0);
+    s.sail = (s.sail - sail).max(0.0);
+    s.fire |= fire;
+    true
+}
+// pkg-winrows-naval end
 
 impl Default for SeaHosts {
     fn default() -> Self {
@@ -263,6 +296,8 @@ impl Default for SeaHosts {
             fk_at: f64::NEG_INFINITY,
             fleet: None,
             tell: None,
+            my_ship: None,              // pkg-winrows-naval
+            rng: 0x9e37_79b9_7f4a_7c15, // pkg-winrows-naval
         }
     }
 }
@@ -381,13 +416,33 @@ impl SeaHosts {
             self.in_storm = n;
         }
         if here.is_some() && self.strikes_seen.is_some_and(|s| feed.strikes > s) {
-            // CLIENT-DECIDES (seaEvents.js stormStrikeOf, the naval host's stormStrike): the strike's roll and its
-            // harm to my ship are the page's own step (dfo-net ui::sea_asks routes it Local).
-            // shortcut: the naval host keeps no ship of mine, so no strike harms one and none is said; roll
-            // storm_strike_of and strike her when it boards one.
-            out.intents.push(ask("sea", "storm-strike", vec![]));
+            // CLIENT-DECIDES (seaVenturesHost.js step: stormStrikeOf, then navalHost.js stormStrike -> seaEvents.js
+            // strikeShip): the strike's roll and its harm to my ship are the page's own.
+            let rng = &mut self.rng;
+            let mut r = || {
+                *rng ^= *rng << 13;
+                *rng ^= *rng >> 7;
+                *rng ^= *rng << 17;
+                (*rng >> 11) as f64 / (1u64 << 53) as f64
+            };
+            let k = storm_strike_of(&mut r);
+            if strike_ship(self.my_ship.as_mut(), k.as_ref()) {
+                out.mid.push(if k.is_some_and(|k| k.fire) {
+                    "Lightning strikes your ship and sets her alight!".into()
+                } else {
+                    "Lightning strikes your ship!".into()
+                });
+            }
         }
         self.strikes_seen = here.map(|_| feed.strikes);
+    }
+
+    // pkg-winrows-naval
+    /// navalHost.js `boatInPlay`/`myBoatState`: the ship I board is kept for the storm's strikes; `None` ashore.
+    // shortcut: the world hands no boat's damage of mine yet (the sea fight's model is not ported); call this from
+    // the boarding seam when it does.
+    pub fn keep_ship(&mut self, ship: Option<MyShip>) {
+        self.my_ship = ship;
     }
 
     // naval
@@ -710,5 +765,47 @@ mod tests {
             assert!(out.mid.iter().any(|l| l.contains("sail into")), "{:?}", out.mid);
         }
         assert_eq!(h.storm_word, Some("thunder"));
+    }
+
+    // pkg-winrows-naval
+    fn my_ship(hull: f64) -> MyShip {
+        use dfo_rulesg::ship_damage::{ShipDamage, ShipState};
+        let damage =
+            ShipDamage { state: ShipState::Afloat, hull, max_hull: 100.0, crew: 10.0, max_crew: 10.0, player: true };
+        MyShip { damage, sail: 50.0, max_sail: 50.0, fire: false }
+    }
+
+    #[test]
+    fn a_strike_hurts_my_ship_afloat_but_never_sinks_her() {
+        use dfo_rulesc::systems::sea::events::Strike;
+        let k = Strike { hull: 0.1, sail: 0.2, fire: true };
+        let mut s = my_ship(100.0);
+        assert!(strike_ship(Some(&mut s), Some(&k)));
+        assert_eq!((s.damage.hull, s.sail, s.fire), (90.0, 40.0, true));
+        let mut low = my_ship(1.0);
+        assert!(strike_ship(Some(&mut low), Some(&k)));
+        assert_eq!(low.damage.hull, 1.0, "the floor keeps her last timber");
+        assert!(!strike_ship(None, Some(&k)));
+        assert!(!strike_ship(Some(&mut s), None));
+    }
+
+    #[test]
+    fn the_storm_over_me_strikes_the_ship_i_keep_and_says_it() {
+        let now = (0..2000).map(|i| i as f64 * 60_000.0).find(|t| storm_at(*t).is_some()).expect("a storm");
+        let e = storm_eye(&storm_at(now).unwrap(), now);
+        let feed = |strikes| SeaFeed { pixel: Some((e.0.floor(), e.1.floor())), strikes, ..SeaFeed::default() };
+        let mut h = SeaHosts::default();
+        h.keep_ship(Some(my_ship(100.0)));
+        let mut out = Out::default();
+        h.ventures(now, &feed(0.0), &mut out);
+        let mut struck = false;
+        for n in 1..60 {
+            let mut o = Out::default();
+            h.ventures(now, &feed(n as f64), &mut o);
+            struck |= o.mid.iter().any(|l| l.starts_with("Lightning strikes your ship"));
+        }
+        assert!(struck, "some strike finds her");
+        assert!(h.my_ship.unwrap().damage.hull < 100.0);
+        assert!(out.intents.is_empty(), "the strike is the page's own, asked of no one");
     }
 }

@@ -187,6 +187,11 @@ pub trait WindowRows {
     fn econ_town(&self) -> Option<(f64, f64, i32, i32)> {
         self.town_here().map(|t| (t.map_id, t.location_type as f64, t.px, t.py))
     }
+    // pkg-winrows-naval
+    /// world.js `_insideSpawn`'s pixel: the dungeon I stand in, None elsewhere.
+    fn dungeon_pixel(&self) -> Option<(i32, i32)> {
+        None
+    }
     // pkg-winrows-econroute
     /// townEconHost.js witness `locAt(px, py)`: the town's (region, location index), None when the map is not read.
     fn econ_place(&self, _map_id: f64) -> Option<(f64, f64)> {
