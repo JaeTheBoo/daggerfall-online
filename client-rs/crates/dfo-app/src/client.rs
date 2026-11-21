@@ -522,7 +522,22 @@ impl Client {
             steal,
             served,
             presentation,
+            info: self.input.mode == crate::input::Mode::Info,
+            now_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_secs_f64() * 1000.0),
         };
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let now_ms = self.interior.world.now_ms;
+            self.interior.homes.character = o.driver.character_id();
+            o.driver.home_asks.append(&mut self.interior.homes.asks);
+            for (ask, v) in std::mem::take(&mut o.driver.home_heard) {
+                self.interior.homes.heard(&ask, &v, now_ms);
+            }
+        }
+        if let Some(h) = &mut self.hud {
+            self.interior.homes.says.drain(..).for_each(|t| h.text.say(&t));
+        }
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
@@ -782,6 +797,9 @@ impl Client {
         }
         // pkg-worldhosts end
         // pkg-worldhosts: a building's greeting in its box, and the step on once the box shuts
+        if let Some(b) = self.interior.home_box.take() {
+            self.screens.stand_box(&b);
+        }
         if let Some(lines) = self.interior.popup.take() {
             let b = crate::hosts::windows::HostBox { screen: "greeting", lines, options: Vec::new() };
             if !self.screens.stand_box(&b) {

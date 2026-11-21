@@ -140,6 +140,9 @@ pub struct Driver {
     pub rolled: Vec<(i64, dfo_net::realm_session::RollAnswer)>,
     /// pkg-worldhosts: the character is female (the roll's `g`).
     female: bool,
+    /// pkg-worldhosts: the interior's homes asks (onlineHomes.js), and their answers for it to read.
+    pub home_asks: Vec<dfo_net::ui::Ask>,
+    pub home_heard: Vec<(dfo_net::ui::Ask, Value)>,
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
@@ -313,6 +316,8 @@ impl Driver {
             home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
             home: None,
             rolled: Vec::new(),
+            home_asks: Vec::new(),
+            home_heard: Vec::new(),
             female: false,
             home_tok: None,
             level_asked: None,
@@ -407,7 +412,7 @@ impl Driver {
                 let _ = tx.send(Done::Prof(a.id, v));
             });
         }
-        for ask in world.take_account_asks() {
+        for ask in world.take_account_asks().into_iter().chain(std::mem::take(&mut self.home_asks)) {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
             self.rt.spawn(async move {
                 let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
@@ -509,12 +514,20 @@ impl Driver {
             }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
+                if ask.route.starts_with("accountHomes.") {
+                    self.home_heard.push((ask.clone(), v.clone()));
+                }
                 world.heard_account(&ask, &v);
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
             }
         }
+    }
+
+    /// pkg-worldhosts: the picked character's id (`character()`), which the homes asks name.
+    pub fn character_id(&self) -> Option<String> {
+        self.character.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
     fn back_to_pick(&self, why: &str) {

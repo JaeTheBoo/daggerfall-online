@@ -213,6 +213,7 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
         steal: false,
         served: false,
         presentation: 1,
+        ..Default::default()
     };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
@@ -308,8 +309,16 @@ fn a_served_bash_asks_the_seat_and_its_answer_opens_the_door() {
     h.arrive(Some(&street), &mut bare(Kind::Exterior));
     let house = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
     h.doors = Some(vec![WayDoor { building: Some(house), ..way(DoorType::Building) }]);
-    h.world =
-        DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true, steal: false, served: true, presentation: 1 };
+    h.world = DoorWorld {
+        minute: 180,
+        level: 1.0,
+        lockpick: 5.0,
+        online: true,
+        steal: false,
+        served: true,
+        presentation: 1,
+        ..Default::default()
+    };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Attack], Some(&street), eye, fwd), vec![Intent::Attack]);
     let f = h.bash_ask.take().expect("the seat is asked");
