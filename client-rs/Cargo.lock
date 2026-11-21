@@ -1138,6 +1138,7 @@ dependencies = [
  "dfo-motor",
  "dfo-scene",
  "dfo-scenerules",
+ "dfo-terrain",
  "dfo-travel",
  "serde_json",
 ]

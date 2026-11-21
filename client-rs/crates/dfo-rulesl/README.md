@@ -10,17 +10,20 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 |---|---|---|
 | `wind_model` | src/systems/wind/wind.js createWindModel, frontFactor, gustEnvelope, VIOLENCE: the sky's wind and gust that `wind_drive` takes | `a_wind` |
 | `rite_site` | src/scenes/riteHost.js createRiteHost: the heart in the scene (`enter`, `placeHeart`), the faithful's spots (`stand`), the feet `RiteHost::frame` must take; src/scenes/gate/gateLanes.js `nearCurrent`'s Bay fallback | `b_rite` (the real host driven) |
+| `snow_read` | src/scenes/snowCoverHost.js createSnowCover `readNow`: a window point's target and build lines | `c_snow` (readNow's two lines over the exports it calls: it is a closure) |
 
 ## PORTED ELSEWHERE
 
 - src/systems/wind/windDrive.js windDrive: `dfo_hosts::wind_drive::wind_drive` (its fixture conformance/assets/winddrive.mjs).
   What the app lacked was its input, the sky's wind: `wind_model::WindModel::vector` and `gust`.
-
 - src/scenes/riteHost.js createRiteHost's words, stand law, tend and pass: `dfo_scenerules::scenes::top::rite_host`
   (`RiteHost`, `RiteCircle`, `RiteWords`). Its `frame` compared scene feet with the pixel-local circle: the input it
   needs is `rite_site::feet_in_pixel`.
 - The omen's site (src/scenes/gate/gateLanes.js createGateLanes `nearCurrent`): `dfo_scenerules::scenes::gate::gate_lanes::nearest_lane`
   over each lane's `dfo_events` gate omen; the circle's roster and spot are `dfo_events::gate::rite`.
+
+- SnowpackLattice (src/systems/weather/snowpack.js): `dfo_travel::snowpack::SnowpackLattice` (`point`, `advance`,
+  `pack_now`). The window, the eased lines and their texture (src/scenes/snowCoverHost.js): `dfo_hosts::land::snow_cover`.
 
 ## CLIENT-DECIDES
 

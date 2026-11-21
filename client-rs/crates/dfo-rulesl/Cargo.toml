@@ -12,6 +12,8 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-travel = { path = "../dfo-travel" }
 # ToUint32, Math.round, JS sort
 dfo-js = { path = "../dfo-js" }
+# the peaks' cap under the pack and the ash (world/peaks/snowcap.js)
+dfo-terrain = { path = "../dfo-terrain" }
 # the gate's roster and spots (net/gate/gateRite.js, gateLaw.js)
 dfo-events = { path = "../dfo-events" }
 # the circle's layout (world/riteModel.js riteLayout)
