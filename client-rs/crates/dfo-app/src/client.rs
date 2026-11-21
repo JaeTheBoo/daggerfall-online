@@ -639,6 +639,14 @@ impl Client {
                 )
             }); // pkg-panels-acct
             crate::panels::decor_tool_acct::step(&mut o.world.acct, pose); // pkg-panels-acct
+            let (care, wagon) = self.scenes3.upkeep_rules.unwrap_or((None, None)); // pkg-panels-acct
+            let now = self.scenes3.sky.map_or(0.0, |(ms, _)| dfo_travel::clock::shared_classic_minutes(ms)); // pkg-panels-acct
+            let hcc = crate::panels::stable_acct::hcc_on(&self.screens.store, true); // pkg-panels-acct
+            let inside = self.interior.room().is_some(); // pkg-panels-acct
+            crate::panels::stable_acct::step(
+                o,
+                dfo_net::ui::inbound_acct_stable::StableIn { hcc, inside, care, wagon, now },
+            ); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
             // hosts3-social: the chat's book and the hub's picture into their windows (offline keeps the samples)
             let p = &mut self.panels;

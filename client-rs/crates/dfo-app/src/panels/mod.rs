@@ -46,6 +46,7 @@ pub mod samples;
 pub mod seat_open; // pkg-panels-open
 pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
+pub mod stable_acct; // pkg-panels-acct
 pub mod start_choice; // pkg-winrows-reach2
 pub mod systems;
 pub mod townsheet_open; // pkg-panels-open

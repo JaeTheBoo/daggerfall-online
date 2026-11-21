@@ -26,7 +26,12 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
     feed.bank = Some((true, ship_rows()));
     feed.item_maker = Some(Box::new(Maker::of(e, &world.acct.maker)));
-    feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
+    feed.stable = Some(Box::new(Stable(
+        dfo_net::ui::inbound_acct::stable_owned(e),
+        world.acct.hcc,
+        e.clone(),
+        world.acct.stable_said.clone(),
+    )));
     feed.questlines = Some(Box::new(QlOffers::of(e, &world.acct.ql_pending)));
     let sworn = world.acct.sworn_stars.take();
     let pick = feed.sky_pick.borrow().clone();
@@ -110,22 +115,69 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
 }
 
-/// src/ui/holdingsPages.js `stableProviderFor(...).stable` over the record: what the pack owns.
-// shortcut: `hcc` is read as off and `view` as none (runtime.stableView is the Horse Cart and Cargo runtime's, local,
-// not on the wire), so the page shows ownership and the mod's turn-on line; wagonKind is read as a plain wagon
-// (stableWagonName's default). Upgrade when the app hands its horse-cart runtime's view over.
-struct Stable((bool, bool));
+/// src/ui/holdingsPages.js `stableProviderFor(...).stable` over the record: what the pack owns, the switch, and
+/// horseCart.js `stableView` over the save's Horse Cart and Cargo record.
+// shortcut: no distances (no pair stands in this client's world), the transport read as on foot, and wagonKind as a
+// plain wagon (stableWagonName's default). Upgrade when the world hosts the horse-cart runtime.
+struct Stable((bool, bool), bool, Value, Option<(String, bool)>);
 
 impl dfo_ui_social::holdings::HoldingsState for Stable {
     fn stable(&self) -> dfo_ui_social::holdings::StableModel {
+        use dfo_trades::horse::law::{normalize_save_data, HCC_VENDOR};
+        let (has_horse, has_cart) = self.0;
+        let view = self.1.then(|| {
+            let s = normalize_save_data(self.2.pointer(&format!("/modData/{HCC_VENDOR}")), 1.0).unwrap_or_default();
+            let out = s.mode == 2
+                || s.mode == 3
+                || s.horse_mode == 1
+                || s.horse_mode == 4
+                || (has_cart && s.mode == 1 && !s.wagon_stabled)
+                || (has_horse && s.horse_mode == 2 && !s.horse_stabled);
+            dfo_ui_social::holdings::StableView {
+                persistence: true,
+                has_horse,
+                has_cart,
+                transport: dfo_ui_social::holdings::Transport::Foot,
+                horse_mode: s.horse_mode.clamp(0, 255) as u8,
+                wagon_mode: s.mode.clamp(0, 255) as u8,
+                horse_at: None,
+                wagon_at: None,
+                horse_stabled: s.horse_stabled,
+                wagon_stabled: s.wagon_stabled,
+                horse_name: s.horse_name,
+                out,
+                kg: 0.0,
+                limit: 0.0,
+            }
+        });
         dfo_ui_social::holdings::StableModel {
-            hcc: false,
-            has_horse: self.0 .0,
-            has_cart: self.0 .1,
-            view: None,
+            hcc: self.1,
+            has_horse,
+            has_cart,
+            view,
             wagon_name: "Your wagon".into(),
             wagon_kind: None,
         }
+    }
+    fn horse_care(&self) -> Vec<dfo_ui_social::holdings::CareLine> {
+        let line =
+            |t: &str, b: &str| dfo_ui_social::holdings::CareLine { text: t.into(), button: Some((b.into(), true)) };
+        if !self.0 .0 {
+            return Vec::new();
+        }
+        vec![line("Oats from your pack.", "Feed"), line("An apple from your pack.", "Treat")]
+    }
+    fn wagon_care(&self) -> Vec<dfo_ui_social::holdings::CareLine> {
+        if !self.0 .1 {
+            return Vec::new();
+        }
+        vec![dfo_ui_social::holdings::CareLine {
+            text: "A repair kit from your pack.".into(),
+            button: Some(("Mend".into(), true)),
+        }]
+    }
+    fn said(&self) -> Option<(String, bool)> {
+        self.3.clone()
     }
 }
 

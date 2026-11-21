@@ -132,6 +132,11 @@ pub struct AcctBook {
     /// decorTool.js's presses (Place, Move, the turns, the switches, the station, Offer, the painter, the bar), for the
     /// app's placement tool (it knows the catalogue and where the player stands) to answer.
     pub decor_tool: Vec<dfo_intent::UiAsk>,
+    /// Horse Cart and Cargo is on (the app reads its mod setting each frame).
+    pub hcc: bool,
+    /// The Stable's acts, for the app to run on the save (inbound_acct_stable.rs), and the last one's word.
+    pub stable_asked: Vec<dfo_intent::UiAsk>,
+    pub stable_said: Option<(String, bool)>,
     /// The character played, as the last [`AcctBook::shown`] named it.
     character: Option<String>,
     /// The window shown now ([`AcctBook::shown`]).
@@ -538,13 +543,10 @@ impl AcctBook {
                 self.decor_press(ask);
                 return Some(UiRoute::Window);
             }
-            // holdingsPages.js stableAct: with Horse Cart and Cargo off (this client's world has no horse runtime), the
-            // pair's acts say where the switch is; the upkeep's acts need the pair near, which no host says
-            // shortcut: horseCart.js summonTransport, sendTransportAway, renameHorse and upkeepRuntime.js act are not
-            // ported (>150 lines each). Upgrade when the world hosts the horse and cart runtime.
-            ("stable", v @ ("Summon" | "SendAway" | "SaveName" | "HorseCare" | "WagonCare")) => {
-                self.said.push(stable_said(v));
-                return Some(UiRoute::Refused);
+            // holdingsPages.js stableAct: run by the app on the save (inbound_acct_stable.rs stable_act)
+            ("stable", "Summon" | "SendAway" | "SaveName" | "HorseCare" | "WagonCare") => {
+                self.stable_asked.push(ask.clone());
+                return Some(UiRoute::Window);
             }
             ("captain", "setTree") => {
                 self.captain_tree = Some(sky_ids(&ask.args));
@@ -1946,8 +1948,10 @@ mod stable_tests {
     fn the_pairs_acts_name_the_switch_online() {
         let mut b = AcctBook::default();
         let ask = dfo_intent::UiAsk { screen: "stable".into(), verb: "Summon".into(), args: vec![] };
-        assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Refused)));
-        assert!(b.said[0].starts_with("Turn on Horse Cart and Cargo (") && b.said[0].contains("Settings"));
+        assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Window)));
+        assert_eq!(b.stable_asked.len(), 1, "the app runs it on the save");
+        let s = stable_said("Summon");
+        assert!(s.starts_with("Turn on Horse Cart and Cargo (") && s.contains("Settings"));
         assert_eq!(stable_said("HorseCare"), "Not here.");
     }
 }
