@@ -4,6 +4,7 @@
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
 pub mod armory_pose;
+pub mod aurora_pass;
 pub mod aura_pixel;
 pub mod aura_ring;
 pub mod banner;
