@@ -38,6 +38,19 @@ fn shop_rows(building_type: f64) -> (Option<String>, Option<String>) {
 /// appearances.js WARDROBE_SHOPS: ClothingStore, Armorer, WeaponSmith.
 const WARDROBE_SHOPS: [f64; 3] = [6.0, 2.0, 13.0];
 
+/// A hall service's window on the page: Some(trade mode) for a counter's (the trade window's mode,
+/// worldModes.js openTradeWindow), Some(None) for Teleport's own window, None for one another host opens.
+fn hall_service_mode(kind: &str) -> Option<Option<TradeKind>> {
+    Some(match kind {
+        "Identify" => Some(TradeKind::Identify),
+        "Repair" => Some(TradeKind::Repair),
+        "SellMagicItems" => Some(TradeKind::SellMagic),
+        "BuyPotions" | "BuyMagicItems" => Some(TradeKind::Buy),
+        "Teleport" => None,
+        _ => return None,
+    })
+}
+
 /// worldModes.js openGuildService's hooks: `member` (showsJoinButton inverted, over the save's memberships), the
 /// service's shortcut letter (serviceShortcutButton's default key), the Mages Guild's Identify priest's Reforge row,
 /// the Holy Order's Cure Disease priest's Lift row, and Heal Curse under any Cure Disease.
@@ -71,6 +84,8 @@ pub struct Counter {
     pub places_used: Vec<f64>,
     /// pkg-dungeon: the picked character's save (driver.entity): its memberships, reputation and game minutes.
     pub held: Option<serde_json::Value>,
+    /// The open hall's service kind (guildServices.js npcServiceKind), for its press.
+    hall_kind: Option<&'static str>,
     /// pkg-dungeon: the open tavern's drink rows (worldModes.js openTavern), the talk's options in order.
     tavern: Option<Vec<dfo_travel::tavern::MenuRow>>,
     /// pkg-dungeon: the character's survival record as the drinks write it (tavernMenu.js tavernDrink).
@@ -95,6 +110,7 @@ impl Counter {
                 self.places_used
                     .extend(push_effects(world, m.npc_faction, self.held.as_ref()).into_iter().map(|c| c as f64));
                 let kind = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("Training");
+                self.hall_kind = Some(kind);
                 let service = dfo_society::guild_service_flow::service_label(kind, &English);
                 let guild_group = match m.route {
                     NpcRoute::GuildService { guild_group, .. } => guild_group,
@@ -127,6 +143,7 @@ impl Counter {
     /// The player left the room: every window a person opened closes.
     pub fn leave(&mut self, world: &mut NetWorld) {
         self.tavern = None;
+        self.hall_kind = None;
         if self.met.take().is_none() {
             return;
         }
@@ -159,7 +176,7 @@ impl Counter {
         let skills = world_skills(world);
         let quality =
             self.met.as_ref().map_or(SHOP_QUALITY, |m| if m.quality > 0.0 { m.quality } else { SHOP_QUALITY });
-        let priced = |m: &TradeKind| matches!(m, TradeKind::Sell | TradeKind::Repair);
+        let priced = |m: &TradeKind| matches!(m, TradeKind::Sell | TradeKind::Repair | TradeKind::Identify);
         if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| priced(&t.mode)) {
             if let Some(save) = save.as_deref() {
                 t.cost = trade_price(save, &t.remote, skills, &t.mode, quality);
@@ -194,6 +211,7 @@ impl Counter {
         }
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
+        let hall_mode = self.hall_kind.and_then(hall_service_mode);
         let opened = talk_of(m);
         let Some(p) = world.player_mut() else { return false };
         let trade = |mode| Some(Trade { mode, ..Trade::default() });
@@ -202,6 +220,15 @@ impl Counter {
             Intent::Shop(ShopAsk::Talk) if p.shop.is_some() => {
                 p.shop = None;
                 p.talk = Some(opened);
+            }
+            // guildServiceWindows.js's flows a hall's Service opens on the page: the counter's trade modes and the
+            // Teleport window; the makers, the Roll and the summoning are their own hosts' (open_doors.rs, prof_rows.rs)
+            Intent::Shop(ShopAsk::Service) if hall_mode.is_some() => {
+                p.shop = None;
+                match hall_mode {
+                    Some(Some(mode)) => p.trade = trade(mode),
+                    _ => world.set_door(Some(crate::panels::PanelId::Teleport.name().into())),
+                }
             }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
@@ -369,7 +396,16 @@ fn trade_price(
         is_being_repaired: None,
     };
     let selling = *mode == TradeKind::Sell;
-    let cost = shop.trade_cost(if selling { "Sell" } else { "Repair" }, &items, &o).cost;
+    let name = match mode {
+        TradeKind::Sell => "Sell",
+        TradeKind::Identify => "Identify",
+        _ => "Repair",
+    };
+    let cost = shop.trade_cost(name, &items, &o).cost;
+    // tradeActs.js serviceFloor: an identification's cost is its price; a sale and a repair haggle
+    if *mode == TradeKind::Identify {
+        return cost as i64;
+    }
     calculate_trade_price(cost, quality, skills, selling, true) as i64
 }
 
@@ -412,7 +448,11 @@ impl Counter {
         let save = save?;
         let now = world.sky_minutes();
         let p = world.player_mut()?;
-        let t = p.trade.as_mut().filter(|t| t.mode == TradeKind::Repair && !t.remote.is_empty())?;
+        let t = p
+            .trade
+            .as_mut()
+            .filter(|t| matches!(t.mode, TradeKind::Repair | TradeKind::Identify) && !t.remote.is_empty())?;
+        let identify = t.mode == TradeKind::Identify;
         let price = t.cost.max(0);
         let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
         if (gold as i64) < price {
@@ -422,10 +462,17 @@ impl Counter {
         let staged: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
         let uids: Vec<Value> = staged.iter().filter_map(|&n| save["items"][n].get("uid").cloned()).collect();
         save["goldPieces"] = serde_json::json!(gold - price as f64);
-        let instant = crate::store::Store::open(crate::store::config_dir().as_deref())
-            .get("Controls/InstantRepairs", "True")
-            == "True";
-        if instant {
+        let instant = identify
+            || crate::store::Store::open(crate::store::config_dir().as_deref()).get("Controls/InstantRepairs", "True")
+                == "True";
+        if identify {
+            if let Some(items) = save["items"].as_array_mut() {
+                for &n in &staged {
+                    items[n]["isIdentified"] = Value::Bool(true);
+                }
+            }
+            p.items.append(&mut t.remote);
+        } else if instant {
             if let Some(items) = save["items"].as_array_mut() {
                 for &n in &staged {
                     let max = items[n]["maxCondition"].clone();
@@ -444,7 +491,7 @@ impl Counter {
         let a = serde_json::json!({ "u": uids, "g": price });
         let ask = dfo_intent::UiAsk {
             screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
-            verb: "repair".into(),
+            verb: if identify { "identify" } else { "repair" }.into(),
             args: vec![a.to_string()],
         };
         Some(vec![Intent::Ui(ask)])
@@ -697,5 +744,33 @@ mod tests {
         let time = |id: i64| other.iter().find(|v| v["id"] == id).unwrap()["repairData"]["repairTime"].as_f64();
         assert_eq!(time(1), Some(5760.0 + 1440.0));
         assert_eq!(time(2), Some(2880.0));
+    }
+
+    #[test]
+    fn a_halls_identify_opens_the_counter_and_asks_the_identify_act() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save = serde_json::json!({"goldPieces": 1000, "items": [
+            {"id": 7, "uid": "p7", "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "isIdentified": false}
+        ]});
+        c.met(
+            &mut w,
+            met(NpcRoute::GuildService {
+                guild_group: dfo_society::guilds::GUILD_GROUP_MAGES_GUILD,
+                building_faction_id: 0,
+            }),
+        );
+        c.hall_kind = Some("Identify");
+        c.answer_on(
+            &mut w,
+            &[Intent::Shop(ShopAsk::Service), Intent::Trade(TradeAsk::Pick { item: 7, remote: false })],
+            Some(&mut save),
+        );
+        assert_eq!(w.player().unwrap().trade.as_ref().unwrap().mode, TradeKind::Identify);
+        let sent = c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save));
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "identify"));
+        assert_eq!(save["items"][0]["isIdentified"], Value::Bool(true));
+        assert_eq!(hall_service_mode("Teleport"), Some(None));
+        assert_eq!(hall_service_mode("MakeSpells"), None);
     }
 }
