@@ -62,8 +62,12 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         now_s,
         purse: None,
         waypoint: None,
-        // shortcut: no piece is known as kept by the market or a writ here (pieceKept); the service refuses those.
-        goods: super::vendor_tab::goods_of(items.as_array().map_or(&[][..], Vec::as_slice), &|_| false),
+        // marketPiecesHost.js pieceKept: a piece a market or writ act holds under its lease (TradeInbound::kept)
+        goods: super::vendor_tab::goods_of(
+            items.as_array().map_or(&[][..], Vec::as_slice),
+            rows.entity.and_then(|e| e.get("wagonItems")).and_then(Value::as_array).map_or(0, Vec::len),
+            &|pv| t.kept.iter().any(|k| k == pv),
+        ),
     }));
     // marketPiecesHost.js marketHubs (createMarketHubs): the Bay's hubs off MAPS, read once
     if world.books.social.market_hubs.is_null() {

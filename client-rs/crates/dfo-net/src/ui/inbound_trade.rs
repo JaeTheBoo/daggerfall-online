@@ -149,6 +149,8 @@ pub struct TradeInbound {
     pub minted: Vec<Value>,
     /// vendorHost.js collectedAtPress: deliveries a cancel put on the road, for the driver's collect under the lease.
     pub collects: Vec<String>,
+    /// marketBook.js / writBook.js holdsPiece: the provenances a realm act holds under its lease (the driver's hold).
+    pub kept: Vec<String>,
 }
 
 /// `EG_PING_MS` (egBrain.js): a ping's cooldown.

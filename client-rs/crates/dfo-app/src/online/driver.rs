@@ -1043,6 +1043,9 @@ impl Driver {
                 self.relay_socks.send(HOME_SOCK, f);
                 // realmGoldAct's reserve: the piece out of the save while the lease is out
                 self.trade_held = self.entity.as_mut().and_then(|e| super::trade_hold::take(e, ask));
+                world.trade.kept =
+                    self.trade_held.iter().filter_map(|h| h.1["provenance"].as_str().map(String::from)).collect();
+                // pkg-panels-trade
             }
             Err(why) => world.trade_said(account_refusal_text(why).to_string()),
         }
@@ -1067,6 +1070,9 @@ impl Driver {
     fn trade_settled(&mut self, ask: &dfo_net::ui::Ask, v: &Value, world: &mut NetWorld) {
         let ok = v["ok"] == json!(true);
         let held = self.trade_held.take();
+        if v["unknown"] != json!(true) {
+            world.trade.kept.clear(); // pkg-panels-trade
+        }
         if !ok && v["unknown"] != json!(true) {
             if let (Some(e), Some(h)) = (self.entity.as_mut(), held) {
                 super::trade_hold::put_back(e, h);

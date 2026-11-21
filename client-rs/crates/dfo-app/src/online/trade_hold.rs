@@ -58,17 +58,14 @@ pub fn mint(entity: &mut Value, piece: &Value) -> Option<String> {
     Some(format!("{name} is in your pack."))
 }
 
-/// tradePack.js createMarketGoods receive: a collected record into the pack, a bound one refused (unwire); the line
-/// it says, or None when this game will not hold it.
-// shortcut: the record is checked for an item's shape, not run through the wire's clamp (validLootList); upgrade with
-// the clamp on the client.
+/// tradePack.js createMarketGoods receive: a collected record into the pack through the wire's clamp (unwire:
+/// wholeLot over loot.js validLootList, a bound one refused); the line it says, or None when this game will not hold it.
 pub fn receive(entity: &mut Value, rec: &Value, why: Option<&str>) -> Option<String> {
-    let it = dfo_items::Item::from_value(rec)?;
-    if dfo_economy::market::bound_record(rec) {
-        return None;
-    }
-    let name = crate::itemart::rules().item_long_name(&it, Default::default());
-    items(entity)?.push(rec.clone());
+    let rules = crate::itemart::rules();
+    let lot = Value::Array(vec![rec.clone()]);
+    let it = dfo_economy::trade_modes::unwire_lot(rules, &lot, &dfo_items::law::NoArena, &[])?.into_iter().next()?;
+    let name = rules.item_long_name(&it, Default::default());
+    items(entity)?.push(it.to_value());
     Some(match why {
         Some("bought") => format!("{name} has arrived in your pack."),
         Some("returned") => format!("{name} is back in your pack."),

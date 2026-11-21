@@ -41,19 +41,50 @@ pub struct Good {
     pub wire: String,
 }
 
-/// tradePack.js createMarketGoods goods(): the pack's pieces not kept by the market or a writ, each with its refusal.
-// shortcut: the Stores' materials set is empty (storesForm), the loaded wagon is not checked (packTradeRefusal), and
-// the wire record is the save's own; upgrade with the professions' registry and the wire's clamp.
-pub fn goods_of(items: &[Value], kept: &dyn Fn(&str) -> bool) -> Vec<Good> {
-    let forms = dfo_economy::market::StoresForms::new();
+/// marketLaw.js storesForm's set: every mined, cut and gathered material with a template, as `group:index` or
+/// `*:index` (the foods left out), from the professions' registry (nodeLaw.js material).
+pub fn stores_forms() -> &'static dfo_economy::market::StoresForms {
+    static FORMS: std::sync::OnceLock<dfo_economy::market::StoresForms> = std::sync::OnceLock::new();
+    FORMS.get_or_init(|| {
+        use dfo_trades::professions::materials as m;
+        let herbs = m::PLANT_GROUPS
+            .iter()
+            .flat_map(|(g, _)| m::plant_group_templates(g).iter().map(move |t| format!("{g}:{t}")));
+        m::mined_keys()
+            .into_iter()
+            .map(str::to_string)
+            .chain(herbs)
+            .filter_map(|k| m::material(&k))
+            .filter_map(|s| {
+                let t = s.template_index?;
+                Some(s.group.map_or_else(|| format!("*:{t}"), |g| format!("{g}:{t}")))
+            })
+            .collect()
+    })
+}
+
+/// tradePack.js createMarketGoods goods(): the pack's pieces not kept by the market or a writ (pieceKept), each with
+/// its refusal: goodRefusal's, `shape` where the wire's clamp (pack.wire: wholeLot over validLootList) will not carry
+/// it, else the loaded wagon (packTradeRefusal, WAGON_LOADED_MARKET_WORDS). The wire record is the clamped one.
+pub fn goods_of(items: &[Value], wagon_items: usize, kept: &dyn Fn(&str) -> bool) -> Vec<Good> {
+    use dfo_economy::trade_modes::{wagon_loaded_held, whole_lot, WAGON_LOADED_MARKET_WORDS};
+    let rules = crate::itemart::rules();
+    let pack: Vec<dfo_items::Item> =
+        items.iter().map(|v| dfo_items::Item::from_value(v).unwrap_or_else(|| dfo_items::Item::new("", -1))).collect();
     items
         .iter()
         .enumerate()
         .filter(|(_, it)| it.is_object() && !it["provenance"].as_str().is_some_and(kept))
         .map(|(pick, it)| {
-            let why = dfo_economy::market::good_refusal(&forms, it)
-                .map(|w| dfo_economy::market::good_refusal_words(w).unwrap_or(w).to_string());
-            Good { pick, name: super::trade_rules::names::piece_name(it), why, wire: dfo_net::js::stringify(it) }
+            let lot = whole_lot(rules, &Value::Array(vec![it.clone()]), &dfo_items::law::NoArena);
+            let clamped = lot.as_ref().and_then(|l| l.first());
+            let why = dfo_economy::market::good_refusal(stores_forms(), it).or(clamped.is_none().then_some("shape"));
+            let loaded = why.is_none() && wagon_loaded_held(&pack, pick, wagon_items);
+            let why = why
+                .map(|w| dfo_economy::market::good_refusal_words(w).unwrap_or(w).to_string())
+                .or(loaded.then(|| WAGON_LOADED_MARKET_WORDS.to_string()));
+            let wire = clamped.map_or_else(|| dfo_net::js::stringify(it), |c| dfo_items::js::stringify(&c.to_value()));
+            Good { pick, name: super::trade_rules::names::piece_name(it), why, wire }
         })
         .collect()
 }
