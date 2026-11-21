@@ -1130,6 +1130,43 @@ pub(crate) struct PastBayRow {
     pub port: bool,
 }
 
+// pkg-worldhosts
+/// tamrielCapitals.js capitalSliceOrdinal: the centre slice is 0, the rest count up from 1 in slice order.
+fn capital_slice_ordinal(k: usize, s: usize) -> usize {
+    let cap = &dfo_scene::places::CAPITALS[k];
+    let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
+    if s == centre {
+        0
+    } else {
+        1 + if s < centre { s } else { s - 1 }
+    }
+}
+
+/// pkg-worldhosts: the town grid past the Bay on (px, py) and its map id (the far places' ids: capitalPlaceId,
+/// arenaPlaceId, countryPlaceId), off the same live countryside roll as the living row. None on the Bay or where no
+/// town stands.
+pub(crate) fn far_town_grid(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Option<(TownGrid, u32)> {
+    if in_bay(px, py) {
+        return None;
+    }
+    let bake = places_bake()?;
+    let templates = place_templates(arena2)?;
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let (stand, grid) = place_at_with(bake, templates, blocks, px, py, &country)?;
+    let id = match stand {
+        Stand::Capital { k, s } => {
+            dfo_rulesg::past_bay_rows::capital_place_id(k as f64, capital_slice_ordinal(k, s) as f64)
+        }
+        Stand::Arena { place, .. } => arena_place_id(&bake.arena[place]),
+        Stand::Country { .. } => dfo_scene::places::country_place_id(dfo_scene::places::country_ordinal(px, py)?),
+    };
+    Some((grid, id))
+}
+
 /// The row the living world reads for the town on pixel (px, py) past the Bay (src/scenes/livingWorld/livingIndex.js
 /// townAt over src/world/pastBayRows.js pastBayPlaceRows and tamrielPlacesHost.js countryLocationAt). `trace` names
 /// the province under a place (worldGrid.js theatreAt); none leaves its area and region -1 and a country place
@@ -1170,7 +1207,7 @@ pub(crate) fn living_row_past_the_bay(
         Stand::Capital { k, s } => {
             let cap = &dfo_scene::places::CAPITALS[*k];
             let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
-            let so = if *s == centre { 0 } else { 1 + if *s < centre { *s } else { *s - 1 } };
+            let so = capital_slice_ordinal(*k, *s);
             let (name, province) = capital_name(cap.key).unwrap_or((cap.key, ""));
             // pastBayRows.js: every slice in its capital's province's district.
             let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|q| *q == province).map_or(-1, |i| i as i64);

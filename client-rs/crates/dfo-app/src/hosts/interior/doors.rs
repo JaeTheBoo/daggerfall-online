@@ -68,19 +68,24 @@ impl Doors<'_> {
     }
 }
 
-/// A Bay town's doors in its grid's frame, and its grid's width and height (blocks). Only a building door whose
-/// subrecord has a room, and a dungeon entrance, are kept.
-// shortcut: a block the port makes itself (dfo-scene own.rs) and a town past the Bay give no doors, since neither has
-// a BLOCKS.BSA room load_interior can lay; read their rooms once dfo-scene lays an own block's interior.
+/// A town's doors in its grid's frame, and its grid's width and height (blocks): the Bay's MAPS.BSA row, else past
+/// the Bay the far place's grid and id (`crate::places::far_town_grid`). Only a building door whose subrecord has a
+/// room, and a dungeon entrance, are kept.
+// shortcut: a block the port makes itself (dfo-scene own.rs) gives no doors, since it has no BLOCKS.BSA room
+// load_interior can lay; read its rooms once dfo-scene lays an own block's interior.
 pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize; 2]), String> {
-    let loc = crate::places::bay_row(arena2, place)?.ok_or("no Bay town stands there")?;
-    let grid = dfo_scene::build::bay_town_grid(&loc);
-    let own = dfo_scene::own::own_for(&grid.block_names);
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let (grid, map_id) = match crate::places::bay_row(arena2, place)? {
+        Some(loc) => (dfo_scene::build::bay_town_grid(&loc), loc.map_table_data.map_id as u32),
+        None => {
+            let (px, py) = place.pixel().ok_or("no town stands there")?;
+            crate::places::far_town_grid(arena2, &blocks, px, py).ok_or("no town stands there")?
+        }
+    };
+    let own = dfo_scene::own::own_for(&grid.block_names);
     let arch_bytes = read_arena2(arena2, "ARCH3D.BSA")?;
     let mut doors = Doors { arch: Arch3dFile::new(&arch_bytes).map_err(|e| e.0)?, cache: HashMap::new() };
-    let map_id = loc.map_table_data.map_id as u32;
     let mut out = Vec::new();
     for y in 0..grid.height {
         for x in 0..grid.width {
@@ -390,6 +395,27 @@ mod tests {
         (0..4).for_each(|i| matrix[i * 5] = 1.0);
         matrix[12] = x;
         Door { matrix, centre: [0.0, 1.0, 0.0], normal: [0.0, 0.0, -1.0], size: [0.1, 2.0, 1.0] }
+    }
+
+    /// TAMRIEL-WIDE: a capital's slice and a countryside town past the Bay have doors, each carrying its far id.
+    #[test]
+    fn towns_past_the_bay_have_doors() {
+        let Ok(a) = std::env::var("ARENA2_PATH").map(std::path::PathBuf::from) else { return };
+        if !dfo_scene::places::default_path().exists() {
+            eprintln!("skipped: no places bake (node conformance/run-all.mjs)");
+            return;
+        }
+        for (px, py) in [(3293, 550), (1592, -424)] {
+            assert!(!dfo_terrain::in_bay(px, py));
+            let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
+            let (doors, grid) = town_doors(&a, &place).unwrap();
+            assert!(grid[0] * grid[1] > 0, "({px}, {py}) has a grid");
+            assert!(doors.iter().any(|d| d.kind == DoorType::Building), "({px}, {py}) has a building door");
+            let blocks_bytes = read_arena2(&a, "BLOCKS.BSA").unwrap();
+            let blocks = BlocksFile::new(&blocks_bytes).unwrap();
+            let (_, id) = crate::places::far_town_grid(&a, &blocks, px, py).unwrap();
+            assert!(doors.iter().all(|d| d.map_id == id), "({px}, {py}) doors carry the far id");
+        }
     }
 
     #[test]
