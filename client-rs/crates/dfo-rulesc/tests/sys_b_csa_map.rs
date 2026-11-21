@@ -42,6 +42,9 @@ fn marker(v: &Value) -> m::Marker {
 
 #[test]
 fn csa_map() {
+    // the fixture's made bitmap (no game bytes): each index from its column and row
+    let bitmap: Vec<u8> = (0..320 * 200).map(|i| (((i % 320) * 31 + (i / 320) * 17) % 256) as u8).collect();
+    let color_of = |i: u8| [i, 255 - i, ((u32::from(i) * 7) % 256) as u8];
     common::check("b_csa_map.json", 400, |name, a| match name {
         "mapSheetAt" => {
             let p = a.get(1).and_then(Value::as_array).map(|p| (f(&p[0]), f(&p[1])));
@@ -63,6 +66,36 @@ fn csa_map() {
         "markerLabel" => json!(m::marker_label(p2(&a[0]), a[1].as_str().unwrap(), a[2].as_str().unwrap())),
         "csFloatString" => json!(m::cs_float_string(f(&a[0]))),
         "labels" => json!([m::MAP_MARKER_MODE_LABELS, m::MAP_HELP_LINES]),
+        "travelMapPicture" => {
+            let p = m::travel_map_picture(&bitmap, 320, &color_of, f(&a[0]) as usize, f(&a[1]) as usize);
+            json!([p.width, p.height, p.data])
+        }
+        "tamrielMapPicture" => {
+            let p = m::tamriel_map_picture(&bitmap[..36], 9, 4, &color_of);
+            json!([p.width, p.height, p.data])
+        }
+        "mapOverlayDraws" => {
+            let o = &a[1];
+            let g = |k: &str| f(&o[k]);
+            let ov = m::Overlay {
+                screen_rect: screen(&o["screenRect"]),
+                screen: p2(&o["screen"]),
+                scale: p2(&o["scale"]),
+                mouse: p2(&o["mouse"]),
+                unscaled_time: g("unscaledTime"),
+                showing_position: o["showingPosition"] == true,
+                pixel: p2(&o["pixel"]),
+                markers: o["markers"].as_array().unwrap().iter().map(marker).collect(),
+                marker_mode: g("markerMode") as usize,
+                opacity: g("opacity"),
+                line_thickness: g("lineThickness"),
+                marker_thickness: g("markerThickness"),
+                outline_thickness: g("outlineThickness"),
+                marker_thickness_raw: g("markerThicknessRaw"),
+                click_range: g("clickRange"),
+            };
+            json!(m::map_overlay_draws(&ov, &fit(&a[0])))
+        }
         _ => panic!("unknown case {name}"),
     });
 }

@@ -1,12 +1,12 @@
 //! The harbour's host (src/scenes/harbourHost.js): the port towns near the player's map pixel (an isle's past the
 //! Veil, an Arena port's past the Bay, the Bay's own ports round it), read again only when the pixel changes, and the
-//! harbour book over them. The harbours' shapes and the book are not ported: the host keeps the towns near.
-
-pub const SCREEN: &str = "harbour";
+//! harbour book over them. The client asks the towns each frame outdoors (client.rs). The book (dfo-rulesh
+//! `harbour_book`) and each harbour's keep (dfo-rulesn `capital_keep::harbour_keep`) are ported but not stood here:
+//! their readers, the quays and the naval host's sea fight, do not stand in the app yet.
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("harbour", "src/systems/naval/harbourBook.js:createHarbourBook, harbourOf, HARBOUR_TOWN_ORDER (the harbours)"),
-    ("harbour", "src/systems/naval/harbourKeep.js:harbourKeep (a harbour's keep)"),
+    ("harbour", "src/systems/naval/harbourBook.js:createHarbourBook, harbourOf (stood when the quays stand)"),
+    ("harbour", "src/systems/naval/harbourKeep.js:harbourKeep (stood with the book)"),
 ];
 
 /// A port town near: its port id, its map pixel and its name.

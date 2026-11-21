@@ -13,8 +13,7 @@ use super::feed::{GatherRows, Node};
 use super::gather::{Act, Plan, Started};
 use super::haul::rules;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("herb", "src/systems/firmamentLive.js:firmActMult (the Firmament's widening: the act takes 1, no tree read)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// The plant's name (`templateByIndex(herb).name`).
 fn herb_name(n: &Node) -> String {
@@ -120,7 +119,7 @@ pub fn start(n: &Node, p: &Plan, rows: &dyn GatherRows, by_use: bool) -> Result<
         master: rows.rank("herbalism") >= PROF_RANK_MAX,
         gentle: rows.gentle(),
         wet: herbs_wet(&rows.weather()),
-        sky: 1.0,
+        sky: rows.act_mult("herbalism"),
     });
     let label = if food {
         "click the glint".into()

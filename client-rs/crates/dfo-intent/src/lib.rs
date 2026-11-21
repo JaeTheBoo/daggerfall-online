@@ -250,6 +250,9 @@ pub struct Item {
     /// A ware's price as the trader states it (the server prices; the window only shows it).
     #[serde(default)]
     pub price: Option<i64>,
+    /// useMagicItemWindow.js usableMagicItems: an enchanted piece with a CastWhenUsed power, or a potion.
+    #[serde(default)]
+    pub usable: bool,
     /// src/systems/loot/lootRarity.js `rarityOf`'s tier id ("common" .. "gilded"); empty when the world has not said.
     #[serde(default)]
     pub rarity: String,
@@ -363,6 +366,9 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The days a court sentenced the player to, while the prison door stands (prisonScreen.js `daysInPrison`).
+    #[serde(default)]
+    pub prison_days: Option<i64>,
     /// The rows the client itself read for the door's window (a Hall of Records' page); the prompt's rows otherwise.
     #[serde(default)]
     pub door_rows: Vec<String>,
@@ -431,6 +437,14 @@ pub struct Prompt {
     pub id: u32,
     pub rows: Vec<String>,
     pub yes_no: bool,
+    /// A list to pick one from (ServiceFlowWindow's `picker`), answered as `Ui { screen: "prompt", verb: "pick",
+    /// args: [id, index] }`; empty for none.
+    #[serde(default)]
+    pub pick: Vec<String>,
+    /// A digits field's label and its first value (the `field` box), answered as `Ui { screen: "prompt", verb:
+    /// "input", args: [id, text] }`.
+    #[serde(default)]
+    pub field: Option<(String, String)>,
 }
 
 /// Which shop popup is open.
@@ -496,6 +510,9 @@ pub struct GuildWare {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Guild {
     pub name: String,
+    /// The guild's tag (the view's `tag`), as heraldry lookups key a guild.
+    #[serde(default)]
+    pub tag: String,
     /// The approved logo's id (the view's `logo`), its picture served at `/v1/guilds/logo/:id`.
     #[serde(default)]
     pub logo: Option<String>,
@@ -548,6 +565,9 @@ pub struct VendorPiece {
     pub name: String,
     pub price: i64,
     pub at: f64,
+    /// The market's listing id (a piece on a trader's), for its Take back; empty for a sale or a hit.
+    #[serde(default)]
+    pub id: String,
 }
 
 /// One of the player's traders.
@@ -876,7 +896,7 @@ mod tests {
             shop: Some(Shop { kind: ShopKind::Merchant { service: "Sell".into() }, portal: None, wardrobe: None }),
             trade: Some(Trade { mode: TradeKind::Repair, cost: 40, ..Trade::default() }),
             level_up: Some(LevelUp { pool: 3, ..LevelUp::default() }),
-            prompt: Some(Prompt { id: 9, rows: vec!["Join?".into()], yes_no: true }),
+            prompt: Some(Prompt { id: 9, rows: vec!["Join?".into()], yes_no: true, ..Prompt::default() }),
             ..Player::default()
         };
         let back: Player = serde_json::from_str(&serde_json::to_string(&player).unwrap()).unwrap();

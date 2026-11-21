@@ -47,7 +47,21 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // pkg-dungeon-windows: the Arena window's board from the save (arenaGate.js board), on the team page its doors name
     let gm = rows.own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
     let page = feed.arena.as_ref().map_or("team", |d| dfo_ui_panes::arena::PAGES[d.page]);
-    feed.arena = Some(Box::new(super::arena::door_of(e, gm, world.sky_clock().0 / 1000.0, page)));
+    // arenaOnline.js model(): the hall and the board wanted while the window stands open
+    let wall = world.wall_ms();
+    if world.acct.shown_panel() == Some(super::PanelId::Arena.name()) {
+        world.arena.want(wall);
+    }
+    let online = Some(world.arena.model(false, wall, world.sky_clock().0 / 1000.0));
+    // arenaOnline.js climb(): the account's, once its board is in, and whether a ladder bout is left
+    let climb = world.arena.board.as_ref().map(|b| {
+        use dfo_arena::arena::ladder::{arena_ladder_restore, next_ladder_bout};
+        next_ladder_bout(&arena_ladder_restore(b.pointer("/me/ladder").unwrap_or(&Value::Null))).is_some()
+    });
+    let gate = super::arena_gate::GateIn { at_gate: feed.at_arena_gate, health_share: 0.0, climb };
+    let mut door = super::arena::door_of(e, gm, world.sky_clock().0 / 1000.0, page, online, gate);
+    door.answer = world.arena.answer().clone();
+    feed.arena = Some(Box::new(door));
     let scry = scry_rows(world);
     let at = scry.as_ref().map(|(rows, at)| (&rows[..], *at));
     // the places scried this session stand in the save's discovery store until the realm keeps them

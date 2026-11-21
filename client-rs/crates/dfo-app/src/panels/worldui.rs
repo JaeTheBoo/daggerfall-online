@@ -309,7 +309,8 @@ impl Panel for Yard {
             e => page_hit(&mut self.0.page, &built.view, e).and_then(|hit| self.0.press(s, &built, hit)),
         };
         match r {
-            Some(YardRequest::Tab(_)) => Out::None,
+            // the tab shown goes up: the harbourmaster's has the sea's boards read (seaSeasonHost.js office)
+            Some(t @ YardRequest::Tab(_)) => Out::Send(req(PanelId::Yard, &t)),
             Some(YardRequest::Exit(_)) => Out::SendClose(req(PanelId::Yard, r.as_ref().expect("an exit"))),
             r => send_or_close(PanelId::Yard, r, |_| false),
         }

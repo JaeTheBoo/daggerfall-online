@@ -113,7 +113,12 @@ pub struct Isle {
     pub peak: f64,
     pub fall: f64,
     pub climate: i32,
+    /// A wild isle's good, an index into `ETHER_GOODS` (makeIsle's `good`: one more draw after the climate).
+    pub good: Option<usize>,
 }
+
+/// ethericSea.js `ETHER_GOODS`: the goods a wild isle may bear.
+pub const ETHER_GOODS: [&str; 3] = ["etheramber", "starglass", "voidsilk"];
 
 fn lerp(a: f64, b: f64, t: f64) -> f64 {
     a + (b - a) * t
@@ -170,8 +175,9 @@ pub fn isle_of_cell(cx: i32, cy: i32) -> Option<Isle> {
     };
     let climate =
         if haven { climates::SUBTROPICAL } else { cl[(r.next() * cl.len() as f64).floor() as usize % cl.len()] };
+    let good = (kind == Kind::Wild).then(|| (r.next() * ETHER_GOODS.len() as f64).floor() as usize % ETHER_GOODS.len());
     let (lx, ly) = if kind == Kind::Port { (px as f64 - 0.5, py as f64 - 0.5) } else { (px as f64, py as f64) };
-    Some(Isle { kind, px, py, lx, ly, r: radius, peak, fall, climate })
+    Some(Isle { kind, px, py, lx, ly, r: radius, peak, fall, climate, good })
 }
 
 /// isleAt: the isle of a pixel's cell.
@@ -180,6 +186,24 @@ pub fn isle_at(x: i32, y: i32) -> Option<Isle> {
         return None;
     }
     isle_of_cell((x - X0).div_euclid(CELL_PX), (y - Y0).div_euclid(CELL_PX))
+}
+
+/// islesNear: the isles whose centres lie within `reach` pixels (Chebyshev) of a pixel, with their cells, nearest
+/// first.
+pub fn isles_near(x: f64, y: f64, reach: f64) -> Vec<((i32, i32), Isle)> {
+    let cell = |v: f64, o: i32| ((v - f64::from(o)) / f64::from(CELL_PX)).floor() as i32;
+    let mut out = Vec::new();
+    for cy in cell(y - reach, Y0)..=cell(y + reach, Y0) {
+        for cx in cell(x - reach, X0)..=cell(x + reach, X0) {
+            let Some(i) = isle_of_cell(cx, cy) else { continue };
+            if (f64::from(i.px) - x).abs().max((f64::from(i.py) - y).abs()) <= reach {
+                out.push(((cx, cy), i));
+            }
+        }
+    }
+    let d = |i: &Isle| hypot(&[f64::from(i.px) - x, f64::from(i.py) - y]);
+    out.sort_by(|a, b| d(&a.1).total_cmp(&d(&b.1)));
+    out
 }
 
 fn lattice(x: i32, y: i32, salt: i32) -> f64 {
@@ -266,6 +290,45 @@ impl HeightSource for EtherWoods<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_isles_near_a_pixel_and_their_goods_are_the_seas() {
+        // ethericSea.js islesNear over these pixels: the count, the nearest keys and kinds, the first wild isles' goods
+        let key = |c: (i32, i32)| format!("{},{}", c.0, c.1);
+        let good = |i: &Isle| i.good.map(|g| ETHER_GOODS[g]);
+        for (x, y, r, n, first, wild) in [
+            (
+                8068.0,
+                -5185.0,
+                40.0,
+                20,
+                ["800,249", "800,248", "799,250", "799,251"],
+                [("798,252", "starglass"), ("796,249", "starglass"), ("799,253", "etheramber")],
+            ),
+            (
+                3000.0,
+                -5000.0,
+                30.0,
+                13,
+                ["293,268", "294,268", "295,268", "294,266"],
+                [("294,266", "voidsilk"), ("292,269", "starglass"), ("291,267", "starglass")],
+            ),
+        ] {
+            let l = isles_near(x, y, r);
+            assert_eq!(l.len(), n, "{x},{y}");
+            assert_eq!(l.iter().take(4).map(|(c, _)| key(*c)).collect::<Vec<_>>(), first, "{x},{y}");
+            let w: Vec<_> = l
+                .iter()
+                .filter(|(_, i)| i.kind == Kind::Wild)
+                .take(3)
+                .map(|(c, i)| (key(*c), good(i).unwrap()))
+                .collect();
+            assert_eq!(w, wild.map(|(k, g)| (k.to_string(), g)), "{x},{y}");
+            assert!(l.iter().all(|(_, i)| i.good.is_some() == (i.kind == Kind::Wild)));
+        }
+        let one = isles_near(7140.0, -7304.0, 3.0);
+        assert_eq!((one.len(), good(&one[0].1)), (1, Some("voidsilk")));
+    }
 
     #[test]
     fn veilhaven_stands_in_its_cell() {

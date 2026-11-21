@@ -1,13 +1,15 @@
 //! The position reading's map (src/scenes/csaMapHost.js): the Come Sail Away runtime's map overlay, a list of quads
 //! (the Bay's travel map, the painting of Tamriel, the line) and shadowed text, read into draws. The pictures and the
-//! drawing are the renderer's; the runtime's overlay is not ported.
+//! drawing are the renderer's. The pictures and the draw list are dfo-rulesc's (`come_sail_away::map`
+//! `travel_map_picture`, `tamriel_map_picture`, `map_overlay_draws`); the runtime that holds the reading up (its boat,
+//! its markers) does not stand in the app, so nothing asks for the map yet.
 
 use serde_json::Value;
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("csaMap", "src/systems/comeSailAway/comeSailAwayMap.js:travelMapPicture, tamrielMapPicture (the pictures)"),
-    ("csaMap", "src/systems/comeSailAway/comeSailAway.js:mapOverlay (the overlay's draw list)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[(
+    "csaMap",
+    "src/systems/comeSailAway/comeSailAway.js:mapOverlay, StartShowBoatPosition (the runtime's reading and markers)",
+)];
 
 /// One draw of the overlay. Colours are [r, g, b, a].
 #[derive(Clone, Debug, PartialEq)]

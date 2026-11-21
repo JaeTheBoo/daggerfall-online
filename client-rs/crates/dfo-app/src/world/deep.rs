@@ -183,7 +183,9 @@ impl Deep {
             });
             let gpu = self.pass.create(&self.gpu, floor.as_ref(), surface.as_ref());
             let climate = b.biome_climate_index;
-            // shortcut: the floor wears its summer ground (no season reaches the frame), never the snow's archive.
+            // world.js: on the snow lane (Dynamic Snow, on by default) the floor wears its summer set as the ground
+            // does. shortcut: the classic lane's winter floor waits on a season for the ground (dfo-scene builds
+            // every ground on Season::Summer); upgrade the two together.
             let ground = world_climate_settings(climate).ground_archive;
             let texture = seafloor_texture(climate, ground, false);
             let has = self.texture(texture).is_some();

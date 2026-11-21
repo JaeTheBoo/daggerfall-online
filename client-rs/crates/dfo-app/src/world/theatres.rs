@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
 
-use dfo_events::gate::site::{world_pixel_of_key, TheatreGateScanner, TheatrePlace, TheatreWorld};
+use dfo_events::gate::site::{world_pixel_of_key, TheatreGateScan, TheatreGateScanner, TheatrePlace, TheatreWorld};
 use dfo_scene::places::PlacesBake;
 use dfo_trades::pass::world::TheatreScan;
 use serde_json::json;
@@ -91,10 +91,12 @@ impl dfo_rulesg::biomes::BiomeLand for TraceLand<'_> {
     }
 }
 
-/// Every province lane's scan over `places` on `trace`.
-pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+/// The fence and Red Mountain the gates keep off: the bake's, else both stood on the live trace.
+fn frames(
+    trace: &TamrielTrace,
+) -> (Option<dfo_rulesj::ghostfence::GhostfenceFrame>, Option<dfo_rulesj::red_mountain::RedMountainFrame>) {
     // the bake's fence and its Red Mountain; else both stood on the live trace's provinces
-    let (fence, mountain) = match crate::hosts::exterior2::ghostfence::fence_of_bake() {
+    match crate::hosts::exterior2::ghostfence::fence_of_bake() {
         Some(f) => {
             use dfo_rulesg::biomes::{AuthoredLand, Fit};
             let c = dfo_terrain::continent::Continent::load_default().ok();
@@ -105,7 +107,12 @@ pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec
             let rm = dfo_rulesj::red_mountain::RedMountainFrame::stand(&TraceLand(trace));
             (rm.as_ref().map(dfo_rulesj::ghostfence::GhostfenceFrame::new), rm)
         }
-    };
+    }
+}
+
+/// Every province lane's gate scan over `places` on `trace` (eventTheatres.js's warm scans).
+pub fn gate_scans(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreGateScan> {
+    let (fence, mountain) = frames(trace);
     let at: HashSet<(i64, i64)> = places.iter().map(|p| (p.1, p.2)).collect();
     dfo_ruleso::event_theatres::province_event_lanes()
         .filter_map(|t| {
@@ -121,27 +128,39 @@ pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec
                 })
                 .collect();
             let w = World { trace, fence: fence.as_ref(), mountain: mountain.as_ref(), theatre: t, places: &at };
-            let g = TheatreGateScanner::new(t).step(&towns, &w, None)?.clone();
-            Some(TheatreScan {
-                theatre: t,
-                by_area: g.by_area.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|k| k as i64).collect())).collect(),
-                towns: g
-                    .towns
-                    .iter()
-                    .map(|t| json!({ "name": t.name, "px": t.px, "py": t.py, "region": t.region, "area": t.area }))
-                    .collect(),
-                town_of: g.town_of.into_iter().collect(),
-            })
+            TheatreGateScanner::new(t).step(&towns, &w, None).cloned()
         })
         .collect()
+}
+
+/// A gate scan as the passes read it.
+fn pass_scan(g: &TheatreGateScan) -> TheatreScan {
+    TheatreScan {
+        theatre: g.theatre,
+        by_area: g.by_area.iter().map(|(a, ks)| (*a, ks.iter().map(|&k| k as i64).collect())).collect(),
+        towns: g
+            .towns
+            .iter()
+            .map(|t| json!({ "name": t.name, "px": t.px, "py": t.py, "region": t.region, "area": t.area }))
+            .collect(),
+        town_of: g.town_of.iter().map(|(&k, &t)| (k, t)).collect(),
+    }
+}
+
+/// Every province lane's scan over `places` on `trace`.
+#[allow(dead_code)]
+pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+    gate_scans(trace, places).iter().map(pass_scan).collect()
 }
 
 /// The theatres' scans, loaded once off the frame's thread.
 #[derive(Default)]
 pub struct Theatres {
-    rx: Option<Receiver<Result<Vec<TheatreScan>, String>>>,
+    rx: Option<Receiver<Result<Vec<TheatreGateScan>, String>>>,
     asked: bool,
     pub scans: Vec<TheatreScan>,
+    /// The gate scans the passes' scans were cut from (the Starfall's province stars read them, world/theatre_stars.rs).
+    pub gates: Vec<TheatreGateScan>,
 }
 
 impl Theatres {
@@ -155,7 +174,7 @@ impl Theatres {
                 let mut bake = PlacesBake::load_default()?;
                 bake.capitals = super::tamriel_places::capital_pins(&t, &bake);
                 let stood = super::tamriel_places::arena_places(&t, &bake);
-                Ok(scan_all(&t, &places_of(&bake, &stood)))
+                Ok(gate_scans(&t, &places_of(&bake, &stood)))
             });
             let _ = tx.send(got);
         });
@@ -167,7 +186,10 @@ impl Theatres {
         let Some(got) = self.rx.as_ref().and_then(|rx| rx.try_recv().ok()) else { return };
         self.rx = None;
         match got {
-            Ok(s) => self.scans = s,
+            Ok(g) => {
+                self.scans = g.iter().map(pass_scan).collect();
+                self.gates = g;
+            }
             Err(e) => eprintln!("dfo-app: the theatres past the Bay were not scanned ({e})"),
         }
     }
@@ -219,5 +241,21 @@ mod tests {
         assert_eq!(g.by_area, vec![(70, vec![k])]);
         assert_eq!(g.town_of.get(&k), Some(&0));
         assert!(Theatres::default().ground_in(0.0, 0.0, 8.0).is_none());
+    }
+
+    /// On the live trace the fence and the mountain stand, and a pixel on the fence's line is blocked.
+    #[test]
+    fn the_live_frames_block_the_fence_line() {
+        let Some(a) = dfo_assets::arena2_path() else { return eprintln!("skipped: no ARENA2") };
+        let Ok(trace) = TamrielTrace::load(&a) else { return eprintln!("skipped: no trace") };
+        let rm = dfo_rulesj::red_mountain::RedMountainFrame::stand(&TraceLand(&trace)).expect("Red Mountain stands");
+        let fence = dfo_rulesj::ghostfence::GhostfenceFrame::new(&rm);
+        let places = HashSet::new();
+        let w = World { trace: &trace, fence: Some(&fence), mountain: Some(&rm), theatre: 0, places: &places };
+        let &(x, y) = fence.band.iter().next().expect("a line");
+        assert!(!dfo_terrain::in_bay(x as i32, y as i32), "the fence stands past the Bay");
+        assert!(w.blocked(x, y));
+        let (fx, fy) = frames(&trace);
+        assert!(fx.is_some() && fy.is_some());
     }
 }

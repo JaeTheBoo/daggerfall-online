@@ -25,7 +25,6 @@ pub mod enchant;
 pub mod ether;
 pub mod event_board;
 pub mod feed;
-#[allow(dead_code)]
 pub mod fleet;
 pub mod foe_traits;
 pub mod harbour;
@@ -155,7 +154,6 @@ pub struct WindowHosts {
     pub door_token: door_token::DoorToken,
     pub town_panel: town_panel::TownPanelHost,
     pub event_board: event_board::EventBoardHost,
-    #[allow(dead_code)]
     pub fleet: fleet::FleetHost,
     pub craft_writ: craft_writ::CraftWritHost,
     pub portal_book: portal_book::PortalBookHost,
@@ -230,6 +228,9 @@ pub struct WindowHosts {
     // pkg-winrows-popup
     /// A map pick held for the travel popup (travelPopUp.js).
     pub trip: Option<trip_popup::Trip>,
+    /// The shipmaster's counter where the player stands in a port town online (shipyardHost.js), for the
+    /// Shipyard window's feed and its presses.
+    pub yard: Option<crate::hosts::combat::sea::YardHere>,
 }
 
 // pkg-winrows-drive
@@ -273,6 +274,7 @@ impl WindowHosts {
         out.take(self.roll.frame(rows));
         out.take(self.realm_home.line(rows.sign_in_line()));
         out.take(self.portal_stone.frame(rows));
+        self.yard = Self::yard_here(f, rows);
         for a in rows.answers() {
             out.take(self.answer(&a));
         }
@@ -315,6 +317,14 @@ impl WindowHosts {
         &self.last
     }
 
+    /// The port town on the player's pixel online, as the shipmaster's counter there (None indoors or off a port).
+    fn yard_here(f: &WinFrame, rows: &dyn WindowRows) -> Option<crate::hosts::combat::sea::YardHere> {
+        let save = rows.save()?;
+        let (x, y) = f.view.place.as_ref().and_then(dfo_intent::Place::pixel)?;
+        let town = rows.port_towns(x, y).into_iter().find(|t| (t.x, t.y) == (x, y))?;
+        Some(crate::hosts::combat::sea::YardHere::online(&town.name.unwrap_or_default(), f.player, save))
+    }
+
     /// A box's or a window's press, by its screen and verb (a window's press is its request's name, panels::req;
     /// a host's own request to the world never matches one, so none is pressed twice).
     fn press(&mut self, a: &UiAsk, f: &WinFrame, rows: &dyn WindowRows) -> WinOut {
@@ -341,6 +351,36 @@ impl WindowHosts {
                 WinOut { says: mentor::MentorHost::said(&w), ..Default::default() }
             }
             (captain::SCREEN, "openStars") => self.captain.open_stars(),
+            (fleet::SCREEN, "open") => self.fleet.open(),
+            // shipyardHost.js: the shipmaster's window where a port's yard stands, and its presses
+            ("shipyard", "open") if self.yard.is_some() => {
+                WinOut { opens: vec![PanelId::Shipyard], ..Default::default() }
+            }
+            ("shipyard", "open") => said(dfo_tail::yards::shipyard::SHIPYARD_NOT_PORT.into()),
+            ("shipyard", v) => match &self.yard {
+                Some(y) => {
+                    let (says, intents) = y.press(v, &a.args);
+                    WinOut { says, intents, ..Default::default() }
+                }
+                None => said(dfo_tail::yards::shipyard::SHIPYARD_NOT_PORT.into()),
+            },
+            // fleetPage.js's presses through fleetHost.js `act`: her refusal said, else the act asked of the world
+            (fleet::SCREEN, v) => match fleet::verb_of(v, &a.args) {
+                Some((uid, verb, arg)) => match rows.save().and_then(|e| fleet::Ctx::of_save(e, &uid)) {
+                    Some(mut c) => {
+                        c.inside = matches!(f.view.place, Some(dfo_intent::Place::Interior { .. }));
+                        c.at_port = f
+                            .view
+                            .place
+                            .as_ref()
+                            .and_then(dfo_intent::Place::pixel)
+                            .is_some_and(|(x, y)| rows.port_towns(x, y).iter().any(|t| (t.x, t.y) == (x, y)));
+                        self.fleet.act(&uid, verb, &arg, &c)
+                    }
+                    None => said("No such ship of yours.".into()),
+                },
+                None => WinOut::default(),
+            },
             (potion::SCREEN, "Mix") => {
                 let gold = f.player.map_or(0.0, |p| p.gold as f64);
                 // pkg-winrows-drive: potions.js mixCauldron through potion::mixed_of when the window handed none
@@ -396,10 +436,6 @@ impl WindowHosts {
                     Err(_) => arg(0).to_string(),
                 };
                 self.starts.choose(&key)
-            }
-            (harbour::SCREEN, "Near") => {
-                self.harbour.near((num(0) as i32, num(1) as i32), &|x, y| rows.port_towns(x, y));
-                WinOut::default()
             }
             // pkg-winrows-reach2: the window's `deps.onAnswer` (src/scenes/lockpickHost.js `answer`); the world spends
             // the pick and keeps the pack, so no local list is spent here
@@ -613,6 +649,8 @@ impl WindowHosts {
         // pkg-winrows-econroute: the book's account and relay clock
         self.town_econ.page().me = rows.econ_me();
         self.town_econ.page().relay_now_s = rows.econ_relay_now_s();
+        // pkg-winrows-econday: the book's clock is the wall's (townEconBook.js nowMs)
+        self.town_econ.page().wall_ms = f.wall_ms;
         out.take(self.town_econ.claim_frame(rows.online(), f.now_ms));
         // mentorHost.js frame: refreshPupil over the near partners' levels, at my level.
         if let Some(p) = f.player {
@@ -753,10 +791,56 @@ mod tests {
         let want = json!({ "dmg": 0, "kind": "spell", "sp": "ash", "cs": 1 }).to_string();
         assert_eq!(hit.intents, vec![ask(corpse::SCREEN, "hit", &["dun:1|2", &want])]);
         assert!(press(&mut h, &NoRows, corpse::SCREEN, "Spell", &["dun:1", "3", "3", "{}"]).intents.is_empty());
-        press(&mut h, &Rows(Vec::new()), harbour::SCREEN, "Near", &["4", "5"]);
-        assert_eq!(h.harbour.near((4, 5), &|_, _| Vec::new())[0].id, "4:5", "read once, kept");
         assert!(press(&mut h, &NoRows, craft_writ::SCREEN, "Deliver", &["w1"]).says.is_empty(), "no writ held");
         assert!(press(&mut h, &NoRows, lockpick::SCREEN, "Leave", &[]).intents.is_empty(), "no lock picked");
+    }
+
+    struct Port(serde_json::Value);
+    impl WindowRows for Port {
+        fn save(&self) -> Option<&serde_json::Value> {
+            Some(&self.0)
+        }
+        fn port_towns(&self, x: i32, y: i32) -> Vec<harbour::PortTown> {
+            vec![harbour::PortTown { id: "p".into(), x, y, name: Some("Wayrest".into()) }]
+        }
+    }
+
+    #[test]
+    fn the_fleet_and_the_shipmasters_presses_reach_their_hosts() {
+        let mut h = WindowHosts::new();
+        let save = json!({ "modData": { "Fleet": { "ships": [{ "uid": 7, "hull": 2, "title": true }] } } });
+        let view = WorldView {
+            place: Some(dfo_intent::Place::Exterior {
+                px: 100,
+                py: 200,
+                region: String::new(),
+                location: String::new(),
+            }),
+            ..WorldView::default()
+        };
+        let player = Player { gold: 50, ..Player::default() };
+        let f = WinFrame { now_ms: 0.0, wall_ms: 0.0, view: &view, player: Some(&player), covered: false };
+        let mut go = |screen: &str, verb: &str, args: &[&str]| {
+            h.step(&f, &Port(save.clone()), &[ask(screen, verb, args)]).clone()
+        };
+        // the Fleet page: her refusal in the JS's words, a ship not in the ledger refused, the page's door
+        assert_eq!(go("fleet", "Act", &["uid=7", "verb=summon"]).says, vec!["Come Sail Away is not running."]);
+        assert_eq!(go("fleet", "Rename", &["uid=9", "name=Gull"]).says, vec!["No such ship of yours."]);
+        assert_eq!(
+            go("fleet", "Rename", &["uid=7", "name=Gull"]).intents,
+            vec![ask("fleet", "rename", &["7", "Gull"])]
+        );
+        assert_eq!(go("fleet", "open", &[]).opens, vec![PanelId::Fleet]);
+        // the shipmaster's window at the port the player stands in
+        assert_eq!(go("shipyard", "open", &[]).opens, vec![PanelId::Shipyard]);
+        let buy = go("shipyard", "Buy", &["1"]);
+        assert_eq!(buy.says, vec![dfo_tail::yards::shipyard::SHIPYARD_NO_SAIL.to_string()]);
+        assert_eq!(go("shipyard", "Summon", &["7"]).intents, vec![ask("fleet", "Act", &["uid=7", "verb=summon"])]);
+        let sell = go("shipyard", "Sell", &["7"]);
+        assert_eq!(sell.intents.len() + sell.says.len(), 1, "{sell:?}");
+        // off a port: the shipmaster deals at his own yard
+        let mut off = WindowHosts::new();
+        assert_eq!(press(&mut off, &NoRows, "shipyard", "open", &[]).says.len(), 1);
     }
 
     #[test]

@@ -20,6 +20,7 @@ pub mod own_targets;
 // shortcut: the pool stands no foe in play yet; the dungeon's spawn hands it its own foes next.
 pub mod own_foes;
 pub mod own_loot;
+pub mod own_scale;
 pub mod pump;
 pub mod swing;
 pub mod told;
@@ -80,7 +81,8 @@ pub enum Play {
     /// A held foe's blow at another (or at the server's own foe).
     Maul(maul::Played),
     /// A foe's blow at this player the server rolled: its damage.
-    Harm(f64),
+    /// A held foe's blow at me, by the foe's number on the server.
+    Harm(f64, Option<u64>),
 }
 
 /// What the game server's rows hand the client this frame.
@@ -112,13 +114,10 @@ pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
         .replace("{skill}", skill)
 }
 
-/// The pools after the server's `harm` rows took `harm` off this player's health (gsFoesHost.js servedRoll's
-/// damage through the dungeon's own door, which floors the health at none).
-// shortcut: foeDamageScaled's scale is 1 (the held foes' damageScale is not carried on the harm row); carry it when
-// the led foe record does.
+/// The pools after the server's `harm` rows took `harm` (already scaled by the foe, [`GsDisplay::played`]) off this
+/// player's health (the dungeon's own door floors the health at none).
 pub fn harmed(v: dfo_net::gs_hosts::vitals::Vitals, harm: f64) -> dfo_net::gs_hosts::vitals::Vitals {
-    let dmg = dfo_combat::damage::stock::foe_damage_scaled(false, None, harm);
-    dfo_net::gs_hosts::vitals::Vitals { health: (v.health - dmg).max(0.0), ..v }
+    dfo_net::gs_hosts::vitals::Vitals { health: (v.health - harm).max(0.0), ..v }
 }
 
 /// The game server's display hosts of one page.
@@ -271,7 +270,10 @@ impl GsDisplay {
                 }
             }
             HostEvent::Led(LedEvent::Harm { frame, .. }) | HostEvent::Foes(FoesEvent::Harm(frame)) => {
-                out.plays.push(Play::Harm(frame.get("dmg").and_then(Value::as_f64).unwrap_or(0.0)));
+                out.plays.push(Play::Harm(
+                    frame.get("dmg").and_then(Value::as_f64).unwrap_or(0.0),
+                    frame.get("i").and_then(Value::as_u64),
+                ));
             }
             HostEvent::Foes(FoesEvent::Apply(data)) => {
                 d.layout.apply(data, now); // hosts3-gaps6
@@ -318,9 +320,8 @@ impl GsDisplay {
     ///   landing none; a swing that did no damage plays the hand's zero-damage sound (`zeroDamageHitSound`);
     /// - a held foe's blow at another rings its hit at the struck foe's feet, or its miss (`enemyMissSound`) at the
     ///   swinger's chest. Foe positions are `pool`'s, by the led key the verdict names.
-    // shortcut: no kind's `parrySounds` table is in the app, so a zero-damage blow takes the swing's own sound, and a
-    // held foe's weapon is unknown (its miss is a fist's); read ENEMY_BASICS once a crate carries it.
-    pub fn played(&mut self, pool: &FoePool) -> (Vec<Cue>, f64) {
+    // shortcut: a held foe's weapon is not on the wire, so its miss is a fist's (gsMaulHost.js chooseEnemyWeapon).
+    pub fn played(&mut self, pool: &FoePool, scale: &dyn Fn(u64) -> Option<f64>) -> (Vec<Cue>, f64) {
         use dfo_audio::clips::{swing_sound_for, Swinger};
         use dfo_audio::cues::Opts3d;
         let (mut cues, mut harm) = (Vec::new(), 0.0);
@@ -342,11 +343,12 @@ impl GsDisplay {
                     let template = b.blade.as_ref().and_then(|v| v.get("templateIndex")).and_then(Value::as_u64);
                     let swinger =
                         template.map_or(Swinger::Fist, |t| Swinger::Weapon { template: t as u32, custom: None });
+                    let parry = b.mobile.and_then(dfo_mobiles::basics::basics).and_then(|r| r.parry_sounds);
                     let snd = dfo_rulesm::served_swings::zero_damage_hit_sound(
                         b.blade.is_some(),
                         swing_sound_for(swinger),
                         false,
-                        false,
+                        parry.unwrap_or(false),
                         roll,
                     );
                     if let Some((clip, w)) = snd {
@@ -363,7 +365,10 @@ impl GsDisplay {
                         cues.push(at(hit_sound_for(false, roll), feet(m.struck), ENEMY_HIT_VOLUME));
                     }
                 }
-                Play::Harm(d) => harm += d,
+                // gsFoesHost.js servedRoll: foeDamageScaled by the page's copy of the foe that struck
+                Play::Harm(d, i) => {
+                    harm += dfo_combat::damage::stock::foe_damage_scaled(false, i.and_then(scale), *d);
+                }
                 _ => {}
             }
         }
@@ -406,9 +411,14 @@ impl GsDisplay {
             .collect();
         let mut n = 0;
         for r in self.served.swing(&reached, true, now).into_iter().filter(|r| r.served) {
-            let feet = pool.get(r.foe).map(|f| f.feet);
-            let hand =
-                blow::SwingHand { way: way.map(str::to_owned), blade: blade.cloned(), feet, ..Default::default() };
+            let (feet, mobile) = (pool.get(r.foe).map(|f| f.feet), pool.get(r.foe).map(|f| f.mobile));
+            let hand = blow::SwingHand {
+                way: way.map(str::to_owned),
+                blade: blade.cloned(),
+                feet,
+                mobile,
+                ..Default::default()
+            };
             let went = match (r.led, layout(r.foe)) {
                 (true, _) => self.swings.struck(&mut self.blows, r.foe, now, hand.clone()),
                 (false, Some(i)) => self.swings.struck_layout(&mut self.blows, i, now, hand.clone()),
@@ -559,7 +569,7 @@ mod tests {
         let out = g.step(0.0, &told, None, &mut d, &mut FoePool::default());
         assert_eq!(out.lines, vec!["Rat is pacified by your Etiquette skill.".to_string(), "No.".into()]);
         assert!(out.died);
-        assert_eq!(out.plays, vec![Play::Harm(4.0)]);
+        assert_eq!(out.plays, vec![Play::Harm(4.0, Some(1))]);
         assert_eq!(out.words.len(), 1);
     }
 
@@ -574,12 +584,14 @@ mod tests {
                 dose_spent: false,
                 blade: None,
                 feet: None,
+                mobile: None,
             })
         };
         let mut g = GsDisplay::default();
-        g.last.plays = vec![blow(7.0, false), blow(0.0, false), blow(5.0, true), Play::Harm(3.0), Play::Harm(2.5)];
-        let (cues, harm) = g.played(&FoePool::default());
-        assert_eq!(harm, 5.5);
+        g.last.plays =
+            vec![blow(7.0, false), blow(0.0, false), blow(5.0, true), Play::Harm(3.0, None), Play::Harm(2.5, Some(9))];
+        let (cues, harm) = g.played(&FoePool::default(), &|i| (i == 9).then_some(2.0));
+        assert_eq!(harm, 8.0, "the second foe strikes twice as hard: round(2.5 * 2)");
         assert_eq!(cues.len(), 2, "a hit, and the bare miss's swing: {cues:?}");
         let Cue::OneShot { clip: Clip::Index(c), volume, .. } = &cues[0] else { panic!("{cues:?}") };
         assert!((dfo_audio::clips::sound::HIT1 as u32..dfo_audio::clips::sound::HIT1 as u32 + 5).contains(c));

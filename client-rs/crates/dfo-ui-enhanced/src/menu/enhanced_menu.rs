@@ -722,6 +722,7 @@ pub fn two_question_door(d: &MenuData) -> bool {
 
 /// The whole menu for this frame.
 pub fn sheet(v: &View, d: &MenuData) -> Sheet<MenuRequest> {
+    BODY.with(|b| b.set(None));
     let mut s = Sheet::new();
     if d.section == Section::Home || d.mode == Mode::Pause {
         if d.mode == Mode::Pause {
@@ -1031,8 +1032,19 @@ fn shell(s: &mut Sheet<MenuRequest>, v: &View, d: &MenuData) {
     section_body(s, v, inner, d, d.section);
 }
 
+thread_local! {
+    static BODY: std::cell::Cell<Option<(Section, Rect)>> = const { std::cell::Cell::new(None) };
+}
+
+/// The section body the last [`sheet`] on this thread laid out: its section and rect. A host that draws a section's
+/// own pane (the Screenshots gallery, shotsPane.js into the menu's body) draws it there.
+pub fn section_body_area() -> Option<(Section, Rect)> {
+    BODY.with(|b| b.get())
+}
+
 /// A section's pane body: the confirm, or the section's own.
 fn section_body(s: &mut Sheet<MenuRequest>, v: &View, area: Rect, d: &MenuData, sec: Section) {
+    BODY.with(|b| b.set(Some((sec, area))));
     let mut f = Flow::new(area, d.scroll);
     if let Some(cf) = &d.confirm {
         confirm_card(s, v, &mut f, cf);

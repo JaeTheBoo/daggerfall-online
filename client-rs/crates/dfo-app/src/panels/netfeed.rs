@@ -109,9 +109,22 @@ impl TownState for TownHereSheet {
     }
 }
 
+/// world/arena/arenaCity.js ARENA_GATE_PEOPLE's Herald: his place in the Arena's block (RMB units).
+const HERALD_RMB: (f64, f64) = (2025.0, -200.0);
+
 /// The town sheet's rows into `feed` while the player stands in a town (`feed.town_map`, its block (0, 0) corner at
 /// `origin`): its name and the player's feet and heading. Out of a town, none.
 pub fn town(feed: &mut Feed, title: Option<String>, eye: [f32; 3], yaw: f32) {
+    // arenaGate.js atGate: outdoors within AT_GATE_M of the Herald (world.js arenaHeraldAt: the block's corner and the
+    // Herald's RMB place, ARENA_GATE_PEOPLE)
+    let herald = feed.town_map.as_ref().and_then(|t| {
+        let a = t.arena?;
+        let o = t.origin.map(f64::from);
+        let (hx, hz) = HERALD_RMB;
+        Some([o[0] + a[0] + hx * 0.025, f64::from(eye[1]), o[1] + a[1] + (hz + 4096.0) * 0.025])
+    });
+    let feet = Some(eye.map(f64::from));
+    feed.at_arena_gate = title.is_some() && dfo_arena::arena::scenes::near_arena_gate(feet, herald);
     feed.town = match (&feed.town_map, title) {
         (Some(t), Some(title)) => {
             let local = [f64::from(eye[0] - t.origin[0]), f64::from(eye[2] - t.origin[1])];
@@ -250,6 +263,19 @@ mod tests {
         assert_eq!((t.title().as_str(), p.x.round(), p.y.round()), ("Arkbridge", 2.0, 0.0));
         town(&mut f, None, [0.0; 3], 0.0);
         assert!(f.town.is_none(), "no town on the pixel");
+    }
+
+    #[test]
+    fn the_arena_gate_stands_by_the_herald_in_the_arenas_block() {
+        let map = crate::places::TownMap { origin: [100.0, 200.0], arena: Some([409.6, 307.2]), ..Default::default() };
+        let mut f = Feed { town_map: Some(map), ..Default::default() };
+        let herald = [100.0 + 409.6 + 2025.0 * 0.025, 0.0, 200.0 + 307.2 + 3896.0 * 0.025];
+        town(&mut f, Some("Daggerfall".into()), herald.map(|v| v as f32), 0.0);
+        assert!(f.at_arena_gate);
+        town(&mut f, Some("Daggerfall".into()), [herald[0] as f32 + 80.0, 0.0, herald[2] as f32], 0.0);
+        assert!(!f.at_arena_gate, "past AT_GATE_M");
+        town(&mut f, None, herald.map(|v| v as f32), 0.0);
+        assert!(!f.at_arena_gate, "out of the town");
     }
 
     /// Every ask the panes send is one the net world routes (none falls to Refused).

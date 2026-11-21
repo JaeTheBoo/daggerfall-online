@@ -36,7 +36,6 @@ pub struct WorldBooks {
 
 const JOURNEY: &str = "world.js: the journey's own step";
 const NAVAL: &str = "navalHost.js: the ship's window's model";
-const SEA_GOLD: &str = "seaBountyHost.js: a realm gold act";
 const POI_DOC: &str = "poiEditorPanel.js: the open POI document";
 const POI_STORE: &str = "poiEditorPanel.js: the store act on the POI selected (saved first where it changed)";
 
@@ -97,7 +96,8 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &WorldBooks) -> Option<U
         ("yard", "TakeContract" | "GiveUp" | "BuyMarque" | "BuyChart" | "BuyCarrack") => {
             Local("harbourOffice.js: the harbourmaster's act")
         }
-        ("yard", "Collect" | "CollectPrizes" | "Reclaim" | "Post") => Local(SEA_GOLD),
+        // dfo-app's sea host (hosts/combat/sea.rs yard_press) asks the account for each
+        ("yard", "Collect" | "CollectPrizes" | "Reclaim" | "Post") => Window,
         ("fleet", "Act" | "Refit" | "Rename" | "Plaque" | "Role" | "Colours" | "Paint" | "Figurehead") => {
             Local("fleetPage.js: the fleet's act on the ship")
         }

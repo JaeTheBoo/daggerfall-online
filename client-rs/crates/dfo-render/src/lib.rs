@@ -46,6 +46,7 @@ pub mod movers;
 pub mod new_era_canvas;
 pub mod new_era_pass;
 pub mod npc_mark;
+pub mod ocean_holes_pass;
 pub mod particles_pass;
 pub mod ping_route;
 pub mod precip;
@@ -55,6 +56,7 @@ pub mod rocket;
 pub mod scene;
 pub mod screen;
 pub mod sd_omen;
+pub mod serpent_pass;
 pub mod sky;
 #[cfg(test)]
 mod sky_pass_test;

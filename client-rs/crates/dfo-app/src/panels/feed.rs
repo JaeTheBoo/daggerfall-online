@@ -148,6 +148,12 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// pkg-screens: the Screenshots pane's gallery (shotsPane.js renderShotsPane's reads), None until read.
+    pub shots: Option<dfo_ui_panes::shots::ShotsData>,
+    /// pkg-screens: each kept shot's id and its thumbnail and full picture (PNG), read with `shots`.
+    pub shot_pictures: crate::host::shots::ShotPictures,
+    /// pkg-screens: the card table panel's model while seated (cardTableHud.js cardHudModel).
+    pub card_hud: Option<dfo_arena::card::hud::HudModel>,
     /// The town panel under the compass (townPanelHost.js), None outside a settlement.
     pub town_panel: Option<dfo_ui_hud::town_panel::TownView>,
     /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
@@ -210,11 +216,15 @@ pub struct Feed {
     pub profile_card: Option<(String, ProfileView)>,
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
+    /// arenaGate.js atGate: outdoors near the Arena's Herald.
+    pub at_arena_gate: bool,
     /// Each sworn revenant's sky by its id, and the id a companion's Stars chose (firmamentOver.js:revenantStarsOver).
     pub rvn_skies: Vec<(String, Box<dyn SkyState>)>,
     pub sky_pick: std::cell::RefCell<Option<String>>,
     /// The captain's stars: the sky, the captain's level and points, and the ledger's tree.
     pub captain: Option<dfo_ui_desk::captain::CaptainSkyData>,
+    /// The Holdings tab's Captain page (captainPageHost.js `model`): crowns, marque, contracts, charts and the log.
+    pub captain_page: Option<dfo_ui_panes::captain::CaptainModel>,
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,

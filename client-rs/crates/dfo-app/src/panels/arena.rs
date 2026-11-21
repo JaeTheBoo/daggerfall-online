@@ -30,6 +30,8 @@ pub struct ArenaDoor {
     pub joined: bool,
     /// What arenaGate.js windowAct reads when a press comes.
     pub gate: super::arena_gate::GateIn,
+    /// The arena online's answer to the window's last press: its number, whether it went, its words.
+    pub answer: (u64, bool, String),
 }
 
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
@@ -37,7 +39,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::Arena => {
             let d = f.arena.as_ref()?;
             let win = ArenaWindow { page: d.page, ..ArenaWindow::default() };
-            Some(Box::new(Arena { win, sheet: Sheet::new(), words: ArenaWords::default() }))
+            Some(Box::new(Arena { win, sheet: Sheet::new(), words: ArenaWords::default(), seen: d.answer.0 }))
         }
         _ => None,
     }
@@ -52,7 +54,14 @@ pub fn page_of(p: &str) -> usize {
 /// health's share, the purse and the replays, away from the gate.
 // shortcut: the gate's own state (at the gate, a bout on the sand, the live hour) and the realm's online model
 // (arenaOnline.js) are not on this client: the window reads the save's offline board.
-pub fn door_of(save: &Value, game_minutes: f64, wall_now_s: f64, page: &str) -> ArenaDoor {
+pub fn door_of(
+    save: &Value,
+    game_minutes: f64,
+    wall_now_s: f64,
+    page: &str,
+    online: Option<Value>,
+    gate: super::arena_gate::GateIn,
+) -> ArenaDoor {
     let ladder = arena_ladder_restore(save.get("arenaLadder").unwrap_or(&Value::Null));
     let league = roll_league(&arena_league_restore(save.get("arenaLeague").unwrap_or(&Value::Null)), game_minutes);
     let joined = league.team.is_some();
@@ -64,21 +73,19 @@ pub fn door_of(save: &Value, game_minutes: f64, wall_now_s: f64, page: &str) -> 
         league,
         game_minutes,
         name: save.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
-        at_gate: false,
+        at_gate: gate.at_gate,
         on_sand: false,
         health_share,
         gold: n("goldPieces").unwrap_or(0.0),
         live_hour: None,
         begun: false,
         replays: save.get("arenaReplays").cloned().unwrap_or(Value::Array(Vec::new())),
-        online: None,
+        online,
         wall_now_s,
         draw: &mut draw,
     });
-    // shortcut: away from the gate and with the account's climb unread (no accountArena.board answer is kept), so
-    // Wager, Watch and Fight are refused in the gate's words until the gate's own host stands on this client.
-    let gate = super::arena_gate::GateIn { at_gate: false, health_share, climb: None };
-    ArenaDoor { model: model_of(&board), page: page_of(page), joined, gate }
+    let gate = super::arena_gate::GateIn { health_share, ..gate };
+    ArenaDoor { model: model_of(&board), page: page_of(page), joined, gate, answer: (0, false, String::new()) }
 }
 
 /// arenaFighters.js drawName: a name on DFRandom seeded `seed` - Monster1's for bank 8, else `personName(bank, gender)`.
@@ -121,7 +128,10 @@ fn banner(v: Option<&Value>) -> Banner {
 }
 fn act(a: &Value) -> Act {
     let data = match a.get("data") {
-        Some(Value::Object(m)) => m.values().map(|x| s(&serde_json::json!({ "x": x }), "x")).collect(),
+        // a keyed datum keeps its key (arenaOnline.js reads data.r, data.b, data.m, data.code)
+        Some(Value::Object(m)) => {
+            m.iter().map(|(k, x)| format!("{k}={}", s(&serde_json::json!({ "x": x }), "x"))).collect()
+        }
         Some(Value::Array(l)) => l.iter().map(|x| s(&serde_json::json!({ "x": x }), "x")).collect(),
         _ => a.get("i").map(|x| vec![s(&serde_json::json!({ "x": x }), "x")]).unwrap_or_default(),
     };
@@ -349,6 +359,8 @@ struct Arena {
     win: ArenaWindow,
     sheet: Sheet<dfo_ui_panes::arena::Hit>,
     words: ArenaWords,
+    /// The online answer last shown.
+    seen: u64,
 }
 
 impl Arena {
@@ -392,6 +404,10 @@ impl Panel for Arena {
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
         let (Some(d), Some(art)) = (c.feed.arena.as_ref(), c.enh) else { return };
+        if d.answer.0 > self.seen {
+            self.seen = d.answer.0;
+            self.win.answered(d.answer.1, &d.answer.2);
+        }
         let v = View::new(c.w, c.h, c.dress, art.fonts(c.dress));
         self.sheet = self.win.sheet(&v, &d.model, &self.words);
         art.paint(q, c.dress, &self.sheet);
@@ -406,7 +422,7 @@ mod tests {
     #[test]
     fn a_fresh_save_reads_into_every_page() {
         let save = json!({ "name": "Tester", "health": 50, "maxHealth": 100, "goldPieces": 40 });
-        let d = door_of(&save, 0.0, 0.0, "team");
+        let d = door_of(&save, 0.0, 0.0, "team", None, Default::default());
         assert_eq!(d.page, 2);
         assert!(!d.joined, "a fresh save wears no banner");
         let m = &d.model;
@@ -421,7 +437,7 @@ mod tests {
 
     #[test]
     fn a_press_goes_out_as_an_arena_ask() {
-        let mut a = Arena { win: ArenaWindow::default(), sheet: Sheet::new(), words: ArenaWords::default() };
+        let mut a = Arena { win: ArenaWindow::default(), sheet: Sheet::new(), words: ArenaWords::default(), seen: 0 };
         let here = super::super::arena_gate::GateIn { at_gate: true, health_share: 1.0, climb: Some(true) };
         let away = super::super::arena_gate::GateIn::default();
         assert!(matches!(a.out(Some(ArenaRequest::Act("fight".into(), vec![])), away), Out::None));

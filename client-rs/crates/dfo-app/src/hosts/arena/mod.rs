@@ -1,0 +1,184 @@
+//! The arena's scene on this client (src/scenes/arena/arenaBouts.js, scenes/arena/arenaOnline.js goTo): the bout I
+//! joined in the hall's book mirrored from its floor room's words, and its HUD's model.
+// shortcut: the floor's level stands with no banners hung, no exit doors and no crowd; the relay's fighters stand as
+// no puppets.
+
+pub mod draw;
+pub mod relay_bout;
+pub mod sound;
+
+use dfo_arena::arena::scenes::HudModel;
+use dfo_arena::duel::arena_law::ArenaOut;
+use dfo_intent::Place;
+use dfo_scene::arena::floor::{Arrive, Banners, ARENA_FLOOR_BLOCK};
+use relay_bout::{RelayAsk, RelayBout};
+use serde_json::Value;
+
+/// The floor's place for a bout of `kind` (pvp, watch or pve) on my `side` (arenaOnline.js goTo): the stands to
+/// watch, the Blue's mark for a pvp bout's side 1, else the Red's.
+pub fn floor_name(kind: &str, side: Option<i64>) -> String {
+    let at = match (kind, side) {
+        ("watch", _) => "watch",
+        ("pvp", Some(1)) => "rival",
+        _ => "ladder",
+    };
+    format!("{ARENA_FLOOR_BLOCK}#{at}")
+}
+
+/// arenaFighters.js drawName: a name on DFU's stream seeded `seed`, Monster1's monsterName for bank 8, else personName.
+fn draw_name(seed: u32, bank: i64, gender: i64) -> String {
+    let mut rng = dfo_items::dfrandom::DfRandom::new(if seed == 0 { 1 } else { seed });
+    if bank == dfo_arena::arena::fighters::BANK_MONSTER1 {
+        return dfo_tail::revenant::record::monster_name(&mut rng, 8, gender == 1);
+    }
+    dfo_netrest::names::region::person_name(&mut rng, bank as f64, gender as f64, None, -1.0, None).unwrap_or_default()
+}
+
+/// world.js's deps.names: relay fighter `i` of mobile `mob` billed by fighterIdentity on the bout's seed.
+fn bill(seed: f64, i: i64, mob: i64) -> dfo_arena::duel::arena_link::FighterIdentity {
+    let id = dfo_arena::arena::fighters::fighter_identity(seed, i, mob, &mut draw_name);
+    dfo_arena::duel::arena_link::FighterIdentity { name: Some(id.name), home: Some(id.home), epithet: Some(id.epithet) }
+}
+
+/// The floor's arrival and banners a place's block name asks for, None for any other block.
+pub fn floor_of(name: &str) -> Option<(Arrive, Option<Banners>)> {
+    let at = name.strip_prefix(ARENA_FLOOR_BLOCK)?.strip_prefix('#')?;
+    let kind = match at {
+        "watch" => Arrive::Watch,
+        "rival" => Arrive::Rival,
+        "ladder" => Arrive::Ladder,
+        _ => return None,
+    };
+    Some((kind, None))
+}
+
+/// What a frame of the arena asks of the game.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ArenaFrame {
+    /// What the relay struck me for this frame (the pain cry's), and the health it set.
+    pub struck: f64,
+    pub my_health: Option<(f64, f64)>,
+    /// The Herald's and the stands' cue names (arenaSound.js), with their volumes.
+    pub cues: Vec<(String, f64)>,
+    /// The Herald's lines over the middle of the screen.
+    pub lines: Vec<String>,
+}
+
+#[derive(Default)]
+pub struct ArenaHost {
+    pub bout: Option<RelayBout>,
+    /// The HUD's model now, None with no bout or one done.
+    pub hud: Option<HudModel>,
+    /// The stands' presses as last drawn.
+    pub hit: Option<draw::StandsHit>,
+    /// The floor's place while the book holds a bout (`floor_name`).
+    pub floor: Option<String>,
+    /// The stands heard.
+    pub sound: sound::CrowdSound,
+    last: Option<f64>,
+}
+
+impl ArenaHost {
+    /// The place to show for the source's `source`: the floor's level while a bout stands, entered from the street only
+    /// (worldModes.js enterArenaFloor: `mode !== 'exterior'` refuses), left when the bout goes.
+    pub fn want(&self, source: Option<Place>) -> Option<Place> {
+        match (&self.floor, &source) {
+            (Some(name), Some(Place::Exterior { .. })) => Some(Place::Block { name: name.clone() }),
+            _ => source,
+        }
+    }
+
+    /// The frame's cues heard and the bed set at the crowd's mood, `near` 1 in the floor's level (relayFrame `C.near ?? 1`),
+    /// the bed stopped with no bout (stopBout's `sound.stop()`).
+    pub fn heard(
+        &mut self,
+        cues: &[(String, f64)],
+        engine: &std::sync::Arc<std::sync::Mutex<dfo_audio::engine::AudioEngine>>,
+    ) -> Vec<dfo_audio::cues::Cue> {
+        let mood = self.bout.as_ref().and_then(|b| b.crowd.as_ref()).map(|c| c.mood);
+        if mood.is_some() {
+            self.sound.ensure(engine);
+        }
+        self.sound.bed(mood, 1.0, engine);
+        self.sound.cue(cues, 1.0)
+    }
+
+    /// The stands' press `dir` (1 cheer, -1 boo), `send` asking the relay: the crowd's cue names, None refused.
+    pub fn shout(&mut self, dir: i64, now: f64, send: &mut dyn FnMut(i64) -> bool) -> Option<Vec<(String, f64)>> {
+        let cues = self.bout.as_mut()?.cheer(dir, now, send)?;
+        Some(cues.into_iter().map(|c| (c.s, c.v)).collect())
+    }
+
+    /// One frame at `now`: `joined` the book's bout (its id and whether it is casual), `words` the floor room's arena words,
+    /// `me` my health and whole.
+    pub fn step(
+        &mut self,
+        now: f64,
+        joined: Option<(&str, bool)>,
+        words: &[Value],
+        me: Option<(f64, f64)>,
+    ) -> ArenaFrame {
+        let mut out = ArenaFrame::default();
+        match joined {
+            Some((o, _)) if self.bout.as_ref().is_some_and(|b| b.ask.o == o) => {}
+            Some((o, casual)) => {
+                self.bout = Some(RelayBout::start(RelayAsk { o: o.to_owned(), casual, ..RelayAsk::default() }))
+            }
+            None => self.bout = None,
+        }
+        let dt = self.last.map_or(0.0, |l| (now - l) / 1000.0);
+        self.last = Some(now);
+        let Some(b) = self.bout.as_mut() else {
+            self.hud = None;
+            return out;
+        };
+        let seed = f64::from(dfo_arena::duel::arena_brain::arena_bout_seed(&b.ask.o));
+        let names = |i: i64, mob: i64| Some(bill(seed, i, mob));
+        for w in words {
+            let Ok(w) = serde_json::from_value::<ArenaOut>(w.clone()) else { continue };
+            let Some(h) = b.word(&w, now, me, &names) else { continue };
+            out.struck += h.struck.unwrap_or(0.0);
+            out.my_health = h.my_health.or(out.my_health);
+            out.cues.extend(h.cues.into_iter().map(|c| (c.s, c.v)));
+            let said = b.hear(&h.events, now, &mut crate::online::driver::rand01);
+            out.cues.extend(said.cues.into_iter().map(|c| (c.s, c.v)));
+            out.lines.extend(said.lines);
+        }
+        // relayFrame: the crowd settles each frame
+        if let Some(c) = b.crowd.as_mut() {
+            dfo_arena::arena::crowd::crowd_tick(c, dt);
+        }
+        self.hud = b.hud(now, None);
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_bout_stands_while_the_book_holds_it_and_goes_with_it() {
+        let mut h = ArenaHost::default();
+        h.step(0.0, Some(("b1", true)), &[], None);
+        assert_eq!(h.bout.as_ref().map(|b| b.ask.o.as_str()), Some("b1"));
+        let hp = serde_json::json!({ "k": "hp", "h": [["p1", 50, 100]] });
+        assert_eq!(h.step(1.0, Some(("b1", true)), &[hp], Some((40.0, 40.0))).struck, 0.0, "no state yet");
+        h.step(2.0, None, &[], None);
+        assert!(h.bout.is_none() && h.hud.is_none());
+    }
+
+    #[test]
+    fn the_floor_stands_over_the_street_while_a_bout_is_held() {
+        let street = Some(Place::Exterior { px: 1, py: 2, region: String::new(), location: String::new() });
+        let mut h = ArenaHost::default();
+        assert_eq!(h.want(street.clone()), street);
+        h.floor = Some(floor_name("pvp", Some(1)));
+        let Some(Place::Block { name }) = h.want(street) else { panic!("the floor") };
+        assert_eq!(floor_of(&name).map(|f| f.0), Some(Arrive::Rival));
+        assert_eq!(floor_of(&floor_name("watch", None)).map(|f| f.0), Some(Arrive::Watch));
+        assert_eq!(floor_of("N0000008.RDB"), None);
+        let room = Some(Place::Interior { block: "B".into(), record: 0 });
+        assert_eq!(h.want(room.clone()), room, "never from indoors");
+    }
+}

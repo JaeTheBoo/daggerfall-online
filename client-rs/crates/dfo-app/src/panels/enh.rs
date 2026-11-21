@@ -356,6 +356,7 @@ enum Hit {
     Read(reader::BookRequest),
     Pick(picker::PickerRequest),
     Port(port::PortRequest),
+    Shots(dfo_ui_panes::shots::ShotsHit),
 }
 
 /// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
@@ -512,11 +513,25 @@ pub struct EnhPanel {
     last: Sheet<Hit>,
     pointer: Pointer,
     over: Option<Over>,
+    /// The Screenshots section's pane state (shotsPane.js: the shot opened large, the armed Delete, the scroll).
+    shots: dfo_ui_panes::shots::ShotsPane,
+    /// The shots' pictures uploaded: (id, full) to its texture and size; made again when the gallery's list changes.
+    shot_tex: std::cell::RefCell<std::collections::HashMap<(u64, bool), dfo_ui_panes::shots::Picture>>,
+    shot_seen: Option<crate::host::shots::ShotPictures>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None }
+        EnhPanel {
+            id,
+            kind,
+            last: Sheet::new(),
+            pointer: Pointer::default(),
+            over: None,
+            shots: Default::default(),
+            shot_tex: Default::default(),
+            shot_seen: None,
+        }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -624,8 +639,21 @@ impl EnhPanel {
                         ..season_from(wall_ms(), src)
                     };
                 }
+                let shots_here = c.feed.shots.is_some() && shots_section(&d);
+                if shots_here {
+                    d.cards.clear(); // the gallery pane stands in the section's body instead
+                }
                 let d = &d;
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
+                // shotsPane.js: the gallery into the menu's Screenshots body
+                if let (true, Some(data), Some((_, area))) =
+                    (shots_here, c.feed.shots.as_ref(), enhanced_menu::section_body_area())
+                {
+                    let tex = self.shot_tex.borrow();
+                    let thumb = |id: u64| tex.get(&(id, false)).copied();
+                    let full = |id: u64| tex.get(&(id, true)).copied();
+                    s.extend(self.shots.clone().sheet(v, area, data, &thumb, &full).map(Hit::Shots));
+                }
                 match &self.over {
                     Some(Over::Timers(t)) => {
                         let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
@@ -717,6 +745,10 @@ impl EnhPanel {
                     dfo_ui_enhanced::menu::enhanced_season::SeasonDoor::Arena,
                 ))),
             ) if c.feed.arena.as_ref().is_some_and(|a| a.joined) => Out::Open(PanelId::Arena),
+            (Kind::Menu(_), Hit::Shots(h)) => match self.shots.press(&h) {
+                Some(r) => Out::Send(Intent::Ui(r.ask())),
+                None => Out::None,
+            },
             (Kind::Menu(d), Hit::Menu(r)) => {
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
@@ -1309,6 +1341,40 @@ fn shows_more(before: &[&str], after: &[&str]) -> bool {
 /// The menu's character marks from the live player (enhancedMenu.js profile mark and the Continue card): its name and
 /// level, the build this client was made from, no unread post count until the post rows are on the wire.
 // shortcut: the world clock, the save's place and play time are not on the seam; the sample's clock stands.
+impl EnhPanel {
+    /// shotsPane.js's `<img>`s: each kept thumbnail uploaded once a list, and the shot opened large.
+    // shortcut: a list's textures are left to the UI atlas when the list changes (no free call on it); upgrade with one.
+    fn upload_shots(&mut self, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        let pics = &c.feed.shot_pictures;
+        if self.shot_seen.as_ref().is_none_or(|s| !std::sync::Arc::ptr_eq(s, pics)) {
+            self.shot_seen = Some(pics.clone());
+            self.shot_tex.borrow_mut().clear();
+        }
+        let mut tex = self.shot_tex.borrow_mut();
+        let mut put = |key: (u64, bool), png: &[u8]| {
+            if tex.contains_key(&key) || png.is_empty() {
+                return;
+            }
+            if let Ok(img) = super::decode_png_bytes(png) {
+                let (w, h) = (img.width as f64, img.height as f64);
+                tex.insert(key, (up(&img), w, h));
+            }
+        };
+        for (id, thumb, full) in pics.iter() {
+            put((*id, false), thumb);
+            if self.shots.viewing == Some(*id) {
+                put((*id, true), full);
+            }
+        }
+    }
+}
+
+/// The menu shows its Screenshots section: the boot shell's, or the pause System page's.
+fn shots_section(d: &MenuData) -> bool {
+    d.section == Section::Screenshots
+        || (d.mode == Mode::Pause && d.pause_tab == PauseTab::System && d.sys == Section::Screenshots)
+}
+
 fn live_menu(d: &MenuData, p: &Player) -> MenuData {
     let mut d = d.clone();
     let build = option_env!("DFO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).to_string();
@@ -1602,8 +1668,11 @@ impl Panel for EnhPanel {
         }
     }
 
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(art) = c.enh else { return };
+        if matches!(&self.kind, Kind::Menu(d) if shots_section(d)) {
+            self.upload_shots(c, up);
+        }
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
         }
@@ -2200,6 +2269,22 @@ mod tests {
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Tab(2)), &c), Out::None, "a tab is the window's own");
         assert!(matches!(e.kind, Kind::Pack { tab: 2, .. }));
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
+    }
+
+    #[test]
+    fn the_screenshots_pane_asks_the_gallery() {
+        use dfo_ui_panes::shots::{ShotsHit, ShotsRequest};
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let mut e = EnhPanel::twin(Screen::Pause).unwrap();
+        let out = e.act(Hit::Shots(ShotsHit::Ask(ShotsRequest::Loading(3, false))), &c);
+        assert!(matches!(out, Out::Send(Intent::Ui(ref u)) if u.screen == "shots" && u.verb == "loading"), "{out:?}");
+        assert_eq!(e.act(Hit::Shots(ShotsHit::Open(3)), &c), Out::None, "opening a shot is the pane's own");
+        let mut d = samples::menu::data(Mode::Boot, Section::Screenshots);
+        assert!(shots_section(&d));
+        d.section = Section::Home;
+        assert!(!shots_section(&d));
     }
 
     fn pause_with(c: &PCtx, r: MenuRequest) -> (EnhPanel, Out) {

@@ -65,6 +65,9 @@ pub struct SceneBook {
     eg: Value,
     /// The circle last answered, kept while its seed, number and decree stand.
     circle: Option<EliteRow>,
+    // pkg-winrows-starclaim
+    /// starHeldKey -> the hub's whole hold word (`hd`: its `top` and count `c`), for the hold's line.
+    hold_words: HashMap<String, Value>,
 }
 
 impl Default for SceneBook {
@@ -75,6 +78,8 @@ impl Default for SceneBook {
             live: Value::Null,
             eg: eg_state_empty(),
             circle: None,
+            // pkg-winrows-starclaim
+            hold_words: HashMap::new(),
         }
     }
 }
@@ -136,6 +141,8 @@ impl SceneBook {
             }
             Some("hd") => {
                 self.held.insert(key(), w.get("at").cloned().unwrap_or(Value::Null));
+                // pkg-winrows-starclaim: starfallHost.js onStar keeps the hold's `{ top, c, at }`
+                self.hold_words.insert(key(), w.clone());
             }
             _ => {
                 self.ledgers.insert(key(), w.clone());
@@ -182,6 +189,18 @@ impl SceneBook {
             fade,
             held,
         })
+    }
+
+    // pkg-winrows-starclaim
+    /// starfallHost.js onStar's `ledgers.get(key)`: a star's last cell ledger (`st`).
+    pub fn star_ledger(&self, key: &str) -> Option<&Value> {
+        self.ledgers.get(key)
+    }
+
+    /// starfallHost.js onStar's `held.get(key)`: the hub's hold word of a star, `None` before one (or for a hello's
+    /// bare `hds` row, which carries no count).
+    pub fn star_hold(&self, key: &str) -> Option<&Value> {
+        self.hold_words.get(key)
     }
 
     // pkg-winrows-timers

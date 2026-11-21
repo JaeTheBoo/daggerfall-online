@@ -39,6 +39,8 @@ pub struct Played {
     pub blade: Option<Value>,
     /// The struck foe's feet as the swing reached it, where the hit is heard (`foe.ai.feet`).
     pub feet: Option<[f64; 3]>,
+    /// The struck foe's kind, as the swing reached it.
+    pub mobile: Option<u16>,
 }
 
 /// What a `blow` frame does.
@@ -69,6 +71,8 @@ pub struct SwingHand {
     pub blade: Option<Value>,
     /// The struck foe's feet at the swing.
     pub feet: Option<[f64; 3]>,
+    /// The struck foe's kind (its ENEMY_BASICS row: a zero-damage blow's parry ring).
+    pub mobile: Option<u16>,
 }
 
 fn count(v: Option<f64>) -> bool {
@@ -167,6 +171,7 @@ impl Blows {
             dose_spent: false,
             blade: None,
             feet: None,
+            mobile: None,
         };
         if b.sp.is_some() {
             return Some(Verdict::Played(played(false, true)));
@@ -185,6 +190,7 @@ impl Blows {
             dose_spent: b.pz == Some(1),
             blade: kept.hand.blade,
             feet: kept.hand.feet,
+            mobile: kept.hand.mobile,
             ..played(false, false)
         }))
     }

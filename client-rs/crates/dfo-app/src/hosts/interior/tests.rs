@@ -256,9 +256,20 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
     let mut h = InteriorHosts::new(None);
     h.arrive(Some(&room), &mut bare(Kind::Interior));
     h.doors = Some(Vec::new());
-    let person = doors::RoomPerson { pos: [1.0, 0.0, 1.0], archive: 182, record: 0, faction_id: 0.0, position: 0 };
+    let person = doors::RoomPerson {
+        pos: [1.0, 0.0, 1.0],
+        archive: 182,
+        record: 0,
+        faction_id: 0.0,
+        position: 0,
+        raw: [0; 3],
+        flags: 0,
+    };
     let action = doors::ActionDoor { door: door_at(0.0), open_rotation: 512 };
     h.lay_room(&doors::Room {
+        enter: None,
+        marker_points: Vec::new(),
+        flats: Vec::new(),
         doors: Vec::new(),
         markers: Vec::new(),
         treasure: Vec::new(),
@@ -387,6 +398,9 @@ fn a_palace_shelf_reads_the_hall_of_records_where_the_seats_keep_one() {
     h.arrive(Some(&room), &mut bare(Kind::Interior));
     h.doors = Some(Vec::new());
     h.lay_room(&doors::Room {
+        enter: None,
+        marker_points: Vec::new(),
+        flats: Vec::new(),
         doors: Vec::new(),
         markers: Vec::new(),
         treasure: Vec::new(),
@@ -409,4 +423,20 @@ fn a_palace_shelf_reads_the_hall_of_records_where_the_seats_keep_one() {
     assert!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd).is_empty());
     assert!(h.take_shelf());
     assert!(!h.take_shelf(), "taken once");
+}
+
+#[test]
+fn a_tavern_rooms_people_take_dressed_looks() {
+    let Some(a) = arena2() else { return };
+    let room = doors::room_of(&a, "TVRNAL01.RMB", 0).expect("the tavern room");
+    let file = people::factions(&a).expect("FACTION.TXT");
+    let b = bodies::Bodies::of(&room.people, &file, bodies::RoomKeys { region_race: 1, ..Default::default() });
+    assert!(!room.people.is_empty() && b.looks.iter().any(Option::is_some), "{:?}", room.people);
+}
+
+#[test]
+fn no_house_is_kept_from_the_street_or_a_closed_room() {
+    let h = InteriorHosts::new(None);
+    assert_eq!(h.book_house([0.0; 3], true, false), None);
+    assert_eq!(h.book_house([0.0; 3], true, true), None);
 }

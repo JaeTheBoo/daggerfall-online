@@ -63,6 +63,8 @@ pub struct SectionRows {
     /// The siege's fighters (the relay's `sn` rows); the ground under them is the place's.
     pub siege: Vec<SiegeNpc>,
     pub dragon: Option<DragonRow>,
+    /// hosts3-peers2: the peers riding their dragons (remotePlayers.js DRAGON1), each drawn as the dragon is.
+    pub riders: Vec<DragonRow>,
     pub camps: Vec<CampRow>,
     pub lighthouses: Vec<LighthouseRow>,
     /// A burning ship's deck fires, in the scene.
@@ -79,6 +81,7 @@ impl SectionRows {
         broker
             || !self.siege.is_empty()
             || self.dragon.is_some()
+            || !self.riders.is_empty() // hosts3-peers2
             || !self.camps.is_empty()
             || !self.flames.is_empty()
             || !self.sisters.is_empty() // pkg-panels-open
@@ -270,7 +273,7 @@ impl Sections {
             frames.extend(self.body(arena2, archive, &act, r.yaw, r.feet, eye, behaviour, upload));
         }
         // The Dwarven Dragon (src/scenes/dragonHost.js draw): its act's frame at DRAGON_SCALE.
-        if let Some(d) = &rows.dragon {
+        for d in rows.dragon.iter().chain(&rows.riders) {
             let act = dragon_act(None, now_ms, d.blow, d.moving, d.hurt_at);
             let archive = DWARVEN_DRAGON_ARCHIVE as u16;
             if let Some(mut f) = self.body(arena2, archive, &act, d.yaw, d.feet, eye, Behaviour::General, upload) {
@@ -464,12 +467,48 @@ pub fn stage_sea(rows: &mut SectionRows, eye: [f64; 3], deck: [f64; 3]) {
     rows.flames = vec![on(-6.0, 0.5), on(-1.5, -1.0), on(4.0, 1.0)];
 }
 
+/// portHost.js `sites` and `lit`: each built port town's lighthouse (keyed `mapId:kind`, in the scene) stood on the
+/// drawn ground, lit in the lanterns' hours. A site off the streamed ground stands none.
+pub fn port_lighthouses<'a>(
+    sites: impl Iterator<Item = &'a (String, dfo_worldrules::yards::YardSite)>,
+    ground: &dyn Fn(f64, f64) -> Option<f64>,
+    lit: bool,
+) -> Vec<LighthouseRow> {
+    sites
+        .filter(|(_, s)| s.kind == "lighthouse")
+        .filter_map(|(key, s)| {
+            let y = ground(s.x, s.z)?;
+            Some(LighthouseRow { key: key.clone(), at: [s.x, y, s.z], yaw: s.yaw, lit })
+        })
+        .collect()
+}
+
 /// The sample hull's main deck over her root, metres.
 const DECK_Y: f64 = 5.0;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_port_towns_lighthouse_stands_on_the_ground_and_its_yard_stands_none() {
+        let site = |kind: &str| dfo_worldrules::yards::YardSite {
+            kind: kind.into(),
+            turn: 0,
+            yaw: 90.0,
+            x: 10.0,
+            z: -4.0,
+            gx: 0,
+            gy: 0,
+            nx: 1,
+            nz: 1,
+        };
+        let sites = [("7:shipyard".to_string(), site("shipyard")), ("7:lighthouse".to_string(), site("lighthouse"))];
+        let rows = port_lighthouses(sites.iter(), &|_, _| Some(3.0), true);
+        let want = LighthouseRow { key: "7:lighthouse".into(), at: [10.0, 3.0, -4.0], yaw: 90.0, lit: true };
+        assert_eq!(rows, vec![want]);
+        assert!(port_lighthouses(sites.iter(), &|_, _| None, true).is_empty(), "off the ground: none");
+    }
 
     #[test]
     fn the_samples_stand_rows_and_the_flats_say_so() {
