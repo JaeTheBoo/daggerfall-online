@@ -1828,7 +1828,8 @@ impl Client {
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let tells = &self.world.scene.foes;
-            let shows = |id: u64| tells.iter().any(|f| f.id == id);
+            // hosts3-peers2: each peer sprite its own batch (remotePlayers.js), so its height and veil are its own
+            let shows = |id: u64| crate::hosts::peers::is_peer_mobile(id) || tells.iter().any(|f| f.id == id);
             // hosts3-peers: the sprite peers as mobiles beside the server's
             let peer_mobiles = self.peers.mobiles();
             let all;
@@ -1839,6 +1840,9 @@ impl Client {
                 all.as_slice()
             };
             let mut drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            // hosts3-peers2: the peer sprites' drawn heights, for their names
+            let owned = drawn.owners.iter().zip(&drawn.opaque).filter_map(|(o, b)| o.map(|id| (id, b.size[1].abs())));
+            self.peers.note_heights(owned.map(|(id, h)| (id, f64::from(h))));
             // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
             if let Some(a) = self.arena2.as_deref() {
                 let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
@@ -1864,6 +1868,8 @@ impl Client {
                 let first = self.scene.billboards.iter().filter(|b| !b.bases.is_empty()).count();
                 self.fx_batches =
                     drawn.owners.iter().enumerate().filter_map(|(i, o)| o.map(|id| (first + i, id))).collect();
+                // hosts3-peers2: a peer's own batch carries no foe's tells
+                self.fx_batches.retain(|(_, id)| !crate::hosts::peers::is_peer_mobile(*id));
                 self.opaque_drawn = !drawn.opaque.is_empty();
                 self.scene.billboards.extend(drawn.opaque);
                 let r = self.renderer.load_scene(gpu, &self.scene);
@@ -2118,7 +2124,12 @@ impl Client {
             let (w, h, cam) = (f64::from(width), f64::from(height), &self.cam);
             let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p);
             let (eye, fwd) = (cam.eye.map(f64::from), cam.forward().map(f64::from));
-            self.panels.feed.names = self.peers.name_points(eye, fwd, w, h, &project);
+            // hosts3-peers2: the frame's lens, and the place's walls before a head (sightBlockedBy)
+            let lens = crate::hosts::peers::name_lens_scale(f64::from(cam.fov_y_rad));
+            let walls = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.collider());
+            let ray = |o: [f64; 3], d: [f64; 3], m: f64| walls.map_or(f64::INFINITY, |c| c.raycast(o, d, m, false));
+            let blocked = |head: [f64; 3]| crate::hosts::peers::sight_blocked_by(&ray, eye, head);
+            self.panels.feed.names = self.peers.name_points(eye, fwd, w, h, lens, &project, &blocked);
         }
         let ctx = Ctx::of(&*self.source);
         // pkg-dungeon: the classic automap (automapDoor.js's classic arm) draws only what the reveal has seen

@@ -54,6 +54,42 @@ pub fn name_scale_for(depth: f64) -> f64 {
     (NAME_SCALE_REF / depth).clamp(NAME_SCALE_MIN, NAME_SCALE_MAX)
 }
 
+/// `NAME_REF_FOCAL`: the reference lens's focal term (a 60 degree vertical field), where the name is drawn at scale 1.
+pub fn name_ref_focal() -> f64 {
+    1.0 / (std::f64::consts::FRAC_PI_3 / 2.0).tan()
+}
+
+/// `nameLensScale(proj)` off the camera's vertical field (`proj[5]` is its focal term): a wide lens shrinks the name
+/// as it shrank the body.
+pub fn name_lens_scale(fov_y: f64) -> f64 {
+    let f = 1.0 / (fov_y / 2.0).tan();
+    if !f.is_finite() || f <= 0.0 {
+        return 1.0;
+    }
+    f / name_ref_focal()
+}
+
+/// `NAME_SIGHT_SKIN`: a head this close to the eye is behind nothing.
+pub const NAME_SIGHT_SKIN: f64 = 0.2;
+
+/// `sightBlockedBy(collider, eye, head)`: a wall on the line from the eye to the head, short of it by the skin.
+/// `raycast(origin, dir, max)` is the collider's (Infinity for no hit).
+pub fn sight_blocked_by(raycast: &dyn Fn([f64; 3], [f64; 3], f64) -> f64, eye: [f64; 3], head: [f64; 3]) -> bool {
+    let d3 = [head[0] - eye[0], head[1] - eye[1], head[2] - eye[2]];
+    let d = (d3[0] * d3[0] + d3[1] * d3[1] + d3[2] * d3[2]).sqrt();
+    let reach = d - NAME_SIGHT_SKIN;
+    if reach.is_nan() || reach <= 0.0 {
+        return false;
+    }
+    let hit = raycast(eye, d3.map(|v| v / d), reach);
+    hit.is_finite() && hit < reach
+}
+
+/// Whether a mobile id is a peer's (the server's foes never carry PEER_ID_BIT).
+pub fn is_peer_mobile(id: u64) -> bool {
+    id & PEER_ID_BIT != 0
+}
+
 /// The mobile id a peer stands under in the mobiles' path (FNV-1a of its relay id, the peer bit set).
 pub fn mobile_id(peer: &str) -> u64 {
     let h = peer.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
@@ -193,11 +229,13 @@ pub struct Peers {
     pub sprites_on: bool,
     pub rows: Vec<PeerRow>,
     last_an: HashMap<String, i64>,
+    /// Each sprite peer's drawn height (m) at the last rebuild, by mobile id (`entry.height`, the frame's own).
+    heights: HashMap<u64, f64>,
 }
 
 impl Default for Peers {
     fn default() -> Self {
-        Peers { sprites_on: true, rows: Vec::new(), last_an: HashMap::new() }
+        Peers { sprites_on: true, rows: Vec::new(), last_an: HashMap::new(), heights: HashMap::new() }
     }
 }
 
@@ -206,6 +244,17 @@ impl Peers {
     pub fn set_rows(&mut self, rows: Vec<PeerRow>) {
         self.last_an.retain(|id, _| rows.iter().any(|r| r.id == *id));
         self.rows = rows;
+    }
+
+    /// The rebuild's batches each peer sprite stands in alone (mobile id, the batch's height): the head its name
+    /// rides over. A peer with no batch this rebuild (a doll, or gone) loses its height.
+    pub fn note_heights(&mut self, owned: impl Iterator<Item = (u64, f64)>) {
+        self.heights = owned.filter(|(id, _)| is_peer_mobile(*id)).collect();
+    }
+
+    /// The name's height over the feet: the sprite's own drawn height, else the doll's (PEER_HEIGHT).
+    fn head_height(&self, r: &PeerRow) -> f64 {
+        self.heights.get(&mobile_id(&r.id)).copied().filter(|h| *h > 0.0).unwrap_or(PEER_HEIGHT)
     }
 
     /// The peer standing as a class or beast sprite (`_syncMobilePeer`'s choice), or None for the doll.
@@ -252,16 +301,21 @@ impl Peers {
     }
 
     /// `namePoints`: each peer's head within NAME_RANGE of the eye on the ground, on the screen in window pixels
-    /// (`project` a scene point's share of a `w` x `h` window, None behind the eye), sized by its depth along `fwd`.
-    // shortcut: the head is PEER_HEIGHT over the feet for a sprite too (the JS reads the frame's own height), no wall
-    // test (`sightBlockedBy`), and the lens scale is 1; read the sprite's height and the collider when they reach here.
+    /// (`project` a scene point's share of a `w` x `h` window, None behind the eye), sized by its depth along `fwd`
+    /// and the frame's `lens` (nameLensScale). `blocked(head)` is the wall test (sightBlockedBy): a head behind a wall
+    /// has no name.
+    // shortcut: the wall test is asked each frame, with no hold (createSightCache's 150 ms hysteresis); a name on a
+    // wall's very edge can flicker. Add the cache if that shows.
+    #[allow(clippy::too_many_arguments)]
     pub fn name_points(
         &self,
         eye: [f64; 3],
         fwd: [f64; 3],
         w: f64,
         h: f64,
+        lens: f64,
         project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
+        blocked: &dyn Fn([f64; 3]) -> bool,
     ) -> Vec<NamePoint> {
         let mut out = Vec::new();
         for r in &self.rows {
@@ -270,10 +324,10 @@ impl Peers {
             if dx * dx + dz * dz > NAME_RANGE * NAME_RANGE {
                 continue;
             }
-            let head = [f[0], f[1] + PEER_HEIGHT, f[2]];
+            let head = [f[0], f[1] + self.head_height(r), f[2]];
             let Some([sx, sy]) = project(head) else { continue };
             let (x, y) = (sx * w, sy * h);
-            if x < -200.0 || x > w + 200.0 || y < -50.0 || y > h + 50.0 {
+            if x < -200.0 || x > w + 200.0 || y < -50.0 || y > h + 50.0 || blocked(head) {
                 continue;
             }
             let depth = (0..3).map(|k| (head[k] - eye[k]) * fwd[k]).sum::<f64>();
@@ -282,7 +336,7 @@ impl Peers {
                 name: r.name.clone(),
                 x,
                 y,
-                scale: name_scale_for(depth),
+                scale: name_scale_for(depth) * lens,
                 renown: r.renown,
                 guild_tag: r.guild_tag.clone(),
                 ..NamePoint::default()
@@ -408,10 +462,27 @@ mod tests {
             |id: &str, z: f64| PeerRow { id: id.into(), name: id.into(), feet: [0.0, 0.0, z], ..PeerRow::default() };
         p.set_rows(vec![row("near", 18.0), row("far", 70.0)]);
         let project = |q: [f64; 3]| Some([0.5, 0.5 - q[1] / 100.0]);
-        let pts = p.name_points([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], 800.0, 600.0, &project);
+        let pts = p.name_points([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], 800.0, 600.0, 1.0, &project, &|_| false);
         assert_eq!(pts.len(), 1);
         assert_eq!((pts[0].id.as_str(), pts[0].x), ("near", 400.0));
         assert!((pts[0].y - (0.5 - PEER_HEIGHT / 100.0) * 600.0).abs() < 1e-9);
         assert!((pts[0].scale - NAME_SCALE_REF / 18.0).abs() < 1e-9);
+        // a sprite's own height lifts its name; a wall hides it; a wide lens shrinks it
+        p.note_heights([(mobile_id("near"), 2.5), (7, 9.0)].into_iter());
+        let pts = p.name_points([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], 800.0, 600.0, 0.5, &project, &|_| false);
+        assert!((pts[0].y - (0.5 - 2.5 / 100.0) * 600.0).abs() < 1e-9);
+        assert!((pts[0].scale - 0.5).abs() < 1e-9);
+        assert!(p.name_points([0.0; 3], [0.0, 0.0, 1.0], 800.0, 600.0, 1.0, &project, &|_| true).is_empty());
+    }
+
+    #[test]
+    fn the_lens_and_the_wall_read_as_the_js() {
+        assert!((name_lens_scale(std::f64::consts::FRAC_PI_3) - 1.0).abs() < 1e-12);
+        assert!(name_lens_scale(std::f64::consts::FRAC_PI_2) < 1.0, "a wider field draws smaller names");
+        let wall_at = |at: f64| move |_: [f64; 3], _: [f64; 3], max: f64| if at <= max { at } else { f64::INFINITY };
+        let (eye, head) = ([0.0; 3], [0.0, 0.0, 10.0]);
+        assert!(sight_blocked_by(&wall_at(5.0), eye, head));
+        assert!(!sight_blocked_by(&wall_at(9.9), eye, head), "inside the skin");
+        assert!(!sight_blocked_by(&wall_at(5.0), eye, [0.0, 0.0, 0.1]), "a head inside the skin");
     }
 }
