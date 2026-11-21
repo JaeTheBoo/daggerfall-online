@@ -65,8 +65,9 @@ impl SnowfallHost {
 
 // pkg-worldhosts-passes: the snowpack stood over the streamed ground and drawn (snowfallHost.js tick and draw).
 //
-// shortcut (named): the settlements and Basic Roads are the Bay's (past the Bay a tile reads as wild: TESA's curves,
-// snowfallNetworkBeyond, are not read); a road's authored tiles inside a town are not marked (authoredTiles) and its
+// Past the Bay the roads are TESA's own layer, each painted tile classified by the painter's word
+// (snowfallNetworkBeyond).
+// shortcut (named): a road's authored tiles inside a town are not marked (authoredTiles) and its
 // crossings' joins (arenaJoinByte) are not added; the blanket's hole round the nearer tiers is cut by whole
 // triangles. The vertex law (snowfallGlsl.js SNOW_VS: the context's resolve, the static mask's multiplier and
 // coverage, the fades, the ring's morph) runs here on the CPU; the track masks' remain is not read (tracks not drawn).
@@ -212,14 +213,15 @@ impl SnowWorld for StreamedSnow {
 }
 
 impl StreamedSnow {
-    /// The vanilla location on a Bay pixel (ContentReader.HasLocation + GetLocation), read once a pixel.
+    /// The vanilla location on a pixel (ContentReader.HasLocation + GetLocation; past the Bay the town the world host
+    /// stands there, world.js locationIndex), read once a pixel.
     fn place_of(&self, x: i32, y: i32) -> Option<SnowPlace> {
         if let Some(p) = self.places.borrow().get(&(x, y)) {
             return *p;
         }
         let found = self.arena2.as_deref().and_then(|a| {
             let place = dfo_intent::Place::Exterior { px: x, py: y, region: String::new(), location: String::new() };
-            let loc = crate::places::bay_row(a, &place).ok().flatten()?;
+            let loc = crate::places::town_row(a, &place).ok().flatten()?;
             let d = &loc.exterior.exterior_data;
             let (w, h) = (d.width as i32, d.height as i32);
             if !is_vanilla_location(loc.map_table_data.location_type as i32) || w == 0 || h == 0 {
@@ -238,6 +240,49 @@ impl StreamedSnow {
 fn basic_roads() -> Option<&'static dfo_terrain::roads::RoadNet> {
     static NET: std::sync::OnceLock<Option<dfo_terrain::roads::RoadNet>> = std::sync::OnceLock::new();
     NET.get_or_init(|| dfo_terrain::roads::RoadNet::load(&dfo_terrain::roads::default_dir()).ok()).as_ref()
+}
+
+/// snowfallHost.js PAVED_RECORDS: the tiles the curve painter paves (Basic Roads' road and its diagonal flanks).
+const PAVED_RECORDS: [u8; 3] = [46, 47, 55];
+
+/// snowfallHost.js snowfallNetworkBeyond: a pixel past the Bay's roads off TESA's layer (arenaRoadByte), a painted
+/// tile (`painted`, the build's record of the tiles it wrote) a road's where paved, a track's where its centre lies
+/// within TRACK_TILE_REACH of the track's curve (curveField), else neither. None where the build painted nothing.
+fn snow_network_beyond(
+    x: i32,
+    y: i32,
+    painted: &[u8],
+    layer: &dfo_terrain::arena_roads::ArenaLayer,
+) -> Option<SnowRoadNet> {
+    use dfo_terrain::arena_roads::PathKind;
+    use dfo_terrain::roadcurves::{curve_field, TRACK_HALF};
+    use dfo_terrain::snow::law::{ROAD_NONE, ROAD_PATH, ROAD_ROAD};
+    if painted.is_empty() {
+        return None;
+    }
+    let (road, track) = (layer.byte(PathKind::Roads, x, y), layer.byte(PathKind::Tracks, x, y));
+    let tracks = curve_field(x, y, track, |a, b| layer.byte(PathKind::Tracks, a, b));
+    let reach = TRACK_HALF + std::f64::consts::FRAC_1_SQRT_2;
+    let painted = painted.to_vec();
+    let kind_at = move |tx: i32, tz: i32, tile: u8| {
+        let t = (tz * 128 + tx) as usize;
+        if painted.get(t).copied().unwrap_or(0) == 0 {
+            ROAD_NONE
+        } else if PAVED_RECORDS.contains(&(tile >> 2)) {
+            ROAD_ROAD
+        } else if tracks.as_ref().is_some_and(|f| f.tiles.get(t).is_some_and(|&d| f64::from(d) <= reach)) {
+            ROAD_PATH
+        } else {
+            ROAD_NONE
+        }
+    };
+    Some(SnowRoadNet {
+        roads: i32::from(road),
+        paths: i32::from(track),
+        road_corners: 0,
+        path_corners: 0,
+        kind_at: Some(Box::new(kind_at)),
+    })
 }
 
 /// snowfallHost.js snowfallNetwork over Basic Roads' arrays (no join bytes): a Bay pixel's network.
@@ -425,18 +470,28 @@ impl SnowfallHost {
         {
             let mut tiles = s.world.tiles.borrow_mut();
             tiles.retain(|k, _| pixels.iter().any(|p| p.0 == *k));
-            for (k, c, samples, normals, bytes, archive) in pixels {
+            for (k, c, samples, normals, bytes, archive, painted) in pixels {
                 let fresh = tiles.get(&k).is_none_or(|t| t.tile_map() != bytes);
                 if fresh {
-                    // snowGround.js roads: Basic Roads' network on a Bay pixel, classified over its tiles
-                    let roads = basic_roads().filter(|_| dfo_terrain::in_bay(k.0, k.1)).and_then(|net| {
-                        let n = snow_network(net, k.0, k.1);
-                        if (n.roads | n.road_corners | n.paths | n.path_corners) == 0 {
-                            return None;
-                        }
-                        let rect = s.world.place_of(k.0, k.1).map_or(TileRect::default(), |p| p.1);
-                        BasicRoadsTerrain::new(k.0, k.1, bytes, &[0; 16384], &n, &rect).ok().map(Rc::new)
-                    });
+                    // snowGround.js roads: Basic Roads' network on a Bay pixel, classified over its tiles; past the
+                    // Bay TESA's own roads, classified by the painter's word
+                    let roads = if dfo_terrain::in_bay(k.0, k.1) {
+                        basic_roads().and_then(|net| {
+                            let n = snow_network(net, k.0, k.1);
+                            if (n.roads | n.road_corners | n.paths | n.path_corners) == 0 {
+                                return None;
+                            }
+                            let rect = s.world.place_of(k.0, k.1).map_or(TileRect::default(), |p| p.1);
+                            BasicRoadsTerrain::new(k.0, k.1, bytes, &[0; 16384], &n, &rect).ok().map(Rc::new)
+                        })
+                    } else {
+                        crate::exterior::past_roads().and_then(|layer| {
+                            let n = snow_network_beyond(k.0, k.1, painted, &layer)?;
+                            BasicRoadsTerrain::new(k.0, k.1, bytes, &[0; 16384], &n, &TileRect::default())
+                                .ok()
+                                .map(Rc::new)
+                        })
+                    };
                     let t = PixelTile {
                         roads,
                         map: k,
@@ -580,5 +635,25 @@ mod law_tests {
         let t = snow_tier(&[0.5, 1.0, 0.5], &[0.0, 1.0, 0.0], &[0.5, 0.5], &[0, 0, 0], &u, Some(m), None);
         assert!((t.pos[1] - (1.0 + 0.2 + 0.008)).abs() < 1e-6, "{}", t.pos[1]);
         assert_eq!(t.cover[0], [1.0, 0.0]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn past_the_bay_a_painted_paved_tile_is_a_road_and_an_unpainted_one_none() {
+        use dfo_terrain::snow::law::{ROAD_NONE, ROAD_ROAD};
+        let layer = dfo_terrain::arena_roads::ArenaLayer::default();
+        // a pixel west of the Bay the build painted nothing on: no network
+        assert!(snow_network_beyond(-40, 200, &[], &layer).is_none());
+        let mut painted = vec![0u8; 16384];
+        painted[5 * 128 + 7] = 1;
+        let n = snow_network_beyond(-40, 200, &painted, &layer).expect("painted");
+        let kind = n.kind_at.as_ref().unwrap();
+        assert_eq!(kind(7, 5, 46 << 2), ROAD_ROAD, "a paved record the painter wrote");
+        assert_eq!(kind(8, 5, 46 << 2), ROAD_NONE, "a tile it did not write");
+        assert_eq!(kind(7, 5, 2 << 2), ROAD_NONE, "worn, with no track's curve near");
     }
 }

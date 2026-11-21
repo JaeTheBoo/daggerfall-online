@@ -67,6 +67,8 @@ struct Pixel {
     samples: Vec<f32>,
     normals: Vec<f32>,
     tiles: Vec<u8>,
+    /// The tiles the road painter wrote (PixelTerrain's `paths`; empty where it painted none).
+    paths: Vec<u8>,
     /// Deep Waters' bake of the pixel (its floor and surface), where it has sea.
     deep: Option<DeepBuild>,
     /// The ocean hole its floor opens, where it opens one.
@@ -167,7 +169,7 @@ pub struct Ground {
 
 // pkg-worldhosts-passes
 /// A held pixel for the snow: map pixel, scene corner, samples, normals, tile bytes, ground archive.
-pub type SnowPixel<'a> = ((i32, i32), [f32; 2], &'a [f32], &'a [f32], &'a [u8], u16);
+pub type SnowPixel<'a> = ((i32, i32), [f32; 2], &'a [f32], &'a [f32], &'a [u8], u16, &'a [u8]);
 
 /// Whether pixel-local point (x, z) metres lies in `rect`'s tiles.
 fn in_tiles(rect: Option<LocationRect>, x: f64, z: f64) -> bool {
@@ -241,7 +243,7 @@ pub fn set_past_roads(layer: Arc<dfo_terrain::arena_roads::ArenaLayer>) {
     *PAST_ROADS.write().unwrap_or_else(|e| e.into_inner()) = Some(layer);
 }
 
-fn past_roads() -> Option<Arc<dfo_terrain::arena_roads::ArenaLayer>> {
+pub(crate) fn past_roads() -> Option<Arc<dfo_terrain::arena_roads::ArenaLayer>> {
     PAST_ROADS.read().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
@@ -289,7 +291,18 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep, pit })
+    Ok(Pixel {
+        mesh,
+        flats,
+        water,
+        archive,
+        normals,
+        tiles: t.tilemap_bytes,
+        samples: t.samples,
+        paths: t.paths,
+        deep,
+        pit,
+    })
 }
 
 impl Builder {
@@ -985,8 +998,10 @@ impl Ground {
     /// scene, its height samples, its grid normals, its tile bytes (row 0 south) and its ground archive.
     pub fn snow_pixels(&self) -> Vec<SnowPixel<'_>> {
         let held = self.pixels.iter();
-        held.map(|(&k, p)| (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive))
-            .collect()
+        held.map(|(&k, p)| {
+            (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive, &p.paths[..])
+        })
+        .collect()
     }
 
     /// The raw tile byte under scene point (x, z) (world.js groundSampleAt's `tile`), None off the held pixels.
