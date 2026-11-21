@@ -7,9 +7,12 @@ use dfo_tail::revenant::{arts, feud, kinds, record, unquiet};
 use dfo_ui_systems::revenant::Revenant;
 use serde_json::Value;
 
-/// `tacticsSwitchOn()`.
-// shortcut: this client keeps no Enhanced AI switch; the page reads it on, so no "(with Enhanced AI)" is added.
-const TACTICS_ON: bool = true;
+/// `tacticsSwitchOn()` (src/ai/tactics.js:tacticsSwitchOn): the settings' Enhanced AI row, `pref:enhancedAI`.
+pub fn tactics_on() -> bool {
+    let row = crate::store::law("feat:enhanced-ai");
+    let store = crate::store::Store::open(crate::store::config_dir().as_deref());
+    row.is_some_and(|l| store.raw(l).eq_ignore_ascii_case("true"))
+}
 
 fn n(r: &Value, k: &str) -> f64 {
     r.get(k).and_then(Value::as_f64).unwrap_or(0.0)
@@ -19,7 +22,7 @@ fn on(r: &Value, k: &str) -> bool {
 }
 
 /// The card's fields from record `r` at minute `now`; `held` is `revenantHeld()` (Renown under the gate).
-pub fn card_of(r: &Value, now: f64, held: bool) -> Revenant {
+pub fn card_of(r: &Value, now: f64, held: bool, tactics: bool) -> Revenant {
     let s = |k: &str| r.get(k).and_then(Value::as_str).map(str::to_string);
     let kind = r.get("mobileType").and_then(Value::as_i64).unwrap_or(-1);
     let mood = s("personality")
@@ -57,7 +60,7 @@ pub fn card_of(r: &Value, now: f64, held: bool) -> Revenant {
         weak_known,
         weak_name: feud::weak_name(&weak).map(str::to_string),
         weak_hint: feud::weakness_kind(&weak).and_then(feud::weak_hint).map(str::to_string),
-        rule_lines: rule_lines(r, now, held),
+        rule_lines: rule_lines(r, now, held, tactics),
         history: list(r, "history")
             .map(|d| {
                 let ally = d.get("ally").and_then(Value::as_str).filter(|a| !a.is_empty()).map(str::to_string);
@@ -91,7 +94,7 @@ fn taken_name(it: &Value) -> String {
 
 /// The page's rule lines in its order (drawRevenantsPage): its will, its last stand (the Dread's two), its flight, its
 /// wounds, its ambition, its blood and its tears, its signature, its art and its band.
-fn rule_lines(r: &Value, now: f64, held: bool) -> Vec<String> {
+fn rule_lines(r: &Value, now: f64, held: bool, tactics: bool) -> Vec<String> {
     let rr = Some(r);
     let rank = n(r, "rank") as i32;
     let dread = on(r, "dread");
@@ -157,11 +160,11 @@ fn rule_lines(r: &Value, now: f64, held: bool) -> Vec<String> {
         out.push("If its will holds at your killing blow once more, it grows bolder.".into());
     }
     // signatureWords
-    if let Some(line) = feud::signature_stamp(rr).as_ref().and_then(signature_words) {
+    if let Some(line) = feud::signature_stamp(rr).as_ref().and_then(|s| signature_words(s, tactics)) {
         out.push(line);
     }
     // artWords
-    if let Some(a) = arts::art_words(rr, None, TACTICS_ON).filter(|a| !a.is_empty()) {
+    if let Some(a) = arts::art_words(rr, None, tactics).filter(|a| !a.is_empty()) {
         out.push(a);
     }
     // bandWords
@@ -182,7 +185,7 @@ const SIG_SHAPES: [(&str, &str); 6] = [
 const PYRE_WORDS: [&str; 5] = ["fire", "frost", "poison", "shock", "magic"];
 
 /// `signatureWords(sig)`.
-fn signature_words(sig: &Value) -> Option<String> {
+fn signature_words(sig: &Value, tactics: bool) -> Option<String> {
     let name = sig.get("name").and_then(Value::as_str).filter(|x| !x.is_empty())?;
     let kind = sig.get("kind").and_then(Value::as_str).unwrap_or("");
     let what = if kind == "pyre" {
@@ -192,7 +195,7 @@ fn signature_words(sig: &Value) -> Option<String> {
         SIG_SHAPES.iter().find(|(k, _)| *k == kind).map(|(_, w)| w.to_string())
     };
     let iron = if on(sig, "iron") { ", unstoppable" } else { "" };
-    let enhanced = if TACTICS_ON { "" } else { " (with Enhanced AI)" };
+    let enhanced = if tactics { "" } else { " (with Enhanced AI)" };
     Some(format!("Signature: {name}{}{iron}{enhanced}.", what.map(|w| format!(" - {w}")).unwrap_or_default()))
 }
 
@@ -255,7 +258,7 @@ mod tests {
             "lair": { "name": "Old Keep" }, "lairKnown": true, "scars": [{ "k": "fire" }], "learned": ["fireproof"],
             "wrath": 2, "weak": "silver", "weakKnown": 2, "history": [{ "deed": "fled", "unbroken": true, "at": 5 }],
             "sworn": true, "companion": { "loyalty": 80 } });
-        let c = card_of(&r, 1440.0, false);
+        let c = card_of(&r, 1440.0, false, true);
         assert!(c.out);
         assert_eq!(c.lair.as_deref(), Some("Old Keep"));
         assert_eq!(c.scars, ["fire"]);
