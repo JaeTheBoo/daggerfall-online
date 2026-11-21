@@ -31,7 +31,7 @@ pub(crate) fn lit(img: &[u8]) -> usize {
 
 /// frame.wgsl's Frame from a camera: proj, view, cam_pos, light_dir (sun 1), white ambient, fog off.
 fn frame_block(cam: &Camera) -> Vec<f32> {
-    let mut f = Vec::with_capacity(228);
+    let mut f = Vec::with_capacity(236);
     f.extend_from_slice(&cam.proj());
     f.extend_from_slice(&cam.view());
     let mut v = [[0.0f32; 4]; 17];
@@ -41,7 +41,7 @@ fn frame_block(cam: &Camera) -> Vec<f32> {
     for row in v {
         f.extend_from_slice(&row);
     }
-    f.resize(228, 0.0);
+    f.resize(236, 0.0); // through the jungle haze (frame.wgsl), 944 bytes
     f
 }
 

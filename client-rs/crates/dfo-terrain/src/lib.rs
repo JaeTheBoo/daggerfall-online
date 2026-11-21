@@ -13,9 +13,9 @@
 //! [`dress`]. A range's own relief, not wired into the kernel yet (as in the JS), is [`massif`]; the
 //! perennial snowline and the cap over it are [`snowcap`].
 //!
-//! Not here yet: the network past the Bay (Arena's roads, the curves, the A* fallback) and the join byte it ORs into
-//! the Bay's own edge pixels (arenaJoinByte, taken as 0), the landforms, a walled round
-//! past the Bay, World of Daggerfall's smoothing, the forests and the zones' lands, the ecotone, and the fixed town's
+//! The roads past the Bay come in with [`RoadJob::past`]: drawn as curves ([`roadcurves::paint_curved_paths`]), and
+//! their join byte OR'ed into the Bay's own edge pixels. Not here yet: the A* fallback, the landforms (so no bridges
+//! past the Bay), a walled round past the Bay, World of Daggerfall's smoothing, the forests and the zones' lands, the ecotone, and the fixed town's
 //! flat bed (src/world/water/waterBed.js flatGrid).
 
 pub mod arena_roads;
@@ -154,6 +154,9 @@ pub struct RoadJob<'a> {
     pub net: &'a roads::RoadNet,
     pub water: bool,
     pub smooth: bool,
+    /// The roads laid past the Bay (src/world/arenaRoads.js's layer), and the crossings' runs onto it; None paints the
+    /// Bay's table alone.
+    pub past: Option<&'a arena_roads::ArenaLayer>,
 }
 
 /// A pixel's location as the kernel takes it: the stamped tilemap and rect (set_location_tiles' DFU stamp, or
@@ -197,18 +200,42 @@ pub fn build_pixel_with(
             None => location::blend_location_terrain(&mut samples, avg, loc.rect),
         }
     }
-    let tile_data = tiles::generate_tile_data(&samples, px, py);
+    let mut tile_data = tiles::generate_tile_data(&samples, px, py);
     let mut paths = Vec::new();
     if let Some(job) = roads {
         paths = vec![0u8; t * t];
         let ring = town.as_ref().map(|s: &town::TownShape| s.ring.as_slice());
         let place = rect.map(|rect| roads::Place { rect, ring });
-        roads::paint_roads(&tile_data, &mut tilemap, &job.net.pixel(px, py), place, job.water, &mut paths);
+        let mut bytes = job.net.pixel(px, py);
+        match job.past {
+            // past the Bay the layer's roads and tracks are drawn as curves, then the rivers and streams as on the Bay
+            Some(layer) if !in_bay(px, py) => {
+                use arena_roads::PathKind::{Roads, Tracks};
+                let (road, track) = (bytes.road | layer.byte(Roads, px, py), bytes.track | layer.byte(Tracks, px, py));
+                let at = |is_road: bool, x: i32, y: i32| layer.byte(if is_road { Roads } else { Tracks }, x, y);
+                roadcurves::paint_curved_paths(
+                    &mut tile_data,
+                    &mut tilemap,
+                    (px, py),
+                    road,
+                    track,
+                    at,
+                    place,
+                    &mut paths,
+                );
+                (bytes.road, bytes.track, bytes.corners[0], bytes.corners[1]) = (0, 0, 0, 0);
+            }
+            // on the Bay, a crossing's join alone: the Bay's road carried out to its edge
+            Some(layer) => bytes.road |= layer.join_byte(px, py),
+            None => {}
+        }
+        roads::paint_roads(&tile_data, &mut tilemap, &bytes, place, job.water, &mut paths);
         if job.smooth {
             roads::smooth_road_heights(&mut samples, &tilemap, place);
         }
         if in_bay(px, py) {
-            roads::dry_road_heights(&mut samples, &tilemap, &paths, place, job.net.crossings(px, py));
+            let join = |x: i32, y: i32| job.past.map_or(0, |l| l.join_byte(x, y));
+            roads::dry_road_heights(&mut samples, &tilemap, &paths, place, job.net.crossings_joined(px, py, join));
         }
     }
     tiles::assign_tiles(&tile_data, &mut tilemap);

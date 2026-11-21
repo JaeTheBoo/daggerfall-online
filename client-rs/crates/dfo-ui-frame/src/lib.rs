@@ -8,6 +8,7 @@
 pub mod advance;
 pub mod asks;
 pub mod blood;
+pub mod blood_art;
 pub mod effect_text;
 pub mod face;
 pub mod flicker;

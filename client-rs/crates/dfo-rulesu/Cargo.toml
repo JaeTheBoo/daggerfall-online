@@ -1,0 +1,31 @@
+[package]
+name = "dfo-rulesu"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The last audit's rule gaps: a guild's own powers table, the watch's ask in a raid, the start menu's hand-off, the Imperial City's prebuild posts, the deep's bakes and its fog column."
+
+[dependencies]
+# prebuildWanted, NEED_AHEAD, PREBUILD_REACH (land::town) and capitalNear (land::sweeps)
+dfo-hosts = { path = "../dfo-hosts" }
+# the Imperial City's plan cells, carriers and landmark parts (makers::imperial*)
+dfo-scene = { path = "../dfo-scene" }
+# JS truthiness and Number() of the service's JSON
+dfo-items = { path = "../dfo-items" }
+# the forms' state (isTransformedLycanthrope)
+dfo-powers = { path = "../dfo-powers" }
+# the deep's bakes, frames, location rects and the floor's heights
+dfo-terrain = { path = "../dfo-terrain" }
+# the start window's buttons (menu StartAction)
+dfo-ui = { path = "../dfo-ui" }
+# the raw water column (deep_columns)
+dfo-rulesh = { path = "../dfo-rulesh" }
+# guildMay's default table (guild_law)
+dfo-society = { path = "../dfo-society" }
+# the guild window's facts and words (guild_ware_why, ware_row, logo_view)
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }

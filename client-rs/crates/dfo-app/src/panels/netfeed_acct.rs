@@ -29,18 +29,39 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
     feed.questlines = Some(Box::new(QlOffers::of(e)));
     let sworn = world.acct.sworn_stars.take();
-    let book = revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref(), sworn);
+    let pick = feed.sky_pick.borrow().clone();
+    let book = revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref(), sworn, pick.as_deref());
     // revenantStarsWindow.js: the sworn revenant's sky (its Accept written to the book above, setSwornStars);
     // captainTreeWindow.js: the captain's, its Accept read over the ledger's tree (setTree).
     // shortcut: the captain's tree is kept by this client only (no realm checkpoint carries modData.Captain); upgrade
     // when the client puts its save.
-    if let Some(sky) = sky::RvnSky::of(&book.list) {
-        feed.sky = Some(Box::new(sky));
-    }
+    feed.rvn_skies = sky::RvnSky::all(&book.list).into_iter().map(|(id, s)| (id, Box::new(s) as _)).collect();
     if let Some(c) = sky::captain_of(e, world.acct.captain_tree.as_deref()) {
         feed.captain = Some(c);
     }
+    // pkg-dungeon-windows: sigil.js renownOpens(REVENANT_MIN_RENOWN): online, held until the Renown is known and past it
+    let renown = world.acct.firmament.as_ref().map(|f| f.renown);
+    let book =
+        RevenantBook { held: !renown.is_some_and(|r| r >= dfo_tail::revenant::record::REVENANT_MIN_RENOWN), ..book };
     feed.revenants = Some(Box::new(book));
+    // pkg-dungeon-windows: the Arena window's board from the save (arenaGate.js board), on the team page its doors name
+    let gm = rows.own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
+    let page = feed.arena.as_ref().map_or("team", |d| dfo_ui_panes::arena::PAGES[d.page]);
+    // arenaOnline.js model(): the hall and the board wanted while the window stands open
+    let wall = world.wall_ms();
+    if world.acct.shown_panel() == Some(super::PanelId::Arena.name()) {
+        world.arena.want(wall);
+    }
+    let online = Some(world.arena.model(false, wall, world.sky_clock().0 / 1000.0));
+    // arenaOnline.js climb(): the account's, once its board is in, and whether a ladder bout is left
+    let climb = world.arena.board.as_ref().map(|b| {
+        use dfo_arena::arena::ladder::{arena_ladder_restore, next_ladder_bout};
+        next_ladder_bout(&arena_ladder_restore(b.pointer("/me/ladder").unwrap_or(&Value::Null))).is_some()
+    });
+    let gate = super::arena_gate::GateIn { at_gate: feed.at_arena_gate, health_share: 0.0, climb };
+    let mut door = super::arena::door_of(e, gm, world.sky_clock().0 / 1000.0, page, online, gate);
+    door.answer = world.arena.answer().clone();
+    feed.arena = Some(Box::new(door));
     let scry = scry_rows(world);
     let at = scry.as_ref().map(|(rows, at)| (&rows[..], *at));
     // the places scried this session stand in the save's discovery store until the realm keeps them
@@ -1947,6 +1968,7 @@ fn revenant_book(
     own_minutes: Option<f64>,
     dir: Option<&std::path::Path>,
     sworn: Option<Vec<String>>,
+    pick: Option<&str>,
 ) -> RevenantBook {
     use dfo_tail::revenant::record::{merge_revenants, sanitize_day};
     let slot = e.pointer("/modData/Revenant");
@@ -1957,7 +1979,7 @@ fn revenant_book(
     let kept = mirror.as_ref().and_then(|m| m.get("list")).and_then(Value::as_array).cloned().unwrap_or_default();
     let mut list = merge_revenants(&saved, &kept, &|v| v.clone());
     if let Some(ids) = sworn {
-        set_sworn_stars(&mut list, &ids);
+        set_sworn_stars(&mut list, &ids, pick);
     }
     let day = |v: Option<&Value>| sanitize_day(v.and_then(|v| v.get("lastDay")));
     let last_day = match (day(slot), day(mirror.as_ref())) {
@@ -1971,74 +1993,51 @@ fn revenant_book(
         let _ = std::fs::write(&p, book.to_string());
     }
     let now = own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
-    RevenantBook { list, now }
+    RevenantBook { list, now, held: false, tactics: super::revenant_rows::tactics_on() }
 }
 
-/// revenantCompanions.js `setSwornStars(id, ids)` on the first sworn revenant (the one the sky shows): its stars as
+/// revenantCompanions.js `setSwornStars(id, ids)` on the sworn revenant whose sky is open (`pick`): its stars as
 /// `rvnHeldStars(ids, points)`, unless `swornStarsRefusal` (no companion) says no; `rev` one on so the book's copy wins
 /// the merge (revenantCompanionUpdate).
 // shortcut: the health rescale (rvnStatScale) and the standing body's strength are not applied; upgrade when the sworn
 // body is the client's.
-fn set_sworn_stars(list: &mut [Value], ids: &[String]) {
+fn set_sworn_stars(list: &mut [Value], ids: &[String], pick: Option<&str>) {
     use dfo_ui_desk::sky::SkyState;
-    let Some(sky) = sky::RvnSky::of(list) else { return };
+    let is = |r: &Value| {
+        r.get("sworn") == Some(&Value::Bool(true))
+            && pick.is_none_or(|p| r.get("id").and_then(Value::as_str) == Some(p))
+    };
+    let Some(r) = list.iter_mut().find(|r| is(r)) else { return };
+    let sky = sky::RvnSky::of(r.clone());
     let set = sky.held(ids, sky.points());
-    let Some(r) = list.iter_mut().find(|r| r.get("sworn") == Some(&Value::Bool(true))) else { return };
     let Some(c) = r.get_mut("companion").and_then(Value::as_object_mut) else { return };
     c.insert("stars".into(), serde_json::json!(set));
     let rev = r.get("rev").and_then(Value::as_f64).unwrap_or(0.0);
     r["rev"] = serde_json::json!(rev + 1.0);
 }
 
-/// src/ui/revenant/revenantPage.js `drawRevenantsPage` over the book (revenant.js `revenantsFor`).
-// shortcut: each row has its name, rank, kind, trait, mood, counts, due minute, fate and sworn state; its lair, scars,
-// learned arts, wrath, weakness and the rule lines (revenantCard.js) are not read, and `held` (Renown under the gate)
-// is read as not held. Upgrade when revenantCard.js's lines are ported.
+/// src/ui/revenant/revenantPage.js `drawRevenantsPage` over the book (revenant.js `revenantsFor`), each card's words
+/// read off its record (revenant_rows). `held` is revenantHeld: online, Renown under the gate (or not yet known).
 struct RevenantBook {
     list: Vec<Value>,
     now: f64,
+    held: bool,
+    tactics: bool,
 }
 
 impl dfo_ui_systems::revenant::RevenantsState for RevenantBook {
     fn revenants(&self) -> Vec<dfo_ui_systems::revenant::Revenant> {
-        let s = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).map(str::to_string);
-        let n = |r: &Value, k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         self.list
             .iter()
             .filter(|r| r.get("gone") != Some(&Value::Bool(true)))
-            .map(|r| {
-                let kind = r.get("mobileType").and_then(Value::as_i64).unwrap_or(-1);
-                let mood = s(r, "personality")
-                    .and_then(|p| dfo_tail::revenant::personality::personality(&p))
-                    .map(|p| (p.label.to_string(), p.blurb.to_string()));
-                let sworn = r.get("sworn") == Some(&Value::Bool(true));
-                dfo_ui_systems::revenant::Revenant {
-                    id: s(r, "id").unwrap_or_default(),
-                    name: s(r, "name").unwrap_or_default(),
-                    rank: n(r, "rank") as i32,
-                    kind: dfo_tail::revenant::kinds::enemy_display_name(kind).unwrap_or("Foe").into(),
-                    trait_word: s(r, "trait"),
-                    elite: r.get("elite") == Some(&Value::Bool(true)),
-                    mood,
-                    defeated: r.get("defeated") == Some(&Value::Bool(true)),
-                    fate: s(r, "fate"),
-                    defeated_at: r.get("defeatedAt").and_then(Value::as_f64),
-                    sworn: sworn.then(|| ("with".to_string(), None)),
-                    kills: n(r, "kills") as u32,
-                    escapes: n(r, "escapes") as u32,
-                    returns: n(r, "returns") as u32,
-                    dread: r.get("dread") == Some(&Value::Bool(true)),
-                    due_at: n(r, "dueAt"),
-                    ..Default::default()
-                }
-            })
+            .map(|r| super::revenant_rows::card_of(r, self.now, self.held, self.tactics))
             .collect()
     }
     fn now(&self) -> f64 {
         self.now
     }
     fn held(&self) -> bool {
-        false
+        self.held
     }
     fn on(&self) -> bool {
         true
@@ -2220,7 +2219,7 @@ mod tests {
     #[test]
     fn the_skys_accept_writes_the_sworn_stars_one_revision_on() {
         let mut list = vec![serde_json::json!({ "id": "a", "sworn": true, "rev": 1, "companion": {} })];
-        set_sworn_stars(&mut list, &["oath".to_string()]);
+        set_sworn_stars(&mut list, &["oath".to_string()], None);
         assert_eq!(list[0]["rev"], serde_json::json!(2.0));
         assert!(list[0].pointer("/companion/stars").and_then(Value::as_array).is_some_and(|a| !a.is_empty()));
     }
@@ -2255,10 +2254,10 @@ mod tests {
         let r = |id: &str, rev: i64| serde_json::json!({ "id": id, "rev": rev, "mobileType": 7, "given": "Grushnak", "epithet": "the Butcher", "rank": 2 });
         let save =
             serde_json::json!({ "characterId": "c1", "modData": { "Revenant": { "v": 1, "list": [r("a", 1)] } } });
-        assert_eq!(revenant_book(&save, Some(5.0), Some(&dir), None).revenants().len(), 1);
+        assert_eq!(revenant_book(&save, Some(5.0), Some(&dir), None, None).revenants().len(), 1);
         let later =
             serde_json::json!({ "characterId": "c1", "modData": { "Revenant": { "v": 1, "list": [r("b", 1)] } } });
-        let book = revenant_book(&later, None, Some(&dir), None);
+        let book = revenant_book(&later, None, Some(&dir), None, None);
         assert_eq!(book.revenants().len(), 2, "the mirror keeps a");
         assert!(revenant_path(&dir, "../x").is_none());
         let _ = std::fs::remove_dir_all(&dir);

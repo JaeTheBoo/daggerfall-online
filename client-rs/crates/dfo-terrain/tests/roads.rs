@@ -88,7 +88,8 @@ fn matches_the_js_roads() {
         for run in want["runs"].as_array().unwrap() {
             let (water, smooth) = (run["water"].as_bool().unwrap(), run["smooth"].as_bool().unwrap());
             let at = format!("{} ({px}, {py}) water {water} smooth {smooth}", want["name"].as_str().unwrap());
-            let t = build_pixel_with(&ground, px, py, None, Some(RoadJob { net: &net, water, smooth })).unwrap();
+            let t = build_pixel_with(&ground, px, py, None, Some(RoadJob { net: &net, water, smooth, past: None }))
+                .unwrap();
             check(&at, &t, run);
         }
     }
@@ -115,7 +116,7 @@ fn matches_the_js_roads() {
             (as_i32(&r["xMin"]), as_i32(&r["xMax"]), as_i32(&r["yMin"]), as_i32(&r["yMax"])),
             "{at}: rect"
         );
-        let job = RoadJob { net: &net, water: true, smooth: true };
+        let job = RoadJob { net: &net, water: true, smooth: true, past: None };
         let t = build_pixel_with(
             &ground,
             px,
@@ -147,7 +148,7 @@ fn matches_the_js_roads() {
             (as_i32(&r["xMin"]), as_i32(&r["xMax"]), as_i32(&r["yMin"]), as_i32(&r["yMax"])),
             "{at}: rect"
         );
-        let job = RoadJob { net: &net, water: true, smooth: true };
+        let job = RoadJob { net: &net, water: true, smooth: true, past: None };
         let t = build_pixel_with(
             &ground,
             px,

@@ -10,14 +10,13 @@ use dfo_sysb::nr::portal_stone::{
 };
 
 use super::feed::WindowRows;
+use dfo_intent::Intent;
+
 use super::{ask, WinOut};
 
 pub const SCREEN: &str = "portalStone";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("portalStone", "src/ui/travel/travelMapDoor.js:travelMapDoorReady (the map's teleport pick from a host: no door)"),
-    ("portalStone", "src/scenes/pvpFlagHost.js:pvpFightLeft (the combat lock's seconds)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// Where the player stands, as the stone's door reads it.
 #[derive(Clone, Copy, Debug, Default)]
@@ -83,16 +82,82 @@ pub fn spend_or_line(list: &mut Vec<Item>, at: usize) -> Result<(), String> {
     }
 }
 
+// pkg-winrows-smallports
+/// src/ui/travel/travelMapDoor.js:travelMapDoorReady: the held map chosen (ui/map/mapSkin.js heldMapChosen: it reads
+/// no ARENA2 art) or the classic window's art (TRAV0I00 and its pages) loaded. `open_stone`'s `map_ready`.
+pub fn travel_map_door_ready(held_map_chosen: bool, classic_art_loaded: bool) -> bool {
+    held_map_chosen || classic_art_loaded
+}
+
 #[derive(Default)]
 pub struct PortalStoneHost {
     /// The destination asked for, by name, until the world answers.
     asked: Option<String>,
+    /// A stone used and its map up: the map's next pick is the stone's (`onTeleport`), not a journey.
+    armed: bool,
+    // pkg-winrows-econday
+    /// pvpFlagHost.js `pvpFightLeft()`: the combat lock left on me, ms, fed each tick off the flag host.
+    pub fight_left_ms: f64,
+}
+
+/// The tick's presses as the stone host takes them: a Portal Stone used becomes the stone's `Use`
+/// (src/scenes/world.js `openPortal` -> `openPortalStone`, nothing spent yet), and, while a stone is `armed`, the travel
+/// map's pick becomes its `Pick` (the map's `onTeleport` -> `standPortal`) rather than a journey.
+pub fn route(intents: Vec<Intent>, player: Option<&dfo_intent::Player>, armed: bool) -> Vec<Intent> {
+    let stone = |id: u64| {
+        player.is_some_and(|p| {
+            p.items.iter().any(|i| i.id == id && i.name == dfo_events::gate::spoils::PORTAL_STONE_NAME)
+        })
+    };
+    intents
+        .into_iter()
+        .map(|i| match i {
+            Intent::UseItem { item } if stone(item) => ask(SCREEN, "Use", &[&item.to_string()]),
+            Intent::Travel { px, py } if armed => ask(SCREEN, "Pick", &[&px.to_string(), &py.to_string()]),
+            i => i,
+        })
+        .collect()
+}
+
+/// Where the player stands as the client knows it: under the open sky when the place is the open world.
+/// shortcut: no hold (fight, duel, siege, journey), swim, deck or own-gate row reaches the client; the world refuses
+/// those at the stand. Feed them when NetRows carries them.
+pub fn here_of(place: Option<&dfo_intent::Place>) -> Here {
+    Here { open_sky: matches!(place, Some(dfo_intent::Place::Exterior { .. })), ..Default::default() }
 }
 
 impl PortalStoneHost {
+    pub fn armed(&self) -> bool {
+        self.armed
+    }
+
+    /// A stone's `Use` from [`route`]: the door asked, then the travel map opened in its teleport mode (`opens_map`).
+    /// The classic map's art is the client's own (screens.rs), so the map door is ready.
+    pub fn used(&mut self, h: &Here) -> (bool, WinOut) {
+        let (ok, out) = self.open_stone(h, travel_map_door_ready(false, true));
+        self.armed = ok;
+        (ok, out)
+    }
+
+    /// The map's `Pick` from [`route`]: the stand, the stone disarmed.
+    /// shortcut: the classic map's pick reaches the client as a pixel alone, so the opened line names no town; pass
+    /// the map's own name once its intent carries one.
+    pub fn picked(&mut self, h: &Here, px: i32, py: i32) -> WinOut {
+        self.armed = false;
+        self.stand(h, px, py, "the place picked")
+    }
+
+    /// The map shut with no pick: nothing spent, the stone disarmed.
+    pub fn map_shut(&mut self) {
+        self.armed = false;
+    }
+
     /// `openPortalStone`: a stone used. False (with the line said) where no portal opens or no map shows.
     pub fn open_stone(&self, h: &Here, map_ready: bool) -> (bool, WinOut) {
         let mut out = WinOut::default();
+        if self.lock_refused(&mut out) {
+            return (false, out);
+        }
         match door_refusal(h) {
             Some(why) => out.says.push(why.into()),
             None if !map_ready => out.says.push(text::NO_MAP.into()),
@@ -104,6 +169,9 @@ impl PortalStoneHost {
     /// `standPortal`: the map's pick (or a kept spot) at map pixel (`px`, `py`), named `name`, asked of the world.
     pub fn stand(&mut self, h: &Here, px: i32, py: i32, name: &str) -> WinOut {
         let mut out = WinOut::default();
+        if self.lock_refused(&mut out) {
+            return out;
+        }
         if let Some(why) = door_refusal(h) {
             out.says.push(why.into());
             return out;
@@ -111,6 +179,15 @@ impl PortalStoneHost {
         self.asked = Some(name.into());
         out.intents.push(ask(SCREEN, "open", &[&px.to_string(), &py.to_string(), name]));
         out
+    }
+
+    /// `lockRefused()`: the combat lock holds the stone, its seconds said (`pvpLockSay(pvpPortalLockText(s))`).
+    fn lock_refused(&self, out: &mut WinOut) -> bool {
+        let s = dfo_arena::pvp::hud::pvp_lock_secs(self.fight_left_ms);
+        if s > 0.0 {
+            out.says.push(dfo_arena::pvp::hud::pvp_portal_lock_text(s).english());
+        }
+        s > 0.0
     }
 
     /// The world's answer to a stand: the portal opened, or the line why not.
@@ -182,5 +259,28 @@ mod tests {
         assert!(spend_or_line(&mut list, 0).is_ok());
         assert!(list.is_empty());
         assert_eq!(spend_or_line(&mut list, 0), Err(text::gone()));
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_map_door_is_ready_on_either_skin() {
+        assert!(travel_map_door_ready(true, false) && travel_map_door_ready(false, true));
+        let open = Here { open_sky: true, ..Default::default() };
+        let (ok, o) = PortalStoneHost::default().open_stone(&open, travel_map_door_ready(false, false));
+        assert!(!ok);
+        assert_eq!(o.says, vec![text::NO_MAP]);
+    }
+
+    // pkg-winrows-econday
+    #[test]
+    fn the_combat_lock_holds_the_stone_and_says_its_seconds() {
+        let mut h = PortalStoneHost { fight_left_ms: 4_200.0, ..Default::default() };
+        let here = Here { open_sky: true, ..Default::default() };
+        let (ok, out) = h.open_stone(&here, true);
+        assert!(!ok);
+        assert_eq!(out.says, vec!["You are in combat. Wait 5 s to use a Portal Stone.".to_string()]);
+        assert!(h.stand(&here, 1, 2, "x").intents.is_empty(), "the step held too");
+        h.fight_left_ms = 0.0;
+        assert!(h.open_stone(&here, true).0);
     }
 }

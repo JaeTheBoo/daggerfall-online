@@ -538,8 +538,8 @@ impl Panel for Poi {
             Some(PoiRequest::Library) => Out::Open(PanelId::PoiLibrary),
             Some(PoiRequest::Approvals) => Out::Open(PanelId::PoiReview),
             Some(PoiRequest::History) => Out::Open(PanelId::PoiHistory),
-            Some(PoiRequest::EditUvs(_)) => Out::Open(PanelId::PoiUv),
-            Some(PoiRequest::Select(_) | PoiRequest::Tool(_)) => {
+            // the host reads the part's mesh first, then opens the UV window (hosts/staff3 poi_uv)
+            Some(PoiRequest::Select(_) | PoiRequest::Tool(_) | PoiRequest::EditUvs(_)) => {
                 Out::Send(req(PanelId::PoiEditor, r.as_ref().expect("a press")))
             }
             r => send_or_close(PanelId::PoiEditor, r, |r| matches!(r, PoiRequest::Close)),

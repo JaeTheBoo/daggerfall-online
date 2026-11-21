@@ -1475,6 +1475,14 @@
   "default": "true"
  },
  {
+  "item": "feat:enhanced-ai/telegraphContrast",
+  "key": "pref:telegraphContrast",
+  "label": "Telegraph contrast",
+  "help": "Thicker lines, a white edge and a pattern for every marked attack.",
+  "kind": "switch",
+  "default": "false"
+ },
+ {
   "item": "Enhancements/EnhancedCombatAI",
   "key": "Enhancements/EnhancedCombatAI",
   "label": "Smarter Enemies",

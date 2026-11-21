@@ -63,6 +63,17 @@ impl HeldSwings {
         })
     }
 
+    /// gsFoesHost.js `routeHit` for a layout foe the server runs (hosts3-gaps6): my swing on its number `i`, kept
+    /// for its verdict and asked of the server (`hit`, `l<i>`).
+    pub fn struck_layout(&mut self, blows: &mut Blows, i: u64, now: f64, hand: SwingHand) -> bool {
+        blows.keep(wire_key(i, false), now, hand);
+        let q = &mut self.queued;
+        blows.send(json!({ "t": "hit", "i": i, "kind": "melee" }), &mut |f| {
+            q.push(f.clone());
+            true
+        })
+    }
+
     /// gsLedHost.js `swing`: a held foe's blow at my player came due; the server is asked to roll it.
     // shortcut: no foe brain or shaft in dfo-app calls this yet; the pool's foe AI (hostCombat.js) does once it
     // lands.
@@ -92,9 +103,6 @@ impl HeldSwings {
     }
 
     /// gsBlowHost.js `sendServedShot`: shot `n` went up with its frame; its shaft's verdict may come.
-    // shortcut: no foe brain or shaft in dfo-app calls this yet; the pool's foe AI (hostCombat.js) does once it
-    // lands.
-    #[allow(dead_code)]
     pub fn shot(&mut self, blows: &mut Blows, frame: Value, n: u32) {
         blows.shot(n);
         self.queued.push(frame);
@@ -106,7 +114,10 @@ impl HeldSwings {
     // shortcut: no ray is cast (losClear true) and friendly protection is off; cast against the dungeon's collider
     // once the hosts read it.
     pub fn reached(&self, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3]) -> Vec<u64> {
-        let keys: Vec<u64> = pool.keys().into_iter().filter(|k| self.held.contains_key(k)).collect();
+        // hosts3-gaps6: and the layout foes the server streams (its own, GS_FOE_OWNER's)
+        let served =
+            |k: &u64| self.held.contains_key(k) || pool.get(*k).is_some_and(|f| f.owner == dfo_wire::gs::GS_FOE_OWNER);
+        let keys: Vec<u64> = pool.keys().into_iter().filter(served).collect();
         let views: Vec<FoeView> = keys
             .iter()
             .filter_map(|k| pool.get(*k))
@@ -133,6 +144,51 @@ impl HeldSwings {
     }
 }
 
+/// src/systems/spellcast.js `PLAYER_ARROW_DOWN`, `PLAYER_ARROW_SIDE`: a player's shaft leaves the bow hand, this far
+/// below the eye along the camera's up and to its side (DaggerfallMissile.cs GetAimPosition).
+pub const PLAYER_ARROW_DOWN: f64 = 0.11;
+pub const PLAYER_ARROW_SIDE: f64 = 0.15;
+
+/// spellcast.js `playerArrowOrigin(eye, lookDir, flipHorizontal)`.
+pub fn player_arrow_origin(eye: [f64; 3], dir: [f64; 3], flip: bool) -> [f64; 3] {
+    let fl = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+    let fl = if fl == 0.0 { 1.0 } else { fl };
+    let f = [dir[0] / fl, dir[1] / fl, dir[2] / fl];
+    let (mut rx, mut rz) = (f[2], -f[0]);
+    let rl = rx.hypot(rz);
+    if rl < 1e-6 {
+        (rx, rz) = (1.0, 0.0);
+    } else {
+        (rx, rz) = (rx / rl, rz / rl);
+    }
+    let (ux, uy, uz) = (f[1] * rz, f[2] * rx - f[0] * rz, -f[1] * rx);
+    let side = if flip { -PLAYER_ARROW_SIDE } else { PLAYER_ARROW_SIDE };
+    [
+        eye[0] - ux * PLAYER_ARROW_DOWN + rx * side,
+        eye[1] - uy * PLAYER_ARROW_DOWN,
+        eye[2] - uz * PLAYER_ARROW_DOWN + rz * side,
+    ]
+}
+
+/// src/scenes/gsShots.js `gsShotOf(shaft, drawMs, count)`: a plain shaft's `shot` frame (no technique, not summoned,
+/// the bow in the main hand).
+pub fn shot_of(pos: [f64; 3], dir: [f64; 3], draw_ms: f64, count: u32, bow: Option<&Value>) -> Value {
+    use dfo_wire::gs::{GS_SHOT_DRAW_MS_MAX, GS_SHOT_ID_MAX};
+    let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+    let l = if l == 0.0 { 1.0 } else { l };
+    let mm = |v: f64| (v * 1000.0).round() / 1000.0;
+    let tt = |v: f64| (v / l * 10000.0).round() / 10000.0;
+    let field = |k: &str| bow.and_then(|b| b.get(k)).cloned().filter(|v| !v.is_null()).unwrap_or(json!(0));
+    json!({
+        "t": "shot",
+        "n": ((f64::from(count) - 1.0) % GS_SHOT_ID_MAX) as u64 + 1,
+        "o": [mm(pos[0]), mm(pos[1]), mm(pos[2])],
+        "d": [tt(dir[0]), tt(dir[1]), tt(dir[2])],
+        "dr": draw_ms.round().clamp(0.0, GS_SHOT_DRAW_MS_MAX) as u64,
+        "w": [field("templateIndex"), field("material")],
+    })
+}
+
 /// Whom a held foe's blow strikes.
 #[allow(dead_code)] // shortcut: built by the held-foe brain once it lands (see `maul`)
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -153,7 +209,7 @@ mod tests {
         assert!(!h.struck(&mut b, 4, 0.0, SwingHand::default()), "not held");
         h.hold(4, Some(9));
         assert!(h.struck(&mut b, 4, 0.0, SwingHand::default()));
-        assert_eq!(h.queued, vec![json!({ "t": "hit", "i": 9, "xs": 1, "kind": "melee", "dmg": 0, "q": 1 })]);
+        assert_eq!(h.queued, vec![json!({ "t": "hit", "i": 9, "xs": 1, "kind": "melee", "dmg": 0, "bh": 1, "q": 1 })]);
         let v = b.verdict(&json!({ "t": "blow", "i": 9, "xs": 1, "d": 4, "q": 1 }), 1.0);
         assert!(matches!(v, Some(super::super::blow::Verdict::Played(_))));
         h.hold(4, None);

@@ -127,6 +127,9 @@ pub struct Missile {
     pub pos: [f64; 3],
     pub dir: [f64; 3],
     pub age: f64,
+    /// pkg-dungeon: the spell's record and the caster's level, for a body it strikes (DEX5b `send`).
+    pub spell: Option<serde_json::Value>,
+    pub level: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -229,7 +232,16 @@ impl Flights {
             r if flies(r) && n > 1e-9 => {
                 let dir = dir.map(|v| v / n);
                 let blast = r == 4;
-                self.missiles.push(Missile { element: element.min(4), kind, blast, pos: eye, dir, age: 0.0 });
+                self.missiles.push(Missile {
+                    element: element.min(4),
+                    kind,
+                    blast,
+                    pos: eye,
+                    dir,
+                    age: 0.0,
+                    spell: None,
+                    level: 1.0,
+                });
             }
             _ => {}
         }

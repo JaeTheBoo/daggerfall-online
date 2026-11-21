@@ -58,7 +58,9 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &SystemsBooks) -> Option
 
         ("decor", "None" | "Mode" | "Select" | "Sort" | "Size") => Window,
         ("decor", "Start" | "Act" | "Bar" | "Slot" | "Close") => Local(DECOR),
-
+        // pkg-winrows-homeroutes: a placed piece pressed (activateDecor) is win_hosts.rs's
+        ("decor", "hearth" | "stores" | "music" | "station" | "chest") => return None,
+        // pkg-winrows-homeroutes end
         ("rest", "None") => Window,
         ("rest", "RestWhile" | "RestHealed" | "Start" | "LoiterInstead" | "Stop" | "StopChannel") => Local(REST),
         ("rest", "Close" | "Finished") => Local("restWindow.js onClose and onRestFinished"),
@@ -81,6 +83,8 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &SystemsBooks) -> Option
         ("growth", "Choose" | "Reset" | "Swap") => Local(SPEC_ACT),
 
         ("legacy", "None" | "Close") | ("succession", "None") => Window,
+        // pkg-winrows-talk
+        ("legacy", "Topic") => Local("legacyHost.js topicRows: the topic's answer (answerTopic, answerDeed)"),
         ("legacy" | "succession", "Model") => Local("chargenSession.js: the founding model"),
         ("legacy" | "succession", "Choose" | "Act" | "End") | ("succession", "Close") => {
             Local("legacyDoor.js: the legacy rules")

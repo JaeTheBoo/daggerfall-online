@@ -144,6 +144,16 @@ pub fn pick_stood<'a>(
     d: V3,
     reach: f64,
 ) -> Option<(String, Option<String>)> {
+    nearest(stood, o, d, reach).map(|(_, id, key)| (id.to_owned(), key))
+}
+
+/// The nearest standing triangle a ray meets: its distance, its POI and its part's key.
+fn nearest<'a>(
+    stood: impl Iterator<Item = (&'a str, &'a Value, &'a [dfo_render::scene::MeshData])>,
+    o: V3,
+    d: V3,
+    reach: f64,
+) -> Option<(f64, &'a str, Option<String>)> {
     let mut best: Option<(f64, &str, Option<String>)> = None;
     for (id, doc, meshes) in stood {
         for (i, m) in meshes.iter().enumerate() {
@@ -161,7 +171,7 @@ pub fn pick_stood<'a>(
             }
         }
     }
-    best.map(|(_, id, key)| (id.to_owned(), key))
+    best
 }
 
 /// The world the editor reads (poiEditorMount.js mountPoiEditor's host): the stood POIs' pick, a pixel's corner, the
@@ -184,8 +194,25 @@ pub fn with_world<R>(
         let (fx, fz) = ((p[0] / size).floor(), (p[2] / size).floor());
         Some((origin.0 as i64 + fx as i64, origin.1 as i64 - fz as i64, p[0] - fx * size, p[2] - fz * size))
     };
-    let hit = |o, d| ground_hit(&height, o, d, dfo_scene::poi::editor_eye::POI_PICK_REACH);
+    // poiEditorHost.js groundHit: the nearer of the drawn ground and a standing POI's triangles
+    let hit = |o: V3, d: V3| {
+        let reach = dfo_scene::poi::editor_eye::POI_PICK_REACH;
+        let g = ground_hit(&height, o, d, reach);
+        let m = nearest(stand.stood(), o, d, reach).map(|(k, ..)| [o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k]);
+        let dist = |p: &V3| (p[0] - o[0]).powi(2) + (p[1] - o[1]).powi(2) + (p[2] - o[2]).powi(2);
+        match (g, m) {
+            (Some(g), Some(m)) => Some(if dist(&m) < dist(&g) { m } else { g }),
+            (g, m) => g.or(m),
+        }
+    };
+    // poiHost.js partOf(id, key).box: the standing part's mesh boxed in the world
+    let part_box = |id: &str, key: &str| {
+        let (_, doc, meshes) = stand.stood().find(|(i, ..)| *i == id)?;
+        let i = doc["parts"].as_array()?.iter().position(|p| p["key"].as_str() == Some(key))?;
+        mesh_box(meshes.get(i)?)
+    };
     let w = super::poi_editor::PoiWorld {
+        part_box: &part_box,
         pick: &pick,
         translation: &translation,
         surface_at: &height,
@@ -222,12 +249,20 @@ pub fn gizmo_quads(
 
 /// The editor panel's own words for the host (ui/poi/poiEditorPanel.js -> poiEditorMount.js): its tools, the space and
 /// the snap, undo and redo, and its two ways out. The rest pass on to the service.
-pub fn claim_editor(poi: &mut PoiEditorHost, intents: Vec<Intent>) -> Vec<Intent> {
+pub fn claim_editor(
+    poi: &mut PoiEditorHost,
+    uv: &mut super::poi_uv::PoiUvHost,
+    stand: &crate::world::stream::poi::PoiStand,
+    intents: Vec<Intent>,
+) -> Vec<Intent> {
     use super::poi_editor::Mode;
     intents
         .into_iter()
         .filter(|i| {
             let Intent::Ui(a) = i else { return true };
+            if a.screen == "poiuv" && poi.on {
+                return !uv.word(&a.verb, a.args.first().map(String::as_str));
+            }
             if a.screen != "poieditor" || !poi.on {
                 return true;
             }
@@ -241,6 +276,21 @@ pub fn claim_editor(poi: &mut PoiEditorHost, intents: Vec<Intent>) -> Vec<Intent
                 ("ToggleSpace", _) => poi.local = !poi.local,
                 ("ToggleSnap", _) => poi.snap_on = !poi.snap_on,
                 ("Undo", _) => drop(poi.edit.undo()),
+                // the panel's New POI (placeNew): it stands where the next click is
+                ("NewPoi", _) => poi.place_new("New POI"),
+                // the inspector's Edit UVs on a material of the part held (poiUvPanel.js open)
+                ("EditUvs", Some(n)) => {
+                    let sel = poi.edit.selection();
+                    let doc = sel.and_then(|s| poi.edit.doc_of(&s.id));
+                    let key = sel.and_then(|s| s.part.as_deref());
+                    let parts = doc.and_then(|d| d["parts"].as_array());
+                    let part = parts.and_then(|ps| ps.iter().find(|p| p["key"].as_str() == key));
+                    if let Some(p) = part {
+                        let bytes = p["mesh"].as_str().and_then(|sha| stand.assets.get(sha));
+                        let pic = |sha: &str| stand.assets.get(sha).and_then(super::poi_uv::png_size);
+                        uv.open(p, n.parse().unwrap_or(0), bytes, &pic);
+                    }
+                }
                 ("Redo", _) => drop(poi.edit.redo()),
                 // shortcut: 'here' stands the eye where it is but the body stays put (no landing teleport yet);
                 // upgrade with poiEditorMount.js exit's floorLanding once the app teleports the body.
@@ -252,6 +302,20 @@ pub fn claim_editor(poi: &mut PoiEditorHost, intents: Vec<Intent>) -> Vec<Intent
             false
         })
         .collect()
+}
+
+/// A mesh's vertices placed by its model, boxed `[x0, y0, z0, x1, y1, z1]`.
+fn mesh_box(m: &dfo_render::scene::MeshData) -> Option<[f64; 6]> {
+    let mm = &m.model;
+    let mut b: Option<[f64; 6]> = None;
+    for p in m.positions.chunks_exact(3) {
+        let w: V3 = std::array::from_fn(|r| (mm[r] * p[0] + mm[4 + r] * p[1] + mm[8 + r] * p[2] + mm[12 + r]) as f64);
+        b = Some(match b {
+            None => [w[0], w[1], w[2], w[0], w[1], w[2]],
+            Some(b) => std::array::from_fn(|i| if i < 3 { b[i].min(w[i]) } else { b[i].max(w[i - 3]) }),
+        });
+    }
+    b
 }
 
 /// Möller-Trumbore: the ray's distance to a two-sided triangle.

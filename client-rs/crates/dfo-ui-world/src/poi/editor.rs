@@ -294,6 +294,8 @@ pub enum PoiRequest {
     Withdraw,
     Retire,
     Revert,
+    /// The eye's speed set (m/s).
+    EyeSpeed(f64),
     Close,
 }
 
@@ -355,7 +357,15 @@ impl PoiEditor {
                     None => B::off("Redo"),
                 };
                 b.row(Row::plain("", vec![]), None, vec![undo, redo]);
-                b.note(format!("Eye {} m/s", bar.speed));
+                // ui/poi/poiEditorPanel.js speed field (setEyeSpeed): halved or doubled, the host clamps it
+                b.row(
+                    Row::plain(format!("Eye {} m/s", bar.speed), vec![]),
+                    None,
+                    vec![
+                        B::button("Slower", PoiRequest::EyeSpeed(bar.speed / 2.0)),
+                        B::button("Faster", PoiRequest::EyeSpeed(bar.speed * 2.0)),
+                    ],
+                );
                 b.title("");
                 b.row(
                     Row::plain("", vec![]),

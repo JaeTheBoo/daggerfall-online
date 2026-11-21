@@ -45,6 +45,7 @@ pub fn plan(n: &Node, rows: &dyn GatherRows, basket: bool, only: bool) -> Plan {
         verb,
         rest,
         ready,
+        loot: false,
         needs_rank: None,
         profession: "herbalism",
     };

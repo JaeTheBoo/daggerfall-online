@@ -19,6 +19,7 @@ pub const TAVERN_DOOR: &str = "tavern";
 pub const LEVELING_DOOR: &str = "leveling";
 pub const VIRTUE_DOOR: &str = "virtue";
 pub const CHAPTER_ROLL_DOOR: &str = "chapterroll";
+pub const HALL_OF_RECORDS_DOOR: &str = "hallofrecords";
 
 /// `levelingSettings()` as the online realm keeps it (DFU's defaults).
 // shortcut: the settings are the defaults, not read from the world; upgrade when the realm sends them.
@@ -47,7 +48,10 @@ pub enum DoorWindow {
 
 /// The window for door `door`, from the player's rows; None for a door that is not one of these.
 pub fn open(door: &str, p: Option<&Player>) -> Option<DoorWindow> {
-    let rows: Vec<String> = p.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default();
+    let rows: Vec<String> = match p {
+        Some(p) if !p.door_rows.is_empty() => p.door_rows.clone(),
+        _ => p.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default(),
+    };
     Some(match door {
         TAVERN_DOOR => DoorWindow::Tavern(TavernWindow::default()),
         LEVELING_DOOR => DoorWindow::Leveling(LevelingChoice::new(leveling_options(LEVELING, true), false, None)),
@@ -69,6 +73,14 @@ pub fn open(door: &str, p: Option<&Player>) -> Option<DoorWindow> {
                 rows.split_first().map_or((String::new(), Vec::new()), |(t, l)| (t.clone(), l.to_vec()));
             let v = page_view(Some(&title), Some(CHAPTER_ROLL_AUTHOR), lines, false, false);
             DoorWindow::Roll(PageWindow::new("", v))
+        }
+        // ui/hallOfRecords.js hallOfRecordsWindow: the seat's Chronicle under its title, by the Chronicle's hand.
+        // shortcut: the shown-page panel, not the book reader (as the chapter's roll); upgrade with the reader.
+        HALL_OF_RECORDS_DOOR => {
+            let (title, lines) =
+                rows.split_first().map_or((String::new(), Vec::new()), |(t, l)| (t.clone(), l.to_vec()));
+            let author = dfo_ui_cards::hall_of_records::HALL_OF_RECORDS_AUTHOR;
+            DoorWindow::Roll(PageWindow::new("", page_view(Some(&title), Some(author), lines, false, false)))
         }
         _ => return None,
     })

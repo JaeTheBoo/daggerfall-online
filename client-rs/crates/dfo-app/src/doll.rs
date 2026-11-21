@@ -78,8 +78,14 @@ pub fn doll_key(p: &Player) -> (String, bool, u8, Vec<Look>) {
     (p.race.clone(), p.female, p.face, worn)
 }
 
-/// The player's doll from ARENA2 (`read` a file by name).
-pub fn compose_player(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette, p: &Player) -> Result<Doll, String> {
+/// The player's doll from ARENA2 (`read` a file by name), on the race's backdrop or (`backdrop` false, a peer's doll:
+/// remotePlayers.js `_composeDoll`'s `background: false`) on nothing, so the figure can be cut out.
+pub fn compose_player(
+    read: &dyn Fn(&str) -> Option<Vec<u8>>,
+    pal: &DfPalette,
+    p: &Player,
+    backdrop: bool,
+) -> Result<Doll, String> {
     let load = |name: &str| -> Result<Vec<u8>, String> { read(name).ok_or_else(|| format!("no {name}")) };
     let img = |name: &str, bytes: &[u8]| -> Result<Layer, String> {
         let f = ImgFile::load(bytes, name, Some(pal.clone())).map_err(|e| e.to_string())?;
@@ -109,13 +115,109 @@ pub fn compose_player(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette, p
     };
     let items: Vec<Layer> = plan.items.iter().filter_map(|(slot, image)| layer(*slot, image)).collect();
     let cloak = plan.cloak.as_ref().and_then(|(slot, image)| layer(*slot, image));
-    let body = Body { background: bg.bitmap(0, 0), nude: &nude, clothed: &clothed, head: &head };
+    let background = bg.bitmap(0, 0).filter(|_| backdrop);
+    let body = Body { background, nude: &nude, clothed: &clothed, head: &head };
     Ok(compose(pal, &body, cloak.as_ref(), &items, plan.chest_covered, plan.legs_covered, false))
+}
+
+/// pkg-dungeon: remotePlayers.js:peerStubEntity: a peer's look as the doll's player. The look is relay data: the race
+/// and face are clamped, an item outside the doll's groups or past the 27 slots is dropped. A piece worn in a look
+/// (its `ap`) is drawn as the look (appearanceLaw.js:drawnPiece). The stub keeps no `artifact` field, so a peer's
+/// artifact draws as its template, as the JS draws it; the hands and the hand wraps are the template's.
+pub fn peer_player(look: &serde_json::Value) -> Player {
+    use serde_json::{json, Value};
+    const GROUPS: [&str; 5] = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
+    let uint =
+        |v: Option<&Value>, max: f64| v.and_then(|v| v.as_f64()).filter(|v| *v >= 0.0).map(|v| v.min(max).floor());
+    let race = look.get("race").and_then(|r| r.as_str()).map_or("Breton".to_string(), |r| r.chars().take(16).collect());
+    let female = look.get("gender").and_then(|g| g.as_str()) == Some("female");
+    let face = uint(look.get("faceIndex"), 9.0).unwrap_or(0.0) as u8;
+    let mut items = Vec::new();
+    for it in look.get("items").and_then(|i| i.as_array()).into_iter().flatten().take(27) {
+        let Some(ti) = uint(it.get("templateIndex"), 65535.0) else { continue };
+        let Some(slot) = uint(it.get("equipSlot"), 1e6).filter(|s| *s < 27.0) else { continue };
+        let Some(group) = it.get("group").and_then(|g| g.as_str()).filter(|g| GROUPS.contains(g)) else { continue };
+        let mut row = json!({ "templateIndex": ti, "group": group, "equipSlot": slot });
+        for k in ["material", "dye", "variant"] {
+            if let Some(v) = uint(it.get(k), 4095.0) {
+                row[k] = json!(v);
+            }
+        }
+        let ap = json!({ "templateIndex": ti, "group": group, "ap": it.get("ap").cloned().unwrap_or(Value::Null) });
+        if let Some(a) = dfo_sysa::appearances::appearance_of(&ap) {
+            (row["templateIndex"], row["material"], row["variant"]) = (json!(a.t), json!(a.m), json!(a.v));
+        }
+        let Some(mut l) = dfo_items::Item::from_value(&row).as_ref().and_then(crate::online::sheet::look_of) else {
+            continue;
+        };
+        l.slot = slot as i32;
+        items.push(dfo_intent::Item { worn: Some(slot as u8), look: Some(l), ..Default::default() });
+    }
+    Player { race, female, face, items, ..Default::default() }
+}
+
+/// pkg-dungeon: remotePlayers.js alphaBounds and cropRgba (bottom up): the figure out of a doll's panel, rows in
+/// the billboard's order. None for an empty doll.
+pub fn figure(rgba: &[u8], w: u32, h: u32) -> Option<(Vec<u8>, u32, u32)> {
+    let (w, h) = (w as usize, h as usize);
+    let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0, 0);
+    let mut any = false;
+    for y in 0..h {
+        for x in 0..w {
+            if rgba[(y * w + x) * 4 + 3] != 0 {
+                (x0, y0, x1, y1, any) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y), true);
+            }
+        }
+    }
+    if !any {
+        return None;
+    }
+    let (cw, ch) = (x1 - x0 + 1, y1 - y0 + 1);
+    let mut out = vec![0; cw * ch * 4];
+    for y in 0..ch {
+        let src = ((y0 + y) * w + x0) * 4;
+        out[(ch - 1 - y) * cw * 4..(ch - y) * cw * 4].copy_from_slice(&rgba[src..src + cw * 4]);
+    }
+    Some((out, cw as u32, ch as u32))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_peer_look_is_clamped_to_the_dolls_fields() {
+        let look = serde_json::json!({ "race": "Nord", "gender": "female", "faceIndex": 40,
+            "items": [{ "templateIndex": 999999, "group": "Armor", "equipSlot": 3 }, { "templateIndex": 1, "group": "Junk", "equipSlot": 3 }] });
+        let p = peer_player(&look);
+        assert_eq!((p.race.as_str(), p.female, p.face), ("Nord", true, 9));
+        assert!(p.items.is_empty());
+    }
+
+    #[test]
+    fn a_peer_weapon_and_hand_wraps_carry_the_templates_hands() {
+        use dfo_items::weapons::HAND_WRAPS_TEMPLATE;
+        let look = serde_json::json!({ "items": [
+            { "templateIndex": 113, "group": "Weapons", "equipSlot": 22, "material": 2 },
+            { "templateIndex": HAND_WRAPS_TEMPLATE, "group": "Weapons", "equipSlot": 23 }] });
+        let p = peer_player(&look);
+        let looks: Vec<_> = p.items.iter().filter_map(|i| i.look.as_ref()).collect();
+        assert_eq!(looks.len(), 2);
+        assert_eq!((looks[0].slot, looks[0].material), (22, 2));
+        assert!(looks[1].hand_wraps);
+    }
+
+    #[test]
+    fn a_figure_is_cropped_and_turned_bottom_up() {
+        let mut rgba = vec![0u8; 3 * 3 * 4];
+        rgba[(3 + 1) * 4 + 3] = 255;
+        rgba[(2 * 3 + 1) * 4] = 7;
+        rgba[(2 * 3 + 1) * 4 + 3] = 255;
+        let (out, w, h) = figure(&rgba, 3, 3).unwrap();
+        assert_eq!((w, h), (1, 2));
+        assert_eq!(out[0], 7, "the bottom row first");
+        assert!(figure(&[0; 4], 1, 1).is_none());
+    }
 
     #[test]
     fn a_race_names_its_art_and_body_shape() {

@@ -27,6 +27,13 @@ for _ in $(seq 1 120); do
 done
 [ -s "$OUT/run.json" ] || { echo "the servers never came up"; cat "$OUT/servers.log"; exit 1; }
 cd "$crate_root"
+# the ground the gather, fell and fish steps stand on: the continent bake, made once if this machine has none
+cont="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
+[ -s "$cont" ] || (cd conformance && node --input-type=module -e \
+  "await (await import('./assets/world.mjs')).default(process.argv[1])" "$ARENA2_PATH")
+# the servers stand the character homes (CHAR_HOME on): a tab's join of a saved character is refused with 'home', so
+# the pick boots through the home as the page does
+export DFO_CHAR_HOME="${DFO_CHAR_HOME:-1}"
 # each test runs even when one before it failed; the run exits non-zero at the end if any did (pkg-panels-trade)
 failed=()
 play() {
