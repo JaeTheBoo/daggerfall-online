@@ -781,7 +781,7 @@ impl ApplicationHandler for App {
                     MouseButton::Right => 2,
                     _ => return,
                 };
-                s.client.staff_press(b, state == ElementState::Pressed);
+                s.client.staff_button(b, state == ElementState::Pressed);
             }
             WindowEvent::MouseInput { state, button, .. } if was_open => {
                 // A screen takes the presses; the game sees only the releases, so no button stays down.

@@ -616,11 +616,13 @@ dependencies = [
  "gilrs",
  "image-webp",
  "jpeg-decoder",
+ "libc",
  "png",
  "reqwest",
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.59.0",
  "winit",
 ]
 

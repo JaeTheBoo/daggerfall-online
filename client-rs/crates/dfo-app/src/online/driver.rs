@@ -97,6 +97,44 @@ enum Done {
 }
 
 /// The online driver.
+/// The hub's staff words for the staff hosts (src/net/online.js `_onMessage`'s `frozen`, staff `chat` and `fol` arms,
+/// routed as src/scenes/world.js hands them to staffChat.js and staffFollowHost.js). The relay already held each to its
+/// gate (the hub alone, the law's bucket); the hub decides who is staff and whom it freezes: this only carries words.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StaffWords {
+    /// The last `frozen` heard (`onFrozen({ until })`, epoch s; 0 lifted).
+    pub frozen: Option<f64>,
+    /// A staff thread's nudge was heard (`onStaffNudge`, net/staffChat.js `nudge`).
+    pub nudged: bool,
+    /// The `fol` words in order (`onFollow`, validFollowOut's).
+    pub follow: Vec<Value>,
+    /// The last presence token minted says the game is hidden (src/net/staffMap.js:noteHidden over
+    /// src/net/online.js:tokenHidden: its body's `hd` is 1). Kept across takes, as the JS's `hiddenNow` is.
+    pub hidden: bool,
+}
+
+/// src/net/online.js:tokenHidden: a token's body (identityToken.js:tokenBodyOf, the second dotted part) claims `hd: 1`.
+pub fn token_hidden(tok: &str) -> bool {
+    let body = tok.split('.').nth(1).unwrap_or("");
+    dfo_realm::iliac::receipt::b64url_decode(body)
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .is_some_and(|v| v.get("hd").and_then(Value::as_f64) == Some(1.0))
+}
+
+impl StaffWords {
+    /// One relay event: kept when it is a staff word.
+    pub fn heard(&mut self, e: &Event) {
+        match e {
+            Event::Law { kind, value } if kind == "frozen" => {
+                self.frozen = value.get("until").and_then(Value::as_f64);
+            }
+            Event::StaffNudge(_) => self.nudged = true,
+            Event::Feature { on: "onFollow", args } => self.follow.extend(args.first().cloned()),
+            _ => {}
+        }
+    }
+}
+
 pub struct Driver {
     rt: tokio::runtime::Runtime,
     account: Account,
@@ -132,6 +170,10 @@ pub struct Driver {
     pub worn: Option<(dfo_net::gs_hosts::wear::Worn, Vec<u32>)>,
     /// The open zone referee's words heard since the PvP hosts last took them (`onWildRef`).
     pub wref: Vec<Value>,
+    /// pkg-staff feed: the hub's staff words heard since the staff hosts last took them (`StaffWords`).
+    pub staff: StaffWords,
+    /// pkg-staff feed: the follow's own hub link and eye (staff_link.rs), while a target is picked.
+    pub staff_links: Option<super::staff_link::StaffLinks>,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -192,7 +234,7 @@ pub fn book_spell(v: &Value) -> dfo_intent::Spell {
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
-fn fresh(n: usize) -> String {
+pub(crate) fn fresh(n: usize) -> String {
     use std::hash::{BuildHasher, Hasher};
     const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let mut out = String::new();
@@ -246,7 +288,7 @@ fn wall_ms() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }
 
-fn rand01() -> f64 {
+pub(crate) fn rand01() -> f64 {
     use std::hash::{BuildHasher, Hasher};
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
     h.write_u64(wall_ms().to_bits());
@@ -295,6 +337,8 @@ impl Driver {
             pack: Vec::new(),
             worn: None,
             wref: Vec::new(),
+            staff: StaffWords::default(),
+            staff_links: None,
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -436,6 +480,9 @@ impl Driver {
                 }
             }
             Done::Minted { gs: false, sock, tok, why, .. } => {
+                if let Some(t) = &tok {
+                    self.staff.hidden = token_hidden(t);
+                }
                 if let Some(r) = self.relay.as_mut() {
                     r.on_minted(sock, tok, why, now);
                 }
@@ -567,6 +614,51 @@ impl Driver {
         });
     }
 
+    /// pkg-staff feed: the follow's links each frame (src/net/staffHook.js createStaffHook `tick`): made for `target`
+    /// (None, or no relay: closed), the eye moved where `frame` says. The hub's `fol` words join [`StaffWords`].
+    /// Answers the follow tokens to ask for, `(sub, room)` each.
+    pub fn staff_follow(
+        &mut self,
+        target: Option<&str>,
+        frame: Option<&dfo_powers::staff::hook::EyeFrame>,
+        ly: f64,
+        now: f64,
+    ) -> Vec<(String, String)> {
+        let keep = self.staff_links.as_ref().is_some_and(|l| Some(l.target()) == target) && self.relay.is_some();
+        if !keep {
+            if let Some(mut l) = self.staff_links.take() {
+                l.close(now);
+            }
+            if let (Some(t), true) = (target, self.relay.is_some()) {
+                let handle = self.rt.handle().clone();
+                let make = Box::new(move || -> Box<dyn Sockets> {
+                    let _g = handle.enter();
+                    Box::new(WireSockets(dfo_net::wire_io::Wire::new()))
+                });
+                self.staff_links =
+                    Some(super::staff_link::StaffLinks::new(&self.relay_url, t, make, Box::new(|| fresh(24))));
+            }
+        }
+        let Some(l) = self.staff_links.as_mut() else { return Vec::new() };
+        {
+            let _g = self.rt.enter();
+            l.tick(now, frame, ly);
+        }
+        self.staff.follow.append(&mut l.words);
+        l.take_asks()
+    }
+
+    /// pkg-staff feed: a follow token answered for `room` (None: refused), handed to the link waiting on it.
+    // shortcut: nothing answers the `staff`/`token` intent yet - the JS asks the Staff Panel (staffHook.js askToken),
+    // which mints on a live staff session (server-account/src/staffFollow.js /v1/staff/follow). Wire it when the
+    // native client holds a staff session; until then every follow link's hello waits and goes out tokenless (late).
+    #[allow(dead_code)]
+    pub fn staff_token(&mut self, room: &str, tok: Option<String>, now: f64) {
+        if let Some(l) = self.staff_links.as_mut() {
+            l.token(room, tok, now);
+        }
+    }
+
     fn pump_relay(&mut self, world: &mut NetWorld, now: f64) {
         let Some(r) = self.relay.as_mut() else { return };
         while let Some(ev) = self.relay_socks.poll() {
@@ -594,6 +686,7 @@ impl Driver {
             if let Event::Feature { on: "onWildRef", args } = &e {
                 self.wref.extend(args.first().cloned());
             }
+            self.staff.heard(&e);
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
                 let mut g = GsSession::new(url, true, Box::new(rand01));
@@ -773,6 +866,19 @@ pub(crate) mod tests_support {
 mod tests {
     use super::tests_support::{Hand, Scripted};
     use super::*;
+
+    #[test]
+    fn the_hubs_staff_words_are_kept_for_the_staff_hosts() {
+        let mut w = StaffWords::default();
+        w.heard(&Event::Law { kind: "frozen".into(), value: json!({ "until": 1900000000 }) });
+        w.heard(&Event::Law { kind: "muted".into(), value: json!({ "until": 5 }) });
+        w.heard(&Event::StaffNudge(3));
+        w.heard(&Event::Feature { on: "onFollow", args: vec![json!({ "k": "w" })] });
+        assert_eq!(w.frozen, Some(1.9e9));
+        assert!(w.nudged);
+        assert_eq!(w.follow, vec![json!({ "k": "w" })]);
+        assert!(token_hidden("h.eyJoZCI6MX0.s") && !token_hidden("h.eyJoZCI6MH0.s") && !token_hidden("bad"));
+    }
     use dfo_net::identity::{MemStorage, SESSION_KEY};
 
     fn driver(answers: Vec<(String, u16, Value)>, store: Arc<MemStorage>, front: &Front) -> Driver {

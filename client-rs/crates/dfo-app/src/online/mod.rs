@@ -10,6 +10,7 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod staff_link;
 
 #[cfg(test)]
 mod local_play;
@@ -226,6 +227,83 @@ impl OnlineWorld {
     pub fn pvp_rows(&mut self) -> (Option<String>, Vec<serde_json::Value>) {
         let me = self.driver.relay.as_ref().map(|r| r.id.clone()).filter(|id| !id.is_empty());
         (me, std::mem::take(&mut self.driver.wref))
+    }
+
+    // pkg-staff feed
+    /// The staff hosts' online rows (src/scenes/world.js's staff wiring): the hub's staff words since the last take, my
+    /// glyphs as the service stated them (src/systems/ownGlyphs.js `ownGlyphs`: the stored session's `glyphs`, strings
+    /// alone), and the hub's last search answer (src/net/online.js `hubFound`, `{ q, l }`).
+    pub fn staff_rows(&mut self) -> (driver::StaffWords, Vec<String>, Option<serde_json::Value>) {
+        let hidden = self.driver.staff.hidden;
+        let words = std::mem::replace(&mut self.driver.staff, driver::StaffWords { hidden, ..Default::default() });
+        let glyphs = dfo_net::identity::stored_session(&*self.driver.shared_store())
+            .and_then(|s| s.get("glyphs").and_then(|g| g.as_array()).cloned())
+            .map(|g| g.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
+            .unwrap_or_default();
+        let found = self
+            .driver
+            .relay
+            .as_ref()
+            .and_then(|r| r.orders.hub_found.as_ref())
+            .map(|(q, l, _)| serde_json::json!({ "q": q, "l": l }));
+        (words, glyphs, found)
+    }
+
+    // pkg-staff feed
+    /// The follow's target as my relay shows them (net/staffHook.js `peer`: by account, or by socket id): its pose and
+    /// whether it rides (`rd`).
+    /// The eye's own link answers while the follow's links stand (staff_link.rs); before, the page's own peers.
+    pub fn staff_seen(
+        &self,
+        target: Option<&str>,
+        pid: Option<&str>,
+    ) -> Option<(dfo_powers::staff::hook::HookPose, bool)> {
+        if let Some(l) = self.driver.staff_links.as_ref() {
+            return l.seen(pid);
+        }
+        let r = self.driver.relay.as_ref()?;
+        let p = r
+            .peers
+            .values()
+            .find(|p| p.sub.as_deref().is_some_and(|s| Some(s) == target) || Some(p.id.as_str()) == pid)?;
+        let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+        let pose = dfo_powers::staff::hook::HookPose {
+            x: n("x")?,
+            y: n("y")?,
+            z: n("z")?,
+            yaw: n("yaw").unwrap_or(0.0),
+            pitch: n("pitch").unwrap_or(0.0),
+            mv: n("mv").unwrap_or(0.0),
+        };
+        Some((pose, n("rd").is_some_and(|r| r != 0.0)))
+    }
+
+    // pkg-staff feed
+    /// The players the staff view may tag (src/scenes/staffViewHost.js's peers): my relay's peers with a pose, at their
+    /// feet; a pose's `cv` conceals (staffViewHost.js `concealedPose`).
+    /// `origin`: the open air's scene origin pixel (src/scenes/world.js onlineToScene: a cell's pose is the native
+    /// world's, put in the scene as world.rs camp_to_scene puts a camp); None indoors, where the pose is the scene's.
+    /// `monsters`: the foes that player's game stands here (staffViewHost.js `monstersBy`).
+    // shortcut: indoors the JS lifts y by the interior's compensation (world.js indoorSceneY); the native scene has none.
+    pub fn staff_tagged(&self, origin: Option<(i32, i32)>) -> Vec<crate::hosts::combat::staff::Tagged> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        r.peers
+            .values()
+            .filter_map(|p| {
+                let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+                Some(crate::hosts::combat::staff::Tagged {
+                    id: p.id.clone(),
+                    name: p.name.as_str().unwrap_or("").to_owned(),
+                    sub: p.sub.clone(),
+                    feet: {
+                        let p = [n("x")?, n("y")?, n("z")?];
+                        origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o))
+                    },
+                    concealed: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
+                    monsters: self.world.foes.threats_of(&p.id),
+                })
+            })
+            .collect()
     }
 
     /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,

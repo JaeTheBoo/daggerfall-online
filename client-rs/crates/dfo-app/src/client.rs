@@ -150,6 +150,8 @@ pub struct Client {
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
     // hosts3-feeds
     pub staff3: crate::hosts::staff3::Staff3Hosts,
+    // pkg-staff draw
+    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
 }
 
 impl Client {
@@ -236,6 +238,8 @@ impl Client {
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
             // hosts3-feeds
             staff3: Default::default(),
+            // pkg-staff draw
+            staff_paint: Default::default(),
         }
     }
 
@@ -608,6 +612,31 @@ impl Client {
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
         }
+        // pkg-staff feed: the hub's staff words, my glyphs, the hub's search answer and where I stand, for the staff
+        // hosts (src/scenes/world.js's staff wiring). The relay and the hub decide who is staff; this only carries words.
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            // the follow's own links (src/net/staffHook.js `tick`): the token each hello needs is asked as an intent;
+            // the panel mints it for staff alone, so the server's check stands
+            let h = &self.combat.staff.hook;
+            let (target, ly) = (h.target().map(str::to_owned), h.layer());
+            let asks = o.driver.staff_follow(target.as_deref(), self.combat.staff.eye.as_ref(), ly, self.clock_ms);
+            for (sub, room) in asks {
+                self.input.push(crate::hosts::combat::ask("staff", "token", vec![sub, room]));
+            }
+            let (words, glyphs, found) = o.staff_rows();
+            let st = &mut self.combat.feed.staff;
+            (st.frozen, st.nudged) = (words.frozen, words.nudged);
+            st.follow_words = words.follow;
+            (st.glyphs, st.hub_found) = (glyphs, found);
+            let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            st.tagged = o.staff_tagged(origin);
+            st.hidden = words.hidden;
+            let h = &self.combat.staff.hook;
+            let seen = o.staff_seen(h.target(), h.pid());
+            st.eye_room = o.driver.staff_links.as_ref().and_then(|l| l.eye_room().map(str::to_owned));
+            (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -615,6 +644,23 @@ impl Client {
             Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
             _ => dfo_net::gs_hosts::Mode::Other,
         });
+        // pkg-staff feed: the page's mode and my map pixel, and the place key of the two (src/scenes/staffFollowHost.js
+        // staffFollowOnPage `where`: `${mode()}|${pixel().x},${pixel().y}`)
+        {
+            let v = self.source.view();
+            let mode = match v.place {
+                Some(Place::Exterior { .. }) => "exterior",
+                Some(Place::Dungeon { .. }) => "dungeon",
+                Some(_) => "interior",
+                None => "",
+            };
+            let pixel = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.pixel_at(v.pose.eye));
+            let st = &mut self.combat.feed.staff;
+            st.pixel = pixel.or(st.pixel);
+            let (x, y) = st.pixel.unwrap_or((0, 0));
+            st.where_key = format!("{mode}|{x},{y}");
+            st.mode = mode.into();
+        }
         self.combat.feed.fight.held = overlay;
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
@@ -882,6 +928,10 @@ impl Client {
     /// Draw the frame into `target` (`width` x `height`): the world, then the HUD over it.
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
+        // pkg-staff draw: the follow's eye stands in for mine (src/scenes/staffFollowHost.js frame).
+        if let Some(p) = crate::hosts::staff3::staff_draw::follow_camera(&self.combat.staff.draw) {
+            (self.cam.eye, self.cam.yaw, self.cam.pitch) = (p.eye, p.yaw, p.pitch);
+        }
         self.combat.screen = [f64::from(width), f64::from(height)];
         self.staff3.screen = (f64::from(width), f64::from(height)); // pkg-staff input: the cursor's ray
                                                                     // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
@@ -962,6 +1012,28 @@ impl Client {
         // hosts3-scenes
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
+        }
+        // pkg-staff draw: saddle, tags, pilot bar and freeze over the view (src/scenes/staff*Host.js).
+        let covered = self.screens.is_open() || self.panels.shown().is_some_and(|p| p != PanelId::Chat);
+        // shortcut: the Rust HUD draws no large bar yet, so its lift is 0; pass its height once it does.
+        let lift = crate::hosts::staff3::staff_draw::horse_offset_height(
+            None,
+            self.screens.store.get("GUI/LargeHUD", "False") == "True",
+            self.screens.store.get("GUI/LargeHUDOffsetHorse", "False") == "True",
+        );
+        if let (false, Some(art)) = (front_up, self.screens.art.as_mut()) {
+            let (cam, (w, h)) = (&self.cam, (f64::from(width), f64::from(height)));
+            let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p).map(|[x, y]| [x * w, y * h]);
+            let scene = crate::hosts::staff3::staff_draw::StaffScene {
+                draw: &self.combat.staff.draw,
+                feed: &self.combat.feed.staff,
+                look: self.combat.staff.dragon.look(),
+                lift,
+                covered,
+                eye: cam.eye.map(f64::from),
+                project: &project,
+            };
+            self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], &scene);
         }
         self.staff_draw_gizmo(gpu, target, width, height); // pkg-staff input
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
@@ -1442,6 +1514,31 @@ impl Client {
         taken
     }
 
+    // pkg-staff draw: the staff layers' press, topmost first; true when they took it
+    fn staff_press(&mut self, x: f64, y: f64) -> bool {
+        use crate::hosts::staff3::staff_draw::{copy_to_clipboard, StaffPress};
+        let Some(art) = self.screens.art.as_ref() else { return false };
+        let [w, h] = self.combat.screen;
+        let flat = self.combat.staff.flat.view.as_ref();
+        let Some(p) = self.staff_paint.press(x, y, flat, &art.fonts[3], (w, h)) else { return false };
+        let mut out = crate::hosts::combat::Out::default();
+        match p {
+            StaffPress::Ask(i) => self.input.push(i),
+            StaffPress::Region(by) => self.combat.staff.flat.step_region(by, &mut out),
+            StaffPress::CloseFlat => {
+                self.combat.staff.toggle_flat_map(&self.combat.feed.staff, &mut out);
+            }
+            StaffPress::Copy(t) => {
+                if !copy_to_clipboard(&t) {
+                    out.mid.push(t);
+                }
+            }
+            StaffPress::Taken => {}
+        }
+        self.staff_said(out);
+        true
+    }
+
     // pkg-staff input: the editor's door (offline, outdoors, on foot), its eye flown, and the frame's camera set to it
     fn staff_editor_frame(&mut self, dt: f64) {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
@@ -1537,7 +1634,7 @@ impl Client {
     }
 
     // pkg-staff input: a press of the free cursor for the open editor, `button` 0 left, 1 middle, 2 right
-    pub fn staff_press(&mut self, button: u8, down: bool) {
+    pub fn staff_button(&mut self, button: u8, down: bool) {
         let (x, y) = self.pointer_at;
         self.staff3.middle = Some(button);
         self.staff_pointer(if down { 0 } else { 2 }, x, y, button == 2);
@@ -1625,6 +1722,10 @@ impl Client {
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        // pkg-staff draw: a press on the staff layers (flat map, freeze Copy, tags) becomes the staff hosts' request
+        if !right && !self.screens.is_open() && self.staff_press(x, y) {
+            return true;
+        }
         // pkg-staff input: the open POI editor's press (poiEditorHost.js pointerDown)
         if self.staff_pointer(0, x, y, right) {
             return true;
@@ -1661,6 +1762,8 @@ impl Client {
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
         self.pointer_at = (x, y);
+        // pkg-staff draw: a crowd under the pointer opens its list
+        self.staff_paint.hover(x, y);
         // pkg-staff input: poiEditorHost.js pointerMove
         if self.staff_pointer(1, x, y, false) {
             return;

@@ -238,6 +238,8 @@ pub struct StaffFeed {
     /// The hub's `fol` words for the follow, and the target's pose seen in the eye's room.
     pub follow_words: Vec<Value>,
     pub seen: Option<HookPose>,
+    /// The follow's eye's room (its own link's, None before it stands): `frame`'s `eye_room`.
+    pub eye_room: Option<String>,
     /// The target rides (its pose's `rd`).
     pub seen_rides: bool,
     /// My event's boss while I steer it: its name, health, most health and whether it is dead.
@@ -303,6 +305,9 @@ pub struct StaffHosts {
     pub flat: FlatMap,
     politic: Option<Option<dfo_assets::pak::PakFile>>,
     pub draw: StaffDraw,
+    /// Where the follow's eye goes this frame (src/net/staffHook.js `tick`'s second half), for the online driver's
+    /// eye link; None while the hub has not said `on` or no room is known.
+    pub eye: Option<dfo_powers::staff::hook::EyeFrame>,
 }
 
 impl Default for StaffHosts {
@@ -325,6 +330,7 @@ impl Default for StaffHosts {
             flat: FlatMap::default(),
             politic: None,
             draw: StaffDraw::default(),
+            eye: None,
         }
     }
 }
@@ -455,6 +461,7 @@ impl StaffHosts {
         for w in &feed.follow_words {
             self.hook.heard(w, true);
         }
+        self.eye = self.hook.frame(feed.seen, feed.eye_room.as_deref());
         self.follow_frame(now, feed, out);
         self.pilot_frame(feed, out);
         self.draw.follow_eye = self.follow_eye(feed);

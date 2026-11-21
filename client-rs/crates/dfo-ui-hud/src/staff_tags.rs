@@ -119,6 +119,11 @@ impl StaffTags {
         );
     }
 
+    /// A tag, a crowd or the menu stands under `(px, py)` (so a press there is the tags').
+    pub fn holds(&self, px: f64, py: f64) -> bool {
+        self.hits.iter().any(|(r, _)| in_rect(*r, px, py))
+    }
+
     /// A press at `(px, py)`.
     pub fn press(&mut self, px: f64, py: f64) -> Option<StaffTagPress> {
         let hit = self.hits.iter().rev().find(|(r, _)| in_rect(*r, px, py))?.1.clone();
