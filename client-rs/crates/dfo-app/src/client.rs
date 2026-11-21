@@ -1039,6 +1039,9 @@ impl Client {
         if items != self.scenes3.pack.as_ref() {
             self.scenes3.pack = items.cloned();
         }
+        // hosts3-uncalled: my tamed dragon's keep as the save holds it (dragonKeepHost.js keep())
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        self.scenes3.dragon_keep.read(online.and_then(|o| o.driver.entity.as_ref()));
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         // pworld: the soundscape's made beds are registered with this engine
@@ -1221,6 +1224,16 @@ impl Client {
                                                                            // hosts3-uncalled: the Aurum coffer pressed off the activation ray
             let aurum_wall = |e, d, m| o.collider.raycast(e, d, m, false);
             self.scenes3.aurum.press_ray(&frame_intents, broker_eye, broker_fwd, &aurum_wall, &mut host_out);
+            // hosts3-uncalled: the waiting dragon's doors, by the interaction mode (dragonKeepHost.js activate)
+            let mode = match self.input.mode {
+                crate::input::Mode::Steal => crate::hosts::scenes3::dragon::KeepMode::Steal,
+                crate::input::Mode::Info => crate::hosts::scenes3::dragon::KeepMode::Info,
+                crate::input::Mode::Talk => crate::hosts::scenes3::dragon::KeepMode::Talk,
+                crate::input::Mode::Grab => crate::hosts::scenes3::dragon::KeepMode::Grab,
+            };
+            let at = self.scenes3.dragon_feet;
+            let k = &mut self.scenes3.dragon_keep;
+            k.press(&frame_intents, mode, broker_eye, broker_fwd, at, &aurum_wall, &mut host_out);
             // its claim kept in this week's note on the device (aurumCacheHost.js keepId)
             let note = Some(self.screens.store.get(AURUM_CACHE_STORE, "")).filter(|n| !n.is_empty());
             let week = crate::hosts::scenes3::aurum::aurum_week(wall_ms);

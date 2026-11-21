@@ -82,6 +82,8 @@ pub struct Scenes3Hosts {
     pub caravan: caravan::CaravanHost,
     pub dragon_keep: dragon::DragonKeepHost,
     pub dragon_view: dragon::DragonView,
+    /// The waiting dragon's feet this frame, outdoors (None where it does not stand still).
+    pub dragon_feet: Option<[f64; 3]>,
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
@@ -159,6 +161,7 @@ impl Scenes3Hosts {
             caravan: Default::default(),
             dragon_keep: Default::default(),
             dragon_view: Default::default(),
+            dragon_feet: None,
             witches: Default::default(),
             broker: Default::default(), // pkg-panels-trade
             gate_card: None,            // pkg-panels-open
@@ -431,6 +434,9 @@ impl Scenes3Hosts {
         self.forecast_frame(f, out);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
+        let ground = |x, z| f.ground_at(x, z);
+        self.dragon_feet =
+            origin.filter(|_| f.outside).and_then(|o| self.dragon_keep.waiting_feet(o, &ground, f.wall_ms));
         self.stand_towns();
         self.witches.frame(f, self.town_map_id, online, out);
         self.monuments.frame(f);

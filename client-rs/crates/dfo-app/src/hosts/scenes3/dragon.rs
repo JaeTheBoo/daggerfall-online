@@ -3,10 +3,30 @@
 //! its name, its bags, its upkeep) is the server's: each door here leaves as a request. The ride's view is dfo-hosts
 //! `foes::dragon`'s: the camera's seat over my feet and how far my aura stands over them.
 //!
+//! The keep is read off the save each frame ([`DragonKeepHost::read`]) and its doors pressed off the activation ray
+//! on the waiting dragon ([`DragonKeepHost::press`], by the interaction mode as HCC's horse is).
+//!
 //! Seams: the dragon's sprite (RemotePlayers' layer) is not drawn here; [`DragonView::pose`] is what a sprite pass
-//! would stand. The waiting dragon's place and the peers' dragons come from the server's word, not stood yet.
+//! would stand. The peers' dragons, the name prompt and the summon key are not stood yet.
 
+use dfo_events::dragon::body::{DRAGON_BODY_H, DRAGON_BODY_R};
+use dfo_events::dragon::keep::{dragon_keep_name, dragon_keep_text, keep_shown_at, DragonKeep};
 use dfo_hosts::foes::dragon::{dragon_aura_lift, dragon_seat_over, DRAGON_MOVING_MPS};
+use dfo_intent::Intent;
+use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
+use serde_json::Value;
+
+/// dragonKeepHost.js DRAGON_KEEP_REACH: its press reaches this far off its body's box (m).
+pub const DRAGON_KEEP_REACH: f64 = 4.0;
+
+/// The interaction mode a press is made in (activate.js ACTIVATE_MODE).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeepMode {
+    Grab,
+    Steal,
+    Talk,
+    Info,
+}
 
 use super::{ask, HostOut};
 
@@ -16,6 +36,8 @@ pub struct DragonKeepHost {
     last_feet: Option<[f64; 3]>,
     /// The way the player last moved (rad): the dragon is called down behind it.
     pub heading: f64,
+    /// The keep as the save holds it (`entity.dragonKeep`), None with no dragon held.
+    pub keep: Option<DragonKeep>,
 }
 
 impl DragonKeepHost {
@@ -31,6 +53,73 @@ impl DragonKeepHost {
         if moved.is_none_or(|d| d > 0.3) {
             self.last_feet = Some(f);
         }
+    }
+
+    /// `keep()`: the save's keep (a fresh one for a dragon that has none), None with no dragon in the pack.
+    pub fn read(&mut self, entity: Option<&Value>) {
+        let items = entity.and_then(|e| e["items"].as_array());
+        let held = items.is_some_and(|i| dfo_events::dragon::mount::dragon_mount_of(i).is_some());
+        self.keep = entity.filter(|_| held).map(|e| DragonKeep::restored(&e["dragonKeep"], &|it| it.clone()));
+    }
+
+    /// Where the waiting dragon stands in the scene (streamingWorld.js localFromWorld off the ground's `origin`
+    /// pixel), its feet on `ground`; None where it does not stand still.
+    pub fn waiting_feet(
+        &self,
+        origin: (i32, i32),
+        ground: &dyn Fn(f64, f64) -> Option<f64>,
+        now: f64,
+    ) -> Option<[f64; 3]> {
+        let k = self.keep.as_ref()?;
+        let shown = keep_shown_at(Some(k), now).filter(|s| !s.shape.moving)?;
+        let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
+        let (x, z) = ((k.nx - cx) / SCENE_MAP_RATIO, (k.nz - cz) / SCENE_MAP_RATIO);
+        Some([x, ground(x, z).unwrap_or(0.0) + shown.shape.up, z])
+    }
+
+    /// `targets` and `activate(key, distance, mode)`: an Activate on the waiting dragon's box. Out of reach says so;
+    /// in reach the mode picks the door (Info names it, Steal opens its bags, Talk sends it away, else ride).
+    /// Answers whether the press was the dragon's.
+    #[allow(clippy::too_many_arguments)] // the ray, the mode and the place, as activate.js hands them
+    pub fn press(
+        &mut self,
+        intents: &[Intent],
+        mode: KeepMode,
+        eye: [f64; 3],
+        fwd: [f64; 3],
+        feet: Option<[f64; 3]>,
+        wall: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+        out: &mut HostOut,
+    ) -> bool {
+        let (Some(f), Some(k)) = (feet, self.keep.as_ref()) else { return false };
+        let l = (fwd[0] * fwd[0] + fwd[1] * fwd[1] + fwd[2] * fwd[2]).sqrt();
+        if l <= 0.0 || !intents.contains(&Intent::Activate) {
+            return false;
+        }
+        let dir = fwd.map(|v| v / l);
+        let b = (
+            [f[0] - DRAGON_BODY_R, f[1], f[2] - DRAGON_BODY_R],
+            [f[0] + DRAGON_BODY_R, f[1] + DRAGON_BODY_H, f[2] + DRAGON_BODY_R],
+        );
+        // its box is on the ray's reach (RAY_DISTANCE), no wall nearer
+        let Some(t) = crate::hosts::interior::doors::ray_aabb(eye, dir, b)
+            .filter(|&t| t <= dfo_hosts::decor_base::RAY_DISTANCE && wall(eye, dir, t) >= t)
+        else {
+            return false;
+        };
+        let name = dragon_keep_name(Some(&k.name));
+        if t > DRAGON_KEEP_REACH {
+            out.says.push(dragon_keep_text("tooFar", &name));
+            return true;
+        }
+        match mode {
+            // shortcut: the name prompt (InputMessageBoxWindow) is not stood in the app; Info says the name it has.
+            KeepMode::Info => out.says.push(if k.name.is_empty() { dragon_keep_text("nameless", &name) } else { name }),
+            KeepMode::Steal => self.door("bags", None, out),
+            KeepMode::Talk => self.door("away", None, out),
+            KeepMode::Grab => self.door("ride", None, out),
+        }
+        true
     }
 
     /// A door pressed: `verb` one of ride, call, away, rename (with the new name), bags.
@@ -101,6 +190,29 @@ impl DragonView {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn the_waiting_dragon_off_the_save_is_pressed_by_the_mode() {
+        let mut k = DragonKeepHost::default();
+        let (cx, cz) = map_pixel_to_world_coords(-40, 300);
+        let keep = json!({ "where": "waiting", "nx": cx + 20.0 * SCENE_MAP_RATIO, "nz": cz, "name": "Ember" });
+        k.read(Some(&json!({ "items": [], "dragonKeep": keep })));
+        assert!(k.keep.is_none(), "no dragon in the pack: no keep");
+        let dragon = dfo_events::dragon::mount::DRAGON_MOUNT_TEMPLATE;
+        k.read(Some(&json!({ "items": [{ "templateIndex": dragon }], "dragonKeep": keep })));
+        let feet = k.waiting_feet((-40, 300), &|_, _| Some(2.0), 0.0);
+        assert_eq!(feet, Some([20.0, 2.0, 0.0]), "past the Bay's west edge too");
+        let open = |_: [f64; 3], _: [f64; 3], _: f64| f64::INFINITY;
+        let mut out = HostOut::default();
+        let far = [20.0, 3.5, -10.0];
+        assert!(k.press(&[Intent::Activate], KeepMode::Grab, far, [0.0, 0.0, 1.0], feet, &open, &mut out));
+        assert_eq!(out.says, vec![dragon_keep_text("tooFar", "Ember")]);
+        let near = [20.0, 3.5, -6.0];
+        assert!(k.press(&[Intent::Activate], KeepMode::Talk, near, [0.0, 0.0, 1.0], feet, &open, &mut out));
+        assert_eq!(out.intents, vec![ask("dragon", "away", vec!["0".into()])]);
+        assert!(!k.press(&[], KeepMode::Grab, near, [0.0, 0.0, 1.0], feet, &open, &mut out), "no press");
+    }
 
     #[test]
     fn the_keep_follows_my_way_and_the_view_shows_only_out_of_my_head() {
