@@ -57,7 +57,9 @@ const freePort = () =>
 // the vault's key and the judge's: throwaway, made fresh each run, so the relay's character homes stand (charHomesOn)
 const VAULT_KEY = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
 const JUDGE_KEY = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
-const svc = await standService({ VAULT_KEY });
+// HOME_DOOR 'measure' (vault.js homeDoorOf): the main run boots as a tab, the home switch off as the page's default,
+// so its join and checkpoints around the home are logged, not refused with 'home'; the leveler's home is unchanged
+const svc = await standService({ VAULT_KEY, HOME_DOOR: 'measure' });
 const who = await svc.seated(HANDLE);
 // `v: 1` is the save format's version, which the game server's record read checks (save.js)
 // The pack: a longsword in the right hand and a steel cuirass on the chest, which the paper doll step draws.
