@@ -318,6 +318,12 @@ impl InteriorHosts {
         let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
+        if !is_bash {
+            if let Some(ask) = self.press_pile(eye, dir) {
+                intents[at] = ask;
+                return intents;
+            }
+        }
         if let Some(taken) = self.press_action_door(eye, dir, is_bash) {
             if taken && !is_bash {
                 intents.remove(at);
@@ -437,6 +443,20 @@ impl InteriorHosts {
             self.cues.push(context::door_state_cue(&door.door.matrix, *open));
         }
         Some(true)
+    }
+
+    /// A treasure pile on the ray, in reach and nearer than any door: its stock asked of the world (the page's ask of
+    /// its home's stock, net/realm/stockBook.js). CLIENT-DECIDES: none; the server rolls and gives the pile's pieces.
+    fn press_pile(&mut self, eye: [f64; 3], dir: [f64; 3]) -> Option<Intent> {
+        let boxes: Vec<Door> = self.piles.0.iter().map(|(_, at, _)| pile_box(*at)).collect();
+        let (i, t) = doors::pick(eye, dir, &boxes)?;
+        let others: Vec<Door> =
+            self.doors.iter().flatten().map(|w| w.door).chain(self.action_doors.iter().map(|d| d.0.door)).collect();
+        if t > doors::DOOR_REACH || doors::pick(eye, dir, &others).is_some_and(|(_, d)| d < t) {
+            return None;
+        }
+        let (key, _, source) = &self.piles.0[i];
+        Some(crate::hosts::windows::ask("stock", "open", &[key, &source.json()]))
     }
 
     /// The lockpick window's word that the lock asked for at a street door opened (lockpickHost's frontDoor tail): the
@@ -585,6 +605,14 @@ impl InteriorHosts {
         self.ground.step(f);
         self.marks.step(f);
     }
+}
+
+/// A pile's box: half a metre about its point, on the floor.
+fn pile_box(at: [f64; 3]) -> Door {
+    let mut matrix = [0.0; 16];
+    (0..4).for_each(|i| matrix[i * 5] = 1.0);
+    matrix[12..15].copy_from_slice(&at);
+    Door { matrix, centre: [0.0, 0.25, 0.0], normal: [0.0, 0.0, 1.0], size: [0.5, 0.5, 0.5] }
 }
 
 /// The front door's lock key (`front:<town>:<building key>`).

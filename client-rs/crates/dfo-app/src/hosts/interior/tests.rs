@@ -271,4 +271,9 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
     ));
     assert_eq!(h.still_flats()[1], (204, 0, [2.0, 0.0, 2.0]), "a pile wears the clothing archive's first record");
     assert_eq!(out.room_people, vec![person]);
+    // the pile on the ray: its stock asked
+    let ask = h.take_door(vec![Intent::Activate], Some(&room), [2.0, 0.5, 0.5], [0.0, 0.0, 1.0]);
+    let Some(Intent::Ui(a)) = ask.first() else { panic!("{ask:?}") };
+    assert_eq!((a.screen.as_str(), a.verb.as_str(), a.args[0].as_str()), ("stock", "open", "treasure:0"));
+    assert_eq!(a.args[1], r#"{"k":"treasure","i":0,"bt":15}"#);
 }
