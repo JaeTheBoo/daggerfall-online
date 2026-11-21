@@ -1463,8 +1463,22 @@ impl Client {
             self.input.release_all();
         }
         if !poi.on {
+            if was {
+                self.panels.feed.poi = None;
+                if self.panels.shown() == Some(crate::panels::PanelId::PoiEditor) {
+                    self.panels.close();
+                }
+            }
             return;
         }
+        // poiEditorMount.js mountPoiEditor `panel.setOn(true)`: the panel reads the editor's snapshot
+        let feed = crate::hosts::staff3::poi_panel::PoiPanelFeed::of(poi);
+        self.panels.feed.poi = Some(Box::new(feed));
+        if !was {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            self.panels.open(crate::panels::PanelId::PoiEditor, skin, player);
+        }
+        let poi = &mut self.staff3.poi;
         poi.camera_frame(dt);
         self.cam.eye = poi.cam.pos.map(|v| v as f32);
         self.cam.yaw = poi.cam.yaw as f32;
@@ -1481,14 +1495,28 @@ impl Client {
         let ray = input::ray_at(&self.cam, self.staff3.screen, (x, y));
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let (cam, screen, panels) = (&self.cam, self.staff3.screen, &self.panels);
-        let (shift, ctrl, alt) = (panels.shift, panels.ctrl, false);
+        let (shift, ctrl, alt) = (panels.shift, panels.ctrl, self.staff3.alt);
         let button = if right { 2 } else { 0 };
+        let button = self.staff3.middle.unwrap_or(button);
         let poi = &mut self.staff3.poi;
         input::with_world(ground, &self.stream.poi, cam, screen, |w, v| match phase {
             0 => poi.pointer_down(button, (x, y), alt, ray, w, v),
             1 => poi.pointer_move((x, y), ctrl, ray, w, v),
             _ => poi.pointer_up(button, shift, ray, w),
         })
+    }
+
+    // pkg-staff input: the POI editor is open (main's mouse hands it the free cursor's presses)
+    pub fn staff_editor_open(&self) -> bool {
+        self.staff3.poi.on && !self.covered()
+    }
+
+    // pkg-staff input: a press of the free cursor for the open editor, `button` 0 left, 1 middle, 2 right
+    pub fn staff_press(&mut self, button: u8, down: bool) {
+        let (x, y) = self.pointer_at;
+        self.staff3.middle = Some(button);
+        self.staff_pointer(if down { 0 } else { 2 }, x, y, button == 2);
+        self.staff3.middle = None;
     }
 
     // pkg-staff input: the gizmo's lines over the world (world.js drawLines: over everything, the glass too)
@@ -1516,6 +1544,23 @@ impl Client {
             return false;
         }
         let name = format!("{code:?}");
+        if name.starts_with("Alt") {
+            self.staff3.alt = down;
+        }
+        // CLIENT-DECIDES: the panel docks beside the world in the JS; here it is a window, so Tab shows or hides it.
+        // While it is up the keys are its own.
+        if self.staff3.poi.on && name == "Tab" && down && !repeat {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            if self.panels.shown() == Some(crate::panels::PanelId::PoiEditor) {
+                self.panels.close();
+            } else if !self.panels.is_open() {
+                self.panels.open(crate::panels::PanelId::PoiEditor, skin, player);
+            }
+            return true;
+        }
+        if self.staff3.poi.on && self.panels.is_open() {
+            return false;
+        }
         let actions = self.screens.bindings.actions(crate::input::Button::Key(code));
         let mods = (down, repeat, self.panels.shift, self.panels.ctrl);
         let mut out = crate::hosts::combat::Out::default();

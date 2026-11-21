@@ -3,6 +3,7 @@
 
 pub mod input;
 pub mod poi_editor;
+pub mod poi_panel;
 pub mod test_preset;
 
 use dfo_intent::Intent;
@@ -15,6 +16,10 @@ pub struct Staff3Hosts {
     pub screen: (f64, f64),
     /// The editor's door was knocked on (`?editor` asked once, at boot).
     door_asked: bool,
+    /// Alt held (the editor's orbit), as the key events say it.
+    pub alt: bool,
+    /// The press's button while main hands one over (0 left, 1 middle, 2 right).
+    pub middle: Option<u8>,
 }
 
 impl Staff3Hosts {

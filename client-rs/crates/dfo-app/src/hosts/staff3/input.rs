@@ -144,6 +144,16 @@ pub fn pick_stood<'a>(
     d: V3,
     reach: f64,
 ) -> Option<(String, Option<String>)> {
+    nearest(stood, o, d, reach).map(|(_, id, key)| (id.to_owned(), key))
+}
+
+/// The nearest standing triangle a ray meets: its distance, its POI and its part's key.
+fn nearest<'a>(
+    stood: impl Iterator<Item = (&'a str, &'a Value, &'a [dfo_render::scene::MeshData])>,
+    o: V3,
+    d: V3,
+    reach: f64,
+) -> Option<(f64, &'a str, Option<String>)> {
     let mut best: Option<(f64, &str, Option<String>)> = None;
     for (id, doc, meshes) in stood {
         for (i, m) in meshes.iter().enumerate() {
@@ -161,7 +171,7 @@ pub fn pick_stood<'a>(
             }
         }
     }
-    best.map(|(_, id, key)| (id.to_owned(), key))
+    best
 }
 
 /// The world the editor reads (poiEditorMount.js mountPoiEditor's host): the stood POIs' pick, a pixel's corner, the
@@ -184,7 +194,17 @@ pub fn with_world<R>(
         let (fx, fz) = ((p[0] / size).floor(), (p[2] / size).floor());
         Some((origin.0 as i64 + fx as i64, origin.1 as i64 - fz as i64, p[0] - fx * size, p[2] - fz * size))
     };
-    let hit = |o, d| ground_hit(&height, o, d, dfo_scene::poi::editor_eye::POI_PICK_REACH);
+    // poiEditorHost.js groundHit: the nearer of the drawn ground and a standing POI's triangles
+    let hit = |o: V3, d: V3| {
+        let reach = dfo_scene::poi::editor_eye::POI_PICK_REACH;
+        let g = ground_hit(&height, o, d, reach);
+        let m = nearest(stand.stood(), o, d, reach).map(|(k, ..)| [o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k]);
+        let dist = |p: &V3| (p[0] - o[0]).powi(2) + (p[1] - o[1]).powi(2) + (p[2] - o[2]).powi(2);
+        match (g, m) {
+            (Some(g), Some(m)) => Some(if dist(&m) < dist(&g) { m } else { g }),
+            (g, m) => g.or(m),
+        }
+    };
     let w = super::poi_editor::PoiWorld {
         pick: &pick,
         translation: &translation,
