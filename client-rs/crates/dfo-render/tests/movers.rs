@@ -119,7 +119,7 @@ fn mover_flats_draw_and_survive_a_scene_load() {
     let Some(g) = gpu() else { return };
     let mut r = Renderer::new(&g, OFFSCREEN_FORMAT);
     r.add_texture(&g, RED, 2, 2, &[255, 0, 0, 255].repeat(4), None);
-    let flat = BillboardBatch { texture: RED, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 5.0]] };
+    let flat = BillboardBatch { crack: None, texture: RED, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 5.0]] };
     r.set_mover_flats(&g, &[flat]);
     let cam = Camera::new(1.0);
     let n = |r: &mut Renderer| {

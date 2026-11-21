@@ -124,9 +124,14 @@ fn a_standing_flat_casts_its_card_and_a_flat_in_shadow_loses_its_sun() {
     let mut r = Renderer::new(&g, OFFSCREEN_FORMAT);
     r.add_texture(&g, GREY, 2, 2, &[200, 200, 200, 255].repeat(4), None);
     // a 2 m card standing at (0, 2, 2): its shadow reaches the ground about (0, -1, 6)
-    let card = BillboardBatch { texture: GREY, size: [2.0, 2.0], bases: vec![[0.0, 2.0, 2.0]] };
+    let card = BillboardBatch { crack: None, texture: GREY, size: [2.0, 2.0], bases: vec![[0.0, 2.0, 2.0]] };
     // a flat on the ground in that shadow, and one beside it in the sun
-    let shaded = BillboardBatch { texture: GREY, size: [0.4, 0.6], bases: vec![[0.0, -1.0, 6.0], [3.0, -1.0, 6.0]] };
+    let shaded = BillboardBatch {
+        crack: None,
+        texture: GREY,
+        size: [0.4, 0.6],
+        bases: vec![[0.0, -1.0, 6.0], [3.0, -1.0, 6.0]],
+    };
     let scene = SceneData { meshes: vec![floor(0.0, -1.0, 10.0, 20.0)], billboards: vec![card, shaded] };
     r.load_scene(&g, &scene).unwrap();
     let off = frame(&mut r, &g, &sun(1.0));

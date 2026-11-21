@@ -102,7 +102,7 @@ fn main() {
         quad([[x0, y1, z1], [x1, y1, z1], [x1, y1, 0.0], [x0, y1, 0.0]], [0.0, -1.0, 0.0], 2.5, wall_k),
         quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0.0, 0.0, -1.0], 2.5, wall_k),
     ];
-    let candles = BillboardBatch { texture: candle, size: [0.4, 0.6], bases: vec![[1.4, 0.0, 9.0]] };
+    let candles = BillboardBatch { crack: None, texture: candle, size: [0.4, 0.6], bases: vec![[1.4, 0.0, 9.0]] };
     r.load_scene(&g, &SceneData { meshes: corridor, billboards: vec![candles] }).unwrap();
     r.set_inside(Some([0.0; 3]));
     cam.eye = [0.0, 1.6, 1.0];
@@ -133,7 +133,8 @@ fn main() {
         .unwrap();
         r.add_texture(&g, ghost, albedo.width as u32, albedo.height as u32, &albedo.colors, Some(&em.colors));
     }
-    let g_batch = |x: f32, z: f32| BillboardBatch { texture: ghost, size: [1.2, 1.8], bases: vec![[x, 0.0, z]] };
+    let g_batch =
+        |x: f32, z: f32| BillboardBatch { crack: None, texture: ghost, size: [1.2, 1.8], bases: vec![[x, 0.0, z]] };
     r.load_passes(
         &g,
         &ScenePasses {

@@ -20,7 +20,7 @@ pub fn batch_flats(flats: &[Flat], mut size: impl FnMut(TexKey) -> Option<[f32; 
         if let Some(b) = out.iter_mut().find(|b| b.texture == f.tex) {
             b.bases.push(f.base);
         } else if let Some(s) = size(f.tex) {
-            out.push(BillboardBatch { texture: f.tex, size: s, bases: vec![f.base] });
+            out.push(BillboardBatch { crack: None, texture: f.tex, size: s, bases: vec![f.base] });
         }
     }
     out

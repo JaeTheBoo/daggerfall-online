@@ -128,7 +128,7 @@ fn flat_is_cut_where_its_alpha_is_under_half() {
     solid(BLUE, [0, 0, 255, 255], &mut r, &g);
     // 2x1: left texel alpha 100 (cut), right texel green and opaque.
     r.add_texture(&g, GREEN, 2, 1, &[0, 255, 0, 100, 0, 255, 0, 255], None);
-    let flats = BillboardBatch { texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
+    let flats = BillboardBatch { crack: None, texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
     r.load_scene(&g, &SceneData { meshes: vec![wall(0.0, 0.0, 8.0, 4.0, BLUE)], billboards: vec![flats] }).unwrap();
     let img = r.render_to_rgba(&g, W, H, &cam(), &Lighting::default());
     // The flat spans the centre; its uv u runs with world +x, which is screen right.
@@ -141,7 +141,7 @@ fn flat_takes_its_tint_and_the_fog() {
     let Some(g) = gpu() else { return };
     let mut r = Renderer::new(&g, OFFSCREEN_FORMAT);
     r.add_texture(&g, GREEN, 1, 1, &[0, 255, 0, 255], None);
-    let flats = BillboardBatch { texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
+    let flats = BillboardBatch { crack: None, texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
     r.load_scene(&g, &SceneData { meshes: vec![], billboards: vec![flats] }).unwrap();
     let tinted = Lighting { flat_tint: [0.25; 3], flat_sun: [0.25; 3], ..Lighting::default() };
     let img = r.render_to_rgba(&g, W, H, &cam(), &tinted);
@@ -225,7 +225,7 @@ fn a_struck_flat_flashes_red_and_an_elites_rim_rings_its_silhouette() {
         }
     }
     r.add_texture(&g, GREEN, 8, 8, &rgba, None);
-    let flats = BillboardBatch { texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
+    let flats = BillboardBatch { crack: None, texture: GREEN, size: [2.0, 2.0], bases: vec![[0.0, -1.0, 4.0]] };
     r.load_scene(&g, &SceneData { meshes: vec![], billboards: vec![flats] }).unwrap();
     let light = Lighting { flat_tint: [0.5; 3], flat_sun: [0.5; 3], ..Lighting::default() };
     let plain = r.render_to_rgba(&g, W, H, &cam(), &light);

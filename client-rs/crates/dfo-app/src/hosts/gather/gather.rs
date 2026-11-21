@@ -388,6 +388,12 @@ impl Default for GatherHost {
 
 impl GatherHost {
     /// An act is playing.
+    /// The vein or boulder a mining act works now and the share worked (veinCrack.js: the crack laid as blows land).
+    pub fn struck(&self) -> Option<(&str, f64)> {
+        let l = self.live.as_ref().filter(|l| matches!(l.started.act, Act::Mine(_)))?;
+        Some((l.node.key.as_str(), l.started.act.progress()))
+    }
+
     pub fn acting(&self) -> bool {
         self.live.is_some()
     }

@@ -115,7 +115,7 @@ fn an_emissive_flat_is_its_own_colour_in_the_dark() {
     // The auto-emissive arm: the emission map is the albedo itself.
     r.add_texture(&g, RED, 1, 1, &flame, Some(&flame));
     r.add_texture(&g, BLUE, 1, 1, &[250, 160, 40, 255], None);
-    let at = |x: f32, tex| BillboardBatch { texture: tex, size: [1.0, 2.0], bases: vec![[x, -1.0, 4.0]] };
+    let at = |x: f32, tex| BillboardBatch { crack: None, texture: tex, size: [1.0, 2.0], bases: vec![[x, -1.0, 4.0]] };
     r.load_scene(&g, &scene(vec![], vec![at(-0.8, RED), at(0.8, BLUE)])).unwrap();
     let mut dark = dungeon_lighting(DUNGEON_AMBIENT, &[], [0.0; 3], &[]);
     dark.fog = Fog::Off;
@@ -132,7 +132,7 @@ fn spectral_and_concealed_flats_blend_over_what_is_behind() {
     r.add_texture(&g, BLUE, 1, 1, &[0, 0, 255, 255], None);
     // The spectral albedo's 180 alpha.
     r.add_texture(&g, RED, 1, 1, &[255, 0, 0, 180], None);
-    let flat = |x: f32| BillboardBatch { texture: RED, size: [1.0, 2.0], bases: vec![[x, -1.0, 4.0]] };
+    let flat = |x: f32| BillboardBatch { crack: None, texture: RED, size: [1.0, 2.0], bases: vec![[x, -1.0, 4.0]] };
     r.load_scene(&g, &scene(vec![wall(8.0, 6.0, 1.0, BLUE)], vec![flat(0.0)])).unwrap();
     let ghost = BlendedBatch { batch: flat(-1.2), blend: FlatBlend::Spectral };
     let shade = BlendedBatch {
@@ -285,7 +285,7 @@ fn blended_flats_draw_farthest_first_and_a_new_scene_drops_them() {
     r.add_texture(&g, green, 1, 1, &[0, 255, 0, 180], None);
     r.load_scene(&g, &scene(vec![wall(8.0, 6.0, 1.0, BLUE)], vec![])).unwrap();
     let at = |tex, z: f32| BlendedBatch {
-        batch: BillboardBatch { texture: tex, size: [2.0, 2.0], bases: vec![[0.0, -1.0, z]] },
+        batch: BillboardBatch { crack: None, texture: tex, size: [2.0, 2.0], bases: vec![[0.0, -1.0, z]] },
         blend: FlatBlend::Spectral,
     };
     // Handed nearest first: the draw must still put the far red under the near green.

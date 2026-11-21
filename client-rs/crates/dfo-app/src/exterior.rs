@@ -1025,7 +1025,7 @@ impl Ground {
         }
         for ((a, r), bases) in batches {
             let Some(&size) = self.archives.get(&a).and_then(|s| s.as_ref()?.get(r as usize)) else { continue };
-            scene.billboards.push(BillboardBatch { texture: TexKey::new(a, r as u16, 0), size, bases });
+            scene.billboards.push(BillboardBatch { crack: None, texture: TexKey::new(a, r as u16, 0), size, bases });
         }
         scene
     }

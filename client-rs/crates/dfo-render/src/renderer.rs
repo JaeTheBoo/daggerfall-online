@@ -248,6 +248,8 @@ pub struct Renderer {
     /// The hosts' moving meshes and views (`movers.rs`), drawn with the world's meshes; their flats with the cut-outs.
     movers: crate::movers::Movers,
     mover_flats: Vec<GpuBatch>,
+    /// The worked veins' flats, cracked (veinCrack.js), apart from the scene's.
+    crack_flats: Vec<GpuBatch>,
     /// The sun map (`sun_shadow.rs`), drawn while `sun_on` and the sun has height.
     sun: crate::sun_shadow::SunShadowPass,
     sun_on: bool,
@@ -482,6 +484,7 @@ impl Renderer {
             meshes: Vec::new(),
             movers: Default::default(),
             mover_flats: Vec::new(),
+            crack_flats: Vec::new(),
             batches: Vec::new(),
             depth: None,
             fx,
@@ -653,6 +656,11 @@ impl Renderer {
         self.mover_flats = batches.iter().filter_map(|b| self.upload_batch(gpu, b, None)).collect();
     }
 
+    /// The worked veins' flats this frame, each with its crack, drawn with the cut-out flats. Held until set again.
+    pub fn set_crack_flats(&mut self, gpu: &Gpu, batches: &[BillboardBatch]) {
+        self.crack_flats = batches.iter().filter_map(|b| self.upload_batch(gpu, b, None)).collect();
+    }
+
     pub fn add_billboards(&mut self, gpu: &Gpu, batch: &BillboardBatch) {
         if let Some(b) = self.upload_batch(gpu, batch, None) {
             self.batches.push(b);
@@ -736,9 +744,10 @@ impl Renderer {
             }
             None => (0.0, [0.0; 4]),
         };
+        let crack = batch.crack.unwrap_or([0.0; 2]);
         #[rustfmt::skip]
         let block: [f32; 20] = [
-            batch.size[0], batch.size[1], 0.0, 0.0,
+            batch.size[0], batch.size[1], crack[0], crack[1],
             spectral, 0.0, 0.0, 0.0,
             conceal[0], conceal[1], conceal[2], conceal[3],
             0.0, 0.0, 0.0, 0.0,
@@ -904,7 +913,7 @@ impl Renderer {
             stage(&mut pass, Stage::Water);
             pass.set_pipeline(&self.flats);
             pass.set_bind_group(3, &self.sun.receiver, &[]);
-            for b in self.batches.iter().chain(&self.fx_flats).chain(&self.mover_flats) {
+            for b in self.batches.iter().chain(&self.fx_flats).chain(&self.mover_flats).chain(&self.crack_flats) {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
                 pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
                 pass.set_bind_group(1, self.textures.get(b.texture), &[]);
@@ -973,7 +982,7 @@ impl Renderer {
                 }
             }
             pass.set_pipeline(&self.sun.flat);
-            for b in self.batches.iter().chain(&self.mover_flats).filter(casts) {
+            for b in self.batches.iter().chain(&self.mover_flats).chain(&self.crack_flats).filter(casts) {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
                 pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
                 pass.set_bind_group(2, self.textures.get(b.texture), &[]);

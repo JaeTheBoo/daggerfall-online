@@ -62,6 +62,7 @@ pub fn spell_flat(
         return None;
     }
     Some(BillboardBatch {
+        crack: None,
         texture: TexKey::new(element.missile_archive(), record, frame as u16),
         size,
         bases: vec![[centre[0], centre[1] - size[1] / 2.0, centre[2]]],

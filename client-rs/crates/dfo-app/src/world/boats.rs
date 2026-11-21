@@ -332,7 +332,7 @@ impl Boats {
             let base = f.origin.map(|v| v as f32);
             match batches.iter_mut().find(|b| b.texture == texture && b.size == size) {
                 Some(b) => b.bases.push(base),
-                None => batches.push(BillboardBatch { texture, size, bases: vec![base] }),
+                None => batches.push(BillboardBatch { crack: None, texture, size, bases: vec![base] }),
             }
             wanted.push((texture, true));
         }

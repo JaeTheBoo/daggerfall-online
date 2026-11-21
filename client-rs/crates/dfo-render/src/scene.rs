@@ -31,6 +31,8 @@ pub struct BillboardBatch {
     pub texture: TexKey,
     pub size: [f32; 2],
     pub bases: Vec<[f32; 3]>,
+    /// A worked vein's crack (veinCrack.js `batch.crack`): the share worked and the pattern's seed; None whole.
+    pub crack: Option<[f32; 2]>,
 }
 
 /// What one load hands the renderer.

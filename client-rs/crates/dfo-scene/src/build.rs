@@ -342,8 +342,11 @@ impl<'p> Builder<'p> {
                 own.get(&k).cloned().map(|t| opaque_unless_cut(t, cut)).or_else(|| self.textures.decode(k, cut))
             })
             .collect();
-        let billboards =
-            self.flats.into_iter().map(|(texture, (bases, size))| BillboardBatch { texture, size, bases }).collect();
+        let billboards = self
+            .flats
+            .into_iter()
+            .map(|(texture, (bases, size))| BillboardBatch { crack: None, texture, size, bases })
+            .collect();
         Built {
             scene: SceneData { meshes: self.meshes, billboards },
             textures,

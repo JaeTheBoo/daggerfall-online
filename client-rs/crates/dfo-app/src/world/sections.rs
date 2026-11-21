@@ -360,7 +360,7 @@ fn batch(frames: &[SpriteFrame]) -> Vec<BillboardBatch> {
             (TexKey::new(f.archive, f.record, f.frame), f.signed_size(), f.base.map(|v| v as f32));
         match out.iter_mut().find(|b| b.texture == texture && b.size == size) {
             Some(b) => b.bases.push(base),
-            None => out.push(BillboardBatch { texture, size, bases: vec![base] }),
+            None => out.push(BillboardBatch { crack: None, texture, size, bases: vec![base] }),
         }
     }
     out

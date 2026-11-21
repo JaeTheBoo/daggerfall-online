@@ -138,6 +138,32 @@ fn vs_main(@location(0) a_center: vec3<f32>, @location(1) a_corner: vec2<f32>) -
   return o;
 }
 
+// veinCrack.js FLAT_CRACK_GLSL (dfo-hosts vein_crack FLAT_CRACK_WGSL): what the texel keeps of its colour on a worked
+// vein - a seam a texel wide on a field of cells, opening from the face's heart outward as the share worked grows.
+fn crack_hash(c: vec2<f32>, seed: f32) -> f32 { return fract(sin(dot(c, vec2<f32>(127.1, 311.7)) + seed * 61.7) * 43758.5453); }
+fn crack_site(c: vec2<f32>, seed: f32) -> vec2<f32> {
+  return c + 0.2 + 0.6 * vec2<f32>(crack_hash(c, seed), crack_hash(c + vec2<f32>(31.7, 11.3), seed));
+}
+fn vein_crack_shade(uv: vec2<f32>, size: vec2<f32>, crack: vec2<f32>) -> f32 {
+  if (crack.x <= 0.0) { return 1.0; }
+  let texel = floor(uv * size) + 0.5;
+  let p = texel / 7.0;
+  let cell = floor(p);
+  var d1 = 1e9; var d2 = 1e9;
+  var c1 = cell; var c2 = cell;
+  for (var j = -1; j <= 1; j++) {
+    for (var i = -1; i <= 1; i++) {
+      let c = cell + vec2<f32>(f32(i), f32(j));
+      let d = length(p - crack_site(c, crack.y));
+      if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = c; } else if (d < d2) { d2 = d; c2 = c; }
+    }
+  }
+  if ((d2 - d1) * 7.0 > 1.0) { return 1.0; }
+  let own = crack_hash(c1 + c2 + c1 * c2 * 0.013, crack.y);
+  let heart = length(texel / size - 0.5) * 1.6;
+  return select(1.0, 0.30, crack.x >= own * 0.35 + heart * 0.75);
+}
+
 @fragment
 fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   // A chameleoned foe ripples across the sprite, phased per foe.
@@ -148,6 +174,8 @@ fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   var tex = textureSample(t_tex, s_tex, uv);
   let emission = textureSample(t_emission, s_tex, uv).rgb;
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { tex = vec4<f32>(0.0); }
+  // a worked vein's seams (batch.size.zw: the share worked and the pattern's seed)
+  tex = vec4<f32>(tex.rgb * vein_crack_shade(uv, vec2<f32>(textureDimensions(t_tex, 0)), batch.size.zw), tex.a);
   // The classic cutout; spectral and concealed flats keep their translucency down to 0.1.
   if (tex.a < select(0.5, 0.1, batch.spectral.x == 1.0 || mode > 0.0)) {
     let fogged = fog_factor_at(i.bb_world);

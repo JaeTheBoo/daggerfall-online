@@ -285,7 +285,7 @@ fn batch(frames: &[(Option<u64>, SpriteFrame)]) -> (Vec<BillboardBatch>, Vec<Opt
         match shared {
             Some((b, _)) => b.bases.push(base),
             None => {
-                out.push(BillboardBatch { texture, size, bases: vec![base] });
+                out.push(BillboardBatch { crack: None, texture, size, bases: vec![base] });
                 owners.push(*own);
             }
         }

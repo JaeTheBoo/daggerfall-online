@@ -121,6 +121,8 @@ pub struct GatherStand {
     batches: u64,
     /// The trees falling now, each tipped by the falls' frame.
     tipping: Vec<Tipping>,
+    /// The node a blow works now (its key): drawn apart, cracked, while its act plays.
+    struck: Option<String>,
 }
 
 impl PixelHost for GatherStand {
@@ -365,10 +367,35 @@ impl GatherStand {
     // shortcut: an ore's wash (ORE_WASH, the batch tint) is not worn - the renderer's billboards take no tint yet;
     // the ores still differ by their own item pictures.
     pub fn node_flats(&self, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>) -> Vec<BillboardBatch> {
+        self.flats_of(size, &|k| self.struck.as_deref() != Some(k), None)
+    }
+
+    /// The node a blow works now (gatherHost.js lays the crack on the struck node's own batch): a change stands the
+    /// place's flats again, without it or with it back.
+    pub fn strike(&mut self, key: Option<&str>) {
+        if self.struck.as_deref() != key {
+            self.struck = key.map(str::to_owned);
+            self.moved = true;
+        }
+    }
+
+    /// The struck node's own flats, cracked at `share` worked (veinCrack.js setBatchCrack, its seed off the key).
+    pub fn struck_flats(&self, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>, share: f64) -> Vec<BillboardBatch> {
+        let Some(k) = self.struck.as_deref() else { return Vec::new() };
+        let crack = dfo_hosts::vein_crack::batch_crack(share, dfo_hosts::vein_crack::crack_seed_of(k));
+        self.flats_of(size, &|n| n == k, crack.map(|c| [c[0] as f32, c[1] as f32]))
+    }
+
+    fn flats_of(
+        &self,
+        size: &dyn Fn(u16, u32) -> Option<[f32; 2]>,
+        keep: &dyn Fn(&str) -> bool,
+        crack: Option<[f32; 2]>,
+    ) -> Vec<BillboardBatch> {
         use dfo_hosts::land::gather::{mine_flats, mine_record, mine_scale, patch_flats, MineWhat, PATCH_SCALE};
         let mut groups: HashMap<(u16, u32), Vec<[f32; 3]>> = HashMap::new();
         for s in self.pixels.values() {
-            for n in &s.nodes {
+            for n in s.nodes.iter().filter(|n| keep(&n.key)) {
                 let slot = n.slot.unwrap_or(0.0) as u32;
                 let (record, scale, centers) = match (n.kind, n.what) {
                     ("herb", _) => {
@@ -407,7 +434,12 @@ impl GatherStand {
             .filter_map(|((record, scale), bases)| {
                 let [w, h] = size(NODE_FLAT_ARCHIVE, u32::from(record))?;
                 let k = scale as f32 / 100.0;
-                Some(BillboardBatch { texture: TexKey::new(NODE_FLAT_ARCHIVE, record, 0), size: [w * k, h * k], bases })
+                Some(BillboardBatch {
+                    crack,
+                    texture: TexKey::new(NODE_FLAT_ARCHIVE, record, 0),
+                    size: [w * k, h * k],
+                    bases,
+                })
             })
             .collect()
     }
@@ -449,7 +481,12 @@ impl GatherStand {
         }
         for (a, bases) in logs {
             let Some(size) = size(a, LOGS_RECORD as u32) else { continue };
-            scene.billboards.push(BillboardBatch { texture: TexKey::new(a, LOGS_RECORD as u16, 0), size, bases });
+            scene.billboards.push(BillboardBatch {
+                crack: None,
+                texture: TexKey::new(a, LOGS_RECORD as u16, 0),
+                size,
+                bases,
+            });
         }
         if self.felled.is_empty() {
             return;
@@ -468,7 +505,7 @@ impl GatherStand {
         }
         for ((a, r), bases) in stumps {
             let Some(size) = size(a, u32::from(r)) else { continue };
-            scene.billboards.push(BillboardBatch { texture: TexKey::new(a, r, 0), size, bases });
+            scene.billboards.push(BillboardBatch { crack: None, texture: TexKey::new(a, r, 0), size, bases });
         }
     }
 
@@ -491,6 +528,7 @@ impl GatherStand {
         }
         self.marked = keys;
         self.marks = (!marks.is_empty()).then(|| BillboardBatch {
+            crack: None,
             texture: MARK_KEY,
             size: [NODE_MARK_SIZE.w as f32, NODE_MARK_SIZE.h as f32],
             bases: marks.iter().map(|m| m.at.map(|v| v as f32)).collect(),
@@ -619,6 +657,18 @@ mod tests {
         assert_eq!(batches.iter().map(|b| b.bases.len()).sum::<usize>(), want, "every node's flats, no tree's");
         // an archive that will not load stands none
         assert!(h.node_flats(&|_, _| None).is_empty());
+        // veinCrack.js: the struck vein stands apart from the rest, its crack on its own batch
+        if let Some(v) = nodes.iter().find(|n| n.kind == "mine" && n.what != Some("motherlode")) {
+            let key = v.key.clone();
+            h.strike(Some(&key));
+            let rest: usize = h.node_flats(&size).iter().map(|b| b.bases.len()).sum();
+            assert_eq!(rest, want - 3, "the struck vein left out");
+            let cracked = h.struck_flats(&size, 0.5);
+            assert_eq!(cracked.iter().map(|b| b.bases.len()).sum::<usize>(), 3);
+            assert!(cracked.iter().all(|b| b.crack.is_some_and(|c| c[0] == 0.5)));
+            h.strike(None);
+            assert!(h.struck_flats(&size, 0.5).is_empty());
+        }
     }
 
     #[test]
@@ -665,6 +715,7 @@ mod tests {
         let base = SceneData {
             meshes: Vec::new(),
             billboards: vec![BillboardBatch {
+                crack: None,
                 texture: TexKey::new(504, 12, 0),
                 size: [4.0, 8.0],
                 bases: flats.iter().map(|f| f.2).collect(),

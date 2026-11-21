@@ -160,7 +160,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // scaledBillboardSize: the scale adds trunc(size * scale / 256) texels, at 0.025 m a texel
             let size = |n: i32, sc: i16| (n as f64 + (n as f64 * (sc as f64 / 256.0)).trunc()) * 0.025;
             let (w, h) = (size(rec.width, rec.scale_x), size(rec.height, rec.scale_y));
-            scene.billboards.push(BillboardBatch { texture: key, size: [w as f32, h as f32], bases });
+            scene.billboards.push(BillboardBatch { crack: None, texture: key, size: [w as f32, h as f32], bases });
         }
     }
     renderer.load_scene(&gpu, &scene)?;

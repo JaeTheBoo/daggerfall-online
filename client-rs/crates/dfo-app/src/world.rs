@@ -205,7 +205,7 @@ pub fn demo() -> Loaded {
         meshes.push(block([x - 0.6, 0.0, 12.0], [x + 0.6, 2.0 + i as f32, 13.2], STONE));
     }
     let bases = (0..12).map(|i| [-22.0 + i as f32 * 4.0, 0.0, 22.0 + (i % 3) as f32 * 3.0]).collect();
-    let billboards = vec![BillboardBatch { texture: TREE, size: [3.0, 5.0], bases }];
+    let billboards = vec![BillboardBatch { crack: None, texture: TREE, size: [3.0, 5.0], bases }];
     Loaded {
         textures,
         scene: SceneData { meshes, billboards },

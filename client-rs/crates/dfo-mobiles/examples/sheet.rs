@@ -99,6 +99,7 @@ fn main() {
                 texture: TexKey::new(f.archive, f.record, f.frame),
                 size: f.signed_size(),
                 bases: vec![[b[0] as f32, b[1] as f32, b[2] as f32]],
+                crack: None,
             },
         );
     }

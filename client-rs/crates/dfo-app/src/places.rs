@@ -946,7 +946,12 @@ mod tests {
         let mut model = IDENTITY;
         model[12] = 1.0;
         let mesh = MeshData { positions: vec![], normals: vec![], uvs: vec![], indices: vec![], draws: vec![], model };
-        let flats = BillboardBatch { texture: TexKey::new(1, 0, 0), size: [1.0, 1.0], bases: vec![[0.0, 0.0, 2.0]] };
+        let flats = BillboardBatch {
+            crack: None,
+            texture: TexKey::new(1, 0, 0),
+            size: [1.0, 1.0],
+            bases: vec![[0.0, 0.0, 2.0]],
+        };
         let mut scene = SceneData { meshes: vec![mesh], billboards: vec![flats] };
         shift_scene(&mut scene, [10.0, 5.0, -3.0]);
         assert_eq!(&scene.meshes[0].model[12..15], &[11.0, 5.0, -3.0]);

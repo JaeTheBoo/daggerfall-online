@@ -2202,6 +2202,11 @@ impl Client {
         // pkg-dungeon: treeHost.js felled's tip - each falling tree's own picture hinged at its root
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let size = |a: u16, r: u32| ground.and_then(|g| g.flat_size(a, r));
+        // pkg-dungeon: veinCrack.js - the struck vein drawn apart, its seams opening as the blows land
+        let struck = self.gather.gather.struck();
+        self.stream.gather.strike(struck.map(|s| s.0));
+        let cracked = self.stream.gather.struck_flats(&size, struck.map_or(0.0, |s| s.1));
+        self.renderer.set_crack_flats(gpu, &cracked);
         let falls = self.stream.gather.tipping();
         match self.world.tip_draws.views(gpu, &mut self.renderer, falls, &size) {
             Ok(v) => self.world.tip_views = v,
