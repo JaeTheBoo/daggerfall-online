@@ -120,6 +120,48 @@ pub struct Driver {
     pub stats: Stats,
     /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
     pub said: Vec<String>,
+    /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
+    pub book: Vec<Value>,
+}
+
+/// SPELLS.STD's records from ARENA2, empty without it.
+// shortcut: the mods' records (standardSpellsByIndex's assets merge) are not read, so a save naming a mod's spell by
+// index holds it back; read them when the client loads mod assets.
+fn std_spells() -> Vec<dfo_assets::spells::SpellRecord> {
+    dfo_assets::arena2_path()
+        .and_then(|a| std::fs::read(a.join("SPELLS.STD")).ok())
+        .map(|b| dfo_assets::spells::read_spells_std(&b))
+        .unwrap_or_default()
+}
+
+/// save.js's load of `snap.spells`: a standard spell by its SPELLS.STD index (the first record of an index), a made
+/// or mod spell whole; an index no record answers is held back, so it takes no place in the book.
+pub fn book_of(save: &Value, std: &[dfo_assets::spells::SpellRecord]) -> Vec<Value> {
+    let found = |i: u64| std.iter().find(|r| u64::from(r.index) == i).and_then(|r| serde_json::to_value(r).ok());
+    save["spells"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|s| match s {
+            Value::Object(_) => Some(s.clone()),
+            Value::Number(n) => n.as_u64().and_then(found),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A book record as the spellbook window shows it.
+// shortcut: the effects' (group, subgroup) labels are left empty; fill them when the window's effect names are ported.
+pub fn book_spell(v: &Value) -> dfo_intent::Spell {
+    let n = |k: &str| v[k].as_f64().unwrap_or(0.0);
+    dfo_intent::Spell {
+        name: v["name"].as_str().unwrap_or_default().to_string(),
+        cost: n("cost") as i32,
+        effects: Vec::new(),
+        icon: n("icon") as u16,
+        target: n("rangeType") as u8,
+        element: n("element") as u8,
+    }
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
@@ -222,6 +264,7 @@ impl Driver {
             served: Vec::new(),
             said: Vec::new(),
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
+            book: Vec::new(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -417,6 +460,14 @@ impl Driver {
         // the save's entity: its stats, skills, career and effects as the sheet rules read them
         let me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
         self.stats = motor_stats(&me);
+        self.book = book_of(save, &std_spells());
+        // shortcut: the sheet shows the name, race and book only; the rest of the save's sheet is not read yet
+        world.set_player(Some(dfo_intent::Player {
+            name: row.as_ref().map_or_else(String::new, |r| r.name.clone()),
+            race: summary["race"].as_str().unwrap_or("Breton").to_string(),
+            spells: self.book.iter().map(book_spell).collect(),
+            ..Default::default()
+        }));
         // shortcut: no sheet is claimed (gsSheetOf), as the weapon in hand is not read off the save's items yet; the
         // server then stands the seat on its own sheet. Claim it with the hand's template when the items are read.
         self.hello = HelloParts {
@@ -664,6 +715,28 @@ mod tests {
         assert_eq!((s.jump, jump_base(&me)), (Some(1.3), 1.3));
         let fresh = motor_stats(&Character::default());
         assert_eq!(fresh.speed, 50.0, "a character with no Speed yet walks at the stand-in 50");
+    }
+
+    #[test]
+    fn the_book_reads_standard_spells_by_index_and_made_ones_whole() {
+        let fire = dfo_assets::spells::SpellRecord {
+            effects: Vec::new(),
+            element: 0,
+            range_type: 2,
+            cost: 12,
+            name: "Fireball".into(),
+            icon: 5,
+            index: 7,
+        };
+        let made = json!({"name": "Mine", "custom": true, "rangeType": 0, "element": 4, "effects": []});
+        let save = json!({"spells": [7, 99, made, null]});
+        let book = book_of(&save, std::slice::from_ref(&fire));
+        assert_eq!(book.len(), 2, "an index no file answers is held back, as save.js does, not a hole");
+        assert_eq!((book[0]["index"].clone(), book[0]["rangeType"].clone()), (json!(7), json!(2)));
+        assert_eq!(book[1], made);
+        let shown: Vec<_> = book.iter().map(book_spell).collect();
+        assert_eq!((shown[0].name.as_str(), shown[0].cost, shown[0].target, shown[0].icon), ("Fireball", 12, 2, 5));
+        assert_eq!((shown[1].name.as_str(), shown[1].element), ("Mine", 4));
     }
 
     #[test]

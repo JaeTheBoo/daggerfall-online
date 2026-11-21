@@ -28,6 +28,8 @@ pub struct MagicFeed {
     /// The spellbook's records as the online driver holds them (`rangeType`, `element`, `effects`, `index`); empty
     /// offline, where no cast goes up.
     pub book: Vec<Value>,
+    /// The room's frame a cell's or a building's cast is told in (the online driver's); None in a dungeon.
+    pub frame: Option<crate::online::CastFrame>,
     pub aura: aura::AuraFeed,
 }
 
@@ -96,7 +98,7 @@ impl MagicHosts {
             if let Some(s) = player.and_then(|p| p.spells.get(i)) {
                 self.flights.release(s.target, s.element, eye, dir);
             }
-            self.cast.send(i, eye, dir, mode, &self.feed.book, gs);
+            self.cast.send(i, eye, dir, mode, self.feed.frame, &self.feed.book, gs);
         }
         self.flights.step(dt, ground);
         out.mid.extend(cast::told_lines(&gs.told.events));

@@ -4,10 +4,11 @@
 //! The wire law is dfo-net's (`gs_hosts::magic::MagicHost`): this door only hands it the spell, the aim and the room.
 
 use dfo_net::gs_hosts::magic::{Cast, CastCtx, MagicEvent, Spell, Token, SPELL_REFUSED_TEXT};
-use dfo_net::gs_hosts::{HostEvent, Mode};
+use dfo_net::gs_hosts::{HostEvent, Mode, RoomAt};
 use serde_json::Value;
 
 use crate::hosts::combat::gs::GsHostsHere;
+use crate::online::CastFrame;
 
 #[derive(Default)]
 pub struct CastDoor {
@@ -18,14 +19,15 @@ pub struct CastDoor {
 impl CastDoor {
     /// `servedCasts().cast`: the book's spell `index` released from `eye` along `dir`, sent when a session stands, the
     /// book holds its record and the server counts it here. True when the frame went up.
-    // shortcut: the room's frame (a cell's or a building's) is the online driver's; without it only a dungeon's casts
-    // go up, as dfo-net's in_room answers. Pass the frame when the driver holds the room.
+    /// `frame` tells the eye and aim in a cell's or a building's room; without it only a dungeon's casts go up.
+    #[allow(clippy::too_many_arguments)]
     pub fn send(
         &mut self,
         index: usize,
         eye: [f64; 3],
         dir: [f64; 3],
         mode: Mode,
+        frame: Option<CastFrame>,
         book: &[Value],
         gs: &mut GsHostsHere,
     ) -> bool {
@@ -35,7 +37,10 @@ impl CastDoor {
         if !magic.casts_open() {
             return false;
         }
-        let ctx = CastCtx { live: gs.hosts.foes.live(), mode, frame: None, book };
+        // the eye is told in the room's frame here, so the wire's frame stands at its zero
+        let (eye, dir) = frame.map_or((eye, dir), |f| f.tell(eye, dir));
+        let told = RoomAt::At([0.0; 3]);
+        let ctx = CastCtx { live: gs.hosts.foes.live(), mode, frame: frame.map(|_| &told), book };
         let spell = Spell { value: record, at: Some(index), gift_only: false };
         let cast = Cast { spell, eye, dir, free: false, elsewhere: false, item: None };
         self.tokens += 1;
@@ -63,9 +68,9 @@ mod tests {
     fn no_session_or_no_record_sends_nothing() {
         let mut gs = GsHostsHere::new(None, false);
         let book = vec![json!({ "index": 3, "rangeType": 2, "element": 0, "effects": [] })];
-        assert!(!CastDoor::default().send(0, [0.0; 3], [0.0, 0.0, 1.0], Mode::Dungeon, &book, &mut gs));
+        assert!(!CastDoor::default().send(0, [0.0; 3], [0.0, 0.0, 1.0], Mode::Dungeon, None, &book, &mut gs));
         let mut gs = GsHostsHere::new(Some("ws://127.0.0.1:1"), false);
-        assert!(!CastDoor::default().send(1, [0.0; 3], [0.0, 0.0, 1.0], Mode::Dungeon, &book, &mut gs));
+        assert!(!CastDoor::default().send(1, [0.0; 3], [0.0, 0.0, 1.0], Mode::Dungeon, None, &book, &mut gs));
     }
 
     #[test]

@@ -51,6 +51,32 @@ fn street_to_room(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|c| m[4 * c] * d[0] + m[4 * c + 1] * d[1] + m[4 * c + 2] * d[2])
 }
 
+/// The room's frame a cast's eye and aim are told in (gsShadowHost.js roomFrame, as gsMagicHost.js inRoom reads it).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CastFrame {
+    /// A building's room: the entered model's matrix. The eye is told from the model's origin in the street's turn.
+    Room([f64; 16]),
+    /// A cell: the open world's metres, from the scene's origin pixel.
+    Cell((i32, i32)),
+}
+
+impl CastFrame {
+    /// The camera's eye and aim, in the place's scene, told in this frame.
+    pub fn tell(&self, eye: [f64; 3], dir: [f64; 3]) -> ([f64; 3], [f64; 3]) {
+        match self {
+            CastFrame::Room(m) => {
+                let p = room_to_street(m, eye);
+                let turn = [0, 1, 2].map(|r| m[r] * dir[0] + m[4 + r] * dir[1] + m[8 + r] * dir[2]);
+                ([p[0] - m[12], p[1] - m[13], p[2] - m[14]], turn)
+            }
+            CastFrame::Cell(origin) => {
+                let n = scene_to_native(eye, *origin);
+                ([n[0] / SCENE_MAP_RATIO, n[1], n[2] / SCENE_MAP_RATIO], dir)
+            }
+        }
+    }
+}
+
 /// The app's net store: the kept session (`SESSION_KEY`) and the service override, under the config folder.
 fn store() -> Arc<dyn dfo_net::identity::Storage> {
     let dir = crate::store::config_dir().map_or_else(|| std::env::temp_dir().join("dfo-online"), |d| d.join("net"));
@@ -155,6 +181,19 @@ impl OnlineWorld {
 
     fn now(&self) -> f64 {
         self.born.elapsed().as_secs_f64() * 1000.0
+    }
+
+    /// The picked character's spellbook records, for the cast door.
+    pub fn book(&self) -> &[serde_json::Value] {
+        &self.driver.book
+    }
+
+    /// The cast door's room frame: None in a dungeon (judged in its own frame) and before a place stands.
+    pub fn cast_frame(&self) -> Option<CastFrame> {
+        if self.inside {
+            return None;
+        }
+        self.room_at.map(CastFrame::Room).or(self.origin.map(CastFrame::Cell))
     }
 
     /// One motor update: the fix the seat waits with, the step, the seat's batch, the relay's pose and the eye.
@@ -328,6 +367,17 @@ mod tests {
     use dfo_net::wire_io::SockEvent;
     use front::{Key, Stage};
     use serde_json::{json, Value};
+
+    #[test]
+    fn a_cast_is_told_from_a_rooms_origin_in_its_turn_and_in_a_cells_metres() {
+        // a room turned a quarter about y (x -> -z), its model standing at (10, 0, 20)
+        let m = [0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 10.0, 0.0, 20.0, 1.0];
+        let (eye, dir) = CastFrame::Room(m).tell([1.0, 2.0, 0.0], [1.0, 0.0, 0.0]);
+        assert_eq!((eye, dir), ([0.0, 2.0, -1.0], [0.0, 0.0, -1.0]));
+        let (eye, dir) = CastFrame::Cell((1592, -424)).tell([3.0, 4.0, 5.0], [0.0, 0.0, 1.0]);
+        let (cx, cz) = map_pixel_to_world_coords(1592, -424);
+        assert_eq!((eye, dir), ([3.0 + cx / SCENE_MAP_RATIO, 4.0, 5.0 + cz / SCENE_MAP_RATIO], [0.0, 0.0, 1.0]));
+    }
 
     fn recording() -> Vec<Value> {
         let p =

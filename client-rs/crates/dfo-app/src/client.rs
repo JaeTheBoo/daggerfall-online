@@ -559,6 +559,13 @@ impl Client {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
+        // the online driver's book and room frame, for the cast door
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            if self.magic.feed.book.as_slice() != o.book() {
+                self.magic.feed.book = o.book().to_vec();
+            }
+            self.magic.feed.frame = o.cast_frame();
+        }
         let (view, player) = (self.source.view(), self.source.player());
         let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let ground = |x: f64, z: f64| land.and_then(|g| g.height_at(x, z));
