@@ -635,6 +635,11 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let relay = online.and_then(|o| o.driver.relay.as_ref());
+        let rooms = self.scenes3.wild_seize.rooms().filter(|r| relay.is_some_and(|s| s.wild_collect_at(r)));
+        self.scenes3.collect_rooms = rooms.map(str::to_owned).collect();
         // hosts3-gaps7: the save's pack the saddle's upkeep reads, copied when it changes
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let items = online.and_then(|o| o.driver.entity.as_ref()).and_then(|e| e["items"].as_array());

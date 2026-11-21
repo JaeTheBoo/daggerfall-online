@@ -91,6 +91,8 @@ pub struct Scenes3Hosts {
     pub wild_seize: wild_seize::WildSeizeHost,
     /// The online session is live (the online driver's seam: none offline).
     pub wild_session: bool,
+    /// The owed seizures' rooms whose relay signs a killer's collect (online.js `wildCollectAt`), read each frame.
+    pub collect_rooms: std::collections::HashSet<String>,
     pub raid: raid::RaidHost,
     /// The raid on the town the player stands in (the relay's word; none offline).
     pub raid_word: Option<raid::RaidWord>,
@@ -153,6 +155,7 @@ impl Scenes3Hosts {
             wild_escrow: Default::default(),
             wild_seize: Default::default(),
             wild_session: false,
+            collect_rooms: Default::default(),
             raid: Default::default(),
             raid_word: None,
             raid_feed: Default::default(),
@@ -359,8 +362,8 @@ impl Scenes3Hosts {
         self.monuments.frame(f);
         let alive = f.view.hud.health.0 > 0.0;
         self.wild_escrow.frame(f, self.wild_session, alive, out);
-        // shortcut: whether a room signs the collect is the relay's room word, not in the app; none do here.
-        self.wild_seize.frame(f, |_| false, out);
+        let rooms = &self.collect_rooms;
+        self.wild_seize.frame(f, |r| rooms.contains(r), out);
         // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
         // app; the watch is not asked to defend until they are.
         // hosts3-gaps7: the raid on my town off the day's roll, outdoors on the shared clock (FindCurrentRaid)
