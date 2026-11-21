@@ -7,6 +7,12 @@ use super::UiRoute;
 /// The portal told to the character's home (src/systems/portalSay.js portalSaid, src/systems/realmHome.js `portal`).
 const PORTAL_HOME: &str = "realmHome.js portal: the home's { t: 'portal', q, n, to } (no character-home link here yet)";
 
+/// src/systems/portalBook.js PORTAL_BOOK_MAX (dfo-ui-world's, which this crate does not read).
+const PORTAL_BOOK_MAX: usize = 10;
+
+/// The portal book changed in the save, which the next checkpoint carries.
+const BOOK_SAVE: &str = "portalBook.js: the save's book changed, then saved";
+
 /// The route for `screen`'s `verb`, or None when `screen` is not one of these hosts'.
 pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
     let r = match (screen, verb) {
@@ -23,6 +29,14 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
             UiRoute::Local("horseCart.js adoptYeet: my save's wagon moved to the throw's landing")
         }
         ("wagonWarden", _) => UiRoute::Refused,
+        // src/scenes/portalBookHost.js: the book is the save's (keepPortalSpot, forgetPortalSpot, then `saved`); a
+        // spot opened is the stone's own door (portalStoneHost.js openToSpot), which asks as `portalStone` does
+        ("portalBook", "keep") if a.is_empty() => UiRoute::Local(BOOK_SAVE),
+        ("portalBook", "forget") if spot(a) => UiRoute::Local(BOOK_SAVE),
+        ("portalBook", "open") if spot(a) => {
+            UiRoute::Local("portalStoneHost.js openToSpot: the stone's door on the spot")
+        }
+        ("portalBook", _) => UiRoute::Refused,
         _ => return None,
     };
     Some(r)
@@ -32,6 +46,11 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
 fn pixel(a: &Args) -> Option<(i32, i32)> {
     let (x, y) = (a.at(0)?.parse().ok()?, a.at(1)?.parse().ok()?);
     (dfo_intent::world_pixel_ok(x) && dfo_intent::world_pixel_ok(y)).then_some((x, y))
+}
+
+/// Whether a book press names one spot (src/systems/portalBook.js PORTAL_BOOK_MAX spots at most).
+fn spot(a: &Args) -> bool {
+    a.len() == 1 && a.usize("", 0).is_some_and(|i| i < PORTAL_BOOK_MAX)
 }
 
 #[cfg(test)]
@@ -59,5 +78,15 @@ mod tests {
         assert_eq!(r("wagonWarden", "adoptYeet", &["1", "2", "3"]), Some(UiRoute::Refused));
         assert_eq!(r("wagonWarden", "adoptYeet", &["1", "2", "3", "NaN"]), Some(UiRoute::Refused));
         assert_eq!(r("wagonWarden", "throw", &[]), Some(UiRoute::Refused));
+    }
+
+    #[test]
+    fn the_book_is_the_saves_and_a_spot_opens_through_the_stone() {
+        assert_eq!(r("portalBook", "keep", &[]), Some(UiRoute::Local(BOOK_SAVE)));
+        assert_eq!(r("portalBook", "forget", &["9"]), Some(UiRoute::Local(BOOK_SAVE)));
+        assert!(matches!(r("portalBook", "open", &["0"]), Some(UiRoute::Local(l)) if l.contains("openToSpot")));
+        assert_eq!(r("portalBook", "open", &["10"]), Some(UiRoute::Refused));
+        assert_eq!(r("portalBook", "forget", &[]), Some(UiRoute::Refused));
+        assert_eq!(r("portalBook", "keep", &["1"]), Some(UiRoute::Refused));
     }
 }
