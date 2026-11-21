@@ -909,6 +909,28 @@ pub fn capital_castle_blocks(k: usize) -> Option<Vec<dfo_scene::dungeon::BlockRe
     Some(out)
 }
 
+// pkg-worldhosts
+/// The dungeon a place stands (load's): the Bay's MAPS.BSA row, else past the Bay a capital's castle or the lair of its
+/// kind, with its region index and name (-1 and the place's own name past the Bay). None where none stands.
+pub(crate) fn dungeon_site(arena2: &Path, place: &Place) -> Option<(dfo_scene::dungeon::DungeonSite, i64, String)> {
+    let Place::Dungeon { px, py, kind, location, .. } = place else { return None };
+    if let Some(loc) = bay_row(arena2, place).ok()? {
+        let site = dfo_scene::dungeon::DungeonSite::of_location(&loc)?;
+        return Some((site, loc.region_index as i64, loc.name.clone()));
+    }
+    if in_bay(*px, *py) {
+        return None;
+    }
+    let climate = Ground::open(arena2, (*px, *py)).ok()?.climate().ok()?;
+    live_bake(arena2);
+    let site = match capital_castle_site(*px, *py, climate) {
+        Some(site) => site,
+        None if town_stands_past(arena2, *px, *py).ok()? => return None,
+        None => dfo_scene::build::lair_site(arena2, *px, *py, u32::from(*kind), climate).ok()?,
+    };
+    Some((site, -1, location.clone()))
+}
+
 /// pkg-worldhosts: a capital's castle on its centre pixel past the Bay (tamrielCapitals.js synthesizeCapitalLocation's
 /// `castle`, the centre slice's only), as a dungeon site; None off a capital's centre.
 fn capital_castle_site(px: i32, py: i32, world_climate: i32) -> Option<dfo_scene::dungeon::DungeonSite> {

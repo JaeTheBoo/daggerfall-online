@@ -304,48 +304,71 @@ pub fn dungeon_exits(arena2: &Path, place: &Place) -> Result<Vec<Door>, String> 
     Ok(exits.collect())
 }
 
-/// The dungeon of a Bay town's place, by the town's own MAPS row (None where the row has no dungeon).
+/// The dungeon under a town's place: its Bay row's, else past the Bay a capital centre's castle (load_off_row's).
 pub fn dungeon_place(arena2: &Path, street: &Place) -> Option<Place> {
     let Place::Exterior { px, py, region, location } = street else { return None };
-    let loc = crate::places::bay_row(arena2, street).ok()??;
-    DungeonSite::of_location(&loc)?;
-    let kind = loc.map_table_data.location_type as u8;
-    Some(Place::Dungeon { px: *px, py: *py, kind, region: region.clone(), location: location.clone() })
-}
-
-/// The relay room of a Bay town's dungeon (net/online.js roomKeyFor's dungeon arm): `dungeon:m<mapId>` and the tag of
-/// the size it is built at online (wire.js dungeonRoomTag).
-// shortcut: a curated block's `.c<n>` tag is not added (dungeonRoomSize); add it with the curated slot's word.
-pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
-    let loc = crate::places::bay_row(arena2, street).ok()??;
-    let site = DungeonSite::of_location(&loc)?;
-    let tag = match online_size(&site, false) {
-        dfo_scene::dungeon::DungeonSize::Medium => ".m",
-        dfo_scene::dungeon::DungeonSize::Small => ".s",
-        dfo_scene::dungeon::DungeonSize::Full => "",
+    let kind = match crate::places::bay_row(arena2, street).ok()? {
+        Some(loc) => {
+            DungeonSite::of_location(&loc)?;
+            loc.map_table_data.location_type as u8
+        }
+        None => 0,
     };
-    let id = loc.map_table_data.map_id as u32;
-    (id > 0).then(|| format!("dungeon:m{id}{tag}"))
+    let place = Place::Dungeon { px: *px, py: *py, kind, region: region.clone(), location: location.clone() };
+    crate::places::dungeon_site(arena2, &place).map(|_| place)
 }
 
-/// worldModes.js roomIdentity's dungeon arm for a Bay dungeon: its MAPS row's mapId, region and name, and the size
-/// it is built at online (smallerDungeons.js dungeonRoomSize). None where the place is no Bay dungeon.
-// shortcut: no `instance` (placeInstance) and no curated `+n`: the client lays neither; add them with those slots.
-pub fn dungeon_identity(arena2: &Path, place: &Place) -> Option<serde_json::Value> {
-    let Place::Dungeon { .. } = place else { return None };
-    let loc = crate::places::bay_row(arena2, place).ok()??;
-    let site = DungeonSite::of_location(&loc)?;
-    let size = match online_size(&site, false) {
+/// smallerDungeons.js dungeonRoomSize: the size the dungeon is built at online, and `+n` for the curated block it
+/// took (curatedSplice.js curatedLocation); the client lays no instance, so never whole by one.
+fn room_size(site: &DungeonSite) -> String {
+    let plan = plan_dungeon(site, online_size(site, false), false);
+    let size = match plan.size {
         dfo_scene::dungeon::DungeonSize::Medium => "medium",
         dfo_scene::dungeon::DungeonSize::Small => "small",
         dfo_scene::dungeon::DungeonSize::Full => "full",
     };
+    match plan.curated {
+        Some(n) if n > 0 => format!("{size}+{n}"),
+        _ => size.to_string(),
+    }
+}
+
+/// wire.js dungeonRoomTag: `.m` or `.s` for the size word, then `.c<n>` for a curated number of one to three digits.
+fn room_tag(size: &str) -> String {
+    let (s, c) = size.split_once('+').unwrap_or((size, ""));
+    let s = match s {
+        "medium" => ".m",
+        "small" => ".s",
+        _ => "",
+    };
+    let c_ok = (1..=3).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_digit()) && !c.starts_with('0');
+    if c_ok {
+        format!("{s}.c{c}")
+    } else {
+        s.to_string()
+    }
+}
+
+/// The relay room of a town's dungeon (net/online.js roomKeyFor's dungeon arm): `dungeon:m<mapId>` and the tag of
+/// its room size (wire.js dungeonRoomTag: `.m` or `.s`, then `.c<n>` for a curated block).
+pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
+    let place = dungeon_place(arena2, street)?;
+    let (site, _, _) = crate::places::dungeon_site(arena2, &place)?;
+    let tag = room_tag(&room_size(&site));
+    (site.map_id > 0).then(|| format!("dungeon:m{}{tag}", site.map_id))
+}
+
+/// worldModes.js roomIdentity's dungeon arm: the dungeon's mapId, region and name, and its room size
+/// (dungeonRoomSize). None where the place is no dungeon.
+// shortcut: no `instance` (placeInstance): the client lays none; add it with that slot.
+pub fn dungeon_identity(arena2: &Path, place: &Place) -> Option<serde_json::Value> {
+    let (site, region, name) = crate::places::dungeon_site(arena2, place)?;
     Some(serde_json::json!({
         "kind": "dungeon",
-        "mapId": loc.map_table_data.map_id as u32,
-        "regionIndex": loc.region_index,
-        "name": loc.name,
-        "size": size,
+        "mapId": site.map_id,
+        "regionIndex": region,
+        "name": name,
+        "size": room_size(&site),
         "instance": null,
     }))
 }
@@ -416,6 +439,34 @@ mod tests {
             let (_, id) = crate::places::far_town_grid(&a, &blocks, px, py).unwrap();
             assert!(doors.iter().all(|d| d.map_id == id), "({px}, {py}) doors carry the far id");
         }
+    }
+
+    #[test]
+    fn a_rooms_tag_is_wire_js_dungeon_room_tags() {
+        assert_eq!(room_tag("medium+2"), ".m.c2");
+        assert_eq!(room_tag("full+14"), ".c14");
+        assert_eq!(room_tag("small"), ".s");
+        assert_eq!(room_tag("full+0"), "");
+        assert_eq!(room_tag("medium+1000"), ".m");
+    }
+
+    /// TAMRIEL-WIDE: a lair past the Bay has its own identity, its map id its lair's and its size word the plan's.
+    #[test]
+    fn a_lair_past_the_bay_has_an_identity() {
+        let Ok(a) = std::env::var("ARENA2_PATH").map(std::path::PathBuf::from) else { return };
+        let c = dfo_scene::dungeon::lair_cell_of(1600, -400).unwrap();
+        let (px, py) = dfo_scene::dungeon::lair_site(c);
+        let lair = Place::Dungeon { px, py, kind: 7, region: "Skyrim".into(), location: "a lair".into() };
+        let Some(id) = dungeon_identity(&a, &lair) else {
+            eprintln!("skipped: no lair on that cell");
+            return;
+        };
+        let (site, _, _) = crate::places::dungeon_site(&a, &lair).unwrap();
+        assert_eq!(id["mapId"], site.map_id);
+        assert!(site.game_made, "a lair may take a curated block");
+        let plan = plan_dungeon(&site, online_size(&site, false), false);
+        let want = plan.curated.map_or(String::new(), |n| format!("+{n}"));
+        assert!(id["size"].as_str().unwrap().ends_with(&want), "{id}");
     }
 
     #[test]
