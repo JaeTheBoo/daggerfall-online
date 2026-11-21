@@ -2128,7 +2128,7 @@ impl ChargenState for ChargenFlow<'_> {
                     pool: c.stat_pool as i32,
                     free_edit: true,
                 },
-                skills: c.skills.iter().map(|s| s.map(|id| skill_name(id))).collect(),
+                skills: c.skills.iter().map(|s| s.map(skill_name)).collect(),
                 hp: c.hp as i32,
                 difficulty: self.custom_difficulty(),
                 sub: match c.sub {

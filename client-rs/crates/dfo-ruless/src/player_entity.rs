@@ -154,6 +154,8 @@ pub type DeathSave = dyn FnMut(&Value, f64) -> bool;
 pub type Evasion = dyn FnMut(&Value) -> bool;
 /// A shield soak: the factor (above 1) the pool divides a blow by, given the entity and the shield effect.
 pub type ShieldSoak = dyn FnMut(&Value, &Value) -> f64;
+/// The guild's avoid-death consult: true spares the player.
+pub type AvoidDeath = dyn FnMut(&Value) -> bool;
 
 /// What the door tells its hearers, in order.
 #[derive(Debug, Clone, PartialEq)]
@@ -192,7 +194,7 @@ pub struct DamageDoor {
     /// `registerPlayerDamageVeto`: the arrest's shield.
     pub veto: Option<Box<dyn FnMut() -> bool>>,
     /// `setAvoidDeathHook`: true spares the player at a tenth of their health.
-    pub avoid_death: Option<Box<dyn FnMut(&Value) -> bool>>,
+    pub avoid_death: Option<Box<AvoidDeath>>,
     /// `setFoeBlowProbe`: whether the blow in hand is a foe's.
     pub foe_blow: Option<Box<dyn FnMut() -> bool>>,
     pub levitate_ward: Option<Box<dyn FnMut() -> bool>>,
@@ -203,6 +205,11 @@ pub struct DamageDoor {
     frozen_until: f64,
     trace: Option<Vec<Seen>>,
     served_hurt: bool,
+}
+
+/// JS `x > 0`: false for NaN.
+fn pos(x: f64) -> bool {
+    x > 0.0
 }
 
 fn health(e: &Value) -> f64 {
@@ -295,7 +302,7 @@ impl DamageDoor {
                 continue;
             }
             let left = a.get("shieldRemaining").and_then(Value::as_f64).unwrap_or(f64::NAN);
-            if !(left > 0.0) {
+            if !pos(left) {
                 continue;
             }
             let mut k = 1.0;
@@ -342,7 +349,7 @@ impl DamageDoor {
         now_s: f64,
     ) -> (bool, Vec<DoorEvent>) {
         let mut ev = vec![DoorEvent::DoorOpen];
-        if self.damage_withheld(now_s) || !(dmg > 0.0) {
+        if self.damage_withheld(now_s) || !pos(dmg) {
             return (false, ev);
         }
         let mut dmg = dmg;
@@ -366,7 +373,7 @@ impl DamageDoor {
             if let Some(s) = seen.as_mut() {
                 s.kept = kept;
             }
-            if !(dmg > 0.0) {
+            if !pos(dmg) {
                 finish(self, seen);
                 return (false, ev);
             }
@@ -377,7 +384,7 @@ impl DamageDoor {
             if let Some(s) = seen.as_mut().filter(|_| dmg < reached) {
                 s.shield = Some(reached - dmg);
             }
-            if !(dmg > 0.0) {
+            if !pos(dmg) {
                 finish(self, seen);
                 return (false, ev);
             }
