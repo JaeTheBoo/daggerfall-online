@@ -484,6 +484,8 @@ pub struct Screens {
     clock: f64,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// pkg-dungeon: the dungeon meshes the automap reveal has seen, for the classic window's plan (None outside).
+    pub dungeon_seen: Option<std::collections::HashSet<usize>>,
     /// The town map's view mode: it outlives a close, as the JS window's module-scope mode does.
     map_mode: ViewMode,
     /// The town map's background a hotkey picked (`extautomap::BACKGROUND_NAMES`), kept across closes as the JS's
@@ -839,6 +841,7 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             plan_due: false,
+            dungeon_seen: None,
             map_mode: ViewMode::Original,
             ext_background: None,
             town: None,
@@ -1750,7 +1753,8 @@ impl Screens {
                 art.update_doll(gpu, ctx.player);
             }
             Window::Automap(v) if self.plan_due => {
-                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode);
+                let seen = self.dungeon_seen.as_ref().filter(|_| v.frame.is_none());
+                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode, seen);
                 self.plan_due = false;
             }
             _ => {}

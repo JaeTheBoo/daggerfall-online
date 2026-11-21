@@ -198,6 +198,7 @@ pub fn demo() -> Loaded {
         sky_base: None,
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     }
 }
 

@@ -28,6 +28,8 @@ pub struct Reveal {
     record: AutomapRecord,
     rows: Vec<(String, Aabb, Vec<Tri>)>,
     since: f64,
+    /// The rows that are closed action doors: the JS's door buckets (dungeonContext.js isDoorBucket).
+    doors: std::collections::HashSet<String>,
 }
 
 /// The rows' triangles as the reveal's collider: the nearest hit, keyed by its row.
@@ -92,9 +94,15 @@ impl RayCollider for Tris<'_> {
 }
 
 impl Reveal {
+    /// The action doors' meshes (`Loaded::door_meshes`): a ray that meets one stops and reveals nothing
+    /// (automap.js scanRay, `isDoorBucket(hit.key)`; dungeonContext.js isDoorBucket: kind door, not special).
+    // CLIENT-DECIDES: the door is a bucket while it stands; no dungeon door opens in the port yet (the action system's
+    // _settleDoorBucket), so a door stays a bucket the whole run.
+    pub fn set_doors(&mut self, meshes: &[usize]) {
+        self.doors = meshes.iter().map(|i| format!("m{i}")).collect();
+    }
+
     /// One frame of `dt` s at the eye looking along `fwd`: a scan each SCAN_INTERVAL_S, its reveal put on `world`.
-    // shortcut: no door bucket - a ray that meets a closed action door reveals the door's row, where the JS reveals
-    // nothing; upgrade when the scene marks its action doors' meshes.
     pub fn tick(&mut self, world: &mut SheetWorld, dt: f64, eye: [f64; 3], fwd: [f64; 3]) {
         self.since += dt;
         if self.since < SCAN_INTERVAL_S {
@@ -102,8 +110,15 @@ impl Reveal {
         }
         self.since = 0.0;
         let mut col = Tris(&self.rows);
-        let mut ctx =
-            RevealCtx { collider: &mut col, model: &self.model, is_door_bucket: None, is_moved_bucket: None, rays: 0 };
+        let doors = &self.doors;
+        let is_door = |k: &str| doors.contains(k);
+        let mut ctx = RevealCtx {
+            collider: &mut col,
+            model: &self.model,
+            is_door_bucket: (!doors.is_empty()).then_some(&is_door as &dyn Fn(&str) -> bool),
+            is_moved_bucket: None,
+            rays: 0,
+        };
         reveal_tick(&mut self.record, eye, fwd, &mut ctx);
         for k in self.record.revealed.iter() {
             if !world.record.revealed.contains(k) {
@@ -222,6 +237,24 @@ mod tests {
         f.reveal.tick(&mut f.world, 0.1, eye, [0.0, 0.0, 1.0]);
         assert!(f.world.record.revealed.contains("m0") || f.world.record.revealed.contains("m1"));
         assert_eq!(f.world.record.revealed.len(), 1, "the one row the rays agree on");
+    }
+
+    #[test]
+    fn a_door_bucket_reveals_nothing() {
+        let mesh = dfo_render::scene::MeshData {
+            positions: vec![-5.0, 0.0, -5.0, 5.0, 0.0, -5.0, 0.0, 0.0, 5.0],
+            normals: vec![],
+            uvs: vec![],
+            indices: vec![0, 1, 2],
+            draws: vec![],
+            model: dfo_render::scene::IDENTITY,
+        };
+        let mut f = feed_of(&dfo_render::scene::SceneData { meshes: vec![mesh], billboards: vec![] });
+        f.reveal.set_doors(&[0]);
+        for _ in 0..3 {
+            f.reveal.tick(&mut f.world, 0.2, [0.0, 1.7, 0.0], [0.0, 0.0, 1.0]);
+        }
+        assert!(f.world.record.revealed.is_empty(), "the door's row stays hidden");
     }
 
     #[test]
