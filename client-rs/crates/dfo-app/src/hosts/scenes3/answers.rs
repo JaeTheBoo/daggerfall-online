@@ -7,6 +7,7 @@ use dfo_arena::wild::text;
 use serde_json::Value;
 
 use super::wild_escrow::Answer;
+use super::witches::Offering;
 use super::{HostOut, Scenes3Hosts};
 
 /// systems/item/letterOfCredit.js LETTER_OF_CREDIT_TEMPLATE.
@@ -102,6 +103,19 @@ impl Scenes3Hosts {
                 self.wild_escrow.collected_receipt(&receipt, &act_answer(a), line, now, out);
             }
             "accountAurumCache.claim" => self.aurum.answer(a, out),
+            // witchesHost.js townOfferings: the town's offerings as the service says them (null on a failed ask)
+            "accountFestival.town" => {
+                let Some(map_id) = body.get("mapId").and_then(Value::as_i64) else { return true };
+                let list = data.get("offerings").and_then(Value::as_array).filter(|_| ok).map(|l| {
+                    let offering = |o: &Value| {
+                        let key = format!("witch:{map_id}:{}", o.get("buildingKey")?.as_i64()?);
+                        let owner = s(o, "owner").unwrap_or_default();
+                        Some(Offering { key, owner, mine: o.get("mine") == Some(&Value::Bool(true)) })
+                    };
+                    l.iter().filter_map(offering).collect()
+                });
+                self.witches.heard(map_id, list);
+            }
             _ => return false,
         }
         true
@@ -117,6 +131,17 @@ mod tests {
 
     fn hosts() -> Scenes3Hosts {
         Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8UnormSrgb, None)
+    }
+
+    #[test]
+    fn a_towns_offerings_answered_are_held_by_their_key() {
+        let mut h = hosts();
+        let mut out = HostOut::default();
+        let town = json!({ "ok": true, "data": { "mapId": 7, "offerings": [
+            { "buildingKey": 3, "owner": "Ann", "mine": false, "stock": 2 }, { "owner": "broken" }] } });
+        assert!(h.answered("accountFestival.town", &json!({ "mapId": 7 }), &town, 0.0, &mut out));
+        assert!(h.witches.activate("witch:7:3", true, false, None, &mut out), "the offering is known");
+        assert_eq!(out.says.len(), 1, "its owner named");
     }
 
     #[test]

@@ -935,6 +935,9 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-close: festivalClient.js festivalLive: signed in and inside the festival's days
+        // shortcut: a guest's session and the service's own shut word (festivalShut's `_rest`) are not told apart here
+        self.scenes3.witches.live = session3 && dfo_trades::festival::festival_open(wall_ms);
         // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let relay = online.and_then(|o| o.driver.relay.as_ref());
