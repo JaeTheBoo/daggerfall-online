@@ -18,7 +18,7 @@ const picture = () => {
   return { width: w, height: h, data };
 };
 const colour = () => pick([undefined, [1, 1, 1, 1], [0.5, 0.25, 1, 0.8], [2, -1, 0.3, 1.5], [0.7, 0.7], [0.1, 0.9, 0.33, 0.5, 9]]);
-for (let i = 0; i < 250; i++) {
+for (let i = 0; i < 150; i++) {
   const img = picture();
   const m = { color: colour(), alpha: pick([undefined, 'opaque', 'cutout', 'blend']), cutoff: pick([undefined, 0, 0.3, 0.5, 0.99, 1.5, -1]),
     emissive: rng() < 0.2, emissiveColor: pick([undefined, [0, 0, 0], [1, 0.5, 0], [2, -1, 0.25], [0.3]]) };

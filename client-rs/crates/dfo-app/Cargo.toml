@@ -70,6 +70,7 @@ dfo-rulesj = { path = "../dfo-rulesj" }
 dfo-rulesn = { path = "../dfo-rulesn" }
 dfo-ruleso = { path = "../dfo-ruleso" }
 dfo-rulest = { path = "../dfo-rulest" }
+dfo-rulesy = { path = "../dfo-rulesy" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
 dfo-rulesh = { path = "../dfo-rulesh" }
 dfo-netrest = { path = "../dfo-netrest" }

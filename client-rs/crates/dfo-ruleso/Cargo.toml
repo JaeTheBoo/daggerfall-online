@@ -24,8 +24,17 @@ dfo-rulesj = { path = "../dfo-rulesj" }
 dfo-terrain = { path = "../dfo-terrain" }
 # seaBears (net/fortLaw.js)
 dfo-seats = { path = "../dfo-seats" }
+# REGION_NAMES, isProvinceRegion (formats/mapsTables.js)
+dfo-assets = { path = "../dfo-assets" }
+# nearestSafePlace (systems/deathRespawn.js)
+dfo-sysa = { path = "../dfo-sysa" }
+# the scene cache (systems/sceneCache.js)
+dfo-sysb = { path = "../dfo-sysb" }
+# homeSceneName, homeSceneOf (net/homeScene.js, systems/online/onlineHomes.js)
+dfo-realm = { path = "../dfo-realm" }
+# ToNumber and String of a JSON value
+dfo-items = { path = "../dfo-items" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
-dfo-items = { path = "../dfo-items" }

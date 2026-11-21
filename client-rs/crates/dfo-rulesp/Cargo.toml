@@ -1,0 +1,36 @@
+[package]
+name = "dfo-rulesp"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The window rows' flag-backs, second batch: the crafts' door, a new character's first quests, another team's thrown wagon, the mentor's profile and presence, a foe pool's boss traits off the wire, the town book, and Project Legacy's death, Succession and courtship halves."
+
+[dependencies]
+# JS Math.round, Math.max and Math.min (NaN and -0 as the JS has them)
+dfo-js = { path = "../dfo-js" }
+# isStartQuestName and BAY_START_QUEST (src/systems/starts/starts.js)
+dfo-realm = { path = "../dfo-realm" }
+# parkSpotOf, horseThrownWith, WARDEN_SAME_NATIVES (src/net/wire.js, src/systems/wagon/wagonWarden.js)
+dfo-trades = { path = "../dfo-trades" }
+# promoteEliteFoe (src/systems/eliteFoes.js) and the traits' law (src/systems/bossTraits.js)
+dfo-events = { path = "../dfo-events" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+# JS ToNumber of a wire value; the Roleplay & Realism switches a weapon's skill reads
+dfo-items = { path = "../dfo-items" }
+# the town book's words and clocks, the town law and a region's number (src/net/townEconBook.js, townEconLaw.js,
+# regionClockLaw.js); the Watch's receipt (src/net/watchReceipt.js); a page's turned day (src/net/dayTurn.js)
+dfo-netrest = { path = "../dfo-netrest" }
+dfo-wire = { path = "../dfo-wire" }
+dfo-travel = { path = "../dfo-travel" }
+# Project Legacy's record and its law (src/systems/legacy/*.js); the name banks (src/characters/nameHelper.js)
+dfo-tail = { path = "../dfo-tail" }
+# a gift's gold (src/systems/court.js totalGoldAmount, deductGold)
+dfo-rulesd = { path = "../dfo-rulesd" }
+# marksText and the en-US number (src/net/marksLaw.js, Number.toLocaleString)
+dfo-economy = { path = "../dfo-economy" }
+# the skills' English names (src/systems/skills.js SKILL_NAMES)
+dfo-sheet = { path = "../dfo-sheet" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

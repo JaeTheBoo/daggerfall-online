@@ -3,7 +3,11 @@
 //! (src/world/arenaPlaces.js arenaPixels: standArenaPixels, dfo-ruleso `arena_places`) with the capitals' places
 //! pinned on their capitals (tamrielCapitals.js capitalPin) and no other on a capital's span (`reserved`).
 //!
-//! shortcuts, named: the continent's dry ground (`continentDry`) is not asked, so a port stands on its nearest shore
+//! The capitals' pins stand live too (tamrielCapitals.js capitalPixels, dfo-rulesy `capital_pixels`), each slice's
+//! climate and look the bake's for the same pixel, else the continent's climate and its province's town look.
+//!
+//! shortcuts, named: the countryside's rows stay the bake's (the live roll, dfo-rulesy `country`, needs
+//! spawnedDungeons.js plateauDry and ghostfence.js insideGhostfence, which no crate ports yet); the continent's dry ground (`continentDry`) is not asked, so a port stands on its nearest shore
 //! pixel; a place's climate and town look are the places bake's for the same place (0 where the bake has none).
 
 use dfo_ruleso::arena_places::{stand_arena_pixels, Land, ModelPlace};
@@ -63,6 +67,37 @@ pub fn arena_places(t: &TamrielTrace, bake: &PlacesBake) -> Vec<ArenaPlace> {
         .collect()
 }
 
+/// capitalPixels: every capital's pin on the live trace, its span's slices with their climate and look.
+pub fn capital_pins(t: &TamrielTrace, bake: &PlacesBake) -> Vec<Option<dfo_scene::places::CapitalPin>> {
+    use dfo_rulesy::capital_pixels::{CapitalPixels, ProvinceBeyond};
+    let beyond = ProvinceBeyond::new(&t.law, t.fit);
+    let pixels = CapitalPixels::new(&t.fit, |x, y| beyond.at(x, y));
+    let continent = dfo_terrain::continent::Continent::load_default().ok();
+    let baked = |x: i32, y: i32| {
+        bake.capitals.iter().flatten().flat_map(|c| &c.slices).find(|q| q[0] == x && q[1] == y).map(|q| (q[2], q[3]))
+    };
+    CAPITALS
+        .iter()
+        .enumerate()
+        .map(|(k, c)| {
+            let (px, py) = pixels.centre_pixel(k)?;
+            let province = beyond.at(px, py);
+            let slices = pixels
+                .span_pixels(k)
+                .into_iter()
+                .map(|(x, y)| {
+                    let (climate, look) = baked(x, y).unwrap_or_else(|| {
+                        let climate = continent.as_ref().map_or(0, |c| c.climate(x, y));
+                        (climate, dfo_scene::climate::town_look_base(province, None).unwrap_or(-1))
+                    });
+                    [x, y, climate, look]
+                })
+                .collect();
+            Some(dfo_scene::places::CapitalPin { key: c.key.into(), px, py, slices })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,5 +113,14 @@ mod tests {
         assert!(!live.is_empty());
         let same = live.iter().filter(|p| bake.arena.iter().any(|b| b.bx == p.bx && b.by == p.by && b.name == p.name));
         eprintln!("tamriel places: {} of {} on the bake's pixels", same.count(), live.len());
+        // every capital past the Bay stands on its own province's land, its pin the bake's
+        let pins = capital_pins(&t, &bake);
+        for (k, p) in pins.iter().enumerate() {
+            let Some(p) = p else { continue };
+            assert!(!dfo_terrain::in_bay(p.px, p.py), "capital {k} past the Bay");
+            if let Some(b) = bake.capitals[k].as_ref() {
+                assert_eq!((p.px, p.py), (b.px, b.py), "capital {k}");
+            }
+        }
     }
 }

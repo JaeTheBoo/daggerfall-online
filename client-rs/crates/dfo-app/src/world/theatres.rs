@@ -116,7 +116,8 @@ impl Theatres {
         let a = a.to_path_buf();
         std::thread::spawn(move || {
             let got = TamrielTrace::load(&a).and_then(|t| {
-                let bake = PlacesBake::load_default()?;
+                let mut bake = PlacesBake::load_default()?;
+                bake.capitals = super::tamriel_places::capital_pins(&t, &bake);
                 let stood = super::tamriel_places::arena_places(&t, &bake);
                 Ok(scan_all(&t, &places_of(&bake, &stood)))
             });

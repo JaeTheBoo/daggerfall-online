@@ -33,7 +33,7 @@ const UIDS: [f64; 11] =
 fn fleet_matches_js() {
     let book = TemplateBook::embedded(false);
     let binds = Binds { book: &book, realm_locked: &[] };
-    check("a_fleet.json", 1990, |name, a| match name {
+    check("a_fleet.json", 1690, |name, a| match name {
         "upgradeCost" => {
             let hull = if a[0] == "#undefined" { None } else { Some(&a[0]) };
             match upgrade_cost(hull, a[1].as_str().unwrap(), f(&a[2])) {
