@@ -537,6 +537,8 @@ impl Client {
         self.scenes3.arena2.clone_from(&self.arena2);
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
+        // pworld: the soundscape's made beds are registered with this engine
+        self.hosts.soundscape.engine.get_or_insert_with(|| self.audio.engine.clone());
         let hf = crate::hosts::exterior::HostFrame {
             dt,
             wall_ms,
