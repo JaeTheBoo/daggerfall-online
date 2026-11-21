@@ -52,6 +52,9 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    // pkg-dungeon: the town's row for the safe streets (pvpGuardsHost's settledAt), read once a place
+    street_zone: Option<(Option<Place>, Option<crate::hosts::combat::pvp::Street>)>,
+    // pkg-dungeon end
     // pkg-screens
     pub mounted: crate::screens::mounted::Mounted,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
@@ -209,6 +212,9 @@ impl Client {
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            // pkg-dungeon
+            street_zone: None,
+            // pkg-dungeon end
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
             panels: Panels::default(),
@@ -920,6 +926,24 @@ impl Client {
             let ring = pixel.map_or(0, |(x, y)| self.combat.pvp.wild.ring_at(x, y));
             p.zone = o.wild_ok() && ring > 0;
             p.motor = o.motor_state();
+            // PVP-GUARDS (world.js): the watch stands in a town's streets, and settledAt reads the town's own row
+            let place = v.place.clone();
+            if self.street_zone.as_ref().is_none_or(|(at, _)| *at != place) {
+                let z = match (&place, self.arena2.as_deref()) {
+                    (Some(pl @ Place::Exterior { px, py, .. }), Some(a)) => crate::places::bay_row(a, pl)
+                        .ok()
+                        .flatten()
+                        .map(|loc| ((*px, *py), crate::hosts::combat::pvp::street_zone(*px, *py, &loc))),
+                    _ => None,
+                };
+                self.street_zone = Some((place, z));
+            }
+            let town = self.loaded.as_ref().is_some_and(|l| l.town.is_some());
+            p.watch = p.outdoors && town;
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            let wire = p.feet.zip(origin).map(|(f, o)| crate::online::scene_to_native(f, o));
+            let street = self.street_zone.as_ref().and_then(|(_, z)| z.as_ref());
+            p.settled = wire.is_some_and(|w| crate::hosts::combat::pvp::settled_in(w, street));
             // pkg-dungeon end
         }
         // pkg-worldhosts: the social hosts' grant and season rows (src/scenes/grantHost.js session(), seasonHost.js

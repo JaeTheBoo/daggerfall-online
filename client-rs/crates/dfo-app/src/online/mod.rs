@@ -54,7 +54,7 @@ impl HeightSource for Flat {
 
 /// world.js campToWire, the inverse of `world::online::camp_to_scene`: a scene point as the wire's native world point,
 /// the scene's origin being pixel `origin`'s corner.
-fn scene_to_native(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
+pub(crate) fn scene_to_native(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
     let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
     [p[0] * SCENE_MAP_RATIO + cx, p[1], p[2] * SCENE_MAP_RATIO + cz]
 }

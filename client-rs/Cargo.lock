@@ -956,6 +956,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesaa"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesd",
+ "dfo-rulesg",
+ "dfo-scenerules",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulesc"
 version = "0.1.0"
 dependencies = [
@@ -1314,6 +1329,72 @@ dependencies = [
  "dfo-terrain",
  "dfo-trades",
  "indexmap",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ruless"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-realm",
+ "dfo-rulesd",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "dfo-ui-social",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulest"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesg",
+ "dfo-tail",
+ "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesu"
+version = "0.1.0"
+dependencies = [
+ "dfo-hosts",
+ "dfo-items",
+ "dfo-powers",
+ "dfo-rulesh",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesv"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesd",
+ "dfo-sysa",
+ "dfo-travel",
  "serde_json",
 ]
 
