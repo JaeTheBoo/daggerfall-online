@@ -196,6 +196,13 @@ pub struct Driver {
     pub home_on: bool,
     /// The home's session once its socket is asked for, and the token its hello carries.
     home: Option<dfo_net::realm_session::HomeSession>,
+    /// pkg-worldhosts: the stock rolls the home answered, by their `q`, for the loot window.
+    pub rolled: Vec<(i64, dfo_net::realm_session::RollAnswer)>,
+    /// pkg-worldhosts: the character is female (the roll's `g`).
+    female: bool,
+    /// pkg-worldhosts: the interior's homes asks (onlineHomes.js), and their answers for it to read.
+    pub home_asks: Vec<dfo_net::ui::Ask>,
+    pub home_heard: Vec<(dfo_net::ui::Ask, Value)>,
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
@@ -388,6 +395,10 @@ impl Driver {
             spread: [0; 8],
             home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
             home: None,
+            rolled: Vec::new(),
+            home_asks: Vec::new(),
+            home_heard: Vec::new(),
+            female: false,
             home_tok: None,
             level_asked: None,
             acts_asked: Vec::new(),
@@ -497,7 +508,7 @@ impl Driver {
                 let _ = tx.send(Done::Prof(a.id, v));
             });
         }
-        for ask in world.take_account_asks() {
+        for ask in world.take_account_asks().into_iter().chain(std::mem::take(&mut self.home_asks)) {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
             self.rt.spawn(async move {
                 let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
@@ -626,6 +637,9 @@ impl Driver {
             }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
+                if ask.route.starts_with("accountHomes.") {
+                    self.home_heard.push((ask.clone(), v.clone()));
+                }
                 world.heard_account(&ask, &v);
                 if let Some(f) = self.trade_lend.answered(&ask, &v) {
                     self.relay_socks.send(HOME_SOCK, f); // pkg-panels-trade
@@ -635,6 +649,11 @@ impl Driver {
                 world.carry_orders(&mut links, &move || minter.forget(), now);
             }
         }
+    }
+
+    /// pkg-worldhosts: the picked character's id (`character()`), which the homes asks name.
+    pub fn character_id(&self) -> Option<String> {
+        self.character.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
     fn back_to_pick(&self, why: &str) {
@@ -723,6 +742,8 @@ impl Driver {
             fatigue: me.fatigue.num(),
             max_fatigue: dfo_sheet::stats::max_fatigue(&me),
         });
+        // pkg-worldhosts: the roll's gender
+        self.female = summary["gender"] == json!("female");
         let mut player = super::sheet::player_of(
             save,
             &me,
@@ -1000,6 +1021,22 @@ impl Driver {
                 }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
+                // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
+                Intent::Ui(ask) if ask.screen == "stock" && ask.verb == "open" => {
+                    let a = dfo_net::ui::args::Args::new(&ask.args);
+                    let source = dfo_net::ui::world::stock_source(&a);
+                    match (source, self.home.as_mut()) {
+                        (Some(s), Some(h)) => {
+                            match h.roll(vec![s], Some(if self.female { "female" } else { "male" })) {
+                                Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame),
+                                None => self.said.push(dfo_net::ui::world::STOCK_OFFLINE.into()),
+                            }
+                        }
+                        (Some(_), None) => self.said.push(dfo_net::ui::world::STOCK_OFFLINE.into()),
+                        (None, _) => {}
+                    }
+                    continue;
+                }
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -1164,6 +1201,19 @@ impl Driver {
                     }
                 }
                 HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Missed { .. } => {}
+                // pkg-worldhosts: a pile's stock, answered (the loot window takes `rolled` from here)
+                HomeEvent::Rolled { q, answer } => {
+                    // stockPile: the first list's pieces fill the pile's window
+                    if let dfo_net::realm_session::RollAnswer::Yes { ls, .. } = &answer {
+                        let list = ls.first().and_then(Value::as_array);
+                        if let (Some(list), Some(mut p)) = (list, dfo_intent::WorldSource::player(&*world).cloned()) {
+                            let items = super::sheet::pile_lines(list, &p);
+                            p.loot = Some(dfo_intent::Loot { title: String::new(), items });
+                            world.set_player(Some(p));
+                        }
+                    }
+                    self.rolled.push((q, answer));
+                }
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
                     if self.place.is_none() {

@@ -41,8 +41,11 @@ const POI_DOC: &str = "poiEditorPanel.js: the open POI document";
 const POI_STORE: &str = "poiEditorPanel.js: the store act on the POI selected (saved first where it changed)";
 
 /// The route for `screen`'s `verb`, or None when `screen` is not one of dfo-ui-world's windows.
-/// What a pile's stock ask waits on: the character home's link, which dfo-net does not hold yet.
+/// Where a pile's stock ask goes: the character home's link (realm_session.rs HomeSession::roll), which the online
+/// driver holds, not the relay or the account door.
 pub const STOCK_ROLL: &str = "realmHome.js roll: { t: 'roll', q, s: [source] } on the character home's link";
+/// The line when no home holds the character (accountClient.js the realm's `offline` word).
+pub const STOCK_OFFLINE: &str = "The realm is not answering. Try again.";
 
 /// A stock ask's source (`[key, source JSON]`): a treasure pile's `{ k: 'treasure', i, bt, lt?, f? }`
 /// (stockBook.js stockSourceOk's treasure arm: only those fields, whole `i` 0..31, `bt` 0..255, `lt` 0..18, `f`
@@ -68,7 +71,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &WorldBooks) -> Option<U
         // a treasure pile's stock (net/realm/stockBook.js): the page asks its character home `{ t: 'roll', q, s }`
         // (systems/realmHome.js roll), and the home asks the judge's /v1/stock; a source that does not read is no ask
         ("stock", "open") => match stock_source(a) {
-            Some(_) => UiRoute::Unported(STOCK_ROLL),
+            Some(_) => UiRoute::Local(STOCK_ROLL),
             None => UiRoute::Refused,
         },
         ("heldmap" | "heldtown" | "helddungeon", "Closed" | "Help" | "Close") => Window,

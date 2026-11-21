@@ -176,6 +176,8 @@ pub struct Client {
     pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
     // pkg-staff draw
     pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
+    // pkg-worldhosts: the frame's format, for the interior's own passes
+    format: wgpu::TextureFormat,
 }
 
 impl Client {
@@ -279,6 +281,7 @@ impl Client {
             jungle_floor: Default::default(),
             // pkg-staff draw
             staff_paint: Default::default(),
+            format,
         }
     }
 
@@ -597,8 +600,32 @@ impl Client {
             (f64::from(p.level), f64::from(pick))
         });
         let steal = self.input.mode == crate::input::Mode::Steal;
-        self.interior.world =
-            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal };
+        let served = self.combat.gs.session.is_some();
+        let presentation = self.screens.store.get("GUI/ShopQualityPresentation", "0").parse().unwrap_or(0);
+        self.interior.world = crate::hosts::interior::DoorWorld {
+            minute: v.minute,
+            level,
+            lockpick,
+            online: shared,
+            steal,
+            served,
+            presentation,
+            info: self.input.mode == crate::input::Mode::Info,
+            now_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_secs_f64() * 1000.0),
+        };
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let now_ms = self.interior.world.now_ms;
+            self.interior.homes.character = o.driver.character_id();
+            o.driver.home_asks.append(&mut self.interior.homes.asks);
+            for (ask, v) in std::mem::take(&mut o.driver.home_heard) {
+                self.interior.homes.heard(&ask, &v, now_ms);
+            }
+        }
+        if let Some(h) = &mut self.hud {
+            self.interior.homes.says.drain(..).for_each(|t| h.text.say(&t));
+        }
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
@@ -812,6 +839,22 @@ impl Client {
         if let Some(rows) = self.source.gs_rows().and_then(|b| b.downcast::<dfo_net::gs_feed::GsRows>().ok()) {
             self.combat.feed.gs.events.extend(rows.events);
         }
+        // pkg-worldhosts: a street door's bash asked of the seat, and the seat's answer (gsBashLaw.js readGsBashAnswer)
+        if let Some(f) = self.interior.bash_ask.take() {
+            if let Some(gs) = self.combat.gs.session.as_mut() {
+                gs.send_frame(&f);
+            }
+        }
+        for e in &self.combat.feed.gs.events {
+            let dfo_net::gs::GsEvent::Frame(f) = e else { continue };
+            if f["t"] == "deed" && f["k"] == "bs" {
+                if let Some(q) = f["q"].as_u64() {
+                    let place = self.source.view().place.clone();
+                    self.interior.bash_answered(q as u32, f["ok"] == 1, place.as_ref(), self.cam.eye);
+                }
+            }
+        }
+        // pkg-worldhosts end
         // online, the combat list's hosts speak on the driver's seat: one socket, as the JS page has one
         if self.combat.gs.session.is_none() {
             let seat = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
@@ -1358,6 +1401,19 @@ impl Client {
             }
         }
         // pkg-worldhosts end
+        // pkg-worldhosts: a building's greeting in its box, and the step on once the box shuts
+        if let Some(b) = self.interior.home_box.take() {
+            self.screens.stand_box(&b);
+        }
+        if let Some(lines) = self.interior.popup.take() {
+            let b = crate::hosts::windows::HostBox { screen: "greeting", lines, options: Vec::new() };
+            if !self.screens.stand_box(&b) {
+                self.interior.release();
+            }
+        } else if self.interior.held() && !self.screens.is_open() {
+            self.interior.release();
+        }
+        // pkg-worldhosts end
         // pkg-worldhosts: a locked street door met in Steal mode opens lockpickHost's front door
         if let Some((lock, key)) = self.interior.pick.take() {
             self.lockpick_front_door(lock, &key);
@@ -1635,6 +1691,11 @@ impl Client {
             &self.cam,
         );
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
+        // pkg-worldhosts: the marks over the people's heads, after the billboards
+        let (marks, fwd) = (&self.interior.marks.marks, self.cam.forward());
+        self.interior.mark_pass.set(gpu, self.format, self.renderer.frame_layout(), marks, fwd);
+        let passes = crate::hosts::interior::draw::Chain(&passes, &self.interior.mark_pass);
+        // pkg-worldhosts end
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
         let carried = self.renderer.carried();
         let candle = self.magic.candle_light(&self.cam);
