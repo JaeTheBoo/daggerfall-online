@@ -90,6 +90,8 @@ dfo-rulesm = { path = "../dfo-rulesm" }
 dfo-economy = { path = "../dfo-economy" }
 # pkg-winrows-rules: the realm's refusal words (realmSaves.js:realmRefusalText) under the home's boot
 dfo-rulesk = { path = "../dfo-rulesk" }
+# pkg-winrows-rulesp: the window rows' flag-backs, second batch (legacy, town book, mentor, traits, warden, starts)
+dfo-rulesp = { path = "../dfo-rulesp" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

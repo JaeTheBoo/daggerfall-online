@@ -25,10 +25,6 @@ pub const UNPORTED: &[(&str, &str)] = &[
         "starts",
         "src/scenes/startsHost.js:begin (the waits and the move itself: the world's; the outcome is dfo-rulesk's)",
     ),
-    (
-        "starts",
-        "src/scenes/quest/questBridge.js:gameStartQuests (the names `restored` starts: handed in by the caller)",
-    ),
 ];
 
 /// A quest the machine runs, as the start rows read it.
@@ -70,7 +66,8 @@ pub fn lair_open(map_id: u32, quests: &[QuestView]) -> bool {
 }
 
 /// startsHost.js:restored: the quests to ask started for a save that holds no story (`game_start` the
-/// gameStartQuests(HAND_START_QUEST) names); empty when the story has begun.
+/// gameStartQuests(HAND_START_QUEST) names, or questBridge.js:gameStartQuests's own where the caller hands none);
+/// empty when the story has begun.
 pub fn restored(story_legacy: bool, story_started: usize, quests: &[QuestView], game_start: &[&str]) -> Vec<String> {
     let begun = story_legacy
         || story_started > 0
@@ -80,6 +77,8 @@ pub fn restored(story_legacy: bool, story_started: usize, quests: &[QuestView], 
         });
     if begun {
         Vec::new()
+    } else if game_start.is_empty() {
+        dfo_rulesp::start_quests::game_start_quests(Some(dfo_realm::starts::HAND_START_QUEST)).to_vec()
     } else {
         game_start.iter().map(|s| s.to_string()).collect()
     }
@@ -163,6 +162,7 @@ mod tests {
         assert!(!lair_open(3, &[]));
         assert_eq!(restored(false, 0, &[], &["A"]), vec!["A".to_string()]);
         assert!(restored(true, 0, &[], &["A"]).is_empty());
+        assert_eq!(restored(false, 0, &[], &[]), vec!["S0000977".to_string(), "_STARTHD".to_string()]);
         assert_eq!(on.choose("IliacBay").intents, vec![ask(SCREEN, "choose", &["IliacBay"])]);
     }
 }
