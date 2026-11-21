@@ -152,6 +152,8 @@ pub struct Client {
     pub staff3: crate::hosts::staff3::Staff3Hosts,
     // pkg-worldhosts
     pub dragon_sky: crate::world::dragon_sky::DragonSky,
+    /// The place stood in and its MAPS.BSA map id (the seat hall's `seatHere(mapId)`), found once a place.
+    pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
 }
 
 impl Client {
@@ -240,6 +242,7 @@ impl Client {
             staff3: Default::default(),
             // pkg-worldhosts
             dragon_sky: Default::default(),
+            seat_map: None,
         }
     }
 
@@ -617,6 +620,19 @@ impl Client {
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             s.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
+            // src/scenes/seatHallHost.js deps: the seat on the map id I stand in, and my guild
+            let place = dfo_intent::WorldSource::view(&o.world).place.clone();
+            if self.seat_map.as_ref().is_none_or(|m| m.0 != place) {
+                let row = match (&self.arena2, &place) {
+                    (Some(a), Some(p)) => places::bay_row(a, p).ok().flatten(),
+                    _ => None,
+                };
+                let id = row.map(|l| serde_json::json!(l.map_table_data.map_id));
+                self.seat_map = Some((place, id));
+            }
+            let id = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
+            s.seat = id.and_then(|id| o.world.seats.seat_here(id)).cloned();
+            s.guild.clone_from(&o.world.seats.guild);
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {

@@ -34,6 +34,7 @@ pub mod prof_ground;
 pub mod relay;
 pub mod rooms;
 pub mod scene_feed;
+pub mod seat_feed;
 pub mod section_feed;
 pub mod sky;
 pub mod smooth;
