@@ -17,7 +17,7 @@ use dfo_ui_enhanced::talk::{port, ports};
 pub const LIST_PICKER: &str = "listpicker";
 use std::collections::HashMap;
 
-use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind};
+use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind, UiAsk};
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
 use dfo_ui::settings::SettingsState;
@@ -992,6 +992,11 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             (s.category, s.scroll, d.scroll) = (i, 0.0, 0.0);
             pick_row(s, None);
         }
+        // the Vendor page is its own window, through its door (vendorPage.js drawVendorPage)
+        MenuRequest::JournalPage(id) if id == dfo_ui_enhanced::menu::enhanced_menu::VENDOR_PAGE_SECTIONS[0].0 => {
+            let door = dfo_ui_enhanced::menu::enhanced_menu::VENDOR_DOOR;
+            return Ok(Out::Send(Intent::Ui(UiAsk { screen: "door".into(), verb: door.into(), args: Vec::new() })));
+        }
         MenuRequest::JournalPage(id) => d.journal.on = id,
         MenuRequest::ConfirmNo => d.confirm = None,
         MenuRequest::CloseSheet => s.sheet_open = false,
@@ -1391,6 +1396,14 @@ fn live_menu(d: &MenuData, p: &Player) -> MenuData {
     }
     if d.pause_tab == PauseTab::Quests {
         d.journal = quest_journal(p, &d.journal.on);
+    }
+    // statsSections: the Vendor page follows the Stats tab's own (vendorPage.js VENDOR_PAGE_SECTIONS)
+    if d.pause_tab == PauseTab::Stats {
+        for (id, label) in dfo_ui_enhanced::menu::enhanced_menu::VENDOR_PAGE_SECTIONS {
+            if !d.journal.rail.iter().any(|r| r.id == id) {
+                d.journal.rail.push(JournalRow { id: id.into(), label: label.into(), ..JournalRow::default() });
+            }
+        }
     }
     d.profile = Some(p.name.clone());
     if let Some(c) = d.cards.iter_mut().find(|c| !c.empty) {
@@ -3181,6 +3194,18 @@ mod tests {
         assert_eq!((super::hud_scale_of(&store), super::volume_of(&store, "Prefs/monsterVolume")), (2.0, 0.4));
         let unlock = port_row_press(&port_row("port:hudLock").unwrap(), Some(0), 0, &store);
         assert!(matches!(unlock, Some(Out::Pref(super::hudedit::LOCKED, ref v)) if v == "False"));
+    }
+
+    #[test]
+    fn the_stats_rail_ends_in_the_vendor_page_whose_press_opens_its_door() {
+        let mut d = super::samples::menu::data(Mode::Pause, Section::Home);
+        d.pause_tab = PauseTab::Stats;
+        let p = Player { name: "Ann".into(), ..Player::default() };
+        let live = super::live_menu(&d, &p);
+        assert_eq!(live.journal.rail.last().map(|r| r.id.as_str()), Some("vendor"));
+        let out = menu_act(&mut d, MenuRequest::JournalPage("vendor".into()), Skin::Enhanced, &Store::default());
+        let door = dfo_intent::UiAsk { screen: "door".into(), verb: "vendor".into(), args: Vec::new() };
+        assert_eq!(out, Ok(Out::Send(Intent::Ui(door))));
     }
 
     #[test]
