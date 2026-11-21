@@ -15,6 +15,8 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 | `shop_bundle` | src/ui/enhanced/enhancedShop.js shopBundleRows, shopHeldAny | `g_shop_bundle` |
 | `set_cast` | src/systems/sigil/sigilSetPowers.js setCastCost (Mora's Waters of Oblivion, a calculateCastCost port modifier) | `h_set_cast` |
 | `pass_folio` | src/ui/enhanced/enhancedPass.js passShownSeason, passItemsIn, passCannot, passItemState, passUnlockState | `i_pass_folio` |
+| `guard_sight` | src/scenes/cityGuards.js guardSeesPlayer (angleDeg) | `j_guard_sight` |
+| `ketch_palette` | src/scenes/ketch/ketchDeckHost.js ketchPaletteRgb's read | `k_ketch_palette` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -39,6 +41,15 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   `firmament::powers::firmament_cast_cost`, dfo-events `elite::spire` (Focus, Spellweave), dfo-sysa
   `arcane_powers` `cast_cost`, and the one that lacked a port, `dfo_rulesn::set_cast::set_cast_cost`.
 - wareArt.js: already ported, dfo-ui-marks `ware_art` (the one export, wareArtNode, draws a ware's picture).
+- cityGuards.js guardSeesPlayer: `dfo_rulesn::guard_sight::guard_sees_player`.
+- ketchDeckHost.js ketchPaletteRgb: `dfo_rulesn::ketch_palette::ketch_palette_rgb`.
+- Already ported, the audit's (d) list: pvpFlagHost.js pvpFightLeft (dfo-arena `pvp::flag` `fight_left`),
+  navalShips.js batteriesOf (dfo-sysb `naval::ship_knowledge`), firmamentLive.js firmActMult (dfo-powers
+  `firmament::live`), gatheredLog.js noteGathered (dfo-trades `hunt::trophies`), ethericSea.js islesNear and
+  isleByKey (dfo-arena `wild::ether`, dfo-ui-world `etherchart`), harbourBook.js createHarbourBook and harbourOf
+  (dfo-rulesh `harbour_book`), gsWire.js hitHand and gsFoeCasts ownCompanion (dfo-wire `gs::read`, dfo-rulesg
+  `gs_foe_casts`), resolveKetchArt (dfo-scene `ketch::art`), harbourKeep.js's raster (dfo-sysb `naval::harbour_keep`),
+  comeSailAway's map overlay (dfo-rulesc `come_sail_away::map`). These lack only their host's wiring.
 
 ## JS files
 
@@ -76,6 +87,10 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   setFold (dfo-tail `sigil::sets`). The rest is NOT REACHED: not in this item.
 - src/systems/spellcost.js: PORTED ELSEWHERE (dfo-magic `cost`, with the modifiers listed above).
 - src/ui/wareArt.js: PORTED ELSEWHERE (dfo-ui-marks `ware_art`); DRAWING.
+- src/scenes/cityGuards.js: DONE for guardSeesPlayer (`guard_sight`). The rest is NOT REACHED: not in this item.
+- src/scenes/ketch/ketchDeckHost.js: DONE for ketchPaletteRgb's read (`ketch_palette`). PORTED ELSEWHERE: the deck
+  (dfo-hosts `ketch::deck`). The texture uploads are DRAWING.
+- src/scenes/pvpFlagHost.js pvpFightLeft: PORTED ELSEWHERE (dfo-arena `pvp::flag`); its caller is WIRING.
 
 ## CLIENT-DECIDES
 
@@ -90,6 +105,8 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   hour's rates.
 - `set_cast::set_cast_cost`: CLIENT-DECIDES: src/systems/sigil/sigilSetPowers.js:1139 - what Mora's set takes off a
   spell's magicka.
+- `guard_sight::guard_sees_player`: CLIENT-DECIDES: src/scenes/cityGuards.js:704 - whether a guard sees a known
+  criminal, and so stops them.
 
 ## What stays the host's
 

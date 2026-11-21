@@ -34,6 +34,8 @@ dfo-netrest = { path = "../dfo-netrest" }
 dfo-tail = { path = "../dfo-tail" }
 # the pass law: seasons, pages and the buy's block (battlePassLaw.js)
 dfo-trades = { path = "../dfo-trades" }
+# DFPalette (dfPalette.js)
+dfo-assets = { path = "../dfo-assets" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

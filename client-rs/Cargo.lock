@@ -1192,6 +1192,7 @@ dependencies = [
 name = "dfo-rulesn"
 version = "0.1.0"
 dependencies = [
+ "dfo-assets",
  "dfo-combat",
  "dfo-items",
  "dfo-js",
