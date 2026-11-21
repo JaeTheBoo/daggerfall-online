@@ -44,6 +44,19 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
   (`midring`, `town_before`, `tamriel_ranges`, `tamriel_waters`); the rebuild when the table moves:
   `dfo_hosts::land::landform_sites`.
 
+- src/scenes/tamrielSweepsHost.js (the Arena, capital, near/far and roads sweeps): `dfo_hosts::land::sweeps`
+  (`arena_again`, `capital_again`, `capital_near`, `capital_lod`, `roads_stale`).
+- src/scenes/capitalPrebuild.js prebuildWanted, the pieces' keys and the first ready build: `dfo_hosts::land::town`
+  (`prebuild_wanted`, `piece_key`, `first_ready`; fixture conformance/assets/scb_land.mjs). Its worker client
+  (`createImperialPrebuild`, the `want` posts) is WIRING.
+
+## DRAWING
+
+- src/scenes/capitalSkyline.js createCapitalSkyline: which of the Imperial City's slice landmarks the far ring draws
+  (within SKYLINE_REACH of its centre, nearest first, a budget a frame) and their meshes lifted onto the ring's ground
+  (`cityGround`, `lowestAround`, `lifted`). It decides nothing a player does or is told: it is the far ring's picture,
+  the drawing thread's (dfo-render's far ring).
+
 ## CLIENT-DECIDES
 
 None of the ported rules decide an outcome. The spots below stay deciders on the client today; they are not ported as
