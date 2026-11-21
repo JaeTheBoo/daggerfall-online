@@ -75,11 +75,27 @@ const lv = await svc.seated(LEVELER);
 layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400,
   // a path held and its reset's price in the purse, so the spec reset's money act can be asked end to end
   arcanePath: 'battlemage', goldPieces: 200000, spells: SPELLS });
+// a third: a known criminal of every region with a spellbook and a full purse, so the maker's spellMake and the watch's
+// surrender to the court (courtActs.js courtArrest's known name) can each be asked end to end
+const CRIMINAL = 'LocalCriminal';
+const cr = await svc.seated(CRIMINAL);
+layRecord(svc.env, cr.character, { ...recordOf(svc.env, cr.character), v: 1, position: { mapPixel: PIXEL }, goldPieces: 200000,
+  spells: SPELLS, legalRep: Array(71).fill(-50),
+  items: [...ITEMS, { id: 9003, group: 'MiscItems', templateIndex: 132, stackCount: 1, currentCondition: 1, maxCondition: 1 }] });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
 // the professions switch, on for every account here, so the run's gather step finds the book open
 svc.env.PROFESSIONS_OPEN = 'on';
+// the game server's grant key, its public half the service's and the relay's: with it the game server reads the
+// chapter sheet, which a priced act (the spell maker's) is judged on
+const grant = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+const GRANT_PUBLIC = Buffer.from(new Uint8Array(await crypto.subtle.exportKey('raw', grant.publicKey))).toString('base64url');
+const GRANT_KEY = Buffer.from(new Uint8Array(await crypto.subtle.exportKey('pkcs8', grant.privateKey))).toString('base64');
+svc.env.GS_GRANT_PUBLIC_KEY = GRANT_PUBLIC;
+svc.env.GS_GRANT_AUDIENCE = 'beta';
+// the homes' door measures rather than refuses, so a tab's REST join (the client with its homes off) is served too
+svc.env.HOME_DOOR = 'measure';
 const account = http.createServer(async (req, res) => {
   const chunks = [];
   for await (const c of req) chunks.push(c);
@@ -111,7 +127,7 @@ const judgePort = await freePort();
 const gsLog = fs.openSync(path.join(path.dirname(out), 'gs.log'), 'w');
 const gs = spawn(process.execPath, [`${ROOT}game-server/src/gameServer.js`], {
   env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH, ...SURVIVE,
-    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1' },
+    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1', GS_GRANT_KEY: GRANT_KEY, GS_GRANT_AUDIENCE: 'beta' },
   stdio: ['ignore', gsLog, gsLog],
 });
 // the runtime's own signal hook may end this process first: the game server goes with it however it ends
@@ -142,7 +158,9 @@ const mf = new Miniflare({
   durableObjects: { ROOMS: 'Room', CHARACTERS: 'Character', VAULT_LINES: 'VaultLine' },
   bindings: {
     IDENTITY_PUBLIC_KEY: publicB64, IDENTITY_MAX_TTL_S: '300', GAME_SERVER_FOES: `ws://${HOST}:${gsPort}`, GS_REACH,
-    CHAR_HOME: 'on', VAULT_KEY, VAULT_URL: accountUrl, GS_JUDGE_URL: `http://${HOST}:${judgePort}`, GS_JUDGE_KEY: JUDGE_KEY,
+    // the law held by the homes (ownedFields.js `law:server`), so a court's acts are judged as they are live
+    OWN_MODE: 'law:server',
+    CHAR_HOME: 'on', GS_GRANT_PUBLIC_KEY: GRANT_PUBLIC, GS_GRANT_AUDIENCE: 'beta', VAULT_KEY, VAULT_URL: accountUrl, GS_JUDGE_URL: `http://${HOST}:${judgePort}`, GS_JUDGE_KEY: JUDGE_KEY,
   },
   host: HOST,
   port: 0,
@@ -150,7 +168,8 @@ const mf = new Miniflare({
 const relayPort = Number(new URL(String(await mf.ready)).port);
 
 const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: START === 'dungeon' ? HOLD.pixel : PIXEL, start: START,
-  leveler: { handle: LEVELER, password: PASSWORD, character: lv.character } };
+  leveler: { handle: LEVELER, password: PASSWORD, character: lv.character },
+  criminal: { handle: CRIMINAL, password: PASSWORD, character: cr.character } };
 fs.writeFileSync(out, JSON.stringify(run, null, 2));
 console.log(`local servers up: ${JSON.stringify(run)}`);
 

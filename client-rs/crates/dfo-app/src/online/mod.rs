@@ -12,6 +12,7 @@ pub mod gold_act; // pkg-screens
 pub mod ground;
 pub mod pack_watch;
 pub mod prof;
+pub mod rest_save;
 pub mod roll;
 pub mod save;
 pub mod sheet;
@@ -221,7 +222,8 @@ impl OnlineWorld {
             }
             Walked::Street => {
                 self.room_at = None;
-                self.origin.map(|(x, y)| dfo_travel::world::world_room(f64::from(x), f64::from(y)))
+                let towns = self.towns.get_or_insert_with(towns::Towns::read);
+                self.origin.map(|(x, y)| towns.exterior_room(x, y))
             }
         };
         let (Some(room), Some(r)) = (room, self.driver.relay.as_mut()) else { return };
@@ -463,7 +465,12 @@ impl OnlineWorld {
                 .then(|| [native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
         };
         if let (Some(g), Some(r)) = (self.driver.gs.as_mut(), self.driver.relay.as_ref()) {
-            let ctx = PumpContext::from_relay(r, Some(frame), false, driver_wall_s());
+            let mut ctx = PumpContext::from_relay(r, Some(frame), false, driver_wall_s());
+            // a town's street meets in its town room on the relay; the seat stands in the street's world cell, the
+            // game server's own room for the open world (gsShadowHost's cell)
+            if ctx.room.as_deref().is_some_and(|r| r.starts_with("town:")) {
+                ctx.room = Some(dfo_travel::world::world_room(f64::from(origin.0), f64::from(origin.1)));
+            }
             g.after_update(now, dt, &m, yaw, pitch, &report, &ctx);
         }
         // a cell room's pose is in the wire's native frame (world.js sceneToOnline = campToWire)
@@ -541,8 +548,7 @@ impl OnlineWorld {
         if feed.town.is_none() {
             feed.town = bare;
         }
-        // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
-        // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
+        // the journal: each quest's logged entries, all of them (machine.js getAllQuestLogMessages)
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
             let mut p = p.clone();
             p.quests = journal;
@@ -1117,7 +1123,8 @@ mod tests {
         run.w.stand_on(ground::collider(back.ground.as_ref(), &back.scene, exterior).expect("the street's collider"));
         assert_eq!(h.take_walked(), Some(Walked::Street));
         run.w.walked(Walked::Street);
-        let want = format!("wss://relay.replay.invalid/room/{cell}");
+        // the street meets in its town's room (online.js roomKeyFor), its seat in the cell
+        let want = format!("wss://relay.replay.invalid/room/town:m{}", t.map_id as u32);
         until(&mut run.w, &[], |_| urls(&run.relay).last() == Some(&want));
         let b = back.entry.eye.map(f64::from);
         assert!(((b[0] - dp[0]).powi(2) + (b[2] - dp[2]).powi(2)).sqrt() < 2.5, "out in front of the door");

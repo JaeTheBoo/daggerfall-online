@@ -47,6 +47,17 @@ impl Towns {
         self.at.get(&world_pixel_key(i64::from(px), i64::from(py)))
     }
 
+    /// online.js roomKeyFor's exterior: a place's street meets in its town room (`town:m<mapId>`), the wild in its
+    /// world cell. An unsigned map id of 0 keys no town.
+    // shortcut: the room is read where the body arrives; walking over a town's edge keeps the room it stood in, as
+    // the exterior's location does not change here. Upgrade with the streamed exterior's location.
+    pub fn exterior_room(&self, px: i32, py: i32) -> String {
+        match self.at(px, py).map(|t| t.map_id as u32).filter(|id| *id > 0) {
+            Some(id) => format!("town:m{id}"),
+            None => dfo_travel::world::world_room(f64::from(px), f64::from(py)),
+        }
+    }
+
     #[cfg(test)]
     pub fn of(rows: Vec<TownHere>) -> Towns {
         Towns { at: rows.into_iter().map(|t| (world_pixel_key(i64::from(t.px), i64::from(t.py)), t)).collect() }

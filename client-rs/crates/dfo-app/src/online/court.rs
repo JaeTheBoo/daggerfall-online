@@ -54,7 +54,10 @@ pub fn defence(world: &mut NetWorld) {
 
 /// courtHeld.js runHeldCourt's answer: a rescue releases the player, any other record opens the plea box.
 pub fn arrested(cr: Option<&Value>, world: &mut NetWorld, said: &mut Vec<String>) {
-    let Some(cr) = cr.filter(|c| c["o"].is_string()) else {
+    // heldCourtOf: a court record is a punishment type of 0 or 2 and whole fine, days and crime
+    let whole = |v: &Value| v.as_i64().is_some_and(|n| n >= 0);
+    let held = |c: &&Value| (c["y"] == 0 || c["y"] == 2) && whole(&c["f"]) && whole(&c["d"]) && whole(&c["c"]);
+    let Some(cr) = cr.filter(held) else {
         said.push("The court could not hear your case.".into());
         return;
     };
@@ -99,7 +102,7 @@ mod tests {
         let mut w = NetWorld::default();
         w.set_player(Some(dfo_intent::Player::default()));
         let mut said = Vec::new();
-        arrested(Some(&json!({ "o": "held", "f": 10, "d": 2 })), &mut w, &mut said);
+        arrested(Some(&json!({ "c": 7, "y": 2, "f": 10, "d": 2 })), &mut w, &mut said);
         let p = w.player_mut().cloned();
         assert_eq!(p.as_ref().and_then(|p| p.door.as_deref()), Some(COURT_DOOR));
         let mut m = crate::screens::mounted::Mounted::default();
@@ -112,7 +115,7 @@ mod tests {
         sentenced(Some(&json!({ "o": "free", "f": 0, "d": 0 })), DEBATE, &mut w, &mut said);
         assert_eq!(w.player_mut().and_then(|p| p.door.clone()), None);
         assert_eq!(said.last().map(String::as_str), Some("The court finds you not guilty. You are free to go."));
-        arrested(Some(&json!({ "o": "rescued" })), &mut w, &mut said);
+        arrested(Some(&json!({ "o": "rescued", "c": 7, "y": 2, "f": 0, "d": 0 })), &mut w, &mut said);
         assert_eq!(w.player_mut().and_then(|p| p.door.clone()), None);
     }
 }

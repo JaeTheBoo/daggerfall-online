@@ -302,9 +302,13 @@ impl Mounted {
         self.widgets.door(door.as_deref(), player);
         self.widgets.spell_points(hud.magicka.1);
         if self.modal.as_ref().map(|(d, _)| d) != door.as_ref() {
-            // shortcut: the offer's words and the shown page's lines are not on the wire; the prompt's rows stand in.
-            // Upgrade when the door carries its rows. PARTLY.
-            let rows: Vec<String> = player.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default();
+            // the rows the door carries (Player.door_rows), else the prompt's
+            // shortcut: no realm answer writes a daedra offer's or a shown page's rows yet; upgrade as each opener
+            // is ported.
+            let rows: Vec<String> = match player {
+                Some(p) if !p.door_rows.is_empty() => p.door_rows.clone(),
+                _ => player.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default(),
+            };
             self.daedra_ported = false;
             self.modal = match door.as_deref() {
                 Some(DAEDRA_DOOR) => {
@@ -845,6 +849,15 @@ mod tests {
         assert_eq!(m.intents.len(), 1);
         m.watch(&hud(100.0), Some(&Player::default()), false);
         assert!(!m.key("KeyY", None));
+    }
+
+    #[test]
+    fn the_decision_door_reads_the_rows_the_door_carries() {
+        let mut m = Mounted::new();
+        let rows = vec!["You are poisoned.".to_string(), "Rest anyway?".to_string()];
+        let p = Player { door: Some(DECISION_DOOR.into()), door_rows: rows.clone(), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(matches!(&m.modal, Some((_, Modal::Decision(b))) if b.rows == rows));
     }
 
     #[test]
