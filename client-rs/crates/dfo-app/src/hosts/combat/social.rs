@@ -230,6 +230,11 @@ impl GrantOwed {
         self.due.contains_key(foe)
     }
     /// Every foe whose grant is owed (`owner|id`, the pool's own naming), for the led host's stand (gsLedHost.js:208).
+    /// Its JS source, f._grantDue, is set only by grantOwed.js:27 `owe`, through grantHost.js:272 `owed` and :279
+    /// `member` (a stand this page made whose member did not come) and grantHost.js:484-487 `adopted` (a foe taken
+    /// over from a player who left). This page stands no foes of its own and adopts none (the FoePool holds only
+    /// other players' foes), so nothing calls `ask` here and the list stays empty. That is the JS behaviour for such a
+    /// page, not a gap.
     pub fn due_keys(&self) -> Vec<String> {
         self.due.keys().cloned().collect()
     }
