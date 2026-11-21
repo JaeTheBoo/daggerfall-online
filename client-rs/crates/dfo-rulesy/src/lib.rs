@@ -3,3 +3,4 @@
 
 pub mod capital_pixels;
 pub mod country;
+pub mod foe_loot;

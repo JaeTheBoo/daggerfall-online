@@ -20,6 +20,15 @@ dfo-tail = { path = "../dfo-tail" }
 dfo-rulesg = { path = "../dfo-rulesg" }
 # TAMRIEL1's cities (tamrielGeography.js CITIES)
 dfo-rulest = { path = "../dfo-rulest" }
+# the foes' loot chain: the generator and the ladder (dfo-loot), the item rules (dfo-items), the cap and a champion
+# (dfo-sysa), the poison (dfo-sysb), the humanoid test (dfo-rulesc), the room's bonus (dfo-rulese), LOOT-EASE's step
+dfo-loot = { path = "../dfo-loot" }
+dfo-sysa = { path = "../dfo-sysa" }
+dfo-sysb = { path = "../dfo-sysb" }
+dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-rulese = { path = "../dfo-rulese" }
+dfo-travel = { path = "../dfo-travel" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

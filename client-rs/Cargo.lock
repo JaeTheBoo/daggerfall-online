@@ -1353,11 +1353,17 @@ version = "0.1.0"
 dependencies = [
  "dfo-items",
  "dfo-js",
+ "dfo-loot",
  "dfo-motor",
+ "dfo-rulesc",
+ "dfo-rulese",
  "dfo-rulesg",
  "dfo-rulest",
+ "dfo-sysa",
+ "dfo-sysb",
  "dfo-tail",
  "dfo-terrain",
+ "dfo-travel",
  "serde_json",
 ]
 

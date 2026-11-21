@@ -24,8 +24,26 @@ pub fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// The first place two answers part, as a JSON path.
+fn first_diff(a: &Value, b: &Value, at: String) -> String {
+    match (a, b) {
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x
+            .iter()
+            .zip(y)
+            .enumerate()
+            .find(|(_, (p, q))| !same(p, q))
+            .map_or(at.clone(), |(i, (p, q))| first_diff(p, q, format!("{at}[{i}]"))),
+        (Value::Object(x), Value::Object(y)) if x.len() == y.len() => {
+            x.iter().find(|(k, v)| !y.get(*k).is_some_and(|w| same(v, w))).map_or(at.clone(), |(k, v)| {
+                y.get(k).map_or(format!("{at}.{k} (missing)"), |w| first_diff(v, w, format!("{at}.{k}")))
+            })
+        }
+        _ => format!("{at}: {a} vs {b}"),
+    }
+}
+
 pub fn check(name: &str, args: &Value, got: &Value, want: &Value) {
-    assert!(same(got, want), "{name} {args}:\n got  {got}\n want {want}");
+    assert!(same(got, want), "{name} at {}\n{args}:\n got  {got}\n want {want}", first_diff(got, want, String::new()));
 }
 
 /// A JSON number as f64; null (the JS's NaN) as NaN.

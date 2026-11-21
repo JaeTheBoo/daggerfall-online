@@ -90,7 +90,8 @@ fn country_matches_js() {
                 continue;
             }
             "bayLand" => {
-                let land = bay_land(climate, |x, y, c| c == 223 || hash32(&[6.0, x as f64, y as f64]) % 7 == 0);
+                let land =
+                    bay_land(climate, |x, y, c| c == 223 || hash32(&[6.0, x as f64, y as f64]).is_multiple_of(7));
                 check(name, args, &json!(land.iter().map(|(c, n)| json!([c, n])).collect::<Vec<_>>()), &sorted(want));
                 seen += 1;
                 continue;
