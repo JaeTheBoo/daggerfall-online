@@ -88,6 +88,7 @@ dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
 # also pkg-dungeon: the collapse from exhaustion (out_cold)
 dfo-rulesn = { path = "../dfo-rulesn" }
+dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }

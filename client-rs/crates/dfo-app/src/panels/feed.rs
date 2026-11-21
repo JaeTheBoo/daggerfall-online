@@ -155,6 +155,8 @@ pub struct Feed {
     pub plan: Option<DungeonSheet>,
     /// The dungeon's automap sheet: the loaded level's rows and the world it reads each frame (the app's own).
     pub automap: Option<super::automap::AutomapFeed>,
+    /// The player turned the solid dungeon map off (mapSkin.js dungeonMap3dOn: pref `dungeonMap3d`, on by default).
+    pub dungeon_map_flat: bool,
     pub popup: S<dyn PopupState>,
     pub pace: S<dyn PaceState>,
     pub travel_view: Option<ViewFrame>,

@@ -1597,6 +1597,8 @@ impl Client {
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
         // pkg-dungeon: the telegraph contrast, the player's own (systems/features.js telegraphContrast, off at first)
         self.world.telegraph_contrast = store.get("pref:telegraphContrast", "false").eq_ignore_ascii_case("true");
+        // the solid dungeon map, on unless turned off (ui/map/mapSkin.js dungeonMap3dOn: `!== false`)
+        self.panels.feed.dungeon_map_flat = store.get("pref:dungeonMap3d", "true").eq_ignore_ascii_case("false");
         // pkg-dungeon end
         self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;

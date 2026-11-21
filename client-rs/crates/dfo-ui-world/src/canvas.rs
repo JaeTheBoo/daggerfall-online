@@ -59,6 +59,17 @@ impl Canvas {
         d[3] = oa;
     }
 
+    /// drawImage at the origin: `top` laid source-over this canvas (sizes may differ; the overlap is drawn).
+    pub fn draw_over(&mut self, top: &Canvas) {
+        let (w, h) = (self.width.min(top.width) as usize, self.height.min(top.height) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                let c = top.px[y * top.width as usize + x];
+                self.blend(x, y, c, 1.0);
+            }
+        }
+    }
+
     /// Source-over one whole pixel; off the canvas does nothing. Per-pixel washes use this, not a 1x1 `fill_rect`,
     /// which pays a whole polygon fill per pixel.
     pub fn blend_px(&mut self, x: usize, y: usize, c: Rgba) {
@@ -76,6 +87,16 @@ impl Canvas {
     /// Fill one or more closed rings together under the non-zero rule (a ring inside another with the opposite
     /// winding is a hole).
     pub fn fill_polys(&mut self, rings: &[&[Pt]], c: Rgba) {
+        self.cover_polys(rings, c, false);
+    }
+
+    /// Cut rings out of the picture under the non-zero rule (`destination-out`): what is there loses its alpha by
+    /// the rings' coverage.
+    pub fn erase_polys(&mut self, rings: &[&[Pt]]) {
+        self.cover_polys(rings, [0.0; 4], true);
+    }
+
+    fn cover_polys(&mut self, rings: &[&[Pt]], c: Rgba, erase: bool) {
         let edges: Vec<(Pt, Pt)> = rings
             .iter()
             .filter(|r| r.len() >= 3)
@@ -141,7 +162,9 @@ impl Canvas {
             }
             let from = touched.0.min(w);
             for (x, &k) in cover.iter().enumerate().take(touched.1).skip(from) {
-                if k > 0.0 {
+                if k > 0.0 && erase {
+                    self.px[py * w + x][3] *= 1.0 - k.min(1.0);
+                } else if k > 0.0 {
                     self.blend(x, py, c, k.min(1.0));
                 }
             }
@@ -192,6 +215,34 @@ impl Canvas {
         if r >= 0.75 {
             for p in pts {
                 rings.push(circle(*p, r));
+            }
+        }
+        let refs: Vec<&[Pt]> = rings.iter().map(|r| r.as_slice()).collect();
+        self.fill_polys(&refs, c);
+    }
+
+    /// Several open polylines stroked in one fill (a canvas path of many sub-paths, stroked once).
+    pub fn stroke_paths(&mut self, paths: &[Vec<Pt>], pen: f64, c: Rgba) {
+        let r = pen / 2.0;
+        let mut rings: Vec<Vec<Pt>> = Vec::new();
+        for pts in paths {
+            for w in pts.windows(2) {
+                let (a, b) = (w[0], w[1]);
+                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+                let len = dx.hypot(dy);
+                if len == 0.0 {
+                    continue;
+                }
+                let (nx, ny) = (-dy / len * r, dx / len * r);
+                let mut q =
+                    vec![(a.0 + nx, a.1 + ny), (b.0 + nx, b.1 + ny), (b.0 - nx, b.1 - ny), (a.0 - nx, a.1 - ny)];
+                if signed_area(&q) < 0.0 {
+                    q.reverse();
+                }
+                rings.push(q);
+            }
+            if r >= 0.75 {
+                rings.extend(pts.iter().map(|p| circle(*p, r)));
             }
         }
         let refs: Vec<&[Pt]> = rings.iter().map(|r| r.as_slice()).collect();
