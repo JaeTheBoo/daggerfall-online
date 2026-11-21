@@ -10,6 +10,7 @@
 
 pub mod args;
 pub mod enh;
+pub mod inbound_open;
 pub mod panes;
 pub mod rids;
 pub mod social;

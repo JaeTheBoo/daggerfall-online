@@ -1,0 +1,84 @@
+//! The one opener table: for each DFO window, the key, menu row, Notice tab, press or world word that opens it in the
+//! JS. The key map ([`key_opener`]) reads it; the other kinds name where the opening press comes from, so a host
+//! that draws the row opens the window by [`super::Panels::open`]. A window with no row here opens on its door word
+//! alone (`set_door`, [`super::Panels::watch`]).
+
+use super::PanelId;
+
+/// How a window opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Opener {
+    /// A bound action's key (src/systems/inputActions.js names), while nothing is up.
+    Key(&'static str),
+    /// A row of the pause menu (classic pauseWindow.js, Enhanced enhancedMenu.js `SECTIONS_PAUSE`).
+    Menu(&'static str),
+    /// A tab of the Notice board (src/ui/noticeWindow.js `notice-tabs`).
+    NoticeTab(&'static str),
+    /// A press on another window: that window's screen and its verb.
+    Press(&'static str, &'static str),
+    /// The world's own word: a box it asks, a wait it starts.
+    World(&'static str),
+}
+
+use Opener::*;
+
+/// Every opener, in the order the key map tries them, with the JS that opens it.
+pub const OPENERS: &[(PanelId, Opener, &str)] = &[
+    (PanelId::Chat, Key("ActivateCursor"), "chatPanel.js open"),
+    // world.js socialPick: F on a player in front opens the social menu, else the social panel (Panels::open)
+    (PanelId::PeerMenu, Key("SocialInteract"), "world.js:socialPick socialMenu.show"),
+    (PanelId::Social, Key("SocialInteract"), "socialPanel.js toggle"),
+    (PanelId::Professions, Key("Professions"), "professions/professionsWindow.js"),
+    (PanelId::QuickDial, Key("QuickDial"), "pixelDial.js openPixelDial"),
+    // world.js keydown: `if (act === 'Rest') hudCtx.toggleRest()` - the rest window, not a bare rest
+    (PanelId::Rest, Key("Rest"), "world.js:toggleRest restDoor.js createRestWindow"),
+    (PanelId::Transport, Key("Transport"), "transportWindow.js"),
+    (PanelId::Rest, Menu("Rest"), "world.js openRest (the Enhanced menu's camp row)"),
+    (PanelId::Save, Menu("Save Game"), "pauseWindow.js openSave"),
+    (PanelId::Tutorials, Menu("Tutorials"), "enhancedMenu.js SECTIONS_PAUSE drawTutorialsPane"),
+    (PanelId::Overhauls, Menu("Overhauls"), "enhancedMenu.js SECTIONS_PAUSE"),
+    (PanelId::Market, NoticeTab("market"), "noticeWindow.js tabs"),
+    (PanelId::Seat, NoticeTab("seat"), "noticeWindow.js:823 seatTab.open"),
+    (PanelId::Notice, Press("townpanel", "Notice"), "world.js openNoticeBoard noticeDoor.js"),
+    (PanelId::Profile, Press("peermenu", "profile.inspect"), "world.js inspectPeer"),
+    (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
+    (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),
+    (PanelId::AskBox, World("ask"), "yesNoBox.js, staffMessageBox.js: the world's question"),
+    (PanelId::Wait, World("forage"), "foragingWait.js new WaitWindow"),
+];
+
+/// The openers of `id`.
+pub fn openers_of(id: PanelId) -> impl Iterator<Item = Opener> {
+    OPENERS.iter().filter(move |(p, _, _)| *p == id).map(|(_, o, _)| *o)
+}
+
+/// The window a bound key opens, by the table (the first row whose action is held).
+pub fn key_opener(actions: &[&str]) -> Option<PanelId> {
+    OPENERS.iter().find_map(|(p, o, _)| matches!(o, Key(a) if actions.contains(a)).then_some(*p))
+}
+
+/// The window a menu row opens.
+pub fn menu_opener(row: &str) -> Option<PanelId> {
+    OPENERS.iter().find_map(|(p, o, _)| matches!(o, Menu(r) if *r == row).then_some(*p))
+}
+
+/// The window a Notice tab opens.
+pub fn tab_opener(tab: &str) -> Option<PanelId> {
+    OPENERS.iter().find_map(|(p, o, _)| matches!(o, NoticeTab(t) if *t == tab).then_some(*p))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_table_opens_each_window_as_the_js_does() {
+        assert_eq!(key_opener(&["Rest"]), Some(PanelId::Rest));
+        assert_eq!(key_opener(&["SocialInteract"]), Some(PanelId::PeerMenu));
+        assert_eq!(menu_opener("Tutorials"), Some(PanelId::Tutorials));
+        assert_eq!(menu_opener("Save Game"), Some(PanelId::Save));
+        assert_eq!(tab_opener("seat"), Some(PanelId::Seat));
+        assert_eq!(key_opener(&["MoveForwards"]), None);
+        assert!(openers_of(PanelId::Rest).count() == 2);
+    }
+}

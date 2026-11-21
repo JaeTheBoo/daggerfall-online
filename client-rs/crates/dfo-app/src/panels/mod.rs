@@ -21,6 +21,8 @@ pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
 pub mod netfeed;
+pub mod netfeed_open;
+pub mod openers;
 pub mod pads;
 pub mod panes;
 pub mod samples;
@@ -662,6 +664,10 @@ impl Panels {
     /// Open `id` over nothing else; false when the feed has no state for it. The skin hook's own window wins.
     pub fn open(&mut self, id: PanelId, skin: Skin, player: &Player) -> bool {
         let made = self.hook.as_mut().and_then(|h| h.panel(skin, id)).or_else(|| self.make(id, player));
+        // world.js socialPick: F with no player in front is the social panel
+        if made.is_none() && id == PanelId::PeerMenu {
+            return self.open(PanelId::Social, skin, player);
+        }
         let Some(p) = made else { return false };
         if id == PanelId::Chat {
             self.layers.chat.open = true;
@@ -732,10 +738,7 @@ impl Panels {
         if has("QuickDial") && skin.is_enhanced() {
             return Some(PanelId::QuickDial);
         }
-        [("ActivateCursor", PanelId::Chat), ("SocialInteract", PanelId::Social), ("Professions", PanelId::Professions)]
-            .into_iter()
-            .find(|(a, _)| has(a))
-            .map(|(_, p)| p)
+        openers::key_opener(actions).filter(|p| *p != PanelId::QuickDial)
     }
 
     /// The world's door opens its window when nothing is up and the player did not just close it; a door the world
@@ -1164,7 +1167,8 @@ mod tests {
         let mut store = Store::open(None);
         let o = |a: &str, skin, store: &Store, veil, inside| Panels::opener(&[a], skin, store, veil, inside);
         assert_eq!(o("ActivateCursor", Skin::Classic, &store, false, false), Some(PanelId::Chat));
-        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::Social));
+        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::PeerMenu));
+        assert_eq!(o("Rest", Skin::Classic, &store, false, false), Some(PanelId::Rest));
         assert_eq!(o("Professions", Skin::Classic, &store, false, false), Some(PanelId::Professions));
         // The held map is worn only under the Enhanced skins, while its switch is on.
         assert_eq!(o("TravelMap", Skin::Classic, &store, false, false), None);
