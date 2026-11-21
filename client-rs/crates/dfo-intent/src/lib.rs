@@ -437,6 +437,14 @@ pub struct Prompt {
     pub id: u32,
     pub rows: Vec<String>,
     pub yes_no: bool,
+    /// A list to pick one from (ServiceFlowWindow's `picker`), answered as `Ui { screen: "prompt", verb: "pick",
+    /// args: [id, index] }`; empty for none.
+    #[serde(default)]
+    pub pick: Vec<String>,
+    /// A digits field's label and its first value (the `field` box), answered as `Ui { screen: "prompt", verb:
+    /// "input", args: [id, text] }`.
+    #[serde(default)]
+    pub field: Option<(String, String)>,
 }
 
 /// Which shop popup is open.
@@ -557,6 +565,9 @@ pub struct VendorPiece {
     pub name: String,
     pub price: i64,
     pub at: f64,
+    /// The market's listing id (a piece on a trader's), for its Take back; empty for a sale or a hit.
+    #[serde(default)]
+    pub id: String,
 }
 
 /// One of the player's traders.
@@ -885,7 +896,7 @@ mod tests {
             shop: Some(Shop { kind: ShopKind::Merchant { service: "Sell".into() }, portal: None, wardrobe: None }),
             trade: Some(Trade { mode: TradeKind::Repair, cost: 40, ..Trade::default() }),
             level_up: Some(LevelUp { pool: 3, ..LevelUp::default() }),
-            prompt: Some(Prompt { id: 9, rows: vec!["Join?".into()], yes_no: true }),
+            prompt: Some(Prompt { id: 9, rows: vec!["Join?".into()], yes_no: true, ..Prompt::default() }),
             ..Player::default()
         };
         let back: Player = serde_json::from_str(&serde_json::to_string(&player).unwrap()).unwrap();

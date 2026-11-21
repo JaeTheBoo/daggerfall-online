@@ -748,6 +748,23 @@ pub fn places_bake() -> Option<&'static PlacesBake> {
     live_bake(&dfo_assets::arena2_path().unwrap_or_default())
 }
 
+/// pkg-worldhosts: world.js `_townOfMapId`'s name for a map id: a Bay location's own (MAPS.BSA), else an Arena
+/// place's past the Bay (the live bake's ids, dfo-scene `arena_place_id`). None while neither is read.
+pub fn town_of_map_id(id: u32) -> Option<String> {
+    static BAY: OnceLock<std::collections::HashMap<u32, String>> = OnceLock::new();
+    let bay = BAY.get_or_init(|| {
+        let Some(a) = dfo_assets::arena2_path() else { return Default::default() };
+        let Ok([m, c, p]) = maps_bytes(&a) else { return Default::default() };
+        let Ok(maps) = MapsFile::new(&m, &c, &p) else { return Default::default() };
+        all_locations(&maps).into_iter().map(|l| (l.map_table_data.map_id as u32, l.name.clone())).collect()
+    });
+    if let Some(n) = bay.get(&id) {
+        return Some(n.clone());
+    }
+    let bake = LIVE_BAKE.get()?.as_ref()?;
+    bake.arena.iter().find(|p| arena_place_id(p) == id).map(|p| p.name.clone())
+}
+
 /// MAPS.BSA's templates the bake's places clone (dfo-scene `Templates`), read once under the game's data and shared
 /// as [`places_bake`] is. None while MAPS.BSA will not read (asked again next time: a bad path is not kept).
 pub fn place_templates(arena2: &Path) -> Option<&'static Templates> {

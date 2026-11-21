@@ -271,6 +271,12 @@ pub fn realm_act(
                 "item": item, "pick": pick, "price": price, "hubs": {}, "currency": "gold", "vendor": vendor, "rid": rid }))
             .ok()
         }
+        // pkg-worldhosts: vendorHost.js vendorCollectGold, marketBook.js collectGold(region): door.gold({ character,
+        // realm, region }) under the realm record's act; the region is the one the player stands in
+        ("vendor", "collectGold") => {
+            let (Some(c), Some(region)) = (ch, arg(0).and_then(|r| r.parse::<i64>().ok())) else { return Some(None) };
+            ar::account_market_gold(&json!({ "character": c, "region": region })).ok()
+        }
         _ => return None,
     })
 }

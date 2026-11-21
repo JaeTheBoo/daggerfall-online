@@ -38,6 +38,19 @@ fn shop_rows(building_type: f64) -> (Option<String>, Option<String>) {
 /// appearances.js WARDROBE_SHOPS: ClothingStore, Armorer, WeaponSmith.
 const WARDROBE_SHOPS: [f64; 3] = [6.0, 2.0, 13.0];
 
+/// A hall service's window on the page: Some(trade mode) for a counter's (the trade window's mode,
+/// worldModes.js openTradeWindow), Some(None) for Teleport's own window, None for one another host opens.
+fn hall_service_mode(kind: &str) -> Option<Option<TradeKind>> {
+    Some(match kind {
+        "Identify" => Some(TradeKind::Identify),
+        "Repair" => Some(TradeKind::Repair),
+        "SellMagicItems" => Some(TradeKind::SellMagic),
+        "BuyPotions" | "BuyMagicItems" => Some(TradeKind::Buy),
+        "Teleport" => None,
+        _ => return None,
+    })
+}
+
 /// worldModes.js openGuildService's hooks: `member` (showsJoinButton inverted, over the save's memberships), the
 /// service's shortcut letter (serviceShortcutButton's default key), the Mages Guild's Identify priest's Reforge row,
 /// the Holy Order's Cure Disease priest's Lift row, and Heal Curse under any Cure Disease.
@@ -71,6 +84,11 @@ pub struct Counter {
     pub places_used: Vec<f64>,
     /// pkg-dungeon: the picked character's save (driver.entity): its memberships, reputation and game minutes.
     pub held: Option<serde_json::Value>,
+    /// The open hall's service kind (guildServices.js npcServiceKind), for its press.
+    hall_kind: Option<&'static str>,
+    /// The hall service's flow under way (guildServiceWindows.js), its question's id the prompt's.
+    flow: Option<(u32, Flow)>,
+    flows_asked: u32,
     /// pkg-dungeon: the open tavern's drink rows (worldModes.js openTavern), the talk's options in order.
     tavern: Option<Vec<dfo_travel::tavern::MenuRow>>,
     /// pkg-dungeon: the character's survival record as the drinks write it (tavernMenu.js tavernDrink).
@@ -95,6 +113,7 @@ impl Counter {
                 self.places_used
                     .extend(push_effects(world, m.npc_faction, self.held.as_ref()).into_iter().map(|c| c as f64));
                 let kind = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("Training");
+                self.hall_kind = Some(kind);
                 let service = dfo_society::guild_service_flow::service_label(kind, &English);
                 let guild_group = match m.route {
                     NpcRoute::GuildService { guild_group, .. } => guild_group,
@@ -127,6 +146,8 @@ impl Counter {
     /// The player left the room: every window a person opened closes.
     pub fn leave(&mut self, world: &mut NetWorld) {
         self.tavern = None;
+        self.hall_kind = None;
+        self.flow = None;
         if self.met.take().is_none() {
             return;
         }
@@ -158,15 +179,25 @@ impl Counter {
     pub fn answer_on(&mut self, world: &mut NetWorld, intents: &[Intent], mut save: Option<&mut Value>) -> Vec<Intent> {
         let mut rest = Vec::new();
         for i in intents {
-            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) && !repair(world, i, save.as_deref_mut()) {
+            if let Some(out) = self.flow_step(world, i, save.as_deref_mut()) {
+                rest.extend(out);
+                continue;
+            }
+            if let Some(act) = self.repair(world, i, save.as_deref_mut()) {
+                rest.extend(act);
+                continue;
+            }
+            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) {
                 rest.push(i.clone());
             }
         }
         let skills = world_skills(world);
-        let priced = |m: &TradeKind| matches!(m, TradeKind::Sell | TradeKind::Repair);
+        let quality =
+            self.met.as_ref().map_or(SHOP_QUALITY, |m| if m.quality > 0.0 { m.quality } else { SHOP_QUALITY });
+        let priced = |m: &TradeKind| matches!(m, TradeKind::Sell | TradeKind::Repair | TradeKind::Identify);
         if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| priced(&t.mode)) {
             if let Some(save) = save.as_deref() {
-                t.cost = trade_price(save, &t.remote, skills, &t.mode);
+                t.cost = trade_price(save, &t.remote, skills, &t.mode, quality);
             }
         }
         rest
@@ -198,6 +229,7 @@ impl Counter {
         }
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
+        let hall_mode = self.hall_kind.and_then(hall_service_mode);
         let opened = talk_of(m);
         let service = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("");
         let Some(p) = world.player_mut() else { return false };
@@ -216,6 +248,15 @@ impl Counter {
             {
                 p.shop = None;
                 world.set_door(Self::hall_door(service).map(str::to_string));
+            }
+            // guildServiceWindows.js's flows a hall's Service opens on the page: the counter's trade modes and the
+            // Teleport window; the makers, the Roll and the summoning are their own hosts' (open_doors.rs, prof_rows.rs)
+            Intent::Shop(ShopAsk::Service) if hall_mode.is_some() => {
+                p.shop = None;
+                match hall_mode {
+                    Some(Some(mode)) => p.trade = trade(mode),
+                    _ => world.set_door(Some(crate::panels::PanelId::Teleport.name().into())),
+                }
             }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
@@ -355,7 +396,7 @@ fn world_skills(world: &mut NetWorld) -> dfo_economy::trade_modes::Skills {
     dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
 }
 
-/// The counter's quality where the room's own is not on the client (shopStock.js's average shop).
+/// The counter's quality where the room's own is not known (shopStock.js's average shop).
 const SHOP_QUALITY: f64 = 10.0;
 
 /// The basket's price (shopStock.js tradeCost of the mode, then calculateTradePrice, online): a sale's selling, a
@@ -365,6 +406,7 @@ fn trade_price(
     staged: &[dfo_intent::Item],
     skills: dfo_economy::trade_modes::Skills,
     mode: &TradeKind,
+    quality: f64,
 ) -> i64 {
     use dfo_economy::trade_modes::{calculate_trade_price, CostOptions, Counter as Shop};
     let items: Vec<dfo_items::Item> =
@@ -374,7 +416,7 @@ fn trade_price(
     }
     let shop = Shop { rules: crate::itemart::rules(), online: true, condition_prices: false, wagon_wear_prices: false };
     let o = CostOptions {
-        quality: SHOP_QUALITY,
+        quality,
         price_adjustment: None,
         holiday: 0.0,
         guild: None,
@@ -384,8 +426,17 @@ fn trade_price(
         is_being_repaired: None,
     };
     let selling = *mode == TradeKind::Sell;
-    let cost = shop.trade_cost(if selling { "Sell" } else { "Repair" }, &items, &o).cost;
-    calculate_trade_price(cost, SHOP_QUALITY, skills, selling, true) as i64
+    let name = match mode {
+        TradeKind::Sell => "Sell",
+        TradeKind::Identify => "Identify",
+        _ => "Repair",
+    };
+    let cost = shop.trade_cost(name, &items, &o).cost;
+    // tradeActs.js serviceFloor: an identification's cost is its price; a sale and a repair haggle
+    if *mode == TradeKind::Identify {
+        return cost as i64;
+    }
+    calculate_trade_price(cost, quality, skills, selling, true) as i64
 }
 
 /// The save's records of the staged pieces, with their places in `items`.
@@ -415,35 +466,425 @@ fn sell(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
     true
 }
 
-/// A repair confirmed (worldModes.js commitTrade's Repair arm, InstantRepairs: repairWhole): the price leaves the
-/// save's purse and each staged piece stands at its full condition, back in the pack. Whether `i` was that.
-// shortcut: InstantRepairs only; the smith's queue (leaveForRepair, updateRepairTimes) is not kept online.
-fn repair(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
-    let Intent::Trade(TradeAsk::Confirm) = i else { return false };
-    let Some(save) = save else { return false };
-    let Some(p) = world.player_mut() else { return false };
-    let Some(t) = p.trade.as_mut().filter(|t| t.mode == TradeKind::Repair && !t.remote.is_empty()) else {
-        return false;
-    };
-    let price = t.cost.max(0);
-    let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
-    if (gold as i64) < price {
-        return true;
+impl Counter {
+    /// A repair confirmed (worldModes.js commitTrade's Repair arm; counterServiceAsk.js askService): the realm's
+    /// `repair` act asked over the pieces' uids and the price (tradeActs.js serviceRule judges it), and the page's
+    /// half laid on the save: the price off the purse, then InstantRepairs' repairWhole, or the smith's queue
+    /// (repairService.js leaveForRepair, updateRepairTimes) with the pieces left at the counter. Answers the act's
+    /// intent, or None when `i` was not that confirm.
+    // CLIENT-DECIDES: the half is laid as the act is asked; the home's answer is the save's last word.
+    fn repair(&mut self, world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> Option<Vec<Intent>> {
+        let Intent::Trade(TradeAsk::Confirm) = i else { return None };
+        let save = save?;
+        let now = world.sky_minutes();
+        let p = world.player_mut()?;
+        let t = p
+            .trade
+            .as_mut()
+            .filter(|t| matches!(t.mode, TradeKind::Repair | TradeKind::Identify) && !t.remote.is_empty())?;
+        let identify = t.mode == TradeKind::Identify;
+        let price = t.cost.max(0);
+        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+        if (gold as i64) < price {
+            p.items.append(&mut t.remote);
+            return Some(Vec::new());
+        }
+        let staged: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
+        let uids: Vec<Value> = staged.iter().filter_map(|&n| save["items"][n].get("uid").cloned()).collect();
+        save["goldPieces"] = serde_json::json!(gold - price as f64);
+        let instant = identify
+            || crate::store::Store::open(crate::store::config_dir().as_deref()).get("Controls/InstantRepairs", "True")
+                == "True";
+        if identify {
+            if let Some(items) = save["items"].as_array_mut() {
+                for &n in &staged {
+                    items[n]["isIdentified"] = Value::Bool(true);
+                }
+            }
+            p.items.append(&mut t.remote);
+        } else if instant {
+            if let Some(items) = save["items"].as_array_mut() {
+                for &n in &staged {
+                    let max = items[n]["maxCondition"].clone();
+                    if max.is_number() {
+                        items[n]["currentCondition"] = max;
+                    }
+                }
+            }
+            p.items.append(&mut t.remote);
+        } else {
+            leave_for_repair(save, &staged, now.floor());
+            t.remote.clear();
+        }
+        t.cost = 0;
+        p.gold = (gold as i64) - price;
+        let a = serde_json::json!({ "u": uids, "g": price });
+        let ask = dfo_intent::UiAsk {
+            screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+            verb: if identify { "identify" } else { "repair" }.into(),
+            args: vec![a.to_string()],
+        };
+        Some(vec![Intent::Ui(ask)])
     }
-    let mended: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
-    if let Some(items) = save["items"].as_array_mut() {
-        for n in mended {
-            let max = items[n]["maxCondition"].clone();
-            if max.is_number() {
-                items[n]["currentCondition"] = max;
+}
+
+/// repairService.js calculateItemRepairTime: a thousandth of a day per point of damage, a day at least.
+fn repair_time(condition: f64, max: f64) -> f64 {
+    ((max - condition) * MINUTES_PER_DAY / 1000.0).trunc().max(MINUTES_PER_DAY)
+}
+const MINUTES_PER_DAY: f64 = 1440.0;
+
+/// leaveForRepair and updateRepairTimes(commit) over the staged pieces: each leaves the pack for the save's
+/// `otherItems` with its ticket, the longest job stretched by half the rest (the queue).
+// shortcut: the ticket's buildingKey and mapId are 0 (the room's building key is not on Met, hosts/interior/people.rs),
+// so jobs already left at this smith are not found to stretch or clamp.
+fn leave_for_repair(save: &mut Value, staged: &[usize], now: f64) {
+    let Some(items) = save["items"].as_array_mut() else { return };
+    let mut left: Vec<Value> = Vec::new();
+    for &n in staged.iter().rev() {
+        left.push(items.remove(n));
+    }
+    let times: Vec<f64> = left
+        .iter()
+        .map(|it| {
+            let c = it["currentCondition"].as_f64().unwrap_or(0.0);
+            repair_time(c, it["maxCondition"].as_f64().unwrap_or(0.0))
+        })
+        .collect();
+    let total: f64 = times.iter().sum();
+    let longest = times.iter().copied().enumerate().fold(None, |b: Option<(usize, f64)>, (i, t)| match b {
+        Some((_, bt)) if bt >= t => b,
+        _ => Some((i, t)),
+    });
+    for (i, it) in left.iter_mut().enumerate() {
+        let mut time = times[i];
+        if let Some((_, lt)) = longest.filter(|(li, _)| *li == i) {
+            time = lt + ((total - lt) / 2.0).trunc();
+        }
+        it["repairData"] = serde_json::json!({ "buildingKey": 0, "timeStarted": now, "repairTime": time });
+    }
+    if !save["otherItems"].is_array() {
+        save["otherItems"] = serde_json::json!([]);
+    }
+    if let Some(other) = save["otherItems"].as_array_mut() {
+        other.extend(left);
+    }
+}
+
+/// A hall service's flow, where its boxes stand (guildServiceWindows.js buildTrainingFlow, buildDonationFlow,
+/// buildCureDiseaseFlow).
+#[derive(Clone, Debug, PartialEq)]
+enum Flow {
+    /// The trainer's offer at its price, Yes / No.
+    TrainOffer { price: f64 },
+    /// The skill picker over the hall's skills.
+    TrainPick { skills: Vec<i64> },
+    /// The donation's sum (DONATION_FIELD).
+    Donate { divine: i64 },
+    /// The healer's offer at its cost, Yes / No.
+    CureOffer { cost: f64 },
+    /// A last box: any answer closes it.
+    Said,
+}
+
+/// The prompts' ids the flows ask under, clear of the server's own.
+const FLOW_IDS: u32 = 0x4000_0000;
+
+/// TEXT.RSC, read once for the flows' rows.
+fn rsc() -> Option<&'static dfo_assets::text_rsc::TextRsc<'static>> {
+    use std::sync::OnceLock;
+    static RSC: OnceLock<Option<dfo_assets::text_rsc::TextRsc<'static>>> = OnceLock::new();
+    RSC.get_or_init(|| {
+        let a = dfo_assets::arena2_path()?;
+        let bytes: &'static [u8] = Box::leak(dfo_scene::build::read_arena2(&a, "TEXT.RSC").ok()?.into_boxed_slice());
+        dfo_assets::text_rsc::TextRsc::load(bytes, true).ok()
+    })
+    .as_ref()
+}
+
+/// `macroRows(rows, id, ctx)`: record `id`'s lines with the guild's macros filled.
+fn record_rows(id: i64, m: &dfo_society::guild_service_actions::GuildMacros) -> Vec<String> {
+    let lines = rsc().and_then(|r| r.plain_text(id as u32)).unwrap_or_default();
+    lines
+        .iter()
+        .flat_map(|l| l.split('\n').map(str::trim).filter(|t| !t.is_empty()).map(str::to_string).collect::<Vec<_>>())
+        .map(|l| dfo_society::guild_service_actions::expand_guild_macros(&l, m, None))
+        .collect()
+}
+
+impl Counter {
+    /// A step of the hall's flow: its Service press opens Training, Donate or CureDisease, and the prompt's answers
+    /// walk it. Answers the intents it asks (a realm act), or None when `i` was not the flow's.
+    fn flow_step(&mut self, world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> Option<Vec<Intent>> {
+        use dfo_society::guild_service_actions as gsa;
+        let answer = match i {
+            Intent::Shop(ShopAsk::Service) if self.flow.is_none() && save.is_some() => {
+                let kind = self.hall_kind.filter(|k| matches!(*k, "Training" | "Donate" | "CureDisease"))?;
+                return Some(self.flow_open(world, kind, save.as_deref()));
+            }
+            Intent::Answer { id, yes } if self.flow.as_ref().is_some_and(|f| f.0 == *id) => Answer::Yes(*yes),
+            Intent::Ui(u)
+                if u.screen == "prompt"
+                    && self.flow.as_ref().is_some_and(|f| u.args.first() == Some(&f.0.to_string())) =>
+            {
+                let arg = u.args.get(1).cloned().unwrap_or_default();
+                match u.verb.as_str() {
+                    "pick" => Answer::Pick(arg.parse().ok()?),
+                    _ => Answer::Text(arg),
+                }
+            }
+            _ => return None,
+        };
+        let (_, flow) = self.flow.take()?;
+        let save = save?;
+        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+        let macros = gsa::GuildMacros {
+            gold: Some(gold.into()),
+            player_name: save["name"].as_str().unwrap_or_default().to_string(),
+            ..Default::default()
+        };
+        let guild = self.met.as_ref().and_then(|m| dfo_society::guilds::guild_of_faction(m.npc_faction, false, None));
+        let mut acts = Vec::new();
+        let next = match (flow, answer) {
+            (Flow::TrainOffer { price }, Answer::Yes(true)) => {
+                // ConfirmTraining (:76-89): the purse before the picker
+                if gold < price {
+                    Some((record_rows(gsa::NOT_ENOUGH_GOLD_ID, &macros), Flow::Said))
+                } else {
+                    let skills = guild.as_ref().map(|g| gsa::trainable_skills(g).to_vec()).unwrap_or_default();
+                    let names = skills.iter().map(|k| skill_name(*k)).collect();
+                    self.flow_ask(world, Vec::new(), Flow::TrainPick { skills }, names, None);
+                    return Some(Vec::new());
+                }
+            }
+            (Flow::TrainPick { skills }, Answer::Pick(n)) => {
+                let k = *skills.get(n)?;
+                let permanent = save["skills"][k.to_string()].as_f64().unwrap_or(0.0);
+                if gsa::too_skilled_to_train(permanent) {
+                    Some((record_rows(gsa::TRAINING_TOO_SKILLED_ID, &macros), Flow::Said))
+                } else {
+                    // trainAct.js trainThroughHome: the realm's `train` act { g: the hall, k, f }
+                    let g = guild.as_ref().map(hall_key).unwrap_or_default();
+                    acts.push(realm_act("train", serde_json::json!({ "g": g, "k": k, "f": 1 })));
+                    Some((record_rows(gsa::TRAIN_SKILL_ID, &macros), Flow::Said))
+                }
+            }
+            (Flow::Donate { divine }, Answer::Text(t)) => {
+                // int.TryParse: a sum that is not digits closes the box; online a gift is one gold or more
+                let amount = t.trim().parse::<u64>().ok().filter(|a| *a >= 1)? as f64;
+                let m = gsa::GuildMacros { amount: Some(amount.into()), ..macros.clone() };
+                if gold < amount {
+                    Some((record_rows(gsa::TOO_GENEROUS_ID, &m), Flow::Said))
+                } else {
+                    // serviceAsk.js donateThroughHome: the realm's `donate` act { g, v: the divine }
+                    acts.push(realm_act("donate", serde_json::json!({ "g": amount, "v": divine })));
+                    Some((record_rows(gsa::DONATION_THANKS_ID, &m), Flow::Said))
+                }
+            }
+            (Flow::CureOffer { cost }, Answer::Yes(true)) => match gsa::pay_for_cure(gold, cost) {
+                gsa::CurePaid::NotEnoughGold { text_id } => Some((record_rows(text_id, &macros), Flow::Said)),
+                gsa::CurePaid::Cured { cost } => {
+                    // payForCure on the page's save (the checkpoint carries it, as a sale's)
+                    cure_all(save, cost);
+                    if let Some(p) = world.player_mut() {
+                        p.gold = (gold - cost) as i64;
+                    }
+                    Some((vec![CURED_DISEASE.into()], Flow::Said))
+                }
+            },
+            _ => None,
+        };
+        if let Some((rows, flow)) = next {
+            self.flow_ask(world, rows, flow, Vec::new(), None);
+        } else if let Some(p) = world.player_mut() {
+            p.prompt = None;
+        }
+        Some(acts)
+    }
+
+    /// The flow's first box for hall service `kind`.
+    fn flow_open(&mut self, world: &mut NetWorld, kind: &str, save: Option<&Value>) -> Vec<Intent> {
+        use dfo_society::guild_service_actions as gsa;
+        let Some(save) = save else { return Vec::new() };
+        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+        let mut macros = gsa::GuildMacros {
+            gold: Some(gold.into()),
+            player_name: save["name"].as_str().unwrap_or_default().to_string(),
+            ..Default::default()
+        };
+        let m = self.met.clone();
+        let faction = m.as_ref().map_or(0, |m| m.npc_faction);
+        let guild = dfo_society::guilds::guild_of_faction(faction, false, None);
+        let (memberships, _, _) = held_of(Some(save));
+        let membership = guild.as_ref().and_then(|g| dfo_society::guilds::membership_of(&memberships, g));
+        let now = world.sky_minutes();
+        if let Some(p) = world.player_mut() {
+            p.shop = None;
+        }
+        match kind {
+            "Training" => {
+                let level = save["level"].as_f64().unwrap_or(1.0);
+                let last = save["timeOfLastSkillTraining"].as_f64();
+                match gsa::training_offer(last, level, membership, now, 1.0) {
+                    gsa::TrainingOffer::TooSoon { text_id } => {
+                        self.flow_ask(world, record_rows(text_id, &macros), Flow::Said, Vec::new(), None)
+                    }
+                    gsa::TrainingOffer::Offer { text_id, price } => {
+                        macros.amount = Some(price.into());
+                        self.flow_ask(
+                            world,
+                            record_rows(text_id, &macros),
+                            Flow::TrainOffer { price },
+                            Vec::new(),
+                            None,
+                        )
+                    }
+                }
+            }
+            "Donate" => {
+                // the divine's id is the building's own for a temple (guildServiceDonation's DIVINES[divine])
+                let divine = match m.as_ref().map(|m| &m.route) {
+                    Some(NpcRoute::GuildService { building_faction_id, .. }) => *building_faction_id,
+                    _ => faction,
+                };
+                let field = Some((DONATE_HOW_MUCH.to_string(), gsa::DONATION_DEFAULT.to_string()));
+                self.flow_ask(world, Vec::new(), Flow::Donate { divine }, Vec::new(), field);
+            }
+            _ => {
+                let region = m.as_ref().map_or(0.0, |m| m.region.max(0.0));
+                let quality =
+                    m.as_ref().map_or(SHOP_QUALITY, |m| if m.quality > 0.0 { m.quality } else { SHOP_QUALITY });
+                let ask = gsa::CureAsk {
+                    diseases: curable_diseases(save),
+                    becoming: save["timeToBecomeVampireOrWerebeast"].as_f64().is_some_and(|t| t > 0.0),
+                    holiday_id: dfo_economy::trade_modes::holiday_id(now, region) as i64,
+                    quality,
+                    price_adjustment: save["regionPrices"][format!("{}", region as i64)].as_f64().unwrap_or(1000.0),
+                    mercantile: skill_of(save, 2),
+                    personality: save.pointer("/stats/personality").and_then(Value::as_f64).unwrap_or(50.0),
+                    online: Some(true),
+                };
+                let Some(g) = guild.as_ref() else { return Vec::new() };
+                match gsa::cure_disease_offer(g, membership, &ask, &Prices) {
+                    gsa::CureOffer::FreeHoliday { .. } => {
+                        if let Some(s) = self.held.as_mut() {
+                            cure_all(s, 0.0);
+                        }
+                        self.flow_ask(world, vec![FREE_HOLIDAY_CURING.into()], Flow::Said, Vec::new(), None)
+                    }
+                    gsa::CureOffer::NoDisease { text_id } => {
+                        self.flow_ask(world, record_rows(text_id, &macros), Flow::Said, Vec::new(), None)
+                    }
+                    gsa::CureOffer::Offer { cost, text_id, .. } => {
+                        macros.amount = Some(cost.into());
+                        self.flow_ask(world, record_rows(text_id, &macros), Flow::CureOffer { cost }, Vec::new(), None)
+                    }
+                }
             }
         }
+        Vec::new()
     }
-    save["goldPieces"] = serde_json::json!(gold - price as f64);
-    p.items.append(&mut t.remote);
-    t.cost = 0;
-    p.gold = (gold as i64) - price;
-    true
+
+    /// The flow's next box, as the world's prompt.
+    fn flow_ask(
+        &mut self,
+        world: &mut NetWorld,
+        rows: Vec<String>,
+        flow: Flow,
+        pick: Vec<String>,
+        field: Option<(String, String)>,
+    ) {
+        self.flows_asked += 1;
+        let id = FLOW_IDS + self.flows_asked;
+        let yes_no = matches!(flow, Flow::TrainOffer { .. } | Flow::CureOffer { .. });
+        if let Some(p) = world.player_mut() {
+            p.prompt = Some(dfo_intent::Prompt { id, rows, yes_no, pick, field });
+        }
+        self.flow = Some((id, flow));
+    }
+}
+
+/// A prompt's answer as the flow reads it.
+enum Answer {
+    Yes(bool),
+    Pick(usize),
+    Text(String),
+}
+
+/// guildServiceWindows.js DONATE_HOW_MUCH: the donation field's label.
+const DONATE_HOW_MUCH: &str = "Donate how much money : ";
+/// guildServiceWindows.js FREE_HOLIDAY_CURING and CURED_DISEASE.
+const FREE_HOLIDAY_CURING: &str = "You are cured free from cost due to today's holiday.";
+const CURED_DISEASE: &str = "You are cured.";
+
+/// A realm act as the driver asks it (realmActs.js doAct).
+fn realm_act(k: &str, a: Value) -> Intent {
+    Intent::Ui(dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: k.into(),
+        args: vec![a.to_string()],
+    })
+}
+
+/// skillActs.js hallKeyOf: a temple's divine, else the guild's name.
+fn hall_key(g: &dfo_society::guilds::GuildDef) -> String {
+    g.divine().map_or_else(|| g.name.to_string(), str::to_string)
+}
+
+/// A skill's name by its DFSkills id.
+fn skill_name(k: i64) -> String {
+    usize::try_from(k)
+        .ok()
+        .and_then(|i| dfo_sheet::skills::SKILL_NAMES_EN.get(i))
+        .map_or_else(|| k.to_string(), |s| s.to_string())
+}
+
+/// A skill's value on the save, by its DFSkills id.
+fn skill_of(save: &Value, k: i64) -> f64 {
+    save["skills"][k.to_string()].as_f64().unwrap_or(0.0)
+}
+
+/// diseases.js curableDiseaseCount: the live diseases, infections counted only when nothing else is.
+fn curable_diseases(save: &Value) -> f64 {
+    let all = save["activeEffects"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let live: Vec<&Value> = all.iter().filter(|a| a["kind"] == "disease" && a["ended"] != Value::Bool(true)).collect();
+    let plain = live.iter().filter(|a| a["infection"] != Value::Bool(true)).count();
+    (if plain > 0 { plain } else { live.len() }) as f64
+}
+
+/// payForCure / cureForFree on the save: the cost off the purse, every disease ended, the infection's clock cleared.
+fn cure_all(save: &mut Value, cost: f64) {
+    let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+    save["goldPieces"] = serde_json::json!(gold - cost);
+    if let Some(all) = save["activeEffects"].as_array_mut() {
+        for a in all.iter_mut().filter(|a| a["kind"] == "disease") {
+            a["ended"] = Value::Bool(true);
+        }
+    }
+    if let Some(o) = save.as_object_mut() {
+        o.remove("timeToBecomeVampireOrWerebeast");
+    }
+}
+
+/// shopStock.js's prices the cure reads.
+struct Prices;
+impl dfo_society::guild_service_actions::CurePricing for Prices {
+    fn cost(&self, base: f64, quality: f64, price_adjustment: f64) -> f64 {
+        let shop = dfo_economy::trade_modes::Counter {
+            rules: crate::itemart::rules(),
+            online: true,
+            condition_prices: false,
+            wagon_wear_prices: false,
+        };
+        shop.calculate_cost(base, quality, price_adjustment, -1.0)
+    }
+    fn trade_price(&self, cost: f64, quality: f64, mercantile: f64, personality: f64) -> f64 {
+        let s = dfo_economy::trade_modes::Skills { mercantile, personality };
+        dfo_economy::trade_modes::calculate_trade_price(cost, quality, s, false, true)
+    }
+    fn essential(&self, price: f64, online: Option<bool>) -> f64 {
+        dfo_economy::trade_modes::essential_price(price, online.unwrap_or(true))
+    }
 }
 
 #[cfg(test)]
@@ -602,7 +1043,7 @@ mod tests {
         let mut w = world();
         let mut c = Counter::default();
         let mut save = serde_json::json!({"goldPieces": 1000, "items": [
-            {"id": 7, "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 10, "maxCondition": 100}
+            {"id": 7, "uid": "p7", "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 10, "maxCondition": 100}
         ]});
         c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
         c.answer_on(
@@ -612,7 +1053,8 @@ mod tests {
         );
         let cost = w.player().unwrap().trade.as_ref().unwrap().cost;
         assert!(cost > 0, "the repair is priced");
-        assert!(c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save)).is_empty());
+        let sent = c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save));
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "repair" && u.args[0].contains("\"g\"")));
         assert_eq!(save["goldPieces"].as_f64(), Some(1000.0 - cost as f64));
         assert_eq!(save["items"][0]["currentCondition"].as_f64(), Some(100.0));
         assert!(w.player().unwrap().items.iter().any(|x| x.id == 7), "the piece is back in the pack");
@@ -640,5 +1082,113 @@ mod tests {
             panic!("a hall")
         };
         assert!(reforge && !lift);
+    }
+
+    #[test]
+    fn a_smiths_queue_takes_the_pieces_and_stretches_the_longest() {
+        let mut save = serde_json::json!({"items": [
+            {"id": 1, "currentCondition": 0, "maxCondition": 4000},
+            {"id": 2, "currentCondition": 0, "maxCondition": 2000},
+            {"id": 3}
+        ]});
+        leave_for_repair(&mut save, &[0, 1], 100.0);
+        assert_eq!(save["items"].as_array().unwrap().len(), 1);
+        let other = save["otherItems"].as_array().unwrap();
+        let time = |id: i64| other.iter().find(|v| v["id"] == id).unwrap()["repairData"]["repairTime"].as_f64();
+        assert_eq!(time(1), Some(5760.0 + 1440.0));
+        assert_eq!(time(2), Some(2880.0));
+    }
+
+    #[test]
+    fn a_halls_identify_opens_the_counter_and_asks_the_identify_act() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save = serde_json::json!({"goldPieces": 1000, "items": [
+            {"id": 7, "uid": "p7", "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "isIdentified": false}
+        ]});
+        c.met(
+            &mut w,
+            met(NpcRoute::GuildService {
+                guild_group: dfo_society::guilds::GUILD_GROUP_MAGES_GUILD,
+                building_faction_id: 0,
+            }),
+        );
+        c.hall_kind = Some("Identify");
+        c.answer_on(
+            &mut w,
+            &[Intent::Shop(ShopAsk::Service), Intent::Trade(TradeAsk::Pick { item: 7, remote: false })],
+            Some(&mut save),
+        );
+        assert_eq!(w.player().unwrap().trade.as_ref().unwrap().mode, TradeKind::Identify);
+        let sent = c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save));
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "identify"));
+        assert_eq!(save["items"][0]["isIdentified"], Value::Bool(true));
+        assert_eq!(hall_service_mode("Teleport"), Some(None));
+        assert_eq!(hall_service_mode("MakeSpells"), None);
+    }
+
+    #[test]
+    fn a_trainer_offers_then_picks_a_skill_and_asks_the_train_act() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save =
+            serde_json::json!({"goldPieces": 100000, "level": 1, "skills": {}, "timeOfLastSkillTraining": -1e12});
+        let mages = dfo_society::guilds::guild_faction_id_of_group(dfo_society::guilds::GUILD_GROUP_MAGES_GUILD);
+        let mut m = met(NpcRoute::GuildService {
+            guild_group: dfo_society::guilds::GUILD_GROUP_MAGES_GUILD,
+            building_faction_id: mages,
+        });
+        m.npc_faction = mages;
+        c.met(&mut w, m);
+        c.hall_kind = Some("Training");
+        c.answer_on(&mut w, &[Intent::Shop(ShopAsk::Service)], Some(&mut save));
+        let q = w.player().unwrap().prompt.clone().expect("the offer");
+        assert!(q.yes_no, "{q:?} {}", w.sky_minutes());
+        c.answer_on(&mut w, &[Intent::Answer { id: q.id, yes: true }], Some(&mut save));
+        let q = w.player().unwrap().prompt.clone().expect("the picker");
+        assert!(!q.pick.is_empty());
+        let pick = dfo_intent::UiAsk {
+            screen: "prompt".into(),
+            verb: "pick".into(),
+            args: vec![q.id.to_string(), "0".into()],
+        };
+        let sent = c.answer_on(&mut w, &[Intent::Ui(pick)], Some(&mut save));
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "train"));
+    }
+
+    #[test]
+    fn a_gift_asks_the_donate_act_and_too_much_is_refused() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save = serde_json::json!({"goldPieces": 500});
+        c.met(
+            &mut w,
+            met(NpcRoute::GuildService {
+                guild_group: dfo_society::guilds::GUILD_GROUP_HOLY_ORDER,
+                building_faction_id: 21,
+            }),
+        );
+        c.hall_kind = Some("Donate");
+        c.answer_on(&mut w, &[Intent::Shop(ShopAsk::Service)], Some(&mut save));
+        let q = w.player().unwrap().prompt.clone().expect("the field");
+        assert!(q.field.is_some());
+        let give = |n: &str, id: u32| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: "prompt".into(),
+                verb: "input".into(),
+                args: vec![id.to_string(), n.into()],
+            })
+        };
+        let sent = c.answer_on(&mut w, &[give("200", q.id)], Some(&mut save));
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "donate" && u.args[0].contains("\"v\":21")));
+    }
+
+    #[test]
+    fn a_cure_paid_ends_the_disease() {
+        let mut save = serde_json::json!({"goldPieces": 500, "activeEffects": [{"kind": "disease"}]});
+        assert_eq!(curable_diseases(&save), 1.0);
+        cure_all(&mut save, 100.0);
+        assert_eq!(curable_diseases(&save), 0.0);
+        assert_eq!(save["goldPieces"].as_f64(), Some(400.0));
     }
 }
