@@ -598,6 +598,9 @@ impl Client {
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
         }
+        // pkg-dungeon: the save's blade in the weapon hand, for a held foe's `hit` (gsWire.js hitHand)
+        let blade = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let blade = blade.and_then(|o| o.driver.entity.as_ref()).and_then(crate::hosts::gs::blade_of);
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -620,10 +623,11 @@ impl Client {
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         // pkg-dungeon
         let speed = player.map_or(50.0, |p| f64::from(p.stats[6].0));
-        if let Some(way) = self.gs.swing_step(dt, pressed, speed) {
+        let ctx = player.map(crate::hosts::gs::wielder_ctx);
+        if let Some(way) = self.gs.swing_step(dt, pressed, speed, ctx.as_ref()) {
             let (eye, fwd) = (self.cam.eye, self.cam.forward());
             let f = |v: [f32; 3]| v.map(f64::from);
-            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way));
+            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way), blade.as_ref());
         }
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();
@@ -637,7 +641,7 @@ impl Client {
         // gsout: the verdicts played (the hits' sounds; the harm as the pain cry's hurt, read next frame), the pieces
         // handed to the pack as the pickup band's cards, and the server's call of this player's death as health at none
         let (died, given) = (gs.died, gs.given.clone());
-        let (cues, harm) = self.gs.played();
+        let (cues, harm) = self.gs.played(&self.combat.gs.game.pool);
         self.audio.bus.post_all(cues);
         self.combat.feed.fight.hurt = harm;
         self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();

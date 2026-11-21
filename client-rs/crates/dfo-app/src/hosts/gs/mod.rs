@@ -39,6 +39,30 @@ use serde_json::{json, Value};
 use super::combat::foes::{BodyWord, FoePool};
 use super::dungeon::DungeonHosts;
 
+/// The swing clock's ctx for the local player (src/combat/swingLaw.js readSwing's wielder, weaponStates.js ctx): the
+/// live Strength and the piece worn in the weapon hand (EquipSlot 19), by its weight; bare hands without one.
+// shortcut: the Player view names no template, so an armed hand swings as a long blade (no family, one-handed) and no
+// pace modifier or mod law answers; read the template's weapon type, hands and family once the view carries them.
+pub fn wielder_ctx(p: &dfo_intent::Player) -> dfo_combat::swing::SwingCtx {
+    use dfo_combat::swing::{AnimLaw, HandWeapon, SwingCtx, Wielder};
+    let hand = p.items.iter().find(|i| i.worn == Some(19));
+    let item = hand.map(|i| HandWeapon {
+        weight: f64::from(i.weight) / f64::from(i.stack.max(1)),
+        two_handed: false,
+        family: None,
+    });
+    let weapon_type =
+        if item.is_some() { dfo_combat::view::weapon_types::LONG_BLADE } else { dfo_combat::view::weapon_types::MELEE };
+    let strength = f64::from(p.stats[0].0);
+    SwingCtx { weapon_type, wielder: Some(Wielder { strength, item, pace: Vec::new(), law: AnimLaw::Port }) }
+}
+
+/// The blade in the weapon hand of a save entity (EquipSlot 19), for the swing's `hit` (gsWire.js hitHand).
+pub fn blade_of(save: &Value) -> Option<Value> {
+    let worn = |it: &&Value| it.get("equipSlot").and_then(Value::as_f64) == Some(19.0);
+    save.get("items").and_then(Value::as_array)?.iter().find(worn).cloned()
+}
+
 /// A verdict the page plays (its sound, blood, cry and number): the server's numbers, never the page's roll.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Play {
@@ -221,19 +245,56 @@ impl GsDisplay {
         }
     }
 
-    /// What the last frame's verdicts play (gsBlowHost.js landServedBlow, landServedShot): a swing or a shaft that took
-    /// health rings its hit, a spell's landing rings none; and the health the server's `harm` rows took off this player,
-    /// for the fight's pain cry. A held foe's blow at another plays nothing here: its number is the server's to land.
-    // shortcut: Played carries no blade and no foe feet, so the hit is a weapon's, heard at the ear, and a miss's
-    // sound (zeroDamageHitSound needs the blade) plays none; carry both on Played once the swing pass keeps them.
-    pub fn played(&mut self) -> (Vec<Cue>, f64) {
+    /// What the last frame's verdicts play (gsBlowHost.js landServedBlow, landServedShot; gsMaulHost.js verdict), and
+    /// the health the server's `harm` rows took off this player, for the fight's pain cry:
+    /// - my swing or shaft that took health rings its hit at the struck foe's feet (`hitSoundFor(blade)`), a spell's
+    ///   landing none; a swing that did no damage plays the hand's zero-damage sound (`zeroDamageHitSound`);
+    /// - a held foe's blow at another rings its hit at the struck foe's feet, or its miss (`enemyMissSound`) at the
+    ///   swinger's chest. Foe positions are `pool`'s, by the led key the verdict names.
+    // shortcut: no kind's `parrySounds` table is in the app, so a zero-damage blow takes the swing's own sound, and a
+    // held foe's weapon is unknown (its miss is a fist's); read ENEMY_BASICS once a crate carries it.
+    pub fn played(&mut self, pool: &FoePool) -> (Vec<Cue>, f64) {
+        use dfo_audio::clips::{swing_sound_for, Swinger};
+        use dfo_audio::cues::Opts3d;
         let (mut cues, mut harm) = (Vec::new(), 0.0);
+        let opts = || Opts3d { max_distance: Some(16.0), ..Opts3d::default() };
+        let at = |clip: i32, pos: Option<[f64; 3]>, volume: f64| match pos {
+            Some(pos) => Cue::Play3d { clip: Clip::Index(clip as u32), pos, volume, opts: opts() },
+            None => Cue::OneShot { clip: Clip::Index(clip as u32), volume, pitch: 1.0 },
+        };
         for p in &self.last.plays {
+            self.seed = (self.seed | 1).wrapping_mul(0x2c1b_3c6d).rotate_left(13);
+            let roll = f64::from(self.seed) / (f64::from(u32::MAX) + 1.0);
             match p {
-                Play::Blow(b) if b.d > 0.0 && !b.spell => {
-                    self.seed = (self.seed | 1).wrapping_mul(0x2c1b_3c6d).rotate_left(13);
-                    let clip = hit_sound_for(true, f64::from(self.seed) / (f64::from(u32::MAX) + 1.0));
-                    cues.push(Cue::OneShot { clip: Clip::Index(clip as u32), volume: ENEMY_HIT_VOLUME, pitch: 1.0 });
+                Play::Blow(b) if b.spell => {}
+                Play::Blow(b) if b.d > 0.0 => {
+                    let armed = b.blade.is_some() || b.shaft;
+                    cues.push(at(hit_sound_for(armed, roll), b.feet, ENEMY_HIT_VOLUME));
+                }
+                Play::Blow(b) if !b.shaft => {
+                    let template = b.blade.as_ref().and_then(|v| v.get("templateIndex")).and_then(Value::as_u64);
+                    let swinger =
+                        template.map_or(Swinger::Fist, |t| Swinger::Weapon { template: t as u32, custom: None });
+                    let snd = dfo_rulesm::served_swings::zero_damage_hit_sound(
+                        b.blade.is_some(),
+                        swing_sound_for(swinger),
+                        false,
+                        false,
+                        roll,
+                    );
+                    if let Some((clip, w)) = snd {
+                        let pos = (w == dfo_rulesm::served_swings::SoundAt::Enemy).then_some(b.feet).flatten();
+                        cues.push(at(clip, pos, 1.1));
+                    }
+                }
+                Play::Maul(m) => {
+                    let feet = |k: u64| pool.get(k).map(|f| f.feet);
+                    if m.far {
+                        let chest = feet(m.swinger).map(|f| [f[0], f[1] + 0.9, f[2]]);
+                        cues.push(at(swing_sound_for(Swinger::Fist), chest, 1.0));
+                    } else if m.d > 0.0 {
+                        cues.push(at(hit_sound_for(false, roll), feet(m.struck), ENEMY_HIT_VOLUME));
+                    }
                 }
                 Play::Harm(d) => harm += d,
                 _ => {}
@@ -245,7 +306,16 @@ impl GsDisplay {
     /// dungeonContext.js's melee hit frame on the foes the server holds: each held foe the swing reaches from `eye`
     /// looking `fwd` is kept for its verdict and its `hit` queued (gsLedHost.js `struck`), with the strike as its way.
     /// Answers how many.
-    pub fn press(&mut self, now: f64, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3], way: Option<&str>) -> usize {
+    #[allow(clippy::too_many_arguments)]
+    pub fn press(
+        &mut self,
+        now: f64,
+        pool: &FoePool,
+        eye: [f64; 3],
+        fwd: [f64; 3],
+        way: Option<&str>,
+        blade: Option<&Value>,
+    ) -> usize {
         use dfo_rulesm::served_swings::ReachedFoe;
         let keys = self.swings.reached(pool, eye, fwd);
         // gsBlowHost.js servedSwings at the damage frame: each reached foe the held door holds is the server's
@@ -262,19 +332,30 @@ impl GsDisplay {
                 index: -1.0,
             })
             .collect();
-        let hand = blow::SwingHand { way: way.map(str::to_owned), ..blow::SwingHand::default() };
         let led: Vec<u64> =
             self.served.swing(&reached, false, now).into_iter().filter(|r| r.led).map(|r| r.foe).collect();
-        led.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, hand.clone())).count()
+        let mut n = 0;
+        for k in led {
+            let feet = pool.get(k).map(|f| f.feet);
+            let hand =
+                blow::SwingHand { way: way.map(str::to_owned), blade: blade.cloned(), feet, ..Default::default() };
+            n += usize::from(self.swings.struck(&mut self.blows, k, now, hand));
+        }
+        n
     }
 
     /// The local player's weapon machine (src/characters/weaponStates.js machineAttack, machineStep): a press starts a
     /// click strike (src/combat/playerWeapon.js `_rollClickStrike`), and the blow goes to the held foes at the machine's
     /// `hit` moment, not at the press. `speed` is the live Speed the swing's clock reads (classic timing, no ctx).
-    /// Answers the strike's name at its hit, for [`GsDisplay::press`].
-    // shortcut: an armed melee machine with no wielder ctx (no weight, strength or pace) stands for every hand; a bow,
-    // a gun or bare hands step their own machine once the fight host knows the hand.
-    pub fn swing_step(&mut self, dt_s: f64, pressed: bool, speed: f64) -> Option<&'static str> {
+    /// Answers the strike's name at its hit, for [`GsDisplay::press`]. `ctx` is the wielder the clock reads
+    /// ([`wielder_ctx`]).
+    pub fn swing_step(
+        &mut self,
+        dt_s: f64,
+        pressed: bool,
+        speed: f64,
+        ctx: Option<&dfo_combat::swing::SwingCtx>,
+    ) -> Option<&'static str> {
         use dfo_combat::swing::{MachineEvent, WeaponState};
         if pressed && self.machine.state == WeaponState::Idle {
             self.seed = (self.seed | 1).wrapping_mul(0x2c1b_3c6d).rotate_left(13);
@@ -284,7 +365,7 @@ impl GsDisplay {
             }
         }
         let state = self.machine.state;
-        self.machine.step(dt_s, speed, None).contains(&MachineEvent::Hit).then(|| state.name())
+        self.machine.step(dt_s, speed, ctx).contains(&MachineEvent::Hit).then(|| state.name())
     }
 
     /// `--scene gs`: the offline sample, what a dungeon's server would say on its first frames (its welcome, a foe it
@@ -347,13 +428,21 @@ mod tests {
     #[test]
     fn a_landed_swing_rings_a_hit_a_spell_none_and_the_harm_is_summed() {
         let blow = |d: f64, spell: bool| {
-            Play::Blow(blow::Played { key: "x5".into(), d, shaft: false, spell, dose_spent: false })
+            Play::Blow(blow::Played {
+                key: "x5".into(),
+                d,
+                shaft: false,
+                spell,
+                dose_spent: false,
+                blade: None,
+                feet: None,
+            })
         };
         let mut g = GsDisplay::default();
         g.last.plays = vec![blow(7.0, false), blow(0.0, false), blow(5.0, true), Play::Harm(3.0), Play::Harm(2.5)];
-        let (cues, harm) = g.played();
+        let (cues, harm) = g.played(&FoePool::default());
         assert_eq!(harm, 5.5);
-        assert_eq!(cues.len(), 1, "{cues:?}");
+        assert_eq!(cues.len(), 2, "a hit, and the bare miss's swing: {cues:?}");
         let Cue::OneShot { clip: Clip::Index(c), volume, .. } = &cues[0] else { panic!("{cues:?}") };
         assert!((dfo_audio::clips::sound::HIT1 as u32..dfo_audio::clips::sound::HIT1 as u32 + 5).contains(c));
         assert_eq!(*volume, ENEMY_HIT_VOLUME);
@@ -407,8 +496,8 @@ mod tests {
     #[test]
     fn a_press_strikes_at_the_machines_hit_not_at_once() {
         let mut g = GsDisplay::default();
-        assert_eq!(g.swing_step(0.0, true, 50.0), None, "the press itself lands nothing");
-        let hit = (0..200).find_map(|_| g.swing_step(1.0 / 60.0, false, 50.0));
+        assert_eq!(g.swing_step(0.0, true, 50.0, None), None, "the press itself lands nothing");
+        let hit = (0..200).find_map(|_| g.swing_step(1.0 / 60.0, false, 50.0, None));
         assert!(hit.is_some_and(|w| w.starts_with("Strike")), "{hit:?}");
     }
 }
