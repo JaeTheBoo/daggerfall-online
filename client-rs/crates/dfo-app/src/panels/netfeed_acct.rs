@@ -271,6 +271,9 @@ impl CollectionsState for Looks {
     }
 }
 
+#[path = "netfeed_acct_family.rs"]
+mod family;
+
 #[path = "netfeed_acct_sky.rs"]
 mod sky;
 
@@ -793,8 +796,7 @@ impl dfo_ui_systems::decor::DecorState for Decor {
 // CLIENT-DECIDES: the line shown is the one whose record names the played character (`people[].character`), else
 // the first the account holds.
 /// The Hall (familyPages.js `drawHallPage`) lists every line the account holds.
-// shortcut: the cards' facts, play-as, the mantle, the house page and the guide are legacyHost.js's provider (the
-// family law, 1,600 lines), not read. Upgrade when legacyHost's provider is ported.
+/// The cards, Play as, the mantle, the House page and the guide are netfeed_acct_family.rs (legacyHost.js's provider).
 struct Family(Option<Value>, bool, Vec<Value>);
 
 impl Family {
@@ -849,24 +851,26 @@ impl dfo_ui_social::family::FamilyState for Family {
         })
     }
     fn card(&self, id: i64) -> Vec<String> {
-        let Some(p) = self.person(id) else { return Vec::new() };
-        let w = |k: &str| p.get(k).and_then(Value::as_str).unwrap_or_default();
-        vec![format!("{} {}", w("given"), w("surname")).trim().to_string()]
+        match (&self.0, self.person(id)) {
+            (Some(f), Some(p)) => family::card_lines(f, p),
+            _ => Vec::new(),
+        }
     }
-    fn play(&self, _: i64) -> Option<dfo_ui_social::family::CardAct> {
-        None
+    fn play(&self, id: i64) -> Option<dfo_ui_social::family::CardAct> {
+        family::play_act(self.0.as_ref()?, self.person(id)?)
     }
-    fn mantle(&self, _: i64) -> Option<dfo_ui_social::family::CardAct> {
-        None
+    fn mantle(&self, id: i64) -> Option<dfo_ui_social::family::CardAct> {
+        family::mantle_act(self.0.as_ref()?, self.person(id)?)
     }
     fn house(&self) -> Option<dfo_ui_social::family::HouseView> {
-        None
+        self.0.as_ref().map(family::house_view)
     }
     fn hall(&self) -> Vec<dfo_ui_social::family::HallRow> {
         self.2.iter().map(|f| hall_row(f, self.0.as_ref().and_then(|m| m.get("id")))).collect()
     }
     fn guide(&self) -> Vec<(String, String)> {
-        Vec::new()
+        // CLIENT-DECIDES: the Standard toll (legacySettings().tollShare)
+        family::family_guide(self.0.as_ref().map(family::model_of), 0.06)
     }
 }
 
