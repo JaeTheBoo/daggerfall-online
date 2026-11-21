@@ -149,7 +149,7 @@ fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -
     };
     let pick = ways
         .iter()
-        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w)))
+        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w) && open_now(r, w)))
         .min_by(|x, y| d2(x).total_cmp(&d2(y)));
     let Some(w) = pick else { return false };
     let (dp, n) = (door_world_position(&w.door), door_world_normal(&w.door));
@@ -158,6 +158,21 @@ fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -
     let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
     let dir = dir.map(|v| (v / l) as f32);
     r.c.interior.take_door(vec![Intent::Activate], place.as_ref(), eye.map(|v| v as f32), dir).is_empty()
+}
+
+/// Whether building door `w` stands open at the world's hour (a house or a shop is shut at night, and the press is
+/// then refused), so a step's door does not hang on the wall clock the run starts at.
+fn open_now(r: &Run, w: &WayDoor) -> bool {
+    let world = &r.c.interior.world;
+    w.building.is_none_or(|b| {
+        dfo_sysa::building_locks::building_is_unlocked(&dfo_sysa::building_locks::DoorAsk {
+            building_type: Some(b.building_type),
+            hour: f64::from(world.minute / 60),
+            online: world.online,
+            faction_id: b.faction_id,
+            ..Default::default()
+        })
+    })
 }
 
 #[test]
@@ -251,7 +266,8 @@ fn local_play() {
     let inside =
         pressed && r.until(30, |r| r.online().room_at.is_some() && r.relay_opened().len() > opened && r.seat_open());
     let room = r.online().driver.room.clone();
-    let said = json!({"pressed": pressed, "room": room, "relay": r.relay_opened(), "seat_open": r.seat_open()});
+    let said = json!({"pressed": pressed, "room": room, "relay": r.relay_opened(), "seat_open": r.seat_open(),
+        "minute": r.c.interior.world.minute});
     all &= r.step("door_in", inside, said);
     let opened = r.relay_opened().len();
     let pressed = inside && press_door(&mut r, false);
