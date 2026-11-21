@@ -6,9 +6,12 @@
 //! meshes are dfo-scene's `lands::mesh` (landPropMesh.js), placed and coloured by their look; the graht-oaks' sets
 //! are kept, and both are framed and drawn each frame by land_draw.rs.
 //!
+//! The road net's and the tracks' clearing is the road painter's own mask (terrainGen.js `paths`, handed in by
+//! `paint`) with the painted road records (dfo-terrain path_tile_mask); each frame culls and picks each one's LOD
+//! (land_draw.rs).
+//!
 //! Departures, named: the zones are read on the authored province rings (no traced land, no relief); no places pull
-//! the woods (FOREST1's pois); the road net's clearing is the painted road tiles (dfo-terrain path_tile_mask, no
-//! painter's mask kept); a town's clearing is its rect, not its outline; the Blended
+//! the woods (FOREST1's pois); a town's clearing is its rect, not its outline; the Blended
 //! climates row's border owners are not read (every tile is the pixel's own zone's); a submesh is drawn in its look's flat
 //! colour.
 //! The graht-oaks, the roadside pairs and the flats are jungleLayout's storeys (dfo-rulesr
@@ -96,6 +99,8 @@ pub struct Landmarks {
     roads: Option<Option<RoadNet>>,
     /// The road layer past the Bay (Paths.past) as landed so far, with the count it was handed at.
     past: Option<(ArenaLayer, usize)>,
+    /// By pixel key: the road painter's tiles (terrainGen.js `paths`), taken while the pixel waits.
+    painted: HashMap<u32, Vec<u8>>,
     /// The draw each frame (land_draw.rs).
     draw: super::land_draw::LandDraw,
     /// Something drawn changed since the last `take_changed`.
@@ -112,6 +117,7 @@ impl Default for Landmarks {
             sent: false,
             roads: None,
             past: None,
+            painted: HashMap::new(),
             draw: Default::default(),
             changed: false,
         }
@@ -121,10 +127,12 @@ impl Default for Landmarks {
 impl PixelHost for Landmarks {
     fn built(&mut self, b: &BuiltPixel) {
         self.waiting.insert(b.key, b.corner);
+        self.painted.remove(&b.key);
         self.changed |= self.pixels.remove(&b.key).is_some_and(|h| h.any());
     }
     fn unbuilt(&mut self, key: u32) {
         self.waiting.remove(&key);
+        self.painted.remove(&key);
         self.changed |= self.pixels.remove(&key).is_some_and(|h| h.any());
     }
 }
@@ -176,6 +184,7 @@ impl Landmarks {
     /// A new place: nothing of the last one's stands; the colours go up again.
     pub fn new_place(&mut self) {
         self.waiting.clear();
+        self.painted.clear();
         self.pixels.clear();
         self.sent = false;
         self.draw.new_place();
@@ -198,6 +207,25 @@ impl Landmarks {
             self.changed |= held.any();
             self.pixels.insert(key, held);
         }
+    }
+
+    /// The road painter's tiles of each waiting pixel (`paths` None: not held, or no net painted it).
+    pub fn paint(&mut self, paths: &dyn Fn((i32, i32)) -> Option<Vec<u8>>) {
+        for &key in self.waiting.keys() {
+            if self.painted.contains_key(&key) {
+                continue;
+            }
+            let (x, y) = dfo_travel::world::world_pixel_of_key(key as i64);
+            if let Some(m) = paths((x as i32, y as i32)) {
+                self.painted.insert(key, m);
+            }
+        }
+    }
+
+    /// The pixel's path tiles: the painter's mask and the road records (pathTileMask).
+    fn path_mask(&self, (px, py): (i32, i32), tiles: &[u8]) -> Vec<u8> {
+        let key = dfo_intent::world_pixel_key(px, py);
+        path_tile_mask(tiles, self.painted.get(&key).map(Vec::as_slice).filter(|m| m.len() == tiles.len()))
     }
 
     /// The road layer past the Bay as the roads' build has landed it (Paths.past), `landed` its count of regions
@@ -277,7 +305,7 @@ impl Landmarks {
         let rect = l.rect;
         let c = NATURE_CLEARANCE;
         // terrainNature.js layoutLandProps `clear`: the road painter's tiles (roads and tracks) and the town's rect
-        let paths = path_tile_mask(l.tiles, None);
+        let paths = self.path_mask((px, py), l.tiles);
         let clear = |ti: usize| {
             if paths.get(ti).is_some_and(|&p| p != 0) {
                 return true;
@@ -312,6 +340,7 @@ impl Landmarks {
     /// jungleLayout's storeys on pixel `p` (dfo-rulesr jungle_storeys): its graht-oaks, as `graht`, and the roadside
     /// pairs astride its roads (jungleRoadside.js standPairs), pixel-local.
     fn storeys(&mut self, (px, py): (i32, i32), l: &PixelLand) -> (Vec<f32>, Vec<StoodPair>, Vec<Flat>) {
+        let mask = self.path_mask((px, py), l.tiles);
         let biomes = &self.biomes;
         let (jungle, canopy) = self.fields.get_or_insert_with(|| {
             let (b, c) = (biomes.clone(), biomes.clone());
@@ -353,7 +382,7 @@ impl Landmarks {
             heightmap: l.samples,
             tilemap: l.tiles,
             beach: None,
-            paths: Some(&path_tile_mask(l.tiles, None)),
+            paths: Some(&mask),
             share_at: &|x, z| jungle_share(jungle_depth_at(px, py, &jn, x, z)),
             forest_cover: &forest_cover,
             cleared: &cleared,
@@ -512,6 +541,15 @@ mod tests {
         w.built(&BuiltPixel { key, corner: [0.0; 2], pit: None });
         w.frame(&WIDE, &|_| None);
         assert!(!w.take_changed() && w.waiting.len() == 1);
+        // the painter's tiles join the road records' in the clearing, and go with the pixel
+        let (px, py) = dfo_travel::world::world_pixel_of_key(key as i64);
+        let mut m = vec![0u8; TILES * TILES];
+        m[5] = 1;
+        w.paint(&|_| Some(m.clone()));
+        assert_eq!(w.path_mask((px as i32, py as i32), &tiles)[5], 1);
+        assert_eq!(w.path_mask((px as i32, py as i32), &tiles).iter().filter(|&&t| t != 0).count(), 1);
+        w.unbuilt(key);
+        assert!(w.painted.is_empty());
     }
 
     #[test]
