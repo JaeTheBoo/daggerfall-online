@@ -109,6 +109,9 @@ pub struct Client {
     roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
     /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
     fx_batches: Vec<(usize, u64)>,
+    /// This frame's effects as the step gathers them (the street's fall, the spell flats); the draw adds the bursts
+    /// and hands it to the renderer once.
+    fx_frame: FxFrame,
     /// The exterior's scene hosts (hosts/exterior), stepped after the world frame's.
     pub hosts: crate::hosts::exterior::ExteriorHosts,
     /// The combat list's scene hosts (hosts/combat): the fight, the magic, the open zone, the staff, the sea, the party.
@@ -209,6 +212,7 @@ impl Client {
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
             roads,
             fx_batches: Vec::new(),
+            fx_frame: FxFrame::default(),
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
@@ -728,7 +732,7 @@ impl Client {
                 self.renderer.set_carried((self.source.view().torch > 0.0) as u16);
             }
         }
-        let mut spell_flats = self.magic.flights.draw(gpu, &mut self.renderer, self.arena2.as_deref());
+        self.fx_frame = FxFrame::default();
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
             // A town's street: the light by the clock and the weather, what falls, the water's clock, the murk under
             // the sea. The demo and bare ground with no climate keep their own light.
@@ -738,15 +742,13 @@ impl Client {
                 self.lighting = look.lighting;
                 self.renderer.set_window_emission(look.window_emission);
                 self.renderer.set_carried(look.carried);
-                let mut fx = look.fx;
-                fx.flats.extend(spell_flats.take().unwrap_or_default());
-                self.renderer.set_fx(gpu, &fx);
+                self.fx_frame = look.fx;
                 self.renderer.set_water_frame(gpu, &look.water);
             }
         }
-        if let Some(flats) = spell_flats {
-            self.renderer.set_fx(gpu, &FxFrame { flats, ..FxFrame::default() });
-        }
+        // the renderer takes the whole frame's effects at once (draw), so the flats go every frame
+        let flats = self.magic.flights.draw(gpu, &mut self.renderer, self.arena2.as_deref()).unwrap_or_default();
+        self.fx_frame.flats.extend(flats);
         if let Some(h) = &mut self.hud {
             if self.hud_rate.due(now, false) {
                 h.values.hud = self.source.view().hud;
@@ -812,20 +814,32 @@ impl Client {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
         // hosts3-scenes
-        self.renderer.set_fx(gpu, &FxFrame { kill: self.combat.fight.kill_fx.build(), ..FxFrame::default() });
+        let mut fx = self.fx_frame.clone();
+        fx.kill = self.combat.fight.kill_fx.build();
+        fx.spell = self.magic.flights.fx.build();
+        self.renderer.set_fx(gpu, &fx);
         self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
         let carried = self.renderer.carried();
         let candle = self.magic.candle_light(&self.cam);
-        let lighting = match candle {
-            Some(l) => {
-                self.renderer.set_carried(carried << 1 | 1);
-                let mut lit = self.world.lighting.clone();
+        // A landing spell's light rides with them, carried as the JS's is (spellImpactFx.js light).
+        let burst = self.magic.flights.fx.light().map(|l| dfo_render::PointLight {
+            pos: l.pos,
+            range: l.range,
+            color: l.color,
+        });
+        let lighting = if candle.is_some() || burst.is_some() {
+            let mut lit = self.world.lighting.clone();
+            let mut bits = carried;
+            for l in [burst, candle].into_iter().flatten() {
+                bits = bits << 1 | 1;
                 lit.points.insert(0, l);
-                std::borrow::Cow::Owned(lit)
             }
-            None => std::borrow::Cow::Borrowed(&self.world.lighting),
+            self.renderer.set_carried(bits);
+            std::borrow::Cow::Owned(lit)
+        } else {
+            std::borrow::Cow::Borrowed(&self.world.lighting)
         };
         self.renderer.render_with(gpu, target, width, height, &self.cam, &lighting, &passes);
         self.renderer.set_carried(carried);

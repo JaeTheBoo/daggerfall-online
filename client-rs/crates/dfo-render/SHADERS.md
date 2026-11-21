@@ -187,7 +187,7 @@ Left out of the ported programs, for later work:
 | src/render/shipFlagPass.js | FLAG_VS + FLAG_FS (FLAG_PROGRAMS) | ship flag at the masthead | **yes**: `flag_cloth.wgsl` |
 | src/render/skyRenderer.js | SKY_VS + SKY_FS (SKY_PROGRAMS) | classic Daggerfall sky backdrop | **yes**: `sky.wgsl` (no grades; SKY##.DAT day and NITE night panoramas in `sky.rs`) |
 | src/render/snowfallGlsl.js | SNOW_VS + snowTerrainFs(fs) (built in renderer.js) | DynamicSnow snow surface over terrain | no |
-| src/render/spellImpactFx.js | SPELL_FX_VS + SPELL_FX_FS (SPELL_IMPACT_PROGRAMS) | spell impact effects by element | no |
+| src/render/spellImpactFx.js | SPELL_FX_VS + SPELL_FX_FS (SPELL_IMPACT_PROGRAMS) | spell impact effects by element | **yes**: `spell_impact.wgsl` (no focus or jungle haze; the weapon techniques' recipes not ported) |
 | src/render/spoilsGlow.js | SPOILS_GLOW_VS + SPOILS_GLOW_FS (SPOILS_GLOW_PROGRAMS) | rarity glow on boss loot | no |
 | src/render/starfall/starfallPass.js | BEACON_DRAW_VS + BEACON_DRAW_FS (from gatePass.js) | Starfall star beacon | no |
 | src/render/starfall/starfallPass.js | STAR_SKY_VS + STAR_SKY_FS | Starfall star, streak and flash in the sky | no |

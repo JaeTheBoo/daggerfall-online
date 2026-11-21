@@ -47,6 +47,7 @@ pub mod sd_omen;
 pub mod sky;
 #[cfg(test)]
 mod sky_pass_test;
+pub mod spell_impact_fx;
 pub mod starfall;
 pub mod textures;
 pub mod vfx_gpu;
