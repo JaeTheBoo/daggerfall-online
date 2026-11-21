@@ -108,6 +108,17 @@ pub struct StaffWords {
     pub nudged: bool,
     /// The `fol` words in order (`onFollow`, validFollowOut's).
     pub follow: Vec<Value>,
+    /// The last presence token minted says the game is hidden (src/net/staffMap.js:noteHidden over
+    /// src/net/online.js:tokenHidden: its body's `hd` is 1). Kept across takes, as the JS's `hiddenNow` is.
+    pub hidden: bool,
+}
+
+/// src/net/online.js:tokenHidden: a token's body (identityToken.js:tokenBodyOf, the second dotted part) claims `hd: 1`.
+pub fn token_hidden(tok: &str) -> bool {
+    let body = tok.split('.').nth(1).unwrap_or("");
+    dfo_realm::iliac::receipt::b64url_decode(body)
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .is_some_and(|v| v.get("hd").and_then(Value::as_f64) == Some(1.0))
 }
 
 impl StaffWords {
@@ -466,6 +477,9 @@ impl Driver {
                 }
             }
             Done::Minted { gs: false, sock, tok, why, .. } => {
+                if let Some(t) = &tok {
+                    self.staff.hidden = token_hidden(t);
+                }
                 if let Some(r) = self.relay.as_mut() {
                     r.on_minted(sock, tok, why, now);
                 }
@@ -815,6 +829,7 @@ mod tests {
         assert_eq!(w.frozen, Some(1.9e9));
         assert!(w.nudged);
         assert_eq!(w.follow, vec![json!({ "k": "w" })]);
+        assert!(token_hidden("h.eyJoZCI6MX0.s") && !token_hidden("h.eyJoZCI6MH0.s") && !token_hidden("bad"));
     }
     use dfo_net::identity::{MemStorage, SESSION_KEY};
 

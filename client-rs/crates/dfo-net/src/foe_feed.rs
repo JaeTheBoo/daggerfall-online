@@ -467,6 +467,15 @@ impl FoeBook {
         self.owners.clear();
     }
 
+    /// src/scenes/staffViewHost.js `monstersBy`: the live foes an owner's game stands here, the sea's own kinds
+    /// (`STAFF_SEA_TYPES`: Slaughterfish 11, Dreugh 41, Lamia 42) not counted (`threatOf`).
+    pub fn threats_of(&self, owner: &str) -> u32 {
+        const SEA: [u32; 3] = [11, 41, 42];
+        self.owners.get(owner).map_or(0, |o| {
+            o.foes.values().filter(|f| !f.dead && !f.kind.is_some_and(|k| SEA.contains(&k))).count() as u32
+        })
+    }
+
     /// src/scenes/exteriorFoes.js pruneOwners: an owner no longer among the room's peers (`alive`) takes its foes with it.
     pub fn prune(&mut self, alive: &[&str]) {
         self.owners.retain(|o, _| alive.contains(&o.as_str()));
@@ -536,5 +545,12 @@ mod tests {
         let f = json!({"i": 1, "wk": 16, "wy": 0.5, "wl": 700, "wo": [0, 0, 0], "wn": 10});
         b.frame("p1", &json!({"f": [f]}), 11.0);
         assert!(b.tells(11.0, true, false)[0].glint.is_none());
+    }
+
+    #[test]
+    fn the_staff_view_counts_an_owners_land_foes_alone() {
+        let mut b = FoeBook::default();
+        b.frame("p1", &json!({"f": [{"i": 1, "t": 5}, {"i": 2, "t": 11}, {"i": 3, "t": 6}]}), 0.0);
+        assert_eq!((b.threats_of("p1"), b.threats_of("p2")), (2, 0));
     }
 }
