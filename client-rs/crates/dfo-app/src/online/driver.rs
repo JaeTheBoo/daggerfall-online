@@ -1658,8 +1658,7 @@ fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute
 
 /// world.js hallOfRecordsRead, ui/hallOfRecords.js hallOfRecordsTokens: the records' answer as the Hall's page at its
 /// door, or the shut line (onlineHomes.js HALL_OF_RECORDS_SHUT) where it could not be read.
-// shortcut: the Roll of Arms knows only the seat's own guilds' arms (world.js seatArmsOf also reads guildBook.guild,
-// whose tag the client does not hold), and no region's chapters (`hallDoor.history`); upgrade when both ride the client.
+// shortcut: no region's chapters (`hallDoor.history`); upgrade when dfo-rulesz chapterChronicleLine rides the client.
 fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_json::Value) {
     use dfo_seats::seat_law::{hall_of_records_chapters, hall_of_records_title, HALL_OF_RECORDS_EMPTY};
     let data = v.get("data").filter(|_| v.get("ok") == Some(&serde_json::Value::Bool(true)));
@@ -1670,7 +1669,11 @@ fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_jso
     let rows = d["rows"].as_array().cloned().unwrap_or_default();
     let chapters = hall_of_records_chapters(&rows, seat, d["zero"].as_f64());
     let title = hall_of_records_title(Some(seat));
-    let roll = records_roll(&rows, seat, d["zero"].as_f64());
+    let mine = dfo_intent::WorldSource::player(world)
+        .and_then(|p| p.guild.as_ref())
+        .map(guild_source)
+        .unwrap_or(serde_json::Value::Null);
+    let roll = records_roll(&rows, &[mine, seat.clone()], seat, d["zero"].as_f64());
     let book =
         dfo_ui_cards::hall_of_records::hall_of_records_rows(&title, HALL_OF_RECORDS_EMPTY, &chapters, &roll, "", &[]);
     let lines = book.iter().skip(2).map(|r| r.text.clone());
@@ -1681,12 +1684,16 @@ fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_jso
 }
 
 /// hallOfRecords.js hallOfRecordsRoll: each row's Chronicle line's guilds, in the order the line names them, with the
-/// arms `seatArmsOf` knows (heraldrySwatch.js heraldryLookup over the seat).
-fn records_roll(rows: &[serde_json::Value], seat: &serde_json::Value, zero: Option<f64>) -> Vec<String> {
+/// arms `seatArmsOf` knows (world.js: heraldryLookup over `[guildBook.guild, seatBook.data]`, here `sources`).
+fn records_roll(
+    rows: &[serde_json::Value],
+    sources: &[serde_json::Value],
+    seat: &serde_json::Value,
+    zero: Option<f64>,
+) -> Vec<String> {
     use dfo_seats::seat_law::{chronicle_line, guild_words};
     use dfo_ui_cards::hall_of_records::{hall_of_records_roll, RollGuild};
     let mut look = dfo_ui_cards::heraldry::swatch::HeraldryLookup::default();
-    let sources = [seat.clone()];
     let named_guild = |g: &serde_json::Value| g["tag"].is_string() && g["name"].is_string();
     let mut lines = Vec::new();
     for r in rows {
@@ -1705,13 +1712,27 @@ fn records_roll(rows: &[serde_json::Value], seat: &serde_json::Value, zero: Opti
                 let now = Some(&g["now"]).filter(|n| named_guild(n));
                 let tag = now.unwrap_or(g)["tag"].as_str().unwrap_or_default().to_string();
                 let name = now.unwrap_or(g)["name"].as_str();
-                let arms = look.arms(&sources, &tag, Some(name)).map(|a| dfo_ui_cards::heraldry::heraldry_text(&a));
+                let arms = look.arms(sources, &tag, Some(name)).map(|a| dfo_ui_cards::heraldry::heraldry_text(&a));
                 RollGuild { words: guild_words(g), tag, now_words: now.map(guild_words), arms }
             })
             .collect();
         lines.push(guilds);
     }
     hall_of_records_roll(&lines)
+}
+
+/// guildBook.guild as heraldryIndex reads it: `{ tag, name, heraldry }`.
+fn guild_source(g: &dfo_intent::Guild) -> serde_json::Value {
+    let heraldry = g.arms.as_ref().map(|a| {
+        let mut h = json!({ "field": a.field, "border": a.border, "device": a.device });
+        for (k, v) in [("division", &a.division), ("field2", &a.field2), ("charge", &a.charge)] {
+            if let Some(v) = v {
+                h[k] = json!(v);
+            }
+        }
+        h
+    });
+    json!({ "tag": g.tag, "name": g.name, "heraldry": heraldry })
 }
 
 /// `REALM_RESTORED_TEXT` (realmSaves.js): said once a boot played the device's copy.
@@ -1857,10 +1878,23 @@ mod tests {
         let g = json!({ "tag": "SH", "name": "Silver Hand" });
         let seat = json!({ "key": "k", "name": "Daggerfall", "holder": { "guild": { "tag": "SH", "name": "Silver Hand", "heraldry": wolf } } });
         let rows = vec![json!({ "kind": "held", "week": 1, "data": { "guild": g } })];
-        let roll = records_roll(&rows, &seat, None);
+        let roll = records_roll(&rows, std::slice::from_ref(&seat), &seat, None);
         assert_eq!(roll.len(), 1, "{roll:?}");
         assert!(roll[0].contains("Wolf"), "{roll:?}");
-        assert!(records_roll(&rows, &json!({ "key": "k", "name": "Daggerfall" }), None).is_empty());
+        let bare = json!({ "key": "k", "name": "Daggerfall" });
+        assert!(records_roll(&rows, std::slice::from_ref(&bare), &bare, None).is_empty());
+        let mine = dfo_intent::Guild {
+            tag: "SH".into(),
+            name: "Silver Hand".into(),
+            arms: Some(dfo_intent::GuildArms {
+                field: "azure".into(),
+                border: "gold".into(),
+                device: "wolf".into(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert_eq!(records_roll(&rows, &[guild_source(&mine), bare.clone()], &bare, None).len(), 1);
     }
 
     #[test]
