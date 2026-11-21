@@ -114,13 +114,14 @@ pub fn compose_player(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette, p
 }
 
 /// pkg-dungeon: remotePlayers.js:peerStubEntity: a peer's look as the doll's player. The look is relay data: the race
-/// and face are clamped, an item outside the doll's groups or past the 27 slots is dropped.
-// shortcut: either-hand weapons, artifact pictures and hand wraps are drawn as plain pieces.
+/// and face are clamped, an item outside the doll's groups or past the 27 slots is dropped. A piece worn in a look
+/// (its `ap`) is drawn as the look (appearanceLaw.js:drawnPiece). The stub keeps no `artifact` field, so a peer's
+/// artifact draws as its template, as the JS draws it; the hands and the hand wraps are the template's.
 pub fn peer_player(look: &serde_json::Value) -> Player {
+    use serde_json::{json, Value};
     const GROUPS: [&str; 5] = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
-    let uint = |v: Option<&serde_json::Value>, max: f64| {
-        v.and_then(|v| v.as_f64()).filter(|v| *v >= 0.0).map(|v| v.min(max).floor())
-    };
+    let uint =
+        |v: Option<&Value>, max: f64| v.and_then(|v| v.as_f64()).filter(|v| *v >= 0.0).map(|v| v.min(max).floor());
     let race = look.get("race").and_then(|r| r.as_str()).map_or("Breton".to_string(), |r| r.chars().take(16).collect());
     let female = look.get("gender").and_then(|g| g.as_str()) == Some("female");
     let face = uint(look.get("faceIndex"), 9.0).unwrap_or(0.0) as u8;
@@ -128,28 +129,22 @@ pub fn peer_player(look: &serde_json::Value) -> Player {
     for it in look.get("items").and_then(|i| i.as_array()).into_iter().flatten().take(27) {
         let Some(ti) = uint(it.get("templateIndex"), 65535.0) else { continue };
         let Some(slot) = uint(it.get("equipSlot"), 1e6).filter(|s| *s < 27.0) else { continue };
-        let Some(group) = it.get("group").and_then(|g| g.as_str()).and_then(|g| GROUPS.iter().position(|x| *x == g))
-        else {
+        let Some(group) = it.get("group").and_then(|g| g.as_str()).filter(|g| GROUPS.contains(g)) else { continue };
+        let mut row = json!({ "templateIndex": ti, "group": group, "equipSlot": slot });
+        for k in ["material", "dye", "variant"] {
+            if let Some(v) = uint(it.get(k), 4095.0) {
+                row[k] = json!(v);
+            }
+        }
+        let ap = json!({ "templateIndex": ti, "group": group, "ap": it.get("ap").cloned().unwrap_or(Value::Null) });
+        if let Some(a) = dfo_sysa::appearances::appearance_of(&ap) {
+            (row["templateIndex"], row["material"], row["variant"]) = (json!(a.t), json!(a.m), json!(a.v));
+        }
+        let Some(mut l) = dfo_items::Item::from_value(&row).as_ref().and_then(crate::online::sheet::look_of) else {
             continue;
         };
-        let Some(t) = crate::itemart::rules().book.by_index(ti) else { continue };
-        let n = |v: Option<f64>| v.unwrap_or(0.0) as i32;
-        let look = Look {
-            group: group as u8,
-            template: ti as i32,
-            archive: n(t.player_texture_archive),
-            record: n(t.player_texture_record),
-            variants: n(t.variants),
-            draw_order: n(t.draw_order_or_effect),
-            material: n(uint(it.get("material"), 4095.0)),
-            variant: n(uint(it.get("variant"), 4095.0)),
-            dye: uint(it.get("dye"), 255.0).map(|d| d as u8),
-            slot: slot as i32,
-            either_hand: false,
-            artifact_record: None,
-            hand_wraps: false,
-        };
-        items.push(dfo_intent::Item { worn: Some(slot as u8), look: Some(look), ..Default::default() });
+        l.slot = slot as i32;
+        items.push(dfo_intent::Item { worn: Some(slot as u8), look: Some(l), ..Default::default() });
     }
     Player { race, female, face, items, ..Default::default() }
 }
@@ -190,6 +185,19 @@ mod tests {
         let p = peer_player(&look);
         assert_eq!((p.race.as_str(), p.female, p.face), ("Nord", true, 9));
         assert!(p.items.is_empty());
+    }
+
+    #[test]
+    fn a_peer_weapon_and_hand_wraps_carry_the_templates_hands() {
+        use dfo_items::weapons::HAND_WRAPS_TEMPLATE;
+        let look = serde_json::json!({ "items": [
+            { "templateIndex": 113, "group": "Weapons", "equipSlot": 22, "material": 2 },
+            { "templateIndex": HAND_WRAPS_TEMPLATE, "group": "Weapons", "equipSlot": 23 }] });
+        let p = peer_player(&look);
+        let looks: Vec<_> = p.items.iter().filter_map(|i| i.look.as_ref()).collect();
+        assert_eq!(looks.len(), 2);
+        assert_eq!((looks[0].slot, looks[0].material), (22, 2));
+        assert!(looks[1].hand_wraps);
     }
 
     #[test]
