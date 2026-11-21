@@ -11,6 +11,7 @@ The window rows' flag-backs, second batch: the rule halves the window rows' trac
 | `kept_word` | src/scenes/wagon/wagonWardenHost.js `createWagonWarden`'s `keptWord` | `a_small` |
 | `mentor` | src/systems/mentorMode.js `groupReferenceLevel`, `mentorEngages`, `mentorTargetLevel`, `mentorWorldLevel`, `mentorProfile`, `refreshMentor`, `pupilMentorLevel`, `refreshPupil`, `createMentorPresence` | `b_mentor` |
 | `foe_traits` | src/scenes/foeTraitsHost.js `traitWire`, `traitWireKey`, `readTraitWire` (over src/systems/eliteFoes.js `promoteEliteFoe` and src/systems/bossTraits.js `giveBossTraits`), `traitsAuthority`, `hostLordTraits`, `strikeTraits`, `traitsFrame` | `c_traits` |
+| `legacy` | src/scenes/legacyHost.js `createLegacyHost`: `onDeath`, `writeDeath`, `decideDeath`, `raisable`, `raise`, `raised`, `askRaise`, `raiseAnswered`, `takeBack`, `giveTollBack`, `pageGone`, `entomb`, `deathOutcome`, `willRise`, `succeed`, `play`, `takeBorn`, `placeHere`, `onBorn`, `payEstateOf`, `tick` (with `takeDeeds`, `remainsStep`, `layToRest`, `weddingStep`, `weddingNow`, `childrenStep`), `mantleRefusal`, `passMantle`, `topicRows`, `answerTopic`, `answerDeed`; src/characters/nameHelper.js's banks for a birth (`DfNameBanks`) | `e_legacy` (`e_legacy.json`, `f_kin.json`) |
 | `town_book` | src/net/townEconBook.js `createTownEconBook`: `refresh`, `shareOf`, `regionalOf`, `stopped`, `heard`, `keepWatch`, `watchHeldCount`, `seaDeal`, `claim`, `witness` | `d_townbook` |
 
 ## Each JS file's end
@@ -40,6 +41,22 @@ DONE
   conformance/economy/market_book.mjs's arrivals steps; `marketArrivedText` and `marketBackText` are there too. The
   flag-back was the vendor host's wiring of it (dfo-app `hosts::windows::vendor`), which is not a rule.
 
+- src/scenes/legacyHost.js: the death, the Resurrect, the tombstone, the Succession, the birth, the slow tick and the
+  talk (`legacy`). The realm's answers are asked through `LegacyDeps` and handed back (`tomb_answered`,
+  `raise_answered`, in the order asked), as the JS's promises settle them. The record's own law is PORTED ELSEWHERE
+  (dfo-tail `legacy`). WIRING: `registerModSaveData`'s save and load (`getSaveData`, `adopt`, `newGame`), `found`,
+  `rebind`, `realmMember`, the realm line's write (`deps.stored`), `gainTold` (the home's claim of an estate paid),
+  `repairItemLists` on a bequest paid and on a remains list (the load's item repairs), `readyList`'s list mark
+  (`REMAINS_LIST`), `bornResult` (the chargen's roll, dfo-sheet's), the switch (`switchRefusal`, `switchTo`), the
+  quest log and map marks (`questLogEntries`, `mapMarks`, `remainsToStand`, `remainsWhere`), the residents in the
+  world (`residentsOf`, `spousesOf`, `kinOfResident`, `kinSlain`, `kinKilled`, `residentDied`, unions heard) and the
+  seat and home moves (`moveFamilySeat`, `markHome`): not this item's flag-backs.
+- wildBands.js (the inbox's "Next"): NOT REACHED. No such file is in the source (src/, server/, any branch's history).
+  `wildBands` is a name in src/scenes/world.js (`const wildBands = createWildAlert()`), over
+  src/systems/wild/wildAlert.js, which is PORTED ELSEWHERE (dfo-arena `wild::alert`).
+
 ## CLIENT-DECIDES
 
-None in this batch so far.
+- src/scenes/legacyHost.js:551 (`onDeath`): the death's facts - its minute, place, purse and killer - are read and
+  written by the client, and its dice are the client's: the remains' heirloom (:764), the Succession's newborn and
+  their siblings (:961, :964), a child on the one played's clock (:1329) and the courtship's roll (:1286).

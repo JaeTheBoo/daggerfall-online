@@ -92,3 +92,29 @@ pub fn check(file: &str, min_cases: usize, mut run: impl FnMut(&str, &[Value]) -
     assert!(failed.is_empty(), "{file}: {count} cases differ:\n{}", failed.join("\n"));
     assert!(all.len() >= min_cases, "{file} shrank: {} cases", all.len());
 }
+
+/// A record's canonical text (conformance/dfo-rulesp/cases.mjs `canon`): object keys sorted, numbers as JS writes them.
+pub fn canon(v: &Value) -> String {
+    match v {
+        Value::Null => "null".into(),
+        Value::Number(n) => dfo_js::num_str(n.as_f64().unwrap_or(f64::NAN)),
+        Value::String(_) | Value::Bool(_) => serde_json::to_string(v).unwrap(),
+        Value::Array(a) => format!("[{}]", a.iter().map(canon).collect::<Vec<_>>().join(",")),
+        Value::Object(m) => {
+            let mut keys: Vec<&String> = m.keys().collect();
+            keys.sort();
+            let parts: Vec<String> =
+                keys.iter().map(|k| format!("{}:{}", serde_json::to_string(k).unwrap(), canon(&m[*k]))).collect();
+            format!("{{{}}}", parts.join(","))
+        }
+    }
+}
+
+/// FNV-1a 32 of a string's UTF-8 bytes, as 8 hex digits (cases.mjs `fnvText`).
+pub fn fnv_text(s: &str) -> String {
+    let mut h: u32 = 0x811c9dc5;
+    for b in s.bytes() {
+        h = (h ^ u32::from(b)).wrapping_mul(0x01000193);
+    }
+    format!("{h:08x}")
+}
