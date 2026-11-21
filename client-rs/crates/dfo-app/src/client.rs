@@ -827,6 +827,12 @@ impl Client {
         let at3 = ground.map(|g| g.pixel_at(self.cam.eye));
         self.scenes3.town_meets.step(at3);
         let _rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        let trees3 = ground
+            .zip(at3)
+            .filter(|_| self.scenes3.trees.door)
+            .map(|(g, at)| crate::hosts::scenes3::trees::tree_pixels(g, at))
+            .unwrap_or_default();
+        let _sets3 = self.scenes3.trees.step(&trees3);
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
         self.gather_step(dt, wall_ms, overlay, &frame_intents);

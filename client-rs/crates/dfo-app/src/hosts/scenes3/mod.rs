@@ -95,6 +95,7 @@ pub struct Scenes3Hosts {
     pub sweeps: sweeps::SweepsHost,
     pub saddle: saddle::SaddleHost,
     pub town_meets: town_meets::TownMeetsHost,
+    pub trees: trees::TreesHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
     pub sky: Option<(f64, f64)>,
     /// The game's data, read for the snow lane's climates.
@@ -142,6 +143,7 @@ impl Scenes3Hosts {
                 t.worker = arena2.clone().and_then(town_meets::meets_worker);
                 t
             },
+            trees: trees::TreesHost::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")),
             sky: None,
             arena2: None,
             snow_feed: None,
