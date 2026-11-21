@@ -8,7 +8,7 @@
 use dfo_rulesl::saddle_read::{saddle_read, RideIn, SaddleMotion};
 use dfo_ui_enhanced::play::saddle::{Horse, Saddle, SaddleRequest, Wagon};
 
-use super::{ask, HostOut};
+use super::{ask, HostFrame, HostOut};
 
 #[derive(Default)]
 pub struct SaddleHost {
@@ -17,9 +17,23 @@ pub struct SaddleHost {
     pub open: Option<bool>,
     /// The read the panel stands on now.
     pub shown: Option<Saddle>,
+    /// The eye at the last step, for the metres rolled.
+    eye: Option<[f64; 3]>,
 }
 
 impl SaddleHost {
+    /// The client frame's step: the metres the eye rolled over the ground, and the read in the view's transport mode
+    /// (Enhanced, outdoors).
+    // shortcut: no upkeep rows (the horse, the wagon, the supplies) nor the panel's key reach the app yet; the read
+    // stands on the motion alone, and the Enhanced HUD draws no saddle panel from it yet.
+    pub fn step(&mut self, f: &HostFrame) -> Option<&Saddle> {
+        let rolled = self.eye.map_or(0.0, |e| (f.eye[0] - e[0]).hypot(f.eye[2] - e[2]));
+        self.eye = Some(f.eye);
+        self.motion(f.dt, rolled, false, false);
+        let ride = RideIn::default();
+        self.frame(f.enhanced && f.outside, &f.view.transport, &ride, None, None, [0.0; 3], f.paused, false)
+    }
+
     /// `motion(dt, metres, gallop, walk)`: the frame's roll; a pause holds the pace.
     pub fn motion(&mut self, dt: f64, metres: f64, gallop: bool, walk: bool) {
         self.motion.motion(dt, metres, gallop, walk);
@@ -106,5 +120,18 @@ mod tests {
         let mut out = HostOut::default();
         h.press(SaddleRequest::Feed, &mut out);
         assert_eq!(out.intents, vec![ask("saddle", "feed", Vec::new())]);
+    }
+
+    #[test]
+    fn the_views_horse_reads_in_the_saddle_and_foot_reads_none() {
+        let view = dfo_intent::WorldView { transport: "Horse".into(), ..Default::default() };
+        let f0 = HostFrame { view: &view, enhanced: true, ..crate::hosts::scenes3::tests::frame_at(0.0) };
+        let mut h = SaddleHost::default();
+        assert!(h.step(&f0).is_some_and(|s| s.mode == "Horse"));
+        let f1 = HostFrame { eye: [0.5, 1.7, 0.0], ..f0 };
+        let s = h.step(&f1).cloned().expect("astride");
+        assert!(s.speed.is_some_and(|v| v > 0.0), "the pace off the metres rolled");
+        let foot = dfo_intent::WorldView::default();
+        assert!(h.step(&HostFrame { view: &foot, ..f1 }).is_none(), "on foot no saddle");
     }
 }

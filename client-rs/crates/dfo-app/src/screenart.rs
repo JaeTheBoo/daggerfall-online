@@ -302,9 +302,22 @@ impl ScreenArt {
 
     /// The automap's source: the place's floors and roofs from above (`scene` about the eye's height), read when the
     /// automap opens; its picture is made at the camera's first view.
-    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32, town: Option<&TownMap>, mode: ViewMode) {
+    /// `seen`, inside a dungeon: the meshes the reveal has seen; the plan draws only those (automapWindow.js draws
+    /// the record's revealed models). None draws every mesh.
+    pub fn make_plan(
+        &mut self,
+        scene: &SceneData,
+        eye_y: f32,
+        town: Option<&TownMap>,
+        mode: ViewMode,
+        seen: Option<&std::collections::HashSet<usize>>,
+    ) {
         self.layout = town.map(|t| town_layout(t, mode));
-        self.plan_tris = if self.layout.is_some() { Vec::new() } else { plan_tris(scene, eye_y) };
+        self.plan_tris = match (&self.layout, seen) {
+            (Some(_), _) => Vec::new(),
+            (None, Some(k)) => plan_tris_of(scene, eye_y, &|i| k.contains(&i)),
+            (None, None) => plan_tris(scene, eye_y),
+        };
         self.plan_view = None;
     }
 
@@ -398,8 +411,13 @@ fn town_layout(t: &TownMap, mode: ViewMode) -> UiImage {
 /// The scene's floors and roofs seen from above: each triangle that is not a wall, placed by its mesh's model
 /// matrix and shaded lighter the higher it stands over the eye's floor.
 pub fn plan_tris(scene: &SceneData, eye_y: f32) -> Vec<PlanTri> {
+    plan_tris_of(scene, eye_y, &|_| true)
+}
+
+/// [`plan_tris`] over the meshes `keep` names by index.
+pub fn plan_tris_of(scene: &SceneData, eye_y: f32, keep: &dyn Fn(usize) -> bool) -> Vec<PlanTri> {
     let mut out = Vec::new();
-    for mesh in &scene.meshes {
+    for (_, mesh) in scene.meshes.iter().enumerate().filter(|(i, _)| keep(*i)) {
         let m = mesh.model;
         let at = |i: u32| {
             let p = &mesh.positions[i as usize * 3..i as usize * 3 + 3];
@@ -547,6 +565,8 @@ mod tests {
             draws: vec![],
             model,
         };
+        let unseen = plan_tris_of(&SceneData { meshes: vec![mesh.clone()], billboards: vec![] }, 1.7, &|_| false);
+        assert!(unseen.is_empty(), "an unrevealed mesh draws nothing");
         let tris = plan_tris(&SceneData { meshes: vec![mesh], billboards: vec![] }, 1.7);
         assert_eq!(tris.len(), 2, "the wall is left out");
         assert_eq!(tris[0].xz[0], (10.0, 0.0), "placed by the model matrix");

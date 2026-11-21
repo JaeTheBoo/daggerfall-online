@@ -2,12 +2,17 @@
 //! createNpcMarks; its law dfo-hosts `npc_marks`): each frame the people offered are placed, nearest first, while the
 //! player's setting has them on (npcMarksOn: `npcMarks` not false).
 //!
-//! Only bodies the Morrowind lane stands are marked (a classic sprite's picture is its own mark), and the client
-//! stands no such lane yet, so no person is offered and nothing is drawn.
-// shortcut: [`NpcMarks::people`] stays empty until a Morrowind people lane stands in dfo-app; fill it from the lane
-// (markKindOf over each holder's route and quest) and draw `marks` with a mark pass then.
+//! A room's people are offered ([`room_candidates`]: markKindOf over each one's click route, staticNpcRouteIn and
+//! routeMark, against FACTION.TXT and the room's building). Only bodies the Morrowind lane stands are marked (a classic
+//! sprite's picture is its own mark), and the client stands no such lane yet, so each candidate's body height is 0
+//! and nothing is placed.
+// shortcut: no quest, arena office or work pool is read (the server's); give each candidate its lane body's height
+// and draw `marks` with a mark pass once a Morrowind people lane stands in dfo-app.
 
-use dfo_hosts::npc_marks::{place_marks, MarkCandidate, NpcMark};
+use std::collections::BTreeMap;
+
+use dfo_hosts::npc_marks::{mark_kind, place_marks, MarkAsk, MarkCandidate, MarkKind, NpcMark};
+use dfo_society::guild_service_flow::{static_npc_route, NpcRoute, RouteBuilding, RouteFaction};
 
 use crate::hosts::exterior::HostFrame;
 
@@ -21,6 +26,108 @@ pub struct NpcMarks {
 /// npcMarksOn: the player's `npcMarks` setting, on unless set false.
 pub fn marks_on(store: &crate::store::Store) -> bool {
     !store.get("pref:npcMarks", "true").eq_ignore_ascii_case("false")
+}
+
+/// FACTION.TXT as the route and the guilds read it.
+pub type FactionDict = BTreeMap<i64, dfo_sheet::faction::Faction>;
+
+/// FACTION.TXT: the sheet's records (the guilds' dict) and each one's social group (the route's).
+#[derive(Clone, Debug, Default)]
+pub struct Factions {
+    pub dict: FactionDict,
+    pub sgroup: BTreeMap<i64, i64>,
+}
+
+/// FACTION.TXT's records in the sheet's shape.
+pub fn factions(file: &dfo_assets::faction::FactionFile) -> Factions {
+    let f = |a: &dfo_assets::faction::Faction| dfo_sheet::faction::Faction {
+        id: a.id,
+        rep: a.rep as f64,
+        power: a.power as f64,
+        flags: a.flags,
+        parent: a.parent,
+        faction_type: a.kind,
+        ggroup: a.ggroup,
+        ally1: a.ally1,
+        ally2: a.ally2,
+        ally3: a.ally3,
+        enemy1: a.enemy1,
+        enemy2: a.enemy2,
+        enemy3: a.enemy3,
+        children: a.children.clone(),
+    };
+    Factions {
+        dict: file.factions.iter().map(|a| (a.id, f(a))).collect(),
+        sgroup: file.factions.iter().map(|a| (a.id, a.sgroup)).collect(),
+    }
+}
+
+/// staticNpcRouteIn's building doors (shopStock.js isShop, isRepairShop; the bank and the tavern).
+struct RoomBuilding;
+impl RouteBuilding for RoomBuilding {
+    fn is_shop(&self, t: i64) -> bool {
+        dfo_sysa::building_locks::is_shop(t as f64)
+    }
+    fn is_repair_shop(&self, t: i64) -> bool {
+        // BUILDING_TYPES Armorer, GeneralStore, WeaponSmith
+        matches!(t, 2 | 9 | 13)
+    }
+    fn is_bank(&self, t: i64) -> bool {
+        t == 3
+    }
+    fn is_tavern(&self, t: i64) -> bool {
+        t == 15
+    }
+}
+
+/// npcMarksHost.js staticNpcRouteIn then routeMark: a merchant's coin, a guild's gem where a guild answers, the
+/// coven's gem, none for talk. None too before the person's faction row is in (L1).
+pub fn route_mark(npc_faction_id: i64, building: Option<super::context::Building>, fs: &Factions) -> Option<MarkKind> {
+    let dict = &fs.dict;
+    let row = |id: i64| {
+        let sgroup = fs.sgroup.get(&id).copied().unwrap_or(0);
+        dict.get(&id).map(|f| RouteFaction { id: f.id, ggroup: f.ggroup, sgroup, faction_type: f.faction_type })
+    };
+    let npc = row(npc_faction_id)?;
+    let bf = building.map_or(0, |b| b.faction_id as i64);
+    let route = static_npc_route(
+        npc_faction_id,
+        Some(&npc),
+        if bf != 0 { row(bf) } else { None }.as_ref(),
+        building.map_or(-1, |b| b.building_type as i64),
+        building.is_some(),
+        &RoomBuilding,
+    );
+    match route {
+        NpcRoute::Merchant { .. } => Some(MarkKind::Merchant),
+        NpcRoute::GuildService { guild_group, building_faction_id } => {
+            dfo_society::guilds::create_guild_for_group(guild_group, building_faction_id, Some(dict))
+                .map(|_| MarkKind::Service)
+        }
+        NpcRoute::WitchesCoven => Some(MarkKind::Service),
+        NpcRoute::Talk { .. } => None,
+    }
+}
+
+/// The room's people as the marks' candidates, standing ones only, each with no body height (no lane).
+pub fn room_candidates(
+    people: &[(super::doors::RoomPerson, super::context::InteriorPerson)],
+    building: Option<super::context::Building>,
+    fs: &Factions,
+) -> Vec<MarkCandidate> {
+    people
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (p, host))| {
+            let ask = MarkAsk {
+                unreachable: !host.is_active(),
+                route: route_mark(p.faction_id as i64, building, fs),
+                ..Default::default()
+            };
+            let kind = mark_kind(&ask)?;
+            Some(MarkCandidate { id: format!("room:{i}"), kind, feet: p.pos, height: 0.0 })
+        })
+        .collect()
 }
 
 impl NpcMarks {
@@ -37,6 +144,24 @@ impl NpcMarks {
 mod tests {
     use super::*;
     use dfo_hosts::npc_marks::MarkKind;
+
+    #[test]
+    fn a_rooms_merchant_is_offered_with_no_body_and_so_no_mark() {
+        let mut fs = Factions::default();
+        let f = dfo_sheet::faction::Faction { id: 500, ..Default::default() };
+        fs.dict.insert(500, f);
+        fs.sgroup.insert(500, 1);
+        let shop = Some(super::super::context::Building { building_type: 2.0, faction_id: 0.0, quality: 1.0 });
+        assert_eq!(route_mark(500, shop, &fs), Some(MarkKind::Merchant));
+        assert_eq!(route_mark(501, shop, &fs), None, "no faction row: no mark");
+        let tavern = Some(super::super::context::Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 });
+        assert_eq!(route_mark(500, tavern, &fs), Some(MarkKind::Merchant));
+        let p = super::super::doors::RoomPerson { pos: [0.0, 0.0, 3.0], archive: 182, record: 0, faction_id: 500.0 };
+        let host = super::super::context::InteriorPerson { faction_id: 500.0, active: Some(true) };
+        let c = room_candidates(&[(p, host)], shop, &fs);
+        assert_eq!((c.len(), c[0].height), (1, 0.0));
+        assert!(place_marks(&c, [0.0, 1.7, 0.0], 0.0, false).is_empty(), "a classic sprite wears no mark");
+    }
 
     #[test]
     fn an_offered_person_is_marked_until_the_setting_is_off() {

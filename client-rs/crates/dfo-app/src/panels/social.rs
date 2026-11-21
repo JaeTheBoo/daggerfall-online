@@ -2,14 +2,15 @@
 //! Market and Seat tabs, the Sigil Broker, the stable, the family window, the account card, the save window, the
 //! credits and character creation. Each reads its state from the [`Feed`] and answers its presses as requests.
 
-use dfo_intent::Player;
+use dfo_intent::{Intent, Player};
+use dfo_net::intent::NetWorld;
 use dfo_ui::image::UiImage;
 use dfo_ui::{Quads, TexId};
 use dfo_ui_social::account::{AccountCard, AccountRequest};
 use dfo_ui_social::broker::{BrokerIntent, BrokerWindow};
 use dfo_ui_social::chargen::{ChargenRequest, ChargenScreen};
 use dfo_ui_social::chargen_art::ChargenArt;
-use dfo_ui_social::chat::{ChatPanel, ChatRequest, LinePress};
+use dfo_ui_social::chat::{ChatPanel, ChatRequest, ChatState, LinePress};
 use dfo_ui_social::chat_safety::StaffPress;
 
 /// The screen name the line menus' requests go to (the world's chat safety host).
@@ -76,6 +77,8 @@ impl Panel for Chat {
 /// The open chat's answer to one input, on the layer's own panel.
 pub fn chat_input(chat: &mut ChatPanel, ev: PEv, c: &PCtx) -> Out {
     let Some(s) = c.feed.chat.as_deref() else { return Out::Close };
+    // the line whose menu is open: a click on its row lets the menu go
+    let pressed = chat.line_menu.as_ref().map(|m| m.0);
     let r = match ev {
         PEv::Key { code, ch, .. } => {
             let r = chat.key_down(s, code);
@@ -105,10 +108,59 @@ pub fn chat_input(chat: &mut ChatPanel, ev: PEv, c: &PCtx) -> Out {
             chat.input = field;
             Out::None
         }
-        ChatRequest::Line(LinePress::Staff(p)) => Out::Send(super::req_named(CHAT_SAFETY, &p)),
-        ChatRequest::Line(p) => Out::Send(super::req_named(CHAT_SAFETY, &p)),
+        ChatRequest::Line(p) => Out::Send(line_ask(s, pressed, &p)),
         r => Out::Send(req(PanelId::Chat, &r)),
     }
+}
+
+/// A line menu's press as the chat safety host reads it (src/scenes/chatSafetyHost.js `run`): a report names the line
+/// pressed (`seq=`) and a TP the line's account (`sub=`), which the host reads off the line and the press lacks.
+fn line_ask(s: &dyn ChatState, seq: Option<u64>, p: &LinePress) -> Intent {
+    let mut ask = match p {
+        LinePress::Staff(sp) => super::req_named(CHAT_SAFETY, sp),
+        p => super::req_named(CHAT_SAFETY, p),
+    };
+    let (Intent::Ui(a), Some(seq)) = (&mut ask, seq) else { return ask };
+    match p {
+        LinePress::Report { .. } => a.args.push(format!("seq={seq}")),
+        LinePress::Staff(StaffPress::Tp { .. }) => {
+            let line = s.tabs().iter().find_map(|t| s.lines(&t.id).into_iter().find(|l| l.seq == seq));
+            // every menu ends in the line account's Block or Unblock row
+            let sub = line.and_then(|l| {
+                s.line_actions(&l).into_iter().rev().find_map(|r| match r.press {
+                    Some(LinePress::Block { sub } | LinePress::Unblock { sub }) => Some(sub),
+                    _ => None,
+                })
+            });
+            a.args.extend(sub.map(|s| format!("sub={s}")));
+        }
+        _ => {}
+    }
+    ask
+}
+
+/// The chat's book online (the net world's ChatLog, src/net/chat.js): the chat window and the HUD's peek read it. The
+/// tab the panel picked and whether it stands open are the log's own (chatPanel.js `select`, `setOpen`), so its unread
+/// counts move as the JS's do; `asks` are the panels' requests this frame.
+pub fn feed_chat(feed: &mut Feed, world: &mut NetWorld, panel: &ChatPanel, asks: &[Intent]) {
+    for a in asks {
+        if let Intent::Ui(a) = a {
+            if a.screen == PanelId::Chat.name() && a.verb == "Tab" {
+                a.args.first().map(|id| world.chat.select(id));
+            }
+        }
+    }
+    world.chat.set_open(panel.open);
+    // shortcut: a copy a frame (at most 200 lines a tab); hand the panel a borrow once the feed can hold one.
+    feed.chat = Some(Box::new(world.chat.clone()));
+}
+
+/// The hub's picture online (the net world's SocialBook, src/net/social.js): the friends and party panel and the party
+/// HUD read one frame's view of it at `local_ms` (this machine's wall clock, as the book heard it).
+pub fn feed_social(feed: &mut Feed, world: &mut NetWorld, local_ms: f64) {
+    let v = world.social.view(local_ms);
+    feed.social = Some(Box::new(v.clone()));
+    feed.party = Some(Box::new(v));
 }
 
 /// The social panel and its crest as last uploaded (the arms' key and the picture).
@@ -258,7 +310,8 @@ impl Panel for Notice {
             // The Market, Vendors and Seat tabs are other windows in the board's place.
             NoticeIntent::Tab(NoticeTab::Market) => Out::Open(PanelId::Market),
             NoticeIntent::Tab(NoticeTab::Seat) => Out::Open(PanelId::Seat),
-            NoticeIntent::Tab(NoticeTab::Vendors) => Out::Send(req(PanelId::Notice, &r)),
+            NoticeIntent::Tab(NoticeTab::Vendors) => Out::Open(PanelId::Vendors), // pkg-panels-trade
+            NoticeIntent::GuildWork => Out::Open(PanelId::GuildWork),             // pkg-panels-trade
             NoticeIntent::Tab(_) | NoticeIntent::View => Out::None,
             // noticeWindow.js deliverCraft -> craftWritHost.js deliver: the craftWrit host's Deliver // pkg-panels-open
             NoticeIntent::DeliverCraft(id) => Out::Send(super::ask_named("craftWrit", "Deliver", vec![id])), // pkg-panels-open
@@ -611,5 +664,85 @@ impl Panel for Chargen {
         if let Some(art) = &self.art {
             self.win.draw(q, art, v, c.w, c.h, c.font);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dfo_net::chat_log::{ChatLog, Said};
+    use dfo_net::chat_safety::SafetySeat;
+    use dfo_net::ui::UiRoute;
+    use dfo_ui_social::chat::LineAct;
+    use serde_json::json;
+
+    fn presses(rows: Vec<LineAct>, out: &mut Vec<LinePress>) {
+        for r in rows {
+            out.extend(r.press);
+            presses(r.menu, out);
+        }
+    }
+
+    /// Every row of a heard line's menu, a player's and a staff member's, reaches the net world as a request it
+    /// answers (an account call, or the host's own step): none is refused for a field the press lacked.
+    #[test]
+    fn every_line_menu_press_reaches_the_net_world() {
+        for glyphs in [vec![], vec!["mod".to_string()], vec!["dev".to_string()]] {
+            let mut log = ChatLog::default();
+            let said = Said {
+                id: "sockBob1".into(),
+                name: "Bob".into(),
+                text: "hi".into(),
+                at: Some(5.0),
+                sub: Some("acctBob".into()),
+                sg: Some("stamp".into()),
+                ..Said::default()
+            };
+            let line = log.push("local", &said, false).unwrap();
+            log.safety = SafetySeat { glyphs: glyphs.clone(), can_follow: true, can_tp: true };
+            let mut all = Vec::new();
+            presses(log.line_actions(&line), &mut all);
+            assert!(all.len() > 2, "{glyphs:?}");
+            let mut w = NetWorld::new();
+            w.chat = log.clone();
+            w.signed_in = true;
+            for p in all.iter().filter(|p| !matches!(p, LinePress::Staff(StaffPress::BanWithReason { .. }))) {
+                let Intent::Ui(ask) = line_ask(&log, Some(line.seq), p) else { panic!("{p:?}") };
+                let r = w.route_ui(&ask, &[]);
+                assert!(matches!(r, UiRoute::Account(_) | UiRoute::Local(_)), "{glyphs:?} {p:?}: {ask:?} -> {r:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_chat_window_reads_the_net_worlds_log_and_picks_its_tab() {
+        let mut w = NetWorld::new();
+        w.chat.set_now(5.0);
+        w.chat.push("local", &Said { name: "Bob".into(), text: "hail".into(), ..Said::default() }, false);
+        let mut feed = Feed::default();
+        let mut panel = ChatPanel::default();
+        panel.open = true;
+        let tab = super::super::ask_named("chat", "Tab", vec!["region".into()]);
+        feed_chat(&mut feed, &mut w, &panel, &[tab]);
+        let s = feed.chat.as_deref().expect("the log");
+        assert_eq!(s.lines("local").last().map(|l| l.text.clone()), Some("hail".into()));
+        assert_eq!(s.active(), "region");
+        assert!(w.chat.open);
+    }
+
+    #[test]
+    fn the_party_hud_and_the_social_panel_read_the_hubs_picture() {
+        use dfo_net::relay::Event;
+        let mut w = NetWorld::new();
+        let member =
+            |acct: &str| json!({"acct": acct, "name": acct, "online": true, "seen": null, "peers": [], "p": null});
+        let party = json!({"t": "social", "k": "party", "acct": "aMe_x", "party": {"id": "P1_x", "leader": "aMe_x",
+            "members": [member("aMe_x"), member("aBob")]}});
+        w.heard_relay(&Event::Feature { on: "onSocial", args: vec![party] });
+        let mut feed = Feed::default();
+        feed_social(&mut feed, &mut w, 1000.0);
+        let social = feed.social.as_deref().expect("the panel's state");
+        assert_eq!(social.party().map(|p| p.members.len()), Some(2));
+        assert_eq!(feed.party.as_deref().map(|p| p.size()), Some(2));
     }
 }

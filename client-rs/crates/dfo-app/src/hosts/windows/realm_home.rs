@@ -2,6 +2,7 @@
 //! line's words (with the player's place when the line told it); once let in, nothing more. The boot, the home's
 //! session and the realm acts it judges are the online driver's (src/online/), not a window's.
 
+use dfo_rulesk::realm_refusal::realm_refusal_text;
 use dfo_ui_social::scene_words::home_line_text;
 
 use super::WinOut;
@@ -33,6 +34,11 @@ impl RealmHome {
         }
         out
     }
+
+    /// A realm refusal said in the Online door's words (src/systems/realmSaves.js `realmRefusalText`).
+    pub fn refused(error: &str) -> WinOut {
+        WinOut { says: vec![realm_refusal_text(error).into()], ..Default::default() }
+    }
 }
 
 #[cfg(test)]
@@ -46,5 +52,15 @@ mod tests {
         assert!(h.line(Some(3)).says.is_empty());
         assert_eq!(h.line(Some(0)).says, vec!["Many players are signing in. You are in line.".to_string()]);
         assert!(h.line(None).says.is_empty());
+    }
+
+    #[test]
+    fn a_refusal_is_said_in_the_door_s_words() {
+        assert_eq!(RealmHome::refused("left").says, vec!["You left the realm.".to_string()]);
+        assert_eq!(
+            RealmHome::refused("held").says,
+            vec!["A trade or purchase is being settled. The save will follow.".to_string()]
+        );
+        assert_eq!(RealmHome::refused("auth").says, vec![dfo_net::account::account_refusal_text("auth").to_string()]);
     }
 }

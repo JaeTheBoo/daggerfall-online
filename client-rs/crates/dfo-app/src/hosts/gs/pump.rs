@@ -2,7 +2,11 @@
 //! (vitals, led, wear: dfo-net `GsHosts::pump`). Online the session is the driver's seat lent to the combat list, so
 //! the driver's own pump does not run it. What the led host tells the game here is routed with the next frame's rows.
 
-use dfo_net::gs_hosts::led::LedPump;
+use dfo_net::gs_hosts::led::{LedEvent, LedPump};
+use dfo_net::gs_hosts::HostEvent;
+
+/// gsShadowHost.js LED_BODY_MS: how long after the body was first told the room's foes may be asked for.
+pub const LED_BODY_MS: f64 = 250.0;
 use dfo_net::gs_hosts::wear::{WearNow, Worn};
 use dfo_net::gs_hosts::{Mode, RoomAt};
 use serde_json::Value;
@@ -39,10 +43,22 @@ pub fn worn_of_save(save: &Value) -> (Worn, Vec<u32>) {
     (worn, dfo_rulesf::systems::wear_law::unnamed_slots(&table).into_iter().map(|s| s as u32).collect())
 }
 
+/// gsShadowHost.js `bodyTold`: the room was told where the body stands LED_BODY_MS ago. `bodyAt` is the first body
+/// sent after the welcome (`bodyAt ??= lastSend`) and a welcome forgets it.
+// shortcut: the seat's `in` frame is the driver's; the first pump with a body in the room's frame stands for it.
+pub fn body_told(body_at: &mut Option<f64>, told: &[HostEvent], at: &PumpAt) -> bool {
+    if told.iter().any(|e| matches!(e, HostEvent::Led(LedEvent::Served { .. }))) {
+        *body_at = None;
+    }
+    if at.body.is_some() && at.frame.is_some() {
+        body_at.get_or_insert(at.now);
+    }
+    body_at.is_some_and(|t| at.now - t >= LED_BODY_MS)
+}
+
 /// One pump: a vitals report when the pools moved (at most every GS_VIT_REPORT_MS) or the held report's timer is due,
 /// the led host's asks and reports, and the worn set told when it changed.
-// shortcut: the room is taken as told where the body stands as soon as there is one (`bodyTold` waits LED_BODY_MS
-// after the seat's first pose); every foe of the page's pool is another's puppet, so no ask of the page's own waits on it.
+// every foe of the page's pool is another's puppet, so no ask of the page's own waits on it.
 pub fn pump(here: &mut GsHostsHere, at: &PumpAt) {
     let ctx = dfo_net::gs_hosts::vitals::VitalsCtx {
         live: here.hosts.foes.live(),
@@ -59,7 +75,8 @@ pub fn pump(here: &mut GsHostsHere, at: &PumpAt) {
         here.hosts.vitals.pump(at.now, &ctx, &v, &mut |f: &Value| session.send_frame(f));
         return;
     };
-    let led = LedPump { now: at.now, mode: at.mode, frame: at.frame, body: at.body, body_told: at.body.is_some() };
+    let body_told = body_told(&mut here.body_at, &here.told.events, at);
+    let led = LedPump { now: at.now, mode: at.mode, frame: at.frame, body: at.body, body_told };
     let look = || worn.clone();
     let wear = WearNow { now: at.now, look: &look };
     here.hosts.pump(&led, &wear, &mut here.game, session);
@@ -87,6 +104,18 @@ mod tests {
         let worn = (vec![("u1".to_string(), 18)], vec![]);
         let at = PumpAt { now: 0.0, mode: Mode::Dungeon, frame: None, body: Some([0.0; 3]), worn: Some(&worn) };
         pump(&mut here, &at);
+        assert!(!body_told(&mut here.body_at, &[], &at), "no room frame");
         assert!(here.session.is_none() && here.hosts.vitals.timer_at().is_none() && here.game.pool.keys().is_empty());
+    }
+
+    #[test]
+    fn the_body_is_told_led_body_ms_after_its_first_send_and_a_welcome_forgets_it() {
+        let room = RoomAt::At([0.0; 3]);
+        let at = |now| PumpAt { now, mode: Mode::Dungeon, frame: Some(&room), body: Some([0.0; 3]), worn: None };
+        let mut b = None;
+        assert!(!body_told(&mut b, &[], &at(100.0)));
+        assert!(body_told(&mut b, &[], &at(350.0)));
+        let w = HostEvent::Led(LedEvent::Served { live: true, dungeon: true });
+        assert!(!body_told(&mut b, &[w], &at(400.0)));
     }
 }

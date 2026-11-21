@@ -481,6 +481,8 @@ pub enum NoticeIntent {
     },
     /// Read the writs or the guild board again.
     Retry,
+    /// The guild writs, contracts and commissions (src/ui/workTab.js), another screen. // pkg-panels-trade
+    GuildWork, // pkg-panels-trade
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -867,6 +869,7 @@ impl NoticeWindow {
                 }
             }
         }
+        push(press("Guild writs, contracts and commissions", true), Act::Intent(NoticeIntent::GuildWork)); // pkg-panels-trade
         if !w.chapters.is_empty() || !w.guide.is_empty() {
             push(Row::title(format!("Chapters in {}", w.region)), Act::None);
             let fold = if self.guide_open { "Hide" } else { "Show" };

@@ -181,7 +181,7 @@ fn every_world_press_has_its_route() {
         ("egstart", "Open", &["ew=2"], R),
         ("egstart", "ToggleDecree", &["4"], W),
         ("egstart", "Rehearse", &[], R),
-        ("egstart", "Boards", &[], L),
+        ("egstart", "Boards", &[], A), // pkg-panels-trade
         ("egstart", "Cancel", &[], W),
         ("egpanel", "Take", &["5"], S),
         ("egpanel", "Vote", &["q=respite", "opt=0"], S),

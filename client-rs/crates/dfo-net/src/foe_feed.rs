@@ -47,6 +47,8 @@ pub struct FoeTell {
     pub phase: f64,
     /// `[r, g, b, strength]`: an honest wind-up's glint now.
     pub glint: Option<[f64; 4]>,
+    /// pkg-dungeon: the runner's word that the body is gone (`bg`: 1 taken away, 2 burnt to ash), else 0.
+    pub bg: u8,
 }
 
 /// A puppet's synthetic brain: the wind-up its owner's word stands, and the serial of the last one stood.
@@ -67,6 +69,7 @@ struct Foe {
     elite: bool,
     staff_boss: bool,
     brain: Option<Brain>,
+    bg: u8,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -449,6 +452,10 @@ impl FoeBook {
             if let Some(d) = r.d {
                 f.dead = d == 1;
             }
+            // pkg-dungeon: the body's fate (corpseMarker.js told's `bg`), validated 1 or 2 on a dead record
+            if let Some(bg) = r.raw.get("bg").and_then(Value::as_u64).filter(|b| (1..=2).contains(b)) {
+                f.bg = bg as u8;
+            }
             // a puppet stands as an elite, or as the event's mini boss, and stays one
             f.elite |= r.z;
             f.staff_boss |= bosses.contains(&r.i);
@@ -465,6 +472,15 @@ impl FoeBook {
     /// Everything heard let go (src/scenes/exteriorFoes.js clearPuppets: the player left the room).
     pub fn clear(&mut self) {
         self.owners.clear();
+    }
+
+    /// src/scenes/staffViewHost.js `monstersBy`: the live foes an owner's game stands here, the sea's own kinds
+    /// (`STAFF_SEA_TYPES`: Slaughterfish 11, Dreugh 41, Lamia 42) not counted (`threatOf`).
+    pub fn threats_of(&self, owner: &str) -> u32 {
+        const SEA: [u32; 3] = [11, 41, 42];
+        self.owners.get(owner).map_or(0, |o| {
+            o.foes.values().filter(|f| !f.dead && !f.kind.is_some_and(|k| SEA.contains(&k))).count() as u32
+        })
     }
 
     /// src/scenes/exteriorFoes.js pruneOwners: an owner no longer among the room's peers (`alive`) takes its foes with it.
@@ -498,6 +514,7 @@ impl FoeBook {
                     staff_boss: f.staff_boss,
                     phase: (seq * 1.7) % 6.28,
                     glint,
+                    bg: f.bg,
                 });
             }
         }
@@ -536,5 +553,12 @@ mod tests {
         let f = json!({"i": 1, "wk": 16, "wy": 0.5, "wl": 700, "wo": [0, 0, 0], "wn": 10});
         b.frame("p1", &json!({"f": [f]}), 11.0);
         assert!(b.tells(11.0, true, false)[0].glint.is_none());
+    }
+
+    #[test]
+    fn the_staff_view_counts_an_owners_land_foes_alone() {
+        let mut b = FoeBook::default();
+        b.frame("p1", &json!({"f": [{"i": 1, "t": 5}, {"i": 2, "t": 11}, {"i": 3, "t": 6}]}), 0.0);
+        assert_eq!((b.threats_of("p1"), b.threats_of("p2")), (2, 0));
     }
 }

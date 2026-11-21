@@ -11,6 +11,8 @@ use dfo_net::pane_feed::{bank_view, transport_owned, HomeDoorRow};
 use dfo_net::relay::RelaySession;
 use dfo_ui_world::heldmap::{FindEntry, HeldMapState, HeldPick, TravelOpts};
 use dfo_ui_world::ink::InkModel;
+use dfo_ui_world::town::nameplates::WORLD_PER_PX;
+use dfo_ui_world::town::sheet::{Body, Building, Found, TownState};
 use serde_json::Value;
 
 use super::cards::HomeDoor;
@@ -47,6 +49,7 @@ pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     });
     feed.home_door = rows.home.map(|(map_id, building, home)| door(world.home_door(map_id, building, home)));
     feed.ask_box = world.ask_box().map(|b| AskBox { rows: b.rows, ok_only: b.ok_only });
+    super::netfeed_trade::fill_trade(feed, world, rows); // pkg-panels-trade
     super::netfeed_open::fill_open(feed, world, rows); // pkg-panels-open
 }
 
@@ -76,6 +79,48 @@ pub async fn pump_account(
 // choice (accept or decline) is on the row.
 fn door(r: HomeDoorRow) -> HomeDoor {
     HomeDoor { map_id: r.map_id, building: r.building, giving: r.giving, answer: r.offer.map(|o| (o, true)) }
+}
+
+/// The held town sheet online (townSheet.js deps): the town's name and the player on the sheet, in its anchor space
+/// (`local / WORLD_PER_PX`, exteriorAutomapToggle.js townPlayer).
+// shortcut: no building is listed, so no name plate stands (the classic building names are not ported to the app);
+// list the town's buildings when a name generator stands.
+struct TownHereSheet {
+    title: String,
+    player: Option<Body>,
+}
+
+impl TownState for TownHereSheet {
+    fn buildings(&self) -> Vec<Building> {
+        Vec::new()
+    }
+    fn discovered(&self) -> Vec<Found> {
+        Vec::new()
+    }
+    fn player(&self) -> Option<Body> {
+        self.player.clone()
+    }
+    fn title(&self) -> String {
+        self.title.clone()
+    }
+}
+
+/// The town sheet's rows into `feed` while the player stands in a town (`feed.town_map`, its block (0, 0) corner at
+/// `origin`): its name and the player's feet and heading. Out of a town, none.
+pub fn town(feed: &mut Feed, title: Option<String>, eye: [f32; 3], yaw: f32) {
+    feed.town = match (&feed.town_map, title) {
+        (Some(t), Some(title)) => {
+            let local = [f64::from(eye[0] - t.origin[0]), f64::from(eye[2] - t.origin[1])];
+            let player = Body {
+                x: local[0] / WORLD_PER_PX,
+                y: local[1] / WORLD_PER_PX,
+                yaw: f64::from(yaw),
+                name: String::new(),
+            };
+            Some(Box::new(TownHereSheet { title, player: Some(player) }))
+        }
+        _ => None,
+    };
 }
 
 /// The world sheet's rows, read once from ARENA2: the ink, the places the Find box lists and the regions' names.
@@ -187,6 +232,20 @@ mod tests {
         assert_eq!((pick.name.as_str(), pick.region_name.as_str(), pick.pixel), ("Wayrest", "Wayrest", (850, 200)));
         assert!(held.pick_at(500.0, 400.0, 4.0).is_none() && held.trip_words(&pick, Default::default()).is_empty());
         assert_eq!((f.ink.is_some(), f.region_names.len(), held.find_rows().len()), (true, 1, 2));
+    }
+
+    #[test]
+    fn the_town_sheet_stands_the_player_from_the_towns_corner() {
+        let mut f = Feed {
+            town_map: Some(crate::places::TownMap { origin: [100.0, 200.0], ..Default::default() }),
+            ..Default::default()
+        };
+        town(&mut f, Some("Arkbridge".into()), [100.0 + 2.0 * WORLD_PER_PX as f32, 0.0, 200.0], 0.5);
+        let t = f.town.as_deref().expect("in a town");
+        let p = t.player().expect("the player");
+        assert_eq!((t.title().as_str(), p.x.round(), p.y.round()), ("Arkbridge", 2.0, 0.0));
+        town(&mut f, None, [0.0; 3], 0.0);
+        assert!(f.town.is_none(), "no town on the pixel");
     }
 
     /// Every ask the panes send is one the net world routes (none falls to Refused).

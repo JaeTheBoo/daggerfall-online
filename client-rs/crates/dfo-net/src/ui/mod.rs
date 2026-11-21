@@ -12,6 +12,7 @@
 pub mod args;
 pub mod enh;
 pub mod inbound_open;
+pub mod inbound_trade; // pkg-panels-trade
 pub mod panes;
 pub mod rids;
 pub mod screens;
@@ -69,6 +70,7 @@ pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
     social::route(&ask.screen, &ask.verb, &a, &mut books.social)
         .or_else(|| systems::route(&ask.screen, &ask.verb, &a, &books.systems))
         .or_else(|| world::route(&ask.screen, &ask.verb, &a, &books.world))
+        .or_else(|| inbound_trade::route(&ask.screen, &ask.verb, &a, &mut books.social)) // pkg-panels-trade
         .or_else(|| enh::route(&ask.screen, &ask.verb, &a, &books.enh))
         .or_else(|| panes::route(&ask.screen, &ask.verb, &a, &books.panes, books.social.character.as_deref()))
         .or_else(|| screens::route(&ask.screen, &ask.verb, &a))

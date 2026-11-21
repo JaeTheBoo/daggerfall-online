@@ -9,10 +9,7 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "orderHouse";
 
-pub const UNPORTED: &[(&str, &str)] = &[(
-    "orderHouse",
-    "src/systems/knightlyGifts.js:claimHouse (the order's gift, its flag: the save's, through the realm)",
-)];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 // shortcut: the bank's offer row waits on the bank ledger's feed; read it there.
 /// The bank's offer on a deed the realm holds (`heldDeedOffer`): it sells for nothing.
@@ -29,6 +26,14 @@ impl OrderHouseHold {
     pub fn hold(&self, region: i64, map: f64, key: f64, location: &str) -> WinOut {
         let args = [region.to_string(), map.to_string(), key.to_string()];
         WinOut { intents: vec![ask(SCREEN, "hold", &[&args[0], &args[1], &args[2], location])], ..Default::default() }
+    }
+
+    /// knightlyGifts.js:claimHouse (dfo-sysa's): the house bit set on a copy of the membership, the new flags asked of
+    /// the realm (the save's flag is the server's; the copy is only what the window shows until it answers).
+    pub fn claim(&self, m: &dfo_sysa::knightly_gifts::Membership) -> (f64, WinOut) {
+        let mut copy = *m;
+        let flags = dfo_sysa::knightly_gifts::claim_house(&mut copy);
+        (flags, WinOut { intents: vec![ask(SCREEN, "claimHouse", &[&flags.to_string()])], ..Default::default() })
     }
 
     /// The hold's answer: a refusal the house is let go on (said), else nothing (`lent` the deed is the record's).
@@ -53,6 +58,8 @@ mod tests {
         assert_eq!(OrderHouseHold::held(&json!({ "ok": true }), true), None);
         assert_eq!(OrderHouseHold::held(&json!({ "ok": false, "error": "server" }), false), None);
         assert!(OrderHouseHold::held(&json!({ "ok": false, "error": "home-taken" }), false).is_some());
+        let (f, out) = OrderHouseHold.claim(&Default::default());
+        assert!(f != 0.0 && out.intents.len() == 1);
         assert!(held_deed_offer(true, true).is_some() && held_deed_offer(false, true).is_none());
     }
 }

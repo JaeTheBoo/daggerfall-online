@@ -583,9 +583,12 @@ dependencies = [
  "dfo-rulesd",
  "dfo-rulesf",
  "dfo-rulesg",
+ "dfo-rulesh",
  "dfo-rulesi",
  "dfo-rulesj",
+ "dfo-rulesk",
  "dfo-rulesl",
+ "dfo-rulesm",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -616,6 +619,7 @@ dependencies = [
  "futures-util",
  "gilrs",
  "image-webp",
+ "indexmap",
  "jpeg-decoder",
  "libc",
  "png",
@@ -623,6 +627,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.59.0",
  "winit",
 ]
 
@@ -822,6 +827,7 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "dfo-actors",
  "dfo-combat",
  "dfo-economy",
@@ -850,6 +856,7 @@ dependencies = [
  "dfo-ui-social",
  "dfo-wire",
  "ed25519-dalek",
+ "flate2",
  "futures-util",
  "getrandom 0.3.4",
  "indexmap",
@@ -1176,6 +1183,21 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-world",
  "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesm"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-rulese",
+ "dfo-rulesi",
  "serde_json",
 ]
 
@@ -1514,9 +1536,11 @@ dependencies = [
 name = "dfo-ui-panes"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-intent",
  "dfo-js",
+ "dfo-realm",
  "dfo-render",
  "dfo-scene",
  "dfo-ui",

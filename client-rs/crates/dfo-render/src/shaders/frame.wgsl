@@ -23,5 +23,6 @@ struct Frame {
   counts: vec4<f32>,          // x = uPointCount, yzw = uEmissionColor (the window style)
   points: array<vec4<f32>, 16>,       // uPointLights: xyz scene-space, w range
   point_colors: array<vec4<f32>, 16>, // uPointColors: colour x intensity
+  jungle_haze: array<vec4<f32>, 2>,   // uJungleHaze (hazeGlsl.js): [1].x 0 is no haze
 };
 @group(0) @binding(0) var<uniform> frame: Frame;

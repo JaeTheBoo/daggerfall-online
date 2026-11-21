@@ -24,6 +24,7 @@ pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_open;
+pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open
 pub mod openers;
 pub mod packpick_open; // pkg-panels-open
@@ -34,8 +35,11 @@ pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
 pub mod systems;
 pub mod townsheet_open; // pkg-panels-open
+pub mod trade_rules; // pkg-panels-trade
 pub mod uicards;
+pub mod vendor_tab; // pkg-panels-trade
 pub mod widgets_open; // pkg-panels-open
+pub mod work_tab; // pkg-panels-trade
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -179,6 +183,8 @@ panel_ids! {
     Overhauls = "overhauls",
     Enhanced = "enh",
     QuickDial = "dial",
+    Vendors = "vendors", // pkg-panels-trade
+    GuildWork = "guildwork", // pkg-panels-trade
     MagicItem = "magicitem", // pkg-panels-open
     SpellMaker = "spellmaker", // pkg-panels-open
     PackPick = "packpick", // pkg-panels-open
@@ -706,6 +712,8 @@ impl Panels {
             .or_else(|| cards::make(id, &self.feed, player))
             .or_else(|| uicards::make(id, &self.feed, player))
             .or_else(|| dial::make(id, &self.feed, player))
+            .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
+            .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
     }
 
@@ -973,6 +981,12 @@ impl Panels {
         if let Some(HotbarRequest::SecondSet) = self.hotbar_sheet.as_ref().and_then(|s| s.hit_at(x, y)) {
             self.intents.push(ask_named("hotbar", "PvpSet", vec![])); // pkg-panels-open
             return true; // pkg-panels-open
+        }
+        if self.feed.town_panel.is_some() {
+            if let Some(p) = self.layers.town.press(x, y, false) {
+                self.layers.town_presses.push(p);
+                return true;
+            }
         }
         // The spire's buttons are kept from its last draw, so they answer only while the world still shows it.
         if self.feed.spire.is_none() {

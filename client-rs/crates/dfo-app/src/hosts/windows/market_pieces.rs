@@ -14,12 +14,10 @@ pub const SCREEN: &str = "marketPieces";
 #[allow(dead_code)]
 pub const UNNAMED_PIECE: &str = "a crafted piece";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)"),
-    ("marketPieces", "src/systems/trade/tradeModes.js:tradeRefusal (a piece no trade takes: the feed's row)"),
-    ("marketPieces", "src/systems/market/commissions.js:commissionFilledBy (a commission's pieces)"),
-    ("marketPieces", "src/systems/market/marketHubs.js:createMarketHubs (the hubs a board reaches)"),
-];
+// pkg-winrows-drive: marketPiecesHost.js `marketHubs` (createMarketHubs) is dfo-realm's MarketHubs, held once on
+// vendor::VendorHost::hubs, which the vendor's buy reads as the JS's vendorHost does.
+pub const UNPORTED: &[(&str, &str)] =
+    &[("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)")];
 
 /// Where a piece lies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +44,20 @@ pub struct Piece {
     pub name: String,
 }
 
+/// `commissionPieces`'s `answers(it)` (src/net/writLaw.js `commissionFilledBy`, through dfo-rulesk): a piece answers
+/// commission `c` when the commission names it (where it names any, `c.eligible`), it is of the commission's recipe
+/// (`of_recipe`: smithItems.js pieceOfRecipe, the caller's), at least its quality, and whole (marketLaw.js wearOf).
+pub fn answers_commission(c: &serde_json::Value, it: &Item, of_recipe: bool, whole: bool) -> bool {
+    let pv = it.str("provenance");
+    let named = c.get("eligible").and_then(serde_json::Value::as_array);
+    let named_ok = named.is_none_or(|n| n.iter().any(|e| e.get("provenance").and_then(|v| v.as_str()) == pv));
+    let piece = serde_json::json!({
+        "recipe": if of_recipe { c.get("recipe").cloned().unwrap_or_default() } else { serde_json::Value::Null },
+        "quality": it.get("quality").cloned().unwrap_or_default(),
+    });
+    named_ok && dfo_rulesk::commission::commission_filled_by(c, Some(&piece)) && whole
+}
+
 #[derive(Default)]
 pub struct MarketPieces;
 
@@ -63,7 +75,11 @@ impl MarketPieces {
             for (index, it) in list.iter().enumerate() {
                 let Some(pv) = it.str("provenance").filter(|p| !p.is_empty()) else { continue };
                 let locked = it.get("locked").is_some_and(|v| v.as_bool() == Some(true));
-                if (at == Where::Pack && locked) || kept(pv) {
+                // marketPiecesHost.js:marketPieces -> tradePack.js:tradeRefusal (dfo-economy's), the pack's side only
+                // shortcut: the realm's locked ledger keys are not fed here (none passed); the server refuses those.
+                let refused = at == Where::Pack
+                    && dfo_economy::trade_modes::trade_refusal(crate::itemart::rules(), Some(it), &[]).is_some();
+                if (at == Where::Pack && locked) || refused || kept(pv) {
                     continue;
                 }
                 let name = name(it).unwrap_or_else(|| UNNAMED_PIECE.into());
@@ -109,5 +125,17 @@ mod tests {
         assert_eq!(got[0].name, UNNAMED_PIECE);
         assert_eq!(MarketPieces::arrived_line("A Chair", true), "A Chair is among your home's things.");
         assert_eq!(MarketPieces::take(&got[0]).intents, vec![ask(SCREEN, "take", &["a", "pack"])]);
+    }
+
+    #[test]
+    fn a_piece_answers_a_commission_of_its_recipe_and_quality() {
+        let c = json!({ "recipe": "chair", "quality": 3 });
+        let it = |q: i64| -> Item { serde_json::from_value(json!({ "provenance": "p1", "quality": q })).unwrap() };
+        assert!(answers_commission(&c, &it(3), true, true));
+        assert!(!answers_commission(&c, &it(2), true, true));
+        assert!(!answers_commission(&c, &it(5), false, true));
+        assert!(!answers_commission(&c, &it(5), true, false));
+        let named = json!({ "recipe": "chair", "eligible": [{ "provenance": "p2" }] });
+        assert!(!answers_commission(&named, &it(5), true, true));
     }
 }

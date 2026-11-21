@@ -10,12 +10,13 @@
 
 use dfo_events::elite::foes::elite_glow;
 use dfo_hosts::events::eg_look_draw::{EgLookDraw, Lamp, LookGpu};
-use dfo_hosts::events::rocket::{placed_mounds, rocket_look, rocket_show};
+use dfo_hosts::events::rocket::{mound_key, placed_mounds, rocket_look, rocket_show};
 use dfo_hosts::events::starfall::{sky_of, star_flash, star_glow, SkyPhase, StarInSky};
 use dfo_hosts::hit_flash::{batch_glint, batch_hit_flash, HitWatch};
 use dfo_hosts::lightning::{StormFrame, StormLights, StormPlayer};
 use dfo_render::bolts::{BoltDraw, BoltView, BoltsPass, BOLT_SEEN_M};
-use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, LabGrassPass};
+use dfo_render::grass_art::GrassArt;
+use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, GrassStyle, LabGrassPass};
 use dfo_render::lights::nearest_lights;
 use dfo_render::renderer::MAX_POINT_LIGHTS;
 use dfo_render::rocket::RocketPass;
@@ -58,6 +59,8 @@ pub struct FoeTells {
     pub staff_boss: bool,
     pub phase: f64,
     pub glint: Option<[f64; 4]>,
+    /// pkg-dungeon: the body's fate the runner told (`bg`), 0 while it lies.
+    pub bg: u8,
 }
 
 /// What stands in the world beside the place, the mobiles and the weather.
@@ -73,6 +76,8 @@ pub struct WorldScene {
     pub wind: Option<super::wind::WindDay>,
     /// The Gate's court floors and the telegraphs on them.
     pub gate: Option<super::telegraph::GateFloor>,
+    /// The foes' wound-up blows (src/render/foeTelegraph.js draws their marks).
+    pub blows: Vec<super::telegraph::SceneBlow>,
     /// The siege, the dragon, the camps, the lighthouses and the deck fires (sections.rs).
     pub sections: super::sections::SectionRows,
     /// Come Sail Away's boats standing in the world (the relay's boat rows once the feed carries them).
@@ -86,6 +91,11 @@ pub trait GroundQuery {
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
     fn grass(&self, x: f64, z: f64) -> Option<f64>;
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
+    /// The jungle floor's keep (src/scenes/world.js `keep(x, z, true)`: its records, grass and dirt).
+    // shortcut: the meadow's keep (grass records only); the ground holds no floorRecordsOf set yet.
+    fn floor(&self, x: f64, z: f64) -> Option<f64> {
+        self.grass(x, z)
+    }
     /// Deep Waters' baked pixels (none where the place has no sea).
     fn deep(&self) -> Vec<super::deep::DeepEntry<'_>> {
         Vec::new()
@@ -116,6 +126,20 @@ struct Grass {
     field: GrassField,
 }
 
+/// The jungle floor's feed (hosts::exterior2::jungle_floor, src/scenes/jungleFloorHost.js): its art, taken when its
+/// pass is made, its field's options, and which scene points it claims (the meadow keeps out of those).
+pub struct FloorFeed {
+    pub art: Option<GrassArt>,
+    pub options: FieldOptions,
+    pub claims: Box<dyn FnMut(f64, f64) -> bool>,
+}
+
+/// The grass field's clock: ms since it was made.
+fn grass_clock() -> Box<dyn Fn() -> f64> {
+    let start = std::time::Instant::now();
+    Box::new(move || start.elapsed().as_secs_f64() * 1000.0)
+}
+
 /// The hosts' passes and the frame's lights.
 pub struct WorldFrame {
     format: wgpu::TextureFormat,
@@ -125,7 +149,8 @@ pub struct WorldFrame {
     starfall: Option<StarfallPass>,
     stars_drawn: usize,
     rocket: Option<RocketPass>,
-    rocket_anchor: Option<[f64; 2]>,
+    /// The mounds' key (`mound_key`): the traveller's cell and the scene's origin in the world.
+    rocket_anchor: Option<String>,
     rocket_drawn: usize,
     elite: EgLookDraw,
     elite_on: bool,
@@ -134,6 +159,9 @@ pub struct WorldFrame {
     bolts_drawn: usize,
     grass: Option<Grass>,
     grass_on: bool,
+    /// The jungle floor's feed, and its second field beside the meadow's (made once the feed's art arrives).
+    pub floor: Option<FloorFeed>,
+    floor_grass: Option<Grass>,
     watches: std::collections::HashMap<(String, u64), HitWatch>,
     /// Each foe's tells on its flat batch this frame (src/systems/hitFlash.js): the client writes them to its batch.
     pub foe_fx: std::collections::HashMap<u64, FlatFx>,
@@ -141,6 +169,8 @@ pub struct WorldFrame {
     last_ms: Option<f64>,
     telegraph: Option<dfo_render::gate_telegraph::TelegraphPass>,
     telegraphs: usize,
+    foe_telegraph: Option<dfo_render::foe_telegraph::FoeTelegraphPass>,
+    foe_marks: usize,
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
@@ -149,6 +179,10 @@ pub struct WorldFrame {
     boats_ms: Option<f64>,
     /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
     towers_shown: bool,
+    // pkg-worldhosts-passes
+    /// The scene hosts' draws in dfo-render's creature, aurora, haze, New Era, snow and particle passes.
+    pub hosted: super::hosted::HostedPasses,
+    // pkg-worldhosts-passes end
 }
 
 impl WorldFrame {
@@ -169,18 +203,23 @@ impl WorldFrame {
             bolts_drawn: 0,
             grass: None,
             grass_on: false,
+            floor: None,
+            floor_grass: None,
             watches: Default::default(),
             foe_fx: Default::default(),
             wind: None,
             last_ms: None,
             telegraph: None,
             telegraphs: 0,
+            foe_telegraph: None,
+            foe_marks: 0,
             deep: None,
             sea: None,
             sections: Default::default(),
             boats: None,
             boats_ms: None,
             towers_shown: false,
+            hosted: Default::default(),
         }
     }
 
@@ -203,6 +242,10 @@ impl WorldFrame {
     /// A new place: the grass field grown on the last one's ground is dropped.
     pub fn new_place(&mut self) {
         self.grass = None;
+        // the floor's pass is kept; its field is made again with the meadow's (jungleFloorHost.js pair)
+        if let (Some(f), Some(feed)) = (self.floor_grass.as_mut(), self.floor.as_ref()) {
+            f.field = GrassField::new(&mut f.pass, feed.options, grass_clock());
+        }
     }
 
     /// The foes' tells for `now_ms` (src/systems/hitFlash.js, src/systems/eliteFoes.js): a hit flash off the health's drop, an
@@ -290,10 +333,13 @@ impl WorldFrame {
                 p.set_rain(&gpu.device, ROCKET_RAIN_N, ROCKET_RAIN_SPEED, &mut rng);
                 p
             });
-            if self.rocket_anchor != Some(r.anchor) {
-                let mounds = placed_mounds(&rocket_mounds(r.anchor[0], r.anchor[1]), [0.0, 0.0], feet[1], &ground);
+            // the traveller's place in the world (rocketHost.js placeMounds: the feet plus the origin's anchor)
+            let (o, a) = (r.anchor, [feet[0] + r.anchor[0], feet[2] + r.anchor[1]]);
+            let key = mound_key(a, o);
+            if self.rocket_anchor.as_ref() != Some(&key) {
+                let mounds = placed_mounds(&rocket_mounds(a[0], a[1]), o, feet[1], &ground);
                 pass.set_mounds(&gpu.device, &mounds, ROCKET_JET_CHUNKS);
-                self.rocket_anchor = Some(r.anchor);
+                self.rocket_anchor = Some(key);
             }
             let since = (now_ms - r.at_ms) / 1000.0;
             let ph = rocket_phase(since);
@@ -360,6 +406,9 @@ impl WorldFrame {
 
         let rows = &self.scene.sections;
         lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
+        // pkg-worldhosts-passes
+        self.hosted.light(&mut lighting);
+        self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size.1);
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
@@ -373,6 +422,18 @@ impl WorldFrame {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
+        let marks = super::telegraph::foe_marks(&self.scene.blows, now_ms / 1000.0, feet);
+        self.foe_marks = if marks.is_empty() {
+            0
+        } else {
+            let fmt = self.format;
+            let pass = self.foe_telegraph.get_or_insert_with(|| {
+                dfo_render::foe_telegraph::FoeTelegraphPass::new(&gpu.device, fmt, frame_layout)
+            });
+            // shortcut: no telegraph-contrast preference (systems/uiPrefs.js telegraphContrast) or snow rise reaches
+            // the frame; both off until the Features row and the snow surface pass hand them
+            pass.set(&gpu.device, &marks, false, 0.0)
+        };
         // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
@@ -380,7 +441,7 @@ impl WorldFrame {
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
-        hosts + self.bolts_drawn + wind + self.telegraphs
+        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks
     }
 
     /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
@@ -416,23 +477,49 @@ impl WorldFrame {
     /// the frame's view and light (this frame's, the hosts' lights joined). Answers whether a blade draws.
     fn grow_grass(&mut self, gpu: &Gpu, land: &dyn GroundQuery, cam: &Camera, now_ms: f64, height: u32) -> bool {
         let format = self.format;
+        // the jungle floor's pass, made once its art is fed; the meadow's field placed again, keeping out of it
+        if let Some(feed) = self.floor.as_mut() {
+            if let Some(art) = feed.art.take() {
+                let mut pass = LabGrassPass::with_art(&gpu.device, &gpu.queue, format, &art);
+                let field = GrassField::new(&mut pass, feed.options, grass_clock());
+                self.floor_grass = Some(Grass { pass, field });
+                self.grass = None;
+            }
+        }
         let g = self.grass.get_or_insert_with(|| {
             let mut pass = LabGrassPass::new(&gpu.device, &gpu.queue, format);
-            let start = std::time::Instant::now();
-            let clock = Box::new(move || start.elapsed().as_secs_f64() * 1000.0);
-            let field = GrassField::new(&mut pass, FieldOptions::default(), clock);
+            let field = GrassField::new(&mut pass, FieldOptions::default(), grass_clock());
             Grass { pass, field }
         });
-        let mut keep = |x: f64, z: f64| land.grass(x, z);
+        let mut claims = self.floor.as_mut().filter(|_| self.floor_grass.is_some()).map(|f| &mut f.claims);
         let mut colour = |x: f64, z: f64| land.colour(x, z);
         let mut slope = |x: f64, z: f64| land.normal(x, z);
-        let mut ask = GrassAsk {
-            keep: &mut keep,
-            ground: Some(&mut colour as AtFn),
-            slope: Some(&mut slope as AtFn),
-            height: FieldOptions::default().height,
-        };
-        g.field.update(cam.eye[0] as f64, cam.eye[2] as f64, &mut ask, &mut g.pass);
+        let (ex, ez) = (cam.eye[0] as f64, cam.eye[2] as f64);
+        {
+            let mut keep = |x: f64, z: f64| {
+                if claims.as_mut().is_some_and(|c| c(x, z)) {
+                    return None;
+                }
+                land.grass(x, z)
+            };
+            let mut ask = GrassAsk {
+                keep: &mut keep,
+                ground: Some(&mut colour as AtFn),
+                slope: Some(&mut slope as AtFn),
+                height: FieldOptions::default().height,
+            };
+            g.field.update(ex, ez, &mut ask, &mut g.pass);
+        }
+        if let (Some(f), Some(c)) = (self.floor_grass.as_mut(), claims.as_mut()) {
+            let mut keep = |x: f64, z: f64| if c(x, z) { land.floor(x, z) } else { None };
+            let mut ask = GrassAsk {
+                keep: &mut keep,
+                ground: Some(&mut colour as AtFn),
+                slope: Some(&mut slope as AtFn),
+                height: FieldOptions::default().height,
+            };
+            f.field.update(ex, ez, &mut ask, &mut f.pass);
+        }
         let l = &self.lighting;
         let fog = match l.fog {
             Fog::Off => None,
@@ -467,16 +554,25 @@ impl WorldFrame {
             ..GrassFrame::default()
         };
         g.pass.set(&gpu.device, &gpu.queue, &frame);
-        g.pass.drawn.blades > 0
+        // the floor under the meadow's view, light and wind, always in the meadow's program (jungleFloorHost.js drawBeside)
+        if let Some(f) = self.floor_grass.as_mut() {
+            f.pass.set(&gpu.device, &gpu.queue, &GrassFrame { style: GrassStyle::Meadow, ..frame });
+        }
+        g.pass.drawn.blades > 0 || self.floor_grass.as_ref().is_some_and(|f| f.pass.drawn.blades > 0)
     }
 }
 
 impl WorldPasses for WorldFrame {
     fn draw(&self, stage: Stage, pass: &mut wgpu::RenderPass<'_>) {
+        // pkg-worldhosts-passes: each in its stage, before the stage's own (some of which rebind group 0)
+        self.hosted.draw(stage, pass);
         match stage {
             Stage::Opaque => {
                 if let Some(g) = self.grass.as_ref().filter(|_| self.grass_on) {
                     g.pass.draw(pass);
+                }
+                if let Some(f) = self.floor_grass.as_ref().filter(|_| self.grass_on) {
+                    f.pass.draw(pass);
                 }
                 // src/scenes/world.js draws Windfall's leaves right after the grass.
                 if let Some(w) = &self.wind {
@@ -499,6 +595,10 @@ impl WorldPasses for WorldFrame {
             Stage::Water => {
                 // the gate's telegraphs lie on its floors, under the hosts' blended shows
                 if let Some(t) = self.telegraph.as_ref().filter(|_| self.telegraphs > 0) {
+                    t.draw(pass);
+                }
+                // a foe's blow lies on its ground beside them (foeTelegraph.js)
+                if let Some(t) = self.foe_telegraph.as_ref().filter(|_| self.foe_marks > 0) {
                     t.draw(pass);
                 }
                 if self.elite_on {
