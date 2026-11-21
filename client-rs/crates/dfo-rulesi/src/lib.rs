@@ -4,3 +4,4 @@
 
 pub mod interior_shelf;
 pub mod room_claims;
+pub mod spawned_location;

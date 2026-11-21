@@ -6,6 +6,8 @@ publish.workspace = true
 description = "The dungeon, gate and event rules the drawing trace left: room loot, super dungeon steps and foe scaling, gate clearance and spew, delve sites, the realm's cross-levelling and the card tables' leftovers."
 
 [dependencies]
+# JS number printing
+dfo-js = { path = "../dfo-js" }
 # V8's Math so numbers match the JS bit for bit
 dfo-motor = { path = "../dfo-motor" }
 # the room's terms, their order and a base's signature (roomLoot.js)

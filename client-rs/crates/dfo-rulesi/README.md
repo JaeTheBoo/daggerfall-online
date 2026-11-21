@@ -13,6 +13,7 @@ Every JS file of the item, and where it ended.
 | src/systems/roomLoot.js (the claim law: roomState, carriedBase, answerRoomClaim, mergeRoomWord, roomClaimOrder, judgeRoomClaim, composeRoomView, roomWord, claimWord, recentAnswers) | DONE | `room_claims` (`a_room`). The dice, terms and signature are dfo-rulese `scenes::room_loot`; validRoomWord is dfo-wire `gs::room` |
 | src/world/interior/interiorShared.js | DONE | `interior_shelf` (`a_room`): interiorLootTarget, interiorLootRecords, applyInteriorLoot, composeInteriorShared, applyInteriorShared, interiorActionRecords, publishWhole. The keys and withoutCarried are dfo-worldrules `interior`. mintInteriorShared, interiorLootOpen/Frame/Unborn/Roll/Birth/Aside/Leave are WIRING (the bag and the doors the interior mode calls, handing to the two modules) |
 | src/world/actionSystem.js sharedRecord, validActionRecord | DONE | `interior_shelf` (`a_room`) |
+| src/world/spawnedDungeons.js synthesizeDungeonLocation | DONE | `spawned_location` (`b_spawn`). The rest of the file is dfo-worldrules `spawned` |
 | src/world/interior/interiorRoomLoot.js | WIRING | createInteriorRoomLoot is the cupboards' state machine over `room_claims` (merge, judge, compose, the words) and the claim ledger: the host's clocks, act path and the player's hands (liftPiece, givePiece). Its own small decisions are dfo-worldrules `interior` (isSeat, hostWord, word counts, birthCrossMs). The host implements `interior_shelf::CupboardRoom` over it |
 
 ## CLIENT-DECIDES
@@ -22,6 +23,13 @@ Every JS file of the item, and where it ended.
   relay check the verdicts.
 
 ## Flag-backs landed
+
+- src/systems/roomLoot.js composeRoomView, mergeRoomWord, judgeRoomClaim: `dfo_rulesi::room_claims::compose_room_view`,
+  `dfo_rulesi::room_claims::merge_room_word`, `dfo_rulesi::room_claims::judge_room_claim`.
+- src/world/spawnedDungeons.js spawnsDungeon: already ported, `dfo_worldrules::spawned::spawns_dungeon` (read, checked).
+  synthesizeDungeonLocation: `dfo_rulesi::spawned_location::synthesize_dungeon_location`.
+- src/systems/save/save.js dungeonPixelFor: already ported, `dfo_realm::save::dungeon_pixel_for` (read, checked
+  against the JS: the `dungeon:<id>` key, hasDungeon, the header's locationId, mapTableData, then toPixel).
 
 ## What stays the host's
 
