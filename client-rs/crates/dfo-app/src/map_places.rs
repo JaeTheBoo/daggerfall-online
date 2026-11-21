@@ -450,3 +450,85 @@ mod tests {
         assert_eq!(m.summary(f64::from(q[0]), f64::from(q[1]), true).map(|s| s.name), Some(name.to_string()));
     }
 }
+
+// pkg-winrows-travelpages
+impl MapPlaces {
+    /// tamrielInk.js `tamrielFindRows`: the find box's rows past the Bay, each `(region, name, pixel)` - Arena's places
+    /// and each capital once by its name, on its slice nearest the centre; sorted by region, then name.
+    /// shortcut: a capital's slices all carry its name here, so its streets and harbour are not rows of their own;
+    /// list them when the slices are named. The countryside's found places (tamrielFoundRows) carry no region here.
+    pub fn far_rows(&self) -> Vec<(i32, String, (i32, i32))> {
+        let mut best: HashMap<(i32, String), (f64, (i32, i32))> = HashMap::new();
+        for (&(x, y), r) in &self.past {
+            if r.name.is_empty() || r.region < 0.0 {
+                continue;
+            }
+            let at = (x as i32, y as i32);
+            let e = best.entry((r.region as i32, r.name.clone())).or_insert((r.location, at));
+            // the lowest location index is the slice nearest the centre; ties keep the lower pixel
+            if (r.location, at) < (e.0, e.1) {
+                *e = (r.location, at);
+            }
+        }
+        let mut out: Vec<_> = best.into_iter().map(|((g, n), (_, at))| (g, n, at)).collect();
+        out.sort();
+        out
+    }
+
+    /// The charted isles' ports and ruins past the Veil as rows `(name, pixel)`, known as tvEtherKnown reads them.
+    pub fn veil_rows(&self, known: Option<&HashSet<u32>>) -> Vec<(String, (i32, i32))> {
+        let mut out: Vec<_> = self
+            .charted
+            .iter()
+            .filter_map(|k| crate::online::ether::isle_by_key(k))
+            .filter_map(|i| {
+                let s = self.summary_known(i.px, i.py, false, known)?;
+                Some((s.name, (i.px as i32, i.py as i32)))
+            })
+            .collect();
+        out.sort();
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests_travelpages {
+    use super::*;
+
+    #[test]
+    fn far_rows_keep_one_row_a_name() {
+        let mut m = MapPlaces::default();
+        let row = |name: &str, location| ProvinceRow { name: name.into(), map_id: 1.0, region: 65.0, location, kind: Some(0.0) };
+        m.past.insert((2400, -700), row("Mournhold", 3.0));
+        m.past.insert((2401, -700), row("Mournhold", 0.0));
+        m.past.insert((2200, -600), row("Ebonheart", -1.0));
+        m.past.insert((2100, -500), ProvinceRow { region: -1.0, ..row("Country", -1.0) });
+        let rows = m.far_rows();
+        assert_eq!(
+            rows,
+            vec![(65, "Ebonheart".into(), (2200, -600)), (65, "Mournhold".into(), (2401, -700))],
+            "the centre slice stands for its capital; a row with no region is left out"
+        );
+    }
+
+    #[test]
+    fn the_bakes_rows_reach_every_province() {
+        let Ok(bake) = PlacesBake::load_default() else { return };
+        let mut m = MapPlaces::default();
+        m.stand_past(&bake);
+        let rows = m.far_rows();
+        assert!(rows.iter().all(|r| !dfo_terrain::in_bay(r.2 .0, r.2 .1)), "every row lies past the Bay");
+        let regions: HashSet<i32> = rows.iter().map(|r| r.0).collect();
+        assert!(regions.len() >= 8, "{regions:?}");
+        assert!(regions.iter().all(|r| (62..=70).contains(r)), "{regions:?}");
+    }
+
+    #[test]
+    fn a_charted_isles_port_is_a_veil_row() {
+        let mut m = MapPlaces::default();
+        assert!(m.veil_rows(Some(&HashSet::new())).is_empty());
+        m.charted.insert("800,249".into());
+        assert_eq!(m.veil_rows(Some(&HashSet::new())), vec![("Veilhaven".into(), (8068, -5185))]);
+    }
+}
+// pkg-winrows-travelpages end
