@@ -469,6 +469,9 @@ impl Client {
         self.seat_back();
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream);
+            // hosts3-social: the chat's book into its window (offline keeps the samples)
+            let p = &mut self.panels;
+            crate::panels::social::feed_chat(&mut p.feed, &mut o.world, &p.layers.chat, &p.intents);
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
