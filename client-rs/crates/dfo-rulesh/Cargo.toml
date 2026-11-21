@@ -14,6 +14,8 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-worldrules = { path = "../dfo-worldrules" }
 # buildDeck (navalDeck.js)
 dfo-rulesd = { path = "../dfo-rulesd" }
+# the deep water's tile data, carve, bathymetry and floor mesh (deepWaterTileData.js, deepBathymetry.js, deepWaterFloor.js)
+dfo-terrain = { path = "../dfo-terrain" }
 # hullBuild (navalShips.js)
 dfo-sea = { path = "../dfo-sea" }
 

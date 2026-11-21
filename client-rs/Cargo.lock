@@ -1085,6 +1085,7 @@ dependencies = [
  "dfo-motor",
  "dfo-rulesd",
  "dfo-sea",
+ "dfo-terrain",
  "dfo-worldrules",
  "serde_json",
 ]
