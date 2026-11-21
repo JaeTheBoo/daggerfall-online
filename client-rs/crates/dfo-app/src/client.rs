@@ -866,6 +866,7 @@ impl Client {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         let rows = self.source.scene_rows(wall_ms).and_then(|b| b.downcast::<dfo_net::scene_feed::SceneRows>().ok());
         if let Some(rows) = rows {
+            self.hosts.new_era.hear(rows.scene.live());
             // shortcut: no Place names an Elite Gate hall yet, so a dungeon stands for one; the scene's own word
             // (`elite()`) holds the circle only while its hall is live.
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));

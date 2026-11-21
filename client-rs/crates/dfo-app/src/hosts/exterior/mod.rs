@@ -199,6 +199,22 @@ mod tests {
     }
 
     #[test]
+    fn the_hubs_live_word_starts_the_new_era_once_and_another_kind_ends_it() {
+        let view = WorldView::default();
+        let mut hosts = ExteriorHosts::new();
+        let word = serde_json::json!({ "kind": "newera", "at": 0.0 });
+        hosts.new_era.hear(&word);
+        assert_eq!(hosts.step(&frame(&view, 0.05, 50.0, false)).says, vec![new_era::NEWERA_LINES[0].to_owned()]);
+        hosts.new_era.hear(&word);
+        assert!(hosts.step(&frame(&view, 0.05, 100.0, false)).says.is_empty(), "the same word is not said again");
+        hosts.new_era.hear(&serde_json::json!({ "kind": "rocket", "at": 5.0 }));
+        for _ in 0..80 {
+            hosts.step(&frame(&view, 0.05, 200.0, false));
+        }
+        assert!(hosts.step(&frame(&view, 0.05, 200.0, false)).cues.is_empty(), "another event ends the show");
+    }
+
+    #[test]
     fn the_snowfall_reads_the_weather_and_the_desert() {
         let mut hosts = ExteriorHosts::new();
         let view = WorldView { weather: "snow".into(), climate: Some(231), ..WorldView::default() };
