@@ -190,6 +190,44 @@ impl StarNights {
     }
 }
 
+// pkg-winrows-timers
+impl StarNights {
+    /// world.js timersSource `gateOmen.current().site`: the Bay gate's site of the day the clock is about at `t` (ms,
+    /// the shared clock) while its omen stands (`{ day, px, py, near, place }`), None before the scan is whole.
+    // shortcut: the Bay's lane alone (each province lane's `gates` rows wait on the theatres' scans).
+    pub fn gate_site(&self, t: f64, fell_at: Option<f64>) -> Option<serde_json::Value> {
+        let (gate, _) = self.scan.as_ref()?;
+        let g = gate_at(t, 0.0);
+        if matches!(gate_phase(Some(&g), t, fell_at), "quiet" | "gone") {
+            return None;
+        }
+        let s = find_gate_site(g.day, gate, &REGION_NAMES)?;
+        Some(serde_json::json!({ "day": g.day, "px": s.px, "py": s.py, "near": s.near, "place": s.place }))
+    }
+
+    /// starfallHost.js `timerRows()` at `t` (ms, the shared clock): each star of the night before, this night and
+    /// the next standing undecided to its deadline, and the next fall, in the player's theatre `lane` alone
+    /// (`myLane`). `decided(key)` the hub's or the ledger's word. Empty while the festival stands down.
+    // shortcut: the Bay's stars only (lane 0); a province's theatre lists none until its scan is warm here.
+    pub fn timer_rows(&mut self, t: f64, lane: f64, decided: &dyn Fn(&str) -> bool) -> Vec<serde_json::Value> {
+        use dfo_events::starfall::client::{star_timer_rows, StarSiteRef};
+        if !dfo_hosts::events::starfall::starfall_stands(t) || lane != 0.0 {
+            return Vec::new();
+        }
+        let n = star_night_at(t) as i64;
+        self.nights.retain(|&k, _| k >= n - 2);
+        let mut sites: Vec<StarSite> = Vec::new();
+        for m in [n - 1, n, n + 1] {
+            sites.extend_from_slice(self.sites_of(m));
+        }
+        let refs: Vec<StarSiteRef> = sites
+            .iter()
+            .map(|s| StarSiteRef { n: s.n, k: s.k, px: s.px, py: s.py, coven: s.coven, near: s.near.clone() })
+            .collect();
+        star_timer_rows(&refs, t, decided).iter().filter_map(|r| serde_json::to_value(r).ok()).collect()
+    }
+}
+
 /// `placeOf`'s (x, z): the site's pixel corner in the scene (`pixelTranslation`) and its spot in the pixel.
 fn star_heart(s: &StarSite, origin: (i32, i32)) -> [f64; 2] {
     let size = dfo_terrain::TERRAIN_SIZE;
