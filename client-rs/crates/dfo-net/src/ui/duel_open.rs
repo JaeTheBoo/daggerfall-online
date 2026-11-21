@@ -117,7 +117,8 @@ impl DuelBook {
                     None
                 };
                 let ok = why.is_none() && can.is_none();
-                let row = ("Accept duel".into(), "duel.accept".into(), ok, Some(why.unwrap_or_else(|| "not now".into())));
+                let row =
+                    ("Accept duel".into(), "duel.accept".into(), ok, Some(why.unwrap_or_else(|| "not now".into())));
                 (Some(row), true)
             }
             "live" => (Some(("Yield the duel".into(), "duel.yield".into(), true, None)), false),

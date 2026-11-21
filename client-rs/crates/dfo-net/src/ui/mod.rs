@@ -12,12 +12,11 @@
 
 pub mod arena_gate; // pkg-dungeon-windows
 pub mod args;
+pub mod duel_open; // pkg-panels-open
 pub mod enh;
 pub mod hosts;
 pub mod inbound_acct;
 pub mod inbound_open;
-pub mod duel_open; // pkg-panels-open
-pub mod trade_open; // pkg-panels-open
 pub mod inbound_trade; // pkg-panels-trade
 pub mod lend_trade; // pkg-panels-trade
 pub mod panes;
@@ -25,6 +24,7 @@ pub mod rids;
 pub mod screens;
 pub mod social;
 pub mod systems;
+pub mod trade_open; // pkg-panels-open
 pub mod verbs;
 pub mod win_screens;
 pub mod world;
