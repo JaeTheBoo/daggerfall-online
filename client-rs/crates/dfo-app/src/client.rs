@@ -1043,6 +1043,7 @@ impl Client {
                     // ptrades: the net's tired refusal and the haul cards, from the HUD's fatigue and the skin
                     tired: dfo_seats::fish::too_tired_for_the_water(o.swimming(), fatigue.0.into(), fatigue.1.into()),
                     cards,
+                    collider: Some(&o.collider),
                 };
                 self.gather.step(&f, &rows, &input)
             }

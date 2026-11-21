@@ -162,6 +162,11 @@ pub trait GatherRows {
     fn cc_on(&self) -> bool {
         false
     }
+    /// The eye sees `to` from `from` through the place's collider (professionsHost.js `clear`): a vein through a wall
+    /// or a patch behind a rock is no target. True where no collider stands.
+    fn clear(&self, _from: [f64; 3], _to: [f64; 3]) -> bool {
+        true
+    }
 }
 
 /// The reader that has heard nothing: the professions are shut, so no node stands and nothing is said.
@@ -182,6 +187,8 @@ pub struct BookRows<'a> {
     pub tired: bool,
     /// The haul cards can stand (`deps.haul`: an Enhanced skin, the world live under them).
     pub cards: bool,
+    /// The place's collider the clear-sight ray is cast through.
+    pub collider: Option<&'a dfo_motor::collider::Collider>,
 }
 
 impl BookRows<'_> {
@@ -224,5 +231,13 @@ impl GatherRows for BookRows<'_> {
     }
     fn cards(&self) -> bool {
         self.cards
+    }
+    fn clear(&self, from: [f64; 3], to: [f64; 3]) -> bool {
+        let Some(c) = self.collider else { return true };
+        let d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+        let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt().max(f64::MIN_POSITIVE);
+        // the node's own upright stands this short of the ray's end
+        let room = l - 0.35;
+        room <= 0.0 || c.raycast(from, d.map(|v| v / l), room, false) >= room
     }
 }

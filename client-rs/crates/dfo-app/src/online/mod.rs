@@ -126,7 +126,7 @@ pub struct OnlineWorld {
     pub driver: Driver,
     books: dfo_net::acts::ActBooks,
     motor: Option<PlayerMotor>,
-    collider: Collider,
+    pub(crate) collider: Collider,
     origin: Option<(i32, i32)>,
     /// The place is a dungeon (its own frame), not the open world.
     inside: bool,
