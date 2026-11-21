@@ -47,6 +47,14 @@ pub fn stack_count(item: &Value) -> u32 {
     item.get("stackCount").and_then(Value::as_u64).unwrap_or(1) as u32
 }
 
+/// src/ui/holdingsPages.js `stableProviderFor`'s `hasHorse`/`hasCart` over the record's pack (inventory_session's
+/// has_horse/has_cart, as pane_feed's transport rows read them).
+pub fn stable_owned(record: &Value) -> (bool, bool) {
+    let items = record.get("items").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+    let o = crate::pane_feed::transport_owned(items, false);
+    (o.horse, o.cart)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

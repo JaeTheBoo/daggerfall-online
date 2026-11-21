@@ -28,6 +28,26 @@ pub fn fill_acct(feed: &mut Feed, _world: &mut NetWorld, rows: &PaneRows) {
     feed.growth = Some(Box::new(Growth::of(e)));
     feed.bank = Some((true, ship_rows()));
     feed.item_maker = Some(Box::new(Maker::of(e)));
+    feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
+}
+
+/// src/ui/holdingsPages.js `stableProviderFor(...).stable` over the record: what the pack owns.
+// shortcut: `hcc` is read as off and `view` as none (runtime.stableView is the Horse Cart and Cargo runtime's, local,
+// not on the wire), so the page shows ownership and the mod's turn-on line; wagonKind is read as a plain wagon
+// (stableWagonName's default). Upgrade when the app hands its horse-cart runtime's view over.
+struct Stable((bool, bool));
+
+impl dfo_ui_social::holdings::HoldingsState for Stable {
+    fn stable(&self) -> dfo_ui_social::holdings::StableModel {
+        dfo_ui_social::holdings::StableModel {
+            hcc: false,
+            has_horse: self.0 .0,
+            has_cart: self.0 .1,
+            view: None,
+            wagon_name: "Your wagon".into(),
+            wagon_kind: None,
+        }
+    }
 }
 
 /// src/ui/item/itemMakerWindow.js over the record: the pack through `itemMakerFilter` (inbound_acct), the gold label.
