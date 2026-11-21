@@ -321,7 +321,8 @@ impl InteriorHosts {
             decor::Act::Music(id) => Some(windows::ask("decor", "music", &[&map, &id])),
             decor::Act::Station(word) => Some(windows::ask("decor", "station", &[&map, &word])),
             decor::Act::Chest { id, own } => {
-                Some(windows::ask("decor", "chest", &[&map, &id, if own { "own" } else { "shared" }]))
+                let key = self.room_key.map(|k| k.to_string()).unwrap_or_default();
+                Some(windows::ask("decor", "chest", &[&map, &id, if own { "own" } else { "shared" }, &key]))
             }
             decor::Act::None => return None,
         })
