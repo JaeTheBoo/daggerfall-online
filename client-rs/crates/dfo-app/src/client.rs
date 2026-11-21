@@ -763,8 +763,15 @@ impl Client {
                 })
                 .collect();
             let pool = &self.combat.gs.game.pool;
-            let fates: Vec<(u64, bool, u16, u8)> =
-                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
+            let fates: Vec<(u64, bool, u16, u8, [f64; 3])> = pool
+                .keys()
+                .into_iter()
+                .filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg, f.feet)))
+                .collect();
+            if !self.windows.corpse.installed {
+                self.windows.corpse.installed = true;
+                self.windows.corpse.install_dex_troll();
+            }
             self.windows.corpse.pool_frame(&fates, dt);
             // a spell's missile meets a body's prefab trigger (corpseMarker.js corpsePrefabStruck) and is spent on it
             let flying: Vec<([f64; 3], u8)> = self.magic.flights.missiles.iter().map(|m| (m.pos, m.element)).collect();

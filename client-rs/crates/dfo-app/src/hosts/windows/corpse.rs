@@ -188,6 +188,42 @@ pub trait CorpsePrefab {
     }
     /// Freed by another road.
     fn release(&mut self) {}
+    /// Where the body lies now (its foot), each frame.
+    fn lies(&mut self, _feet: [f64; 3]) {}
+}
+
+/// Daggerfall Enemy Expansion's troll corpse (src/systems/enemyExpansion/dexTroll.js `makeTrollCorpse`, dfo-realm
+/// `dex::troll`): no loot, a trigger of radius 1 about its centre, and online a body its runner (the game server)
+/// counts down, raises and burns. On this page it only stands the trigger and ends with the runner's word.
+// shortcut: the countdown, the rise and the burn are the runner's; this page runs no troll. The struck bundle's send to
+// the runner waits on the missile carrying its spell record (wire.js hitSpellFields).
+pub struct TrollPrefab {
+    body: dfo_realm::dex::troll::TrollCorpse,
+    feet: Option<[f64; 3]>,
+}
+
+/// The troll corpse's flat height the trigger centres on, m (the prefab's billboard: CorpseBillboardHeight).
+// shortcut: the flat's own height is the renderer's; the trigger centres a metre up until the size is carried.
+const TROLL_BODY_H: f64 = 2.0;
+
+impl CorpsePrefab for TrollPrefab {
+    fn sphere(&self) -> Option<([f64; 3], f64)> {
+        self.body.sphere(self.feet, TROLL_BODY_H)
+    }
+    fn gone(&mut self, kind: u8) -> bool {
+        // the body ends here; the host takes it away (its ash is the runner's flat, told to every copy)
+        let _ = self.body.gone(i64::from(kind));
+        false
+    }
+    fn lies(&mut self, feet: [f64; 3]) {
+        self.feet = Some(feet);
+    }
+}
+
+/// `makeTrollCorpse` as the door's maker.
+pub fn make_troll(_key: u64) -> Option<Box<dyn CorpsePrefab>> {
+    let art = dfo_realm::dex::troll::troll_corpse();
+    Some(Box::new(TrollPrefab { body: dfo_realm::dex::troll::TrollCorpse::new(art.respawn_time, None), feet: None }))
 }
 
 /// `make(f, host)`: the prefab for pool foe `key`'s body, or None.
@@ -217,9 +253,19 @@ pub struct CorpsePrefabs {
     pub window: CorpseWindow,
     /// The encounter pool's bodies as the runner last saw them.
     fates: HashMap<u64, BodyFate>,
+    /// The loaded mods' prefabs are on the door.
+    pub installed: bool,
 }
 
 impl CorpsePrefabs {
+    /// `installDexTroll`: the Enemy Expansion's troll corpse on the door, once (its tables ship with the client).
+    pub fn install_dex_troll(&mut self) {
+        let art = dfo_realm::dex::troll::troll_corpse();
+        if art.archive > 0 {
+            self.register(art.archive as i32, art.record as i32, make_troll);
+        }
+    }
+
     /// `registerCorpsePrefab(archive, record, make)`: a loaded mod's prefab for a corpse flat.
     pub fn register(&mut self, archive: i32, record: i32, make: MakePrefab) {
         self.makers.insert((archive, record), make);
@@ -305,14 +351,17 @@ impl CorpsePrefabs {
     /// stands again forgets its body's fate, one gone from the pool lets its prefab go; then each body's frame.
     /// Each pool foe is `(key, dead, mobile type, bg)`: its corpse flat is its MobileTypes row's (corpseTextureOf), and
     /// `bg` the runner's word that its body is gone (`told`).
-    pub fn pool_frame(&mut self, pool: &[(u64, bool, u16, u8)], dt: f64) {
+    pub fn pool_frame(&mut self, pool: &[(u64, bool, u16, u8, [f64; 3])], dt: f64) {
         let here: HashSet<u64> = pool.iter().map(|p| p.0).collect();
         let gone: Vec<u64> = self.fates.keys().filter(|k| !here.contains(k)).copied().collect();
         for k in gone {
             self.fates.remove(&k);
             self.release(k);
         }
-        for &(k, dead, mobile, bg) in pool {
+        for &(k, dead, mobile, bg, feet) in pool {
+            if let Some(p) = self.prefabs.get_mut(&k) {
+                p.lies(feet);
+            }
             let was = self.fates.get(&k).copied().unwrap_or_default();
             let mut f = was;
             if dead && !was.dead {
@@ -447,15 +496,28 @@ mod tests {
     }
 
     #[test]
+    fn the_troll_corpse_stands_its_trigger_where_it_lies() {
+        let mut c = CorpsePrefabs::default();
+        c.install_dex_troll();
+        let art = dfo_realm::dex::troll::troll_corpse();
+        assert!(art.archive > 0, "the prefab's table ships");
+        let lying = BodyFate { dead: true, corpse: true, ..Default::default() };
+        assert!(c.mint(7, &lying, Some((art.archive as i32, art.record as i32))));
+        c.fates.insert(7, lying);
+        c.pool_frame(&[(7, true, 0, 0, [10.0, 0.0, 0.0])], 0.016);
+        assert_eq!(c.missiles(&[([10.0, 1.5, 0.0], 0)], 0.45), vec![(0, 7)]);
+    }
+
+    #[test]
     fn the_pool_mints_a_fallen_foe_and_forgets_one_that_stands() {
         let mut c = CorpsePrefabs::default();
-        c.pool_frame(&[(1, false, 0, 0)], 0.016);
-        c.pool_frame(&[(1, true, 0, 0)], 0.016);
+        c.pool_frame(&[(1, false, 0, 0, [0.0; 3])], 0.016);
+        c.pool_frame(&[(1, true, 0, 0, [0.0; 3])], 0.016);
         assert_eq!(c.fates[&1], BodyFate { dead: true, corpse: true, ..Default::default() });
-        c.pool_frame(&[(1, true, 0, 2)], 0.016);
+        c.pool_frame(&[(1, true, 0, 2, [0.0; 3])], 0.016);
         assert_eq!(c.fates[&1].destroyed, 1, "told gone: a copy with no prefab loses the body");
         assert_eq!(c.vanished, vec![1]);
-        c.pool_frame(&[(1, false, 0, 0)], 0.016);
+        c.pool_frame(&[(1, false, 0, 0, [0.0; 3])], 0.016);
         assert_eq!(c.fates[&1], BodyFate::default());
         c.pool_frame(&[], 0.016);
         assert!(c.fates.is_empty());
