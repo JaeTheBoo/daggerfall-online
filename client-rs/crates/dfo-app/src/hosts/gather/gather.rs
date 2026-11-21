@@ -576,8 +576,9 @@ impl GatherHost {
                 if let Some((template, day)) = heard.gathered {
                     self.gathered.note("fish", template, day);
                 }
-                // shortcut: the trophy fish is not put in the pack here (the JS host adds the item to the save); the
-                // pack is the service's online, so its line waits on the service naming the trophy among the goods.
+                // shortcut: the trophy fish is not put in the save's pack (professionsHost.js trophy: createFishItem,
+                // madeGiven). The home checkpoint here carries no proofs (proofTold's `made`), so the piece would go
+                // unproved; add it once the checkpoint sends the harvest's `mw` with it.
             }
             let mut cards: Vec<Card> = if f.live && rows.cards() {
                 harvest_hauls(d, species.map(|s| s.item_name.as_str()), &note, cc)

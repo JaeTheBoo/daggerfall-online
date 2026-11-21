@@ -603,6 +603,8 @@ fn local_play() {
             in_water: true,
             eye: [feet[0], feet[1] + 1.6, feet[2]],
             fwd: [0.0, 0.0, 1.0],
+            water_at: None,
+            water_y: None,
         };
         Casts::default().node(&a, &[ft::FISHING_NET], now_ms, |_| false, super::prof::dice)
     });

@@ -982,6 +982,22 @@ impl Ground {
     }
     // pkg-worldhosts-passes end
 
+    /// fishHost.js `waterAt` (SHORE-CAST): whether scene point (x, z) is over water the feet would swim in (the drawn
+    /// water's share of its tile, feetWaterCoverage, at SWIM_COVERAGE), None off the held pixels.
+    pub fn water_at(&self, x: f64, z: f64) -> Option<bool> {
+        let k = self.pixel_at([x as f32, 0.0, z as f32]);
+        let p = self.pixels.get(&k)?;
+        let [cx, cz] = corner(k, self.town_pixel);
+        let tile = TERRAIN_SIZE / 128.0;
+        let (u, v) = ((x - f64::from(cx)) / tile, (z - f64::from(cz)) / tile);
+        if !(0.0..128.0).contains(&u) || !(0.0..128.0).contains(&v) {
+            return None;
+        }
+        let raw = p.tiles.get(v.floor() as usize * 128 + u.floor() as usize).copied();
+        let c = dfo_motor::exterior::feet_water_coverage(raw, Some([u.fract(), v.fract()]))?;
+        Some(c >= dfo_motor::exterior::SWIM_COVERAGE)
+    }
+
     /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
     pub fn deep_pixels(&self) -> Vec<crate::world::deep::DeepEntry<'_>> {
         let held = self.pixels.iter();

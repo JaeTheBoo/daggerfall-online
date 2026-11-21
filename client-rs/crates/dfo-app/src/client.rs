@@ -2969,6 +2969,8 @@ impl Client {
                     })
                     .collect();
                 nodes.extend(o.driver.bodies.nodes(mode, &foes, &o.driver.pack, wall_ms));
+                let cast = dfo_seats::fish::cast_at(eye, fwd);
+                let cast_ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| (g, cast));
                 if let Some(s) = here.and_then(|p| self.stream.gather.stood().into_iter().find(|s| (s.x, s.y) == p)) {
                     let a = crate::hosts::gather::fish::Angler {
                         pixel: (s.x, s.y),
@@ -2977,6 +2979,13 @@ impl Client {
                         in_water: o.swimming(),
                         eye,
                         fwd,
+                        // pkg-dungeon: SHORE-CAST and HIGH-CAST at the cast's point (professionsHost.js waterAt,
+                        // waterY: the ground the water lies on, or the sea's top over it)
+                        water_at: cast_ground.and_then(|(g, c)| g.water_at(c[0], c[2])),
+                        water_y: cast_ground.and_then(|(g, c)| {
+                            let h = g.height_at(c[0], c[2])?;
+                            Some(self.sea.map_or(h, |s| h.max(f64::from(s))))
+                        }),
                     };
                     let book = &o.world.prof.book;
                     let gone = |k: &str| book.taken(k, "fish");

@@ -15,8 +15,8 @@ use super::gather::{Act, Plan, Started};
 use super::haul::label;
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("fish", "src/scenes/professionsHost.js:waterAt / waterY / busy (no helm and no water read at the cast stand)"),
-    ("fish", "src/scenes/professionsHost.js:trophy (a trophy fish into the pack: the pack is the service's)"),
+    ("fish", "src/scenes/professionsHost.js:busy (HELM-NET: no helm, laid guns or boarding in the app)"),
+    ("fish", "src/scenes/professionsHost.js:trophy (a trophy fish into the save's pack: the home checkpoint carries no made proof for it)"),
 ];
 
 /// `NET_WHERE_WORDS`: where the ground refuses the cast.
@@ -90,6 +90,10 @@ pub struct Angler {
     pub in_water: bool,
     pub eye: [f64; 3],
     pub fwd: [f64; 3],
+    /// The cast's point over water the feet would swim in (`waterAt`), and the water's surface under it (`waterY`):
+    /// None off the built ground, which is not refused.
+    pub water_at: Option<bool>,
+    pub water_y: Option<f64>,
 }
 
 /// The cast's key now (`castNow`), minted anew at a new pixel, a new day, or once its haul is taken or counting
@@ -108,16 +112,16 @@ impl Casts {
         gone: impl Fn(&str) -> bool,
         mut id: impl FnMut() -> f64,
     ) -> Option<Node> {
-        // shortcut: no helm (HELM-NET's busy) and no water read at the cast's point (SHORE-CAST, HIGH-CAST) stand in
-        // the app yet, so they pass as the JS host without such reads; feed them once the sea and the ground's water do.
+        // shortcut: no helm, laid guns or boarding stand in the app (HELM-NET's busy reads false); feed it once the
+        // ship's helm does.
         let ask = CastAsk {
             dungeon: false,
             busy: false,
             has_net: pack.contains(&ft::FISHING_NET),
             in_water: a.in_water,
             acting: false,
-            water_at: None,
-            water_y: None,
+            water_at: Some(a.water_at),
+            water_y: Some(a.water_y),
             eye_pos: a.eye,
             eye_dir: a.fwd,
             pixel: Some((f64::from(a.pixel.0), f64::from(a.pixel.1))),
@@ -174,6 +178,8 @@ mod tests {
             in_water: true,
             eye: [0.0, 1.0, 0.0],
             fwd: [0.0, 0.0, 1.0],
+            water_at: None,
+            water_y: None,
         };
         let (net, day_ms) = ([ft::FISHING_NET], 20_000.0 * 86_400_000.0);
         let mut c = Casts::default();
@@ -182,6 +188,13 @@ mod tests {
         assert_eq!((n.key.as_str(), n.at, n.yields), ("haul:1200:300:20000:888888888888", [0.0, 1.0, 3.0], true));
         assert_eq!(c.node(&a, &net, day_ms, |_| false, || 0.1).unwrap().key, n.key, "the same cast");
         assert_ne!(c.node(&a, &net, day_ms, |_| true, || 0.1).unwrap().key, n.key, "taken: a new one");
+        // SHORE-CAST: a cast's point over dry ground; HIGH-CAST: one far over the water's surface
+        a.water_at = Some(false);
+        assert!(c.node(&a, &net, day_ms, |_| false, || 0.5).is_none(), "the cast over the shore");
+        (a.water_at, a.water_y) = (Some(true), Some(-20.0));
+        assert!(c.node(&a, &net, day_ms, |_| false, || 0.5).is_none(), "the cast from a cliff");
+        a.water_y = Some(0.0);
+        assert!(c.node(&a, &net, day_ms, |_| false, || 0.5).is_some(), "the cast on the water");
         a.in_water = false;
         assert!(c.node(&a, &net, day_ms, |_| false, || 0.5).is_none(), "on dry ground");
     }
