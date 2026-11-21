@@ -209,6 +209,19 @@ impl OnlineWorld {
         &self.driver.book
     }
 
+    // gsout
+    /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,
+    /// `ownArmory`): the stored session's word, each one that exists or none.
+    pub fn own_aura(&self) -> (Option<String>, Option<String>) {
+        use dfo_wire::relay::law::peers::{read_armory, read_aura};
+        let Some(s) = dfo_net::identity::stored_session(&*self.driver.shared_store()) else { return (None, None) };
+        let word = |v: serde_json::Value| v.as_str().map(str::to_owned);
+        (
+            word(read_aura(&serde_json::json!({ "au": s["aura"] }))),
+            word(read_armory(&serde_json::json!({ "ak": s["armory"] }))),
+        )
+    }
+
     /// The cast door's room frame: None in a dungeon (judged in its own frame) and before a place stands.
     pub fn cast_frame(&self) -> Option<CastFrame> {
         if self.inside {
@@ -412,6 +425,26 @@ mod tests {
         let (eye, dir) = CastFrame::Cell((1592, -424)).tell([3.0, 4.0, 5.0], [0.0, 0.0, 1.0]);
         let (cx, cz) = map_pixel_to_world_coords(1592, -424);
         assert_eq!((eye, dir), ([3.0 + cx / SCENE_MAP_RATIO, 4.0, 5.0 + cz / SCENE_MAP_RATIO], [0.0, 0.0, 1.0]));
+    }
+
+    #[test]
+    fn my_own_aura_and_kit_are_the_stored_sessions_known_words() {
+        let store = Arc::new(MemStorage::new());
+        let cfg = Config {
+            base: "https://accounts.replay.invalid".into(),
+            relay: "wss://relay.replay.invalid".into(),
+            store: store.clone(),
+            transport: Arc::new(Scripted::default()),
+            relay_socks: Box::new(Hand::default()),
+            gs_socks: Box::new(Hand::default()),
+        };
+        let w = OnlineWorld::new(Driver::new(cfg, Front::default()).unwrap());
+        assert_eq!(w.own_aura(), (None, None), "no session, no aura");
+        let kept = json!({ "secret": "s", "aura": "dagonfire", "armory": "a0b0a" });
+        store.set(SESSION_KEY, &kept.to_string());
+        assert_eq!(w.own_aura(), (Some("dagonfire".into()), Some("a0b0a".into())));
+        store.set(SESSION_KEY, &json!({ "secret": "s", "aura": "nofire", "armory": "zz" }).to_string());
+        assert_eq!(w.own_aura(), (None, None), "an unknown word is none");
     }
 
     fn recording() -> Vec<Value> {
