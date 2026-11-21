@@ -29,6 +29,9 @@ pub mod world_state;
 pub mod town_book;
 // pkg-winrows-spawnsrc
 mod trade_hold; // pkg-panels-trade
+mod escrow_open; // pkg-panels-open
+#[cfg(test)]
+mod local_trade_open; // pkg-panels-open
 pub mod wild_book;
 // pkg-winrows-lastrows
 pub mod legacy_feet;

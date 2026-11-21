@@ -47,6 +47,8 @@ play online::local_play::local_level_up
 play online::local_play::local_spell_rename
 # pkg-panels-trade: one Buy at the seeded hired trader through the character home's lease
 play online::local_play::local_vendor_buy
+# pkg-panels-open: two characters trade a piece for gold through the realm's escrow
+play online::local_trade_open::local_player_trade
 echo "local play: $OUT"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "local play failed: ${failed[*]}"

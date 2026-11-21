@@ -221,6 +221,7 @@ pub struct Driver {
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     trade_lend: dfo_net::ui::lend_trade::TradeLend, // pkg-panels-trade
+    escrow_open: super::escrow_open::EscrowRun, // pkg-panels-open
     /// The screen acts sent to the home, in order (what a run reads back).
     pub(crate) acts_sent: Vec<&'static str>,
     /// A home act a window asked (doAct): its `n`, its name and its arguments.
@@ -433,6 +434,7 @@ impl Driver {
             level_asked: None,
             acts_asked: Vec::new(),
             trade_lend: Default::default(), // pkg-panels-trade
+            escrow_open: Default::default(), // pkg-panels-open
             line_spent_ms: 0.0,
             ckd_at: 0.0,
             clock: 0.0,
@@ -567,6 +569,7 @@ impl Driver {
         for r in world.open.tick_sessions() {
             self.send_route(r, now); // pkg-panels-open
         } // pkg-panels-open
+        self.escrow_pump(world, now); // pkg-panels-open
         self.said.append(&mut world.open.take_said()); // pkg-panels-open
     }
 
@@ -742,6 +745,8 @@ impl Driver {
                     }
                 }
                 world.heard_account(&ask, &v);
+                let o = self.escrow_open.answered(&ask, &v, &mut self.entity, now); // pkg-panels-open
+                self.escrow_apply(o, world, now); // pkg-panels-open
                 for step in self.trade_lend.answered(&ask, &v, now) {
                     self.trade_step(step, world); // pkg-panels-trade
                 }
@@ -1258,6 +1263,9 @@ impl Driver {
     /// The home's socket's words (realmHome.js helloHome, createHomeSession onFrame).
     fn home_heard(&mut self, ev: SockEvent, world: &mut NetWorld, now: f64) {
         if let SockEvent::Text(_, text) = &ev {
+            if let Some(o) = self.escrow_open.heard(text, &mut self.entity, now) {
+                return self.escrow_apply(o, world, now); // pkg-panels-open
+            }
             if let Some(step) = self.trade_lend.heard(text, now) {
                 self.trade_step(step, world); // pkg-panels-trade
                 return;
@@ -1309,6 +1317,14 @@ impl Driver {
     /// what a portal, a wagon or the world's save changed in [`Driver::entity_mut`] goes to the home and on to the
     /// vault. Nothing goes with no home holding the character.
     pub fn checkpoint(&mut self, now: f64) {
+        // a trade's half holds the save: no checkpoint goes until the realm answers (realmSaves.js transact)
+        if self.escrow_open.busy() {
+            return; // pkg-panels-open
+        }
+        self.checkpoint_now(now);
+    }
+
+    fn checkpoint_now(&mut self, now: f64) {
         let (Some(h), Some(save)) = (self.home.as_mut(), self.entity.as_ref()) else { return };
         let frames = h.checkpoint(save, now);
         self.ckd_at = now;
@@ -1361,6 +1377,8 @@ impl Driver {
         if self.home.as_ref().is_some_and(|h| h.ready) && now - self.ckd_at >= REALM_IDLE_CHECKPOINT_MS {
             self.checkpoint(now);
         }
+        let o = self.escrow_open.tick(&mut self.entity, now); // pkg-panels-open
+        self.escrow_apply(o, world, now); // pkg-panels-open
         if let Some(step) = self.trade_lend.tick(now) {
             self.trade_step(step, world); // pkg-panels-trade
         }
@@ -1581,6 +1599,12 @@ impl Driver {
             None => self.said.push("Wait for the realm to answer your last change.".into()),
         }
         true
+    }
+
+    /// pkg-panels-open: whether a player trade's half holds the home's lease.
+    #[cfg(test)]
+    pub fn escrow_busy(&self) -> bool {
+        self.escrow_open.busy()
     }
 
     /// pkg-panels-trade: whether a trade act's lease is out with the home (the local play's Buy waits on it).
@@ -1963,6 +1987,39 @@ impl Driver {
     }
 
     // pkg-panels-open: begin
+    /// The player trade's escrow (online/escrow_open.rs): offered to the TradeBook while the home may lend, and its
+    /// calls run.
+    fn escrow_pump(&mut self, world: &mut NetWorld, now: f64) {
+        let ready = self.home.as_ref().is_some_and(|h| h.ready && h.lost.is_none())
+            && !self.trade_lend.busy()
+            && self.entity.is_some();
+        self.escrow_open.allow(ready);
+        let t = &mut world.open.trade;
+        if ready && t.escrow.is_none() {
+            t.escrow = Some(Box::new(self.escrow_open.escrow.clone()));
+        }
+        let id = Some(self.trade_lend.id.clone()).filter(|i| !i.is_empty());
+        let o = self.escrow_open.drain(id.as_deref(), &mut self.entity, now);
+        self.escrow_apply(o, world, now);
+    }
+
+    fn escrow_apply(&mut self, o: super::escrow_open::EscrowOut, world: &mut NetWorld, now: f64) {
+        if o.checkpoint {
+            self.checkpoint_now(now);
+        }
+        for f in o.home {
+            self.relay_socks.send(HOME_SOCK, f);
+        }
+        for a in o.asks {
+            self.send_route(UiRoute::Account(a), now);
+        }
+        if let Some(r) = o.outcome {
+            let peer = world.open.trade.session.as_ref().map(|s| s.peer.clone()).unwrap_or_default();
+            let name = world.open.name_of(&peer);
+            world.open.trade.settled(&r, &name);
+        }
+    }
+
     /// Dispatch a relay session's named send (the JS `relay.<send>(...)` calls).
     fn relay_send(&mut self, send: &str, arg: &Value, now: f64) {
         let Some(r) = self.relay.as_mut() else { return };

@@ -71,7 +71,9 @@ const ITEMS = [
 if (START === 'hall') ITEMS.push({ id: 9003, group: 'MiscItems', templateIndex: 132, stackCount: 1, currentCondition: 1, maxCondition: 1 }); // pkg-panels-open
 const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD }
   : { position: { mapPixel: START === 'hall' ? DAGGERFALL : PIXEL } }; // pkg-panels-open
-layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS, goldPieces: 1000 }); // pkg-panels-trade: gold for the Buy step
+// a piece the first account alone holds, which the player trade step hands to the second // pkg-panels-open
+const GEM = { id: 9004, group: 'Gems', templateIndex: 0, stackCount: 1, currentCondition: 1, maxCondition: 1 }; // pkg-panels-open
+layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: [...ITEMS, GEM], goldPieces: 1000 }); // pkg-panels-trade: gold for the Buy step
 // a second throwaway account whose character owes a level: its held skill sum past the start, so the home's act
 // channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
 const LEVELER = 'LocalLeveler';
