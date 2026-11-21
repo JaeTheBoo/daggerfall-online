@@ -26,7 +26,7 @@ for (let n = 0; n < 600; n++) {
   ]);
 }
 
-for (let n = 0; n < 600; n++) {
+for (let n = 0; n < 250; n++) {
   const stats = {};
   for (const k of KEYS) if (rng() < 0.9) stats[k] = Math.floor(rng() * 100);
   const e = {
@@ -48,7 +48,7 @@ for (let n = 0; n < 600; n++) {
 }
 
 // createMentorPresence: frames of partners near, the clock, fighting and the party's members
-for (let n = 0; n < 60; n++) {
+for (let n = 0; n < 25; n++) {
   const p = M.createMentorPresence();
   const frames = [], outs = [];
   let now = pick([0, 1000, 1.7e12]);

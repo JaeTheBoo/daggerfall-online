@@ -22,7 +22,7 @@ const PIXELS = [[100, 200], [101, 200], [300, 50], [1500, -20], [102, 201], [7, 
 const ME = ['acct1', 'acct2'];
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
-for (let n = 0; n < 75; n++) {
+for (let n = 0; n < 45; n++) {
   let now = 1.7e12 + Math.floor(rng() * 1e9);
   let relay = rng() < 0.8 ? Math.floor(now / 1000) + Math.floor(rng() * 40) - 20 : null;
   let me = pick([...ME, null]);

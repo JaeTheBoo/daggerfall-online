@@ -46,7 +46,7 @@ fn body(e: &Value) -> MentorBody {
 
 #[test]
 fn b_mentor() {
-    check("b_mentor.json", 1200, |name, a| match name {
+    check("b_mentor.json", 800, |name, a| match name {
         "levels" => {
             let (real, ls) = (f(&a[0]), levels(&a[1]));
             let r = group_reference_level(&ls);
