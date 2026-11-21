@@ -9,7 +9,9 @@
 
 use std::collections::HashMap;
 
+use dfo_hosts::foes::conceal::{peer_draw, Draw};
 use dfo_intent::{Mobile, MobileAnim, MobileKind};
+use dfo_render::FlatBlend;
 use dfo_ui_social::names::NamePoint;
 use serde_json::Value;
 
@@ -109,6 +111,8 @@ pub struct PeerRow {
     pub an: i64,
     /// `wb`: 1 werewolf, 2 wereboar, 0 a person.
     pub beast: u8,
+    /// `cv`: the pose's concealment bits (1 invisible, 2 blending, 4 a shade).
+    pub cv: u32,
     /// Its look, dressed with the server's kit; Null before an introduction says it.
     pub look: Value,
     /// Renown (`lv`) and guild tag (`gt`), the relay's stamps.
@@ -129,11 +133,6 @@ pub fn peer_rows<'a>(
             let s = &p.play.shown;
             let n = |k: &str| s.get(k).and_then(Value::as_f64);
             let at = [n("x")?, n("y")?, n("z")?];
-            // shortcut: a concealed pose (`cv`, INVIS-LOOK) is not drawn; the JS draws it translucent in the blended
-            // phase. Draw it veiled once the conceal mode is fed here.
-            if (n("cv").unwrap_or(0.0) as i64) & 7 != 0 {
-                return None;
-            }
             let look = dressed.iter().find(|(id, _)| *id == p.id).map_or_else(|| p.look.clone(), |(_, l)| l.clone());
             Some(PeerRow {
                 id: p.id.clone(),
@@ -143,6 +142,7 @@ pub fn peer_rows<'a>(
                 moving: n("mv").is_some_and(|m| m != 0.0),
                 an: n("an").unwrap_or(0.0) as i64,
                 beast: n("wb").map_or(0, |b| b as u8),
+                cv: n("cv").map_or(0, |c| c as u32),
                 look,
                 renown: p.lv.as_f64().filter(|v| *v >= 0.0).map(|v| v as u32),
                 guild_tag: p.gt.as_str().map(str::to_owned),
@@ -231,11 +231,22 @@ pub struct Peers {
     last_an: HashMap<String, i64>,
     /// Each sprite peer's drawn height (m) at the last rebuild, by mobile id (`entry.height`, the frame's own).
     heights: HashMap<u64, f64>,
+    /// The concealed peers' look (`combatVisualsOn`: the Enhanced skin and its combat visuals) and their shimmer's
+    /// clock (s).
+    pub veil_on: bool,
+    veil_t: f64,
 }
 
 impl Default for Peers {
     fn default() -> Self {
-        Peers { sprites_on: true, rows: Vec::new(), last_an: HashMap::new(), heights: HashMap::new() }
+        Peers {
+            sprites_on: true,
+            rows: Vec::new(),
+            last_an: HashMap::new(),
+            heights: HashMap::new(),
+            veil_on: false,
+            veil_t: 0.0,
+        }
     }
 }
 
@@ -244,6 +255,34 @@ impl Peers {
     pub fn set_rows(&mut self, rows: Vec<PeerRow>) {
         self.last_an.retain(|id, _| rows.iter().any(|r| r.id == *id));
         self.rows = rows;
+    }
+
+    /// The concealed peers' clock carried `dt` seconds, and their look switched (world.js `_veilT`, `veilOn`).
+    pub fn step_veils(&mut self, dt: f64, on: bool) {
+        self.veil_t += dt.max(0.0);
+        self.veil_on = on;
+    }
+
+    /// `peerDraw`: how a peer is drawn this frame by its `cv` (INVIS-LOOK): plain, veiled, or standing nowhere (the
+    /// classic lane, or all three bits).
+    pub fn draw(&self, r: &PeerRow) -> Draw {
+        peer_draw(r.cv, self.veil_on, self.veil_t, &r.id)
+    }
+
+    /// The veiled peers this frame: mobile id, feet and the blend their picture takes in the blended phase.
+    pub fn veils(&self) -> Vec<(u64, [f64; 3], FlatBlend)> {
+        let veil = |r: &PeerRow| match self.draw(r) {
+            Draw::Conceal(v) => Some((mobile_id(&r.id), r.feet, v.blend())),
+            _ => None,
+        };
+        self.rows.iter().filter_map(veil).collect()
+    }
+
+    /// `openPeers(peersNear(), isPartyMate)`: the peers a pick may land on (name, feet). A concealed one only when
+    /// in my party (`mates` their relay ids, `party_peers`).
+    pub fn open_peers(&self, mates: &[String]) -> Vec<(String, [f64; 3])> {
+        let open = |r: &&PeerRow| r.cv == 0 || mates.contains(&r.id);
+        self.rows.iter().filter(open).map(|r| (r.name.clone(), r.feet)).collect()
     }
 
     /// The rebuild's batches each peer sprite stands in alone (mobile id, the batch's height): the head its name
@@ -273,6 +312,9 @@ impl Peers {
     pub fn mobiles(&mut self) -> Vec<Mobile> {
         let mut out = Vec::new();
         for r in &self.rows {
+            if self.draw(r) == Draw::Hidden {
+                continue;
+            }
             let Some(mobile_type) = self.mobile_type(r) else { continue };
             let struck = self.last_an.insert(r.id.clone(), r.an).is_some_and(|was| was != r.an);
             let anim = match (struck, r.moving) {
@@ -296,7 +338,7 @@ impl Peers {
     /// The doll peers for crate::sprites's dolls: id, dressed look and feet. A beast never stands as the person
     /// (BEAST-PEER): with no sprite it draws nothing.
     pub fn doll_peers(&self) -> Vec<(String, Value, [f64; 3])> {
-        let doll = |r: &&PeerRow| r.beast == 0 && self.mobile_type(r).is_none();
+        let doll = |r: &&PeerRow| r.beast == 0 && self.mobile_type(r).is_none() && self.draw(r) != Draw::Hidden;
         self.rows.iter().filter(doll).map(|r| (r.id.clone(), r.look.clone(), r.feet)).collect()
     }
 
@@ -318,7 +360,8 @@ impl Peers {
         blocked: &dyn Fn([f64; 3]) -> bool,
     ) -> Vec<NamePoint> {
         let mut out = Vec::new();
-        for r in &self.rows {
+        // a concealed peer carries no name: a name over an invisible player is the player, found
+        for r in self.rows.iter().filter(|r| self.draw(r) == Draw::Plain) {
             let f = r.feet;
             let (dx, dz) = (f[0] - eye[0], f[2] - eye[2]);
             if dx * dx + dz * dz > NAME_RANGE * NAME_RANGE {
@@ -473,6 +516,36 @@ mod tests {
         assert!((pts[0].y - (0.5 - 2.5 / 100.0) * 600.0).abs() < 1e-9);
         assert!((pts[0].scale - 0.5).abs() < 1e-9);
         assert!(p.name_points([0.0; 3], [0.0, 0.0, 1.0], 800.0, 600.0, 1.0, &project, &|_| true).is_empty());
+    }
+
+    #[test]
+    fn a_concealed_peer_is_veiled_nameless_and_open_only_to_a_mate() {
+        let mut p = Peers::default();
+        let row = |id: &str, cv: u32| PeerRow {
+            id: id.into(),
+            name: id.into(),
+            cv,
+            look: json!({ "class": "Bard" }),
+            feet: [0.0, 0.0, 10.0],
+            ..PeerRow::default()
+        };
+        p.set_rows(vec![row("plain", 0), row("blend", 2), row("staff", 7)]);
+        // the classic lane: the concealed stand nowhere
+        assert_eq!(p.mobiles().len(), 1);
+        assert!(p.veils().is_empty());
+        p.step_veils(0.5, true);
+        let ids: Vec<u64> = p.mobiles().iter().map(|m| m.id).collect();
+        assert_eq!(ids, vec![mobile_id("plain"), mobile_id("blend")], "all three bits: nowhere still");
+        let v = p.veils();
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0].0, mobile_id("blend"));
+        assert!(matches!(v[0].2, FlatBlend::Conceal { .. }));
+        let project = |_: [f64; 3]| Some([0.5, 0.5]);
+        let names = p.name_points([0.0; 3], [0.0, 0.0, 1.0], 800.0, 600.0, 1.0, &project, &|_| false);
+        assert_eq!(names.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), vec!["plain"]);
+        let open = |m: &[String]| p.open_peers(m).into_iter().map(|o| o.0).collect::<Vec<_>>();
+        assert_eq!(open(&[]), vec!["plain"]);
+        assert_eq!(open(&["blend".into()]), vec!["plain", "blend"], "a concealed mate stays pickable");
     }
 
     #[test]

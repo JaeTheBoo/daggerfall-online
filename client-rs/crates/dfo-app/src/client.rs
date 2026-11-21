@@ -1165,7 +1165,8 @@ impl Client {
             f.maul_proofs = std::mem::take(&mut o.world.maul_proofs);
             f.relay.clone_from(&o.world.relay_v);
             // hosts3-peers: the players drawn here, which a ping's look can name (world.js pingCrowd's peers)
-            f.peers = self.peers.rows.iter().map(|p| (p.name.clone(), p.feet)).collect();
+            // hosts3-peers2: those a pick may land on (openPeers): a concealed one only when a party mate
+            f.peers = self.peers.open_peers(&o.world.social.picture.party_peers());
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
@@ -1481,6 +1482,10 @@ impl Client {
                 None => Vec::new(),
             };
             self.peers.set_rows(rows);
+            // hosts3-peers2: the concealed peers' look (combatVisualsOn) and their shimmer's clock
+            let store = &self.screens.store;
+            let on = self.skin().is_enhanced() && store.get("pref:enhancedCombatVisuals", "true") == "true";
+            self.peers.step_veils(dt, on);
         }
         // pkg-dungeon
         let bow = crate::hosts::gs::is_bow(blade.as_ref());
@@ -1843,6 +1848,15 @@ impl Client {
             // hosts3-peers2: the peer sprites' drawn heights, for their names
             let owned = drawn.owners.iter().zip(&drawn.opaque).filter_map(|(o, b)| o.map(|id| (id, b.size[1].abs())));
             self.peers.note_heights(owned.map(|(id, h)| (id, f64::from(h))));
+            // hosts3-peers2: a concealed peer's picture goes to the blended phase, veiled (INVIS-LOOK)
+            let veils = self.peers.veils();
+            let mut veiled = Vec::new();
+            for i in (0..drawn.owners.len()).rev() {
+                if let Some(v) = drawn.owners[i].and_then(|id| veils.iter().find(|v| v.0 == id)) {
+                    drawn.owners.remove(i);
+                    veiled.push(BlendedBatch { batch: drawn.opaque.remove(i), blend: v.2 });
+                }
+            }
             // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
             if let Some(a) = self.arena2.as_deref() {
                 let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
@@ -1854,13 +1868,20 @@ impl Client {
             drawn.opaque.extend(self.sprites.still(&still, &mut up));
             // pkg-worldhosts end
             // pkg-dungeon: the peers drawn from their looks as the server dresses them (remotePlayers.js's dolls)
-            drawn.opaque.extend(self.sprites.dolls(&peers, &mut up));
+            // hosts3-peers2: a veiled peer's doll (its own picture, on its feet) is drawn veiled
+            for batch in self.sprites.dolls(&peers, &mut up) {
+                let feet = |v: &&(u64, [f64; 3], FlatBlend)| batch.bases.first() == Some(&v.1.map(|c| c as f32));
+                match veils.iter().find(feet) {
+                    Some(v) => veiled.push(BlendedBatch { batch, blend: v.2 }),
+                    None => drawn.opaque.push(batch),
+                }
+            }
             // pkg-dungeon end
             upload(&mut self.renderer, gpu, up);
             // pkg-dungeon: a redrawn or departed peer's old doll let go
             self.sprites.take_dolls_gone().into_iter().for_each(|k| self.renderer.drop_texture(k));
             // pkg-dungeon end
-            self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
+            self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty() || !veiled.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
                 // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
                 let n = self.scene.billboards.len();
@@ -1877,7 +1898,8 @@ impl Client {
                 r?;
             }
             let blended = drawn.spectral.into_iter().map(|batch| BlendedBatch { batch, blend: FlatBlend::Spectral });
-            // The water stays as it is: only the ghosts move at this rate.
+            let blended = blended.chain(veiled); // hosts3-peers2
+                                                 // The water stays as it is: only the ghosts move at this rate.
             self.renderer.set_blended(gpu, &blended.collect::<Vec<_>>());
             self.sprite_dt = 0.0;
             self.mobiles_fresh = false;
