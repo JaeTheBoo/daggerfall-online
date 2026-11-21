@@ -764,6 +764,15 @@ impl RelaySession {
         rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::WILD_REF_RELAY_MIN)
     }
 
+    /// src/net/online.js `tradeOk` / `duelOk`: the welcome's relay routes trade and duel frames (wire.js
+    /// relaySupportsTrade, relaySupportsDuel). // pkg-panels-open
+    pub fn trade_ok(&self) -> bool {
+        rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::TRADE_RELAY_MIN) // pkg-panels-open
+    } // pkg-panels-open
+    pub fn duel_ok(&self) -> bool {
+        rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::DUEL_RELAY_MIN) // pkg-panels-open
+    } // pkg-panels-open
+
     pub fn retry_at(&self) -> Option<f64> {
         self.retry_at
     }

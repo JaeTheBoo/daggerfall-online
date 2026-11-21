@@ -48,7 +48,9 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     if feed.tutorials.is_none() {
         feed.tutorials = Some(tutorials_view());
     }
+    trade_near(world);
     feed.peer_menu = peer_in_front(world).map(|peer| {
+        let trade = world.open.trade.actions_for(&peer);
         // world.js peerActsFor: the social picture's actionsFor, Inspect always
         let a = world.social.picture.actions_for(&peer);
         let acts = PeerActions {
@@ -57,11 +59,10 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             why_not_friend: a.why_not_friend.map(str::to_string),
             why_not_invite: a.why_not_invite.map(str::to_string),
             can_inspect: Some(true),
-            // world.js tradeActionsFor 'incoming' -> 'Accept trade'; duelActionsFor 'incoming' / 'live'
-            // shortcut: the range and relay-version refusals are not read; upgrade when tradeSession.js is ported.
-            can_trade: Some(world.open.trade_out.is_none() || world.open.trade_in.contains_key(&peer)),
-            why_not_trade: world.open.trade_out.as_ref().map(|_| "request sent".to_string()),
-            trade_label: world.open.trade_in.contains_key(&peer).then(|| "Accept trade".to_string()),
+            // world.js tradeActionsFor (relay version, range, the manager's state); duelActionsFor
+            can_trade: Some(trade.0),
+            why_not_trade: trade.1,
+            trade_label: trade.2,
             duel_row: duel_row(world, &peer),
             can_decline_duel: world.open.duel_in.contains_key(&peer),
             ..PeerActions::default()
@@ -92,6 +93,22 @@ fn duel_row(world: &NetWorld, peer: &str) -> Option<dfo_ui_desk::social::DuelRow
     } else {
         None
     }
+}
+
+/// world.js tradeNear: each peer within TRADE_RANGE_M of my feet (tradeSession.js inTradeRange).
+// shortcut: my feet are the eye less PLAYER_EYE_M; upgrade when the view carries the body's feet.
+fn trade_near(world: &mut NetWorld) {
+    const PLAYER_EYE_M: f64 = 1.6;
+    let e = world.view().pose.eye;
+    let me = [e[0] as f64, e[1] as f64 - PLAYER_EYE_M, e[2] as f64];
+    let near = world
+        .near
+        .iter()
+        .map(|(id, f)| {
+            (id.clone(), dfo_economy::trade::in_trade_range(Some(&me), Some(f), dfo_economy::trade::TRADE_RANGE_M))
+        })
+        .collect();
+    world.open.trade.near = near;
 }
 
 /// socialPick.js pickPeerInFront: the peer the camera's ray meets first (townTalk.js rayPersonDistance), within

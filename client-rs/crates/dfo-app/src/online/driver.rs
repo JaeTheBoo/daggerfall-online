@@ -560,6 +560,14 @@ impl Driver {
         }
         self.pump_relay(world, now);
         self.pump_gs(world, now);
+        // tradeSession.js mgr.tick (and duelSession.js tick): the asks' ages, the range rule, the frames out // pkg-panels-open
+        if let Some(r) = self.relay.as_ref() {
+            world.open.relay_says(r.trade_ok(), r.duel_ok(), &r.id); // pkg-panels-open
+        } // pkg-panels-open
+        for r in world.open.tick_sessions() {
+            self.send_route(r, now); // pkg-panels-open
+        } // pkg-panels-open
+        self.said.append(&mut world.open.take_said()); // pkg-panels-open
     }
 
     /// pkg-dungeon-windows: what the arena hall's link is made with (online/arena.rs): the relay and the page's minter.
