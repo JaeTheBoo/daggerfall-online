@@ -530,6 +530,8 @@ impl Client {
         };
         let mut host_out = self.hosts.step(&hf);
         self.dungeon.served = self.doors.server_holds_foes_here();
+        // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
+        self.dungeon.served |= self.combat.gs.hosts.foes.live();
         let pool = &mut self.combat.gs.game.pool;
         pool.step(&self.world.scene.foes, &self.source.view().mobiles);
         self.dungeon.lying = pool.lying();
@@ -583,6 +585,14 @@ impl Client {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
+        // hosts3-dungeon2: the vitals pump and its held report (gsShadowHost.js pump), and a cut's pools shown
+        let gs_mode = self.combat.feed.gs.mode.unwrap_or(dfo_net::gs_hosts::Mode::Other);
+        crate::hosts::gs::vitals::pump(&mut self.combat.gs, self.clock_ms, gs_mode);
+        if crate::hosts::gs::vitals::cut(&self.combat.gs.told.events) {
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                o.world.heard_vitals(&self.combat.gs.vitals());
+            }
+        }
         // the online driver's book and room frame, for the cast door; and the pools the server's word set this frame
         // (a cast's verdict) are the shown ones, as the JS page keeps one entity
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {

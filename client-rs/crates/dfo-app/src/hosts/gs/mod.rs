@@ -16,6 +16,11 @@ pub mod blow;
 pub mod body;
 pub mod maul;
 pub mod told;
+pub mod vitals;
+// shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
+// peers' draw dresses each look with hosts.wear's kits.
+#[allow(dead_code)]
+pub mod wear;
 
 use dfo_items::locale::LocaleText;
 use dfo_net::gs_hosts::foes::FoesEvent;

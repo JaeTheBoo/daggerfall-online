@@ -12,6 +12,7 @@ pub mod abyss;
 pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
+pub mod delve_arc;
 pub mod divers;
 pub mod eg_circle;
 pub mod gate;
@@ -112,6 +113,11 @@ pub struct DungeonHosts {
     pub gate: gate::GateHost,
     /// An Elite Breach's circle.
     pub eg: eg_circle::EgCircle,
+    /// The delve arc's look round, echo and way out, while a dungeon is shown; its feed is set by the client.
+    pub arc: Option<delve_arc::DelveArc>,
+    pub arc_feed: delve_arc::ArcFeed,
+    /// The arc's last frame: the glow's marks, the compass's way out, the held map's echoes.
+    pub arc_out: delve_arc::ArcOut,
 }
 
 /// The motor's collider over the place's meshes (each at its own placement).
@@ -154,8 +160,9 @@ impl DungeonHosts {
             h.leave(renderer);
         }
         self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
-        (self.abyss, self.delve, self.identity, self.pack) = (None, None, None, None);
+        (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
         self.room = RoomLoot::default();
+        self.arc_out = Default::default();
         self.divers.clear();
         self.bodies.clear();
         let Some(place @ Place::Dungeon { .. }) = place else { return };
@@ -171,8 +178,9 @@ impl DungeonHosts {
                 bounty_pack::stand_pack(&bounty_pack::quest_spawn_spots(&d.laid, &d.markers), feet, 0.0, mobile, count);
         }
         if let Some(word) = self.abyss_word.clone() {
-            self.abyss = Some(Abyss::new(word, collider, dress_blocks(&d.laid), from));
+            self.abyss = Some(Abyss::new(word, collider_of(scene), dress_blocks(&d.laid), from));
         }
+        self.arc = Some(delve_arc::DelveArc::new(collider));
     }
 
     /// A room's word the relay told (`on`, its args): the Delve's (`onDelve`), said on the next frame.
@@ -228,6 +236,14 @@ impl DungeonHosts {
         }
         if self.delve.is_some() {
             self.led.step(Some(feet), self.served);
+        }
+        // senseFrame (look round, echo) and wayOutMark (dungeonContext.js 8613, 8149)
+        if let Some(arc) = &mut self.arc {
+            let pref = |k: &str| Some(f.store.get(k, "")).filter(|v| !v.is_empty()).map(str::to_owned);
+            let t = f.wall_ms / 1000.0;
+            self.arc_out = arc.frame(&self.arc_feed, f.eye, feet, t, f.enhanced, &pref);
+            out.says.append(&mut self.arc_out.lines);
+            self.arc_feed.played.clear();
         }
         self.last = last;
         // the realm's: sdHall, sdSteps, sdRemnant, then sdHang (dungeonContext.js 1997-2054, 10502)
