@@ -6,9 +6,6 @@
 //! [`seed_interior_treasure`] only names the markers that keep a pile and the stock's source for each); the gates
 //! answer what the client shows and sends, the lock's open state is read from the caller.
 
-// shortcut: no caller until the client reads building records, action doors and the swing; wire them then.
-#![allow(dead_code)]
-
 use dfo_audio::clips::sound::{NORMAL_DOOR_CLOSE, NORMAL_DOOR_OPEN, PLAYER_DOOR_BASH};
 use dfo_audio::cues::{Clip, Cue, Opts3d};
 use dfo_loot::piles::{treasure_hall, DARK_BROTHERHOOD_FACTION_ID, THIEVES_GUILD_FACTION_ID};
@@ -22,6 +19,8 @@ pub const DUEL_DOOR_TEXT: &str = "You cannot leave the ring while you duel.";
 pub struct Building {
     pub building_type: f64,
     pub faction_id: f64,
+    /// The building's quality (the lock's value).
+    pub quality: f64,
 }
 
 /// interiorContext.js treasureSource: the stock book's source for the pile at marker `i`.
@@ -78,23 +77,29 @@ pub fn seed_interior_treasure(
     minted
 }
 
+// shortcut: the client lays no room's action doors yet; play these from their open and bash once it does.
+#[cfg_attr(not(test), allow(dead_code))]
 /// attachInteriorDoorSounds onDoorState: a building's action door opens or shuts at its matrix's origin.
 pub fn door_state_cue(matrix: &[f64; 16], opening: bool) -> Cue {
     let clip = if opening { NORMAL_DOOR_OPEN } else { NORMAL_DOOR_CLOSE };
     play3d(clip, matrix)
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 /// attachInteriorDoorSounds onDoorBash.
 pub fn door_bash_cue(matrix: &[f64; 16]) -> Cue {
     play3d(PLAYER_DOOR_BASH, matrix)
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 fn play3d(clip: i32, m: &[f64; 16]) -> Cue {
     Cue::Play3d { clip: Clip::Index(clip as u32), pos: [m[12], m[13], m[14]], volume: 1.0, opts: Opts3d::default() }
 }
 
+// shortcut: the client stands no room's people yet (the game server's); hold each in one once it does.
 /// makeInteriorPersonHost: a room's person whose activation is live once the room is built. Before then a flip is
 /// the flag alone; after it the host is told to stand or unstand the person.
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InteriorPerson {
     pub faction_id: f64,
@@ -103,6 +108,7 @@ pub struct InteriorPerson {
 }
 
 /// What the host must do after a flip.
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Standing {
     Nothing,
@@ -110,6 +116,7 @@ pub enum Standing {
     Unstand,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl InteriorPerson {
     /// isActive: `pn.active !== false`.
     pub fn is_active(&self) -> bool {
@@ -231,15 +238,15 @@ mod tests {
     #[test]
     fn a_tavern_keeps_a_pile_per_marker_and_a_seeded_one_is_restocked() {
         let mut pool = Pool::default();
-        let tavern = Building { building_type: 15.0, faction_id: 0.0 };
+        let tavern = Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 };
         let m = [[1.0, 0.0, 2.0], [3.0, 0.0, 4.0]];
         assert_eq!(seed_interior_treasure(&m, Some(tavern), Some(6.0), &mut pool), ["treasure:0", "treasure:1"]);
         assert_eq!(pool.piles[1].2, TreasureSource { i: 1, bt: 15.0, lt: Some(6), f: None });
         assert!(seed_interior_treasure(&m, Some(tavern), Some(6.0), &mut pool).is_empty());
         assert_eq!(pool.restocked, ["treasure:0", "treasure:1"]);
-        let shop = Building { building_type: 1.0, faction_id: 0.0 };
+        let shop = Building { building_type: 1.0, faction_id: 0.0, quality: 1.0 };
         assert!(seed_interior_treasure(&m, Some(shop), None, &mut Pool::default()).is_empty());
-        let guild = Building { building_type: 1.0, faction_id: 42.0 };
+        let guild = Building { building_type: 1.0, faction_id: 42.0, quality: 1.0 };
         assert_eq!(treasure_source(0, guild, Some(-1.0)), TreasureSource { i: 0, bt: 1.0, lt: None, f: Some(42.0) });
     }
 

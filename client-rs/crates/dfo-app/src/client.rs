@@ -524,6 +524,13 @@ impl Client {
         let dungeon = matches!(v.place, Some(Place::Dungeon { .. }));
         let held = dungeon
             && crate::hosts::exterior2::window_world::window_holds_dungeon(overlay, v.hud.health.0 > 0.0, shared);
+        // pkg-worldhosts: what the street doors' gates read (the clock, the player's level and Lockpicking, online)
+        let (level, lockpick) = self.source.player().map_or((1.0, 0.0), |p| {
+            let pick = p.skills.iter().find(|k| k.name == "Lockpicking").map_or(0, |k| k.value);
+            (f64::from(p.level), f64::from(pick))
+        });
+        self.interior.world = crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared };
+        // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
