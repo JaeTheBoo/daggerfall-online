@@ -829,6 +829,7 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "dfo-actors",
  "dfo-combat",
  "dfo-economy",
@@ -859,6 +860,7 @@ dependencies = [
  "dfo-ui-social",
  "dfo-wire",
  "ed25519-dalek",
+ "flate2",
  "futures-util",
  "getrandom 0.3.4",
  "indexmap",
@@ -1570,9 +1572,11 @@ dependencies = [
 name = "dfo-ui-panes"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-intent",
  "dfo-js",
+ "dfo-realm",
  "dfo-render",
  "dfo-scene",
  "dfo-ui",

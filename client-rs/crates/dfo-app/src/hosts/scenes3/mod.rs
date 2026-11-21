@@ -68,6 +68,8 @@ pub struct Scenes3Hosts {
     pub passes: draw::Passes,
     pub sheet: draw::FlatSheet,
     pub rite: rite::RiteSceneHost,
+    pub broker: crate::hosts::broker_trade::BrokerHost, // pkg-panels-trade
+    cage: Option<(f64, f64, f64)>,                      // pkg-panels-trade
     pub serpent: serpent::SerpentHost,
     pub snow_cover: snow_cover::SnowCoverHost,
     pub caravan: caravan::CaravanHost,
@@ -132,6 +134,8 @@ impl Scenes3Hosts {
             dragon_keep: Default::default(),
             dragon_view: Default::default(),
             witches: Default::default(),
+            broker: Default::default(), // pkg-panels-trade
+            cage: None,                 // pkg-panels-trade
             monuments: Default::default(),
             aurum: Default::default(),
             town_map_id: None,
@@ -225,6 +229,8 @@ impl Scenes3Hosts {
             .and_then(Option::as_mut)
             .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
         self.rite.feed.site = site;
+        self.cage = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.cage_site(now));
+        // pkg-panels-trade
     }
 
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
@@ -330,6 +336,8 @@ impl Scenes3Hosts {
             self.rite.feed.site = self.stars.rite_site(f.wall_ms);
         }
         self.rite.frame(f, online, out);
+        let rite = &self.rite;
+        self.broker.frame(f, self.cage.filter(|_| online), &|d, x, y| rite.is_broken(d, x, y), out); // pkg-panels-trade
         self.serpent.frame(f, out);
         self.tick_snow(f);
         // outhosts: the forecast line off the weather map

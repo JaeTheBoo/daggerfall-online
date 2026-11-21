@@ -47,9 +47,15 @@ fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBo
             Some(r) => acct(ar::account_writs_decline(&json!(id), &r)),
             None => UiRoute::Refused,
         },
-        // shortcut: the fill picker lists the save's pieces that answer a commission and fulfils through the realm's
-        // piece act (writBook.js fulfil, realmPieceAct); upgrade once the save's pieces are on the client.
-        "Fill" => UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act"),
+        // writBook.js fulfil({ region, commission, provenance, wear }, piece): the piece the fill picker chose (args:
+        // commission, provenance, wear). Online it goes through the realm's piece act over the home's lease
+        // (ui/lend_trade.rs, the driver's trade_act); this route is the one without a home.
+        "Fill" => match (a.at(1), num(2)) {
+            (Some(_), Some(_)) => {
+                UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act")
+            }
+            _ => UiRoute::Refused,
+        },
         // workTab.js writForm: post({ region, material, units, pay })
         "PostWrit" => match (a.at(0), num(1), num(2)) {
             (Some(m), Some(units), Some(pay)) => match rid(format!("post|{m}|{units}|{pay}")) {
@@ -115,10 +121,40 @@ pub struct TradeInbound {
     /// The last writ act's answer (`{ ok, data, error }`), and how many were heard (workTab.js act's word).
     pub work_said: Option<Value>,
     pub work_said_n: u64,
+    /// The bounty ledger's save record (bountyHost.js getSaveData: held, paid, dropped, paidIds), kept for the session.
+    // shortcut: the JS keeps it in the save's mod data (registerModSaveData BOUNTY_VENDOR), which rides no account, hub
+    // or relay message, so a session starts with an empty ledger; upgrade when the save's mod data is on NetWorld.
+    pub bounty_save: Option<Value>,
+    /// The board's Take, Drop and Share presses (verb, bounty id) since the feed last applied them.
+    pub bounty_presses: Vec<(String, String)>,
+    /// The pack items used since the feed last read them (Intent::UseItem's ids): a bottle drunk starts its kinds'
+    /// waits (pvpPotions.js pvpPotionDrunk), read by the Spire HUD.
+    pub used: Vec<u64>,
+    /// Each potion kind's last drink, wall ms (pvpPotions.js `last`).
+    pub potion_last: Vec<(String, f64)>,
+    /// The rest's heal share, the room's word (`eheal` why `rest`): (breach, hall, share) (egClient.js pres.restP).
+    pub rest_p: Option<(String, i64, f64)>,
+    /// My feet in the hall's frame (egClient.js feetInHall: egLocalX of my slot), set by the feed each frame.
+    pub spire_feet: Option<(f64, f64)>,
+    /// I watch as a witness (my member's `wit`), set by the feed.
+    pub spire_witness: bool,
+    /// The member a witness watches, by index among the living (egClient.js witness.idx).
+    pub watch_idx: i64,
+    /// When my Spirebridge was last asked, and my last ping (wall ms; egClient.js bridgeAskedAt, pingAt).
+    pub bridge_at: f64,
+    pub ping_at: f64,
+    /// Lines the Spire's presses say, said as HUD notices by NetWorld.
+    pub said: Vec<String>,
 }
 
+/// `EG_PING_MS` (egBrain.js): a ping's cooldown.
+pub const EG_PING_MS: f64 = 3000.0;
+/// egClient.js bridgeAsk: an ask is held this long before another.
+pub const EG_BRIDGE_HOLD_MS: f64 = 1000.0;
+
 /// The writs' acts' paths (accountWrits.*), whose answer is the Work tab's word.
-pub const WRIT_ACT_PATHS: [&str; 8] = [
+pub const WRIT_ACT_PATHS: [&str; 9] = [
+    "/v1/writs/fulfil",
     "/v1/writs/post",
     "/v1/writs/supply",
     "/v1/writs/withdraw",
@@ -162,15 +198,76 @@ pub fn route(
             None => UiRoute::Refused,
         },
         "Pick" | "Search" | "Close" => UiRoute::Window,
-        // shortcut: the buy, the take-back and the put-up go through marketBook with the item mint
-        // (vendorHost.js vendorBuy/vendorTake/vendorPut); upgrade once the market's mint is on the client.
-        "Buy" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
+        // Buy and Put go through the realm act over the home's lease (ui/lend_trade.rs); without a home they stay here.
+        // shortcut: TakeBack (vendorTake, marketBook cancel + collectGood) needs the market's item mint; upgrade with it.
+        "Buy" | "Put" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
         "Waypoint" => UiRoute::Local("vendorHost.js vendorWaypointOn: the waypoint on the trader's house"),
         _ => UiRoute::Refused,
     })
 }
 
 impl TradeInbound {
+    /// The bounty board's ledger presses (bountyWindow.js take/drop/share, through bountyHost.js take/drop/share): held
+    /// here and run by the feed's bounty host against the ledger. None for another press.
+    pub fn route_bounty(&mut self, ask: &dfo_intent::UiAsk) -> Option<super::UiRoute> {
+        if ask.screen != "bounty" || !matches!(ask.verb.as_str(), "Take" | "Drop" | "Share") {
+            return None;
+        }
+        let id = ask.args.first().cloned().unwrap_or_default();
+        if id.is_empty() {
+            return Some(super::UiRoute::Refused);
+        }
+        self.bounty_presses.push((ask.verb.clone(), id));
+        Some(super::UiRoute::Local("bountyHost.js take/drop/share: the ledger on NetWorld (trade.bounty_save)"))
+    }
+
+    /// What is left of my ping's cooldown at `now` (egClient.js pingLeft).
+    pub fn ping_left(&self, now: f64) -> f64 {
+        (EG_PING_MS - (now - self.ping_at)).max(0.0)
+    }
+
+    /// The Spire HUD's ping, Spirebridge and witness presses (screen `spire` Touch, egClient.js touchAct): the ping
+    /// past its cooldown at my feet (pingSay: `ping` a witness, else `lping`), the bridge once a second (bridgeAsk:
+    /// `mast`), whom a witness watches (`prev`/`next`). None for another press.
+    pub fn route_spire(&mut self, ask: &dfo_intent::UiAsk, now: f64) -> Option<super::UiRoute> {
+        use super::UiRoute;
+        use serde_json::json;
+        if ask.screen != "spire" || ask.verb != "Touch" {
+            return None;
+        }
+        let eg = |k: &str, f: Value| UiRoute::RelaySend { send: "send_eg", arg: json!([k, f]) };
+        Some(match ask.args.first().map(String::as_str) {
+            Some("ping") => {
+                let left = self.ping_left(now);
+                if left > 0.0 {
+                    self.said.push(format!("Your ping is ready in {}s.", (left / 1000.0).ceil()));
+                    return Some(UiRoute::Refused);
+                }
+                // shortcut: a witness pings at my own feet, not the watched member's pose; upgrade with the poses' place.
+                let Some((x, z)) = self.spire_feet else { return Some(UiRoute::Refused) };
+                self.ping_at = now;
+                let r = |v: f64| (v * 100.0).round() / 100.0;
+                eg(if self.spire_witness { "ping" } else { "lping" }, json!({ "x": r(x), "z": r(z), "w": 0 }))
+            }
+            Some("bridge") => {
+                if now - self.bridge_at < EG_BRIDGE_HOLD_MS {
+                    return Some(UiRoute::Window);
+                }
+                self.bridge_at = now;
+                eg("mast", json!({}))
+            }
+            Some("prev") => {
+                self.watch_idx -= 1;
+                UiRoute::Window
+            }
+            Some("next") => {
+                self.watch_idx += 1;
+                UiRoute::Window
+            }
+            _ => return None,
+        })
+    }
+
     /// A route sent: a market read marks the tab busy. Whether it was one.
     pub fn sent(&mut self, ask: &Ask) -> bool {
         let read = ask.path == MARKET_READ_PATH;
@@ -280,6 +377,16 @@ impl TradeInbound {
             return false;
         }
         if let Some(w) = args.first().filter(|v| v.is_object()) {
+            // egClient.js onEg: `eheal` for the rest says the share it healed, kept against this breach and hall
+            let rest = w.get("k").and_then(Value::as_str) == Some("eheal")
+                && w.get("why").and_then(Value::as_str) == Some("rest");
+            if rest {
+                let e = self.eg.as_ref();
+                let b = e.and_then(|e| e.get("b")).and_then(Value::as_str).unwrap_or("").to_string();
+                let h = e.and_then(|e| e.get("h")).and_then(Value::as_i64).unwrap_or(0);
+                let p = w.get("p").and_then(Value::as_f64).filter(|p| *p != 0.0).unwrap_or(1.0);
+                self.rest_p = Some((b, h, p));
+            }
             // egLink.js foldEg whole, foldFight with it (the bodies, blows, zones, tethers): dfo-loot's port
             let s = self.eg.take().unwrap_or_else(dfo_loot::left::eg_link::eg_state_empty);
             self.eg = Some(dfo_loot::left::eg_link::fold_eg(&s, w, now));
@@ -305,6 +412,8 @@ pub struct MarketRowIn {
     /// The courier's road from the board's hub, map pixels (`row.road.road`; marketTab.js courierOf), and its seconds.
     pub road: Option<f64>,
     pub road_s: Option<f64>,
+    /// A crafted piece's record (`row.piece`), named by the client's mint (marketPieceName).
+    pub piece: Option<Value>,
 }
 
 /// The rows of a market read's answer (`data.rows`, an auction view's `data.auctions`).
@@ -335,6 +444,7 @@ fn market_row(r: &Value) -> Option<MarketRowIn> {
         next: n("next"),
         road: r.get("road").and_then(|x| x.get("road")).and_then(Value::as_f64),
         road_s: r.get("road").and_then(|x| x.get("seconds")).and_then(Value::as_f64),
+        piece: r.get("piece").filter(|p| p.is_object()).cloned(),
     })
 }
 

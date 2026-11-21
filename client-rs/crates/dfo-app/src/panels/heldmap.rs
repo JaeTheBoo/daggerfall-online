@@ -17,9 +17,12 @@ use dfo_ui_world::ink::{ink_names, paint_caret, paint_ink_static, pen, to_paper,
 use dfo_ui_world::ink::{Limits, View};
 use dfo_ui_world::inkplan::{draw_floor_strip, floor_strip_layout, paint_plan, FloorMarks};
 use dfo_ui_world::kit::upload_image;
-use dfo_ui_world::mapui::{draw_strip, font_measure, strip_layout, MapContext, MapScale, SheetSlot};
+use dfo_ui_world::mapui::{draw_strip, font_measure, strip_hit, strip_layout, MapContext, MapScale, Sheet, SheetSlot};
 use dfo_ui_world::town::sheet::{TownBlock, TownSheet};
 use dfo_ui_world::town::SheetView;
+
+#[path = "heldwp.rs"]
+mod heldwp;
 
 use super::{req, Feed, Out, PCtx, PEv, Panel, PanelId};
 
@@ -42,6 +45,8 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             ic: None, // pkg-panels-open
             amap_down: None,
             amap_laid: false,
+            wp: Default::default(),
+            drag: None,
         }) as Box<dyn Panel>
     })
 }
@@ -181,6 +186,10 @@ struct Held {
     amap_down: Option<(f64, f64)>,
     /// The dungeon sheet's view has been stood at its home view once.
     amap_laid: bool,
+    /// The world sheet's waypoints and their right-click box (heldwp.rs).
+    wp: heldwp::HeldWaypoints,
+    /// The town sheet's drag: the last pointer, window pixels.
+    drag: Option<(f64, f64)>,
 }
 
 /// The sheet's state: the world's for the world sheet, else the plain frame.
@@ -236,6 +245,73 @@ impl Panel for Held {
                 PEv::Move { x, y, .. } => {
                     let (px, py) = paper(x, y);
                     sheet.hover(&feed.world, px, py);
+                }
+                _ => {}
+            }
+        }
+        // heldMap.js `_waypointContext`: the box takes the keys and presses while it is up.
+        if self.wp.menu.is_some() {
+            let a = match ev {
+                PEv::Key { code, ch, .. } => self.wp.key(code, ch),
+                PEv::Down { x, y, .. } => self.wp.press(x, y),
+                _ => None,
+            };
+            return a.map_or(Out::None, |a| Out::Send(dfo_intent::Intent::Ui(a)));
+        }
+        if let (PanelId::HeldMap, PEv::Down { x, y, right: true, .. }) = (self.id, &ev) {
+            if let Some(pp) = win.paper_point(*x, *y) {
+                // the paper point at the paint's scale: the sheet paints at the paper's own pixels
+                let k = win.ui_scale();
+                self.wp.context(*x, *y, (pp.0 * k, pp.1 * k), win.view);
+            }
+            return Out::None;
+        }
+        // mapStrip.js `stripHit` (heldMap.js's press arm): a tab of the strip puts its sheet up, where the place has it.
+        if let PEv::Down { x, y, right: false, .. } = ev {
+            let p = win.stage().paper();
+            if win.paper_point(x, y).is_some() {
+                let slot: SheetSlot = SheetSlot::new(strip_context(self.id), None, None);
+                let layout = strip_layout(&slot, p.w.round(), Some(&font_measure(c.font)), false);
+                if let Some(tab) = strip_hit(&layout, x - p.x, y - p.y) {
+                    let to = match tab {
+                        Sheet::World => PanelId::HeldMap,
+                        Sheet::Town => PanelId::HeldTown,
+                        Sheet::Automap => PanelId::HeldDungeon,
+                    };
+                    return if to != self.id && has_state(to, c.feed) { Out::Open(to) } else { Out::None };
+                }
+            }
+        }
+        // heldMap.js: the map moves under the pen - drag to pan, wheel to zoom (`_zoomBy(exp(-dy * 0.0012))`), on the
+        // town sheet as on the world's.
+        if let (PanelId::HeldTown, Some((sheet, view))) = (self.id, self.sheet.as_mut()) {
+            let paper = win.stage().paper();
+            let (sw, sh) = sheet.size();
+            let min = (paper.w / sw).min(paper.h / sh);
+            match ev {
+                PEv::Wheel { dy, x, y } if win.paper_point(x, y).is_some() => {
+                    let (px, py) = ((x - paper.x), (y - paper.y));
+                    let (mx, my) = view.to_map(px, py);
+                    let scale = (view.scale * (-dy * 0.0012).exp()).clamp(min, dfo_ui_world::town::sheet::SCALE_MAX);
+                    *view = SheetView { ox: mx - px / scale, oy: my - py / scale, scale };
+                    return Out::None;
+                }
+                PEv::Down { x, y, right: false, .. }
+                    if win.paper_point(x, y).is_some() && win.press(x, y, s).is_none() =>
+                {
+                    self.drag = Some((x, y));
+                    return Out::None;
+                }
+                PEv::Move { x, y, .. } if self.drag.is_some() => {
+                    let (lx, ly) = self.drag.unwrap_or((x, y));
+                    view.ox -= (x - lx) / view.scale;
+                    view.oy -= (y - ly) / view.scale;
+                    self.drag = Some((x, y));
+                    return Out::None;
+                }
+                PEv::Up { .. } | PEv::Lost if self.drag.is_some() => {
+                    self.drag = None;
+                    return Out::None;
                 }
                 _ => {}
             }
@@ -310,6 +386,7 @@ impl Panel for Held {
                     paint_caret(&mut canvas, px, py, yaw, pen::PLAYER);
                 }
                 quest_marks(&mut canvas, win.view, c.feed);
+                self.wp.paint(&mut canvas, win.view);
                 if let Some(sel) = &win.selected {
                     let (sx, sy) = to_paper(win.view, sel.pixel.0 as f64 + 0.5, sel.pixel.1 as f64 + 0.5);
                     canvas.stroke_circle((sx, sy), 9.0, 1.6, pen::SELECT);
@@ -425,6 +502,16 @@ impl Panel for Held {
         }
         let slot: SheetSlot = SheetSlot::new(context, None, None);
         draw_strip(q, c.font, &strip_layout(&slot, pw as f64, Some(&font_measure(c.font)), false), at);
+        self.wp.draw(q, c);
+    }
+}
+
+/// The place each held sheet is opened from (the strip's offer).
+fn strip_context(id: PanelId) -> MapContext {
+    match id {
+        PanelId::HeldTown => MapContext::Town,
+        PanelId::HeldDungeon => MapContext::Dungeon,
+        _ => MapContext::Wilderness,
     }
 }
 

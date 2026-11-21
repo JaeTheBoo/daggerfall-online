@@ -362,6 +362,19 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        if ask.screen == "broker" && ask.verb == "Open" {
+            self.open.want_door(Some("broker")); // pkg-panels-trade: world.js openBroker
+            return UiRoute::Window; // pkg-panels-trade
+        }
+        if let Some(r) = self.trade.route_spire(ask, self.wall) {
+            for l in std::mem::take(&mut self.trade.said) {
+                self.events.push(Event::Notice(l)); // pkg-panels-trade
+            }
+            return r; // pkg-panels-trade
+        }
+        if let Some(r) = self.trade.route_bounty(ask) {
+            return r; // pkg-panels-trade
+        }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
         if let UiRoute::Account(a) = &route {
@@ -378,6 +391,18 @@ impl NetWorld {
     /// The account read's data, once answered.
     pub fn account_read(&self) -> Option<&serde_json::Value> {
         self.account_read.as_ref()
+    }
+
+    /// A trade panel's press that is a realm act (ui/lend_trade.rs): its account request, `Some(None)` when it cannot be
+    /// asked, None for another press. // pkg-panels-trade
+    pub fn trade_realm_act(&mut self, ask: &dfo_intent::UiAsk) -> Option<Option<ui::Ask>> {
+        ui::lend_trade::realm_act(ask, &mut self.books.social, self.trade.vendors.as_ref())
+        // pkg-panels-trade
+    }
+
+    /// A line the trade panels' hosts say (bountyHost.js deps.say), as a HUD notice. // pkg-panels-trade
+    pub fn trade_said(&mut self, line: String) {
+        self.events.push(Event::Notice(line)); // pkg-panels-trade
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
@@ -842,7 +867,12 @@ impl WorldSource for NetWorld {
                 Intent::Look { .. } => {}
                 Intent::Jump => self.jump = true,
                 Intent::Crouch => self.crouch = true,
-                act => self.acts.push(act.clone()),
+                act => {
+                    if let Intent::UseItem { item } = act {
+                        self.trade.used.push(*item); // pkg-panels-trade
+                    }
+                    self.acts.push(act.clone());
+                }
             }
         }
     }

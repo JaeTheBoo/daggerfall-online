@@ -57,8 +57,12 @@ impl Counter {
                 world.set_door(Some(crate::panels::PanelId::Coven.name().into()));
                 (None, false)
             }
-            // shortcut: a tavern keeper talks (worldModes.js openTavern's room window is not stood); open it once a
-            // tavern window is ported.
+            // worldModes.js openStaticNpc `route.service === 'tavern' && openTavern(pn)`: the tavern's window at its
+            // door (screens/mounted/doors.rs, src/ui/tavernWindow.js); its rooms and meals are the server's.
+            NpcRoute::Merchant { service: "tavern" } => {
+                world.set_door(Some(crate::screens::mounted::doors::TAVERN_DOOR.into()));
+                (None, false)
+            }
             NpcRoute::Merchant { .. } | NpcRoute::Talk { .. } => (None, true),
         };
         if let Some(p) = world.player_mut() {
@@ -110,6 +114,13 @@ impl Counter {
                 (p.shop, p.trade) = (None, trade(TradeKind::Repair));
             }
             Intent::Goodbye if p.talk.is_some() => p.talk = None,
+            // tavernWindow.js: Exit closes the tavern's window; Talk closes it and talks (DaggerfallTavernWindow
+            // TalkButton_OnMouseClick). Room and Food are the realm's.
+            Intent::Ui(u) if u.screen == "tavern" && u.verb == "exit" => world.set_door(None),
+            Intent::Ui(u) if u.screen == "tavern" && u.verb == "talk" => {
+                p.talk = Some(Talk { lines: greeting, options: Vec::new() });
+                world.set_door(None);
+            }
             // the basket is staged on the client's side; its price and the deal are the server's
             Intent::Trade(TradeAsk::Pick { item, remote }) if p.trade.is_some() => {
                 let t = p.trade.as_mut().unwrap();
@@ -169,6 +180,19 @@ mod tests {
         let mut w = NetWorld::new();
         w.set_player(Some(Player { items: vec![Item { id: 7, ..Item::default() }], ..Player::default() }));
         w
+    }
+
+    #[test]
+    fn a_tavern_keeper_opens_the_tavern_door_and_its_talk() {
+        let mut w = world();
+        let mut c = Counter::default();
+        c.met(&mut w, met(NpcRoute::Merchant { service: "tavern" }));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("tavern"));
+        let talk = Intent::Ui(dfo_intent::UiAsk { screen: "tavern".into(), verb: "talk".into(), args: vec![] });
+        assert!(c.answer(&mut w, &[talk]).is_empty());
+        assert!(w.player().unwrap().door.is_none() && w.player().unwrap().talk.is_some());
+        let room = Intent::Ui(dfo_intent::UiAsk { screen: "tavern".into(), verb: "room".into(), args: vec![] });
+        assert_eq!(c.answer(&mut w, &[room]).len(), 1, "the room is the server's");
     }
 
     #[test]

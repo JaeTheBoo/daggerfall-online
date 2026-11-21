@@ -5,7 +5,8 @@
 //! Also the eclipse chip (egTelegraph.js egEclipseAt/egEclipseOfBlows/egEclipseChip), the potion pip (egHud.js
 //! egPotionPip), the door's marker (egClient.js over egDoorMarker), an Athenaeum's riddles (spireOrrery.js
 //! spireOrreryOf/spireRiddleLines) and the rest and Spirebridge words (egRestLine, egBridgeLine).
-//! Not ported: egTouchButtons (no touch layer on this client), egWatchLine and the ping (a witness's hand-ins).
+//! The witness's seat (egWatchLine, egPingWait), the touch buttons (egTouchButtons) and the ping's cooldown come in the
+//! hands.
 
 use dfo_events::elite::law::{eg_count_text, EG_COUNT_START_MS, EG_LAST_WORD_MS};
 use dfo_events::elite::link::{eg_count_at, eg_living_count, eg_member_of, eg_run_of_member};
@@ -88,11 +89,32 @@ pub struct Hands {
     pub at: Option<(f64, f64, f64)>,
     pub rest_p: f64,
     pub bridge: bool,
+    /// The member a witness watches: numeral, name, health's share (egClient.js watchedOf).
+    pub watch: Option<(String, String, Option<f64>)>,
+    /// What is left of my ping's cooldown (ms).
+    pub ping: f64,
+    /// Whether the touch buttons are drawn.
+    pub touch: bool,
+}
+
+/// egSpireHud.js egWatchLine: the member a witness watches, on its stage line; '' for none.
+pub fn eg_watch_line(watch: Option<&(String, String, Option<f64>)>) -> String {
+    let Some((numeral, name, pct)) = watch.filter(|w| !w.1.is_empty()) else { return String::new() };
+    let who = format!("{numeral} {name}").trim().to_string();
+    match pct.filter(|p| p.is_finite()) {
+        Some(p) => format!("Watching {who} - health {}%.", (p + 0.5).floor()),
+        None => format!("Watching {who}."),
+    }
+}
+
+/// egSpireHud.js egPingWait.
+pub fn eg_ping_wait(s: f64) -> String {
+    format!("Your ping is ready in {s}s.")
 }
 
 impl Default for Hands {
     fn default() -> Self {
-        Hands { potions: Vec::new(), at: None, rest_p: 1.0, bridge: false }
+        Hands { potions: Vec::new(), at: None, rest_p: 1.0, bridge: false, watch: None, ping: 0.0, touch: false }
     }
 }
 
@@ -254,8 +276,26 @@ pub fn eg_spire_model_with(
     let trial = e["sg"] == "trial" && !watching;
     let (line, sub) = stage_lines(e, spec.as_ref(), now);
     let stage = if watching {
-        // shortcut: egWatchLine and the ping's wait are the client's hand-ins; the fallen's own line stands
-        "You have fallen. Forsaking leaves for good.".to_string()
+        // egSpireHudModel witLine: whom I watch, my ping's wait, and the call back or the fallen's line
+        let h_circle = dfo_events::elite::law::eg_circle_of_hall(h);
+        let back = if mine.as_ref().is_some_and(|m| truthy(&m["recall"])) {
+            let mm = e["mm"].as_array().and_then(|l| l.iter().find(|q| q[0].as_str().is_some() && q[0].as_str() == me));
+            match mm {
+                Some(q) => format!(
+                    "Your Memento lies in Hall {}. You will be called back at Redoubt {h_circle}.",
+                    q[1].as_f64().unwrap_or(0.0)
+                ),
+                None => format!("You will be called back at Redoubt {h_circle}."),
+            }
+        } else {
+            "The Spire will not take you back. Forsaking leaves for good.".to_string()
+        };
+        let ping = if hands.ping > 0.0 { eg_ping_wait((hands.ping / 1000.0).ceil()) } else { String::new() };
+        [eg_watch_line(hands.watch.as_ref()), ping, back]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ")
     } else {
         let rest = if e["sg"] == "rest" { eg_rest_line(e, run.as_ref(), hands.rest_p) } else { String::new() };
         [line, sub, rest, eg_next_circle_text(e), eg_bridge_line(e, now, hands.bridge)]
@@ -331,7 +371,16 @@ pub fn eg_spire_model_with(
             }
             _ => None,
         },
-        touch: Vec::new(),
+        touch: if hands.touch {
+            dfo_ui_world::elitegates::eg_touch_buttons(
+                watching,
+                e["sg"] == "rest",
+                hands.bridge && !watching,
+                hands.ping,
+            )
+        } else {
+            Vec::new()
+        },
     })
 }
 

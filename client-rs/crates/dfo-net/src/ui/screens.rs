@@ -5,19 +5,21 @@
 //! None of these windows talks to the wire itself in the JS: each hands its press to its host's hooks, which change the
 //! character on this client (the realm's checkpoint carries the save, src/systems/realmSaves.js) or ask the realm home
 //! an act (src/systems/realmActs.js doAct, src/systems/serviceAsk.js askService, src/systems/spell/bookActs.js
-//! bookAct: a `{ t: 'do', k, a }` frame on the home's link, src/systems/realmHome.js act). The home's link is not
-//! ported, so the acts route to [`UiRoute::Unported`], naming the act; the server's rule (actKinds.js) stays the judge.
+//! bookAct: a `{ t: 'do', k, a }` frame on the home's link, src/systems/realmHome.js act). The acts are asked by the
+//! online driver through the home's session (realm_session.rs); the server's rule (actKinds.js) stays the judge.
 
 use super::args::Args;
 use super::UiRoute;
 
 /// The route for `screen`'s `verb`, or None when `screen` is not one of these.
 pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
-    use UiRoute::{Local, Unported, Window};
+    use UiRoute::{Local, Window};
     let num = |i: usize| a.at(i).is_some_and(|v| v.parse::<i64>().is_ok());
     let r = match (screen, verb) {
         // src/ui/tavernWindow.js: online the room is the realm's act (serviceAsk.js rentThroughHome: `rentRoom`)
-        ("tavern", "room") => Unported("tavernWindow.js room: serviceAsk.js rentThroughHome, the realm act rentRoom"),
+        ("tavern", "room") => {
+            Local("tavernWindow.js room: the realm act rentRoom through the home (online/driver.rs screen_act)")
+        }
         // a meal is the menu's pick, its gold placed on the character (tavern.js eatOrDrink, the checkpoint carries it)
         ("tavern", "food") => Local("tavernWindow.js food: tavern.js eatOrDrink on this client"),
         ("tavern", "talk") => Local("worldModes.js openTavern onTalk: the innkeeper's talk"),
@@ -59,9 +61,11 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
 
         // src/ui/spellbookWindow.js: a sale and a new name are realm acts (bookActs.js bookAct); the order and a
         // deletion are the book's own on this client
-        ("spellbook", "buy") if num(0) => Unported("spellbookWindow.js buy: bookAct spellBuy through the realm home"),
+        ("spellbook", "buy") if num(0) => {
+            Local("spellbookWindow.js buy: the realm act spellBuy through the home (online/driver.rs screen_act)")
+        }
         ("spellbook", "rename") if num(0) => {
-            Unported("spellbookWindow.js rename: bookAct spellEdit through the realm home")
+            Local("spellbookWindow.js rename: the realm act spellEdit through the home (online/driver.rs screen_act)")
         }
         ("spellbook", "delete") if num(0) => Local("spellbookWindow.js: the spell deleted from the book"),
         ("spellbook", "swap") if num(0) && num(1) => Local("spellbookWindow.js: the spells' order swapped"),
@@ -93,8 +97,8 @@ mod tests {
 
     #[test]
     fn the_realm_acts_are_named_unported_and_the_rest_stay_here() {
-        assert!(matches!(go("tavern", "room", &[]), Some(UiRoute::Unported(_))));
-        assert!(matches!(go("spellbook", "buy", &["3"]), Some(UiRoute::Unported(_))));
+        assert!(matches!(go("tavern", "room", &[]), Some(UiRoute::Local(_))));
+        assert!(matches!(go("spellbook", "buy", &["3"]), Some(UiRoute::Local(_))));
         assert!(matches!(go("journal", "move", &["1", "2"]), Some(UiRoute::Local(_))));
         assert_eq!(go("tavern", "exit", &[]), Some(UiRoute::Window));
         assert_eq!(go("journal", "move", &["x"]), None, "arguments that do not read are not this window's");

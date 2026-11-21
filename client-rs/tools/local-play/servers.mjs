@@ -71,7 +71,7 @@ layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, .
 // channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
 const LEVELER = 'LocalLeveler';
 const lv = await svc.seated(LEVELER);
-layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400 });
+layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400, spells: SPELLS });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;

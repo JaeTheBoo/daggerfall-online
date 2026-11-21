@@ -34,6 +34,8 @@ pub struct WorkFeed {
     pub held: Vec<(String, i64)>,
     pub region_names: Vec<String>,
     pub now_s: f64,
+    /// The pack's pieces (the entity's `items`), for a commission's fill picker.
+    pub pack: Vec<Value>,
 }
 
 /// The offline sample: one guild writ, one contract, one commission naming me.
@@ -52,6 +54,7 @@ pub fn sample() -> WorkFeed {
         held: vec![("ore:iron".into(), 12)],
         region_names: vec![],
         now_s: 0.0,
+        pack: vec![json!({"name": "Fine Longsword", "recipe": "longsword", "quality": 2, "provenance": "p1"})],
     }
 }
 
@@ -87,6 +90,54 @@ enum Act {
     Quality,
     Post,
     Retry,
+    /// A piece picked to fill the commission: (commission, provenance, wear).
+    FillWith(String, String, i64),
+}
+
+/// src/scenes/marketPiecesHost.js commissionPieces: the pack's pieces that answer commission `c` (writLaw.js
+/// commissionFilledBy over the piece's recipe and quality, worn whole), in the poster's named order (`eligible`), else
+/// the least quality first: (name, provenance, quality, wear).
+// shortcut: smithItems.js pieceOfRecipe falls back to the minted shape (group, template, material) for a piece that
+// keeps no `recipe`; only the piece's own `recipe` is read. Equipped, locked or bound pieces are not told apart (the
+// JS's `blocked` line). Upgrade with the smith mint on the client.
+pub fn fill_pieces(pack: &[Value], c: &Value) -> Vec<(String, String, Option<i64>, i64)> {
+    let named: Option<Vec<&str>> = c
+        .get("eligible")
+        .and_then(Value::as_array)
+        .map(|l| l.iter().filter_map(|e| e.get("provenance").and_then(Value::as_str)).collect());
+    let wear = |it: &Value| {
+        // marketLaw.js wearOf: per mille of the piece's condition, whole (WEAR_WHOLE) with no condition
+        let max = it.get("maxCondition").and_then(Value::as_f64).unwrap_or(0.0);
+        if max <= 0.0 {
+            return 1000;
+        }
+        let cur = it.get("currentCondition").and_then(Value::as_f64).unwrap_or(0.0).max(0.0);
+        ((cur / max).min(1.0) * 1000.0).floor() as i64
+    };
+    let mut out: Vec<(String, String, Option<i64>, i64)> = pack
+        .iter()
+        .filter_map(|it| {
+            let prov = it.get("provenance").and_then(Value::as_str)?;
+            if named.as_ref().is_some_and(|n| !n.contains(&prov)) {
+                return None;
+            }
+            let piece = json!({ "recipe": it.get("recipe"), "quality": it.get("quality") });
+            let w = wear(it);
+            (dfo_rulesk::commission::commission_filled_by(c, Some(&piece)) && w == 1000).then(|| {
+                let name = super::trade_rules::names::piece_name(it);
+                (name, prov.to_string(), it.get("quality").and_then(Value::as_i64), w)
+            })
+        })
+        .collect();
+    match &named {
+        Some(n) => out.sort_by_key(|p| n.iter().position(|x| *x == p.1)),
+        None => out.sort_by_key(|p| p.2.unwrap_or(0)),
+    }
+    out
+}
+
+fn commission_of<'a>(fd: &'a WorkFeed, id: &str) -> Option<&'a Value> {
+    fd.data.as_ref()?.get("commissions")?.as_array()?.iter().find(|x| x.get("id").and_then(Value::as_str) == Some(id))
 }
 
 /// workTab.js fresh(): the forms' drafts.
@@ -132,6 +183,8 @@ struct Work {
     said_seen: u64,
     word: Option<String>,
     editing: Option<Field>,
+    /// The fill picker open on a commission (workTab.js fillNodes' select).
+    picking: Option<String>,
 }
 
 fn int_of(text: &str, lo: i64, hi: i64, was: i64) -> i64 {
@@ -149,8 +202,7 @@ impl Work {
         let count = |m: &str, n: f64| super::trade_rules::names::material_count_name(m, n);
         let region = |r: f64| fd.region_names.get(r as usize).cloned().unwrap_or_else(|| "a region".into());
         let recipe = |r: &str| super::trade_rules::names::recipe_name(r);
-        // shortcut: the save's pieces that answer a commission are not on the client: the fill picker shows none.
-        let pieces = |_c: &Value| 0;
+        let pieces = |c: &Value| fill_pieces(&fd.pack, c).len();
         let side = WorkSide {
             held: &held,
             count_name: &count,
@@ -246,9 +298,10 @@ impl Work {
             rows.push(r);
             acts.push(a);
         };
-        match self.form {
-            Some(f) => self.form_rows(f, &mut push),
-            None => self.cards_rows(fd, now_ms, &mut push),
+        match (&self.picking, self.form) {
+            (Some(id), _) => Self::picker_rows(fd, id, &mut push),
+            (None, Some(f)) => self.form_rows(f, &mut push),
+            (None, None) => self.cards_rows(fd, now_ms, &mut push),
         }
         if fd.data.is_none() && self.asked {
             push(
@@ -258,6 +311,36 @@ impl Work {
         }
         let foot = self.word.clone().unwrap_or_default();
         (PageView { title: "Guild work".into(), tabs: vec![], tab: 0, rows, foot }, acts)
+    }
+
+    /// workTab.js fillNodes: the pieces that answer it, each `name (quality)`, picked to Fill; or why none.
+    fn picker_rows(fd: &WorkFeed, id: &str, push: &mut impl FnMut(Row, Act)) {
+        let c = commission_of(fd, id).cloned().unwrap_or(Value::Null);
+        let poster = c.get("poster").and_then(Value::as_str);
+        push(
+            Row::title(match poster {
+                Some(p) => {
+                    format!("The piece to fill {p}{} commission with", if p.ends_with('s') { "'" } else { "'s" })
+                }
+                None => "The piece to fill its poster's commission with".into(),
+            }),
+            Act::None,
+        );
+        let list = fill_pieces(&fd.pack, &c);
+        if list.is_empty() {
+            push(Row::note("You carry no unworn piece you made for it."), Act::None);
+        }
+        for (name, prov, q, wear) in list {
+            let label = match q.and_then(|q| QUALITIES.get(q as usize)) {
+                Some(qn) => format!("{name} ({qn})"),
+                None => name,
+            };
+            push(
+                Row::plain(label, vec![Cell::Button { label: "Fill".into(), enabled: true }]),
+                Act::FillWith(id.to_string(), prov, wear),
+            );
+        }
+        push(Row::plain(String::new(), vec![Cell::Button { label: "Back".into(), enabled: true }]), Act::Back);
     }
 
     fn material_of(fd: &WorkFeed, writ: &str) -> String {
@@ -283,7 +366,10 @@ impl Work {
             WorkPress::Withdraw { id } => send("Withdraw", vec![id]),
             WorkPress::WithdrawContract { id } => send("WithdrawContract", vec![id]),
             WorkPress::Cancel { id } => send("Cancel", vec![id]),
-            WorkPress::Fill { id } => send("Fill", vec![id]),
+            WorkPress::Fill { id } => {
+                (self.picking, self.page) = (Some(id), Page::default());
+                Out::None
+            }
             // workTab.js declineButton: the first press arms it, the second (within WORK_ARM_MS) sends it
             WorkPress::Decline { id, armed } => {
                 if armed {
@@ -359,8 +445,8 @@ impl Panel for Work {
         let (v, acts) = self.view(&fd, now_ms);
         let back = || if c.feed.notice.is_some() { Out::Open(PanelId::Notice) } else { Out::Close };
         let hit = match ev {
-            PEv::Key { code: "Escape", .. } if self.form.is_some() => {
-                self.form = None;
+            PEv::Key { code: "Escape", .. } if self.form.is_some() || self.picking.is_some() => {
+                (self.form, self.picking) = (None, None);
                 return Out::None;
             }
             PEv::Key { code: "Escape", .. } => return back(),
@@ -384,7 +470,7 @@ impl Panel for Work {
                 Out::None
             }
             Act::Back => {
-                (self.form, self.page) = (None, Page::default());
+                (self.form, self.picking, self.page) = (None, None, Page::default());
                 Out::None
             }
             Act::Press(p) => self.press(p, &fd, now_ms),
@@ -410,6 +496,11 @@ impl Panel for Work {
             }
             Act::Post => self.post(),
             Act::Retry => self.read(),
+            // writBook.js fulfil({ region, commission, provenance, wear }, piece)
+            Act::FillWith(id, prov, wear) => {
+                self.picking = None;
+                Out::Send(ask(PanelId::GuildWork, "Fill", vec![id, prov, wear.to_string()]))
+            }
             Act::None => Out::None,
         }
     }

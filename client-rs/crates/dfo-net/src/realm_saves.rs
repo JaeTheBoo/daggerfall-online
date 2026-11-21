@@ -24,6 +24,57 @@ pub const REALM_IDLE_CHECKPOINT_MS: f64 = 10.0 * 60.0 * 1000.0;
 pub const REALM_UNSENT_PREFIX: &str = "dagger.realm.unsent.";
 pub const REALM_LOCKED_PREFIX: &str = "dagger.realm.locked.";
 const LOCKED_SAID_MAX: usize = 256;
+pub const REALM_UNSENT_PACK_OVER: usize = 512 * 1024;
+pub const REALM_UNSENT_PACKED: &str = "gzip64:";
+pub const REALM_STRANDED_PREFIX: &str = "dagger.realm.stranded.";
+const DIE_PATH: &str = "/v1/realm/die";
+
+/// `packUnsent`: `gzip64:` and the text's gzip in base64.
+// The gzip's bytes are flate2's, not CompressionStream's; `unpackUnsent` on either side reads both.
+pub fn pack_unsent(text: &str) -> Option<String> {
+    use base64::Engine;
+    use std::io::Write;
+    let mut z = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    z.write_all(text.as_bytes()).ok()?;
+    let bytes = z.finish().ok()?;
+    Some(format!("{REALM_UNSENT_PACKED}{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
+}
+
+/// `unpackUnsent`: a packed copy opened to its text, or None.
+pub fn unpack_unsent(kept: &str) -> Option<String> {
+    use base64::Engine;
+    use std::io::Read;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(kept.strip_prefix(REALM_UNSENT_PACKED)?).ok()?;
+    let mut out = String::new();
+    flate2::read::GzDecoder::new(&bytes[..]).read_to_string(&mut out).ok()?;
+    Some(out)
+}
+
+/// `die`'s `why`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DieWhy {
+    Fell,
+    Retired,
+}
+
+/// `realmDie`'s body: `{id, lease, why}` retired, `{id, lease, hold: true}` held, else `{id, lease}`.
+pub fn realm_die_body(id: &str, lease: &str, why: DieWhy, hold: bool) -> String {
+    match (why, hold) {
+        (DieWhy::Retired, _) => json!({ "id": id, "lease": lease, "why": "retired" }),
+        (_, true) => json!({ "id": id, "lease": lease, "hold": true }),
+        _ => json!({ "id": id, "lease": lease }),
+    }
+    .to_string()
+}
+
+/// [`RealmSession::die`]'s first half.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Die {
+    /// Answered at once (`true`: stamped already).
+    Done(bool),
+    /// Send this; `closing`: a held fall's window closing.
+    Send { path: String, body: String, closing: bool },
+}
 
 /// encodeURIComponent.
 fn encode_uri_component(s: &str) -> String {
@@ -193,28 +244,57 @@ impl Device {
     fn owner_key(&self) -> String {
         format!("{REALM_UNSENT_PREFIX}{}.lease", self.id)
     }
-    /// `keepUnsent`.
-    // shortcut: a save past REALM_UNSENT_PACK_OVER is kept as it stands, never packed (`packUnsent`), and the
-    // stranded copy is not yielded (`setYieldingStranded`); upgrade when the client keeps saves that large.
+    /// `setYieldingStranded`: the copy written, making room by dropping this character's set-aside copy first.
+    // shortcut: the JS then drops every other character's set-aside copy (`strandedIds`); identity::Storage cannot
+    // list its keys, so only this character's goes. Upgrade when Storage enumerates.
+    fn set_yielding_stranded(&self, st: &Arc<dyn Storage>, text: &str) -> bool {
+        if st.set(&self.text_key(), text) {
+            return true;
+        }
+        let (sk, sak) =
+            (format!("{REALM_STRANDED_PREFIX}{}", self.id), format!("{REALM_STRANDED_PREFIX}{}.at", self.id));
+        let dropped = st.get(&sak).zip(st.get(&sk));
+        st.remove(&sak);
+        st.remove(&sk);
+        if st.set(&self.text_key(), text) {
+            return true;
+        }
+        if let Some((at, held)) = dropped {
+            st.set(&sk, &held);
+            st.set(&sak, &at);
+        }
+        false
+    }
+
+    /// `keepUnsent`: answers whether the copy was written.
     #[allow(clippy::too_many_arguments)]
-    fn keep(&self, seq: i64, text: &str, lease: &str, missed: bool, player: Option<&str>, base: Option<&str>, at: f64) {
-        let Some(st) = &self.storage else { return };
+    fn keep(
+        &self,
+        seq: i64,
+        text: &str,
+        lease: &str,
+        missed: bool,
+        player: Option<&str>,
+        base: Option<&str>,
+        at: f64,
+    ) -> bool {
+        let Some(st) = &self.storage else { return false };
         if seq < 1 || text.is_empty() {
-            return;
+            return false;
         }
         if st.get(&self.owner_key()).is_some_and(|o| !lease.is_empty() && o != lease) {
-            return;
+            return false;
         }
         let prev = st.get(&self.at_key());
         st.remove(&self.at_key());
-        if !st.set(&self.text_key(), text) {
+        if !self.set_yielding_stranded(st, text) {
             match prev {
                 Some(p) => {
                     st.set(&self.at_key(), &p);
                 }
                 None => self.forget(),
             }
-            return;
+            return false;
         }
         let mut rec = Map::new();
         rec.insert("seq".into(), seq.into());
@@ -233,7 +313,9 @@ impl Device {
         }
         if !st.set(&self.at_key(), &Value::Object(rec).to_string()) {
             self.forget();
+            return false;
         }
+        true
     }
     /// `forgetUnsent`.
     fn forget(&self) {
@@ -331,6 +413,8 @@ pub struct RealmSession {
     trade_held_why: Option<Value>,
     locked_keys: Vec<String>,
     next_ticket: u64,
+    hidden: bool,
+    rez_held: bool,
     /// The drain ended on a failure: the save waiting goes with the next checkpoint, not before.
     parked: bool,
 }
@@ -377,6 +461,8 @@ impl RealmSession {
             locked_keys,
             next_ticket: 1,
             parked: false,
+            hidden: false,
+            rez_held: false,
         }
     }
 
@@ -418,19 +504,30 @@ impl RealmSession {
         self.missed_since.get_or_insert(now);
     }
 
-    /// `keepNow`.
     fn keep_now(&mut self, now: f64) {
+        self.keep_now_as(now, false);
+    }
+
+    /// `keepNow(going)`: a save past REALM_UNSENT_PACK_OVER (UTF-16 units, as `text.length`) is packed
+    /// (`packUnsent`) unless the page is going or hidden and the device takes it as it stands.
+    // CLIENT-DECIDES nothing: the JS packs off the turn and drops a packing the copy moved past (`copyGen`); here the
+    // packing is synchronous, so no generation is needed.
+    fn keep_now_as(&mut self, now: f64, going: bool) {
         self.unkept_due = None;
         let Some(text) = self.unkept.take() else { return };
-        self.device.keep(
-            self.current,
-            &text,
-            &self.lease,
-            self.missed,
-            self.player.as_deref(),
-            self.base.as_deref(),
-            now,
-        );
+        let (seq, lease, missed) = (self.current, self.lease.clone(), self.missed);
+        let (player, base) = (self.player.clone(), self.base.clone());
+        let keep = |t: &str| self.device.keep(seq, t, &lease, missed, player.as_deref(), base.as_deref(), now);
+        if text.encode_utf16().count() <= REALM_UNSENT_PACK_OVER {
+            keep(&text);
+            return;
+        }
+        if (going || self.hidden) && keep(&text) {
+            return;
+        }
+        if let Some(packed) = pack_unsent(&text) {
+            keep(&packed);
+        }
     }
 
     /// `dropCopy`.
@@ -466,9 +563,12 @@ impl RealmSession {
         }
     }
 
-    /// `watchHidden`: the page was put away.
-    pub fn page_hidden(&mut self, now: f64) {
-        self.keep_now(now);
+    /// `watchHidden`: the page was put away (`hidden` true) or came back.
+    pub fn page_hidden(&mut self, hidden: bool, now: f64) {
+        self.hidden = hidden;
+        if hidden {
+            self.keep_now(now);
+        }
     }
 
     /// `checkpoint(text, summary)`. `idle`: the periodic checkpoint (`session.idle`), which a save saying nothing new
@@ -492,6 +592,7 @@ impl RealmSession {
             self.saved_at = now;
             return Ticket::Now(Outcome::Saved { seq: self.current, idle: true });
         }
+        self.hidden = hidden;
         self.unkept = Some(text.into());
         self.latest = Some(text.into());
         if hidden {
@@ -611,7 +712,7 @@ impl RealmSession {
                         self.device.mark_missed();
                     }
                 }
-                self.keep_now(now);
+                self.keep_now_as(now, r.error == "home");
             } else {
                 self.drop_copy();
             }
@@ -692,11 +793,90 @@ impl RealmSession {
         out
     }
 
-    /// `die`'s landing (the tombstone the realm took): the session is the dead's, the device's copy dropped.
-    pub fn died(&mut self) {
+    /// `die(why, { keepalive, hold })`'s first half: the request to send (`POST /v1/realm/die`, `realmDie`'s body),
+    /// or the answer at once. A keepalive die (the page going) ends the session here; send its request and do not
+    /// wait. Otherwise wait for any put out, send it, and hand its answer to [`Self::die_answered`].
+    pub fn die(&mut self, why: DieWhy, keepalive: bool, hold: bool) -> Die {
+        if self.lost.as_deref().is_some_and(|l| l != "dead") {
+            return Die::Done(false);
+        }
+        let dead = self.lost.as_deref() == Some("dead");
+        if dead && !(self.rez_held && !hold) {
+            return Die::Done(true);
+        }
+        let closing = dead;
+        if keepalive {
+            self.lost = Some("dead".into());
+            self.rez_held = false;
+            self.pending = None;
+            self.device.drop_all();
+            return Die::Send {
+                path: DIE_PATH.into(),
+                body: realm_die_body(&self.id, &self.lease, why, false),
+                closing,
+            };
+        }
+        Die::Send { path: DIE_PATH.into(), body: realm_die_body(&self.id, &self.lease, why, hold && !closing), closing }
+    }
+
+    /// `die`'s second half: whether the realm took the tombstone.
+    pub fn die_answered(&mut self, ok: bool, why: DieWhy, hold: bool, closing: bool) -> bool {
+        if !ok {
+            return false;
+        }
         self.lost = Some("dead".into());
+        self.rez_held = hold && !closing && why == DieWhy::Fell;
         self.pending = None;
         self.device.drop_all();
+        true
+    }
+
+    /// `raise(diedAt)`: the request (`POST /v1/realm/raise {"id","lease","diedAt"}`), or the session's refusal.
+    pub fn raise(&self, died_at: f64) -> Result<(String, String), String> {
+        if let Some(l) = self.lost.as_deref().filter(|l| *l != "dead") {
+            return Err(l.into());
+        }
+        Ok(("/v1/realm/raise".into(), json!({ "id": self.id, "lease": self.lease, "diedAt": died_at }).to_string()))
+    }
+
+    /// `raise`'s answer: `Ok(held)` or the error.
+    pub fn raised(&mut self, r: &Answer) -> Result<bool, String> {
+        if !r.ok {
+            return Err(r.error.clone());
+        }
+        if self.lost.as_deref() == Some("dead") {
+            self.lost = None;
+            self.rez_held = false;
+        }
+        Ok(r.data.as_ref().and_then(|d| d.get("held")) == Some(&Value::Bool(true)))
+    }
+
+    /// `wed(sid, partner, partnerChar, { withdraw })`: the request (`realmWedHalf`'s body), or the session's refusal.
+    pub fn wed(
+        &self,
+        sid: &str,
+        partner: &str,
+        partner_char: &str,
+        withdraw: bool,
+    ) -> Result<(String, String), String> {
+        if let Some(l) = &self.lost {
+            return Err(l.clone());
+        }
+        let mut b =
+            json!({ "id": self.id, "lease": self.lease, "sid": sid, "partner": partner, "partnerChar": partner_char });
+        if withdraw {
+            b["withdraw"] = true.into();
+        }
+        Ok(("/v1/realm/wed".into(), b.to_string()))
+    }
+
+    /// `wed`'s answer: `Ok((wed, union))` or the error.
+    pub fn wedded(r: &Answer) -> Result<(bool, Value), String> {
+        if !r.ok {
+            return Err(r.error.clone());
+        }
+        let d = r.data.clone().unwrap_or(Value::Null);
+        Ok((d.get("wed") == Some(&Value::Bool(true)), d.get("union").cloned().unwrap_or(Value::Null)))
     }
 
     /// `leave`: once nothing is out or waiting, the copy kept and the lease given up. Answers the leave's body
@@ -705,7 +885,7 @@ impl RealmSession {
         if self.lost.is_some() {
             return None;
         }
-        self.keep_now(now);
+        self.keep_now_as(now, true);
         self.lost = Some("left".into());
         Some(("/v1/realm/leave".into(), json!({ "id": self.id, "lease": self.lease }).to_string()))
     }
@@ -809,6 +989,34 @@ mod tests {
         assert_eq!(s.next_put().unwrap().headers[2].1, "6");
         s.answered(Answer::landed(json!({"seq": 6})), 4.0);
         assert_eq!(s.seq(), 6);
+    }
+
+    #[test]
+    fn a_large_save_is_packed_and_opens() {
+        let st: Arc<dyn Storage> = Arc::new(Mem::default());
+        let mut s = session(Some(st.clone()));
+        let big = format!("{{\"pad\":\"{}\"}}", "a".repeat(REALM_UNSENT_PACK_OVER));
+        s.checkpoint(&big, None, false, false, 0.0);
+        s.tick(REALM_UNSENT_GRACE_MS);
+        let kept = st.get("dagger.realm.unsent.r0123").unwrap();
+        assert!(kept.starts_with(REALM_UNSENT_PACKED));
+        assert_eq!(unpack_unsent(&kept).as_deref(), Some(big.as_str()));
+    }
+
+    #[test]
+    fn die_holds_and_raise_takes_it_back() {
+        let mut s = session(None);
+        let Die::Send { body, closing, .. } = s.die(DieWhy::Fell, false, true) else { panic!() };
+        assert_eq!(body, r#"{"id":"r0123","lease":"L1","hold":true}"#);
+        assert!(s.die_answered(true, DieWhy::Fell, true, closing));
+        assert_eq!(s.die(DieWhy::Fell, false, true), Die::Done(true));
+        assert!(s.raise(5.0).is_ok());
+        assert_eq!(s.raised(&Answer::landed(json!({"held": true}))), Ok(true));
+        assert!(s.lost().is_none());
+        assert_eq!(
+            s.wed("s", "p", "c", true).unwrap().1,
+            r#"{"id":"r0123","lease":"L1","sid":"s","partner":"p","partnerChar":"c","withdraw":true}"#
+        );
     }
 
     #[test]
