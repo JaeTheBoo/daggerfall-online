@@ -13,10 +13,6 @@ use super::DungeonHosts;
 use crate::hosts::quest::QuestHost;
 use crate::hosts::sd::SdHosts;
 
-/// The Hour's slot while its place is shown (hour_hosts stands slot 1).
-// shortcut: no Place names the realm's slot yet; read it from the place once the feed names the realm.
-const HOUR_SLOT: f64 = 1.0;
-
 /// The hosts that hear the words.
 pub struct Hearers<'a> {
     pub dungeon: &'a mut DungeonHosts,
@@ -37,7 +33,9 @@ pub fn route(words: Vec<(&str, Vec<Value>)>, h: Hearers, in_party: &dyn Fn(&str)
             "onSdFight" => {
                 let Some(hour) = h.dungeon.hours.as_mut() else { continue };
                 let k = w.get("k").and_then(Value::as_str);
-                if k == Some("bd") || (k == Some("st") && w.get("s").and_then(Value::as_f64) != Some(HOUR_SLOT)) {
+                // pkg-worldhosts-passes: the slot is the Hour's own (sdRealmSlot)
+                let slot = f64::from(hour.slot);
+                if k == Some("bd") || (k == Some("st") && w.get("s").and_then(Value::as_f64) != Some(slot)) {
                     continue;
                 }
                 hour.fight = fold_sd_fight(&hour.fight, Some(w), now);
@@ -45,7 +43,7 @@ pub fn route(words: Vec<(&str, Vec<Value>)>, h: Hearers, in_party: &dyn Fn(&str)
             // sdSpoilsReceipt: a receipt for the Hour I stand in waits for its burst
             "onSdReceipt" => {
                 let d = w.as_str().and_then(read_sd_receipt).and_then(|c| c.get("d").and_then(Value::as_f64));
-                if h.dungeon.hours.is_some() && d == Some(HOUR_SLOT) {
+                if h.dungeon.hours.as_ref().is_some_and(|hr| d == Some(f64::from(hr.slot))) {
                     h.sd.receipt = true;
                 }
             }
@@ -101,4 +99,17 @@ mod tests {
         let rows = kept_rows(&[json!({ "q": "Q", "s": "rat", "i": 4 }), json!({ "q": "Q" }), json!(3)]);
         assert_eq!(rows, vec![KeptKillRow { q: "Q".into(), s: "rat".into(), i: 4.0 }]);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn a_whole_state_is_heard_for_the_hours_own_slot_only() {
+        let (mut dungeon, mut sd, mut quest) = (DungeonHosts::default(), SdHosts::new(), QuestHost::new());
+        dungeon.hours = Some(super::super::hour_hosts::Hour::new(3));
+        let before = dungeon.hours.as_ref().map(|h| format!("{:?}", h.fight));
+        let other = vec![("onSdFight", vec![json!({ "k": "st", "s": 1 })])];
+        route(other, Hearers { dungeon: &mut dungeon, sd: &mut sd, quest: &mut quest }, &|_| false, 0.0);
+        assert_eq!(dungeon.hours.as_ref().map(|h| format!("{:?}", h.fight)), before, "slot 1's state is not slot 3's");
+        assert_eq!(dungeon.hours.as_ref().map(|h| h.slot), Some(3));
+    }
+    // pkg-worldhosts-passes end
 }

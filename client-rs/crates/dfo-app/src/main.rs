@@ -295,7 +295,7 @@ fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
     if args.scene.as_deref() == Some("hour") {
         let arena2 = dfo_assets::arena2_path().ok_or("--scene hour needs ARENA2 (set ARENA2_PATH)")?;
         client.staged = Some(hosts::dungeon::hour::hour_hall(&arena2)?);
-        client.dungeon.hour = true;
+        client.dungeon.hour = Some(1); // pkg-worldhosts-passes
     }
     Ok(())
 }

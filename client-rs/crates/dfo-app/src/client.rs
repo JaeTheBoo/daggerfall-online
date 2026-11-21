@@ -1211,7 +1211,9 @@ impl Client {
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
-        self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
+        // pkg-worldhosts-passes: the Hollow's slot is the Hour's own (sdRealmSlot)
+        let slot = self.dungeon.hours.as_ref().map_or(1.0, |h| f64::from(h.slot));
+        self.sd.step(self.dungeon.hours.as_ref(), slot, &hf, &mut host_out);
         // hosts3-sends: the service's answers to the scene hosts' asks, each to the host that asked; online, the Delve's
         // plan word and the questlines' claims due are sent
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();

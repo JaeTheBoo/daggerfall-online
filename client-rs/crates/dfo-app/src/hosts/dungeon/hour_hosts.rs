@@ -127,6 +127,8 @@ pub struct Hour {
     t: f64,
     ms: f64,
     drawn: Option<Drawn>,
+    /// The Hollow's slot this Hour is (the place's `sdRealm`, worldModes.js sdRealmSlot). // pkg-worldhosts-passes
+    pub slot: u32,
 }
 
 impl Hour {
@@ -136,6 +138,7 @@ impl Hour {
             fight: sd_fight_empty(),
             course: sd_course(),
             hang: ring_hang(slot),
+            slot, // pkg-worldhosts-passes
             fx: SdFx::default(),
             voice: RemnantVoice::default(),
             air: SdAir::new(),

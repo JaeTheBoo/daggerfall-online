@@ -79,8 +79,9 @@ pub struct DungeonHosts {
     pub abyss_word: Option<AbyssWord>,
     /// The Abyss end's last step asked (through to the Shattered Hour, or back to the way in); nothing answers it yet.
     pub ask: Option<AbyssAsk>,
-    /// Whether the next staged place is the Shattered Hour (`--scene hour`; online, once the feed names the realm).
-    pub hour: bool,
+    /// The Hollow's slot of the Shattered Hour the next staged place is (`--scene hour`'s 1; the realm's `s` once its
+    /// entry, world.js sdEnterRealm, is stood), None for no Hour. // pkg-worldhosts-passes
+    pub hour: Option<u32>,
     /// The Hour's hosts, while its place is shown.
     pub hours: Option<hour_hosts::Hour>,
     /// The meshes the last frame drew.
@@ -170,7 +171,7 @@ impl DungeonHosts {
         if let Some(h) = &mut self.hours {
             h.leave(renderer);
         }
-        self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
+        self.hours = self.hour.take().filter(|_| place.is_none()).map(hour_hosts::Hour::new); // pkg-worldhosts-passes
         (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
         self.site = None;
         self.room = RoomLoot::default();
