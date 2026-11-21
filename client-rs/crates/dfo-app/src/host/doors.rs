@@ -230,7 +230,9 @@ impl Doors {
         let due = self.curse_open && self.curse_again_at.is_some_and(|at| now_ms >= at);
         due.then(|| {
             self.curse_again_at = None;
-            Intent::Ui(UiAsk { screen: "book".into(), verb: "curseSpells".into(), args: Vec::new() })
+            // curseBookAsk.js: bookAct(entity, 'curseSpells', {}), the realm's act
+            let screen = dfo_net::realm_acts::REALM_ACT_SCREEN.into();
+            Intent::Ui(UiAsk { screen, verb: "curseSpells".into(), args: vec!["{}".into()] })
         })
     }
 }

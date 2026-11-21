@@ -377,6 +377,14 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        // playClock.js knock: the play beat rides a heartbeat (heartbeat.js `body.beat`); signed out, it is dropped
+        if ask.screen == "playClock" && ask.verb == "beat" {
+            if !self.signed_in {
+                return UiRoute::Local("heartbeat.js: signed out, the knock dropped");
+            }
+            return crate::account_routes::create_heartbeat(&serde_json::json!({ "beat": true }))
+                .map_or(UiRoute::Refused, UiRoute::Account);
+        }
         if ask.screen == "pause" && ask.verb == "Season" && ask.args.first().map(String::as_str) == Some("Open") {
             self.ask_season_boards();
             return UiRoute::Window;
@@ -957,6 +965,18 @@ impl WorldSource for NetWorld {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_play_beat_rides_a_heartbeat_once_signed_in() {
+        let mut w = NetWorld::new();
+        let beat = UiAsk { screen: "playClock".into(), verb: "beat".into(), args: Vec::new() };
+        assert!(matches!(w.route_ui(&beat, &[]), UiRoute::Local(_)), "signed out: dropped");
+        w.signed_in = true;
+        match w.route_ui(&beat, &[]) {
+            UiRoute::Account(a) => assert_eq!((a.method, a.path.as_str()), ("POST", "/v1/heartbeat")),
+            r => panic!("{r:?}"),
+        }
+    }
 
     #[test]
     fn a_signed_grant_and_a_maul_proof_are_kept_for_the_social_hosts() {

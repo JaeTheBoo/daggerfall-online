@@ -460,6 +460,20 @@ impl Ground {
         self.town.meshes.iter().chain(self.towns.values().flat_map(|t| t.meshes.iter()))
     }
 
+    /// The towns' animals that sound (GameObjectHelper.AddAnimalAudioSource on archive 201's flats): each one's base
+    /// and its clip.
+    pub fn animal_sources(&self) -> Vec<([f64; 3], u32)> {
+        let scenes = std::iter::once(&self.town).chain(self.towns.values());
+        let batches = scenes.flat_map(|t| t.billboards.iter()).filter(|b| u32::from(b.texture.archive) == 201);
+        let sound = |b: &dfo_render::scene::BillboardBatch| {
+            dfo_audio::clips::animal_sound_by_record(u32::from(b.texture.record)).and_then(|s| u32::try_from(s).ok())
+        };
+        batches
+            .filter_map(|b| Some((sound(b)?, b)))
+            .flat_map(|(s, b)| b.bases.iter().map(move |p| ([f64::from(p[0]), f64::from(p[1]), f64::from(p[2])], s)))
+            .collect()
+    }
+
     /// Built pixel `p`'s nature flats (archive, record, scene position), None while it is not held.
     pub fn pixel_flats(&self, p: (i32, i32)) -> Option<&[(u16, u32, [f32; 3])]> {
         self.pixels.get(&p).map(|px| px.flats.as_slice())

@@ -10,8 +10,8 @@
 //! `shop_who_text`, the section and tier words.
 //!
 //! Departures: a ware's stage (its aura, its effect, its mount, a title on its flame) is a picture the app hands in
-//! (`art`), or the ware's name on the stage; the Folios' section is the pass's own screen and is not drawn here; the
-//! scrolled part is clipped to its view (`scroll` moves it; the app keeps the offset, clamped by `scroll_max`).
+//! (`art`), or the ware's name on the stage; the Folios' section is the pass's own sheet
+//! ([`crate::menu::enhanced_pass`]), drawn after the panels in a block of [`FOLIOS_H`]; the scrolled part is clipped to its view (`scroll` moves it; the app keeps the offset, clamped by `scroll_max`).
 
 use dfo_ui::TexId;
 
@@ -336,7 +336,12 @@ pub struct ShopData {
     pub say: Option<(String, bool)>,
     pub who: String,
     pub scroll: f64,
+    /// The season's Folios, while a season is shown.
+    pub folios: Option<crate::menu::enhanced_pass::PassData>,
 }
+
+/// The Folios' block in the scrolled part.
+pub const FOLIOS_H: f64 = 1100.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShopRequest {
@@ -350,6 +355,7 @@ pub enum ShopRequest {
     Terms,
     Outside,
     Inside,
+    Folio(crate::menu::enhanced_pass::PassRequest),
 }
 
 fn tier_color(t: &str) -> &'static str {
@@ -700,7 +706,14 @@ fn lay(v: &View, d: &ShopData) -> (Sheet<ShopRequest>, f64) {
         }
     }
     let rows = if two { d.panels.len().div_ceil(2) } else { d.panels.len() };
-    let end = by + rows as f64 * (ph + 12.0);
+    let mut end = by + rows as f64 * (ph + 12.0);
+    if let Some(pd) = &d.folios {
+        let r = Rect::new(view.x, end, view.w, FOLIOS_H);
+        if shows(r) {
+            s.extend(crate::menu::enhanced_pass::sheet(v, r, pd).map(ShopRequest::Folio));
+        }
+        end += FOLIOS_H + 12.0;
+    }
     s.unclip();
     (s, (end - top - view.h).max(0.0))
 }
@@ -767,6 +780,7 @@ pub(crate) mod tests {
             say: Some(("Bought.".into(), false)),
             who: shop_who_text(Some(&flow())),
             scroll: 0.0,
+            folios: None,
         }
     }
 

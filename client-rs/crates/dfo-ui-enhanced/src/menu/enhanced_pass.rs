@@ -288,7 +288,7 @@ pub struct PassData {
 /// The unlock's spend id (the grant ids are the items').
 pub const UNLOCK_ID: &str = "unlock";
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PassRequest {
     OpenFolio(Track),
     Back,

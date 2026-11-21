@@ -54,6 +54,8 @@ dfo-worldrules = { path = "../dfo-worldrules" }
 dfo-scenerules = { path = "../dfo-scenerules" }
 dfo-loot = { path = "../dfo-loot" }
 dfo-trades = { path = "../dfo-trades" }
+# the Folios' words (the shop's season section)
+dfo-rulese = { path = "../dfo-rulese" }
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }

@@ -339,6 +339,7 @@ fn shop_data() -> ShopData {
         say: Some(("Bought.".into(), false)),
         who: shop::shop_who_text(Some(&shop_flow())),
         scroll: 0.0,
+        folios: None,
     }
 }
 

@@ -514,6 +514,8 @@ pub struct EnhPanel {
     /// The shop's ware pictures by ware id (none for a ware wareArt.js draws nothing for).
     ware_tex: std::collections::HashMap<String, Option<TexId>>,
     shot_seen: Option<crate::host::shots::ShotPictures>,
+    /// The merchant panel's press pictures (menuGlyphs.js), up once each.
+    glyphs: HashMap<&'static str, TexId>,
     /// The Controls pane, while the Bindings row has it open.
     ctl: Option<Ctl>,
 }
@@ -531,6 +533,7 @@ impl EnhPanel {
             shot_tex: Default::default(),
             ware_tex: Default::default(),
             shot_seen: None,
+            glyphs: HashMap::new(),
         }
     }
 
@@ -719,7 +722,7 @@ impl EnhPanel {
             Kind::Trade { tab, picked, scroll } => {
                 trade::sheet(v, &counter(p, *tab, *picked, *scroll, &icon)).map(Hit::Trade)
             }
-            Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
+            Kind::Shop => merchant_panel::sheet(v, &shop(p, &self.glyphs).0).map(Hit::Shop),
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
@@ -811,6 +814,12 @@ impl EnhPanel {
                     (S::Section(i), Some(Over::Shop(x))) => (x.section, x.scroll) = (i, 0.0),
                     (S::Slide(i), Some(Over::Shop(x))) => x.slide = i,
                     (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
+                    (S::Folio(f), Some(Over::Shop(x))) => {
+                        let read = c.feed.account_read.as_ref();
+                        if let Some(a) = super::enh_shop::folio_press(x, read, wall_ms(), f) {
+                            return Out::Send(Intent::Ui(a));
+                        }
+                    }
                     (r, _) => return Out::Send(self.ask(&r)),
                 }
                 Out::None
@@ -1126,7 +1135,7 @@ impl EnhPanel {
             }
             (Kind::Shop, Hit::Shop(r)) => match r {
                 MerchantRequest::Exit => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
-                MerchantRequest::Press(i) => match shop(p).1.get(i) {
+                MerchantRequest::Press(i) => match shop(p, &self.glyphs).1.get(i) {
                     Some(ShopAsk::Exit) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
                     Some(a) => Out::Send(Intent::Shop(*a)),
                     None => Out::None,
@@ -2662,6 +2671,16 @@ impl Panel for EnhPanel {
                 d.settings.controls = Some(ControlsData { scroll, ..data });
             }
         }
+        if matches!(self.kind, Kind::Shop) {
+            for name in ["talk", "treasure", "anvil", "back"] {
+                if !self.glyphs.contains_key(name) {
+                    // the button's ink, as the JS's mask takes the text's colour
+                    if let Some(img) = merchant_panel::glyph_image(name, [0xc9, 0xbb, 0xa1]) {
+                        self.glyphs.insert(name, up(&img));
+                    }
+                }
+            }
+        }
         let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, art.fonts(c.dress)) };
         self.last = self.build(&v, c, art);
         self.last.draw(&art.kit(c.dress), art.fonts(c.dress), q);
@@ -3177,7 +3196,7 @@ fn counter(
 }
 
 /// The shopkeeper's panel and each press's ask, from the world's shop (the classic popups' rows).
-fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
+fn shop(p: &Player, glyphs: &HashMap<&'static str, TexId>) -> (MerchantData, Vec<ShopAsk>) {
     let Some(s) = &p.shop else { return (MerchantData { title: String::new(), buttons: Vec::new() }, Vec::new()) };
     let mut rows: Vec<(String, ShopAsk)> = match &s.kind {
         ShopKind::Merchant { service } => {
@@ -3201,7 +3220,9 @@ fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
         ShopKind::Repair => "Repair Shop",
         _ => "Merchant",
     };
-    let buttons = rows.iter().map(|(l, _)| MerchantButton { label: l.clone(), icon: None }).collect();
+    // MERCHANT_ICONS: each press its picture
+    let icon = |l: &str| merchant_panel::icon_of(l, None).and_then(|n| glyphs.get(n).copied());
+    let buttons = rows.iter().map(|(l, _)| MerchantButton { label: l.clone(), icon: icon(l) }).collect();
     (MerchantData { title: title.into(), buttons }, rows.into_iter().map(|(_, a)| a).collect())
 }
 
