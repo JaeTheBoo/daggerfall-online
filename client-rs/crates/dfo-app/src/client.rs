@@ -637,10 +637,14 @@ impl Client {
                 world::stream::living::TownEvent::Built(b) => {
                     // outhosts: the town's map id kept by its pixel (pixelBuild.js homeTown)
                     self.scenes3.towns.insert(b.key, b.town.map_id as i64);
+                    // outhosts: Gothway Garden's monument stood on the town's walk grid (pixelBuild.js)
+                    let name = b.town_name.as_deref();
+                    self.scenes3.monuments.town_built(b.key, b.town.region, name, &*b.grid, b.origin);
                     self.living.town_built(*b)
                 }
                 world::stream::living::TownEvent::Dropped(k) => {
                     self.scenes3.towns.remove(&k);
+                    self.scenes3.monuments.town_dropped(k);
                     self.living.pixel_dropped(k)
                 }
             }
