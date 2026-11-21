@@ -169,14 +169,20 @@ impl OpenBook {
             }
             // the trade window's presses (tradeSession.js setOffer, lock, unlock, confirm, cancel); `peer` holds the
             // gold for trade.gold. shortcut: the gold held is the realm's to check; upgrade with the pack's gold.
-            "trade.gold" | "trade.lock" | "trade.unlock" | "trade.confirm" | "trade.cancel" => {
+            "trade.gold" | "trade.lock" | "trade.unlock" | "trade.confirm" | "trade.cancel" | "trade.offer"
+            | "trade.remove" => {
                 let name = self.trade.session.as_ref().map(|s| self.name_of(&s.peer)).unwrap_or_default();
+                // trade.offer's `peer` is `key:count`, trade.remove's the key
+                let (key, count) = peer.split_once(':').unwrap_or((peer, "1"));
+                let (key, count) = (key.parse().unwrap_or(u64::MAX), count.parse().unwrap_or(0));
                 let r = match k {
-                    "trade.gold" => self.trade.set_gold(peer.parse().unwrap_or(-1), i64::MAX),
+                    "trade.gold" => self.trade.set_gold(peer.parse().unwrap_or(-1)),
+                    "trade.offer" => self.trade.offer_item(key, count),
+                    "trade.remove" => self.trade.remove_item(key),
                     "trade.lock" => self.trade.lock(&name),
                     "trade.unlock" => self.trade.unlock().then_some(()).ok_or_else(String::new),
-                    "trade.confirm" => self.trade.confirm(),
-                    _ => self.trade.cancel("cancelled", &name).then_some(()).ok_or_else(String::new),
+                    "trade.confirm" => self.trade.confirm(&name),
+                    _ => self.trade.cancel("cancelled", &name).map(|_| ()),
                 };
                 if let Err(why) = r.map_err(|w| w.trim().to_string()) {
                     if !why.is_empty() {
@@ -345,6 +351,12 @@ impl OpenBook {
                 UiRoute::RelaySend { send: "send_directed", arg: json!(["card", { "to": peer, "ask": true }]) }
             }
             ("peermenu", k) if !peer.is_empty() && k != "profile.inspect" => return self.peer_act(k, &peer),
+            // the trade window's presses (enhancedPlayerTrade.js): `trade.<verb>` with its one argument
+            (
+                "playertrade",
+                k @ ("trade.gold" | "trade.offer" | "trade.remove" | "trade.lock" | "trade.unlock" | "trade.confirm"
+                | "trade.cancel"),
+            ) => return self.peer_act(k, if peer.is_empty() { "-" } else { &peer }),
             // wyrdWindow.js buy -> festivalClient.js buyWare: the sale asked under a fresh rid (saleRid)
             // shortcut: a sale left unanswered is not asked again by its rid; upgrade when the pending sale is kept.
             ("wyrd", "Buy") if !peer.is_empty() => {

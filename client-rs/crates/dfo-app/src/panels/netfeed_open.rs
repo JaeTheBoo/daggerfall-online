@@ -49,6 +49,10 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         feed.tutorials = Some(tutorials_view());
     }
     trade_near(world);
+    // world.js tradePack: the offer is made from the save's own pack (read only: no escrow is wired, so it never moves)
+    if let Some(e) = rows.entity.filter(|_| world.open.trade.session.is_some()) {
+        world.open.trade.pack = Some(Box::new(dfo_net::ui::trade_pack_open::EntityPack::new(e.clone())));
+    }
     feed.peer_menu = peer_in_front(world).map(|peer| {
         let trade = world.open.trade.actions_for(&peer);
         // world.js peerActsFor: the social picture's actionsFor, Inspect always
