@@ -9,6 +9,7 @@
 pub mod atlas;
 pub mod boot_start;
 pub mod curated_people;
+pub mod decor_strays;
 pub mod family_bodies;
 pub mod ghostfence;
 pub mod graht_oak;
