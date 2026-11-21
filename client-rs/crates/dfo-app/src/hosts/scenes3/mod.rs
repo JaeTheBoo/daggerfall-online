@@ -100,8 +100,12 @@ pub struct Scenes3Hosts {
     pub sky: Option<(f64, f64)>,
     /// The game's data, read for the snow lane's climates.
     pub arena2: Option<std::path::PathBuf>,
-    /// The snow lane's lattice, loaded on the lane's first frame (None: not yet asked; Some(None): no data).
+    /// The land's weather map, loaded on the first frame that reads it (None: not yet asked; Some(None): no data).
+    pub weather: Option<Option<snow_feed::LandWeather>>,
+    /// The snow lane's lattice over [`Scenes3Hosts::weather`], made on the lane's first frame (as `weather`).
     pub snow_feed: Option<Option<snow_feed::SnowFeed>>,
+    /// The Overworld's forecast line this frame (`owForecast.line`), empty off the weather map's lane.
+    pub forecast_line: String,
     /// The Bay lane's breach the rite stands at, loaded on the first online frame (as `snow_feed`).
     pub bay_gate: Option<Option<rite_feed::BayGate>>,
     /// The Starfall's nights over the gate's scan (the online rows' stars).
@@ -146,10 +150,42 @@ impl Scenes3Hosts {
             trees: trees::TreesHost::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")),
             sky: None,
             arena2: None,
+            weather: None,
             snow_feed: None,
+            forecast_line: String::new(),
             bay_gate: None,
             stars: online_feed::StarNights::new(arena2),
         }
+    }
+
+    /// The land's weather map, loaded once (said once when the data will not load).
+    fn land_weather(&mut self) -> Option<snow_feed::LandWeather> {
+        if self.weather.is_none() {
+            let loaded = self.arena2.as_deref().map(snow_feed::LandWeather::load);
+            if let Some(Err(e)) = &loaded {
+                eprintln!("weather map: {e}");
+            }
+            self.weather = Some(loaded.and_then(Result::ok));
+        }
+        self.weather.flatten()
+    }
+
+    /// The forecast line off the land's weather map (`owForecast.line`): on the weather map's lane (weatherSim.js
+    /// weatherMapOn: Enhanced, its environments and weather events) outdoors, once the world's whole clock is known.
+    // shortcut: no Travel Options journey drives in the app, so the line is always here's (no way-ahead pass) and
+    // Sun Baby's held sky is not read; hand `line` a Journey and the hold when they come.
+    fn tick_forecast(&mut self, f: &HostFrame) {
+        let on = f.enhanced && f.outside && f.pref("enhancedEnvironments", true) && f.pref("weatherEvents", true);
+        let (Some((ms, _)), Some(w), true) = (self.sky, f.where_at(f.eye[0], f.eye[2]), on) else {
+            self.forecast_line.clear();
+            return;
+        };
+        let Some(lw) = self.land_weather() else { return };
+        let (x, z) = dfo_travel::weather_field::field_of_pixel_local(f64::from(w.px), f64::from(w.py), w.lx, w.lz);
+        let at = |x, z, m| Some(lw.forecast_at(x, z, m));
+        let word = |x, z, m| lw.word_at(x, z, m);
+        let minute = shared_classic_minutes(ms);
+        self.forecast_line = self.forecast.line(f.wall_ms, [x, z], minute, false, &at, None, &word);
     }
 
     /// The snow host's tick over the lattice: on the enhanced lane outdoors, once the world's whole clock is known
@@ -157,11 +193,7 @@ impl Scenes3Hosts {
     fn tick_snow(&mut self, f: &HostFrame) {
         let now = self.sky.map(|(ms, _)| shared_classic_minutes(ms)).filter(|_| f.enhanced && f.outside);
         if now.is_some() && self.snow_feed.is_none() {
-            let loaded = self.arena2.as_deref().map(snow_feed::SnowFeed::load);
-            if let Some(Err(e)) = &loaded {
-                eprintln!("snow cover: {e}");
-            }
-            self.snow_feed = Some(loaded.and_then(Result::ok));
+            self.snow_feed = Some(self.land_weather().map(snow_feed::SnowFeed::new));
         }
         match (now, self.snow_feed.as_mut().and_then(Option::as_mut)) {
             (Some(now), Some(feed)) => {
@@ -300,6 +332,7 @@ impl Scenes3Hosts {
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
         self.tick_snow(f);
+        self.tick_forecast(f);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
         self.stand_towns();
