@@ -30,6 +30,8 @@ mod trade_hold; // pkg-panels-trade
 pub mod wild_book;
 // pkg-winrows-lastrows
 pub mod legacy_feet;
+// pkg-worldhosts-passes
+pub mod marks;
 // pkg-winrows-rulesx: the port towns near the player
 pub mod harbour_rows;
 // pkg-winrows-timers: the event board's online answers
@@ -166,6 +168,11 @@ pub struct OnlineWorld {
     http: reqwest::Client,
     /// The region the player last stood in outdoors (REGION_NAMES' index, -1 before any): the bank's.
     region: i64,
+    // pkg-worldhosts-passes
+    /// This device's Marks at the Bank (marksBook.js), and whether the bank's ledger was up last tick.
+    marks: marks::MarksBook,
+    bank_was_up: bool,
+    // pkg-worldhosts-passes end
     /// The held map's world sheet, read once at the first frame in the world (None inside: no ARENA2).
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
@@ -240,6 +247,8 @@ impl OnlineWorld {
             stream: Default::default(),
             http: reqwest::Client::new(),
             region: -1,
+            marks: marks::MarksBook::default(), // pkg-worldhosts-passes
+            bank_was_up: false,                 // pkg-worldhosts-passes
             // pkg-winrows-profwords
             prof_rows: Default::default(),
             sheet: None,
@@ -741,6 +750,7 @@ impl WorldSource for OnlineWorld {
         // verbs: the level-up act asks for the level after the one the world says
         self.books.level = self.world.player().map(|p| i64::from(p.level));
         self.driver.send_acts(&mut self.world, &mut self.books, now);
+        self.marks_tick(now); // pkg-worldhosts-passes
         self.step(dt, now);
     }
 
@@ -1285,6 +1295,114 @@ mod tests {
 }
 
 // pkg-worldhosts-passes
+/// The Marks the bank's window reads (bankWindow.js `hooks.marks`): `open` the currency open to this account (None
+/// before the service said), the balance, today's counts, and `pending` a sale waiting to settle or an ask out.
+#[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MarksState {
+    pub open: Option<bool>,
+    pub balance: Option<i64>,
+    pub today: Option<serde_json::Value>,
+    pub pending: bool,
+}
+
+/// The net store as the Marks book keeps its sales.
+struct NetStore(Arc<dyn dfo_net::identity::Storage>);
+
+impl marks::MarksStore for NetStore {
+    fn get(&self, key: &str) -> Option<String> {
+        self.0.get(key)
+    }
+    fn set(&mut self, key: &str, value: Option<String>) {
+        match value {
+            Some(v) => self.0.set(key, &v),
+            None => self.0.remove(key),
+        };
+    }
+}
+
+impl OnlineWorld {
+    fn marks_who(&self) -> (Option<String>, Option<String>) {
+        (self.world.social.picture.acct.clone(), self.world.books.social.character.clone())
+    }
+
+    fn marks_ask(&mut self, sale: &marks::Sale) {
+        let rid = serde_json::json!(sale.rid);
+        if let Ok(a) = dfo_net::account_routes::account_marks_exchange(
+            &serde_json::json!(sale.marks),
+            &rid,
+            &serde_json::Value::Null,
+        ) {
+            self.world.trade.asks.push(a);
+        }
+    }
+
+    /// The Marks hook: the state the bank's window reads (`marks.open()`, `balance()`, `today()`, `pending()`).
+    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
+    pub fn marks_state(&self) -> MarksState {
+        let (acct, ch) = self.marks_who();
+        let store = NetStore(store());
+        MarksState {
+            open: self.marks.open,
+            balance: self.marks.balance,
+            today: self.marks.today.clone(),
+            pending: self.marks.pending(&store, acct.as_deref(), ch.as_deref()),
+        }
+    }
+
+    /// The Marks hook: `sellMarks(n)` at this bank (marksBook.js sell). Err with the words when it is not asked; the
+    /// sale's own words come as the service answers, on the driver's line.
+    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
+    pub fn sell_marks(&mut self, n: u64) -> Result<(), String> {
+        let (acct, ch) = self.marks_who();
+        let mut store = NetStore(store());
+        let mut bytes = [0u8; 15];
+        bytes.iter_mut().for_each(|b| *b = (driver::rand01() * 256.0) as u8);
+        let rid = dfo_netrest::side::marks_book::mint_marks_rid(&bytes);
+        let at = (self.region >= 0).then_some(self.region);
+        let sale = self.marks.sell(&mut store, n, acct.as_deref(), ch.as_deref(), at, rid)?;
+        self.marks_ask(&sale);
+        Ok(())
+    }
+
+    /// The book's tick: the bank's ledger opening asks the balance and settles a kept sale (worldModes.js's bank
+    /// open), a retry whose wait is over goes again under its id, and each answer lands (its credit in the save's
+    /// account of the sale's bank, a checkpoint after it, its words said).
+    fn marks_tick(&mut self, now: f64) {
+        let up = self.world.player().is_some_and(|p| p.door.as_deref() == Some("bankledger"));
+        let (acct, ch) = self.marks_who();
+        let mut store = NetStore(store());
+        if up && !std::mem::replace(&mut self.bank_was_up, true) {
+            if let Ok(a) = dfo_net::account_routes::account_marks_balance() {
+                self.world.trade.asks.push(a);
+            }
+            if let Some(sale) = self.marks.settle(&mut store, acct.as_deref(), ch.as_deref()) {
+                self.marks_ask(&sale);
+            }
+        }
+        self.bank_was_up &= up;
+        if let Some(sale) = self.marks.poll(now) {
+            self.marks_ask(&sale);
+        }
+        for (route, body, answer) in std::mem::take(&mut self.world.marks_answers) {
+            if route == "accountMarks.balance" {
+                self.marks.balance_answered(&answer);
+                continue;
+            }
+            let rid = body.get("rid").and_then(serde_json::Value::as_str).unwrap_or_default();
+            let landed = self.marks.answered(&mut store, rid, &answer, now);
+            if let Some((gold, at)) = landed.credit {
+                let region = at.unwrap_or(self.region);
+                let paid = self.driver.entity_mut().and_then(|e| marks::credit_sale(e, region, gold));
+                if paid.is_some() && gold > 0 {
+                    self.driver.checkpoint(now);
+                }
+            }
+            self.driver.said.extend(landed.text);
+        }
+    }
+}
+
 /// bankWindow.js `_commit` online (`bankThroughHome`): the ledger's Commit `[txn, amount]` as the realm act that moves
 /// it (bankActAsk.js BANK_ACT_OF_TYPE), `{ r: region, g: amount }`, asked of the home as any realm act is; the home's
 /// change and answer write the entity the ledger reads. None for any other press.
