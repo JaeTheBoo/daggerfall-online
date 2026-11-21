@@ -1355,7 +1355,6 @@ impl Client {
             }
             self.magic.feed.frame = o.cast_frame();
             // gsout: my own aura and kit at my feet, as the service last stated them
-            // shortcut: the travel view is not read; feed it once the view carries it.
             let (own_aura, own_kit) = o.own_aura();
             // pkg-dungeon: each minted token's aura and kit (world.js adoptIssued), and my own fold on a mount
             for who in std::mem::take(&mut o.driver.issued) {
@@ -1378,6 +1377,8 @@ impl Client {
                 own_kit,
                 mounted,
                 peers,
+                // the travel view up draws none (auraHost.js travelActive: world.js travelView.active)
+                travel: self.panels.feed.travel_view.is_some(),
                 ..Default::default()
             };
         }

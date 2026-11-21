@@ -167,6 +167,8 @@ fn room_of(peers: &Value) -> Option<dfo_net::relay::RelaySession> {
             play: dfo_net::smooth::Play::new(&Value::Null, 0.0),
             lv: Value::Null,
             gt: Value::Null,
+            au: Value::Null,
+            ak: Value::Null,
         };
         r.peers.insert(id, peer);
     }

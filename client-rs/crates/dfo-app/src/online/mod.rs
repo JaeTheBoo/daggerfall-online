@@ -359,10 +359,7 @@ impl OnlineWorld {
                     id: p.id.clone(),
                     name: p.name.as_str().unwrap_or("").to_owned(),
                     sub: p.sub.clone(),
-                    feet: {
-                        let p = [n("x")?, n("y")?, n("z")?];
-                        origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o))
-                    },
+                    feet: peer_feet(&p.pose, origin)?,
                     concealed: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
                     monsters: self.world.foes.threats_of(&p.id),
                 })
@@ -373,7 +370,8 @@ impl OnlineWorld {
     // pkg-dungeon
     /// The aura host's peers (auraHost.js frame's `seen`): my relay's peers with a pose and an aura or a kit, at their
     /// feet; a concealing pose (`cv`) wears none. `origin` as [`Self::staff_tagged`].
-    // shortcut: a dragon rider's seat lift (`peerLift`) and a sprite's own drawn feet are not read; the pose's feet stand.
+    /// A peer stands at its sprite's own feet (the drawn mobile's, [`peer_feet`]), lifted into a dragon's seat when it
+    /// rides one (world.js `peerLift`: dragonAuraLift of the rider sprite's height, none drawn here so the view's seat).
     pub fn aura_peers(&self, origin: Option<(i32, i32)>) -> Vec<crate::hosts::magic::aura::AuraPeer> {
         let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
         let word = |v: &serde_json::Value| v.as_str().map(str::to_owned);
@@ -382,10 +380,14 @@ impl OnlineWorld {
             .filter(|p| !p.au.is_null() || !p.ak.is_null())
             .filter_map(|p| {
                 let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
-                let feet = [n("x")?, n("y")?, n("z")?];
+                let mut feet = peer_feet(&p.pose, origin)?;
+                // POSE_RIDE.Dragon (wire.js): the rider's cosmetics in its seat
+                if n("rd") == Some(3.0) {
+                    feet[1] += dfo_hosts::foes::dragon::dragon_aura_lift(0.0, "");
+                }
                 Some(crate::hosts::magic::aura::AuraPeer {
                     id: p.id.clone(),
-                    feet: origin.map_or(feet, |o| crate::world::online::camp_to_scene(feet, o)),
+                    feet,
                     yaw: n("yaw").unwrap_or(0.0),
                     aura: word(&p.au),
                     kit: word(&p.ak),
@@ -676,6 +678,13 @@ impl WorldSource for OnlineWorld {
     }
 }
 
+/// A peer's feet in the scene off its pose, as its mobile is drawn (`origin` the outdoor scene's corner pixel).
+pub fn peer_feet(pose: &serde_json::Value, origin: Option<(i32, i32)>) -> Option<[f64; 3]> {
+    let n = |k: &str| pose.get(k).and_then(serde_json::Value::as_f64);
+    let p = [n("x")?, n("y")?, n("z")?];
+    Some(origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o)))
+}
+
 #[cfg(test)]
 mod tests {
     //! Sign in, pick, enter, one move: the recorded session's own answers and frames (dfo-replay's
@@ -689,6 +698,13 @@ mod tests {
     use dfo_net::wire_io::SockEvent;
     use front::{Key, Stage};
     use serde_json::{json, Value};
+
+    #[test]
+    fn a_peers_feet_are_its_drawn_mobiles_in_the_scene() {
+        let pose = serde_json::json!({"x": 1.0, "y": 2.0, "z": 3.0});
+        assert_eq!(super::peer_feet(&pose, None), Some([1.0, 2.0, 3.0]));
+        assert_eq!(super::peer_feet(&serde_json::json!({"x": 1.0}), None), None);
+    }
 
     #[test]
     fn plain_http_reaches_only_this_machine() {
