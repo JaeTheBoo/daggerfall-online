@@ -2131,6 +2131,10 @@ mod tests {
         let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap().standing.clone();
         assert_eq!(at("spire").as_deref(), Some("Your best Descent: Hall 7"));
         assert_eq!(at("iliac").as_deref(), Some("Reading the board..."));
+        let zero = dfo_seats::seat_law::seat_week_of(1_795_284_000_000.0);
+        let seats = serde_json::json!({"signedIn": true, "seatsOpen": true, "zero": zero});
+        let d = super::season_from(1_795_284_000_000.0, &seats);
+        assert!(d.sections.unwrap().iter().any(|s| s.id == "seats"), "the seats' season from the list's zero");
     }
 
     #[test]
