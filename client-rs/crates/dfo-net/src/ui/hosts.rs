@@ -1,8 +1,11 @@
 //! The dfo-app window hosts' asks on the wire (see [`super`]): the presses the hosts in `dfo-app/src/hosts/windows`
 //! make on their own screens, as the JS hosts they port send them.
 
+use serde_json::{json, Value};
+
 use super::args::Args;
 use super::UiRoute;
+use crate::account_routes::{Ask, Door};
 
 /// The portal told to the character's home (src/systems/portalSay.js portalSaid, src/systems/realmHome.js `portal`).
 const PORTAL_HOME: &str = "realmHome.js portal: the home's { t: 'portal', q, n, to } (no character-home link here yet)";
@@ -37,6 +40,23 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
             UiRoute::Local("portalStoneHost.js openToSpot: the stone's door on the spot")
         }
         ("portalBook", _) => UiRoute::Refused,
+        // src/scenes/townEconHost.js command: `/town strike` and `/town audit`, judged by the service
+        ("town", "strike") => match a.u32("", 0).filter(|k| *k >= 1 && a.len() == 1) {
+            Some(k) => towns("accountTowns.strike", "/v1/towns/strike", json!({ "map": k })),
+            None => UiRoute::Refused,
+        },
+        ("town", "audit") => match (a.at(0), a.u32("", 1)) {
+            (Some(r), Some(page)) if a.len() == 2 => {
+                let region = r.parse::<i64>().map_or(Value::Null, Value::from);
+                let body =
+                    if page > 0 { json!({ "region": region, "page": page }) } else { json!({ "region": region }) };
+                towns("accountTowns.audit", "/v1/towns/audit", body)
+            }
+            _ => UiRoute::Refused,
+        },
+        // the book sends it with the Watch's receipt for the walk (src/net/townEconBook.js witness)
+        ("town", "witness") => UiRoute::Unported("townEconBook.js witness: the town with the Watch's receipt"),
+        ("town", _) => UiRoute::Refused,
         _ => return None,
     };
     Some(r)
@@ -46,6 +66,13 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
 fn pixel(a: &Args) -> Option<(i32, i32)> {
     let (x, y) = (a.at(0)?.parse().ok()?, a.at(1)?.parse().ok()?);
     (dfo_intent::world_pixel_ok(x) && dfo_intent::world_pixel_ok(y)).then_some((x, y))
+}
+
+/// src/net/accountClient.js accountTowns: a session post waited ACCOUNT_ACT_WAIT_MS at most.
+fn towns(route: &'static str, path: &str, body: Value) -> UiRoute {
+    let mut ask = Ask::new(route, "POST", path.into(), Door::Session { wait_ms: Some(15_000) });
+    ask.body = Some(body);
+    UiRoute::Account(ask)
 }
 
 /// Whether a book press names one spot (src/systems/portalBook.js PORTAL_BOOK_MAX spots at most).
@@ -88,5 +115,26 @@ mod tests {
         assert_eq!(r("portalBook", "open", &["10"]), Some(UiRoute::Refused));
         assert_eq!(r("portalBook", "forget", &[]), Some(UiRoute::Refused));
         assert_eq!(r("portalBook", "keep", &["1"]), Some(UiRoute::Refused));
+    }
+
+    fn sent(r: Option<UiRoute>) -> (String, String, Value) {
+        match r {
+            Some(UiRoute::Account(a)) => (a.method.to_string(), a.path, a.body.unwrap_or_default()),
+            other => panic!("not an account ask: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_town_words_ask_the_registry() {
+        let post = |p: &str, b: Value| ("POST".to_string(), p.to_string(), b);
+        assert_eq!(sent(r("town", "strike", &["12"])), post("/v1/towns/strike", json!({ "map": 12 })));
+        assert_eq!(sent(r("town", "audit", &["17", "0"])), post("/v1/towns/audit", json!({ "region": 17 })));
+        let paged = json!({ "region": 61, "page": 2 });
+        assert_eq!(sent(r("town", "audit", &["61", "2"])), post("/v1/towns/audit", paged));
+        assert_eq!(sent(r("town", "audit", &["", "0"])), post("/v1/towns/audit", json!({ "region": null })));
+        assert_eq!(r("town", "strike", &["0"]), Some(UiRoute::Refused));
+        assert_eq!(r("town", "strike", &["x"]), Some(UiRoute::Refused));
+        assert_eq!(r("town", "audit", &["17"]), Some(UiRoute::Refused));
+        assert!(matches!(r("town", "witness", &["5", "1", "2"]), Some(UiRoute::Unported(_))));
     }
 }
