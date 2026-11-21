@@ -1,0 +1,6 @@
+//! The window rows' flag-backs, second batch: the rule halves the window rows' trace found unported. Each module names
+//! its JS file; `README.md` lists each file's end and what the client decides today (CLIENT-DECIDES).
+
+pub mod craft_door;
+pub mod kept_word;
+pub mod start_quests;

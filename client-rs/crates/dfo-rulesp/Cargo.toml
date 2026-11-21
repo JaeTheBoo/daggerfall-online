@@ -1,0 +1,17 @@
+[package]
+name = "dfo-rulesp"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The window rows' flag-backs, second batch: the crafts' door, a new character's first quests, another team's thrown wagon, the mentor's profile and presence, a foe pool's boss traits off the wire, the town book, and Project Legacy's death, Succession and courtship halves."
+
+[dependencies]
+# isStartQuestName and BAY_START_QUEST (src/systems/starts/starts.js)
+dfo-realm = { path = "../dfo-realm" }
+# parkSpotOf, horseThrownWith, WARDEN_SAME_NATIVES (src/net/wire.js, src/systems/wagon/wagonWarden.js)
+dfo-trades = { path = "../dfo-trades" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }
