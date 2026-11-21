@@ -617,7 +617,10 @@ impl Client {
             self.hosts.aurora.ask_trace(self.arena2.as_deref());
         }
         // pkg-worldhosts-passes: the land's weather map for the aurora's cover
-        self.hosts.aurora.weather = self.scenes3.weather.flatten();
+        // loaded when the aurora needs it (the Enhanced sky outdoors), not only for the forecast or the snow
+        if enhanced && outside && self.hosts.aurora.weather.is_none() {
+            self.hosts.aurora.weather = self.scenes3.land_weather();
+        }
         // pkg-worldhosts-passes end
         let mut host_out = self.hosts.step(&hf);
         // hosts3-jungle

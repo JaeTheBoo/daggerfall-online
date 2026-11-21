@@ -56,6 +56,8 @@ pub struct AmbientHost {
     /// The front under the enhanced sky (exterior.js weatherFront, seed 7), for the word the ear hears.
     front: dfo_travel::weather_front::WeatherFront,
     clock_s: f64,
+    /// The sky's wind model (shared.js windModel, seed 7), for the front's arrival.
+    wind: dfo_rulesl::wind_model::WindModel,
     /// The place's collider, baked again when the place changes (the roofs and perches).
     collider: Option<dfo_motor::collider::Collider>,
     baked: Option<Option<dfo_intent::Place>>,
@@ -70,6 +72,7 @@ impl Default for AmbientHost {
             dice: Mulberry32::new(0x0a1f_e5ed),
             front: dfo_travel::weather_front::WeatherFront::new(7.0),
             clock_s: 0.0,
+            wind: dfo_rulesl::wind_model::WindModel::new(7.0),
             collider: None,
             baked: None,
         }
@@ -96,15 +99,17 @@ impl AmbientHost {
         let mut e = Env { world: &world, random: &mut random };
         self.life.survey(feet, &e);
         // exterior.js: fx = weatherFront.tick(...), ambientWord = enhancedFront ? soundWeather(fx, weather) : weather.
-        // shortcut: the sky's frontArrival is not in the app (arrival 1, the classic sky's) and no weather law runs
-        // here (law off, the word its own system, no map peak).
+        // The arrival is the sky's (shared.js frontArrival: windModel.arrival()) on the shared clock's minutes.
+        // shortcut: no weather law runs here (law off, the word its own system, no map peak).
         self.clock_s += f.dt.max(0.0);
+        let sky_minutes = dfo_events::starfall::night::sky_classic_minutes(f.wall_ms);
+        self.wind.tick(sky_minutes, &f.view.weather, None, 0.0);
         let sample = self.front.tick(&dfo_travel::weather_front::FrontTick {
             dt: f.dt.max(0.0),
             weather: &f.view.weather,
             system: &f.view.weather,
-            arrival: 1.0,
-            now_minutes: f64::from(f.view.minute),
+            arrival: self.wind.arrival(),
+            now_minutes: sky_minutes,
             tsec: self.clock_s,
             jump: false,
             peak: None,

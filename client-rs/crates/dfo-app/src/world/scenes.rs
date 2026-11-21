@@ -266,7 +266,9 @@ mod tests {
         assert_eq!(stage("town", eye, 1e6).stars.len(), 1);
         assert!(stage("wilds", eye, 1e6).rocket.is_some());
         assert!(stage("elite", eye, 1e6).elite.is_some());
-        assert_eq!(stage("dungeon", eye, 1e6), WorldScene::default());
+        let d = stage("dungeon", eye, 1e6);
+        assert_eq!(d.blows.len(), 1, "the dungeon stages one held foe blow (the telegraph)");
+        assert_eq!(WorldScene { blows: vec![], ..d }, WorldScene::default());
     }
 
     #[test]
