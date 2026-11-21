@@ -76,8 +76,6 @@ pub struct AcctBook {
     pub open_succession: bool,
     /// The Succession window's press while `heir_wait` holds: the chosen key, or `None` for End the line.
     pub heir_asked: Option<Option<String>>,
-    /// A switch waiting on its save (legacyHost.js switchTo: `saveNow` first): the member's realm character.
-    pub switch_after_save: Option<String>,
     /// The character to play next (legacyHost.js switchTo's `play`, world.js `loadCharacter`: online a member is a
     /// realm character of their own, joined as any is); `Some(None)`: back to the characters (the mantle passed).
     pub leave: Option<Option<String>>,
@@ -252,18 +250,6 @@ impl AcctBook {
                     self.said.push("The realm did not keep that change to your family. Try again.".into());
                 }
                 self.asks.extend(crate::account_routes::realm_lineages());
-            }
-            // legacyHost.js switchTo's saveNow: the switch goes only once the save is kept
-            "realmPut" => {
-                let to = self.switch_after_save.take();
-                if let (true, Some(r)) = (ok, self.realm.as_mut()) {
-                    r.2 = data.get("seq").and_then(Value::as_f64).unwrap_or(r.2 + 1.0);
-                }
-                match (ok, to) {
-                    (true, Some(cid)) => self.leave = Some(Some(cid)),
-                    (false, Some(_)) => self.said.push("Your game could not be saved here right now.".into()),
-                    _ => {}
-                }
             }
             // legacyHost.js entomb: the retired elder's character is the realm's tombstone; back to the characters
             "realmDie" => {
@@ -514,16 +500,6 @@ impl AcctBook {
     pub fn ask_die(&mut self, why: &str) -> bool {
         let Some((id, lease, _)) = self.realm.clone() else { return false };
         let a = crate::account_routes::realm_die(&id.into(), &lease.into(), &why.into(), &serde_json::json!({}));
-        a.map(|a| self.asks.push(a)).is_ok()
-    }
-
-    /// legacyHost.js `deps.saveNow()` online: the save put under the joined lease at the next sequence
-    /// (realmSaves.js realmPut). Whether it was asked.
-    pub fn save_now(&mut self, save: &Value) -> bool {
-        let Some((id, lease, seq)) = self.realm.clone() else { return false };
-        let opts = serde_json::json!({ "lease": lease, "seq": seq + 1.0 });
-        let text = Value::String(save.to_string());
-        let a = crate::account_routes::realm_put(&id.into(), &opts, &text, &serde_json::json!({}));
         a.map(|a| self.asks.push(a)).is_ok()
     }
 
