@@ -37,6 +37,9 @@ use crate::places::Loaded;
 use context::{static_door_gate, Building, DoorGate, DoorPress, TreasurePool, TreasureSource};
 use doors::WayDoor;
 
+/// loot.js DROP_ICON_ARCHIVES.clothing.
+const PILE_ARCHIVE: u16 = 204;
+
 /// What the street door's gates read of the world, set by the client each tick.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DoorWorld {
@@ -527,6 +530,13 @@ impl InteriorHosts {
     /// The step through a door the last arrival showed, once (for an online source's room).
     pub fn take_walked(&mut self) -> Option<Walked> {
         self.walked.take()
+    }
+
+    /// The room's standing people and its treasure piles as still flats (archive, record, point); a pile wears the
+    /// clothing archive's record 0 (seedInteriorTreasure's `DROP_ICON_ARCHIVES.clothing, 0`).
+    pub fn still_flats(&self) -> Vec<(u16, u16, [f64; 3])> {
+        let people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| (p.archive, p.record, p.pos));
+        people.chain(self.piles.0.iter().map(|(_, at, _)| (PILE_ARCHIVE, 0, *at))).collect()
     }
 
     /// One frame: the doors' words, the ground's frame and the people's marks.

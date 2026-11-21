@@ -786,6 +786,10 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
+        // pkg-worldhosts: a room's people and piles are drawn with the mobiles
+        let still = self.interior.still_flats();
+        self.mobiles_drawn |= !still.is_empty();
+        // pkg-worldhosts end
         if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
@@ -801,6 +805,9 @@ impl Client {
                 let (w, eye) = (&mut self.world, self.cam.eye.map(|v| v as f64));
                 drawn.opaque.extend(w.sections.flats(a, &w.scene.sections, eye, now, self.sprite_dt, &ground, &mut up));
             }
+            // pkg-worldhosts: the room's still flats
+            drawn.opaque.extend(self.sprites.still(&still, &mut up));
+            // pkg-worldhosts end
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {

@@ -252,5 +252,12 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
         })
         .collect();
     assert_eq!(clips, [94, 7]);
+    assert_eq!(h.still_flats(), vec![(182, 0, [1.0, 0.0, 1.0])]);
+    h.piles.0.push((
+        "treasure:0".into(),
+        [2.0, 0.0, 2.0],
+        context::treasure_source(0, Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 }, None),
+    ));
+    assert_eq!(h.still_flats()[1], (204, 0, [2.0, 0.0, 2.0]), "a pile wears the clothing archive's first record");
     assert_eq!(out.room_people, vec![person]);
 }
