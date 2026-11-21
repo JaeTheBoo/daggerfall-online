@@ -11,6 +11,11 @@ crate_root="$(cd "$here/../.." && pwd)"
 : "${ARENA2_PATH:?set ARENA2_PATH to the ARENA2 folder}"
 OUT="${OUT:-$(mktemp -d -t dfo-local-play-XXXXXX)}"
 mkdir -p "$OUT"
+# the continent's bake (outside the repo) the open country's ground reads: made from ARENA2 once, when missing
+bake="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
+if [ ! -s "$bake" ]; then
+  node --input-type=module -e "const m = await import('$crate_root/conformance/assets/world.mjs'); await m.default(process.env.ARENA2_PATH);"
+fi
 rm -f "$OUT/run.json"
 node "$here/servers.mjs" "$OUT/run.json" > "$OUT/servers.log" 2>&1 &
 servers=$!
@@ -29,12 +34,21 @@ cont="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
 # the servers stand the character homes (CHAR_HOME on): a tab's join of a saved character is refused with 'home', so
 # the pick boots through the home as the page does
 export DFO_CHAR_HOME="${DFO_CHAR_HOME:-1}"
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
+# each test runs even when one before it failed; the run exits non-zero at the end if any did (pkg-panels-trade)
+failed=()
+play() {
+  DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact "$1" ||
+    failed+=("$1")
+}
+play "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
 # the level-up through the character's home (headless): Ascend's `do` and the home's `did`
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_level_up
+play online::local_play::local_level_up
 # a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
-DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_spell_rename
+play online::local_play::local_spell_rename
+# pkg-panels-trade: one Buy at the seeded hired trader through the character home's lease
+play online::local_play::local_vendor_buy
 echo "local play: $OUT"
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "local play failed: ${failed[*]}"
+  exit 1
+fi

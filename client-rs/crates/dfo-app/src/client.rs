@@ -644,7 +644,9 @@ impl Client {
         self.clock_ms += dt * 1000.0;
         self.stream.frame(dt);
         self.seat_back();
+        let mut heir_open = false; // pkg-panels-acct
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            heir_open = std::mem::take(&mut o.world.acct.open_succession); // pkg-panels-acct
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
@@ -655,6 +657,12 @@ impl Client {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0.0, |d| d.as_millis() as f64);
             crate::panels::social::feed_social(&mut p.feed, &mut o.world, wall);
+        }
+        if heir_open && self.panels.feed.succession.is_some() {
+            // pkg-panels-acct: the Succession stands over the Family window that passed the mantle
+            let skin = self.skin(); // pkg-panels-acct
+            let player = Ctx::of(&*self.source).player; // pkg-panels-acct
+            self.panels.open(PanelId::Succession, skin, player); // pkg-panels-acct
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
@@ -2736,6 +2744,9 @@ impl Client {
         let here = self.interior.building().map(|(street, m, k)| (street.clone(), m, k));
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let entity = online.and_then(|o| o.driver.entity.clone());
+        // foragingWait.js record(): the wait the entity carries // pkg-panels-open
+        self.open_doors.forage =
+            crate::panels::open_doors::sane_wait(entity.as_ref().and_then(|e| e.get("foragingWait"))); // pkg-panels-open
         self.open_doors.decor_here = match (here, entity) {
             (Some((Place::Exterior { region, .. }, m, k)), Some(e)) => {
                 let r = dfo_assets::maps::REGION_NAMES.iter().position(|n| *n == region).map_or(-1, |r| r as i64);
@@ -2744,8 +2755,11 @@ impl Client {
             _ => false,
         };
         let room = self.interior.room().filter(|_| self.open_doors.decor_here);
+        let (e, f) = (self.cam.eye, self.cam.forward()); // pkg-panels-open
+        let aim = ([e[0] as f64, e[1] as f64, e[2] as f64], [f[0] as f64, f[1] as f64, f[2] as f64]); // pkg-panels-open
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.world.open.decor_room = room;
+            o.world.open.aim = Some(aim); // socialPick.js pickPeerInFront's camPos and fwd
         }
         if self.open_doors.decor_here && self.panels.feed.decor.is_none() {
             self.panels.feed.decor = Some(Box::new(crate::panels::open_doors::NetDecor));
@@ -2761,14 +2775,17 @@ impl Client {
                 h.text.say(&said);
             }
         }
-        let lines = self.quest.board_lines(Some(&player));
+        let lines = self.quest.board_cards(Some(&player)); // pkg-panels-open
+        let lines = lines.into_iter().map(|c| (c.id, c.title, c.giver, c.text)).collect(); // pkg-panels-open
         let gate_card = self.scenes3.gate_card.clone();
+        let sd_card = crate::panels::open_doors::sd_card(self.sd.hub.record(0)); // pkg-panels-open
         let (arena2, sky) = (self.scenes3.arena2.clone(), self.scenes3.sky);
         let rumours = &mut self.open_doors.rumours;
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.world.open.lines = lines;
             o.world.open.gate_card = gate_card;
-            // rumorMill.js getNewsOrRumorsForBulletinBoard: the town's rumour, once a board's town is known
+            o.world.open.sd_card = sd_card; // pkg-panels-open
+                                            // rumorMill.js getNewsOrRumorsForBulletinBoard: the town's rumour, once a board's town is known
             let region = o.world.open.town.as_ref().and_then(|t| t.region);
             if let (Some(region), Some((now, _))) = (region, sky) {
                 let mill = rumours.get_or_insert_with(|| {

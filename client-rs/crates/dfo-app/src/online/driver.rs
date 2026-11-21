@@ -511,7 +511,9 @@ impl Driver {
         self.clock = now;
         let _g = self.rt.enter();
         self.read_logo(world);
-        let asks = self.front.lock().take_asks();
+        let mut asks = self.front.lock().take_asks();
+        self.said.append(&mut world.acct.said); // pkg-panels-acct
+        asks.extend(self.family_leave(world.acct.leave.take(), now)); // pkg-panels-acct
         for a in asks {
             match a {
                 FrontAsk::SignIn { handle, password } => {
@@ -558,6 +560,14 @@ impl Driver {
         }
         self.pump_relay(world, now);
         self.pump_gs(world, now);
+        // tradeSession.js mgr.tick (and duelSession.js tick): the asks' ages, the range rule, the frames out // pkg-panels-open
+        if let Some(r) = self.relay.as_ref() {
+            world.open.relay_says(r.trade_ok(), r.duel_ok(), &r.id); // pkg-panels-open
+        } // pkg-panels-open
+        for r in world.open.tick_sessions() {
+            self.send_route(r, now); // pkg-panels-open
+        } // pkg-panels-open
+        self.said.append(&mut world.open.take_said()); // pkg-panels-open
     }
 
     /// pkg-dungeon-windows: what the arena hall's link is made with (online/arena.rs): the relay and the page's minter.
@@ -769,6 +779,32 @@ impl Driver {
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
+            }
+        }
+    }
+
+    /// pkg-panels-acct: legacyHost.js switchTo's `play` (world.js loadCharacter: online a member is a realm character
+    /// of their own, joined through the realm's boot, never one the roster does not hold) and the mantle's end: the
+    /// rooms left, then the member picked, or the characters shown.
+    fn family_leave(&mut self, leave: Option<Option<String>>, now: f64) -> Option<FrontAsk> {
+        let to = leave?;
+        if let Some(id) = &to {
+            if !self.front.lock().rows.iter().any(|r| &r.id == id) {
+                self.said.push("That member is not one of your realm characters.".into());
+                return None;
+            }
+        }
+        if let Some(r) = self.relay.as_mut() {
+            r.leave(now);
+        }
+        if self.home.take().is_some() {
+            self.relay_socks.close(HOME_SOCK, 1000, "switch".into());
+        }
+        match to {
+            Some(id) => Some(FrontAsk::Pick(id)),
+            None => {
+                self.back_to_pick("The mantle has passed. Choose who carries the line on.");
+                None
             }
         }
     }
@@ -1645,6 +1681,12 @@ impl Driver {
         true
     }
 
+    /// pkg-panels-trade: whether a trade act's lease is out with the home (the local play's Buy waits on it).
+    #[cfg(test)]
+    pub fn trade_busy(&self) -> bool {
+        self.trade_lend.busy()
+    }
+
     /// pkg-panels-trade: a trade panel's realm act (ui/lend_trade.rs, realmSaves.js realmGoldAct over the home's
     /// `transact`): the lend asked of the home. Whether the press was one (then it is answered here).
     fn trade_act(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
@@ -2044,6 +2086,10 @@ impl Driver {
             "send_relay_cfg" => {
                 r.send_relay_cfg(arg, now);
             }
+            // duelSession.js `send` = online.sendDuel(data): to the peer
+            "send_duel" => {
+                r.send_duel(arg, None, now);
+            }
             // the relay's other named sends (send_delve ...)
             _ => {
                 r.send_named(send, arg, now);
@@ -2134,7 +2180,11 @@ impl Driver {
                     // pkg-panels-open
                     Some(h) => match h.act(k, a, wall_ms()) {
                         // pkg-panels-open
-                        Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame), // pkg-panels-open
+                        // the act's `did` is answered as a screen's act is (act_answered: the book's change, or why not)
+                        Some((n, frame)) => {
+                            self.acts_asked.push((n, k)); // pkg-panels-open
+                            self.relay_socks.send(HOME_SOCK, frame); // pkg-panels-open
+                        }
                         None => self.said.push("Wait for the realm to answer your last change.".into()), // pkg-panels-open
                     }, // pkg-panels-open
                     None => self.said.push("The realm is not reachable.".into()), // pkg-panels-open CLIENT-DECIDES
