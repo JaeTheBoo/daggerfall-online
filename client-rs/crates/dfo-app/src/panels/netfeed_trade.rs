@@ -61,7 +61,14 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // the post window (enhancedPost.js over serverPost.js): the box's look and the pieces read
     (feed.post_box, feed.post_read) = (world.post_box.clone(), world.post_read.clone());
     // the season window's boards (seasonBookHost.js source): asked as it opens, each row's state and answer
-    feed.season = Some(serde_json::json!({ "boards": world.season_boards.clone(), "signedIn": world.signed_in }));
+    // and the seats' season, read off the seats' list as the hourglass's source carries it (world.js seatsOpen, zero)
+    let seats_open = world.seats.open == Some(true);
+    feed.season = Some(serde_json::json!({
+        "boards": world.season_boards.clone(),
+        "signedIn": world.signed_in,
+        "seatsOpen": seats_open,
+        "zero": if seats_open { world.seats.zero } else { None },
+    }));
     // the Vendors tab (vendorTab.js load): the traders' last answer, read by the tab
     feed.vendors = Some(Box::new(super::vendor_tab::VendorsFeed {
         answer: t.vendors.clone(),

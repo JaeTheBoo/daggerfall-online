@@ -230,8 +230,8 @@ impl Counter {
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
         let hall_mode = self.hall_kind.and_then(hall_service_mode);
-        let opened = talk_of(m);
         let service = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("");
+        let opened = talk_of(m);
         let Some(p) = world.player_mut() else { return false };
         let trade = |mode| Some(Trade { mode, ..Trade::default() });
         match i {

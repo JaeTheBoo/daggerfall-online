@@ -26,6 +26,8 @@ const SHUT: [&str; 3] = ["seats-closed", "no-session", "auth"];
 pub struct SeatFeed {
     /// Whether the seats are open to this account (None: not read).
     pub open: Option<bool>,
+    /// The seat week Season 0 began (`townSeatBook.zero`, the list's `data.zero`), None unsaid.
+    pub zero: Option<i64>,
     /// Each listed seat by key.
     seats: HashMap<String, Value>,
     list_at: Option<f64>,
@@ -38,8 +40,6 @@ pub struct SeatFeed {
     // pkg-winrows-timers
     /// The list's seats as it said them (`seatBook.data.seats`), None before a list is read.
     pub list: Option<Value>,
-    /// townSeatBook.js `zero`: the week Season 0 began, as the list last said (None: no Season counted).
-    pub zero: Option<i64>,
 }
 
 fn key_of(v: &Value) -> String {
@@ -88,6 +88,7 @@ impl SeatFeed {
                 self.list_at = (err != Some("no-session")).then_some(now);
                 if ok {
                     self.open = Some(true);
+                    self.zero = data.get("zero").and_then(Value::as_i64);
                     let rows = data.get("seats").and_then(Value::as_array).cloned().unwrap_or_default();
                     self.seats = rows.iter().filter_map(|s| Some((key_of(s.get("key")?), s.clone()))).collect();
                     // pkg-winrows-timers

@@ -882,6 +882,14 @@ impl Client {
                 o.read_records();
             }
             // pkg-screens end
+            // a shop's shelf opens its wares to buy, the home's roll (stockLists.js)
+            let shop_shelf = self.interior.take_shop_shelf();
+            let quality = self.interior.building_quality();
+            if let (Some((i, bt)), Some(o)) =
+                (shop_shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.open_shelf(i, bt, quality);
+            }
             let met = self.interior.take_met();
             // pkg-winrows-residents
             let met = met.or(street_met);
@@ -1102,7 +1110,9 @@ impl Client {
         let mobiles = [self.source.view().mobiles.as_slice(), &layout.mobiles(self.clock_ms, false)].concat();
         pool.step(&tells, &mobiles);
         self.dungeon.lying = pool.lying();
-        self.audio.bus.post_all(pool.cues.drain(..));
+        // the Audio tab's Monster Volume (monsterVolume.js): what a foe calls and strikes with
+        let loud = crate::panels::enh::volume_of(&self.screens.store, "Prefs/monsterVolume");
+        self.audio.bus.post_all(pool.cues.drain(..).map(|c| scaled(c, loud)));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // pkg-worldhosts: the town's merchant yards (src/scenes/merchantYardsHost.js frame), outdoors on the town's own
         let town = loaded.and_then(|l| l.town.as_ref()).filter(|_| outside);
@@ -2481,6 +2491,17 @@ impl Client {
         self.panels.layers.forecast.clone_from(&self.scenes3.forecast_line);
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
+        // the Enhanced Controls pane's Confirm: the bindings saved and in force; else the pane reads the ones in force
+        match self.panels.bindings_out.take() {
+            Some(b) => {
+                b.save();
+                self.screens.bindings = b;
+            }
+            None if self.panels.bindings != self.screens.bindings => {
+                self.panels.bindings = self.screens.bindings.clone()
+            }
+            None => {}
+        }
         for (key, value) in self.panels.prefs.drain(..) {
             store.set(key, value);
             store.save();
@@ -3773,6 +3794,16 @@ fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
         (Some(u), Some(k)) if u != k && sheet(u) && sheet(k) => Some(k),
         _ => None,
     }
+}
+
+/// A cue at `k` times its own volume.
+fn scaled(mut c: dfo_audio::cues::Cue, k: f64) -> dfo_audio::cues::Cue {
+    use dfo_audio::cues::Cue;
+    match &mut c {
+        Cue::OneShot { volume, .. } | Cue::Play3d { volume, .. } => *volume *= k,
+        _ => {}
+    }
+    c
 }
 
 #[cfg(test)]

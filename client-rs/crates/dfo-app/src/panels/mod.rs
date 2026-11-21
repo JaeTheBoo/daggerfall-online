@@ -204,6 +204,7 @@ panel_ids! {
     StartChoice = "startchoice",
     // pkg-dungeon-windows
     Arena = "arena",
+    CardTable = "cardtable", // pkg-screens
 }
 
 /// What a window reads while it answers or draws.
@@ -237,6 +238,8 @@ pub struct PCtx<'a> {
     pub store: &'a Store,
     /// The DFO Grimoire dress is worn.
     pub grimoire: bool,
+    /// The key bindings in force (the Enhanced Controls pane stages over them).
+    pub bindings: &'a crate::bindings::Bindings,
 }
 
 impl<'a> PCtx<'a> {
@@ -260,6 +263,8 @@ impl<'a> PCtx<'a> {
         static BOXES: std::sync::LazyLock<dfo_ui::msgbox::MsgBoxArt> =
             std::sync::LazyLock::new(|| dfo_ui::msgbox::MsgBoxArt { slices: Vec::new(), buttons: Vec::new() });
         static STORE: std::sync::LazyLock<Store> = std::sync::LazyLock::new(Store::default);
+        static BINDINGS: std::sync::LazyLock<crate::bindings::Bindings> =
+            std::sync::LazyLock::new(crate::bindings::Bindings::defaults);
         PCtx {
             feed,
             player,
@@ -279,6 +284,7 @@ impl<'a> PCtx<'a> {
             doll: None,
             store: &STORE,
             grimoire: false,
+            bindings: &BINDINGS,
         }
     }
 }
@@ -353,6 +359,8 @@ pub enum Out {
     Pref(&'static str, String),
     /// Store several choices at once (a tab's or every row's defaults).
     Prefs(Vec<(&'static str, String)>),
+    /// Keep these key bindings (the Enhanced Controls pane's Confirm): saved, and in force from the next frame.
+    Bindings(Box<crate::bindings::Bindings>),
 }
 
 /// One DFO window up.
@@ -542,6 +550,7 @@ macro_rules! ctx {
             doll: $doll,
             store: $store,
             grimoire: $s.grimoire,
+            bindings: &$s.bindings,
         }
     };
 }
@@ -587,6 +596,9 @@ pub struct Panels {
     pub heading: f64,
     /// The choices a window stored ([`Out::Pref`]), for the host's store.
     pub prefs: Vec<(&'static str, String)>,
+    /// The key bindings in force, set by the host; and the ones a window confirmed ([`Out::Bindings`]), for the host.
+    pub bindings: crate::bindings::Bindings,
+    pub bindings_out: Option<crate::bindings::Bindings>,
     /// The pad's cursor, window pixels, while the pad shows it.
     pub pad_cursor: Option<(f64, f64)>,
     /// The Grimoire dress is worn (set by the host each frame), and its desk once cut (None: not yet; Some(None):
@@ -642,6 +654,8 @@ impl Panels {
             vitals: dfo_intent::Hud::default(),
             heading: 0.0,
             prefs: Vec::new(),
+            bindings: crate::bindings::Bindings::defaults(),
+            bindings_out: None,
             pad_cursor: None,
             grimoire: false,
             grim_desk: None,
@@ -963,6 +977,10 @@ impl Panels {
             Out::Field { tag, label, value } => self.ask(tag, label, value),
             Out::Pref(key, value) => self.prefs.push((key, value)),
             Out::Prefs(list) => self.prefs.extend(list),
+            Out::Bindings(b) => {
+                self.bindings = (*b).clone();
+                self.bindings_out = Some(*b);
+            }
             Out::Confirm { tag, rows } => {
                 self.next_box += 1;
                 let rows = rows.into_iter().map(BoxRow::centred).collect();
@@ -1128,11 +1146,12 @@ impl Panels {
                     self.arrange.seen.clear();
                     let bar =
                         hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
+                    let scale = enh::hud_scale_of(store);
                     let hud_from = q.len();
                     // pkg-panels-open: the drawn hotbar's sheet kept for its presses (hud_click)
                     let pvp = self.hotbar_pvp.clone(); // pkg-panels-open
                     self.hotbar_sheet = // pkg-panels-open
-                        e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, pvp);
+                        e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, scale, pvp);
                     // hosts3-gaps4: the saddle panel in the saddle, Enhanced Plus only (the host's gate)
                     if let Some(d) = self.feed.saddle.as_ref() {
                         let hud = hud_from..q.len();

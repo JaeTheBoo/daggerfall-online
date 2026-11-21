@@ -207,6 +207,9 @@ pub struct InteriorHosts {
     pub shelves: Vec<Door>,
     pub records_here: bool,
     shelf_pressed: bool,
+    /// A press on a shop's shelf this tick (worldModes.js openShelf): the shelf's place among the room's and the
+    /// building's type.
+    shop_shelf: Option<(usize, i64)>,
     /// A tavern room's card tables, and a press on one this tick (worldModes.js sitAtCardTable).
     pub tables: Vec<tables::RoomTable>,
     table_pressed: Option<usize>,
@@ -567,6 +570,20 @@ impl InteriorHosts {
                 match t > doors::DOOR_REACH {
                     true => self.says.push(doors::TOO_FAR_TEXT.into()),
                     false => self.shelf_pressed = true,
+                }
+                intents.remove(at);
+                return intents;
+            }
+        }
+        // worldModes.js shelvesAct: a shop's shelf opens its wares to buy
+        let shop = self.building.as_ref().map(|b| b.building_type).filter(|t| dfo_sysa::building_locks::is_shop(*t));
+        if let (false, Some(bt)) = (is_bash, shop) {
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            let person = self.person_hit(eye, dir).map(|(_, t)| t);
+            if let Some((i, t)) = shelf.filter(|(_, t)| person.is_none_or(|p| *t < p)) {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.shop_shelf = Some((i, bt as i64)),
                 }
                 intents.remove(at);
                 return intents;
@@ -1187,6 +1204,16 @@ impl InteriorHosts {
     }
 
     /// The press on a person this tick took, once (for the source, which opens its window).
+    /// A press on a palace's Hall of Records shelf this tick, taken.
+    /// The room's building's quality (its record's), 0 outside one.
+    pub fn building_quality(&self) -> f64 {
+        self.building.as_ref().map_or(0.0, |b| b.quality)
+    }
+
+    pub fn take_shop_shelf(&mut self) -> Option<(usize, i64)> {
+        self.shop_shelf.take()
+    }
+
     /// A press on a palace's Hall of Records shelf this tick, taken.
     pub fn take_shelf(&mut self) -> bool {
         std::mem::take(&mut self.shelf_pressed)
