@@ -12,7 +12,7 @@ use std::time::Duration;
 use dfo_intent::Intent;
 use dfo_net::account::account_refusal_text;
 use dfo_net::account_io::{Account, Minter, Transport};
-use dfo_net::gs::{GsEffect, GsSession, HelloParts, GS_TOKEN_ROOM};
+use dfo_net::gs::{GsEffect, GsEvent, GsSession, HelloParts, GS_TOKEN_ROOM};
 use dfo_net::gs_hosts::vitals::VitalsHost;
 use dfo_net::identity::{forget_session, keep_session, stored_session, Storage, StoredSignIn};
 use dfo_net::intent::NetWorld;
@@ -108,6 +108,9 @@ pub struct Driver {
     /// The relay room joined.
     pub room: Option<String>,
     front: Front,
+    /// The served doors (host/doors.rs): the room stood in, whether the seat serves the open world, the curse book's
+    /// ask again.
+    pub doors: crate::host::doors::Doors,
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
@@ -174,6 +177,7 @@ impl Driver {
             place: None,
             room: None,
             front,
+            doors: crate::host::doors::Doors::default(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -246,6 +250,15 @@ impl Driver {
         }
         self.pump_relay(world, now);
         self.pump_gs(world, now);
+        if let Some(Intent::Ui(ask)) = self.doors.frame(wall_ms()) {
+            let links: Vec<&RelaySession> = self.relay.iter().collect();
+            let route = world.route_ui(&ask, &links);
+            self.send_route(route, world, now);
+        }
+    }
+
+    pub fn front(&self) -> &Front {
+        &self.front
     }
 
     fn heard(&mut self, done: Done, world: &mut NetWorld, now: f64) {
@@ -345,6 +358,7 @@ impl Driver {
             Some(Box::new(self.minter.clone())),
         );
         relay.join(&room, None, now);
+        self.doors.serve("setStoodRoom", &json!(room));
         self.relay = Some(relay);
         self.room = Some(room);
         // shortcut: the hello's stats are the motor's defaults, not the save's live Speed, Running and Swimming
@@ -426,6 +440,9 @@ impl Driver {
         }
         let room = g.room().map(str::to_string);
         for ev in g.take_events() {
+            if let GsEvent::CellsServed(on) = &ev {
+                self.doors.serve("setCellsServed", &json!(on));
+            }
             world.heard_gs(room.as_deref(), ev);
         }
         for room in mints {

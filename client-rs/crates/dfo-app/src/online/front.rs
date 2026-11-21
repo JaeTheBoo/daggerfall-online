@@ -84,6 +84,8 @@ pub struct FrontState {
     pub rows: Vec<RealmCharacter>,
     pub picked: usize,
     asks: Vec<FrontAsk>,
+    /// The world's box up now (the staff message box, through panels/netfeed.rs), for the window's feed.
+    pub ask_box: Option<crate::panels::uicards::AskBox>,
 }
 
 impl Default for FrontState {
@@ -97,6 +99,7 @@ impl Default for FrontState {
             rows: Vec::new(),
             picked: 0,
             asks: Vec::new(),
+            ask_box: None,
         }
     }
 }

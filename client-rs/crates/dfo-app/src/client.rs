@@ -664,6 +664,9 @@ impl Client {
             let (sp, cp) = (pose.pitch as f64).sin_cos();
             a.reveal.tick(&mut a.world, dt, pose.eye.map(f64::from), [sy * cp, sp, cy * cp]);
         }
+        if let Some(f) = &self.front {
+            self.panels.feed.ask_box = f.lock().ask_box.clone();
+        }
         let player = Ctx::of(&*self.source).player;
         let free = !self.screens.is_open();
         self.panels.watch(player, skin, free);

@@ -48,6 +48,9 @@ pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
 /// Once a frame: the net world's account asks (the staff messages' reads and OKs) sent through the account service,
 /// each answer handed back, so the staff box and the Staff chat tab move. The orders an answer carried go to every
 /// room the page holds (`links`); a staff cut first lets the minter's token go (`forget`, the minter's `forget`).
+// shortcut: the online driver spawns each ask on its runtime instead (online/driver.rs pump); this awaits them in
+// turn. Drop one of the two when the window's acts move onto the runtime.
+#[allow(dead_code)]
 pub async fn pump_account(
     world: &mut NetWorld,
     account: &Account,

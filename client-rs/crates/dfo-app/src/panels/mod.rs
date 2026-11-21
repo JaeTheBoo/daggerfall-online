@@ -20,9 +20,6 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
-// shortcut: only the online game layer calls it, and this client runs the offline viewer; drop the allow when the
-// app drives a NetWorld.
-#[allow(dead_code)]
 pub mod netfeed;
 pub mod pads;
 pub mod panes;

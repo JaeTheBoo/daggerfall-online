@@ -60,6 +60,8 @@ pub struct OnlineWorld {
     collider: Collider,
     origin: Option<(i32, i32)>,
     born: Instant,
+    /// The panes' rows the net world fills (panels/netfeed.rs), handed to the window through the front.
+    panes: crate::panels::feed::Feed,
 }
 
 impl OnlineWorld {
@@ -89,6 +91,7 @@ impl OnlineWorld {
             collider: Collider::new(),
             origin: None,
             born: Instant::now(),
+            panes: crate::panels::feed::Feed::default(),
         }
     }
 
@@ -156,6 +159,9 @@ impl WorldSource for OnlineWorld {
         self.driver.pump(&mut self.world, now);
         self.driver.send_acts(&mut self.world, &mut self.books, now);
         self.step(dt, now);
+        // shortcut: no served entity, guild view or home row reaches the online build yet, so only the ask box fills
+        crate::panels::netfeed::fill(&mut self.panes, &mut self.world, &crate::panels::netfeed::PaneRows::default());
+        self.driver.front().lock().ask_box = self.panes.ask_box.take();
     }
 
     fn view(&self) -> &WorldView {
@@ -318,6 +324,7 @@ mod tests {
         assert_eq!(w.view().place, Some(place.clone()));
         let opened = relay.out.lock().unwrap()[0].clone();
         assert_eq!(opened, json!({"op": "open", "sock": 1, "url": "wss://relay.replay.invalid/room/world:13,21"}));
+        assert!(w.driver.doors.server_holds_foes_here(), "the doors stand in the cell room, which the seat serves");
 
         // 3. enter: the relay's hello with the minted token, its welcome naming the game server, the seat's hello
         w.arrived(&place, Pose { eye: [0.0, 1.6, 0.0], yaw: 0.0, pitch: 0.0 });
