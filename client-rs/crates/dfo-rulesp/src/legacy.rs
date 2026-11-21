@@ -206,8 +206,9 @@ pub trait LegacyDeps {
     fn at_rest(&mut self) -> bool {
         false
     }
-    /// `deps.askRest(name, lay)`: whether the rest was asked; its yes is [`LegacyHost::lay_to_rest`].
-    fn ask_rest(&mut self, _name: &str) -> bool {
+    /// `deps.askRest(name, lay)`: whether the rest was asked; its yes is [`LegacyHost::lay_to_rest`] of `row` (the
+    /// remains' id).
+    fn ask_rest(&mut self, _name: &str, _row: &Value) -> bool {
         false
     }
     fn take_item(&mut self, _it: &Value) {}
@@ -265,6 +266,7 @@ pub struct LegacyHost {
     /// are now while the record is the same object (`family_gen`, moved whenever the record is replaced).
     outcome_gen: u64,
     family_gen: u64,
+    past_gen: u64,
     death_seen: bool,
     past: Option<Value>,
     born: Option<(Value, bool)>,
@@ -304,6 +306,7 @@ impl LegacyHost {
             outcome: Value::Null,
             outcome_gen: 0,
             family_gen: 0,
+            past_gen: 0,
             death_seen: false,
             past: None,
             born: None,
@@ -345,9 +348,13 @@ impl LegacyHost {
         }
         jsv::person_ix(&self.family, id)
     }
+    /// The past's person as the JS holds it: the record's own while the record is the same object, else as it last was.
     fn past_person(&self) -> Option<Value> {
-        let id = self.past.as_ref()?;
-        Some(self.ix_of(g(Some(id), "id")).map(|i| self.person(i).clone()).unwrap_or_else(|| id.clone()))
+        let p = self.past.as_ref()?;
+        if self.past_gen != self.family_gen {
+            return Some(p.clone());
+        }
+        Some(self.ix_of(g(Some(p), "id")).map(|i| self.person(i).clone()).unwrap_or_else(|| p.clone()))
     }
     fn retired(p: &Value) -> bool {
         !jsv::nullish(g(Some(p), "retired"))
@@ -447,6 +454,7 @@ impl LegacyHost {
     /// The record replaced by another copy: the kept outcome's persons stay as they last were.
     fn replace_family(&mut self, f: Value) {
         self.outcome = self.live_outcome();
+        self.past = self.past_person();
         self.family = f;
         self.family_gen += 1;
     }
@@ -1402,7 +1410,7 @@ impl LegacyHost {
                         }
                     }
                 }
-                Some("taken") if !self.rest_asked.contains(&id) && d.at_rest() && d.ask_rest(&name) => {
+                Some("taken") if !self.rest_asked.contains(&id) && d.at_rest() && d.ask_rest(&name, &r["id"]) => {
                     self.rest_asked.insert(id);
                 }
                 _ => {}
@@ -1632,6 +1640,7 @@ impl LegacyHost {
         self.store(d);
         self.entomb(false, false, d);
         self.past = Some(json!({ "id": pid }));
+        self.past_gen = self.family_gen;
         json!({ "ok": true, "outcome": self.fall_outcome() })
     }
 
