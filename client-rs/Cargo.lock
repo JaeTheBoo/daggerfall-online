@@ -1177,6 +1177,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesm"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-rulese",
+ "dfo-rulesi",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
