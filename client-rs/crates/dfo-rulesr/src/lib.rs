@@ -7,6 +7,7 @@
 pub mod hollow;
 pub mod jungle_layout;
 pub mod jungle_roadside;
+pub mod pair_halves;
 pub mod road_network;
 pub mod static_door;
 pub mod tamriel_roads;
