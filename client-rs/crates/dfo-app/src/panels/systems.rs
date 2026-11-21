@@ -33,7 +33,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::Reforge | PanelId::Lift if f.reforge.is_some() => Box::new(Reforge(id, ReforgeWindow::default())),
         PanelId::Decor if f.decor.is_some() => Box::new(Decor(DecorPanel::default())),
         PanelId::Rest if f.rest.is_some() => {
-            Box::new(Rest { win: RestWindow::new(Some("KeyR".into())), art: None, tried: false })
+            Box::new(Rest { win: RestWindow::new(Some("KeyR".into())), art: None, tried: false, host: Default::default() })
         }
         PanelId::Bounty if f.bounty.is_some() => Box::new(Bounty(BountyBoard::default())),
         PanelId::Payday if f.payday.is_some() => Box::new(Payday(PaydayWindow::default())),
@@ -202,6 +202,8 @@ struct Rest {
     win: RestWindow,
     art: Option<RestArt>,
     tried: bool,
+    /// The session's host (rest_open.rs). // pkg-panels-open
+    host: super::rest_open::RestHost,
 }
 
 impl Panel for Rest {
@@ -210,19 +212,30 @@ impl Panel for Rest {
     }
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
         let Some(s) = c.feed.rest.as_deref() else { return Out::Close };
+        let s = &super::rest_open::Hosted(s, self.host.hours()); // pkg-panels-open
         let r = match ev {
             PEv::Key { code, .. } => self.win.key_down(s, code),
             PEv::KeyUp(code) => self.win.key_up(code),
             PEv::Down { v: Some((x, y)), right: false, .. } => self.win.click(s, self.art.as_ref(), x, y),
             _ => RestRequest::None,
         };
+        self.host.answer(&mut self.win, &r); // pkg-panels-open
         match r {
             RestRequest::Close | RestRequest::Finished => Out::SendClose(req(PanelId::Rest, &r)),
             r => out(PanelId::Rest, r, RestRequest::None, RestRequest::Close),
         }
     }
+    fn frame(&mut self, dt: f64, c: &PCtx) -> Out {
+        // pkg-panels-open: restWindow.js tick, the session's clock
+        let v = c.feed.rest.as_deref().and_then(|s| s.vitals());
+        match self.host.frame(dt, v, &mut self.win) {
+            Some(r @ RestRequest::Finished) => Out::SendClose(req(PanelId::Rest, &r)),
+            _ => Out::None,
+        }
+    }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         let Some(s) = c.feed.rest.as_deref() else { return };
+        let s = &super::rest_open::Hosted(s, self.host.hours()); // pkg-panels-open
         if !self.tried {
             self.tried = true;
             self.art = arena2_palette().and_then(|pal| {
