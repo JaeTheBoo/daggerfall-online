@@ -120,8 +120,8 @@ pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option
 
 /// The Professions window's rows online (src/ui/professions/profPages.js and craftHall.js over the book the service
 /// answered): each track's rank, bar and XP line, and the Stores' counts. A snapshot of the book, made each frame.
-// shortcut: the stations, recipes, specialisation cards and first-time standings need the recipe law's tables in the
-// client; they stand empty until a station's rows are served (stationHere is false, so no station page opens).
+// shortcut: the stations, recipes and first-time standings need the recipe law's tables in the client; they stand
+// empty until a station's rows are served (stationHere is false, so no station page opens).
 pub struct Hall {
     tracks: serde_json::Map<String, Value>,
     stores: serde_json::Map<String, Value>,
@@ -169,16 +169,82 @@ impl Hall {
     }
 }
 
+impl Hall {
+    /// profPages.js's specialisation cards (`SPEC_RANKS`): each rank's choices, the one chosen (`specsAt`, a written
+    /// change standing at once), locked under the rank, and a paid change's gate (a change on its way, the week's lock).
+    fn specs(&self, id: &str, rank: f64) -> Vec<dfo_ui_systems::professions::SpecRank> {
+        use dfo_trades::professions::law as l;
+        use dfo_ui_systems::professions::{SpecCard, SpecRank};
+        let t = self.tracks.get(id).cloned().unwrap_or(Value::Null);
+        let (s50, s100) = l::specs_at(&t);
+        let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+        let lock = l::respec_lock_until(&t, now_s);
+        let coming = t.get("respec_to").is_some_and(|v| v.as_str().is_some_and(|s| !s.is_empty()));
+        let merged = !l::disciplines_of(l::track_of(id)).is_empty();
+        l::SPEC_RANKS
+            .iter()
+            .map(|&r| {
+                let r = f64::from(r);
+                let chosen = if r == 50.0 { &s50 } else { &s100 };
+                let cards = l::specialisations(l::track_of(id), r).unwrap_or_default();
+                SpecRank {
+                    rank: r as i64,
+                    chosen: chosen.as_str().map(str::to_string),
+                    locked: rank < r,
+                    waits: coming || lock.is_some(),
+                    lock_until: lock.map(day_of),
+                    trial_until: l::spec_trial_until(&t, r, now_s).map(day_of),
+                    cost: l::RESPEC_MARKS as i64,
+                    days: l::RESPEC_DAYS as i64,
+                    cards: cards
+                        .iter()
+                        .map(|c| SpecCard {
+                            id: c.id.into(),
+                            name: c.name.into(),
+                            text: c.text.into(),
+                            of: merged
+                                .then(|| l::spec_discipline(c.id).map(l::discipline_name))
+                                .flatten()
+                                .map(str::to_string),
+                            later: c.later.map(str::to_string),
+                            coming: None,
+                        })
+                        .collect(),
+                    ..Default::default()
+                }
+            })
+            .collect()
+    }
+}
+
+/// A unix second as its day (YYYY-MM-DD, UTC), as the cards name a date.
+fn day_of(s: f64) -> String {
+    let days = (s / 86_400.0).floor() as i64;
+    // civil from days (Howard Hinnant's algorithm)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
 impl dfo_ui_systems::professions::ProfState for Hall {
     fn professions(&self) -> Vec<dfo_ui_systems::professions::ProfRow> {
         dfo_trades::professions::law::PROFESSIONS.iter().map(|p| self.row(p.id, p.kind == "gathering")).collect()
     }
     fn pane(&self, id: &str) -> dfo_ui_systems::professions::ProfPane {
         let row = self.row(id, dfo_trades::professions::law::is_gathering(id));
+        let specs = self.specs(id, row.rank as f64);
         dfo_ui_systems::professions::ProfPane {
             crafting: !row.gathering,
             row,
             limit_rule: self.limit_rule(),
+            specs,
             ..Default::default()
         }
     }
@@ -302,5 +368,19 @@ mod tests {
         let s = h.stores();
         assert_eq!((s[0].own, s[0].bought), (4, 1));
         assert!(h.limit_rule().starts_with("Only 2 crafts"));
+    }
+
+    #[test]
+    fn the_pane_shows_each_ranks_specialisation_cards_and_the_one_chosen() {
+        use dfo_ui_systems::professions::ProfState;
+        let mut book = ProfBook::new(0.0);
+        book.state
+            .tracks
+            .insert("mining".into(), json!({ "profession": "mining", "xp": 100000, "rank": 60, "spec50": "x" }));
+        let p = Hall::of(&book).pane("mining");
+        assert_eq!(p.specs.len(), 2);
+        assert_eq!((p.specs[0].rank, p.specs[0].locked, p.specs[0].chosen.as_deref()), (50, false, Some("x")));
+        assert!(p.specs[1].locked && !p.specs[0].cards.is_empty());
+        assert_eq!(day_of(86_400.0 * 365.0), "1971-01-01");
     }
 }
