@@ -198,10 +198,11 @@ impl NoticeState for NetNotice {
     }
     fn shown(&self) -> [bool; 5] {
         // work, market, vendors, guilds, seat
-        // shortcut: Work and Market show wherever the region is known (the JS asks profBook.open); Vendors and Guilds
-        // wait on their windows (vendorTab.js, the guild board read)
+        // shortcut: Work and Market show wherever the region is known (the JS asks profBook.open); Guilds waits on
+        // its window (the guild board read). Vendors: noticeWindow.js `vendorHost` stands online (vendorTab.js, the
+        // Vendors screen in panels/vendor_tab.rs, pkg-panels-trade)
         let work = !matches!(&self.writs, Some(Err(e)) if e == "prof-closed");
-        [work, true, false, false, self.seat]
+        [work, true, true, false, self.seat] // pkg-panels-trade
     }
     fn work(&self) -> Option<WorkRead> {
         let mut w = WorkRead { region: self.region_name.clone(), max: 3, ..WorkRead::default() };
