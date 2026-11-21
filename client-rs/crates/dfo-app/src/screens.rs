@@ -437,9 +437,6 @@ enum Ask {
     SheetName,
     /// The travel map's find field (travelMapWindow.js:_openFindBox).
     TravelFind,
-    /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
-    /// The teleport popup over the armed map's pick (teleportPopUp.js), its destination.
-    Teleport(String),
     /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
@@ -494,6 +491,8 @@ pub struct Screens {
     /// travelMapWindow.js `teleportationTravel`: the map open now was armed for a teleport (activateTeleportationTravel),
     /// one visit only.
     teleport_arm: bool,
+    /// The armed map's pick, for the client to open the teleport popup over it (teleportPopUp.js).
+    pub teleport_open: Option<String>,
     pub art: Option<ScreenArt>,
     /// The player's settings and bindings, kept on this computer.
     pub store: Store,
@@ -885,6 +884,7 @@ impl Screens {
         Screens {
             open: None,
             teleport_arm: false,
+            teleport_open: None,
             art,
             store: Store::open(config),
             bindings: Bindings::open(config),
@@ -1140,8 +1140,6 @@ impl Screens {
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
-            // teleportPopUp.js Yes: the teleport asked of the world under the popup's name, as panes.rs's popup asks it
-            (Ask::Teleport(name), _) if yes => self.intents.push(ui_ask("teleport", "Teleport", vec![name])),
             // spellbookWindow.js:_rename: a non-empty answer only.
             (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
                 self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
@@ -1528,13 +1526,13 @@ impl Screens {
                 match a {
                     TravelIntent::Close => Act::Close,
                     // travelMapWindow.js:_pick under `teleportationTravel`: the teleport popup, no journey
-                    // shortcut: the popup is the yes/no message box over its words, not TELE00I0's art; upgrade by
-                    // mounting dfo_ui_panes' TeleportPopUp here.
+                    // on TELE00I0's art: the panes' TeleportPopUp, which the client opens once the map is down (the
+                    // DFO windows draw only with no classic screen up, so the map closes under the popup here)
                     TravelIntent::Travel { region, map_index } if self.teleport_arm => {
                         match world.name_of(region, map_index) {
                             Some(name) => {
-                                let rows = vec![format!("Teleport to {name}?")];
-                                Act::Ask(Ask::Teleport(name), rows, BoxKind::YesNo)
+                                self.teleport_open = Some(name);
+                                Act::Close
                             }
                             None => Act::None,
                         }

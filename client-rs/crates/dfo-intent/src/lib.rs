@@ -587,6 +587,12 @@ pub struct LevelUp {
     pub all_maxed: bool,
     pub vitals: Vec<(String, String)>,
     pub ribbon: Vec<String>,
+    /// levelProgress: the bar's label, its points now and at the next level, and whether the cap is reached.
+    #[serde(default)]
+    pub progress: Option<(String, f64, f64, bool)>,
+    /// riseRibbon's facts beside each `ribbon` name: the shown value, whether it just rose, its career group.
+    #[serde(default)]
+    pub ribbon_facts: Vec<(i32, bool, String)>,
 }
 
 /// The quest the tracker card shows, worded by the quest lens.

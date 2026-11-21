@@ -131,6 +131,7 @@ pub fn level_up_of(me: &Character, spread: &[i32; 8]) -> Option<LevelUp> {
     let all_maxed = rows.iter().all(|r| r.capped);
     let s: Vec<f64> = spread.iter().map(|&n| f64::from(n)).collect();
     let (level, max, gain) = level_health_preview(me, Some(&s));
+    let ribbon = rise_ribbon(me);
     Some(LevelUp {
         crown: format!("You have risen to level {level}"),
         rows,
@@ -140,8 +141,37 @@ pub fn level_up_of(me: &Character, spread: &[i32; 8]) -> Option<LevelUp> {
             ("Level".into(), format!("{} -> {level}", me.level_or1())),
             ("Health".into(), format!("{max} (+{gain})")),
         ],
-        ribbon: Vec::new(),
+        ribbon: ribbon.iter().map(|r| r.0.clone()).collect(),
+        progress: Some(level_progress(me)),
+        ribbon_facts: ribbon.into_iter().map(|r| (r.1, r.2, r.3)).collect(),
     })
+}
+
+/// levelUpView.js `levelProgress` for an online character: the cap's full bar, else the climb in the sheet's points.
+fn level_progress(me: &Character) -> (String, f64, f64, bool) {
+    use dfo_sheet::level::{at_level_cap, online_level_raw_points};
+    if at_level_cap(me) {
+        return ("Highest level reached".into(), 1.0, 1.0, true);
+    }
+    let (now, max) = online_level_raw_points(me);
+    ("Skill progress to next level".into(), now, max, false)
+}
+
+/// levelUpView.js `riseRibbon`: the career's skills, primary, major then minor, each with its shown value and group.
+// shortcut: no skill reads as risen (`skillRecentlyIncreased` reads the HUD's rise book, not in the save) and no
+// role note is worded; upgrade when the rises reach the sheet.
+fn rise_ribbon(me: &Character) -> Vec<(String, i32, bool, String)> {
+    let Some(c) = me.career.as_ref() else { return Vec::new() };
+    let mut out: Vec<(String, i32, bool, String)> = Vec::new();
+    for (list, group) in [(&c.primary_skills, "Primary"), (&c.major_skills, "Major"), (&c.minor_skills, "Minor")] {
+        for id in list.iter().flatten().map(|n| n.num()) {
+            let Some(name) = (id >= 0.0).then(|| SKILL_NAMES_EN.get(id as usize)).flatten() else { continue };
+            // a later group's claim on a skill wins, as the JS Map's set does
+            out.retain(|r| r.0 != *name);
+            out.push((name.to_string(), display_skill_value(me, id as usize) as i32, false, group.into()));
+        }
+    }
+    out
 }
 
 /// The attributes' names as the rollout labels them, in STAT_KEYS_ORDER.
@@ -315,8 +345,18 @@ mod tests {
         s["startingLevelUpSkillSum"] = json!(10);
         s["currentLevelUpSkillSum"] = json!(400);
         s["career"]["hitPointsPerLevel"] = json!(20);
+        s["career"]["primarySkills"] = json!([18, 19]);
+        s["career"]["majorSkills"] = json!([19]);
         let me: Character = serde_json::from_value(s.clone()).unwrap();
         let lv = level_up_of(&me, &[0; 8]).expect("a level is owed");
+        let (label, _, max, cap) = lv.progress.clone().expect("the bar's progress");
+        assert!(label == "Skill progress to next level" && max >= 1.0 && !cap);
+        assert_eq!(lv.ribbon.len(), lv.ribbon_facts.len());
+        assert_eq!(
+            lv.ribbon_facts.iter().map(|f| f.2.as_str()).collect::<Vec<_>>(),
+            ["Primary", "Major"],
+            "a later group wins"
+        );
         assert_eq!((lv.pool, lv.rows.len(), lv.rows[0].value), (5, 8, 60));
         assert!(lv.rows.iter().all(|r| r.can_raise && !r.can_lower));
         let lv = level_up_of(&me, &[2, 0, 0, 0, 3, 0, 0, 0]).unwrap();
