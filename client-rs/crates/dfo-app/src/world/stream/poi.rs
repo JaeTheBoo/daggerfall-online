@@ -3,7 +3,8 @@
 //! the ground under it, and taken down with its pixel or when the feed drops it. The feed's law is dfo-actors'
 //! `poi::feed`; the same-build and height rules are dfo-hosts' `land::poi`; the mesh is dfo-scene's `poi_mesh`.
 //!
-//! Departures, named: a POI stands whole in one frame once its bytes are held (the JS steps it under a 4 ms budget);
+//! Departures, named: a POI stands whole once its bytes are held, stands kept to the 4 ms budget a frame between
+//! POIs (the JS steps within one);
 //! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
 //! `poi_bakes`) with no emission map drawn (no emissive slot in the scene pass), no sampler and no blend sort; the part's
 //! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
@@ -17,6 +18,9 @@ use dfo_hosts::land::poi::{place_parts, poi_height, same_build, scene_part, POI_
 use dfo_render::{MeshData, MeshDraw, TexKey};
 use dfo_scene::poi_mesh::{decode_poi_mesh, PoiMesh};
 use serde_json::Value;
+
+/// poiHost.js POI_STAND_BUDGET_MS: a frame's stands run this long, at least one.
+const POI_STAND_BUDGET_MS: f64 = 4.0;
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -86,7 +90,14 @@ impl PoiStand {
         });
         let mut changed = before != self.standing.len();
         self.missing.clear();
+        // pkg-worldhosts: poiHost.js POI_STAND_BUDGET_MS - stands this frame while the budget lasts, at least one
+        // (shortcut: a stand runs whole, so the budget is checked between stands, not between a bake's slices)
+        let clock = std::time::Instant::now();
+        let mut stood = 0usize;
         for (id, (e, corner)) in want {
+            if stood > 0 && clock.elapsed().as_secs_f64() * 1000.0 >= POI_STAND_BUDGET_MS {
+                break;
+            }
             if self.failed.get(&id).is_some_and(|&t| now - t < POI_RETRY_MS) {
                 continue;
             }
@@ -105,6 +116,7 @@ impl PoiStand {
             if !y.is_finite() {
                 continue;
             }
+            stood += 1;
             match self.stand(&e, t, y) {
                 Ok(Some(meshes)) => {
                     self.failed.remove(&id);
