@@ -456,7 +456,20 @@ impl Driver {
                     Err(_) => self.front.lock().refused(account_refusal_text("server")),
                 },
             },
+            // mintHomeTokenInLine: told `queue`, the boot waits in the sign-in line and asks again
+            Done::HomeToken(id, v) if v["error"] == "queue" => {
+                world.sign_in_line = Some(v["position"].as_i64().or_else(|| v["data"]["position"].as_i64()));
+                let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                let body = dfo_net::realm_session::home_token_body(&id);
+                // shortcut: a fixed 3 s wait, not lineHoldMs's told hold with jitter; upgrade when a line is seen live
+                self.rt.spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
+                    let _ = tx.send(Done::HomeToken(id, v));
+                });
+            }
             Done::HomeToken(id, v) => {
+                world.sign_in_line = None;
                 // homeToken: a token that names the character, in play or at rest
                 match (Self::refusal(&v), v["data"]["token"].as_str()) {
                     (None, Some(tok)) => {
@@ -532,6 +545,11 @@ impl Driver {
         let summary = row.as_ref().map_or(Value::Null, |r| r.summary.clone());
         world.set_world_place(place.px, place.py, place.inside.map(|i| i.0), None);
         self.said.extend(place.woke.map(str::to_string));
+        // npcRollTracker.js: the lease and the character's standing the tracker polls with
+        world.roll_lease = self.home.as_ref().map(|h| format!("home.{}", h.mark));
+        world.roll_values = save.get("factionRep").cloned();
+        world.roll_members = save.get("guildMemberships").cloned();
+        world.sign_in_line = None;
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
@@ -833,17 +851,23 @@ impl Driver {
                     self.level_answered(answer, world);
                 }
                 // onServerFields: the server's fields the home told over the save the page holds
-                HomeEvent::Checkpointed { set: Some(set), .. } => {
-                    if let (Some(save), Some(set)) = (self.entity.as_mut(), set.as_object()) {
+                HomeEvent::Checkpointed { set, answer, .. } => {
+                    if let (Some(save), Some(set)) = (self.entity.as_mut(), set.as_ref().and_then(Value::as_object)) {
                         for (k, v) in set {
                             save[k.as_str()] = v.clone();
                         }
                     }
+                    // onLockedKeys / onTradeHeld: an answer naming none locked means none
+                    world.pieces_locked =
+                        Some(answer["locked"].as_array().map_or_else(Vec::new, |a| {
+                            a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()
+                        }));
+                    if answer.get("tradeHeld").is_some() {
+                        world.trade_held = answer["tradeHeld"].as_str().map(str::to_string);
+                        world.trade_held_why = answer.get("tradeHeldWhy").filter(|w| w.is_object()).cloned();
+                    }
                 }
-                HomeEvent::Did { .. }
-                | HomeEvent::Change(_)
-                | HomeEvent::Checkpointed { .. }
-                | HomeEvent::Missed { .. } => {}
+                HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Missed { .. } => {}
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
                     if self.place.is_none() {

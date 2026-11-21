@@ -206,7 +206,9 @@ pub enum HomeEvent {
     /// A change the home told (`own`, or carried on a `did`/`ckd`): the session applies it in order.
     Change(Value),
     /// A checkpoint the home kept (`ckd`), and the server's fields it told (`onServerFields`).
-    Checkpointed { n: i64, set: Option<Value> },
+    /// `answer` is the whole `ckd` frame, whose `locked`, `tradeHeld` and `tradeHeldWhy` the save loop reads
+    /// (realmSaves.js:onTradeHeld, onLockedKeys).
+    Checkpointed { n: i64, set: Option<Value>, answer: Value },
     /// A checkpoint the home did not keep: it waits on the device, and the next one carries it (`missed`).
     Missed { n: i64, why: String },
     /// The session ended for good, in the door's word.
@@ -356,7 +358,7 @@ impl HomeSession {
             self.stamp = Some((self.mark.clone(), n));
             self.missed = false;
             let set = f["set"].is_object().then(|| f["set"].clone());
-            ev.push(HomeEvent::Checkpointed { n, set });
+            ev.push(HomeEvent::Checkpointed { n, set, answer: f.clone() });
             return self.drain(now);
         }
         let why = f["why"].as_str().unwrap_or("server").to_string();
@@ -590,7 +592,7 @@ mod tests {
         assert_eq!(f, vec![r#"{"t":"ck","n":1,"ca":0,"summary":{"level":2,"className":null,"race":"Breton","gender":"male","face":null},"i":0,"of":1,"d":"{\"level\":2,\"race\":\"Breton\",\"realmCk\":\"0123456789abcdef.1\"}"}"#.to_string()]);
         assert!(s.checkpoint(&save, 0.0).is_empty(), "one on its way at a time");
         let (ev, out) = s.heard(r#"{"t":"ckd","n":1,"set":{"held":{}}}"#, 0.0);
-        assert!(matches!(&ev[0], HomeEvent::Checkpointed { n: 1, set: Some(_) }));
+        assert!(matches!(&ev[0], HomeEvent::Checkpointed { n: 1, set: Some(_), .. }));
         assert!(out[0].starts_with(r#"{"t":"ck","n":2,"#), "the newest went next");
         let (ev, out) = s.heard(r#"{"t":"no","n":2,"why":"parts"}"#, 0.0);
         assert!(ev.is_empty() && out[0].starts_with(r#"{"t":"ck","n":2,"#), "a part lost goes again once");
