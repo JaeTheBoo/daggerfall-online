@@ -166,6 +166,14 @@ impl Counter {
                 p.shop = None;
                 p.talk = Some(opened);
             }
+            // pkg-worldhosts-passes: the coven's Talk (covenWindow.js onTalk: popupTalkToStaticNpc), its popup shut
+            Intent::Ui(a) if a.screen == "coven" && a.verb == "talk" && m.route == NpcRoute::WitchesCoven => {
+                world.set_door(None);
+                if let Some(p) = world.player_mut() {
+                    p.talk = Some(opened);
+                }
+            }
+            // pkg-worldhosts-passes end
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
                 // pkg-worldhosts-passes: Banking is the bank's ledger (DaggerfallBankingWindow); its Buy Ship and Buy
@@ -500,4 +508,17 @@ mod tests {
         assert_eq!(save["items"].as_array().unwrap().len(), 1);
         assert_eq!(w.player().unwrap().gold, 100 + cost);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn the_covens_talk_opens_the_witchs_talk_and_shuts_the_popup() {
+        let mut w = world();
+        let mut c = Counter::default();
+        c.met(&mut w, met(NpcRoute::WitchesCoven));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("coven"));
+        let talk = dfo_intent::UiAsk { screen: "coven".into(), verb: "talk".into(), args: vec![] };
+        assert!(c.answer(&mut w, &[Intent::Ui(talk)]).is_empty());
+        assert!(w.player().unwrap().door.is_none() && w.player().unwrap().talk.is_some());
+    }
+    // pkg-worldhosts-passes end
 }
