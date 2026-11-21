@@ -7,8 +7,5 @@
 pub mod combat;
 pub mod dungeon;
 pub mod exterior;
-// shortcut: the living world's doors wait for the streamed world (src/world/stream/) to report its town pixels through
-// `PixelBuilds`; drop this allow when it calls them.
-#[allow(dead_code)]
 pub mod living;
 pub mod quest;
