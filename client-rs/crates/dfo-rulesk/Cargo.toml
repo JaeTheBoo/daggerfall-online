@@ -1,0 +1,29 @@
+[package]
+name = "dfo-rulesk"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The net, realm and trade rules the scene hosts handed back: the game server's sheet and spell fields, homes and deeds, market hubs and pieces, commissions, trade and realm refusals, and the wild zone."
+
+[dependencies]
+# JS ToNumber, String(), ===, >= and truthiness of a read field
+dfo-items = { path = "../dfo-items" }
+# the cast frame's bounds (CAST_LEVEL_MAX, CAST_NAME_MAX, ...)
+dfo-wire = { path = "../dfo-wire" }
+# sanitizeLabel with the name filter (net/wire.js)
+dfo-trades = { path = "../dfo-trades" }
+# regionDeedsOf, homeDeedOf (net/homeLaw.js)
+dfo-seats = { path = "../dfo-seats" }
+# recordStands and layoutStampOfMapId (systems/layoutPins.js)
+dfo-sysa = { path = "../dfo-sysa" }
+# possessedItemLists and ledgerKeyOf (systems/item)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# accountRefusalText (net/accountLaw.js)
+dfo-net = { path = "../dfo-net" }
+# the starts' table (systems/starts/starts.js)
+dfo-realm = { path = "../dfo-realm" }
+# PROVINCE_OF_ID (world/tamriel/tamrielLand.js)
+dfo-terrain = { path = "../dfo-terrain" }
+# the open zone's mask and the Veil (systems/wild)
+dfo-arena = { path = "../dfo-arena" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
