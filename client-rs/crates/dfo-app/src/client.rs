@@ -672,8 +672,8 @@ impl Client {
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
         self.scenes3.broker.press(&frame_intents, hf.eye, hf.fwd, wall_ms, &mut host_out); // pkg-panels-trade
-        let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT as f64, hf.eye[2]]; // pkg-panels-trade
-                                                                                                   // hosts3-feeds: the dev test room's ask, offline
+        let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]]; // pkg-panels-trade
+                                                                                            // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
