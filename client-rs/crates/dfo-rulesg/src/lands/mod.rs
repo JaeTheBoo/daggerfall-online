@@ -2,8 +2,8 @@
 //! ground dress, enhanced-grass switch, flora recipe and landmarks ([`LANDS`]). The lookups here are keyed by map pixel
 //! across all of Tamriel: [`land_key_at`], [`lands_nine`] and [`land_ground_set`].
 //!
-//! The zone under a pixel is tamrielBiomes.js `tamrielBiomeAt(x, y)?.key`. No crate ports that yet, so the host passes
-//! it in as a [`ZoneAt`] (see the crate README's gaps). The continent's frame in Bay coordinates (tamrielFrame.js
+//! The zone under a pixel is tamrielBiomes.js `tamrielBiomeAt(x, y)?.key`: the host passes it in as a [`ZoneAt`],
+//! `&|x, y| biomes.zone_key(x, y)` over a [`crate::biomes::Biomes`]. The continent's frame in Bay coordinates (tamrielFrame.js
 //! tamrielFrameInBay) comes in as a [`Frame`].
 
 mod table;

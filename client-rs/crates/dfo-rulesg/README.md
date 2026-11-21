@@ -32,6 +32,7 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `maul_claim` | scenes/seasonHost.js claimMaul (as asks and answers), the proof's hearer, tendMaul's re-asks | `f_grant` |
 | `lands` | world/tamriel/tamrielLands.js: LANDS (`tools/lands_table.mjs` writes `lands/table.rs`), forestQuantile, DEAD_TREES, landOf, landKeyAt, landsNine, landGroundSet; tamrielGround.js climateNeighbourIn | `f_lands_jungle` |
 | `jungle_nature` | world/terrain/jungleNature.js: JUNGLE, JUNGLE_PALMS, JUNGLE_COVER, jungleStandNoise, canopySite, jungleWhole, pick, fromPool, canopySpecies, gladeField, pairTile, and jungleLayout's tile pass (`jungle_tiles`) | `f_lands_jungle` |
+| `biomes` | world/tamriel/tamrielBiomes.js: BIOMES (`conformance/tamriel-biomes.gen.mjs` writes `biomes/table.rs`), BIOME_BY_KEY, ASH_COUNTRY, wanderPoint, heartsAnchor, standSeeds, biomeAtPicture, biomeStamp, the cache, tamrielBiomeAt; tamrielGeography.js provinceAt, rangeLiftBy, spineDistance; segment.js segmentDistance | `g_biomes` |
 
 ## What stays the host's (display and wiring)
 
@@ -66,8 +67,11 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 - grahtHost's stand: `jungle_nature::jungle_tiles(&JungleIn { .. })`, then dfo-scene `graht_sites` with
   `grows_on`/`steep_at` from the tiles, as `tests/f_lands_jungle.rs` `tile_case` wires it. The trails' gate is
   `tiles.whole || dfo_terrain::jungle::trails::trails_reach(&nine)`.
-- Gaps (not ported anywhere yet): tamrielBiomes.js tamrielBiomeAt (the zone under a pixel; the host hands it in as
-  `ZoneAt`), tamrielFrame.js tamrielFrameInBay (a `Frame`), terrainNature.js placesPull and natureCleared (closures in
+- The zone under a pixel: `biomes::Biomes::new(land)`, then `&|x, y| biomes.zone_key(x, y)` as the `ZoneAt`, and
+  `biomes.jungle_at(px, py)` for gatherHost.js withJungleWord's `jungle: true`. `land` is `AuthoredLand` (no trace)
+  or the host's `BiomeLand` over dfo-terrain's `LandLaw` and `Relief` plus the Waterfront canal (tests/g_biomes.rs).
+  Regenerate `biomes/table.rs` with `node client-rs/conformance/tamriel-biomes.gen.mjs` when the JS table changes.
+- Gaps (not ported anywhere yet): tamrielFrame.js tamrielFrameInBay (a `Frame`), terrainNature.js placesPull and natureCleared (closures in
   `JungleIn`), jungleLayout's flats (canopy, understorey, floor) and jungleRoadside.js standPairs. dfo-terrain's
   `eco_noise` is `pub(crate)`, so `jungle_nature` keeps its own copy; it could be made `pub` there.
 

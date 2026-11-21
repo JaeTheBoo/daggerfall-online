@@ -4,6 +4,7 @@
 //! decides today (CLIENT-DECIDES) and what stays the drawing thread's.
 
 pub mod bay_places;
+pub mod biomes;
 pub mod camp_shared;
 pub mod eg_hero_frags;
 pub mod foe_handover;
