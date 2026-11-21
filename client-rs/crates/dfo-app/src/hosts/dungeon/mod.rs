@@ -290,6 +290,16 @@ impl DungeonHosts {
         if let Some(arc) = &mut self.arc {
             // the press's own list: the Delve's vaults and weights (the place's doors and piles are not listed here)
             self.arc_feed.targets = self.delve.as_ref().map_or_else(Vec::new, Delve::targets);
+            // pkg-worldhosts-passes: the action objects, the chain keys and the way in (dungeonContext.js arcFeed)
+            if let Some(acts) = &self.acts {
+                self.arc_feed.objects = acts.graph.objects.iter().map(arc_object).collect();
+                self.arc_feed.chain_targets = acts.graph.chain_targets();
+            } else {
+                self.arc_feed.objects.clear();
+                self.arc_feed.chain_targets.clear();
+            }
+            self.arc_feed.way_in = self.site.as_ref().and_then(|d| d.laid.enter_marker.or(d.laid.start_marker));
+            // pkg-worldhosts-passes end
             let pref = |k: &str| Some(f.store.get(k, "")).filter(|v| !v.is_empty()).map(str::to_owned);
             let t = f.wall_ms / 1000.0;
             self.arc_out = arc.frame(&self.arc_feed, f.eye, feet, t, f.enhanced, &pref);
@@ -360,6 +370,16 @@ pub fn sample_word(now_ms: f64) -> AbyssWord {
     AbyssWord { rec: Some(rec), slot: 1.0, entered: false, fallen: false }
 }
 
+// pkg-worldhosts-passes: one action object as the arc reads it (`actions.objects`)
+fn arc_object(o: &dfo_rulesq::action_graph::ActObj) -> serde_json::Value {
+    let aabb = o.aabb.as_ref().map(|b| serde_json::json!({ "min": b.min, "max": b.max }));
+    serde_json::json!({
+        "key": o.key, "kind": o.kind.name(), "state": o.state.name(), "moveState": o.move_state.name(),
+        "special": o.special, "triggerFlag": o.trigger_flag, "aabb": aabb,
+    })
+}
+// pkg-worldhosts-passes end
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -398,4 +418,18 @@ mod tests {
         let w = sample_word(0.0);
         assert_eq!(dfo_worldrules::sd::dungeon::sd_rift_word(w.rec.as_ref(), w.slot, 0.0, false, false), None);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn an_action_object_reads_as_the_arc_wants_it() {
+        use dfo_rulesq::action_graph::{Aabb, ActRecord, ActionGraph, Seams};
+        let mut g = ActionGraph::new(Seams::default());
+        let aabb = Aabb { min: [0.0; 3], max: [1.0; 3] };
+        let key = g.add_move_flat("d", 7, &ActRecord::default(), [0.0; 3], Some(aabb));
+        let v = super::arc_object(&g.objects[0]);
+        assert_eq!(v["key"], key.as_str());
+        assert_eq!(v["kind"], "moveFlat");
+        assert_eq!(v["aabb"]["max"][0], 1.0);
+    }
+    // pkg-worldhosts-passes end
 }
