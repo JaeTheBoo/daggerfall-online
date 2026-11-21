@@ -42,10 +42,6 @@ impl ViewShake {
         cam.pitch += (r[0] as f32).to_radians();
         cam.yaw += (r[1] as f32).to_radians();
     }
-
-    pub fn active(&self) -> bool {
-        self.shaker.active()
-    }
 }
 
 #[cfg(test)]
@@ -56,7 +52,7 @@ mod tests {
     fn a_kick_shakes_the_view_then_fades() {
         let mut v = ViewShake::default();
         v.kick(4.0);
-        assert!(v.active());
+        assert!(v.shaker.active());
         let mut moved = false;
         for _ in 0..10 {
             v.step(0.016, false);
@@ -68,6 +64,6 @@ mod tests {
         for _ in 0..200 {
             v.step(0.05, false);
         }
-        assert!(!v.active(), "faded out and let go");
+        assert!(!v.shaker.active(), "faded out and let go");
     }
 }
