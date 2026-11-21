@@ -23,12 +23,8 @@ done
 [ -s "$OUT/run.json" ] || { echo "the servers never came up"; cat "$OUT/servers.log"; exit 1; }
 cd "$crate_root"
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-<<<<<<< HEAD
   "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
-=======
-  online::local_play::local_play
 # the level-up through the character's home (headless): Ascend's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_level_up
->>>>>>> 180285d3
 echo "local play: $OUT"
