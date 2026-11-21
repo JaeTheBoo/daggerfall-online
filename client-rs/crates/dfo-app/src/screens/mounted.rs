@@ -8,6 +8,7 @@ pub mod blood_art;
 pub mod boxes;
 pub mod doors;
 pub mod load_classic;
+pub mod pixel_ground;
 pub mod widgets;
 
 use boxes::{BoxAnswer, DecisionBox, InputBox};
@@ -50,6 +51,36 @@ struct Death {
     online: bool,
     /// The reset ran: the rise or the end was asked.
     reset: bool,
+    /// DEATH3: the enhanced skin's fall backwards, in place of DFU's sink (taken as the death began).
+    fall: bool,
+    /// The pitch the player had as the fall began, eased toward the sky from there (`_view`).
+    pitch_from: Option<f32>,
+}
+
+/// deathScreen.js FALL_REST_EYE: the eye of a body lying on its back, metres.
+const FALL_REST_EYE: f64 = 0.25;
+/// FALL_TIME: seconds from standing to the ground.
+const FALL_TIME: f64 = 0.75;
+/// FALL_LOOK_UP: radians of pitch at rest.
+const FALL_LOOK_UP: f64 = 1.3;
+/// FALL_LOOK_TIME: the head tips back a beat slower than the body drops.
+const FALL_LOOK_TIME: f64 = 1.25;
+
+/// deathScreen.js `fallCurve(elapsed)`: the fall's share of its drop, and the look's toward the sky.
+fn fall_curve(elapsed: f64) -> (f64, f64) {
+    let e = elapsed.max(0.0);
+    let p = (e / FALL_TIME).clamp(0.0, 1.0);
+    let mut drop = p * p;
+    let after = e - FALL_TIME;
+    if after > 0.0 && after < 0.28 {
+        drop -= 0.07 * (after / 0.28 * std::f64::consts::PI).sin();
+    }
+    let q = (e / FALL_LOOK_TIME).clamp(0.0, 1.0);
+    let mut look = 1.0 - (1.0 - q).powi(3);
+    if after > 0.0 && after < 0.35 {
+        look += 0.06 * (after / 0.35 * std::f64::consts::PI).sin();
+    }
+    (drop, look)
 }
 
 impl Death {
@@ -57,9 +88,31 @@ impl Death {
         (self.elapsed / DEATH_FADE_DURATION).min(1.0)
     }
 
+    /// `drop`: how far the eye has gone down, metres. The classic sinks at DEATH_FALL_SPEED to a quarter of the
+    /// capsule below the feet (playerDeath.js); the enhanced falls backwards to lie on the ground.
+    fn drop(&self) -> f64 {
+        use dfo_scene::build::EYE_HEIGHT;
+        // playerDeath.js DEATH_FALL_SPEED, and deathCameraTarget(CAPSULE_HEIGHT): a quarter capsule below the feet
+        const DEATH_FALL_SPEED: f64 = 2.5;
+        const CAPSULE_HEIGHT: f64 = 1.8;
+        let death_camera_target = |h: f64| h - h * 1.25;
+        if self.fall {
+            return fall_curve(self.elapsed).0 * (EYE_HEIGHT - FALL_REST_EYE).max(0.0);
+        }
+        (DEATH_FALL_SPEED * self.elapsed).min(EYE_HEIGHT - death_camera_target(CAPSULE_HEIGHT))
+    }
+
+    /// `tiltView(cam)`: the fall's pitch from the one the player had; None on the classic skin or once reset.
+    fn tilt(&mut self, pitch: f32) -> Option<f32> {
+        if !self.fall || self.reset {
+            return None;
+        }
+        let from = f64::from(*self.pitch_from.get_or_insert(pitch));
+        let look = fall_curve(self.elapsed).1;
+        Some((from + (FALL_LOOK_UP - from) * look) as f32)
+    }
+
     /// `tick(dt)`: true on the frame the reset is due.
-    // shortcut: the classic skin's sink and the enhanced fall (`drop`, `tiltView`) move no camera here; upgrade when
-    // the hosts read the death's eye.
     fn tick(&mut self, dt: f64) -> bool {
         if self.reset {
             return false;
@@ -158,6 +211,8 @@ pub struct Mounted {
     art: Option<widgets::WidgetArt>,
     /// The blood atlas's texture and its spatter cells (bloodArt.js), once made.
     blood_art: Option<(dfo_ui::TexId, Vec<[f64; 4]>)>,
+    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once.
+    ground: Option<dfo_ui::TexId>,
 }
 
 impl Mounted {
@@ -208,7 +263,8 @@ impl Mounted {
         if now <= 0.0 && most > 0.0 {
             self.dead_since.get_or_insert(self.clock);
             let online = self.online;
-            self.death.get_or_insert_with(|| Death { online, ..Death::default() });
+            let fall = self.enhanced;
+            self.death.get_or_insert_with(|| Death { online, fall, ..Death::default() });
         } else {
             self.dead_since = None;
             self.death = None;
@@ -333,6 +389,12 @@ impl Mounted {
                 self.shot = Some((still, self.clock * 1000.0, caption));
             }
         }
+        if self.ground.is_none() {
+            // shortcut: drawn once for a 1280 x 720 viewport and still (`t` 0), not once per window size with the
+            // menu's drift; upgrade when the loading screen tracks the window size
+            let (gw, gh, rgba) = pixel_ground::draw(1280.0, 720.0, 0.0);
+            self.ground = Some(ui.upload(gpu, gw, gh, &rgba));
+        }
         if self.blood_art.is_none() {
             let a = blood_art::build();
             self.blood_art = Some((ui.upload(gpu, a.width, a.height, &a.rgba), a.spatter));
@@ -451,6 +513,14 @@ impl Mounted {
     }
 
     /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
+    /// The death's eye for the camera (world.js `cam.pos[1] -= overlay.drop`, `tiltView`): the eye's drop and the
+    /// pitch to show, from the pitch the player holds. None while no death stands.
+    pub fn death_eye(&mut self, pitch: f32) -> Option<(f32, f32)> {
+        let d = self.death.as_mut()?;
+        let tilt = d.tilt(pitch).unwrap_or(pitch);
+        Some((d.drop() as f32, tilt))
+    }
+
     pub fn death_data(&self) -> Option<dfo_ui_enhanced::talk::death::DeathData> {
         let d = self.death.as_ref().filter(|d| !d.reset)?;
         Some(dfo_ui_enhanced::talk::death::DeathData {
@@ -523,8 +593,7 @@ impl Mounted {
                 let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
                 let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
                 let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
-                // shortcut: the 'art' mode's night sky (pixelGround.js) is not drawn under the plate; the ink stands
-                l.draw(q, &faces, w, h, now, None, shot, caption);
+                l.draw(q, &faces, w, h, now, self.ground, shot, caption);
             } else if a > 0.0 {
                 q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
                 let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
@@ -549,6 +618,29 @@ fn decode_png(blob: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
 /// `shotCaption(shot)`: the place and the day it was taken, `Place · 3 Mar 2026`.
 // shortcut: the day is read in UTC, not the machine's zone; upgrade with a local-time source.
 fn shot_caption(place: &str, at_ms: f64) -> String {
+    caption_at(place, at_ms + local_offset_s(at_ms) * 1000.0)
+}
+
+/// The zone's offset from UTC at `at_ms`, seconds (`Date`'s local getters).
+#[cfg(unix)]
+fn local_offset_s(at_ms: f64) -> f64 {
+    let t = (at_ms / 1000.0).floor() as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed it, and reads only `t`.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    if unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
+        return 0.0;
+    }
+    tm.tm_gmtoff as f64
+}
+
+// shortcut: no zone read off unix, so the date is UTC's; upgrade with the platform's zone where one ships.
+#[cfg(not(unix))]
+fn local_offset_s(_at_ms: f64) -> f64 {
+    0.0
+}
+
+/// shotCaption's words for a moment already in the zone's own time.
+fn caption_at(place: &str, at_ms: f64) -> String {
     const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     // days since the epoch to the civil date (Howard Hinnant's days_from_civil, inverted)
     let z = (at_ms / 86_400_000.0).floor() as i64 + 719_468;
@@ -623,8 +715,11 @@ mod tests {
 
     #[test]
     fn the_loading_screen_names_its_place_and_asks_for_one_shot() {
-        assert_eq!(shot_caption("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
-        assert_eq!(shot_caption("", 0.0), "1 Jan 1970");
+        assert_eq!(caption_at("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
+        assert_eq!(caption_at("", 0.0), "1 Jan 1970");
+        // the zone's offset moves the day: the caption reads the same moment as the zone's clock does
+        let at = 1_772_496_000_000.0 + 43_200_000.0;
+        assert_eq!(shot_caption("", at), caption_at("", at + local_offset_s(at) * 1000.0));
         let mut m = Mounted { place: "Wayrest".into(), ..Mounted::new() };
         m.watch(&hud(100.0), None, true);
         m.frame(1.0);
@@ -683,5 +778,20 @@ mod tests {
         assert!(m.loot.is_some());
         m.frame(LOOT_HOLD + 0.1);
         assert!(m.loot.is_none());
+    }
+
+    #[test]
+    fn the_death_sinks_classic_and_falls_enhanced() {
+        let mut d = Death { elapsed: 0.4, ..Death::default() };
+        assert!((d.drop() - 1.0).abs() < 1e-9, "the classic sinks at 2.5 m/s");
+        d.elapsed = 2.9;
+        assert!((d.drop() - 2.15).abs() < 1e-9, "to a quarter capsule below the feet");
+        assert_eq!(d.tilt(0.2), None, "the classic keeps its look");
+        let mut f = Death { fall: true, elapsed: FALL_TIME, ..Death::default() };
+        assert!((f.drop() - 1.45).abs() < 1e-9, "the eye lies just off the ground");
+        f.elapsed = 0.0;
+        assert_eq!(f.tilt(0.2), Some(0.2));
+        f.elapsed = 3.0;
+        assert!((f.tilt(-0.5).unwrap() - 1.3).abs() < 1e-6, "the pitch held from the first call eases to the sky");
     }
 }

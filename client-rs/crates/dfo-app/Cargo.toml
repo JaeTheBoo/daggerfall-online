@@ -109,3 +109,7 @@ dfo-wire = { path = "../dfo-wire" }
 audio = ["dfo-audio/device"]
 # Gamepads through gilrs, read each frame into the pad layer.
 gamepad = ["dep:gilrs"]
+
+[target.'cfg(unix)'.dependencies]
+# the loading screen's caption date in the player's own zone (localtime_r's offset)
+libc = "0.2"
