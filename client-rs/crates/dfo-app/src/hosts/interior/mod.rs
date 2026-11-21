@@ -1195,6 +1195,21 @@ impl InteriorHosts {
         Some(BookHouse { home, deed, map_id, building_key: key as u32, landing, yaw: n[0].atan2(n[2]) })
     }
 
+    /// In a building's room (map, key) off a street, as a step through its door leaves the host.
+    #[cfg(test)]
+    pub(crate) fn enter_for_test(&mut self, building: (u32, i64)) {
+        let street = Place::Exterior { px: 1, py: 1, region: String::new(), location: String::new() };
+        let room = Place::Interior { block: "RESIAM01.RMB".into(), record: 2 };
+        self.shown = Some(room.clone());
+        let door = Door {
+            matrix: dfo_render::IDENTITY.map(f64::from),
+            centre: [0.0; 3],
+            normal: [0.0, 0.0, 1.0],
+            size: [1.0; 3],
+        };
+        self.inside = Some(Inside { street, place: room, door, siblings: Vec::new(), building: Some(building) });
+    }
+
     /// worldModes.js standQuestFlat and offerQuestStands: a person a quest stands in the place shown (its picture, its
     /// placed feet, its faction and its marker's position, the identity's hash), offered to the people lane as a quest
     /// person (personLook's `questPerson`) and marked with the quest's mark. Answers its index for

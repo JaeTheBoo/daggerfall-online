@@ -85,3 +85,66 @@ impl InteriorHosts {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dfo_quest::quest::SiteLink;
+    use dfo_quest::resource::{Marker, ResourceKind, Site};
+    use dfo_quest::Symbol;
+
+    struct Headless;
+    impl dfo_quest::World for Headless {}
+    struct Zero;
+    impl dfo_quest::Dice for Zero {
+        fn draw(&mut self, _: &str) -> f64 {
+            0.0
+        }
+    }
+
+    /// A vendored quest whose questor and inn are bound by hand: the inn a building (map 7, key 300) whose marker
+    /// holds the questor.
+    fn quest() -> Option<Quest> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests");
+        let tables = dfo_quest::QuestTables::from_dir(&root.join("Tables")).ok()?;
+        let text = std::fs::read_to_string(root.join("Quests/A0C00Y00.txt")).ok()?;
+        let lines: Vec<String> = text.trim_start_matches('\u{feff}').lines().map(str::to_string).collect();
+        let mut uid = 0;
+        let mut q = dfo_quest::parser::parse(&lines, 0, &tables, &mut Headless, Box::new(Zero), &mut uid).ok()?;
+        q.marker_lists.push(vec![Symbol::new("_qgiver_")]);
+        let held = q.marker_lists.len() - 1;
+        for r in &mut q.resources {
+            match &mut r.kind {
+                ResourceKind::Person(p) if r.symbol.name == "qgiver" => {
+                    p.is_questor = true;
+                    p.questor_data.extra.insert("billboardArchiveIndex".into(), 182.into());
+                    p.questor_data.extra.insert("billboardRecordIndex".into(), 3.into());
+                }
+                ResourceKind::Place(p) if r.symbol.name == "inn" => {
+                    let selected = Marker { targets: Some(held), pos: [1.0, 0.0, 2.0], ..Marker::default() };
+                    p.site = Some(Site { site_type: 3, selected, ..Site::default() });
+                }
+                _ => {}
+            }
+        }
+        q.site_links.push(SiteLink { place: Symbol::new("_inn_"), site: Some((3, 7, 300, 0)), seq: 0 });
+        Some(q)
+    }
+
+    #[test]
+    fn a_site_links_questor_stands_once_in_its_building() {
+        let Some(q) = quest() else {
+            eprintln!("skipped: the vendored quests are not here");
+            return;
+        };
+        let mut h = InteriorHosts::new(None);
+        h.factions = Some(Default::default());
+        h.enter_for_test((7, 300));
+        let quests = [q];
+        h.mount_quests(&quests);
+        h.mount_quests(&quests);
+        assert_eq!(h.quest_stood.len(), 1, "stood once, however often the mount runs");
+        let (p, _) = &h.people[h.quest_stood[0].person];
+        assert!(p.quest_person && (p.archive, p.record) == (182, 3) && p.pos == [1.0, 0.0, 2.0]);
+    }
+}
