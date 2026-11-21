@@ -1081,6 +1081,7 @@ dependencies = [
 name = "dfo-rulesj"
 version = "0.1.0"
 dependencies = [
+ "dfo-actors",
  "dfo-events",
  "dfo-items",
  "dfo-js",

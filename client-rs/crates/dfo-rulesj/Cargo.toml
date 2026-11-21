@@ -25,6 +25,8 @@ dfo-events = { path = "../dfo-events" }
 # the wagons' look rotation (dfo-powers mounts::quat) and the ground's offset (dfo-trades horse::law)
 dfo-powers = { path = "../dfo-powers" }
 dfo-trades = { path = "../dfo-trades" }
+# the seated hips' height (player::seat) a driver's bench seat stands on
+dfo-actors = { path = "../dfo-actors" }
 # the atlas reads the JS's plain records
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 # the fence's pixel sets keep the JS Set's and Map's insertion order
