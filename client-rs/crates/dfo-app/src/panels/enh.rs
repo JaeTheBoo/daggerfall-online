@@ -465,6 +465,11 @@ enum Kind {
     },
     /// The travel-mode popup (`transport`).
     Transport(f64),
+    /// The potion maker (`potionMaker`), with its recipe list when Recipes is up.
+    Potion {
+        at: f64,
+        recipes: Option<picker::PickerData>,
+    },
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -561,6 +566,11 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Transport(0.0))
     }
 
+    /// enhancedPort.js over enhancedPorts.js `potionMaker`: the potion maker under the Enhanced skins.
+    pub fn potion() -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Potion { at: 0.0, recipes: None })
+    }
+
     /// enhancedPicker.js over the list picker's names: a pick goes back to the list's owner as a `listpicker` ask.
     pub fn pick(items: Vec<String>) -> EnhPanel {
         let d = picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 };
@@ -613,6 +623,7 @@ impl EnhPanel {
             (Kind::Coven(_), _) => PanelId::Coven.name().into(),
             (Kind::Purchase { .. }, _) => PanelId::Bank.name().into(),
             (Kind::Transport(_), _) => PanelId::Transport.name().into(),
+            (Kind::Potion { .. }, _) => PanelId::Potion.name().into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
@@ -684,6 +695,11 @@ impl EnhPanel {
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
+            Kind::Potion { recipes: Some(d), .. } => picker::sheet(v, d).map(Hit::Pick),
+            Kind::Potion { at, .. } => match c.feed.potion.as_ref() {
+                Some((w, _)) => port::sheet_at(v, &ports::potion_maker(&potion_state(w)), *at).map(Hit::Port),
+                None => Sheet::new(),
+            },
             Kind::Transport(at) => match c.feed.transport {
                 Some(o) => {
                     let w = ports::TransportState {
@@ -923,6 +939,42 @@ impl EnhPanel {
                     _ => Out::None,
                 },
             },
+            // the potion maker's acts are PotionMakerWindow's asks; Recipes lists the known ones as its picker does
+            (Kind::Potion { recipes: Some(d), .. }, Hit::Pick(r)) => match r {
+                picker::PickerRequest::Select(i) => {
+                    d.selected = i as i32;
+                    Out::None
+                }
+                picker::PickerRequest::Pick(i) => {
+                    let name = d.items.get(i).cloned();
+                    self.kind = Kind::Potion { at: 0.0, recipes: None };
+                    name.map_or(Out::None, |n| Out::Send(super::ask(PanelId::Potion, "Pick", vec![n])))
+                }
+                picker::PickerRequest::Cancel => {
+                    self.kind = Kind::Potion { at: 0.0, recipes: None };
+                    Out::None
+                }
+            },
+            (Kind::Potion { at, recipes }, Hit::Port(r)) => match r {
+                port::PortRequest::Scroll(max) => {
+                    *at = at.clamp(0.0, max);
+                    Out::None
+                }
+                port::PortRequest::Act(a) => match (a.as_str(), a.split_once(':')) {
+                    (_, Some(("add", i))) => Out::Send(super::ask(PanelId::Potion, "Add", vec![i.into()])),
+                    (_, Some(("take", i))) => Out::Send(super::ask(PanelId::Potion, "Remove", vec![i.into()])),
+                    ("mix", _) => Out::Send(super::ask(PanelId::Potion, "Mix", Vec::new())),
+                    ("recipes", _) => {
+                        let items = c.feed.potion.as_ref().map(|(_, r)| r.clone()).unwrap_or_default();
+                        if !items.is_empty() {
+                            *recipes = Some(picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 });
+                        }
+                        Out::None
+                    }
+                    ("exit", _) => Out::Close,
+                    _ => Out::None,
+                },
+            },
             // a mode's act is TransportWindow's Mode ask (the mode's own name); Escape shuts it with no ask
             (Kind::Transport(at), Hit::Port(r)) => match r {
                 port::PortRequest::Scroll(max) => {
@@ -1058,7 +1110,11 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
-            Kind::Port(at) | Kind::Coven(at) | Kind::Transport(at) | Kind::Purchase { at, .. } => {
+            Kind::Port(at)
+            | Kind::Coven(at)
+            | Kind::Transport(at)
+            | Kind::Purchase { at, .. }
+            | Kind::Potion { at, recipes: None } => {
                 let max = self.last.hits().into_iter().find_map(|(_, h)| match h {
                     Hit::Port(port::PortRequest::Scroll(m)) => Some(m),
                     _ => None,
@@ -3053,6 +3109,22 @@ fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
 
 /// Item pictures by TEXTURE key, as the classic screens hold them.
 pub type Icons = HashMap<crate::itemart::IconKey, Option<(Art, dfo_ui::itemicon::Cut)>>;
+
+/// enhancedPorts.js `potionMaker`'s state from the classic window's view: the cells carry their pictures and counts.
+// shortcut: the tiles go unlabelled as the classic cells carry no names, name them once the potion feed does
+fn potion_state(w: &dfo_ui_panes::classic::potion::PotionView) -> ports::PotionState {
+    let ware = |c: &dfo_ui::inventory::ItemCell| ports::Ware {
+        name: String::new(),
+        icon: c.icon.map(|a| a.tex),
+        count: c.stack,
+    };
+    ports::PotionState {
+        gold: w.gold.to_string(),
+        recipe: (!w.name.is_empty()).then(|| w.name.clone()),
+        ingredients: w.ingredients.iter().map(ware).collect(),
+        cauldron: w.cauldron.iter().map(ware).collect(),
+    }
+}
 
 #[cfg(test)]
 mod tests {
