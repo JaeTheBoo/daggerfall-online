@@ -526,7 +526,12 @@ impl OnlineWorld {
             Some((x, y)) => self.towns.get_or_insert_with(towns::Towns::read).at(x, y).cloned(),
             None => None,
         };
-        towns::OnlineRows { town, stands }
+        // pkg-winrows-naval: the dungeon I stand in, for the hall kept past its day
+        let dungeon = match &self.world.view().place {
+            Some(Place::Dungeon { px, py, .. }) => Some((*px, *py)),
+            _ => None,
+        };
+        towns::OnlineRows { town, stands, dungeon }
     }
 
     /// The sea hosts' online rows (hosts/combat/sea.rs `SeaFeed`): live with a realm character in a room, my peer id,

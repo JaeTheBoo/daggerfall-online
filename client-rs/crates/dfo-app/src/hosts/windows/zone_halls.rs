@@ -13,6 +13,8 @@ pub struct ZoneHalls {
     pub halls: Vec<WildHall>,
     /// The halls stood in the index today, by `px,py` (zoneHallsHost.js `keys` and their locationIndex rows).
     pub stood: std::collections::BTreeMap<String, serde_json::Value>, // pkg-winrows-chase2
+    /// The hall I stand in (world.js `_insideSpawn`): kept past the day's turn until I leave. // pkg-winrows-naval
+    pub inside: Option<String>,
 }
 
 impl ZoneHalls {
@@ -85,10 +87,12 @@ impl ZoneHalls {
     }
 
     /// world.js `wildHallsRoll`: a day gone, its halls leave the index.
-    // shortcut: the hall I stand in leaves too (the JS keeps it until I leave: `_insideSpawn`); keep it when the
-    // dungeon's own pixel is read here.
+    /// The hall I stand in (`_insideSpawn`) stays until I leave it.
     pub fn roll(&mut self, day: f64) {
-        self.stood.retain(|_, l| l.get("wildHallDay").and_then(serde_json::Value::as_f64) == Some(day));
+        let inside = self.inside.clone(); // pkg-winrows-naval
+        self.stood.retain(|k, l| {
+            l.get("wildHallDay").and_then(serde_json::Value::as_f64) == Some(day) || inside.as_deref() == Some(k)
+        });
     }
 
     /// The hall stood on map pixel (`px`, `py`) today (`locationIndex.get(key)` with `wildHallDay` today).
@@ -98,6 +102,18 @@ impl ZoneHalls {
     }
 }
 // pkg-winrows-chase2 end
+
+// pkg-winrows-naval
+impl ZoneHalls {
+    /// I went into (`Some(key)`) or left (`None`) a hall; leaving drops a hall of a day gone.
+    pub fn stand_in(&mut self, key: Option<String>) {
+        self.inside = key;
+        if let Some(d) = self.day {
+            self.roll(d);
+        }
+    }
+}
+// pkg-winrows-naval end
 
 #[cfg(test)]
 mod tests {
@@ -124,5 +140,22 @@ mod tests {
         assert_eq!(l["wildHallDay"], 3.0);
         z.heard(4.0, Vec::new());
         assert!(z.stood_at(1500, 900).is_none(), "its day gone");
+    }
+
+    // pkg-winrows-naval
+    #[test]
+    fn the_hall_i_stand_in_outlives_its_day() {
+        let hall = WildHall { x: 1500.0, y: 900.0, ring: 2, key: "1500,900".into(), cx: 0, cy: 0 };
+        let mut z = ZoneHalls::default();
+        z.heard(3.0, vec![hall]);
+        let row =
+            serde_json::json!({ "mapTableData": { "longitude": 1500.0 * 128.0, "latitude": (499.0 - 900.0) * 128.0 } });
+        z.keep(Some(&row));
+        assert!(z.stood.contains_key("1500,900"));
+        z.stand_in(Some("1500,900".into()));
+        z.heard(4.0, Vec::new());
+        assert!(z.stood.contains_key("1500,900"), "kept while I stand in it");
+        z.stand_in(None);
+        assert!(z.stood.is_empty(), "gone once I leave");
     }
 }

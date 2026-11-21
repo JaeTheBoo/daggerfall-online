@@ -58,6 +58,7 @@ impl Towns {
 pub struct OnlineRows {
     pub town: Option<TownHere>,
     pub stands: bool,
+    pub dungeon: Option<(i32, i32)>, // pkg-winrows-naval
 }
 
 impl WindowRows for OnlineRows {
@@ -69,6 +70,10 @@ impl WindowRows for OnlineRows {
     }
     fn character_stands(&self) -> bool {
         self.stands
+    }
+    // pkg-winrows-naval
+    fn dungeon_pixel(&self) -> Option<(i32, i32)> {
+        self.dungeon
     }
 }
 
