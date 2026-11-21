@@ -1019,6 +1019,9 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-close: festivalClient.js festivalLive: signed in and inside the festival's days
+        // shortcut: a guest's session and the service's own shut word (festivalShut's `_rest`) are not told apart here
+        self.scenes3.witches.live = session3 && dfo_trades::festival::festival_open(wall_ms);
         // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let relay = online.and_then(|o| o.driver.relay.as_ref());
@@ -2573,12 +2576,14 @@ impl Client {
         }
         let lines = self.quest.board_lines(Some(&player));
         let gate_card = self.scenes3.gate_card.clone();
+        let sd_card = crate::panels::open_doors::sd_card(self.sd.hub.record(0)); // pkg-panels-open
         let (arena2, sky) = (self.scenes3.arena2.clone(), self.scenes3.sky);
         let rumours = &mut self.open_doors.rumours;
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.world.open.lines = lines;
             o.world.open.gate_card = gate_card;
-            // rumorMill.js getNewsOrRumorsForBulletinBoard: the town's rumour, once a board's town is known
+            o.world.open.sd_card = sd_card; // pkg-panels-open
+                                            // rumorMill.js getNewsOrRumorsForBulletinBoard: the town's rumour, once a board's town is known
             let region = o.world.open.town.as_ref().and_then(|t| t.region);
             if let (Some(region), Some((now, _))) = (region, sky) {
                 let mill = rumours.get_or_insert_with(|| {

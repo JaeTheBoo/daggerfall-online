@@ -131,6 +131,11 @@ impl BayGate {
         self.scan.as_ref()
     }
 
+    /// The Bay lane's omen as its last frame saw it (gateOmen.js `current()`): its times, phase and day site.
+    pub fn current(&self) -> Option<&dfo_events::gate::omen::OmenCurrent> {
+        self.omen.current()
+    }
+
     /// The Sigil Broker's cage site (gateOmen.js cageSite), from the omen to the Wrath's midnight. // pkg-panels-trade
     pub fn cage_site(&mut self, now: f64) -> Option<(f64, f64, f64)> {
         let (mut says, no) = (Vec::new(), |_: f64, _: f64, _: f64| false);

@@ -30,6 +30,8 @@ pub struct OpenBook {
     pub rumour: Vec<String>,
     /// The gate's card (world.js noticeGateCard): subject and body, set by the client while the breach stands.
     pub gate_card: Option<(String, String)>,
+    /// The Super dungeon's card (world.js noticeSdCard): subject and body, set by the client while the Hollow is news.
+    pub sd_card: Option<(String, String)>,
     /// The seat tab's typed fields (seatTab.js holdingNode's Tithe number and Edict select): a stepper's press not yet
     /// applied (order line, direction), and the values chosen.
     pub seat_step: Option<(usize, i64)>,

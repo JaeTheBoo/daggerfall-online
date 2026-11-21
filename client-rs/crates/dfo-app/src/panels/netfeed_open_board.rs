@@ -145,6 +145,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         bounty: true,
         rumour: world.open.rumour.clone(),
         gate: world.open.gate_card.clone(),
+        sd: world.open.sd_card.clone(),
     }));
     let ok = |r: &Option<Result<Value, String>>| r.as_ref().and_then(|r| r.as_ref().ok()).cloned();
     let (forts, gifts) = (ok(&world.open.forts), ok(&world.open.gifts));
@@ -244,6 +245,8 @@ struct NetNotice {
     /// The town's rumour rows and the gate's card (world.js townPanel news, noticeGateCard).
     rumour: Vec<String>,
     gate: Option<(String, String)>,
+    /// The Super dungeon's card (world.js noticeSdCard).
+    sd: Option<(String, String)>,
     /// Whether a bounty board stands in the town (townPanelHost.js `host.bounty()`).
     bounty: bool,
 }
@@ -272,8 +275,7 @@ impl NoticeState for NetNotice {
             bounty_line: self.bounty,
             rumour: self.rumour.clone(),
             gate: self.gate.clone(),
-            // shortcut: a Super dungeon's card (world.js noticeSdCard) waits on the Hollow's site (sdOmen.js sdMapMark),
-            // which no world scan stands in this client; feed it with the Hollows' lanes
+            sd: self.sd.clone(),
             ..BoardRead::default()
         }
     }
@@ -713,6 +715,7 @@ mod tests {
             bounty: true,
             rumour: vec!["The king is ill.".into()],
             gate: Some(("Dagon's Breach".into(), "Near X.".into())),
+            sd: None,
         };
         assert_eq!(n.questlines()[0].key, "ql:intro");
         assert!(n.guild_board().is_none());

@@ -33,6 +33,30 @@ pub fn wait_real_seconds(minutes: f64) -> f64 {
     (minutes / 60.0 * WAIT_PER_HOUR * 100.0).round() / 100.0
 }
 
+/// world.js noticeSdCard: sdOmen.js sdNoticeCard over sdMapMark, the Bay's Hollow (lane 0) as the hub last said it.
+// shortcut: no world scan stands the Hollow's site or name here, so the card names "An Abyss Dungeon" with no town
+// (sdMapMark itself answers null without a site); upgrade when the Hollows' scan feeds sdHost.hollow().
+pub fn sd_card(rec: Option<&Value>) -> Option<(String, String)> {
+    use dfo_events::super_dungeon::{law, omen};
+    let rec: law::SdRecord = serde_json::from_value(rec?.clone()).ok()?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as f64;
+    if !law::sd_marked(law::sd_phase(Some(&rec), now)) {
+        return None;
+    }
+    let words = omen::sd_state_words(Some(&rec), now);
+    let label = if words.is_empty() { "An Abyss Dungeon".to_string() } else { format!("An Abyss Dungeon - {words}") };
+    let mark = omen::SdMapMark {
+        day: rec.s,
+        cx: 0.0,
+        cy: 0.0,
+        r: 0.0,
+        label,
+        phase: String::new(),
+        tip: omen::SdTip { title: String::new(), lines: Vec::new() },
+    };
+    omen::sd_notice_card(Some(&mark), "").map(|c| (c.subject.to_string(), c.body))
+}
+
 /// foragingWait.js saneWait: seconds in [0, FORAGING_WAIT_MAX_SECONDS], a label cut to 60; None with no time.
 // shortcut: the held boxes are not read; upgrade when the quest's boxes ride the feed.
 pub fn sane_wait(r: Option<&Value>) -> Option<(f64, Option<String>)> {
