@@ -129,6 +129,19 @@ enum Way {
     Street { at: Option<[f64; 3]>, siblings: Vec<Door> },
 }
 
+/// bookHouseOf's answer: the house a Portal Book keeps and the landing outside its front door.
+// the portal book's host (winrows) reads it; nothing here does
+#[allow(dead_code)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct BookHouse {
+    pub home: Option<serde_json::Value>,
+    pub deed: bool,
+    pub map_id: u32,
+    pub building_key: u32,
+    pub landing: [f64; 3],
+    pub yaw: f64,
+}
+
 /// The building or dungeon the player walked into, and the way back.
 #[derive(Clone, Debug, PartialEq)]
 struct Inside {
@@ -1117,6 +1130,25 @@ impl InteriorHosts {
         let people = self.people.iter().enumerate().filter(|(i, (_, h))| h.is_active() && !stood(i));
         let people = people.map(|(_, (p, _))| (p.archive, p.record, p.pos));
         people.chain(self.piles.0.iter().map(|(_, at, _)| (PILE_ARCHIVE, 0, *at))).collect()
+    }
+
+    /// portalBookHost.js bookHouseOf: the house I stand in (this room's online home from the homes feed, or a
+    /// Daggerfall deed's word `deed`) and the landing outside its front door nearest `feet`, facing out; None in no
+    /// house to keep (`closed`: a ship's cabin, a caravan, a rented room).
+    #[allow(dead_code)] // the portal book's host (winrows) reads it
+    pub fn book_house(&self, feet: [f64; 3], deed: bool, closed: bool) -> Option<BookHouse> {
+        let inside = self.inside.as_ref().filter(|_| !closed && matches!(self.shown, Some(Place::Interior { .. })))?;
+        let (map_id, key) = inside.building?;
+        let home = self.homes.home_at(map_id, key as u64);
+        if (home.is_none() && !deed) || inside.siblings.is_empty() {
+            return None;
+        }
+        let eye = [feet[0], feet[1] + 1.8 * 0.65, feet[2]];
+        let door = dfo_actors::player::doors::closest_door_to(eye, &inside.siblings)?;
+        let n = dfo_actors::player::doors::door_world_normal(&inside.siblings[door.index]);
+        let off = dfo_actors::player::doors::EXIT_DOOR_OFFSET;
+        let landing = [door.pos[0] + n[0] * off, door.pos[1] + n[1] * off, door.pos[2] + n[2] * off];
+        Some(BookHouse { home, deed, map_id, building_key: key as u32, landing, yaw: n[0].atan2(n[2]) })
     }
 
     /// The standing bodies as the peers' dolls draw them.

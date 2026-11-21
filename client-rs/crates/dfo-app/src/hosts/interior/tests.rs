@@ -375,3 +375,10 @@ fn a_tavern_rooms_people_take_dressed_looks() {
     let b = bodies::Bodies::of(&room.people, &file, bodies::RoomKeys { region_race: 1, ..Default::default() });
     assert!(!room.people.is_empty() && b.looks.iter().any(Option::is_some), "{:?}", room.people);
 }
+
+#[test]
+fn no_house_is_kept_from_the_street_or_a_closed_room() {
+    let h = InteriorHosts::new(None);
+    assert_eq!(h.book_house([0.0; 3], true, false), None);
+    assert_eq!(h.book_house([0.0; 3], true, true), None);
+}
