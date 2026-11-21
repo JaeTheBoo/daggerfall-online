@@ -52,7 +52,8 @@ pub fn route(
             }
             Intent::Ui(a) if a.screen == PanelId::TravelPopup.name() && a.verb == "Travel" => {
                 let to = trip.take().map(|t| t.to);
-                // The choice rides as the window's ask (the server reads it); the journey follows it.
+                // The choice rides as the window's ask, then the journey follows it. No server reads the ask yet, and online
+                // land travel is refused (online/driver.rs ONLINE_LAND_TRAVEL_REFUSAL), so the choice counts offline only.
                 out.push(Intent::Ui(a));
                 if let Some((px, py)) = to {
                     out.push(Intent::Travel { px, py });
