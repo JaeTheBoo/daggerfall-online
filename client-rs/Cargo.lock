@@ -1196,9 +1196,14 @@ dependencies = [
  "dfo-items",
  "dfo-js",
  "dfo-motor",
+ "dfo-quest",
+ "dfo-rulesf",
+ "dfo-rulesg",
+ "dfo-seats",
  "dfo-sysa",
  "dfo-trades",
  "dfo-wire",
+ "dfo-worldrules",
  "serde_json",
 ]
 
