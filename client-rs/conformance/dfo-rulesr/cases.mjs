@@ -52,19 +52,49 @@ export function fnvInts(list) {
   return h;
 }
 
-/** The fixtures' synthetic ground: a smooth hashed field over Bay pixels, 0..255, seeded - the same numbers in Rust. */
-export function groundOf(seed) {
+/** The fixtures' smooth hashed field (0..1 at a cell's lattice, eased between), seeded - the same numbers in Rust. */
+export function fieldOf(seed) {
   const hash = (ix, iy) => {
     let h = (Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iy, 0x165667b1) ^ seed) >>> 0;
     h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
     h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
     return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
   };
-  const field = (x, y, cell) => {
+  return (x, y, cell) => {
     const fx = x / cell, fy = y / cell, ix = Math.floor(fx), iy = Math.floor(fy);
     const tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
     const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
     return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
   };
+}
+
+/** The fixtures' synthetic ground: Bay pixels, 0..255, seeded. */
+export function groundOf(seed) {
+  const field = fieldOf(seed);
   return (x, y) => Math.max(0, Math.min(255, Math.floor(-40 + 160 * field(x, y, 40) + 50 * field(x, y, 9))));
 }
+
+/** A pixel's 129 x 129 samples (x * 129 + y, y north) off the seeded field over the world's samples: `lo` plus `amp`
+ *  of the field, so neighbouring pixels meet. */
+export function samplesOf(seed, px, py, lo, amp) {
+  const field = fieldOf(seed);
+  const S = new Float32Array(129 * 129);
+  for (let x = 0; x < 129; x++)
+    for (let y = 0; y < 129; y++) S[x * 129 + y] = lo + amp * field(px * 128 + x, py * 128 + 128 - y, 37);
+  return S;
+}
+
+/** A town's outline (townShapeField's codes over 128 x 128 tiles, `x + y * 128`): a disc of buildings about (cx, cy)
+ *  `rb` tiles across, its margin out to `rm` - each tile 1 + its distance past the buildings in quarter tiles. */
+export function shapeOf(cx, cy, rb, rm) {
+  const out = new Uint8Array(128 * 128);
+  for (let y = 0; y < 128; y++)
+    for (let x = 0; x < 128; x++) {
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      if (d <= rm) out[x + y * 128] = 1 + Math.round(4 * Math.max(0, d - rb));
+    }
+  return out;
+}
+
+/** FNV-1a over a Float32Array's bits. */
+export const fnvF32 = (a) => fnvInts(new Uint32Array(Float32Array.from(a).buffer));

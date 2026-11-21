@@ -1,7 +1,7 @@
 //! tamrielRoads.js and roadNetwork.js against the JS (conformance/dfo-rulesr/a_roads.mjs).
 mod common;
 
-use common::{check, f, num};
+use common::{check, f, fnv, ground_of, num};
 use serde_json::{json, Map, Value};
 
 use dfo_rulesc::systems::travel::land_pieces::LandRuns;
@@ -10,33 +10,6 @@ use dfo_rulesr::tamriel_roads::{
     build_tamriel_region, region_at, region_has_land, region_land, region_lattice, region_of, region_wanted,
     regions_by_nearness, Frame, Gate, Lattice, Place, Region, RegionIn,
 };
-
-/// cases.mjs fnvInts.
-fn fnv(list: impl IntoIterator<Item = i64>) -> u32 {
-    list.into_iter().fold(2166136261u32, |h, v| (h ^ (v as u32)).wrapping_mul(16777619))
-}
-/// cases.mjs groundOf.
-fn ground_of(seed: u32) -> impl Fn(i32, i32) -> f64 {
-    let hash = move |ix: i64, iy: i64| {
-        let mut h = (ix as i32 as u32).wrapping_mul(0x27d4eb2d) ^ (iy as i32 as u32).wrapping_mul(0x165667b1) ^ seed;
-        h = (h ^ (h >> 15)).wrapping_mul(0x2c1b3c6d);
-        h = (h ^ (h >> 12)).wrapping_mul(0x297a2d39);
-        f64::from(h ^ (h >> 15)) / 4294967296.0
-    };
-    let field = move |x: f64, y: f64, cell: f64| {
-        let (fx, fy) = (x / cell, y / cell);
-        let (ix, iy) = (fx.floor(), fy.floor());
-        let (tx, ty) = (fx - ix, fy - iy);
-        let (sx, sy) = (tx * tx * (3.0 - 2.0 * tx), ty * ty * (3.0 - 2.0 * ty));
-        let (ix, iy) = (ix as i64, iy as i64);
-        let (a, b, c, d) = (hash(ix, iy), hash(ix + 1, iy), hash(ix, iy + 1), hash(ix + 1, iy + 1));
-        a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
-    };
-    move |x, y| {
-        let (x, y) = (f64::from(x), f64::from(y));
-        (-40.0 + 160.0 * field(x, y, 40.0) + 50.0 * field(x, y, 9.0)).floor().clamp(0.0, 255.0)
-    }
-}
 
 const FRAME: Frame = Frame { x0: -862.4, y0: -975.2, w: 6000.5, h: 3750.25 };
 

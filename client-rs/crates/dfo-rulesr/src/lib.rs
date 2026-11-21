@@ -6,3 +6,4 @@
 
 pub mod road_network;
 pub mod tamriel_roads;
+pub mod town_meet;
