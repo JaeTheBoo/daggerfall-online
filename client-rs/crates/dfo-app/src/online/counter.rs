@@ -179,6 +179,11 @@ impl Counter {
     pub fn answer_on(&mut self, world: &mut NetWorld, intents: &[Intent], mut save: Option<&mut Value>) -> Vec<Intent> {
         let mut rest = Vec::new();
         for i in intents {
+            if let Some(out) = self.portal_step(world, i, save.as_deref()) {
+                // pkg-panels-shops
+                rest.extend(out);
+                continue;
+            }
             if let Some(out) = self.flow_step(world, i, save.as_deref_mut()) {
                 rest.extend(out);
                 continue;
@@ -258,6 +263,14 @@ impl Counter {
                     _ => world.set_door(Some(crate::panels::PanelId::Teleport.name().into())),
                 }
             }
+            // pkg-worldhosts-passes: the coven's Talk (covenWindow.js onTalk: popupTalkToStaticNpc), its popup shut
+            Intent::Ui(a) if a.screen == "coven" && a.verb == "talk" && m.route == NpcRoute::WitchesCoven => {
+                world.set_door(None);
+                if let Some(p) = world.player_mut() {
+                    p.talk = Some(opened);
+                }
+            }
+            // pkg-worldhosts-passes end
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
                 // pkg-worldhosts-passes: Banking is the bank's ledger (DaggerfallBankingWindow); its Buy Ship and Buy
@@ -576,15 +589,30 @@ fn leave_for_repair(save: &mut Value, staged: &[usize], now: f64) {
 #[derive(Clone, Debug, PartialEq)]
 enum Flow {
     /// The trainer's offer at its price, Yes / No.
-    TrainOffer { price: f64 },
+    TrainOffer {
+        price: f64,
+    },
     /// The skill picker over the hall's skills.
-    TrainPick { skills: Vec<i64> },
+    TrainPick {
+        skills: Vec<i64>,
+    },
     /// The donation's sum (DONATION_FIELD).
-    Donate { divine: i64 },
+    Donate {
+        divine: i64,
+    },
     /// The healer's offer at its cost, Yes / No.
-    CureOffer { cost: f64 },
+    CureOffer {
+        cost: f64,
+    },
     /// A last box: any answer closes it.
     Said,
+    /// pkg-panels-shops: the Portal Stones' count field, up to `max`, and the offer for `n`, Yes / No.
+    PortalCount {
+        max: f64,
+    },
+    PortalOffer {
+        n: f64,
+    },
 }
 
 /// The prompts' ids the flows ask under, clear of the server's own.
@@ -637,6 +665,15 @@ impl Counter {
         };
         let (_, flow) = self.flow.take()?;
         let save = save?;
+        // pkg-panels-shops
+        let (text, yes) = match &answer {
+            Answer::Text(t) => (Some(t.as_str()), false),
+            Answer::Yes(y) => (None, *y),
+            Answer::Pick(_) => (None, false),
+        };
+        if let Some(out) = self.portal_answer(world, &flow, text, yes, save) {
+            return Some(out);
+        }
         let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
         let macros = gsa::GuildMacros {
             gold: Some(gold.into()),
@@ -796,7 +833,7 @@ impl Counter {
     ) {
         self.flows_asked += 1;
         let id = FLOW_IDS + self.flows_asked;
-        let yes_no = matches!(flow, Flow::TrainOffer { .. } | Flow::CureOffer { .. });
+        let yes_no = matches!(flow, Flow::TrainOffer { .. } | Flow::CureOffer { .. } | Flow::PortalOffer { .. }); // pkg-panels-shops
         if let Some(p) = world.player_mut() {
             p.prompt = Some(dfo_intent::Prompt { id, rows, yes_no, pick, field });
         }
@@ -886,6 +923,9 @@ impl dfo_society::guild_service_actions::CurePricing for Prices {
         dfo_economy::trade_modes::essential_price(price, online.unwrap_or(true))
     }
 }
+
+#[path = "counter_shops.rs"]
+mod shops; // pkg-panels-shops
 
 #[cfg(test)]
 mod tests {
@@ -1191,4 +1231,16 @@ mod tests {
         assert_eq!(curable_diseases(&save), 0.0);
         assert_eq!(save["goldPieces"].as_f64(), Some(400.0));
     }
+    // pkg-worldhosts-passes
+    #[test]
+    fn the_covens_talk_opens_the_witchs_talk_and_shuts_the_popup() {
+        let mut w = world();
+        let mut c = Counter::default();
+        c.met(&mut w, met(NpcRoute::WitchesCoven));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("coven"));
+        let talk = dfo_intent::UiAsk { screen: "coven".into(), verb: "talk".into(), args: vec![] };
+        assert!(c.answer(&mut w, &[Intent::Ui(talk)]).is_empty());
+        assert!(w.player().unwrap().door.is_none() && w.player().unwrap().talk.is_some());
+    }
+    // pkg-worldhosts-passes end
 }

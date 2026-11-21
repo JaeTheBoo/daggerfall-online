@@ -743,9 +743,16 @@ fn driver_wall_s() -> f64 {
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         let intents = self.crafts.take(&mut self.driver, &mut self.world, intents); // pkg-dungeon-prof
-        // a shop's shelf open takes its window's presses first (online/shelf.rs)
+                                                                                    // a shop's shelf open takes its window's presses first (online/shelf.rs)
         let intents = self.driver.shelf_take(&mut self.world, &intents);
         let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
+        // pkg-worldhosts-passes: the ledger's amounts go through the realm's home (bankActAsk.js bankAsk)
+        for i in intents.iter_mut() {
+            if let Some(act) = bank_commit_act(i, self.region) {
+                *i = act;
+            }
+        }
+        // pkg-worldhosts-passes end
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {
@@ -1329,3 +1336,54 @@ mod tests {
         assert!(((b[0] - dp[0]).powi(2) + (b[2] - dp[2]).powi(2)).sqrt() < 2.5, "out in front of the door");
     }
 }
+
+// pkg-worldhosts-passes
+/// bankWindow.js `_commit` online (`bankThroughHome`): the ledger's Commit `[txn, amount]` as the realm act that moves
+/// it (bankActAsk.js BANK_ACT_OF_TYPE), `{ r: region, g: amount }`, asked of the home as any realm act is; the home's
+/// change and answer write the entity the ledger reads. None for any other press.
+pub fn bank_commit_act(i: &Intent, region: i64) -> Option<Intent> {
+    let Intent::Ui(a) = i else { return None };
+    if a.screen != "bankledger" || a.verb != "Commit" {
+        return None;
+    }
+    let k = match a.args.first()?.as_str() {
+        "DepositGold" => "deposit",
+        "WithdrawGold" => "withdraw",
+        "WithdrawLetter" => "letter",
+        "RepayLoan" => "repay",
+        "BorrowLoan" => "borrow",
+        _ => return None,
+    };
+    let g: u64 = a.args.get(1)?.parse().ok()?;
+    let args = serde_json::json!({ "r": region, "g": g }).to_string();
+    Some(Intent::Ui(dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: k.into(),
+        args: vec![args],
+    }))
+}
+
+#[cfg(test)]
+mod bank_act_tests {
+    use super::*;
+
+    #[test]
+    fn a_ledger_commit_is_its_realm_act() {
+        let c = |t: &str, n: &str| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: "bankledger".into(),
+                verb: "Commit".into(),
+                args: vec![t.into(), n.into()],
+            })
+        };
+        let Some(Intent::Ui(a)) = bank_commit_act(&c("DepositGold", "100"), 7) else { panic!() };
+        assert_eq!((a.screen.as_str(), a.verb.as_str()), (dfo_net::realm_acts::REALM_ACT_SCREEN, "deposit"));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&a.args[0]).unwrap(),
+            serde_json::json!({ "r": 7, "g": 100 })
+        );
+        assert!(bank_commit_act(&c("None", "1"), 7).is_none());
+        assert!(bank_commit_act(&c("BorrowLoan", "x"), 7).is_none());
+    }
+}
+// pkg-worldhosts-passes end
