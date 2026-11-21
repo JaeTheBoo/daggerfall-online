@@ -310,7 +310,8 @@ impl Panel for Notice {
             // The Market, Vendors and Seat tabs are other windows in the board's place.
             NoticeIntent::Tab(NoticeTab::Market) => Out::Open(PanelId::Market),
             NoticeIntent::Tab(NoticeTab::Seat) => Out::Open(PanelId::Seat),
-            NoticeIntent::Tab(NoticeTab::Vendors) => Out::Send(req(PanelId::Notice, &r)),
+            NoticeIntent::Tab(NoticeTab::Vendors) => Out::Open(PanelId::Vendors), // pkg-panels-trade
+            NoticeIntent::GuildWork => Out::Open(PanelId::GuildWork),             // pkg-panels-trade
             NoticeIntent::Tab(_) | NoticeIntent::View => Out::None,
             NoticeIntent::Edit(Field::NoticeDays) => {
                 let value = self.0.notice_draft.days.to_string();

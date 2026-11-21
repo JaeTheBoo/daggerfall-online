@@ -1,0 +1,266 @@
+//! The trade panels' feeds online (pkg-panels-trade): the market tab, the Sigil Broker, the Elite Breach's start and
+//! boards windows and its tracker card, from the rows dfo-net heard (`NetWorld::trade`, ui/inbound_trade.rs) and the
+//! player's entity. Offline these stay the samples; online `fill_trade` replaces them.
+
+use dfo_intent::WorldSource;
+use dfo_net::intent::NetWorld;
+use dfo_net::ui::inbound_trade::{market_rows, market_total, MarketRowIn};
+use dfo_ui_social::broker::{BrokerOffer, BrokerPick, BrokerState};
+use dfo_ui_social::market::{MarketQuery, MarketRead, MarketRow, MarketSection, MarketState, MarketView};
+use dfo_ui_world::elitegates::{BoardState, BoardView, StartModel, StartState};
+
+use super::trade_rules::eg::{eg_board_view, eg_start_model};
+use super::trade_rules::eg_hud::eg_hud_model;
+use super::trade_rules::market::{arrival_text, road_lines, sections_of};
+use serde_json::Value;
+
+use super::netfeed::PaneRows;
+use super::Feed;
+
+/// The trade panels' rows into `feed`, and the market rows shown into the routes' book (so a Buy reads the row seen).
+pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
+    let t = world.trade.clone();
+    // the market tab (src/ui/marketTab.js load): the read's rows, else its refusal, else reading
+    let (shown, total) = match &t.market {
+        Some((data, _)) => (market_rows(data), market_total(data)),
+        None => (Vec::new(), None),
+    };
+    world.books.social.market_rows = shown
+        .iter()
+        .map(|r| dfo_net::ui::social::MarketRow {
+            id: r.id.clone(),
+            gold: r.gold,
+            next: r.next,
+            price: r.price,
+            region: r.region,
+            // marketTab.js courierOf: the row's own road (`row.road.road`), as the service sent it
+            road: r.road,
+            mine: r.mine,
+        })
+        .collect();
+    let read = if let Some(why) = &t.market_fail {
+        MarketRead::Failed { text: why.clone(), retry: true }
+    } else if t.market.is_some() {
+        MarketRead::Rows(shown.iter().map(row_of).collect())
+    } else {
+        MarketRead::Reading
+    };
+    let items = rows.entity.and_then(|e| e.get("items")).cloned().unwrap_or(Value::Null);
+    let silver = rows.entity.and_then(|e| e.get("marks")).and_then(Value::as_i64).unwrap_or(0);
+    let now_s = world.sky_clock().0 / 1000.0;
+    let data = t.market.as_ref().map(|(d, _)| d.clone());
+    let region = world.books.social.region.unwrap_or(-1);
+    let road = data.as_ref().map(|d| road_lines(d, world.books.social.character.as_deref(), now_s)).unwrap_or_default();
+    // the Vendors tab (vendorTab.js load): the traders' last answer, read by the tab
+    feed.vendors = Some(Box::new(super::vendor_tab::VendorsFeed {
+        answer: t.vendors.clone(),
+        heard: t.vendors_heard,
+        stall: None,
+        region: dfo_assets::maps::REGION_NAMES
+            .get(region.max(0) as usize)
+            .map_or("the region".into(), |n| n.to_string()),
+        now_s,
+        purse: None,
+        waypoint: None,
+    }));
+    // the Work tab's guild cards (workTab.js entries): the writs' list, the last act's answer, the Stores' counts
+    let stores = rows.entity.and_then(|e| e.get("stores")).and_then(Value::as_object);
+    feed.work = Some(Box::new(super::work_tab::WorkFeed {
+        data: t.work.clone(),
+        heard: t.work_heard,
+        said: t.work_said.clone(),
+        said_n: t.work_said_n,
+        held: stores.map(|o| o.iter().map(|(k, v)| (k.clone(), v.as_i64().unwrap_or(0))).collect()).unwrap_or_default(),
+        region_names: dfo_assets::maps::REGION_NAMES.iter().map(|n| n.to_string()).collect(),
+        now_s,
+    }));
+    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
+    // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
+    use dfo_tail::sigil::broker as sb;
+    let count = |locked| sb::stone_count_of(&items, &sb::stones_locked(&items, locked)) as i64;
+    let now_ms =
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    // sigilBroker.js brokerStock: the day's six wares, each with brokerOfferState over the pack's stones.
+    // shortcut: `bought` (the save's SigilBroker record) is not on the feed: a ware bought today shows Buy until the
+    // service refuses it; upgrade once the save's mod data is on the net world.
+    let day = sb::broker_day(now_ms);
+    let offers = super::trade_rules::broker::stock_of_day(day)
+        .iter()
+        .map(|w| {
+            let st = sb::broker_offer_state(Some(&w.offer()), &items, &[], Some(day));
+            BrokerOffer {
+                name: w.item.get("name").and_then(Value::as_str).unwrap_or("A ware").to_string(),
+                set_line: super::trade_rules::broker::set_line(w),
+                price: w.price as i64,
+                state: dfo_ui_social::broker::OfferState {
+                    ok: st["ok"] == Value::Bool(true),
+                    reason: st["reason"].as_str().unwrap_or("").to_string(),
+                },
+            }
+        })
+        .collect();
+    feed.broker = Some(Box::new(LiveBroker {
+        purse: (count(false), count(true)),
+        turns_in: sb::broker_turns_in(now_ms),
+        offers,
+    }));
+    // the Elite Breach's windows open from the start's door word (NetWorld::set_door)
+    let door = world.player().and_then(|p| p.door.clone());
+    let eg_door = matches!(door.as_deref(), Some("egstart" | "egboard"));
+    // src/scenes/eliteGates/egClient.js askStart: the preflight asked as the door opens (keys, starts, Rehearsal)
+    let me = world.prof.account.clone().unwrap_or_default();
+    match door.as_deref() {
+        Some(d @ ("egstart" | "egboard")) => world.trade.ask_eg_start(d, std::slice::from_ref(&me)),
+        _ => world.trade.eg_door_shut(),
+    }
+    let t = world.trade.clone();
+    feed.eg_start = eg_door.then(|| {
+        Box::new(LiveStart(eg_start_model(
+            t.eg_starts.as_ref(),
+            &me,
+            &[(me.clone(), String::new())],
+            &world.books.world.eg_wager,
+            true,
+        ))) as Box<dyn StartState>
+    });
+    feed.eg_board = eg_door.then(|| Box::new(LiveBoards(t.eg_board.clone())) as Box<dyn BoardState>);
+    // the tracker card (egHud.js egHudModel) over the breach's folded words (egLink.js foldEg, dfo-net)
+    // shortcut: "in the Spire" is my company row's `in` mark on a live breach (the JS reads the scene standing in the
+    // breach's rooms); upgrade when the Spire's scene is on the net world.
+    let now = world.sky_clock().0;
+    feed.eg_hud = t.eg.as_ref().and_then(|e| {
+        let mine = (!me.is_empty()).then_some(me.as_str());
+        let in_spire = dfo_events::elite::link::eg_live_held(e)
+            && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
+        eg_hud_model(e, mine, now, in_spire, false)
+    });
+    // the Spire's HUD (egSpireHud.js egSpireHudModel) over the same state, while I stand in its halls
+    // CLIENT-DECIDES: the desktop layout (egFormFactor reads the window; the feed has no size here)
+    feed.spire = t.eg.as_ref().and_then(|e| {
+        let mine = (!me.is_empty()).then_some(me.as_str());
+        let in_spire = dfo_events::elite::link::eg_live_held(e)
+            && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
+        if in_spire {
+            super::trade_rules::eg_spire::eg_spire_model(e, mine, now, "desktop", false)
+        } else {
+            None
+        }
+    });
+}
+
+fn row_of(r: &MarketRowIn) -> MarketRow {
+    let price = if r.gold {
+        dfo_economy::market::gold_text(r.price as f64)
+    } else {
+        dfo_economy::market::marks_text(r.price as f64)
+    };
+    let where_ = dfo_assets::maps::REGION_NAMES.get(r.region.max(0) as usize).map_or("", |n| n).to_string();
+    MarketRow {
+        name: if r.units > 1 { format!("{} x{}", r.name, r.units) } else { r.name.clone() },
+        // marketTab.js: the courier's time on the row's road, or that none knows it (its fee is the pick's, in `ask`)
+        cols: vec![
+            format!("{price} each"),
+            where_,
+            match r.road_s {
+                Some(sec) => format!("courier {}", arrival_text(sec, 0.0)),
+                None => String::new(),
+            },
+        ],
+        mine: r.mine,
+        reports: r.reports,
+        units: r.units.clamp(1, u32::MAX as i64) as u32,
+        ..MarketRow::default()
+    }
+}
+
+struct LiveMarket {
+    read: MarketRead,
+    total: Option<u64>,
+    silver: i64,
+    data: Option<Value>,
+    region: i64,
+    now_s: f64,
+    road: Vec<String>,
+}
+
+impl MarketState for LiveMarket {
+    fn wallet(&self) -> String {
+        format!("Your silver: {}", dfo_economy::market::marks_text(self.silver as f64))
+    }
+    // marketTab.js roadNode: what is on its way to this account (the read's `road`)
+    fn road(&self) -> Vec<String> {
+        self.road.clone()
+    }
+    fn read(&self, _q: &MarketQuery) -> MarketRead {
+        self.read.clone()
+    }
+    fn total(&self) -> Option<u64> {
+        self.total
+    }
+    fn families(&self, _view: MarketView) -> Vec<String> {
+        Vec::new()
+    }
+    fn qualities(&self) -> Vec<String> {
+        ["Fine", "Superior", "Masterwork"].map(String::from).to_vec()
+    }
+    fn gold_ok(&self) -> bool {
+        false
+    }
+    fn query(&self, _view: MarketView) -> String {
+        String::new()
+    }
+    // CLIENT-DECIDES: the ask's words only; the price charged is the service's
+    fn ask(&self, row: usize, units: u32) -> (String, bool) {
+        match &self.read {
+            MarketRead::Rows(r) if row < r.len() => (format!("Buy {units} of {}?", r[row].name), !r[row].mine),
+            _ => (String::new(), false),
+        }
+    }
+    // marketTab.js mineNode, the orders view and historyNode over the read's answer
+    fn sections(&self, view: MarketView) -> Vec<MarketSection> {
+        sections_of(view, self.data.as_ref(), self.region, self.now_s)
+    }
+}
+
+struct LiveBroker {
+    purse: (i64, i64),
+    turns_in: f64,
+    offers: Vec<BrokerOffer>,
+}
+
+impl BrokerState for LiveBroker {
+    fn offers(&self) -> Vec<BrokerOffer> {
+        self.offers.clone()
+    }
+    fn purse(&self) -> (i64, i64) {
+        self.purse
+    }
+    fn turns_in_ms(&self) -> f64 {
+        self.turns_in
+    }
+    fn panoply_price(&self) -> i64 {
+        dfo_tail::sigil::broker::EG_SINK_EMBERS as i64
+    }
+    fn card(&self, _pick: BrokerPick) -> Vec<String> {
+        Vec::new()
+    }
+}
+
+// shortcut: the start window's members are me alone (egClient.js askStart reads the party's subs); upgrade when the
+// party's subs are on the net world.
+struct LiveStart(StartModel);
+
+impl StartState for LiveStart {
+    fn model(&self) -> StartModel {
+        self.0.clone()
+    }
+}
+
+struct LiveBoards(Option<Value>);
+
+impl BoardState for LiveBoards {
+    // egBoardWindow.js egBoardView over accountEg.board's answer (asked by the Boards press)
+    fn view(&self, tab: &str) -> BoardView {
+        eg_board_view(self.0.as_ref(), tab)
+    }
+}
