@@ -128,6 +128,9 @@ pub struct Client {
     // naval
     /// The naval host (hosts/naval): the sea's ships stood about the captain, the storm's strikes.
     pub naval: crate::hosts::naval::NavalHost,
+    // travelview
+    /// The travel view (hosts/travel_view): the Overworld's camera over the traveller, and its readout's frame.
+    pub travel_view: crate::hosts::travel_view::TravelView,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
     /// The doors walked through into a building or a dungeon and back out (hosts/interior), and its two hosts.
@@ -272,6 +275,7 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             naval: Default::default(),
+            travel_view: Default::default(),
             dungeon: Default::default(),
             interior: crate::hosts::interior::InteriorHosts::new(arena2.clone()),
             // hosts3-sd
@@ -566,6 +570,98 @@ impl Client {
         // pkg-screens: seated at a card table, the eye is the seat's
         if let Some(v) = self.cards.view {
             (self.cam.eye, self.cam.yaw, self.cam.pitch) = (v.eye, self.input.yaw, self.input.pitch);
+        }
+    }
+
+    // travelview
+    /// The travel view's frame (src/scenes/world.js: `travelView.steer`, `travelView.frame` and `drawHud`): off the
+    /// open air or under a window it is cut, the movement keys walk the way they point from the view, its camera is
+    /// the frame's, and its readout goes to the feed (whose presence is what auraHost and the rest read as up).
+    fn travel_view_step(&mut self, dt: f64) {
+        self.panels.feed.travel_view = None;
+        if !self.travel_view.active() {
+            return;
+        }
+        let hp = self.source.view().hud.health;
+        let dead = hp.1 > 0.0 && hp.0 <= 0.0;
+        if self.covered() || dead || self.loaded.as_ref().and_then(|l| l.ground.as_ref()).is_none() {
+            self.travel_view.exit(true);
+            return;
+        }
+        let b = &self.screens.bindings;
+        let held = |a: &str| f64::from(u8::from(self.input.action_down(b, a)));
+        let (fwd, strafe) = (held("MoveForwards") - held("MoveBackwards"), held("MoveRight") - held("MoveLeft"));
+        let axes = (fwd != 0.0 || strafe != 0.0).then_some((fwd, strafe));
+        if let Some(y) = self.travel_view.steer(dt, f64::from(self.input.yaw), axes) {
+            self.input.yaw = y as f32;
+        }
+        let e = self.cam.eye.map(f64::from);
+        let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
+        let head = dfo_motor::camera::travel::View { eye: e, fwd: self.cam.forward().map(f64::from) };
+        let Some(g) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()) else { return };
+        // shortcut: no cloud deck is read (VC_PROFILE base), so the view climbs to its own ceiling under any sky.
+        let height = |x: f64, z: f64| g.height_at(x, z).unwrap_or(f64::NEG_INFINITY);
+        let Some(f) = self.travel_view.frame(dt, head, feet, None, height) else { return };
+        self.cam.eye = f.eye.map(|v| v as f32);
+        (self.cam.yaw, self.cam.pitch) = (f.yaw as f32, f.pitch as f32);
+        // the readout: the place line, the hint with the player's own keys, and the plates about the traveller
+        let (region, location) = match &self.source.view().place {
+            Some(Place::Exterior { region, location, .. }) => (region.clone(), location.clone()),
+            _ => (String::new(), String::new()),
+        };
+        let inside = g.town_rect().is_some() && self.loaded.as_ref().is_some_and(|l| l.town.is_some());
+        let named = (!location.is_empty()).then_some(location.as_str());
+        let where_ =
+            crate::hosts::travel_view::travel_view_line(named.filter(|_| inside), named.filter(|_| !inside), &region);
+        let key = |a: &str| b.dicts[0].keys.get(a).map(|c| crate::bindings::button_text(c, true)).unwrap_or_default();
+        let mv: Vec<String> =
+            ["MoveForwards", "MoveLeft", "MoveBackwards", "MoveRight"].iter().map(|a| key(a)).collect();
+        let walk = if mv.iter().all(|k| k.chars().count() == 1) { mv.concat() } else { "the movement keys".into() };
+        let out = Some(key("Escape")).filter(|k| !k.is_empty()).unwrap_or_else(|| "the pause key".into());
+        let hint = dfo_ui_world::travel::view::travel_view_mouse_hint(&walk, &out);
+        let reach = crate::land_view::land_view_read(&self.screens.store, self.skin().is_enhanced()).max(1);
+        let known = self.source.player().and_then(|p| p.discovered.clone());
+        let at = g.pixel_at([feet[0] as f32, feet[1] as f32, feet[2] as f32]);
+        let ground = |x: f64, z: f64| g.height_at(x, z);
+        let plates =
+            self.travel_view.place_marks(g.arena2(), at, g.origin(), reach, known.as_deref(), ground, feet[1]).to_vec();
+        let [w, h] = self.combat.screen;
+        let yaw = f64::from(self.input.yaw);
+        let view = self.travel_view.hud_frame(&self.cam, w, h, feet, yaw, where_, hint, &plates);
+        self.panels.feed.travel_view = Some(view);
+    }
+
+    // travelview
+    /// world.js `travelViewKey` and the view's `onKey`: the TravelView action raises the Overworld or brings it down
+    /// (refused indoors and with enemies near, `travelViewAllowed` and `danger`); while it stands, the pause key, the
+    /// look keys and the world's presses are its. True when the view took the key.
+    fn travel_view_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        if self.covered() {
+            return false;
+        }
+        let actions = self.screens.bindings.actions(crate::input::Button::Key(code));
+        if !actions.contains(&"TravelView") {
+            return self.travel_view.key(&actions, down);
+        }
+        if down && !repeat {
+            self.travel_view_toggle();
+        }
+        true
+    }
+
+    // travelview
+    /// world.js `travelViewKey`: up into the Overworld, or out of it; a refusal is said.
+    pub fn travel_view_toggle(&mut self) {
+        use crate::hosts::travel_view::{TV_ENEMIES, TV_INDOORS};
+        let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }))
+            && self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
+        let fighting =
+            self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some_and(|o| o.scene.fighting());
+        let why = if !outdoors { Some(TV_INDOORS) } else { fighting.then_some(TV_ENEMIES) };
+        let e = self.cam.eye.map(f64::from);
+        let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
+        if let (Some(t), Some(h)) = (self.travel_view.toggle(feet, f64::from(self.input.yaw), why), &mut self.hud) {
+            h.text.say(t);
         }
     }
 
@@ -943,6 +1039,8 @@ impl Client {
         // pkg-staff input: the POI editor's door, then its eye flown and made the frame's (poiEditorMount.js enter,
         // world.js `poiEditor.cameraFrame` and the frame's eye)
         self.staff_editor_frame(dt);
+        // travelview: the travel view's camera over the head's, and its readout
+        self.travel_view_step(dt);
         crate::world::seams::read(self.source.view());
         self.online_rows();
         self.junction_step(false);
@@ -2146,6 +2244,15 @@ impl Client {
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
         self.world.sea = self.sea;
         let mut lighting = self.lighting.clone();
+        // travelview: under the Overworld a linear haze runs out to the horizon and the lens grows to hold the grid
+        // from the raised eye (travelHorizon.js horizonFog, horizonPlanes); on the ground the camera's own planes
+        let blend = self.travel_view.active().then_some(self.travel_view.blend);
+        if let (Some(_), dfo_render::Fog::Linear { end, .. }) = (blend, &mut lighting.fog) {
+            *end = dfo_hosts::land::horizon::horizon_fog_end(true, f64::from(*end), blend) as f32;
+        }
+        let (near, far) = (dfo_render::camera::EXTERIOR_NEAR, dfo_render::camera::EXTERIOR_FAR);
+        let [n, f] = dfo_hosts::land::horizon::horizon_planes(f64::from(near), blend);
+        (self.cam.near, self.cam.far) = if blend.is_some() { (n as f32, far.max(f as f32)) } else { (near, far) };
         self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         // hosts3-sd
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
@@ -3328,6 +3435,11 @@ impl Client {
         if self.screens.is_open() || self.panels.is_open() {
             return;
         }
+        // travelview: the pad's Overworld (PAD-BINDS padAction, the action on no key)
+        if action == "TravelView" {
+            self.travel_view_toggle();
+            return;
+        }
         if let Some(id) = self.panel_opener(&[action]) {
             self.panels.open(id, skin, player);
         } else if let Some(i) = crate::input::action_of(action).and_then(|a| match a {
@@ -3352,6 +3464,10 @@ impl Client {
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
         // pkg-staff input: Shift+N's flat map, then the POI editor's keys while it is open
         if self.staff_key(code, down, repeat) {
+            return true;
+        }
+        // travelview: the Overworld's own key, and its keys while it stands
+        if self.travel_view_key(code, down, repeat) {
             return true;
         }
         // pkg-staff input: the editor open, its keys are the windows' or nothing's, never the body's (frameMotor held)
@@ -3655,6 +3771,8 @@ impl Client {
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
         self.pointer_at = (x, y);
+        // travelview: a held press drags the Overworld's orbit
+        self.travel_view.pointer(x, y);
         // pkg-dungeon: the pointer over the corpse window's plaque lights its row
         self.windows.corpse.window.hover(x, y);
         // pkg-staff draw: a crowd under the pointer opens its list
@@ -3671,6 +3789,11 @@ impl Client {
 
     /// The wheel turned (positive: down), for the screen that is up.
     pub fn wheel(&mut self, dy: f64) {
+        // travelview: the wheel zooms the Overworld (wheelNotches: a browser notch is one, at most three an event)
+        if self.travel_view.active() && !self.covered() {
+            self.travel_view.zoom((-dy).clamp(-3.0, 3.0), None);
+            return;
+        }
         // pkg-staff input: the POI editor's eye takes the wheel while it is open
         if !self.screens.is_open()
             && !self.panels.is_open()

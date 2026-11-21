@@ -88,6 +88,8 @@ struct Args {
     frames: u32,
     /// `--walk`: the forward key held through the frames.
     walk: bool,
+    /// travelview: `--overworld`: the travel view raised before the frames.
+    overworld: bool,
     /// `--size WxH`: the snapshot's size (960x540 when absent), to match a JS shot.
     size: Option<(u32, u32)>,
     no_intro: bool,
@@ -207,6 +209,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     out.walk = args.iter().any(|a| a == "--walk");
+    out.overworld = args.iter().any(|a| a == "--overworld");
     out.online = args.iter().any(|a| a == "--online");
     out.offline = args.iter().any(|a| a == "--offline");
     if let Some(v) = value("--screen")? {
@@ -353,6 +356,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     if args.walk {
         client.key(KeyCode::KeyW, true, false);
     }
+    if args.overworld {
+        client.travel_view_toggle();
+    }
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
         if let Some(t) = &scratch {
@@ -491,6 +497,9 @@ struct Shown {
     /// A key or click since the last frame, to skip the splash.
     skip: bool,
     grabbed: bool,
+    /// travelview: the travel view stood at the last event (its fall ends in the frame, so the cursor is taken back
+    /// on the event after).
+    overworld: bool,
     /// The pointer, window pixels, for the screens' clicks.
     cursor: (f64, f64),
     last: Instant,
@@ -570,6 +579,7 @@ impl App {
             duck: false,
             skip: false,
             grabbed: false,
+            overworld: false,
             cursor,
             last: Instant::now(),
         })
@@ -789,6 +799,10 @@ impl ApplicationHandler for App {
                 };
                 s.client.staff_button(b, state == ElementState::Pressed);
             }
+            // travelview: the Overworld frees the cursor; a press drags its orbit, a still one is a click on it
+            WindowEvent::MouseInput { state, .. } if !was_open && s.client.travel_view.active() => {
+                s.client.travel_view.button(state == ElementState::Pressed, s.cursor.0, s.cursor.1);
+            }
             WindowEvent::MouseInput { state, button, .. } if was_open => {
                 // A screen takes the presses; the game sees only the releases, so no button stays down.
                 if state == ElementState::Pressed {
@@ -834,11 +848,14 @@ impl ApplicationHandler for App {
         }
         // A screen frees the mouse while it is up; closing it captures the mouse again, as the JS relocks it.
         let open = s.client.covered();
-        if open && s.grabbed {
+        // travelview: the Overworld frees the cursor as a screen does, and its fall gives it back
+        let overworld = s.client.travel_view.active();
+        if (open || overworld) && s.grabbed {
             s.grab(false);
-        } else if was_open && !open && s.window.has_focus() {
+        } else if (was_open || s.overworld) && !open && !overworld && s.window.has_focus() {
             s.grab(true);
         }
+        s.overworld = overworld;
         if s.client.screens.quit {
             el.exit();
         }
