@@ -2151,6 +2151,8 @@ impl Client {
             // pkg-winrows-wsbook: the rows the online world book keeps
             let region = o.region_index();
             let rows = rows.with_book(&mut o.book, region);
+            // pkg-winrows-econroute
+            let rows = rows.with_econ(&o.world);
             // pkg-winrows-wsscene: the scene stood in, fed from the online source's view
             o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
             let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
@@ -2176,14 +2178,18 @@ impl Client {
             let rows = rows.with_legacy(legacy);
             // pkg-winrows-wsbook2: the town book's rows
             let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
+            // pkg-winrows-spawnsrc: the open zone's drive words
+            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)
             let lm = &mut self.windows.lock_meet;
-            lm.arrive(place.as_ref(), self.arena2.as_deref());
+            // pkg-winrows-lockmode: the dungeon host's own layout, the mode keys' mode and the Gentle acts setting
+            lm.arrive(place.as_ref(), self.dungeon.site.as_ref());
             if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
                 let (eye, fwd) = (self.cam.eye, self.cam.forward());
-                lm.activate(eye.map(f64::from), fwd.map(f64::from), e);
+                let gentle = self.screens.store.get("pref:gentleActs", "false").eq_ignore_ascii_case("true");
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode.motor(), gentle);
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end

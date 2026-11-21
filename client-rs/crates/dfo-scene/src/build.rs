@@ -605,6 +605,13 @@ pub fn load_dungeon(arena2: &Path, region: &str, location: &str, online: bool) -
 /// (px, py), copying the template lairPick's hash takes of that kind and laid out to its own plan, in `world_climate`.
 /// Whether a lair stands there at all is the world's roll (`crate::dungeon` docs).
 pub fn load_lair(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32) -> Result<Built, String> {
+    let site = lair_site(arena2, px, py, kind, world_climate)?;
+    let size = dungeon::online_size(&site, false);
+    load_site(arena2, &site, size)
+}
+
+/// The lair of `kind` on world pixel (px, py) as a site (load_lair's site), for the hosts that read its layout.
+pub fn lair_site(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32) -> Result<DungeonSite, String> {
     let (maps_b, climate_b, politic_b) =
         (read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?);
     let maps = MapsFile::new(&maps_b, &climate_b, &politic_b).map_err(|e| e.0)?;
@@ -614,9 +621,7 @@ pub fn load_lair(arena2: &Path, px: i32, py: i32, kind: u32, world_climate: i32)
     let c = dungeon::lair_cell_of(px, py).ok_or("that pixel is off the lair grid")?;
     let template = dungeon::lair_template_at(&templates, kind, c).ok_or("no template of that kind")?;
     let base = dfo_assets::maps::world_climate_settings(world_climate).climate_type;
-    let site = dungeon::lair_site_of(template, &pools, c, world_climate, base).ok_or("its kind lays no plan")?;
-    let size = dungeon::online_size(&site, false);
-    load_site(arena2, &site, size)
+    dungeon::lair_site_of(template, &pools, c, world_climate, base).ok_or_else(|| "its kind lays no plan".into())
 }
 
 /// Every MAPS.BSA location (the lairs' templates read them all); a region or location that does not read is skipped,

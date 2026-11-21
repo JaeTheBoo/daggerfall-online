@@ -177,6 +177,11 @@ pub struct LegacyCtx {
     pub carried: Vec<Value>,
     pub fight: bool,
     pub online: bool,
+    // pkg-winrows-econroute: world.js legacyDeps `here`, `town(here)`, `gold`, `killer` as the rows give them
+    pub here: Option<Value>,
+    pub town: Option<Value>,
+    pub gold: Option<f64>,
+    pub killer: Option<String>,
 }
 
 /// One of `topicRows(res, ctx)`'s rows: which topic, and its label (src/scenes/legacyHost.js `topicRows`).
@@ -262,6 +267,11 @@ impl LegacyHost {
             carried: rows.legacy_carried(),
             fight: rows.fighting(),
             online: rows.online(),
+            // pkg-winrows-econroute
+            here: rows.legacy_here(),
+            town: rows.legacy_town(),
+            gold: rows.legacy_gold(),
+            killer: rows.legacy_killer(),
         };
         let Some(ix) = self.current_ix() else { return };
         self.seat_step(rows, out);
@@ -859,21 +869,27 @@ impl dfo_rulesp::legacy::LegacyDeps for Deps<'_> {
     fn sky(&self) -> Option<f64> {
         Some(self.ctx.clock.sky)
     }
-    // shortcut: the place, town, purse and killer are not fed with the frame; the realm fills them on its copy.
+    // pkg-winrows-econroute: world.js legacyDeps, off the frame's rows.
+    // shortcut: `height` is not read (no ground lift online); upgrade when the rows carry the height stood at.
     fn here(&mut self, _height: bool) -> Value {
-        Value::Null
+        self.ctx.here.clone().unwrap_or(Value::Null)
     }
-    fn town(&mut self, _here: &Value) -> Value {
-        Value::Null
+    /// world.js `town(h)`: a town stood on outside a dungeon, `{ region, loc, mapId }`.
+    fn town(&mut self, here: &Value) -> Value {
+        if here.is_null() || here.get("mode").and_then(Value::as_str) == Some("dungeon") {
+            return Value::Null;
+        }
+        self.ctx.town.clone().unwrap_or(Value::Null)
     }
-    fn nearest_town(&mut self, _here: &Value) -> Value {
-        Value::Null
+    // shortcut: the town stood in, not places.js nearestTown's search; upgrade when the rows read the region's towns.
+    fn nearest_town(&mut self, here: &Value) -> Value {
+        self.town(here)
     }
     fn gold(&mut self) -> Value {
-        Value::Null
+        self.ctx.gold.map_or(Value::Null, Value::from)
     }
     fn killer(&mut self) -> Value {
-        Value::Null
+        self.ctx.killer.clone().map_or(Value::Null, Value::from)
     }
     fn say(&mut self, line: String) {
         self.out.says.push(line);

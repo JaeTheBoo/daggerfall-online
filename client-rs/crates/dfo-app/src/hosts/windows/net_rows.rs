@@ -42,6 +42,9 @@ pub struct NetRows {
     pub sign_in: Option<i64>,
     pub locked: Option<(Vec<String>, usize)>,
     pub held: Option<String>,
+    // pkg-winrows-econroute: the town book's account and relay clock (townEconHost.js `towns.me`, `relayNowS`)
+    pub econ_me: Option<String>,
+    pub econ_relay_s: Option<f64>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -260,6 +263,15 @@ impl NetRows {
 
 // pkg-winrows-legrows
 impl NetRows {
+    // pkg-winrows-econroute
+    /// The frame's rows with the town book's account (the signed-in `acct`) and the relay's clock (the sky's).
+    // shortcut: the relay clock reads the sky's offset whether or not one was heard (no clockHeard flag); upgrade
+    // when NetWorld keeps it.
+    pub fn with_econ(mut self, world: &NetWorld) -> Self {
+        self.econ_me = world.social.picture.acct.clone().filter(|a| !a.is_empty());
+        self.econ_relay_s = Some((world.sky_clock().0 / 1000.0).floor()).filter(|s| s.is_finite());
+        self
+    }
     /// The frame's rows with the legacy host's reads.
     pub fn with_legacy(mut self, legacy: crate::online::world_book::LegacyRows) -> Self {
         self.legacy = legacy;
@@ -401,6 +413,34 @@ impl WindowRows for NetRows {
     }
     fn town_here(&self) -> Option<TownHere> {
         self.town.clone()
+    }
+    // pkg-winrows-econroute
+    fn econ_place(&self, map_id: f64) -> Option<(f64, f64)> {
+        let t = self.book2.reg.as_ref()?.town(map_id as u32)?;
+        Some((t.region as f64, t.location as f64))
+    }
+    fn econ_me(&self) -> Option<String> {
+        self.econ_me.clone()
+    }
+    fn econ_relay_now_s(&self) -> Option<f64> {
+        self.econ_relay_s
+    }
+    fn legacy_here(&self) -> Option<Value> {
+        let (x, y) = self.legacy.pixel?;
+        let t = self.legacy.town.as_ref();
+        let g = |k: &str| t.and_then(|t| t.get(k)).cloned().unwrap_or(Value::Null);
+        // shortcut: read as outdoors (the scene's mode is not in the rows); upgrade when world_state gives it.
+        let mode = "exterior";
+        Some(serde_json::json!({
+            "pixel": { "x": x, "y": y }, "region": g("region"), "mode": mode, "loc": g("loc"), "mapId": g("mapId"),
+        }))
+    }
+    fn legacy_gold(&self) -> Option<f64> {
+        self.entity.as_ref()?.get("gold").and_then(Value::as_f64)
+    }
+    // shortcut: online no harm mark is heard (playerHarmMark), so the killer is none; upgrade when the foe feed keeps it.
+    fn legacy_killer(&self) -> Option<String> {
+        None
     }
     fn online(&self) -> bool {
         true
@@ -692,6 +732,21 @@ fn book_region(t: &TownHere, reg: Option<&crate::online::town_book::Registry>) -
         .to_string()
 }
 
+// pkg-winrows-spawnsrc
+impl NetRows {
+    /// The open zone's drive words (online/wild_book.rs): the halls' day, a hall entered, a spawn's pixel built.
+    pub fn with_wild(
+        mut self,
+        book: &mut crate::online::wild_book::WildBook,
+        arena2: Option<&std::path::Path>,
+        me: Option<(f64, f64)>,
+        wall_ms: f64,
+    ) -> Self {
+        self.drive.extend(book.drive(arena2, me, wall_ms));
+        self
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -757,6 +812,22 @@ mod tests {
         assert_eq!(le["chargenDone"], json!(true));
         assert!(le.get("gold").is_none());
         assert!(NetRows::of(&mut w, None, false, None).legacy_carried().is_empty());
+    }
+
+    // pkg-winrows-econroute
+    #[test]
+    fn the_legacy_and_econ_rows_read_the_frame() {
+        let mut r = NetRows::default();
+        assert_eq!(r.legacy_here(), None);
+        r.legacy.pixel = Some((3, 4));
+        r.legacy.town = Some(json!({ "region": "R", "loc": "T", "mapId": 9 }));
+        r.entity = Some(json!({ "gold": 120 }));
+        let h = r.legacy_here().unwrap();
+        assert_eq!((h["pixel"]["x"].clone(), h["loc"].clone(), h["mapId"].clone()), (json!(3), json!("T"), json!(9)));
+        assert_eq!(r.legacy_gold(), Some(120.0));
+        assert_eq!(r.econ_place(9.0), None, "no registry read");
+        r.econ_me = Some("a1".into());
+        assert_eq!(r.econ_me().as_deref(), Some("a1"));
     }
 }
 
