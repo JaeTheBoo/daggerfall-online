@@ -19,13 +19,12 @@ pub struct Staff3Hosts {
 }
 
 impl Staff3Hosts {
-    /// The frame: offline, the `DFO_TEST` entry asked for before the character is made.
+    /// The frame: offline, the page's boot (`DFO_TEST`, an heir, `DFO_CLASS` headless, the wizard) asked for before the character is made.
     pub fn step(&mut self, online: bool, chargen_done: bool, out: &mut Vec<Intent>) {
         if online {
             return;
         }
-        let id = std::env::var("DFO_TEST").ok();
-        self.test.boot(id.as_deref(), chargen_done, out);
+        self.test.boot(&test_preset::BootParams::from_env(), chargen_done, out);
     }
 
     /// The editor's door (src/scenes/world.js startPoiEditor, poiEditorMount.js enter): `DFO_EDITOR` stands for the
