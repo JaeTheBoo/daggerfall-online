@@ -83,6 +83,16 @@ impl Shots {
         Some(kept)
     }
 
+    /// `deleteShot`: the record and its two files.
+    pub fn delete(&mut self, id: u64) {
+        self.gallery.delete(id);
+        if let Some(dir) = &self.dir {
+            let _ = std::fs::remove_file(dir.join(format!("{id}.png")));
+            let _ = std::fs::remove_file(dir.join(format!("{id}-thumb.png")));
+        }
+        self.save_index();
+    }
+
     fn save_index(&self) {
         let Some(dir) = &self.dir else { return };
         let rows: Vec<Value> = self
@@ -117,9 +127,6 @@ mod tests {
 
 /// shotsPane.js renderShotsPane's reads: `listShots()` (newest first), `GALLERY_MAX`, the key, `loadingWordsKey()`,
 /// `optionPath('feat:loading-screen')` and `SHOT_DOWNLOAD_PREF`, as the pane's [`dfo_ui_panes::shots::ShotsData`].
-// shortcut: not mounted - the menu's Screenshots body rect is private to dfo-ui-enhanced enhanced_menu; mount the
-// ShotsPane sheet once that crate answers the section body's rect.
-#[allow(dead_code)]
 pub fn shots_data(
     gallery: &Gallery,
     key: Option<String>,
@@ -153,6 +160,62 @@ pub fn shots_data(
     }
 }
 
+/// `SHOT_DOWNLOAD_PREF` and loadingScreen.js `LOADING_PREF`, as the store keeps them.
+const DOWNLOAD_PREF: &str = "pref:shotDownload";
+const LOADING_PREF: &str = "pref:loadingScreen";
+
+/// shotsPane.js's presses on the gallery (`ShotsRequest`, taken out of `intents`), then the pane's reads again
+/// whenever the gallery or a press changed them.
+pub fn heard_asks(
+    shots: &mut Shots,
+    intents: &mut Vec<dfo_intent::Intent>,
+    feed: &mut Option<dfo_ui_panes::shots::ShotsData>,
+    store: &mut crate::store::Store,
+    bindings: &crate::bindings::Bindings,
+    enhanced: bool,
+) {
+    use dfo_intent::Intent;
+    let mut changed = feed.as_ref().is_none_or(|d| d.shots.len() != shots.gallery.count());
+    let mut said = None;
+    intents.retain(|i| {
+        let Intent::Ui(u) = i else { return true };
+        if u.screen != "shots" {
+            return true;
+        }
+        let id = || u.args.first().and_then(|a| a.parse::<u64>().ok()).unwrap_or(0);
+        let on = |k: usize| u.args.get(k).is_some_and(|a| a == "true");
+        match u.verb.as_str() {
+            "download" => store.set(DOWNLOAD_PREF, on(0).to_string()),
+            "loading" => {
+                shots.gallery.set_loading(id(), on(1));
+                shots.save_index();
+            }
+            "delete" => {
+                shots.delete(id());
+            }
+            // shortcut: no file picker or save dialog in the window yet; the pane says so. Upgrade with one.
+            _ => said = Some("Adding and saving pictures is not ready in this client yet.".to_string()),
+        }
+        store.save();
+        changed = true;
+        false
+    });
+    if !changed {
+        return;
+    }
+    let key = bindings.dicts[0].keys.get("PrintScreen").map(|c| crate::bindings::key_label(c));
+    let loading = match (enhanced, store.get(LOADING_PREF, "shots")) {
+        (false, _) => dfo_ui_panes::shots::LoadingWords::Classic,
+        (true, "art") => dfo_ui_panes::shots::LoadingWords::Art,
+        (true, "off") => dfo_ui_panes::shots::LoadingWords::Off,
+        _ => dfo_ui_panes::shots::LoadingWords::Shots,
+    };
+    let download = store.get(DOWNLOAD_PREF, "true") != "false";
+    let mut d = shots_data(&shots.gallery, key, loading, "Settings > Interface > Loading screens", download);
+    d.said = said;
+    *feed = Some(d);
+}
+
 #[cfg(test)]
 mod shots_data_tests {
     use super::*;
@@ -167,5 +230,29 @@ mod shots_data_tests {
         assert_eq!(d.shots.len(), 2);
         assert!(d.shots[0].day.2 >= 2023, "{:?}", d.shots[0]);
         assert_eq!(d.max, dfo_ui_frame::loading::GALLERY_MAX);
+    }
+
+    #[test]
+    fn the_panes_asks_change_the_gallery() {
+        let mut shots = Shots::open(None);
+        let _ = shots.gallery.keep(1.0e12, "Daggerfall", 8.0, 4.0, Vec::new(), Vec::new());
+        let ask = |verb: &str, args: &[&str]| {
+            dfo_intent::Intent::Ui(dfo_intent::UiAsk {
+                screen: "shots".into(),
+                verb: verb.into(),
+                args: args.iter().map(|a| a.to_string()).collect(),
+            })
+        };
+        let mut intents = vec![ask("loading", &["1", "false"]), dfo_intent::Intent::Ui(Default::default())];
+        let (mut feed, mut store) = (None, crate::store::Store::default());
+        let b = crate::bindings::Bindings::defaults();
+        heard_asks(&mut shots, &mut intents, &mut feed, &mut store, &b, true);
+        assert_eq!(intents.len(), 1, "only the pane's asks are taken");
+        let d = feed.clone().unwrap();
+        assert!(!d.shots[0].loading);
+        assert_eq!(d.key.as_deref(), Some(crate::bindings::key_label("F8").as_str()));
+        let mut intents = vec![ask("delete", &["1"])];
+        heard_asks(&mut shots, &mut intents, &mut feed, &mut store, &b, true);
+        assert!(feed.unwrap().shots.is_empty());
     }
 }

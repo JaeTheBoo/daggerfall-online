@@ -54,6 +54,17 @@ fn look_of(it: &dfo_items::Item) -> Option<Look> {
     })
 }
 
+/// useMagicItemWindow.js `usableMagicItems`' test for one piece: enchanted with a CastWhenUsed power (the first arm,
+/// a potion's included), else a potion.
+fn usable_magic(it: &dfo_items::Item) -> bool {
+    if dfo_items::inventory::is_enchanted(it) {
+        if let Some(serde_json::Value::Array(es)) = it.get("enchantments") {
+            return es.iter().any(|e| e["type"].as_i64() == Some(dfo_items::powers::kind::CAST_WHEN_USED));
+        }
+    }
+    dfo_rulesc::systems::item::marks::is_potion(&serde_json::Value::Object(it.0.clone()))
+}
+
 /// One pack line from a save item. Its picture is the law's for the player's body; a worn piece carries its look.
 pub(crate) fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
     let r = rules();
@@ -71,6 +82,7 @@ pub(crate) fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
         stack: stack as u32,
         weight: (r.effective_unit_weight_kg(it) * stack) as f32,
         worn: it.num("equipSlot").map(|s| s as u8),
+        usable: usable_magic(it),
         condition,
         look: look_of(it),
         ..Item::default()
@@ -486,6 +498,14 @@ mod tests {
         let mut bare = save();
         bare["items"] = json!([]);
         assert!(gs_sheet_json(&bare, &me).unwrap().get("w").is_none());
+    }
+
+    #[test]
+    fn a_cast_when_used_piece_and_a_potion_are_usable() {
+        let it = |v: serde_json::Value| dfo_items::Item(v.as_object().unwrap().clone());
+        assert!(usable_magic(&it(json!({ "enchantments": [{ "type": 1 }, { "type": 0 }] }))));
+        assert!(!usable_magic(&it(json!({ "enchantments": [{ "type": 1 }] }))));
+        assert!(!usable_magic(&it(json!({ "group": "Weapons", "templateIndex": 113 }))));
     }
 
     #[test]

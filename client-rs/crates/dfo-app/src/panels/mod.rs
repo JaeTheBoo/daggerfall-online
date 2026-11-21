@@ -11,6 +11,7 @@
 
 pub mod arena_model; // pkg-screens
 pub mod automap;
+pub mod card_table; // pkg-screens
 pub mod cards;
 pub mod controls_pop;
 pub mod desk;
@@ -184,6 +185,7 @@ panel_ids! {
     Vendors = "vendors", // pkg-panels-trade
     GuildWork = "guildwork", // pkg-panels-trade
     MagicItem = "magicitem", // pkg-panels-open
+    CardTable = "cardtable", // pkg-screens
 }
 
 /// What a window reads while it answers or draws.
@@ -716,6 +718,7 @@ impl Panels {
             .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
+            .or_else(|| card_table::make(id, &self.feed, player)) // pkg-screens
     }
 
     pub fn close(&mut self) {
