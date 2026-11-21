@@ -111,12 +111,14 @@ pub struct Doors {
     pub pvp: PvpPrefs,
     /// The window up last frame: a Notice or Seat newly up asks its reads.
     pub shown: Option<PanelId>,
+    /// decorTool.js frame's decorHere: the room stood in is the player's own house (set by the host each frame).
+    pub decor_here: bool,
 }
 
 impl Doors {
     pub fn new() -> Doors {
         let path = crate::store::config_dir().map(|d| d.join("pvpbar.json"));
-        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None }
+        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None, decor_here: false }
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.
@@ -163,6 +165,8 @@ impl Doors {
                             _ => {}
                         }
                     }
+                    // decorTool.js createDecorButton onPress / onDecorateKey -> beginBrowse: only where decorHere
+                    ("decor", "Open") if self.decor_here => open.push(PanelId::Decor),
                     ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
                     ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
                     // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
@@ -276,5 +280,63 @@ mod tests {
         assert_eq!(d.pvp.raw["v"], 2);
         d.step(&[ui("pvpmenu", "Remove", &["0"])], &mut f, &Player::default());
         assert!(d.pvp.made.is_empty());
+    }
+}
+
+/// worldModes.js houseOwnedAt (`isHouseOwned(playerEntity.houses, b.regionIndex, key, homeTownOf(b))`): the save's
+/// deeds hold building `key` of town `map_id` in `region` (REGION_NAMES' index).
+// shortcut: every deed stands (layoutPins recordStands is not asked), and the online home's own row (interiorHome.own,
+// onlineHomes.js) is not read; upgrade when the homes' town answer reaches the world.
+pub fn house_owned_at(entity: &Value, region: i64, map_id: u32, key: i64) -> bool {
+    use dfo_economy::bank::{blank_house, is_house_owned, House};
+    fn house(i: usize, v: &Value) -> House {
+        if !v.is_object() {
+            return blank_house(i);
+        }
+        let f = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+        House {
+            region_index: f("regionIndex"),
+            location: v.get("location").and_then(Value::as_str).unwrap_or("").to_string(),
+            map_id: f("mapId"),
+            building_key: f("buildingKey"),
+            layout: v.get("layout").and_then(Value::as_str).map(String::from),
+            crossed: v.get("crossed") == Some(&Value::Bool(true)),
+            more: v.get("more").and_then(Value::as_array).map_or(vec![], |m| m.iter().map(|d| house(i, d)).collect()),
+        }
+    }
+    let houses: Vec<House> = entity
+        .get("houses")
+        .and_then(Value::as_array)
+        .map_or(vec![], |a| a.iter().enumerate().map(|(i, h)| house(i, h)).collect());
+    is_house_owned(&houses, region, key as f64, Some(f64::from(map_id)), &|_| true)
+}
+
+/// The decorator's rows online while the owner stands in their house: the room's tabs, nothing listed yet.
+// shortcut: decorTool.js's catalogue, room list and pack rows are not read (decorRoom.js askDecorList, the
+// catalogue scan); upgrade when the room's list reaches the world.
+pub struct NetDecor;
+
+impl dfo_ui_systems::decor::DecorState for NetDecor {
+    fn tabs(&self) -> dfo_ui_systems::decor::DecorTabs {
+        dfo_ui_systems::decor::DecorTabs::default()
+    }
+    fn rows(&self, _: dfo_ui_systems::decor::DecorMode) -> Vec<dfo_ui_systems::decor::DecorRow> {
+        Vec::new()
+    }
+    fn side(&self, _: dfo_ui_systems::decor::DecorMode, _: usize) -> Option<dfo_ui_systems::decor::DecorSide> {
+        None
+    }
+}
+
+#[cfg(test)]
+mod decor_tests {
+    use super::*;
+
+    #[test]
+    fn a_deed_to_the_building_is_my_house() {
+        let e = json!({"houses": [{"regionIndex": 0, "mapId": 7, "buildingKey": 42}]});
+        assert!(house_owned_at(&e, 0, 7, 42));
+        assert!(!house_owned_at(&e, 0, 7, 43));
+        assert!(!house_owned_at(&json!({}), 0, 7, 42));
     }
 }

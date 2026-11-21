@@ -568,6 +568,9 @@ pub struct Panels {
     /// pkg-panels-open: the hotbar's PvP door's word while the PvP set is up (enhancedHotbar.js secondOn), set by the
     /// host each frame, and the hotbar's last drawn sheet for its presses.
     pub hotbar_pvp: Option<String>, // pkg-panels-open
+    /// pkg-panels-open: decorTool.js createDecorButton stands (the room is mine), and where it was drawn.
+    pub decor_button: bool, // pkg-panels-open
+    decor_rect: Option<(f64, f64, f64, f64)>, // pkg-panels-open
     hotbar_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>>, // pkg-panels-open
 }
 
@@ -610,8 +613,10 @@ impl Panels {
             grimoire: false,
             grim_desk: None,
             arrange: hudedit::HudArrange::default(),
-            hotbar_pvp: None,   // pkg-panels-open
-            hotbar_sheet: None, // pkg-panels-open
+            hotbar_pvp: None,    // pkg-panels-open
+            decor_button: false, // pkg-panels-open
+            decor_rect: None,    // pkg-panels-open
+            hotbar_sheet: None,  // pkg-panels-open
         }
     }
 
@@ -958,6 +963,13 @@ impl Panels {
         // shortcut: the bar's slots stand empty, so a slot press does nothing; the HUD editor's moves of the bar are
         // not applied to its hits. Upgrade when the feed carries the hotbar's slots.
         use dfo_ui_enhanced::play::hotbar::HotbarRequest; // pkg-panels-open
+                                                          // pkg-panels-open: decorTool.js createDecorButton onPress -> beginBrowse
+        if let Some((bx, by, bw, bh)) = self.decor_rect.filter(|_| self.decor_button) {
+            if x >= bx && x < bx + bw && y >= by && y < by + bh {
+                self.intents.push(ask_named("decor", "Open", vec![])); // pkg-panels-open
+                return true; // pkg-panels-open
+            }
+        }
         if let Some(HotbarRequest::SecondSet) = self.hotbar_sheet.as_ref().and_then(|s| s.hit_at(x, y)) {
             self.intents.push(ask_named("hotbar", "PvpSet", vec![])); // pkg-panels-open
             return true; // pkg-panels-open
@@ -1069,6 +1081,24 @@ impl Panels {
                         let n = q.len() - from;
                         self.arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("tracker", 0..1)]);
                     }
+                }
+                // pkg-panels-open: decorTool.js createDecorButton ("Decorate", lower right; CLIENT-DECIDES its place)
+                self.decor_rect = None; // pkg-panels-open
+                if self.decor_button {
+                    let (bw, bh) = (96.0, 26.0);
+                    let (bx, by) = (self.size.0 - bw - 16.0, self.size.1 - bh - 120.0);
+                    let tint = [0.06, 0.06, 0.08, 0.85];
+                    q.push(dfo_ui::Quad { tex: None, x: bx, y: by, w: bw, h: bh, uv: dfo_ui::FULL_UV, color: tint });
+                    dfo_ui::text::draw_text(
+                        &mut q,
+                        font,
+                        "Decorate",
+                        bx + 12.0,
+                        by + 8.0,
+                        1.0,
+                        [0.91, 0.85, 0.69, 1.0],
+                    );
+                    self.decor_rect = Some((bx, by, bw, bh)); // pkg-panels-open
                 }
                 // notrows: the event board at the left edge in every skin, its rows cut to its room.
                 // shortcut: the room is the screen's (no chat or bar boxes measured); upgrade when the layers answer

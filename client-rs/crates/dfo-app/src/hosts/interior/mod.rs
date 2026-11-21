@@ -55,7 +55,14 @@ pub struct Step {
 enum Way {
     /// Into a building's room through `door` (the street's grid frame), its building's other doors beside it; the
     /// room's relay room and the door's frame in the street's scene.
-    Room { street: Place, door: Door, siblings: Vec<Door>, room: Option<String>, frame: [f64; 16] },
+    Room {
+        street: Place,
+        door: Door,
+        siblings: Vec<Door>,
+        room: Option<String>,
+        frame: [f64; 16],
+        building: (u32, i64), // pkg-panels-open
+    },
     /// Into the street's dungeon through `door`, and the dungeon's relay room.
     Dungeon { street: Place, door: Door, room: Option<String> },
     /// Out onto the street in front of the nearest of `siblings` to `at` (the grid frame); with none, in front of the
@@ -71,6 +78,8 @@ struct Inside {
     /// The street door walked in through (the grid frame), and its building's doors.
     door: Door,
     siblings: Vec<Door>,
+    /// The building walked into: its town's map id and building key (pkg-panels-open).
+    building: Option<(u32, i64)>, // pkg-panels-open
 }
 
 /// A step through a door the client has shown, for an online source: the relay room the place meets in.
@@ -173,7 +182,7 @@ impl InteriorHosts {
         let Some(step) = step.filter(|s| &s.to == place) else { return };
         let arena2 = self.arena2.clone();
         match step.how {
-            Way::Room { street, door, siblings, room, frame } => {
+            Way::Room { street, door, siblings, room, frame, building } => {
                 self.walked = Some(Walked::Into { room, frame: Some(frame) });
                 // interiorLanding from the street door, whose centre in the room's frame is its own model-local one
                 let room = arena2.as_deref().map(|a| match place {
@@ -194,12 +203,12 @@ impl InteriorHosts {
                     Some((at, n)) => loaded.entry = pose_at(at, n),
                     None => self.says.push(NOTHING_OF_VALUE_TEXT.into()),
                 }
-                self.inside = Some(Inside { street, place: place.clone(), door, siblings });
+                self.inside = Some(Inside { street, place: place.clone(), door, siblings, building: Some(building) });
             }
             Way::Dungeon { street, door, room } => {
                 self.walked = Some(Walked::Into { room, frame: None });
                 // the dungeon's own entry (its enter marker); a departure from dungeonEntranceLanding's exit door, named
-                self.inside = Some(Inside { street, place: place.clone(), door, siblings: vec![door] });
+                self.inside = Some(Inside { street, place: place.clone(), door, siblings: vec![door], building: None });
             }
             Way::Street { at, siblings } => {
                 (self.inside, self.walked) = (None, Some(Walked::Street));
@@ -303,7 +312,14 @@ impl InteriorHosts {
                         let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
                         let room =
                             dfo_worldrules::interior::interior_location_key(f64::from(w.map_id), key as f64, None);
-                        Way::Room { street: street.clone(), door, siblings, room, frame: w.door.matrix }
+                        Way::Room {
+                            street: street.clone(),
+                            door,
+                            siblings,
+                            room,
+                            frame: w.door.matrix,
+                            building: (w.map_id, key as i64),
+                        }
                     }
                 })
             }
@@ -363,6 +379,13 @@ impl InteriorHosts {
             people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
             t,
         ))
+    }
+
+    /// pkg-panels-open: the building stood in (a town's room walked into by its street door): the street, the
+    /// town's map id and the building key (worldModes.js interiorBuilding).
+    pub fn building(&self) -> Option<(&Place, u32, i64)> {
+        let i = self.inside.as_ref()?;
+        i.building.map(|(m, k)| (&i.street, m, k))
     }
 
     /// The place shown (a building's room while the source names its street), for the local play run.

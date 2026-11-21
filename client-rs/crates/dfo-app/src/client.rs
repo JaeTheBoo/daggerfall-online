@@ -1090,6 +1090,21 @@ impl Client {
     // pkg-panels-open: begin
     /// The open package's doors: a press that opens another window, the PvP store's answers, the online wait.
     fn open_doors_step(&mut self, intents: &[dfo_intent::Intent]) {
+        // decorTool.js frame: decorHere where the room stood in is mine (worldModes.js decorRoomHere, houseOwnedAt)
+        let here = self.interior.building().map(|(street, m, k)| (street.clone(), m, k));
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let entity = online.and_then(|o| o.driver.entity.clone());
+        self.open_doors.decor_here = match (here, entity) {
+            (Some((Place::Exterior { region, .. }, m, k)), Some(e)) => {
+                let r = dfo_assets::maps::REGION_NAMES.iter().position(|n| *n == region).map_or(-1, |r| r as i64);
+                crate::panels::open_doors::house_owned_at(&e, r, m, k)
+            }
+            _ => false,
+        };
+        if self.open_doors.decor_here && self.panels.feed.decor.is_none() {
+            self.panels.feed.decor = Some(Box::new(crate::panels::open_doors::NetDecor));
+        }
+        self.panels.decor_button = self.open_doors.decor_here;
         let player = Ctx::of(&*self.source).player;
         let (open, send) = self.open_doors.step(intents, &mut self.panels.feed, player);
         send.into_iter().for_each(|i| self.input.push(i));
