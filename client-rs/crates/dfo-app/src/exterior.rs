@@ -89,6 +89,8 @@ struct RingTown {
     yards: Vec<crate::world::yards_host::FolkSite>,
     /// Its headstones in the scene when it is a graveyard (pixelBuild.js pixelGraves over every built pixel).
     graves: Vec<crate::places::StoneBox>,
+    /// Its port's shipyard and lighthouse in the scene, keyed `mapId:kind` (world.js townPlacesFor `ports`).
+    ports: Vec<(String, dfo_worldrules::yards::YardSite)>,
 }
 
 /// A town's stamp on its pixel: the stamped tiles, the rect flattened and the level it is flattened to (None: the
@@ -145,6 +147,8 @@ pub struct Ground {
     /// pkg-worldhosts: each ring town's yards, in the scene.
     ring_yards: HashMap<(i32, i32), Vec<crate::world::yards_host::FolkSite>>,
     ring_graves: HashMap<(i32, i32), Vec<crate::places::StoneBox>>,
+    /// Each ring town's port places, in the scene.
+    ring_ports: HashMap<(i32, i32), Vec<(String, dfo_worldrules::yards::YardSite)>>,
     /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
     asked: HashSet<(i32, i32)>,
     /// The neighbours still to ask, nearest first.
@@ -330,6 +334,7 @@ fn ring_town(
         &dfo_scene::build::bay_town_grid(&loc),
         Some(&own),
         read_arena2(arena2, "ARCH3D.BSA").ok().as_deref(),
+        crate::places::port_of(arena2, &loc),
     ));
     let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
     let px = pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
@@ -349,6 +354,13 @@ fn ring_town(
         };
         m.yards.iter().map(|y| (at(y), folk)).collect()
     });
+    let ports = town.town.as_ref().map_or_else(Vec::new, |m| {
+        let o = m.origin.map(f64::from);
+        m.ports
+            .iter()
+            .map(|(k, s)| (k.clone(), dfo_worldrules::yards::YardSite { x: o[0] + s.x, z: o[1] + s.z, ..s.clone() }))
+            .collect()
+    });
     let graves = if loc.map_table_data.location_type == crate::places::GRAVEYARD {
         crate::places::tombstone_boxes(&town.scene, &town.model_meshes)
     } else {
@@ -360,6 +372,7 @@ fn ring_town(
         ground: px,
         yards: yards.unwrap_or_default(),
         graves,
+        ports,
     }))
 }
 
@@ -367,6 +380,11 @@ impl Ground {
     /// The ring's graveyards: each one's pixel and its headstones in the scene.
     pub fn ring_graves(&self) -> impl Iterator<Item = ((i32, i32), &[crate::places::StoneBox])> {
         self.ring_graves.iter().map(|(&p, g)| (p, g.as_slice()))
+    }
+
+    /// The port places of the ring's towns built about the eye, in the scene, keyed `mapId:kind`.
+    pub fn ring_ports(&self) -> impl Iterator<Item = &(String, dfo_worldrules::yards::YardSite)> {
+        self.ring_ports.values().flatten()
     }
 
     /// pkg-worldhosts: the yards of the ring's towns built about the eye, in the scene.
@@ -439,6 +457,7 @@ impl Ground {
             grass: HashMap::new(),
             towns: HashMap::new(),
             ring_yards: HashMap::new(),
+            ring_ports: HashMap::new(),
             ring_graves: HashMap::new(),
             asked: HashSet::new(),
             queue: Vec::new(),
@@ -721,6 +740,7 @@ impl Ground {
                     self.towns.insert(p, t.scene);
                     self.ring_yards.insert(p, t.yards);
                     self.ring_graves.insert(p, t.graves);
+                    self.ring_ports.insert(p, t.ports);
                     // The pixel stands again with its town on it: its hosts stand theirs afresh.
                     self.events.push(PixelEvent::Built(p));
                     landed.get_or_insert_with(Vec::new).extend(t.textures);
@@ -778,6 +798,7 @@ impl Ground {
         self.towns.retain(|p, _| wanted.contains(p));
         self.ring_yards.retain(|p, _| wanted.contains(p));
         self.ring_graves.retain(|p, _| wanted.contains(p));
+        self.ring_ports.retain(|p, _| wanted.contains(p));
         self.asked.retain(|p| wanted.contains(p));
         // A neighbour that left the ring while it waited is never built.
         self.queue.retain(|p| wanted.contains(p));

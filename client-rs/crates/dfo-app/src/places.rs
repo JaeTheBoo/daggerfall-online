@@ -74,12 +74,22 @@ pub struct TownMap {
     pub ic_slice: Option<i32>, // pkg-panels-open
     /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
     pub folk: Option<crate::world::yards_host::TownFolk>,
+    /// A port town's shipyard and lighthouse (world.js townPlacesFor `ports`, portSites.js portSitesOn), on what the
+    /// yards left, in the location's frame about `origin`, each keyed `mapId:kind` (the beams' phase).
+    pub ports: Vec<(String, dfo_worldrules::yards::YardSite)>,
 }
 
 impl TownMap {
     /// The town map of `grid`: each cell's block as `lay_grid_with` resolves it (the port's own first, then
-    /// BLOCKS.BSA), at the world origin.
-    pub fn of(blocks: &BlocksFile, grid: &TownGrid, own: Option<&OwnBake>, arch3d: Option<&[u8]>) -> TownMap {
+    /// BLOCKS.BSA), at the world origin. `port` is the sea's bearing and the town's pinned cells where it stands the
+    /// port's places ([`port_of`]).
+    pub fn of(
+        blocks: &BlocksFile,
+        grid: &TownGrid,
+        own: Option<&OwnBake>,
+        arch3d: Option<&[u8]>,
+        port: Option<PortIn>,
+    ) -> TownMap {
         let cell = |raw: &String| {
             if let Some(rmb) = own.and_then(|o| o.blocks.get(raw)) {
                 return rmb.fld_header.auto_map_data.clone();
@@ -123,9 +133,68 @@ impl TownMap {
             .collect();
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
-        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
+        // world.js townPlacesFor: one ground, the yards placed on it, then a port's two places on what they left
+        let mut g = dfo_rulesj::town_yards_law::town_ground(&layout, &measures, None, None);
+        let yards = g.as_mut().map_or_else(Vec::new, dfo_worldrules::yards::yard_sites_on);
+        let ports = match (g.as_mut(), port) {
+            (Some(g), Some(p)) => {
+                use dfo_rulesn::port_sites::{port_sites_on, sea_field, town_sea_of};
+                let b = Some(p.bearing);
+                let field = sea_field(g.width, g.height, Some(&town_sea_of(&layout, b)), b);
+                let sites = port_sites_on(g, &field, p.near.as_ref());
+                sites.into_iter().map(|s| (format!("{}:{}", p.map_id, s.site.kind), s.site)).collect()
+            }
+            _ => Vec::new(),
+        };
+        TownMap {
+            width: grid.width,
+            height: grid.height,
+            cells,
+            origin: [0.0; 2],
+            yards,
+            ic_slice: None,
+            folk: None,
+            ports,
+        }
     }
+}
+
+/// A port town's sea bearing, its pinned cells (portSites.js PORT_PLACES_NEAR's row) and its map id, for
+/// [`TownMap::of`].
+pub struct PortIn {
+    pub bearing: [i64; 2],
+    pub near: Option<dfo_rulesn::port_sites::PortNear>,
+    pub map_id: u32,
+}
+
+/// world.js openSea's Bay half, read once for every town and every builder thread (None without the game's maps).
+fn bay_sea(arena2: &Path) -> Option<&'static crate::hosts::exterior::bounty::BayGround> {
+    static SEA: OnceLock<Option<crate::hosts::exterior::bounty::BayGround>> = OnceLock::new();
+    SEA.get_or_init(|| crate::hosts::exterior::bounty::BayGround::load(arena2).ok()).as_ref()
+}
+
+/// world.js townPlacesFor's port: where `loc` stands the port's places (portOnSea, portSites.js portTownOnSea: a port
+/// by its own data that the open sea bears on), the sea's bearing off the map and the town's pinned cells.
+// shortcut: the open sea is the Bay's map's alone (bounty.rs BayGround), so past the Bay no town stands a shipyard or a
+// lighthouse yet; read the continent's sea (world.js openSea past the map) when the rules crates carry it.
+pub fn port_of(arena2: &Path, loc: &Location) -> Option<PortIn> {
+    use dfo_rulesn::port_sites::{port_town_on_sea, sea_bearing, PortNear, PortTable, PortTownLoc};
+    let sea = bay_sea(arena2)?;
+    let is_sea = |x: f64, y: f64| sea.open_sea(x as i32, y as i32);
+    let t = &loc.map_table_data;
+    let id = t.map_id as u32;
+    let map_id = f64::from(id);
+    let at = PortTownLoc {
+        table: Some(PortTable { map_id, longitude: f64::from(t.longitude), latitude: f64::from(t.latitude) }),
+        port_town_and_unknown: Some(f64::from(loc.exterior.exterior_data.port_town_and_unknown)),
+    };
+    if !port_town_on_sea(&at, |m| dfo_rulesc::systems::travel::ports::has_port(Some(m)), is_sea) {
+        return None;
+    }
+    let (x, y) = longitude_latitude_to_map_pixel(t.longitude as i32, t.latitude as i32);
+    // BAY-OWN: PORT_PLACES_NEAR, Westhead Moor's shipyard in the classic layout the client lays
+    let near = (map_id == 1_368_614_887.0).then_some(PortNear { shipyard: Some([156.0, 406.0]), lighthouse: None });
+    Some(PortIn { bearing: sea_bearing(f64::from(x), f64::from(y), is_sea), near, map_id: id })
 }
 
 /// DFLocation.BuildingTypes.Palace (world.js palaceIn).
@@ -402,7 +471,8 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
-    town.town = Some(TownMap::of(&blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref()));
+    let arch3d = read_arena2(arena2, "ARCH3D.BSA").ok();
+    town.town = Some(TownMap::of(&blocks, &grid, Some(&own), arch3d.as_deref(), port_of(arena2, loc)));
     // pkg-worldhosts: the town's folk for its keepers
     if let Some(t) = town.town.as_mut() {
         t.folk = Some(crate::world::yards_host::TownFolk::of(loc));
@@ -749,7 +819,8 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         }
     }
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
-    let mut map = TownMap::of(blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref());
+    // past the Bay no port stands yet (port_of's shortcut)
+    let mut map = TownMap::of(blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref(), None);
     map.ic_slice = crate::panels::imperial_open::slice_of(&stand); // pkg-panels-open
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
