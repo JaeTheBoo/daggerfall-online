@@ -9,6 +9,12 @@
 //! list picker and the find field are the caller's windows. Departures: the dots' outline draws opaque (the UI
 //! pipeline cuts textures at half alpha); no travel-options mod (ports, carriage, paths), no party marks, no
 //! teleport mode, no coordinates popup.
+//!
+//! Pages past the Bay: a departure. The JS's classic window keeps to the Bay's pages (travelMapWindow.js canFindPlace,
+//! mapSkin.js pastBayOnMap) and shows the land past it on the held map's continent (heldMap.js, tamrielInk.js). Here a
+//! province past the Bay (regions 62..70) and the Veil's charted isles each get a page with no art: its places as
+//! dots over the box they span ([`FarPage`]), found and picked as a Bay page's are. Enter opens the player's own
+//! page; Tab turns through the pages past the Bay.
 
 use dfo_assets::baseimage::DfBitmap;
 use dfo_assets::maps::REGION_NAMES;
@@ -190,6 +196,13 @@ pub struct Place {
     pub name: String,
 }
 
+/// A page past the Bay: the world pixel at its top-left and its page pixels per world pixel.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FarPage {
+    pub origin: (i32, i32),
+    pub scale: f64,
+}
+
 /// What the map reads from the world.
 pub trait TravelMapState {
     /// MAPS.BSA's politic index at a Bay pixel (region + 128 on land).
@@ -203,6 +216,18 @@ pub trait TravelMapState {
     /// The region's name as shown.
     fn region_name(&self, region: i32) -> String {
         REGION_NAMES.get(region as usize).copied().unwrap_or("").to_string()
+    }
+    /// The page past the Bay of a region with no Bay page, if it has places.
+    fn far_page(&self, _region: i32) -> Option<FarPage> {
+        None
+    }
+    /// The region whose page past the Bay holds a world pixel, else -1.
+    fn far_region_at(&self, _x: i32, _y: i32) -> i32 {
+        -1
+    }
+    /// The regions with a page past the Bay, in the order Tab turns them.
+    fn far_regions(&self) -> Vec<i32> {
+        Vec::new()
     }
     /// The circles the region page draws under its dots (src/ui/bounty/bountyMapMark.js): the held bounties', the lairs'.
     fn marks(&self) -> Vec<MapMark> {
@@ -272,6 +297,20 @@ pub fn region_dots(
     let scale = region_map_scale(region);
     let mut dots = vec![0u8; w * h * 4];
     let mut outline = vec![0u8; w * h * 4];
+    if let Some(page) = s.far_page(region).filter(|_| !has_region_page(region)) {
+        // shortcut: no circles on a page past the Bay; add them when the world's marks reach past it.
+        for (_, (px, py)) in s.region_places(region) {
+            let Some((x, y)) = far_texel(page, (px, py)) else { continue };
+            let Some(p) = s.place_at(px, py).filter(|p| p.discovered) else { continue };
+            let Some(i) = pixel_color_index(p.location_type, f) else { continue };
+            let o = (y * w + x) * 4;
+            let c = colors[i];
+            dots[o..o + 4].copy_from_slice(&[c[0], c[1], c[2], 255]);
+            outline[o..o + 4].copy_from_slice(&[0, 0, 0, 128]);
+        }
+        let img = |rgba| UiImage { width: w as u32, height: h as u32, rgba };
+        return (img(dots), img(outline));
+    }
     for y in 0..h {
         for x in 0..w {
             let offset = ((((h - y - 1) * w + x) as f64) * scale) as usize;
@@ -323,10 +362,21 @@ pub fn region_shape(picker: &DfBitmap, region: i32, flash: [u8; 3]) -> UiImage {
     UiImage { width: REGION_W as u32, height: REGION_H as u32, rgba }
 }
 
+/// A world pixel's texel on a page past the Bay, top row first; None off the page.
+pub fn far_texel(page: FarPage, (px, py): (i32, i32)) -> Option<(usize, usize)> {
+    let x = (f64::from(px - page.origin.0) * page.scale).floor();
+    let y = (f64::from(py - page.origin.1) * page.scale).floor();
+    let inside = (0.0..REGION_W as f64).contains(&x) && (0.0..REGION_H as f64).contains(&y);
+    inside.then_some((x as usize, y as usize))
+}
+
 /// The identify crosshair through a Bay pixel on a region page (`UpdateIdentifyTextureForPosition`).
 pub fn crosshair(pixel: (i32, i32), origin: (i32, i32), region: i32, flash: [u8; 3]) -> UiImage {
-    let scale = region_map_scale(region);
     let y_adjust = if region == BETONY_INDEX { -477 } else { 0 };
+    crosshair_at(pixel, origin, region_map_scale(region), y_adjust, flash)
+}
+
+fn crosshair_at(pixel: (i32, i32), origin: (i32, i32), scale: f64, y_adjust: i64, flash: [u8; 3]) -> UiImage {
     let sx = ((pixel.0 - origin.0) as f64 * scale).trunc() as i64;
     let sy = ((pixel.1 - origin.1) as f64 * scale).trunc() as i64 + REGION_PANEL_OFFSET as i64 + y_adjust;
     let mut rgba = vec![0u8; REGION_W * REGION_H * 4];
@@ -407,6 +457,8 @@ pub struct TravelMap {
     textures: Option<(TexId, TexId, Option<TexId>)>,
     identify_tex: Option<TexId>,
     dirty: bool,
+    /// The open page past the Bay, if the open region is one.
+    far: Option<FarPage>,
 }
 
 impl TravelMap {
@@ -434,6 +486,7 @@ impl TravelMap {
             textures: None,
             identify_tex: None,
             dirty: true,
+            far: None,
         };
         t.start_identify();
         t
@@ -444,6 +497,9 @@ impl TravelMap {
     }
 
     fn page_names(&self) -> Vec<String> {
+        if self.far.is_some() {
+            return Vec::new();
+        }
         region_map_names(self.selected_region)
     }
 
@@ -453,6 +509,9 @@ impl TravelMap {
     }
 
     fn origin(&self) -> (i32, i32) {
+        if let Some(f) = self.far {
+            return f.origin;
+        }
         self.page_name().and_then(|n| page_origin(&n)).unwrap_or((0, 0))
     }
 
@@ -464,7 +523,7 @@ impl TravelMap {
         if (0..REGION_NAMES.len() as i32).contains(&r) {
             r
         } else {
-            -1
+            s.far_region_at(x, y)
         }
     }
 
@@ -489,9 +548,14 @@ impl TravelMap {
         self.identifying && self.finding && self.region_selected()
     }
 
-    fn open_region(&mut self, region: i32) {
+    fn open_region(&mut self, s: &dyn TravelMapState, region: i32) {
+        self.far = None;
         if !has_region_page(region) {
-            return;
+            let Some(page) = s.far_page(region) else { return };
+            self.far = Some(page);
+            self.zoom = false;
+            // no picker under a page past the Bay: the label names its region from the start
+            self.mouse_over_region = region;
         }
         self.map_index = 0;
         self.selected_region = region;
@@ -501,6 +565,7 @@ impl TravelMap {
     }
 
     fn close_region(&mut self) {
+        self.far = None;
         self.selected_region = -1;
         self.mouse_over_region = -1;
         self.location_selected = false;
@@ -530,6 +595,26 @@ impl TravelMap {
         self.mouse_over_region = self.selected_region;
         let (mx, my) = self.mouse;
         if mx < 0.0 || mx > REGION_W as f64 || my < REGION_PANEL_OFFSET || my > REGION_H as f64 + REGION_PANEL_OFFSET {
+            return;
+        }
+        if let Some(page) = self.far {
+            // the nearest place within a texel and a half of the pointer
+            let (c, o) = (self.coordinates(), self.origin());
+            let at = (f64::from(c.0 - o.0) + 0.5, f64::from(c.1 - o.1) + 0.5);
+            let near = s
+                .region_places(self.selected_region)
+                .into_iter()
+                .map(|(_, w)| {
+                    let q = (f64::from(w.0 - o.0) * page.scale, f64::from(w.1 - o.1) * page.scale);
+                    ((q.0 - at.0).abs().max((q.1 - at.1).abs()), w)
+                })
+                .filter(|(d, _)| *d <= 1.5)
+                .min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some(p) = near.and_then(|(_, w)| s.place_at(w.0, w.1)) {
+                let ok = pixel_color_index(p.location_type, self.filters).is_some() && p.discovered;
+                self.location = Some(p);
+                self.location_selected = ok;
+            }
             return;
         }
         let scale = region_map_scale(self.selected_region);
@@ -712,7 +797,7 @@ impl TravelMap {
         }
         if !self.region_selected() {
             if self.mouse_over_region != -1 {
-                self.open_region(self.mouse_over_region);
+                self.open_region(s, self.mouse_over_region);
             }
         } else if self.location_selected {
             if self.finding_active() {
@@ -721,7 +806,7 @@ impl TravelMap {
                 return self.travel();
             }
         } else if self.mouse_over_region != self.selected_region && self.mouse_over_region != -1 {
-            self.open_region(self.mouse_over_region);
+            self.open_region(s, self.mouse_over_region);
         }
         TravelIntent::None
     }
@@ -755,6 +840,16 @@ impl TravelMap {
         if code == "Escape" || travel_map_key {
             return self.close();
         }
+        if code == "Tab" {
+            let far = s.far_regions();
+            let next = far.iter().position(|r| *r == self.selected_region).map_or(0, |i| i + 1);
+            match far.get(next) {
+                Some(&r) => self.open_region(s, r),
+                None if self.region_selected() => self.close_region(),
+                None => {}
+            }
+            return TravelIntent::None;
+        }
         if self.region_selected() {
             return match code {
                 "KeyL" => {
@@ -776,7 +871,7 @@ impl TravelMap {
             };
         }
         if (code == "Enter" || code == "NumpadEnter") && self.identifying {
-            self.open_region(Self::player_region(s));
+            self.open_region(s, Self::player_region(s));
         }
         TravelIntent::None
     }
@@ -908,7 +1003,10 @@ impl TravelMap {
                         (true, Some(p)) => (Some(p), self.selected_region),
                         _ => (s.player_pixel(), self.selected_region),
                     };
-                    px.map(|p| crosshair(p, self.origin(), region, art.flash))
+                    px.map(|p| match self.far {
+                        Some(f) => crosshair_at(p, f.origin, f.scale, 0, art.flash),
+                        None => crosshair(p, self.origin(), region, art.flash),
+                    })
                 } else {
                     let r = Self::player_region(s);
                     (r != -1).then(|| region_shape(&art.picker, r, art.flash))
