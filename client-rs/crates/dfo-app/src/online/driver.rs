@@ -493,8 +493,9 @@ impl Driver {
         self.stats = motor_stats(&me);
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
-        // the profession book reads as the save's character (`characterIdOf(playerEntity)`)
-        world.prof.character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
+        // the profession book reads as the save's character (`characterIdOf(playerEntity)`), from a new book each entry
+        let character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
+        super::prof::rejoined(&mut world.prof, character);
         // the shown pools, and so the seat's `vit`, start from the save's entity as the JS page's do; the server's
         // vitals replace them as they come
         world.heard_vitals(&dfo_net::gs_hosts::vitals::Vitals {
