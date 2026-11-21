@@ -122,6 +122,8 @@ pub struct Client {
     pub ketch: crate::hosts::ketch::deck_host::KetchDeckHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
+    /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
+    pub magic: crate::hosts::magic::MagicHosts,
     /// The client-run quest machine (hosts/quest).
     pub quest: crate::hosts::quest::QuestHost,
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
@@ -208,6 +210,7 @@ impl Client {
             sd: crate::hosts::sd::SdHosts::new(),
             ketch: Default::default(),
             gs: Default::default(),
+            magic: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
@@ -557,6 +560,16 @@ impl Client {
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
         let (view, player) = (self.source.view(), self.source.player());
+        let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let ground = |x: f64, z: f64| land.and_then(|g| g.height_at(x, z));
+        let (asked, gs_hosts) = (&self.combat.out.intents, &mut self.combat.gs);
+        let magic = self.magic.step(self.clock_ms, dt, asked, view, player, &self.scene, &ground, &self.cam, gs_hosts);
+        if let Some(h) = &mut self.hud {
+            magic.mid.iter().for_each(|l| h.text.say(l));
+        }
+        magic.intents.iter().cloned().for_each(|i| self.input.push(i));
+        self.audio.bus.post_all(magic.cues.iter().cloned());
+        // seam: the aura ring pass's feed (dfo-render, hosts3-scenes) takes self.magic.aura.drawn and .kits here.
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
             let f = &mut self.panels.feed;
@@ -668,6 +681,7 @@ impl Client {
                 self.renderer.set_carried((self.source.view().torch > 0.0) as u16);
             }
         }
+        let mut spell_flats = self.magic.flights.draw(gpu, &mut self.renderer, self.arena2.as_deref());
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
             // A town's street: the light by the clock and the weather, what falls, the water's clock, the murk under
             // the sea. The demo and bare ground with no climate keep their own light.
@@ -677,9 +691,14 @@ impl Client {
                 self.lighting = look.lighting;
                 self.renderer.set_window_emission(look.window_emission);
                 self.renderer.set_carried(look.carried);
-                self.renderer.set_fx(gpu, &look.fx);
+                let mut fx = look.fx;
+                fx.flats.extend(spell_flats.take().unwrap_or_default());
+                self.renderer.set_fx(gpu, &fx);
                 self.renderer.set_water_frame(gpu, &look.water);
             }
+        }
+        if let Some(flats) = spell_flats {
+            self.renderer.set_fx(gpu, &FxFrame { flats, ..FxFrame::default() });
         }
         if let Some(h) = &mut self.hud {
             if self.hud_rate.due(now, false) {
