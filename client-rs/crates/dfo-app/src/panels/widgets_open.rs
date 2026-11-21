@@ -30,6 +30,7 @@ pub fn make(id: PanelId, _f: &Feed, p: &Player) -> Option<Box<dyn Panel>> {
             let pick = ListPick::new(items.iter().map(|(_, n)| n.clone()).collect(), ROWS, true);
             Some(Box::new(MagicItem { ids: items.into_iter().map(|(i, _)| i).collect(), pick }))
         }
+        PanelId::SpellMaker => Some(Box::new(super::spellmaker_open::make())),
         _ => None,
     }
 }

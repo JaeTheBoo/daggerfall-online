@@ -28,6 +28,7 @@ pub mod pads;
 pub mod panes;
 pub mod samples;
 pub mod social;
+pub mod spellmaker_open; // pkg-panels-open
 pub mod systems;
 pub mod uicards;
 pub mod widgets_open; // pkg-panels-open
@@ -175,6 +176,7 @@ panel_ids! {
     Enhanced = "enh",
     QuickDial = "dial",
     MagicItem = "magicitem", // pkg-panels-open
+    SpellMaker = "spellmaker", // pkg-panels-open
 }
 
 /// What a window reads while it answers or draws.
