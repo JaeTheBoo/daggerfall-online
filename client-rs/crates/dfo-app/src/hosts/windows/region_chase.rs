@@ -10,10 +10,8 @@ use dfo_rulesc::systems::travel::region_chase::{
 };
 use serde_json::Value;
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("regionChase", "src/systems/wild/wildZone.js:wildHides (a sender the zone hides: the caller's word)"),
-    ("regionChase", "src/scenes/travelBands.js:bandHear, seaRaidHear (the aged hold of a heard word)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("regionChase", "src/scenes/travelBands.js:bandHear, seaRaidHear (the aged hold of a heard word)")];
 
 /// `chasing(word)`: the ids of a word's entries that chase (`e[3] === 1`).
 fn chasing(word: Option<&Value>) -> BTreeSet<String> {
@@ -22,6 +20,12 @@ fn chasing(word: Option<&Value>) -> BTreeSet<String> {
         .filter(|e| e.get(3).and_then(Value::as_f64) == Some(1.0))
         .filter_map(|e| e.get(0).map(|id| id.as_str().map_or_else(|| id.to_string(), str::to_string)))
         .collect()
+}
+
+/// `host.wildHides(sender)` (src/scenes/world.js `wildHidesPlayer`, through dfo-rulesk): whether the open zone hides
+/// this sender's frame, so [`RegionChase::hear`] is passed `hidden`.
+pub fn wild_hides(q: &dfo_rulesk::wild_hides::WildHideAsk) -> bool {
+    dfo_rulesk::wild_hides::wild_hides_player(q)
 }
 
 #[derive(Default)]
@@ -76,5 +80,16 @@ mod tests {
         r.hear("peer", &f, Some((10.0, 10.0)), false);
         r.room(&[], Some((10.0, 10.0)));
         assert!(r.bands.is_empty(), "gone from the room");
+    }
+
+    #[test]
+    fn the_zone_hides_strangers_online_only() {
+        use dfo_rulesk::wild_hides::WildHideAsk;
+        let base = WildHideAsk { online: true, mine: true, ..Default::default() };
+        assert!(wild_hides(&base));
+        assert!(!wild_hides(&WildHideAsk { party: true, ..base }));
+        assert!(!wild_hides(&WildHideAsk { guild: true, ..base }));
+        assert!(!wild_hides(&WildHideAsk { online: false, ..base }));
+        assert!(wild_hides(&WildHideAsk { mine: false, wire_near: true, ..base }));
     }
 }
