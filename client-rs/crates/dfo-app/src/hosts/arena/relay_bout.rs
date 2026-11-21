@@ -42,7 +42,6 @@ pub struct RelayBout {
     pub walks: HashMap<String, Walk>,
     /// The relay's clock less this screen's, once heard.
     clock: Option<f64>,
-    #[allow(dead_code)] // the cheer's (see `cheer`)
     cheer_at: f64,
     own_shout: Option<(i64, f64)>,
 }
@@ -137,8 +136,6 @@ impl RelayBout {
         Some(out)
     }
 
-    // shortcut: the HUD's cheer and boo presses are not drawn, so nothing calls this yet.
-    #[allow(dead_code)]
     /// `cheer(dir)`: my cheer (1) or boo (-1) from the stands; `send` asks the relay. The cues my own crowd hears.
     pub fn cheer(&mut self, dir: i64, now: f64, send: &mut dyn FnMut(i64) -> bool) -> Option<Vec<Cue>> {
         let over = self.mirror.as_ref().is_none_or(|m| m.b.phase == "done" || m.b.result.is_some());

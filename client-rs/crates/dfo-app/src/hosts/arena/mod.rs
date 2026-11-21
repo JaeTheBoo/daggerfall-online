@@ -1,8 +1,9 @@
 //! The arena's scene on this client (src/scenes/arena/arenaBouts.js, scenes/arena/arenaOnline.js goTo): the bout I
 //! joined in the hall's book mirrored from its floor room's words, and its HUD's model.
 // shortcut: the floor's scene (worldModes.js enterArenaFloor: the sand, the stands, the puppets and their blows) is
-// not stood or drawn, the relay's own fighters are billed by no name draw, and the HUD's model is kept, not drawn.
+// not stood or drawn, and the relay's own fighters are billed by no name draw.
 
+pub mod draw;
 pub mod relay_bout;
 
 use dfo_arena::arena::scenes::HudModel;
@@ -25,9 +26,17 @@ pub struct ArenaHost {
     pub bout: Option<RelayBout>,
     /// The HUD's model now, None with no bout or one done.
     pub hud: Option<HudModel>,
+    /// The stands' presses as last drawn.
+    pub hit: Option<draw::StandsHit>,
 }
 
 impl ArenaHost {
+    /// The stands' press `dir` (1 cheer, -1 boo), `send` asking the relay: the crowd's cue names, None refused.
+    pub fn shout(&mut self, dir: i64, now: f64, send: &mut dyn FnMut(i64) -> bool) -> Option<Vec<(String, f64)>> {
+        let cues = self.bout.as_mut()?.cheer(dir, now, send)?;
+        Some(cues.into_iter().map(|c| (c.s, c.v)).collect())
+    }
+
     /// One frame at `now`: `joined` the book's bout (its id and whether I fight), `words` the floor room's arena words,
     /// `me` my health and whole.
     pub fn step(
