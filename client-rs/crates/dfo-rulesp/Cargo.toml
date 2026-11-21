@@ -12,8 +12,12 @@ dfo-js = { path = "../dfo-js" }
 dfo-realm = { path = "../dfo-realm" }
 # parkSpotOf, horseThrownWith, WARDEN_SAME_NATIVES (src/net/wire.js, src/systems/wagon/wagonWarden.js)
 dfo-trades = { path = "../dfo-trades" }
+# promoteEliteFoe (src/systems/eliteFoes.js) and the traits' law (src/systems/bossTraits.js)
+dfo-events = { path = "../dfo-events" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+# JS ToNumber of a wire value; the Roleplay & Realism switches a weapon's skill reads
+dfo-items = { path = "../dfo-items" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
-dfo-items = { path = "../dfo-items" }

@@ -10,6 +10,7 @@ The window rows' flag-backs, second batch: the rule halves the window rows' trac
 | `start_quests` | src/scenes/quest/questBridge.js `gameStartQuests`, `GAME_START_QUESTS` | `a_small` |
 | `kept_word` | src/scenes/wagon/wagonWardenHost.js `createWagonWarden`'s `keptWord` | `a_small` |
 | `mentor` | src/systems/mentorMode.js `groupReferenceLevel`, `mentorEngages`, `mentorTargetLevel`, `mentorWorldLevel`, `mentorProfile`, `refreshMentor`, `pupilMentorLevel`, `refreshPupil`, `createMentorPresence` | `b_mentor` |
+| `foe_traits` | src/scenes/foeTraitsHost.js `traitWire`, `traitWireKey`, `readTraitWire` (over src/systems/eliteFoes.js `promoteEliteFoe` and src/systems/bossTraits.js `giveBossTraits`), `traitsAuthority`, `hostLordTraits`, `strikeTraits`, `traitsFrame` | `c_traits` |
 
 ## Each JS file's end
 
@@ -25,6 +26,11 @@ DONE
   (`effectiveLevel`, `castingLevel`, `lootGateLevel`, `mentorPowerScale`, `mentoredSkill`, `mentoredStat`,
   `mentorGearScale`, `mentorArmorValue`, `mentorDamageTakenMult`, `mentorScaled`, `expectedSkillAt`) are PORTED
   ELSEWHERE (dfo-sheet `mentor`).
+- src/scenes/foeTraitsHost.js: every export (`foe_traits`). `strikeTraits`'s floating number told again
+  (`retellHit`) is DRAWING: `Struck::resisted` says when.
+- src/systems/bossTraits.js `giveBossTraits` and src/systems/eliteFoes.js `promoteEliteFoe`: PORTED ELSEWHERE (dfo-rulesf
+  `systems::boss_traits::give_boss_traits`, dfo-events `elite::foes::promote_elite_foe`); the flag-back was their call
+  off the room's record, which is `foe_traits::read_trait_wire` here.
 
 ## CLIENT-DECIDES
 

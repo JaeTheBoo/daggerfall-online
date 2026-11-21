@@ -2,6 +2,7 @@
 //! its JS file; `README.md` lists each file's end and what the client decides today (CLIENT-DECIDES).
 
 pub mod craft_door;
+pub mod foe_traits;
 pub mod kept_word;
 pub mod mentor;
 pub mod start_quests;
