@@ -10,6 +10,8 @@ pub mod foe_handover;
 pub mod forage_fix;
 pub mod gather_stand;
 pub mod haul_species;
+pub mod jungle_nature;
+pub mod lands;
 pub mod living_watch;
 pub mod maul_claim;
 pub mod naval_pvp;
