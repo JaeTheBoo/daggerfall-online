@@ -7,8 +7,8 @@
 //! TravelWorld::place_at) asks its summary with the character's discovered set; the held map's marks ask
 //! `carriageTown` (heldMap.js carriageAt).
 //!
-//! shortcut: no isles past the Veil (`ether`: dfo-app has no Eltheric Sea) and no capital plans (a capital's
-//! slices read as plain blocks). Upgrade when the ether places and capital lanes reach dfo-app.
+//! Past the Bay a capital's slices are its plan's (each named as its capital, a street known once found).
+//! shortcut: no isles past the Veil (`ether`: dfo-app has no Eltheric Sea). Upgrade when the ether places reach dfo-app.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -88,6 +88,29 @@ impl MapPlaces {
 
     /// The bake's places past the Bay as the build's rows (tamrielPlacesHost.js rowAt).
     fn stand_past(&mut self, bake: &PlacesBake) {
+        // tamrielPlacesHost.js standAt's first: a capital's slices (tamrielCapitals.js capitalPlaceId, its centre
+        // slice 0, a street its ordinal past it), each named as its capital, in its capital's province's region
+        for (k, pin) in bake.capitals.iter().enumerate() {
+            let Some(pin) = pin else { continue };
+            let cap = &dfo_scene::places::CAPITALS[k];
+            let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
+            let (name, province) = crate::world::stream::living_names::capital_name(cap.key).unwrap_or((cap.key, ""));
+            let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|q| *q == province).map_or(-1, |i| i as i64);
+            for q in &pin.slices {
+                let Some((kk, s, _, _)) = bake.capital_on(q[0], q[1]).filter(|c| c.0 == k) else { continue };
+                let so = if s == centre { 0 } else { 1 + if s < centre { s } else { s - 1 } };
+                let id = dfo_rulesg::past_bay_rows::capital_place_id(kk as f64, so as f64);
+                let row = ProvinceRow {
+                    name: name.to_string(),
+                    map_id: f64::from(id),
+                    region: dfo_travel::world::region_of_theatre(t) as f64,
+                    location: dfo_rulesg::past_bay_rows::capital_location_index(kk as f64, so as f64),
+                    kind: Some(0.0),
+                };
+                self.by_id.insert(id, (f64::from(q[0]), f64::from(q[1])));
+                self.past.entry((i64::from(q[0]), i64::from(q[1]))).or_insert(row);
+            }
+        }
         for p in &bake.arena {
             let id = arena_place_id(p);
             let row = ProvinceRow {
@@ -319,5 +342,24 @@ mod tests {
         assert!(!m.carriage_town(true, s.map_id), "a hall's id is no town's");
         let towns = m.bay.values().filter(|p| m.carriage_town_ref(p.row.map_id)).count();
         assert!(towns > 0, "some Bay town stands a carriage gate");
+    }
+
+    // pkg-winrows-pastbay
+    #[test]
+    fn a_capitals_slices_are_its_plan() {
+        let Ok(bake) = PlacesBake::load_default() else { return };
+        let mut m = MapPlaces::default();
+        m.stand_past(&bake);
+        let (k, pin) = bake.capitals.iter().enumerate().find_map(|(k, p)| Some((k, p.as_ref()?))).unwrap();
+        // the centre is known by its kind and named as its capital
+        let s = m.summary(f64::from(pin.px), f64::from(pin.py), false).expect("the capital's centre");
+        let key = dfo_scene::places::CAPITALS[k].key;
+        let name = crate::world::stream::living_names::capital_name(key).map_or(key, |(n, _)| n);
+        assert_eq!(s.name, name);
+        assert_eq!(s.map_id, f64::from(dfo_rulesg::past_bay_rows::capital_place_id(k as f64, 0.0)));
+        // a street is a capital place too, unknown until found
+        let q = pin.slices.iter().find(|q| (q[0], q[1]) != (pin.px, pin.py)).unwrap();
+        assert!(m.summary(f64::from(q[0]), f64::from(q[1]), false).is_none());
+        assert_eq!(m.summary(f64::from(q[0]), f64::from(q[1]), true).map(|s| s.name), Some(name.to_string()));
     }
 }
