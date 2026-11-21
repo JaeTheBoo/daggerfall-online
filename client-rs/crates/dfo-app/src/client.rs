@@ -1690,6 +1690,15 @@ impl Client {
             self.panels.mount(Box::new(EnhPanel::coven()));
             return;
         }
+        // pkg-screens: the bank's purchase list too
+        if self.panels.shown() == Some(crate::panels::PanelId::Bank) {
+            self.panels.mount(Box::new(EnhPanel::purchase()));
+            return;
+        }
+        if self.panels.shown() == Some(crate::panels::PanelId::Transport) {
+            self.panels.mount(Box::new(EnhPanel::transport()));
+            return;
+        }
         let busy = self.panels.shown().is_some_and(|id| id != crate::panels::PanelId::Enhanced);
         if busy {
             return;

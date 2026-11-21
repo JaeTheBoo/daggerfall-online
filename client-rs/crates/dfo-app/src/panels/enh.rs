@@ -54,6 +54,7 @@ use super::samples::enh::{self as samples, ShotArt};
 use super::{hudedit, req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
 use crate::screens::Screen;
 use crate::store::{format_value, law, step_value, LawItem, Store};
+use dfo_ui_desk::bank::PurchaseRequest;
 use dfo_ui_enhanced::menu::overhauls::{
     preset_writes, sound_panel, texture_panel, End, RowEnds, TextureState, SOUND_ROWS,
 };
@@ -457,6 +458,13 @@ enum Kind {
     Port(f64),
     /// The witches' coven popup as a ported window (enhancedPorts.js's `coven` spec).
     Coven(f64),
+    /// The bank's house or ship list (`bankPurchase`), its scroll and picked row.
+    Purchase {
+        at: f64,
+        sel: i32,
+    },
+    /// The travel-mode popup (`transport`).
+    Transport(f64),
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -543,6 +551,16 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Coven(0.0))
     }
 
+    /// enhancedPort.js over enhancedPorts.js `bankPurchase`: the bank's house or ship list under the Enhanced skins.
+    pub fn purchase() -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Purchase { at: 0.0, sel: -1 })
+    }
+
+    /// enhancedPort.js over enhancedPorts.js `transport`: the travel-mode popup under the Enhanced skins.
+    pub fn transport() -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Transport(0.0))
+    }
+
     /// enhancedPicker.js over the list picker's names: a pick goes back to the list's owner as a `listpicker` ask.
     pub fn pick(items: Vec<String>) -> EnhPanel {
         let d = picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 };
@@ -593,6 +611,8 @@ impl EnhPanel {
             (Kind::Pick(_), _) => LIST_PICKER.into(),
             (Kind::Port(_), _) => "hall".into(),
             (Kind::Coven(_), _) => PanelId::Coven.name().into(),
+            (Kind::Purchase { .. }, _) => PanelId::Bank.name().into(),
+            (Kind::Transport(_), _) => PanelId::Transport.name().into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
@@ -664,6 +684,25 @@ impl EnhPanel {
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
+            Kind::Transport(at) => match c.feed.transport {
+                Some(o) => {
+                    let w = ports::TransportState {
+                        horse: o.horse,
+                        cart: o.cart,
+                        ship: o.ship,
+                        dragon: o.dragon.then(|| "Dragon".to_string()),
+                    };
+                    port::sheet_at(v, &ports::transport(&w), *at).map(Hit::Port)
+                }
+                None => Sheet::new(),
+            },
+            Kind::Purchase { at, sel } => match c.feed.bank.as_ref() {
+                Some((ships, rows)) => {
+                    let text: Vec<String> = rows.iter().map(|r| r.text.clone()).collect();
+                    port::sheet_at(v, &ports::bank_purchase(*ships, &text, *sel, 0), *at).map(Hit::Port)
+                }
+                None => Sheet::new(),
+            },
             Kind::Port(at) => match hall_port(p) {
                 Some(view) => port::sheet_at(v, &view, *at).map(Hit::Port),
                 None => Sheet::new(),
@@ -884,6 +923,42 @@ impl EnhPanel {
                     _ => Out::None,
                 },
             },
+            // a mode's act is TransportWindow's Mode ask (the mode's own name); Escape shuts it with no ask
+            (Kind::Transport(at), Hit::Port(r)) => match r {
+                port::PortRequest::Scroll(max) => {
+                    *at = at.clamp(0.0, max);
+                    Out::None
+                }
+                port::PortRequest::Act(a) => match a.as_str() {
+                    "Escape" => Out::Close,
+                    "Foot" | "Horse" | "Cart" | "Ship" | "Dragon" => {
+                        Out::SendClose(super::ask(PanelId::Transport, "Mode", vec![a.clone()]))
+                    }
+                    _ => Out::None,
+                },
+            },
+            // the list's acts are BankPurchaseWindow's: a pick then Buy asks the bank; Exit shuts it with no ask
+            (Kind::Purchase { at, sel }, Hit::Port(r)) => match r {
+                port::PortRequest::Scroll(max) => {
+                    *at = at.clamp(0.0, max);
+                    Out::None
+                }
+                port::PortRequest::Act(a) => match (a.as_str(), a.strip_prefix("select:")) {
+                    (_, Some(i)) => {
+                        *sel = i.parse().unwrap_or(-1);
+                        Out::None
+                    }
+                    ("buy", _) => match c.feed.bank.as_ref() {
+                        Some((ships, rows)) if *sel >= 0 && (*sel as usize) < rows.len() => Out::SendClose(req(
+                            PanelId::Bank,
+                            &PurchaseRequest::Buy { index: *sel as usize, ships: *ships },
+                        )),
+                        _ => Out::None,
+                    },
+                    ("exit", _) => Out::Close,
+                    _ => Out::None,
+                },
+            },
             (Kind::Pick(d), Hit::Pick(r)) => match r {
                 picker::PickerRequest::Select(i) => {
                     d.selected = i as i32;
@@ -983,7 +1058,7 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
-            Kind::Port(at) | Kind::Coven(at) => {
+            Kind::Port(at) | Kind::Coven(at) | Kind::Transport(at) | Kind::Purchase { at, .. } => {
                 let max = self.last.hits().into_iter().find_map(|(_, h)| match h {
                     Hit::Port(port::PortRequest::Scroll(m)) => Some(m),
                     _ => None,
