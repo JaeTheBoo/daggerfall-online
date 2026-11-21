@@ -28,7 +28,7 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `naval_pvp` | scenes/naval/navalPvp.js: helm, struck, wreck, takeHold, captainNear | `c_naval` |
 | `peer_hulls` | scenes/comeSailAway/peerHulls.js: hullPlan, hullsPassing, hullsStood, deckPressed, peerHullSweep | `c_naval` |
 | `eg_hero_frags` | net/eliteGates/egHeroFrags.js egHeroFragLaws over dfo-loot's registry of the eleven egfrags law halves | `d_hero` |
-| `grant_law` | net/grantLaw.js, the reader's half: grantBytes, verifyGrant, grantRefusal, grantMarksAllow, grantElite, grantRng, grantDice, wireGrant, grantPixelReadBack, grantKindOf, relaySupportsGrant*, the reader's numbers | `f_grant` |
+| `grant_law` (now in dfo-net, `dfo_net::grant_law`: it reads dfo-net's cover and relay version, and dfo-net reads this crate) | net/grantLaw.js, the reader's half: grantBytes, verifyGrant, grantRefusal, grantMarksAllow, grantElite, grantRng, grantDice, wireGrant, grantPixelReadBack, grantKindOf, relaySupportsGrant*, the reader's numbers | `f_grant` |
 | `maul_claim` | scenes/seasonHost.js claimMaul (as asks and answers), the proof's hearer, tendMaul's re-asks | `f_grant` |
 
 ## What stays the host's (display and wiring)

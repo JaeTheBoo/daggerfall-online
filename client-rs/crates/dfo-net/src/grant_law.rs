@@ -71,19 +71,19 @@ const SIG_BYTES: usize = 64;
 
 /// `relaySupportsGrant(v)`: does the relay at version `v` take a grant's ask?
 pub fn relay_supports_grant(v: Option<&str>) -> bool {
-    dfo_net::rooms::relay_at_least(v, GRANT_RELAY_MIN)
+    crate::rooms::relay_at_least(v, GRANT_RELAY_MIN)
 }
 /// `relaySupportsGrantStats(v)`.
 pub fn relay_supports_grant_stats(v: Option<&str>) -> bool {
-    dfo_net::rooms::relay_at_least(v, GRANT_STATS_RELAY_MIN)
+    crate::rooms::relay_at_least(v, GRANT_STATS_RELAY_MIN)
 }
 /// `relaySupportsStarGrant(v)`.
 pub fn relay_supports_star_grant(v: Option<&str>) -> bool {
-    dfo_net::rooms::relay_at_least(v, STAR_GRANT_RELAY_MIN)
+    crate::rooms::relay_at_least(v, STAR_GRANT_RELAY_MIN)
 }
 /// `relaySupportsGrantWorld(v)` (wire.js `relaySupportsWorldWide`).
 pub fn relay_supports_grant_world(v: Option<&str>) -> bool {
-    dfo_net::rooms::relay_at_least(v, GRANT_WORLD_RELAY_MIN)
+    crate::rooms::relay_at_least(v, GRANT_WORLD_RELAY_MIN)
 }
 
 fn int_in(v: Option<&Value>, lo: f64, hi: f64) -> bool {
@@ -195,7 +195,7 @@ pub fn grant_refusal(g: &Value, at: &GrantAt) -> Option<&'static str> {
         return Some("sender");
     }
     let cover = at.cover.unwrap_or(at.cell);
-    if !g.get("q").and_then(Value::as_str).is_some_and(|q| dfo_net::relay::covers_cell(cover, q)) {
+    if !g.get("q").and_then(Value::as_str).is_some_and(|q| crate::relay::covers_cell(cover, q)) {
         return Some("cell");
     }
     let x = dfo_items::js::to_number(g.get("x"));

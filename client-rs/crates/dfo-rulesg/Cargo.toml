@@ -37,13 +37,13 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-loot = { path = "../dfo-loot" }
 # the quest machine's tables and the questlines' patches (questline_lines, apply_text_patches)
 dfo-quest = { path = "../dfo-quest" }
-# coversCell (relay halo) and relayAtLeast (rooms) for the grant reader's check
-dfo-net = { path = "../dfo-net" }
-# bytesFromB64url (side util)
-dfo-netrest = { path = "../dfo-netrest" }
 # the held Mauls and the claim's pace (seasonHost.js)
+# the nodes' law (node_law.rs): gateHash and the sky's clock, the provinces' ground and the kingdoms, the Jungle of
+# Bantha's rows, and the mined materials' tiers
+dfo-events = { path = "../dfo-events" }
+dfo-netrest = { path = "../dfo-netrest" }
+dfo-terrain = { path = "../dfo-terrain" }
 dfo-trades = { path = "../dfo-trades" }
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 regex = "1"
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
@@ -51,3 +51,4 @@ serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-items = { path = "../dfo-items" }
+dfo-net = { path = "../dfo-net" }

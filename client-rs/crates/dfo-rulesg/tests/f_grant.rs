@@ -4,7 +4,7 @@ mod common;
 use common::{cases, check, f};
 use serde_json::{json, Value};
 
-use dfo_rulesg::grant_law as gl;
+use dfo_net::grant_law as gl;
 use dfo_rulesg::maul_claim::{maul_claim_body, maul_claim_of_proof, MaulAnswer, MaulStep, SEASON_MAUL_PATH};
 
 fn hex(s: &str) -> Option<Vec<u8>> {
