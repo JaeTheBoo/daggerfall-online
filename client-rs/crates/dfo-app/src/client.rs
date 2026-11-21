@@ -649,6 +649,12 @@ impl Client {
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
+            // pkg-winrows-residents: a press on a street walker opens a talk with their census resident
+            let (intents, street_met) = match matches!(place, None | Some(dfo_intent::Place::Exterior { .. })) {
+                true => self.living.take_press(intents, eye, fwd),
+                false => (intents, None),
+            };
+            // pkg-winrows-residents end
             // online, a press on a room's person opens their window (hosts/interior people)
             self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
             if self.interior.take_wyrd() {
@@ -659,7 +665,8 @@ impl Client {
                 }
             }
             let met = self.interior.take_met();
-            // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
+            let met = met.or(street_met); // pkg-winrows-residents
+                                          // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
             let met = met.map(|m| crate::hosts::windows::talk_topics::lay(m, &self.windows.legacy));
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
