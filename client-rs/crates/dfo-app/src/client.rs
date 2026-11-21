@@ -52,6 +52,8 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    // pkg-screens
+    pub mounted: crate::screens::mounted::Mounted,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
     pub panels: Panels,
     /// `--skin`: the skin for this run, over the stored one.
@@ -189,6 +191,8 @@ impl Client {
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            // pkg-screens
+            mounted: crate::screens::mounted::Mounted::new(),
             panels: Panels::default(),
             skin_override: None,
             dress_override: None,
@@ -912,7 +916,17 @@ impl Client {
         }
 
         let mut sounds: Vec<(u32, Option<[f32; 3]>)> = self.screens.sounds.drain(..).map(|id| (id, None)).collect();
+        // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
+        {
+            let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
+                self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
+            }
+        }
         for e in self.source.drain_events() {
+            self.mounted.event(&e); // pkg-screens
             match e {
                 Event::Notice(text) => {
                     if let Some(h) = &mut self.hud {
@@ -1123,7 +1137,10 @@ impl Client {
         let bars = !self.skin().is_enhanced();
         match &self.hud {
             Some(h)
-                if !front_up && !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
+                if !front_up
+                    && !self.screens.is_open()
+                    && !self.mounted.veiled() // pkg-screens
+                    && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
             {
                 h.draw(gpu, target, width, height, bars)
             }
@@ -1138,6 +1155,16 @@ impl Client {
                 crate::hosts::combat::social::ping_quads(&self.combat.social.ping_draw, &project, w, h, &art.fonts[3]);
             if !q.is_empty() {
                 art.ui.draw(gpu, target, width, height, &q, None);
+            }
+        }
+        // pkg-screens: the mounted widgets over the world and HUD, under the windows.
+        if !front_up {
+            if let Some(art) = self.screens.art.as_mut() {
+                let mut q = dfo_ui::Quads::new();
+                self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
+                if !q.is_empty() {
+                    art.ui.draw(gpu, target, width, height, &q, None);
+                }
             }
         }
         let ctx = Ctx::of(&*self.source);
@@ -1726,7 +1753,12 @@ impl Client {
         if self.staff_key(code, down, repeat) {
             return true;
         }
-        let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
+        // pkg-screens: a mounted modal takes the key first.
+        let taken = (down && {
+            let c = format!("{code:?}");
+            self.mounted.key(&c, crate::screens::typed(&c, false))
+        }) || self.panel_key(code, down, repeat)
+            || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
             let b = crate::input::Button::Key(code);
@@ -1781,6 +1813,10 @@ impl Client {
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        // pkg-screens: a mounted modal takes the press first.
+        if !right && self.mounted.click(x, y) {
+            return true;
+        }
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }

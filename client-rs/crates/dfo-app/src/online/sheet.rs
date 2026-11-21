@@ -77,6 +77,13 @@ fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
     }
 }
 
+/// The Enhanced pack's page (src/ui/packPages.js `pageOf`), as its index in `PACK_PAGES`.
+fn pack_page(v: &Value) -> u8 {
+    use dfo_scenerules::ui::top::pack_pages::{page_of, PACK_PAGES};
+    let id = page_of(v);
+    PACK_PAGES.iter().position(|(k, _)| *k == id).unwrap_or(PACK_PAGES.len() - 1) as u8
+}
+
 /// The sheet's page for a skill: 1 primary, 2 major, 3 minor, 4 miscellaneous (the career's groups).
 fn page_of(me: &Character, skill: usize) -> u8 {
     let Some(c) = me.career.as_ref() else { return 4 };
@@ -117,12 +124,25 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
         .collect();
     skills.sort_by_key(|s| s.page);
     p.skills = skills;
-    let items = items_of(save);
-    p.items = items.iter().enumerate().map(|(i, it)| line_of(i, it, &p)).collect();
+    let raw = save["items"].as_array().into_iter().flatten();
+    let lines: Vec<Item> = raw
+        .filter_map(|v| dfo_items::Item::from_value(v).map(|it| (v, it)))
+        .enumerate()
+        .map(|(i, (v, it))| Item { page: Some(pack_page(v)), ..line_of(i, &it, &p) })
+        .collect();
+    p.items = lines;
     let carried = p.items.iter().map(|i| i.weight).sum::<f32>();
     p.encumbrance = (carried.round() as i32, dfo_sheet::derived::entity_max_encumbrance(me) as i32);
     p.notes = notes_of(save);
+    p.discovered = Some(discovered_of(save));
     p
+}
+
+/// The discovered places' keys as the save keeps them (src/systems/discovery.js `snapshotDiscovery`'s `locations`,
+/// keyed by `discoveryKeyOf(mapId)`); a save from before the split (`restoreDiscovery`'s legacy shape) holds none.
+fn discovered_of(save: &Value) -> Vec<u32> {
+    let locations = save["discovery"]["locations"].as_object();
+    locations.into_iter().flatten().filter_map(|(k, _)| k.parse::<u32>().ok()).collect()
 }
 
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
@@ -196,6 +216,8 @@ mod tests {
         assert_eq!((p.items[0].tab, p.items[0].worn, p.items[0].condition), (0, Some(19), Some((3000, 3200))));
         assert!(p.items[0].name.contains("Longsword"), "{}", p.items[0].name);
         assert_eq!((p.items[1].tab, p.items[1].stack), (2, 2));
+        // packPages.js pageOf: the longsword on weapons (0), the gems on valuables (7)
+        assert_eq!((p.items[0].page, p.items[1].page), (Some(0), Some(7)));
         assert_eq!(p.encumbrance.1, 90);
     }
 
@@ -248,6 +270,11 @@ mod tests {
                 vec!["Where is Lysandus?".into(), "Ask at the palace.".into()],
             ]
         );
+        assert_eq!(p.discovered, Some(Vec::new()));
+        let mut d = save();
+        d["discovery"] =
+            json!({ "buildings": {}, "locations": { "12345": { "regionName": "R", "locationName": "L" } } });
+        assert_eq!(player_of(&d, &me, String::new(), String::new(), false, 0).discovered, Some(vec![12345]));
         // a save with no quest envelope has an empty notebook
         assert!(player_of(&save(), &me, String::new(), String::new(), false, 0).notes.is_empty());
     }

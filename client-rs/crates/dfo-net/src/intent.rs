@@ -329,6 +329,13 @@ impl NetWorld {
                 }
                 return true;
             }
+            // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
+            "accountGuilds.mine" if ok => {
+                if let Some(mut p) = self.player.take() {
+                    p.guild = crate::guild_view::guild_of_mine(answer);
+                    self.player = Some(p);
+                }
+            }
             _ => {}
         }
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);

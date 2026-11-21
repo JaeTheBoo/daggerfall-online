@@ -451,6 +451,10 @@ pub struct TravelWorld {
     /// BAY-OWN: the classic map's pages are the Bay's (1000 x 500 pixels), so is POLITIC.PAK.
     politic: Vec<i32>,
     places: HashMap<(i32, i32), travelmap::Place>,
+    /// Each place's discovery key and MAPS.BSA's baked Discovered bit, by pixel.
+    keys: HashMap<(i32, i32), (u32, bool)>,
+    /// The character's discovered set (Player::discovered); None: every place shows.
+    pub known: Option<std::collections::HashSet<u32>>,
     names: HashMap<i32, Places>,
     /// Each region's place by its map table row: its pixel.
     pixels: HashMap<(i32, usize), (i32, i32)>,
@@ -470,12 +474,14 @@ impl TravelWorld {
         let politic =
             (0..BAY_H).flat_map(|y| (0..BAY_W).map(move |x| (x, y))).map(|(x, y)| maps.politic_index(x, y)).collect();
         let (mut places, mut names, mut pixels) = (HashMap::new(), HashMap::<i32, Vec<_>>::new(), HashMap::new());
+        let mut keys = HashMap::new();
         for r in 0..maps.region_count() {
             let Ok(reg) = maps.region(r) else { continue };
             for (i, e) in reg.map_table.iter().enumerate() {
                 let px = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
                 let name = reg.map_names[i].clone();
-                // shortcut: every place shows as discovered; the seam carries no discovered set yet.
+                // discovery.js discoveryKeyOf: a Bay id keeps its low 20 bits
+                keys.insert(px, ((e.map_id as u32) & 0xfffff, e.discovered));
                 places.insert(
                     px,
                     travelmap::Place {
@@ -489,7 +495,7 @@ impl TravelWorld {
                 pixels.insert((r as i32, i), px);
             }
         }
-        Ok(TravelWorld { politic, places, names, pixels, player: None, marks: Vec::new() })
+        Ok(TravelWorld { politic, places, keys, known: None, names, pixels, player: None, marks: Vec::new() })
     }
 
     /// The pixel of a region's place by its map table row: where a travel request goes.
@@ -506,8 +512,15 @@ impl TravelMapState for TravelWorld {
             0
         }
     }
+    /// travelMapWindow.js checkLocationDiscovered: the character's set (discovery.js hasDiscoveredLocationId) or the
+    /// baked MapTable bit; with no set every place shows.
+    // shortcut: the guild-hall ids (isHallMapId) are not told apart; they have no Bay map row today.
     fn place_at(&self, x: i32, y: i32) -> Option<travelmap::Place> {
-        self.places.get(&(x, y)).cloned()
+        let mut p = self.places.get(&(x, y)).cloned()?;
+        if let (Some(known), Some(&(key, baked))) = (&self.known, self.keys.get(&(x, y))) {
+            p.discovered = baked || known.contains(&key);
+        }
+        Some(p)
     }
     fn player_pixel(&self) -> Option<(i32, i32)> {
         self.player

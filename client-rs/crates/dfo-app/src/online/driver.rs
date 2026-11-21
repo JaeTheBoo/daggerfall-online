@@ -576,6 +576,13 @@ impl Driver {
         );
         player.spells = self.book.iter().map(book_spell).collect();
         world.set_player(Some(player));
+        // src/net/guild/guildBook.js _refresh on entry: the character's guild read, so the guild window and the
+        // Player's `guild` hold it (dfo_net::guild_view); a character in none reads None
+        if let Some(c) = save["characterId"].as_str().filter(|c| !c.is_empty()) {
+            if let Ok(ask) = dfo_net::account_routes::account_guilds_mine(&json!(c)) {
+                self.send_route(UiRoute::Account(ask), 0.0);
+            }
+        }
         self.hello = HelloParts {
             stats: json!({ "speed": self.stats.speed, "running": self.stats.running, "swimming": self.stats.swimming,
                 "jump": jump_base(&me) }),
