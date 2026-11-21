@@ -105,6 +105,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_wgsl_validates() {
+        let src = [
+            include_str!("shaders/frame.wgsl"),
+            include_str!("shaders/fog.wgsl"),
+            include_str!("shaders/npc_mark.wgsl"),
+        ]
+        .join("\n");
+        let module = wgpu::naga::front::wgsl::parse_str(&src).expect("npc_mark.wgsl parses");
+        wgpu::naga::valid::Validator::new(Default::default(), Default::default())
+            .validate(&module)
+            .expect("npc_mark.wgsl validates");
+    }
+
+    #[test]
     fn a_marks_block_holds_its_kind_and_alpha_in_range() {
         let m = MarkDraw { at: [1.0, 2.0, 3.0], kind: 7, alpha: 1.5 };
         let b = mark_block(&m, [1.0, 0.0, 0.0]);
