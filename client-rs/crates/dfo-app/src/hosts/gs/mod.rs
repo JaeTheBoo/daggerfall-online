@@ -143,8 +143,11 @@ impl GsDisplay {
                     self.bodies.take(k, row, n, now, lane.as_deref(), &mut out)
                 }
                 CorpseAsk::Open(BodyRef::Peer { from, seq }) => dungeon.bodies.peek_now(&from, seq),
-                // shortcut: a peer's body's takes wait on the owner's half (exteriorFoes.js); upgrade with it
-                _ => {}
+                // a layout body's presses are the room's (room_loot `door`, read off the same presses); a peer's
+                // body's takes wait on its owner (exteriorFoes.js)
+                CorpseAsk::Open(BodyRef::Layout(_))
+                | CorpseAsk::Close(BodyRef::Layout(_) | BodyRef::Peer { .. })
+                | CorpseAsk::Take { body: BodyRef::Layout(_) | BodyRef::Peer { .. }, .. } => {}
             }
         }
         self.bodies.pump(now, lane.as_deref(), &mut out);

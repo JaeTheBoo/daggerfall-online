@@ -1207,7 +1207,8 @@ impl Client {
                     let title = if st == dfo_loot::body_loot::BodyState::Born { "Corpse" } else { "Corpse (reading)" };
                     plaque_of(title, &self.dungeon.bodies.rows(from, *seq), &|_| false)
                 }),
-                None => None,
+                // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
+                Some(BodyRef::Layout(_)) | None => None,
             };
             if let Some(f) = shown {
                 let mut q = dfo_ui::Quads::new();

@@ -28,6 +28,8 @@ pub enum BodyRef {
     Held(u64),
     /// A peer's foe's body, by its owner and number (bodyLootHost.js's readers).
     Peer { from: String, seq: i64 },
+    /// A dungeon layout foe's body (`corpse:N`), whose claims are the room's (hosts::dungeon::room_loot `door`).
+    Layout(String),
 }
 
 impl BodyRef {
@@ -35,6 +37,9 @@ impl BodyRef {
     pub fn parse(k: &str) -> Option<BodyRef> {
         if let Some(n) = k.strip_prefix("foeCorpse:") {
             return n.parse().ok().map(BodyRef::Held);
+        }
+        if k.strip_prefix("corpse:").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
+            return Some(BodyRef::Layout(k.to_owned()));
         }
         let rest = k.strip_prefix("peerCorpse:")?;
         let (from, seq) = rest.rsplit_once(':')?;
@@ -464,6 +469,10 @@ mod tests {
             w2.drain(),
             vec![CorpseAsk::Open(b.clone()), CorpseAsk::Take { body: b.clone(), row: 1, n: 3.0 }, CorpseAsk::Close(b)]
         );
+        w.hear(&[ui("open", &["corpse:3"])], &[]);
+        assert_eq!(w.drain(), vec![CorpseAsk::Open(BodyRef::Layout("corpse:3".into()))]);
+        w.hear(&[ui("close", &[])], &[]);
+        w.drain();
         w.hear(&[ui("open", &["peerCorpse:p:1:7"])], &[]);
         assert_eq!(w.drain(), vec![CorpseAsk::Open(BodyRef::Peer { from: "p:1".into(), seq: 7 })]);
     }

@@ -703,14 +703,28 @@ fn local_play_dungeon() {
     }
 
     // a foe the server holds: the pool's nearest living one
+    // the dungeon's held foes, as the server's last `foes` frame lays them (`i`, feet `f`, dead `d`)
+    let foes_heard = |r: &Run| -> Vec<(u64, [f64; 3], bool)> {
+        let sent = r.gs_sent.lock().unwrap();
+        let last = sent.iter().rev().find(|t| t.starts_with("heard Text") && t.contains("\\\"t\\\":\\\"foes\\\""));
+        let Some(text) = last.and_then(|t| t.find('"').map(|a| &t[a..])) else { return Vec::new() };
+        let Ok(json) = serde_json::from_str::<String>(text.trim_end_matches(')')) else { return Vec::new() };
+        let v: Value = serde_json::from_str(&json).unwrap_or_default();
+        v["data"]["f"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|f| {
+                let at = f["f"].as_array()?;
+                let p = [at.first()?.as_f64()?, at.get(1)?.as_f64()?, at.get(2)?.as_f64()?];
+                Some((f["i"].as_u64()?, p, f["d"].as_u64() == Some(1)))
+            })
+            .collect()
+    };
     let held = |r: &mut Run| {
         let feet = r.feet();
-        let pool = &r.c.combat.gs.game.pool;
         let d = |p: [f64; 3]| ((p[0] - feet[0]).powi(2) + (p[2] - feet[2]).powi(2)).sqrt();
-        pool.keys()
-            .into_iter()
-            .filter_map(|k| pool.get(k).filter(|f| !f.dead).map(|f| (k, f.feet)))
-            .min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
+        foes_heard(r).into_iter().filter(|f| !f.2).map(|f| (f.0, f.1)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
     };
     let ok = r.until(60, |r| held(r).is_some());
     let first = held(&mut r);
@@ -732,7 +746,7 @@ fn local_play_dungeon() {
         for _ in 0..6 {
             r.frame();
         }
-        if r.c.combat.gs.game.pool.get(k).is_some_and(|f| f.dead) {
+        if foes_heard(&r).iter().any(|f| f.0 == k && f.2) {
             killed = Some(k);
             break;
         }
@@ -743,7 +757,15 @@ fn local_play_dungeon() {
 
     // its body: shut until the server's list comes, then Activate, take the first row, close
     let k = killed.unwrap_or(u64::MAX);
-    let filled = r.until(30, |r| r.c.gs.bodies.of(k).is_some_and(|b| b.filled && !b.list.is_empty()));
+    // a layout foe's body is the room's container `corpse:N`, laid on the server's loot word
+    let canon = format!("corpse:{k}");
+    let filled = r.until(30, |r| {
+        r.gs_sent
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|t| t.starts_with("heard ") && t.contains(&format!("\\\"k\\\":\\\"{canon}\\\"")))
+    });
     let claims = r.gs_said("\"t\":\"claim\"").len();
     let heard = r.gs_sent.lock().unwrap().len();
     if filled {
@@ -762,14 +784,13 @@ fn local_play_dungeon() {
                 args: args.iter().map(|a| a.to_string()).collect(),
             })
         };
-        r.c.input.push(ui("open", &[&format!("foeCorpse:{k}")]));
+        r.c.input.push(ui("open", &[&canon]));
         r.frame();
         r.c.input.push(ui("take", &["0", "1"]));
         r.frame();
         r.c.input.push(ui("close", &[]));
     }
-    let list = r.c.gs.bodies.of(k).map(|b| b.list.clone());
-    r.step("body_opened", filled, json!({"list": list}));
+    r.step("body_opened", filled, json!({"body": canon, "window": format!("{:?}", r.c.windows.corpse.window.open)}));
     let sent = filled && r.until(10, |r| r.gs_said("\"t\":\"claim\"").len() > claims);
     let frame = r.gs_said("\"t\":\"claim\"").last().cloned();
     r.step("claim_up", sent, json!({"frame": frame}));
