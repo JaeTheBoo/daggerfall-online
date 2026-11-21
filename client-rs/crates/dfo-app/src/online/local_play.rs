@@ -415,11 +415,11 @@ fn local_play() {
     // save's pixel, the transport pane reads the save's items, the spellbook lists the save's book and the notebook
     // opens on the save's notes
     // online, the chat window reads the net world's own log (panels::social::feed_chat): a sample is a chat that
-    // shows other lines than that log's, or a notice board, which nothing online fills
+    // shows other lines than that log's; the notice board is the town's own read
     let tabbed = |c: &dyn ChatState| c.tabs().iter().map(|t| c.lines(&t.id)).collect::<Vec<_>>();
     let chat = r.c.panels.feed.chat.as_deref().map(tabbed);
     let log = tabbed(&r.online().world.chat);
-    let samples = chat.is_some_and(|c| c != log) || r.c.panels.feed.notice.is_some();
+    let samples = chat.is_some_and(|c| c != log); // pkg-panels-open: the board is fed online now
     let me = r.c.panels.feed.held.as_ref().and_then(|h| h.player());
     let on_pixel = me.is_some_and(|(x, y, _)| (x.floor() as i64, y.floor() as i64) == px);
     let transport = r.c.panels.feed.transport.is_some();
@@ -745,18 +745,20 @@ fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::factio
     let ok = shown && level.as_ref().is_some_and(|l| !l.none && l.level > 0);
     let said = json!({"shown": shown, "level": level.as_ref().map(|l| l.level), "shot": shot});
     all &= r.step("growth", ok, said);
-    // growthTab.js openFirmament: over the Growth page, the account's sky record
+    // growthTab.js openFirmament: over the Growth page, the account's sky record (firmamentBook.js read on Growth)
+    let record = r.until(15, |r| r.c.panels.feed.firmament.is_some());
     r.c.input.push(ask("growth", "OpenFirmament", &[]));
     let (shown, shot) = up(r, PanelId::Firmament, "firmament");
     let nodes = r.c.panels.feed.firmament.as_ref().map(|f| (f.nodes().len(), f.purse()));
     let ok = shown && nodes.is_some_and(|(n, _)| n > 0);
-    all &= r.step("firmament", ok, json!({"shown": shown, "nodes_purse": nodes, "shot": shot}));
+    all &= r.step("firmament", ok, json!({"shown": shown, "record": record, "nodes_purse": nodes, "shot": shot}));
     shut(r);
     // enhancedMenu.js PAUSE_TABS family: the tree
     r.c.input.push(ask("pause", "PauseTab", &["family"]));
     let (shown, shot) = up(r, PanelId::Family, "family");
     let tree = r.c.panels.feed.family.as_ref().map(|f| f.tree().map(|t| t.plates.len()).map_err(|e| format!("{e:?}")));
-    let ok = shown && tree.as_ref().is_some_and(|t| t.as_ref().is_ok_and(|n| *n > 0));
+    // the hub's lineages answered: a tree, or the fresh character's honest "no family yet" (NoGame)
+    let ok = shown && tree.as_ref().is_some_and(|t| t.as_ref().map_or_else(|e| e == "NoGame", |n| *n > 0));
     all &= r.step("family", ok, json!({"shown": shown, "tree": format!("{tree:?}"), "shot": shot}));
     shut(r);
     // marketTab.js listForm: the market's List press opens the pack picker
