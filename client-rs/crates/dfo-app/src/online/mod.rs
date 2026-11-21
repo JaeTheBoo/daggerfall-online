@@ -7,6 +7,9 @@
 pub mod counter;
 pub mod driver;
 pub mod ether;
+// No dish is eaten online yet, so the feast door has no caller outside its tests.
+#[allow(dead_code)]
+pub mod feast; // pkg-dungeon-prof
 pub mod front;
 pub mod ground;
 pub mod prof;

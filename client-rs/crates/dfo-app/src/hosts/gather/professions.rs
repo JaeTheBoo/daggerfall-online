@@ -10,7 +10,7 @@ use super::{GatherFrame, GatherInput};
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("professions", "src/scenes/stationFeeHost.js:createStationFees (a station's fee through the home)"),
-    ("professions", "src/systems/cookItems.js:shareFeastWith (a feast shared with the party: the relay's)"),
+    ("professions", "src/systems/cookItems.js:dishUse (a dish eaten online; online/feast.rs shares its feast)"),
 ];
 
 /// The view in degrees (yaw, pitch) of a look's direction, as professionsHost.js's `view()` says the camera's: the
