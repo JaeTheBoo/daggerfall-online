@@ -589,6 +589,7 @@ dependencies = [
  "dfo-rulesk",
  "dfo-rulesl",
  "dfo-rulesm",
+ "dfo-rulesp",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -1192,6 +1193,26 @@ dependencies = [
  "dfo-netrest",
  "dfo-rulese",
  "dfo-rulesi",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesp"
+version = "0.1.0"
+dependencies = [
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-netrest",
+ "dfo-realm",
+ "dfo-rulesd",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
  "serde_json",
 ]
 
