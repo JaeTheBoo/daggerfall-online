@@ -247,6 +247,56 @@ impl OnlineWorld {
         (words, glyphs, found)
     }
 
+    // pkg-staff feed
+    /// The follow's target as my relay shows them (net/staffHook.js `peer`: by account, or by socket id): its pose and
+    /// whether it rides (`rd`).
+    // shortcut: the JS reads the eye's own room (a second socket); this reads the page's own peers, so a target in
+    // another room is unseen. Upgrade when the driver holds the eye's socket.
+    pub fn staff_seen(
+        &self,
+        target: Option<&str>,
+        pid: Option<&str>,
+    ) -> Option<(dfo_powers::staff::hook::HookPose, bool)> {
+        let r = self.driver.relay.as_ref()?;
+        let p = r
+            .peers
+            .values()
+            .find(|p| p.sub.as_deref().is_some_and(|s| Some(s) == target) || Some(p.id.as_str()) == pid)?;
+        let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+        let pose = dfo_powers::staff::hook::HookPose {
+            x: n("x")?,
+            y: n("y")?,
+            z: n("z")?,
+            yaw: n("yaw").unwrap_or(0.0),
+            pitch: n("pitch").unwrap_or(0.0),
+            mv: n("mv").unwrap_or(0.0),
+        };
+        Some((pose, n("rd").is_some_and(|r| r != 0.0)))
+    }
+
+    // pkg-staff feed
+    /// The players the staff view may tag (src/scenes/staffViewHost.js's peers): my relay's peers with a pose, at their
+    /// feet; a pose's `cv` conceals (staffViewHost.js `concealedPose`).
+    // shortcut: the wire's frame is taken as the scene's (staffFollowHost.js `toScene` is the identity outside an
+    // origin-shifted place) and the foes' count (`monsters`) stands 0. Upgrade when the peers' draw places bodies.
+    pub fn staff_tagged(&self) -> Vec<crate::hosts::combat::staff::Tagged> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        r.peers
+            .values()
+            .filter_map(|p| {
+                let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+                Some(crate::hosts::combat::staff::Tagged {
+                    id: p.id.clone(),
+                    name: p.name.as_str().unwrap_or("").to_owned(),
+                    sub: p.sub.clone(),
+                    feet: [n("x")?, n("y")?, n("z")?],
+                    concealed: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
+                    monsters: 0,
+                })
+            })
+            .collect()
+    }
+
     /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,
     /// `ownArmory`): the stored session's word, each one that exists or none.
     pub fn own_aura(&self) -> (Option<String>, Option<String>) {

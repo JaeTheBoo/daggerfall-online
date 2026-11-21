@@ -605,6 +605,10 @@ impl Client {
             let st = &mut self.combat.feed.staff;
             (st.frozen, st.nudged, st.follow_words) = (words.frozen, words.nudged, words.follow);
             (st.glyphs, st.hub_found) = (glyphs, found);
+            st.tagged = o.staff_tagged();
+            let h = &self.combat.staff.hook;
+            let seen = o.staff_seen(h.target(), h.pid());
+            (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
