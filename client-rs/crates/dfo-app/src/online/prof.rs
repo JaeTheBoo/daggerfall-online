@@ -120,7 +120,7 @@ pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option
 
 /// The Professions window's rows online (src/ui/professions/profPages.js and craftHall.js over the book the service
 /// answered): each track's rank, bar and XP line, and the Stores' counts. A snapshot of the book, made each frame.
-// shortcut: a work with an act (a mason's cut) is not listed; it is worked as a recipe is.
+// shortcut: a mason's work (its act the chisel) is pressed as its Quick, with no chisel drawn and no clean strike.
 pub struct Hall {
     tracks: serde_json::Map<String, Value>,
     stores: serde_json::Map<String, Value>,
@@ -161,7 +161,7 @@ impl Hall {
         (n("own") + n("bought") + n(dfo_trades::professions::ground::LOOSE_ORIGIN).trunc()) as i64
     }
 
-    /// profPages.js's work rows for a station: its no-act works (`WORK_RECIPES` by station), and at the alchemy
+    /// profPages.js's work rows for a station: its works (`WORK_RECIPES` by station), and at the alchemy
     /// station DFU's potions (`POTION_RECIPES`), each with what the Stores make of it.
     fn works(&self, station: &str, here: bool) -> Vec<dfo_ui_systems::professions::WorkRow> {
         use dfo_trades::professions::works::{work_open, works};
@@ -169,7 +169,7 @@ impl Hall {
         let name = |k: &str| crate::hosts::gather::haul::label(k, 1.0, false);
         let mut rows: Vec<WorkRow> = works()
             .all()
-            .filter(|w| w.station == station && w.act.is_none())
+            .filter(|w| w.station == station)
             .map(|w| {
                 let most = w.inputs.iter().map(|i| self.held(&i.key) / (i.n.max(1.0) as i64)).min().unwrap_or(0);
                 let from: Vec<String> = w.inputs.iter().map(|i| format!("{} {}", i.n, name(&i.key))).collect();
@@ -219,7 +219,8 @@ impl Hall {
             .iter()
             .find(|(t, _)| *t == dfo_trades::professions::law::track_of(track))
             .map_or(0, |(_, n)| *n);
-        // shortcut: the service's `closed` tracks are not in the book's `made`; a closed craft reads as open.
+        // profBook.js `madeOf` keeps crafts, works and brews only, and the service's `made` sends no `closed`, so
+        // `closedTo` is false here as in the JS.
         Some(dfo_ui_systems::professions::hall::Standing {
             all: keys.len() as i64,
             spent: spent as i64,
@@ -690,5 +691,12 @@ mod first_tests {
         let st = Hall::of(&book).firsts("smithing").expect("the standing");
         assert_eq!((st.all, st.spent, st.share), (all.len() as i64, 1, 500));
         assert_eq!(Hall::of(&ProfBook::new(0.0)).firsts("smithing"), None);
+    }
+
+    #[test]
+    fn the_masons_bench_lists_its_chisel_works_by_their_verbs() {
+        let rows = Hall::of(&ProfBook::new(0.0)).works("mason", true);
+        assert!(rows.iter().any(|w| w.id == "cut:stone" && w.verb == "Cut"), "{rows:?}");
+        assert!(rows.iter().all(|w| !w.enabled), "nothing held, nothing made");
     }
 }
