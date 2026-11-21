@@ -263,6 +263,7 @@ impl Client {
         self.world.new_place();
         self.stream.new_place();
         self.loaded = Some(loaded);
+        self.online_floor();
         self.shown = Some(want);
         self.update_sky(gpu);
         self.sprites.observe(&self.source.view().mobiles);
@@ -343,12 +344,22 @@ impl Client {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
                 self.scene = scene;
+                self.online_floor();
                 // The mobiles rode on the old scene: draw them again at once.
                 self.mobiles_fresh = true;
                 self.opaque_drawn = false;
             }
             Ok(None) => {}
             Err(e) => eprintln!("dfo-app: the ground about {eye:?} did not build ({e})"),
+        }
+    }
+
+    /// The online motor's collider over the place shown (online/ground.rs): after an arrival and each ground rebuild.
+    fn online_floor(&mut self) {
+        let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() else { return };
+        let Some(l) = self.loaded.as_ref() else { return };
+        if let Some(c) = crate::online::ground::collider(l.ground.as_ref(), &self.scene, l.kind == Kind::Exterior) {
+            o.stand_on(c);
         }
     }
 

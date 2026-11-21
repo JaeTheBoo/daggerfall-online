@@ -5,8 +5,8 @@
 
 pub mod clock;
 pub mod doors;
-// shortcut: the rules' hosts read the served entity (the player's sheet), which no session hands the online build
-// yet; drop the allow when the game server's sheet rows reach it.
+// shortcut: the rules' hosts read the served entity (the player's sheet), which neither the NetWorld nor the seat
+// hands the online build yet (the save's entity is read once, at the pick); drop the allow when the sheet rows reach it.
 #[allow(dead_code)]
 pub mod rules;
 pub mod shots;
