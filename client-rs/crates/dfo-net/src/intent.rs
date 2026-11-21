@@ -102,6 +102,8 @@ pub struct NetWorld {
     pub roll: crate::roll_tracker::RollTracker,
     pub roll_lease: Option<String>,
     pub roll_events: Vec<crate::roll_tracker::RollEvent>,
+    // pkg-winrows-wsscene: the scene's wire words for the windows (region welcome travellers, foes' trait wires)
+    pub scene_words: crate::scene_words::SceneWords,
     /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
     pub roll_values: Option<crate::roll_tracker::Reps>,
     pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
@@ -597,6 +599,12 @@ impl NetWorld {
             self.heard_place(on, args);
             // pkg-winrows-netrows
             self.win.heard(on, args);
+            // pkg-winrows-wsscene
+            self.scene_words.foes(on, args);
+        }
+        // pkg-winrows-wsscene: a region room's welcome reads its travellers whole (src/net/online.js welcome `tr`)
+        if let relay::Event::Welcomed { room, frame } = ev {
+            self.scene_words.welcomed(room, frame, "");
         }
         match ev {
             relay::Event::Chat(line) => {

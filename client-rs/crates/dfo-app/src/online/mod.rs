@@ -13,6 +13,8 @@ pub mod save;
 pub mod sheet;
 // pkg-winrows-wsbook
 pub mod world_book;
+// pkg-winrows-wsscene
+pub mod world_state;
 
 #[cfg(test)]
 mod local_play;
@@ -149,6 +151,8 @@ pub struct OnlineWorld {
     counter: counter::Counter,
     // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
     pub book: world_book::WorldBook,
+    // pkg-winrows-wsscene: the scene of the place stood in, for the window rows
+    pub scene: world_state::SceneState,
 }
 
 impl OnlineWorld {
@@ -196,6 +200,7 @@ impl OnlineWorld {
             sheet: None,
             counter: Default::default(),
             book: Default::default(), // pkg-winrows-wsbook
+            scene: Default::default(),
         }
     }
 

@@ -29,6 +29,9 @@ pub struct NetRows {
     pub challenge: Option<super::standing::Challenge>,
     pub wagon: Option<[f64; 2]>,
     pub drive: Vec<super::feed::DriveWord>,
+    // pkg-winrows-wsscene: the scene stood in (online/world_state.rs)
+    pub exit: Option<f64>,
+    pub fighting: bool,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -110,6 +113,8 @@ impl NetRows {
             challenge: None,
             wagon: None,
             drive: Vec::new(),
+            exit: None,
+            fighting: false,
         }
     }
 }
@@ -182,6 +187,41 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-wsscene
+impl NetRows {
+    /// The frame's rows with the scene stood in: its exits and fight (online/world_state.rs), the region welcome's
+    /// travellers (regionChaseHost.js `room`, mine left out) and, in a dungeon, the foes' trait wires
+    /// (dungeonContext.js applyFoeRecord -> foeTraitsHost.js readTraitWire, keyed `owner:record`).
+    pub fn with_scene(
+        mut self,
+        scene: &crate::online::world_state::SceneState,
+        world: &mut NetWorld,
+        me_id: &str,
+        dungeon: bool,
+    ) -> Self {
+        self.exit = scene.exit_distance();
+        self.fighting = scene.fighting();
+        let me = self.words.iter().find_map(|w| match w {
+            HostWord::ChaseFrame { me, .. } => *me,
+            _ => None,
+        });
+        if let Some(list) = world.scene_words.take_room() {
+            let list = list.into_iter().filter(|(id, ..)| id != me_id).collect();
+            self.words.push(HostWord::ChaseRoom { list, me });
+        }
+        let wires = world.scene_words.take_wires();
+        if dungeon {
+            for w in wires {
+                // foeTitle(entity, enemyDisplayName(mobileType)): the species' name.
+                // shortcut: no elite/boss title (foeTitle) online; add it when the foe entity is kept.
+                let name = w.kind.and_then(dfo_tail::revenant::kinds::enemy_display_name).unwrap_or("").to_string();
+                self.words.push(HostWord::FoeWire { key: format!("{}:{}", w.owner, w.id), name, wire: w.wire });
+            }
+        }
+        self
+    }
+}
+
 impl WindowRows for NetRows {
     // pkg-winrows-wsbook
     fn challenge(&self) -> Option<super::standing::Challenge> {
@@ -192,6 +232,13 @@ impl WindowRows for NetRows {
     }
     fn drive_words(&self) -> Vec<super::feed::DriveWord> {
         self.drive.clone()
+    }
+    // pkg-winrows-wsscene
+    fn exit_distance(&self) -> Option<f64> {
+        self.exit
+    }
+    fn fighting(&self) -> bool {
+        self.fighting
     }
     // pkg-winrows-plumb
     /// src/scenes/legacyHost.js `deps.entity`: the save entity's fields the host reads.
