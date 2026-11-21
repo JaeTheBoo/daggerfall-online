@@ -10,7 +10,7 @@
 
 use dfo_events::elite::foes::elite_glow;
 use dfo_hosts::events::eg_look_draw::{EgLookDraw, Lamp, LookGpu};
-use dfo_hosts::events::rocket::{placed_mounds, rocket_look, rocket_show};
+use dfo_hosts::events::rocket::{mound_key, placed_mounds, rocket_look, rocket_show};
 use dfo_hosts::events::starfall::{sky_of, star_flash, star_glow, SkyPhase, StarInSky};
 use dfo_hosts::hit_flash::{batch_glint, batch_hit_flash, HitWatch};
 use dfo_hosts::lightning::{StormFrame, StormLights, StormPlayer};
@@ -125,7 +125,8 @@ pub struct WorldFrame {
     starfall: Option<StarfallPass>,
     stars_drawn: usize,
     rocket: Option<RocketPass>,
-    rocket_anchor: Option<[f64; 2]>,
+    /// The mounds' key (`mound_key`): the traveller's cell and the scene's origin in the world.
+    rocket_anchor: Option<String>,
     rocket_drawn: usize,
     elite: EgLookDraw,
     elite_on: bool,
@@ -290,10 +291,13 @@ impl WorldFrame {
                 p.set_rain(&gpu.device, ROCKET_RAIN_N, ROCKET_RAIN_SPEED, &mut rng);
                 p
             });
-            if self.rocket_anchor != Some(r.anchor) {
-                let mounds = placed_mounds(&rocket_mounds(r.anchor[0], r.anchor[1]), [0.0, 0.0], feet[1], &ground);
+            // the traveller's place in the world (rocketHost.js placeMounds: the feet plus the origin's anchor)
+            let (o, a) = (r.anchor, [feet[0] + r.anchor[0], feet[2] + r.anchor[1]]);
+            let key = mound_key(a, o);
+            if self.rocket_anchor.as_ref() != Some(&key) {
+                let mounds = placed_mounds(&rocket_mounds(a[0], a[1]), o, feet[1], &ground);
                 pass.set_mounds(&gpu.device, &mounds, ROCKET_JET_CHUNKS);
-                self.rocket_anchor = Some(r.anchor);
+                self.rocket_anchor = Some(key);
             }
             let since = (now_ms - r.at_ms) / 1000.0;
             let ph = rocket_phase(since);
