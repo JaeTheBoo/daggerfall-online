@@ -30,6 +30,7 @@ pub mod samples;
 pub mod social;
 pub mod systems;
 pub mod uicards;
+pub mod widgets_open; // pkg-panels-open
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -173,6 +174,7 @@ panel_ids! {
     Overhauls = "overhauls",
     Enhanced = "enh",
     QuickDial = "dial",
+    MagicItem = "magicitem", // pkg-panels-open
 }
 
 /// What a window reads while it answers or draws.
@@ -686,6 +688,7 @@ impl Panels {
             .or_else(|| cards::make(id, &self.feed, player))
             .or_else(|| uicards::make(id, &self.feed, player))
             .or_else(|| dial::make(id, &self.feed, player))
+            .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
     }
 
     pub fn close(&mut self) {

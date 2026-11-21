@@ -33,6 +33,7 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
     // world.js keydown: `if (act === 'Rest') hudCtx.toggleRest()` - the rest window, not a bare rest
     (PanelId::Rest, Key("Rest"), "world.js:toggleRest restDoor.js createRestWindow"),
     (PanelId::Transport, Key("Transport"), "transportWindow.js"),
+    (PanelId::MagicItem, Key("UseMagicItem"), "useMagicItemWindow.js createUseMagicItemWindow"),
     (PanelId::Rest, Menu("Rest"), "world.js openRest (the Enhanced menu's camp row)"),
     (PanelId::Save, Menu("Save Game"), "pauseWindow.js openSave"),
     (PanelId::Tutorials, Menu("Tutorials"), "enhancedMenu.js SECTIONS_PAUSE drawTutorialsPane"),
@@ -40,6 +41,17 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
     (PanelId::Market, NoticeTab("market"), "noticeWindow.js tabs"),
     (PanelId::Seat, NoticeTab("seat"), "noticeWindow.js:823 seatTab.open"),
     (PanelId::Notice, Press("townpanel", "Notice"), "world.js openNoticeBoard noticeDoor.js"),
+    (
+        PanelId::Notice,
+        NoticeTab("work"),
+        "noticeWindow.js tabs: Work is the board's own tab (its writs read at the open)",
+    ),
+    (PanelId::Bounty, Press("townpanel", "Bounty"), "bountyHost.js openBoardWindow bountyDoor.js createBountyOverlay"),
+    (PanelId::EgStart, World("/breach"), "egClient.js command askStart (OpenBook::route sets the door)"),
+    (PanelId::EgBoard, World("/breach board"), "egClient.js command board, egBoardWindow.js createEgBoardDoor"),
+    // shortcut: the Broker's press (world.js openBroker on her post) has no body in the scene yet; the place that
+    // stands her calls `world.open.want_door(Some("broker"))`
+    (PanelId::Broker, World("the Broker's post"), "world.js openBroker brokerDoor.js createBrokerOverlay"),
     (PanelId::Profile, Press("peermenu", "profile.inspect"), "world.js inspectPeer"),
     (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
     (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),

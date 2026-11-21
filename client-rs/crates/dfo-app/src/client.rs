@@ -1066,6 +1066,22 @@ impl Client {
                 self.panels.open(id, skin, Ctx::of(&*self.source).player);
             }
         }
+        // noticeWindow.js load (and the Work tab's writs), seatTab.js load: each window reads when it opens
+        let shown = self.panels.shown();
+        if shown != self.open_doors.shown {
+            let ask = |screen: &str, verb: &str, a: &[&str]| {
+                crate::panels::ask_named(screen, verb, a.iter().map(|s| s.to_string()).collect())
+            };
+            match shown {
+                Some(crate::panels::PanelId::Notice) => {
+                    self.input.push(ask("notice", "Tab", &["Notices"]));
+                    self.input.push(ask("notice", "Tab", &["Work"]));
+                }
+                Some(crate::panels::PanelId::Seat) => self.input.push(ask("seat", "Retry", &[])),
+                _ => {}
+            }
+            self.open_doors.shown = shown;
+        }
     }
     // pkg-panels-open: end
 

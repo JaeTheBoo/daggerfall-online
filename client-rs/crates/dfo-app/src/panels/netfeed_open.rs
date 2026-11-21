@@ -67,6 +67,13 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         (world.open.name_of(&peer), peer, acts)
     });
     feed.profile_card = world.open.profile();
+    if let Some(door) = world.open.take_door() {
+        // egClient.js askStart / the boards' door; brokerDoor.js, bountyDoor.js through `OpenBook::want_door`
+        world.set_door(door);
+    }
+    if rows.online {
+        board::fill_board(feed, world);
+    }
 }
 
 /// The nearest player within reach of the player's feet.
@@ -99,6 +106,9 @@ fn tutorials_view() -> TutorialsView {
         .collect();
     TutorialsView { pages, groups: tutorial_groups().to_vec(), seen: Default::default(), popups_on: true }
 }
+
+#[path = "netfeed_open_board.rs"]
+mod board;
 
 #[cfg(test)]
 mod tests {

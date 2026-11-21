@@ -101,12 +101,14 @@ pub struct Doors {
     /// The spell whose icon the picker is choosing (spellbookWindow.js _openIconPicker's spell).
     icon_for: Option<String>,
     pub pvp: PvpPrefs,
+    /// The window up last frame: a Notice or Seat newly up asks its reads.
+    pub shown: Option<PanelId>,
 }
 
 impl Doors {
     pub fn new() -> Doors {
         let path = crate::store::config_dir().map(|d| d.join("pvpbar.json"));
-        Doors { icon_for: None, pvp: PvpPrefs::load(path) }
+        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None }
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.
