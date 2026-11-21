@@ -258,6 +258,9 @@ pub struct Peers {
     /// Each peer's stride (PEER-FS1) and the last swing counter heard (PEER-FS2), for its sounds.
     strides: HashMap<String, FootstepMachine>,
     heard_an: HashMap<String, i64>,
+    /// The local run's stand-in for a pose field the Rust peer does not send yet (a concealment, a dragon).
+    #[cfg(test)]
+    pub tweak: Option<fn(&mut PeerRow)>,
 }
 
 impl Default for Peers {
@@ -271,6 +274,8 @@ impl Default for Peers {
             veil_t: 0.0,
             strides: HashMap::new(),
             heard_an: HashMap::new(),
+            #[cfg(test)]
+            tweak: None,
         }
     }
 }
@@ -278,6 +283,17 @@ impl Default for Peers {
 impl Peers {
     /// This frame's rows; a peer gone takes its swing counter with it.
     pub fn set_rows(&mut self, rows: Vec<PeerRow>) {
+        #[cfg(test)]
+        let rows = match self.tweak {
+            Some(t) => rows
+                .into_iter()
+                .map(|mut r| {
+                    t(&mut r);
+                    r
+                })
+                .collect(),
+            None => rows,
+        };
         self.last_an.retain(|id, _| rows.iter().any(|r| r.id == *id));
         self.rows = rows;
     }

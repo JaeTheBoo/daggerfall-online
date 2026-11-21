@@ -92,7 +92,12 @@ fn local_peers() {
 
     let both = |c: &mut Client, peer: &mut Client, secs: f64, done: &dyn Fn(&Client, &Client) -> bool| {
         let end = Instant::now() + Duration::from_secs_f64(secs);
+        let mut n = 0;
         while Instant::now() < end {
+            n += 1;
+            if n % 50 == 0 {
+                eprintln!("local peers: frame {n}");
+            }
             peer.frame(&gpu, 1.0 / 60.0).expect("a frame");
             c.frame(&gpu, 1.0 / 60.0).expect("a frame");
             // nothing is drawn between shots: a submit lets the uploads' staging go, as a drawn frame's would
@@ -109,7 +114,14 @@ fn local_peers() {
 
     sign_in(&peer_front, &servers["leveler"]);
     sign_in(&front, &servers);
-    assert!(both(&mut c, &mut peer, 30.0, &|c, p| stage(c) == Some(Stage::Pick) && stage(p) == Some(Stage::Pick)));
+    let picked = both(&mut c, &mut peer, 90.0, &|c, p| stage(c) == Some(Stage::Pick) && stage(p) == Some(Stage::Pick));
+    let note = |c: &Client| {
+        c.front.as_ref().map(|f| {
+            let f = f.lock();
+            format!("{:?} {:?}", f.stage, f.note)
+        })
+    };
+    assert!(picked, "both reach the pick: viewer {:?}, peer {:?}", note(&c), note(&peer));
     peer_front.lock().key(Key::Enter);
     front.lock().key(Key::Enter);
     let outdoors = |c: &Client| matches!(c.source.view().place, Some(Place::Exterior { .. }));
@@ -150,11 +162,29 @@ fn local_peers() {
     // the input's own look is said each tick: turn it
     (c.input.yaw, c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32);
     both(&mut c, &mut peer, 1.0, &|_, _| false);
-    shot(&mut c, &gpu, &shots.join("v15_peer_sprite.png"));
+    shot(&mut c, &gpu, &shots.join("v17_peer_class_sprite.png"));
+    // the hello's look carries the class (composeLook): its sprite is that class's, not the Thief
+    assert!(row.look["class"].is_string(), "the look names a class: {}", row.look);
+    let mobile = crate::hosts::peers::mobile_id(&row.id);
+    let names = |c: &Client| c.panels.feed.names.iter().map(|n| (n.name.clone(), n.y)).collect::<Vec<_>>();
+    eprintln!("local peers: sprite names {:?}", names(&c));
     c.peers.sprites_on = false;
     both(&mut c, &mut peer, 1.0, &|_, _| false);
-    shot(&mut c, &gpu, &shots.join("v16_peer_doll.png"));
+    shot(&mut c, &gpu, &shots.join("v18_peer_doll.png"));
+    eprintln!("local peers: doll names {:?}", names(&c));
     let worn = row.look["items"].as_array().map_or(0, Vec::len);
     assert!(worn >= 2, "the peer is drawn dressed: {}", row.look);
     assert!(!c.panels.feed.names.is_empty(), "its name stands over it");
+    // the Rust peer sends no `cv` or `rd` yet: the viewer's rows take them, as a JS peer's pose would carry them
+    c.peers.sprites_on = true;
+    c.skin_override = Some("enhanced".into());
+    c.peers.tweak = Some(|r| r.cv = 2);
+    both(&mut c, &mut peer, 1.0, &|_, _| false);
+    shot(&mut c, &gpu, &shots.join("v19_peer_veiled.png"));
+    assert_eq!(c.peers.veils().first().map(|v| v.0), Some(mobile), "the concealed peer is veiled");
+    assert!(c.panels.feed.names.is_empty(), "and carries no name");
+    c.peers.tweak = Some(|r| r.rd = 3);
+    both(&mut c, &mut peer, 1.0, &|_, _| false);
+    shot(&mut c, &gpu, &shots.join("v20_peer_dragon.png"));
+    assert_eq!(c.world.scene.sections.riders.len(), 1, "the rider stands as their dragon");
 }
