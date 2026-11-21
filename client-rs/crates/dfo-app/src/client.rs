@@ -1046,6 +1046,9 @@ impl Client {
             st.mode = mode.into();
         }
         self.combat.feed.fight.held = overlay;
+        // pkg-dungeon: the silence the server's `fx` rounds left on me gates the cast (combat steps before magic)
+        self.combat.feed.fight.silenced = self.magic.silenced();
+        // pkg-dungeon end
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
         // pkg-dungeon: the press on a foe the game server holds goes up for its roll (gsLedHost.js struck)

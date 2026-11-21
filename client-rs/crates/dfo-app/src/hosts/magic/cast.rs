@@ -52,7 +52,6 @@ impl CastDoor {
 
 /// What the magic host told the game this frame, as HUD lines: a refused cast's, which says the silence when the
 /// player holds one (gsMagicHost.js told: `silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT`).
-// shortcut: `silenced` is MagicFeed's, which the online driver does not fill yet (the wire carries no activeEffects).
 pub fn told_lines(told: &[HostEvent], silenced: bool) -> Vec<String> {
     let line = if silenced { SILENCED_TEXT } else { SPELL_REFUSED_TEXT };
     told.iter().filter(|e| matches!(e, HostEvent::Magic(MagicEvent::Refused))).map(|_| line.to_string()).collect()
