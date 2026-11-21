@@ -104,7 +104,7 @@ impl Widgets {
     pub fn door(&mut self, door: Option<&str>, p: Option<&Player>) {
         let at_maker = door == Some(SPELLMAKER_DOOR);
         match (&mut self.open, at_maker) {
-            (Some(Widget::Maker(_, v, m)), true) => m.view(v, p),
+            (Some(Widget::Maker(w, v, m)), true) => m.rows(w, v, p),
             (Some(Widget::Maker(..)), false) => self.open = None,
             (None, true) => {
                 // the maker's slots, costs and spell points are the client's own (maker.rs); only the purchase leaves

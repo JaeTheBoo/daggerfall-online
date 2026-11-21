@@ -25,6 +25,11 @@ pub struct Maker {
     me: Player,
     /// The caster's most spell points (the HUD's magicka, `entity.maxMagicka`).
     pub max_sp: i64,
+    /// The hall's chapter band on the price and the hall's word (worldModes.js makerFactor, hallKeyOf), and the spells
+    /// the realm has made this sitting, as the maker's door rows carry them.
+    factor: f64,
+    hall: String,
+    made: Option<u32>,
 }
 
 impl Default for Maker {
@@ -37,6 +42,9 @@ impl Default for Maker {
             picking: None,
             me: Player::default(),
             max_sp: 0,
+            factor: 1.0,
+            hall: String::new(),
+            made: None,
         };
         m.allowed(&mut MakerView::default());
         m
@@ -97,8 +105,26 @@ impl Maker {
         }
     }
 
+    /// The door's rows: the band, the hall and the spells made. A count that moved is a yes to the last purchase:
+    /// the inscribed box, then SetDefaults (spellMakerWindow.js _buy's answer).
+    pub fn rows(&mut self, w: &mut SpellMakerWindow, v: &mut MakerView, p: Option<&Player>) {
+        let Some(rows) = p.map(|p| &p.door_rows) else { return };
+        self.factor = rows.first().and_then(|f| f.parse().ok()).filter(|f: &f64| *f > 0.0).unwrap_or(1.0);
+        self.hall = rows.get(1).cloned().unwrap_or_default();
+        let made = rows.get(2).and_then(|m| m.parse::<u32>().ok());
+        if let (Some(was), Some(now)) = (self.made, made) {
+            if now > was {
+                w.say(law::SPELL_INSCRIBED_ID, vec![]);
+                let (max_sp, factor, hall) = (self.max_sp, self.factor, std::mem::take(&mut self.hall));
+                *self = Maker { max_sp, factor, hall, ..Maker::default() };
+                *v = MakerView::default();
+            }
+        }
+        self.made = made.or(self.made);
+        self.view(v, p);
+    }
+
     /// `_updateSpellCosts` and the labels, over the player's sheet.
-    // shortcut: the hall's chapter band is 1 (npcChapterLaw.js's band is not read here); upgrade with the hall's sheet
     pub fn view(&mut self, v: &mut MakerView, p: Option<&Player>) {
         if let Some(p) = p {
             self.me = Player { gold: p.gold, skills: p.skills.clone(), ..Player::default() };
@@ -112,7 +138,7 @@ impl Maker {
             return;
         }
         let c = dfo_magic::cost::calculate_cast_cost(&self.spell(v), &skill_of(p), true);
-        v.gold_cost = dfo_magic::prices::maker_price(c.gold, 1.0) as i64;
+        v.gold_cost = dfo_magic::prices::maker_price(c.gold, self.factor) as i64;
         v.spell_point_cost = c.sp as i64;
     }
 
@@ -241,8 +267,6 @@ impl Maker {
     }
 
     /// `_buy`: the ladder in DFU's order, then the realm's `spellMake`.
-    // shortcut: the inscribed box (1705) and the reset after a yes are not shown; upgrade when act answers reach
-    // the widgets.
     // shortcut: the spellbook rung is the act's to refuse (the client's items carry no template); upgrade with them
     fn buy(&mut self, w: &mut SpellMakerWindow, v: &MakerView) -> Option<Intent> {
         let kinds: Vec<Option<f64>> = self.slots.iter().map(|s| s.as_ref().and_then(|(_, s)| s.kind)).collect();
@@ -268,7 +292,10 @@ impl Maker {
                 r
             })
             .collect();
-        let a = json!({ "e": rows, "r": v.range_type, "l": v.element, "m": v.name.trim(), "c": spell.icon, "f": 1 });
+        let mut a = json!({ "e": rows, "r": v.range_type, "l": v.element, "m": v.name.trim(), "c": spell.icon, "f": self.factor });
+        if !self.hall.is_empty() && self.hall.len() <= 24 && self.hall.chars().all(|c| c.is_ascii_alphabetic()) {
+            a["g"] = json!(self.hall);
+        }
         Some(crate::panels::ask_named(dfo_net::realm_acts::REALM_ACT_SCREEN, "spellMake", vec![a.to_string()]))
     }
 }
@@ -295,5 +322,11 @@ mod tests {
         v.gold = 1_000_000;
         let i = m.press(&MakerRequest::Buy, &mut w, &mut v);
         assert!(matches!(i, Some(Intent::Ui(a)) if a.verb == "spellMake"));
+        let mut p = Player { door_rows: vec!["0.8".into(), "MagesGuild".into(), "0".into()], ..Player::default() };
+        m.rows(&mut w, &mut v, Some(&p));
+        assert_eq!(m.factor, 0.8);
+        p.door_rows[2] = "1".into();
+        m.rows(&mut w, &mut v, Some(&p));
+        assert!(m.slots.iter().all(Option::is_none), "a made spell resets the maker");
     }
 }

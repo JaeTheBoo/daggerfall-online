@@ -62,6 +62,44 @@ pub fn roll_lines(faction: f64, chapter: &Value) -> Vec<String> {
     out
 }
 
+/// npcChapterLaw.js chapterHallFactor for the maker (`spells`): the chapter's band price, 1 with no chapter.
+// shortcut: a patron's members' price (chapterPatronMember) is not read; upgrade when the client knows its guild id
+pub fn hall_factor(faction: f64, region: i64, answer: Option<&Value>, now: f64) -> f64 {
+    let mut sheet = dfo_netrest::side::chapter_sheet::ChapterSheet::new();
+    sheet.refresh(now);
+    sheet.answer(answer);
+    match sheet.chapter_of(faction, region as f64, now).0 {
+        Some(c) => band_price(c["strength"].as_f64()),
+        None => 1.0,
+    }
+}
+
+/// `chapterPriceFactor`.
+fn band_price(strength: Option<f64>) -> f64 {
+    match band_of(strength).0 {
+        "failing" => 1.25,
+        "thriving" => 0.9,
+        "ascendant" => 0.8,
+        _ => 1.0,
+    }
+}
+
+/// The maker's rows (`MAKER_ROWS`: the price factor, the hall's word, the spells made), while its door stands.
+pub fn maker_rows(world: &mut NetWorld, factor: f64, hall: &str, made: u32) {
+    let at =
+        world.player_mut().filter(|p| p.door.as_deref() == Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR));
+    if let Some(p) = at {
+        p.door_rows = vec![factor.to_string(), hall.to_string(), made.to_string()];
+    }
+}
+
+/// A spell made: the count on the maker's rows moves, which the window reads as its inscribed box.
+pub fn maker_made(world: &mut NetWorld, made: u32) {
+    if let Some(r) = world.player_mut().and_then(|p| p.door_rows.get_mut(2)) {
+        *r = made.to_string();
+    }
+}
+
 /// chapterEvents.js's candidates' names: the census's residentName on the region's bank.
 struct Names;
 

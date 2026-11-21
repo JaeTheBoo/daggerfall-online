@@ -171,6 +171,10 @@ pub struct Driver {
     records: Option<serde_json::Value>,
     /// The hall whose roll was asked for (its faction and region), while the chapter sheet is read.
     roll: Option<(f64, i64, Option<&'static str>)>,
+    /// The spell maker's hall whose chapter band is being read (its guild and region), and the spells made this
+    /// sitting (the maker's inscribed box reads the count).
+    maker_band: Option<(dfo_society::guilds::GuildDef, i64)>,
+    spells_made: u32,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -382,6 +386,8 @@ impl Driver {
             room: None,
             records: None,
             roll: None,
+            maker_band: None,
+            spells_made: 0,
             logo_asked: None,
             logo: None,
             front,
@@ -652,6 +658,10 @@ impl Driver {
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 if ask.path == "/v1/chapters/list" {
+                    if let Some((g, r)) = self.maker_band.take() {
+                        let f = super::roll::hall_factor(g.faction_id as f64, r, Some(&v), now);
+                        super::roll::maker_rows(world, f, g.name, self.spells_made);
+                    }
                     if let Some((f, r, no)) = self.roll.take() {
                         super::roll::open_roll(world, f, r, no, Some(&v), now);
                     }
@@ -1420,6 +1430,11 @@ impl Driver {
                     world.prison_days = Some(d);
                     world.set_door(Some("prison".into()));
                 }
+                // spellMakerWindow.js _buy's yes: the inscribed box and the reset, told on the maker's rows
+                if k == "spellMake" {
+                    self.spells_made += 1;
+                    super::roll::maker_made(world, self.spells_made);
+                }
                 match k {
                     "arrest" => court::arrested(cr.as_ref(), world, &mut self.said),
                     "plea" => court::sentenced(cr.as_ref(), a["p"].as_i64().unwrap_or(0), world, &mut self.said),
@@ -1647,6 +1662,17 @@ impl Driver {
         }
         let Ok(ask) = dfo_net::account_routes::account_seats_records(&seat["key"]) else { return };
         self.records = Some(seat);
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
+    /// worldModes.js makerFactor: the maker's hall's chapter sheet asked for; the rows stand at once at Steady's 1.
+    pub fn read_maker_band(&mut self, world: &mut NetWorld, g: dfo_society::guilds::GuildDef, region: i64, now: f64) {
+        super::roll::maker_rows(world, 1.0, g.name, self.spells_made);
+        if self.maker_band.is_some() || region < 0 {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_roll_list() else { return };
+        self.maker_band = Some((g, region));
         self.send_route(UiRoute::Account(ask), now);
     }
 
