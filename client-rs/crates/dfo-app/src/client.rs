@@ -150,6 +150,8 @@ pub struct Client {
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
     // hosts3-feeds
     pub staff3: crate::hosts::staff3::Staff3Hosts,
+    // pkg-worldhosts
+    pub dragon_sky: crate::world::dragon_sky::DragonSky,
 }
 
 impl Client {
@@ -236,6 +238,8 @@ impl Client {
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
             // hosts3-feeds
             staff3: Default::default(),
+            // pkg-worldhosts
+            dragon_sky: Default::default(),
         }
     }
 
@@ -1261,6 +1265,19 @@ impl Client {
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
+        }
+        // pkg-worldhosts: the dragon row (src/scenes/dragonHost.js frame) off the sections' book, sited on the Bay scan
+        let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+        let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
+        let e = self.cam.eye.map(f64::from);
+        let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        if let Some(o) = online {
+            let t = o.world.sky_clock().0;
+            let row = origin.and_then(|og| self.dragon_sky.frame(&mut o.world.sections, t, bay, og, feet, &height));
+            self.world.scene.sections.dragon = row;
         }
     }
 
