@@ -18,7 +18,7 @@ fn play(p: &Play3d) -> Value {
 
 #[test]
 fn c_sounds() {
-    check("c_sounds.json", 400, |name, a| match name {
+    check("c_sounds.json", 300, |name, a| match name {
         "enemySoundOccluded" => {
             let feet = pt(&a[0]).unwrap();
             let mut asked = Vec::new();

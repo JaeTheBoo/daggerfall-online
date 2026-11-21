@@ -1,6 +1,7 @@
 //! The combat laws the scene hosts share (src/scenes/hostCombat.js), each held to the JS by a conformance part
 //! (`conformance/dfo-rulest/<part>.mjs`). See README.md for what each module ports.
 
+pub mod door;
 pub mod kit;
 pub mod landing;
 pub mod sounds;

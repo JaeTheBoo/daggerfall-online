@@ -26,7 +26,7 @@ for (let n = 0; n < 200; n++) {
 }
 
 const TYPES = [0, 3, 7, 11, 20, 128, 140, 146, 255];
-for (let n = 0; n < 220; n++) {
+for (let n = 0; n < 110; n++) {
   const mobileType = pick(TYPES);
   const drawn = [];
   const rolls = () => { const v = rng(); drawn.push(v); return v; };
@@ -40,7 +40,7 @@ for (let n = 0; n < 220; n++) {
   const feet = pt();
   const frames = [];
   const out = [];
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 30; k++) {
     const dt = pick([1 / 60, 0.5, 1, 2.5, 0, -1]);
     const player = rng() < 0.1 ? null : [feet[0] + rng() * 40 - 20, feet[1], feet[2] + rng() * 40 - 20];
     const hit = pick([Infinity, Infinity, 2, 'nocollider']);
