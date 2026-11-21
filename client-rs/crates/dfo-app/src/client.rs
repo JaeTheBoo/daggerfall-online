@@ -2704,11 +2704,33 @@ impl Client {
                 _ => Vec::new(),
             };
             // pkg-winrows-poistars: starfallHost.js allSitesOf - each warm theatre's stars join the Bay's
+            // pkg-winrows-starclaim: starfallHost.js lanesOk (session ww5Ok) and the player's region and star lane
+            let (lanes_ok, region) = self
+                .source
+                .as_any_mut()
+                .downcast_mut::<crate::online::OnlineWorld>()
+                .map_or((false, -1), |o| (o.driver.relay.as_ref().is_some_and(|r| r.ok("ww5")), o.region_index()));
             if let Some(g) = ground {
-                let more = self
-                    .theatre_stars
-                    .stars(&self.theatres.gates, &rows.scene, wall_ms, g.origin(), &|x, z| g.height_at(x, z));
+                let more = self.theatre_stars.stars(
+                    lanes_ok,
+                    &self.theatres.gates,
+                    &rows.scene,
+                    wall_ms,
+                    g.origin(),
+                    &|x, z| g.height_at(x, z),
+                );
                 self.world.scene.stars.extend(more);
+            }
+            // pkg-winrows-starclaim: the province stars' moments heard and their holds said
+            {
+                let region = Some(region as f64).filter(|r| *r >= 0.0);
+                let feet = Some(self.cam.eye.map(f64::from));
+                let lane = crate::online::timers_rows::star_lane(region);
+                let said = self.theatre_stars.moments(&rows.scene, wall_ms, feet, region, lane);
+                self.audio.bus.post_all(said.cues);
+                if let Some(h) = &mut self.hud {
+                    said.says.iter().for_each(|t| h.text.say(t));
+                }
             }
             // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
             self.scenes3.wild_session = true;
