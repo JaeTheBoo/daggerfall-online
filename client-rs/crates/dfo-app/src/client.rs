@@ -455,6 +455,8 @@ impl Client {
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.fight.held = overlay;
+        self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
+        self.combat.feed.sea.flags_shown = outside;
         let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));

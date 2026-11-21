@@ -18,7 +18,9 @@ use dfo_arena::wild::text::{ether_ring_name, ether_way_word};
 use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
 use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye, storm_here};
 use dfo_ui_world::etherchart::compass_point;
+use dfo_scene::naval::flag::Flag;
 use serde_json::Value;
+use std::collections::BTreeMap;
 
 use super::{ask, Out};
 
@@ -55,8 +57,10 @@ pub struct SeaFeed {
     /// Wreck receipts the sea's broadsides said since the last frame, and my peer id.
     pub receipts: Vec<Value>,
     pub me: Option<String>,
-    /// The boats offered to the flags this frame, and whether the exterior's pass draws cloth.
-    pub flag_boats: Vec<FlagBoat>,
+    /// The boats offered to the flags this frame with their deed uids (world/boats.rs `flag_boats`), the colours the
+    /// Fleet's ledger gives my ships by uid (flownFlag's answer), and whether the exterior's pass draws cloth.
+    pub flag_boats: Vec<(Option<String>, FlagBoat)>,
+    pub colours: BTreeMap<String, Flag>,
     pub flags_shown: bool,
 }
 
@@ -180,7 +184,10 @@ impl SeaHosts {
             self.season.office(now, out);
             self.bounty.office(now, out);
         }
-        (self.flags, self.flies) = flags_frame(&feed.flag_boats, feed.flags_shown);
+        let boats: Vec<FlagBoat> = (feed.flag_boats.iter())
+            .map(|(uid, b)| FlagBoat { flag: uid.as_ref().and_then(|u| feed.colours.get(u)).cloned(), ..b.clone() })
+            .collect();
+        (self.flags, self.flies) = flags_frame(&boats, feed.flags_shown);
     }
 
     /// src/scenes/seaVenturesHost.js `step`.
@@ -327,6 +334,29 @@ mod tests {
         let mut out = Out::default();
         h.step(5011.0, &feed, &mut out);
         assert_eq!(out.intents.len(), 1, "the bounty read again after its retry");
+    }
+
+    #[test]
+    fn a_ship_of_mine_flies_her_ledgers_colours_where_her_flag_node_stands() {
+        let b = FlagBoat {
+            hull: 3,
+            top: Some([0.0, 10.0, 0.0]),
+            forward: [1.0, 0.0, 0.0],
+            active: true,
+            fade: 1.0,
+            phase: 7.0,
+            flag: None,
+        };
+        let feed = SeaFeed {
+            flag_boats: vec![(Some("7".into()), b.clone()), (None, b)],
+            colours: [("7".to_string(), dfo_scene::naval::flag::flag_default())].into(),
+            flags_shown: true,
+            ..SeaFeed::default()
+        };
+        let mut h = SeaHosts::default();
+        h.step(0.0, &feed, &mut Out::default());
+        assert_eq!(h.flies, vec![true, false], "only the ship with colours flies cloth");
+        assert_eq!(h.flags[0].top, [0.0, 10.0, 0.0]);
     }
 
     #[test]
