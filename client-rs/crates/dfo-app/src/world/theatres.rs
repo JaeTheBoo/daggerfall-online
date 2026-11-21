@@ -11,7 +11,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
 
-use dfo_events::gate::site::{world_pixel_of_key, TheatreGateScanner, TheatrePlace, TheatreWorld};
+use dfo_events::gate::site::{world_pixel_of_key, TheatreGateScan, TheatreGateScanner, TheatrePlace, TheatreWorld};
 use dfo_scene::places::PlacesBake;
 use dfo_trades::pass::world::TheatreScan;
 use serde_json::json;
@@ -68,8 +68,8 @@ fn places_of(bake: &PlacesBake) -> Vec<(String, i64, i64, f64)> {
     arena.chain(country).collect()
 }
 
-/// Every province lane's scan over `places` on `trace`.
-pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+/// Every province lane's gate scan over `places` on `trace` (eventTheatres.js's warm scans).
+pub fn gate_scans(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreGateScan> {
     let at: HashSet<(i64, i64)> = places.iter().map(|p| (p.1, p.2)).collect();
     dfo_ruleso::event_theatres::province_event_lanes()
         .filter_map(|t| {
@@ -85,27 +85,39 @@ pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec
                 })
                 .collect();
             let w = World { trace, theatre: t, places: &at };
-            let g = TheatreGateScanner::new(t).step(&towns, &w, None)?.clone();
-            Some(TheatreScan {
-                theatre: t,
-                by_area: g.by_area.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|k| k as i64).collect())).collect(),
-                towns: g
-                    .towns
-                    .iter()
-                    .map(|t| json!({ "name": t.name, "px": t.px, "py": t.py, "region": t.region, "area": t.area }))
-                    .collect(),
-                town_of: g.town_of.into_iter().collect(),
-            })
+            TheatreGateScanner::new(t).step(&towns, &w, None).cloned()
         })
         .collect()
+}
+
+/// A gate scan as the passes read it.
+fn pass_scan(g: &TheatreGateScan) -> TheatreScan {
+    TheatreScan {
+        theatre: g.theatre,
+        by_area: g.by_area.iter().map(|(a, ks)| (*a, ks.iter().map(|&k| k as i64).collect())).collect(),
+        towns: g
+            .towns
+            .iter()
+            .map(|t| json!({ "name": t.name, "px": t.px, "py": t.py, "region": t.region, "area": t.area }))
+            .collect(),
+        town_of: g.town_of.iter().map(|(&k, &t)| (k, t)).collect(),
+    }
+}
+
+/// Every province lane's scan over `places` on `trace`.
+#[allow(dead_code)]
+pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+    gate_scans(trace, places).iter().map(pass_scan).collect()
 }
 
 /// The theatres' scans, loaded once off the frame's thread.
 #[derive(Default)]
 pub struct Theatres {
-    rx: Option<Receiver<Result<Vec<TheatreScan>, String>>>,
+    rx: Option<Receiver<Result<Vec<TheatreGateScan>, String>>>,
     asked: bool,
     pub scans: Vec<TheatreScan>,
+    /// The gate scans the passes' scans were cut from (the Starfall's province stars read them, world/theatre_stars.rs).
+    pub gates: Vec<TheatreGateScan>,
 }
 
 impl Theatres {
@@ -115,7 +127,7 @@ impl Theatres {
         let (tx, rx) = std::sync::mpsc::channel();
         let a = a.to_path_buf();
         std::thread::spawn(move || {
-            let got = TamrielTrace::load(&a).and_then(|t| Ok(scan_all(&t, &places_of(&PlacesBake::load_default()?))));
+            let got = TamrielTrace::load(&a).and_then(|t| Ok(gate_scans(&t, &places_of(&PlacesBake::load_default()?))));
             let _ = tx.send(got);
         });
         self.rx = Some(rx);
@@ -126,7 +138,10 @@ impl Theatres {
         let Some(got) = self.rx.as_ref().and_then(|rx| rx.try_recv().ok()) else { return };
         self.rx = None;
         match got {
-            Ok(s) => self.scans = s,
+            Ok(g) => {
+                self.scans = g.iter().map(pass_scan).collect();
+                self.gates = g;
+            }
             Err(e) => eprintln!("dfo-app: the theatres past the Bay were not scanned ({e})"),
         }
     }
