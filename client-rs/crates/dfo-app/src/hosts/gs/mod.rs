@@ -52,6 +52,8 @@ pub struct GsOut {
     pub words: Vec<(String, Vec<Value>)>,
     /// The server called this player dead (`forcePlayerDeath`).
     pub died: bool,
+    /// Pieces for the pack: a granted claim's (under the server's `uid`), or one laid on a body and handed back.
+    pub given: Vec<(Value, f64)>,
 }
 
 /// src/scenes/hostCombat.js `calmLine`: the HUD line for a foe of kind `m` talked down with language skill `s`.
@@ -78,19 +80,30 @@ impl GsDisplay {
         &mut self,
         now: f64,
         told: &[HostEvent],
-        lane: Option<&LootLane>,
+        mut lane: Option<&mut LootLane>,
         dungeon: &mut DungeonHosts,
     ) -> &GsOut {
         let mut out = GsOut::default();
         for e in told {
-            self.route(e, now, lane, dungeon, &mut out);
+            self.route(e, now, lane.as_deref_mut(), dungeon, &mut out);
+        }
+        self.bodies.pump(now, lane.as_deref(), &mut out);
+        // the room's words on containers the server judges carry its verdicts on this player's room claims
+        for (_, l) in &out.words {
+            for y in l.iter().filter_map(|w| w.get("y")).filter_map(Value::as_array).flatten() {
+                let (Some(id), Some(g)) = (y.get(0).and_then(Value::as_str), y.get(1).and_then(Value::as_f64)) else {
+                    continue;
+                };
+                let why = lane.as_deref().and_then(|l| l.refused_text(id));
+                out.lines.extend(dungeon.room.verdict(id, g, false, why));
+            }
         }
         out.up.extend(dungeon.led.told.drain(..).filter_map(|t| told::tell(&t)));
         self.last = out;
         &self.last
     }
 
-    fn route(&mut self, e: &HostEvent, now: f64, lane: Option<&LootLane>, d: &mut DungeonHosts, out: &mut GsOut) {
+    fn route(&mut self, e: &HostEvent, now: f64, lane: Option<&mut LootLane>, d: &mut DungeonHosts, out: &mut GsOut) {
         match e {
             // the dungeon pool's key is its led number (hosts::dungeon::led `dungeon_led_number`)
             HostEvent::Led(LedEvent::Hold { key, i, .. }) => {
@@ -101,12 +114,12 @@ impl GsDisplay {
             // shortcut: the pool's `fell` is a no-op in hosts::combat::gs (PageGame), so a held foe's death by the
             // stream's record stands in for its body falling; take the pool's own call once it stands.
             HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => {
-                self.bodies.fell(*key, now, lane);
+                self.bodies.fell(*key, now, lane.as_deref());
             }
             HostEvent::Led(LedEvent::Lives(key)) => self.bodies.lives(*key, now),
             HostEvent::Led(LedEvent::Away(key)) => self.bodies.away(*key),
             HostEvent::Led(LedEvent::Forget(key)) => self.bodies.forget(*key),
-            HostEvent::Led(LedEvent::Loot(f)) => self.bodies.loot(f, lane),
+            HostEvent::Led(LedEvent::Loot(f)) => self.bodies.loot(f, lane, now, out),
             HostEvent::Led(LedEvent::Maul(f)) => {
                 let here = |i: u64| d.led.holds(i as i64);
                 out.plays.extend(self.mauls.verdict(f, now, &here).map(Play::Maul));
@@ -132,7 +145,7 @@ impl GsDisplay {
             HostEvent::Wear(WearEvent::Refused(line)) => out.lines.push((*line).to_owned()),
             HostEvent::Led(LedEvent::Served { live: false, .. }) => {
                 self.mauls.forget();
-                self.bodies.stop();
+                self.bodies.stop(now, out);
             }
             _ => {}
         }
@@ -199,7 +212,7 @@ mod tests {
         };
         h.step(0.0, 0.016, &feed, &mut Default::default());
         let mut g = GsDisplay::default();
-        let out = g.step(0.0, &h.told.events, h.hosts.loot.lane(), &mut DungeonHosts::default());
+        let out = g.step(0.0, &h.told.events, h.hosts.loot.lane_mut(), &mut DungeonHosts::default());
         assert!(out.lines.iter().any(|l| l.contains("pacified")), "{:?}", out.lines);
     }
 }
