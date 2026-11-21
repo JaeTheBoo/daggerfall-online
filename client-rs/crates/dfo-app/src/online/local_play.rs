@@ -434,6 +434,24 @@ fn pworld(r: &mut Run) -> bool {
     let ok = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Transport));
     all &= r.step("transport", ok, json!({"shown": format!("{:?}", r.c.panels.shown())}));
     r.c.panels.close();
+    // the save's Portal Book used from the pack stands its box with the save's spots and stones
+    let entity = r.online().driver.entity.clone().unwrap_or_default();
+    let ids = entity["items"].as_array().cloned().unwrap_or_default();
+    let book = ids
+        .iter()
+        .filter_map(|i| i["id"].as_f64())
+        .find(|&id| crate::hosts::windows::portal_book::book_of(&entity, id as u64).is_some());
+    match book {
+        Some(id) => {
+            r.c.input.push(Intent::UseItem { item: id as u64 });
+            let ok = r.until(5, |r| r.c.windows.portal_book.open.is_some());
+            let open = format!("{:?}", r.c.windows.portal_book.open);
+            all &= r.step("portal_book", ok, json!({"item": id, "open": open}));
+            r.c.key(KeyCode::Escape, true, false);
+            r.c.key(KeyCode::Escape, false, false);
+        }
+        None => all &= r.step("portal_book", true, json!({"skipped": "the save carries no Portal Book"})),
+    }
     all
 }
 

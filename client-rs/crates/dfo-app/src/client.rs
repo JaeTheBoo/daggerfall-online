@@ -975,8 +975,21 @@ impl Client {
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
-        // pworld: online, the town on the player's pixel and the world's word that the character stands
-        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.window_rows());
+        // pworld: online, the town on the player's pixel and the world's word that the character stands; a used item
+        // that is the save's Portal Book (world.js openPortal)
+        let (online, books) = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            Some(o) => {
+                let used = intents.iter().filter_map(|i| match i {
+                    dfo_intent::Intent::UseItem { item } => {
+                        crate::hosts::windows::portal_book::book_of(o.driver.entity.as_ref()?, *item)
+                    }
+                    _ => None,
+                });
+                let books: Vec<_> = used.collect();
+                (Some(o.window_rows()), books)
+            }
+            None => (None, Vec::new()),
+        };
         let rows: &dyn crate::hosts::windows::feed::WindowRows = match &online {
             Some(r) => r,
             None => &crate::hosts::windows::feed::NoRows,
@@ -984,6 +997,10 @@ impl Client {
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
         let mut out = self.windows.step(&f, rows, intents).clone();
+        for b in books {
+            let o = self.windows.portal_book.open_book(b, &f);
+            out.boxes.extend(o.boxes);
+        }
         // pworld: the town panel under the compass, and its presses this frame
         self.panels.feed.town_panel = self.windows.town_panel.view.clone();
         for p in std::mem::take(&mut self.panels.layers.town_presses) {
