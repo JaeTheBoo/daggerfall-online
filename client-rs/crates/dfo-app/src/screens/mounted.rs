@@ -286,7 +286,10 @@ impl Mounted {
         let at_prison = player.and_then(|p| p.door.as_deref()) == Some(PRISON_DOOR);
         match (&self.prison, at_prison) {
             // shortcut: the sentence's days are not on the wire; one day shows until the world says them. PARTLY.
-            (None, true) => self.prison = Some(PrisonScreen::new(1, None)),
+            (None, true) => {
+                let days = player.and_then(|p| p.prison_days).unwrap_or(1).max(1);
+                self.prison = Some(PrisonScreen::new(days, None));
+            }
             (Some(_), false) => self.prison = None,
             _ => {}
         }
@@ -841,5 +844,13 @@ mod tests {
         assert!(m.interior.on() && m.interior.aside());
         m.watch(&Hud::default(), None, false);
         assert!(!m.interior.on());
+    }
+
+    #[test]
+    fn the_prison_door_counts_the_courts_days() {
+        let mut m = Mounted::default();
+        let p = Player { door: Some(PRISON_DOOR.into()), prison_days: Some(5), ..Player::default() };
+        m.watch(&Hud::default(), Some(&p), false);
+        assert_eq!(m.prison.as_ref().map(|p| p.days), Some(5));
     }
 }

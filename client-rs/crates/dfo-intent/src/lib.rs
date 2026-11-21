@@ -356,6 +356,9 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The days a court sentenced the player to, while the prison door stands (prisonScreen.js `daysInPrison`).
+    #[serde(default)]
+    pub prison_days: Option<i64>,
     /// The rows the client itself read for the door's window (a Hall of Records' page); the prompt's rows otherwise.
     #[serde(default)]
     pub door_rows: Vec<String>,
