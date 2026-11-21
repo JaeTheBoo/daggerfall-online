@@ -607,6 +607,13 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
+        // hosts3-gaps1: the outdoor hosts' relay words, my wild self (wildSelf: the hub's account) and the live session
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let (words3, me3, session3) = online.map_or((Vec::new(), None, false), |o| {
+            let me = dfo_arena::pvp::remains::wild_self(o.world.social.picture.acct.as_deref(), None);
+            (o.world.take_scene3_words(), me, o.world.signed_in)
+        });
+        self.scenes3.wild_session = session3;
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         // pworld: the soundscape's made beds are registered with this engine
@@ -654,6 +661,8 @@ impl Client {
             })
             .unwrap_or_default();
         self.yards.frame(&sites, &|x, z| hf.ground_at(x, z), Some(eye), self.clock_ms);
+        // hosts3-gaps1
+        words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
         // hosts3-feeds: the dev test room's ask, offline
@@ -998,6 +1007,11 @@ impl Client {
         let name = player.map(|p| p.name.as_str());
         for t in self.stream.towns() {
             use crate::hosts::living::PixelBuilds;
+            // hosts3-gaps1: the stood towns' map ids and Gothway Garden's monument
+            match &t {
+                world::stream::living::TownEvent::Built(b) => self.scenes3.town_built(b),
+                world::stream::living::TownEvent::Dropped(k) => self.scenes3.town_dropped(*k),
+            }
             match t {
                 world::stream::living::TownEvent::Built(b) => {
                     // outhosts: the town's map id kept by its pixel (pixelBuild.js homeTown)
@@ -1018,6 +1032,17 @@ impl Client {
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
         self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
+        // hosts3-gaps3: blockAhead's worker reads the neighbour towns' outlines about the player's pixel; the roads'
+        // worker is pumped, and the pixels a landing sweeps wait on a rebuild queue the stream does not have yet
+        let at3 = ground.map(|g| g.pixel_at(self.cam.eye));
+        self.scenes3.town_meets.step(at3);
+        let _rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        let trees3 = ground
+            .zip(at3)
+            .filter(|_| self.scenes3.trees.door)
+            .map(|(g, at)| crate::hosts::scenes3::trees::tree_pixels(g, at))
+            .unwrap_or_default();
+        let _sets3 = self.scenes3.trees.step(&trees3);
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
