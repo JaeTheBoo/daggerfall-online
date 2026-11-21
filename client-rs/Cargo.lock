@@ -1189,6 +1189,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ruless"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-items",
+ "dfo-loot",
+ "dfo-realm",
+ "dfo-rulesd",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-ui-social",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
