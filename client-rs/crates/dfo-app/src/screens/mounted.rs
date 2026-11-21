@@ -211,8 +211,10 @@ pub struct Mounted {
     art: Option<widgets::WidgetArt>,
     /// The blood atlas's texture and its spatter cells (bloodArt.js), once made.
     blood_art: Option<(dfo_ui::TexId, Vec<[f64; 4]>)>,
-    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once.
-    ground: Option<dfo_ui::TexId>,
+    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once per window size: the size
+    /// it was drawn for, and the size the screen stands at now.
+    ground: Option<(dfo_ui::TexId, (f64, f64))>,
+    ground_want: (f64, f64),
 }
 
 impl Mounted {
@@ -389,11 +391,13 @@ impl Mounted {
                 self.shot = Some((still, self.clock * 1000.0, caption));
             }
         }
-        if self.ground.is_none() {
-            // shortcut: drawn once for a 1280 x 720 viewport and still (`t` 0), not once per window size with the
-            // menu's drift; upgrade when the loading screen tracks the window size
-            let (gw, gh, rgba) = pixel_ground::draw(1280.0, 720.0, 0.0);
-            self.ground = Some(ui.upload(gpu, gw, gh, &rgba));
+        // groundFor: drawn again only when the window's size moved, while a loading screen stands
+        let want = self.ground_want;
+        if self.loading.is_some() && want.0 > 0.0 && self.ground.is_none_or(|g| g.1 != want) {
+            // shortcut: a size's texture is not freed when the next is drawn (the renderer frees none); a resize
+            // during a load is rare, upgrade with the renderer's texture free
+            let (gw, gh, rgba) = pixel_ground::draw(want.0, want.1, 0.0);
+            self.ground = Some((ui.upload(gpu, gw, gh, &rgba), want));
         }
         if self.blood_art.is_none() {
             let a = blood_art::build();
@@ -593,7 +597,17 @@ impl Mounted {
                 let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
                 let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
                 let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
-                l.draw(q, &faces, w, h, now, self.ground, shot, caption);
+                self.ground_want = (w, h);
+                let tex = self.ground.map(|g| g.0);
+                let from = q.len();
+                l.draw(q, &faces, w, h, now, tex, shot, caption);
+                // `.px-ground`: 150% of the screen from -25%, drifting to 4%, 2% of itself over 160 s and back
+                if let Some(g) = q[from..].iter_mut().find(|g| g.tex.is_some() && g.tex == tex) {
+                    let t = (self.clock / 160.0) % 2.0;
+                    let k = if t <= 1.0 { t } else { 2.0 - t };
+                    let (gw, gh) = (w * 1.5, h * 1.5);
+                    (g.x, g.y, g.w, g.h) = (-w * 0.25 + gw * 0.04 * k, -h * 0.25 + gh * 0.02 * k, gw, gh);
+                }
             } else if a > 0.0 {
                 q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
                 let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
