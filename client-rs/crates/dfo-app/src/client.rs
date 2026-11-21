@@ -124,6 +124,8 @@ pub struct Client {
     pub gs: crate::hosts::gs::GsDisplay,
     /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
     pub magic: crate::hosts::magic::MagicHosts,
+    /// The online driver's game server seat is lent to the combat list's hosts for this frame.
+    seat_lent: bool,
     /// The client-run quest machine (hosts/quest).
     pub quest: crate::hosts::quest::QuestHost,
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
@@ -211,6 +213,7 @@ impl Client {
             ketch: Default::default(),
             gs: Default::default(),
             magic: Default::default(),
+            seat_lent: false,
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
@@ -440,6 +443,7 @@ impl Client {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
         self.stream.frame(dt);
+        self.seat_back();
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream);
         }
@@ -531,6 +535,12 @@ impl Client {
         // the online driver's game server word (NetWorld::heard_gs), oldest first, routed by the combat list's hosts
         if let Some(rows) = self.source.gs_rows().and_then(|b| b.downcast::<dfo_net::gs_feed::GsRows>().ok()) {
             self.combat.feed.gs.events.extend(rows.events);
+        }
+        // online, the combat list's hosts speak on the driver's seat: one socket, as the JS page has one
+        if self.combat.gs.session.is_none() {
+            let seat = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            self.combat.gs.session = seat.and_then(|o| o.driver.gs.take());
+            self.seat_lent = self.combat.gs.session.is_some();
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
@@ -719,7 +729,19 @@ impl Client {
         let cues = self.panels.cues.drain().into_iter().chain(self.screens.cues.drain());
         self.audio.bus.post_all(cues.chain(self.world.take_cues()));
         self.audio.frame(self.cam.eye, self.cam.forward(), music.as_deref(), &sounds);
+        self.seat_back();
         Ok(())
+    }
+
+    /// The lent seat back to the online driver, which pumps its socket.
+    fn seat_back(&mut self) {
+        if !std::mem::take(&mut self.seat_lent) {
+            return;
+        }
+        let seat = self.combat.gs.session.take();
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.driver.gs = seat;
+        }
     }
 
     /// Draw the frame into `target` (`width` x `height`): the world, then the HUD over it.
