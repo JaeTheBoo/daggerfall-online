@@ -119,6 +119,11 @@ impl Sky {
         wall_ms + self.offset_ms
     }
 
+    /// The storms' approach the sim keeps (`currentWindApproach`).
+    pub(crate) fn wind_approach(&self) -> f64 {
+        self.sim.current_wind_approach()
+    }
+
     /// The relay's clock minus the wall clock (`online.onClock`).
     pub fn heard_clock(&mut self, offset_ms: f64) {
         if !offset_ms.is_finite() {

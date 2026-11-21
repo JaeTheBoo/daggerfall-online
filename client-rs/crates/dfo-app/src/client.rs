@@ -148,6 +148,8 @@ pub struct Client {
     pub front: Option<crate::online::front::Front>,
     // hosts3-scenes
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
+    // hosts3-feeds
+    pub staff3: crate::hosts::staff3::Staff3Hosts,
 }
 
 impl Client {
@@ -232,6 +234,8 @@ impl Client {
             stream: world::stream::Hosts::new(arena2),
             // hosts3-scenes
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
+            // hosts3-feeds
+            staff3: Default::default(),
         }
     }
 
@@ -526,6 +530,10 @@ impl Client {
             .and_then(|o| o.downcast_mut::<crate::online::OnlineWorld>())
             .map(|o| (o.world.gate.state().clone(), wall_ms));
         self.dungeon.step_eg(self.world.scene.elite.as_ref());
+        // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        self.scenes3.sky = online.map(|o| o.world.sky_clock());
+        self.scenes3.arena2.clone_from(&self.arena2);
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         let hf = crate::hosts::exterior::HostFrame {
@@ -554,6 +562,8 @@ impl Client {
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
+        // hosts3-feeds: the dev test room's ask, offline
+        self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
