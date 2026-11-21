@@ -39,6 +39,8 @@ pub struct Bout {
     pub banners: [Option<String>; 2],
     /// My account's banner while the bout was asked.
     pub mine: Option<String>,
+    /// A ladder bout's step (arenaOnline.js goTo's `next`): its call, purse and title.
+    pub next: Option<dfo_arena::arena::ladder::NextBout>,
     /// My `in` said in its room.
     pub sent: bool,
     /// A ladder bout: its ticket asked, and my level and banner for its `in`.
@@ -269,6 +271,7 @@ impl ArenaBook {
                     casual: false,
                     banners: [entry.and_then(|e| e.a.as_ref()?.b.clone()), entry.and_then(|e| e.b.as_ref()?.b.clone())],
                     mine: self.banner(),
+                    next: None,
                     sent: false,
                     asked: false,
                     lv: 1,
@@ -415,6 +418,7 @@ impl ArenaBook {
             casual: false,
             banners: [None, None],
             mine: self.banner(),
+            next: Some(next.clone()),
             sent: false,
             asked: false,
             lv: c.level.max(1),
@@ -438,6 +442,7 @@ impl ArenaBook {
             casual: false,
             banners: [Some("red".into()), Some("blue".into())],
             mine: self.banner(),
+            next: None,
             sent: false,
             asked: false,
             lv: 1,
@@ -480,6 +485,7 @@ impl ArenaBook {
                     casual,
                     banners: if *side == 0 { [None, vs.b.clone()] } else { [vs.b.clone(), None] },
                     mine: self.banner(),
+                    next: None,
                     sent: false,
                     asked: false,
                     lv: 1,

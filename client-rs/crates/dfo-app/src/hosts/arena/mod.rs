@@ -89,6 +89,8 @@ pub struct ArenaFrame {
     pub cues: Vec<(String, f64)>,
     /// The Herald's lines over the middle of the screen.
     pub lines: Vec<String>,
+    /// The verdict's notice to me, in the town talk.
+    pub notice: Vec<String>,
 }
 
 #[derive(Default)]
@@ -177,21 +179,13 @@ impl ArenaHost {
         Some(cues.into_iter().map(|c| (c.s, c.v)).collect())
     }
 
-    /// One frame at `now`: `joined` the book's bout (its id and whether it is casual), `words` the floor room's arena words,
+    /// One frame at `now`: `joined` the book's bout (what startRelay is asked), `words` the floor room's arena words,
     /// `me` my health and whole.
-    pub fn step(
-        &mut self,
-        now: f64,
-        joined: Option<(&str, bool)>,
-        words: &[Value],
-        me: Option<(f64, f64)>,
-    ) -> ArenaFrame {
+    pub fn step(&mut self, now: f64, joined: Option<RelayAsk>, words: &[Value], me: Option<(f64, f64)>) -> ArenaFrame {
         let mut out = ArenaFrame::default();
         match joined {
-            Some((o, _)) if self.bout.as_ref().is_some_and(|b| b.ask.o == o) => {}
-            Some((o, casual)) => {
-                self.bout = Some(RelayBout::start(RelayAsk { o: o.to_owned(), casual, ..RelayAsk::default() }))
-            }
+            Some(a) if self.bout.as_ref().is_some_and(|b| b.ask.o == a.o) => {}
+            Some(a) => self.bout = Some(RelayBout::start(a)),
             None => self.bout = None,
         }
         let dt = self.last.map_or(0.0, |l| (now - l) / 1000.0);
@@ -211,6 +205,7 @@ impl ArenaHost {
             let said = b.hear(&h.events, now, &mut crate::online::driver::rand01);
             out.cues.extend(said.cues.into_iter().map(|c| (c.s, c.v)));
             out.lines.extend(said.lines);
+            out.notice.extend(said.notice);
         }
         // relayFrame: the crowd settles each frame
         if let Some(c) = b.crowd.as_mut() {
@@ -228,10 +223,14 @@ mod tests {
     #[test]
     fn a_bout_stands_while_the_book_holds_it_and_goes_with_it() {
         let mut h = ArenaHost::default();
-        h.step(0.0, Some(("b1", true)), &[], None);
+        h.step(0.0, Some(RelayAsk { o: "b1".into(), ..RelayAsk::default() }), &[], None);
         assert_eq!(h.bout.as_ref().map(|b| b.ask.o.as_str()), Some("b1"));
         let hp = serde_json::json!({ "k": "hp", "h": [["p1", 50, 100]] });
-        assert_eq!(h.step(1.0, Some(("b1", true)), &[hp], Some((40.0, 40.0))).struck, 0.0, "no state yet");
+        assert_eq!(
+            h.step(1.0, Some(RelayAsk { o: "b1".into(), ..RelayAsk::default() }), &[hp], Some((40.0, 40.0))).struck,
+            0.0,
+            "no state yet"
+        );
         h.step(2.0, None, &[], None);
         assert!(h.bout.is_none() && h.hud.is_none());
     }

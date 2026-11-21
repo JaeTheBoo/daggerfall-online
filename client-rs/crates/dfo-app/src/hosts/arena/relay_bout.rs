@@ -21,6 +21,10 @@ pub struct RelayAsk {
     pub beasts: bool,
     /// A casual bout (the casual queue's, a private session's): never called "rated".
     pub casual: bool,
+    /// A ladder bout's step (`next`).
+    pub next: Option<dfo_arena::arena::ladder::NextBout>,
+    /// My name, for a won title's line (`P?.name || 'You'`).
+    pub name: String,
 }
 
 /// arenaBouts.js BARK_SHOWN_MS: how long the crowd's bark stays under the plate.
@@ -31,6 +35,8 @@ pub const BARK_SHOWN_MS: f64 = 2400.0;
 pub struct Said {
     pub cues: Vec<Cue>,
     pub lines: Vec<String>,
+    /// The verdict's notice to me (deps.notice: the town talk).
+    pub notice: Vec<String>,
 }
 
 /// What a word does on this screen.
@@ -168,9 +174,9 @@ impl RelayBout {
 
     /// `hear(C, e, t, near)` for a relay's bout, the floor's level near (1): the crowd hears each event and may bark, and
     /// the Herald calls it. `rng` is the bout screen's Math.random.
-    // shortcut: a verdict's purse, ladder and title lines and the crowd's thrown flowers are not said or thrown here.
+    // shortcut: the crowd's thrown flowers and refuse are not thrown here.
     pub fn hear(&mut self, events: &[ArenaEv], now: f64, rng: &mut dyn FnMut() -> f64) -> Said {
-        use dfo_arena::arena::bout::{bout_fighter, fighter_share, other_names, side_names};
+        use dfo_arena::arena::bout::{bout_fighter, fighter_share};
         use dfo_arena::arena::crowd::{crowd_bark, crowd_hear};
         use dfo_arena::arena::text;
         let mut out = Said::default();
@@ -189,6 +195,7 @@ impl RelayBout {
             };
             if let Some(c) = self.crowd.as_mut() {
                 let share = |id: &str| bout_fighter(&b, id).map_or(1.0, fighter_share);
+                // a relay's bout is no ladder of this screen's (C.ladder unset): never the title's cue
                 out.cues.extend(crowd_hear(c, &e, &share, false, now));
                 if let Some(line) = crowd_bark(c, &e, now, rng) {
                     (self.bark, self.bark_at) = (line, now);
@@ -198,8 +205,13 @@ impl RelayBout {
                 "call" => Some(match b.kind.as_str() {
                     "pvp" if self.ask.casual => text::call::CASUAL.to_string(),
                     "pvp" => text::call::PLAYERS.to_string(),
-                    "pve" => text::call::ladder(text::TIERS.get(b.tier as usize).copied().unwrap_or(""), &b.label),
-                    _ => text::call::EXHIBITION.to_string(),
+                    _ => match &self.ask.next {
+                        Some(n) if n.grand => text::call::GRAND.to_string(),
+                        Some(n) if n.champion => text::call::champion(&n.tier_name),
+                        Some(n) if n.free => text::call::MELEE.to_string(),
+                        Some(n) => text::call::ladder(&n.tier_name, &n.label),
+                        None => text::call::EXHIBITION.to_string(),
+                    },
                 }),
                 "crier" => e.a.as_deref().and_then(|a| bout_fighter(&b, a)).map(|f| {
                     let name = format!("{}, {}", f.name, f.epithet);
@@ -209,23 +221,61 @@ impl RelayBout {
                 "walk" => Some(text::call::MARKS.to_string()),
                 "count" => text::COUNT.get((3 - e.n.unwrap_or(3)).clamp(0, 3) as usize).map(|s| s.to_string()),
                 "fight" => Some(text::COUNT[3].to_string()),
-                "verdict" => b.result.as_ref().map(|r| {
-                    use text::verdict as v;
-                    let (w, l) = (side_names(&b, r.side), other_names(&b, r.side));
-                    match (r.side, r.how.as_str()) {
-                        (None, _) => v::DRAW.to_string(),
-                        (_, "judges") => v::judges(&w),
-                        (_, "yield") => v::yield_(&w, &l),
-                        (_, "ringout") => v::ringout(&w, &l),
-                        (_, "forfeit") => v::forfeit(&w, &l),
-                        _ => v::fall(&w, &l),
-                    }
-                }),
+                "verdict" => self.verdict(&b, now, &mut out.notice),
                 _ => None,
             };
             out.lines.extend(line);
         }
         out
+    }
+
+    /// `relayVerdict(C, t)`: the Herald's line; to a fighter of it, the purse's, the ladder's and the title's lines;
+    /// a watched exhibition's purse barked.
+    fn verdict(&mut self, b: &Bout, now: f64, notice: &mut Vec<String>) -> Option<String> {
+        use dfo_arena::arena::bout::{bout_fighter, bout_purse, other_names, side_names};
+        use dfo_arena::arena::text;
+        let r = b.result.as_ref()?;
+        let line = {
+            use text::verdict as v;
+            let (w, l) = (side_names(b, r.side), other_names(b, r.side));
+            match (r.side, r.how.as_str()) {
+                (None, _) => v::DRAW.to_string(),
+                (_, "judges") => v::judges(&w),
+                (_, "yield") => v::yield_(&w, &l),
+                (_, "ringout") => v::ringout(&w, &l),
+                (_, "forfeit") => v::forfeit(&w, &l),
+                _ => v::fall(&w, &l),
+            }
+        };
+        if self.ask.o.starts_with('x') && r.side.is_some() {
+            // startExhibitionRelay's onEnd: the hour's purse barked
+            (self.bark, self.bark_at) = (text::purse::won(dfo_arena::arena::ladder::EXHIBITION_PURSE), now);
+        }
+        let mine = self.you().and_then(|y| bout_fighter(b, y));
+        let won = mine.is_some_and(|m| r.side == Some(m.side));
+        let mut lines = vec![line.clone()];
+        if let (Some(m), "pve") = (mine, b.kind.as_str()) {
+            let n = self.ask.next.as_ref();
+            let favour = self.crowd.as_ref().and_then(|c| c.favour.get(&m.id).copied()).unwrap_or(0.0);
+            let purse = if won { bout_purse(n.map_or(0, |n| n.purse) as f64, favour) as i64 } else { 0 };
+            lines.push(match (won, n.and_then(|n| n.repeat).unwrap_or(false)) {
+                (false, _) => text::purse::LOST.to_string(),
+                (true, true) => text::purse::REPEAT.to_string(),
+                (true, false) => text::purse::won(purse),
+            });
+            let me = if self.ask.name.is_empty() { "You" } else { self.ask.name.as_str() };
+            match n {
+                Some(n) if won && n.grand => lines.push(text::verdict::grand(me)),
+                Some(n) if won && n.champion => {
+                    lines.push(text::verdict::tier(me, text::TIERS.get(n.tier as usize).copied().unwrap_or("")))
+                }
+                _ => {}
+            }
+        }
+        if mine.is_some() {
+            notice.extend(lines);
+        }
+        Some(line)
     }
 
     /// `arenaHudModel` over the mirror: what the bout's HUD says now.

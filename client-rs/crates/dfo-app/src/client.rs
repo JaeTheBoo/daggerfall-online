@@ -1267,21 +1267,28 @@ impl Client {
         {
             let hud = self.source.view().hud.health;
             let me = Some((f64::from(hud.0), f64::from(hud.1)));
+            let name = self.source.player().map(|p| p.name.clone()).unwrap_or_default();
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let (joined, words) = o.map_or((None, Vec::new()), |o| {
-                let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.casual));
+                let j = o.world.arena.bout.as_ref().map(|b| crate::hosts::arena::relay_bout::RelayAsk {
+                    o: b.o.clone(),
+                    casual: b.casual,
+                    next: b.next.clone(),
+                    name: name.clone(),
+                    ..Default::default()
+                });
                 let floor = o.world.arena.bout.as_ref().map(|b| {
                     (b.o.clone(), crate::hosts::arena::floor_name(b.kind, b.side, &b.banners, b.mine.as_deref()))
                 });
                 self.arena.book(floor.as_ref().map(|(o, n)| (o.as_str(), n.clone())));
                 (j, o.world.take_arena_words())
             });
-            let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);
+            let a = self.arena.step(self.clock_ms, joined, &words, me);
             self.combat.feed.fight.hurt += a.struck;
             let heard = self.arena.heard(&a.cues, &self.audio.engine);
             self.audio.bus.post_all(heard);
             if let Some(h) = &mut self.hud {
-                a.lines.iter().for_each(|l| h.text.say(l));
+                a.lines.iter().chain(&a.notice).for_each(|l| h.text.say(l));
             }
             // arenaBouts.js relayWord `hp` -> myHealth: my shown health is the relay's share of my whole
             if let Some((h, _)) = a.my_health {
