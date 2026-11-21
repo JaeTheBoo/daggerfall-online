@@ -260,6 +260,11 @@ impl NetWorld {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
 
+    /// The sky's clock held `offset_ms` off the wall, as a relay's clock word sets it: a local run's own hour.
+    pub fn hold_clock(&mut self, offset_ms: f64) {
+        self.sky.heard_clock(offset_ms);
+    }
+
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
     /// kept on `tab`, and a bubble over somebody else.
     pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {

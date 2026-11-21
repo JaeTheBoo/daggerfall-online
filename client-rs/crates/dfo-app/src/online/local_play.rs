@@ -138,8 +138,30 @@ fn press_door(r: &mut Run, building: bool) -> bool {
     press_door_to(r, building, &|_| true)
 }
 
+/// The town's doors keep their hours (building_locks): before a press the run holds the shared clock at the day's
+/// noon, so a house's door opens whatever hour the run starts at. The local relay's clock is the wall's, and its next
+/// room's welcome sets the clock back.
+fn hold_noon(r: &mut Run) {
+    let law = dfo_travel::clock::SkyLaw::default();
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64() * 1000.0;
+    // the sky's law has its own stretches: step a real minute at a time to the next sky hour past ten
+    let off = (0..60 * 24 * 7)
+        .map(|m| f64::from(m) * 60_000.0)
+        .find(|off| (600.0..800.0).contains(&law.minutes_at(wall + off).rem_euclid(1440.0)))
+        .unwrap_or(0.0);
+    // a room's welcome can set the relay's clock back between frames: hold again until the doors read the hour
+    for _ in 0..120 {
+        r.online().world.hold_clock(off);
+        r.frame();
+        if (600..800).contains(&r.c.interior.world.minute) {
+            break;
+        }
+    }
+}
+
 /// As [`press_door`], at the nearest building door whose room `room` takes.
 fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -> bool {
+    hold_noon(r);
     let place = r.c.source.view().place.clone();
     let ways = r.c.interior.doors_here();
     let feet = r.feet();
