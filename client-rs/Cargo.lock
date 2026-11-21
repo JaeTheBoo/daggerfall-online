@@ -1112,6 +1112,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesj"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-powers",
+ "dfo-rulesc",
+ "dfo-rulesg",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-terrain",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-worldrules",
+ "indexmap",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulesk"
 version = "0.1.0"
 dependencies = [
