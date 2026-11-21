@@ -1790,6 +1790,19 @@ impl Client {
             Ok(v) => self.world.yard_views = v,
             Err(e) => eprintln!("yards: {e}"),
         }
+        // pkg-winrows-yards2: the yards' wagons on show and horses, on the same view list
+        let stock: Vec<_> = (self.yards.yards.iter())
+            .filter_map(|y| {
+                let at = y.at?;
+                Some(crate::world::yard_draw::YardStock { kind: &y.site.kind, at, yaw: y.site.yaw, horses: &y.horses })
+            })
+            .collect();
+        let eye = self.cam.eye.map(f64::from);
+        match self.world.yard_draws.stock(gpu, &mut self.renderer, &stock, eye) {
+            Ok(v) => self.world.yard_views.extend(v),
+            Err(e) => eprintln!("yards: {e}"),
+        }
+        // pkg-winrows-yards2 end
         // hosts3-deck
         if let Some(b) = self.world.boats.as_mut() {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
