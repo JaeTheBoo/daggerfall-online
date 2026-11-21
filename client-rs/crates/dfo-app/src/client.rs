@@ -1549,6 +1549,9 @@ impl Client {
             self.screens.settings_changed = true;
         }
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
+        // pkg-dungeon: the telegraph contrast, the player's own (systems/features.js telegraphContrast, off at first)
+        self.world.telegraph_contrast = store.get("pref:telegraphContrast", "false").eq_ignore_ascii_case("true");
+        // pkg-dungeon end
         self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
@@ -1967,6 +1970,15 @@ impl Client {
                     self.source.view().climate.map(i32::from).or_else(|| g.pixel_land(pixel).ok().map(|l| l.0));
                 climate.map(|c| crate::hosts::scenes3::online_feed::wind_day(c, pixel, wall_ms))
             });
+            // pkg-dungeon: each blow laid on the place's ground (puppetBlows.js applyBlowRecord's fitBlowToGround)
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                let c = o.collider();
+                let down = |p: [f64; 3], max: f64| Some(c.raycast(p, [0.0, -1.0, 0.0], max, false));
+                for b in &mut self.world.scene.blows {
+                    dfo_actors::ai::foe_blows::fit_blow_to_ground(&mut b.blow, &down);
+                }
+            }
+            // pkg-dungeon end
         }
         // pkg-worldhosts: the dragon row (src/scenes/dragonHost.js frame) off the sections' book, sited on the Bay scan
         let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());

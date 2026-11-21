@@ -85,6 +85,8 @@ dfo-quest = { path = "../dfo-quest" }
 # the combat list's hosts (src/hosts/combat): the staff laws, the fight's feel and casts, the season, the seats
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
+dfo-rulesn = { path = "../dfo-rulesn" }
+dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }

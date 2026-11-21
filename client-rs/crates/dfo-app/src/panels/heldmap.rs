@@ -7,7 +7,7 @@ use dfo_intent::Player;
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
 use dfo_ui::{Quads, TexId};
-use dfo_ui_world::automapsheet::{draw_labels, draw_strip_words, AutomapSheet};
+use dfo_ui_world::automapsheet::{draw_labels, draw_strip_words, AutomapSheet, SheetAct};
 use dfo_ui_world::canvas::Canvas;
 use dfo_ui_world::heldmap::{
     extend_cuffs, key_thumb_pixels, FindEntry, HeldMap, HeldMapState, HeldPick, HeldRequest, TravelOpts, CUFF_BAND,
@@ -183,6 +183,12 @@ impl Panel for Held {
         let Some(win) = self.win.as_mut() else { return Out::None };
         let r = match ev {
             PEv::Key { code, ch, own } => {
+                // the dungeon sheet's own keys first (floors, Home, the orbit's Q/E/R/F/P), as automapSheet.js key
+                if let (Some(sheet), Some(feed)) = (self.amap.as_mut(), c.feed.automap.as_ref()) {
+                    if !matches!(sheet.key(&feed.world, code), SheetAct::None) {
+                        return Out::None;
+                    }
+                }
                 let r = win.key(code, own, s);
                 if let (None, Some(ch), true) = (&r, ch, win.find_focus) {
                     win.text(ch, s);
@@ -213,6 +219,9 @@ impl Panel for Held {
     fn frame(&mut self, dt: f64, c: &PCtx) -> Out {
         let plain = self.plain;
         let s = state(self.id, c.feed, &plain);
+        if let Some(sheet) = self.amap.as_mut() {
+            sheet.tick(dt);
+        }
         let r = self.win.as_mut().and_then(|w| w.tick(dt, s));
         held_out(self.id, r)
     }
@@ -285,7 +294,12 @@ impl Panel for Held {
             _ if c.feed.automap.is_some() => {
                 let feed = c.feed.automap.as_ref().expect("checked above");
                 let feet = feed.world.player.map(|(f, _)| f[1]);
-                let sheet = self.amap.get_or_insert_with(|| AutomapSheet::new(feed.rows.clone(), feet));
+                let sheet = self.amap.get_or_insert_with(|| {
+                    // mapSkin.js dungeonMap3dOn: the solid map is on unless the player turned it off
+                    let mut s = AutomapSheet::new(feed.rows.clone(), feet);
+                    s.set_solid(true);
+                    s
+                });
                 let limits = Limits {
                     map_w: sheet.size().0,
                     map_h: sheet.size().1,

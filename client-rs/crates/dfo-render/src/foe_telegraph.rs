@@ -5,7 +5,7 @@
 //! feint fading dashed and a broken wind-up going out in shards. Premultiplied over the frame (ONE,
 //! ONE_MINUS_SRC_ALPHA), depth-tested, never depth-written, pulled toward the eye (polygonOffset(-2, -4)), no culling,
 //! fogged as the frame's. Dungeon marks only: the gate's court has its own pass (gate_telegraph).
-// shortcut: no technique marks (combat/techniques.js techniqueMarks); add them with the player's own techniques.
+// The player's own technique marks (combat/techniques.js techniqueMarks) draw here too, each at its own size (`own`).
 
 use crate::renderer::{buffer, shader, uniform_group, uniform_layout, DEPTH_FORMAT};
 
@@ -196,6 +196,28 @@ pub struct FoeMark {
     pub color: [f32; 3],
     pub iron: bool,
     pub near_floor: f32,
+    /// A technique mark's own numbers in place of its kind's (techniqueUniform's `uP` x and y, techniqueQuadHalf).
+    pub own: Option<OwnSize>,
+}
+
+/// A technique mark's own size: the lane's length and half-width (lunge, charge), the aimed line's length and
+/// half-width, or a disc's radius and its point along the yaw.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OwnSize {
+    pub p: [f32; 2],
+    pub half: f32,
+}
+
+impl OwnSize {
+    /// techniqueUniform and techniqueQuadHalf for `kind`: `len`/`half_w` a lane's, `ahead` an aimed line's length or a
+    /// disc's point, `r` a disc's radius.
+    pub fn of(kind: BlowKind, len: f32, half_w: f32, ahead: f32, r: f32) -> OwnSize {
+        match kind {
+            BlowKind::Lunge | BlowKind::Charge => OwnSize { p: [len, half_w], half: len + half_w + 0.6 },
+            BlowKind::Aimed => OwnSize { p: [ahead, half_w], half: ahead + half_w + 0.6 },
+            _ => OwnSize { p: [r, ahead], half: ahead + r + 0.6 },
+        }
+    }
 }
 
 /// The uniform block's floats (seven vec4s).
@@ -205,14 +227,19 @@ const QUAD: [f32; 12] = [-1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 
 /// A mark's uniform block, `contrast` the player's telegraph contrast, `lift` telegraph_lift's.
 pub fn mark_block(m: &FoeMark, contrast: bool, lift: f32) -> [f32; BLOCK] {
     let now = if m.flash > 0.0 { 0.0 } else { now_share(m.windup, m.t) };
-    let p = m.kind.params(m.ahead.unwrap_or(0.0));
+    let mut p = m.kind.params(m.ahead.unwrap_or(0.0));
+    let mut half = m.kind.quad_half(m.ahead);
+    if let Some(own) = m.own {
+        p = [own.p[0], own.p[1], 0.0, 0.0];
+        half = own.half;
+    }
     let o = m.origin;
     [
         o[0],
         o[1],
         o[2],
         m.yaw,
-        m.kind.quad_half(m.ahead),
+        half,
         lift,
         m.slope[0],
         m.slope[1],
@@ -522,10 +549,14 @@ mod tests {
             color: BLOW_COLOR,
             iron: true,
             near_floor: TELL_NEAR_FLOOR,
+            own: None,
         };
         let b = mark_block(&m, true, telegraph_lift(0.0));
         assert_eq!((b[4], b[5], b[8], b[9], b[12], b[15]), (3.6, 0.06, 2.0, 1.0, 2.0, 0.0), "a flash has no now");
         assert_eq!((b[16], b[17], b[20]), (0.6, 1.0, 1.0));
+        let own = OwnSize::of(BlowKind::Leap, 0.0, 0.0, 0.0, 4.0);
+        let b = mark_block(&FoeMark { kind: BlowKind::Leap, own: Some(own), ..m }, false, 0.06);
+        assert_eq!((b[4], b[8], b[9], b[12]), (4.6, 4.0, 0.0, 2.0), "a Volley's disc at its own radius");
     }
 
     #[test]
