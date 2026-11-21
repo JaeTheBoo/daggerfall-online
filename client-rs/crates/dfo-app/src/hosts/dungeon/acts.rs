@@ -15,9 +15,8 @@ use dfo_scene::rdb::{Action, Placed};
 
 use crate::panels::automap::Reveal;
 
-/// The graph's buckets are the motor's, which this host does not hold: the reveal reads states only.
-// shortcut: a mover's collider bucket is not moved with its model; hand the graph the motor's collider once a host
-// steps the graph (its movers, doors and chains).
+/// The graph's buckets while it is laid: the scene's own meshes stand in the collider as `m{i}` until [`Acts::hand`]
+/// gives each key its own bucket.
 struct NoBuckets;
 
 impl Buckets for NoBuckets {
@@ -30,6 +29,8 @@ impl Buckets for NoBuckets {
 pub struct Acts {
     pub graph: ActionGraph,
     meshes: BTreeMap<String, usize>,
+    /// The motor's collider holds each key's own bucket (pkg-worldhosts-passes).
+    pub handed: bool,
 }
 
 /// rdbLayout.js buildAction's record as the graph reads it.
@@ -98,8 +99,44 @@ impl Acts {
                 meshes.insert(key, i);
             }
         }
-        Acts { graph, meshes }
+        Acts { graph, meshes, handed: false }
     }
+
+    // pkg-worldhosts-passes
+    /// The motor's collider takes the graph's movers: each key's scene mesh (`m{i}`, collider_of) is stood again
+    /// under its key at its object's matrix, so the graph's `restand` moves the bucket the body walks.
+    pub fn hand(&mut self, c: &mut dfo_motor::collider::Collider) {
+        for o in &self.graph.objects {
+            let (Some(&i), Some(mesh)) = (self.meshes.get(&o.key), o.mesh.as_ref()) else { continue };
+            c.remove_bucket(&format!("m{i}"));
+            Buckets::add_mesh(c, &o.key, mesh, &o.matrix);
+        }
+        self.handed = true;
+    }
+
+    /// One step of the graph's tweens on the motor's collider (dungeonContext.js `actions.update(dt)`).
+    // shortcut: no body rides a mover here (the motor is the source's); hand it in when the source lends it.
+    pub fn step(&mut self, c: &mut dfo_motor::collider::Collider, dt: f64) {
+        self.graph.update(c, dt, None);
+    }
+
+    /// An Activate along the view (player/activate.js): the first thing the ray meets within `reach`, when it is one of
+    /// the graph's movers or special doors, is activated. An action door is the world's (lock_meet.rs). Answers
+    /// whether the graph took it.
+    pub fn press(
+        &mut self,
+        c: &mut dfo_motor::collider::Collider,
+        eye: [f64; 3],
+        dir: [f64; 3],
+        reach: f64,
+        steal: bool,
+    ) -> bool {
+        let hit = c.raycast_hit(eye, dir, reach, false);
+        let Some(key) = hit.bucket.filter(|_| hit.dist.is_finite()).map(|b| c.key(b).to_owned()) else { return false };
+        let ours = self.graph.objects.iter().any(|o| o.key == key && !o.is_action_door());
+        ours && self.graph.activate(c, &key, steal, None)
+    }
+    // pkg-worldhosts-passes end
 
     /// The reveal follows the graph (automap `follow_graph`): its moved models and its shut doors by their meshes.
     pub fn reveal(&self, r: &mut Reveal) {
@@ -189,4 +226,41 @@ mod tests {
         let mut r = Reveal::default();
         a.reveal(&mut r);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn a_handed_mover_is_pressed_and_its_bucket_moves_with_it() {
+        let layout = RdbLayout {
+            placements: vec![placed(0.0)],
+            placement_info: vec![ObjectInfo {
+                position: 0,
+                action: Some(Action { trigger_flag: dfo_rulesq::action_graph::trigger::DIRECT, ..mover() }),
+            }],
+            ..RdbLayout::default()
+        };
+        let block = LaidBlock { name: "B".into(), block_index: 0, origin: [0.0, 0.0], starting: false, layout };
+        let laid = DungeonLayout { blocks: vec![block], texture_table: [0; 6], start_marker: None, enter_marker: None };
+        // a wall facing -z at z = 2, 2 m square
+        let wall = MeshData {
+            positions: vec![-1.0, 0.0, 2.0, 1.0, 0.0, 2.0, 1.0, 2.0, 2.0, -1.0, 2.0, 2.0],
+            normals: vec![],
+            uvs: vec![],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            draws: vec![],
+            model: dfo_render::IDENTITY,
+        };
+        let scene = SceneData { meshes: vec![wall], billboards: vec![] };
+        let mut a = Acts::of(&laid, &scene);
+        let mut c = crate::hosts::dungeon::collider_of(&scene);
+        a.hand(&mut c);
+        assert!(c.bucket_of("m0").is_none() && c.bucket_of("act:0:0").is_some(), "the key holds the bucket");
+        let (eye, fwd) = ([0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
+        assert!(a.press(&mut c, eye, fwd, 3.0, false), "the mover is met and pressed");
+        for _ in 0..200 {
+            a.step(&mut c, 0.05);
+        }
+        assert_ne!(a.graph.get("act:0:0").unwrap().state, St::Start, "it moved");
+        assert!(c.raycast(eye, fwd, 3.0, false) > 3.0, "its bucket rose out of the way");
+    }
+    // pkg-worldhosts-passes end
 }

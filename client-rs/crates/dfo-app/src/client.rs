@@ -2099,7 +2099,8 @@ impl Client {
         let _sets3 = self.scenes3.trees.step(&trees3);
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
-        // pkg-panels-open
+        self.acts_step(dt, &frame_intents); // pkg-worldhosts-passes
+                                            // pkg-panels-open
         self.open_doors_step(&frame_intents);
         // pkg-worldhosts: the interaction mode taken is said (ChangeInteractionMode's line)
         if std::mem::take(&mut self.input.mode_changed) {
@@ -2927,6 +2928,25 @@ impl Client {
     // pkg-worldhosts end
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
+    // pkg-worldhosts-passes
+    /// The dungeon's action graph on the motor's collider (dungeonContext.js `actions.update`, player/activate.js):
+    /// its movers handed their own buckets once, an Activate along the view pressed, its tweens stepped.
+    fn acts_step(&mut self, dt: f64, intents: &[dfo_intent::Intent]) {
+        let Some(acts) = self.dungeon.acts.as_mut() else { return };
+        let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() else { return };
+        let c = o.collider_mut();
+        if !acts.handed {
+            acts.hand(c);
+        }
+        if intents.contains(&dfo_intent::Intent::Activate) {
+            let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+            let reach = crate::hosts::windows::lock_meet::REACH_M;
+            acts.press(c, eye, fwd, reach, self.input.mode == crate::input::Mode::Steal);
+        }
+        acts.step(c, dt);
+    }
+    // pkg-worldhosts-passes end
+
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
         // pworld: online, a used item that is the save's Portal Book (world.js openPortal)
         let books: Vec<_> = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
