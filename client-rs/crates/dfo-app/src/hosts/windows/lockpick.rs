@@ -21,6 +21,29 @@ pub const UNPORTED: &[(&str, &str)] = &[
     ("lockpick", "src/world/actionSystem.js:lockpicked (the graph's door swung: the world's)"),
 ];
 
+// pkg-winrows-smallports
+/// src/ui/lockpickWindow.js LOCK_WORDS for a machine answer (lockpickAct.js's keys), `left` the picks after a snap.
+pub fn lock_word(answer: &str, left: i64) -> Option<String> {
+    answer_of(answer).map(|a| dfo_ui_desk::lockpick::answer_words(a, left).0)
+}
+
+/// The machine's answer word as the window takes it.
+fn answer_of(answer: &str) -> Option<dfo_ui_desk::lockpick::Answer> {
+    use dfo_ui_desk::lockpick::Answer as A;
+    Some(match answer {
+        "lift" => A::Lift,
+        "springy" => A::Springy,
+        "set" => A::Set,
+        "false-set" => A::FalseSet,
+        "already" => A::Already,
+        "slip" => A::Slip,
+        "break" => A::Break,
+        "open" => A::Open,
+        "none" => A::None,
+        _ => return None,
+    })
+}
+
 #[derive(Default)]
 pub struct LockpickDoor {
     pub host: LockpickHost,
@@ -52,7 +75,7 @@ impl LockpickDoor {
             match e {
                 HostEvent::Say(s) | HostEvent::Line(s) => out.says.push(s),
                 HostEvent::Overlay { what, seed, difficulty, .. } => {
-                    let d = LockDoor { what, difficulty, seed, gentle, view: self.view() };
+                    let d = LockDoor { what, difficulty, seed, gentle, view: self.view(), answer: None };
                     self.door = Some(d.clone());
                     self.die = u64::from(seed) | 1;
                     out.lock = Some(Box::new(d));
@@ -158,9 +181,18 @@ impl LockpickDoor {
                 _ => None,
             }
         };
+        // the window hears the answer (its words and moment), and tells a break or an open back as its `Break`/`Open`
+        if let (Some(d), Some(a)) = (self.door.as_mut(), answer.and_then(answer_of)) {
+            d.answer = Some((d.answer.map_or(1, |(n, _)| n + 1), a));
+        }
         let mut out = WinOut { lock: self.fed(), ..Default::default() };
-        if let Some(a @ ("break" | "open")) = answer {
-            out.intents.push(ask(SCREEN, a, &[&self.key()]));
+        // pkg-winrows-smallports: src/ui/lockpickWindow.js LOCK_WORDS[answer] (dfo-ui-desk answer_words), said; a snap
+        // counts the picks the door holds less the one gone.
+        if let Some(line) = answer.and_then(|a| {
+            let left = self.door.as_ref().map_or(0, |d| d.view.picks - 1).max(0);
+            lock_word(a, left)
+        }) {
+            out.says.push(line);
         }
         out
     }
@@ -178,16 +210,13 @@ impl LockpickDoor {
         WinOut { lock: self.fed(), ..Default::default() }
     }
 
-    // shortcut: a lock met is the activate path's and the window's break or open is no LockRequest yet; call these there.
     /// `begin`: a lock met, at the character's live Lockpicking and Agility; `gentle` the player's gentle-acts rule.
-    #[allow(dead_code)]
     pub fn begin(&mut self, p: &Picker, a: LockAsk, gentle: bool) -> WinOut {
         let ev = self.host.begin(&English, p, a);
         self.out_of(ev, gentle)
     }
 
     /// The window's answer (`break` or `open`), sent to the world with the lock's key.
-    #[allow(dead_code)]
     pub fn answer(&mut self, items: &mut Vec<Item>, a: &str) -> WinOut {
         let key = self.key();
         self.host.answer(items, a);
@@ -223,5 +252,18 @@ mod tests {
         assert_eq!(out.lock.map(|l| l.seed), Some(dfo_trades::lockpick::lock_seed("k")));
         assert_eq!(d.answer(&mut items, "open").intents, vec![ask(SCREEN, "open", &["k"])]);
         assert_eq!(d.close(true, true).intents, vec![ask(SCREEN, "opened", &["k", "frontDoor"])]);
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_answers_carry_the_js_words() {
+        assert_eq!(lock_word("set", 0).as_deref(), Some("Click. The pin sets."));
+        assert_eq!(lock_word("break", 2).as_deref(), Some("Your lockpick snaps! 2 left."));
+        assert_eq!(lock_word("break", 0).as_deref(), Some("Your last lockpick snaps!"));
+        assert_eq!(
+            lock_word("false-set", 0).as_deref(),
+            Some("A false set. That pin is a spool, cut narrow so it catches early. Lift it and set it again.")
+        );
+        assert_eq!(lock_word("bogus", 0), None);
     }
 }

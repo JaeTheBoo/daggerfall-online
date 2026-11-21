@@ -7,8 +7,8 @@
 //! Each window family has its own file: `social` (dfo-ui-social), `systems` (dfo-ui-systems), `world`
 //! (dfo-ui-world), `enh` (dfo-ui-enhanced, the hotbar and the Spire's HUD), `panes` (dfo-ui-panes' and dfo-ui-cards'
 //! new panes), `screens` (the classic screens and the windows at a door), `verbs` (the classic screens' journal,
-//! spellbook and pack) and `hosts` (the app's scene hosts' requests). `args` holds the helpers every family reads
-//! its arguments with.
+//! spellbook and pack), `hosts` (the app's scene hosts' requests) and `win_screens` (dfo-app's window hosts' own
+//! screens). `args` holds the helpers every family reads its arguments with.
 
 pub mod args;
 pub mod enh;
@@ -22,7 +22,11 @@ pub mod screens;
 pub mod social;
 pub mod systems;
 pub mod verbs;
+pub mod win_screens;
 pub mod world;
+// pkg-winrows-reach
+pub mod win_hosts;
+// pkg-winrows-reach end
 
 pub use crate::account_routes::Ask;
 use dfo_intent::UiAsk;
@@ -83,5 +87,9 @@ pub fn route(ask: &UiAsk, books: &mut UiBooks) -> UiRoute {
         .or_else(|| screens::route(&ask.screen, &ask.verb, &a))
         .or_else(|| verbs::route(&ask.screen, &ask.verb, &a, &books.verbs))
         .or_else(|| hosts::route(&ask.screen, &ask.verb, &a, &books.hosts))
+        .or_else(|| win_screens::route(&ask.screen, &ask.verb, &a))
+        // pkg-winrows-reach
+        .or_else(|| win_hosts::route(&ask.screen, &ask.verb, &a, books.social.character.as_deref()))
+        // pkg-winrows-reach end
         .unwrap_or(UiRoute::Refused)
 }

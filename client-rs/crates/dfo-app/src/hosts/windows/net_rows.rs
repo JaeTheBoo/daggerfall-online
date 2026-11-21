@@ -5,7 +5,7 @@
 //! `town_here`, `town_name` (the town stood in), `econ_town` (the trait's, off `town_here`). Every other method stays the
 //! trait's default: dfo-net hears no wire word for it yet (see the package report's gaps).
 
-use super::feed::{Answer, HostWord, Mate, Near, RoomSession, TownHere, WindowRows};
+use super::feed::{Answer, HostWord, Mate, Near, RollWord, RoomSession, TownHere, WindowRows};
 use dfo_net::intent::NetWorld;
 use serde_json::Value;
 
@@ -20,6 +20,11 @@ pub struct NetRows {
     pub words: Vec<HostWord>,
     pub town: Option<TownHere>,
     pub answers: Vec<Answer>,
+    // pkg-winrows-netrows3: the Roll's words (npcRollTracker.js) and the active book's memberships
+    pub roll: Vec<RollWord>,
+    pub memberships: Vec<i64>,
+    // pkg-winrows-plumb: the picked character's save entity (the online driver's `entity`), None before a pick
+    pub entity: Option<Value>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -73,7 +78,32 @@ impl NetRows {
             terminal: s.terminal,
             superseded: s.superseded,
         });
-        Self { session, party, near, stands, yeets: world.win.take_park_yeets(), words, town: None, answers }
+        // src/scenes/rollNoticeHost.js: the tracker's words, taken (a stop is said by the console alone here)
+        use dfo_net::roll_tracker::RollEvent;
+        let roll = std::mem::take(&mut world.roll_events)
+            .into_iter()
+            .filter_map(|e| match e {
+                RollEvent::Standing { changes, first } => Some(RollWord::Standing { changes, first }),
+                RollEvent::Ceiling(l) => Some(RollWord::Ceiling(l)),
+                RollEvent::Full(l) => Some(RollWord::Full(l)),
+                RollEvent::Capped(l) => Some(RollWord::Capped(l)),
+                RollEvent::Stopped(_) => None,
+            })
+            .collect();
+        let memberships = world.roll.memberships.clone();
+        Self {
+            session,
+            party,
+            near,
+            stands,
+            yeets: world.win.take_park_yeets(),
+            words,
+            town: None,
+            answers,
+            roll,
+            memberships,
+            entity: None,
+        }
     }
 }
 
@@ -119,7 +149,45 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-plumb
+impl NetRows {
+    /// The frame's rows with the picked character's save entity (src/scenes/world.js `playerEntity`).
+    pub fn with_entity(mut self, entity: Option<Value>) -> Self {
+        self.entity = entity;
+        self
+    }
+}
+
 impl WindowRows for NetRows {
+    // pkg-winrows-plumb
+    /// src/scenes/legacyHost.js `deps.entity`: the save entity's fields the host reads.
+    fn legacy_entity(&self) -> Option<Value> {
+        let e = self.entity.as_ref()?;
+        let mut o = serde_json::Map::new();
+        for k in ["chargenDone", "characterId", "items", "legacyChoice", "legacyBlessings"] {
+            if let Some(v) = e.get(k) {
+                o.insert(k.into(), v.clone());
+            }
+        }
+        Some(Value::Object(o))
+    }
+    /// src/scenes/world.js `legacyCarried`: the pack's, the wagon's and the bag's items.
+    // shortcut: the save as it was entered (driver.entity); carry the server's later item changes when the entity follows them.
+    fn legacy_carried(&self) -> Vec<Value> {
+        let Some(e) = self.entity.as_ref() else { return Vec::new() };
+        ["items", "wagonItems", "bagItems"]
+            .iter()
+            .filter_map(|k| e.get(*k).and_then(Value::as_array))
+            .flatten()
+            .cloned()
+            .collect()
+    }
+    fn roll_words(&self) -> Vec<RollWord> {
+        self.roll.clone()
+    }
+    fn roll_memberships(&self) -> Vec<i64> {
+        self.memberships.clone()
+    }
     fn answers(&self) -> Vec<Answer> {
         self.answers.clone()
     }
@@ -207,5 +275,17 @@ mod tests {
         assert_eq!(r.town_name(8.0), None);
         assert_eq!(r.econ_town(), Some((9.0, 0.0, 3, 4)));
         assert!(town_at(None, None).is_none());
+    }
+
+    #[test]
+    fn entity_rows_are_read() {
+        let mut w = NetWorld::new();
+        let e = json!({ "chargenDone": true, "items": [{ "a": 1 }], "bagItems": [{ "b": 2 }], "gold": 5 });
+        let r = NetRows::of(&mut w, None, false, None).with_entity(Some(e));
+        assert_eq!(r.legacy_carried().len(), 2);
+        let le = r.legacy_entity().unwrap();
+        assert_eq!(le["chargenDone"], json!(true));
+        assert!(le.get("gold").is_none());
+        assert!(NetRows::of(&mut w, None, false, None).legacy_carried().is_empty());
     }
 }

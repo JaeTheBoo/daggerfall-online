@@ -122,6 +122,13 @@ pub struct NetWorld {
     /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
     /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
     host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
+    // pkg-winrows-netrows3: the Roll's tracker (npcRollTracker.js), its lease and its words for the windows
+    pub roll: crate::roll_tracker::RollTracker,
+    pub roll_lease: Option<String>,
+    pub roll_events: Vec<crate::roll_tracker::RollEvent>,
+    /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
+    pub roll_values: Option<crate::roll_tracker::Reps>,
+    pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
 }
 
 /// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
@@ -377,14 +384,35 @@ impl NetWorld {
         if self.signed_in {
             asks.extend(self.seats.take_asks(self.wall, self.prof.character.as_deref()));
         }
-        asks.extend(self.trade.take_asks()); // pkg-panels-trade
-        asks.append(&mut self.acct.take_asks()); // pkg-panels-acct
+        // pkg-panels-trade, then pkg-panels-acct
+        asks.extend(self.trade.take_asks());
+        asks.append(&mut self.acct.take_asks());
+        // pkg-winrows-netrows3: the Roll's poll (npcRollTracker.js tick), at most one out
+        let character = self.books.social.character.clone();
+        if let Some(a) = self.roll.tick(
+            self.wall,
+            character.as_deref(),
+            self.roll_lease.as_deref(),
+            self.roll_values.as_ref(),
+            self.roll_members.as_deref(),
+        ) {
+            asks.push(a);
+        }
         asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        // pkg-winrows-netrows3: the Roll's answer adopted, its values written back
+        if matches!(ask.route, "rollRead" | "rollClaim") {
+            let (w, ev) = self.roll.heard(answer, self.roll_lease.as_deref(), self.roll_values.as_ref(), self.wall);
+            if let Some(w) = w {
+                self.roll_values.get_or_insert_with(Default::default).extend(w);
+            }
+            self.roll_events.extend(ev);
+            return true;
+        }
         // pkg-winrows-netrows2: a window's press answered goes back to its window
         let pressed = self.answers.heard(&ask.path, answer);
         if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
