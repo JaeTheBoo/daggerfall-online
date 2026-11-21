@@ -111,6 +111,8 @@ pub struct Driver {
     /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
     /// room stood in, whether the seat serves the open world.
     pub served: Vec<(&'static str, Value)>,
+    /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
+    pub said: Vec<String>,
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
@@ -129,6 +131,11 @@ fn fresh(n: usize) -> String {
     }
     out.truncate(n);
     out
+}
+
+/// MAPS.BSA, CLIMATE.PAK and POLITIC.PAK from ARENA2, for an underground save's landing; None without ARENA2.
+fn maps_bytes() -> Option<[Vec<u8>; 3]> {
+    crate::places::maps_bytes(&dfo_assets::arena2_path()?).ok()
 }
 
 fn wall_ms() -> f64 {
@@ -178,6 +185,7 @@ impl Driver {
             room: None,
             front,
             served: Vec::new(),
+            said: Vec::new(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -293,14 +301,17 @@ impl Driver {
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
             },
-            Done::Fetched(v) => match Self::refusal(&v).or_else(|| {
+            Done::Fetched(v) => {
+                let maps = maps_bytes();
+                let maps = maps.as_ref().and_then(|[m, c, p]| dfo_assets::maps::MapsFile::new(m, c, p).ok());
                 // shortcut: a gzip-packed save (the join's `gzip`) does not read as JSON here; upgrade with a gunzip
                 // when the service packs saves for this client.
-                SavePlace::of(&v["data"]).is_none().then(|| account_refusal_text("no-data").to_string())
-            }) {
-                Some(why) => self.back_to_pick(&why),
-                None => self.enter(&v["data"], world, now),
-            },
+                match (Self::refusal(&v), SavePlace::of(&v["data"], maps.as_ref())) {
+                    (Some(why), _) => self.back_to_pick(&why),
+                    (None, None) => self.back_to_pick(account_refusal_text("no-data")),
+                    (None, Some(place)) => self.enter(place, world, now),
+                }
+            }
             Done::Minted { gs: false, sock, tok, why, .. } => {
                 if let Some(r) = self.relay.as_mut() {
                     r.on_minted(sock, tok, why, now);
@@ -330,11 +341,11 @@ impl Driver {
     }
 
     /// The save read: the place it names, then the relay room of that place joined (`online.join`).
-    fn enter(&mut self, save: &Value, world: &mut NetWorld, now: f64) {
-        let Some(place) = SavePlace::of(save) else { return };
+    fn enter(&mut self, place: SavePlace, world: &mut NetWorld, now: f64) {
         let row = self.picked.clone();
         let summary = row.as_ref().map_or(Value::Null, |r| r.summary.clone());
-        world.set_world_place(place.px, place.py, None, None);
+        world.set_world_place(place.px, place.py, place.inside.map(|i| i.0), None);
+        self.said.extend(place.woke.map(str::to_string));
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile

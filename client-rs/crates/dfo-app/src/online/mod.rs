@@ -70,6 +70,8 @@ pub struct OnlineWorld {
     motor: Option<PlayerMotor>,
     collider: Collider,
     origin: Option<(i32, i32)>,
+    /// The place is a dungeon (its own frame), not the open world.
+    inside: bool,
     born: Instant,
     /// The stream's online calls (world/stream/online.rs) and their HTTP client.
     stream: crate::world::stream::online::StreamOnline,
@@ -102,6 +104,7 @@ impl OnlineWorld {
             motor: None,
             collider: Collider::new(),
             origin: None,
+            inside: false,
             born: Instant::now(),
             stream: Default::default(),
             http: reqwest::Client::new(),
@@ -122,8 +125,8 @@ impl OnlineWorld {
         let (Some(motor), Some(origin)) = (self.motor.as_mut(), self.origin) else { return };
         let m = self.world.motor_input();
         let (yaw, pitch) = self.world.look();
-        // the open world's frame: the seat reads the body in the world's metres (gsShadowHost roomFrame's exterior arm)
-        let frame = RoomFrame { at: None, turn: None };
+        // gsShadowHost roomFrame: a dungeon is judged in its own frame, at zero; the open world in the world's metres
+        let frame = RoomFrame { at: self.inside.then_some([0.0; 3]), turn: None };
         if let Some(fix) = self.driver.gs.as_mut().and_then(|g| g.before_update(Some(&frame))) {
             motor.place(fix);
         }
@@ -141,14 +144,15 @@ impl OnlineWorld {
         };
         motor.update(&self.collider, dt, &input, yaw, pitch);
         let feet = motor.pos.map(f64::from);
-        let native = scene_to_native(feet, origin);
+        // a dungeon's room hears the body in the dungeon's own frame; a cell room in the wire's native one
+        let native = if self.inside { feet } else { scene_to_native(feet, origin) };
         let report = MotorReport {
             pos: feet,
             jumped: motor.jumped,
             acc: motor.acc,
             water: None,
             unmodelled: false,
-            world: Some([native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
+            world: (!self.inside).then(|| [native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
         };
         if let (Some(g), Some(r)) = (self.driver.gs.as_mut(), self.driver.relay.as_ref()) {
             let ctx = PumpContext::from_relay(r, Some(frame), false, driver_wall_s());
@@ -224,7 +228,9 @@ impl WorldSource for OnlineWorld {
     }
 
     fn drain_events(&mut self) -> Vec<Event> {
-        self.world.drain_events()
+        let mut said: Vec<Event> = self.driver.said.drain(..).map(Event::Notice).collect();
+        said.extend(self.world.drain_events());
+        said
     }
 
     /// The place loaded: the body stood at its entry, on its floor, and the seat told it was placed.
@@ -236,6 +242,7 @@ impl WorldSource for OnlineWorld {
         self.collider = Collider::with_ground(Box::new(Flat(feet[1])));
         self.motor = Some(motor);
         self.origin = place.pixel();
+        self.inside = matches!(place, Place::Dungeon { .. });
         self.world.tick(0.0, &[Intent::Look { yaw: entry.yaw, pitch: entry.pitch }]);
         if let Some(g) = self.driver.gs.as_mut() {
             g.anchor();
