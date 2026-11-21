@@ -162,6 +162,9 @@ pub struct InteriorHosts {
     /// A tavern room's card tables, and a press on one this tick (worldModes.js sitAtCardTable).
     pub tables: Vec<tables::RoomTable>,
     table_pressed: Option<usize>,
+    /// A press on a shop's shelf this tick (worldModes.js openShelf): the shelf's place among the room's and the
+    /// building's type.
+    shop_shelf: Option<(usize, i64)>,
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
@@ -375,6 +378,20 @@ impl InteriorHosts {
             }
             intents.remove(at);
             return intents;
+        }
+        // worldModes.js shelvesAct: a shop's shelf opens its wares to buy
+        let shop = self.building.as_ref().map(|b| b.building_type).filter(|t| dfo_sysa::building_locks::is_shop(*t));
+        if let (false, Some(bt)) = (is_bash, shop) {
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            let person = self.person_hit(eye, dir).map(|(_, t)| t);
+            if let Some((i, t)) = shelf.filter(|(_, t)| person.is_none_or(|p| *t < p)) {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.shop_shelf = Some((i, bt as i64)),
+                }
+                intents.remove(at);
+                return intents;
+            }
         }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
@@ -626,7 +643,13 @@ impl InteriorHosts {
         let npc = room.people[i].faction_id;
         let route = people::route_in(self.faction_file.as_ref()?, npc, room);
         Some((
-            people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
+            people::Met {
+                route,
+                greeting: people::greeting(&a),
+                npc_faction: npc,
+                building_type: room.building_type,
+                quality: self.building.as_ref().map_or(0.0, |b| b.quality),
+            },
             t,
         ))
     }
@@ -638,6 +661,16 @@ impl InteriorHosts {
     }
 
     /// The press on a person this tick took, once (for the source, which opens its window).
+    /// A press on a palace's Hall of Records shelf this tick, taken.
+    /// The room's building's quality (its record's), 0 outside one.
+    pub fn building_quality(&self) -> f64 {
+        self.building.as_ref().map_or(0.0, |b| b.quality)
+    }
+
+    pub fn take_shop_shelf(&mut self) -> Option<(usize, i64)> {
+        self.shop_shelf.take()
+    }
+
     /// A press on a palace's Hall of Records shelf this tick, taken.
     pub fn take_shelf(&mut self) -> bool {
         std::mem::take(&mut self.shelf_pressed)

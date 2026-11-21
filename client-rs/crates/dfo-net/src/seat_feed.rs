@@ -24,6 +24,8 @@ const SHUT: [&str; 3] = ["seats-closed", "no-session", "auth"];
 pub struct SeatFeed {
     /// Whether the seats are open to this account (None: not read).
     pub open: Option<bool>,
+    /// The seat week Season 0 began (`townSeatBook.zero`, the list's `data.zero`), None unsaid.
+    pub zero: Option<i64>,
     /// Each listed seat by key.
     seats: HashMap<String, Value>,
     list_at: Option<f64>,
@@ -79,6 +81,7 @@ impl SeatFeed {
                 self.list_at = (err != Some("no-session")).then_some(now);
                 if ok {
                     self.open = Some(true);
+                    self.zero = data.get("zero").and_then(Value::as_i64);
                     let rows = data.get("seats").and_then(Value::as_array).cloned().unwrap_or_default();
                     self.seats = rows.into_iter().filter_map(|s| Some((key_of(s.get("key")?), s))).collect();
                 } else if err.is_some_and(|e| SHUT.contains(&e)) {

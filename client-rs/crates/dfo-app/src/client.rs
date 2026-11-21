@@ -660,6 +660,14 @@ impl Client {
                 o.read_records();
             }
             // pkg-screens end
+            // a shop's shelf opens its wares to buy, the home's roll (stockLists.js)
+            let shop_shelf = self.interior.take_shop_shelf();
+            let quality = self.interior.building_quality();
+            if let (Some((i, bt)), Some(o)) =
+                (shop_shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.open_shelf(i, bt, quality);
+            }
             let met = self.interior.take_met();
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
@@ -1566,6 +1574,17 @@ impl Client {
         let covered = !free || self.panels.is_open();
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
+        // the Enhanced Controls pane's Confirm: the bindings saved and in force; else the pane reads the ones in force
+        match self.panels.bindings_out.take() {
+            Some(b) => {
+                b.save();
+                self.screens.bindings = b;
+            }
+            None if self.panels.bindings != self.screens.bindings => {
+                self.panels.bindings = self.screens.bindings.clone()
+            }
+            None => {}
+        }
         for (key, value) in self.panels.prefs.drain(..) {
             store.set(key, value);
             store.save();

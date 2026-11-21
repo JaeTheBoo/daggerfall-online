@@ -101,6 +101,8 @@ enum Done {
     Prof(u64, Value),
     /// A harvest's answer: the gathering host's request, the id it was sent under, the reply.
     Harvest(Box<(Value, String, Value)>),
+    /// A post claim's answer (`/v1/post/claim`), asked under lend `n` at record `seq`.
+    Claimed(i64, i64, Value),
     /// The guild logo's file (its id, its bytes), or an empty file where it could not be read.
     Logo(String, Vec<u8>),
 }
@@ -191,6 +193,13 @@ pub struct Driver {
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
+    /// serverPost.js claim: the piece asked for under the home's lend, by the lend's number.
+    claim: Option<(i64, String)>,
+    /// A shop's shelf: its roll asked of the home (its `q`, list name, the room's quality), the shelf open, and the
+    /// purchases told to the home and not yet answered.
+    shelf_roll: Option<(i64, String, f64)>,
+    shelf: Option<super::shelf::Shelf>,
+    shelf_told: Vec<(i64, super::shelf::Told)>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     /// The screen acts sent to the home, in order (what a run reads back).
@@ -389,6 +398,10 @@ impl Driver {
             home: None,
             home_tok: None,
             level_asked: None,
+            claim: None,
+            shelf_roll: None,
+            shelf: None,
+            shelf_told: Vec::new(),
             acts_asked: Vec::new(),
             acts_sent: Vec::new(),
             act_asked: None,
@@ -633,6 +646,7 @@ impl Driver {
                 }
             }
             Done::Issued(who) => world.adopt_issued(&who),
+            Done::Claimed(n, seq, v) => self.claimed(n, seq, v, world),
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }
@@ -945,6 +959,8 @@ impl Driver {
                     world.set_door(None);
                     continue;
                 }
+                Intent::Ui(ask) if self.post_claim(ask, world) => continue,
+                Intent::Ui(ask) if self.inventory_step(ask, world) => continue,
                 Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
                     let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
                     self.realm_act(world, &ask.verb, a, now);
@@ -1194,6 +1210,30 @@ impl Driver {
                         self.home_copy().map(|c| c.forget());
                     }
                 }
+                HomeEvent::Gained { q, kind, frame } => self.shelf_gained(q, kind, frame, world),
+                HomeEvent::Lent { n, lease, seq } => {
+                    let Some((_, id)) = self.claim.as_ref().filter(|c| c.0 == n) else { continue };
+                    let character = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                    let realm = json!({ "id": character, "lease": lease, "seq": seq });
+                    let opts = json!({ "id": id, "character": character, "realm": realm });
+                    match dfo_net::account_routes::post_claim_call(&opts) {
+                        Ok(a) => {
+                            let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                            self.rt.spawn(async move {
+                                let v = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
+                                let _ = tx.send(Done::Claimed(n, seq, v));
+                            });
+                        }
+                        Err(_) => self.claimed(n, seq, json!({ "ok": false, "error": "server" }), world),
+                    }
+                }
+                HomeEvent::LendRefused { n, why } => {
+                    if self.claim.as_ref().is_some_and(|c| c.0 == n) {
+                        self.claim = None;
+                        self.said.push(format!("The item could not be claimed ({why})."));
+                    }
+                }
+                HomeEvent::LendBack { .. } => {}
                 // keepNow: a checkpoint the home did not keep waits on the device, marked missed
                 HomeEvent::Missed { .. } => {
                     if let (Some(c), Some(h)) = (self.home_copy(), self.home.as_ref()) {
@@ -1205,6 +1245,7 @@ impl Driver {
                 HomeEvent::Did { .. } | HomeEvent::Back { .. } => {}
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
+                    self.claim = None;
                     if self.place.is_none() {
                         self.back_to_pick(account_refusal_text(&why));
                     }
@@ -1249,6 +1290,11 @@ impl Driver {
                 // shortcut: the hall's quality (0) and band (1) until the guild's host hands them
                 ("spellBuy", json!({ "s": r.index, "q": 0, "f": 1 }))
             }
+            // charsheet.js _masterSkillsPrompt's Yes: `_act(e, 'master', { id })`
+            ("sheet", "master") => match n(0) {
+                Some(id) => ("master", json!({ "id": id as i64 })),
+                None => return false,
+            },
             // spellbookWindow.js renameButton: `{ x, m }`
             ("spellbook", "rename") => match (n(0), ask.args.get(1)) {
                 (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
@@ -1291,8 +1337,15 @@ impl Driver {
                     save[k.as_str()] = v.clone();
                 }
                 self.book = book_of(save, &std_spells());
+                let me = self.me();
                 if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
                     p.spells = self.book.iter().map(book_spell).collect();
+                    // a mastery moved the skills: the sheet's rows and its Master Skills row read again
+                    if let (Some(me), Some(save)) = (me, self.entity.as_ref()) {
+                        let fresh = super::sheet::player_of(save, &me, String::new(), String::new(), false, 0);
+                        (p.skills, p.master_rows, p.master_picks) =
+                            (fresh.skills, fresh.master_rows, fresh.master_picks);
+                    }
                     world.set_player(Some(p));
                 }
             }
@@ -1497,6 +1550,205 @@ impl Driver {
             None => self.said.push("This book cannot be read.".into()),
         }
         true
+    }
+
+    /// worldModes.js openShelf online (stockLists.js): shelf `i` of a shop of type `bt` asked of the home, its
+    /// window opened when the list comes. `quality` the room's own, used when the server names no terms.
+    pub fn open_shelf(&mut self, i: usize, bt: i64, quality: f64, now: f64) {
+        let g = self.entity.as_ref().map(|s| {
+            if s["gender"] == json!("female") || s["gender"] == json!(1) {
+                "female"
+            } else {
+                "male"
+            }
+        });
+        let s = json!([{ "k": "shelf", "i": i, "bt": bt }]);
+        match self.home.as_mut().and_then(|h| h.roll(s, g, now)) {
+            Some((q, frame)) => {
+                self.shelf_roll = Some((q, format!("shelf:{i}"), quality));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("The shelf cannot be read now.".into()),
+        }
+    }
+
+    /// The shop's shelf takes its window's presses while it is open; the rest go on.
+    pub fn shelf_take(&mut self, world: &mut NetWorld, intents: &[dfo_intent::Intent]) -> Vec<dfo_intent::Intent> {
+        use dfo_intent::{Intent, TradeAsk};
+        let Some(sh) = self.shelf.as_mut() else { return intents.to_vec() };
+        let skills = shelf_skills(world);
+        let mut rest = Vec::new();
+        for i in intents {
+            let (Intent::Trade(a), Some(mut p)) = (i, dfo_intent::WorldSource::player(world).cloned()) else {
+                rest.push(i.clone());
+                continue;
+            };
+            if matches!(a, TradeAsk::Close) {
+                sh.close(&mut p);
+                world.set_player(Some(p));
+                self.shelf = None;
+                return rest;
+            }
+            let Some(save) = self.entity.as_mut() else { break };
+            let (took, bought) = sh.press(a, &mut p, save, skills);
+            world.set_player(Some(p));
+            if !took {
+                rest.push(i.clone());
+            }
+            if let Some((told, arrivals)) = bought {
+                match self.home.as_mut().and_then(|h| h.pack(arrivals, self.clock)) {
+                    Some((q, frame)) => {
+                        self.shelf_told.push((q, told));
+                        self.relay_socks.send(HOME_SOCK, frame);
+                    }
+                    None => {
+                        self.said.push("The realm did not hear the purchase; it is told with the next save.".into())
+                    }
+                }
+            }
+        }
+        rest
+    }
+
+    /// A `q` answer of the home's: a shelf's roll (its window opens), or a purchase's arrivals settled.
+    fn shelf_gained(&mut self, q: i64, kind: &str, frame: Option<Value>, world: &mut NetWorld) {
+        match kind {
+            "rolled" => {
+                let Some((_, at, quality)) = self.shelf_roll.take().filter(|r| r.0 == q) else { return };
+                let Some(f) = frame else {
+                    self.said.push("The shelf cannot be read now.".into());
+                    return;
+                };
+                match super::shelf::Shelf::from_roll(at, &f, quality) {
+                    Ok(sh) => {
+                        let skills = shelf_skills(world);
+                        if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                            sh.show(&mut p, skills);
+                            world.set_player(Some(p));
+                        }
+                        self.shelf = Some(sh);
+                    }
+                    Err(why) => self.said.push(account_refusal_text(&why).to_string()),
+                }
+            }
+            "packed" => {
+                let Some(at) = self.shelf_told.iter().position(|(n, _)| *n == q) else { return };
+                let (_, told) = self.shelf_told.remove(at);
+                let (Some(save), Some(mut p)) = (self.entity.as_mut(), dfo_intent::WorldSource::player(world).cloned())
+                else {
+                    return;
+                };
+                if let Some(words) = super::shelf::settle(&told, frame.as_ref(), save, &mut p) {
+                    p.items.retain(|i| !told.iter().any(|(_, id, _)| i.id == *id));
+                    self.said.push(words);
+                }
+                world.set_player(Some(p));
+            }
+            _ => {}
+        }
+    }
+
+    /// nativeInventory.js's wagon and gold on the save (planWagonToggle, the wagon transfers, planDropGold): the
+    /// wagon shown or hidden, a piece moved between the pack and the wagon, gold dropped into the wagon. A drop with the
+    /// wagon hidden is the ground's, which the world owns, so it is said and nothing moves. Whether it was one of these.
+    fn inventory_step(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
+        if ask.screen != "inventory" || !matches!(ask.verb.as_str(), "wagon" | "toWagon" | "remote" | "dropGold") {
+            return false;
+        }
+        let (Some(save), Some(mut p)) = (self.entity.as_mut(), dfo_intent::WorldSource::player(world).cloned()) else {
+            return true;
+        };
+        let arg = ask.args.first().and_then(|a| a.parse::<i64>().ok());
+        let (showing, said) = inventory_save_step(&ask.verb, arg, p.wagon.is_some(), self.owned.cart, save);
+        p.wagon = showing.then(Vec::new);
+        self.said.extend(said);
+        // the pack, the purse and the wagon the window reads, from the save as it stands now
+        if let Some(me) = self.me() {
+            let save = self.entity.as_ref().unwrap();
+            let fresh = super::sheet::player_of(save, &me, String::new(), String::new(), false, 0);
+            (p.items, p.encumbrance, p.gold) = (fresh.items, fresh.encumbrance, fresh.gold);
+            if p.wagon.is_some() {
+                p.wagon = Some(super::sheet::wagon_of(save, &p));
+            }
+        }
+        world.set_player(Some(p));
+        true
+    }
+
+    /// serverPost.js claim: the post window's Claim borrows the home's lease (lend), then asks the service to claim
+    /// under it. One claim at a time; ClaimAll takes the first piece still waiting.
+    fn post_claim(&mut self, ask: &dfo_intent::UiAsk, world: &NetWorld) -> bool {
+        if ask.screen != "pause" || ask.verb != "Post" {
+            return false;
+        }
+        let Some((verb, fields)) = ask.args.first().map(|a| dfo_net::ui::args::nested(a)) else { return false };
+        let id = match verb {
+            "Claim" => fields.first().cloned(),
+            "ClaimAll" => None,
+            _ => return false,
+        };
+        let waiting = || {
+            let heads = world.post_box.as_ref()?.get("data")?.get("post")?.as_array()?;
+            let h = heads.iter().find(|h| h["item"].is_object() && h["claimed"] != json!(true))?;
+            h["id"].as_str().map(str::to_string)
+        };
+        let id = id.or_else(waiting);
+        let Some(id) = id else { return true };
+        if self.claim.is_some() {
+            self.said.push("Wait for the last claim to finish.".into());
+            return true;
+        }
+        let now = self.clock;
+        match self.home.as_mut().and_then(|h| h.lend().inspect(|_| h.lend_at(now))) {
+            Some((n, frame)) => {
+                self.claim = Some((n, id));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("Items can be claimed only by a realm character in play.".into()),
+        }
+        true
+    }
+
+    /// The claim's answer: the item into the save's pack (validLootItem's checks are the service's), the lease given back
+    /// at the record's new sequence, the box told the piece is claimed.
+    fn claimed(&mut self, n: i64, seq: i64, v: Value, world: &mut NetWorld) {
+        let Some((_, id)) = self.claim.take().filter(|c| c.0 == n) else { return };
+        let ok = v["ok"] == json!(true);
+        let data = v.get("data").unwrap_or(&v);
+        let item = data.get("item").filter(|i| i.is_object()).cloned();
+        let now_seq = data["realm"]["seq"].as_i64().unwrap_or(seq);
+        if let Some(h) = self.home.as_mut() {
+            let frame = h.acted(n, now_seq);
+            self.relay_socks.send(HOME_SOCK, frame);
+        }
+        if !ok {
+            let why = v["error"].as_str().unwrap_or("server");
+            self.said.push(account_refusal_text(why).to_string());
+            return;
+        }
+        if let (Some(item), Some(save)) = (item, self.entity.as_mut()) {
+            if let Some(items) = save["items"].as_array_mut() {
+                items.push(item.clone());
+            }
+            let name = item["name"].as_str().unwrap_or("The item").to_string();
+            self.said.push(format!("{name} is in your pack."));
+        }
+        // the pack the windows read, from the save as it stands now
+        if let (Some(me), Some(save), Some(mut p)) =
+            (self.me(), self.entity.as_ref(), dfo_intent::WorldSource::player(world).cloned())
+        {
+            let fresh = super::sheet::player_of(save, &me, String::new(), String::new(), false, 0);
+            (p.items, p.encumbrance) = (fresh.items, fresh.encumbrance);
+            world.set_player(Some(p));
+        }
+        if let Some(b) = world.post_box.as_mut() {
+            let heads = b.get_mut("data").and_then(|d| d.get_mut("post")).and_then(Value::as_array_mut);
+            for h in heads.into_iter().flatten().filter(|h| h["id"] == json!(id)) {
+                h["claimed"] = json!(true);
+                h["read"] = json!(true);
+            }
+        }
+        world.post_heard += 1;
     }
 
     /// pkg-screens: the virtue window's Commit (virtueLevelUp.js commit: oblivionLeveling.js commitVirtueLevelUp on
@@ -1881,8 +2133,90 @@ fn write_level(save: &mut Value, me: &Character) {
     }
 }
 
+/// The inventory's wagon and gold steps on the save: whether the wagon shows after, and the words to say.
+fn inventory_save_step(
+    verb: &str,
+    arg: Option<i64>,
+    showing: bool,
+    cart: bool,
+    save: &mut Value,
+) -> (bool, Option<String>) {
+    let say = |w: &str| Some(w.to_string());
+    match verb {
+        "wagon" if showing => return (false, None),
+        "wagon" if !cart => return (false, say("You don't own a wagon.")),
+        "wagon" => return (true, None),
+        "toWagon" if showing => {
+            let items = save["items"].as_array_mut();
+            let at = items.as_ref().and_then(|a| a.iter().position(|i| i["id"].as_i64() == arg));
+            if let (Some(items), Some(at)) = (items, at) {
+                if items[at]["equipSlot"].is_number() {
+                    return (true, say("Unequip it first."));
+                }
+                let it = items.remove(at);
+                wagon_list(save).push(it);
+            }
+        }
+        "remote" if showing => {
+            let list = wagon_list(save);
+            if let Some(it) =
+                arg.and_then(|i| usize::try_from(i).ok()).filter(|i| *i < list.len()).map(|i| list.remove(i))
+            {
+                if let Some(items) = save["items"].as_array_mut() {
+                    items.push(it);
+                }
+            }
+        }
+        "dropGold" if !showing => return (false, say("Gold can only be dropped into the wagon here.")),
+        "dropGold" => {
+            let carried = save["goldPieces"].as_f64().unwrap_or(0.0) as i64;
+            // planDropGold: refused outright below 1 or above what the player carries
+            if let Some(n) = arg.filter(|n| *n >= 1 && *n <= carried) {
+                save["goldPieces"] = json!(carried - n);
+                let gold = json!({ "group": "Currency", "templateIndex": 276, "name": "Gold Pieces", "value": 1, "stackCount": n });
+                wagon_list(save).push(gold);
+            }
+        }
+        _ => {}
+    }
+    (showing, None)
+}
+
+/// The save's wagon list (`wagonItems`), made on demand as the JS makes it.
+fn wagon_list(save: &mut Value) -> &mut Vec<Value> {
+    if !save["wagonItems"].is_array() {
+        save["wagonItems"] = json!([]);
+    }
+    save["wagonItems"].as_array_mut().expect("made above")
+}
+
+/// The haggle's skills off the sheet: Mercantile and Personality.
+fn shelf_skills(world: &NetWorld) -> dfo_economy::trade_modes::Skills {
+    let Some(p) = dfo_intent::WorldSource::player(world) else { return Default::default() };
+    let mercantile = p.skills.iter().find(|s| s.name == "Mercantile").map_or(0.0, |s| s.value as f64);
+    dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_wagon_shows_takes_and_gives_pieces_and_takes_dropped_gold() {
+        use super::inventory_save_step as step;
+        let mut save = serde_json::json!({"goldPieces": 50, "items": [{"id": 3}, {"id": 4, "equipSlot": 2}]});
+        assert_eq!(step("wagon", None, false, false, &mut save), (false, Some("You don't own a wagon.".into())));
+        assert_eq!(step("wagon", None, false, true, &mut save), (true, None));
+        step("toWagon", Some(3), true, true, &mut save);
+        assert_eq!(step("toWagon", Some(4), true, true, &mut save).1.as_deref(), Some("Unequip it first."));
+        assert_eq!((save["items"].as_array().unwrap().len(), save["wagonItems"].as_array().unwrap().len()), (1, 1));
+        step("dropGold", Some(60), true, true, &mut save);
+        assert_eq!(save["goldPieces"], 50, "more than carried is refused");
+        step("dropGold", Some(20), true, true, &mut save);
+        assert_eq!((save["goldPieces"].as_i64(), save["wagonItems"][1]["stackCount"].as_i64()), (Some(30), Some(20)));
+        step("remote", Some(0), true, true, &mut save);
+        assert_eq!(save["items"].as_array().unwrap().len(), 2);
+        assert_eq!(step("wagon", None, true, true, &mut save), (false, None));
+    }
+
     use super::tests_support::{Hand, Scripted};
     use super::*;
 

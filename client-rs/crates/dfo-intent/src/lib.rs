@@ -314,6 +314,10 @@ pub struct Player {
     /// its OK box says when M is pressed. Empty where the world does not say.
     #[serde(default)]
     pub master_rows: Vec<(String, Vec<String>)>,
+    /// The career pages' skills that can be mastered now (masteryCandidates), pages 1..3: each skill's index and the
+    /// rows its Yes/No box asks with (masteryChoiceRows).
+    #[serde(default)]
+    pub master_picks: Vec<Vec<(u32, Vec<String>)>>,
     pub items: Vec<Item>,
     /// The active quests' journal entries, each a list of lines.
     pub quests: Vec<Vec<String>>,
@@ -377,6 +381,9 @@ pub struct Player {
     /// A container the player opened (a body, a chest, a pile): its loot window.
     #[serde(default)]
     pub loot: Option<Loot>,
+    /// The wagon's pieces while the inventory shows the wagon (nativeInventory.js usingWagon), None while it does not.
+    #[serde(default)]
+    pub wagon: Option<Vec<Item>>,
     /// The ship the player owns (`ownedShip`) and one a quest lends (`lentShip`), by the bank's ship numbers; None for
     /// none (src/systems/banking.js SHIP_NONE).
     #[serde(default)]

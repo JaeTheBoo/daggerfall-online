@@ -486,6 +486,8 @@ pub struct EnhPanel {
     /// The shots' pictures uploaded: (id, full) to its texture and size; made again when the gallery's list changes.
     shot_tex: std::cell::RefCell<std::collections::HashMap<(u64, bool), dfo_ui_panes::shots::Picture>>,
     shot_seen: Option<crate::host::shots::ShotPictures>,
+    /// The Controls pane, while the Bindings row has it open.
+    ctl: Option<Ctl>,
 }
 
 impl EnhPanel {
@@ -499,6 +501,7 @@ impl EnhPanel {
             shots: Default::default(),
             shot_tex: Default::default(),
             shot_seen: None,
+            ctl: None,
         }
     }
 
@@ -709,7 +712,23 @@ impl EnhPanel {
                 Some(r) => Out::Send(Intent::Ui(r.ask())),
                 None => Out::None,
             },
+            // the Bindings row opens the Controls pane over the staged bindings; its presses are the pane's
+            (Kind::Menu(_), Hit::Menu(MenuRequest::RowAct(ref k))) if k == "bindings" => {
+                self.ctl = Some(Ctl::new(c.bindings));
+                Out::None
+            }
+            (Kind::Menu(_), Hit::Menu(MenuRequest::Controls(q))) => {
+                let ctl = self.ctl.get_or_insert_with(|| Ctl::new(c.bindings));
+                match ctl.act(q, c.bindings) {
+                    Some(b) => Out::Bindings(Box::new(b)),
+                    None => Out::None,
+                }
+            }
             (Kind::Menu(d), Hit::Menu(r)) => {
+                if matches!(r, MenuRequest::Category(_) | MenuRequest::Go(_) | MenuRequest::Resume) {
+                    self.ctl = None;
+                    d.settings.controls = None;
+                }
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
                     MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
@@ -993,6 +1012,10 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             s.filter = OPT_FILTERS.iter().position(|f| f.0 == id).unwrap_or(0);
             pick_row(s, None);
         }
+        MenuRequest::SetSegment { key, at } if port_switch(&key).is_some() => {
+            let k = port_switch(&key).expect("matched");
+            return Ok(Out::Pref(k, (at == 1).to_string()));
+        }
         MenuRequest::SetSegment { key, at } => return Ok(segment_pref(&key, at, store).map_or(Out::None, pref)),
         MenuRequest::Step { key, delta } => {
             let next = law(&key).and_then(|l| Some((l.key.as_str(), step_value(l, store.raw(l), delta, false)?)));
@@ -1012,16 +1035,27 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let tab = (d.confirm.take().is_some_and(|c| c.title == RESTORE_TAB)).then_some(s.category);
             return Ok(Out::Prefs(defaults(tab)));
         }
-        // shortcut: All off with its Restore, a row's own door (an open row) and the bindings are the classic settings
-        // screen's; upgrade with the Features tiles' classic segments.
+        // shortcut: the other open rows (a row's own door) are the classic settings
+        // screen's; upgrade as each row's own window comes.
         MenuRequest::Search => s.searching = true,
         // a row's own door: the Overhauls link is the menu's own page (settingsPane.js openRow 'link:overhauls')
         MenuRequest::RowAct(ref k) if k == "link:overhauls" => d.section = Section::Overhauls,
+        // enhancedMenu.js featuresAllOff, featuresRestore: asked first, then every switch Off with what it was kept for
+        // Restore, which brings each back and spends the keep
+        MenuRequest::AllOff => {
+            d.confirm = Some(Confirm {
+                title: ALL_OFF.into(),
+                body: "Every feature switch goes Off. Restore brings back what you had.".into(),
+                yes: "All off".into(),
+            })
+        }
+        MenuRequest::ConfirmYes if d.confirm.as_ref().is_some_and(|c| c.title == ALL_OFF) => {
+            d.confirm = None;
+            return Ok(Out::Prefs(all_off(store)));
+        }
+        MenuRequest::Restore => return Ok(Out::Prefs(restore(store))),
         MenuRequest::CategoryCard
         | MenuRequest::RowAct(_)
-        | MenuRequest::AllOff
-        | MenuRequest::Restore
-        | MenuRequest::Controls(_)
         | MenuRequest::UseLook { .. }
         | MenuRequest::PlusCursor(_)
         | MenuRequest::ItemHover(_)
@@ -1380,6 +1414,270 @@ fn quest_journal(p: &Player, on: &str) -> JournalData {
     JournalData { rail: rail.into_iter().map(|(r, _)| r).collect(), on, detail, doors: Vec::new() }
 }
 
+// ---- the enhanced Controls pane (src/ui/enhanced/enhancedControls.js) over the staged bindings ----
+
+/// systems/inputActions.js ACTION_GROUPS, each action this client binds, with its row's words.
+const ACTION_GROUPS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "Movement",
+        &[
+            ("MoveForwards", "Move forwards"),
+            ("MoveBackwards", "Move backwards"),
+            ("MoveLeft", "Move left"),
+            ("MoveRight", "Move right"),
+            ("TurnLeft", "Turn left"),
+            ("TurnRight", "Turn right"),
+            ("LookUp", "Look up"),
+            ("LookDown", "Look down"),
+            ("CenterView", "Center the view"),
+            ("Jump", "Jump"),
+            ("Crouch", "Crouch and sneak"),
+            ("Run", "Run"),
+            ("Sneak", "Sneak (held, no crouch)"),
+            ("FloatUp", "Float up (levitate, swim)"),
+            ("FloatDown", "Float down (levitate, swim)"),
+        ],
+    ),
+    (
+        "Combat",
+        &[("ReadyWeapon", "Ready or sheathe weapon"), ("SwingWeapon", "Swing weapon"), ("SwitchHand", "Switch hand")],
+    ),
+    (
+        "Magic",
+        &[
+            ("CastSpell", "Spellbook"),
+            ("RecastSpell", "Ready the last spell"),
+            ("AbortSpell", "Drop the readied spell"),
+            ("UseMagicItem", "Use magic item"),
+        ],
+    ),
+    (
+        "Interaction",
+        &[
+            ("ActivateCenterObject", "Activate (mouse)"),
+            ("StealMode", "Steal mode"),
+            ("GrabMode", "Grab mode"),
+            ("InfoMode", "Info mode"),
+            ("TalkMode", "Talk mode"),
+            ("Transport", "Transport"),
+            ("Rest", "Rest"),
+        ],
+    ),
+    (
+        "Windows",
+        &[
+            ("Escape", "Pause menu"),
+            ("CharacterSheet", "Character sheet"),
+            ("Inventory", "Inventory"),
+            ("Status", "Status"),
+            ("LogBook", "Quests"),
+            ("NoteBook", "Notes"),
+            ("AutoMap", "Map"),
+            ("TravelMap", "Travel map"),
+        ],
+    ),
+    ("Mouse", &[("ActivateCursor", "Free the mouse (offline) / open chat (online)")]),
+];
+
+/// The pane's rows from the staged bindings: each action's key in the dict shown, its clash, and whether it differs
+/// from what is saved.
+fn controls_data(
+    st: &Staged,
+    saved: &Bindings,
+    armed: Option<&str>,
+    prompt: Option<CtlPrompt>,
+    notice: Option<String>,
+) -> ControlsData {
+    use dfo_ui::controls::{ControlsState, KeyTint};
+    let shown = usize::from(!st.primary);
+    let groups = ACTION_GROUPS
+        .iter()
+        .map(|(title, rows)| KeyGroup {
+            title: title.to_string(),
+            rows: rows
+                .iter()
+                .map(|(action, label)| {
+                    let code = st.b.dicts[shown].keys.get(*action);
+                    let was = saved.dicts[shown].keys.get(*action);
+                    let clash = match st.tint(action) {
+                        KeyTint::Internal => Clash::Dupe,
+                        KeyTint::Cross => Clash::Cross,
+                        KeyTint::Shared => Clash::Shared,
+                        _ => Clash::None,
+                    };
+                    KeyRow {
+                        action: action.to_string(),
+                        label: label.to_string(),
+                        key: code.map_or(String::new(), |c| button_text(c, true)),
+                        unsaved: code != was,
+                        clash,
+                        subs: Vec::new(),
+                    }
+                })
+                .collect(),
+        })
+        .collect();
+    let owed = (0..2)
+        .map(|d| {
+            let (a, b) = (&st.b.dicts[d].keys, &saved.dicts[d].keys);
+            a.iter().filter(|(k, v)| b.get(*k) != Some(*v)).count() + b.keys().filter(|k| !a.contains_key(*k)).count()
+        })
+        .sum::<usize>() as u32;
+    ControlsData {
+        using_primary: st.primary,
+        armed: armed.map(str::to_string),
+        prompt,
+        owed,
+        notice,
+        dupes_ok: st.dupes_ok(),
+        groups,
+        fixed: Vec::new(),
+        scroll: 0.0,
+    }
+}
+
+use crate::bindings::{button_text, Bindings, Staged};
+use dfo_ui_enhanced::menu::enhanced_controls::{
+    Answer as CtlAnswer, Clash, ControlsData, ControlsRequest, Holder, KeyGroup, KeyRow, Prompt as CtlPrompt,
+};
+
+/// The Controls pane's state while it is open: the staged bindings, the row waiting for a key, the question asked and
+/// the key it is about, and the saved note.
+struct Ctl {
+    st: Staged,
+    armed: Option<String>,
+    prompt: Option<CtlPrompt>,
+    asked: Option<(String, String)>,
+    notice: Option<String>,
+}
+
+impl Ctl {
+    fn new(b: &Bindings) -> Ctl {
+        Ctl { st: Staged::new(b), armed: None, prompt: None, asked: None, notice: None }
+    }
+
+    /// A key pressed while a row waits (enhancedControls.js onKey): bound, or asked about when another row holds it.
+    fn key(&mut self, code: &str) {
+        let Some(action) = self.armed.take() else { return };
+        let others = self.st.others(&action, code);
+        if others.is_empty() {
+            self.st.bind(&action, code);
+            return;
+        }
+        let holders: Vec<Holder> =
+            others.iter().map(|a| Holder { action: a.clone(), primary: self.st.primary }).collect();
+        let rows = vec![
+            format!("{} is already bound to {}.", button_text(code, true), others.join(", ")),
+            format!("Move it to {action}?"),
+        ];
+        self.prompt = Some(CtlPrompt::Replace {
+            action: action.clone(),
+            holders,
+            using_primary: self.st.primary,
+            rows,
+            can_share: true,
+        });
+        self.asked = Some((action, code.to_string()));
+    }
+
+    /// A press on the pane; the bindings to keep on Confirm.
+    fn act(&mut self, r: ControlsRequest, saved: &Bindings) -> Option<Bindings> {
+        self.notice = None;
+        match r {
+            ControlsRequest::Arm(a) => self.armed = Some(a),
+            ControlsRequest::Clear(a) => self.st.remove(&a),
+            ControlsRequest::SwitchDict => self.st.primary = !self.st.primary,
+            ControlsRequest::Defaults => self.prompt = Some(CtlPrompt::Defaults),
+            ControlsRequest::Confirm => {
+                if !dfo_ui::controls::ControlsState::dupes_ok(&self.st) {
+                    self.notice = Some(dfo_ui_enhanced::menu::enhanced_controls::MULTIPLE_ASSIGNMENTS.into());
+                    return None;
+                }
+                self.notice = Some("Your controls are saved.".into());
+                return Some(self.st.b.clone());
+            }
+            ControlsRequest::Answer(a) => {
+                let asked = self.asked.take();
+                match (self.prompt.take(), a, asked) {
+                    (Some(CtlPrompt::Defaults), CtlAnswer::Yes, _) => {
+                        let primary = self.st.primary;
+                        self.st = Staged::new(&saved.reset_defaults());
+                        self.st.primary = primary;
+                    }
+                    (Some(CtlPrompt::Replace { .. }), CtlAnswer::Yes, Some((act, code))) => {
+                        self.st.replace(&act, &code)
+                    }
+                    (Some(CtlPrompt::Replace { .. }), CtlAnswer::Share, Some((act, code))) => {
+                        self.st.share(&act, &code)
+                    }
+                    _ => {}
+                }
+            }
+        }
+        None
+    }
+}
+
+/// enhancedMenu.js prefRow's switches (`!!getPref(key)`, off unless set), by their settings row, and the store key
+/// each is kept under.
+const PORT_SWITCHES: [(&str, &str); 11] = [
+    ("port:padCursorAssist", "Prefs/padCursorAssist"),
+    ("port:touchAnalogStick", "Prefs/touchAnalogStick"),
+    ("port:touchGyroLook", "Prefs/touchGyroLook"),
+    ("port:touchHaptics", "Prefs/touchHaptics"),
+    ("port:touchFullscreen", "Prefs/touchFullscreen"),
+    ("port:shopHidden", "Prefs/shopHidden"),
+    ("port:standingAll", "Prefs/standingAll"),
+    ("port:showFps", "Prefs/showFps"),
+    ("port:skipStartVideo", "Prefs/skipStartVideo"),
+    ("port:autoUpdates", "Prefs/autoUpdates"),
+    ("port:reducedMotion", "Prefs/reducedMotion"),
+];
+
+/// The store key of a port switch's row, None for any other row.
+fn port_switch(item: &str) -> Option<&'static str> {
+    PORT_SWITCHES.iter().find(|(i, _)| *i == item).map(|(_, k)| *k)
+}
+
+const ALL_OFF: &str = "Turn Everything Off";
+/// FEATURES_RESTORE_PREF: what All off turned off, by row, for Restore.
+const RESTORE_KEEP: &str = "UI/FeaturesRestore";
+
+/// Every row's switch to Off (allOffPlan: a two-state row standing On), and the keep that remembers each one's value.
+fn all_off(store: &Store) -> Vec<(&'static str, String)> {
+    let mut keep: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(store.get(RESTORE_KEEP, "{}")).unwrap_or_default();
+    let mut out = Vec::new();
+    let items = CATEGORIES.iter().flat_map(|t| t.sections.iter().flat_map(|s| s.items.iter()));
+    for i in items {
+        let Some(l) = law(i).filter(|l| l.kind == "switch") else { continue };
+        let raw = store.raw(l);
+        let Some((labels, at)) = segments(l, raw) else { continue };
+        let Some(off) = labels.iter().position(|w| w == "Off").filter(|o| *o != at) else { continue };
+        if let Some(w) = segment_pref(i, off, store) {
+            keep.entry(l.key.clone()).or_insert_with(|| serde_json::json!(raw));
+            out.push(w);
+        }
+    }
+    if !keep.is_empty() {
+        out.push((RESTORE_KEEP, serde_json::Value::Object(keep).to_string()));
+    }
+    out
+}
+
+/// Restore: each kept row back to the value it had, and the keep spent.
+fn restore(store: &Store) -> Vec<(&'static str, String)> {
+    let keep: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(store.get(RESTORE_KEEP, "{}")).unwrap_or_default();
+    let items = CATEGORIES.iter().flat_map(|t| t.sections.iter().flat_map(|s| s.items.iter()));
+    let mut out: Vec<(&'static str, String)> = items
+        .filter_map(|i| law(i))
+        .filter_map(|l| Some((l.key.as_str(), keep.get(&l.key)?.as_str()?.to_string())))
+        .collect();
+    out.push((RESTORE_KEEP, "{}".into()));
+    out
+}
+
 const RESET_ALL: &str = "Reset Everything";
 const RESTORE_TAB: &str = "Restore Tab Defaults";
 
@@ -1440,8 +1738,14 @@ fn setting_row(item: &str, store: &Store) -> Option<SettingRow> {
         None if item.contains('/') => vec![RowKind::Classic],
         _ => Vec::new(),
     };
+    let port = port_switch(item);
     let (value, locked) = match (segments(l, raw), l.kind.as_str()) {
         (Some((labels, at)), _) => (RowValue::Bar { labels, at }, false),
+        // enhancedMenu.js prefRow: a port switch, Off or On, in the player's own store
+        (None, "open") if port.is_some() => {
+            let on = port.is_some_and(|k| store.get(k, "false") == "true");
+            (RowValue::Bar { labels: vec!["Off".into(), "On".into()], at: usize::from(on) }, false)
+        }
         (None, "number") => (RowValue::Step(format_value(l, raw)), false),
         (None, "colour" | "text") => (RowValue::Value(format_value(l, raw)), false),
         (None, "open") => (RowValue::Action("Open".into()), false),
@@ -1555,6 +1859,12 @@ impl Panel for EnhPanel {
                 return Out::None;
             }
         }
+        if let (Some(ctl), PEv::Key { code, .. }) = (self.ctl.as_mut(), ev) {
+            if ctl.armed.is_some() {
+                ctl.key(code);
+                return Out::None;
+            }
+        }
         if let (Kind::Pick(d), PEv::Key { code, .. }) = (&self.kind, ev) {
             return match picker::key(code, d) {
                 Some(r) => self.act(Hit::Pick(r), c),
@@ -1625,6 +1935,12 @@ impl Panel for EnhPanel {
         }
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
+            if let Some(ctl) = &self.ctl {
+                let scroll = d.settings.controls.as_ref().map_or(0.0, |x| x.scroll);
+                let data =
+                    controls_data(&ctl.st, c.bindings, ctl.armed.as_deref(), ctl.prompt.clone(), ctl.notice.clone());
+                d.settings.controls = Some(ControlsData { scroll, ..data });
+            }
         }
         let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, art.fonts(c.dress)) };
         self.last = self.build(&v, c, art);
@@ -2330,7 +2646,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::field_reassign_with_default)]
     fn the_post_reads_the_box_answer() {
         use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
         let p = crate::offline::sample_player();
@@ -2339,9 +2654,9 @@ mod tests {
             {"id": "p1", "from": "The Realm", "subject": "A gift", "sentAt": 1_795_284_000, "read": false,
              "item": {"name": "Ebony Dagger", "rarity": "rare"}, "claimed": false}
         ], "reports": {"unread": 2, "open": 3}}})),
+            post_read: vec![serde_json::json!({"id": "p1", "body": "For you."})],
             ..Default::default()
         };
-        feed.post_read = vec![serde_json::json!({"id": "p1", "body": "For you."})];
         let icons = Icons::new();
         let c = ctx(&feed, &p, &icons);
         let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
@@ -2372,6 +2687,10 @@ mod tests {
         let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap().standing.clone();
         assert_eq!(at("spire").as_deref(), Some("Your best Descent: Hall 7"));
         assert_eq!(at("iliac").as_deref(), Some("Reading the board..."));
+        let zero = dfo_seats::seat_law::seat_week_of(1_795_284_000_000.0);
+        let seats = serde_json::json!({"signedIn": true, "seatsOpen": true, "zero": zero});
+        let d = super::season_from(1_795_284_000_000.0, &seats);
+        assert!(d.sections.unwrap().iter().any(|s| s.id == "seats"), "the seats' season from the list's zero");
     }
 
     #[test]
@@ -2388,6 +2707,61 @@ mod tests {
         assert_eq!(s.query, "volume");
         super::type_search(&mut s, "Enter", None);
         assert!(!s.searching);
+    }
+
+    #[test]
+    fn all_off_keeps_what_it_turned_off_and_restore_brings_it_back() {
+        let mut store = Store::default();
+        let off = super::all_off(&store);
+        let (keep_key, keep) = off.last().cloned().expect("something stood on");
+        assert_eq!(keep_key, super::RESTORE_KEEP);
+        assert!(off.len() > 1, "some switches go Off");
+        for (k, v) in &off {
+            store.set(k, v.clone());
+        }
+        assert_eq!(super::all_off(&store).len(), 1, "nothing left on: only the keep is written again");
+        let back = super::restore(&store);
+        assert_eq!(back.len(), off.len(), "each switch back, and the keep spent");
+        assert_eq!(back.last().unwrap(), &(super::RESTORE_KEEP, "{}".to_string()));
+        let _ = keep;
+    }
+
+    #[test]
+    fn the_controls_pane_binds_asks_on_a_held_key_and_confirms() {
+        use dfo_ui_enhanced::menu::enhanced_controls::{Answer, ControlsRequest as Q};
+        let saved = crate::bindings::Bindings::defaults();
+        let mut ctl = super::Ctl::new(&saved);
+        ctl.act(Q::Arm("Jump".into()), &saved);
+        ctl.key("KeyJ");
+        assert_eq!(ctl.st.b.dicts[0].keys.get("Jump").map(String::as_str), Some("KeyJ"));
+        // W moves forwards: binding it to Jump asks first
+        ctl.act(Q::Arm("Jump".into()), &saved);
+        ctl.key("KeyW");
+        assert!(ctl.prompt.is_some());
+        ctl.act(Q::Answer(Answer::Yes), &saved);
+        assert_eq!(ctl.st.b.dicts[0].keys.get("Jump").map(String::as_str), Some("KeyW"));
+        assert!(!ctl.st.b.dicts[0].keys.contains_key("MoveForwards"), "the key moved");
+        let data = super::controls_data(&ctl.st, &saved, None, None, None);
+        assert!(data.owed >= 2);
+        let kept = ctl.act(Q::Confirm, &saved).expect("confirmed");
+        assert_eq!(kept.dicts[0].keys.get("Jump").map(String::as_str), Some("KeyW"));
+        ctl.act(Q::Defaults, &saved);
+        ctl.act(Q::Answer(Answer::Yes), &saved);
+        assert_eq!(ctl.st.b, saved.reset_defaults());
+    }
+
+    #[test]
+    fn a_port_switch_row_is_a_bar_kept_in_the_store() {
+        let mut store = Store::default();
+        let row = super::setting_row("port:showFps", &store).unwrap();
+        assert!(matches!(row.value, RowValue::Bar { at: 0, .. }));
+        store.set("Prefs/showFps", "true".into());
+        let row = super::setting_row("port:showFps", &store).unwrap();
+        assert!(matches!(row.value, RowValue::Bar { at: 1, .. }));
+        let mut d = super::samples::menu::data(Mode::Pause, Section::Home);
+        let out =
+            menu_act(&mut d, MenuRequest::SetSegment { key: "port:showFps".into(), at: 0 }, Skin::Enhanced, &store);
+        assert_eq!(out, Ok(Out::Pref("Prefs/showFps", "false".into())));
     }
 
     #[test]

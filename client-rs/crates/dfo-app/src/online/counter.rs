@@ -91,14 +91,16 @@ impl Counter {
     pub fn answer_on(&mut self, world: &mut NetWorld, intents: &[Intent], mut save: Option<&mut Value>) -> Vec<Intent> {
         let mut rest = Vec::new();
         for i in intents {
-            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) {
+            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) && !repair(world, i, save.as_deref_mut()) {
                 rest.push(i.clone());
             }
         }
         let skills = world_skills(world);
-        if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| t.mode == TradeKind::Sell) {
-            if let Some(save) = save.as_deref() {
-                t.cost = sale_price(save, &t.remote, skills);
+        // the counter's quality is the building record's (shopStock.js `{ quality }`); a room that names none, the average
+        let quality = self.met.as_ref().map(|m| m.quality).filter(|q| *q > 0.0).unwrap_or(SHOP_QUALITY);
+        if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()) {
+            if let (Some(save), Some(mode)) = (save.as_deref(), cost_mode(t.mode)) {
+                t.cost = trade_price(save, &t.remote, skills, mode, quality);
             }
         }
         rest
@@ -163,11 +165,26 @@ fn world_skills(world: &mut NetWorld) -> dfo_economy::trade_modes::Skills {
     dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
 }
 
-/// The counter's quality where the room's own is not on the client (shopStock.js's average shop).
+/// The counter's quality where the room names none (shopStock.js's average shop).
 const SHOP_QUALITY: f64 = 10.0;
 
-/// The basket's sale price (shopStock.js tradeCost "Sell", then calculateTradePrice selling, online).
-fn sale_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::trade_modes::Skills) -> i64 {
+/// The cost law's mode for a trade this counter prices here, None for one it does not.
+fn cost_mode(k: TradeKind) -> Option<&'static str> {
+    match k {
+        TradeKind::Sell => Some("Sell"),
+        TradeKind::Repair => Some("Repair"),
+        _ => None,
+    }
+}
+
+/// The basket's price (shopStock.js tradeCost, then calculateTradePrice, online): a sale's offer or a repair's bill.
+fn trade_price(
+    save: &Value,
+    staged: &[dfo_intent::Item],
+    skills: dfo_economy::trade_modes::Skills,
+    mode: &str,
+    quality: f64,
+) -> i64 {
     use dfo_economy::trade_modes::{calculate_trade_price, CostOptions, Counter as Shop};
     let items: Vec<dfo_items::Item> =
         save_items(save, staged).into_iter().filter_map(|(_, v)| dfo_items::Item::from_value(v)).collect();
@@ -176,7 +193,7 @@ fn sale_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::tr
     }
     let shop = Shop { rules: crate::itemart::rules(), online: true, condition_prices: false, wagon_wear_prices: false };
     let o = CostOptions {
-        quality: SHOP_QUALITY,
+        quality,
         price_adjustment: None,
         holiday: 0.0,
         guild: None,
@@ -185,8 +202,8 @@ fn sale_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::tr
         using_identify_spell: false,
         is_being_repaired: None,
     };
-    let cost = shop.trade_cost("Sell", &items, &o).cost;
-    calculate_trade_price(cost, SHOP_QUALITY, skills, true, true) as i64
+    let cost = shop.trade_cost(mode, &items, &o).cost;
+    calculate_trade_price(cost, quality, skills, mode == "Sell", true) as i64
 }
 
 /// The save's records of the staged pieces, with their places in `items`.
@@ -216,13 +233,48 @@ fn sell(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
     true
 }
 
+/// A repair confirmed (commitTrade's Repair arm, InstantRepairs): the bill paid off the save's purse, each staged piece
+/// whole again, and handed back. Refused when the purse is short (TEXT.RSC 454). Whether `i` was that.
+fn repair(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
+    let Intent::Trade(TradeAsk::Confirm) = i else { return false };
+    let Some(save) = save else { return false };
+    let Some(p) = world.player_mut() else { return false };
+    let Some(t) = p.trade.as_mut().filter(|t| t.mode == TradeKind::Repair && !t.remote.is_empty()) else {
+        return false;
+    };
+    let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+    if (t.cost as f64) > gold {
+        t.offer = vec!["You do not have enough gold.".into()];
+        return true;
+    }
+    let mended: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
+    if let Some(items) = save["items"].as_array_mut() {
+        for n in mended {
+            if let Some(max) = items[n]["maxCondition"].as_f64() {
+                items[n]["currentCondition"] = serde_json::json!(max);
+            }
+        }
+    }
+    save["goldPieces"] = serde_json::json!(gold - t.cost as f64);
+    let mut back = std::mem::take(&mut t.remote);
+    for it in &mut back {
+        if let Some((_, max)) = it.condition {
+            it.condition = Some((max, max));
+        }
+    }
+    t.cost = 0;
+    p.items.append(&mut back);
+    p.gold = save["goldPieces"].as_f64().unwrap_or(0.0) as i64;
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use dfo_intent::{Item, Player, WorldSource};
 
     fn met(route: NpcRoute) -> Met {
-        Met { route, greeting: vec!["Well met.".into()], npc_faction: 0, building_type: 0 }
+        Met { route, greeting: vec!["Well met.".into()], npc_faction: 0, building_type: 0, quality: 0.0 }
     }
 
     fn world() -> NetWorld {
@@ -305,5 +357,26 @@ mod tests {
         assert_eq!(save["goldPieces"].as_f64(), Some(100.0 + cost as f64));
         assert_eq!(save["items"].as_array().unwrap().len(), 1);
         assert_eq!(w.player().unwrap().gold, 100 + cost);
+    }
+
+    #[test]
+    fn a_repair_confirmed_mends_the_piece_and_bills_the_save() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut save = serde_json::json!({"goldPieces": 5000, "items": [
+            {"id": 7, "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 10, "maxCondition": 100}
+        ]});
+        c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
+        c.answer_on(
+            &mut w,
+            &[Intent::Shop(ShopAsk::Repair), Intent::Trade(TradeAsk::Pick { item: 7, remote: false })],
+            Some(&mut save),
+        );
+        let cost = w.player().unwrap().trade.as_ref().unwrap().cost;
+        assert!(cost > 0, "the bill is priced");
+        assert!(c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save)).is_empty());
+        assert_eq!(save["items"][0]["currentCondition"].as_f64(), Some(100.0));
+        assert_eq!(save["goldPieces"].as_f64(), Some(5000.0 - cost as f64));
+        assert_eq!(w.player().unwrap().items.len(), 1, "the piece is handed back");
     }
 }
