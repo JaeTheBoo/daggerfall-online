@@ -46,7 +46,7 @@ fn town_of(region: &str, location: &str) -> Town {
 
 /// Once a frame online: the town looked up when the player moves to another, the books the board's presses read
 /// set, and the board's and the seat's windows fed.
-pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
+pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     let here = match world.view().place.clone() {
         Some(Place::Exterior { region, location, .. }) if !location.is_empty() => Some((region, location)),
         // a building's room keeps the street's town
@@ -104,6 +104,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
         seat: town.seat.is_some(),
         now_s,
         seen_at: world.open.seen_open.flatten(),
+        items,
     }));
     feed.seat = town
         .seat
@@ -161,6 +162,8 @@ struct NetNotice {
     now_s: f64,
     /// The seen mark the board had when it was read this visit (noticeWindow.js seenAtOpen).
     seen_at: Option<f64>,
+    /// The pack's records (craftWritHost.js `player().items`).
+    items: Vec<Value>,
 }
 
 impl NetNotice {
@@ -237,7 +240,7 @@ impl NoticeState for NetNotice {
                 let full = w.crafts_today.0 >= w.crafts_today.1;
                 w.crafts = crafts["writs"]
                     .as_array()
-                    .map(|a| a.iter().map(|c| craft(c, full, self.now_s)).collect())
+                    .map(|a| a.iter().map(|c| craft(c, full, self.now_s, &self.items)).collect())
                     .unwrap_or_default();
             }
         }
@@ -269,12 +272,67 @@ fn writ(w: &Value) -> Writ {
     }
 }
 
-/// A crafting writ's card (noticeWindow.js craftNode, craftWritLaw.js craftNeedText / craftMadeText / craftPayText).
-// shortcut: the craft book (products, guild and track names) is empty here, so the need says the product's key and the
-// pay names no track; the pack is not read (craftWritHost.js held), so Deliver stands whenever the day is not full and
-// the service refuses what is short. Upgrade when the prof book's catalogue and the pack reach the board.
-fn craft(c: &Value, full: bool, now_s: f64) -> dfo_ui_social::notices::CraftCard {
-    let book = dfo_economy::craft_writ::CraftBook::default();
+/// craftWritLaw.js craftProductOf over the catalogues: the potions (alchemyLaw POTIONS), the dishes (recipeLaw DISHES)
+/// and the Repair Kits (RECIPES' `kit` products), each with its asking guild (CRAFT_GUILDS); the guilds' names
+/// (npcChapterLaw.js hallPosterName) and the tracks' (professionLaw.js professionName).
+// shortcut: every potion and kit is listed (WRIT_POTIONS' brewFirstPays and WRIT_KITS' UNYIELDED / EMBER_MADE sifts are
+// not run), and a product's cost is not read: only its name, kind, tier and guild show. Upgrade when the writ's pay is
+// priced on the client.
+pub fn craft_book() -> &'static dfo_economy::craft_writ::CraftBook {
+    use dfo_economy::craft_writ::{CraftBook, CraftProduct};
+    static BOOK: std::sync::OnceLock<CraftBook> = std::sync::OnceLock::new();
+    BOOK.get_or_init(|| {
+        // guildFactions.js GUILD_FACTION_IDS / DIVINES
+        let (fighters, mages, mara, stendarr) = (41.0, 40.0, 24.0, 33.0);
+        let mut book = CraftBook::default();
+        let mut put = |p: CraftProduct| _ = book.products.insert(p.key.clone(), p);
+        for p in dfo_magic::alchemy::potions() {
+            let faction = match p.id.as_str() {
+                "healing" | "healTrue" | "cureDisease" | "curePoison" | "purification" => stendarr,
+                "orcStrength" | "stamina" => fighters,
+                _ => mages,
+            };
+            let (key, id, name) = (format!("potion:{}", p.id), p.id.clone(), p.name.clone());
+            let potion_key = Some(f64::from(p.key));
+            put(CraftProduct { key, kind: "potion".into(), id, name, tier: p.tier as f64, faction, potion_key });
+        }
+        for (i, (id, _, name, _)) in dfo_trades::professions::items::DISHES.iter().enumerate() {
+            let faction = if matches!(*id, "stew" | "supper") { fighters } else { mara };
+            let (key, tier) = (format!("dish:{id}"), [1.0, 1.0, 2.0, 6.0][i]);
+            let (id, name) = (id.to_string(), name.to_string());
+            put(CraftProduct { key, kind: "dish".into(), id, name, tier, faction, potion_key: None });
+        }
+        let str_of = |r: &Value, k: &str| r[k].as_str().unwrap_or_default().to_string();
+        for r in dfo_rulesd::net::recipe_law::recipes() {
+            if r["product"] == "kit" {
+                let (key, name, tier) = (str_of(r, "id"), str_of(r, "name"), r["tier"].as_f64().unwrap_or(1.0));
+                let id = key.clone();
+                put(CraftProduct { key, kind: "kit".into(), id, name, tier, faction: fighters, potion_key: None });
+            }
+        }
+        book.dish_recipes = dfo_rulesd::net::recipe_law::recipes()
+            .iter()
+            .filter(|r| r["kind"] == "dish")
+            .map(|r| str_of(r, "id"))
+            .collect();
+        for f in [fighters, mages, mara, stendarr] {
+            if let Some(n) = dfo_events::board::chapter::hall_poster_name(f) {
+                book.guild_names.insert(f as i64, n.to_string());
+            }
+        }
+        for p in dfo_trades::professions::law::PROFESSIONS.iter() {
+            book.track_names.insert(p.id.to_string(), dfo_trades::professions::law::profession_name(p.id).to_string());
+        }
+        book
+    })
+}
+
+/// A crafting writ's card (noticeWindow.js craftNode, craftWritLaw.js craftNeedText / craftMadeText / craftPayText),
+/// and craftWritHost.js held over the pack: its goods there, what the service counts as the character's own, and
+/// whether they cover the count (Deliver greys with craftShortText's reason).
+fn craft(c: &Value, full: bool, now_s: f64, items: &[Value]) -> dfo_ui_social::notices::CraftCard {
+    use dfo_economy::craft_writ::{held_text, short_text};
+    let book = craft_book();
     let f = |k: &str| c[k].as_f64().unwrap_or(0.0);
     let product = c["product"].as_str().unwrap_or("").to_string();
     let shown = dfo_economy::craft_writ::WritShown {
@@ -288,9 +346,28 @@ fn craft(c: &Value, full: bool, now_s: f64) -> dfo_ui_social::notices::CraftCard
         track: c["track"].as_str().unwrap_or("").to_string(),
     };
     let state = c["state"].as_str().unwrap_or("open");
+    // craftWritHost.js held: a potion's bottles in the pack and its witnessed brews; a dish's or kit's own pieces
+    // (`w.pieces`, the service's list) in the pack
+    let pack = book.craft_goods_held(items, &product);
+    let (made, ready) = if shown.kind == "potion" {
+        let made = f("brewed").max(0.0);
+        (made, pack >= shown.qty && made >= shown.qty)
+    } else {
+        let own: Vec<&str> =
+            c["pieces"].as_array().map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+        let mine =
+            |it: &&Value| it["provenance"].as_str().is_some_and(|p| own.contains(&p)) && book.piece_of(it, &product);
+        let made = items.iter().filter(mine).count() as f64;
+        (made, made >= shown.qty)
+    };
+    let why = match (ready, full) {
+        (false, _) => Some(short_text(&shown.kind, shown.qty, pack, made)),
+        (true, true) => Some("You have filled today's crafting writs".to_string()),
+        _ => None,
+    };
     dfo_ui_social::notices::CraftCard {
         id: c["id"].as_str().unwrap_or("").to_string(),
-        need: format!("{} {product}", book.need_text(&product, shown.qty, shown.faction)),
+        need: book.need_text(&product, shown.qty, shown.faction),
         made: book.made_text(&product).to_string(),
         pay: book.pay_text(&shown),
         left: match state {
@@ -298,8 +375,8 @@ fn craft(c: &Value, full: bool, now_s: f64) -> dfo_ui_social::notices::CraftCard
             _ => dfo_ui_social::notices::time_left_text(f("expiresAt"), now_s),
         },
         open: state == "open",
-        held: None,
-        why: full.then(|| "You have filled today's crafting writs".to_string()),
+        held: (state == "open").then(|| held_text(&shown.kind, pack, made)),
+        why: (state == "open").then_some(why).flatten(),
     }
 }
 
@@ -459,6 +536,7 @@ mod tests {
             seat: false,
             now_s: 0.0,
             seen_at: Some(5.0),
+            items: Vec::new(),
         };
         assert_eq!(n.notes_read(), NotesRead::Reading);
         n.board =
@@ -480,6 +558,18 @@ mod tests {
             "writs": [{"id": "cw1", "product": "p", "qty": 2, "state": "open"}]}})));
         let w = n.work().unwrap();
         assert_eq!((w.crafts.len(), w.crafts[0].id.as_str(), w.crafts[0].open), (1, "cw1", true));
+    }
+
+    #[test]
+    fn a_craft_writ_names_its_product_and_greys_deliver_from_the_pack() {
+        let book = craft_book();
+        let (key, p) = book.products.iter().find(|(_, p)| p.kind == "dish").expect("a dish");
+        let w = json!({"id": "cw1", "product": key, "kind": "dish", "qty": 1, "faction": p.faction, "state": "open",
+            "pieces": ["pv1"]});
+        let c = craft(&w, false, 0.0, &[]);
+        assert!(c.need.contains(&p.name), "{}", c.need);
+        assert!(c.why.is_some(), "nothing in the pack: Deliver greys");
+        assert!(c.held.is_some());
     }
 
     #[test]

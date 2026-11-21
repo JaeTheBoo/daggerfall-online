@@ -72,7 +72,10 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         world.set_door(door);
     }
     if rows.online {
-        board::fill_board(feed, world);
+        // craftWritHost.js held: the player's pack (`player().items`)
+        let items =
+            rows.entity.and_then(|e| e.get("items")).and_then(serde_json::Value::as_array).cloned().unwrap_or_default();
+        board::fill_board(feed, world, items);
     }
 }
 
