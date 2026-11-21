@@ -7,7 +7,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use dfo_society::lw_deep_route::{point_at, stop_at, Route, StopAt};
+use dfo_society::lw_deep_route::{point_at, stop_at, Route, Stop, StopAt};
 
 type V3 = [f64; 3];
 
@@ -121,6 +121,25 @@ impl Divers {
     }
 }
 
+/// POACHED_LINE: what a company's head says when another took the find it was making for.
+#[allow(dead_code)] // shortcut: said once a met company's members stand in dfo-app (the server's loose foes).
+pub fn poached_line(first_name: &str) -> String {
+    format!("{first_name}: \"That was ours to find.\"")
+}
+
+/// nextStop: the stop a company on `route` makes for from minute `t` (the next one past where it stands, or the one it
+/// walks to), none on its way out or not inside.
+#[allow(dead_code)] // shortcut: read once a met company leads on in dfo-app (its walk is the server's).
+pub fn next_stop(route: &Route, t: f64) -> Option<&Stop> {
+    let index = |s: &Stop| route.legs.iter().position(|l| l.stop.key == s.key);
+    let i = match stop_at(Some(route), t)? {
+        StopAt::At { stop: Some(now), .. } => index(&now).map_or(0, |i| i + 1),
+        StopAt::Between { to, .. } => index(&to).unwrap_or(0),
+        _ => return None,
+    };
+    route.legs.get(i).map(|l| &l.stop)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -134,5 +153,26 @@ mod tests {
         assert_eq!(out.met, vec![("c1".to_string(), None)], "the unarmed company is never met");
         assert!(d.frame(&listed, 1.0, 1.0, Some([0.0; 3]), true, &floor, &clear).met.is_empty());
         assert_eq!(d.frame(&listed, 2.0, 2.0, Some([0.0; 3]), false, &floor, &clear).gone, vec!["c1".to_string()]);
+    }
+
+    #[test]
+    fn the_next_stop_is_the_one_past_where_they_stand_or_the_one_they_walk_to() {
+        use dfo_society::lw_deep_route::{DeepPoint, Leg};
+        let stop = |key: &str| Stop { key: key.into(), kind: "room", x: 0.0, y: 0.0, z: 0.0, block: 0, load_id: 0.0 };
+        let leg = |key: &str, t_in, t_out| Leg { stop: stop(key), t_in, t_out, fight: false };
+        let entry = DeepPoint { x: 0.0, z: 0.0, y: None };
+        let route = Route {
+            legs: vec![leg("a", 10.0, 20.0), leg("b", 30.0, 40.0)],
+            entry,
+            out_t0: 50.0,
+            out_t1: 60.0,
+            path: vec![],
+            t0: 0.0,
+        };
+        assert_eq!(next_stop(&route, 5.0).map(|s| s.key.as_str()), Some("a"), "walking in: the first");
+        assert_eq!(next_stop(&route, 15.0).map(|s| s.key.as_str()), Some("b"), "at a: the next");
+        assert_eq!(next_stop(&route, 35.0), None, "at the last: none past it");
+        assert_eq!(next_stop(&route, 70.0), None, "gone: none");
+        assert_eq!(poached_line("Ilse"), "Ilse: \"That was ours to find.\"");
     }
 }

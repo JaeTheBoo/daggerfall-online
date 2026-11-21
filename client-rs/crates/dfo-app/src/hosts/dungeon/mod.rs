@@ -27,6 +27,9 @@ pub mod lair;
 pub mod led;
 pub mod room_loot;
 pub mod site;
+// shortcut: dfo-app has no travel view to step and draw these from; drop the allow when the view's frame calls them.
+#[allow(dead_code)]
+pub mod tv_models;
 
 use std::path::Path;
 
