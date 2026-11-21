@@ -2355,6 +2355,10 @@ impl Client {
         {
             return;
         }
+        // pkg-screens: the wheel over the pile under the crosshair moves its lit row (quickLoot.js)
+        if !self.screens.is_open() && !self.panels.is_open() && self.mounted.pile_wheel(dy) {
+            return; // pkg-screens
+        } // pkg-screens
         let (x, y) = self.pointer_at;
         // The page kits scroll by pixels; a notch is the browser's 40.
         if self.panel_pointer(|_| PEv::Wheel { dy: dy * 40.0, x, y }, x, y) {

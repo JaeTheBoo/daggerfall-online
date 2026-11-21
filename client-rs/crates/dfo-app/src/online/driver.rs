@@ -939,6 +939,12 @@ impl Driver {
                 Intent::UseItem { item } if self.book_use(*item) => continue,
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
+                // prisonScreen.js onEndPrisonTime: the days served, the door goes
+                Intent::Ui(ask) if ask.screen == "prison" && ask.verb == "Served" => {
+                    world.prison_days = None;
+                    world.set_door(None);
+                    continue;
+                }
                 Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
                     let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
                     self.realm_act(world, &ask.verb, a, now);
@@ -1374,7 +1380,15 @@ impl Driver {
     fn act_answered(&mut self, k: &str, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
         use dfo_net::realm_session::ActAnswer;
         match answer {
-            ActAnswer::Yes { set, .. } => {
+            ActAnswer::Yes { set, cr, .. } => {
+                // arrestFlow.js SwitchToPrisonScreen: a court that sent the player to prison opens its days
+                // (courtActs.js answered: `cr.o` the outcome, `cr.d` the days)
+                if let Some(d) =
+                    cr.as_ref().filter(|c| c["o"] == "prison").and_then(|c| c["d"].as_i64()).filter(|d| *d > 0)
+                {
+                    world.prison_days = Some(d);
+                    world.set_door(Some("prison".into()));
+                }
                 if let Some(save) = self.entity.as_mut() {
                     for (f, v) in set.iter() {
                         save[f.as_str()] = v.clone();
