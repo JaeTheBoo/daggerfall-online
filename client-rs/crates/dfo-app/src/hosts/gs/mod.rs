@@ -15,6 +15,7 @@
 pub mod blow;
 pub mod body;
 pub mod maul;
+pub mod pump;
 pub mod told;
 pub mod vitals;
 // shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
@@ -22,6 +23,8 @@ pub mod vitals;
 #[allow(dead_code)]
 pub mod wear;
 
+use dfo_audio::clips::{hit_sound_for, ENEMY_HIT_VOLUME};
+use dfo_audio::cues::{Clip, Cue};
 use dfo_items::locale::LocaleText;
 use dfo_net::gs_hosts::foes::FoesEvent;
 use dfo_net::gs_hosts::led::LedEvent;
@@ -85,6 +88,8 @@ pub struct GsDisplay {
     pub text: LocaleText,
     /// The last frame's rows, for the draw and the tests.
     pub last: GsOut,
+    /// The hit sounds' roll.
+    seed: u32,
 }
 
 impl GsDisplay {
@@ -146,9 +151,8 @@ impl GsDisplay {
                 self.bodies.held(*key, i);
             }
             HostEvent::Led(LedEvent::LetGo(key)) => d.led.hold(*key as i64, false),
-            // shortcut: the led host calls the pool's `fell` from its pump, which the online driver runs with the
-            // session (GsSession::after_update_with); until it does, a held foe's death by the stream's record stands
-            // in for its body falling.
+            // the led host's pump (hosts::gs::pump) calls the pool's `fell` too, a report later; the stream's record
+            // lays the body at once, and a second fall of the same body is the same body
             HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => pool.fell.push(*key),
             HostEvent::Led(LedEvent::Lives(key)) => self.bodies.lives(*key, now),
             HostEvent::Led(LedEvent::Away(key)) => self.bodies.away(*key),
@@ -187,6 +191,27 @@ impl GsDisplay {
             }
             _ => {}
         }
+    }
+
+    /// What the last frame's verdicts play (gsBlowHost.js landServedBlow, landServedShot): a swing or a shaft that took
+    /// health rings its hit, a spell's landing rings none; and the health the server's `harm` rows took off this player,
+    /// for the fight's pain cry. A held foe's blow at another plays nothing here: its number is the server's to land.
+    // shortcut: Played carries no blade and no foe feet, so the hit is a weapon's, heard at the ear, and a miss's
+    // sound (zeroDamageHitSound needs the blade) plays none; carry both on Played once the swing pass keeps them.
+    pub fn played(&mut self) -> (Vec<Cue>, f64) {
+        let (mut cues, mut harm) = (Vec::new(), 0.0);
+        for p in &self.last.plays {
+            match p {
+                Play::Blow(b) if b.d > 0.0 && !b.spell => {
+                    self.seed = (self.seed | 1).wrapping_mul(0x2c1b_3c6d).rotate_left(13);
+                    let clip = hit_sound_for(true, f64::from(self.seed) / (f64::from(u32::MAX) + 1.0));
+                    cues.push(Cue::OneShot { clip: Clip::Index(clip as u32), volume: ENEMY_HIT_VOLUME, pitch: 1.0 });
+                }
+                Play::Harm(d) => harm += d,
+                _ => {}
+            }
+        }
+        (cues, harm)
     }
 
     /// `--scene gs`: the offline sample, what a dungeon's server would say on its first frames (its welcome, a foe it
@@ -244,6 +269,21 @@ mod tests {
         assert!(out.died);
         assert_eq!(out.plays, vec![Play::Harm(4.0)]);
         assert_eq!(out.words.len(), 1);
+    }
+
+    #[test]
+    fn a_landed_swing_rings_a_hit_a_spell_none_and_the_harm_is_summed() {
+        let blow = |d: f64, spell: bool| {
+            Play::Blow(blow::Played { key: "x5".into(), d, shaft: false, spell, dose_spent: false })
+        };
+        let mut g = GsDisplay::default();
+        g.last.plays = vec![blow(7.0, false), blow(0.0, false), blow(5.0, true), Play::Harm(3.0), Play::Harm(2.5)];
+        let (cues, harm) = g.played();
+        assert_eq!(harm, 5.5);
+        assert_eq!(cues.len(), 1, "{cues:?}");
+        let Cue::OneShot { clip: Clip::Index(c), volume, .. } = &cues[0] else { panic!("{cues:?}") };
+        assert!((dfo_audio::clips::sound::HIT1 as u32..dfo_audio::clips::sound::HIT1 as u32 + 5).contains(c));
+        assert_eq!(*volume, ENEMY_HIT_VOLUME);
     }
 
     #[test]

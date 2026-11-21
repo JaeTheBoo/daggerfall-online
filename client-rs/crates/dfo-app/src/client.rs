@@ -584,6 +584,20 @@ impl Client {
             self.combat.gs.session = seat.and_then(|o| o.driver.gs.take());
             self.seat_lent = self.combat.gs.session.is_some();
         }
+        // gsout: the PvP hosts' online rows: my relay id, the referee's words, my feet, facing and life, the place
+        // shortcut: the open zone (`wildHere`: Cyrodiil's mask under my feet), the street's watch, the motor and my
+        // effects are not read online yet, so the flag holds the referee's words but stands outside the zone.
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let (me, wref) = o.pvp_rows();
+            let v = dfo_intent::WorldSource::view(&o.world);
+            let e = v.pose.eye.map(f64::from);
+            let p = &mut self.combat.feed.pvp;
+            (p.me, p.wref) = (me, wref);
+            p.outdoors = matches!(v.place, Some(Place::Exterior { .. }));
+            p.alive = v.hud.health.0 > 0.0;
+            p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
+            p.yaw = v.pose.yaw.into();
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -610,10 +624,49 @@ impl Client {
         if let Some(h) = &mut self.hud {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
+        // gsout: the verdicts played (the hits' sounds; the harm as the pain cry's hurt, read next frame), the pieces
+        // handed to the pack as the pickup band's cards, and the server's call of this player's death as health at none
+        let (died, given) = (gs.died, gs.given.clone());
+        let (cues, harm) = self.gs.played();
+        self.audio.bus.post_all(cues);
+        self.combat.feed.fight.hurt = harm;
+        self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let moved: Vec<_> = given
+                .into_iter()
+                .filter_map(|(v, n)| match v {
+                    serde_json::Value::Object(m) => Some((dfo_items::Item(m), n)),
+                    _ => None,
+                })
+                .collect();
+            if !moved.is_empty() {
+                o.world.heard_take(&dfo_loot::rarity::Ladder::new(crate::itemart::rules()), &moved);
+            }
+            if died {
+                let v = dfo_net::gs_hosts::vitals::Vitals { health: 0.0, ..self.combat.gs.vitals() };
+                self.combat.gs.set_vitals(v);
+                o.world.heard_vitals(&v);
+            }
+        }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
         // hosts3-dungeon2: the vitals pump and its held report (gsShadowHost.js pump), and a cut's pools shown
         let gs_mode = self.combat.feed.gs.mode.unwrap_or(dfo_net::gs_hosts::Mode::Other);
-        crate::hosts::gs::vitals::pump(&mut self.combat.gs, self.clock_ms, gs_mode);
+        // gsout: the whole pump (vitals, led, wear), in the room's frame the cast door tells in, with the save's set
+        {
+            let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            let (cast, worn) = online.map_or((None, None), |o| (o.cast_frame(), o.driver.worn.clone()));
+            let to = |p: [f64; 3]| cast.as_ref().map_or(p, |c| c.tell(p, [0.0; 3]).0);
+            let room = dfo_net::gs_hosts::RoomAt::To(&to);
+            let e = self.source.view().pose.eye.map(f64::from);
+            let at = crate::hosts::gs::pump::PumpAt {
+                now: self.clock_ms,
+                mode: gs_mode,
+                frame: cast.is_some().then_some(&room),
+                body: Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]),
+                worn: worn.as_ref(),
+            };
+            crate::hosts::gs::pump::pump(&mut self.combat.gs, &at);
+        }
         if crate::hosts::gs::vitals::cut(&self.combat.gs.told.events) {
             if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 o.world.heard_vitals(&self.combat.gs.vitals());
@@ -630,6 +683,22 @@ impl Client {
                 self.magic.feed.book = o.book().to_vec();
             }
             self.magic.feed.frame = o.cast_frame();
+            // gsout: my own aura and kit at my feet, as the service last stated them
+            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and a rider's
+            // fold and the travel view are not read; feed them once the relay and the view carry them.
+            let (own_aura, own_kit) = o.own_aura();
+            let pose = dfo_intent::WorldSource::view(&o.world).pose;
+            let spawned = dfo_intent::WorldSource::view(&o.world).place.is_some();
+            let e = pose.eye.map(f64::from);
+            self.magic.feed.aura = crate::hosts::magic::aura::AuraFeed {
+                online: true,
+                spawned,
+                feet: [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]],
+                yaw: pose.yaw.into(),
+                own_aura,
+                own_kit,
+                ..Default::default()
+            };
         }
         let (view, player) = (self.source.view(), self.source.player());
         let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());

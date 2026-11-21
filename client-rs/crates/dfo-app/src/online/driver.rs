@@ -128,6 +128,10 @@ pub struct Driver {
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
     pub pack: Vec<i64>,
+    /// The save's worn set and its unnamed slots, which the game server's wear host tells (`wornOf`).
+    pub worn: Option<(dfo_net::gs_hosts::wear::Worn, Vec<u32>)>,
+    /// The open zone referee's words heard since the PvP hosts last took them (`onWildRef`).
+    pub wref: Vec<Value>,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -289,6 +293,8 @@ impl Driver {
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
+            worn: None,
+            wref: Vec::new(),
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -511,6 +517,7 @@ impl Driver {
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
         self.entity = Some(save.clone());
+        self.worn = Some(crate::hosts::gs::pump::worn_of_save(save));
         // the profession book reads as the save's character (`characterIdOf(playerEntity)`), from a new book each entry
         let character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
         super::prof::rejoined(&mut world.prof, character);
@@ -583,6 +590,10 @@ impl Driver {
         let Some(r) = self.relay.as_mut() else { return };
         for e in r.take_events() {
             world.heard_relay(&e);
+            // gsout: the referee's word, for the PvP hosts
+            if let Event::Feature { on: "onWildRef", args } = &e {
+                self.wref.extend(args.first().cloned());
+            }
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
                 let mut g = GsSession::new(url, true, Box::new(rand01));
