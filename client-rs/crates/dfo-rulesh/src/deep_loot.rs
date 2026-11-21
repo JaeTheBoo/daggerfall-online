@@ -406,7 +406,7 @@ impl<O> UnderwaterLoot<O> {
             return;
         }
         let shore = if h.in_or_above_deep_water(l::DEEP_WATER_PULSE_DEPTH) { 1.0 } else { l::SHORE_LOOT_PULSE_MULTIPLIER };
-        let mut depth = |h: &mut H| l::depth_spawn_multiplier(h.column(pos[0], pos[2]).map(|c| c.depth), s.water_depth);
+        let depth = |h: &mut H| l::depth_spawn_multiplier(h.column(pos[0], pos[2]).map(|c| c.depth), s.water_depth);
         let mut cluster = false;
         let mut stray = false;
         let cr = ClusterRoll {

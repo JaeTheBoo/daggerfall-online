@@ -92,3 +92,4 @@ pub fn check(file: &str, min_cases: usize, mut run: impl FnMut(&str, &[Value]) -
     assert!(failed.is_empty(), "{file}: {count} cases differ:\n{}", failed.join("\n"));
     assert!(all.len() >= min_cases, "{file} shrank: {} cases", all.len());
 }
+pub mod tape;
