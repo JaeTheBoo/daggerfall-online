@@ -16,6 +16,7 @@
 pub mod mounted;
 
 use dfo_ui_cards::history::{HistoryAct, PlayerHistory};
+use dfo_ui_panes::listpicker::{ListPicker, PickerAnswer};
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;
@@ -430,7 +431,6 @@ enum Ask {
     /// The travel map's find field (travelMapWindow.js:_openFindBox).
     TravelFind,
     /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
-    TravelPick(Vec<String>),
     /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
@@ -506,6 +506,8 @@ pub struct Screens {
     /// The window's size at the last draw, for clicks.
     size: (f64, f64),
     clock: f64,
+    /// The list picker over the travel map (listPicker.js ListPickerWindow), and the names it picks from.
+    list: Option<ListPicker>,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
     /// pkg-dungeon: the dungeon meshes the automap reveal has seen, for the classic window's plan (None outside).
@@ -865,6 +867,7 @@ impl Screens {
             info: None,
             size: (1.0, 1.0),
             clock: 0.0,
+            list: None,
             plan_due: false,
             dungeon_seen: None,
             map_mode: ViewMode::Original,
@@ -1027,6 +1030,7 @@ impl Screens {
     fn close(&mut self) {
         self.open = None;
         self.host_box = None;
+        self.list = None;
     }
 
     /// A box over the window up, answered into `ask`.
@@ -1045,6 +1049,16 @@ impl Screens {
         self.boxes.boxes.retain(|b| !gone.contains(&b.id));
         if self.boxes.done() && self.shown() == Some(Screen::Prompt) {
             self.close();
+        }
+    }
+
+    /// The list picker answered: a pick finds the place on the map (travelMapWindow.js findLocation), a cancel closes it.
+    fn picked(&mut self, a: PickerAnswer) {
+        let Some(l) = self.list.take() else { return };
+        if let PickerAnswer::Pick(i) = a {
+            if let Some(name) = l.items.get(i) {
+                self.travel_find(name);
+            }
         }
     }
 
@@ -1067,11 +1081,6 @@ impl Screens {
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
-            (Ask::TravelPick(names), BoxAnswer::Pick(i)) => {
-                if let Some(name) = names.get(i) {
-                    self.travel_find(name);
-                }
-            }
             // spellbookWindow.js:_rename: a non-empty answer only.
             (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
                 self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
@@ -1142,6 +1151,12 @@ impl Screens {
             }
             return true;
         }
+        if let Some(l) = self.list.as_mut() {
+            if let Some(a) = l.key(&name) {
+                self.picked(a);
+            }
+            return true;
+        }
         let toggle = !repeat && opens == Some(*shown);
         // The pause window closes on Escape's release; the spellbook and the travel map are told of their key.
         if toggle && !matches!(shown, Screen::Pause | Screen::Spellbook | Screen::Travel) {
@@ -1161,6 +1176,13 @@ impl Screens {
             }
             return true;
         }
+        if let Some(l) = self.list.as_mut().filter(|_| self.open.is_some()) {
+            let now = self.clock * 1000.0;
+            if let Some(a) = at.and_then(|(vx, vy)| l.click(vx, vy, now)) {
+                self.picked(a);
+            }
+            return true;
+        }
         self.is_open() && self.route(Ev::Click { at, right }, ctx)
     }
 
@@ -1175,6 +1197,10 @@ impl Screens {
     /// The pointer moved to window pixels `(x, y)`: the travel map's and the spellbook's hover, the automap's drag.
     pub fn pointer(&mut self, x: f64, y: f64, ctx: &Ctx) {
         let Some((vx, vy)) = point_to_native(native_metrics(self.size.0, self.size.1), x, y) else { return };
+        if let Some(l) = self.list.as_mut() {
+            l.hover(vx, vy, false);
+            return;
+        }
         match (self.open.as_mut(), self.art.as_ref()) {
             (Some((_, Window::Travel(t))), Some(art)) => {
                 if let Some(world) = art.world.as_ref() {
@@ -1196,6 +1222,10 @@ impl Screens {
 
     /// The wheel turned (positive: down the page).
     pub fn wheel(&mut self, dy: f64, ctx: &Ctx) {
+        if let Some(l) = self.list.as_mut() {
+            l.wheel(dy.signum());
+            return;
+        }
         if self.boxes.done() {
             self.route(Ev::Wheel(dy), ctx);
         }
@@ -1432,10 +1462,10 @@ impl Screens {
                             BoxKind::Field { label: "Find".into(), numeric: false, max: 32, value: String::new() };
                         Act::Ask(Ask::TravelFind, vec!["Enter name of place : ".into()], field)
                     }
-                    // listPicker.js:ListPickerWindow over the region's names.
+                    // travelMapWindow.js:_showLocationList: listPicker.js ListPickerWindow over the region's names
                     TravelIntent::List(names) => {
-                        let picker = BoxKind::Picker { items: names.clone(), at: 0 };
-                        Act::Ask(Ask::TravelPick(names), Vec::new(), picker)
+                        self.list = Some(ListPicker::new(names, 0));
+                        Act::None
                     }
                     TravelIntent::None => Act::None,
                 }
@@ -2019,6 +2049,9 @@ impl Screens {
             Window::Vendor(v) => v.draw(&mut q, &shows, fw, fh, font),
             Window::LevelUp(l) => l.draw(&mut q, &shows, fw, fh, font),
             Window::Prompt => {}
+        }
+        if let Some(l) = self.list.as_mut() {
+            l.draw(&mut q, fw, fh, art.list_picker, font);
         }
         self.boxes.draw(&mut q, m, font, Some(&art.boxes));
         art.ui.draw(gpu, target, width, height, &q, None);
