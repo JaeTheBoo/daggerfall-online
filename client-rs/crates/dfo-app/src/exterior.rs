@@ -434,6 +434,11 @@ impl Ground {
         self.pixels.get(&p).map(|px| (px.samples.as_slice(), px.tiles.as_slice()))
     }
 
+    /// Built pixel `p`'s nature flats (archive, record, scene position), None while it is not held.
+    pub fn pixel_flats(&self, p: (i32, i32)) -> Option<&[(u16, u32, [f32; 3])]> {
+        self.pixels.get(&p).map(|px| px.flats.as_slice())
+    }
+
     /// Pixel `p`'s world climate (groundClimateIndex) and, on the Bay, its region (BAY-OWN: POLITIC.PAK is the Bay's).
     pub fn pixel_land(&self, p: (i32, i32)) -> Result<(i32, Option<i32>), String> {
         let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;
@@ -441,6 +446,12 @@ impl Ground {
         let maps = MapsFile::new(m, c, pk).map_err(|e| e.0)?;
         let climate = GroundWoods { bay: &woods, continent: &self.continent }.climate(&maps, p.0, p.1);
         Ok((climate, dfo_terrain::in_bay(p.0, p.1).then(|| maps.region_index_at(p.0, p.1))))
+    }
+
+    /// The continent's frame in Bay coordinates, as the lands read their neighbours.
+    pub fn lands_frame(&self) -> dfo_rulesg::lands::Frame {
+        let c = &self.continent;
+        dfo_rulesg::lands::Frame { x0: c.x0 as f64, y0: c.y0 as f64, w: c.w as f64, h: c.h as f64 }
     }
 
     /// The town pixel's stamped rect in its tiles (inclusive), None with no town on it.

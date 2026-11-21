@@ -141,8 +141,9 @@ impl Hosts {
         let land = |p: (i32, i32)| {
             let (samples, tiles) = g.pixel_terrain(p)?;
             let rect = town.filter(|t| (t.0, t.1) == p).map(|t| t.2);
-            Some(PixelLand { samples, tiles, rect })
+            Some(PixelLand { samples, tiles, rect, flats: g.pixel_flats(p).unwrap_or(&[]) })
         };
+        self.landmarks.frame(&g.lands_frame(), &land);
         let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from));
         let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
