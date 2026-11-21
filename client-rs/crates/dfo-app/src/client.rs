@@ -1199,6 +1199,10 @@ impl Client {
             o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
             let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
             let rows = rows.with_scene(&o.scene, &mut o.world, &me_id, dungeon);
+            // pkg-winrows-profwords: the professions book's rows, the maker's cauldron and the station's work
+            let pl = dfo_intent::WorldSource::player(&o.world);
+            let (shop, gold) = (pl.and_then(|p| p.shop.clone()), pl.map_or(0, |p| p.gold));
+            let rows = rows.with_prof(&mut o.prof_rows, &o.world.prof.book, shop.as_ref(), intents, gold.max(0) as u64);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
@@ -1212,6 +1216,10 @@ impl Client {
             };
             r
         });
+        // pkg-winrows-profwords: ui/potionMakerWindow's grid, cauldron and recipes online
+        if let Some(p) = net_rows.as_ref().and_then(|r| r.prof.as_ref()) {
+            self.panels.feed.potion = p.potion.clone();
+        }
         let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
             Some(r) => Box::new(r),
             None => Box::new(crate::hosts::windows::feed::NoRows),

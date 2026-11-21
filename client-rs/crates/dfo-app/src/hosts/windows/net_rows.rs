@@ -32,6 +32,8 @@ pub struct NetRows {
     // pkg-winrows-wsscene: the scene stood in (online/world_state.rs)
     pub exit: Option<f64>,
     pub fighting: bool,
+    // pkg-winrows-profwords: the professions book's rows (online/prof_rows.rs)
+    pub prof: Option<crate::online::prof_rows::ProfFrame>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -115,6 +117,7 @@ impl NetRows {
             drive: Vec::new(),
             exit: None,
             fighting: false,
+            prof: None,
         }
     }
 }
@@ -222,7 +225,46 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-profwords
+impl NetRows {
+    /// The frame's rows the professions book gives (world.prof.book, online/prof.rs) and the maker's cauldron, with the
+    /// Work tab's writ reads heard among this frame's answers.
+    pub fn with_prof(
+        mut self,
+        rows: &mut crate::online::prof_rows::ProfRows,
+        book: &dfo_trades::professions::book::ProfBook,
+        shop: Option<&dfo_intent::Shop>,
+        intents: &[dfo_intent::Intent],
+        gold: u64,
+    ) -> Self {
+        for a in &self.answers {
+            rows.heard(&a.reply);
+        }
+        let f = rows.frame(book, self.entity.as_ref(), shop, intents, gold);
+        self.words.extend(f.words.iter().cloned());
+        self.prof = Some(f);
+        self
+    }
+}
+
 impl WindowRows for NetRows {
+    // pkg-winrows-profwords
+    fn potion_door(&self) -> Option<super::potion::Door> {
+        self.prof.as_ref().and_then(|p| p.door.clone())
+    }
+    fn potion_mix(&self) -> Option<String> {
+        self.prof.as_ref().and_then(|p| p.mix.clone())
+    }
+    fn cauldron(&self) -> Vec<super::potion::Unit> {
+        self.prof.as_ref().map(|p| p.cauldron.clone()).unwrap_or_default()
+    }
+    /// craftWritHost.js: the writ by id among the Work tab's crafts, its craft book, and the pack.
+    fn writ(&self, id: &str) -> Option<(dfo_economy::craft_writ::CraftBook, Vec<Value>, super::craft_writ::Writ)> {
+        use crate::online::prof_rows::{craft_book, writ_of};
+        let p = self.prof.as_ref()?;
+        let w = p.writs.iter().find(|w| w.get("id").and_then(Value::as_str) == Some(id))?;
+        Some((craft_book(&p.writs), p.items.clone(), writ_of(w)))
+    }
     // pkg-winrows-wsbook
     fn challenge(&self) -> Option<super::standing::Challenge> {
         self.challenge.clone()

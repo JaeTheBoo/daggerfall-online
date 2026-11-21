@@ -9,6 +9,8 @@ pub mod driver;
 pub mod front;
 pub mod ground;
 pub mod prof;
+// pkg-winrows-profwords
+pub mod prof_rows;
 pub mod save;
 pub mod sheet;
 // pkg-winrows-wsbook
@@ -153,6 +155,8 @@ pub struct OnlineWorld {
     pub book: world_book::WorldBook,
     // pkg-winrows-wsscene: the scene of the place stood in, for the window rows
     pub scene: world_state::SceneState,
+    // pkg-winrows-profwords: the professions book's window rows (online/prof_rows.rs)
+    pub prof_rows: prof_rows::ProfRows,
 }
 
 impl OnlineWorld {
@@ -197,6 +201,8 @@ impl OnlineWorld {
             stream: Default::default(),
             http: reqwest::Client::new(),
             region: -1,
+            // pkg-winrows-profwords
+            prof_rows: Default::default(),
             sheet: None,
             counter: Default::default(),
             book: Default::default(), // pkg-winrows-wsbook
