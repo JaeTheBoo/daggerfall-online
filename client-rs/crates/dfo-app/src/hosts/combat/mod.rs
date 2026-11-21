@@ -96,6 +96,8 @@ impl CombatHosts {
             fatigue: f.0.into(),
             max_fatigue: f.1.into(),
         });
+        // pkg-worldhosts: the owed grants the led host waits on (grantOwed.js f._grantDue)
+        self.gs.game.grant_due = self.social.owing.due_keys();
         self.gs.step(now_ms, dt, &feed.gs, &mut out);
         self.pvp.step(now_ms, &feed.pvp, player, &mut out);
         let [w, h] = if self.screen[0] > 0.0 { self.screen } else { [1280.0, 720.0] };

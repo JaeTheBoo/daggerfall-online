@@ -226,6 +226,10 @@ impl GrantOwed {
     pub fn due(&self, foe: &str) -> bool {
         self.due.contains_key(foe)
     }
+    /// Every foe whose grant is owed (`owner|id`, the pool's own naming), for the led host's stand (gsLedHost.js:208).
+    pub fn due_keys(&self) -> Vec<String> {
+        self.due.keys().cloned().collect()
+    }
     /// `ask(f, kind)`: `held` the foe already holds a grant, `marked` it stands with a mark only a grant gives
     /// (`markedFoe`), `live` the grant law is on for this page.
     #[allow(clippy::too_many_arguments)]
@@ -728,6 +732,8 @@ mod tests {
         assert_eq!(out.intents.len(), GRANT_OWED_TRIES as usize, "three tries, then it stops");
         g.ask(0.0, "f3", "enc", true, true, true, &mut out);
         assert!(!g.due("f3"), "a foe with its grant asks none");
+        g.owe("a|7");
+        assert!(g.due_keys().contains(&"a|7".to_owned()), "the led host reads what is owed");
     }
 
     #[test]
