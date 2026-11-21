@@ -233,6 +233,159 @@ impl AcctBook {
     }
 }
 
+/// One piece a Reforge page lists (src/ui/reforgeWindow.js `mountReforgeWindow`'s rows), as reforge.js's law reads it.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ForgeRow {
+    /// `nameOf(it)` (itemLongName) and `tierLabel(it)`.
+    pub name: String,
+    pub tier: String,
+    /// The page's price: the Reforge's (`reforgePrice`), the Imbue's (`imbuePrice`), as shards and gold.
+    pub price: Option<(f64, f64)>,
+    /// The Salvage's shards (`salvageShards`).
+    pub shards: f64,
+    /// The row's own press's refusal word (`salvageRefusal`, `imbueRefusal`), `None` when it may be pressed.
+    pub why: Option<&'static str>,
+    /// The Imbue's target tier (`imbueTarget`).
+    pub to: Option<&'static str>,
+    /// The Reforge's card: identified, and each line (`affixLine`) with its Reforge's and Hone's refusal where the line
+    /// takes one (`Some(None)`: it may be pressed).
+    pub identified: bool,
+    pub lines: Vec<(String, Option<Option<&'static str>>, Option<Option<&'static str>>)>,
+    /// `honePrice(it)`.
+    pub hone: Option<(f64, f64)>,
+}
+
+/// The Reforge pages' model (reforgeWindow.js `render`'s rows) over the record's pack and purse.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ReforgeModel {
+    /// `shardsHeld(items)` and `totalGoldAmount(player)`.
+    pub shards: f64,
+    pub gold: f64,
+    pub reforge: Vec<ForgeRow>,
+    pub salvage: Vec<ForgeRow>,
+    pub imbue: Vec<ForgeRow>,
+    /// LOOT18 `everyMagic(rows)`: the Magic pieces Salvage may break now and their shards, two at the least.
+    pub every_magic: Option<(usize, f64)>,
+}
+
+fn forge_gen() -> &'static dfo_loot::generate::Gen {
+    static GEN: std::sync::OnceLock<dfo_loot::generate::Gen> = std::sync::OnceLock::new();
+    GEN.get_or_init(|| dfo_loot::generate::Gen::new(dfo_items::ItemRules::new(dfo_items::Rri::default())))
+}
+
+/// reforgeWindow.js `mountReforgeWindow`'s offers over the record: the Reforge's rows (`reforgePrice` and
+/// `reforgeableLines`) and the picked piece's card, the Salvage's (salvageable first, then the classic pieces that say
+/// why) with SALVAGE EVERY MAGIC, and the Imbue's (`imbueTarget`). The law is dfo-rulesd's reforge.rs.
+// shortcut: the realm's locked templates (Binds `realm_locked`) are read as none and the potion book as the default;
+// the Codex, Imprint, Scry, Sockets and Lift pages are not modelled. Upgrade when those pages are driven online.
+pub fn reforge_model(record: &Value) -> ReforgeModel {
+    use dfo_rulesd::systems::reforge::{hone_price, reforge_price, salvage_shards, Forge, Payer};
+    let gen = forge_gen();
+    let rules = &gen.rules;
+    let ladder = dfo_loot::rarity::Ladder::new(rules);
+    let potions = Default::default();
+    let mint = |n: f64| dfo_loot::spoils::gate::welkynd_shards(dfo_loot::spoils::Mint { gen, ladder: &ladder }, n);
+    let forge = Forge {
+        gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: dfo_rulesc::systems::item::marks::Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
+    let items: Vec<dfo_items::Item> = pack_items(record).filter_map(dfo_items::Item::from_value).collect();
+    let payer = Payer {
+        items: items.clone(),
+        gold_pieces: record.get("goldPieces").and_then(Value::as_f64).unwrap_or(0.0),
+        ..Payer::default()
+    };
+    let pair = |p: dfo_rulesd::systems::reforge::Price| (p.shards, p.gold);
+    let row = |it: &dfo_items::Item| ForgeRow {
+        name: rules.item_long_name(it, Default::default()),
+        tier: ladder.tier_label(it),
+        identified: dfo_items::inventory::item_is_identified(it),
+        ..ForgeRow::default()
+    };
+    let reforge = items
+        .iter()
+        .filter(|it| reforge_price(it).is_some() && !ladder.reforgeable_lines(it).is_empty())
+        .map(|it| {
+            let may = ladder.reforgeable_lines(it);
+            let hone = ladder.honeable_lines(it);
+            let hp = hone_price(it);
+            let n = it.get("affixes").and_then(Value::as_array).map_or(0, Vec::len);
+            ForgeRow {
+                price: reforge_price(it).map(pair),
+                hone: hp.map(pair),
+                lines: (0..n)
+                    .map(|i| {
+                        (
+                            ladder.affix_line(it, i),
+                            may.contains(&i).then(|| forge.reforge_refusal(it, i as f64, &payer)),
+                            (hp.is_some() && hone.contains(&i)).then(|| forge.hone_refusal(it, i as f64, &payer)),
+                        )
+                    })
+                    .collect(),
+                ..row(it)
+            }
+        })
+        .collect();
+    let refusal = |it: &dfo_items::Item| forge.salvage_refusal(Some(it));
+    let salvage: Vec<ForgeRow> = items
+        .iter()
+        .filter(|it| {
+            salvage_shards(Some(it)) > 0.0
+                && !matches!(refusal(it), Some("aetheric" | "gilded" | "artifact" | "quest" | "off"))
+        })
+        .chain(items.iter().filter(|it| refusal(it) == Some("classic")))
+        .map(|it| ForgeRow { shards: salvage_shards(Some(it)), why: refusal(it), ..row(it) })
+        .collect();
+    let magics: Vec<&dfo_items::Item> = items
+        .iter()
+        .filter(|it| {
+            salvage_shards(Some(it)) > 0.0
+                && !matches!(refusal(it), Some("aetheric" | "gilded" | "artifact" | "quest" | "off"))
+        })
+        .filter(|it| it.get("rarity").and_then(Value::as_str) == Some("magic") && refusal(it).is_none())
+        .collect();
+    let imbue = items
+        .iter()
+        .filter_map(|it| {
+            let to = forge.imbue_target(it)?;
+            Some(ForgeRow {
+                to: Some(to),
+                price: forge.imbue_price(it).map(pair),
+                why: forge.imbue_refusal(it, &payer),
+                ..row(it)
+            })
+        })
+        .collect();
+    ReforgeModel {
+        shards: shards_held(&items),
+        gold: total_gold(record),
+        reforge,
+        salvage,
+        imbue,
+        every_magic: (magics.len() >= 2)
+            .then(|| (magics.len(), magics.iter().map(|it| salvage_shards(Some(it))).sum())),
+    }
+}
+
+/// reforge.js `shardsHeld(items)` (dfo-sysb portal_stone's port): the Welkynd Shards the pack may spend (not locked,
+/// not worn).
+fn shards_held(items: &[dfo_items::Item]) -> f64 {
+    items
+        .iter()
+        .filter(|it| {
+            !it.is_true("locked")
+                && !it.has("equipSlot")
+                && it.get("group").and_then(Value::as_str) == Some("Gems")
+                && it.get("templateIndex").and_then(Value::as_f64)
+                    == Some(dfo_loot::spoils::gate::WELKYND_SHARD_TEMPLATE as f64)
+        })
+        .map(|it| it.get("stackCount").and_then(Value::as_f64).unwrap_or(1.0))
+        .sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

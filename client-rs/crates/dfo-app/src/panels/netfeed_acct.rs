@@ -30,6 +30,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
     feed.questlines = Some(Box::new(QlOffers::of(e)));
+    feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model(e))));
     // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
     // it lands (asked on opening, AcctBook::shown)
     if let Some((m, b, home)) = rows.home {
@@ -570,15 +571,15 @@ impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
 // names the sign only and a star's card has its name, kind and stat words; the search and respec read the sky's
 // names and nothing else. Upgrade with firmamentWindow.js's model (1254 lines).
 struct Firm {
-    nodes: Vec<dfo_uiworld::firmament::FirmNode>,
-    edges: Vec<dfo_uiworld::firmament::FirmEdge>,
+    nodes: Vec<dfo_ui_world::firmament::FirmNode>,
+    edges: Vec<dfo_ui_world::firmament::FirmEdge>,
     f: dfo_net::ui::inbound_acct::Firmament,
 }
 
 impl Firm {
     fn of(f: &dfo_net::ui::inbound_acct::Firmament) -> Self {
         use dfo_powers::firmament::tree::{sky, Kind, Ring};
-        use dfo_uiworld::firmament::{FirmEdge, FirmNode, NodeKind};
+        use dfo_ui_world::firmament::{FirmEdge, FirmNode, NodeKind};
         let nodes = sky()
             .nodes
             .iter()
@@ -606,11 +607,11 @@ impl Firm {
     }
 }
 
-impl dfo_uiworld::firmament::FirmamentState for Firm {
-    fn nodes(&self) -> &[dfo_uiworld::firmament::FirmNode] {
+impl dfo_ui_world::firmament::FirmamentState for Firm {
+    fn nodes(&self) -> &[dfo_ui_world::firmament::FirmNode] {
         &self.nodes
     }
-    fn edges(&self) -> &[dfo_uiworld::firmament::FirmEdge] {
+    fn edges(&self) -> &[dfo_ui_world::firmament::FirmEdge] {
         &self.edges
     }
     fn held(&self, key: &str) -> bool {
@@ -640,7 +641,7 @@ impl dfo_uiworld::firmament::FirmamentState for Firm {
     }
     fn summary(
         &self,
-    ) -> (String, String, Vec<dfo_uiworld::firmament::StatLine>, Vec<dfo_uiworld::firmament::StatLine>) {
+    ) -> (String, String, Vec<dfo_ui_world::firmament::StatLine>, Vec<dfo_ui_world::firmament::StatLine>) {
         let sign = self
             .f
             .tree
@@ -655,8 +656,8 @@ impl dfo_uiworld::firmament::FirmamentState for Firm {
             Vec::new(),
         )
     }
-    fn tip(&self, key: &str) -> dfo_uiworld::firmament::Tip {
-        use dfo_uiworld::firmament::{kind_words, StatLine, Tip};
+    fn tip(&self, key: &str) -> dfo_ui_world::firmament::Tip {
+        use dfo_ui_world::firmament::{kind_words, StatLine, Tip};
         let Some(n) = self.nodes.iter().find(|n| n.key == key) else { return Tip::default() };
         let lines = dfo_powers::firmament::tree::firm_node(key)
             .map(|p| {
@@ -679,6 +680,117 @@ impl dfo_uiworld::firmament::FirmamentState for Firm {
             return Vec::new();
         }
         self.nodes.iter().filter(|n| n.name.to_lowercase().contains(&q)).map(|n| n.key.clone()).collect()
+    }
+}
+
+/// src/ui/reforgeWindow.js `mountReforgeWindow` over inbound_acct's `reforge_model`: the Reforge's rows and the
+/// picked piece's card, the Salvage's rows with SALVAGE EVERY MAGIC, the Imbue's rows.
+// shortcut: Codex, Imprint, Scry, Sockets and Lift list nothing (the codex is the account's, the scry the map's); see
+// inbound_acct::reforge_model. Upgrade when those pages are driven online.
+struct Reforge(dfo_net::ui::inbound_acct::ReforgeModel);
+
+fn price_of(p: Option<(f64, f64)>) -> Option<dfo_ui_systems::reforge::Price> {
+    p.map(|(s, g)| dfo_ui_systems::reforge::Price { shards: s as i64, gold: g as i64 })
+}
+
+impl dfo_ui_systems::reforge::ReforgeState for Reforge {
+    fn purse(&self) -> dfo_ui_systems::reforge::Price {
+        dfo_ui_systems::reforge::Price { shards: self.0.shards as i64, gold: self.0.gold.max(0.0).trunc() as i64 }
+    }
+    fn offers(&self, page: dfo_ui_systems::reforge::ReforgePage) -> Vec<dfo_ui_systems::reforge::Offer> {
+        use dfo_ui_systems::reforge::{ask, reforge_price_text, shards_text, Offer, Press, ReforgePage};
+        match page {
+            ReforgePage::Reforge => self
+                .0
+                .reforge
+                .iter()
+                .map(|r| Offer {
+                    name: r.name.clone(),
+                    sub: r.tier.clone(),
+                    price: reforge_price_text(price_of(r.price)),
+                    press: None,
+                })
+                .collect(),
+            ReforgePage::Salvage => self
+                .0
+                .salvage
+                .iter()
+                .map(|r| Offer {
+                    name: r.name.clone(),
+                    sub: r.tier.clone(),
+                    price: if r.shards > 0.0 { shards_text(r.shards as i64) } else { "No shards".into() },
+                    press: Some(Press {
+                        verb: "Salvage".into(),
+                        why: r.why.map(str::to_string),
+                        price: None,
+                        ask: Some((ask::break_it(&r.name, r.shards as i64), "Break it".into())),
+                    }),
+                })
+                .collect(),
+            ReforgePage::Imbue => self
+                .0
+                .imbue
+                .iter()
+                .map(|r| {
+                    let to = if r.to == Some("rare") { "Rare" } else { "Magic" };
+                    let tier = if r.tier.is_empty() { "Common" } else { &r.tier };
+                    Offer {
+                        name: r.name.clone(),
+                        sub: format!("{tier} to {to}"),
+                        price: reforge_price_text(price_of(r.price)),
+                        press: Some(Press {
+                            verb: "Imbue".into(),
+                            why: r.why.map(str::to_string),
+                            price: price_of(r.price),
+                            ask: Some((ask::imbue(&r.name, to), "Imbue it".into())),
+                        }),
+                    }
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+    fn card(
+        &self,
+        page: dfo_ui_systems::reforge::ReforgePage,
+        i: usize,
+    ) -> Option<dfo_ui_systems::reforge::ReforgeCard> {
+        use dfo_ui_systems::reforge::{hone_note, reforge_note, reforge_refusal, Press, ReforgeCard, ReforgePage};
+        let r = self.0.reforge.get(i).filter(|_| page == ReforgePage::Reforge)?;
+        if !r.identified {
+            return Some(ReforgeCard {
+                title: r.name.clone(),
+                lines: vec![(r.tier.clone(), None), ("Unidentified".into(), None)],
+                notes: vec![reforge_refusal("unknown").into()],
+            });
+        }
+        let press = |verb: &str, why: Option<&'static str>, p| Press {
+            verb: verb.into(),
+            why: why.map(str::to_string),
+            price: price_of(p),
+            ask: None,
+        };
+        let mut lines = vec![(r.tier.clone(), None)];
+        let mut reforges = false;
+        let mut hones = false;
+        for (text, re, ho) in &r.lines {
+            // the window holds one press a line: the Reforge's where the line takes one, else the Hone's
+            reforges |= re.is_some();
+            hones |= ho.is_some();
+            let p = re.map(|w| press("Reforge", w, r.price)).or_else(|| ho.map(|w| press("Hone", w, r.hone)));
+            lines.push((text.clone(), p));
+        }
+        let mut notes = Vec::new();
+        if let (Some(p), true) = (price_of(r.price), reforges) {
+            notes.push(reforge_note(p));
+        }
+        if let (Some(p), true) = (price_of(r.hone), hones) {
+            notes.push(hone_note(p));
+        }
+        Some(ReforgeCard { title: r.name.clone(), lines, notes })
+    }
+    fn every_magic(&self) -> Option<(i64, i64)> {
+        self.0.every_magic.map(|(n, s)| (n as i64, s as i64))
     }
 }
 
