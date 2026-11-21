@@ -158,6 +158,8 @@ pub struct Client {
     // hosts3-jungle
     /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
     pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
+    // pkg-staff draw
+    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
 }
 
 impl Client {
@@ -250,6 +252,8 @@ impl Client {
             dragon_sky: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
+            // pkg-staff draw
+            staff_paint: Default::default(),
         }
     }
 
@@ -541,6 +545,11 @@ impl Client {
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
             }
+            // pkg-staff input: typed staff lines and the staff draw's presses become the staff hosts' requests
+            let mut staff_out = crate::hosts::combat::Out::default();
+            let (st, feed) = (&mut self.combat.staff, &self.combat.feed.staff);
+            let intents = crate::hosts::staff3::input::claim(st, feed, intents, self.clock_ms, false, &mut staff_out);
+            self.staff_said(staff_out);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -683,6 +692,18 @@ impl Client {
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
         }
+        // pkg-staff feed: the hub's staff words, my glyphs, the hub's search answer and where I stand, for the staff
+        // hosts (src/scenes/world.js's staff wiring). The relay and the hub decide who is staff; this only carries words.
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let (words, glyphs, found) = o.staff_rows();
+            let st = &mut self.combat.feed.staff;
+            (st.frozen, st.nudged, st.follow_words) = (words.frozen, words.nudged, words.follow);
+            (st.glyphs, st.hub_found) = (glyphs, found);
+            st.tagged = o.staff_tagged();
+            let h = &self.combat.staff.hook;
+            let seen = o.staff_seen(h.target(), h.pid());
+            (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -690,6 +711,23 @@ impl Client {
             Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
             _ => dfo_net::gs_hosts::Mode::Other,
         });
+        // pkg-staff feed: the page's mode and my map pixel, and the place key of the two (src/scenes/staffFollowHost.js
+        // staffFollowOnPage `where`: `${mode()}|${pixel().x},${pixel().y}`)
+        {
+            let v = self.source.view();
+            let mode = match v.place {
+                Some(Place::Exterior { .. }) => "exterior",
+                Some(Place::Dungeon { .. }) => "dungeon",
+                Some(_) => "interior",
+                None => "",
+            };
+            let pixel = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.pixel_at(v.pose.eye));
+            let st = &mut self.combat.feed.staff;
+            st.pixel = pixel.or(st.pixel);
+            let (x, y) = st.pixel.unwrap_or((0, 0));
+            st.where_key = format!("{mode}|{x},{y}");
+            st.mode = mode.into();
+        }
         self.combat.feed.fight.held = overlay;
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
@@ -998,6 +1036,10 @@ impl Client {
     /// Draw the frame into `target` (`width` x `height`): the world, then the HUD over it.
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
+        // pkg-staff draw: the follow's eye stands in for mine (src/scenes/staffFollowHost.js frame).
+        if let Some(p) = crate::hosts::staff3::staff_draw::follow_camera(&self.combat.staff.draw) {
+            (self.cam.eye, self.cam.yaw, self.cam.pitch) = (p.eye, p.yaw, p.pitch);
+        }
         self.combat.screen = [f64::from(width), f64::from(height)];
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.source.view().weather.clone();
@@ -1132,6 +1174,12 @@ impl Client {
                 dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, None, None, reticle, None);
                 art.ui.draw(gpu, target, width, height, &q, None);
             }
+        }
+        // pkg-staff draw: saddle, tags, pilot bar and freeze over the view (src/scenes/staff*Host.js).
+        let covered = self.screens.is_open() || self.panels.shown().is_some_and(|p| p != PanelId::Chat);
+        if let (false, Some(art)) = (front_up, self.screens.art.as_mut()) {
+            let (draw, feed) = (&self.combat.staff.draw, &self.combat.feed.staff);
+            self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], draw, feed, covered);
         }
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();
@@ -1674,6 +1722,10 @@ impl Client {
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        // pkg-staff input: Shift+N's flat map, then the POI editor's keys while it is open
+        if self.staff_key(code, down, repeat) {
+            return true;
+        }
         let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
@@ -1690,6 +1742,30 @@ impl Client {
         }
         self.screens_up();
         taken
+    }
+
+    // pkg-staff input
+    fn staff_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        if self.screens.is_open() {
+            return false;
+        }
+        let name = format!("{code:?}");
+        let actions = self.screens.bindings.actions(crate::input::Button::Key(code));
+        let mods = (down, repeat, self.panels.shift, self.panels.ctrl);
+        let mut out = crate::hosts::combat::Out::default();
+        let (st, feed, poi) = (&mut self.combat.staff, &self.combat.feed.staff, &mut self.staff3.poi);
+        let taken = crate::hosts::staff3::input::key(st, feed, poi, &name, actions.first().copied(), mods, &mut out);
+        self.staff_said(out);
+        taken
+    }
+
+    // pkg-staff input: the staff input's lines said, its requests queued for the source
+    // shortcut: the Staff tab's lines are said on the HUD; upgrade when the chat window shows the Staff tab's feed.
+    fn staff_said(&mut self, out: crate::hosts::combat::Out) {
+        if let Some(h) = &mut self.hud {
+            out.mid.iter().chain(&out.talk).chain(&out.staff).for_each(|l| h.text.say(l));
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
     }
 
     /// A screen that opened (by a key, a talk or a book) lets go of every held game key, so the player stops.
@@ -1740,6 +1816,13 @@ impl Client {
 
     /// The wheel turned (positive: down), for the screen that is up.
     pub fn wheel(&mut self, dy: f64) {
+        // pkg-staff input: the POI editor's eye takes the wheel while it is open
+        if !self.screens.is_open()
+            && !self.panels.is_open()
+            && crate::hosts::staff3::input::wheel(&mut self.staff3.poi, dy)
+        {
+            return;
+        }
         let (x, y) = self.pointer_at;
         // The page kits scroll by pixels; a notch is the browser's 40.
         if self.panel_pointer(|_| PEv::Wheel { dy: dy * 40.0, x, y }, x, y) {
