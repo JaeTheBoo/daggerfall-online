@@ -118,6 +118,8 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         guild_board: world.open.guild_board.clone(),
         // CLIENT-DECIDES: online the bounty board stands in every town (world.js bountyHost)
         bounty: true,
+        rumour: world.open.rumour.clone(),
+        gate: world.open.gate_card.clone(),
     }));
     let ok = |r: &Option<Result<Value, String>>| r.as_ref().and_then(|r| r.as_ref().ok()).cloned();
     let (forts, gifts) = (ok(&world.open.forts), ok(&world.open.gifts));
@@ -193,6 +195,9 @@ struct NetNotice {
     lines: Vec<(String, String)>,
     /// The reader's guild board (`accountBoard.guildRead`), None while it is read.
     guild_board: Option<Result<Value, String>>,
+    /// The town's rumour rows and the gate's card (world.js townPanel news, noticeGateCard).
+    rumour: Vec<String>,
+    gate: Option<(String, String)>,
     /// Whether a bounty board stands in the town (townPanelHost.js `host.bounty()`).
     bounty: bool,
 }
@@ -219,8 +224,10 @@ impl NoticeState for NetNotice {
             notices: list("notices", true),
             notes: self.data().map(|_| list("notes", false)),
             bounty_line: self.bounty,
-            // shortcut: the rumour (rumorMill.js getNewsOrRumorsForBulletinBoard), the Breach's card (world.js
-            // noticeGateCard) and a Super dungeon's (noticeSdCard) are not read; upgrade with the rumour mill's port
+            rumour: self.rumour.clone(),
+            gate: self.gate.clone(),
+            // shortcut: a Super dungeon's card (world.js noticeSdCard) waits on the Hollow's site (sdOmen.js sdMapMark),
+            // which no world scan stands in this client; feed it with the Hollows' lanes
             ..BoardRead::default()
         }
     }
@@ -634,6 +641,8 @@ mod tests {
             lines: vec![("intro".into(), "A Line".into())],
             guild_board: None,
             bounty: true,
+            rumour: vec!["The king is ill.".into()],
+            gate: Some(("Dagon's Breach".into(), "Near X.".into())),
         };
         assert_eq!(n.questlines()[0].key, "ql:intro");
         assert!(n.guild_board().is_none());

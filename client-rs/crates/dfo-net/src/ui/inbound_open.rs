@@ -26,6 +26,10 @@ pub struct OpenBook {
     pub decor_room: Option<(String, u32)>,
     /// The questlines on offer at the notice board, `(id, title)` (questlineOffers.js board), set by the client.
     pub lines: Vec<(String, String)>,
+    /// The town's rumour rows (rumorMill.js getNewsOrRumorsForBulletinBoard), set by the client.
+    pub rumour: Vec<String>,
+    /// The gate's card (world.js noticeGateCard): subject and body, set by the client while the breach stands.
+    pub gate_card: Option<(String, String)>,
     /// The reader's guild board (`accountBoard.guildRead`).
     pub guild_board: Option<Result<Value, String>>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).

@@ -33,6 +33,7 @@ pub mod openers;
 pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod rumour_open; // pkg-panels-open
 pub mod samples;
 pub mod seat_open; // pkg-panels-open
 pub mod social;
