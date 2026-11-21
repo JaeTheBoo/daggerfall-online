@@ -54,6 +54,8 @@ pub(crate) struct PageGame {
     pub pool: FoePool,
     /// pkg-dungeon: the set the server laid back on a refused wear, for the page's pack to wear (gsWearHost.js).
     pub laid: Option<Worn>,
+    /// pkg-worldhosts: the foes whose grant is owed (grantOwed.js `f._grantDue`, `owner|id`), from the social hosts.
+    pub grant_due: Vec<String>,
 }
 
 impl LedWorld for PageGame {
@@ -73,8 +75,10 @@ impl LedWorld for PageGame {
     fn puppet_of(&mut self, _pool: u32, owner: &str, n: f64, _dead: bool) -> Option<u64> {
         self.pool.puppet_of(owner, n)
     }
-    fn ask_waits(&mut self, _key: u64) -> bool {
-        false
+    fn ask_waits(&mut self, key: u64) -> bool {
+        // gsLedHost.js stand: a marked foe whose grant is still owed waits for it (`f._grantDue && !f._grant`; a foe
+        // owed is one with no grant yet). The event tag's wait (eventTagAwaited) is no foe of this page's here.
+        self.pool.get(key).is_some_and(|f| self.grant_due.iter().any(|k| *k == format!("{}|{}", f.owner, f.id)))
     }
     // a held revenant's fall is its owner page's to play, and every foe here is another's
     fn fall(&mut self, _key: u64, _damage: f64, _whole: bool) {}
@@ -156,6 +160,7 @@ impl GsHostsHere {
                 told: Vec::new(),
                 pool: FoePool::default(),
                 laid: None,
+                grant_due: Vec::new(),
             },
             told: GsTold::default(),
             feel: None,

@@ -161,17 +161,21 @@ pub struct Client {
     pub staff3: crate::hosts::staff3::Staff3Hosts,
     // pkg-worldhosts
     pub dragon_sky: crate::world::dragon_sky::DragonSky,
-    // hosts3-jungle
-    /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
-    pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
-    // pkg-staff draw
-    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
-    /// The place stood in and its MAPS.BSA map id (the seat hall's `seatHere(mapId)`), found once a place.
+    /// The place stood in and its seat (the seat hall's `seatHere(mapId)`, before dressing), found once a place.
     pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
     /// The season's fissures over the Bay's scan (world/season_sites.rs).
     pub season_sites: crate::world::season_sites::SeasonSites,
     /// The town's merchant yards standing (world/yards_host.rs).
     pub yards: crate::world::yards_host::YardsHost,
+    /// The camera's shaker (world/view_shake.rs): the tremor's kicks.
+    pub view_shake: crate::world::view_shake::ViewShake,
+    /// The theatres past the Bay's gate scans (world/theatres.rs), for the dragon's site and the season's lanes.
+    pub theatres: crate::world::theatres::Theatres,
+    // hosts3-jungle
+    /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
+    pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
+    // pkg-staff draw
+    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
 }
 
 impl Client {
@@ -266,13 +270,15 @@ impl Client {
             staff3: Default::default(),
             // pkg-worldhosts
             dragon_sky: Default::default(),
+            seat_map: None,
+            season_sites: Default::default(),
+            yards: Default::default(),
+            view_shake: Default::default(),
+            theatres: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
             // pkg-staff draw
             staff_paint: Default::default(),
-            seat_map: None,
-            season_sites: Default::default(),
-            yards: Default::default(),
         }
     }
 
@@ -499,6 +505,8 @@ impl Client {
         if let Some(p) = pitch {
             self.cam.pitch = p as f32;
         }
+        // pkg-worldhosts: the shake folded into the view (betterAmbience.js view)
+        self.view_shake.apply(&mut self.cam);
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -597,6 +605,8 @@ impl Client {
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-worldhosts: a press on a merchant yard asks its trade
+            let intents = self.yards.take_press(intents, eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
             let met = self.interior.take_met();
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
@@ -670,6 +680,22 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
+        // pkg-worldhosts: the theatres past the Bay scanned once, outdoors online
+        if outside && self.scenes3.sky.is_some() {
+            self.theatres.ask(self.arena2.as_deref());
+        }
+        self.theatres.take();
+        // pkg-worldhosts: the bounty host's character level and the map its pack's ground is read off
+        self.hosts.bounty.level = self.source.player().map_or(1.0, |p| f64::from(p.level.max(1)));
+        if self.hosts.bounty.arena2.is_none() {
+            self.hosts.bounty.arena2.clone_from(&self.arena2);
+        }
+        // the soundscape's wind: windDrive over the sky's model (shared.js windModel), the default air without one
+        let tsec = self.clock_ms / 1000.0;
+        self.hosts.soundscape.wind = self.scenes3.passes.wind.as_ref().map(|m| {
+            let wd = dfo_hosts::wind_drive::wind_drive(Some(m.vector()), Some(m.gust(tsec)), tsec, 0.0);
+            (wd.strength01, wd.gust)
+        });
         // hosts3-gaps1: the outdoor hosts' relay words, my wild self (wildSelf: the hub's account) and the live session
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let (words3, me3, session3) = online.map_or((Vec::new(), None, false), |o| {
@@ -696,11 +722,26 @@ impl Client {
             fog: self.world.lighting.fog_color.map(f64::from),
             store,
         };
+        // hooks: the land trace past the Bay for the aurora's place rule, asked on the first Enhanced outdoor frame
+        if enhanced && outside {
+            self.hosts.aurora.ask_trace(self.arena2.as_deref());
+        }
         let mut host_out = self.hosts.step(&hf);
+        // pkg-worldhosts: the bounty's reward notice opens the Payday window when the screen is free
+        if !self.panels.is_open() {
+            if let Some(n) = self.hosts.bounty.notice.take() {
+                self.panels.feed.payday = Some(crate::hosts::exterior::bounty::payday_of(&n));
+                let player = self.source.player().cloned().unwrap_or_default();
+                self.panels.open(crate::panels::PanelId::Payday, self.skin(), &player);
+            }
+        }
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
+        // hooks: Morrowind's spell effects' streams for the particles pass (mwMagicFx.js update)
+        let cam_view = self.cam.view().map(f64::from);
+        self.world.hosted.draws.vfx = self.magic.mw_fx.update(if overlay { 0.0 } else { dt }, &cam_view, eye);
         // pkg-worldhosts-passes end
         self.dungeon.served = self.doors.server_holds_foes_here();
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
@@ -720,9 +761,18 @@ impl Client {
                     z: o[1] + s.z,
                     ..s.clone()
                 };
-                t.yards.iter().map(at).collect()
+                t.yards.iter().map(at).collect::<Vec<_>>()
             })
-            .unwrap_or_default();
+            .unwrap_or_default()
+            .into_iter()
+            .chain(
+                loaded
+                    .and_then(|l| l.ground.as_ref())
+                    .filter(|_| outside)
+                    .into_iter()
+                    .flat_map(|g| g.ring_yards().cloned()),
+            )
+            .collect();
         self.yards.frame(&sites, &|x, z| hf.ground_at(x, z), Some(eye), self.clock_ms);
         // hosts3-gaps1
         words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
@@ -828,18 +878,23 @@ impl Client {
                     (Some(a), Some(p)) => places::bay_row(a, p).ok().flatten(),
                     _ => None,
                 };
-                let id = row.map(|l| serde_json::json!(l.map_table_data.map_id));
-                self.seat_map = Some((place, id));
+                // townSeats' seatAtMapId: the seat of the place stood in (seatOfLocation over its row)
+                // shortcut: isHub reads false (pickRegionHubs needs every Bay row); the hall reads tier, key and holder.
+                let seat = row.and_then(|l| {
+                    let v = serde_json::to_value(&l).ok()?;
+                    let name = l.region_name.clone();
+                    dfo_rulesd::systems::town::seats::seat_of_location(&v, &|_| name.clone(), &|_| false)
+                });
+                self.seat_map = Some((place, seat));
             }
-            let id = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
-            f.seat = id.and_then(|id| o.world.seats.seat_here(id)).cloned();
+            let seat = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
+            f.seat = seat.and_then(|seat| o.world.seats.dressed(seat));
             f.guild.clone_from(&o.world.seats.guild);
             // src/scenes/seasonHost.js stageSites: the Bay's fissures on the relay's clock, outdoors on the ground
             let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
             let now = o.world.sky_clock().0;
-            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
-            f.fissures = match ground {
-                Some(og) => self.season_sites.frame(now, bay, og),
+            f.fissures = match origin {
+                Some(og) => self.season_sites.frame(now, bay, Some(&self.theatres), og),
                 None => Vec::new(),
             };
         }
@@ -963,6 +1018,11 @@ impl Client {
                 self.combat.sea.told(self.combat.feed.sea.clock.unwrap_or(self.clock_ms));
             }
         }
+        // pkg-worldhosts: the season's tremor kicks the camera (seasonHost.js shake(tr.kick))
+        if let Some(k) = self.combat.social.kick {
+            self.view_shake.kick(k);
+        }
+        self.view_shake.step(dt, overlay);
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         // hosts3-sends: the corpse window's presses over a dungeon layout body (`corpse:N`) go to the room's claims
         let free = self.windows.corpse.window.open.is_none();
@@ -1379,6 +1439,15 @@ impl Client {
         // pkg-worldhosts: a room's people and piles are drawn with the mobiles
         let still = self.interior.still_flats();
         self.mobiles_drawn |= !still.is_empty();
+        // pkg-worldhosts: the yards' keepers stand among the mobiles
+        let keepers = self.yards.keeper_mobiles();
+        let joined: Vec<_>;
+        let mobiles = if keepers.is_empty() {
+            mobiles
+        } else {
+            joined = mobiles.iter().cloned().chain(keepers).collect();
+            &joined
+        };
         // pkg-worldhosts end
         if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
@@ -1493,6 +1562,36 @@ impl Client {
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        // pkg-worldhosts: the yards standing and the fissures built near me, drawn on the boats' view list
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let height_at = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+        let yards: Vec<_> = (self.yards.yards.iter())
+            .filter_map(|y| {
+                y.at.map(|at| crate::world::yard_draw::YardDraw { kind: &y.site.kind, at, yaw: y.site.yaw })
+            })
+            .collect();
+        let built = &self.combat.social.built;
+        let fissures: Vec<_> = (self.combat.feed.social.fissures.iter())
+            .filter(|f| built.contains(&f.key))
+            .map(|f| {
+                let (x, z) = (f.spot[0], f.spot[1]);
+                crate::world::yard_draw::FissureDraw {
+                    key: &f.key,
+                    id: dfo_scene::fissure_model::FissureId {
+                        n: f.n as f64,
+                        stage: f.stage as f64,
+                        area: f.area as f64,
+                        k: f.k as f64,
+                    },
+                    heart: [x, height_at(x, z).unwrap_or(0.0), z],
+                    yaw: f.yaw,
+                }
+            })
+            .collect();
+        match self.world.yard_draws.views(gpu, &mut self.renderer, &yards, &fissures, &height_at) {
+            Ok(v) => self.world.yard_views = v,
+            Err(e) => eprintln!("yards: {e}"),
+        }
         // hosts3-deck
         if let Some(b) = self.world.boats.as_mut() {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
@@ -2311,7 +2410,9 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         if let Some(o) = online {
             let t = o.world.sky_clock().0;
-            let row = origin.and_then(|og| self.dragon_sky.frame(&mut o.world.sections, t, bay, og, feet, &height));
+            let row = origin.and_then(|og| {
+                self.dragon_sky.frame(&mut o.world.sections, t, bay, Some(&self.theatres), og, feet, &height)
+            });
             self.world.scene.sections.dragon = row;
         }
     }

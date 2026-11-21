@@ -573,6 +573,7 @@ dependencies = [
  "dfo-magic",
  "dfo-mobiles",
  "dfo-motor",
+ "dfo-mw",
  "dfo-net",
  "dfo-netrest",
  "dfo-powers",
@@ -590,6 +591,7 @@ dependencies = [
  "dfo-rulesl",
  "dfo-rulesm",
  "dfo-rulesn",
+ "dfo-ruleso",
  "dfo-rulesq",
  "dfo-scene",
  "dfo-scenerules",
@@ -1220,6 +1222,23 @@ dependencies = [
  "dfo-sysb",
  "dfo-travel",
  "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ruleso"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-rulesj",
+ "dfo-seats",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-trades",
  "serde_json",
 ]
 

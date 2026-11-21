@@ -4,7 +4,8 @@
 //! joinery's workbench reach (dfo-hosts `land::yards`). A press names the trade the window opens; the stock, the
 //! prices and the mend are the server's (CLIENT-DECIDES none: the trade is asked).
 //!
-//! Seams: the timber, keepers and horses are not drawn (no yard pass in dfo-render); the wagons on show are not
+//! The timber is drawn by world/yard_draw.rs and the keepers by the sprites ([`YardsHost::keeper_mobiles`]).
+//! Seams: the horses are not drawn (Horse Cart and Cargo's `hcc` pictures are not in the app's assets); the wagons on show are not
 //! tended (no wagon model boxes), and only the place drawn stands its yards, not every streamed town.
 
 use dfo_hosts::land::yards::{
@@ -50,7 +51,7 @@ impl YardsHost {
     ) -> usize {
         self.frame_n = self.frame_n.wrapping_add(1);
         let n = self.frame_n;
-        let key_of = |s: &YardSite| format!("{}@{},{}", s.kind, s.gx, s.gy);
+        let key_of = |s: &YardSite| format!("{}@{:.0},{:.0}", s.kind, s.x, s.z);
         self.yards.retain(|y| sites.iter().any(|s| key_of(s) == y.key));
         for site in sites {
             let key = key_of(site);
@@ -126,8 +127,6 @@ impl YardsHost {
         })
     }
 
-    // shortcut: no Overworld marks list, Stores station or world press router in dfo-app reads it yet.
-    #[allow(dead_code)]
     /// activate's trade: what a press on `key` asks (`Buy`, `Sell`, `bench`, `mend`), and of which yard. None for a key
     /// not a yard's.
     pub fn trade_of(&self, key: &str, verb: Option<&str>) -> Option<(&YardSite, &'static str)> {
@@ -143,6 +142,78 @@ impl YardsHost {
         Some((&y.site, t))
     }
 }
+
+impl YardsHost {
+    /// The press under the crosshair (src/scenes/world.js's activation over `targets()`, then `activate(key)`): the
+    /// nearest yard box the eye's ray meets within YARD_REACH takes an Activate and asks its trade of the game
+    /// (`yard`, the trade, the yard's kind and key); every other intent passes on.
+    pub fn take_press(
+        &self,
+        intents: Vec<dfo_intent::Intent>,
+        eye: [f32; 3],
+        fwd: [f32; 3],
+    ) -> Vec<dfo_intent::Intent> {
+        if !intents.iter().any(|i| matches!(i, dfo_intent::Intent::Activate)) {
+            return intents;
+        }
+        let (o, d) = (eye.map(f64::from), fwd.map(f64::from));
+        let hit = (self.yards.iter().flat_map(|y| y.targets.iter()))
+            .filter_map(|t| ray_box(o, d, t.min, t.max).filter(|&k| k <= YARD_REACH).map(|k| (k, t)))
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((site, trade)) = hit.and_then(|(_, t)| self.trade_of(&t.key, None)) else { return intents };
+        let ask = crate::hosts::combat::ask("yard", trade, vec![site.kind.clone(), format!("{},{}", site.gx, site.gy)]);
+        let mut out: Vec<_> = intents.into_iter().filter(|i| !matches!(i, dfo_intent::Intent::Activate)).collect();
+        out.push(ask);
+        out
+    }
+}
+
+/// The ray's entry distance into a box, None when it misses.
+fn ray_box(o: [f64; 3], d: [f64; 3], min: [f64; 3], max: [f64; 3]) -> Option<f64> {
+    let (mut t0, mut t1) = (0.0f64, f64::INFINITY);
+    for a in 0..3 {
+        if d[a].abs() < 1e-12 {
+            if o[a] < min[a] || o[a] > max[a] {
+                return None;
+            }
+            continue;
+        }
+        let (u, v) = ((min[a] - o[a]) / d[a], (max[a] - o[a]) / d[a]);
+        t0 = t0.max(u.min(v));
+        t1 = t1.min(u.max(v));
+    }
+    (t0 <= t1).then_some(t0)
+}
+
+impl YardsHost {
+    /// pkg-worldhosts: the yards' keepers as townspeople for the sprites' flat pass (merchantYardsHost.js draws each keeper
+    /// as a person's idle picture at poseKeeper's place). The PersonSprite's own idle clock picks the frame.
+    /// shortcut: a keeper is a Breton by the yard's key (site.keeper's race, sex and variant are the town's people,
+    /// which dfo-app does not hand the yards).
+    pub fn keeper_mobiles(&self) -> Vec<dfo_intent::Mobile> {
+        self.yards
+            .iter()
+            .filter_map(|y| {
+                let (feet, _) = y.keeper?;
+                let h = y
+                    .key
+                    .bytes()
+                    .fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
+                let archive = dfo_mobiles::person::person_archive("Breton", h & 1 == 1, (h >> 1) as usize % 4);
+                Some(dfo_intent::Mobile {
+                    id: KEEPER_ID | (h >> 2),
+                    kind: dfo_intent::MobileKind::Person { archive },
+                    anim: dfo_intent::MobileAnim::Idle,
+                    feet: feet.map(|v| v as f32),
+                    yaw: y.site.yaw.to_radians() as f32,
+                })
+            })
+            .collect()
+    }
+}
+
+/// The keepers' mobile ids: a lane of their own, clear of the world's.
+const KEEPER_ID: u64 = 0xc000_0000_0000_0000;
 
 #[cfg(test)]
 mod tests {
@@ -161,12 +232,22 @@ mod tests {
         let y = &h.yards[0];
         assert_eq!(y.at, Some([10.0, 2.0, 20.0]));
         assert!(!y.targets.is_empty() && y.keeper.is_some());
+        let k = h.keeper_mobiles();
+        assert!(!k.is_empty() && k[0].id & KEEPER_ID == KEEPER_ID);
         let keeper = y.targets.iter().find(|t| t.key.ends_with("|keeper")).unwrap().key.clone();
         assert_eq!(h.trade_of(&keeper, Some("sell")).map(|t| t.1), Some("Sell"));
         assert_eq!(h.trade_of(&keeper, None).map(|t| t.1), Some("Buy"));
         assert_eq!(h.overworld_marks()[0].2, "yard stable");
         h.frame(&[], &|_, _| Some(2.0), None, 0.0);
         assert!(h.yards.is_empty(), "a yard gone is taken down");
+        h.frame(&[site("stable")], &|_, _| Some(0.0), None, 0.0);
+        let k = h.yards[0].targets.iter().find(|t| t.key.ends_with("|keeper")).unwrap();
+        let c = [(k.min[0] + k.max[0]) / 2.0, 1.0, (k.min[2] + k.max[2]) / 2.0];
+        let eye = [c[0] as f32, 1.0, (c[2] - 3.0) as f32];
+        let out = h.take_press(vec![dfo_intent::Intent::Activate], eye, [0.0, 0.0, 1.0]);
+        assert!(matches!(&out[..], [dfo_intent::Intent::Ui(a)] if a.screen == "yard" && a.verb == "Buy"), "{out:?}");
+        let away = h.take_press(vec![dfo_intent::Intent::Activate], [eye[0], 50.0, eye[2]], [0.0, 1.0, 0.0]);
+        assert!(matches!(&away[..], [dfo_intent::Intent::Activate]));
     }
 
     #[test]

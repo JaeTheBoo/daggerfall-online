@@ -3,9 +3,10 @@
 //! the ground under it, and taken down with its pixel or when the feed drops it. The feed's law is dfo-actors'
 //! `poi::feed`; the same-build and height rules are dfo-hosts' `land::poi`; the mesh is dfo-scene's `poi_mesh`.
 //!
-//! Departures, named: a POI stands whole in one frame once its bytes are held (the JS steps it under a 4 ms budget);
-//! a part's picture is its material's colour over its texture with no emission bake, no sampler and no blend sort
-//! (src/poi/poiRuntime.js bakeAlbedoSteps' rows and bleedClearSteps, bakeEmissionSteps are not applied); the part's
+//! Departures, named: a POI stands whole once its bytes are held, stands kept to the 4 ms budget a frame between
+//! POIs (the JS steps within one);
+//! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
+//! `poi_bakes`) with no emission map drawn (no emissive slot in the scene pass), no sampler and no blend sort; the part's
 //! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
@@ -17,6 +18,9 @@ use dfo_hosts::land::poi::{place_parts, poi_height, same_build, scene_part, POI_
 use dfo_render::{MeshData, MeshDraw, TexKey};
 use dfo_scene::poi_mesh::{decode_poi_mesh, PoiMesh};
 use serde_json::Value;
+
+/// poiHost.js POI_STAND_BUDGET_MS: a frame's stands run this long, at least one.
+const POI_STAND_BUDGET_MS: f64 = 4.0;
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -86,7 +90,14 @@ impl PoiStand {
         });
         let mut changed = before != self.standing.len();
         self.missing.clear();
+        // pkg-worldhosts: poiHost.js POI_STAND_BUDGET_MS - stands this frame while the budget lasts, at least one
+        // (shortcut: a stand runs whole, so the budget is checked between stands, not between a bake's slices)
+        let clock = std::time::Instant::now();
+        let mut stood = 0usize;
         for (id, (e, corner)) in want {
+            if stood > 0 && clock.elapsed().as_secs_f64() * 1000.0 >= POI_STAND_BUDGET_MS {
+                break;
+            }
             if self.failed.get(&id).is_some_and(|&t| now - t < POI_RETRY_MS) {
                 continue;
             }
@@ -105,6 +116,7 @@ impl PoiStand {
             if !y.is_finite() {
                 continue;
             }
+            stood += 1;
             match self.stand(&e, t, y) {
                 Ok(Some(meshes)) => {
                     self.failed.remove(&id);
@@ -191,31 +203,38 @@ impl PoiStand {
             None => (1, 1, vec![255; 4]),
         };
         let key = TexKey::new(POI_ARCHIVE, self.book.record_of(&look) as u16, 0);
-        self.textures.push(TextureData::plain(key, image.0, image.1, albedo(image.2, m)));
+        self.textures.push(TextureData::plain(
+            key,
+            image.0,
+            image.1,
+            albedo(image.2, image.0 as usize, image.1 as usize, m),
+        ));
         self.sent.insert(look, key);
         Some(key)
     }
 }
 
-/// bakeAlbedoSteps' colour: the picture through the material's colour, its alpha cut or kept (rows as decoded).
-fn albedo(mut rgba: Vec<u8>, m: &Value) -> Vec<u8> {
-    let c: Vec<f64> = (0..4)
-        .map(|i| m.get("color").and_then(|c| c.get(i)).and_then(Value::as_f64).unwrap_or(1.0).clamp(0.0, 1.0))
-        .collect();
-    let alpha = m.get("alpha").and_then(Value::as_str).unwrap_or("opaque");
-    let cut = m.get("cutoff").and_then(Value::as_f64).unwrap_or(0.5).clamp(0.0, 1.0);
-    for px in rgba.chunks_exact_mut(4) {
-        for k in 0..3 {
-            px[k] = (px[k] as f64 * c[k]).round() as u8;
-        }
-        let a = px[3] as f64 / 255.0 * c[3];
-        px[3] = match alpha {
-            "blend" => (a * 255.0).round() as u8,
-            "cutout" if a < cut => 0,
-            _ => 255,
-        };
+/// The material as dfo-rulesn's bakes read it (poiRuntime.js: `color`, `alpha`, `cutoff`, `emissive`,
+/// `emissiveColor`).
+fn poi_material(m: &Value) -> dfo_rulesn::poi_bakes::PoiMaterial {
+    let list = |k: &str| {
+        m.get(k).and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(f64::NAN)).collect())
+    };
+    dfo_rulesn::poi_bakes::PoiMaterial {
+        color: list("color"),
+        alpha: m.get("alpha").and_then(Value::as_str).map(str::to_string),
+        cutoff: m.get("cutoff").and_then(Value::as_f64),
+        emissive: m.get("emissive").is_some_and(|e| !e.is_null()),
+        emissive_color: list("emissiveColor"),
     }
-    rgba
+}
+
+/// pkg-worldhosts: src/poi/poiRuntime.js bakeAlbedoSteps (and bleedClearSteps) run whole (dfo-rulesn `poi_bakes`),
+/// its color32 rows (row 0 the bottom) turned back to the decoded order the part's UVs read.
+fn albedo(rgba: Vec<u8>, w: usize, h: usize, m: &Value) -> Vec<u8> {
+    let pic = dfo_rulesn::poi_bakes::Picture { width: w, height: h, data: rgba };
+    let Some((w, h, out)) = dfo_rulesn::poi_bakes::bake_albedo(Some(&pic), &poi_material(m)) else { return pic.data };
+    out.chunks_exact(w * 4).rev().take(h).flatten().copied().collect()
 }
 
 /// A part's mesh in the scene: one draw a submesh in its material's picture, a two-sided one's back faces added, the

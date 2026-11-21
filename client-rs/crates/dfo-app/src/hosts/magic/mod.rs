@@ -13,6 +13,7 @@
 pub mod aura;
 pub mod cast;
 pub mod flight;
+pub mod mw_fx;
 
 use dfo_audio::cues::Cue;
 use dfo_intent::{Intent, Place, Player, UiAsk, WorldView};
@@ -47,6 +48,8 @@ pub struct MagicHosts {
     pub cast: cast::CastDoor,
     pub flights: flight::Flights,
     pub aura: aura::AuraHost,
+    /// Morrowind's spell effects running in the world (src/scenes/mwMagicFx.js).
+    pub mw_fx: mw_fx::MwMagicFx,
     pub out: MagicOut,
     /// The Light effect's candle while it burns (src/scenes/magicCandle.js).
     pub candle: Option<LitCandle>,

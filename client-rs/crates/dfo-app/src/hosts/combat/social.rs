@@ -229,6 +229,15 @@ impl GrantOwed {
     pub fn due(&self, foe: &str) -> bool {
         self.due.contains_key(foe)
     }
+    /// Every foe whose grant is owed (`owner|id`, the pool's own naming), for the led host's stand (gsLedHost.js:208).
+    /// Its JS source, f._grantDue, is set only by grantOwed.js:27 `owe`, through grantHost.js:272 `owed` and :279
+    /// `member` (a stand this page made whose member did not come) and grantHost.js:484-487 `adopted` (a foe taken
+    /// over from a player who left). This page stands no foes of its own and adopts none (the FoePool holds only
+    /// other players' foes), so nothing calls `ask` here and the list stays empty. That is the JS behaviour for such a
+    /// page, not a gap.
+    pub fn due_keys(&self) -> Vec<String> {
+        self.due.keys().cloned().collect()
+    }
     /// `ask(f, kind)`: `held` the foe already holds a grant, `marked` it stands with a mark only a grant gives
     /// (`markedFoe`), `live` the grant law is on for this page.
     #[allow(clippy::too_many_arguments)]
@@ -657,9 +666,15 @@ pub fn seat_hall_here(seat: &Value, mine: Option<&Value>) -> Option<Value> {
     let key = seat.get("key").cloned().unwrap_or(Value::Null);
     match tier {
         "palace" => {
-            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_i64).unwrap_or(0);
-            // shortcut: a guild's own powers table is read as none (the defaults); upgrade when the feed carries it.
-            let keeper = member && guild_may(rank, "decorate", None);
+            // guildLaw.js guildMay(Number(mine.rank), 'decorate', mine.powers ?? null): the guild's own table's row,
+            // else the law's
+            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_f64);
+            let row = mine.and_then(|m| m.get("powers")).filter(|t| !t.is_null()).and_then(|t| t.get("decorate"));
+            let may = |r: f64| match row.filter(|r| !r.is_null()) {
+                Some(row) => row.as_array().is_some_and(|a| a.iter().any(|x| x.as_f64() == Some(r))),
+                None => r.fract() == 0.0 && guild_may(r as i64, "decorate", None),
+            };
+            let keeper = member && rank.is_some_and(may);
             Some(json!({ "key": key, "name": name, "member": member, "keeper": keeper }))
         }
         "crown" => Some(json!({ "key": key, "name": name, "member": member, "heraldry": seat_banner_of(seat) })),
@@ -849,6 +864,8 @@ mod tests {
         assert_eq!(out.intents.len(), GRANT_OWED_TRIES as usize, "three tries, then it stops");
         g.ask(0.0, "f3", "enc", true, true, true, &mut out);
         assert!(!g.due("f3"), "a foe with its grant asks none");
+        g.owe("a|7");
+        assert!(g.due_keys().contains(&"a|7".to_owned()), "the led host reads what is owed");
     }
 
     #[test]
@@ -931,6 +948,11 @@ mod tests {
         let h = seat_hall_here(&seat, Some(&json!({ "id": "g2" }))).unwrap();
         assert_eq!(h["name"], "Wardens");
         assert!(seat_hall_here(&json!({ "tier": "town" }), None).is_none());
+        // the guild's own table names who decorates
+        let mine = json!({ "id": "g1", "rank": 3, "powers": { "decorate": [3] } });
+        assert_eq!(seat_hall_here(&seat, Some(&mine)).unwrap()["keeper"], true);
+        let mine = json!({ "id": "g1", "rank": 0, "powers": { "decorate": [3] } });
+        assert_eq!(seat_hall_here(&seat, Some(&mine)).unwrap()["keeper"], false);
         let g = json!({ "id": "g1", "castles": [{ "key": 7, "epoch": 2 }] });
         assert_eq!(castle_at(Some(&g), &json!(7)).unwrap()["epoch"], 2);
     }
