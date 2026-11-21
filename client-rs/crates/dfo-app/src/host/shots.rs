@@ -114,3 +114,58 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+/// shotsPane.js renderShotsPane's reads: `listShots()` (newest first), `GALLERY_MAX`, the key, `loadingWordsKey()`,
+/// `optionPath('feat:loading-screen')` and `SHOT_DOWNLOAD_PREF`, as the pane's [`dfo_ui_panes::shots::ShotsData`].
+// shortcut: not mounted - the menu's Screenshots body rect is private to dfo-ui-enhanced enhanced_menu; mount the
+// ShotsPane sheet once that crate answers the section body's rect.
+#[allow(dead_code)]
+pub fn shots_data(
+    gallery: &Gallery,
+    key: Option<String>,
+    loading: dfo_ui_panes::shots::LoadingWords,
+    loading_path: &str,
+    download: bool,
+) -> dfo_ui_panes::shots::ShotsData {
+    let shots = gallery
+        .list()
+        .into_iter()
+        .map(|r| {
+            let (y, m, d, ..) = crate::hosts::staff3::staff_draw::civil_local((r.at / 1000.0).floor() as i64);
+            dfo_ui_panes::shots::Shot {
+                id: r.id,
+                place: r.place,
+                day: (d as u32, m as u32, y as i32),
+                w: r.w as u32,
+                h: r.h as u32,
+                loading: r.loading,
+            }
+        })
+        .collect();
+    dfo_ui_panes::shots::ShotsData {
+        shots,
+        max: dfo_ui_frame::loading::GALLERY_MAX,
+        key,
+        loading,
+        loading_path: loading_path.into(),
+        download,
+        said: None,
+    }
+}
+
+#[cfg(test)]
+mod shots_data_tests {
+    use super::*;
+
+    #[test]
+    fn the_pane_reads_the_gallery_newest_first() {
+        let mut g = Gallery::default();
+        for at in [1.0e12, 1.7e12] {
+            let _ = g.keep(at, "Daggerfall", 8.0, 4.0, Vec::new(), Vec::new());
+        }
+        let d = shots_data(&g, Some("F12".into()), Default::default(), "Options > Loading", true);
+        assert_eq!(d.shots.len(), 2);
+        assert!(d.shots[0].day.2 >= 2023, "{:?}", d.shots[0]);
+        assert_eq!(d.max, dfo_ui_frame::loading::GALLERY_MAX);
+    }
+}
