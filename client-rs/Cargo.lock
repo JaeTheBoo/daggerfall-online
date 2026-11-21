@@ -596,6 +596,7 @@ dependencies = [
  "dfo-rulesq",
  "dfo-rulest",
  "dfo-rulestalk",
+ "dfo-rulesw",
  "dfo-rulesx",
  "dfo-scene",
  "dfo-scenerules",
@@ -1340,6 +1341,31 @@ version = "0.1.0"
 dependencies = [
  "dfo-rulesd",
  "dfo-society",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesw"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-audio",
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-net",
+ "dfo-powers",
+ "dfo-rulesd",
+ "dfo-rulesm",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
  "serde_json",
 ]
 

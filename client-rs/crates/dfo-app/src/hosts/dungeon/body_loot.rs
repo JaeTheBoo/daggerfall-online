@@ -191,7 +191,6 @@ impl Default for OwnBodies {
 
 impl OwnBodies {
     /// `ownState(f)`: a dead foe of mine (`seq`) lying at `at`, its pieces (whole stack, shareable record).
-    #[allow(dead_code)]
     pub fn mint(&mut self, seq: i64, at: [f64; 3], pieces: &[(Option<f64>, Option<Value>)]) {
         let st = self.owner.mint(seq as f64, pieces);
         self.bodies.insert(seq, (st, at));

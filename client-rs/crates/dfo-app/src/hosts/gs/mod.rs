@@ -15,8 +15,9 @@
 pub mod blow;
 pub mod body;
 pub mod maul;
+pub mod own_attack;
+pub mod own_targets;
 // shortcut: the pool stands no foe in play yet; the dungeon's spawn hands it its own foes next.
-#[allow(dead_code)]
 pub mod own_foes;
 pub mod pump;
 pub mod swing;

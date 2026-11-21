@@ -1251,6 +1251,10 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        // shortcut: an own foe falls with no pieces (enemyEquipment.js is not ported), add them when its loot is.
+        for (n, at) in self.combat.gs.own_fell.drain(..) {
+            self.dungeon.own_bodies.mint(n as i64, at, &[]);
+        }
         // naval: the naval host's sea on open ground: the fleet fed by the ventures, the ships sailed and drawn
         if let Some(g) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()) {
             let sea_y = self.sea.map_or(0.0, f64::from);
