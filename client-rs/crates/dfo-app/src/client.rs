@@ -1218,6 +1218,8 @@ impl Client {
             };
             let legacy = o.book.legacy_rows(&li);
             let rows = rows.with_legacy(legacy);
+            // pkg-winrows-wsbook2: the town book's rows
+            let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)

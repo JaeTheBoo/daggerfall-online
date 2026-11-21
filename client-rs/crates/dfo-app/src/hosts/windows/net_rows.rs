@@ -36,6 +36,8 @@ pub struct NetRows {
     pub prof: Option<crate::online::prof_rows::ProfFrame>,
     // pkg-winrows-legrows: the legacy host's rows (online/world_book.rs legacy_rows)
     pub legacy: crate::online::world_book::LegacyRows,
+    // pkg-winrows-wsbook2
+    pub book2: Book2Rows,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -121,6 +123,7 @@ impl NetRows {
             fighting: false,
             prof: None,
             legacy: Default::default(),
+            book2: Book2Rows::default(),
         }
     }
 }
@@ -302,6 +305,37 @@ impl WindowRows for NetRows {
     fn legacy_temple(&self) -> Option<f64> {
         self.legacy.temple
     }
+    // pkg-winrows-wsbook2
+    fn panel_lines(&self, map_id: f64) -> Vec<String> {
+        self.book2.panel.iter().find(|(m, _)| *m == map_id).map(|(_, l)| l.clone()).unwrap_or_default()
+    }
+    fn unseen(&self, map_id: f64) -> u32 {
+        self.book2.unseen.iter().find(|(m, _)| f64::from(*m) == map_id).map_or(0, |(_, n)| *n)
+    }
+    fn market_open(&self) -> bool {
+        self.book2.market
+    }
+    /// tradePack.js createMarketGoods `goodName`: vendor.rs good_name over the item's own name.
+    fn good_name(&self, item: &Value) -> Option<String> {
+        // shortcut: the item's own `name` (else vendor.rs good_name's "a piece"); the localized namer is not read.
+        Some(
+            item.get("name")
+                .and_then(Value::as_str)
+                .map_or_else(|| super::vendor::good_name(None, &|_| String::new()), str::to_string),
+        )
+    }
+    fn port_towns(&self, x: i32, y: i32) -> Vec<super::harbour::PortTown> {
+        self.book2.reg.as_ref().map(|r| r.port_towns(x, y)).unwrap_or_default()
+    }
+    fn event_source(&self) -> Option<Value> {
+        self.book2.event.clone()
+    }
+    fn town_name(&self, map_id: f64) -> Option<String> {
+        if let Some(t) = self.town.as_ref().filter(|t| t.map_id == map_id) {
+            return Some(t.name.clone());
+        }
+        self.book2.reg.as_ref()?.town(map_id as u32).map(|t| t.name.clone())
+    }
     // pkg-winrows-wsbook
     fn challenge(&self) -> Option<super::standing::Challenge> {
         self.challenge.clone()
@@ -354,11 +388,6 @@ impl WindowRows for NetRows {
     fn town_here(&self) -> Option<TownHere> {
         self.town.clone()
     }
-    // shortcut: only the town stood in is named (MAPS's name, no town-book renames); read every MAPS row when a
-    // host asks names of towns away.
-    fn town_name(&self, map_id: f64) -> Option<String> {
-        self.town.as_ref().filter(|t| t.map_id == map_id).map(|t| t.name.clone())
-    }
     fn online(&self) -> bool {
         true
     }
@@ -380,6 +409,113 @@ impl WindowRows for NetRows {
     fn host_words(&self) -> Vec<HostWord> {
         self.words.clone()
     }
+}
+
+// pkg-winrows-wsbook2
+/// The town book's rows this frame (crate::online::town_book).
+#[derive(Clone, Default)]
+pub struct Book2Rows {
+    pub reg: Option<std::sync::Arc<crate::online::town_book::Registry>>,
+    pub panel: Vec<(f64, Vec<String>)>,
+    pub unseen: Vec<(u32, u32)>,
+    pub market: bool,
+    pub seats: Option<Vec<Value>>,
+    pub patrons: Vec<(i64, Vec<Value>)>,
+    pub now_ms: f64,
+    pub event: Option<Value>,
+}
+
+impl std::fmt::Debug for Book2Rows {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Book2Rows").field("panel", &self.panel).field("market", &self.market).finish()
+    }
+}
+
+/// townEconHost.js's host over the registry and the account's answers.
+impl super::town_econ::EconRows for NetRows {
+    fn online(&self) -> bool {
+        true
+    }
+    fn town_of(&self, id: u32) -> Option<dfo_rulesm::town_econ::TownRow> {
+        self.book2.reg.as_ref()?.row(id)
+    }
+    fn now_ms(&self) -> f64 {
+        self.book2.now_ms
+    }
+    fn seats(&self) -> Option<Vec<Value>> {
+        self.book2.seats.clone()
+    }
+    fn patrons_in(&self, region: f64) -> Vec<Value> {
+        self.book2.patrons.iter().find(|(r, _)| *r as f64 == region).map(|(_, p)| p.clone()).unwrap_or_default()
+    }
+    fn map_at(&self, px: i32, py: i32) -> Option<f64> {
+        self.book2.reg.as_ref()?.at(px, py).map(|t| f64::from(t.map_id))
+    }
+}
+
+impl NetRows {
+    /// The town book's rows: the registry, the town panel's lines (townEcon.js panelLinesAt) and board count for
+    /// the town stood in, the market's switch, the event board's source and the drive words due.
+    pub fn with_towns(
+        mut self,
+        book: &mut crate::online::world_book::WorldBook,
+        arena2: Option<&std::path::Path>,
+        wall_ms: f64,
+    ) -> Self {
+        let tb = &mut book.towns;
+        if tb.reg.is_none() {
+            tb.reg = arena2.and_then(crate::online::town_book::Registry::read);
+        }
+        tb.hear(&self.answers);
+        self.book2.reg = tb.reg.clone();
+        self.book2.now_ms = wall_ms;
+        self.book2.market = tb.market_open(true);
+        self.book2.seats = tb.seats.clone();
+        self.book2.patrons = tb.patrons.iter().map(|(k, v)| (*k, v.clone())).collect();
+        // src/scenes/world.js timersSource, as far as the client knows it.
+        // shortcut: the relay's shared clock is not heard (wall clock read); gates, serpent, Super dungeon, stars,
+        // Elite and seats answer none until their books are kept online.
+        self.book2.event = self.town.as_ref().map(|t| t.px).or(Some(0)).map(|_| {
+            let px = self.town.as_ref().map_or(Value::Null, |t| serde_json::json!({ "x": t.px, "y": t.py }));
+            serde_json::json!({ "now": wall_ms, "pixel": px, "gate": { "place": null, "site": null },
+                "serpent": { "place": null, "site": null }, "sd": null, "stars": null, "elite": null,
+                "seatsOpen": false, "seats": null })
+        });
+        if let Some(t) = self.town.clone() {
+            let lines = tb.econ.panel_lines_at(&self, t.map_id);
+            self.book2.panel = vec![(t.map_id, lines)];
+            self.book2.unseen = vec![(t.map_id as u32, tb.unseen(t.map_id as u32))];
+        }
+        let town = self.town.as_ref().map(|t| {
+            let region = book_region(t, tb.reg.as_deref());
+            (t.map_id as u32, t.name.clone(), region, f64::from(t.px), f64::from(t.py))
+        });
+        let words = tb.drive(
+            arena2,
+            self.entity.as_ref(),
+            self.stands,
+            town.as_ref().map(|(m, n, r, x, y)| (*m, n.as_str(), r.as_str(), *x, *y)),
+        );
+        self.drive.extend(words);
+        // knightlyGifts.js claimHouse, once the order's hold is answered ok (orderHouseHost.js holdGrantedHouse)
+        let held = self
+            .answers
+            .iter()
+            .any(|a| a.screen == "orderHouse" && a.verb == "hold" && a.reply.get("ok") == Some(&Value::Bool(true)));
+        if held {
+            if let Some(m) = self.entity.as_ref().and_then(crate::online::town_book::owed_house) {
+                self.drive.push(super::feed::DriveWord::ClaimHouse(m));
+            }
+        }
+        self
+    }
+}
+
+fn book_region(t: &TownHere, reg: Option<&crate::online::town_book::Registry>) -> String {
+    reg.and_then(|r| r.town(t.map_id as u32))
+        .and_then(|x| dfo_assets::maps::REGION_NAMES.get(x.region).copied())
+        .unwrap_or("")
+        .to_string()
 }
 
 #[cfg(test)]

@@ -17,6 +17,8 @@ pub mod sheet;
 pub mod world_book;
 // pkg-winrows-wsscene
 pub mod world_state;
+// pkg-winrows-wsbook2
+pub mod town_book;
 
 #[cfg(test)]
 mod local_play;
