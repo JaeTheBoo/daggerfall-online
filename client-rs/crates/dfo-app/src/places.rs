@@ -784,21 +784,51 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
     let mut map = TownMap::of(blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref());
     map.ic_slice = crate::panels::imperial_open::slice_of(&stand); // pkg-panels-open
+    let loc = past_row(&maps, &stand, grid)?;
+    let capital = match stand {
+        Stand::Capital { k, .. } => bake.capitals[k].as_ref().map(|c| (c.px, c.py)),
+        _ => None,
+    };
+    Ok(Some((built, loc, map, own, capital)))
+}
+
+/// The row standing for a town past the Bay as the JS makes one up: its grid's size, blocks and climate, and its type.
+fn past_row(maps: &MapsFile, stand: &Stand, grid: TownGrid) -> Result<Location, String> {
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
     loc.climate = grid.climate;
     // shortcut: a capital's slice and an Arena place clear as a city (3 tiles), and a capital's rim tiles shared with
     // the next slice are stamped as any other; take src/world/tamrielCapitals.js's rim rule when the seams show.
-    loc.map_table_data.location_type = match stand {
+    loc.map_table_data.location_type = match *stand {
         Stand::Country { kind, .. } => kind,
         _ => 0,
     };
-    let capital = match stand {
-        Stand::Capital { k, .. } => bake.capitals[k].as_ref().map(|c| (c.px, c.py)),
-        _ => None,
+    Ok(loc)
+}
+
+/// world.js locationIndex's row for an exterior's pixel, anywhere in Tamriel: the Bay's own row, else the row made up
+/// for the town the world host stands past the Bay. None for a pixel with no town.
+pub(crate) fn town_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
+    let Some((px, py)) = place.pixel() else { return bay_row(arena2, place) };
+    if in_bay(px, py) {
+        return bay_row(arena2, place);
+    }
+    if !matches!(place, Place::Exterior { .. }) {
+        return Ok(None);
+    }
+    let [m, c, p] = maps_bytes(arena2)?;
+    let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
+    let (Some(bake), Some(templates)) = (live_bake(arena2), place_templates(arena2)) else { return Ok(None) };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
     };
-    Ok(Some((built, loc, map, own, capital)))
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let Some((stand, grid)) = place_at_with(bake, templates, &blocks, px, py, &country) else { return Ok(None) };
+    past_row(&maps, &stand, grid).map(Some)
 }
 
 /// Put `town` on ground `g` about its entry; when that ground will not build, the town stands alone.
@@ -1143,6 +1173,29 @@ mod tests {
             let ground_y = on.ground.as_ref().unwrap().middle_height().unwrap() as f32;
             assert!(on.entry.eye[1] > ground_y - 50.0, "({px}, {py}) stands near its ground: {}", on.entry.eye[1]);
         }
+    }
+
+    #[test]
+    fn a_town_past_the_bay_has_a_row_its_streets_count_settled_by() {
+        let Some(a) = arena2() else { return };
+        if !dfo_scene::places::default_path().exists() {
+            eprintln!("skipped: no places bake (node conformance/run-all.mjs)");
+            return;
+        }
+        use crate::hosts::combat::pvp::{settled_in, street_zone};
+        let (px, py) = (1592, -424);
+        let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
+        let row = town_row(&a, &place).unwrap().expect("a row past the Bay");
+        let zone = street_zone(px, py, &row);
+        let r = zone.rect.unwrap();
+        assert!(zone.has_exterior && r.max_x > r.min_x);
+        let street = ((px, py), zone);
+        let mid = [(r.min_x + r.max_x) / 2.0, 0.0, (r.min_z + r.max_z) / 2.0];
+        assert!(settled_in(mid, Some(&street)), "its streets are settled");
+        assert!(!settled_in([r.max_x + 9000.0, 0.0, r.max_z + 9000.0], Some(&street)), "the country is not");
+        // the open sea past the Bay stands no town
+        let sea = Place::Exterior { px: 3000, py: -900, region: String::new(), location: String::new() };
+        assert!(town_row(&a, &sea).unwrap().is_none());
     }
 
     #[test]

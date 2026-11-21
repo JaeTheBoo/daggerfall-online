@@ -16,7 +16,7 @@ use dfo_intent::Intent;
 use dfo_render::armory_pass::{
     armory_kit_pieces, armory_motion_step, ArmoryMotion, ArmoryWearer, ARMLET_PLAIN, ARMORY_PIECES,
 };
-use dfo_render::armory_pose::pose_at_rest;
+use dfo_render::armory_pose::{pose_at_rest, pose_from_figure, Figure};
 use dfo_society::guild_arms::{heraldry_of, ArmsBook, AskPlan};
 use dfo_ui_marks::heraldry::colour_of;
 
@@ -92,6 +92,8 @@ pub struct AuraHost {
     /// Other guilds' arms (guildArmsBook.js), and when its gap's timer runs out (ms).
     book: ArmsBook,
     book_timer: Option<f64>,
+    /// Each peer's figure as its sprite is drawn (peerRiders.js `figureOf`), filled by the client each frame.
+    pub figures: HashMap<String, Figure>,
 }
 
 /// armoryPass.js `armletColours`: the armlet's field and ink (the charge's colour, else the border's) off a guild's
@@ -253,9 +255,13 @@ impl AuraHost {
             }
             (w.at, w.yaw, w.mounted, w.kindle, w.seed, w.kit) = (k.at, yaw, mounted, kindled, seed, k.kit.clone());
             w.armlet = insignia(&k.kit).then(|| armlet_colours(arms[i].as_ref()));
-            // shortcut: every wearer stands at rest (no bones or sprite figure read here); pose them once a body's
-            // bones reach this host.
-            pose_at_rest(&mut w.pose, 1.0, mounted);
+            // auraHost.js peerPose: a peer's sprite figure, else the rest pose (a rider's saddled)
+            // shortcut: no Morrowind body's bones, and my own figure is not read (no sprite of mine is drawn); pose
+            // them off bones once a body reaches this host.
+            let fig = self.figures.get(&k.id).filter(|_| k.id != SELF_ID);
+            if !fig.is_some_and(|f| pose_from_figure(f, &mut w.pose)) {
+                pose_at_rest(&mut w.pose, 1.0, mounted);
+            }
             armory_motion_step(w, m, now, None);
             self.armory.push(w.clone());
         }

@@ -1236,11 +1236,12 @@ impl Client {
             let ring = pixel.map_or(0, |(x, y)| self.combat.pvp.wild.ring_at(x, y));
             p.zone = o.wild_ok() && ring > 0;
             p.motor = o.motor_state();
-            // PVP-GUARDS (world.js): the watch stands in a town's streets, and settledAt reads the town's own row
+            // PVP-GUARDS (world.js): the watch stands in a town's streets, and settledAt reads the town's own row, the
+            // Bay's or the one made up past it
             let place = v.place.clone();
             if self.street_zone.as_ref().is_none_or(|(at, _)| *at != place) {
                 let z = match (&place, self.arena2.as_deref()) {
-                    (Some(pl @ Place::Exterior { px, py, .. }), Some(a)) => crate::places::bay_row(a, pl)
+                    (Some(pl @ Place::Exterior { px, py, .. }), Some(a)) => crate::places::town_row(a, pl)
                         .ok()
                         .flatten()
                         .map(|loc| ((*px, *py), crate::hosts::combat::pvp::street_zone(*px, *py, &loc))),
@@ -1800,6 +1801,8 @@ impl Client {
                 mounted,
                 peers,
                 // the travel view up draws none (auraHost.js travelActive: world.js travelView.active)
+                // shortcut: the app opens no travel view mode yet, so nothing sets travel_view and this reads false; set
+                // it where the view opens.
                 travel: self.panels.feed.travel_view.is_some(),
                 // pkg-dungeon
                 own_arms: dfo_intent::WorldSource::player(&o.world)
@@ -1807,6 +1810,14 @@ impl Client {
                     .and_then(|a| serde_json::to_value(a).ok()),
                 ..Default::default()
             };
+            // pkg-dungeon: each peer's doll as drawn, for its kit's pose (auraHost.js peerPose's figureOf)
+            let figs = &mut self.magic.aura.figures;
+            figs.clear();
+            for p in &self.magic.feed.aura.peers {
+                if let Some(f) = self.sprites.figure_of(&p.id) {
+                    figs.insert(p.id.clone(), f.clone());
+                }
+            }
         }
         let (view, player) = (self.source.view(), self.source.player());
         let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
