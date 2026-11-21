@@ -753,8 +753,11 @@ impl Client {
         // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
         {
             let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            self.mounted.online = self.front.is_some(); // pkg-screens: the death holds and rises online
+            self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            self.panels.death = self.mounted.death_data(); // pkg-screens
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }

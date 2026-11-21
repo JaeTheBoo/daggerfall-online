@@ -161,6 +161,18 @@ impl EnhArt {
     }
 
     /// The Enhanced HUD's quest card (src/ui/quest/questTracker.js, `.qtrack`).
+    /// deathScreen.js under Enhanced (enhancedDeath.js drawEnhancedDeath): the death's own sheet over the fade.
+    pub fn draw_death(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        d: &dfo_ui_enhanced::talk::death::DeathData,
+    ) {
+        let v = View::new(w, h, dress, self.fonts(dress));
+        dfo_ui_enhanced::talk::death::sheet(&v, d).draw(&self.kit(dress), self.fonts(dress), q);
+    }
+
     pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
         let v = View::new(w, h, dress, self.fonts(dress));
         tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);

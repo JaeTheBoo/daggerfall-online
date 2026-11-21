@@ -28,8 +28,69 @@ use dfo_ui_frame::prison::{PrisonOut, PrisonScreen};
 const LOOT_HOLD: f64 = 4.0;
 /// The door name the world opens the prison at (`Player::door`).
 pub const PRISON_DOOR: &str = "prison";
-/// The death veil's words (deathScreen.js `YOU DIED`).
-const DEATH_TITLE: &str = "You have died.";
+/// The death screen's words (deathScreen.js `death.title`).
+const DEATH_TITLE: &str = "YOU HAVE DIED";
+/// `DEATH_TIME_BEFORE_RESET`, `DEATH_FADE_DURATION` (playerDeath.js).
+const DEATH_TIME_BEFORE_RESET: f64 = 3.0;
+const DEATH_FADE_DURATION: f64 = 2.0;
+/// `DEATH_AUTO_RISE_S`: online the screen rises on its own after this; Enter rises at once (`DEATH_RISE_MIN_S` 0).
+const DEATH_AUTO_RISE_S: f64 = 10.0;
+/// `DIM`: the hint's ink.
+const DEATH_DIM: [f64; 4] = [0.5, 0.5, 0.45, 1.0];
+
+/// The death screen's sequence (deathScreen.js DeathScreen over playerDeath.js PlayerDeathSequence): the fade over
+/// two seconds, then classic offline DFU's reset three seconds in; online the hold is the screen's own, risen at
+/// DEATH_AUTO_RISE_S or on Enter.
+#[derive(Debug, Clone, Default)]
+struct Death {
+    /// The sequence's clock (`sequence.elapsed`), held short of its reset while the screen holds it.
+    elapsed: f64,
+    /// The screen's own clock online (`clock`).
+    clock: f64,
+    online: bool,
+    /// The reset ran: the rise or the end was asked.
+    reset: bool,
+}
+
+impl Death {
+    fn fade(&self) -> f64 {
+        (self.elapsed / DEATH_FADE_DURATION).min(1.0)
+    }
+
+    /// `tick(dt)`: true on the frame the reset is due.
+    // shortcut: the classic skin's sink and the enhanced fall (`drop`, `tiltView`) move no camera here; upgrade when
+    // the hosts read the death's eye.
+    fn tick(&mut self, dt: f64) -> bool {
+        if self.reset {
+            return false;
+        }
+        if !self.online {
+            self.elapsed += dt;
+            self.reset = self.elapsed > DEATH_TIME_BEFORE_RESET;
+            return self.reset;
+        }
+        self.clock += dt.max(0.0);
+        if self.clock >= DEATH_AUTO_RISE_S {
+            self.reset = true;
+            return true;
+        }
+        self.elapsed += dt.max(0.0).min(DEATH_TIME_BEFORE_RESET - 1e-3 - self.elapsed).max(0.0);
+        false
+    }
+
+    /// `respawnIn`: whole seconds left online.
+    fn respawn_in(&self) -> Option<u32> {
+        self.online.then(|| (DEATH_AUTO_RISE_S - self.clock).ceil().max(0.0) as u32)
+    }
+
+    /// The hint under the title: online the hold said out loud, offline the keys.
+    fn hint(&self) -> String {
+        match self.respawn_in() {
+            Some(n) => format!("RISING IN {n}   ENTER now"),
+            None => "ENTER end   F11 load".into(),
+        }
+    }
+}
 
 /// What the mounted widgets hand back to the client.
 #[derive(Debug, Clone, PartialEq)]
@@ -70,6 +131,11 @@ pub struct Mounted {
     last_health: Option<f32>,
     /// Since when health has been none (s on the mount clock).
     dead_since: Option<f64>,
+    death: Option<Death>,
+    /// The world plays online (the client's front is up): the death holds and rises rather than ending the run.
+    pub online: bool,
+    /// The Enhanced skins are on: the death's face is the enhanced one (panels draw it).
+    pub enhanced: bool,
     prison: Option<PrisonScreen>,
     loading: Option<Loading>,
     loot: Option<(LootFrame, f64)>,
@@ -131,8 +197,11 @@ impl Mounted {
         }
         if now <= 0.0 && most > 0.0 {
             self.dead_since.get_or_insert(self.clock);
+            let online = self.online;
+            self.death.get_or_insert_with(|| Death { online, ..Death::default() });
         } else {
             self.dead_since = None;
+            self.death = None;
             if now > 0.0 && self.last_health.is_some_and(|w| w <= 0.0) {
                 self.blood.clear();
             }
@@ -184,6 +253,15 @@ impl Mounted {
 
     /// A key's down edge (`code` the JS's `e.code`): true when a modal took it.
     pub fn key(&mut self, code: &str, ch: Option<char>) -> bool {
+        // deathScreen.js input('confirm'): Enter ends the run offline, rises at once online
+        if let Some(d) = self.death.as_mut().filter(|d| !d.reset) {
+            if code == "Enter" || code == "NumpadEnter" {
+                d.reset = true;
+                self.death_reset();
+            }
+            // the screen holds the top: no other window takes a key under it but the quickload (its F11 hint)
+            return code != "F11";
+        }
         let Some((door, m)) = self.modal.as_mut() else { return false };
         let ask = |verb: &str, args: Vec<String>| crate::panels::ask_named(door, verb, args);
         match m {
@@ -315,6 +393,9 @@ impl Mounted {
     pub fn frame(&mut self, dt: f64) -> Option<MountOut> {
         self.clock += dt;
         self.blood.tick(dt);
+        if self.death.as_mut().is_some_and(|d| d.tick(dt)) {
+            self.death_reset();
+        }
         if let Some((_, Modal::Daedra(d))) = self.modal.as_mut() {
             d.tick(dt);
         }
@@ -325,6 +406,27 @@ impl Mounted {
             l.tick(self.clock * 1000.0);
         }
         self.prison.as_mut().and_then(|p| p.tick(dt, false)).map(|PrisonOut::Served(d)| MountOut::Served(d))
+    }
+
+    /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
+    pub fn death_data(&self) -> Option<dfo_ui_enhanced::talk::death::DeathData> {
+        let d = self.death.as_ref().filter(|d| !d.reset)?;
+        Some(dfo_ui_enhanced::talk::death::DeathData {
+            online: d.online,
+            hint: "ENTER end   F11 load".into(),
+            respawn_in: d.respawn_in(),
+            can_rise: true,
+            fade: d.fade(),
+            ..Default::default()
+        })
+    }
+
+    /// The death's reset (deathScreen.js onReset): online the rise, offline the end of the run (the death video and
+    /// the title menu), each asked of the world under the screen's name.
+    fn death_reset(&mut self) {
+        let online = self.death.as_ref().is_some_and(|d| d.online);
+        let verb = if online { "rise" } else { "end" };
+        self.intents.push(crate::panels::ask_named("death", verb, Vec::new()));
     }
 
     /// Something of these is drawn (the HUD's own layers step aside under the death, prison and loading veils).
@@ -346,11 +448,16 @@ impl Mounted {
         if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
-        if let Some(since) = self.dead_since {
-            let a = ((self.clock - since) / 1.5).clamp(0.0, 0.85);
-            q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.0, 0.0, 0.0, a] });
-            let l = Label { center_in: Some(dfo_ui::native::NATIVE_W), scale: 2.0, ..Label::default() };
-            shadow_text(q, font, DEATH_TITLE, m, 0.0, 90.0, l);
+        if let Some(d) = self.death.as_ref().filter(|_| !self.enhanced) {
+            // FadeHUDToBlack: the world dims to black behind the words
+            let a = 0.35 + 0.6 * d.fade();
+            q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.05, 0.01, 0.01, a] });
+            let centre = dfo_ui::native::NATIVE_H / 2.0;
+            let title =
+                Label { center_in: Some(dfo_ui::native::NATIVE_W), color: [0.9, 0.2, 0.15, 1.0], ..Label::default() };
+            shadow_text(q, font, DEATH_TITLE, m, 0.0, centre - 10.0, title);
+            let hint = Label { center_in: Some(dfo_ui::native::NATIVE_W), color: DEATH_DIM, ..Label::default() };
+            shadow_text(q, font, &d.hint(), m, 0.0, centre + 6.0, hint);
         }
         match self.modal.as_mut() {
             Some((_, Modal::Daedra(d))) => d.draw(q, None, m, font),
@@ -408,6 +515,33 @@ mod tests {
         assert!(m.veiled());
         m.watch(&hud(100.0), None, false);
         assert!(m.dead_since.is_none());
+    }
+
+    #[test]
+    fn the_death_screen_ends_offline_and_rises_online() {
+        let ask = |v: &str| crate::panels::ask_named("death", v, Vec::new());
+        // offline: DFU's three seconds, then the end of the run
+        let mut m = Mounted::new();
+        m.watch(&hud(100.0), None, false);
+        m.watch(&hud(0.0), None, false);
+        m.frame(2.0);
+        assert!(m.intents.is_empty());
+        assert_eq!(m.death.as_ref().map(|d| d.hint()), Some("ENTER end   F11 load".into()));
+        m.frame(1.5);
+        assert_eq!(m.intents, vec![ask("end")]);
+        // online: held, counted down, risen on its own at ten seconds or at once on Enter
+        let mut m = Mounted { online: true, ..Mounted::new() };
+        m.watch(&hud(100.0), None, false);
+        m.watch(&hud(0.0), None, false);
+        m.frame(5.0);
+        assert!(m.intents.is_empty());
+        assert_eq!(m.death.as_ref().map(|d| d.hint()), Some("RISING IN 5   ENTER now".into()));
+        assert!(m.key("KeyW", None), "the screen holds the keys");
+        assert!(!m.key("F11", None), "but the quickload");
+        assert!(m.key("Enter", None));
+        assert_eq!(m.intents, vec![ask("rise")]);
+        m.frame(10.0);
+        assert_eq!(m.intents.len(), 1, "one reset");
     }
 
     #[test]
