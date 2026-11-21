@@ -595,6 +595,8 @@ dependencies = [
  "dfo-rulesp",
  "dfo-rulesq",
  "dfo-rulest",
+ "dfo-rulestalk",
+ "dfo-rulesx",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -1329,6 +1331,30 @@ dependencies = [
  "dfo-rulesg",
  "dfo-tail",
  "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulestalk"
+version = "0.1.0"
+dependencies = [
+ "dfo-rulesd",
+ "dfo-society",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesx"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-rulesd",
+ "dfo-rulesg",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-travel",
  "serde_json",
 ]
 

@@ -48,6 +48,10 @@ pub struct NetRows {
     // pkg-winrows-lastrows: the remains' feet this frame (online/legacy_feet.rs) and the towns standing (the census)
     pub feet: Vec<(Value, [f64; 3])>,
     pub census: Vec<dfo_society::lw_census::LwTown>,
+    // pkg-winrows-rulesx: what the port towns are read over (online/harbour_rows.rs)
+    pub harbour: crate::online::harbour_rows::Harbour,
+    // pkg-winrows-rulesx: the realm's locked ledger keys (session.onPiecesLocked, all of them, not just the fresh)
+    pub locked_keys: Vec<String>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -354,7 +358,9 @@ impl WindowRows for NetRows {
         )
     }
     fn port_towns(&self, x: i32, y: i32) -> Vec<super::harbour::PortTown> {
-        self.book2.reg.as_ref().map(|r| r.port_towns(x, y)).unwrap_or_default()
+        // pkg-winrows-rulesx: the ether's, Arena's and the Bay's towns (harbourHost.js navalHarbourNear)
+        let h = crate::online::harbour_rows::Harbour { reg: self.book2.reg.clone(), ..self.harbour.clone() };
+        h.port_towns(x, y)
     }
     fn event_source(&self) -> Option<Value> {
         self.book2.event.clone()
@@ -510,6 +516,8 @@ impl NetRows {
                 self.locked = Some((pieces.into_iter().map(piece_name).collect(), unfound));
             }
         }
+        // pkg-winrows-rulesx: every key the realm has locked, for the trade refusal's ledger (itemBound.js setRealmLocked)
+        self.locked_keys.clone_from(&world.pieces_told);
         let until = world.trade_held_why.as_ref().and_then(|w| w.get("until")).and_then(Value::as_i64);
         let now = (world.trade_held.clone(), until);
         let prev = world.trade_told.replace(now.clone());
@@ -521,10 +529,19 @@ impl NetRows {
     }
 }
 
-/// `itemLongName(it)` for a locked piece's notice.
-// shortcut: the piece's own `name` (dfo-items naming needs the item tables); upgrade when the rows hold the namer
+/// `itemLongName(it)` for a locked piece's notice (pkg-winrows-rulesx: dfo-items naming over the client's rules),
+/// the piece's own `name` where the record is no item.
 fn piece_name(it: &Value) -> String {
-    it.get("name").and_then(Value::as_str).unwrap_or("").to_string()
+    match dfo_items::Item::from_value(it) {
+        Some(item) => crate::itemart::rules().item_long_name(&item, dfo_items::naming::NameOpts::default()),
+        None => it.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
+    }
+}
+
+/// pkg-winrows-rulesx: itemLaw.js lawTemplate(t)'s name, the piece a law hold is over (dfo-items TemplateBook::law).
+fn law_piece_name(why: Option<&Value>) -> Option<String> {
+    let t = why?.get("t").and_then(Value::as_f64);
+    crate::itemart::rules().book.law(t)?.name.clone().filter(|n| !n.is_empty())
 }
 
 const TRADE_HELD_STRIKES: &str =
@@ -539,6 +556,21 @@ const TRADE_OPEN_NOTICE: &str = "This character's trading, gathering and craftin
 pub fn trade_held_notice(prev: Option<&str>, now: Option<&str>, why: Option<&Value>) -> Option<String> {
     let Some(now) = now else { return prev.map(|_| TRADE_OPEN_NOTICE.to_string()) };
     let until = why.filter(|w| w["code"] == "until").and_then(|w| w["until"].as_i64());
+    // pkg-winrows-rulesx: the law's piece named (lawTemplate(why.t).name)
+    let name = if now == "law" { law_piece_name(why) } else { None };
+    if let (Some(until), "law", Some(name)) = (until, now, name.as_deref()) {
+        return Some(format!(
+            "This character has been held 3 times, the last over a {name} it carries. Its trading, gathering and \
+             crafting are frozen until {}, and after that until the {name} is gone.",
+            held_until_text(until)
+        ));
+    }
+    if let (None, Some(name)) = (until, name.as_deref()) {
+        return Some(format!(
+            "The realm is reviewing this character: it carries a {name} the game could not have made. Its trading, \
+             gathering and crafting are frozen until it is gone.{TRADE_HELD_STRIKES}"
+        ));
+    }
     if let (Some(until), "law") = (until, now) {
         return Some(format!(
             "This character has been held 3 times. Its trading, gathering and crafting are frozen until {}, then \
@@ -595,6 +627,35 @@ fn held_until_text(secs: i64) -> String {
 mod realmrows_tests {
     use super::*;
     use serde_json::json;
+
+    // pkg-winrows-rulesx
+    // pkg-winrows-rulesx
+    #[test]
+    fn a_law_hold_names_its_piece_and_a_locked_piece_its_long_name() {
+        let t =
+            (0..400).find(|&i| crate::itemart::rules().book.law(Some(f64::from(i))).is_some_and(|t| t.name.is_some()));
+        let t = t.expect("a template with a name");
+        let name = crate::itemart::rules().book.law(Some(f64::from(t))).unwrap().name.clone().unwrap();
+        let why = serde_json::json!({ "code": "law", "t": t });
+        let s = trade_held_notice(None, Some("law"), Some(&why)).unwrap();
+        assert!(s.contains(&format!("carries a {name} ")), "{s}");
+        let why = serde_json::json!({ "code": "until", "t": t, "until": 0 });
+        let s = trade_held_notice(None, Some("law"), Some(&why)).unwrap();
+        assert!(s.contains(&format!("until the {name} is gone")), "{s}");
+        assert_eq!(piece_name(&serde_json::json!("x")), "");
+    }
+
+    #[test]
+    fn the_timers_source_reads_the_relays_clock_and_the_pixel_past_the_bay_too() {
+        let w = NetWorld::default();
+        for me in [(200.0, 150.0), (-40.0, 300.0)] {
+            let r = NetRows::default().with_timers(&w, 1000.0, Some(me));
+            let e = r.book2.event.expect("a source online");
+            assert_eq!(e["pixel"], serde_json::json!({ "x": me.0, "y": me.1 }));
+            assert_eq!(e["seatsOpen"], Value::Bool(false));
+            assert!(e["raids"].is_null() && e["sd"].is_null());
+        }
+    }
 
     #[test]
     fn sign_in_line_reads_as_it_stands() {
@@ -701,15 +762,7 @@ impl NetRows {
         self.book2.market = tb.market_open(true);
         self.book2.seats = tb.seats.clone();
         self.book2.patrons = tb.patrons.iter().map(|(k, v)| (*k, v.clone())).collect();
-        // src/scenes/world.js timersSource, as far as the client knows it.
-        // shortcut: the relay's shared clock is not heard (wall clock read); gates, serpent, Super dungeon, stars,
-        // Elite and seats answer none until their books are kept online.
-        self.book2.event = self.town.as_ref().map(|t| t.px).or(Some(0)).map(|_| {
-            let px = self.town.as_ref().map_or(Value::Null, |t| serde_json::json!({ "x": t.px, "y": t.py }));
-            serde_json::json!({ "now": wall_ms, "pixel": px, "gate": { "place": null, "site": null },
-                "serpent": { "place": null, "site": null }, "sd": null, "stars": null, "elite": null,
-                "seatsOpen": false, "seats": null })
-        });
+        // the event board's source is with_timers' (pkg-winrows-rulesx)
         if let Some(t) = self.town.clone() {
             let lines = tb.econ.panel_lines_at(&self, t.map_id);
             self.book2.panel = vec![(t.map_id, lines)];
@@ -932,6 +985,34 @@ mod leftovers_tests {
 // pkg-winrows-lastrows
 impl NetRows {
     /// The frame's rows with the remains' feet and the census's towns.
+    /// pkg-winrows-rulesx: the event board's source (world.js timersSource, its law dfo-rulesx
+    /// `timers_source`) on the relay's clock, the player's pixel `me` its pixel.
+    // shortcut: no clockHeard flag is kept (the sky's offset is read as heard), the board never asks the seat list,
+    // and the gates, serpent, Super dungeon, stars, Elite, seats and raids answer none until their books are kept
+    // online.
+    pub fn with_timers(mut self, world: &NetWorld, wall_ms: f64, me: Option<(f64, f64)>) -> Self {
+        let now = world.relay_now(wall_ms);
+        let pixel = me.map_or(Value::Null, |(x, y)| serde_json::json!({ "x": x, "y": y }));
+        let t = dfo_rulesx::timers_source::TimersIn {
+            online: true,
+            clock_heard: now.is_finite(),
+            now,
+            pixel,
+            seat_open: Some(Value::Bool(false)),
+            ..Default::default()
+        };
+        let mut ask = dfo_rulesx::timers_source::SeatAsk::default();
+        self.book2.event =
+            dfo_rulesx::timers_source::timers_source(&t, false, &mut ask, || {}, |_| Value::Null, now - wall_ms);
+        self
+    }
+
+    /// pkg-winrows-rulesx: the frame's rows with Arena's places bake for the port towns past the Bay.
+    pub fn with_harbour(mut self, bake: Option<&'static dfo_scene::places::PlacesBake>) -> Self {
+        self.harbour.bake = bake;
+        self
+    }
+
     pub fn with_remains(mut self, feet: Vec<(Value, [f64; 3])>, census: Vec<dfo_society::lw_census::LwTown>) -> Self {
         self.feet = feet;
         self.census = census;

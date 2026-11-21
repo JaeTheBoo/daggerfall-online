@@ -994,6 +994,8 @@ impl InteriorHosts {
                 quality,
                 region,
                 climate,
+                // pkg-winrows-talk2: a room's FLD person is no Living World resident; townTalk.js gives one only
+                // to a street walker the census minted (target.person.living)
                 resident: None,
                 topics: Vec::new(),
             },

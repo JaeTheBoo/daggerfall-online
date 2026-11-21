@@ -184,7 +184,7 @@ impl Counter {
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "exit" => world.set_door(None),
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "talk" => {
                 let options = self.tavern.iter().flatten().map(|r| r.text.clone()).collect();
-                p.talk = Some(Talk { options, ..opened });
+                p.talk = Some(Talk { lines: opened.lines.clone(), options, ..Talk::default() });
                 world.set_door(None);
             }
             // the basket is staged on the client's side; its price and the deal are the server's

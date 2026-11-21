@@ -376,6 +376,18 @@ impl Client {
         // pkg-winrows-reach2 end
         // online, the door's step joins the new place's relay room (hosts/interior Walked)
         let walked = self.interior.take_walked();
+        // pkg-winrows-decor: the room stepped into asks its placed pieces (worldModes.js loadHomeDecor)
+        if let Some(w) = walked.as_ref().filter(|_| self.source.as_any_mut().is::<crate::online::OnlineWorld>()) {
+            use crate::hosts::interior::Walked;
+            let room = match w {
+                Walked::Into { room, .. } => room.as_deref().and_then(crate::hosts::windows::home_decor::room_of_key),
+                _ => None,
+            };
+            if let Some(ask) = self.windows.home_decor.arrive(room) {
+                self.input.push(ask);
+            }
+        }
+        // pkg-winrows-decor end
         if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
             o.walked(w);
         }
@@ -713,6 +725,12 @@ impl Client {
                 self.combat.social.presses.take(intents, place.as_ref(), graves, e, d, feet)
             };
             // pkg-dungeon end
+            // pkg-winrows-residents: a press on a street walker opens a talk with their census resident
+            let (intents, street_met) = match matches!(place, None | Some(dfo_intent::Place::Exterior { .. })) {
+                true => self.living.take_press(intents, eye, fwd),
+                false => (intents, None),
+            };
+            // pkg-winrows-residents end
             // online, a press on a room's person opens their window (hosts/interior people)
             self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
             if self.interior.take_wyrd() {
@@ -723,7 +741,8 @@ impl Client {
                 }
             }
             let met = self.interior.take_met();
-            // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
+            let met = met.or(street_met); // pkg-winrows-residents
+                                          // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
             let met = met.map(|m| crate::hosts::windows::talk_topics::lay(m, &self.windows.legacy));
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
@@ -744,8 +763,10 @@ impl Client {
             // pkg-winrows-reach2 end
             // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
             let intents = {
-                let talk = self.source.player().and_then(|p| p.talk.as_ref());
-                crate::hosts::windows::talk_topics::route(intents, talk)
+                let player = self.source.player();
+                let talk = player.and_then(|p| p.talk.as_ref());
+                // pkg-winrows-towntalk: the talk's tone and the sheet ride the legacy press
+                crate::hosts::windows::talk_topics::route_toned(intents, talk, &self.windows.town_talk, player)
             };
             // pkg-winrows-talk end
             // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
@@ -2406,6 +2427,8 @@ impl Client {
             let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
+            // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
+            let rows = rows.with_harbour(self.scenes3.ports.bake.clone()).with_timers(&o.world, wall_ms, me);
             // pkg-winrows-lastrows: where the line's fallen lie in the place shown (world.js legacyRemainsFeet), and
             // the towns standing for the census (world.js residentNow)
             let (collider, origin) = o.floor();
@@ -2440,7 +2463,7 @@ impl Client {
             if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
                 let (eye, fwd) = (self.cam.eye, self.cam.forward());
                 let gentle = self.screens.store.get("pref:gentleActs", "false").eq_ignore_ascii_case("true");
-                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode.motor(), gentle);
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode, gentle);
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end

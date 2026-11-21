@@ -49,9 +49,8 @@ fn num(v: Option<&Value>) -> Option<f64> {
 }
 
 /// world.js legacyInDungeonOf: the dungeon shown is the one `place` names - its pixel, its row, and where the row kept
-/// them its key and the size it was built at.
-// shortcut: the size built is read as 'full' (smallerDungeons.js dungeonRoomSize is not ported, the client lays the
-// whole dungeon); read it when the smaller dungeons are laid.
+/// them its key and the size it was built at (smallerDungeons.js dungeonRoomSize, off the laid row's `dungeon.medium`,
+/// `dungeon.smaller` and `curated`).
 pub fn in_dungeon_of(h: &Here<'_>, place: &Value) -> bool {
     let (Some(dfo_intent::Place::Dungeon { px, py, .. }), Some(loc)) = (h.place, h.site_loc) else { return false };
     let Some(d) = place.get("dungeon").filter(|d| d.is_object()) else { return false };
@@ -65,14 +64,18 @@ pub fn in_dungeon_of(h: &Here<'_>, place: &Value) -> bool {
     let id = loc.pointer("/dungeon/recordElement/header/locationId").and_then(Value::as_u64);
     let key = id.map_or_else(|| "dungeon:probe".to_string(), |i| format!("dungeon:{i}"));
     let key_ok = d.get("key").is_none_or(|k| k.is_null() || k.as_str() == Some(key.as_str()));
-    let size_ok = d.get("size").is_none_or(|s| s.is_null() || s.as_str() == Some("full"));
+    let built = loc.get("dungeon");
+    let flag = |k: &str| built.and_then(|b| b.get(k)).and_then(Value::as_bool) == Some(true);
+    let size = dfo_rulesx::dungeon_room::dungeon_room_size(flag("medium"), flag("smaller"), num(loc.get("curated")));
+    let size_ok = d.get("size").is_none_or(|s| s.is_null() || s.as_str() == Some(size.as_str()));
     pixel_ok && row_ok && key_ok && size_ok
 }
 
 /// world.js legacyRemainsFeet: where `place` stands in the place shown, None where the one played is not there (or
-/// its ground is not built yet).
-// shortcut: an outdoor row's kept height (`world.y`, anchorLanding's record frame) is not read; the body lands from
-// the ground up. Read it when the record ground frame is ported.
+/// its ground is not built yet). An outdoor row's kept height is stood again as a Recall anchor's is (world.js
+/// anchorLanding), the body landing on the higher of it and the ground.
+// shortcut: the record frame has no landforms' lift and no ground moves (the client lays neither); hand them in
+// when the client lays them.
 pub fn feet_of(h: &Here<'_>, place: &Value) -> Option<[f64; 3]> {
     let mode = place.get("mode").and_then(Value::as_str);
     if mode == Some("dungeon") {
@@ -93,7 +96,48 @@ pub fn feet_of(h: &Here<'_>, place: &Value) -> Option<[f64; 3]> {
     let (cx, cz) = map_pixel_to_world_coords(h.origin?.0, h.origin?.1);
     let (x, z) = ((wx - cx) / SCENE_MAP_RATIO, (wz - cz) / SCENE_MAP_RATIO);
     let ground = (h.height)(x, z).filter(|g| g.is_finite())?;
-    Some(floor_landing(h, [x, ground + 0.5, z]))
+    let y = match num(w.get("y")).filter(|y| y.is_finite()) {
+        Some(ry) => record_height(h, w, ry, (wx, wz), (x, z)),
+        None => ground,
+    };
+    Some(floor_landing(h, [x, y.max(ground) + 0.5, z]))
+}
+
+/// world.js anchorLanding over the row's `world` record: its height stood again on today's ground.
+fn record_height(h: &Here<'_>, w: &Value, y: f64, native: (f64, f64), local: (f64, f64)) -> f64 {
+    let height = |x: f64, z: f64| (h.height)(x, z).unwrap_or(f64::NAN);
+    let origin = h.origin;
+    // the scene point's pixel: the origin pixel's corner is the scene's origin (ground_frame.rs)
+    let bay = |x: f64, z: f64| {
+        origin.is_some_and(|(ox, oy)| {
+            let fr = dfo_hosts::land::ground_frame::Frame { map_origin: [ox, oy], compensation: [0.0; 3] };
+            let [px, py] = dfo_hosts::land::ground_frame::frame_pixel_at(&fr, x, z);
+            dfo_travel::world::in_bay(f64::from(px), f64::from(py))
+        })
+    };
+    let rf = dfo_hosts::land::ground_frame::RecordFrame {
+        landform: false,
+        compensation_y: 0.0,
+        lift: &|_, _, _| 0.0,
+        height: &height,
+        bay: &bay,
+        moved: None,
+        town_moved: None,
+        meet_moved: None,
+    };
+    let a = dfo_rulesx::anchor_landing::Anchor {
+        inside_dungeon: false,
+        local: None,
+        native_x: native.0,
+        native_z: native.1,
+        y: Some(y),
+        terrain_scale: num(w.get("terrainScale")).unwrap_or(f64::NAN),
+        ground_frame: num(w.get("groundFrame")),
+    };
+    let restand = |y: f64, x: f64, z: f64, was: f64, frame: Option<f64>| {
+        rf.restand_height(y, x, z, was, frame.filter(|f| *f >= 0.0).map(|f| f as u32))
+    };
+    dfo_rulesx::anchor_landing::anchor_landing(&a, |_, _| local, restand, 0.0)[1]
 }
 
 #[cfg(test)]
@@ -122,6 +166,44 @@ mod tests {
             let h = Here { height: &off, ..h };
             assert_eq!(feet_of(&h, &row), None);
         }
+    }
+
+    // pkg-winrows-rulesx
+    #[test]
+    fn an_outdoor_rows_kept_height_stands_it_on_a_roof_past_the_bay_too() {
+        for (px, py) in [(-40, 300), (200, 150)] {
+            let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
+            let (cx, cz) = map_pixel_to_world_coords(px, py);
+            let flat = |_: f64, _: f64| Some(7.0);
+            // a roof at 12 under (10, 0)
+            let roof = |o: [f64; 3], _: f64| if o[1] > 12.0 { o[1] - 12.0 } else { f64::INFINITY };
+            let h =
+                Here { place: Some(&place), site_loc: None, origin: Some((px, py)), ray_down: &roof, height: &flat };
+            let w = |y: Value| {
+                json!({ "mode": "exterior", "world": { "x": cx + 10.0 * SCENE_MAP_RATIO, "z": cz, "y": y,
+                "terrainScale": dfo_terrain::sampler::STREAMING_TERRAIN_SCALE } })
+            };
+            assert_eq!(feet_of(&h, &w(json!(12.0))), Some([10.0, 12.0, 0.0]), "kept on the roof");
+            assert_eq!(feet_of(&h, &w(Value::Null)), Some([10.0, 7.0, 0.0]), "no height: the ground");
+            assert_eq!(feet_of(&h, &w(json!(-50.0))), Some([10.0, 7.0, 0.0]), "never under the ground");
+        }
+    }
+
+    // pkg-winrows-rulesx
+    #[test]
+    fn a_dungeon_row_reads_the_size_its_dungeon_was_built_at() {
+        let place = Place::Dungeon { px: 5, py: 6, kind: 0, region: String::new(), location: String::new() };
+        let loc = json!({ "regionIndex": 17, "locationIndex": 3, "curated": 2, "dungeon": { "medium": true } });
+        let ray = |o: [f64; 3], _: f64| o[1] - 2.0;
+        let none_h = |_: f64, _: f64| None;
+        let h = Here { place: Some(&place), site_loc: Some(&loc), origin: None, ray_down: &ray, height: &none_h };
+        let row = |size: &str| {
+            json!({ "pos": [0, 0, 0], "pixel": { "x": 5, "y": 6 },
+            "dungeon": { "regionIndex": 17, "locationIndex": 3, "size": size } })
+        };
+        assert!(in_dungeon_of(&h, &row("medium+2")));
+        assert!(!in_dungeon_of(&h, &row("full")), "another size is another layout");
+        assert!(!in_dungeon_of(&h, &row("medium")));
     }
 
     #[test]
