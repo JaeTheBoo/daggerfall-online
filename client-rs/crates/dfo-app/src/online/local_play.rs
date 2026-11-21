@@ -1256,6 +1256,8 @@ fn local_spell_make_and_court() {
     }
     let made = book(&mut w) > spells;
     assert!(made, "the home never wrote the made spell: {:?}", w.driver.said);
+    let shown = w.player().is_some_and(|p| p.spells.iter().any(|s| s.name == "Local Made"));
+    assert!(shown, "the sheet's spells were not rebuilt from the save");
     println!("local spell make: {} spells", book(&mut w));
     w.world.set_door(None);
 }

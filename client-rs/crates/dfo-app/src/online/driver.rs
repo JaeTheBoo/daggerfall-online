@@ -1424,6 +1424,17 @@ impl Driver {
         true
     }
 
+    /// The sheet the windows read, rebuilt from the save (its notes, its finished quests, its spells).
+    fn sheet_rebuilt(&self, world: &mut NetWorld) {
+        let Some(save) = self.entity.as_ref() else { return };
+        if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+            p.notes = super::sheet::notes_of(save);
+            p.finished = super::sheet::finished_of(save);
+            p.spells = self.book.iter().map(book_spell).collect();
+            world.set_player(Some(p));
+        }
+    }
+
     /// The home's answer to a screen's act (realmActs.js answered): the fields its rule moved written into the save,
     /// and the sheet the windows read rebuilt (its spells); a no said as the realm's words.
     fn screen_act_answered(&mut self, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
@@ -1547,7 +1558,12 @@ impl Driver {
                     for (f, v) in set.iter() {
                         save[f.as_str()] = v.clone();
                     }
+                    // realmActs.js answered: the moved fields reach the sheet the windows read (spells, notes)
+                    if set.contains_key("spells") {
+                        self.book = book_of(save, &std_spells());
+                    }
                 }
+                self.sheet_rebuilt(world);
                 self.level_shown(world);
             }
             ActAnswer::No { why } => {
