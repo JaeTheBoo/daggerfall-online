@@ -558,6 +558,20 @@ impl Client {
             self.combat.gs.session = seat.and_then(|o| o.driver.gs.take());
             self.seat_lent = self.combat.gs.session.is_some();
         }
+        // gsout: the PvP hosts' online rows: my relay id, the referee's words, my feet, facing and life, the place
+        // shortcut: the open zone (`wildHere`: Cyrodiil's mask under my feet), the street's watch, the motor and my
+        // effects are not read online yet, so the flag holds the referee's words but stands outside the zone.
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let (me, wref) = o.pvp_rows();
+            let v = dfo_intent::WorldSource::view(&o.world);
+            let e = v.pose.eye.map(f64::from);
+            let p = &mut self.combat.feed.pvp;
+            (p.me, p.wref) = (me, wref);
+            p.outdoors = matches!(v.place, Some(Place::Exterior { .. }));
+            p.alive = v.hud.health.0 > 0.0;
+            p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
+            p.yaw = v.pose.yaw.into();
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,

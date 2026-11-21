@@ -210,6 +210,12 @@ impl OnlineWorld {
     }
 
     // gsout
+    /// The PvP hosts' online rows: my peer id on the relay, and the referee's words since the last take.
+    pub fn pvp_rows(&mut self) -> (Option<String>, Vec<serde_json::Value>) {
+        let me = self.driver.relay.as_ref().map(|r| r.id.clone()).filter(|id| !id.is_empty());
+        (me, std::mem::take(&mut self.driver.wref))
+    }
+
     /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,
     /// `ownArmory`): the stored session's word, each one that exists or none.
     pub fn own_aura(&self) -> (Option<String>, Option<String>) {
@@ -428,7 +434,7 @@ mod tests {
     }
 
     #[test]
-    fn my_own_aura_and_kit_are_the_stored_sessions_known_words() {
+    fn my_own_aura_kit_and_the_referees_words_are_read_online() {
         let store = Arc::new(MemStorage::new());
         let cfg = Config {
             base: "https://accounts.replay.invalid".into(),
@@ -438,8 +444,11 @@ mod tests {
             relay_socks: Box::new(Hand::default()),
             gs_socks: Box::new(Hand::default()),
         };
-        let w = OnlineWorld::new(Driver::new(cfg, Front::default()).unwrap());
+        let mut w = OnlineWorld::new(Driver::new(cfg, Front::default()).unwrap());
         assert_eq!(w.own_aura(), (None, None), "no session, no aura");
+        w.driver.wref.push(json!({ "k": "vil", "n": 9000 }));
+        assert_eq!(w.pvp_rows(), (None, vec![json!({ "k": "vil", "n": 9000 })]), "the referee's word, taken once");
+        assert!(w.pvp_rows().1.is_empty());
         let kept = json!({ "secret": "s", "aura": "dagonfire", "armory": "a0b0a" });
         store.set(SESSION_KEY, &kept.to_string());
         assert_eq!(w.own_aura(), (Some("dagonfire".into()), Some("a0b0a".into())));
