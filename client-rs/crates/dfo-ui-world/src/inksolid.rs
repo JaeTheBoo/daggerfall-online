@@ -729,6 +729,266 @@ pub fn row_mask_of<'a>(
     m
 }
 
+// ── the camera ──
+
+/// ORBIT: where the orbit rests and how far it may go.
+pub mod orbit {
+    pub const YAW_REST: f64 = -0.62;
+    pub const PITCH_REST: f64 = 1.12;
+    pub const PITCH_MIN: f64 = 0.2;
+    pub const PITCH_MAX: f64 = std::f64::consts::FRAC_PI_2;
+    pub const YAW_STEP: f64 = std::f64::consts::FRAC_PI_4;
+    pub const PITCH_STEP: f64 = 0.16;
+    pub const DRAG_YAW: f64 = 0.008;
+    pub const DRAG_PITCH: f64 = 0.006;
+    pub const EASE: f64 = 10.0;
+}
+
+/// orbitFrame's answer: the turned space for a plan, its corners' extent and the size the window clamps in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OrbitFrame {
+    pub yaw: f64,
+    pub pitch: f64,
+    pub c_y: f64,
+    pub s_y: f64,
+    pub c_p: f64,
+    pub s_p: f64,
+    pub mx: f64,
+    pub my: f64,
+    pub umin: f64,
+    pub vmin: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+/// orbitFrame(planW, planH, yaw, pitch).
+pub fn orbit_frame(plan_w: f64, plan_h: f64, yaw: f64, pitch: f64) -> OrbitFrame {
+    let (c_y, s_y, c_p, s_p) = (yaw.cos(), yaw.sin(), pitch.cos(), pitch.sin());
+    let (mx, my) = (plan_w / 2.0, plan_h / 2.0);
+    let (mut umin, mut umax, mut vmin, mut vmax) = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
+    for (a, b) in [(-mx, -my), (mx, -my), (mx, my), (-mx, my)] {
+        let u = a * c_y - b * s_y;
+        let v = (a * s_y + b * c_y) * s_p;
+        umin = umin.min(u);
+        umax = umax.max(u);
+        vmin = vmin.min(v);
+        vmax = vmax.max(v);
+    }
+    vmin -= (solid::WALL_RISE + 1.0) * c_p;
+    vmax += (solid::SLAB + solid::RAG + 1.0) * c_p;
+    OrbitFrame {
+        yaw,
+        pitch,
+        c_y,
+        s_y,
+        c_p,
+        s_p,
+        mx,
+        my,
+        umin,
+        vmin,
+        width: (umax - umin).max(1.0),
+        height: (vmax - vmin).max(1.0),
+    }
+}
+
+/// toSheet: the sheet-space point of plan point (px, py) at height `y` over the ground `y0`.
+pub fn to_sheet(fr: &OrbitFrame, px: f64, py: f64, y: f64, y0: f64) -> [f64; 2] {
+    let (a, b) = (px - fr.mx, py - fr.my);
+    let u = a * fr.c_y - b * fr.s_y;
+    let r = a * fr.s_y + b * fr.c_y;
+    [u - fr.umin, r * fr.s_p - (y - y0) * fr.c_p - fr.vmin]
+}
+
+/// fromSheet: ...and back, onto the ground plane.
+pub fn from_sheet(fr: &OrbitFrame, u: f64, v: f64) -> [f64; 2] {
+    let u = u + fr.umin;
+    let sp = if fr.s_p >= 0.0 { fr.s_p.max(0.2) } else { fr.s_p.min(-0.2) };
+    let r = (v + fr.vmin) / sp;
+    [u * fr.c_y + r * fr.s_y + fr.mx, -u * fr.s_y + r * fr.c_y + fr.my]
+}
+
+/// The window's flat view: its origin in sheet space and its scale.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct View {
+    pub ox: f64,
+    pub oy: f64,
+    pub scale: f64,
+}
+
+/// makeCamera: one paint's camera. `p` answers paper pixels; `depth` grows toward the eye; `face` how much a
+/// plan-direction normal faces the eye and how much light it takes (from the page's upper left).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Camera {
+    pub fr: OrbitFrame,
+    pub view: View,
+    pub y0: f64,
+}
+
+impl Camera {
+    pub fn new(fr: OrbitFrame, view: View, y0: f64) -> Camera {
+        Camera { fr, view, y0 }
+    }
+    pub fn scale(&self) -> f64 {
+        self.view.scale
+    }
+    pub fn p(&self, px: f64, py: f64, y: f64) -> [f64; 2] {
+        let f = &self.fr;
+        let (a, b) = (px - f.mx, py - f.my);
+        let s = self.view.scale;
+        [
+            (a * f.c_y - b * f.s_y - f.umin - self.view.ox) * s,
+            ((a * f.s_y + b * f.c_y) * f.s_p - (y - self.y0) * f.c_p - f.vmin - self.view.oy) * s,
+        ]
+    }
+    pub fn depth(&self, px: f64, py: f64, y: f64) -> f64 {
+        let f = &self.fr;
+        ((px - f.mx) * f.s_y + (py - f.my) * f.c_y) * f.c_p + (y - self.y0) * f.s_p
+    }
+    /// (facing, lit)
+    pub fn face(&self, nx: f64, ny: f64) -> (f64, f64) {
+        let f = &self.fr;
+        let sx = nx * f.c_y - ny * f.s_y;
+        let sz = nx * f.s_y + ny * f.c_y;
+        (sz * f.c_p, -0.62 * sx + 0.78 * sz)
+    }
+}
+
+/// An orbit (automapSheet.js's `orbit`): where it stands and where it is going, and the turn the flat plan left.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Orbit {
+    pub yaw: f64,
+    pub pitch: f64,
+    pub goal_yaw: f64,
+    pub goal_pitch: f64,
+    pub yaw_before_flat: Option<f64>,
+}
+
+impl Default for Orbit {
+    fn default() -> Self {
+        Orbit {
+            yaw: orbit::YAW_REST,
+            pitch: orbit::PITCH_REST,
+            goal_yaw: orbit::YAW_REST,
+            goal_pitch: orbit::PITCH_REST,
+            yaw_before_flat: None,
+        }
+    }
+}
+
+impl Orbit {
+    /// easeOrbit: toward the goal over `dt` s, the short way round.
+    pub fn ease(&mut self, dt: f64) {
+        let k = (if dt.is_finite() { dt } else { 0.0 } * orbit::EASE).min(1.0);
+        let dy = self.goal_yaw - self.yaw;
+        let dy = dy.sin().atan2(dy.cos());
+        self.yaw = if dy.abs() < 1e-4 { self.goal_yaw } else { self.yaw + dy * k };
+        let dp = self.goal_pitch - self.pitch;
+        self.pitch = if dp.abs() < 1e-4 { self.goal_pitch } else { self.pitch + dp * k };
+    }
+    /// The sheet's turn and tilt keys (automapSheet.js: Q/E a step round, R/F a tilt, a right-drag both).
+    pub fn turn(&mut self, steps: f64) {
+        self.goal_yaw += steps * orbit::YAW_STEP;
+    }
+    pub fn tilt(&mut self, steps: f64) {
+        self.goal_pitch = (self.goal_pitch + steps * orbit::PITCH_STEP).clamp(orbit::PITCH_MIN, orbit::PITCH_MAX);
+    }
+    pub fn drag(&mut self, dx: f64, dy: f64) {
+        self.goal_yaw += dx * orbit::DRAG_YAW;
+        self.goal_pitch = (self.goal_pitch + dy * orbit::DRAG_PITCH).clamp(orbit::PITCH_MIN, orbit::PITCH_MAX);
+    }
+    /// Whether the orbit is (going) straight down: the flat plan.
+    pub fn flat(&self) -> bool {
+        self.goal_pitch >= orbit::PITCH_MAX - 1e-3
+    }
+    /// toggleFlat: to the flat plan, north up; back in the round to the turn it had.
+    pub fn toggle_flat(&mut self) {
+        if self.flat() {
+            self.goal_pitch = orbit::PITCH_REST;
+            if let Some(y) = self.yaw_before_flat.take() {
+                self.goal_yaw = y;
+            }
+        } else {
+            self.yaw_before_flat = Some(self.goal_yaw);
+            self.goal_pitch = orbit::PITCH_MAX;
+            let tau = 2.0 * std::f64::consts::PI;
+            self.goal_yaw = (self.goal_yaw / tau).round() * tau;
+        }
+    }
+    /// pressButton's turn and tilt half (the floors and Back to you are the sheet's).
+    pub fn press(&mut self, id: &str) -> bool {
+        match id {
+            "turnLeft" => self.turn(-1.0),
+            "turnRight" => self.turn(1.0),
+            "tiltUp" => self.tilt(1.0),
+            "tiltDown" => self.tilt(-1.0),
+            "flat" => self.toggle_flat(),
+            _ => return false,
+        }
+        true
+    }
+    pub fn moving(&self) -> bool {
+        (self.goal_yaw - self.yaw).abs() > 1e-4 || (self.goal_pitch - self.pitch).abs() > 1e-4
+    }
+}
+
+/// headingOnPaper: a plan heading (0 north, up the plan) as the same heading on the paper of a turned sheet.
+pub fn heading_on_paper(project: impl Fn(f64, f64) -> [f64; 2], px: f64, py: f64, yaw: f64) -> f64 {
+    let [x, y] = project(px, py);
+    let [ax, ay] = project(px + yaw.sin(), py - yaw.cos());
+    (ax - x).atan2(-(ay - y))
+}
+
+/// ORBIT_BUTTONS: the orbit controls along the paper's foot.
+pub const ORBIT_BUTTONS: [(&str, &str); 8] = [
+    ("turnLeft", "Turn left (Q)"),
+    ("turnRight", "Turn right (E)"),
+    ("tiltUp", "Tilt toward top-down (R)"),
+    ("tiltDown", "Tilt toward side view (F)"),
+    ("floorUp", "Up a floor (PgUp)"),
+    ("floorDown", "Down a floor (PgDn)"),
+    ("flat", "Flat plan or 3D (P)"),
+    ("home", "Back to you (Home)"),
+];
+pub const BUTTON_R: f64 = 13.0;
+
+/// One laid button.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OrbitButton {
+    pub id: &'static str,
+    pub tip: &'static str,
+    pub x: f64,
+    pub y: f64,
+    pub r: f64,
+}
+
+/// orbitButtonsLayout: a row along the paper's foot, centred between the hands ([x0, x1] each).
+pub fn orbit_buttons_layout(paper_w: f64, paper_h: f64, hands: &[[f64; 2]]) -> Vec<OrbitButton> {
+    let r = BUTTON_R;
+    let gap = 2.0 * r + 7.0;
+    let (mut x0, mut x1) = (0.0f64, paper_w);
+    for h in hands {
+        if h[1] < paper_w / 2.0 {
+            x0 = x0.max(h[1]);
+        } else {
+            x1 = x1.min(h[0]);
+        }
+    }
+    let mid = (x0 + x1) / 2.0;
+    let y = paper_h - r - 10.0;
+    let first = mid - (ORBIT_BUTTONS.len() as f64 - 1.0) * gap / 2.0;
+    ORBIT_BUTTONS
+        .iter()
+        .enumerate()
+        .map(|(i, &(id, tip))| OrbitButton { id, tip, x: first + i as f64 * gap, y, r })
+        .collect()
+}
+
+/// orbitButtonHit.
+pub fn orbit_button_hit(layout: &[OrbitButton], px: f64, py: f64) -> Option<&OrbitButton> {
+    layout.iter().find(|b| (px - b.x).powi(2) + (py - b.y).powi(2) <= (b.r + 3.0).powi(2))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -788,5 +1048,39 @@ mod tests {
         assert_eq!((m.count, m.classified.unseen[4]), (0, 1));
         let keys: HashMap<String, usize> = [("a".to_string(), 0)].into();
         assert_eq!(row_mask_of(&keys, 2, Some(&vec!["a".to_string()])), vec![1, 0]);
+    }
+
+    #[test]
+    fn the_flat_turn_is_the_plan_and_back() {
+        let fr = orbit_frame(10.0, 6.0, 0.0, orbit::PITCH_MAX);
+        let [u, v] = to_sheet(&fr, 3.0, 2.0, 0.0, 0.0);
+        assert!((u - 3.0).abs() < 1e-9, "at yaw 0 and straight down the plan's x is the sheet's");
+        let [px, py] = from_sheet(&fr, u, v);
+        assert!((px - 3.0).abs() < 1e-9 && (py - 2.0).abs() < 1e-9);
+        let fr = orbit_frame(10.0, 6.0, 0.7, 0.9);
+        let [u, v] = to_sheet(&fr, 4.0, 1.0, 0.0, 0.0);
+        let [px, py] = from_sheet(&fr, u, v);
+        assert!((px - 4.0).abs() < 1e-9 && (py - 1.0).abs() < 1e-9, "a turned sheet maps back too");
+        let cam = Camera::new(fr, View { ox: 0.0, oy: 0.0, scale: 2.0 }, 0.0);
+        assert_eq!(cam.p(4.0, 1.0, 0.0), [u * 2.0, v * 2.0]);
+        assert!(cam.depth(5.0, 3.0, 1.0) > cam.depth(5.0, 3.0, 0.0), "higher is nearer the eye");
+    }
+
+    #[test]
+    fn the_orbit_eases_the_short_way_and_its_buttons_lie_between_the_hands() {
+        let mut o = Orbit { yaw: 3.0, goal_yaw: -3.0, ..Orbit::default() };
+        o.ease(0.05);
+        assert!(o.yaw > 3.0, "across pi, not back round");
+        o.tilt(-100.0);
+        assert_eq!(o.goal_pitch, orbit::PITCH_MIN);
+        o.goal_yaw = 6.0;
+        o.toggle_flat();
+        assert!(o.flat() && (o.goal_yaw - 2.0 * std::f64::consts::PI).abs() < 1e-9, "the plan is north up");
+        o.toggle_flat();
+        assert_eq!((o.goal_yaw, o.goal_pitch), (6.0, orbit::PITCH_REST));
+        let l = orbit_buttons_layout(400.0, 300.0, &[[0.0, 100.0], [350.0, 400.0]]);
+        assert_eq!(l.len(), 8);
+        assert!((l[3].x + l[4].x) / 2.0 - 225.0 < 1e-9);
+        assert_eq!(orbit_button_hit(&l, l[6].x + 2.0, l[6].y).map(|b| b.id), Some("flat"));
     }
 }
