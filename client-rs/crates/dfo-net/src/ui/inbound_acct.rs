@@ -77,6 +77,9 @@ pub struct AcctBook {
     pub family_asked: Option<FamilyAsk>,
     /// pkg-panels-acct: the join's save state as the driver reads it (`lost`, `busy`), None while a home holds it.
     pub save_state: Option<(bool, bool)>,
+    /// pkg-panels-acct: the questline claims asked and not yet answered (the quest host's layer `pending`), whose
+    /// refusals the journal says under their steps.
+    pub ql_pending: Vec<dfo_quest::questlines::layer::Claim>,
     /// The mantle passed and its tombstone kept: the Succession waits on the player's choice (legacyHost.js
     /// passMantle's `outcome`, world.js openLegacySuccession).
     pub heir_wait: bool,
@@ -577,10 +580,10 @@ pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
 /// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
 /// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
 /// Each step's quest is read off the save's machine (runningStep).
-// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding, and the claims' refusals as none
-// (the client makes no questline claims: questlineHost.js claim runs in the game layer).
+/// The claims' refusals are read off `pending`, the quest host's layer's claims not yet answered (qlLineRunner.js rows).
+// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding.
 // Upgrade when the quest bridge's questLog reaches the client.
-pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
+pub fn ql_line_rows(record: &Value, pending: &[dfo_quest::questlines::layer::Claim]) -> Vec<LineRow> {
     use dfo_quest::questlines::layer::LineRecord;
     use dfo_quest::questlines::lines::{line_by_id, LineProbe, Need};
     struct Probe<'a>(i64, &'a std::collections::BTreeMap<String, LineRecord>);
@@ -644,7 +647,12 @@ pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
         let q = quests.iter().filter(named).find(live).or_else(|| waiting.iter().find(named))?;
         Some(q.get("shelvedAt").is_some_and(|v| !v.is_null()))
     };
-    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &step_quest, &|_, _| None)
+    dfo_rulesd::systems::questlines::line_rows::rows(
+        &lines,
+        &probe,
+        &step_quest,
+        &dfo_rulesd::systems::questlines::line_rows::refused_in(pending),
+    )
 }
 
 fn truthy(v: Option<&Value>) -> bool {
@@ -1454,7 +1462,7 @@ mod tests {
         let quest = json!({ "uid": 7, "questName": q, "questComplete": false, "ql": { "stamp": 1, "tier": 2 } });
         let rec =
             json!({ "level": 30, "quest": { "questlines": { "lines": lines }, "machine": { "quests": [quest] } } });
-        let rows = ql_line_rows(&rec);
+        let rows = ql_line_rows(&rec, &[]);
         let row = rows.iter().find(|r| r.id == id).expect("the begun line");
         assert_eq!(row.state, "running");
         assert_eq!(row.steps[0].state, "done");
@@ -1462,7 +1470,7 @@ mod tests {
         // the step's quest, set aside, is no longer running
         let mut shelved = rec.clone();
         shelved["quest"]["machine"]["quests"][0]["shelvedAt"] = json!(5);
-        assert_ne!(ql_line_rows(&shelved).iter().find(|r| r.id == id).unwrap().state, "running");
+        assert_ne!(ql_line_rows(&shelved, &[]).iter().find(|r| r.id == id).unwrap().state, "running");
         // its journal row, if its sheet and stamp read
         let qs = ql_quest_rows(&rec);
         assert!(qs.len() == 1 && qs[0].tier == 2, "{qs:?}");

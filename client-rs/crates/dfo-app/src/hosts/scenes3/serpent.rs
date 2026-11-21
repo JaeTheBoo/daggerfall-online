@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use dfo_audio::cues::{Clip, Cue, Opts3d};
 use dfo_events::serpent::brain::{attack_by_id, SERPENT_PHASE_NAMES};
 use dfo_events::serpent::law::{serpent_boss_by_id, serpent_day_at, SERPENT_NATIVE_PER_M};
-use dfo_events::serpent::link::{LinkWorld, SerpentLink};
+use dfo_events::serpent::link::{LinkWorld, SerpentLink, Told};
 use dfo_hosts::naval_fx::NavalFx;
 use dfo_hosts::sea::serpent::{bar_attack, begun_cue, landed_cue, phase_line, BarAttack, Spray};
 use dfo_render::particles_pass::{quad, ParticleBlend, ParticleEffect};
@@ -163,6 +163,14 @@ impl SerpentHost {
         self.link.word(w, now, &mut Says(site, &mut out.says));
     }
 
+    /// The event board's serpent row (world.js timersSource `serpent`): the day's site the hub told for the shared
+    /// clock `now` (ms), and its kill at that site (`serpentLink.fellAt`), None while not heard.
+    pub fn timers(&self, now: f64) -> Option<(&Told, Option<f64>)> {
+        let day = serpent_day_at(now);
+        let site = self.link.told_at(day)?;
+        Some((site, self.link.fell_at(day, site.sx, site.sz)))
+    }
+
     /// The fold placed in this frame's scene: `origin` the scene's origin pixel and `sea` the sea's top, None off
     /// the sea's world.
     pub fn place(&mut self, origin: Option<(i32, i32)>, sea: Option<f32>) {
@@ -272,6 +280,17 @@ mod tests {
         h.frame(&frame_at(5000.0), &mut out);
         h.frame(&frame_at(5100.0), &mut out);
         assert_eq!(out.cues.len(), 2, "the breach's landing once");
+    }
+
+    #[test]
+    fn the_boards_row_reads_the_days_told_site() {
+        let mut h = SerpentHost::default();
+        assert!(h.timers(100.0).is_none(), "nothing told");
+        let day = serpent_day_at(100.0);
+        let told = serde_json::json!({ "k": "at", "d": day, "sx": 8000, "sz": 4000, "pl": "the Abecean" });
+        h.heard(&told, 100.0, &mut HostOut::default());
+        let (site, kill) = h.timers(100.0).expect("the day's site");
+        assert_eq!((site.sx, site.sz, kill), (8000.0, 4000.0, None));
     }
 
     #[test]

@@ -622,6 +622,7 @@ impl Client {
             heir_open = std::mem::take(&mut o.world.acct.open_succession); // pkg-panels-acct
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
+            o.world.acct.ql_pending = self.quest.questlines().map(|l| l.pending.clone()).unwrap_or_default(); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
             // hosts3-social: the chat's book and the hub's picture into their windows (offline keeps the samples)
             let p = &mut self.panels;
@@ -1026,6 +1027,9 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-close: festivalClient.js festivalLive: signed in and inside the festival's days
+        // shortcut: a guest's session and the service's own shut word (festivalShut's `_rest`) are not told apart here
+        self.scenes3.witches.live = session3 && dfo_trades::festival::festival_open(wall_ms);
         // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let relay = online.and_then(|o| o.driver.relay.as_ref());

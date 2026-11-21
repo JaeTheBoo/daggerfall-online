@@ -38,6 +38,12 @@ impl super::QuestHost {
         }
     }
 
+    /// The questlines' claim state, read-only (the journal's qlJournal rows): `pending` the claims asked and not yet
+    /// answered, `lines` each line's record with the claims its answers settled. None before the machine stands.
+    pub fn questlines(&self) -> Option<&dfo_quest::questlines::layer::Layer> {
+        self.machine.as_ref()?.questlines.as_ref()
+    }
+
     /// The service's answer to a claim the body names: the layer's `ask` second half, and the purse's line when one
     /// was paid.
     pub fn claim_answered(

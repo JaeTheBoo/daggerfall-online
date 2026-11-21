@@ -27,7 +27,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.bank = Some((true, ship_rows()));
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
-    feed.questlines = Some(Box::new(QlOffers::of(e)));
+    feed.questlines = Some(Box::new(QlOffers::of(e, &world.acct.ql_pending)));
     let sworn = world.acct.sworn_stars.take();
     let pick = feed.sky_pick.borrow().clone();
     let book = revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref(), sworn, pick.as_deref());
@@ -866,7 +866,7 @@ fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_sys
 struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>, Vec<dfo_ui_systems::questlines::QlEntry>);
 
 impl QlOffers {
-    fn of(e: &Value) -> Self {
+    fn of(e: &Value, pending: &[dfo_quest::questlines::layer::Claim]) -> Self {
         let offers = e.pointer("/quest/questlines/offers").and_then(Value::as_array);
         let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
         QlOffers(
@@ -894,7 +894,7 @@ impl QlOffers {
                 .collect(),
             ql_quests(e)
                 .into_iter()
-                .chain(dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line))
+                .chain(dfo_net::ui::inbound_acct::ql_line_rows(e, pending).iter().map(ql_line))
                 .chain(ladders::ladder_entries(e))
                 .collect(),
         )

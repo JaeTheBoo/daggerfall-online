@@ -291,6 +291,14 @@ impl Scenes3Hosts {
         // pkg-panels-trade
     }
 
+    /// gateOmen.js `currents()` for the event board: every lane's omen with its lane, the Bay's (lane 0) first.
+    // shortcut: only the Bay lane's omen stands in this client (the provinces' lanes need their theatre scans), so the
+    // list is the Bay's alone. Add the lanes' omens when they stand.
+    pub fn gate_currents(&self) -> Vec<(u32, &dfo_events::gate::omen::OmenCurrent)> {
+        let bay = self.bay_gate.as_ref().and_then(Option::as_ref).and_then(rite_feed::BayGate::current);
+        bay.map(|c| (0, c)).into_iter().collect()
+    }
+
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
     /// `me` my wild self (wildSelf: the hub's account), `now` the wall clock (ms).
     pub fn heard(&mut self, on: &str, args: &[Value], me: Option<&str>, now: f64, out: &mut HostOut) {
@@ -300,6 +308,8 @@ impl Scenes3Hosts {
             ("onSerpent", _) => self.serpent.heard(w, now, out),
             // raidingParties.js raidRelayWord: a raid's cleanse on the town's cell or the hub
             ("onRaid", _) => self.raid_feed.heard(w),
+            // world.js online.onRite: the hub's word of a broken rite or a circle cleared
+            ("onRite", _) => self.rite.on_broken(w),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
                 if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
@@ -569,6 +579,16 @@ pub(crate) mod tests {
         h.heard("onWildRef", &[fall("them", "else"), Value::Null], Some("me01"), 0.0, &mut out);
         h.heard("onWildRef", &[fall("me01", "them"), Value::Null], None, 0.0, &mut out);
         assert_eq!((out.intents.len(), h.wild_seize.owed()), (1, 1));
+    }
+
+    #[test]
+    fn the_hubs_rite_word_breaks_the_circle() {
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm, None);
+        let mut out = HostOut::default();
+        assert!(!h.rite.is_broken(3.0, 10.0, 20.0));
+        let w = serde_json::json!({"k": "br", "d": 3, "px": 10, "py": 20, "by": ["a"]});
+        h.heard("onRite", &[w, Value::String("social".into())], None, 0.0, &mut out);
+        assert!(h.rite.is_broken(3.0, 10.0, 20.0), "world.js online.onRite: riteHost.onBroken(w)");
     }
 
     #[test]
