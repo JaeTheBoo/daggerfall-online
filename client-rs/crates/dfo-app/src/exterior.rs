@@ -449,6 +449,11 @@ impl Ground {
         self.pixels.get(&p).map(|px| px.flats.as_slice())
     }
 
+    /// A nature flat's billboard size (archive, record), once its archive is read.
+    pub fn flat_size(&self, archive: u16, record: u32) -> Option<[f32; 2]> {
+        self.archives.get(&archive)?.as_ref()?.get(record as usize).copied()
+    }
+
     /// Pixel `p`'s world climate (groundClimateIndex) and, on the Bay, its region (BAY-OWN: POLITIC.PAK is the Bay's).
     pub fn pixel_land(&self, p: (i32, i32)) -> Result<(i32, Option<i32>), String> {
         let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;

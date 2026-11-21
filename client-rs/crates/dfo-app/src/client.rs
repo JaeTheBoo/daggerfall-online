@@ -1064,6 +1064,12 @@ impl Client {
         self.stream.gather.nodes()
     }
 
+    /// The felled trees sunk from the streamed ground now (the run's fell step reads them).
+    #[cfg(test)]
+    pub(crate) fn felled_trees(&self) -> usize {
+        self.stream.gather.felled_count()
+    }
+
     /// The streamed pixels the gathering hosts stand on, with their climate and region (the run's cast reads one).
     #[cfg(test)]
     pub(crate) fn gather_stood(&self) -> Vec<dfo_net::prof_ground::StoodPixel> {
