@@ -21,3 +21,7 @@ each `conformance/dfo-rulesj/<part>.mjs` against the real JS and writes `fixture
 - src/scenes/corpseMarker.js createCorpsePrefabs: WIRING. A registry that hands a dead foe to the prefab its corpse
   texture names and passes the host's reach on; the fates (`told`, `settle`, `forget`) only set the foe record's
   `corpseDestroyed` the host keeps. The prefabs' own rules are their files'.
+| `living_roads` | src/scenes/livingWorld/livingRoads.js talked, caught, slain (the notes; the slay is the host's), toned, regardCard, refuses, over `RoadRelations` (RelationsFull implements it). The parties' walk and marks are dfo-scenerules `scenes::living_world` and dfo-hosts `foes::roads` | `d_roads` |
+| `road_fights` | src/scenes/roadFights.js: LIVE_M, LIVE_KEEP_M, FOE_STAND_M, LIVE_GRACE_MIN, ENDED_MAX, the foes' ring (`foe_stand`), the allies' (`ally_stand`), createRoadFights (`RoadFights` over `FightHost`: frame, judge, stood, alliesOf, peerStands, clear) | `d_roads` |
+| `road_stands` | src/scenes/roadStands.js: DRAW_M, HELP_M, KEEP_M, CALM_S, FIGHT_NEAR_M, `stand_kind`, `stand_line`, createRoadStands (`RoadStands` over `StandHost`) | `d_roads` |
+| `road_teams` | src/world/road/roadTeams.js, the rule half: ROAD_WAGON_KIND, WAGONS_DRAWN, wagonBucket, the drawn wagons, the capped horses, the wagons' pose, the halted wagons' boxes (`RoadTeamBoxes`), hitchN. The horses' and wagons' draw is DRAWING | `d_roads` |
