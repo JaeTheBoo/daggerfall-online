@@ -96,6 +96,8 @@ enum Way {
         room: Option<String>,
         frame: [f64; 16],
         building: Option<Building>,
+        /// The building's key and its town's map id (worldModes.js cardTableKey's and regularSeeds' seeds).
+        keyed: (i64, u32),
     },
     /// Into the street's dungeon through `door`, and the dungeon's relay room.
     Dungeon { street: Place, door: Door, room: Option<String> },
@@ -159,9 +161,6 @@ pub struct InteriorHosts {
     pub shelves: Vec<Door>,
     pub records_here: bool,
     shelf_pressed: bool,
-    /// A press on a shop's shelf this tick (worldModes.js openShelf): the shelf's place among the room's and the
-    /// building's type.
-    shop_shelf: Option<(usize, i64)>,
     /// Online, a hall's or temple's bookshelf holds its chapter's roll; a press on one this tick: the building's type
     /// and the guild the hall stands for (None for a library or a guild FACTION.TXT does not name).
     pub rolls_here: bool,
@@ -169,6 +168,9 @@ pub struct InteriorHosts {
     /// A tavern room's card tables, and a press on one this tick (worldModes.js sitAtCardTable).
     pub tables: Vec<tables::RoomTable>,
     table_pressed: Option<usize>,
+    /// A press on a shop's shelf this tick (worldModes.js openShelf): the shelf's place among the room's and the
+    /// building's type.
+    shop_shelf: Option<(usize, i64)>,
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
@@ -232,13 +234,16 @@ impl InteriorHosts {
     /// The room about to be shown, before its scene is uploaded: a tavern's card tables stood in it.
     pub fn stand_tables(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         self.tables.clear();
-        let Some(Step { to, how: Way::Room { building: Some(b), .. }, .. }) = self.pending.as_ref() else { return };
+        let Some(Step { to, how: Way::Room { building: Some(b), keyed, .. }, .. }) = self.pending.as_ref() else {
+            return;
+        };
         let (Some(a), Place::Interior { block, record }) = (self.arena2.as_deref(), to) else { return };
         if shown != Some(to) || b.building_type != tables::TAVERN {
             return;
         }
         if let Ok(room) = doors::room_of(a, block, *record) {
             self.tables = tables::stand_tables(&room, loaded);
+            self.tables.iter_mut().for_each(|t| t.keyed = *keyed);
         }
     }
 
@@ -268,7 +273,7 @@ impl InteriorHosts {
         let Some(step) = step.filter(|s| &s.to == place) else { return };
         let arena2 = self.arena2.clone();
         match step.how {
-            Way::Room { street, door, siblings, room, frame, building } => {
+            Way::Room { street, door, siblings, room, frame, building, .. } => {
                 self.walked = Some(Walked::Into { room, frame: Some(frame) });
                 // interiorLanding from the street door, whose centre in the room's frame is its own model-local one
                 let room = arena2.as_deref().map(|a| match place {
@@ -371,20 +376,6 @@ impl InteriorHosts {
                 return intents;
             }
         }
-        // worldModes.js shelvesAct: a shop's shelf opens its wares to buy
-        let shop = self.building.as_ref().map(|b| b.building_type).filter(|t| dfo_sysa::building_locks::is_shop(*t));
-        if let (false, Some(bt)) = (is_bash, shop) {
-            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
-            let person = self.person_hit(eye, dir).map(|(_, t)| t);
-            if let Some((i, t)) = shelf.filter(|(_, t)| person.is_none_or(|p| *t < p)) {
-                match t > doors::DOOR_REACH {
-                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
-                    false => self.shop_shelf = Some((i, bt as i64)),
-                }
-                intents.remove(at);
-                return intents;
-            }
-        }
         // worldModes.js openBookshelf: a hall's or temple's bookshelf opens on its chapter's roll online, its guild the
         // building faction's (GetGuildGroup, then createGuildForGroup)
         // shortcut: the shelf's other books are not read; upgrade with the book reader
@@ -416,6 +407,20 @@ impl InteriorHosts {
             }
             intents.remove(at);
             return intents;
+        }
+        // worldModes.js shelvesAct: a shop's shelf opens its wares to buy
+        let shop = self.building.as_ref().map(|b| b.building_type).filter(|t| dfo_sysa::building_locks::is_shop(*t));
+        if let (false, Some(bt)) = (is_bash, shop) {
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            let person = self.person_hit(eye, dir).map(|(_, t)| t);
+            if let Some((i, t)) = shelf.filter(|(_, t)| person.is_none_or(|p| *t < p)) {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.shop_shelf = Some((i, bt as i64)),
+                }
+                intents.remove(at);
+                return intents;
+            }
         }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
@@ -610,6 +615,7 @@ impl InteriorHosts {
                             room,
                             frame: w.door.matrix,
                             building: w.building,
+                            keyed: (key, w.map_id),
                         }
                     }
                 })

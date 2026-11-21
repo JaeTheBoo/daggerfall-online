@@ -8,6 +8,7 @@ pub mod counter;
 pub mod court;
 pub mod driver;
 pub mod front;
+pub mod gold_act; // pkg-screens
 pub mod ground;
 pub mod pack_watch;
 pub mod prof;
@@ -389,6 +390,29 @@ impl OnlineWorld {
         )
     }
 
+    /// The region last stood in (-1 none).
+    pub fn region(&self) -> i64 {
+        self.region
+    }
+
+    /// world.js seatedPeerFeet: the others seated at a card table (a pose's `st`), at their feet in the room's frame.
+    pub fn seated_peer_feet(&self) -> Vec<[f64; 3]> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        let n = |p: &serde_json::Value, k: &str| p.get(k).and_then(serde_json::Value::as_f64);
+        r.peers
+            .values()
+            .filter(|p| n(&p.pose, "st").is_some_and(|s| (1.0..=40.0).contains(&s)))
+            .filter_map(|p| {
+                let f = [n(&p.pose, "x")?, n(&p.pose, "y")?, n(&p.pose, "z")?];
+                let f = match (self.inside, self.origin) {
+                    (false, Some(o)) => crate::world::online::camp_to_scene(f, o),
+                    _ => f,
+                };
+                Some(self.room_at.map_or(f, |m| street_to_room(&m, f)))
+            })
+            .collect()
+    }
+
     /// The cast door's room frame: None in a dungeon (judged in its own frame) and before a place stands.
     pub fn cast_frame(&self) -> Option<CastFrame> {
         if self.inside {
@@ -444,9 +468,21 @@ impl OnlineWorld {
             g.after_update(now, dt, &m, yaw, pitch, &report, &ctx);
         }
         // a cell room's pose is in the wire's native frame (world.js sceneToOnline = campToWire)
+        // world.js: seated, the pose is the seat's (modes.seatPose) - its feet, its facing and `st` (wire.js seatOf)
+        let seat = self.driver.seat_pose;
+        let (native, yaw) = match seat {
+            Some((f, y, _)) => {
+                let f = room_at.map_or(f, |m| room_to_street(&m, f));
+                (if self.inside { f } else { scene_to_native(f, origin) }, y)
+            }
+            None => (native, yaw),
+        };
         if let Some(r) = self.driver.relay.as_mut() {
-            let mv = u8::from(m.forward != 0.0 || m.strafe != 0.0);
-            let pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let mv = u8::from(seat.is_none() && (m.forward != 0.0 || m.strafe != 0.0));
+            let mut pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            if let Some((_, _, st)) = seat {
+                pose["st"] = st.into();
+            }
             r.send_pose(pose, now);
         }
         // the window's camera stands at the eye; the seat and the relay were told the feet

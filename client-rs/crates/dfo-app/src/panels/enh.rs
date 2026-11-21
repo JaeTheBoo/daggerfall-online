@@ -482,13 +482,13 @@ pub struct EnhPanel {
     last: Sheet<Hit>,
     pointer: Pointer,
     over: Option<Over>,
-    /// The Controls pane, while the Bindings row has it open.
-    ctl: Option<Ctl>,
     /// The Screenshots section's pane state (shotsPane.js: the shot opened large, the armed Delete, the scroll).
     shots: dfo_ui_panes::shots::ShotsPane,
     /// The shots' pictures uploaded: (id, full) to its texture and size; made again when the gallery's list changes.
     shot_tex: std::cell::RefCell<std::collections::HashMap<(u64, bool), dfo_ui_panes::shots::Picture>>,
     shot_seen: Option<crate::host::shots::ShotPictures>,
+    /// The Controls pane, while the Bindings row has it open.
+    ctl: Option<Ctl>,
 }
 
 impl EnhPanel {
@@ -709,6 +709,10 @@ impl EnhPanel {
                 }
                 Out::None
             }
+            (Kind::Menu(_), Hit::Shots(h)) => match self.shots.press(&h) {
+                Some(r) => Out::Send(Intent::Ui(r.ask())),
+                None => Out::None,
+            },
             // the Bindings row opens the Controls pane over the staged bindings; its presses are the pane's
             (Kind::Menu(_), Hit::Menu(MenuRequest::RowAct(ref k))) if k == "bindings" => {
                 self.ctl = Some(Ctl::new(c.bindings));
@@ -721,10 +725,6 @@ impl EnhPanel {
                     None => Out::None,
                 }
             }
-            (Kind::Menu(_), Hit::Shots(h)) => match self.shots.press(&h) {
-                Some(r) => Out::Send(Intent::Ui(r.ask())),
-                None => Out::None,
-            },
             (Kind::Menu(d), Hit::Menu(r)) => {
                 if matches!(r, MenuRequest::Category(_) | MenuRequest::Go(_) | MenuRequest::Resume) {
                     self.ctl = None;
