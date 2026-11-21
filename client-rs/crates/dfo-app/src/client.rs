@@ -2541,7 +2541,8 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let entity = online.and_then(|o| o.driver.entity.clone());
         // foragingWait.js record(): the wait the entity carries // pkg-panels-open
-        self.open_doors.forage = crate::panels::open_doors::sane_wait(entity.as_ref().and_then(|e| e.get("foragingWait"))); // pkg-panels-open
+        self.open_doors.forage =
+            crate::panels::open_doors::sane_wait(entity.as_ref().and_then(|e| e.get("foragingWait"))); // pkg-panels-open
         self.open_doors.decor_here = match (here, entity) {
             (Some((Place::Exterior { region, .. }, m, k)), Some(e)) => {
                 let r = dfo_assets::maps::REGION_NAMES.iter().position(|n| *n == region).map_or(-1, |r| r as i64);

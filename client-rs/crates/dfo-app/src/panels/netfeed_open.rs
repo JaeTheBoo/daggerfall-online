@@ -11,7 +11,6 @@ use dfo_ui_systems::rest::{RestState, RestVitals};
 use super::netfeed::PaneRows;
 use super::Feed;
 
-
 /// The rest window's reads online: the world's vitals and its clock.
 struct NetRest {
     vitals: RestVitals,
@@ -166,7 +165,8 @@ mod tests {
     fn online_the_rest_reads_the_world_and_f_finds_the_player_in_front() {
         let mut w = NetWorld::new();
         w.open.aim = Some(([0.0, 1.6, 0.0], [1.0, 0.0, 0.0]));
-        w.near = vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0]), ("side".into(), [0.0, 0.0, 1.0])];
+        w.near =
+            vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0]), ("side".into(), [0.0, 0.0, 1.0])];
         let mut f = Feed::default();
         fill_open(&mut f, &mut w, &PaneRows { online: true, ..Default::default() });
         assert_eq!(f.peer_menu.as_ref().map(|m| m.1.as_str()), Some("p1"));

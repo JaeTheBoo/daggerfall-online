@@ -10,7 +10,6 @@ use dfo_assets::maps::{MapsFile, REGION_NAMES};
 use dfo_intent::{Place, WorldSource};
 use dfo_net::intent::NetWorld;
 use dfo_net::ui::inbound_open::Town;
-use dfo_net::ui::social::SeatLine as NetSeatLine;
 use dfo_ui_social::notices::{
     BoardRead, Card, GuildBoard, GuildBoardEmpty, Me, Note, NotesRead, NoticeState, Poster, Seal, WorkRead, Writ,
 };
@@ -47,7 +46,8 @@ fn town_of(region: &str, location: &str) -> Town {
             .filter_map(|i| maps.location_in(&reg, ri, i).ok())
             .filter_map(|l| serde_json::to_value(&l).ok())
             .collect();
-        let hubs = dfo_realm::region::hubs::pick_region_hubs(&rows, &dfo_realm::region::hubs::region_name_of, &|_| true);
+        let hubs =
+            dfo_realm::region::hubs::pick_region_hubs(&rows, &dfo_realm::region::hubs::region_name_of, &|_| true);
         let is_hub = |k: u32| hubs.by_map_id.iter().any(|(m, _)| *m == k);
         t.seat = dfo_rulesd::systems::town::seats::seat_of_location(&v, &name_of, &is_hub);
     });
@@ -107,7 +107,8 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     let path = crate::store::config_dir().map(|d| d.join("notice_seen.json"));
     if world.open.seen_at.is_empty() {
         let kept = path.as_ref().and_then(|p| std::fs::read_to_string(p).ok());
-        let kept: std::collections::HashMap<String, f64> = kept.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        let kept: std::collections::HashMap<String, f64> =
+            kept.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
         world.open.seen_at.extend(kept.into_iter().filter_map(|(k, v)| Some((k.parse().ok()?, v))));
     }
     let map = town.map_id.unwrap_or(0);
@@ -151,22 +152,28 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     let b = &mut world.books.social;
     let (mut orders, mut chronicle) = (Vec::new(), Vec::new());
     if let (Some(seat), Some(d)) = (town.seat.as_ref(), data.as_ref()) {
-        use crate::panels::seat_open::{orders as orders_of, Field, Typed};
+        use crate::panels::seat_open::{orders as orders_of, Typed};
         let o = &mut world.open;
-        let mut typed = Typed { tithe: o.seat_tithe, edict: o.seat_edict.clone(), ..Typed::default() };
+        let [day, hour, aside] = o.seat_more;
+        let mut typed = Typed {
+            tithe: o.seat_tithe,
+            edict: o.seat_edict.clone(),
+            day: day.map(|d| d as usize),
+            hour: hour.map(|h| h as usize),
+            aside,
+            ..Typed::default()
+        };
         // a stepper press: which field its line holds, then the lines read again with it applied
         if let Some((i, dir)) = o.seat_step.take() {
             let mut scratch = b.draft.clone();
-            let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut scratch, &mut typed.clone());
-            typed.step_on = match pairs.get(i).map(|p| &p.1) {
-                Some(NetSeatLine::Tithe) => Some(Field::Tithe),
-                Some(NetSeatLine::Edict) => Some(Field::Edict),
-                _ => None,
-            };
+            let mut laid = typed.clone();
+            orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut scratch, &mut laid);
+            typed.step_on = laid.fields.get(i).copied().flatten();
             typed.dir = dir;
         }
         let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut b.draft, &mut typed);
         (o.seat_tithe, o.seat_edict) = (typed.tithe, typed.edict);
+        o.seat_more = [typed.day.map(|d| d as i64), typed.hour.map(|h| h as i64), typed.aside];
         b.seat_orders = pairs.iter().map(|(_, n)| n.clone()).collect();
         orders = pairs.into_iter().map(|(l, _)| l).collect();
         chronicle = crate::panels::seat_open::chronicle(seat, d);

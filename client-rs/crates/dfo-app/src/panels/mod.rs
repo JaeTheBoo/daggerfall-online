@@ -29,7 +29,6 @@ pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
-pub mod rest_open; // pkg-panels-open
 mod netfeed_open;
 pub mod netfeed_open_decor; // pkg-panels-open
 pub mod netfeed_trade; // pkg-panels-trade
@@ -38,6 +37,7 @@ pub mod openers;
 pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod rest_open; // pkg-panels-open
 pub mod revenant_rows; // pkg-dungeon-windows
 pub mod rumour_open; // pkg-panels-open
 pub mod samples;

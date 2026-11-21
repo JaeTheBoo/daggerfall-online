@@ -32,9 +32,12 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::Wardrobe if f.wardrobe.is_some() => Box::new(Wardrobe(WardrobeWindow::default())),
         PanelId::Reforge | PanelId::Lift if f.reforge.is_some() => Box::new(Reforge(id, ReforgeWindow::default())),
         PanelId::Decor if f.decor.is_some() => Box::new(Decor(DecorPanel::default())),
-        PanelId::Rest if f.rest.is_some() => {
-            Box::new(Rest { win: RestWindow::new(Some("KeyR".into())), art: None, tried: false, host: Default::default() })
-        }
+        PanelId::Rest if f.rest.is_some() => Box::new(Rest {
+            win: RestWindow::new(Some("KeyR".into())),
+            art: None,
+            tried: false,
+            host: Default::default(),
+        }),
         PanelId::Bounty if f.bounty.is_some() => Box::new(Bounty(BountyBoard::default())),
         PanelId::Payday if f.payday.is_some() => Box::new(Payday(PaydayWindow::default())),
         PanelId::Questlines if f.questlines.is_some() => Box::new(Questlines(QlJournal::default())),

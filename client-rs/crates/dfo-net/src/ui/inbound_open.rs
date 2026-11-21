@@ -35,6 +35,8 @@ pub struct OpenBook {
     pub seat_step: Option<(usize, i64)>,
     pub seat_tithe: Option<i64>,
     pub seat_edict: Option<String>,
+    /// The seat tab's window day and hour index and the Bounty's set-aside (seatTab.js windowAsk, bountyAside).
+    pub seat_more: [Option<i64>; 3],
     /// The reader's guild board (`accountBoard.guildRead`).
     pub guild_board: Option<Result<Value, String>>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).
@@ -153,7 +155,10 @@ impl OpenBook {
     /// festivalClient.js saleRid: twelve hex digits.
     fn mint_hex(&mut self) -> String {
         let a = self.mint();
-        a.chars().map(|c| char::from_digit(c.to_digit(36).unwrap_or(0) % 16, 16).unwrap_or('0')).chain("00".chars()).collect()
+        a.chars()
+            .map(|c| char::from_digit(c.to_digit(36).unwrap_or(0) % 16, 16).unwrap_or('0'))
+            .chain("00".chars())
+            .collect()
     }
 
     /// world.js peerAct: the F-menu's acts. Friend and invite go to the hub; a page read is the host's own; trade and
@@ -161,7 +166,9 @@ impl OpenBook {
     fn peer_act(&mut self, k: &str, peer: &str) -> Option<UiRoute> {
         let to = |t: &str, d: Value| UiRoute::RelaySend { send: "send_directed", arg: json!([t, d]) };
         Some(match k {
-            "friend.request" | "party.invite" => UiRoute::RelaySend { send: "send_social", arg: json!({"k": k, "peer": peer}) },
+            "friend.request" | "party.invite" => {
+                UiRoute::RelaySend { send: "send_social", arg: json!({"k": k, "peer": peer}) }
+            }
             "page.read" => UiRoute::Local("world.js readPage: the page they hold out, read"),
             // tradeSession.js request: an ask of theirs is accepted, else my own ask leaves
             // shortcut: the trade window and its range test are not run; upgrade when tradeSession.js is ported.
@@ -433,7 +440,10 @@ mod tests {
         let mut b = OpenBook::default();
         let ask = |k: &str| UiAsk { screen: "peermenu".into(), verb: k.into(), args: vec!["p1".into()] };
         let friend = b.route(&ask("friend.request"));
-        assert_eq!(friend, Some(UiRoute::RelaySend { send: "send_social", arg: json!({"k": "friend.request", "peer": "p1"}) }));
+        assert_eq!(
+            friend,
+            Some(UiRoute::RelaySend { send: "send_social", arg: json!({"k": "friend.request", "peer": "p1"}) })
+        );
         assert!(matches!(b.route(&ask("page.read")), Some(UiRoute::Local(_))));
         // my ask leaves with a fresh id; their ask is taken up and mine cancelled
         let Some(UiRoute::RelaySend { arg, .. }) = b.route(&ask("trade.request")) else { panic!() };
