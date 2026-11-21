@@ -989,6 +989,526 @@ pub fn orbit_button_hit(layout: &[OrbitButton], px: f64, py: f64) -> Option<&Orb
     layout.iter().find(|b| (px - b.x).powi(2) + (py - b.y).powi(2) <= (b.r + 3.0).powi(2))
 }
 
+// ── the hand and the painters ──
+
+use crate::canvas::{Canvas, Pt, Rgba};
+use crate::ink::{rgba, INK_RGB};
+
+/// wob: a wobble that belongs to the world point, so a line keeps its shape as the sheet turns.
+fn wob(amp: f64, x: f64, y: f64, z: f64, s: f64) -> (f64, f64) {
+    (
+        amp * ((x * 3.1 + z * 1.7 + y * 2.3 + s).sin() * 0.55
+            + (x * 7.3 - z * 5.9 + y * 4.1 + s * 1.9).sin() * 0.3
+            + (x * 17.7 + z * 13.1 - y * 9.7 + s * 3.3).sin() * 0.15),
+        amp * ((x * 2.3 - z * 3.3 + y * 1.1 + s * 1.3 + 2.0).sin() * 0.55
+            + (-x * 6.1 + z * 7.7 + y * 5.3 + s * 2.1).sin() * 0.3
+            + (x * 15.3 - z * 19.1 + y * 11.3 + s).sin() * 0.15),
+    )
+}
+
+/// rag: how deep the slab's ragged underside reaches at (x, z).
+fn rag(x: f64, z: f64) -> f64 {
+    solid::SLAB
+        + solid::RAG
+            * (0.35 * (0.5 + 0.5 * (x * 0.9 + z * 0.63).sin())
+                + 0.35 * (0.5 + 0.5 * (x * 2.4 - z * 1.8 + 1.3).sin())
+                + 0.3 * (0.5 + 0.5 * (x * 5.1 + z * 3.9).sin()))
+}
+
+/// rnd: the JS's xorshift, 0..1 in steps of 1/10000.
+struct Rnd(i32);
+
+impl Rnd {
+    fn new(seed: i64) -> Rnd {
+        let s = seed as i32;
+        Rnd(if s == 0 { 1 } else { s })
+    }
+    fn next(&mut self) -> f64 {
+        let mut s = self.0;
+        s ^= s.wrapping_shl(13);
+        s ^= ((s as u32) >> 17) as i32;
+        s ^= s.wrapping_shl(5);
+        self.0 = s;
+        ((s as u32) % 10000) as f64 / 10000.0
+    }
+}
+
+/// The JS's `x | 0`: a double to int32, wrapping.
+fn to_i32(v: f64) -> i64 {
+    if !v.is_finite() {
+        return 0;
+    }
+    (v.trunc().rem_euclid(4294967296.0) as u32) as i32 as i64
+}
+
+/// pens: one storey's pens at `k` of full strength.
+struct Pens {
+    line: Rgba,
+    mid: Rgba,
+    soft: Rgba,
+    hatch: Rgba,
+    hatch_light: Rgba,
+    joints: Rgba,
+    wash_lit: Rgba,
+    wash_dark: Rgba,
+    wash_slab: Rgba,
+    wash_walked: Rgba,
+    wash_top: Rgba,
+}
+
+fn pens(k: f64) -> Pens {
+    let i = |a: f64| rgba(INK_RGB, a * k);
+    Pens {
+        line: i(0.92),
+        mid: i(0.6),
+        soft: i(0.38),
+        hatch: i(0.55),
+        hatch_light: i(0.32),
+        joints: i(0.34),
+        wash_lit: i(0.035),
+        wash_dark: i(0.13),
+        wash_slab: i(0.08),
+        wash_walked: i(0.075),
+        wash_top: i(0.02),
+    }
+}
+
+/// A canvas path: its sub-paths.
+#[derive(Default)]
+struct Path(Vec<Vec<Pt>>);
+
+impl Path {
+    fn move_to(&mut self, p: Pt) {
+        self.0.push(vec![p]);
+    }
+    fn line_to(&mut self, p: Pt) {
+        match self.0.last_mut() {
+            Some(sub) => sub.push(p),
+            None => self.0.push(vec![p]),
+        }
+    }
+    fn rings(&self) -> Vec<&[Pt]> {
+        self.0.iter().map(|r| r.as_slice()).collect()
+    }
+}
+
+/// One sheet to ink and its strength.
+pub struct Layer<'a> {
+    pub model: &'a SolidModel,
+    pub strength: f64,
+}
+
+/// paintSolidStatic's options: the paper's size, a clear first, and the quick sketch while the sheet turns.
+#[derive(Clone, Copy, Debug)]
+pub struct PaintOpts {
+    pub paper_w: f64,
+    pub paper_h: f64,
+    pub clear: bool,
+    pub draft: bool,
+}
+
+/// paintSolidStatic: ink the sheets, lowest first, on a transparent layer laid over the parchment.
+pub fn paint_solid_static(cv: &mut Canvas, layers: &[Layer], cam: &Camera, opts: PaintOpts) {
+    if opts.clear {
+        cv.clear([0.0; 4]);
+    }
+    if opts.draft {
+        paint_solid_draft(cv, layers, cam, opts);
+        return;
+    }
+    let (paper_w, paper_h) = (opts.paper_w, opts.paper_h);
+    let s = cam.scale();
+    let detail = s >= 6.0;
+    let stones = s >= 8.0;
+    let amp = if detail { (s * 0.06).clamp(0.3, 0.8) } else { 0.0 };
+    let lw = (s * 0.11).clamp(0.7, 1.6);
+    let margin = (solid::WALL_RISE + solid::SLAB + solid::RAG + 2.0) * s;
+    let on_paper = |x: f64, y: f64| x > -margin && y > -margin && x < paper_w + margin && y < paper_h + margin;
+    let p = |x: f64, z: f64, y: f64| -> Pt {
+        let [a, b] = cam.p(x, z, y);
+        (a, b)
+    };
+    // seg(x0, y0, z0, x1, y1, z1, sd, move): a trembling line, `y` the height
+    #[allow(clippy::too_many_arguments)]
+    fn seg(
+        path: &mut Path,
+        p: &dyn Fn(f64, f64, f64) -> Pt,
+        amp: f64,
+        s: f64,
+        a: [f64; 3],
+        b: [f64; 3],
+        sd: f64,
+        mv: bool,
+    ) {
+        let (x0, y0, z0) = (a[0], a[1], a[2]);
+        let (x1, y1, z1) = (b[0], b[1], b[2]);
+        let len = ((x1 - x0).powi(2) + (y1 - y0).powi(2) + (z1 - z0).powi(2)).sqrt();
+        let n = if amp > 0.0 { ((len * s / 12.0).ceil()).clamp(1.0, 8.0) as usize } else { 1 };
+        for i in 0..=n {
+            let t = i as f64 / n as f64;
+            let (x, y, z) = (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t);
+            let (xx, yy) = p(x, z, y);
+            let (ox, oy) = if amp > 0.0 { wob(amp, x, y, z, sd) } else { (0.0, 0.0) };
+            if i == 0 && mv {
+                path.move_to((xx + ox, yy + oy));
+            } else {
+                path.line_to((xx + ox, yy + oy));
+            }
+        }
+    }
+    let ring = |pts: &[[f64; 3]]| -> Vec<Pt> { pts.iter().map(|q| p(q[0], q[1], q[2])).collect() };
+    let cover = |cv: &mut Canvas, pts: &[[f64; 3]], wash: Option<Rgba>| {
+        let r = ring(pts);
+        cv.erase_polys(&[&r]);
+        if let Some(w) = wash {
+            cv.fill_polys(&[&r], w);
+        }
+    };
+    for layer in layers {
+        let model = layer.model;
+        let t_ = pens(layer.strength);
+        let cell = model.cell;
+        let ramp_h = |c: &Col, px: f64, pz: f64| -> f64 {
+            let st = c.step.expect("a ramp");
+            let a = match st.d {
+                0 => (pz - c.y) / cell,
+                2 => (c.y + cell - pz) / cell,
+                1 => (c.x + cell - px) / cell,
+                _ => (px - c.x) / cell,
+            };
+            c.top - st.drop * (1.0 - a.clamp(0.0, 1.0))
+        };
+
+        // 1. the cut under each floor, far to near
+        let mut slabs: Vec<(&Slab, f64)> =
+            model.slabs.iter().map(|q| (q, cam.depth((q.x0 + q.x1) / 2.0, (q.y0 + q.y1) / 2.0, q.y - 0.5))).collect();
+        slabs.sort_by(|a, b| a.1.total_cmp(&b.1));
+        for (q, _) in slabs {
+            let (facing, lit) = cam.face(q.nx, q.ny);
+            if facing <= 0.001 {
+                continue;
+            }
+            let (a, b) = (p(q.x0, q.y0, q.y), p(q.x1, q.y1, q.y));
+            if !on_paper(a.0, a.1) && !on_paper(b.0, b.1) && !on_paper((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0) {
+                continue;
+            }
+            let len = (q.x1 - q.x0).hypot(q.y1 - q.y0);
+            let n = ((len * 1.5).ceil() as usize).max(2);
+            let mut top_pts = Vec::new();
+            let mut bot_pts = Vec::new();
+            for i in 0..=n {
+                let t = i as f64 / n as f64;
+                let (x, z) = (q.x0 + (q.x1 - q.x0) * t, q.y0 + (q.y1 - q.y0) * t);
+                top_pts.push([x, z, q.y]);
+                bot_pts.push([x, z, q.y - rag(x, z)]);
+            }
+            let mut outline = top_pts.clone();
+            outline.extend(bot_pts.iter().rev());
+            cover(cv, &outline, Some(if q.open { t_.wash_lit } else { t_.wash_slab }));
+            if detail {
+                let sp = (3.2 / s).max(0.2) * if lit > 0.3 { 1.6 } else { 1.0 };
+                let mut rr = Rnd::new(to_i32(q.x0 * 997.0 + q.y0 * 131.0 + q.d as f64 * 7.0));
+                let mut path = Path::default();
+                let mut u = sp * 0.5;
+                while u < len {
+                    let t = u / len;
+                    let (x, z) = (q.x0 + (q.x1 - q.x0) * t, q.y0 + (q.y1 - q.y0) * t);
+                    let b = rag(x, z);
+                    let a0 = p(x, z, q.y - 0.05 - rr.next() * 0.15);
+                    let a1 = p(x, z, q.y - b * (0.5 + rr.next() * 0.45));
+                    path.move_to(a0);
+                    path.line_to(a1);
+                    u += sp;
+                }
+                cv.stroke_paths(&path.0, lw * 0.5, if q.open { t_.hatch_light } else { t_.hatch });
+            }
+            let bottom: Vec<Pt> = bot_pts
+                .iter()
+                .map(|&[x, z, y]| {
+                    let (xx, yy) = p(x, z, y);
+                    let (ox, oy) = if amp > 0.0 { wob(amp * 1.4, x, y, z, 5.0) } else { (0.0, 0.0) };
+                    (xx + ox, yy + oy)
+                })
+                .collect();
+            cv.stroke(&bottom, lw * 0.85, if q.open { t_.soft } else { t_.mid });
+            let mut rim = Path::default();
+            seg(&mut rim, &p, amp, s, [q.x0, q.y, q.y0], [q.x1, q.y, q.y1], 1.0, true);
+            for sub in &rim.0 {
+                if q.open {
+                    cv.stroke_dashed(sub, lw, 3.0, 4.0, t_.soft);
+                } else {
+                    cv.stroke(sub, lw, t_.line);
+                }
+            }
+            let mut ends = Path::default();
+            seg(&mut ends, &p, amp, s, [q.x0, q.y, q.y0], [q.x0, q.y - rag(q.x0, q.y0), q.y0], 2.0, true);
+            seg(&mut ends, &p, amp, s, [q.x1, q.y, q.y1], [q.x1, q.y - rag(q.x1, q.y1), q.y1], 2.0, true);
+            cv.stroke_paths(&ends.0, lw * 0.75, t_.mid);
+        }
+
+        // 2. the floor nothing stands above: cut out and washed in one pass, then its flagstones
+        let shown: Vec<&FlatCell> = model
+            .flat
+            .iter()
+            .filter(|f| {
+                let (x, y) = p(f.x + cell / 2.0, f.y + cell / 2.0, f.top);
+                on_paper(x, y)
+            })
+            .collect();
+        let e = 0.02;
+        let quad = |f: &FlatCell| -> Vec<Pt> {
+            ring(&[
+                [f.x - e, f.y - e, f.top],
+                [f.x + cell + e, f.y - e, f.top],
+                [f.x + cell + e, f.y + cell + e, f.top],
+                [f.x - e, f.y + cell + e, f.top],
+            ])
+        };
+        let quads: Vec<Vec<Pt>> = shown.iter().map(|f| quad(f)).collect();
+        cv.erase_polys(&quads.iter().map(|q| q.as_slice()).collect::<Vec<_>>());
+        let walked: Vec<&[Pt]> =
+            shown.iter().zip(&quads).filter(|(f, _)| f.walked).map(|(_, q)| q.as_slice()).collect();
+        cv.fill_polys(&walked, t_.wash_walked);
+        if stones {
+            let mut path = Path::default();
+            let (g, cut) = (0.07, 0.12);
+            for f in &shown {
+                let mut rr = Rnd::new(f.seed);
+                let (x0, z0, x1, z1, y) = (f.x + g, f.y + g, f.x + cell - g, f.y + cell - g, f.top);
+                let mut j = || (rr.next() - 0.5) * 0.05;
+                let pts = [
+                    (x0 + cut, z0 + j()),
+                    (x1 - cut, z0 + j()),
+                    (x1 + j(), z0 + cut),
+                    (x1 + j(), z1 - cut),
+                    (x1 - cut, z1 + j()),
+                    (x0 + cut, z1 + j()),
+                    (x0 + j(), z1 - cut),
+                    (x0 + j(), z0 + cut),
+                ];
+                let mut first = (0.0, 0.0);
+                for (i, &(u, w2)) in pts.iter().enumerate() {
+                    let (xx, yy) = p(u, w2, y);
+                    let (ox, oy) = if amp > 0.0 { wob(amp * 0.6, u, y, w2, 9.0) } else { (0.0, 0.0) };
+                    if i == 0 {
+                        first = (xx + ox, yy + oy);
+                        path.move_to(first);
+                    } else {
+                        path.line_to((xx + ox, yy + oy));
+                    }
+                }
+                path.line_to(first);
+                if rr.next() < 0.12 {
+                    let u0 = x0 + 0.15 + rr.next() * 0.3;
+                    let w0 = z0 + 0.1 + rr.next() * 0.4;
+                    path.move_to(p(u0, w0, y));
+                    path.line_to(p(u0 + 0.2, w0 + 0.08, y));
+                    path.line_to(p(u0 + 0.3, w0 + 0.25, y));
+                }
+            }
+            cv.stroke_paths(&path.0, lw * 0.55, t_.joints);
+        }
+
+        // 3. what stands, far to near, each cut out of what is behind it
+        let mut cols: Vec<(&Col, f64)> = model
+            .cols
+            .iter()
+            .filter(|c| {
+                let (x, y) = p(c.x + cell / 2.0, c.y + cell / 2.0, c.top);
+                on_paper(x, y)
+            })
+            .map(|c| (c, cam.depth(c.x + cell / 2.0, c.y + cell / 2.0, c.top - 0.5)))
+            .collect();
+        cols.sort_by(|a, b| a.1.total_cmp(&b.1));
+        for (c, _) in cols {
+            let t = c.top;
+            let [x, z, x1, z1] = c.fp.unwrap_or([c.x, c.y, c.x + cell, c.y + cell]);
+            let edges = [[(x, z), (x1, z)], [(x1, z), (x1, z1)], [(x1, z1), (x, z1)], [(x, z1), (x, z)]];
+            let face_len = |d: usize| if d % 2 == 1 { z1 - z } else { x1 - x };
+            for (fi, f) in c.faces.iter().enumerate() {
+                let (nx, ny) = (DIRS[f.d].0 as f64, DIRS[f.d].1 as f64);
+                let (facing, lit) = cam.face(nx, ny);
+                if facing <= 0.001 {
+                    continue;
+                }
+                let [(ax, az), (bx, bz)] = edges[f.d];
+                let bot = if f.bottom.is_finite() { f.bottom } else { t - solid::WALL_RISE };
+                let ta = if c.step.is_some() { ramp_h(c, ax, az) } else { t };
+                let tb = if c.step.is_some() { ramp_h(c, bx, bz) } else { t };
+                if c.step.is_some() && ta.max(tb) <= bot + 1e-3 {
+                    continue;
+                }
+                let q = [[ax, az, bot], [bx, bz, bot], [bx, bz, bot.max(tb)], [ax, az, bot.max(ta)]];
+                let dark = lit < 0.15;
+                cover(cv, &q, Some(if dark { t_.wash_dark } else { t_.wash_lit }));
+                if detail {
+                    let hgt = t - bot;
+                    let sp = (2.8 / s).max(0.16)
+                        * if dark {
+                            1.0
+                        } else if lit > 0.55 {
+                            3.0
+                        } else {
+                            1.8
+                        };
+                    let mut rr = Rnd::new(to_i32(c.seed as f64 + f.d as f64));
+                    let mut path = Path::default();
+                    let fl = face_len(f.d);
+                    let mut u = sp * (0.3 + rr.next() * 0.5);
+                    while u < fl {
+                        let k = u / fl;
+                        let (px, pz) = (ax + (bx - ax) * k, az + (bz - az) * k);
+                        let a0 = p(px, pz, bot + hgt * (0.03 + rr.next() * 0.12));
+                        let a1 = p(px, pz, t - hgt * (0.03 + rr.next() * 0.1));
+                        path.move_to(a0);
+                        path.line_to(a1);
+                        u += sp;
+                    }
+                    cv.stroke_paths(&path.0, lw * 0.5, if dark { t_.hatch } else { t_.hatch_light });
+                }
+                let mut foot = Path::default();
+                seg(&mut foot, &p, amp, s, [ax, bot, az], [bx, bot, bz], 4.0, true);
+                cv.stroke_paths(&foot.0, lw * 0.7, t_.mid);
+                let ends = c.ends.get(fi).copied().unwrap_or([true, true]);
+                let mut up = Path::default();
+                if ends[1] {
+                    seg(&mut up, &p, amp, s, [ax, bot, az], [ax, bot.max(ta), az], 6.0, true);
+                }
+                if ends[0] {
+                    seg(&mut up, &p, amp, s, [bx, bot, bz], [bx, bot.max(tb), bz], 6.0, true);
+                }
+                cv.stroke_paths(&up.0, lw * 0.85, t_.line);
+            }
+            if let Some(st) = c.step {
+                // paintTreads: a ramp's sloped face
+                let corners: Vec<[f64; 3]> =
+                    [(x, z), (x1, z), (x1, z1), (x, z1)].iter().map(|&(px, pz)| [px, pz, ramp_h(c, px, pz)]).collect();
+                cover(cv, &corners, Some(if c.k == K_FLOOR && c.walked { t_.wash_walked } else { t_.wash_top }));
+                let mut path = Path::default();
+                if c.k != K_FLOOR {
+                    for e in 0..4 {
+                        if !c.rim[e] {
+                            continue;
+                        }
+                        let (a, b) = (corners[e], corners[(e + 1) % 4]);
+                        seg(&mut path, &p, amp, s, [a[0], a[2], a[1]], [b[0], b[2], b[1]], 16.0, true);
+                    }
+                    cv.stroke_paths(&path.0, lw * 1.1, t_.line);
+                    continue;
+                }
+                for b in [0.25, 0.5, 0.75] {
+                    let ((p0x, p0z), (p1x, p1z)) = if st.d % 2 == 1 {
+                        ((x, z + b * cell), (x + cell, z + b * cell))
+                    } else {
+                        ((x + b * cell, z), (x + b * cell, z + cell))
+                    };
+                    seg(
+                        &mut path,
+                        &p,
+                        amp,
+                        s,
+                        [p0x, ramp_h(c, p0x, p0z), p0z],
+                        [p1x, ramp_h(c, p1x, p1z), p1z],
+                        14.0,
+                        true,
+                    );
+                }
+                cv.stroke_paths(&path.0, lw * 0.5, t_.joints);
+                let mut rims = Path::default();
+                for e in 0..4 {
+                    if e == st.d || !c.rim[e] {
+                        continue;
+                    }
+                    let (a, b) = (corners[e], corners[(e + 1) % 4]);
+                    seg(&mut rims, &p, amp, s, [a[0], a[2], a[1]], [b[0], b[2], b[1]], 15.0, true);
+                }
+                cv.stroke_paths(&rims.0, lw * 0.8, t_.line);
+                continue;
+            }
+            let pad = 0.006;
+            let top = [[x - pad, z - pad, t], [x1 + pad, z - pad, t], [x1 + pad, z1 + pad, t], [x - pad, z1 + pad, t]];
+            let wash = if c.k == K_FLOOR { c.walked.then_some(t_.wash_walked) } else { Some(t_.wash_top) };
+            cover(cv, &top, wash);
+            let mut path = Path::default();
+            for (d, &[(ax, az), (bx, bz)]) in edges.iter().enumerate() {
+                if c.rim[d] {
+                    seg(&mut path, &p, amp, s, [ax, t, az], [bx, t, bz], 0.0, true);
+                }
+            }
+            cv.stroke_paths(&path.0, lw * if c.k == K_WALL { 1.1 } else { 0.8 }, t_.line);
+        }
+    }
+}
+
+/// paintSolidDraft: the quick sketch while the sheet turns - each floor a few batched washes and strokes.
+fn paint_solid_draft(cv: &mut Canvas, layers: &[Layer], cam: &Camera, opts: PaintOpts) {
+    let s = cam.scale();
+    let lw = (s * 0.1).clamp(0.7, 1.4);
+    let m = (solid::WALL_RISE + 2.0) * s;
+    let on = |x: f64, y: f64| x > -m && y > -m && x < opts.paper_w + m && y < opts.paper_h + m;
+    let p = |x: f64, z: f64, y: f64| -> Pt {
+        let [a, b] = cam.p(x, z, y);
+        (a, b)
+    };
+    let quad =
+        |x0: f64, z0: f64, x1: f64, z1: f64, y: f64| vec![p(x0, z0, y), p(x1, z0, y), p(x1, z1, y), p(x0, z1, y)];
+    for layer in layers {
+        let model = layer.model;
+        let t_ = pens(layer.strength);
+        let cell = model.cell;
+        let mut floor = Path::default();
+        for f in &model.flat {
+            let (x, y) = p(f.x, f.y, f.top);
+            if on(x, y) {
+                floor.0.push(quad(f.x, f.y, f.x + cell, f.y + cell, f.top));
+            }
+        }
+        for c in model.cols.iter().filter(|c| c.k == K_FLOOR) {
+            let (x, y) = p(c.x, c.y, c.top);
+            if on(x, y) {
+                floor.0.push(quad(c.x, c.y, c.x + cell, c.y + cell, c.top));
+            }
+        }
+        cv.fill_polys(&floor.rings(), rgba(INK_RGB, 0.05 * layer.strength));
+        let mut faces = Path::default();
+        let mut rims = Path::default();
+        for c in &model.cols {
+            let (x, y) = p(c.x, c.y, c.top);
+            if !on(x, y) {
+                continue;
+            }
+            let (x, z, t, cs) = (c.x, c.y, c.top, cell);
+            let edges = [
+                [(x, z), (x + cs, z)],
+                [(x + cs, z), (x + cs, z + cs)],
+                [(x + cs, z + cs), (x, z + cs)],
+                [(x, z + cs), (x, z)],
+            ];
+            for f in &c.faces {
+                if cam.face(DIRS[f.d].0 as f64, DIRS[f.d].1 as f64).0 <= 0.001 {
+                    continue;
+                }
+                let [(ax, az), (bx, bz)] = edges[f.d];
+                let bot = if f.bottom.is_finite() { f.bottom } else { t - solid::WALL_RISE };
+                faces.0.push(vec![p(ax, az, bot), p(bx, bz, bot), p(bx, bz, t), p(ax, az, t)]);
+            }
+            for (d, &[(ax, az), (bx, bz)]) in edges.iter().enumerate() {
+                if c.rim[d] {
+                    rims.0.push(vec![p(ax, az, t), p(bx, bz, t)]);
+                }
+            }
+        }
+        cv.fill_polys(&faces.rings(), t_.wash_dark);
+        for q in model.slabs.iter().filter(|q| !q.open) {
+            let (a, b) = (p(q.x0, q.y0, q.y), p(q.x1, q.y1, q.y));
+            if on(a.0, a.1) || on(b.0, b.1) {
+                rims.0.push(vec![a, b]);
+            }
+        }
+        cv.stroke_paths(&rims.0, lw, t_.line);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1082,5 +1602,39 @@ mod tests {
         assert_eq!(l.len(), 8);
         assert!((l[3].x + l[4].x) / 2.0 - 225.0 < 1e-9);
         assert_eq!(orbit_button_hit(&l, l[6].x + 2.0, l[6].y).map(|b| b.id), Some("flat"));
+    }
+
+    #[test]
+    fn a_room_inks_its_floor_and_walls_and_the_quick_sketch_too() {
+        let f = field(6, 6, |x, z| ((1..=4).contains(&x) && (1..=4).contains(&z)).then_some(0.0));
+        let m = build_solid(Some(&f), &[0], &SolidOpts { cut_yaw: Some(orbit::YAW_REST), ..Default::default() }, None)
+            .unwrap();
+        let fr = orbit_frame(6.0, 6.0, orbit::YAW_REST, orbit::PITCH_REST);
+        let cam = Camera::new(fr, View { ox: 0.0, oy: 0.0, scale: 20.0 }, 0.0);
+        let (w, h) = ((fr.width * 20.0) as u32, (fr.height * 20.0) as u32);
+        let inked = |draft: bool| {
+            let mut cv = Canvas::new(w, h);
+            let opts = PaintOpts { paper_w: w as f64, paper_h: h as f64, clear: true, draft };
+            paint_solid_static(&mut cv, &[Layer { model: &m, strength: 1.0 }], &cam, opts);
+            let img = cv.image();
+            img.rgba.chunks(4).filter(|p| p[3] > 0).count()
+        };
+        assert!(inked(false) > 500, "the full drawing inks");
+        if let Ok(out) = std::env::var("DFO_SOLID_PNG") {
+            let mut cv = Canvas::new(w, h);
+            cv.clear(crate::ink::rgba(crate::ink::PARCHMENT_RGB, 1.0));
+            let opts = PaintOpts { paper_w: w as f64, paper_h: h as f64, clear: false, draft: false };
+            paint_solid_static(&mut cv, &[Layer { model: &m, strength: 1.0 }], &cam, opts);
+            let img = cv.image();
+            let file = std::fs::File::create(out).unwrap();
+            let mut e = png::Encoder::new(file, img.width, img.height);
+            e.set_color(png::ColorType::Rgba);
+            e.write_header().unwrap().write_image_data(&img.rgba).unwrap();
+        }
+        assert!(inked(true) > 200, "and the sketch");
+        let mut r = Rnd::new(1);
+        let a = r.next();
+        assert!((0.0..1.0).contains(&a));
+        assert_eq!(to_i32(4294967297.0), 1);
     }
 }
