@@ -134,7 +134,15 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     let carried = p.items.iter().map(|i| i.weight).sum::<f32>();
     p.encumbrance = (carried.round() as i32, dfo_sheet::derived::entity_max_encumbrance(me) as i32);
     p.notes = notes_of(save);
+    p.discovered = Some(discovered_of(save));
     p
+}
+
+/// The discovered places' keys as the save keeps them (src/systems/discovery.js `snapshotDiscovery`'s `locations`,
+/// keyed by `discoveryKeyOf(mapId)`); a save from before the split (`restoreDiscovery`'s legacy shape) holds none.
+fn discovered_of(save: &Value) -> Vec<u32> {
+    let locations = save["discovery"]["locations"].as_object();
+    locations.into_iter().flatten().filter_map(|(k, _)| k.parse::<u32>().ok()).collect()
 }
 
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
@@ -262,6 +270,11 @@ mod tests {
                 vec!["Where is Lysandus?".into(), "Ask at the palace.".into()],
             ]
         );
+        assert_eq!(p.discovered, Some(Vec::new()));
+        let mut d = save();
+        d["discovery"] =
+            json!({ "buildings": {}, "locations": { "12345": { "regionName": "R", "locationName": "L" } } });
+        assert_eq!(player_of(&d, &me, String::new(), String::new(), false, 0).discovered, Some(vec![12345]));
         // a save with no quest envelope has an empty notebook
         assert!(player_of(&save(), &me, String::new(), String::new(), false, 0).notes.is_empty());
     }
