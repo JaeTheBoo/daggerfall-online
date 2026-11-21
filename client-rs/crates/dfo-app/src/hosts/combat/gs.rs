@@ -140,7 +140,7 @@ pub struct GsHostsHere {
     /// The own foes' collider over the place's meshes, and the place it was baked for.
     own_collider: Option<(String, dfo_motor::collider::Collider)>,
     /// My own foes that fell (their number and where they lie), for their bodies to be minted; the client drains it.
-    pub own_fell: Vec<(u64, [f64; 3])>,
+    pub own_fell: Vec<(u64, [f64; 3], u16)>,
     /// The blows my own foes landed at me this frame that the page judges (their reach), for the damage door.
     pub own_at_me: Vec<(u64, bool)>,
 }

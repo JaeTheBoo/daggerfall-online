@@ -37,7 +37,7 @@ use super::own_attack::FoeAttack;
 use super::own_targets::{player_cand, run_target_machine, Cand};
 
 /// A die of its own: xorshift32 from a seed.
-fn xorshift(mut s: u32) -> impl FnMut() -> f64 {
+pub(crate) fn xorshift(mut s: u32) -> impl FnMut() -> f64 {
     move || {
         s ^= s << 13;
         s ^= s >> 17;
@@ -125,8 +125,8 @@ pub enum FoeBlow {
 pub struct OwnFrame {
     pub plays: Vec<Play3d>,
     pub blows: Vec<FoeBlow>,
-    /// Foes that fell this frame: their number and where they lie.
-    pub fell: Vec<(u64, [f64; 3])>,
+    /// Foes that fell this frame: their number, where they lie and their kind.
+    pub fell: Vec<(u64, [f64; 3], u16)>,
     /// A wind-up at me began (the target bar marks the foe), or a perfect dodge was made.
     pub threat: Vec<u64>,
     pub perfect: bool,
@@ -297,7 +297,7 @@ impl OwnFoes {
         }
         for f in self.foes.iter_mut().filter(|f| !f.dead && f.health <= 0.0) {
             f.dead = true;
-            out.fell.push((f.n, f.ai.feet));
+            out.fell.push((f.n, f.ai.feet, f.mobile_type));
         }
         self.foes.retain(|f| !f.dead);
         self.brain.tick(dt);

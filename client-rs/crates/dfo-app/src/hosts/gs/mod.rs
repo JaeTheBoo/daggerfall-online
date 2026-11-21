@@ -19,6 +19,7 @@ pub mod own_attack;
 pub mod own_targets;
 // shortcut: the pool stands no foe in play yet; the dungeon's spawn hands it its own foes next.
 pub mod own_foes;
+pub mod own_loot;
 pub mod pump;
 pub mod swing;
 pub mod told;
@@ -225,7 +226,7 @@ impl GsDisplay {
                 out.lines.extend(dungeon.room.verdict(id, g, false, why));
             }
         }
-        out.up.extend(dungeon.led.told.drain(..).filter_map(|t| told::tell(&t)));
+        out.up.extend(dungeon.led.told.drain(..).flat_map(|t| told::tell(&t)));
         self.last = out;
         &self.last
     }

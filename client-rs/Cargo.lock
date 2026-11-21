@@ -598,6 +598,7 @@ dependencies = [
  "dfo-rulestalk",
  "dfo-rulesw",
  "dfo-rulesx",
+ "dfo-rulesy",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",

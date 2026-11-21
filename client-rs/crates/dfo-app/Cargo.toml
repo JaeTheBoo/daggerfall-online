@@ -74,6 +74,7 @@ dfo-rulesk = { path = "../dfo-rulesk" }
 dfo-rulesm = { path = "../dfo-rulesm" }
 # hostCombat.js's combat laws: the own foes' landing, voices and sounds
 dfo-rulesw = { path = "../dfo-rulesw" }
+dfo-rulesy = { path = "../dfo-rulesy" }
 # pkg-dungeon: the wear host's kits map
 indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)

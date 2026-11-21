@@ -1251,10 +1251,18 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
-        // shortcut: an own foe falls with no pieces (enemyEquipment.js is not ported), add them when its loot is.
-        for (n, at) in self.combat.gs.own_fell.drain(..) {
-            self.dungeon.own_bodies.mint(n as i64, at, &[]);
+        // pkg-dungeon: an own foe's body falls with its loot (enemyLoot.js spawnEnemyLoot) as its pieces
+        let who = crate::hosts::gs::own_loot::Roller {
+            level: player.map_or(1.0, |p| f64::from(p.level)),
+            female: player.is_some_and(|p| p.female),
+            luck: player.map_or(50.0, |p| f64::from(p.stats[7].0)),
+        };
+        for (n, at, kind) in self.combat.gs.own_fell.drain(..) {
+            let mut dice = crate::hosts::gs::own_foes::xorshift((n as u32 ^ self.clock_ms as u32) | 1);
+            let items = crate::hosts::gs::own_loot::roll(i64::from(kind), who, &mut dice);
+            self.dungeon.own_bodies.mint(n as i64, at, &crate::hosts::gs::own_loot::pieces(&items));
         }
+        // pkg-dungeon end
         // naval: the naval host's sea on open ground: the fleet fed by the ventures, the ships sailed and drawn
         if let Some(g) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()) {
             let sea_y = self.sea.map_or(0.0, f64::from);
