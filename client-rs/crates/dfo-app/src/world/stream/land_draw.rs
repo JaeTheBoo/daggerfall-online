@@ -15,6 +15,8 @@
 //! The jungle's trees (jungleLayout's canopy and young trees, and the roadside pairs' trees) stand as their species'
 //! own mesh near the eye (the jungle door's OBJ and picture, src/world/jungle/jungleModels.js, within
 //! lowPolyTrees.js LPT_NEAR_M) and as the Tree record they carry past it (pixelBuild.js's fallback batch).
+//! A roadside pair's tree is its half of the owner's file near the eye (src/scenes/roadsidePairs.js standRoadside) and
+//! its species' Tree record past it.
 //!
 //! Departures, named: the renderer has no instanced low-poly pass here, so the instances are baked on the CPU and the
 //! lean is moved on the CPU too.
@@ -31,6 +33,8 @@ use dfo_hosts::windfall_model::windfall_response;
 use dfo_render::graht_oak_art::{bark_picture, cards_picture, leaves_picture, Picture};
 use dfo_render::{Fog, MeshData, MeshDraw, TexKey};
 use dfo_rulesj::graht_oak::graht_oak_mesh;
+use dfo_rulesr::jungle_roadside::JUNGLE_PAIRS;
+use dfo_rulesr::pair_halves::read_pair;
 use dfo_scene::jungle::graht::{graht_measures, GRAHT_TREE_FLOATS, GRAHT_VARIANTS};
 use dfo_scene::jungle::models::{jungle_files, read_jungle_species, JUNGLE_ARCHIVE, JUNGLE_SPECIES};
 use dfo_scene::jungle::trees_assets::{cut_picture, JUNGLE_SOURCE_DIR};
@@ -47,8 +51,11 @@ const GRAHT_ARCHIVE: u16 = 9107;
 const JUNGLE_TEX_ARCHIVE: u16 = 9108;
 /// A far jungle tree: its Tree record and place in the scene.
 pub type FarFlat = (u32, [f32; 3]);
-/// A jungle tree held: [x, y, z, turn, scale, species], pixel-local.
-pub const JUNGLE_TREE_FLOATS: usize = 6;
+/// A jungle tree held: [x, y, z, turn, scale, species, half, half y], pixel-local; `half` a roadside pair's half
+/// (pair kind * 2 + side, -1 none) and `half y` the pair's height its half stands at (roadsidePairs.js standRoadside).
+pub const JUNGLE_TREE_FLOATS: usize = 8;
+/// The roadside pairs' halves: each of JUNGLE_PAIRS' two.
+const PAIR_HALVES: usize = 6;
 /// lowPolyTrees.js LPT_NEAR_M: inside it a tree is its mesh, past it its far picture.
 const LPT_NEAR_M: f64 = 140.0;
 
@@ -110,6 +117,7 @@ pub struct HeldSets<'a> {
 }
 
 /// A mesh to stamp: positions, normals and uvs, and its submeshes as [first vertex, count] with their textures.
+#[derive(Clone)]
 struct Stamp {
     positions: Vec<f32>,
     normals: Vec<f32>,
@@ -137,6 +145,8 @@ pub struct LandDraw {
     oaks: HashMap<(usize, usize), Stamp>,
     /// The jungle door: each species' mesh and picture (None inside: it would not load).
     door: Option<Option<Vec<(Stamp, TextureData)>>>,
+    /// The roadside pairs' halves, as the door reads them (None each: that half would not read).
+    halves: Vec<Option<Stamp>>,
     /// The jungle trees past LPT_NEAR_M this frame: their Tree record and place in the scene.
     pub far: Vec<FarFlat>,
     sent: bool,
@@ -215,16 +225,34 @@ impl LandDraw {
     /// the fog, and the rest as their Tree record's flats.
     fn trees(&mut self, held: &[HeldSets], eye: [f64; 3], reach: f64) -> (Vec<Vec<f32>>, Vec<FarFlat>) {
         let any = held.iter().any(|h| h.trees.len() >= JUNGLE_TREE_FLOATS);
-        let door = if any { self.door.get_or_insert_with(load_door).is_some() } else { false };
-        let mut near = vec![Vec::new(); JUNGLE_SPECIES.len()];
+        let door = if any {
+            if self.door.is_none() {
+                let d = load_door();
+                self.halves = d.as_ref().map(|(_, h)| h.clone()).unwrap_or_default();
+                self.door = Some(d.map(|(s, _)| s));
+            }
+            matches!(self.door, Some(Some(_)))
+        } else {
+            false
+        };
+        let mut near = vec![Vec::new(); JUNGLE_SPECIES.len() + PAIR_HALVES];
         let mut far = Vec::new();
         for h in held {
             for r in h.trees.chunks_exact(JUNGLE_TREE_FLOATS) {
                 let s = (r[5] as usize).min(JUNGLE_SPECIES.len() - 1);
                 let p = [0, 1, 2].map(|i| (f64::from(r[i]) + h.t[i]) as f32);
                 let d = (f64::from(p[0]) - eye[0]).hypot(f64::from(p[2]) - eye[2]);
+                // standRoadside: near the eye a pair's tree is its half of the owner's file, at the pair's height
+                let half =
+                    (r[6] >= 0.0).then_some(r[6] as usize).filter(|&k| self.halves.get(k).is_some_and(Option::is_some));
                 if door && d < LPT_NEAR_M.min(reach) {
-                    near[s].extend([p[0], p[1], p[2], r[3], r[4]]);
+                    match half {
+                        Some(k) => {
+                            let y = (f64::from(r[7]) + h.t[1]) as f32;
+                            near[JUNGLE_SPECIES.len() + k].extend([p[0], y, p[2], r[3], r[4]]);
+                        }
+                        None => near[s].extend([p[0], p[1], p[2], r[3], r[4]]),
+                    }
                 } else {
                     far.push((JUNGLE_SPECIES[s].record, p));
                 }
@@ -361,7 +389,13 @@ impl LandDraw {
         }
         if let (Some(Some(door)), Some(last)) = (self.door.as_ref(), self.last.as_ref()) {
             for (s, rows) in last.5.iter().enumerate() {
-                stamp_into(&mut parts[0], &door[s].0, rows);
+                let stamp = match s.checked_sub(door.len()) {
+                    None => Some(&door[s].0),
+                    Some(k) => self.halves.get(k).and_then(Option::as_ref),
+                };
+                if let Some(stamp) = stamp {
+                    stamp_into(&mut parts[0], stamp, rows);
+                }
             }
         }
         parts
@@ -458,12 +492,15 @@ fn oak_stamp(v: usize, lod: usize) -> Stamp {
 }
 
 /// The jungle door (src/systems/jungleTreesAssets.js, src/world/jungle/jungleModels.js readJungleSpecies): each
-/// species' mesh as a stamp (its faces unrolled, v turned for a top-down picture) and its picture, cut at a half.
+/// species' mesh as a stamp (its faces unrolled, v turned for a top-down picture) and its picture, cut at a half; then
+/// each roadside pair's two halves (jungleRoadside.js readPair, dfo-rulesr `pair_halves`), each run in the picture of
+/// the species that wears it, swayed by its tree's record (roadsidePairs.js standRoadside's `sway`).
 // shortcut: read from the repository beside the crate; ship the jungle's art with the app when it is packaged.
-fn load_door() -> Option<Vec<(Stamp, TextureData)>> {
+type Door = (Vec<(Stamp, TextureData)>, Vec<Option<Stamp>>);
+fn load_door() -> Option<Door> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(JUNGLE_SOURCE_DIR);
     let read = |n: &str| std::fs::read_to_string(root.join(n)).map_err(|e| format!("{n}: {e}"));
-    let go = || -> Result<Vec<(Stamp, TextureData)>, String> {
+    let go = || -> Result<Door, String> {
         let mut texts = Vec::new();
         for s in JUNGLE_SPECIES.iter() {
             let (obj, mtl) = jungle_files(s);
@@ -498,7 +535,47 @@ fn load_door() -> Option<Vec<(Stamp, TextureData)>> {
             };
             out.push((stamp, TextureData::plain(tex, pic.width, pic.height, pic.rgba)));
         }
-        Ok(out)
+        let low: Vec<f64> = sp.meshes.iter().map(|m| m.min[1]).collect();
+        let mut halves = Vec::new();
+        for pair in JUNGLE_PAIRS.iter() {
+            let read = read(&format!("{}.obj", pair.file))
+                .and_then(|o| read_pair(&o, &read(&format!("{}.mtl", pair.file))?, pair, &sp.pictures, &low));
+            for side in 0..2 {
+                let Ok(rp) = read.as_ref() else {
+                    halves.push(None);
+                    continue;
+                };
+                let h = &rp.halves[side];
+                let (mut positions, mut normals, mut uvs, mut subs) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+                for sub in &h.subs {
+                    let Some(k) = sp.pictures.iter().position(|p| *p == sub.picture) else { continue };
+                    let first = (positions.len() / 3) as u32;
+                    for &i in &h.indices[sub.at..sub.at + sub.count] {
+                        let v = &h.vertices[usize::from(i) * 8..usize::from(i) * 8 + 8];
+                        positions.extend(&v[0..3]);
+                        normals.extend(&v[3..6]);
+                        uvs.extend([v[6], 1.0 - v[7]]);
+                    }
+                    subs.push(([first, sub.count as u32], TexKey::new(JUNGLE_TEX_ARCHIVE, k as u16, 0)));
+                }
+                let size_y = h.max[1].max(0.5);
+                let a = JUNGLE_ARCHIVE as i32;
+                let record = JUNGLE_SPECIES[pair.trees[side]].record;
+                halves.push(Some(Stamp {
+                    positions,
+                    normals,
+                    uvs,
+                    subs,
+                    sway: flora_sway_of(a, &[a], size_y),
+                    size_y,
+                    windfall: windfall_response(a, record as i32, None),
+                }));
+            }
+            if let Err(e) = read {
+                eprintln!("dfo-app: the roadside pair {} did not load ({e})", pair.key);
+            }
+        }
+        Ok((out, halves))
     };
     go().map_err(|e| eprintln!("dfo-app: the jungle's trees did not load ({e})")).ok()
 }
@@ -588,7 +665,7 @@ mod tests {
 
     #[test]
     fn a_jungle_tree_is_its_mesh_near_and_its_record_far() {
-        let rows = [10.0f32, 0.0, 10.0, 0.0, 1.0, 2.0, 900.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+        let rows = [10.0f32, 0.0, 10.0, 0.0, 1.0, 2.0, -1.0, 0.0, 900.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0];
         let held = [HeldSets { props: &[], graht: &[], trees: &rows, t: [0.0; 3] }];
         let mut d = LandDraw::default();
         assert!(d.look(&held, [0.0, 2.0, 0.0]));
@@ -598,5 +675,21 @@ mod tests {
         let t = d.textures();
         assert!(t.iter().filter(|t| t.key.archive == JUNGLE_TEX_ARCHIVE).count() == JUNGLE_SPECIES.len());
         assert!(d.textures().is_empty());
+    }
+
+    #[test]
+    fn a_pairs_tree_is_its_half_near_and_its_species_far() {
+        // the fig pair's second tree (kind 1, side 1: half 3), the fig, at the pair's height 2
+        let rows = [10.0f32, 0.0, 10.0, 0.0, 1.0, 2.0, 3.0, 2.0, 900.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 2.0];
+        let held = [HeldSets { props: &[], graht: &[], trees: &rows, t: [0.0; 3] }];
+        let mut d = LandDraw::default();
+        assert!(d.look(&held, [0.0, 2.0, 0.0]));
+        assert_eq!(d.halves.iter().filter(|h| h.is_some()).count(), PAIR_HALVES, "every half reads");
+        assert_eq!(d.far, [(JUNGLE_SPECIES[2].record, [900.0, 0.0, 0.0])]);
+        let m = d.meshes().next().expect("the near half's mesh");
+        assert!(m.check().is_ok());
+        let half = d.halves[3].as_ref().unwrap();
+        assert_eq!(m.positions.len(), half.positions.len(), "the half, not the species' mesh");
+        assert!((m.positions[1] - (half.positions[1] + 2.0)).abs() < 1e-4, "stood at the pair's height");
     }
 }

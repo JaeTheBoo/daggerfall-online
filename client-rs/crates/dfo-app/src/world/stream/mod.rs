@@ -164,6 +164,8 @@ impl Hosts {
             let rect = town.filter(|t| (t.0, t.1) == p).map(|t| t.2);
             Some(PixelLand { samples, tiles, rect, flats: g.pixel_flats(p).unwrap_or(&[]) })
         };
+        // pkg-winrows-pairs
+        self.landmarks.paint(&|p| g.pixel_paths(p).map(<[u8]>::to_vec));
         self.landmarks.frame(&g.lands_frame(), &land);
         // pkg-winrows-landprops
         self.landmarks.look(eye.map(f64::from));
