@@ -26,9 +26,6 @@ impl Default for Lanes {
 
 impl Lanes {
     /// A record the hub said at `now` (ms), to its own lane's host; one with no whole slot, or an unkept lane, is none.
-    // shortcut: the online driver's social link does not route the hub's `sd` / `ln` records yet; drop the allow when
-    // it calls this.
-    #[allow(dead_code)]
     pub fn heard(&mut self, w: &Value, now: f64) {
         let Some(s) = w.get("s").and_then(Value::as_f64).filter(|s| s.fract() == 0.0 && s.abs() < 9.0e15) else {
             return;

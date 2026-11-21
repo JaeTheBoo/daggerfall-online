@@ -201,6 +201,14 @@ impl SceneBook {
         &self.eg
     }
 
+    /// src/scenes/eliteGates/egClient.js `gateOpen(h)`: whether a Rampart's portcullis in hall `h` stands open (its
+    /// door open, or the company past it).
+    pub fn eg_gate_open(&self, h: i64) -> bool {
+        let at = number(self.eg.get("h"));
+        let sg = self.eg.get("sg").and_then(Value::as_str);
+        at > h as f64 || (at == h as f64 && matches!(sg, Some("closing" | "rest" | "end")))
+    }
+
     /// The circle of the hall the breach stands in (`egCircleOfHall(h)`), with its halls as the circle host lays them
     /// (`egCircleSpecs(seed, c, geo)` under the build's law, as the host names none). None before the breach stands a
     /// hall. Whether the eye is inside it is the scene's (the place is an EG hall).
@@ -230,6 +238,15 @@ impl SceneBook {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_portcullis_stands_open_behind_the_company_and_as_its_door_opens() {
+        let mut b = SceneBook { eg: json!({ "h": 3, "sg": "fight" }), ..SceneBook::default() };
+        assert!(b.eg_gate_open(2) && !b.eg_gate_open(3) && !b.eg_gate_open(4));
+        b.eg = json!({ "h": 3, "sg": "rest" });
+        assert!(b.eg_gate_open(3));
+        assert!(!SceneBook::default().eg_gate_open(0), "no breach, no hall past");
+    }
 
     #[test]
     fn the_scene_hears_only_its_own_words() {

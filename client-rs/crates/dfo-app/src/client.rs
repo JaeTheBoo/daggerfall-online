@@ -525,12 +525,23 @@ impl Client {
         let wall_ms =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         // hosts3-dungeon: the court's state while its floor is shown (his host's words), and the breach's circle
-        // shortcut: the wall clock stands for the relay's (NetWorld keeps its offset private); read it once it is public.
         let court = self.world.scene.gate.is_some().then(|| self.source.as_any_mut());
         self.dungeon.court = court
             .and_then(|o| o.downcast_mut::<crate::online::OnlineWorld>())
-            .map(|o| (o.world.gate.state().clone(), wall_ms));
-        self.dungeon.step_eg(self.world.scene.elite.as_ref());
+            .map(|o| (o.world.gate.state().clone(), o.world.relay_now(wall_ms)));
+        // hosts3-gaps2: the breach's door words, and the relay's words the scene hosts hear (Delve, Hollow, realm, party)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let open = |h| online.as_ref().is_some_and(|o| o.world.scene.eg_gate_open(h));
+        self.dungeon.step_eg(self.world.scene.elite.as_ref(), open);
+        if let Some(o) = online {
+            let (words, party) = (std::mem::take(&mut o.world.host_words), &o.world.social.picture);
+            let h = crate::hosts::dungeon::heard::Hearers {
+                dungeon: &mut self.dungeon,
+                sd: &mut self.sd,
+                quest: &mut self.quest,
+            };
+            crate::hosts::dungeon::heard::route(words, h, &|a| party.in_my_party(a), wall_ms);
+        }
         // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
