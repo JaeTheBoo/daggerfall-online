@@ -83,3 +83,20 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 
 None of the ported rules decide an outcome. The spots below stay deciders on the client today; they are not ported as
 deciders here. Each names what the server would need.
+
+- src/scenes/delve/delveHost.js:720 `takeFoes` and :751 `kindFrame`: the machine named for a site's foes stands the
+  rest of a wave or its captain, and runs the pours, the drift and the plates. The server would need the site's foe
+  state (each wave's size and kills, the springs' health, the plates) and would stand and pour them itself.
+- src/scenes/delve/delveHost.js:590 and :702 (the act and the site word, `sendDelveWord`): the client says its count
+  (`kn`, `kw`, `wc`) and offers to keep the foes (`o`, :698). The server would need the kills it saw and would name the
+  keeper and the act's outcome itself.
+- src/scenes/gate/gateHost.js:254 `hostVerdict`: the client judges a host blow against its own feet and lands the
+  damage. The server would need each fighter's feet at the landing (it has the blow) to judge the hit.
+- src/scenes/superDungeon/sdRemnantBlows.js:413 `blow`, :450 `owedBlows`, :471 `burn`: the client judges the Hour's
+  blows and the brass on its own feet and takes the damage. The server would need the fighters' feet over the blow's
+  span (and whether they stood over a pillar) to judge `sdBlowVerdict` and `sdPoolUnder`.
+- src/scenes/quest/questFoeHost.js:500 `creditKeptKills`: a party member's pose rows credit the injury and the kill on
+  my quest copy. The server would need the quest foe's kills from the room that saw them and credit each member.
+- src/scenes/dungeonDivers.js:164 `meet`, :305 `leadOn`, :321 `join`, :269 `slain`: whether a company meets, follows,
+  joins or turns hostile is decided on the client. The server would need the trip, the player's place and their
+  standing with the company to decide each and say it to the client.
