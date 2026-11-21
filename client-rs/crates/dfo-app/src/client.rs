@@ -303,6 +303,16 @@ impl Client {
 
     fn ground_step(&mut self, gpu: &Gpu, settle: bool) {
         let eye = self.source.view().pose.eye;
+        // A source that hears the service hands the stream its POI set and the profession book's ground.
+        let wall_ms =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        if let Some(r) = self.source.poi_rows().and_then(|b| b.downcast::<dfo_net::poi_feed::PoiRows>().ok()) {
+            self.stream.poi.feed = *r;
+        }
+        let gather = self.source.gather_ground(wall_ms);
+        if let Some(g) = gather.and_then(|b| b.downcast::<dfo_net::prof_ground::GatherGround>().ok()) {
+            self.stream.gather.ground = Some(*g);
+        }
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         match self.stream.step(g, eye, settle) {
             Ok(Some((scene, textures))) => {
