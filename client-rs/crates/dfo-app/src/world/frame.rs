@@ -78,6 +78,13 @@ pub struct WorldScene {
     pub gate: Option<super::telegraph::GateFloor>,
     /// The foes' wound-up blows (src/render/foeTelegraph.js draws their marks).
     pub blows: Vec<super::telegraph::SceneBlow>,
+    /// The player's running technique, for its ground marks (combat/techniques.js techniqueMarks): a Volley falling.
+    pub tech_act: Option<super::telegraph::TechAct>,
+    /// The technique key's runner (dfo-rulesn, techniques.js stepTechnique's aim and stepAct's swing): its held aim
+    /// and its swing draw their marks.
+    pub tech: dfo_rulesn::technique_run::TechRunner<dfo_combat::technique::aim::AimTarget>,
+    /// The foes' feet as the aim's target indexes them.
+    pub tech_foes: Vec<Option<[f64; 3]>>,
     /// The siege, the dragon, the camps, the lighthouses and the deck fires (sections.rs).
     pub sections: super::sections::SectionRows,
     /// Come Sail Away's boats standing in the world (the relay's boat rows once the feed carries them).
@@ -171,6 +178,8 @@ pub struct WorldFrame {
     telegraphs: usize,
     foe_telegraph: Option<dfo_render::foe_telegraph::FoeTelegraphPass>,
     foe_marks: usize,
+    /// The player's telegraph contrast (systems/uiPrefs.js `telegraphContrast`): the bolder foe marks.
+    pub telegraph_contrast: bool,
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
@@ -213,6 +222,7 @@ impl WorldFrame {
             telegraphs: 0,
             foe_telegraph: None,
             foe_marks: 0,
+            telegraph_contrast: false,
             deep: None,
             sea: None,
             sections: Default::default(),
@@ -422,7 +432,14 @@ impl WorldFrame {
             Some(g) => super::telegraph::set(&mut self.telegraph, gpu, self.format, frame_layout, g, size.1 as f32),
             None => 0,
         };
-        let marks = super::telegraph::foe_marks(&self.scene.blows, now_ms / 1000.0, feet);
+        let mut marks = super::telegraph::foe_marks(&self.scene.blows, now_ms / 1000.0, feet);
+        // the player's own marks right after the foes' (renderer.drawFoeTelegraphs' second call)
+        marks.extend(super::telegraph::runner_marks(
+            now_ms / 1000.0,
+            &self.scene.tech,
+            &self.scene.tech_foes,
+            self.scene.tech_act,
+        ));
         self.foe_marks = if marks.is_empty() {
             0
         } else {
@@ -430,9 +447,8 @@ impl WorldFrame {
             let pass = self.foe_telegraph.get_or_insert_with(|| {
                 dfo_render::foe_telegraph::FoeTelegraphPass::new(&gpu.device, fmt, frame_layout)
             });
-            // shortcut: no telegraph-contrast preference (systems/uiPrefs.js telegraphContrast) or snow rise reaches
-            // the frame; both off until the Features row and the snow surface pass hand them
-            pass.set(&gpu.device, &marks, false, 0.0)
+            // shortcut: no snow rise reaches the frame (render/snowfallGlsl.js snowSurfaceRise); a dungeon has none
+            pass.set(&gpu.device, &marks, self.telegraph_contrast, 0.0)
         };
         // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {

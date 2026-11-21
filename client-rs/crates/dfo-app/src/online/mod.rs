@@ -204,6 +204,11 @@ impl OnlineWorld {
         self.collider = collider;
     }
 
+    /// pkg-dungeon: the place's collider, for what lies on its ground (a foe's blow, foeBlows.js fitBlowToGround).
+    pub fn collider(&self) -> &Collider {
+        &self.collider
+    }
+
     /// A step through a door the client showed (hosts/interior): the relay room the new place meets in (the street's
     /// cell room on the way out), joined as `online.join` joins it, and a building room's frame.
     pub fn walked(&mut self, walked: crate::hosts::interior::Walked) {
