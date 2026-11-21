@@ -62,7 +62,13 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         now_s,
         purse: None,
         waypoint: None,
+        // shortcut: no piece is known as kept by the market or a writ here (pieceKept); the service refuses those.
+        goods: super::vendor_tab::goods_of(items.as_array().map_or(&[][..], Vec::as_slice), &|_| false),
     }));
+    // marketPiecesHost.js marketHubs (createMarketHubs): the Bay's hubs off MAPS, read once
+    if world.books.social.market_hubs.is_null() {
+        world.books.social.market_hubs = market_hubs().clone();
+    }
     // the Work tab's guild cards (workTab.js entries): the writs' list, the last act's answer, the Stores' counts
     let stores = rows.entity.and_then(|e| e.get("stores")).and_then(Value::as_object);
     feed.work = Some(Box::new(super::work_tab::WorkFeed {
@@ -452,5 +458,28 @@ fn bounty_at(world: &NetWorld, rows: &PaneRows) -> Option<super::trade_rules::bo
         px: i64::from(*px),
         py: i64::from(*py),
         town: location.clone(),
+    })
+}
+
+/// regionHubs.js pickRegionHubs over MAPS.BSA's rows, then marketHubs.js marketHubsOf: `{ [region]: [x, y] }`.
+// shortcut: no seats' book or world registry is on the client, so the provinces past the Bay have no hub of this
+// client's (the witnesses' answer stands there); upgrade when the seats and worldPlaces reach dfo-app.
+fn market_hubs() -> &'static Value {
+    static HUBS: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    HUBS.get_or_init(|| {
+        let read = || -> Option<Value> {
+            let (m, c, p) = (
+                super::arena2_read("MAPS.BSA")?,
+                super::arena2_read("CLIMATE.PAK")?,
+                super::arena2_read("POLITIC.PAK")?,
+            );
+            let maps = dfo_assets::maps::MapsFile::new(&m, &c, &p).ok()?;
+            let locs: Vec<Value> =
+                dfo_scene::build::all_locations(&maps).iter().filter_map(|l| serde_json::to_value(l).ok()).collect();
+            let name = |r: i64| dfo_realm::region::hubs::region_name_of(r);
+            let hubs = dfo_realm::region::hubs::pick_region_hubs(&locs, &name, &|_| true);
+            Some(dfo_realm::region::market::market_hubs_of(Some(&hubs), None, None))
+        };
+        read().unwrap_or_else(|| serde_json::json!({}))
     })
 }

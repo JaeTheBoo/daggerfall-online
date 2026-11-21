@@ -27,6 +27,35 @@ pub struct VendorsFeed {
     pub purse: Option<i64>,
     /// The waypoint's `map:buildingKey`.
     pub waypoint: Option<String>,
+    /// The pack's goods as the stall's Put up form offers them (tradePack.js createMarketGoods goods).
+    pub goods: Vec<Good>,
+}
+
+/// One pack piece the Put up form lists: its pick (its index in the save's `items`), name, why it may not go (the
+/// List form's words), and its record as the trade's wire carries it (JSON).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Good {
+    pub pick: usize,
+    pub name: String,
+    pub why: Option<String>,
+    pub wire: String,
+}
+
+/// tradePack.js createMarketGoods goods(): the pack's pieces not kept by the market or a writ, each with its refusal.
+// shortcut: the Stores' materials set is empty (storesForm), the loaded wagon is not checked (packTradeRefusal), and
+// the wire record is the save's own; upgrade with the professions' registry and the wire's clamp.
+pub fn goods_of(items: &[Value], kept: &dyn Fn(&str) -> bool) -> Vec<Good> {
+    let forms = dfo_economy::market::StoresForms::new();
+    items
+        .iter()
+        .enumerate()
+        .filter(|(_, it)| it.is_object() && !it["provenance"].as_str().is_some_and(kept))
+        .map(|(pick, it)| {
+            let why = dfo_economy::market::good_refusal(&forms, it)
+                .map(|w| dfo_economy::market::good_refusal_words(w).unwrap_or(w).to_string());
+            Good { pick, name: super::trade_rules::names::piece_name(it), why, wire: dfo_net::js::stringify(it) }
+        })
+        .collect()
 }
 
 /// The offline sample: two traders' pieces.
@@ -42,6 +71,7 @@ pub fn sample() -> VendorsFeed {
         now_s: 0.0,
         purse: Some(500),
         waypoint: None,
+        goods: Vec::new(),
     }
 }
 
@@ -56,6 +86,7 @@ enum Act {
     Pick(String),
     Press(String),
     Retry,
+    Put(usize),
 }
 
 #[derive(Default)]
@@ -65,6 +96,8 @@ struct Vendors {
     seq: u64,
     applied: u64,
     asked: bool,
+    /// The good whose price the form asks (vendorTab.js put form).
+    putting: Option<Good>,
 }
 
 // shortcut: vendorNameOf names a piece by the item catalogue; here the piece's own `name`. Upgrade with the item mint.
@@ -140,9 +173,20 @@ impl Vendors {
         }
         if v.put_up {
             push(Row::note(stock_tip()), Act::None);
-            // shortcut: the pack's goods (tradePack.js createMarketGoods) are not on the client, so Put up shows none;
-            // upgrade once the pack's offered goods are fed.
-            push(Row::note(super::trade_rules::vendor::words::PACK_EMPTY), Act::None);
+            if fd.goods.is_empty() {
+                push(Row::note(super::trade_rules::vendor::words::PACK_EMPTY), Act::None);
+            }
+            for (i, g) in fd.goods.iter().enumerate() {
+                match &g.why {
+                    Some(why) => {
+                        push(Row { label: format!("{} - {why}", g.name), tone: Tone::Dim, ..Row::default() }, Act::None)
+                    }
+                    None => push(
+                        Row::plain(g.name.clone(), vec![Cell::Button { label: "Put up".into(), enabled: true }]),
+                        Act::Put(i),
+                    ),
+                }
+            }
         }
         let title = match &fd.stall {
             Some((_, _, head)) => head.clone(),
@@ -226,11 +270,26 @@ impl Panel for Vendors {
                 Out::Send(ask(PanelId::Vendors, verb, vec![id]))
             }
             Act::Retry => self.read(&fd),
+            Act::Put(i) => match fd.goods.get(i) {
+                Some(g) => {
+                    self.putting = Some(g.clone());
+                    Out::Field { tag: "price", label: "Price in gold".into(), value: String::new() }
+                }
+                None => Out::None,
+            },
             Act::None => Out::None,
         }
     }
 
-    fn answered(&mut self, _tag: &'static str, text: String, _c: &PCtx) -> Out {
+    fn answered(&mut self, tag: &'static str, text: String, _c: &PCtx) -> Out {
+        if tag == "price" {
+            // vendorPut(vendor, item, price): a whole price of one gold or more
+            let (Some(g), Ok(price)) = (self.putting.take(), text.trim().parse::<i64>()) else { return Out::None };
+            if price < 1 {
+                return Out::None;
+            }
+            return Out::Send(ask(PanelId::Vendors, "Put", vec![g.pick.to_string(), price.to_string(), g.wire]));
+        }
         self.st.search(&text);
         Out::None
     }

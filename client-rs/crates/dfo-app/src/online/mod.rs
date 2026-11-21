@@ -15,6 +15,7 @@ pub mod staff_link;
 pub mod steps;
 pub mod town;
 pub mod towns;
+mod trade_hold; // pkg-panels-trade
 
 #[cfg(test)]
 mod local_play;
