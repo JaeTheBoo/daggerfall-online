@@ -318,7 +318,12 @@ fn ring_town(
     let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
     let ground = GroundWoods { bay: &woods, continent };
     // pkg-worldhosts: the town's yards, carried with its shifts into the scene
-    town.town = Some(crate::places::TownMap::of(blocks, &dfo_scene::build::bay_town_grid(&loc), Some(&own)));
+    town.town = Some(crate::places::TownMap::of(
+        blocks,
+        &dfo_scene::build::bay_town_grid(&loc),
+        Some(&own),
+        read_arena2(arena2, "ARCH3D.BSA").ok().as_deref(),
+    ));
     let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
     let px = pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
     let o = corner(job.pixel, job.origin);
