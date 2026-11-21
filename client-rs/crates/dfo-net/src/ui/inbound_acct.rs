@@ -67,6 +67,12 @@ pub struct AcctBook {
     forge_n: u64,
     /// firmamentWindow.js loadBuild's line (`say`): the words and whether they are good news.
     pub firm_said: Option<(String, bool)>,
+    /// The region stood in (the wallet's `region`, firmamentBook.js respec), set by the feed: an index into the
+    /// world's regions (0..70), or none.
+    pub firm_region: Option<i64>,
+    /// A respec waiting on its answer (realmSaves.js realmGoldAct): the ask, the tries made, when the next goes
+    /// (the feed's clock, ms; 0 while one is out, negative: the wait not yet started), and the sequence it was asked at.
+    firm_respec: Option<(Ask, u32, f64, f64)>,
     /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
     pub family_asked: Option<FamilyAsk>,
     /// The mantle passed and its tombstone kept: the Succession waits on the player's choice (legacyHost.js
@@ -214,6 +220,9 @@ impl AcctBook {
     /// The service's answer to `ask`: kept when it is one the windows read. Whether it was.
     pub fn heard(&mut self, ask: &Ask, answer: &Value, now_ms: f64) -> bool {
         let ok = answer.get("ok") == Some(&Value::Bool(true));
+        if ask.route == "accountFirmament.respec" && self.firm_respec_heard(ok, answer) {
+            return true;
+        }
         let data = answer.get("data").unwrap_or(&Value::Null);
         match ask.route {
             "accountDecor.list" if ok => self.decor = Some(data.clone()),
@@ -434,11 +443,19 @@ impl AcctBook {
                 } else {
                     // firmamentBook.js `respec` through realmSaves.js `realmGoldAct`: the realm record's
                     // { id, lease, seq } as joined. No realm: 'realm-needed', asked of no one.
-                    // shortcut: one try (REALM_ACT_TRIES' retries on a transient word are not made), and no region
-                    // (the wallet's). Upgrade when the client keeps a realm session.
+                    // REALM_ACT_TRIES: a transient word is asked again (firm_heard_refusal, firm_tick).
+                    if self.firm_respec.is_some() {
+                        return Some(UiRoute::Refused);
+                    }
                     let Some(at) = self.realm.as_ref() else { return Some(UiRoute::Refused) };
+                    let seq = at.2;
                     let at = serde_json::json!({ "id": at.0, "lease": at.1, "seq": at.2 });
-                    crate::account_routes::account_firmament_respec(&ch, &rid, &at, &Value::Null)
+                    let region = self.firm_region.map_or(Value::Null, Value::from);
+                    let a = crate::account_routes::account_firmament_respec(&ch, &rid, &at, &region);
+                    if let Ok(a) = &a {
+                        self.firm_respec = Some((a.clone(), 1, 0.0, seq));
+                    }
+                    a
                 };
                 return Some(a.map_or(UiRoute::Refused, |a| {
                     self.asks.push(a);
@@ -501,6 +518,46 @@ impl AcctBook {
         let Some((id, lease, _)) = self.realm.clone() else { return false };
         let a = crate::account_routes::realm_die(&id.into(), &lease.into(), &why.into(), &serde_json::json!({}));
         a.map(|a| self.asks.push(a)).is_ok()
+    }
+
+    /// realmSaves.js realmGoldAct over a respec's answer. A transient word (REALM_ACT_TRANSIENT) is asked again after
+    /// REALM_ACT_RETRY_MS times the try, up to REALM_ACT_TRIES. A `seq` one on, after a try lost, is this act landed:
+    /// the tree is read again. Whether the answer was taken here.
+    fn firm_respec_heard(&mut self, ok: bool, answer: &Value) -> bool {
+        const TRIES: u32 = 4;
+        const RETRY_MS: f64 = 1_000.0;
+        const TRANSIENT: [&str; 3] = ["offline", "server", "rate"];
+        let Some((a, tries, _, seq)) = self.firm_respec.take() else { return false };
+        if ok {
+            return false;
+        }
+        let error = answer.get("error").and_then(Value::as_str).unwrap_or("offline");
+        if error == "seq" && tries > 1 && answer.get("seq").and_then(Value::as_f64) == Some(seq + 1.0) {
+            if let Some(r) = self.realm.as_mut() {
+                r.2 = seq + 1.0;
+            }
+            let ch = self.character.clone().map_or(Value::Null, Value::String);
+            self.asks.extend(crate::account_routes::account_firmament_state(&ch));
+            return true;
+        }
+        if TRANSIENT.contains(&error) && tries < TRIES {
+            // the wait is anchored on the feed's clock at its next tick (a negative due: the wait still to start)
+            self.firm_respec = Some((a, tries + 1, -RETRY_MS * f64::from(tries), seq));
+            return true;
+        }
+        false
+    }
+
+    /// A respec's next try, once its wait is over (the feed calls this each frame with the wall clock).
+    pub fn firm_tick(&mut self, now_ms: f64) {
+        if let Some((a, _, due, _)) = self.firm_respec.as_mut() {
+            if *due < 0.0 {
+                *due = now_ms - *due;
+            } else if *due > 0.0 && now_ms >= *due {
+                *due = 0.0;
+                self.asks.push(a.clone());
+            }
+        }
     }
 
     pub fn take_asks(&mut self) -> Vec<Ask> {
@@ -1346,7 +1403,14 @@ mod tests {
         assert_eq!(sent.route, "accountFirmament.respec");
         let body = format!("{:?}", sent.body);
         assert!(body.contains("\"lease\"") && body.contains('7'), "{body}");
-        b.heard(&sent, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
+        // a transient word is asked again after its wait (REALM_ACT_TRIES), the same ask
+        assert!(b.heard(&sent, &json!({"ok": false, "error": "server"}), 0.0));
+        b.firm_tick(100.0);
+        assert!(b.take_asks().is_empty());
+        b.firm_tick(1_100.0);
+        let again = b.take_asks().remove(0);
+        assert_eq!(again, sent);
+        b.heard(&again, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
         assert_eq!(b.realm.as_ref().map(|r| r.2), Some(8.0));
         let load =
             |c: &str| dfo_intent::UiAsk { screen: "firmament".into(), verb: "Load".into(), args: vec![c.into()] };

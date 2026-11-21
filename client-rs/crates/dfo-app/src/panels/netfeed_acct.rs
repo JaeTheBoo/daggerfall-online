@@ -60,6 +60,11 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         world.acct.house = Some((m.into(), key));
     }
     let wall = world.sky_clock().0;
+    // firmamentBook.js respec: the wallet's region (world.js `_questRegionIndex`), kept from the last place outdoors
+    if let Some(r) = region_here(world) {
+        world.acct.firm_region = Some(r);
+    }
+    world.acct.firm_tick(wall);
     feed.growth = Some(Box::new(Growth::of(e, world.acct.firmament.as_ref())));
     let acct = &world.acct;
     let mut looks = Looks::of(e);
@@ -79,6 +84,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     if let Some(f) = &acct.firmament {
         let mut firm = Firm::of(f, acct.firm_pending.as_ref());
         firm.said = acct.firm_said.clone();
+        firm.mentor = dfo_sysa::arcane_powers::mentor_power_scale(e);
         feed.firmament = Some(Box::new(firm));
     }
 }
@@ -1235,9 +1241,10 @@ impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
 /// The window's edits are kept by dfo-net (AcctBook::press, `firm_pending`); the summary is `summaryOf` (treeStats,
 /// overCap, statDef's ring).
 /// FIRM-STATUS (firmamentLive.js `firmamentStatus` over the committed tree, online) and Share's `buildCode`.
-// shortcut: a star's card has its name, kind and stat words; the search reads the sky's names and nothing else. The
-// status knows no duel and no mentoring (sigilDueling, the mentor's share), and a pasted code is not loaded (the code is
-// shown on the side panel; CLIENT-DECIDES: no clipboard). Upgrade when the duel and mentor reach the feed.
+// The mentor's share is the player's `_mentor.powerScale` (mentorMode.js mentorPowerScale).
+// shortcut: the search reads the sky's names and nothing else. The status knows no duel (sigil.js sigilDueling): the
+// client runs no duel (the relay's `duel` frames have no reader). A pasted code is not loaded (the code is shown on the
+// side panel; CLIENT-DECIDES: no clipboard). Upgrade when the client runs duels.
 struct Firm {
     nodes: Vec<dfo_ui_world::firmament::FirmNode>,
     edges: Vec<dfo_ui_world::firmament::FirmEdge>,
@@ -1245,6 +1252,8 @@ struct Firm {
     /// The committed tree (`f.tree` is the pending one the window shows).
     committed: dfo_powers::firmament::Tree,
     said: Option<(String, bool)>,
+    /// The combat stars' share while mentoring (1: not mentoring).
+    mentor: f64,
 }
 
 impl Firm {
@@ -1278,15 +1287,18 @@ impl Firm {
         if let Some(p) = pending {
             shown.tree = p.clone();
         }
-        Firm { nodes, edges, f: shown, committed: f.tree.clone(), said: None }
+        Firm { nodes, edges, f: shown, committed: f.tree.clone(), said: None, mentor: 1.0 }
     }
 }
 
 impl dfo_ui_world::firmament::FirmamentState for Firm {
     fn status(&self) -> Option<(String, bool)> {
-        // firmamentStatus: read (a record answered), no birthsign accepted yet, else active
+        // firmamentStatus: read (a record answered), no birthsign accepted yet, mentoring (MENTOR2), else active
         Some(match self.committed.start {
             None => ("Your stars are off until you choose a birthsign and press Accept.".into(), false),
+            Some(_) if self.mentor > 0.0 && self.mentor < 1.0 => {
+                (dfo_sysa::mentor_text::firmament_mentoring_text(Some(self.mentor)), false)
+            }
             Some(_) => ("Your accepted stars are active.".into(), true),
         })
     }
@@ -1366,23 +1378,84 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
             lines(Ring::Life),
         )
     }
+    /// firmamentWindow.js `showTip`: the name (a small star by its ring), the kind and its sign, the stat lines, a
+    /// keystone's line or a sign's lore, and what a press would do or why it cannot (`refusalOf`).
     fn tip(&self, key: &str) -> dfo_ui_world::firmament::Tip {
+        use dfo_powers::firmament::{law, tree};
         use dfo_ui_world::firmament::{kind_words, StatLine, Tip};
         let Some(n) = self.nodes.iter().find(|n| n.key == key) else { return Tip::default() };
-        let lines = dfo_powers::firmament::tree::firm_node(key)
-            .map(|p| {
-                p.stats
-                    .0
-                    .iter()
-                    .map(|(k, v)| StatLine {
-                        text: dfo_powers::firmament::law::stat_words(k, *v),
-                        neg: *v < 0.0,
-                        capped: false,
-                    })
-                    .collect()
+        let Some(d) = tree::firm_node(key) else { return Tip::default() };
+        let start = d.kind == tree::Kind::Start;
+        let life = d.ring == tree::Ring::Life;
+        let name = match (d.kind, life) {
+            (tree::Kind::Small, true) => "Minor craft star".to_string(),
+            (tree::Kind::Small, false) => "Minor star".to_string(),
+            _ => n.name.clone(),
+        };
+        let sign = tree::sign_by_id(d.sector);
+        let mut kind = kind_words(n, key == "sp.start");
+        if let (Some(sg), false) = (sign, start) {
+            kind = format!("{kind} \u{b7} {}", sg.name);
+        }
+        let lines = d
+            .stats
+            .0
+            .iter()
+            .map(|(k, v)| {
+                // statLines: a `...Taken` channel is a cost when it grows
+                let neg = if k.ends_with("Taken") { *v > 0.0 } else { *v < 0.0 };
+                StatLine { text: law::stat_words(k, *v), neg, capped: false }
             })
-            .unwrap_or_default();
-        Tip { name: n.name.clone(), kind: kind_words(n, key == "sp.start"), lines, ..Tip::default() }
+            .collect();
+        let text = match (d.text, start) {
+            (Some(t), _) => t.to_string(),
+            (None, true) => sign.map_or("", |s| s.lore).to_string(),
+            _ => String::new(),
+        };
+        let pending = &self.f.tree;
+        let (stars, craft) = (self.f.stars, self.f.craft);
+        let held = pending.start.as_deref() == Some(key) || pending.keys.iter().any(|k| k == key);
+        let (foot, refused) = if held {
+            if start {
+                ("Your birthsign. Right-click to reset all stars and choose again.".to_string(), false)
+            } else {
+                let takes = law::refund_takes(pending, key);
+                let paid = takes.iter().filter(|k| self.committed.keys.contains(k)).count() as f64;
+                let silver =
+                    if self.committed.start.is_some() { law::refund_silver(paid, Some(self.f.renown)) } else { 0.0 };
+                let mut foot = match takes.len() {
+                    0 | 1 => "Right-click to remove.".to_string(),
+                    2 => "Right-click to remove it and the star that depends on it.".to_string(),
+                    t => format!("Right-click to remove it and the {} stars that depend on it.", t - 1),
+                };
+                if silver > 0.0 {
+                    foot += &format!(" Costs {silver} silver.");
+                }
+                (foot, false)
+            }
+        } else if let Some(why) = refusal_of(pending, key, stars, craft) {
+            (why.words(), true)
+        } else if start {
+            ("Click to choose this birthsign.".to_string(), false)
+        } else {
+            let c = law::firm_cost_of(&law::path_to(pending, key));
+            let pl = |n: f64, one: &str, many: &str| if n == 1.0 { one.to_string() } else { many.to_string() };
+            let foot = if c.life == 0.0 {
+                format!("Click to learn. Cost: {} {}.", c.combat, pl(c.combat, "Star", "Stars"))
+            } else if c.combat == 0.0 {
+                format!("Click to learn. Cost: {} {}, Craft points first.", c.life, pl(c.life, "point", "points"))
+            } else {
+                format!(
+                    "Click to learn. Cost: {} {}, plus {} {} for craft stars, Craft points first.",
+                    c.combat,
+                    pl(c.combat, "Star", "Stars"),
+                    c.life,
+                    pl(c.life, "point", "points")
+                )
+            };
+            (foot, false)
+        };
+        Tip { name, kind, lines, text, foot, refused }
     }
     fn matches(&self, query: &str) -> Vec<String> {
         let q = query.to_lowercase();
@@ -2007,8 +2080,67 @@ fn piece_affix_lines(item: Option<&Value>) -> Vec<String> {
     (0..n).map(|j| ladder.affix_line(&it, j)).filter(|l| !l.is_empty()).collect()
 }
 
+/// The region index of the place stood in, by the server's region name (REGION_NAMES, the world's regions 0..70);
+/// none indoors.
+fn region_here(world: &dfo_net::intent::NetWorld) -> Option<i64> {
+    use dfo_intent::{Place, WorldSource};
+    let v = world.view();
+    let name = match v.place.as_ref()? {
+        Place::Exterior { region, .. } | Place::Dungeon { region, .. } => region,
+        _ => return None,
+    };
+    dfo_assets::maps::REGION_NAMES.iter().position(|n| n == name).map(|i| i as i64)
+}
+
+/// firmamentWindow.js `refusalOf`: why a star cannot be learned, or none.
+fn refusal_of(
+    tree: &dfo_powers::firmament::Tree,
+    key: &str,
+    stars: f64,
+    craft: f64,
+) -> Option<dfo_ui_world::firmament::Refusal> {
+    use dfo_powers::firmament::{law, tree::firm_node, tree::Kind};
+    use dfo_ui_world::firmament::Refusal;
+    let Some(n) = firm_node(key) else { return Some(Refusal::Unknown) };
+    let Some(start) = tree.start.as_deref() else {
+        return (n.kind != Kind::Start).then_some(Refusal::SignFirst);
+    };
+    if n.kind == Kind::Start {
+        return (key != start).then_some(Refusal::OtherSign);
+    }
+    if tree.keys.iter().any(|k| k == key) {
+        return None;
+    }
+    let path = law::path_to(tree, key);
+    if path.is_empty() {
+        return Some(Refusal::NoPath);
+    }
+    let want: Vec<&str> = tree.keys.iter().map(String::as_str).chain(path.iter().map(String::as_str)).collect();
+    if law::fits(&want, stars, craft) {
+        return None;
+    }
+    let (c, left) = (law::firm_cost_of(&path), law::points_left(&tree.keys, stars, craft));
+    Some(if c.combat > left.stars {
+        Refusal::Stars { need: c.combat as i64, have: left.stars.max(0.0) as i64 }
+    } else {
+        Refusal::Points { need: (c.combat + c.life) as i64, have: (left.stars.max(0.0) + left.craft) as i64 }
+    })
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_star_says_why_not() {
+        use dfo_ui_world::firmament::Refusal;
+        let empty = dfo_powers::firmament::Tree::default();
+        assert_eq!(super::refusal_of(&empty, "nope", 0.0, 0.0), Some(Refusal::Unknown));
+        let other = dfo_powers::firmament::tree::sky().nodes.iter().find(|n| n.key != "sp.start").unwrap();
+        if other.kind != dfo_powers::firmament::tree::Kind::Start {
+            assert_eq!(super::refusal_of(&empty, &other.key, 0.0, 0.0), Some(Refusal::SignFirst));
+        }
+        assert_eq!(super::refusal_of(&empty, "sp.start", 0.0, 0.0), None);
+    }
+
     #[test]
     fn a_piece_says_what_it_is() {
         use serde_json::json;
