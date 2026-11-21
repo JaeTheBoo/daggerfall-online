@@ -810,14 +810,16 @@ pub(crate) fn living_row_past_the_bay(
     if in_bay(px, py) {
         return Ok(None);
     }
-    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
-        Ok(bake) => Some((bake, Templates::new(&all_locations(maps)))),
-        Err(e) => {
-            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
-            None
+    let Some(bake) = places_bake() else { return Ok(None) };
+    // the shared templates read off the game's data; else these MAPS.BSA rows
+    let own;
+    let templates = match dfo_assets::arena2_path().as_deref().and_then(place_templates) {
+        Some(t) => t,
+        None => {
+            own = Templates::new(&all_locations(maps));
+            &own
         }
-    });
-    let Some((bake, templates)) = rolled else { return Ok(None) };
+    };
     let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let (map_id, name, kind) = match &stand {
