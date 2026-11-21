@@ -34,6 +34,11 @@ pub struct Bout {
     pub bout: Option<i64>,
     pub ticket: Option<String>,
     pub casual: bool,
+    /// Each side's banner as the hall billed it, p0's and p1's (arenaOnline.js goTo's `banners`; mine is the realm's,
+    /// added on the floor).
+    pub banners: [Option<String>; 2],
+    /// My account's banner while the bout was asked.
+    pub mine: Option<String>,
     /// My `in` said in its room.
     pub sent: bool,
     /// A ladder bout: its ticket asked, and my level and banner for its `in`.
@@ -262,6 +267,8 @@ impl ArenaBook {
                     bout: None,
                     ticket: None,
                     casual: false,
+                    banners: [entry.and_then(|e| e.a.as_ref()?.b.clone()), entry.and_then(|e| e.b.as_ref()?.b.clone())],
+                    mine: self.banner(),
                     sent: false,
                     asked: false,
                     lv: 1,
@@ -406,6 +413,8 @@ impl ArenaBook {
             bout: Some(next.bout),
             ticket: None,
             casual: false,
+            banners: [None, None],
+            mine: self.banner(),
             sent: false,
             asked: false,
             lv: c.level.max(1),
@@ -427,6 +436,8 @@ impl ArenaBook {
             bout: None,
             ticket: None,
             casual: false,
+            banners: [Some("red".into()), Some("blue".into())],
+            mine: self.banner(),
             sent: false,
             asked: false,
             lv: 1,
@@ -454,7 +465,7 @@ impl ArenaBook {
                 let r = vs.r.map_or_else(|| "?".to_string(), |r| r.to_string());
                 self.said.push(o::offer_line(vs.n.as_deref().unwrap_or(""), &r));
             }
-            ArenaOut::Go { o, side, u, .. } => {
+            ArenaOut::Go { o, side, u, vs } => {
                 self.hall_q = None;
                 let room = arena_bout_room(o);
                 let casual = *u == Some(1);
@@ -467,6 +478,8 @@ impl ArenaBook {
                     bout: None,
                     ticket: None,
                     casual,
+                    banners: if *side == 0 { [None, vs.b.clone()] } else { [vs.b.clone(), None] },
+                    mine: self.banner(),
                     sent: false,
                     asked: false,
                     lv: 1,

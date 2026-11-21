@@ -1762,7 +1762,12 @@ impl Client {
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let (joined, words) = o.map_or((None, Vec::new()), |o| {
                 let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.casual));
-                self.arena.floor = o.world.arena.bout.as_ref().map(|b| crate::hosts::arena::floor_name(b.kind, b.side));
+                self.arena.floor = o
+                    .world
+                    .arena
+                    .bout
+                    .as_ref()
+                    .map(|b| crate::hosts::arena::floor_name(b.kind, b.side, &b.banners, b.mine.as_deref()));
                 (j, o.world.take_arena_words())
             });
             let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);
