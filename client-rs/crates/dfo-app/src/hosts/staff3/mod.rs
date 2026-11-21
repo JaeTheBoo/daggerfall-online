@@ -5,6 +5,7 @@
 // ray while it is open; drop this allow when the input reaches them.
 #![allow(dead_code)]
 
+pub mod input;
 pub mod poi_editor;
 pub mod staff_draw;
 pub mod test_preset;

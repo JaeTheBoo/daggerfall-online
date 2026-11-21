@@ -507,6 +507,11 @@ impl Client {
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-staff input: typed staff lines and the staff draw's presses become the staff hosts' requests
+            let mut staff_out = crate::hosts::combat::Out::default();
+            let (st, feed) = (&mut self.combat.staff, &self.combat.feed.staff);
+            let intents = crate::hosts::staff3::input::claim(st, feed, intents, self.clock_ms, false, &mut staff_out);
+            self.staff_said(staff_out);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -1420,6 +1425,10 @@ impl Client {
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        // pkg-staff input: Shift+N's flat map, then the POI editor's keys while it is open
+        if self.staff_key(code, down, repeat) {
+            return true;
+        }
         let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
@@ -1433,6 +1442,30 @@ impl Client {
         }
         self.screens_up();
         taken
+    }
+
+    // pkg-staff input
+    fn staff_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        if self.screens.is_open() {
+            return false;
+        }
+        let name = format!("{code:?}");
+        let actions = self.screens.bindings.actions(crate::input::Button::Key(code));
+        let mods = (down, repeat, self.panels.shift, self.panels.ctrl);
+        let mut out = crate::hosts::combat::Out::default();
+        let (st, feed, poi) = (&mut self.combat.staff, &self.combat.feed.staff, &mut self.staff3.poi);
+        let taken = crate::hosts::staff3::input::key(st, feed, poi, &name, actions.first().copied(), mods, &mut out);
+        self.staff_said(out);
+        taken
+    }
+
+    // pkg-staff input: the staff input's lines said, its requests queued for the source
+    // shortcut: the Staff tab's lines are said on the HUD; upgrade when the chat window shows the Staff tab's feed.
+    fn staff_said(&mut self, out: crate::hosts::combat::Out) {
+        if let Some(h) = &mut self.hud {
+            out.mid.iter().chain(&out.talk).chain(&out.staff).for_each(|l| h.text.say(l));
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
     }
 
     /// A screen that opened (by a key, a talk or a book) lets go of every held game key, so the player stops.
@@ -1480,6 +1513,13 @@ impl Client {
 
     /// The wheel turned (positive: down), for the screen that is up.
     pub fn wheel(&mut self, dy: f64) {
+        // pkg-staff input: the POI editor's eye takes the wheel while it is open
+        if !self.screens.is_open()
+            && !self.panels.is_open()
+            && crate::hosts::staff3::input::wheel(&mut self.staff3.poi, dy)
+        {
+            return;
+        }
         let (x, y) = self.pointer_at;
         // The page kits scroll by pixels; a notch is the browser's 40.
         if self.panel_pointer(|_| PEv::Wheel { dy: dy * 40.0, x, y }, x, y) {
