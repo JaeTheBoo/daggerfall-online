@@ -43,6 +43,9 @@ pub mod sections;
 #[allow(dead_code)]
 pub mod sites;
 pub mod telegraph;
+// shortcut: dfo-app has no travel view frame yet to ask the list; drop the allow once the view calls it.
+#[allow(dead_code)]
+pub mod travel_dungeons;
 pub mod wind;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass

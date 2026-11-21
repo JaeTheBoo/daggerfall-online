@@ -405,7 +405,13 @@ impl Client {
         self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
         let eye = self.cam.eye.map(f64::from);
         let feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
-        let deep = self.dungeon.step(self.clock_ms, Some(feet), self.cam.yaw as f64, Some(eye));
+        let deep = self.dungeon.step(
+            self.clock_ms,
+            Some(feet),
+            self.cam.yaw as f64,
+            Some(eye),
+            self.doors.server_holds_foes_here(),
+        );
         if let Some(h) = &mut self.hud {
             deep.lines.iter().for_each(|l| h.text.say(l));
         }

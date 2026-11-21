@@ -1,26 +1,46 @@
 //! The dungeon's scene hosts in the client's frame (src/scenes/dungeonContext.js): made as a dungeon is shown, stepped
-//! once a frame after the world's hosts, in dungeonContext's order, and drawn after the boats. Today one stands: an
-//! Abyss Dungeon's end ([`abyss`], sdEnd.js and sdHost.js's readouts), fed by the hub's word on its Hollow. Online that
-//! word has no feed field yet; the offline viewer's `--scene abyss` gives a sample.
+//! once a frame after the world's hosts, in dungeonContext's order, and drawn after the boats. Standing today: the
+//! room's claims ([`room_loot`]), the Delve sites' near lines ([`delve`]), an Abyss Dungeon's end ([`abyss`], sdEnd.js
+//! and sdHost.js's readouts, fed by the hub's word on its Hollow; the offline viewer's `--scene abyss` gives a sample),
+//! the held-foe pool ([`led`]), a bounty pack's lair ([`bounty_pack`]), the dungeon's professions name
+//! ([`site::identity_of`]), the living world's divers met ([`divers`]) and the reader's side of a peer's body ([`body_loot`], the encounter pool's, stepped in
+//! every place).
 //!
 //! The dungeon's collider is the motor's (dfo-motor `Collider`) over the place's meshes, as the JS host bakes its own.
 
 pub mod abyss;
+// shortcut: the hit frames' digests and answers, the game server's hold word and the room's verdicts have no feed
+// field in dfo-app yet, so these hosts' doors for them stand unread; drop the allows once the feed hands them in.
+#[allow(dead_code)]
+pub mod body_loot;
+pub mod bounty_pack;
+pub mod delve;
+pub mod divers;
+#[allow(dead_code)]
+pub mod led;
+#[allow(dead_code)]
+pub mod room_loot;
+pub mod site;
 
 use std::path::Path;
 
-use dfo_assets::blocks::BlocksFile;
 use dfo_intent::Place;
 use dfo_motor::collider::Collider;
 use dfo_render::movers::MeshView;
 use dfo_render::renderer::MAX_POINT_LIGHTS;
 use dfo_render::{Gpu, Lighting, Renderer, SceneData};
-use dfo_scene::build::read_arena2;
-use dfo_scene::dungeon::{layout_dungeon, online_size, plan_dungeon, DungeonLayout, DungeonSite};
+use dfo_scene::dungeon::DungeonLayout;
 use dfo_scene::dungeon_dress::{DressBlock, DressLayout};
 use dfo_worldrules::sd::dungeon::SdRecord;
 
 use abyss::{Abyss, AbyssAsk, AbyssWord};
+use body_loot::BodyLoot;
+use bounty_pack::Pack;
+use delve::Delve;
+use divers::Divers;
+use led::DungeonLed;
+use room_loot::RoomLoot;
+use serde_json::Value;
 
 type V3 = [f64; 3];
 
@@ -31,6 +51,10 @@ pub struct DungeonOut {
     pub lines: Vec<String>,
     /// The Abyss end's step: through to the Shattered Hour, or back to the way in.
     pub ask: Option<AbyssAsk>,
+    /// The room's containers whose words go again now (roomSayNow), for the room's socket.
+    pub room_say: Vec<String>,
+    /// Peeks at peers' bodies (body loot), for the hit frames.
+    pub peeks: Vec<Value>,
 }
 
 /// The dungeon's hosts.
@@ -41,6 +65,21 @@ pub struct DungeonHosts {
     pub abyss_word: Option<AbyssWord>,
     /// The meshes the last frame drew.
     drawn: bool,
+    /// The dungeon's Delve sites.
+    pub delve: Option<Delve>,
+    /// The room's shared containers' claims.
+    pub room: RoomLoot,
+    /// The loose foes the game server holds.
+    pub led: DungeonLed,
+    /// The professions' name for the dungeon shown (dungeonIdentity.js).
+    pub identity: Option<Value>,
+    /// The bounty pack the next dungeon stands (its mobile type and count), and the pack stood.
+    pub pack_word: Option<(u32, u32)>,
+    pub pack: Option<Pack>,
+    /// Peers' bodies as this reader sees them.
+    pub bodies: BodyLoot,
+    /// The living world's companies met in the dungeon.
+    pub divers: Divers,
 }
 
 /// The motor's collider over the place's meshes (each at its own placement).
@@ -72,18 +111,6 @@ pub fn dress_blocks(laid: &DungeonLayout) -> Vec<DressBlock> {
         .collect()
 }
 
-/// The dungeon of a place on the Bay laid out again, as places.rs builds it (its markers, not its meshes).
-// shortcut: BLOCKS.BSA and MAPS.BSA are read a second time on entry, and a lair past the Bay is not laid (no end
-// stands there); keep the layout on dfo-scene's Built when the hosts need more of it.
-pub fn laid_of(arena2: &Path, place: &Place) -> Option<DungeonLayout> {
-    let loc = crate::places::bay_row(arena2, place).ok()??;
-    let site = DungeonSite::of_location(&loc)?;
-    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA").ok()?;
-    let blocks = BlocksFile::new(&blocks_bytes).ok()?;
-    let plan = plan_dungeon(&site, online_size(&site, false), false);
-    layout_dungeon(&blocks, &site, &plan.blocks, |_| Vec::new()).ok()
-}
-
 impl DungeonHosts {
     /// A place shown: inside a dungeon its hosts are made (the Abyss end when the Hollow's word is held), elsewhere
     /// they go.
@@ -91,22 +118,53 @@ impl DungeonHosts {
         if let Some(a) = &mut self.abyss {
             a.leave(renderer);
         }
-        self.abyss = None;
-        let (Some(place @ Place::Dungeon { .. }), Some(word)) = (place, self.abyss_word.clone()) else { return };
-        let Some(laid) = arena2.and_then(|a| laid_of(a, place)) else { return };
-        let from = laid.enter_marker.or(laid.start_marker);
-        self.abyss = Some(Abyss::new(word, collider_of(scene), dress_blocks(&laid), from));
+        (self.abyss, self.delve, self.identity, self.pack) = (None, None, None, None);
+        self.room = RoomLoot::default();
+        self.divers.clear();
+        self.bodies.clear();
+        let Some(place @ Place::Dungeon { .. }) = place else { return };
+        let Some(d) = arena2.and_then(|a| site::dungeon_of(a, place)) else { return };
+        let collider = collider_of(scene);
+        self.identity = site::identity_of(&d.loc);
+        self.delve = Some(Delve::new(&d, &collider));
+        let from = d.laid.enter_marker.or(d.laid.start_marker);
+        if let (Some((mobile, count)), Some(feet)) = (self.pack_word.take(), from) {
+            // shortcut: the lair is picked with a fixed roll (the band's first); take the bounty host's roll once it
+            // stands in dfo-app.
+            self.pack =
+                bounty_pack::stand_pack(&bounty_pack::quest_spawn_spots(&d.laid, &d.markers), feet, 0.0, mobile, count);
+        }
+        if let Some(word) = self.abyss_word.clone() {
+            self.abyss = Some(Abyss::new(word, collider, dress_blocks(&d.laid), from));
+        }
     }
 
-    /// One frame at `now` (ms): the feet and the eye as the motor and the camera stand them.
-    pub fn step(&mut self, now: f64, feet: Option<V3>, yaw: f64, eye: Option<V3>) -> DungeonOut {
-        let mut out = DungeonOut::default();
-        // dungeonContext.js's frame: the delve's ledgers (7315), then the Abyss end (7405)
+    /// One frame at `now` (ms): the feet and the eye as the motor and the camera stand them; `served` whether the
+    /// game server holds foes in the room the player stands in (the served doors' word).
+    pub fn step(&mut self, now: f64, feet: Option<V3>, yaw: f64, eye: Option<V3>, served: bool) -> DungeonOut {
+        // the encounter pool's bodies (exteriorFoes.js update), in every place
+        // shortcut: no puppet body stands in dfo-app yet, so none is in reach; pass the pool's bodies once it does.
+        let mut out = DungeonOut { peeks: self.bodies.update(now, feet, &|_, _| None), ..Default::default() };
+        if self.delve.is_none() {
+            return out;
+        }
+        // world.js steps the divers with the dive's list each frame, before the dungeon's own
+        // shortcut: no dive is listed (divers_at needs the living world's towns and rosters in dfo-app); feed it then.
+        out.lines.extend(self.divers.frame(&[], now / 60_000.0, now / 1000.0, feet, true, &|p| p, &|_, _| false).lines);
+        // dungeonContext.js's frame: the room's claims (7280), the delve's ledgers (7315), the Abyss end (7405), the
+        // held foes' pool (7406)
+        let room = self.room.frame(now, &[]);
+        out.lines.extend(room.lines);
+        out.room_say = room.say;
+        if let Some(d) = &mut self.delve {
+            out.lines.extend(d.frame(feet));
+        }
         if let Some(a) = &mut self.abyss {
             let (lines, ask) = a.frame(now, feet, yaw, eye);
             out.lines.extend(lines);
             out.ask = ask;
         }
+        self.led.step(feet, served);
         out
     }
 
@@ -155,7 +213,7 @@ mod tests {
     #[test]
     fn the_hosts_step_in_order_and_light_beside_the_torch() {
         let mut h = DungeonHosts::default();
-        assert_eq!(h.step(0.0, Some([0.0; 3]), 0.0, None), DungeonOut::default(), "no dungeon, no hosts");
+        assert_eq!(h.step(0.0, Some([0.0; 3]), 0.0, None, false), DungeonOut::default(), "no dungeon, no hosts");
         let light = dfo_render::PointLight { pos: [0.0; 3], range: 1.0, color: [1.0; 3] };
         let mut l = Lighting { points: vec![light; MAX_POINT_LIGHTS], ..Default::default() };
         h.light(&mut l, true, [0.0; 3], 0.0);
