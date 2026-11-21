@@ -754,6 +754,7 @@ impl Client {
         {
             let busy = self.source.view().place.is_some() && self.loaded.is_none();
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }
@@ -1432,7 +1433,10 @@ impl Client {
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
-        let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
+        // pkg-screens: a mounted modal takes the key first.
+        let taken = (down && self.mounted.key(&format!("{code:?}")))
+            || self.panel_key(code, down, repeat)
+            || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
             let b = crate::input::Button::Key(code);
