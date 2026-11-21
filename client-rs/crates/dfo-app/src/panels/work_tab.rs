@@ -145,10 +145,10 @@ impl Work {
             return;
         };
         let held = |m: &str| fd.held.iter().find(|(k, _)| k == m).map_or(0, |(_, n)| *n);
-        // shortcut: countName and the recipe's name are the catalogue's (marketCatalogue, RECIPES); here the raw keys.
-        let count = |m: &str, _n: f64| m.to_string();
+        // countName and the recipe's name: the catalogue's (profItems.js materialCountLabel, recipeLaw.js RECIPES)
+        let count = |m: &str, n: f64| super::trade_rules::names::material_count_name(m, n);
         let region = |r: f64| fd.region_names.get(r as usize).cloned().unwrap_or_else(|| "a region".into());
-        let recipe = |r: &str| r.to_string();
+        let recipe = |r: &str| super::trade_rules::names::recipe_name(r);
         // shortcut: the save's pieces that answer a commission are not on the client: the fill picker shows none.
         let pieces = |_c: &Value| 0;
         let side = WorkSide {

@@ -7,5 +7,6 @@ pub mod eg;
 pub mod eg_hud;
 pub mod eg_spire;
 pub mod market;
+pub mod names;
 pub mod vendor;
 pub mod work;
