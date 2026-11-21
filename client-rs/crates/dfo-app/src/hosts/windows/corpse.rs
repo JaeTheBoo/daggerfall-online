@@ -28,6 +28,8 @@ pub enum BodyRef {
     Held(u64),
     /// A peer's foe's body, by its owner and number (bodyLootHost.js's readers).
     Peer { from: String, seq: i64 },
+    /// A dungeon layout foe's body (`corpse:N`), whose claims are the room's (hosts::dungeon::room_loot `door`).
+    Layout(String),
 }
 
 impl BodyRef {
@@ -35,6 +37,9 @@ impl BodyRef {
     pub fn parse(k: &str) -> Option<BodyRef> {
         if let Some(n) = k.strip_prefix("foeCorpse:") {
             return n.parse().ok().map(BodyRef::Held);
+        }
+        if k.strip_prefix("corpse:").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
+            return Some(BodyRef::Layout(k.to_owned()));
         }
         let rest = k.strip_prefix("peerCorpse:")?;
         let (from, seq) = rest.rsplit_once(':')?;
@@ -58,6 +63,8 @@ pub enum CorpseAsk {
 pub struct CorpseWindow {
     /// The body the window is over.
     pub open: Option<BodyRef>,
+    /// The row the plaque lights, which an Activate takes.
+    pub lit: usize,
     asks: Vec<CorpseAsk>,
 }
 
@@ -65,12 +72,26 @@ impl CorpseWindow {
     /// One frame's intents: an Activate opens the nearest body of `targets` (hosts::combat::foes `loot_targets`,
     /// nearest first) while no window is open; the window's presses (`corpse` `open <key>`, `take <row> <n>`,
     /// `close`) open, take from and close it.
+    ///
+    /// While a held body's window is open, an Activate takes its lit row whole (`lit`, the first while none is
+    /// picked), and the window closes when the body leaves reach (no longer among `targets`).
     pub fn hear(&mut self, intents: &[Intent], targets: &[String]) {
+        if let Some(b @ BodyRef::Held(_)) = self.open.clone() {
+            if !targets.iter().any(|t| BodyRef::parse(t).as_ref() == Some(&b)) {
+                self.open = None;
+                self.asks.push(CorpseAsk::Close(b));
+            }
+        }
         for i in intents {
             match i {
                 Intent::Activate if self.open.is_none() => {
                     if let Some(b) = targets.iter().find_map(|t| BodyRef::parse(t)) {
                         self.show(b);
+                    }
+                }
+                Intent::Activate => {
+                    if let Some(body @ BodyRef::Held(_)) = self.open.clone() {
+                        self.asks.push(CorpseAsk::Take { body, row: self.lit, n: f64::INFINITY });
                     }
                 }
                 Intent::Ui(a) if a.screen == SCREEN => self.press(a),
@@ -85,6 +106,7 @@ impl CorpseWindow {
         }
         self.asks.push(CorpseAsk::Open(b.clone()));
         self.open = Some(b);
+        self.lit = 0;
     }
 
     /// A window's press.
@@ -101,6 +123,11 @@ impl CorpseWindow {
                 let n = a.args.get(1).and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.0);
                 if let Some(row) = row.filter(|_| n > 0.0 && n.is_finite()) {
                     self.asks.push(CorpseAsk::Take { body, row, n: n.trunc().max(1.0) });
+                }
+            }
+            "lit" => {
+                if let Some(r) = a.args.first().and_then(|r| r.parse().ok()) {
+                    self.lit = r;
                 }
             }
             "close" => {
@@ -424,11 +451,28 @@ mod tests {
         w.hear(&[ui("take", &["0", "1"])], &[]);
         assert!(w.drain().is_empty(), "no window, no take");
         w.hear(&[Intent::Activate, ui("take", &["1", "3"]), ui("close", &[])], &["foeCorpse:9".into()]);
+        let t = ["foeCorpse:9".to_string()];
+        let b9 = BodyRef::Held(9);
+        let first = w.drain();
+        w.hear(&[Intent::Activate], &t);
+        w.hear(&[Intent::Activate], &t);
+        assert_eq!(
+            w.drain()[1],
+            CorpseAsk::Take { body: b9.clone(), row: 0, n: f64::INFINITY },
+            "a second Activate takes"
+        );
+        w.hear(&[], &[]);
+        assert_eq!(w.drain(), vec![CorpseAsk::Close(b9)], "out of reach, the window shuts");
+        let mut w2 = CorpseWindow { asks: first, ..Default::default() };
         let b = BodyRef::Held(9);
         assert_eq!(
-            w.drain(),
+            w2.drain(),
             vec![CorpseAsk::Open(b.clone()), CorpseAsk::Take { body: b.clone(), row: 1, n: 3.0 }, CorpseAsk::Close(b)]
         );
+        w.hear(&[ui("open", &["corpse:3"])], &[]);
+        assert_eq!(w.drain(), vec![CorpseAsk::Open(BodyRef::Layout("corpse:3".into()))]);
+        w.hear(&[ui("close", &[])], &[]);
+        w.drain();
         w.hear(&[ui("open", &["peerCorpse:p:1:7"])], &[]);
         assert_eq!(w.drain(), vec![CorpseAsk::Open(BodyRef::Peer { from: "p:1".into(), seq: 7 })]);
     }

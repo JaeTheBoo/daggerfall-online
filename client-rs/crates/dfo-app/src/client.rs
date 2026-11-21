@@ -938,7 +938,19 @@ impl Client {
             let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
             let bodies = &self.gs.bodies;
             let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
-            let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
+            // a peer's foe's body is read through its owner (bodyLootHost.js); a held foe's is the server's
+            let pool = &self.combat.gs.game.pool;
+            let targets: Vec<String> = pool
+                .loot_targets(feet, &shut)
+                .into_iter()
+                .map(|t| {
+                    let k = t.strip_prefix("foeCorpse:").and_then(|k| k.parse().ok());
+                    match k.and_then(|k| pool.get(k)) {
+                        Some(f) if f.owner != dfo_wire::gs::GS_FOE_OWNER => format!("peerCorpse:{}:{}", f.owner, f.id),
+                        _ => t,
+                    }
+                })
+                .collect();
             let pool = &self.combat.gs.game.pool;
             let fates: Vec<(u64, bool, u16, u8)> =
                 pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
@@ -999,6 +1011,13 @@ impl Client {
                 .collect();
             if !moved.is_empty() {
                 o.world.heard_take(&dfo_loot::rarity::Ladder::new(crate::itemart::rules()), &moved);
+            }
+            // pkg-dungeon: a foe's blow the server rolled lands on this player's health (gsFoesHost.js servedRoll:
+            // foeDamageScaled, then the dungeon's servedFoeBlow), so the reported count falls with the server's
+            if harm > 0.0 && !died {
+                let v = crate::hosts::gs::harmed(self.combat.gs.vitals(), harm);
+                self.combat.gs.set_vitals(v);
+                o.world.heard_vitals(&v);
             }
             if died {
                 let v = dfo_net::gs_hosts::vitals::Vitals { health: 0.0, ..self.combat.gs.vitals() };
@@ -1437,16 +1456,28 @@ impl Client {
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
         }
-        // pkg-dungeon: the corpse window's plaque over the open body's composed list (classicLootPanel.js)
-        if let (Some(crate::hosts::windows::corpse::BodyRef::Held(k)), Some(art)) =
-            (self.windows.corpse.window.open.as_ref(), self.screens.art.as_mut())
-        {
-            if let Some(b) = self.gs.bodies.of(*k).filter(|b| b.filled) {
-                let f = crate::hosts::windows::corpse::plaque_of("Corpse", &b.list, &|_| false);
+        // pkg-dungeon: the corpse window's plaque over the open body's composed list (classicLootPanel.js): a held
+        // body's from the server's list, a peer's from the records its reader holds (bodyLootHost.js stateOf)
+        if let Some(art) = self.screens.art.as_mut() {
+            use crate::hosts::windows::corpse::{plaque_of, BodyRef};
+            let w = &self.windows.corpse.window;
+            let shown = match w.open.as_ref() {
+                Some(BodyRef::Held(k)) => {
+                    self.gs.bodies.of(*k).filter(|b| b.filled).map(|b| plaque_of("Corpse", &b.list, &|_| false))
+                }
+                Some(BodyRef::Peer { from, seq }) => self.dungeon.bodies.state(from, *seq).map(|st| {
+                    let title = if st == dfo_loot::body_loot::BodyState::Born { "Corpse" } else { "Corpse (reading)" };
+                    plaque_of(title, &self.dungeon.bodies.rows(from, *seq), &|_| false)
+                }),
+                // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
+                Some(BodyRef::Layout(_)) | None => None,
+            };
+            if let Some(f) = shown {
                 let mut q = dfo_ui::Quads::new();
                 let m = dfo_ui::native::native_metrics(f64::from(width), f64::from(height));
                 let reticle = Some(dfo_ui::native::NATIVE_H / 2.0);
-                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, None, None, reticle, None);
+                let lit = Some(w.lit);
+                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, lit, None, reticle, None);
                 art.ui.draw(gpu, target, width, height, &q, None);
             }
         }

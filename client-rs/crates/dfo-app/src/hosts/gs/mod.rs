@@ -76,6 +76,15 @@ pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
         .replace("{skill}", skill)
 }
 
+/// The pools after the server's `harm` rows took `harm` off this player's health (gsFoesHost.js servedRoll's
+/// damage through the dungeon's own door, which floors the health at none).
+// shortcut: foeDamageScaled's scale is 1 (the held foes' damageScale is not carried on the harm row); carry it when
+// the led foe record does.
+pub fn harmed(v: dfo_net::gs_hosts::vitals::Vitals, harm: f64) -> dfo_net::gs_hosts::vitals::Vitals {
+    let dmg = dfo_combat::damage::stock::foe_damage_scaled(false, None, harm);
+    dfo_net::gs_hosts::vitals::Vitals { health: (v.health - dmg).max(0.0), ..v }
+}
+
 /// The game server's display hosts of one page.
 pub struct GsDisplay {
     pub blows: blow::Blows,
@@ -155,8 +164,11 @@ impl GsDisplay {
                     self.bodies.take(k, row, n, now, lane.as_deref(), &mut out)
                 }
                 CorpseAsk::Open(BodyRef::Peer { from, seq }) => dungeon.bodies.peek_now(&from, seq),
-                // shortcut: a peer's body's takes wait on the owner's half (exteriorFoes.js); upgrade with it
-                _ => {}
+                // a layout body's presses are the room's (room_loot `door`, read off the same presses); a peer's
+                // body's takes wait on its owner (exteriorFoes.js)
+                CorpseAsk::Open(BodyRef::Layout(_))
+                | CorpseAsk::Close(BodyRef::Layout(_) | BodyRef::Peer { .. })
+                | CorpseAsk::Take { body: BodyRef::Layout(_) | BodyRef::Peer { .. }, .. } => {}
             }
         }
         self.bodies.pump(now, lane.as_deref(), &mut out);
@@ -336,6 +348,21 @@ impl GsDisplay {
 #[cfg(test)]
 mod dress_tests {
     use super::*;
+
+    #[test]
+    fn a_harm_row_lowers_the_health_to_none_at_most() {
+        let v = dfo_net::gs_hosts::vitals::Vitals {
+            health: 50.0,
+            max_health: 50.0,
+            magicka: 0.0,
+            max_magicka: 0.0,
+            fatigue: 0.0,
+            max_fatigue: 0.0,
+        };
+        assert_eq!(harmed(v, 6.0).health, 44.0);
+        assert_eq!(harmed(v, 80.0).health, 0.0);
+        assert_eq!(harmed(v, 6.0).max_health, 50.0);
+    }
 
     #[test]
     fn a_peer_with_a_kit_wears_the_servers_rows() {

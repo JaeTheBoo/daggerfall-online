@@ -108,8 +108,6 @@ impl BodyLoot {
     }
 
     /// `stateOf`: what the reader makes of a body, None for a body never heard of.
-    // shortcut: read by the body's plaque once the corpse window draws (hosts/windows/corpse.rs).
-    #[allow(dead_code)]
     pub fn state(&self, from: &str, seq: i64) -> Option<BodyState> {
         self.readers.get(&(from.to_owned(), seq)).map(|r| body_state_of(Some(&r.digest), &r.items))
     }
@@ -135,6 +133,21 @@ impl BodyLoot {
             }
         }
         out
+    }
+
+    /// The pieces the reader holds of a peer's body, in place order, for its plaque: each place not gone whose record
+    /// reads as a piece (a hidden or unreadable one is not shown).
+    pub fn rows(&self, from: &str, seq: i64) -> Vec<Value> {
+        let Some(r) = self.readers.get(&(from.to_owned(), seq)) else { return Vec::new() };
+        r.items
+            .iter()
+            .enumerate()
+            .filter(|(p, _)| !dfo_loot::body_loot::place_gone(&r.digest, *p))
+            .filter_map(|(_, rec)| match rec {
+                Some(Record::Piece(it)) => Some(Value::Object(it.0.clone())),
+                _ => None,
+            })
+            .collect()
     }
 
     /// The body's window opened: an unborn body is peeked on the next update, past its retry.
@@ -277,5 +290,6 @@ mod tests {
         assert_eq!(b.update(0.0, Some([0.0; 3]), &at).len(), 1);
         assert!(b.answer_frame("peer", &frame));
         assert_ne!(b.state("peer", 7), Some(BodyState::Unborn));
+        assert!(b.rows("peer", 7).is_empty(), "an unreadable record is not shown");
     }
 }

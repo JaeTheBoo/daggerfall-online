@@ -32,9 +32,8 @@ const GS_REACH = 'all';
 // LOCAL_PLAY_START=dungeon (local test servers only): the save stands in Privateer's Hold, the start dungeon, so the
 // run can fight a foe the game server holds and claim its body's loot. Unset, the save is the town's, as before.
 const START = process.env.LOCAL_PLAY_START === 'dungeon' ? 'dungeon' : 'town';
-// the dungeon run's seat is counted and logged, never cut to death (seatVitals.js GS_VITALS=measure), so the fight
-// lasts until the claim; the town run keeps the server's default
-const SURVIVE = START === 'dungeon' ? { GS_VITALS: 'measure' } : {};
+// LOCAL_PLAY_VITALS=measure: the seat's count is logged, never cut to death (seatVitals.js); unset, the server's default
+const SURVIVE = process.env.LOCAL_PLAY_VITALS === 'measure' ? { GS_VITALS: 'measure' } : {};
 const HOLD = { pixel: { x: 109, y: 158 }, mapId: 187853213 };
 
 const out = process.argv[2];
