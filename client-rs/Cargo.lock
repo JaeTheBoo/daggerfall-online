@@ -581,6 +581,7 @@ dependencies = [
  "dfo-render",
  "dfo-rulesc",
  "dfo-rulesd",
+ "dfo-rulese",
  "dfo-rulesf",
  "dfo-rulesg",
  "dfo-rulesh",

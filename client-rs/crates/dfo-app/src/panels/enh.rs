@@ -708,6 +708,12 @@ impl EnhPanel {
                     (S::Section(i), Some(Over::Shop(x))) => (x.section, x.scroll) = (i, 0.0),
                     (S::Slide(i), Some(Over::Shop(x))) => x.slide = i,
                     (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
+                    (S::Folio(f), Some(Over::Shop(x))) => {
+                        let read = c.feed.account_read.as_ref();
+                        if let Some(a) = super::enh_shop::folio_press(x, read, wall_ms(), f) {
+                            return Out::Send(Intent::Ui(a));
+                        }
+                    }
                     (r, _) => return Out::Send(self.ask(&r)),
                 }
                 Out::None

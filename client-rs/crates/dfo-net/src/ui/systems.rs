@@ -38,6 +38,11 @@ const SPEC_ACT: &str = "realmActs.js doAct: a realm act through the home, or the
 pub fn route(screen: &str, verb: &str, a: &Args, books: &SystemsBooks) -> Option<UiRoute> {
     use UiRoute::{Local, Window};
     let r = match (screen, verb) {
+        // the shop's Folios (enhancedPass.js): flow.passBuy(season, grant), flow.passUnlock(season), wearPress
+        ("folios", "buy") => account(ar::pass_buy(&s(a.at(0).unwrap_or_default()), &s(a.at(1).unwrap_or_default()))),
+        ("folios", "unlock") => account(ar::pass_unlock(&s(a.at(0).unwrap_or_default()))),
+        ("folios", "wear") => wear(a, books),
+        ("folios", _) => UiRoute::Refused,
         ("professions", "None" | "Close" | "EditSearch" | "Toggle") => Window,
         ("professions", "SetGentle") => Local("the gentleActs setting (profPages.js)"),
         ("professions", "Choose") => Local("profBook.js choose: /v1/prof/spec under the book's own request id"),
@@ -117,4 +122,23 @@ fn wear(a: &Args, b: &SystemsBooks) -> UiRoute {
         }
         _ => return UiRoute::Refused,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_folios_spends_are_the_pass_calls() {
+        let b = SystemsBooks::default();
+        let args = |l: &[&str]| l.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let buy = args(&["s1", "glyph:cog"]);
+        let Some(UiRoute::Account(a)) = route("folios", "buy", &Args::new(&buy), &b) else { panic!("a buy") };
+        assert_eq!((a.method, a.path.as_str()), ("POST", "/v1/pass/buy"));
+        let un = args(&["s1"]);
+        let Some(UiRoute::Account(a)) = route("folios", "unlock", &Args::new(&un), &b) else { panic!("an unlock") };
+        assert_eq!(a.path, "/v1/pass/unlock");
+        let wear = args(&["kind=Title", "key=tremorborn"]);
+        assert!(matches!(route("folios", "wear", &Args::new(&wear), &b), Some(UiRoute::Account(_))));
+    }
 }
