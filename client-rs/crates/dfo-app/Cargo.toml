@@ -46,6 +46,9 @@ dfo-travel = { path = "../dfo-travel" }
 dfo-realm = { path = "../dfo-realm" }
 # eliteGlow: an elite foe's pulse
 dfo-events = { path = "../dfo-events" }
+# The dungeon hosts' collider and the Abyss end's laws.
+dfo-motor = { path = "../dfo-motor" }
+dfo-worldrules = { path = "../dfo-worldrules" }
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }

@@ -107,6 +107,8 @@ pub struct Client {
     roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
     /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
     fx_batches: Vec<(usize, u64)>,
+    /// The dungeon's scene hosts (world/dungeon): the Abyss end.
+    pub dungeon: world::dungeon::DungeonHosts,
 }
 
 impl Client {
@@ -169,6 +171,7 @@ impl Client {
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
             roads,
             fx_batches: Vec::new(),
+            dungeon: Default::default(),
         }
     }
 
@@ -209,6 +212,7 @@ impl Client {
         self.scene = std::mem::take(&mut loaded.scene);
         self.panels.feed.automap = (loaded.kind == Kind::Dungeon).then(|| crate::panels::automap::feed_of(&self.scene));
         self.renderer.load_scene(gpu, &self.scene)?;
+        self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
         // load_scene keeps the last place's water: the new place's goes up in its stead.
         self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
         self.renderer.set_fx(gpu, &FxFrame::default());
@@ -399,6 +403,12 @@ impl Client {
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
         let weather = self.source.view().weather.clone();
         self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
+        let eye = self.cam.eye.map(f64::from);
+        let feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
+        let deep = self.dungeon.step(self.clock_ms, Some(feet), self.cam.yaw as f64, Some(eye));
+        if let Some(h) = &mut self.hud {
+            deep.lines.iter().for_each(|l| h.text.say(l));
+        }
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -524,11 +534,16 @@ impl Client {
         let land =
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
         self.world.sea = self.sea;
-        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        let mut lighting = self.lighting.clone();
+        self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye, self.clock_ms);
+        self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {
             eprintln!("boats: {e}");
+        }
+        if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer, self.clock_ms) {
+            eprintln!("dungeon hosts: {e}");
         }
         for &(i, id) in &self.fx_batches {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());

@@ -206,7 +206,7 @@ pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String
 /// The Bay's own location for a place of the world: the MAPS.BSA row on its pixel (a dungeon's own kind first, else
 /// the last, as the game's location index keeps the last row it sets on a pixel). None past the Bay or on a pixel with
 /// no row.
-fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
+pub(crate) fn bay_row(arena2: &Path, place: &Place) -> Result<Option<Location>, String> {
     let (Place::Exterior { region, location, .. } | Place::Dungeon { region, location, .. }) = place else {
         return Ok(None);
     };

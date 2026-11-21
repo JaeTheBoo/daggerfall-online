@@ -28,7 +28,7 @@ use crate::places::{Kind, Loaded};
 use crate::world::TextureData;
 
 /// The names `--scene` takes.
-pub const NAMES: [&str; 5] = ["town", "dungeon", "sea", "elite", "wilds"];
+pub const NAMES: [&str; 6] = ["town", "dungeon", "abyss", "sea", "elite", "wilds"];
 
 /// A world pixel of open water in the Iliac Bay, and one of wild land past the towns.
 // BAY-OWN: both pixels are the Bay's own sample spots for the offline viewer, not a bound on the world.
@@ -56,7 +56,8 @@ pub fn place(name: &str) -> Option<(Option<Place>, bool)> {
                 false,
             )
         }
-        "dungeon" => {
+        // the Abyss Dungeon's sample stands its end in the same dungeon (world/dungeon's sample word)
+        "dungeon" | "abyss" => {
             let (region, location) = named("Daggerfall", "Privateer's Hold");
             let span = dfo_intent::WORLD_PIXEL_SPAN;
             (Some(Place::Dungeon { px: span, py: span, kind: 0, region, location }), false)
