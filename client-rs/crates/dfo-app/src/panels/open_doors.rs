@@ -19,8 +19,8 @@ use std::path::PathBuf;
 use dfo_arena::pvp::kit::KitSlot;
 use dfo_arena::pvp::set::{make_kit, pvp_store_of, unmake_kit};
 use dfo_intent::{Intent, Player, ShopAsk, ShopKind, UiAsk};
-use dfo_ui_enhanced::menu::enhanced_menu::PauseTab;
 use dfo_ui_desk::pvpmenu::PvpMenuView;
+use dfo_ui_enhanced::menu::enhanced_menu::PauseTab;
 use serde_json::{json, Value};
 
 use super::{ask_named, Feed, PanelId};
@@ -245,13 +245,21 @@ mod tests {
     fn the_presses_open_their_windows() {
         let mut d = Doors::default();
         let mut f = Feed::default();
-        let (o, _) = d.step(&[Intent::Shop(ShopAsk::Wardrobe), ui("bankledger", "Button", &["BuyShip"])], &mut f, &Player::default());
+        let (o, _) = d.step(
+            &[Intent::Shop(ShopAsk::Wardrobe), ui("bankledger", "Button", &["BuyShip"])],
+            &mut f,
+            &Player::default(),
+        );
         assert_eq!(o, [PanelId::Wardrobe, PanelId::Bank]);
         let (o, _) = d.step(&[ui("spellbook", "Icon", &["3"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::IconPicker]);
         let (_, s) = d.step(&[ui("iconpicker", "Pick", &["12"])], &mut f, &Player::default());
         assert_eq!(s, [ui("spellbook", "SetIcon", &["3", "12"])]);
-        let (o, _) = d.step(&[ui("pause", "PauseTab", &["holdings"]), ui("growth", "OpenFirmament", &[])], &mut f, &Player::default());
+        let (o, _) = d.step(
+            &[ui("pause", "PauseTab", &["holdings"]), ui("growth", "OpenFirmament", &[])],
+            &mut f,
+            &Player::default(),
+        );
         assert_eq!(o, [PanelId::Stable, PanelId::Revenants, PanelId::Collections, PanelId::Firmament]);
         let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wait]);

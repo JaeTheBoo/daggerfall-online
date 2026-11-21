@@ -173,7 +173,7 @@ struct Held {
     plain: NoWorld,
     /// The dungeon's automap sheet, framed once from the feed's rows.
     amap: Option<AutomapSheet>,
-    town_in: super::townsheet_open::SheetInput, // pkg-panels-open
+    town_in: super::townsheet_open::SheetInput,              // pkg-panels-open
     ic: Option<dfo_ui_world::town::imperial::ImperialSheet>, // pkg-panels-open
 }
 

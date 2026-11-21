@@ -20,6 +20,7 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
+pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_open;
 pub mod open_doors; // pkg-panels-open
@@ -32,7 +33,6 @@ pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
 pub mod systems;
 pub mod townsheet_open; // pkg-panels-open
-pub mod imperial_open; // pkg-panels-open
 pub mod uicards;
 pub mod widgets_open; // pkg-panels-open
 pub mod worldui;

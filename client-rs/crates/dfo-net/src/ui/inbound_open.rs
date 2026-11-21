@@ -140,7 +140,9 @@ impl OpenBook {
             // shortcut: Unported until a home session exists in dfo-net, then send `spell_make_act` down it.
             ("spellmaker", "spellMake") => {
                 return Some(match spell_make_act(&ask.args) {
-                    Some(_) => UiRoute::Unported("realmHome.js act: the home's `do` frame (spellMake); no home link yet"),
+                    Some(_) => {
+                        UiRoute::Unported("realmHome.js act: the home's `do` frame (spellMake); no home link yet")
+                    }
                     None => UiRoute::Refused,
                 });
             }

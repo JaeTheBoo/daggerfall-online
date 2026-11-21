@@ -93,7 +93,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
         let newest = ats.filter_map(|x| x["at"].as_f64()).fold(0.0, f64::max);
         world.open.seen_at.insert(map, newest);
     }
-        // the boards' times are the service's wall clock, seconds
+    // the boards' times are the service's wall clock, seconds
     let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
     feed.notice = Some(Box::new(NetNotice {
         town: location.clone(),
