@@ -16,7 +16,6 @@ pub const UNNAMED_PIECE: &str = "a crafted piece";
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)"),
-    ("marketPieces", "src/systems/trade/tradeModes.js:tradeRefusal (a piece no trade takes: the feed's row)"),
     ("marketPieces", "src/systems/market/marketHubs.js:createMarketHubs (the hubs a board reaches)"),
 ];
 
@@ -76,7 +75,11 @@ impl MarketPieces {
             for (index, it) in list.iter().enumerate() {
                 let Some(pv) = it.str("provenance").filter(|p| !p.is_empty()) else { continue };
                 let locked = it.get("locked").is_some_and(|v| v.as_bool() == Some(true));
-                if (at == Where::Pack && locked) || kept(pv) {
+                // marketPiecesHost.js:marketPieces -> tradePack.js:tradeRefusal (dfo-economy's), the pack's side only
+                // shortcut: the realm's locked ledger keys are not fed here (none passed); the server refuses those.
+                let refused = at == Where::Pack
+                    && dfo_economy::trade_modes::trade_refusal(crate::itemart::rules(), Some(it), &[]).is_some();
+                if (at == Where::Pack && locked) || refused || kept(pv) {
                     continue;
                 }
                 let name = name(it).unwrap_or_else(|| UNNAMED_PIECE.into());
