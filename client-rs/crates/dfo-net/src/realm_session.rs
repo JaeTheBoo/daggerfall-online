@@ -1,0 +1,439 @@
+//! A realm character played through its home on the relay (src/systems/realmHome.js, wire in
+//! src/net/realm/charHome.js): the home's token, the socket's hello and the save its `ready` hands over
+//! (helloHome, openHomeBoot), and the realm acts' channel (createHomeSession askAct/askKept): a `do` frame, answered
+//! by the home's `did`, and `last` to ask after an act whose answer timed out. Sans-IO: the caller opens the socket at
+//! [`home_url`], sends the frames these answer, and hands back what the socket says.
+//!
+//! The checkpoints (`ck`/`ckd`) are realmSaves.js's, ported on their own (realm_saves.rs); an act here goes on the
+//! save the home holds.
+// shortcut: no sign-in line (mintHomeTokenInLine's `queue`), no rejoin after a dropped socket (comeBack), no device
+// copy (keepUnsent) and no re-ask of an act the home did not keep (askKept's ACT_RETRIES); upgrade once a home
+// session must outlive its socket.
+
+use serde_json::{json, Map, Value};
+
+use crate::js::stringify;
+
+/// `CHAR_HOME_PREFIX`: the relay's path to a character's home.
+pub const CHAR_HOME_PREFIX: &str = "/char/";
+/// `HOME_LAW_V`: the home's law the hello names.
+pub const HOME_LAW_V: i64 = 2;
+/// `HOME_STAMP_FIELD`.
+pub const HOME_STAMP_FIELD: &str = "realmCk";
+/// `HOME_ANSWER_MS`: the wait for a hello's answer.
+pub const HOME_ANSWER_MS: f64 = 15_000.0;
+/// `ACT_ANSWER_MS`: the wait for an act's `did` once its frame is on the way.
+pub const ACT_ANSWER_MS: f64 = 8_000.0;
+/// `ACT_RETRY_MS`: the first wait before `last` is asked again.
+pub const ACT_RETRY_MS: f64 = 1_000.0;
+/// `HOME_AGAIN_MAX_MS`: the longest wait between `last` asks.
+pub const HOME_AGAIN_MAX_MS: f64 = 15_000.0;
+/// `HOME_CLOSE`: refused, replaced, lost.
+pub const HOME_CLOSE_REFUSED: u16 = 4400;
+pub const HOME_CLOSE_REPLACED: u16 = 4409;
+pub const HOME_CLOSE_LOST: u16 = 4410;
+/// `REALM_TEXT_MAX_BYTES`'s bound on a save the reader puts back together (realmSaveCodec.js).
+pub const TEXT_MAX: usize = 8 * 1024 * 1024;
+
+/// The home's socket: `${relay}${CHAR_HOME_PREFIX}${id}` (openHomeBoot).
+pub fn home_url(relay: &str, id: &str) -> String {
+    format!("{relay}{CHAR_HOME_PREFIX}{id}")
+}
+
+/// `mintHomeToken`'s body for `/v1/auth/token`.
+pub fn home_token_body(id: &str) -> Value {
+    json!({ "character": id, "home": true })
+}
+
+/// `newMark`: 16 hex digits from eight bytes of `byte`.
+pub fn new_mark(mut byte: impl FnMut() -> u8) -> String {
+    (0..8).map(|_| format!("{:02x}", byte())).collect()
+}
+
+/// `homeWord(why)`: the home's word as the realm's door says it.
+pub fn home_word(why: Option<&str>) -> String {
+    let w = why.filter(|w| !w.is_empty()).unwrap_or("server");
+    match w {
+        "stale" | "replaced" | "elsewhere" => "lease",
+        "moved" => "seq",
+        "try-again" | "maintenance" | "overloaded" | "busy" | "no-storage" | "leaving" => "offline",
+        w => w,
+    }
+    .to_string()
+}
+
+/// helloHome's hello: `{ t: 'hello', tok, hv, ca? }`.
+pub fn hello_frame(tok: &str, ca: Option<i64>) -> String {
+    let mut f = json!({ "t": "hello", "tok": tok, "hv": HOME_LAW_V });
+    if let Some(ca) = ca {
+        f["ca"] = json!(ca);
+    }
+    stringify(&f)
+}
+
+/// `partsReader(max)`: a save's parts put back together. `take` answers the whole text with its last part.
+#[derive(Debug, Default)]
+pub struct PartsReader {
+    parts: Vec<String>,
+    size: usize,
+    count: i64,
+    /// After a None: "parts" or "too-large" for a refused stream, None while it waits.
+    pub why: Option<&'static str>,
+}
+
+impl PartsReader {
+    pub fn take(&mut self, f: &Value) -> Option<String> {
+        self.why = None;
+        let (i, of, d) = (f["i"].as_i64(), f["of"].as_i64(), f["d"].as_str());
+        let (Some(n), Some(all), Some(d)) = (i, of, d) else { return self.refuse("parts") };
+        if n == 0 {
+            self.parts.clear();
+            self.size = 0;
+            self.count = all;
+        }
+        if n != self.parts.len() as i64 || all < 1 || n >= all || all != self.count {
+            return self.refuse("parts");
+        }
+        // JS counts a string's UTF-16 units
+        self.size += d.encode_utf16().count();
+        if self.size > TEXT_MAX {
+            return self.refuse("too-large");
+        }
+        self.parts.push(d.to_string());
+        if (self.parts.len() as i64) < all {
+            return None;
+        }
+        self.size = 0;
+        Some(std::mem::take(&mut self.parts).concat())
+    }
+
+    fn refuse(&mut self, why: &'static str) -> Option<String> {
+        self.parts.clear();
+        self.size = 0;
+        self.why = Some(why);
+        None
+    }
+}
+
+/// What the home's `ready` handed over (helloHome's answer).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ready {
+    pub seq: i64,
+    /// The service's last move on the record, or None.
+    pub svc: Option<i64>,
+    pub summary: Value,
+    /// The save's text as the home holds it.
+    pub text: String,
+    /// The held waits (`w`).
+    pub w: Value,
+    /// The last change the save holds (`tn`).
+    pub tn: i64,
+    /// "on", "log" or "off".
+    pub claims: String,
+}
+
+/// `didAnswer(f)`, or an act the home never answered.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ActAnswer {
+    /// `{ ok: true, set, own?, v?, pc?, cr? }`: the server's fields, and the rest as the home told them.
+    Yes { set: Map<String, Value>, own: Option<Value>, v: Option<String>, pc: Option<Value>, cr: Option<Value> },
+    /// `{ ok: false, why }`: the judge's words or a code ("offline", "timeout", ...).
+    No { why: String },
+}
+
+/// What the session heard.
+#[derive(Debug, Clone, PartialEq)]
+pub enum HomeEvent {
+    /// The hello's answer: the save handed over.
+    Ready(Ready),
+    /// Act `n`'s answer. `late` when it came after its timeout (keepLate).
+    Did { n: i64, answer: ActAnswer, late: bool },
+    /// A change the home told (`own`, or carried on a `did`/`ckd`): the session applies it in order.
+    Change(Value),
+    /// The session ended for good, in the door's word.
+    Lost(String),
+}
+
+/// One act asked and not yet answered.
+#[derive(Debug, Clone)]
+struct Asked {
+    n: i64,
+    /// When its clock runs out (the page clock, ms).
+    until: f64,
+}
+
+/// The act that timed out, until the home says whether it kept it (keepLate).
+#[derive(Debug, Clone)]
+struct Unresolved {
+    n: i64,
+    next_ask: f64,
+    wait: f64,
+}
+
+/// THE SESSION OVER A CHARACTER'S HOME (createHomeSession), its act channel.
+#[derive(Debug)]
+pub struct HomeSession {
+    /// This page's mark (`newMark`), on each `do` and `last`.
+    pub mark: String,
+    reader: PartsReader,
+    /// Whether the home said `ready`: acts go only then.
+    pub ready: bool,
+    pub seq: i64,
+    act_n: i64,
+    /// The last change applied (`ca`).
+    pub ca: i64,
+    asked: Option<Asked>,
+    unresolved: Option<Unresolved>,
+    /// The word the session ended on, once it did.
+    pub lost: Option<String>,
+    hello_until: Option<f64>,
+}
+
+impl HomeSession {
+    pub fn new(mark: String) -> Self {
+        HomeSession {
+            mark,
+            reader: PartsReader::default(),
+            ready: false,
+            seq: 0,
+            act_n: 0,
+            ca: 0,
+            asked: None,
+            unresolved: None,
+            lost: None,
+            hello_until: None,
+        }
+    }
+
+    /// The hello once the socket opened (helloHome `onopen`); the home has HOME_ANSWER_MS to say `ready`.
+    pub fn hello(&mut self, tok: &str, now: f64) -> String {
+        self.hello_until = Some(now + HOME_ANSWER_MS);
+        hello_frame(tok, (self.ca > 0).then_some(self.ca))
+    }
+
+    /// Whether an act may be asked now: the home holds the character, and none waits (realmActs.js doAct's one at a
+    /// time, a timed-out one too).
+    pub fn can_act(&self) -> bool {
+        self.ready && self.lost.is_none() && self.asked.is_none() && self.unresolved.is_none()
+    }
+
+    /// askKept's frame for act `k` with arguments `a`: `{ t: 'do', n, k, a, m }`. None while another waits or no
+    /// home holds the character. `roomFor(k)` adds nothing for an act no mentor's level goes with.
+    // shortcut: PUPIL_ACTS' room (`wr`, `ly`) is not added; upgrade with the practice door's acts.
+    pub fn act(&mut self, k: &str, a: Value, now: f64) -> Option<(i64, String)> {
+        if !self.can_act() {
+            return None;
+        }
+        self.act_n += 1;
+        let n = self.act_n;
+        self.asked = Some(Asked { n, until: now + ACT_ANSWER_MS });
+        Some((n, stringify(&json!({ "t": "do", "n": n, "k": k, "a": a, "m": self.mark }))))
+    }
+
+    /// `askLast`'s frame: `{ t: 'last', m, n }`.
+    fn last_frame(&self, n: i64) -> String {
+        stringify(&json!({ "t": "last", "m": self.mark, "n": n }))
+    }
+
+    /// A text frame from the home (`onFrame`): the events it makes, and frames to send back.
+    pub fn heard(&mut self, text: &str) -> (Vec<HomeEvent>, Vec<String>) {
+        let mut ev = Vec::new();
+        let out = Vec::new();
+        let Ok(f) = serde_json::from_str::<Value>(text) else { return (ev, out) };
+        let Some(t) = f["t"].as_str() else { return (ev, out) };
+        if !self.ready {
+            if t == "no" && f["n"].is_null() || t == "lost" {
+                self.lose(home_word(f["why"].as_str()), &mut ev);
+            }
+            if t != "ready" {
+                return (ev, out);
+            }
+            let Some(text) = self.reader.take(&f) else { return (ev, out) };
+            self.ready = true;
+            self.hello_until = None;
+            self.seq = f["seq"].as_i64().unwrap_or(0);
+            let tn = f["tn"].as_i64().filter(|n| *n > 0).unwrap_or(0);
+            self.ca = self.ca.max(tn);
+            let claims = match f["claims"].as_str() {
+                Some(c @ ("on" | "log")) => c,
+                _ => "off",
+            };
+            ev.push(HomeEvent::Ready(Ready {
+                seq: self.seq,
+                svc: f["svc"].as_i64(),
+                summary: f["summary"].clone(),
+                text,
+                w: f["w"].clone(),
+                tn,
+                claims: claims.into(),
+            }));
+            return (ev, out);
+        }
+        // a change the home told, alone or carried on an answer (takeChange: in order, the caller places it)
+        if t == "own" && f["n"].is_i64() {
+            self.change(&f, &mut ev);
+        }
+        if matches!(t, "ckd" | "did" | "gained") && f["own"].is_object() {
+            self.change(&f["own"], &mut ev);
+        }
+        match t {
+            "saved" => {
+                if let Some(s) = f["seq"].as_i64().filter(|s| *s > self.seq) {
+                    self.seq = s;
+                }
+            }
+            "lost" => self.lose(home_word(f["why"].as_str()), &mut ev),
+            // a `did` for this page: its mark, or none (the answer on the socket that asked)
+            "did" if f["m"].is_null() || f["m"].as_str() == Some(self.mark.as_str()) => {
+                let n = f["n"].as_i64().unwrap_or(-1);
+                if self.asked.as_ref().is_some_and(|a| a.n == n) {
+                    self.asked = None;
+                    ev.push(HomeEvent::Did { n, answer: did_answer(&f), late: false });
+                } else if self.unresolved.as_ref().is_some_and(|u| u.n == n) {
+                    self.unresolved = None;
+                    ev.push(HomeEvent::Did { n, answer: did_answer(&f), late: true });
+                }
+            }
+            _ => {}
+        }
+        (ev, out)
+    }
+
+    fn change(&mut self, ch: &Value, ev: &mut Vec<HomeEvent>) {
+        if let Some(n) = ch["n"].as_i64().filter(|n| *n > self.ca) {
+            self.ca = n;
+            if ch["all"] != json!(true) {
+                ev.push(HomeEvent::Change(ch.clone()));
+            }
+        }
+    }
+
+    fn lose(&mut self, why: String, ev: &mut Vec<HomeEvent>) {
+        if self.lost.is_some() {
+            return;
+        }
+        self.lost = Some(why.clone());
+        self.asked = None;
+        self.unresolved = None;
+        ev.push(HomeEvent::Lost(why));
+    }
+
+    /// The socket closed (attach's close): the code's word, and an act that waited answered `offline`.
+    pub fn closed(&mut self, code: u16, why: Option<&str>) -> Vec<HomeEvent> {
+        let mut ev = Vec::new();
+        if let Some(a) = self.asked.take() {
+            ev.push(HomeEvent::Did { n: a.n, answer: ActAnswer::No { why: "offline".into() }, late: false });
+        }
+        let word = match code {
+            HOME_CLOSE_LOST => home_word(Some(why.unwrap_or("stale"))),
+            HOME_CLOSE_REPLACED => "lease".into(),
+            HOME_CLOSE_REFUSED => home_word(Some(why.unwrap_or("token"))),
+            _ => "offline".into(),
+        };
+        self.lose(word, &mut ev);
+        ev
+    }
+
+    /// The clocks (`now` the page clock, ms): a hello unanswered, an act timed out (answered `timeout`, then `last`
+    /// asked on a backoff until its late `did`).
+    pub fn tick(&mut self, now: f64) -> (Vec<HomeEvent>, Vec<String>) {
+        let (mut ev, mut out) = (Vec::new(), Vec::new());
+        if self.hello_until.is_some_and(|u| now >= u) {
+            self.hello_until = None;
+            self.lose("offline".into(), &mut ev);
+        }
+        if let Some(a) = self.asked.as_ref().filter(|a| now >= a.until) {
+            let n = a.n;
+            self.asked = None;
+            ev.push(HomeEvent::Did { n, answer: ActAnswer::No { why: "timeout".into() }, late: false });
+            self.unresolved = Some(Unresolved { n, next_ask: now, wait: ACT_RETRY_MS });
+        }
+        if let Some(u) = self.unresolved.as_mut().filter(|u| now >= u.next_ask) {
+            let n = u.n;
+            u.next_ask = now + u.wait;
+            u.wait = (u.wait * 2.0).min(HOME_AGAIN_MAX_MS);
+            out.push(self.last_frame(n));
+        }
+        (ev, out)
+    }
+}
+
+/// `didAnswer(f)`.
+pub fn did_answer(f: &Value) -> ActAnswer {
+    if f["ok"] == json!(true) {
+        let obj = |v: &Value| v.is_object().then(|| v.clone());
+        ActAnswer::Yes {
+            set: f["set"].as_object().cloned().unwrap_or_default(),
+            own: obj(&f["own"]),
+            v: f["v"].as_str().map(str::to_string),
+            pc: obj(&f["pc"]),
+            cr: obj(&f["cr"]),
+        }
+    } else {
+        ActAnswer::No { why: f["why"].as_str().unwrap_or("refused").to_string() }
+    }
+}
+
+/// The level-up act's arguments as realmActs.js doAct sends them (`{ to, s }`, levelUpAct.js).
+pub fn level_up_args(to: i64, spread: &[i32; 8]) -> Value {
+    json!({ "to": to, "s": spread })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ready(s: &mut HomeSession) {
+        let r = json!({"t":"ready","seq":1,"svc":null,"summary":null,"tn":0,"i":0,"of":1,"d":"{\"level\":1}"});
+        let (ev, _) = s.heard(&r.to_string());
+        assert!(matches!(&ev[0], HomeEvent::Ready(r) if r.text == "{\"level\":1}"));
+    }
+
+    #[test]
+    fn the_frames_are_the_pages_bytes() {
+        assert_eq!(hello_frame("v1.x", None), r#"{"t":"hello","tok":"v1.x","hv":2}"#);
+        assert_eq!(hello_frame("v1.x", Some(3)), r#"{"t":"hello","tok":"v1.x","hv":2,"ca":3}"#);
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        assert!(s.act("levelUp", json!({}), 0.0).is_none());
+        ready(&mut s);
+        let (n, f) = s.act("levelUp", level_up_args(2, &[5, 0, 0, 0, 0, 0, 0, 0]), 0.0).unwrap();
+        assert_eq!(n, 1);
+        assert_eq!(f, r#"{"t":"do","n":1,"k":"levelUp","a":{"to":2,"s":[5,0,0,0,0,0,0,0]},"m":"0123456789abcdef"}"#);
+        assert!(s.act("levelUp", json!({}), 0.0).is_none(), "one act at a time");
+    }
+
+    #[test]
+    fn a_did_answers_its_act_and_a_timeout_asks_last() {
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        ready(&mut s);
+        s.act("levelUp", json!({}), 0.0);
+        let (ev, _) = s.heard(r#"{"t":"did","n":1,"m":"ffffffffffffffff","ok":true,"set":{}}"#);
+        assert!(ev.is_empty(), "another page's did");
+        let (ev, _) = s.heard(r#"{"t":"did","n":1,"m":"0123456789abcdef","ok":true,"set":{"level":2}}"#);
+        assert!(
+            matches!(&ev[0], HomeEvent::Did { n: 1, answer: ActAnswer::Yes { set, .. }, late: false } if set["level"] == 2)
+        );
+        s.act("levelUp", json!({}), 0.0);
+        let (ev, out) = s.tick(ACT_ANSWER_MS);
+        assert!(matches!(&ev[0], HomeEvent::Did { answer: ActAnswer::No { why }, .. } if why == "timeout"));
+        assert_eq!(out, vec![r#"{"t":"last","m":"0123456789abcdef","n":2}"#.to_string()]);
+        assert!(!s.can_act());
+        let (ev, _) = s.heard(r#"{"t":"did","n":2,"ok":false,"why":"No level is owed yet."}"#);
+        assert!(matches!(&ev[0], HomeEvent::Did { late: true, .. }));
+        assert!(s.can_act());
+    }
+
+    #[test]
+    fn parts_come_back_together_and_words_read_as_the_door_says() {
+        let mut r = PartsReader::default();
+        assert_eq!(r.take(&json!({"i":0,"of":2,"d":"ab"})), None);
+        assert_eq!(r.take(&json!({"i":1,"of":2,"d":"c"})), Some("abc".into()));
+        assert_eq!(r.take(&json!({"i":1,"of":2,"d":"c"})), None);
+        assert_eq!(r.why, Some("parts"));
+        assert_eq!(home_word(Some("replaced")), "lease");
+        assert_eq!(home_word(None), "server");
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        ready(&mut s);
+        assert_eq!(s.closed(HOME_CLOSE_LOST, None), vec![HomeEvent::Lost("lease".into())]);
+    }
+}
