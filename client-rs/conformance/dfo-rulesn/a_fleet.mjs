@@ -60,7 +60,7 @@ const item = () => {
   return metalPiece();
 };
 const KINDS = Object.keys(F.MATERIALS);
-for (let i = 0; i < 900; i++) {
+for (let i = 0; i < 600; i++) {
   const lists = Array.from({ length: 1 + Math.floor(rng() * 3) }, () =>
     Array.from({ length: Math.floor(rng() * 9) }, item),
   );

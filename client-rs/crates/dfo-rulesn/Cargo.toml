@@ -24,6 +24,8 @@ dfo-rulesj = { path = "../dfo-rulesj" }
 dfo-seats = { path = "../dfo-seats" }
 # portTownByData and PORT_SITE_ORDER (portPlaces.js)
 dfo-sysb = { path = "../dfo-sysb" }
+# the technique roster, refusal, cooldowns and blow (dfo-combat technique)
+dfo-combat = { path = "../dfo-combat" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

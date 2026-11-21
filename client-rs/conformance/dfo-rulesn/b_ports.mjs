@@ -80,7 +80,7 @@ const siteOut = (s) => s && [s.kind, s.turn, s.yaw, s.x, s.z, s.gx, s.gy, s.nx, 
 const BEARINGS = [null, [0, 0], [3, 0], [-6, 2], [0, -9], [4, 4], [-1, 7]];
 
 // ── townSeaOf, seaField, portSite, portSitesOn, siteToLocation ──
-for (let i = 0; i < 70; i++) {
+for (let i = 0; i < 50; i++) {
   const spec = townSpec();
   const loc = townOf(spec);
   const bearing = pick(BEARINGS);

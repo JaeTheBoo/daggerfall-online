@@ -6,3 +6,4 @@ pub mod fleet;
 pub mod poi_bakes;
 pub mod port_sites;
 pub mod raid_live;
+pub mod technique_run;

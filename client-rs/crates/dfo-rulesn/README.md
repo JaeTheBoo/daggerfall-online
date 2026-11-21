@@ -10,6 +10,7 @@ and lighthouse stand, the raid foes this session stood, and a POI material's bak
 | `fleet` | src/systems/fleet.js: upgradeCost, materialsFor (materialCount, takeMaterials, refitMetalOf, meltable, the take order), fleetShips, fleetShip, knowShip, forgetShip, fleetCrossed, restoreFleetSaveData's records | `a_fleet` |
 | `port_sites` | src/world/portSites.js: townSeaOf, seaBearing, openSeaOf, portTownOnSea, seaField, portSpans, backMiddle, frontMiddle, portSite, portSitesOn, boardPortAt, siteToLocation | `b_ports` |
 | `poi_bakes` | src/poi/poiRuntime.js: bakeAlbedo, bleedClearSteps (run whole), bakeEmission, emits | `d_poi` |
+| `technique_run` | src/combat/techniques.js stepTechnique's aim (`run_aim`: the window's hold, the keys' edges, the aim held and let go, a press) and stepAct's swing (`run_swing`, with execute's swing begun: `begin_swing`) | `e_technique` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -33,6 +34,9 @@ and lighthouse stand, the raid foes this session stood, and a POI material's bak
   (dfo-actors `poi::runtime`). poiPartModels (the GPU models) is DRAWING.
 - src/world/merchantYards/merchantYardSites.js yardMeasuresOf: PORTED ELSEWHERE, dfo-rulesj `town_yards_law::yard_measures`
   (the model boxes come in through its `MeasureHost` trait).
+- src/combat/techniques.js: DONE for the aim and the swing (`technique_run`). PORTED ELSEWHERE: the words, refusal,
+  cooldowns, chip (dfo-combat `technique::runner`), the aim and blow (`technique::aim`, `technique::blow`). The flight,
+  shot and rain acts, execute's price and launches, the marks and the claimed shot are NOT REACHED: not in this item.
 - src/systems/raidingParties.js: DONE for `_live` and staffPilotBoss (`raid_live`). PORTED ELSEWHERE: the mod's
   numbers, lines and the day's roll (dfo-events `raid::parties`). routRaid is reached only through a raid's end in
   the whole machine: the host sets `routed`. The rest of the file is NOT REACHED: not in this item.
