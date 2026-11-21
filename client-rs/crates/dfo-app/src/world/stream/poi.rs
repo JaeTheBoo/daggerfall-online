@@ -7,7 +7,8 @@
 //! POIs (the JS steps within one);
 //! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
 //! `poi_bakes`) with no emission map drawn (no emissive slot in the scene pass), no sampler and no blend sort; the part's
-//! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
+//! scale rides in its model matrix; no shadow. Its colliders ([`PoiStand::colliders`]) and lights
+//! ([`PoiStand::lights`]) are the client's to file and light. The bytes come in through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
@@ -33,6 +34,8 @@ struct Stood {
     doc: Value,
     draft: bool,
     meshes: Vec<MeshData>,
+    /// pkg-worldhosts: its lights in the scene (poiHost.js `lightsOf` over `placeMatrix`, the pixel's corner added).
+    lights: Vec<dfo_render::PointLight>,
     /// The height it was placed at (NaN: no ground under it yet).
     y: f64,
 }
@@ -120,7 +123,16 @@ impl PoiStand {
             match self.stand(&e, t, y) {
                 Ok(Some(meshes)) => {
                     self.failed.remove(&id);
-                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, y });
+                    let pl = dfo_actors::poi::runtime::place_matrix(&place, y);
+                    let lights = dfo_actors::poi::runtime::lights_of(&e.doc, &pl)
+                        .iter()
+                        .map(|l| dfo_render::PointLight {
+                            pos: [(l.at[0] + t[0]) as f32, (l.at[1] + t[1]) as f32, (l.at[2] + t[2]) as f32],
+                            range: l.range as f32,
+                            color: [0, 1, 2].map(|k| l.color.get(k).copied().unwrap_or(0.0) as f32),
+                        })
+                        .collect();
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, lights, y });
                     changed = true;
                 }
                 Ok(None) => {}
@@ -136,6 +148,17 @@ impl PoiStand {
     /// The POIs' meshes standing now.
     pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
         self.standing.values().flat_map(|s| &s.meshes)
+    }
+
+    /// pkg-worldhosts: every standing POI's lights (poiHost.js's rows in the scene's lights).
+    /// shortcut: a light's flicker is not stepped (its row stands steady).
+    pub fn lights(&self) -> impl Iterator<Item = &dfo_render::PointLight> {
+        self.standing.values().flat_map(|s| &s.lights)
+    }
+
+    /// pkg-worldhosts: each standing POI's parts for the motor's collider, by the POI's id (poiHost.js `fileColliders`).
+    pub fn colliders(&self) -> impl Iterator<Item = (&String, &[MeshData])> {
+        self.standing.iter().map(|(id, s)| (id, s.meshes.as_slice()))
     }
 
     /// The pictures made since the last call.

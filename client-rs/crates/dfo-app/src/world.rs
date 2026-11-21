@@ -51,6 +51,7 @@ pub mod seams;
 pub mod season_sites;
 pub mod sections;
 // shortcut: the living world host that lays sites and runs quests is not in dfo-app yet.
+pub mod poi_solids;
 #[allow(dead_code)]
 pub mod sites;
 pub mod stream;
