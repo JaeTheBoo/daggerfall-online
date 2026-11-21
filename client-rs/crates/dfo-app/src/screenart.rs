@@ -302,6 +302,8 @@ impl ScreenArt {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         w.map_places.tick_halls(now);
         // pkg-winrows-mapyards end
+        // pkg-winrows-ether2: the captain's charts the isles' places read (mapPlacesHost.js tvEtherKnown)
+        w.map_places.charted = crate::map_places::charted_keys();
         Ok(w)
     }
 
@@ -541,7 +543,17 @@ impl TravelMapState for TravelWorld {
     /// baked MapTable bit; with no set every place shows.
     // shortcut: the guild-hall ids (isHallMapId) are not told apart; they have no Bay map row today.
     fn place_at(&self, x: i32, y: i32) -> Option<travelmap::Place> {
-        let mut p = self.places.get(&(x, y)).cloned()?;
+        // pkg-winrows-ether2: past the Veil an isle's port or ruin is its own place, listed once known
+        let Some(mut p) = self.places.get(&(x, y)).cloned() else {
+            let s = self.map_places.summary_known(f64::from(x), f64::from(y), false, self.known.as_ref())?;
+            let isle = matches!(s.of, dfo_ruleso::map_places::SummaryOf::Ether);
+            return isle.then(|| travelmap::Place {
+                map_index: s.location_index as usize,
+                location_type: s.location_type.map_or(0, |t| t as u32),
+                discovered: true,
+                name: s.name,
+            });
+        };
         if let (Some(known), Some(&(key, baked))) = (&self.known, self.keys.get(&(x, y))) {
             p.discovered = baked || known.contains(&key);
         }

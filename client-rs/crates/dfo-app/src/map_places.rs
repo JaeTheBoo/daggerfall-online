@@ -10,6 +10,8 @@
 //! Past the Bay a capital's slices are its plan's (each named as its capital, a street known once found).
 //! Past the Veil an isle's port or ruin is its own place (etherPlaces.js etherPlaceIsle), known once charted or found.
 //! shortcut: an isle's place is answered as its clone (no index row is built for it).
+//! The charted isles are the save's captain ledger (`modData.Captain.ether.charted`), fed by the client
+//! ([`feed_charted`]) and copied in as the travel map opens.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -48,7 +50,6 @@ pub struct MapPlaces {
     blocks: std::sync::OnceLock<HashMap<(i64, i64), Vec<String>>>,
     // pkg-winrows-ether
     /// The captain's charted isles (`"cx,cy"` keys, captainLedger.js isCharted).
-    // shortcut: nothing fills it yet (the travel map reads no save); feed it from modData.Captain.ether.charted.
     pub charted: HashSet<String>,
 }
 
@@ -201,6 +202,24 @@ impl MapPlaces {
     }
 }
 
+// pkg-winrows-ether2
+static CHARTED: std::sync::Mutex<Option<HashSet<String>>> = std::sync::Mutex::new(None);
+
+/// mapPlacesHost.js `captainLedger.isCharted`'s store: the save's charted keys (`modData.Captain.ether.charted`), as the
+/// client last read them.
+pub fn feed_charted(save: Option<&serde_json::Value>) {
+    let keys = save.and_then(|s| s.pointer("/modData/Captain/ether/charted")).and_then(serde_json::Value::as_array);
+    let keys: HashSet<String> = keys.into_iter().flatten().filter_map(|v| v.as_str().map(String::from)).collect();
+    if let Ok(mut c) = CHARTED.lock() {
+        *c = Some(keys);
+    }
+}
+
+/// The charted keys last fed (empty before a save is read).
+pub fn charted_keys() -> HashSet<String> {
+    CHARTED.lock().ok().and_then(|c| c.clone()).unwrap_or_default()
+}
+
 // pkg-winrows-ether
 impl MapPlaces {
     /// mapPlacesHost.js tvPlaceSummary's ether arm: past the Veil (the sea standing, `etherSea`) the isle's own place
@@ -328,6 +347,25 @@ impl MapPlacesHost for MapPlaces {
     }
     fn discovered_key(&self, key: f64) -> bool {
         self.discovered.contains(&(key as u64))
+    }
+}
+
+#[cfg(test)]
+mod tests_ether2 {
+    use super::*;
+
+    #[test]
+    fn a_charted_isle_is_known_on_the_map() {
+        // mapPlacesHost.js tvEtherKnown: charted, or its map id discovered
+        let i = crate::online::ether::isle_by_key("800,249").expect("Veilhaven");
+        let mut m = MapPlaces::default();
+        let none = m.summary_known(i.px, i.py, false, Some(&HashSet::new()));
+        assert!(none.is_none(), "uncharted and undiscovered");
+        feed_charted(Some(&serde_json::json!({ "modData": { "Captain": { "ether": { "charted": ["800,249"] } } } })));
+        m.charted = charted_keys();
+        let s = m.summary_known(i.px, i.py, false, Some(&HashSet::new())).expect("charted");
+        assert_eq!(s.name, "Veilhaven");
+        assert!(m.summary_known(300.0, 300.0, false, Some(&HashSet::new())).is_none());
     }
 }
 
