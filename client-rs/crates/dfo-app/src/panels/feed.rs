@@ -205,6 +205,8 @@ pub struct Feed {
     pub profile_card: Option<(String, ProfileView)>,
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
+    /// arenaGate.js atGate: outdoors near the Arena's Herald.
+    pub at_arena_gate: bool,
     /// Each sworn revenant's sky by its id, and the id a companion's Stars chose (firmamentOver.js:revenantStarsOver).
     pub rvn_skies: Vec<(String, Box<dyn SkyState>)>,
     pub sky_pick: std::cell::RefCell<Option<String>>,

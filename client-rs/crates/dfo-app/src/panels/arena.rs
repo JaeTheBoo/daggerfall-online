@@ -54,7 +54,14 @@ pub fn page_of(p: &str) -> usize {
 /// health's share, the purse and the replays, away from the gate.
 // shortcut: the gate's own state (at the gate, a bout on the sand, the live hour) and the realm's online model
 // (arenaOnline.js) are not on this client: the window reads the save's offline board.
-pub fn door_of(save: &Value, game_minutes: f64, wall_now_s: f64, page: &str, online: Option<Value>) -> ArenaDoor {
+pub fn door_of(
+    save: &Value,
+    game_minutes: f64,
+    wall_now_s: f64,
+    page: &str,
+    online: Option<Value>,
+    gate: super::arena_gate::GateIn,
+) -> ArenaDoor {
     let ladder = arena_ladder_restore(save.get("arenaLadder").unwrap_or(&Value::Null));
     let league = roll_league(&arena_league_restore(save.get("arenaLeague").unwrap_or(&Value::Null)), game_minutes);
     let joined = league.team.is_some();
@@ -66,7 +73,7 @@ pub fn door_of(save: &Value, game_minutes: f64, wall_now_s: f64, page: &str, onl
         league,
         game_minutes,
         name: save.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
-        at_gate: false,
+        at_gate: gate.at_gate,
         on_sand: false,
         health_share,
         gold: n("goldPieces").unwrap_or(0.0),
@@ -77,9 +84,7 @@ pub fn door_of(save: &Value, game_minutes: f64, wall_now_s: f64, page: &str, onl
         wall_now_s,
         draw: &mut draw,
     });
-    // shortcut: away from the gate and with the account's climb unread (no accountArena.board answer is kept), so
-    // Wager, Watch and Fight are refused in the gate's words until the gate's own host stands on this client.
-    let gate = super::arena_gate::GateIn { at_gate: false, health_share, climb: None };
+    let gate = super::arena_gate::GateIn { health_share, ..gate };
     ArenaDoor { model: model_of(&board), page: page_of(page), joined, gate, answer: (0, false, String::new()) }
 }
 
@@ -417,7 +422,7 @@ mod tests {
     #[test]
     fn a_fresh_save_reads_into_every_page() {
         let save = json!({ "name": "Tester", "health": 50, "maxHealth": 100, "goldPieces": 40 });
-        let d = door_of(&save, 0.0, 0.0, "team", None);
+        let d = door_of(&save, 0.0, 0.0, "team", None, Default::default());
         assert_eq!(d.page, 2);
         assert!(!d.joined, "a fresh save wears no banner");
         let m = &d.model;

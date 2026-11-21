@@ -53,7 +53,13 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         world.arena.want(wall);
     }
     let online = Some(world.arena.model(false, wall, world.sky_clock().0 / 1000.0));
-    let mut door = super::arena::door_of(e, gm, world.sky_clock().0 / 1000.0, page, online);
+    // arenaOnline.js climb(): the account's, once its board is in, and whether a ladder bout is left
+    let climb = world.arena.board.as_ref().map(|b| {
+        use dfo_arena::arena::ladder::{arena_ladder_restore, next_ladder_bout};
+        next_ladder_bout(&arena_ladder_restore(b.pointer("/me/ladder").unwrap_or(&Value::Null))).is_some()
+    });
+    let gate = super::arena_gate::GateIn { at_gate: feed.at_arena_gate, health_share: 0.0, climb };
+    let mut door = super::arena::door_of(e, gm, world.sky_clock().0 / 1000.0, page, online, gate);
     door.answer = world.arena.answer().clone();
     feed.arena = Some(Box::new(door));
     feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model(e))));
