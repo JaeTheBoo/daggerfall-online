@@ -78,6 +78,19 @@ fn held_any(card: Option<&ShopCard>, wardrobe: &Value, w: &dfo_netrest::laws::sh
 }
 
 /// The shop at wall `now` from the account read `read` (None: not read yet).
+/// wareArt.js wareArtNode: a ware's picture by its `kind:key` id - a portrait its drawing, a kill, portal or mount
+/// effect its emblem (dfo-ui-systems icons); None for a bundle.
+// shortcut: a glyph's medallion, a title's ribbon, an aura's ring and Aurum's coins are not drawn (their painters,
+// playerBadge.js, wardrobePart.js and aurumArt.js, have no port); upgrade with them.
+pub fn ware_art(id: &str, size: u32) -> Option<dfo_ui::image::UiImage> {
+    let (kind, key) = id.split_once(':').filter(|(k, _)| !k.is_empty())?;
+    match kind {
+        "icon" => dfo_ui_systems::icons::profile_icon(key, size),
+        "kill" | "portal" | "mount" => dfo_ui_systems::icons::effect_emblem(kind, key, size),
+        _ => None,
+    }
+}
+
 pub fn shop_data(read: Option<&Value>, now: f64) -> ShopData {
     let card = read.and_then(|d| shop_card_of(&d["shop"]));
     let aurum = read.and_then(|d| aurum_card_of(Some(&d["aurum"])));
@@ -134,7 +147,7 @@ pub fn shop_data(read: Option<&Value>, now: f64) -> ShopData {
             tier: w.tier.map(str::to_string),
             pre_alpha: w.pre_alpha,
             window,
-            // shortcut: no ware pictures (src/ui/wareArt.js draws them on a canvas); upgrade with a texture per ware.
+            // drawn by the panel once it can upload (ware_art)
             art: None,
             state: st,
             in_aurum,
@@ -227,5 +240,11 @@ mod tests {
         assert!(deals.deeds[0].2, "the gate's deed is done this week");
         assert!(d.who.contains("someone"));
         assert_eq!(shop_data(None, 0.0).who, shop_who_text(None));
+    }
+
+    #[test]
+    fn a_kill_ware_has_its_emblem_and_a_bundle_none() {
+        assert!(ware_art("kill:ashen", 48).is_some_and(|i| i.width == 48));
+        assert!(ware_art("bundle", 48).is_none());
     }
 }

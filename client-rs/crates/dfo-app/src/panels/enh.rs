@@ -488,6 +488,8 @@ pub struct EnhPanel {
     shots: dfo_ui_panes::shots::ShotsPane,
     /// The shots' pictures uploaded: (id, full) to its texture and size; made again when the gallery's list changes.
     shot_tex: std::cell::RefCell<std::collections::HashMap<(u64, bool), dfo_ui_panes::shots::Picture>>,
+    /// The shop's ware pictures by ware id (none for a ware wareArt.js draws nothing for).
+    ware_tex: std::collections::HashMap<String, Option<TexId>>,
     shot_seen: Option<crate::host::shots::ShotPictures>,
     /// The Controls pane, while the Bindings row has it open.
     ctl: Option<Ctl>,
@@ -504,6 +506,7 @@ impl EnhPanel {
             ctl: None,
             shots: Default::default(),
             shot_tex: Default::default(),
+            ware_tex: Default::default(),
             shot_seen: None,
         }
     }
@@ -2407,6 +2410,19 @@ impl Panel for EnhPanel {
         let Some(art) = c.enh else { return };
         if matches!(&self.kind, Kind::Menu(d) if shots_section(d)) {
             self.upload_shots(c, up);
+        }
+        // wareArt.js: each ware's picture, drawn once and kept by its id
+        if let Some(Over::Shop(x)) = self.over.as_mut() {
+            for w in x.carousel.iter_mut().chain(x.panels.iter_mut()).filter(|w| w.art.is_none()) {
+                w.art = match self.ware_tex.get(&w.id) {
+                    Some(t) => *t,
+                    None => {
+                        let t = super::enh_shop::ware_art(&w.id, 96).map(|img| up(&img));
+                        self.ware_tex.insert(w.id.clone(), t);
+                        t
+                    }
+                };
+            }
         }
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
