@@ -6,6 +6,7 @@
 
 pub mod driver;
 pub mod front;
+pub mod ground;
 pub mod save;
 
 use std::sync::Arc;
@@ -22,9 +23,8 @@ use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 use driver::{Config, Driver, WireSockets};
 use front::Front;
 
-/// Ground at one height everywhere.
-// shortcut: the body stands on a flat floor at the place's entry, not on the streamed terrain or the town's
-// meshes; feed the collider the exterior's ground and blocks when the world host exposes them.
+/// Ground at one height everywhere: the entry's floor until the client hands the place's collider
+/// ([`OnlineWorld::stand_on`]), and for a place with none (the demo).
 struct Flat(f64);
 
 impl HeightSource for Flat {
@@ -106,6 +106,11 @@ impl OnlineWorld {
             stream: Default::default(),
             http: reqwest::Client::new(),
         }
+    }
+
+    /// The place's collider (online/ground.rs), handed by the client as the place and its ground are built.
+    pub fn stand_on(&mut self, collider: Collider) {
+        self.collider = collider;
     }
 
     fn now(&self) -> f64 {

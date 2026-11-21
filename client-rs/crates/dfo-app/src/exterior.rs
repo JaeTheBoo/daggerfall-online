@@ -434,6 +434,16 @@ impl Ground {
         self.pixels.get(&p).map(|px| (px.samples.as_slice(), px.tiles.as_slice()))
     }
 
+    /// Every held pixel and its heightmap samples (the motor's floor reads them).
+    pub fn held_pixels(&self) -> impl Iterator<Item = ((i32, i32), &[f32])> {
+        self.pixels.iter().map(|(&p, px)| (p, px.samples.as_slice()))
+    }
+
+    /// The towns' meshes (the town's own and the ring neighbours' landed), without the ground's: the motor's walls.
+    pub fn town_meshes(&self) -> impl Iterator<Item = &MeshData> {
+        self.town.meshes.iter().chain(self.towns.values().flat_map(|t| t.meshes.iter()))
+    }
+
     /// Built pixel `p`'s nature flats (archive, record, scene position), None while it is not held.
     pub fn pixel_flats(&self, p: (i32, i32)) -> Option<&[(u16, u32, [f32; 3])]> {
         self.pixels.get(&p).map(|px| px.flats.as_slice())
