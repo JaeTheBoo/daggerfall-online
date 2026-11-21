@@ -263,6 +263,9 @@ fn local_play() {
     let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
     c.front = Some(front.clone());
     let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    // the first frame loads the world (about 50 s in a debug build on a busy machine): drawn before the sign-in's
+    // clock starts, so its budget measures the service and not the load
+    r.frame();
     let mut all = true;
 
     // 1. sign in with the throwaway account's handle and password
@@ -1033,6 +1036,9 @@ fn local_play_dungeon() {
     let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
     c.front = Some(front.clone());
     let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    // the first frame loads the world (about 50 s in a debug build on a busy machine): drawn before the sign-in's
+    // clock starts, so its budget measures the service and not the load
+    r.frame();
     let report = Path::new(&run_file).with_file_name("local-play-dungeon.json");
 
     {
@@ -1580,6 +1586,9 @@ fn local_peer_and_tavern() {
     let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
     c.front = Some(front.clone());
     let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    // the first frame loads the world (about 50 s in a debug build on a busy machine): drawn before the sign-in's
+    // clock starts, so its budget measures the service and not the load
+    r.frame();
     let mut all = true;
     // both pages to the pick, then both in: the peer's page ticks with every frame of the drawn one
     let mut both = |r: &mut Run, secs: u64, done: &dyn Fn(&mut Run, &mut OnlineWorld) -> bool| {
