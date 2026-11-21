@@ -11,12 +11,16 @@
 //! while the player stands in its building (the online one: the relay's room is the street's) keeps it; the room is
 //! shown for as long as the source names that street.
 //!
-//! Not stood here, each the JS's and flagged back: the door's gates (worldModes.js activateStaticDoor: locks, opening
-//! hours, the greeting, the bash, a home's menu), the instance door's ask (src/scenes/instanceDoor.js atDoor), the
+//! The room's small rules and the static door's first gates are ported in [`context`] (interiorContext.js
+//! seedInteriorTreasure, attachInteriorDoorSounds, makeInteriorPersonHost; activateStaticDoor's bash sound, duel, type
+//! and lock gates), not yet wired: the client reads no building record, action door or swing to feed them.
+//! Not stood here, each the JS's and flagged back: the rest of activateStaticDoor (opening hours, the greeting, the
+//! bash roll, a home's menu), the instance door's ask (src/scenes/instanceDoor.js atDoor), the
 //! room's people's bodies, loot and treasure (interiorContext.js seedInteriorTreasure, makeInteriorPersonHost: the game
 //! server's), the floor probes (enterExit.js standsOnFloor, floorLanding) and the room's foes' routes
 //! (src/scenes/interiorNav.js: the game server moves a room's foes).
 
+pub mod context;
 pub mod doors;
 pub mod ground_frame;
 pub mod npc_marks;
