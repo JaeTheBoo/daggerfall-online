@@ -147,9 +147,6 @@ impl PoiEditorHost {
     }
 
     /// `exit`: any drag let go, the drafts kept.
-    // shortcut: the panel's exit, the gizmo's drawn lines and the speed slider wait for the editor panel's own door
-    // and the draw; drop this allow when they call it.
-    #[allow(dead_code)]
     pub fn exit(&mut self) {
         if self.drag.take().is_some() {
             self.edit.cancel();
@@ -460,8 +457,13 @@ impl PoiEditorHost {
             (_, "Escape") => {
                 if self.drag.take().is_some() {
                     self.edit.cancel();
-                } else if self.placing.take().is_none() {
+                } else if self.placing.take().is_some() {
+                } else if self.edit.selection().is_some() {
                     self.edit.select(None);
+                } else {
+                    // CLIENT-DECIDES: with nothing to let go, Escape leaves (back to the body) as the panel's Exit
+                    // does (poiEditorMount.js exit 'back'); the JS's Escape stops at the selection.
+                    self.exit();
                 }
             }
             _ => return false,
@@ -483,9 +485,6 @@ impl PoiEditorHost {
     }
 
     /// `lineSets`' gizmo: each handle shown, in its colour (the hovered one yellow).
-    // shortcut: the panel's exit, the gizmo's drawn lines and the speed slider wait for the editor panel's own door
-    // and the draw; drop this allow when they call it.
-    #[allow(dead_code)]
     pub fn lines(&self, w: &PoiWorld, v: &View) -> Vec<Line> {
         let Some((g, _)) = self.gizmo(w, v) else { return Vec::new() };
         gizmo_shape(g.mode, g.c, &g.axes, g.l, g.view_dir)
@@ -501,9 +500,6 @@ impl PoiEditorHost {
     }
 
     /// `setEyeSpeed`.
-    // shortcut: the panel's exit, the gizmo's drawn lines and the speed slider wait for the editor panel's own door
-    // and the draw; drop this allow when they call it.
-    #[allow(dead_code)]
     pub fn set_speed(&mut self, v: f64) {
         self.speed = eye_speed(v);
     }

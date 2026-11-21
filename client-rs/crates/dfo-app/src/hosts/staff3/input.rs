@@ -136,33 +136,122 @@ pub fn ray_at(cam: &dfo_render::camera::Camera, size: (f64, f64), (x, y): (f64, 
     Some((eye, d))
 }
 
-/// `host.pick` (poiHost.js pick): the nearest standing POI whose triangles the ray meets within `reach`.
-// shortcut: the part key is not kept on the stood meshes, so a hit picks the POI alone; upgrade when PoiStand keeps
-// each mesh's part.
+/// `host.pick` (poiHost.js pick): the nearest standing POI whose triangles the ray meets within `reach`, and the part
+/// (its `key`) the hit mesh stands for (PoiStand keeps one mesh a part, in the document's order).
 pub fn pick_stood<'a>(
-    stood: impl Iterator<Item = (&'a str, &'a [dfo_render::scene::MeshData])>,
+    stood: impl Iterator<Item = (&'a str, &'a Value, &'a [dfo_render::scene::MeshData])>,
     o: V3,
     d: V3,
     reach: f64,
 ) -> Option<(String, Option<String>)> {
-    let mut best: Option<(f64, &str)> = None;
-    for (id, meshes) in stood {
-        for m in meshes {
+    let mut best: Option<(f64, &str, Option<String>)> = None;
+    for (id, doc, meshes) in stood {
+        for (i, m) in meshes.iter().enumerate() {
             let at = |i: u32| {
                 let p = &m.positions[i as usize * 3..i as usize * 3 + 3];
                 let mm = &m.model;
                 std::array::from_fn(|r| (mm[r] * p[0] + mm[4 + r] * p[1] + mm[8 + r] * p[2] + mm[12 + r]) as f64)
             };
             for t in m.indices.chunks_exact(3) {
-                if let Some(k) = ray_tri(o, d, at(t[0]), at(t[1]), at(t[2])) {
-                    if k <= reach && best.is_none_or(|(b, _)| k < b) {
-                        best = Some((k, id));
-                    }
+                let Some(k) = ray_tri(o, d, at(t[0]), at(t[1]), at(t[2])) else { continue };
+                if k <= reach && best.as_ref().is_none_or(|b| k < b.0) {
+                    let key = doc.pointer(&format!("/parts/{i}/key")).and_then(Value::as_str).map(str::to_owned);
+                    best = Some((k, id, key));
                 }
             }
         }
     }
-    best.map(|(_, id)| (id.to_owned(), None))
+    best.map(|(_, id, key)| (id.to_owned(), key))
+}
+
+/// The world the editor reads (poiEditorMount.js mountPoiEditor's host): the stood POIs' pick, a pixel's corner, the
+/// drawn ground and the ground a ray meets, and the frame the camera drew. `f` runs with them.
+pub fn with_world<R>(
+    ground: Option<&crate::exterior::Ground>,
+    stand: &crate::world::stream::poi::PoiStand,
+    cam: &dfo_render::camera::Camera,
+    screen: (f64, f64),
+    f: impl FnOnce(&super::poi_editor::PoiWorld, &super::poi_editor::View) -> R,
+) -> R {
+    let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+    let origin = ground.map_or((0, 0), |g| g.origin());
+    let size = dfo_terrain::TERRAIN_SIZE;
+    let pick = |o, d, reach| pick_stood(stand.stood(), o, d, reach);
+    // a pixel's corner is at ((x - ox) * size, -(y - oy) * size), the pixel running +x, +z from it
+    let translation =
+        |px: i64, py: i64| [(px - origin.0 as i64) as f64 * size, 0.0, (origin.1 as i64 - py) as f64 * size];
+    let to_pixel = |p: V3| {
+        let (fx, fz) = ((p[0] / size).floor(), (p[2] / size).floor());
+        Some((origin.0 as i64 + fx as i64, origin.1 as i64 - fz as i64, p[0] - fx * size, p[2] - fz * size))
+    };
+    let hit = |o, d| ground_hit(&height, o, d, dfo_scene::poi::editor_eye::POI_PICK_REACH);
+    let w = super::poi_editor::PoiWorld {
+        pick: &pick,
+        translation: &translation,
+        surface_at: &height,
+        scene_to_pixel: &to_pixel,
+        ground_hit: &hit,
+    };
+    let v = super::poi_editor::View { eye: cam.eye.map(f64::from), fov_y: f64::from(cam.fov_y_rad), h: screen.1 };
+    f(&w, &v)
+}
+
+/// The gizmo's lines on the screen (world.js drawLines): each segment projected through the frame's camera, one
+/// behind the eye left out.
+// shortcut: a segment half behind the eye is dropped, not clipped; upgrade if a handle near the eye goes missing.
+pub fn gizmo_quads(
+    lines: &[dfo_scene::poi::editor_eye::Line],
+    cam: &dfo_render::camera::Camera,
+    (w, h): (f64, f64),
+) -> dfo_ui::Quads {
+    let m = dfo_motor::movers::multiply(&cam.proj(), &cam.view());
+    let at = |p: V3| {
+        let c: [f64; 4] = std::array::from_fn(|r| {
+            f64::from(m[r]) * p[0] + f64::from(m[4 + r]) * p[1] + f64::from(m[8 + r]) * p[2] + f64::from(m[12 + r])
+        });
+        (c[3] > 1e-6).then(|| ((c[0] / c[3] + 1.0) * w / 2.0, (1.0 - c[1] / c[3]) * h / 2.0))
+    };
+    let mut q = dfo_ui::Quads::new();
+    for l in lines {
+        if let (Some(a), Some(b)) = (at(l.a), at(l.b)) {
+            dfo_ui_hud::kit::line(&mut q, a, b, 2.0, l.color.map(f64::from));
+        }
+    }
+    q
+}
+
+/// The editor panel's own words for the host (ui/poi/poiEditorPanel.js -> poiEditorMount.js): its tools, the space and
+/// the snap, undo and redo, and its two ways out. The rest pass on to the service.
+pub fn claim_editor(poi: &mut PoiEditorHost, intents: Vec<Intent>) -> Vec<Intent> {
+    use super::poi_editor::Mode;
+    intents
+        .into_iter()
+        .filter(|i| {
+            let Intent::Ui(a) = i else { return true };
+            if a.screen != "poieditor" || !poi.on {
+                return true;
+            }
+            match (a.verb.as_str(), a.args.first().map(String::as_str)) {
+                ("Tool", Some(t)) => poi.set_mode(match t {
+                    "Select" => Mode::Select,
+                    "Turn" => Mode::Turn,
+                    "Size" => Mode::Size,
+                    _ => Mode::Move,
+                }),
+                ("ToggleSpace", _) => poi.local = !poi.local,
+                ("ToggleSnap", _) => poi.snap_on = !poi.snap_on,
+                ("Undo", _) => drop(poi.edit.undo()),
+                ("Redo", _) => drop(poi.edit.redo()),
+                // shortcut: 'here' stands the eye where it is but the body stays put (no landing teleport yet);
+                // upgrade with poiEditorMount.js exit's floorLanding once the app teleports the body.
+                ("ExitBack" | "ExitHere", _) => poi.exit(),
+                // `setEyeSpeed`: the speed field's value (m/s)
+                ("EyeSpeed", Some(v)) => poi.set_speed(v.parse().unwrap_or(dfo_scene::poi::editor_eye::EYE_SPEED)),
+                _ => return true,
+            }
+            false
+        })
+        .collect()
 }
 
 /// Möller-Trumbore: the ray's distance to a two-sided triangle.

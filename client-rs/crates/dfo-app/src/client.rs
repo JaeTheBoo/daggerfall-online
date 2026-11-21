@@ -508,6 +508,7 @@ impl Client {
             let (st, feed) = (&mut self.combat.staff, &self.combat.feed.staff);
             let intents = crate::hosts::staff3::input::claim(st, feed, intents, self.clock_ms, false, &mut staff_out);
             self.staff_said(staff_out);
+            let intents = crate::hosts::staff3::input::claim_editor(&mut self.staff3.poi, intents);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -961,6 +962,7 @@ impl Client {
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
         }
+        self.staff_draw_gizmo(gpu, target, width, height); // pkg-staff input
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();
             if f.up() {
@@ -1419,6 +1421,11 @@ impl Client {
         if self.staff_key(code, down, repeat) {
             return true;
         }
+        // pkg-staff input: the editor open, its keys are the windows' or nothing's, never the body's (frameMotor held)
+        if down && self.staff3.poi.on {
+            self.panel_key(code, down, repeat);
+            return true;
+        }
         let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
@@ -1434,20 +1441,27 @@ impl Client {
         taken
     }
 
-    // pkg-staff input: the editor's door (offline, outdoors), its eye flown, and the frame's camera set to it
+    // pkg-staff input: the editor's door (offline, outdoors, on foot), its eye flown, and the frame's camera set to it
     fn staff_editor_frame(&mut self, dt: f64) {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
-        let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }));
+        let v = self.source.view();
+        let outdoors = matches!(v.place, Some(Place::Exterior { .. }));
+        // poiEditorMount.js enter: on foot (isOnFoot), no travel view up; the app's rides are the dragon alone
+        let on_foot = !v.overworld && !self.combat.staff.dragon.riding();
         let c = &self.cam;
         let eye =
             dfo_scene::poi::editor_eye::EyeCam { pos: c.eye.map(f64::from), yaw: c.yaw.into(), pitch: c.pitch.into() };
-        // shortcut: on foot is not asked (the app has no saddle yet off the dragon); upgrade with the transport mode.
-        if let Some(no) = self.staff3.editor_door(online, outdoors, eye) {
+        let was = self.staff3.poi.on;
+        if let Some(no) = self.staff3.editor_door(online, outdoors && on_foot, eye) {
             if let Some(h) = &mut self.hud {
                 h.text.say(no);
             }
         }
         let poi = &mut self.staff3.poi;
+        if poi.on != was {
+            // poiEditorMount.js enter/exit worldKeysUp: no key held as the editor opened or closed walks the body
+            self.input.release_all();
+        }
         if !poi.on {
             return;
         }
@@ -1463,41 +1477,36 @@ impl Client {
         if !self.staff3.poi.on || self.screens.is_open() || self.panels.is_open() {
             return false;
         }
-        use crate::hosts::staff3::{input, poi_editor};
+        use crate::hosts::staff3::input;
         let ray = input::ray_at(&self.cam, self.staff3.screen, (x, y));
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
-        let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
-        let origin = ground.map_or((0, 0), |g| g.origin());
-        let size = dfo_terrain::TERRAIN_SIZE;
-        let stand = &self.stream.poi;
-        let pick = |o, d, reach| input::pick_stood(stand.stood(), o, d, reach);
-        // a pixel's corner is at ((x - ox) * size, -(y - oy) * size), the pixel running +x, +z from it
-        let translation =
-            |px: i64, py: i64| [(px - origin.0 as i64) as f64 * size, 0.0, (origin.1 as i64 - py) as f64 * size];
-        let to_pixel = |p: [f64; 3]| {
-            let (fx, fz) = ((p[0] / size).floor(), (p[2] / size).floor());
-            Some((origin.0 as i64 + fx as i64, origin.1 as i64 - fz as i64, p[0] - fx * size, p[2] - fz * size))
-        };
-        let hit = |o, d| input::ground_hit(&height, o, d, dfo_scene::poi::editor_eye::POI_PICK_REACH);
-        let w = poi_editor::PoiWorld {
-            pick: &pick,
-            translation: &translation,
-            surface_at: &height,
-            scene_to_pixel: &to_pixel,
-            ground_hit: &hit,
-        };
-        let v = poi_editor::View {
-            eye: self.cam.eye.map(f64::from),
-            fov_y: f64::from(self.cam.fov_y_rad),
-            h: self.staff3.screen.1,
-        };
-        let (shift, alt) = (self.panels.shift, false);
+        let (cam, screen, panels) = (&self.cam, self.staff3.screen, &self.panels);
+        let (shift, ctrl, alt) = (panels.shift, panels.ctrl, false);
         let button = if right { 2 } else { 0 };
         let poi = &mut self.staff3.poi;
-        match phase {
-            0 => poi.pointer_down(button, (x, y), alt, ray, &w, &v),
-            1 => poi.pointer_move((x, y), self.panels.ctrl, ray, &w, &v),
-            _ => poi.pointer_up(button, shift, ray, &w),
+        input::with_world(ground, &self.stream.poi, cam, screen, |w, v| match phase {
+            0 => poi.pointer_down(button, (x, y), alt, ray, w, v),
+            1 => poi.pointer_move((x, y), ctrl, ray, w, v),
+            _ => poi.pointer_up(button, shift, ray, w),
+        })
+    }
+
+    // pkg-staff input: the gizmo's lines over the world (world.js drawLines: over everything, the glass too)
+    fn staff_draw_gizmo(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
+        if !self.staff3.poi.on {
+            return;
+        }
+        use crate::hosts::staff3::input;
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let (cam, screen) = (&self.cam, self.staff3.screen);
+        let poi = &self.staff3.poi;
+        let lines = input::with_world(ground, &self.stream.poi, cam, screen, |w, v| poi.lines(w, v));
+        if lines.is_empty() {
+            return;
+        }
+        let q = input::gizmo_quads(&lines, cam, screen);
+        if let Some(art) = self.screens.art.as_mut() {
+            art.ui.draw(gpu, target, width, height, &q, None);
         }
     }
 
@@ -1552,6 +1561,10 @@ impl Client {
 
     /// A mouse button for the game: its bound action.
     pub fn button(&mut self, b: crate::input::Button, down: bool) {
+        // pkg-staff input: the body is held while the POI editor is open (poiEditorMount.js frameMotor); releases go on
+        if down && self.staff3.poi.on {
+            return;
+        }
         self.input.button(&self.screens.bindings, b, down);
     }
 
