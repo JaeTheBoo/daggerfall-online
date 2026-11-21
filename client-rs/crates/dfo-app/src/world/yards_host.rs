@@ -23,6 +23,8 @@ pub struct Yard {
     pub at: Option<[f64; 3]>,
     pub targets: Vec<YardTarget>,
     pub keeper: Option<([f64; 3], u32)>,
+    /// The keeper's picture archive (merchantYardsHost.js keeperArchive over yardKeeper).
+    pub look: u16,
     pub horses: Vec<YardHorse>,
     ground_at: Option<(f64, f64, u32)>,
     ground_y: Option<f64>,
@@ -44,7 +46,7 @@ impl YardsHost {
     /// the camera, `t_ms` the clock. Answers how many stand.
     pub fn frame(
         &mut self,
-        sites: &[YardSite],
+        sites: &[(YardSite, Option<TownFolk>)],
         ground: &dyn Fn(f64, f64) -> Option<f64>,
         eye: Option<[f64; 3]>,
         t_ms: f64,
@@ -52,13 +54,14 @@ impl YardsHost {
         self.frame_n = self.frame_n.wrapping_add(1);
         let n = self.frame_n;
         let key_of = |s: &YardSite| format!("{}@{:.0},{:.0}", s.kind, s.x, s.z);
-        self.yards.retain(|y| sites.iter().any(|s| key_of(s) == y.key));
-        for site in sites {
+        self.yards.retain(|y| sites.iter().any(|(s, _)| key_of(s) == y.key));
+        for (site, folk) in sites {
             let key = key_of(site);
             let i = match self.yards.iter().position(|y| y.key == key) {
                 Some(i) => i,
                 None => {
                     self.yards.push(Yard {
+                        look: keeper_look(&key, &site.kind, *folk),
                         key,
                         site: site.clone(),
                         at: None,
@@ -188,18 +191,12 @@ fn ray_box(o: [f64; 3], d: [f64; 3], min: [f64; 3], max: [f64; 3]) -> Option<f64
 impl YardsHost {
     /// pkg-worldhosts: the yards' keepers as townspeople for the sprites' flat pass (merchantYardsHost.js draws each keeper
     /// as a person's idle picture at poseKeeper's place). The PersonSprite's own idle clock picks the frame.
-    /// shortcut: a keeper is a Breton by the yard's key (site.keeper's race, sex and variant are the town's people,
-    /// which dfo-app does not hand the yards).
     pub fn keeper_mobiles(&self) -> Vec<dfo_intent::Mobile> {
         self.yards
             .iter()
             .filter_map(|y| {
                 let (feet, _) = y.keeper?;
-                let h = y
-                    .key
-                    .bytes()
-                    .fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
-                let archive = dfo_mobiles::person::person_archive("Breton", h & 1 == 1, (h >> 1) as usize % 4);
+                let (h, archive) = (key_hash(&y.key), y.look);
                 Some(dfo_intent::Mobile {
                     id: KEEPER_ID | (h >> 2),
                     kind: dfo_intent::MobileKind::Person { archive },
@@ -210,6 +207,52 @@ impl YardsHost {
             })
             .collect()
     }
+}
+
+fn key_hash(k: &str) -> u64 {
+    k.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3))
+}
+
+/// A yard site with its town's folk.
+pub type FolkSite = (YardSite, Option<TownFolk>);
+
+/// Whose town a yard stands in: its map id, region and climate's people (world.js townPlacesFor's `mapId`,
+/// `regionIndex` and `people`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TownFolk {
+    pub map_id: f64,
+    pub region: f64,
+    pub people: f64,
+}
+
+impl TownFolk {
+    pub fn of(loc: &dfo_assets::maps::Location) -> TownFolk {
+        TownFolk {
+            map_id: f64::from(loc.map_table_data.map_id as u32),
+            region: loc.region_index as f64,
+            people: f64::from(loc.climate.people),
+        }
+    }
+}
+
+/// merchantYardsHost.js keeperArchive over systems/merchantYards.js yardKeeper (townKeeper): the keeper's sex and
+/// outfit off the yard's seed, their race one of the region's folk (folkRace) or the town's walkers' (walkerRace: a
+/// Redguard region's, else the climate's people), drawn as their race's picture where Daggerfall has one.
+/// shortcut: the zone's own folk (provinceFolk.js folkAt's biome zones) is not read; with no town row the seed is the
+/// yard's key's and the race Breton.
+pub fn keeper_look(key: &str, kind: &str, folk: Option<TownFolk>) -> u16 {
+    use dfo_society::lw_census::{folk_of_region, folk_race, race_of_people, sprite_race_of};
+    let Some(f) = folk else {
+        let h = key_hash(key);
+        return dfo_mobiles::person::person_archive("Breton", h & 1 == 1, (h >> 1) as usize % 4);
+    };
+    let seed = dfo_tail::yards::merchant::yard_seed(f.map_id, Some(&serde_json::json!(kind)));
+    let (female, variant) = dfo_tail::yards::merchant::town_keeper_look(seed);
+    let race = folk_race(folk_of_region(f.region), seed ^ 0x666f_6c6b);
+    let redguard = dfo_assets::maps::REGION_RACES.get(f.region as usize) == Some(&1);
+    let town = if redguard { "Redguard" } else { race_of_people(Some(f.people)) };
+    let sprite = sprite_race_of(race.unwrap_or(town), town);
+    dfo_mobiles::person::person_archive(&sprite, female, variant as usize)
 }
 
 /// The keepers' mobile ids: a lane of their own, clear of the world's.
@@ -226,9 +269,9 @@ mod tests {
     #[test]
     fn a_yard_stands_on_the_ground_and_names_its_trade() {
         let mut h = YardsHost::default();
-        assert_eq!(h.frame(&[site("stable")], &|_, _| None, None, 0.0), 1);
+        assert_eq!(h.frame(&[(site("stable"), None)], &|_, _| None, None, 0.0), 1);
         assert!(h.yards[0].at.is_none() && h.overworld_marks().is_empty(), "no ground, not stood");
-        h.frame(&[site("stable")], &|_, _| Some(2.0), None, 0.0);
+        h.frame(&[(site("stable"), None)], &|_, _| Some(2.0), None, 0.0);
         let y = &h.yards[0];
         assert_eq!(y.at, Some([10.0, 2.0, 20.0]));
         assert!(!y.targets.is_empty() && y.keeper.is_some());
@@ -240,7 +283,7 @@ mod tests {
         assert_eq!(h.overworld_marks()[0].2, "yard stable");
         h.frame(&[], &|_, _| Some(2.0), None, 0.0);
         assert!(h.yards.is_empty(), "a yard gone is taken down");
-        h.frame(&[site("stable")], &|_, _| Some(0.0), None, 0.0);
+        h.frame(&[(site("stable"), None)], &|_, _| Some(0.0), None, 0.0);
         let k = h.yards[0].targets.iter().find(|t| t.key.ends_with("|keeper")).unwrap();
         let c = [(k.min[0] + k.max[0]) / 2.0, 1.0, (k.min[2] + k.max[2]) / 2.0];
         let eye = [c[0] as f32, 1.0, (c[2] - 3.0) as f32];
@@ -253,10 +296,23 @@ mod tests {
     #[test]
     fn the_joinery_bench_is_near_its_boxes() {
         let mut h = YardsHost::default();
-        h.frame(&[site("carpenter")], &|_, _| Some(0.0), None, 0.0);
+        h.frame(&[(site("carpenter"), None)], &|_, _| Some(0.0), None, 0.0);
         let b = h.yards[0].targets.iter().find(|t| t.key.ends_with("|bench")).unwrap().clone();
         let f = [(b.min[0] + b.max[0]) / 2.0, 0.0, (b.min[2] + b.max[2]) / 2.0];
         assert!(h.workbench_near(f).is_some());
         assert!(h.workbench_near([f[0], 5.0, f[2]]).is_none(), "too far over its floor");
+    }
+
+    #[test]
+    fn a_keeper_of_a_redguard_region_wears_a_redguards_picture_and_one_with_no_row_a_bretons() {
+        let r = dfo_assets::maps::REGION_RACES.iter().position(|&x| x == 1).unwrap();
+        let folk = TownFolk { map_id: 1234.0, region: r as f64, people: 3.0 };
+        let a = keeper_look("k", "stable", Some(folk));
+        let rg = dfo_mobiles::person::PERSON_TEXTURES[0];
+        assert!(rg.1.contains(&a) || rg.2.contains(&a), "{a}");
+        assert_eq!(a, keeper_look("other", "stable", Some(folk)), "the town's seed, not the key's");
+        let b = keeper_look("k", "stable", None);
+        let br = dfo_mobiles::person::PERSON_TEXTURES[2];
+        assert!(br.1.contains(&b) || br.2.contains(&b));
     }
 }

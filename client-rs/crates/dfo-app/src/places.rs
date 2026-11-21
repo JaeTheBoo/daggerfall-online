@@ -66,6 +66,8 @@ pub struct TownMap {
     /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
     /// yardSitesOf), in the location's frame about `origin`.
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
+    /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
+    pub folk: Option<crate::world::yards_host::TownFolk>,
 }
 
 impl TownMap {
@@ -116,7 +118,7 @@ impl TownMap {
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards }
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, folk: None }
     }
 }
 
@@ -393,6 +395,10 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
     town.town = Some(TownMap::of(&blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref()));
+    // pkg-worldhosts: the town's folk for its keepers
+    if let Some(t) = town.town.as_mut() {
+        t.folk = Some(crate::world::yards_host::TownFolk::of(loc));
+    }
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
             Ok(g) => stand_on(&mut town, g),

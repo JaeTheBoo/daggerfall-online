@@ -696,7 +696,7 @@ impl Client {
                     z: o[1] + s.z,
                     ..s.clone()
                 };
-                t.yards.iter().map(at).collect::<Vec<_>>()
+                t.yards.iter().map(|y| (at(y), t.folk)).collect::<Vec<_>>()
             })
             .unwrap_or_default()
             .into_iter()
