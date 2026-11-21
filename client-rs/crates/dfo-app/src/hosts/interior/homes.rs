@@ -35,6 +35,8 @@ pub struct Homes {
     /// declined this session.
     pub at: Option<(u32, u64, Value)>,
     pub declined: HashSet<(u32, u64)>,
+    /// The character's realm deeds (the save's `houses`): a Knightly Order's house is not offered back to its owner.
+    pub houses: Value,
 }
 
 fn entry_word(entry: &str) -> &'static str {
@@ -219,6 +221,10 @@ pub struct DoorAsk {
     /// The building's ground (m2) and its town's blocks: its online price (homeOnlinePrice).
     pub ground: f64,
     pub town_blocks: f64,
+    /// An active quest is set in this residence (questSiteHere: isActiveQuestBuilding, residences only).
+    pub quest_site: bool,
+    /// The street's region (the realm deed's slot).
+    pub region: f64,
 }
 
 /// The offer's and the sale's boxes, and a home's votes.
@@ -286,16 +292,28 @@ pub fn home_voted_line(vote: i64, score: &Value) -> String {
 pub const HOME_BOUGHT_LINE: &str = "This house is your home now. Only you can enter it until you say otherwise.";
 
 /// homeOfferPrice: what a house nobody owns costs online, its town heard (0 for none).
-// shortcut: the town's listing rows (homeListedOff, homeListedPrice) and a knight's realm deed are not fed: every
-// candidate with a room is on the market at its law price
+// homeListingLaw.js rows (homeListings.json) and the realm's deeds; the claim's layout is none (the client loads no
+// layout mods), so a deed stands where its record names no layout (banking.js deedStands)
 fn offer_price(homes: &Homes, a: &DoorAsk, bd: &Value) -> f64 {
     use dfo_realm::online::homes::home_purchasable;
-    if !homes.known(a.map_id) || homes.home_at(a.map_id, a.key).is_some() || !home_purchasable(bd, false, false) {
+    use dfo_seats::home_listing::{home_listed_off, home_listed_price, home_listings};
+    static ROWS: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    let rows = ROWS.get_or_init(home_listings);
+    let (map, key) = (f64::from(a.map_id), a.key as f64);
+    if !homes.known(a.map_id) || homes.home_at(a.map_id, a.key).is_some() {
+        return 0.0;
+    }
+    let stands = |slot: &Value| slot.get("layout").is_none_or(|l| l.is_null() || l == "");
+    if dfo_rulesk::realm_deeds::realm_deed_at(&homes.houses, a.region, map, &serde_json::json!(a.key), &stands) {
+        return 0.0;
+    }
+    let listed_off = home_listed_off(map, key, rows, &Value::Null);
+    if !home_purchasable(bd, listed_off, a.quest_site) {
         return 0.0;
     }
     let price = dfo_seats::home::home_online_price(a.ground, a.town_blocks);
     if dfo_seats::home::home_price_ok(price) {
-        price
+        home_listed_price(map, key, price, rows, &Value::Null)
     } else {
         0.0
     }
@@ -327,8 +345,7 @@ pub fn door_rung(homes: &mut Homes, a: &DoorAsk) -> Rung {
         };
         dfo_seats::home::home_may_enter(Some(&d), &a.party, (a.now_ms / 1000.0).floor())
     });
-    // shortcut: the quest rung (questSiteHere) reads no quest machine here
-    let door = home_door_answer(home.as_ref(), may, false);
+    let door = home_door_answer(home.as_ref(), may, a.quest_site);
     let free = !a.is_bash && !a.steal;
     if let Some(h) = home.as_ref().filter(|h| free && h["own"] != true) {
         // HOME-RENT: a home that shuts me out but has a room to rent asks which room
@@ -524,8 +541,22 @@ mod tests {
             party: vec![],
             ground: 120.0,
             town_blocks: 16.0,
+            quest_site: false,
+            region: 17.0,
         };
         assert_eq!(door_rung(&mut h, &ask(77, false)), Rung::Locked("This is Ana's home. The door is locked.".into()));
+        // a quest set in the residence opens its door (the lock ladder's quest rung)
+        assert_eq!(door_rung(&mut h, &DoorAsk { quest_site: true, ..ask(77, false) }), Rung::Ladder { open: true });
+        // a house the realm gave me is not offered back to me
+        let mut houses = vec![json!({}); 17];
+        houses.push(json!({ "mapId": 1_500_123, "buildingKey": 79 }));
+        h.houses = Value::Array(houses);
+        let deeded =
+            offer_price(&h, &ask(79, false), &json!({ "buildingKey": 79, "buildingType": 17.0, "factionId": 0.0 }));
+        h.houses = Value::Null;
+        let free =
+            offer_price(&h, &ask(79, false), &json!({ "buildingKey": 79, "buildingType": 17.0, "factionId": 0.0 }));
+        assert!(free > 0.0 && deeded == 0.0, "offered to anyone but the deed's holder: {free} {deeded}");
         assert!(matches!(door_rung(&mut h, &ask(78, true)), Rung::Menu(b) if b.lines[1] == "Who may enter: Anyone."));
         assert_eq!(door_rung(&mut h, &ask(78, false)), Rung::Ladder { open: true });
         assert!(matches!(door_rung(&mut h, &ask(79, false)), Rung::Menu(b) if b.screen == OFFER));

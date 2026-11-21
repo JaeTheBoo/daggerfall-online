@@ -655,6 +655,7 @@ impl Client {
             // the player's standing for a greeting's reaction (the save the driver holds)
             if let Some(e) = o.driver.entity.as_ref() {
                 self.interior.standing = crate::hosts::interior::people::Standing::of(e);
+                self.interior.homes.houses = e.get("houses").cloned().unwrap_or_default();
             }
             let social = &o.world.social.picture;
             let members = social
@@ -696,6 +697,8 @@ impl Client {
         // the quest machine's people at the building stood in (sceneMount.js standNPC)
         if let Some(m) = self.quest.machine.as_ref() {
             self.interior.mount_quests(m.quests());
+            // the door's quest rung (questSiteHere): every active quest's sites
+            self.interior.quest_sites = m.all_active_quest_sites().iter().map(|s| (s.map_id, s.building_key)).collect();
         }
         // the instance door's quests (instancePlaces.js's read of the machine), and the epochs it minted kept on them
         if let Some(m) = self.quest.machine.as_mut() {

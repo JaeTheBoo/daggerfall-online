@@ -240,6 +240,8 @@ pub struct InteriorHosts {
     pools_changed: bool,
     /// The town's work pool (npcSession npcsWithWork), for the work mark.
     pub work: work::Work,
+    /// The active quests' sites (the machine's getAllActiveQuestSites), as (map id, building key).
+    pub quest_sites: Vec<(i64, i64)>,
     /// The quest people stood in the room (quest_mount), by their quest and symbol.
     quest_stood: Vec<quest_mount::Stood>,
     /// The player's standing with the factions (the save's), for a greeting's reaction.
@@ -590,8 +592,7 @@ impl InteriorHosts {
                     }
                     return intents;
                 }
-                // shortcut: the lockpick host is not stood by the client and it reads no Steal mode, so no press
-                // reaches the pick; stand lockpickHost.frontDoor here once it does.
+                // a Steal press at a locked front door: the pick (lockpickHost.frontDoor)
                 DoorGate::Pick => {
                     let key = front_key(&ways[i]);
                     let lock =
@@ -904,6 +905,14 @@ impl InteriorHosts {
         }
     }
 
+    /// The street's region index (PlayerGPS.CurrentRegionIndex), -1 where it is not known.
+    fn region_here(&mut self) -> f64 {
+        match self.arena2.clone() {
+            Some(a) => self.street_keys(&a).0,
+            None => -1.0,
+        }
+    }
+
     /// The home rungs of the street door `w` online (homes::door_rung); None offline or past a building no home can be.
     /// `Some(Ladder { open: false })` is returned as None so the ladder runs untouched.
     fn home_rung(&mut self, w: &WayDoor, is_bash: bool) -> Option<homes::Rung> {
@@ -921,6 +930,10 @@ impl InteriorHosts {
             party: self.instance.feed.members.iter().filter_map(|m| m["name"].as_str().map(str::to_string)).collect(),
             ground: b.ground,
             town_blocks: b.town_blocks,
+            // questSiteHere: isActiveQuestBuilding, residences only (DFU's rung)
+            quest_site: (17.0..=22.0).contains(&b.building_type)
+                && self.quest_sites.contains(&(i64::from(w.map_id), home_key(w) as i64)),
+            region: self.region_here(),
         };
         match homes::door_rung(&mut self.homes, &ask) {
             homes::Rung::Ladder { open: false } => None,
