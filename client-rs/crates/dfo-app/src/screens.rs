@@ -781,7 +781,8 @@ impl CharSheetState for Shows<'_> {
         rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: s.mastered })
             .collect()
     }
-    // shortcut: no rollout or Master Skills switch on the sheet; the seam carries none yet.
+    // shortcut: no rollout on the sheet (the level-up window owns it); online Master Skills is always on, so its row
+    // is the OK box, never the offline switch.
     /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
     /// CalculateHandToHandMin/MaxDamage of the live value).
     fn hand_to_hand(&self, page: usize) -> Option<String> {
@@ -792,8 +793,9 @@ impl CharSheetState for Shows<'_> {
         let v = f64::from(s.value);
         Some(format!("{name} dmg: {}-{}", hand_to_hand_min_damage(v), hand_to_hand_max_damage(v)))
     }
-    fn skill_footer(&self, _page: usize) -> Vec<(char, String)> {
-        Vec::new()
+    fn skill_footer(&self, page: usize) -> Vec<(char, String)> {
+        let row = page.checked_sub(1).and_then(|i| self.ctx.player.master_rows.get(i));
+        row.map(|(w, _)| vec![('M', w.clone())]).unwrap_or_default()
     }
     fn rollout(&self) -> Option<Rollout> {
         None
@@ -1422,6 +1424,11 @@ impl Screens {
                     SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
                     SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
                     // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
+                    // charsheet.js _masterSkillsPrompt online: the OK box with the group's count or the rule
+                    SheetIntent::SkillFooter('M') if sheet.page > 0 => match p.master_rows.get(sheet.page - 1) {
+                        Some((_, rows)) => Act::Ask(Ask::Note, rows.clone(), BoxKind::Click),
+                        None => Act::Send(ui_ask("sheet", "skillFooter", vec!["M".into()])),
+                    },
                     SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
                     // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
                     SheetIntent::RolloutSelect(_) | SheetIntent::RolloutPlus | SheetIntent::RolloutMinus => Act::None,

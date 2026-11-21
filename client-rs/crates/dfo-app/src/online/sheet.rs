@@ -175,6 +175,7 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
         .collect();
     skills.sort_by_key(|s| s.page);
     p.skills = skills;
+    p.master_rows = master_rows(me);
     let raw = save["items"].as_array().into_iter().flatten();
     let lines: Vec<Item> = raw
         .filter_map(|v| dfo_items::Item::from_value(v).map(|it| (v, it)))
@@ -188,6 +189,43 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     p.finished = finished_of(save);
     p.discovered = Some(discovered_of(save));
     p
+}
+
+/// charsheet.js's Master Skills row per skill page, online (where it is always on): a career page counts its group's
+/// masteries, the others say the switch; M's OK box says the group's count and the rule, or what Master Skills is.
+fn master_rows(me: &Character) -> Vec<(String, Vec<String>)> {
+    use dfo_sheet::master::{mastery_slots, CareerGroup};
+    const INFO: [&str; 12] = [
+        "Master Skills",
+        "",
+        "You can now master 3 primary, 2 major and",
+        "1 minor skill once each reaches 100. A mastered",
+        "skill can climb past 100, up to 200.",
+        "Each point past 100 is much slower to earn",
+        "and gives a smaller boost.",
+        "Past 100 a skill only learns from tough foes;",
+        "weak ones and repeating it will not help.",
+        "Below 100, skills rise as before.",
+        "Dangerous dungeons send stronger enemies.",
+        "Values may change during development.",
+    ];
+    let groups = [(CareerGroup::Primary, "Primary"), (CareerGroup::Major, "Major"), (CareerGroup::Minor, "Minor")];
+    (0..4)
+        .map(|page| match groups.get(page) {
+            Some((g, name)) => {
+                let sl = mastery_slots(me, *g);
+                let rows = vec![
+                    format!("{name} skills: {} of {} mastered.", sl.used, sl.max),
+                    String::new(),
+                    "A skill can be mastered once it reaches 100.".into(),
+                    "A mastered skill can climb past 100,".into(),
+                    "up to 200. This cannot be undone.".into(),
+                ];
+                (format!("Mastered {}/{}  (M)", sl.used, sl.max), rows)
+            }
+            None => ("Master Skills: On  (M)".into(), INFO.iter().map(|r| r.to_string()).collect()),
+        })
+        .collect()
 }
 
 /// The discovered places' keys as the save keeps them (src/systems/discovery.js `snapshotDiscovery`'s `locations`,
@@ -278,6 +316,17 @@ mod tests {
         assert_eq!((lv.pool, lv.rows[0].value, lv.rows[4].delta), (0, 62, 3));
         assert!(lv.rows.iter().all(|r| !r.can_raise) && lv.rows[4].can_lower);
         assert_eq!(player_of(&s, &me, String::new(), String::new(), false, 0).level_up.map(|l| l.pool), Some(5));
+    }
+
+    #[test]
+    fn each_skill_page_has_its_master_skills_row() {
+        let s = save();
+        let me: Character = serde_json::from_value(s.clone()).unwrap();
+        let rows = player_of(&s, &me, String::new(), String::new(), false, 0).master_rows;
+        assert_eq!(rows.len(), 4);
+        assert_eq!(rows[0].0, "Mastered 0/3  (M)");
+        assert_eq!(rows[2].1[0], "Minor skills: 0 of 1 mastered.");
+        assert_eq!(rows[3].0, "Master Skills: On  (M)");
     }
 
     #[test]
