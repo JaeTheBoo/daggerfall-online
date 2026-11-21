@@ -181,7 +181,8 @@ pub fn classify_solid(field: &LevelField, storeys: &[usize], opts: &SolidOpts) -
                 cand[i].push((ye, field.row[e]));
                 let at_storey =
                     opts.storey_y.is_none_or(|sy| sy.get(st as usize).is_some_and(|&s| (ye - s).abs() <= STOREY_NEAR));
-                if at_storey && !(hh[i] <= ye) {
+                // the JS's `!(H[i] <= y)`: unset (NaN) or higher
+                if at_storey && (hh[i].is_nan() || hh[i] > ye) {
                     hh[i] = ye;
                     row_at[i] = field.row[e];
                 }
@@ -703,11 +704,9 @@ fn shape_solid(field: &LevelField, cls: Classified, opts: &SolidOpts) -> SolidMo
         q.ends = e;
     }
     let mut shown = vec![0u8; n_cells];
-    for i in 0..n_cells {
-        if kind[i] == K_FLOOR {
-            let (c, r) = (i % w, i / w);
-            shown[(h - 1 - r) * w + c] = 1;
-        }
+    for (i, _) in kind.iter().enumerate().filter(|(_, &k)| k == K_FLOOR) {
+        let (c, r) = (i % w, i / w);
+        shown[(h - 1 - r) * w + c] = 1;
     }
     let count = flat.len() + cols.len();
     SolidModel { cell, slabs, flat, cols, y_min: cls.y_min, y_max: cls.y_max, count, shown, classified: cls }
