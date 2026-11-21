@@ -21,6 +21,7 @@ pub mod naval_rams;
 pub mod node_law;
 pub mod past_bay_rows;
 pub mod peer_hulls;
+pub mod places_pull;
 pub mod quest_pack;
 pub mod remains_goods;
 pub mod road_strike;

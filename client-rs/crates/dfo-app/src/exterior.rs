@@ -158,8 +158,16 @@ pub struct Ground {
     /// The pixels built and let go since the hosts last took them.
     events: Vec<PixelEvent>,
     /// The middle ring past the near ring, once the screen starts it.
-    mid: Option<MidRing>,
+    mid: Option<MidRing>, // pkg-winrows-pairs2
+    /// The town's place for the woods (terrainGen.js placesFor): its pixel, its stamped rect (min-inclusive,
+    /// max-exclusive) with its outline (townOutline.js; none for a capital or a grid with no block read), and whether
+    /// the woods close round it (shared.js FOREST_HIDDEN_LOCATION_TYPES).
+    town_outline: Option<TownPlace>,
 }
+
+// pkg-winrows-pairs2
+/// A town's place for the woods: its pixel, its rect with its outline, and whether the woods close round it.
+pub type TownPlace = ((i32, i32), dfo_rulesg::gather_stand::LocationRect, bool);
 
 // pkg-worldhosts-passes
 /// A held pixel for the snow: map pixel, scene corner, samples, normals, tile bytes, ground archive.
@@ -402,6 +410,20 @@ impl Ground {
         let stamp = stamp_town(&ground, town_pixel, loc, blocks, own, capital, town)?;
         g.clear_rect = Some(stamp.1);
         g.stamp = Some(stamp);
+        // pkg-winrows-pairs2: the outline the woods clear round (set_town_tiles' shape; a capital's slice has none)
+        let shape = capital
+            .is_none()
+            .then(|| dfo_terrain::town::set_town_tiles(loc, blocks, &mut vec![0u8; 128 * 128]))
+            .flatten();
+        let hidden = [4, 7, 9, 10, 12, 13].contains(&loc.map_table_data.location_type);
+        let r = &g.stamp.as_ref().map(|s| s.1);
+        g.town_outline = r.map(|r| {
+            let f = |v: i32| f64::from(v);
+            let rect =
+                dfo_rulesg::gather_stand::LocationRect::new(f(r.x_min), f(r.x_max + 1), f(r.y_min), f(r.y_max + 1));
+            let shape = shape.and_then(|s| s.1);
+            (town_pixel, shape.as_deref().map_or(rect.clone(), |s| rect.with_shape(s)), hidden)
+        });
         g.town = std::mem::take(&mut town.scene);
         Ok(g)
     }
@@ -442,6 +464,8 @@ impl Ground {
             owed_since: None,
             events: Vec::new(),
             mid: None,
+            // pkg-winrows-pairs2
+            town_outline: None,
         })
     }
 
@@ -541,6 +565,12 @@ impl Ground {
     pub fn lands_frame(&self) -> dfo_rulesg::lands::Frame {
         let c = &self.continent;
         dfo_rulesg::lands::Frame { x0: c.x0 as f64, y0: c.y0 as f64, w: c.w as f64, h: c.h as f64 }
+    }
+
+    // pkg-winrows-pairs2
+    /// The town's place for the woods; None with no town.
+    pub fn town_place(&self) -> Option<&TownPlace> {
+        self.town_outline.as_ref()
     }
 
     /// The town pixel's stamped rect in its tiles (inclusive), None with no town on it.

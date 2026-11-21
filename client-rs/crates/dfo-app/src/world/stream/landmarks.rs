@@ -10,9 +10,12 @@
 //! `paint`) with the painted road records (dfo-terrain path_tile_mask); each frame culls and picks each one's LOD
 //! (land_draw.rs).
 //!
-//! Departures, named: the zones are read on the authored province rings (no traced land, no relief); no places pull
-//! the woods (FOREST1's pois); a town's clearing is its rect, not its outline; the Blended
-//! climates row's border owners are not read (every tile is the pixel's own zone's); a submesh is drawn in its look's flat
+//! The town's place (terrainGen.js placesFor) pulls the woods in or out about it (terrainNature.js placesPull) and
+//! clears its outline (natureCleared over townOutline.js's shape), handed in by `town_place`; with none handed, the
+//! pixel's stamped rect.
+//!
+//! Departures, named: the zones are read on the authored province rings (no traced land, no relief); no World of
+//! Daggerfall site is a place; the Blended climates row's border owners are not read (every tile is the pixel's own zone's); a submesh is drawn in its look's flat
 //! colour.
 //! The graht-oaks, the roadside pairs and the flats are jungleLayout's storeys (dfo-rulesr
 //! `jungle_layout::jungle_storeys`, with src/world/jungle/jungleRoadside.js standPairs on the road net: the Bay's
@@ -20,7 +23,8 @@
 //! as their species (land_draw.rs: the jungle door's mesh near, the Tree record far); the palms and the floor are
 //! the rainforest archive's flats.
 //!
-//! A pair stands whole or not at all (src/scenes/roadsidePairs.js keptPairs, dfo-rulesr `pair_halves::kept_pairs`);
+//! A pair stands whole or not at all (src/scenes/roadsidePairs.js keptPairs, dfo-rulesr `pair_halves::kept_pairs`),
+//! each tree off the gate's clearing and the pixel's rocks (pixelBuild.js's keep);
 //! near the eye each of its trees is its half of the owner's file (standRoadside), far off its species' own.
 
 use std::collections::HashMap;
@@ -28,8 +32,10 @@ use std::rc::Rc;
 
 use dfo_render::{BillboardBatch, MeshData, TexKey};
 use dfo_rulesg::biomes::{AuthoredLand, Biomes};
+use dfo_rulesg::gather_stand::{inside_rocks, LocationRect, Rock};
 use dfo_rulesg::jungle_nature::{jungle_tiles, JungleIn};
 use dfo_rulesg::lands::{forest_quantile, lands_nine, Frame, PropWhere};
+use dfo_rulesg::places_pull::{places_pull, Poi};
 use dfo_rulesr::jungle_layout::Flat;
 use dfo_rulesr::jungle_layout::{jungle_storeys, StoreysIn};
 use dfo_rulesr::jungle_roadside::StoodPair;
@@ -44,12 +50,13 @@ use dfo_terrain::jungle::bantha::bantha_area_has;
 use dfo_terrain::jungle::region::{
     jungle_depth_at, jungle_nine, jungle_share, JungleField, JUNGLE_BEYOND_MAX, JUNGLE_FIELD_REACH,
 };
-use dfo_terrain::nature::{tile_draw, walk_ground_at, NATURE_CLEARANCE};
+use dfo_terrain::nature::{tile_draw, walk_ground_at};
 use dfo_terrain::pathdata::Paths;
 use dfo_terrain::road_verge::path_tile_mask;
 use dfo_terrain::roads::RoadNet;
 use dfo_terrain::sampler::{HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_BEACH_ELEVATION, STREAMING_TERRAIN_SCALE};
 use dfo_terrain::TERRAIN_SIZE;
+use dfo_worldrules::gate::clearance::{point_near_gate, Clear, WOD_FLAT_GATE_CLEAR_M};
 
 use super::gather::PixelLand;
 use super::{BuiltPixel, PixelHost};
@@ -105,6 +112,14 @@ pub struct Landmarks {
     draw: super::land_draw::LandDraw,
     /// Something drawn changed since the last `take_changed`.
     changed: bool,
+    /// The town's place on its pixel (terrainGen.js placesFor's location), as `town_place` hands it.
+    town: Option<((i32, i32), Poi)>,
+    // shortcut: the streamer holds no gate site nor rock pieces yet, so nothing calls `gate_clear` or `rocks`; wire
+    // them where the gate's site (gateSite.js) and the pixel's rock footprints (rockFootprint) are read.
+    /// The gate's clearing (pixelBuild.js `gateClear`), as `gate_clear` hands it.
+    gate: Option<Clear>,
+    /// By pixel key: its rock pieces' footprints (pixelBuild.js `pixelRocks`), as `rocks` hands them.
+    rocks: HashMap<u32, Vec<Rock>>,
 }
 
 impl Default for Landmarks {
@@ -120,6 +135,9 @@ impl Default for Landmarks {
             painted: HashMap::new(),
             draw: Default::default(),
             changed: false,
+            town: None,
+            gate: None,
+            rocks: HashMap::new(),
         }
     }
 }
@@ -132,6 +150,7 @@ impl PixelHost for Landmarks {
     }
     fn unbuilt(&mut self, key: u32) {
         self.waiting.remove(&key);
+        self.rocks.remove(&key);
         self.painted.remove(&key);
         self.changed |= self.pixels.remove(&key).is_some_and(|h| h.any());
     }
@@ -186,6 +205,7 @@ impl Landmarks {
         self.waiting.clear();
         self.painted.clear();
         self.pixels.clear();
+        self.rocks.clear();
         self.sent = false;
         self.draw.new_place();
         self.changed = false;
@@ -207,6 +227,43 @@ impl Landmarks {
             self.changed |= held.any();
             self.pixels.insert(key, held);
         }
+    }
+
+    /// The town's place (terrainGen.js placesFor): its pixel, its rect in tiles (min-inclusive, max-exclusive) with
+    /// its outline (townOutline.js's shape, None for a capital or a grid with no block read) and whether the woods
+    /// close round it (FOREST_HIDDEN_LOCATION_TYPES). None: no town.
+    pub fn town_place(&mut self, place: Option<&crate::exterior::TownPlace>) {
+        let same = match (&self.town, place) {
+            (Some((p, poi)), Some((q, rect, hide))) => p == q && poi.hide == *hide && poi.rect == *rect,
+            (None, None) => true,
+            _ => false,
+        };
+        if !same {
+            self.town = place.map(|(p, rect, hide)| (*p, Poi { rect: rect.clone(), hide: *hide }));
+        }
+    }
+
+    /// The gate's clearing (gateClearance.js, pixelBuild.js `gateClear`); None: no gate to keep off.
+    #[allow(dead_code)] // shortcut above: no caller until the streamer reads the gate and the rocks
+    pub fn gate_clear(&mut self, clear: Option<Clear>) {
+        self.gate = clear;
+    }
+
+    /// Pixel `key`'s rock pieces' footprints (terrainNature.js rockFootprint, pixel-local), before it stands.
+    #[allow(dead_code)] // shortcut above: no caller until the streamer reads the gate and the rocks
+    pub fn rocks(&mut self, key: u32, rocks: Vec<Rock>) {
+        self.rocks.insert(key, rocks);
+    }
+
+    /// terrainGen.js placesFor on pixel `p`: the town's place where it stands, else the stamped rect `l` holds.
+    fn places(&self, p: (i32, i32), l: &PixelLand) -> Vec<Poi> {
+        let own = self.town.as_ref().filter(|t| t.0 == p).map(|t| t.1.clone());
+        let rect = || {
+            let r = l.rect?;
+            let f = |v: i32| f64::from(v);
+            Some(Poi { rect: LocationRect::new(f(r.x_min), f(r.x_max + 1), f(r.y_min), f(r.y_max + 1)), hide: false })
+        };
+        own.or_else(rect).filter(|p| p.rect.x_max > p.rect.x_min && p.rect.y_max > p.rect.y_min).into_iter().collect()
     }
 
     /// The road painter's tiles of each waiting pixel (`paths` None: not held, or no net painted it).
@@ -300,18 +357,15 @@ impl Landmarks {
             let (half, mid) = ((FOREST_EDGE[1] - FOREST_EDGE[0]) / 2.0, forest_quantile(1.0 - f.woods));
             [mid - half, mid + half]
         });
-        let wood =
-            |x: usize, y: usize, _ti: usize| edge.map_or(0.5, |e| smoothstep(e[0], e[1], cover(x, y))).clamp(0.0, 1.0);
-        let rect = l.rect;
-        let c = NATURE_CLEARANCE;
-        // terrainNature.js layoutLandProps `clear`: the road painter's tiles (roads and tracks) and the town's rect
+        let pois = self.places((px, py), l);
+        let wood = |x: usize, y: usize, _ti: usize| {
+            (edge.map_or(0.5, |e| smoothstep(e[0], e[1], cover(x, y))) + places_pull(&pois, x, y)).clamp(0.0, 1.0)
+        };
+        // terrainNature.js layoutLandProps `clear`: the road painter's tiles (roads and tracks) and the places'
+        // clearings (natureCleared: a town's outline, else its rect)
         let paths = self.path_mask((px, py), l.tiles);
         let clear = |ti: usize| {
-            if paths.get(ti).is_some_and(|&p| p != 0) {
-                return true;
-            }
-            let (x, y) = ((ti % TILES) as i32, (ti / TILES) as i32);
-            rect.is_some_and(|r| x >= r.x_min - c && x < r.x_max + 1 + c && y >= r.y_min - c && y < r.y_max + 1 + c)
+            paths.get(ti).is_some_and(|&p| p != 0) || pois.iter().any(|p| p.rect.cleared(ti % TILES, ti / TILES))
         };
         let owners_of = |_ti: usize| (!owners.is_empty()).then_some(owners.as_slice());
         land_sites(&Sites {
@@ -368,12 +422,8 @@ impl Landmarks {
         let (Some(jn), Some(cn)) = (jungle_nine(jungle, px, py), jungle_nine(canopy, px, py)) else {
             return Default::default();
         };
-        let rect = l.rect;
-        let c = NATURE_CLEARANCE;
-        let cleared = |x: usize, y: usize| {
-            let (x, y) = (x as i32, y as i32);
-            rect.is_some_and(|r| x >= r.x_min - c && x < r.x_max + 1 + c && y >= r.y_min - c && y < r.y_max + 1 + c)
-        };
+        let pois = self.places((px, py), l);
+        let cleared = |x: usize, y: usize| pois.iter().any(|p| p.rect.cleared(x, y));
         let Some(t) = jungle_tiles(&JungleIn {
             px,
             py,
@@ -386,7 +436,7 @@ impl Landmarks {
             share_at: &|x, z| jungle_share(jungle_depth_at(px, py, &jn, x, z)),
             forest_cover: &forest_cover,
             cleared: &cleared,
-            pull: &|_, _| 0.0,
+            pull: &|x, y| places_pull(&pois, x, y),
         }) else {
             return Default::default();
         };
@@ -397,11 +447,18 @@ impl Landmarks {
             &StoreysIn { px, py, tiles: &t, nine: &jn, canopy: Some(&cn), heightmap: l.samples, net: paths.as_ref() },
             &[],
         );
-        // keptPairs: a pair stands whole or not at all
-        // shortcut: keep reads nothing yet (pixelBuild.js's gate clearing and the pixel's rocks are not held here);
-        // pass pointNearGate and insideRocks once the streamer hands this host the gate's clearing and the rocks.
-        let pairs = kept_pairs(lay.pairs, &|_, _| true);
+        let pairs = self.kept((px, py), lay.pairs);
         (lay.graht, pairs, lay.flats)
+    }
+
+    /// keptPairs on pixel `p`: a pair stands whole or not at all, each tree where pixelBuild.js would stand a flat:
+    /// off the gate's clearing and outside the pixel's rocks.
+    fn kept(&self, (px, py): (i32, i32), pairs: Vec<StoodPair>) -> Vec<StoodPair> {
+        let rocks = self.rocks.get(&dfo_intent::world_pixel_key(px, py)).map_or(&[][..], Vec::as_slice);
+        let (gate, fx, fy) = (self.gate.as_ref(), f64::from(px), f64::from(py));
+        let keep =
+            |x: f64, z: f64| !point_near_gate(gate, fx, fy, x, z, WOD_FLAT_GATE_CLEAR_M) && !inside_rocks(rocks, x, z);
+        kept_pairs(pairs, &keep)
     }
 
     /// The landmarks' meshes standing now.
@@ -603,5 +660,48 @@ mod tests {
         let layer = ArenaLayer::default();
         l.past(&layer, 3);
         assert_eq!(l.past.as_ref().map(|p| p.1), Some(3));
+    }
+
+    #[test]
+    fn a_pair_with_a_tree_in_the_gates_clearing_or_a_rock_stands_not_at_all() {
+        use dfo_rulesr::jungle_roadside::PairTree;
+        use dfo_worldrules::gate::clearance::{gate_clear_for, GateSite};
+        let tree = |x| PairTree { species: 1, record: 12, x, z: 500.0, y: 1.0 };
+        let pair =
+            |a, b| StoodPair { kind: 0, js: 1.0, turn: 0.0, ax: 0.0, az: 0.0, y: 1.0, trees: [tree(a), tree(b)] };
+        // TAMRIEL-WIDE: a pixel past the Bay
+        let p = (1500, -120);
+        let mut l = Landmarks::default();
+        let all = || vec![pair(100.0, 110.0), pair(300.0, 310.0), pair(700.0, 710.0)];
+        assert_eq!(l.kept(p, all()).len(), 3, "nothing to keep off");
+        l.rocks(dfo_intent::world_pixel_key(p.0, p.1), vec![[305.0, 0.0, 490.0, 320.0, 9.0, 510.0]]);
+        let site = GateSite { day: 3.0, px: 1500.0, py: -120.0, spot: Some(vec![700.0, 500.0]) };
+        l.gate_clear(gate_clear_for(Some(&site)).map(Clear::One));
+        let kept = l.kept(p, all());
+        assert_eq!(kept, vec![pair(100.0, 110.0)], "the rock fells one pair whole, the gate the other");
+        assert_eq!(l.kept((1501, -120), vec![pair(300.0, 310.0)]).len(), 1, "the rocks are their pixel's alone");
+    }
+
+    #[test]
+    fn a_towns_outline_clears_and_pulls_the_woods_not_its_rect() {
+        let (samples, tiles) = flat();
+        let mut shape = vec![0u8; TILES * TILES];
+        for y in 60..68 {
+            for x in 60..68 {
+                shape[y * TILES + x] = 1;
+            }
+        }
+        let rect = LocationRect::new(10.0, 118.0, 10.0, 118.0).with_shape(&shape);
+        let p = (1500, -120);
+        let mut l = Landmarks::default();
+        let lr = dfo_terrain::location::LocationRect { x_min: 10, x_max: 117, y_min: 10, y_max: 117 };
+        let land = PixelLand { samples: &samples, tiles: &tiles, rect: Some(lr), flats: &[] };
+        let by_rect = l.places(p, &land);
+        assert!(by_rect[0].rect.cleared(20, 20), "with no place handed, the stamped rect");
+        l.town_place(Some(&(p, rect, true)));
+        let pois = l.places(p, &land);
+        assert!(!pois[0].rect.cleared(20, 20) && pois[0].rect.cleared(64, 64), "the outline, not the rect");
+        assert!(places_pull(&pois, 64, 70) > 0.9, "a hidden town's woods close round it");
+        assert!(l.places((1501, -120), &land)[0].rect.cleared(20, 20), "another pixel keeps its own rect");
     }
 }

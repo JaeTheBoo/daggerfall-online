@@ -67,6 +67,10 @@ impl LocationRect {
         self.outline = Some(dfo_terrain::town::tile_distance(shape, TILES, TILES));
         self
     }
+    /// `outlineDistance(shape)[y * 128 + x]`: tile (x, y)'s distance to the town's outline; None with no outline.
+    pub fn outline_at(&self, x: usize, y: usize) -> Option<f64> {
+        self.outline.as_ref().map(|d| d.get(y * TILES + x).copied().unwrap_or(f64::INFINITY))
+    }
     /// `natureCleared(rect, x, y)`.
     pub fn cleared(&self, x: usize, y: usize) -> bool {
         if let Some(d) = &self.outline {
