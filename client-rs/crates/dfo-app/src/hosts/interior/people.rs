@@ -52,6 +52,10 @@ pub struct Met {
     pub quality: f64,
     pub region: f64,
     pub climate: f64,
+    // pkg-winrows-talk: the Living World resident behind this person, and legacyHost.js topicRows' (topic, label)
+    // rows the client lays on their talk.
+    pub resident: Option<serde_json::Value>,
+    pub topics: Vec<(String, String)>,
 }
 
 /// `block`'s subrecord `record`: its interior people records and its FLD building record.
@@ -95,6 +99,17 @@ pub fn pick(eye: [f64; 3], dir: [f64; 3], people: &[Person]) -> Option<(usize, f
     let hits = people.iter().enumerate().filter_map(|(i, p)| Some((i, boxed(p)?)));
     hits.filter(|&(_, t)| t <= super::doors::RAY_DISTANCE).min_by(|a, b| a.1.total_cmp(&b.1))
 }
+
+// pkg-winrows-streetpress
+/// One person's box hit along the ray (`pick`'s box), for the shared aim (hosts/windows/aim.rs).
+pub fn hit(p: &Person, eye: [f64; 3], dir: [f64; 3]) -> Option<f64> {
+    let (min, max) = (
+        [p.at[0] - HIT_RADIUS, p.at[1] - HIT_HEIGHT / 2.0, p.at[2] - HIT_RADIUS],
+        [p.at[0] + HIT_RADIUS, p.at[1] + HIT_HEIGHT / 2.0, p.at[2] + HIT_RADIUS],
+    );
+    super::doors::ray_aabb(eye, dir, (min, max))
+}
+// pkg-winrows-streetpress end
 
 /// A talk partner who knows nothing of the person: each macro reads its no-source answer.
 struct Stranger;

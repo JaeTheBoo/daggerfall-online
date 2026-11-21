@@ -83,6 +83,11 @@ pub fn act_route(intent: &Intent, b: &mut ActBooks) -> Option<UiRoute> {
             _ => UiRoute::Local("the shop's own window (the trade, the talk or the guild service it opens)"),
         },
         Intent::LevelUp(ask) => level_up(*ask, b),
+        // pkg-winrows-talk2: townTalk.js openTalkWindow's pick (talkWindow.js TalkWindow): the talk engine answers a
+        // topic on the page and sends the realm nothing; a legacy row was turned into the legacy host's Topic press
+        // before it got here (dfo-app talk_topics.rs).
+        Intent::TalkPick(_) | Intent::Goodbye => UiRoute::Local("townTalk.js: the talk's topic, answered on the page"),
+        // pkg-winrows-talk2
         _ => return None,
     })
 }
@@ -111,6 +116,15 @@ fn level_up(ask: LevelAsk, b: &mut ActBooks) -> UiRoute {
 
 #[cfg(test)]
 mod tests {
+    // pkg-winrows-talk2
+    #[test]
+    fn a_talk_pick_is_the_pages_own_step() {
+        let mut b = ActBooks::default();
+        assert!(matches!(act_route(&Intent::TalkPick(2), &mut b), Some(UiRoute::Local(_))));
+        assert!(matches!(act_route(&Intent::Goodbye, &mut b), Some(UiRoute::Local(_))));
+    }
+    // pkg-winrows-talk2
+
     use super::*;
 
     #[test]

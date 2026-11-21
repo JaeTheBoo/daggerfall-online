@@ -597,6 +597,9 @@ dependencies = [
  "dfo-rulesq",
  "dfo-rulesr",
  "dfo-rulest",
+ "dfo-rulestalk",
+ "dfo-rulesw",
+ "dfo-rulesx",
  "dfo-rulesy",
  "dfo-scene",
  "dfo-scenerules",
@@ -635,6 +638,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "sha2",
  "tokio",
  "windows-sys 0.59.0",
  "winit",
@@ -871,6 +875,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.3.4",
  "indexmap",
+ "miniz_oxide 0.8.9",
  "regex",
  "reqwest",
  "serde_json",
@@ -956,6 +961,21 @@ dependencies = [
  "dfo-intent",
  "dfo-net",
  "dfo-wire",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesaa"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesd",
+ "dfo-rulesg",
+ "dfo-scenerules",
  "serde_json",
 ]
 
@@ -1366,6 +1386,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulestalk"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-rulesd",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-tail",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulesu"
 version = "0.1.0"
 dependencies = [
@@ -1394,6 +1426,31 @@ dependencies = [
  "dfo-rulesd",
  "dfo-sysa",
  "dfo-travel",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesw"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-audio",
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-net",
+ "dfo-powers",
+ "dfo-rulesd",
+ "dfo-rulesm",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
  "serde_json",
 ]
 

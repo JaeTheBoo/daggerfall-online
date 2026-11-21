@@ -8,6 +8,8 @@ pub mod boxes;
 pub mod death;
 pub mod doors;
 pub mod load_classic;
+pub mod loot_pick;
+pub mod pixel_ground;
 pub mod widgets;
 
 use boxes::{BoxAnswer, DecisionBox, InputBox};
@@ -102,6 +104,17 @@ pub struct Mounted {
     /// The classic widgets opened by a key or a door (widgets.rs).
     pub widgets: widgets::Widgets,
     art: Option<widgets::WidgetArt>,
+    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once per window size: the size
+    /// it was drawn for, and the size the screen stands at now.
+    ground: Option<(dfo_ui::TexId, (f64, f64))>,
+    ground_want: (f64, f64),
+    /// The pile under the crosshair this frame (classicLootFrame): its body's key and frame, over a loot arrival's.
+    pub pile: Option<(u64, LootFrame)>,
+    /// The place a move is bound for is a building's inside: its load is the hotbar's ring (interiorLoadMark.js).
+    pub interior_door: bool,
+    interior: dfo_ui_hud::interior_load::InteriorLoad,
+    /// The pile row the activate key took (the quick door's take), for the client to ask of the body.
+    pub pile_take: Option<(u64, usize)>,
 }
 
 impl Mounted {
@@ -202,6 +215,12 @@ impl Mounted {
             };
         }
         let now_ms = self.clock * 1000.0;
+        // interiorLoadMark.js: a building's door loads under a ring over the hotbar, the full screen aside
+        if busy && self.interior_door && !self.interior.on() {
+            self.interior.mark(true, now_ms);
+        }
+        self.interior.sync(busy);
+        let busy = busy && !self.interior.aside();
         if let Some(l) = self.loading.as_mut() {
             l.sync(now_ms, busy, &self.place, "Loading");
             if !l.shown() && !l.held() {
@@ -277,6 +296,14 @@ impl Mounted {
                 self.shot = Some((still, self.clock * 1000.0, caption));
             }
         }
+        // groundFor: drawn again only when the window's size moved, while a loading screen stands
+        let want = self.ground_want;
+        if self.loading.is_some() && want.0 > 0.0 && self.ground.is_none_or(|g| g.1 != want) {
+            // shortcut: a size's texture is not freed when the next is drawn (the renderer frees none); a resize
+            // during a load is rare, upgrade with the renderer's texture free
+            let (gw, gh, rgba) = pixel_ground::draw(want.0, want.1, 0.0);
+            self.ground = Some((ui.upload(gpu, gw, gh, &rgba), want));
+        }
     }
 
     /// A key down or up for the classic widgets, `actions` the key's bindings: the UseMagicItem key opens the
@@ -293,6 +320,13 @@ impl Mounted {
         if let Some(out) = self.widgets.key(code, ch, down, closes) {
             self.intents.extend(out);
             return true;
+        }
+        // the quick door: the activate key takes the pile's lit row (the first), one piece of its stack
+        if down && self.modal.is_none() && actions.contains(&"ActivateCenterObject") {
+            if let Some((key, _)) = &self.pile {
+                self.pile_take = Some((*key, 0));
+                return true;
+            }
         }
         if down && self.modal.is_none() && actions.contains(&"UseMagicItem") {
             if let Some(p) = p {
@@ -431,7 +465,9 @@ impl Mounted {
         if let Some(t) = self.blood_tex {
             self.blood.draw(q, t, blood_art::BLOOD_BASE, w, h);
         }
-        if let Some((f, _)) = &self.loot {
+        if let Some((_, f)) = &self.pile {
+            draw_loot_panel(q, m, font, f, Some(0), None, None, None);
+        } else if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
         if let Some(d) = self.death.as_ref().filter(|_| !self.enhanced) {
@@ -457,6 +493,8 @@ impl Mounted {
         if let Some(p) = &self.prison {
             p.draw(q, None, font, w, h);
         }
+        // the ring over the hotbar, 108 px up at the HUD's scale (interiorLoadMark.js)
+        self.interior.draw(q, (w / 2.0, h - 108.0), self.clock * 1000.0);
         if let Some(l) = &self.loading {
             let now = self.clock * 1000.0;
             let a = l.opacity(now);
@@ -464,8 +502,17 @@ impl Mounted {
                 let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
                 let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
                 let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
-                // shortcut: the 'art' mode's night sky (pixelGround.js) is not drawn under the plate; the ink stands
-                l.draw(q, &faces, w, h, now, None, shot, caption);
+                self.ground_want = (w, h);
+                let tex = self.ground.map(|g| g.0);
+                let from = q.len();
+                l.draw(q, &faces, w, h, now, tex, shot, caption);
+                // `.px-ground`: 150% of the screen from -25%, drifting to 4%, 2% of itself over 160 s and back
+                if let Some(g) = q[from..].iter_mut().find(|g| g.tex.is_some() && g.tex == tex) {
+                    let t = (self.clock / 160.0) % 2.0;
+                    let k = if t <= 1.0 { t } else { 2.0 - t };
+                    let (gw, gh) = (w * 1.5, h * 1.5);
+                    (g.x, g.y, g.w, g.h) = (-w * 0.25 + gw * 0.04 * k, -h * 0.25 + gh * 0.02 * k, gw, gh);
+                }
             } else if a > 0.0 {
                 q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
                 let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
@@ -490,6 +537,29 @@ fn decode_png(blob: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
 /// `shotCaption(shot)`: the place and the day it was taken, `Place · 3 Mar 2026`.
 // shortcut: the day is read in UTC, not the machine's zone; upgrade with a local-time source.
 fn shot_caption(place: &str, at_ms: f64) -> String {
+    caption_at(place, at_ms + local_offset_s(at_ms) * 1000.0)
+}
+
+/// The zone's offset from UTC at `at_ms`, seconds (`Date`'s local getters).
+#[cfg(unix)]
+fn local_offset_s(at_ms: f64) -> f64 {
+    let t = (at_ms / 1000.0).floor() as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed it, and reads only `t`.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    if unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
+        return 0.0;
+    }
+    tm.tm_gmtoff as f64
+}
+
+// shortcut: no zone read off unix, so the date is UTC's; upgrade with the platform's zone where one ships.
+#[cfg(not(unix))]
+fn local_offset_s(_at_ms: f64) -> f64 {
+    0.0
+}
+
+/// shotCaption's words for a moment already in the zone's own time.
+fn caption_at(place: &str, at_ms: f64) -> String {
     const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     // days since the epoch to the civil date (Howard Hinnant's days_from_civil, inverted)
     let z = (at_ms / 86_400_000.0).floor() as i64 + 719_468;
@@ -555,8 +625,11 @@ mod tests {
 
     #[test]
     fn the_loading_screen_names_its_place_and_asks_for_one_shot() {
-        assert_eq!(shot_caption("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
-        assert_eq!(shot_caption("", 0.0), "1 Jan 1970");
+        assert_eq!(caption_at("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
+        assert_eq!(caption_at("", 0.0), "1 Jan 1970");
+        // the zone's offset moves the day: the caption reads the same moment as the zone's clock does
+        let at = 1_772_496_000_000.0 + 43_200_000.0;
+        assert_eq!(shot_caption("", at), caption_at("", at + local_offset_s(at) * 1000.0));
         let mut m = Mounted { place: "Wayrest".into(), ..Mounted::new() };
         m.watch(&hud(100.0), None, true);
         m.frame(1.0);
@@ -615,5 +688,14 @@ mod tests {
         assert!(m.loot.is_some());
         m.frame(LOOT_HOLD + 0.1);
         assert!(m.loot.is_none());
+    }
+
+    #[test]
+    fn a_buildings_door_loads_under_the_ring_not_the_screen() {
+        let mut m = Mounted { interior_door: true, ..Mounted::default() };
+        m.watch(&Hud::default(), None, true);
+        assert!(m.interior.on() && m.interior.aside());
+        m.watch(&Hud::default(), None, false);
+        assert!(!m.interior.on());
     }
 }

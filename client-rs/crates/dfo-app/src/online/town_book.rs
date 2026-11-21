@@ -4,7 +4,6 @@
 //! and the account's answers. Nothing here decides an outcome: every row only opens what the server answers.
 
 use crate::hosts::windows::feed::{Answer, DriveWord};
-use crate::hosts::windows::harbour::PortTown;
 use crate::hosts::windows::town_econ::TownEconHost;
 use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
 use dfo_rulesm::town_econ::TownRow;
@@ -120,25 +119,6 @@ impl Registry {
             m.insert(t.map_id, p);
         }
         p
-    }
-
-    /// src/scenes/harbourHost.js `navalHarbourNear` on the Bay: the port towns out to SEA_RING, the 3 x 3 first
-    /// (harbourBook.js HARBOUR_TOWN_ORDER), each by its directory id.
-    // shortcut: the ether isles, Arena's ports and the registry past the Bay (worldPlaces) are not read online.
-    pub fn port_towns(&self, x: i32, y: i32) -> Vec<PortTown> {
-        let mut out: Vec<PortTown> = Vec::new();
-        for [dx, dy] in dfo_rulesd::systems::naval::harbour_book::harbour_town_order() {
-            let (px, py) = (x + dx as i32, y + dy as i32);
-            let Some(t) = self.at(px, py) else { continue };
-            if !self.is_port(t) {
-                continue;
-            }
-            let id = t.map_id.to_string();
-            if !out.iter().any(|o| o.id == id) {
-                out.push(PortTown { id, x: px, y: py, name: Some(t.name.clone()) });
-            }
-        }
-        out
     }
 
     /// townOf(mapId) as the town economy reads it.
@@ -391,7 +371,6 @@ mod tests {
         assert_eq!(r.at(11, 10).unwrap().map_id, 8);
         assert!(r.town(9).is_none());
         // no MAPS behind it: no port
-        assert!(r.port_towns(10, 10).is_empty());
         assert_eq!(r.places().len(), 2);
     }
 

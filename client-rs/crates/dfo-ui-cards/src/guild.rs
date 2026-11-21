@@ -252,6 +252,7 @@ pub fn logo_view(f: &LogoFacts) -> LogoView {
         can_send: f.may && !f.under_review,
         can_withdraw: f.may && f.under_review,
         can_take_down: f.may && f.approved,
+        picture: None,
     }
 }
 

@@ -265,6 +265,9 @@ pub struct Skill {
     pub value: i32,
     /// The sheet's page: 1 primary, 2 major, 3 minor, 4 miscellaneous.
     pub page: u8,
+    /// The skill is one of the character's mastered skills (masterSkills.js isMasteredSkill).
+    #[serde(default)]
+    pub mastered: bool,
 }
 
 /// One spell in the player's spellbook.
@@ -290,6 +293,12 @@ pub struct Spell {
 pub struct Talk {
     pub lines: Vec<String>,
     pub options: Vec<String>,
+    // pkg-winrows-talk: the Living World resident spoken to (legacyHost.js topicRows' `res`, as JSON text), and the topic keys of
+    // the options' last rows, in order (the legacy Topic press each row sends).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resident: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub topics: Vec<String>,
 }
 
 /// What the player's screens show: the character sheet, the pack, the journal, the spells and an open talk.
@@ -305,6 +314,10 @@ pub struct Player {
     /// The carried weight and the most the player can carry, kg.
     pub encumbrance: (i32, i32),
     pub skills: Vec<Skill>,
+    /// The skill pages' Master Skills row (charsheet.js SOFTCAP3/4), pages 1..4 in order: the row's words and the rows
+    /// its OK box says when M is pressed. Empty where the world does not say.
+    #[serde(default)]
+    pub master_rows: Vec<(String, Vec<String>)>,
     pub items: Vec<Item>,
     /// The active quests' journal entries, each a list of lines.
     pub quests: Vec<Vec<String>>,
@@ -336,6 +349,9 @@ pub struct Player {
     /// The level-up rollout, while one is open.
     #[serde(default)]
     pub level_up: Option<LevelUp>,
+    /// The character's back story (the save's `backStory`), as the history window pages it.
+    #[serde(default)]
+    pub history: Vec<String>,
     /// The quest the HUD's tracker card shows.
     #[serde(default)]
     pub tracker: Option<Tracker>,
@@ -347,6 +363,9 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The rows the client itself read for the door's window (a Hall of Records' page); the prompt's rows otherwise.
+    #[serde(default)]
+    pub door_rows: Vec<String>,
     /// The circles the travel map draws: each held bounty's and each revenant lair heard of (src/ui/bounty/bountyMapMark.js).
     #[serde(default)]
     pub map_marks: Vec<MapMark>,
@@ -477,6 +496,9 @@ pub struct GuildWare {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Guild {
     pub name: String,
+    /// The approved logo's id (the view's `logo`), its picture served at `/v1/guilds/logo/:id`.
+    #[serde(default)]
+    pub logo: Option<String>,
     /// The shop, or why it could not be read.
     pub shop_error: Option<String>,
     pub shop_open: bool,
@@ -572,6 +594,12 @@ pub struct LevelUp {
     pub all_maxed: bool,
     pub vitals: Vec<(String, String)>,
     pub ribbon: Vec<String>,
+    /// levelProgress: the bar's label, its points now and at the next level, and whether the cap is reached.
+    #[serde(default)]
+    pub progress: Option<(String, f64, f64, bool)>,
+    /// riseRibbon's facts beside each `ribbon` name: the shown value, whether it just rose, its career group.
+    #[serde(default)]
+    pub ribbon_facts: Vec<(i32, bool, String)>,
 }
 
 /// The quest the tracker card shows, worded by the quest lens.
@@ -844,7 +872,7 @@ mod tests {
                 icon: 3,
                 ..Spell::default()
             }],
-            talk: Some(Talk { lines: vec!["Well met.".into()], options: vec!["Rumors".into()] }),
+            talk: Some(Talk { lines: vec!["Well met.".into()], options: vec!["Rumors".into()], ..Talk::default() }),
             shop: Some(Shop { kind: ShopKind::Merchant { service: "Sell".into() }, portal: None, wardrobe: None }),
             trade: Some(Trade { mode: TradeKind::Repair, cost: 40, ..Trade::default() }),
             level_up: Some(LevelUp { pool: 3, ..LevelUp::default() }),

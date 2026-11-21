@@ -84,11 +84,16 @@ pub struct AuraHost {
 }
 
 impl AuraHost {
-    /// `issued`: a token minted, with the aura and kit it said.
-    // shortcut: the online driver's minted token (driver.rs Done::Issued) does not reach the magic hosts yet; drop this
-    // allow when it calls here.
-    #[allow(dead_code)]
-    pub fn issued(&mut self, aura: Option<String>, kit: Option<String>) {
+    /// `issued`: a token minted, with the aura and kit it said; a word the token leaves out keeps the last one heard.
+    pub fn issued(&mut self, who: &serde_json::Value) {
+        let (mut aura, mut kit) = self.heard.clone().unwrap_or_default();
+        let word = |v: &serde_json::Value| v.as_str().map(str::to_string);
+        if let Some(a) = who.get("aura") {
+            aura = word(a);
+        }
+        if let Some(k) = who.get("armory") {
+            kit = word(k);
+        }
         self.heard = Some((aura, kit));
     }
 
@@ -246,10 +251,18 @@ mod tests {
     }
 
     #[test]
+    fn a_token_word_left_out_keeps_the_last_heard() {
+        let mut h = AuraHost::default();
+        h.issued(&serde_json::json!({"aura": "ember", "armory": "kit1"}));
+        h.issued(&serde_json::json!({"aura": null}));
+        assert_eq!(h.heard, Some((None, Some("kit1".to_string()))));
+    }
+
+    #[test]
     fn a_wear_the_token_did_not_say_is_said_again_once() {
         let mut h = AuraHost::default();
         let mut asks = Vec::new();
-        h.issued(None, None);
+        h.issued(&serde_json::json!({}));
         h.step(0.0, &feed(vec![]), [0.0; 3], &mut asks);
         h.step(0.1, &feed(vec![]), [0.0; 3], &mut asks);
         assert_eq!(asks, vec![ask("online", "rehello", vec![])]);

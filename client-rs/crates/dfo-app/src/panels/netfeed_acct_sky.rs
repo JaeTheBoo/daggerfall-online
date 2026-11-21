@@ -3,94 +3,14 @@
 //! the captain's (src/ui/captainTreeWindow.js over the save's `modData.Captain` ledger record) for `feed.captain`.
 
 use dfo_tail::revenant::stars as rs;
-use dfo_ui_desk::sky::{tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWords};
+use dfo_ui_desk::sky::{tone_grave, tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWords};
 use dfo_ui_world::firmament::{NodeKind, StatLine};
 use serde_json::{json, Value};
 
-/// `RVN_SKY_EDGE`.
-const RVN_SKY_EDGE: f64 = 820.0;
-
-/// revenantStarsWindow.js NAMES: a star's name, its id where none is written (`rvnStarName`).
-fn star_name(id: &str) -> String {
-    let n = match id {
-        "oath" => "The Oath",
-        "b_hp1" => "Grave-Cold Flesh",
-        "b_hp2" => "Knitting Bones",
-        "b_iron" => "Iron Sinew",
-        "b_hp3" => "Hollow Heart",
-        "b_deathless" => "Deathless",
-        "b_bl1" => "Old Grudge",
-        "b_bl2" => "Remembered Wounds",
-        "b_relent" => "Relentless",
-        "b_bl3" => "Killing Edge",
-        "b_rage" => "Bloodrage",
-        "g_pow1" => "Grave Whisper",
-        "g_pow2" => "Cold Breath",
-        "g_focus" => "Dark Focus",
-        "g_pow3" => "Deep Well",
-        "g_pact" => "Grave Pact",
-        "g_hst1" => "Quick Hands",
-        "g_hst2" => "Short Breath",
-        "g_rite" => "Swift Rite",
-        "g_hst3" => "Ready Word",
-        "g_wake" => "Awakened Art",
-        "r_odd1" => "Road-Wise",
-        "r_haul1" => "Deep Pockets",
-        "r_far" => "Far-Walker",
-        "r_haul2" => "Keen Eye",
-        "r_fortune" => "Fortune's Road",
-        "r_loy1" => "Bound Word",
-        "r_rest1" => "Quick to Mend",
-        "r_bound" => "Oathbound",
-        "r_rest2" => "Tireless",
-        "r_vigil" => "Undying Vigil",
-        _ => id,
-    };
-    n.into()
-}
-
-fn aspect(sec: &str) -> &str {
-    match sec {
-        "blade" => "The Blade",
-        "grave" => "The Grave",
-        "road" => "The Road",
-        s => s,
-    }
-}
-
-fn pct(a: f64) -> String {
-    format!("{}%", (a * 100.0).round())
-}
-
-/// `rvnStarStatWords(key, v)`.
-fn stat_words(key: &str, v: f64) -> String {
-    let sign = if v > 0.0 {
-        "+"
-    } else if v < 0.0 {
-        "-"
-    } else {
-        ""
-    };
-    let a = v.abs();
-    match key {
-        "health" => format!("Health {sign}{}", pct(a)),
-        "blows" => format!("Damage {sign}{}", pct(a)),
-        "art" => format!("Art strength {sign}{}", pct(a)),
-        "haste" => format!("Its art can be used again {} sooner", pct(a)),
-        "awaken" => "Learns an art of its kind, if it was born without one".into(),
-        "bold" => "Brings back nothing if it returns hurt".into(),
-        "odds" => format!("Mission odds {sign}{}", pct(a * dfo_tail::revenant::errands::ODDS_PER)),
-        "haul" => format!("Mission gold and materials {sign}{}", pct(a)),
-        "road" if v >= 0.0 => format!("Missions {} shorter", pct(a)),
-        "road" => format!("Missions {} longer", pct(a)),
-        "loyal" => format!("Loyalty losses {} smaller", pct(a)),
-        "rest" => format!("Rests {} shorter", pct(a)),
-        k => format!("{k} {sign}{}", pct(a)),
-    }
-}
+use dfo_scenerules::ui::top::revenant_stars_window as words;
 
 fn line(k: &str, v: f64) -> StatLine {
-    StatLine { text: stat_words(k, v), neg: v < 0.0 || k == "bold", capped: false }
+    StatLine { text: words::rvn_star_stat_words(k, v), neg: v < 0.0 || k == "bold", capped: false }
 }
 
 fn ids(v: &[String]) -> Value {
@@ -101,6 +21,15 @@ fn owned(v: Vec<&'static str>) -> Vec<String> {
     v.into_iter().map(String::from).collect()
 }
 
+/// revenantCompanions.js `swornStarsRefusal`: why its sky may not change now (no longer sworn, or away on a mission).
+fn sworn_stars_refusal(r: &Value) -> Option<String> {
+    if r.get("sworn") != Some(&Value::Bool(true)) {
+        return Some("It is no longer sworn to you.".into());
+    }
+    (dfo_tail::revenant::companions::state_of(Some(r)) == "errand")
+        .then(|| "It's away on a mission. Set its stars when it returns.".into())
+}
+
 /// A sworn revenant's sky (`mountRevenantStarsWindow`'s descriptor) over its record in the revenant book.
 pub struct RvnSky {
     record: Value,
@@ -109,11 +38,14 @@ pub struct RvnSky {
 }
 
 impl RvnSky {
-    /// The first sworn revenant of the book's list, or none.
-    // CLIENT-DECIDES: the JS opens one sworn revenant's sky by its id from the revenant page; the feed holds one sky,
-    // the first sworn one listed.
-    pub fn of(list: &[Value]) -> Option<RvnSky> {
-        let record = list.iter().find(|r| r.get("sworn") == Some(&Value::Bool(true)))?.clone();
+    /// Every sworn revenant's sky in the book's list, by its id (firmamentOver.js:revenantStarsOver opens one by id).
+    pub fn all(list: &[Value]) -> Vec<(String, RvnSky)> {
+        let sworn = list.iter().filter(|r| r.get("sworn") == Some(&Value::Bool(true)));
+        sworn.map(|r| (r.get("id").and_then(Value::as_str).unwrap_or("").to_string(), RvnSky::of(r.clone()))).collect()
+    }
+
+    /// One revenant record's sky.
+    pub fn of(record: Value) -> RvnSky {
         let kind = |k: &str| match k {
             "start" => NodeKind::Start,
             "notable" => NodeKind::Notable,
@@ -125,7 +57,7 @@ impl RvnSky {
             .map(|s| SkyStar { id: s.id.into(), kind: kind(s.kind), x: s.pos[0], y: s.pos[1] })
             .collect();
         let edges = rs::star_edges().into_iter().map(|(a, b)| (a.into(), b.into())).collect();
-        Some(RvnSky { record, stars, edges })
+        RvnSky { record, stars, edges }
     }
 
     /// `rvnStarsOf(record)`: level, xp, next and points.
@@ -145,7 +77,7 @@ impl SkyState for RvnSky {
         &self.edges
     }
     fn edge(&self) -> f64 {
-        RVN_SKY_EDGE
+        words::RVN_SKY_EDGE
     }
     fn seed(&self) -> u32 {
         31337
@@ -175,18 +107,12 @@ impl SkyState for RvnSky {
         }
     }
     fn name(&self, id: &str) -> String {
-        star_name(id)
+        words::rvn_star_name(id)
     }
     /// `rvnStarKindWords`.
     fn kind_words(&self, id: &str) -> String {
-        let Some(s) = rs::star_of(id) else { return String::new() };
-        let kind = match s.kind {
-            "start" => return "Starting star".into(),
-            "keystone" => "keystone",
-            "notable" => "notable",
-            _ => "star",
-        };
-        format!("{} · {kind}", aspect(s.sec))
+        let star = rs::star_of(id).map(|s| json!({ "kind": s.kind, "sec": s.sec }));
+        words::rvn_star_kind_words(star.as_ref())
     }
     /// `rvnStarLines`.
     fn stat_lines(&self, id: &str) -> Vec<StatLine> {
@@ -194,9 +120,10 @@ impl SkyState for RvnSky {
     }
     /// `rvnSkySummary`, with the side panel's "none" line when nothing is taken.
     fn summary(&self, held: &[String]) -> Vec<StatLine> {
-        let s = rs::star_stats(Some(&ids(held)));
-        let lines: Vec<StatLine> =
-            rs::STAR_STATS.iter().filter(|k| s.get(k) != 0.0).map(|k| line(k, s.get(k))).collect();
+        let lines: Vec<StatLine> = words::rvn_sky_summary(Some(&ids(held)))
+            .into_iter()
+            .map(|l| StatLine { text: l.text, neg: l.neg, capped: false })
+            .collect();
         if lines.is_empty() {
             return vec![StatLine {
                 text: "No stars taken yet. Start next to the Oath.".into(),
@@ -208,34 +135,14 @@ impl SkyState for RvnSky {
     }
     /// `rvnStarRefusal`.
     fn refusal(&self, held: &[String], id: &str, points: i64) -> Option<String> {
-        rs::star_of(id)?;
-        let h = owned(rs::held_stars(Some(&ids(held)), f64::INFINITY));
-        if h.iter().any(|x| x == id) {
-            return None;
-        }
-        let way = rs::way_to(Some(&ids(&h)), id).unwrap_or_default();
-        if way.is_empty() {
-            return Some("This star isn't connected to any star it has taken.".into());
-        }
-        let left = points - (h.len() as i64 - 1);
-        if way.len() as i64 > left {
-            let need = way.len();
-            let unit = if need == 1 { "point" } else { "points" };
-            return Some(format!(
-                "Reaching this star costs {need} {unit}. It has {}. It gets one point per level after the first, and \
-                 one per rank past the first.",
-                left.max(0)
-            ));
-        }
-        None
+        words::rvn_star_refusal(Some(&ids(held)), id, points as f64)
     }
-    // shortcut: the Grave's own violet tone (GRAVE_TONE) is drawn in the Firmament's main tone. Upgrade when SkyTone
-    // takes a third ring.
+    /// revenantStarsWindow.js tones: the road verdigris, the Grave its own violet, the rest the main brass.
     fn tone(&self, id: &str) -> SkyTone {
-        if rs::star_of(id).is_some_and(|s| s.sec == "road") {
-            tone_life()
-        } else {
-            tone_main()
+        match rs::star_of(id).map(|s| s.sec) {
+            Some("road") => tone_life(),
+            Some("grave") => tone_grave(),
+            _ => tone_main(),
         }
     }
     fn chips(&self, pending: &[String]) -> Vec<String> {
@@ -292,7 +199,6 @@ impl SkyState for RvnSky {
     fn take(&self, n: usize) -> String {
         format!("Click to take: {n} {}.", if n == 1 { "point" } else { "points" })
     }
-    // shortcut: rvnArtNote (revenantArts.js artOf/drawArt/taughtArt) and swornStarsRefusal are not said.
     fn lore(&self) -> SkyLore {
         SkyLore {
             head: Some("What its stars do".into()),
@@ -305,9 +211,15 @@ impl SkyState for RvnSky {
                 ),
                 ("The Road".into(), "Missions and loyalty: mission odds, loot, travel time, loyalty and rest.".into()),
             ],
-            notes: vec![
-                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into()
-            ],
+            // rvnArtNote: its art (born, awakened or the one Awakened Art would teach), then the price of a change
+            notes: [
+                words::rvn_art_note(Some(&self.record)),
+                "Changing its stars is free, but not while it's away. Its health and damage change at once.".into(),
+                sworn_stars_refusal(&self.record).unwrap_or_default(),
+            ]
+            .into_iter()
+            .filter(|n| !n.is_empty())
+            .collect(),
         }
     }
 }
@@ -325,4 +237,37 @@ pub fn captain_of(e: &Value, accepted: Option<&[String]>) -> Option<dfo_ui_desk:
     let accepted = accepted.map(|a| json!(a));
     let tree = ct::held_stars(accepted.as_ref().or(r.get("tree")).unwrap_or(&json!(["helm"])), c.points as f64);
     Some(crate::panels::desk::captain_data(info, tree.into_iter().map(String::from).collect()))
+}
+
+#[cfg(test)]
+mod stars_tests {
+    use super::*;
+
+    #[test]
+    fn the_stars_speak_the_window_words_and_its_refusal() {
+        let list = [json!({ "id": "r1", "name": "Grushnak", "sworn": true, "mobileType": 7, "companion": {} })];
+        let all = RvnSky::all(&list);
+        assert_eq!(all.len(), 1);
+        let sky = RvnSky::of(list[0].clone());
+        assert_eq!(sky.name("b_hp1"), "Grave-Cold Flesh");
+        assert_eq!(sky.tone("g_pow1"), tone_grave());
+        assert_eq!(sky.tone("b_hp1"), tone_main());
+        assert_eq!(sky.kind_words("oath"), "Starting star");
+        assert_eq!(sky.refusal(&["oath".into()], "nowhere", 3).as_deref(), Some("Unknown star."));
+        assert_eq!(sworn_stars_refusal(&json!({ "sworn": false })).as_deref(), Some("It is no longer sworn to you."));
+        assert_eq!(sworn_stars_refusal(&list[0]), None);
+    }
+
+    #[test]
+    fn a_companions_stars_open_its_own_sky() {
+        let list = [
+            json!({ "id": "r1", "name": "Grushnak", "sworn": true, "mobileType": 7, "companion": {} }),
+            json!({ "id": "r2", "name": "Velka", "sworn": true, "mobileType": 7, "companion": {} }),
+        ];
+        let rvn_skies = RvnSky::all(&list).into_iter().map(|(id, s)| (id, Box::new(s) as _)).collect();
+        let feed = crate::panels::feed::Feed { rvn_skies, ..Default::default() };
+        assert_eq!(feed.sky_now().map(|s| s.label()).as_deref(), Some("Grushnak's Stars"));
+        *feed.sky_pick.borrow_mut() = Some("r2".into());
+        assert_eq!(feed.sky_now().map(|s| s.label()).as_deref(), Some("Velka's Stars"));
+    }
 }

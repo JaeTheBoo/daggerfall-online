@@ -62,7 +62,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             card.flipped = true;
             Box::new(Stats(card, None))
         }
-        PanelId::Sky if f.sky.is_some() => Box::new(Sky(None)),
+        PanelId::Sky if f.sky_now().is_some() => Box::new(Sky(None)),
         PanelId::Captain if f.captain.is_some() => Box::new(Captain(None, Vec::new())),
         PanelId::Coven if f.coven => Box::new(Coven(CovenWindow::default(), false, Vec::new())),
         PanelId::PvpMenu if f.pvp_kit.is_some() => {
@@ -457,7 +457,7 @@ impl Panel for Sky {
         PanelId::Sky
     }
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
-        let Some(s) = c.feed.sky.as_deref() else { return Out::Close };
+        let Some(s) = c.feed.sky_now() else { return Out::Close };
         let win = self.0.get_or_insert_with(|| SkyWindow::new(s, c.w, c.h, false));
         let r = match ev {
             PEv::Key { code, .. } => win.key(s, code),
@@ -484,7 +484,7 @@ impl Panel for Sky {
         }
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
-        let Some(s) = c.feed.sky.as_deref() else { return };
+        let Some(s) = c.feed.sky_now() else { return };
         let win = self.0.get_or_insert_with(|| SkyWindow::new(s, c.w, c.h, false));
         win.draw(q, c.font, s, up);
     }

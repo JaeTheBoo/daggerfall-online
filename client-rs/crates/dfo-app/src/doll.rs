@@ -78,8 +78,14 @@ pub fn doll_key(p: &Player) -> (String, bool, u8, Vec<Look>) {
     (p.race.clone(), p.female, p.face, worn)
 }
 
-/// The player's doll from ARENA2 (`read` a file by name).
-pub fn compose_player(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette, p: &Player) -> Result<Doll, String> {
+/// The player's doll from ARENA2 (`read` a file by name), on the race's backdrop or (`backdrop` false, a peer's doll:
+/// remotePlayers.js `_composeDoll`'s `background: false`) on nothing, so the figure can be cut out.
+pub fn compose_player(
+    read: &dyn Fn(&str) -> Option<Vec<u8>>,
+    pal: &DfPalette,
+    p: &Player,
+    backdrop: bool,
+) -> Result<Doll, String> {
     let load = |name: &str| -> Result<Vec<u8>, String> { read(name).ok_or_else(|| format!("no {name}")) };
     let img = |name: &str, bytes: &[u8]| -> Result<Layer, String> {
         let f = ImgFile::load(bytes, name, Some(pal.clone())).map_err(|e| e.to_string())?;
@@ -109,7 +115,8 @@ pub fn compose_player(read: &dyn Fn(&str) -> Option<Vec<u8>>, pal: &DfPalette, p
     };
     let items: Vec<Layer> = plan.items.iter().filter_map(|(slot, image)| layer(*slot, image)).collect();
     let cloak = plan.cloak.as_ref().and_then(|(slot, image)| layer(*slot, image));
-    let body = Body { background: bg.bitmap(0, 0), nude: &nude, clothed: &clothed, head: &head };
+    let background = bg.bitmap(0, 0).filter(|_| backdrop);
+    let body = Body { background, nude: &nude, clothed: &clothed, head: &head };
     Ok(compose(pal, &body, cloak.as_ref(), &items, plan.chest_covered, plan.legs_covered, false))
 }
 

@@ -73,6 +73,8 @@ pub struct PvpHosts {
     hunt: Option<Hunt>,
     /// The rest window's refusal now (`registerPreventRestCondition`), None when I may rest.
     pub rest_refusal: Option<String>,
+    /// The open zone's mask (cyrodiilZone.js), which the client asks once online and reads each frame.
+    pub wild: crate::world::cyrodiil_zone::CyrodiilZone,
 }
 
 impl Default for PvpHosts {
@@ -86,6 +88,7 @@ impl Default for PvpHosts {
             was: false,
             hunt: None,
             rest_refusal: None,
+            wild: Default::default(),
         }
     }
 }

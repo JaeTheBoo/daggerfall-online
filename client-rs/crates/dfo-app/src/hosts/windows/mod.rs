@@ -33,10 +33,17 @@ pub mod homes_boot;
 pub mod lockpick;
 // pkg-winrows-locksig
 pub mod lock_meet;
-// pkg-winrows-legacy
+// pkg-winrows-decor
+pub mod aim;
+pub mod home_decor; // pkg-winrows-streetpress
+                    // pkg-winrows-legacy
 pub mod legacy;
+// pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
 pub mod market_pieces;
 pub mod mentor;
+pub mod talk_topics;
+// pkg-winrows-towntalk2
+pub mod town_talk;
 // pkg-winrows-netrows
 pub mod net_rows;
 pub mod order_house;
@@ -173,6 +180,8 @@ pub struct WindowHosts {
     // pkg-winrows-locksig: the locked doors met and the lock's ear; `lock_plus` is the Plus skin's clips
     pub lock_meet: lock_meet::LockMeet,
     pub lock_plus: bool,
+    // pkg-winrows-decor: an online home's placed pieces, for its trader
+    pub home_decor: home_decor::HomeDecor,
     pub warden: warden::WagonWarden,
     // pkg-winrows-reach2: read by the start's question (StartAsk)
     pub starts: starts::StartsHost,
@@ -203,6 +212,12 @@ pub struct WindowHosts {
     pub econ_witnessed: Option<f64>,
     // pkg-winrows-legacy
     pub legacy: legacy::LegacyHost,
+    // pkg-winrows-towntalk
+    /// The town talk's tone and gate (townTalk.js createTownTalk).
+    pub town_talk: dfo_rulestalk::TownTalk,
+    // pkg-winrows-towntalk2: the talk's own rows (Where is, the tone) and the town's directory they read
+    pub town_talk_host: town_talk::TownTalkHost,
+    pub town_talk_dir: crate::online::talk_feed::TalkDirectory,
     // pkg-winrows-reach2
     /// The start's question's rows, for the panels' feed (`feed.start_choice`) as [`crate::panels::PanelId::StartChoice`]
     /// opens.

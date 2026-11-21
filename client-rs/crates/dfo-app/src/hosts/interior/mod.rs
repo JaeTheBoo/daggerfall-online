@@ -21,12 +21,21 @@
 //! (src/scenes/interiorNav.js: the game server moves a room's foes).
 
 pub mod context;
+pub mod decor;
 pub mod doors;
 pub mod draw;
 pub mod ground_frame;
 pub mod homes;
+pub mod instance;
 pub mod npc_marks;
 pub mod people;
+pub mod swing;
+pub mod work;
+
+use crate::hosts::windows;
+use dfo_tail::decor::usage::DecorUse;
+/// buildingType Palace (BUILDING_TYPES.Palace).
+const PALACE: f64 = dfo_sysa::building_locks::types::PALACE;
 
 use std::path::{Path, PathBuf};
 
@@ -100,6 +109,8 @@ pub struct Step {
     how: Way,
 }
 
+// one step is held at a time, so the room's wider variant costs nothing worth a box
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq)]
 enum Way {
     /// Into a building's room through `door` (the street's grid frame), its building's other doors beside it; the
@@ -176,6 +187,11 @@ pub struct InteriorHosts {
     pub people: Vec<(doors::RoomPerson, context::InteriorPerson)>,
     /// The room's action doors and whether each stands open.
     pub action_doors: Vec<(doors::ActionDoor, bool)>,
+    /// The room's shelves, whether the seats keep a Hall of Records in this town (the online world says, each frame),
+    /// and a press on a palace shelf this tick.
+    pub shelves: Vec<Door>,
+    pub records_here: bool,
+    shelf_pressed: bool,
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
@@ -200,6 +216,27 @@ pub struct InteriorHosts {
     pub home_box: Option<crate::hosts::windows::HostBox>,
     /// The door whose owner's menu stands: its index, town, key and entry word.
     home_menu: Option<(usize, u32, u64, String)>,
+    /// The room's action doors' meshes and hinges, and the bucket changes for the place's collider.
+    pub swings: swing::Swings,
+    /// instanceDoor.js: the door's feed and choice, and the step waiting on the choice's answer.
+    pub instance: instance::InstanceDoor,
+    instance_wait: Option<Step>,
+    /// The room's placed pieces (id, the piece's record, its place in the room's frame), and the room as
+    /// activateDecor reads it; a trader's VendorHome words for the window hosts, taken by the client.
+    pub placed: Vec<(String, serde_json::Value, [f64; 3])>,
+    pub decor_room: decor::Room,
+    pub vendor_words: Vec<decor::Act>,
+    next_room: decor::Room,
+    next_key: Option<u64>,
+    /// The marks' pools (the live quests' Individuals), set by the client; the room's candidates read again on a change.
+    pools: npc_marks::Pools,
+    pools_changed: bool,
+    /// The town's work pool (npcSession npcsWithWork), for the work mark.
+    work: work::Work,
+    /// The building key of the room shown (the decor list's answer is matched to it).
+    room_key: Option<u64>,
+    /// The street door's matrix the room was entered by (the JS's building origin, `buildingOrigin`).
+    room_frame: Option<[f64; 16]>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -259,12 +296,68 @@ impl InteriorHosts {
         }
     }
 
+    /// A placed piece on the ray, in reach and before any wall: activateDecor's answer acted on. True: the press was
+    /// the piece's, with the intent it stands in for (a bed rests; a chest, a station, a hearth, the stores and a music
+    /// box ask their windows).
+    // CLIENT-DECIDES: none; the windows and the service open what each piece opens
+    fn press_decor(&mut self, eye: [f64; 3], dir: [f64; 3]) -> Option<Option<Intent>> {
+        let cat = crate::panels::decor_catalogue::catalogue();
+        let size = |p: &serde_json::Value| {
+            let key = p["key"].as_str().unwrap_or_default();
+            let r = cat.as_ref().and_then(|c| c.iter().find(|e| e["key"] == key)).and_then(|e| e["radius"].as_f64());
+            r.unwrap_or(0.5).clamp(0.25, 2.0)
+        };
+        let boxes: Vec<Door> = self.placed.iter().map(|(_, p, at)| piece_box(*at, size(p))).collect();
+        let (i, t) = doors::pick(eye, dir, &boxes)?;
+        if t > doors::DOOR_REACH || self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
+            return None;
+        }
+        let (id, piece, _) = &self.placed[i];
+        let map = self.decor_room.map_id.to_string();
+        Some(match decor::activate_decor(piece, id, &self.decor_room) {
+            decor::Act::Say(line) => {
+                self.says.push(line);
+                None
+            }
+            v @ decor::Act::Vendor { .. } => {
+                self.vendor_words.push(v);
+                None
+            }
+            decor::Act::Use(DecorUse::Bed) => Some(Intent::Rest),
+            decor::Act::Use(DecorUse::Hearth) => Some(windows::ask("decor", "hearth", &[&map, id])),
+            decor::Act::Use(DecorUse::Stores) => Some(windows::ask("decor", "stores", &[&map, id])),
+            decor::Act::Music(id) => Some(windows::ask("decor", "music", &[&map, &id])),
+            decor::Act::Station(word) => Some(windows::ask("decor", "station", &[&map, &word])),
+            decor::Act::Chest { id, own } => {
+                Some(windows::ask("decor", "chest", &[&map, &id, if own { "own" } else { "shared" }]))
+            }
+            decor::Act::None => return None,
+        })
+    }
+
+    /// The marks' pools as the quest machine stands now.
+    pub fn set_pools(&mut self, pools: npc_marks::Pools) {
+        if pools != self.pools {
+            (self.pools, self.pools_changed) = (pools, true);
+        }
+    }
+
+    /// The place's scene as the client keeps it: the walls the activation ray stops at, and the room's action doors'
+    /// meshes (`Loaded::door_meshes`) to swing.
+    pub fn lay_scene(&mut self, meshes: &[dfo_render::MeshData], door_meshes: &[usize]) {
+        self.walls = doors::Walls::of(meshes);
+        if matches!(self.shown, Some(Place::Interior { .. })) {
+            self.swings = swing::Swings::of(meshes, door_meshes);
+        }
+    }
+
     /// The client has loaded `shown` (None: the demo stands in for a place that would not load): a step into it puts
     /// its landing on `loaded`'s entry, which the client then hands the source.
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
-        self.walls = doors::Walls::of(&loaded.scene.meshes);
+        self.swings = swing::Swings::default();
+        (self.placed, self.decor_room) = (Vec::new(), decor::Room::default());
         self.piles.0.clear();
         (self.pick, self.picking) = (None, None);
         // the room left: each person's host is destroyed, unstood with the room
@@ -286,6 +379,20 @@ impl InteriorHosts {
                     Place::Interior { block, record } => doors::room_of(a, block, *record),
                     _ => Err("not a room".into()),
                 });
+                self.decor_room = std::mem::take(&mut self.next_room);
+                self.room_frame = Some(frame);
+                // the room's placed pieces, asked of the service where it is an online home
+                if let (Some(_), Some(key)) = (self.decor_room.home.as_ref(), self.next_key.take()) {
+                    self.homes.list_decor(self.decor_room.map_id, key);
+                }
+                if let Some(a) = arena2.as_deref() {
+                    if self.faction_file.is_none() {
+                        self.faction_file = people::factions(a).ok();
+                    }
+                    if let Some(file) = self.faction_file.as_ref() {
+                        self.work.read_town(a, &street, file, &mut rand01);
+                    }
+                }
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
                     context::seed_interior_treasure(&r.treasure, building, None, &mut self.piles);
@@ -363,6 +470,9 @@ impl InteriorHosts {
         if self.home_menu.is_some() {
             self.home_pick(&mut intents, source, eye);
         }
+        if self.instance_wait.is_some() {
+            self.instance_pick(&mut intents);
+        }
         let press = intents.iter().position(|i| *i == Intent::Activate);
         let swing = intents.iter().position(|i| *i == Intent::Attack);
         let Some(at) = press.or(swing) else { return intents };
@@ -373,6 +483,13 @@ impl InteriorHosts {
         let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
+        if let Some(act) = (!is_bash).then(|| self.press_decor(eye, dir)).flatten() {
+            match act {
+                Some(it) => intents[at] = it,
+                None => _ = intents.remove(at),
+            }
+            return intents;
+        }
         if !is_bash {
             if let Some(ask) = self.press_pile(eye, dir) {
                 intents[at] = ask;
@@ -396,6 +513,20 @@ impl InteriorHosts {
             }
             intents.remove(at);
             return intents;
+        }
+        // worldModes.js shelvesAct, openShelf: a seat's palace shelves are its Hall of Records (DFU leaves a palace's
+        // shelves geometry). shortcut: a shop's shelves and a library's bookshelves stay geometry here; upgrade when
+        // the client stocks shelves and reads bookshelves.
+        if !is_bash && self.records_here && self.building.as_ref().is_some_and(|b| b.building_type == PALACE) {
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            if let Some((_, t)) = shelf {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.shelf_pressed = true,
+                }
+                intents.remove(at);
+                return intents;
+            }
         }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
@@ -426,6 +557,12 @@ impl InteriorHosts {
                 match rung {
                     homes::Rung::Ladder { open } => home_open = open,
                     homes::Rung::Locked(line) => self.says.push(line),
+                    homes::Rung::Rent => {
+                        if let Some(it) = self.homes.rent_intent() {
+                            intents[at] = it;
+                            return intents;
+                        }
+                    }
                     homes::Rung::Menu(b) => {
                         let key = home_key(&ways[i]);
                         let entry = self.homes.home_at(ways[i].map_id, key).map(|h| h["entry"].to_string());
@@ -482,11 +619,62 @@ impl InteriorHosts {
                 },
             },
         };
-        self.pending = Some(Step { to, from: source.cloned(), how });
+        let step = Step { to, from: source.cloned(), how };
         if !is_bash {
             intents.remove(at);
         }
+        if street && matches!(step.how, Way::Room { .. }) {
+            // the room as activateDecor will read it: its town, the online home it is, whether it is mine
+            let home = self.homes.home_at(ways[i].map_id, home_key(&ways[i]));
+            let owner_here = home.as_ref().is_some_and(|h| h["own"] == true);
+            self.next_room = decor::Room { map_id: ways[i].map_id, home, owner_here };
+            self.next_key = Some(home_key(&ways[i]));
+            self.room_key = self.next_key;
+        }
+        if street {
+            // atDoor: a choice where the instance law offers one, else the public room
+            match self.instance.at_door(self.site_of(&ways[i], &step.how)) {
+                instance::AtDoor::Go(None) => self.pending = Some(step),
+                instance::AtDoor::Go(Some(room)) => self.pending = Some(in_room(step, room)),
+                instance::AtDoor::Ask(b) => (self.home_box, self.instance_wait) = (Some(b), Some(step)),
+            }
+        } else {
+            self.pending = Some(step);
+        }
         intents
+    }
+
+    /// buildingSite / dungeonSite of the street door `w` taken by `how`.
+    fn site_of(&self, w: &WayDoor, how: &Way) -> instance::Site {
+        match how {
+            Way::Dungeon { street, .. } => {
+                let name = match street {
+                    Place::Exterior { location, .. } => location.as_str(),
+                    _ => "",
+                };
+                instance::Site::dungeon(w.map_id, name)
+            }
+            Way::Room { room, .. } => {
+                let home = self.homes.home_at(w.map_id, home_key(w)).is_some();
+                instance::Site::building(room.clone(), home, w.map_id, home_key(w) as u32)
+            }
+            Way::Street { .. } => instance::Site::default(),
+        }
+    }
+
+    /// The instance choice answered: the waiting step goes, to the room picked, or Leave drops it.
+    fn instance_pick(&mut self, intents: &mut Vec<Intent>) {
+        let Some(k) = intents.iter().position(|it| matches!(it, Intent::Ui(a) if a.screen == instance::SCREEN)) else {
+            return;
+        };
+        let Intent::Ui(a) = intents.remove(k) else { return };
+        let Some(step) = self.instance_wait.take() else { return };
+        match self.instance.picked(&a.verb) {
+            Some(None) => self.pending = Some(step),
+            Some(Some(room)) => self.pending = Some(in_room(step, room)),
+            None => {}
+        }
+        self.says.append(&mut self.instance.says);
     }
 
     /// A room's people and action doors as its layout lays them: each person's host is made while the room builds
@@ -502,6 +690,7 @@ impl InteriorHosts {
             })
             .collect();
         self.action_doors = r.action_doors.iter().map(|d| (*d, false)).collect();
+        self.shelves = r.shelves.clone();
         if self.people.is_empty() {
             return;
         }
@@ -517,7 +706,7 @@ impl InteriorHosts {
                 None => Default::default(),
             }
         });
-        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs);
+        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools, &self.work);
     }
 
     /// An action door of the room on the ray, in reach: a press swings it (attachInteriorDoorSounds onDoorState), a
@@ -533,13 +722,15 @@ impl InteriorHosts {
             return Some(false);
         }
         let (door, open) = &mut self.action_doors[i];
-        // shortcut: the door's swing is not drawn and its body does not move (no action system in the client); the
-        // state and its sound are, until dfo-scene's room animates the door's model.
         if is_bash {
             self.cues.push(context::door_bash_cue(&door.door.matrix));
         } else {
             *open = !*open;
-            self.cues.push(context::door_state_cue(&door.door.matrix, *open));
+            self.swings.play(i, *open);
+            // the open's sound at the press; the close's once the swing has shut it (step)
+            if *open {
+                self.cues.push(context::door_state_cue(&door.door.matrix, true));
+            }
         }
         Some(true)
     }
@@ -710,14 +901,16 @@ impl InteriorHosts {
         let ask = homes::DoorAsk {
             map_id: w.map_id,
             key: home_key(w),
-            building_type: f64::from(b.building_type),
-            faction_id: f64::from(b.faction_id),
+            building_type: b.building_type,
+            faction_id: b.faction_id,
             info: self.world.info,
             steal: self.world.steal,
             is_bash,
             now_ms: self.world.now_ms,
-            // shortcut: the party's names are not fed to the host yet, so a party-only home stays shut
-            party: Vec::new(),
+            // host.partyNames: the party's handles, as the hub tells its members
+            party: self.instance.feed.members.iter().filter_map(|m| m["name"].as_str().map(str::to_string)).collect(),
+            ground: b.ground,
+            town_blocks: b.town_blocks,
         };
         match homes::door_rung(&mut self.homes, &ask) {
             homes::Rung::Ladder { open: false } => None,
@@ -725,18 +918,34 @@ impl InteriorHosts {
         }
     }
 
-    /// A pick on the owner's menu or the entry box: go in (homeOnward), who may enter, or an entry chosen.
+    /// A pick on the owner's menu, the offer, the sale, the vote or the entry box: go in (homeOnward), a box next,
+    /// an ask of the service, or a window's intent.
     fn home_pick(&mut self, intents: &mut Vec<Intent>, source: Option<&Place>, eye: [f32; 3]) {
-        let Some(k) = intents
-            .iter()
-            .position(|it| matches!(it, Intent::Ui(a) if a.screen == homes::MENU || a.screen == homes::ENTRY))
+        const SCREENS: [&str; 5] = [homes::MENU, homes::ENTRY, homes::OFFER, homes::SALE, homes::VOTE];
+        let Some(k) = intents.iter().position(|it| matches!(it, Intent::Ui(a) if SCREENS.contains(&a.screen.as_str())))
         else {
             return;
         };
         let Intent::Ui(a) = intents.remove(k) else { return };
         let Some((i, map_id, key, entry)) = self.home_menu.clone() else { return };
-        match (a.screen.as_str(), a.verb.as_str()) {
-            (homes::MENU, "KeyG") => {
+        if a.screen == homes::ENTRY {
+            self.home_menu = None;
+            let n = a.verb.strip_prefix("Digit").and_then(|n| n.parse::<usize>().ok());
+            if let Some((e, _)) = n.and_then(|n| homes::HOME_ENTRIES.get(n.wrapping_sub(1))) {
+                if *e != entry {
+                    self.homes.set_entry(map_id, key, e);
+                }
+            }
+            return;
+        }
+        let region = match source.or(self.shown.as_ref()) {
+            Some(Place::Exterior { region, .. }) => {
+                dfo_assets::maps::REGION_NAMES.iter().position(|r| r == region).map_or(0, |r| r as i64)
+            }
+            _ => 0,
+        };
+        match self.homes.pick(&a.screen, &a.verb, region) {
+            homes::Pick::GoIn => {
                 self.home_menu = None;
                 let ways = self.doors_here();
                 if let Some(how) = ways.get(i).and_then(|_| self.way_through(&ways, i, eye.map(f64::from))) {
@@ -744,17 +953,12 @@ impl InteriorHosts {
                     self.pending = Some(Step { to, from: source.cloned(), how });
                 }
             }
-            (homes::MENU, "KeyW") => self.home_box = Some(homes::entry_box(&entry)),
-            (homes::ENTRY, d) => {
+            homes::Pick::Box(b) => self.home_box = Some(b),
+            homes::Pick::Intent(it) => {
                 self.home_menu = None;
-                let n = d.strip_prefix("Digit").and_then(|n| n.parse::<usize>().ok());
-                if let Some((e, _)) = n.and_then(|n| homes::HOME_ENTRIES.get(n.wrapping_sub(1))) {
-                    if *e != entry {
-                        self.homes.set_entry(map_id, key, e);
-                    }
-                }
+                intents.push(it);
             }
-            _ => self.home_menu = None,
+            homes::Pick::Asked | homes::Pick::None => self.home_menu = None,
         }
     }
 
@@ -820,6 +1024,15 @@ impl InteriorHosts {
         }
     }
 
+    // pkg-winrows-streetpress
+    /// The nearest door along the aim and its distance (doors::pick over the doors here), for a street press that
+    /// weighs a walker against the door behind them (actionSystem.js activate: the nearest hit takes the press).
+    pub fn door_ahead(&mut self, eye: [f32; 3], dir: [f32; 3]) -> Option<f64> {
+        let list: Vec<Door> = self.doors_here().iter().map(|w| w.door).collect();
+        doors::pick(eye.map(f64::from), dir.map(f64::from), &list).map(|(_, t)| t)
+    }
+    // pkg-winrows-streetpress end
+
     pub(crate) fn doors_here(&mut self) -> Vec<WayDoor> {
         if let Some(d) = &self.doors {
             return d.clone();
@@ -857,7 +1070,22 @@ impl InteriorHosts {
         let (building_type, quality) = (room.building_type, room.quality);
         let (region, climate) = self.street_keys(&a);
         let greeting = people::greeting(&a);
-        Some((people::Met { route, greeting, npc_faction: npc, building_type, quality, region, climate }, t))
+        Some((
+            people::Met {
+                route,
+                greeting,
+                npc_faction: npc,
+                building_type,
+                quality,
+                region,
+                climate,
+                // pkg-winrows-talk2: a room's FLD person is no Living World resident; townTalk.js gives one only
+                // to a street walker the census minted (target.person.living)
+                resident: None,
+                topics: Vec::new(),
+            },
+            t,
+        ))
     }
 
     /// pkg-dungeon: PlayerGPS.CurrentRegionIndex and CurrentClimateIndex of the street walked in from (the tavern
@@ -903,6 +1131,11 @@ impl InteriorHosts {
     }
 
     /// The press on a person this tick took, once (for the source, which opens its window).
+    /// A press on a palace's Hall of Records shelf this tick, taken.
+    pub fn take_shelf(&mut self) -> bool {
+        std::mem::take(&mut self.shelf_pressed)
+    }
+
     pub fn take_met(&mut self) -> Option<people::Met> {
         self.met.take()
     }
@@ -922,9 +1155,33 @@ impl InteriorHosts {
     /// One frame: the doors' words, the ground's frame and the people's marks.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         out.says.append(&mut self.says);
+        for i in self.swings.step(f.dt as f32) {
+            // OnCompleteClose: the close's sound once the door is shut
+            if let Some((d, _)) = self.action_doors.get(i) {
+                self.cues.push(context::door_state_cue(&d.door.matrix, false));
+            }
+        }
         out.cues.append(&mut self.cues);
         out.room_people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| p.clone()).collect();
         self.ground.step(f);
+        // the listed pieces of the room shown (their `pos` in the room's own frame)
+        if let Some((map, key, pieces)) = self.homes.decor.take() {
+            if map == self.decor_room.map_id && Some(key) == self.room_key {
+                self.placed = pieces
+                    .into_iter()
+                    .filter_map(|p| {
+                        let a = p["pos"].as_array()?;
+                        let pos = [a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?];
+                        let at = piece_local(self.room_frame.as_ref(), pos);
+                        Some((p["id"].as_str()?.to_string(), p, at))
+                    })
+                    .collect();
+            }
+        }
+        if let Some(fs) = self.factions.as_ref().filter(|_| self.pools_changed) {
+            self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools, &self.work);
+        }
+        self.pools_changed = false;
         self.marks.step(f);
     }
 }
@@ -947,6 +1204,31 @@ fn layout_stamp(map_id: u32) -> String {
 }
 
 /// The front door's lock key (`front:<town>:<building key>`).
+/// decorRoom.js: a piece stands at the building's origin (the street door's translation) plus `pos`, in the world
+/// frame; the room here is laid in its own frame, the door's matrix away from the world's, so `pos` is turned back
+/// by the door's rotation.
+fn piece_local(frame: Option<&[f64; 16]>, pos: [f64; 3]) -> [f64; 3] {
+    let Some(m) = frame else { return pos };
+    [0, 1, 2].map(|c| (0..3).map(|r| m[c * 4 + r] * pos[r]).sum())
+}
+
+/// A placed piece's press box: a cube of `size` metres standing on `at`.
+fn piece_box(at: [f64; 3], size: f64) -> Door {
+    let mut matrix = [0.0; 16];
+    (matrix[0], matrix[5], matrix[10], matrix[15]) = (1.0, 1.0, 1.0, 1.0);
+    (matrix[12], matrix[13], matrix[14]) = (at[0], at[1], at[2]);
+    Door { matrix, centre: [0.0, size / 2.0, 0.0], normal: [0.0, 0.0, 1.0], size: [size; 3] }
+}
+
+/// A step whose relay room is the instance `room` in its place's public room's stead.
+fn in_room(mut s: Step, r: String) -> Step {
+    match &mut s.how {
+        Way::Room { room, .. } | Way::Dungeon { room, .. } => *room = Some(r),
+        Way::Street { .. } => {}
+    }
+    s
+}
+
 /// A street door's building key (buildingKey).
 fn home_key(w: &WayDoor) -> u64 {
     dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32) as u64
@@ -1004,19 +1286,6 @@ fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>,
     }
 }
 
-#[cfg(test)]
-mod tests;
-
-#[cfg(test)]
-mod layout_tests {
-    #[test]
-    fn a_town_with_no_layout_mod_is_in_daggerfalls_own_layout() {
-        assert_eq!(super::layout_stamp(7), dfo_sysa::layout_pins::CLASSIC_LAYOUT);
-        let k = |l| dfo_worldrules::interior::interior_location_key(7.0, 5.0, l);
-        assert_eq!(k(Some(super::layout_stamp(7).as_str())), k(None), "the classic stamp keys the plain room");
-    }
-}
-
 /// pkg-panels-open: witchesDecor.js witchesDressing's Wyrd Sisters while the festival is open (festivalLaw.js
 /// festivalOpen, by the wall clock): one at each tavern door of the street, `sisterAlong` past the jamb on the house's
 /// side (the seeded roll) and `sisterOut` out from its face; the nearest the ray meets, and how far.
@@ -1052,4 +1321,17 @@ fn wyrd_spots(ways: &[WayDoor]) -> Vec<[f64; 3]> {
             [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out]
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests;
+
+#[cfg(test)]
+mod layout_tests {
+    #[test]
+    fn a_town_with_no_layout_mod_is_in_daggerfalls_own_layout() {
+        assert_eq!(super::layout_stamp(7), dfo_sysa::layout_pins::CLASSIC_LAYOUT);
+        let k = |l| dfo_worldrules::interior::interior_location_key(7.0, 5.0, l);
+        assert_eq!(k(Some(super::layout_stamp(7).as_str())), k(None), "the classic stamp keys the plain room");
+    }
 }

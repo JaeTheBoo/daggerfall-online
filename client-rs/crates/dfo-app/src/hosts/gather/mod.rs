@@ -73,6 +73,8 @@ pub struct GatherOut {
     pub intents: Vec<Intent>,
     /// The E press was the host's.
     pub took: bool,
+    /// The pose's gathering fields for the peers (`ga`, `gb`, `gm`: peerGather.js `fields`).
+    pub pose: dfo_rulesq::gather_pose::PoseFields,
 }
 
 impl GatherOut {

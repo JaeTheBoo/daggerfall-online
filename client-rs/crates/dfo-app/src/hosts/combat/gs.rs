@@ -47,7 +47,6 @@ pub struct GsTold {
 
 /// The game the hosts read: this player's pools and the encounter pool's foes ([`FoePool`], all of them another
 /// page's or the server's: the page asks the server to hold none of its own).
-#[derive(Debug)]
 pub(crate) struct PageGame {
     vitals: Vitals,
     told: Vec<HostEvent>,
@@ -56,20 +55,36 @@ pub(crate) struct PageGame {
     pub laid: Option<Worn>,
     /// pkg-worldhosts: the foes whose grant is owed (grantOwed.js `f._grantDue`, `owner|id`), from the social hosts.
     pub grant_due: Vec<String>,
+    /// The foes this page runs (pool 1), keyed past every puppet's ([`OWN_KEY_BASE`]).
+    pub own: crate::hosts::gs::own_foes::OwnFoes,
 }
+
+/// The led host's key of an own foe: its number past this, so no puppet's key meets it.
+pub const OWN_KEY_BASE: u64 = 1 << 48;
+/// The pool number of the page's own foes for the led host.
+pub const OWN_POOL: u32 = 1;
 
 impl LedWorld for PageGame {
     fn pools(&self) -> Vec<u32> {
-        if self.pool.keys().is_empty() {
-            vec![]
-        } else {
-            vec![0]
+        let mut p = Vec::new();
+        if !self.pool.keys().is_empty() {
+            p.push(0);
         }
+        if !self.own.foes.is_empty() {
+            p.push(OWN_POOL);
+        }
+        p
     }
-    fn list(&self, _pool: u32) -> Vec<u64> {
+    fn list(&self, pool: u32) -> Vec<u64> {
+        if pool == OWN_POOL {
+            return self.own.foes.iter().map(|f| OWN_KEY_BASE + f.n).collect();
+        }
         self.pool.keys()
     }
     fn foe(&self, key: u64) -> Option<LedFoe> {
+        if key >= OWN_KEY_BASE {
+            return self.own.led_foe(key - OWN_KEY_BASE);
+        }
         self.pool.led_foe(key)
     }
     fn puppet_of(&mut self, _pool: u32, owner: &str, n: f64, _dead: bool) -> Option<u64> {
@@ -122,6 +137,12 @@ pub struct GsHostsHere {
     pub(crate) body_at: Option<f64>,
     /// The fatigue last seen, for the drain to nothing (the collapse).
     pub(crate) fatigue_was: Option<f64>,
+    /// The own foes' collider over the place's meshes, and the place it was baked for.
+    own_collider: Option<(String, dfo_motor::collider::Collider)>,
+    /// My own foes that fell (their number and where they lie), for their bodies to be minted; the client drains it.
+    pub own_fell: Vec<(u64, [f64; 3], u16)>,
+    /// The blows my own foes landed at me this frame that the page judges (their reach), for the damage door.
+    pub own_at_me: Vec<(u64, bool)>,
 }
 
 /// The name the struct is wired under in the host list.
@@ -161,6 +182,7 @@ impl GsHostsHere {
                 pool: FoePool::default(),
                 laid: None,
                 grant_due: Vec::new(),
+                own: Default::default(),
             },
             told: GsTold::default(),
             feel: None,
@@ -170,6 +192,9 @@ impl GsHostsHere {
             last_ms: None,
             body_at: None,
             fatigue_was: None,
+            own_collider: None,
+            own_fell: Vec::new(),
+            own_at_me: Vec::new(),
         }
     }
 
@@ -205,17 +230,70 @@ impl GsHostsHere {
             };
             self.hosts.route(ev, &ctx, &mut self.game, send);
         }
+        let mut said = Vec::new();
         if let Some(s) = self.session.as_mut() {
             for f in &sent {
                 s.send_frame(f);
             }
+            said = s.take_said();
         }
         self.told.events = std::mem::take(&mut self.game.told);
-        self.feel_frame(now, feed, out);
+        // the feel notes the frames this step said and heard on the session (combatFeelHost.js `said`, `heard`)
+        let heard: Vec<Value> =
+            events.iter().filter_map(|e| if let GsEvent::Frame(f) = e { Some(f.clone()) } else { None }).collect();
+        self.feel_frame(now, feed, &said, &heard, out);
+    }
+
+    /// hostCombat.js's foe loop over the page's own foes (pool 1), over the place's collider (baked once a place, and
+    /// only while foes stand): a held foe's blow goes up to be rolled (gsLedHost.js `swing`), the foes' sounds play,
+    /// and the fallen and the blows at me are kept for the client. `place` names the place shown.
+    pub fn own_step(
+        &mut self,
+        dt: f64,
+        place: &str,
+        loaded: Option<&crate::places::Loaded>,
+        player: [f64; 3],
+        out: &mut Out,
+    ) {
+        use crate::hosts::gs::own_foes::{FoeBlow, OwnFeed};
+        if self.game.own.foes.is_empty() {
+            return;
+        }
+        if self.own_collider.as_ref().is_none_or(|(p, _)| p != place) {
+            self.own_collider = loaded.map(|l| (place.to_owned(), crate::hosts::dungeon::collider_of(&l.scene)));
+        }
+        let Some((_, col)) = self.own_collider.as_ref() else { return };
+        // shortcut: the Enhancements' CombatVoices, acute hearing and the Audio tab's volumes are read at their
+        // defaults (voices on, plain hearing, full volume); read the settings once the page hands them in.
+        let feed = OwnFeed { player, ..OwnFeed::default() };
+        let frame = self.game.own.step(col, dt, &feed);
+        for b in &frame.blows {
+            match b {
+                FoeBlow::Ask(n) => {
+                    if let Some(s) = self.session.as_mut() {
+                        self.hosts.led.swing(OWN_KEY_BASE + n, &mut |f: &Value| s.send_frame(f));
+                    }
+                }
+                FoeBlow::AtMe { n, reaches, .. } => self.own_at_me.push((*n, *reaches)),
+                FoeBlow::AtFoe { .. } => {}
+            }
+        }
+        out.cues.extend(frame.plays.iter().map(|p| dfo_audio::cues::Cue::Play3d {
+            clip: dfo_audio::cues::Clip::Index(p.clip.max(0) as u32),
+            pos: p.at,
+            volume: p.volume,
+            opts: dfo_audio::cues::Opts3d {
+                max_distance: Some(p.max_distance),
+                pitch: p.pitch,
+                distance_model: p.linear.then_some("linear"),
+                ..Default::default()
+            },
+        }));
+        self.own_fell.extend(frame.fell);
     }
 
     /// src/scenes/combatFeelHost.js: the feel's frame time, the frames it notes, its round trip asked, its readout.
-    fn feel_frame(&mut self, now: f64, feed: &GsFeed, out: &mut Out) {
+    fn feel_frame(&mut self, now: f64, feed: &GsFeed, said: &[Value], heard: &[Value], out: &mut Out) {
         if !self.feel_asked {
             return;
         }
@@ -224,10 +302,10 @@ impl GsHostsHere {
             feel.frame(now - t, now);
         }
         self.last_ms = Some(now);
-        for f in &feed.said {
+        for f in feed.said.iter().chain(said) {
             feel.said(f, now);
         }
-        for f in &feed.heard {
+        for f in feed.heard.iter().chain(heard) {
             feel.heard(f, now);
         }
         if let Some(a) = feel.due(now) {
@@ -243,6 +321,27 @@ impl GsHostsHere {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn an_own_foe_is_asked_for_by_its_number() {
+        use dfo_net::gs_hosts::led::{LedHost, LedPump};
+        let mut here = GsHostsHere::new(None, false);
+        let opts = dfo_rulesd::ai::enemy_motor::EnemyOpts::default();
+        let n = here.game.own.stand(7, [1.0, 0.0, 2.0], 0.0, opts);
+        let mut led = LedHost::new();
+        led.welcome(true, Some("dungeon:1"));
+        let room = dfo_net::gs_hosts::RoomAt::At([0.0; 3]);
+        let at = LedPump { now: 0.0, mode: Mode::Dungeon, frame: Some(&room), body: Some([0.0; 3]), body_told: true };
+        let mut sent = Vec::new();
+        assert!(led.stand(OWN_KEY_BASE + n, OWN_POOL, &at, &mut here.game, &mut |f: &Value| {
+            sent.push(f.clone());
+            true
+        }));
+        assert_eq!(
+            (&sent[0]["t"], &sent[0]["n"], &sent[0]["m"], &sent[0]["ld"]),
+            (&json!("stand"), &json!(1), &json!(7), &json!(1))
+        );
+    }
 
     #[test]
     fn a_welcome_reaches_the_hosts_and_they_tell_the_game() {

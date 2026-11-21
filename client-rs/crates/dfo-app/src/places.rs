@@ -53,6 +53,10 @@ pub struct Loaded {
     pub town: Option<TownMap>,
     /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
     pub door_meshes: Vec<usize>,
+    /// A graveyard's headstones (pixelBuild.js pixelGraves): each one's scene box, numbered in the build's order.
+    pub graves: Vec<StoneBox>,
+    /// Each placed model's mesh and id (`Built::model_meshes`).
+    pub model_meshes: Vec<(usize, u32)>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -66,10 +70,10 @@ pub struct TownMap {
     /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
     /// yardSitesOf), in the location's frame about `origin`.
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
-    /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
-    pub folk: Option<crate::world::yards_host::TownFolk>,
     /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
     pub ic_slice: Option<i32>, // pkg-panels-open
+    /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
+    pub folk: Option<crate::world::yards_host::TownFolk>,
 }
 
 impl TownMap {
@@ -120,7 +124,7 @@ impl TownMap {
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, folk: None, ic_slice: None }
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
     }
 }
 
@@ -224,6 +228,8 @@ impl Loaded {
             ground: None,
             town: None,
             door_meshes: b.door_meshes,
+            graves: Vec::new(),
+            model_meshes: b.model_meshes,
         }
     }
 
@@ -403,11 +409,47 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     }
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
-            Ok(g) => stand_on(&mut town, g),
+            Ok(g) => {
+                // the stones as the stamp stood them on the ground (the town's meshes, in their own order)
+                if !town.graves.is_empty() {
+                    town.graves = tombstone_boxes(g.town_scene(), &town.model_meshes);
+                }
+                stand_on(&mut town, g)
+            }
             Err(e) => eprintln!("dfo-app: {} stands alone, with no ground ({e})", loc.name),
         }
     }
     Ok(town)
+}
+
+/// A headstone's box in the scene (min, max).
+pub type StoneBox = ([f64; 3], [f64; 3]);
+
+/// DFRegion.LocationTypes.Graveyard.
+pub const GRAVEYARD: u32 = 12;
+
+/// pixelBuild.js pixelGraves: each headstone model's box in the scene, in the build's order.
+pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<StoneBox> {
+    let mut out = Vec::new();
+    for &(i, id) in models {
+        if !dfo_rulesf::systems::searchables::is_tombstone_model(f64::from(id)) {
+            continue;
+        }
+        let Some(m) = scene.meshes.get(i) else { continue };
+        let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+        for p in m.positions.chunks_exact(3) {
+            let t = &m.model;
+            for a in 0..3 {
+                let v = f64::from(t[a] * p[0] + t[4 + a] * p[1] + t[8 + a] * p[2] + t[12 + a]);
+                lo[a] = lo[a].min(v);
+                hi[a] = hi[a].max(v);
+            }
+        }
+        if lo[0] <= hi[0] {
+            out.push((lo, hi));
+        }
+    }
+    out
 }
 
 /// A Bay town laid from its row: the town, the row as it was laid for the stamp to read (a walled city's ring already
@@ -421,6 +463,10 @@ fn bay_town(
     let own = own_for(&grid.block_names);
     let mut town = Loaded::from_built(lay_grid_with(arena2, blocks, &grid, Some(&own))?, Kind::Exterior);
     town.sky_base = Some(loc.climate.sky_base);
+    // SEARCH1: a Graveyard's headstones are searched (DFRegion LocationTypes.Graveyard, 12)
+    if loc.map_table_data.location_type == GRAVEYARD {
+        town.graves = tombstone_boxes(&town.scene, &town.model_meshes);
+    }
     let mut laid = loc.clone();
     laid.exterior.exterior_data.block_names = grid.block_names.clone();
     Ok((town, laid, grid, own))
@@ -505,6 +551,8 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        graves: Vec::new(),
+        model_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {
@@ -623,7 +671,7 @@ pub fn capital_castle_blocks(k: usize) -> Option<Vec<dfo_scene::dungeon::BlockRe
 /// pkg-worldhosts: a capital's castle on its centre pixel past the Bay (tamrielCapitals.js synthesizeCapitalLocation's
 /// `castle`, the centre slice's only), as a dungeon site; None off a capital's centre.
 fn capital_castle_site(px: i32, py: i32, world_climate: i32) -> Option<dfo_scene::dungeon::DungeonSite> {
-    let bake = LIVE_BAKE.get()?.as_ref()?;
+    let bake = places_bake()?;
     let (k, _, _, _) = bake.capital_on(px, py)?;
     let pin = bake.capitals.get(k)?.as_ref()?;
     if (pin.px, pin.py) != (px, py) {
@@ -645,7 +693,7 @@ fn capital_castle_site(px: i32, py: i32, world_climate: i32) -> Option<dfo_scene
 /// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
 /// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
 pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
-    let bake = LIVE_BAKE.get()?.as_ref()?;
+    let bake = places_bake()?;
     let p = bake.arena_on(px, py)?;
     let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|k| *k == p.province)?;
     Some(crate::world::yards_host::TownFolk {
@@ -677,15 +725,10 @@ type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
 /// The places bake (dfo-scene `PlacesBake`: the world's roll past the Bay, the JS's `arenaPlaceOnPixel`,
 /// `countryPlaceOnPixel` and the capitals' pins), read once for the whole client (seconds) and shared read-only by
-/// every host that asks, from any thread. None without the bake, said once.
+/// every host that asks, from any thread, its Arena places stood live when the game's data reads. None without the
+/// bake, said once.
 pub fn places_bake() -> Option<&'static PlacesBake> {
-    static BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
-    BAKE.get_or_init(|| {
-        PlacesBake::load_default()
-            .map_err(|e| eprintln!("dfo-app: no places bake, only ground past the Bay ({e})"))
-            .ok()
-    })
-    .as_ref()
+    live_bake(&dfo_assets::arena2_path().unwrap_or_default())
 }
 
 /// MAPS.BSA's templates the bake's places clone (dfo-scene `Templates`), read once under the game's data and shared
@@ -767,6 +810,99 @@ fn location(maps: &MapsFile, region: &str, location: &str) -> Result<dfo_assets:
 pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
+
+// pkg-winrows-livingwide
+/// A town past the Bay as the world's registry holds it (src/world/worldWide/worldPlaces.js placeOfRow): its location
+/// row, its region (a province's, 62..70), its area (worldGrid.js) and whether it is a port.
+pub(crate) struct PastBayRow {
+    pub loc: Location,
+    pub region: i64,
+    pub area: i64,
+    pub port: bool,
+}
+
+/// The row the living world reads for the town on pixel (px, py) past the Bay (src/scenes/livingWorld/livingIndex.js
+/// townAt over src/world/pastBayRows.js pastBayPlaceRows and tamrielPlacesHost.js countryLocationAt). `trace` names
+/// the province under a place (worldGrid.js theatreAt); none leaves its area and region -1 and a country place
+/// unnamed. None on the Bay, where no town stands, or with no places bake.
+pub(crate) fn living_row_past_the_bay(
+    maps: &MapsFile,
+    blocks: &BlocksFile,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+    px: i32,
+    py: i32,
+) -> Result<Option<PastBayRow>, String> {
+    use crate::world::stream::living_names::{capital_name, country_name, country_name_seed};
+    use dfo_travel::world::{area_of_district, district_of, region_of_theatre, theatre_of_area};
+    if in_bay(px, py) {
+        return Ok(None);
+    }
+    let Some(bake) = places_bake() else { return Ok(None) };
+    // the shared templates read off the game's data; else these MAPS.BSA rows
+    let own;
+    let templates = match dfo_assets::arena2_path().as_deref().and_then(place_templates) {
+        Some(t) => t,
+        None => {
+            own = Templates::new(&all_locations(maps));
+            &own
+        }
+    };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let Some((stand, grid)) = place_at_with(bake, templates, blocks, px, py, &country) else { return Ok(None) };
+    let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
+    // worldPlaces.js placeOfRow: a row's own area, else areaAt under the pixel.
+    let area_here = || trace.map_or(-1, |t| crate::world::theatres::area_at(t, i64::from(px), i64::from(py)));
+    let (map_id, name, kind, area, port) = match &stand {
+        // tamrielCapitals.js capitalPlaceId, capitalSliceOrdinal and capitalSliceName; a capital is a TownCity (0).
+        Stand::Capital { k, s } => {
+            let cap = &dfo_scene::places::CAPITALS[*k];
+            let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
+            let so = if *s == centre { 0 } else { 1 + if *s < centre { *s } else { *s - 1 } };
+            let (name, province) = capital_name(cap.key).unwrap_or((cap.key, ""));
+            // pastBayRows.js: every slice in its capital's province's district.
+            let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|q| *q == province).map_or(-1, |i| i as i64);
+            let (cx, cy) = district_of(i64::from(px), i64::from(py));
+            // tamrielCapitals.js capitalSlicePort: the centre is the harbour's slice but for the Imperial City's
+            // Waterfront, a port where the place of its name pinned on it is one.
+            let pin_port = bake.arena.iter().any(|p| p.bx == px && p.by == py && p.port);
+            let port = *s == centre && *k != 0 && pin_port;
+            // shortcut: a street is named as its capital (capitalSliceName's street names are not ported); the
+            // living world reads a capital's centre alone, so upgrade when a reader stands on a street.
+            let id = dfo_rulesg::past_bay_rows::capital_place_id(*k as f64, so as f64);
+            (id, name.to_string(), 0, if t > 0 { area_of_district(t, cx, cy) } else { area_here() }, port)
+        }
+        Stand::Arena { place, .. } => {
+            let p = &bake.arena[*place];
+            (arena_place_id(p), p.name.clone(), 0, area_here(), p.port)
+        }
+        // tamrielPlacesHost.js countryRollAt: named off its province's bank (tamrielPeople.js provinceNameBank).
+        Stand::Country { kind, .. } => {
+            let bank = trace
+                .and_then(|t| t.law.province_key_beyond_bay(&t.fit, px, py))
+                .and_then(dfo_rulesg::tamriel_people::province_name_bank);
+            // shortcut: no province under it (or no trace) leaves it unnamed, where the JS takes the clamp's
+            // region's bank (getNameBankOfRegion); upgrade when MapsFile's region clamp past the Bay is read here.
+            let name = bank.map_or_else(String::new, |b| country_name(*kind, b, country_name_seed(px, py)));
+            let id = dfo_scene::places::country_place_id(dfo_scene::places::country_ordinal(px, py).unwrap_or(0));
+            (id, name, *kind, area_here(), false)
+        }
+    };
+    let ext = &mut loc.exterior.exterior_data;
+    (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
+    loc.climate = grid.climate;
+    loc.map_table_data.map_id = map_id as _;
+    loc.map_table_data.location_type = kind as _;
+    loc.name = name;
+    loc.region_name = String::new();
+    // worldPlaces.js placeOfRow, WW-R: past the Bay its province's region.
+    let region = region_of_theatre(theatre_of_area(area as f64));
+    Ok(Some(PastBayRow { loc, region, area, port }))
+}
+// pkg-winrows-livingwide end
 
 #[cfg(test)]
 mod tests {
@@ -919,6 +1055,22 @@ mod tests {
         assert_eq!(on.scene.meshes.len(), bare.scene.meshes.len() + 25, "plus the near ring's ground");
         let lift = on.entry.eye[1] - bare.entry.eye[1];
         assert!(lift > 0.0, "the town rose onto its ground: {lift}");
+    }
+
+    #[test]
+    fn a_graveyards_headstones_are_its_searchable_stones() {
+        let Some(a) = arena2() else { return };
+        let [m, c, p] = maps_bytes(&a).unwrap();
+        let maps = MapsFile::new(&m, &c, &p).unwrap();
+        let all = dfo_scene::build::all_locations(&maps);
+        let yard = all.iter().find(|l| l.map_table_data.location_type == GRAVEYARD).expect("the Bay has graveyards");
+        let place = bay_place(&a, &yard.region_name, &yard.name, false);
+        let l = load(&a, &place, false).unwrap();
+        assert!(!l.graves.is_empty(), "{} has headstones", yard.name);
+        assert!(l.graves.iter().all(|(lo, hi)| (0..3).all(|i| lo[i] <= hi[i])));
+        let town = all.iter().find(|l| l.map_table_data.location_type == dfo_scene::places::types::TOWN_CITY).unwrap();
+        let city = load(&a, &bay_place(&a, &town.region_name, &town.name, false), false).unwrap();
+        assert!(city.graves.is_empty(), "only a graveyard's stones are searched");
     }
 
     #[test]
