@@ -67,9 +67,9 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("Digit0", "Hotbar10"),
     ("F3", "AutoRun"),
     // The JS ships F1-F4's modes unbound behind its Left Alt mode wheel; this client has no wheel, so the classic
-    // F1 and F2 stand for Steal and Grab (Info and Talk stay unbound).
+    // F1 stands for Steal. F2 is the saddle panel's, as in the JS (Grab, Info and Talk stay unbound).
     ("F1", "StealMode"),
-    ("F2", "GrabMode"),
+    ("F2", "SaddlePanel"),
 ];
 
 /// A button's binding code: winit names its keys by the W3C codes, the JS's `e.code`; the mouse's are `Mouse<n>`.
@@ -118,9 +118,13 @@ impl Bindings {
         let mut b = Bindings::defaults();
         b.path = dir.map(|d| d.join("bindings.txt"));
         if let Some(p) = b.path.as_deref().filter(|p| p.exists()) {
+            let mut named = Vec::new();
             for (k, code) in read_lines(p) {
                 let Some((d, action)) = k.split_once('.') else { continue };
                 let i = usize::from(d == "secondary");
+                if i == 0 {
+                    named.push(action.to_string());
+                }
                 match (action, code.as_str()) {
                     ("shared", _) => {
                         b.dicts[i].shared = code.split(',').filter(|c| !c.is_empty()).map(String::from).collect()
@@ -133,6 +137,11 @@ impl Bindings {
                     }
                 }
             }
+            // resetDefaults' autofill: a default the file lacks fills only a key no saved action holds (a file that
+            // keeps GrabMode on F2 leaves SaddlePanel unbound).
+            let d = &mut b.dicts[0];
+            let taken: Vec<String> = named.iter().filter_map(|a| d.keys.get(a).cloned()).collect();
+            d.keys.retain(|a, c| named.contains(a) || !taken.contains(c));
         }
         b
     }
@@ -393,6 +402,18 @@ mod tests {
         let back = Bindings::open(Some(&dir));
         assert_eq!(back.actions(Button::Key(KeyCode::KeyW)), ["Run"]);
         assert!(back.actions(Button::Key(KeyCode::KeyC)).is_empty(), "an unbound default stays unbound");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_missing_default_fills_only_a_free_key() {
+        assert_eq!(Bindings::defaults().actions(Button::Key(KeyCode::F2)), ["SaddlePanel"]);
+        let dir = std::env::temp_dir().join(format!("dfo-binds-old-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("bindings.txt"), "primary.GrabMode=F2\n").unwrap();
+        let back = Bindings::open(Some(&dir));
+        assert_eq!(back.actions(Button::Key(KeyCode::F2)), ["GrabMode"], "an old file keeps GrabMode on F2");
+        assert_eq!(back.actions(Button::Key(KeyCode::KeyW)), ["MoveForwards"], "a free default still fills");
         std::fs::remove_dir_all(&dir).ok();
     }
 }
