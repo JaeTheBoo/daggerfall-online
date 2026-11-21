@@ -103,6 +103,12 @@ impl CombatHosts {
         self.staff.step(now_ms, &feed.staff, &project, &mut out);
         self.social.step(now_ms, &feed.social, view, loaded, cam, &mut out);
         self.sea.step(now_ms, &feed.sea, &mut out);
+        // psea: the transport picker's Ship row (mountRig.js onMode, TRANSPORT_MODES.Ship: `onShip`)
+        let ship_pick = |i: &Intent| matches!(i, Intent::Ui(a) if a.screen == "transport" && a.verb == "Mode" && a.args.first().is_some_and(|m| m == "Ship"));
+        if let Some(px) = feed.sea.pixel.filter(|_| intents.iter().any(ship_pick)) {
+            let feet = view.pose.eye.map(f64::from);
+            self.sea.board_or_disembark(player, px, feet, f64::from(view.pose.yaw), &mut out);
+        }
         self.out = out;
         &self.out
     }
@@ -169,5 +175,18 @@ mod tests {
         let out = h.step(0.0, 0.016, &WorldView::default(), None, None, &Camera::new(1.0), &[]);
         assert!(!out.mid.is_empty(), "the watch's line shows");
         assert!(h.pvp.hunting());
+    }
+
+    #[test]
+    fn the_pickers_ship_row_asks_to_board_for_a_captain_alone() {
+        let pick = ask("transport", "Mode", vec!["Ship".into()]);
+        let mut h = CombatHosts::default();
+        h.feed.sea.pixel = Some((40.0, 210.0));
+        let captain = Player { owned_ship: Some(1.0), ..Player::default() };
+        let out = h.step(0.0, 0.016, &WorldView::default(), Some(&captain), None, &Camera::new(1.0), &[pick.clone()]);
+        assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.screen == "ship" && a.verb == "board")));
+        h.feed.sea.pixel = Some((40.0, 210.0));
+        let out = h.step(0.0, 0.016, &WorldView::default(), Some(&Player::default()), None, &Camera::new(1.0), &[pick]);
+        assert!(out.intents.is_empty(), "{:?}", out.intents);
     }
 }
