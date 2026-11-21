@@ -8,6 +8,7 @@ pub mod blood_art;
 pub mod boxes;
 pub mod doors;
 pub mod load_classic;
+pub mod loot_pick;
 pub mod pixel_ground;
 pub mod widgets;
 
@@ -215,6 +216,10 @@ pub struct Mounted {
     /// it was drawn for, and the size the screen stands at now.
     ground: Option<(dfo_ui::TexId, (f64, f64))>,
     ground_want: (f64, f64),
+    /// The pile under the crosshair this frame (classicLootFrame): its body's key and frame, over a loot arrival's.
+    pub pile: Option<(u64, LootFrame)>,
+    /// The pile row the activate key took (the quick door's take), for the client to ask of the body.
+    pub pile_take: Option<(u64, usize)>,
 }
 
 impl Mounted {
@@ -420,6 +425,13 @@ impl Mounted {
             self.intents.extend(out);
             return true;
         }
+        // the quick door: the activate key takes the pile's lit row (the first), one piece of its stack
+        if down && self.modal.is_none() && actions.contains(&"ActivateCenterObject") {
+            if let Some((key, _)) = &self.pile {
+                self.pile_take = Some((*key, 0));
+                return true;
+            }
+        }
         if down && self.modal.is_none() && actions.contains(&"UseMagicItem") {
             if let Some(p) = p {
                 self.widgets.open_magic(p);
@@ -561,7 +573,9 @@ impl Mounted {
         if let Some((tex, _)) = &self.blood_art {
             self.blood.draw(q, *tex, blood_art::BLOOD_BASE, w, h);
         }
-        if let Some((f, _)) = &self.loot {
+        if let Some((_, f)) = &self.pile {
+            draw_loot_panel(q, m, font, f, Some(0), None, None, None);
+        } else if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
         if let Some(d) = self.death.as_ref().filter(|_| !self.enhanced) {

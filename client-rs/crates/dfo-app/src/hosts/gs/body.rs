@@ -513,7 +513,6 @@ impl Bodies {
 
     /// A take off row `row` of the body's list, `n` of it (a window's, or the quick door's): the row falls by that
     /// much, or goes. The window reads it as it closes; with none open it is read at once.
-    #[allow(dead_code)]
     pub fn take(&mut self, key: u64, row: usize, n: f64, now: f64, lane: Option<&LootLane>, out: &mut GsOut) {
         let Some(b) = self.bodies.get_mut(&key).filter(|b| b.filled && row < b.list.len()) else { return };
         let left = piece_count(&b.list[row]) - n;
