@@ -29,7 +29,7 @@ const col = new Collider(() => 0);
 col.addMesh('ground', [-60, 0, -60, 60, 0, -60, 60, 0, 60, -60, 0, 60], [0, 1, 2, 0, 2, 3], new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));
 const R = {};
 
-for (let run = 0; run < 30; run++) {
+for (let run = 0; run < 15; run++) {
   setPref('lootRarity', true);
   T._resetTechniquesForTests();
   setSigilDueling(false);

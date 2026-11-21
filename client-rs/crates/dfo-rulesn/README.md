@@ -12,6 +12,9 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 | `poi_bakes` | src/poi/poiRuntime.js: bakeAlbedo, bleedClearSteps (run whole), bakeEmission, emits | `d_poi` |
 | `technique_run` | src/combat/techniques.js stepTechnique's aim (`run_aim`: the window's hold, the keys' edges, the aim held and let go, a press) and stepAct's swing (`run_swing`, with execute's swing begun: `begin_swing`) | `e_technique` |
 | `out_cold` | src/systems/rest/rest.js exhaustionOutcome (spentDamage, the three arms) and src/systems/survival/needs.js markOutCold | `f_out_cold` |
+| `shop_bundle` | src/ui/enhanced/enhancedShop.js shopBundleRows, shopHeldAny | `g_shop_bundle` |
+| `set_cast` | src/systems/sigil/sigilSetPowers.js setCastCost (Mora's Waters of Oblivion, a calculateCastCost port modifier) | `h_set_cast` |
+| `pass_folio` | src/ui/enhanced/enhancedPass.js passShownSeason, passItemsIn, passCannot, passItemState, passUnlockState | `i_pass_folio` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -28,6 +31,14 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 - ai/tactics.js's blow: already ported. dfo-rulesd `ai::tactics_brain` (the wind-up, landing and verdict machine,
   blowPool), dfo-actors `ai::foe_blows` and `ai::tells` (makeBlow, inBlow, the shapes), dfo-rulesm `tell_cues`
   (hostCombat's held-foe cues). No part lacks a port.
+- enhancedShop.js shopBundleRows: `dfo_rulesn::shop_bundle::{shop_bundle_rows, shop_held_any}`.
+- enhancedPass.js the folios' states: `dfo_rulesn::pass_folio::{pass_item_state, pass_unlock_state, pass_items_in,
+  pass_shown_season, pass_cannot}`.
+- calculateCastCost's port modifiers: the runner is dfo-magic `cost::apply_player_cost_mods`; the modifiers are
+  dfo-combat `damage::pvp::pvp_armour_cast_cost`, dfo-loot `powers::cast_cost`, dfo-powers
+  `firmament::powers::firmament_cast_cost`, dfo-events `elite::spire` (Focus, Spellweave), dfo-sysa
+  `arcane_powers` `cast_cost`, and the one that lacked a port, `dfo_rulesn::set_cast::set_cast_cost`.
+- wareArt.js: already ported, dfo-ui-marks `ware_art` (the one export, wareArtNode, draws a ware's picture).
 
 ## JS files
 
@@ -55,6 +66,16 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   the marked hour walked as a rough sleep (dfo-travel `needs`, `survival`). setOutColdListener is WIRING.
 - src/systems/rest/restSession.js: PORTED ELSEWHERE (dfo-travel `rest_session`).
 - src/ai/tactics.js: PORTED ELSEWHERE (dfo-rulesd `ai::tactics_brain`, dfo-actors `ai::tactics`).
+- src/ui/enhanced/enhancedShop.js: DONE for shopBundleRows and shopHeldAny (`shop_bundle`). PORTED ELSEWHERE: the
+  window and its pure words (dfo-ui-enhanced `goods::shop`), the wares and closure (dfo-netrest `laws::shop`). A
+  ware's name (shopWareName) and a kind's word are the host's text: `shop_bundle_rows` takes them in. The rest is
+  NOT REACHED: not in this item.
+- src/ui/enhanced/enhancedPass.js: DONE for the folios' states (`pass_folio`). PORTED ELSEWHERE: passCannot's
+  window form and passLandingPage (dfo-ui-enhanced `menu::enhanced_pass`). The covers, lock and PASS_CSS are DRAWING.
+- src/systems/sigil/sigilSetPowers.js: DONE for setCastCost (`set_cast`). PORTED ELSEWHERE: awakeTiersOf and
+  setFold (dfo-tail `sigil::sets`). The rest is NOT REACHED: not in this item.
+- src/systems/spellcost.js: PORTED ELSEWHERE (dfo-magic `cost`, with the modifiers listed above).
+- src/ui/wareArt.js: PORTED ELSEWHERE (dfo-ui-marks `ware_art`); DRAWING.
 
 ## CLIENT-DECIDES
 
@@ -67,6 +88,8 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 
 - `out_cold::exhaustion_outcome`: CLIENT-DECIDES: src/systems/rest/rest.js:132 - the health a collapse takes and the
   hour's rates.
+- `set_cast::set_cast_cost`: CLIENT-DECIDES: src/systems/sigil/sigilSetPowers.js:1139 - what Mora's set takes off a
+  spell's magicka.
 
 ## What stays the host's
 

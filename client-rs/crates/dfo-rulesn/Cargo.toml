@@ -28,6 +28,12 @@ dfo-sysb = { path = "../dfo-sysb" }
 dfo-combat = { path = "../dfo-combat" }
 # rest's three rates and the needs' record (rest.js, needs.js)
 dfo-travel = { path = "../dfo-travel" }
+# the shop's wares and their closure (shopLaw.js)
+dfo-netrest = { path = "../dfo-netrest" }
+# the sigil sets' awake tiers (sigilSetPowers.js awakeTiersOf)
+dfo-tail = { path = "../dfo-tail" }
+# the pass law: seasons, pages and the buy's block (battlePassLaw.js)
+dfo-trades = { path = "../dfo-trades" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

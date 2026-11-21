@@ -4,7 +4,10 @@
 
 pub mod fleet;
 pub mod out_cold;
+pub mod pass_folio;
 pub mod poi_bakes;
 pub mod port_sites;
 pub mod raid_live;
+pub mod set_cast;
+pub mod shop_bundle;
 pub mod technique_run;
