@@ -14,6 +14,10 @@ dfo-travel = { path = "../dfo-travel" }
 dfo-js = { path = "../dfo-js" }
 # the peaks' cap under the pack and the ash (world/peaks/snowcap.js)
 dfo-terrain = { path = "../dfo-terrain" }
+# the caravan's walk hours (systems/livingWorld/trips.js)
+dfo-society = { path = "../dfo-society" }
+# the caravan door's choice (scenes/caravanHost.js offers)
+dfo-ui-world = { path = "../dfo-ui-world" }
 # the gate's roster and spots (net/gate/gateRite.js, gateLaw.js)
 dfo-events = { path = "../dfo-events" }
 # the circle's layout (world/riteModel.js riteLayout)

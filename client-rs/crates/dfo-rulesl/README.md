@@ -11,6 +11,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `wind_model` | src/systems/wind/wind.js createWindModel, frontFactor, gustEnvelope, VIOLENCE: the sky's wind and gust that `wind_drive` takes | `a_wind` |
 | `rite_site` | src/scenes/riteHost.js createRiteHost: the heart in the scene (`enter`, `placeHeart`), the faithful's spots (`stand`), the feet `RiteHost::frame` must take; src/scenes/gate/gateLanes.js `nearCurrent`'s Bay fallback | `b_rite` (the real host driven) |
 | `snow_read` | src/scenes/snowCoverHost.js createSnowCover `readNow`: a window point's target and build lines | `c_snow` (readNow's two lines over the exports it calls: it is a closure) |
+| `caravan` | src/scenes/caravanHost.js createCaravanHost `offers` (the door's choices), `nextStop`, `travel`'s contract minute; src/scenes/world.js `travelWith` (the offline journey's clock and set-down) | `d_caravan` (the real host driven); `travel_with` unit tests (a world.js closure) |
 
 ## PORTED ELSEWHERE
 
@@ -24,6 +25,10 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 
 - SnowpackLattice (src/systems/weather/snowpack.js): `dfo_travel::snowpack::SnowpackLattice` (`point`, `advance`,
   `pack_now`). The window, the eased lines and their texture (src/scenes/snowCoverHost.js): `dfo_hosts::land::snow_cover`.
+
+- src/systems/livingWorld/caravanDoor.js (counterOf, keepsCounter, reportAt, yields, escortOffer, escortPay,
+  escortNear): `dfo_society::lw_caravan_door`, CLIENT-DECIDES marked there. The door's words and rows:
+  `dfo_ui_world::caravan` (`caravan_rows`, CARAVAN_LINES).
 
 ## CLIENT-DECIDES
 
