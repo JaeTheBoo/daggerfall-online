@@ -21,6 +21,7 @@ pub mod online_feed;
 pub mod ports;
 pub mod raid;
 pub mod raid_sites;
+pub mod ride;
 pub mod rite;
 pub mod rite_feed;
 pub mod saddle;
@@ -72,6 +73,8 @@ pub struct Scenes3Hosts {
     pub landform_sites: landform_sites::LandformSites,
     pub sweeps: sweeps::SweepsHost,
     pub saddle: saddle::SaddleHost,
+    /// The view's riding state: the transport the saddle and the dragon's view read.
+    pub ride: ride::Ride,
     pub town_meets: town_meets::TownMeetsHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
     pub sky: Option<(f64, f64)>,
@@ -114,6 +117,7 @@ impl Scenes3Hosts {
             landform_sites: Default::default(),
             sweeps: Default::default(),
             saddle: Default::default(),
+            ride: Default::default(),
             town_meets: Default::default(),
             sky: None,
             arena2: None,
@@ -191,6 +195,47 @@ impl Scenes3Hosts {
         // app; the watch is not asked to defend until they are.
         self.raid.frame(self.raid_word.as_ref(), false, out);
     }
+
+    /// The ride's frame (exterior.js's saddle step, then the dragon's view): the rider put on foot indoors, the
+    /// saddle's pace and read, and my dragon under me. `plus` the Enhanced Plus skin (the panel's gate), `staff_dragon`
+    /// an Admin's `/dragon`, `yaw` the camera's, `gallop` the run held, `pref` the panel's choice (`saddlePanel`).
+    /// Answers the panel's data, None out of the saddle.
+    pub fn ride_frame(
+        &mut self,
+        f: &HostFrame,
+        plus: bool,
+        staff_dragon: bool,
+        yaw: f64,
+        gallop: bool,
+        pref: &str,
+    ) -> Option<dfo_ui_enhanced::play::saddle::SaddleData> {
+        use dfo_motor::ride::TransportMode;
+        self.ride.place(f.outside);
+        let feet = [f.eye[0], f.eye[1] - dfo_motor::motor::EYE_HEIGHT, f.eye[2]];
+        self.saddle.roll(if f.paused { 0.0 } else { f.dt }, feet, gallop);
+        // shortcut: no Horse Cart and Cargo runtime, upkeep or wagon in the app: the read names no horse, no
+        // supplies and no wagon, and the panel's key has no binding yet (toggle false).
+        let ride = dfo_rulesl::saddle_read::RideIn::default();
+        let read = self
+            .saddle
+            .frame(plus && f.outside, self.ride.word(), &ride, None, None, [0.0; 3], f.paused, false)
+            .cloned();
+        self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
+        self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
+        // shortcut: the app has no third-person camera (player/mwView.js); out of the head is never true, so my
+        // dragon stands in the world only once that camera lands.
+        self.dragon_view.frame(feet, yaw, false, f.dt);
+        let saddle = read?;
+        Some(dfo_ui_enhanced::play::saddle::SaddleData {
+            saddle: Some(saddle),
+            mode: pref.to_owned(),
+            open: self.saddle.open,
+            since: self.saddle.mounted_ms.map(|m| f.wall_ms - m),
+            mouse_free: true,
+            free_key: "Y".into(),
+            ..Default::default()
+        })
+    }
 }
 
 #[cfg(test)]
@@ -218,5 +263,24 @@ pub(crate) mod tests {
             fog: [0.5; 3],
             store: &STORE,
         }
+    }
+
+    #[test]
+    fn the_saddle_stands_only_astride_outdoors_and_a_door_puts_the_rider_on_foot() {
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
+        let f = frame_at(1000.0);
+        assert!(h.ride_frame(&f, true, false, 0.0, false, "auto").is_none(), "on foot");
+        h.ride.pick("Horse", false);
+        assert!(h.ride_frame(&f, false, false, 0.0, false, "auto").is_none(), "the panel is Enhanced Plus's");
+        let d = h.ride_frame(&f, true, false, 0.0, false, "auto").expect("astride");
+        assert_eq!((d.saddle.unwrap().mode.as_str(), d.since), ("Horse", Some(0.0)));
+        let later = frame_at(3000.0);
+        assert_eq!(h.ride_frame(&later, true, false, 0.0, false, "auto").unwrap().since, Some(2000.0));
+        let indoors = HostFrame { outside: false, ..frame_at(4000.0) };
+        assert!(h.ride_frame(&indoors, true, false, 0.0, false, "auto").is_none());
+        assert_eq!(h.ride.word(), "Foot");
+        h.ride.pick("Dragon", true);
+        h.ride_frame(&f, true, false, 0.0, false, "auto");
+        assert!(h.dragon_view.ride(true) > 0.0 && !h.dragon_view.shown(), "ridden, but only first person here");
     }
 }

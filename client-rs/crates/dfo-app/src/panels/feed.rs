@@ -219,6 +219,8 @@ pub struct Feed {
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,
+    /// The saddle panel's data while the rider sits a horse or a cart (hosts/scenes3 `ride_frame`).
+    pub saddle: Option<dfo_ui_enhanced::play::saddle::SaddleData>,
     /// A Yes/No (or OK) box the world asks.
     pub ask_box: Option<super::uicards::AskBox>,
     /// A timed act's wait window: its word and its seconds.

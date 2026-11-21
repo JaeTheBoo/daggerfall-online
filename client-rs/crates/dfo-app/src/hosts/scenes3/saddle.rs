@@ -17,9 +17,22 @@ pub struct SaddleHost {
     pub open: Option<bool>,
     /// The read the panel stands on now.
     pub shown: Option<Saddle>,
+    /// The feet last frame, which the pace's metres are measured from.
+    last: Option<[f64; 3]>,
+    /// The wall clock (ms) the rider took the saddle at: the panel's hello reads the time since.
+    pub mounted_ms: Option<f64>,
 }
 
 impl SaddleHost {
+    /// The frame's roll from the feet's move over the ground; a paused frame (`dt` 0) holds the pace.
+    // shortcut: the metres are the feet's step, not the upkeep's odometer (systems/upkeep), which the app lacks;
+    // upgrade when the upkeep runtime stands.
+    pub fn roll(&mut self, dt: f64, feet: [f64; 3], gallop: bool) {
+        let metres = self.last.map_or(0.0, |l| (feet[0] - l[0]).hypot(feet[2] - l[2]));
+        self.last = Some(feet);
+        self.motion(dt, metres, gallop, false);
+    }
+
     /// `motion(dt, metres, gallop, walk)`: the frame's roll; a pause holds the pace.
     pub fn motion(&mut self, dt: f64, metres: f64, gallop: bool, walk: bool) {
         self.motion.motion(dt, metres, gallop, walk);
