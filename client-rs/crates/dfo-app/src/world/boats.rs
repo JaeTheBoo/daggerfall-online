@@ -13,9 +13,13 @@ use dfo_hosts::sea::spawn::{boat_asset_needs, default_dir, set_boat_variant, spa
 use dfo_render::movers::{MeshView, ViewOf};
 use dfo_render::renderer::MAX_POINT_LIGHTS;
 use dfo_render::{BillboardBatch, Camera, Gpu, Lighting, MeshData, PointLight, Renderer, TexKey};
+use dfo_rulesh::sail_deck::DeckBook;
 use dfo_scene::build::Arena2Kit;
+use dfo_scene::naval::deck_fittings::Fitting;
 use dfo_scene::prefab::cull::bounds_of;
 use dfo_scene::sail_away::models::{decode_mesh_geometry, MeshGeometry};
+
+use crate::hosts::exterior2::deck_fittings::{fit_boats, probe_hull, FitSlot};
 
 /// A boat standing in the world: her hull (0 the first of the mod's), her variant, where her root stands (scene
 /// metres) and her turn about Y (radians).
@@ -60,6 +64,13 @@ pub struct Boats {
     classic: HashMap<i64, Option<[f32; 4]>>,
     /// How many meshes and flats drew this frame.
     pub drawn: usize,
+    /// Each boat's deck fittings, as the boats given to `step` (hosts::exterior2::deck_fittings `fittings_of`).
+    pub fittings: Vec<Vec<Fitting>>,
+    staged_fittings: Vec<Vec<Fitting>>,
+    /// Each staged boat's fitting-out, as `ids`.
+    fits: Vec<FitSlot>,
+    /// The hulls' decks the fittings stand on, baked once a hull.
+    decks: DeckBook,
 }
 
 /// Mover keys from here up are the boats' (the renderer's keyed meshes are shared by the hosts).
@@ -78,6 +89,10 @@ impl Boats {
             next_key: KEY_BASE,
             classic: HashMap::new(),
             drawn: 0,
+            fittings: Vec::new(),
+            staged_fittings: Vec::new(),
+            fits: Vec::new(),
+            decks: DeckBook::new(),
         }
     }
 
@@ -115,13 +130,16 @@ impl Boats {
     /// Answers the pictures the classic models wear.
     fn stage(&mut self, gpu: &Gpu, renderer: &mut Renderer, boats: &[SeaBoat]) -> Result<Vec<(TexKey, bool)>, String> {
         let mut wanted = Vec::new();
-        if boats == self.staged.as_slice() {
+        // shortcut: new fittings respawn every boat (her rig reset), not her tree alone; refit in place if refits come mid-voyage
+        if boats == self.staged.as_slice() && self.fittings == self.staged_fittings {
             return Ok(wanted);
         }
         self.pool.destroy_all();
         self.ids.clear();
         self.flag_nodes.clear();
+        self.fits.clear();
         self.staged = boats.to_vec();
+        self.staged_fittings = self.fittings.clone();
         for job in self.pool.take_jobs() {
             if let MeshJob::Destroy(r) = job {
                 renderer.drop_mesh(self.key(&r));
@@ -133,13 +151,13 @@ impl Boats {
         if self.mod_data.is_none() {
             self.mod_data = Some(load_bundle(&default_dir())?);
         }
-        let (prefabs, _) = self.mod_data.as_ref().expect("loaded above");
+        let (prefabs, bundle) = self.mod_data.as_ref().expect("loaded above");
         let mut kit = Arena2Kit::new(&self.arena2)?;
         let mut models: HashMap<i64, Option<dfo_scene::mesh::ModelMesh>> = HashMap::new();
-        for b in boats {
-            for m in boat_asset_needs(prefabs, b.hull).1 {
-                models.entry(m).or_insert_with(|| u32::try_from(m).ok().and_then(|id| kit.model(id)));
-            }
+        // her helpers' classic models, and her deck fittings' (deckFittingsHost.js `load`)
+        let fitted = self.fittings.iter().take(boats.len()).flatten().map(|f| i64::from(f.m));
+        for m in boats.iter().flat_map(|b| boat_asset_needs(prefabs, b.hull).1).chain(fitted) {
+            models.entry(m).or_insert_with(|| u32::try_from(m).ok().and_then(|id| kit.model(id)));
         }
         let kit = std::cell::RefCell::new(kit);
         let size = |a: i64, r: i64| kit.borrow_mut().billboard_size(a as u16, r as u16);
@@ -170,7 +188,22 @@ impl Boats {
             self.pool.tree.set_rotation(root, ctx.player.1);
             self.ids.push(id);
             self.flag_nodes.push(boat.flag_object);
+            self.fits.push(FitSlot { frame: boat.mesh_object, hull: b.hull, ..FitSlot::default() });
         }
+        // her fittings stood on her hull's deck, baked off a probe the first time a hull carries any
+        let classic = |m: i64| {
+            let mm = models.get(&m)?.as_ref()?;
+            Some((mm.positions.iter().map(|&v| f64::from(v)).collect(), mm.indices.clone()))
+        };
+        let ctx = SpawnCtx {
+            prefabs,
+            player: ([0.0; 3], [0.0, 0.0, 0.0, 1.0]),
+            billboard_size: &size,
+            model_bounds: &bounds,
+        };
+        let probe = |hull: i64| probe_hull(hull, &ctx, bundle, &classic);
+        let fit_bounds = |m: u32| bounds(i64::from(m));
+        fit_boats(&mut self.pool.tree, &mut self.fits, &self.fittings, &mut self.decks, &probe, &fit_bounds);
         // the classic models her helpers stand go up as keyed meshes now, their spheres kept for the cull
         for (id, m) in models {
             let key = self.key(&MeshRef::Classic(id));
@@ -336,6 +369,30 @@ mod tests {
         assert!(b.keys.values().any(|&k| r.has_mesh(k)), "her meshes are up");
         assert_eq!(b.step(&gpu, &mut r, &[], &[], &cam, 64, 0.016, false, &mut light).unwrap(), 0, "let go");
         assert_eq!(b.drawn, 0);
+    }
+
+    #[test]
+    fn the_sample_fittings_stand_on_her_deck() {
+        let (Ok(gpu), Some(arena2)) = (Gpu::headless(), std::env::var_os("ARENA2_PATH")) else { return };
+        if !default_dir().join("prefabs.json").exists() {
+            return;
+        }
+        let mut r = Renderer::new(&gpu, dfo_render::OFFSCREEN_FORMAT);
+        let mut b = Boats::new(arena2.into());
+        let mut cam = Camera::new(1.0);
+        cam.eye = [0.0, 1.7, -40.0];
+        let boat = SeaBoat { hull: 2, variant: 0, at: [0.0; 3], yaw: 0.0 };
+        b.fittings = crate::hosts::exterior2::deck_fittings::fittings_of(1, true);
+        let mut light = Lighting::default();
+        b.step(&gpu, &mut r, &[boat], &[], &cam, 64, 0.0, false, &mut light).unwrap();
+        let frame = b.fits[0].frame.expect("her mesh node");
+        let node = b.pool.tree.find(frame, "DeckFittings").expect("her fittings' node");
+        assert_eq!(b.pool.tree.node(node).children.len(), 3, "every sample fitting stands on her deck");
+        assert!(b.fits[0].state.fitted.as_deref().is_some_and(|k| !k.is_empty()), "fitted");
+        for &f in &b.pool.tree.node(node).children {
+            assert!(b.pool.tree.node(f).local_position[1].is_finite());
+        }
+        assert!(r.has_mesh(b.keys[&MeshRef::Classic(41811)]), "the chest's model is up");
     }
 
     #[test]

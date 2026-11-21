@@ -109,6 +109,9 @@ pub struct Client {
     roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
     /// The opaque flat batches a mobile with tells holds alone: (the renderer's batch index, the mobile).
     fx_batches: Vec<(usize, u64)>,
+    /// This frame's effects as the step gathers them (the street's fall, the spell flats); the draw adds the bursts
+    /// and hands it to the renderer once.
+    fx_frame: FxFrame,
     /// The exterior's scene hosts (hosts/exterior), stepped after the world frame's.
     pub hosts: crate::hosts::exterior::ExteriorHosts,
     /// The combat list's scene hosts (hosts/combat): the fight, the magic, the open zone, the staff, the sea, the party.
@@ -214,6 +217,7 @@ impl Client {
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
             roads,
             fx_batches: Vec::new(),
+            fx_frame: FxFrame::default(),
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
@@ -231,9 +235,10 @@ impl Client {
             living_people: Vec::new(),
             windows: crate::hosts::windows::WindowHosts::new(),
             gather: crate::hosts::gather::GatherHosts::new(),
-            stream: world::stream::Hosts::new(arena2),
+            stream: world::stream::Hosts::new(arena2.clone()),
             // hosts3-scenes
-            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
+            // outhosts: the arena2 the stars' scan reads
+            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format, arena2),
             // hosts3-feeds
             staff3: Default::default(),
         }
@@ -470,6 +475,13 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
+            // hosts3-social: the chat's book and the hub's picture into their windows (offline keeps the samples)
+            let p = &mut self.panels;
+            crate::panels::social::feed_chat(&mut p.feed, &mut o.world, &p.layers.chat, &p.intents);
+            let wall = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_millis() as f64);
+            crate::panels::social::feed_social(&mut p.feed, &mut o.world, wall);
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
@@ -603,6 +615,32 @@ impl Client {
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
         }
+        // hosts3-social: the party hosts' inputs online; nothing pings under a window or with no body
+        self.combat.feed.social.blocked = overlay || self.source.player().is_none();
+        let (place, at) = (self.source.view().place.clone(), self.source.view().pose.eye);
+        let me = self.source.player().map(|p| p.name.clone());
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let origin = match o.cast_frame() {
+                Some(crate::online::CastFrame::Cell(c)) => Some(c),
+                _ => None,
+            };
+            let feet = [f64::from(at[0]), f64::from(at[1]) - dfo_motor::motor::EYE_HEIGHT, f64::from(at[2])];
+            let wall = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_millis() as f64);
+            let f = &mut self.combat.feed.social;
+            crate::hosts::combat::social::fill_online(
+                f,
+                &mut o.world,
+                place.as_ref(),
+                feet,
+                origin,
+                me.as_deref(),
+                wall,
+            );
+            // the relay keeps the graves (net/online.js owGraveOk)
+            f.grave_ok = o.driver.relay.as_ref().is_some_and(|r| r.ok("owGrave"));
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -715,8 +753,11 @@ impl Client {
         }
         magic.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(magic.cues.iter().cloned());
-        // hosts3-scenes: the aura ring's wearers (only Dagon's Fire is ported; the kits' armory pass is not).
+        // combatFeelHost.js: the feel's readout, while it measures
+        self.panels.feed.combat_feel = self.combat.gs.readout_text.clone();
+        // hosts3-scenes: the aura ring's wearers and the armory's kits
         self.scenes3.passes.auras = self.magic.aura.drawn.iter().map(crate::hosts::scenes3::draw::aura_draw).collect();
+        self.scenes3.passes.armory = self.magic.aura.armory.clone();
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
             let f = &mut self.panels.feed;
@@ -731,10 +772,21 @@ impl Client {
         for t in self.stream.towns() {
             use crate::hosts::living::PixelBuilds;
             match t {
-                world::stream::living::TownEvent::Built(b) => self.living.town_built(*b),
-                world::stream::living::TownEvent::Dropped(k) => self.living.pixel_dropped(k),
+                world::stream::living::TownEvent::Built(b) => {
+                    // outhosts: the town's map id kept by its pixel (pixelBuild.js homeTown)
+                    self.scenes3.towns.insert(b.key, b.town.map_id as i64);
+                    self.living.town_built(*b)
+                }
+                world::stream::living::TownEvent::Dropped(k) => {
+                    self.scenes3.towns.remove(&k);
+                    self.living.pixel_dropped(k)
+                }
             }
         }
+        // outhosts: the town under the player, for the witches' offerings
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
+        self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
@@ -828,7 +880,7 @@ impl Client {
                 self.renderer.set_carried((self.source.view().torch > 0.0) as u16);
             }
         }
-        let mut spell_flats = self.magic.flights.draw(gpu, &mut self.renderer, self.arena2.as_deref());
+        self.fx_frame = FxFrame::default();
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
             // A town's street: the light by the clock and the weather, what falls, the water's clock, the murk under
             // the sea. The demo and bare ground with no climate keep their own light.
@@ -838,15 +890,13 @@ impl Client {
                 self.lighting = look.lighting;
                 self.renderer.set_window_emission(look.window_emission);
                 self.renderer.set_carried(look.carried);
-                let mut fx = look.fx;
-                fx.flats.extend(spell_flats.take().unwrap_or_default());
-                self.renderer.set_fx(gpu, &fx);
+                self.fx_frame = look.fx;
                 self.renderer.set_water_frame(gpu, &look.water);
             }
         }
-        if let Some(flats) = spell_flats {
-            self.renderer.set_fx(gpu, &FxFrame { flats, ..FxFrame::default() });
-        }
+        // the renderer takes the whole frame's effects at once (draw), so the flats go every frame
+        let flats = self.magic.flights.draw(gpu, &mut self.renderer, self.arena2.as_deref()).unwrap_or_default();
+        self.fx_frame.flats.extend(flats);
         if let Some(h) = &mut self.hud {
             if self.hud_rate.due(now, false) {
                 h.values.hud = self.source.view().hud;
@@ -890,6 +940,11 @@ impl Client {
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        // hosts3-deck
+        if let Some(b) = self.world.boats.as_mut() {
+            let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
+            b.fittings = crate::hosts::exterior2::deck_fittings::fittings_of(self.world.scene.boats.len(), offline);
+        }
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {
@@ -912,23 +967,40 @@ impl Client {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
         // hosts3-scenes
-        let mut kill = self.combat.fight.kill_fx.build();
+        let mut fx = self.fx_frame.clone();
+        fx.kill = self.combat.fight.kill_fx.build();
         // hosts3-sd2: the Hour's blow sparks and beams join the kill pass's added layer
-        kill.add.extend(self.sd.sparks());
-        self.renderer.set_fx(gpu, &FxFrame { kill, ..FxFrame::default() });
-        self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
+        fx.kill.add.extend(self.sd.sparks());
+        fx.spell = self.magic.flights.fx.build();
+        self.renderer.set_fx(gpu, &fx);
+        self.scenes3.passes.set(
+            gpu,
+            self.renderer.frame_layout(),
+            &self.combat.sea.flags,
+            self.clock_ms / 1000.0,
+            &self.cam,
+        );
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
         let carried = self.renderer.carried();
         let candle = self.magic.candle_light(&self.cam);
-        let lighting = match candle {
-            Some(l) => {
-                self.renderer.set_carried(carried << 1 | 1);
-                let mut lit = self.world.lighting.clone();
+        // A landing spell's light rides with them, carried as the JS's is (spellImpactFx.js light).
+        let burst = self.magic.flights.fx.light().map(|l| dfo_render::PointLight {
+            pos: l.pos,
+            range: l.range,
+            color: l.color,
+        });
+        let lighting = if candle.is_some() || burst.is_some() {
+            let mut lit = self.world.lighting.clone();
+            let mut bits = carried;
+            for l in [burst, candle].into_iter().flatten() {
+                bits = bits << 1 | 1;
                 lit.points.insert(0, l);
-                std::borrow::Cow::Owned(lit)
             }
-            None => std::borrow::Cow::Borrowed(&self.world.lighting),
+            self.renderer.set_carried(bits);
+            std::borrow::Cow::Owned(lit)
+        } else {
+            std::borrow::Cow::Borrowed(&self.world.lighting)
         };
         self.renderer.render_with(gpu, target, width, height, &self.cam, &lighting, &passes);
         self.renderer.set_carried(carried);
@@ -943,6 +1015,17 @@ impl Client {
                 h.draw(gpu, target, width, height, bars)
             }
             _ => {}
+        }
+        // hosts3-social: the party ping's pins, words and routes, under the windows
+        let shut = front_up || self.screens.is_open();
+        if let (Some(art), false) = (self.screens.art.as_mut(), shut) {
+            let (w, h, cam) = (f64::from(width), f64::from(height), &self.cam);
+            let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p);
+            let q =
+                crate::hosts::combat::social::ping_quads(&self.combat.social.ping_draw, &project, w, h, &art.fonts[3]);
+            if !q.is_empty() {
+                art.ui.draw(gpu, target, width, height, &q, None);
+            }
         }
         let ctx = Ctx::of(&*self.source);
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
@@ -1304,7 +1387,25 @@ impl Client {
             // (`elite()`) holds the circle only while its hall is live.
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            // outhosts: the Starfall's stars of the night off the relay's words, on the world's ground only
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            self.world.scene.stars = match ground {
+                Some(g) if self.scenes3.stars.warm() => {
+                    self.scenes3.stars.stars(&rows.scene, wall_ms, g.origin(), &|x, z| g.height_at(x, z))
+                }
+                _ => Vec::new(),
+            };
+            // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
+            self.scenes3.wild_session = true;
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
+            // outhosts: Windfall's day off the live place (offline, the `--scene` sample's stays)
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            self.world.scene.wind = ground.and_then(|g| {
+                let pixel = g.pixel_at(self.cam.eye);
+                let climate =
+                    self.source.view().climate.map(i32::from).or_else(|| g.pixel_land(pixel).ok().map(|l| l.0));
+                climate.map(|c| crate::hosts::scenes3::online_feed::wind_day(c, pixel, wall_ms))
+            });
         }
     }
 
@@ -1460,6 +1561,9 @@ impl Client {
                 self.input.walk = self.walk.press(&actions);
             }
             self.input.button(&self.screens.bindings, b, down);
+            // hosts3-social: the party ping's key
+            let ping = down && crate::hosts::combat::social::ping_key(&self.screens.bindings.actions(b), b);
+            self.combat.feed.social.ping_pressed |= ping;
         }
         self.screens_up();
         taken
@@ -1489,6 +1593,9 @@ impl Client {
     /// A mouse button for the game: its bound action.
     pub fn button(&mut self, b: crate::input::Button, down: bool) {
         self.input.button(&self.screens.bindings, b, down);
+        // hosts3-social: the party ping's key
+        let ping = down && crate::hosts::combat::social::ping_key(&self.screens.bindings.actions(b), b);
+        self.combat.feed.social.ping_pressed |= ping;
     }
 
     /// A press let go, for the screen that is up.

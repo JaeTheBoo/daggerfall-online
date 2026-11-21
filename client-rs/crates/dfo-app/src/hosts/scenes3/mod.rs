@@ -17,6 +17,7 @@ pub mod draw;
 pub mod forecast;
 pub mod landform_sites;
 pub mod monument;
+pub mod online_feed;
 pub mod ports;
 pub mod raid;
 pub mod raid_sites;
@@ -52,8 +53,10 @@ pub struct Scenes3Hosts {
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
-    /// The town's map id under the player (the place's own; the online driver's seam until a place names it).
+    /// The town's map id under the player (pixelBuild.js `homeTown`), off the streamed towns' map ids by pixel key.
     pub town_map_id: Option<i64>,
+    /// The streamed towns' map ids by world pixel key.
+    pub towns: std::collections::HashMap<i64, i64>,
     pub ports: ports::PortsHost,
     pub wild_drop: wild_drop::WildDropHost,
     pub wild_escrow: wild_escrow::WildEscrowHost,
@@ -78,10 +81,12 @@ pub struct Scenes3Hosts {
     pub snow_feed: Option<Option<snow_feed::SnowFeed>>,
     /// The Bay lane's breach the rite stands at, loaded on the first online frame (as `snow_feed`).
     pub bay_gate: Option<Option<rite_feed::BayGate>>,
+    /// The Starfall's nights over the gate's scan (the online rows' stars).
+    pub stars: online_feed::StarNights,
 }
 
 impl Scenes3Hosts {
-    pub fn new(format: dfo_render::wgpu::TextureFormat) -> Scenes3Hosts {
+    pub fn new(format: dfo_render::wgpu::TextureFormat, arena2: Option<std::path::PathBuf>) -> Scenes3Hosts {
         Scenes3Hosts {
             passes: draw::Passes::new(format),
             sheet: draw::FlatSheet::default(),
@@ -95,6 +100,7 @@ impl Scenes3Hosts {
             monuments: Default::default(),
             aurum: Default::default(),
             town_map_id: None,
+            towns: Default::default(),
             ports: ports::PortsHost,
             wild_drop: Default::default(),
             wild_escrow: Default::default(),
@@ -113,6 +119,7 @@ impl Scenes3Hosts {
             arena2: None,
             snow_feed: None,
             bay_gate: None,
+            stars: online_feed::StarNights::new(arena2),
         }
     }
 
@@ -165,6 +172,10 @@ impl Scenes3Hosts {
         let wind = self.sky.map(|(ms, approach)| (shared_classic_minutes(ms), approach));
         self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather, wind);
         self.feed_rite(out);
+        // outhosts: without the Bay lane's omen data, the rite's circle stands where the stars' gate scan puts it
+        if online && matches!(self.bay_gate, Some(None)) {
+            self.rite.feed.site = self.stars.rite_site(f.wall_ms);
+        }
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
         self.tick_snow(f);
