@@ -5,6 +5,8 @@
 pub mod fleet;
 pub mod guard_sight;
 pub mod ketch_palette;
+pub mod ledger;
+pub mod office_page;
 pub mod out_cold;
 pub mod pass_folio;
 pub mod poi_bakes;

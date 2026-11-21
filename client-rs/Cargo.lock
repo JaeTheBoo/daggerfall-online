@@ -1202,6 +1202,7 @@ dependencies = [
  "dfo-rulesj",
  "dfo-sea",
  "dfo-seats",
+ "dfo-sheet",
  "dfo-sysb",
  "dfo-tail",
  "dfo-trades",

@@ -17,6 +17,8 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 | `pass_folio` | src/ui/enhanced/enhancedPass.js passShownSeason, passItemsIn, passCannot, passItemState, passUnlockState | `i_pass_folio` |
 | `guard_sight` | src/scenes/cityGuards.js guardSeesPlayer (angleDeg) | `j_guard_sight` |
 | `ketch_palette` | src/scenes/ketch/ketchDeckHost.js ketchPaletteRgb's read | `k_ketch_palette` |
+| `ledger` | src/systems/naval/captainLedger.js createCaptainLedger (every door: deed, regard, note, sailed, deepest, prize, the marque, the contracts, the charts, the dealing, the Eltheric record, the sky, the save's three); src/systems/naval/harbourBoard.js advance, expired, restoreContract | `l_ledger` |
+| `office_page` | src/scenes/harbourOffice.js pageContracts, pageCharts; src/systems/naval/harbourBoard.js contractLine | `m_office` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -43,6 +45,10 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 - wareArt.js: already ported, dfo-ui-marks `ware_art` (the one export, wareArtNode, draws a ware's picture).
 - cityGuards.js guardSeesPlayer: `dfo_rulesn::guard_sight::guard_sees_player`.
 - ketchDeckHost.js ketchPaletteRgb: `dfo_rulesn::ketch_palette::ketch_palette_rgb`.
+- captainLedger.js createCaptainLedger: `dfo_rulesn::ledger::CaptainLedger` (with harbourBoard.js `advance`,
+  `expired`, `restore_contract`).
+- navalOffice (harbourOffice.js) pageContracts and pageCharts: `dfo_rulesn::office_page::{page_contracts,
+  page_charts, contract_line}`.
 - Already ported, the audit's (d) list: pvpFlagHost.js pvpFightLeft (dfo-arena `pvp::flag` `fight_left`),
   navalShips.js batteriesOf (dfo-sysb `naval::ship_knowledge`), firmamentLive.js firmActMult (dfo-powers
   `firmament::live`), gatheredLog.js noteGathered (dfo-trades `hunt::trophies`), ethericSea.js islesNear and
@@ -90,6 +96,14 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 - src/scenes/cityGuards.js: DONE for guardSeesPlayer (`guard_sight`). The rest is NOT REACHED: not in this item.
 - src/scenes/ketch/ketchDeckHost.js: DONE for ketchPaletteRgb's read (`ketch_palette`). PORTED ELSEWHERE: the deck
   (dfo-hosts `ketch::deck`). The texture uploads are DRAWING.
+- src/systems/naval/captainLedger.js: DONE (`ledger` for createCaptainLedger). PORTED ELSEWHERE: the ranks, perks,
+  standingFor, newLog, newEther, wayOutOf, the restores, leagueWords and logLines (dfo-sysb `naval::captain_ledger`).
+- src/systems/naval/harbourBoard.js: DONE for advance, expired and restoreContract (`ledger`) and contractLine
+  (`office_page`). PORTED ELSEWHERE:
+  compassWords and leaguesWords (dfo-sysb `naval::treasure_charts`). The board's offers (boardFor, takeContract,
+  contractSites, marqueOffer, admiraltyOffer) are NOT REACHED: not in this item.
+- src/scenes/harbourOffice.js: DONE for pageContracts and pageCharts (`office_page`). The office's acts (event,
+  take, abandon, the marque and carrack, the exchange, the charts' reading) are NOT REACHED: not in this item.
 - src/scenes/pvpFlagHost.js pvpFightLeft: PORTED ELSEWHERE (dfo-arena `pvp::flag`); its caller is WIRING.
 
 ## CLIENT-DECIDES
@@ -105,6 +119,10 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   hour's rates.
 - `set_cast::set_cast_cost`: CLIENT-DECIDES: src/systems/sigil/sigilSetPowers.js:1139 - what Mora's set takes off a
   spell's magicka.
+- `ledger::CaptainLedger::deed`: CLIENT-DECIDES: src/systems/naval/captainLedger.js:311 - a crown's regard moved by the
+  client's own fights.
+- `ledger::CaptainLedger::{contract_event, expire_contracts}`: CLIENT-DECIDES: src/systems/naval/captainLedger.js:396,
+  :427 - a harbour contract ended and its purse logged.
 - `guard_sight::guard_sees_player`: CLIENT-DECIDES: src/scenes/cityGuards.js:704 - whether a guard sees a known
   criminal, and so stops them.
 
