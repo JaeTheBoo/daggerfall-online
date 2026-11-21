@@ -58,6 +58,7 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
     (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
     (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),
     (PanelId::Decor, Press("decor", "Open"), "decorTool.js createDecorButton onPress (own house only)"),
+    (PanelId::Wyrd, Press("wyrd", "Open"), "witchesHost.js shop (a Wyrd Sister pressed at a tavern door)"),
     (PanelId::Wardrobe, Press("shop", "Wardrobe"), "wardrobeCounter.js wardrobeDoor.js createWardrobeOverlay"),
     (PanelId::Bank, Press("bankledger", "BuyShip"), "bankWindow.js BankPurchasePopup (ships)"),
     (PanelId::Bank, Press("bankledger", "BuyHouse"), "bankWindow.js BankPurchasePopup (houses)"),

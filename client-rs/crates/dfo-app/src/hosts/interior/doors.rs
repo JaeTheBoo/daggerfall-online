@@ -40,6 +40,8 @@ pub struct WayDoor {
     /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
     pub cell: [i32; 2],
     pub map_id: u32,
+    /// The building is a tavern (BuildingTypes.Tavern, 15): a Wyrd Sister stands at its door in the festival.
+    pub tavern: bool, // pkg-panels-open
 }
 
 /// A static door at `matrix` moved by `by`, as enterExit.js reads one.
@@ -90,13 +92,15 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             let Some(rmb) = &block.rmb_block else { continue };
             // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
             let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
-            let way = |door, kind, record| WayDoor {
+            let way = |door, kind, record: u32| WayDoor {
                 door,
                 kind,
                 block: name.clone(),
                 record,
                 cell: [x as i32, y as i32],
                 map_id,
+                // pkg-panels-open: witchesDecor.js witchesDressing stands a Wyrd Sister at each tavern's door
+                tavern: rmb.fld_header.building_data_list.get(record as usize).is_some_and(|b| b.building_type == 15),
             };
             for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {
                 let room = s.door_type == DoorType::Building && dfo_scene::interior::has_interior(rmb, s.record_index);

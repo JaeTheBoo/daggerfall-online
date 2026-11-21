@@ -167,6 +167,13 @@ impl Doors {
                     }
                     // decorTool.js createDecorButton onPress / onDecorateKey -> beginBrowse: only where decorHere
                     ("decor", "Open") if self.decor_here => open.push(PanelId::Decor),
+                    // witchesHost.js shop: a Wyrd Sister pressed opens her window (wyrdDoor.js)
+                    ("wyrd", "Open") => {
+                        if feed.wyrd.is_none() {
+                            feed.wyrd = Some(Box::new(NetWyrd));
+                        }
+                        open.push(PanelId::Wyrd);
+                    }
                     ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
                     ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
                     // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
@@ -338,5 +345,45 @@ mod decor_tests {
         assert!(house_owned_at(&e, 0, 7, 42));
         assert!(!house_owned_at(&e, 0, 7, 43));
         assert!(!house_owned_at(&json!({}), 0, 7, 42));
+    }
+}
+
+/// The Wyrd Sister's window online (witchesHost.js shop -> wyrdDoor.js): the wares by the festival's law, its last day
+/// by the wall clock.
+// shortcut: festivalClient.js festivalState (the cakes, the wares held, given and taken), the worn badges and the
+// day's finds are not read; upgrade when the account's festival read reaches the world.
+pub struct NetWyrd;
+
+impl dfo_ui_desk::wyrd::WyrdState for NetWyrd {
+    fn held(&self) -> dfo_ui_desk::wyrd::Held {
+        dfo_ui_desk::wyrd::Held::default()
+    }
+    fn worn(&self) -> dfo_ui_desk::wyrd::Worn {
+        dfo_ui_desk::wyrd::Worn::default()
+    }
+    fn shut(&self) -> Option<String> {
+        None
+    }
+    fn last_day(&self) -> String {
+        let now =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        dfo_trades::festival::words::last_day_text(dfo_trades::festival::festival_at(now))
+    }
+    fn night(&self) -> bool {
+        false
+    }
+    fn today(&self) -> Option<dfo_ui_desk::wyrd::Today> {
+        None
+    }
+    fn name(&self, kind: &str, key: &str) -> String {
+        let named = match kind {
+            "title" => dfo_ui_social::badge::TITLES.iter().find(|t| t.key == key).map(|t| t.text),
+            "aura" => dfo_ui_social::badge::aura(key).map(|a| a.0),
+            _ => dfo_ui_social::profile_icons::icon_text(key),
+        };
+        named.unwrap_or(key).into()
+    }
+    fn card_lines(&self, _: &str) -> Vec<String> {
+        Vec::new()
     }
 }

@@ -47,7 +47,15 @@ fn door_at(x: f64) -> Door {
 }
 
 fn way(kind: DoorType) -> WayDoor {
-    WayDoor { door: door_at(0.0), kind, block: "RESIAM01.RMB".into(), record: 2, cell: [1, 0], map_id: 7 }
+    WayDoor {
+        door: door_at(0.0),
+        kind,
+        block: "RESIAM01.RMB".into(),
+        record: 2,
+        cell: [1, 0],
+        map_id: 7,
+        tavern: false,
+    }
 }
 
 fn street() -> Place {

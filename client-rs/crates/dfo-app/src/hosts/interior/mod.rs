@@ -112,6 +112,8 @@ pub struct InteriorHosts {
     people: Option<people::RoomPeople>,
     factions: Option<dfo_assets::faction::FactionFile>,
     met: Option<people::Met>,
+    /// pkg-panels-open: a Wyrd Sister was pressed this tick (witchesHost.js shop), once.
+    wyrd: bool, // pkg-panels-open
     pub ground: ground_frame::GroundFrame,
     pub marks: npc_marks::NpcMarks,
 }
@@ -253,6 +255,15 @@ impl InteriorHosts {
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
         let door = doors::pick(eye, dir, &list);
+        // pkg-panels-open: a Wyrd Sister before the door takes the press (worldModes.js activateStaticNpc pn.witch)
+        if let Some((_, t)) = wyrd_hit(&ways, eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d)) {
+            match t > people::PERSON_REACH {
+                true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                false => self.wyrd = true,
+            }
+            intents.remove(at);
+            return intents;
+        }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
         if let Some((met, t)) = person {
@@ -394,6 +405,11 @@ impl InteriorHosts {
         self.shown.as_ref()
     }
 
+    /// pkg-panels-open: a Wyrd Sister pressed this tick, once.
+    pub fn take_wyrd(&mut self) -> bool {
+        std::mem::take(&mut self.wyrd)
+    }
+
     /// The press on a person this tick took, once (for the source, which opens its window).
     pub fn take_met(&mut self) -> Option<people::Met> {
         self.met.take()
@@ -423,8 +439,15 @@ fn shifted(w: &WayDoor, by: [f64; 3]) -> WayDoor {
 /// The place's doors in the scene's frame, and the scene's shift from the town's grid frame (`entry` the town's
 /// entry as the client stood it).
 fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>, [f64; 3]), String> {
-    let plain =
-        |door| WayDoor { door, kind: DoorType::DungeonExit, block: String::new(), record: 0, cell: [0; 2], map_id: 0 };
+    let plain = |door| WayDoor {
+        door,
+        kind: DoorType::DungeonExit,
+        block: String::new(),
+        record: 0,
+        cell: [0; 2],
+        map_id: 0,
+        tavern: false,
+    };
     match place {
         Place::Exterior { .. } => {
             let (town, grid) = doors::town_doors(a, place)?;
@@ -445,3 +468,32 @@ fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>,
 
 #[cfg(test)]
 mod tests;
+
+/// pkg-panels-open: witchesDecor.js witchesDressing's Wyrd Sisters while the festival is open (festivalLaw.js
+/// festivalOpen, by the wall clock): one at each tavern door of the street, `sisterAlong` past the jamb on the house's
+/// side (the seeded roll) and `sisterOut` out from its face; the nearest the ray meets, and how far.
+// shortcut: she is not drawn (FLATS.CFG 179.2), the far side is not tried when the near is blocked, and her side is
+// witch_step_side's roll; upgrade when the street's dressing is stood (witchesDecor.js, pixelBuild.js).
+fn wyrd_hit(ways: &[WayDoor], eye: [f64; 3], dir: [f64; 3]) -> Option<(usize, f64)> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as f64;
+    if !dfo_trades::festival::festival_open(now) {
+        return None;
+    }
+    let (along, out) = (1.3, 1.6);
+    let sisters: Vec<people::Person> = ways
+        .iter()
+        .filter(|w| w.tavern && w.kind == DoorType::Building)
+        .map(|w| {
+            let (c, n) = (door_world_position(&w.door), door_world_normal(&w.door));
+            let len = n[0].hypot(n[2]).max(1e-9);
+            let o = [n[0] / len, n[2] / len];
+            let a = [-o[1], o[0]];
+            let half = w.door.size[0].abs().max(w.door.size[2].abs()) / 2.0;
+            let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
+            let s = f64::from(dfo_worldrules::witches::witch_step_side(f64::from(w.map_id), key as f64));
+            let d = s * (half + along);
+            people::Person { at: [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out], faction_id: 0 }
+        })
+        .collect();
+    people::pick(eye, dir, &sisters)
+}
