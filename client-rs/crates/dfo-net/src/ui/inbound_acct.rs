@@ -577,8 +577,8 @@ pub struct QlQuestRow {
 
 /// qlLayer.js `rowOf` for each stamped quest the save's machine holds (`quest.machine.quests`, restored bare as
 /// restoreSaveData does): readObjectives, the choices taken, the outcome latched.
-// shortcut: the words are the sheet's own, not expanded through the quest's macros (questLens.js quietText), and
-// `gear` reads as none; upgrade when the client runs the quest machine.
+// Each line is expanded through the quest's macros as questLens.js quietText does (a line that will not expand reads
+// as written). shortcut: `gear` reads as none; upgrade when the client runs the quest machine.
 pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
     use dfo_quest::questlines::{law, sheets::sheet_for};
     struct Still;
@@ -599,15 +599,15 @@ pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
     let mut out = Vec::new();
     for data in quests.iter().filter(|q| !truthy(q.get("questTombstoned"))) {
         let Some(sheet) = data.get("questName").and_then(Value::as_str).and_then(sheet_for) else { continue };
-        let Ok(q) = dfo_quest::quest::Quest::from_save(data, Box::new(Still), &mut world) else { continue };
+        let Ok(mut q) = dfo_quest::quest::Quest::from_save(data, Box::new(Still), &mut world) else { continue };
         let Some(st) = q.ql.as_ref() else { continue };
         let probe = law::Probe { world: &world, globals: &globals, ending: law::is_ending(&q) };
-        let objectives = law::read_objectives(&q, sheet, &probe)
+        let objectives: Vec<_> = law::read_objectives(&q, sheet, &probe)
             .into_iter()
             .filter(|o| o.state != "hidden")
             .map(|o| (o.text, o.state.to_string(), o.optional, o.any.as_str().map(str::to_string)))
             .collect();
-        let choices = sheet
+        let choices: Vec<(String, String)> = sheet
             .branches
             .iter()
             .filter_map(|b| {
@@ -619,10 +619,24 @@ pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
             })
             .collect();
         let outcome = law::outcome_of(&q, sheet).map(|o| (o.text.clone(), o.failure));
+        let tier = st.tier;
+        let mut quiet = |t: String| quiet_text(&mut q, &t, &mut world);
+        let objectives = objectives.into_iter().map(|(t, a, b, c)| (quiet(t), a, b, c)).collect();
+        let choices = choices.into_iter().map(|(a, b)| (quiet(a), quiet(b))).collect();
+        let outcome = outcome.map(|(t, f)| (quiet(t), f));
         let title = q.display_name.clone().unwrap_or_else(|| q.name.clone());
-        out.push(QlQuestRow { title, tier: st.tier, objectives, choices, outcome });
+        out.push(QlQuestRow { title, tier, objectives, choices, outcome });
     }
     out
+}
+
+/// questLens.js `quietText`: one line through expandQuestMessage, its spaces folded; as written when it will not expand.
+fn quiet_text(q: &mut dfo_quest::Quest, raw: &str, w: &mut dyn dfo_quest::World) -> String {
+    let mut tokens = vec![dfo_quest::Token { formatting: dfo_quest::Formatting::Text, text: raw.to_string() }];
+    match dfo_quest::macros::expand_quest_message(q, &mut tokens, false, w) {
+        Ok(()) => tokens[0].text.split_whitespace().collect::<Vec<_>>().join(" "),
+        Err(_) => raw.to_string(),
+    }
 }
 
 /// A sky's Commit arguments: the ids, or one `["a", "b"]` list as the window's request prints it.

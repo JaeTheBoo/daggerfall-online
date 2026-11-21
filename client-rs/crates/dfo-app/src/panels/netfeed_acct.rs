@@ -293,6 +293,9 @@ mod family;
 #[path = "netfeed_acct_sky.rs"]
 mod sky;
 
+#[path = "netfeed_acct_ladders.rs"]
+mod ladders;
+
 #[path = "netfeed_acct_wardrobe.rs"]
 mod catalogue;
 
@@ -827,8 +830,8 @@ fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_sys
 /// `snapshot().questlines`, systems/questlines/qlLayer.js `snapshot().offers`): each offer and its pieces.
 /// The lines from the save's runner snapshot (inbound_acct ql_line_rows), each step's quest read off the save's machine;
 /// the stamped quests' objectives, choices and outcome (inbound_acct ql_quest_rows: qlLayer.js rowOf).
-// shortcut: the ladders (qlLadders needs the quest lists' pools) are not fed, and a piece's stat and affix lines
-// (pieceStatWords, affixLine) are not read. Upgrade when the quest lists reach the client.
+/// The guilds' ladders from the quest pack's lists (netfeed_acct_ladders: questBridge.js ladderRows).
+// shortcut: a piece's stat and affix lines (pieceStatWords, affixLine) are not read. Upgrade when items carry them.
 struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>, Vec<dfo_ui_systems::questlines::QlEntry>);
 
 impl QlOffers {
@@ -858,7 +861,11 @@ impl QlOffers {
                         .collect(),
                 })
                 .collect(),
-            ql_quests(e).into_iter().chain(dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line)).collect(),
+            ql_quests(e)
+                .into_iter()
+                .chain(dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line))
+                .chain(ladders::ladder_entries(e))
+                .collect(),
         )
     }
 }
