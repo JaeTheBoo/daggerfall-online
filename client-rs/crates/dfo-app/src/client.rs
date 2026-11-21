@@ -548,6 +548,14 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
+            let intents = {
+                let from = self.source.view().place.as_ref().and_then(dfo_intent::Place::pixel);
+                let from = from.filter(|&(x, y)| dfo_terrain::in_bay(x, y));
+                let w = &mut self.windows;
+                crate::hosts::windows::trip_popup::route(intents, &mut w.trip, from, w.fare.as_ref())
+            };
+            // pkg-winrows-popup end
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -1213,13 +1221,17 @@ impl Client {
         self.windows.region_chase.yielded.clear();
         // pkg-winrows-callers
         // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
-        // shortcut: no horse or cart row reaches the client and the map's popup shows no fare yet; feed both when they do.
+        // shortcut: no knightly order rank reaches the client (Guild carries no own rank); feed OrderRead when it does.
         if (self.screens.shown() == Some(crate::screens::Screen::Travel)) != self.windows.fare.is_some() {
             let ship = player.is_some_and(|p| p.owned_ship.is_some());
             self.windows.fare = self.windows.fare.is_none().then(|| {
                 crate::hosts::windows::travel_fare::TravelFare::deps(
                     player,
-                    (false, false, ship),
+                    {
+                        // pkg-winrows-popup: the horse and cart off the pack
+                        let (horse, cart) = crate::hosts::windows::trip_popup::owned_transport(player);
+                        (horse, cart, ship)
+                    },
                     fare_online,
                     None,
                     None,
@@ -1227,6 +1239,18 @@ impl Client {
             });
         }
         // pkg-winrows-callers end
+        // pkg-winrows-popup: the held pick opens the popup over the shut map; the popup shut lets it go
+        if let Some(t) = self.windows.trip.as_mut().filter(|t| t.fresh) {
+            t.fresh = false;
+            let state = crate::hosts::windows::trip_popup::TripState::new(t.clone());
+            self.panels.feed.popup = Some(Box::new(state));
+            let skin = self.skin();
+            self.panels.open(crate::panels::PanelId::TravelPopup, skin, Ctx::of(&*self.source).player);
+        } else if self.windows.trip.is_some() && self.panels.shown() != Some(crate::panels::PanelId::TravelPopup) {
+            self.windows.trip = None;
+            self.panels.feed.popup = None;
+        }
+        // pkg-winrows-popup end
         // pkg-winrows-reach2: a stone's teleport map (portalStoneHost.js openPortalStone's buildTravelMapWindow), and a
         // map shut with no pick spends nothing
         if std::mem::take(&mut self.windows.open_map) {
