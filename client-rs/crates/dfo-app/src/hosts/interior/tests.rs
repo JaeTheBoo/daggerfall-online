@@ -134,6 +134,8 @@ fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
     // BAY-OWN: the viewer's names alone, no world pixel.
     let street = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
     let mut h = InteriorHosts::new(Some(a.clone()));
+    // noon: the street's houses stand unlocked (building_is_unlocked's hours)
+    h.world.minute = 720;
     let mut town = crate::places::load(&a, &street, false).unwrap();
     h.arrive(Some(&street), &mut town);
     let ways = h.doors_here();
@@ -221,4 +223,37 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     h.world.minute = 720;
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
     assert!(matches!(h.pending, Some(Step { how: Way::Room { building: Some(_), .. }, .. })));
+}
+
+#[test]
+fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
+    let room = Place::Interior { block: "RESIAM01.RMB".into(), record: 2 };
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&room), &mut bare(Kind::Interior));
+    h.doors = Some(Vec::new());
+    let person = doors::RoomPerson { pos: [1.0, 0.0, 1.0], archive: 182, record: 0, faction_id: 0.0 };
+    let action = doors::ActionDoor { door: door_at(0.0), open_rotation: 512 };
+    h.lay_room(&doors::Room {
+        doors: Vec::new(),
+        markers: Vec::new(),
+        treasure: Vec::new(),
+        people: vec![person.clone()],
+        action_doors: vec![action],
+    });
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    assert!(h.take_door(vec![Intent::Activate], Some(&room), eye, fwd).is_empty());
+    assert!(h.action_doors[0].1, "open");
+    assert_eq!(h.take_door(vec![Intent::Attack], Some(&room), eye, fwd), vec![Intent::Attack]);
+    let mut out = HostOut::default();
+    h.step(&frame(&dfo_intent::WorldView::default(), &Default::default(), [0.0; 3]), &mut out);
+    let clips: Vec<_> = out
+        .cues
+        .iter()
+        .map(|c| match c {
+            dfo_audio::cues::Cue::Play3d { clip: dfo_audio::cues::Clip::Index(i), .. } => *i,
+            _ => 0,
+        })
+        .collect();
+    assert_eq!(clips, [94, 7]);
+    assert_eq!(out.room_people, vec![person]);
 }

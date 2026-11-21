@@ -137,8 +137,8 @@ pub struct InteriorHosts {
     walked: Option<Walked>,
     /// The room's people once the first press there has read them, FACTION.TXT once a run, and the press on a person
     /// this tick.
-    people: Option<people::RoomPeople>,
-    factions: Option<dfo_assets::faction::FactionFile>,
+    room_read: Option<people::RoomPeople>,
+    faction_file: Option<dfo_assets::faction::FactionFile>,
     met: Option<people::Met>,
     pub ground: ground_frame::GroundFrame,
     pub marks: npc_marks::NpcMarks,
@@ -146,6 +146,13 @@ pub struct InteriorHosts {
     /// The treasure piles of the room shown.
     pub piles: Piles,
     cues: Vec<dfo_audio::cues::Cue>,
+    /// The room's people, each held by its person host (makeInteriorPersonHost).
+    pub people: Vec<(doors::RoomPerson, context::InteriorPerson)>,
+    /// The room's action doors and whether each stands open.
+    pub action_doors: Vec<(doors::ActionDoor, bool)>,
+    /// The room's building record, and FACTION.TXT once a room's people first asked it.
+    building: Option<Building>,
+    factions: Option<npc_marks::Factions>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -204,9 +211,13 @@ impl InteriorHosts {
     /// The client has loaded `shown` (None: the demo stands in for a place that would not load): a step into it puts
     /// its landing on `loaded`'s entry, which the client then hands the source.
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
-        (self.shown, self.doors, self.shift, self.people) = (shown.cloned(), None, [0.0; 3], None);
+        (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
         self.piles.0.clear();
+        // the room left: each person's host is destroyed, unstood with the room
+        self.people.iter_mut().for_each(|(_, h)| _ = h.destroy(true));
+        (self.people, self.action_doors, self.building) = (Vec::new(), Vec::new(), None);
+        self.marks.people.clear();
         let step = self.pending.take();
         let Some(place) = shown else {
             self.inside = None;
@@ -225,6 +236,8 @@ impl InteriorHosts {
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
                     context::seed_interior_treasure(&r.treasure, building, None, &mut self.piles);
+                    self.building = building;
+                    self.lay_room(r);
                 }
                 let landing = match room {
                     Some(Ok(r)) => interior_landing(door.centre, &r.markers, &r.doors, None).map(|at| {
@@ -293,6 +306,14 @@ impl InteriorHosts {
         let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
+        if let Some(taken) = self.press_action_door(eye, dir, is_bash) {
+            if taken && !is_bash {
+                intents.remove(at);
+            }
+            if taken {
+                return intents;
+            }
+        }
         let door = doors::pick(eye, dir, &list);
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
@@ -352,6 +373,61 @@ impl InteriorHosts {
             intents.remove(at);
         }
         intents
+    }
+
+    /// A room's people and action doors as its layout lays them: each person's host is made while the room builds
+    /// (a flip then is the flag alone), and the room is built once laid.
+    fn lay_room(&mut self, r: &doors::Room) {
+        self.people = r
+            .people
+            .iter()
+            .map(|p| {
+                let mut host = context::InteriorPerson { faction_id: p.faction_id, active: None };
+                host.set_active(true, false);
+                (p.clone(), host)
+            })
+            .collect();
+        self.action_doors = r.action_doors.iter().map(|d| (*d, false)).collect();
+        if self.people.is_empty() {
+            return;
+        }
+        let a = self.arena2.clone();
+        let fs = self.factions.get_or_insert_with(|| {
+            let file = a.as_deref().map(|a| dfo_scene::build::read_arena2(a, "FACTION.TXT"));
+            match file.map(|b| b.and_then(|b| dfo_assets::faction::FactionFile::load(&b).map_err(|e| e.0))) {
+                Some(Ok(f)) => npc_marks::factions(&f),
+                Some(Err(e)) => {
+                    eprintln!("dfo-app: FACTION.TXT was not read ({e})");
+                    Default::default()
+                }
+                None => Default::default(),
+            }
+        });
+        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs);
+    }
+
+    /// An action door of the room on the ray, in reach: a press swings it (attachInteriorDoorSounds onDoorState), a
+    /// swing bashes it (onDoorBash). Some(true) the door took it; None no action door is nearer than a static one.
+    fn press_action_door(&mut self, eye: [f64; 3], dir: [f64; 3], is_bash: bool) -> Option<bool> {
+        let list: Vec<Door> = self.action_doors.iter().map(|d| d.0.door).collect();
+        let (i, t) = doors::pick(eye, dir, &list)?;
+        let statics: Vec<Door> = self.doors.iter().flatten().map(|w| w.door).collect();
+        if doors::pick(eye, dir, &statics).is_some_and(|(_, s)| s < t) {
+            return None;
+        }
+        if t > doors::DOOR_REACH {
+            return Some(false);
+        }
+        let (door, open) = &mut self.action_doors[i];
+        // shortcut: the door's swing is not drawn and its body does not move (no action system in the client); the
+        // state and its sound are, until dfo-scene's room animates the door's model.
+        if is_bash {
+            self.cues.push(context::door_bash_cue(&door.door.matrix));
+        } else {
+            *open = !*open;
+            self.cues.push(context::door_state_cue(&door.door.matrix, *open));
+        }
+        Some(true)
     }
 
     /// worldModes.js activateStaticDoor's gates for the street door `w`; a bash on a shut door is rolled here offline
@@ -471,22 +547,22 @@ impl InteriorHosts {
         let (Some(a), Some(Place::Interior { block, record })) = (self.arena2.clone(), self.shown.clone()) else {
             return None;
         };
-        if self.people.is_none() {
-            self.people = Some(people::room_people(&a, &block, record).unwrap_or_else(|e| {
+        if self.room_read.is_none() {
+            self.room_read = Some(people::room_people(&a, &block, record).unwrap_or_else(|e| {
                 eprintln!("dfo-app: the people of {block}:{record} were not read ({e})");
                 Default::default()
             }));
         }
-        let room = self.people.as_ref()?;
+        let room = self.room_read.as_ref()?;
         let (i, t) = people::pick(eye, dir, &room.people)?;
-        if self.factions.is_none() {
-            self.factions = Some(people::factions(&a).unwrap_or_else(|e| {
+        if self.faction_file.is_none() {
+            self.faction_file = Some(people::factions(&a).unwrap_or_else(|e| {
                 eprintln!("dfo-app: FACTION.TXT was not read ({e})");
                 Default::default()
             }));
         }
         let npc = room.people[i].faction_id;
-        let route = people::route_in(self.factions.as_ref()?, npc, room);
+        let route = people::route_in(self.faction_file.as_ref()?, npc, room);
         Some((
             people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
             t,
@@ -513,6 +589,7 @@ impl InteriorHosts {
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         out.says.append(&mut self.says);
         out.cues.append(&mut self.cues);
+        out.room_people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| p.clone()).collect();
         self.ground.step(f);
         self.marks.step(f);
     }

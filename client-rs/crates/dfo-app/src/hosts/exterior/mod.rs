@@ -91,6 +91,9 @@ pub struct HostOut {
     // pkg-worldhosts-passes
     /// The New Era's show for dfo-render's pass (newEraHost.js draw).
     pub new_era: Option<dfo_render::new_era_pass::NewEraShow>,
+    // pkg-worldhosts-interior: the people lane
+    /// The room's people standing this frame (held: no people pass draws them yet).
+    pub room_people: Vec<crate::hosts::interior::doors::RoomPerson>,
 }
 
 /// The exterior's hosts, each made at the client's start.

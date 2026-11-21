@@ -266,7 +266,10 @@ mod tests {
         assert_eq!(stage("town", eye, 1e6).stars.len(), 1);
         assert!(stage("wilds", eye, 1e6).rocket.is_some());
         assert!(stage("elite", eye, 1e6).elite.is_some());
-        assert_eq!(stage("dungeon", eye, 1e6), WorldScene::default());
+        // the dungeon sample is one foe's blow on the floor, nothing else
+        let dungeon = stage("dungeon", eye, 1e6);
+        assert_eq!(dungeon.blows.len(), 1);
+        assert_eq!(WorldScene { blows: Vec::new(), ..dungeon }, WorldScene::default());
     }
 
     #[test]
