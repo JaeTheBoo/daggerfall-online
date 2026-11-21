@@ -17,7 +17,7 @@ pub mod corpse;
 pub mod craft_writ;
 #[allow(dead_code)]
 pub mod csa_map;
-#[allow(dead_code)]
+// pkg-winrows-reach2: door_token reached from client.rs arrive
 pub mod door_token;
 #[allow(dead_code)]
 pub mod enchant;
@@ -39,7 +39,7 @@ pub mod mentor;
 pub mod net_rows;
 pub mod order_house;
 pub mod portal_book;
-#[allow(dead_code)]
+// pkg-winrows-reach2: portal_stone reached through client.rs's tick (route) and the presses below
 pub mod portal_stone;
 pub mod potion;
 pub mod realm_hold;
@@ -165,7 +165,7 @@ pub struct WindowHosts {
     pub portal_stone: portal_stone::PortalStoneHost,
     pub lockpick: lockpick::LockpickDoor,
     pub warden: warden::WagonWarden,
-    #[allow(dead_code)]
+    // pkg-winrows-reach2: read by the start's question (StartAsk)
     pub starts: starts::StartsHost,
     #[allow(dead_code)]
     pub boot_start: boot_start::BootStart,
@@ -194,6 +194,12 @@ pub struct WindowHosts {
     pub econ_witnessed: Option<f64>,
     // pkg-winrows-legacy
     pub legacy: legacy::LegacyHost,
+    // pkg-winrows-reach2
+    /// The start's question's rows, for the panels' feed (`feed.start_choice`) as [`crate::panels::PanelId::StartChoice`]
+    /// opens.
+    pub start_options: Option<Vec<dfo_ui_frame::start_choice::StartOption>>,
+    /// A host asked the travel map up this frame (a Portal Stone's teleport mode); the client opens it.
+    pub open_map: bool,
     // pkg-winrows-drive
     /// What the drive words stood, for the world to take: a hall's or a spawn's location, the starts' quest reads,
     /// the far start's pixel, the warden's town, the mentor and pupil as they stand.
@@ -333,6 +339,20 @@ impl WindowHosts {
                 self.harbour.near((num(0) as i32, num(1) as i32), &|x, y| rows.port_towns(x, y));
                 WinOut::default()
             }
+            // pkg-winrows-reach2: the window's `deps.onAnswer` (src/scenes/lockpickHost.js `answer`); the world spends
+            // the pick and keeps the pack, so no local list is spent here
+            (lockpick::SCREEN, v @ ("Break" | "Open")) => {
+                self.lockpick.answer(&mut Vec::new(), &v.to_ascii_lowercase())
+            }
+            // pkg-winrows-reach2: src/scenes/portalStoneHost.js openPortalStone / standPortal
+            (portal_stone::SCREEN, "Use") => {
+                let (ok, out) = self.portal_stone.used(&portal_stone::here_of(f.view.place.as_ref()));
+                self.open_map |= ok;
+                out
+            }
+            (portal_stone::SCREEN, "Pick") => {
+                self.portal_stone.picked(&portal_stone::here_of(f.view.place.as_ref()), num(0) as i32, num(1) as i32)
+            }
             // pkg-winrows-legacy
             (legacy::SUCCESSION, v @ ("Choose" | "End")) => self.legacy.press(v, arg(0)),
             // pkg-winrows-legacy2
@@ -451,6 +471,11 @@ impl WindowHosts {
                     }
                     out.intents.push(ask(starts::SCREEN, "begin", &[b.quest, &b.moved_into.to_string()]));
                     self.drive.begun = Some(b);
+                }
+                // pkg-winrows-reach2
+                D::StartAsk { race } => {
+                    self.start_options = Some(self.starts.options(&race));
+                    out.opens.push(crate::panels::PanelId::StartChoice);
                 }
                 D::StartQuests { town, px, map_id, quests, story, game_start } => {
                     self.drive.writ = starts::writ(&town.0, &town.1, &quests);

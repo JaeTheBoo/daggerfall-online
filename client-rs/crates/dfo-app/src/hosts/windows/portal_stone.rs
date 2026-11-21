@@ -10,6 +10,8 @@ use dfo_sysb::nr::portal_stone::{
 };
 
 use super::feed::WindowRows;
+use dfo_intent::Intent;
+
 use super::{ask, WinOut};
 
 pub const SCREEN: &str = "portalStone";
@@ -92,9 +94,62 @@ pub fn travel_map_door_ready(held_map_chosen: bool, classic_art_loaded: bool) ->
 pub struct PortalStoneHost {
     /// The destination asked for, by name, until the world answers.
     asked: Option<String>,
+    /// A stone used and its map up: the map's next pick is the stone's (`onTeleport`), not a journey.
+    armed: bool,
+}
+
+/// The tick's presses as the stone host takes them: a Portal Stone used becomes the stone's `Use`
+/// (src/scenes/world.js `openPortal` -> `openPortalStone`, nothing spent yet), and, while a stone is `armed`, the travel
+/// map's pick becomes its `Pick` (the map's `onTeleport` -> `standPortal`) rather than a journey.
+pub fn route(intents: Vec<Intent>, player: Option<&dfo_intent::Player>, armed: bool) -> Vec<Intent> {
+    let stone = |id: u64| {
+        player.is_some_and(|p| {
+            p.items.iter().any(|i| i.id == id && i.name == dfo_events::gate::spoils::PORTAL_STONE_NAME)
+        })
+    };
+    intents
+        .into_iter()
+        .map(|i| match i {
+            Intent::UseItem { item } if stone(item) => ask(SCREEN, "Use", &[&item.to_string()]),
+            Intent::Travel { px, py } if armed => ask(SCREEN, "Pick", &[&px.to_string(), &py.to_string()]),
+            i => i,
+        })
+        .collect()
+}
+
+/// Where the player stands as the client knows it: under the open sky when the place is the open world.
+/// shortcut: no hold (fight, duel, siege, journey), swim, deck or own-gate row reaches the client; the world refuses
+/// those at the stand. Feed them when NetRows carries them.
+pub fn here_of(place: Option<&dfo_intent::Place>) -> Here {
+    Here { open_sky: matches!(place, Some(dfo_intent::Place::Exterior { .. })), ..Default::default() }
 }
 
 impl PortalStoneHost {
+    pub fn armed(&self) -> bool {
+        self.armed
+    }
+
+    /// A stone's `Use` from [`route`]: the door asked, then the travel map opened in its teleport mode (`opens_map`).
+    /// The classic map's art is the client's own (screens.rs), so the map door is ready.
+    pub fn used(&mut self, h: &Here) -> (bool, WinOut) {
+        let (ok, out) = self.open_stone(h, travel_map_door_ready(false, true));
+        self.armed = ok;
+        (ok, out)
+    }
+
+    /// The map's `Pick` from [`route`]: the stand, the stone disarmed.
+    /// shortcut: the classic map's pick reaches the client as a pixel alone, so the opened line names no town; pass
+    /// the map's own name once its intent carries one.
+    pub fn picked(&mut self, h: &Here, px: i32, py: i32) -> WinOut {
+        self.armed = false;
+        self.stand(h, px, py, "the place picked")
+    }
+
+    /// The map shut with no pick: nothing spent, the stone disarmed.
+    pub fn map_shut(&mut self) {
+        self.armed = false;
+    }
+
     /// `openPortalStone`: a stone used. False (with the line said) where no portal opens or no map shows.
     pub fn open_stone(&self, h: &Here, map_ready: bool) -> (bool, WinOut) {
         let mut out = WinOut::default();

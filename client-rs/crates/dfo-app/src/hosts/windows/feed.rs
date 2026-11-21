@@ -381,4 +381,7 @@ pub enum DriveWord {
     /// src/scenes/mentorHost.js `frame` -> mentorMode.js `refreshMentor`: my mentor profile now (`{ level,
     /// worldLevel, realLevel, powerScale }`, None for none).
     MentorProfile(Option<Value>),
+    // pkg-winrows-reach2
+    /// src/ui/startChoice.js: the start's question asked of a new character of `race` (the starts host's page).
+    StartAsk { race: String },
 }

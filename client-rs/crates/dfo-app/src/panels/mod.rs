@@ -25,6 +25,8 @@ pub mod pads;
 pub mod panes;
 pub mod samples;
 pub mod social;
+// pkg-winrows-reach2
+pub mod start_choice;
 pub mod systems;
 pub mod uicards;
 pub mod worldui;
@@ -170,6 +172,8 @@ panel_ids! {
     Overhauls = "overhauls",
     Enhanced = "enh",
     QuickDial = "dial",
+    // pkg-winrows-reach2
+    StartChoice = "startchoice",
 }
 
 /// What a window reads while it answers or draws.
@@ -679,6 +683,8 @@ impl Panels {
             .or_else(|| cards::make(id, &self.feed, player))
             .or_else(|| uicards::make(id, &self.feed, player))
             .or_else(|| dial::make(id, &self.feed, player))
+            // pkg-winrows-reach2
+            .or_else(|| start_choice::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {
