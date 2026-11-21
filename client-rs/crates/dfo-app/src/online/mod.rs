@@ -417,4 +417,132 @@ mod tests {
         assert!(eye1 != eye0 && (eye1[1] - 1.6).abs() < 0.2, "{eye0:?} -> {eye1:?}");
         assert!(w.drain_events().iter().all(|e| !format!("{e:?}").contains("good long")));
     }
+
+    /// A sign-in run: the world, its two sockets, its front and its service.
+    struct Run {
+        w: OnlineWorld,
+        relay: Hand,
+        gs: Hand,
+        front: Front,
+    }
+
+    /// Signs in with the recording's answers and picks the one character, whose save is `save`, until it plays.
+    fn picked(recs: &[Value], save: Value) -> Run {
+        let t = Scripted::default();
+        let row = json!({"id": "char-14", "name": "Ada", "summary": {"level": 1, "className": "Mage", "race": "Breton",
+            "gender": "female", "face": 2}, "seq": 3, "bytes": 120, "playing": false, "customs": false, "createdAt": 1,
+            "updatedAt": 2, "lineage": null, "person": null, "house": null});
+        *t.answers.lock().unwrap() = vec![
+            ("/v1/auth/login".into(), 200, answer_of(recs, "/v1/auth/login")),
+            ("/v1/auth/token".into(), 200, answer_of(recs, "/v1/auth/token")),
+            ("/v1/realm".into(), 200, json!({"characters": [row], "max": 4})),
+            (
+                "/v1/realm/join".into(),
+                200,
+                json!({"id": "char-14", "lease": "l-1", "seq": 3, "bytes": 120, "gzip": false}),
+            ),
+            ("/v1/realm/char-14/data".into(), 200, save),
+        ];
+        let (relay, gs, front) = (Hand::default(), Hand::default(), Front::default());
+        let cfg = Config {
+            base: "https://accounts.replay.invalid".into(),
+            relay: "wss://relay.replay.invalid".into(),
+            store: Arc::new(MemStorage::new()),
+            transport: Arc::new(t),
+            relay_socks: Box::new(relay.clone()),
+            gs_socks: Box::new(gs.clone()),
+        };
+        let mut w = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+        {
+            let mut f = front.lock();
+            f.text("Ada");
+            f.key(Key::Tab);
+            f.text("a good long one");
+            f.key(Key::Enter);
+        }
+        until(&mut w, &[], |_| front.lock().stage == Stage::Pick);
+        front.lock().key(Key::Enter);
+        until(&mut w, &[], |_| front.lock().stage == Stage::Playing);
+        Run { w, relay, gs, front }
+    }
+
+    /// The place loaded as the client loads it (with ARENA2), the body stood at its entry on its collider, then the
+    /// relay's and the seat's hellos and welcomes in `room`.
+    fn entered(run: &mut Run, recs: &[Value], a: &std::path::Path, room: &str) -> crate::places::Loaded {
+        let place = run.w.view().place.clone().expect("a place");
+        let l = crate::places::load(a, &place, true).unwrap();
+        run.w.arrived(&place, l.entry);
+        let exterior = l.kind == crate::places::Kind::Exterior;
+        run.w.stand_on(ground::collider(l.ground.as_ref(), &l.scene, exterior).expect("a collider"));
+        run.relay.inbox.lock().unwrap().push_back(SockEvent::Open(1));
+        until(&mut run.w, &[], |_| !sent(&run.relay, "\"t\":\"hello\"").is_empty());
+        let welcome = relay_msg(recs, "welcome", "relay").replace(":PORT", ":7444");
+        run.relay.inbox.lock().unwrap().push_back(SockEvent::Text(1, welcome));
+        until(&mut run.w, &[], |w| w.driver.gs.is_some());
+        until(&mut run.w, &[], |_| run.gs.out.lock().unwrap().iter().any(|o| o["op"] == "open"));
+        run.gs.inbox.lock().unwrap().push_back(SockEvent::Open(1));
+        until(&mut run.w, &[], |_| !sent(&run.gs, "\"t\":\"hello\"").is_empty());
+        let welcome = relay_msg(recs, "welcome", "gs").replace("dungeon:m123", room);
+        run.gs.inbox.lock().unwrap().push_back(SockEvent::Text(1, welcome));
+        until(&mut run.w, &[], |w| w.driver.gs.as_ref().is_some_and(|g| g.is_open()));
+        l
+    }
+
+    /// The whole first play, recorded traffic only (ARENA2 and the continent's bake for the ground): sign in, pick a
+    /// character saved past the Bay, enter on its town's ground, walk five seconds on it with the seat and the relay
+    /// told; then a character saved in the start dungeon enters inside it, in its own room and frame.
+    #[test]
+    fn sign_in_pick_enter_walk_five_seconds_on_the_ground_and_go_inside() {
+        let Some(a) = dfo_assets::arena2_path() else { return eprintln!("skipped: no ARENA2 (set ARENA2_PATH)") };
+        if !dfo_terrain::continent::default_path().exists() {
+            return eprintln!("skipped: no continent bake (node conformance/run-all.mjs)");
+        }
+        let recs = recording();
+        let save = json!({"v": 1, "position": {"mapPixel": {"x": 1592, "y": -424}},
+            "stats": {"strength": 50, "intelligence": 50, "willpower": 50, "agility": 50, "endurance": 50,
+                "personality": 50, "speed": 60, "luck": 50}, "skills": vec![20; 35]});
+        let mut run = picked(&recs, save);
+        assert_eq!(run.front.lock().stage, Stage::Playing);
+        let room =
+            save::SavePlace::of(&json!({"position": {"mapPixel": {"x": 1592, "y": -424}}}), None).unwrap().room();
+        let l = entered(&mut run, &recs, &a, &room);
+        let hello = &sent(&run.gs, "\"t\":\"hello\"")[0];
+        assert!(
+            hello.contains(r#""stats":{"speed":60,"running":20,"swimming":20,"jump":1.1}"#),
+            "the save's stats: {hello}"
+        );
+        assert!(hello.contains(&format!("\"bt\":\"{}\"", driver::build_tag(None))), "the build's tag: {hello}");
+        run.relay.inbox.lock().unwrap().push_back(SockEvent::Text(1, relay_msg(&recs, "join", "relay")));
+
+        let floor = ground::Floor::of(l.ground.as_ref().unwrap());
+        let start = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+        let walk = [Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() })];
+        for i in 0..300 {
+            run.w.tick(1.0 / 60.0, &walk);
+            let p = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+            let g = floor.height_at(p[0], p[2]);
+            assert!(g.is_finite() && p[1] >= g - 0.05, "tick {i}: feet {p:?} under the ground {g}");
+        }
+        let end = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+        assert!(((end[0] - start[0]).powi(2) + (end[2] - start[2]).powi(2)).sqrt() > 1.0, "{start:?} -> {end:?}");
+        until(&mut run.w, &walk, |_| sent(&run.gs, "\"t\":\"in\"").iter().any(|f| f.contains(",1,0,")));
+        until(&mut run.w, &walk, |_| sent(&run.relay, "\"t\":\"pose\"").iter().any(|p| p.contains("\"mv\":1")));
+
+        // inside: the start dungeon's save enters it again, its room the dungeon's own
+        let hold = dfo_sysb::sw::start_dungeon::PRIVATEERS_HOLD_MAP_ID;
+        let below = json!({"v": 1, "locationKey": "dungeon:5", "position": [0.0, 0.0, 0.0],
+            "dungeon": {"pixel": {"x": 109, "y": 158}, "mapId": hold}});
+        let mut run = picked(&recs, below);
+        assert!(matches!(run.w.view().place, Some(Place::Dungeon { px: 109, py: 158, .. })));
+        let l = entered(&mut run, &recs, &a, &format!("dungeon:m{hold}"));
+        assert_eq!(l.kind, crate::places::Kind::Dungeon);
+        let opened = run.relay.out.lock().unwrap()[0]["url"].clone();
+        assert_eq!(opened, json!(format!("wss://relay.replay.invalid/room/dungeon:m{hold}")));
+        let y0 = run.w.motor.as_ref().unwrap().pos[1];
+        for _ in 0..120 {
+            run.w.tick(1.0 / 60.0, &walk);
+        }
+        let m = run.w.motor.as_ref().unwrap();
+        assert!(m.grounded && (m.pos[1] - y0).abs() < 3.0, "on the dungeon's floor: {y0} -> {:?}", m.pos);
+    }
 }
