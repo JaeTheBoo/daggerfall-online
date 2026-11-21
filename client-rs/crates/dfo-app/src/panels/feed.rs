@@ -76,6 +76,8 @@ pub type DungeonSheet = (Plan, Vec<Floor>, i32, Option<(f64, f64, f64)>);
 
 #[derive(Default)]
 pub struct Feed {
+    /// The icon picker's last pick for the spell maker: (pick count, icon). // pkg-panels-open
+    pub maker_icon: Option<(u32, i32)>, // pkg-panels-open
     // dfo-ui-social
     pub chat: S<dyn ChatState>,
     pub social: S<dyn SocialState>,
@@ -86,6 +88,8 @@ pub struct Feed {
     pub market: S<dyn MarketState>,
     pub seat: S<dyn SeatState>,
     pub broker: S<dyn BrokerState>,
+    pub vendors: S<super::vendor_tab::VendorsFeed>, // pkg-panels-trade
+    pub work: S<super::work_tab::WorkFeed>,         // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
     pub account: S<dyn AccountState>,
@@ -118,6 +122,9 @@ pub struct Feed {
     /// The founding choice's options (chargen's `legacyModelScreen`) and whether the account is online.
     pub legacy: Option<(Vec<ModelOption>, bool)>,
     pub succession: Option<Succession>,
+    // pkg-winrows-reach2
+    /// The start's question's rows, while the starts host asks it (panels::start_choice).
+    pub start_choice: Option<Vec<dfo_ui_frame::start_choice::StartOption>>,
     pub ketch: Option<(KetchView, bool)>,
     pub warden: Option<(WardenFight, f64)>,
     pub star_tracker: Option<StarTracker>,
@@ -148,6 +155,8 @@ pub struct Feed {
     pub plan: Option<DungeonSheet>,
     /// The dungeon's automap sheet: the loaded level's rows and the world it reads each frame (the app's own).
     pub automap: Option<super::automap::AutomapFeed>,
+    /// The player turned the solid dungeon map off (mapSkin.js dungeonMap3dOn: pref `dungeonMap3d`, on by default).
+    pub dungeon_map_flat: bool,
     pub popup: S<dyn PopupState>,
     pub pace: S<dyn PaceState>,
     pub travel_view: Option<ViewFrame>,
@@ -216,9 +225,15 @@ pub struct Feed {
     pub tutorials: Option<dfo_ui_panes::cards::tutorials::TutorialsView>,
     /// A house door's hand-over.
     pub home_door: Option<super::cards::HomeDoor>,
+    /// The account read's answer (src/ui/accountFlow.js `readAccount`'s data): the shop's and the Aurum's cards.
+    pub account_read: Option<serde_json::Value>,
+    /// The relay keeps the gate lanes past the Bay (src/scenes/world.js `gateOmen.lanesOk()`).
+    pub gate_lanes_ok: bool,
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,
+    /// The saddle panel's data while the rider sits a horse or a cart (hosts/scenes3 `ride_frame`).
+    pub saddle: Option<dfo_ui_enhanced::play::saddle::SaddleData>,
     /// A Yes/No (or OK) box the world asks.
     pub ask_box: Option<super::uicards::AskBox>,
     /// A timed act's wait window: its word and its seconds.

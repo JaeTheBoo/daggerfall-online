@@ -516,6 +516,12 @@ impl TravelWorld {
     pub fn pixel_of(&self, region: i32, map_index: usize) -> Option<(i32, i32)> {
         self.pixels.get(&(region, map_index)).copied()
     }
+
+    /// The name of a region's place by its map table row: the teleport popup's destination.
+    pub fn name_of(&self, region: i32, map_index: usize) -> Option<String> {
+        let px = self.pixel_of(region, map_index)?;
+        self.names.get(&region)?.iter().find(|(_, p)| *p == px).map(|(n, _)| n.clone())
+    }
 }
 
 impl TravelMapState for TravelWorld {

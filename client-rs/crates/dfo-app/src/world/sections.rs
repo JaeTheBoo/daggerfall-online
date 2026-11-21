@@ -67,12 +67,21 @@ pub struct SectionRows {
     pub lighthouses: Vec<LighthouseRow>,
     /// A burning ship's deck fires, in the scene.
     pub flames: Vec<[f64; 3]>,
+    /// pkg-panels-open: the Wyrd Sisters' spots (witchesDecor.js witchesDressing), each drawn as WYRD_SISTER_FLAT.
+    pub sisters: Vec<[f64; 3]>,
+    pub broker: Option<crate::hosts::broker_trade::BrokerRow>, // pkg-panels-trade
 }
 
 impl SectionRows {
     /// Whether any row draws a picture.
     pub fn has_flats(&self) -> bool {
-        !self.siege.is_empty() || self.dragon.is_some() || !self.camps.is_empty() || !self.flames.is_empty()
+        let broker = self.broker.is_some(); // pkg-panels-trade
+        broker
+            || !self.siege.is_empty()
+            || self.dragon.is_some()
+            || !self.camps.is_empty()
+            || !self.flames.is_empty()
+            || !self.sisters.is_empty() // pkg-panels-open
     }
 }
 
@@ -92,6 +101,7 @@ pub struct Sections {
     glows_drawn: usize,
     /// The lighthouse's tower and its beacon's fire are up as keyed meshes (their pictures with them).
     towers_up: bool,
+    pub broker_cage: crate::hosts::broker_trade::CageDraw, // pkg-panels-trade
 }
 
 /// Mover keys of the lighthouse's tower and fire (the boats' start at 0xB0A7_0000_0000).
@@ -254,6 +264,11 @@ impl Sections {
                 frames.push(f);
             }
         }
+        // pkg-panels-trade: the Sigil Broker (sigilBrokerPool.js drawBody): her idle frame, a walker on her feet
+        if let (Some(r), Some((archive, behaviour))) = (&rows.broker, crate::hosts::broker_trade::body_archive()) {
+            let act = crate::hosts::broker_trade::idle_act(r.now_ms);
+            frames.extend(self.body(arena2, archive, &act, r.yaw, r.feet, eye, behaviour, upload));
+        }
         // The Dwarven Dragon (src/scenes/dragonHost.js draw): its act's frame at DRAGON_SCALE.
         if let Some(d) = &rows.dragon {
             let act = dragon_act(None, now_ms, d.blow, d.moving, d.hurt_at);
@@ -302,6 +317,16 @@ impl Sections {
                     mirror: false,
                     base: pos,
                 });
+            }
+        }
+        // pkg-panels-open: witchesDecor.js sisters, the street's people's flat (FLATS.CFG 179.2) on the ground
+        let (sa, sr) = dfo_worldrules::witches::WYRD_SISTER_FLAT;
+        if let Some(art) = self.art(arena2, sa as u16, upload).filter(|_| !rows.sisters.is_empty()) {
+            let size = art.sizes.size(sr as u16);
+            for p in &rows.sisters {
+                let base = [p[0], ground(p[0], p[2]).unwrap_or(feet_y), p[2]];
+                let size = [size.0, size.1];
+                frames.push(SpriteFrame { archive: sa as u16, record: sr as u16, frame: 0, size, mirror: false, base });
             }
         }
         batch(&frames)

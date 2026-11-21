@@ -52,6 +52,8 @@ pub(crate) struct PageGame {
     vitals: Vitals,
     told: Vec<HostEvent>,
     pub pool: FoePool,
+    /// pkg-dungeon: the set the server laid back on a refused wear, for the page's pack to wear (gsWearHost.js).
+    pub laid: Option<Worn>,
     /// pkg-worldhosts: the foes whose grant is owed (grantOwed.js `f._grantDue`, `owner|id`), from the social hosts.
     pub grant_due: Vec<String>,
 }
@@ -97,7 +99,8 @@ impl Game for PageGame {
         self
     }
     fn lay_worn(&mut self, worn: &Worn) -> (Worn, Vec<u32>) {
-        // The server's set as the page wears it: the wear itself is the server's.
+        // The server's set as the page wears it: the wear itself is the server's; the pack lays it next frame.
+        self.laid = Some(worn.clone());
         (worn.clone(), Vec::new())
     }
 }
@@ -117,6 +120,8 @@ pub struct GsHostsHere {
     last_ms: Option<f64>,
     /// When the room was first told where the body stands (gsShadowHost.js `bodyAt`); None since the welcome.
     pub(crate) body_at: Option<f64>,
+    /// The fatigue last seen, for the drain to nothing (the collapse).
+    pub(crate) fatigue_was: Option<f64>,
 }
 
 /// The name the struct is wired under in the host list.
@@ -154,6 +159,7 @@ impl GsHostsHere {
                 },
                 told: Vec::new(),
                 pool: FoePool::default(),
+                laid: None,
                 grant_due: Vec::new(),
             },
             told: GsTold::default(),
@@ -163,6 +169,7 @@ impl GsHostsHere {
             readout_text: None,
             last_ms: None,
             body_at: None,
+            fatigue_was: None,
         }
     }
 

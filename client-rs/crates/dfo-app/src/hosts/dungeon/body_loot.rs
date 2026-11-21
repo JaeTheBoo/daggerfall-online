@@ -108,8 +108,6 @@ impl BodyLoot {
     }
 
     /// `stateOf`: what the reader makes of a body, None for a body never heard of.
-    // shortcut: read by the body's plaque once the corpse window draws (hosts/windows/corpse.rs).
-    #[allow(dead_code)]
     pub fn state(&self, from: &str, seq: i64) -> Option<BodyState> {
         self.readers.get(&(from.to_owned(), seq)).map(|r| body_state_of(Some(&r.digest), &r.items))
     }
@@ -137,6 +135,21 @@ impl BodyLoot {
         out
     }
 
+    /// The pieces the reader holds of a peer's body, in place order, for its plaque: each place not gone whose record
+    /// reads as a piece (a hidden or unreadable one is not shown).
+    pub fn rows(&self, from: &str, seq: i64) -> Vec<Value> {
+        let Some(r) = self.readers.get(&(from.to_owned(), seq)) else { return Vec::new() };
+        r.items
+            .iter()
+            .enumerate()
+            .filter(|(p, _)| !dfo_loot::body_loot::place_gone(&r.digest, *p))
+            .filter_map(|(_, rec)| match rec {
+                Some(Record::Piece(it)) => Some(Value::Object(it.0.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// The body's window opened: an unborn body is peeked on the next update, past its retry.
     pub fn peek_now(&mut self, from: &str, seq: i64) {
         if let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) {
@@ -147,6 +160,86 @@ impl BodyLoot {
     /// `clearAll`: a room change; every puppet is the old cell's.
     pub fn clear(&mut self) {
         self.readers.clear();
+    }
+}
+
+/// src/scenes/exteriorFoes.js CORPSE_TAKE_RANGE: CORPSE_ACTIVATION_DISTANCE (3.75) + PUPPET_LEAP_SLACK.
+pub const CORPSE_TAKE_RANGE: f64 = 3.75 + PUPPET_LEAP_SLACK;
+/// src/scenes/exteriorFoes.js PUPPET_LEAP_SLACK.
+pub const PUPPET_LEAP_SLACK: f64 = 2.0;
+
+/// The owner's half (bodyLootHost.js `ownerPeek`, `ownerClaims` through dfo-rulesm `BodyOwner`): the bodies of foes
+/// this page owns, minted as they fall, and a peer's peek or claim on one answered on the hit lane.
+// shortcut: the Rust client owns no foes yet (the game server holds them, GS_REACH), so nothing mints a body here;
+// a peer's word answers NotMine until an owned pool calls `mint`.
+pub struct OwnBodies {
+    owner: dfo_rulesm::body_owner::BodyOwner,
+    bodies: HashMap<i64, (dfo_rulesm::body_owner::OwnBody, [f64; 3])>,
+}
+
+impl Default for OwnBodies {
+    fn default() -> Self {
+        // generationBase: a fresh number below GENERATION_SPACE so a reloaded page mints no earlier generation
+        let base = (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos())
+            % dfo_loot::body_loot::GENERATION_SPACE as u128) as f64;
+        OwnBodies {
+            owner: dfo_rulesm::body_owner::BodyOwner::new(base, CORPSE_TAKE_RANGE, PUPPET_LEAP_SLACK),
+            bodies: HashMap::new(),
+        }
+    }
+}
+
+impl OwnBodies {
+    /// `ownState(f)`: a dead foe of mine (`seq`) lying at `at`, its pieces (whole stack, shareable record).
+    #[allow(dead_code)]
+    pub fn mint(&mut self, seq: i64, at: [f64; 3], pieces: &[(Option<f64>, Option<Value>)]) {
+        let st = self.owner.mint(seq as f64, pieces);
+        self.bodies.insert(seq, (st, at));
+    }
+
+    /// My own take off place `p`: what it took.
+    #[allow(dead_code)]
+    pub fn own_take(&mut self, seq: i64, p: usize, k: f64) -> f64 {
+        let Some((st, _)) = self.bodies.get_mut(&seq) else { return 0.0 };
+        self.owner.own_take(st, p, k)
+    }
+
+    /// A peer's hit frame naming a body (`bp` a peek, `bq` claims): the frame said back, if any. `asker` where the
+    /// peer stands; `room` this pool's room key.
+    pub fn heard(
+        &mut self,
+        from: &str,
+        data: &Value,
+        asker: Option<[f64; 3]>,
+        room: Option<&str>,
+        now: f64,
+    ) -> Option<Value> {
+        use dfo_rulesm::body_owner::{Heard, Word};
+        let seq = data.get("i").and_then(Value::as_f64).map(|i| i as i64)?;
+        let found = self.bodies.get_mut(&seq);
+        let at = found.as_ref().map(|b| b.1);
+        let w = Word { found: found.is_some(), body: found.map(|b| &mut b.0), served: false, at, asker, room };
+        let heard = if data.get("bq").is_some() {
+            self.owner.claims(from, data, w, now)
+        } else if data.get("bp").is_some() {
+            self.owner.peek(from, data, w, now)
+        } else {
+            return None;
+        };
+        match heard {
+            Heard::Frame(f) => Some(f),
+            Heard::NotMine | Heard::Silent => None,
+        }
+    }
+
+    /// The oldest verdict frame left on the hit lane.
+    pub fn frame_settled(&mut self) {
+        self.owner.frame_settled();
+    }
+
+    /// A room change: the old cell's bodies go.
+    pub fn clear(&mut self) {
+        self.bodies.clear();
     }
 }
 
@@ -176,6 +269,16 @@ mod tests {
     }
 
     #[test]
+    fn the_owner_answers_a_peek_on_a_body_of_mine_only() {
+        let mut o = OwnBodies::default();
+        let peek = serde_json::json!({ "i": 3, "k": "cell:1", "bp": [0] });
+        assert_eq!(o.heard("peer", &peek, Some([0.0; 3]), None, 0.0), None, "no body of mine");
+        o.mint(3, [0.0; 3], &[(Some(1.0), Some(serde_json::json!({ "name": "Gold" })))]);
+        let f = o.heard("peer", &peek, Some([1.0, 0.0, 0.0]), None, 0.0).expect("an answer");
+        assert!(f.get("br").is_some_and(Value::is_array), "{f}");
+    }
+
+    #[test]
     fn a_hit_frame_with_records_answers_the_peek() {
         use dfo_loot::body_loot::answer_frame;
         let mut b = BodyLoot::default();
@@ -187,5 +290,6 @@ mod tests {
         assert_eq!(b.update(0.0, Some([0.0; 3]), &at).len(), 1);
         assert!(b.answer_frame("peer", &frame));
         assert_ne!(b.state("peer", 7), Some(BodyState::Unborn));
+        assert!(b.rows("peer", 7).is_empty(), "an unreadable record is not shown");
     }
 }

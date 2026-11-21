@@ -40,6 +40,7 @@ use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
 use dfo_ui_enhanced::sheet::{Fonts, Pointer, Sheet, View};
 use dfo_ui_enhanced::skin::{Dress, Skin};
 use dfo_ui_enhanced::talk::cursor::{self, Gauntlet};
+use dfo_ui_enhanced::talk::level_up;
 use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, TalkUi};
 use dfo_ui_enhanced::webfont::WebFaces;
 
@@ -131,7 +132,8 @@ impl EnhArt {
         heading: f64,
         hotbar: Option<Shape>,
         arrange: &mut super::hudedit::HudArrange,
-    ) {
+        pvp: Option<String>, // pkg-panels-open
+    ) -> Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>> {
         let v = View::new(w, h, dress, self.fonts(dress));
         let vital = |(now, max): (f32, f32)| Vital { now: now as f64, max: max as f64, ghost: None };
         let d = HudData {
@@ -148,21 +150,64 @@ impl EnhArt {
         let spans = sheet.draw_spans(&self.kit(dress), self.fonts(dress), q);
         let spans: Vec<_> = spans.into_iter().map(|r| r.start - from..r.end - from).collect();
         arrange.apply(&mut q[from..], &spans, &pieces);
-        let Some(shape) = hotbar else { return };
+        let shape = hotbar?;
         let (foot, diamond) = ehud::docks(&v, &d);
         // shortcut: the sockets stand empty (their keys only); upgrade when the feed carries the hotbar's slots.
         let slots = (0..hotbar_size(shape)).map(|i| Slot { key: ((i + 1) % 10).to_string(), ..Slot::default() });
-        let bar = HotbarData { shape, slots: slots.collect(), foot, diamond: Some(diamond), ..HotbarData::default() };
+        let bar =
+            HotbarData { shape, slots: slots.collect(), foot, diamond: Some(diamond), pvp, ..HotbarData::default() };
         let from = q.len();
-        hotbar_sheet(&v, &bar).draw(&self.kit(dress), self.fonts(dress), q);
+        let sheet = hotbar_sheet(&v, &bar); // pkg-panels-open
+        sheet.draw(&self.kit(dress), self.fonts(dress), q);
         let n = q.len() - from;
         arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("hotbar", 0..1)]);
+        Some(sheet) // pkg-panels-open
     }
 
     /// The Enhanced HUD's quest card (src/ui/quest/questTracker.js, `.qtrack`).
+    /// deathScreen.js under Enhanced (enhancedDeath.js drawEnhancedDeath): the death's own sheet over the fade.
+    pub fn draw_death(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        d: &dfo_ui_enhanced::talk::death::DeathData,
+    ) {
+        let v = View::new(w, h, dress, self.fonts(dress));
+        dfo_ui_enhanced::talk::death::sheet(&v, d).draw(&self.kit(dress), self.fonts(dress), q);
+    }
+
     pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
         let v = View::new(w, h, dress, self.fonts(dress));
         tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);
+    }
+
+    /// The saddle panel (src/ui/enhanced/enhancedSaddle.js) in the bottom-right corner, its foot 10 px over whichever
+    /// of the HUD's lower boxes in `hud` it would meet (placeBar).
+    pub fn draw_saddle(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        d: &dfo_ui_enhanced::play::saddle::SaddleData,
+        hud: std::ops::Range<usize>,
+    ) {
+        use dfo_ui_enhanced::play::saddle::sheet;
+        let v = View::new(w, h, dress, self.fonts(dress));
+        let mut probe = Quads::new();
+        self.paint(&mut probe, dress, &sheet(&v, d));
+        let left = probe.iter().map(|k| k.x).fold(f64::INFINITY, f64::min);
+        let right = probe.iter().map(|k| k.x + k.w).fold(f64::NEG_INFINITY, f64::max);
+        let top = (q[hud].iter())
+            .filter(|k| k.y > h / 2.0 && k.x + k.w > left - 8.0 && k.x < right + 8.0)
+            .map(|k| k.y)
+            .fold(f64::INFINITY, f64::min);
+        if !top.is_finite() {
+            q.extend(probe);
+            return;
+        }
+        let placed = dfo_ui_enhanced::play::saddle::SaddleData { bottom: (top - 10.0).min(h - 12.0), ..d.clone() };
+        self.paint(q, dress, &sheet(&v, &placed));
     }
 }
 
@@ -265,6 +310,7 @@ pub fn twin_of(s: Screen) -> bool {
             | Screen::Trade
             | Screen::Merchant
             | Screen::Repair
+            | Screen::LevelUp
     )
 }
 
@@ -298,6 +344,7 @@ enum Hit {
     Menu(MenuRequest),
     Shop(MerchantRequest),
     Timers(dfo_ui_enhanced::play::timers::TimersRequest),
+    Level(level_up::LevelUpRequest),
     Store(dfo_ui_enhanced::goods::shop::ShopRequest),
 }
 
@@ -309,39 +356,128 @@ enum Over {
 
 impl Over {
     fn timers() -> Over {
-        // shortcut: the event rows (`eventTimerRows`) are not on the wire; the window opens with no groups. PARTLY.
+        // the rows are read fresh each draw from the shared clock (timers_at)
         Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
     }
 
-    fn shop() -> Over {
-        use dfo_ui_enhanced::goods::shop::{shop_who_text, ShopData};
-        // shortcut: the Aurum balance and the wares (enhancedShop.js) are not on the wire; the window opens empty.
-        Over::Shop(Box::new(ShopData {
-            balance: None,
-            sections: Vec::new(),
-            section: 0,
-            carousel: Vec::new(),
-            slide: 0,
-            paused: false,
-            panels: Vec::new(),
-            deals: None,
-            say: None,
-            who: shop_who_text(None),
-            scroll: 0.0,
-        }))
+    /// src/ui/enhanced/enhancedShop.js over the account read ([`super::enh_shop`]).
+    fn shop(read: Option<&serde_json::Value>) -> Over {
+        Over::Shop(Box::new(super::enh_shop::shop_data(read, wall_ms())))
     }
+}
+
+/// The page's wall clock, ms.
+// shortcut: the wall clock stands for the relay's (`relayNow`); upgrade when the online feed hands its offset here.
+fn wall_ms() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64)
+}
+
+/// The page's zone at wall `ms`: minutes east of UTC (the JS's Date reads the page's own zone).
+#[cfg(unix)]
+fn local_offset_min(ms: f64) -> f64 {
+    let t = (ms / 1000.0) as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed to it; a zeroed tm is a valid value to overwrite.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    let ok = unsafe { !libc::localtime_r(&t, &mut tm).is_null() };
+    if ok {
+        tm.tm_gmtoff as f64 / 60.0
+    } else {
+        0.0
+    }
+}
+
+/// shortcut: off unix the local times are said in UTC; upgrade with the platform's zone call.
+#[cfg(not(unix))]
+fn local_offset_min(_ms: f64) -> f64 {
+    0.0
+}
+
+/// The schedule's doors the Timers window reads with no world source. shortcut: the kills' days, the boards' door and
+/// the ketch stations answer none and the provinces their fallback (as the event board's host); upgrade with
+/// src/scenes/world.js `timersSource` on the online feed.
+struct ClockOnly;
+
+impl dfo_events::board::timers::TimerHost for ClockOnly {
+    fn gate_fell_at(&self, _day: f64) -> Option<f64> {
+        None
+    }
+    fn serpent_fell_at(&self, _day: f64) -> Option<f64> {
+        None
+    }
+    fn board_door(&self) -> bool {
+        false
+    }
+    fn ketch_station_here(&self, _x: f64, _y: f64) -> Option<f64> {
+        None
+    }
+    fn province_name(&self, _lane: f64, fallback: Option<&str>) -> String {
+        fallback.unwrap_or_default().to_string()
+    }
+}
+
+/// The Timers window at `now` (src/ui/enhanced/enhancedTimers.js over src/systems/eventTimers.js `eventTimerRows`,
+/// `timerGroups`, `timerText`, `localWhenText`): the schedule's rows by group, the chip and the scroll kept.
+/// `fronts`: the provinces' turns stand (world.js timersSource: `!!gateOmen?.lanesOk()`).
+fn timers_at(
+    t: &dfo_ui_enhanced::play::timers::TimersData,
+    now: f64,
+    fronts: bool,
+) -> dfo_ui_enhanced::play::timers::TimersData {
+    use dfo_events::board::timers::{event_timer_rows, local_when_text, timer_groups, timer_text};
+    use dfo_ui_enhanced::play::timers::{TimerGroup, TimerRow, TimersData};
+    let rows = event_timer_rows(&serde_json::json!({ "now": now, "fronts": fronts }), &ClockOnly);
+    let groups = timer_groups(&rows)
+        .into_iter()
+        .map(|g| TimerGroup {
+            id: g.id.to_string(),
+            live: g.live,
+            rows: g
+                .rows
+                .into_iter()
+                .map(|r| TimerRow {
+                    count: timer_text(r.at - now),
+                    when: local_when_text(r.at, now, local_offset_min(r.at)),
+                    id: r.id,
+                    kind: r.kind,
+                    title: r.title,
+                    place: r.where_,
+                    detail: r.detail,
+                    live: r.live,
+                    door: r.door.map(str::to_string),
+                })
+                .collect(),
+        })
+        .collect();
+    TimersData { groups, showing: t.showing.clone(), scroll: t.scroll }
 }
 
 /// Which screen, and what of it this window keeps between frames.
 enum Kind {
     Shot(String),
     Menu(Box<MenuData>),
-    Pack { tab: usize, picked: Option<u64>, scroll: [f64; 2], sift: Sift },
+    Pack {
+        tab: usize,
+        picked: Option<u64>,
+        scroll: [f64; 2],
+        sift: Sift,
+    },
     Sheet(SheetView),
-    Book { picked: usize },
+    Book {
+        picked: usize,
+    },
     Talk(TalkUi),
-    Trade { tab: usize, picked: Option<(u64, bool)>, scroll: [f64; 2] },
+    Trade {
+        tab: usize,
+        picked: Option<(u64, bool)>,
+        scroll: [f64; 2],
+    },
     Shop,
+    /// The level-up rollout (levelUpView.js under Enhanced): the focused attribute, the ribbon's skill, the blurb's scroll.
+    LevelUp {
+        focus: usize,
+        ribbon_at: usize,
+        scroll: f64,
+    },
 }
 
 /// The loot window's filter (src/ui/storeFilter.js): its choices, the menu open and whether the search has the caret.
@@ -389,6 +525,7 @@ impl EnhPanel {
             Screen::Talk => Kind::Talk(TalkUi::default()),
             Screen::Trade => Kind::Trade { tab: 0, picked: None, scroll: [0.0; 2] },
             Screen::Merchant | Screen::Repair => Kind::Shop,
+            Screen::LevelUp => Kind::LevelUp { focus: 0, ribbon_at: 0, scroll: 0.0 },
             _ => return None,
         };
         Some(EnhPanel::new(PanelId::Enhanced, kind))
@@ -399,6 +536,7 @@ impl EnhPanel {
             Kind::Talk(_) => Some(Screen::Talk),
             Kind::Trade { .. } => Some(Screen::Trade),
             Kind::Shop => Some(Screen::Merchant),
+            Kind::LevelUp { .. } => Some(Screen::LevelUp),
             _ => None,
         }
     }
@@ -415,6 +553,7 @@ impl EnhPanel {
             (Kind::Talk(_), _) => "talk".into(),
             (Kind::Trade { .. }, _) => "trade".into(),
             (Kind::Shop, _) => "merchant".into(),
+            (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
 
@@ -437,7 +576,10 @@ impl EnhPanel {
             Kind::Menu(d) => {
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
-                    Some(Over::Timers(t)) => s.extend(dfo_ui_enhanced::play::timers::sheet(v, t).map(Hit::Timers)),
+                    Some(Over::Timers(t)) => {
+                        let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
+                        s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
+                    }
                     Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
                     None => {}
                 }
@@ -457,6 +599,10 @@ impl EnhPanel {
                 trade::sheet(v, &counter(p, *tab, *picked, *scroll, &icon)).map(Hit::Trade)
             }
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
+            Kind::LevelUp { focus, ribbon_at, scroll } => match &p.level_up {
+                Some(l) => level_up::sheet(v, &level_frame(p, l, *focus, *ribbon_at, *scroll)).map(Hit::Level),
+                None => Sheet::new(),
+            },
         }
     }
 
@@ -509,7 +655,7 @@ impl EnhPanel {
             (Kind::Menu(d), Hit::Menu(r)) => {
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
-                    MenuRequest::OpenShop => self.over = Some(Over::shop()),
+                    MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
                     _ => {}
                 }
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
@@ -623,6 +769,24 @@ impl EnhPanel {
                 TradeRequest::Inside | TradeRequest::No => Out::None,
                 r => Out::Send(self.ask(&r)),
             },
+            (Kind::LevelUp { focus, ribbon_at, scroll }, Hit::Level(r)) => {
+                use dfo_intent::LevelAsk;
+                use level_up::LevelUpRequest as L;
+                let n = p.level_up.as_ref().map_or(0, |l| l.rows.len());
+                match r {
+                    L::Focus(i) => *focus = i,
+                    L::Raise(i) if i < n => return Out::Send(Intent::LevelUp(LevelAsk::Raise(i))),
+                    L::Lower(i) if i < n => return Out::Send(Intent::LevelUp(LevelAsk::Lower(i))),
+                    L::Step(d) if n > 0 => *focus = (*focus as i32 + d).rem_euclid(n as i32) as usize,
+                    L::Ribbon(i) => *ribbon_at = i,
+                    L::Ascend => return Out::Send(Intent::LevelUp(LevelAsk::Ascend)),
+                    // the level stays owed: the window leaves, and offers it again (levelUpView.js back)
+                    L::Back => return Out::Close,
+                    L::ScrollBlurb(max) => *scroll = scroll.clamp(0.0, max),
+                    _ => {}
+                }
+                Out::None
+            }
             (Kind::Shop, Hit::Shop(r)) => match r {
                 MerchantRequest::Exit => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
                 MerchantRequest::Press(i) => match shop(p).1.get(i) {
@@ -683,6 +847,7 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
+            Kind::LevelUp { scroll, .. } => *scroll = (*scroll + dy).max(0.0),
             _ => {}
         }
     }
@@ -700,7 +865,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         }
         MenuRequest::Go(s) => d.section = s,
         MenuRequest::Level(l) => d.home_level = l,
-        MenuRequest::PauseTab(t) => d.pause_tab = t,
+        MenuRequest::PauseTab(t) => return Ok(Out::Send(super::open_doors::pause_tab(&mut d.pause_tab, t))), // pkg-panels-open
         MenuRequest::Sys(s) => d.sys = s,
         MenuRequest::Category(i) => {
             (s.category, s.scroll, d.scroll) = (i, 0.0, 0.0);
@@ -988,6 +1153,22 @@ impl Panel for EnhPanel {
                 return Out::None;
             }
         }
+        if let (Kind::LevelUp { focus, ribbon_at, scroll }, PEv::Key { code, .. }, Some(l)) =
+            (&self.kind, &ev, c.player.level_up.as_ref())
+        {
+            if let Some(r) = level_up::key(code, &level_frame(c.player, l, *focus, *ribbon_at, *scroll)) {
+                return self.act(Hit::Level(r), c);
+            }
+        }
+        // a right press on a star takes a point back (levelUpView.js)
+        if let (Kind::LevelUp { .. }, PEv::Down { x, y, right: true, .. }) = (&self.kind, &ev) {
+            if let Some(r) = self.last.hit_at(*x, *y).and_then(|h| match h {
+                Hit::Level(r) => level_up::right_press(&r),
+                _ => None,
+            }) {
+                return self.act(Hit::Level(r), c);
+            }
+        }
         match ev {
             PEv::Key { code: "Escape", .. } => self.back(c),
             PEv::Key { own: true, .. } => self.back(c),
@@ -1025,6 +1206,56 @@ impl Panel for EnhPanel {
         let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, art.fonts(c.dress)) };
         self.last = self.build(&v, c, art);
         self.last.draw(&art.kit(c.dress), art.fonts(c.dress), q);
+    }
+}
+
+/// levelUpView.js's model under Enhanced (`levelUpModel`) from the world's rollout: the crown, the rows as the rules
+/// placed them, the pool, the health line and the ribbon.
+fn level_frame(
+    p: &Player,
+    l: &dfo_intent::LevelUp,
+    focus: usize,
+    ribbon_at: usize,
+    scroll: f64,
+) -> level_up::LevelUpFrame {
+    let lv = |k: &str| l.vitals.iter().find(|v| v.0 == k).map(|v| v.1.clone());
+    let health = lv("Health").and_then(|h| h.split("(+").nth(1)?.trim_end_matches(')').parse().ok());
+    let rows = l
+        .rows
+        .iter()
+        .map(|r| level_up::StatRow {
+            label: r.label.clone(),
+            base: r.value - r.delta,
+            value: r.value,
+            live: r.live,
+            delta: r.delta,
+            cost: 1,
+            can_raise: r.can_raise,
+            can_lower: r.can_lower,
+            ..level_up::StatRow::default()
+        })
+        .collect();
+    level_up::LevelUpFrame {
+        lane: "classic".into(),
+        crown: level_up::Crown {
+            name: p.name.clone(),
+            race: p.race.clone(),
+            career: p.class.clone(),
+            lane: "classic".into(),
+            from: p.level.max(0) as u32,
+            to: p.level.max(0) as u32 + 1,
+            health,
+            view_only: false,
+        },
+        pool: l.pool,
+        pool_label: "Points to spend".into(),
+        rows,
+        focus,
+        can_ascend: l.pool == 0 || l.all_maxed,
+        ribbon: l.ribbon.iter().map(|n| level_up::RibbonSkill { name: n.clone(), ..Default::default() }).collect(),
+        ribbon_at,
+        blurb_scroll: scroll,
+        ..level_up::LevelUpFrame::default()
     }
 }
 
@@ -1623,6 +1854,41 @@ mod tests {
             }
             i => panic!("{i:?}"),
         }
+    }
+
+    #[test]
+    fn the_level_up_twin_places_points_and_ascends_through_the_world() {
+        use dfo_intent::LevelAsk;
+        use level_up::LevelUpRequest as L;
+        let mut p = crate::offline::sample_player();
+        let row = dfo_intent::LevelRow {
+            label: "Strength".into(),
+            value: 51,
+            live: 51,
+            delta: 1,
+            can_raise: true,
+            can_lower: true,
+            ..Default::default()
+        };
+        p.level_up = Some(dfo_intent::LevelUp {
+            rows: vec![row; 8],
+            pool: 3,
+            vitals: vec![("Health".into(), "70 (+9)".into())],
+            ..Default::default()
+        });
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        assert!(twin_of(Screen::LevelUp));
+        let mut t = EnhPanel::twin(Screen::LevelUp).unwrap();
+        assert_eq!(t.act(Hit::Level(L::Raise(2)), &c), Out::Send(Intent::LevelUp(LevelAsk::Raise(2))));
+        assert_eq!(t.act(Hit::Level(L::Lower(0)), &c), Out::Send(Intent::LevelUp(LevelAsk::Lower(0))));
+        assert_eq!(t.act(Hit::Level(L::Step(-1)), &c), Out::None);
+        assert!(matches!(t.kind, Kind::LevelUp { focus: 7, .. }));
+        assert_eq!(t.act(Hit::Level(L::Ascend), &c), Out::Send(Intent::LevelUp(LevelAsk::Ascend)));
+        let f = level_frame(&p, p.level_up.as_ref().unwrap(), 0, 0, 0.0);
+        assert_eq!((f.crown.health, f.rows[0].base, f.pool), (Some(9), 50, 3));
+        let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &MonoMeasure { glyph: 7.0 });
+        assert!(!level_up::sheet(&v, &f).hits().is_empty());
     }
 
     #[test]

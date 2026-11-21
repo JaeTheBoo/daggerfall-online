@@ -287,9 +287,46 @@ impl SeasonHelper {
 
 // ---- the texture door (src/systems/seasonsIliacBayAssets.js) ----
 //
-// shortcut: the `.dfmod` door (a Unity AssetBundle read whole, its manifest matched by GUID or title, its textures
-// decoded) is not ported: no Unity bundle reader exists in Rust yet. The loose folders are; port the bundle door
-// with that reader.
+// The `.dfmod` door: the bundle read by dfo-assets (unity_bundle, and the dfmod loader's manifest), matched by GUID or
+// title (seasonsIliacBayAssets.js seasonsBundle), its textures listed by its manifest's Files (loadSeasonsTextures).
+
+/// src/systems/seasonsIliacBay.js SEASONS_MOD: the mod's identity in its manifest.
+pub const SEASONS_GUID: &str = "25064a75-7e50-40b0-9d08-e2c3418f0940";
+pub const SEASONS_TITLE: &str = "Seasons of the Iliac Bay";
+
+/// seasonsBundle's test: this manifest is the mod's (by GUID, then by title).
+pub fn is_seasons_manifest(manifest: &serde_json::Value) -> bool {
+    let s = |k: &str| manifest.get(k).and_then(|v| v.as_str());
+    s("GUID") == Some(SEASONS_GUID) || s("ModTitle") == Some(SEASONS_TITLE)
+}
+
+/// loadSeasonsTextures' bundle arm: every texture the manifest's Files list under the prefix, decoded and turned to
+/// getColor32 order (bottom row first, toColor32), as (file name, picture). One that is missing or will not decode is
+/// skipped. None when the bundle is not this mod's.
+pub fn seasons_bundle_textures<S: dfo_assets::unity_bundle::ByteSource + ?Sized>(
+    src: &S,
+    bundle: &dfo_assets::unity_bundle::UnityBundle<S>,
+    prefix: &str,
+) -> Option<Vec<(String, dfo_assets::unity_bundle::Rgba)>> {
+    let texts: Vec<_> = bundle.text_assets.iter().map(|t| (t.name.clone(), t.text())).collect();
+    let manifest = dfo_assets::dfmod::manifest_of(&texts).filter(is_seasons_manifest)?;
+    let files: Vec<&str> = manifest
+        .get("Files")
+        .and_then(|f| f.as_array())
+        .map_or(Vec::new(), |f| f.iter().filter_map(|v| v.as_str()).collect());
+    let mut out = Vec::new();
+    for file in files_for_prefix(&files, prefix) {
+        let base = file.rsplit('/').next().unwrap_or(file);
+        let stem = base.rfind('.').map_or(base, |i| &base[..i]);
+        let Some(i) = bundle.textures.iter().position(|t| t.name == stem) else { continue };
+        let Ok(mut img) = bundle.texture_rgba(src, i, None) else { continue };
+        let row = img.width * 4;
+        let flipped: Vec<u8> = img.data.chunks(row.max(1)).rev().flatten().copied().collect();
+        img.data = flipped;
+        out.push((base.to_string(), img));
+    }
+    Some(out)
+}
 
 /// Where the mod's `.dfmod` is stored, and its loose pictures.
 pub const DFMOD_KEY_PREFIX: &str = "dfmod/";
@@ -335,4 +372,16 @@ pub fn seasons_source_names<'a>(names: &[&'a str]) -> Vec<&'a str> {
 pub fn loose_files_for_prefix<'a>(names: &[&'a str], prefix: &str) -> Vec<(&'a str, &'a str)> {
     let loose: Vec<&str> = names.iter().copied().filter(|n| n.starts_with(LOOSE_KEY_PREFIX)).collect();
     files_for_prefix(&loose, prefix).into_iter().map(|n| (n, n.rsplit('/').next().unwrap_or(n))).collect()
+}
+
+#[cfg(test)]
+mod door_tests {
+    use super::*;
+
+    #[test]
+    fn the_manifest_decides() {
+        assert!(is_seasons_manifest(&serde_json::json!({ "GUID": SEASONS_GUID })));
+        assert!(is_seasons_manifest(&serde_json::json!({ "ModTitle": SEASONS_TITLE })));
+        assert!(!is_seasons_manifest(&serde_json::json!({ "ModTitle": "Other" })));
+    }
 }

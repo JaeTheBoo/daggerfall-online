@@ -59,6 +59,8 @@ pub mod tamriel_places;
 pub mod tamriel_trace;
 pub mod telegraph;
 pub mod theatres;
+// shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not
+// stood in dfo-app. Drop the allow once a sinking or a boarding calls it.
 #[allow(dead_code)]
 pub mod treasure_fleet;
 #[allow(dead_code)]

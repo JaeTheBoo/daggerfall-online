@@ -5,8 +5,8 @@
 //! (`groundIn`) and the season's lanes (`laneSites`) read them.
 //!
 //! shortcuts, named: every lane's scan is made whole at load (the JS warms one at a time in idle moments); a square's
-//! ground is the theatres' scans cut to the square (the JS scans the square's own towns); nothing is `blocked` (the
-//! Ghostfence's line, Red Mountain's lava and spawned dungeons are not read); the countryside's places have no names.
+//! ground is the theatres' scans cut to the square (the JS scans the square's own towns); `blocked` is within the
+//! Ghostfence (dfo-rulesj GhostfenceFrame::inside; Red Mountain's lava and spawned dungeons are not read); the countryside's places have no names.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
@@ -35,6 +35,7 @@ pub fn area_at(t: &TamrielTrace, px: i64, py: i64) -> i64 {
 
 struct World<'a> {
     trace: &'a TamrielTrace,
+    fence: Option<&'a dfo_rulesj::ghostfence::GhostfenceFrame>,
     theatre: i64,
     places: &'a HashSet<(i64, i64)>,
 }
@@ -52,8 +53,8 @@ impl TheatreWorld for World<'_> {
     fn wet(&self, x: i64, y: i64) -> bool {
         theatre_at(self.trace, x, y) < 0
     }
-    fn blocked(&self, _: i64, _: i64) -> bool {
-        false
+    fn blocked(&self, x: i64, y: i64) -> bool {
+        self.fence.is_some_and(|f| f.inside(x, y))
     }
 }
 
@@ -70,6 +71,7 @@ fn places_of(bake: &PlacesBake, stood: &[dfo_scene::places::ArenaPlace]) -> Vec<
 
 /// Every province lane's scan over `places` on `trace`.
 pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+    let fence = crate::hosts::exterior2::ghostfence::fence_of_bake();
     let at: HashSet<(i64, i64)> = places.iter().map(|p| (p.1, p.2)).collect();
     dfo_ruleso::event_theatres::province_event_lanes()
         .filter_map(|t| {
@@ -84,7 +86,7 @@ pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec
                     kind: p.3,
                 })
                 .collect();
-            let w = World { trace, theatre: t, places: &at };
+            let w = World { trace, fence: fence.as_ref(), theatre: t, places: &at };
             let g = TheatreGateScanner::new(t).step(&towns, &w, None)?.clone();
             Some(TheatreScan {
                 theatre: t,

@@ -105,6 +105,7 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 minutes: date_to_classic_minutes(&fall),
                 mode: DebugMode::Windy,
                 gust_test: true,
+                heading: None,
             });
             sections::stage_wilds(&mut s.sections, eye);
         }
@@ -137,6 +138,9 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
             );
             let held = dfo_actors::ai::foe_blows::Phase { t: 0.66, ..Default::default() };
             s.blows = made.map(|blow| super::telegraph::SceneBlow { blow, held: Some(held) }).into_iter().collect();
+            // and the player's Volley falling on a disc four metres across, to the left
+            let point = [eye[0] - 4.0, eye[1] - EYE_HEIGHT, eye[2] + 6.0];
+            s.tech_act = Some(super::telegraph::TechAct::Rain { point, radius: 2.0, t: 1.0, until: 2.0 });
         }
         "elite" => s.elite = Some(sample_circle()),
         _ => {}
@@ -266,7 +270,9 @@ mod tests {
         assert_eq!(stage("town", eye, 1e6).stars.len(), 1);
         assert!(stage("wilds", eye, 1e6).rocket.is_some());
         assert!(stage("elite", eye, 1e6).elite.is_some());
-        assert_eq!(stage("dungeon", eye, 1e6), WorldScene::default());
+        let d = stage("dungeon", eye, 1e6);
+        assert_eq!((d.blows.len(), d.tech_act.is_some()), (1, true), "a foe's blow and the player's Volley");
+        assert_eq!(WorldScene { blows: vec![], tech_act: None, ..d }, WorldScene::default());
     }
 
     #[test]

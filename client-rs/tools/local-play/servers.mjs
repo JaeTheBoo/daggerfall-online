@@ -29,6 +29,12 @@ const SPELLS = [7, 5];
 const MINIFLARE = '4.20260730.0';
 // The game server runs the open country and the towns too (src/net/gsReach.js), so a town's cell room is seated.
 const GS_REACH = 'all';
+// LOCAL_PLAY_START=dungeon (local test servers only): the save stands in Privateer's Hold, the start dungeon, so the
+// run can fight a foe the game server holds and claim its body's loot. Unset, the save is the town's, as before.
+const START = process.env.LOCAL_PLAY_START === 'dungeon' ? 'dungeon' : 'town';
+// LOCAL_PLAY_VITALS=measure: the seat's count is logged, never cut to death (seatVitals.js); unset, the server's default
+const SURVIVE = process.env.LOCAL_PLAY_VITALS === 'measure' ? { GS_VITALS: 'measure' } : {};
+const HOLD = { pixel: { x: 109, y: 158 }, mapId: 187853213 };
 
 const out = process.argv[2];
 if (!out) throw new Error('usage: node servers.mjs <out.json>');
@@ -48,7 +54,10 @@ const freePort = () =>
   });
 
 // 1. the account service and its throwaway account
-const svc = await standService();
+// the vault's key and the judge's: throwaway, made fresh each run, so the relay's character homes stand (charHomesOn)
+const VAULT_KEY = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+const JUDGE_KEY = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+const svc = await standService({ VAULT_KEY });
 const who = await svc.seated(HANDLE);
 // `v: 1` is the save format's version, which the game server's record read checks (save.js)
 // The pack: a longsword in the right hand and a steel cuirass on the chest, which the paper doll step draws.
@@ -56,7 +65,13 @@ const ITEMS = [
   { id: 9001, group: 'Weapons', templateIndex: 120, material: 3, equipSlot: 19, stackCount: 1, currentCondition: 3000, maxCondition: 3200 },
   { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
 ];
-layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, position: { mapPixel: PIXEL }, spells: SPELLS, items: ITEMS });
+const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD } : { position: { mapPixel: PIXEL } };
+layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS });
+// a second throwaway account whose character owes a level: its held skill sum past the start, so the home's act
+// channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
+const LEVELER = 'LocalLeveler';
+const lv = await svc.seated(LEVELER);
+layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400, spells: SPELLS });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
@@ -89,9 +104,11 @@ if (!fs.existsSync(`${ROOT}src/firstVisitPins.js`)) {
   execFileSync(process.execPath, [`${ROOT}scripts/firstVisitPins.mjs`], { cwd: ROOT, stdio: 'inherit' });
 }
 const gsPort = await freePort();
+const judgePort = await freePort();
 const gsLog = fs.openSync(path.join(path.dirname(out), 'gs.log'), 'w');
 const gs = spawn(process.execPath, [`${ROOT}game-server/src/gameServer.js`], {
-  env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH },
+  env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH, ...SURVIVE,
+    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1' },
   stdio: ['ignore', gsLog, gsLog],
 });
 // the runtime's own signal hook may end this process first: the game server goes with it however it ends
@@ -117,14 +134,20 @@ const mf = new Miniflare({
   modules: true,
   script: fs.readFileSync(relayScript, 'utf8'),
   compatibilityDate,
-  durableObjects: { ROOMS: 'Room' },
-  bindings: { IDENTITY_PUBLIC_KEY: publicB64, IDENTITY_MAX_TTL_S: '300', GAME_SERVER_FOES: `ws://${HOST}:${gsPort}`, GS_REACH },
+  // the character homes (server/src/characterHome.js) beside the rooms: the vault is the local service, the judge the
+  // local game server's (game-server/src/actJudge.js)
+  durableObjects: { ROOMS: 'Room', CHARACTERS: 'Character', VAULT_LINES: 'VaultLine' },
+  bindings: {
+    IDENTITY_PUBLIC_KEY: publicB64, IDENTITY_MAX_TTL_S: '300', GAME_SERVER_FOES: `ws://${HOST}:${gsPort}`, GS_REACH,
+    CHAR_HOME: 'on', VAULT_KEY, VAULT_URL: accountUrl, GS_JUDGE_URL: `http://${HOST}:${judgePort}`, GS_JUDGE_KEY: JUDGE_KEY,
+  },
   host: HOST,
   port: 0,
 });
 const relayPort = Number(new URL(String(await mf.ready)).port);
 
-const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: PIXEL };
+const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: START === 'dungeon' ? HOLD.pixel : PIXEL, start: START,
+  leveler: { handle: LEVELER, password: PASSWORD, character: lv.character } };
 fs.writeFileSync(out, JSON.stringify(run, null, 2));
 console.log(`local servers up: ${JSON.stringify(run)}`);
 

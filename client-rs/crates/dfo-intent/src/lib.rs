@@ -310,6 +310,9 @@ pub struct Player {
     pub quests: Vec<Vec<String>>,
     /// The notebook's entries.
     pub notes: Vec<Vec<String>>,
+    /// The finished quests' entries (the notebook's `finishedQuestEntries`).
+    #[serde(default)]
+    pub finished: Vec<Vec<String>>,
     pub spells: Vec<Spell>,
     /// The conversation the server has open, if any.
     pub talk: Option<Talk>,

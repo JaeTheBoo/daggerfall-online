@@ -24,7 +24,7 @@ use dfo_assets::woods::WoodsFile;
 use dfo_hosts::sea::deep_host::DeepBuild;
 use dfo_hosts::sea::ocean_holes::Pit;
 use dfo_intent::world_pixel_key;
-use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
+use dfo_render::lab_grass::{floor_records_of, grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
@@ -106,7 +106,7 @@ struct Builder {
 type WaterLook = ([f32; 3], Vec<PuddleMask>);
 
 /// A ground archive's grass: the records a blade stands on (src/render/labGrass.js grassRecordsOf) and each record's mean colour.
-type GrassLook = (Vec<usize>, Vec<[f64; 3]>);
+type GrassLook = (Vec<usize>, Vec<[f64; 3]>, Vec<usize>);
 
 /// An archive read: each record's flat size, its textures, and a ground archive's water and grass.
 type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<(WaterLook, GrassLook)>);
@@ -169,7 +169,7 @@ fn in_tiles(rect: Option<LocationRect>, x: f64, z: f64) -> bool {
 }
 
 /// The location's whole grid in its pixel's tiles, with a city's clearance (3 tiles).
-fn grid_rect(loc: &Location) -> LocationRect {
+pub(crate) fn grid_rect(loc: &Location) -> LocationRect {
     let (ox, oy) = tile_origin(loc);
     let e = &loc.exterior.exterior_data;
     let (w, h) = (e.width as i32 * 16, e.height as i32 * 16);
@@ -573,8 +573,19 @@ impl Ground {
     // shortcut: a puddle record's dry part, road painters' paths, winter and a star's or a rite's clearing are not
     // asked (the app builds no roads or seasons yet); add them with those.
     pub fn grass_at(&self, x: f64, z: f64) -> Option<f64> {
+        self.keep_at(x, z, false)
+    }
+
+    /// src/scenes/world.js frameGrass `keep(x, z, true)`: the jungle floor's keep, on its records (labGrass.js
+    /// floorRecordsOf: the dirt and the grass by their place, whatever their colour) and the meadow's other laws.
+    pub fn floor_at(&self, x: f64, z: f64) -> Option<f64> {
+        self.keep_at(x, z, true)
+    }
+
+    fn keep_at(&self, x: f64, z: f64, floor: bool) -> Option<f64> {
         static WATER: std::sync::OnceLock<[u8; 256]> = std::sync::OnceLock::new();
-        let (byte, (records, _), p, lx, lz) = self.grass_tile(x, z)?;
+        let (byte, (grass, _, floors), p, lx, lz) = self.grass_tile(x, z)?;
+        let records = if floor { floors } else { grass };
         let rec = (byte >> 2) as usize;
         let wet = WATER.get_or_init(|| water_mask_table(true))[byte as usize] != 0;
         if rec == 0 || wet || !records.contains(&rec) {
@@ -586,7 +597,7 @@ impl Ground {
 
     /// src/scenes/world.js frameGrass `ground`: the mean colour of the tile under (x, z), for a blade's root.
     pub fn grass_colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
-        let (byte, (_, means), ..) = self.grass_tile(x, z)?;
+        let (byte, (_, means, _), ..) = self.grass_tile(x, z)?;
         means.get((byte >> 2) as usize).copied()
     }
 
@@ -825,6 +836,35 @@ impl Ground {
         }
     }
 
+    /// The rebuild door (src/scenes/world.js markRebuild): held pixels built again behind their views, `near` at the
+    /// queue's head and `far` at its back. A pixel already owed, or not held, is passed over; a neighbour's town on
+    /// one is asked again, so it lands on the new ground.
+    pub fn rebuild(&mut self, near: &[(i32, i32)], far: &[(i32, i32)]) {
+        let wants = |g: &Ground, p: &(i32, i32)| g.pixels.contains_key(p) && !g.owed.contains(p);
+        let near: Vec<(i32, i32)> = near.iter().filter(|p| wants(self, p)).copied().collect();
+        for p in near.iter().rev() {
+            self.owed.insert(0, *p);
+        }
+        for p in far {
+            if wants(self, p) {
+                self.owed.push(*p);
+            }
+        }
+        for p in near.iter().chain(far) {
+            self.asked.remove(p);
+        }
+    }
+
+    /// Whether pixel `p` is owed a build (behind its view, or not yet standing).
+    pub fn owes(&self, p: (i32, i32)) -> bool {
+        self.owed.contains(&p)
+    }
+
+    /// The pixels owed a build, nearest first.
+    pub fn owed(&self) -> &[(i32, i32)] {
+        &self.owed
+    }
+
     /// The pixels built and let go since the last call, in order.
     pub fn take_events(&mut self) -> Vec<PixelEvent> {
         std::mem::take(&mut self.events)
@@ -840,7 +880,7 @@ impl Ground {
     /// again behind their views, the old build shown until the new one publishes (a Built event, no Unbuilt). A pixel
     /// with a neighbour's town is asked of the builder again, which lands its ground and town together; the rest are
     /// owed first, in the order given. A pixel not held, or already owed or asked, is passed over.
-    pub fn rebuild(&mut self, pixels: &[(i32, i32)]) {
+    pub fn rebuild_pixels(&mut self, pixels: &[(i32, i32)]) {
         for &p in pixels.iter().rev() {
             let waiting = self.owed.contains(&p) || self.queue.contains(&p) || self.in_flight == Some(p);
             if !self.pixels.contains_key(&p) || waiting {
@@ -875,12 +915,30 @@ impl Ground {
     }
 
     // pkg-worldhosts-passes
+    /// The ARENA2 folder the ground reads (the snow's settlements read the Bay's locations there).
+    pub fn arena2(&self) -> &Path {
+        &self.arena2
+    }
+
     /// The pixels held as the snow reads them (src/scenes/snowGround.js): each map pixel, its south-west corner in the
     /// scene, its height samples, its grid normals, its tile bytes (row 0 south) and its ground archive.
     pub fn snow_pixels(&self) -> Vec<SnowPixel<'_>> {
         let held = self.pixels.iter();
         held.map(|(&k, p)| (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive))
             .collect()
+    }
+
+    /// The raw tile byte under scene point (x, z) (world.js groundSampleAt's `tile`), None off the held pixels.
+    pub fn tile_at(&self, x: f64, z: f64) -> Option<u8> {
+        let k = self.pixel_at([x as f32, 0.0, z as f32]);
+        let p = self.pixels.get(&k)?;
+        let [cx, cz] = corner(k, self.town_pixel);
+        let tile = TERRAIN_SIZE / 128.0;
+        let (u, v) = ((x - f64::from(cx)) / tile, (z - f64::from(cz)) / tile);
+        if !(0.0..128.0).contains(&u) || !(0.0..128.0).contains(&v) {
+            return None;
+        }
+        p.tiles.get(v.floor() as usize * 128 + u.floor() as usize).copied()
     }
     // pkg-worldhosts-passes end
 
@@ -942,7 +1000,7 @@ fn archive_textures(arena2: &Path, palette: &DfPalette, archive: u16, flat: bool
     }
     let tiles: Vec<Tile> =
         layers.iter().map(|l| Tile { width: l.width as usize, height: l.height as usize, colors: &l.colors }).collect();
-    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect());
+    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect(), floor_records_of(&tiles));
     let water = layers.first().map(|w| (body_color(w), puddle_masks(&layers).unwrap_or_default()));
     Ok((sizes, out, water.map(|w| (w, grass))))
 }
@@ -982,6 +1040,29 @@ mod tests {
         Some((g, scene, tex))
     }
 
+    /// The Rainforest's ground is the Swamp's (402): its grass is an olive mud the meadow's colour test refuses, so
+    /// about the eye at pixel (903, 273) only the jungle floor's keep (its records by place) takes the ground.
+    #[test]
+    fn the_jungle_floor_keeps_the_swamp_grass_the_meadow_refuses() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        if !dfo_terrain::continent::default_path().exists() {
+            return;
+        }
+        let mut g = Ground::open(&a, (903, 273)).unwrap();
+        let mid = TERRAIN_SIZE / 2.0;
+        g.follow([mid as f32, 0.0, mid as f32], FrameFit::default()).unwrap();
+        let ring = |keep: &dyn Fn(f64, f64) -> Option<f64>| {
+            (0..64)
+                .filter(|i| {
+                    let an = *i as f64 / 64.0 * std::f64::consts::TAU;
+                    keep(mid + 10.0 * an.cos(), mid + 10.0 * an.sin()).is_some()
+                })
+                .count()
+        };
+        assert_eq!(ring(&|x, z| g.grass_at(x, z)), 0, "the meadow stands none on the swamp's grass");
+        assert!(ring(&|x, z| g.floor_at(x, z)) > 48, "the floor takes the ground about the eye");
+    }
+
     #[test]
     fn the_town_stands_on_its_flattened_ground_amid_the_near_ring() {
         let Some((g, scene, tex)) = arkbridge() else { return };
@@ -998,6 +1079,23 @@ mod tests {
         let terrain = g.town_samples().unwrap();
         let level = terrain[i] as f64 * MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
         assert!((town_floor as f64 - level - TOWN_LIFT as f64).abs() < 1e-3, "{town_floor} over {level}");
+    }
+
+    #[test]
+    fn the_rebuild_door_builds_held_pixels_again_near_first() {
+        let Some((mut g, _, _)) = arkbridge() else { return };
+        g.settle();
+        g.take_events();
+        let (tx, ty) = g.town_pixel;
+        let (near, far, gone) = ((tx + 1, ty), (tx - 1, ty), (tx + 50, ty));
+        g.rebuild(&[near, gone], &[far]);
+        assert_eq!(g.owed(), &[near, far], "near at the head, far at the back, an unheld pixel passed over");
+        g.rebuild(&[far], &[]);
+        assert_eq!(g.owed().len(), 2, "one already owed is not owed twice");
+        g.settle();
+        let ev = g.take_events();
+        assert!(ev.contains(&PixelEvent::Built(near)) && ev.contains(&PixelEvent::Built(far)), "{ev:?}");
+        assert!(!g.owes(near) && g.pixels.contains_key(&near), "it stands again");
     }
 
     #[test]
@@ -1037,11 +1135,11 @@ mod tests {
         let town_near = *g.towns.keys().next().expect("a neighbour's town landed");
         let bare = (tx - 2, ty - 2);
         let bare = if g.towns.contains_key(&bare) { (tx + 2, ty + 2) } else { bare };
-        g.rebuild(&[bare, (tx, ty), town_near, (tx + 40, ty)]);
+        g.rebuild_pixels(&[bare, (tx, ty), town_near, (tx + 40, ty)]);
         assert_eq!(&g.owed[..], &[bare, (tx, ty)], "owed first, in order; one not held passed over");
         assert_eq!(g.queue.first(), Some(&town_near), "a town's pixel asked of the builder again");
         assert!(g.pixels.contains_key(&bare), "still shown while it builds");
-        g.rebuild(&[bare]);
+        g.rebuild_pixels(&[bare]);
         assert_eq!(g.owed.len(), 2, "already owed: not owed twice");
         g.settle().expect("the rebuilds publish");
         let built: Vec<(i32, i32)> =

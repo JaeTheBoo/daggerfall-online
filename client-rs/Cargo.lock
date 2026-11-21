@@ -589,8 +589,12 @@ dependencies = [
  "dfo-rulesj",
  "dfo-rulesk",
  "dfo-rulesl",
+ "dfo-rulesm",
  "dfo-rulesn",
  "dfo-ruleso",
+ "dfo-rulesp",
+ "dfo-rulesq",
+ "dfo-rulesr",
  "dfo-rulest",
  "dfo-rulesy",
  "dfo-scene",
@@ -623,12 +627,15 @@ dependencies = [
  "futures-util",
  "gilrs",
  "image-webp",
+ "indexmap",
  "jpeg-decoder",
+ "libc",
  "png",
  "reqwest",
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.59.0",
  "winit",
 ]
 
@@ -828,6 +835,7 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "dfo-actors",
  "dfo-combat",
  "dfo-economy",
@@ -839,7 +847,9 @@ dependencies = [
  "dfo-loot",
  "dfo-netrest",
  "dfo-powers",
+ "dfo-quest",
  "dfo-realm",
+ "dfo-rulesc",
  "dfo-rulesd",
  "dfo-rulesg",
  "dfo-scene",
@@ -851,10 +861,12 @@ dependencies = [
  "dfo-trades",
  "dfo-travel",
  "dfo-ui-cards",
+ "dfo-ui-desk",
  "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-wire",
  "ed25519-dalek",
+ "flate2",
  "futures-util",
  "getrandom 0.3.4",
  "indexmap",
@@ -1714,9 +1726,11 @@ dependencies = [
 name = "dfo-ui-panes"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-intent",
  "dfo-js",
+ "dfo-realm",
  "dfo-render",
  "dfo-scene",
  "dfo-ui",

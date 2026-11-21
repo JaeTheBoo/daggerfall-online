@@ -12,10 +12,28 @@ use crate::panels::PanelId;
 
 pub const SCREEN: &str = "potion";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("potion", "src/systems/potions.js:mixCauldron (the recipe the cauldron answers: the window hands its result)"),
-    ("potion", "src/systems/item/craftDoor.js:craftDoorPresses (the classic mix asked of the realm through a home)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
+
+/// The maker's presses as `craftDoorPresses({ payer, mix: null })` hands them back: `mix` the realm's ask route where
+/// the crafts go through a home, None where the mix is the page's own.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MixPresses {
+    pub mix: Option<&'static str>,
+}
+
+/// The realm home's door as the maker sees it (craftDoor.js `setCraftDoor`'s door): served while acts go through a home.
+pub struct HomeCraftDoor {
+    pub served: bool,
+}
+
+impl dfo_rulesp::craft_door::CraftDoor<MixPresses> for HomeCraftDoor {
+    fn served(&self) -> bool {
+        self.served
+    }
+    fn presses(&self, _deps: MixPresses) -> MixPresses {
+        MixPresses { mix: Some("mix") }
+    }
+}
 
 /// The words a classic mix says online.
 pub mod words {
@@ -87,6 +105,13 @@ pub enum Brew {
     Asked(String, WinOut),
 }
 
+/// potions.js:mixCauldron (dfo-rulesc's): the recipe the cauldron's templates answer, as the potion's id `brew` takes.
+// shortcut: DFU's recipes only (the realm's override rows are not fed here); upgrade when the realm's book reaches the window.
+pub fn mixed_of(templates: &[f64]) -> Option<String> {
+    let (key, _) = dfo_rulesc::systems::potions::Potions::default().mix_cauldron(templates)?;
+    dfo_magic::alchemy::potions().iter().find(|p| p.key == key).map(|p| p.id.clone())
+}
+
 #[derive(Default)]
 pub struct PotionDoor;
 
@@ -96,6 +121,20 @@ impl PotionDoor {
     #[allow(dead_code)]
     pub fn open(&self) -> WinOut {
         WinOut { opens: vec![PanelId::Potion], ..Default::default() }
+    }
+
+    /// potionMakerHost.js `mixAsk(cauldron)`: the classic mix asked of the realm through
+    /// `craftDoorPresses` (craftDoor.js), or None where the mix is the page's own.
+    pub fn mix_ask(
+        &self,
+        door: Option<&dyn dfo_rulesp::craft_door::CraftDoor<MixPresses>>,
+        cauldron: &[Unit],
+    ) -> Option<WinOut> {
+        let realm = dfo_rulesp::craft_door::craft_door_presses(door, MixPresses::default());
+        let route = realm.mix?;
+        let keys: Vec<String> = cauldron.iter().filter_map(cauldron_key).collect();
+        let args: Vec<&str> = keys.iter().map(String::as_str).collect();
+        Some(WinOut { intents: vec![ask(SCREEN, route, &args)], ..Default::default() })
     }
 
     /// `brew(result, cauldron)`: `mixed` the recipe the classic law found (None: no recipe), `gold` the purse.
@@ -133,6 +172,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_mix_is_asked_of_the_realm_only_through_a_served_home() {
+        let p = PotionDoor;
+        assert!(p.mix_ask(None, &[]).is_none());
+        assert!(p.mix_ask(Some(&HomeCraftDoor { served: false }), &[]).is_none());
+        let out = p.mix_ask(Some(&HomeCraftDoor { served: true }), &[]).expect("asked");
+        assert_eq!(out.intents.len(), 1);
+    }
+
+    #[test]
     fn offline_the_mix_is_classic_and_away_from_a_station_it_says_why() {
         let p = PotionDoor;
         assert_eq!(p.brew(None, Some("healing"), &[], 0.0), Brew::Classic);
@@ -148,6 +196,7 @@ mod tests {
         assert_eq!(p.brew(Some(&d), None, &stored, 0.0), Brew::Refused(None));
         assert_eq!(p.brew(Some(&d), None, &[Unit::default()], 0.0), Brew::Classic);
         assert_eq!(cauldron_key(&stored[0]).as_deref(), Some("p1:16"));
+        assert_eq!(mixed_of(&[]), None);
         assert_eq!(p.open().opens, vec![PanelId::Potion]);
     }
 }

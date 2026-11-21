@@ -11,6 +11,7 @@
 pub mod account;
 pub mod account_io;
 pub mod account_routes;
+// realmSaves.js createRealmSession: the playing tab's checkpoints.
 pub mod acts;
 pub mod backoff;
 pub mod chat_log;
@@ -32,6 +33,8 @@ pub mod js;
 pub mod pane_feed;
 pub mod poi_feed;
 pub mod prof_ground;
+pub mod realm_saves;
+pub mod realm_session;
 pub mod relay;
 pub mod rooms;
 pub mod scene_feed;
@@ -45,6 +48,12 @@ pub mod ui;
 pub mod wave;
 // pkg-winrows-netrows
 pub mod win_feed;
+// pkg-winrows-netrows2
+pub mod win_answers;
+// pkg-winrows-netrows3
+pub mod roll_tracker;
+// pkg-winrows-wsscene
+pub mod scene_words;
 pub mod window_fields;
 pub mod wire_io;
 pub mod world_publish;

@@ -849,6 +849,20 @@ impl RelaySession {
         true
     }
 
+    /// A [`crate::ui::UiRoute::RelaySend`]: the named send with the one argument the JS passes it (`send_eg`'s is
+    /// `[k, fields]`). Whether the frame left; false for a send no route names.
+    pub fn send_named(&mut self, send: &str, arg: &Value, now: f64) -> bool {
+        match send {
+            "send_delve" => self.send_delve(arg, now),
+            "send_social" => self.send_social(arg, now),
+            "send_eg" => match (arg[0].as_str(), arg.get(1)) {
+                (Some(k), Some(fields)) => self.send_eg(k, fields, now),
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
     fn pose_out_now(&mut self, now: f64) -> Option<Value> {
         let mut out = self.pose.clone()?;
         self.pose_words(&mut out, now);

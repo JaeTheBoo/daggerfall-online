@@ -6,9 +6,70 @@
 //! `saddle(mode)` (the horse, the wagon, the supplies) and the ride's own reads come in to [`SaddleHost::frame`].
 
 use dfo_rulesl::saddle_read::{saddle_read, RideIn, SaddleMotion};
+use dfo_trades::upkeep::runtime::{Doors, Out, Upkeep};
+use dfo_trades::upkeep::HorseCareRules;
+use dfo_travel::wagon::WagonUpkeepRules;
 use dfo_ui_enhanced::play::saddle::{Horse, Saddle, SaddleRequest, Wagon};
 
-use super::{ask, HostFrame, HostOut};
+use super::{ask, HostOut};
+
+/// The upkeep's doors the panel reads (upkeepRuntime.js `saddle(mode)`): the pack, the character's clock (minutes)
+/// and the two tiers' rules (None: Off).
+pub struct UpkeepIn<'a> {
+    pub items: &'a [serde_json::Value],
+    pub now: f64,
+    pub care: Option<HorseCareRules>,
+    pub wagon: Option<WagonUpkeepRules>,
+}
+
+/// The two tiers' rules (horse care, wagon upkeep), None each for Off.
+pub type UpkeepRules = (Option<HorseCareRules>, Option<WagonUpkeepRules>);
+
+/// The upkeep's read for the panel: the horse ridden (or the team's hungriest), the wagon, and the oats, apples and
+/// kits to hand. The horse's and wagon's wear stay the upkeep's; this only reads the pack.
+// shortcut: the horse is kept with the rider and no wagon's load or saddlebags are in reach (no Horse Cart and Cargo
+// runtime in the app); the stores' oats and kits count once that runtime stands.
+pub fn upkeep_read(u: &UpkeepIn, mode: &str) -> (Option<Horse>, Option<Wagon>, [f64; 3]) {
+    let mut items = u.items.to_vec();
+    let (mut stores, mut bags, mut out) = (Vec::new(), Vec::new(), Out::default());
+    let mut rand = || 0.0;
+    let d = Doors {
+        items: &mut items,
+        now: u.now,
+        horse_care: u.care,
+        wagon_upkeep: u.wagon,
+        where_: "with",
+        stores: &mut stores,
+        dragon_keep: None,
+        bags: &mut bags,
+        dragon_aloft: false,
+        rand: &mut rand,
+        out: &mut out,
+    };
+    let s = Upkeep::new().saddle(&d, mode);
+    let horse = s.horse.map(|h| Horse {
+        breath: h.breath,
+        winded: h.winded,
+        hunger_key: h.hunger_key.to_owned(),
+        hunger: h.hunger.to_owned(),
+        fed_hours: h.fed_hours,
+        team: h.team as u32,
+        bond: h.bond,
+        tier_at: h.way.tier_at,
+        tier: h.tier.to_owned(),
+        next: h.way.next.map(|n| (n.at, n.name.to_owned())),
+        hunger_costs: Some(h.hunger_costs),
+    });
+    let wagon = s.wagon.map(|w| Wagon {
+        name: w.name.to_owned(),
+        state: w.state.to_owned(),
+        state_key: w.state_key.to_owned(),
+        share: w.share,
+        kit_works: w.kit_works,
+        wear_slows: Some(w.wear_slows),
+    });
+    (horse, wagon, [s.supplies.oats, s.supplies.apples, s.supplies.kits])
+}
 
 #[derive(Default)]
 pub struct SaddleHost {
@@ -17,11 +78,22 @@ pub struct SaddleHost {
     pub open: Option<bool>,
     /// The read the panel stands on now.
     pub shown: Option<Saddle>,
-    /// The eye at the last [`SaddleHost::step`], the pace's roll measured from it.
-    eye: Option<[f64; 3]>,
+    /// The feet last frame, which the pace's metres are measured from.
+    last: Option<[f64; 3]>,
+    /// The wall clock (ms) the rider took the saddle at: the panel's hello reads the time since.
+    pub mounted_ms: Option<f64>,
 }
 
 impl SaddleHost {
+    /// The frame's roll from the feet's move over the ground; a paused frame (`dt` 0) holds the pace.
+    // shortcut: the metres are the feet's step, not the upkeep's odometer (systems/upkeep), which the app lacks;
+    // upgrade when the upkeep runtime stands.
+    pub fn roll(&mut self, dt: f64, feet: [f64; 3], gallop: bool) {
+        let metres = self.last.map_or(0.0, |l| (feet[0] - l[0]).hypot(feet[2] - l[2]));
+        self.last = Some(feet);
+        self.motion(dt, metres, gallop, false);
+    }
+
     /// `motion(dt, metres, gallop, walk)`: the frame's roll; a pause holds the pace.
     pub fn motion(&mut self, dt: f64, metres: f64, gallop: bool, walk: bool) {
         self.motion.motion(dt, metres, gallop, walk);
@@ -71,19 +143,6 @@ impl SaddleHost {
         self.shown.as_ref()
     }
 
-    /// The frame off the host's frame (world.js's saddle wiring): the metres the eye rolled since the last step, the
-    /// transport mode the view carries (the transport window's `Mode`) and the gate (an Enhanced skin, outdoors).
-    // shortcut: the upkeep's saddle(mode) rows, the gallop and walk keys and Horse Cart and Cargo's runtime reads (the
-    // horse's name, the wagon) are not in the app; the read stands on the mode and the pace alone until they are.
-    pub fn step(&mut self, f: &HostFrame) -> Option<&Saddle> {
-        let metres = self.eye.replace(f.eye).map_or(0.0, |e| (f.eye[0] - e[0]).hypot(f.eye[2] - e[2]));
-        if !f.paused {
-            self.motion(f.dt, metres, false, false);
-        }
-        let mode = if f.view.transport.is_empty() { "Foot" } else { f.view.transport.as_str() };
-        self.frame(f.enhanced && f.outside, mode, &RideIn::default(), None, None, [0.0; 3], false, false)
-    }
-
     /// A button pressed: the upkeep's verbs and the dismount go to the server; the view and the panel stay here.
     pub fn press(&mut self, r: SaddleRequest, out: &mut HostOut) {
         let verb = match r {
@@ -106,6 +165,7 @@ impl SaddleHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hosts::scenes3::HostFrame;
 
     #[test]
     fn the_pace_shows_in_the_saddle_and_rests_on_foot() {
@@ -124,20 +184,33 @@ mod tests {
     }
 
     #[test]
-    fn the_views_mode_puts_the_panel_up_and_the_eyes_roll_is_the_pace() {
-        let mut h = SaddleHost::default();
-        let view = dfo_intent::WorldView { transport: "Cart".into(), ..Default::default() };
-        let mut f = crate::hosts::scenes3::tests::frame_at(0.0);
-        f.enhanced = true;
-        f.view = &view;
-        assert_eq!(h.step(&f).map(|s| s.mode.clone()), Some("Cart".into()), "astride: the panel's read");
-        f.eye[0] += 5.0;
-        assert!(h.step(&f).and_then(|s| s.speed).is_some_and(|v| v > 0.0), "the eye rolled: a pace");
+    fn the_views_horse_reads_in_the_saddle_and_foot_reads_none() {
+        let view = dfo_intent::WorldView { transport: "Horse".into(), ..Default::default() };
+        let f0 = HostFrame { view: &view, enhanced: true, ..crate::hosts::scenes3::tests::frame_at(0.0) };
+        let mut h = crate::hosts::scenes3::Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
+        let step = |h: &mut crate::hosts::scenes3::Scenes3Hosts, f: &HostFrame| {
+            h.ride_frame(f, true, false, 0.0, false, "auto").and_then(|d| d.saddle)
+        };
+        assert!(step(&mut h, &f0).is_some_and(|s| s.mode == "Horse"));
+        let f1 = HostFrame { eye: [0.5, 1.7, 0.0], ..f0 };
+        let s = step(&mut h, &f1).expect("astride");
+        assert!(s.speed.is_some_and(|v| v > 0.0), "the pace off the metres rolled");
         let foot = dfo_intent::WorldView::default();
-        f.view = &foot;
-        assert!(h.step(&f).is_none(), "on foot: no read");
-        f.enhanced = false;
-        f.view = &view;
-        assert!(h.step(&f).is_none(), "the classic skin: no saddle panel");
+        assert!(step(&mut h, &HostFrame { view: &foot, ..f1 }).is_none(), "on foot no saddle");
+    }
+
+    #[test]
+    fn the_upkeep_reads_the_horse_and_the_oats_off_the_pack() {
+        let items = [
+            serde_json::json!({"templateIndex": 94.0, "horseSeed": 12345}),
+            serde_json::json!({"templateIndex": dfo_trades::upkeep::OATS, "stackCount": 3}),
+        ];
+        let care = Some(dfo_trades::upkeep::HORSE_CARE_HARD);
+        let (horse, wagon, supplies) = upkeep_read(&UpkeepIn { items: &items, now: 1e6, care, wagon: None }, "Horse");
+        assert!(horse.is_some_and(|h| h.breath.is_some() && h.team == 1), "the horse ridden");
+        assert!(wagon.is_none());
+        assert_eq!(supplies[0], 3.0);
+        let off = upkeep_read(&UpkeepIn { items: &items, now: 1e6, care: None, wagon: None }, "Horse");
+        assert!(off.0.is_none(), "horse care Off: no horse row");
     }
 }
