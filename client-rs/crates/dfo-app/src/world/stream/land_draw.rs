@@ -265,7 +265,7 @@ impl LandDraw {
     /// standRoadside's `whole`: the pair of row `i` (half `k`; its other tree the row beside it, side 0 then 1) has both
     /// its halves and both its trees' species' far pictures.
     fn pair_whole(&self, rows: &[&[f32]], i: usize, k: usize) -> bool {
-        let other = if k % 2 == 0 { i.checked_add(1) } else { i.checked_sub(1) };
+        let other = if k.is_multiple_of(2) { i.checked_add(1) } else { i.checked_sub(1) };
         let Some(o) = other.and_then(|o| rows.get(o)).filter(|o| o[6] >= 0.0 && o[6] as usize == k ^ 1) else {
             return false;
         };

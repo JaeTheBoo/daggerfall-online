@@ -114,6 +114,8 @@ pub struct Landmarks {
     changed: bool,
     /// The town's place on its pixel (terrainGen.js placesFor's location), as `town_place` hands it.
     town: Option<((i32, i32), Poi)>,
+    // shortcut: the streamer holds no gate site nor rock pieces yet, so nothing calls `gate_clear` or `rocks`; wire
+    // them where the gate's site (gateSite.js) and the pixel's rock footprints (rockFootprint) are read.
     /// The gate's clearing (pixelBuild.js `gateClear`), as `gate_clear` hands it.
     gate: Option<Clear>,
     /// By pixel key: its rock pieces' footprints (pixelBuild.js `pixelRocks`), as `rocks` hands them.
@@ -242,11 +244,13 @@ impl Landmarks {
     }
 
     /// The gate's clearing (gateClearance.js, pixelBuild.js `gateClear`); None: no gate to keep off.
+    #[allow(dead_code)] // shortcut above: no caller until the streamer reads the gate and the rocks
     pub fn gate_clear(&mut self, clear: Option<Clear>) {
         self.gate = clear;
     }
 
     /// Pixel `key`'s rock pieces' footprints (terrainNature.js rockFootprint, pixel-local), before it stands.
+    #[allow(dead_code)] // shortcut above: no caller until the streamer reads the gate and the rocks
     pub fn rocks(&mut self, key: u32, rocks: Vec<Rock>) {
         self.rocks.insert(key, rocks);
     }
