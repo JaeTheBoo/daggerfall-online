@@ -150,6 +150,9 @@ pub struct Client {
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
     // hosts3-feeds
     pub staff3: crate::hosts::staff3::Staff3Hosts,
+    // hosts3-jungle
+    /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
+    pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
 }
 
 impl Client {
@@ -236,6 +239,8 @@ impl Client {
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
             // hosts3-feeds
             staff3: Default::default(),
+            // hosts3-jungle
+            jungle_floor: Default::default(),
         }
     }
 
@@ -552,6 +557,8 @@ impl Client {
             store,
         };
         let mut host_out = self.hosts.step(&hf);
+        // hosts3-jungle
+        self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
         self.dungeon.served = self.doors.server_holds_foes_here();
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
         self.dungeon.served |= self.combat.gs.hosts.foes.live();
