@@ -154,6 +154,8 @@ pub struct Client {
     pub dragon_sky: crate::world::dragon_sky::DragonSky,
     /// The place stood in and its MAPS.BSA map id (the seat hall's `seatHere(mapId)`), found once a place.
     pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
+    /// The season's fissures over the Bay's scan (world/season_sites.rs).
+    pub season_sites: crate::world::season_sites::SeasonSites,
 }
 
 impl Client {
@@ -243,6 +245,7 @@ impl Client {
             // pkg-worldhosts
             dragon_sky: Default::default(),
             seat_map: None,
+            season_sites: Default::default(),
         }
     }
 
@@ -633,6 +636,13 @@ impl Client {
             let id = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
             s.seat = id.and_then(|id| o.world.seats.seat_here(id)).cloned();
             s.guild.clone_from(&o.world.seats.guild);
+            // src/scenes/seasonHost.js stageSites: the Bay's fissures on the relay's clock, outdoors on the ground
+            let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
+            let now = o.world.sky_clock().0;
+            s.fissures = match origin {
+                Some(og) => self.season_sites.frame(now, bay, og),
+                None => Vec::new(),
+            };
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
