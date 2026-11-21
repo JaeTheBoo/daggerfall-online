@@ -385,6 +385,43 @@ impl OnlineWorld {
             .collect()
     }
 
+    // pkg-winrows-relayfeeds
+    /// src/net/online.js `wildOk`: the relay routes and referees the open zone (and the open sea's).
+    pub fn wild_ok(&self) -> bool {
+        self.driver.relay.as_ref().is_some_and(|r| r.wild_ok())
+    }
+
+    /// src/scenes/auraHost.js's peers: each drawn peer's aura and kit as its introduction vouched them
+    /// (online.js auraOf, armoryOf), at its feet in this page's scene, its facing and whether it rides.
+    // shortcut: the newest pose stands for the play-out's `shown`, and no dragon seat lifts the feet (peerLift).
+    pub fn aura_peers(&self) -> Vec<crate::hosts::magic::aura::AuraPeer> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        let tagged = self.peers_here();
+        let word = |v: &serde_json::Value| v.as_str().map(str::to_owned);
+        tagged
+            .into_iter()
+            .filter_map(|t| {
+                let p = r.peers.get(&t.id)?;
+                let (aura, kit) = (word(&p.au), word(&p.ak));
+                if aura.is_none() && kit.is_none() {
+                    return None;
+                }
+                let yaw = dfo_netrest::peer::climb::peer_body_yaw(Some(&p.pose)).as_f64().unwrap_or(0.0);
+                let rd = dfo_net::smooth::truthy(p.pose.get("rd"));
+                let bench = p.pose.get("bench").and_then(serde_json::Value::as_f64).unwrap_or(0.0) as i32;
+                Some(crate::hosts::magic::aura::AuraPeer {
+                    id: t.id,
+                    feet: t.feet,
+                    yaw,
+                    aura,
+                    kit,
+                    mounted: dfo_hosts::auras::peer_mounted(rd, bench),
+                    veiled: t.concealed,
+                })
+            })
+            .collect()
+    }
+
     /// pkg-dungeon: the peers at their feet in this page's scene, the frame its own pose is told from: the open
     /// air's (and a building's street's) origin, a dungeon's own frame.
     pub fn peers_here(&self) -> Vec<crate::hosts::combat::staff::Tagged> {
@@ -547,6 +584,13 @@ impl OnlineWorld {
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
+        // pkg-winrows-relayfeeds: the Timers window's shared clock and the gate's kills (world.js timersSource)
+        let wall = driver_wall_s() * 1000.0;
+        let now = self.world.relay_now(wall);
+        feed.relay_offset_ms = self.world.clock_heard().then_some(now - wall);
+        let day = dfo_events::gate::law::gate_at(now, 0.0).day;
+        feed.gate_falls =
+            [day - 1.0, day].into_iter().filter_map(|d| self.world.gate.fell_at(d).map(|at| (d, at))).collect();
         // the held town sheet: the town on the player's pixel and the body in it
         let title = self.window_rows().town.map(|t| t.name);
         let pose = self.world.view().pose;

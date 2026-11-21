@@ -1111,14 +1111,15 @@ impl Client {
         {
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let online = o.is_some();
+            let wild_ok = o.as_ref().is_some_and(|o| o.wild_ok()); // pkg-winrows-relayfeeds
             let wall =
                 || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
             self.combat.feed.sea.clock = Some(o.as_ref().map_or_else(|| wall() * 1000.0, |o| o.world.sky_clock().0));
             self.combat.feed.sea.hub = o.map(|o| o.sea_words()).unwrap_or_default();
             let weather = self.shown_weather();
             let sea = &mut self.combat.feed.sea;
-            // shortcut: the relay's `wildOk` (the open sea's word) is not read; a session standing in a place is live.
-            sea.live = online && self.source.view().place.is_some();
+            // world.js ventures `live`: the online session in a place, on a relay that keeps the open sea (`wildOk`)
+            sea.live = online && wild_ok && self.source.view().place.is_some();
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
             sea.pixel = origin.map(|o| crate::junction::WorldFollow::at(self.cam.eye, self.cam.yaw, o).1);
             sea.origin = origin;
@@ -1455,8 +1456,7 @@ impl Client {
             }
             self.magic.feed.frame = o.cast_frame();
             // gsout: my own aura and kit at my feet, as the service last stated them
-            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and a rider's
-            // fold and the travel view are not read; feed them once the relay and the view carry them.
+            // shortcut: a rider's fold and the travel view are not read; feed them once the view carries them.
             let (own_aura, own_kit) = o.own_aura();
             let pose = dfo_intent::WorldSource::view(&o.world).pose;
             let spawned = dfo_intent::WorldSource::view(&o.world).place.is_some();
@@ -1468,6 +1468,7 @@ impl Client {
                 yaw: pose.yaw.into(),
                 own_aura,
                 own_kit,
+                peers: o.aura_peers(), // pkg-winrows-relayfeeds
                 ..Default::default()
             };
         }
@@ -2341,7 +2342,9 @@ impl Client {
             // pkg-winrows-wsbook2: the town book's rows
             let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
             // pkg-winrows-spawnsrc: the open zone's drive words
-            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
+            // pkg-winrows-relayfeeds: the halls' day on the hub's clock (world.js wdunDayNow, `_wdunSkew`)
+            let skew = o.driver.wdun_skew;
+            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms + skew);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
@@ -2802,7 +2805,8 @@ impl Client {
                 if let Some(k) = said.shake {
                     self.view_shake.kick(k);
                 }
-                let foes = crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool);
+                let foes =
+                    crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool, &self.world.scene.foes);
                 // shortcut: no stand intent is on the wire, so this screen holds no star (`may_stand` false) and asks
                 // none; pass the cell's starReady and `holds` once a star-stand intent exists.
                 let def = self.theatre_stars.defend(&rows.scene, wall_ms, feet, &foes, false);

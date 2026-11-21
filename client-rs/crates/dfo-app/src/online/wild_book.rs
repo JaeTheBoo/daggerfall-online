@@ -228,7 +228,7 @@ impl WildBook {
         let Some(src) = self.src.clone() else { return Vec::new() };
         let mut out = Vec::new();
         // zoneHallsHost.js activeOf: the day's picks over the zone's mask, again when the day turns
-        // shortcut: the relay's shared clock skew (_wdunSkew) is not heard; the wall clock is read.
+        // `wall_ms` is the hub's clock (the caller adds `_wdunSkew`, online/driver.rs wdun_skew).
         let day = (wall_ms / WDUN_DAY_MS).floor();
         if let Some(mask) = src.mask.as_ref().filter(|_| self.day != Some(day)) {
             self.day = Some(day);
