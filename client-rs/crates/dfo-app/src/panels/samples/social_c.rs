@@ -107,7 +107,7 @@ impl SeatState for Wayrest {
         vec!["To claim it at the Turning: 3,000 influence, and 5,000 silver from the guild's treasury.".into()]
     }
     fn mine_lines(&self) -> Vec<SeatLine> {
-        vec![SeatLine { text: "Iron Wolves is pledged here.".into(), button: None }]
+        vec![SeatLine { text: "Iron Wolves is pledged here.".into(), button: None, step: None }]
     }
     fn orders(&self) -> Vec<SeatLine> {
         vec![]

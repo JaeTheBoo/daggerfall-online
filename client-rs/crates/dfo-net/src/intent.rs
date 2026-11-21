@@ -15,6 +15,7 @@ use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSou
 use dfo_items::Item;
 use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
+use serde_json::Value;
 
 /// A world source fed by the sessions.
 #[derive(Debug, Default)]
@@ -30,6 +31,14 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    // pkg-winrows-realmrows: the Roll's lease, standing and memberships are the netrows3 fields below (one set, typed)
+    /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
+    pub sign_in_line: Option<Option<i64>>,
+    /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
+    pub pieces_locked: Option<Vec<String>>,
+    /// The trade hold a checkpoint told (realmSaves.js:onTradeHeld), and its `tradeHeldWhy`.
+    pub trade_held: Option<String>,
+    pub trade_held_why: Option<Value>,
     /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
     marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
@@ -122,10 +131,23 @@ pub struct NetWorld {
     /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
     /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
     host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
+    // pkg-winrows-netrows3: the Roll's tracker (npcRollTracker.js), its lease and its words for the windows
+    pub roll: crate::roll_tracker::RollTracker,
+    pub roll_lease: Option<String>,
+    pub roll_events: Vec<crate::roll_tracker::RollEvent>,
+    // pkg-winrows-wsscene: the scene's wire words for the windows (region welcome travellers, foes' trait wires)
+    pub scene_words: crate::scene_words::SceneWords,
+    /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
+    pub roll_values: Option<crate::roll_tracker::Reps>,
+    pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
+    // pkg-winrows-realmrows: what the window rows already told of the realm's holds (realmSaves.js lockedKeys, the
+    // hold's last moved state `(reason, until)`), so each is said once as its hook fires
+    pub pieces_told: Vec<String>,
+    pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
-pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`).
+pub const SCENE3_WORDS: [&str; 3] = ["onWildRef", "onWildRoom", "onSerpent"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
@@ -265,6 +287,11 @@ impl NetWorld {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
 
+    /// The sky's classic minutes at the last [`NetWorld::tick_sky`] (world.js skyMinutes).
+    pub fn sky_minutes(&self) -> f64 {
+        self.sky.minutes_at(self.wall)
+    }
+
     /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
     pub fn relay_now(&self, wall_ms: f64) -> f64 {
         self.sky.relay_now(wall_ms)
@@ -348,8 +375,24 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
+        if let Some(r) = self.acct.press(ask) {
+            return r; // pkg-panels-acct
+        }
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
+        }
+        if ask.screen == "broker" && ask.verb == "Open" {
+            self.open.want_door(Some("broker")); // pkg-panels-trade: world.js openBroker
+            return UiRoute::Window; // pkg-panels-trade
+        }
+        if let Some(r) = self.trade.route_spire(ask, self.wall) {
+            for l in std::mem::take(&mut self.trade.said) {
+                self.events.push(Event::Notice(l)); // pkg-panels-trade
+            }
+            return r; // pkg-panels-trade
+        }
+        if let Some(r) = self.trade.route_bounty(ask) {
+            return r; // pkg-panels-trade
         }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
@@ -369,6 +412,18 @@ impl NetWorld {
         self.account_read.as_ref()
     }
 
+    /// A trade panel's press that is a realm act (ui/lend_trade.rs): its account request, `Some(None)` when it cannot be
+    /// asked, None for another press. // pkg-panels-trade
+    pub fn trade_realm_act(&mut self, ask: &dfo_intent::UiAsk) -> Option<Option<ui::Ask>> {
+        ui::lend_trade::realm_act(ask, &mut self.books.social, self.trade.vendors.as_ref())
+        // pkg-panels-trade
+    }
+
+    /// A line the trade panels' hosts say (bountyHost.js deps.say), as a HUD notice. // pkg-panels-trade
+    pub fn trade_said(&mut self, line: String) {
+        self.events.push(Event::Notice(line)); // pkg-panels-trade
+    }
+
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
@@ -377,14 +432,36 @@ impl NetWorld {
         if self.signed_in {
             asks.extend(self.seats.take_asks(self.wall, self.prof.character.as_deref()));
         }
-        asks.extend(self.trade.take_asks()); // pkg-panels-trade
-        asks.append(&mut self.acct.take_asks()); // pkg-panels-acct
+        // pkg-panels-trade, then pkg-panels-acct
+        asks.extend(self.trade.take_asks());
+        asks.append(&mut self.acct.take_asks());
+        // pkg-winrows-netrows3: the Roll's poll (npcRollTracker.js tick), at most one out
+        let character = self.books.social.character.clone();
+        if let Some(a) = self.roll.tick(
+            self.wall,
+            character.as_deref(),
+            self.roll_lease.as_deref(),
+            self.roll_values.as_ref(),
+            self.roll_members.as_deref(),
+        ) {
+            asks.push(a);
+        }
+        asks.extend(self.open.decor_again(&self.acct, self.wall)); // pkg-panels-open
         asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        // pkg-winrows-netrows3: the Roll's answer adopted, its values written back
+        if matches!(ask.route, "rollRead" | "rollClaim") {
+            let (w, ev) = self.roll.heard(answer, self.roll_lease.as_deref(), self.roll_values.as_ref(), self.wall);
+            if let Some(w) = w {
+                self.roll_values.get_or_insert_with(Default::default).extend(w);
+            }
+            self.roll_events.extend(ev);
+            return true;
+        }
         // pkg-winrows-netrows2: a window's press answered goes back to its window
         let pressed = self.answers.heard(&ask.path, answer);
         if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
@@ -707,6 +784,12 @@ impl NetWorld {
                 }
                 self.host_words.push((*on, args.clone()));
             }
+            // pkg-winrows-wsscene
+            self.scene_words.foes(on, args);
+        }
+        // pkg-winrows-wsscene: a region room's welcome reads its travellers whole (src/net/online.js welcome `tr`)
+        if let relay::Event::Welcomed { room, frame } = ev {
+            self.scene_words.welcomed(room, frame, "");
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -810,7 +893,18 @@ impl WorldSource for NetWorld {
                 Intent::Look { .. } => {}
                 Intent::Jump => self.jump = true,
                 Intent::Crouch => self.crouch = true,
-                act => self.acts.push(act.clone()),
+                act => {
+                    if let Intent::UseItem { item } = act {
+                        self.trade.used.push(*item); // pkg-panels-trade
+                    }
+                    // mountRig.js onMode: the mode is set on this client; the saddle panel reads it off the view
+                    if let Intent::Ui(a) = act {
+                        if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
+                            self.view.transport = a.args.first().cloned().unwrap_or_default();
+                        }
+                    }
+                    self.acts.push(act.clone())
+                }
             }
         }
     }
@@ -902,6 +996,20 @@ mod tests {
     }
 
     #[test]
+    fn the_transport_windows_mode_stands_in_the_view() {
+        let mut w = NetWorld::new();
+        assert_eq!(w.view().transport, "", "on foot");
+        let mode =
+            |m: &str| Intent::Ui(UiAsk { screen: "transport".into(), verb: "Mode".into(), args: vec![m.into()] });
+        w.tick(1.0 / 60.0, &[mode("Cart")]);
+        assert_eq!(w.view().transport, "Cart");
+        assert_eq!(w.take_acts(), vec![mode("Cart")], "the ask still goes its way");
+        let other = Intent::Ui(UiAsk { screen: "bank".into(), verb: "Mode".into(), args: vec!["Horse".into()] });
+        w.tick(1.0 / 60.0, &[other]);
+        assert_eq!(w.view().transport, "Cart", "another window's Mode is not the transport's");
+    }
+
+    #[test]
     fn the_sky_clock_is_the_relays() {
         let mut w = NetWorld::new();
         let wall = 1.9e12;
@@ -953,7 +1061,8 @@ mod tests {
         w.signed_in = true;
         w.tick_sky(10_000.0);
         w.heard_relay(&relay::Event::Feature { on: "onStaffMessage", args: vec![json!("m1")] });
-        let asks = w.take_account_asks();
+        // the seat hall's list is asked once signed in too; only the staff box's asks are this test's
+        let asks: Vec<_> = w.take_account_asks().into_iter().filter(|a| a.path.starts_with("/v1/safety/")).collect();
         assert!(matches!(asks.as_slice(), [a] if a.path == "/v1/safety/staff-messages"), "asked with no press");
         let answer = json!({"ok": true, "data": {"messages": [{"id": "m1", "from": "Asynian", "text": "Hi"}]}});
         assert!(w.heard_account(&asks[0], &answer));

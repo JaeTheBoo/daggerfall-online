@@ -75,7 +75,8 @@ fn the_staff_messages_ask_and_ok_as_the_js_does() {
         if asks.is_empty() {
             break;
         }
-        for a in asks {
+        // signed in, the seat hall's reads go out too; only the staff box's are this fixture's
+        for a in asks.into_iter().filter(|a| a.path.starts_with("/v1/safety/")) {
             sent.push(json!({"path": a.path, "method": a.method, "body": a.body}));
             let answer = &answers[sent.len() - 1];
             assert!(w.heard_account(&a, answer));

@@ -28,13 +28,13 @@ pub mod rite;
 pub mod rite_feed;
 pub mod saddle;
 pub mod serpent;
+pub mod skyline;
 pub mod snow_cover;
 pub mod snow_feed;
 pub mod sweeps;
 pub mod tamriel_roads;
 pub mod town_meets;
 pub mod trees;
-pub mod weather;
 pub mod wild_drop;
 pub mod wild_escrow;
 pub mod wild_seize;
@@ -68,6 +68,10 @@ pub struct Scenes3Hosts {
     pub passes: draw::Passes,
     pub sheet: draw::FlatSheet,
     pub rite: rite::RiteSceneHost,
+    pub broker: crate::hosts::broker_trade::BrokerHost, // pkg-panels-trade
+    /// The notice board's gate card (world.js noticeGateCard). // pkg-panels-open
+    pub gate_card: Option<(String, String)>,
+    cage: Option<(f64, f64, f64)>, // pkg-panels-trade
     pub serpent: serpent::SerpentHost,
     pub snow_cover: snow_cover::SnowCoverHost,
     pub caravan: caravan::CaravanHost,
@@ -96,6 +100,11 @@ pub struct Scenes3Hosts {
     pub roads: tamriel_roads::TamrielRoadsHost,
     pub landform_sites: landform_sites::LandformSites,
     pub sweeps: sweeps::SweepsHost,
+    pub skyline: skyline::SkylineHost,
+    /// The Imperial City's centre pixel (tamrielCapitals.js `capitalCentrePixel(0)`), off the places bake.
+    pub capital_centre: Option<[i32; 2]>,
+    /// The far ring's ground grid (farRing.js `_ringY`): None until the far ring's relief is built in the app.
+    pub far_ring: Option<skyline::RingGround>,
     pub saddle: saddle::SaddleHost,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
@@ -103,8 +112,12 @@ pub struct Scenes3Hosts {
     pub sky: Option<(f64, f64)>,
     /// The game's data, read for the snow lane's climates.
     pub arena2: Option<std::path::PathBuf>,
-    /// The snow lane's lattice, loaded on the lane's first frame (None: not yet asked; Some(None): no data).
+    /// The land's weather map, loaded on the first frame that reads it (None: not yet asked; Some(None): no data).
+    pub weather: Option<Option<snow_feed::LandWeather>>,
+    /// The snow lane's lattice over [`Scenes3Hosts::weather`], made on the lane's first frame (as `weather`).
     pub snow_feed: Option<Option<snow_feed::SnowFeed>>,
+    /// The Overworld's forecast line this frame (`owForecast.line`), empty off the weather map's lane.
+    pub forecast_line: String,
     /// The Bay lane's breach the rite stands at, loaded on the first online frame (as `snow_feed`).
     pub bay_gate: Option<Option<rite_feed::BayGate>>,
     /// The Starfall's nights over the gate's scan (the online rows' stars).
@@ -114,8 +127,6 @@ pub struct Scenes3Hosts {
     /// The towns the eye's pixel meets, read at `meets_at`.
     pub meets: Option<Vec<(i32, i32, town_meets::Outline)>>,
     meets_at: Option<(i32, i32)>,
-    /// The weather map over the land and the snow's lattice, made at the first ground.
-    pub weather: Option<weather::Weather>,
     /// The forecast line last said.
     forecast_said: String,
 }
@@ -132,12 +143,15 @@ impl Scenes3Hosts {
             dragon_keep: Default::default(),
             dragon_view: Default::default(),
             witches: Default::default(),
+            broker: Default::default(), // pkg-panels-trade
+            gate_card: None,            // pkg-panels-open
+            cage: None,                 // pkg-panels-trade
             monuments: Default::default(),
             aurum: Default::default(),
             town_map_id: None,
             towns: Default::default(),
             stood_towns: Vec::new(),
-            ports: ports::PortsHost,
+            ports: Default::default(),
             wild_drop: Default::default(),
             wild_escrow: Default::default(),
             wild_seize: Default::default(),
@@ -149,6 +163,9 @@ impl Scenes3Hosts {
             roads: Default::default(),
             landform_sites: Default::default(),
             sweeps: Default::default(),
+            skyline: Default::default(),
+            capital_centre: None,
+            far_ring: None,
             saddle: Default::default(),
             town_meets: {
                 let mut t = town_meets::TownMeetsHost::default();
@@ -158,6 +175,7 @@ impl Scenes3Hosts {
             trees: trees::TreesHost::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")),
             sky: None,
             snow_feed: None,
+            forecast_line: String::new(),
             bay_gate: None,
             stars: online_feed::StarNights::new(arena2.clone()),
             arena2,
@@ -169,19 +187,42 @@ impl Scenes3Hosts {
         }
     }
 
-    /// The overworld forecast (overworldForecastHost.js `line`, which the travel view's sky shows): read off the weather
-    /// map at the eye and said on the HUD when it changes.
-    // shortcut: no journey is handed in (Travel Options' way ahead), so the line is always the place's own.
+    /// The forecast line (overworldForecastHost.js `line`) said on the HUD when it changes, outdoors.
     fn forecast_frame(&mut self, f: &HostFrame, out: &mut HostOut) {
-        let (Some(w), Some(g)) = (self.weather.as_ref(), f.loaded.and_then(|l| l.ground.as_ref())) else { return };
-        let field = weather::field_of([f.eye[0], f.eye[2]], g.origin());
-        let minute = dfo_travel::clock::shared_classic_minutes(f.wall_ms);
-        let at = |x: f64, z: f64, m: f64| w.forecast_at(x, z, m);
-        let line = self.forecast.line(f.wall_ms, field, minute, false, &at, None, &|_, _, _| String::new());
-        if f.outside && !line.is_empty() && line != self.forecast_said {
-            out.says.push(line.clone());
-            self.forecast_said = line;
+        if f.outside && !self.forecast_line.is_empty() && self.forecast_line != self.forecast_said {
+            out.says.push(self.forecast_line.clone());
+            self.forecast_said.clone_from(&self.forecast_line);
         }
+    }
+
+    /// The land's weather map, loaded once (said once when the data will not load).
+    pub fn land_weather(&mut self) -> Option<snow_feed::LandWeather> {
+        if self.weather.is_none() {
+            let loaded = self.arena2.as_deref().map(snow_feed::LandWeather::load);
+            if let Some(Err(e)) = &loaded {
+                eprintln!("weather map: {e}");
+            }
+            self.weather = Some(loaded.and_then(Result::ok));
+        }
+        self.weather.flatten()
+    }
+
+    /// The forecast line off the land's weather map (`owForecast.line`): on the weather map's lane (weatherSim.js
+    /// weatherMapOn: Enhanced, its environments and weather events) outdoors, once the world's whole clock is known.
+    // shortcut: no Travel Options journey drives in the app, so the line is always here's (no way-ahead pass) and
+    // Sun Baby's held sky is not read; hand `line` a Journey and the hold when they come.
+    fn tick_forecast(&mut self, f: &HostFrame) {
+        let on = f.enhanced && f.outside && f.pref("enhancedEnvironments", true) && f.pref("weatherEvents", true);
+        let (Some((ms, _)), Some(w), true) = (self.sky, f.where_at(f.eye[0], f.eye[2]), on) else {
+            self.forecast_line.clear();
+            return;
+        };
+        let Some(lw) = self.land_weather() else { return };
+        let (x, z) = dfo_travel::weather_field::field_of_pixel_local(f64::from(w.px), f64::from(w.py), w.lx, w.lz);
+        let at = |x, z, m| Some(lw.forecast_at(x, z, m));
+        let word = |x, z, m| lw.word_at(x, z, m);
+        let minute = shared_classic_minutes(ms);
+        self.forecast_line = self.forecast.line(f.wall_ms, [x, z], minute, false, &at, None, &word);
     }
 
     /// The snow host's tick over the lattice: on the enhanced lane outdoors, once the world's whole clock is known
@@ -189,11 +230,7 @@ impl Scenes3Hosts {
     fn tick_snow(&mut self, f: &HostFrame) {
         let now = self.sky.map(|(ms, _)| shared_classic_minutes(ms)).filter(|_| f.enhanced && f.outside);
         if now.is_some() && self.snow_feed.is_none() {
-            let loaded = self.arena2.as_deref().map(snow_feed::SnowFeed::load);
-            if let Some(Err(e)) = &loaded {
-                eprintln!("snow cover: {e}");
-            }
-            self.snow_feed = Some(loaded.and_then(Result::ok));
+            self.snow_feed = Some(self.land_weather().map(snow_feed::SnowFeed::new));
         }
         match (now, self.snow_feed.as_mut().and_then(Option::as_mut)) {
             (Some(now), Some(feed)) => {
@@ -209,6 +246,7 @@ impl Scenes3Hosts {
     fn feed_rite(&mut self, out: &mut HostOut) {
         let Some((now, _)) = self.sky else {
             self.rite.feed.site = None;
+            self.gate_card = None; // pkg-panels-open
             return;
         };
         if self.bay_gate.is_none() {
@@ -225,6 +263,9 @@ impl Scenes3Hosts {
             .and_then(Option::as_mut)
             .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
         self.rite.feed.site = site;
+        self.gate_card = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.notice_card(now)); // pkg-panels-open
+        self.cage = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.cage_site(now));
+        // pkg-panels-trade
     }
 
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
@@ -233,6 +274,7 @@ impl Scenes3Hosts {
         let (w, room) = (args.first().unwrap_or(&Value::Null), args.get(1).and_then(Value::as_str));
         match (on, w.get("k").and_then(Value::as_str)) {
             ("onWildRef", Some("rc")) => self.wild_rc_in(w, room, me, now, out),
+            ("onSerpent", _) => self.serpent.heard(w, now, out),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
                 if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
@@ -300,17 +342,36 @@ impl Scenes3Hosts {
     /// The monument where its town stands (world.js `site(id)`).
     // shortcut: the Stewart slice (the Imperial City's) is not built in the app, so only LeFay's monument stands.
     /// The land workers' frame: the roads re-ordered about the player's pixel `at` and their worker pumped; a road
-    /// layer that landed sweeps the built pixels `held` it reaches (tamrielSweepsHost.js `arenaRoadsLanded`). Answers
-    /// the pixels to build again.
+    /// layer that landed sweeps the built pixels `held` it reaches (tamrielSweepsHost.js `arenaRoadsLanded`), and the
+    /// landform sites' table refreshed (landformSitesHost.js `refresh`). Answers the pixels to build again.
+    // shortcut: the ground keeps its in-flight pixel and owed list to itself; a pixel in flight as a site moves is not
+    // asked again once it publishes (the door passes over owed ones). Hand them in when the ground answers them.
     pub fn land_step(&mut self, at: Option<(i32, i32)>, held: impl Iterator<Item = (i32, i32)>) -> sweeps::Sweep {
         self.roads.frame(at);
+        let held: Vec<[i32; 2]> = held.map(|(x, y)| [x, y]).collect();
+        let sites = self.landform_sites.refresh(self.ports.sites.take(), &held, &[], |_| false);
+        let mut sweep = sweeps::Sweep { far: sites.again, ..sweeps::Sweep::default() };
         if self.roads.pump().is_empty() {
-            return sweeps::Sweep::default();
+            return sweep;
         }
         let built: Vec<_> =
-            held.map(|(px, py)| dfo_hosts::land::sweeps::BuiltPixel { px, py, ..Default::default() }).collect();
+            held.iter().map(|&[px, py]| dfo_hosts::land::sweeps::BuiltPixel { px, py, ..Default::default() }).collect();
         let layer = &self.roads.layer;
-        self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false)
+        sweep.far.extend(self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false).far);
+        sweep
+    }
+
+    /// tamrielSweepsHost.js `sweepCapitalPixels`' skyline and prebuild sweeps, outdoors on the stream's ground, and
+    /// the Arena port near the player (tamrielPortsHost.js `arenaPortNear`).
+    fn sweep_skyline(&mut self, f: &HostFrame) {
+        let g = f.loaded.and_then(|l| l.ground.as_ref()).filter(|_| f.outside);
+        let eye = f.eye.map(|v| v as f32);
+        let current = g.map(|g| g.pixel_at(eye)).map(|(x, y)| [x, y]);
+        self.ports.step(current.map(|[x, y]| (x, y)), self.arena2.as_deref());
+        self.capital_centre = self.ports.capital_centre(0);
+        let at = skyline::SkylineIn { current, centre: self.capital_centre, ring: self.far_ring.as_ref() };
+        let built = |x, y| g.is_some_and(|g| g.built((x, y)).is_some());
+        self.skyline.sweep(&at, g.map(|g| g.origin()), built, &mut self.passes.landmarks);
     }
 
     fn stand_towns(&mut self) {
@@ -330,9 +391,17 @@ impl Scenes3Hosts {
             self.rite.feed.site = self.stars.rite_site(f.wall_ms);
         }
         self.rite.frame(f, online, out);
+        let rite = &self.rite;
+        self.broker.frame(f, self.cage.filter(|_| online), &|d, x, y| rite.is_broken(d, x, y), out); // pkg-panels-trade
+        let origin = f.loaded.and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+        self.serpent.place(origin.filter(|_| f.outside), f.sea);
         self.serpent.frame(f, out);
+        self.passes.particles = self.serpent.particles();
+        self.sweep_skyline(f);
         self.tick_snow(f);
-        // outhosts: the forecast line off the weather map
+        self.tick_forecast(f);
+        self.saddle.step(f);
+        // outhosts: the forecast line said on the HUD when it changes
         self.forecast_frame(f, out);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);

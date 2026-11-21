@@ -5,14 +5,22 @@
 //! - bank purchase: the bank window's Buy Ship / Buy House (ui/bankWindow.js, scenes/worldModes.js BankPurchaseWindow)
 //! - icon picker: the spellbook's icon press (ui/spell/spellbookWindow.js _openIconPicker)
 //! - PvP menu: the hot bar's PvP door (ui/pvpSpellMenu.js openMenu, ui/enhanced/enhancedHotbar.js openHotbarSecondSet)
+//! - spell maker, item maker: the guild hall's service row (guildServiceFlow.js SERVICE_DESTINATION MakeSpells,
+//!   MakeMagicItems; worldModes.js guildServiceSpellMaker, guildServiceItemMaker)
+//! - reforge, lift: the hall's Reforge and Lift Curse rows (scenes/shopRows.js, ui/reforgeWindow.js)
+//! - growth, holdings (stable, revenants, collections), family, questlines: the Enhanced pause tabs
+//!   (enhancedMenu.js PAUSE_TABS, holdingsSections, qlJournal.js on the Quests tab)
+//! - firmament: the Growth page's Firmament press (growthTab.js openFirmament)
+//! - PvP menu: the spellbook's second-set press too (enhancedSpellbook.js openHotbarSecondSet)
 //! - wait: the quest's `raise time by` online (scenes/foragingWait.js add, waitRealSeconds, waitLine)
 
 use std::path::PathBuf;
 
 use dfo_arena::pvp::kit::KitSlot;
 use dfo_arena::pvp::set::{make_kit, pvp_store_of, unmake_kit};
-use dfo_intent::{Intent, ShopAsk, UiAsk};
+use dfo_intent::{Intent, Player, ShopAsk, ShopKind, UiAsk};
 use dfo_ui_desk::pvpmenu::PvpMenuView;
+use dfo_ui_enhanced::menu::enhanced_menu::PauseTab;
 use serde_json::{json, Value};
 
 use super::{ask_named, Feed, PanelId};
@@ -103,20 +111,38 @@ pub struct Doors {
     pub pvp: PvpPrefs,
     /// The window up last frame: a Notice or Seat newly up asks its reads.
     pub shown: Option<PanelId>,
+    /// decorTool.js frame's decorHere: the room stood in is the player's own house (set by the host each frame).
+    pub decor_here: bool,
+    /// noticeWindow.js: a questline card's Take (the client begins the line; questlineOffers.js take).
+    pub take_line: Option<String>,
+    /// The town rumours (rumour_open.rs), loaded at the first board read (None: not yet asked; Some(None): no data).
+    pub rumours: Option<Option<crate::panels::rumour_open::TownRumours>>,
 }
 
 impl Doors {
     pub fn new() -> Doors {
         let path = crate::store::config_dir().map(|d| d.join("pvpbar.json"));
-        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None }
+        Doors {
+            icon_for: None,
+            pvp: PvpPrefs::load(path),
+            shown: None,
+            decor_here: false,
+            take_line: None,
+            rumours: None,
+        }
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.
-    pub fn step(&mut self, intents: &[Intent], feed: &mut Feed) -> (Vec<PanelId>, Vec<Intent>) {
+    pub fn step(&mut self, intents: &[Intent], feed: &mut Feed, player: &Player) -> (Vec<PanelId>, Vec<Intent>) {
         let (mut open, mut send) = (Vec::new(), Vec::new());
         feed.pvp_kit = Some(self.pvp.view());
         for i in intents {
             match i {
+                // guildServiceFlow.js SERVICE_DESTINATION: the hall's service opens its maker
+                Intent::Shop(ShopAsk::Service) => open.extend(hall_maker(player)),
+                // shopRows.js: the hall's Reforge row, the temple's Lift Curse row
+                Intent::Shop(ShopAsk::Reforge) => open.push(PanelId::Reforge),
+                Intent::Shop(ShopAsk::Lift) => open.push(PanelId::Lift),
                 // wardrobeCounter.js: the shop popup's Wardrobe row opens the wardrobe overlay
                 Intent::Shop(ShopAsk::Wardrobe) => open.push(PanelId::Wardrobe),
                 Intent::Ui(a) => match (a.screen.as_str(), a.verb.as_str()) {
@@ -136,11 +162,46 @@ impl Doors {
                     }
                     // the picker's pick names the spell it was opened for
                     ("iconpicker", "Pick") => {
-                        if let (Some(spell), Some(icon)) = (self.icon_for.take(), a.args.first()) {
-                            send.push(ask_named("spellbook", "SetIcon", vec![spell, icon.clone()]));
+                        match (self.icon_for.take(), a.args.first()) {
+                            (Some(spell), Some(icon)) => {
+                                send.push(ask_named("spellbook", "SetIcon", vec![spell, icon.clone()]))
+                            }
+                            // spellMakerWindow.js SelectIcon: no spell named, the pick is the maker's
+                            (None, Some(icon)) => {
+                                if let Ok(i) = icon.parse() {
+                                    let n = feed.maker_icon.map_or(0, |(n, _)| n.wrapping_add(1));
+                                    feed.maker_icon = Some((n, i));
+                                }
+                            }
+                            _ => {}
                         }
                     }
-                    ("hotbar", "PvpSet") => open.push(PanelId::PvpMenu),
+                    // decorTool.js createDecorButton onPress / onDecorateKey -> beginBrowse: only where decorHere
+                    ("decor", "Open") if self.decor_here => open.push(PanelId::Decor),
+                    ("notice", "TakeLine") => {
+                        self.take_line = a.args.first().map(|k| k.strip_prefix("ql:").unwrap_or(k).to_string())
+                    }
+                    // witchesHost.js shop: a Wyrd Sister pressed opens her window (wyrdDoor.js)
+                    ("wyrd", "Open") => {
+                        if feed.wyrd.is_none() {
+                            feed.wyrd = Some(Box::new(NetWyrd));
+                        }
+                        open.push(PanelId::Wyrd);
+                    }
+                    ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
+                    ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
+                    // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
+                    // CLIENT-DECIDES: Holdings opens its first section the feed has (stable, revenants, collections)
+                    ("pause", "PauseTab") => match a.args.first().map(String::as_str) {
+                        Some("growth") => open.push(PanelId::Growth),
+                        Some("family") => open.push(PanelId::Family),
+                        // shortcut: the Quests tab's questline cards stand as their own window over the journal
+                        Some("quests") => open.push(PanelId::Questlines),
+                        Some("holdings") => {
+                            open.extend([PanelId::Stable, PanelId::Revenants, PanelId::Collections]);
+                        }
+                        _ => {}
+                    },
                     ("pvpmenu", _) => self.pvp.answer(a),
                     // foragingWait.js add: the quest's raised time online, a wait of real seconds
                     ("quest", "RaiseTime") => {
@@ -160,6 +221,43 @@ impl Doors {
     }
 }
 
+/// The windows a door here opens over another window (the pause menu, the Growth page): the rest open only while
+/// nothing is up. Of several in one step, the first that opens stands.
+pub fn opens_over(id: PanelId) -> bool {
+    matches!(
+        id,
+        PanelId::Growth
+            | PanelId::Family
+            | PanelId::Questlines
+            | PanelId::Stable
+            | PanelId::Revenants
+            | PanelId::Collections
+            | PanelId::Firmament
+            | PanelId::PvpMenu
+            | PanelId::IconPicker
+    )
+}
+
+/// enhancedMenu.js pause tab press: the tab is shown, and its window asked for (open_doors' `pause PauseTab`).
+pub fn pause_tab(shown: &mut PauseTab, t: PauseTab) -> Intent {
+    *shown = t;
+    ask_named("pause", "PauseTab", vec![t.id().into()])
+}
+
+/// guildServiceFlow.js SERVICE_DESTINATION: MakeSpells -> guildServiceSpellMaker, MakeMagicItems ->
+/// guildServiceItemMaker, by the hall's service label.
+fn hall_maker(p: &Player) -> Option<PanelId> {
+    use dfo_society::guild_service_flow::service_label;
+    let Some(ShopKind::Hall { service, .. }) = p.shop.as_ref().map(|s| &s.kind) else { return None };
+    struct English;
+    impl dfo_society::guild_words::Words for English {}
+    let w = English;
+    [("MakeSpells", PanelId::SpellMaker), ("MakeMagicItems", PanelId::ItemMaker)]
+        .into_iter()
+        .find(|(k, _)| *service == service_label(k, &w))
+        .map(|(_, id)| id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,13 +270,23 @@ mod tests {
     fn the_presses_open_their_windows() {
         let mut d = Doors::default();
         let mut f = Feed::default();
-        let (o, _) = d.step(&[Intent::Shop(ShopAsk::Wardrobe), ui("bankledger", "Button", &["BuyShip"])], &mut f);
+        let (o, _) = d.step(
+            &[Intent::Shop(ShopAsk::Wardrobe), ui("bankledger", "Button", &["BuyShip"])],
+            &mut f,
+            &Player::default(),
+        );
         assert_eq!(o, [PanelId::Wardrobe, PanelId::Bank]);
-        let (o, _) = d.step(&[ui("spellbook", "Icon", &["3"])], &mut f);
+        let (o, _) = d.step(&[ui("spellbook", "Icon", &["3"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::IconPicker]);
-        let (_, s) = d.step(&[ui("iconpicker", "Pick", &["12"])], &mut f);
+        let (_, s) = d.step(&[ui("iconpicker", "Pick", &["12"])], &mut f, &Player::default());
         assert_eq!(s, [ui("spellbook", "SetIcon", &["3", "12"])]);
-        let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f);
+        let (o, _) = d.step(
+            &[ui("pause", "PauseTab", &["holdings"]), ui("growth", "OpenFirmament", &[])],
+            &mut f,
+            &Player::default(),
+        );
+        assert_eq!(o, [PanelId::Stable, PanelId::Revenants, PanelId::Collections, PanelId::Firmament]);
+        let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wait]);
         assert_eq!(f.wait, Some(("Time passes...".to_string(), 24.0)));
     }
@@ -188,10 +296,108 @@ mod tests {
         let mut d = Doors::default();
         let mut f = Feed::default();
         let slot = format!("{:?}", KitSlot { id: "heal".into(), pick: None, icon: 3 });
-        d.step(&[ui("pvpmenu", "Make", &[&slot])], &mut f);
+        d.step(&[ui("pvpmenu", "Make", &[&slot])], &mut f, &Player::default());
         assert_eq!(d.pvp.made.len(), 1);
         assert_eq!(d.pvp.raw["v"], 2);
-        d.step(&[ui("pvpmenu", "Remove", &["0"])], &mut f);
+        d.step(&[ui("pvpmenu", "Remove", &["0"])], &mut f, &Player::default());
         assert!(d.pvp.made.is_empty());
+    }
+}
+
+/// worldModes.js houseOwnedAt (`isHouseOwned(playerEntity.houses, b.regionIndex, key, homeTownOf(b))`): the save's
+/// deeds hold building `key` of town `map_id` in `region` (REGION_NAMES' index).
+// shortcut: every deed stands (layoutPins recordStands is not asked), and the online home's own row (interiorHome.own,
+// onlineHomes.js) is not read; upgrade when the homes' town answer reaches the world.
+pub fn house_owned_at(entity: &Value, region: i64, map_id: u32, key: i64) -> bool {
+    use dfo_economy::bank::{blank_house, is_house_owned, House};
+    fn house(i: usize, v: &Value) -> House {
+        if !v.is_object() {
+            return blank_house(i);
+        }
+        let f = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+        House {
+            region_index: f("regionIndex"),
+            location: v.get("location").and_then(Value::as_str).unwrap_or("").to_string(),
+            map_id: f("mapId"),
+            building_key: f("buildingKey"),
+            layout: v.get("layout").and_then(Value::as_str).map(String::from),
+            crossed: v.get("crossed") == Some(&Value::Bool(true)),
+            more: v.get("more").and_then(Value::as_array).map_or(vec![], |m| m.iter().map(|d| house(i, d)).collect()),
+        }
+    }
+    let houses: Vec<House> = entity
+        .get("houses")
+        .and_then(Value::as_array)
+        .map_or(vec![], |a| a.iter().enumerate().map(|(i, h)| house(i, h)).collect());
+    is_house_owned(&houses, region, key as f64, Some(f64::from(map_id)), &|_| true)
+}
+
+/// The decorator's rows online while the owner stands in their house: the room's tabs, nothing listed yet.
+// shortcut: decorTool.js's catalogue, room list and pack rows are not read (decorRoom.js askDecorList, the
+// catalogue scan); upgrade when the room's list reaches the world.
+pub struct NetDecor;
+
+impl dfo_ui_systems::decor::DecorState for NetDecor {
+    fn tabs(&self) -> dfo_ui_systems::decor::DecorTabs {
+        dfo_ui_systems::decor::DecorTabs::default()
+    }
+    fn rows(&self, _: dfo_ui_systems::decor::DecorMode) -> Vec<dfo_ui_systems::decor::DecorRow> {
+        Vec::new()
+    }
+    fn side(&self, _: dfo_ui_systems::decor::DecorMode, _: usize) -> Option<dfo_ui_systems::decor::DecorSide> {
+        None
+    }
+}
+
+#[cfg(test)]
+mod decor_tests {
+    use super::*;
+
+    #[test]
+    fn a_deed_to_the_building_is_my_house() {
+        let e = json!({"houses": [{"regionIndex": 0, "mapId": 7, "buildingKey": 42}]});
+        assert!(house_owned_at(&e, 0, 7, 42));
+        assert!(!house_owned_at(&e, 0, 7, 43));
+        assert!(!house_owned_at(&json!({}), 0, 7, 42));
+    }
+}
+
+/// The Wyrd Sister's window online (witchesHost.js shop -> wyrdDoor.js): the wares by the festival's law, its last day
+/// by the wall clock.
+// shortcut: festivalClient.js festivalState (the cakes, the wares held, given and taken), the worn badges and the
+// day's finds are not read; upgrade when the account's festival read reaches the world.
+pub struct NetWyrd;
+
+impl dfo_ui_desk::wyrd::WyrdState for NetWyrd {
+    fn held(&self) -> dfo_ui_desk::wyrd::Held {
+        dfo_ui_desk::wyrd::Held::default()
+    }
+    fn worn(&self) -> dfo_ui_desk::wyrd::Worn {
+        dfo_ui_desk::wyrd::Worn::default()
+    }
+    fn shut(&self) -> Option<String> {
+        None
+    }
+    fn last_day(&self) -> String {
+        let now =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        dfo_trades::festival::words::last_day_text(dfo_trades::festival::festival_at(now))
+    }
+    fn night(&self) -> bool {
+        false
+    }
+    fn today(&self) -> Option<dfo_ui_desk::wyrd::Today> {
+        None
+    }
+    fn name(&self, kind: &str, key: &str) -> String {
+        let named = match kind {
+            "title" => dfo_ui_social::badge::TITLES.iter().find(|t| t.key == key).map(|t| t.text),
+            "aura" => dfo_ui_social::badge::aura(key).map(|a| a.0),
+            _ => dfo_ui_social::profile_icons::icon_text(key),
+        };
+        named.unwrap_or(key).into()
+    }
+    fn card_lines(&self, _: &str) -> Vec<String> {
+        Vec::new()
     }
 }

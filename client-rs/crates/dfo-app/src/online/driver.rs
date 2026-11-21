@@ -61,6 +61,8 @@ impl Sockets for WireSockets {
 
 /// The home's socket among the relay's: past any the relay session numbers.
 const HOME_SOCK: SockId = SockId::MAX - 1;
+/// `REALM_IDLE_CHECKPOINT_MS` (realmSaves.js).
+const REALM_IDLE_CHECKPOINT_MS: f64 = 10.0 * 60.0 * 1000.0;
 
 /// Where the driver reaches and what it keeps.
 pub struct Config {
@@ -73,10 +75,18 @@ pub struct Config {
     pub transport: Arc<dyn Transport>,
     pub relay_socks: Box<dyn Sockets>,
     pub gs_socks: Box<dyn Sockets>,
+    /// pkg-staff feed: the hub link's sockets (the game's own link on the hub room).
+    pub hub_socks: Box<dyn Sockets>,
 }
 
 /// What came back from the runtime.
 enum Done {
+    /// pkg-staff feed: the hub link's token.
+    HubMinted {
+        sock: SockId,
+        tok: Option<String>,
+        why: Option<String>,
+    },
     SignedIn(Value),
     /// A home's token answered (homeToken): the character's id and the answer.
     HomeToken(String, Value),
@@ -161,6 +171,10 @@ pub struct Driver {
     pub gs: Option<GsSession>,
     relay_socks: Box<dyn Sockets>,
     gs_socks: Box<dyn Sockets>,
+    hub_socks: Box<dyn Sockets>,
+    /// pkg-staff feed: the game's own hub link (src/scenes/world.js chatStart's SOCIAL_ROOM link): the player's id and
+    /// secret, no presence, the second wire. Its staff words reach [`StaffWords`].
+    pub hub: Option<RelaySession>,
     hello: HelloParts,
     /// The picked character's row and its save's place, once read.
     pub picked: Option<RealmCharacter>,
@@ -182,9 +196,25 @@ pub struct Driver {
     pub home_on: bool,
     /// The home's session once its socket is asked for, and the token its hello carries.
     home: Option<dfo_net::realm_session::HomeSession>,
+    /// pkg-worldhosts: the stock rolls the home answered, by their `q`, for the loot window.
+    pub rolled: Vec<(i64, dfo_net::realm_session::RollAnswer)>,
+    /// pkg-worldhosts: the character is female (the roll's `g`).
+    female: bool,
+    /// pkg-worldhosts: the interior's homes asks (onlineHomes.js), and their answers for it to read.
+    pub home_asks: Vec<dfo_net::ui::Ask>,
+    pub home_heard: Vec<(dfo_net::ui::Ask, Value)>,
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
+    /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
+    acts_asked: Vec<(i64, &'static str)>,
+    trade_lend: dfo_net::ui::lend_trade::TradeLend, // pkg-panels-trade
+    /// When the last checkpoint went (the page clock, ms).
+    ckd_at: f64,
+    /// The page clock at the last pump (ms): the home's clocks run on it.
+    clock: f64,
+    trade_held: Option<super::trade_hold::Held>, // pkg-panels-trade
+    forge_asks: (Option<dfo_net::ui::inbound_acct::ForgeAsk>, Vec<(i64, dfo_net::ui::inbound_acct::ForgeAsk)>), // pkg-panels-acct
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -355,6 +385,8 @@ impl Driver {
             gs: None,
             relay_socks: cfg.relay_socks,
             gs_socks: cfg.gs_socks,
+            hub_socks: cfg.hub_socks,
+            hub: None,
             hello: HelloParts::default(),
             picked: None,
             place: None,
@@ -365,8 +397,18 @@ impl Driver {
             spread: [0; 8],
             home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
             home: None,
+            rolled: Vec::new(),
+            home_asks: Vec::new(),
+            home_heard: Vec::new(),
+            female: false,
             home_tok: None,
             level_asked: None,
+            acts_asked: Vec::new(),
+            trade_lend: Default::default(), // pkg-panels-trade
+            ckd_at: 0.0,
+            clock: 0.0,
+            trade_held: None,               // pkg-panels-trade
+            forge_asks: Default::default(), // pkg-panels-acct
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -412,6 +454,13 @@ impl Driver {
         (v["ok"] != json!(true)).then(|| account_refusal_text(v["error"].as_str().unwrap_or("server")).to_string())
     }
 
+    // pkg-winrows-reach2
+    /// A realm boot's refusal (`realmRefusalText`), the realm home host's line.
+    fn realm_refusal(v: &Value) -> String {
+        let e = v["error"].as_str().unwrap_or("server");
+        crate::hosts::windows::realm_home::RealmHome::refused(e).says.concat()
+    }
+
     /// The service no longer honours the kept session: forget it, back to the form.
     fn refused(&self, v: &Value, why: String) {
         if v["error"] == json!("auth") {
@@ -423,6 +472,7 @@ impl Driver {
     /// Once a frame, before the motor: the front's asks sent, the runtime's answers and the sockets' words handed to
     /// the sessions and the net world, and the sessions' effects carried out. `now` is the page clock, ms.
     pub fn pump(&mut self, world: &mut NetWorld, now: f64) {
+        self.clock = now;
         let _g = self.rt.enter();
         let asks = self.front.lock().take_asks();
         for a in asks {
@@ -462,7 +512,7 @@ impl Driver {
                 let _ = tx.send(Done::Prof(a.id, v));
             });
         }
-        for ask in world.take_account_asks() {
+        for ask in world.take_account_asks().into_iter().chain(std::mem::take(&mut self.home_asks)) {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
             self.rt.spawn(async move {
                 let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
@@ -508,23 +558,41 @@ impl Driver {
                     Err(_) => self.front.lock().refused(account_refusal_text("server")),
                 },
             },
+            // mintHomeTokenInLine: told `queue`, the boot waits in the sign-in line and asks again
+            Done::HomeToken(id, v) if v["error"] == "queue" => {
+                world.sign_in_line = Some(v["position"].as_i64().or_else(|| v["data"]["position"].as_i64()));
+                let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                let body = dfo_net::realm_session::home_token_body(&id);
+                // shortcut: a fixed 3 s wait, not lineHoldMs's told hold with jitter; upgrade when a line is seen live
+                self.rt.spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
+                    let _ = tx.send(Done::HomeToken(id, v));
+                });
+            }
             Done::HomeToken(id, v) => {
+                world.sign_in_line = None;
                 // homeToken: a token that names the character, in play or at rest
                 match (Self::refusal(&v), v["data"]["token"].as_str()) {
                     (None, Some(tok)) => {
                         let mark = dfo_net::realm_session::new_mark(|| (rand01() * 256.0) as u8);
                         self.home = Some(dfo_net::realm_session::HomeSession::new(mark));
                         self.home_tok = Some(tok.to_string());
+                        self.trade_lend.id = id.clone(); // pkg-panels-trade
                         let url = dfo_net::realm_session::home_url(&self.relay_url, &id);
                         self.relay_socks.open(HOME_SOCK, url);
                     }
                     (why, _) => self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string())),
                 }
             }
-            Done::Joined(v) => match Self::refusal(&v) {
+            // pkg-winrows-reach2: the realm's boot refused in the realm door's words (src/scenes/world.js
+            // `realmRefusalText(realmBoot.error)`, hosts/windows/realm_home.rs `refused`)
+            Done::Joined(v) => match Self::refusal(&v).map(|_| Self::realm_refusal(&v)) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
                     world.realm_joined(&v["data"]);
+                    // pkg-panels-acct
+                    world.acct.joined(&v["data"]);
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
@@ -534,10 +602,15 @@ impl Driver {
                 let maps = maps.as_ref().and_then(|[m, c, p]| dfo_assets::maps::MapsFile::new(m, c, p).ok());
                 // shortcut: a gzip-packed save (the join's `gzip`) does not read as JSON here; upgrade with a gunzip
                 // when the service packs saves for this client.
-                match (Self::refusal(&v), SavePlace::of(&v["data"], maps.as_ref())) {
+                match (Self::refusal(&v).map(|_| Self::realm_refusal(&v)), SavePlace::of(&v["data"], maps.as_ref())) {
                     (Some(why), _) => self.back_to_pick(&why),
                     (None, None) => self.back_to_pick(account_refusal_text("no-data")),
                     (None, Some(place)) => self.enter(place, &v["data"], world, now),
+                }
+            }
+            Done::HubMinted { sock, tok, why } => {
+                if let Some(h) = self.hub.as_mut() {
+                    h.on_minted(sock, tok, why, now);
                 }
             }
             Done::Minted { gs: false, sock, tok, why, .. } => {
@@ -568,12 +641,24 @@ impl Driver {
             }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
+                if ask.route.starts_with("accountHomes.") {
+                    self.home_heard.push((ask.clone(), v.clone()));
+                }
                 world.heard_account(&ask, &v);
+                for step in self.trade_lend.answered(&ask, &v, now) {
+                    self.trade_step(step, world); // pkg-panels-trade
+                }
+                self.trade_market(world); // pkg-panels-trade
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
             }
         }
+    }
+
+    /// pkg-worldhosts: the picked character's id (`character()`), which the homes asks name.
+    pub fn character_id(&self) -> Option<String> {
+        self.character.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
     fn back_to_pick(&self, why: &str) {
@@ -588,6 +673,14 @@ impl Driver {
         let summary = row.as_ref().map_or(Value::Null, |r| r.summary.clone());
         world.set_world_place(place.px, place.py, place.inside.map(|i| i.0), None);
         self.said.extend(place.woke.map(str::to_string));
+        // npcRollTracker.js: the lease and the character's standing the tracker polls with
+        world.roll_lease = self.home.as_ref().map(|h| format!("home.{}", h.mark));
+        // pkg-winrows-realmrows: the save's columns read as the tracker holds them (npcRollTracker.js rollValuesOf,
+        // npcChapterLaw.js rollMembersOf). shortcut: the mortal book is the active one; upgrade once the save says vampire
+        world.roll_values = save.get("factionRep").and_then(dfo_net::roll_tracker::roll_values_of_save);
+        world.roll_members =
+            save.get("guildMemberships").and_then(|m| dfo_net::roll_tracker::roll_members_of_save(m, false));
+        world.sign_in_line = None;
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
@@ -608,6 +701,7 @@ impl Driver {
             wire2: false,
             mints: true,
         };
+        let hub_config = RelayConfig { presence: false, wire2: true, ..config.clone() };
         let mut relay = RelaySession::new(
             config,
             Box::new(rand01),
@@ -616,6 +710,16 @@ impl Driver {
             Some(Box::new(self.minter.clone())),
         );
         relay.join(&room, None, now);
+        // pkg-staff feed: the hub link beside it, as world.js chatStart makes the SOCIAL_ROOM tab's link
+        let mut hub = RelaySession::new(
+            hub_config,
+            Box::new(rand01),
+            Arc::new(Mutex::new(ReconnectWave::new())),
+            Box::new(wall_ms),
+            Some(Box::new(self.minter.clone())),
+        );
+        hub.join(dfo_wire::relay::limits::SOCIAL_ROOM, None, now);
+        self.hub = Some(hub);
         self.served.push(("setStoodRoom", json!(room)));
         self.relay = Some(relay);
         self.room = Some(room);
@@ -643,6 +747,8 @@ impl Driver {
             fatigue: me.fatigue.num(),
             max_fatigue: dfo_sheet::stats::max_fatigue(&me),
         });
+        // pkg-worldhosts: the roll's gender
+        self.female = summary["gender"] == json!("female");
         let mut player = super::sheet::player_of(
             save,
             &me,
@@ -690,6 +796,20 @@ impl Driver {
         });
     }
 
+    /// pkg-staff feed: the hub link's token, minted as any room's (the JS links share the page's one minter).
+    fn mint_hub(&self, sock: SockId, room: String) {
+        let (minter, tx) = (self.minter.clone(), self.tx.clone());
+        self.rt.spawn(async move {
+            let wait = Duration::from_millis(TOKEN_WAIT_MS as u64);
+            let (tok, why) = match tokio::time::timeout(wait, minter.mint(Some(&room))).await {
+                Ok(Some(t)) => (Some(t), None),
+                Ok(None) => (None, minter.last_why()),
+                Err(_) => (None, Some("late".into())),
+            };
+            let _ = tx.send(Done::HubMinted { sock, tok, why });
+        });
+    }
+
     /// pkg-staff feed: the follow's links each frame (src/net/staffHook.js createStaffHook `tick`): made for `target`
     /// (None, or no relay: closed), the eye moved where `frame` says. The hub's `fol` words join [`StaffWords`].
     /// Answers the follow tokens to ask for, `(sub, room)` each.
@@ -724,6 +844,33 @@ impl Driver {
         l.take_asks()
     }
 
+    /// pkg-staff feed: the hub link's frame: its sockets read, its asks sent, its tokens minted as the room's, and its
+    /// staff words kept (the JS hub link's onFrozen, nudge, onFollow and onStaffTeleport).
+    fn pump_hub(&mut self, now: f64) {
+        let Some(h) = self.hub.as_mut() else { return };
+        while let Some(ev) = self.hub_socks.poll() {
+            dfo_net::wire_io::feed_relay(h, ev, now);
+        }
+        h.tick(now);
+        let mut mints = Vec::new();
+        for e in h.take_effects() {
+            match e {
+                Effect::Open { sock, url } => self.hub_socks.open(sock, url),
+                Effect::Send { sock, text } => self.hub_socks.send(sock, text),
+                Effect::Close { sock, code, reason } => self.hub_socks.close(sock, code, reason),
+                Effect::Mint { sock, room } => mints.push((sock, room)),
+                Effect::Opened { room, tok } => self.minter.opened(&room, &tok),
+                Effect::Unopened { room, tok } => self.minter.unopened(&room, &tok),
+            }
+        }
+        for e in h.take_events() {
+            self.staff.heard(&e);
+        }
+        for (sock, room) in mints {
+            self.mint_hub(sock, room);
+        }
+    }
+
     /// pkg-staff feed: the staff hosts' place (staffTeleport.js `validStaffDestination`'s shape: `{ kind, pixel }`)
     /// entered the way a staff /tp enters it (staffFollowHost.js `prepare`, the spectator enter): the world's place
     /// set and the relay moved to its room. True when it stands.
@@ -753,6 +900,7 @@ impl Driver {
     }
 
     fn pump_relay(&mut self, world: &mut NetWorld, now: f64) {
+        self.pump_hub(now);
         while let Some(ev) = self.relay_socks.poll() {
             let home = matches!(ev, SockEvent::Open(s) | SockEvent::Text(s, _) | SockEvent::Error(s) | SockEvent::Closed(s, ..) if s == HOME_SOCK);
             if home {
@@ -868,11 +1016,29 @@ impl Driver {
                             self.staff.entered.push((ask.verb.clone(), ok));
                         }
                         "stp" => {
-                            for r in self.relay.iter_mut() {
-                                r.send_staff_teleport(&arg, now);
+                            if let Some(h) = self.hub.as_mut() {
+                                h.send_staff_teleport(&arg, now);
                             }
                         }
                         _ => {}
+                    }
+                    continue;
+                }
+                Intent::Ui(ask) if self.screen_act(ask) => continue,
+                Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
+                // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
+                Intent::Ui(ask) if ask.screen == "stock" && ask.verb == "open" => {
+                    let a = dfo_net::ui::args::Args::new(&ask.args);
+                    let source = dfo_net::ui::world::stock_source(&a);
+                    match (source, self.home.as_mut()) {
+                        (Some(s), Some(h)) => {
+                            match h.roll(vec![s], Some(if self.female { "female" } else { "male" })) {
+                                Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame),
+                                None => self.said.push(dfo_net::ui::world::STOCK_OFFLINE.into()),
+                            }
+                        }
+                        (Some(_), None) => self.said.push(dfo_net::ui::world::STOCK_OFFLINE.into()),
+                        (None, _) => {}
                     }
                     continue;
                 }
@@ -904,6 +1070,7 @@ impl Driver {
         }
         if let Some(mut p) = world.player().cloned() {
             p.notes = super::sheet::notes_of(save);
+            p.finished = super::sheet::finished_of(save);
             p.spells = self.book.iter().map(book_spell).collect();
             world.set_player(Some(p));
         }
@@ -911,6 +1078,12 @@ impl Driver {
 
     /// The home's socket's words (realmHome.js helloHome, createHomeSession onFrame).
     fn home_heard(&mut self, ev: SockEvent, world: &mut NetWorld, now: f64) {
+        if let SockEvent::Text(_, text) = &ev {
+            if let Some(step) = self.trade_lend.heard(text, now) {
+                self.trade_step(step, world); // pkg-panels-trade
+                return;
+            }
+        }
         let Some(h) = self.home.as_mut() else { return };
         let events = match ev {
             SockEvent::Open(_) => {
@@ -919,7 +1092,7 @@ impl Driver {
                 return;
             }
             SockEvent::Text(_, text) => {
-                let (events, out) = h.heard(&text);
+                let (events, out) = h.heard(&text, now);
                 for f in out {
                     self.relay_socks.send(HOME_SOCK, f);
                 }
@@ -932,7 +1105,53 @@ impl Driver {
         self.home_events(events, world, now);
     }
 
+    /// A checkpoint of the save as the page holds it, through the character's home (createHomeSession checkpoint):
+    /// what a portal, a wagon or the world's save changed in [`Driver::entity_mut`] goes to the home and on to the
+    /// vault. Nothing goes with no home holding the character.
+    pub fn checkpoint(&mut self, now: f64) {
+        let (Some(h), Some(save)) = (self.home.as_mut(), self.entity.as_ref()) else { return };
+        let frames = h.checkpoint(save, now);
+        self.ckd_at = now;
+        for f in frames {
+            self.relay_socks.send(HOME_SOCK, f);
+        }
+    }
+
+    /// The page leaves its home: the socket closed, and the home commits what it holds once its linger runs out.
+    // shortcut: no `bye` with the leave's last checkpoint (createHomeSession leave); upgrade with the session's leave.
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn leave_home(&mut self) {
+        if self.home.take().is_some() {
+            self.relay_socks.close(HOME_SOCK, 1000, "bye".into());
+        }
+    }
+
+    /// The page clock at the last pump (ms).
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn clock(&self) -> f64 {
+        self.clock
+    }
+
+    /// The last checkpoint the character's home kept (0 for none).
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn home_landed(&self) -> i64 {
+        self.home.as_ref().map_or(0, |h| h.landed_n)
+    }
+
+    /// The save's entity the session plays, to change before a [`Driver::checkpoint`].
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn entity_mut(&mut self) -> Option<&mut Value> {
+        self.entity.as_mut()
+    }
+
     fn home_tick(&mut self, world: &mut NetWorld, now: f64) {
+        // REALM_IDLE_CHECKPOINT_MS: a session that saved nothing for ten minutes checkpoints anyway
+        if self.home.as_ref().is_some_and(|h| h.ready) && now - self.ckd_at >= REALM_IDLE_CHECKPOINT_MS {
+            self.checkpoint(now);
+        }
+        if let Some(step) = self.trade_lend.tick(now) {
+            self.trade_step(step, world); // pkg-panels-trade
+        }
         let Some(h) = self.home.as_mut() else { return };
         let (events, out) = h.tick(now);
         for f in out {
@@ -964,11 +1183,54 @@ impl Driver {
                         None => self.back_to_pick(account_refusal_text("no-data")),
                     }
                 }
+                HomeEvent::Did { n, answer, .. } if self.acts_asked.iter().any(|(m, _)| *m == n) => {
+                    self.acts_asked.retain(|(m, _)| *m != n);
+                    let forge = self.forge_asks.1.iter().position(|(m, _)| *m == n); // pkg-panels-acct
+                    let forge = forge.map(|i| self.forge_asks.1.remove(i).1); // pkg-panels-acct
+                    let no = match &answer {
+                        dfo_net::realm_session::ActAnswer::No { why } => Some(why.clone()), // pkg-panels-acct
+                        _ => None,                                                          // pkg-panels-acct
+                    }; // pkg-panels-acct
+                    self.act_answered(answer, world);
+                    if let Some(f) = forge {
+                        world.acct.forge_heard(f, no); // pkg-panels-acct
+                    } // pkg-panels-acct
+                }
                 HomeEvent::Did { n, answer, late } if self.level_asked == Some(n) || late => {
                     self.level_asked = None;
                     self.level_answered(answer, world);
                 }
-                HomeEvent::Did { .. } | HomeEvent::Change(_) => {}
+                // onServerFields: the server's fields the home told over the save the page holds
+                HomeEvent::Checkpointed { set, answer, .. } => {
+                    if let (Some(save), Some(set)) = (self.entity.as_mut(), set.as_ref().and_then(Value::as_object)) {
+                        for (k, v) in set {
+                            save[k.as_str()] = v.clone();
+                        }
+                    }
+                    // onLockedKeys / onTradeHeld: an answer naming none locked means none
+                    world.pieces_locked =
+                        Some(answer["locked"].as_array().map_or_else(Vec::new, |a| {
+                            a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()
+                        }));
+                    if answer.get("tradeHeld").is_some() {
+                        world.trade_held = answer["tradeHeld"].as_str().map(str::to_string);
+                        world.trade_held_why = answer.get("tradeHeldWhy").filter(|w| w.is_object()).cloned();
+                    }
+                }
+                HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Missed { .. } => {}
+                // pkg-worldhosts: a pile's stock, answered (the loot window takes `rolled` from here)
+                HomeEvent::Rolled { q, answer } => {
+                    // stockPile: the first list's pieces fill the pile's window
+                    if let dfo_net::realm_session::RollAnswer::Yes { ls, .. } = &answer {
+                        let list = ls.first().and_then(Value::as_array);
+                        if let (Some(list), Some(mut p)) = (list, dfo_intent::WorldSource::player(&*world).cloned()) {
+                            let items = super::sheet::pile_lines(list, &p);
+                            p.loot = Some(dfo_intent::Loot { title: String::new(), items });
+                            world.set_player(Some(p));
+                        }
+                    }
+                    self.rolled.push((q, answer));
+                }
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
                     if self.place.is_none() {
@@ -976,6 +1238,189 @@ impl Driver {
                     }
                 }
             }
+        }
+    }
+
+    /// pkg-screens: a classic screen's press that is a realm act (src/systems/realmActs.js doAct through the home's
+    /// `do`): the tavern's room (serviceAsk.js rentThroughHome: `rentRoom`), the spellbook's purchase and new name
+    /// (bookActs.js bookAct: `spellBuy`, `spellEdit`). Whether the press was one of these (then it is answered here).
+    fn screen_act(&mut self, ask: &dfo_intent::UiAsk) -> bool {
+        let n = |i: usize| ask.args.get(i).and_then(|a| a.parse::<f64>().ok());
+        let (k, a): (&'static str, Value) = match (ask.screen.as_str(), ask.verb.as_str()) {
+            // the room's map, building, nights, quality and the order's free room, as the tavern's opener hands them
+            ("tavern", "room") => match (n(0), n(1), n(2)) {
+                (Some(m), Some(b), Some(d)) => {
+                    let k = i64::from(n(4).is_some_and(|f| f != 0.0));
+                    (
+                        "rentRoom",
+                        json!({ "m": m as i64, "b": b as i64, "d": d as i64, "q": n(3).unwrap_or(0.0) as i64, "k": k }),
+                    )
+                }
+                // shortcut: the tavern's opener (the doors branch) hands no building yet; nothing is asked
+                _ => return false,
+            },
+            // spellbookWindow.js confirmTrade: the shop's index, the hall's quality and its band
+            ("spellbook", "buy") => {
+                let Some(i) = n(0) else { return false };
+                // loadSpellsForSale: the file's spells, none of its internal ('!') ones, by name
+                let mut offer: Vec<_> = std_spells().into_iter().filter(|r| !r.name.starts_with('!')).collect();
+                offer.sort_by(|a, b| a.name.cmp(&b.name));
+                offer.dedup_by_key(|r| r.index);
+                let Some(r) = offer.get(i as usize) else { return false };
+                // shortcut: the hall's quality (0) and band (1) until the guild's host hands them
+                ("spellBuy", json!({ "s": r.index, "q": 0, "f": 1 }))
+            }
+            // spellbookWindow.js renameButton: `{ x, m }`
+            ("spellbook", "rename") => match (n(0), ask.args.get(1)) {
+                (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
+                _ => return false,
+            },
+            // pkg-panels-acct: the Reforge's presses as their realm acts (craftAsk.js craftPresses); a refused one stays the window's
+            ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| {
+                let m = dfo_net::ui::inbound_acct::reforge_model(e); // pkg-panels-acct
+                let (k, a) = dfo_net::ui::inbound_acct::reforge_act(&m, &ask.args)?; // pkg-panels-acct
+                let before = dfo_net::ui::inbound_acct::ForgeAsk { kind: k, act: a.clone(), before: m }; // pkg-panels-acct
+                Some((k, a, before)) // pkg-panels-acct
+            }) {
+                Some((k, a, f)) => {
+                    self.forge_asks.0 = Some(f); // pkg-panels-acct
+                    (k, a) // pkg-panels-acct
+                } // pkg-panels-acct
+                None => return false, // pkg-panels-acct
+            }, // pkg-panels-acct
+            _ => return false,
+        };
+        // doAct: a money act carries an id of its own (actIdOf, 8 random bytes in hex)
+        let a = if matches!(k, "spellBuy" | "rentRoom") || dfo_net::ui::inbound_acct::CRAFT_GOLD_KINDS.contains(&k) {
+            let mut a = a;
+            a["i"] = json!(fresh(16).to_lowercase());
+            a
+        } else {
+            a
+        };
+        let forge = self.forge_asks.0.take(); // pkg-panels-acct
+        let home = self.home.as_mut().filter(|h| h.ready && h.lost.is_none());
+        let Some(h) = home else {
+            self.said.push("The realm did not answer. Try again in a moment.".into());
+            return true;
+        };
+        match h.act(k, a, wall_ms()) {
+            Some((n, frame)) => {
+                self.forge_asks.1.extend(forge.map(|f| (n, f))); // pkg-panels-acct
+                self.acts_asked.push((n, k));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("Wait for the realm to answer your last change.".into()),
+        }
+        true
+    }
+
+    /// pkg-panels-trade: a trade panel's realm act (ui/lend_trade.rs, realmSaves.js realmGoldAct over the home's
+    /// `transact`): the lend asked of the home. Whether the press was one (then it is answered here).
+    fn trade_act(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
+        let Some(req) = world.trade_realm_act(ask) else { return false };
+        let Some(req) = req else {
+            world.trade_said("That cannot be done now.".into());
+            return true;
+        };
+        if !self.home.as_ref().is_some_and(|h| h.ready && h.lost.is_none()) {
+            // writBook.js fulfil: `realm-needed` without a realm record's home
+            world.trade_said(account_refusal_text("realm-needed").to_string());
+            return true;
+        }
+        match self.trade_lend.ask(req) {
+            Ok(f) => {
+                self.relay_socks.send(HOME_SOCK, f);
+                // realmGoldAct's reserve: the piece out of the save while the lease is out
+                self.trade_held = self.entity.as_mut().and_then(|e| super::trade_hold::take(e, ask));
+                world.trade.kept =
+                    self.trade_held.iter().filter_map(|h| h.1["provenance"].as_str().map(String::from)).collect();
+                // pkg-panels-trade
+            }
+            Err(why) => world.trade_said(account_refusal_text(why).to_string()),
+        }
+        true
+    }
+
+    /// pkg-panels-trade: the home's word on the lend: the door asked under the lent lease, or the home's no said.
+    fn trade_step(&mut self, step: dfo_net::ui::lend_trade::LendStep, world: &mut NetWorld) {
+        use dfo_net::ui::lend_trade::LendStep;
+        match step {
+            LendStep::Call(ask) => self.send_route(UiRoute::Account(*ask), 0.0),
+            LendStep::Refused(why) => world.trade_said(account_refusal_text(&why).to_string()),
+            LendStep::Send(f) => self.relay_socks.send(HOME_SOCK, f),
+            LendStep::Settled(s) => self.trade_settled(&s.0, &s.1, world),
+            LendStep::Back | LendStep::Wait => {}
+        }
+    }
+
+    /// pkg-panels-trade: a realm act's outcome (realmGoldAct): the held piece kept out on a yes, back on a refusal,
+    /// left out on silence (a join reads the record); a buy's delivery collected and a collect's piece received
+    /// (vendorHost.js collectedAtPress, tradePack.js receive); a refusal said.
+    fn trade_settled(&mut self, ask: &dfo_net::ui::Ask, v: &Value, world: &mut NetWorld) {
+        let ok = v["ok"] == json!(true);
+        let held = self.trade_held.take();
+        if v["unknown"] != json!(true) {
+            world.trade.kept.clear(); // pkg-panels-trade
+        }
+        if !ok && v["unknown"] != json!(true) {
+            if let (Some(e), Some(h)) = (self.entity.as_mut(), held) {
+                super::trade_hold::put_back(e, h);
+            }
+        }
+        if !ok {
+            let why = v["error"].as_str().unwrap_or("server");
+            return world.trade_said(account_refusal_text(why).to_string());
+        }
+        if ask.path == dfo_net::ui::lend_trade::COLLECT_PATH {
+            let line = self.entity.as_mut().and_then(|e| super::trade_hold::receive(e, &v["data"]["item"], None));
+            world.trade_said(line.unwrap_or_else(|| "That piece cannot be held in your pack.".into()));
+            return;
+        }
+        if let Some(d) = v["data"]["delivery"]["id"].as_str() {
+            world.trade.collects.push(d.to_string());
+        }
+        if let Some(p) = v["data"]["piece"].as_object() {
+            world.trade.minted.push(Value::Object(p.clone()));
+        }
+        self.trade_market(world);
+    }
+
+    /// pkg-panels-trade: the market's pieces heard (a cancel's or a buy's): minted into the pack, and the deliveries
+    /// collected under the lease, one at a time.
+    fn trade_market(&mut self, world: &mut NetWorld) {
+        for p in std::mem::take(&mut world.trade.minted) {
+            if let Some(line) = self.entity.as_mut().and_then(|e| super::trade_hold::mint(e, &p)) {
+                world.trade_said(line);
+            }
+        }
+        if self.trade_lend.busy() || world.trade.collects.is_empty() {
+            return;
+        }
+        let d = world.trade.collects.remove(0);
+        let Some(req) = dfo_net::ui::lend_trade::collect_ask(&mut world.books.social, &d) else { return };
+        if let Ok(f) = self.trade_lend.ask(req) {
+            self.relay_socks.send(HOME_SOCK, f);
+        }
+    }
+
+    /// The home's answer to a screen's act (realmActs.js answered): the fields its rule moved written into the save,
+    /// and the sheet the windows read rebuilt (its spells); a no said as the realm's words.
+    fn act_answered(&mut self, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+        use dfo_net::realm_session::ActAnswer;
+        match answer {
+            ActAnswer::Yes { set, .. } => {
+                let Some(save) = self.entity.as_mut() else { return };
+                for (k, v) in set.iter() {
+                    save[k.as_str()] = v.clone();
+                }
+                self.book = book_of(save, &std_spells());
+                if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                    p.spells = self.book.iter().map(book_spell).collect();
+                    world.set_player(Some(p));
+                }
+            }
+            no => self.level_answered(no, world),
         }
     }
 
@@ -1033,7 +1478,13 @@ impl Driver {
                         return;
                     }
                     let args = dfo_net::realm_session::level_up_args(to, &self.spread);
-                    match h.act("levelUp", args, wall_ms()) {
+                    // askAct: the save as it stands goes first, as a checkpoint, then `do`
+                    let save = self.entity.clone().unwrap_or_default();
+                    for f in h.checkpoint(&save, self.clock) {
+                        self.relay_socks.send(HOME_SOCK, f);
+                    }
+                    let Some(h) = self.home.as_mut() else { return };
+                    match h.act("levelUp", args, self.clock) {
                         Some((n, frame)) => {
                             self.level_asked = Some(n);
                             self.relay_socks.send(HOME_SOCK, frame);
@@ -1179,9 +1630,18 @@ impl Driver {
                 }
             }
             UiRoute::RelaySend { send, arg } => self.relay_send(send, &arg, now), // pkg-panels-open
-            // verbs: shortcut: the realm home's act socket (realmHome.js `act`, a `{t:'do'}` frame) is not ported, so
-            // a realm act goes nowhere yet; upgrade when the home's link is.
-            UiRoute::Act { .. } => {}
+            // realmHome.js act: down the home's socket while it holds the character // pkg-panels-open
+            UiRoute::Act { k, a } | UiRoute::HomeAct { k, a } => {
+                match self.home.as_mut().filter(|h| h.ready && h.lost.is_none()) {
+                    // pkg-panels-open
+                    Some(h) => match h.act(k, a, wall_ms()) {
+                        // pkg-panels-open
+                        Some((_, frame)) => self.relay_socks.send(HOME_SOCK, frame), // pkg-panels-open
+                        None => self.said.push("Wait for the realm to answer your last change.".into()), // pkg-panels-open
+                    }, // pkg-panels-open
+                    None => self.said.push("The realm is not reachable.".into()), // pkg-panels-open CLIENT-DECIDES
+                }
+            } // pkg-panels-open
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
@@ -1268,6 +1728,7 @@ mod tests {
             transport: Arc::new(t),
             relay_socks: Box::new(Hand::default()),
             gs_socks: Box::new(Hand::default()),
+            hub_socks: Box::new(Hand::default()),
         };
         Driver::new(cfg, front.clone()).unwrap()
     }

@@ -80,7 +80,7 @@ pub(super) fn spec_of(seed: f64, h: f64, geo: f64, law: f64) -> Option<Spec> {
 }
 
 /// egLaw.js egHallOf's laid hall (the JSON dfo-loot lays), kept for the last 48 halls; `None` where the ascent lays none.
-pub(super) fn laid_hall(seed: f64, h: f64, geo: f64, law: f64) -> Option<Value> {
+pub(crate) fn laid_hall(seed: f64, h: f64, geo: f64, law: f64) -> Option<Value> {
     type Laid = Vec<((u32, i64, i32, i64), Option<Value>)>;
     static KEPT: std::sync::Mutex<Laid> = std::sync::Mutex::new(Vec::new());
     let law = if law > 0.0 { law } else { EG_SPEC };

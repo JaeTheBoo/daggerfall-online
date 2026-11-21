@@ -185,6 +185,9 @@ pub struct WorldFrame {
     pub sea: Option<f32>,
     pub sections: super::sections::Sections,
     pub(crate) boats: Option<super::boats::Boats>,
+    /// pkg-worldhosts: the yards' and fissures' meshes (yard_draw.rs) and this frame's views, joined to the towers'.
+    pub yard_draws: super::yard_draw::YardDraws,
+    pub yard_views: Vec<dfo_render::movers::MeshView>,
     boats_ms: Option<f64>,
     /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
     towers_shown: bool,
@@ -228,6 +231,8 @@ impl WorldFrame {
             sections: Default::default(),
             boats: None,
             boats_ms: None,
+            yard_draws: Default::default(),
+            yard_views: Vec::new(),
             towers_shown: false,
             hosted: Default::default(),
         }
@@ -418,7 +423,7 @@ impl WorldFrame {
         lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
         // pkg-worldhosts-passes
         self.hosted.light(&mut lighting);
-        self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size.1);
+        self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size);
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
@@ -473,7 +478,10 @@ impl WorldFrame {
     ) -> Result<usize, String> {
         let Some(arena2) = arena2 else { return Ok(0) };
         // the lighthouses' towers share the renderer's view list with the boats
-        let towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
+        let mut towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
+        // pkg-worldhosts: the yards' timber and the fissures share the list
+        towers.extend(self.yard_views.iter().cloned());
+        towers.extend(self.sections.broker_cage.views(gpu, renderer, self.scene.sections.broker.as_ref())?); // pkg-panels-trade
         if self.scene.boats.is_empty() && self.boats.is_none() {
             if !towers.is_empty() || std::mem::take(&mut self.towers_shown) {
                 renderer.set_views(gpu, &towers);

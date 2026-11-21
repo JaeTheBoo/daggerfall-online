@@ -5,12 +5,13 @@
 use dfo_intent::{Intent, Player};
 use dfo_magic::cost::calculate_cast_cost;
 use dfo_magic::maker::{
-    blank_effect_settings, enforce_selected, flag_of_index, step_setting, update_allowed_buttons,
-    validate_spell_purchase, MakerEffect, Purchase, Settings, NO_EFFECTS_TEXT,
+    blank_effect_settings, enforce_selected, flag_of_index, step_setting, update_allowed_buttons, MakerEffect,
+    Purchase, Settings, NO_EFFECTS_TEXT,
 };
 use dfo_magic::prices::maker_price;
 use dfo_magic::record::{SpellRecord, SETTING_KEYS};
 use dfo_rulesf::systems::spell::spell_effects::{spell_maker_groups, spell_maker_subgroups};
+use dfo_scenerules::ui::top::spell_maker_window::{SheetSlot, SpellSheet};
 use dfo_ui::image::load_img_art;
 use dfo_ui::msgbox::{BoxRow, MsgBoxArt};
 use dfo_ui::Quads;
@@ -61,6 +62,8 @@ pub struct SpellMaker {
     editing: Option<usize>,
     art: Option<MakerArt>,
     tried: bool,
+    /// The last icon pick taken from the feed (its count).
+    icon_seen: Option<u32>,
 }
 
 pub fn make() -> SpellMaker {
@@ -75,6 +78,7 @@ pub fn make() -> SpellMaker {
         editing: None,
         art: None,
         tried: false,
+        icon_seen: None,
     }
 }
 
@@ -109,9 +113,25 @@ impl SpellMaker {
 
     /// `updateCosts`: (gold price, spell points).
     // CLIENT-DECIDES: the price shown uses the hall factor 1; the realm's act charges its own.
+    // dfo-scenerules SpellSheet::costs holds DFU's empty-sheet quirk (no slot: 0 and 0, not the casting floor).
     fn costs(&self, p: &Player) -> (i64, i64) {
-        let c = calculate_cast_cost(&self.spell(), &skill_of(p), true);
-        (maker_price(c.gold, 1.0) as i64, c.sp as i64)
+        let (g, sp) = self.sheet().costs(|| {
+            let c = calculate_cast_cost(&self.spell(), &skill_of(p), true);
+            (maker_price(c.gold, 1.0), c.sp)
+        });
+        (g as i64, sp as i64)
+    }
+
+    /// The window's sheet as dfo-scenerules' spell_maker_window law reads it (spellMakerWindow.js `_sheet`).
+    fn sheet(&self) -> SpellSheet {
+        let mut s = SpellSheet::default();
+        for (i, c) in self.slots.iter().enumerate().take(s.slots.len()) {
+            s.slots[i] =
+                c.as_ref().map(|c| SheetSlot { kind: c.effect.kind, sub_type: c.effect.sub_type, key: String::new() });
+        }
+        s.update_allowed();
+        (s.range_type, s.element, s.icon, s.name) = (self.range, self.element, f64::from(self.icon), self.name.clone());
+        s
     }
 
     /// `updateAllowedButtons` with the selection held to what is allowed.
@@ -126,9 +146,9 @@ impl SpellMaker {
         }
     }
 
-    fn view(&self, p: &Player) -> MakerView {
+    /// The window's numbers; `max_sp` is the world's magicka maximum (spellMakerWindow.js `maxSpellPoints`).
+    fn view(&self, p: &Player, max_sp: i64) -> MakerView {
         let (gold_cost, spell_point_cost) = self.costs(p);
-        let max_sp = p.stats[1].0 as i64; // shortcut: Intelligence stands for max spell points; upgrade with the vitals
         MakerView {
             slots: std::array::from_fn(|i| self.slots[i].as_ref().map(|c| c.effect.name.clone())),
             range_type: usize::from(self.range),
@@ -157,6 +177,16 @@ impl SpellMaker {
 
     fn say(&mut self, text: &str) {
         self.win.say(OWN_LINE, vec![BoxRow::centred(text)]);
+    }
+
+    /// The icon picker's pick for the maker (open_doors puts it on the feed, counted so each is taken once).
+    fn take_icon(&mut self, c: &PCtx) {
+        if let Some((n, icon)) = c.feed.maker_icon {
+            if self.icon_seen != Some(n) {
+                self.icon_seen = Some(n);
+                self.icon = icon;
+            }
+        }
     }
 
     /// The law's answer to one press (spellMakerWindow.js's handlers).
@@ -213,9 +243,9 @@ impl SpellMaker {
                 }
             }
             MakerRequest::Icon(i) => self.icon = i,
-            // shortcut: Select icon opens no icon picker here (its pick is the spellbook's); upgrade when the picker
-            // answers its opener
-            MakerRequest::SelectIcon => {}
+            // SelectIconButton_OnMouseClick: the icon picker over the maker; its pick comes back through
+            // open_doors (feed.maker_icon)
+            MakerRequest::SelectIcon => return Out::Open(PanelId::IconPicker),
             MakerRequest::Name(s) => self.name = s.chars().take(dfo_magic::maker::MAX_SPELL_NAME).collect(),
             MakerRequest::Step(field, d) => {
                 if let Some(c) = self.editing.and_then(|i| self.slots[i].as_mut()) {
@@ -227,9 +257,9 @@ impl SpellMaker {
             MakerRequest::Buy => return self.buy(p),
             MakerRequest::New => {
                 // NewSpellButton_OnMouseClick: SetDefaults; the art stays
-                let art = self.art.take();
+                let (art, seen) = (self.art.take(), self.icon_seen);
                 *self = make();
-                (self.art, self.tried) = (art, true);
+                (self.art, self.tried, self.icon_seen) = (art, true, seen);
             }
             MakerRequest::Exit => return Out::Close,
             MakerRequest::Dismissed(_) => {}
@@ -251,10 +281,11 @@ impl SpellMaker {
 
     /// BuyButton_OnMouseClick: the law's checks, then the realm's `spellMake` act (src/net/realm/actKinds.js).
     fn buy(&mut self, p: &Player) -> Out {
-        let kinds: Vec<Option<f64>> = self.slots.iter().map(|s| s.as_ref().map(|c| c.effect.kind as f64)).collect();
         let (gold_cost, _) = self.costs(p);
-        // shortcut: the spellbook check passes here (Item carries no template); the realm's act refuses without one
-        match validate_spell_purchase(true, &kinds, p.gold as f64, gold_cost as f64, Some(&self.name)) {
+        // spellMaker.js hasSpellbook: MiscItems' Spellbook template.
+        // shortcut: Item carries no group/template, so the piece is known by its name; upgrade when Item has them
+        let book = p.items.iter().any(|i| i.name.eq_ignore_ascii_case("spellbook"));
+        match self.sheet().buy_check(book, p.gold as f64, gold_cost as f64) {
             Purchase::Refused(id) => self.win.say(id, Vec::new()),
             Purchase::NoEffects => self.say(NO_EFFECTS_TEXT),
             Purchase::Ok => return Out::Send(make_intent(&self.spell())),
@@ -294,7 +325,9 @@ impl Panel for SpellMaker {
         PanelId::SpellMaker
     }
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
-        let v = self.view(c.player);
+        let max_sp = c.vitals.magicka.1 as i64;
+        self.take_icon(c);
+        let v = self.view(c.player, max_sp);
         let r = match ev {
             PEv::Key { code, ch, .. } => {
                 let mods = if c.shift { m::SHIFT } else { 0 } | if c.ctrl { m::CTRL } else { 0 };
@@ -331,7 +364,8 @@ impl Panel for SpellMaker {
                 })
             });
         }
-        let v = self.view(c.player);
+        self.take_icon(c);
+        let v = self.view(c.player, c.vitals.magicka.1 as i64);
         let ed = self.editor(c.player);
         if let Some(art) = &self.art {
             // shortcut: the effect rows use the window's font, not FONT0000; upgrade when PCtx carries it
@@ -346,8 +380,11 @@ mod tests {
 
     #[test]
     fn add_buy_and_refusals() {
-        let p = Player { gold: 1_000_000, ..Player::default() };
+        let book = dfo_intent::Item { name: "Spellbook".into(), ..Default::default() };
+        let p = Player { gold: 1_000_000, items: vec![book], ..Player::default() };
         let mut w = make();
+        assert!(matches!(w.law(MakerRequest::Buy, &Player::default()), Out::None), "no spellbook is refused");
+        assert!(matches!(w.law(MakerRequest::SelectIcon, &p), Out::Open(PanelId::IconPicker)));
         assert!(matches!(w.law(MakerRequest::Buy, &p), Out::None), "no effects is refused");
         let e = spell_maker_subgroups(spell_maker_groups()[0])[0];
         w.add(e);

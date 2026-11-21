@@ -1509,6 +1509,102 @@ fn paint_solid_draft(cv: &mut Canvas, layers: &[Layer], cam: &Camera, opts: Pain
     }
 }
 
+/// canvas arc from `a0` to `a1` (anticlockwise when `ccw`), as a polyline.
+fn arc_pts(x: f64, y: f64, r: f64, a0: f64, a1: f64, ccw: bool) -> Vec<Pt> {
+    let tau = 2.0 * std::f64::consts::PI;
+    let mut end = a1;
+    if ccw {
+        while end > a0 {
+            end -= tau;
+        }
+    } else {
+        while end < a0 {
+            end += tau;
+        }
+    }
+    let n = ((end - a0).abs() / 0.15).ceil().max(2.0) as usize;
+    (0..=n).map(|i| a0 + (end - a0) * i as f64 / n as f64).map(|a| (x + a.cos() * r, y + a.sin() * r)).collect()
+}
+
+/// paintOrbitButtons: each button a parchment disc and its glyph. `flat` draws the flat button as "3D" (answered
+/// as the word's centre and size: the CPU canvas draws no text); `hover` lifts that button a little.
+pub fn paint_orbit_buttons(
+    cv: &mut Canvas,
+    layout: &[OrbitButton],
+    flat: bool,
+    hover: Option<&str>,
+) -> Option<(f64, f64, f64)> {
+    use crate::ink::{pen, HALO_PEN, PARCHMENT_RGB};
+    let mut word = None;
+    for b in layout {
+        let (x, y) = (b.x, b.y);
+        let r = b.r * if hover == Some(b.id) { 1.08 } else { 1.0 };
+        let g = r * 0.5;
+        cv.stroke_circle((x, y), r, 2.0 * HALO_PEN + 1.2, pen::HALO);
+        cv.fill_circle((x, y), r, rgba(PARCHMENT_RGB, 0.55));
+        cv.stroke_circle((x, y), r, 1.1, pen::LINE);
+        let head = |ax: f64, ay: f64, a: f64| -> Vec<Pt> {
+            vec![
+                (ax + (a + 2.5).cos() * g * 0.55, ay + (a + 2.5).sin() * g * 0.55),
+                (ax, ay),
+                (ax + (a - 2.5).cos() * g * 0.55, ay + (a - 2.5).sin() * g * 0.55),
+            ]
+        };
+        let mut paths: Vec<Vec<Pt>> = Vec::new();
+        let half_pi = std::f64::consts::FRAC_PI_2;
+        match b.id {
+            "turnLeft" | "turnRight" => {
+                let left = b.id == "turnLeft";
+                let pi = std::f64::consts::PI;
+                let (a0, a1) = if left { (-0.4, pi + 0.2) } else { (pi + 0.4, -0.2) };
+                paths.push(arc_pts(x, y + g * 0.1, g, a0, a1, left));
+                let (hx, hy) = (x + a1.cos() * g, y + g * 0.1 + a1.sin() * g);
+                paths.push(head(hx, hy, a1 + if left { -half_pi } else { half_pi }));
+            }
+            "tiltUp" | "tiltDown" => {
+                let s = if b.id == "tiltUp" { -1.0 } else { 1.0 };
+                paths.push(vec![(x - g, y + g * 0.35 * s), (x + g, y - g * 0.35 * s)]);
+                paths.push(vec![(x, y - g * 0.2 * s), (x, y - g * 0.95 * s)]);
+                paths.push(head(x, y - g * 0.95 * s, if s < 0.0 { half_pi } else { -half_pi }));
+            }
+            "floorUp" | "floorDown" => {
+                let s = if b.id == "floorUp" { -1.0 } else { 1.0 };
+                let w = g * 0.5;
+                paths.push(vec![
+                    (x - g, y + g * 0.7),
+                    (x - g + w, y + g * 0.7),
+                    (x - g + w, y + g * 0.2),
+                    (x - g + 2.0 * w, y + g * 0.2),
+                    (x - g + 2.0 * w, y - g * 0.3),
+                    (x - g + 3.0 * w, y - g * 0.3),
+                ]);
+                let tip = y + s * g * 0.75;
+                paths.push(vec![(x + g * 0.65, y - s * g * 0.75), (x + g * 0.65, tip)]);
+                paths.push(head(x + g * 0.65, tip, if s < 0.0 { -half_pi } else { half_pi }));
+            }
+            "flat" if flat => word = Some((x, y + 1.0, (r * 0.95).round())),
+            "flat" => {
+                // a square turned a quarter and squashed: the plan seen from aside
+                let k = g * 0.72;
+                let q = |px: f64, py: f64| -> Pt {
+                    let (c, s) = (std::f64::consts::FRAC_PI_4.cos(), std::f64::consts::FRAC_PI_4.sin());
+                    (x + px * c - py * s, y + (px * s + py * c) * 0.62)
+                };
+                paths.push(vec![q(-k, -k), q(k, -k), q(k, k), q(-k, k), q(-k, -k)]);
+                paths.push(vec![q(0.0, -k), q(0.0, k)]);
+                paths.push(vec![q(-k, 0.0), q(k, 0.0)]);
+            }
+            "home" => {
+                let arrow = [(x, y - g), (x + g * 0.62, y + g * 0.7), (x, y + g * 0.35), (x - g * 0.62, y + g * 0.7)];
+                cv.fill_poly(&arrow, pen::PLAYER);
+            }
+            _ => {}
+        }
+        cv.stroke_paths(&paths, 1.3, pen::LINE);
+    }
+    word
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

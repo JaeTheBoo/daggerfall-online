@@ -16,8 +16,7 @@ pub const UNNAMED_PIECE: &str = "a crafted piece";
 
 // pkg-winrows-drive: marketPiecesHost.js `marketHubs` (createMarketHubs) is dfo-realm's MarketHubs, held once on
 // vendor::VendorHost::hubs, which the vendor's buy reads as the JS's vendorHost does.
-pub const UNPORTED: &[(&str, &str)] =
-    &[("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// Where a piece lies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,7 +78,13 @@ impl MarketPieces {
                 // shortcut: the realm's locked ledger keys are not fed here (none passed); the server refuses those.
                 let refused = at == Where::Pack
                     && dfo_economy::trade_modes::trade_refusal(crate::itemart::rules(), Some(it), &[]).is_some();
-                if (at == Where::Pack && locked) || refused || kept(pv) {
+                // pkg-winrows-smallports: smithItems.js:asMinted (dfo-rulesd's) - a piece enchanted, honed or spoiled
+                // since its mint does not list (the record minted again would lose it)
+                if (at == Where::Pack && locked)
+                    || refused
+                    || kept(pv)
+                    || !dfo_rulesd::systems::smith_mint::as_minted(it)
+                {
                     continue;
                 }
                 let name = name(it).unwrap_or_else(|| UNNAMED_PIECE.into());
@@ -93,6 +98,21 @@ impl MarketPieces {
     #[allow(dead_code)]
     pub fn arrived_line(name: &str, home: bool) -> String {
         format!("{name} is {}.", if home { "among your home's things" } else { "in your pack" })
+    }
+
+    // pkg-winrows-smallports
+    /// src/scenes/marketPiecesHost.js `mint` -> smithItems.js:mintMarketPiece (dfo-rulesd's): a bought record minted at
+    /// its wear, with the arrived line; None where the record mints nothing. CLIENT-DECIDES: the look only; the world
+    /// lays the piece in the pack or the home.
+    #[allow(dead_code)]
+    pub fn mint(
+        smith: &dfo_rulesd::systems::smith_mint::Smith,
+        piece: &serde_json::Value,
+        home: bool,
+    ) -> Option<(Item, String)> {
+        let it = smith.mint_market_piece(piece)?;
+        let name = it.str("name").unwrap_or(UNNAMED_PIECE).to_string();
+        Some((it, Self::arrived_line(&name, home)))
     }
 
     /// `marketTake`: the piece taken off its list for the board.
@@ -125,6 +145,21 @@ mod tests {
         assert_eq!(got[0].name, UNNAMED_PIECE);
         assert_eq!(MarketPieces::arrived_line("A Chair", true), "A Chair is among your home's things.");
         assert_eq!(MarketPieces::take(&got[0]).intents, vec![ask(SCREEN, "take", &["a", "pack"])]);
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn a_piece_changed_since_its_mint_is_not_listed() {
+        // node asMinted: {provenance} true; +honed false; +foodStage 1 false; +enchantments [x] (not rare) false
+        let it = |v: serde_json::Value| -> Item { serde_json::from_value(v).unwrap() };
+        let pack = [
+            it(json!({ "provenance": "a" })),
+            it(json!({ "provenance": "b", "honed": 1 })),
+            it(json!({ "provenance": "c", "foodStage": 1 })),
+            it(json!({ "provenance": "d", "enchantments": [{ "type": 1, "param": 2 }] })),
+        ];
+        let got = MarketPieces::pieces(&pack, &[], &|_| false, &|_| None);
+        assert_eq!(got.iter().map(|p| p.provenance.as_str()).collect::<Vec<_>>(), vec!["a"]);
     }
 
     #[test]

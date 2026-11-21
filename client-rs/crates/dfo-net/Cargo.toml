@@ -48,10 +48,14 @@ dfo-powers = { path = "../dfo-powers" }
 dfo-rulesd = { path = "../dfo-rulesd" }
 # the Reforge's binds (pkg-panels-acct: inbound_acct reforge_model)
 dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-quest = { path = "../dfo-quest" } # pkg-panels-acct: the questlines' records (inbound_acct ql_line_rows)
 # a fresh request id, as crypto.getRandomValues (ui/rids.rs)
 getrandom = "0.3"
 # an approved POI asset is the bytes its sha256 names (poi_feed.rs, as poiFeed.js digests them)
 sha2 = "0.10"
+# realm_saves.rs packUnsent: the device's copy of a large save, gzip in base64
+flate2 = "1"
+base64 = "0.22"
 # the profession book (net/profBook.js) and the nodes' law (net/nodeLaw.js) the gathering ground stands from (prof_ground.rs)
 dfo-trades = { path = "../dfo-trades" }
 dfo-rulesg = { path = "../dfo-rulesg" }

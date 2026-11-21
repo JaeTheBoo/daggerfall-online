@@ -61,11 +61,24 @@ impl Canvas {
 
     /// drawImage at the origin: `top` laid source-over this canvas (sizes may differ; the overlap is drawn).
     pub fn draw_over(&mut self, top: &Canvas) {
-        let (w, h) = (self.width.min(top.width) as usize, self.height.min(top.height) as usize);
-        for y in 0..h {
-            for x in 0..w {
-                let c = top.px[y * top.width as usize + x];
-                self.blend(x, y, c, 1.0);
+        self.draw_over_at(top, 0, 0);
+    }
+
+    /// drawImage at `(dx, dy)`: `top` laid source-over this canvas there; only the overlap is drawn.
+    pub fn draw_over_at(&mut self, top: &Canvas, dx: i64, dy: i64) {
+        let (w, h) = (self.width as i64, self.height as i64);
+        for ty in 0..top.height as i64 {
+            let y = ty + dy;
+            if y < 0 || y >= h {
+                continue;
+            }
+            for tx in 0..top.width as i64 {
+                let x = tx + dx;
+                if x < 0 || x >= w {
+                    continue;
+                }
+                let c = top.px[(ty * top.width as i64 + tx) as usize];
+                self.blend(x as usize, y as usize, c, 1.0);
             }
         }
     }

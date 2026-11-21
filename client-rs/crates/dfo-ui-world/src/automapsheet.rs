@@ -309,7 +309,20 @@ pub struct AutomapSheet {
     /// The solid map on (mapSkin.js dungeonMap3dOn), its orbit, and each sheet's models per cut bucket.
     solid: bool,
     pub orbit: Orbit,
+    last_paper_h: f64,
+    /// The gauntlets' spans across the paper ([x0, x1]), where the orbit buttons keep clear of.
+    last_hands: Vec<[f64; 2]>,
+    hover_button: Option<&'static str>,
     solids: HashMap<usize, Solids>,
+    /// The solid drawing kept while nothing it shows has changed (paintSolid's kept image), and what it was for.
+    solid_image: Option<Kept>,
+    /// Home was asked (the key or the button): the window stands its view at [`AutomapSheet::home_view`] again.
+    want_home: bool,
+    /// The orbit the view was last laid for (yaw, pitch), the turn's pivot (plan x, y, height) and where on the
+    /// paper it stood, and whether Home left the view on the player (ME-PIVOT: a turn then goes about them).
+    framed_at: Option<(f64, f64)>,
+    pivot: Option<([f64; 3], Pt)>,
+    me_lock: bool,
 }
 
 /// One sheet's kept solid models (solidOf's `kept`): the reveal they were made for, its classification, and a model
@@ -319,6 +332,17 @@ struct Solids {
     classified: Option<inksolid::Classified>,
     by_cut: HashMap<i64, Option<SolidModel>>,
 }
+
+/// The kept solid drawing: what it was drawn for, and the sheet-space corner of its margin.
+struct Kept {
+    key: String,
+    img: Canvas,
+    u0: f64,
+    v0: f64,
+}
+
+/// automapSheet.js IMAGE_MARGIN: the kept image reaches half a paper past each edge.
+pub const IMAGE_MARGIN: f64 = 0.5;
 
 /// automapSheet.js CUT_STEP: the cutaway is remade each sixteenth of a turn.
 pub const CUT_STEP: f64 = std::f64::consts::PI / 8.0;
@@ -382,6 +406,14 @@ impl AutomapSheet {
             note_boxes: Vec::new(),
             solid: false,
             orbit: Orbit::default(),
+            last_paper_h: 0.0,
+            last_hands: Vec::new(),
+            hover_button: None,
+            solid_image: None,
+            want_home: false,
+            framed_at: None,
+            pivot: None,
+            me_lock: false,
             solids: HashMap::new(),
         };
         if let Some(i) = feet_y.and_then(|y| s.sheet_at(y)) {
@@ -554,21 +586,44 @@ impl AutomapSheet {
                 }
             }
         }
-        let cam = inksolid::Camera::new(
-            self.orbit_now(),
-            inksolid::View { ox: view.ox, oy: view.oy, scale: view.scale },
-            self.ground_y(),
+        let seen: Vec<&str> = (0..n).filter_map(|i| self.solids.get(&i)).map(|k| k.seen_key.as_str()).collect();
+        let key = format!(
+            "{:.5}|{:.5}|{}|{}|{}x{}|{}",
+            self.orbit.yaw,
+            self.orbit.pitch,
+            view.scale,
+            self.index,
+            c.width,
+            c.height,
+            seen.join(",")
         );
-        let opts = inksolid::PaintOpts {
-            paper_w: c.width as f64,
-            paper_h: c.height as f64,
-            clear: false,
-            draft: self.orbit.moving(),
-        };
-        // the solid is inked on a clear layer (its cuts erase), then laid over the parchment
-        let mut layer = Canvas::new(c.width, c.height);
+        let (sc, pw, ph) = (view.scale, c.width as f64, c.height as f64);
+        let (vw, vh) = (pw / sc, ph / sc);
+        // a pan inside the kept image's margin is one blit of it
+        if let Some(k) = &self.solid_image {
+            let inside = k.key == key
+                && view.ox >= k.u0
+                && view.oy >= k.v0
+                && view.ox + vw <= k.u0 + k.img.width as f64 / sc
+                && view.oy + vh <= k.v0 + k.img.height as f64 / sc;
+            if inside {
+                c.draw_over_at(&k.img, ((k.u0 - view.ox) * sc).round() as i64, ((k.v0 - view.oy) * sc).round() as i64);
+                return;
+            }
+        }
+        let draft = self.orbit.moving();
+        // the solid is inked on a clear layer (its cuts erase), then laid over the parchment; at rest the layer
+        // takes a margin of half the paper round it (IMAGE_MARGIN), so a pan blits it
+        let m = if draft { 0.0 } else { IMAGE_MARGIN };
+        let (u0, v0) = (view.ox - vw * m, view.oy - vh * m);
+        let (lw, lh) = ((pw * (1.0 + 2.0 * m)).ceil(), (ph * (1.0 + 2.0 * m)).ceil());
+        let cam =
+            inksolid::Camera::new(self.orbit_now(), inksolid::View { ox: u0, oy: v0, scale: sc }, self.ground_y());
+        let opts = inksolid::PaintOpts { paper_w: lw, paper_h: lh, clear: false, draft };
+        let mut layer = Canvas::new(lw as u32, lh as u32);
         inksolid::paint_solid_static(&mut layer, &layers, &cam, opts);
-        c.draw_over(&layer);
+        c.draw_over_at(&layer, ((u0 - view.ox) * sc).round() as i64, ((v0 - view.oy) * sc).round() as i64);
+        self.solid_image = (!draft).then_some(Kept { key, img: layer, u0, v0 });
     }
 
     /// headingOnPaper: the caret's heading on the turned sheet (the plan heading on the flat plan).
@@ -585,6 +640,97 @@ impl AutomapSheet {
             z,
             yaw,
         )
+    }
+
+    /// viewMoved: a pan or a zoom lets go of Me's lock and of the turn's pivot.
+    pub fn view_moved(&mut self) {
+        self.me_lock = false;
+        self.pivot = None;
+    }
+
+    /// exploredMiddle: the middle of everything revealed (plan units) at the height of the floors between.
+    fn explored_middle(&self, w: &SheetWorld) -> Option<[f64; 3]> {
+        let (mut x0, mut z0, mut x1, mut z1) = (f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        for r in self.rows.iter().filter(|r| w.record.revealed.contains(&r.key)) {
+            let Some((a, b)) = r.aabb else { continue };
+            let (px0, pz0) = self.to_plan(a[0], b[2]);
+            let (px1, pz1) = self.to_plan(b[0], a[2]);
+            (x0, z0, x1, z1) = (x0.min(px0), z0.min(pz0), x1.max(px1), z1.max(pz1));
+            (lo, hi) = (lo.min(a[1]), hi.max(b[1]));
+        }
+        (x1 >= x0).then(|| [(x0 + x1) / 2.0, (z0 + z1) / 2.0, (lo + hi) / 2.0])
+    }
+
+    /// reframe: the view after the orbit moved, so the pivot (the player while Me's lock holds, else the middle of
+    /// what is explored) keeps its paper point through a turn or a tilt. None when the view needs no change.
+    pub fn reframe(&mut self, w: &SheetWorld, view: View) -> Option<View> {
+        if !self.solid {
+            return None;
+        }
+        let now = (self.orbit.yaw, self.orbit.pitch);
+        let Some(at) = self.framed_at else {
+            self.framed_at = Some(now);
+            return None;
+        };
+        let settled = !self.orbit.moving();
+        if (at.0 - now.0).abs() < 1e-6 && (at.1 - now.1).abs() < 1e-6 {
+            if settled {
+                self.pivot = None;
+            }
+            return None;
+        }
+        let g = self.ground_y();
+        let (yaw, pitch) = (self.orbit.yaw, self.orbit.pitch);
+        let before = {
+            self.orbit.yaw = at.0;
+            self.orbit.pitch = at.1;
+            let fr = self.orbit_now();
+            (self.orbit.yaw, self.orbit.pitch) = (yaw, pitch);
+            fr
+        };
+        if self.pivot.is_none() {
+            let me =
+                w.player.filter(|_| self.me_lock).and_then(|(f, _)| self.player_here(w).map(|(x, z, _)| [x, z, f[1]]));
+            let pw = me.or_else(|| self.explored_middle(w)).unwrap_or_else(|| {
+                let (pw, ph) = self.plan_size();
+                [pw / 2.0, ph / 2.0, g]
+            });
+            let [u, v] = inksolid::to_sheet(&before, pw[0], pw[1], pw[2], g);
+            self.pivot = Some((pw, ((u - view.ox) * view.scale, (v - view.oy) * view.scale)));
+        }
+        let (pw, pp) = self.pivot?;
+        let [u2, v2] = inksolid::to_sheet(&self.orbit_now(), pw[0], pw[1], pw[2], g);
+        self.framed_at = Some(now);
+        if settled {
+            self.pivot = None;
+        }
+        Some(View { ox: u2 - pp.0 / view.scale, oy: v2 - pp.1 / view.scale, scale: view.scale })
+    }
+
+    /// Was Home asked since the last call? (backToMe: the window re-centres on the player.)
+    pub fn take_home(&mut self) -> bool {
+        std::mem::take(&mut self.want_home)
+    }
+
+    /// The orbit button under a paper point, on the solid sheet.
+    fn button_at(&self, px: f64, py: f64) -> Option<inksolid::OrbitButton> {
+        if !self.solid {
+            return None;
+        }
+        let layout = inksolid::orbit_buttons_layout(self.last_paper, self.last_paper_h, &self.last_hands);
+        inksolid::orbit_button_hit(&layout, px, py).copied()
+    }
+
+    /// pressButton: the orbit's turn, tilt and flat, a floor up or down, or back to the player.
+    fn press_button(&mut self, w: &SheetWorld, id: &str) -> SheetAct {
+        match id {
+            "floorUp" => self.key(w, "PageUp"),
+            "floorDown" => self.key(w, "PageDown"),
+            "home" => self.key(w, "Home"),
+            _ if self.orbit.press(id) => SheetAct::Turn,
+            _ => SheetAct::None,
+        }
     }
 
     /// The orbit eases toward its goal; answers whether it moved (the sheet repaints).
@@ -971,6 +1117,10 @@ impl AutomapSheet {
                 if let Some(s) = self.you_sheet(w) {
                     self.set_floor(s);
                 }
+                self.want_home = true;
+                self.me_lock = self.solid;
+                self.framed_at = None;
+                self.pivot = None;
                 return SheetAct::Home;
             }
             _ => false,
@@ -1086,12 +1236,16 @@ impl AutomapSheet {
 
     /// Is this paper point one of the sheet's buttons (a strip row or a note's pin)? A press there never starts a pan.
     pub fn control(&self, px: f64, py: f64) -> bool {
-        self.strip_at(px, py).is_some()
+        self.button_at(px, py).is_some()
+            || self.strip_at(px, py).is_some()
             || self.note_boxes.iter().any(|(_, b)| px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3])
     }
 
     /// pickAt: a strip row turns the page; a note's pin opens it to rename; a stair onto a known floor turns to it.
     pub fn pick_at(&mut self, w: &SheetWorld, px: f64, py: f64) -> SheetAct {
+        if let Some(b) = self.button_at(px, py) {
+            return self.press_button(w, b.id);
+        }
         if let Some(row) = self.strip_at(px, py) {
             return if self.set_floor(row.max(0) as usize) { SheetAct::Floor(self.index) } else { SheetAct::None };
         }
@@ -1158,6 +1312,11 @@ impl AutomapSheet {
     pub fn hover(&mut self, w: &SheetWorld, px: f64, py: f64) -> Hover {
         self.hover_row = None;
         self.hover_note = None;
+        self.hover_button = None;
+        if let Some(b) = self.button_at(px, py) {
+            self.hover_button = Some(b.id);
+            return Hover { label: b.tip.to_string(), pointer: true };
+        }
         if let Some(row) = self.strip_at(px, py) {
             self.hover_row = Some(row);
             let label =
@@ -1218,6 +1377,8 @@ impl AutomapSheet {
         let paper_w = c.width as f64;
         self.last_view = Some(view);
         self.last_paper = paper_w;
+        self.last_paper_h = c.height as f64;
+        self.last_hands = hands.iter().map(|h| [h[0], h[2]]).collect();
         self.ensure(w);
         let labels = if self.solid {
             self.paint_solid(c, w, view);
@@ -1359,6 +1520,20 @@ impl AutomapSheet {
         if let (Some(st), Some(row)) = (&self.strip, self.hover_row) {
             if let Some(b) = row_band(st, self.last_paper, row) {
                 c.fill_rect(b[0], b[1], b[2] - b[0], b[3] - b[1], [60.0 / 255.0, 44.0 / 255.0, 24.0 / 255.0, 0.16]);
+            }
+        }
+        if self.solid {
+            let layout = inksolid::orbit_buttons_layout(self.last_paper, self.last_paper_h, &self.last_hands);
+            if let Some((x, y, size)) = inksolid::paint_orbit_buttons(c, &layout, self.orbit.flat(), self.hover_button)
+            {
+                labels.push(InkLabel {
+                    text: "3D".into(),
+                    x,
+                    y,
+                    size,
+                    align: (Anchor::Middle, Anchor::Middle),
+                    color: crate::ink::pen::LINE,
+                });
             }
         }
         if let Some(st) = &self.strip {
@@ -1702,6 +1877,39 @@ mod tests {
         assert_eq!(sheet.key(&w, "KeyQ"), SheetAct::Turn);
         assert!(sheet.orbit.goal_yaw < yaw);
         assert!(sheet.tick(0.05));
+        while sheet.tick(0.05) {}
+        let labels = sheet.paint_overlay(&mut c, &w, v, 0.0);
+        assert!(labels.iter().all(|l| l.text != "3D"));
+        let b = inksolid::orbit_buttons_layout(400.0, 300.0, &[])[1];
+        assert!(sheet.control(b.x, b.y));
+        assert_eq!(sheet.hover(&w, b.x, b.y).label, "Turn right (E)");
+        let yaw = sheet.orbit.goal_yaw;
+        assert_eq!(sheet.pick_at(&w, b.x, b.y), SheetAct::Turn);
+        assert!(sheet.orbit.goal_yaw > yaw);
+        while sheet.tick(0.05) {}
+        sheet.paint_static(&mut c, &w, v, 0.0, &[], None);
+        assert!(sheet.solid_image.is_some(), "the drawing at rest is kept");
+        let home = inksolid::orbit_buttons_layout(400.0, 300.0, &[])[7];
+        sheet.pick_at(&w, home.x, home.y);
+        assert!(sheet.take_home() && !sheet.take_home());
+        // Me's lock: a turn keeps the player at their paper point
+        sheet.key(&w, "Home");
+        assert!(sheet.reframe(&w, v).is_none());
+        let at = sheet.paper_of(v, p.0, p.1, Some(0.0));
+        sheet.key(&w, "KeyE");
+        let mut v2 = v;
+        while sheet.tick(0.05) {
+            if let Some(n) = sheet.reframe(&w, v2) {
+                v2 = n;
+            }
+        }
+        let after = sheet.paper_of(v2, p.0, p.1, Some(0.0));
+        assert!((after.0 - at.0).abs() < 1e-6 && (after.1 - at.1).abs() < 1e-6, "{at:?} {after:?}");
+        // a pan inside the margin blits the kept image
+        sheet.paint_static(&mut c, &w, v2, 0.0, &[], None);
+        let u0 = sheet.solid_image.as_ref().map(|k| k.u0);
+        sheet.paint_static(&mut c, &w, View { ox: v2.ox + 5.0, ..v2 }, 0.0, &[], None);
+        assert_eq!(sheet.solid_image.as_ref().map(|k| k.u0), u0);
         sheet.set_solid(false);
         assert_eq!(sheet.key(&w, "KeyQ"), SheetAct::None);
     }

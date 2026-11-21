@@ -50,6 +50,10 @@ pub mod wave;
 pub mod win_feed;
 // pkg-winrows-netrows2
 pub mod win_answers;
+// pkg-winrows-netrows3
+pub mod roll_tracker;
+// pkg-winrows-wsscene
+pub mod scene_words;
 pub mod window_fields;
 pub mod wire_io;
 pub mod world_publish;

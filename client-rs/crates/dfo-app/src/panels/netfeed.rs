@@ -52,6 +52,7 @@ pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     super::netfeed_trade::fill_trade(feed, world, rows); // pkg-panels-trade
     super::netfeed_open::fill_open(feed, world, rows); // pkg-panels-open
     super::netfeed_acct::fill_acct(feed, world, rows); // pkg-panels-acct
+    super::netfeed_open_decor::fill_decor_views(feed, world, rows); // pkg-panels-open
 }
 
 /// Once a frame: the net world's account asks (the staff messages' reads and OKs) sent through the account service,

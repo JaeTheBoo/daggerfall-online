@@ -815,6 +815,7 @@ mod tests {
                 enter_marker: None,
             },
             markers: Vec::new(),
+            map_id: 0,
         };
         assert_eq!(Delve::new(&d, &Collider::new()).sites().count(), 0);
     }

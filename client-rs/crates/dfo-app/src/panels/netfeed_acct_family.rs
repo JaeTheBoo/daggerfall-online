@@ -1,0 +1,493 @@
+//! src/ui/familyPages.js's provider reads (src/scenes/legacyHost.js `switchRefusal`, `mantleRefusal`; world.js
+//! `setFamilyProvider`) over a family record the account holds (`/v1/realm/lineages`): the person's card
+//! (`personCard`, `personChips`, `ageWord`, `livesLine`), Play as and Pass the mantle with their refusals, the House
+//! page (`drawHousePage`, `deedLine`) and the guide (`familyGuide`). The law is dfo-tail's legacy port.
+// CLIENT-DECIDES: online no fight is read here (`deps.inFight` false: the realm refuses a switch mid-fight itself),
+// the toll is the Standard share (`legacySettings().tollShare` 0.06), and Family In World reads on.
+// shortcut: a press (Play as, Pass the mantle, Make this the family home, the seat) goes out as a UI intent only;
+// the switch's save-and-join (legacyHost.js switchTo, passMantle) is the realm character's and the seat needs the town
+// stood (familySeatHere). Upgrade when the realm session plays another member.
+
+use dfo_tail::legacy::{age, family as fam, household};
+use dfo_ui_social::family::{CardAct, HouseView, Model};
+use serde_json::Value;
+
+fn s<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or("")
+}
+
+fn truthy(v: Option<&Value>) -> bool {
+    match v {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),
+        Some(Value::String(t)) => !t.is_empty(),
+        _ => true,
+    }
+}
+
+fn kind(p: &Value) -> &str {
+    p.get("kind").and_then(Value::as_str).unwrap_or("member")
+}
+
+fn name(p: &Value) -> String {
+    fam::full_name_of(s(p, "given"), s(p, "surname"))
+}
+
+pub fn model_of(f: &Value) -> Model {
+    if s(f, "model") == "enduring" {
+        Model::Enduring
+    } else {
+        Model::Bloodline
+    }
+}
+
+/// familyPages.js `raceWord`.
+fn race_word(race: &str) -> String {
+    match race {
+        "DarkElf" => "Dark Elf".into(),
+        "HighElf" => "High Elf".into(),
+        "WoodElf" => "Wood Elf".into(),
+        r => r.into(),
+    }
+}
+
+/// familyPages.js `identityLine`.
+pub fn identity_line(p: &Value) -> String {
+    let race = race_word(s(p, "race"));
+    if kind(p) != "member" {
+        let house = p.pointer("/realm/house").and_then(dfo_seats::house::house_line);
+        return match house {
+            Some(h) if kind(p) == "player" => format!("{race} - {h}"),
+            _ => race,
+        };
+    }
+    let level = p.get("level").and_then(Value::as_f64).unwrap_or(1.0);
+    let lv = if truthy(p.get("characterId")) || level > 1.0 { format!(", level {level}") } else { String::new() };
+    format!("{race} {}{lv}", s(p, "className"))
+}
+
+/// world.js `legacyDateText`: "day month, 3E year".
+pub fn date_text(minutes: f64) -> String {
+    let d = dfo_travel::clock::date_from_classic_minutes(minutes.floor().max(0.0));
+    let month = dfo_ui_marks::quest::MONTH_NAMES.get(d.month as usize).copied().unwrap_or("");
+    format!("{} {month}, 3E {}", d.day + 1.0, d.year)
+}
+
+/// familyPages.js `personChips`.
+pub fn person_chips(f: &Value, p: &Value) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let died = p.get("died").filter(|d| !d.is_null());
+    let current = p.get("id").is_some() && p.get("id") == f.get("currentId");
+    if let Some(d) = died {
+        out.push(
+            match s(d, "cause") {
+                "years" => "Died of years",
+                "gone" => "Gone from the realm",
+                _ => "Fallen",
+            }
+            .into(),
+        );
+    }
+    let rest =
+        died.and_then(|_| f.get("remains").and_then(Value::as_array)?.iter().find(|r| r.get("of") == p.get("id")));
+    match rest {
+        Some(r) if s(r, "state") == "rested" => out.push("At peace".into()),
+        Some(r) => out.push(if s(r, "state") == "taken" { "Carried home" } else { "Lies unclaimed" }.into()),
+        None if current => out.push("Played".into()),
+        None if truthy(p.get("retired")) || p.get("retired").is_some_and(|r| r.is_number()) => {
+            out.push("Retired".into())
+        }
+        None => {}
+    }
+    if died.is_none() && model_of(f) == Model::Enduring && age::is_elder(Some(p), None) {
+        out.push("Elder".into());
+    }
+    match kind(p) {
+        "resident" => out.push("Wed into the house".into()),
+        "player" => out.push("Wed from another house".into()),
+        "union" => out.push(dfo_tail::legacy::union_kin::raised_word(p)),
+        _ => {}
+    }
+    let minor = truthy(p.get("minor"));
+    if died.is_none() && minor {
+        out.push("A child".into());
+    }
+    if died.is_none() && p.get("characterId").is_none_or(Value::is_null) && !current && kind(p) == "member" {
+        out.push("Not yet played".into());
+    }
+    if died.is_none()
+        && kind(p) == "member"
+        && model_of(f) == Model::Bloodline
+        && p.get("heir") == Some(&Value::Bool(true))
+    {
+        out.push("Has an heir".into());
+    }
+    out
+}
+
+/// familyPages.js `ageWord`.
+fn age_word(f: &Value, p: &Value) -> Option<String> {
+    let died = p.get("died").is_some_and(|d| !d.is_null());
+    if kind(p) != "member" || (truthy(p.get("minor")) && !died) {
+        return None;
+    }
+    let a = age::age_of(Some(p), None);
+    if died {
+        return Some(format!("{a} at death"));
+    }
+    (model_of(f) == Model::Enduring).then(|| format!("{a} of {}", age::span_of(p.get("race"))))
+}
+
+/// familyPages.js `livesLine`.
+pub fn lives_line(f: &Value, p: &Value) -> Option<String> {
+    let alive = fam::is_alive(Some(p));
+    if alive && kind(p) == "player" {
+        return Some("With their own house, wherever its road leads".into());
+    }
+    if !alive || kind(p) != "member" || p.get("id") == f.get("currentId") {
+        return None;
+    }
+    let home = household::home_of(f, p);
+    if home.is_null() {
+        return Some("Out on their own travels".into());
+    }
+    if truthy(home.get("lent")) {
+        let seat = f.pointer("/seat/loc").and_then(Value::as_str).unwrap_or("the family seat");
+        return Some(format!("In {seat}, among its townsfolk"));
+    }
+    let houses = f.get("houses").and_then(Value::as_array).cloned().unwrap_or_default();
+    let h = houses.iter().find(|x| household::same_house(Some(x), Some(&home)));
+    let loc = h.map(|h| s(h, "location")).unwrap_or("");
+    let at = if loc.is_empty() { String::new() } else { format!(" in {loc}") };
+    Some(if household::same_house(Some(&home), household::family_home(f)) {
+        format!("At the family home{at}")
+    } else {
+        format!("In their own house{at}")
+    })
+}
+
+/// familyPages.js `deedLine`.
+pub fn deed_line(f: &Value, h: &Value) -> String {
+    let Some(holder) = fam::person_of(f, h.get("by")) else { return "A deed of the house".into() };
+    let n = name(holder);
+    if !fam::is_alive(Some(holder)) {
+        return format!("The late {n}'s deed, which passes to whoever carries on the line");
+    }
+    match h.get("from").filter(|v| v.is_i64() || v.is_u64()).and_then(|id| fam::person_of(f, Some(id))) {
+        Some(from) => format!("{n}'s deed, left by {}", name(from)),
+        None => format!("{n}'s deed"),
+    }
+}
+
+const STAT_KEYS: [&str; 8] =
+    ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"];
+
+fn cap(k: &str) -> String {
+    let mut c = k.chars();
+    c.next().map_or(String::new(), |h| h.to_uppercase().chain(c).collect())
+}
+
+/// familyPages.js `personCard`'s lines, in the card's order: the name, the identity, the generation, the chips, the
+/// facts, the attributes (or the blood), the skill groups and the kin.
+pub fn card_lines(f: &Value, p: &Value) -> Vec<String> {
+    let mut out = vec![name(p), identity_line(p)];
+    if kind(p) == "member" {
+        let word = dfo_tail::legacy::leaf::house_word(f.get("surname"));
+        let of = if word.is_empty() { String::new() } else { format!(" of {word}") };
+        let gen = p.get("gen").and_then(Value::as_i64).unwrap_or(0);
+        out.push(format!("Generation {} of the house{of}", gen + 1));
+    }
+    let chips = person_chips(f, p);
+    if !chips.is_empty() {
+        out.push(chips.join(" · "));
+    }
+    if let Some(a) = age_word(f, p) {
+        out.push(format!("Age: {a}"));
+    }
+    if let Some(b) = p.get("born").and_then(Value::as_f64).filter(|b| *b != 0.0) {
+        out.push(format!("Born: {}", date_text(b)));
+    }
+    if let Some(d) = p.get("died").filter(|d| !d.is_null()) {
+        if s(d, "cause") != "gone" {
+            out.push(format!("Died: {}", date_text(d.get("at").and_then(Value::as_f64).unwrap_or(0.0))));
+        }
+        if let Some(loc) = d.pointer("/place/loc").filter(|l| truthy(Some(l))) {
+            let label = if matches!(s(d, "cause"), "fell" | "slain") { "Fell at" } else { "Died at" };
+            let loc = loc.as_str().map_or_else(|| loc.to_string(), str::to_string);
+            out.push(format!("{label}: {loc}"));
+        }
+    }
+    let toll = p.get("toll").and_then(Value::as_i64).unwrap_or(0);
+    if model_of(f) == Model::Enduring && toll > 0 {
+        out.push(format!("Arkay\u{2019}s toll: {toll} years"));
+    }
+    if let Some(l) = lives_line(f, p) {
+        out.push(format!("Lives: {l}"));
+    }
+    if let Some(st) = p.get("stats").filter(|v| v.is_object()) {
+        out.push("Attributes".into());
+        for k in STAT_KEYS {
+            let v = st.get(k).map(|v| v.to_string()).unwrap_or_default();
+            out.push(format!("{}: {v}", cap(k)));
+        }
+    } else if let Some(b) =
+        p.get("blood").filter(|b| STAT_KEYS.iter().any(|k| b.get(k).and_then(Value::as_f64).unwrap_or(0.0) > 0.0))
+    {
+        out.push("The blood".into());
+        for k in STAT_KEYS {
+            if let Some(v) = b.get(k).and_then(Value::as_f64).filter(|v| *v > 0.0) {
+                out.push(format!("{}: +{v}", cap(k)));
+            }
+        }
+    }
+    for (label, key) in [("Primary skills", "primary"), ("Major skills", "major"), ("Minor skills", "minor")] {
+        let ids: Vec<i64> = p
+            .pointer(&format!("/groups/{key}"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_i64)
+            .collect();
+        if ids.is_empty() {
+            continue;
+        }
+        out.push(label.into());
+        for id in ids {
+            let sk = dfo_sheet::skills::SKILL_NAMES_EN
+                .get(id as usize)
+                .map_or_else(|| format!("Skill {id}"), |n| n.to_string());
+            let k = id.to_string();
+            let v = match p.get("skills") {
+                Some(sv) if sv.is_object() || sv.is_array() => {
+                    sv.get(&k).or_else(|| sv.get(id as usize)).map(|v| v.to_string()).unwrap_or_default()
+                }
+                _ => p
+                    .get("hearth")
+                    .and_then(|h| h.get(&k).or_else(|| h.get(id as usize)))
+                    .and_then(Value::as_f64)
+                    .filter(|v| *v != 0.0)
+                    .map(|v| format!("+{v}"))
+                    .unwrap_or_default(),
+            };
+            out.push(format!("{sk}: {v}"));
+        }
+    }
+    let kin = |label: &str, list: Vec<&Value>, out: &mut Vec<String>| {
+        if !list.is_empty() {
+            out.push(format!("{label}: {}", list.iter().map(|k| name(k)).collect::<Vec<_>>().join(", ")));
+        }
+    };
+    kin("Parents", fam::parents_of(f, Some(p)), &mut out);
+    kin("Spouse", p.get("spouse").and_then(|sp| fam::person_of(f, Some(sp))).into_iter().collect(), &mut out);
+    kin("Siblings", fam::siblings_of(f, Some(p)), &mut out);
+    kin("Children", fam::children_of(f, Some(p)), &mut out);
+    out
+}
+
+/// legacyHost.js `switchRefusal(id)`: 'none' (no press at all) as `None`, else the press with its reason, if any.
+pub fn play_act(f: &Value, p: &Value) -> Option<CardAct> {
+    let retired = p.get("retired").is_some_and(|r| !r.is_null());
+    if !fam::is_alive(Some(p)) || kind(p) != "member" || p.get("id") == f.get("currentId") || retired {
+        return None;
+    }
+    let given = s(p, "given");
+    let why = if f.get("pending").is_some_and(|v| !v.is_null()) {
+        Some("Wait until the Succession is settled.".to_string())
+    } else if truthy(p.get("minor")) {
+        Some(format!("{given} is still a child. They come of age when the mantle passes to them."))
+    } else {
+        None
+    };
+    let n = name(p);
+    let arm_text = if truthy(p.get("characterId")) {
+        format!("{n} picks up where they left off. Your game is saved where you stand.")
+    } else {
+        format!("{n} sets out for the first time from the family seat. Your game is saved where you stand.")
+    };
+    Some(CardAct { label: format!("Play as {given}"), armed_label: format!("Yes, play as {given}"), arm_text, why })
+}
+
+/// legacyHost.js `mantleRefusal`, offered on the played elder's card of an Enduring house.
+pub fn mantle_act(f: &Value, p: &Value) -> Option<CardAct> {
+    let played = p.get("id").is_some() && p.get("id") == f.get("currentId");
+    if !played || model_of(f) != Model::Enduring || !age::is_elder(Some(p), None) {
+        return None;
+    }
+    let given = s(p, "given");
+    let why = f.get("pending").filter(|v| !v.is_null()).map(|_| "Wait until the Succession is settled.".to_string());
+    Some(CardAct {
+        label: "Pass the mantle".into(),
+        armed_label: "Yes, pass the mantle".into(),
+        arm_text: format!(
+            "{given} will retire for good, to keep the house. Press again to choose who carries the line on."
+        ),
+        why,
+    })
+}
+
+/// familyPages.js `drawHousePage`.
+pub fn house_view(f: &Value) -> HouseView {
+    let people: Vec<&Value> = f.get("people").and_then(Value::as_array).into_iter().flatten().collect();
+    let me = fam::current_of(f);
+    let mut facts = vec![("Model".to_string(), dfo_ui_social::family::model_word(model_of(f)).to_string())];
+    let seat = f.get("seat").filter(|v| truthy(v.get("loc")));
+    facts.push((
+        "Seat".into(),
+        match seat {
+            Some(st) => format!("{}, {}", s(st, "loc"), s(st, "region")),
+            None => "None yet (the first town you stand in)".into(),
+        },
+    ));
+    let gens = 1 + people
+        .iter()
+        .filter(|p| kind(p) == "member")
+        .map(|p| p.get("gen").and_then(Value::as_i64).unwrap_or(0))
+        .max()
+        .unwrap_or(0);
+    facts.push(("Generations".into(), gens.to_string()));
+    let living = people.iter().filter(|p| fam::is_alive(Some(p)) && kind(p) == "member").count();
+    facts.push(("Living".into(), living.to_string()));
+    let fallen_n = people.iter().filter(|p| p.get("died").is_some_and(|d| !d.is_null()) && kind(p) == "member").count();
+    facts.push(("Fallen".into(), fallen_n.to_string()));
+    if let Some(me) = me {
+        facts.push(("Head of the house".into(), name(me)));
+    }
+    if let Some(at) = f.get("founded").and_then(Value::as_f64).filter(|v| *v != 0.0) {
+        facts.push(("Founded".into(), date_text(at)));
+    }
+    let home = household::family_home(f);
+    let homes = f
+        .get("houses")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|h| {
+            let is_home = household::same_house(Some(h), home);
+            let loc = if s(h, "location").is_empty() { "A house" } else { s(h, "location") };
+            let place = if is_home { format!("{loc} - the family home") } else { loc.to_string() };
+            (place, deed_line(f, h), !is_home)
+        })
+        .collect();
+    let mut fallen: Vec<&&Value> = people
+        .iter()
+        .filter(|p| p.get("died").is_some_and(|d| !d.is_null() && s(d, "cause") != "gone") && kind(p) != "union")
+        .collect();
+    let at = |p: &Value| p.pointer("/died/at").and_then(Value::as_f64).unwrap_or(0.0);
+    fallen.sort_by(|a, b| at(b).partial_cmp(&at(a)).unwrap_or(std::cmp::Ordering::Equal));
+    let fallen = fallen
+        .into_iter()
+        .map(|p| {
+            let d = &p["died"];
+            let by = s(d, "by");
+            let how = match s(d, "cause") {
+                "years" => "died of their years".to_string(),
+                "slain" if !by.is_empty() => format!("was slain by {by}"),
+                "slain" => "was slain".into(),
+                _ if !by.is_empty() => format!("fell to {by}"),
+                _ => "fell".into(),
+            };
+            let wed = if kind(p) == "member" { "" } else { " (wed into the house)" };
+            let loc = d.pointer("/place/loc").and_then(Value::as_str).filter(|l| !l.is_empty());
+            let mut words = vec![how];
+            if let Some(l) = loc {
+                words.push(format!("at {l}"));
+            }
+            words.push(format!("on {}", date_text(at(p))));
+            (format!("{} - {}{wed}", name(p), identity_line(p)), words.join(" "))
+        })
+        .collect();
+    let seat_hint =
+        seat.is_some() && f.get("pending").is_none_or(Value::is_null) && me.is_some_and(|m| fam::is_alive(Some(m)));
+    HouseView {
+        title: {
+            let w = dfo_tail::legacy::leaf::house_word(f.get("surname"));
+            if w.is_empty() {
+                "The House".into()
+            } else {
+                format!("The House of {w}")
+            }
+        },
+        model: model_of(f),
+        facts,
+        // shortcut: familySeatHere needs the town stood; the move is not offered online yet
+        seat_here: None,
+        seat_hint,
+        seat: seat.map(|st| s(st, "loc").to_string()),
+        homes,
+        world_note: "Your family lives in the world while you play one of them. Talk to one to play as them.".into(),
+        fallen,
+    }
+}
+
+/// familyPages.js `familyGuide(model, tollShare)`; the numbers are the legacy law's (dfo-tail's consts).
+pub fn family_guide(model: Option<Model>, toll_share: f64) -> Vec<(String, String)> {
+    let pct = |f: f64| format!("{}%", (f * 100.0).round());
+    let enduring = format!(
+        "In an Enduring house a death is not the end, but it costs years: Arkay's toll takes {} of your race's lifespan each time (vampires and werebeasts pay none). From {} of your lifespan you are an Elder, and once it is spent, your next death is final.",
+        pct(toll_share),
+        pct(age::ELDER_SHARE)
+    );
+    let bloodline = "In a Bloodline house every death is final.";
+    let death = match model {
+        Some(Model::Bloodline) => bloodline.to_string(),
+        Some(Model::Enduring) => enduring,
+        None => format!("{enduring} {bloodline} A house's model is chosen once, when its founder is made."),
+    };
+    let rows: [(&str, String); 8] = [
+        ("Your house", "You belong to a family with a surname, a seat town and a family tree. Every member has their own face, age, stats and skills, and any grown, living member of the blood can be played.".into()),
+        ("Death", death),
+        ("Who carries on", "At a final death you choose who carries the line: any grown, living member of the blood who has not retired, or a newborn heir of the fallen if one is born. In a Bloodline house, the tree shows Has an heir on a member who will leave one, and an Elder who passes the mantle can always choose a newborn. Heirs are born in the family seat. With nobody left, the line ends and goes to the Hall of Ancestors.".into()),
+        ("What carries on", "Whoever carries the line on receives the estate: a quarter of the gold the fallen carried, at most 9,900. A newborn is also born with the blood (up to +3 on each stat, from the better parent's) and the hearth (up to +3 on each of a parent's primary and major skills).".into()),
+        ("Heirlooms and remains", "When one of the house dies for good, their best weapon or armor may stay where they fell as an heirloom, with their remains and a tenth of their purse (at most 2,500). The next of the line gets a quest to bring them home. An heirloom grows a step each time it is laid to rest beside the remains of the one who carried it (+5% damage or +2 armor a step, up to 5). Laying the remains to rest also gives +3 to the fallen's best skill (at most +9 on one skill).".into()),
+        ("Marriage and children", "With the Living World on, befriend a townsperson (a regard of +40) - not one of the watch, a traveller or your own blood - by talking with them once a day; townsfolk take Blunt kindly and Polite ill, and a regard fades half a point for each of your days apart. Paying a compliment and giving a gift (50 gold) raise it faster, each once a day under Tell me about. You are told when they count you a friend. Then court them under Tell me about, once a day - and a compliment, a gift, a hug, and from 34 affection a kiss, each once a day, warm the courtship too. At 100 affection you can propose, and you are wed at the temple in their town. While you both live, there is a 1 in 4 chance of a child every 30 days you play as the married one, up to 6 children. You can only play a child once the line passes to them.".into()),
+        ("Playing another", "Click anyone on the Family Tree to see their card. A grown, living member of the blood can be played from it with Play as, but not during a fight or while a Succession waits. An Enduring Elder can Pass the mantle and retire. With the Living World and Family In World on, your family lives in the world, and you can meet one of them there to play them.".into()),
+        ("The tree", "Each plate is a person. \u{25c6} marks the one you play, and \u{271d} with a gray face marks the dead. A dotted line joins a married couple, and a solid line runs from parents to their children. Drag to move, and use the mouse wheel or + and \u{2212} to zoom.".into()),
+    ];
+    rows.into_iter().map(|(k, v)| (k.to_string(), v)).collect()
+}
+
+/// The guide's numbers are the law's: a pin, so a change of the law's consts is seen here.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn guide_numbers_are_the_laws() {
+        use dfo_tail::legacy::{heirloom as hl, marriage as mr};
+        assert_eq!((hl::HEIRLOOM_GEN_MAX, hl::BLESSING_POINTS, hl::BLESSING_SKILL_MAX), (5.0, 3.0, 9.0));
+        assert_eq!((mr::AFFECTION_MAX, mr::CHILD_DAYS, mr::CHILDREN_MAX), (100.0, 30.0, 6));
+        let g = family_guide(Some(Model::Enduring), 0.06);
+        assert!(g[1].1.contains("takes 6% of") && g[1].1.contains("From 75%"));
+    }
+
+    #[test]
+    fn card_play_mantle_and_house() {
+        let f = json!({
+            "model": "enduring", "surname": "Hlaalu", "currentId": 1,
+            "seat": { "loc": "Daggerfall", "region": "Daggerfall" },
+            "houses": [{ "mapId": 5, "buildingKey": 7, "location": "Daggerfall", "by": 1 }],
+            "people": [
+                { "id": 1, "given": "Ysolde", "surname": "Hlaalu", "race": "DarkElf", "className": "Nightblade", "level": 7, "characterId": "c1", "gen": 0, "startAge": 900, "children": [2] },
+                { "id": 2, "given": "Bran", "surname": "Hlaalu", "race": "Breton", "className": "Knight", "level": 1, "gen": 1, "parents": [1] },
+                { "id": 3, "given": "Aldric", "surname": "Hlaalu", "race": "Nord", "gen": 0, "died": { "cause": "slain", "by": "a troll", "at": 0 } }
+            ]
+        });
+        let bran = &f["people"][1];
+        let lines = card_lines(&f, bran);
+        assert_eq!(lines[0], "Bran Hlaalu");
+        assert_eq!(lines[1], "Breton Knight");
+        assert!(lines.iter().any(|l| l == "Parents: Ysolde Hlaalu"));
+        assert!(lines.iter().any(|l| l.contains("Not yet played")));
+        let p = play_act(&f, bran).unwrap();
+        assert_eq!(p.label, "Play as Bran");
+        assert!(p.why.is_none());
+        assert!(play_act(&f, &f["people"][0]).is_none(), "never the one played");
+        assert!(mantle_act(&f, &f["people"][0]).is_some(), "an elder of an Enduring house");
+        let h = house_view(&f);
+        assert_eq!(h.title, "The House of Hlaalu");
+        assert_eq!(h.homes[0].1, "Ysolde Hlaalu's deed");
+        assert_eq!(h.fallen[0].1.split(" on ").next(), Some("was slain by a troll"));
+    }
+}

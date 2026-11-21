@@ -69,14 +69,15 @@ fn ago_text(at_s: f64, now_s: f64) -> String {
 fn region_name(r: f64) -> String {
     dfo_assets::maps::REGION_NAMES.get(r.max(0.0) as usize).map_or("", |n| n).to_string()
 }
-// shortcut: a piece's and a good's own record name stand for pieceName and goodName (itemLongName of the minted
-// piece); materials are the catalogue's (names.rs). Upgrade when the piece mint reads the market's records.
+// marketPiecesHost.js marketPieceName: itemLongName of the piece its record mints (names.rs)
 fn piece_name(p: &Value) -> String {
-    p.get("name").and_then(Value::as_str).unwrap_or("a crafted piece").to_string()
+    super::names::minted_piece_name(p)
 }
 fn good_name(p: &Value) -> String {
     let c = p.get("stackCount").and_then(Value::as_f64).unwrap_or(1.0);
-    let name = p.get("name").and_then(Value::as_str).unwrap_or("a piece");
+    // tradePack.js goodName: the good's long name (itemLongName of its record)
+    let long = super::names::piece_name(p);
+    let name = if long.is_empty() { "a piece" } else { long.as_str() };
     if c > 1.0 {
         format!("{name} x{c}")
     } else {

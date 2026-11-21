@@ -40,6 +40,8 @@ pub struct WayDoor {
     /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
     pub cell: [i32; 2],
     pub map_id: u32,
+    /// The building is a tavern (BuildingTypes.Tavern, 15): a Wyrd Sister stands at its door in the festival.
+    pub tavern: bool, // pkg-panels-open
     /// The building's record (its BuildingData: type, faction, quality), on a town's building door.
     pub building: Option<super::context::Building>,
 }
@@ -108,6 +110,8 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
                 record,
                 cell: [x as i32, y as i32],
                 map_id,
+                // pkg-panels-open: witchesDecor.js witchesDressing stands a Wyrd Sister at each tavern's door
+                tavern: rmb.fld_header.building_data_list.get(record as usize).is_some_and(|b| b.building_type == 15),
                 building: (kind == DoorType::Building).then(|| building_of(record)).flatten(),
             };
             for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {
@@ -331,5 +335,63 @@ mod tests {
         assert!((t - (3.0 - 0.75)).abs() < 1e-9, "the box is padded square to the door's width: {t}");
         assert_eq!(pick([0.0, 1.0, -3.0], [0.0, 0.0, -1.0], &doors), None);
         assert_eq!(pick([0.0, 1.0, -100.0], [0.0, 0.0, 1.0], &doors), None, "past the ray's reach");
+    }
+}
+
+/// The place's surfaces as world triangles, for the activation ray's wall test (activate.js: a collider raycast
+/// rejects a target behind geometry).
+#[derive(Clone, Debug, Default)]
+pub struct Walls(pub Vec<[[f32; 3]; 3]>);
+
+impl Walls {
+    /// Every mesh's triangles, placed by its model matrix.
+    pub fn of(meshes: &[dfo_render::MeshData]) -> Walls {
+        let mut out = Vec::new();
+        for m in meshes {
+            let p = |i: u32| {
+                let v = &m.positions[i as usize * 3..i as usize * 3 + 3];
+                let t = &m.model;
+                [0, 1, 2].map(|r| t[r] * v[0] + t[4 + r] * v[1] + t[8 + r] * v[2] + t[12 + r])
+            };
+            for tri in m.indices.chunks_exact(3) {
+                out.push([p(tri[0]), p(tri[1]), p(tri[2])]);
+            }
+        }
+        Walls(out)
+    }
+
+    /// The nearest surface along the ray within `max`, or infinity (Moller-Trumbore, both faces).
+    pub fn raycast(&self, eye: [f64; 3], dir: [f64; 3], max: f64) -> f64 {
+        let sub = |a: [f64; 3], b: [f64; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        let cross = |a: [f64; 3], b: [f64; 3]| {
+            [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+        };
+        let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let mut best = f64::INFINITY;
+        for t in &self.0 {
+            let [a, b, c] = t.map(|v| v.map(f64::from));
+            let (e1, e2) = (sub(b, a), sub(c, a));
+            let h = cross(dir, e2);
+            let det = dot(e1, h);
+            if det.abs() < 1e-12 {
+                continue;
+            }
+            let f = 1.0 / det;
+            let s = sub(eye, a);
+            let u = f * dot(s, h);
+            if !(0.0..=1.0).contains(&u) {
+                continue;
+            }
+            let q = cross(s, e1);
+            let v = f * dot(dir, q);
+            if v < 0.0 || u + v > 1.0 {
+                continue;
+            }
+            let d = f * dot(e2, q);
+            if d > 1e-6 && d < best && d <= max {
+                best = d;
+            }
+        }
+        best
     }
 }

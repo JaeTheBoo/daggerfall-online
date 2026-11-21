@@ -31,7 +31,7 @@ fn tab_of(it: &dfo_items::Item) -> u8 {
 /// A save item's doll fields (paperDoll.js `paperdollItemImage` reads them): the group, the template's player
 /// picture, draw order and variants, and the item's own material, variant, dye, slot and artifact record. None for a
 /// group the doll does not wear or a template the book lacks.
-fn look_of(it: &dfo_items::Item) -> Option<Look> {
+pub(crate) fn look_of(it: &dfo_items::Item) -> Option<Look> {
     let groups = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
     let group = groups.iter().position(|g| it.in_group(g))? as u8;
     let ti = it.template_index()?;
@@ -75,6 +75,11 @@ fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
         look: look_of(it),
         ..Item::default()
     }
+}
+
+/// pkg-worldhosts: a stock list's pieces (stockLists.js stockPile's `ls[0]`, each a save item) as a pile's loot lines.
+pub fn pile_lines(list: &[Value], p: &Player) -> Vec<Item> {
+    list.iter().filter_map(dfo_items::Item::from_value).enumerate().map(|(i, it)| line_of(i, &it, p)).collect()
 }
 
 /// The Enhanced pack's page (src/ui/packPages.js `pageOf`), as its index in `PACK_PAGES`.
@@ -184,6 +189,7 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     let carried = p.items.iter().map(|i| i.weight).sum::<f32>();
     p.encumbrance = (carried.round() as i32, dfo_sheet::derived::entity_max_encumbrance(me) as i32);
     p.notes = notes_of(save);
+    p.finished = finished_of(save);
     p.discovered = Some(discovered_of(save));
     p
 }
@@ -198,7 +204,16 @@ fn discovered_of(save: &Value) -> Vec<u32> {
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
 /// lines with the header and talk prefixes), as the journal prints them: the prefixes off, the blank lines out.
 pub(crate) fn notes_of(save: &Value) -> Vec<Vec<String>> {
-    let entries = save["quest"]["notebook"]["notebookEntries"].as_array();
+    entries_of(save, "notebookEntries")
+}
+
+/// The finished quests' entries as the save keeps them (questBridge snapshot's `notebook.finishedQuestEntries`).
+pub(crate) fn finished_of(save: &Value) -> Vec<Vec<String>> {
+    entries_of(save, "finishedQuestEntries")
+}
+
+fn entries_of(save: &Value, list: &str) -> Vec<Vec<String>> {
+    let entries = save["quest"]["notebook"][list].as_array();
     let words = |e: &Value| {
         let tokens = dfo_sysb::nr::notebook::convert_lines(e);
         tokens.into_iter().filter(|t| !t.text.is_empty()).map(|t| t.text).collect()

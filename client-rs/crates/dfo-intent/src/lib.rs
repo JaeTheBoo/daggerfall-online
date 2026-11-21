@@ -141,7 +141,8 @@ pub struct WorldView {
     /// The travel view (the overworld map): no snow lies and no creatures stand.
     #[serde(default)]
     pub overworld: bool,
-    /// How the player travels (TransportManager's mode: `Foot`, `Horse`, `Cart`, `Ship`, `Dragon`); empty is on foot.
+    /// The player's transport mode as this client set it (src/player/mountRig.js onMode, the transport window's
+    /// `Mode`): `Horse`, `Cart`, `Ship`, `Dragon`; empty or `Foot` on foot.
     #[serde(default)]
     pub transport: String,
 }
@@ -309,6 +310,9 @@ pub struct Player {
     pub quests: Vec<Vec<String>>,
     /// The notebook's entries.
     pub notes: Vec<Vec<String>>,
+    /// The finished quests' entries (the notebook's `finishedQuestEntries`).
+    #[serde(default)]
+    pub finished: Vec<Vec<String>>,
     pub spells: Vec<Spell>,
     /// The conversation the server has open, if any.
     pub talk: Option<Talk>,
