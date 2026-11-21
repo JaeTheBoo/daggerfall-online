@@ -57,9 +57,13 @@ pub fn retro_aspect_viewport_rect(screen_w: f64, screen_h: f64, aspect: i32, hud
 /// off, and where the window is narrower than the target.
 pub fn retro_screen_rect(mode: i32, aspect: i32, screen_w: f64, screen_h: f64) -> Option<Rect> {
     let aspect = if mode != 0 { aspect } else { 0 };
-    if aspect == 0 || !(screen_w > 0.0) || !(screen_h > 0.0) {
+    // `!(w > 0)`: NaN fails too
+    if aspect == 0
+        || screen_w.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
+        || screen_h.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
+    {
         return None;
     }
     let pillar = retro_pillar_width(screen_w, screen_h, aspect);
-    (pillar > 0.0).then(|| Rect { x: pillar, y: 0.0, w: screen_w - pillar * 2.0, h: screen_h })
+    (pillar > 0.0).then_some(Rect { x: pillar, y: 0.0, w: screen_w - pillar * 2.0, h: screen_h })
 }

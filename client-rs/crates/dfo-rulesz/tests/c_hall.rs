@@ -2,8 +2,8 @@
 mod common;
 
 use common::check;
-use dfo_rulesz::hall_roll::hall_of_records_roll;
-use serde_json::{json, Value};
+use dfo_rulesz::hall_roll::{hall_of_records_roll, ArmsOf};
+use serde_json::json;
 
 #[test]
 fn the_roll_of_arms_is_the_js_one() {
@@ -15,7 +15,7 @@ fn the_roll_of_arms_is_the_js_one() {
             let e = table.get(tag)?;
             (e[0].is_null() || e[0] == n).then(|| e[1].clone())
         };
-        let lookup: Option<&dyn Fn(&str, &str) -> Option<Value>> = if table.is_null() { None } else { Some(&arms_of) };
+        let lookup: Option<ArmsOf> = if table.is_null() { None } else { Some(&arms_of) };
         json!(hall_of_records_roll(&a[0], &a[1], lookup))
     });
 }
