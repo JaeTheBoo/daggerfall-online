@@ -213,6 +213,8 @@ pub struct Driver {
     shelf_roll: Option<(i64, String, f64)>,
     shelf: Option<super::shelf::Shelf>,
     shelf_told: Vec<(i64, super::shelf::Told)>,
+    /// The pack watch over the save's lists: arrivals told to the home each second (packWatch.js).
+    pack_watch: Option<super::pack_watch::PackWatch>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     /// The screen acts sent to the home, in order (what a run reads back).
@@ -418,6 +420,7 @@ impl Driver {
             level_asked: None,
             claim: None,
             shelf_roll: None,
+            pack_watch: None,
             shelf: None,
             shelf_told: Vec::new(),
             acts_asked: Vec::new(),
@@ -760,6 +763,7 @@ impl Driver {
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
         self.entity = Some(save.clone());
+        self.pack_watch = Some(super::pack_watch::PackWatch::new(save));
         self.worn = Some(crate::hosts::gs::pump::worn_of_save(save));
         let items = save["items"].as_array().map_or(&[][..], Vec::as_slice);
         self.owned = dfo_net::pane_feed::transport_owned(items, false);
@@ -1179,6 +1183,19 @@ impl Driver {
             }
         }
         let Some(h) = self.home.as_mut() else { return };
+        if let (Some(w), Some(save)) = (self.pack_watch.as_mut(), self.entity.as_ref()) {
+            if w.due(now / 1000.0) {
+                if let Some((arrivals, asks)) = w.read(save) {
+                    match h.pack(arrivals, now) {
+                        Some((q, frame)) => {
+                            w.pending = Some((q, asks));
+                            self.relay_socks.send(HOME_SOCK, frame);
+                        }
+                        None => w.unsent(&asks),
+                    }
+                }
+            }
+        }
         let (events, out) = h.tick(now);
         for f in out {
             self.relay_socks.send(HOME_SOCK, f);
@@ -1699,6 +1716,20 @@ impl Driver {
                     }
                     Err(why) => self.said.push(account_refusal_text(&why).to_string()),
                 }
+            }
+            "packed" if self.pack_watch.as_ref().is_some_and(|w| w.pending.as_ref().is_some_and(|p| p.0 == q)) => {
+                let (Some(w), Some(save)) = (self.pack_watch.as_mut(), self.entity.as_mut()) else { return };
+                let Some((_, asks)) = w.pending.take() else { return };
+                let (line, changed) = w.answer(asks, frame.as_ref(), save);
+                if changed {
+                    if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                        let ids: Vec<u64> =
+                            save["items"].as_array().into_iter().flatten().filter_map(|i| i["id"].as_u64()).collect();
+                        p.items.retain(|i| ids.contains(&i.id));
+                        world.set_player(Some(p));
+                    }
+                }
+                self.said.extend(line);
             }
             "packed" => {
                 let Some(at) = self.shelf_told.iter().position(|(n, _)| *n == q) else { return };
@@ -2324,7 +2355,24 @@ fn inventory_save_step(
                 if items[at]["equipSlot"].is_number() {
                     return (true, say("Unequip it first."));
                 }
-                let it = items.remove(at);
+                let rules = crate::itemart::rules();
+                let unit = dfo_items::Item::from_value(&items[at]).map_or(0.0, |i| rules.effective_unit_weight_kg(&i));
+                let stack = items[at]["stackCount"].as_i64().filter(|n| *n > 0).unwrap_or(1);
+                let (kg, load) = (wagon_kg(save), wagon_load(save));
+                let fits = dfo_items::inventory::can_hold_amount(stack as f64, unit, kg, load) as i64;
+                let Some(items) = save["items"].as_array_mut() else { return (showing, None) };
+                // WagonCanHoldAmount: nothing fits, refused; a part fits, that part goes
+                if fits <= 0 {
+                    return (true, say(WAGON_FULL));
+                }
+                let it = if fits < stack {
+                    items[at]["stackCount"] = json!(stack - fits);
+                    let mut part = items[at].clone();
+                    part["stackCount"] = json!(fits);
+                    part
+                } else {
+                    items.remove(at)
+                };
                 wagon_list(save).push(it);
             }
         }
@@ -2342,15 +2390,50 @@ fn inventory_save_step(
         "dropGold" => {
             let carried = save["goldPieces"].as_f64().unwrap_or(0.0) as i64;
             // planDropGold: refused outright below 1 or above what the player carries
-            if let Some(n) = arg.filter(|n| *n >= 1 && *n <= carried) {
+            if let Some(asked) = arg.filter(|n| *n >= 1 && *n <= carried) {
+                let gp = dfo_items::inventory::GOLD_PIECE_WEIGHT_KG;
+                let fits =
+                    dfo_items::inventory::can_hold_amount(carried as f64, gp, wagon_kg(save), wagon_load(save)) as i64;
+                let n = asked.min(fits);
+                let notice = (asked > fits).then(|| format!("Your wagon could only hold {} gold pieces.", fits.max(0)));
+                if n < 1 {
+                    return (true, notice);
+                }
                 save["goldPieces"] = json!(carried - n);
                 let gold = json!({ "group": "Currency", "templateIndex": 276, "name": "Gold Pieces", "value": 1, "stackCount": n });
                 wagon_list(save).push(gold);
+                return (true, notice);
             }
         }
         _ => {}
     }
     (showing, None)
+}
+
+/// itemTransfer.js CANNOT_HOLD_TEXT.
+const WAGON_FULL: &str = "Your wagon cannot hold any more stuff.";
+
+/// wagonKinds.js wagonKgFor: the best wagon carried (the Small Cart, template 93, of its kind) sets the room.
+fn wagon_kg(save: &Value) -> f64 {
+    let kg = |k: &str| match k {
+        "caravan" => 2000.0,
+        "openWagon" => 1500.0,
+        _ => 750.0,
+    };
+    save["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|i| i["templateIndex"].as_i64() == Some(93))
+        .map(|i| kg(i["wagonKind"].as_str().unwrap_or("cart")))
+        .fold(750.0, f64::max)
+}
+
+/// What the wagon holds now (totalWeight of `wagonItems`).
+fn wagon_load(save: &Value) -> f64 {
+    let rules = crate::itemart::rules();
+    let list = save["wagonItems"].as_array().into_iter().flatten();
+    list.filter_map(dfo_items::Item::from_value).map(|i| rules.item_weight(&i)).sum()
 }
 
 /// The save's wagon list (`wagonItems`), made on demand as the JS makes it.
@@ -2386,6 +2469,22 @@ mod tests {
         step("remote", Some(0), true, true, &mut save);
         assert_eq!(save["items"].as_array().unwrap().len(), 2);
         assert_eq!(step("wagon", None, true, true, &mut save), (false, None));
+    }
+
+    #[test]
+    fn the_wagon_takes_what_its_kind_holds_and_no_more() {
+        use super::inventory_save_step as step;
+        let mut save = serde_json::json!({ "goldPieces": 1000, "items": [
+            { "id": 5, "group": "UselessItems2", "templateIndex": 1, "weightInKg": 150.0, "stackCount": 9 },
+            { "id": 6, "group": "UselessItems2", "templateIndex": 2, "weightInKg": 500.0 }
+        ]});
+        step("toWagon", Some(5), true, true, &mut save);
+        assert_eq!(save["wagonItems"][0]["stackCount"], 5, "a cart holds 750 kg: five of nine");
+        assert_eq!(save["items"][0]["stackCount"], 4);
+        assert_eq!(step("toWagon", Some(6), true, true, &mut save).1.as_deref(), Some(super::WAGON_FULL));
+        let said = step("dropGold", Some(1000), true, true, &mut save).1;
+        assert_eq!(said.as_deref(), Some("Your wagon could only hold 0 gold pieces."));
+        assert_eq!(save["goldPieces"], 1000);
     }
 
     use super::tests_support::{Hand, Scripted};

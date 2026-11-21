@@ -760,7 +760,9 @@ impl Client {
         let pool = &mut self.combat.gs.game.pool;
         pool.step(&self.world.scene.foes, &self.source.view().mobiles);
         self.dungeon.lying = pool.lying();
-        self.audio.bus.post_all(pool.cues.drain(..));
+        // the Audio tab's Monster Volume (monsterVolume.js): what a foe calls and strikes with
+        let loud = crate::panels::enh::volume_of(&self.screens.store, "Prefs/monsterVolume");
+        self.audio.bus.post_all(pool.cues.drain(..).map(|c| scaled(c, loud)));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // pkg-worldhosts: the town's merchant yards (src/scenes/merchantYardsHost.js frame), outdoors on the town's own
         let town = loaded.and_then(|l| l.town.as_ref()).filter(|_| outside);
@@ -2470,6 +2472,16 @@ fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
         (Some(u), Some(k)) if u != k && sheet(u) && sheet(k) => Some(k),
         _ => None,
     }
+}
+
+/// A cue at `k` times its own volume.
+fn scaled(mut c: dfo_audio::cues::Cue, k: f64) -> dfo_audio::cues::Cue {
+    use dfo_audio::cues::Cue;
+    match &mut c {
+        Cue::OneShot { volume, .. } | Cue::Play3d { volume, .. } => *volume *= k,
+        _ => {}
+    }
+    c
 }
 
 #[cfg(test)]
