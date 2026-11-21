@@ -20,7 +20,7 @@ pub const MORE: &str = "N - more";
 /// The way back to the first rows (the JS window's Esc goes; the talk's Goodbye does that here).
 pub const BACK: &str = "Back";
 /// TalkManager's 'talk' seed salt (livingTown.js `_talkSeed`: lwSeed(textSeed(res.id), 0x74616c6b)).
-const TALK_SALT: f64 = 0x7461_6c6b as u32 as f64;
+const TALK_SALT: f64 = 1_952_541_803.0;
 
 /// Where the talk stands.
 #[derive(Clone, Debug, Default, PartialEq)]
