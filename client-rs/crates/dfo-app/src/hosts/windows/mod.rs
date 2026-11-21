@@ -259,6 +259,13 @@ impl WindowHosts {
         out.take(self.step_events(rows));
         // pkg-winrows-drive
         out.take(self.step_drive(f, rows));
+        // pkg-winrows-rulesp
+        for w in self.mentor.take_words() {
+            if let feed::DriveWord::MentorProfile(next) = w {
+                out.says.extend(mentor::apply_profile(&mut self.drive.mentor, next));
+            }
+        }
+        // pkg-winrows-rulesp
         // pkg-winrows-callers
         out.take(self.lockpick.frame(f.now_ms));
         // pkg-winrows-legacy

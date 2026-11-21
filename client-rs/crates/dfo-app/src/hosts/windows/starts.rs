@@ -20,12 +20,10 @@ pub const NO_SITE_TEXT: &str = "No way to that province could be found. Your sto
 /// `STARTS_TEXT.openZone`: the tag on the Imperial Province's start, shut to a character born online.
 pub const OPEN_ZONE_TEXT: &str = "the open zone online";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    (
-        "starts",
-        "src/scenes/startsHost.js:begin (the waits and the move itself: the world's; the outcome is dfo-rulesk's)",
-    ),
-];
+pub const UNPORTED: &[(&str, &str)] = &[(
+    "starts",
+    "src/scenes/startsHost.js:begin (the waits and the move itself: the world's; the outcome is dfo-rulesk's)",
+)];
 
 /// A quest the machine runs, as the start rows read it.
 #[derive(Clone, Debug, Default)]
