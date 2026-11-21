@@ -209,6 +209,17 @@ impl MakerSel {
     }
 }
 
+/// holdingsPages.js stableAct's answer online, the mod off: the pair's acts name the switch; the rest is "Not here.".
+pub fn stable_said(verb: &str) -> String {
+    match verb {
+        "Summon" | "SendAway" | "SaveName" => {
+            let at = dfo_ui_social::holdings::option_path("feat:mod-horse-cart-and-cargo");
+            format!("Turn on Horse Cart and Cargo ({at}) to call your horse and wagon.")
+        }
+        _ => "Not here.".into(),
+    }
+}
+
 /// What a decorator press the placement tool owns says online (CLIENT-DECIDES).
 pub const DECOR_TOOL_LINE: &str = "Placing pieces is not ready online yet.";
 
@@ -465,6 +476,14 @@ impl AcctBook {
             ("decor", "Start" | "Act" | "Bar" | "Slot") => {
                 self.decor_press(ask);
                 return Some(UiRoute::Window);
+            }
+            // holdingsPages.js stableAct: with Horse Cart and Cargo off (this client's world has no horse runtime), the
+            // pair's acts say where the switch is; the upkeep's acts need the pair near, which no host says
+            // shortcut: horseCart.js summonTransport, sendTransportAway, renameHorse and upkeepRuntime.js act are not
+            // ported (>150 lines each). Upgrade when the world hosts the horse and cart runtime.
+            ("stable", v @ ("Summon" | "SendAway" | "SaveName" | "HorseCare" | "WagonCare")) => {
+                self.said.push(stable_said(v));
+                return Some(UiRoute::Refused);
             }
             ("captain", "setTree") => {
                 self.captain_tree = Some(sky_ids(&ask.args));
@@ -1831,5 +1850,19 @@ mod decor_tests {
         assert_eq!(b.said, [DECOR_TOOL_LINE]);
         b.heard(&asks[0], &json!({ "ok": true }), 0.0);
         assert_eq!(b.take_asks().len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod stable_tests {
+    use super::*;
+
+    #[test]
+    fn the_pairs_acts_name_the_switch_online() {
+        let mut b = AcctBook::default();
+        let ask = dfo_intent::UiAsk { screen: "stable".into(), verb: "Summon".into(), args: vec![] };
+        assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Refused)));
+        assert!(b.said[0].starts_with("Turn on Horse Cart and Cargo (") && b.said[0].contains("Settings"));
+        assert_eq!(stable_said("HorseCare"), "Not here.");
     }
 }
