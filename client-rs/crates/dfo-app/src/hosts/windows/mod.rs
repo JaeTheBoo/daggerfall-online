@@ -566,6 +566,13 @@ impl WindowHosts {
             // shortcut: whether the deed is the record's (`lent`) is the hold's caller's; the answer is read as a
             // plain hold until the realm's rows say so.
             (order_house::SCREEN, "hold") => order_house::OrderHouseHold::held(&a.reply, false).into_iter().collect(),
+            // pkg-winrows-rulesp
+            // shortcut: the sweep's clock reads the last frame's wall time; upgrade when answers carry their frame.
+            (vendor::SCREEN, "sweep") => {
+                self.vendor.sweep_answered(&data, self.drive.wall_ms);
+                Vec::new()
+            }
+            // pkg-winrows-rulesp
             _ => Vec::new(),
         };
         WinOut { says, ..Default::default() }
