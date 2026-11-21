@@ -896,16 +896,19 @@ fn local_play_dungeon() {
     let first = nearest(&mut r, &foes, &[]);
     r.step("held_foe", ok, json!({"foe": first.map(|f| f.0), "at": first.map(|f| f.1)}));
 
-    // the rows of body `canon`'s base list, as the server's loot word lays it (`b`: [container, g, items, hash])
+    // the rows body `canon` holds for this seat, as the server's loot frame lays them (game-server loot.js lootFrame):
+    // its base list (`s`) and the seat's own bonus (`b`), each [container, g, items, hash]
     let body_rows = |r: &Run, canon: &str| -> Option<usize> {
         let sent = r.gs_sent.lock().unwrap();
-        sent.iter().filter(|t| t.starts_with("heard Text") && t.contains(canon)).find_map(|t| {
+        let lists = sent.iter().filter(|t| t.starts_with("heard Text") && t.contains(canon)).filter_map(|t| {
             let text = &t[t.find('"')?..];
             let json = serde_json::from_str::<String>(text.trim_end_matches(')')).ok()?;
             let v: Value = serde_json::from_str(&json).ok()?;
-            let b = v["b"].as_array()?.iter().find(|b| b[0] == json!(canon))?;
-            Some(b[2].as_array().map_or(0, Vec::len))
-        })
+            let rows = ["s", "b"].iter().flat_map(|k| v[k].as_array().cloned().unwrap_or_default());
+            let n = rows.filter(|b| b[0] == json!(canon)).map(|b| b[2].as_array().map_or(0, Vec::len)).sum::<usize>();
+            (v["s"].is_array() || v["b"].is_array()).then_some(n)
+        });
+        lists.reduce(|a, b| a + b)
     };
     // walk to it and swing until it falls, facing it each frame
     let mut killed = None;
@@ -925,6 +928,9 @@ fn local_play_dungeon() {
                 rows.is_some()
             });
             eprintln!("local play: {canon} fell, its base list holds {rows:?} rows");
+            for t in r.gs_sent.lock().unwrap().iter().filter(|t| t.starts_with("heard ") && t.contains(&canon)) {
+                eprintln!("local play: heard of {canon}: {}", &t[..t.len().min(1500)]);
+            }
             if rows.is_some_and(|n| n > 0) {
                 killed = Some(k);
                 break;
