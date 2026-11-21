@@ -11,13 +11,12 @@ use dfo_actors::ai::foe_blows::BLOW_VERDICT_LIFE;
 use dfo_actors::enemy::sounds::{is_class_enemy_id, sounds_of, KNIGHT_CITY_WATCH};
 use dfo_audio::clips::{hit_sound_for, ENEMY_HIT_VOLUME};
 use dfo_combat::damage::rules::{
-    enemy_knockback_applies, enemy_weight_classic_units, melee_hit_connects, weapon_knockback_speed,
-    MELEE_HIT_YAW_DEG,
+    enemy_knockback_applies, enemy_weight_classic_units, melee_hit_connects, weapon_knockback_speed, MELEE_HIT_YAW_DEG,
 };
 use dfo_rulesd::ai::enemy_motor::{within_yaw, EnemyAi};
 use dfo_rulesd::ai::tactics_brain::{Key, TacticsBrain};
-use dfo_sysa::blow_effects::{blow_effect_of, BlowEffect};
 use dfo_rulesm::served_swings::{zero_damage_hit_sound, SoundAt};
+use dfo_sysa::blow_effects::{blow_effect_of, BlowEffect};
 
 use crate::voices::{enemy_pain_voice, VoiceFoe};
 use crate::Play3d;
@@ -31,8 +30,10 @@ pub const PARRY_VOLUME: f64 = 1.1;
 pub const HIT2: i64 = 109;
 
 /// The kinds whose blows ring a parry when they do nothing (`ENEMY_BASICS[id].parrySounds`).
-const PARRY_KINDS: [i64; 28] =
-    [7, 8, 12, 15, 21, 24, 25, 26, 27, 31, 36, 38, 129, 130, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146];
+const PARRY_KINDS: [i64; 28] = [
+    7, 8, 12, 15, 21, 24, 25, 26, 27, 31, 36, 38, 129, 130, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144,
+    145, 146,
+];
 
 /// `ENEMY_BASICS[mobileType].parrySounds`.
 pub fn parry_sounds(mobile_type: i64) -> bool {

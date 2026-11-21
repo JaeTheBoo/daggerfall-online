@@ -1,6 +1,9 @@
 //! The combat laws the scene hosts share (src/scenes/hostCombat.js), each held to the JS by a conformance part
 //! (`conformance/dfo-rulest/<part>.mjs`). See README.md for what each module ports.
 
+// `!(a > b)` is the JS's own test, true when either side is NaN: the ports keep it word for word.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
 pub mod door;
 pub mod kit;
 pub mod landing;

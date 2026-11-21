@@ -64,6 +64,7 @@ pub fn play_enemy_clip(out: Option<Sound>, feet: [f64; 3], hearing: f64, scale: 
 /// `tickEnemySound(source, feet, playerFeet, dt, { collider, hearing, companion })` (EnemySounds FixedUpdate): one
 /// foe's attract clock stepped (a monster's at 40%, a companion's own), and what it played. With no player yet the
 /// clock still steps, out of reach. A companion's call plays at its own volume.
+#[allow(clippy::too_many_arguments)]
 pub fn tick_enemy_sound<R: FnMut() -> f64>(
     source: &mut EnemySoundSource<R>,
     feet: [f64; 3],

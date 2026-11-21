@@ -116,11 +116,8 @@ pub fn windup_door(
     if !brain.windup_holds(ai) {
         return Door::default();
     }
-    let (origin, yaw) = ai
-        .tac
-        .as_ref()
-        .and_then(|s| s.blow.as_ref())
-        .map_or((None, f64::NAN), |b| (Some(b.b.origin), b.b.yaw));
+    let (origin, yaw) =
+        ai.tac.as_ref().and_then(|s| s.blow.as_ref()).map_or((None, f64::NAN), |b| (Some(b.b.origin), b.b.yaw));
     let (v, back) = windup_weight(damage, blow, origin, yaw, foe.watchful, weak);
     let word = brain.windup_struck(ai, cx, weight(), v).and_then(Word::parse);
     after(word, foe, body, blow, false, back, rolls)

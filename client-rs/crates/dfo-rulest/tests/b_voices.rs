@@ -61,7 +61,9 @@ fn b_voices() {
             let curse = match a[4].as_str() {
                 Some("vampirism") => Some(Curse::Vampirism(VampirismCurse::default())),
                 Some("lycanthropy") => Some(Curse::Lycanthropy(LycanthropyCurse::default())),
-                Some("beast") => Some(Curse::Lycanthropy(LycanthropyCurse { is_transformed: true, ..Default::default() })),
+                Some("beast") => {
+                    Some(Curse::Lycanthropy(LycanthropyCurse { is_transformed: true, ..Default::default() }))
+                }
                 _ => None,
             };
             let entity = FormsEntity { curse, female: a[3] == true, max_health: opt(&a[5]), ..Default::default() };
@@ -80,7 +82,9 @@ fn b_voices() {
                 shot.map(|(c, vol, rate)| vec![json!([c, vol, num(rate)])]).unwrap_or_default()
             ])
         }
-        "playerVoice:none" => json!([play_player_voice(None), play_player_voice(Some(Voice { clip: -1, pitch_lift: 0.0 }))]),
+        "playerVoice:none" => {
+            json!([play_player_voice(None), play_player_voice(Some(Voice { clip: -1, pitch_lift: 0.0 }))])
+        }
         _ => panic!("unknown case {name}"),
     });
 }

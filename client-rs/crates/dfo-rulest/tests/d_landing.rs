@@ -46,7 +46,8 @@ fn d_landing() {
         "parrySounds" => json!(parry_sounds(a[0].as_i64().unwrap())),
         "applyDamageToNonPlayer" => {
             let damage = f(&a[0]);
-            let weapon = StrikeWeapon { held: a[2] == true, armed: a[2] == true, swing_clip: a[1].as_i64().unwrap() as i32 };
+            let weapon =
+                StrikeWeapon { held: a[2] == true, armed: a[2] == true, swing_clip: a[1].as_i64().unwrap() as i32 };
             let attacker = Striker { is_class: a[3] == true, feet: pt(&a[4]) };
             let mut ai = (!a[5].is_null()).then(|| {
                 let b = &a[5];
@@ -140,7 +141,8 @@ fn d_landing() {
             let mut ai = ai_at(pt(&a[1]).unwrap());
             let now = 12.0;
             if let Some(fx) = a[0].as_array() {
-                ai.io.blow_fx = Some(BlowFx { kind: fx[0].as_str().unwrap().into(), iron: fx[1] == true, at: now + f(&fx[2]) });
+                ai.io.blow_fx =
+                    Some(BlowFx { kind: fx[0].as_str().unwrap().into(), iron: fx[1] == true, at: now + f(&fx[2]) });
             }
             let q = land_blow_effect(&mut ai, f(&a[2]), pt(&a[3]), now);
             let pushed: Vec<Value> = q

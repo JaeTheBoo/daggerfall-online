@@ -72,7 +72,12 @@ pub fn enemy_heavy_pain_voice(f: &mut VoiceFoe, rolls: &mut dyn FnMut() -> f64) 
 
 /// `enemyPainVoice(f, damage, rolls)` (WeaponManager.cs:597-607): a class foe's pain when struck, two in five; heavy at
 /// a quarter of its most health.
-pub fn enemy_pain_voice(f: &mut VoiceFoe, damage: f64, voices_on: bool, rolls: &mut dyn FnMut() -> f64) -> Option<Voice> {
+pub fn enemy_pain_voice(
+    f: &mut VoiceFoe,
+    damage: f64,
+    voices_on: bool,
+    rolls: &mut dyn FnMut() -> f64,
+) -> Option<Voice> {
     if !voices_on || !f.is_class || damage <= 0.0 {
         return None;
     }

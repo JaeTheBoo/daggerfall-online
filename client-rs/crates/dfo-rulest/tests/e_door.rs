@@ -131,24 +131,41 @@ fn e_door() {
             };
             let by = match a[8].as_str().unwrap() {
                 "peer" => By::Peer {
-                    wc: a[11].as_object().map(|w| PeerClass { k: f(&w["k"]), back: w["back"] == true, weak: w["weak"] == true }),
+                    wc: a[11].as_object().map(|w| PeerClass {
+                        k: f(&w["k"]),
+                        back: w["back"] == true,
+                        weak: w["weak"] == true,
+                    }),
                 },
                 "foe" => By::Foe { weapon: weapon(&a[12][0]), mobile_type: a[12][1].as_i64().unwrap() },
                 who => By::Player { weapon: weapon(&a[9]), claws: a[10] == true, from_player: who != "nobody" },
             };
             let blow = DoorBlow { kind, round: a[7] == true, by, from: pt(&a[13]) };
-            let foe = DoorFoe { mobile_type: a[3].as_i64().unwrap(), quiet_voice: a[18] == true, watchful: a[4] == true };
+            let foe =
+                DoorFoe { mobile_type: a[3].as_i64().unwrap(), quiet_voice: a[18] == true, watchful: a[4] == true };
             let mut host = Host;
             let mut cx = Cx { collider: &col, host: &mut host };
             let mut asked = 0;
-            let d = windup_door(&mut brain, &mut ai, &mut cx, foe, f(&a[14]), &blow, || 100.0, || {
-                // feudWeakBlow asks its hook only for a revenant
-                asked += i32::from(a[16] == true);
-                a[16] == true && a[15] == true
-            }, &mut || 0.5);
+            let d = windup_door(
+                &mut brain,
+                &mut ai,
+                &mut cx,
+                foe,
+                f(&a[14]),
+                &blow,
+                || 100.0,
+                || {
+                    // feudWeakBlow asks its hook only for a revenant
+                    asked += i32::from(a[16] == true);
+                    a[16] == true && a[15] == true
+                },
+                &mut || 0.5,
+            );
             let taken = ai.tac.as_ref().and_then(|t| t.blow.as_ref()).and_then(|b| b.taken);
-            let feud = (d.feud_stagger || d.feud_back).then(|| json!([i32::from(d.feud_stagger), i32::from(d.feud_back)]));
-            let played: Vec<Value> = d.feedback.plays.iter().map(|p| json!([p.clip, p.at.map(num), num(p.volume)])).collect();
+            let feud =
+                (d.feud_stagger || d.feud_back).then(|| json!([i32::from(d.feud_stagger), i32::from(d.feud_back)]));
+            let played: Vec<Value> =
+                d.feedback.plays.iter().map(|p| json!([p.clip, p.at.map(num), num(p.volume)])).collect();
             json!([d.word.map(|w| format!("{w:?}").to_lowercase()), taken.map(num), asked, feud, played])
         }
         _ => panic!("unknown case {name}"),

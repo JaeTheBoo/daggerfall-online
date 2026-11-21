@@ -66,6 +66,8 @@ dfo-rulesi = { path = "../dfo-rulesi" }
 dfo-rulesk = { path = "../dfo-rulesk" }
 # pkg-dungeon: bodyLootHost.js owner half and the served swing's damage-frame pass (served_swings)
 dfo-rulesm = { path = "../dfo-rulesm" }
+# hostCombat.js's combat laws: the own foes' landing, voices and sounds
+dfo-rulest = { path = "../dfo-rulest" }
 # pkg-dungeon: the wear host's kits map
 indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)

@@ -3,9 +3,9 @@ mod common;
 
 use common::{check, f, num};
 use dfo_items::rri::Rri;
-use dfo_rulest::kit::*;
 use dfo_rulesd::ai::enemy_motor::{EnemyAi, EnemyOpts};
 use dfo_rulesd::ai::tactics_brain::BlowShot;
+use dfo_rulest::kit::*;
 use serde_json::{json, Value};
 
 fn tmpl(v: &Value) -> Option<f64> {
@@ -56,7 +56,11 @@ fn a_kit() {
                 })
                 .collect();
             let flipped = make_enemies_hostile(
-                shape.iter().zip(ais.iter_mut()).filter(|(s, _)| s[0] != "null").map(|(s, ai)| (s[0] == "dead", ai.as_mut())),
+                shape
+                    .iter()
+                    .zip(ais.iter_mut())
+                    .filter(|(s, _)| s[0] != "null")
+                    .map(|(s, ai)| (s[0] == "dead", ai.as_mut())),
             );
             json!([flipped, ais.iter().map(|ai| ai.as_ref().map(|a| a.is_hostile)).collect::<Vec<_>>()])
         }
