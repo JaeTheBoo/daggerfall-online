@@ -98,8 +98,8 @@ pub trait GroundQuery {
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
     fn grass(&self, x: f64, z: f64) -> Option<f64>;
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
-    /// The jungle floor's keep (src/scenes/world.js `keep(x, z, true)`: its records, grass and dirt).
-    // shortcut: the meadow's keep (grass records only); the ground holds no floorRecordsOf set yet.
+    /// The jungle floor's keep (src/scenes/world.js `keep(x, z, true)`: its records, grass and dirt); a ground with no
+    /// floor set answers the meadow's.
     fn floor(&self, x: f64, z: f64) -> Option<f64> {
         self.grass(x, z)
     }
@@ -118,6 +118,9 @@ impl GroundQuery for crate::exterior::Ground {
     }
     fn grass(&self, x: f64, z: f64) -> Option<f64> {
         self.grass_at(x, z)
+    }
+    fn floor(&self, x: f64, z: f64) -> Option<f64> {
+        self.floor_at(x, z)
     }
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
         self.grass_colour(x, z)

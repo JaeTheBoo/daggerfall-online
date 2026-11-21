@@ -181,6 +181,34 @@ impl EnhArt {
         let v = View::new(w, h, dress, self.fonts(dress));
         tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);
     }
+
+    /// The saddle panel (src/ui/enhanced/enhancedSaddle.js) in the bottom-right corner, its foot 10 px over whichever
+    /// of the HUD's lower boxes in `hud` it would meet (placeBar).
+    pub fn draw_saddle(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        d: &dfo_ui_enhanced::play::saddle::SaddleData,
+        hud: std::ops::Range<usize>,
+    ) {
+        use dfo_ui_enhanced::play::saddle::sheet;
+        let v = View::new(w, h, dress, self.fonts(dress));
+        let mut probe = Quads::new();
+        self.paint(&mut probe, dress, &sheet(&v, d));
+        let left = probe.iter().map(|k| k.x).fold(f64::INFINITY, f64::min);
+        let right = probe.iter().map(|k| k.x + k.w).fold(f64::NEG_INFINITY, f64::max);
+        let top = (q[hud].iter())
+            .filter(|k| k.y > h / 2.0 && k.x + k.w > left - 8.0 && k.x < right + 8.0)
+            .map(|k| k.y)
+            .fold(f64::INFINITY, f64::min);
+        if !top.is_finite() {
+            q.extend(probe);
+            return;
+        }
+        let placed = dfo_ui_enhanced::play::saddle::SaddleData { bottom: (top - 10.0).min(h - 12.0), ..d.clone() };
+        self.paint(q, dress, &sheet(&v, &placed));
+    }
 }
 
 /// `.qtrack`: a 260 px card 8 px off the right edge and 92 px down, its words right-aligned on a plate that fades in
