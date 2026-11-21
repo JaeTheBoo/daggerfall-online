@@ -4,6 +4,7 @@
 //! and the classic loot panel on a loot arrival (src/ui/classicLootPanel.js). The widgets are dfo-ui-frame's and
 //! dfo-ui-cards'; this only feeds and draws them over the world, under the windows.
 
+pub mod blood_art;
 pub mod boxes;
 pub mod doors;
 pub mod load_classic;
@@ -21,8 +22,6 @@ use dfo_ui_frame::blood::{screen_drops, BloodScreen};
 use dfo_ui_frame::loading::{tip_at, Loading};
 use dfo_ui_frame::prison::{PrisonOut, PrisonScreen};
 
-/// `BLOOD_RGB`: the drops' tint (bloodScreen.js draws the atlas cells untinted red-brown).
-const BLOOD_RGB: [f64; 3] = [0.55, 0.02, 0.02];
 /// How long a loot arrival's panel stays up, s.
 // shortcut: the JS panel follows the pile under the crosshair; here it shows each arrival for this long. Upgrade when
 // the pile under the crosshair is on the wire.
@@ -81,6 +80,8 @@ pub struct Mounted {
     /// The classic widgets opened by a key or a door (widgets.rs).
     pub widgets: widgets::Widgets,
     art: Option<widgets::WidgetArt>,
+    /// The blood atlas's texture and its spatter cells (bloodArt.js), once made.
+    blood_art: Option<(dfo_ui::TexId, Vec<[f64; 4]>)>,
 }
 
 impl Mounted {
@@ -113,7 +114,16 @@ impl Mounted {
                         seed ^= seed << 17;
                         (seed >> 11) as f64 / (1u64 << 53) as f64
                     };
-                    self.blood.spatter(share, &mut rng, None);
+                    // bloodScreen.js spatter: each drop's cell picked from the atlas with the same roll (`pickCell`)
+                    match self.blood_art.as_ref().map(|a| a.1.clone()) {
+                        Some(cells) => {
+                            let mut pick = |r: &mut dyn FnMut() -> f64| blood_art::pick_cell(&cells, r);
+                            self.blood.spatter(share, &mut rng, Some(&mut pick));
+                        }
+                        None => {
+                            self.blood.spatter(share, &mut rng, None);
+                        }
+                    }
                     self.seed = seed;
                     self.roll();
                 }
@@ -216,6 +226,10 @@ impl Mounted {
     ) {
         if self.art.is_none() {
             self.art = Some(arena2.map(|a| widgets::WidgetArt::load(gpu, ui, a)).unwrap_or_default());
+        }
+        if self.blood_art.is_none() {
+            let a = blood_art::build();
+            self.blood_art = Some((ui.upload(gpu, a.width, a.height, &a.rgba), a.spatter));
         }
     }
 
@@ -326,10 +340,9 @@ impl Mounted {
     pub fn draw(&mut self, q: &mut Quads, font: &Font, art: Option<&dfo_ui::msgbox::MsgBoxArt>, w: f64, h: f64) {
         self.size = (w, h);
         let m = native_metrics(w, h);
-        let from = q.len();
-        self.blood.draw(q, font.tex, BLOOD_RGB, w, h);
-        // shortcut: the blood atlas (src/combat/blood/bloodArt.js) is not loaded; the drops are flat squares.
-        q[from..].iter_mut().for_each(|d| d.tex = None);
+        if let Some((tex, _)) = &self.blood_art {
+            self.blood.draw(q, *tex, blood_art::BLOOD_BASE, w, h);
+        }
         if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
