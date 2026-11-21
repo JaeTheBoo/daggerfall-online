@@ -1264,6 +1264,8 @@ impl Client {
             let rows = rows.with_legacy(legacy);
             // pkg-winrows-wsbook2: the town book's rows
             let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
+            // pkg-winrows-spawnsrc: the open zone's drive words
+            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)

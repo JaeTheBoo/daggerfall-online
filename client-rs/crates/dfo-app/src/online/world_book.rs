@@ -29,6 +29,8 @@ pub struct WorldBook {
     legacy: LegacyBook,
     // pkg-winrows-wsbook2: the town book (registry, town economy, account answers)
     pub towns: crate::online::town_book::TownBook,
+    // pkg-winrows-spawnsrc: the open zone's sources and moments (online/wild_book.rs)
+    pub wild: crate::online::wild_book::WildBook,
 }
 
 fn region_value(v: Option<&Value>, region: i64) -> Option<&Value> {

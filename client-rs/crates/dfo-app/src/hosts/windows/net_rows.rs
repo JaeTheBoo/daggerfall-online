@@ -732,6 +732,21 @@ fn book_region(t: &TownHere, reg: Option<&crate::online::town_book::Registry>) -
         .to_string()
 }
 
+// pkg-winrows-spawnsrc
+impl NetRows {
+    /// The open zone's drive words (online/wild_book.rs): the halls' day, a hall entered, a spawn's pixel built.
+    pub fn with_wild(
+        mut self,
+        book: &mut crate::online::wild_book::WildBook,
+        arena2: Option<&std::path::Path>,
+        me: Option<(f64, f64)>,
+        wall_ms: f64,
+    ) -> Self {
+        self.drive.extend(book.drive(arena2, me, wall_ms));
+        self
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
