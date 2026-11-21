@@ -93,15 +93,21 @@ pub struct SocialFeed {
     pub guild: Option<Value>,
     /// The other players drawn here: name and feet in the scene.
     pub peers: Vec<(String, [f64; 3])>,
+    /// hosts3-peers2: the place's live foes (their kind and feet) and the street's walkers (name and feet), which a
+    /// ping's look can name.
+    pub foes: Vec<(i64, [f64; 3])>,
+    pub persons: Vec<(Option<String>, [f64; 3])>,
 }
 
-/// world.js's crowd picks for a ping: no walking persons are fed, the peers through `pickPeerInFront` on
-/// `rayPersonDistance`.
-struct PeerPicks<'a>(&'a [(String, [f64; 3])]);
+/// world.js's crowd picks for a ping: the street's walkers through townTalk.js `nearestPerson`, the peers through
+/// `pickPeerInFront`, both on `rayPersonDistance`.
+struct PeerPicks<'a>(&'a [(String, [f64; 3])], &'a [(Option<String>, [f64; 3])]);
 
 impl dfo_society::party_ping_caption::CaptionPicks for PeerPicks<'_> {
-    fn nearest_person(&mut self, _eye: [f64; 3], _dir: [f64; 3]) -> Option<(f64, Option<String>)> {
-        None
+    fn nearest_person(&mut self, eye: [f64; 3], dir: [f64; 3]) -> Option<(f64, Option<String>)> {
+        let feet: Vec<[f64; 3]> = self.1.iter().map(|p| p.1).collect();
+        let (i, d) = dfo_rulesg::road_strike::nearest_person(eye, dir, &feet)?;
+        Some((d, self.1[i].0.clone()))
     }
     fn peer_in_front(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<(f64, Option<String>)> {
         let mut best: Option<(f64, &String)> = None;
@@ -186,14 +192,29 @@ impl PingWorld for PingHere<'_> {
     fn nav_route(&mut self, _place: &str, _from: [f64; 3], _to: [f64; 3]) -> Option<Option<Vec<[f64; 3]>>> {
         Some(None)
     }
-    /// world.js's `pingSubject` with only its crowd's peers fed. shortcut: no foes, objects or walking persons are
-    /// fed yet; feed them when the combat host's picks reach this world.
+    /// world.js's `pingSubject`: the foe under the look (pickFoeHit), the crowd's walker and peer.
+    // shortcut: the room's activatables (a door, a searchable) are not fed (the look's targets and the room's objects
+    // are the interior and dungeon hosts'); a foe's own proper name and its elite mark are not fed either.
     fn subject(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<PingSubject> {
-        use dfo_society::party_ping_caption::{ping_crowd, ping_subject};
+        use dfo_society::party_ping_caption::{ping_crowd, ping_subject, FoeHit};
         let has = self.col.is_some();
+        let wall = self.col.as_ref().map(|c| PlaceRay(c.0));
+        let foe = pick_foe_hit(eye, dir, &self.feed.foes, reach, &|o, d, m| {
+            wall.as_ref().map_or(f64::INFINITY, |w| w.0.raycast(o, d, m, false))
+        });
+        let foe = foe.map(|(t, d)| FoeHit {
+            proper: None,
+            display: dfo_tail::revenant::kinds::enemy_display_name(t).unwrap_or("").to_owned(),
+            elite: false,
+            distance: d,
+        });
         let col = self.col.as_mut().map(|c| c as &mut dyn RayCollider);
-        let crowd = ping_crowd(eye, dir, reach, &mut PeerPicks(&self.feed.peers), col);
-        ping_subject(has, None, None, &crowd).map(|s| PingSubject { name: s.name, elite: s.elite, dist: s.dist })
+        let crowd = ping_crowd(eye, dir, reach, &mut PeerPicks(&self.feed.peers, &self.feed.persons), col);
+        ping_subject(has, foe.as_ref(), None, &crowd).map(|s| PingSubject {
+            name: s.name,
+            elite: s.elite,
+            dist: s.dist,
+        })
     }
     fn buildings(&self) -> Vec<Aabb> {
         Vec::new()
@@ -889,6 +910,34 @@ pub fn ping_quads(
     q
 }
 
+/// activate.js `pickFoeHit` (`pickFoeAlong`, every foe accepted): the nearest foe whose controller box (feet up,
+/// 0.45 m each side, 1.8 m tall) the ray meets within `distance` with no wall before it; its kind and the distance.
+// shortcut: every foe stands 1.8 m tall (the JS reads its AI's own height); read it once the foes carry it here.
+fn pick_foe_hit(
+    eye: [f64; 3],
+    dir: [f64; 3],
+    foes: &[(i64, [f64; 3])],
+    distance: f64,
+    wall: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+) -> Option<(i64, f64)> {
+    const HALF: f64 = 0.45;
+    const HEIGHT: f64 = 1.8;
+    let mut best: Option<(i64, f64)> = None;
+    for &(kind, f) in foes {
+        let aabb = ([f[0] - HALF, f[1], f[2] - HALF], [f[0] + HALF, f[1] + HEIGHT, f[2] + HALF]);
+        let Some(d) = crate::hosts::interior::doors::ray_aabb(eye, dir, aabb) else { continue };
+        if d > distance || d >= best.map_or(f64::INFINITY, |b| b.1) {
+            continue;
+        }
+        let w = wall(eye, dir, d);
+        if w.is_finite() && w < d - 0.05 {
+            continue;
+        }
+        best = Some((kind, d));
+    }
+    best
+}
+
 fn dist2(a: &[f64; 3], b: &[f64; 3]) -> f64 {
     (0..3).map(|k| (a[k] - b[k]).powi(2)).sum()
 }
@@ -901,11 +950,28 @@ mod tests {
     fn a_ping_names_the_nearest_peer_under_the_look_within_reach() {
         use dfo_society::party_ping_caption::CaptionPicks;
         let peers = vec![("Far".to_string(), [0.0, 0.0, 9.0]), ("Near".to_string(), [0.0, 0.0, 4.0])];
-        let mut p = PeerPicks(&peers);
+        let mut p = PeerPicks(&peers, &[]);
         let (eye, fwd) = ([0.0, 1.6, 0.0], [0.0, 0.0, 1.0]);
         assert_eq!(p.peer_in_front(eye, fwd, 64.0).map(|h| h.1), Some(Some("Near".into())));
         assert!(p.peer_in_front(eye, fwd, 3.0).is_none(), "past the reach is nothing");
         assert!(p.peer_in_front(eye, [0.0, 0.0, -1.0], 64.0).is_none(), "behind is nothing");
+    }
+
+    #[test]
+    fn a_ping_names_the_nearest_foe_and_walker_and_a_wall_hides_a_foe() {
+        use dfo_society::party_ping_caption::CaptionPicks;
+        let (eye, fwd) = ([0.0, 1.6, 0.0], [0.0, 0.0, 1.0]);
+        let foes = [(15, [0.0, 0.0, 6.0]), (16, [0.0, 0.0, 3.0]), (17, [5.0, 0.0, 2.0])];
+        let open = |_: [f64; 3], _: [f64; 3], _: f64| f64::INFINITY;
+        let (kind, d) = pick_foe_hit(eye, fwd, &foes, 64.0, &open).unwrap();
+        assert_eq!(kind, 16);
+        assert!((d - 2.55).abs() < 1e-9, "{d}");
+        assert!(pick_foe_hit(eye, fwd, &foes, 2.0, &open).is_none(), "past the reach");
+        let wall = |_: [f64; 3], _: [f64; 3], _: f64| 1.0;
+        assert!(pick_foe_hit(eye, fwd, &foes, 64.0, &wall).is_none(), "behind a wall");
+        let persons = vec![(Some("Ida".to_string()), [0.0, 0.0, 4.0]), (None, [0.0, 0.0, 8.0])];
+        let mut p = PeerPicks(&[], &persons);
+        assert_eq!(p.nearest_person(eye, fwd).map(|h| h.1), Some(Some("Ida".into())));
     }
 
     #[test]

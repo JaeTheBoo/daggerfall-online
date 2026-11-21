@@ -1346,7 +1346,17 @@ impl Client {
             f.maul_proofs = std::mem::take(&mut o.world.maul_proofs);
             f.relay.clone_from(&o.world.relay_v);
             // hosts3-peers: the players drawn here, which a ping's look can name (world.js pingCrowd's peers)
-            f.peers = self.peers.rows.iter().map(|p| (p.name.clone(), p.feet)).collect();
+            // hosts3-peers2: those a pick may land on (openPeers): a concealed one only when a party mate
+            f.peers = self.peers.open_peers(&o.world.social.picture.party_peers());
+            // hosts3-peers2: the place's foes and the street's walkers, for the ping's subject
+            let foe = |m: &dfo_intent::Mobile| match m.kind {
+                dfo_intent::MobileKind::Monster { mobile_type, .. } => {
+                    Some((i64::from(mobile_type), m.feet.map(f64::from)))
+                }
+                _ => None,
+            };
+            f.foes = dfo_intent::WorldSource::view(&o.world).mobiles.iter().filter_map(foe).collect();
+            f.persons = self.living.street_people();
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
@@ -1689,6 +1699,16 @@ impl Client {
                 None => Vec::new(),
             };
             self.peers.set_rows(rows);
+            // hosts3-peers2: the concealed peers' look (combatVisualsOn) and their shimmer's clock
+            let store = &self.screens.store;
+            let on = self.skin().is_enhanced() && store.get("pref:enhancedCombatVisuals", "true") == "true";
+            self.peers.step_veils(dt, on);
+            // hosts3-peers2: their steps and swings heard at them, and a dragon's riders on their dragons
+            let eye = self.cam.eye.map(f64::from);
+            let (steps, swings) = (store.get("pref:peerFootsteps", "true"), store.get("pref:peerAttackSounds", "true"));
+            let cues = self.peers.sounds(eye, steps != "false", swings != "false");
+            self.audio.bus.post_all(cues);
+            self.world.scene.sections.riders = self.peers.riders();
         }
         // pkg-dungeon
         let bow = crate::hosts::gs::is_bow(blade.as_ref());
@@ -2113,7 +2133,8 @@ impl Client {
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let tells = &self.world.scene.foes;
-            let shows = |id: u64| tells.iter().any(|f| f.id == id);
+            // hosts3-peers2: each peer sprite its own batch (remotePlayers.js), so its height and veil are its own
+            let shows = |id: u64| crate::hosts::peers::is_peer_mobile(id) || tells.iter().any(|f| f.id == id);
             // hosts3-peers: the sprite peers as mobiles beside the server's
             let peer_mobiles = self.peers.mobiles();
             let all;
@@ -2124,6 +2145,18 @@ impl Client {
                 all.as_slice()
             };
             let mut drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            // hosts3-peers2: the peer sprites' drawn heights, for their names
+            let owned = drawn.owners.iter().zip(&drawn.opaque).filter_map(|(o, b)| o.map(|id| (id, b.size[1].abs())));
+            self.peers.note_heights(owned.map(|(id, h)| (id, f64::from(h))));
+            // hosts3-peers2: a concealed peer's picture goes to the blended phase, veiled (INVIS-LOOK)
+            let veils = self.peers.veils();
+            let mut veiled = Vec::new();
+            for i in (0..drawn.owners.len()).rev() {
+                if let Some(v) = drawn.owners[i].and_then(|id| veils.iter().find(|v| v.0 == id)) {
+                    drawn.owners.remove(i);
+                    veiled.push(BlendedBatch { batch: drawn.opaque.remove(i), blend: v.2 });
+                }
+            }
             // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
             if let Some(a) = self.arena2.as_deref() {
                 let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
@@ -2135,13 +2168,20 @@ impl Client {
             drawn.opaque.extend(self.sprites.still(&still, &mut up));
             // pkg-worldhosts end
             // pkg-dungeon: the peers drawn from their looks as the server dresses them (remotePlayers.js's dolls)
-            drawn.opaque.extend(self.sprites.dolls(&peers, &mut up));
+            // hosts3-peers2: a veiled peer's doll (its own picture, on its feet) is drawn veiled
+            for batch in self.sprites.dolls(&peers, &mut up) {
+                let feet = |v: &&(u64, [f64; 3], FlatBlend)| batch.bases.first() == Some(&v.1.map(|c| c as f32));
+                match veils.iter().find(feet) {
+                    Some(v) => veiled.push(BlendedBatch { batch, blend: v.2 }),
+                    None => drawn.opaque.push(batch),
+                }
+            }
             // pkg-dungeon end
             upload(&mut self.renderer, gpu, up);
             // pkg-dungeon: a redrawn or departed peer's old doll let go
             self.sprites.take_dolls_gone().into_iter().for_each(|k| self.renderer.drop_texture(k));
             // pkg-dungeon end
-            self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
+            self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty() || !veiled.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
                 // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
                 let n = self.scene.billboards.len();
@@ -2149,6 +2189,8 @@ impl Client {
                 let first = self.scene.billboards.iter().filter(|b| !b.bases.is_empty()).count();
                 self.fx_batches =
                     drawn.owners.iter().enumerate().filter_map(|(i, o)| o.map(|id| (first + i, id))).collect();
+                // hosts3-peers2: a peer's own batch carries no foe's tells
+                self.fx_batches.retain(|(_, id)| !crate::hosts::peers::is_peer_mobile(*id));
                 self.opaque_drawn = !drawn.opaque.is_empty();
                 self.scene.billboards.extend(drawn.opaque);
                 let r = self.renderer.load_scene(gpu, &self.scene);
@@ -2156,7 +2198,8 @@ impl Client {
                 r?;
             }
             let blended = drawn.spectral.into_iter().map(|batch| BlendedBatch { batch, blend: FlatBlend::Spectral });
-            // The water stays as it is: only the ghosts move at this rate.
+            let blended = blended.chain(veiled); // hosts3-peers2
+                                                 // The water stays as it is: only the ghosts move at this rate.
             self.renderer.set_blended(gpu, &blended.collect::<Vec<_>>());
             self.sprite_dt = 0.0;
             self.mobiles_fresh = false;
@@ -2417,7 +2460,12 @@ impl Client {
             let (w, h, cam) = (f64::from(width), f64::from(height), &self.cam);
             let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p);
             let (eye, fwd) = (cam.eye.map(f64::from), cam.forward().map(f64::from));
-            self.panels.feed.names = self.peers.name_points(eye, fwd, w, h, &project);
+            // hosts3-peers2: the frame's lens, and the place's walls before a head (sightBlockedBy)
+            let lens = crate::hosts::peers::name_lens_scale(f64::from(cam.fov_y_rad));
+            let walls = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.collider());
+            let ray = |o: [f64; 3], d: [f64; 3], m: f64| walls.map_or(f64::INFINITY, |c| c.raycast(o, d, m, false));
+            let blocked = |head: [f64; 3]| crate::hosts::peers::sight_blocked_by(&ray, eye, head);
+            self.panels.feed.names = self.peers.name_points(eye, fwd, w, h, lens, &project, &blocked);
         }
         let ctx = Ctx::of(&*self.source);
         // pkg-dungeon: the classic automap (automapDoor.js's classic arm) draws only what the reveal has seen

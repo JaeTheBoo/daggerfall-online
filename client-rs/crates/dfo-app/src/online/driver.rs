@@ -802,12 +802,8 @@ impl Driver {
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
-        let look = json!({
-            "race": summary["race"].as_str().unwrap_or("Breton"),
-            "gender": if summary["gender"] == json!("female") { "female" } else { "male" },
-            "faceIndex": summary["face"].as_i64().unwrap_or(0),
-            "items": crate::hosts::peers::look_items(save), // hosts3-peers
-        });
+        // hosts3-peers2: composeLook; shortcut: capes are shown (the client has no cape switch yet)
+        let look = crate::hosts::peers::compose_look(&summary, save, true);
         let config = RelayConfig {
             url: self.relay_url.clone(),
             id: format!("p{}", fresh(12)),
