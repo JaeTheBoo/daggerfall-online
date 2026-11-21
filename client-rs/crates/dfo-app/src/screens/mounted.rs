@@ -4,11 +4,13 @@
 //! and the classic loot panel on a loot arrival (src/ui/classicLootPanel.js). The widgets are dfo-ui-frame's and
 //! dfo-ui-cards'; this only feeds and draws them over the world, under the windows.
 
-use dfo_intent::{Event, Hud, Player};
+use dfo_intent::{Event, Hud, Intent, Player};
 use dfo_ui::native::native_metrics;
 use dfo_ui::text::{shadow_text, Font, Label};
 use dfo_ui::{Quad, Quads, FULL_UV};
+use dfo_ui_cards::daedra::{DaedraAct, DaedraSummoned, Token};
 use dfo_ui_cards::loot_panel::{draw_loot_panel, LootFrame, LootRow};
+use dfo_ui_cards::page_window::{page_view, PageRequest, PageWindow};
 use dfo_ui_frame::blood::{screen_drops, BloodScreen};
 use dfo_ui_frame::loading::{tip_at, Loading};
 use dfo_ui_frame::prison::{PrisonOut, PrisonScreen};
@@ -31,8 +33,23 @@ pub enum MountOut {
     Served(i64),
 }
 
+/// A modal widget the world opens at a door (`Player::door`), with its keys.
+enum Modal {
+    /// `daedra`: src/ui/daedraSummonedWindow.js.
+    Daedra(DaedraSummoned),
+    /// `page`: src/ui/pageWindow.js.
+    Page(PageWindow),
+}
+
+/// The door names the modals open at.
+pub const DAEDRA_DOOR: &str = "daedra";
+pub const PAGE_DOOR: &str = "page";
+
 #[derive(Default)]
 pub struct Mounted {
+    modal: Option<(String, Modal)>,
+    /// The intents the modals' answers send.
+    pub intents: Vec<Intent>,
     blood: BloodScreen,
     last_health: Option<f32>,
     /// Since when health has been none (s on the mount clock).
@@ -96,10 +113,46 @@ impl Mounted {
             (Some(_), false) => self.prison = None,
             _ => {}
         }
+        let door = player.and_then(|p| p.door.clone());
+        if self.modal.as_ref().map(|(d, _)| d) != door.as_ref() {
+            // shortcut: the offer's words and the shown page's lines are not on the wire; the prompt's rows stand in.
+            // Upgrade when the door carries its rows. PARTLY.
+            let rows: Vec<String> = player.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default();
+            self.modal = match door.as_deref() {
+                Some(DAEDRA_DOOR) => {
+                    let t: Vec<Token> = rows.into_iter().flat_map(|r| [Token::Text(r), Token::Break]).collect();
+                    Some((DAEDRA_DOOR.into(), Modal::Daedra(DaedraSummoned::new(&t))))
+                }
+                Some(PAGE_DOOR) => {
+                    let v = page_view(None, None, rows, false, true);
+                    Some((PAGE_DOOR.into(), Modal::Page(PageWindow::new("", v))))
+                }
+                _ => None,
+            };
+        }
         let now_ms = self.clock * 1000.0;
         if let Some(l) = self.loading.as_mut() {
             l.sync(now_ms, busy, "", "Loading");
         }
+    }
+
+    /// A key's down edge (`code` the JS's `e.code`): true when a modal took it.
+    pub fn key(&mut self, code: &str) -> bool {
+        let Some((door, m)) = self.modal.as_mut() else { return false };
+        let ask = |verb: &str, args: Vec<String>| crate::panels::ask_named(door, verb, args);
+        match m {
+            Modal::Daedra(d) => match d.key(code) {
+                Some(DaedraAct::Answer(yes)) => self.intents.push(ask("Answer", vec![yes.to_string()])),
+                Some(DaedraAct::Close) => self.intents.push(ask("Close", Vec::new())),
+                None => {}
+            },
+            Modal::Page(p) => match p.key(code) {
+                Some(PageRequest::Keep) => self.intents.push(ask("Keep", Vec::new())),
+                Some(PageRequest::Close) => self.intents.push(ask("Close", Vec::new())),
+                None => {}
+            },
+        }
+        true
     }
 
     /// A world event: a loot arrival puts the classic loot panel up (classicLootPanel.js `show`).
@@ -115,6 +168,9 @@ impl Mounted {
     pub fn frame(&mut self, dt: f64) -> Option<MountOut> {
         self.clock += dt;
         self.blood.tick(dt);
+        if let Some((_, Modal::Daedra(d))) = self.modal.as_mut() {
+            d.tick(dt);
+        }
         if self.loot.as_ref().is_some_and(|(_, until)| self.clock >= *until) {
             self.loot = None;
         }
@@ -126,11 +182,14 @@ impl Mounted {
 
     /// Something of these is drawn (the HUD's own layers step aside under the death, prison and loading veils).
     pub fn veiled(&self) -> bool {
-        self.dead_since.is_some() || self.prison.is_some() || self.loading.as_ref().is_some_and(|l| l.hud_veiled())
+        self.dead_since.is_some()
+            || self.modal.is_some()
+            || self.prison.is_some()
+            || self.loading.as_ref().is_some_and(|l| l.hud_veiled())
     }
 
     /// The widgets over a `w` x `h` screen.
-    pub fn draw(&self, q: &mut Quads, font: &Font, w: f64, h: f64) {
+    pub fn draw(&mut self, q: &mut Quads, font: &Font, w: f64, h: f64) {
         let m = native_metrics(w, h);
         let from = q.len();
         self.blood.draw(q, font.tex, BLOOD_RGB, w, h);
@@ -144,6 +203,11 @@ impl Mounted {
             q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.0, 0.0, 0.0, a] });
             let l = Label { center_in: Some(dfo_ui::native::NATIVE_W), scale: 2.0, ..Label::default() };
             shadow_text(q, font, DEATH_TITLE, m, 0.0, 90.0, l);
+        }
+        match self.modal.as_mut() {
+            Some((_, Modal::Daedra(d))) => d.draw(q, None, m, font),
+            Some((_, Modal::Page(p))) => p.draw(q, m, font),
+            None => {}
         }
         if let Some(p) = &self.prison {
             p.draw(q, None, font, w, h);
@@ -188,6 +252,27 @@ mod tests {
         m.watch(&hud(100.0), Some(&p), false);
         assert!(m.prison.is_some());
         assert_eq!(m.frame(10.0), Some(MountOut::Served(1)));
+    }
+
+    #[test]
+    fn the_daedra_door_asks_and_answers() {
+        let mut m = Mounted::new();
+        let q = dfo_intent::Prompt { rows: vec!["Serve me.".into()], ..Default::default() };
+        let p = Player { door: Some(DAEDRA_DOOR.into()), prompt: Some(q), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(m.key("KeyY"));
+        assert_eq!(m.intents.len(), 1);
+        m.watch(&hud(100.0), Some(&Player::default()), false);
+        assert!(!m.key("KeyY"));
+    }
+
+    #[test]
+    fn the_page_door_closes_on_escape() {
+        let mut m = Mounted::new();
+        let p = Player { door: Some(PAGE_DOOR.into()), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(m.key("Escape"));
+        assert!(matches!(&m.intents[0], Intent::Ui(a) if a.verb == "Close"));
     }
 
     #[test]

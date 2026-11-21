@@ -297,6 +297,39 @@ enum Hit {
     Trade(TradeRequest),
     Menu(MenuRequest),
     Shop(MerchantRequest),
+    Timers(dfo_ui_enhanced::play::timers::TimersRequest),
+    Store(dfo_ui_enhanced::goods::shop::ShopRequest),
+}
+
+/// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
+enum Over {
+    Timers(dfo_ui_enhanced::play::timers::TimersData),
+    Shop(Box<dfo_ui_enhanced::goods::shop::ShopData>),
+}
+
+impl Over {
+    fn timers() -> Over {
+        // shortcut: the event rows (`eventTimerRows`) are not on the wire; the window opens with no groups. PARTLY.
+        Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
+    }
+
+    fn shop() -> Over {
+        use dfo_ui_enhanced::goods::shop::{shop_who_text, ShopData};
+        // shortcut: the Aurum balance and the wares (enhancedShop.js) are not on the wire; the window opens empty.
+        Over::Shop(Box::new(ShopData {
+            balance: None,
+            sections: Vec::new(),
+            section: 0,
+            carousel: Vec::new(),
+            slide: 0,
+            paused: false,
+            panels: Vec::new(),
+            deals: None,
+            say: None,
+            who: shop_who_text(None),
+            scroll: 0.0,
+        }))
+    }
 }
 
 /// Which screen, and what of it this window keeps between frames.
@@ -325,11 +358,12 @@ pub struct EnhPanel {
     kind: Kind,
     last: Sheet<Hit>,
     pointer: Pointer,
+    over: Option<Over>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default() }
+        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -400,7 +434,15 @@ impl EnhPanel {
         let icon = |i: &Item| c.icons.get(&crate::itemart::key(who, i)).copied().flatten();
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
-            Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
+            Kind::Menu(d) => {
+                let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
+                match &self.over {
+                    Some(Over::Timers(t)) => s.extend(dfo_ui_enhanced::play::timers::sheet(v, t).map(Hit::Timers)),
+                    Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
+                    None => {}
+                }
+                s
+            }
             Kind::Pack { tab, picked, scroll, sift } => {
                 inventory::sheet(v, &InventoryData { doll: c.doll, ..pack(p, *tab, *picked, *scroll, sift, &icon) })
                     .map(Hit::Pack)
@@ -441,7 +483,35 @@ impl EnhPanel {
                 Out::Send(Intent::Ui(a))
             }
             (_, Hit::Ask(i)) => Out::Send(i),
+            (Kind::Menu(d), Hit::Timers(r)) => {
+                use dfo_ui_enhanced::play::timers::TimersRequest as T;
+                match (r, &mut self.over) {
+                    (T::Close, _) | (T::Open, _) => (self.over, d.window) = (None, None),
+                    (T::Group(g), Some(Over::Timers(t))) => (t.showing, t.scroll) = (g, 0.0),
+                    (T::Scroll, _) => {}
+                    (r @ T::Door(_), _) => return Out::Send(self.ask(&r)),
+                    _ => {}
+                }
+                Out::None
+            }
+            (Kind::Menu(d), Hit::Store(r)) => {
+                use dfo_ui_enhanced::goods::shop::ShopRequest as S;
+                match (r, &mut self.over) {
+                    (S::Close | S::Outside, _) => (self.over, d.window) = (None, None),
+                    (S::Inside, _) => {}
+                    (S::Section(i), Some(Over::Shop(x))) => (x.section, x.scroll) = (i, 0.0),
+                    (S::Slide(i), Some(Over::Shop(x))) => x.slide = i,
+                    (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
+                    (r, _) => return Out::Send(self.ask(&r)),
+                }
+                Out::None
+            }
             (Kind::Menu(d), Hit::Menu(r)) => {
+                match r {
+                    MenuRequest::OpenTimers => self.over = Some(Over::timers()),
+                    MenuRequest::OpenShop => self.over = Some(Over::shop()),
+                    _ => {}
+                }
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
             }
             (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
@@ -569,6 +639,11 @@ impl EnhPanel {
     /// The window's way out: a talk says goodbye, a trade or a shop tells the world, the menu goes back a page.
     fn back(&mut self, c: &PCtx) -> Out {
         match &mut self.kind {
+            // Escape shuts the timers' or the shop's window back to the pause face (their own `key`).
+            Kind::Menu(d) if self.over.is_some() || d.window == Some(enhanced_menu::Window::Other) => {
+                (self.over, d.window) = (None, None);
+                Out::None
+            }
             Kind::Menu(d) => match enhanced_menu::key(d, MenuKey::Back) {
                 Some(r) => self.act(Hit::Menu(r), c),
                 None => Out::Close,
@@ -1415,6 +1490,66 @@ mod tests {
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Tab(2)), &c), Out::None, "a tab is the window's own");
         assert!(matches!(e.kind, Kind::Pack { tab: 2, .. }));
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
+    }
+
+    fn pause_with(c: &PCtx, r: MenuRequest) -> (EnhPanel, Out) {
+        let mut e = EnhPanel::twin(Screen::Pause).unwrap();
+        let out = e.act(Hit::Menu(r), c);
+        (e, out)
+    }
+
+    #[test]
+    fn the_hourglass_opens_the_timers_and_escape_shuts_them() {
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, out) = pause_with(&c, MenuRequest::OpenTimers);
+        assert!(matches!(out, Out::Send(_)), "the world is still asked for its rows");
+        assert!(matches!(e.over, Some(Over::Timers(_))));
+        assert_eq!(e.back(&c), Out::None, "escape shuts the window, not the menu");
+        assert!(e.over.is_none());
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+        assert_eq!(e.back(&c), Out::Close, "a second escape leaves the menu");
+    }
+
+    #[test]
+    fn the_shop_door_opens_the_shop_and_its_close_shuts_it() {
+        use dfo_ui_enhanced::goods::shop::ShopRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::OpenShop);
+        assert!(matches!(e.over, Some(Over::Shop(_))));
+        assert_eq!(e.act(Hit::Store(ShopRequest::Section(1)), &c), Out::None);
+        assert_eq!(e.act(Hit::Store(ShopRequest::Close), &c), Out::None);
+        assert!(e.over.is_none());
+    }
+
+    #[test]
+    fn the_laurel_opens_the_season_and_its_close_shuts_it() {
+        use dfo_ui_enhanced::menu::enhanced_season::SeasonRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, out) = pause_with(&c, MenuRequest::Season(SeasonRequest::Open));
+        assert!(matches!(out, Out::Send(_)));
+        assert!(matches!(&e.kind, Kind::Menu(d) if matches!(d.window, Some(enhanced_menu::Window::Season(_)))));
+        e.act(Hit::Menu(MenuRequest::Season(SeasonRequest::Close)), &c);
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+    }
+
+    #[test]
+    fn the_post_close_shuts_the_post() {
+        use dfo_ui_enhanced::menu::enhanced_post::PostRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Inside);
+        if let Kind::Menu(d) = &mut e.kind {
+            d.window = Some(enhanced_menu::Window::Other);
+        }
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Close)), &c);
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
     }
 
     #[test]

@@ -420,6 +420,8 @@ enum Ask {
     Edit(&'static str),
     /// A note: any press closes it.
     Note,
+    /// The character sheet's name field (charsheet.js:_showName).
+    SheetName,
     /// The travel map's find field (travelMapWindow.js:_openFindBox).
     TravelFind,
     /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
@@ -1042,6 +1044,10 @@ impl Screens {
             (Ask::RenameRank(rank), BoxAnswer::Input(name)) => {
                 self.intents.push(Intent::Guild(GuildAsk::RenameRank { rank, name }))
             }
+            // charsheet.js:_showName: a non-empty name only.
+            (Ask::SheetName, BoxAnswer::Input(name)) if !name.is_empty() => {
+                self.intents.push(ui_ask("sheet", "rename", vec![name]))
+            }
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
@@ -1053,6 +1059,10 @@ impl Screens {
             // spellbookWindow.js:_rename: a non-empty answer only.
             (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
                 self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
+            }
+            // charsheet.js:_showName: a non-empty name only.
+            (Ask::SheetName, BoxAnswer::Input(name)) if !name.is_empty() => {
+                self.intents.push(ui_ask("sheet", "rename", vec![name]))
             }
             // questJournal.js:_enterNote: a non-empty note only.
             (Ask::JournalNote(at), BoxAnswer::Input(note)) if !note.trim().is_empty() => {
@@ -1364,7 +1374,26 @@ impl Screens {
                     SheetIntent::Inventory => Act::Open(Screen::Inventory),
                     SheetIntent::Spellbook => Act::Open(Screen::Spellbook),
                     SheetIntent::Logbook => Act::Open(Screen::Logbook),
-                    _ => Act::None,
+                    // charsheet.js:_showName: the name field; the server owns the name, so the answer is asked.
+                    SheetIntent::Name => {
+                        let field =
+                            BoxKind::Field { label: "Name".into(), numeric: false, max: 32, value: p.name.clone() };
+                        Act::Ask(Ask::SheetName, vec!["Enter new name".into()], field)
+                    }
+                    // charsheet.js:onClick (StatButton arm), _showLevel, _showHealth, _showAffiliations, the gold
+                    // button and History: each box reads the entity's TEXT.RSC rows, level progress, bank accounts
+                    // or affiliations, none of which ride the seam. The server answers the ask with a Click prompt.
+                    SheetIntent::StatInfo(i) => Act::Send(ui_ask("sheet", "info", vec!["stat".into(), i.to_string()])),
+                    SheetIntent::Gold => Act::Send(ui_ask("sheet", "info", vec!["gold".into()])),
+                    SheetIntent::Level => Act::Send(ui_ask("sheet", "info", vec!["level".into()])),
+                    SheetIntent::Health => Act::Send(ui_ask("sheet", "info", vec!["health".into()])),
+                    SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
+                    SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
+                    // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
+                    SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
+                    // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
+                    SheetIntent::RolloutSelect(_) | SheetIntent::RolloutPlus | SheetIntent::RolloutMinus => Act::None,
+                    SheetIntent::Click | SheetIntent::None => Act::None,
                 }
             }
             Window::Travel(t) => {
