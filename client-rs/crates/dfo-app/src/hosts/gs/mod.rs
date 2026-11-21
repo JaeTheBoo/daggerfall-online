@@ -16,11 +16,9 @@ pub mod blow;
 pub mod body;
 pub mod maul;
 pub mod pump;
+pub mod swing;
 pub mod told;
 pub mod vitals;
-// shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
-// peers' draw dresses each look with hosts.wear's kits.
-#[allow(dead_code)]
 pub mod wear;
 
 use dfo_audio::clips::{hit_sound_for, ENEMY_HIT_VOLUME};
@@ -79,10 +77,11 @@ pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
 }
 
 /// The game server's display hosts of one page.
-#[derive(Default)]
 pub struct GsDisplay {
     pub blows: blow::Blows,
     pub mauls: maul::Mauls,
+    /// The held-foe swing's doors (gsLedHost.js struck, swing, maul).
+    pub swings: swing::HeldSwings,
     pub bodies: body::Bodies,
     /// The player's language for the lines said here; English (no table) until the client loads a locale.
     pub text: LocaleText,
@@ -90,6 +89,32 @@ pub struct GsDisplay {
     pub last: GsOut,
     /// The hit sounds' roll.
     seed: u32,
+    /// Each peer's look as the server holds it worn (gsWearHost.js `dressedLook`), by relay id, for the peers' draw.
+    pub dressed: Vec<(String, Value)>,
+    /// The corpse window's asks of this frame (hosts::windows::corpse), read before the bodies' pump.
+    pub asks: Vec<crate::hosts::windows::corpse::CorpseAsk>,
+    /// The damage frame's pass (dfo_rulesm served_swings): which reached foes wait for the server's verdict.
+    pub served: dfo_rulesm::served_swings::ServedSwings,
+    /// The local player's weapon machine.
+    machine: dfo_combat::swing::WeaponMachine,
+}
+
+impl Default for GsDisplay {
+    fn default() -> Self {
+        GsDisplay {
+            blows: Default::default(),
+            mauls: Default::default(),
+            swings: Default::default(),
+            bodies: Default::default(),
+            text: Default::default(),
+            last: Default::default(),
+            seed: 0,
+            dressed: Vec::new(),
+            asks: Default::default(),
+            served: Default::default(),
+            machine: dfo_combat::swing::WeaponMachine::new(false, false),
+        }
+    }
 }
 
 impl GsDisplay {
@@ -104,6 +129,7 @@ impl GsDisplay {
         pool: &mut FoePool,
     ) -> &GsOut {
         let mut out = GsOut::default();
+        out.up.append(&mut self.swings.queued);
         for e in told {
             self.route(e, now, lane.as_deref_mut(), dungeon, pool, &mut out);
         }
@@ -116,6 +142,21 @@ impl GsDisplay {
         for key in pool.keys() {
             if pool.get(key).is_some_and(|f| f.body == BodyWord::Held) && self.bodies.of(key).is_none() {
                 pool.set_body(key, BodyWord::Refused);
+            }
+        }
+        // the corpse window's intents: a held body's window and takes (claimed of the server by the ledger), a
+        // peer's body peeked at once
+        for a in std::mem::take(&mut self.asks) {
+            use crate::hosts::windows::corpse::{BodyRef, CorpseAsk};
+            match a {
+                CorpseAsk::Open(BodyRef::Held(k)) => self.bodies.window(k, true, now, lane.as_deref(), &mut out),
+                CorpseAsk::Close(BodyRef::Held(k)) => self.bodies.window(k, false, now, lane.as_deref(), &mut out),
+                CorpseAsk::Take { body: BodyRef::Held(k), row, n } => {
+                    self.bodies.take(k, row, n, now, lane.as_deref(), &mut out)
+                }
+                CorpseAsk::Open(BodyRef::Peer { from, seq }) => dungeon.bodies.peek_now(&from, seq),
+                // shortcut: a peer's body's takes wait on the owner's half (exteriorFoes.js); upgrade with it
+                _ => {}
             }
         }
         self.bodies.pump(now, lane.as_deref(), &mut out);
@@ -148,9 +189,13 @@ impl GsDisplay {
             // pool's (hosts::combat::foes, past every led number)
             HostEvent::Led(LedEvent::Hold { key, i, .. }) => {
                 d.led.hold(*key as i64, true);
+                self.swings.hold(*key, i.as_u64());
                 self.bodies.held(*key, i);
             }
-            HostEvent::Led(LedEvent::LetGo(key)) => d.led.hold(*key as i64, false),
+            HostEvent::Led(LedEvent::LetGo(key)) => {
+                d.led.hold(*key as i64, false);
+                self.swings.hold(*key, None);
+            }
             // the led host's pump (hosts::gs::pump) calls the pool's `fell` too, a report later; the stream's record
             // lays the body at once, and a second fall of the same body is the same body
             HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => pool.fell.push(*key),
@@ -183,6 +228,7 @@ impl GsDisplay {
             HostEvent::Wear(WearEvent::Refused(line)) => out.lines.push((*line).to_owned()),
             HostEvent::Led(LedEvent::Served { live: false, .. }) => {
                 self.mauls.forget();
+                self.swings.forget();
                 self.bodies.stop(now, out);
                 // every body is set aside for the next room, to be asked for again there (`park`)
                 for key in pool.keys() {
@@ -191,6 +237,22 @@ impl GsDisplay {
             }
             _ => {}
         }
+    }
+
+    /// The peers' looks dressed with the wear host's kits: a peer the server holds a kit for wears its rows in place
+    /// of the look's own items; one with none keeps its look. A peer with no look is not drawn.
+    pub fn dress<'a>(
+        &mut self,
+        peers: impl Iterator<Item = (&'a str, &'a Value)>,
+        kits: &indexmap::IndexMap<String, Vec<Value>>,
+    ) {
+        self.dressed = peers
+            .filter(|(_, look)| look.is_object())
+            .map(|(id, look)| {
+                let worn = kits.get(id).map_or_else(|| look.clone(), |rows| wear::dressed_look(look, rows));
+                (id.to_owned(), worn)
+            })
+            .collect();
     }
 
     /// What the last frame's verdicts play (gsBlowHost.js landServedBlow, landServedShot): a swing or a shaft that took
@@ -214,6 +276,51 @@ impl GsDisplay {
         (cues, harm)
     }
 
+    /// dungeonContext.js's melee hit frame on the foes the server holds: each held foe the swing reaches from `eye`
+    /// looking `fwd` is kept for its verdict and its `hit` queued (gsLedHost.js `struck`), with the strike as its way.
+    /// Answers how many.
+    pub fn press(&mut self, now: f64, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3], way: Option<&str>) -> usize {
+        use dfo_rulesm::served_swings::ReachedFoe;
+        let keys = self.swings.reached(pool, eye, fwd);
+        // gsBlowHost.js servedSwings at the damage frame: each reached foe the held door holds is the server's
+        let reached: Vec<ReachedFoe> = keys
+            .iter()
+            .map(|k| ReachedFoe {
+                id: *k,
+                led_held: self.swings.of(*k).is_some(),
+                own_from: true,
+                room_foe: false,
+                enc_id: None,
+                gs: self.swings.of(*k).map(|i| i as f64),
+                sur_i: None,
+                index: -1.0,
+            })
+            .collect();
+        let hand = blow::SwingHand { way: way.map(str::to_owned), ..blow::SwingHand::default() };
+        let led: Vec<u64> =
+            self.served.swing(&reached, false, now).into_iter().filter(|r| r.led).map(|r| r.foe).collect();
+        led.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, hand.clone())).count()
+    }
+
+    /// The local player's weapon machine (src/characters/weaponStates.js machineAttack, machineStep): a press starts a
+    /// click strike (src/combat/playerWeapon.js `_rollClickStrike`), and the blow goes to the held foes at the machine's
+    /// `hit` moment, not at the press. `speed` is the live Speed the swing's clock reads (classic timing, no ctx).
+    /// Answers the strike's name at its hit, for [`GsDisplay::press`].
+    // shortcut: an armed melee machine with no wielder ctx (no weight, strength or pace) stands for every hand; a bow,
+    // a gun or bare hands step their own machine once the fight host knows the hand.
+    pub fn swing_step(&mut self, dt_s: f64, pressed: bool, speed: f64) -> Option<&'static str> {
+        use dfo_combat::swing::{MachineEvent, WeaponState};
+        if pressed && self.machine.state == WeaponState::Idle {
+            self.seed = (self.seed | 1).wrapping_mul(0x2c1b_3c6d).rotate_left(13);
+            let roll = f64::from(self.seed) / (f64::from(u32::MAX) + 1.0);
+            if let Some(st) = WeaponState::from_name(dfo_combat::reach::roll_click_strike(roll)) {
+                self.machine.attack(st);
+            }
+        }
+        let state = self.machine.state;
+        self.machine.step(dt_s, speed, None).contains(&MachineEvent::Hit).then(|| state.name())
+    }
+
     /// `--scene gs`: the offline sample, what a dungeon's server would say on its first frames (its welcome, a foe it
     /// holds, a calm, a refused set), for the combat list's game server hosts to route.
     pub fn sample() -> Vec<dfo_net::gs::GsEvent> {
@@ -223,6 +330,24 @@ impl GsDisplay {
             GsEvent::Frame(json!({ "t": "calm", "i": 1, "m": 0, "s": 1 })),
             GsEvent::Frame(json!({ "t": "worn", "q": 1, "why": "busy" })),
         ]
+    }
+}
+
+#[cfg(test)]
+mod dress_tests {
+    use super::*;
+
+    #[test]
+    fn a_peer_with_a_kit_wears_the_servers_rows() {
+        let mut g = GsDisplay::default();
+        let look = json!({ "items": [{ "equipSlot": 18, "templateIndex": 1 }] });
+        let none = Value::Null;
+        let mut kits = indexmap::IndexMap::new();
+        kits.insert("a".to_owned(), vec![json!({ "equipSlot": 18, "templateIndex": 9 })]);
+        g.dress([("a", &look), ("b", &look), ("c", &none)].into_iter(), &kits);
+        assert_eq!(g.dressed.len(), 2, "no look, no draw");
+        assert_eq!(g.dressed[0].1["items"][0]["templateIndex"], json!(9));
+        assert_eq!(g.dressed[1].1, look);
     }
 }
 
@@ -329,5 +454,13 @@ mod tests {
         assert!(g.bodies.of(key).is_some_and(|b| b.canon == "enc:9" && b.shut));
         g.step(1000.0, &[HostEvent::Led(LedEvent::Lives(key))], lane.lane_mut(), &mut d, &mut pool);
         assert_eq!(pool.get(key).unwrap().body, BodyWord::Refused, "a body let go holds nothing");
+    }
+
+    #[test]
+    fn a_press_strikes_at_the_machines_hit_not_at_once() {
+        let mut g = GsDisplay::default();
+        assert_eq!(g.swing_step(0.0, true, 50.0), None, "the press itself lands nothing");
+        let hit = (0..200).find_map(|_| g.swing_step(1.0 / 60.0, false, 50.0));
+        assert!(hit.is_some_and(|w| w.starts_with("Strike")), "{hit:?}");
     }
 }

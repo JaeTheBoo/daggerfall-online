@@ -12,10 +12,8 @@ use crate::panels::PanelId;
 
 pub const SCREEN: &str = "potion";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("potion", "src/systems/potions.js:mixCauldron (the recipe the cauldron answers: the window hands its result)"),
-    ("potion", "src/systems/item/craftDoor.js:craftDoorPresses (the classic mix asked of the realm through a home)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("potion", "src/systems/item/craftDoor.js:craftDoorPresses (the classic mix asked of the realm through a home)")];
 
 /// The words a classic mix says online.
 pub mod words {
@@ -87,11 +85,20 @@ pub enum Brew {
     Asked(String, WinOut),
 }
 
+/// potions.js:mixCauldron (dfo-rulesc's): the recipe the cauldron's templates answer, as the potion's id `brew` takes.
+// shortcut: DFU's recipes only (the realm's override rows are not fed here); upgrade when the realm's book reaches the window.
+pub fn mixed_of(templates: &[f64]) -> Option<String> {
+    let (key, _) = dfo_rulesc::systems::potions::Potions::default().mix_cauldron(templates)?;
+    dfo_magic::alchemy::potions().iter().find(|p| p.key == key).map(|p| p.id.clone())
+}
+
 #[derive(Default)]
 pub struct PotionDoor;
 
 impl PotionDoor {
+    // shortcut: the maker is opened at the profession's station, which no host routes yet; call it there.
     /// The maker opened over the world.
+    #[allow(dead_code)]
     pub fn open(&self) -> WinOut {
         WinOut { opens: vec![PanelId::Potion], ..Default::default() }
     }
@@ -146,6 +153,7 @@ mod tests {
         assert_eq!(p.brew(Some(&d), None, &stored, 0.0), Brew::Refused(None));
         assert_eq!(p.brew(Some(&d), None, &[Unit::default()], 0.0), Brew::Classic);
         assert_eq!(cauldron_key(&stored[0]).as_deref(), Some("p1:16"));
+        assert_eq!(mixed_of(&[]), None);
         assert_eq!(p.open().opens, vec![PanelId::Potion]);
     }
 }

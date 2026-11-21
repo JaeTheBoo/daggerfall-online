@@ -4,12 +4,17 @@
 //!
 //! The place a pixel's ground is shaped for is dfo-rulesl `ground_place::ground_location_at` ([`ground_place_at`]);
 //! blockAhead's pick of the neighbour towns to read ahead is [`TownMeetsHost::ahead`].
-//! Seams: the town's outline (terrainTiles setLocationTiles) is the caller's; blockAhead's worker asks and waits are
-//! not stood (no block worker in the app).
+//! blockAhead's worker is [`meets_worker`]: each Bay neighbour of the player's pixel has its place read and, where it
+//! meets a town, its outline laid (dfo-terrain `town::set_town_tiles`) off the frame's thread; [`TownMeetsHost::step`]
+//! keeps the answers. Seam: the pixel build's kernel that reads the outlines (world/terrain/townMeet.js) is not ported.
 
 use dfo_hosts::land::town::{meets_town, neighbour_towns, towns_about, TownFacts, TownMeets};
 use dfo_rulesl::ground_place::{ground_location_at, GroundPlace, SpawnWorld};
 use dfo_terrain::in_bay;
+use std::collections::HashSet;
+use std::path::PathBuf;
+
+use super::workers::LandWorker;
 
 /// A pixel's town outline (terrainTiles' 128 x 128 shape).
 pub type Outline = Vec<u8>;
@@ -38,9 +43,44 @@ pub fn ground_place_at(
     }
 }
 
+/// A neighbour pixel's read: the place's map id and its town's outline (None where it meets no town), None for no place.
+pub type MeetRead = Option<(i64, Option<Outline>)>;
+/// blockAhead's worker: Bay pixels in, their reads out.
+pub type MeetsWorker = LandWorker<(i32, i32), (i32, i32), MeetRead>;
+
+/// blockAhead's worker over the game's data: a Bay pixel's place (its map row) and, where it meets a town, the outline
+/// its own build stamps (terrainTiles setLocationTiles' shape).
+pub fn meets_worker(arena2: PathBuf) -> Option<MeetsWorker> {
+    let mut blocks: Option<Vec<u8>> = None;
+    LandWorker::spawn("dfo-town-meets", move |(px, py): (i32, i32)| {
+        let place = dfo_intent::Place::Exterior { px, py, region: String::new(), location: String::new() };
+        let loc = crate::places::bay_row(&arena2, &place).ok().flatten()?;
+        let facts = TownFacts {
+            has_exterior: true,
+            location_type: u8::try_from(loc.map_table_data.location_type).ok(),
+            spawned: false,
+            capital: false,
+        };
+        let key = i64::from(loc.map_table_data.map_id);
+        if !meets_town(&facts) {
+            return Some((key, None));
+        }
+        let bytes =
+            blocks.get_or_insert_with(|| dfo_scene::build::read_arena2(&arena2, "BLOCKS.BSA").unwrap_or_default());
+        let file = dfo_assets::blocks::BlocksFile::new(bytes).ok()?;
+        let mut tiles = vec![0u8; 128 * 128];
+        let shape = dfo_terrain::town::set_town_tiles(&loc, &file, &mut tiles).and_then(|(_, s)| s);
+        Some((key, shape))
+    })
+}
+
 #[derive(Default)]
 pub struct TownMeetsHost {
     kept: TownMeets<Option<i64>, Outline>,
+    /// blockAhead's worker (None offline of the game's data).
+    pub worker: Option<MeetsWorker>,
+    /// The pixels whose read is kept, about the player's pixel (let go past its 5 x 5).
+    read: HashSet<(i32, i32)>,
 }
 
 impl TownMeetsHost {
@@ -58,6 +98,27 @@ impl TownMeetsHost {
             self.kept
                 .outline_at(x, y, p.map(|p| p.key), |_| p.filter(|p| meets_town(&p.facts)).and_then(|p| outline(&p)))
         })
+    }
+
+    /// blockAhead `ahead` each frame: the worker's reads kept, those past the player's 5 x 5 let go, and the Bay
+    /// neighbours of the player's pixel `at` not read yet asked.
+    pub fn step(&mut self, at: Option<(i32, i32)>) {
+        let Some(w) = self.worker.as_mut() else { return };
+        for ((x, y), read) in w.take() {
+            let (key, shape) = read.map_or((None, None), |(k, s)| (Some(k), s));
+            self.kept.outline_at(x, y, key, |_| shape);
+            self.read.insert((x, y));
+        }
+        let Some((px, py)) = at else { return };
+        let near = |&(x, y): &(i32, i32)| (x - px).abs() <= 2 && (y - py).abs() <= 2;
+        w.let_go(near);
+        self.read.retain(near);
+        for (dx, dy) in (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (dx, dy))) {
+            let p = (px + dx, py + dy);
+            if (dx, dy) != (0, 0) && in_bay(p.0, p.1) && !self.read.contains(&p) && !w.asked(&p) {
+                w.post(p, p);
+            }
+        }
     }
 
     /// blockAhead `townsAbout(px, py)`: the Bay neighbours whose place meets a town and whose outline is not kept yet.
@@ -94,6 +155,26 @@ mod tests {
         assert_eq!(h.ahead(102, 51, place).len(), 0, "kept from any side");
         let fresh = TownMeetsHost::default();
         assert_eq!(fresh.ahead(100, 50, place).iter().map(|t| (t.0, t.1)).collect::<Vec<_>>(), vec![(101, 50)]);
+    }
+
+    #[test]
+    fn the_worker_reads_the_neighbours_ahead_and_about_keeps_them() {
+        let mut h = TownMeetsHost {
+            worker: LandWorker::spawn("test", |(x, _): (i32, i32)| (x == 101).then(|| (9, Some(vec![7u8])))),
+            ..Default::default()
+        };
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while h.read.len() < 8 && std::time::Instant::now() < until {
+            h.step(Some((100, 50)));
+            std::thread::yield_now();
+        }
+        assert_eq!(h.read.len(), 8, "the eight Bay neighbours read");
+        let town = TownFacts { has_exterior: true, location_type: Some(0), spawned: false, capital: false };
+        let place = |x: i32, _: i32| (x == 101).then_some(Place { key: 9, facts: town });
+        let a = h.about(100, 50, None, place, |_| panic!("read ahead, not on the frame"));
+        assert_eq!(a, Some(vec![(101, 49, vec![7]), (101, 50, vec![7]), (101, 51, vec![7])]));
+        h.step(Some((300, 50)));
+        assert!(h.read.is_empty(), "let go past the 5 x 5");
     }
 
     struct Land;

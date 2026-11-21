@@ -580,11 +580,15 @@ dependencies = [
  "dfo-realm",
  "dfo-render",
  "dfo-rulesc",
+ "dfo-rulesd",
  "dfo-rulesf",
  "dfo-rulesg",
+ "dfo-rulesh",
  "dfo-rulesi",
  "dfo-rulesj",
+ "dfo-rulesk",
  "dfo-rulesl",
+ "dfo-rulesm",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -615,12 +619,15 @@ dependencies = [
  "futures-util",
  "gilrs",
  "image-webp",
+ "indexmap",
  "jpeg-decoder",
+ "libc",
  "png",
  "reqwest",
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.59.0",
  "winit",
 ]
 
@@ -1175,6 +1182,21 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-world",
  "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesm"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-rulese",
+ "dfo-rulesi",
  "serde_json",
 ]
 

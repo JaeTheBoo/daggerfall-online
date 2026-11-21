@@ -30,12 +30,41 @@ fn boxed(w: ChoiceWindow) -> HostBox {
     HostBox { screen: SCREEN, lines: w.lines, options: w.options.into_iter().map(|o| (o.code, o.label)).collect() }
 }
 
+// shortcut: the book is opened by its item's use, which no host routes yet; call open_book there.
+#[allow(dead_code)]
 fn interior(f: &WinFrame) -> bool {
     matches!(f.view.place, Some(dfo_intent::Place::Interior { .. }))
 }
 
+/// The save's book (`readPortalBook(playerEntity.portalBook)`) and its Portal Stones (`portalStonesIn`), when item
+/// `item` of the save's pack is a Portal Book (world.js `openPortal`'s `isPortalBook`); None for any other item.
+// shortcut: `here` (bookHouseOf: the house stood in may be kept) is false; read the visit's home and deed when the
+// interior host carries them online.
+pub fn book_of(entity: &serde_json::Value, item: u64) -> Option<Book> {
+    let items = entity["items"].as_array()?;
+    let tpl = |i: &serde_json::Value| i["templateIndex"].as_f64();
+    let used = items.iter().find(|i| i["id"].as_f64() == Some(item as f64))?;
+    if !dfo_events::gate::spoils::is_portal_book(tpl(used), used["group"].as_str()) {
+        return None;
+    }
+    let stones = (items.iter().filter(|i| dfo_events::gate::spoils::is_portal_stone(tpl(i))))
+        .map(|i| i["stackCount"].as_f64().unwrap_or(1.0))
+        .sum::<f64>();
+    let spots = dfo_sysb::nr::portal_book::read_portal_book(&entity["portalBook"]);
+    let kind = |s: &serde_json::Value| match s["k"].as_str() {
+        Some("home") => Some(dfo_ui_world::portal_book::SpotKind::Home),
+        Some("hall") => Some(dfo_ui_world::portal_book::SpotKind::Hall),
+        Some("friend") => Some(dfo_ui_world::portal_book::SpotKind::Friend),
+        _ => None,
+    };
+    let text = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_string();
+    let spots = spots.iter().filter_map(|s| Some(PortalSpot { k: kind(s)?, n: text(&s["n"]), t: text(&s["t"]) }));
+    Some(Book { spots: spots.collect(), stones: stones as u32, here: false })
+}
+
 impl PortalBookHost {
     /// `open()`: the book's box.
+    #[allow(dead_code)]
     pub fn open_book(&mut self, book: Book, f: &WinFrame) -> WinOut {
         let b = boxed(book_window(&book.spots, book.stones, interior(f), book.here));
         self.open = Some((book, false));
@@ -89,5 +118,19 @@ mod tests {
         h.open_book(book, &f);
         let out = h.pick("Digit1", &f, &rows);
         assert!(matches!(&out.intents[0], dfo_intent::Intent::Ui(u) if u.verb == "open"));
+    }
+
+    #[test]
+    fn the_saves_book_and_stones_open_from_the_book_item() {
+        let book = serde_json::json!({"templateIndex": dfo_events::gate::spoils::PORTAL_BOOK_TEMPLATE,
+            "group": "UselessItems2", "id": 7});
+        let stone = serde_json::json!({"templateIndex": dfo_events::gate::spoils::PORTAL_STONE_TEMPLATE,
+            "stackCount": 3, "id": 8});
+        let spot = serde_json::json!({"k": "home", "n": "", "t": "Wayrest", "m": 9, "b": 1, "d": [850, 200],
+            "a": [850.5 * 32768.0, 2.0, 299.5 * 32768.0], "w": 0.5});
+        let entity = serde_json::json!({"items": [book, stone], "portalBook": [spot]});
+        let b = book_of(&entity, 7).expect("the book");
+        assert_eq!((b.stones, b.spots.len()), (3, 1), "{b:?}");
+        assert!(book_of(&entity, 8).is_none(), "a stone is no book");
     }
 }

@@ -15,9 +15,11 @@ use crate::panels::PanelId;
 pub const SCREEN: &str = "vendor";
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("vendor", "src/net/marketArrivals.js:createMarketArrivals (the road read and the sweep that collects a delivery)"),
+    (
+        "vendor",
+        "src/net/marketArrivals.js:createMarketArrivals (the sweep's road read and settle: the world's; the clock is here)",
+    ),
     ("vendor", "src/systems/tradePack.js:createMarketGoods (good, goodName, goods: the pack's pieces offered)"),
-    ("vendor", "src/systems/region/marketHubs.js:createMarketHubs (the hub a buy names)"),
 ];
 
 /// A trader's row as the market reads it (`/v1/market/vendors`, `/v1/market/vendor-stock`).
@@ -57,6 +59,13 @@ pub struct VendorHost {
     pub waypoint: Option<Waypoint>,
     /// The stall open, if one is.
     pub stall: Option<Stall>,
+    // pkg-winrows-drive
+    /// src/scenes/vendorHost.js `marketHubs`: the hubs as they stand (dfo-realm's createMarketHubs).
+    pub hubs: dfo_realm::region::market::MarketHubs,
+    /// src/scenes/vendorHost.js `arrivals` (dfo-economy's createMarketArrivals clock), and the page time its timer
+    /// fires at.
+    pub arrivals: dfo_economy::market_book::Arrivals,
+    pub arrivals_due: Option<f64>,
 }
 
 /// `vendorRegionHere`: the region the player stands in by its name, any of Tamriel's 0..70, or None.
@@ -108,6 +117,63 @@ fn delivered(r: &Value) -> bool {
 }
 
 impl VendorHost {
+    // pkg-winrows-drive
+    /// src/scenes/vendorHost.js `vendorBuy`: the buy names the hub of the trader's region as the hubs stand now.
+    pub fn buy_hubbed(
+        &mut self,
+        vendor: &str,
+        row: &TraderRow,
+        region_hubs: Option<&dfo_realm::region::hubs::RegionHubs>,
+        seats: Option<&dfo_realm::region::market::SeatsBook>,
+        places: Option<&[Value]>,
+        generation: Option<f64>,
+    ) -> WinOut {
+        let hubs = self.hubs.get(region_hubs, seats, places, generation);
+        let hub = hubs.get(row.region.to_string()).cloned().map_or_else(String::new, |h| h.to_string());
+        let mut out = self.buy(vendor, row);
+        if let Some(dfo_intent::Intent::Ui(a)) = out.intents.first_mut() {
+            a.args.push(hub);
+        }
+        out
+    }
+
+    /// The buy's answer through the arrivals: a delivery the press did not collect asks a sweep soon
+    /// (vendorHost.js `collectedAtPress`).
+    pub fn bought_kept(&mut self, r: &Value, name: &str, price: f64) -> String {
+        if delivered(r) {
+            self.arrivals.soon();
+            self.arrivals_due = None;
+        }
+        Self::bought(r, name, price)
+    }
+
+    /// The arrivals' timer, run off the page clock: when it fires and the market is `ready`, a sweep is asked of the
+    /// world (marketArrivals.js `tick`).
+    // shortcut: the timer is armed on the frame after it is set, a frame late at most; upgrade with a host timer queue.
+    pub fn arrivals_frame(&mut self, now_ms: f64, ready: bool) -> WinOut {
+        if self.arrivals_due.is_none() {
+            self.arrivals_due = self.arrivals.timer.map(|ms| now_ms + ms);
+        }
+        match self.arrivals_due {
+            Some(due) if now_ms >= due => {
+                self.arrivals_due = None;
+                match self.arrivals.tick(ready) {
+                    dfo_economy::market_book::Tick::Sweep => {
+                        WinOut { intents: vec![ask(SCREEN, "sweep", &[])], ..Default::default() }
+                    }
+                    dfo_economy::market_book::Tick::Idle => WinOut::default(),
+                }
+            }
+            _ => WinOut::default(),
+        }
+    }
+
+    /// A sweep's answer: the clock set again (marketArrivals.js `after`; the pack says what came).
+    pub fn swept(&mut self, road: &Value, settle: &Value, mine: &[Value], now_ms: f64) {
+        self.arrivals.swept(road, settle, mine, now_ms);
+        self.arrivals_due = None;
+    }
+
     /// A trader's piece bought at its stall, off the purse at its own price.
     pub fn buy(&self, vendor: &str, row: &TraderRow) -> WinOut {
         let (region, price) = (row.region.to_string(), row.price.to_string());
@@ -210,6 +276,26 @@ impl VendorHost {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    // pkg-winrows-drive
+    #[test]
+    fn the_arrivals_clock_asks_a_sweep_when_it_fires() {
+        let mut v = VendorHost::default();
+        v.arrivals.start();
+        assert!(v.arrivals_frame(0.0, true).intents.is_empty(), "armed");
+        let due = v.arrivals_due.unwrap();
+        assert_eq!(v.arrivals_frame(due, true).intents, vec![ask(SCREEN, "sweep", &[])]);
+        v.swept(&json!({}), &json!({}), &[], due);
+        assert!(!v.arrivals.sweeping);
+    }
+
+    #[test]
+    fn a_hubbed_buy_carries_the_hub_slot() {
+        let mut v = VendorHost::default();
+        let out = v.buy_hubbed("t", &TraderRow::default(), None, None, None, None);
+        let dfo_intent::Intent::Ui(a) = &out.intents[0] else { panic!() };
+        assert_eq!(a.args.len(), 5);
+    }
 
     #[test]
     fn a_buy_says_its_price_or_that_it_is_on_its_way() {

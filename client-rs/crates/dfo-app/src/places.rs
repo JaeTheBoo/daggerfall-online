@@ -51,6 +51,8 @@ pub struct Loaded {
     pub ground: Option<Ground>,
     /// A town's blocks for its town map (M outdoors).
     pub town: Option<TownMap>,
+    /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
+    pub door_meshes: Vec<usize>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -61,6 +63,9 @@ pub struct TownMap {
     pub height: usize,
     pub cells: Vec<Vec<u8>>,
     pub origin: [f32; 2],
+    /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
+    /// yardSitesOf), in the location's frame about `origin`.
+    pub yards: Vec<dfo_worldrules::yards::YardSite>,
 }
 
 impl TownMap {
@@ -76,7 +81,34 @@ impl TownMap {
             block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
         };
         let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2] }
+        // pkg-worldhosts: the yards' law over the town's blocks (merchantYardSites.js yardSitesOf)
+        // shortcut: no measures (the blocks' buildings, props and flats kept clear: yardMeasuresOf needs the models'
+        // boxes); JS's `measures = {}` default.
+        let rmb = |raw: &String| -> Option<dfo_assets::blocks::RmbBlock> {
+            if let Some(r) = own.and_then(|o| o.blocks.get(raw)) {
+                return Some(r.clone());
+            }
+            let name = blocks.check_name(raw);
+            (!name.is_empty()).then(|| blocks.block_by_name(&name).ok()).flatten().and_then(|b| b.rmb_block)
+        };
+        let laid = grid.block_names.iter().take(grid.width * grid.height).enumerate().map(|(i, raw)| {
+            let r = rmb(raw);
+            let f = r.as_ref().map(|r| &r.fld_header);
+            dfo_rulesj::town_yards_law::TownBlock {
+                x: i % grid.width.max(1),
+                y: i / grid.width.max(1),
+                name: Some(raw.clone()),
+                auto_map: f.map(|f| f.auto_map_data.clone()).filter(|a| !a.is_empty()),
+                tiles: f.map(|f| {
+                    let g = &f.ground_data.ground_tiles;
+                    g.iter().map(|col| col.iter().map(|t| u32::from(t.texture_record)).collect()).collect()
+                }),
+            }
+        });
+        let layout =
+            dfo_rulesj::town_yards_law::TownLayout { width: grid.width, height: grid.height, blocks: laid.collect() };
+        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &Default::default());
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards }
     }
 }
 
@@ -96,6 +128,7 @@ impl Loaded {
             sky_base: None,
             ground: None,
             town: None,
+            door_meshes: b.door_meshes,
         }
     }
 
@@ -330,7 +363,16 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     // townsPastTheBay is asked only off the Bay, as the JS's _locationToBuild checks !onTheBay first.
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    let past = if in_bay(px, py) { None } else { town_past_the_bay(arena2, &blocks, px, py)? };
+    // src/scenes/spawnStandHost.js _locationToBuild: the order a pixel's place is asked in. A capital, an Arena place or
+    // the countryside are asked past the Bay only.
+    // shortcut: offline order only (no Hollow, zone hall or spawned dungeon stands here); upgrade when the world sends
+    // those places' rows.
+    let order = crate::hosts::windows::spawn::SpawnHosts::build_order(false, !in_bay(px, py), false);
+    let past = if order.contains(&crate::hosts::windows::spawn::Source::Capital) {
+        town_past_the_bay(arena2, &blocks, px, py)?
+    } else {
+        None
+    };
     if let Some((built, loc, map, own, capital)) = past {
         let mut town = Loaded::from_built(built, Kind::Exterior);
         town.sky_base = Some(loc.climate.sky_base);
@@ -357,6 +399,7 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         sky_base: Some(world_climate_settings(g.climate()?).sky_base),
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {
