@@ -125,6 +125,8 @@ pub struct Scenes3Hosts {
     pub upkeep_rules: Option<saddle::UpkeepRules>,
     /// The relay's word of each day's gate kill (gateLink.js `fellAt`: day -> its moment), online.
     pub gate_falls: std::collections::BTreeMap<i64, f64>,
+    /// The watch's refusals on the save (raid::defenders_allowed), set each frame.
+    pub defenders_allowed: bool,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
@@ -192,6 +194,7 @@ impl Scenes3Hosts {
             pack: None,
             upkeep_rules: None,
             gate_falls: Default::default(),
+            defenders_allowed: true,
             saddle: Default::default(),
             town_meets: {
                 let mut t = town_meets::TownMeetsHost::default();
@@ -454,14 +457,12 @@ impl Scenes3Hosts {
         self.wild_escrow.frame(f, self.wild_session, alive, out);
         let rooms = &self.collect_rooms;
         self.wild_seize.frame(f, |r| rooms.contains(r), out);
-        // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
-        // app; the watch is not asked to defend until they are.
         // hosts3-gaps7: the raid on my town off the day's roll, outdoors on the shared clock (FindCurrentRaid)
         let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel).filter(|_| f.outside);
         if let Some((ms, _)) = self.sky {
             self.raid_word = self.raid_feed.frame(self.arena2.as_deref(), shared_classic_minutes(ms), here);
         }
-        self.raid.frame(self.raid_word.as_ref(), false, out);
+        self.raid.frame(self.raid_word.as_ref(), self.defenders_allowed, out);
         self.raid_sites_frame(f, here);
     }
 
