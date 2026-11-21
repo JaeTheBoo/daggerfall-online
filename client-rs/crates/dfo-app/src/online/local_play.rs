@@ -202,6 +202,7 @@ fn local_play() {
             transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
             relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
             gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
+            hub_socks: Box::new(WireSockets(Wire::new())),
         };
         OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap())
     };
@@ -731,6 +732,7 @@ fn local_play_dungeon() {
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
         gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
+        hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let world = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
     let gpu = Gpu::headless().expect("a GPU adapter");
@@ -950,6 +952,7 @@ fn local_spell_rename() {
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let mut driver = Driver::new(cfg, front.clone()).unwrap();
     driver.home_on = true;
@@ -1011,6 +1014,7 @@ fn local_level_up() {
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let mut driver = Driver::new(cfg, front.clone()).unwrap();
     driver.home_on = true;

@@ -73,10 +73,18 @@ pub struct Config {
     pub transport: Arc<dyn Transport>,
     pub relay_socks: Box<dyn Sockets>,
     pub gs_socks: Box<dyn Sockets>,
+    /// pkg-staff feed: the hub link's sockets (the game's own link on the hub room).
+    pub hub_socks: Box<dyn Sockets>,
 }
 
 /// What came back from the runtime.
 enum Done {
+    /// pkg-staff feed: the hub link's token.
+    HubMinted {
+        sock: SockId,
+        tok: Option<String>,
+        why: Option<String>,
+    },
     SignedIn(Value),
     /// A home's token answered (homeToken): the character's id and the answer.
     HomeToken(String, Value),
@@ -161,6 +169,10 @@ pub struct Driver {
     pub gs: Option<GsSession>,
     relay_socks: Box<dyn Sockets>,
     gs_socks: Box<dyn Sockets>,
+    hub_socks: Box<dyn Sockets>,
+    /// pkg-staff feed: the game's own hub link (src/scenes/world.js chatStart's SOCIAL_ROOM link): the player's id and
+    /// secret, no presence, the second wire. Its staff words reach [`StaffWords`].
+    pub hub: Option<RelaySession>,
     hello: HelloParts,
     /// The picked character's row and its save's place, once read.
     pub picked: Option<RealmCharacter>,
@@ -358,6 +370,8 @@ impl Driver {
             gs: None,
             relay_socks: cfg.relay_socks,
             gs_socks: cfg.gs_socks,
+            hub_socks: cfg.hub_socks,
+            hub: None,
             hello: HelloParts::default(),
             picked: None,
             place: None,
@@ -557,6 +571,11 @@ impl Driver {
                     (None, Some(place)) => self.enter(place, &v["data"], world, now),
                 }
             }
+            Done::HubMinted { sock, tok, why } => {
+                if let Some(h) = self.hub.as_mut() {
+                    h.on_minted(sock, tok, why, now);
+                }
+            }
             Done::Minted { gs: false, sock, tok, why, .. } => {
                 if let Some(t) = &tok {
                     self.staff.hidden = token_hidden(t);
@@ -628,6 +647,7 @@ impl Driver {
             wire2: false,
             mints: true,
         };
+        let hub_config = RelayConfig { presence: false, wire2: true, ..config.clone() };
         let mut relay = RelaySession::new(
             config,
             Box::new(rand01),
@@ -636,6 +656,16 @@ impl Driver {
             Some(Box::new(self.minter.clone())),
         );
         relay.join(&room, None, now);
+        // pkg-staff feed: the hub link beside it, as world.js chatStart makes the SOCIAL_ROOM tab's link
+        let mut hub = RelaySession::new(
+            hub_config,
+            Box::new(rand01),
+            Arc::new(Mutex::new(ReconnectWave::new())),
+            Box::new(wall_ms),
+            Some(Box::new(self.minter.clone())),
+        );
+        hub.join(dfo_wire::relay::limits::SOCIAL_ROOM, None, now);
+        self.hub = Some(hub);
         self.served.push(("setStoodRoom", json!(room)));
         self.relay = Some(relay);
         self.room = Some(room);
@@ -710,6 +740,20 @@ impl Driver {
         });
     }
 
+    /// pkg-staff feed: the hub link's token, minted as any room's (the JS links share the page's one minter).
+    fn mint_hub(&self, sock: SockId, room: String) {
+        let (minter, tx) = (self.minter.clone(), self.tx.clone());
+        self.rt.spawn(async move {
+            let wait = Duration::from_millis(TOKEN_WAIT_MS as u64);
+            let (tok, why) = match tokio::time::timeout(wait, minter.mint(Some(&room))).await {
+                Ok(Some(t)) => (Some(t), None),
+                Ok(None) => (None, minter.last_why()),
+                Err(_) => (None, Some("late".into())),
+            };
+            let _ = tx.send(Done::HubMinted { sock, tok, why });
+        });
+    }
+
     /// pkg-staff feed: the follow's links each frame (src/net/staffHook.js createStaffHook `tick`): made for `target`
     /// (None, or no relay: closed), the eye moved where `frame` says. The hub's `fol` words join [`StaffWords`].
     /// Answers the follow tokens to ask for, `(sub, room)` each.
@@ -744,6 +788,33 @@ impl Driver {
         l.take_asks()
     }
 
+    /// pkg-staff feed: the hub link's frame: its sockets read, its asks sent, its tokens minted as the room's, and its
+    /// staff words kept (the JS hub link's onFrozen, nudge, onFollow and onStaffTeleport).
+    fn pump_hub(&mut self, now: f64) {
+        let Some(h) = self.hub.as_mut() else { return };
+        while let Some(ev) = self.hub_socks.poll() {
+            dfo_net::wire_io::feed_relay(h, ev, now);
+        }
+        h.tick(now);
+        let mut mints = Vec::new();
+        for e in h.take_effects() {
+            match e {
+                Effect::Open { sock, url } => self.hub_socks.open(sock, url),
+                Effect::Send { sock, text } => self.hub_socks.send(sock, text),
+                Effect::Close { sock, code, reason } => self.hub_socks.close(sock, code, reason),
+                Effect::Mint { sock, room } => mints.push((sock, room)),
+                Effect::Opened { room, tok } => self.minter.opened(&room, &tok),
+                Effect::Unopened { room, tok } => self.minter.unopened(&room, &tok),
+            }
+        }
+        for e in h.take_events() {
+            self.staff.heard(&e);
+        }
+        for (sock, room) in mints {
+            self.mint_hub(sock, room);
+        }
+    }
+
     /// pkg-staff feed: the staff hosts' place (staffTeleport.js `validStaffDestination`'s shape: `{ kind, pixel }`)
     /// entered the way a staff /tp enters it (staffFollowHost.js `prepare`, the spectator enter): the world's place
     /// set and the relay moved to its room. True when it stands.
@@ -773,6 +844,7 @@ impl Driver {
     }
 
     fn pump_relay(&mut self, world: &mut NetWorld, now: f64) {
+        self.pump_hub(now);
         while let Some(ev) = self.relay_socks.poll() {
             let home = matches!(ev, SockEvent::Open(s) | SockEvent::Text(s, _) | SockEvent::Error(s) | SockEvent::Closed(s, ..) if s == HOME_SOCK);
             if home {
@@ -888,8 +960,8 @@ impl Driver {
                             self.staff.entered.push((ask.verb.clone(), ok));
                         }
                         "stp" => {
-                            for r in self.relay.iter_mut() {
-                                r.send_staff_teleport(&arg, now);
+                            if let Some(h) = self.hub.as_mut() {
+                                h.send_staff_teleport(&arg, now);
                             }
                         }
                         _ => {}
@@ -1406,6 +1478,7 @@ mod tests {
             transport: Arc::new(t),
             relay_socks: Box::new(Hand::default()),
             gs_socks: Box::new(Hand::default()),
+            hub_socks: Box::new(Hand::default()),
         };
         Driver::new(cfg, front.clone()).unwrap()
     }
