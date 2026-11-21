@@ -154,6 +154,10 @@ pub struct Ground {
     mid: Option<MidRing>,
 }
 
+// pkg-worldhosts-passes
+/// A held pixel for the snow: map pixel, scene corner, samples, normals, tile bytes, ground archive.
+pub type SnowPixel<'a> = ((i32, i32), [f32; 2], &'a [f32], &'a [f32], &'a [u8], u16);
+
 /// Whether pixel-local point (x, z) metres lies in `rect`'s tiles.
 fn in_tiles(rect: Option<LocationRect>, x: f64, z: f64) -> bool {
     let (tx, tz) = ((x / TILE).floor() as i32, (z / TILE).floor() as i32);
@@ -797,7 +801,7 @@ impl Ground {
     // pkg-worldhosts-passes
     /// The pixels held as the snow reads them (src/scenes/snowGround.js): each map pixel, its south-west corner in the
     /// scene, its height samples, its grid normals, its tile bytes (row 0 south) and its ground archive.
-    pub fn snow_pixels(&self) -> Vec<((i32, i32), [f32; 2], &[f32], &[f32], &[u8], u16)> {
+    pub fn snow_pixels(&self) -> Vec<SnowPixel<'_>> {
         let held = self.pixels.iter();
         held.map(|(&k, p)| (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive))
             .collect()
