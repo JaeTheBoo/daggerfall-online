@@ -74,6 +74,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         now_s,
         purse: None,
         waypoint: None,
+        towns: super::vendor_tab::town_names(),
         // marketPiecesHost.js pieceKept: a piece a market or writ act holds under its lease (TradeInbound::kept)
         goods: super::vendor_tab::goods_of(
             items.as_array().map_or(&[][..], Vec::as_slice),
