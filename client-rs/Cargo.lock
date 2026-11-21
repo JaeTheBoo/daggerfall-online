@@ -1189,6 +1189,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesu"
+version = "0.1.0"
+dependencies = [
+ "dfo-hosts",
+ "dfo-items",
+ "dfo-powers",
+ "dfo-rulesh",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
