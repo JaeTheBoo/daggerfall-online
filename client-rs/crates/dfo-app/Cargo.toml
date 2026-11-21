@@ -65,6 +65,8 @@ dfo-rulesi = { path = "../dfo-rulesi" }
 dfo-rulesk = { path = "../dfo-rulesk" }
 # pkg-dungeon: bodyLootHost.js owner half
 dfo-rulesm = { path = "../dfo-rulesm" }
+# pkg-dungeon: the wear host's kits map
+indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)

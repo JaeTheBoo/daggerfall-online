@@ -32,6 +32,9 @@ const GS_REACH = 'all';
 // LOCAL_PLAY_START=dungeon (local test servers only): the save stands in Privateer's Hold, the start dungeon, so the
 // run can fight a foe the game server holds and claim its body's loot. Unset, the save is the town's, as before.
 const START = process.env.LOCAL_PLAY_START === 'dungeon' ? 'dungeon' : 'town';
+// the dungeon run's seat is counted and logged, never cut to death (seatVitals.js GS_VITALS=measure), so the fight
+// lasts until the claim; the town run keeps the server's default
+const SURVIVE = START === 'dungeon' ? { GS_VITALS: 'measure' } : {};
 const HOLD = { pixel: { x: 109, y: 158 }, mapId: 187853213 };
 
 const out = process.argv[2];
@@ -96,7 +99,7 @@ if (!fs.existsSync(`${ROOT}src/firstVisitPins.js`)) {
 const gsPort = await freePort();
 const gsLog = fs.openSync(path.join(path.dirname(out), 'gs.log'), 'w');
 const gs = spawn(process.execPath, [`${ROOT}game-server/src/gameServer.js`], {
-  env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH },
+  env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH, ...SURVIVE },
   stdio: ['ignore', gsLog, gsLog],
 });
 // the runtime's own signal hook may end this process first: the game server goes with it however it ends

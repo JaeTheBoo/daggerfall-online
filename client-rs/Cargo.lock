@@ -619,6 +619,7 @@ dependencies = [
  "futures-util",
  "gilrs",
  "image-webp",
+ "indexmap",
  "jpeg-decoder",
  "libc",
  "png",

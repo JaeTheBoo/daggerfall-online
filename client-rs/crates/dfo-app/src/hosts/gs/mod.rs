@@ -19,9 +19,6 @@ pub mod pump;
 pub mod swing;
 pub mod told;
 pub mod vitals;
-// shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
-// peers' draw dresses each look with hosts.wear's kits.
-#[allow(dead_code)]
 pub mod wear;
 
 use dfo_audio::clips::{hit_sound_for, ENEMY_HIT_VOLUME};
@@ -92,6 +89,8 @@ pub struct GsDisplay {
     pub last: GsOut,
     /// The hit sounds' roll.
     seed: u32,
+    /// Each peer's look as the server holds it worn (gsWearHost.js `dressedLook`), by relay id, for the peers' draw.
+    pub dressed: Vec<(String, Value)>,
     /// The corpse window's asks of this frame (hosts::windows::corpse), read before the bodies' pump.
     pub asks: Vec<crate::hosts::windows::corpse::CorpseAsk>,
     /// The local player's weapon machine.
@@ -236,6 +235,22 @@ impl GsDisplay {
         }
     }
 
+    /// The peers' looks dressed with the wear host's kits: a peer the server holds a kit for wears its rows in place
+    /// of the look's own items; one with none keeps its look. A peer with no look is not drawn.
+    pub fn dress<'a>(
+        &mut self,
+        peers: impl Iterator<Item = (&'a str, &'a Value)>,
+        kits: &indexmap::IndexMap<String, Vec<Value>>,
+    ) {
+        self.dressed = peers
+            .filter(|(_, look)| look.is_object())
+            .map(|(id, look)| {
+                let worn = kits.get(id).map_or_else(|| look.clone(), |rows| wear::dressed_look(look, rows));
+                (id.to_owned(), worn)
+            })
+            .collect();
+    }
+
     /// What the last frame's verdicts play (gsBlowHost.js landServedBlow, landServedShot): a swing or a shaft that took
     /// health rings its hit, a spell's landing rings none; and the health the server's `harm` rows took off this player,
     /// for the fight's pain cry. A held foe's blow at another plays nothing here: its number is the server's to land.
@@ -294,6 +309,24 @@ impl GsDisplay {
             GsEvent::Frame(json!({ "t": "calm", "i": 1, "m": 0, "s": 1 })),
             GsEvent::Frame(json!({ "t": "worn", "q": 1, "why": "busy" })),
         ]
+    }
+}
+
+#[cfg(test)]
+mod dress_tests {
+    use super::*;
+
+    #[test]
+    fn a_peer_with_a_kit_wears_the_servers_rows() {
+        let mut g = GsDisplay::default();
+        let look = json!({ "items": [{ "equipSlot": 18, "templateIndex": 1 }] });
+        let none = Value::Null;
+        let mut kits = indexmap::IndexMap::new();
+        kits.insert("a".to_owned(), vec![json!({ "equipSlot": 18, "templateIndex": 9 })]);
+        g.dress([("a", &look), ("b", &look), ("c", &none)].into_iter(), &kits);
+        assert_eq!(g.dressed.len(), 2, "no look, no draw");
+        assert_eq!(g.dressed[0].1["items"][0]["templateIndex"], json!(9));
+        assert_eq!(g.dressed[1].1, look);
     }
 }
 
