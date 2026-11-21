@@ -168,6 +168,11 @@ impl GsHostsHere {
         self.game.vitals = v;
     }
 
+    /// The player's pools after the server's word this frame (a cast's verdict sets the magicka).
+    pub fn vitals(&self) -> Vitals {
+        self.game.vitals
+    }
+
     /// One frame: what the session heard is routed to the hosts (gsShadowHost.js onmessage), then the feel's frame.
     pub fn step(&mut self, now: f64, _dt: f64, feed: &GsFeed, out: &mut Out) {
         let mut events = feed.events.clone();

@@ -569,8 +569,13 @@ impl Client {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
-        // the online driver's book and room frame, for the cast door
+        // the online driver's book and room frame, for the cast door; and the pools the server's word set this frame
+        // (a cast's verdict) are the shown ones, as the JS page keeps one entity
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let (v, hud) = (self.combat.gs.vitals(), dfo_intent::WorldSource::view(&o.world).hud);
+            if (v.magicka as f32, v.max_magicka as f32) != hud.magicka {
+                o.world.heard_vitals(&v);
+            }
             if self.magic.feed.book.as_slice() != o.book() {
                 self.magic.feed.book = o.book().to_vec();
             }
