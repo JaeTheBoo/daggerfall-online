@@ -255,6 +255,9 @@ fn id_ok(id: &str) -> bool {
 }
 
 /// One page's game server session.
+/// The most sent frames kept for the feel between takes.
+const SAID_KEPT: usize = 256;
+
 pub struct GsSession {
     play_url: String,
     cells: bool,
@@ -282,6 +285,8 @@ pub struct GsSession {
     effects: Vec<GsEffect>,
     events: Vec<GsEvent>,
     minter: Option<Box<dyn MinterHooks>>,
+    /// The feature frames sent since the last take (the combat feel's `said`, combatFeelHost.js).
+    said: Vec<Value>,
 }
 
 impl GsSession {
@@ -318,6 +323,7 @@ impl GsSession {
             minted: None,
             pass_ask: PassAsk::new(),
             effects: Vec::new(),
+            said: Vec::new(),
             events: Vec::new(),
             minter: None,
         }
@@ -326,6 +332,10 @@ impl GsSession {
     /// What the driver must do, in order.
     pub fn take_effects(&mut self) -> Vec<GsEffect> {
         std::mem::take(&mut self.effects)
+    }
+    /// The feature frames sent since the last take, oldest first.
+    pub fn take_said(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.said)
     }
     /// What the session heard, in order.
     pub fn take_events(&mut self) -> Vec<GsEvent> {
@@ -619,6 +629,9 @@ impl GsSession {
         match (self.open, self.ws) {
             (true, Some(ws)) => {
                 self.effects.push(GsEffect::Send { sock: ws, text: stringify(frame) });
+                if self.said.len() < SAID_KEPT {
+                    self.said.push(frame.clone());
+                }
                 true
             }
             _ => false,

@@ -10,7 +10,7 @@ use dfo_ui_desk::lockpick::{LockView, Pin, PinPhase};
 use dfo_ui_desk::profile::{ProfileState, ProfileView};
 use dfo_ui_desk::pvpmenu::PvpMenuView;
 use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState};
-use dfo_ui_desk::sky::{tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWords};
+use dfo_ui_desk::sky::{tone_grave, tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWords};
 use dfo_ui_desk::social::PeerActions;
 use dfo_ui_desk::spyglass::{GlassCard, GlassKeys, GlassModel, GlassTone};
 use dfo_ui_desk::stats::{Attribute, Damage, Headline, Resist, StatsView, Swing, SwingFoe, Terms};
@@ -54,6 +54,7 @@ pub fn fill(f: &mut Feed) {
         difficulty: "Hard".into(),
         seed: 1234,
         gentle: false,
+        answer: None,
         view: LockView {
             pins: vec![pin(PinPhase::Rising, 0.5), pin(PinPhase::Set, 1.0), pin(PinPhase::Rest, 0.0)],
             next: 1,
@@ -494,15 +495,7 @@ impl SkyState for Revenant {
     fn tone(&self, id: &str) -> SkyTone {
         match self.secs.iter().find(|s| s.0 == id).map(|s| s.1.as_str()) {
             Some("road") => tone_life(),
-            // src/ui/revenantStarsWindow.js GRAVE_TONE's plus dress
-            Some("grave") => SkyTone {
-                edge: [132.0 / 255.0, 104.0 / 255.0, 176.0 / 255.0, 0.45],
-                edge_lit: hex(0xd8432f, 1.0),
-                path: [216.0 / 255.0, 67.0 / 255.0, 47.0 / 255.0, 0.5],
-                rim: hex(0x7a62a8, 1.0),
-                lit: hex(0xd4bcff, 1.0),
-                lit_rim: hex(0x6b4fa0, 1.0),
-            },
+            Some("grave") => tone_grave(),
             _ => tone_main(),
         }
     }

@@ -98,6 +98,10 @@ pub struct HostOut {
     pub aurora_light: Option<[f64; 3]>,
     /// The snow's tiers for dfo-render's snow surface pass (snowfallHost.js draw).
     pub snow: Vec<dfo_render::snow_surface::SnowTier>,
+    /// Made sounds to register with the engine: (key, mono samples, rate) (newEraHost.js keyOf, registerSamples).
+    pub made: Vec<(String, Vec<f32>, f64)>,
+    /// The New Era's white canvas (newEraHost.js paint).
+    pub new_era_canvas: Option<dfo_render::new_era_canvas::CanvasState>,
 }
 
 /// The exterior's hosts, each made at the client's start.
@@ -121,7 +125,8 @@ impl ExteriorHosts {
     pub fn step(&mut self, f: &HostFrame) -> HostOut {
         let mut out = HostOut::default();
         self.bounty.tick(f, &mut out);
-        self.soundscape.frame(f, &mut out);
+        let bay = self.bounty.bay.as_ref().and_then(Option::as_ref);
+        self.soundscape.frame(f, bay, &mut out);
         self.snowfall.frame(f);
         // pkg-worldhosts-passes
         self.snowfall.stand(f, &mut out);

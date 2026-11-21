@@ -79,6 +79,8 @@ pub struct ScreenArt {
     pub automap: AutomapArt,
     pub travel: TravelMapArt,
     pub logbook: Art,
+    /// The list picker's panel (listPicker.js PICK00I0.IMG).
+    pub list_picker: Art,
     pub spellbook: Art,
     pub book: Art,
     /// The player's composed paper doll (110x184), its layers for `slot_at`, and what it shows.
@@ -192,6 +194,7 @@ impl ScreenArt {
                 compass_box: img("COMPBOX.IMG", pal, &mut up)?,
             },
             logbook: img("LGBK00I0.IMG", pal, &mut up)?,
+            list_picker: img(dfo_ui_panes::listpicker::PICKER_IMG, pal, &mut up)?,
             spellbook: img("SPBK00I0.IMG", pal, &mut up)?,
             book: img("BOOK00I0.IMG", pal, &mut up)?,
             doll: None,
@@ -357,7 +360,7 @@ impl ScreenArt {
             return;
         }
         let read = |name: &str| read_arena2(&self.arena2, name).ok();
-        match crate::doll::compose_player(&read, &self.palette, p) {
+        match crate::doll::compose_player(&read, &self.palette, p, true) {
             Ok(d) => {
                 self.doll = Some(self.ui.upload(gpu, d.image.width, d.image.height, &d.image.rgba));
                 self.doll_layout = Some(d);
@@ -461,6 +464,9 @@ pub struct TravelWorld {
     pub player: Option<(i32, i32)>,
     /// The world's circles on the Bay's pages.
     pub marks: Vec<travelmap::MapMark>,
+    /// pkg-worldhosts: the map places' host (mapPlacesHost.js tvPlaceSummary), whose answer names a place and says
+    /// whether it is known.
+    map_places: crate::map_places::MapPlaces,
 }
 
 /// BAY-OWN: POLITIC.PAK's width and height.
@@ -495,12 +501,29 @@ impl TravelWorld {
                 pixels.insert((r as i32, i), px);
             }
         }
-        Ok(TravelWorld { politic, places, keys, known: None, names, pixels, player: None, marks: Vec::new() })
+        let map_places = crate::map_places::MapPlaces::load(arena2);
+        Ok(TravelWorld {
+            politic,
+            places,
+            keys,
+            known: None,
+            names,
+            pixels,
+            player: None,
+            marks: Vec::new(),
+            map_places,
+        })
     }
 
     /// The pixel of a region's place by its map table row: where a travel request goes.
     pub fn pixel_of(&self, region: i32, map_index: usize) -> Option<(i32, i32)> {
         self.pixels.get(&(region, map_index)).copied()
+    }
+
+    /// The name of a region's place by its map table row: the teleport popup's destination.
+    pub fn name_of(&self, region: i32, map_index: usize) -> Option<String> {
+        let px = self.pixel_of(region, map_index)?;
+        self.names.get(&region)?.iter().find(|(_, p)| *p == px).map(|(n, _)| n.clone())
     }
 }
 
@@ -520,6 +543,18 @@ impl TravelMapState for TravelWorld {
         if let (Some(known), Some(&(key, baked))) = (&self.known, self.keys.get(&(x, y))) {
             p.discovered = baked || known.contains(&key);
         }
+        // pkg-worldhosts: the place as tvPlaceSummary names it, and known only where it answers
+        let s = self.map_places.summary_known(f64::from(x), f64::from(y), false, self.known.as_ref());
+        match s {
+            Some(s) => (p.name, p.discovered) = (s.name, true),
+            None if dfo_ruleso::map_places::MapPlacesHost::bay_row(&self.map_places, f64::from(x), f64::from(y))
+                .is_some() =>
+            {
+                p.discovered = false
+            }
+            None => {}
+        }
+        // pkg-worldhosts end
         Some(p)
     }
     fn player_pixel(&self) -> Option<(i32, i32)> {

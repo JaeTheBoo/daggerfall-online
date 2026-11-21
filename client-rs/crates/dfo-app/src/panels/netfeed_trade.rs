@@ -58,6 +58,10 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
     let region = world.books.social.region.unwrap_or(-1);
     let road = data.as_ref().map(|d| road_lines(d, world.books.social.character.as_deref(), now_s)).unwrap_or_default();
+    // the post window (enhancedPost.js over serverPost.js): the box's look and the pieces read
+    (feed.post_box, feed.post_read) = (world.post_box.clone(), world.post_read.clone());
+    // the season window's boards (seasonBookHost.js source): asked as it opens, each row's state and answer
+    feed.season = Some(serde_json::json!({ "boards": world.season_boards.clone(), "signedIn": world.signed_in }));
     // the Vendors tab (vendorTab.js load): the traders' last answer, read by the tab
     feed.vendors = Some(Box::new(super::vendor_tab::VendorsFeed {
         answer: t.vendors.clone(),

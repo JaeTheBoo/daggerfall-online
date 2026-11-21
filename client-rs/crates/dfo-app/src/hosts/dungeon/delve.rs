@@ -5,20 +5,21 @@
 //! plaque and its share. The room decides every site; this page sends no act of its own yet (see the report).
 
 use dfo_events::delve::law::{
-    delve_plan_hash, delve_plates, in_ward, is_wave_kind, spring_count, DelveSite, DELVE_WARD_PAD_M, DP, HOLD_WAVES,
-    VIGIL_LIGHT,
+    brazier_spots, delve_plan_hash, delve_plates, in_ward, is_wave_kind, spring_count, DelveSite, Spot, DELVE_REACH_M,
+    DELVE_WARD_PAD_M, DELVE_WEIGHT_HALF_M, DP, HOLD_WAVES, LITANY_STAND_M, VIGIL_LIGHT,
 };
 use dfo_events::delve::words::delve_line;
 use dfo_hosts::delve::props::{piece_crystals, site_flames, source_look, weight_places, Crystal, CrystalClock};
 use dfo_hosts::delve::{DelveLook, WeightLook};
 use dfo_hosts::halls::delve_host::{
-    delve_key_site, delve_key_weight, failed_line, near_line, sealed_line, won_line, DELVE_AWAY_SAY_MS, DELVE_NEAR_M,
+    delve_key_site, delve_key_weight, failed_line, near_line, sealed_line, vault_key, weight_key, won_line,
+    DELVE_AWAY_SAY_MS, DELVE_NEAR_M,
 };
 use dfo_hosts::halls::delve_pieces::{site_shapes, Mark};
 use dfo_motor::collider::Collider;
 use dfo_scenerules::scenes::delve::delve_host::{delve_kinds_for, delve_stands_none};
 use dfo_scenerules::scenes::delve::delve_vault_served::{open_vault_share, VaultShare};
-use dfo_scenerules::scenes::delve::delve_view;
+use dfo_scenerules::scenes::delve::{delve_view, VIEW_ME};
 use dfo_worldrules::delve::{delve_site_plan, dsite, Block, BlockLayout, Floor, Marker, PlanInput, SiteProbe};
 use serde_json::{json, Value};
 
@@ -32,6 +33,8 @@ const EIGHT: [[f64; 2]; 8] =
     [[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0], [R2, R2], [R2, -R2], [-R2, R2], [-R2, -R2]];
 /// dungeonFires.js DFIRE.floorM: a floor within this far under the point.
 const FLOOR_M: f64 = 4.0;
+/// src/scenes/delve/delveOnline.js DELVE_PLAN_AGAIN_MS: the plan said again this often until the room keeps it.
+const DELVE_PLAN_AGAIN_MS: f64 = 3_000.0;
 
 /// colliderSiteProbe (src/world/dungeon/delveSites.js) over the motor's collider of the dungeon's meshes.
 // shortcut: every bucket is the dungeon's own (no mover or door bucket stands in the app's collider yet), and a face
@@ -114,6 +117,11 @@ struct Run {
     rose: f64,
     /// My share of the won vault, as the home laid it.
     vault: Option<Vec<Value>>,
+    /// My last word said to the room (delveWordKey) and when; my last act (`a|j`) and when (ms).
+    word_key: String,
+    word_at: f64,
+    act_key: String,
+    act_at: f64,
 }
 
 impl Run {
@@ -134,6 +142,10 @@ impl Run {
             broke: Vec::new(),
             rose: 0.0,
             vault: None,
+            word_key: String::new(),
+            word_at: f64::NEG_INFINITY,
+            act_key: String::new(),
+            act_at: f64::NEG_INFINITY,
         }
     }
 
@@ -163,6 +175,10 @@ pub struct Delve {
     pub served: bool,
     /// A won vault's share the home must be asked for: the site and the receipt (the spoils home's door).
     pub asks: Vec<(usize, String)>,
+    /// The plan's tier (`regular` or `elite`), which its word names.
+    tier: &'static str,
+    /// When the plan was last said to the room (ms on the encounters' clock).
+    plan_said_at: f64,
 }
 
 impl Delve {
@@ -203,7 +219,7 @@ impl Delve {
                 vault: Some(s.vault),
             })
             .collect();
-        Delve::of(sites, seed, look)
+        Delve { tier, ..Delve::of(sites, seed, look) }
     }
 
     /// The host over sites already planned.
@@ -216,7 +232,30 @@ impl Delve {
                 Run::new(site, plates)
             })
             .collect();
-        Delve { runs, seed, look, hash, now: 0.0, plan_heard: false, refused: false, served: false, asks: Vec::new() }
+        Delve {
+            runs,
+            seed,
+            look,
+            hash,
+            now: 0.0,
+            plan_heard: false,
+            refused: false,
+            served: false,
+            asks: Vec::new(),
+            tier: "regular",
+            plan_said_at: f64::NEG_INFINITY,
+        }
+    }
+
+    /// delveHost.js frame's DLV3 plan word: said to the room until the room answers that it keeps it, again each
+    /// DELVE_PLAN_AGAIN_MS (src/scenes/delve/delveOnline.js), on the clock `now` (ms). None while nothing is owed.
+    pub fn plan_word(&mut self, now: f64) -> Option<Value> {
+        if self.plan_heard || self.runs.is_empty() || now - self.plan_said_at < DELVE_PLAN_AGAIN_MS {
+            return None;
+        }
+        self.plan_said_at = now;
+        let sites: Vec<DelveSite> = self.runs.iter().map(|r| r.site.clone()).collect();
+        Some(dfo_scenerules::scenes::delve::delve_plan_wire(&sites, &json!(self.hash as i64), self.tier))
     }
 
     /// The sites stood.
@@ -362,8 +401,6 @@ impl Delve {
         }
     }
 
-    // shortcut: no activation plaque stands in dfo-app; drop the allow when it asks the hosts for names.
-    #[allow(dead_code)]
     /// The plaque's name for an activation key (nameOf): a weight's, or a vault's (sealed, with what opens it).
     pub fn name_of(&self, key: &str) -> Option<(String, Vec<String>)> {
         if delve_key_weight(key).is_some() {
@@ -418,6 +455,108 @@ impl Delve {
     pub fn vault(&self, i: usize) -> Option<&[Value]> {
         self.runs.get(i).and_then(|r| r.vault.as_deref())
     }
+
+    /// frameSiteOnline's words, at my feet and level `lv`: each site I stand near (or whose piece I carry) says my
+    /// word (`k: 'w'`) at once when it changes and every DELVE_WORD_MS, and my acts (kindFrame: the Brazier's flame
+    /// taken up or a brazier lit, the Weighing's weight set on a plate) once and again after DELVE_ACT_AGAIN_MS. The
+    /// room judges each; the client decides nothing.
+    // shortcut: no foes' machine stands here (the wave's foes are the game server's), so `o`, `kw`, `kn`, `wc` and
+    // `cf` are 0, as a page whose machine was never named; `hb` is 0 (the Vigil's blows are the game server's rolls).
+    // A flame let fall and a weight taken off a plate are taken again at once (delveHost.js byFall, offPlate).
+    pub fn words(&mut self, feet: V3, lv: f64) -> Vec<Value> {
+        let (now, hash) = (self.now, self.hash);
+        let carrying = self.runs.iter().any(carries);
+        let mut out = Vec::new();
+        for r in &mut self.runs {
+            let s = &r.site;
+            let (dx, dz, near) = (feet[0] - s.x, feet[2] - s.z, s.r + DELVE_WARD_PAD_M + DELVE_NEAR_M);
+            let near = dx * dx + dz * dz <= near * near && (feet[1] - s.y).abs() <= 3.0;
+            let iw = in_ward(s, feet[0], feet[1], feet[2]);
+            let plates = delve_plates(s);
+            let plate = plate_at(&plates, feet);
+            let st = if s.kind == "litany" && iw { plate } else { -1 };
+            let i = s.i;
+            if (near || carries(r)) && r.apart.is_none() {
+                let key = format!("{i}|0|0|0|0|0|{st}|0|{}", iw as u8);
+                if key != r.word_key || now - r.word_at >= DELVE_WORD_MS {
+                    let w = json!({ "k": "w", "h": hash as i64, "i": i, "lv": lv.max(1.0).floor(), "o": 0, "kw": 0,
+                        "kn": 0, "wc": 0, "cf": 0, "st": st, "hb": 0, "iw": iw as u8 });
+                    out.push(w);
+                    (r.word_key, r.word_at) = (key, now);
+                }
+            }
+            let Some(led) = r.led.as_ref().filter(|_| !r.won) else { continue };
+            let num = |k: &str| led.get(k).and_then(Value::as_f64);
+            let work = num("p") == Some(phase("work"));
+            let act = match s.kind.as_str() {
+                "brazier" if work => {
+                    let fl = num("fl").unwrap_or(FLAME_HEART);
+                    let mine_flame = led.get("fc").and_then(Value::as_str) == Some(VIEW_ME);
+                    if iw && fl != FLAME_CARRIED && !carrying {
+                        let fx = led.get("fx").and_then(|v| serde_json::from_value::<Spot>(v.clone()).ok());
+                        let at = if fl == FLAME_LYING { fx.unwrap_or([s.x, s.y, s.z]) } else { [s.x, s.y, s.z] };
+                        ((feet[0] - at[0]).hypot(feet[2] - at[2]) <= DELVE_REACH_M).then_some((ACT_TAKE, -1))
+                    } else if fl == FLAME_CARRIED && mine_flame {
+                        let lit = num("lb").unwrap_or(0.0) as i64;
+                        let k = num("k").unwrap_or(0.0);
+                        (brazier_spots(s, k).iter().enumerate())
+                            .find(|(k, b)| {
+                                lit & (1 << k) == 0 && (feet[0] - b[0]).hypot(feet[2] - b[2]) <= DELVE_REACH_M
+                            })
+                            .map(|(k, _)| (ACT_LIGHT, k as i64))
+                    } else {
+                        None
+                    }
+                }
+                "weighing" if work => {
+                    let wt = led.get("wt").and_then(Value::as_array).cloned().unwrap_or_default();
+                    let on = |t: &Value, k: &str| t.get(k).and_then(Value::as_f64);
+                    let held = wt.iter().position(|t| {
+                        on(t, "s") == Some(WEIGHT_CARRIED) && t.get("by").and_then(Value::as_str) == Some(VIEW_ME)
+                    });
+                    let free = plate >= 0
+                        && !wt.iter().any(|t| on(t, "s") == Some(WEIGHT_PLATE) && on(t, "p") == Some(plate as f64));
+                    held.filter(|_| free).map(|j| (ACT_SET, j as i64))
+                }
+                _ => None,
+            };
+            if let Some((a, j)) = act {
+                let key = format!("{a}|{j}");
+                if key != r.act_key || now - r.act_at >= DELVE_ACT_AGAIN_MS {
+                    (r.act_key, r.act_at) = (key, now);
+                    out.push(json!({ "k": "a", "h": hash as i64, "i": i, "a": a, "j": j }));
+                }
+            }
+        }
+        out
+    }
+
+    /// The activation ray's targets (delveHost.js targets): each site's vault, and a Weighing's weights where they
+    /// lie, each `{ key, aabb, title }` with the plaque's title ([`Delve::name_of`]).
+    // shortcut: the chest's box is a metre's about the vault's spot (the chest's mesh is not stood here).
+    pub fn targets(&self) -> Vec<Value> {
+        let mut out = Vec::new();
+        let mut push = |key: String, min: Spot, max: Spot| {
+            let title = self.name_of(&key).map(|n| n.0);
+            out.push(json!({ "key": key, "aabb": { "min": min, "max": max }, "title": title }));
+        };
+        for r in &self.runs {
+            let s = &r.site;
+            if let Some(v) = s.vault {
+                push(vault_key(s.i), [v[0] - 0.5, v[1], v[2] - 0.5], [v[0] + 0.5, v[1] + 1.0, v[2] + 0.5]);
+            }
+            if s.kind != "weighing" || r.won {
+                continue;
+            }
+            let look = r.led.as_ref().map(look_of);
+            for (j, at) in weight_places(s, look.as_ref()).into_iter().enumerate() {
+                let Some(at) = at else { continue };
+                let h = DELVE_WEIGHT_HALF_M;
+                push(weight_key(s.i, j), [at[0] - h, at[1], at[2] - h], [at[0] + h, at[1] + 0.5, at[2] + h]);
+            }
+        }
+        out
+    }
 }
 
 /// One site's pieces for the passes.
@@ -427,6 +566,36 @@ pub struct Pieces {
     pub crystals: Vec<Crystal>,
     pub flames: Vec<(String, V3)>,
     pub weights: Vec<Option<V3>>,
+}
+
+/// src/scenes/delve/delveOnline.js DELVE_WORD_MS and DELVE_ACT_AGAIN_MS: a word said again, an act asked again.
+const DELVE_WORD_MS: f64 = 1_000.0;
+const DELVE_ACT_AGAIN_MS: f64 = 600.0;
+/// src/net/wire.js DELVE_ACTS' indices (take, light, drop, set).
+const ACT_TAKE: i64 = 0;
+const ACT_LIGHT: i64 = 1;
+const ACT_SET: i64 = 3;
+/// src/net/delve/delveLaw.js FLAME and WEIGHT: where the Brazier's flame and a Weighing's weight are.
+const FLAME_HEART: f64 = 0.0;
+const FLAME_CARRIED: f64 = 1.0;
+const FLAME_LYING: f64 = 2.0;
+const WEIGHT_CARRIED: f64 = 1.0;
+const WEIGHT_PLATE: f64 = 2.0;
+
+/// Whether I carry this site's flame or one of its weights (delveHost.js mine(), the view's VIEW_ME).
+fn carries(r: &Run) -> bool {
+    let Some(led) = &r.led else { return false };
+    let me = |v: Option<&Value>| v.and_then(Value::as_str) == Some(VIEW_ME);
+    me(led.get("fc")) || led.get("wt").and_then(Value::as_array).is_some_and(|w| w.iter().any(|t| me(t.get("by"))))
+}
+
+/// src/net/delve/delveLaw.js plateAt: the plate my feet stand on (within LITANY_STAND_M, 3 m up or down), else -1.
+fn plate_at(plates: &[Spot], feet: V3) -> i32 {
+    let on = |p: &&Spot| {
+        let (dx, dz) = (feet[0] - p[0], feet[2] - p[2]);
+        dx * dx + dz * dz <= LITANY_STAND_M * LITANY_STAND_M && (feet[1] - p[1]).abs() <= 3.0
+    };
+    plates.iter().position(|p| on(&p)).map_or(-1, |j| j as i32)
 }
 
 /// src/net/wire.js DELVE_NO: no room for the plan, another party's site, my own attempt at another.
@@ -613,6 +782,29 @@ mod tests {
     }
 
     #[test]
+    fn my_word_and_my_act_go_once_and_again_only_when_due() {
+        let mut d = host("brazier");
+        let h = d.hash;
+        let far = d.words([-20.0, 0.0, 0.0], 5.0);
+        assert!(far.is_empty(), "no word from afar");
+        d.hear(&json!({ "k": "dl", "ph": h, "i": 0, "p": phase("work"), "fl": 0 }));
+        let said = d.words([10.0, 0.0, 0.0], 5.0);
+        assert_eq!(said.len(), 2, "{said:?}");
+        assert_eq!(
+            (said[0]["k"].clone(), said[0]["iw"].clone(), said[0]["lv"].clone()),
+            (json!("w"), json!(1), json!(5.0))
+        );
+        assert_eq!(
+            (said[1]["k"].clone(), said[1]["a"].clone(), said[1]["j"].clone()),
+            (json!("a"), json!(ACT_TAKE), json!(-1))
+        );
+        assert!(d.words([10.0, 0.0, 0.0], 5.0).is_empty(), "the same word and act wait their time");
+        d.frame(Some([10.0, 0.0, 0.0]), 1_000.0);
+        assert_eq!(d.words([10.0, 0.0, 0.0], 5.0).len(), 2, "said again once due");
+        assert_eq!(d.targets().len(), 0, "a brazier with no vault offers no target");
+    }
+
+    #[test]
     fn a_dungeon_with_no_room_stands_no_site() {
         let d = DungeonData {
             loc: serde_json::json!({ "hasDungeon": true }),
@@ -623,6 +815,7 @@ mod tests {
                 enter_marker: None,
             },
             markers: Vec::new(),
+            map_id: 0,
         };
         assert_eq!(Delve::new(&d, &Collider::new()).sites().count(), 0);
     }
@@ -654,5 +847,17 @@ mod tests {
             }
             assert!(delve.sites().count() > 0, "{location} stands no site");
         }
+    }
+
+    #[test]
+    fn the_plan_is_said_until_the_room_keeps_it() {
+        let mut d = host("altar");
+        let w = d.plan_word(0.0).expect("said at once");
+        assert_eq!((w["k"].as_str(), w["e"].as_i64(), w["s"].as_array().map(Vec::len)), (Some("pl"), Some(0), Some(1)));
+        assert_eq!(w["h"], json!(d.hash as i64));
+        assert!(d.plan_word(2_999.0).is_none(), "not again within DELVE_PLAN_AGAIN_MS");
+        assert!(d.plan_word(3_000.0).is_some());
+        d.plan_heard = true;
+        assert!(d.plan_word(9_000.0).is_none(), "the room keeps it");
     }
 }

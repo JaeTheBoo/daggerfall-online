@@ -20,6 +20,20 @@ pub fn camp_to_scene(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
 /// `rows` onto `scene`. `eg_hall`: the place is an Elite Gate hall (only there is the circle drawn). `origin`: the
 /// pixel whose corner is the scene's origin, None off the world's ground (no camp stands there).
 pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool, origin: Option<(i32, i32)>) {
+    // the owners' wound-up blows on their ground (puppetBlows.js applyBlowRecord): a record's `wo` is the place's own
+    // frame inside, and the wire's world metres outdoors, brought onto the scene as a camp is (world.js campToWire's
+    // inverse; exteriorFoes.js projects a record's points so)
+    scene.blows = rows
+        .foes
+        .iter()
+        .filter_map(|f| f.blow.clone().map(|b| (b, f.blow_phase)))
+        .map(|(mut blow, held)| {
+            if let Some(o) = origin {
+                blow.origin = camp_to_scene(blow.origin, o);
+            }
+            super::telegraph::SceneBlow { blow, held }
+        })
+        .collect();
     scene.foes = rows
         .foes
         .into_iter()
@@ -87,6 +101,8 @@ mod tests {
             phase: 1.0,
             glint: None,
             bg: 0,
+            blow: None,
+            blow_phase: None,
         };
         let rows = SceneRows {
             scene: Default::default(),
@@ -98,5 +114,32 @@ mod tests {
         lay_rows(&mut scene, rows, false, None);
         assert_eq!(scene.foes.iter().map(|f| (f.owner.as_str(), f.id)).collect::<Vec<_>>(), [("a", 4), ("b", 4)]);
         assert!(scene.rocket.is_none() && scene.elite.is_none() && scene.gate.is_none());
+    }
+
+    #[test]
+    fn an_outdoor_blow_stands_where_its_camp_would() {
+        let (cx, cz) = map_pixel_to_world_coords(100, 200);
+        let at = [cx + 400.0, 3.5, cz + 800.0];
+        let blow = dfo_actors::ai::foe_blows::make_blow("slam", at, 0.0, 0.0, None, "poise", None);
+        let tell = FoeTell {
+            owner: "a".into(),
+            id: 1,
+            kind: None,
+            health: None,
+            max: None,
+            dead: false,
+            elite: false,
+            staff_boss: false,
+            phase: 0.0,
+            glint: None,
+            bg: 0,
+            blow,
+            blow_phase: None,
+        };
+        let rows =
+            SceneRows { scene: Default::default(), foes: vec![tell], gate: None, siege: Vec::new(), camps: Vec::new() };
+        let mut scene = WorldScene::default();
+        lay_rows(&mut scene, rows, false, Some((100, 200)));
+        assert_eq!(scene.blows[0].blow.origin, camp_to_scene(at, (100, 200)));
     }
 }

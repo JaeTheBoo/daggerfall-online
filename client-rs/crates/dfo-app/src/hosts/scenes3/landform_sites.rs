@@ -2,15 +2,17 @@
 //! again when what stands the places moved, and the standing pixels a moved site reaches built again behind their
 //! views, the ones in flight once they publish. The picks are dfo-hosts `land::landform_sites`.
 //!
-//! The table itself is dfo-rulesl `landform_beyond::landform_sites_beyond` over the places' rows ([`table_of`]); the
-//! caller hands it to [`LandformSites::refresh`], and the terrain's `setLandformBeyond` and the stream's rebuild queue
-//! take what it answers.
+//! The table itself is dfo-rulesl `landform_beyond::landform_sites_beyond` over the places' rows ([`sites_of`], over
+//! the client's shared places bake [`crate::places::places_bake`], made on the ports' worker); the frame hands it to
+//! [`LandformSites::refresh`] and the ground's rebuild door takes the pixels it answers. The terrain kernel's levelling by the table (`setLandformBeyond`) is not in the
+//! app, so the table is kept and no ground is levelled by it.
 
 use std::collections::{BTreeSet, HashMap};
 
 use dfo_hosts::land::landform_sites::{rebuild_about, sites_moved};
 use dfo_intent::WORLD_PIXEL_SPAN;
 use dfo_rulesl::landform_beyond::{landform_sites_beyond, SiteRow};
+use dfo_scene::places::{types, PlacesBake, Templates, CAPITALS};
 
 /// A table of sites: a pixel to its site's rect id.
 pub type SiteTable = HashMap<[i32; 2], u32>;
@@ -20,6 +22,35 @@ pub fn table_of<'a>(rows: impl IntoIterator<Item = SiteRow<'a>>) -> SiteTable {
     let side = 2 * WORLD_PIXEL_SPAN as u32;
     let pixel = |k: u32| [(k % side) as i32 - WORLD_PIXEL_SPAN, (k / side) as i32 - WORLD_PIXEL_SPAN];
     landform_sites_beyond(rows).into_iter().map(|(k, rect)| (pixel(k), rect)).collect()
+}
+
+/// `pastBaySites` over the places bake as the table: the inland one-pixel capitals with a plan levelled as a TownCity
+/// (no such capital has a harbour, so none has an open canal), and every Arena place not on a capital's pixel with
+/// the MAPS template it clones.
+pub fn sites_of(bake: &PlacesBake, templates: &Templates) -> SiteTable {
+    let capitals = CAPITALS.iter().zip(&bake.capitals).filter_map(|(cap, pin)| {
+        let (pin, d) = (pin.as_ref()?, &cap.dims);
+        if d.w * d.h > 1 || cap.shore {
+            return None;
+        }
+        let width = cap.plan.first()?.split_whitespace().count() as i32;
+        let height = cap.plan.len() as i32;
+        Some(SiteRow { px: pin.px, py: pin.py, exterior: true, width, height, first_block: "", town_city: true })
+    });
+    let places = bake.arena.iter().filter(|p| bake.capital_on(p.bx, p.by).is_none()).filter_map(|p| {
+        let t = templates.arena_template(p)?;
+        let e = &t.exterior.exterior_data;
+        Some(SiteRow {
+            px: p.bx,
+            py: p.by,
+            exterior: true,
+            width: i32::from(e.width),
+            height: i32::from(e.height),
+            first_block: e.block_names.first().map_or("", String::as_str),
+            town_city: t.map_table_data.location_type == types::TOWN_CITY,
+        })
+    });
+    table_of(capitals.chain(places))
 }
 
 #[derive(Default)]
@@ -109,5 +140,21 @@ mod tests {
         };
         let t = table_of([row, SiteRow { px: 10, py: 10, ..row }]);
         assert_eq!(t.keys().collect::<Vec<_>>(), vec![&[-1200, 400]], "a Bay pixel never takes a site");
+    }
+
+    #[test]
+    fn the_bakes_places_and_inland_capitals_stand_sites_past_the_bay() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let (Some(bake), Some(templates)) = (crate::places::places_bake(), crate::places::place_templates(&a)) else {
+            return;
+        };
+        let t = sites_of(bake, templates);
+        assert!(t.len() > 100, "{} sites", t.len());
+        assert!(t.keys().all(|&[x, y]| !dfo_terrain::in_bay(x, y)), "never a Bay pixel");
+        let inland = CAPITALS.iter().zip(&bake.capitals).filter(|(c, p)| p.is_some() && !c.shore && c.dims.w == 1);
+        for (_, pin) in inland {
+            let pin = pin.as_ref().unwrap();
+            assert!(t.contains_key(&[pin.px, pin.py]), "the capital {} levelled as a town", pin.key);
+        }
     }
 }

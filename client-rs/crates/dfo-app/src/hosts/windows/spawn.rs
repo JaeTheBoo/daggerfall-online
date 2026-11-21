@@ -4,11 +4,7 @@
 //! dungeons stand online only. Whether a pixel spawns, its template and its ledger's expiry are the world's: the host
 //! keeps the order the JS asks in and the pixel's key.
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("spawn", "src/world/spawnedDungeons.js:spawnsDungeon (whether a pixel spawns: the world's ledger)"),
-    ("spawn", "src/world/spawnGroundPlace.js:createSpawnGroundPlace (a spawn's ground lift)"),
-    ("spawn", "src/scenes/spawnStandHost.js:spawnPastBayAt (the spawn ledger's expiry and the roads' sweep)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// Where a pixel's place comes from, in the order the build asks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,6 +64,54 @@ impl SpawnHosts {
         dfo_rulesi::spawned_location::synthesize_dungeon_location(template, salt, px, py, place, elite, None)
     }
 
+    // pkg-winrows-smallports
+    /// src/world/spawnedDungeons.js:spawnsDungeon (dfo-worldrules): whether the salted roll stands a spawn (either kind)
+    /// on the pixel.
+    pub fn spawns(salt: f64, px: i32, py: i32) -> bool {
+        dfo_worldrules::spawned::spawns_dungeon(
+            salt,
+            f64::from(px),
+            f64::from(py),
+            dfo_worldrules::spawned::ANY_SPAWN_CHANCE,
+        )
+    }
+
+    // pkg-winrows-smallports
+    /// src/world/spawnGroundPlace.js:createSpawnGroundPlace `spawnAt` / `groundLocationAt` (dfo-rulesl) over the
+    /// world's reads.
+    pub fn spawn_at(w: &dyn dfo_rulesl::ground_place::SpawnWorld, px: i32, py: i32, clocks: bool) -> bool {
+        dfo_rulesl::ground_place::spawn_at(w, px, py, clocks)
+    }
+    pub fn ground_place(
+        w: &dyn dfo_rulesl::ground_place::SpawnWorld,
+        online: bool,
+        px: i32,
+        py: i32,
+        stood: bool,
+    ) -> dfo_rulesl::ground_place::GroundPlace {
+        dfo_rulesl::ground_place::ground_location_at(w, online, px, py, stood)
+    }
+
+    // pkg-winrows-smallports
+    /// src/scenes/spawnStandHost.js:spawnPastBayAt (dfo-rulesj) with the ledger: on Drop the key leaves the index
+    /// (the caller's) and, roaded, its ledger row is forgotten here.
+    pub fn past_bay(
+        ledger: &mut dfo_worldrules::spawned::SpawnLedger,
+        key: &str,
+        now: f64,
+        spawned: bool,
+        wild_hall: bool,
+        inside: bool,
+        roaded: impl FnOnce() -> bool,
+    ) -> dfo_rulesj::spawn_stand::SpawnPastBay {
+        use dfo_rulesj::spawn_stand::{spawn_past_bay, SpawnPastBay};
+        let v = spawn_past_bay(spawned, wild_hall, inside, roaded, || ledger.expired(key, now));
+        if v == (SpawnPastBay::Drop { forget: true }) {
+            ledger.forget(key);
+        }
+        v
+    }
+
     /// The location index's key of a pixel.
     pub fn key(px: i32, py: i32) -> String {
         format!("{px},{py}")
@@ -92,5 +136,24 @@ mod tests {
         let past = SpawnHosts::build_order(false, true, true);
         assert_eq!((past[1], *past.last().unwrap()), (Source::ZoneHall, Source::Spawned));
         assert_eq!(SpawnHosts::key(-2, 7), "-2,7");
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_roll_and_the_past_bay_verdict_match_the_js() {
+        // node: spawnsDungeon(WORLD_SALT, x, 200) for x in 100..130
+        let js = "100000000001110000000100000000";
+        let rs: String = (100..130)
+            .map(|x| if SpawnHosts::spawns(dfo_worldrules::spawned::WORLD_SALT, x, 200) { '1' } else { '0' })
+            .collect();
+        assert_eq!(rs, js);
+        use dfo_rulesj::spawn_stand::SpawnPastBay as V;
+        let mut l = dfo_worldrules::spawned::SpawnLedger::new();
+        assert_eq!(SpawnHosts::past_bay(&mut l, "1,2", 0.0, false, false, false, || true), V::Roll);
+        assert_eq!(SpawnHosts::past_bay(&mut l, "1,2", 0.0, true, false, true, || true), V::Keep);
+        assert_eq!(SpawnHosts::past_bay(&mut l, "1,2", 0.0, true, false, false, || false), V::Keep);
+        l.note("1,2", 0.0);
+        assert_eq!(SpawnHosts::past_bay(&mut l, "1,2", 0.0, true, false, false, || true), V::Drop { forget: true });
+        assert_eq!(l.size(), 0);
     }
 }

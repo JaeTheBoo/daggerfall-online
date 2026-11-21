@@ -72,12 +72,21 @@ pub fn sync(
     Some(Synced { max, health, dies })
 }
 
-/// A blow told up to the server (gsToldHost.js): the foe's number, the blow's kind and the health it took.
-#[derive(Clone, Debug, PartialEq)]
+/// A blow told up to the server (gsToldHost.js): the foe's number, the blow's kind and the health it took, and what
+/// `tell` reads beyond them: the striker (an own companion's blow goes up as `ally`), the door's word of the blow, the
+/// cause the pool named, where the foe stands in the room and its facing.
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Told {
     pub n: i64,
     pub kind: String,
     pub taken: f64,
+    pub striker: Option<dfo_rulesg::gs_foe_casts::Companion>,
+    pub how: Option<dfo_wire::gs::pure::How>,
+    pub cause: Option<dfo_rulesy::gs_told::Cause>,
+    pub at: Option<[f64; 3]>,
+    pub yaw: f64,
+    /// The companion's blow was asked of the server as it came due.
+    pub asked: bool,
 }
 
 /// The pool's door while the server holds foes in this dungeon.
@@ -137,7 +146,15 @@ impl DungeonLed {
             return 0.0;
         }
         if damage > 0.0 && self.mine(f) {
-            self.told.push(Told { n: dungeon_led_number(f.seq), kind: kind.to_owned(), taken: damage });
+            let fall = kind == "fall";
+            let how = dfo_wire::gs::pure::How { from_player, ..Default::default() };
+            let cause = if power {
+                Some(dfo_rulesy::gs_told::Cause::Power)
+            } else {
+                fall.then_some(dfo_rulesy::gs_told::Cause::Fall)
+            };
+            let n = dungeon_led_number(f.seq);
+            self.told.push(Told { n, kind: kind.to_owned(), taken: damage, how: Some(how), cause, ..Told::default() });
             return 0.0;
         }
         damage
@@ -186,7 +203,7 @@ mod tests {
         assert_eq!(led.kept(&f, 10.0, "arrow", true, false), 0.0, "flown");
         assert!(led.told.is_empty());
         assert_eq!(led.kept(&f, 6.0, "fall", false, false), 0.0);
-        assert_eq!(led.told, vec![Told { n: 5, kind: "fall".into(), taken: 6.0 }]);
+        assert_eq!((led.told[0].n, led.told[0].kind.as_str(), led.told[0].taken), (5, "fall", 6.0));
         let mut seen = 0.0;
         led.land(&f, || seen = 1.0);
         assert_eq!(seen, 1.0);

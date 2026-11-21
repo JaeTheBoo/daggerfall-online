@@ -4,7 +4,9 @@
 // shortcut: the combat hosts' answer and command doors left wait for a window's press or a service's answer the
 // online driver does not route to them yet (the sea's board and wrecks, the staff map, the grave and grant owes);
 // drop this allow when those are routed.
+pub mod arena; // pkg-dungeon-arena
 pub mod broker_trade; // pkg-panels-trade
+pub mod card_table; // pkg-screens
 #[allow(dead_code)]
 pub mod combat;
 pub mod dungeon;
@@ -22,6 +24,8 @@ pub mod living;
 pub mod magic;
 // naval
 pub mod naval;
+// hosts3-peers
+pub mod peers;
 pub mod quest;
 // hosts3-scenes
 pub mod scenes3;

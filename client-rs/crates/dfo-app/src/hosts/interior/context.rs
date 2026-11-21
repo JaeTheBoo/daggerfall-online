@@ -15,12 +15,16 @@ use dfo_scene::mesh::DoorType;
 pub const DUEL_DOOR_TEXT: &str = "You cannot leave the ring while you duel.";
 
 /// The discovery record's two fields the treasure reads (buildingType, factionId).
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Building {
     pub building_type: f64,
     pub faction_id: f64,
     /// The building's quality (the lock's value).
     pub quality: f64,
+    /// The ground its model stands on, m2 (worldModes.js houseFootprintM2), and its town's size in blocks
+    /// (homeTownBlocks): what a house costs online.
+    pub ground: f64,
+    pub town_blocks: f64,
 }
 
 /// interiorContext.js treasureSource: the stock book's source for the pile at marker `i`.
@@ -39,6 +43,20 @@ pub fn treasure_source(i: usize, b: Building, location_type: Option<f64>) -> Tre
     let hall = b.faction_id == THIEVES_GUILD_FACTION_ID || b.faction_id == DARK_BROTHERHOOD_FACTION_ID;
     let lt = location_type.filter(|t| t.fract() == 0.0 && *t >= 0.0 && *t <= 9_007_199_254_740_991.0).map(|t| t as i64);
     TreasureSource { i, bt: b.building_type, lt, f: hall.then_some(b.faction_id) }
+}
+
+impl TreasureSource {
+    /// The source as the stock reads it (net/realm/stockBook.js: `k`, `i`, `bt`, and `lt` and `f` where known).
+    pub fn json(&self) -> String {
+        let mut o = format!("{{\"k\":\"treasure\",\"i\":{},\"bt\":{}", self.i, self.bt);
+        if let Some(lt) = self.lt {
+            o += &format!(",\"lt\":{lt}");
+        }
+        if let Some(f) = self.f {
+            o += &format!(",\"f\":{f}");
+        }
+        o + "}"
+    }
 }
 
 /// The host's dropped-loot pool as seedInteriorTreasure reads it.
@@ -230,15 +248,15 @@ mod tests {
     #[test]
     fn a_tavern_keeps_a_pile_per_marker_and_a_seeded_one_is_restocked() {
         let mut pool = Pool::default();
-        let tavern = Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 };
+        let tavern = Building { building_type: 15.0, faction_id: 0.0, quality: 1.0, ..Default::default() };
         let m = [[1.0, 0.0, 2.0], [3.0, 0.0, 4.0]];
         assert_eq!(seed_interior_treasure(&m, Some(tavern), Some(6.0), &mut pool), ["treasure:0", "treasure:1"]);
         assert_eq!(pool.piles[1].2, TreasureSource { i: 1, bt: 15.0, lt: Some(6), f: None });
         assert!(seed_interior_treasure(&m, Some(tavern), Some(6.0), &mut pool).is_empty());
         assert_eq!(pool.restocked, ["treasure:0", "treasure:1"]);
-        let shop = Building { building_type: 1.0, faction_id: 0.0, quality: 1.0 };
+        let shop = Building { building_type: 1.0, faction_id: 0.0, quality: 1.0, ..Default::default() };
         assert!(seed_interior_treasure(&m, Some(shop), None, &mut Pool::default()).is_empty());
-        let guild = Building { building_type: 1.0, faction_id: 42.0, quality: 1.0 };
+        let guild = Building { building_type: 1.0, faction_id: 42.0, quality: 1.0, ..Default::default() };
         assert_eq!(treasure_source(0, guild, Some(-1.0)), TreasureSource { i: 0, bt: 1.0, lt: None, f: Some(42.0) });
     }
 

@@ -9,7 +9,10 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod arena; // pkg-dungeon-windows
+pub mod arena_gate; // pkg-dungeon-windows
 pub mod automap;
+pub mod card_table; // pkg-screens
 pub mod cards;
 pub mod controls_pop;
 pub mod decor_catalogue; // pkg-panels-open
@@ -20,6 +23,7 @@ pub mod enh_shop;
 pub mod feed;
 pub mod grimoire;
 pub mod heldmap;
+pub mod holdings;
 pub mod hud;
 pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
@@ -33,11 +37,13 @@ pub mod openers;
 pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod revenant_rows; // pkg-dungeon-windows
 pub mod rumour_open; // pkg-panels-open
 pub mod samples;
 pub mod seat_open; // pkg-panels-open
 pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
+pub mod start_choice; // pkg-winrows-reach2
 pub mod systems;
 pub mod townsheet_open; // pkg-panels-open
 pub mod trade_rules; // pkg-panels-trade
@@ -193,6 +199,10 @@ panel_ids! {
     MagicItem = "magicitem", // pkg-panels-open
     SpellMaker = "spellmaker", // pkg-panels-open
     PackPick = "packpick", // pkg-panels-open
+    // pkg-winrows-reach2
+    StartChoice = "startchoice",
+    // pkg-dungeon-windows
+    Arena = "arena",
 }
 
 /// What a window reads while it answers or draws.
@@ -352,6 +362,12 @@ pub trait Panel {
         Out::None
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId);
+    // pkg-worldhosts-passes
+    /// The Season book's window is this panel's up (seasonBookHost.js reads while it is open).
+    fn season_book_open(&self) -> bool {
+        false
+    }
+    // pkg-worldhosts-passes end
     fn answered(&mut self, _tag: &'static str, _text: String, _c: &PCtx) -> Out {
         Out::None
     }
@@ -561,6 +577,8 @@ pub struct Panels {
     /// The windows' sounds, for the client's cue bus.
     pub cues: crate::sound::CueBus,
     /// The enhanced screens' art, loaded at the first draw.
+    /// pkg-screens: the death screen's data while the player lies dead, for the enhanced face.
+    pub death: Option<dfo_ui_enhanced::talk::death::DeathData>,
     enh: Option<enh::EnhArt>,
     /// The stored Plus colour (`UI/PlusTheme`), the world's vitals and the heading (0..1), set by the host each frame.
     pub theme: String,
@@ -583,6 +601,8 @@ pub struct Panels {
     pub decor_button: bool, // pkg-panels-open
     decor_rect: Option<(f64, f64, f64, f64)>, // pkg-panels-open
     hotbar_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>>, // pkg-panels-open
+    /// pkg-screens: the card table's strip at the screen's foot (cardTableHud.js), over the world while seated.
+    pub card: card_table::CardStrip,
 }
 
 impl Default for Panels {
@@ -616,6 +636,7 @@ impl Panels {
             ctrl: false,
             cues: crate::sound::CueBus::default(),
             enh: None,
+            death: None,
             theme: String::new(),
             vitals: dfo_intent::Hud::default(),
             heading: 0.0,
@@ -628,12 +649,20 @@ impl Panels {
             decor_button: false, // pkg-panels-open
             decor_rect: None,    // pkg-panels-open
             hotbar_sheet: None,  // pkg-panels-open
+            card: Default::default(),
         }
     }
 
     pub fn is_open(&self) -> bool {
         self.open.is_some()
     }
+
+    // pkg-worldhosts-passes
+    /// The Season book's window is up (the window on top holds it).
+    pub fn season_book_open(&self) -> bool {
+        self.open.as_ref().is_some_and(|p| p.season_book_open())
+    }
+    // pkg-worldhosts-passes end
 
     pub fn shown(&self) -> Option<PanelId> {
         self.open.as_ref().map(|p| p.id())
@@ -720,6 +749,10 @@ impl Panels {
             .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
+            // pkg-winrows-reach2
+            .or_else(|| start_choice::make(id, &self.feed, player))
+            // pkg-dungeon-windows
+            .or_else(|| arena::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {
@@ -972,6 +1005,11 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        // pkg-screens: the card table's strip
+        if let Some(i) = self.card.press(x, y, self.feed.card_hud.as_ref()) {
+            self.intents.extend(i);
+            return true;
+        }
         // pkg-panels-open: enhancedHotbar.js pvpBtn click -> openHotbarSecondSet (pvpSpellMenu.js openMenu)
         // shortcut: the bar's slots stand empty, so a slot press does nothing; the HUD editor's moves of the bar are
         // not applied to its hits. Upgrade when the feed carries the hotbar's slots.
@@ -1089,10 +1127,16 @@ impl Panels {
                     self.arrange.seen.clear();
                     let bar =
                         hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
+                    let hud_from = q.len();
                     // pkg-panels-open: the drawn hotbar's sheet kept for its presses (hud_click)
                     let pvp = self.hotbar_pvp.clone(); // pkg-panels-open
                     self.hotbar_sheet = // pkg-panels-open
                         e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, pvp);
+                    // hosts3-gaps4: the saddle panel in the saddle, Enhanced Plus only (the host's gate)
+                    if let Some(d) = self.feed.saddle.as_ref() {
+                        let hud = hud_from..q.len();
+                        e.draw_saddle(&mut q, c.dress, self.size, d, hud);
+                    }
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();
@@ -1137,8 +1181,9 @@ impl Panels {
                     }
                 }
                 self.layers.draw(&mut q, &c, &mut up);
-                // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
-                // their sheets put them; upgrade when those panels take an offset.
+                self.card.draw(&mut q, &c); // pkg-screens
+                                            // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
+                                            // their sheets put them; upgrade when those panels take an offset.
                 for (id, run) in [("chat", self.layers.chat_run.clone()), ("party", self.layers.party_run.clone())] {
                     if skin.is_enhanced() && !run.is_empty() {
                         self.arrange.apply(&mut q[run.clone()], std::slice::from_ref(&(0..run.len())), &[(id, 0..1)]);
@@ -1162,6 +1207,10 @@ impl Panels {
                 if let Some(m) = unfold_at((self.clock - self.top_since) * 1000.0, false) {
                     unfold(&mut q, from, m);
                 }
+            }
+            // pkg-screens: the enhanced death screen over everything but the cursor (the mounted death's data)
+            if let (Some(e), Some(d)) = (c.enh.filter(|_| skin.is_enhanced()), self.death.as_ref()) {
+                e.draw_death(&mut q, c.dress, self.size, d);
             }
             if let (Some(e), Some(at)) = (c.enh, self.pad_cursor) {
                 e.draw_cursor(&mut q, c.dress, at, false);

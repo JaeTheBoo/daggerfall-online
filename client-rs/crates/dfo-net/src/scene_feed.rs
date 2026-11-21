@@ -184,6 +184,13 @@ impl SceneBook {
         })
     }
 
+    // pkg-winrows-timers
+    /// starfallHost.js timerRows' `decided(key)`: a star held (the hub's word) or its ledger held or lost.
+    pub fn star_decided(&self, key: &str) -> bool {
+        let p = self.ledgers.get(key).and_then(|l| l.get("p")).and_then(Value::as_f64);
+        self.held.contains_key(key) || p == Some(P_HELD) || p == Some(P_LOST)
+    }
+
     /// The Rocket's stage moment (ms, the relay's clock) while the hub's event is the Rocket: `Number(ev.at)`, NaN
     /// when the word carries none (rocketPhase reads that as the cycle's first moment). Its fade in and out over
     /// ROCKET_FADE_S is the frame's (createRocket `tick`).
@@ -199,6 +206,14 @@ impl SceneBook {
     /// The breach's state as its words left it (src/net/eliteGates/egLink.js `state()`).
     pub fn eg_state(&self) -> &Value {
         &self.eg
+    }
+
+    /// src/scenes/eliteGates/egClient.js `gateOpen(h)`: whether a Rampart's portcullis in hall `h` stands open (its
+    /// door open, or the company past it).
+    pub fn eg_gate_open(&self, h: i64) -> bool {
+        let at = number(self.eg.get("h"));
+        let sg = self.eg.get("sg").and_then(Value::as_str);
+        at > h as f64 || (at == h as f64 && matches!(sg, Some("closing" | "rest" | "end")))
     }
 
     /// The circle of the hall the breach stands in (`egCircleOfHall(h)`), with its halls as the circle host lays them
@@ -230,6 +245,15 @@ impl SceneBook {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_portcullis_stands_open_behind_the_company_and_as_its_door_opens() {
+        let mut b = SceneBook { eg: json!({ "h": 3, "sg": "fight" }), ..SceneBook::default() };
+        assert!(b.eg_gate_open(2) && !b.eg_gate_open(3) && !b.eg_gate_open(4));
+        b.eg = json!({ "h": 3, "sg": "rest" });
+        assert!(b.eg_gate_open(3));
+        assert!(!SceneBook::default().eg_gate_open(0), "no breach, no hall past");
+    }
 
     #[test]
     fn the_scene_hears_only_its_own_words() {

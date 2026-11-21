@@ -83,6 +83,9 @@ pub struct Sky {
     seen: u64,
     style: u8,
     rng: UmRandom,
+    // pkg-winrows-timers
+    /// The relay's clock has been heard (world.js `_sharedClockHeard`): until then the offset is nought.
+    heard: bool,
 }
 
 impl std::fmt::Debug for Sky {
@@ -109,6 +112,7 @@ impl Default for Sky {
             shown,
             style,
             rng,
+            heard: false, // pkg-winrows-timers
         }
     }
 }
@@ -119,9 +123,20 @@ impl Sky {
         wall_ms + self.offset_ms
     }
 
+    /// The sky's classic minutes at wall instant `wall_ms` (world.js skyMinutes): the world's calendar and hour.
+    pub fn minutes_at(&self, wall_ms: f64) -> f64 {
+        self.law.minutes_at(wall_ms + self.offset_ms)
+    }
+
     /// The storms' approach the sim keeps (`currentWindApproach`).
     pub(crate) fn wind_approach(&self) -> f64 {
         self.sim.current_wind_approach()
+    }
+
+    // pkg-winrows-timers
+    /// Whether the relay's clock has been heard (world.js `_sharedClockHeard`).
+    pub fn clock_heard(&self) -> bool {
+        self.heard
     }
 
     /// The relay's clock minus the wall clock (`online.onClock`).
@@ -133,6 +148,7 @@ impl Sky {
             self.arrive = true;
         }
         self.offset_ms = offset_ms;
+        self.heard = true; // pkg-winrows-timers
     }
 
     /// The sky at wall instant `wall_ms` (`Date.now()`) over MAPS climate `climate` at the player's pixel.

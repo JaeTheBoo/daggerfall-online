@@ -536,7 +536,8 @@ impl HeldMap {
         Limits { map_w: w, map_h: h, paper_w: pw, paper_h: ph, map_x0: x0, map_y0: y0 }
     }
 
-    fn set_view(&mut self, v: View, s: &dyn HeldMapState) {
+    /// Stand the view at `v`, clamped to the sheet.
+    pub fn set_view(&mut self, v: View, s: &dyn HeldMapState) {
         self.view = clamp_view(v, &self.limits(s), None::<PanBox>, None);
         self.goal = self.view;
     }
