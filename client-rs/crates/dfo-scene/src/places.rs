@@ -107,6 +107,16 @@ impl PlacesBake {
         Ok(Self { capitals: raw.capitals, arena: raw.arena, arena_at, country })
     }
 
+    /// The same bake with its Arena places stood again (src/world/arenaPlaces.js arenaPixels on the live trace).
+    pub fn with_arena(mut self, arena: Vec<ArenaPlace>) -> Self {
+        self.arena_at.clear();
+        for (i, p) in arena.iter().enumerate() {
+            self.arena_at.entry((p.bx, p.by)).or_insert(i);
+        }
+        self.arena = arena;
+        self
+    }
+
     pub fn load_default() -> Result<Self, String> {
         let p = default_path();
         let text =
