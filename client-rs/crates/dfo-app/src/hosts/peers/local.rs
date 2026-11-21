@@ -149,10 +149,10 @@ fn local_peers() {
     // the input's own look is said each tick: turn it
     (c.input.yaw, c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32);
     both(&mut c, &mut peer, 1.0, &|_, _| false);
-    shot(&mut c, &gpu, &shots.join("v11_peer_sprite.png"));
+    shot(&mut c, &gpu, &shots.join("v15_peer_sprite.png"));
     c.peers.sprites_on = false;
     both(&mut c, &mut peer, 1.0, &|_, _| false);
-    shot(&mut c, &gpu, &shots.join("v12_peer_doll.png"));
+    shot(&mut c, &gpu, &shots.join("v16_peer_doll.png"));
     let worn = row.look["items"].as_array().map_or(0, Vec::len);
     assert!(worn >= 2, "the peer is drawn dressed: {}", row.look);
     assert!(!c.panels.feed.names.is_empty(), "its name stands over it");

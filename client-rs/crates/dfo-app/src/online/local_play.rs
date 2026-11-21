@@ -1034,7 +1034,8 @@ fn local_peer_and_tavern() {
                 && front.lock().stage == Stage::Playing
                 && p.driver.relay.as_ref().is_some_and(|x| !x.peers.is_empty())
         });
-    r.c.peers.sprites_on = false; // hosts3-peers: the doll side, which this step checks
+    // hosts3-peers: the doll side, which this step checks
+    r.c.peers.sprites_on = false;
     // the peer's page has no body of its own: it stands two metres off the drawn player's pose, as it hears it
     let drawn = entered
         && both(&mut r, 30, &|r, p| {
