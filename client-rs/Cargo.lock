@@ -1083,7 +1083,9 @@ version = "0.1.0"
 dependencies = [
  "dfo-items",
  "dfo-js",
+ "dfo-motor",
  "dfo-rulesg",
+ "dfo-scene",
  "dfo-terrain",
  "indexmap",
  "serde_json",

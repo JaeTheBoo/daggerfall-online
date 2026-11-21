@@ -12,6 +12,10 @@ dfo-js = { path = "../dfo-js" }
 dfo-terrain = { path = "../dfo-terrain" }
 # heartsAnchor (tamrielBiomes.js) and the fit the volcano's frame stands on
 dfo-rulesg = { path = "../dfo-rulesg" }
+# V8's Math.sin, bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the graht-oak's seed and skeleton (jungle::graht)
+dfo-scene = { path = "../dfo-scene" }
 # the fence's pixel sets keep the JS Set's and Map's insertion order
 indexmap = "2"
 

@@ -7,4 +7,5 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 pub mod ghostfence;
+pub mod graht_oak;
 pub mod red_mountain;
