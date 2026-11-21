@@ -612,9 +612,13 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let (words, glyphs, found) = o.staff_rows();
             let st = &mut self.combat.feed.staff;
-            (st.frozen, st.nudged, st.follow_words) = (words.frozen, words.nudged, words.follow);
+            (st.frozen, st.nudged) = (words.frozen, words.nudged);
+            st.follow_words = words.follow;
             (st.glyphs, st.hub_found) = (glyphs, found);
-            st.tagged = o.staff_tagged();
+            let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            st.tagged = o.staff_tagged(origin);
+            st.hidden = words.hidden;
             let h = &self.combat.staff.hook;
             let seen = o.staff_seen(h.target(), h.pid());
             (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
