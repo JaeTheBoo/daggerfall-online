@@ -101,6 +101,8 @@ tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
+# pkg-winrows-smallports: the market mint (smithItems.js mintMarketPiece, asMinted)
+dfo-rulesd = { path = "../dfo-rulesd" }
 
 [dev-dependencies]
 # The walk conformance test encodes the motor frame as the game server reads it.
