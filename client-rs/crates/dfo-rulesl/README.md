@@ -15,6 +15,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `lefay` | src/world/lefayMonument.js LEFAY_TEXT, STEWART_TEXT, LEFAY_ROWS, the keys, isLefayTown, isStewartSlice, discCells, lefaySpot, northEntrance, lefaySpotOf (over the built walk grid), STEWART_AT, stewartSpot, monumentSpotOf, carveLefay | `e_lefay` (grids laid by the real CityNavigation) |
 | `raid_sites` | src/scenes/raidSitesHost.js gridStreets, streetCellAt, streetEdgeCell, createRaidSites `reachable` | `f_raid` (`reachable` on the real host) |
 | `route_ahead` | src/scenes/overworldForecastHost.js wayAhead, `begin`'s stretch minutes, `changeAt`, the route pass of `line` | `g_forecast` (wayAhead); unit tests for the pass, `changeAt` and the stretch minutes (closures of the host) |
+| `landform_beyond` | src/world/landforms.js landformSitesBeyond (with terrainTiles.js locationFootprintRect's rect) | `h_landform` |
 
 ## PORTED ELSEWHERE
 
@@ -38,6 +39,10 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 
 - src/systems/weather/owForecast.js (samples, minutes along, the verdict and its lines, the pace meter):
   `dfo_travel::ow_forecast`; src/systems/travel/travelRoute.js wayStillToWalk: `dfo_travel::route::way_still_to_walk`.
+
+- The rest of src/world/landforms.js (the kernel's lift, the hills, the cuts, the sites' levels): dfo-terrain
+  (`midring`, `town_before`, `tamriel_ranges`, `tamriel_waters`); the rebuild when the table moves:
+  `dfo_hosts::land::landform_sites`.
 
 ## CLIENT-DECIDES
 

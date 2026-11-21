@@ -18,6 +18,8 @@ dfo-terrain = { path = "../dfo-terrain" }
 dfo-society = { path = "../dfo-society" }
 # the caravan door's choice (scenes/caravanHost.js offers)
 dfo-ui-world = { path = "../dfo-ui-world" }
+# worldPixelKey (world/worldWide/worldGrid.js)
+dfo-intent = { path = "../dfo-intent" }
 # the gate's roster and spots (net/gate/gateRite.js, gateLaw.js)
 dfo-events = { path = "../dfo-events" }
 # the circle's layout (world/riteModel.js riteLayout)

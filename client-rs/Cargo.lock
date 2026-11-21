@@ -1133,6 +1133,7 @@ name = "dfo-rulesl"
 version = "0.1.0"
 dependencies = [
  "dfo-events",
+ "dfo-intent",
  "dfo-items",
  "dfo-js",
  "dfo-motor",
