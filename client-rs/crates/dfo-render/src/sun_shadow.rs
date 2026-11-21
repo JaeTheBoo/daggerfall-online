@@ -119,6 +119,277 @@ pub fn sphere_in_cascade(vp: &Mat4, s: [f32; 4]) -> bool {
     at(0).abs() <= grow && at(1).abs() <= grow
 }
 
+/// The receiver's WGSL (group 3), with the JS's constants in: interpolated before a world or flat program's body.
+pub fn receiver_wgsl() -> String {
+    include_str!("shaders/sun_shadow.wgsl")
+        .replace("SUN_SIZE_F", &format!("{:.1}", SHADOW_SUN_SIZE as f32))
+        .replace("SUN_BIAS_F", &format!("{SHADOW_SUN_BIAS:e}"))
+        .replace("SUN_REACH_F", &format!("{SUN_FLAT_REACH_TEXELS:?}"))
+        .replace("SUN_PCF_I", &SHADOW_PCF_CASCADES.to_string())
+        .replace("SUN_BAND_LO_F", &format!("{:?}", 0.9 - SUN_CASCADE_BAND))
+}
+
+const MESH_DEPTH_VS: &str = "
+struct Draw { model: mat4x4<f32>, cut: vec4<f32> };
+@group(3) @binding(0) var<uniform> draw: Draw;
+@vertex
+fn vs_main(@location(0) a_pos: vec3<f32>, @location(1) a_normal: vec3<f32>, @location(2) a_uv: vec2<f32>) -> DepthOut {
+  var o: DepthOut;
+  o.pos = to_clip((draw.model * vec4<f32>(a_pos, 1.0)).xyz);
+  o.uv = a_uv;
+  return o;
+}";
+
+// billboard.wgsl's vs_main with no elite pad: the card the flat is drawn as.
+const FLAT_DEPTH_VS: &str = "
+struct Batch { size: vec4<f32>, spectral: vec4<f32>, conceal: vec4<f32>, fx: vec4<f32>, glint: vec4<f32> };
+@group(3) @binding(0) var<uniform> batch: Batch;
+@vertex
+fn vs_main(@location(0) a_center: vec3<f32>, @location(1) a_corner: vec2<f32>) -> DepthOut {
+  var o: DepthOut;
+  let fs = abs(a_corner.x) * 2.0;
+  let cu = vec2<f32>(select(0.5, -0.5, a_corner.x < 0.0), a_corner.y);
+  let cn = vec2<f32>(cu.x * fs, (cu.y + 0.5) * fs - 0.5);
+  let world = a_center + frame.bb_right.xyz * (cn.x * batch.size.x) + frame.bb_up.xyz * ((cn.y + 0.5) * batch.size.y);
+  o.pos = to_clip(world);
+  o.uv = cu + 0.5;
+  return o;
+}";
+
+/// The sun map on the GPU: the cascades' depth layers, their matrices, the depth programs and the receiver's group.
+pub(crate) struct SunShadowPass {
+    pub(crate) receiver_layout: wgpu::BindGroupLayout,
+    pub(crate) receiver: wgpu::BindGroup,
+    receiver_buf: wgpu::Buffer,
+    sampler: wgpu::Sampler,
+    cascade_buf: [wgpu::Buffer; 3],
+    pub(crate) cascade_bg: [wgpu::BindGroup; 3],
+    pub(crate) mesh: wgpu::RenderPipeline,
+    pub(crate) flat: wgpu::RenderPipeline,
+    /// The layers' views, once the map is made (a 1-texel stand-in is bound until then).
+    pub(crate) layers: Option<[wgpu::TextureView; 3]>,
+    /// LA-SHADOW1's anchor (NaN: none yet).
+    pub(crate) anchor: [f32; 3],
+}
+
+/// The receiver's block: the three matrices, the radii (w on), the texels, the origin.
+const RECEIVER_BYTES: u64 = 3 * 64 + 3 * 16;
+
+fn depth_array(device: &wgpu::Device, size: u32) -> wgpu::Texture {
+    device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("sun map"),
+        size: wgpu::Extent3d { width: size, height: size, depth_or_array_layers: 3 },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: crate::renderer::DEPTH_FORMAT,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        view_formats: &[],
+    })
+}
+
+fn receiver_group(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+    tex: &wgpu::Texture,
+    sampler: &wgpu::Sampler,
+    buf: &wgpu::Buffer,
+) -> wgpu::BindGroup {
+    let view = tex.create_view(&wgpu::TextureViewDescriptor {
+        dimension: Some(wgpu::TextureViewDimension::D2Array),
+        ..Default::default()
+    });
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("sun receiver"),
+        layout,
+        entries: &[
+            wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
+            wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(sampler) },
+            wgpu::BindGroupEntry { binding: 2, resource: buf.as_entire_binding() },
+        ],
+    })
+}
+
+impl SunShadowPass {
+    pub(crate) fn new(
+        device: &wgpu::Device,
+        frame_layout: &wgpu::BindGroupLayout,
+        tex_layout: &wgpu::BindGroupLayout,
+        draw_layout: &wgpu::BindGroupLayout,
+    ) -> Self {
+        let vf = wgpu::ShaderStages::VERTEX_FRAGMENT;
+        let receiver_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("sun receiver"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: vf,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Depth,
+                        view_dimension: wgpu::TextureViewDimension::D2Array,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: vf,
+                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Comparison),
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: vf,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                },
+            ],
+        });
+        // COMPARE_REF_TO_TEXTURE + LINEAR: a hardware 2x2 a tap; lit where the reference is at or before the map.
+        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+            label: Some("sun compare"),
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            compare: Some(wgpu::CompareFunction::LessEqual),
+            ..Default::default()
+        });
+        let receiver_buf = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("sun receiver"),
+            size: RECEIVER_BYTES,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let receiver = receiver_group(device, &receiver_layout, &depth_array(device, 1), &sampler, &receiver_buf);
+        let cascade_layout = crate::renderer::uniform_layout(device, wgpu::ShaderStages::VERTEX);
+        let made = [0; 3].map(|_| crate::renderer::uniform_group(device, &cascade_layout, &[0u8; 64]));
+        let [(b0, g0), (b1, g1), (b2, g2)] = made;
+        let layouts = [Some(frame_layout), Some(&cascade_layout), Some(tex_layout), Some(draw_layout)];
+        let pipe_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("sun depth"),
+            bind_group_layouts: &layouts,
+            immediate_size: 0,
+        });
+        let build = |label: &str, vs: &str, buffers: &[Option<wgpu::VertexBufferLayout>]| {
+            let module =
+                crate::renderer::shader(device, label, &[include_str!("shaders/sun_depth.wgsl"), vs].join("\n"));
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(label),
+                layout: Some(&pipe_layout),
+                vertex: wgpu::VertexState {
+                    module: &module,
+                    entry_point: Some("vs_main"),
+                    compilation_options: Default::default(),
+                    buffers,
+                },
+                // both faces: a card, an open mesh's back and a wall seen edge-on all stop the sun
+                primitive: wgpu::PrimitiveState { cull_mode: None, ..Default::default() },
+                depth_stencil: Some(wgpu::DepthStencilState {
+                    format: crate::renderer::DEPTH_FORMAT,
+                    depth_write_enabled: Some(true),
+                    depth_compare: Some(wgpu::CompareFunction::Less),
+                    stencil: Default::default(),
+                    bias: Default::default(),
+                }),
+                multisample: Default::default(),
+                fragment: Some(wgpu::FragmentState {
+                    module: &module,
+                    entry_point: Some("fs_main"),
+                    compilation_options: Default::default(),
+                    targets: &[],
+                }),
+                multiview_mask: None,
+                cache: None,
+            })
+        };
+        let mesh = build(
+            "sun depth mesh",
+            MESH_DEPTH_VS,
+            &[Some(wgpu::VertexBufferLayout {
+                array_stride: 32,
+                step_mode: wgpu::VertexStepMode::Vertex,
+                attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x2],
+            })],
+        );
+        let flat = build(
+            "sun depth flat",
+            FLAT_DEPTH_VS,
+            &[Some(wgpu::VertexBufferLayout {
+                array_stride: 20,
+                step_mode: wgpu::VertexStepMode::Vertex,
+                attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2],
+            })],
+        );
+        SunShadowPass {
+            receiver_layout,
+            receiver,
+            receiver_buf,
+            sampler,
+            cascade_buf: [b0, b1, b2],
+            cascade_bg: [g0, g1, g2],
+            mesh,
+            flat,
+            layers: None,
+            anchor: [f32::NAN; 3],
+        }
+    }
+
+    /// This frame's cascades about `eye` for a sun at `light_dir`, or none (`None`: the receivers read lit). Makes
+    /// the map the first time it is wanted. Whether the cascades are to be drawn, with their matrices.
+    pub(crate) fn prepare(&mut self, gpu: &crate::gpu::Gpu, eye: [f32; 3], sun: Option<[f32; 3]>) -> Option<[Mat4; 3]> {
+        let mut block = [0.0f32; (RECEIVER_BYTES / 4) as usize];
+        let Some(l) = sun else {
+            gpu.queue.write_buffer(&self.receiver_buf, 0, bytemuck::cast_slice(&block));
+            return None;
+        };
+        if self.layers.is_none() {
+            let tex = depth_array(&gpu.device, SHADOW_SUN_SIZE);
+            let layer = |i: u32| {
+                tex.create_view(&wgpu::TextureViewDescriptor {
+                    dimension: Some(wgpu::TextureViewDimension::D2),
+                    base_array_layer: i,
+                    array_layer_count: Some(1),
+                    ..Default::default()
+                })
+            };
+            self.layers = Some([layer(0), layer(1), layer(2)]);
+            self.receiver = receiver_group(&gpu.device, &self.receiver_layout, &tex, &self.sampler, &self.receiver_buf);
+        }
+        sun_anchor_for(eye, &mut self.anchor, Some((l, sun_texel_world(2, 1.0))));
+        let vps = sun_cascade_matrices(eye, l, self.anchor, 1.0);
+        for (c, vp) in vps.iter().enumerate() {
+            block[c * 16..c * 16 + 16].copy_from_slice(vp);
+            gpu.queue.write_buffer(&self.cascade_buf[c], 0, bytemuck::cast_slice(vp));
+        }
+        block[48..51].copy_from_slice(&SHADOW_CASCADES);
+        block[51] = 1.0;
+        for c in 0..3 {
+            block[52 + c] = sun_texel_world(c, 1.0);
+        }
+        block[56..59].copy_from_slice(&eye);
+        gpu.queue.write_buffer(&self.receiver_buf, 0, bytemuck::cast_slice(&block));
+        Some(vps)
+    }
+}
+
+/// A mesh's bounding sphere in the world (its positions through its model), for the cascades' cull.
+pub(crate) fn world_sphere(positions: &[f32], model: &Mat4) -> [f32; 4] {
+    let at = |v: &[f32]| [0, 1, 2].map(|r| model[r] * v[0] + model[4 + r] * v[1] + model[8 + r] * v[2] + model[12 + r]);
+    let (mut lo, mut hi) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
+    for p in positions.chunks_exact(3).map(at) {
+        for k in 0..3 {
+            lo[k] = lo[k].min(p[k]);
+            hi[k] = hi[k].max(p[k]);
+        }
+    }
+    let c = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.0);
+    let r = ((hi[0] - c[0]).powi(2) + (hi[1] - c[1]).powi(2) + (hi[2] - c[2]).powi(2)).sqrt();
+    [c[0], c[1], c[2], r]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
