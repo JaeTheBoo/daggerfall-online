@@ -77,6 +77,7 @@ dfo-quest = { path = "../dfo-quest" }
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
 dfo-rulesn = { path = "../dfo-rulesn" }
+dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }

@@ -5,6 +5,7 @@
 //! src/systems/automap/automap.js automapRevealTick) runs at its own 5 Hz over the rows' triangles and reveals the rows
 //! it hits.
 
+use dfo_rulesq::action_graph::{ActionGraph, Kind, St};
 use dfo_society::automap::{Aabb, AutomapModel, Entry};
 use dfo_society::automap_floors::FloorRow;
 use dfo_society::automap_store::{reveal_tick, AutomapRecord, RevealCtx, SCAN_INTERVAL_S};
@@ -107,11 +108,29 @@ impl Reveal {
     /// The meshes of the action models standing off their start: any acting model whose state is not `start`, a
     /// special door among them (dungeonContext.js isMovedBucket: `state != null && state !== 'start' && (kind !==
     /// 'door' || special)`). A ray that meets one reveals nothing, as a door's.
-    // CLIENT-DECIDES: no action model moves in the port yet (actionSystem.js), so nothing calls this with a mesh; the
-    // dungeon's action host hands its moved meshes here once it steps them.
-    #[allow(dead_code)] // shortcut: no caller until the dungeon steps its action models
     pub fn set_moved(&mut self, meshes: &[usize]) {
         self.moved = meshes.iter().map(|i| format!("m{i}")).collect();
+    }
+
+    /// Read the dungeon's action graph (dfo-rulesq, actionSystem.js): its moved models (isMovedBucket), and its
+    /// action doors as buckets only while shut (_settleDoorBucket). `mesh_of` names a graph key's scene mesh.
+    // CLIENT-DECIDES: a door off its start is open, so a ray passes it and reveals what lies beyond.
+    #[allow(dead_code)] // shortcut: no host owns the dungeon's ActionGraph yet; call this each frame once one does
+    pub fn follow_graph(&mut self, g: &ActionGraph, mesh_of: impl Fn(&str) -> Option<usize>) {
+        let mut moved = Vec::new();
+        let mut doors = Vec::new();
+        for o in &g.objects {
+            let Some(m) = mesh_of(&o.key) else { continue };
+            let off = o.state != St::Start;
+            if off && (o.kind != Kind::Door || o.special) {
+                moved.push(m);
+            }
+            if o.kind == Kind::Door && !o.special && !off {
+                doors.push(m);
+            }
+        }
+        self.set_moved(&moved);
+        self.set_doors(&doors);
     }
 
     /// One frame of `dt` s at the eye looking along `fwd`: a scan each SCAN_INTERVAL_S, its reveal put on `world`.
@@ -227,6 +246,39 @@ pub fn player_of(pose: &dfo_intent::Pose) -> ([f64; 3], f64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct NoBuckets;
+    impl dfo_rulesq::action_graph::Buckets for NoBuckets {
+        fn add_mesh(&mut self, _: &str, _: &dfo_rulesq::action_graph::Mesh, _: &dfo_motor::movers::Mat4) {}
+        fn remove_bucket(&mut self, _: &str) {}
+        fn restand(&mut self, _: &str, _: &dfo_rulesq::action_graph::Mesh, _: Option<&dfo_motor::movers::Mat4>) {}
+    }
+
+    #[test]
+    fn the_graph_names_moved_models_and_open_doors_pass() {
+        let mut g = ActionGraph::new(Default::default());
+        let rec = dfo_rulesq::action_graph::ActRecord::default();
+        let base = dfo_motor::movers::Mat4::default();
+        // shut door, open door, moving lift, resting lift, open special door
+        let set = [
+            (Kind::Door, St::Start, false),
+            (Kind::Door, St::End, false),
+            (Kind::Action, St::Forward, false),
+            (Kind::Action, St::Start, false),
+            (Kind::Door, St::End, true),
+        ];
+        let mut keys = Vec::new();
+        for (p, &(kind, state, special)) in set.iter().enumerate() {
+            let k = g.add_action(&mut NoBuckets, "t", p as i64, Default::default(), base, &rec);
+            let o = g.get_mut(&k).unwrap();
+            (o.kind, o.state, o.special) = (kind, state, special);
+            keys.push(k);
+        }
+        let mut r = Reveal::default();
+        r.follow_graph(&g, |k| keys.iter().position(|n| n == k));
+        assert!(r.doors.contains("m0") && !r.doors.contains("m1"));
+        assert!(r.moved.contains("m2") && r.moved.contains("m4") && !r.moved.contains("m3"));
+    }
 
     #[test]
     fn a_mesh_is_a_revealed_row_with_its_world_box() {
