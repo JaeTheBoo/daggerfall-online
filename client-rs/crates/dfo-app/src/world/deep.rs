@@ -15,6 +15,7 @@ use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_hosts::sea::deep::{seafloor_ambient_boost, seafloor_palette, seafloor_texture, seafloor_texture_strength};
 use dfo_hosts::sea::deep_host::DeepBuild;
+use dfo_hosts::sea::ocean_holes::Pit;
 use dfo_render::deep_waters::{surface_scroll_at, UnderLook};
 use dfo_render::deep_waters::{DeepFrame, DeepMesh, DeepPixelGpu, DeepTexture, DeepWatersPass, FloorDraw, Palette};
 use dfo_render::{wgpu, Camera, Fog, Gpu, Lighting};
@@ -28,6 +29,8 @@ use dfo_terrain::deepwaters::tile::DeepWaterTileData;
 use dfo_terrain::seafloor::{build_floor_mesh, compute_hole_mask, dw_ocean_local_y, DW_TERRAIN_HEIGHT};
 use dfo_terrain::underwater::look::{underwater_look_uniforms, LookFrame};
 use dfo_terrain::{in_bay, PixelTerrain};
+
+use crate::world::stream::ocean_holes::{default_settings, open_pit};
 
 /// SURFACE_TEXTURE: the sea's surface wears TEXTURE.302's first record.
 const SURFACE_TEXTURE: (i32, i32) = (302, 0);
@@ -45,7 +48,8 @@ pub fn bake_pixel(
     maps: &MapsFile,
     (px, py): (i32, i32),
     t: &PixelTerrain,
-) -> Option<DeepBuild> {
+    has_location: bool,
+) -> Option<(DeepBuild, Option<Pit>)> {
     // BAY-OWN: DeepWatersBake's frame is WOODS.WLD's own grid (the Eltheric and continent bakes are not ported)
     if !in_bay(px, py) {
         return None;
@@ -82,7 +86,9 @@ pub fn bake_pixel(
             bake: Some(&bake),
         });
     }
-    (out.floor.is_some() || out.surface.is_some()).then_some(out)
+    // The ocean hole its floor opens, cut as the floor is made (src/scenes/oceanHolesHost.js processTerrain).
+    let pit = open_pit((px, py), &mut out, &bake, has_location, &default_settings());
+    (out.floor.is_some() || out.surface.is_some()).then_some((out, pit))
 }
 
 /// A built pixel's bake as the ground hands it: its key, its corner in the scene and the bake.
@@ -328,11 +334,11 @@ mod tests {
         let ground = GroundWoods { bay: &woods, continent: &continent };
         let at = |px, py| dfo_terrain::build_pixel(&ground, px, py).unwrap();
         // BAY-OWN: the Bay's open sea west of Daggerfall, and wild land inland
-        let sea = bake_pixel(&ground, &woods_bytes, &maps, (360, 310), &at(360, 310)).expect("the sea bakes");
+        let sea = bake_pixel(&ground, &woods_bytes, &maps, (360, 310), &at(360, 310), false).expect("the sea bakes").0;
         assert!(sea.cap_hide && sea.surface.is_some());
         let floor = sea.floor.unwrap();
         assert!(floor.positions.chunks(3).all(|v| (v[1] as f64) < dw_ocean_local_y()), "the floor lies under the sea");
-        assert!(bake_pixel(&ground, &woods_bytes, &maps, (300, 150), &at(300, 150)).is_none());
-        assert!(bake_pixel(&ground, &woods_bytes, &maps, (-300, 250), &at(-300, 250)).is_none(), "past the Bay");
+        assert!(bake_pixel(&ground, &woods_bytes, &maps, (300, 150), &at(300, 150), false).is_none());
+        assert!(bake_pixel(&ground, &woods_bytes, &maps, (-300, 250), &at(-300, 250), false).is_none(), "past the Bay");
     }
 }

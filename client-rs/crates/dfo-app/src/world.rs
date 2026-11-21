@@ -49,6 +49,7 @@ pub mod sections;
 // shortcut: the living world host that lays sites and runs quests is not in dfo-app yet.
 #[allow(dead_code)]
 pub mod sites;
+pub mod stream;
 pub mod telegraph;
 #[allow(dead_code)]
 pub mod treasure_fleet;

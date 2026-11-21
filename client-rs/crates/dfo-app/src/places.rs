@@ -401,7 +401,7 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
 
 /// Put `town` on ground `g` about its entry; when that ground will not build, the town stands alone.
 pub fn stand_on(town: &mut Loaded, mut g: Ground) {
-    match g.follow(town.entry.eye) {
+    match g.follow(town.entry.eye, crate::world::stream::budget::FrameFit::default()) {
         Ok(Some((scene, textures))) => {
             town.scene = scene;
             town.textures.extend(textures);

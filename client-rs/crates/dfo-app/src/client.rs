@@ -109,6 +109,8 @@ pub struct Client {
     fx_batches: Vec<(usize, u64)>,
     /// The exterior's scene hosts (hosts/exterior), stepped after the world frame's.
     pub hosts: crate::hosts::exterior::ExteriorHosts,
+    /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
+    stream: world::stream::Hosts,
 }
 
 impl Client {
@@ -172,6 +174,7 @@ impl Client {
             roads,
             fx_batches: Vec::new(),
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
+            stream: world::stream::Hosts::default(),
         }
     }
 
@@ -228,6 +231,7 @@ impl Client {
         self.acc = 0.0;
         self.lighting = if demo { world::demo_lighting() } else { loaded.lighting(eye, yaw, self.source.view().torch) };
         self.world.new_place();
+        self.stream.new_place();
         self.loaded = Some(loaded);
         self.shown = Some(want);
         self.update_sky(gpu);
@@ -285,7 +289,7 @@ impl Client {
     fn ground_step(&mut self, gpu: &Gpu, settle: bool) {
         let eye = self.source.view().pose.eye;
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
-        match if settle { Ok(g.settle()) } else { g.follow(eye) } {
+        match self.stream.step(g, eye, settle) {
             Ok(Some((scene, textures))) => {
                 let water = g.water();
                 // A neighbour's town brings pictures already up (a capital's slices share them): sent once.
@@ -364,6 +368,7 @@ impl Client {
     pub fn frame(&mut self, gpu: &Gpu, dt: f64) -> Result<(), String> {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
+        self.stream.frame(dt);
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {

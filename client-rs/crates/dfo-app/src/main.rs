@@ -10,7 +10,8 @@
 //! - nothing: a built-in demo scene, no game data needed.
 //!
 //! `--pose x,y,z,yaw,pitch` (metres, degrees) moves the start; `--snapshot <out.png>` renders offscreen after
-//! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks. Build with `--features audio` for sound.
+//! `--frames N` frames of 1/60 s (default 0) and exits, for headless checks; `--walk` holds the forward key through
+//! those frames (across a pixel's border, the stream builds the ring ahead). Build with `--features audio` for sound.
 //! The window plays the start splash first (any key or click skips it), then the title and the start menu;
 //! `--no-intro` leaves all three out; `--no-mobiles` leaves out the viewer's sample creatures.
 //! `--screen <name>` with `--snapshot` draws that screen over the place (title,
@@ -78,6 +79,8 @@ struct Args {
     pose: Option<Pose>,
     snapshot: Option<String>,
     frames: u32,
+    /// `--walk`: the forward key held through the frames.
+    walk: bool,
     /// `--size WxH`: the snapshot's size (960x540 when absent), to match a JS shot.
     size: Option<(u32, u32)>,
     no_intro: bool,
@@ -189,6 +192,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
     out.host = value("--host")?.map(str::to_owned);
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
+    out.walk = args.iter().any(|a| a == "--walk");
     if let Some(v) = value("--screen")? {
         out.loot = v == "loot";
         out.pop = [("mouse", false), ("joystick", true)].into_iter().find(|(n, _)| *n == v).map(|(_, j)| j);
@@ -313,6 +317,9 @@ fn snapshot(out: &str, w: u32, h: u32, args: &Args) -> Result<(), Box<dyn std::e
     // Each frame is drawn as the window draws it: the hosts that step as the frame is drawn (the boats' sails, the
     // grass) see every frame's clock, not one leap at the end.
     let scratch = (args.frames > 0).then(|| dfo_ui::gpu::offscreen_target(&gpu, w, h));
+    if args.walk {
+        client.key(KeyCode::KeyW, true, false);
+    }
     for _ in 0..args.frames {
         client.frame(&gpu, 1.0 / 60.0)?;
         if let Some(t) = &scratch {
@@ -800,6 +807,7 @@ mod tests {
         assert!(args("--dungeon -300,250").is_err() && args("--place 1,2,3").is_err());
         assert!(args("--no-intro").unwrap().no_intro && !args("--block A.RDB").unwrap().no_intro);
         assert!(args("--no-mobiles").unwrap().no_mobiles && !args("--no-intro").unwrap().no_mobiles);
+        assert!(args("--snapshot a.png --frames 9 --walk").unwrap().walk && !args("--frames 9").unwrap().walk);
         assert!(args("--place Daggerfall/Daggerfall").unwrap().ground);
         assert!(!args("--town Daggerfall/Daggerfall").unwrap().ground);
         assert_eq!(args("--block N0000000.RDB").unwrap().place, Some(Place::Block { name: "N0000000.RDB".into() }));
