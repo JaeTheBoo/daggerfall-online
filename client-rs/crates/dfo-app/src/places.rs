@@ -491,14 +491,19 @@ pub(crate) type RingPlace = (Loaded, Location, OwnBake, Option<(i32, i32)>);
 /// A pixel the game's rows leave empty: an exterior is the town the world host stands past the Bay (a capital's slice,
 /// an Arena place, the countryside's) on its ground, else its bare ground; a dungeon past the Bay is the lair of its
 /// kind on the pixel's lair cell (lairs stand past the Bay only, src/scenes/tamrielPlacesHost.js lairAt).
-// shortcut: the dungeons of the capitals, Arena places and countryside are not laid out; add them when dfo-scene
-// builds them.
+// A capital's centre's dungeon is its castle (capital_castle_site); past the Bay the JS stands no other dungeon on an
+// Arena place or a countryside town (tamrielPlacesHost.js: a country row's dungeon is a lair's).
 fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
     if matches!(place, Place::Dungeon { .. }) && in_bay(px, py) {
         return Err(format!("no dungeon on the Bay's pixel ({px}, {py})"));
     }
     let g = Ground::open(arena2, (px, py))?;
     if let Place::Dungeon { kind, .. } = place {
+        // pkg-worldhosts: a capital's centre stands its castle's halls (capitalCastles.js), any other pixel its lair
+        if let Some(site) = capital_castle_site(px, py, g.climate()?) {
+            let built = load_site(arena2, &site, online_size(&site, false))?;
+            return Ok(Loaded::from_built(built, Kind::Dungeon));
+        }
         let built = dfo_scene::build::load_lair(arena2, px, py, *kind as u32, g.climate()?)?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
@@ -552,6 +557,127 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
 }
 
+/// pkg-worldhosts: the bake with its Arena places stood live on the Tamriel trace (world/tamriel_places.rs); the
+/// bake's own when the trace will not load.
+fn live_arena(arena2: &Path, bake: PlacesBake) -> PlacesBake {
+    match crate::world::tamriel_trace::TamrielTrace::load(arena2) {
+        Ok(t) => {
+            let live = crate::world::tamriel_places::arena_places(&t, &bake);
+            bake.with_arena(live)
+        }
+        Err(e) => {
+            eprintln!("dfo-app: the Arena places stand as baked ({e})");
+            bake
+        }
+    }
+}
+
+/// src/world/capitalCastles.js: the Bay castles whose halls a capital borrows (palace blocks, then borders) and
+/// whose each capital (CAPITALS' order) borrows (CAPITAL_CASTLE_HALLS).
+/// A castle's halls (block, x, z) and its border blocks.
+type Halls = (&'static [(&'static str, i32, i32)], &'static [&'static str]);
+const CASTLE_HALLS: [Halls; 3] = [
+    (
+        &[("S0000160.RDB", 0, 0)],
+        &[
+            "B0000010.RDB",
+            "B0000011.RDB",
+            "B0000012.RDB",
+            "B0000013.RDB",
+            "B0000014.RDB",
+            "B0000001.RDB",
+            "B0000002.RDB",
+            "B0000003.RDB",
+            "B0000004.RDB",
+            "B0000005.RDB",
+        ],
+    ),
+    (
+        &[("S0000040.RDB", 0, 0), ("S0000041.RDB", -1, 0)],
+        &[
+            "B0000005.RDB",
+            "B0000006.RDB",
+            "B0000007.RDB",
+            "B0000008.RDB",
+            "B0000010.RDB",
+            "B0000011.RDB",
+            "B0000012.RDB",
+            "B0000013.RDB",
+            "B0000014.RDB",
+            "B0000001.RDB",
+            "B0000002.RDB",
+        ],
+    ),
+    (
+        &[("S0000080.RDB", 0, 0), ("S0000081.RDB", -1, 0)],
+        &[
+            "B0000006.RDB",
+            "B0000007.RDB",
+            "B0000008.RDB",
+            "B0000009.RDB",
+            "B0000010.RDB",
+            "B0000011.RDB",
+            "B0000012.RDB",
+            "B0000013.RDB",
+            "B0000014.RDB",
+            "B0000001.RDB",
+            "B0000002.RDB",
+        ],
+    ),
+];
+/// CAPITAL_CASTLE_HALLS by capital: 0 Daggerfall's, 1 Sentinel's, 2 Wayrest's.
+const CAPITAL_CASTLE: [usize; 7] = [2, 1, 2, 0, 0, 1, 0];
+/// capitalCastles.js CASTLE_DUNGEON_TYPE: the crown castles' (HumanStronghold).
+const CASTLE_DUNGEON_TYPE: u8 = 2;
+
+/// capitalCastles.js capitalCastleBlocks(k): the halls where the Bay lays them, the first the start, then each open side
+/// (north, west, east, south) closed by the castle's border blocks in turn.
+/// Departure (named): the halls are the Bay's own blocks, not the port's renamed copies with the Bay court stood down
+/// and re-seated (castleKeeps, castleSeated); the copies' block registry is not in the app.
+pub fn capital_castle_blocks(k: usize) -> Option<Vec<dfo_scene::dungeon::BlockRef>> {
+    use dfo_scene::dungeon::BlockRef;
+    let (halls, borders) = CASTLE_HALLS[*CAPITAL_CASTLE.get(k)?];
+    let at: std::collections::HashSet<(i32, i32)> = halls.iter().map(|h| (h.1, h.2)).collect();
+    let mut closed = std::collections::HashSet::new();
+    let mut out: Vec<BlockRef> = (halls.iter().enumerate())
+        .map(|(i, h)| BlockRef { name: h.0.into(), x: h.1, z: h.2, starting: i == 0 })
+        .collect();
+    let mut b = 0;
+    for &(_, x, z) in halls {
+        for (dx, dz) in [(0, -1), (-1, 0), (1, 0), (0, 1)] {
+            let key = (x + dx, z + dz);
+            if at.contains(&key) || !closed.insert(key) {
+                continue;
+            }
+            out.push(BlockRef { name: borders[b % borders.len()].into(), x: key.0, z: key.1, starting: false });
+            b += 1;
+        }
+    }
+    Some(out)
+}
+
+/// pkg-worldhosts: a capital's castle on its centre pixel past the Bay (tamrielCapitals.js synthesizeCapitalLocation's
+/// `castle`, the centre slice's only), as a dungeon site; None off a capital's centre.
+fn capital_castle_site(px: i32, py: i32, world_climate: i32) -> Option<dfo_scene::dungeon::DungeonSite> {
+    let bake = places_bake()?;
+    let (k, _, _, _) = bake.capital_on(px, py)?;
+    let pin = bake.capitals.get(k)?.as_ref()?;
+    if (pin.px, pin.py) != (px, py) {
+        return None;
+    }
+    let map_id = dfo_rulesg::past_bay_rows::capital_place_id(k as f64, 0.0);
+    Some(dfo_scene::dungeon::DungeonSite {
+        map_id,
+        location_id: map_id,
+        world_climate,
+        climate_base: dfo_assets::maps::world_climate_settings(world_climate).climate_type,
+        dungeon_type: CASTLE_DUNGEON_TYPE,
+        blocks: capital_castle_blocks(k)?,
+        game_made: false,
+        keep_whole: true,
+    })
+}
+
 /// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
 /// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
 pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
@@ -571,13 +697,19 @@ type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
 /// The places bake (dfo-scene `PlacesBake`: the world's roll past the Bay, the JS's `arenaPlaceOnPixel`,
 /// `countryPlaceOnPixel` and the capitals' pins), read once for the whole client (seconds) and shared read-only by
-/// every host that asks, from any thread. None without the bake, said once.
+/// every host that asks, from any thread, its Arena places stood live when the game's data reads. None without the
+/// bake, said once.
 pub fn places_bake() -> Option<&'static PlacesBake> {
     static BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
     BAKE.get_or_init(|| {
-        PlacesBake::load_default()
+        let bake = PlacesBake::load_default()
             .map_err(|e| eprintln!("dfo-app: no places bake, only ground past the Bay ({e})"))
-            .ok()
+            .ok()?;
+        // pkg-worldhosts: the Arena places stood on the live trace (tamrielPlacesHost.js), else the bake's
+        Some(match dfo_assets::arena2_path() {
+            Some(a) => live_arena(&a, bake),
+            None => bake,
+        })
     })
     .as_ref()
 }
@@ -660,6 +792,20 @@ pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// capitalCastles.js capitalCastleBlocks: Alinor (past the Bay) borrows Daggerfall's halls, closed on four sides;
+    /// Solitude Sentinel's two, closed on six.
+    #[test]
+    fn a_capitals_castle_past_the_bay_is_its_bay_castles_halls_closed_round() {
+        let a = capital_castle_blocks(3).unwrap();
+        assert_eq!((a[0].name.as_str(), a[0].x, a[0].z, a[0].starting), ("S0000160.RDB", 0, 0, true));
+        assert_eq!(a.len(), 5);
+        assert_eq!((a[1].name.as_str(), a[1].x, a[1].z), ("B0000010.RDB", 0, -1));
+        let s = capital_castle_blocks(1).unwrap();
+        assert_eq!(s.len(), 8);
+        assert_eq!((s[1].name.as_str(), s[1].x, s[1].z), ("S0000041.RDB", -1, 0));
+        assert!(capital_castle_blocks(9).is_none());
+    }
     use dfo_intent::WorldView;
     use dfo_render::{BillboardBatch, MeshData, TexKey, IDENTITY};
 
