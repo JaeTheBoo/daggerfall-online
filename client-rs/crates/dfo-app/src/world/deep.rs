@@ -10,22 +10,28 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use dfo_assets::baseimage::get_color32_default;
-use dfo_assets::maps::{world_climate_settings, MapsFile};
+use dfo_assets::blocks::BlocksFile;
+use dfo_assets::maps::{longitude_latitude_to_map_pixel, world_climate_settings, MapsFile};
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
+use dfo_assets::woods::WoodsFile;
 use dfo_hosts::sea::deep::{seafloor_ambient_boost, seafloor_palette, seafloor_texture, seafloor_texture_strength};
 use dfo_hosts::sea::deep_host::DeepBuild;
 use dfo_hosts::sea::ocean_holes::Pit;
 use dfo_render::deep_waters::{surface_scroll_at, UnderLook};
 use dfo_render::deep_waters::{DeepFrame, DeepMesh, DeepPixelGpu, DeepTexture, DeepWatersPass, FloorDraw, Palette};
 use dfo_render::{wgpu, Camera, Fog, Gpu, Lighting};
+use dfo_rulesu::deep_bakes::{
+    location_rect_rows, nearby_local_y, neighbours_of, rects_fingerprint, rects_lookup, RectLocation, RectRow,
+};
 use dfo_scene::build::read_arena2;
 use dfo_terrain::continent::GroundWoods;
-use dfo_terrain::deepwaters::bake::{build_global, DeepWatersBake, GlobalBake};
+use dfo_terrain::deepwaters::bake::{build_global, classify_pixel, DeepWatersBake, GlobalBake, PIXEL_MIXED};
 use dfo_terrain::deepwaters::cache::{cached_global, fnv1a};
 use dfo_terrain::deepwaters::cap::cap_decision;
 use dfo_terrain::deepwaters::surface::{build_surface_mesh, should_have_surface, SurfaceInput};
 use dfo_terrain::deepwaters::tile::DeepWaterTileData;
+use dfo_terrain::location::set_location_tiles;
 use dfo_terrain::seafloor::{build_floor_mesh, compute_hole_mask, dw_ocean_local_y, DW_TERRAIN_HEIGHT};
 use dfo_terrain::underwater::look::{underwater_look_uniforms, LookFrame};
 use dfo_terrain::{in_bay, PixelTerrain};
@@ -37,26 +43,67 @@ const SURFACE_TEXTURE: (i32, i32) = (302, 0);
 
 /// The Bay's sea mask, built (or read from the cache) once a run.
 static GLOBAL: OnceLock<GlobalBake> = OnceLock::new();
+/// The location rects the Bay's bake reads, read once a run.
+static RECTS: OnceLock<Vec<RectRow>> = OnceLock::new();
+
+/// deepWatersLocationRects over the Bay's classic locations (MAPS.BSA's tables, BLOCKS.BSA's ground read once): a
+/// location's rect is its stamped tiles' (terrainTiles.js locationRectReader). None when BLOCKS.BSA will not load.
+// shortcut: no town reads as one the meets read (townMeetsHost.js meetsTown) and no outline rides a row (the Bay
+// bake blends the rect alone, its own departure); both wait on the meets' towns in the bake.
+fn location_rects(woods: &WoodsFile, maps: &MapsFile) -> Vec<RectRow> {
+    let bytes = dfo_assets::arena2_path().and_then(|a| read_arena2(&a, "BLOCKS.BSA").ok());
+    let Some(blocks) = bytes.as_deref().and_then(|b| BlocksFile::new(b).ok()) else {
+        return Vec::new();
+    };
+    let mut rects = Vec::new();
+    for r in 0..maps.region_count() {
+        let Ok(reg) = maps.region(r) else { continue };
+        for (i, e) in reg.map_table.iter().enumerate() {
+            let (px, py) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
+            // only a pixel the bound cannot settle keeps a row (location_rect_rows asks again); the rest go unread
+            if !in_bay(px, py) || classify_pixel(woods, px, py) != PIXEL_MIXED {
+                continue;
+            }
+            let Ok(loc) = maps.location_in(&reg, r, i) else { continue };
+            let rect = set_location_tiles(&loc, &blocks, &mut [0u8; 128 * 128])
+                .unwrap_or_else(|| crate::exterior::grid_rect(&loc));
+            rects.push((px, py, move || (rect, None)));
+        }
+    }
+    let locations = rects
+        .iter()
+        .map(|(px, py, rect_of)| Some(RectLocation { px: *px, py: *py, spawned: false, meets: false, rect_of }));
+    location_rect_rows(locations, |x, y| classify_pixel(woods, x, y))
+}
 
 /// buildDeepWatersPixel over a pixel the ground just built: None off the Bay (the bake's frame is the Bay's) or where
-/// the pixel has no sea. The surface is always asked (the mod's spawnSurfaces default).
-// shortcut: the bake takes no location rects (DFU's town rects in the global mask) and the floor no neighbours'
-// heights (nearbyLocalYReader); pass both once the stream holds its neighbours' samples.
-pub fn bake_pixel(
+/// the pixel has no sea. The surface is always asked (the mod's spawnSurfaces default). `near` hands a built pixel's
+/// height samples (None where none stands), the floor's neighbours (deepWatersHost.js `jobFor`).
+pub fn bake_pixel<'n>(
     ground: &GroundWoods,
     woods_bytes: &[u8],
     maps: &MapsFile,
     (px, py): (i32, i32),
     t: &PixelTerrain,
     has_location: bool,
+    near: &dyn Fn(i32, i32) -> Option<&'n [f32]>,
 ) -> Option<(DeepBuild, Option<Pit>)> {
-    // BAY-OWN: DeepWatersBake's frame is WOODS.WLD's own grid (the Eltheric and continent bakes are not ported)
+    // BAY-OWN: DeepWatersBake's frame is WOODS.WLD's own grid. shortcut: the Eltheric's and the continent's bakes
+    // (dfo-terrain ether_bake, tamriel_bake) stand apart, while the tile, the cap and the surface take the Bay's bake
+    // type alone; route them (dfo-rulesu water_bake_of) once those take any bake.
     if !in_bay(px, py) {
         return None;
     }
     let woods = ground.bay;
-    let global = GLOBAL.get_or_init(|| cached_global(fnv1a(woods_bytes), 0, || build_global(woods, &|_, _| None)));
-    let bake = DeepWatersBake::new(woods, global.clone(), Box::new(|_, _| None));
+    let rows = RECTS.get_or_init(|| location_rects(woods, maps));
+    let global = GLOBAL.get_or_init(|| {
+        let at = rects_lookup(rows);
+        cached_global(fnv1a(woods_bytes), rects_fingerprint(rows), || {
+            build_global(woods, &|x, y| at(x, y).map(|r| r.rect))
+        })
+    });
+    let at = rects_lookup(rows);
+    let bake = DeepWatersBake::new(woods, global.clone(), Box::new(move |x, y| at(x, y).map(|r| r.rect)));
     let climate_at = |x: i32, y: i32| ground.climate(maps, x, y);
     let climate_at: &dyn Fn(i32, i32) -> i32 = &climate_at;
     let tile =
@@ -71,7 +118,9 @@ pub fn bake_pixel(
     if tile.is_ocean_connected && tile.has_distance_field() {
         if let Some((holes, true)) = compute_hole_mask(&m, &tile) {
             let ocean = dw_ocean_local_y();
-            out.floor = Some(build_floor_mesh(&m, &tile, Some(&holes), ocean, DW_TERRAIN_HEIGHT, None, None));
+            let nb = neighbours_of(px, py, near);
+            let nearby = |lx: f64, lz: f64| nearby_local_y(&t.samples, &nb, lx, lz);
+            out.floor = Some(build_floor_mesh(&m, &tile, Some(&holes), ocean, DW_TERRAIN_HEIGHT, None, Some(&nearby)));
             out.holes = Some(holes);
             let cap = cap_decision(px, py, &m, &t.tilemap_bytes, Some(&bake));
             (out.cap_hide, out.cap_tilemap) = (cap.hide, cap.tilemap);
@@ -317,7 +366,6 @@ impl Deep {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dfo_assets::woods::WoodsFile;
     use dfo_terrain::continent::Continent;
 
     #[test]
@@ -336,11 +384,38 @@ mod tests {
         let ground = GroundWoods { bay: &woods, continent: &continent };
         let at = |px, py| dfo_terrain::build_pixel(&ground, px, py).unwrap();
         // BAY-OWN: the Bay's open sea west of Daggerfall, and wild land inland
-        let sea = bake_pixel(&ground, &woods_bytes, &maps, (360, 310), &at(360, 310), false).expect("the sea bakes").0;
+        let sea = bake_pixel(&ground, &woods_bytes, &maps, (360, 310), &at(360, 310), false, &|_, _| None)
+            .expect("the sea bakes")
+            .0;
         assert!(sea.cap_hide && sea.surface.is_some());
         let floor = sea.floor.unwrap();
         assert!(floor.positions.chunks(3).all(|v| (v[1] as f64) < dw_ocean_local_y()), "the floor lies under the sea");
-        assert!(bake_pixel(&ground, &woods_bytes, &maps, (300, 150), &at(300, 150), false).is_none());
-        assert!(bake_pixel(&ground, &woods_bytes, &maps, (-300, 250), &at(-300, 250), false).is_none(), "past the Bay");
+        assert!(bake_pixel(&ground, &woods_bytes, &maps, (300, 150), &at(300, 150), false, &|_, _| None).is_none());
+        assert!(
+            bake_pixel(&ground, &woods_bytes, &maps, (-300, 250), &at(-300, 250), false, &|_, _| None).is_none(),
+            "past the Bay"
+        );
+    }
+
+    #[test]
+    fn the_bake_reads_the_rects_of_the_bays_shore_places() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let (Ok(woods_bytes), Ok(m), Ok(c), Ok(p)) = (
+            read_arena2(&a, "WOODS.WLD"),
+            read_arena2(&a, "MAPS.BSA"),
+            read_arena2(&a, "CLIMATE.PAK"),
+            read_arena2(&a, "POLITIC.PAK"),
+        ) else {
+            return;
+        };
+        let (woods, maps) = (WoodsFile::new(&woods_bytes).unwrap(), MapsFile::new(&m, &c, &p).unwrap());
+        let rows = location_rects(&woods, &maps);
+        assert!(!rows.is_empty(), "a shore place the bound cannot settle");
+        for r in &rows {
+            // BAY-OWN: the rows are keyed by the Bay's own pixel id
+            let (px, py) = (r.id % 1000, r.id / 1000);
+            assert!(in_bay(px, py) && classify_pixel(&woods, px, py) == PIXEL_MIXED, "{px},{py}");
+            assert!(r.rect.x_min <= r.rect.x_max && r.rect.y_min <= r.rect.y_max, "{px},{py}: {:?}", r.rect);
+        }
     }
 }

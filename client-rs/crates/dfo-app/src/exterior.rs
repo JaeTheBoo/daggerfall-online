@@ -231,8 +231,9 @@ fn road_net() -> Option<&'static RoadNet> {
 
 /// Pixel (x, y)'s ground in the frame of pixel `origin`'s corner: its mesh (its water's bed carved in), its nature
 /// flats and its water sheet (`water`, its ground archive's look, already read). `stamp` flattens a town's rect and
-/// keeps nature off it.
-fn pixel_ground(
+/// keeps nature off it. `near` hands a built neighbour's height samples (the seafloor's edges read them).
+#[allow(clippy::too_many_arguments)]
+fn pixel_ground<'n>(
     ground: &GroundWoods,
     woods_bytes: &[u8],
     maps: &MapsFile,
@@ -240,6 +241,7 @@ fn pixel_ground(
     origin: (i32, i32),
     stamp: Option<&Stamp>,
     water: Option<&WaterLook>,
+    near: &dyn Fn(i32, i32) -> Option<&'n [f32]>,
 ) -> Result<Pixel, String> {
     let climate = world_climate_settings(ground.climate(maps, x, y));
     let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
@@ -255,7 +257,8 @@ fn pixel_ground(
     let drawn = bed.as_ref().map_or(&grid, |b| &b.ground);
     // Deep Waters' cap: a pure ocean pixel's ground hidden, a coast's clipped water tiles cut (their byte drops out of
     // every ground record), so the seafloor shows under the sea.
-    let (deep, pit) = crate::world::deep::bake_pixel(ground, woods_bytes, maps, (x, y), &t, stamp.is_some()).unzip();
+    let (deep, pit) =
+        crate::world::deep::bake_pixel(ground, woods_bytes, maps, (x, y), &t, stamp.is_some(), near).unzip();
     let pit = pit.flatten();
     let hidden = deep.as_ref().is_some_and(|d| d.cap_hide).then(|| vec![CLIP_SENTINEL; t.tilemap_bytes.len()]);
     let cut = hidden.as_ref().or(deep.as_ref().and_then(|d| d.cap_tilemap.as_ref()));
@@ -332,7 +335,11 @@ fn ring_town(
         read_arena2(arena2, "ARCH3D.BSA").ok().as_deref(),
     ));
     let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
-    let px = pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
+    // a ring town's pixel is built away from the held ground: no neighbour's samples beside it
+    let px =
+        pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref(), &|_, _| {
+            None
+        })?;
     let o = corner(job.pixel, job.origin);
     town.shift([o[0], 0.0, o[1]]);
     let yards = town.town.as_ref().map(|m| {
@@ -850,7 +857,9 @@ impl Ground {
         }
         let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
         // One pixel that will not build leaves a hole, not the last ring.
-        match pixel_ground(ground, &self.woods, maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
+        let near = |nx: i32, ny: i32| self.pixels.get(&(nx, ny)).map(|p| p.samples.as_slice());
+        match pixel_ground(ground, &self.woods, maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive), &near)
+        {
             Ok(px) => {
                 self.pixels.insert((x, y), px);
                 self.events.push(PixelEvent::Built((x, y)));

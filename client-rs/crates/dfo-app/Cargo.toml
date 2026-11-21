@@ -113,6 +113,8 @@ dfo-economy = { path = "../dfo-economy" }
 dfo-rulesp = { path = "../dfo-rulesp" }
 # pkg-winrows-rulesx: the window rows' rules, third batch (room size, anchor landing, harbour towns, timers source)
 dfo-rulesx = { path = "../dfo-rulesx" }
+# seawireC2: the deep's location rects and the floor's neighbours' heights (deep_bakes)
+dfo-rulesu = { path = "../dfo-rulesu" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
