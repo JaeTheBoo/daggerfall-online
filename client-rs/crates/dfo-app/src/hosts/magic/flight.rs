@@ -240,6 +240,23 @@ mod tests {
     }
 
     #[test]
+    fn a_fire_missile_puts_its_pictures_up_and_draws_at_its_record_size() {
+        let (Ok(gpu), Some(arena2)) = (Gpu::headless(), std::env::var_os("ARENA2_PATH")) else { return };
+        let mut r = Renderer::new(&gpu, dfo_render::OFFSCREEN_FORMAT);
+        let mut f = Flights::default();
+        f.release(2, 0, [0.0; 3], [1.0, 0.0, 0.0]);
+        let flats = f.draw(&gpu, &mut r, Some(std::path::Path::new(&arena2))).unwrap();
+        assert_eq!(flats.len(), 1);
+        assert!(r.has_texture(TexKey::new(375, 0, 0)) && r.has_texture(TexKey::new(375, 1, 0)));
+        assert!(flats[0].size[0] > 0.0, "{:?}", flats[0].size);
+        let look = f.looks[0].unwrap();
+        assert!(look.frames[0] > 0 && look.frames[1] > 1, "{look:?}");
+        f.missiles.clear();
+        assert_eq!(f.draw(&gpu, &mut r, None), Some(vec![]), "the last frame's flats are cleared once");
+        assert_eq!(f.draw(&gpu, &mut r, None), None);
+    }
+
+    #[test]
     fn a_new_place_drops_what_flew_in_the_last() {
         let mut f = Flights::default();
         f.bake(&None, &SceneData::default());

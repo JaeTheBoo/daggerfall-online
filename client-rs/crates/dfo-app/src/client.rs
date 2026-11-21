@@ -518,6 +518,7 @@ impl Client {
         }
         magic.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(magic.cues.iter().cloned());
+        // seam: the aura ring pass's feed (dfo-render, hosts3-scenes) takes self.magic.aura.drawn and .kits here.
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
             let f = &mut self.panels.feed;
