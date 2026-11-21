@@ -273,9 +273,10 @@ impl WardrobeState for Wardrobe {
 
 /// src/ui/collectionsPage.js over the record (`lookGroups`) and the account's wardrobe (the wardrobe kinds, through
 /// wardrobeCatalogue.js's WARDROBE, wardrobeAvail and wardrobeHeld).
-// shortcut: the gathered parts need the hub's trophy and fish books; they are empty.
+/// The gathered parts are netfeed_acct_gathered.rs (gatheredPart.js over the save and the wardrobe).
 struct Looks {
     groups: Vec<LookGroup>,
+    save: Value,
     /// The account's wardrobe as dfo-net last heard it (inbound_acct::AcctBook `wardrobe`), and the relay's clock.
     wardrobe: Option<Value>,
     wall: f64,
@@ -305,7 +306,7 @@ impl Looks {
                     .collect(),
             })
             .collect();
-        Looks { groups, wardrobe: None, wall: 0.0 }
+        Looks { groups, save: e.clone(), wardrobe: None, wall: 0.0 }
     }
 }
 
@@ -324,10 +325,13 @@ impl CollectionsState for Looks {
     fn look_groups(&self) -> Vec<LookGroup> {
         self.groups.clone()
     }
-    fn gathered(&self, _: Gathered) -> Vec<GatheredRow> {
-        Vec::new()
+    fn gathered(&self, part: Gathered) -> Vec<GatheredRow> {
+        gathered::gathered(part, &self.save, self.wardrobe.as_ref())
     }
 }
+
+#[path = "netfeed_acct_gathered.rs"]
+mod gathered;
 
 #[path = "netfeed_acct_family.rs"]
 mod family;
@@ -1541,7 +1545,8 @@ fn scry_rows(world: &NetWorld) -> Option<(Vec<dfo_loot::scry::ScryRow>, (f64, f6
 /// src/ui/reforgeWindow.js `mountReforgeWindow` over inbound_acct's `reforge_model`: the Reforge's rows and the
 /// picked piece's card, the Salvage's rows with SALVAGE EVERY MAGIC, the Imbue's rows.
 /// renderCodex/renderImprint/renderScry and renderSockets' card (Set, Unset asked first, Extract).
-// shortcut: see inbound_acct::reforge_model (Codex is the Legendaries only; Scry knows no map rows).
+// shortcut: see inbound_acct::reforge_model (Scry knows no map rows). The Codex reads the Gilded, the Legendaries and
+// the Aetheric sets (codex_list).
 struct Reforge(dfo_net::ui::inbound_acct::ReforgeModel, Option<(u64, bool, String)>);
 
 /// The save with the places scried this session in its discovery store (`discovery.locations`, `discoveryKeyOf`).
