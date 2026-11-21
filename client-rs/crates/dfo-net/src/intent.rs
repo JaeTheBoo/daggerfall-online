@@ -403,8 +403,25 @@ impl NetWorld {
             // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
             "accountGuilds.mine" if ok => {
                 if let Some(mut p) = self.player.take() {
+                    // the shop read is the guild's own: a new read of the guild keeps the last one
+                    let shop = p.guild.take().map(|g| (g.shop_error, g.shop_open, g.wares));
                     p.guild = crate::guild_view::guild_of_mine(answer);
+                    if let (Some(g), Some((error, open, wares))) = (p.guild.as_mut(), shop) {
+                        (g.shop_error, g.shop_open, g.wares) = (error, open, wares);
+                    }
                     self.player = Some(p);
+                }
+            }
+            // guildBook.js readShop, buyWare: the Shop page's read, and a buy's answer
+            "accountGuilds.shop" | "accountGuilds.shopBuy" => {
+                if let Some(g) = self.player.as_mut().and_then(|p| p.guild.as_mut()) {
+                    if ask.route == "accountGuilds.shopBuy" && answer["data"].get("shop").is_none() {
+                        let why = answer["error"].as_str().unwrap_or("server");
+                        let said = crate::account::refusals::REFUSALS.iter().find(|(k, _)| *k == why);
+                        g.foot = said.map_or(why, |(_, t)| t).to_string();
+                    } else {
+                        crate::guild_view::heard_shop(g, answer);
+                    }
                 }
             }
             _ => {}

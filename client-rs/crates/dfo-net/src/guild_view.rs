@@ -98,6 +98,58 @@ pub fn guild_of_mine(answer: &Value) -> Option<Guild> {
     })
 }
 
+/// guildBook.js readShop, buyWare: the shop's answer (`data.shop`, the service's guildShop.js shopViewOf) on the
+/// guild's Shop page, each ware a row (guildShopPage.js guildShopNodes, guildWareWhy, guildWareState); a refusal kept
+/// as the page's line. A buy that brings no shop leaves the last read standing, its refusal said.
+pub fn heard_shop(g: &mut Guild, answer: &Value) {
+    use dfo_ui_cards::guild::{ware_row, ShopFacts, WareFacts};
+    let ok = answer.get("ok") == Some(&Value::Bool(true));
+    let shop = answer.get("data").and_then(|d| d.get("shop")).filter(|s| s.is_object());
+    let Some(s) = shop.filter(|_| ok) else {
+        let why = answer.get("error").and_then(Value::as_str).unwrap_or("server");
+        g.shop_error =
+            Some(crate::account::refusals::REFUSALS.iter().find(|(k, _)| *k == why).map_or(why, |(_, t)| t).into());
+        return;
+    };
+    // guildWareWhy: the shop given only to the guildmaster's rank says so (`v.powers.shop` `[0]`)
+    let shop_power = g.powers.iter().find(|p| p.0 == "shop");
+    let facts = ShopFacts {
+        open: s["open"].as_bool().unwrap_or(false),
+        marks: s["marks"].as_i64().unwrap_or(0),
+        guild_marks: s["guildMarks"].as_i64().unwrap_or(0),
+        buys_for_guild: s["buysForGuild"].as_bool().unwrap_or(false),
+        master_only: shop_power.is_none_or(|p| p.2.iter().skip(1).all(|h| !h)),
+    };
+    let n = |v: &Value| v.as_u64().unwrap_or(0) as u32;
+    let ware = |w: &Value| {
+        let f = WareFacts {
+            key: w["key"].as_str().unwrap_or_default().into(),
+            kind: w["kind"].as_str().unwrap_or_default().into(),
+            for_hall: w["payer"].as_str() == Some("guild"),
+            price: w["price"].as_i64().unwrap_or(0),
+            held: w["held"].as_bool().unwrap_or(false),
+            owned: n(&w["owned"]),
+            max: n(&w["max"]),
+            placed: n(&w["placed"]),
+        };
+        let r = ware_row(&facts, &f, false);
+        dfo_intent::GuildWare {
+            key: r.key,
+            name: r.name,
+            for_hall: r.for_hall,
+            state: r.state,
+            price: r.price,
+            held: r.held,
+            why: r.why,
+        }
+    };
+    g.shop_open = facts.open;
+    g.marks = facts.marks;
+    g.guild_marks = facts.guild_marks;
+    g.wares = s["wares"].as_array().into_iter().flatten().map(ware).collect();
+    g.shop_error = None;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -128,5 +180,22 @@ mod tests {
         let g = guild_of_mine(&a).unwrap();
         assert!(g.logo_state.starts_with("Approved.") && g.logo_state.contains("under review"));
         assert!(!g.logo_send && !g.logo_withdraw && !g.logo_take_down);
+    }
+
+    #[test]
+    fn the_shop_answer_fills_its_page() {
+        let mut g = Guild::default();
+        heard_shop(&mut g, &json!({ "ok": false, "error": "no-guild" }));
+        assert!(g.shop_error.is_some());
+        let shop = json!({ "ok": true, "data": { "shop": { "open": true, "marks": 50, "guildMarks": 10,
+            "buysForGuild": true, "wares": [
+                { "key": "crest", "kind": "x", "payer": "account", "price": 100, "held": false },
+                { "key": "banner", "kind": "y", "payer": "guild", "price": 5, "max": 2, "owned": 1, "placed": 0 } ] } } });
+        heard_shop(&mut g, &shop);
+        assert_eq!(g.shop_error, None);
+        assert!(g.shop_open && g.marks == 50 && g.guild_marks == 10);
+        assert_eq!(g.wares[0].why.as_deref(), Some("not enough silver"));
+        assert!(!g.wares[0].for_hall && g.wares[1].for_hall && g.wares[1].why.is_none());
+        assert_eq!(g.wares[1].state, "The guild owns 1 of 2. 0 set down.");
     }
 }

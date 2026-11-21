@@ -843,6 +843,11 @@ impl Driver {
                     self.level_ask(world, *a);
                     continue;
                 }
+                // pkg-screens: guildBook.js readShop, buyWare (guildShopPage.js's Buy)
+                Intent::Guild(a) => match guild_route(a, world) {
+                    Some(r) => r,
+                    None => continue,
+                },
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -1153,6 +1158,27 @@ impl Driver {
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
+}
+
+/// guildBook.js readShop and buyWare on the wire: the character's shop read; a buy under its request id (the guild's,
+/// the ware's and the count owned when pressed, `_silver`'s key). The guild's other acts are not routed here.
+fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute> {
+    use dfo_intent::{GuildAsk, WorldSource};
+    use dfo_net::account_routes as ar;
+    let c = json!(world.books.social.character.clone()?);
+    let ask = match a {
+        GuildAsk::ReadShop => ar::account_guilds_shop(&c),
+        GuildAsk::Buy(ware) => {
+            let g = world.player().and_then(|p| p.guild.as_ref());
+            // the ware's standing words carry its count owned (guildWareState)
+            let owned = g.and_then(|g| g.wares.iter().find(|w| w.key == *ware)).map_or("", |w| w.state.as_str());
+            let name = g.map_or("", |g| g.name.as_str());
+            let rid = world.books.social.rids.once('m', &format!("ware:{ware}"), &format!("{name}|{ware}|{owned}"))?;
+            ar::account_guilds_shop_buy(&c, &json!(ware), &json!(rid))
+        }
+        _ => return None,
+    };
+    ask.ok().map(UiRoute::Account)
 }
 
 /// world.js hallOfRecordsRead, ui/hallOfRecords.js hallOfRecordsTokens: the records' answer as the Hall's page at its
