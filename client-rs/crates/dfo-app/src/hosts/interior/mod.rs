@@ -39,6 +39,10 @@ use crate::places::Loaded;
 use context::{static_door_gate, Building, DoorGate, DoorPress, TreasurePool, TreasureSource};
 use doors::WayDoor;
 
+/// How far nearer than a door's box a surface must stand to hide it: the box's pad over the door's face (enterExit.js
+/// doorWorldAabb's 0.25) and a little more.
+const WALL_SLACK: f64 = 0.3;
+
 /// loot.js DROP_ICON_ARCHIVES.clothing.
 const PILE_ARCHIVE: u16 = 204;
 
@@ -161,6 +165,8 @@ pub struct InteriorHosts {
     /// A locked street door met in Steal mode: the lockpick's ask (lock, key), taken by the client for lockpickHost
     /// frontDoor; and the door it stands for, entered once the window says the lock opened.
     pub pick: Option<(f64, String)>,
+    /// The place's surfaces, which stop the activation ray (a door behind a wall is not pressed).
+    walls: doors::Walls,
     picking: Option<(String, usize)>,
 }
 
@@ -222,6 +228,7 @@ impl InteriorHosts {
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
+        self.walls = doors::Walls::of(&loaded.scene.meshes);
         self.piles.0.clear();
         (self.pick, self.picking) = (None, None);
         // the room left: each person's host is destroyed, unstood with the room
@@ -309,6 +316,8 @@ impl InteriorHosts {
         if let Some(i) = self.lock_opened(&intents) {
             // the press comes back `picked`: past the lock, on to the door (the gates already answered)
             let ways = self.doors_here();
+            // a picked lock: broken in, never unlocked (DFU's isBrokenIn without buildingUnlocked)
+            self.greet(&ways[i], false, true);
             if let Some(how) = self.way_through(&ways, i, eye.map(f64::from)) {
                 let to = Place::Interior { block: ways[i].block.clone(), record: ways[i].record };
                 self.pending = Some(Step { to, from: source.cloned(), how });
@@ -351,6 +360,10 @@ impl InteriorHosts {
             return intents;
         }
         let Some((i, t)) = door else { return intents };
+        // the door's box stands a quarter metre proud of its face, which is a wall's own surface
+        if self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
+            return intents;
+        }
         if t > doors::DOOR_REACH {
             if !is_bash {
                 self.says.push(doors::TOO_FAR_TEXT.into());
@@ -379,7 +392,9 @@ impl InteriorHosts {
                     return intents;
                 }
                 DoorGate::Pass => return intents,
-                DoorGate::Bash { .. } | DoorGate::Dungeon | DoorGate::Enter => {}
+                DoorGate::Bash { opened } => self.greet(&ways[i], opened, true),
+                DoorGate::Enter => self.greet(&ways[i], true, false),
+                DoorGate::Dungeon => {}
             }
         } else if is_bash {
             return intents;
@@ -448,7 +463,7 @@ impl InteriorHosts {
         if doors::pick(eye, dir, &statics).is_some_and(|(_, s)| s < t) {
             return None;
         }
-        if t > doors::DOOR_REACH {
+        if t > doors::DOOR_REACH || self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
             return Some(false);
         }
         let (door, open) = &mut self.action_doors[i];
@@ -470,7 +485,10 @@ impl InteriorHosts {
         let (i, t) = doors::pick(eye, dir, &boxes)?;
         let others: Vec<Door> =
             self.doors.iter().flatten().map(|w| w.door).chain(self.action_doors.iter().map(|d| d.0.door)).collect();
-        if t > doors::DOOR_REACH || doors::pick(eye, dir, &others).is_some_and(|(_, d)| d < t) {
+        if t > doors::DOOR_REACH
+            || self.walls.raycast(eye, dir, t) < t - WALL_SLACK
+            || doors::pick(eye, dir, &others).is_some_and(|(_, d)| d < t)
+        {
             return None;
         }
         let (key, _, source) = &self.piles.0[i];
@@ -490,6 +508,37 @@ impl InteriorHosts {
             self.picking = None;
             i
         })
+    }
+
+    /// activateStaticDoor's greeting (buildingGreeting, PlayerActivate.cs:585-628): a house's random welcome, a shop's
+    /// quality line, read off TEXT.RSC. `unlocked` DFU's buildingUnlocked, `broken_in` its isBrokenIn.
+    // shortcut: the lines are said on the HUD (ShopQualityPresentation's HUD arm) and the entry is not deferred behind
+    // a popup; stand the popup arm once a text box can hold the step.
+    fn greet(&mut self, w: &WayDoor, unlocked: bool, broken_in: bool) {
+        use dfo_sysa::building_greeting::{building_greeting, Building as Greeted, Greeting};
+        let Some(b) = w.building.filter(|_| w.kind == DoorType::Building) else { return };
+        let g = building_greeting(&Greeted {
+            building_type: b.building_type,
+            quality: b.quality,
+            faction_id: b.faction_id,
+            unlocked,
+            broken_in,
+            house_owned: false,
+            is_shop: dfo_sysa::building_locks::is_shop(b.building_type),
+        });
+        let Some(g) = g else { return };
+        let Some(a) = self.arena2.as_deref() else { return };
+        let Ok(bytes) = dfo_scene::build::read_arena2(a, "TEXT.RSC") else { return };
+        let Ok(rsc) = dfo_assets::text_rsc::TextRsc::load(&bytes, true) else { return };
+        let (id, variant) = match g {
+            Greeting::House(id) => {
+                let n = rsc.variant_count(id as u32).max(1);
+                (id as u32, (rand01() * n as f64) as usize % n)
+            }
+            Greeting::ShopQuality(id) => (id as u32, 0),
+        };
+        let lines = rsc.lines_by_id(id, variant).into_iter().map(|r| r.text).filter(|t| !t.trim().is_empty());
+        self.says.extend(lines);
     }
 
     /// worldModes.js activateStaticDoor's gates for the street door `w`; a bash on a shut door is rolled here offline
