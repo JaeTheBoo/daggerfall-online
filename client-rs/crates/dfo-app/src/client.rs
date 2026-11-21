@@ -503,6 +503,10 @@ impl Client {
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         // outhosts: the land hosts' frame; what they ask built again is owed before this step builds
         self.scenes3.land(g, &mut self.stream.land, eye);
+        // pkg-winrows-jungleprops: the landmarks' reach is the frame's fog (grahtHost.js fogReach)
+        // shortcut: no wind; the app has no sky deck, so windDrive is off (world.js setFlatWind null). Hand
+        // wind_drive's [wind_v, clock, gust] once the sky's cloud wind is read.
+        self.stream.landmarks.sky(&self.lighting.fog, None);
         match self.stream.step(g, eye, settle) {
             Ok(Some((mut scene, mut textures))) => {
                 // hosts3-sd2: the Ghostfence's pylons and Ghostgate on the built pixels

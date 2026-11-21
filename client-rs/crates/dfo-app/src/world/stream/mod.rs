@@ -181,7 +181,14 @@ impl Hosts {
             .filter(|&(_, c)| !c)
             .map(|(k, _)| first + k)
             .collect();
-        scene.meshes.extend(self.landmarks.meshes().cloned());
+        // pkg-winrows-jungleprops: the landmarks' and graht-oaks' meshes, the nearest casters' casting
+        let lfirst = scene.meshes.len();
+        for (k, (m, casts)) in self.landmarks.meshes_casting().enumerate() {
+            scene.meshes.push(m.clone());
+            if !casts {
+                self.no_cast.push(lfirst + k);
+            }
+        }
         scene.billboards.extend(self.gather.billboards().cloned());
         textures.extend(self.poi.textures());
         textures.extend(self.landmarks.textures());
