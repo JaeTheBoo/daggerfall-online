@@ -9,6 +9,7 @@
 //! The dungeon's collider is the motor's (dfo-motor `Collider`) over the place's meshes, as the JS host bakes its own.
 
 pub mod abyss;
+pub mod acts;
 pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
@@ -94,6 +95,8 @@ pub struct DungeonHosts {
     pub led: DungeonLed,
     /// The room's layout foes as the game server streams them.
     pub layout: layout_foes::LayoutFoes,
+    /// The dungeon's action graph, which the automap's reveal follows.
+    pub acts: Option<acts::Acts>,
     /// The professions' name for the dungeon shown (dungeonIdentity.js).
     pub identity: Option<Value>,
     /// The bounty pack the next dungeon stands (its mobile type and count), and the pack stood.
@@ -168,6 +171,7 @@ impl DungeonHosts {
         self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
         (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
         self.room = RoomLoot::default();
+        self.acts = None;
         self.layout.clear();
         self.arc_out = Default::default();
         self.divers.clear();
@@ -176,6 +180,7 @@ impl DungeonHosts {
         let Some(place @ Place::Dungeon { .. }) = place else { return };
         let Some(d) = arena2.and_then(|a| site::dungeon_of(a, place)) else { return };
         let collider = collider_of(scene);
+        self.acts = Some(acts::Acts::of(&d.laid, scene));
         self.identity = site::identity_of(&d.loc);
         self.delve = Some(Delve::new(&d, &collider));
         let from = d.laid.enter_marker.or(d.laid.start_marker);

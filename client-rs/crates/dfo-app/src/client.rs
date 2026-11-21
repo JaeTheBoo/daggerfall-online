@@ -1534,6 +1534,10 @@ impl Client {
             a.world.player = Some(crate::panels::automap::player_of(pose));
             let (sy, cy) = (pose.yaw as f64).sin_cos();
             let (sp, cp) = (pose.pitch as f64).sin_cos();
+            // hosts3-gaps6: the reveal follows the dungeon's action graph (its moved models, its shut doors)
+            if let Some(g) = &self.dungeon.acts {
+                g.reveal(&mut a.reveal);
+            }
             a.reveal.tick(&mut a.world, dt, pose.eye.map(f64::from), [sy * cp, sp, cy * cp]);
         }
         let player = Ctx::of(&*self.source).player;
