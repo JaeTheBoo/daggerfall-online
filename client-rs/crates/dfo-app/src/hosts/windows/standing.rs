@@ -55,7 +55,9 @@ pub fn challenge_box(c: &Challenge) -> HostBox {
     HostBox { screen: SCREEN, lines: vec![first, second], options }
 }
 
+// shortcut: the legal notice and the paid line wait on the watch's answers in the feed; say them there.
 /// `legalNoticeLine`: a move of the law's standing in a region, said.
+#[allow(dead_code)]
 pub fn legal_notice_line(name: &str, after: i32, delta: i32, cause: &str, crime: Option<&str>) -> String {
     let word = legal_standing_word(after);
     let by = format!("{}{delta}", if delta > 0 { "+" } else { "" });
@@ -78,6 +80,7 @@ pub fn legal_notice_line(name: &str, after: i32, delta: i32, cause: &str, crime:
 
 // shortcut: a private copy of src/systems/legalBands.js:legalStandingWord (dfo-quest's macros keeps its own private);
 // share one once a crate exports it.
+#[allow(dead_code)]
 fn legal_standing_word(rep: i32) -> &'static str {
     match rep {
         r if r > 80 => "revered",
@@ -129,6 +132,7 @@ impl StandingWatch {
     }
 
     /// The fine's paid line.
+    #[allow(dead_code)]
     pub fn paid_line(fine: f64) -> String {
         format!("You pay the watch {fine} gold.")
     }

@@ -4,11 +4,17 @@
 
 use serde_json::Value;
 
+// shortcut: the check's bounds wait on the atlas's port (UNPORTED); read them when the check runs here.
 /// Places read a slice, the slice's budget (ms), places read a run, and problems named in a report.
+#[allow(dead_code)]
 pub const ATLAS_SLICE: usize = 500;
+#[allow(dead_code)]
 pub const ATLAS_SLICE_MS: f64 = 8.0;
+#[allow(dead_code)]
 pub const ATLAS_RUN: usize = 25;
 pub const ATLAS_SAID: usize = 8;
+
+pub const SCREEN: &str = "atlas";
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("atlas", "src/world/atlas/atlas.js:createAtlas, fillAtlas (the places' block bundles)"),

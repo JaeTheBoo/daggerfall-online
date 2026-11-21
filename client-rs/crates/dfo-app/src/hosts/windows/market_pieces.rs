@@ -9,7 +9,9 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "marketPieces";
 
+// shortcut: the board's list of pieces waits on the market board's feed; read it there.
 /// A piece the board names with no mint to read.
+#[allow(dead_code)]
 pub const UNNAMED_PIECE: &str = "a crafted piece";
 
 pub const UNPORTED: &[(&str, &str)] = &[
@@ -49,6 +51,7 @@ pub struct MarketPieces;
 
 impl MarketPieces {
     /// `marketPieces()`: the pack's pieces (not locked, `kept` false) then the home's, named by `name`.
+    #[allow(dead_code)]
     pub fn pieces(
         pack: &[Item],
         home: &[Item],
@@ -71,6 +74,7 @@ impl MarketPieces {
     }
 
     /// `marketMint`'s line: a bought piece arrived, in the pack or among the home's things.
+    #[allow(dead_code)]
     pub fn arrived_line(name: &str, home: bool) -> String {
         format!("{name} is {}.", if home { "among your home's things" } else { "in your pack" })
     }

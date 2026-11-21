@@ -11,6 +11,8 @@ use super::{WinFrame, WinOut};
 /// A mate mentors from within this, metres (outdoors; indoors every mate in the room counts).
 pub const MENTOR_NEAR_METRES: f64 = 150.0;
 
+pub const SCREEN: &str = "mentor";
+
 pub const UNPORTED: &[(&str, &str)] = &[(
     "mentor",
     "src/systems/mentorMode.js:createMentorPresence, refreshMentor, refreshPupil (who mentors: the world's word)",

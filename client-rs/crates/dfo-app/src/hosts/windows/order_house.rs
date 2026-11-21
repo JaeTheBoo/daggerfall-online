@@ -14,7 +14,9 @@ pub const UNPORTED: &[(&str, &str)] = &[(
     "src/systems/knightlyGifts.js:claimHouse (the order's gift, its flag: the save's, through the realm)",
 )];
 
+// shortcut: the bank's offer row waits on the bank ledger's feed; read it there.
 /// The bank's offer on a deed the realm holds (`heldDeedOffer`): it sells for nothing.
+#[allow(dead_code)]
 pub fn held_deed_offer(through_home: bool, realm_holds: bool) -> Option<(f64, Vec<String>)> {
     (through_home && realm_holds).then(|| (0.0, vec!["The realm holds this deed. It sells for nothing.".to_string()]))
 }
