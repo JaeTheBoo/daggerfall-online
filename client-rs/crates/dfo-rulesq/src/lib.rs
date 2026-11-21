@@ -7,5 +7,6 @@ pub mod acts;
 pub mod fish_cast;
 pub mod foe_traits;
 pub mod gather_pose;
+pub mod gather_press;
 pub mod hunt_bodies;
 pub mod tree_fall;
