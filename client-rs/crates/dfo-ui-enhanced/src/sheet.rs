@@ -261,7 +261,7 @@ impl<R: Clone> Sheet<R> {
         self.items.push(Item::Clip { r: None });
     }
     pub fn text(&mut self, x: f64, y: f64, text: impl Into<String>, face: Face, ink: Ink, align: Align) {
-        self.items.push(Item::Text { x, y, text: text.into(), face, ink, align });
+        self.items.push(Item::Text { x, y, text: crate::i18n::word(text.into()), face, ink, align });
     }
 
     /// Words centred in `r` (both ways).
@@ -273,7 +273,8 @@ impl<R: Clone> Sheet<R> {
     /// Words wrapped to `r`'s width from its top; answers the height used.
     pub fn para(&mut self, v: &View, r: Rect, text: &str, face: Face, ink: Ink) -> f64 {
         let lh = v.measure.line_h(face);
-        let lines = v.measure.wrap(face, text, r.w);
+        let text = crate::i18n::word(text.to_string());
+        let lines = v.measure.wrap(face, &text, r.w);
         for (i, line) in lines.iter().enumerate() {
             self.text(r.x, r.y + i as f64 * lh, line.clone(), face, ink, Align::Left);
         }

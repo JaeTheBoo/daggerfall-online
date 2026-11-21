@@ -27,7 +27,10 @@ pub fn table(root: &Path, tag: &str) -> HashMap<String, String> {
 pub fn apply(tag: &str) {
     let exe = std::env::current_exe().ok();
     let root = crate::world::sites::data_root(exe.as_deref().and_then(Path::parent));
-    dfo_ui_enhanced::i18n::set(table(&root, tag));
+    let en = std::fs::read_to_string(root.join("locales/en/Port_Strings.csv")).ok();
+    let en: HashMap<String, String> =
+        en.and_then(|c| dfo_items::locale::load_string_table_csv(&c)).unwrap_or_default().into_iter().collect();
+    dfo_ui_enhanced::i18n::set_with_english(table(&root, tag), &en);
 }
 
 #[cfg(test)]
@@ -42,6 +45,9 @@ mod tests {
         assert!(table(&root, "en").is_empty());
         dfo_ui_enhanced::i18n::set(de);
         assert_eq!(dfo_ui_enhanced::i18n::t("pause.tab.stats", "Stats"), "Werte");
+        let en = HashMap::from([("pause.tab.stats".to_string(), "Stats".to_string())]);
+        dfo_ui_enhanced::i18n::set_with_english(table(&root, "de"), &en);
+        assert_eq!(dfo_ui_enhanced::i18n::word("STATS".into()), "WERTE", "English laid in place is read too");
         dfo_ui_enhanced::i18n::set(HashMap::new());
         assert_eq!(dfo_ui_enhanced::i18n::t("pause.tab.stats", "Stats"), "Stats");
     }
