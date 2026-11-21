@@ -12,6 +12,7 @@
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
+pub mod decor_catalogue; // pkg-panels-open
 pub mod desk;
 pub mod dial;
 pub mod enh;
@@ -25,6 +26,7 @@ pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
 pub mod netfeed_open;
+pub mod netfeed_open_decor; // pkg-panels-open
 pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open
 pub mod openers;

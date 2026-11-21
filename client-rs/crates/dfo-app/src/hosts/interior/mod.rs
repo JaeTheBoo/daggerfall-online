@@ -599,6 +599,14 @@ impl InteriorHosts {
         i.building.map(|(m, k)| (&i.street, m, k))
     }
 
+    /// pkg-panels-open: the room stood in, inside a building (its block and record), for the decorator's built-in view.
+    pub fn room(&self) -> Option<(String, u32)> {
+        match &self.inside.as_ref()?.place {
+            Place::Interior { block, record } => Some((block.clone(), *record)),
+            _ => None,
+        }
+    }
+
     /// The place shown (a building's room while the source names its street), for the local play run.
     #[cfg(test)]
     pub fn shown(&self) -> Option<&Place> {

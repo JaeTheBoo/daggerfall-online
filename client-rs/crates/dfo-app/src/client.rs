@@ -1538,6 +1538,10 @@ impl Client {
             }
             _ => false,
         };
+        let room = self.interior.room().filter(|_| self.open_doors.decor_here);
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.open.decor_room = room;
+        }
         if self.open_doors.decor_here && self.panels.feed.decor.is_none() {
             self.panels.feed.decor = Some(Box::new(crate::panels::open_doors::NetDecor));
         }

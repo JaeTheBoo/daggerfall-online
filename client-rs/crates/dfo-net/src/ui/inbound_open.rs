@@ -21,6 +21,9 @@ const DECOR_LIST_RETRY_MAX_MS: f64 = 30_000.0;
 /// The names the room said and the profile asked for.
 #[derive(Debug, Default)]
 pub struct OpenBook {
+    /// The room the decorator stands in, while it is the player's own house: its block and record (decorTool.js
+    /// decorHere), set by the client each frame.
+    pub decor_room: Option<(String, u32)>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).
     names: HashMap<String, String>,
     /// The profile being asked for, and its card once answered (`_profileAsk`, `onCard`'s `d.card`).
