@@ -77,6 +77,7 @@ impl CombatHosts {
         dt: f64,
         view: &WorldView,
         player: Option<&Player>,
+        loaded: Option<&crate::places::Loaded>,
         cam: &Camera,
         intents: &[Intent],
     ) -> &Out {
@@ -89,7 +90,7 @@ impl CombatHosts {
         let [w, h] = if self.screen[0] > 0.0 { self.screen } else { [1280.0, 720.0] };
         let project = |p: [f64; 3]| project(cam, p).map(|[x, y]| [x * w, y * h]);
         self.staff.step(now_ms, &feed.staff, &project, &mut out);
-        self.social.step(now_ms, &feed.social, view, cam, &mut out);
+        self.social.step(now_ms, &feed.social, view, loaded, cam, &mut out);
         self.sea.step(now_ms, &feed.sea, &mut out);
         self.out = out;
         &self.out
@@ -146,7 +147,7 @@ mod tests {
     #[test]
     fn an_empty_feed_steps_every_host_and_asks_nothing() {
         let mut h = CombatHosts::default();
-        let out = h.step(0.0, 0.016, &WorldView::default(), None, &Camera::new(1.0), &[]);
+        let out = h.step(0.0, 0.016, &WorldView::default(), None, None, &Camera::new(1.0), &[]);
         assert!(out.mid.is_empty(), "{:?}", out.mid);
     }
 
@@ -154,7 +155,7 @@ mod tests {
     fn the_sample_villain_is_hunted_by_the_watch() {
         let mut h = CombatHosts::default();
         h.stage("combat");
-        let out = h.step(0.0, 0.016, &WorldView::default(), None, &Camera::new(1.0), &[]);
+        let out = h.step(0.0, 0.016, &WorldView::default(), None, None, &Camera::new(1.0), &[]);
         assert!(!out.mid.is_empty(), "the watch's line shows");
         assert!(h.pvp.hunting());
     }

@@ -455,7 +455,7 @@ impl Client {
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.fight.held = overlay;
-        let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
+        let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }

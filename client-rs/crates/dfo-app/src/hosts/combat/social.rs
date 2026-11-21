@@ -14,7 +14,9 @@
 
 use std::collections::BTreeMap;
 
-use dfo_intent::WorldView;
+use dfo_intent::{Place, WorldView};
+use dfo_motor::collider::Collider;
+use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 use dfo_render::Camera;
 use dfo_rulesf::systems::searchables::{search_key, SearchLedger, SEARCH_COOLDOWN_MINUTES};
 use dfo_seats::seat_law::{seat_banner_of, seat_hall_of};
@@ -25,7 +27,7 @@ use dfo_society::party_ping::{ping_place, PingPlace, RayCollider, RayHit};
 use dfo_trades::pass::host::{camp_reach, presence, CampReach, Presence, TremorBeat};
 use dfo_trades::pass::world::Fissure;
 use dfo_ui_enhanced::menu::season_reads::{SeasonReads, SeasonSource};
-use dfo_ui_social::party_ping::{PartyPing, Pg, PingDraw, PingSubject, PingWorld};
+use dfo_ui_social::party_ping::{knee_clear, PartyPing, Pg, PingDraw, PingSubject, PingWorld};
 use dfo_wire::gs::grant::GRANT_KINDS;
 use serde_json::{json, Value};
 
@@ -69,6 +71,8 @@ pub struct SocialFeed {
     pub grants_signed: Vec<Value>,
     /// The season's fissures where I stand, and whether I stand in the world.
     pub fissures: Vec<Fissure>,
+    /// The pixel whose corner is the scene's origin (outdoors: the wire's world metres are taken from it).
+    pub origin: Option<(i32, i32)>,
     /// The season book's window is open (`opening` its first frame).
     pub book_open: bool,
     pub book_opening: bool,
@@ -78,10 +82,29 @@ pub struct SocialFeed {
     pub guild: Option<Value>,
 }
 
-/// The ping's world, read from the feed and the camera.
+/// The place's collider as the ping asks it (the motor's, over the place's meshes).
+struct PlaceRay<'a>(&'a Collider);
+
+impl RayCollider for PlaceRay<'_> {
+    fn raycast_hit(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> Option<RayHit> {
+        let h = self.0.raycast_hit(o, d, max, false);
+        h.dist.is_finite().then(|| RayHit {
+            dist: h.dist,
+            key: h.bucket.map(|b| self.0.key(b).to_owned()),
+            normal: self.0.hit_normal(&h, d),
+        })
+    }
+    fn raycast(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> f64 {
+        self.0.raycast(o, d, max, false)
+    }
+}
+
+/// The ping's world, read from the feed, the camera, the place's collider and its ground.
 struct PingHere<'a> {
     feed: &'a SocialFeed,
     cam: &'a Camera,
+    col: Option<PlaceRay<'a>>,
+    ground: Option<&'a crate::places::Loaded>,
 }
 
 impl PingWorld for PingHere<'_> {
@@ -91,25 +114,41 @@ impl PingWorld for PingHere<'_> {
     fn feet(&self) -> Option<[f64; 3]> {
         self.feed.feet
     }
-    // shortcut: the scene's origin is the world's here (dfo-app keeps no floating origin yet); upgrade with one.
-    fn to_wire(&self, p: [f64; 3], _space: &str) -> [f64; 3] {
-        p
+    /// world.js `worldOf`: outdoors the scene point in the wire's world metres, the scene's origin pixel added back
+    /// (the native scene's own floating origin, as online.rs `camp_to_scene` takes it away).
+    fn to_wire(&self, p: [f64; 3], space: &str) -> [f64; 3] {
+        match self.feed.origin.filter(|_| space == "world") {
+            Some((x, y)) => {
+                let (cx, cz) = map_pixel_to_world_coords(x, y);
+                [p[0] * SCENE_MAP_RATIO + cx, p[1], p[2] * SCENE_MAP_RATIO + cz]
+            }
+            None => p,
+        }
     }
-    fn scene_of(&self, w: [f64; 3], _space: &str) -> Option<[f64; 3]> {
-        Some(w)
+    fn scene_of(&self, w: [f64; 3], space: &str) -> Option<[f64; 3]> {
+        match self.feed.origin.filter(|_| space == "world") {
+            Some((x, y)) => {
+                let (cx, cz) = map_pixel_to_world_coords(x, y);
+                Some([(w[0] - cx) / SCENE_MAP_RATIO, w[1], (w[2] - cz) / SCENE_MAP_RATIO])
+            }
+            None => Some(w),
+        }
     }
-    // shortcut: no collider of the place reaches the hosts yet, so a look meets no wall and a route none either.
     fn collider(&mut self) -> Option<&mut dyn RayCollider> {
-        None
+        self.col.as_mut().map(|c| c as &mut dyn RayCollider)
     }
-    fn surface_hit(&mut self, _o: [f64; 3], _d: [f64; 3], _max: f64) -> Option<RayHit> {
-        None
+    fn surface_hit(&mut self, o: [f64; 3], d: [f64; 3], max: f64) -> Option<RayHit> {
+        self.col.as_mut()?.raycast_hit(o, d, max)
     }
-    fn ground(&self, _x: f64, _z: f64) -> Option<f64> {
-        self.feed.feet.map(|f| f[1])
+    fn ground(&self, x: f64, z: f64) -> Option<f64> {
+        match self.ground.and_then(|l| l.ground.as_ref()) {
+            Some(g) => g.height_at(x, z),
+            None => self.feed.feet.map(|f| f[1]),
+        }
     }
-    fn clear(&self, _a: &[f64; 3], _b: &[f64; 3]) -> bool {
-        true
+    fn clear(&self, a: &[f64; 3], b: &[f64; 3]) -> bool {
+        let mut c = self.col.as_ref().map(|c| PlaceRay(c.0));
+        knee_clear(c.as_mut().map(|c| c as &mut dyn RayCollider), a, b)
     }
     fn nav_route(&mut self, _place: &str, _from: [f64; 3], _to: [f64; 3]) -> Option<Option<Vec<[f64; 3]>>> {
         Some(None)
@@ -266,6 +305,9 @@ pub struct SocialHosts {
     pub book_source: Option<SeasonSource<Value>>,
     /// The seat's hall here, as the modes host asks it.
     pub hall: Option<Value>,
+    /// The place the collider was baked for, and the collider (the motor's over its meshes).
+    baked: Option<Option<Place>>,
+    collider: Option<Collider>,
 }
 
 impl Default for SocialHosts {
@@ -289,16 +331,31 @@ impl Default for SocialHosts {
             season_book: SeasonReads::default(),
             book_source: None,
             hall: None,
+            baked: None,
+            collider: None,
         }
     }
 }
 
 impl SocialHosts {
     /// One frame in the JS's order: the search party's frame, the ping's, the season's, the grants' clock.
-    pub fn step(&mut self, now: f64, feed: &SocialFeed, _view: &WorldView, cam: &Camera, out: &mut Out) {
+    pub fn step(
+        &mut self,
+        now: f64,
+        feed: &SocialFeed,
+        view: &WorldView,
+        loaded: Option<&crate::places::Loaded>,
+        cam: &Camera,
+        out: &mut Out,
+    ) {
         self.graves_heard(feed);
         self.graves_frame(now, feed, out);
-        let mut w = PingHere { feed, cam };
+        if self.baked.as_ref() != Some(&view.place) {
+            self.baked = Some(view.place.clone());
+            self.collider = loaded.map(|l| crate::hosts::dungeon::collider_of(&l.scene));
+        }
+        let col = self.collider.as_ref().map(PlaceRay);
+        let mut w = PingHere { feed, cam, col, ground: loaded };
         let eye = cam.eye.map(|v| v as f64);
         let dir = cam.forward().map(|v| v as f64);
         for (acct, g) in &feed.pings {
@@ -574,6 +631,23 @@ mod tests {
         assert_eq!(out.intents.len(), GRANT_OWED_TRIES as usize, "three tries, then it stops");
         g.ask(0.0, "f3", "enc", true, true, true, &mut out);
         assert!(!g.due("f3"), "a foe with its grant asks none");
+    }
+
+    #[test]
+    fn the_ping_says_world_metres_off_the_scenes_origin_and_meets_the_places_walls() {
+        let feed = SocialFeed { origin: Some((100, 201)), ..SocialFeed::default() };
+        let cam = Camera::new(1.0);
+        let mut c = Collider::new();
+        let id = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        c.add_mesh("wall", &[-5.0, -5.0, 3.0, 5.0, -5.0, 3.0, 0.0, 5.0, 3.0], &[0, 1, 2], &id, None);
+        let mut w = PingHere { feed: &feed, cam: &cam, col: Some(PlaceRay(&c)), ground: None };
+        let wire = w.to_wire([2.0, 1.0, 3.0], "world");
+        let back = w.scene_of(wire, "world").unwrap();
+        assert!((back[0] - 2.0).abs() < 1e-9 && (back[2] - 3.0).abs() < 1e-9, "{back:?}");
+        assert_eq!(w.to_wire([2.0, 1.0, 3.0], "dungeon"), [2.0, 1.0, 3.0]);
+        let hit = w.collider().unwrap().raycast_hit([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], 10.0).unwrap();
+        assert!((hit.dist - 3.0).abs() < 1e-6 && hit.key.as_deref() == Some("wall"), "{hit:?}");
+        assert!(!w.clear(&[0.0, -0.85, 0.0], &[0.0, -0.85, 6.0]), "the wall stops a walker");
     }
 
     #[test]
