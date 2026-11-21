@@ -8,6 +8,7 @@ pub mod door;
 pub mod kit;
 pub mod landing;
 pub mod sounds;
+pub mod stand_ask;
 pub mod voices;
 
 /// One positional play (`audio.play3d(clip, at, volume, { maxDistance, distanceModel, pitch })`): the host's audio

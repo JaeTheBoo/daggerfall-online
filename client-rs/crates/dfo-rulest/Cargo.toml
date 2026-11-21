@@ -34,6 +34,14 @@ dfo-travel = { path = "../dfo-travel" }
 dfo-sysa = { path = "../dfo-sysa" }
 # the zero-damage blow's sound (served_swings.rs zeroDamageHitSound)
 dfo-rulesm = { path = "../dfo-rulesm" }
+# a revenant's ask terms (systems/revenant/revenantSheet.js)
+dfo-tail = { path = "../dfo-tail" }
+# the grant's wire shape (net/grantLaw.js wireGrant)
+dfo-net = { path = "../dfo-net" }
+# the boss traits' mask (systems/bossTraits.js)
+dfo-trades = { path = "../dfo-trades" }
+# GS_STAND_BOSS_HP_MAX (net/gsWire.js)
+dfo-wire = { path = "../dfo-wire" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

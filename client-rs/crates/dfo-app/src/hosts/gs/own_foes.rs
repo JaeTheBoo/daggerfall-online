@@ -28,6 +28,7 @@ use dfo_rulesd::ai::tactics_brain::{Hold, Key, TacticsBrain};
 use dfo_rulesm::tell_cues::{BlowHold, TellBlow, TellCue, TellFoe};
 use dfo_rulest::landing::{apply_damage_to_non_player, foe_melee_reaches, Landed, StrikeWeapon, Striker, Struck};
 use dfo_rulest::sounds::{tick_enemy_sound, Volumes};
+use dfo_rulest::stand_ask;
 use dfo_rulest::voices::{enemy_attack_voice, play_foe_voice, Gender, VoiceFoe};
 use dfo_rulest::Play3d;
 use dfo_sheet::dfrandom::DfRandom;
@@ -194,14 +195,21 @@ impl OwnFoes {
     // entity's sheet once the spawn hands one.
     pub fn led_foe(&self, n: u64) -> Option<dfo_net::gs_hosts::led::LedFoe> {
         let f = self.foes.iter().find(|f| f.n == n)?;
+        // shortcut: an own foe carries no elite, champion, side, level or grant yet, so its ask names its kind alone;
+        // give `js` those fields when the dungeon's spawn stands them here.
+        let js = serde_json::json!({ "mobileType": f.mobile_type, "entity": {} });
         Some(dfo_net::gs_hosts::led::LedFoe {
             number: n as i64,
             mobile: f64::from(f.mobile_type),
             feet: f.ai.feet,
             yaw: Some(f.ai.yaw),
             dead: f.dead,
-            kind: true,
+            kind: stand_ask::led_kind(&js),
+            female: f.voice.gender == Gender::Female,
             peaceful: !f.ai.is_hostile,
+            grant: stand_ask::led_grant(&js),
+            marks: stand_ask::led_marks(&js),
+            terms: stand_ask::led_terms(&js),
             health: f.health,
             body_unset: true,
             ..Default::default()
