@@ -19,7 +19,9 @@ NEAREST_MIPMAP_NEAREST, as renderer.js uploads TEXTURE.nnn art. The dungeon's li
 classic sky's panorama picks (`sky.rs`) are data for these programs, not programs of their own.
 
 The frame's effects (`fx.rs`) add three: `precip.wgsl`, `kill_fx.wgsl` (built twice, its blended and its added
-layer) and `screen.wgsl`. The spell missiles and their impacts are classic flats and draw with `billboard.wgsl`.
+layer) and `screen.wgsl`. The world's extra passes add three more: `flag_cloth.wgsl` (the ship flags, opaque),
+`far_ring.wgsl` (the skyline's landmarks at the far plane, before the sky) and `aura_ring.wgsl` (the ground auras,
+added after the flats). The spell missiles and their impacts are classic flats and draw with `billboard.wgsl`.
 
 Left out of the ported programs, for later work:
 
@@ -61,7 +63,7 @@ Left out of the ported programs, for later work:
 | src/render/ambientLifePass.js | VS + FS (AMBIENT_LIFE_PROGRAMS) | birds, bats, butterflies, runners, instanced | no |
 | src/render/armoryPass.js | ARMORY_VS + ARMORY_FS via armoryPrograms(piece) (ARMORY_PROGRAMS) | aura armory pieces worn on the body, one program per piece | no |
 | src/render/auraPreview.js | VS + FS | shop aura preview stage: floor and stand-in figure | no |
-| src/render/auraRing.js | AURA_VS + AURA_FS via auraPrograms(kind) (AURA_PROGRAMS) | ground auras, cloaks, wings; one program per aura look | no |
+| src/render/auraRing.js | AURA_VS + AURA_FS via auraPrograms(kind) (AURA_PROGRAMS) | ground auras, cloaks, wings; one program per aura look | **yes**: `aura_ring.wgsl` (Dagon's Fire's ground and flame only; the other looks, the cloaks and wings not) |
 | src/render/auroraPass.js | VS + AURORA_FS | aurora curtains over the enhanced sky | no |
 | src/render/auroraPass.js | VS + AURORA_ADD_FS | aurora curtains, additive variant | no |
 | src/render/auroraPass.js | VS + AURORA_DOME_FS | aurora dome map for water reflections | no |
@@ -108,7 +110,7 @@ Left out of the ported programs, for later work:
 | src/render/enhancedLighting.js | EL_CHAR_FS (FS only, paired with CHAR_SKIN_VS via skinFaceFs in renderer.js) | lit Morrowind character bodies, lane | no |
 | src/render/enhancedLighting.js | EL_FAR_RING_FS (FS only, paired in farRing.js) | far province ring, lane lighting | no |
 | src/render/enhancedSky.js | VS + FS (ENHANCED_SKY_PROGRAMS) | enhanced procedural sky | no |
-| src/render/farRing.js | VS + FS / lane.farRingFs (farRingPrograms) | far province mountains ring beyond the grid | no |
+| src/render/farRing.js | VS + FS / lane.farRingFs (farRingPrograms) | far province mountains ring beyond the grid | **yes**: `far_ring.wgsl` (the skyline's landmarks only; the relief, sea, canopy and mid ring not) |
 | src/render/farTrees.js | VS + FS / TREES_LANE_FS (farTreesPrograms, treesFsFor) | far tree billboard band beyond the grid | no |
 | src/render/foeTelegraph.js | VS + FS (FOE_TELEGRAPH_PROGRAMS) | foe attack telegraph on the ground | no |
 | src/render/gate/gateFx.js | FX_SPARK_VS + FX_SPARK_FS | gate boss blow-landing sparks | no |
@@ -182,7 +184,7 @@ Left out of the ported programs, for later work:
 | src/render/shadowPass.js | bb/mesh/char/charSkin VS + DEPTH_BB_FS | shadow depth, alpha-tested flats and bodies | no |
 | src/render/shadowPass.js | mesh VS + DEPTH_GLASS_FS | shadow depth, building window glass cut | no |
 | src/render/shadowPass.js | DEPTH_COPY_VS + DEPTH_COPY_FS | shadow cache depth copy | no |
-| src/render/shipFlagPass.js | FLAG_VS + FLAG_FS (FLAG_PROGRAMS) | ship flag at the masthead | no |
+| src/render/shipFlagPass.js | FLAG_VS + FLAG_FS (FLAG_PROGRAMS) | ship flag at the masthead | **yes**: `flag_cloth.wgsl` |
 | src/render/skyRenderer.js | SKY_VS + SKY_FS (SKY_PROGRAMS) | classic Daggerfall sky backdrop | **yes**: `sky.wgsl` (no grades; SKY##.DAT day and NITE night panoramas in `sky.rs`) |
 | src/render/snowfallGlsl.js | SNOW_VS + snowTerrainFs(fs) (built in renderer.js) | DynamicSnow snow surface over terrain | no |
 | src/render/spellImpactFx.js | SPELL_FX_VS + SPELL_FX_FS (SPELL_IMPACT_PROGRAMS) | spell impact effects by element | no |

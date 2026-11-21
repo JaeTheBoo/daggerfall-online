@@ -2,8 +2,7 @@
 //! silhouette the far ring draws in its pass where the stream has not built the landmark's pixel. The far pass is
 //! ordered by the painter's rule, so a landmark's triangles are written farthest first from the traveller
 //! ([`LandmarkMesh::reorder`]).
-// shortcut: the far ring (src/render/farRing.js) and its program are not ported, so the mesh is kept on the CPU here
-// and nothing uploads or draws it yet; hand `order` to the far ring's index buffer when it is ported.
+// The far ring's pass (`far_ring.rs`) uploads the mesh and draws it in `order`.
 
 /// src/world/terrain/terrainSampler.js TERRAIN_SIZE (dfo-terrain's; dfo-render does not depend on that crate).
 const TERRAIN_SIZE: f64 = 819.2;
