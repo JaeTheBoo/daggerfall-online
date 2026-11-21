@@ -2,13 +2,17 @@
 //! the Bay's MAPS.BSA rows by pixel (the last on a pixel, as the location index keeps it) and past the Bay the stood
 //! Arena places and the countryside's (the places bake) - and its answers, `tvPlaceSummary` and `carriageTown`.
 //!
-//! shortcut: no zone halls of the day (`hall`), no isles past the Veil (`ether`), no discovery book offline (a Bay
-//! place is known by its row's own flag) and no capital plans (a capital's slices read as plain blocks).
-//! The travel map window (screenart.rs TravelWorld::place_at) asks its summary; nothing asks `carriageTown` yet
-//! (no Immersive Travel carriages in dfo-app).
+//! The day's zone halls (`hall`) are zoneHallsHost.js's picks over the open zone's sources
+//! (online/wild_book.rs), stood by [`MapPlaces::tick_halls`]. The travel map window (screenart.rs
+//! TravelWorld::place_at) asks its summary with the character's discovered set; the held map's marks ask
+//! `carriageTown` (heldMap.js carriageAt).
+//!
+//! shortcut: no isles past the Veil (`ether`: dfo-app has no Eltheric Sea) and no capital plans (a capital's
+//! slices read as plain blocks). Upgrade when the ether places and capital lanes reach dfo-app.
 
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
 use dfo_ruleso::map_places::{tv_place_summary, BayRow, CarriageTowns, Loc, MapPlacesHost, PlaceSummary, ProvinceRow};
@@ -34,6 +38,13 @@ pub struct MapPlaces {
     /// The discovered keys (systems/discovery.js discoveryKeyOf).
     pub discovered: HashSet<u64>,
     carriages: CarriageTowns,
+    arena2: Option<PathBuf>,
+    /// The day's zone halls (zoneHallsHost.js activeOf), the day they were picked, and the sources they stand from.
+    halls: Vec<dfo_arena::wild::halls::WildHall>,
+    hall_day: Option<f64>,
+    wild: Option<Arc<crate::online::wild_book::WildSources>>,
+    /// Each Bay place's exterior block names, read from MAPS.BSA once on the first carriage ask.
+    blocks: std::sync::OnceLock<HashMap<(i64, i64), Vec<String>>>,
 }
 
 fn arena_kind(kind: &str) -> f64 {
@@ -43,7 +54,7 @@ fn arena_kind(kind: &str) -> f64 {
 impl MapPlaces {
     /// The Bay's rows off `arena2`'s MAPS.BSA and the places past it off the bake; either missing leaves its half empty.
     pub fn load(arena2: &Path) -> MapPlaces {
-        let mut m = MapPlaces::default();
+        let mut m = MapPlaces { arena2: Some(arena2.to_path_buf()), ..MapPlaces::default() };
         if let Ok(bytes) = crate::places::maps_bytes(arena2) {
             if let Ok(maps) = MapsFile::new(&bytes[0], &bytes[1], &bytes[2]) {
                 for r in 0..maps.region_count() {
@@ -104,6 +115,45 @@ impl MapPlaces {
         }
     }
 
+    /// zoneHallsHost.js `activeOf` at wall clock `wall_ms`: the day's halls, picked again when the day turns
+    /// (the sources are made on a worker thread; until then no hall answers).
+    pub fn tick_halls(&mut self, wall_ms: f64) {
+        if self.wild.is_none() {
+            self.wild = self.arena2.as_deref().and_then(crate::online::wild_book::shared_sources);
+        }
+        let Some(src) = self.wild.clone() else { return };
+        let day = (wall_ms / crate::online::wild_book::WDUN_DAY_MS).floor();
+        if self.hall_day != Some(day) {
+            self.hall_day = Some(day);
+            self.halls = crate::online::wild_book::halls_of_day(&src, day);
+        }
+    }
+
+    /// The map id of the Bay's place on a pixel, or the build's row past the Bay.
+    pub fn map_id_at(&self, px: i64, py: i64) -> Option<f64> {
+        self.bay.get(&(px, py)).map(|p| p.row.map_id).or_else(|| self.past.get(&(px, py)).map(|r| r.map_id))
+    }
+
+    /// The Bay places' exterior block names, one MAPS.BSA pass (the climate and politic paks parsed once).
+    fn block_names(&self) -> &HashMap<(i64, i64), Vec<String>> {
+        self.blocks.get_or_init(|| {
+            let mut out = HashMap::new();
+            let Some([m, c, o]) = self.maps.as_ref() else { return out };
+            let Ok(maps) = MapsFile::new(m, c, o) else { return out };
+            for (&at, p) in &self.bay {
+                if let Ok(loc) = maps.location(p.region, p.location) {
+                    out.insert(at, loc.exterior.exterior_data.block_names);
+                }
+            }
+            out
+        })
+    }
+
+    #[cfg(test)]
+    fn carriage_town_ref(&self, map_id: f64) -> bool {
+        CarriageTowns::default().carriage_town(&Full(self), &[], true, 0.0, map_id)
+    }
+
     /// `tvPlaceSummary(px, py, named)`.
     pub fn summary(&self, px: f64, py: f64, named: bool) -> Option<PlaceSummary> {
         tv_place_summary(self, px, py, named)
@@ -135,10 +185,8 @@ impl MapPlacesHost for Full<'_> {
     }
     fn location_at(&self, px: f64, py: f64) -> Option<Loc> {
         let mut l = self.0.location_at(px, py)?;
-        let p = self.0.bay.get(&(px as i64, py as i64))?;
-        let [m, c, o] = self.0.maps.as_ref()?;
-        let loc = MapsFile::new(m, c, o).ok()?.location(p.region, p.location).ok()?;
-        l.block_names = loc.exterior.exterior_data.block_names.into_iter().map(Some).collect();
+        let names = self.0.block_names().get(&(px as i64, py as i64))?;
+        l.block_names = names.iter().cloned().map(Some).collect();
         Some(l)
     }
     fn province_row(&self, x: f64, y: f64) -> Option<ProvinceRow> {
@@ -192,8 +240,10 @@ impl MapPlacesHost for MapPlaces {
     fn ether(&self, _: f64, _: f64) -> Option<Option<PlaceSummary>> {
         None
     }
-    fn hall(&self, _: f64, _: f64) -> Option<(String, f64)> {
-        None
+    /// mapPlacesHost.js tvPlaceSummary: `wildHallAt(wildActiveNow(), px, py) ? wildHallStand(px, py)`.
+    fn hall(&self, px: f64, py: f64) -> Option<(String, f64)> {
+        dfo_arena::wild::halls::wild_hall_at(&self.halls, px, py)?;
+        crate::online::wild_book::hall_stand(self.wild.as_deref()?, px as i64, py as i64)
     }
     fn location_at(&self, px: f64, py: f64) -> Option<Loc> {
         let p = self.bay.get(&(px as i64, py as i64))?;
@@ -234,5 +284,40 @@ mod tests {
         assert_eq!(s.name, "Stros");
         assert!(m.summary(5.0, 5.0, false).is_none());
         assert!(!m.carriage_town(false, 9.0e8));
+    }
+
+    #[test]
+    fn no_hall_before_the_sources_stand() {
+        let mut m = MapPlaces::default();
+        m.tick_halls(1.0e12);
+        m.halls.push(dfo_arena::wild::halls::WildHall {
+            x: 1500.0,
+            y: 900.0,
+            ring: 0,
+            key: "1500,900".into(),
+            cx: 0,
+            cy: 0,
+        });
+        assert!(m.summary(1500.0, 900.0, false).is_none());
+    }
+
+    #[test]
+    fn halls_past_the_bay_and_carriage_towns_with_arena2() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let mut m = MapPlaces::load(&a);
+        let src = crate::online::wild_book::make_sources(&a);
+        if src.mask.is_none() {
+            return;
+        }
+        m.wild = Some(Arc::new(src));
+        m.tick_halls(1.0e12);
+        let h = m.halls.first().cloned().expect("a hall of the day");
+        assert!(!dfo_terrain::in_bay(h.x as i32, h.y as i32), "Cyrodiil's halls lie past the Bay");
+        let s = m.summary(h.x, h.y, false).expect("a hall is its own summary");
+        assert!(s.name.starts_with("Elite "), "{}", s.name);
+        assert_eq!(s.map_id, crate::online::wild_book::spawned_hall_map_id(h.x as i64, h.y as i64));
+        assert!(!m.carriage_town(true, s.map_id), "a hall's id is no town's");
+        let towns = m.bay.values().filter(|p| m.carriage_town_ref(p.row.map_id)).count();
+        assert!(towns > 0, "some Bay town stands a carriage gate");
     }
 }

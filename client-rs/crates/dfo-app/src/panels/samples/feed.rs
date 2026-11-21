@@ -344,6 +344,9 @@ pub(crate) fn bay() -> Option<(held::Bay, Vec<String>)> {
     // BAY-OWN: the Bay's own 1000x500 grid, read through MAPS and WOODS.
     let land = |x: i32, y: i32| maps.climate_index(x, y) != 223 && woods.height_map_value(x, y) as f64 * 8.0 > 27.2;
     let (mut marks, mut rows) = (Vec::new(), Vec::new());
+    // pkg-winrows-mapyards: heldMap.js carriageAt, mapPlacesHost.js carriageTown (online Immersive Travel is loaded)
+    let mut places = dfo_assets::arena2_path().map(|a| crate::map_places::MapPlaces::load(&a));
+    // pkg-winrows-mapyards end
     for r in 0..maps.region_count() {
         let Ok(reg) = maps.region(r) else { continue };
         for (name, row) in reg.map_names.iter().zip(&reg.map_table) {
@@ -356,7 +359,7 @@ pub(crate) fn bay() -> Option<(held::Bay, Vec<String>)> {
                 kind: mark_kind(ci as u8),
                 name: name.clone(),
                 port: false,
-                carriage: false,
+                carriage: places.as_mut().is_some_and(|m| m.carriage_town(true, f64::from(row.map_id))),
                 hub: false,
                 seat: false,
             });
