@@ -337,6 +337,22 @@ fn local_play() {
         r.frame();
     }
     let shot = r.shot("tavern_open");
+    // the Room press: the realm act rentRoom through the home for the room the player stands in (DFO_CHAR_HOME=1);
+    // with no home the realm's line is said instead
+    let said_before = r.online().driver.said.len();
+    let seat = r.online().driver.room.clone();
+    r.c.input.push(crate::panels::ask_named("tavern", "room", Vec::new()));
+    let home = r.online().driver.home_on;
+    let rented = met
+        && r.until(10, |r| {
+            let d = &r.online().driver;
+            match home {
+                true => d.acts_sent.contains(&"rentRoom") && d.acts_asked.is_empty(),
+                false => d.said.len() > said_before,
+            }
+        });
+    let rent_said: Vec<String> = r.online().driver.said.iter().skip(said_before).cloned().collect();
+    all &= r.step("tavern_room", rented, json!({"room": seat, "home": home, "said": rent_said}));
     r.c.input.push(crate::panels::ask_named("tavern", "exit", Vec::new()));
     let gone = met && r.until(5, |r| door(r).is_none());
     all &= r.step(

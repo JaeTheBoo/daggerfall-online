@@ -779,9 +779,16 @@ impl CharSheetState for Shows<'_> {
         rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: false })
             .collect()
     }
-    // shortcut: no hand-to-hand damage line, master skills or rollout; the seam carries none yet.
-    fn hand_to_hand(&self, _page: usize) -> Option<String> {
-        None
+    // shortcut: no master skills or rollout on the sheet; the seam carries none yet.
+    /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
+    /// CalculateHandToHandMin/MaxDamage of the live value).
+    fn hand_to_hand(&self, page: usize) -> Option<String> {
+        use dfo_combat::damage::stock::{hand_to_hand_max_damage, hand_to_hand_min_damage};
+        let name = dfo_sheet::skills::SKILL_NAMES_EN
+            [dfo_sheet::skills::SKILL_KEYS.iter().position(|k| *k == "HandToHand").unwrap_or(0)];
+        let s = self.ctx.player.skills.iter().find(|s| s.page as usize == page && s.name == name)?;
+        let v = f64::from(s.value);
+        Some(format!("{name} dmg: {}-{}", hand_to_hand_min_damage(v), hand_to_hand_max_damage(v)))
     }
     fn skill_footer(&self, _page: usize) -> Vec<(char, String)> {
         Vec::new()

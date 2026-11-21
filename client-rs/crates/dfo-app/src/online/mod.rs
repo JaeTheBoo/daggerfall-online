@@ -553,6 +553,7 @@ impl WorldSource for OnlineWorld {
 
     fn drain_events(&mut self) -> Vec<Event> {
         let mut said: Vec<Event> = self.driver.said.drain(..).map(Event::Notice).collect();
+        said.extend(self.driver.books_opened.drain(..).map(Event::Book));
         said.extend(self.world.drain_events());
         said
     }

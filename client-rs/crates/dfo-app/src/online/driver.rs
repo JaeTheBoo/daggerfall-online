@@ -170,6 +170,8 @@ pub struct Driver {
     pub stats: Stats,
     /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
     pub said: Vec<String>,
+    /// The book files a Use on a book item opens (Event::Book), drained with the world's events.
+    pub(crate) books_opened: Vec<String>,
     /// The level-up rollout's points as placed, in STAT_KEYS_ORDER, until Ascend (the screens' spread).
     spread: [i32; 8],
     /// The page's switch (realmHomeHost.js charHomeOn, `DFO_CHAR_HOME=1`): the pick boots through the character's
@@ -181,7 +183,9 @@ pub struct Driver {
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
-    acts_asked: Vec<(i64, &'static str)>,
+    pub(crate) acts_asked: Vec<(i64, &'static str)>,
+    /// The screen acts sent to the home, in order (what a run reads back).
+    pub(crate) acts_sent: Vec<&'static str>,
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -359,12 +363,14 @@ impl Driver {
             front,
             served: Vec::new(),
             said: Vec::new(),
+            books_opened: Vec::new(),
             spread: [0; 8],
             home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
             home: None,
             home_tok: None,
             level_asked: None,
             acts_asked: Vec::new(),
+            acts_sent: Vec::new(),
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -838,7 +844,9 @@ impl Driver {
                     self.level_ask(world, *a);
                     continue;
                 }
+                Intent::UseItem { item } if self.book_use(*item) => continue,
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
+                Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -962,8 +970,15 @@ impl Driver {
                         json!({ "m": m as i64, "b": b as i64, "d": d as i64, "q": n(3).unwrap_or(0.0) as i64, "k": k }),
                     )
                 }
-                // shortcut: the tavern's opener (the doors branch) hands no building yet; nothing is asked
-                _ => return false,
+                // the window's bare Room press: the room the player stands in (tavernWindow.js h.mapId,
+                // h.buildingKey read from the relay room `interior:m<map>.<key>`, service_acts.rs tavernSeat).
+                // shortcut: one night at quality 0, no price offer or nights box before the ask; the realm's rule
+                // prices and judges it.
+                _ => {
+                    let seat = self.room.as_deref().and_then(dfo_rulesd::systems::service_acts::tavern_seat);
+                    let Some((m, b)) = seat else { return false };
+                    ("rentRoom", json!({ "m": m as i64, "b": b as i64, "d": 1, "q": 0, "k": 0 }))
+                }
             },
             // spellbookWindow.js confirmTrade: the shop's index, the hall's quality and its band
             ("spellbook", "buy") => {
@@ -999,6 +1014,7 @@ impl Driver {
         match h.act(k, a, wall_ms()) {
             Some((n, frame)) => {
                 self.acts_asked.push((n, k));
+                self.acts_sent.push(k);
                 self.relay_socks.send(HOME_SOCK, frame);
             }
             None => self.said.push("Wait for the realm to answer your last change.".into()),
@@ -1116,17 +1132,59 @@ impl Driver {
         self.said.push(r.text);
         let Some(save) = self.entity.as_mut().filter(|_| r.ok) else { return };
         self.spread = [0; 8];
-        save["level"] = json!(me.level.num());
-        save["maxHealth"] = json!(me.max_health.num());
-        save["health"] = json!(me.health.num());
-        save["currentLevelUpSkillSum"] = json!(me.current_level_up_skill_sum.num());
-        save["readyToLevelUp"] = json!(me.ready_to_level_up.truthy());
-        save["pendingLevel"] = Value::Null;
-        save["pendingBonusPool"] = Value::Null;
-        let stats_held = save["stats"].is_object();
-        for s in Stat::ALL.into_iter().filter(|_| stats_held) {
-            save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
+        write_level(save, &me);
+    }
+
+    /// nativeInventory.js's book arm (bookDoor.js makeOpenBookHook): a Use on a book (BOOK_TEMPLATE 277) opens the
+    /// reader on its file, `BOK%05d.TXT` of the item's `message` when that id is a known book; an unknown one says the
+    /// book cannot be read. Whether `item` was a book.
+    // shortcut: the port's own books (openPortBook) and the -LOC files are not read; the classic BOK file only.
+    fn book_use(&mut self, item: u64) -> bool {
+        let Some(save) = self.entity.as_ref() else { return false };
+        let items = save["items"].as_array().into_iter().flatten();
+        let Some(it) = items.enumerate().find_map(|(i, v)| {
+            let id = v["id"].as_f64().map_or(i as u64, |n| n as u64);
+            (id == item).then_some(v)
+        }) else {
+            return false;
+        };
+        if it["templateIndex"].as_f64() != Some(277.0) {
+            return false;
         }
+        // books.js bookFileNameQuiet: 10000 is a legacy save's alias of book 5
+        let id = it["message"].as_f64().map(|m| if m == 10000.0 { 5.0 } else { m });
+        match id.filter(|m| dfo_rulesc::systems::books_data::book_title(*m).is_some()) {
+            Some(m) => self.books_opened.push(dfo_assets::book::message_to_book_filename(m as i32)),
+            None => self.said.push("This book cannot be read.".into()),
+        }
+        true
+    }
+
+    /// pkg-screens: the virtue window's Commit (virtueLevelUp.js commit: oblivionLeveling.js commitVirtueLevelUp on
+    /// the entity, as the JS page takes it; the realm's checkpoint carries the save, no act of its own). The eight
+    /// deltas spend the purse whole (the window commits only an empty purse).
+    fn virtue_commit(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
+        if ask.screen != "virtue" || ask.verb != "Commit" {
+            return false;
+        }
+        let mut deltas = [0.0; 8];
+        for (k, d) in deltas.iter_mut().enumerate() {
+            match ask.args.get(k).and_then(|a| a.parse::<f64>().ok()) {
+                Some(v) => *d = v,
+                None => return true,
+            }
+        }
+        let Some(mut me) = self.me() else { return true };
+        let rolls = dfo_sheet::level::level_rolls(&me);
+        if !dfo_sheet::level::commit_virtue_level_up(&mut me, &deltas, 0.0, rolls) {
+            return true;
+        }
+        let Some(save) = self.entity.as_mut() else { return true };
+        write_level(save, &me);
+        dfo_sheet::level::roll_over_level_progress(save);
+        self.said.push(format!("You are now level {}.", me.level.num()));
+        self.level_shown(world);
+        true
     }
 
     /// The Player's level, attributes and rollout read again from the save: the window closes once no level is owed.
@@ -1277,6 +1335,21 @@ pub(crate) mod tests_support {
     }
 }
 
+/// The fields a level-up moves, written from the rule's character into the save.
+fn write_level(save: &mut Value, me: &Character) {
+    save["level"] = json!(me.level.num());
+    save["maxHealth"] = json!(me.max_health.num());
+    save["health"] = json!(me.health.num());
+    save["currentLevelUpSkillSum"] = json!(me.current_level_up_skill_sum.num());
+    save["readyToLevelUp"] = json!(me.ready_to_level_up.truthy());
+    save["pendingLevel"] = Value::Null;
+    save["pendingBonusPool"] = Value::Null;
+    let stats_held = save["stats"].is_object();
+    for s in Stat::ALL.into_iter().filter(|_| stats_held) {
+        save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::tests_support::{Hand, Scripted};
@@ -1319,6 +1392,21 @@ mod tests {
             std::thread::sleep(Duration::from_millis(2));
         }
         panic!("never came");
+    }
+
+    #[test]
+    fn a_book_used_opens_its_file_and_an_unknown_one_says_so() {
+        let front = Front::default();
+        let mut d = driver(Vec::new(), Arc::new(MemStorage::new()), &front);
+        d.entity = Some(json!({ "items": [
+            { "id": 7, "templateIndex": 277, "message": 2 },
+            { "id": 8, "templateIndex": 277, "message": 999_999 },
+            { "id": 9, "templateIndex": 100 }
+        ]}));
+        assert!(d.book_use(7));
+        assert_eq!(d.books_opened, vec!["BOK00002.TXT".to_string()]);
+        assert!(d.book_use(8) && d.said.len() == 1, "no known book: the line, no reader");
+        assert!(!d.book_use(9) && !d.book_use(42), "not a book: the use goes on as before");
     }
 
     #[test]
