@@ -2223,7 +2223,8 @@ impl Driver {
 }
 
 /// guildBook.js readShop and buyWare on the wire: the character's shop read; a buy under its request id (the guild's,
-/// the ware's and the count owned when pressed, `_silver`'s key). The guild's other acts are not routed here.
+/// the ware's and the count owned when pressed, `_silver`'s key); the ranks, the powers, a request's answer and the
+/// logo's withdraw and take-down as guildBook.js sends them.
 fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute> {
     use dfo_intent::{GuildAsk, WorldSource};
     use dfo_net::account_routes as ar;
@@ -2238,7 +2239,50 @@ fn guild_route(a: &dfo_intent::GuildAsk, world: &mut NetWorld) -> Option<UiRoute
             let rid = world.books.social.rids.once('m', &format!("ware:{ware}"), &format!("{name}|{ware}|{owned}"))?;
             ar::account_guilds_shop_buy(&c, &json!(ware), &json!(rid))
         }
-        _ => return None,
+        // guildRanksPage.js: the ranks' names said whole (renameRanks), one added as "Rank N" or the last taken off
+        GuildAsk::RenameRank { .. } | GuildAsk::AddRank | GuildAsk::RemoveRank => {
+            let mut names = world.player().and_then(|p| p.guild.as_ref())?.rank_names.clone();
+            match a {
+                GuildAsk::RenameRank { rank, name } => *names.get_mut(*rank)? = name.trim().to_string(),
+                GuildAsk::AddRank => names.push(format!("Rank {}", names.len() + 1)),
+                _ => {
+                    names.pop();
+                }
+            }
+            ar::account_guilds_ranks(&c, &json!(names))
+        }
+        // guildRanksPage.js setPowers: each editable power's ranks past the guildmaster's, one toggled
+        GuildAsk::TogglePower { power, rank } => {
+            let g = world.player().and_then(|p| p.guild.as_ref())?;
+            let n = g.rank_names.len();
+            let mut grid = serde_json::Map::new();
+            for (key, _, held) in &g.powers {
+                let mut on: Vec<usize> = (1..n).filter(|r| held.get(*r).copied().unwrap_or(false)).collect();
+                if key == power && *rank > 0 && *rank < n {
+                    match on.iter().position(|r| r == rank) {
+                        Some(i) => {
+                            on.remove(i);
+                        }
+                        None => {
+                            on.push(*rank);
+                            on.sort_unstable();
+                        }
+                    }
+                }
+                grid.insert(key.clone(), json!(on));
+            }
+            ar::account_guilds_powers(&c, &Value::Object(grid))
+        }
+        // guildRequestNodes.js answerRequest(id, accept)
+        GuildAsk::Answer { index, accept } => {
+            let id = world.player().and_then(|p| p.guild.as_ref())?.request_ids.get(*index)?.clone();
+            ar::account_guilds_request_answer(&c, &json!(id), &json!(accept))
+        }
+        // guildLogoPage.js withdrawLogo, clearLogo
+        GuildAsk::WithdrawLogo => ar::account_guilds_logo_withdraw(&c),
+        GuildAsk::TakeDownLogo => ar::account_guilds_logo_clear(&c),
+        // the file picker the JS opens (guildLogoPick.js) has no native twin here
+        GuildAsk::PickLogo => return None,
     };
     ask.ok().map(UiRoute::Account)
 }

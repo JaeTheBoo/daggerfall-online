@@ -522,6 +522,9 @@ pub struct Guild {
     pub can_add_rank: bool,
     pub can_remove_rank: bool,
     pub requests: Vec<String>,
+    /// Each request's id, as `requests` lists them (the answer names it).
+    #[serde(default)]
+    pub request_ids: Vec<String>,
     pub can_answer: bool,
     pub logo_state: String,
     pub logo_send: bool,

@@ -92,6 +92,13 @@ pub fn guild_of_mine(answer: &Value) -> Option<Guild> {
             .flatten()
             .filter_map(|q| q["name"].as_str().map(str::to_string))
             .collect(),
+        request_ids: v["requests"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|q| q["name"].is_string())
+            .map(|q| q["id"].as_str().unwrap_or_default().to_string())
+            .collect(),
         can_answer: may(rank, "invite", powers_v),
         logo_state: logo.state,
         logo_send: logo.can_send,
@@ -170,6 +177,7 @@ mod tests {
         assert_eq!(g.rank_counts, vec![1, 0, 2, 0]);
         assert_eq!(g.rank_names[0], "Lord");
         assert_eq!(g.requests, vec!["Wanderer".to_string()]);
+        assert_eq!(g.request_ids, vec!["q1".to_string()]);
         assert!(g.can_add_rank && !g.can_remove_rank);
         let invite = g.powers.iter().find(|p| p.0 == "invite").unwrap();
         assert_eq!(invite.2, vec![true, true, false, false]);
