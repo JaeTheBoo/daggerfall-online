@@ -74,8 +74,11 @@ mod tests {
         use crate::intent::NetWorld;
         use crate::ui::UiRoute;
         let mut w = NetWorld::new();
-        for (verb, args, path) in [("strike", vec!["7"], "/v1/towns/strike"), ("audit", vec!["3", "0"], "/v1/towns/audit")] {
-            let ask = UiAsk { screen: "town".into(), verb: verb.into(), args: args.iter().map(|s| s.to_string()).collect() };
+        for (verb, args, path) in
+            [("strike", vec!["7"], "/v1/towns/strike"), ("audit", vec!["3", "0"], "/v1/towns/audit")]
+        {
+            let ask =
+                UiAsk { screen: "town".into(), verb: verb.into(), args: args.iter().map(|s| s.to_string()).collect() };
             let UiRoute::Account(a) = w.route_ui(&ask, &[]) else { panic!("{verb} not routed") };
             assert_eq!(a.path, path);
             assert!(w.heard_account(&a, &json!({ "ok": true, "data": { "v": verb } })));

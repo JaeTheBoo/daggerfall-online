@@ -106,7 +106,13 @@ pub fn adopt(current: &Reps, base: &Reps, sent: &Reps, roll: &Reps) -> (Reps, Re
 }
 
 /// npcChapterLaw.js rollMovesOf.
-pub fn moves_of(last: Option<&Reps>, last_owed: &Reps, next: &Reps, next_owed: &Reps, paid: Option<&Reps>) -> Vec<StandingMove> {
+pub fn moves_of(
+    last: Option<&Reps>,
+    last_owed: &Reps,
+    next: &Reps,
+    next_owed: &Reps,
+    paid: Option<&Reps>,
+) -> Vec<StandingMove> {
     let mut out = Vec::new();
     for f in ROLL_FACTIONS {
         let Some(n) = next.get(&f) else { continue };
@@ -142,7 +148,10 @@ pub fn moves_of(last: Option<&Reps>, last_owed: &Reps, next: &Reps, next_owed: &
 /// npcChapterLaw.js rollMembersKey.
 pub fn members_key(list: Option<&[Member]>) -> Option<String> {
     list.map(|l| {
-        l.iter().map(|m| format!("{}:{}{}", m.f, m.rank, if m.dormant { "d" } else { "" })).collect::<Vec<_>>().join(",")
+        l.iter()
+            .map(|m| format!("{}:{}{}", m.f, m.rank, if m.dormant { "d" } else { "" }))
+            .collect::<Vec<_>>()
+            .join(",")
     })
 }
 fn members_json(list: Option<&[Member]>) -> Value {
@@ -150,7 +159,13 @@ fn members_json(list: Option<&[Member]>) -> Value {
         None => Value::Null,
         Some(l) => l
             .iter()
-            .map(|m| if m.dormant { json!({ "f": m.f, "rank": m.rank, "d": 1 }) } else { json!({ "f": m.f, "rank": m.rank }) })
+            .map(|m| {
+                if m.dormant {
+                    json!({ "f": m.f, "rank": m.rank, "d": 1 })
+                } else {
+                    json!({ "f": m.f, "rank": m.rank })
+                }
+            })
             .collect(),
     }
 }
@@ -283,10 +298,7 @@ impl RollTracker {
         let deltas = deltas_of(cur, self.base.as_ref()?);
         let key = members_key(members);
         let asked = self.ask_gen > self.done_gen;
-        if !asked
-            && deltas.is_empty()
-            && (key.is_none() || key == self.held_key)
-            && now - self.heard_at < ROLL_SEATS_MS
+        if !asked && deltas.is_empty() && (key.is_none() || key == self.held_key) && now - self.heard_at < ROLL_SEATS_MS
         {
             return None;
         }
@@ -366,7 +378,8 @@ impl RollTracker {
                     let p = paid.as_ref().map_or(0, |p| p.get(&f).copied().unwrap_or(0).max(0));
                     owed(f) - (owed_before.get(&f).copied().unwrap_or(0) - p).max(0)
                 };
-                let paced: Vec<i64> = if paid.is_some() { cut.iter().copied().filter(|f| grew(*f) > 0).collect() } else { cut.clone() };
+                let paced: Vec<i64> =
+                    if paid.is_some() { cut.iter().copied().filter(|f| grew(*f) > 0).collect() } else { cut.clone() };
                 if !paced.is_empty() {
                     // rollNoticeHost.js onCeiling reads standingOwedOf(f) beside each line
                     ev.push(RollEvent::Ceiling(paced.iter().map(|f| (*f, owed(*f))).collect()));
@@ -375,7 +388,9 @@ impl RollTracker {
                     let lost: Vec<i64> = cut
                         .iter()
                         .copied()
-                        .filter(|f| claim.deltas[f] - credited.get(f).copied().unwrap_or(claim.deltas[f]) > grew(*f).max(0))
+                        .filter(|f| {
+                            claim.deltas[f] - credited.get(f).copied().unwrap_or(claim.deltas[f]) > grew(*f).max(0)
+                        })
                         .collect();
                     if !lost.is_empty() {
                         ev.push(RollEvent::Full(lost));
@@ -405,7 +420,14 @@ impl RollTracker {
         self.last_owed = owed;
         self.held_key = roll.get("members").and_then(Value::as_array).map(|l| {
             l.iter()
-                .map(|m| format!("{}:{}{}", whole(m.get("f")), whole(m.get("rank")), if whole(m.get("d")) == 1 { "d" } else { "" }))
+                .map(|m| {
+                    format!(
+                        "{}:{}{}",
+                        whole(m.get("f")),
+                        whole(m.get("rank")),
+                        if whole(m.get("d")) == 1 { "d" } else { "" }
+                    )
+                })
                 .collect::<Vec<_>>()
                 .join(",")
         });
@@ -443,7 +465,8 @@ mod tests {
         let a = t.tick(0.0, Some("c"), Some("L"), Some(&reps(&[(40, 10)])), None).unwrap();
         assert_eq!(a.path, "/v1/chapters/roll");
         assert!(t.tick(1.0, Some("c"), Some("L"), Some(&reps(&[(40, 10)])), None).is_none(), "busy");
-        let (w, ev) = t.heard(&json!({ "ok": true, "data": { "roll": { "factions": { "40": 12 } } } }), Some("L"), None, 1.0);
+        let (w, ev) =
+            t.heard(&json!({ "ok": true, "data": { "roll": { "factions": { "40": 12 } } } }), Some("L"), None, 1.0);
         assert_eq!(w.unwrap()[&40], 12);
         assert!(matches!(&ev[..], [RollEvent::Standing { first: true, .. }]));
         // nothing moved, seats fresh: nothing due
