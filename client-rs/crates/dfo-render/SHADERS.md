@@ -61,7 +61,7 @@ Left out of the ported programs, for later work:
 | src/render/airPass.js | QUAD_VS + volFs(glsl, maxLights, linear) | volumetric point-light glow in the air | no |
 | src/render/airPass.js | QUAD_VS + volToneFs(glsl) | tonemap of the linear volumetric glow | no |
 | src/render/ambientLifePass.js | VS + FS (AMBIENT_LIFE_PROGRAMS) | birds, bats, butterflies, runners, instanced | no |
-| src/render/armoryPass.js | ARMORY_VS + ARMORY_FS via armoryPrograms(piece) (ARMORY_PROGRAMS) | aura armory pieces worn on the body, one program per piece | no |
+| src/render/armoryPass.js | ARMORY_VS + ARMORY_FS via armoryPrograms(piece) (ARMORY_PROGRAMS) | aura armory pieces worn on the body, one program per piece | **yes**: `armory.wgsl`, one pipeline per piece (the Insignia Armlet without a guild crest, in its default colours) |
 | src/render/auraPreview.js | VS + FS | shop aura preview stage: floor and stand-in figure | no |
 | src/render/auraRing.js | AURA_VS + AURA_FS via auraPrograms(kind) (AURA_PROGRAMS) | ground auras, cloaks, wings; one program per aura look | **yes**: `aura_ring.wgsl` (Dagon's Fire's ground and flame only; the other looks, the cloaks and wings not) |
 | src/render/auroraPass.js | VS + AURORA_FS | aurora curtains over the enhanced sky | no |

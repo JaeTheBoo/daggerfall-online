@@ -619,8 +619,9 @@ impl Client {
         }
         magic.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(magic.cues.iter().cloned());
-        // hosts3-scenes: the aura ring's wearers (only Dagon's Fire is ported; the kits' armory pass is not).
+        // hosts3-scenes: the aura ring's wearers and the armory's kits
         self.scenes3.passes.auras = self.magic.aura.drawn.iter().map(crate::hosts::scenes3::draw::aura_draw).collect();
+        self.scenes3.passes.armory = self.magic.aura.armory.clone();
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
             let f = &mut self.panels.feed;
@@ -818,7 +819,13 @@ impl Client {
         fx.kill = self.combat.fight.kill_fx.build();
         fx.spell = self.magic.flights.fx.build();
         self.renderer.set_fx(gpu, &fx);
-        self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
+        self.scenes3.passes.set(
+            gpu,
+            self.renderer.frame_layout(),
+            &self.combat.sea.flags,
+            self.clock_ms / 1000.0,
+            &self.cam,
+        );
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
         let carried = self.renderer.carried();

@@ -1,6 +1,7 @@
 //! What the hosts' frame leaves for dfo-render's passes, drawn as src/scenes/world.js draws them: the kill effects
 //! (render/killFx.js, the fight host's), the ships' flags (render/shipFlagPass.js, the sea host's), the auras' rings
-//! (render/auraRing.js, fed by the aura host through [`Passes::auras`]) and the far ring's landmarks
+//! (render/auraRing.js, fed by the aura host through [`Passes::auras`]), the armory's pieces (render/armoryPass.js,
+//! through [`Passes::armory`]) and the far ring's landmarks
 //! (render/farRing.js, fed by the skyline through [`Passes::landmarks`]), and the staff's flat map sheet
 //! (ui/staffFlatMap.js, the staff host's view). Display only: each list is the host's answer.
 
@@ -9,7 +10,9 @@ use std::collections::HashMap;
 use dfo_hosts::auras::aura_look;
 use dfo_hosts::sea::flags::FlagDraw;
 use dfo_hosts::wind_drive::wind_drive;
+use dfo_render::armory_pass::{ArmoryPass, ArmoryWearer};
 use dfo_render::aura_ring::{AuraDraw, AuraRingPass};
+use dfo_render::camera::Camera;
 use dfo_render::far_landmarks::LandmarkMesh;
 use dfo_render::far_ring::{FarLandmark, FarRingPass};
 use dfo_render::flag_cloth::{FlagClothPass, FlagPicture, FLAG_TEX_W};
@@ -33,6 +36,7 @@ pub struct LandmarkFeed {
 struct Built {
     flag: FlagClothPass,
     aura: AuraRingPass,
+    armory: ArmoryPass,
     far: FarRingPass,
 }
 
@@ -42,6 +46,8 @@ pub struct Passes {
     built: Option<Built>,
     /// The aura host's wearers this frame, nearest first (dfo-hosts `auras::aura_wearers`).
     pub auras: Vec<AuraDraw>,
+    /// The aura host's kits this frame, nearest first (dfo-hosts `auras::armory_wearers`).
+    pub armory: Vec<ArmoryWearer>,
     /// The skyline's landmarks this frame (dfo-hosts `skyline::Skyline::sweep`).
     pub landmarks: Vec<LandmarkFeed>,
     /// The sky's wind (wind.js createWindModel): enhanced skies only, None under the classic sky's calm.
@@ -50,7 +56,7 @@ pub struct Passes {
 
 impl Passes {
     pub fn new(format: wgpu::TextureFormat) -> Passes {
-        Passes { format, built: None, auras: Vec::new(), landmarks: Vec::new(), wind: None }
+        Passes { format, built: None, auras: Vec::new(), armory: Vec::new(), landmarks: Vec::new(), wind: None }
     }
 
     /// shared.js's `windModel.tick` for the frame: the enhanced sky keeps a model, the classic sky drops it.
@@ -64,12 +70,13 @@ impl Passes {
         self.wind.get_or_insert_with(WindModel::default).tick(minute, weather, None, 0.0);
     }
 
-    /// The frame's lists handed to the passes: the sea host's flags at `seconds` (the host's clock).
-    pub fn set(&mut self, gpu: &Gpu, layout: &wgpu::BindGroupLayout, flags: &[FlagDraw], seconds: f64) {
+    /// The frame's lists handed to the passes: the sea host's flags at `seconds` (the host's clock), under `cam`.
+    pub fn set(&mut self, gpu: &Gpu, layout: &wgpu::BindGroupLayout, flags: &[FlagDraw], seconds: f64, cam: &Camera) {
         let format = self.format;
         let b = self.built.get_or_insert_with(|| Built {
             flag: FlagClothPass::new(&gpu.device, format, layout),
             aura: AuraRingPass::new(&gpu.device, format, layout),
+            armory: ArmoryPass::new(&gpu.device, format, layout),
             far: FarRingPass::new(&gpu.device, format, layout),
         });
         let raws: HashMap<&str, RawFlag> = flags.iter().map(|f| (f.key.as_str(), RawFlag::from(&f.flag))).collect();
@@ -95,6 +102,9 @@ impl Passes {
         let wind = (wd.strength01 * wd.gust).min(1.0) as f32;
         b.flag.set(&gpu.device, &gpu.queue, &list, seconds, wind, &mut paint);
         b.aura.set(&gpu.device, &self.auras, seconds);
+        let (view, eye) = (cam.view(), cam.eye.map(f64::from));
+        let vp = dfo_render::camera::multiply(&cam.proj(), &view);
+        b.armory.set(&gpu.device, &self.armory, eye, &vp, &view, seconds);
         let lms: Vec<FarLandmark> = (self.landmarks.iter())
             .map(|l| FarLandmark { mesh: &l.mesh, origin: l.origin, distance: l.distance })
             .collect();
@@ -115,7 +125,10 @@ impl WorldPasses for Chain<'_> {
             // the far ring between the sky and anything nearer
             Stage::Sky => b.far.draw(pass),
             // the auras over the world, with the hosts' added shows
-            Stage::Flats => b.aura.draw(pass),
+            Stage::Flats => {
+                b.aura.draw(pass);
+                b.armory.draw(pass);
+            }
             _ => {}
         }
     }
