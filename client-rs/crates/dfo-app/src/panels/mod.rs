@@ -9,6 +9,7 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod arena_model; // pkg-screens
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
