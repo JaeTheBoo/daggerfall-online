@@ -1,0 +1,16 @@
+[package]
+name = "dfo-rulesv"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rule gaps parity audit (d) left after the rules8..16 crates: the market's List form over the pack (tradePack.js), and the rest each module names."
+
+[dependencies]
+# the pieces, their law, names and weights
+dfo-items = { path = "../dfo-items" }
+# the pack's refusals and whole-lot clamp (trade_modes), the market's refusal and its words (market, market_book)
+dfo-economy = { path = "../dfo-economy" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
