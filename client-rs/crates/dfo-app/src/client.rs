@@ -114,7 +114,7 @@ pub struct Client {
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
-    pub gs: crate::hosts::gs::GsRows,
+    pub gs: crate::hosts::gs::GsDisplay,
     /// The client-run quest machine (hosts/quest).
     pub quest: crate::hosts::quest::QuestHost,
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
@@ -147,7 +147,7 @@ impl Client {
             hud,
             sprites: Sprites::new(arena2.clone()),
             audio: Audio::open(arena2.as_deref()),
-            arena2,
+            arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
             panels: Panels::default(),
@@ -191,7 +191,7 @@ impl Client {
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
-            stream: world::stream::Hosts::default(),
+            stream: world::stream::Hosts::new(arena2),
         }
     }
 
@@ -456,6 +456,10 @@ impl Client {
         if let Some(h) = &mut self.hud {
             host_out.says.iter().for_each(|t| h.text.say(t));
         }
+        // the online driver's game server word (NetWorld::heard_gs), oldest first, routed by the combat list's hosts
+        if let Some(rows) = self.source.gs_rows().and_then(|b| b.downcast::<dfo_net::gs_feed::GsRows>().ok()) {
+            self.combat.feed.gs.events.extend(rows.events);
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -489,6 +493,13 @@ impl Client {
             self.quest.acts.says.drain(..).for_each(|t| h.text.say(&t));
         }
         let name = player.map(|p| p.name.as_str());
+        for t in self.stream.towns() {
+            use crate::hosts::living::PixelBuilds;
+            match t {
+                world::stream::living::TownEvent::Built(b) => self.living.town_built(*b),
+                world::stream::living::TownEvent::Dropped(k) => self.living.pixel_dropped(k),
+            }
+        }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));

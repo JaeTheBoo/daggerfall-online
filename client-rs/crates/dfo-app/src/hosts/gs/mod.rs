@@ -1,6 +1,7 @@
 //! The game server's rows on the page's display side (src/scenes/gs*Host.js). The session and its six feature hosts
 //! are dfo-net's (`gs::GsSession`, `gs_hosts::GsHosts`), routed each frame by the combat list's
-//! `hosts::combat::gs::GsHostsHere`; what they told the game ([`HostEvent`]) is read here, after that step:
+//! `hosts::combat::gs::GsHostsHere` (with the online source's rows, `WorldSource::gs_rows`, joined to its feed); what
+//! they told the game ([`HostEvent`]) is read here, after that step:
 //!
 //! - the held foes' word goes to the dungeon's pool door (`hosts::dungeon::led`), the foes stream's body digests to
 //!   the body reader (`hosts::dungeon::body_loot`);
@@ -62,7 +63,7 @@ pub fn calm_line(m: u32, s: u32) -> String {
 
 /// The game server's display hosts of one page.
 #[derive(Default)]
-pub struct GsRows {
+pub struct GsDisplay {
     pub blows: blow::Blows,
     pub mauls: maul::Mauls,
     pub bodies: body::Bodies,
@@ -70,7 +71,7 @@ pub struct GsRows {
     pub last: GsOut,
 }
 
-impl GsRows {
+impl GsDisplay {
     /// One frame at `now` (the page clock, ms): `told` what the hosts told the game this frame, oldest first; `lane`
     /// the loot host's lane while the server judges this dungeon's loot.
     pub fn step(
@@ -156,7 +157,7 @@ mod tests {
 
     #[test]
     fn the_hold_word_reaches_the_dungeon_pool_and_its_told_blow_goes_up() {
-        let mut g = GsRows::default();
+        let mut g = GsDisplay::default();
         let mut d = DungeonHosts::default();
         d.led.step(None, true);
         let n = dungeon_led_number(4);
@@ -172,7 +173,7 @@ mod tests {
 
     #[test]
     fn the_hosts_lines_and_the_death_are_handed_on() {
-        let mut g = GsRows::default();
+        let mut g = GsDisplay::default();
         let mut d = DungeonHosts::default();
         let told = [
             HostEvent::Foes(FoesEvent::Calm { m: 0, s: 1 }),
@@ -193,11 +194,11 @@ mod tests {
         let mut h = crate::hosts::combat::gs::GsHostsHere::new(None, false);
         let feed = crate::hosts::combat::gs::GsFeed {
             mode: Some(dfo_net::gs_hosts::Mode::Dungeon),
-            events: GsRows::sample(),
+            events: GsDisplay::sample(),
             ..Default::default()
         };
         h.step(0.0, 0.016, &feed, &mut Default::default());
-        let mut g = GsRows::default();
+        let mut g = GsDisplay::default();
         let out = g.step(0.0, &h.told.events, h.hosts.loot.lane(), &mut DungeonHosts::default());
         assert!(out.lines.iter().any(|l| l.contains("pacified")), "{:?}", out.lines);
     }

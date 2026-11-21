@@ -272,7 +272,7 @@ fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
     if args.scene.as_deref() == Some("gs") {
         client.combat.feed.gs = hosts::combat::gs::GsFeed {
             mode: Some(dfo_net::gs_hosts::Mode::Dungeon),
-            events: hosts::gs::GsRows::sample(),
+            events: hosts::gs::GsDisplay::sample(),
             ..Default::default()
         };
     }

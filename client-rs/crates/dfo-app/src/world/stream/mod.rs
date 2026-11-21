@@ -7,8 +7,11 @@
 //! there and stands it afresh, as the JS's destroyPixel and buildPixel do for a rebuild.
 
 pub mod budget;
+pub mod landmarks;
+pub mod living;
 pub mod midring;
 pub mod ocean_holes;
+pub mod poi;
 
 use std::time::Instant;
 
@@ -19,7 +22,10 @@ use dfo_render::SceneData;
 use crate::exterior::Ground;
 use crate::world::TextureData;
 use budget::FrameFit;
+use landmarks::Landmarks;
+use living::{LivingFeed, TownEvent};
 use ocean_holes::OceanHoles;
+use poi::PoiStand;
 
 /// One change to the pixels the ground holds, keyed by its world pixel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,11 +67,31 @@ pub trait PixelHost {
 #[derive(Default)]
 pub struct Hosts {
     pub ocean_holes: OceanHoles,
+    pub poi: PoiStand,
+    /// The living world's towns, handed on through [`Hosts::towns`].
+    pub living: LivingFeed,
+    /// The lands' landmarks and the graht-oaks.
+    pub landmarks: Landmarks,
     frame_start: Option<Instant>,
     frame_ms: f64,
+    /// The ground's last scene with the mid ring, before the hosts' meshes: a host that changes alone (a POI's bytes
+    /// landed) dresses it again.
+    // shortcut: a clone of the ground's scene is kept; hand the renderer the hosts' meshes on their own when it can
+    // load meshes apart from the scene.
+    base: Option<SceneData>,
 }
 
 impl Hosts {
+    /// The stream's hosts; `arena2` serves the living world's town reads.
+    pub fn new(arena2: Option<std::path::PathBuf>) -> Hosts {
+        Hosts { living: LivingFeed::new(arena2), ..Hosts::default() }
+    }
+
+    /// The towns stood and dropped on the stream's pixels since the last call (for crate::hosts::living).
+    pub fn towns(&mut self) -> Vec<TownEvent> {
+        self.living.take()
+    }
+
     /// A frame starts (`dt` seconds since the last): the slice is sized against it.
     pub fn frame(&mut self, dt: f64) {
         self.frame_start = Some(Instant::now());
@@ -75,6 +101,10 @@ impl Hosts {
     /// A new place: nothing of the last one's stands.
     pub fn new_place(&mut self) {
         self.ocean_holes = OceanHoles::default();
+        self.poi.new_place();
+        self.living.new_place();
+        self.landmarks.new_place();
+        self.base = None;
     }
 
     /// The ground's step about `eye` (`settle`: everything owed, waited for), the pixels it built and let go handed
@@ -84,14 +114,32 @@ impl Hosts {
         g.start_mid_ring();
         let busy_ms = self.frame_start.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1000.0);
         let fit = FrameFit { interval_ms: self.frame_ms, busy_ms, ..Default::default() };
-        let Some((mut scene, mut textures)) = (if settle { g.settle() } else { g.follow(eye, fit)? }) else {
-            return Ok(None);
-        };
+        let fresh = if settle { g.settle() } else { g.follow(eye, fit)? };
         let events = g.take_events();
-        dispatch(&events, |p| g.built(p), &mut [&mut self.ocean_holes]);
-        scene.meshes.extend(g.mid_ring());
+        dispatch(
+            &events,
+            |p| g.built(p),
+            &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living, &mut self.landmarks],
+        );
+        let mut textures = Vec::new();
+        let ground_moved = fresh.is_some();
+        if let Some((mut scene, t)) = fresh {
+            scene.meshes.extend(g.mid_ring());
+            self.base = Some(scene);
+            textures = t;
+        }
+        let wall_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
+        let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed();
+        let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
+        let mut scene = base.clone();
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
+        scene.meshes.extend(self.poi.meshes().cloned());
+        scene.meshes.extend(self.landmarks.meshes().cloned());
         textures.extend(self.ocean_holes.textures());
+        textures.extend(self.poi.textures());
+        textures.extend(self.landmarks.textures());
         Ok(Some((scene, textures)))
     }
 }
