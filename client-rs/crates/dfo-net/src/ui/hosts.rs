@@ -17,6 +17,12 @@ pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
             None => UiRoute::Refused,
         },
         ("portalStone", _) => UiRoute::Refused,
+        // src/scenes/wagon/wagonWardenHost.js: the watch's throw, heard on the relay, moves my own save's wagon
+        // (src/systems/horse/horseCart.js adoptYeet); the save and the cell frame carry the landing, no ask of its own
+        ("wagonWarden", "adoptYeet") if a.len() == 4 && (0..4).all(|i| a.f64("", i).is_some()) => {
+            UiRoute::Local("horseCart.js adoptYeet: my save's wagon moved to the throw's landing")
+        }
+        ("wagonWarden", _) => UiRoute::Refused,
         _ => return None,
     };
     Some(r)
@@ -45,5 +51,13 @@ mod tests {
         assert_eq!(r("portalStone", "open", &[]), Some(UiRoute::Refused));
         assert_eq!(r("portalStone", "spend", &[]), Some(UiRoute::Refused));
         assert_eq!(r("heldmap", "Close", &[]), None);
+    }
+
+    #[test]
+    fn a_thrown_wagon_moves_my_own_save() {
+        assert!(matches!(r("wagonWarden", "adoptYeet", &["1", "2.5", "3", "-4"]), Some(UiRoute::Local(_))));
+        assert_eq!(r("wagonWarden", "adoptYeet", &["1", "2", "3"]), Some(UiRoute::Refused));
+        assert_eq!(r("wagonWarden", "adoptYeet", &["1", "2", "3", "NaN"]), Some(UiRoute::Refused));
+        assert_eq!(r("wagonWarden", "throw", &[]), Some(UiRoute::Refused));
     }
 }
