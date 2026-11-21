@@ -10,7 +10,6 @@
 //! an [`EditorView`] while an effect is edited) and gets every press back as a [`MakerRequest`]. The window keeps
 //! only what is on screen: the open picker, editor, box or name field, and the tip.
 
-use dfo_intent::UiAsk;
 use dfo_ui::hud::Art;
 use dfo_ui::msgbox::{draw_message_box, layout_message_box, BoxRow, MbButton, MsgBoxArt, DEFAULT_HIGHLIGHT_COLOR};
 use dfo_ui::native::{draw_img, draw_img_crop, draw_rect, native_metrics, Metrics, NATIVE_H, NATIVE_W};
@@ -185,7 +184,7 @@ impl EditorView {
     }
 }
 
-/// A press, for the maker's law (or the realm's act, `Buy`).
+/// A press, for the maker's law; `Buy` leaves as the realm's `spellMake` act (dfo-app's maker).
 #[derive(Debug, Clone, PartialEq)]
 pub enum MakerRequest {
     /// Add effect (the law answers with the group picker, or box 1707 when all three are set).
@@ -211,17 +210,6 @@ pub enum MakerRequest {
     CloseEditor,
     /// A click-anywhere box dismissed (its id).
     Dismissed(u32),
-}
-
-impl MakerRequest {
-    /// The press as the server reads it (only the purchase is the realm's; the rest are the window's own law).
-    pub fn ask(&self, v: &MakerView) -> Option<UiAsk> {
-        matches!(self, MakerRequest::Buy).then(|| UiAsk {
-            screen: "spellmaker".into(),
-            verb: "buy".into(),
-            args: vec![v.range_type.to_string(), v.element.to_string(), v.icon.to_string(), v.name.trim().into()],
-        })
-    }
 }
 
 /// The art.
@@ -597,7 +585,6 @@ mod tests {
         assert_eq!(w.key(&v, "KeyF", crate::shortcuts::m::CTRL, None), Some(MakerRequest::Element(0)));
         assert_eq!(w.key(&v, "KeyB", 0, None), Some(MakerRequest::Buy));
         assert_eq!(w.key(&v, "Escape", 0, None), Some(MakerRequest::Exit));
-        assert_eq!(MakerRequest::Buy.ask(&v).unwrap().verb, "buy");
     }
 
     #[test]
