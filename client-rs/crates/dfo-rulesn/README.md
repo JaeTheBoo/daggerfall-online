@@ -7,6 +7,7 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 
 | Module | Ports | Conformance part |
 |---|---|---|
+| `capital_keep` | src/systems/naval/harbourKeep.js harbourKeep, CAPITAL_KEEPS, capitalKeep (with src/world/solitudeRelief.js onSolitudeRock, solitudeHeight and the relief they read) | `n_keep` |
 | `fleet` | src/systems/fleet.js: upgradeCost, materialsFor (materialCount, takeMaterials, refitMetalOf, meltable, the take order), fleetShips, fleetShip, knowShip, forgetShip, fleetCrossed, restoreFleetSaveData's records | `a_fleet` |
 | `port_sites` | src/world/portSites.js: townSeaOf, seaBearing, openSeaOf, portTownOnSea, seaField, portSpans, backMiddle, frontMiddle, portSite, portSitesOn, boardPortAt, siteToLocation | `b_ports` |
 | `poi_bakes` | src/poi/poiRuntime.js: bakeAlbedo, bleedClearSteps (run whole), bakeEmission, emits | `d_poi` |
@@ -49,6 +50,7 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   `expired`, `restore_contract`).
 - navalOffice (harbourOffice.js) pageContracts and pageCharts: `dfo_rulesn::office_page::{page_contracts,
   page_charts, contract_line}`.
+- harbourKeep.js the keep's choice: `dfo_rulesn::capital_keep::{harbour_keep, capital_law, HarbourKeep::kept}`.
 - Already ported, the audit's (d) list: pvpFlagHost.js pvpFightLeft (dfo-arena `pvp::flag` `fight_left`),
   navalShips.js batteriesOf (dfo-sysb `naval::ship_knowledge`), firmamentLive.js firmActMult (dfo-powers
   `firmament::live`), gatheredLog.js noteGathered (dfo-trades `hunt::trophies`), ethericSea.js islesNear and
@@ -102,6 +104,11 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   (`office_page`). PORTED ELSEWHERE:
   compassWords and leaguesWords (dfo-sysb `naval::treasure_charts`). The board's offers (boardFor, takeContract,
   contractSites, marqueOffer, admiraltyOffer) are NOT REACHED: not in this item.
+- src/systems/naval/harbourKeep.js: DONE (`capital_keep`: harbourKeep, CAPITAL_KEEPS, CAPITAL_WALLS' values,
+  capitalKeep). PORTED ELSEWHERE: inCapitalWalls, townKeepField and townKeep's ask (dfo-sysb `naval::harbour_keep`).
+  townWallOf, the walled town's line, is the host's (dfo-scene `makers::townwall`).
+- src/world/solitudeRelief.js: DONE for onSolitudeRock and solitudeHeight (`capital_keep`). PORTED ELSEWHERE: the
+  relief inside dfo-scene `makers::solitude` (crate-private). The rest is NOT REACHED: not in this item.
 - src/scenes/harbourOffice.js: DONE for pageContracts and pageCharts (`office_page`). The office's acts (event,
   take, abandon, the marque and carrack, the exchange, the charts' reading) are NOT REACHED: not in this item.
 - src/scenes/pvpFlagHost.js pvpFightLeft: PORTED ELSEWHERE (dfo-arena `pvp::flag`); its caller is WIRING.

@@ -2,6 +2,7 @@
 //! shipyard and lighthouse stand (`port_sites`), and the raid foes this session stood (`raid_live`). Each module names
 //! its JS file; `README.md` lists what the client decides (CLIENT-DECIDES) and what stays the host's.
 
+pub mod capital_keep;
 pub mod fleet;
 pub mod guard_sight;
 pub mod ketch_palette;

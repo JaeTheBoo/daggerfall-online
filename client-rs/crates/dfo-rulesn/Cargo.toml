@@ -36,6 +36,8 @@ dfo-tail = { path = "../dfo-tail" }
 dfo-trades = { path = "../dfo-trades" }
 # DFPalette (dfPalette.js)
 dfo-assets = { path = "../dfo-assets" }
+# perlinNoise (world/perlin.js) for Solitude's cliffs
+dfo-terrain = { path = "../dfo-terrain" }
 # intl_number for the gold a contract pays
 dfo-sheet = { path = "../dfo-sheet" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
