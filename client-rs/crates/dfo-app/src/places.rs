@@ -533,10 +533,14 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     // src/scenes/spawnStandHost.js _locationToBuild: the order a pixel's place is asked in. A capital, an Arena place or
     // the countryside are asked past the Bay only.
-    // shortcut: offline order only (no Hollow, zone hall or spawned dungeon stands here); upgrade when the world sends
-    // those places' rows.
-    let order = crate::hosts::windows::spawn::SpawnHosts::build_order(false, !in_bay(px, py), false);
-    let past = if order.contains(&crate::hosts::windows::spawn::Source::Capital) {
+    // bands: online the open zone's hall of the day comes before them (the wild book's picks; offline none are picked).
+    // shortcut: no Hollow nor spawned dungeon stands here, and a hall's pixel stands its open ground (the hall's
+    // entrance is not laid); upgrade when the world sends those places' rows.
+    use crate::hosts::windows::spawn::{Source, SpawnHosts};
+    let online = crate::online::wild_book::hall_stands(px, py);
+    let order = SpawnHosts::build_order(false, !in_bay(px, py), online);
+    // the order asks the hall first only where one stands (`online` is that answer), and it takes the pixel
+    let past = if order.contains(&Source::Capital) && !order.contains(&Source::ZoneHall) {
         town_past_the_bay(arena2, &blocks, px, py)?
     } else {
         None

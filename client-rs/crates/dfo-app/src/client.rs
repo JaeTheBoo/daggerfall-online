@@ -626,9 +626,34 @@ impl Client {
         let ground = |x: f64, z: f64| g.height_at(x, z);
         let plates =
             self.travel_view.place_marks(g.arena2(), at, g.origin(), reach, known.as_deref(), ground, feet[1]).to_vec();
+        // bands: the bands and the raiders about the traveller, where a peer's chase says or they wander
+        // (world.js travelViewBands / travelViewRaiders; bandNowMs and raidNowMs the wall clock, as RegionChase's).
+        // shortcut: the mods' switches (warmAshesOn, csaOn) are not read: the raiders always show.
+        let wild = match crate::hosts::tv_wild::land(g.arena2()) {
+            Some(land) => {
+                let wall = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
+                let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+                let bands = !self.screens.store.get("pref:wildernessCamps", "true").eq_ignore_ascii_case("false");
+                let a = crate::hosts::tv_wild::WildAsk {
+                    at,
+                    origin: g.origin(),
+                    band_ms: wall,
+                    raid_ms: wall,
+                    now: self.clock_ms,
+                    online,
+                    bands,
+                    raiders: true,
+                };
+                let rc = &mut self.windows.region_chase;
+                self.travel_view.wild.marks(land, rc, &a, reach, |x, z| g.height_at(x, z), feet[1])
+            }
+            None => Vec::new(),
+        };
         let [w, h] = self.combat.screen;
         let yaw = f64::from(self.input.yaw);
-        let view = self.travel_view.hud_frame(&self.cam, w, h, feet, yaw, where_, hint, &plates);
+        let view = self.travel_view.hud_frame(&self.cam, w, h, feet, yaw, where_, hint, &plates, &wild);
         self.panels.feed.travel_view = Some(view);
     }
 

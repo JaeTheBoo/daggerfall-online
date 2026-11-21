@@ -193,6 +193,15 @@ fn sources(arena2: &Path) -> Option<Arc<WildSources>> {
     cell.get().cloned()
 }
 
+/// The open zone's halls of the day online (their pixels), as the book last picked them; empty offline.
+static DAY_HALLS: Mutex<Vec<(i64, i64)>> = Mutex::new(Vec::new());
+
+/// spawnStandHost.js `_locationToBuild`'s hall source: online, the open zone's hall of the day stands on the pixel
+/// (zoneHallsHost.js standIn), asked before a capital, an Arena place or the countryside past the Bay.
+pub fn hall_stands(px: i32, py: i32) -> bool {
+    DAY_HALLS.lock().is_ok_and(|h| h.contains(&(i64::from(px), i64::from(py))))
+}
+
 /// The book: what moments were already driven.
 #[derive(Default)]
 pub struct WildBook {
@@ -240,6 +249,10 @@ impl WildBook {
             let free = |x: f64, y: f64| !set.contains(&(x as i64, y as i64));
             self.halls =
                 dfo_arena::wild::halls::wild_hall_picks(mask, &free, day, dfo_arena::wild::halls::WILD_HALL_POOL_MAX);
+            // bands: the day's halls told to the build (places.rs asks `hall_stands` in _locationToBuild's order)
+            if let Ok(mut h) = DAY_HALLS.lock() {
+                *h = self.halls.iter().map(|h| (h.x as i64, h.y as i64)).collect();
+            }
             out.push(DriveWord::HallsPick {
                 mask: mask.clone(),
                 taken,
@@ -250,6 +263,12 @@ impl WildBook {
         let Some((fx, fy)) = me else { return out };
         let (x, y) = (fx.floor() as i64, fy.floor() as i64);
         if self.last == Some((x, y)) {
+            return out;
+        }
+        // bands: the land a spawn's gates read (spawnGroundPlace.js spawnAt: the climate, the ruin's plateau); while it
+        // loads the pixel is asked again next frame. No data folder (tests) reads no land and gates nothing.
+        let land = arena2.map(crate::hosts::tv_wild::land);
+        if matches!(land, Some(None)) {
             return out;
         }
         self.last = Some((x, y));
@@ -286,12 +305,49 @@ impl WildBook {
                 fy.floor(),
                 dfo_worldrules::spawned::ANY_SPAWN_CHANCE,
             )
+            && land.flatten().is_none_or(|land| {
+                dfo_rulesl::ground_place::spawn_at(&SpawnReads { src: &src, land }, x as i32, y as i32, false)
+            })
         {
             let main = src.main.clone();
             let locations: Vec<Value> = src.locations.iter().filter(|l| !is_main(l, &main)).cloned().collect();
             out.push(DriveWord::SpawnAt { locations, main, salt, px: x as f64, py: y as f64, place });
         }
         out
+    }
+}
+
+/// spawnGroundHost.js's handles to the spawn law (spawnGroundPlace.js createSpawnGroundPlace) over the book's sources
+/// and the land: the open zone's mask, the climate, the ruin's plateau (spawnedDungeons.js plateauDry, dfo-rulesab)
+/// and, past the Bay, a place standing first (tamrielPlacesHost.js placeOnPixel, the places bake's).
+// shortcut: no road network reaches the client (`terrainGen.roads()` is null), so no path test; the clocks are the
+// spawn ledger's, asked by the caller (spawn_at runs with `clocks` false).
+struct SpawnReads<'a> {
+    src: &'a WildSources,
+    land: &'a crate::hosts::tv_wild::Land,
+}
+
+impl dfo_rulesl::ground_place::SpawnWorld for SpawnReads<'_> {
+    fn ether_sea(&self) -> bool {
+        true
+    }
+    fn in_open_zone(&self, px: i32, py: i32) -> bool {
+        self.src.mask.as_ref().is_some_and(|m| wild_inside(Some(m), f64::from(px), f64::from(py)))
+    }
+    fn climate(&self, px: i32, py: i32) -> i32 {
+        self.land.climate(i64::from(px), i64::from(py))
+    }
+    fn plateau_dry(&self, px: i32, py: i32) -> bool {
+        dfo_rulesab::spawn_ground::plateau_dry(&self.land.ground, i64::from(px), i64::from(py))
+    }
+    fn spawn_gone(&self, _: i32, _: i32) -> bool {
+        false
+    }
+    fn path_free(&self, _: i32, _: i32) -> Option<bool> {
+        None
+    }
+    fn place_at(&self, px: i32, py: i32) -> bool {
+        crate::hosts::tv_wild::bake_place_at(px, py)
     }
 }
 
@@ -391,5 +447,54 @@ mod tests {
         let (cx, cy) = (m.ox + m.cell * m.width as i64 / 2, m.oy + m.cell * m.height as i64 / 2);
         let p = s.place_at(cx, cy);
         assert!(p["regionIndex"].as_i64().unwrap_or(-1) >= 62, "a province's region past the Bay: {p}");
+    }
+
+    /// spawnGroundPlace.js spawnAt's gates over the land: a roll on the open sea or on wet ground stands no spawn, on
+    /// the Bay and past it; the plateau's dry test is dfo-rulesab's.
+    #[test]
+    fn a_spawn_roll_on_wet_ground_stands_none() {
+        use dfo_rulesl::ground_place::SpawnWorld;
+        let Some(a2) = dfo_assets::arena2_path() else { return };
+        let a2 = Path::new(&a2);
+        let started = std::time::Instant::now();
+        let land = loop {
+            if let Some(l) = crate::hosts::tv_wild::land(a2) {
+                break l;
+            }
+            if started.elapsed().as_secs() > 120 {
+                return eprintln!("skipped: no continent");
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        };
+        let s = src(None);
+        let salt = dfo_worldrules::spawned::WORLD_SALT;
+        for (xs, ys) in [(0..1000, 0..500), (1000..3000, -400..0)] {
+            let rolls: Vec<(i32, i32)> = ys
+                .flat_map(|y| xs.clone().map(move |x| (x, y)))
+                .filter(|&(x, y)| {
+                    dfo_worldrules::spawned::spawns_dungeon(
+                        salt,
+                        x.into(),
+                        y.into(),
+                        dfo_worldrules::spawned::ANY_SPAWN_CHANCE,
+                    )
+                })
+                .take(400)
+                .collect();
+            let wet =
+                rolls.iter().find(|&&(x, y)| land.climate(x.into(), y.into()) == dfo_assets::maps::climates::OCEAN);
+            let &(wx, wy) = wet.expect("a roll on the sea");
+            let mut b = WildBook::with_sources(s.clone());
+            let w = b.drive(Some(a2), Some((f64::from(wx), f64::from(wy))), 0.0);
+            assert!(!w.iter().any(|d| matches!(d, DriveWord::SpawnAt { .. })), "sea at ({wx}, {wy})");
+            let dry = rolls.iter().find(|&&(x, y)| {
+                SpawnReads { src: &s, land }.climate(x, y) != dfo_assets::maps::climates::OCEAN
+                    && dfo_rulesab::spawn_ground::plateau_dry(&land.ground, x.into(), y.into())
+                    && !crate::hosts::tv_wild::bake_place_at(x, y)
+            });
+            let &(dx, dy) = dry.expect("a roll on dry ground");
+            let w = b.drive(Some(a2), Some((f64::from(dx), f64::from(dy))), 0.0);
+            assert!(w.iter().any(|d| matches!(d, DriveWord::SpawnAt { .. })), "dry at ({dx}, {dy})");
+        }
     }
 }

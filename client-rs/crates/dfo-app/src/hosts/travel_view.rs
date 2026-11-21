@@ -7,7 +7,7 @@
 //! Departures, named: the view has no heartbeat (the client's loop owns the frame, and a door or a window cuts the
 //! view in the frame); the traveller's body is not held in third person (this client has no third-person hold).
 //!
-//! shortcut: the plates are the near places only - no far places, dungeons, bands, peers, quests or waypoints - and a
+//! shortcut: the plates are the near places, bands and raiders only - no far places, dungeons, peers, quests or waypoints - and a
 //! plate stands over its pixel's middle, not its town's rect (`tvPlaceRect`). A click on the view picks no journey
 //! (this client has no Travel Options journeys). Upgrade as those systems reach the client.
 
@@ -70,6 +70,8 @@ pub struct TravelView {
     places: Option<MapPlaces>,
     /// The plates, by the pixel, origin and reach they were made for.
     plates: Option<(PlatesKey, Vec<Plate>)>,
+    /// The bands and the raiders about the traveller (tv_wild.rs).
+    pub wild: crate::hosts::tv_wild::TvWild,
 }
 
 /// A plate: its key, its name and its scene point.
@@ -274,6 +276,7 @@ impl TravelView {
         where_: String,
         hint: String,
         marks: &[Plate],
+        wild: &[crate::hosts::tv_wild::WildMark],
     ) -> ViewFrame {
         let proj = |p: [f64; 3]| project(cam, p, w, h);
         let f = proj(feet);
@@ -297,6 +300,21 @@ impl TravelView {
                     badge: false,
                 }
             })
+            .chain(wild.iter().map(|(key, label, at, kind)| {
+                let p = proj(*at);
+                // a band is pressable (OW-ATTACK); a sail is not
+                let pick = kind.starts_with("band");
+                Mark {
+                    key: key.clone(),
+                    label: label.clone(),
+                    kind: (*kind).into(),
+                    x: p.x,
+                    y: p.y,
+                    front: p.front,
+                    pick,
+                    badge: false,
+                }
+            }))
             .collect();
         ViewFrame { feet: Some(f), heading: self.last_heading, where_, hint, marks, ..ViewFrame::default() }
     }
