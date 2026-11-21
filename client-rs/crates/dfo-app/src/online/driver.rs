@@ -106,7 +106,6 @@ enum Done {
     Logo(String, Vec<u8>),
     /// The join's save put answered (realmSaves.js realmPut), or its leave.
     Put(Value),
-    #[allow(dead_code)] // the play-as's leave
     Left(Value),
 }
 
@@ -180,6 +179,8 @@ pub struct Driver {
     maker_band: Option<(dfo_society::guilds::GuildDef, i64)>,
     /// The join's save with no home (realmSaves.js createRealmSession): its session and the put out.
     rest: Option<super::rest_save::RestSave>,
+    /// The character a play-as joins once the last one's lease is given up.
+    switching: Option<String>,
     spells_made: u32,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
@@ -394,6 +395,7 @@ impl Driver {
             roll: None,
             maker_band: None,
             rest: None,
+            switching: None,
             spells_made: 0,
             logo_asked: None,
             logo: None,
@@ -498,6 +500,7 @@ impl Driver {
             }
         }
         self.pump_rest();
+        self.switch_step();
         // the profession book's reads, on gatherHost.js tick's schedule (the book keeps the wall clock)
         for a in world.prof.take_asks(wall_ms()) {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
@@ -561,20 +564,31 @@ impl Driver {
         self.pump_rest();
     }
 
-    /// Play as another character (a family's play-as): the save handed over and the lease given up, the home
-    /// left, and `id` joined as a pick does.
-    #[allow(dead_code)] // pkg-panels' play-as calls it
+    /// Play as another character (a family's play-as): the save handed over, then, once its put has drained, the
+    /// lease given up (realmSaves.js leave) and `id` joined as a pick does. Through a home, the home is left at once.
+    #[cfg_attr(not(test), allow(dead_code))] // pkg-panels' play-as calls it
     pub fn switch_character(&mut self, id: String, world: &mut NetWorld, now: f64) {
         self.leave_realm(now);
-        if let Some(mut r) = self.rest.take() {
-            // shortcut: the leave goes at once, beside a put still out; upgrade with a drain-then-leave queue
-            if let Some((path, body)) = r.session.leave(now) {
+        self.leave_home();
+        match self.rest.is_some() {
+            true => self.switching = Some(id),
+            false => self.pick(id, world),
+        }
+    }
+
+    /// The play-as's next step: with nothing out or waiting, the leave goes; its answer joins the next character.
+    fn switch_step(&mut self) {
+        if self.switching.is_none() || self.rest.as_ref().is_some_and(|r| r.status().busy) {
+            return;
+        }
+        let Some(mut r) = self.rest.take() else { return };
+        match r.session.leave(self.clock()) {
+            Some((path, body)) => {
                 let body: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
                 self.call(path, Some(body), Done::Left);
             }
+            None => self.tx.send(Done::Left(json!({ "ok": true }))).unwrap_or(()),
         }
-        self.leave_home();
-        self.pick(id, world);
     }
 
     pub fn account(&self) -> &Account {
@@ -723,6 +737,9 @@ impl Driver {
             Done::Left(v) => {
                 if v["ok"] != json!(true) {
                     eprintln!("dfo-app: the realm's leave was refused: {}", v["error"]);
+                }
+                if let Some(id) = self.switching.take() {
+                    self.pick(id, world);
                 }
             }
             Done::Harvest(h) => {

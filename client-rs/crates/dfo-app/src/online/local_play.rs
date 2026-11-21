@@ -1319,7 +1319,22 @@ fn local_rest_save() {
     assert!(landed && status.lost.is_none(), "the put never landed: {status:?} {:?}", w.driver.said);
     assert!(matches!(status.last, Some(dfo_net::realm_saves::Outcome::Saved { idle: false, .. })), "{status:?}");
     println!("local rest save: {status:?}");
+    // play as (a family's switch): a change still unsaved goes with a put first, the lease is given up after it, and
+    // the character is joined again on a fresh lease that saves
+    let id = who["character"].as_str().unwrap().to_string();
+    w.driver.entity_mut().unwrap()["goldPieces"] = json!(654_321);
     let now = w.driver.clock();
-    w.driver.leave_realm(now);
-    assert!(until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy)), "the leave's put never landed");
+    let mut world = std::mem::take(&mut w.world);
+    w.driver.switch_character(id, &mut world, now);
+    w.world = world;
+    assert!(w.driver.save_status().is_some_and(|s| s.busy), "the last save's put goes before the leave");
+    assert!(until(&mut w, 20, &|w| w.driver.save_status().is_none()), "the old session was never given up");
+    let back = until(&mut w, 30, &|w| w.driver.save_status().is_some_and(|s| s.lost.is_none()) && w.player().is_some());
+    assert!(back, "the play-as never joined again: {:?}", w.driver.said);
+    let gold = w.driver.entity_mut().and_then(|e| e["goldPieces"].as_i64());
+    assert_eq!(gold, Some(654_321), "the switch's last save landed before the leave");
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    let landed = until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy && s.saved_at >= now));
+    assert!(landed, "the new lease's put never landed: {:?}", w.driver.save_status());
 }
