@@ -71,6 +71,28 @@ pub fn route(screen: &str, verb: &str, a: &Args, character: Option<&str>) -> Opt
         },
         ("craftWrit", "held") => Local("craftWritHost.js held: the pack's count, on this client"),
 
+        // pkg-winrows-econroute
+        // townEconHost.js `accountTowns(...)` as the book's door (townEconBook.js createTownEconBook `door`):
+        // econ -> POST /v1/towns/econ.
+        ("town", "econ") if a.is_empty() => account(ar::account_towns_econ()),
+        // door.witness(town, receipt) -> POST /v1/towns/witness, the town as townEconHost.js witness builds it.
+        ("town", "witness") => match (num(a.at(0)), num(a.at(1)), num(a.at(2)), num(a.at(3)), num(a.at(4)), a.at(5)) {
+            (Some(map), Some(px), Some(py), Some(region), Some(location), Some(receipt)) if a.len() == 6 => {
+                let town = json!({ "map": map, "px": px, "py": py, "region": region, "location": location });
+                account(ar::account_towns_witness(&town, &s(receipt)))
+            }
+            _ => Refused,
+        },
+        // door.watch(receipts, sea) -> POST /v1/towns/watch; both lists come as JSON text.
+        ("town", "watch") => match (a.at(0).map(serde_json::from_str::<Value>), a.at(1)) {
+            (Some(Ok(r @ Value::Array(_))), sea) if a.len() <= 2 => {
+                let sea = sea.and_then(|t| serde_json::from_str::<Value>(t).ok()).unwrap_or_else(|| json!([]));
+                account(ar::account_towns_watch(&r, &sea))
+            }
+            _ => Refused,
+        },
+        ("town", "econ") => Refused,
+        // pkg-winrows-econroute end
         ("homes" | "marketPieces" | "mentor" | "orderHouse" | "craftWrit", _) => Refused,
         _ => return None,
     };
@@ -97,5 +119,24 @@ mod tests {
         assert!(matches!(go("craftWrit", "deliver", &["w1", "p1"]), UiRoute::Account(_)));
         assert_eq!(go("orderHouse", "hold", &["x"]), UiRoute::Refused);
         assert!(route("other", "x", &Args::new(&[]), None).is_none());
+    }
+
+    // pkg-winrows-econroute
+    #[test]
+    fn the_town_book_door_is_routed() {
+        assert!(matches!(go("town", "econ", &[]), UiRoute::Account(_)));
+        assert!(matches!(go("town", "witness", &["12", "300", "301", "17", "4", "rcpt"]), UiRoute::Account(_)));
+        assert_eq!(go("town", "witness", &["12", "300", "301"]), UiRoute::Refused);
+        assert!(matches!(go("town", "watch", &["[\"a\",\"b\"]", "[]"]), UiRoute::Account(_)));
+        assert_eq!(go("town", "watch", &["nope"]), UiRoute::Refused);
+        // the whole route, through hosts.rs
+        let mut books = crate::ui::UiBooks::default();
+        let ask = |v: &str, args: &[&str]| dfo_intent::UiAsk {
+            screen: "town".into(),
+            verb: v.into(),
+            args: args.iter().map(|s| s.to_string()).collect(),
+        };
+        assert!(matches!(crate::ui::route(&ask("econ", &[]), &mut books), UiRoute::Account(_)));
+        assert!(matches!(crate::ui::route(&ask("strike", &["12"]), &mut books), UiRoute::Account(_)));
     }
 }

@@ -39,6 +39,9 @@ pub struct TownEconHost {
     book: Option<dfo_rulesp::town_book::TownBook>,
     /// The book's page: its storage, the signed-in account, the clocks and the die.
     page: BookPage,
+    // pkg-winrows-econroute
+    /// The town walked into: its (region, location index) off the registry, which the book's report carries.
+    pub place: Option<(f64, f64)>,
 }
 
 /// The book's door onto the page (townEconHost.js's `storage`, `me`, `isTownPixel`, `relayNowS`).
@@ -206,9 +209,13 @@ impl TownEconHost {
         let mut out = self.witness(online, map, location_type, px, py)?;
         if let Some(book) = self.book.as_mut() {
             // townEconBook.js `witness(town)`: the book reports once a day with the Watch's receipt.
-            // shortcut: region and location are not fed with the town walked into, so the report reads them as none
-            // and the book refuses it; feed them with econ_town.
-            let town = serde_json::json!({ "map": map, "px": px, "py": py });
+            // townEconHost.js witness: `{ map, px, py, region, location }` off `locAt`; with no place read the book
+            // refuses the report.
+            let mut town = serde_json::json!({ "map": map, "px": px, "py": py });
+            if let Some((region, location)) = self.place {
+                town["region"] = region.into();
+                town["location"] = location.into();
+            }
             book.witness(&mut self.page, &town);
             out = self.book_asks();
             if out.intents.is_empty() {

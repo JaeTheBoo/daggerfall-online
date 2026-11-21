@@ -1235,6 +1235,8 @@ impl Client {
             // pkg-winrows-wsbook: the rows the online world book keeps
             let region = o.region_index();
             let rows = rows.with_book(&mut o.book, region);
+            // pkg-winrows-econroute
+            let rows = rows.with_econ(&o.world);
             // pkg-winrows-wsscene: the scene stood in, fed from the online source's view
             o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
             let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
