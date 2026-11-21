@@ -120,7 +120,6 @@ pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option
 
 /// The Professions window's rows online (src/ui/professions/profPages.js and craftHall.js over the book the service
 /// answered): each track's rank, bar and XP line, and the Stores' counts. A snapshot of the book, made each frame.
-// shortcut: a mason's work (its act the chisel) is pressed as its Quick, with no chisel drawn and no clean strike.
 pub struct Hall {
     tracks: serde_json::Map<String, Value>,
     stores: serde_json::Map<String, Value>,
@@ -130,6 +129,8 @@ pub struct Hall {
     made: Option<[Vec<String>; 3]>,
     /// The pack's pieces the enchanting station may take apart: provenance, name, Essence.
     disenchantable: Vec<(String, String, f64)>,
+    /// A work's act in the hand, and its station.
+    act: Option<(String, dfo_ui_systems::professions::ActPanel)>,
 }
 
 impl Hall {
@@ -140,6 +141,7 @@ impl Hall {
             building: None,
             made: book.state.made.clone(),
             disenchantable: Vec::new(),
+            act: None,
         }
     }
 
@@ -151,6 +153,11 @@ impl Hall {
             .map(|t| dfo_trades::professions::law::specs_at(t).0)
             .is_some_and(|s| s.as_str() == Some(dfo_magic::alchemy::DISENCHANTER));
         Hall { disenchantable: disenchantable_of(items, disenchanter), ..self }
+    }
+
+    /// The Hall with a work's act in the hand (prof_craft.rs `chisel_panel`).
+    pub fn act(self, act: Option<(String, dfo_ui_systems::professions::ActPanel)>) -> Hall {
+        Hall { act, ..self }
     }
 
     /// The Hall where the player stands in building `b` (prof_craft.rs `here`).
@@ -583,6 +590,7 @@ impl dfo_ui_systems::professions::ProfState for Hall {
                     head: format!("The {head}"),
                     notes,
                     works: self.works(id, here),
+                    act: self.act.as_ref().filter(|(s, _)| s == id).map(|(_, a)| a.clone()),
                     families,
                     recipes,
                     ..Default::default()

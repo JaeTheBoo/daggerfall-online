@@ -135,6 +135,7 @@ impl ProfState for Book {
                     },
                 ],
                 word: Some("Made an Iron Longsword (Fine).".into()),
+                act: None,
             },
             StationView {
                 id: "loom".into(),

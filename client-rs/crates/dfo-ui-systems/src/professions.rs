@@ -222,6 +222,8 @@ pub struct ActPanel {
     pub slips: Option<String>,
     /// "Set the plane down".
     pub set_down: String,
+    /// The chisel's lines, each set-and-strike press's word (the marked one's lit in `bar`); none for the other acts.
+    pub aims: Vec<String>,
 }
 
 /// The picked recipe's box.
@@ -259,6 +261,8 @@ pub struct StationView {
     pub families: Vec<(String, String)>,
     pub recipes: Vec<RecipeRow>,
     pub word: Option<String>,
+    /// A work's act while it runs (the mason's chisel on a cut or a mix).
+    pub act: Option<ActPanel>,
 }
 
 /// The professions' state, from the profession book and its rules.
@@ -361,6 +365,11 @@ pub enum ProfRequest {
     ActPress {
         station: String,
     },
+    /// The chisel set on a line and struck (chiselKey's digit).
+    ActAim {
+        station: String,
+        line: i64,
+    },
     SetDown {
         station: String,
     },
@@ -389,6 +398,7 @@ enum Hot {
     Times(String, String),
     Toggle(String, String, String),
     ActPress(String),
+    ActAim(String, i64),
     SetDown(String),
     MasterLine(String, usize),
     MasterGo(String, String),
@@ -803,6 +813,22 @@ impl ProfessionsWindow {
             ];
             b.wrapped(font, &w.line, Tone::Plain, None, cells);
         }
+        if let Some(act) = &st.act {
+            b.wrapped(font, &act.how, Tone::Title, None, vec![]);
+            let cells = act
+                .aims
+                .iter()
+                .enumerate()
+                .map(|(i, w)| {
+                    (Cell::Button { label: w.clone(), enabled: true }, Some(Hot::ActAim(id.clone(), i as i64)))
+                })
+                .collect();
+            b.wrapped(font, "", Tone::Plain, None, cells);
+            if let Some(bar) = &act.bar {
+                b.acts.push((b.view.rows.len() - 1, bar.clone()));
+            }
+            b.wrapped(font, &act.set_down, Tone::Plain, Some(Hot::SetDown(id.clone())), vec![]);
+        }
         let family = pick.family.clone().or_else(|| st.families.first().map(|f| f.0.clone()));
         if st.families.len() > 1 {
             let word =
@@ -1009,6 +1035,7 @@ impl ProfessionsWindow {
             }
             Hot::Toggle(st, recipe, toggle) => return ProfRequest::Toggle { station: st, recipe, toggle },
             Hot::ActPress(st) => return ProfRequest::ActPress { station: st },
+            Hot::ActAim(st, line) => return ProfRequest::ActAim { station: st, line },
             Hot::SetDown(st) => return ProfRequest::SetDown { station: st },
             Hot::MasterLine(st, i) => {
                 let recipe = self.station(&st).recipe.clone().unwrap_or_default();

@@ -242,10 +242,23 @@ enum Job {
     Disenchant(String, String),
 }
 
-/// A craft under way, what it was and the fee it was pressed with.
+type Rng = Box<dyn FnMut() -> f64 + Send>;
+
+/// The mason's chisel on a work (profPages.js `_mason.act`): the station, the work and its count, and the act's
+/// clock.
+pub struct Chisel {
+    station: String,
+    work: String,
+    n: f64,
+    act: dfo_sysa::chisel_act::ChiselAct<Rng>,
+    last: std::time::Instant,
+}
+
+/// A craft under way, what it was and the fee it was pressed with; and a chisel in the hand.
 #[derive(Default)]
 pub struct Crafts {
     running: Option<(JoinHandle<Done>, Job, f64)>,
+    chisel: Option<Chisel>,
 }
 
 fn arg<'a>(args: &'a [String], k: &str) -> Option<&'a str> {
@@ -266,6 +279,14 @@ impl Crafts {
                         d.said.push(line);
                     }
                 }
+                Intent::Ui(a) if a.screen == "professions" && a.verb == "ActAim" => {
+                    let line = arg(&a.args, "line").and_then(|n| n.parse::<f64>().ok()).unwrap_or(-1.0);
+                    self.strike(d, w, line);
+                }
+                Intent::Ui(a) if a.screen == "professions" && a.verb == "SetDown" && self.chisel.is_some() => {
+                    // the act set down: nothing spent
+                    self.chisel = None;
+                }
                 Intent::Ui(a) if a.screen == "professions" && a.verb == "Work" => {
                     let station = arg(&a.args, "station").unwrap_or_default().to_string();
                     let work = arg(&a.args, "work").unwrap_or_default().to_string();
@@ -281,6 +302,56 @@ impl Crafts {
     }
 
     /// `craft(recipe)`: refused in the station's words, or run on its thread.
+    /// The chisel's panel for the station's page while it is in the hand (paintChisel: the marked line lit, the line
+    /// the chisel is set on).
+    pub fn chisel_panel(&mut self) -> Option<(String, dfo_ui_systems::professions::ActPanel)> {
+        use dfo_sysa::chisel_act::LINES;
+        let c = self.chisel.as_mut()?;
+        let now = std::time::Instant::now();
+        c.act.tick(now.duration_since(c.last).as_secs_f64().min(0.1));
+        c.last = now;
+        let a = &c.act;
+        let n = LINES as f64;
+        let need = a.need as usize;
+        let strikes = (0..need).map(|i| a.strikes.get(i).copied()).collect();
+        let bar = dfo_ui_systems::professions::ActBar {
+            band: [a.mark.max(0) as f64 / n, 1.0 / n],
+            mark: (a.at as f64 + 0.5) / n,
+            in_band: a.on_mark(),
+            strikes,
+        };
+        let aims = (0..LINES).map(|i| if i == a.at { format!("[{}]", i + 1) } else { (i + 1).to_string() }).collect();
+        Some((
+            c.station.clone(),
+            dfo_ui_systems::professions::ActPanel {
+                how: "Strike the marked line: press its number to set the chisel there and strike.".into(),
+                bar: Some(bar),
+                press: None,
+                slips: None,
+                set_down: "Set the chisel down".into(),
+                aims,
+            },
+        ))
+    }
+
+    /// chiselKey's digit: the chisel set on `line` and struck; on the last strike the work is asked, clean or not.
+    fn strike(&mut self, d: &mut Driver, w: &mut NetWorld, line: f64) {
+        let Some(c) = self.chisel.as_mut() else { return };
+        let now = std::time::Instant::now();
+        c.act.tick(now.duration_since(c.last).as_secs_f64().min(0.1));
+        c.last = now;
+        c.act.aim(line);
+        // shortcut: the press lands on the frame that hears it (pressLead 0); the page's own key time is not carried.
+        if c.act.strike(0.0).is_none() || !c.act.done {
+            return;
+        }
+        let Some(c) = self.chisel.take() else { return };
+        let clean = c.act.report().clean;
+        if let Some(line) = self.run_work(d, w, &c.station, &c.work, c.n, clean) {
+            d.said.push(line);
+        }
+    }
+
     fn press(&mut self, d: &mut Driver, w: &mut NetWorld, recipe: &str) -> Option<String> {
         let rec = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!(recipe)))?;
         let st = station_of(rec.get("profession").and_then(Value::as_str).unwrap_or(""));
@@ -331,6 +402,58 @@ impl Crafts {
     /// professionsHost.js `smelt` and `brew`: a station's work pressed `n` times, or a potion brewed, refused in the
     /// station's words or run on its thread.
     fn work(&mut self, d: &mut Driver, w: &mut NetWorld, station: &str, work: &str, n: f64) -> Option<String> {
+        let rec = dfo_trades::professions::works::smelt_recipe(work);
+        if let Some(rec) = rec.filter(|r| r.act == Some("chisel")) {
+            if let Some(no) = self.refusal(d, w, station) {
+                return Some(no);
+            }
+            let save = d.entity.as_ref();
+            let stat = |k: &str| save.and_then(|e| e["stats"][k].as_f64()).unwrap_or(50.0);
+            // shortcut: the base attributes stand for liveStat's (an effect's fortify is not added).
+            let band = dfo_trades::professions::law::act_band(((stat("strength") + stat("endurance")) / 2.0).trunc());
+            let rank = w.prof.book.state.tracks.get("masonry").and_then(|t| t["rank"].as_f64()).unwrap_or(0.0);
+            let mark = if rank >= dfo_trades::professions::law::PROF_RANK_MAX {
+                dfo_sysa::chisel_act::MASTER_MARK_S
+            } else {
+                dfo_sysa::chisel_act::MARK_S
+            };
+            // shortcut: the Gentle acts pref is not read online; the chisel is always drawn.
+            let rng: Rng = Box::new(super::prof::dice);
+            self.chisel = Some(Chisel {
+                station: station.into(),
+                work: rec.id.clone(),
+                n,
+                act: dfo_sysa::chisel_act::ChiselAct::new(dfo_sysa::chisel_act::STRIKES, mark * band, false, rng),
+                last: std::time::Instant::now(),
+            });
+            return None;
+        }
+        self.run_work(d, w, station, work, n, false)
+    }
+
+    /// The station's refusal of a press here: away, the purse short, or busy.
+    fn refusal(&self, d: &Driver, w: &NetWorld, station: &str) -> Option<String> {
+        use super::super::hosts::gather::professions::{fee_text, not_at_text};
+        let Some(st) = station_at(station) else { return Some(String::new()) };
+        let Some(fee) = here(&st, building_here(dfo_intent::WorldSource::view(w).place.as_ref())) else {
+            return Some(not_at_text(st.a));
+        };
+        let gold = d.entity.as_ref().and_then(|e| e["goldPieces"].as_f64()).unwrap_or(0.0);
+        if fee > 0.0 && gold < fee {
+            return Some(fee_text(st.who, fee, st.noun));
+        }
+        self.running.is_some().then(|| dfo_net::account::account_refusal_text("prof-busy").into())
+    }
+
+    fn run_work(
+        &mut self,
+        d: &mut Driver,
+        w: &mut NetWorld,
+        station: &str,
+        work: &str,
+        n: f64,
+        clean: bool,
+    ) -> Option<String> {
         use super::super::hosts::gather::professions::{fee_text, not_at_text};
         let st = station_at(station)?;
         let Some(fee) = here(&st, building_here(dfo_intent::WorldSource::view(&*w).place.as_ref())) else {
@@ -379,7 +502,7 @@ impl Crafts {
         let rec = dfo_trades::professions::works::smelt_recipe(work)?;
         let id = json!(rec.id);
         self.spawn(d, w, Job::Work(rec.id.clone(), st.who), fee, move |book, h| {
-            book.smelt(h, &id, n, false, false, None)
+            book.smelt(h, &id, n, clean, false, None)
         });
         None
     }
@@ -677,5 +800,23 @@ mod tests {
         );
         let gone = json!({ "ok": false, "error": "prof-no-piece", "why": "disenchanted" });
         assert!(disenchant_line("Iron Dagger", &gone, 50.0, true).starts_with("Iron Dagger was already disenchanted."));
+    }
+
+    #[test]
+    fn the_chisel_in_the_hand_shows_its_lines_and_strikes() {
+        let rng: Rng = Box::new(|| 0.0);
+        let mut c = Crafts::default();
+        c.chisel = Some(Chisel {
+            station: "mason".into(),
+            work: "cut:stone".into(),
+            n: 1.0,
+            act: dfo_sysa::chisel_act::ChiselAct::new(4.0, 1.2, false, rng),
+            last: std::time::Instant::now(),
+        });
+        let (st, p) = c.chisel_panel().expect("the panel");
+        assert_eq!(st, "mason");
+        assert_eq!(p.aims.len(), 5);
+        assert_eq!(p.aims[2], "[3]", "the chisel starts on the middle line");
+        assert_eq!(p.bar.expect("its bar").strikes, vec![None; 4]);
     }
 }

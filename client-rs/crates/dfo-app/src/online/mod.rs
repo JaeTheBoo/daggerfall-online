@@ -652,7 +652,9 @@ impl OnlineWorld {
         // ptrades: the Professions window reads the book the service answered, not the samples
         let building = prof_craft::building_here(self.world.view().place.as_ref());
         let pack = self.driver.entity.as_ref().and_then(|e| e["items"].as_array().cloned()).unwrap_or_default();
-        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book).at(building).pack(&pack)));
+        feed.professions = Some(Box::new(
+            prof::Hall::of(&self.world.prof.book).at(building).pack(&pack).act(self.crafts.chisel_panel()),
+        ));
         if self.driver.place.is_none() {
             return;
         }
