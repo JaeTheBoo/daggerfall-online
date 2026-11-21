@@ -82,6 +82,9 @@ pub struct SaddleHost {
     last: Option<[f64; 3]>,
     /// The wall clock (ms) the rider took the saddle at: the panel's hello reads the time since.
     pub mounted_ms: Option<f64>,
+    /// The panel's key (`SaddlePanel`) held last frame, and its press this frame (the key's edge).
+    key_was: bool,
+    pub toggle: bool,
 }
 
 impl SaddleHost {
@@ -92,6 +95,12 @@ impl SaddleHost {
         let metres = self.last.map_or(0.0, |l| (feet[0] - l[0]).hypot(feet[2] - l[2]));
         self.last = Some(feet);
         self.motion(dt, metres, gallop, false);
+    }
+
+    /// The panel's key held now: a fresh press toggles the panel this frame (the host's edge of `SaddlePanel`).
+    pub fn key(&mut self, down: bool) {
+        self.toggle = down && !self.key_was;
+        self.key_was = down;
     }
 
     /// `motion(dt, metres, gallop, walk)`: the frame's roll; a pause holds the pace.
@@ -197,6 +206,21 @@ mod tests {
         assert!(s.speed.is_some_and(|v| v > 0.0), "the pace off the metres rolled");
         let foot = dfo_intent::WorldView::default();
         assert!(step(&mut h, &HostFrame { view: &foot, ..f1 }).is_none(), "on foot no saddle");
+    }
+
+    #[test]
+    fn the_panels_key_toggles_on_its_press_not_while_held() {
+        let view = dfo_intent::WorldView { transport: "Horse".into(), ..Default::default() };
+        let f = HostFrame { view: &view, enhanced: true, ..crate::hosts::scenes3::tests::frame_at(0.0) };
+        let mut h = crate::hosts::scenes3::Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
+        let mut open = |down| {
+            h.saddle.key(down);
+            h.ride_frame(&f, true, false, 0.0, false, "auto").map(|d| d.open)
+        };
+        assert_eq!(open(true), Some(Some(true)), "the press puts it up");
+        assert_eq!(open(true), Some(Some(true)), "held, no second toggle");
+        assert_eq!(open(false), Some(Some(true)));
+        assert_eq!(open(true), Some(Some(false)), "the next press puts it away");
     }
 
     #[test]

@@ -603,6 +603,10 @@ pub struct Panels {
     hotbar_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>>, // pkg-panels-open
     /// pkg-screens: the card table's strip at the screen's foot (cardTableHud.js), over the world while seated.
     pub card: card_table::CardStrip,
+    /// The saddle panel's last drawn sheet (its buttons), None while it is not drawn.
+    saddle_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::saddle::SaddleRequest>>,
+    /// The saddle panel's presses this frame, for the saddle's host (saddleHost.js onRequest).
+    pub saddle_presses: Vec<dfo_ui_enhanced::play::saddle::SaddleRequest>,
 }
 
 impl Default for Panels {
@@ -650,6 +654,8 @@ impl Panels {
             decor_rect: None,    // pkg-panels-open
             hotbar_sheet: None,  // pkg-panels-open
             card: Default::default(),
+            saddle_sheet: None,
+            saddle_presses: Vec::new(),
         }
     }
 
@@ -1025,6 +1031,10 @@ impl Panels {
             self.intents.push(ask_named("hotbar", "PvpSet", vec![])); // pkg-panels-open
             return true; // pkg-panels-open
         }
+        if let Some(r) = self.saddle_sheet.as_ref().and_then(|s| s.hit_at(x, y)) {
+            self.saddle_presses.push(r);
+            return true;
+        }
         if self.feed.town_panel.is_some() {
             if let Some(p) = self.layers.town.press(x, y, false) {
                 self.layers.town_presses.push(p);
@@ -1121,6 +1131,7 @@ impl Panels {
         {
             let c = ctx!(self, player, fonts, boxes, skin, icons, *doll, store);
             // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
+            self.saddle_sheet = None;
             if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
                 if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
                     self.arrange.sync(store, skin == Skin::EnhancedPlus, self.grimoire);
@@ -1133,10 +1144,10 @@ impl Panels {
                     self.hotbar_sheet = // pkg-panels-open
                         e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, pvp);
                     // hosts3-gaps4: the saddle panel in the saddle, Enhanced Plus only (the host's gate)
-                    if let Some(d) = self.feed.saddle.as_ref() {
+                    self.saddle_sheet = self.feed.saddle.as_ref().map(|d| {
                         let hud = hud_from..q.len();
-                        e.draw_saddle(&mut q, c.dress, self.size, d, hud);
-                    }
+                        e.draw_saddle(&mut q, c.dress, self.size, d, hud)
+                    });
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();

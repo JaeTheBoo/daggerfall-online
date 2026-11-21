@@ -197,11 +197,12 @@ impl EnhArt {
         (w, h): (f64, f64),
         d: &dfo_ui_enhanced::play::saddle::SaddleData,
         hud: std::ops::Range<usize>,
-    ) {
+    ) -> Sheet<dfo_ui_enhanced::play::saddle::SaddleRequest> {
         use dfo_ui_enhanced::play::saddle::sheet;
         let v = View::new(w, h, dress, self.fonts(dress));
         let mut probe = Quads::new();
-        self.paint(&mut probe, dress, &sheet(&v, d));
+        let first = sheet(&v, d);
+        self.paint(&mut probe, dress, &first);
         let left = probe.iter().map(|k| k.x).fold(f64::INFINITY, f64::min);
         let right = probe.iter().map(|k| k.x + k.w).fold(f64::NEG_INFINITY, f64::max);
         let top = (q[hud].iter())
@@ -210,10 +211,12 @@ impl EnhArt {
             .fold(f64::INFINITY, f64::min);
         if !top.is_finite() {
             q.extend(probe);
-            return;
+            return first;
         }
         let placed = dfo_ui_enhanced::play::saddle::SaddleData { bottom: (top - 10.0).min(h - 12.0), ..d.clone() };
-        self.paint(q, dress, &sheet(&v, &placed));
+        let s = sheet(&v, &placed);
+        self.paint(q, dress, &s);
+        s
     }
 }
 

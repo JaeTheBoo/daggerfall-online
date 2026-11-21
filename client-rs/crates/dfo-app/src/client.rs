@@ -1031,6 +1031,7 @@ impl Client {
         }
         // hosts3-feeds: the online sky's clock (none offline), and the game's data for the snow lane and the gate's scan
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        self.scenes3.gate_falls = online.as_ref().map_or_else(Default::default, |o| o.world.gate.falls().collect());
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
         // pkg-worldhosts: the theatres past the Bay scanned once, outdoors online
@@ -1062,6 +1063,9 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-close: festivalClient.js festivalLive: signed in and inside the festival's days
+        // shortcut: a guest's session and the service's own shut word (festivalShut's `_rest`) are not told apart here
+        self.scenes3.witches.live = session3 && dfo_trades::festival::festival_open(wall_ms);
         // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let relay = online.and_then(|o| o.driver.relay.as_ref());
@@ -1209,6 +1213,12 @@ impl Client {
             dfo_trades::upkeep::horse_care_rules(enhanced, Some(&care)),
             dfo_trades::upkeep::wagon_upkeep_rules(enhanced, Some(&wagon)),
         ));
+        // The panel's key (inputActions.js SaddlePanel, F2 by default).
+        self.scenes3.saddle.key(self.input.action_down(&self.screens.bindings, "SaddlePanel"));
+        // saddleHost.js onRequest: the panel's presses since the last frame
+        for r in std::mem::take(&mut self.panels.saddle_presses) {
+            self.scenes3.saddle.press(r, &mut host_out);
+        }
         self.panels.feed.saddle =
             self.scenes3.ride_frame(&hf, plus, staff_dragon, f64::from(self.cam.yaw), gallop, pref);
         // hosts3-feeds: the dev test room's ask, offline
