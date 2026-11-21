@@ -7,6 +7,7 @@
 //! there and stands it afresh, as the JS's destroyPixel and buildPixel do for a rebuild.
 
 pub mod budget;
+pub mod landmarks;
 pub mod living;
 pub mod midring;
 pub mod ocean_holes;
@@ -21,6 +22,7 @@ use dfo_render::SceneData;
 use crate::exterior::Ground;
 use crate::world::TextureData;
 use budget::FrameFit;
+use landmarks::Landmarks;
 use living::{LivingFeed, TownEvent};
 use ocean_holes::OceanHoles;
 use poi::PoiStand;
@@ -68,6 +70,8 @@ pub struct Hosts {
     pub poi: PoiStand,
     /// The living world's towns, handed on through [`Hosts::towns`].
     pub living: LivingFeed,
+    /// The lands' landmarks and the graht-oaks.
+    pub landmarks: Landmarks,
     frame_start: Option<Instant>,
     frame_ms: f64,
     /// The ground's last scene with the mid ring, before the hosts' meshes: a host that changes alone (a POI's bytes
@@ -99,6 +103,7 @@ impl Hosts {
         self.ocean_holes = OceanHoles::default();
         self.poi.new_place();
         self.living.new_place();
+        self.landmarks.new_place();
         self.base = None;
     }
 
@@ -111,7 +116,11 @@ impl Hosts {
         let fit = FrameFit { interval_ms: self.frame_ms, busy_ms, ..Default::default() };
         let fresh = if settle { g.settle() } else { g.follow(eye, fit)? };
         let events = g.take_events();
-        dispatch(&events, |p| g.built(p), &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living]);
+        dispatch(
+            &events,
+            |p| g.built(p),
+            &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living, &mut self.landmarks],
+        );
         let mut textures = Vec::new();
         let ground_moved = fresh.is_some();
         if let Some((mut scene, t)) = fresh {
@@ -122,13 +131,15 @@ impl Hosts {
         let wall_ms = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
-        let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms);
+        let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed();
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
         let mut scene = base.clone();
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
         scene.meshes.extend(self.poi.meshes().cloned());
+        scene.meshes.extend(self.landmarks.meshes().cloned());
         textures.extend(self.ocean_holes.textures());
         textures.extend(self.poi.textures());
+        textures.extend(self.landmarks.textures());
         Ok(Some((scene, textures)))
     }
 }
