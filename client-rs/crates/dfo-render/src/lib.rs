@@ -47,6 +47,7 @@ pub mod new_era_canvas;
 pub mod new_era_pass;
 pub mod npc_mark;
 pub mod particles_pass;
+pub mod ping_route;
 pub mod precip;
 pub mod renderer;
 pub mod road_edge;

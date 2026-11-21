@@ -1,0 +1,24 @@
+[package]
+name = "dfo-rulesz"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The pkg-screens rules: the retro screen's pillarboxed rectangle, a guild chapter's Chronicle line and the Hall of Records' Roll of Arms."
+
+[dependencies]
+# JS truthiness, `>`, template strings, UTF-16 slices and the object key order
+dfo-items = { path = "../dfo-items" }
+# the seats' Chronicle (chronicleLine, guildWords, chronicleWhen, seatSeasonName)
+dfo-seats = { path = "../dfo-seats" }
+# the Roll's factions (isRollFaction, hallHidden, hallPosterName)
+dfo-events = { path = "../dfo-events" }
+# heraldryOf over a JSON heraldry
+dfo-netrest = { path = "../dfo-netrest" }
+# the Roll's layout (hall_of_records_roll) and heraldryText
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+# the heraldry's Arms
+dfo-scene = { path = "../dfo-scene" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

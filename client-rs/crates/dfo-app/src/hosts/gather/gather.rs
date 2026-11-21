@@ -5,6 +5,7 @@
 
 use std::collections::HashMap;
 
+use dfo_audio::gather::ActState;
 use dfo_audio::made::Mulberry32;
 use dfo_hosts::land::gather_host::{
     act_pointer, aim_at, aim_cone, need_line, stores_line, stores_where_line, Aimable, Goods, PlanWords, ACT_GONE_LINE,
@@ -12,10 +13,15 @@ use dfo_hosts::land::gather_host::{
 };
 
 use dfo_rulesf::systems::herb_act::{HerbAct, HerbInput, HerbKind, HerbReport};
-use dfo_rulesf::systems::mine_act::MineAct;
+use dfo_rulesf::systems::mine_act::{MineAct, Strike};
+use dfo_rulesq::acts::ActHub;
+use dfo_rulesq::fish_cast::FishCast;
+use dfo_rulesq::gather_pose::GatherPose;
+use dfo_rulesq::gather_press::{self, ActFall, Answer, FallEvent, NodeNow, PressAsk, Pressed, Row};
 use dfo_seats::fish::FishAct;
-use dfo_sysa::chop_act::ChopAct;
+use dfo_sysa::chop_act::{Chop, ChopAct};
 use dfo_sysb::sw::trace_act::{Aim, TraceAct};
+use dfo_trades::hunt::trophies::GatheredLog;
 use dfo_trades::professions::law::{profession_name, rank_name};
 use dfo_ui_systems::professions::hud::Prompt;
 use serde_json::{json, Value};
@@ -39,12 +45,10 @@ pub const BAG_OVER_WEIGHT: &str =
 pub const SPEC_LINE: &str = "You can now choose a specialization on the Professions page (pause menu > Stats).";
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("gather", "src/scenes/gatherHost.js:fell / fallNow (a node's fall and its chunks: the stream stands what the book says)"),
-    ("gather", "src/scenes/gatherHost.js:createGatherHost deps.choose / deps.plaque (the menu of a node's acts: the first ready act is pressed)"),
+    ("gather", "src/scenes/gatherHost.js:createGatherHost deps.choose / deps.lit (no list window or plaque menu: the first pressable row is pressed)"),
     ("gather", "src/net/marksBook.js:findLine (a find's line where no card stands: its card is said)"),
     ("gather", "src/systems/foraging/foragingInstall.js:wearForagingTool (the tool worn by one: the pack's, the world's)"),
-    ("gather", "src/net/peer/peerGather.js:createGatherPose (the act's beats for the others: the pose's)"),
-    ("gather", "src/systems/questlines/qlActs.js:noteAct (the quests' acts: the client quest machine reads no gather row yet)"),
+    ("gather", "src/systems/questlines/qlActs.js:setActSink (GatherHost.acts hears the acts; no client quest machine is its sink yet)"),
 ];
 
 /// A node's plan: what E does there and whether it may start (the kinds' `plan`'s shape).
@@ -56,6 +60,8 @@ pub struct Plan {
     pub verb: String,
     pub rest: String,
     pub ready: bool,
+    /// A search the press hands on (the body's corpse, opened by the activation).
+    pub loot: bool,
     pub needs_rank: Option<i64>,
     pub profession: &'static str,
 }
@@ -173,6 +179,39 @@ impl Act {
             }
         })
     }
+
+    /// The act's state as the ear and the pose read it (gatherSounds.js actBeats' `st`); `gentle` the Gentle acts
+    /// setting the act was started under.
+    pub fn ear(&self, gentle: bool) -> ActState {
+        let mut st = ActState {
+            kind: self.word().into(),
+            cancelled: self.cancelled(),
+            done: self.done(),
+            gentle,
+            ..Default::default()
+        };
+        match self {
+            Act::Herb(a) => (st.bruised, st.spot, st.hits) = (a.bruised, a.spot, a.hits.clone()),
+            Act::Mine(a) => {
+                st.strikes = a.strikes as i64;
+                st.last = if a.last == Some(Strike::Glint) { "glint" } else { "plain" }.into();
+            }
+            Act::Chop(a) => {
+                (st.chops, st.creaked) = (a.chops as i64, a.creaked);
+                st.last = if a.last == Some(Chop::Clean) { "clean" } else { "plain" }.into();
+            }
+            Act::Trace(a) => {
+                (st.tracing, st.reached, st.slips) = (a.tracing, a.reached as i64, a.slips as i64);
+                st.points = Some(a.points.len());
+            }
+            Act::Fish(a) => {
+                let s = &a.state;
+                st.phase = s.phase.word().into();
+                (st.throw_m, st.weight, st.band_at, st.band_w) = (s.throw_m, s.weight, s.band_at, s.band_w);
+            }
+        }
+        st
+    }
 }
 
 /// A started act's frame (a kind's `start`'s answer).
@@ -192,12 +231,17 @@ pub struct Started {
 
 /// The act playing.
 struct Live {
+    /// The act's own id (the pose hears a new act by it).
+    id: u64,
     node: Node,
     started: Started,
 }
 
 /// A harvest asked and not yet answered: what its answer is said with.
 struct Pending {
+    /// The node's going (gatherHost.js `finish`'s end, `fallNow`, `fell`, `answered`).
+    fall: ActFall,
+    harvest: &'static str,
     kind: Kind,
     profession: &'static str,
     before: f64,
@@ -245,7 +289,7 @@ pub fn rows_for(n: &Node, rows: &dyn GatherRows, pitch: Option<f64>) -> Vec<Plan
         Kind::Herb => herb::rows(n, rows),
         Kind::Mine => vec![mine::plan(n, rows)],
         Kind::Tree => vec![tree::plan(n, rows)],
-        Kind::Body => vec![hunt::plan(n, rows, pitch)],
+        Kind::Body => hunt::rows(n, rows, pitch),
         Kind::Haul => vec![fish::plan(n, rows)],
     }
 }
@@ -272,6 +316,15 @@ pub struct GatherHost {
     over_said_at: f64,
     chip: Option<(String, f64)>,
     dice: Mulberry32,
+    /// The net's answered hauls: the species logged and the trophies said, once a haul (fishHost.js `answered`).
+    fish: FishCast,
+    /// The acts' door to the quests (qlActs.js `noteAct`): a caught fish, a skinned body.
+    pub acts: ActHub,
+    /// The character's gathered log (gatheredLog.js): the species caught, the trophies.
+    pub gathered: GatheredLog,
+    /// The peers' gathering pose (peerGather.js `createGatherPose`) and the acts started, the pose's ids.
+    pose: GatherPose,
+    acts_started: u64,
 }
 
 impl Default for GatherHost {
@@ -285,6 +338,11 @@ impl Default for GatherHost {
             over_said_at: f64::NEG_INFINITY,
             chip: None,
             dice: Mulberry32::new(0x6a7e_7e12),
+            fish: FishCast::new(),
+            acts: ActHub::new(),
+            gathered: GatheredLog::default(),
+            pose: GatherPose::new(),
+            acts_started: 0,
         }
     }
 }
@@ -326,38 +384,56 @@ impl GatherHost {
         match start_of(&n, p, rows, &mut self.dice) {
             Ok(s) => {
                 self.chip = Some((s.profession.to_string(), CHIP_S));
-                self.live = Some(Live { node: n, started: s });
+                self.acts_started += 1;
+                self.live = Some(Live { id: self.acts_started, node: n, started: s });
             }
             Err(r) => out.toast(&r, false),
         }
     }
 
-    /// `press`: E at the target - the act's own while one plays; else the first ready act, or what the node needs.
-    /// True when the press was the host's.
+    /// `press` (dfo-rulesq `gather_press::press`): E at the target - the act's own while one plays; else the row pressed
+    /// (the first pressable), its act started, or what the node needs said. True when the press was the host's.
     pub fn press(&mut self, rows: &dyn GatherRows, out: &mut GatherOut) -> bool {
-        if self.live.is_some() {
+        let target = self.target.clone().filter(|_| rows.open());
+        let plans = target.as_ref().map(|(t, pitch)| rows_for(t, rows, Some(*pitch))).unwrap_or_default();
+        let list: Vec<Row> = plans
+            .iter()
+            .map(|p| {
+                let words = PlanWords {
+                    ready: p.ready,
+                    rest: Some(&p.rest),
+                    verb: &p.verb,
+                    needs_rank: p.needs_rank,
+                    profession_name: profession_name(p.profession),
+                };
+                let need =
+                    if p.loot { String::new() } else { need_line(Some(&words), || rows.rank(p.profession) as i64) };
+                Row {
+                    id: p.id.into(),
+                    verb: p.verb.clone(),
+                    rest: Some(p.rest.clone()),
+                    ready: p.ready,
+                    open: false,
+                    loot: p.loot,
+                    need,
+                }
+            })
+            .collect();
+        // shortcut: no plaque lights a row and no list window stands (`deps.choose` answers false), so several ready
+        // rows press the first; the net's cast is pressed here (no activation hands it back), so it never passes on.
+        let ask =
+            PressAsk { acting: self.live.is_some(), click: false, can: target.is_some(), yields: false, lit: None };
+        let o = gather_press::press(&ask, &list, &mut |_| false);
+        if let (Some(Pressed::Start { id, .. }), Some((t, _))) = (&o.pressed, target) {
+            if let Some(p) = plans.iter().find(|p| p.id == id) {
+                self.start(t, p, rows, out);
+            }
+        }
+        if !o.took && !o.passed_on.is_empty() {
+            out.toast(&o.passed_on, false);
             return true;
         }
-        let Some((t, pitch)) = self.target.clone().filter(|_| rows.open()) else { return false };
-        let plans = rows_for(&t, rows, Some(pitch));
-        let Some(p) = plans.iter().find(|p| p.ready).or(plans.first()).cloned() else { return false };
-        if p.ready {
-            self.start(t, &p, rows, out);
-            return true;
-        }
-        let words = PlanWords {
-            ready: p.ready,
-            rest: Some(&p.rest),
-            verb: &p.verb,
-            needs_rank: p.needs_rank,
-            profession_name: profession_name(p.profession),
-        };
-        let line = need_line(Some(&words), || rows.rank(p.profession) as i64);
-        if line.is_empty() {
-            return false;
-        }
-        out.toast(&line, false);
-        true
+        o.took
     }
 
     /// `finish`: the act's report asked of the service as a harvest; its answer is said when it comes.
@@ -392,11 +468,28 @@ impl GatherHost {
             req["material"] = json!(m);
         }
         let before = rows.rank(s.profession);
-        self.pending.insert(
-            n.key.clone(),
-            Pending { kind: n.kind, profession: s.profession, before, note, climate: n.climate.unwrap_or(0.0) },
-        );
+        // the act's last blow has landed when it is done here, so the node goes at once where the book counts it
+        let mut fall = ActFall::new(n.loose, false);
+        let events = fall.finish(false, &Self::node_now(rows, &n.key, s.harvest));
+        self.fallen(&events);
+        let climate = n.climate.unwrap_or(0.0);
+        let p = Pending { fall, harvest: s.harvest, kind: n.kind, profession: s.profession, before, note, climate };
+        self.pending.insert(n.key.clone(), p);
         out.intents.push(ask(HARVEST, "harvest", &[&req.to_string()]));
+    }
+
+    /// The node as the going reads it: the book counts it gone; it stands on its pixel; it has a going sound.
+    fn node_now(rows: &dyn GatherRows, key: &str, harvest: &str) -> NodeNow {
+        NodeNow { gone: rows.taken(key, harvest) || rows.counting(key, harvest), stood: true, sound: false }
+    }
+
+    /// The node's going done: a blow taken back is the pose's. The fall, the place stood again and the refusal are
+    /// the stream's, which stands every node from the book's word (world/stream/gather.rs).
+    // shortcut: no going sound, hush or view kick - the app has no gathering ear or blow feel yet.
+    fn fallen(&mut self, events: &[FallEvent]) {
+        if events.contains(&FallEvent::Stop) {
+            self.pose.stop();
+        }
     }
 
     /// `answered`: the service's answer to a harvest, said.
@@ -405,7 +498,17 @@ impl GatherHost {
         if r.get("elsewhere").is_some_and(|e| e == &Value::Bool(true)) {
             return;
         }
-        let a = self.pending.remove(&h.node);
+        let mut a = self.pending.remove(&h.node);
+        if let Some(p) = a.as_mut() {
+            let answer = match (r.get("ok") == Some(&Value::Bool(true)), r.get("kept") == Some(&Value::Bool(true))) {
+                (true, _) => Answer::Ok,
+                (_, true) => Answer::Kept,
+                _ if r["error"].as_str() == Some("lapsed") => Answer::Lapsed,
+                _ => Answer::Refused(r["error"].as_str().map(str::to_string)),
+            };
+            let events = p.fall.answered(&answer, &Self::node_now(rows, &h.node, p.harvest));
+            self.fallen(&events);
+        }
         let cc = rows.cc_on();
         if r.get("ok") == Some(&Value::Bool(true)) {
             let d = r.get("data").unwrap_or(&Value::Null);
@@ -420,6 +523,21 @@ impl GatherHost {
                     dfo_rulesg::haul_species::species_of_haul(d["node"].as_str()?, climate)
                 })
                 .flatten();
+            if k == Kind::Haul {
+                let climate = a.as_ref().map_or(0.0, |a| a.climate);
+                let heard = self.fish.answered(
+                    d["node"].as_str(),
+                    dfo_trades::bounty::js::truthy(d.get("trophy")),
+                    &|_, _| Some(climate),
+                    f.wall_ms,
+                );
+                self.acts.note_act(heard.act, 1.0);
+                if let Some((template, day)) = heard.gathered {
+                    self.gathered.note("fish", template, day);
+                }
+                // shortcut: the trophy fish is not put in the pack here (the JS host adds the item to the save); the
+                // pack is the service's online, so its line waits on the service naming the trophy among the goods.
+            }
             let cards: Vec<Card> = if f.live && rows.cards() {
                 harvest_hauls(d, species.map(|s| s.item_name.as_str()), &note, cc)
             } else {
@@ -549,6 +667,9 @@ impl GatherHost {
             };
             let dice = &mut self.dice;
             l.started.act.tick(f.dt, &i, &mut || dice.next_f64());
+            let st = l.started.act.ear(rows.gentle());
+            self.pose.frame(Some((l.id, Some(&st))));
+            out.pose = self.pose.fields(Some(&st));
             let reach = l.node.reach.unwrap_or(NODE_REACH) + 1.0;
             let away = (l.node.at[0] - f.eye[0]).hypot(l.node.at[2] - f.eye[2]) > reach;
             let gone = !rows.nodes().iter().any(|n| n.key == l.node.key);
@@ -566,6 +687,8 @@ impl GatherHost {
             }
             return out;
         }
+        self.pose.frame(None);
+        out.pose = self.pose.fields(None);
         self.target = if f.live { Self::find_target(f, rows) } else { None };
         if let Some((t, pitch)) = &self.target {
             let plans = rows_for(t, rows, Some(*pitch));
@@ -649,6 +772,30 @@ mod tests {
         assert!(lines.iter().any(|l| l.starts_with("+15 Herbalism XP")), "{lines:?}");
         assert!(lines.contains(&"Herbalism 0 -> 25"), "{lines:?}");
         assert_eq!(out.banner.as_deref(), Some("Apprentice Herbalist"));
+    }
+
+    #[test]
+    fn an_answered_haul_is_a_catch_heard_each_time_and_logged_once() {
+        use std::rc::Rc;
+        let key = "haul:1200:300:20000:888888888888";
+        let rows = Rows { node: patch(1.0), said: RefCell::new(Vec::new()) };
+        let mut h = GatherHost::default();
+        let heard = Rc::new(RefCell::new(Vec::new()));
+        let into = heard.clone();
+        h.acts.set_sink(Some(Box::new(move |k: &str, n: f64| {
+            into.borrow_mut().push(k.to_string());
+            n
+        })));
+        let reply = json!({ "ok": true, "data": { "node": key, "qty": 1, "xp": 5,
+            "track": { "profession": "fishing", "rank": 1 } } });
+        for _ in 0..2 {
+            rows.said.borrow_mut().push(Harvested { node: key.into(), reply: reply.clone(), before: None });
+            h.frame(&GatherFrame::default(), &rows, &GatherInput::default());
+        }
+        assert_eq!(*heard.borrow(), vec!["fish-caught", "fish-caught"]);
+        let logged: i64 = h.gathered.fish.values().map(|g| g.n).sum();
+        let species = dfo_rulesg::haul_species::species_of_haul(key, 0.0);
+        assert_eq!(logged, i64::from(species.is_some()), "the species once a haul");
     }
 
     #[test]

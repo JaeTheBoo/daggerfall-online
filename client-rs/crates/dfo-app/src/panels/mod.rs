@@ -9,6 +9,9 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod arena; // pkg-dungeon-windows
+pub mod arena_gate; // pkg-dungeon-windows
+pub mod arena_model; // pkg-screens
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
@@ -34,6 +37,7 @@ pub mod openers;
 pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod revenant_rows; // pkg-dungeon-windows
 pub mod rumour_open; // pkg-panels-open
 pub mod samples;
 pub mod seat_open; // pkg-panels-open
@@ -197,6 +201,8 @@ panel_ids! {
     PackPick = "packpick", // pkg-panels-open
     // pkg-winrows-reach2
     StartChoice = "startchoice",
+    // pkg-dungeon-windows
+    Arena = "arena",
 }
 
 /// What a window reads while it answers or draws.
@@ -729,6 +735,8 @@ impl Panels {
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
             // pkg-winrows-reach2
             .or_else(|| start_choice::make(id, &self.feed, player))
+            // pkg-dungeon-windows
+            .or_else(|| arena::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {
@@ -1098,10 +1106,16 @@ impl Panels {
                     self.arrange.seen.clear();
                     let bar =
                         hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
+                    let hud_from = q.len();
                     // pkg-panels-open: the drawn hotbar's sheet kept for its presses (hud_click)
                     let pvp = self.hotbar_pvp.clone(); // pkg-panels-open
                     self.hotbar_sheet = // pkg-panels-open
                         e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, pvp);
+                    // hosts3-gaps4: the saddle panel in the saddle, Enhanced Plus only (the host's gate)
+                    if let Some(d) = self.feed.saddle.as_ref() {
+                        let hud = hud_from..q.len();
+                        e.draw_saddle(&mut q, c.dress, self.size, d, hud);
+                    }
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();

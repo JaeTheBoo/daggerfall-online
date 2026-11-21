@@ -137,6 +137,12 @@ pub struct GsHostsHere {
     pub(crate) body_at: Option<f64>,
     /// The fatigue last seen, for the drain to nothing (the collapse).
     pub(crate) fatigue_was: Option<f64>,
+    /// The own foes' collider over the place's meshes, and the place it was baked for.
+    own_collider: Option<(String, dfo_motor::collider::Collider)>,
+    /// My own foes that fell (their number and where they lie), for their bodies to be minted; the client drains it.
+    pub own_fell: Vec<(u64, [f64; 3], u16)>,
+    /// The blows my own foes landed at me this frame that the page judges (their reach), for the damage door.
+    pub own_at_me: Vec<(u64, bool)>,
 }
 
 /// The name the struct is wired under in the host list.
@@ -186,6 +192,9 @@ impl GsHostsHere {
             last_ms: None,
             body_at: None,
             fatigue_was: None,
+            own_collider: None,
+            own_fell: Vec::new(),
+            own_at_me: Vec::new(),
         }
     }
 
@@ -221,17 +230,70 @@ impl GsHostsHere {
             };
             self.hosts.route(ev, &ctx, &mut self.game, send);
         }
+        let mut said = Vec::new();
         if let Some(s) = self.session.as_mut() {
             for f in &sent {
                 s.send_frame(f);
             }
+            said = s.take_said();
         }
         self.told.events = std::mem::take(&mut self.game.told);
-        self.feel_frame(now, feed, out);
+        // the feel notes the frames this step said and heard on the session (combatFeelHost.js `said`, `heard`)
+        let heard: Vec<Value> =
+            events.iter().filter_map(|e| if let GsEvent::Frame(f) = e { Some(f.clone()) } else { None }).collect();
+        self.feel_frame(now, feed, &said, &heard, out);
+    }
+
+    /// hostCombat.js's foe loop over the page's own foes (pool 1), over the place's collider (baked once a place, and
+    /// only while foes stand): a held foe's blow goes up to be rolled (gsLedHost.js `swing`), the foes' sounds play,
+    /// and the fallen and the blows at me are kept for the client. `place` names the place shown.
+    pub fn own_step(
+        &mut self,
+        dt: f64,
+        place: &str,
+        loaded: Option<&crate::places::Loaded>,
+        player: [f64; 3],
+        out: &mut Out,
+    ) {
+        use crate::hosts::gs::own_foes::{FoeBlow, OwnFeed};
+        if self.game.own.foes.is_empty() {
+            return;
+        }
+        if self.own_collider.as_ref().is_none_or(|(p, _)| p != place) {
+            self.own_collider = loaded.map(|l| (place.to_owned(), crate::hosts::dungeon::collider_of(&l.scene)));
+        }
+        let Some((_, col)) = self.own_collider.as_ref() else { return };
+        // shortcut: the Enhancements' CombatVoices, acute hearing and the Audio tab's volumes are read at their
+        // defaults (voices on, plain hearing, full volume); read the settings once the page hands them in.
+        let feed = OwnFeed { player, ..OwnFeed::default() };
+        let frame = self.game.own.step(col, dt, &feed);
+        for b in &frame.blows {
+            match b {
+                FoeBlow::Ask(n) => {
+                    if let Some(s) = self.session.as_mut() {
+                        self.hosts.led.swing(OWN_KEY_BASE + n, &mut |f: &Value| s.send_frame(f));
+                    }
+                }
+                FoeBlow::AtMe { n, reaches, .. } => self.own_at_me.push((*n, *reaches)),
+                FoeBlow::AtFoe { .. } => {}
+            }
+        }
+        out.cues.extend(frame.plays.iter().map(|p| dfo_audio::cues::Cue::Play3d {
+            clip: dfo_audio::cues::Clip::Index(p.clip.max(0) as u32),
+            pos: p.at,
+            volume: p.volume,
+            opts: dfo_audio::cues::Opts3d {
+                max_distance: Some(p.max_distance),
+                pitch: p.pitch,
+                distance_model: p.linear.then_some("linear"),
+                ..Default::default()
+            },
+        }));
+        self.own_fell.extend(frame.fell);
     }
 
     /// src/scenes/combatFeelHost.js: the feel's frame time, the frames it notes, its round trip asked, its readout.
-    fn feel_frame(&mut self, now: f64, feed: &GsFeed, out: &mut Out) {
+    fn feel_frame(&mut self, now: f64, feed: &GsFeed, said: &[Value], heard: &[Value], out: &mut Out) {
         if !self.feel_asked {
             return;
         }
@@ -240,10 +302,10 @@ impl GsHostsHere {
             feel.frame(now - t, now);
         }
         self.last_ms = Some(now);
-        for f in &feed.said {
+        for f in feed.said.iter().chain(said) {
             feel.said(f, now);
         }
-        for f in &feed.heard {
+        for f in feed.heard.iter().chain(heard) {
             feel.heard(f, now);
         }
         if let Some(a) = feel.due(now) {

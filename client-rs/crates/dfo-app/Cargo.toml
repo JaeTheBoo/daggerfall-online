@@ -59,22 +59,31 @@ dfo-trades = { path = "../dfo-trades" }
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesd = { path = "../dfo-rulesd" }
+# pkg-winrows-towntalk: the town talk engine (townTalk.js)
+dfo-rulestalk = { path = "../dfo-rulestalk" }
 dfo-rulesf = { path = "../dfo-rulesf" }
+sha2 = "0.10"
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
+dfo-rulesn = { path = "../dfo-rulesn" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
 # pkg-dungeon: wire.js hitSpellFields for a body's spell hit
 dfo-rulesk = { path = "../dfo-rulesk" }
 # pkg-dungeon: bodyLootHost.js owner half and the served swing's damage-frame pass (served_swings)
 dfo-rulesm = { path = "../dfo-rulesm" }
+# hostCombat.js's combat laws: the own foes' landing, voices and sounds
+dfo-rulesw = { path = "../dfo-rulesw" }
+dfo-rulesy = { path = "../dfo-rulesy" }
 # pkg-dungeon: the wear host's kits map
 indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
-dfo-rulesn = { path = "../dfo-rulesn" }
 dfo-ruleso = { path = "../dfo-ruleso" }
 dfo-rulest = { path = "../dfo-rulest" }
+dfo-rulesab = { path = "../dfo-rulesab" }
+# the roads past the Bay: a region's build and the road router (scenes3 tamriel_roads)
+dfo-rulesr = { path = "../dfo-rulesr" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
 dfo-rulesh = { path = "../dfo-rulesh" }
 dfo-netrest = { path = "../dfo-netrest" }
@@ -91,6 +100,7 @@ dfo-quest = { path = "../dfo-quest" }
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
 # also pkg-dungeon: the collapse from exhaustion (out_cold)
+# the gathering hosts' rules (the net's cast, the bodies, a tree's fall, E's press), the acts' door, the action graph
 dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
@@ -102,6 +112,8 @@ dfo-tail = { path = "../dfo-tail" }
 dfo-economy = { path = "../dfo-economy" }
 # pkg-winrows-rulesp: the window rows' flag-backs, second batch (legacy, town book, mentor, traits, warden, starts)
 dfo-rulesp = { path = "../dfo-rulesp" }
+# pkg-winrows-rulesx: the window rows' rules, third batch (room size, anchor landing, harbour towns, timers source)
+dfo-rulesx = { path = "../dfo-rulesx" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
@@ -134,3 +146,4 @@ dfo-wire = { path = "../dfo-wire" }
 audio = ["dfo-audio/device"]
 # Gamepads through gilrs, read each frame into the pad layer.
 gamepad = ["dep:gilrs"]
+

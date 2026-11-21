@@ -95,12 +95,32 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
             let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
             let fh = &rmb.fld_header;
+            let mut sizes: HashMap<u32, [f32; 3]> = HashMap::new();
+            for sub in &rmb.sub_records {
+                let Some(id) = sub.exterior.block3d_object_records.first().map(|m| m.model_id_num as u32) else {
+                    continue;
+                };
+                let arch = &mut doors.arch;
+                if let Some(m) = arch.record_index(id).and_then(|i| arch.mesh(i).ok()) {
+                    sizes.insert(id, m.size);
+                }
+            }
+            // houseFootprintM2: the building's model (its subrecord's first exterior model), its box's width by depth
+            let ground_of = |record: u32| {
+                let sub = rmb.sub_records.get(record as usize);
+                let id = sub.and_then(|s| s.exterior.block3d_object_records.first()).map(|m| m.model_id_num as u32);
+                let size = id.and_then(|id| sizes.get(&id).copied()).unwrap_or([0.0; 3]);
+                let size = serde_json::json!({ "x": size[0], "y": size[1], "z": size[2] });
+                dfo_realm::online::homes::home_footprint_m2(&size, dfo_scene::GLOBAL_SCALE)
+            };
             let building_of = |record: u32| {
                 let n = fh.building_data_list.len().min(fh.num_block_data_records as usize);
                 fh.building_data_list[..n].get(record as usize).map(|b| super::context::Building {
                     building_type: f64::from(b.building_type),
                     faction_id: f64::from(b.faction_id),
                     quality: f64::from(b.quality),
+                    ground: ground_of(record),
+                    town_blocks: (grid.width * grid.height) as f64,
                 })
             };
             let way = |door, kind, record: u32| WayDoor {
@@ -146,6 +166,8 @@ pub struct Room {
     pub people: Vec<RoomPerson>,
     /// The room's action doors, each a box about its model's bounds (the closed matrix).
     pub action_doors: Vec<ActionDoor>,
+    /// The room's shelf-set models (interiorContext.js `shelves`: isShopShelfModel), each a box about its bounds.
+    pub shelves: Vec<Door>,
 }
 
 /// One of a room's people as its record lays it.
@@ -155,6 +177,8 @@ pub struct RoomPerson {
     pub archive: u16,
     pub record: u16,
     pub faction_id: f64,
+    /// The record's position (the arena's gate people are found by it).
+    pub position: u32,
 }
 
 /// One of a room's action doors (interiorLayout.js actionDoors): its closed box and its open turn (native units).
@@ -200,11 +224,21 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
     let action_doors = laid
         .action_doors
         .iter()
-        .map(|d| {
-            let (centre, size) =
-                kit.model(d.placed.model_id).map_or(([0.0; 3], [1.0, 2.0, 0.2]), |m| bounds(&m.positions));
+        // a door whose model this data set lacks is skipped, as load_interior lays no mesh for it
+        .filter_map(|d| {
+            let (centre, size) = bounds(&kit.model(d.placed.model_id)?.positions);
             let door = Door { matrix: d.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size };
-            ActionDoor { door, open_rotation: d.open_rotation }
+            Some(ActionDoor { door, open_rotation: d.open_rotation })
+        })
+        .collect();
+    // interiorContext.js: a placement whose model is a shop shelf's (shopStock.js isShopShelfModel) is a shelf
+    let shelves = laid
+        .placements
+        .iter()
+        .filter(|p| dfo_tail::decor::catalogue::is_shop_shelf_model(Some(&serde_json::json!(p.placed.model_id))))
+        .filter_map(|p| {
+            let (centre, size) = bounds(&kit.model(p.placed.model_id)?.positions);
+            Some(Door { matrix: p.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size })
         })
         .collect();
     let s = GLOBAL;
@@ -217,6 +251,7 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
             archive: o.texture_archive,
             record: o.texture_record,
             faction_id: f64::from(o.faction_id),
+            position: o.position as u32,
         })
         .collect();
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
@@ -227,6 +262,7 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
         treasure,
         people,
         action_doors,
+        shelves,
     })
 }
 
@@ -269,6 +305,28 @@ pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
     };
     let id = loc.map_table_data.map_id as u32;
     (id > 0).then(|| format!("dungeon:m{id}{tag}"))
+}
+
+/// worldModes.js roomIdentity's dungeon arm for a Bay dungeon: its MAPS row's mapId, region and name, and the size
+/// it is built at online (smallerDungeons.js dungeonRoomSize). None where the place is no Bay dungeon.
+// shortcut: no `instance` (placeInstance) and no curated `+n`: the client lays neither; add them with those slots.
+pub fn dungeon_identity(arena2: &Path, place: &Place) -> Option<serde_json::Value> {
+    let Place::Dungeon { .. } = place else { return None };
+    let loc = crate::places::bay_row(arena2, place).ok()??;
+    let site = DungeonSite::of_location(&loc)?;
+    let size = match online_size(&site, false) {
+        dfo_scene::dungeon::DungeonSize::Medium => "medium",
+        dfo_scene::dungeon::DungeonSize::Small => "small",
+        dfo_scene::dungeon::DungeonSize::Full => "full",
+    };
+    Some(serde_json::json!({
+        "kind": "dungeon",
+        "mapId": loc.map_table_data.map_id as u32,
+        "regionIndex": loc.region_index,
+        "name": loc.name,
+        "size": size,
+        "instance": null,
+    }))
 }
 
 /// activate.js `rayAabb`: the ray's distance to the box, 0 from inside it, or None when it misses.

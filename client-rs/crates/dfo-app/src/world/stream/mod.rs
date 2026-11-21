@@ -15,6 +15,9 @@ pub mod midring;
 pub mod ocean_holes;
 pub mod online;
 pub mod poi;
+// pkg-winrows-livingidx
+pub mod living_names;
+// pkg-winrows-livingidx end
 
 use std::time::Instant;
 
@@ -158,7 +161,7 @@ impl Hosts {
             Some(PixelLand { samples, tiles, rect, flats: g.pixel_flats(p).unwrap_or(&[]) })
         };
         self.landmarks.frame(&g.lands_frame(), &land);
-        let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from));
+        let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from), self.frame_ms / 1000.0);
         let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
         let mut scene = base.clone();

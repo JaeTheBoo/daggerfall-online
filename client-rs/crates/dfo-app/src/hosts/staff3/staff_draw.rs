@@ -105,7 +105,7 @@ pub fn until_words(until: f64) -> String {
 }
 
 /// Broken-down time: year, month, day, hour, minute, second.
-type Civil = (i64, i64, i64, i64, i64, i64);
+pub(crate) type Civil = (i64, i64, i64, i64, i64, i64);
 
 fn civil_utc(s: i64) -> Civil {
     let (days, rem) = (s.div_euclid(86400), s.rem_euclid(86400));
@@ -123,7 +123,7 @@ fn civil_utc(s: i64) -> Civil {
 }
 
 #[cfg(unix)]
-fn civil_local(s: i64) -> Civil {
+pub(crate) fn civil_local(s: i64) -> Civil {
     let t: libc::time_t = s as libc::time_t;
     // SAFETY: localtime_r writes only into `tm`, which lives on this frame; a null answer falls back to UTC.
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };
@@ -138,7 +138,7 @@ fn civil_local(s: i64) -> Civil {
 /// Windows: the zone's offset as it stands now (GetTimeZoneInformation).
 // shortcut: today's offset, not the one at `s`; a freeze across a daylight-saving change reads an hour off.
 #[cfg(windows)]
-fn civil_local(s: i64) -> Civil {
+pub(crate) fn civil_local(s: i64) -> Civil {
     use windows_sys::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
     // SAFETY: GetTimeZoneInformation writes only into `tzi`, which lives on this frame.
     let mut tzi: TIME_ZONE_INFORMATION = unsafe { std::mem::zeroed() };
@@ -152,7 +152,7 @@ fn civil_local(s: i64) -> Civil {
 }
 
 #[cfg(not(any(unix, windows)))]
-fn civil_local(s: i64) -> Civil {
+pub(crate) fn civil_local(s: i64) -> Civil {
     civil_utc(s)
 }
 

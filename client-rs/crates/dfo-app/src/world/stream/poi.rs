@@ -6,9 +6,10 @@
 //! Departures, named: a POI stands whole once its bytes are held, stands kept to the 4 ms budget a frame between
 //! POIs (the JS steps within one);
 //! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
-//! `poi_bakes`) with its emission map (bakeEmissionSteps) as its glow, no sampler and no blend sort; the part's
-//! scale rides in its model matrix; a part casts the sun's shadow while its `shadow` holds. Its colliders ([`PoiStand::colliders`]) and lights
-//! ([`PoiStand::lights`]) are the client's to file and light. The bytes come in through [`PoiStand::assets`]:
+//! `poi_bakes`) with its emission map (bakeEmissionSteps) as its glow, and no sampler and no blend sort; the part's
+//! scale rides in its model matrix; a part casts the sun's shadow while its `shadow` holds. Its colliders
+//! ([`PoiStand::colliders`]) and lights ([`PoiStand::lights`]) are the client's to file and light. The bytes come in
+//! through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
@@ -156,7 +157,7 @@ impl PoiStand {
                     let collide = (e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice).iter())
                         .map(|p| p.get("collide").and_then(Value::as_str) == Some("mesh"))
                         .collect();
-                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, lights, collide, casts, y });
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, casts, lights, collide, y });
                     changed = true;
                 }
                 Ok(None) => {}
@@ -294,7 +295,8 @@ impl PoiStand {
             None => None,
         };
         let glow = emission(glow_image, (image.0, image.1), m);
-        let mut td = TextureData::plain(key, image.0, image.1, albedo(image.2, image.0 as usize, image.1 as usize, m));
+        let (w, h) = (image.0 as usize, image.1 as usize);
+        let mut td = TextureData::plain(key, image.0, image.1, albedo(image.2, w, h, m));
         td.glow = glow;
         self.textures.push(td);
         // pkg-worldhosts-passes end

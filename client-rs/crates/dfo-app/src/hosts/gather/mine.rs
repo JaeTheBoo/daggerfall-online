@@ -40,6 +40,7 @@ pub fn plan(n: &Node, rows: &dyn GatherRows) -> Plan {
         verb,
         rest,
         ready,
+        loot: false,
         needs_rank: None,
         profession: "mining",
     };

@@ -184,6 +184,13 @@ impl SceneBook {
         })
     }
 
+    // pkg-winrows-timers
+    /// starfallHost.js timerRows' `decided(key)`: a star held (the hub's word) or its ledger held or lost.
+    pub fn star_decided(&self, key: &str) -> bool {
+        let p = self.ledgers.get(key).and_then(|l| l.get("p")).and_then(Value::as_f64);
+        self.held.contains_key(key) || p == Some(P_HELD) || p == Some(P_LOST)
+    }
+
     /// The Rocket's stage moment (ms, the relay's clock) while the hub's event is the Rocket: `Number(ev.at)`, NaN
     /// when the word carries none (rocketPhase reads that as the cycle's first moment). Its fade in and out over
     /// ROCKET_FADE_S is the frame's (createRocket `tick`).

@@ -27,6 +27,9 @@ pub struct WindDay {
     pub minutes: f64,
     pub mode: DebugMode,
     pub gust_test: bool,
+    /// The outdoors' wind's unit direction (windDrive.js `dir`) while the enhanced sky's wind is known, else None: the
+    /// mod keeps its own daily heading.
+    pub heading: Option<[f64; 2]>,
 }
 
 /// The mod's runtime on this screen: the model, the presentation and the particles step every client frame (drawn
@@ -107,8 +110,7 @@ impl Wind {
             season,
             climate: day.climate,
             map_pixel: (day.map_pixel.0 as i64, day.map_pixel.1 as i64),
-            // shortcut: no cloud wind (windDrive) reaches the app yet, so the mod keeps its own daily heading.
-            heading: None,
+            heading: day.heading,
             settings: None,
         });
         if !wf.on {
