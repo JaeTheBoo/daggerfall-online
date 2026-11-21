@@ -1,0 +1,289 @@
+//! The living world stood in the app (src/scenes/pixelBuild.js's `new LivingTown(nav, ...)`, stepped as
+//! src/scenes/world.js steps `p.population.update`): one dfo-society LivingTown a built town pixel, made when the
+//! streamed world reports the pixel's town built and dropped with the pixel. Each frame every town lays its people
+//! for the day, and the people on the street come back as the frame's townsfolk mobiles.
+//!
+//! The streamed world hands the towns in through [`PixelBuilds`] (a plain trait: the build owns the nav grid, the
+//! buildings and the doors). The roads' word (who is away, who visits) comes through [`RoadsDoor`]: the trips over
+//! the world's registry (world/living_trips.rs, world/living_books.rs) stand where the registry does.
+//!
+//! The living world decides nothing the server keeps: its people are the client's own street (CLIENT-DECIDES,
+//! as the JS's). Its rules are dfo-society's.
+
+use std::cell::Cell;
+use std::rc::Rc;
+
+use dfo_intent::{Mobile, MobileAnim, MobileKind};
+use dfo_items::dfrandom::DfRandom;
+use dfo_society::lw_census::{CensusWorld, LwBuilding, LwTown};
+use dfo_society::lw_living_town::{LivingHost, LivingTown, RoadsWord, TownInput};
+use dfo_society::lw_places::Door;
+use dfo_society::lw_town_paths::NavGrid;
+
+/// src/systems/worldTick.js CLASSIC_MINUTES_PER_SECOND: the living clock's rate offline.
+pub const CLASSIC_MINUTES_PER_SECOND: f64 = 12.0 / 60.0;
+/// src/characters/mobile/mobilePerson.js PERSON_MOVE_SPEED (m/s).
+pub const PERSON_MOVE_SPEED: f64 = 1.3;
+/// The mobiles' ids the living world's people take: above every server id the source hands out.
+pub const LIVING_ID_BASE: u64 = 1 << 48;
+
+/// A town pixel built by the streamed world: what `new LivingTown(nav, livingOf)` reads.
+pub struct TownBuilt {
+    /// The pixel's world key (`worldPixelKey`).
+    pub key: i64,
+    pub grid: Box<dyn NavGrid>,
+    pub town: LwTown,
+    pub buildings: Vec<LwBuilding>,
+    pub doors: Vec<Door>,
+    pub town_name: Option<String>,
+    pub region_name: Option<String>,
+    /// The location frame's origin in scene metres (x, z): a body's place is in that frame.
+    pub origin: [f64; 2],
+}
+
+/// The streamed world's per-pixel build events, as the living world takes them.
+pub trait PixelBuilds {
+    /// A town pixel is built (its nav grid, buildings and doors laid).
+    fn town_built(&mut self, built: TownBuilt);
+    /// A pixel's build is dropped.
+    fn pixel_dropped(&mut self, key: i64);
+}
+
+/// The roads' word for a town's day (src/scenes/world.js `livingTripsOf`): None while its ways are still asked.
+pub trait RoadsDoor {
+    fn trips_of(&mut self, town: &LwTown, day: f64) -> Option<RoadsWord>;
+}
+
+/// The census's world reads (src/world/worldWide/worldGrid.js `areaRace`, src/characters/areaNameBank.js
+/// `nameBankOfArea`, src/characters/personNames.js `personName`) over the crates' tables.
+pub struct AppCensus;
+
+impl CensusWorld for AppCensus {
+    fn area_race(&self, area: f64) -> Option<String> {
+        let a = area as i64;
+        if dfo_events::gate::site::is_bay_area(a) {
+            let red = dfo_assets::maps::REGION_RACES.get(a as usize) == Some(&1);
+            return Some(if red { "Redguard" } else { "Breton" }.into());
+        }
+        let t = dfo_travel::world::theatre_of_area(area);
+        if t <= 0 {
+            return None;
+        }
+        let key = dfo_rulesg::past_bay_rows::THEATRE_KEYS.get(t as usize)?;
+        let race = dfo_rulesg::tamriel_people::PROVINCE_RACES.iter().find(|p| p.0 == *key).and_then(|p| p.1);
+        Some(race.unwrap_or("Imperial").into())
+    }
+    fn theatre_of_area(&self, area: f64) -> f64 {
+        dfo_travel::world::theatre_of_area(area) as f64
+    }
+    fn biome_key_at(&self, _px: f64, _py: f64) -> Option<String> {
+        // shortcut: src/world/tamriel/tamrielBiomes.js tamrielBiomeAt is not ported; a town's dress then reads
+        // its race alone. Port it with the land past the Bay's biomes.
+        None
+    }
+    fn name_bank_of_area(&self, area: f64) -> i32 {
+        use dfo_rulesg::tamriel_people::{name_bank_of_race, BANK_IMPERIAL};
+        // shortcut: a Bay area reads its race's bank; the JS reads getNameBankOfRegion, whose few special regions
+        // are not ported (src/characters/nameHelper.js getNameBankOfRegion).
+        match self.area_race(area).as_deref() {
+            Some("Imperial") => BANK_IMPERIAL as i32,
+            r => name_bank_of_race(r.unwrap_or("Breton")) as i32,
+        }
+    }
+    fn person_name(&self, srand: u32, bank: i32, gender: i32, race: &str, region: f64, home: Option<&str>) -> String {
+        let mut rng = DfRandom::new(srand);
+        let name =
+            dfo_netrest::names::region::person_name(&mut rng, bank as f64, gender as f64, Some(race), region, home);
+        name.unwrap_or_default()
+    }
+    fn full_name(&self, srand: u32, bank: i32, gender: i32) -> String {
+        let mut rng = DfRandom::new(srand);
+        dfo_items::painting::full_name(&mut rng, bank.clamp(0, 7) as usize, gender == 1, "sen")
+    }
+}
+
+/// What a town asks of the app: the clock, its rate, the player's name, the roads' word.
+struct AppLiving {
+    clock: Rc<Cell<f64>>,
+    player: Rc<std::cell::RefCell<Option<String>>>,
+    roads: Option<Rc<std::cell::RefCell<dyn RoadsDoor>>>,
+    town: LwTown,
+}
+
+impl LivingHost for AppLiving {
+    fn clock(&self) -> f64 {
+        self.clock.get()
+    }
+    fn rate(&self) -> f64 {
+        // shortcut: online the JS reads livingBaseRate (the shared clock's); the app's sky runs the classic rate.
+        CLASSIC_MINUTES_PER_SECOND
+    }
+    fn player_name(&self) -> Option<String> {
+        self.player.borrow().clone()
+    }
+    fn has_trips(&self) -> bool {
+        self.roads.is_some()
+    }
+    fn trips_of(&mut self, day: f64) -> Option<RoadsWord> {
+        self.roads.as_ref()?.borrow_mut().trips_of(&self.town, day)
+    }
+}
+
+/// One standing town.
+struct Standing {
+    key: i64,
+    town: LivingTown,
+    origin: [f64; 2],
+}
+
+/// The living world's host.
+#[derive(Default)]
+pub struct LivingWorld {
+    towns: Vec<Standing>,
+    /// The sky's minute since the epoch, as the frame's minute of the day carries it.
+    clock: Rc<Cell<f64>>,
+    last_minute: Option<u16>,
+    player: Rc<std::cell::RefCell<Option<String>>>,
+    pub roads: Option<Rc<std::cell::RefCell<dyn RoadsDoor>>>,
+}
+
+impl PixelBuilds for LivingWorld {
+    fn town_built(&mut self, b: TownBuilt) {
+        self.pixel_dropped(b.key);
+        let host = AppLiving {
+            clock: self.clock.clone(),
+            player: self.player.clone(),
+            roads: self.roads.clone(),
+            town: b.town.clone(),
+        };
+        // pixelBuild.js: mpm PERSON_MOVE_SPEED / livingBaseRate()
+        let input = TownInput {
+            grid: b.grid,
+            town: b.town,
+            buildings: b.buildings,
+            doors: b.doors,
+            places: None,
+            mpm: PERSON_MOVE_SPEED / CLASSIC_MINUTES_PER_SECOND,
+            town_name: b.town_name,
+            region_name: b.region_name,
+            world: &AppCensus,
+        };
+        self.towns.push(Standing { key: b.key, town: LivingTown::new(input, Box::new(host)), origin: b.origin });
+    }
+    fn pixel_dropped(&mut self, key: i64) {
+        self.towns.retain(|t| t.key != key);
+    }
+}
+
+impl LivingWorld {
+    pub fn new() -> LivingWorld {
+        LivingWorld::default()
+    }
+
+    /// How many towns stand.
+    #[cfg(test)]
+    fn len(&self) -> usize {
+        self.towns.len()
+    }
+
+    /// One frame: the clock carried, every town's day laid (`population.update(dt, local, yaw, ...)`), and the
+    /// people on its street as mobiles in scene metres. `paused` freezes the street (a talk window's `dt` 0).
+    pub fn frame(&mut self, dt: f64, minute: u16, eye: [f64; 3], yaw: f64, player: Option<&str>) -> Vec<Mobile> {
+        if let Some(last) = self.last_minute {
+            self.clock.set(self.clock.get() + (minute as f64 - last as f64).rem_euclid(1440.0));
+        } else {
+            self.clock.set(minute as f64);
+        }
+        self.last_minute = Some(minute);
+        *self.player.borrow_mut() = player.map(str::to_string);
+        let mut out = Vec::new();
+        for s in &mut self.towns {
+            let local = [eye[0] - s.origin[0], eye[1], eye[2] - s.origin[1]];
+            for row in s.town.update(dt, local, yaw) {
+                let Some(r) = s.town.pool.get(row) else { continue };
+                let b = &r.body;
+                out.push(Mobile {
+                    id: LIVING_ID_BASE + (s.key as u64 & 0xffff_ffff) * 1024 + row as u64,
+                    kind: MobileKind::Person { archive: b.archive.max(0) as u16 },
+                    anim: if b.moving { MobileAnim::Move } else { MobileAnim::Idle },
+                    feet: [(b.pos[0] + s.origin[0]) as f32, b.pos[1] as f32, (b.pos[2] + s.origin[1]) as f32],
+                    yaw: b.yaw as f32,
+                });
+            }
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An open square of street.
+    struct Open(usize);
+    impl NavGrid for Open {
+        fn width(&self) -> usize {
+            self.0
+        }
+        fn height(&self) -> usize {
+            self.0
+        }
+        fn weight_at(&self, _: i64, _: i64) -> f64 {
+            1.0
+        }
+    }
+
+    fn built(key: i64) -> TownBuilt {
+        TownBuilt {
+            key,
+            grid: Box::new(Open(32)),
+            town: LwTown {
+                map_id: 7.0,
+                name: Some("Ashby".into()),
+                px: Some(200.0),
+                py: Some(210.0),
+                blocks: 1.0,
+                ..LwTown::default()
+            },
+            buildings: Vec::new(),
+            doors: Vec::new(),
+            town_name: Some("Ashby".into()),
+            region_name: Some("Daggerfall".into()),
+            origin: [100.0, 50.0],
+        }
+    }
+
+    #[test]
+    fn a_built_pixel_stands_a_town_and_a_dropped_one_takes_it() {
+        let mut w = LivingWorld::new();
+        w.town_built(built(5));
+        w.town_built(built(5));
+        assert_eq!(w.len(), 1, "a pixel built again stands one town");
+        w.town_built(built(6));
+        assert_eq!(w.len(), 2);
+        w.pixel_dropped(5);
+        assert_eq!(w.len(), 1);
+    }
+
+    #[test]
+    fn a_frame_lays_the_street_in_scene_metres() {
+        let mut w = LivingWorld::new();
+        w.town_built(built(5));
+        let mut seen = Vec::new();
+        for i in 0..20 {
+            seen = w.frame(0.1, 600 + i, [116.0, 0.0, 66.0], 0.0, Some("Hero"));
+        }
+        for m in &seen {
+            assert!(m.id >= LIVING_ID_BASE);
+            assert!(matches!(m.kind, MobileKind::Person { .. }));
+        }
+        assert!(w.clock.get() >= 619.0, "the clock carried the minutes");
+    }
+
+    #[test]
+    fn the_census_reads_the_bay_and_the_provinces() {
+        let c = AppCensus;
+        assert!(matches!(c.area_race(0.0).as_deref(), Some("Breton" | "Redguard")));
+        assert!(!c.full_name(12345, 0, 0).is_empty());
+    }
+}

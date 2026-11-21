@@ -111,6 +111,13 @@ pub struct Client {
     pub hosts: crate::hosts::exterior::ExteriorHosts,
     /// The combat list's scene hosts (hosts/combat): the fight, the magic, the open zone, the staff, the sea, the party.
     pub combat: crate::hosts::combat::CombatHosts,
+    /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
+    pub dungeon: crate::hosts::dungeon::DungeonHosts,
+    /// The client-run quest machine (hosts/quest).
+    pub quest: crate::hosts::quest::QuestHost,
+    /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
+    pub living: crate::hosts::living::LivingWorld,
+    pub living_people: Vec<dfo_intent::Mobile>,
 }
 
 impl Client {
@@ -175,6 +182,10 @@ impl Client {
             fx_batches: Vec::new(),
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
+            dungeon: Default::default(),
+            quest: crate::hosts::quest::QuestHost::new(),
+            living: crate::hosts::living::LivingWorld::new(),
+            living_people: Vec::new(),
         }
     }
 
@@ -215,6 +226,7 @@ impl Client {
         self.scene = std::mem::take(&mut loaded.scene);
         self.panels.feed.automap = (loaded.kind == Kind::Dungeon).then(|| crate::panels::automap::feed_of(&self.scene));
         self.renderer.load_scene(gpu, &self.scene)?;
+        self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
         // load_scene keeps the last place's water: the new place's goes up in its stead.
         self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
         self.renderer.set_fx(gpu, &FxFrame::default());
@@ -428,7 +440,8 @@ impl Client {
             fog: self.world.lighting.fog_color.map(f64::from),
             store,
         };
-        let host_out = self.hosts.step(&hf);
+        let mut host_out = self.hosts.step(&hf);
+        self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -441,11 +454,26 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        let (view, player) = (self.source.view(), self.source.player());
+        let minute = view.minute;
+        if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
+            let f = &mut self.panels.feed;
+            (f.quests, f.tracked_quest, f.find_pixels) = self.quest.feed_rows();
+        }
+        self.quest.acts.intents.drain(..).for_each(|i| self.input.push(i));
+        self.screens.sounds.extend(self.quest.acts.sounds.drain(..).map(|id| id as u32));
+        if let Some(h) = &mut self.hud {
+            self.quest.acts.says.drain(..).for_each(|t| h.text.say(&t));
+        }
+        let name = player.map(|p| p.name.as_str());
+        self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
         if let Some(h) = &mut self.hud {
-            h.tracker = self.source.player().and_then(|p| p.tracker.as_ref()).map(crate::hud::tracker_frame);
+            let own = self.quest.tracker();
+            h.tracker =
+                self.source.player().and_then(|p| p.tracker.as_ref()).or(own.as_ref()).map(crate::hud::tracker_frame);
             if !self.screens.is_open() {
                 h.tick(dt);
             }
@@ -567,11 +595,16 @@ impl Client {
         let land =
             self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g as &dyn crate::world::frame::GroundQuery);
         self.world.sea = self.sea;
-        self.world.frame(gpu, layout, &self.lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        let mut lighting = self.lighting.clone();
+        self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {
             eprintln!("boats: {e}");
+        }
+        if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
+            eprintln!("dungeon hosts: {e}");
         }
         for &(i, id) in &self.fx_batches {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
