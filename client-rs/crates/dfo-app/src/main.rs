@@ -22,6 +22,9 @@
 //! layers over the samples with no window up, `hudedit` the same with the HUD editor up.
 //! `--skin classic|enhanced-plain|enhanced` picks the skin for the run, `--dress grimoire` the DFO Grimoire dress over Enhanced Plus. `--press x,y;x,y` presses the window up (window
 //! pixels) before the shot.
+//! `--online` signs in and plays: the sign-in form, the account's characters, then the picked one's place over the
+//! relay and the game server (src/online). A session kept from an earlier run makes it the default; `--offline` keeps
+//! the viewer. `DFO_RELAY` names another relay (a local one, `ws://127.0.0.1:...`).
 
 mod audio;
 mod bindings;
@@ -39,6 +42,7 @@ mod junction;
 #[allow(dead_code)] // land_view_read waits on the world host reading the radius (outdoor.rs keeps DFU's 3)
 mod land_view;
 mod offline;
+mod online;
 mod outdoor;
 #[allow(dead_code)] // no worn UI pack is chosen in the app yet; the classic art loaders ask PackArt once one is
 mod pack_art;
@@ -112,6 +116,9 @@ struct Args {
     scene: Option<String>,
     /// `--host newera`: an exterior host's offline sample (hosts/exterior; `combat` the combat hosts'), its word as the relay would give it.
     host: Option<String>,
+    /// `--online` / `--offline`: the online build, or the viewer whatever is kept.
+    online: bool,
+    offline: bool,
 }
 
 /// The pixel of a place the command line names by `Region/Location`: off the world's grid, so it is found by its
@@ -196,6 +203,8 @@ fn parse(args: &[String]) -> Result<Args, String> {
     out.no_intro = args.iter().any(|a| a == "--no-intro");
     out.no_mobiles = args.iter().any(|a| a == "--no-mobiles");
     out.walk = args.iter().any(|a| a == "--walk");
+    out.online = args.iter().any(|a| a == "--online");
+    out.offline = args.iter().any(|a| a == "--offline");
     if let Some(v) = value("--screen")? {
         out.loot = v == "loot";
         out.pop = [("mouse", false), ("joystick", true)].into_iter().find(|(n, _)| *n == v).map(|(_, j)| j);
@@ -494,22 +503,30 @@ impl App {
             config.format = *f;
         }
         surface.configure(&gpu.device, &config);
+        let a = &self.args;
+        let online = !a.offline && a.snapshot.is_none() && (a.online || (a.place.is_none() && online::kept_session()));
+        let front = online.then(online::front::Front::default);
+        let world: Box<dyn dfo_intent::WorldSource> = match &front {
+            Some(f) => Box::new(online::OnlineWorld::live(f.clone()).map_err(|e| format!("online: {e}"))?),
+            None => Box::new(source(&self.args)),
+        };
         let mut client = Client::new(
             &gpu,
             config.format,
-            Box::new(source(&self.args)),
+            world,
             dfo_assets::arena2_path(),
             self.args.ground,
             config.width as f32 / config.height as f32,
         );
+        client.front = front;
+        // the online build's front is its sign-in form: no splash, film or title before it
+        let no_intro = self.args.no_intro || online;
         let intro = match dfo_assets::arena2_path() {
-            Some(a) if !self.args.no_intro => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
+            Some(a) if !no_intro => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
             _ => None,
         };
         let door = match dfo_assets::arena2_path() {
-            Some(a) if !self.args.no_intro => {
-                FrontDoor::open(&gpu, config.format, &a, client.audio.engine.clone(), None)
-            }
+            Some(a) if !no_intro => FrontDoor::open(&gpu, config.format, &a, client.audio.engine.clone(), None),
             _ => None,
         };
         // Behind the splash the first place loads at its first frame after it, not before it shows.
@@ -698,6 +715,19 @@ impl ApplicationHandler for App {
         {
             s.duck = false;
             film::duck(&s.client.audio.engine);
+        }
+        // The sign-in form and the character pick take every key while they are up, and the mouse stays free.
+        if let Some(front) = s.client.front.clone().filter(|f| f.lock().up()) {
+            match &event {
+                WindowEvent::KeyboardInput { event: k, .. } => {
+                    if k.state == ElementState::Pressed && front.lock().winit_key(&k.logical_key, k.text.as_deref()) {
+                        el.exit();
+                    }
+                    return;
+                }
+                WindowEvent::MouseInput { .. } => return,
+                _ => {}
+            }
         }
         let was_open = s.client.covered();
         match event {

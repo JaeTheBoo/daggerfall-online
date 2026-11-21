@@ -607,12 +607,14 @@ dependencies = [
  "dfo-video",
  "dfo-wire",
  "dfo-worldrules",
+ "futures-util",
  "gilrs",
  "image-webp",
  "jpeg-decoder",
  "png",
  "serde",
  "serde_json",
+ "tokio",
  "winit",
 ]
 

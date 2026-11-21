@@ -120,6 +120,8 @@ pub struct Client {
     pub living_people: Vec<dfo_intent::Mobile>,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
+    /// The online build's sign-in form and character pick (src/online), over everything while it is up.
+    pub front: Option<crate::online::front::Front>,
 }
 
 impl Client {
@@ -139,6 +141,7 @@ impl Client {
             .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
         let roads = crate::junction::load_roads(&crate::junction::default_bag(), arena2.as_deref());
         Client {
+            front: None,
             source,
             ground,
             renderer: Renderer::new(gpu, format),
@@ -638,6 +641,14 @@ impl Client {
             let skin = self.skin();
             if let Some(art) = self.screens.art.as_mut() {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
+            }
+        }
+        if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
+            let f = f.lock();
+            if f.up() {
+                let mut q = dfo_ui::Quads::new();
+                f.draw(&mut q, &art.fonts[3], (f64::from(width), f64::from(height)));
+                art.ui.draw(gpu, target, width, height, &q, None);
             }
         }
     }
