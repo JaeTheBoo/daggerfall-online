@@ -69,6 +69,15 @@ pub struct AcctBook {
     pub firm_said: Option<(String, bool)>,
     /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
     pub family_asked: Option<FamilyAsk>,
+    /// The mantle passed and its tombstone kept: the Succession waits on the player's choice (legacyHost.js
+    /// passMantle's `outcome`, world.js openLegacySuccession).
+    pub heir_wait: bool,
+    /// The Succession window to open (taken by the client).
+    pub open_succession: bool,
+    /// The Succession window's press while `heir_wait` holds: the chosen key, or `None` for End the line.
+    pub heir_asked: Option<Option<String>>,
+    /// A switch waiting on its save (legacyHost.js switchTo: `saveNow` first): the member's realm character.
+    pub switch_after_save: Option<String>,
     /// The character to play next (legacyHost.js switchTo's `play`, world.js `loadCharacter`: online a member is a
     /// realm character of their own, joined as any is); `Some(None)`: back to the characters (the mantle passed).
     pub leave: Option<Option<String>>,
@@ -244,10 +253,23 @@ impl AcctBook {
                 }
                 self.asks.extend(crate::account_routes::realm_lineages());
             }
+            // legacyHost.js switchTo's saveNow: the switch goes only once the save is kept
+            "realmPut" => {
+                let to = self.switch_after_save.take();
+                if let (true, Some(r)) = (ok, self.realm.as_mut()) {
+                    r.2 = data.get("seq").and_then(Value::as_f64).unwrap_or(r.2 + 1.0);
+                }
+                match (ok, to) {
+                    (true, Some(cid)) => self.leave = Some(Some(cid)),
+                    (false, Some(_)) => self.said.push("Your game could not be saved here right now.".into()),
+                    _ => {}
+                }
+            }
             // legacyHost.js entomb: the retired elder's character is the realm's tombstone; back to the characters
             "realmDie" => {
                 if ok {
-                    self.leave = Some(None);
+                    self.heir_wait = true;
+                    self.open_succession = true;
                 } else {
                     self.said.push(
                         "The realm has not recorded this death yet. It will try again before anyone carries on.".into(),
@@ -318,6 +340,11 @@ impl AcctBook {
             ("reforge", "Press") if ask.args.iter().any(|a| a.trim() == "page: Scry") => {
                 let at = ask.args.iter().find_map(|a| a.trim().strip_prefix("at: Row("));
                 self.scry_asked = at.and_then(|r| r.trim_end_matches(')').parse().ok());
+                return Some(UiRoute::Window);
+            }
+            // world.js openLegacySuccession's choose(key) -> succeed, and End -> endLine, while the mantle's waits
+            ("succession", v @ ("Choose" | "End")) if self.heir_wait => {
+                self.heir_asked = Some((v == "Choose").then(|| ask.args.first().cloned().unwrap_or_default()));
                 return Some(UiRoute::Window);
             }
             // familyPages.js's presses: legacyHost.js switchTo, passMantle, moveFamilySeat, markHome
@@ -478,6 +505,16 @@ impl AcctBook {
     pub fn ask_die(&mut self, why: &str) -> bool {
         let Some((id, lease, _)) = self.realm.clone() else { return false };
         let a = crate::account_routes::realm_die(&id.into(), &lease.into(), &why.into(), &serde_json::json!({}));
+        a.map(|a| self.asks.push(a)).is_ok()
+    }
+
+    /// legacyHost.js `deps.saveNow()` online: the save put under the joined lease at the next sequence
+    /// (realmSaves.js realmPut). Whether it was asked.
+    pub fn save_now(&mut self, save: &Value) -> bool {
+        let Some((id, lease, seq)) = self.realm.clone() else { return false };
+        let opts = serde_json::json!({ "lease": lease, "seq": seq + 1.0 });
+        let text = Value::String(save.to_string());
+        let a = crate::account_routes::realm_put(&id.into(), &opts, &text, &serde_json::json!({}));
         a.map(|a| self.asks.push(a)).is_ok()
     }
 

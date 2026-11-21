@@ -137,10 +137,14 @@ pub fn take_press(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Opt
                 acct.said.push(format!("{} has no realm character yet.", s(&p, "given")));
                 return;
             };
-            // shortcut: no save is put first (saveNow): online the realm's acts keep the record as they land
+            // saveNow first: the switch goes when the realm keeps the save (inbound_acct `realmPut`)
+            if !acct.save_now(e) {
+                acct.said.push("Your game could not be saved here right now.".into());
+                return;
+            }
             fam::set_current(&mut f, &pid.into());
             acct.lineage_put(&id, &f, &base);
-            acct.leave = Some(Some(cid));
+            acct.switch_after_save = Some(cid);
         }
         FamilyAsk::Mantle => {
             let Some(p) = fam::current_of(&f).cloned() else { return };
@@ -210,6 +214,65 @@ pub fn take_press(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Opt
             }
         }
     }
+}
+
+/// The mantle's Succession (world.js openLegacySuccession over legacyHost.js `fallOutcome`), while it waits.
+pub fn succession(world: &dfo_net::intent::NetWorld, e: &Value, ctx: &Ctx) -> Option<dfo_ui_systems::legacy::Succession> {
+    if !world.acct.heir_wait {
+        return None;
+    }
+    let lines = world.acct.lineages.as_deref().unwrap_or_default();
+    let f = lines.get(mine(lines, e.get("id").and_then(Value::as_str))?)?.get("record")?;
+    let fall = dfo_tail::legacy::host::fall_outcome(f, Some(&ctx.settings));
+    (!fall.is_null()).then(|| crate::hosts::windows::legacy::succession_of(f, &fall))
+}
+
+/// The Succession's press: legacyHost.js `succeed(choice)` (the heir made current, of age, then played) or `endLine`.
+// shortcut: a newborn heir is not born online (addChild, legacyRealmBirth); upgrade with the realm's birth door.
+pub fn take_heir(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Option<f64>) {
+    let Some(asked) = world.acct.heir_asked.take() else { return };
+    let lines = world.acct.lineages.clone().unwrap_or_default();
+    let Some(l) = mine(&lines, e.get("id").and_then(Value::as_str)).and_then(|i| lines.get(i)) else { return };
+    let mut f = l.get("record").cloned().unwrap_or(Value::Null);
+    let (id, base) = (l.get("id").cloned().unwrap_or(Value::Null), l.get("rev").cloned().unwrap_or(Value::Null));
+    let acct = &mut world.acct;
+    let Some(key) = asked else {
+        fam::end_family(&mut f, minutes.unwrap_or(0.0).floor().into());
+        acct.lineage_put(&id, &f, &base);
+        acct.heir_wait = false;
+        acct.leave = Some(None);
+        return;
+    };
+    if key == "newborn" {
+        acct.said.push("A newborn heir cannot be raised online yet. Choose a grown member of the house.".into());
+        acct.open_succession = true;
+        return;
+    }
+    let pid = key.strip_prefix('p').and_then(|n| n.parse::<i64>().ok()).map(Value::from);
+    let heir = fam::person_of(&f, pid.as_ref()).cloned().filter(|h| {
+        fam::is_alive(Some(h)) && kind(h) == "member" && h.get("retired").is_none_or(Value::is_null)
+    });
+    let Some(heir) = heir else {
+        acct.said.push("That one cannot take up the name now.".into());
+        acct.open_succession = true;
+        return;
+    };
+    if let Some(q) = f
+        .get_mut("people")
+        .and_then(Value::as_array_mut)
+        .and_then(|ps| ps.iter_mut().find(|q| q.get("id") == heir.get("id")))
+    {
+        q["minor"] = false.into();
+    }
+    fam::set_current(&mut f, heir.get("id").unwrap_or(&Value::Null));
+    fam::touch(&mut f);
+    acct.lineage_put(&id, &f, &base);
+    acct.heir_wait = false;
+    let cid = heir.get("characterId").or(heir.get("character")).and_then(Value::as_str).map(str::to_string);
+    if cid.is_none() {
+        acct.said.push(format!("{} has no realm character yet.", s(&heir, "given")));
+    }
+    acct.leave = Some(cid);
 }
 
 fn s<'a>(v: &'a Value, k: &str) -> &'a str {
@@ -682,11 +745,28 @@ mod tests {
         take_press(&mut w, &e, Some(10.0), &fight);
         assert_eq!(w.acct.said, vec![FIGHT.to_string()]);
         assert!(w.acct.leave.is_none());
+        // no realm joined: no save, no switch
         w.acct.family_asked = Some(FamilyAsk::Play(2));
         take_press(&mut w, &e, Some(10.0), &Ctx::default());
-        assert_eq!(w.acct.leave, Some(Some("c2".into())));
+        assert!(w.acct.switch_after_save.is_none() && w.acct.take_asks().is_empty());
+        // the save first, then the switch once it is kept
+        w.acct.realm = Some(("r1".into(), "L".into(), 4.0));
+        w.acct.family_asked = Some(FamilyAsk::Play(2));
+        take_press(&mut w, &e, Some(10.0), &Ctx::default());
+        assert!(w.acct.leave.is_none());
         let put = w.acct.take_asks();
-        assert_eq!(put[0].route, "realmLineagePut");
+        assert_eq!((put[0].route, put[1].route), ("realmPut", "realmLineagePut"));
+        w.acct.heard(&put[0], &json!({ "ok": true, "data": { "seq": 5 } }), 0.0);
+        assert_eq!(w.acct.leave, Some(Some("c2".into())));
+        // the mantle's Succession: the heir chosen is made current and played
+        w.acct.leave = None;
+        w.acct.heir_wait = true;
+        w.acct.heir_asked = Some(Some("p2".into()));
+        take_heir(&mut w, &e, Some(10.0));
+        assert_eq!(w.acct.leave, Some(Some("c2".into())));
+        assert!(!w.acct.heir_wait);
+        assert_eq!(w.acct.take_asks()[0].route, "realmLineagePut");
+        w.acct.leave = None;
         // the seat moves to the town stood (Wayrest), said
         let here = Ctx { here: Some(json!({ "region": "Wayrest", "loc": "Wayrest", "mapId": 9 })), ..Ctx::default() };
         assert_eq!(seat_here(&rec, &here).unwrap()["loc"], "Wayrest");

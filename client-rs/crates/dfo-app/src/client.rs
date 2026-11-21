@@ -517,7 +517,9 @@ impl Client {
         self.clock_ms += dt * 1000.0;
         self.stream.frame(dt);
         self.seat_back();
+        let mut heir_open = false; // pkg-panels-acct
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            heir_open = std::mem::take(&mut o.world.acct.open_succession); // pkg-panels-acct
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
@@ -528,6 +530,11 @@ impl Client {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0.0, |d| d.as_millis() as f64);
             crate::panels::social::feed_social(&mut p.feed, &mut o.world, wall);
+        }
+        if heir_open && self.panels.feed.succession.is_some() {
+            // pkg-panels-acct: the Succession stands over the Family window that passed the mantle
+            let skin = self.skin(); // pkg-panels-acct
+            self.panels.open(PanelId::Succession, skin, Ctx::of(&*self.source).player); // pkg-panels-acct
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));

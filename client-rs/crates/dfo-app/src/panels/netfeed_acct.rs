@@ -69,6 +69,10 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.decor = Some(Box::new(Decor::of(acct.decor.as_ref(), acct.rooms.as_ref())));
     let fctx = family::ctx_of(world);
     family::take_press(world, e, rows.own_minutes, &fctx);
+    family::take_heir(world, e, rows.own_minutes);
+    if let Some(sc) = family::succession(world, e, &fctx) {
+        feed.succession = Some(sc);
+    }
     let acct = &world.acct;
     feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e, fctx)));
     feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
