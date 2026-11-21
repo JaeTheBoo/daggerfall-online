@@ -9,6 +9,7 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod arena_model; // pkg-screens
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
@@ -21,6 +22,7 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
+pub mod imperial_plan; // pkg-screens
 pub mod netfeed;
 pub mod netfeed_open;
 pub mod netfeed_trade; // pkg-panels-trade

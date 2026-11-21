@@ -66,6 +66,8 @@ pub struct TownMap {
     /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
     /// yardSitesOf), in the location's frame about `origin`.
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
+    /// pkg-screens: the Imperial City slice this map is (src/ui/imperialSheet.js sliceIndex), else None.
+    pub imperial_slice: Option<i32>,
 }
 
 impl TownMap {
@@ -108,7 +110,7 @@ impl TownMap {
         let layout =
             dfo_rulesj::town_yards_law::TownLayout { width: grid.width, height: grid.height, blocks: laid.collect() };
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &Default::default());
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards }
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, imperial_slice: None }
     }
 }
 
@@ -438,7 +440,11 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         }
     }
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
-    let map = TownMap::of(blocks, &grid, Some(&own));
+    let mut map = TownMap::of(blocks, &grid, Some(&own));
+    map.imperial_slice = match stand {
+        Stand::Capital { k, s } if dfo_scene::places::CAPITALS[k].key == "imperial-city" => Some(s as i32),
+        _ => None,
+    };
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);

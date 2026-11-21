@@ -3,6 +3,7 @@
 //! src/ui/automap/automapDoor.js open them while `heldMapWorn()`. The same key or Escape lowers the sheet. The art is the JS's own
 //! public/art/held-map.png; the ink, the town and the plan come from the feed and the place.
 
+use super::imperial_plan::imperial_city_plan;
 use dfo_intent::Player;
 use dfo_ui::hud::Art;
 use dfo_ui::image::UiImage;
@@ -18,6 +19,7 @@ use dfo_ui_world::ink::{ink_names, paint_caret, paint_ink_static, pen, to_paper,
 use dfo_ui_world::inkplan::{draw_floor_strip, floor_strip_layout, paint_plan, FloorMarks};
 use dfo_ui_world::kit::upload_image;
 use dfo_ui_world::mapui::{draw_strip, font_measure, strip_hit, strip_layout, MapContext, MapScale, Sheet, SheetSlot};
+use dfo_ui_world::town::imperial::ImperialSheet;
 use dfo_ui_world::town::sheet::{TownBlock, TownSheet};
 use dfo_ui_world::town::SheetView;
 
@@ -39,6 +41,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             art: None,
             tried: false,
             sheet: None,
+            ic: None,
             plain,
             amap: None,
             wp: Default::default(),
@@ -173,6 +176,8 @@ struct Held {
     tried: bool,
     /// The town sheet and its view, made from the place's town map.
     sheet: Option<(TownSheet, SheetView)>,
+    /// The Imperial City's sheet, for a capital slice (src/ui/imperialSheet.js).
+    ic: Option<(ImperialSheet, SheetView)>,
     plain: NoWorld,
     /// The dungeon's automap sheet, framed once from the feed's rows.
     amap: Option<AutomapSheet>,
@@ -233,9 +238,13 @@ impl Panel for Held {
         }
         // heldMap.js: the map moves under the pen - drag to pan, wheel to zoom (`_zoomBy(exp(-dy * 0.0012))`), on the
         // town sheet as on the world's.
-        if let (PanelId::HeldTown, Some((sheet, view))) = (self.id, self.sheet.as_mut()) {
+        let held = match (self.ic.as_mut(), self.sheet.as_mut()) {
+            (Some((ic, view)), _) => Some((ic.size(), view)),
+            (None, Some((sheet, view))) => Some((sheet.size(), view)),
+            _ => None,
+        };
+        if let (PanelId::HeldTown, Some(((sw, sh), view))) = (self.id, held) {
             let paper = win.stage().paper();
-            let (sw, sh) = sheet.size();
             let min = (paper.w / sw).min(paper.h / sh);
             match ev {
                 PEv::Wheel { dy, x, y } if win.paper_point(x, y).is_some() => {
@@ -343,20 +352,27 @@ impl Panel for Held {
                 );
                 MapContext::Wilderness
             }
+            PanelId::HeldTown if c.feed.town_map.as_ref().is_some_and(|t| t.imperial_slice.is_some()) => {
+                let town = c.feed.town.as_deref().expect("checked by has_state");
+                let (sheet, view) = self.ic.get_or_insert_with(|| {
+                    let t = c.feed.town_map.as_ref().expect("checked above");
+                    let slice = TownSheet::new(t.width as i32, t.height as i32, town_blocks(t));
+                    let sheet = ImperialSheet::new(t.imperial_slice.unwrap_or(0), slice, imperial_city_plan());
+                    let paper = (pw as f64, ph as f64);
+                    let view = sheet.find_me(paper, None, town).unwrap_or_else(|| {
+                        let (w, h) = sheet.size();
+                        SheetView::centred_on(w / 2.0, h / 2.0, (paper.0 / w).min(paper.1 / h) * 0.9, paper)
+                    });
+                    (sheet, view)
+                });
+                sheet.paint(&mut canvas, view, (c.now * 0.8).fract(), town);
+                MapContext::Town
+            }
             PanelId::HeldTown => {
                 let town = c.feed.town.as_deref().expect("checked by has_state");
                 let (sheet, view) = self.sheet.get_or_insert_with(|| {
                     let t = c.feed.town_map.as_ref().expect("checked by has_state");
-                    let blocks = (0..t.width * t.height)
-                        .filter(|i| !t.cells[*i].is_empty())
-                        .map(|i| TownBlock {
-                            x: (i % t.width) as i32,
-                            y: (i / t.width) as i32,
-                            auto_map: t.cells[i].clone(),
-                            landmarks: Vec::new(),
-                        })
-                        .collect();
-                    let sheet = TownSheet::new(t.width as i32, t.height as i32, blocks);
+                    let sheet = TownSheet::new(t.width as i32, t.height as i32, town_blocks(t));
                     let paper = (pw as f64, ph as f64);
                     let view = sheet.find_me(paper, None, town).unwrap_or_else(|| {
                         let (w, h) = sheet.size();
@@ -413,6 +429,9 @@ impl Panel for Held {
         if let (Some((sheet, _)), Some(town)) = (self.sheet.as_mut(), c.feed.town.as_deref()) {
             sheet.draw_labels(q, c.font, p.x, p.y, 1.0, town);
         }
+        if let Some((sheet, view)) = self.ic.as_ref() {
+            sheet.draw_labels(q, c.font, view, p.x, p.y, 1.0);
+        }
         let slot: SheetSlot = SheetSlot::new(context, None, None);
         draw_strip(q, c.font, &strip_layout(&slot, pw as f64, Some(&font_measure(c.font)), false), at);
         self.wp.draw(q, c);
@@ -420,6 +439,19 @@ impl Panel for Held {
 }
 
 /// The place each held sheet is opened from (the strip's offer).
+/// The town map's blocks, one per laid cell.
+fn town_blocks(t: &crate::places::TownMap) -> Vec<TownBlock> {
+    (0..t.width * t.height)
+        .filter(|i| !t.cells[*i].is_empty())
+        .map(|i| TownBlock {
+            x: (i % t.width) as i32,
+            y: (i / t.width) as i32,
+            auto_map: t.cells[i].clone(),
+            landmarks: Vec::new(),
+        })
+        .collect()
+}
+
 fn strip_context(id: PanelId) -> MapContext {
     match id {
         PanelId::HeldTown => MapContext::Town,
