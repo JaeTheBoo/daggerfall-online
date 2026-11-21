@@ -1085,14 +1085,15 @@ impl Client {
         {
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let online = o.is_some();
+            let wild_ok = o.as_ref().is_some_and(|o| o.wild_ok()); // pkg-winrows-relayfeeds
             let wall =
                 || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
             self.combat.feed.sea.clock = Some(o.as_ref().map_or_else(|| wall() * 1000.0, |o| o.world.sky_clock().0));
             self.combat.feed.sea.hub = o.map(|o| o.sea_words()).unwrap_or_default();
             let weather = self.shown_weather();
             let sea = &mut self.combat.feed.sea;
-            // shortcut: the relay's `wildOk` (the open sea's word) is not read; a session standing in a place is live.
-            sea.live = online && self.source.view().place.is_some();
+            // world.js ventures `live`: the online session in a place, on a relay that keeps the open sea (`wildOk`)
+            sea.live = online && wild_ok && self.source.view().place.is_some();
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
             sea.pixel = origin.map(|o| crate::junction::WorldFollow::at(self.cam.eye, self.cam.yaw, o).1);
             sea.origin = origin;

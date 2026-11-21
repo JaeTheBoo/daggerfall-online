@@ -760,6 +760,13 @@ impl RelaySession {
         rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::WORLD_WIDE_RELAY_MIN)
     }
 
+    // pkg-winrows-relayfeeds
+    /// src/net/online.js `wildOk`: the relay that welcomed this socket routes the open zone's frames and referees it
+    /// (wire.js relaySupportsWildRef, the welcome's `v` at WILD_REF_RELAY_MIN or past it).
+    pub fn wild_ok(&self) -> bool {
+        rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::WILD_REF_RELAY_MIN)
+    }
+
     pub fn retry_at(&self) -> Option<f64> {
         self.retry_at
     }

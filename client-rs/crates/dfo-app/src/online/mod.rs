@@ -382,6 +382,11 @@ impl OnlineWorld {
     }
 
     // pkg-winrows-relayfeeds
+    /// src/net/online.js `wildOk`: the relay routes and referees the open zone (and the open sea's).
+    pub fn wild_ok(&self) -> bool {
+        self.driver.relay.as_ref().is_some_and(|r| r.wild_ok())
+    }
+
     /// src/scenes/auraHost.js's peers: each drawn peer's aura and kit as its introduction vouched them
     /// (online.js auraOf, armoryOf), at its feet in this page's scene, its facing and whether it rides.
     // shortcut: the newest pose stands for the play-out's `shown`, and no dragon seat lifts the feet (peerLift).
