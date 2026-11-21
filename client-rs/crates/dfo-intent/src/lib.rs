@@ -744,6 +744,12 @@ pub trait WorldSource {
     fn scene_rows(&mut self, _now_ms: f64) -> Option<Box<dyn std::any::Any>> {
         None
     }
+    /// The gathering host's ground at `now_ms` (the shared clock's wall time): the profession book's word and each stood
+    /// pixel's and the dungeon's nodes of the day, in the source's own rows type for the app to downcast (dfo-net's
+    /// `prof_ground::GatherGround`); None for a source with no profession book.
+    fn gather_ground(&mut self, _now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
 }
 
 #[cfg(test)]

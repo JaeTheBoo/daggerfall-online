@@ -27,6 +27,7 @@ pub mod intent;
 pub mod item_icons;
 pub mod js;
 pub mod pane_feed;
+pub mod prof_ground;
 pub mod relay;
 pub mod rooms;
 pub mod scene_feed;

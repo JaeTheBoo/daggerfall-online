@@ -37,6 +37,12 @@ dfo-arena = { path = "../dfo-arena" }
 dfo-loot = { path = "../dfo-loot" }
 # the quest machine's tables and the questlines' patches (questline_lines, apply_text_patches)
 dfo-quest = { path = "../dfo-quest" }
+# the nodes' law (node_law.rs): gateHash and the sky's clock, the provinces' ground and the kingdoms, the Jungle of
+# Bantha's rows, and the mined materials' tiers
+dfo-events = { path = "../dfo-events" }
+dfo-netrest = { path = "../dfo-netrest" }
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-trades = { path = "../dfo-trades" }
 regex = "1"
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

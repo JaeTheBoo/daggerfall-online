@@ -81,6 +81,10 @@ pub struct NetWorld {
     automap_key: Option<String>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
     orders: Vec<String>,
+    /// The profession book's ground the gathering host stands from ([`crate::prof_ground`]): the game layer sets
+    /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
+    /// each answer to `prof.heard`.
+    pub prof: crate::prof_ground::ProfGround,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -615,6 +619,10 @@ impl WorldSource for NetWorld {
 
     fn scene_rows(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(self.scene_rows_at(now_ms)))
+    }
+
+    fn gather_ground(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.prof.ground(now_ms)))
     }
 }
 
