@@ -24,6 +24,7 @@ pub mod netfeed;
 pub mod netfeed_open;
 pub mod open_doors; // pkg-panels-open
 pub mod openers;
+pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
 pub mod samples;
@@ -178,6 +179,7 @@ panel_ids! {
     QuickDial = "dial",
     MagicItem = "magicitem", // pkg-panels-open
     SpellMaker = "spellmaker", // pkg-panels-open
+    PackPick = "packpick", // pkg-panels-open
 }
 
 /// What a window reads while it answers or draws.

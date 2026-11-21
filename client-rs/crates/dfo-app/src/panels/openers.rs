@@ -58,6 +58,7 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
         Press("guildservice", "MakeSpells"),
         "guildServices.js guildServiceSpellMaker createSpellMakerWindow",
     ),
+    (PanelId::PackPick, Press("market", "List"), "marketTab.js listForm packPicker.js packPickerNode"),
     (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
     (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),
     (PanelId::Wardrobe, Press("shop", "Wardrobe"), "wardrobeCounter.js wardrobeDoor.js createWardrobeOverlay"),
