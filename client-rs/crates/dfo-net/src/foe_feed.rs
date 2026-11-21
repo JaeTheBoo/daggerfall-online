@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use dfo_actors::ai::foe_blows::{BLOW_COLOR, IRON_COLOR};
+use dfo_actors::ai::foe_blows::{blow_phase, make_blow, Blow, BLOW_COLOR, IRON_COLOR};
 use dfo_actors::ai::tactics::{foe_glint, BrainBlow, BrainState};
 use dfo_actors::ai::tells::{blow, TELL_IRON_EXTRA};
 use serde_json::Value;
@@ -47,6 +47,9 @@ pub struct FoeTell {
     pub phase: f64,
     /// `[r, g, b, strength]`: an honest wind-up's glint now.
     pub glint: Option<[f64; 4]>,
+    /// Its wound-up blow's ground mark while it is drawn (src/ai/puppetBlows.js applyBlowRecord's `setLiveBlow`): at
+    /// the record's `wo`, turned to `wy`, a leap's point `wp`; kept through its landing's flash and a feint's cut.
+    pub blow: Option<Blow>,
 }
 
 /// A puppet's synthetic brain: the wind-up its owner's word stands, and the serial of the last one stood.
@@ -56,6 +59,8 @@ struct Brain {
     /// The live blow's serial (`b.n`) and the last serial stood (`s.wn`).
     n: Option<i64>,
     wn: Option<i64>,
+    /// The live blow's ground mark (the JS's `_live` entry for this puppet).
+    mark: Option<Blow>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -361,6 +366,9 @@ impl Brain {
                 if windup && self.n == n {
                     if landed_there {
                         self.land();
+                    } else if let Some(m) = self.mark.as_mut() {
+                        // a lunge's tracking, turned on its owner's
+                        m.yaw = r["wy"].as_f64().unwrap_or(m.yaw);
                     }
                 } else {
                     if windup {
@@ -383,10 +391,34 @@ impl Brain {
                         self.s.state = "windup".into();
                         self.n = n;
                         self.wn = n;
+                        let wo = r.get("wo").and_then(Value::as_array).map(|a| {
+                            let v: Vec<f64> = a.iter().filter_map(Value::as_f64).collect();
+                            [v[0], v[1], v[2]]
+                        });
+                        self.mark = wo.and_then(|o| {
+                            let color = Some(if iron { IRON_COLOR } else { BLOW_COLOR });
+                            let guard = if iron { "iron" } else { "poise" };
+                            let wy = r["wy"].as_f64().unwrap_or(0.0);
+                            let mut b = make_blow(kind, o, wy, start, color, guard, Some(total))?;
+                            b.ahead = r.get("wp").and_then(Value::as_f64).filter(|p| p.is_finite());
+                            Some(b)
+                        });
+                        // shortcut: the mark is not fitted to the ground (foeBlows.js fitBlowToGround needs the
+                        // place's collider); it lies flat at `wo`
                     }
                 }
             }
-            _ if windup && self.s.blow.as_ref().is_some_and(|b| now < b.land - 0.05) => self.land(),
+            _ if windup && self.s.blow.as_ref().is_some_and(|b| now < b.land - 0.05) => {
+                // an overreach lands it; a feint's cut dashes its mark out; any other break takes the mark down
+                let feint = self.s.blow.as_ref().is_some_and(|b| b.feint);
+                match self.mark.as_mut() {
+                    Some(m) if ws != Some(2) && feint => m.cut = Some(now),
+                    // shortcut: a stagger's shatter (shatterBlow) is not drawn; the mark goes at once
+                    _ if ws != Some(2) => self.mark = None,
+                    _ => {}
+                }
+                self.land();
+            }
             _ => {}
         }
         match ws {
@@ -487,6 +519,12 @@ impl FoeBook {
                     b.turn(now);
                     foe_glint(Some(&b.s), now, reduced)
                 });
+                let blow = f.brain.as_mut().and_then(|b| {
+                    if b.mark.as_ref().is_some_and(|m| blow_phase(m, now).is_none()) {
+                        b.mark = None;
+                    }
+                    b.mark.clone()
+                });
                 out.push(FoeTell {
                     owner: owner.clone(),
                     id,
@@ -498,6 +536,7 @@ impl FoeBook {
                     staff_boss: f.staff_boss,
                     phase: (seq * 1.7) % 6.28,
                     glint,
+                    blow,
                 });
             }
         }
@@ -536,5 +575,24 @@ mod tests {
         let f = json!({"i": 1, "wk": 16, "wy": 0.5, "wl": 700, "wo": [0, 0, 0], "wn": 10});
         b.frame("p1", &json!({"f": [f]}), 11.0);
         assert!(b.tells(11.0, true, false)[0].glint.is_none());
+    }
+}
+
+#[cfg(test)]
+mod blow_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_wound_up_record_is_a_ground_mark_until_its_flash_ends() {
+        let mut b = FoeBook::default();
+        let rec = json!({"i": 3, "t": 5, "wk": 1 | 8, "wy": 0.5, "wl": 600, "wo": [1.0, 2.0, 3.0], "wn": 7});
+        b.heard("onFoes", &[json!("p1"), json!({"n": 1, "f": [rec]})], 10.0);
+        let t = b.tells(10.1, false, false);
+        let m = t[0].blow.as_ref().expect("a sweep wound up");
+        assert_eq!((m.kind.as_str(), m.origin, m.yaw, m.guard), ("sweep", [1.0, 2.0, 3.0], 0.5, "iron"));
+        assert!((m.land - 10.6).abs() < 1e-9);
+        assert!(b.tells(10.7, false, false)[0].blow.is_some(), "its landing's flash");
+        assert!(b.tells(12.0, false, false)[0].blow.is_none());
     }
 }

@@ -20,6 +20,18 @@ pub fn camp_to_scene(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
 /// `rows` onto `scene`. `eg_hall`: the place is an Elite Gate hall (only there is the circle drawn). `origin`: the
 /// pixel whose corner is the scene's origin, None off the world's ground (no camp stands there).
 pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool, origin: Option<(i32, i32)>) {
+    // the owners' wound-up blows on their ground (puppetBlows.js applyBlowRecord); a record's `wo` is the place's own
+    // frame inside, where the scene's origin is the place's
+    // shortcut: none drawn on the world's ground until the open world's record frame is mapped onto the scene's
+    scene.blows = match origin {
+        None => rows
+            .foes
+            .iter()
+            .filter_map(|f| f.blow.clone())
+            .map(|blow| super::telegraph::SceneBlow { blow, held: None })
+            .collect(),
+        Some(_) => Vec::new(),
+    };
     scene.foes = rows
         .foes
         .into_iter()
@@ -80,6 +92,7 @@ mod tests {
             staff_boss: false,
             phase: 1.0,
             glint: None,
+            blow: None,
         };
         let rows = SceneRows {
             scene: Default::default(),
