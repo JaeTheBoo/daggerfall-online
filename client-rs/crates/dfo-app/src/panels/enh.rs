@@ -470,6 +470,11 @@ enum Kind {
         at: f64,
         recipes: Option<picker::PickerData>,
     },
+    /// The item maker (`itemMaker`) and its tab, which the window keeps as the classic one does.
+    Maker {
+        at: f64,
+        tab: usize,
+    },
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -571,6 +576,11 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Potion { at: 0.0, recipes: None })
     }
 
+    /// enhancedPort.js over enhancedPorts.js `itemMaker`: the item maker under the Enhanced skins.
+    pub fn maker() -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Maker { at: 0.0, tab: 0 })
+    }
+
     /// enhancedPicker.js over the list picker's names: a pick goes back to the list's owner as a `listpicker` ask.
     pub fn pick(items: Vec<String>) -> EnhPanel {
         let d = picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 };
@@ -624,6 +634,7 @@ impl EnhPanel {
             (Kind::Purchase { .. }, _) => PanelId::Bank.name().into(),
             (Kind::Transport(_), _) => PanelId::Transport.name().into(),
             (Kind::Potion { .. }, _) => PanelId::Potion.name().into(),
+            (Kind::Maker { .. }, _) => PanelId::ItemMaker.name().into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
@@ -695,6 +706,10 @@ impl EnhPanel {
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
+            Kind::Maker { at, tab } => match c.feed.item_maker.as_deref() {
+                Some(m) => port::sheet_at(v, &ports::item_maker(&maker_state(m, *tab)), *at).map(Hit::Port),
+                None => Sheet::new(),
+            },
             Kind::Potion { recipes: Some(d), .. } => picker::sheet(v, d).map(Hit::Pick),
             Kind::Potion { at, .. } => match c.feed.potion.as_ref() {
                 Some((w, _)) => port::sheet_at(v, &ports::potion_maker(&potion_state(w)), *at).map(Hit::Port),
@@ -939,6 +954,36 @@ impl EnhPanel {
                     _ => Out::None,
                 },
             },
+            // the item maker's acts are ItemMakerWindow's MakerRequests, asked as the classic window asks them
+            (Kind::Maker { at, tab }, Hit::Port(r)) => {
+                use dfo_ui_desk::itemmaker::{MakerRequest as M, TAB_PAGES};
+                let ask = |m: M| Out::Send(req(PanelId::ItemMaker, &m));
+                match r {
+                    port::PortRequest::Scroll(max) => {
+                        *at = at.clamp(0.0, max);
+                        Out::None
+                    }
+                    port::PortRequest::Act(a) => match (a.as_str(), a.split_once(':')) {
+                        (_, Some(("tab", rect))) => match ports::ITEM_TABS.iter().position(|(_, r)| *r == rect) {
+                            Some(i) => {
+                                *tab = i;
+                                ask(M::Tab(TAB_PAGES[i]))
+                            }
+                            None => Out::None,
+                        },
+                        (_, Some(("select", i))) => i.parse().map_or(Out::None, |i| ask(M::SelectItem(i))),
+                        (_, Some(("power", i))) => i.parse().map_or(Out::None, |i| ask(M::Remove(true, i))),
+                        (_, Some(("side", i))) => i.parse().map_or(Out::None, |i| ask(M::Remove(false, i))),
+                        ("deselect", _) => ask(M::Deselect),
+                        ("nameItem", _) => ask(M::Rename),
+                        ("powersButton", _) => ask(M::Picker(true)),
+                        ("sideEffectsButton", _) => ask(M::Picker(false)),
+                        ("enchant", _) => ask(M::Enchant),
+                        ("exit", _) => Out::Close,
+                        _ => Out::None,
+                    },
+                }
+            }
             // the potion maker's acts are PotionMakerWindow's asks; Recipes lists the known ones as its picker does
             (Kind::Potion { recipes: Some(d), .. }, Hit::Pick(r)) => match r {
                 picker::PickerRequest::Select(i) => {
@@ -1114,7 +1159,8 @@ impl EnhPanel {
             | Kind::Coven(at)
             | Kind::Transport(at)
             | Kind::Purchase { at, .. }
-            | Kind::Potion { at, recipes: None } => {
+            | Kind::Potion { at, recipes: None }
+            | Kind::Maker { at, .. } => {
                 let max = self.last.hits().into_iter().find_map(|(_, h)| match h {
                     Hit::Port(port::PortRequest::Scroll(m)) => Some(m),
                     _ => None,
@@ -3123,6 +3169,41 @@ fn potion_state(w: &dfo_ui_panes::classic::potion::PotionView) -> ports::PotionS
         recipe: (!w.name.is_empty()).then(|| w.name.clone()),
         ingredients: w.ingredients.iter().map(ware).collect(),
         cauldron: w.cauldron.iter().map(ware).collect(),
+    }
+}
+
+/// enhancedPorts.js `itemMaker`'s state from the classic window's: its labels, the tab's pieces and the two lists.
+// shortcut: the pieces go unlabelled and unmarked as the classic cells carry no names or ids, fill both once they do
+fn maker_state(m: &dyn dfo_ui_desk::itemmaker::ItemMakerState, tab: usize) -> ports::ItemMakerState {
+    use dfo_ui_desk::itemmaker::TAB_PAGES;
+    let ware = |c: &dfo_ui::inventory::ItemCell| ports::Ware {
+        name: String::new(),
+        icon: c.icon.map(|a| a.tex),
+        count: c.stack,
+    };
+    let rows = |rs: Vec<dfo_ui_desk::itemmaker::EnchantRow>| {
+        rs.into_iter()
+            .map(|e| ports::EnchantRow {
+                name: e.name,
+                secondary: e.secondary.unwrap_or_default(),
+                forced: e.forced,
+                kept: false,
+            })
+            .collect()
+    };
+    let l = m.labels();
+    ports::ItemMakerState {
+        gold: l.available_gold,
+        gold_cost: l.gold_cost,
+        points: l.enchantment_cost,
+        tab,
+        items: m.items(TAB_PAGES[tab.min(TAB_PAGES.len() - 1)]).iter().map(ware).collect(),
+        on: None,
+        selected: m.selected().as_ref().map(ware),
+        item_name: l.item_name,
+        keeps_name: false,
+        powers: rows(m.powers()),
+        side_effects: rows(m.side_effects()),
     }
 }
 
