@@ -1081,10 +1081,13 @@ dependencies = [
 name = "dfo-rulesh"
 version = "0.1.0"
 dependencies = [
+ "dfo-intent",
  "dfo-js",
  "dfo-motor",
  "dfo-rulesd",
+ "dfo-scenerules",
  "dfo-sea",
+ "dfo-sysb",
  "dfo-terrain",
  "dfo-worldrules",
  "serde_json",

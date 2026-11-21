@@ -45,8 +45,7 @@ fn deep_columns() {
     let samples: Vec<f32> = (0..129 * 129)
         .map(|i| (((i * 37) % 101) as f64 / 101.0 * 0.02 + (i / 129) as f64 / 129.0 * 0.01) as f32)
         .collect();
-    let tilemap: Vec<u8> =
-        (0..128 * 128).map(|i| if (i * 7) % 11 < 6 { 0 } else { ((i * 3) % 64) as u8 }).collect();
+    let tilemap: Vec<u8> = (0..128 * 128).map(|i| if (i * 7) % 11 < 6 { 0 } else { ((i * 3) % 64) as u8 }).collect();
     let floor = FloorHeights {
         vertex_local_y: (0..65 * 65).map(|i| (-10.0 - ((i * 13) % 29) as f64 * 1.5) as f32).collect(),
         floor_quad_water: (0..64 * 64).map(|i| u8::from(i % 7 != 0)).collect(),

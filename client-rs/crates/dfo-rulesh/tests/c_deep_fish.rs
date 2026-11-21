@@ -30,7 +30,11 @@ impl WaterColumns for World<'_> {
     fn column(&self, x: f64, z: f64) -> Option<Column> {
         let c = self.tape.call("column", json!([num(x), num(z)]));
         *self.entry.borrow_mut() = c["entry"].as_str().map(str::to_string);
-        (!c.is_null()).then(|| Column { ocean_y: f(&c["oceanY"]), seafloor_y: f(&c["seafloorY"]), depth: f(&c["depth"]) })
+        (!c.is_null()).then(|| Column {
+            ocean_y: f(&c["oceanY"]),
+            seafloor_y: f(&c["seafloorY"]),
+            depth: f(&c["depth"]),
+        })
     }
     fn rendered_seafloor_y(&self, _c: &Column, x: f64, z: f64) -> f64 {
         f(&self.tape.call("rendered", json!([num(x), num(z)])))
@@ -192,8 +196,11 @@ fn guards() {
         let (mut roll, used, n) = rolls_counted(&args[2]);
         let w = World { tape: &tape, entry: RefCell::new(None) };
         let vp = |p: [f64; 3]| v3(&tape.call("viewport", json!([n3(p)])));
-        let view = (!o["view"].is_null())
-            .then(|| View { forward: v3(&o["view"]["forward"]), viewport: &vp, reveal_distance: f(&o["view"]["revealDistance"]) });
+        let view = (!o["view"].is_null()).then(|| View {
+            forward: v3(&o["view"]["forward"]),
+            viewport: &vp,
+            reveal_distance: f(&o["view"]["revealDistance"]),
+        });
         let s = &o["settings"];
         let ask = GuardAsk {
             centre: v3(&o["centre"]),

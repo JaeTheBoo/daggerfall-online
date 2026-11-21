@@ -8,3 +8,4 @@ pub mod deep_loot;
 pub mod fish_swim;
 pub mod sail_deck;
 pub mod transients;
+pub mod world_lanes;

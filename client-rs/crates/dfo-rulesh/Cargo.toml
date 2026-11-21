@@ -18,6 +18,12 @@ dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-terrain = { path = "../dfo-terrain" }
 # hullBuild (navalShips.js)
 dfo-sea = { path = "../dfo-sea" }
+# roadsteadOf (seaLanes.js)
+dfo-sysb = { path = "../dfo-sysb" }
+# worldPixelKey (worldPixel.js)
+dfo-intent = { path = "../dfo-intent" }
+# worldLaneOf (dungeonIdentity.js)
+dfo-scenerules = { path = "../dfo-scenerules" }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

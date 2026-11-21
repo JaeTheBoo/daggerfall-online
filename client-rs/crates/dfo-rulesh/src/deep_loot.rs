@@ -86,7 +86,8 @@ pub trait LootHost: Transients<Self::Obj> {
     /// FillRandomItem's ItemBuilder call for a kind, added at the pile's back (nothing when no item is made).
     fn fill_item(&mut self, pile: &Self::Obj, kind: &'static str);
     /// UnderwaterDecorationBatchFactory.Spawn: how many placements stood, and the batch's anchor to track.
-    fn spawn_rubble(&mut self, entry: &Self::Entry, placements: &[RubblePlacement]) -> Option<(f64, Option<Self::Obj>)>;
+    fn spawn_rubble(&mut self, entry: &Self::Entry, placements: &[RubblePlacement])
+        -> Option<(f64, Option<Self::Obj>)>;
     /// UnderwaterEnemySpawner.TrySpawnRareEnemiesNearTreasureCluster.
     fn spawn_guards(&mut self, centre: V3) -> f64;
 }
@@ -257,7 +258,8 @@ impl<O> UnderwaterLoot<O> {
         rec: (f64, f64),
     ) {
         let o = h.pixel_origin(&entry);
-        let placement = RubblePlacement { archive: rec.0, record: rec.1, local: [p[0] - o[0], p[1] - o[1], p[2] - o[2]] };
+        let placement =
+            RubblePlacement { archive: rec.0, record: rec.1, local: [p[0] - o[0], p[1] - o[1], p[2] - o[2]] };
         match lists.iter_mut().find(|(e, _)| *e == entry) {
             Some((_, list)) => list.push(placement),
             None => lists.push((entry, vec![placement])),
@@ -405,7 +407,8 @@ impl<O> UnderwaterLoot<O> {
         if self.tracked.count() as f64 >= s.max_live {
             return;
         }
-        let shore = if h.in_or_above_deep_water(l::DEEP_WATER_PULSE_DEPTH) { 1.0 } else { l::SHORE_LOOT_PULSE_MULTIPLIER };
+        let shore =
+            if h.in_or_above_deep_water(l::DEEP_WATER_PULSE_DEPTH) { 1.0 } else { l::SHORE_LOOT_PULSE_MULTIPLIER };
         let depth = |h: &mut H| l::depth_spawn_multiplier(h.column(pos[0], pos[2]).map(|c| c.depth), s.water_depth);
         let mut cluster = false;
         let mut stray = false;

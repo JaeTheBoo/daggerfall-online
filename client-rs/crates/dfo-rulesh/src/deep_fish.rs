@@ -17,9 +17,9 @@
 //! species is the item the player takes) and :532 `trySpawnTreasureGuards` (a wreck's guards). Server: stand the fish
 //! and the foes per player, or check a taken fish's template against the pixel's climate and depth.
 
+use std::cell::RefCell;
 use std::collections::HashSet;
 use std::rc::Rc;
-use std::cell::RefCell;
 
 use dfo_motor::jsmath::{cos, fround as f32, max, min, sin};
 use dfo_worldrules::fish::{
@@ -463,7 +463,8 @@ impl<F: Clone + PartialEq> DeepFish<F> {
             let spawnable = h.spawnable();
             let Some(species) = pick_species(&spawnable, climate, depth_fraction, roll) else { continue };
             let Some((first, _)) = resolve_fish_position(w, x, z, species, s.water_depth, roll) else { continue };
-            let size = min(range_int(species.min_school_size, species.max_school_size + 1.0, roll), live_cap - self.fish_live);
+            let size =
+                min(range_int(species.min_school_size, species.max_school_size + 1.0, roll), live_cap - self.fish_live);
             if size <= 0.0 {
                 self.fish_groups[gi].attempts_remaining = 0.0;
                 break;

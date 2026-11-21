@@ -2,7 +2,7 @@
 mod common;
 
 use common::{check, f, num};
-use dfo_rulesh::sail_deck::{deck_extent, deck_meshes, ColliderShape, DeckCollider, DeckBook};
+use dfo_rulesh::sail_deck::{deck_extent, deck_meshes, ColliderShape, DeckBook, DeckCollider};
 use serde_json::{json, Value};
 
 fn m16(v: &Value) -> [f64; 16] {

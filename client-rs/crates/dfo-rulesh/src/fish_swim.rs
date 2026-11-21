@@ -336,7 +336,8 @@ impl Fish {
             if sqr_mag(flee) > 0.01 {
                 flee = normalized(flee);
                 self.refresh_flee_dart(flee, f, roll);
-                self.target_direction = if sqr_mag(self.flee_dart_direction) > 0.01 { self.flee_dart_direction } else { flee };
+                self.target_direction =
+                    if sqr_mag(self.flee_dart_direction) > 0.01 { self.flee_dart_direction } else { flee };
             }
             speed = BASE_FLEE_SPEED * self.flee_speed_multiplier;
             sharpness = FLEE_TURN_SHARPNESS;
@@ -349,8 +350,11 @@ impl Fish {
         }
         if sqr_mag(self.target_direction) > 0.01 {
             self.swim_direction = vector3_slerp(self.swim_direction, self.target_direction, f.dt * sharpness);
-            self.swim_direction =
-                if sqr_mag(self.swim_direction) > 0.01 { normalized(self.swim_direction) } else { self.target_direction };
+            self.swim_direction = if sqr_mag(self.swim_direction) > 0.01 {
+                normalized(self.swim_direction)
+            } else {
+                self.target_direction
+            };
         }
         let step = self.swim_direction.map(|c| c * speed * f.dt);
         if !self.try_avoid_obstacle(w, step, f) {
@@ -376,7 +380,11 @@ impl Fish {
         if sqr_mag(step) < 1e-6 {
             return false;
         }
-        let d = [self.position[0] - f.player_pos[0], self.position[1] - f.player_pos[1], self.position[2] - f.player_pos[2]];
+        let d = [
+            self.position[0] - f.player_pos[0],
+            self.position[1] - f.player_pos[1],
+            self.position[2] - f.player_pos[2],
+        ];
         if sqr_mag(d) > OBSTACLE_PROBE_PLAYER_DISTANCE * OBSTACLE_PROBE_PLAYER_DISTANCE {
             return false;
         }

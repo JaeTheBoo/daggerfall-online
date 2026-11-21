@@ -93,7 +93,13 @@ fn bathymetry_y<T: ColumnTile>(tile: &T, lx: f64, lz: f64, base_y: f64, water_de
 /// OutdoorSwimDriver.TryGetSwimmableSeafloorWorldY: over carved water, the floor mesh where it has a quad (a built
 /// floor with no quad there is no swimmable seafloor at all); with no floor built, the bathymetry. `water_depth` is
 /// the mod's WaterDepth setting.
-pub fn swimmable_seafloor_y<T: ColumnTile>(p: &ColumnPixel<T>, lx: f64, lz: f64, base_y: f64, water_depth: f64) -> Option<f64> {
+pub fn swimmable_seafloor_y<T: ColumnTile>(
+    p: &ColumnPixel<T>,
+    lx: f64,
+    lz: f64,
+    base_y: f64,
+    water_depth: f64,
+) -> Option<f64> {
     let tile = carved(p, lx, lz)?;
     match p.floor {
         Some(f) => sample_mesh_local_y(f, lx, lz).map(|y| base_y + y),
@@ -103,7 +109,13 @@ pub fn swimmable_seafloor_y<T: ColumnTile>(p: &ColumnPixel<T>, lx: f64, lz: f64,
 
 /// DeepWaterWorld.TryGetWaterColumn + OutdoorSwimDriver.TryGetAuthoritativeWaterColumn: the sea over a carved point
 /// and the swimmable seafloor under it, where the sea is deeper than nothing.
-pub fn water_column<T: ColumnTile>(p: &ColumnPixel<T>, lx: f64, lz: f64, base_y: f64, water_depth: f64) -> Option<WaterColumn> {
+pub fn water_column<T: ColumnTile>(
+    p: &ColumnPixel<T>,
+    lx: f64,
+    lz: f64,
+    base_y: f64,
+    water_depth: f64,
+) -> Option<WaterColumn> {
     let seafloor_y = swimmable_seafloor_y(p, lx, lz, base_y, water_depth)?;
     let ocean_y = base_y + dw_ocean_local_y();
     let depth = ocean_y - seafloor_y;
@@ -112,7 +124,13 @@ pub fn water_column<T: ColumnTile>(p: &ColumnPixel<T>, lx: f64, lz: f64, base_y:
 
 /// DeepWaterWorld.TryGetWaterColumn itself: the same gates, the seafloor the column's bathymetry whatever the mesh
 /// says, and beside it the rendered floor (the mesh where it has a quad, else the bathymetry).
-pub fn raw_water_column<T: ColumnTile>(p: &ColumnPixel<T>, lx: f64, lz: f64, base_y: f64, water_depth: f64) -> Option<WaterColumn> {
+pub fn raw_water_column<T: ColumnTile>(
+    p: &ColumnPixel<T>,
+    lx: f64,
+    lz: f64,
+    base_y: f64,
+    water_depth: f64,
+) -> Option<WaterColumn> {
     let tile = carved(p, lx, lz)?;
     let ocean_y = base_y + dw_ocean_local_y();
     let seafloor_y = bathymetry_y(tile, lx, lz, base_y, water_depth);
