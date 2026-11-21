@@ -630,6 +630,15 @@ impl Client {
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
             o.world.acct.ql_pending = self.quest.questlines().map(|l| l.pending.clone()).unwrap_or_default(); // pkg-panels-acct
+            let pose = self.interior.room().map(|_| {
+                crate::panels::decor_tool_acct::Pose::of(
+                    self.cam.eye.map(f64::from),
+                    self.cam.forward().map(f64::from),
+                    self.interior.room_frame(),
+                    1.6,
+                )
+            }); // pkg-panels-acct
+            crate::panels::decor_tool_acct::step(&mut o.world.acct, pose); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
             // hosts3-social: the chat's book and the hub's picture into their windows (offline keeps the samples)
             let p = &mut self.panels;

@@ -129,6 +129,9 @@ pub struct AcctBook {
     pub transfer_home: Option<(i64, i64, Value)>,
     /// The Item Maker's own state (itemMakerWindow.js `tab`, `selected`, `_picks`), kept while it stands.
     pub maker: MakerSel,
+    /// decorTool.js's presses (Place, Move, the turns, the switches, the station, Offer, the painter, the bar), for the
+    /// app's placement tool (it knows the catalogue and where the player stands) to answer.
+    pub decor_tool: Vec<dfo_intent::UiAsk>,
     /// The character played, as the last [`AcctBook::shown`] named it.
     character: Option<String>,
     /// The window shown now ([`AcctBook::shown`]).
@@ -275,9 +278,6 @@ pub fn stable_said(verb: &str) -> String {
     }
 }
 
-/// What a decorator press the placement tool owns says online (CLIENT-DECIDES).
-pub const DECOR_TOOL_LINE: &str = "Placing pieces is not ready online yet.";
-
 /// festivalClient.js `_state`: every count `None` until an answer says it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Festival {
@@ -381,7 +381,13 @@ impl AcctBook {
         match ask.route {
             "accountDecor.list" if ok => self.decor = Some(data.clone()),
             // decorTool.js's acts: the room (and its rooms) read again, a refusal said
-            "accountDecor.remove" | "accountHomes.collectRent" | "accountHomes.withdrawRoom" => {
+            "accountDecor.remove"
+            | "accountDecor.place"
+            | "accountDecor.move"
+            | "accountHomes.offerRoom"
+            | "accountHomes.look"
+            | "accountHomes.collectRent"
+            | "accountHomes.withdrawRoom" => {
                 if !ok {
                     let e = answer.get("error").and_then(Value::as_str).unwrap_or("server");
                     self.said.push(crate::account::account_refusal_text(e).into());
@@ -696,9 +702,7 @@ impl AcctBook {
 
     /// decorPanel.js's presses as decorTool.js answers them online: a placed piece taken down (decorRemove), a room's
     /// offer withdrawn (homeRent withdrawRoom) and its rent collected (collectRent), asked of the service.
-    // shortcut: Start, Place, Move, Duplicate, the turns, the bar and the hotbar sockets are decorTool.js's placement
-    // tool in the 3D room (beginPlace, grab; >150 lines), not ported: they say so. Rename, the switches, the station,
-    // the price steps, Offer and the painter are left too. Upgrade when the placement tool is ported.
+    /// The placement tool's presses go to `decor_tool` for the app (panels/decor_tool_acct.rs).
     fn decor_press(&mut self, ask: &dfo_intent::UiAsk) {
         use crate::account_routes as r;
         let word = |k: &str| ask.args.iter().find_map(|a| a.trim().strip_prefix(k)).map(str::trim).unwrap_or("");
@@ -722,7 +726,7 @@ impl AcctBook {
                 r::account_homes_withdraw_room(&body)
             }
             _ => {
-                self.said.push(DECOR_TOOL_LINE.into());
+                self.decor_tool.push(ask.clone());
                 return;
             }
         };
@@ -741,6 +745,16 @@ impl AcctBook {
                 .into_iter()
                 .flatten(),
         );
+    }
+
+    /// The character played, as the last [`AcctBook::shown`] named it.
+    pub fn character(&self) -> Option<&str> {
+        self.character.as_deref()
+    }
+
+    /// An act the app's placement tool asks of the service; the decor window's reads follow its answer.
+    pub fn decor_ask(&mut self, a: Ask) {
+        self.asks.push(a);
     }
 
     /// The window shown now, as the last [`AcctBook::shown`] named it. // pkg-panels-open
@@ -1918,7 +1932,7 @@ mod decor_tests {
         assert_eq!(routes, ["accountDecor.remove", "accountHomes.withdrawRoom", "accountHomes.collectRent"]);
         assert_eq!(asks[0].body.as_ref().map(|b| b["id"].clone()), Some(json!("p1")));
         b.press(&act(&["mode: Room", "row: 0", "act: Move"]));
-        assert_eq!(b.said, [DECOR_TOOL_LINE]);
+        assert_eq!(b.decor_tool.len(), 1, "the placement tool's press goes to the app");
         b.heard(&asks[0], &json!({ "ok": true }), 0.0);
         assert_eq!(b.take_asks().len(), 2);
     }

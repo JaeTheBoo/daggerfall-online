@@ -16,6 +16,7 @@ pub mod card_table; // pkg-screens
 pub mod cards;
 pub mod controls_pop;
 pub mod decor_catalogue; // pkg-panels-open
+pub mod decor_tool_acct; // pkg-panels-acct
 pub mod desk;
 pub mod dial;
 pub mod enh;

@@ -1192,6 +1192,11 @@ impl InteriorHosts {
     }
 
     /// pkg-panels-open: the room stood in, inside a building (its block and record), for the decorator's built-in view.
+    /// The room's frame its placed pieces stand in (decorTool.js `origin`), for the decorator's tool.
+    pub fn room_frame(&self) -> Option<&[f64; 16]> {
+        self.room_frame.as_ref()
+    }
+
     pub fn room(&self) -> Option<(String, u32)> {
         match &self.inside.as_ref()?.place {
             Place::Interior { block, record } => Some((block.clone(), *record)),
