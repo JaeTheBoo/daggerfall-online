@@ -134,6 +134,7 @@ pub struct Ready {
 
 /// `didAnswer(f)`, or an act the home never answered.
 #[derive(Debug, Clone, PartialEq)]
+#[allow(clippy::large_enum_variant)] // one answer an act, never held in bulk
 pub enum ActAnswer {
     /// `{ ok: true, set, own?, v?, pc?, cr? }`: the server's fields, and the rest as the home told them.
     Yes { set: Map<String, Value>, own: Option<Value>, v: Option<String>, pc: Option<Value>, cr: Option<Value> },
@@ -254,10 +255,7 @@ impl HomeSession {
             self.seq = f["seq"].as_i64().unwrap_or(0);
             let tn = f["tn"].as_i64().filter(|n| *n > 0).unwrap_or(0);
             self.ca = self.ca.max(tn);
-            let claims = match f["claims"].as_str() {
-                Some(c @ ("on" | "log")) => c,
-                _ => "off",
-            };
+            let claims = f["claims"].as_str().filter(|c| matches!(*c, "on" | "log")).unwrap_or("off");
             ev.push(HomeEvent::Ready(Ready {
                 seq: self.seq,
                 svc: f["svc"].as_i64(),
