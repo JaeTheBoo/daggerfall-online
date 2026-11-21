@@ -19,6 +19,7 @@ pub mod road_stands;
 pub mod road_teams;
 pub mod spawn_stand;
 pub mod town_walk_host;
+pub mod town_yards_law;
 pub mod wagon_models;
 pub mod warden_town;
 pub mod windmills;

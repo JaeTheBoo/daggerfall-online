@@ -1094,6 +1094,7 @@ dependencies = [
  "dfo-terrain",
  "dfo-trades",
  "dfo-travel",
+ "dfo-worldrules",
  "indexmap",
  "serde_json",
 ]
