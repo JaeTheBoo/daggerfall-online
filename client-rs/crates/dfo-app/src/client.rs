@@ -858,7 +858,11 @@ impl Client {
         let (answers, signed) =
             online.map_or((Vec::new(), None), |o| (o.world.take_host_answers(), Some(o.world.signed_in)));
         for (route, body, a) in answers {
-            if route == "accountQuestlines.claim" {
+            if route == "accountGuilds.arms" {
+                // pkg-dungeon
+                let now = self.clock_ms / 1000.0;
+                host_out.intents.extend(self.magic.aura.arms_answered(&body, &a, now));
+            } else if route == "accountQuestlines.claim" {
                 host_out.says.extend(self.quest.claim_answered(&body, &a, wall_ms, self.source.player()));
             } else {
                 self.scenes3.answered(route, &body, &a, wall_ms, &mut host_out);
@@ -1403,6 +1407,10 @@ impl Client {
                 peers,
                 // the travel view up draws none (auraHost.js travelActive: world.js travelView.active)
                 travel: self.panels.feed.travel_view.is_some(),
+                // pkg-dungeon
+                own_arms: dfo_intent::WorldSource::player(&o.world)
+                    .and_then(|p| p.guild.as_ref()?.arms.as_ref())
+                    .and_then(|a| serde_json::to_value(a).ok()),
                 ..Default::default()
             };
         }

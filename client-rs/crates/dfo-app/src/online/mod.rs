@@ -396,6 +396,7 @@ impl OnlineWorld {
                         n("bench").unwrap_or(0.0) as i32,
                     ),
                     veiled: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
+                    guild: word(&p.gt),
                 })
             })
             .collect()
