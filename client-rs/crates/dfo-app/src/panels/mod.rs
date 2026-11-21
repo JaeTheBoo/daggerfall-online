@@ -18,6 +18,7 @@ pub mod enh;
 pub mod feed;
 pub mod grimoire;
 pub mod heldmap;
+pub mod holdings;
 pub mod hud;
 pub mod hudedit;
 pub mod netfeed;

@@ -441,9 +441,11 @@ impl EnhPanel {
                 Out::Send(Intent::Ui(a))
             }
             (_, Hit::Ask(i)) => Out::Send(i),
-            (Kind::Menu(d), Hit::Menu(r)) => {
-                menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
-            }
+            (Kind::Menu(d), Hit::Menu(r)) => match super::holdings::act(d, &r, c.feed) {
+                // psea: the Holdings tab's sea pages and their doors
+                Some(o) => o,
+                None => menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r))),
+            },
             (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
                 (sift.typing, sift.open) = (true, None);
                 Out::None

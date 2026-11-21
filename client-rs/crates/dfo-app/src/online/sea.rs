@@ -57,6 +57,83 @@ pub fn save_ships(save: Option<&Value>) -> (Option<f64>, Option<f64>) {
     (n("ownedShip"), n("lentShip"))
 }
 
+/// The captain's stars from the save's captain ledger (`modData.Captain`: its `log` and `tree`), as
+/// src/scenes/captainPageHost.js `openStars` hands them to the stars' window; None before the save is read.
+pub fn captain_sky(save: Option<&Value>) -> Option<dfo_ui_desk::captain::CaptainSkyData> {
+    use dfo_sysb::naval::captain_tree::{captain_of, held_stars};
+    let cap = save?.pointer("/modData/Captain").cloned().unwrap_or(Value::Null);
+    let c = captain_of(cap.get("log").unwrap_or(&Value::Null));
+    // captainLedger.js restoreSaveData: the stars her log allows; an older save's (no tree) is the Helm's.
+    let tree = cap.get("tree").cloned().unwrap_or_else(|| serde_json::json!(["helm"]));
+    let info =
+        dfo_ui_desk::captain::CaptainInfo { xp: c.xp, level: c.level as i64, points: c.points as i64, next: c.next };
+    let held = held_stars(&tree, c.points).into_iter().map(String::from).collect();
+    Some(crate::panels::desk::captain_data(info, held))
+}
+
+/// The Fleet page's ships from the save's fleet ledger (`modData.Fleet.ships`, src/systems/fleet.js
+/// restoreFleetSaveData): her title, hull, worth, refits and laid-up port.
+// shortcut: a ship afloat or packed is the naval world's and the pack's to say (fleetHost.js `whereIs`); online every
+// titled ship reads laid up and every other lost, no refit offer is made and the designers offer nothing. Read the
+// naval host's boats when that host runs online.
+pub struct SaveFleet(pub Vec<dfo_ui_world::fleet::Ship>);
+
+impl SaveFleet {
+    pub fn of(save: Option<&Value>) -> Option<SaveFleet> {
+        use dfo_sea::tables::HULL_NAMES;
+        use dfo_ui_world::fleet::{Ship, Where, UPGRADE_LINES};
+        const VARIANTS: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+        let ships = save?.pointer("/modData/Fleet/ships").and_then(Value::as_array);
+        let ship = |s: &Value| -> Option<Ship> {
+            let uid = s.get("uid")?.as_str()?.to_string();
+            let hull = HULL_NAMES.get(usize::try_from(s.get("hull")?.as_u64()?).ok()?)?;
+            let variant = s.get("variant").and_then(Value::as_u64).unwrap_or(0) as usize;
+            let name = s.get("name").and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from);
+            let label = name.clone().unwrap_or_else(|| format!("{hull} '{}'", VARIANTS.get(variant).unwrap_or(&"I")));
+            let upgrades = UPGRADE_LINES
+                .iter()
+                .filter_map(|(id, _)| {
+                    let t = s.pointer(&format!("/upgrades/{id}")).and_then(Value::as_u64).unwrap_or(0);
+                    (t > 0).then(|| ((*id).to_string(), t as usize))
+                })
+                .collect();
+            let titled = s.get("title").and_then(Value::as_bool).unwrap_or(false);
+            Some(Ship {
+                uid,
+                label,
+                named: name.is_some(),
+                name,
+                hull_name: (*hull).into(),
+                value: s.get("value").and_then(Value::as_f64).unwrap_or(0.0),
+                place: if titled { Where::LaidUp } else { Where::Lost },
+                port: s.pointer("/port/name").and_then(Value::as_str).map(String::from),
+                upgrades,
+                plaque: s.get("plaque").and_then(Value::as_bool).unwrap_or(false),
+                ..Default::default()
+            })
+        };
+        Some(SaveFleet(ships.into_iter().flatten().filter_map(ship).collect()))
+    }
+}
+
+impl dfo_ui_world::fleet::FleetState for SaveFleet {
+    fn ships(&self) -> Vec<dfo_ui_world::fleet::Ship> {
+        self.0.clone()
+    }
+    fn at_port(&self) -> bool {
+        false
+    }
+    fn offer(&self, _uid: &str) -> Option<dfo_ui_world::fleet::RefitOffer> {
+        None
+    }
+    fn flag_choices(&self, _uid: &str, _draft: &[(String, usize)]) -> Vec<dfo_ui_world::fleet::Choice> {
+        Vec::new()
+    }
+    fn paint_choices(&self, _uid: &str, _draft: &[(String, usize)]) -> Vec<dfo_ui_world::fleet::Choice> {
+        Vec::new()
+    }
+}
+
 /// The colours the Fleet's ledger gives my ships, by ship number (the save's `modData.Fleet.ships`, each `colours`
 /// read as systems/fleet.js restoreFleetSaveData does, flown as shipFlagHost.js `mineOf` flies them).
 // shortcut: no guild arms reach the online build, so a guild flag flies its own cloth (flownFlag with no arms); pass

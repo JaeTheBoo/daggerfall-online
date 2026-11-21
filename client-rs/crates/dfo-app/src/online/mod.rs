@@ -350,6 +350,10 @@ impl OnlineWorld {
             let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
             Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
         });
+        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
+        feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
+        feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
