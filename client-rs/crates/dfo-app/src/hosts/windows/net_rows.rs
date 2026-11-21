@@ -45,6 +45,9 @@ pub struct NetRows {
     // pkg-winrows-econroute: the town book's account and relay clock (townEconHost.js `towns.me`, `relayNowS`)
     pub econ_me: Option<String>,
     pub econ_relay_s: Option<f64>,
+    // pkg-winrows-lastrows: the remains' feet this frame (online/legacy_feet.rs) and the towns standing (the census)
+    pub feet: Vec<(Value, [f64; 3])>,
+    pub census: Vec<dfo_society::lw_census::LwTown>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -441,6 +444,18 @@ impl WindowRows for NetRows {
     // shortcut: online no harm mark is heard (playerHarmMark), so the killer is none; upgrade when the foe feed keeps it.
     fn legacy_killer(&self) -> Option<String> {
         None
+    }
+    // pkg-winrows-lastrows
+    fn legacy_feet(&self, place: &Value) -> Option<[f64; 3]> {
+        self.feet.iter().find(|(p, _)| p == place).map(|(_, f)| *f)
+    }
+    /// world.js `residentNow: (id) => residentOfId(id, livingTownOfId)`: the census's resident as minted now.
+    // shortcut: livingTownOfId reads the towns standing (built about the player), not the whole index; the wedding
+    // is asked at the betrothed's own temple, whose town stands. Read the index when the client keeps it online.
+    fn legacy_resident_now(&self, rid: &str) -> Option<Value> {
+        let town_of = |id: f64| self.census.iter().find(|t| t.map_id == id).cloned();
+        let r = dfo_society::lw_people::resident_of_id(&crate::hosts::living::AppCensus, rid, &town_of)?;
+        Some(serde_json::json!({ "race": r.race, "face": r.face }))
     }
     fn online(&self) -> bool {
         true
@@ -911,5 +926,15 @@ mod leftovers_tests {
         assert!(matches!(r.drive.last(), Some(super::super::feed::DriveWord::StartBegin { chosen: Some(_), .. })));
         let r = r.with_start_begin(&mut begun, &[pick]);
         assert_eq!(r.drive.len(), 1, "begun once a character");
+    }
+}
+
+// pkg-winrows-lastrows
+impl NetRows {
+    /// The frame's rows with the remains' feet and the census's towns.
+    pub fn with_remains(mut self, feet: Vec<(Value, [f64; 3])>, census: Vec<dfo_society::lw_census::LwTown>) -> Self {
+        self.feet = feet;
+        self.census = census;
+        self
     }
 }

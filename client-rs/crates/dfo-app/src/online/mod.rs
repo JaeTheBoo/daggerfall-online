@@ -26,8 +26,10 @@ pub mod world_state;
 // pkg-winrows-wsbook2
 pub mod town_book;
 // pkg-winrows-spawnsrc
-mod trade_hold;
-pub mod wild_book; // pkg-panels-trade
+mod trade_hold; // pkg-panels-trade
+pub mod wild_book;
+// pkg-winrows-lastrows
+pub mod legacy_feet;
 
 #[cfg(test)]
 mod local_play;
@@ -241,6 +243,12 @@ impl OnlineWorld {
     /// pkg-dungeon: the place's collider, for what lies on its ground (a foe's blow, foeBlows.js fitBlowToGround).
     pub fn collider(&self) -> &Collider {
         &self.collider
+    }
+
+    // pkg-winrows-lastrows
+    /// The place's collider as handed (`stand_on`), and the pixel whose corner is the scene's origin.
+    pub fn floor(&self) -> (&Collider, Option<(i32, i32)>) {
+        (&self.collider, self.origin)
     }
 
     /// A step through a door the client showed (hosts/interior): the relay room the new place meets in (the street's
