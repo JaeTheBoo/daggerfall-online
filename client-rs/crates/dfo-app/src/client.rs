@@ -150,6 +150,8 @@ pub struct Client {
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
     // hosts3-feeds
     pub staff3: crate::hosts::staff3::Staff3Hosts,
+    // pkg-worldhosts: the frame's format, for the interior's own passes
+    format: wgpu::TextureFormat,
 }
 
 impl Client {
@@ -236,6 +238,8 @@ impl Client {
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
             // hosts3-feeds
             staff3: Default::default(),
+            // pkg-worldhosts
+            format,
         }
     }
 
@@ -941,6 +945,11 @@ impl Client {
         self.renderer.set_fx(gpu, &FxFrame { kill, ..FxFrame::default() });
         self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
+        // pkg-worldhosts: the marks over the people's heads, after the billboards
+        let (marks, fwd) = (&self.interior.marks.marks, self.cam.forward());
+        self.interior.mark_pass.set(gpu, self.format, self.renderer.frame_layout(), marks, fwd);
+        let passes = crate::hosts::interior::draw::Chain(&passes, &self.interior.mark_pass);
+        // pkg-worldhosts end
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
         let carried = self.renderer.carried();
         let candle = self.magic.candle_light(&self.cam);

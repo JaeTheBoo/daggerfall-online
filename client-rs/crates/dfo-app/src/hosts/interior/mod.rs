@@ -21,6 +21,7 @@
 
 pub mod context;
 pub mod doors;
+pub mod draw;
 pub mod ground_frame;
 pub mod npc_marks;
 
@@ -158,6 +159,8 @@ pub struct InteriorHosts {
     /// A locked street door met in Steal mode: the lockpick's ask (lock, key), taken by the client for lockpickHost
     /// frontDoor; and the door it stands for, entered once the window says the lock opened.
     pub pick: Option<(f64, String)>,
+    /// The marks' draw pass.
+    pub mark_pass: draw::MarkPasses,
     /// The place's surfaces, which stop the activation ray (a door behind a wall is not pressed).
     walls: doors::Walls,
     picking: Option<(String, usize)>,
