@@ -736,7 +736,7 @@ fn local_play_dungeon() {
     };
     let held = |r: &mut Run| {
         let feet = r.feet();
-        let d = |p: [f64; 3]| ((p[0] - feet[0]).powi(2) + (p[2] - feet[2]).powi(2)).sqrt();
+        let d = |p: [f64; 3]| (0..3).map(|a| (p[a] - feet[a]).powi(2)).sum::<f64>().sqrt(); // a foe on another floor is far
         foes_heard(r).into_iter().filter(|f| !f.2).map(|f| (f.0, f.1)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
     };
     let ok = r.until(60, |r| held(r).is_some());
@@ -751,7 +751,7 @@ fn local_play_dungeon() {
         let feet = r.feet();
         let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];
         let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
-        r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+        (r.c.input.yaw, r.c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32); // a pushed Look is overridden by the input's own
         r.c.key(KeyCode::KeyW, flat > 1.6, false);
         if flat <= 2.4 {
             r.c.input.push(Intent::Attack);
@@ -786,7 +786,8 @@ fn local_play_dungeon() {
             let feet = r.feet();
             let d = [at[0] - feet[0], at[1] - (feet[1] + 1.6), at[2] - feet[2]];
             let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
-            r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+            (r.c.input.yaw, r.c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32);
+            // a pushed Look is overridden by the input's own
         }
         r.c.input.push(Intent::Activate);
         r.frame();
