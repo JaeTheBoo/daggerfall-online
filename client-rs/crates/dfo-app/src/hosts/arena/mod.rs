@@ -1,6 +1,6 @@
 //! The arena's scene on this client (src/scenes/arena/arenaBouts.js, scenes/arena/arenaOnline.js goTo): the bout I
 //! joined in the hall's book mirrored from its floor room's words, and its HUD's model.
-// shortcut: the floor's level stands with no banners hung, no exit doors and no crowd; the relay's fighters stand as
+// shortcut: the floor's level stands with no exit doors and no crowd; the relay's fighters stand as
 // no puppets.
 
 pub mod draw;
@@ -10,19 +10,48 @@ pub mod sound;
 use dfo_arena::arena::scenes::HudModel;
 use dfo_arena::duel::arena_law::ArenaOut;
 use dfo_intent::Place;
-use dfo_scene::arena::floor::{Arrive, Banners, ARENA_FLOOR_BLOCK};
+use dfo_scene::arena::floor::{Arrive, Banner, Banners, ARENA_FLOOR_BLOCK};
 use relay_bout::{RelayAsk, RelayBout};
 use serde_json::Value;
 
 /// The floor's place for a bout of `kind` (pvp, watch or pve) on my `side` (arenaOnline.js goTo): the stands to
-/// watch, the Blue's mark for a pvp bout's side 1, else the Red's.
-pub fn floor_name(kind: &str, side: Option<i64>) -> String {
+/// watch, the Blue's mark for a pvp bout's side 1, else the Red's; with the banners hung (arenaBouts.js floorBanners:
+/// the hall's billing, mine the realm's on my own side).
+pub fn floor_name(kind: &str, side: Option<i64>, billed: &[Option<String>; 2], mine: Option<&str>) -> String {
     let at = match (kind, side) {
         ("watch", _) => "watch",
         ("pvp", Some(1)) => "rival",
         _ => "ladder",
     };
-    format!("{ARENA_FLOOR_BLOCK}#{at}")
+    let me = match kind {
+        "watch" => None,
+        "pvp" => Some(side.unwrap_or(0).clamp(0, 1) as usize),
+        _ => Some(0),
+    };
+    let mut b = billed.clone().map(|b| b.filter(|b| b == "red" || b == "blue"));
+    if let (Some(i), Some(m)) = (me, mine.filter(|m| *m == "red" || *m == "blue")) {
+        b[i] = Some(m.to_string());
+    }
+    let [w, e] = b.map(|b| b.unwrap_or_else(|| "-".into()));
+    format!("{ARENA_FLOOR_BLOCK}#{at}#{w}#{e}")
+}
+
+/// The floor's arrival and banners a place's block name asks for, None for any other block.
+pub fn floor_of(name: &str) -> Option<(Arrive, Option<Banners>)> {
+    let mut parts = name.strip_prefix(ARENA_FLOOR_BLOCK)?.strip_prefix('#')?.split('#');
+    let kind = match parts.next()? {
+        "watch" => Arrive::Watch,
+        "rival" => Arrive::Rival,
+        "ladder" => Arrive::Ladder,
+        _ => return None,
+    };
+    let banner = |b: Option<&str>| match b {
+        Some("red") => Some(Banner::Red),
+        Some("blue") => Some(Banner::Blue),
+        _ => None,
+    };
+    let (west, east) = (banner(parts.next()), banner(parts.next()));
+    Some((kind, Some(Banners { west, east })))
 }
 
 /// arenaFighters.js drawName: a name on DFU's stream seeded `seed`, Monster1's monsterName for bank 8, else personName.
@@ -38,18 +67,6 @@ fn draw_name(seed: u32, bank: i64, gender: i64) -> String {
 fn bill(seed: f64, i: i64, mob: i64) -> dfo_arena::duel::arena_link::FighterIdentity {
     let id = dfo_arena::arena::fighters::fighter_identity(seed, i, mob, &mut draw_name);
     dfo_arena::duel::arena_link::FighterIdentity { name: Some(id.name), home: Some(id.home), epithet: Some(id.epithet) }
-}
-
-/// The floor's arrival and banners a place's block name asks for, None for any other block.
-pub fn floor_of(name: &str) -> Option<(Arrive, Option<Banners>)> {
-    let at = name.strip_prefix(ARENA_FLOOR_BLOCK)?.strip_prefix('#')?;
-    let kind = match at {
-        "watch" => Arrive::Watch,
-        "rival" => Arrive::Rival,
-        "ladder" => Arrive::Ladder,
-        _ => return None,
-    };
-    Some((kind, None))
 }
 
 /// What a frame of the arena asks of the game.
@@ -173,10 +190,14 @@ mod tests {
         let street = Some(Place::Exterior { px: 1, py: 2, region: String::new(), location: String::new() });
         let mut h = ArenaHost::default();
         assert_eq!(h.want(street.clone()), street);
-        h.floor = Some(floor_name("pvp", Some(1)));
+        h.floor = Some(floor_name("pvp", Some(1), &[Some("red".into()), None], Some("blue")));
         let Some(Place::Block { name }) = h.want(street) else { panic!("the floor") };
-        assert_eq!(floor_of(&name).map(|f| f.0), Some(Arrive::Rival));
-        assert_eq!(floor_of(&floor_name("watch", None)).map(|f| f.0), Some(Arrive::Watch));
+        let (at, banners) = floor_of(&name).expect("the floor");
+        assert_eq!(at, Arrive::Rival);
+        assert_eq!(banners, Some(Banners { west: Some(Banner::Red), east: Some(Banner::Blue) }), "mine on my side");
+        let watch =
+            floor_of(&floor_name("watch", None, &[None, Some("green".into())], Some("red"))).expect("the stands");
+        assert_eq!(watch, (Arrive::Watch, Some(Banners { west: None, east: None })), "a watcher hangs none of theirs");
         assert_eq!(floor_of("N0000008.RDB"), None);
         let room = Some(Place::Interior { block: "B".into(), record: 0 });
         assert_eq!(h.want(room.clone()), room, "never from indoors");
