@@ -1,7 +1,7 @@
 //! The Player view's sheet from a realm save (the entity save.js restores): class, level, gold, the attributes,
 //! the skills by the career's groups, the pack, and the game server hello's `sheet` claim (src/net/gsSheet.js).
 
-use dfo_intent::{Item, Look, Player, Skill};
+use dfo_intent::{Item, LevelRow, LevelUp, Look, Player, Skill};
 use dfo_items::equip::{slot, Hands};
 use dfo_items::inventory::is_enchanted;
 use dfo_items::weapons::{weapon_skill_used, HAND_WRAPS_TEMPLATE};
@@ -99,6 +99,55 @@ fn page_of(me: &Character, skill: usize) -> u8 {
     }
 }
 
+/// The level-up rollout the screens offer while a level is owed (src/systems/levelUpAct.js:levelOwed,
+/// levelHealthPreview; src/systems/levelEven.js ONLINE_BONUS_POOL): the eight attributes with `spread` placed on
+/// them, the pool's points left, and the level and health it lands at. None with no level owed, or for a character
+/// that levels another way (levelUpRefusal's virtue arm).
+pub fn level_up_of(me: &Character, spread: &[i32; 8]) -> Option<LevelUp> {
+    use dfo_sheet::level::{level_health_preview, level_owed, uses_virtue_leveling, ONLINE_BONUS_POOL};
+    // a realm character plays online (`entity._online`), so its level climbs the online way
+    let me = &Character { online: true, ..me.clone() };
+    if uses_virtue_leveling(me) || !level_owed(me) {
+        return None;
+    }
+    let pool = ONLINE_BONUS_POOL as i32 - spread.iter().sum::<i32>();
+    let rows = Stat::ALL
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            let base = me.stats.as_ref().map_or(0.0, |st| st.or0(*s)) as i32;
+            let value = base + spread[i];
+            LevelRow {
+                label: STAT_NAMES[i].into(),
+                value,
+                live: live_stat(me, *s) as i32 + spread[i],
+                delta: spread[i],
+                can_raise: pool > 0 && value < 100,
+                can_lower: spread[i] > 0,
+                capped: value >= 100,
+            }
+        })
+        .collect::<Vec<_>>();
+    let all_maxed = rows.iter().all(|r| r.capped);
+    let s: Vec<f64> = spread.iter().map(|&n| f64::from(n)).collect();
+    let (level, max, gain) = level_health_preview(me, Some(&s));
+    Some(LevelUp {
+        crown: format!("You have risen to level {level}"),
+        rows,
+        pool,
+        all_maxed,
+        vitals: vec![
+            ("Level".into(), format!("{} -> {level}", me.level_or1())),
+            ("Health".into(), format!("{max} (+{gain})")),
+        ],
+        ribbon: Vec::new(),
+    })
+}
+
+/// The attributes' names as the rollout labels them, in STAT_KEYS_ORDER.
+const STAT_NAMES: [&str; 8] =
+    ["Strength", "Intelligence", "Willpower", "Agility", "Endurance", "Personality", "Speed", "Luck"];
+
 /// The Player view from the save's entity, its name and race and the book's rows given.
 pub fn player_of(save: &Value, me: &Character, name: String, race: String, female: bool, face: u8) -> Player {
     let mut p = Player {
@@ -108,6 +157,7 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
         face,
         class: me.career.as_ref().and_then(|c| c.name.clone()).unwrap_or_default(),
         level: me.level.num() as i32,
+        level_up: level_up_of(me, &[0; 8]),
         gold: save["goldPieces"].as_f64().unwrap_or(0.0) as i64,
         ..Player::default()
     };
@@ -147,7 +197,7 @@ fn discovered_of(save: &Value) -> Vec<u32> {
 
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
 /// lines with the header and talk prefixes), as the journal prints them: the prefixes off, the blank lines out.
-fn notes_of(save: &Value) -> Vec<Vec<String>> {
+pub(crate) fn notes_of(save: &Value) -> Vec<Vec<String>> {
     let entries = save["quest"]["notebook"]["notebookEntries"].as_array();
     let words = |e: &Value| {
         let tokens = dfo_sysb::nr::notebook::convert_lines(e);
@@ -200,6 +250,23 @@ mod tests {
                 7,
             ],
         })
+    }
+
+    #[test]
+    fn a_level_owed_offers_the_online_pool_and_its_spread() {
+        let mut s = save();
+        s["level"] = json!(1);
+        s["startingLevelUpSkillSum"] = json!(10);
+        s["currentLevelUpSkillSum"] = json!(400);
+        s["career"]["hitPointsPerLevel"] = json!(20);
+        let me: Character = serde_json::from_value(s.clone()).unwrap();
+        let lv = level_up_of(&me, &[0; 8]).expect("a level is owed");
+        assert_eq!((lv.pool, lv.rows.len(), lv.rows[0].value), (5, 8, 60));
+        assert!(lv.rows.iter().all(|r| r.can_raise && !r.can_lower));
+        let lv = level_up_of(&me, &[2, 0, 0, 0, 3, 0, 0, 0]).unwrap();
+        assert_eq!((lv.pool, lv.rows[0].value, lv.rows[4].delta), (0, 62, 3));
+        assert!(lv.rows.iter().all(|r| !r.can_raise) && lv.rows[4].can_lower);
+        assert_eq!(player_of(&s, &me, String::new(), String::new(), false, 0).level_up.map(|l| l.pool), Some(5));
     }
 
     #[test]

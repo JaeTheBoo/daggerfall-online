@@ -12,6 +12,7 @@ pub mod prof;
 pub mod save;
 pub mod sheet;
 pub mod staff_link;
+pub mod steps;
 pub mod town;
 pub mod towns;
 
@@ -458,6 +459,9 @@ impl OnlineWorld {
         crate::panels::netfeed::town(feed, title, pose.eye, pose.yaw);
         // the town sheet read from the place's blocks and the save's discovery book, when it reads; else the bare sheet
         let bare = feed.town.take();
+        feed.account_read = self.world.account_read().cloned();
+        // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
+        feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
         self.town_feed(feed);
         if feed.town.is_none() {
             feed.town = bare;

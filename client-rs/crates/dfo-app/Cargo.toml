@@ -119,6 +119,10 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_
 # The walk conformance test encodes the motor frame as the game server reads it.
 dfo-wire = { path = "../dfo-wire" }
 
+# the page's own zone for the Enhanced timers' local times (localtime_r)
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
 audio = ["dfo-audio/device"]
