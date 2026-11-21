@@ -24,6 +24,13 @@ dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the class questions and the biography (classQuestions.js, biography.js)
 dfo-sysa = { path = "../dfo-sysa" }
+# the pick bar (src/ui/verticalScrollBar.js) and the message box rows the wizard's boxes carry
+dfo-ui-cards = { path = "../dfo-ui-cards" }
+dfo-ui = { path = "../dfo-ui" }
+# the biography question sets (BIOGnnTn.TXT)
+dfo-assets = { path = "../dfo-assets" }
+# JS number printing (the class file's name)
+dfo-js = { path = "../dfo-js" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

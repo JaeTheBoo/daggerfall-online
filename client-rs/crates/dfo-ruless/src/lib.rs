@@ -3,5 +3,7 @@
 //! each file's end and what the client decides today (CLIENT-DECIDES).
 
 pub mod boot_way;
+pub mod career_data;
+pub mod flow;
 pub mod headless;
 pub mod player_entity;

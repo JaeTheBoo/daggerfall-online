@@ -1194,6 +1194,7 @@ version = "0.1.0"
 dependencies = [
  "dfo-assets",
  "dfo-items",
+ "dfo-js",
  "dfo-loot",
  "dfo-realm",
  "dfo-rulesd",
@@ -1202,6 +1203,8 @@ dependencies = [
  "dfo-sysa",
  "dfo-sysb",
  "dfo-tail",
+ "dfo-ui",
+ "dfo-ui-cards",
  "dfo-ui-social",
  "serde_json",
 ]

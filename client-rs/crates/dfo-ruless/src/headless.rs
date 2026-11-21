@@ -60,9 +60,9 @@ pub const MINOR_SKILL_MIN: f64 = 13.0;
 pub const SKILL_BONUS_ROLL_MAX: f64 = 3.0;
 pub const BONUS_POOL_PER_SKILL_GROUP: f64 = 6.0;
 
-/// The class file a class index names: `CLASS${String(classIndex).padStart(2, '0')}.CFG`.
-pub fn class_file_name(class_index: u32) -> String {
-    format!("CLASS{class_index:02}.CFG")
+/// The class file a class index names: `CLASS${String(classIndex).padStart(2, '0')}.CFG` (NaN names CLASSNaN.CFG).
+pub fn class_file_name(class_index: f64) -> String {
+    format!("CLASS{:0>2}.CFG", dfo_js::num_str(class_index))
 }
 
 /// `range(lo, hi)`: inclusive, one draw.
@@ -164,16 +164,9 @@ pub fn create_character(
     apply_character(entity, career, career_index, &opts, character_id);
 }
 
-/// Why the headless character stopped short.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum HeadlessStop {
-    /// FACTION.TXT could not be read: the JS's power walk throws on the missing store after the region store is
-    /// minted, so the leveling system is never set (the host warns and the interim entity stands in).
-    NoFactions,
-}
-
 /// `applyHeadlessChargen(entity, classIndex, { spellsByIndex })` once the host has read the files: `raw_career` is
-/// CLASSnn.CFG's career, `factions` FACTION.TXT's dictionary (None when it could not be read). The career is revised,
+/// CLASSnn.CFG's career, `factions` FACTION.TXT's dictionary (None when it could not be read: the store stays
+/// unmade and the reputation changes parked, as loadFactions' tolerant null leaves them). The career is revised,
 /// rolled and applied; the spellbook, an empty pack and the seven armour values; the starting kit (as a stock
 /// class, never custom) and the Card Binder; the faction store, the region conditions and their power walk; and
 /// Daggerfall's leveling (newCharacterLevelingSystem(LEVELING_CLASSIC)).
@@ -185,7 +178,7 @@ pub fn apply_headless_chargen(
     raw_career: &Value,
     factions: Option<&[Value]>,
     host: &mut ChargenHost,
-) -> Result<Built, (HeadlessStop, Built)> {
+) -> Built {
     let index = f64::from(class_index);
     let career = dfo_sysb::sw::stock_classes::revise_stock_career(index, raw_career);
     create_character(entity, &career, &json!(class_index), &mut *host.rolls, &host.character_id);
@@ -208,20 +201,20 @@ pub fn apply_headless_chargen(
         attach_faction_rep(entity, create_faction_rep(base, host.province_factions, host.custom_factions))
     });
     let mut regions = create_region_conditions(REGION_COUNT);
-    let Some(dict) = dict else {
-        return Err((HeadlessStop::NoFactions, Built { factions: None, regions }));
-    };
-    let list: Vec<PowerFaction> = dict.iter().filter_map(|f| serde_json::from_value(f.clone()).ok()).collect();
-    let mut d = PowerDict::from_list(list);
-    let mut w = Walk { rolls: &mut *host.rolls, dfrandom: &mut *host.dfrandom, rumors: None, refreshes: 0 };
-    bootstrap_region_power(&mut d, &mut w, Some(&mut regions));
-    let factions = d.list.iter().filter_map(|f| serde_json::to_value(f).ok()).collect::<Vec<_>>();
+    // no FACTION.TXT: no store, so the power walk has nothing to walk (regionPowerUpdate's `if (!dict)`)
+    let factions = dict.map(|dict| {
+        let list: Vec<PowerFaction> = dict.iter().filter_map(|f| serde_json::from_value(f.clone()).ok()).collect();
+        let mut d = PowerDict::from_list(list);
+        let mut w = Walk { rolls: &mut *host.rolls, dfrandom: &mut *host.dfrandom, rumors: None, refreshes: 0 };
+        bootstrap_region_power(&mut d, &mut w, Some(&mut regions));
+        d.list.iter().filter_map(|f| serde_json::to_value(f).ok()).collect::<Vec<_>>()
+    });
     let system = dfo_sysb::nr::oblivion_leveling::new_character_leveling_system(Some("classic"), host.online);
     let o = entity.as_object_mut().expect("an object");
     o.insert("levelingSystem".into(), json!(system));
     o.insert("levelProgress".into(), json!(0));
     o.insert("levelRollUp".into(), json!(0));
-    Ok(Built { factions: Some(factions), regions })
+    Built { factions, regions }
 }
 
 /// giveBinderAtChargen through the item rules' addItem, as dfo-rulesd's creation extras add it.
