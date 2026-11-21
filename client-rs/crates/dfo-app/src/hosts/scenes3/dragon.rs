@@ -19,6 +19,9 @@ use serde_json::Value;
 /// dragonKeepHost.js DRAGON_KEEP_REACH: its press reaches this far off its body's box (m).
 pub const DRAGON_KEEP_REACH: f64 = 4.0;
 
+/// The door the name prompt's answer is asked of (the client hands its text to [`DragonKeepHost::named`]).
+pub const DRAGON_NAME_DOOR: &str = "dragonName";
+
 /// The interaction mode a press is made in (activate.js ACTIVATE_MODE).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeepMode {
@@ -40,6 +43,8 @@ pub struct DragonKeepHost {
     pub keep: Option<DragonKeep>,
     /// The held dragon's look (`dragonLookOfItem`: 1 the Aetherbright).
     pub look: f64,
+    /// `openNamePrompt`: the name box asked for, with the name it holds, for the client to open.
+    pub naming: Option<String>,
 }
 
 impl DragonKeepHost {
@@ -129,13 +134,24 @@ impl DragonKeepHost {
             return true;
         }
         match mode {
-            // shortcut: the name prompt (InputMessageBoxWindow) is not stood in the app; Info says the name it has.
-            KeepMode::Info => out.says.push(if k.name.is_empty() { dragon_keep_text("nameless", &name) } else { name }),
+            KeepMode::Info => self.naming = Some(k.name.clone()),
             KeepMode::Steal => self.door("bags", None, out),
             KeepMode::Talk => self.door("away", None, out),
             KeepMode::Grab => self.door("ride", None, out),
         }
         true
+    }
+
+    /// The name box's answer (`rename`): an empty name keeps the one it has (HCC's ResolveHorseNameInput).
+    pub fn named(&mut self, text: &str, out: &mut HostOut) {
+        let Some(k) = self.keep.as_ref() else { return };
+        let n = dfo_events::dragon::keep::normalize_dragon_name(Some(text));
+        let n = if n.is_empty() { k.name.clone() } else { n };
+        if n.is_empty() {
+            out.says.push(dragon_keep_text("nameless", ""));
+        } else {
+            self.door("rename", Some(&n), out);
+        }
     }
 
     /// A door pressed: `verb` one of ride, call, away, rename (with the new name), bags.
@@ -356,6 +372,12 @@ mod tests {
         let near = [20.0, 3.5, -6.0];
         assert!(k.press(&[Intent::Activate], KeepMode::Talk, near, [0.0, 0.0, 1.0], feet, &open, &mut out));
         assert_eq!(out.intents, vec![ask("dragon", "away", vec!["0".into()])]);
+        assert!(k.press(&[Intent::Activate], KeepMode::Info, near, [0.0, 0.0, 1.0], feet, &open, &mut out));
+        assert_eq!(k.naming.take().as_deref(), Some("Ember"), "the box opens on its name");
+        k.named("  Ash ", &mut out);
+        assert_eq!(out.intents[1], ask("dragon", "rename", vec!["0".into(), "Ash".into()]));
+        k.named("", &mut out);
+        assert_eq!(out.intents[2], ask("dragon", "rename", vec!["0".into(), "Ember".into()]), "keeps its name");
         assert!(!k.press(&[], KeepMode::Grab, near, [0.0, 0.0, 1.0], feet, &open, &mut out), "no press");
     }
 

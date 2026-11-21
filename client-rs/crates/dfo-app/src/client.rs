@@ -1251,6 +1251,12 @@ impl Client {
             let at = self.scenes3.dragon_feet;
             let k = &mut self.scenes3.dragon_keep;
             k.press(&frame_intents, mode, broker_eye, broker_fwd, at, &aurum_wall, &mut host_out);
+            // dragonKeepHost.js openNamePrompt: Info's press opens the name box on the name it has
+            if let Some(name) = k.naming.take() {
+                let label = dfo_events::dragon::keep::dragon_keep_text("nameLabel", "");
+                let max = dfo_events::dragon::keep::DRAGON_NAME_MAX;
+                self.mounted.prompt(crate::hosts::scenes3::dragon::DRAGON_NAME_DOOR, &label, &name, max);
+            }
             // its claim kept in this week's note on the device (aurumCacheHost.js keepId)
             let note = Some(self.screens.store.get(AURUM_CACHE_STORE, "")).filter(|n| !n.is_empty());
             let week = crate::hosts::scenes3::aurum::aurum_week(wall_ms);
@@ -2029,7 +2035,22 @@ impl Client {
             self.mounted.interior_door = matches!(self.source.view().place, Some(Place::Interior { .. })); // pkg-screens
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             sounds.extend(self.mounted.sounds.drain(..).map(|id| (id, None)));
-            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            for i in std::mem::take(&mut self.mounted.intents) {
+                match i {
+                    // the dragon's name box: its text is the keep's rename
+                    dfo_intent::Intent::Ui(a) if a.screen == crate::hosts::scenes3::dragon::DRAGON_NAME_DOOR => {
+                        let mut out = crate::hosts::scenes3::HostOut::default();
+                        if a.verb == "Text" {
+                            self.scenes3.dragon_keep.named(a.args.first().map_or("", String::as_str), &mut out);
+                        }
+                        out.intents.into_iter().for_each(|i| self.input.push(i));
+                        if let Some(h) = &mut self.hud {
+                            out.says.iter().for_each(|t| h.text.say(t));
+                        }
+                    }
+                    i => self.input.push(i),
+                }
+            }
             // pkg-screens
             self.panels.death = self.mounted.death_data();
             // pkg-screens: the armed travel map's pick opens the teleport popup on TELE00I0 (teleportPopUp.js)

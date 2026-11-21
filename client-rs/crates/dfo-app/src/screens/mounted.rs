@@ -119,12 +119,20 @@ pub struct Mounted {
     pub pile_take: Option<(u64, usize)>,
     /// The pile's lit row and the body it was lit on (quickLoot.js's selection, moved by the wheel).
     pile_lit: (u64, usize),
+    /// A box a scene host opened itself (no world door), with the door its answer is asked of: the dragon's name.
+    prompt: Option<(String, InputBox)>,
 }
 
 impl Mounted {
     pub fn new() -> Mounted {
         dfo_ui_frame::blood_art::prewarm_blood_atlas();
         Mounted { loading: Some(Loading::new(false)), seed: 0x9e37_79b9_7f4a_7c15, ..Mounted::default() }
+    }
+
+    /// A host's own input box (inputMessageBox.js), its answer asked of `door` as a world door's is; it closes on
+    /// the answer.
+    pub fn prompt(&mut self, door: &str, label: &str, value: &str, max: usize) {
+        self.prompt = Some((door.into(), InputBox::new(Vec::new(), label, value, max, false)));
     }
 
     fn roll(&mut self) -> f64 {
@@ -254,6 +262,13 @@ impl Mounted {
             }
             return true;
         }
+        if let Some((door, b)) = self.prompt.as_mut() {
+            if let Some(a) = b.key(code, ch) {
+                self.intents.push(box_intent(door, a));
+                self.prompt = None;
+            }
+            return true;
+        }
         let Some((door, m)) = self.modal.as_mut() else { return false };
         let ask = |verb: &str, args: Vec<String>| crate::panels::ask_named(door, verb, args);
         match m {
@@ -332,6 +347,9 @@ impl Mounted {
         actions: &[&str],
         p: Option<&Player>,
     ) -> bool {
+        if self.prompt.is_some() {
+            return false; // the box's keys
+        }
         let closes = code == "Escape" || actions.contains(&"UseMagicItem");
         if let Some(out) = self.widgets.key(code, ch, down, closes) {
             self.intents.extend(out);
@@ -521,6 +539,9 @@ impl Mounted {
             Some((_, Modal::Load(l))) => l.draw(q, font, w, h),
             Some((_, Modal::Door(d))) => d.draw(q, font, w, h),
             None => {}
+        }
+        if let Some((_, b)) = &self.prompt {
+            b.draw(q, font, w, h);
         }
         if let Some(a) = &self.art {
             self.widgets.draw(q, font, a, w, h);
@@ -714,6 +735,17 @@ mod tests {
         m.key("KeyA", Some('a'));
         m.key("Enter", None);
         assert!(matches!(&m.intents[0], Intent::Ui(a) if a.verb == "Text"));
+    }
+
+    #[test]
+    fn a_hosts_prompt_outlives_the_doorless_world_and_closes_on_its_answer() {
+        let mut m = Mounted::new();
+        m.prompt("dragonName", "Name your dragon:", "Ash", 20);
+        m.watch(&hud(100.0), Some(&Player::default()), false);
+        assert!(!m.widget_key("KeyE", Some('e'), true, &["ActivateCenterObject"], None), "its keys");
+        assert!(m.key("KeyY", Some('y')) && m.key("Enter", None));
+        assert!(matches!(&m.intents[0], Intent::Ui(a) if a.screen == "dragonName" && a.args == ["Ashy"]));
+        assert!(!m.key("KeyA", Some('a')), "closed");
     }
 
     #[test]
