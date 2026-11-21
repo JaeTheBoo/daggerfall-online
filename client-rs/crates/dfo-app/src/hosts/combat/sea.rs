@@ -57,7 +57,7 @@ pub fn board_retry_ms(fails: f64) -> f64 {
 }
 
 /// The shipmaster's window's host half (src/scenes/shipyardHost.js `model`): the yard pressed and the buyer at the
-/// counter. The ships for sale are the laws' (shipSpec, shipBuyPrice); a deal is the server's (`shipyard_act`).
+/// counter. The ships for sale are the laws' (shipSpec, shipBuyPrice); a deal is the realm's act (`press`).
 #[derive(Clone, Debug, Default)]
 pub struct YardHere {
     /// The yard's name, its shipmaster's, its town.
@@ -70,6 +70,137 @@ pub struct YardHere {
     pub law: CounterLaw,
     /// Come Sail Away is on (a ship can be sailed).
     pub sailing: bool,
+    /// The player's ships (the Fleet page's cards) and the save's fleet ledger (`modData.Fleet`), which the fleet,
+    /// shipwright, refit and crew pages read.
+    pub fleet: Vec<dfo_ui_world::fleet::Ship>,
+    pub ledger: Value,
+}
+
+impl YardHere {
+    /// The shipmaster's counter in port town `town` online (shipyardHost.js deps): the purse and the haggle's skills
+    /// the player's, the fleet the save's ledger.
+    // shortcut: the yard's own name and shipmaster (portPlaces.js portKeeper) wait on the port's sites (portHost.js,
+    // not fed online), and Come Sail Away runs on no online build, so the slips say why not; read them when they do.
+    pub fn online(town: &str, player: Option<&Player>, save: &Value) -> YardHere {
+        let p = player.cloned().unwrap_or_default();
+        let mercantile = p.skills.iter().find(|s| s.name == "Mercantile").map_or(0.0, |s| s.value as f64);
+        YardHere {
+            town: town.into(),
+            gold: p.gold as f64,
+            skills: (mercantile, f64::from(p.stats[5].0)),
+            law: CounterLaw { online: true, condition_prices: false },
+            fleet: crate::online::sea::SaveFleet::of(Some(save)).map(|f| f.0).unwrap_or_default(),
+            ledger: save.pointer("/modData/Fleet").cloned().unwrap_or(Value::Null),
+            ..YardHere::default()
+        }
+    }
+
+    /// The pages past the slips (dfo-rulesn `yard_pages::yard_page`) over the player's ships as the save holds them.
+    // shortcut: no sea fight or Come Sail Away runs online, so a ship is laid up or lost, holds and hands nothing, and
+    // the shipwright, the refits and the crew hall say why not; read the naval host's boats when it runs online.
+    fn page_past_ships(&self, page: YardPage, uid: Option<&str>, base: ShipyardModel) -> ShipyardModel {
+        use dfo_rulesn::yard_pages::{yard_page, YardShip, YardWorld, SHIPYARD_PAGES};
+        use dfo_ui_world::fleet::Where;
+        let mut book = dfo_rulesn::fleet::Fleet::default();
+        book.restore(&self.ledger);
+        let ships: Vec<YardShip> = (self.fleet.iter())
+            .map(|s| {
+                let n: f64 = s.uid.parse().unwrap_or(f64::NAN);
+                let rec = book.fleet_ship(n).map(|r| serde_json::json!({ "hull": r.hull, "value": r.value }));
+                let hull = rec.as_ref().map_or(Value::Null, |r| r["hull"].clone());
+                YardShip {
+                    row: serde_json::json!({ "uid": n, "label": s.label, "hullName": s.hull_name, "hull": hull }),
+                    rec,
+                    at: if s.place == Where::LaidUp { "laidup" } else { "lost" }.into(),
+                    crossed: book.fleet_crossed(n),
+                    ..YardShip::default()
+                }
+            })
+            .collect();
+        let world = YardWorld {
+            gold: self.gold.into(),
+            skills: Skills { mercantile: self.skills.0, personality: self.skills.1 },
+            law: self.law,
+            sailing: self.sailing,
+            sea: false,
+            recruits: Vec::new(),
+            slots: Vec::new(),
+            wait: Value::Null,
+        };
+        let site = serde_json::json!({ "name": self.title, "keeper": { "name": self.keeper }, "townName": self.town });
+        let name = SHIPYARD_PAGES[page as usize];
+        let uid = uid.and_then(|u| u.parse::<f64>().ok()).map(Value::from);
+        let Some(m) = yard_page(&site, &name.into(), uid.as_ref(), &ships, &world) else { return base };
+        let text = |v: &Value| v.as_str().filter(|s| !s.is_empty()).map(str::to_owned);
+        let fleet = (self.fleet.iter().zip(m["fleet"].as_array().into_iter().flatten()))
+            .map(|(ship, r)| dfo_ui_desk::shipyard::FleetRow {
+                ship: ship.clone(),
+                worth: r["worth"].as_f64().unwrap_or(0.0),
+                offer: r["offer"].as_f64().unwrap_or(0.0),
+                sell: text(&r["sell"]),
+            })
+            .collect();
+        let uid_text = |v: &Value| v.as_f64().map(|n| (n as u64).to_string());
+        let choices = (m["choices"].as_array().into_iter().flatten())
+            .filter_map(|c| Some((uid_text(&c["uid"])?, text(&c["label"]).unwrap_or_default())))
+            .collect();
+        ShipyardModel {
+            uid: uid_text(&m["uid"]).or(base.uid.clone()),
+            fleet,
+            choices,
+            ship: text(&m["ship"]["label"]),
+            why: text(&m["why"]),
+            crew_name: text(&m["crewName"]),
+            crewmaster: text(&m["crewmaster"]),
+            ..base
+        }
+    }
+
+    /// A press in the shipmaster's window (createShipyardHost `act`): a purchase or a sale asked of the realm as its
+    /// act (yardBuy, yardSell: the server holds the fleet online), the Fleet's acts handed to the Fleet page's host,
+    /// the shipwright's and the crew hall's refused while no sea fight runs. Answers its lines and its asks.
+    pub fn press(&self, verb: &str, args: &[String]) -> (Vec<String>, Vec<dfo_intent::Intent>) {
+        use dfo_tail::yards::acts::{shipyard_buy_args, shipyard_sell_args};
+        let first = args.first().map_or("", String::as_str);
+        let realm = |k: &str, a: Value| ask(dfo_net::realm_acts::REALM_ACT_SCREEN, k, vec![a.to_string()]);
+        let fleet = |v: &str, a: Vec<String>| (Vec::new(), vec![ask("fleet", v, a)]);
+        let say = |s: &str| (vec![s.to_string()], Vec::new());
+        match verb {
+            "Buy" => {
+                let hull = first.parse::<i64>().ok().filter(|h| SHIPYARD_HULLS.contains(h));
+                let Some(hull) = hull else { return say("The shipmaster builds no such ship.") };
+                let price = ship_buy_price(
+                    ship_spec(hull).price,
+                    Skills { mercantile: self.skills.0, personality: self.skills.1 },
+                    self.law,
+                );
+                if !self.sailing {
+                    say(SHIPYARD_NO_SAIL)
+                } else if self.gold < price {
+                    (vec![shipyard_short(price)], Vec::new())
+                } else {
+                    (Vec::new(), vec![realm("shipyardBuy", shipyard_buy_args(hull as f64))])
+                }
+            }
+            "Sell" => {
+                let row = self.model(YardPage::Fleet, None).fleet.into_iter().find(|r| r.ship.uid == first);
+                match (row, first.parse::<f64>()) {
+                    (Some(r), Ok(n)) => match r.sell {
+                        Some(why) => (vec![why], Vec::new()),
+                        // a laid-up ship's hull is whole (no sea fight reads her hurts)
+                        None => (Vec::new(), vec![realm("shipyardSell", shipyard_sell_args(n, 1.0))]),
+                    },
+                    _ => say("No such ship of yours."),
+                }
+            }
+            "Summon" => fleet("Act", vec![format!("uid={first}"), "verb=summon".into()]),
+            "Away" => fleet("Act", vec![format!("uid={first}"), "verb=away".into()]),
+            "Rename" | "Refit" | "Role" => fleet(verb, args.to_vec()),
+            "YardBuy" | "YardAll" => say("Turn on Naval Combat to use the shipwrights."),
+            "Hire" | "PayOff" => say(dfo_sysa::crew_hall::CREW_HALL_TEXT_NO_SEA),
+            _ => (Vec::new(), Vec::new()),
+        }
+    }
 }
 
 impl ShipyardState for YardHere {
@@ -84,9 +215,7 @@ impl ShipyardState for YardHere {
             ..ShipyardModel::default()
         };
         if page != YardPage::Ships {
-            // shortcut: the fleet, the shipwright, the refits and the crew hall read the Fleet's ledger and the sea fight
-            // (src/scenes/fleetHost.js, src/scenes/naval/navalHost.js), not in dfo-app; those pages stand empty.
-            return base;
+            return self.page_past_ships(page, uid, base);
         }
         let sk = Skills { mercantile: self.skills.0, personality: self.skills.1 };
         let ships = SHIPYARD_HULLS
@@ -520,13 +649,6 @@ impl SeaHosts {
             }
             _ => {}
         }
-    }
-
-    /// A press in the shipmaster's window (createShipyardHost `act`): every act of gold or a ship goes to the server.
-    pub fn shipyard_act(&self, site: &str, verb: &str, a: Option<&str>, b: Option<&str>, out: &mut Out) {
-        let mut args = vec![site.to_owned()];
-        args.extend(a.into_iter().chain(b).map(str::to_owned));
-        out.intents.push(ask("shipyard", verb, args));
     }
 
     /// The ship's key (createShipBoard `boardOrDisembark`): aboard, or ashore where the boarding was remembered.

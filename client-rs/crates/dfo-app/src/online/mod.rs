@@ -614,8 +614,15 @@ impl OnlineWorld {
             let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
             Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
         });
-        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
-        feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them); the
+        // fill above already set them over the Accept's kept tree, so only a save without a ledger reads the Helm's
+        if feed.captain.is_none() {
+            feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        }
+        // the Captain page's rows from the same ledger
+        // shortcut: no naval host runs online, so every crown's notoriety reads 0 (navalHost.js notorietyOf); read
+        // the sea fight's when it does.
+        feed.captain_page = crate::hosts::windows::captain::CaptainPage::of_save(self.driver.entity.as_ref(), &|_| 0.0);
         // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
         feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's

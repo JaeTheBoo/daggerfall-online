@@ -369,6 +369,9 @@ impl WindowRows for NetRows {
                 .map_or_else(|| super::vendor::good_name(None, &|_| String::new()), str::to_string),
         )
     }
+    fn save(&self) -> Option<&Value> {
+        self.entity.as_ref()
+    }
     fn port_towns(&self, x: i32, y: i32) -> Vec<super::harbour::PortTown> {
         // pkg-winrows-rulesx: the ether's, Arena's and the Bay's towns (harbourHost.js navalHarbourNear)
         let h = crate::online::harbour_rows::Harbour { reg: self.book2.reg.clone(), ..self.harbour.clone() };

@@ -215,6 +215,8 @@ pub struct Feed {
     pub sky_pick: std::cell::RefCell<Option<String>>,
     /// The captain's stars: the sky, the captain's level and points, and the ledger's tree.
     pub captain: Option<dfo_ui_desk::captain::CaptainSkyData>,
+    /// The Holdings tab's Captain page (captainPageHost.js `model`): crowns, marque, contracts, charts and the log.
+    pub captain_page: Option<dfo_ui_panes::captain::CaptainModel>,
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,

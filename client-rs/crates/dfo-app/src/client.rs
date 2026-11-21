@@ -2479,7 +2479,7 @@ impl Client {
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
-            let rows = rows.with_harbour(self.scenes3.ports.bake.clone());
+            let rows = rows.with_harbour(self.scenes3.ports.bake);
             // pkg-winrows-timers: the board's source over the Bay's star nights; the board's read never asks the seats
             // shortcut: the Timers window (panels/enh.rs) reads its own source, so `ask` stays off until it reads this.
             let held = crate::hosts::windows::net_rows::TimersHeld {
@@ -2622,6 +2622,10 @@ impl Client {
         }
         // the legacy host's waiting fall is the Succession window's feed (legacyHost.js -> world.js openLegacySuccession);
         // offline the feed keeps its samples
+        // shipyardHost.js: the shipmaster's counter where a port town stands online (offline the feed keeps its sample)
+        if fare_online {
+            self.panels.feed.shipyard = self.windows.yard.clone().map(|y| Box::new(y) as Box<_>);
+        }
         if fare_online && self.panels.feed.succession != self.windows.legacy.succession {
             self.panels.feed.succession = self.windows.legacy.succession.clone();
         }
