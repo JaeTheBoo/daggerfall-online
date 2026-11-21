@@ -622,6 +622,10 @@ impl Client {
             let bodies = &self.gs.bodies;
             let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
             let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
+            let pool = &self.combat.gs.game.pool;
+            let fates: Vec<(u64, bool)> =
+                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead))).collect();
+            self.windows.corpse.pool_frame(&fates, dt);
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
             if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
