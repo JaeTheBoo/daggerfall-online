@@ -215,7 +215,6 @@ fn corner((x, y): (i32, i32), origin: (i32, i32)) -> [f32; 2] {
     [((x - origin.0) as f64 * TERRAIN_SIZE) as f32, ((origin.1 - y) as f64 * TERRAIN_SIZE) as f32]
 }
 
-/// Basic Roads' net, read once for every pixel built; None (said once) when it will not load.
 fn road_net() -> Option<&'static RoadNet> {
     static NET: OnceLock<Option<RoadNet>> = OnceLock::new();
     NET.get_or_init(|| {
@@ -224,6 +223,19 @@ fn road_net() -> Option<&'static RoadNet> {
             .ok()
     })
     .as_ref()
+}
+
+/// The roads laid past the Bay so far, read by every pixel built (the JS installs its layer's reader globally the
+/// same way); the roads host's layer is set here as it lands, and its sweep rebuilds the pixels it reaches.
+static PAST_ROADS: std::sync::RwLock<Option<Arc<dfo_terrain::arena_roads::ArenaLayer>>> = std::sync::RwLock::new(None);
+
+/// The roads past the Bay every pixel built from now on paints.
+pub fn set_past_roads(layer: Arc<dfo_terrain::arena_roads::ArenaLayer>) {
+    *PAST_ROADS.write().unwrap_or_else(|e| e.into_inner()) = Some(layer);
+}
+
+fn past_roads() -> Option<Arc<dfo_terrain::arena_roads::ArenaLayer>> {
+    PAST_ROADS.read().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// Pixel (x, y)'s ground in the frame of pixel `origin`'s corner: its mesh (its water's bed carved in), its nature
@@ -244,7 +256,8 @@ fn pixel_ground(
     let location =
         stamp.map(|(tiles, rect, level)| PixelLocation { stamp: tiles.clone(), rect, shape: None, level: *level });
     // Basic Roads (on by default) paints its roads over the tiles: SmoothRoads on, RiversAndStreams off.
-    let roads = road_net().map(|net| RoadJob { net, water: false, smooth: true });
+    let past = past_roads();
+    let roads = road_net().map(|net| RoadJob { net, water: false, smooth: true, past: past.as_deref() });
     let t = build_pixel_with(ground, x, y, location, roads)?;
     // Water carves its bed into the ground drawn; the sheet lies over the ground as it stood.
     let grid = build_grid(ground, x, y, &t.samples, 1);

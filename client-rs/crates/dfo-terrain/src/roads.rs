@@ -37,7 +37,7 @@ pub mod ring {
 }
 
 /// src/world/road/roadCurves.js RING_HALF: a ring's half tile as [rotate, flip].
-fn ring_half(code: u8) -> Option<(bool, bool)> {
+pub(crate) fn ring_half(code: u8) -> Option<(bool, bool)> {
     match code {
         ring::NW => Some((false, true)),
         ring::NE => Some((true, false)),
@@ -114,11 +114,16 @@ impl RoadNet {
         }
     }
 
-    /// src/world/road/roadDry.js roadCrossings on the Bay: the cardinal arms whose bit the neighbour's road byte answers, [N, E, S, W].
     pub fn crossings(&self, px: i32, py: i32) -> [bool; 4] {
-        let own = Self::at(&self.roads, px, py);
+        self.crossings_joined(px, py, |_, _| 0)
+    }
+
+    /// roadCrossings with each byte OR'ed with `join`'s (arenaJoinByte: the crossings' runs carried onto the Bay).
+    pub fn crossings_joined(&self, px: i32, py: i32, join: impl Fn(i32, i32) -> u8) -> [bool; 4] {
+        let byte = |x: i32, y: i32| Self::at(&self.roads, x, y) | join(x, y);
+        let own = byte(px, py);
         let both = |dx: i32, dy: i32, bit: u8, back: u8| {
-            crate::in_bay(px + dx, py + dy) && own & bit != 0 && Self::at(&self.roads, px + dx, py + dy) & back != 0
+            crate::in_bay(px + dx, py + dy) && own & bit != 0 && byte(px + dx, py + dy) & back != 0
         };
         [
             both(0, -1, dir::N, dir::S),
