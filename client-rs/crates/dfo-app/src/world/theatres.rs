@@ -7,8 +7,8 @@
 //! shortcuts, named: every lane's scan is made whole at load (the JS warms one at a time in idle moments); a square's
 //! ground is the theatres' scans cut to the square (the JS scans the square's own towns); `blocked` is
 //! theatreGateSite.js's: the Ghostfence's line (dfo-rulesj GhostfenceFrame::on), Red Mountain's lava
-//! (RedMountainFrame::lava_in) and a spawned dungeon's pixel (dfo-worldrules spawns_dungeon); the countryside's places
-//! have no names.
+//! (RedMountainFrame::lava_in) and a spawned dungeon's pixel (dfo-worldrules spawns_dungeon). The fence and the
+//! mountain are the bake's, else both stood on the live trace. The countryside's places have no names.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
@@ -75,17 +75,37 @@ fn places_of(bake: &PlacesBake, stood: &[dfo_scene::places::ArenaPlace]) -> Vec<
     arena.chain(country).collect()
 }
 
+/// The live trace as the zones' land: its provinces and fit, no relief.
+struct TraceLand<'a>(&'a TamrielTrace);
+
+impl dfo_rulesg::biomes::BiomeLand for TraceLand<'_> {
+    fn version(&self) -> u64 {
+        1
+    }
+    fn fit(&self) -> dfo_rulesg::biomes::Fit {
+        let f = self.0.fit;
+        dfo_rulesg::biomes::Fit { ox: f.ox, oy: f.oy, ppu: f.ppu }
+    }
+    fn province_key_at(&self, px: f64, py: f64) -> Option<&'static str> {
+        self.0.law.province_key_at(px, py)
+    }
+}
+
 /// Every province lane's scan over `places` on `trace`.
 pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
-    let fence = crate::hosts::exterior2::ghostfence::fence_of_bake();
-    // the fence's own Red Mountain: stood on the same land, so only where the fence stands
-    let mountain = fence.as_ref().and_then(|_| {
-        use dfo_rulesg::biomes::{AuthoredLand, Fit};
-        let c = dfo_terrain::continent::Continent::load_default().ok()?;
-        dfo_rulesj::red_mountain::RedMountainFrame::stand(&AuthoredLand {
-            fit: Fit { ox: c.fit.0, oy: c.fit.1, ppu: c.fit.2 },
-        })
-    });
+    // the bake's fence and its Red Mountain; else both stood on the live trace's provinces
+    let (fence, mountain) = match crate::hosts::exterior2::ghostfence::fence_of_bake() {
+        Some(f) => {
+            use dfo_rulesg::biomes::{AuthoredLand, Fit};
+            let c = dfo_terrain::continent::Continent::load_default().ok();
+            let land = c.map(|c| AuthoredLand { fit: Fit { ox: c.fit.0, oy: c.fit.1, ppu: c.fit.2 } });
+            (Some(f), land.and_then(|l| dfo_rulesj::red_mountain::RedMountainFrame::stand(&l)))
+        }
+        None => {
+            let rm = dfo_rulesj::red_mountain::RedMountainFrame::stand(&TraceLand(trace));
+            (rm.as_ref().map(dfo_rulesj::ghostfence::GhostfenceFrame::new), rm)
+        }
+    };
     let at: HashSet<(i64, i64)> = places.iter().map(|p| (p.1, p.2)).collect();
     dfo_ruleso::event_theatres::province_event_lanes()
         .filter_map(|t| {
