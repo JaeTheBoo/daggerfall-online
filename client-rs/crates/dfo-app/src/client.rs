@@ -560,6 +560,12 @@ impl Client {
         if self.hosts.bounty.arena2.is_none() {
             self.hosts.bounty.arena2.clone_from(&self.arena2);
         }
+        // the soundscape's wind: windDrive over the sky's model (shared.js windModel), the default air without one
+        let tsec = self.clock_ms / 1000.0;
+        self.hosts.soundscape.wind = self.scenes3.passes.wind.as_ref().map(|m| {
+            let wd = dfo_hosts::wind_drive::wind_drive(Some(m.vector()), Some(m.gust(tsec)), tsec, 0.0);
+            (wd.strength01, wd.gust)
+        });
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         let hf = crate::hosts::exterior::HostFrame {

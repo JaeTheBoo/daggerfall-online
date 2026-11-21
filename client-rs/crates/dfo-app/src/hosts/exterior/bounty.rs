@@ -30,6 +30,46 @@ pub struct BayGround {
     climate: Vec<i32>,
     heights: Vec<u8>,
     places: HashSet<(i64, i64)>,
+    /// world.js openSea's Bay half (portSites.js openSeaOf over seaPixel): the water the map's border joins.
+    open_sea: Vec<u8>,
+}
+
+/// src/world/portSites.js openSeaOf: the water cells a flood from the border reaches (4-connected).
+pub fn open_sea_of(is_water: &dyn Fn(usize, usize) -> bool, w: usize, h: usize) -> Vec<u8> {
+    let n = w * h;
+    let mut sea = vec![0u8; n];
+    let wet: Vec<bool> = (0..n).map(|i| is_water(i % w, i / w)).collect();
+    let mut stack = Vec::new();
+    let reach = |i: usize, sea: &mut [u8], stack: &mut Vec<usize>| {
+        if wet[i] && sea[i] == 0 {
+            sea[i] = 1;
+            stack.push(i);
+        }
+    };
+    for x in 0..w {
+        reach(x, &mut sea, &mut stack);
+        reach((h - 1) * w + x, &mut sea, &mut stack);
+    }
+    for y in 0..h {
+        reach(y * w, &mut sea, &mut stack);
+        reach(y * w + w - 1, &mut sea, &mut stack);
+    }
+    while let Some(c) = stack.pop() {
+        let (x, y) = (c % w, c / w);
+        if x > 0 {
+            reach(c - 1, &mut sea, &mut stack);
+        }
+        if x + 1 < w {
+            reach(c + 1, &mut sea, &mut stack);
+        }
+        if y > 0 {
+            reach(c - w, &mut sea, &mut stack);
+        }
+        if y + 1 < h {
+            reach(c + w, &mut sea, &mut stack);
+        }
+    }
+    sea
 }
 
 impl BayGround {
@@ -41,7 +81,7 @@ impl BayGround {
         );
         let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
         let heights = WoodsFile::new(&read_arena2(arena2, "WOODS.WLD")?).map_err(|e| e.0)?.height_map;
-        let climate =
+        let climate: Vec<i32> =
             (0..500).flat_map(|y| (0..1000).map(move |x| (x, y))).map(|(x, y)| maps.climate_index(x, y)).collect();
         let mut places = HashSet::new();
         for r in 0..maps.region_count() {
@@ -51,7 +91,18 @@ impl BayGround {
                 places.insert((i64::from(x), i64::from(y)));
             }
         }
-        Ok(BayGround { climate, heights, places })
+        let water = |x: usize, y: usize| {
+            let i = y * 1000 + x;
+            gate_sea_pixel(f64::from(climate[i]), f64::from(heights.get(i).copied().unwrap_or(0)))
+        };
+        let open_sea = open_sea_of(&water, 1000, 500);
+        Ok(BayGround { climate, heights, places, open_sea })
+    }
+
+    /// world.js openSea on the Bay (BAY-OWN); past it no pixel is the sea here (the province's sea is the rules
+    /// thread's).
+    pub fn open_sea(&self, x: i32, y: i32) -> bool {
+        (0..1000).contains(&x) && (0..500).contains(&y) && self.open_sea[(y * 1000 + x) as usize] == 1
     }
 
     /// world.js siteOk's Bay branch.
@@ -75,7 +126,7 @@ pub struct BountyHost {
     pub level: f64,
     /// Where the Bay's map is read (the client's ARENA2).
     pub arena2: Option<PathBuf>,
-    bay: Option<Option<BayGround>>,
+    pub bay: Option<Option<BayGround>>,
     /// The reward's notice raised, for the client's Payday window.
     pub notice: Option<Notice>,
     /// The world's clock in classic minutes, counted from the minute of the day the view tells (a day is added each
@@ -192,6 +243,16 @@ pub fn payday_of(n: &Notice) -> dfo_ui_systems::bounty::PaydayNotice {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_open_sea_is_the_water_the_border_joins() {
+        // a 5 x 4 map: water along the left edge, and a lake in the middle that touches no edge
+        let water = |x: usize, y: usize| x == 0 || (x == 2 && y == 2);
+        let sea = open_sea_of(&water, 5, 4);
+        assert_eq!(sea[0], 1);
+        assert_eq!(sea[3 * 5], 1);
+        assert_eq!(sea[2 * 5 + 2], 0, "the lake is no sea");
+    }
 
     #[test]
     fn the_bay_ground_refuses_the_edge_a_town_and_the_sea() {

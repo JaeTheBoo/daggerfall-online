@@ -111,7 +111,8 @@ impl ExteriorHosts {
     pub fn step(&mut self, f: &HostFrame) -> HostOut {
         let mut out = HostOut::default();
         self.bounty.tick(f, &mut out);
-        self.soundscape.frame(f, &mut out);
+        let bay = self.bounty.bay.as_ref().and_then(Option::as_ref);
+        self.soundscape.frame(f, bay, &mut out);
         self.snowfall.frame(f);
         self.new_era.frame(f, &mut out);
         self.jungle.frame(f, &mut out);
