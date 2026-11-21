@@ -11,6 +11,7 @@ use std::path::Path;
 
 use dfo_assets::woods::WoodsFile;
 use dfo_hosts::land::sweeps::Grid;
+use dfo_rulesc::systems::travel::land_pieces::LandRuns;
 use dfo_rulesr::road_network::{Px, MAP_H, MAP_W, ROAD_DIALS};
 use dfo_rulesr::tamriel_roads::{
     build_tamriel_region, region_lattice, region_of, region_wanted, regions_by_nearness, Frame, Gate, Lattice, Place,
@@ -161,8 +162,8 @@ fn trunk_legs(
 }
 
 /// One region laid (the worker's `steps`): its grid's places rolled, the build drained, its roads and tracks as a
-/// layer (packArenaRoads with no join).
-pub fn lay_region(w: &RoadsWorld, g: Grid) -> Result<ArenaLayer, String> {
+/// layer (packArenaRoads with no join) and its core's land (EXACT-PIECES).
+pub fn lay_region(w: &RoadsWorld, g: Grid) -> Result<(ArenaLayer, Option<LandRuns>), String> {
     let region = region_of(&w.lattice, g.region[0], g.region[1]);
     let (x1, y1) = (region.gx + MAP_W as i32, region.gy + MAP_H as i32);
     let places: Vec<Place> =
@@ -184,7 +185,7 @@ pub fn lay_region(w: &RoadsWorld, g: Grid) -> Result<ArenaLayer, String> {
     let mut layer = ArenaLayer::default();
     out.roads.iter().for_each(|(&k, &v)| layer.roads.set(k, v));
     out.tracks.iter().for_each(|(&k, &v)| layer.tracks.set(k, v));
-    Ok(layer)
+    Ok((layer, Some(out.land)))
 }
 
 /// The crossings' layer a build starts from (tamrielRoadsHost.js `start`: joinLayer, the layer reset).
@@ -226,7 +227,8 @@ mod tests {
         let here = dfo_hosts::land::sweeps::region_at(p.origin, 2069, 700);
         assert_eq!(p.regions.first(), Some(&here), "the player's region first");
         let g = dfo_hosts::land::sweeps::region_grid(p.origin, here[0], here[1]);
-        let layer = lay_region(&p.world, g).unwrap();
+        let (layer, land) = lay_region(&p.world, g).unwrap();
+        assert!(land.is_some_and(|l| l.count > 0), "its core's land");
         let past = |b: &dfo_terrain::arena_roads::Bits| {
             b.keys.iter().map(|&k| dfo_terrain::arena_roads::beyond_pixel(k)).filter(|&(x, y)| !in_bay(x, y)).count()
         };

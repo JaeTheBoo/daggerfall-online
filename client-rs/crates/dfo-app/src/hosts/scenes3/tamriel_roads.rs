@@ -15,14 +15,16 @@ use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
 
 use dfo_hosts::land::sweeps::{region_at, region_grid, Grid, RoadBuild};
+use dfo_rulesc::systems::travel::land_pieces::{self as pieces, ExactPieces, LandRuns};
 use dfo_rulesl::roads_client::near_order;
 use dfo_terrain::arena_roads::{merge_arena_roads, ArenaLayer};
 
 use super::roads_feed::{joins_layer, lay_region, prepare, Prepared};
 use super::workers::LandWorker;
 
-/// The road worker: (build, region) keys, a region's grid in, its layer out (or why it could not be built).
-pub type RoadsWorker = LandWorker<(u32, [i32; 2]), Grid, Result<ArenaLayer, String>>;
+/// The road worker: (build, region) keys, a region's grid in, its layer and its core's land out (or why it could not
+/// be built).
+pub type RoadsWorker = LandWorker<(u32, [i32; 2]), Grid, Result<(ArenaLayer, Option<LandRuns>), String>>;
 
 #[derive(Default)]
 pub struct TamrielRoadsHost {
@@ -42,6 +44,9 @@ pub struct TamrielRoadsHost {
     /// Moves each time the layer does, so a reader knows to take it again; `handed` the epoch last handed out.
     pub epoch: u32,
     handed: u32,
+    /// The land's pieces of this build, a region at a time (landPieces.js EXACT-PIECES: resetExactPieces, then
+    /// addExactPieces as each lands); None before a build.
+    pub pieces: Option<ExactPieces>,
     /// The inputs being read, off the main thread; `booted` once asked.
     prep: Option<Receiver<Result<Prepared, String>>>,
     booted: bool,
@@ -85,6 +90,18 @@ impl TamrielRoadsHost {
         self.layer = Arc::new(joins_layer(&p.world));
         self.epoch = self.epoch.wrapping_add(1);
         self.start(p.origin, &p.regions);
+        let l = p.world.lattice;
+        let lattice =
+            pieces::Lattice { x0: f64::from(l.x0), y0: f64::from(l.y0), cols: l.cols.into(), rows: l.rows.into() };
+        let regions: Vec<pieces::Region> = p
+            .regions
+            .iter()
+            .map(|&[i, j]| {
+                let r = dfo_rulesr::tamriel_roads::region_of(&l, i, j);
+                pieces::Region { i: i.into(), j: j.into(), core: r.core.map(f64::from) }
+            })
+            .collect();
+        self.pieces = Some(ExactPieces::reset(lattice, &regions));
         let world = Arc::new(p.world);
         self.worker = LandWorker::spawn("dfo-roads", move |g: Grid| lay_region(&world, g));
     }
@@ -135,8 +152,11 @@ impl TamrielRoadsHost {
         let mut out = Vec::new();
         for ((build, region), layer) in answers {
             match layer {
-                Ok(l) => {
+                Ok((l, land)) => {
                     if let Some(g) = self.landed(build, region) {
+                        if let Some(p) = self.pieces.as_mut() {
+                            p.add(i64::from(region[0]), i64::from(region[1]), land);
+                        }
                         merge_arena_roads(Arc::make_mut(&mut self.layer), &l);
                         self.epoch = self.epoch.wrapping_add(1);
                         out.push(g);
@@ -201,7 +221,7 @@ mod tests {
             worker: LandWorker::spawn("test", |g: Grid| {
                 let mut l = ArenaLayer::default();
                 l.roads.set(dfo_terrain::arena_roads::beyond_key(g.x0 + 150, g.y0 + 150), 1);
-                Ok(l)
+                Ok((l, None))
             }),
             ..Default::default()
         };
