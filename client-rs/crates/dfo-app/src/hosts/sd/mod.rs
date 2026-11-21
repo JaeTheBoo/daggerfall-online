@@ -18,8 +18,10 @@ pub mod blows;
 // the allow when it calls them.
 #[allow(dead_code)]
 pub mod copy;
+pub mod fx;
 pub mod hall;
 pub mod host;
+pub mod lanes;
 pub mod remnant;
 pub mod remnant_voice;
 pub mod spoils;
@@ -122,9 +124,10 @@ pub struct SdHosts {
     read: arena_read::ArenaRead,
     voice: voice::Voice,
     spoils: spoils::SpoilsHost,
-    /// The hub's word on the Hollows (fed by the online driver's social link) and the lines it owes.
-    pub hub: host::HubHost,
-    /// The Hour-Hand's beams this frame, held for the beam's pass (src/render/superDungeon/sdBeam.js) dfo-render lacks.
+    fx: fx::SparkFx,
+    /// The hub's word on the Hollows, lane by lane (fed by the online driver's social link), and the lines it owes.
+    pub hub: lanes::Lanes,
+    /// The Hour-Hand's beams this frame, drawn as the kill pass's streaks ([`fx`]).
     pub beams: Vec<dfo_hosts::halls::remnant_rig::BeamDraw>,
     keys: Keys,
     /// The realm's latest word on the hall (the online driver's; offline none).
@@ -132,6 +135,8 @@ pub struct SdHosts {
     /// Whether my spoils' receipt came, and whether the realm counted me in the fight (the online driver's).
     pub receipt: bool,
     pub counted: bool,
+    /// The spoils' burst this frame, held for the online driver's roll and pool.
+    pub spew: Option<spoils::Spew>,
     /// Whether my feet stand (the motor's; taken as standing until it says).
     pub grounded: bool,
     /// Held for passes and doors this client has not stood: the cast-back's landing (the motor's), the pillars' hands
@@ -163,6 +168,8 @@ impl SdHosts {
                 self.blows.leave();
                 self.read.leave();
                 self.voice.leave();
+                self.fx.leave();
+                self.spoils.leave();
                 self.steps = steps::StepsHost::on_course(None);
                 self.cast_to = None;
             }
@@ -180,7 +187,7 @@ impl SdHosts {
             self.voice.say(&line, voice::TURN, key, t, covered);
         }
         let hall = self.hall.get_or_insert_with(|| hall::HallHost::new(slot));
-        let w = hall.frame(f.dt, self.hall_word.as_ref());
+        let w = hall.frame(f.dt, t, self.hall_word.as_ref());
         out.cues.extend(w.cues);
         for line in w.lines {
             self.voice.say(&line, voice::NOTE, None, t, covered);
@@ -194,6 +201,7 @@ impl SdHosts {
         if let Some(line) = self.read.frame(s, t) {
             self.voice.say(&line, voice::TURN, None, t, covered);
         }
+        self.spew = self.spoils.due(s, t, self.receipt, Some(feet));
         if let Some(line) = self.spoils.frame(s, t, self.receipt, self.counted) {
             self.voice.say(line, voice::NOTE, None, t, covered);
         }
@@ -202,6 +210,7 @@ impl SdHosts {
         self.hands = arena_watch::hands_at(s, t);
         self.marks = arena_watch::marks_at(s, t);
         self.beams = dfo_hosts::halls::remnant_rig::sd_beam_draws(s, t);
+        self.fx.frame(s, t, feet);
         let alive = f.view.hud.health.0 > 0.0;
         let at = alive.then(|| {
             let r = [feet[0] - SD_REALM_ORIGIN[0], feet[1] - SD_REALM_ORIGIN[1], feet[2] - SD_REALM_ORIGIN[2]];
@@ -220,15 +229,28 @@ impl SdHosts {
         }
         let lamps: Vec<[f64; 3]> = lamp_lights().iter().map(|l| l.pos).collect();
         arena_watch::dim_lamps(&mut lighting.points, &lamps, self.dim);
-        let mine = self.remnant.lights();
+        let mut mine = self.remnant.lights().to_vec();
+        mine.extend(self.hall.as_ref().and_then(hall::HallHost::light));
         if mine.is_empty() {
             return;
         }
         let keep = (carried as usize).min(lighting.points.len());
         let mut rest = lighting.points.split_off(keep);
-        rest.extend_from_slice(mine);
+        rest.extend(mine);
         let room = MAX_POINT_LIGHTS - keep;
         lighting.points.extend(dfo_render::lights::nearest_lights(&rest, eye, room, 0.0));
+    }
+
+    /// The blows' sparks and the Hour-Hand's beams this frame, as the kill pass's added instances (none out of the Hour).
+    pub fn sparks(&mut self) -> Vec<f32> {
+        if !self.on {
+            return Vec::new();
+        }
+        let mut out = self.fx.instances(&self.beams);
+        if let Some(h) = &self.hall {
+            fx::halo_instances(&h.halos(), &mut out);
+        }
+        out
     }
 
     /// The meshes put once, then this frame's views, left for the dungeon host's view list; the Hour left, they go.

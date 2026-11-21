@@ -50,6 +50,11 @@ impl RiteSceneHost {
         }
     }
 
+    /// `isBroken(day, px, py)`: the hub's word that this circle's rite is broken.
+    pub fn is_broken(&self, day: f64, px: f64, py: f64) -> bool {
+        self.host.as_ref().map_or(&self.words, |h| &h.words).is_broken(day, px, py)
+    }
+
     /// `frame()`: `online` the relay's session; my feet are the eye's ground point.
     pub fn frame(&mut self, f: &HostFrame, online: bool, out: &mut HostOut) {
         let Some(s) = self.feed.site.clone() else {
