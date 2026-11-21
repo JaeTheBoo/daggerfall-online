@@ -14,7 +14,6 @@ pub const UNPORTED: &[(&str, &str)] = &[
     ("professions", "src/ui/craftXpWords.js:craftXpText (a craft's XP line)"),
     ("professions", "src/scenes/stationFeeHost.js:createStationFees (a station's fee through the home)"),
     ("professions", "src/systems/cookItems.js:shareFeastWith (a feast shared with the party: the relay's)"),
-    ("professions", "src/ui/pickupFeed.js:showHaul's lode row (dfo-ui-social's feed draws no Motherlode row)"),
 ];
 
 /// The view in degrees (yaw, pitch) of a look's direction, as professionsHost.js's `view()` says the camera's: the
