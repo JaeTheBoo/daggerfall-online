@@ -169,6 +169,8 @@ pub struct Client {
     pub yards: crate::world::yards_host::YardsHost,
     /// The camera's shaker (world/view_shake.rs): the tremor's kicks.
     pub view_shake: crate::world::view_shake::ViewShake,
+    /// The standing POIs' parts in the motor's collider (world/poi_solids.rs).
+    pub poi_solids: crate::world::poi_solids::PoiSolids,
     /// The theatres past the Bay's gate scans (world/theatres.rs), for the dragon's site and the season's lanes.
     pub theatres: crate::world::theatres::Theatres,
     // hosts3-jungle
@@ -277,6 +279,7 @@ impl Client {
             yards: Default::default(),
             view_shake: Default::default(),
             theatres: Default::default(),
+            poi_solids: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
             // pkg-staff draw
@@ -720,6 +723,13 @@ impl Client {
             self.theatres.ask(self.arena2.as_deref());
         }
         self.theatres.take();
+        // pkg-worldhosts: the standing POIs' parts in the online motor's collider
+        let feet = self.cam.eye.map(f64::from);
+        let feet = [feet[0], feet[1] - dfo_scene::build::EYE_HEIGHT, feet[2]];
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let h = dfo_motor::motor::EYE_HEIGHT;
+            self.poi_solids.file(&mut o.collider, self.stream.poi.colliders(), feet, h);
+        }
         // pkg-worldhosts: the bounty host's character level and the map its pack's ground is read off
         self.hosts.bounty.level = self.source.player().map_or(1.0, |p| f64::from(p.level.max(1)));
         if self.hosts.bounty.arena2.is_none() {
@@ -1624,6 +1634,16 @@ impl Client {
         self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         // hosts3-sd
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // pkg-worldhosts: the POIs' lights among the scene's, the nearest kept (poiHost.js's light rows)
+        let poi_lights: Vec<_> = self.stream.poi.lights().cloned().collect();
+        if !poi_lights.is_empty() {
+            let keep = usize::from(self.source.view().torch > 0.0).min(lighting.points.len());
+            let mut rest = lighting.points.split_off(keep);
+            rest.extend(poi_lights);
+            let room = dfo_render::renderer::MAX_POINT_LIGHTS - keep;
+            lighting.points.extend(dfo_render::lights::nearest_lights(&rest, self.cam.eye, room, 0.0));
+        }
+        // pkg-worldhosts end
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         // pkg-worldhosts: the yards standing and the fissures built near me, drawn on the boats' view list
