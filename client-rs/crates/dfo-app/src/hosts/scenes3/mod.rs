@@ -50,8 +50,10 @@ pub struct Scenes3Hosts {
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
-    /// The town's map id under the player (the place's own; the online driver's seam until a place names it).
+    /// The town's map id under the player (pixelBuild.js `homeTown`), off the streamed towns' map ids by pixel key.
     pub town_map_id: Option<i64>,
+    /// The streamed towns' map ids by world pixel key.
+    pub towns: std::collections::HashMap<i64, i64>,
     pub ports: ports::PortsHost,
     pub wild_drop: wild_drop::WildDropHost,
     pub wild_escrow: wild_escrow::WildEscrowHost,
@@ -87,6 +89,7 @@ impl Scenes3Hosts {
             monuments: Default::default(),
             aurum: Default::default(),
             town_map_id: None,
+            towns: Default::default(),
             ports: ports::PortsHost,
             wild_drop: Default::default(),
             wild_escrow: Default::default(),

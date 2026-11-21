@@ -632,10 +632,21 @@ impl Client {
         for t in self.stream.towns() {
             use crate::hosts::living::PixelBuilds;
             match t {
-                world::stream::living::TownEvent::Built(b) => self.living.town_built(*b),
-                world::stream::living::TownEvent::Dropped(k) => self.living.pixel_dropped(k),
+                world::stream::living::TownEvent::Built(b) => {
+                    // outhosts: the town's map id kept by its pixel (pixelBuild.js homeTown)
+                    self.scenes3.towns.insert(b.key, b.town.map_id as i64);
+                    self.living.town_built(*b)
+                }
+                world::stream::living::TownEvent::Dropped(k) => {
+                    self.scenes3.towns.remove(&k);
+                    self.living.pixel_dropped(k)
+                }
             }
         }
+        // outhosts: the town under the player, for the witches' offerings
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
+        self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
