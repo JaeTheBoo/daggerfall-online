@@ -121,10 +121,7 @@ impl Mounted {
         if let Some(l) = self.loading.as_mut() {
             l.tick(self.clock * 1000.0);
         }
-        match self.prison.as_mut().and_then(|p| p.tick(dt, false)) {
-            Some(PrisonOut::Served(d)) => Some(MountOut::Served(d)),
-            None => None,
-        }
+        self.prison.as_mut().and_then(|p| p.tick(dt, false)).map(|PrisonOut::Served(d)| MountOut::Served(d))
     }
 
     /// Something of these is drawn (the HUD's own layers step aside under the death, prison and loading veils).
