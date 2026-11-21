@@ -11,8 +11,7 @@ use super::WinOut;
 /// The Bay's own start when nothing else answers.
 pub const BAY_DEFAULT_START: (&str, &str) = ("Daggerfall", "Daggerfall");
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("bootStart", "src/scenes/bootStartHost.js:createBootStart (the classic cell, the random spawn: the world's)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// A start past the Bay: a seat's map id (`?seat=`), or its region and place by name.
 #[derive(Clone, Debug, PartialEq)]
@@ -69,6 +68,79 @@ pub fn far_pixel(
     dfo_rulesj::boot_start::far_pixel_of(far.id.map(i64::from), &far.region, &far.loc, places, country, isle)
 }
 
+// pkg-winrows-ether2
+impl BootStart {
+    /// bootStartHost.js `reach(to)`: the far start's pixel found, the move asked of the world (the JS's
+    /// `_teleportToPixel(at.x, at.y)`, the world's own repositioning at its start marker); none found, `unreached`.
+    /// Once: the far start is spent either way.
+    pub fn reach(&mut self, at: Option<(i64, i64)>) -> WinOut {
+        if self.far.is_none() {
+            return WinOut::default();
+        }
+        let Some((x, y)) = at.and_then(|(x, y)| Some((i32::try_from(x).ok()?, i32::try_from(y).ok()?))) else {
+            return self.unreached();
+        };
+        self.far = None;
+        WinOut { intents: vec![dfo_intent::Intent::Travel { px: x, py: y }], ..Default::default() }
+    }
+}
+
+/// What `createBootStart` stands the boot on.
+#[allow(dead_code)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Booted<L> {
+    pub start: L,
+    /// The start past the Bay still to reach (`farStart`), or None.
+    pub far: Option<FarStart>,
+}
+
+/// The boot's address and the world's tables `createBootStart` reads.
+#[allow(dead_code)]
+pub struct BootAsk<'a> {
+    /// `?classic`: the settings' StartCellX / StartCellY.
+    pub classic: Option<(i64, i64)>,
+    /// `?spawn=random`: the clock's ms (Date.now()).
+    pub random: Option<f64>,
+    /// `?seat=`, the region and the place named.
+    pub seat: Option<&'a str>,
+    pub region: &'a str,
+    pub loc: &'a str,
+    /// `?load` or `?classicload`: the save's place is the start's, never the address's.
+    pub load: bool,
+}
+
+/// bootStartHost.js `createBootStart`: the classic start cell's place (U31), else a random town of the index (EE13:
+/// TownCity, TownHamlet, TownVillage, picked by the clock), else the place by name, else - a start past the Bay - the
+/// Bay's guard while it waits. `index` reads the location index by `"x,y"`, `towns` its places with their type,
+/// `named` MAPS.BSA by region and name, `guard` the far place's Bay guard (bay_guard_of). Err: nothing stands.
+// shortcut: no boot path calls it yet (the online start is the world's); wire it when the offline boot stands here.
+#[allow(dead_code)]
+pub fn create_boot_start<L: Clone>(
+    ask: &BootAsk,
+    index: impl Fn(&str) -> Option<L>,
+    towns: &[(L, u32)],
+    named: impl Fn(&str, &str) -> Option<L>,
+    guard: impl Fn(&FarStart) -> Option<L>,
+) -> Result<Booted<L>, String> {
+    let mut start = ask.classic.and_then(|(x, y)| index(&format!("{x},{y}")));
+    if start.is_none() {
+        if let Some(now) = ask.random {
+            let t: Vec<&L> = towns.iter().filter(|(_, ty)| *ty <= 2).map(|(l, _)| l).collect();
+            if !t.is_empty() {
+                start = Some(t[((now / 7919.0) % t.len() as f64).floor() as usize].clone());
+            }
+        }
+    }
+    let start = start.or_else(|| named(ask.region, ask.loc));
+    let far = if start.is_some() { None } else { far_start_of(ask.seat, ask.region, ask.loc) };
+    let start = match (&start, &far) {
+        (None, Some(f)) => guard(f).or_else(|| named(BAY_DEFAULT_START.0, BAY_DEFAULT_START.1)),
+        _ => start,
+    };
+    let start = start.ok_or_else(|| format!("location not found: {}/{}", ask.region, ask.loc))?;
+    Ok(Booted { start, far: far.filter(|_| !ask.load) })
+}
+
 // pkg-winrows-smallports
 /// Where the world stands on the Bay while a start past it waits.
 #[derive(Clone, Debug, PartialEq)]
@@ -113,6 +185,48 @@ mod tests {
             assert_eq!(far_start_of(Some("x"), r, "Somewhere").map(|f| f.id), Some(None));
         }
         assert_eq!(BootStart::default().unreached().says, vec![NO_SITE_TEXT.to_string()]);
+    }
+
+    // pkg-winrows-ether2
+    #[test]
+    fn the_boot_stands_classic_random_named_then_far() {
+        let ask = |classic, random, region: &'static str, loc: &'static str| BootAsk {
+            classic,
+            random,
+            seat: None,
+            region,
+            loc,
+            load: false,
+        };
+        let index = |k: &str| (k == "109,158").then(|| "Privateer's Hold".to_string());
+        let towns = [("Dungeon".to_string(), 7), ("Wayrest".to_string(), 0), ("Sentinel".to_string(), 1)];
+        let named = |r: &str, l: &str| (r == "Daggerfall").then(|| l.to_string());
+        let guard = |_: &FarStart| None;
+        let b = create_boot_start(&ask(Some((109, 158)), None, "X", "Y"), index, &towns, named, guard).expect("U31");
+        assert_eq!(b, Booted { start: "Privateer's Hold".into(), far: None });
+        // two towns: 7919 ms in picks the second
+        let r = create_boot_start(&ask(None, Some(7919.0), "X", "Y"), index, &towns, named, guard).expect("EE13");
+        assert_eq!(r.start, "Sentinel");
+        let n = create_boot_start(&ask(Some((1, 1)), None, "Daggerfall", "Gothway"), index, &towns, named, guard);
+        assert_eq!(n.map(|b| b.start), Ok("Gothway".to_string()), "a cell with no place falls back to the name");
+        assert!(create_boot_start(&ask(None, None, "Nowhere", "Y"), index, &towns, named, guard).is_err());
+        let past = REGION_NAMES.iter().enumerate().find(|(i, _)| is_province_region(*i as i32)).map(|(_, n)| *n);
+        if let Some(r) = past {
+            let f = create_boot_start(&ask(None, None, r, "Solitude"), index, &towns, named, guard).expect("far");
+            assert_eq!((f.start.as_str(), f.far.map(|f| f.loc)), ("Daggerfall", Some("Solitude".to_string())));
+            let mut a = ask(None, None, r, "Solitude");
+            a.load = true;
+            assert!(create_boot_start(&a, index, &towns, named, guard).expect("a load").far.is_none());
+        }
+    }
+
+    #[test]
+    fn reach_moves_once_or_says_no_way() {
+        let mut b = BootStart { far: Some(FarStart { id: None, region: "Skyrim".into(), loc: "Solitude".into() }) };
+        assert_eq!(b.reach(Some((3000, 2000))).intents, vec![dfo_intent::Intent::Travel { px: 3000, py: 2000 }]);
+        assert!(b.reach(Some((3000, 2000))).intents.is_empty(), "spent");
+        let mut b = BootStart { far: Some(FarStart { id: Some(9), region: "X".into(), loc: "Y".into() }) };
+        assert_eq!(b.reach(None).says, vec![NO_SITE_TEXT.to_string()]);
     }
 
     // pkg-winrows-smallports

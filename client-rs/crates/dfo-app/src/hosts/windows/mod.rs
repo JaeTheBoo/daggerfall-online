@@ -596,6 +596,8 @@ impl WindowHosts {
                     if self.boot_start.far.is_some() && self.drive.far_px.is_none() {
                         out.take(self.boot_start.unreached());
                     }
+                    // pkg-winrows-ether2: bootStartHost.js `reach`: the far start's pixel found, the move asked
+                    out.take(self.boot_start.reach(self.drive.far_px));
                 }
                 D::WardenAt { built, origins, size, x, z } => {
                     let at = |px, py| origins.iter().find(|(k, _)| *k == (px, py)).map_or([0.0; 3], |(_, o)| *o);

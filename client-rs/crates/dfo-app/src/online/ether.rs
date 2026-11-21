@@ -256,7 +256,8 @@ mod tests {
     fn the_open_sea_marks_its_vaults_storm_and_fleet() {
         use dfo_rulesc::systems::sea::events::{fleet_at, storm_at};
         // seaVenturesHost.js chartWord: live, the day's vaults; the storm and the fleet by the clock
-        let now = (0..400).map(|h| 1.8e12 + f64::from(h) * 9e5).find(|t| storm_at(*t).is_some() && fleet_at(*t).is_some());
+        let now =
+            (0..400).map(|h| 1.8e12 + f64::from(h) * 9e5).find(|t| storm_at(*t).is_some() && fleet_at(*t).is_some());
         let now = now.expect("a moment with a storm and a fleet");
         let w = sea_marks(chart_word(None, (0.0, 0.0, 0.0), 0.0), now, true, |_| true);
         assert!(w.pvp && !w.vaults.is_empty() && w.storm.is_some());

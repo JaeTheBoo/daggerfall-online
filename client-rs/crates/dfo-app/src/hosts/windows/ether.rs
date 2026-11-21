@@ -159,7 +159,10 @@ impl EtherHost {
             return WinOut::default();
         }
         let near = crate::online::ether::isles_near(px, py, SIGHT_PX);
-        let fresh: Vec<_> = near.into_iter().filter(|i| !self.ledger.charted.contains(&i.key) && self.seen.insert(i.key.clone())).collect();
+        let fresh: Vec<_> = near
+            .into_iter()
+            .filter(|i| !self.ledger.charted.contains(&i.key) && self.seen.insert(i.key.clone()))
+            .collect();
         if fresh.is_empty() {
             return WinOut::default();
         }
@@ -185,7 +188,12 @@ impl EtherHost {
         near.into_iter()
             .filter(|i| i.kind == "wild" && cell_of(&i.key).and_then(|(x, y)| isle_good(x, y)).is_some())
             .filter(|i| !self.bare(&i.key))
-            .map(|i| Strand { id: format!("{STRAND_SITE}{}", i.key), px: i.px as i32, py: i.py as i32, n: HARVEST_CASKS })
+            .map(|i| Strand {
+                id: format!("{STRAND_SITE}{}", i.key),
+                px: i.px as i32,
+                py: i.py as i32,
+                n: HARVEST_CASKS,
+            })
             .collect()
     }
 
@@ -222,7 +230,10 @@ impl EtherHost {
             return (0, WinOut::default());
         }
         let near = crate::online::ether::isles_near(px, py, PAPERS_PX);
-        let n = near.into_iter().filter(|i| !self.ledger.charted.contains(&i.key) && self.seen.insert(i.key.clone())).count();
+        let n = near
+            .into_iter()
+            .filter(|i| !self.ledger.charted.contains(&i.key) && self.seen.insert(i.key.clone()))
+            .count();
         if n == 0 {
             return (0, WinOut::default());
         }
@@ -245,7 +256,12 @@ impl EtherHost {
             waters: Self::office_waters(f64::from(px)),
             charted: self.ledger.charted.len() as i64,
             rumours: self.rumours((f64::from(px), f64::from(py)), self.day),
-            chart: Some(dfo_ui_world::naval::yard::ChartSale { fresh: o.fresh as i64, can: o.can, why: o.why, price: o.price }),
+            chart: Some(dfo_ui_world::naval::yard::ChartSale {
+                fresh: o.fresh as i64,
+                can: o.can,
+                why: o.why,
+                price: o.price,
+            }),
             ..Default::default()
         })
     }
