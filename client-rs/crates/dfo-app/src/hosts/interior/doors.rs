@@ -138,10 +138,47 @@ pub struct Room {
     pub markers: Vec<[f64; 3]>,
     /// The treasure markers (interiorContext.js treasureMarkers: INTERIOR_MARKER.TREASURE, 19).
     pub treasure: Vec<[f64; 3]>,
+    /// The room's people (collectInteriorPeople: each record's point, the y axis flipped).
+    pub people: Vec<RoomPerson>,
+    /// The room's action doors, each a box about its model's bounds (the closed matrix).
+    pub action_doors: Vec<ActionDoor>,
+}
+
+/// One of a room's people as its record lays it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RoomPerson {
+    pub pos: [f64; 3],
+    pub archive: u16,
+    pub record: u16,
+    pub faction_id: f64,
+}
+
+/// One of a room's action doors (interiorLayout.js actionDoors): its closed box and its open turn (native units).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ActionDoor {
+    pub door: Door,
+    pub open_rotation: i16,
+}
+
+/// The model's bounds as a door box in its own frame: centre and size.
+fn bounds(positions: &[f32]) -> ([f64; 3], [f64; 3]) {
+    let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+    for p in positions.chunks_exact(3) {
+        (0..3).for_each(|i| {
+            lo[i] = lo[i].min(f64::from(p[i]));
+            hi[i] = hi[i].max(f64::from(p[i]));
+        });
+    }
+    if lo[0] > hi[0] {
+        return ([0.0; 3], [0.0; 3]);
+    }
+    ([0, 1, 2].map(|i| (lo[i] + hi[i]) / 2.0), [0, 1, 2].map(|i| hi[i] - lo[i]))
 }
 
 /// interiorLayout.js INTERIOR_MARKER.TREASURE.
 const MARKER_TREASURE: u16 = 19;
+
+const GLOBAL: f64 = dfo_scene::GLOBAL_SCALE;
 
 /// The room of `block`'s subrecord `record`, laid as dfo-scene's load_interior lays it.
 pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> {
@@ -156,9 +193,37 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
     let mut kit = Arena2Kit::new(arena2)?;
     let model_of = |id| kit.model(id).map(|m| InteriorModel { lowest_y: lowest_y(&m.positions), doors: doors.of(id) });
     let laid = layout_interior(rmb, index, record as usize, model_of)?;
+    let action_doors = laid
+        .action_doors
+        .iter()
+        .map(|d| {
+            let (centre, size) =
+                kit.model(d.placed.model_id).map_or(([0.0; 3], [1.0, 2.0, 0.2]), |m| bounds(&m.positions));
+            let door = Door { matrix: d.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size };
+            ActionDoor { door, open_rotation: d.open_rotation }
+        })
+        .collect();
+    let s = GLOBAL;
+    let people = rmb.sub_records[record as usize]
+        .interior
+        .block_people_records
+        .iter()
+        .map(|o| RoomPerson {
+            pos: [f64::from(o.x_pos) * s, -f64::from(o.y_pos) * s, f64::from(o.z_pos) * s],
+            archive: o.texture_archive,
+            record: o.texture_record,
+            faction_id: f64::from(o.faction_id),
+        })
+        .collect();
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
     let treasure = laid.markers.iter().filter(|m| m.record == MARKER_TREASURE).map(|m| m.pos).collect();
-    Ok(Room { doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(), markers: markers.collect(), treasure })
+    Ok(Room {
+        doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(),
+        markers: markers.collect(),
+        treasure,
+        people,
+        action_doors,
+    })
 }
 
 /// A Bay dungeon's exit doors in its frame, laid as places.rs lays it (the online world's size).

@@ -88,6 +88,9 @@ pub struct HostOut {
     pub creatures: (Vec<[f32; dfo_hosts::ambient::AL_INSTANCE_FLOATS]>, usize),
     /// The aurora's dome draw (held: dfo-render has no aurora pass yet).
     pub aurora: Option<dfo_hosts::land::aurora::AuroraDraw>,
+    // pkg-worldhosts-interior: the people lane
+    /// The room's people standing this frame (held: no people pass draws them yet).
+    pub room_people: Vec<crate::hosts::interior::doors::RoomPerson>,
 }
 
 /// The exterior's hosts, each made at the client's start.

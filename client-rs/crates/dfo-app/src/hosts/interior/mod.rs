@@ -139,6 +139,10 @@ pub struct InteriorHosts {
     /// The treasure piles of the room shown.
     pub piles: Piles,
     cues: Vec<dfo_audio::cues::Cue>,
+    /// The room's people, each held by its person host (makeInteriorPersonHost).
+    pub people: Vec<(doors::RoomPerson, context::InteriorPerson)>,
+    /// The room's action doors and whether each stands open.
+    pub action_doors: Vec<(doors::ActionDoor, bool)>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -200,6 +204,9 @@ impl InteriorHosts {
         (self.shown, self.doors, self.shift) = (shown.cloned(), None, [0.0; 3]);
         self.entry = loaded.entry.eye.map(f64::from);
         self.piles.0.clear();
+        // the room left: each person's host is destroyed, unstood with the room
+        self.people.iter_mut().for_each(|(_, h)| _ = h.destroy(true));
+        (self.people, self.action_doors) = (Vec::new(), Vec::new());
         let step = self.pending.take();
         let Some(place) = shown else {
             self.inside = None;
@@ -218,6 +225,7 @@ impl InteriorHosts {
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
                     context::seed_interior_treasure(&r.treasure, building, None, &mut self.piles);
+                    self.lay_room(r);
                 }
                 let landing = match room {
                     Some(Ok(r)) => interior_landing(door.centre, &r.markers, &r.doors, None).map(|at| {
@@ -286,6 +294,14 @@ impl InteriorHosts {
         let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
+        if let Some(taken) = self.press_action_door(eye, dir, is_bash) {
+            if taken && !is_bash {
+                intents.remove(at);
+            }
+            if taken {
+                return intents;
+            }
+        }
         let Some((i, t)) = doors::pick(eye, dir, &list) else { return intents };
         if t > doors::DOOR_REACH {
             if !is_bash {
@@ -334,6 +350,45 @@ impl InteriorHosts {
             intents.remove(at);
         }
         intents
+    }
+
+    /// A room's people and action doors as its layout lays them: each person's host is made while the room builds
+    /// (a flip then is the flag alone), and the room is built once laid.
+    fn lay_room(&mut self, r: &doors::Room) {
+        self.people = r
+            .people
+            .iter()
+            .map(|p| {
+                let mut host = context::InteriorPerson { faction_id: p.faction_id, active: None };
+                host.set_active(true, false);
+                (p.clone(), host)
+            })
+            .collect();
+        self.action_doors = r.action_doors.iter().map(|d| (*d, false)).collect();
+    }
+
+    /// An action door of the room on the ray, in reach: a press swings it (attachInteriorDoorSounds onDoorState), a
+    /// swing bashes it (onDoorBash). Some(true) the door took it; None no action door is nearer than a static one.
+    fn press_action_door(&mut self, eye: [f64; 3], dir: [f64; 3], is_bash: bool) -> Option<bool> {
+        let list: Vec<Door> = self.action_doors.iter().map(|d| d.0.door).collect();
+        let (i, t) = doors::pick(eye, dir, &list)?;
+        let statics: Vec<Door> = self.doors.iter().flatten().map(|w| w.door).collect();
+        if doors::pick(eye, dir, &statics).is_some_and(|(_, s)| s < t) {
+            return None;
+        }
+        if t > doors::DOOR_REACH {
+            return Some(false);
+        }
+        let (door, open) = &mut self.action_doors[i];
+        // shortcut: the door's swing is not drawn and its body does not move (no action system in the client); the
+        // state and its sound are, until dfo-scene's room animates the door's model.
+        if is_bash {
+            self.cues.push(context::door_bash_cue(&door.door.matrix));
+        } else {
+            *open = !*open;
+            self.cues.push(context::door_state_cue(&door.door.matrix, *open));
+        }
+        Some(true)
     }
 
     /// worldModes.js activateStaticDoor's gates for the street door `w`; a bash on a shut door is rolled here offline
@@ -457,6 +512,7 @@ impl InteriorHosts {
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         out.says.append(&mut self.says);
         out.cues.append(&mut self.cues);
+        out.room_people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| p.clone()).collect();
         self.ground.step(f);
         self.marks.step(f);
     }
