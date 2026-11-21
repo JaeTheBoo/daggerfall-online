@@ -693,6 +693,10 @@ impl Client {
             persons.filter_map(|p| p.faction_id).map(i64::from).collect()
         });
         self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
+        // the quest machine's people at the building stood in (sceneMount.js standNPC)
+        if let Some(m) = self.quest.machine.as_ref() {
+            self.interior.mount_quests(m.quests());
+        }
         // the instance door's quests (instancePlaces.js's read of the machine), and the epochs it minted kept on them
         if let Some(m) = self.quest.machine.as_mut() {
             for (uid, e) in self.interior.instance.minted.drain(..) {

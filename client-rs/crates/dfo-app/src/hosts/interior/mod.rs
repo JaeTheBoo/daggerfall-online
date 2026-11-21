@@ -30,6 +30,7 @@ pub mod homes;
 pub mod instance;
 pub mod npc_marks;
 pub mod people;
+pub mod quest_mount;
 pub mod swing;
 pub mod work;
 
@@ -239,6 +240,8 @@ pub struct InteriorHosts {
     pools_changed: bool,
     /// The town's work pool (npcSession npcsWithWork), for the work mark.
     pub work: work::Work,
+    /// The quest people stood in the room (quest_mount), by their quest and symbol.
+    quest_stood: Vec<quest_mount::Stood>,
     /// The player's standing with the factions (the save's), for a greeting's reaction.
     pub standing: people::Standing,
     /// The room's people lane: who stands in a body, and how tall.
@@ -374,6 +377,7 @@ impl InteriorHosts {
         // the room left: each person's host is destroyed, unstood with the room
         self.people.iter_mut().for_each(|(_, h)| _ = h.destroy(true));
         (self.people, self.action_doors, self.building) = (Vec::new(), Vec::new(), None);
+        self.quest_stood.clear();
         self.marks.people.clear();
         let step = self.pending.take();
         // the street's own people (pixelBuild.js pixelNpcs): its StaticNPCs, out of the town's billboards
@@ -1195,8 +1199,6 @@ impl InteriorHosts {
     /// placed feet, its faction and its marker's position, the identity's hash), offered to the people lane as a quest
     /// person (personLook's `questPerson`) and marked with the quest's mark. Answers its index for
     /// [`InteriorHosts::free_quest_person`].
-    // shortcut: the quest machine stands no person yet (its standNPC adapter is not in dfo-quest); its host calls this
-    #[allow(dead_code)]
     pub fn stand_quest_person(
         &mut self,
         archive: u16,
@@ -1223,7 +1225,6 @@ impl InteriorHosts {
     }
 
     /// A quest's person gone (the stand's destroy): no body, no billboard, no mark.
-    #[allow(dead_code)]
     pub fn free_quest_person(&mut self, i: usize) {
         if let Some((_, h)) = self.people.get_mut(i).filter(|(p, _)| p.quest_person) {
             h.set_active(false, false);

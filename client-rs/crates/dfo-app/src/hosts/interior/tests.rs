@@ -436,3 +436,17 @@ fn a_greeting_reads_the_players_standing_and_a_rolled_variant() {
     assert!(!lo.is_empty() && !hi.is_empty());
     assert_ne!(people::greeting(&a, -30.0, 0.0), lo, "a refusal under the refuse band");
 }
+
+#[test]
+fn a_quest_person_whose_quest_is_gone_is_freed() {
+    let mut h = InteriorHosts::new(None);
+    h.factions = Some(Default::default());
+    let street = Place::Exterior { px: 1, py: 1, region: String::new(), location: String::new() };
+    let room = Place::Interior { block: "RESIAM01.RMB".into(), record: 2 };
+    h.shown = Some(room.clone());
+    h.inside = Some(Inside { street, place: room, door: door_at(0.0), siblings: Vec::new(), building: Some((7, 300)) });
+    let person = h.stand_quest_person(182, 2, [0.0; 3], 0.0, [0; 3]);
+    h.quest_stood.push(quest_mount::Stood { quest_uid: 9, symbol: "_npc_".into(), person });
+    h.mount_quests(&[]);
+    assert!(h.quest_stood.is_empty() && !h.people[person].1.is_active());
+}
