@@ -63,6 +63,8 @@ pub struct HostedDraws {
     pub new_era: Option<NewEraShow>,
     pub aurora_light: Option<[f64; 3]>,
     pub snow: Vec<SnowTier>,
+    /// The New Era's white canvas over the picture (newEraHost.js paint).
+    pub canvas: Option<dfo_render::new_era_canvas::CanvasState>,
     pub particles: Vec<ParticleEffect>,
     /// The running Morrowind effects' streams (vfxGpu.js; mwMagicFx.js drawWorldParticleEffects), fed to the
     /// particles pass each frame. shortcut: no app host runs dfo-hosts `events::mw_magic_fx` yet, so none is set.
@@ -78,7 +80,8 @@ pub struct HostedPasses {
     new_era: Option<NewEraPass>,
     snow: Option<SnowSurfacePass>,
     particles: Option<ParticlesPass>,
-    drawn: [usize; 6],
+    canvas: Option<dfo_render::new_era_canvas::NewEraCanvasPass>,
+    drawn: [usize; 7],
 }
 
 fn pass_for<T>(slot: &mut Option<T>, want: bool, make: impl FnOnce() -> T) -> Option<&mut T> {
@@ -100,6 +103,7 @@ impl HostedPasses {
         d.new_era = out.new_era.take();
         d.aurora_light = out.aurora_light.take();
         d.snow = std::mem::take(&mut out.snow);
+        d.canvas = out.new_era_canvas.take();
     }
 
     /// auroraHost.js withAuroraLight: the aurora's light added to the night's ambient (the moon's term's, which every
@@ -118,7 +122,7 @@ impl HostedPasses {
         frame_layout: &wgpu::BindGroupLayout,
         lighting: &Lighting,
         cam: &Camera,
-        height_px: u32,
+        (width_px, height_px): (u32, u32),
     ) -> usize {
         let dev = &gpu.device;
         let proj_11 = 1.0 / (cam.fov_y_rad * 0.5).tan();
@@ -168,6 +172,12 @@ impl HostedPasses {
             Some(p) => p.set(dev, &d.particles),
             None => 0,
         };
+        self.drawn[6] = match pass_for(&mut self.canvas, d.canvas.is_some(), || {
+            dfo_render::new_era_canvas::NewEraCanvasPass::new(dev, format)
+        }) {
+            Some(p) => p.set(dev, d.canvas.as_ref(), width_px.max(1) as f32, height_px.max(1) as f32),
+            None => 0,
+        };
         self.drawn.iter().sum()
     }
 
@@ -203,6 +213,9 @@ impl HostedPasses {
             Stage::Last => {
                 if on(0) {
                     self.creature.iter().for_each(|p| p.draw_lights(pass));
+                }
+                if on(6) {
+                    self.canvas.iter().for_each(|p| p.draw(pass));
                 }
             }
         }

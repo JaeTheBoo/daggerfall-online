@@ -3,9 +3,9 @@
 //! `foes::new_era::NewEraEar::hear`) and the engines' bed while the gunship flies.
 //!
 //! Drawn by dfo-render's `new_era_pass` (src/render/newEraPass.js): the burning sky, the blasts' glows, the sky's
-//! cracks, the shocks' domes and the clouds. Not drawn: the gunship, the bombs and the ground's cracks (the pass does
-//! not hold them) and the white canvas (src/ui/newEraCanvas.js, not in the HUD). The made sounds (dfo-hosts NEWERA_SOUND_KEYS) are posted by key; the app's engine has not registered them, so
-//! only the game's own clips (the horse, the storm) are heard. The deep voice is said as its caption's words.
+//! cracks, the shocks' domes and the clouds. The gunship and the bombs are drawn as the pass's meshes, and the white canvas
+//! (src/ui/newEraCanvas.js) as dfo-render's `new_era_canvas` over the picture; its words are said as the caption. The made sounds (dfo-hosts NEWERA_SOUND_KEYS) are made and handed to
+//! the engine the first time the show is on (`HostOut::made`). The deep voice is said as its caption's words.
 
 use dfo_audio::cues::{Clip as AClip, Cue, Opts3d};
 use dfo_audio::made::Mulberry32;
@@ -17,8 +17,9 @@ use dfo_scene::events::newera::{
 use dfo_scene::events::Weight;
 // pkg-worldhosts-passes
 use dfo_hosts::foes::new_era::NEWERA_REGROUND_S;
-use dfo_render::new_era_pass::{NewEraShow, ShowGround, ShowPuff};
+use dfo_render::new_era_pass::{new_era_frame_of, new_era_model, NewEraShow, ShowGround, ShowPuff};
 use dfo_scene::events::newera::{new_era_cloud, new_era_dome, new_era_sky_cracks, NEWERA_GLOW_S, NEWERA_GROUND};
+use dfo_scene::events::newera::{NEWERA_BOMB_SCALE, NEWERA_FALL_S};
 // pkg-worldhosts-passes end
 
 use super::{HostFrame, HostOut};
@@ -57,6 +58,8 @@ pub struct NewEraHost {
     grid: Vec<f32>,
     grid_at: Option<[f64; 2]>,
     grid_age: f64,
+    /// The made sounds handed to the engine once (newEraHost.js `made`).
+    made: bool,
     // pkg-worldhosts-passes end
 }
 
@@ -77,6 +80,7 @@ impl Default for NewEraHost {
             grid: Vec::new(),
             grid_at: None,
             grid_age: 0.0,
+            made: false,
         }
     }
 }
@@ -128,6 +132,14 @@ impl NewEraHost {
         if let Some(i) = owed {
             out.says.push(NEWERA_LINES[i].to_owned());
         }
+        // keyOf: the made sounds registered the first time the show is on
+        if !self.made && weight > 0.0 {
+            self.made = true;
+            let rate = dfo_hosts::foes::new_era::NEWERA_RATE;
+            out.made.extend(
+                dfo_hosts::foes::new_era::new_era_made_sounds().into_iter().map(|(k, v)| (k.to_string(), v, rate)),
+            );
+        }
         let stand = f.eye;
         // a NaN weight is no show, as the JS's `!(weight > 0)`
         if weight.is_nan() || weight <= 0.0 || !stand.iter().all(|v| v.is_finite()) || phase.done {
@@ -149,6 +161,24 @@ impl NewEraHost {
         }
         let sec = phase.t;
         let plane = new_era_plane(sec, self.era.at);
+        // newEraHost.js paint: the canvas over the picture (newEraCanvas.js draw's state, less the words)
+        out.new_era_canvas = Some(dfo_render::new_era_canvas::CanvasState {
+            weight: weight as f32,
+            flash: dfo_scene::events::newera::new_era_flash(&self.drops, phase.t) as f32,
+            screen_crack: phase.screen_crack as f32,
+            peel: phase.peel as f32,
+            white: phase.white as f32,
+            shards: self
+                .shards
+                .iter()
+                .map(|s| dfo_render::new_era_canvas::CanvasShard {
+                    poly: s.poly.iter().map(|q| [q[0] as f32, q[1] as f32]).collect(),
+                    way: [s.way[0] as f32, s.way[1] as f32],
+                    k: dfo_scene::events::newera::new_era_peel_of(s, phase.peel) as f32,
+                    delay: s.delay as f32,
+                })
+                .collect(),
+        });
         if owed.is_some_and(|i| NEWERA_CUES[i].0 == "rumble") {
             out.cues.push(Cue::OneShot { clip: AClip::key("newera:rumble"), volume: 1.5 * weight, pitch: 1.0 });
         }
@@ -215,6 +245,18 @@ impl NewEraHost {
                 }
             }
             let mut show = self.show(f, sec, weight, phase.burn * weight, phase.crack * weight);
+            // newEraHost.js draw's planeModel: the gunship at the eye's offset, at NEWERA_PLANE.scale
+            if plane.on {
+                let e = f.eye;
+                let at = [e[0] + plane.pos[0], e[1] + plane.pos[1], e[2] + plane.pos[2]];
+                show.plane = Some(new_era_model(
+                    at,
+                    plane.left,
+                    plane.up,
+                    plane.forward,
+                    dfo_scene::events::newera::plane::SCALE,
+                ));
+            }
             if let Some(o) = self.cracks {
                 show.ground = Some(ShowGround {
                     crack: (phase.crack * weight) as f32,
@@ -230,7 +272,7 @@ impl NewEraHost {
     }
 
     /// newEraHost.js draw: each landed drop's cloud, dome and glow, the burn and the sky's cracks, round `f.eye`.
-    /// shortcut: the gunship, the bombs and the ground's cracks are not handed (dfo-render's pass does not draw them).
+    /// The falling bombs too (newEraBombAt, newEraFrameOf, newEraModel).
     fn show(&mut self, f: &HostFrame, sec: f64, weight: f64, burn: f64, crack: f64) -> NewEraShow {
         let eye = f.eye;
         let v = |a: [f64; 3]| a.map(|c| c as f32);
@@ -253,6 +295,13 @@ impl NewEraHost {
                 .entry(drop.index)
                 .or_insert_with(|| (eye, f.ground_at(eye[0] + drop.to[0], eye[2] + drop.to[1]).unwrap_or(eye[1])));
             if sec < drop.land_at {
+                // newEraHost.js draw: the falling bomb, from the drop's start over the pin to ground zero
+                let start = [pin_eye[0] + drop.from[0], pin_eye[1] + drop.from[1], pin_eye[2] + drop.from[2]];
+                let zero = [pin_eye[0] + drop.to[0], ground, pin_eye[2] + drop.to[1]];
+                let [pos, dir] =
+                    dfo_scene::events::newera::new_era_bomb_at(start, zero, (sec - drop.drop_at) / NEWERA_FALL_S);
+                let (fw, left, up) = new_era_frame_of(dir);
+                show.bombs.push(new_era_model(pos, left, up, fw, NEWERA_BOMB_SCALE));
                 continue;
             }
             let zero = [pin_eye[0] + drop.to[0], ground, pin_eye[2] + drop.to[1]];
