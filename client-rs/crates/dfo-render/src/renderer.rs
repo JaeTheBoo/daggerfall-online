@@ -179,6 +179,8 @@ struct GpuBatch {
     texture: TexKey,
     /// The mean of the bases: the blended phase sorts by it, as the JS by a batch's origin.
     centre: [f32; 3],
+    /// Its flats' height: a flat under SHADOW_FLAT_MIN_HEIGHT casts no card.
+    height: f32,
 }
 
 /// Where in the frame a host's own pass draws, in the JS world frame's order: after the opaque world (terrain, town,
@@ -246,6 +248,14 @@ pub struct Renderer {
     /// The hosts' moving meshes and views (`movers.rs`), drawn with the world's meshes; their flats with the cut-outs.
     movers: crate::movers::Movers,
     mover_flats: Vec<GpuBatch>,
+    /// The sun map (`sun_shadow.rs`), drawn while `sun_on` and the sun has height.
+    sun: crate::sun_shadow::SunShadowPass,
+    sun_on: bool,
+    /// Each scene mesh drawn (in `meshes`' order): its world sphere and its index in the scene handed to `load_scene`.
+    mesh_cast: Vec<([f32; 4], usize)>,
+    scene_count: usize,
+    /// The scene's meshes that cast no sun shadow, by their index in the scene ([`Renderer::set_no_cast`]).
+    no_cast: HashSet<usize>,
 }
 
 pub(crate) fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
@@ -353,11 +363,14 @@ impl Renderer {
         let textures = TextureStore::new(device, &gpu.queue);
         let blank = FrameUniform::new(&Camera::new(1.0), &Lighting::default(), [0.0; 3]);
         let (frame_buf, frame_bg) = uniform_group(device, &frame_layout, bytemuck::bytes_of(&blank));
+        let sun = crate::sun_shadow::SunShadowPass::new(device, &frame_layout, &textures.layout, &draw_layout);
+        let receiver = crate::sun_shadow::receiver_wgsl();
 
         // Two builds of the world program: an emission map wears the window style (a window mask's glass), or white
         // (an auto-emissive record's own glow), as src/render/renderer.js picks uEmissionColor a sub-mesh.
         let world_pipe = |label: &str, emission_color: &str| {
-            let body = include_str!("shaders/world.wgsl").replace("EMISSION_COLOR", emission_color);
+            let body = [receiver.as_str(), include_str!("shaders/world.wgsl")].join("\n");
+            let body = body.replace("EMISSION_COLOR", emission_color);
             let module = shader(device, label, &body);
             pipeline(
                 device,
@@ -365,7 +378,7 @@ impl Renderer {
                 PipeDesc {
                     label,
                     module: &module,
-                    layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                    layouts: &[&frame_layout, &textures.layout, &draw_layout, &sun.receiver_layout],
                     buffers: &[Some(wgpu::VertexBufferLayout {
                         array_stride: 32,
                         step_mode: wgpu::VertexStepMode::Vertex,
@@ -380,14 +393,16 @@ impl Renderer {
         };
         let world = world_pipe("world", "vec3<f32>(1.0)");
         let world_glass = world_pipe("world glass", "frame.counts.yzw");
-        let bb_mod = shader(device, "billboard", include_str!("shaders/billboard.wgsl"));
+        let bb_mod =
+            shader(device, "billboard", &[receiver.as_str(), include_str!("shaders/billboard.wgsl")].join("\n"));
+        let lit_layouts = [&frame_layout, &textures.layout, &draw_layout, &sun.receiver_layout];
         let flats = pipeline(
             device,
             format,
             PipeDesc {
                 label: "billboard",
                 module: &bb_mod,
-                layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                layouts: &lit_layouts,
                 buffers: &[Some(wgpu::VertexBufferLayout {
                     array_stride: 20,
                     step_mode: wgpu::VertexStepMode::Vertex,
@@ -406,7 +421,7 @@ impl Renderer {
             PipeDesc {
                 label: "billboard blended",
                 module: &bb_mod,
-                layouts: &[&frame_layout, &textures.layout, &draw_layout],
+                layouts: &lit_layouts,
                 buffers: &[Some(wgpu::VertexBufferLayout {
                     array_stride: 20,
                     step_mode: wgpu::VertexStepMode::Vertex,
@@ -477,6 +492,11 @@ impl Renderer {
             haze: None,
             carried: 0,
             banners,
+            sun,
+            sun_on: false,
+            mesh_cast: Vec::new(),
+            scene_count: 0,
+            no_cast: HashSet::new(),
         }
     }
 
@@ -497,6 +517,18 @@ impl Renderer {
     /// world program's fog takes from here on (fogGlsl.js fogFactorAt: the weather's fog times hazeAt); None is none.
     pub fn set_haze(&mut self, law: Option<[f32; 8]>) {
         self.haze = law;
+    }
+
+    /// The sun's shadow map (shadowPass.js, the Enhanced Lighting lane's) on or off for the frames that follow; off
+    /// at first. While on, a sun with height casts (shadowKind 'sun'); the map is made the first frame it is drawn.
+    pub fn set_sun_shadows(&mut self, on: bool) {
+        self.sun_on = on;
+    }
+
+    /// The scene's meshes that cast no sun shadow (a POI part with `shadow` false; renderer.js drawMesh's
+    /// `noShadow`), by their index in the [`SceneData`] handed to `load_scene`. Held until set again.
+    pub fn set_no_cast(&mut self, scene_meshes: impl IntoIterator<Item = usize>) {
+        self.no_cast = scene_meshes.into_iter().collect();
     }
 
     pub fn set_window_emission(&mut self, rgb: [f32; 3]) {
@@ -564,6 +596,8 @@ impl Renderer {
             m.check()?;
         }
         self.meshes.clear();
+        self.mesh_cast.clear();
+        self.scene_count = 0;
         // a view names a scene mesh by its index: the new scene's meshes are others
         self.movers.clear_views();
         self.batches.clear();
@@ -578,8 +612,12 @@ impl Renderer {
         Ok(())
     }
 
+    /// Add a mesh to the scene; it is the scene's next index for [`Renderer::set_no_cast`], drawn or empty.
     pub fn add_mesh(&mut self, gpu: &Gpu, mesh: &MeshData) -> Result<(), String> {
+        let index = self.scene_count;
+        self.scene_count += 1;
         let Some(verts) = interleave(mesh)? else { return Ok(()) };
+        self.mesh_cast.push((crate::sun_shadow::world_sphere(&mesh.positions, &mesh.model), index));
         self.meshes.push(GpuMesh::new(gpu, &self.draw_layout, mesh, &verts, wgpu::BufferUsages::empty()));
         Ok(())
     }
@@ -715,6 +753,7 @@ impl Renderer {
             size,
             texture: batch.texture,
             centre,
+            height: batch.size[1],
         })
     }
 
@@ -793,6 +832,11 @@ impl Renderer {
         self.fx.prepare(gpu, &self.textures, width, height);
 
         let mut enc = device.create_command_encoder(&Default::default());
+        let sun =
+            (self.sun_on && crate::sun_shadow::sun_casts(light.sun_scale, light.light_dir)).then_some(light.light_dir);
+        if let Some(vps) = self.sun.prepare(gpu, cam.eye, sun) {
+            self.draw_sun_map(&mut enc, &vps);
+        }
         {
             let c = self.inside_clear.unwrap_or(self.sky_clear);
             let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -823,6 +867,7 @@ impl Renderer {
             pass.set_bind_group(0, &self.frame_bg, &[]);
             let mut glass = false;
             pass.set_pipeline(&self.world);
+            pass.set_bind_group(3, &self.sun.receiver, &[]);
             let whole = (self.meshes.iter().enumerate())
                 .filter(|(i, _)| !self.movers.hidden.contains(i))
                 .map(|(_, m)| (m, &m.model, std::borrow::Cow::Borrowed(&m.draws[..])));
@@ -858,6 +903,7 @@ impl Renderer {
             self.water.draw(&mut pass);
             stage(&mut pass, Stage::Water);
             pass.set_pipeline(&self.flats);
+            pass.set_bind_group(3, &self.sun.receiver, &[]);
             for b in self.batches.iter().chain(&self.fx_flats).chain(&self.mover_flats) {
                 pass.set_vertex_buffer(0, b.vbuf.slice(..));
                 pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
@@ -871,6 +917,7 @@ impl Renderer {
                 let mut order: Vec<&GpuBatch> = self.blended.iter().collect();
                 order.sort_by(|a, b| d2(b).total_cmp(&d2(a)));
                 pass.set_pipeline(&self.flats_blended);
+                pass.set_bind_group(3, &self.sun.receiver, &[]);
                 for b in order {
                     pass.set_vertex_buffer(0, b.vbuf.slice(..));
                     pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
@@ -886,6 +933,54 @@ impl Renderer {
             self.fx.draw_screen(&mut pass, &self.textures);
         }
         gpu.queue.submit([enc.finish()]);
+    }
+
+    /// The sun's cascades (shadowPass.js's sun replay): every casting mesh and standing flat drawn again from the sun
+    /// into its layer. A scene mesh is culled per cascade by its sphere; the moving meshes and the flats are not.
+    fn draw_sun_map(&self, enc: &mut wgpu::CommandEncoder, vps: &[crate::camera::Mat4; 3]) {
+        use crate::sun_shadow::{sphere_in_cascade, SHADOW_FLAT_MIN_HEIGHT, SHADOW_NO_CAST_ARCHIVES};
+        let Some(layers) = self.sun.layers.as_ref() else { return };
+        let casts =
+            |b: &&GpuBatch| b.height >= SHADOW_FLAT_MIN_HEIGHT && !SHADOW_NO_CAST_ARCHIVES.contains(&b.texture.archive);
+        for (c, view) in layers.iter().enumerate() {
+            let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("sun map"),
+                color_attachments: &[],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view,
+                    depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(1.0), store: wgpu::StoreOp::Store }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_bind_group(0, &self.frame_bg, &[]);
+            pass.set_bind_group(1, &self.sun.cascade_bg[c], &[]);
+            pass.set_pipeline(&self.sun.mesh);
+            let whole = (self.meshes.iter().zip(&self.mesh_cast).enumerate())
+                .filter(|(i, (_, (sphere, s)))| {
+                    !self.movers.hidden.contains(i) && !self.no_cast.contains(s) && sphere_in_cascade(&vps[c], *sphere)
+                })
+                .map(|(_, (m, _))| (m, &m.model, std::borrow::Cow::Borrowed(&m.draws[..])));
+            for (m, model, draws) in whole.chain(self.movers.draws(&self.meshes)) {
+                pass.set_vertex_buffer(0, m.vbuf.slice(..));
+                pass.set_index_buffer(m.ibuf.slice(..), wgpu::IndexFormat::Uint32);
+                pass.set_bind_group(3, model, &[]);
+                for (range, key) in draws.iter() {
+                    pass.set_bind_group(2, self.textures.get(*key), &[]);
+                    pass.draw_indexed(range.clone(), 0, 0..1);
+                }
+            }
+            pass.set_pipeline(&self.sun.flat);
+            for b in self.batches.iter().chain(&self.mover_flats).filter(casts) {
+                pass.set_vertex_buffer(0, b.vbuf.slice(..));
+                pass.set_index_buffer(b.ibuf.slice(..), wgpu::IndexFormat::Uint32);
+                pass.set_bind_group(2, self.textures.get(b.texture), &[]);
+                pass.set_bind_group(3, &b.size, &[]);
+                pass.draw_indexed(0..b.index_count, 0, 0..1);
+            }
+        }
     }
 
     /// Draw one frame offscreen and read it back: RGBA8, rows top-down (PNG order; GL's readPixels is bottom-up).

@@ -18,6 +18,10 @@ use dfo_ui_intro::tamriel_trace::{sea_indices, trace_tamriel_picture};
 pub struct TamrielTrace {
     pub law: LandLaw,
     pub fit: Fit,
+    /// pkg-worldhosts: the trace itself and its lakes (dfo-terrain `picture_lakes`), which the places past the Bay
+    /// stand on (world/tamriel_places.rs).
+    pub trace: Trace,
+    pub lakes: Vec<u8>,
 }
 
 impl TamrielTrace {
@@ -37,7 +41,8 @@ impl TamrielTrace {
             .ok_or("the two pictures do not share a grid")?;
         let trace = Trace { w: t.w, h: t.h, land: t.land, province: t.province };
         let (ox, oy, ppu) = dfo_terrain::continent::Continent::load_default()?.fit;
-        Ok(TamrielTrace { law: LandLaw::new(&trace), fit: Fit { ox, oy, ppu } })
+        let lakes = dfo_terrain::tamriel_land::picture_lakes(&trace);
+        Ok(TamrielTrace { law: LandLaw::new(&trace), fit: Fit { ox, oy, ppu }, trace, lakes })
     }
 
     /// The province under Bay pixel (px, py)'s centre (provinceKeyAt over bayToPicture), None at sea.

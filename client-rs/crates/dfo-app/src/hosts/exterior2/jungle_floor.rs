@@ -3,8 +3,8 @@
 //! second grass field wears it where the floor claims a point, and the meadow keeps out of those points. The gate and the
 //! claim are dfo-hosts' `land::jungle_floor`, the art dfo-render's `jungle_floor_art`, the second pass world/frame.rs's.
 //!
-//! Not stood here (named): a texture pack's pictures (textureReplacement.js: no pack reader in this client), and the
-//! grass density pref (world.js grassDensity: the meadow's field runs at Full here, so the floor's does too).
+//! The grass density pref (world.js grassDensity, 0 to 1, Full by default) scales the floor's field; at 0 no floor
+//! stands. Not stood here (named): a texture pack's pictures (textureReplacement.js: no pack reader in this client).
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -69,6 +69,11 @@ pub struct JungleFloorHost {
     origin: Rc<Cell<(i32, i32)>>,
 }
 
+/// world.js grassDensity over LAB_GRASS.density: the pref's number held to 0..1 (not a number is 0).
+fn grass_share(pref: &str) -> f64 {
+    pref.trim().parse::<f64>().ok().filter(|v| v.is_finite()).map_or(0.0, |v| v.clamp(0.0, 1.0))
+}
+
 impl Default for JungleFloorHost {
     fn default() -> Self {
         JungleFloorHost {
@@ -88,6 +93,11 @@ impl JungleFloorHost {
         if !f.enhanced || !f.pref("pref:banthaJungle", true) || !f.outside {
             return;
         }
+        // world.js: the pref's share of the lab's field; none at 0 (labGrass off)
+        let share = grass_share(f.store.get("pref:grassDensity", "1"));
+        if share <= 0.0 {
+            return;
+        }
         let Some(g) = f.loaded.and_then(|l| l.ground.as_ref()) else { return };
         self.origin.set(g.origin());
         if !self.state.should_make(depth_at(&mut self.field.borrow_mut(), place(g.origin(), f.eye[0], f.eye[2]))) {
@@ -100,7 +110,7 @@ impl JungleFloorHost {
                 *floor = Some(FloorFeed {
                     art: Some(art),
                     options: FieldOptions {
-                        density: floor_density(1.0),
+                        density: floor_density(share),
                         seed: JUNGLE_FLOOR_SEED,
                         ..Default::default()
                     },
@@ -120,6 +130,15 @@ impl JungleFloorHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_density_pref_is_a_share_held_to_one() {
+        assert_eq!(grass_share("1"), 1.0);
+        assert_eq!(grass_share("0.25"), 0.25);
+        assert_eq!(grass_share("4"), 1.0);
+        assert_eq!(grass_share("off"), 0.0);
+        assert_eq!(grass_share("-1"), 0.0);
+    }
 
     #[test]
     fn a_point_is_placed_as_the_host_frame_places_it() {

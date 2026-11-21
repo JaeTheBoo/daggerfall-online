@@ -54,6 +54,15 @@ const FALL_WORDS: (i64, i64) = (1, 1);
 const CARAVAN: &str = "caravanHost.js: the living world's escort, run on the JS page (no wire send)";
 const DRAGON: &str = "dragonKeepHost.js: the keep's law, run on the JS page (no wire send)";
 
+/// A room claim's frame as the app builds it: `t` "claim", its word naming a layout body (`corpse:N`) and one claim.
+fn claim_frame_ok(f: &Value) -> bool {
+    let w = &f["w"];
+    let corpse = w["k"].as_str().and_then(|k| k.strip_prefix("corpse:"));
+    f["t"] == "claim"
+        && corpse.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        && w["q"].as_array().is_some_and(|q| q.len() == 1 && q[0]["id"].is_string())
+}
+
 /// The route for `screen`'s `verb`, or None when `screen` is not one of the app's scene hosts'.
 pub fn route(screen: &str, verb: &str, a: &Args, books: &HostBooks) -> Option<UiRoute> {
     let r = match (screen, verb) {
@@ -73,9 +82,12 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &HostBooks) -> Option<Ui
             Some(word) if word.is_object() => UiRoute::RelaySend { send: "send_delve", arg: word },
             _ => UiRoute::Refused,
         },
-        // roomLootHost.js: a take on a room's container leaves in the claimer's word (roomLoot.js claimWord), which
-        // names the container's terms and base off its room state; the app holds no room state for a layout body yet
-        ("room", "claim") => UiRoute::Unported("roomLootHost.js: the claim word over the container's room state"),
+        // roomLootHost.js: a take on a layout body (`corpse:N`, the server's container) leaves as the claim frame the
+        // app built off its room state (gsBodyHost.js claim): the game server judges it
+        ("room", "claim") => match a.at(0).and_then(|f| serde_json::from_str::<Value>(f).ok()) {
+            Some(f) if claim_frame_ok(&f) => UiRoute::Gs(f),
+            _ => UiRoute::Refused,
+        },
         ("caravan", _) => UiRoute::Unported(CARAVAN),
         ("dragon", _) => UiRoute::Unported(DRAGON),
         ("aurum" | "quest" | "delve" | "room", _) => UiRoute::Refused,
@@ -218,6 +230,11 @@ mod tests {
         assert_eq!(r("quest", "claim", &["not json"], &b), UiRoute::Refused);
         let w = json!({ "k": "pl", "h": 7, "e": 0, "s": [] });
         assert_eq!(r("delve", "word", &[&w.to_string()], &b), UiRoute::RelaySend { send: "send_delve", arg: w });
+        let claim =
+            json!({ "t": "claim", "w": { "k": "corpse:3", "g": 1, "q": [{ "id": "me:s:1", "p": 0, "n": 1 }] } });
+        assert_eq!(r("room", "claim", &[&claim.to_string()], &b), UiRoute::Gs(claim));
+        let enc = json!({ "t": "claim", "w": { "k": "enc:3", "q": [{ "id": "me:s:1" }] } });
+        assert_eq!(r("room", "claim", &[&enc.to_string()], &b), UiRoute::Refused, "only a layout body's");
         assert!(matches!(r("caravan", "hire", &["t1"], &b), UiRoute::Unported(_)));
         assert!(matches!(r("dragon", "ride", &[], &b), UiRoute::Unported(_)));
         assert!(route("bank", "x", &Args::new(&[]), &b).is_none());

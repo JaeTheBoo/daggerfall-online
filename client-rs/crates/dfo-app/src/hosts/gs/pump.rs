@@ -113,6 +113,12 @@ pub fn pump(here: &mut GsHostsHere, at: &PumpAt) {
     let look = || worn.clone();
     let wear = WearNow { now: at.now, look: &look };
     here.hosts.pump(&led, &wear, &mut here.game, session);
+    // gsLedHost.js `stand`: each own foe of this page's is asked for, as it stands or as the player nears it
+    use crate::hosts::combat::gs::{OWN_KEY_BASE, OWN_POOL};
+    let own: Vec<u64> = here.game.own.foes.iter().map(|f| OWN_KEY_BASE + f.n).collect();
+    for key in own {
+        here.hosts.led.stand(key, OWN_POOL, &led, &mut here.game, &mut |f: &Value| session.send_frame(f));
+    }
 }
 
 #[cfg(test)]
