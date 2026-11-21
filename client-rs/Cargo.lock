@@ -936,6 +936,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesab"
+version = "0.1.0"
+dependencies = [
+ "dfo-rulesg",
+ "dfo-rulesj",
+ "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulesc"
 version = "0.1.0"
 dependencies = [
