@@ -102,6 +102,9 @@ pub struct NetWorld {
     /// The relay's words the app's scene hosts hear themselves ([`HOST_WORDS`], each with its args), in order, until
     /// the app drains them once a frame.
     pub host_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
+    /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
+    host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
 }
 
 /// The relay's words handed on to the app's scene hosts as heard: the dungeon room's Delve word (`online.onDelve`),
@@ -329,6 +332,15 @@ impl NetWorld {
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
+            self.books.hosts.heard_realm(answer);
+            if self.host_answers.len() >= HOST_WORDS_MAX {
+                self.host_answers.remove(0);
+            }
+            let body = ask.body.clone().unwrap_or(serde_json::Value::Null);
+            self.host_answers.push((ask.route, body, answer.clone()));
+            return true;
+        }
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         match ask.route {
@@ -349,6 +361,16 @@ impl NetWorld {
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
         self.staff_copies();
         heard
+    }
+
+    /// The scene hosts' answers heard since the last take, oldest first: `(route, the ask's body, the answer)`.
+    pub fn take_host_answers(&mut self) -> Vec<(&'static str, serde_json::Value, serde_json::Value)> {
+        std::mem::take(&mut self.host_answers)
+    }
+
+    /// The realm join's answer's data (`{ id, lease, seq }`): the record's place the scene hosts' acts name.
+    pub fn realm_joined(&mut self, data: &serde_json::Value) {
+        self.books.hosts.joined(data);
     }
 
     /// A token's issued identity (src/scenes/world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
@@ -873,5 +895,28 @@ mod tests {
         };
         let UiRoute::Account(a) = w.route_ui(&ask, &[]) else { panic!("a withdraw") };
         assert_eq!(a.body.unwrap()["id"], json!(9));
+    }
+
+    #[test]
+    fn the_scene_hosts_asks_carry_the_records_place_and_their_answers_wait_for_the_app() {
+        let mut w = NetWorld::new();
+        let reclaim = UiAsk { screen: "wild".into(), verb: "reclaim".into(), args: vec!["e1".into()] };
+        assert_eq!(w.route_ui(&reclaim, &[]), UiRoute::Window, "no realm session yet");
+        w.realm_joined(&json!({"id": "char-14", "lease": "l-1", "seq": 3}));
+        let UiRoute::Account(a) = w.route_ui(&reclaim, &[]) else { panic!("an act on the record") };
+        assert_eq!(a.body.as_ref().unwrap()["realm"], json!({"id": "char-14", "lease": "l-1", "seq": 3}));
+        let answer = json!({"ok": true, "data": {"item": null, "realm": {"seq": 4}}});
+        assert!(w.heard_account(&a, &answer));
+        assert_eq!(
+            w.take_host_answers(),
+            vec![(
+                "accountWild.reclaim",
+                json!({"r": "e1", "realm": {"id": "char-14", "lease": "l-1", "seq": 3}}),
+                answer
+            )]
+        );
+        assert!(w.take_host_answers().is_empty());
+        let UiRoute::Account(a) = w.route_ui(&reclaim, &[]) else { panic!("asked again") };
+        assert_eq!(a.body.unwrap()["realm"]["seq"], 4, "the record moved with the answer");
     }
 }
