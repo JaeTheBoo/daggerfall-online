@@ -51,6 +51,7 @@ pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.ask_box = world.ask_box().map(|b| AskBox { rows: b.rows, ok_only: b.ok_only });
     super::netfeed_trade::fill_trade(feed, world, rows); // pkg-panels-trade
     super::netfeed_open::fill_open(feed, world, rows); // pkg-panels-open
+    super::netfeed_acct::fill_acct(feed, world, rows); // pkg-panels-acct
 }
 
 /// Once a frame: the net world's account asks (the staff messages' reads and OKs) sent through the account service,

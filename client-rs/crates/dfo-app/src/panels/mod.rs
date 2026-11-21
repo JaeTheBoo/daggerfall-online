@@ -22,6 +22,7 @@ pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
 pub mod netfeed;
+pub mod netfeed_acct; // pkg-panels-acct
 pub mod netfeed_open;
 pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open

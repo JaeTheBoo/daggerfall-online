@@ -115,6 +115,7 @@ pub struct NetWorld {
     scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
     // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
     pub answers: crate::win_answers::WinAnswers,
+    pub acct: crate::ui::inbound_acct::AcctBook, // pkg-panels-acct
 }
 
 /// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
@@ -354,6 +355,7 @@ impl NetWorld {
             asks.extend(self.seats.take_asks(self.wall, self.prof.character.as_deref()));
         }
         asks.extend(self.trade.take_asks()); // pkg-panels-trade
+        asks.append(&mut self.acct.take_asks()); // pkg-panels-acct
         asks
     }
 
@@ -373,6 +375,7 @@ impl NetWorld {
             return true; // pkg-panels-trade
         }
         match ask.route {
+            _ if self.acct.heard(ask, answer, self.wall) => return true, // pkg-panels-acct
             // src/scenes/chatSafetyHost.js adoptList: the block list as the service holds it now
             "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {
                 crate::chat_safety::adopt_blocks(&mut self.chat, data);

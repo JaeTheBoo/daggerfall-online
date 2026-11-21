@@ -1,0 +1,443 @@
+//! pkg-panels-acct: the account-side windows' state, read from what dfo-net already receives (the character record
+//! the account service and the relay hand over). Each reader names the JS rule it ports.
+
+use serde_json::Value;
+
+use super::Ask;
+
+/// src/systems/court.js `totalGoldAmount`: the purse and the letters of credit.
+pub fn total_gold(record: &Value) -> f64 {
+    dfo_rulesd::systems::act_place::total_gold_amount(record)
+}
+
+/// The pack's items, in the record's order.
+pub fn pack_items(record: &Value) -> impl Iterator<Item = &Value> {
+    record.get("items").and_then(Value::as_array).into_iter().flatten()
+}
+
+fn s<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or_default()
+}
+
+/// src/ui/item/itemMakerWindow.js `itemMakerFilter`: whether `item` is listed on `tab` (the tab's JS name).
+// shortcut: keptEnchantments is read as "no enchantments, not legendary"; a crafted jewel, an identified Rare and a
+// Gilded piece (enchanting.js craftedJewelRecipe/rareKeeps/gildedKeeps) are refused here. Upgrade when those three
+// are ported to Rust.
+pub fn item_maker_filter(item: &Value, tab: &str) -> bool {
+    if s(item, "rarity") == "legendary" || s(item, "rarity") == "aetheric" {
+        return false;
+    }
+    if item.get("enchantments").and_then(Value::as_array).is_some_and(|l| !l.is_empty()) {
+        return false;
+    }
+    let group = s(item, "group");
+    if group == "UselessItems2" || item.get("potionRecipe").is_some_and(|p| !p.is_null()) {
+        return false;
+    }
+    let weapon_or_armor =
+        (group == "Weapons" || group == "Armor") && !(group == "Weapons" && s(item, "name") == "Arrow");
+    match tab {
+        "WeaponsAndArmor" => weapon_or_armor,
+        "Ingredients" => group == "Gems",
+        "ClothingAndMisc" => matches!(group, "MensClothing" | "WomensClothing" | "Jewellery"),
+        _ => false,
+    }
+}
+
+/// An item's stack (`stackCount`, 1 when absent).
+pub fn stack_count(item: &Value) -> u32 {
+    item.get("stackCount").and_then(Value::as_u64).unwrap_or(1) as u32
+}
+
+/// src/ui/holdingsPages.js `stableProviderFor`'s `hasHorse`/`hasCart` over the record's pack (inventory_session's
+/// has_horse/has_cart, as pane_feed's transport rows read them).
+pub fn stable_owned(record: &Value) -> (bool, bool) {
+    let items = record.get("items").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+    let o = crate::pane_feed::transport_owned(items, false);
+    (o.horse, o.cart)
+}
+
+/// The account answers the account-side windows read, kept as dfo-net hears them (`NetWorld::acct`). Each answer is
+/// kept whole (its `data`), the latest one standing; the windows read them in dfo-app's `fill_acct`.
+#[derive(Debug, Default)]
+pub struct AcctBook {
+    /// `accountDecor.list` (POST /v1/homes/decor): the room's decor view (src/ui/decorPanel.js `view`).
+    pub decor: Option<Value>,
+    /// `accountHomes.rooms` (POST /v1/homes/rooms): the house's rooms to rent (decorPanel.js Rent view).
+    pub rooms: Option<Value>,
+    /// `realmLineages` (POST /v1/realm/lineages): the account's families (src/systems/realmSaves.js `realmLineages`).
+    pub lineages: Option<Vec<Value>>,
+    /// The festival as the service last said it (src/systems/festival/festivalClient.js `learn`).
+    pub festival: Festival,
+    /// The festival town's answer (`accountFestival.town`, POST /v1/festival/town): its Hearth Offerings.
+    pub town: Option<Value>,
+    /// The character's Firmament record (src/net/firmament/firmamentBook.js `apply`), from `accountFirmament.*`.
+    pub firmament: Option<Firmament>,
+    /// The account's wardrobe (`readAccount`'s `data.wardrobe`, and each wear's answer, which is the wardrobe after
+    /// it): what the Collections page and the Wyrd Sister read as held and worn.
+    pub wardrobe: Option<Value>,
+    /// The house the decor asks name: its map id and building key (the home door's row, set by the game layer).
+    pub house: Option<(Value, Value)>,
+    /// The window shown now ([`AcctBook::shown`]).
+    shown: Option<String>,
+    asks: Vec<Ask>,
+}
+
+/// festivalClient.js `_state`: every count `None` until an answer says it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Festival {
+    pub cakes: Option<i64>,
+    pub bowls: Option<i64>,
+    pub wares: Vec<String>,
+    pub given: Option<i64>,
+    pub taken: Option<i64>,
+    pub open: Option<bool>,
+    pub today: Option<i64>,
+    /// The UTC day `today` was said in, and the day the service said the finds are all found.
+    pub today_day: Option<f64>,
+    pub full_day: Option<f64>,
+    /// Whether any answer was heard.
+    pub heard: bool,
+}
+
+/// firmamentBook.js `state`'s record: the tree and the purses.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Firmament {
+    pub tree: dfo_powers::firmament::Tree,
+    pub renown: f64,
+    pub stars: f64,
+    pub craft: f64,
+}
+
+fn safe_int(v: Option<&Value>) -> Option<i64> {
+    v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0).map(|n| n as i64)
+}
+
+impl Festival {
+    /// festivalClient.js `learn(d)` at the wall instant `now_ms` (the day a count was said in).
+    pub fn learn(&mut self, d: &Value, now_ms: f64) {
+        if !d.is_object() {
+            return;
+        }
+        self.heard = true;
+        let day = dfo_trades::festival::rest::utc_day(now_ms / 1000.0);
+        let count = |k: &str| safe_int(d.get(k)).filter(|n| *n >= 0);
+        if let Some(c) = count("cakes") {
+            self.cakes = Some(c);
+        }
+        if let Some(b) = count("bowls") {
+            self.bowls = Some(b);
+        }
+        if let Some(w) = d.get("wares").and_then(Value::as_array) {
+            let col: Vec<String> = w.iter().map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string)).collect();
+            self.wares = dfo_trades::festival::festival_wares_held(&col.join(" "));
+        }
+        if let Some(g) = safe_int(d.get("given")) {
+            self.given = Some(g);
+        }
+        if let Some(t) = safe_int(d.get("taken")) {
+            self.taken = Some(t);
+        }
+        if let Some(o) = d.get("open").and_then(Value::as_bool) {
+            self.open = Some(o);
+        }
+        if let Some(t) = count("today") {
+            self.today = Some(t);
+            self.today_day = Some(day);
+        }
+        if d.get("capped") == Some(&Value::Bool(true)) || d.get("error").and_then(Value::as_str) == Some("capped") {
+            self.full_day = Some(day);
+        }
+    }
+}
+
+impl Firmament {
+    /// firmamentBook.js `apply(data)` over the record kept (or the empty one): each field the answer says.
+    pub fn apply(prev: Option<&Firmament>, d: &Value) -> Firmament {
+        let mut f = prev.cloned().unwrap_or(Firmament {
+            tree: dfo_powers::firmament::Tree::default(),
+            renown: 1.0,
+            stars: 0.0,
+            craft: 0.0,
+        });
+        f.tree = dfo_powers::firmament::law::unpack_tree(d.get("tree").and_then(Value::as_str).unwrap_or(""));
+        let int = |k: &str| safe_int(d.get(k)).map(|n| n as f64);
+        f.renown = int("renown").unwrap_or(f.renown);
+        f.stars = int("stars").unwrap_or(f.stars);
+        f.craft = int("craft").unwrap_or(f.craft);
+        f
+    }
+}
+
+impl AcctBook {
+    /// The service's answer to `ask`: kept when it is one the windows read. Whether it was.
+    pub fn heard(&mut self, ask: &Ask, answer: &Value, now_ms: f64) -> bool {
+        let ok = answer.get("ok") == Some(&Value::Bool(true));
+        let data = answer.get("data").unwrap_or(&Value::Null);
+        match ask.route {
+            "accountDecor.list" if ok => self.decor = Some(data.clone()),
+            "accountHomes.rooms" if ok => self.rooms = Some(data.clone()),
+            // realmSaves.js realmLineages: `Array.isArray(r.data?.lineages) ? r.data.lineages : []`
+            "realmLineages" if ok => {
+                self.lineages = Some(data.get("lineages").and_then(Value::as_array).cloned().unwrap_or_default());
+            }
+            "accountFestival.town" if ok => {
+                self.festival.learn(data, now_ms);
+                self.town = Some(data.clone());
+            }
+            // festivalClient.js: every festival answer is learnt (a refusal's `capped` too)
+            r if r.starts_with("accountFestival.") => {
+                self.festival.learn(if ok { data } else { answer }, now_ms);
+                return false;
+            }
+            // accountFlow.js / festivalClient.js loadWardrobe: the account's wardrobe
+            "readAccount" if ok => match data.get("wardrobe") {
+                Some(w) if w.is_object() => self.wardrobe = Some(w.clone()),
+                _ => return false,
+            },
+            // accountClient.js equipTitle/equipAura/equipIcon/equipArmory: the wardrobe after the write
+            "equipTitle" | "equipAura" | "equipIcon" | "equipArmory" if ok && data.is_object() => {
+                let w = self.wardrobe.get_or_insert_with(|| Value::Object(Default::default()));
+                if let (Some(w), Some(d)) = (w.as_object_mut(), data.as_object()) {
+                    w.extend(d.iter().map(|(k, v)| (k.clone(), v.clone())));
+                }
+                return false;
+            }
+            "accountFirmament.state" | "accountFirmament.set" | "accountFirmament.respec" if ok => {
+                // firmamentBook.js: `set` and `respec` answer the tree as it stands now, as `state` does
+                if data.get("tree").is_some() {
+                    self.firmament = Some(Firmament::apply(self.firmament.as_ref(), data));
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    /// The window shown now (its `PanelId` name), and the character played. A window opened sends the reads its JS
+    /// sends on opening, once per opening (the answers land through [`AcctBook::heard`]).
+    pub fn shown(&mut self, panel: Option<&str>, character: Option<&str>) {
+        if self.shown.as_deref() == panel {
+            return;
+        }
+        self.shown = panel.map(str::to_string);
+        use crate::account_routes as r;
+        let null = Value::Null;
+        let ch = character.map_or(Value::Null, |c| Value::String(c.into()));
+        let asks: Vec<Result<Ask, _>> = match panel {
+            // decorPanel.js: the room's view and, for an owner, its rooms (decorHost's `load`)
+            // shortcut: asked only once the game layer names the house (`house`); online no home row reaches the feed
+            // yet (online/mod.rs frame_hooks). Upgrade when the house door's row is handed over.
+            Some("decor") => match &self.house {
+                Some((m, b)) => vec![r::account_decor_list(m, b, &null, &null), r::account_homes_rooms(m, b, &ch)],
+                None => vec![],
+            },
+            // familyPages.js setFamilyProvider: the provider reads the lines realmLine.js `pull` keeps
+            Some("family") => vec![r::realm_lineages()],
+            // witchesHost.js wyrd deps `load`: refreshFestival (accountFestival.mine)
+            Some("wyrd") => vec![r::account_festival_mine(), r::read_account()],
+            // collectionsPage.js: the account's wardrobe (accountFlow.js readAccount)
+            Some("collections") => vec![r::read_account()],
+            // firmamentBook.js `read`: the character's tree and purses
+            Some("firmament" | "sky" | "growth") if character.is_some() => vec![r::account_firmament_state(&ch)],
+            _ => vec![],
+        };
+        self.asks.extend(asks.into_iter().flatten());
+    }
+
+    /// The reads owed the service now, oldest first.
+    pub fn take_asks(&mut self) -> Vec<Ask> {
+        std::mem::take(&mut self.asks)
+    }
+}
+
+/// One piece a Reforge page lists (src/ui/reforgeWindow.js `mountReforgeWindow`'s rows), as reforge.js's law reads it.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ForgeRow {
+    /// `nameOf(it)` (itemLongName) and `tierLabel(it)`.
+    pub name: String,
+    pub tier: String,
+    /// The page's price: the Reforge's (`reforgePrice`), the Imbue's (`imbuePrice`), as shards and gold.
+    pub price: Option<(f64, f64)>,
+    /// The Salvage's shards (`salvageShards`).
+    pub shards: f64,
+    /// The row's own press's refusal word (`salvageRefusal`, `imbueRefusal`), `None` when it may be pressed.
+    pub why: Option<&'static str>,
+    /// The Imbue's target tier (`imbueTarget`).
+    pub to: Option<&'static str>,
+    /// The Reforge's card: identified, and each line (`affixLine`) with its Reforge's and Hone's refusal where the line
+    /// takes one (`Some(None)`: it may be pressed).
+    pub identified: bool,
+    pub lines: Vec<(String, Press, Press)>,
+    /// `honePrice(it)`.
+    pub hone: Option<(f64, f64)>,
+}
+
+/// A line's press: `None` none on the line, `Some(None)` it may be pressed, `Some(Some(why))` refused.
+pub type Press = Option<Option<&'static str>>;
+
+/// The Reforge pages' model (reforgeWindow.js `render`'s rows) over the record's pack and purse.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ReforgeModel {
+    /// `shardsHeld(items)` and `totalGoldAmount(player)`.
+    pub shards: f64,
+    pub gold: f64,
+    pub reforge: Vec<ForgeRow>,
+    pub salvage: Vec<ForgeRow>,
+    pub imbue: Vec<ForgeRow>,
+    /// LOOT18 `everyMagic(rows)`: the Magic pieces Salvage may break now and their shards, two at the least.
+    pub every_magic: Option<(usize, f64)>,
+}
+
+fn forge_gen() -> &'static dfo_loot::generate::Gen {
+    static GEN: std::sync::OnceLock<dfo_loot::generate::Gen> = std::sync::OnceLock::new();
+    GEN.get_or_init(|| dfo_loot::generate::Gen::new(dfo_items::ItemRules::new(dfo_items::Rri::default())))
+}
+
+/// reforgeWindow.js `mountReforgeWindow`'s offers over the record: the Reforge's rows (`reforgePrice` and
+/// `reforgeableLines`) and the picked piece's card, the Salvage's (salvageable first, then the classic pieces that say
+/// why) with SALVAGE EVERY MAGIC, and the Imbue's (`imbueTarget`). The law is dfo-rulesd's reforge.rs.
+// shortcut: the realm's locked templates (Binds `realm_locked`) are read as none and the potion book as the default;
+// the Codex, Imprint, Scry, Sockets and Lift pages are not modelled. Upgrade when those pages are driven online.
+pub fn reforge_model(record: &Value) -> ReforgeModel {
+    use dfo_rulesd::systems::reforge::{hone_price, reforge_price, salvage_shards, Forge, Payer};
+    let gen = forge_gen();
+    let rules = &gen.rules;
+    let ladder = dfo_loot::rarity::Ladder::new(rules);
+    let potions = Default::default();
+    let mint = |n: f64| dfo_loot::spoils::gate::welkynd_shards(dfo_loot::spoils::Mint { gen, ladder: &ladder }, n);
+    let forge = Forge {
+        gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: dfo_rulesc::systems::item::marks::Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
+    let items: Vec<dfo_items::Item> = pack_items(record).filter_map(dfo_items::Item::from_value).collect();
+    let payer = Payer {
+        items: items.clone(),
+        gold_pieces: record.get("goldPieces").and_then(Value::as_f64).unwrap_or(0.0),
+        ..Payer::default()
+    };
+    let pair = |p: dfo_rulesd::systems::reforge::Price| (p.shards, p.gold);
+    let row = |it: &dfo_items::Item| ForgeRow {
+        name: rules.item_long_name(it, Default::default()),
+        tier: ladder.tier_label(it),
+        identified: dfo_items::inventory::item_is_identified(it),
+        ..ForgeRow::default()
+    };
+    let reforge = items
+        .iter()
+        .filter(|it| reforge_price(it).is_some() && !ladder.reforgeable_lines(it).is_empty())
+        .map(|it| {
+            let may = ladder.reforgeable_lines(it);
+            let hone = ladder.honeable_lines(it);
+            let hp = hone_price(it);
+            let n = it.get("affixes").and_then(Value::as_array).map_or(0, Vec::len);
+            ForgeRow {
+                price: reforge_price(it).map(pair),
+                hone: hp.map(pair),
+                lines: (0..n)
+                    .map(|i| {
+                        (
+                            ladder.affix_line(it, i),
+                            may.contains(&i).then(|| forge.reforge_refusal(it, i as f64, &payer)),
+                            (hp.is_some() && hone.contains(&i)).then(|| forge.hone_refusal(it, i as f64, &payer)),
+                        )
+                    })
+                    .collect(),
+                ..row(it)
+            }
+        })
+        .collect();
+    let refusal = |it: &dfo_items::Item| forge.salvage_refusal(Some(it));
+    let salvage: Vec<ForgeRow> = items
+        .iter()
+        .filter(|it| {
+            salvage_shards(Some(it)) > 0.0
+                && !matches!(refusal(it), Some("aetheric" | "gilded" | "artifact" | "quest" | "off"))
+        })
+        .chain(items.iter().filter(|it| refusal(it) == Some("classic")))
+        .map(|it| ForgeRow { shards: salvage_shards(Some(it)), why: refusal(it), ..row(it) })
+        .collect();
+    let magics: Vec<&dfo_items::Item> = items
+        .iter()
+        .filter(|it| {
+            salvage_shards(Some(it)) > 0.0
+                && !matches!(refusal(it), Some("aetheric" | "gilded" | "artifact" | "quest" | "off"))
+        })
+        .filter(|it| it.get("rarity").and_then(Value::as_str) == Some("magic") && refusal(it).is_none())
+        .collect();
+    let imbue = items
+        .iter()
+        .filter_map(|it| {
+            let to = forge.imbue_target(it)?;
+            Some(ForgeRow {
+                to: Some(to),
+                price: forge.imbue_price(it).map(pair),
+                why: forge.imbue_refusal(it, &payer),
+                ..row(it)
+            })
+        })
+        .collect();
+    ReforgeModel {
+        shards: shards_held(&items),
+        gold: total_gold(record),
+        reforge,
+        salvage,
+        imbue,
+        every_magic: (magics.len() >= 2)
+            .then(|| (magics.len(), magics.iter().map(|it| salvage_shards(Some(it))).sum())),
+    }
+}
+
+/// reforge.js `shardsHeld(items)` (dfo-sysb portal_stone's port): the Welkynd Shards the pack may spend (not locked,
+/// not worn).
+fn shards_held(items: &[dfo_items::Item]) -> f64 {
+    items
+        .iter()
+        .filter(|it| {
+            !it.is_true("locked")
+                && !it.has("equipSlot")
+                && it.get("group").and_then(Value::as_str) == Some("Gems")
+                && it.get("templateIndex").and_then(Value::as_f64)
+                    == Some(dfo_loot::spoils::gate::WELKYND_SHARD_TEMPLATE as f64)
+        })
+        .map(|it| it.get("stackCount").and_then(Value::as_f64).unwrap_or(1.0))
+        .sum()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn maker_lists_plain_weapons_not_arrows_or_enchanted() {
+        let sword = json!({"group": "Weapons", "name": "Longsword"});
+        assert!(item_maker_filter(&sword, "WeaponsAndArmor"));
+        assert!(!item_maker_filter(&json!({"group": "Weapons", "name": "Arrow"}), "WeaponsAndArmor"));
+        assert!(!item_maker_filter(&json!({"group": "Armor", "enchantments": [{"type": 1}]}), "WeaponsAndArmor"));
+        assert!(item_maker_filter(&json!({"group": "Gems"}), "Ingredients"));
+        assert!(!item_maker_filter(&sword, "MagicItems"));
+    }
+
+    #[test]
+    fn the_book_keeps_the_windows_answers_and_asks_on_opening() {
+        let mut b = AcctBook::default();
+        b.shown(Some("family"), Some("c1"));
+        b.shown(Some("family"), Some("c1"));
+        let asks = b.take_asks();
+        assert_eq!(asks.len(), 1);
+        assert!(b.heard(&asks[0], &json!({"ok": true, "data": {"lineages": [{"id": "l1"}]}}), 0.0));
+        assert_eq!(b.lineages.as_ref().map(Vec::len), Some(1));
+        b.shown(Some("firmament"), Some("c1"));
+        let a = b.take_asks().remove(0);
+        assert!(b.heard(&a, &json!({"ok": true, "data": {"tree": "", "stars": 4, "renown": 3}}), 0.0));
+        assert_eq!(b.firmament.as_ref().map(|f| f.stars), Some(4.0));
+        b.shown(Some("wyrd"), None);
+        let a = b.take_asks().remove(0);
+        assert!(!b.heard(&a, &json!({"ok": true, "data": {"cakes": 12, "today": 3}}), 0.0));
+        assert_eq!((b.festival.cakes, b.festival.today), (Some(12), Some(3)));
+    }
+}
