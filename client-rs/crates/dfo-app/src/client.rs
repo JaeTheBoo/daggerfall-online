@@ -535,6 +535,13 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
+        // hosts3-gaps1: the outdoor hosts' relay words, my wild self (wildSelf: the hub's account) and the live session
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let (words3, me3, session3) = online.map_or((Vec::new(), None, false), |o| {
+            let me = dfo_arena::pvp::remains::wild_self(o.world.social.picture.acct.as_deref(), None);
+            (o.world.take_scene3_words(), me, o.world.signed_in)
+        });
+        self.scenes3.wild_session = session3;
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         let hf = crate::hosts::exterior::HostFrame {
@@ -561,6 +568,8 @@ impl Client {
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
+        // hosts3-gaps1
+        words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
         // hosts3-feeds: the dev test room's ask, offline
@@ -656,6 +665,11 @@ impl Client {
         let name = player.map(|p| p.name.as_str());
         for t in self.stream.towns() {
             use crate::hosts::living::PixelBuilds;
+            // hosts3-gaps1: the town under the player and Gothway Garden's monument
+            match &t {
+                world::stream::living::TownEvent::Built(b) => self.scenes3.town_built(b),
+                world::stream::living::TownEvent::Dropped(k) => self.scenes3.town_dropped(*k),
+            }
             match t {
                 world::stream::living::TownEvent::Built(b) => self.living.town_built(*b),
                 world::stream::living::TownEvent::Dropped(k) => self.living.pixel_dropped(k),

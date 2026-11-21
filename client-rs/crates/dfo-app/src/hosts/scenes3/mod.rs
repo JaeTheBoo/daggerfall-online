@@ -5,8 +5,9 @@
 //! What a host would decide in the JS goes to the server as a request; a rule not yet in the app is a seam named in
 //! the host's own file.
 
-// shortcut: the hosts' answer doors (an escrow held, a fall heard, a caravan's choice ...) wait for the online driver
-// (NetWorld) that calls them; drop this allow when dfo-app drives a NetWorld.
+// shortcut: the hosts' answer doors (an escrow held, a fall's answer, a caravan's choice ...) wait for the online
+// routes of their requests (dfo-net ui::route has none of these screens) and the window presses that call them; drop
+// this allow once those land.
 #![allow(dead_code)]
 
 pub mod aurum;
@@ -37,7 +38,25 @@ pub mod witches;
 
 pub use crate::hosts::combat::ask;
 pub use crate::hosts::exterior::{HostFrame, HostOut};
+use dfo_arena::pvp::receipt::{read_wild_receipt, wild_fall_grace_s};
+use dfo_rulesl::lefay;
 use dfo_travel::clock::shared_classic_minutes;
+use serde_json::Value;
+
+/// A town the stream stands: its pixel's key, its map id and, in Gothway Garden, the monument's spot and the
+/// location frame's corner (scene x, z).
+struct StoodTown {
+    key: i64,
+    map_id: i64,
+    monument: Option<((lefay::Monument, lefay::Spot), [f64; 2])>,
+}
+
+/// The town's walking grid as the monument's search reads it (a weight in each cell's high nibble).
+fn lefay_nav(g: &dyn dfo_society::lw_town_paths::NavGrid) -> lefay::Nav {
+    let (w, h) = (g.width() as i64, g.height() as i64);
+    let grid = (0..h).flat_map(|y| (0..w).map(move |x| (y, x))).map(|(y, x)| (g.weight_at(x, y) as u8) << 4).collect();
+    lefay::Nav { width: w, height: h, grid }
+}
 
 /// This list's hosts and passes.
 pub struct Scenes3Hosts {
@@ -52,8 +71,10 @@ pub struct Scenes3Hosts {
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
-    /// The town's map id under the player (the place's own; the online driver's seam until a place names it).
+    /// The town's map id under the player (the stood town on the place's pixel).
     pub town_map_id: Option<i64>,
+    /// The towns the stream stands (`town_built`), for the town under the player and Gothway Garden's monument.
+    towns: Vec<StoodTown>,
     pub ports: ports::PortsHost,
     pub wild_drop: wild_drop::WildDropHost,
     pub wild_escrow: wild_escrow::WildEscrowHost,
@@ -95,6 +116,7 @@ impl Scenes3Hosts {
             monuments: Default::default(),
             aurum: Default::default(),
             town_map_id: None,
+            towns: Vec::new(),
             ports: ports::PortsHost,
             wild_drop: Default::default(),
             wild_escrow: Default::default(),
@@ -159,6 +181,81 @@ impl Scenes3Hosts {
         self.rite.feed.site = site;
     }
 
+    /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onRite`, `onWildRef`, `onWildRoom`):
+    /// `me` my wild self (wildSelf: the hub's account), `now` the wall clock (ms).
+    pub fn heard(&mut self, on: &str, args: &[Value], me: Option<&str>, now: f64, out: &mut HostOut) {
+        let (w, room) = (args.first().unwrap_or(&Value::Null), args.get(1).and_then(Value::as_str));
+        match (on, w.get("k").and_then(Value::as_str)) {
+            ("onRite", _) => self.rite.on_broken(w),
+            ("onWildRef", Some("rc")) => self.wild_rc_in(w, room, me, now, out),
+            // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
+            ("onWildRoom", Some("cr")) => {
+                if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
+                    self.wild_escrow.collect_heard(cr, r);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// world.js `wildRcIn`: a fall signed. Mine: my drop taken now; my foe's: seized once its grace has gone by.
+    fn wild_rc_in(&mut self, g: &Value, room: Option<&str>, me: Option<&str>, now: f64, out: &mut HostOut) {
+        let rc = g.get("rc").unwrap_or(&Value::Null);
+        let (Some(c), Some(me)) = (read_wild_receipt(rc).map(|c| Value::Object(c.claims)), me) else { return };
+        let (r, word_r) = (c.get("r").and_then(Value::as_str), g.get("r").and_then(Value::as_str));
+        let Some(r) = r.filter(|r| Some(*r) == word_r) else { return };
+        if c.get("f").and_then(Value::as_str) == Some(me) {
+            self.wild_drop.take(rc, room, self.wild_session, out);
+            return;
+        }
+        let (Some(receipt), Some(room)) = (rc.as_str(), room) else { return };
+        if c.get("k").and_then(Value::as_str) != Some(me) {
+            return;
+        }
+        // shortcut: the body's place (world.js `_wildFellAt`, from the fall word's duel frame) is not kept here; the
+        // service lays the remains at the receipt's own spot.
+        let due = now + (wild_fall_grace_s(Some(&c)) + 5.0) * 1000.0;
+        let s = wild_seize::Seize {
+            receipt: receipt.to_owned(),
+            room: room.to_owned(),
+            at: None,
+            due,
+            tries: 0,
+            grace_waited: false,
+        };
+        self.wild_seize.owe(r, s);
+    }
+
+    /// A town the stream stood on its pixel (the living world's `TownBuilt`): its map id kept, and in Gothway Garden
+    /// the monument's spot on its walking grid (lefayMonument.js `monumentSpotOf`).
+    pub fn town_built(&mut self, b: &crate::hosts::living::TownBuilt) {
+        self.town_dropped(b.key);
+        let region = b.town.region.map_or(-1, |r| r as i64);
+        let lefay = b.town.name.as_deref().is_some_and(|n| lefay::is_lefay_town(region, n));
+        let monument = lefay
+            .then(|| lefay_nav(&*b.grid))
+            .and_then(|nav| lefay::monument_spot_of(false, true, Some(&nav)))
+            .map(|s| (s, b.origin));
+        self.towns.push(StoodTown { key: b.key, map_id: b.town.map_id as i64, monument });
+    }
+
+    /// A pixel's town let go.
+    pub fn town_dropped(&mut self, key: i64) {
+        self.towns.retain(|t| t.key != key);
+    }
+
+    /// The town under the player and the monument where its town stands (world.js `site(id)`).
+    // shortcut: the Stewart slice (the Imperial City's) is not built in the app, so only LeFay's monument stands.
+    fn stand_towns(&mut self, f: &HostFrame) {
+        let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel);
+        let here = here.filter(|&(x, y)| dfo_intent::world_pixel_ok(x) && dfo_intent::world_pixel_ok(y));
+        let key = here.map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
+        self.town_map_id = self.towns.iter().find(|t| Some(t.key) == key).map(|t| t.map_id);
+        let stood = self.towns.iter().find_map(|t| t.monument);
+        // the location frame's corner; its height only keys the ground's read again (the stone stands on the ground)
+        self.monuments.stand(stood.map(|(m, _)| m), stood.map_or([0.0; 3], |(_, o)| [o[0], 0.0, o[1]]));
+    }
+
     /// The hosts' frame, in world.js's order.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         let online = self.wild_session;
@@ -170,6 +267,7 @@ impl Scenes3Hosts {
         self.tick_snow(f);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
+        self.stand_towns(f);
         self.witches.frame(f, self.town_map_id, online, out);
         self.monuments.frame(f);
         let alive = f.view.hud.health.0 > 0.0;
@@ -207,5 +305,93 @@ pub(crate) mod tests {
             fog: [0.5; 3],
             store: &STORE,
         }
+    }
+
+    /// A fall receipt over `claims` as the wire carries it (`f1.<b64url claims>.<sig>`).
+    fn receipt(claims: serde_json::Value) -> Value {
+        const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        let bytes = claims.to_string().into_bytes();
+        let mut s = String::new();
+        for ch in bytes.chunks(3) {
+            let n = ch.iter().enumerate().fold(0u32, |n, (i, b)| n | u32::from(*b) << (16 - 8 * i));
+            (0..=ch.len()).for_each(|i| s.push(A[(n >> (18 - 6 * i) & 63) as usize] as char));
+        }
+        Value::String(format!("f1.{s}.sig"))
+    }
+
+    fn fall(f: &str, k: &str) -> Value {
+        let c = serde_json::json!({"f": f, "k": k, "c": "", "r": "0123456789ab", "w": -1, "i": 1000, "e": 2000});
+        serde_json::json!({"k": "rc", "r": "0123456789ab", "rc": receipt(c)})
+    }
+
+    #[test]
+    fn a_fall_signed_takes_my_drop_or_owes_my_foes_seizure() {
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm);
+        let mut out = HostOut::default();
+        h.wild_session = true;
+        let room = Value::String("w:1,2".into());
+        h.heard("onWildRef", &[fall("me01", "them"), room.clone()], Some("me01"), 0.0, &mut out);
+        assert_eq!(out.intents.len(), 1, "my own drop taken at once: {:?}", out.intents);
+        h.heard("onWildRef", &[fall("them", "me01"), room.clone()], Some("me01"), 0.0, &mut out);
+        h.heard("onWildRef", &[fall("them", "me01"), room], Some("me01"), 9e9, &mut out);
+        assert_eq!(h.wild_seize.owed(), 1, "my foe's drop owed once, its first due kept");
+        // someone else's fall, and none read without my self
+        h.heard("onWildRef", &[fall("them", "else"), Value::Null], Some("me01"), 0.0, &mut out);
+        h.heard("onWildRef", &[fall("me01", "them"), Value::Null], None, 0.0, &mut out);
+        assert_eq!((out.intents.len(), h.wild_seize.owed()), (1, 1));
+    }
+
+    #[test]
+    fn a_stood_town_names_the_map_under_me_and_gothway_garden_stands_its_monument() {
+        use crate::hosts::living::TownBuilt;
+        use crate::world::stream::living::CityNav;
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm);
+        let mut nav = CityNav::new(4, 4);
+        nav.grid.iter_mut().for_each(|c| *c = 7 << 4);
+        let town = |key: u32, name: &str, nav: CityNav| TownBuilt {
+            key: i64::from(key),
+            grid: Box::new(nav),
+            town: dfo_society::lw_census::LwTown {
+                map_id: 4242.0,
+                name: Some(name.into()),
+                region: Some(17.0),
+                ..Default::default()
+            },
+            buildings: Vec::new(),
+            doors: Vec::new(),
+            town_name: Some(name.into()),
+            region_name: None,
+            origin: [100.0, 200.0],
+        };
+        let key = dfo_intent::world_pixel_key(120, 150);
+        h.town_built(&town(key, "Gothway Garden", nav));
+        h.town_built(&town(dfo_intent::world_pixel_key(5, 5), "Elsewhere", CityNav::new(1, 1)));
+        let view = WorldView {
+            place: Some(dfo_intent::Place::Exterior {
+                px: 120,
+                py: 150,
+                region: String::new(),
+                location: String::new(),
+            }),
+            ..WorldView::default()
+        };
+        let f = HostFrame { view: &view, ..frame_at(0.0) };
+        h.stand_towns(&f);
+        assert_eq!(h.town_map_id, Some(4242));
+        let site = h.monuments.sites[0].expect("LeFay's stone stands");
+        assert!(site[0] > 100.0 && site[1] > 200.0, "inside the town's frame: {site:?}");
+        assert!(h.monuments.sites[1].is_none());
+        h.town_dropped(i64::from(key));
+        h.stand_towns(&f);
+        assert_eq!((h.town_map_id, h.monuments.sites[0]), (None, None));
+    }
+
+    #[test]
+    fn the_hubs_broken_rite_is_kept() {
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm);
+        let mut out = HostOut::default();
+        let w = serde_json::json!({"k": "br", "d": 5, "px": 10, "py": 20});
+        h.heard("onRite", &[w], None, 0.0, &mut out);
+        assert!(h.rite.is_broken(5.0, 10.0, 20.0));
     }
 }
