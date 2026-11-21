@@ -326,7 +326,8 @@ fn local_play() {
                 .is_ok_and(|room| room.people.iter().any(|p| want(&people::route_in(&dict, p.faction_id, &room))))
         }
     };
-    let halls: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { .. }); // pkg-panels-open
+    // the Mages Guild's hall (faction 40, DFU FactionFile), whose service row is the spell maker // pkg-panels-open
+    let halls: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { building_faction_id: 40, .. }); // pkg-panels-open
     let talks: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::Talk { .. });
     let smiths: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "repair" };
     let lines = |r: &Run| r.c.source.player().and_then(|p| p.talk.clone()).map(|t| t.lines).unwrap_or_default();
@@ -815,7 +816,7 @@ fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::factio
     all &= r.step("pack_picker", shown, json!({"shown": shown, "shot": shot}));
     shut(r);
     // guildServices.js guildServiceSpellMaker: a hall's service row, where the town holds a hall
-    let wants: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { .. });
+    let wants: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { building_faction_id: 40, .. });
     let (met, said) = visit(r, hall, dict, wants, Screen::Hall);
     if met {
         r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Service));

@@ -81,6 +81,9 @@ const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityP
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
 // the professions switch, on for every account here, so the run's gather step finds the book open
 svc.env.PROFESSIONS_OPEN = 'on';
+// the Firmament's switch (firmament.js firmamentOpenFor): unset, /v1/firmament/state answers 403 firm-closed and the
+// Growth page's sky window never opens // pkg-panels-open
+svc.env.FIRMAMENT_OPEN = 'on'; // pkg-panels-open
 // the client's join is a tab's (it does not check out through the character home yet): the homes' door logs it
 // rather than refusing it (vault.js homeDoorOf) // pkg-panels-trade
 svc.env.HOME_DOOR = 'measure';
