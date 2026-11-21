@@ -132,6 +132,9 @@ pub struct Driver {
     pub worn: Option<(dfo_net::gs_hosts::wear::Worn, Vec<u32>)>,
     /// The open zone referee's words heard since the PvP hosts last took them (`onWildRef`).
     pub wref: Vec<Value>,
+    // naval
+    /// The hub's sea words (`onWdun`: the fleets' `st` and `fd`), for the sea's ventures.
+    pub wdun: Vec<Value>,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -295,6 +298,7 @@ impl Driver {
             pack: Vec::new(),
             worn: None,
             wref: Vec::new(),
+            wdun: Vec::new(),
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -593,6 +597,10 @@ impl Driver {
             // gsout: the referee's word, for the PvP hosts
             if let Event::Feature { on: "onWildRef", args } = &e {
                 self.wref.extend(args.first().cloned());
+            }
+            // naval: the hub's word of the fleets
+            if let Event::Feature { on: "onWdun", args } = &e {
+                self.wdun.extend(args.first().cloned());
             }
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {

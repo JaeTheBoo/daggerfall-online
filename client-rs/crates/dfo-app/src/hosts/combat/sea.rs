@@ -17,7 +17,7 @@ use dfo_arena::wild::ether::{ether_band_index, in_ether};
 use dfo_arena::wild::text::{ether_ring_name, ether_way_word};
 use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
 use dfo_intent::Player;
-use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye, storm_here};
+use dfo_rulesc::systems::sea::events::{fleet_at, fleet_of, fleet_place, storm_at, storm_eye, storm_here};
 use dfo_scene::naval::flag::Flag;
 use dfo_sysb::naval::quays::DOCK_REFUSED;
 use dfo_tail::yards::shipyard::{
@@ -30,6 +30,7 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 use super::{ask, Out};
+use crate::world::treasure_fleet::{FleetList, ListShip};
 
 /// src/scenes/seaSeasonHost.js `SEA_SEASON_FRESH_MS` and `SEA_SEASON_RETRY_MS`.
 pub const SEA_SEASON_FRESH_MS: f64 = 60_000.0;
@@ -44,6 +45,11 @@ pub const SEA_WRECK_CAPTAIN_RETRY_MS: f64 = 2_000.0;
 pub const SEA_WRECK_TRANSIENT: [&str; 8] =
     ["grace", "busy", "offline", "server", "rate", "seq", "no-signing-key", "no-gate-key"];
 pub const SEA_WRECK_KEPT_MAX: usize = 16;
+/// src/scenes/seaVenturesHost.js: the fleet fed to the naval host this often, each ship's station this far on, and a
+/// sinking of mine the hub has not said told it again this often (ms).
+pub const FLEET_FEED_MS: f64 = 500.0;
+pub const FLEET_LEAD_MS: f64 = 60_000.0;
+pub const FLEET_TELL_MS: f64 = 30_000.0;
 
 /// src/scenes/seaBountyHost.js `boardRetryMs`.
 pub fn board_retry_ms(fails: f64) -> f64 {
@@ -138,6 +144,14 @@ pub struct SeaFeed {
     pub flag_boats: Vec<(Option<String>, FlagBoat)>,
     pub colours: BTreeMap<String, Flag>,
     pub flags_shown: bool,
+    // naval
+    /// The hub's words of the fleets since the last frame (`wdun` `st` at hello, `fd` when a flagship goes down), and
+    /// the streamed ground's pixel origin the fleet's stations are laid in the scene from.
+    pub hub: Vec<Value>,
+    pub origin: Option<(i32, i32)>,
+    /// The shared clock (`raidNowMs`: the relay's ms online, the wall's offline) the storms, the fleets and the
+    /// receipts' ends are read on; none steps on the frame's clock.
+    pub clock: Option<f64>,
 }
 
 /// A board read from the account service (the season's, the bounty's): read when stale, one at a time.
@@ -216,6 +230,17 @@ pub struct SeaHosts {
     /// This frame's flags and the boats that fly cloth in their pennant's place.
     pub flags: Vec<FlagDraw>,
     pub flies: Vec<bool>,
+    // naval
+    /// The sailings whose flagship is down: the hub's word, and mine (told the hub until it says so).
+    sunk: Vec<f64>,
+    mine: Vec<f64>,
+    fed_at: f64,
+    fk_at: f64,
+    /// The fleet fed to the naval host this frame (FLEET_FEED_MS apart): the sailing about me (or none) and whether
+    /// its flagship is down.
+    pub fleet: Option<(Option<FleetList>, bool)>,
+    /// A sailing to tell the hub is down this frame (`{ k: 'fk', n }`); the client calls `told` when the word left.
+    pub tell: Option<f64>,
 }
 
 impl Default for SeaHosts {
@@ -232,12 +257,50 @@ impl Default for SeaHosts {
             seen: Vec::new(),
             flags: Vec::new(),
             flies: Vec::new(),
+            sunk: Vec::new(),
+            mine: Vec::new(),
+            fed_at: f64::NEG_INFINITY,
+            fk_at: f64::NEG_INFINITY,
+            fleet: None,
+            tell: None,
         }
     }
 }
 
 fn band_name(x: f64) -> String {
     ether_ring_name(ether_band_index(x) as f64 + 1.0)
+}
+
+// naval
+/// src/scenes/seaVenturesHost.js `fleetList`: the sailing under way, each ship where her station on the route is now
+/// and FLEET_LEAD_MS on, in the scene; none in port, off the sea, or with no ground under the scene.
+fn fleet_list(now: f64, feed: &SeaFeed) -> Option<FleetList> {
+    let f = fleet_at(now)?;
+    feed.pixel.filter(|p| in_ether(p.0, p.1))?;
+    let o = feed.origin?;
+    let a = fleet_place(&f, now);
+    let b = fleet_place(&f, now + FLEET_LEAD_MS);
+    // the map point (fractional pixels) in the scene: a pixel's metres east of the origin's, north of its south edge
+    let size = dfo_terrain::TERRAIN_SIZE;
+    let to_scene = |x: f64, y: f64| ((x - f64::from(o.0)) * size, (f64::from(o.1) + 1.0 - y) * size);
+    let ((ax, az), (bx, bz)) = (to_scene(a.0, a.1), to_scene(b.0, b.1));
+    let len = match (bx - ax).hypot(bz - az) {
+        l if l == 0.0 => 1.0,
+        l => l,
+    };
+    let (dx, dz) = ((bx - ax) / len, (bz - az) / len);
+    let at = |x: f64, z: f64, st: [f64; 2]| [x + dz * st[0] - dx * st[1], 0.0, z - dx * st[0] - dz * st[1]];
+    let ships = (f.ships.iter())
+        .map(|s| ListShip {
+            seed: s.seed,
+            class_id: s.class_id.into(),
+            flag: s.flag,
+            pos: at(ax, az, s.station),
+            ahead: at(bx, bz, s.station),
+            yaw: dx.atan2(dz),
+        })
+        .collect();
+    Some(FleetList { n: f.n, band: f.band.into(), ships })
 }
 
 /// `wayTo(p, q)`: the compass word from the middle of pixel `p` to `q`.
@@ -254,6 +317,19 @@ impl SeaHosts {
     /// One frame: the ventures' step (the exterior's, `seaVentures.step(strikes)`), the wrecks carried, the boards
     /// read while the tab is shown, the flags flown.
     pub fn step(&mut self, now: f64, feed: &SeaFeed, out: &mut Out) {
+        for w in &feed.hub {
+            self.hub_word(now, w, feed.pixel, out);
+        }
+        self.fleet = None;
+        if now - self.fed_at >= FLEET_FEED_MS {
+            self.fed_at = now;
+            let list = fleet_list(now, feed);
+            let down = list.as_ref().is_some_and(|l| self.down(l.n));
+            self.fleet = Some((list, down));
+        }
+        let cur = fleet_at(now).map(|f| f.n);
+        self.tell =
+            cur.filter(|n| !self.sunk.contains(n) && self.mine.contains(n) && now - self.fk_at >= FLEET_TELL_MS);
         self.ventures(now, feed, out);
         self.wrecks_frame(now, feed, out);
         if feed.live && feed.office {
@@ -280,9 +356,7 @@ impl SeaHosts {
             let e = storm_eye(&s, now);
             out.mid.push(format!("An Aether storm gathers to the {} ({}).", way_to(p, e), band_name(e.0)));
         }
-        // shortcut: a fleet sunk by the hub's word or my own hand (`down`) is the naval host's book, not in dfo-app
-        // yet; every sailing is told once.
-        if let Some(f) = fleet_at(now).filter(|f| self.heard_fleet != Some(f.n)) {
+        if let Some(f) = fleet_at(now).filter(|f| self.heard_fleet != Some(f.n) && !self.down(f.n)) {
             self.heard_fleet = Some(f.n);
             let q = fleet_place(&f, now);
             out.mid.push(format!(
@@ -314,6 +388,60 @@ impl SeaHosts {
             out.intents.push(ask("sea", "storm-strike", vec![]));
         }
         self.strikes_seen = here.map(|_| feed.strikes);
+    }
+
+    // naval
+    /// A sailing's flagship down (`down`): the hub's word or mine.
+    pub fn down(&self, n: f64) -> bool {
+        self.sunk.contains(&n) || self.mine.contains(&n)
+    }
+
+    /// My word to the hub that a sailing's flagship went down left (`tellHub` answered true).
+    pub fn told(&mut self, now: f64) {
+        self.fk_at = now;
+    }
+
+    /// src/scenes/seaVenturesHost.js `fleetEnded`: the flagship down by my hand, said once a sailing and told to the
+    /// hub. The purse is the server's to pay: it is asked of it (the JS credits it on the page). Answers the purse
+    /// said, or 0 a second time.
+    pub fn fleet_ended(&mut self, n: f64, act: &str, out: &mut Out) -> f64 {
+        let f = fleet_of(n);
+        let first = !self.mine.contains(&f.n);
+        if first {
+            self.mine.push(f.n);
+        }
+        self.tell = Some(f.n);
+        if !first {
+            return 0.0;
+        }
+        // CLIENT-DECIDES (seaVenturesHost.js fleetEnded's `credit`): the purse is asked of the server.
+        out.intents.push(ask("sea", "fleet-ended", vec![f.n.to_string(), act.to_owned()]));
+        out.mid.push(if act == "board" {
+            format!("The {} is taken! {} gold from her strongroom.", f.name, f.purse)
+        } else {
+            format!("The {} is sunk! {} gold floats up from her strongroom.", f.name, f.purse)
+        });
+        f.purse
+    }
+
+    /// src/scenes/seaVenturesHost.js `hubWord`: the hub's book of the sailings scattered (`st`, `fd`); one this
+    /// sailing's that was not is said to a player at sea. Answers whether it was a flagship's going down.
+    pub fn hub_word(&mut self, now: f64, w: &Value, pixel: Option<(f64, f64)>, out: &mut Out) -> bool {
+        let k = w.get("k").and_then(Value::as_str);
+        if k != Some("st") && k != Some("fd") {
+            return false;
+        }
+        let cur = fleet_at(now).map(|f| f.n);
+        let was = cur.is_some_and(|n| self.down(n));
+        self.sunk = w
+            .get("fleets")
+            .and_then(Value::as_array)
+            .map_or_else(Vec::new, |a| a.iter().filter_map(Value::as_f64).collect());
+        let at_sea = pixel.is_some_and(|p| in_ether(p.0, p.1));
+        if k == Some("fd") && !was && at_sea && cur.is_some_and(|n| self.sunk.contains(&n)) {
+            out.mid.push("The treasure fleet's flagship has gone down. The fleet scatters.".into());
+        }
+        k == Some("fd")
     }
 
     /// src/scenes/seaWreckHost.js `receipt` and `frame`: a wreck I sank or captained, owed to the service.
@@ -479,6 +607,47 @@ mod tests {
         let off = YardHere { gold: 1e9, ..YardHere::default() }.model(YardPage::Ships, None);
         assert!(off.ships.iter().all(|s| s.why.as_deref() == Some(SHIPYARD_NO_SAIL)));
         assert!(yard.model(YardPage::Fleet, None).fleet.is_empty());
+    }
+
+    #[test]
+    fn the_fleet_book_keeps_the_hubs_word_and_mine() {
+        let mut h = SeaHosts::default();
+        let mut out = Out::default();
+        assert!(!h.hub_word(0.0, &serde_json::json!({ "k": "x" }), None, &mut out));
+        assert!(h.hub_word(0.0, &serde_json::json!({ "k": "st", "fleets": [4, 5] }), None, &mut out));
+        assert!(h.down(4.0) && !h.down(6.0));
+        let purse = h.fleet_ended(6.0, "sink", &mut out);
+        assert_eq!(purse, fleet_of(6.0).purse);
+        assert!(out.mid[0].contains("is sunk!"), "{:?}", out.mid);
+        assert_eq!(out.intents.len(), 1, "the purse is asked of the server");
+        assert_eq!(h.fleet_ended(6.0, "board", &mut out), 0.0, "paid once a sailing");
+        assert_eq!(h.tell, Some(6.0));
+        // the hub's next word puts its own book in place, never mine
+        h.hub_word(0.0, &serde_json::json!({ "k": "fd", "fleets": [] }), None, &mut out);
+        assert!(h.down(6.0) && !h.down(4.0));
+    }
+
+    #[test]
+    fn the_fleet_is_laid_in_the_scene_from_the_ground_origin() {
+        let mut now = 0.0;
+        let f = loop {
+            if let Some(f) = fleet_at(now) {
+                break f;
+            }
+            now += 60_000.0;
+        };
+        let (x, y, _) = fleet_place(&f, now);
+        let p = (x.floor(), y.floor());
+        let feed = SeaFeed { pixel: Some(p), origin: Some((p.0 as i32, p.1 as i32)), ..SeaFeed::default() };
+        let l = fleet_list(now, &feed).expect("the fleet's own pixel is the open sea");
+        assert_eq!(l.ships.len(), f.ships.len());
+        let size = dfo_terrain::TERRAIN_SIZE;
+        let at = ((x - p.0) * size, (p.1 + 1.0 - y) * size);
+        let flag = l.ships.iter().zip(&f.ships).find(|(_, s)| s.station == [0.0, 0.0]).map(|(l, _)| l.pos);
+        if let Some(pos) = flag {
+            assert!((pos[0] - at.0).abs() < 1e-6 && (pos[2] - at.1).abs() < 1e-6, "{pos:?} {at:?}");
+        }
+        assert!(fleet_list(now, &SeaFeed { origin: None, ..feed }).is_none());
     }
 
     #[test]

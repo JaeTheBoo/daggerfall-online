@@ -22,6 +22,8 @@ pub mod living;
 // fills them; drop this allow when dfo-app drives a NetWorld.
 #[allow(dead_code)]
 pub mod magic;
+// naval
+pub mod naval;
 pub mod quest;
 // hosts3-scenes
 pub mod scenes3;
