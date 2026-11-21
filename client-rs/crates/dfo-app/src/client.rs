@@ -1290,6 +1290,7 @@ impl Client {
                     o: b.o.clone(),
                     casual: b.casual,
                     next: b.next.clone(),
+                    ex: b.ex,
                     name: name.clone(),
                     ..Default::default()
                 });
@@ -1317,7 +1318,11 @@ impl Client {
                     let d = col.raycast([c[0] + x, top, c[2] + z], [0.0, -1.0, 0.0], 48.0, false);
                     d.is_finite().then(|| top - d - c[1])
                 };
-                self.arena.fill_stands(&a2, &height_at);
+                // nudeFlats.js showNudity: ChildGuard/PlayerNudity in the settings' store
+                let raw = self.screens.store.get(dfo_realm::settings::STORAGE_KEY, "").to_string();
+                let nudity =
+                    dfo_realm::settings::Settings::load(Some(&raw), true).get_bool("ChildGuard", "PlayerNudity");
+                self.arena.fill_stands(&a2, nudity, &height_at);
             }
             self.combat.feed.fight.hurt += a.struck;
             let heard = self.arena.heard(&a.cues, &self.audio.engine);

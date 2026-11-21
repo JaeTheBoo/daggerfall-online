@@ -177,12 +177,13 @@ impl ArenaHost {
 
     /// buildCrowd once a bout's state stands (its first `st`), on the floor's tiers `height_at` finds; the stands stay
     /// with the floor until another bout fills them.
-    pub fn fill_stands(&mut self, arena2: &std::path::Path, height_at: &dyn Fn(f64, f64) -> Option<f64>) {
+    pub fn fill_stands(&mut self, arena2: &std::path::Path, nudity: bool, height_at: &dyn Fn(f64, f64) -> Option<f64>) {
         let Some(b) = self.bout.as_ref().filter(|b| b.mirror.is_some()) else { return };
         if self.stands.as_ref().is_some_and(|(o, _)| *o == b.ask.o) {
             return;
         }
-        self.stands = Some((b.ask.o.clone(), stands::Stands::build(arena2, b.ask.next.as_ref(), height_at)));
+        self.stands =
+            Some((b.ask.o.clone(), stands::Stands::build(arena2, b.ask.next.as_ref(), b.ask.ex, nudity, height_at)));
     }
 
     /// The stands' figures now.

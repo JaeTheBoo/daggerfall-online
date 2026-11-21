@@ -41,6 +41,8 @@ pub struct Bout {
     pub mine: Option<String>,
     /// A ladder bout's step (arenaOnline.js goTo's `next`): its call, purse and title.
     pub next: Option<dfo_arena::arena::ladder::NextBout>,
+    /// The hour's exhibition watched (`ex`): its hour.
+    pub ex: Option<f64>,
     /// My `in` said in its room.
     pub sent: bool,
     /// A ladder bout: its ticket asked, and my level and banner for its `in`.
@@ -272,6 +274,7 @@ impl ArenaBook {
                     banners: [entry.and_then(|e| e.a.as_ref()?.b.clone()), entry.and_then(|e| e.b.as_ref()?.b.clone())],
                     mine: self.banner(),
                     next: None,
+                    ex: None,
                     sent: false,
                     asked: false,
                     lv: 1,
@@ -419,6 +422,7 @@ impl ArenaBook {
             banners: [None, None],
             mine: self.banner(),
             next: Some(next.clone()),
+            ex: None,
             sent: false,
             asked: false,
             lv: c.level.max(1),
@@ -427,10 +431,11 @@ impl ArenaBook {
         self.say_back(true, "")
     }
 
-    /// The hour's exhibition watched from the stands: its room (`x<hour>`), entered as a watcher.
+    /// The hour's exhibition watched from the stands (arenaOnline.js exhibitionBout): its id, its room (`x<hour>`),
+    /// entered as a watcher.
     fn watch_hour(&mut self, hour: f64) {
         let room = dfo_arena::duel::arena_law::arena_exhibition_room(hour);
-        let o = room.trim_start_matches("arena:").to_string();
+        let o = dfo_arena::duel::arena_exhibition::exhibition_bout_id(hour);
         let b = Bout {
             o,
             room,
@@ -443,6 +448,7 @@ impl ArenaBook {
             banners: [Some("red".into()), Some("blue".into())],
             mine: self.banner(),
             next: None,
+            ex: Some(hour),
             sent: false,
             asked: false,
             lv: 1,
@@ -486,6 +492,7 @@ impl ArenaBook {
                     banners: if *side == 0 { [None, vs.b.clone()] } else { [vs.b.clone(), None] },
                     mine: self.banner(),
                     next: None,
+                    ex: None,
                     sent: false,
                     asked: false,
                     lv: 1,

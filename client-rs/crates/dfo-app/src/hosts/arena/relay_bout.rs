@@ -25,6 +25,8 @@ pub struct RelayAsk {
     pub next: Option<dfo_arena::arena::ladder::NextBout>,
     /// My name, for a won title's line (`P?.name || 'You'`).
     pub name: String,
+    /// The hour's exhibition watched (startExhibitionRelay's `ex`): its hour.
+    pub ex: Option<f64>,
 }
 
 /// arenaBouts.js BARK_SHOWN_MS: how long the crowd's bark stays under the plate.
@@ -266,7 +268,7 @@ impl RelayBout {
                 _ => v::fall(&w, &l),
             }
         };
-        if self.ask.o.starts_with('x') && r.side.is_some() {
+        if self.ask.ex.is_some() && r.side.is_some() {
             // startExhibitionRelay's onEnd: the hour's purse barked
             (self.bark, self.bark_at) = (text::purse::won(dfo_arena::arena::ladder::EXHIBITION_PURSE), now);
         }

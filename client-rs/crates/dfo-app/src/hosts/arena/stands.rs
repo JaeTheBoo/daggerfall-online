@@ -45,13 +45,22 @@ pub(super) fn size_of(tex: Option<&TextureFile>, record: u16, scale: Option<i64>
 impl Stands {
     /// buildCrowd: `n` seated by the bout's step (`next`) or an exhibition's house, on the tiers `height_at` finds
     /// (over the sand, the floor's frame). A relay's bout seeds its draws with 0, as startRelay's `seed`.
-    // shortcut: an exhibition's house reads tier 0 (the hour's exhibition tier is not carried here), the halves are not
-    // washed in their banners' colours (dfo-render's billboards take no tint), and Show Nudity reads off.
-    pub fn build(arena2: &Path, next: Option<&NextBout>, height_at: &dyn Fn(f64, f64) -> Option<f64>) -> Stands {
+    /// `ex` the watched exhibition's hour (its tier, exhibitionFor's); `nudity` the player's Show Nudity.
+    pub fn build(
+        arena2: &Path,
+        next: Option<&NextBout>,
+        ex: Option<f64>,
+        nudity: bool,
+        height_at: &dyn Fn(f64, f64) -> Option<f64>,
+    ) -> Stands {
         let seats = crowd_seats(height_at, SEAT_STEP);
         let n = match next {
             Some(nx) => crowd_count("ladder", nx.tier as f64, nx.champion, nx.grand),
-            None => crowd_count("exhibition", 0.0, false, false),
+            None => {
+                let tier =
+                    ex.and_then(|h| dfo_arena::duel::arena_exhibition::exhibition_for(h * 60.0)).map_or(0, |e| e.tier);
+                crowd_count("exhibition", tier as f64, false, false)
+            }
         };
         let seed = 0.0;
         let mut pick = SeededRng::new(arena_hash(seed, 3.0));
@@ -65,7 +74,7 @@ impl Stands {
         let mut sizes: HashMap<(u16, u16), ([f64; 2], i32)> = HashMap::new();
         let mut sat = Vec::with_capacity(people.len());
         for s in people {
-            let (a, r) = drawn_flat(s.archive as i32, s.record as i32, false);
+            let (a, r) = drawn_flat(s.archive as i32, s.record as i32, nudity);
             let (archive, record) = (a as u16, r as u16);
             let (size, frames) = *sizes.entry((archive, record)).or_insert_with(|| {
                 let name = tex_name(u32::from(archive));
@@ -178,7 +187,7 @@ mod tests {
     fn the_stands_seat_the_houses_count_and_flip_by_halves() {
         // a terrace 8 m over the sand all the way round; no archive: every figure the JS's fallback size
         let tiers = |x: f64, z: f64| ((20.0..38.0).contains(&x.hypot(z))).then_some(8.0);
-        let s = Stands::build(Path::new("/nowhere"), None, &tiers);
+        let s = Stands::build(Path::new("/nowhere"), None, None, false, &tiers);
         assert_eq!(s.len(), crowd_count("exhibition", 0.0, false, false) as usize);
         let f = s.frames(None, 0.0, [1.0, 2.0, 3.0]);
         assert!(f.iter().all(|f| f.size == [1.1, 1.95] && (f.base[1] - 10.0).abs() < 1e-9));
