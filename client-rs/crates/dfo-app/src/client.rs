@@ -150,6 +150,8 @@ pub struct Client {
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
     // hosts3-feeds
     pub staff3: crate::hosts::staff3::Staff3Hosts,
+    // pkg-staff draw
+    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
 }
 
 impl Client {
@@ -236,6 +238,8 @@ impl Client {
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
             // hosts3-feeds
             staff3: Default::default(),
+            // pkg-staff draw
+            staff_paint: Default::default(),
         }
     }
 
@@ -872,6 +876,10 @@ impl Client {
     /// Draw the frame into `target` (`width` x `height`): the world, then the HUD over it.
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
+        // pkg-staff draw: the follow's eye stands in for mine (src/scenes/staffFollowHost.js frame).
+        if let Some(p) = crate::hosts::staff3::staff_draw::follow_camera(&self.combat.staff.draw) {
+            (self.cam.eye, self.cam.yaw, self.cam.pitch) = (p.eye, p.yaw, p.pitch);
+        }
         self.combat.screen = [f64::from(width), f64::from(height)];
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.source.view().weather.clone();
@@ -951,6 +959,12 @@ impl Client {
         // hosts3-scenes
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
+        }
+        // pkg-staff draw: saddle, tags, pilot bar and freeze over the view (src/scenes/staff*Host.js).
+        let covered = self.screens.is_open() || self.panels.shown().is_some_and(|p| p != PanelId::Chat);
+        if let (false, Some(art)) = (front_up, self.screens.art.as_mut()) {
+            let (draw, feed) = (&self.combat.staff.draw, &self.combat.feed.staff);
+            self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], draw, feed, covered);
         }
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();

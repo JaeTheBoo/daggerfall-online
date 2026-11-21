@@ -6,6 +6,7 @@
 #![allow(dead_code)]
 
 pub mod poi_editor;
+pub mod staff_draw;
 pub mod test_preset;
 
 use dfo_intent::Intent;
