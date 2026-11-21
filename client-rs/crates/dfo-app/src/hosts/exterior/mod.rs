@@ -82,12 +82,15 @@ pub struct HostOut {
     pub intents: Vec<Intent>,
     /// The camera's shaker's strongest kick this frame (0 none).
     pub shake: f64,
-    /// The jungle's fog colour and haze uniforms (held: dfo-render has no haze uniform yet).
+    /// The jungle's fog colour and haze uniforms (dfo-render haze_pass draws the sky's half).
     pub haze: Option<dfo_hosts::land::jungle::HazeOut>,
-    /// The creatures' instances and how many are solid (held: dfo-render has no creature pass yet).
+    /// The creatures' instances and how many are solid (dfo-render creature_pass).
     pub creatures: (Vec<[f32; dfo_hosts::ambient::AL_INSTANCE_FLOATS]>, usize),
-    /// The aurora's dome draw (held: dfo-render has no aurora pass yet).
+    /// The aurora's draw (dfo-render aurora_pass).
     pub aurora: Option<dfo_hosts::land::aurora::AuroraDraw>,
+    // pkg-worldhosts-passes
+    /// The New Era's show for dfo-render's pass (newEraHost.js draw).
+    pub new_era: Option<dfo_render::new_era_pass::NewEraShow>,
 }
 
 /// The exterior's hosts, each made at the client's start.

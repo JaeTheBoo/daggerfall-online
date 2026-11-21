@@ -103,7 +103,11 @@ impl ParticlesPass {
             )
         };
         ParticlesPass {
-            pipes: [make("particles over", Some(over)), make("particles added", Some(added)), make("particles cut", None)],
+            pipes: [
+                make("particles over", Some(over)),
+                make("particles added", Some(added)),
+                make("particles cut", None),
+            ],
             layout,
             draws: Vec::new(),
         }

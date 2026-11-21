@@ -145,10 +145,8 @@ pub fn show_block(show: &NewEraShow) -> Vec<f32> {
 /// The puffs far to near from `eye`, as the instance stream (at, size | heat, alpha, seed, 0).
 pub fn puff_stream(puffs: &[ShowPuff], eye: [f32; 3]) -> Vec<f32> {
     let far = |p: &ShowPuff| (0..3).map(|i| (p.at[i] - eye[i]).powi(2)).sum::<f32>();
-    let mut list: Vec<_> = puffs
-        .iter()
-        .filter(|p| p.at.iter().all(|v| v.is_finite()) && p.size > 0.0 && p.alpha > 0.001)
-        .collect();
+    let mut list: Vec<_> =
+        puffs.iter().filter(|p| p.at.iter().all(|v| v.is_finite()) && p.size > 0.0 && p.alpha > 0.001).collect();
     list.sort_by(|a, b| far(b).total_cmp(&far(a)));
     list.iter().flat_map(|p| [p.at[0], p.at[1], p.at[2], p.size, p.heat, p.alpha, p.seed, 0.0]).collect()
 }
@@ -210,7 +208,8 @@ impl NewEraPass {
         let dome = make("new era dome", &dome_src, &[Some(dome_vb), Some(inst(1))], wgpu::CompareFunction::Less);
         let puff = make("new era puff", &puff_src, &[Some(inst(0))], wgpu::CompareFunction::Less);
         let mesh = dome_mesh(DOME_RINGS, DOME_SEGS);
-        let dome_mesh = (buffer(device, bytemuck::cast_slice(&mesh), wgpu::BufferUsages::VERTEX), (mesh.len() / 3) as u32);
+        let dome_mesh =
+            (buffer(device, bytemuck::cast_slice(&mesh), wgpu::BufferUsages::VERTEX), (mesh.len() / 3) as u32);
         NewEraPass { sky, dome, puff, dome_mesh, layout, group: None, sky_on: false, domes: None, puffs: None }
     }
 

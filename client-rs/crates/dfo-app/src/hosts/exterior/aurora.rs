@@ -25,7 +25,7 @@ impl AuroraHost {
         // shortcut: no place's want and a dark of 0 (auroraSky/auroraDark not ported); a fixed door ignores both
         let minute = f64::from(f.view.minute);
         v.step(minute, Want { weight: 0.0, hang: HANG_NORTH }, 0.0, f.wall_ms, minute, HANG_NORTH);
-        // shortcut: no aurora pass in dfo-render, so the draw is asked as if one stood and handed out held
+        // pkg-worldhosts-passes: dfo-render's aurora pass draws it (world/hosted.rs)
         out.aurora = v.draw(if f.outside { 1.0 } else { 0.0 }, true);
     }
 }

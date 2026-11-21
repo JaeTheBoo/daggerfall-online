@@ -65,7 +65,8 @@ pub fn aurora_phases(seconds: f64) -> AuroraPhases {
         share: [0.0; 3],
     };
     for k in 0..3 {
-        let row = ((t * AURORA_RATES[2] + k as f64 * AURORA_ARC_ROW) % AURORA_RAY_ROWS + AURORA_RAY_ROWS) % AURORA_RAY_ROWS;
+        let row =
+            ((t * AURORA_RATES[2] + k as f64 * AURORA_ARC_ROW) % AURORA_RAY_ROWS + AURORA_RAY_ROWS) % AURORA_RAY_ROWS;
         let r0 = row.floor();
         let u = row - r0;
         p.lo[k] = r0;
@@ -155,7 +156,15 @@ impl AuroraPass {
 
     /// The frame's aurora: `weight` (0 or less: nothing drawn), `hang` hem heights north, `seconds` on the sky's
     /// walk clock. Answers whether it will draw.
-    pub fn set(&mut self, device: &wgpu::Device, weight: f64, hang: f64, seconds: f64, proj_11: f32, height_px: f32) -> bool {
+    pub fn set(
+        &mut self,
+        device: &wgpu::Device,
+        weight: f64,
+        hang: f64,
+        seconds: f64,
+        proj_11: f32,
+        height_px: f32,
+    ) -> bool {
         if !(weight > 0.0) {
             self.group = None;
             return false;

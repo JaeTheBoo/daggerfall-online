@@ -21,8 +21,10 @@ pub mod eg_lamps;
 #[allow(dead_code)]
 pub mod fishing_fleet;
 pub mod frame;
+// pkg-worldhosts-passes
 #[allow(dead_code)]
 pub mod held_deliveries;
+pub mod hosted;
 #[allow(dead_code)]
 pub mod living_books;
 #[allow(dead_code)]

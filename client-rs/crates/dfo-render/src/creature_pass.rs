@@ -111,15 +111,7 @@ impl CreaturePass {
                 },
             )
         };
-        CreaturePass {
-            bodies: make(false),
-            glows: make(true),
-            layout,
-            group: None,
-            instances: None,
-            solid: 0,
-            glow: 0,
-        }
+        CreaturePass { bodies: make(false), glows: make(true), layout, group: None, instances: None, solid: 0, glow: 0 }
     }
 
     /// The frame's creatures: `instances` (the solid ones first, `solid` of them, the glowing after), the tables,
@@ -178,7 +170,8 @@ pub(crate) mod tests {
     /// The pass's WGSL as wgpu would take it: frame.wgsl and fog.wgsl before it.
     pub(crate) fn validate(label: &str, body: &str) {
         let src = [include_str!("shaders/frame.wgsl"), include_str!("shaders/fog.wgsl"), body].join("\n");
-        let module = naga::front::wgsl::parse_str(&src).unwrap_or_else(|e| panic!("{label}: {}", e.emit_to_string(&src)));
+        let module =
+            naga::front::wgsl::parse_str(&src).unwrap_or_else(|e| panic!("{label}: {}", e.emit_to_string(&src)));
         naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::all())
             .validate(&module)
             .unwrap_or_else(|e| panic!("{label}: {e:?}"));

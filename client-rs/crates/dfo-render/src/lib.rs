@@ -4,9 +4,9 @@
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
 pub mod armory_pose;
-pub mod aurora_pass;
 pub mod aura_pixel;
 pub mod aura_ring;
+pub mod aurora_pass;
 pub mod banner;
 pub mod bolts;
 pub mod camera;
@@ -28,9 +28,9 @@ pub mod fx;
 pub mod gate_telegraph;
 pub mod ghostfence_glow;
 pub mod gpu;
-pub mod haze_pass;
 pub mod graht_oak_art;
 pub mod grass_art;
+pub mod haze_pass;
 pub mod kill_fx;
 pub mod lab_grass;
 pub mod light_clusters;
