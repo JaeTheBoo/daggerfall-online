@@ -17,6 +17,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `route_ahead` | src/scenes/overworldForecastHost.js wayAhead, `begin`'s stretch minutes, `changeAt`, the route pass of `line` | `g_forecast` (wayAhead); unit tests for the pass, `changeAt` and the stretch minutes (closures of the host) |
 | `landform_beyond` | src/world/landforms.js landformSitesBeyond (with terrainTiles.js locationFootprintRect's rect) | `h_landform` |
 | `ground_place` | src/world/spawnGroundPlace.js spawnAt, groundLocationAt: the place town meets read (src/scenes/townMeetsHost.js `groundLocationAt`, via src/scenes/spawnGroundHost.js `_liftLocationAt`, whose Bay-or-build choice is `lift_location_at`) | `i_ground` (the real createSpawnGroundPlace; the open zone's mask the host's read) |
+| `saddle_read` | src/scenes/saddleHost.js createSaddleHost `read` (the panel's read over the upkeep's base saddle) and `motion` (the eased pace, the gait) | `j_saddle` (the real host driven; the wagon's word by dfo-travel's `active_wagon_item`, `wagon_word`) |
 
 ## PORTED ELSEWHERE
 
@@ -61,6 +62,8 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
   (within SKYLINE_REACH of its centre, nearest first, a budget a frame) and their meshes lifted onto the ring's ground
   (`cityGround`, `lowestAround`, `lifted`). It decides nothing a player does or is told: it is the far ring's picture,
   the drawing thread's (dfo-render's far ring).
+- src/scenes/saddleHost.js's panel (the rows, the bars, the presses' buttons): dfo-ui-enhanced's `play::saddle`.
+  The read it draws is `saddle_read`.
 
 ## CLIENT-DECIDES
 
