@@ -611,7 +611,7 @@ impl NetWorld {
         if ask.path == crate::acts::MY_VENDORS_PATH {
             let now = self.wall / 1000.0;
             if let Some(p) = self.player_mut() {
-                let v = crate::acts::vendor_of_mine(answer, p.vendor.as_ref(), now);
+                let v = crate::acts::vendor_of_mine(answer, p.vendor.as_ref(), now, &|_| None);
                 p.vendor = Some(v);
             }
             return true;

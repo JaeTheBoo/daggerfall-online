@@ -726,6 +726,20 @@ impl Driver {
                     }
                 }
                 world.heard_account(&ask, &v);
+                // pkg-worldhosts: marketBook.js collectGold's apply: the gold moved into that region's account
+                // vendorPage.js townOf: the page's traders named off the world's towns
+                if ask.path == dfo_net::acts::MY_VENDORS_PATH {
+                    let now_s = now / 1000.0;
+                    if let Some(p) = world.player_mut() {
+                        let town = |m: f64| crate::places::town_of_map_id(m as u32);
+                        p.vendor = Some(dfo_net::acts::vendor_of_mine(&v, p.vendor.as_ref(), now_s, &town));
+                    }
+                }
+                if ask.path == "/v1/market/gold" {
+                    if let Some(e) = self.entity.as_mut() {
+                        bank_collected(e, &ask, &v);
+                    }
+                }
                 for step in self.trade_lend.answered(&ask, &v, now) {
                     self.trade_step(step, world); // pkg-panels-trade
                 }
@@ -2311,6 +2325,19 @@ fn write_level(save: &mut Value, me: &Character) {
     }
 }
 
+/// pkg-worldhosts: world.js realmWallet(region).bank(n): the takings the market moved (`data.gold`, a whole number
+/// over 0) into the region's account (goldRegion: online, the Empire's account where it stands), else the purse.
+fn bank_collected(e: &mut Value, ask: &dfo_net::account::door::Ask, v: &Value) {
+    let Some(n) = v["data"]["gold"].as_i64().filter(|n| *n > 0 && v["ok"] == Value::Bool(true)) else { return };
+    let region = ask.body.as_ref().and_then(|b| b["region"].as_i64()).unwrap_or(0);
+    let len = e["bankAccounts"].as_array().map_or(0, Vec::len);
+    let at = dfo_economy::bank::gold_region(len, region, true);
+    match e["bankAccounts"].get_mut(at as usize).filter(|a| a.is_object()) {
+        Some(a) => a["accountGold"] = json!(a["accountGold"].as_f64().unwrap_or(0.0) + n as f64),
+        None => e["goldPieces"] = json!(e["goldPieces"].as_f64().unwrap_or(0.0) + n as f64),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::tests_support::{Hand, Scripted};
@@ -2515,5 +2542,18 @@ mod tests {
         pump_until(&mut d, &mut w, || front.lock().stage == Stage::SignIn);
         assert_eq!(store.get(SESSION_KEY), None, "a session the service no longer honours is forgotten");
         assert!(front.lock().note.is_some() && !w.signed_in);
+    }
+
+    #[test]
+    fn collected_takings_land_in_the_regions_account_else_the_purse() {
+        let mut ask = dfo_net::account_routes::account_market_gold(&json!({"character": "c", "region": 3})).unwrap();
+        ask.body = Some(json!({"character": "c", "region": 3}));
+        let ans = json!({"ok": true, "data": {"gold": 40}});
+        let mut e = json!({"goldPieces": 5, "bankAccounts": [{"accountGold": 1}, {"accountGold": 2}, {"accountGold": 3}, {"accountGold": 10}]});
+        bank_collected(&mut e, &ask, &ans);
+        assert_eq!(e["bankAccounts"][3]["accountGold"].as_f64(), Some(50.0));
+        let mut none = json!({"goldPieces": 5});
+        bank_collected(&mut none, &ask, &ans);
+        assert_eq!(none["goldPieces"].as_f64(), Some(45.0));
     }
 }

@@ -50,7 +50,12 @@ pub const MY_VENDORS_PATH: &str = "/v1/market/myvendors";
 /// The Vendor page's `mine` read as the page lays it (vendorPage.js drawVendorPage's YOUR TRADERS, FOR SALE and SOLD):
 /// each trader with the stock it holds (the listing id kept for Take back), the sales newest first, the takings.
 /// A refusal keeps what the page held, with the service's words. `prior`'s search and region stay.
-pub fn vendor_of_mine(answer: &Value, prior: Option<&dfo_intent::Vendor>, now: f64) -> dfo_intent::Vendor {
+pub fn vendor_of_mine(
+    answer: &Value,
+    prior: Option<&dfo_intent::Vendor>,
+    now: f64,
+    town_of: &dyn Fn(f64) -> Option<String>,
+) -> dfo_intent::Vendor {
     use dfo_intent::{Trader, VendorPiece};
     let mut v = prior.cloned().unwrap_or_default();
     v.now = now;
@@ -69,8 +74,8 @@ pub fn vendor_of_mine(answer: &Value, prior: Option<&dfo_intent::Vendor>, now: f
     v.traders = list("traders")
         .iter()
         .map(|t| Trader {
-            // shortcut: the trader's town is named by its map id; the page's townOf reads the world's map table
-            town: format!("Town {}", t["map"]),
+            // vendorPage.js townOf: the town's name off its map id, 'a town' where the world names none
+            town: t["map"].as_f64().and_then(town_of).unwrap_or_else(|| "a town".into()),
             pieces: stock
                 .iter()
                 .filter(|l| l["vendor"]["map"] == t["map"] && l["vendor"]["id"] == t["id"])
@@ -231,12 +236,13 @@ mod tests {
             "sold": [{"item": {"name": "Ring"}, "gets": 12, "at": 5}],
             "gold": 12
         }});
-        let v = vendor_of_mine(&ans, None, 1.0);
+        let v = vendor_of_mine(&ans, None, 1.0, &|m| (m == 7.0).then(|| "Wayrest".into()));
+        assert_eq!(v.traders[0].town, "Wayrest");
         assert_eq!(v.traders.len(), 1);
         assert_eq!(v.traders[0].pieces[0].id, "L9");
         assert_eq!(v.sold[0].price, 12);
         assert_eq!(v.takings, 12);
-        let err = vendor_of_mine(&json!({"ok": false, "error": "server"}), Some(&v), 2.0);
+        let err = vendor_of_mine(&json!({"ok": false, "error": "server"}), Some(&v), 2.0, &|_| None);
         assert!(err.error.is_some() && err.traders.len() == 1);
     }
 }
