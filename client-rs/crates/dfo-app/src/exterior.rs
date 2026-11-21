@@ -272,7 +272,18 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep, pit, paths: t.paths })
+    Ok(Pixel {
+        mesh,
+        flats,
+        water,
+        archive,
+        normals,
+        tiles: t.tilemap_bytes,
+        samples: t.samples,
+        deep,
+        pit,
+        paths: t.paths,
+    })
 }
 
 impl Builder {

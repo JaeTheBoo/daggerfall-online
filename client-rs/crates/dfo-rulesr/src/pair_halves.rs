@@ -51,7 +51,7 @@ pub fn read_pair(
                 z1 = z1.max(z);
             }
         }
-        if !(x1 >= x0) {
+        if x1.is_nan() || x0.is_nan() || x1 < x0 {
             return Err(format!("jungle pair: no tree of {pic} stands into its ground"));
         }
         roots[k] = [(x0 + x1) / 2.0, (z0 + z1) / 2.0, low - species_low[species]];
@@ -169,7 +169,8 @@ mod tests {
     #[test]
     fn a_pair_stands_whole_or_not_at_all() {
         let tree = |x| PairTree { species: 4, record: 1, x, z: 0.0, y: 0.0 };
-        let pair = |a, b| StoodPair { kind: 0, js: 1.0, turn: 0.0, ax: 0.0, az: 0.0, y: 0.0, trees: [tree(a), tree(b)] };
+        let pair =
+            |a, b| StoodPair { kind: 0, js: 1.0, turn: 0.0, ax: 0.0, az: 0.0, y: 0.0, trees: [tree(a), tree(b)] };
         let kept = kept_pairs(vec![pair(1.0, 2.0), pair(1.0, 9.0), pair(9.0, 2.0)], &|x, _| x < 5.0);
         assert_eq!(kept, [pair(1.0, 2.0)]);
     }

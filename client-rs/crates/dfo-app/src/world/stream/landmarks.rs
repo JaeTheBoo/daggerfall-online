@@ -465,7 +465,9 @@ fn stand_jungle(h: &mut Held, pairs: &[StoodPair], flats: &[Flat]) {
     use super::land_draw::JUNGLE_TREE_FLOATS;
     for f in flats {
         match (f.jungle, f.js) {
-            (Some(s), js) => h.trees.extend([f.x, f.y, f.z, 0.0, js.unwrap_or(1.0), s as f64, -1.0, 0.0].map(|v| v as f32)),
+            (Some(s), js) => {
+                h.trees.extend([f.x, f.y, f.z, 0.0, js.unwrap_or(1.0), s as f64, -1.0, 0.0].map(|v| v as f32))
+            }
             _ => h.flats.push((f.record, [f.x + h.t[0], f.y + h.t[1], f.z + h.t[2]].map(|v| v as f32))),
         }
     }
