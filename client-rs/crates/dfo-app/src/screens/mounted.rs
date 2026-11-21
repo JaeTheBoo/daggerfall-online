@@ -323,7 +323,11 @@ impl Mounted {
                     Some((DECISION_DOOR.into(), Modal::Decision(DecisionBox::new(rows, ok))))
                 }
                 // courtHeld.js's plea and defence boxes, on the rows the court's answer wrote
-                Some(d @ (crate::online::court::COURT_DOOR | crate::online::court::DEFENCE_DOOR)) => {
+                Some(
+                    d @ (crate::online::court::COURT_DOOR
+                    | crate::online::court::DEFENCE_DOOR
+                    | crate::online::rest_warn::REST_WARN_DOOR),
+                ) => {
                     let rows = player.map(|p| p.door_rows.clone()).unwrap_or_default();
                     Some((d.into(), Modal::Decision(DecisionBox::new(rows, false))))
                 }

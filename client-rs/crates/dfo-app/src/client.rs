@@ -1923,6 +1923,15 @@ impl Client {
             return true;
         }
         let opens = self.panel_opener(&self.screens.bindings.actions(crate::input::Button::Key(code)));
+        // pkg-screens: world.js toggleRest: a poison or a disease asks first (online/rest_warn.rs)
+        if down && !repeat && !self.panels.is_open() && opens == Some(crate::panels::PanelId::Rest) {
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                if o.rest_warned() {
+                    return true;
+                }
+            }
+        }
+        // pkg-screens end
         let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
         if !self.panels.is_open() {

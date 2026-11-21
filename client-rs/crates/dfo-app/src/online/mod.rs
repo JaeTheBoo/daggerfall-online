@@ -11,6 +11,7 @@ pub mod front;
 pub mod ground;
 pub mod prof;
 pub mod rest_save;
+pub mod rest_warn;
 pub mod roll;
 pub mod save;
 pub mod sheet;
@@ -541,6 +542,12 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// pkg-screens: world.js toggleRest's warning: the Rest key with a poison or a disease working opens the decision
+    /// box (restWarning.js) instead of the window; true when it did.
+    pub fn rest_warned(&mut self) -> bool {
+        rest_warn::warned(self.driver.entity.as_ref(), &mut self.world)
+    }
+
     /// feed.town from the place under the player (town.rs): read once a place, the player's feet put on it each frame.
     fn town_feed(&mut self, feed: &mut crate::panels::feed::Feed) {
         let place = self.world.view().place.clone();

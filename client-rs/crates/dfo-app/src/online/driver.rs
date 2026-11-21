@@ -1056,6 +1056,8 @@ impl Driver {
                 Intent::UseItem { item } if self.book_use(*item) => continue,
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
+                // restWarning.js: the warning box's Yes opens the rest window, its No none
+                Intent::Ui(ask) if super::rest_warn::answered(ask, world) => continue,
                 // prisonScreen.js onEndPrisonTime: the days served, the door goes
                 Intent::Ui(ask) if ask.screen == "prison" && ask.verb == "Served" => {
                     world.prison_days = None;
