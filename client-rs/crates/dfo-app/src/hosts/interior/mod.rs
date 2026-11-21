@@ -309,6 +309,8 @@ impl InteriorHosts {
         if let Some(i) = self.lock_opened(&intents) {
             // the press comes back `picked`: past the lock, on to the door (the gates already answered)
             let ways = self.doors_here();
+            // a picked lock: broken in, never unlocked (DFU's isBrokenIn without buildingUnlocked)
+            self.greet(&ways[i], false, true);
             if let Some(how) = self.way_through(&ways, i, eye.map(f64::from)) {
                 let to = Place::Interior { block: ways[i].block.clone(), record: ways[i].record };
                 self.pending = Some(Step { to, from: source.cloned(), how });
@@ -372,7 +374,9 @@ impl InteriorHosts {
                     return intents;
                 }
                 DoorGate::Pass => return intents,
-                DoorGate::Bash { .. } | DoorGate::Dungeon | DoorGate::Enter => {}
+                DoorGate::Bash { opened } => self.greet(&ways[i], opened, true),
+                DoorGate::Enter => self.greet(&ways[i], true, false),
+                DoorGate::Dungeon => {}
             }
         } else if is_bash {
             return intents;
@@ -486,6 +490,37 @@ impl InteriorHosts {
             self.picking = None;
             i
         })
+    }
+
+    /// activateStaticDoor's greeting (buildingGreeting, PlayerActivate.cs:585-628): a house's random welcome, a shop's
+    /// quality line, read off TEXT.RSC. `unlocked` DFU's buildingUnlocked, `broken_in` its isBrokenIn.
+    // shortcut: the lines are said on the HUD (ShopQualityPresentation's HUD arm) and the entry is not deferred behind
+    // a popup; stand the popup arm once a text box can hold the step.
+    fn greet(&mut self, w: &WayDoor, unlocked: bool, broken_in: bool) {
+        use dfo_sysa::building_greeting::{building_greeting, Building as Greeted, Greeting};
+        let Some(b) = w.building.filter(|_| w.kind == DoorType::Building) else { return };
+        let g = building_greeting(&Greeted {
+            building_type: b.building_type,
+            quality: b.quality,
+            faction_id: b.faction_id,
+            unlocked,
+            broken_in,
+            house_owned: false,
+            is_shop: dfo_sysa::building_locks::is_shop(b.building_type),
+        });
+        let Some(g) = g else { return };
+        let Some(a) = self.arena2.as_deref() else { return };
+        let Ok(bytes) = dfo_scene::build::read_arena2(a, "TEXT.RSC") else { return };
+        let Ok(rsc) = dfo_assets::text_rsc::TextRsc::load(&bytes, true) else { return };
+        let (id, variant) = match g {
+            Greeting::House(id) => {
+                let n = rsc.variant_count(id as u32).max(1);
+                (id as u32, (rand01() * n as f64) as usize % n)
+            }
+            Greeting::ShopQuality(id) => (id as u32, 0),
+        };
+        let lines = rsc.lines_by_id(id, variant).into_iter().map(|r| r.text).filter(|t| !t.trim().is_empty());
+        self.says.extend(lines);
     }
 
     /// worldModes.js activateStaticDoor's gates for the street door `w`; a bash on a shut door is rolled here offline
