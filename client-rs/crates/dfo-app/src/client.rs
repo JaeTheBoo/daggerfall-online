@@ -801,7 +801,20 @@ impl Client {
         self.renderer.set_fx(gpu, &FxFrame { kill: self.combat.fight.kill_fx.build(), ..FxFrame::default() });
         self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
-        self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &passes);
+        // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
+        let carried = self.renderer.carried();
+        let candle = self.magic.candle_light(&self.cam);
+        let lighting = match candle {
+            Some(l) => {
+                self.renderer.set_carried(carried << 1 | 1);
+                let mut lit = self.world.lighting.clone();
+                lit.points.insert(0, l);
+                std::borrow::Cow::Owned(lit)
+            }
+            None => std::borrow::Cow::Borrowed(&self.world.lighting),
+        };
+        self.renderer.render_with(gpu, target, width, height, &self.cam, &lighting, &passes);
+        self.renderer.set_carried(carried);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
         // The sign-in and pick front hides it too: the JS shows the HUD only once the body is in the world.
         let front_up = self.front.as_ref().is_some_and(|f| f.lock().up());
