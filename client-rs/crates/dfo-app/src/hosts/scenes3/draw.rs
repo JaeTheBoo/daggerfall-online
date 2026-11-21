@@ -53,15 +53,16 @@ impl Passes {
         Passes { format, built: None, auras: Vec::new(), landmarks: Vec::new(), wind: None }
     }
 
-    /// shared.js's `windModel.tick` for the frame: the enhanced sky keeps a model, the classic sky drops it.
-    pub fn tick_wind(&mut self, enhanced: bool, minute: f64, weather: &str) {
+    /// shared.js's `windModel.tick` for the frame: the enhanced sky keeps a model, the classic sky drops it. `sky` the
+    /// online sky's whole classic minutes and storms' approach (`NetWorld::wind_inputs`); None (offline) ticks on the
+    /// minute of the day with no storm drawing near.
+    pub fn tick_wind(&mut self, enhanced: bool, minute: f64, weather: &str, sky: Option<(f64, f64)>) {
         if !enhanced {
             self.wind = None;
             return;
         }
-        // shortcut: the minute of the day stands for classicMinutes (no day count in WorldView) and the storms' approach
-        // (weatherSim currentWindApproach) is 0; feed both when the view carries the world clock and the weather field.
-        self.wind.get_or_insert_with(WindModel::default).tick(minute, weather, None, 0.0);
+        let (now, approach) = sky.unwrap_or((minute, 0.0));
+        self.wind.get_or_insert_with(WindModel::default).tick(now, weather, None, approach);
     }
 
     /// The frame's lists handed to the passes: the sea host's flags at `seconds` (the host's clock).
