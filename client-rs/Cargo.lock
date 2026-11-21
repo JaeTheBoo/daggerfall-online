@@ -851,6 +851,7 @@ dependencies = [
  "dfo-trades",
  "dfo-travel",
  "dfo-ui-cards",
+ "dfo-ui-desk",
  "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-wire",

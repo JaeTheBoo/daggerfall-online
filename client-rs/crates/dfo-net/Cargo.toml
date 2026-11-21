@@ -41,6 +41,7 @@ dfo-actors = { path = "../dfo-actors" }
 dfo-hosts = { path = "../dfo-hosts" }
 dfo-scene = { path = "../dfo-scene" }
 dfo-ui-panes = { path = "../dfo-ui-panes" }
+dfo-ui-desk = { path = "../dfo-ui-desk" }
 dfo-ui-cards = { path = "../dfo-ui-cards" }
 # the staff message box's book (net/staffMessages.js) and the purse with its letters (court.js totalGoldAmount)
 dfo-powers = { path = "../dfo-powers" }

@@ -147,6 +147,7 @@ pub struct Client {
     /// The window and town hosts (hosts/windows), stepped after the living world, fed what [`hosts::windows::feed`]
     /// reads (nothing yet: the online driver's seam).
     pub windows: crate::hosts::windows::WindowHosts,
+    pub open_doors: crate::panels::open_doors::Doors, // pkg-panels-open
     /// The gathering and professions hosts (hosts/gather), stepped after the window hosts, fed what
     /// [`hosts::gather::feed`] reads (online, the profession book and the streamed nodes; offline nothing: shut).
     pub gather: crate::hosts::gather::GatherHosts,
@@ -255,6 +256,7 @@ impl Client {
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
             windows: crate::hosts::windows::WindowHosts::new(),
+            open_doors: crate::panels::open_doors::Doors::new(), // pkg-panels-open
             gather: crate::hosts::gather::GatherHosts::new(),
             stream: world::stream::Hosts::new(arena2.clone()),
             // hosts3-scenes
@@ -1084,6 +1086,7 @@ impl Client {
         let _sets3 = self.scenes3.trees.step(&trees3);
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
+        self.open_doors_step(&frame_intents); // pkg-panels-open
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
@@ -1479,6 +1482,11 @@ impl Client {
         if ended {
             self.panels.drop_quiet();
         }
+        // pkg-panels-open: the pause window's Save opens the save window when a slot store fed it (offline only)
+        if std::mem::take(&mut self.screens.save_row) && self.panels.feed.save.is_some() {
+            self.screens.hand_over();
+            self.panels.open(crate::panels::PanelId::Save, skin, player);
+        }
         if std::mem::take(&mut self.screens.overhauls) {
             self.panels.open(crate::panels::PanelId::Overhauls, skin, player);
         }
@@ -1501,6 +1509,36 @@ impl Client {
     pub fn skin(&self) -> Skin {
         crate::panels::skin_of(&self.screens.store, self.skin_override.as_deref())
     }
+
+    // pkg-panels-open: begin
+    /// The open package's doors: a press that opens another window, the PvP store's answers, the online wait.
+    fn open_doors_step(&mut self, intents: &[dfo_intent::Intent]) {
+        let (open, send) = self.open_doors.step(intents, &mut self.panels.feed);
+        send.into_iter().for_each(|i| self.input.push(i));
+        let skin = self.skin();
+        for id in open {
+            if !self.panels.is_open() {
+                self.panels.open(id, skin, Ctx::of(&*self.source).player);
+            }
+        }
+        // noticeWindow.js load (and the Work tab's writs), seatTab.js load: each window reads when it opens
+        let shown = self.panels.shown();
+        if shown != self.open_doors.shown {
+            let ask = |screen: &str, verb: &str, a: &[&str]| {
+                crate::panels::ask_named(screen, verb, a.iter().map(|s| s.to_string()).collect())
+            };
+            match shown {
+                Some(crate::panels::PanelId::Notice) => {
+                    self.input.push(ask("notice", "Tab", &["Notices"]));
+                    self.input.push(ask("notice", "Tab", &["Work"]));
+                }
+                Some(crate::panels::PanelId::Seat) => self.input.push(ask("seat", "Retry", &[])),
+                _ => {}
+            }
+            self.open_doors.shown = shown;
+        }
+    }
+    // pkg-panels-open: end
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
