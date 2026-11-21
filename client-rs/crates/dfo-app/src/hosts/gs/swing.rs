@@ -134,6 +134,7 @@ impl HeldSwings {
 }
 
 /// Whom a held foe's blow strikes.
+#[allow(dead_code)] // shortcut: built by the held-foe brain once it lands (see `maul`)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Target {
     /// Another held foe, by the pool's key.
@@ -183,7 +184,7 @@ mod tests {
         use crate::world::frame::FoeTells;
         use dfo_intent::{Mobile, MobileAnim, MobileKind};
         let kind = MobileKind::Monster { mobile_type: 7, female: false };
-        let m = |id, x: f32| Mobile { id, kind: kind.clone(), anim: MobileAnim::Idle, feet: [x, 0.0, 0.0], yaw: 0.0 };
+        let m = |id, x: f32| Mobile { id, kind, anim: MobileAnim::Idle, feet: [x, 0.0, 0.0], yaw: 0.0 };
         let mut pool = FoePool::default();
         let tells: Vec<FoeTells> =
             (1..=3).map(|id| FoeTells { owner: "a".into(), id, health: Some(5.0), ..Default::default() }).collect();
