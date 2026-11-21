@@ -42,17 +42,32 @@ pub struct ListGood {
     pub provenance: Option<String>,
     pub wear: u32,
     pub masterwork: bool,
+    /// marketTab heldState: how the service says this crafted piece may list (`data.ways`: yours, other, elsewhere,
+    /// none, unasked), None while no "My listings" read said.
+    pub held: Option<String>,
+    /// Worn (`equipSlot`): goodRefusal's `worn`, left out of the pack's list.
+    pub worn: bool,
 }
 
 impl ListGood {
+    /// pieceListedAsCrafted: the service's `yours` (or unasked); from a read that named no ways, every record.
+    fn crafted(&self) -> bool {
+        self.provenance.is_some() && self.held.as_deref().is_none_or(|h| h == "yours" || h == "unasked")
+    }
+
     /// marketTab listForm: a pack piece lists for gold with no maker's record (craftedWhy); a crafted piece is the
     /// maker's (pieceListedAsCrafted); an auction takes a Masterwork alone (PROF5b).
     pub fn fits(&self, k: ListKind) -> bool {
         match k {
             ListKind::Material => false,
-            ListKind::Item => self.provenance.is_none(),
-            ListKind::Piece => self.provenance.is_some(),
-            ListKind::Auction => self.provenance.is_some() && self.masterwork,
+            // craftedWhy: a piece with a record lists from the pack when its record is another's (other, none, unasked)
+            ListKind::Item => {
+                !self.worn
+                    && (self.provenance.is_none()
+                        || matches!(self.held.as_deref(), Some("other" | "none" | "unasked")))
+            }
+            ListKind::Piece => self.crafted(),
+            ListKind::Auction => self.crafted() && self.masterwork,
         }
     }
 }
@@ -172,9 +187,16 @@ mod tests {
             provenance: pv.map(String::from),
             wear: 100,
             masterwork: mw,
+            held: None,
+            worn: false,
         };
         assert!(g(None, false).fits(ListKind::Item) && !g(None, true).fits(ListKind::Auction));
         assert!(g(Some("p"), false).fits(ListKind::Piece) && !g(Some("p"), false).fits(ListKind::Auction));
         assert!(g(Some("p"), true).fits(ListKind::Auction) && !g(Some("p"), true).fits(ListKind::Item));
+        let other = ListGood { held: Some("other".into()), ..g(Some("p"), false) };
+        assert!(other.fits(ListKind::Item) && !other.fits(ListKind::Piece));
+        let yours = ListGood { held: Some("yours".into()), ..g(Some("p"), false) };
+        assert!(!yours.fits(ListKind::Item) && yours.fits(ListKind::Piece));
+        assert!(!ListGood { worn: true, ..g(None, false) }.fits(ListKind::Item));
     }
 }
