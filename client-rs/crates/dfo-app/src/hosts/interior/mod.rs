@@ -710,8 +710,8 @@ impl InteriorHosts {
         let ask = homes::DoorAsk {
             map_id: w.map_id,
             key: home_key(w),
-            building_type: f64::from(b.building_type),
-            faction_id: f64::from(b.faction_id),
+            building_type: b.building_type,
+            faction_id: b.faction_id,
             info: self.world.info,
             steal: self.world.steal,
             is_bash,
@@ -1017,19 +1017,6 @@ fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>,
     }
 }
 
-#[cfg(test)]
-mod tests;
-
-#[cfg(test)]
-mod layout_tests {
-    #[test]
-    fn a_town_with_no_layout_mod_is_in_daggerfalls_own_layout() {
-        assert_eq!(super::layout_stamp(7), dfo_sysa::layout_pins::CLASSIC_LAYOUT);
-        let k = |l| dfo_worldrules::interior::interior_location_key(7.0, 5.0, l);
-        assert_eq!(k(Some(super::layout_stamp(7).as_str())), k(None), "the classic stamp keys the plain room");
-    }
-}
-
 /// pkg-panels-open: witchesDecor.js witchesDressing's Wyrd Sisters while the festival is open (festivalLaw.js
 /// festivalOpen, by the wall clock): one at each tavern door of the street, `sisterAlong` past the jamb on the house's
 /// side (the seeded roll) and `sisterOut` out from its face; the nearest the ray meets, and how far.
@@ -1065,4 +1052,17 @@ fn wyrd_spots(ways: &[WayDoor]) -> Vec<[f64; 3]> {
             [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out]
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests;
+
+#[cfg(test)]
+mod layout_tests {
+    #[test]
+    fn a_town_with_no_layout_mod_is_in_daggerfalls_own_layout() {
+        assert_eq!(super::layout_stamp(7), dfo_sysa::layout_pins::CLASSIC_LAYOUT);
+        let k = |l| dfo_worldrules::interior::interior_location_key(7.0, 5.0, l);
+        assert_eq!(k(Some(super::layout_stamp(7).as_str())), k(None), "the classic stamp keys the plain room");
+    }
 }

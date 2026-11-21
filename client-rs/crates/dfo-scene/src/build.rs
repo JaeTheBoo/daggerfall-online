@@ -90,6 +90,8 @@ pub struct Built {
     /// The meshes (indices into `scene.meshes`) that are a dungeon's action doors: their colliders are the JS's door
     /// buckets (dungeonContext.js isDoorBucket), which the automap's reveal looks past.
     pub door_meshes: Vec<usize>,
+    /// Each placed model's mesh and its model id (a searcher's kinds, a graveyard's headstones).
+    pub model_meshes: Vec<(usize, u32)>,
 }
 
 /// ARENA2 files by name, case-insensitively (the data ships upper case).
@@ -180,6 +182,7 @@ struct Builder<'p> {
     climate_free: HashSet<u32>,
     /// The meshes placed as action doors.
     door_meshes: Vec<usize>,
+    model_meshes: Vec<(usize, u32)>,
 }
 
 impl<'p> Builder<'p> {
@@ -196,6 +199,7 @@ impl<'p> Builder<'p> {
             own_textures: HashMap::new(),
             climate_free: HashSet::new(),
             door_meshes: Vec::new(),
+            model_meshes: Vec::new(),
         })
     }
 
@@ -261,6 +265,7 @@ impl<'p> Builder<'p> {
                 MeshDraw { first_index: d.start_index, index_count: d.index_count, texture }
             })
             .collect();
+        self.model_meshes.push((self.meshes.len(), p.model_id));
         self.meshes.push(MeshData {
             positions: m.positions,
             normals: m.normals,
@@ -349,6 +354,7 @@ impl<'p> Builder<'p> {
             lights,
             ambient,
             door_meshes: self.door_meshes,
+            model_meshes: self.model_meshes,
         }
     }
 }

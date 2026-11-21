@@ -331,6 +331,8 @@ pub struct SocialHosts {
     /// The Maul's claims: each claim, when its next ask is due, and whether an ask is out.
     mauls: Vec<(MaulClaim, f64, bool)>,
     collider: Option<Collider>,
+    /// The headstone presses taken since the last step (activateGrave).
+    pub presses: super::grave_press::GravePresses,
 }
 
 impl Default for SocialHosts {
@@ -357,6 +359,7 @@ impl Default for SocialHosts {
             baked: None,
             mauls: Vec::new(),
             collider: None,
+            presses: Default::default(),
         }
     }
 }
@@ -373,6 +376,16 @@ impl SocialHosts {
         out: &mut Out,
     ) {
         self.graves_heard(feed);
+        for p in std::mem::take(&mut self.presses.pending) {
+            match p {
+                super::grave_press::GravePress::Search { px, py, n } => {
+                    self.grave_searched(now, px, py, n, feed.minute, out)
+                }
+                super::grave_press::GravePress::TooFar => {
+                    out.mid.push(crate::hosts::interior::doors::TOO_FAR_TEXT.into())
+                }
+            }
+        }
         self.graves_frame(now, feed, out);
         if self.baked.as_ref() != Some(&view.place) {
             self.baked = Some(view.place.clone());
@@ -743,9 +756,7 @@ pub fn fill_online(
         Some(pl) => pl.pixel().map(|(x, y)| (f64::from(x), f64::from(y))),
         None => None,
     };
-    // shortcut: no room identity (worldModes.js roomIdentity: a dungeon's mapId and size, a building's key) reaches the
-    // client, so a ping stands in the open world only. Fill `room_id` once the place carries them.
-    feed.room_id = None;
+    // `room_id` (worldModes.js roomIdentity) is the caller's: it reads the place's MAPS row once a place.
 }
 
 /// One frame's ping over the world as screen quads at `w` x `h`: each mark's pin with its author above and its name
