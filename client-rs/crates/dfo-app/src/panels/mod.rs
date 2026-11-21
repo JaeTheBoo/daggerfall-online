@@ -12,23 +12,40 @@
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
+pub mod decor_catalogue; // pkg-panels-open
 pub mod desk;
 pub mod dial;
 pub mod enh;
+pub mod enh_shop;
 pub mod feed;
 pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
+pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
+pub mod netfeed_acct; // pkg-panels-acct
+pub mod netfeed_open;
+pub mod netfeed_open_decor; // pkg-panels-open
+pub mod netfeed_trade; // pkg-panels-trade
+pub mod open_doors; // pkg-panels-open
+pub mod openers;
+pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod rumour_open; // pkg-panels-open
 pub mod samples;
+pub mod seat_open; // pkg-panels-open
 pub mod social;
-// pkg-winrows-reach2
-pub mod start_choice;
+pub mod spellmaker_open; // pkg-panels-open
+pub mod start_choice; // pkg-winrows-reach2
 pub mod systems;
+pub mod townsheet_open; // pkg-panels-open
+pub mod trade_rules; // pkg-panels-trade
 pub mod uicards;
+pub mod vendor_tab; // pkg-panels-trade
+pub mod widgets_open; // pkg-panels-open
+pub mod work_tab; // pkg-panels-trade
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -172,6 +189,11 @@ panel_ids! {
     Overhauls = "overhauls",
     Enhanced = "enh",
     QuickDial = "dial",
+    Vendors = "vendors", // pkg-panels-trade
+    GuildWork = "guildwork", // pkg-panels-trade
+    MagicItem = "magicitem", // pkg-panels-open
+    SpellMaker = "spellmaker", // pkg-panels-open
+    PackPick = "packpick", // pkg-panels-open
     // pkg-winrows-reach2
     StartChoice = "startchoice",
 }
@@ -559,6 +581,13 @@ pub struct Panels {
     grim_desk: Option<Option<(TexId, f64, f64)>>,
     /// The movable HUD's layout and its editor (Alt+U).
     pub arrange: hudedit::HudArrange,
+    /// pkg-panels-open: the hotbar's PvP door's word while the PvP set is up (enhancedHotbar.js secondOn), set by the
+    /// host each frame, and the hotbar's last drawn sheet for its presses.
+    pub hotbar_pvp: Option<String>, // pkg-panels-open
+    /// pkg-panels-open: decorTool.js createDecorButton stands (the room is mine), and where it was drawn.
+    pub decor_button: bool, // pkg-panels-open
+    decor_rect: Option<(f64, f64, f64, f64)>, // pkg-panels-open
+    hotbar_sheet: Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>>, // pkg-panels-open
 }
 
 impl Default for Panels {
@@ -601,6 +630,10 @@ impl Panels {
             grimoire: false,
             grim_desk: None,
             arrange: hudedit::HudArrange::default(),
+            hotbar_pvp: None,    // pkg-panels-open
+            decor_button: false, // pkg-panels-open
+            decor_rect: None,    // pkg-panels-open
+            hotbar_sheet: None,  // pkg-panels-open
         }
     }
 
@@ -669,6 +702,10 @@ impl Panels {
     /// Open `id` over nothing else; false when the feed has no state for it. The skin hook's own window wins.
     pub fn open(&mut self, id: PanelId, skin: Skin, player: &Player) -> bool {
         let made = self.hook.as_mut().and_then(|h| h.panel(skin, id)).or_else(|| self.make(id, player));
+        // world.js socialPick: F with no player in front is the social panel
+        if made.is_none() && id == PanelId::PeerMenu {
+            return self.open(PanelId::Social, skin, player);
+        }
         let Some(p) = made else { return false };
         if id == PanelId::Chat {
             self.layers.chat.open = true;
@@ -686,6 +723,9 @@ impl Panels {
             .or_else(|| cards::make(id, &self.feed, player))
             .or_else(|| uicards::make(id, &self.feed, player))
             .or_else(|| dial::make(id, &self.feed, player))
+            .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
+            .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
+            .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
             // pkg-winrows-reach2
             .or_else(|| start_choice::make(id, &self.feed, player))
     }
@@ -741,10 +781,7 @@ impl Panels {
         if has("QuickDial") && skin.is_enhanced() {
             return Some(PanelId::QuickDial);
         }
-        [("ActivateCursor", PanelId::Chat), ("SocialInteract", PanelId::Social), ("Professions", PanelId::Professions)]
-            .into_iter()
-            .find(|(a, _)| has(a))
-            .map(|(_, p)| p)
+        openers::key_opener(actions).filter(|p| *p != PanelId::QuickDial)
     }
 
     /// The world's door opens its window when nothing is up and the player did not just close it; a door the world
@@ -943,6 +980,27 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        // pkg-panels-open: enhancedHotbar.js pvpBtn click -> openHotbarSecondSet (pvpSpellMenu.js openMenu)
+        // shortcut: the bar's slots stand empty, so a slot press does nothing; the HUD editor's moves of the bar are
+        // not applied to its hits. Upgrade when the feed carries the hotbar's slots.
+        use dfo_ui_enhanced::play::hotbar::HotbarRequest; // pkg-panels-open
+                                                          // pkg-panels-open: decorTool.js createDecorButton onPress -> beginBrowse
+        if let Some((bx, by, bw, bh)) = self.decor_rect.filter(|_| self.decor_button) {
+            if x >= bx && x < bx + bw && y >= by && y < by + bh {
+                self.intents.push(ask_named("decor", "Open", vec![])); // pkg-panels-open
+                return true; // pkg-panels-open
+            }
+        }
+        if let Some(HotbarRequest::SecondSet) = self.hotbar_sheet.as_ref().and_then(|s| s.hit_at(x, y)) {
+            self.intents.push(ask_named("hotbar", "PvpSet", vec![])); // pkg-panels-open
+            return true; // pkg-panels-open
+        }
+        if self.feed.town_panel.is_some() {
+            if let Some(p) = self.layers.town.press(x, y, false) {
+                self.layers.town_presses.push(p);
+                return true;
+            }
+        }
         // The spire's buttons are kept from its last draw, so they answer only while the world still shows it.
         if self.feed.spire.is_none() {
             return false;
@@ -1039,7 +1097,10 @@ impl Panels {
                     self.arrange.seen.clear();
                     let bar =
                         hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
-                    e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange);
+                    // pkg-panels-open: the drawn hotbar's sheet kept for its presses (hud_click)
+                    let pvp = self.hotbar_pvp.clone(); // pkg-panels-open
+                    self.hotbar_sheet = // pkg-panels-open
+                        e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange, pvp);
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();
@@ -1047,6 +1108,24 @@ impl Panels {
                         let n = q.len() - from;
                         self.arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("tracker", 0..1)]);
                     }
+                }
+                // pkg-panels-open: decorTool.js createDecorButton ("Decorate", lower right; CLIENT-DECIDES its place)
+                self.decor_rect = None; // pkg-panels-open
+                if self.decor_button {
+                    let (bw, bh) = (96.0, 26.0);
+                    let (bx, by) = (self.size.0 - bw - 16.0, self.size.1 - bh - 120.0);
+                    let tint = [0.06, 0.06, 0.08, 0.85];
+                    q.push(dfo_ui::Quad { tex: None, x: bx, y: by, w: bw, h: bh, uv: dfo_ui::FULL_UV, color: tint });
+                    dfo_ui::text::draw_text(
+                        &mut q,
+                        font,
+                        "Decorate",
+                        bx + 12.0,
+                        by + 8.0,
+                        1.0,
+                        [0.91, 0.85, 0.69, 1.0],
+                    );
+                    self.decor_rect = Some((bx, by, bw, bh)); // pkg-panels-open
                 }
                 // notrows: the event board at the left edge in every skin, its rows cut to its room.
                 // shortcut: the room is the screen's (no chat or bar boxes measured); upgrade when the layers answer
@@ -1177,7 +1256,8 @@ mod tests {
         let mut store = Store::open(None);
         let o = |a: &str, skin, store: &Store, veil, inside| Panels::opener(&[a], skin, store, veil, inside);
         assert_eq!(o("ActivateCursor", Skin::Classic, &store, false, false), Some(PanelId::Chat));
-        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::Social));
+        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::PeerMenu));
+        assert_eq!(o("Rest", Skin::Classic, &store, false, false), Some(PanelId::Rest));
         assert_eq!(o("Professions", Skin::Classic, &store, false, false), Some(PanelId::Professions));
         // The held map is worn only under the Enhanced skins, while its switch is on.
         assert_eq!(o("TravelMap", Skin::Classic, &store, false, false), None);

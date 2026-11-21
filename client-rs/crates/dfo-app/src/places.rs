@@ -51,6 +51,8 @@ pub struct Loaded {
     pub ground: Option<Ground>,
     /// A town's blocks for its town map (M outdoors).
     pub town: Option<TownMap>,
+    /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
+    pub door_meshes: Vec<usize>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -61,12 +63,17 @@ pub struct TownMap {
     pub height: usize,
     pub cells: Vec<Vec<u8>>,
     pub origin: [f32; 2],
+    /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
+    /// yardSitesOf), in the location's frame about `origin`.
+    pub yards: Vec<dfo_worldrules::yards::YardSite>,
+    /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
+    pub ic_slice: Option<i32>, // pkg-panels-open
 }
 
 impl TownMap {
     /// The town map of `grid`: each cell's block as `lay_grid_with` resolves it (the port's own first, then
     /// BLOCKS.BSA), at the world origin.
-    pub fn of(blocks: &BlocksFile, grid: &TownGrid, own: Option<&OwnBake>) -> TownMap {
+    pub fn of(blocks: &BlocksFile, grid: &TownGrid, own: Option<&OwnBake>, arch3d: Option<&[u8]>) -> TownMap {
         let cell = |raw: &String| {
             if let Some(rmb) = own.and_then(|o| o.blocks.get(raw)) {
                 return rmb.fld_header.auto_map_data.clone();
@@ -76,7 +83,125 @@ impl TownMap {
             block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
         };
         let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2] }
+        // pkg-worldhosts: the yards' law over the town's blocks (merchantYardSites.js yardSitesOf), measured as
+        // world.js townPlacesFor measures them (merchantYardSites.js yardMeasuresOf).
+        let rmb = |raw: &String| -> Option<dfo_assets::blocks::RmbBlock> {
+            if let Some(r) = own.and_then(|o| o.blocks.get(raw)) {
+                return Some(r.clone());
+            }
+            let name = blocks.check_name(raw);
+            (!name.is_empty()).then(|| blocks.block_by_name(&name).ok()).flatten().and_then(|b| b.rmb_block)
+        };
+        let laid = grid.block_names.iter().take(grid.width * grid.height).enumerate().map(|(i, raw)| {
+            let r = rmb(raw);
+            let f = r.as_ref().map(|r| &r.fld_header);
+            dfo_rulesj::town_yards_law::TownBlock {
+                x: i % grid.width.max(1),
+                y: i / grid.width.max(1),
+                name: Some(raw.clone()),
+                auto_map: f.map(|f| f.auto_map_data.clone()).filter(|a| !a.is_empty()),
+                tiles: f.map(|f| {
+                    let g = &f.ground_data.ground_tiles;
+                    g.iter().map(|col| col.iter().map(|t| u32::from(t.texture_record)).collect()).collect()
+                }),
+            }
+        });
+        let layout =
+            dfo_rulesj::town_yards_law::TownLayout { width: grid.width, height: grid.height, blocks: laid.collect() };
+        let measured: Vec<_> = grid
+            .block_names
+            .iter()
+            .take(grid.width * grid.height)
+            .enumerate()
+            .map(|(i, raw)| measured_block(i % grid.width.max(1), i / grid.width.max(1), raw, rmb(raw).as_ref()))
+            .collect();
+        let mut host = ArchMeasures::new(arch3d);
+        let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
+        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None }
+    }
+}
+
+/// DFLocation.BuildingTypes.Palace (world.js palaceIn).
+const PALACE_BUILDING: u8 = 0x18;
+/// world/arena/arenaCity.js ARENA_BLOCK.
+const ARENA_BLOCK: &str = "ARENADAG.RMB";
+
+/// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
+/// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
+/// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
+/// shortcut: no windmills (the Enhanced windmills layout is not laid in dfo-app).
+fn measured_block(
+    x: usize,
+    y: usize,
+    raw: &str,
+    rmb: Option<&dfo_assets::blocks::RmbBlock>,
+) -> dfo_rulesj::town_yards_law::MeasuredBlock {
+    use dfo_rulesj::town_yards_law::{LayoutModel, MeasuredBlock};
+    let side = dfo_scene::build::RMB_SIDE;
+    let mut b = MeasuredBlock {
+        x: x as f64,
+        y: y as f64,
+        origin_x: x as f64 * side,
+        origin_z: y as f64 * side,
+        ..Default::default()
+    };
+    let Some(rmb) = rmb else { return b };
+    let laid = dfo_scene::rmb::layout_rmb_block(rmb, 0);
+    let mut owner = Vec::new();
+    for (i, sub) in rmb.sub_records.iter().enumerate() {
+        owner.extend(std::iter::repeat_n(Some(i as u32), sub.exterior.block3d_object_records.len()));
+    }
+    b.models = laid
+        .models
+        .iter()
+        .enumerate()
+        .map(|(k, m)| LayoutModel {
+            model_id: m.model_id,
+            matrix: m.matrix.map(f64::from),
+            record_index: owner.get(k).copied().flatten(),
+        })
+        .collect();
+    b.flats = laid.flats.iter().map(|f| [f.pos[0], f.pos[2]]).collect();
+    let list = &rmb.fld_header.building_data_list;
+    let n = list.len().min(rmb.sub_records.len());
+    b.closed = raw.eq_ignore_ascii_case(ARENA_BLOCK) || list[..n].iter().any(|d| d.building_type == PALACE_BUILDING);
+    b
+}
+
+/// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
+/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model.
+/// shortcut: no custom models' own positions (the town mods' registry is not in dfo-app), no flat fields
+/// (flatFields.js), no mills (none laid).
+struct ArchMeasures<'a> {
+    arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
+    sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
+}
+
+impl<'a> ArchMeasures<'a> {
+    fn new(bytes: Option<&'a [u8]>) -> Self {
+        ArchMeasures {
+            arch: bytes.and_then(|b| dfo_assets::arch3d::Arch3dFile::new(b).ok()),
+            sizes: Default::default(),
+        }
+    }
+}
+
+impl dfo_rulesj::town_yards_law::MeasureHost for ArchMeasures<'_> {
+    fn box_of(&mut self, id: u32, at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        let arch = &mut self.arch;
+        let size = *self.sizes.entry(id).or_insert_with(|| {
+            let a = arch.as_mut()?;
+            let i = a.record_index(id)?;
+            a.mesh(i).ok().map(|m| m.size.map(f64::from))
+        });
+        dfo_rulesj::town_yards_law::placed_model_box(None, size, &at.map(f64::from))
+    }
+    fn field_of(&self, _id: u32) -> Option<dfo_rulesj::town_yards_law::FieldSpec> {
+        None
+    }
+    fn mill_box(&mut self, _at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        None
     }
 }
 
@@ -96,6 +221,7 @@ impl Loaded {
             sky_base: None,
             ground: None,
             town: None,
+            door_meshes: b.door_meshes,
         }
     }
 
@@ -268,7 +394,7 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
-    town.town = Some(TownMap::of(&blocks, &grid, Some(&own)));
+    town.town = Some(TownMap::of(&blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref()));
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
             Ok(g) => stand_on(&mut town, g),
@@ -366,6 +492,7 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         sky_base: Some(world_climate_settings(g.climate()?).sky_base),
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {
@@ -404,7 +531,8 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         }
     }
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
-    let map = TownMap::of(blocks, &grid, Some(&own));
+    let mut map = TownMap::of(blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref());
+    map.ic_slice = crate::panels::imperial_open::slice_of(&stand); // pkg-panels-open
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);

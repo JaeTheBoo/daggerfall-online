@@ -40,6 +40,10 @@ pub struct WayDoor {
     /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
     pub cell: [i32; 2],
     pub map_id: u32,
+    /// The building is a tavern (BuildingTypes.Tavern, 15): a Wyrd Sister stands at its door in the festival.
+    pub tavern: bool, // pkg-panels-open
+    /// The building's record (its BuildingData: type, faction, quality), on a town's building door.
+    pub building: Option<super::context::Building>,
 }
 
 /// A static door at `matrix` moved by `by`, as enterExit.js reads one.
@@ -90,13 +94,25 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             let Some(rmb) = &block.rmb_block else { continue };
             // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
             let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
-            let way = |door, kind, record| WayDoor {
+            let fh = &rmb.fld_header;
+            let building_of = |record: u32| {
+                let n = fh.building_data_list.len().min(fh.num_block_data_records as usize);
+                fh.building_data_list[..n].get(record as usize).map(|b| super::context::Building {
+                    building_type: f64::from(b.building_type),
+                    faction_id: f64::from(b.faction_id),
+                    quality: f64::from(b.quality),
+                })
+            };
+            let way = |door, kind, record: u32| WayDoor {
                 door,
                 kind,
                 block: name.clone(),
                 record,
                 cell: [x as i32, y as i32],
                 map_id,
+                // pkg-panels-open: witchesDecor.js witchesDressing stands a Wyrd Sister at each tavern's door
+                tavern: rmb.fld_header.building_data_list.get(record as usize).is_some_and(|b| b.building_type == 15),
+                building: (kind == DoorType::Building).then(|| building_of(record)).flatten(),
             };
             for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {
                 let room = s.door_type == DoorType::Building && dfo_scene::interior::has_interior(rmb, s.record_index);
@@ -124,7 +140,49 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
 pub struct Room {
     pub doors: Vec<Door>,
     pub markers: Vec<[f64; 3]>,
+    /// The treasure markers (interiorContext.js treasureMarkers: INTERIOR_MARKER.TREASURE, 19).
+    pub treasure: Vec<[f64; 3]>,
+    /// The room's people (collectInteriorPeople: each record's point, the y axis flipped).
+    pub people: Vec<RoomPerson>,
+    /// The room's action doors, each a box about its model's bounds (the closed matrix).
+    pub action_doors: Vec<ActionDoor>,
 }
+
+/// One of a room's people as its record lays it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RoomPerson {
+    pub pos: [f64; 3],
+    pub archive: u16,
+    pub record: u16,
+    pub faction_id: f64,
+}
+
+/// One of a room's action doors (interiorLayout.js actionDoors): its closed box and its open turn (native units).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ActionDoor {
+    pub door: Door,
+    pub open_rotation: i16,
+}
+
+/// The model's bounds as a door box in its own frame: centre and size.
+fn bounds(positions: &[f32]) -> ([f64; 3], [f64; 3]) {
+    let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+    for p in positions.chunks_exact(3) {
+        (0..3).for_each(|i| {
+            lo[i] = lo[i].min(f64::from(p[i]));
+            hi[i] = hi[i].max(f64::from(p[i]));
+        });
+    }
+    if lo[0] > hi[0] {
+        return ([0.0; 3], [0.0; 3]);
+    }
+    ([0, 1, 2].map(|i| (lo[i] + hi[i]) / 2.0), [0, 1, 2].map(|i| hi[i] - lo[i]))
+}
+
+/// interiorLayout.js INTERIOR_MARKER.TREASURE.
+const MARKER_TREASURE: u16 = 19;
+
+const GLOBAL: f64 = dfo_scene::GLOBAL_SCALE;
 
 /// The room of `block`'s subrecord `record`, laid as dfo-scene's load_interior lays it.
 pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> {
@@ -139,8 +197,37 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
     let mut kit = Arena2Kit::new(arena2)?;
     let model_of = |id| kit.model(id).map(|m| InteriorModel { lowest_y: lowest_y(&m.positions), doors: doors.of(id) });
     let laid = layout_interior(rmb, index, record as usize, model_of)?;
+    let action_doors = laid
+        .action_doors
+        .iter()
+        .map(|d| {
+            let (centre, size) =
+                kit.model(d.placed.model_id).map_or(([0.0; 3], [1.0, 2.0, 0.2]), |m| bounds(&m.positions));
+            let door = Door { matrix: d.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size };
+            ActionDoor { door, open_rotation: d.open_rotation }
+        })
+        .collect();
+    let s = GLOBAL;
+    let people = rmb.sub_records[record as usize]
+        .interior
+        .block_people_records
+        .iter()
+        .map(|o| RoomPerson {
+            pos: [f64::from(o.x_pos) * s, -f64::from(o.y_pos) * s, f64::from(o.z_pos) * s],
+            archive: o.texture_archive,
+            record: o.texture_record,
+            faction_id: f64::from(o.faction_id),
+        })
+        .collect();
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
-    Ok(Room { doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(), markers: markers.collect() })
+    let treasure = laid.markers.iter().filter(|m| m.record == MARKER_TREASURE).map(|m| m.pos).collect();
+    Ok(Room {
+        doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(),
+        markers: markers.collect(),
+        treasure,
+        people,
+        action_doors,
+    })
 }
 
 /// A Bay dungeon's exit doors in its frame, laid as places.rs lays it (the online world's size).
@@ -248,5 +335,63 @@ mod tests {
         assert!((t - (3.0 - 0.75)).abs() < 1e-9, "the box is padded square to the door's width: {t}");
         assert_eq!(pick([0.0, 1.0, -3.0], [0.0, 0.0, -1.0], &doors), None);
         assert_eq!(pick([0.0, 1.0, -100.0], [0.0, 0.0, 1.0], &doors), None, "past the ray's reach");
+    }
+}
+
+/// The place's surfaces as world triangles, for the activation ray's wall test (activate.js: a collider raycast
+/// rejects a target behind geometry).
+#[derive(Clone, Debug, Default)]
+pub struct Walls(pub Vec<[[f32; 3]; 3]>);
+
+impl Walls {
+    /// Every mesh's triangles, placed by its model matrix.
+    pub fn of(meshes: &[dfo_render::MeshData]) -> Walls {
+        let mut out = Vec::new();
+        for m in meshes {
+            let p = |i: u32| {
+                let v = &m.positions[i as usize * 3..i as usize * 3 + 3];
+                let t = &m.model;
+                [0, 1, 2].map(|r| t[r] * v[0] + t[4 + r] * v[1] + t[8 + r] * v[2] + t[12 + r])
+            };
+            for tri in m.indices.chunks_exact(3) {
+                out.push([p(tri[0]), p(tri[1]), p(tri[2])]);
+            }
+        }
+        Walls(out)
+    }
+
+    /// The nearest surface along the ray within `max`, or infinity (Moller-Trumbore, both faces).
+    pub fn raycast(&self, eye: [f64; 3], dir: [f64; 3], max: f64) -> f64 {
+        let sub = |a: [f64; 3], b: [f64; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        let cross = |a: [f64; 3], b: [f64; 3]| {
+            [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+        };
+        let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let mut best = f64::INFINITY;
+        for t in &self.0 {
+            let [a, b, c] = t.map(|v| v.map(f64::from));
+            let (e1, e2) = (sub(b, a), sub(c, a));
+            let h = cross(dir, e2);
+            let det = dot(e1, h);
+            if det.abs() < 1e-12 {
+                continue;
+            }
+            let f = 1.0 / det;
+            let s = sub(eye, a);
+            let u = f * dot(s, h);
+            if !(0.0..=1.0).contains(&u) {
+                continue;
+            }
+            let q = cross(s, e1);
+            let v = f * dot(dir, q);
+            if v < 0.0 || u + v > 1.0 {
+                continue;
+            }
+            let d = f * dot(e2, q);
+            if d > 1e-6 && d < best && d <= max {
+                best = d;
+            }
+        }
+        best
     }
 }

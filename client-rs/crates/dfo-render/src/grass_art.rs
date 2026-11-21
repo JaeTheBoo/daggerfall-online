@@ -13,7 +13,7 @@ pub struct SheetLevel {
 }
 
 /// `Math.round`: the nearest integer, a half toward +infinity.
-fn js_round(v: f64) -> f64 {
+pub(crate) fn js_round(v: f64) -> f64 {
     (v + 0.5).floor()
 }
 
@@ -502,6 +502,35 @@ pub fn build_meadow_mips(atlas: SheetLevel) -> Vec<SheetLevel> {
         levels.push(next);
     }
     levels
+}
+
+/// A set of sprites the meadow's program wears (src/render/labGrass.js GrassArt): the meadow's own, or the jungle
+/// floor's (`crate::jungle_floor_art`). At most MEADOW_SLOTS variants, in atlas order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GrassArt {
+    pub variants: Vec<MeadowVariant>,
+    pub boxes: Vec<SpriteBox>,
+    /// The pick as a ladder ([variant, poor share, lush share] off the width byte in order, the last variant the
+    /// rest: labGrass.js ladderPick); None is the meadow's own pick (meadow_pick).
+    pub ladder: Option<Vec<(usize, f64, f64)>>,
+    /// The colour the art is anchored by (meadowArtGround) and the share of the ground's hue its green texels take.
+    pub green: [f64; 3],
+    pub hue: f64,
+    pub atlas: SheetLevel,
+}
+
+impl GrassArt {
+    /// MEADOW_ART: the owner's five sprites.
+    pub fn meadow() -> GrassArt {
+        GrassArt {
+            variants: MEADOW_VARIANTS.to_vec(),
+            boxes: meadow_boxes(),
+            ladder: None,
+            green: meadow_green(),
+            hue: 1.0,
+            atlas: build_meadow_atlas(),
+        }
+    }
 }
 
 #[cfg(test)]

@@ -7,11 +7,11 @@
 use std::collections::HashSet;
 use std::path::Path;
 
+use crate::input::Mode;
 use dfo_audio::cues::Cue;
 use dfo_audio::ears::{lock_sfx_files, LockEar};
 use dfo_audio::made::Dice;
 use dfo_intent::Place;
-use dfo_motor::camera::interaction::Mode;
 use dfo_scene::dungeon::DungeonLayout;
 use dfo_sheet::character::{Character, Stat};
 use dfo_trades::lockpick::host::{interior_lockpicking_chance, look_at_lock_text, LockAsk, Tail};
@@ -235,7 +235,7 @@ mod tests {
     #[test]
     fn the_other_modes_say_the_lock_and_start_no_pick() {
         let e = picker();
-        for mode in [Mode::Grab, Mode::Info, Mode::Dialogue] {
+        for mode in [Mode::Grab, Mode::Info, Mode::Talk] {
             let mut m = meet_with(door());
             assert!(m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &e, mode, false));
             assert!(m.words.is_empty(), "{mode:?}");

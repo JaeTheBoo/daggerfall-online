@@ -104,10 +104,12 @@ struct FrameUniform {
     v: [[f32; 4]; 17],
     points: [[f32; 4]; 16],
     point_colors: [[f32; 4]; 16],
+    // pkg-worldhosts-passes: the jungle's haze law (hazeGlsl.js uJungleHaze), last so nothing before it moves
+    haze: [[f32; 4]; 2],
 }
 
-// frame.wgsl's Frame: two mat4s, 17 vec4s, then the two 16-light arrays. A count off here shifts the lights.
-const _: () = assert!(std::mem::size_of::<FrameUniform>() == 2 * 64 + 17 * 16 + 2 * 16 * 16);
+// frame.wgsl's Frame: two mat4s, 17 vec4s, the two 16-light arrays, then the haze. A count off here shifts the lights.
+const _: () = assert!(std::mem::size_of::<FrameUniform>() == 2 * 64 + 17 * 16 + 2 * 16 * 16 + 2 * 16);
 
 fn v4(a: [f32; 3], w: f32) -> [f32; 4] {
     [a[0], a[1], a[2], w]
@@ -148,6 +150,7 @@ impl FrameUniform {
             ],
             points: [[0.0; 4]; 16],
             point_colors: [[0.0; 4]; 16],
+            haze: [[0.0; 4]; 2],
         };
         for (i, p) in l.points.iter().take(n).enumerate() {
             u.points[i] = v4(p.pos, p.range);
@@ -234,6 +237,8 @@ pub struct Renderer {
     world_glass: wgpu::RenderPipeline,
     window_textures: HashSet<TexKey>,
     window_emission: [f32; 3],
+    /// pkg-worldhosts-passes: the jungle's haze law for the frames that follow ([`Renderer::set_haze`]).
+    haze: Option<[f32; 8]>,
     /// One bit a point light, in `Lighting::points` order: set for a light in the player's hand (withPlayerLights'
     /// carried mask). The shadow pick and the glare skip those; neither is ported yet, so it is only kept.
     carried: u16,
@@ -469,6 +474,7 @@ impl Renderer {
             world_glass,
             window_textures: HashSet::new(),
             window_emission: [0.0; 3],
+            haze: None,
             carried: 0,
             banners,
         }
@@ -487,6 +493,12 @@ impl Renderer {
 
     /// The window style's emission for the frames that follow (dfo-hosts' street `window_emission`); black at
     /// first, as src/render/renderer.js starts.
+    /// pkg-worldhosts-passes: the jungle's haze (hazeGlsl.js uJungleHaze, dfo-hosts `land::jungle::HazeOut::haze`) every
+    /// world program's fog takes from here on (fogGlsl.js fogFactorAt: the weather's fog times hazeAt); None is none.
+    pub fn set_haze(&mut self, law: Option<[f32; 8]>) {
+        self.haze = law;
+    }
+
     pub fn set_window_emission(&mut self, rgb: [f32; 3]) {
         self.window_emission = rgb;
     }
@@ -518,6 +530,11 @@ impl Renderer {
         emission: Option<&[u8]>,
     ) {
         self.textures.insert(gpu, key, width, height, rgba, emission);
+    }
+
+    /// A texture let go: a later draw of its key shows plain white until it is added again.
+    pub fn drop_texture(&mut self, key: TexKey) {
+        self.textures.remove(key);
     }
 
     pub fn has_texture(&self, key: TexKey) -> bool {
@@ -757,7 +774,14 @@ impl Renderer {
         gpu.queue.write_buffer(
             &self.frame_buf,
             0,
-            bytemuck::bytes_of(&FrameUniform::new(cam, light, self.window_emission)),
+            bytemuck::bytes_of(&{
+                let mut u = FrameUniform::new(cam, light, self.window_emission);
+                // pkg-worldhosts-passes
+                if let Some(h) = self.haze {
+                    u.haze = [[h[0], h[1], h[2], h[3]], [h[4], h[5], h[6], h[7]]];
+                }
+                u
+            }),
         );
         #[rustfmt::skip]
         let sky: [f32; 12] = [

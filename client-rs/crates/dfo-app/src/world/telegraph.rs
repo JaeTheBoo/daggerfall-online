@@ -69,3 +69,200 @@ pub fn set(
     // shortcut: no walkways (src/net/gate/gateBrain.js walkwayOf) reach the app yet; their strips draw once the relay rows them.
     pass.set(&gpu.device, &draws, &tf, &[], view_h)
 }
+
+/// A foe's wound-up blow in the world (ai/foeBlows.js's live map), `held` a phase the stage pins in place of the
+/// clock's (a sample's), None the clock's.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SceneBlow {
+    pub blow: dfo_actors::ai::foe_blows::Blow,
+    pub held: Option<dfo_actors::ai::foe_blows::Phase>,
+}
+
+/// drawableBlows' range about the player, metres.
+const BLOW_RANGE: f64 = 40.0;
+
+/// ai/foeBlows.js drawableBlows over `blows` at `now` s near `feet`: each live one's mark, with the fog's floor near
+/// the player. The brain's board drops the stale and keeps the shards; a scene's list is already its live ones.
+pub fn foe_marks(blows: &[SceneBlow], now: f64, feet: [f64; 3]) -> Vec<dfo_render::foe_telegraph::FoeMark> {
+    use dfo_render::foe_telegraph::{BlowKind, FoeMark, BLOW_COLOR, TELL_NEAR_FLOOR, TELL_NEAR_M};
+    let f = |v: f64| v as f32;
+    blows
+        .iter()
+        .filter_map(|sb| {
+            let b = &sb.blow;
+            let phase = sb.held.or_else(|| dfo_actors::ai::foe_blows::blow_phase(b, now))?;
+            let kind = BlowKind::of(&b.kind)?;
+            let d = (b.origin[0] - feet[0]).hypot(b.origin[2] - feet[2]);
+            if d > BLOW_RANGE {
+                return None;
+            }
+            Some(FoeMark {
+                origin: b.origin.map(f),
+                yaw: f(b.yaw),
+                kind,
+                ahead: b.ahead.map(f),
+                t: f(phase.t),
+                flash: f(phase.flash),
+                cut: phase.cut.map_or(0.0, f),
+                shatter: phase.shatter.map_or(0.0, f),
+                windup: f(b.land - b.start),
+                slope: b.slope.map_or([0.0; 2], |s| s.map(f)),
+                color: b.color.map_or(BLOW_COLOR, |c| c.map(f)),
+                iron: b.guard == "iron",
+                near_floor: if f(d) <= TELL_NEAR_M { TELL_NEAR_FLOOR } else { 0.0 },
+                own: None,
+            })
+        })
+        .collect()
+}
+
+/// combat/techniques.js TECH_COLOR / TECH_BAD_COLOR: the player's mark, and one it cannot reach.
+const TECH_COLOR: [f32; 3] = [0.35, 0.78, 1.0];
+const TECH_BAD_COLOR: [f32; 3] = [0.95, 0.32, 0.3];
+
+/// What the player's technique is doing (combat/techniques.js `_s.act`), as far as its marks read it: a Volley's
+/// shafts falling on `point` for `until` s, or a swing that strikes all round from `feet` out to `reach`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum TechAct {
+    Rain { point: [f64; 3], radius: f64, t: f64, until: f64 },
+    Swing { feet: [f64; 3], reach: f64, t: f64 },
+}
+
+/// A held aim: the technique, its target, and the feet of the foes the target may name.
+pub type HeldAim<'a> =
+    (&'a dfo_combat::technique::roster::Technique, &'a dfo_combat::technique::aim::AimTarget, &'a [Option<[f64; 3]>]);
+
+/// combat/techniques.js techniqueMarks: the player's marks at `now` s, `aim` the held aim (the technique and its
+/// target, with the foes' feet the target may name) and `act` the running one.
+pub fn technique_marks(
+    now: f64,
+    aim: Option<HeldAim>,
+    act: Option<TechAct>,
+) -> Vec<dfo_render::foe_telegraph::FoeMark> {
+    use dfo_combat::technique::roster::{Aim, Mech};
+    use dfo_render::foe_telegraph::{BlowKind, FoeMark, OwnSize};
+    let f = |v: f64| v as f32;
+    let mark = |kind: BlowKind, origin: [f64; 3], yaw: f64, own: OwnSize, t: f64, flash: f64, ok: bool| FoeMark {
+        origin: origin.map(f),
+        yaw: f(yaw),
+        kind,
+        ahead: None,
+        t: f(t),
+        flash: f(flash),
+        cut: 0.0,
+        shatter: 0.0,
+        windup: 1.0,
+        slope: [0.0; 2],
+        color: if ok { TECH_COLOR } else { TECH_BAD_COLOR },
+        iron: false,
+        near_floor: 0.6,
+        own: Some(own),
+    };
+    let mut out = Vec::new();
+    let pulse = 0.55 + 0.25 * (now * 6.0).sin();
+    if let Some((tech, g, feet)) = aim {
+        if let Some(l) = g.lane {
+            let at = [l.from[0], l.y, l.from[1]];
+            let (kind, own) = if tech.mech == Mech::Pierce {
+                (BlowKind::Aimed, OwnSize::of(BlowKind::Aimed, 0.0, f(l.half_w), f(l.len), 0.0))
+            } else {
+                (BlowKind::Lunge, OwnSize::of(BlowKind::Lunge, f(l.len), f(l.half_w), 0.0, 0.0))
+            };
+            out.push(mark(kind, at, l.yaw, own, pulse, 0.0, g.ok));
+        }
+        if let Some(p) = g.point.filter(|_| matches!(tech.mech, Mech::Rain | Mech::Leap)) {
+            let r = f(tech.radius.unwrap_or(0.0));
+            out.push(mark(BlowKind::Leap, p, 0.0, OwnSize::of(BlowKind::Leap, 0.0, 0.0, 0.0, r), pulse, 0.0, g.ok));
+        }
+        let foe_feet = g.foe.and_then(|i| feet.get(i).copied().flatten());
+        if let Some(p) = foe_feet.filter(|_| tech.aim == Some(Aim::Foe)) {
+            out.push(mark(BlowKind::Leap, p, 0.0, OwnSize::of(BlowKind::Leap, 0.0, 0.0, 0.0, 0.9), pulse, 0.0, g.ok));
+        }
+    }
+    match act {
+        Some(TechAct::Rain { point, radius, t, until }) => {
+            let own = OwnSize::of(BlowKind::Leap, 0.0, 0.0, 0.0, f(radius));
+            let flash = if t > until - 0.25 { 1.0 } else { 0.0 };
+            out.push(mark(BlowKind::Leap, point, 0.0, own, (t / until).min(1.0), flash, true));
+        }
+        Some(TechAct::Swing { feet, reach, t }) if t < 0.6 => {
+            let own = OwnSize::of(BlowKind::Leap, 0.0, 0.0, 0.0, f(reach));
+            out.push(mark(BlowKind::Leap, feet, 0.0, own, (t / 0.6).min(1.0), 0.0, true));
+        }
+        _ => {}
+    }
+    out
+}
+
+/// techniqueMarks over the runner's state: its held aim (its technique by id) and its swing (a blow all round, its
+/// clock), with `rain` a Volley falling.
+pub fn runner_marks(
+    now: f64,
+    run: &dfo_rulesn::technique_run::TechRunner<dfo_combat::technique::aim::AimTarget>,
+    foes: &[Option<[f64; 3]>],
+    rain: Option<TechAct>,
+) -> Vec<dfo_render::foe_telegraph::FoeMark> {
+    use dfo_combat::technique::blow::BlowArc;
+    let aim = run.aim.as_ref().and_then(|a| {
+        let tech = dfo_combat::technique::roster::technique_by_id(&a.hand.id)?;
+        Some((tech, &a.target, foes))
+    });
+    let swing = run.swing.as_ref().and_then(|s| {
+        let b = &s.blow;
+        let feet = b.feet.filter(|_| b.arc == BlowArc::All && b.lane.is_none())?;
+        Some(TechAct::Swing { feet, reach: b.reach, t: s.t })
+    });
+    let mut out = technique_marks(now, aim, swing);
+    out.extend(technique_marks(now, None, rain));
+    out
+}
+
+#[cfg(test)]
+mod foe_tests {
+    use super::*;
+
+    #[test]
+    fn a_wound_up_blow_near_the_player_is_a_mark() {
+        let b = dfo_actors::ai::foe_blows::make_blow("sweep", [0.0, 0.0, 3.0], 0.0, 10.0, None, "iron", None).unwrap();
+        let far = dfo_actors::ai::foe_blows::make_blow("slam", [100.0, 0.0, 0.0], 0.0, 10.0, None, "poise", None);
+        let list = vec![SceneBlow { blow: b, held: None }, SceneBlow { blow: far.unwrap(), held: None }];
+        let m = foe_marks(&list, 10.2, [0.0; 3]);
+        assert_eq!(m.len(), 1, "the far one is past the range");
+        assert!(m[0].iron && m[0].near_floor > 0.0 && m[0].t > 0.0 && m[0].flash == 0.0);
+        assert!(foe_marks(&list, 30.0, [0.0; 3]).is_empty(), "gone after its flash");
+    }
+
+    #[test]
+    fn a_falling_volley_and_a_round_swing_are_the_players_marks() {
+        let rain = TechAct::Rain { point: [1.0, 0.0, 2.0], radius: 4.0, t: 1.9, until: 2.0 };
+        let m = technique_marks(0.0, None, Some(rain));
+        assert_eq!(m.len(), 1);
+        assert_eq!((m[0].flash, m[0].own.unwrap().p), (1.0, [4.0, 0.0]), "its last quarter second flashes");
+        assert!(technique_marks(0.0, None, Some(TechAct::Swing { feet: [0.0; 3], reach: 2.5, t: 0.7 })).is_empty());
+        assert!(technique_marks(0.0, None, None).is_empty());
+    }
+
+    #[test]
+    fn the_runners_round_swing_is_a_ring_at_the_feet() {
+        use dfo_combat::technique::blow::{Blow, BlowArc};
+        let mut run = dfo_rulesn::technique_run::TechRunner::default();
+        let blow = Blow {
+            id: "whirl".into(),
+            mult: 1.0,
+            wounded: 0.0,
+            to_hit: 0.0,
+            reach: 3.0,
+            arc: BlowArc::All,
+            single: false,
+            lane: None,
+            target: None,
+            feet: Some([1.0, 0.0, 1.0]),
+            yaw: 0.0,
+        };
+        run.begin_swing(blow, true);
+        run.run_swing(0.3, false, false, Some([2.0, 0.0, 2.0]), None);
+        let m = runner_marks(0.0, &run, &[], None);
+        assert_eq!((m.len(), m[0].origin, m[0].own.unwrap().p), (1, [2.0, 0.0, 2.0], [3.0, 0.0]));
+        assert!((m[0].t - 0.5).abs() < 1e-6);
+    }
+}

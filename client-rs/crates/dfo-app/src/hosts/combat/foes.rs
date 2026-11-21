@@ -52,6 +52,8 @@ pub struct PoolFoe {
     pub yaw: f64,
     pub dead: bool,
     pub body: BodyWord,
+    /// pkg-dungeon: the runner's word on the body (`bg`), 0 while it lies.
+    pub bg: u8,
     /// An honest wind-up shows (the tell's glint); a wound blow's strike is owed; the server shows its Attack.
     winding: bool,
     owed: bool,
@@ -107,6 +109,7 @@ impl FoePool {
                 // no health lies dead. Carry FoeTell's `dead` on FoeTells when world/online.rs is next opened.
                 dead,
                 body,
+                bg: t.bg,
                 winding,
                 owed,
                 striking,

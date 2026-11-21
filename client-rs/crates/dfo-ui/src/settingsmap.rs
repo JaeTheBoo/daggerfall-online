@@ -271,6 +271,7 @@ pub const CATEGORIES: &[SettingsTab] = &[
                 title: "Enemies",
                 items: &[
                     "feat:enhanced-ai",
+                    "feat:enhanced-ai/telegraphContrast",
                     "Enhancements/EnhancedCombatAI",
                     "feat:mod-meanermonsters",
                     "feat:mod-daggerfall-enemy-expansion",

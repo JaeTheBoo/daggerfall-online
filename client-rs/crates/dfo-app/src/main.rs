@@ -41,6 +41,9 @@ mod itemart;
 mod junction;
 #[allow(dead_code)] // land_view_read waits on the world host reading the radius (outdoor.rs keeps DFU's 3)
 mod land_view;
+// pkg-worldhosts: stood for the travel view, which dfo-app does not mount yet
+#[allow(dead_code)]
+mod map_places;
 mod offline;
 mod online;
 mod outdoor;
@@ -772,6 +775,19 @@ impl ApplicationHandler for App {
                     MouseScrollDelta::PixelDelta(p) => -p.y / 40.0,
                 };
                 s.client.wheel(dy);
+            }
+            // pkg-staff input: the open POI editor frees the cursor; its left, middle and right presses are the editor's
+            WindowEvent::MouseInput { state, button, .. } if !was_open && s.client.staff_editor_open() => {
+                if s.grabbed {
+                    s.grab(false);
+                }
+                let b = match button {
+                    MouseButton::Left => 0,
+                    MouseButton::Middle => 1,
+                    MouseButton::Right => 2,
+                    _ => return,
+                };
+                s.client.staff_button(b, state == ElementState::Pressed);
             }
             WindowEvent::MouseInput { state, button, .. } if was_open => {
                 // A screen takes the presses; the game sees only the releases, so no button stays down.

@@ -213,6 +213,35 @@ pub enum HomeEvent {
     Missed { n: i64, why: String },
     /// The session ended for good, in the door's word.
     Lost(String),
+    /// A stock roll's answer (`rolled`, realmHome.js rollAnswer), by its `q`.
+    Rolled { q: i64, answer: RollAnswer },
+}
+
+/// realmHome.js rollAnswer: the lists the stock answered, or why not.
+#[derive(Debug, Clone, PartialEq)]
+pub enum RollAnswer {
+    /// `{ ok: true, seat, ls, os?, qy?, pa? }`.
+    Yes {
+        seat: Value,
+        ls: Vec<Value>,
+        os: Option<Vec<Value>>,
+        terms: Option<(i64, i64)>,
+    },
+    No {
+        why: String,
+    },
+}
+
+/// rollAnswer(f).
+pub fn roll_answer(f: &Value) -> RollAnswer {
+    let Some(ls) = f["ls"].as_array().filter(|_| f["ok"] == json!(true)) else {
+        return RollAnswer::No { why: f["why"].as_str().unwrap_or("refused").into() };
+    };
+    let terms = match (f["qy"].as_i64(), f["pa"].as_i64()) {
+        (Some(qy), Some(pa)) => Some((qy, pa)),
+        _ => None,
+    };
+    RollAnswer::Yes { seat: f["seat"].clone(), ls: ls.clone(), os: f["os"].as_array().cloned(), terms }
 }
 
 /// One act asked and not yet answered.
@@ -258,6 +287,8 @@ pub struct HomeSession {
     pub stamp: Option<(String, i64)>,
     /// A checkpoint not kept since the last one that was (`missed`).
     pub missed: bool,
+    /// The home's other asks' number (realmHome.js gainN: `gain` and `roll`).
+    gain_n: i64,
 }
 
 /// One checkpoint: its stamped text, its summary, its number and the change it was told up to.
@@ -289,7 +320,23 @@ impl HomeSession {
             landed_n: 0,
             stamp: None,
             missed: false,
+            gain_n: 0,
         }
+    }
+
+    /// realmHome.js roll's frame: the stock of the building the page stands in, its sources `s` and the character's
+    /// gender: `{ t: 'roll', q, s, g? }`. None while no home holds the character.
+    pub fn roll(&mut self, s: Vec<Value>, g: Option<&str>) -> Option<(i64, String)> {
+        if !self.ready || self.lost.is_some() {
+            return None;
+        }
+        self.gain_n += 1;
+        let q = self.gain_n;
+        let mut f = json!({ "t": "roll", "q": q, "s": s });
+        if let Some(g) = g {
+            f["g"] = json!(g);
+        }
+        Some((q, stringify(&f)))
     }
 
     /// The hello once the socket opened (helloHome `onopen`); the home has HOME_ANSWER_MS to say `ready`.
@@ -437,6 +484,11 @@ impl HomeSession {
                 }
             }
             "lost" => self.lose(home_word(f["why"].as_str()), &mut ev),
+            "rolled" => {
+                if let Some(q) = f["q"].as_i64() {
+                    ev.push(HomeEvent::Rolled { q, answer: roll_answer(&f) });
+                }
+            }
             // a `did` for this page: its mark, or none (the answer on the socket that asked)
             "did" if f["m"].is_null() || f["m"].as_str() == Some(self.mark.as_str()) => {
                 let n = f["n"].as_i64().unwrap_or(-1);
@@ -547,6 +599,25 @@ mod tests {
         let r = json!({"t":"ready","seq":1,"svc":null,"summary":null,"tn":0,"i":0,"of":1,"d":"{\"level\":1}"});
         let (ev, _) = s.heard(&r.to_string(), 0.0);
         assert!(matches!(&ev[0], HomeEvent::Ready(r) if r.text == "{\"level\":1}"));
+    }
+
+    #[test]
+    fn a_stock_roll_is_asked_and_its_answer_read() {
+        let mut s = HomeSession::new("m".into());
+        assert!(s.roll(vec![json!({"k":"treasure","i":0,"bt":15})], None).is_none(), "no home yet");
+        ready(&mut s);
+        let (q, f) = s.roll(vec![json!({"k":"treasure","i":0,"bt":15})], Some("female")).unwrap();
+        assert_eq!(f, r#"{"t":"roll","q":1,"s":[{"k":"treasure","i":0,"bt":15}],"g":"female"}"#);
+        let (ev, _) = s.heard(&json!({"t":"rolled","q":q,"ok":true,"seat":"r","ls":[[]]}).to_string(), 0.0);
+        assert_eq!(
+            ev,
+            vec![HomeEvent::Rolled {
+                q,
+                answer: RollAnswer::Yes { seat: json!("r"), ls: vec![json!([])], os: None, terms: None }
+            }]
+        );
+        let (ev, _) = s.heard(&json!({"t":"rolled","q":2,"ok":false,"why":"seat"}).to_string(), 0.0);
+        assert_eq!(ev, vec![HomeEvent::Rolled { q: 2, answer: RollAnswer::No { why: "seat".into() } }]);
     }
 
     #[test]

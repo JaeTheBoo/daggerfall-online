@@ -16,6 +16,7 @@ pub mod delve_arc;
 pub mod divers;
 pub mod eg_circle;
 pub mod gate;
+pub mod heard;
 pub mod hour;
 pub mod hour_hosts;
 // shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
@@ -97,6 +98,8 @@ pub struct DungeonHosts {
     pub pack: Option<Pack>,
     /// Peers' bodies as this reader sees them.
     pub bodies: BodyLoot,
+    /// pkg-dungeon: the owner's half of this page's foes' bodies.
+    pub own_bodies: body_loot::OwnBodies,
     /// The living world's companies met in the dungeon.
     pub divers: Divers,
     /// Whether the game server holds foes in the room the player stands in (the served doors' word); set by the client.
@@ -168,6 +171,7 @@ impl DungeonHosts {
         self.arc_out = Default::default();
         self.divers.clear();
         self.bodies.clear();
+        self.own_bodies.clear();
         let Some(place @ Place::Dungeon { .. }) = place else { return };
         let Some(d) = arena2.and_then(|a| site::dungeon_of(a, place)) else { return };
         let collider = collider_of(scene);
@@ -188,19 +192,16 @@ impl DungeonHosts {
     }
 
     /// A room's word the relay told (`on`, its args): the Delve's (`onDelve`), said on the next frame.
-    // shortcut: dfo-net's NetWorld keeps no `onDelve` word for the app (heard_relay drops it); drop the allow when the
-    // online driver hands the room's words on.
-    #[allow(dead_code)]
     pub fn heard(&mut self, on: &str, args: &[Value]) {
         if let ("onDelve", Some(w), Some(d)) = (on, args.first(), self.delve.as_mut()) {
             self.heard.extend(d.hear(w));
         }
     }
 
-    /// The Elite Breach's circle the world frame shows (None: no breach), stood and its gates moved.
-    // shortcut: no door word reaches the app (egClient.js egGateOpen), so every portcullis stands closed.
-    pub fn step_eg(&mut self, circle: Option<&crate::world::frame::EliteCircle>) {
-        self.eg.frame(circle, |_| false);
+    /// The Elite Breach's circle the world frame shows (None: no breach), stood and its gates moved: `open(h)` the
+    /// breach's word on hall `h`'s door (egClient.js gateOpen; offline every portcullis stands closed).
+    pub fn step_eg(&mut self, circle: Option<&crate::world::frame::EliteCircle>, open: impl Fn(i64) -> bool) {
+        self.eg.frame(circle, open);
     }
 
     /// One frame of the client's [`HostFrame`] (`yaw` the heading): the lines go on `out`'s says; the room's words
