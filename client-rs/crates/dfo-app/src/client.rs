@@ -158,6 +158,8 @@ pub struct Client {
     pub season_sites: crate::world::season_sites::SeasonSites,
     /// The town's merchant yards standing (world/yards_host.rs).
     pub yards: crate::world::yards_host::YardsHost,
+    /// The camera's shaker (world/view_shake.rs): the tremor's kicks.
+    pub view_shake: crate::world::view_shake::ViewShake,
 }
 
 impl Client {
@@ -249,6 +251,7 @@ impl Client {
             seat_map: None,
             season_sites: Default::default(),
             yards: Default::default(),
+            view_shake: Default::default(),
         }
     }
 
@@ -441,6 +444,8 @@ impl Client {
         self.cam.eye = std::array::from_fn(|i| prev[i] + (now[i] - prev[i]) * a);
         self.cam.yaw = self.input.yaw;
         self.cam.pitch = self.input.pitch;
+        // pkg-worldhosts: the shake folded into the view (betterAmbience.js view)
+        self.view_shake.apply(&mut self.cam);
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -694,6 +699,11 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        // pkg-worldhosts: the season's tremor kicks the camera (seasonHost.js shake(tr.kick))
+        if let Some(k) = self.combat.social.kick {
+            self.view_shake.kick(k);
+        }
+        self.view_shake.step(dt, overlay);
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();

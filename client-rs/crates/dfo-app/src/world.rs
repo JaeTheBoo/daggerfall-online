@@ -60,6 +60,7 @@ pub mod veil_party;
 // shortcut: dfo-app has no travel view frame yet to ask the list; drop the allow once the view calls it.
 #[allow(dead_code)]
 pub mod travel_dungeons;
+pub mod view_shake;
 pub mod wind;
 pub mod yard_draw;
 pub mod yards_host;
