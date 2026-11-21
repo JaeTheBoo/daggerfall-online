@@ -687,8 +687,10 @@ impl Client {
             // pkg-winrows-reach2 end
             // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
             let intents = {
-                let talk = self.source.player().and_then(|p| p.talk.as_ref());
-                crate::hosts::windows::talk_topics::route(intents, talk)
+                let player = self.source.player();
+                let talk = player.and_then(|p| p.talk.as_ref());
+                // pkg-winrows-towntalk: the talk's tone and the sheet ride the legacy press
+                crate::hosts::windows::talk_topics::route_toned(intents, talk, &self.windows.town_talk, player)
             };
             // pkg-winrows-talk end
             // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey

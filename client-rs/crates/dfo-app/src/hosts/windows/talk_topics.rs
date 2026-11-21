@@ -18,8 +18,29 @@ pub fn lay(mut m: Met, legacy: &LegacyHost) -> Met {
 }
 
 /// A `TalkPick` of one of the talk's legacy rows becomes ("legacy", "Topic", [topic, res, taste, ctx]); the rest pass.
-// shortcut: taste 0 and an empty ctx (townTalk.js's tone is not ported); pass them once the talk's tone is.
 pub fn route(intents: Vec<Intent>, talk: Option<&Talk>) -> Vec<Intent> {
+    route_toned(intents, talk, &dfo_rulestalk::TownTalk::default(), None)
+}
+
+// pkg-winrows-towntalk
+/// The Personality and Etiquette the legacy ctx carries (live values off the sheet).
+fn sheet_of(p: Option<&dfo_intent::Player>) -> (f64, f64) {
+    let per = p.map_or(50.0, |p| f64::from(p.stats[5].0));
+    let eti = p.and_then(|p| p.skills.iter().find(|s| s.name == "Etiquette")).map_or(0.0, |s| f64::from(s.value));
+    (per, eti)
+}
+
+/// `route` with the talk's tone (townTalk.js openTalkWindow `answer(row)`): a legacy row's press carries the tone's
+/// taste and topicRows' ctx (dfo_rulestalk::answer_pick).
+// shortcut: regard 0 and no town name (the Living World's regards and the town's book are not on the client); feed
+// them when they reach the frame.
+pub fn route_toned(
+    intents: Vec<Intent>,
+    talk: Option<&Talk>,
+    tt: &dfo_rulestalk::TownTalk,
+    player: Option<&dfo_intent::Player>,
+) -> Vec<Intent> {
+    let (per, eti) = sheet_of(player);
     let Some(t) = talk.filter(|t| t.resident.is_some() && !t.topics.is_empty()) else { return intents };
     let first = t.options.len().saturating_sub(t.topics.len());
     intents
@@ -27,10 +48,13 @@ pub fn route(intents: Vec<Intent>, talk: Option<&Talk>) -> Vec<Intent> {
         .map(|i| match i {
             Intent::TalkPick(n) if (n as usize) >= first && (n as usize) < t.options.len() => {
                 let res = t.resident.clone().unwrap_or_default();
+                let topic = t.topics[n as usize - first].clone();
+                let taste = tt.taste(0);
+                let ctx = dfo_rulestalk::legacy_ctx(0.0, per, eti, "");
                 Intent::Ui(UiAsk {
                     screen: SCREEN.into(),
                     verb: "Topic".into(),
-                    args: vec![t.topics[n as usize - first].clone(), res, "0".into(), "{}".into()],
+                    args: vec![topic, res, taste.to_string(), ctx.to_string()],
                 })
             }
             i => i,
@@ -54,6 +78,23 @@ mod tests {
         let Intent::Ui(a) = &out[0] else { panic!("{out:?}") };
         assert_eq!((a.screen.as_str(), a.verb.as_str(), a.args[0].as_str()), ("legacy", "Topic", "courtship"));
         assert_eq!(out[1], Intent::Goodbye);
+        assert_eq!(a.args[2], "0");
+        assert!(a.args[3].contains("\"personality\":50"), "{}", a.args[3]);
+    }
+
+    #[test]
+    fn a_blunt_tone_is_tasted() {
+        let t = Talk {
+            options: vec!["Courtship".into()],
+            resident: Some("{}".into()),
+            topics: vec!["courtship".into()],
+            ..Talk::default()
+        };
+        let mut tt = dfo_rulestalk::TownTalk::default();
+        tt.cycle_tone();
+        let out = route_toned(vec![Intent::TalkPick(0)], Some(&t), &tt, None);
+        let Intent::Ui(a) = &out[0] else { panic!() };
+        assert_eq!(a.args[2], "1");
     }
 
     #[test]
