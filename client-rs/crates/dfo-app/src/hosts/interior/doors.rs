@@ -196,11 +196,11 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
     let action_doors = laid
         .action_doors
         .iter()
-        .map(|d| {
-            let (centre, size) =
-                kit.model(d.placed.model_id).map_or(([0.0; 3], [1.0, 2.0, 0.2]), |m| bounds(&m.positions));
+        // a door whose model this data set lacks is skipped, as load_interior lays no mesh for it
+        .filter_map(|d| {
+            let (centre, size) = bounds(&kit.model(d.placed.model_id)?.positions);
             let door = Door { matrix: d.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size };
-            ActionDoor { door, open_rotation: d.open_rotation }
+            Some(ActionDoor { door, open_rotation: d.open_rotation })
         })
         .collect();
     let s = GLOBAL;

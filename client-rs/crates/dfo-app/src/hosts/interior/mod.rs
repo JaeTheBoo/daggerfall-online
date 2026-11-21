@@ -27,6 +27,7 @@ pub mod ground_frame;
 pub mod homes;
 pub mod npc_marks;
 pub mod people;
+pub mod swing;
 
 use std::path::{Path, PathBuf};
 
@@ -193,6 +194,8 @@ pub struct InteriorHosts {
     pub home_box: Option<crate::hosts::windows::HostBox>,
     /// The door whose owner's menu stands: its index, town, key and entry word.
     home_menu: Option<(usize, u32, u64, String)>,
+    /// The room's action doors' meshes and hinges, and the bucket changes for the place's collider.
+    pub swings: swing::Swings,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -252,12 +255,21 @@ impl InteriorHosts {
         }
     }
 
+    /// The place's scene as the client keeps it: the walls the activation ray stops at, and the room's action doors'
+    /// meshes (`Loaded::door_meshes`) to swing.
+    pub fn lay_scene(&mut self, meshes: &[dfo_render::MeshData], door_meshes: &[usize]) {
+        self.walls = doors::Walls::of(meshes);
+        if matches!(self.shown, Some(Place::Interior { .. })) {
+            self.swings = swing::Swings::of(meshes, door_meshes);
+        }
+    }
+
     /// The client has loaded `shown` (None: the demo stands in for a place that would not load): a step into it puts
     /// its landing on `loaded`'s entry, which the client then hands the source.
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
         (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
-        self.walls = doors::Walls::of(&loaded.scene.meshes);
+        self.swings = swing::Swings::default();
         self.piles.0.clear();
         (self.pick, self.picking) = (None, None);
         // the room left: each person's host is destroyed, unstood with the room
@@ -517,13 +529,15 @@ impl InteriorHosts {
             return Some(false);
         }
         let (door, open) = &mut self.action_doors[i];
-        // shortcut: the door's swing is not drawn and its body does not move (no action system in the client); the
-        // state and its sound are, until dfo-scene's room animates the door's model.
         if is_bash {
             self.cues.push(context::door_bash_cue(&door.door.matrix));
         } else {
             *open = !*open;
-            self.cues.push(context::door_state_cue(&door.door.matrix, *open));
+            self.swings.play(i, *open);
+            // the open's sound at the press; the close's once the swing has shut it (step)
+            if *open {
+                self.cues.push(context::door_state_cue(&door.door.matrix, true));
+            }
         }
         Some(true)
     }
@@ -861,6 +875,12 @@ impl InteriorHosts {
     /// One frame: the doors' words, the ground's frame and the people's marks.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         out.says.append(&mut self.says);
+        for i in self.swings.step(f.dt as f32) {
+            // OnCompleteClose: the close's sound once the door is shut
+            if let Some((d, _)) = self.action_doors.get(i) {
+                self.cues.push(context::door_state_cue(&d.door.matrix, false));
+            }
+        }
         out.cues.append(&mut self.cues);
         out.room_people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| p.clone()).collect();
         self.ground.step(f);
