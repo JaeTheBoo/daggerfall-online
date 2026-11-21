@@ -51,6 +51,8 @@ pub mod sections;
 pub mod sites;
 pub mod stream;
 pub mod telegraph;
+// shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not
+// stood in dfo-app. Drop the allow once a sinking or a boarding calls it.
 #[allow(dead_code)]
 pub mod treasure_fleet;
 #[allow(dead_code)]

@@ -54,6 +54,9 @@ pub struct Boats {
     ids: Vec<BoatId>,
     /// Each boat's FlagObject (the flags' reader), as `ids`.
     flag_nodes: Vec<Option<dfo_scene::prefab::node::NodeId>>,
+    // naval
+    /// Each boat's root, as `ids`: a boat that only moved is posed again, not spawned anew.
+    roots: Vec<dfo_scene::prefab::node::NodeId>,
     keys: HashMap<MeshRef, u64>,
     next_key: u64,
     /// A classic model's sphere once it is up (None: ARCH3D has none).
@@ -74,6 +77,7 @@ impl Boats {
             staged: Vec::new(),
             ids: Vec::new(),
             flag_nodes: Vec::new(),
+            roots: Vec::new(),
             keys: HashMap::new(),
             next_key: KEY_BASE,
             classic: HashMap::new(),
@@ -118,9 +122,23 @@ impl Boats {
         if boats == self.staged.as_slice() {
             return Ok(wanted);
         }
+        // naval: the same hulls in the same order (the naval host's ships under way) are only posed where they sail
+        let same = |a: &SeaBoat, b: &SeaBoat| (a.hull, a.variant) == (b.hull, b.variant);
+        if !boats.is_empty()
+            && boats.len() == self.roots.len()
+            && boats.iter().zip(&self.staged).all(|(a, b)| same(a, b))
+        {
+            for (b, &root) in boats.iter().zip(&self.roots) {
+                self.pool.tree.set_position(root, b.at);
+                self.pool.tree.set_rotation(root, [0.0, (b.yaw / 2.0).sin(), 0.0, (b.yaw / 2.0).cos()]);
+            }
+            self.staged = boats.to_vec();
+            return Ok(wanted);
+        }
         self.pool.destroy_all();
         self.ids.clear();
         self.flag_nodes.clear();
+        self.roots.clear();
         self.staged = boats.to_vec();
         for job in self.pool.take_jobs() {
             if let MeshJob::Destroy(r) = job {
@@ -170,6 +188,7 @@ impl Boats {
             self.pool.tree.set_rotation(root, ctx.player.1);
             self.ids.push(id);
             self.flag_nodes.push(boat.flag_object);
+            self.roots.push(root);
         }
         // the classic models her helpers stand go up as keyed meshes now, their spheres kept for the cull
         for (id, m) in models {
