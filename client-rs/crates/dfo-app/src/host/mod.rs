@@ -4,10 +4,9 @@
 //! step of the client's frame. Nothing here decides an outcome: each rule it wraps is its crate's, named beside it.
 
 pub mod clock;
-// shortcut: the served rows reach `Doors::serve` and the rules' hosts only from the online game layer, and this
-// client runs the offline viewer; drop the allows when the app drives a NetWorld.
-#[allow(dead_code)]
 pub mod doors;
+// shortcut: the rules' hosts read the served entity (the player's sheet), which no session hands the online build
+// yet; drop the allow when the game server's sheet rows reach it.
 #[allow(dead_code)]
 pub mod rules;
 pub mod shots;

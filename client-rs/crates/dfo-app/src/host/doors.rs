@@ -3,6 +3,8 @@
 //! src/systems/decor/homeDecorCap.js, src/systems/eliteGates/spireKit.js, src/net/wild/wildInsureSlot.js), as one struct the client owns.
 //! A served row comes in through [`Doors::serve`], keyed by the JS setter's name; a retry goes out from
 //! [`Doors::frame`]. The checks are the JS's own, so a bad row reads as the JS reads it.
+//! The online driver serves the room stood in and the seat's word on the open world, and runs the frame; a reader
+//! marked `allow(dead_code)` waits on the host that reads it.
 
 use std::collections::{HashMap, VecDeque};
 
@@ -17,6 +19,7 @@ pub const LED_NUMBERS: i64 = 32767;
 /// src/systems/proofTold.js `PROOFS_HELD_MAX`.
 pub const PROOFS_HELD_MAX: usize = 256;
 /// src/systems/spell/curseBookAsk.js `CURSE_ASK_AGAIN_MS`: the waits between asks for the curse book, the last held.
+#[allow(dead_code)] // the hosts that read it are not online yet
 pub const CURSE_ASK_AGAIN_MS: [f64; 4] = [5_000.0, 15_000.0, 30_000.0, 60_000.0];
 
 /// `ledNumberOf(f)`: a led foe's number from its sequence.
@@ -24,6 +27,7 @@ pub fn led_number_of(seq: i64) -> i64 {
     seq.rem_euclid(LED_NUMBERS) + 1
 }
 /// `ledWatchNumberOf(g)`: a watchman's number, past the foes'.
+#[allow(dead_code)] // the hosts that read it are not online yet
 pub fn led_watch_number_of(id: i64) -> i64 {
     LED_NUMBERS + 1 + id.rem_euclid(LED_NUMBERS)
 }
@@ -141,6 +145,7 @@ impl Doors {
             .unwrap_or_default();
     }
     /// `standingOwedOf(faction)`.
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn standing_owed_of(&self, faction: i64) -> i64 {
         self.standing_owed.get(&faction).copied().unwrap_or(0)
     }
@@ -158,11 +163,13 @@ impl Doors {
         self.server_holds_foes_in(self.stood_room.as_deref())
     }
 
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn wild_insure_book(&self) -> Option<&Value> {
         self.wild_insure.as_ref()
     }
 
     /// `classicLootFrame(mark)`: the frame and its lit row, only for the mark it was set under.
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn classic_loot_frame(&self, mark: Option<&str>) -> Option<(&Value, i64)> {
         self.loot_frame.as_ref().filter(|(_, m, _)| m.as_deref() == mark).map(|(f, _, lit)| (f, *lit))
     }
@@ -174,6 +181,7 @@ impl Doors {
         self.curse_again_at = None;
     }
     /// What came of an ask for the curse book at `now_ms`: a refusal asks again after the next wait.
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn curse_book_answered(&mut self, ok: bool, now_ms: f64) {
         if ok || !self.curse_open {
             self.curse_tries = 0;
@@ -197,18 +205,22 @@ impl Doors {
         }
     }
     /// `proofOf(it)` by its uid.
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn proof_of(&self, uid: &str) -> Option<&Value> {
         self.proofs.iter().find(|(k, _)| k == uid).map(|(_, p)| p)
     }
 
     /// `homeDecorCap(mapId, buildingKey)`.
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn home_decor_cap(&self, map_id: i64, building_key: &str) -> Option<i64> {
         self.decor_room.as_ref().filter(|(k, _)| *k == format!("{map_id}:{building_key}")).map(|(_, c)| *c)
     }
 
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn spire_footing(&self) -> f64 {
         self.spire_footing
     }
+    #[allow(dead_code)] // the hosts that read it are not online yet
     pub fn spire_wake(&self) -> SpireWake {
         self.spire_wake
     }

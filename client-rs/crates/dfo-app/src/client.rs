@@ -10,7 +10,7 @@
 
 use std::path::PathBuf;
 
-use dfo_intent::{Event, Place, Pose, WorldSource};
+use dfo_intent::{Event, Place, Pose};
 use dfo_render::{
     wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, SkyPanorama, WaterSheet,
 };
@@ -41,7 +41,7 @@ const SOUND_ARENA_FANFARE_LEVEL_UP: u32 = 32;
 const SOUND_LEVEL_UP: u32 = 96;
 
 pub struct Client {
-    pub source: Box<dyn WorldSource>,
+    pub source: Box<dyn crate::online::AppSource>,
     arena2: Option<PathBuf>,
     /// An exterior stands on its map pixel's ground (`--place`), or alone (`--town`).
     ground: bool,
@@ -122,13 +122,15 @@ pub struct Client {
     pub living_people: Vec<dfo_intent::Mobile>,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
+    /// The online build's sign-in form and character pick (src/online), over everything while it is up.
+    pub front: Option<crate::online::front::Front>,
 }
 
 impl Client {
     pub fn new(
         gpu: &Gpu,
         format: wgpu::TextureFormat,
-        source: Box<dyn WorldSource>,
+        source: Box<dyn crate::online::AppSource>,
         arena2: Option<PathBuf>,
         ground: bool,
         aspect: f32,
@@ -141,6 +143,7 @@ impl Client {
             .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
         let roads = crate::junction::load_roads(&crate::junction::default_bag(), arena2.as_deref());
         Client {
+            front: None,
             source,
             ground,
             renderer: Renderer::new(gpu, format),
@@ -397,6 +400,9 @@ impl Client {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
         self.stream.frame(dt);
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream);
+        }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
@@ -673,6 +679,14 @@ impl Client {
             let skin = self.skin();
             if let Some(art) = self.screens.art.as_mut() {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
+            }
+        }
+        if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
+            let f = f.lock();
+            if f.up() {
+                let mut q = dfo_ui::Quads::new();
+                f.draw(&mut q, &art.fonts[3], (f64::from(width), f64::from(height)));
+                art.ui.draw(gpu, target, width, height, &q, None);
             }
         }
     }
@@ -1112,7 +1126,7 @@ fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
 mod tests {
     use super::*;
     use crate::input::Button;
-    use dfo_intent::{Intent, WorldView};
+    use dfo_intent::{Intent, WorldSource, WorldView};
     use std::sync::{Arc, Mutex};
 
     /// A source that keeps every tick's intents and walks its eye a metre a tick.

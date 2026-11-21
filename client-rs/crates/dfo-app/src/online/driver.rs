@@ -1,0 +1,608 @@
+//! The online driver: the account service, the relay session and the game server seat, run beside the window the way
+//! the JS boot runs them (src/main.js, src/ui/accountFlow.js, src/systems/realmSaves.js openRealmBoot, src/net/online.js
+//! OnlineSession, src/scenes/gsShadowHost.js). The sessions are dfo-net's state machines and stay on the window's
+//! thread; a tokio runtime beside it runs the sockets and the service's calls, and what they said is pumped in once a
+//! frame. The order is the JS's: sign in (or the kept session), list the realm's characters, join the one picked and
+//! read its save, then join its place's relay room, and seat the game server once the relay's welcome names it.
+
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use dfo_intent::Intent;
+use dfo_net::account::account_refusal_text;
+use dfo_net::account_io::{Account, Minter, Transport};
+use dfo_net::gs::{GsEffect, GsEvent, GsSession, HelloParts, GS_TOKEN_ROOM};
+use dfo_net::gs_hosts::vitals::VitalsHost;
+use dfo_net::identity::{forget_session, keep_session, stored_session, Storage, StoredSignIn};
+use dfo_net::intent::NetWorld;
+use dfo_net::relay::{Effect, Event, RelayConfig, RelaySession, SockId, TOKEN_WAIT_MS};
+use dfo_net::ui::UiRoute;
+use dfo_net::wave::ReconnectWave;
+use dfo_net::wire_io::{SockEvent, Wire};
+use dfo_wire::account::{RealmCharacter, RealmList};
+use futures_util::FutureExt;
+use serde_json::{json, Value};
+
+use super::front::{Front, FrontAsk, Stage};
+use super::save::SavePlace;
+
+/// A session's sockets: the effects go out, what they heard comes back by the session's own ids.
+pub trait Sockets {
+    fn open(&mut self, sock: SockId, url: String);
+    fn send(&mut self, sock: SockId, text: String);
+    fn close(&mut self, sock: SockId, code: u16, reason: String);
+    /// The next thing a socket said, without waiting.
+    fn poll(&mut self) -> Option<SockEvent>;
+}
+
+/// dfo-net's tokio-tungstenite wire (its tasks run on the driver's runtime).
+pub struct WireSockets(pub Wire);
+
+impl Sockets for WireSockets {
+    fn open(&mut self, sock: SockId, url: String) {
+        self.0.open(sock, url);
+    }
+    fn send(&mut self, sock: SockId, text: String) {
+        self.0.send(sock, text);
+    }
+    fn close(&mut self, sock: SockId, code: u16, reason: String) {
+        self.0.close(sock, code, reason);
+    }
+    fn poll(&mut self) -> Option<SockEvent> {
+        self.0.next().now_or_never().flatten()
+    }
+}
+
+/// Where the driver reaches and what it keeps.
+pub struct Config {
+    /// The account service (`serviceBase`).
+    pub base: String,
+    /// The relay (`DEFAULT_SERVER` unless told).
+    pub relay: String,
+    /// The app's store: the kept session only (`SESSION_KEY`), never a password.
+    pub store: Arc<dyn Storage>,
+    pub transport: Arc<dyn Transport>,
+    pub relay_socks: Box<dyn Sockets>,
+    pub gs_socks: Box<dyn Sockets>,
+}
+
+/// What came back from the runtime.
+enum Done {
+    SignedIn(Value),
+    Listed(Value),
+    Joined(Value),
+    Fetched(Value),
+    /// A mint answered: for the relay's `sock`, or (`gs`) the seat's.
+    Minted {
+        gs: bool,
+        sock: SockId,
+        room: String,
+        tok: Option<String>,
+        why: Option<String>,
+    },
+    /// A token's issued identity (`onIssued`).
+    Issued(Value),
+    /// An answer to one of the net world's own account asks.
+    Asked(Box<(dfo_net::ui::Ask, Value)>),
+}
+
+/// The online driver.
+pub struct Driver {
+    rt: tokio::runtime::Runtime,
+    account: Account,
+    minter: Minter,
+    store: Arc<dyn Storage>,
+    relay_url: String,
+    character: Arc<Mutex<Option<String>>>,
+    tx: Sender<Done>,
+    rx: Receiver<Done>,
+    pub relay: Option<RelaySession>,
+    pub gs: Option<GsSession>,
+    relay_socks: Box<dyn Sockets>,
+    gs_socks: Box<dyn Sockets>,
+    hello: HelloParts,
+    /// The picked character's row and its save's place, once read.
+    pub picked: Option<RealmCharacter>,
+    pub place: Option<SavePlace>,
+    /// The relay room joined.
+    pub room: Option<String>,
+    front: Front,
+    /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
+    /// room stood in, whether the seat serves the open world.
+    pub served: Vec<(&'static str, Value)>,
+}
+
+/// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
+fn fresh(n: usize) -> String {
+    use std::hash::{BuildHasher, Hasher};
+    const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    let mut out = String::new();
+    while out.len() < n {
+        let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+        h.write_usize(out.len());
+        let mut v = h.finish();
+        for _ in 0..8 {
+            out.push(ABC[(v % ABC.len() as u64) as usize] as char);
+            v /= ABC.len() as u64;
+        }
+    }
+    out.truncate(n);
+    out
+}
+
+fn wall_ms() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
+}
+
+fn rand01() -> f64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u64(wall_ms().to_bits());
+    (h.finish() >> 11) as f64 / (1u64 << 53) as f64
+}
+
+impl Driver {
+    pub fn new(cfg: Config, front: Front) -> std::io::Result<Self> {
+        let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()?;
+        let account = Account::new(cfg.transport, cfg.base, Arc::new(wall_ms), Box::new(rand01));
+        let character = Arc::new(Mutex::new(None::<String>));
+        let (tx, rx) = channel();
+        let named = character.clone();
+        let heard = Mutex::new(tx.clone());
+        let sign_in = StoredSignIn::new(
+            cfg.store.clone(),
+            Some(account.clone()),
+            Box::new(move || named.lock().ok().and_then(|c| c.clone())),
+        )
+        .on_issued(Box::new(move |who| {
+            let _ = heard.lock().map(|t| t.send(Done::Issued(who.clone())));
+        }));
+        let minter = Minter::new(account.clone(), Arc::new(sign_in));
+        let d = Driver {
+            rt,
+            account,
+            minter,
+            store: cfg.store,
+            relay_url: cfg.relay,
+            character,
+            tx,
+            rx,
+            relay: None,
+            gs: None,
+            relay_socks: cfg.relay_socks,
+            gs_socks: cfg.gs_socks,
+            hello: HelloParts::default(),
+            picked: None,
+            place: None,
+            room: None,
+            front,
+            served: Vec::new(),
+        };
+        // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
+        if d.secret().is_some() {
+            d.front.lock().stage = Stage::Busy("Reading your characters...".into());
+            d.list();
+        }
+        Ok(d)
+    }
+
+    fn secret(&self) -> Option<String> {
+        stored_session(&*self.store).and_then(|s| s["secret"].as_str().map(str::to_string))
+    }
+
+    /// One account call on the runtime, its answer back as `wrap(answer)`.
+    fn call(&self, path: String, body: Option<Value>, wrap: fn(Value) -> Done) {
+        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+        self.rt.spawn(async move {
+            let v = account.call(secret.as_deref(), &path, body.as_ref(), false).await;
+            let _ = tx.send(wrap(v));
+        });
+    }
+
+    fn list(&self) {
+        self.call("/v1/realm".into(), None, Done::Listed);
+    }
+
+    /// A refusal word read off an answer, in the player's words.
+    fn refusal(v: &Value) -> Option<String> {
+        (v["ok"] != json!(true)).then(|| account_refusal_text(v["error"].as_str().unwrap_or("server")).to_string())
+    }
+
+    /// The service no longer honours the kept session: forget it, back to the form.
+    fn refused(&self, v: &Value, why: String) {
+        if v["error"] == json!("auth") {
+            forget_session(&*self.store, Some(&self.account));
+        }
+        self.front.lock().refused(&why);
+    }
+
+    /// Once a frame, before the motor: the front's asks sent, the runtime's answers and the sockets' words handed to
+    /// the sessions and the net world, and the sessions' effects carried out. `now` is the page clock, ms.
+    pub fn pump(&mut self, world: &mut NetWorld, now: f64) {
+        let _g = self.rt.enter();
+        let asks = self.front.lock().take_asks();
+        for a in asks {
+            match a {
+                FrontAsk::SignIn { handle, password } => {
+                    // src/net/accountClient.js login: the password goes in the body and nowhere else
+                    let body = json!({ "handle": handle, "password": password.as_str(), "label": null });
+                    drop(password);
+                    self.call("/v1/auth/login".into(), Some(body), Done::SignedIn);
+                }
+                FrontAsk::Pick(id) => {
+                    self.picked = self.front.lock().rows.iter().find(|r| r.id == id).cloned();
+                    *self.character.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.clone());
+                    world.books.social.character = Some(id.clone());
+                    self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
+                }
+            }
+        }
+        while let Ok(done) = self.rx.try_recv() {
+            self.heard(done, world, now);
+        }
+        for ask in world.take_account_asks() {
+            let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+            self.rt.spawn(async move {
+                let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
+                let _ = tx.send(Done::Asked(Box::new((ask, v))));
+            });
+        }
+        self.pump_relay(world, now);
+        self.pump_gs(world, now);
+    }
+
+    pub fn account(&self) -> &Account {
+        &self.account
+    }
+
+    pub fn store(&self) -> &dyn Storage {
+        &*self.store
+    }
+
+    /// Run `f` to its end on the runtime, the window's thread waiting.
+    pub fn block_on<F: std::future::Future>(&self, f: F) -> F::Output {
+        self.rt.block_on(f)
+    }
+
+    fn heard(&mut self, done: Done, world: &mut NetWorld, now: f64) {
+        match done {
+            Done::SignedIn(v) => match Self::refusal(&v) {
+                Some(why) => self.refused(&v, why),
+                None => {
+                    // keepSession: the session's own fields; a password was never among them
+                    keep_session(&*self.store, &v["data"]);
+                    self.front.lock().stage = Stage::Busy("Reading your characters...".into());
+                    self.list();
+                }
+            },
+            Done::Listed(v) => match Self::refusal(&v) {
+                Some(why) => self.refused(&v, why),
+                None => match serde_json::from_value::<RealmList>(v["data"].clone()) {
+                    Ok(l) => {
+                        world.signed_in = true;
+                        self.front.lock().list(l.characters);
+                    }
+                    Err(_) => self.front.lock().refused(account_refusal_text("server")),
+                },
+            },
+            Done::Joined(v) => match Self::refusal(&v) {
+                Some(why) => self.back_to_pick(&why),
+                None => {
+                    let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
+                    self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
+                }
+            },
+            Done::Fetched(v) => match Self::refusal(&v).or_else(|| {
+                // shortcut: a gzip-packed save (the join's `gzip`) does not read as JSON here; upgrade with a gunzip
+                // when the service packs saves for this client.
+                SavePlace::of(&v["data"]).is_none().then(|| account_refusal_text("no-data").to_string())
+            }) {
+                Some(why) => self.back_to_pick(&why),
+                None => self.enter(&v["data"], world, now),
+            },
+            Done::Minted { gs: false, sock, tok, why, .. } => {
+                if let Some(r) = self.relay.as_mut() {
+                    r.on_minted(sock, tok, why, now);
+                }
+            }
+            Done::Minted { gs: true, room, tok, .. } => {
+                if let (Some(g), Some(r)) = (self.gs.as_mut(), self.relay.as_ref()) {
+                    let ctx = dfo_net::gs::PumpContext::from_relay(r, None, false, wall_ms() / 1000.0);
+                    g.on_minted_by(&room, tok, &ctx, now);
+                }
+            }
+            Done::Issued(who) => world.adopt_issued(&who),
+            Done::Asked(asked) => {
+                let (ask, v) = *asked;
+                world.heard_account(&ask, &v);
+                let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
+                let minter = self.minter.clone();
+                world.carry_orders(&mut links, &move || minter.forget(), now);
+            }
+        }
+    }
+
+    fn back_to_pick(&self, why: &str) {
+        let mut f = self.front.lock();
+        f.stage = Stage::Pick;
+        f.note = Some(why.to_string());
+    }
+
+    /// The save read: the place it names, then the relay room of that place joined (`online.join`).
+    fn enter(&mut self, save: &Value, world: &mut NetWorld, now: f64) {
+        let Some(place) = SavePlace::of(save) else { return };
+        let row = self.picked.clone();
+        let summary = row.as_ref().map_or(Value::Null, |r| r.summary.clone());
+        world.set_world_place(place.px, place.py, None, None);
+        let room = place.room();
+        world.set_room(Some(room.clone()), Vec::new());
+        // the hello's look (`validLook`) from the realm row's tile
+        let look = json!({
+            "race": summary["race"].as_str().unwrap_or("Breton"),
+            "gender": if summary["gender"] == json!("female") { "female" } else { "male" },
+            "faceIndex": summary["face"].as_i64().unwrap_or(0),
+            "items": [],
+        });
+        let config = RelayConfig {
+            url: self.relay_url.clone(),
+            id: format!("p{}", fresh(12)),
+            secret: fresh(32),
+            name: row.as_ref().map_or("Traveller".into(), |r| r.name.clone()),
+            look,
+            presence: true,
+            acct: None,
+            wire2: false,
+            mints: true,
+        };
+        let mut relay = RelaySession::new(
+            config,
+            Box::new(rand01),
+            Arc::new(Mutex::new(ReconnectWave::new())),
+            Box::new(wall_ms),
+            Some(Box::new(self.minter.clone())),
+        );
+        relay.join(&room, None, now);
+        self.served.push(("setStoodRoom", json!(room)));
+        self.relay = Some(relay);
+        self.room = Some(room);
+        // shortcut: the hello's stats are the motor's defaults, not the save's live Speed, Running and Swimming
+        // (the server holds the body to its own); read them off the save's entity when the sheet is ported here.
+        self.hello = HelloParts {
+            stats: json!({ "speed": 50, "running": 30, "swimming": 30 }),
+            sheet: None,
+            vitals: VitalsHost::hello(),
+            bt: concat!("rs-", env!("CARGO_PKG_VERSION")).into(),
+        };
+        self.place = Some(place);
+        self.front.lock().stage = Stage::Playing;
+    }
+
+    fn mint(&self, gs: bool, sock: SockId, room: String) {
+        let (minter, tx) = (self.minter.clone(), self.tx.clone());
+        self.rt.spawn(async move {
+            // the relay waits TOKEN_WAIT_MS for a token; the seat waits as long as the mint takes
+            let asked = if gs { GS_TOKEN_ROOM.to_string() } else { room.clone() };
+            let wait = if gs { Duration::from_secs(3600) } else { Duration::from_millis(TOKEN_WAIT_MS as u64) };
+            let (tok, why) = match tokio::time::timeout(wait, minter.mint(Some(&asked))).await {
+                Ok(Some(t)) => (Some(t), None),
+                Ok(None) => (None, minter.last_why()),
+                Err(_) => (None, Some("late".into())),
+            };
+            let _ = tx.send(Done::Minted { gs, sock, room, tok, why });
+        });
+    }
+
+    fn pump_relay(&mut self, world: &mut NetWorld, now: f64) {
+        let Some(r) = self.relay.as_mut() else { return };
+        while let Some(ev) = self.relay_socks.poll() {
+            dfo_net::wire_io::feed_relay(r, ev, now);
+        }
+        r.tick(now);
+        let mut mints = Vec::new();
+        for e in r.take_effects() {
+            match e {
+                Effect::Open { sock, url } => self.relay_socks.open(sock, url),
+                Effect::Send { sock, text } => self.relay_socks.send(sock, text),
+                Effect::Close { sock, code, reason } => self.relay_socks.close(sock, code, reason),
+                Effect::Mint { sock, room } => mints.push((sock, room)),
+                Effect::Opened { room, tok } => self.minter.opened(&room, &tok),
+                Effect::Unopened { room, tok } => self.minter.unopened(&room, &tok),
+            }
+        }
+        for (sock, room) in mints {
+            self.mint(false, sock, room);
+        }
+        let Some(r) = self.relay.as_mut() else { return };
+        for e in r.take_events() {
+            world.heard_relay(&e);
+            // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
+            if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
+                let mut g = GsSession::new(url, true, Box::new(rand01));
+                g.set_minter(Box::new(self.minter.clone()));
+                self.gs = Some(g);
+            }
+        }
+    }
+
+    fn pump_gs(&mut self, world: &mut NetWorld, now: f64) {
+        let (Some(g), Some(r)) = (self.gs.as_mut(), self.relay.as_mut()) else { return };
+        while let Some(ev) = self.gs_socks.poll() {
+            dfo_net::wire_io::feed_gs(g, ev, &self.hello, now);
+        }
+        let mut mints = Vec::new();
+        for e in g.take_effects() {
+            match e {
+                GsEffect::Open { sock, url } => self.gs_socks.open(sock, url),
+                GsEffect::Send { sock, text } => self.gs_socks.send(sock, text),
+                GsEffect::Close { sock, code, reason } => self.gs_socks.close(sock, code, reason),
+                GsEffect::Mint { room } => mints.push(room),
+                GsEffect::Opened { tok } => self.minter.opened(GS_TOKEN_ROOM, &tok),
+                GsEffect::AskGsPass => {
+                    r.ask_gs_pass(now);
+                }
+            }
+        }
+        let room = g.room().map(str::to_string);
+        for ev in g.take_events() {
+            if let GsEvent::CellsServed(on) = &ev {
+                self.served.push(("setCellsServed", json!(on)));
+            }
+            world.heard_gs(room.as_deref(), ev);
+        }
+        for room in mints {
+            self.mint(true, 0, room);
+        }
+    }
+
+    /// The net world's acts and presses, put on the wire as dfo-net routes them (the client sends requests only).
+    pub fn send_acts(&mut self, world: &mut NetWorld, books: &mut dfo_net::acts::ActBooks, now: f64) {
+        for act in world.take_acts() {
+            let route = match &act {
+                Intent::Ui(ask) => {
+                    let links: Vec<&RelaySession> = self.relay.iter().collect();
+                    world.route_ui(ask, &links)
+                }
+                other => match dfo_net::acts::act_route(other, books) {
+                    Some(r) => r,
+                    None => continue,
+                },
+            };
+            self.send_route(route, now);
+        }
+    }
+
+    fn send_route(&mut self, route: UiRoute, now: f64) {
+        match route {
+            UiRoute::Relay(f) => {
+                if let Some(r) = self.relay.as_mut() {
+                    r.send_frame(&f, now);
+                }
+            }
+            UiRoute::Chat { text, ch, me } => {
+                if let Some(r) = self.relay.as_mut() {
+                    r.send_chat(&text, ch.as_deref(), me, now);
+                }
+            }
+            UiRoute::Gs(f) => {
+                if let Some(g) = self.gs.as_mut() {
+                    g.send_frame(&f);
+                }
+            }
+            UiRoute::Account(ask) => {
+                let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                self.rt.spawn(async move {
+                    let v = account.call(secret.as_deref(), &ask.path, ask.body.as_ref(), false).await;
+                    let _ = tx.send(Done::Asked(Box::new((ask, v))));
+                });
+            }
+            UiRoute::Many(all) => {
+                for r in all {
+                    self.send_route(r, now);
+                }
+            }
+            // shortcut: the relay session's named sends (send_social, send_eg ...) are not dispatched by name yet;
+            // wire each when its window is driven online.
+            UiRoute::RelaySend { .. } => {}
+            UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests_support {
+    //! A transport that answers by path from a script, and sockets a test drives by hand.
+
+    use super::*;
+    use dfo_net::account::{Answer, Failure, Request};
+    use futures_util::future::BoxFuture;
+    use std::collections::VecDeque;
+
+    #[derive(Default, Clone)]
+    pub struct Scripted {
+        pub answers: Arc<Mutex<Vec<(String, u16, Value)>>>,
+        pub sent: Arc<Mutex<Vec<Request>>>,
+    }
+
+    impl Transport for Scripted {
+        fn send(&self, req: Request) -> BoxFuture<'static, Result<Answer, Failure>> {
+            let path = req.url.split_once("://").and_then(|(_, r)| r.split_once('/')).map_or("", |(_, p)| p);
+            let path = format!("/{path}");
+            let found = self.answers.lock().unwrap().iter().find(|(p, ..)| *p == path).cloned();
+            self.sent.lock().unwrap().push(req);
+            async move {
+                let (_, status, body) = found.ok_or(Failure::Network)?;
+                Ok(Answer { status, headers: Vec::new(), body: Some(body) })
+            }
+            .boxed()
+        }
+    }
+
+    /// Sockets whose effects are kept and whose events the test queues.
+    #[derive(Default, Clone)]
+    pub struct Hand {
+        pub out: Arc<Mutex<Vec<Value>>>,
+        pub inbox: Arc<Mutex<VecDeque<SockEvent>>>,
+    }
+
+    impl Sockets for Hand {
+        fn open(&mut self, sock: SockId, url: String) {
+            self.out.lock().unwrap().push(json!({"op": "open", "sock": sock, "url": url}));
+        }
+        fn send(&mut self, sock: SockId, text: String) {
+            self.out.lock().unwrap().push(json!({"op": "send", "sock": sock, "text": text}));
+        }
+        fn close(&mut self, sock: SockId, code: u16, reason: String) {
+            self.out.lock().unwrap().push(json!({"op": "close", "sock": sock, "code": code, "reason": reason}));
+        }
+        fn poll(&mut self) -> Option<SockEvent> {
+            self.inbox.lock().unwrap().pop_front()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tests_support::{Hand, Scripted};
+    use super::*;
+    use dfo_net::identity::{MemStorage, SESSION_KEY};
+
+    fn driver(answers: Vec<(String, u16, Value)>, store: Arc<MemStorage>, front: &Front) -> Driver {
+        let t = Scripted::default();
+        *t.answers.lock().unwrap() = answers;
+        let cfg = Config {
+            base: "https://accounts.test.invalid".into(),
+            relay: "wss://relay.test.invalid".into(),
+            store,
+            transport: Arc::new(t),
+            relay_socks: Box::new(Hand::default()),
+            gs_socks: Box::new(Hand::default()),
+        };
+        Driver::new(cfg, front.clone()).unwrap()
+    }
+
+    fn pump_until(d: &mut Driver, w: &mut NetWorld, done: impl Fn() -> bool) {
+        for i in 0..500 {
+            d.pump(w, f64::from(i));
+            if done() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        panic!("never came");
+    }
+
+    #[test]
+    fn a_kept_session_lists_at_once_and_an_auth_refusal_forgets_it() {
+        let store = Arc::new(MemStorage::new());
+        store.set(SESSION_KEY, r#"{"id":"a","name":"Ada","kind":"linked","sessionId":"s","secret":"old"}"#);
+        let front = Front::default();
+        let refused = vec![("/v1/realm".to_string(), 401, json!({"error": "auth"}))];
+        let mut d = driver(refused, store.clone(), &front);
+        assert!(matches!(front.lock().stage, Stage::Busy(_)), "no form: the kept session is tried first");
+        let mut w = NetWorld::new();
+        pump_until(&mut d, &mut w, || front.lock().stage == Stage::SignIn);
+        assert_eq!(store.get(SESSION_KEY), None, "a session the service no longer honours is forgotten");
+        assert!(front.lock().note.is_some() && !w.signed_in);
+    }
+}
