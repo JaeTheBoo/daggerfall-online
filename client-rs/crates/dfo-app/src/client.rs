@@ -47,7 +47,7 @@ pub struct Client {
     ground: bool,
     pub renderer: Renderer,
     pub hud: Option<HudLayer>,
-    sprites: Sprites,
+    pub(crate) sprites: Sprites,
     pub audio: Audio,
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.

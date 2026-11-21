@@ -242,6 +242,12 @@ impl Sprites {
         batch(&frames).0
     }
 
+    /// pkg-dungeon: the peers drawn as dolls now, for the local play run.
+    #[cfg(test)]
+    pub fn dolls_shown(&self) -> usize {
+        self.dolls.len()
+    }
+
     /// pkg-dungeon: the dolls' textures replaced or left since the last take.
     pub fn take_dolls_gone(&mut self) -> Vec<TexKey> {
         std::mem::take(&mut self.dolls_gone)
