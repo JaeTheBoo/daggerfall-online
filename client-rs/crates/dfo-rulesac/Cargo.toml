@@ -1,0 +1,16 @@
+[package]
+name = "dfo-rulesac"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "A dish eaten from the pack, and the Overworld's band and raider chases the world host keeps: what is pruned, spent, heard, yielded and said."
+
+[dependencies]
+# Math.round as the JS rounds
+dfo-js = { path = "../dfo-js" }
+# the dishes: isDish, dishOf, handOfDish, feedEffect, dishStandsLine, feastSharedLine (cookItems.js)
+dfo-sysa = { path = "../dfo-sysa" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

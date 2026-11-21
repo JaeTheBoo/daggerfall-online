@@ -961,6 +961,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesac"
+version = "0.1.0"
+dependencies = [
+ "dfo-js",
+ "dfo-sysa",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulesc"
 version = "0.1.0"
 dependencies = [
