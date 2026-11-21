@@ -169,6 +169,9 @@ fn parse(args: &[String]) -> Result<Args, String> {
         if v == "elite" {
             out.pose = Some(world::scenes::elite_entry());
         }
+        if v == "hour" {
+            out.pose = Some(hosts::dungeon::hour::hour_entry());
+        }
         out.place = place;
         out.ground = ground;
         out.scene = Some(v.to_owned());
@@ -268,6 +271,11 @@ fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
     if args.scene.as_deref() == Some("elite") {
         let arena2 = dfo_assets::arena2_path().ok_or("--scene elite needs ARENA2 (set ARENA2_PATH)")?;
         client.staged = Some(world::scenes::elite_hall(&arena2)?);
+    }
+    if args.scene.as_deref() == Some("hour") {
+        let arena2 = dfo_assets::arena2_path().ok_or("--scene hour needs ARENA2 (set ARENA2_PATH)")?;
+        client.staged = Some(hosts::dungeon::hour::hour_hall(&arena2)?);
+        client.dungeon.hour = true;
     }
     Ok(())
 }

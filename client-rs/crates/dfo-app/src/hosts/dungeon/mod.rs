@@ -16,6 +16,8 @@ pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
 pub mod divers;
+pub mod hour;
+pub mod hour_hosts;
 #[allow(dead_code)]
 pub mod led;
 #[allow(dead_code)]
@@ -66,6 +68,10 @@ pub struct DungeonHosts {
     pub abyss_word: Option<AbyssWord>,
     /// The Abyss end's last step asked (through to the Shattered Hour, or back to the way in); nothing answers it yet.
     pub ask: Option<AbyssAsk>,
+    /// Whether the next staged place is the Shattered Hour (`--scene hour`; online, once the feed names the realm).
+    pub hour: bool,
+    /// The Hour's hosts, while its place is shown.
+    pub hours: Option<hour_hosts::Hour>,
     /// The meshes the last frame drew.
     drawn: bool,
     /// The last frame's wall clock (ms since the epoch): the hub's record is on it.
@@ -127,6 +133,10 @@ impl DungeonHosts {
         if let Some(a) = &mut self.abyss {
             a.leave(renderer);
         }
+        if let Some(h) = &mut self.hours {
+            h.leave(renderer);
+        }
+        self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
         (self.abyss, self.delve, self.identity, self.pack) = (None, None, None, None);
         self.room = RoomLoot::default();
         self.divers.clear();
@@ -180,12 +190,22 @@ impl DungeonHosts {
             self.led.step(Some(feet), self.served);
         }
         self.last = last;
+        // the realm's: sdHall, sdSteps, sdRemnant, then sdHang (dungeonContext.js 1997-2054, 10502)
+        if let Some(h) = &mut self.hours {
+            out.shake = h.frame(f.wall_ms, feet, yaw).into_iter().fold(out.shake, f64::max);
+        }
     }
 
     /// The hosts' lights joined to the place's: the carried torch kept first, the rest the nearest to the eye.
     pub fn light(&self, lighting: &mut Lighting, carried: bool, eye: [f32; 3]) {
-        let Some(a) = &self.abyss else { return };
-        let mine = a.lights(self.now);
+        let mut mine = self.abyss.as_ref().map_or_else(Vec::new, |a| a.lights(self.now));
+        let fx = self.hours.as_ref().map_or_else(Vec::new, |h| h.lights());
+        let point = |l: &dfo_hosts::halls::sd_fx::FxLight| dfo_render::PointLight {
+            pos: l.at.map(|v| v as f32),
+            range: l.range as f32,
+            color: l.color.map(|v| v as f32),
+        };
+        mine.extend(fx.iter().map(point));
         if mine.is_empty() {
             return;
         }
@@ -200,10 +220,13 @@ impl DungeonHosts {
     // shortcut: the movers' one view list is set here alone, so a dungeon's end and the sea's boats never share a
     // frame; join them when a ship sails inside.
     pub fn draw(&mut self, gpu: &Gpu, renderer: &mut Renderer) -> Result<(), String> {
-        let views: Vec<MeshView> = match &mut self.abyss {
+        let mut views: Vec<MeshView> = match &mut self.abyss {
             Some(a) => a.views(gpu, renderer, self.now)?,
             None => Vec::new(),
         };
+        if let Some(h) = &mut self.hours {
+            views.extend(h.views(gpu, renderer)?);
+        }
         if !views.is_empty() || std::mem::take(&mut self.drawn) {
             renderer.set_views(gpu, &views);
         }
