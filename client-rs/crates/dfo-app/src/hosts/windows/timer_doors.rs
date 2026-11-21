@@ -41,7 +41,8 @@ pub fn ketch_station_here(
 pub fn ketch_here_at(arena2: &std::path::Path, px: f64, py: f64) -> Option<f64> {
     use std::sync::{Mutex, OnceLock};
     // read once a pixel: a frame asks it again where it stands
-    static LAST: Mutex<Option<((f64, f64), Option<f64>)>> = Mutex::new(None);
+    type Seen = Option<((f64, f64), Option<f64>)>;
+    static LAST: Mutex<Seen> = Mutex::new(None);
     if let Some((at, lane)) = LAST.lock().ok().and_then(|l| *l) {
         if at == (px, py) {
             return lane;
