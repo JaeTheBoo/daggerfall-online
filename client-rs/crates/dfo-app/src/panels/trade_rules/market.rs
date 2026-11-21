@@ -69,8 +69,8 @@ fn ago_text(at_s: f64, now_s: f64) -> String {
 fn region_name(r: f64) -> String {
     dfo_assets::maps::REGION_NAMES.get(r.max(0.0) as usize).map_or("", |n| n).to_string()
 }
-// shortcut: the material's key, a piece's and a good's own name stand for m.name, m.pieceName and goodName (the
-// material catalogue's words); upgrade when the catalogue's names are on the client.
+// shortcut: a piece's and a good's own record name stand for pieceName and goodName (itemLongName of the minted
+// piece); materials are the catalogue's (names.rs). Upgrade when the piece mint reads the market's records.
 fn piece_name(p: &Value) -> String {
     p.get("name").and_then(Value::as_str).unwrap_or("a crafted piece").to_string()
 }
@@ -94,7 +94,11 @@ pub fn road_lines(data: &Value, me: Option<&str>, now_s: f64) -> Vec<String> {
                 x.get("from").and_then(Value::as_f64).map_or(String::new(), |f| format!(" from {}", region_name(f)));
             let kind = s(x, "kind");
             let what = match kind {
-                "material" => format!("{} {}", int(n(x, "units")), s(x, "material")),
+                "material" => format!(
+                    "{} {}",
+                    int(n(x, "units")),
+                    super::names::material_count_name(s(x, "material"), n(x, "units"))
+                ),
                 "item" => good_name(&x["item"]),
                 _ => piece_name(&x["piece"]),
             };
@@ -134,14 +138,14 @@ fn order_line(o: &Value, data: &Value, now_s: f64) -> MarketLine {
             s(o, "state").to_string()
         };
         return MarketLine {
-            name: mat.to_string(),
+            name: super::names::material_name(mat),
             note: format!("{note} - yours - {state}"),
             button: open.then(|| ("Withdraw".to_string(), true)),
         };
     }
     // CLIENT-DECIDES: the fill's count and pay are the tab's form (fillPay, courierOf); the line offers Fill only
     MarketLine {
-        name: mat.to_string(),
+        name: super::names::material_name(mat),
         note: format!("{note} - {}", region_name(n(o, "region"))),
         button: Some(("Fill".into(), true)),
     }
@@ -174,8 +178,13 @@ pub fn sections_of(view: MarketView, data: Option<&Value>, region: i64, now_s: f
                     let name = match s(l, "kind") {
                         "piece" => piece_name(&l["piece"]),
                         "item" => good_name(&l["item"]),
-                        _ if open => format!("{} - {} of {} left", s(l, "material"), n(l, "units"), n(l, "listed")),
-                        _ => format!("{} x{}", s(l, "material"), n(l, "listed")),
+                        _ if open => format!(
+                            "{} - {} of {} left",
+                            super::names::material_name(s(l, "material")),
+                            n(l, "units"),
+                            n(l, "listed")
+                        ),
+                        _ => format!("{} x{}", super::names::material_name(s(l, "material")), n(l, "listed")),
                     };
                     let each = if s(l, "kind") == "material" { " each" } else { "" };
                     let at = if n(l, "region") as i64 == region { "here".into() } else { region_name(n(l, "region")) };
@@ -259,7 +268,7 @@ pub fn sections_of(view: MarketView, data: Option<&Value>, region: i64, now_s: f
             let week = arr(d, "history")
                 .iter()
                 .map(|h| MarketLine {
-                    name: s(h, "material").to_string(),
+                    name: super::names::material_name(s(h, "material")),
                     note: format!(
                         "{} sold this week - median {}",
                         int(n(h, "units")),
@@ -275,7 +284,11 @@ pub fn sections_of(view: MarketView, data: Option<&Value>, region: i64, now_s: f
                     let what = match s(t, "kind") {
                         "piece" => "a crafted piece".to_string(),
                         "item" => good_name(&t["item"]),
-                        _ => format!("{} {}", n(t, "units"), s(t, "material")),
+                        _ => format!(
+                            "{} {}",
+                            n(t, "units"),
+                            super::names::material_count_name(s(t, "material"), n(t, "units"))
+                        ),
                     };
                     let (v, way) = match s(t, "side") {
                         "bought" => ("Bought", "paid"),
@@ -319,7 +332,7 @@ mod tests {
                       "region": 4, "expiresAt": 7200}],
             "orders": [{"material": "ore", "left": 2, "units": 4, "price": 9, "mine": true, "state": "open", "expiresAt": 86400}]});
         let r = road_lines(&d, Some("c1"), 0.0);
-        assert!(r[0].starts_with("1,200 ingot:iron") && r[0].ends_with("17 minutes"), "{}", r[0]);
+        assert!(r[0].starts_with("1,200 Iron Ingots") && r[0].ends_with("17 minutes"), "{}", r[0]);
         assert!(r[1].ends_with("waiting for another of your characters"));
         let m = sections_of(MarketView::Mine, Some(&d), 4, 0.0);
         assert_eq!(m[0].lines[0].name, "ore - 5 of 10 left");

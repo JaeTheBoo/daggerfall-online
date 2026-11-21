@@ -371,8 +371,9 @@ impl NetWorld {
         let pressed = self.answers.heard(&ask.path, answer);
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
-        self.open.heard_account(ask.route, answer); // pkg-panels-open
-                                                    // pkg-worldhosts
+        // pkg-panels-open
+        self.open.heard_account(ask.route, answer);
+        // pkg-worldhosts
         if self.seats.heard(ask, answer, self.wall) {
             return true;
         }

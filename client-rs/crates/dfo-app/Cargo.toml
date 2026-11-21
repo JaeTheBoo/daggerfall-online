@@ -54,6 +54,7 @@ dfo-worldrules = { path = "../dfo-worldrules" }
 dfo-scenerules = { path = "../dfo-scenerules" }
 dfo-loot = { path = "../dfo-loot" }
 dfo-trades = { path = "../dfo-trades" }
+# the recipes table (src/net/recipeLaw.js RECIPES): a recipe key's name on the work and market rows (pkg-panels-trade)
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }

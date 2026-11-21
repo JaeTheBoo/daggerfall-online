@@ -2,10 +2,10 @@
 //! the EG_PRES_TEXT words of egBeats.js): the count chip, the Reliquaries, how many stand, the last life,
 //! the decrees, the objective and its progress, the stage's line, my marks.
 //!
-//! Partly ported (each gap a named JS rule):
-//! - egEclipseChip / egEclipseAt: needs egHallOf's laid hall and the blows; no eclipse chip.
-//! - spireRiddleLines / spireOrreryOf, egRestLine, egBridgeLine, egPotionPip, egDoorMarker, egTouchButtons: the client's
-//!   own hand-ins (the potions, the door's place, the touch layer) are not on the feed.
+//! Also the eclipse chip (egTelegraph.js egEclipseAt/egEclipseOfBlows/egEclipseChip), the potion pip (egHud.js
+//! egPotionPip), the door's marker (egClient.js over egDoorMarker), an Athenaeum's riddles (spireOrrery.js
+//! spireOrreryOf/spireRiddleLines) and the rest and Spirebridge words (egRestLine, egBridgeLine).
+//! Not ported: egTouchButtons (no touch layer on this client), egWatchLine and the ping (a witness's hand-ins).
 
 use dfo_events::elite::law::{eg_count_text, EG_COUNT_START_MS, EG_LAST_WORD_MS};
 use dfo_events::elite::link::{eg_count_at, eg_living_count, eg_member_of, eg_run_of_member};
@@ -13,7 +13,7 @@ use dfo_events::elite::lords::{eg_boss_name, EG_BOSS_KEYS, EG_ROLE_LORD};
 use dfo_ui_world::elitegates::{eg_chip_tone, eg_layout, CountChip, LordBar, SpireHud};
 use serde_json::Value;
 
-use super::eg_hud::{decrees, eg_next_circle_text, eg_progress_text, spec_of, stage_lines};
+use super::eg_hud::{decrees, eg_next_circle_text, eg_progress_text, eg_stake_text, laid_hall, spec_of, stage_lines};
 
 fn num(v: &Value, k: &str) -> f64 {
     v.get(k).and_then(Value::as_f64).unwrap_or(0.0)
@@ -74,13 +74,177 @@ pub fn eg_lord_bars(e: &Value) -> Vec<(bool, LordBar)> {
 }
 
 /// egSpireHud.js egSpireHudModel, as far as the feed carries it (see the module's gaps). `ff` the form factor.
+#[cfg(test)]
 pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: bool) -> Option<SpireHud> {
+    eg_spire_model_with(e, me, now, ff, witness, &Hands::default())
+}
+
+/// What the client hands egSpireHudModel (its `o`): the potions' waits, my place and facing in the hall, the rest's heal
+/// share and whether my Spirebridge may be asked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Hands {
+    pub potions: Vec<(String, f64)>,
+    /// My feet (x, z) in the hall's frame and the camera's yaw.
+    pub at: Option<(f64, f64, f64)>,
+    pub rest_p: f64,
+    pub bridge: bool,
+}
+
+impl Default for Hands {
+    fn default() -> Self {
+        Hands { potions: Vec::new(), at: None, rest_p: 1.0, bridge: false }
+    }
+}
+
+/// egHud.js egPotionPip: each kind still waiting and its seconds, words held together, '' when every kind may be drunk.
+pub fn eg_potion_pip(waits: &[(String, f64)]) -> String {
+    waits
+        .iter()
+        .map(|(kind, s)| {
+            let k = match kind.as_str() {
+                "health" => "Health potion",
+                "magicka" => "Magicka potion",
+                _ => "Potion",
+            };
+            format!("{k} {s} s").replace(' ', "\u{a0}")
+        })
+        .collect::<Vec<_>>()
+        .join(" \u{b7} ")
+}
+
+/// egTelegraph.js egEclipseChip: *The Eclipse - n* while it is told, '' when none or striking.
+fn eg_eclipse_chip(at: Option<(f64, bool)>) -> String {
+    match at {
+        Some((secs, false)) => format!("The Eclipse - {}", (secs - 1e-9).ceil().max(1.0)),
+        _ => String::new(),
+    }
+}
+
+/// egTelegraph.js egEclipseAt(spec, t): the laid hall's Eclipse at `t` s, `(secs, live)`.
+fn eg_eclipse_at(laid: Option<&Value>, t: f64) -> Option<(f64, bool)> {
+    use dfo_events::elite::frag::{eg_hazard, eg_hazard_parts, Hazard};
+    let tell = eg_hazard("eclipse").map_or(0.0, |l| l.tell);
+    for hz in laid?.get("hazards")?.as_array()? {
+        if hz["kind"] != "eclipse" {
+            continue;
+        }
+        if let Some(p) = eg_hazard_parts(&Hazard::from_json(hz), t).into_iter().next() {
+            let secs = if p.st == "tell" { (1.0 - p.k) * (tell / 1000.0) } else { 0.0 };
+            return Some((secs, p.st == "live"));
+        }
+    }
+    None
+}
+
+/// egTelegraph.js egEclipseOfBlows(blows, ms): a lord's own Eclipse (egLords.js EG_ECLIPSE_NM) from the fight's blows.
+fn eg_eclipse_of_blows(blows: &Value, ms: f64) -> Option<(f64, bool)> {
+    const LIVE_MS: f64 = 600.0;
+    for b in blows.as_array()? {
+        let truthy = |v: &Value| !v.is_null() && v != &Value::Bool(false) && v.as_f64() != Some(0.0);
+        let s0 = &b["s"][0];
+        let (at, wu) = (num(b, "at"), num(b, "wu"));
+        if !truthy(&b["ch"])
+            || b["nm"] != "The Eclipse"
+            || truthy(&b["cut"])
+            || s0[0] != "h"
+            || ms < at - wu
+            || ms >= at + LIVE_MS
+        {
+            continue;
+        }
+        return Some((((at - ms) / 1000.0).max(0.0), ms >= at));
+    }
+    None
+}
+
+/// egSpireHud.js egBridgeLine: each plank standing in this hall with its seconds, and the ask while mine may be asked.
+pub fn eg_bridge_line(e: &Value, now: f64, ready: bool) -> String {
+    let h = &e["h"];
+    let mut out: Vec<String> = e["fight"]["bridges"]
+        .as_array()
+        .map(|l| {
+            l.iter()
+                .filter(|q| &q["h"] == h && now >= num(q, "at") && now < num(q, "until"))
+                .map(|q| {
+                    let n = q["n"].as_str().filter(|n| !n.is_empty()).unwrap_or("A companion");
+                    format!("{n}'s Spirebridge - {}s", ((num(q, "until") - now) / 1000.0).ceil())
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    if ready {
+        out.push("Spirebridge: B bridges the gap ahead.".into());
+    }
+    out.join(" ")
+}
+
+/// egSpireHud.js egRestLine: the rest card's stake, and what the rest heals when less than whole.
+pub fn eg_rest_line(e: &Value, run: Option<&Value>, rest_p: f64) -> String {
+    let stake = eg_stake_text(run.map_or(&Value::Null, |r| &r["rw"]));
+    let mut less = String::new();
+    if rest_p > 0.0 && rest_p < 1.0 {
+        let ashen = dfo_events::elite::law::eg_decree_by_key("ashen");
+        let ash = ashen
+            .and_then(|d| {
+                e["dc"].as_array()?.iter().find(|q| q[0].as_f64() == Some(d.id as f64)).and_then(|q| q[1].as_f64())
+            })
+            .unwrap_or(0.0);
+        let why: Vec<String> = [
+            match ashen {
+                Some(d) if ash > 0.0 => format!("{}{}", d.name, if ash >= 2.0 { " II" } else { "" }),
+                _ => String::new(),
+            },
+            if e["td"] == "hungering" {
+                dfo_events::elite::run::eg_tide_name("hungering").unwrap_or("").into()
+            } else {
+                String::new()
+            },
+        ]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect();
+        let pct = (rest_p * 100.0).round();
+        less = if why.is_empty() {
+            format!("The rest heals {pct}%.")
+        } else {
+            format!("The rest heals {pct}%: {}.", why.join(", "))
+        };
+    }
+    [if stake.is_empty() { String::new() } else { format!("{stake}.") }, less]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// spireOrrery.js spireOrreryOf + spireRiddleLines: an Athenaeum's six riddles, a line each.
+fn riddle_lines(seed: f64, laid: Option<&Value>, kind: Option<&str>, h: f64) -> String {
+    let c = laid.and_then(|l| l["c"].as_f64()).unwrap_or(0.0);
+    let Some((slot, lo, hi)) = dfo_events::elite::spire::spire_orrery_slot(seed, kind, h, c) else {
+        return String::new();
+    };
+    let opts = dfo_events::super_dungeon::brain::OrreryOpts { turns_min: Some(lo), turns_max: Some(hi), fray: None };
+    dfo_events::super_dungeon::brain::orrery_of(slot, Some(opts))
+        .map(|o| o.riddles.iter().map(|r| r.text.clone()).collect::<Vec<_>>().join("\n"))
+        .unwrap_or_default()
+}
+
+/// egSpireHudModel with the client's hand-ins.
+pub fn eg_spire_model_with(
+    e: &Value,
+    me: Option<&str>,
+    now: f64,
+    ff: &str,
+    witness: bool,
+    hands: &Hands,
+) -> Option<SpireHud> {
     let h = num(e, "h");
     if e["b"].is_null() || e["b"] == Value::Bool(false) || h <= 0.0 || ended(e) {
         return None;
     }
     let l = eg_layout(ff);
     let spec = spec_of(num(e, "seed"), h, num(e, "geo"), num(e, "egv"));
+    let laid = laid_hall(num(e, "seed"), h, num(e, "geo"), num(e, "egv"));
     let run = me.map(|m| eg_run_of_member(e, m)).filter(Value::is_object);
     let mine = me.map(|m| eg_member_of(e, m)).filter(Value::is_object);
     let dec = decrees(&e["dc"]);
@@ -93,7 +257,12 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
         // shortcut: egWatchLine and the ping's wait are the client's hand-ins; the fallen's own line stands
         "You have fallen. Forsaking leaves for good.".to_string()
     } else {
-        [line, sub, eg_next_circle_text(e)].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ")
+        let rest = if e["sg"] == "rest" { eg_rest_line(e, run.as_ref(), hands.rest_p) } else { String::new() };
+        [line, sub, rest, eg_next_circle_text(e), eg_bridge_line(e, now, hands.bridge)]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ")
     };
     let marks: Vec<String> = e
         .pointer("/fight/mk")
@@ -111,7 +280,7 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
         chip: eg_count_chip(e, now),
         rel: run.as_ref().map_or(String::new(), |r| format!("Reliquaries {}", num(r, "rel"))),
         standing: if l.standing && n > 1 { format!("{} of {n}", eg_living_count(e)) } else { String::new() },
-        potion: String::new(),
+        potion: eg_potion_pip(&hands.potions),
         recall: match &mine {
             Some(m) if truthy(&m["alive"]) && !truthy(&m["home"]) && !truthy(&m["recall"]) => "Last life".into(),
             _ => String::new(),
@@ -137,14 +306,31 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
             String::new()
         },
         progress: if trial { eg_progress_text(&e["fight"]["pg"]) } else { String::new() },
+        riddles: if trial {
+            riddle_lines(num(e, "seed"), laid.as_ref(), spec.as_ref().map(|s| s.kind.as_str()), h)
+        } else {
+            String::new()
+        },
         stage,
         marks_said: marks.join(" - "),
-        eclipse: String::new(),
+        eclipse: if e["sg"] == "trial" || e["sg"] == "closing" {
+            eg_eclipse_chip(
+                eg_eclipse_at(laid.as_ref(), now / 1000.0).or_else(|| eg_eclipse_of_blows(&e["fight"]["blows"], now)),
+            )
+        } else {
+            String::new()
+        },
         // egLordBarsOf: in a Court alone
         lord: lords.first().filter(|l| l.0).map(|l| l.1.clone()),
         lord2: lords.first().filter(|l| l.0).and_then(|_| lords.get(1)).map(|l| l.1.clone()),
         gain: None,
-        door: None,
+        // egClient.js: the way down's marker while the hall closes, from my place to the laid hall's `end`
+        door: match (&hands.at, laid.as_ref().map(|l| &l["end"])) {
+            (Some((x, z, yaw)), Some(end)) if e["sg"] == "closing" && !watching && end.is_object() => {
+                Some(dfo_ui_world::elitegates::eg_door_marker(*x, *z, num(end, "x"), num(end, "z"), *yaw))
+            }
+            _ => None,
+        },
         touch: Vec::new(),
     })
 }
@@ -163,5 +349,16 @@ mod tests {
         assert_eq!(m.dec_fold, "1 decree");
         assert!(!m.objective.is_empty());
         assert!(eg_spire_model(&json!({"h": 0}), None, 0.0, "desktop", false).is_none());
+    }
+
+    #[test]
+    fn the_pip_the_bridge_and_the_rest_say_their_words() {
+        assert_eq!(eg_potion_pip(&[("health".into(), 4.0)]), "Health\u{a0}potion\u{a0}4\u{a0}s");
+        assert_eq!(eg_potion_pip(&[]), "");
+        let e = json!({"h": 2, "fight": {"bridges": [{"h": 2, "n": "Ada", "at": 0, "until": 3000}]}});
+        assert_eq!(eg_bridge_line(&e, 1000.0, true), "Ada's Spirebridge - 2s Spirebridge: B bridges the gap ahead.");
+        assert_eq!(eg_rest_line(&json!({}), None, 0.5), "The rest heals 50%.");
+        assert_eq!(eg_eclipse_chip(Some((2.5, false))), "The Eclipse - 3");
+        assert_eq!(eg_eclipse_chip(Some((0.0, true))), "");
     }
 }
