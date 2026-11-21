@@ -1084,6 +1084,7 @@ dependencies = [
  "dfo-intent",
  "dfo-js",
  "dfo-motor",
+ "dfo-rulesc",
  "dfo-rulesd",
  "dfo-scenerules",
  "dfo-sea",

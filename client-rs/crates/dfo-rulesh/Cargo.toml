@@ -18,8 +18,10 @@ dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-terrain = { path = "../dfo-terrain" }
 # hullBuild (navalShips.js)
 dfo-sea = { path = "../dfo-sea" }
-# roadsteadOf (seaLanes.js)
+# roadsteadOf (seaLanes.js), the crew exchange (crewTrade.js), CACHE_LOTS (seaActs.js)
 dfo-sysb = { path = "../dfo-sysb" }
+# STRONGBOX_KEY, STRONGBOX_RARITY_TIER (navalPlunder.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
 # worldPixelKey (worldPixel.js)
 dfo-intent = { path = "../dfo-intent" }
 # worldLaneOf (dungeonIdentity.js)

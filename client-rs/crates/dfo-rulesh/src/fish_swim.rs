@@ -196,7 +196,8 @@ impl School {
             self.center[2] + d[2] * speed * f.dt,
         ];
         let col = w.column(next[0], next[2]);
-        let Some(col) = col.filter(|c| !(c.depth < MINIMUM_SWIM_DEPTH)) else {
+        let Some(col) = col.filter(|c| c.depth.partial_cmp(&MINIMUM_SWIM_DEPTH) != Some(std::cmp::Ordering::Less))
+        else {
             self.cruise_direction = neg(self.cruise_direction);
             self.disrupted_direction = neg(self.disrupted_direction);
             self.next_direction_time = f.time + 1.0;
@@ -472,7 +473,8 @@ impl Fish {
     /// floor and the surface.
     fn clamp_to_water(&mut self, w: &dyn FishWorld, f: &FishFrame) {
         let col = self.current_water_column(w, f);
-        let Some(col) = col.filter(|c| !(c.depth < MINIMUM_SWIM_DEPTH)) else {
+        let Some(col) = col.filter(|c| c.depth.partial_cmp(&MINIMUM_SWIM_DEPTH) != Some(std::cmp::Ordering::Less))
+        else {
             if self.has_last_safe_position {
                 self.position = self.last_safe_position;
             }
@@ -504,9 +506,9 @@ impl Fish {
 
     /// A recentre moved the world by `offset`: every world position the fish holds moves with it.
     pub fn shift(&mut self, offset: V3) {
-        for i in 0..3 {
-            self.position[i] += offset[i];
-            self.last_safe_position[i] += offset[i];
+        for (i, o) in offset.into_iter().enumerate() {
+            self.position[i] += o;
+            self.last_safe_position[i] += o;
         }
         self.cached_column = None;
     }

@@ -313,8 +313,8 @@ impl<F: Clone + PartialEq> DeepFish<F> {
         }
         for s in schools {
             let mut s = s.borrow_mut();
-            for i in 0..3 {
-                s.center[i] += offset[i];
+            for (c, o) in s.center.iter_mut().zip(offset) {
+                *c += o;
             }
         }
     }
@@ -847,6 +847,9 @@ pub struct GuardAsk<'a> {
     pub view: Option<View<'a>>,
 }
 
+/// A guard spawned: its position, kind, team and the column entry it stands in; whether it stood.
+pub type GuardSpawn<'a, E> = dyn FnMut(V3, f64, &str, Option<E>) -> bool + 'a;
+
 /// TrySpawnRareEnemiesNearTreasureCluster: the guards, rare foes on the Undead's team - their count off the enemy
 /// frequency, one a boss two times in a hundred - on a ring 8 to 30 m round the wreck, outside the player's immediate
 /// view, 8 tries a guard and 15 more; none placed, one at the centre if it is out of view. `spawn_guard(pos, kind,
@@ -855,7 +858,7 @@ pub fn try_spawn_treasure_guards<W: DeepWorld>(
     w: &W,
     a: &GuardAsk,
     roll: Roll,
-    spawn_guard: &mut dyn FnMut(V3, f64, &str, Option<W::Entry>) -> bool,
+    spawn_guard: &mut GuardSpawn<W::Entry>,
 ) -> f64 {
     let Some(player) = a.player_pos.filter(|_| a.on && a.can_run_heavy) else { return 0.0 };
     let boss = roll() < TREASURE_GUARD_BOSS_CHANCE;

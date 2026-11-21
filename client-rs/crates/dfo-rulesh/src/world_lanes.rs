@@ -588,7 +588,8 @@ pub struct Mouth {
 /// within MOUTH_RUN_PX. The edges in turn (north, south, west, east).
 pub fn bay_mouths(pic: &Picture, bay_open: PixelTest, open: PixelTest) -> Vec<Mouth> {
     let (bx0, by0, bx1, by1) = pic.bay_rect();
-    let edges: [(i64, &dyn Fn(i64) -> (i64, i64), (i64, i64)); 4] = [
+    type Edge<'a> = (i64, &'a dyn Fn(i64) -> (i64, i64), (i64, i64));
+    let edges: [Edge; 4] = [
         (BAY_W, &|u| (u, 0), (0, -1)),
         (BAY_W, &|u| (u, BAY_H - 1), (0, 1)),
         (BAY_H, &|u| (0, u), (-1, 0)),

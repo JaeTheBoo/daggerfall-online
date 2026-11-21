@@ -68,6 +68,8 @@ pub struct WaterColumn {
 fn carved<'a, T: ColumnTile>(p: &ColumnPixel<'a, T>, lx: f64, lz: f64) -> Option<&'a T> {
     let tile = p.tile.filter(|t| p.has_state && t.is_ocean_connected() && t.has_distance_field())?;
     let (fx, fz) = (lx / TILE_WORLD_SIZE, lz / TILE_WORLD_SIZE);
+    // a NaN passes, as the JS's comparisons let it
+    #[allow(clippy::manual_range_contains)]
     if fx < 0.0 || fx > 1.0 || fz < 0.0 || fz > 1.0 {
         return None;
     }
