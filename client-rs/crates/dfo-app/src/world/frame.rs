@@ -15,7 +15,8 @@ use dfo_hosts::events::starfall::{sky_of, star_flash, star_glow, SkyPhase, StarI
 use dfo_hosts::hit_flash::{batch_glint, batch_hit_flash, HitWatch};
 use dfo_hosts::lightning::{StormFrame, StormLights, StormPlayer};
 use dfo_render::bolts::{BoltDraw, BoltView, BoltsPass, BOLT_SEEN_M};
-use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, LabGrassPass};
+use dfo_render::grass_art::GrassArt;
+use dfo_render::lab_grass::{AtFn, FieldOptions, GrassAsk, GrassField, GrassFog, GrassFrame, GrassStyle, LabGrassPass};
 use dfo_render::lights::nearest_lights;
 use dfo_render::renderer::MAX_POINT_LIGHTS;
 use dfo_render::rocket::RocketPass;
@@ -86,6 +87,11 @@ pub trait GroundQuery {
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
     fn grass(&self, x: f64, z: f64) -> Option<f64>;
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
+    /// The jungle floor's keep (src/scenes/world.js `keep(x, z, true)`: its records, grass and dirt).
+    // shortcut: the meadow's keep (grass records only); the ground holds no floorRecordsOf set yet.
+    fn floor(&self, x: f64, z: f64) -> Option<f64> {
+        self.grass(x, z)
+    }
     /// Deep Waters' baked pixels (none where the place has no sea).
     fn deep(&self) -> Vec<super::deep::DeepEntry<'_>> {
         Vec::new()
@@ -116,6 +122,20 @@ struct Grass {
     field: GrassField,
 }
 
+/// The jungle floor's feed (hosts::exterior2::jungle_floor, src/scenes/jungleFloorHost.js): its art, taken when its
+/// pass is made, its field's options, and which scene points it claims (the meadow keeps out of those).
+pub struct FloorFeed {
+    pub art: Option<GrassArt>,
+    pub options: FieldOptions,
+    pub claims: Box<dyn FnMut(f64, f64) -> bool>,
+}
+
+/// The grass field's clock: ms since it was made.
+fn grass_clock() -> Box<dyn Fn() -> f64> {
+    let start = std::time::Instant::now();
+    Box::new(move || start.elapsed().as_secs_f64() * 1000.0)
+}
+
 /// The hosts' passes and the frame's lights.
 pub struct WorldFrame {
     format: wgpu::TextureFormat,
@@ -135,6 +155,9 @@ pub struct WorldFrame {
     bolts_drawn: usize,
     grass: Option<Grass>,
     grass_on: bool,
+    /// The jungle floor's feed, and its second field beside the meadow's (made once the feed's art arrives).
+    pub floor: Option<FloorFeed>,
+    floor_grass: Option<Grass>,
     watches: std::collections::HashMap<(String, u64), HitWatch>,
     /// Each foe's tells on its flat batch this frame (src/systems/hitFlash.js): the client writes them to its batch.
     pub foe_fx: std::collections::HashMap<u64, FlatFx>,
@@ -170,6 +193,8 @@ impl WorldFrame {
             bolts_drawn: 0,
             grass: None,
             grass_on: false,
+            floor: None,
+            floor_grass: None,
             watches: Default::default(),
             foe_fx: Default::default(),
             wind: None,
@@ -204,6 +229,10 @@ impl WorldFrame {
     /// A new place: the grass field grown on the last one's ground is dropped.
     pub fn new_place(&mut self) {
         self.grass = None;
+        // the floor's pass is kept; its field is made again with the meadow's (jungleFloorHost.js pair)
+        if let (Some(f), Some(feed)) = (self.floor_grass.as_mut(), self.floor.as_ref()) {
+            f.field = GrassField::new(&mut f.pass, feed.options, grass_clock());
+        }
     }
 
     /// The foes' tells for `now_ms` (src/systems/hitFlash.js, src/systems/eliteFoes.js): a hit flash off the health's drop, an
@@ -420,23 +449,49 @@ impl WorldFrame {
     /// the frame's view and light (this frame's, the hosts' lights joined). Answers whether a blade draws.
     fn grow_grass(&mut self, gpu: &Gpu, land: &dyn GroundQuery, cam: &Camera, now_ms: f64, height: u32) -> bool {
         let format = self.format;
+        // the jungle floor's pass, made once its art is fed; the meadow's field placed again, keeping out of it
+        if let Some(feed) = self.floor.as_mut() {
+            if let Some(art) = feed.art.take() {
+                let mut pass = LabGrassPass::with_art(&gpu.device, &gpu.queue, format, &art);
+                let field = GrassField::new(&mut pass, feed.options, grass_clock());
+                self.floor_grass = Some(Grass { pass, field });
+                self.grass = None;
+            }
+        }
         let g = self.grass.get_or_insert_with(|| {
             let mut pass = LabGrassPass::new(&gpu.device, &gpu.queue, format);
-            let start = std::time::Instant::now();
-            let clock = Box::new(move || start.elapsed().as_secs_f64() * 1000.0);
-            let field = GrassField::new(&mut pass, FieldOptions::default(), clock);
+            let field = GrassField::new(&mut pass, FieldOptions::default(), grass_clock());
             Grass { pass, field }
         });
-        let mut keep = |x: f64, z: f64| land.grass(x, z);
+        let mut claims = self.floor.as_mut().filter(|_| self.floor_grass.is_some()).map(|f| &mut f.claims);
         let mut colour = |x: f64, z: f64| land.colour(x, z);
         let mut slope = |x: f64, z: f64| land.normal(x, z);
-        let mut ask = GrassAsk {
-            keep: &mut keep,
-            ground: Some(&mut colour as AtFn),
-            slope: Some(&mut slope as AtFn),
-            height: FieldOptions::default().height,
-        };
-        g.field.update(cam.eye[0] as f64, cam.eye[2] as f64, &mut ask, &mut g.pass);
+        let (ex, ez) = (cam.eye[0] as f64, cam.eye[2] as f64);
+        {
+            let mut keep = |x: f64, z: f64| {
+                if claims.as_mut().is_some_and(|c| c(x, z)) {
+                    return None;
+                }
+                land.grass(x, z)
+            };
+            let mut ask = GrassAsk {
+                keep: &mut keep,
+                ground: Some(&mut colour as AtFn),
+                slope: Some(&mut slope as AtFn),
+                height: FieldOptions::default().height,
+            };
+            g.field.update(ex, ez, &mut ask, &mut g.pass);
+        }
+        if let (Some(f), Some(c)) = (self.floor_grass.as_mut(), claims.as_mut()) {
+            let mut keep = |x: f64, z: f64| if c(x, z) { land.floor(x, z) } else { None };
+            let mut ask = GrassAsk {
+                keep: &mut keep,
+                ground: Some(&mut colour as AtFn),
+                slope: Some(&mut slope as AtFn),
+                height: FieldOptions::default().height,
+            };
+            f.field.update(ex, ez, &mut ask, &mut f.pass);
+        }
         let l = &self.lighting;
         let fog = match l.fog {
             Fog::Off => None,
@@ -471,7 +526,11 @@ impl WorldFrame {
             ..GrassFrame::default()
         };
         g.pass.set(&gpu.device, &gpu.queue, &frame);
-        g.pass.drawn.blades > 0
+        // the floor under the meadow's view, light and wind, always in the meadow's program (jungleFloorHost.js drawBeside)
+        if let Some(f) = self.floor_grass.as_mut() {
+            f.pass.set(&gpu.device, &gpu.queue, &GrassFrame { style: GrassStyle::Meadow, ..frame });
+        }
+        g.pass.drawn.blades > 0 || self.floor_grass.as_ref().is_some_and(|f| f.pass.drawn.blades > 0)
     }
 }
 
@@ -481,6 +540,9 @@ impl WorldPasses for WorldFrame {
             Stage::Opaque => {
                 if let Some(g) = self.grass.as_ref().filter(|_| self.grass_on) {
                     g.pass.draw(pass);
+                }
+                if let Some(f) = self.floor_grass.as_ref().filter(|_| self.grass_on) {
+                    f.pass.draw(pass);
                 }
                 // src/scenes/world.js draws Windfall's leaves right after the grass.
                 if let Some(w) = &self.wind {
