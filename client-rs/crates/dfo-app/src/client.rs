@@ -859,6 +859,8 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-wtwin: a typed `/town` line is the town economy's (world.js onSend -> townEcon.command)
+            let intents = self.windows.town_econ.claim(intents);
             // pkg-winrows-towntalk2: the talk's Where is, tone and legacy rows answered by dfo_rulestalk
             let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 Some(o) => {
@@ -1017,6 +1019,8 @@ impl Client {
         }
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
+        // pkg-winrows-wtworld: the Rocket's lines and made farts (rocketHost.js frame)
+        self.world.take_rocket_words(&mut host_out.says, &mut host_out.made);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
         if !host_out.made.is_empty() {
@@ -2673,6 +2677,15 @@ impl Client {
             });
             let rows = rows.with_words(words.collect());
             // pkg-worldhosts end
+            // pkg-winrows-wtwin: the `/town` lines typed, with the region stood in (townEconHost.js regionHere)
+            let region = Some(o.region_index()).filter(|r| *r >= 0);
+            let typed = std::mem::take(&mut self.windows.town_econ.typed);
+            let rows = rows.with_words(
+                typed
+                    .into_iter()
+                    .map(|text| crate::hosts::windows::feed::HostWord::TownCommand { text, region })
+                    .collect(),
+            );
             // pkg-winrows-leftovers
             econ_asks = o.book.towns.econ_asks(wall_ms);
             let rows = rows.with_leftovers().with_start_begin(&mut o.book.towns.begun_for, intents);

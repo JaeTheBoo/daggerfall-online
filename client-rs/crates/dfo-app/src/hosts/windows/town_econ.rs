@@ -42,6 +42,9 @@ pub struct TownEconHost {
     // pkg-winrows-econroute
     /// The town walked into: its (region, location index) off the registry, which the book's report carries.
     pub place: Option<(f64, f64)>,
+    // pkg-winrows-wtwin
+    /// The `/town` lines typed since the last frame's rows (world.js onSend -> `townEcon.command`).
+    pub typed: Vec<String>,
 }
 
 /// The book's door onto the page (townEconHost.js's `storage`, `me`, `isTownPixel`, `relayNowS`).
@@ -161,6 +164,26 @@ impl TownEconHost {
             }
             BookCommand::NoteRemove(_) => return None,
         })
+    }
+
+    // pkg-winrows-wtwin
+    /// world.js onSend: a chat line the town's command takes is claimed here, kept for the frame's rows and not sent
+    /// on as chat (`townEcon.command(text, say)` returning true).
+    pub fn claim(&mut self, intents: Vec<dfo_intent::Intent>) -> Vec<dfo_intent::Intent> {
+        intents
+            .into_iter()
+            .filter(|i| match i {
+                dfo_intent::Intent::Ui(a) if a.screen == "chat" && a.verb == "Send" => {
+                    let text = a.args.get(1).map_or("", String::as_str);
+                    let mine = parse_town_command(text).is_some_and(|c| !matches!(c, BookCommand::NoteRemove(_)));
+                    if mine {
+                        self.typed.push(text.to_string());
+                    }
+                    !mine
+                }
+                _ => true,
+            })
+            .collect()
     }
 
     /// A strike's answer.
@@ -728,5 +751,21 @@ mod tests {
         assert_eq!(lines[2], "No guild holds this area.");
         assert!(lines[3].contains("A <a>"));
         assert_eq!(h.panel_lines_at(&Seats, 7.0).len(), 2, "a null area leaves control out");
+    }
+
+    // pkg-winrows-wtwin
+    #[test]
+    fn a_town_line_is_claimed_and_chat_passes() {
+        let send = |t: &str| {
+            dfo_intent::Intent::Ui(dfo_intent::UiAsk {
+                screen: "chat".into(),
+                verb: "Send".into(),
+                args: vec!["local".into(), t.into()],
+            })
+        };
+        let mut h = TownEconHost::default();
+        let left = h.claim(vec![send("/town audit"), send("hello"), send("/town strike 12")]);
+        assert_eq!(left, vec![send("hello")]);
+        assert_eq!(h.typed, vec!["/town audit".to_string(), "/town strike 12".to_string()]);
     }
 }
