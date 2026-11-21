@@ -52,6 +52,7 @@ pub mod sd_omen;
 pub mod sky;
 #[cfg(test)]
 mod sky_pass_test;
+pub mod snow_surface;
 pub mod starfall;
 pub mod textures;
 pub mod vfx_gpu;
