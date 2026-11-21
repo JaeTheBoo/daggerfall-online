@@ -580,6 +580,7 @@ dependencies = [
  "dfo-quest",
  "dfo-realm",
  "dfo-render",
+ "dfo-rulesab",
  "dfo-rulesc",
  "dfo-rulesd",
  "dfo-rulesf",
@@ -975,6 +976,16 @@ dependencies = [
  "dfo-rulesd",
  "dfo-rulesg",
  "dfo-scenerules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesab"
+version = "0.1.0"
+dependencies = [
+ "dfo-rulesg",
+ "dfo-rulesj",
+ "dfo-terrain",
  "serde_json",
 ]
 

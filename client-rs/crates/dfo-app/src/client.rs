@@ -1231,7 +1231,7 @@ impl Client {
             let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
             let now = o.world.sky_clock().0;
             f.fissures = match origin {
-                Some(og) => self.season_sites.frame(now, bay, Some(&self.theatres), og),
+                Some(og) => self.season_sites.frame(now, bay, Some(&self.theatres), Some(&self.scenes3.roads), og),
                 None => Vec::new(),
             };
         }
