@@ -183,6 +183,7 @@ pub struct Driver {
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     acts_asked: Vec<(i64, &'static str)>,
     trade_lend: dfo_net::ui::lend_trade::TradeLend, // pkg-panels-trade
+    trade_held: Option<super::trade_hold::Held>,    // pkg-panels-trade
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -367,6 +368,7 @@ impl Driver {
             level_asked: None,
             acts_asked: Vec::new(),
             trade_lend: Default::default(), // pkg-panels-trade
+            trade_held: None,               // pkg-panels-trade
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -570,9 +572,10 @@ impl Driver {
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 world.heard_account(&ask, &v);
-                if let Some(f) = self.trade_lend.answered(&ask, &v) {
-                    self.relay_socks.send(HOME_SOCK, f); // pkg-panels-trade
+                for step in self.trade_lend.answered(&ask, &v, now) {
+                    self.trade_step(step, world); // pkg-panels-trade
                 }
+                self.trade_market(world); // pkg-panels-trade
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
@@ -884,7 +887,7 @@ impl Driver {
     /// The home's socket's words (realmHome.js helloHome, createHomeSession onFrame).
     fn home_heard(&mut self, ev: SockEvent, world: &mut NetWorld, now: f64) {
         if let SockEvent::Text(_, text) = &ev {
-            if let Some(step) = self.trade_lend.heard(text) {
+            if let Some(step) = self.trade_lend.heard(text, now) {
                 self.trade_step(step, world); // pkg-panels-trade
                 return;
             }
@@ -911,6 +914,9 @@ impl Driver {
     }
 
     fn home_tick(&mut self, world: &mut NetWorld, now: f64) {
+        if let Some(step) = self.trade_lend.tick(now) {
+            self.trade_step(step, world); // pkg-panels-trade
+        }
         let Some(h) = self.home.as_mut() else { return };
         let (events, out) = h.tick(now);
         for f in out {
@@ -1034,7 +1040,14 @@ impl Driver {
             return true;
         }
         match self.trade_lend.ask(req) {
-            Ok(f) => self.relay_socks.send(HOME_SOCK, f),
+            Ok(f) => {
+                self.relay_socks.send(HOME_SOCK, f);
+                // realmGoldAct's reserve: the piece out of the save while the lease is out
+                self.trade_held = self.entity.as_mut().and_then(|e| super::trade_hold::take(e, ask));
+                world.trade.kept =
+                    self.trade_held.iter().filter_map(|h| h.1["provenance"].as_str().map(String::from)).collect();
+                // pkg-panels-trade
+            }
             Err(why) => world.trade_said(account_refusal_text(why).to_string()),
         }
         true
@@ -1046,7 +1059,59 @@ impl Driver {
         match step {
             LendStep::Call(ask) => self.send_route(UiRoute::Account(*ask), 0.0),
             LendStep::Refused(why) => world.trade_said(account_refusal_text(&why).to_string()),
-            LendStep::Back => {}
+            LendStep::Send(f) => self.relay_socks.send(HOME_SOCK, f),
+            LendStep::Settled(s) => self.trade_settled(&s.0, &s.1, world),
+            LendStep::Back | LendStep::Wait => {}
+        }
+    }
+
+    /// pkg-panels-trade: a realm act's outcome (realmGoldAct): the held piece kept out on a yes, back on a refusal,
+    /// left out on silence (a join reads the record); a buy's delivery collected and a collect's piece received
+    /// (vendorHost.js collectedAtPress, tradePack.js receive); a refusal said.
+    fn trade_settled(&mut self, ask: &dfo_net::ui::Ask, v: &Value, world: &mut NetWorld) {
+        let ok = v["ok"] == json!(true);
+        let held = self.trade_held.take();
+        if v["unknown"] != json!(true) {
+            world.trade.kept.clear(); // pkg-panels-trade
+        }
+        if !ok && v["unknown"] != json!(true) {
+            if let (Some(e), Some(h)) = (self.entity.as_mut(), held) {
+                super::trade_hold::put_back(e, h);
+            }
+        }
+        if !ok {
+            let why = v["error"].as_str().unwrap_or("server");
+            return world.trade_said(account_refusal_text(why).to_string());
+        }
+        if ask.path == dfo_net::ui::lend_trade::COLLECT_PATH {
+            let line = self.entity.as_mut().and_then(|e| super::trade_hold::receive(e, &v["data"]["item"], None));
+            world.trade_said(line.unwrap_or_else(|| "That piece cannot be held in your pack.".into()));
+            return;
+        }
+        if let Some(d) = v["data"]["delivery"]["id"].as_str() {
+            world.trade.collects.push(d.to_string());
+        }
+        if let Some(p) = v["data"]["piece"].as_object() {
+            world.trade.minted.push(Value::Object(p.clone()));
+        }
+        self.trade_market(world);
+    }
+
+    /// pkg-panels-trade: the market's pieces heard (a cancel's or a buy's): minted into the pack, and the deliveries
+    /// collected under the lease, one at a time.
+    fn trade_market(&mut self, world: &mut NetWorld) {
+        for p in std::mem::take(&mut world.trade.minted) {
+            if let Some(line) = self.entity.as_mut().and_then(|e| super::trade_hold::mint(e, &p)) {
+                world.trade_said(line);
+            }
+        }
+        if self.trade_lend.busy() || world.trade.collects.is_empty() {
+            return;
+        }
+        let d = world.trade.collects.remove(0);
+        let Some(req) = dfo_net::ui::lend_trade::collect_ask(&mut world.books.social, &d) else { return };
+        if let Ok(f) = self.trade_lend.ask(req) {
+            self.relay_socks.send(HOME_SOCK, f);
         }
     }
 

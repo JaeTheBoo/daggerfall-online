@@ -40,11 +40,9 @@ pub fn piece_name(it: &serde_json::Value) -> String {
 pub fn minted_piece_name(piece: &serde_json::Value) -> String {
     use std::cell::RefCell;
     use std::collections::HashMap;
-    use std::sync::OnceLock;
     thread_local! {
         static NAMES: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
     }
-    static GEN: OnceLock<dfo_loot::generate::Gen> = OnceLock::new();
     let Some(prov) = piece.get("provenance").filter(|p| p.as_str().is_some_and(|s| !s.is_empty())) else {
         return "a crafted piece".into();
     };
@@ -52,17 +50,28 @@ pub fn minted_piece_name(piece: &serde_json::Value) -> String {
     if let Some(n) = NAMES.with(|m| m.borrow().get(&key).cloned()) {
         return n;
     }
-    let gen = GEN.get_or_init(|| dfo_loot::generate::Gen::new(crate::itemart::rules().clone()));
-    let mut ladder = dfo_loot::rarity::Ladder::new(&gen.rules);
-    ladder.hooks.recipe = Some(dfo_rulesd::systems::smith_mint::recipe_hook());
-    let smith = dfo_rulesd::systems::smith_mint::Smith { gen, ladder: &ladder };
-    let made = dfo_rulesd::systems::smith_mint::Made::of(piece);
-    let n = smith.mint_piece(&made, prov).map_or_else(
+    let n = with_smith(|smith| smith.mint_piece(&dfo_rulesd::systems::smith_mint::Made::of(piece), prov)).map_or_else(
         || "a crafted piece".to_string(),
         |it| crate::itemart::rules().item_long_name(&it, Default::default()),
     );
     NAMES.with(|m| m.borrow_mut().insert(key, n.clone()));
     n
+}
+
+/// The anvil's mint (smithItems.js) over the catalogue, read once.
+fn with_smith<T>(f: impl FnOnce(&dfo_rulesd::systems::smith_mint::Smith) -> T) -> T {
+    use std::sync::OnceLock;
+    static GEN: OnceLock<dfo_loot::generate::Gen> = OnceLock::new();
+    let gen = GEN.get_or_init(|| dfo_loot::generate::Gen::new(crate::itemart::rules().clone()));
+    let mut ladder = dfo_loot::rarity::Ladder::new(&gen.rules);
+    ladder.hooks.recipe = Some(dfo_rulesd::systems::smith_mint::recipe_hook());
+    f(&dfo_rulesd::systems::smith_mint::Smith { gen, ladder: &ladder })
+}
+
+/// smithItems.js `mintMarketPiece(piece)`: a market record (bought, collected, or back off a listing) minted from its
+/// record as the anvil mints it, at its wear. None with no provenance or a recipe this client does not mint.
+pub fn mint_market_piece(piece: &serde_json::Value) -> Option<dfo_items::Item> {
+    with_smith(|smith| smith.mint_market_piece(piece))
 }
 
 #[cfg(test)]
