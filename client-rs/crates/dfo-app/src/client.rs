@@ -643,6 +643,11 @@ impl Client {
                     o.driver.body_peeks.extend(back);
                 }
                 o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
+                // pkg-dungeon: the peers' looks, dressed with the server's kits (gsWearHost.js dressedLook)
+                if let Some(r) = o.driver.relay.as_ref() {
+                    let peers = r.peers.values().map(|p| (p.id.as_str(), &p.look));
+                    self.gs.dress(peers, self.combat.gs.hosts.wear.kits());
+                }
             }
         }
         let gs_hosts = &mut self.combat.gs;
