@@ -40,6 +40,10 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     if let Some(c) = sky::captain_of(e, world.acct.captain_tree.as_deref()) {
         feed.captain = Some(c);
     }
+    // pkg-dungeon-windows: sigil.js renownOpens(REVENANT_MIN_RENOWN): online, held until the Renown is known and past it
+    let renown = world.acct.firmament.as_ref().map(|f| f.renown);
+    let book =
+        RevenantBook { held: !renown.is_some_and(|r| r >= dfo_tail::revenant::record::REVENANT_MIN_RENOWN), ..book };
     feed.revenants = Some(Box::new(book));
     // pkg-dungeon-windows: the Arena window's board from the save (arenaGate.js board), on the team page its doors name
     let gm = rows.own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
@@ -1451,7 +1455,7 @@ fn revenant_book(
         let _ = std::fs::write(&p, book.to_string());
     }
     let now = own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
-    RevenantBook { list, now }
+    RevenantBook { list, now, held: false }
 }
 
 /// revenantCompanions.js `setSwornStars(id, ids)` on the first sworn revenant (the one the sky shows): its stars as
@@ -1470,55 +1474,27 @@ fn set_sworn_stars(list: &mut [Value], ids: &[String]) {
     r["rev"] = serde_json::json!(rev + 1.0);
 }
 
-/// src/ui/revenant/revenantPage.js `drawRevenantsPage` over the book (revenant.js `revenantsFor`).
-// shortcut: each row has its name, rank, kind, trait, mood, counts, due minute, fate and sworn state; its lair, scars,
-// learned arts, wrath, weakness and the rule lines (revenantCard.js) are not read, and `held` (Renown under the gate)
-// is read as not held. Upgrade when revenantCard.js's lines are ported.
+/// src/ui/revenant/revenantPage.js `drawRevenantsPage` over the book (revenant.js `revenantsFor`), each card's words
+/// read off its record (revenant_rows). `held` is revenantHeld: online, Renown under the gate (or not yet known).
 struct RevenantBook {
     list: Vec<Value>,
     now: f64,
+    held: bool,
 }
 
 impl dfo_ui_systems::revenant::RevenantsState for RevenantBook {
     fn revenants(&self) -> Vec<dfo_ui_systems::revenant::Revenant> {
-        let s = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).map(str::to_string);
-        let n = |r: &Value, k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         self.list
             .iter()
             .filter(|r| r.get("gone") != Some(&Value::Bool(true)))
-            .map(|r| {
-                let kind = r.get("mobileType").and_then(Value::as_i64).unwrap_or(-1);
-                let mood = s(r, "personality")
-                    .and_then(|p| dfo_tail::revenant::personality::personality(&p))
-                    .map(|p| (p.label.to_string(), p.blurb.to_string()));
-                let sworn = r.get("sworn") == Some(&Value::Bool(true));
-                dfo_ui_systems::revenant::Revenant {
-                    id: s(r, "id").unwrap_or_default(),
-                    name: s(r, "name").unwrap_or_default(),
-                    rank: n(r, "rank") as i32,
-                    kind: dfo_tail::revenant::kinds::enemy_display_name(kind).unwrap_or("Foe").into(),
-                    trait_word: s(r, "trait"),
-                    elite: r.get("elite") == Some(&Value::Bool(true)),
-                    mood,
-                    defeated: r.get("defeated") == Some(&Value::Bool(true)),
-                    fate: s(r, "fate"),
-                    defeated_at: r.get("defeatedAt").and_then(Value::as_f64),
-                    sworn: sworn.then(|| ("with".to_string(), None)),
-                    kills: n(r, "kills") as u32,
-                    escapes: n(r, "escapes") as u32,
-                    returns: n(r, "returns") as u32,
-                    dread: r.get("dread") == Some(&Value::Bool(true)),
-                    due_at: n(r, "dueAt"),
-                    ..Default::default()
-                }
-            })
+            .map(|r| super::revenant_rows::card_of(r, self.now, self.held))
             .collect()
     }
     fn now(&self) -> f64 {
         self.now
     }
     fn held(&self) -> bool {
-        false
+        self.held
     }
     fn on(&self) -> bool {
         true
