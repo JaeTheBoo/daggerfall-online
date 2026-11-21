@@ -5,12 +5,13 @@
 use dfo_intent::{Intent, Player};
 use dfo_magic::cost::calculate_cast_cost;
 use dfo_magic::maker::{
-    blank_effect_settings, enforce_selected, flag_of_index, step_setting, update_allowed_buttons,
-    validate_spell_purchase, MakerEffect, Purchase, Settings, NO_EFFECTS_TEXT,
+    blank_effect_settings, enforce_selected, flag_of_index, step_setting, update_allowed_buttons, MakerEffect,
+    Purchase, Settings, NO_EFFECTS_TEXT,
 };
 use dfo_magic::prices::maker_price;
 use dfo_magic::record::{SpellRecord, SETTING_KEYS};
 use dfo_rulesf::systems::spell::spell_effects::{spell_maker_groups, spell_maker_subgroups};
+use dfo_scenerules::ui::top::spell_maker_window::{SheetSlot, SpellSheet};
 use dfo_ui::image::load_img_art;
 use dfo_ui::msgbox::{BoxRow, MsgBoxArt};
 use dfo_ui::Quads;
@@ -112,9 +113,26 @@ impl SpellMaker {
 
     /// `updateCosts`: (gold price, spell points).
     // CLIENT-DECIDES: the price shown uses the hall factor 1; the realm's act charges its own.
+    // dfo-scenerules SpellSheet::costs holds DFU's empty-sheet quirk (no slot: 0 and 0, not the casting floor).
     fn costs(&self, p: &Player) -> (i64, i64) {
-        let c = calculate_cast_cost(&self.spell(), &skill_of(p), true);
-        (maker_price(c.gold, 1.0) as i64, c.sp as i64)
+        let (g, sp) = self.sheet().costs(|| {
+            let c = calculate_cast_cost(&self.spell(), &skill_of(p), true);
+            (maker_price(c.gold, 1.0), c.sp)
+        });
+        (g as i64, sp as i64)
+    }
+
+    /// The window's sheet as dfo-scenerules' spell_maker_window law reads it (spellMakerWindow.js `_sheet`).
+    fn sheet(&self) -> SpellSheet {
+        let mut s = SpellSheet::default();
+        for (i, c) in self.slots.iter().enumerate().take(s.slots.len()) {
+            s.slots[i] =
+                c.as_ref().map(|c| SheetSlot { kind: c.effect.kind, sub_type: c.effect.sub_type, key: String::new() });
+        }
+        s.update_allowed();
+        (s.range_type, s.element, s.icon, s.name) =
+            (self.range as u8, self.element as u8, f64::from(self.icon), self.name.clone());
+        s
     }
 
     /// `updateAllowedButtons` with the selection held to what is allowed.
@@ -264,12 +282,11 @@ impl SpellMaker {
 
     /// BuyButton_OnMouseClick: the law's checks, then the realm's `spellMake` act (src/net/realm/actKinds.js).
     fn buy(&mut self, p: &Player) -> Out {
-        let kinds: Vec<Option<f64>> = self.slots.iter().map(|s| s.as_ref().map(|c| c.effect.kind as f64)).collect();
         let (gold_cost, _) = self.costs(p);
         // spellMaker.js hasSpellbook: MiscItems' Spellbook template.
         // shortcut: Item carries no group/template, so the piece is known by its name; upgrade when Item has them
         let book = p.items.iter().any(|i| i.name.eq_ignore_ascii_case("spellbook"));
-        match validate_spell_purchase(book, &kinds, p.gold as f64, gold_cost as f64, Some(&self.name)) {
+        match self.sheet().buy_check(book, p.gold as f64, gold_cost as f64) {
             Purchase::Refused(id) => self.win.say(id, Vec::new()),
             Purchase::NoEffects => self.say(NO_EFFECTS_TEXT),
             Purchase::Ok => return Out::Send(make_intent(&self.spell())),
