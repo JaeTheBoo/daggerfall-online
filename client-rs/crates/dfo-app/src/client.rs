@@ -1380,6 +1380,9 @@ impl Client {
             drawn.opaque.extend(self.sprites.dolls(&peers, &mut up));
             // pkg-dungeon end
             upload(&mut self.renderer, gpu, up);
+            // pkg-dungeon: a redrawn or departed peer's old doll let go
+            self.sprites.take_dolls_gone().into_iter().for_each(|k| self.renderer.drop_texture(k));
+            // pkg-dungeon end
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
                 // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.
