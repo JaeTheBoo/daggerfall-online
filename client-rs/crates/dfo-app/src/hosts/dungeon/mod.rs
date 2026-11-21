@@ -22,6 +22,7 @@ pub mod hour_hosts;
 // shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
 #[allow(dead_code)]
 pub mod lair;
+pub mod layout_foes;
 // shortcut: hosts::gs feeds the hold word and drains the told blows; the page-own pool's doors (list, kept, land,
 // flown) resolve blows on foes this page stands loose, and this client stands none (every foe is the server's or a
 // peer's, hosts::combat::foes). Drop the allow if a page pool of its own ever stands.
@@ -91,6 +92,8 @@ pub struct DungeonHosts {
     pub room: RoomLoot,
     /// The loose foes the game server holds.
     pub led: DungeonLed,
+    /// The room's layout foes as the game server streams them.
+    pub layout: layout_foes::LayoutFoes,
     /// The professions' name for the dungeon shown (dungeonIdentity.js).
     pub identity: Option<Value>,
     /// The bounty pack the next dungeon stands (its mobile type and count), and the pack stood.
@@ -165,6 +168,7 @@ impl DungeonHosts {
         self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
         (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
         self.room = RoomLoot::default();
+        self.layout.clear();
         self.arc_out = Default::default();
         self.divers.clear();
         self.bodies.clear();
@@ -230,6 +234,7 @@ impl DungeonHosts {
             Some((s, t)) => out.says.extend(self.gate.frame(s, *t)),
             None => self.gate.leave(),
         }
+        out.cues.append(&mut self.gate.cues);
         if let Some(a) = &mut self.abyss {
             let (lines, ask) = a.frame(f.wall_ms, Some(feet), yaw, Some(f.eye));
             out.says.extend(lines);
@@ -240,6 +245,8 @@ impl DungeonHosts {
         }
         // senseFrame (look round, echo) and wayOutMark (dungeonContext.js 8613, 8149)
         if let Some(arc) = &mut self.arc {
+            // the press's own list: the Delve's vaults and weights (the place's doors and piles are not listed here)
+            self.arc_feed.targets = self.delve.as_ref().map_or_else(Vec::new, Delve::targets);
             let pref = |k: &str| Some(f.store.get(k, "")).filter(|v| !v.is_empty()).map(str::to_owned);
             let t = f.wall_ms / 1000.0;
             self.arc_out = arc.frame(&self.arc_feed, f.eye, feet, t, f.enhanced, &pref);
@@ -292,6 +299,8 @@ impl DungeonHosts {
         }
         // hosts3-sd
         views.extend(crate::hosts::sd::take_views());
+        // the Elite Breach's portcullises (egCircleHost.js egGateStand)
+        views.extend(self.eg.views(gpu, renderer)?);
         if !views.is_empty() || std::mem::take(&mut self.drawn) {
             renderer.set_views(gpu, &views);
         }

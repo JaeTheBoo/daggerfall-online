@@ -670,7 +670,11 @@ impl Client {
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
         self.dungeon.served |= self.combat.gs.hosts.foes.live();
         let pool = &mut self.combat.gs.game.pool;
-        pool.step(&self.world.scene.foes, &self.source.view().mobiles);
+        // hosts3-gaps6: the server's layout foes join the pool beside the told ones (dungeonContext.js applyFoesFrame)
+        let layout = &self.dungeon.layout;
+        let tells = [self.world.scene.foes.as_slice(), &layout.tells()].concat();
+        let mobiles = [self.source.view().mobiles.as_slice(), &layout.mobiles(self.clock_ms, false)].concat();
+        pool.step(&tells, &mobiles);
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
@@ -713,6 +717,14 @@ impl Client {
         if let Some(signed) = signed {
             if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
                 host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+            }
+            // hosts3-gaps6: my words and acts at the Delve's sites, once the room keeps my plan
+            let lv = self.source.player().map_or(1.0, |p| f64::from(p.level));
+            let feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
+            if let Some(d) = self.dungeon.delve.as_mut().filter(|d| d.plan_heard) {
+                for w in d.words(feet, lv) {
+                    host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+                }
             }
             self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
         }
@@ -1255,6 +1267,17 @@ impl Client {
         let still = self.interior.still_flats();
         self.mobiles_drawn |= !still.is_empty();
         // pkg-worldhosts end
+        // hosts3-gaps6: the Burning Court's host bodies and the server's layout foes join the mobiles' billboards
+        // (gateHost.js draw, dungeonContext.js applyFoesFrame)
+        let mut court_host = self.dungeon.gate.mobiles();
+        court_host.extend(self.dungeon.layout.mobiles(self.clock_ms, true));
+        let joined;
+        let mobiles = if court_host.is_empty() {
+            mobiles
+        } else {
+            joined = [mobiles.as_slice(), &court_host].concat();
+            &joined
+        };
         if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;

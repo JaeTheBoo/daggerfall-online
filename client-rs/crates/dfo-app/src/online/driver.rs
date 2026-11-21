@@ -1123,6 +1123,10 @@ impl Driver {
             (a.get(0).and_then(Value::as_str).unwrap_or("").to_string(), a.get(1).cloned().unwrap_or(Value::Null))
         };
         match send {
+            // hosts3-sends: a Delve act from the dungeon's page
+            "send_delve" => {
+                r.send_delve(arg, now);
+            }
             "send_social" => {
                 r.send_social(arg, now);
             }
