@@ -3,6 +3,7 @@
 //! src/net/guild/guildBook.js's `mine` (the guild as its member reads it, fresh GUILD_FRESH_MS). The game layer sends
 //! [`SeatFeed::take_asks`] and hands each answer to [`SeatFeed::heard`].
 //!
+//! Shortcut: the Turning's spread re-read (redTick's `seatWeekOf(nowMs() - turnSpreadMs)`) is the plain week turn here.
 //! Shortcut: townSeatBook.js `dressed(seatAtMapId(townSeats, mapId))` dresses the client's own derived seat
 //! (deriveTownSeats over the hub rows); this reads the list's own row for the key (the service's row is the derived
 //! seat it was reported as, `...s`, dressed in its holder), so an unlisted seat is none here.
@@ -10,6 +11,8 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
+
+use dfo_seats::seat_law::seat_week_of;
 
 use crate::account_routes::{account_guilds_mine, account_seats_list, Ask};
 
@@ -46,7 +49,9 @@ impl SeatFeed {
     /// The reads due at `now` (ms) for `character` (None: no guild read).
     pub fn take_asks(&mut self, now: f64, character: Option<&str>) -> Vec<Ask> {
         let mut out = Vec::new();
-        if !self.list_busy && self.list_at.is_none_or(|at| now - at >= SEAT_LIST_CACHE_MS) {
+        // townSeatBook.js read: held its minutes and only within its seat week (a list before the Turning is last week's)
+        let stale = |at: f64| now - at >= SEAT_LIST_CACHE_MS || seat_week_of(at) != seat_week_of(now);
+        if !self.list_busy && self.list_at.is_none_or(stale) {
             if let Ok(a) = account_seats_list() {
                 self.list_busy = true;
                 out.push(a);
@@ -125,5 +130,12 @@ mod tests {
         let closed = json!({ "ok": false, "error": "seats-closed" });
         f.heard(&asks[0], &closed, 20.0);
         assert!(f.seat_here(&json!(7)).is_none());
+        // a list read just before the Turning is asked again just after it, inside its minutes
+        let turn = dfo_seats::seat_law::SEAT_WEEK0_MS + 3.0 * dfo_seats::seat_law::SEAT_WEEK_MS;
+        let mut g = SeatFeed::default();
+        let a = g.take_asks(turn - 1000.0, None);
+        g.heard(&a[0], &list, turn - 1000.0);
+        assert!(g.take_asks(turn - 10.0, None).is_empty());
+        assert_eq!(g.take_asks(turn + 10.0, None).len(), 1, "the week turned");
     }
 }
