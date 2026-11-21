@@ -47,6 +47,14 @@ dfo-powers = { path = "../dfo-powers" }
 dfo-rulesd = { path = "../dfo-rulesd" }
 # a fresh request id, as crypto.getRandomValues (ui/rids.rs)
 getrandom = "0.3"
+# an approved POI asset is the bytes its sha256 names (poi_feed.rs, as poiFeed.js digests them)
+sha2 = "0.10"
+# the profession book (net/profBook.js) and the nodes' law (net/nodeLaw.js) the gathering ground stands from (prof_ground.rs)
+dfo-trades = { path = "../dfo-trades" }
+dfo-rulesg = { path = "../dfo-rulesg" }
+# the grant reader (grant_law.rs, net/grantLaw.js): its signature check and bytesFromB64url
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+dfo-netrest = { path = "../dfo-netrest" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 indexmap = "2"
 regex = "1"
