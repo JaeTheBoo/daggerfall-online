@@ -104,6 +104,11 @@ pub fn route(screen: &str, verb: &str, a: &Args, character: Option<&str>) -> Opt
         },
         ("town", "econ") => Refused,
         // pkg-winrows-econroute end
+        // pkg-winrows-decor: worldModes.js loadHomeDecor -> accountDecor.list: POST /v1/homes/decor (no seat, no yard).
+        ("homes", "decor") => match (num(a.at(0)), num(a.at(1))) {
+            (Some(map), Some(key)) => account(ar::account_decor_list(&map, &key, &json!(false), &json!(false))),
+            _ => Refused,
+        },
         ("homes" | "marketPieces" | "mentor" | "orderHouse" | "craftWrit", _) => Refused,
         _ => return None,
     };
@@ -123,6 +128,8 @@ mod tests {
     fn every_host_ask_has_its_route() {
         assert!(matches!(go("homes", "sweepGone", &[]), UiRoute::Account(_)));
         assert!(matches!(go("homes", "holdDeed", &["3", "77", "9", ""]), UiRoute::Account(_)));
+        assert!(matches!(go("homes", "decor", &["7", "300"]), UiRoute::Account(_)));
+        assert_eq!(go("homes", "decor", &["x"]), UiRoute::Refused);
         assert!(matches!(go("homes", "holdDeeds", &[]), UiRoute::Local(_)));
         assert!(matches!(go("marketPieces", "take", &["pv", "pack"]), UiRoute::Local(_)));
         assert!(matches!(go("mentor", "word", &[]), UiRoute::Local(_)));

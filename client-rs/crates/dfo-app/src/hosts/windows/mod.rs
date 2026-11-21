@@ -33,6 +33,8 @@ pub mod homes_boot;
 pub mod lockpick;
 // pkg-winrows-locksig
 pub mod lock_meet;
+// pkg-winrows-decor
+pub mod home_decor;
 // pkg-winrows-legacy
 pub mod legacy;
 // pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
@@ -175,6 +177,8 @@ pub struct WindowHosts {
     // pkg-winrows-locksig: the locked doors met and the lock's ear; `lock_plus` is the Plus skin's clips
     pub lock_meet: lock_meet::LockMeet,
     pub lock_plus: bool,
+    // pkg-winrows-decor: an online home's placed pieces, for its trader
+    pub home_decor: home_decor::HomeDecor,
     pub warden: warden::WagonWarden,
     // pkg-winrows-reach2: read by the start's question (StartAsk)
     pub starts: starts::StartsHost,
