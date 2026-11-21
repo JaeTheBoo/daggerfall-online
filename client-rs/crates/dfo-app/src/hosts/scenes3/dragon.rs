@@ -10,7 +10,9 @@
 //! [`DragonKeepHost::shown_feet`] (mine waiting or flying) are their rows.
 
 use dfo_events::dragon::body::{DRAGON_BODY_H, DRAGON_BODY_R};
-use dfo_events::dragon::keep::{dragon_keep_name, dragon_keep_text, keep_shown_at, DragonKeep};
+use dfo_events::dragon::keep::{
+    dragon_keep_name, dragon_keep_text, keep_shown_at, DragonKeep, DRAGON_AWAY, DRAGON_RIDDEN, DRAGON_WAIT_BACK_M,
+};
 use dfo_hosts::foes::dragon::{dragon_aura_lift, dragon_seat_over, DRAGON_MOVING_MPS};
 use dfo_intent::Intent;
 use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
@@ -37,6 +39,7 @@ use super::{ask, HostOut};
 #[derive(Debug, Default)]
 pub struct DragonKeepHost {
     last_feet: Option<[f64; 3]>,
+    was_riding: bool,
     /// The way the player last moved (rad): the dragon is called down behind it.
     pub heading: f64,
     /// The keep as the save holds it (`entity.dragonKeep`), None with no dragon held.
@@ -60,6 +63,35 @@ impl DragonKeepHost {
         if moved.is_none_or(|d| d > 0.3) {
             self.last_feet = Some(f);
         }
+    }
+
+    /// `tick`'s mount and dismount: the keep the save takes now, None when it stands as it was. Mounted, it is
+    /// ridden and the last mount; got down, it waits DRAGON_WAIT_BACK_M behind my last feet (native off the ground's
+    /// `origin` pixel), or is away with nowhere it was left; on a horse or a cart it is not the last mount.
+    pub fn mount_seen(&mut self, riding: bool, other_ride: bool, origin: Option<(i32, i32)>) -> Option<Value> {
+        let k = self.keep.as_ref()?;
+        let was_riding = std::mem::replace(&mut self.was_riding, riding);
+        let mut put = None;
+        if riding && k.where_ != DRAGON_RIDDEN {
+            put = Some(k.ridden());
+        } else if !riding && k.where_ == DRAGON_RIDDEN {
+            put = Some(match (self.last_feet.filter(|_| was_riding), origin) {
+                (Some(f), Some(o)) => {
+                    let h = self.heading;
+                    let (x, z) = (f[0] - h.sin() * DRAGON_WAIT_BACK_M, f[2] - h.cos() * DRAGON_WAIT_BACK_M);
+                    let (cx, cz) = map_pixel_to_world_coords(o.0, o.1);
+                    k.left(x * SCENE_MAP_RATIO + cx, z * SCENE_MAP_RATIO + cz, h)
+                }
+                _ => DragonKeep { where_: DRAGON_AWAY.into(), flight: None, ..k.clone() },
+            });
+        }
+        if other_ride {
+            put = Some(put.as_ref().unwrap_or(k).not_last());
+        }
+        let put = put.filter(|p| p != k)?;
+        let saved = put.saved();
+        self.keep = Some(put);
+        Some(saved)
     }
 
     /// `keep()`: the save's keep (a fresh one for a dragon that has none), None with no dragon in the pack.
@@ -379,6 +411,25 @@ mod tests {
         k.named("", &mut out);
         assert_eq!(out.intents[2], ask("dragon", "rename", vec!["0".into(), "Ember".into()]), "keeps its name");
         assert!(!k.press(&[], KeepMode::Grab, near, [0.0, 0.0, 1.0], feet, &open, &mut out), "no press");
+    }
+
+    #[test]
+    fn mounting_rides_the_keep_and_getting_down_leaves_it_behind_me() {
+        let mut k = DragonKeepHost::default();
+        let dragon = dfo_events::dragon::mount::DRAGON_MOUNT_TEMPLATE;
+        k.read(Some(&json!({ "items": [{ "templateIndex": dragon }] })));
+        assert_eq!(k.mount_seen(false, false, Some((-40, 300))), None, "away, on foot: as it was");
+        let ridden = k.mount_seen(true, false, Some((-40, 300))).expect("mounted");
+        assert_eq!((ridden["where"].as_str(), ridden["last"].as_bool()), (Some("ridden"), Some(true)));
+        assert_eq!(k.mount_seen(true, false, Some((-40, 300))), None);
+        k.tick(Some([0.0, 0.0, 0.0]));
+        k.tick(Some([0.0, 0.0, 1.0]));
+        let left = k.mount_seen(false, false, Some((-40, 300))).expect("got down");
+        let (cx, cz) = map_pixel_to_world_coords(-40, 300);
+        assert_eq!(left["where"], "waiting");
+        assert!((left["nx"].as_f64().unwrap() - cx).abs() < 1e-6, "behind me along my way");
+        assert!((left["nz"].as_f64().unwrap() - (cz - 6.0 * SCENE_MAP_RATIO)).abs() < 1e-6);
+        assert_eq!(k.mount_seen(false, true, None).unwrap()["last"], false, "a horse ridden: not the last");
     }
 
     #[test]

@@ -1248,6 +1248,10 @@ impl Client {
                 crate::input::Mode::Talk => crate::hosts::scenes3::dragon::KeepMode::Talk,
                 crate::input::Mode::Grab => crate::hosts::scenes3::dragon::KeepMode::Grab,
             };
+            // dragonKeepHost.js tick's put: the keep the save takes on a mount or a dismount
+            if let Some((k, e)) = self.scenes3.keep_put.take().zip(o.driver.entity_mut()) {
+                e["dragonKeep"] = k;
+            }
             let at = self.scenes3.dragon_feet;
             let k = &mut self.scenes3.dragon_keep;
             k.press(&frame_intents, mode, broker_eye, broker_fwd, at, &aurum_wall, &mut host_out);

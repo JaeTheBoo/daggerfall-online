@@ -89,6 +89,8 @@ pub struct Scenes3Hosts {
     /// My tamed dragon's bodies this frame (crate::world::sections's mounts): under me out of my head, then waiting
     /// or flying.
     pub mounts: Vec<crate::world::sections::MountRow>,
+    /// The keep the save takes this frame (dragonKeepHost.js tick's put), for the client to write.
+    pub keep_put: Option<Value>,
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
@@ -169,6 +171,7 @@ impl Scenes3Hosts {
             dragon_cam: Default::default(),
             dragon_feet: None,
             mounts: Vec::new(),
+            keep_put: None,
             witches: Default::default(),
             broker: Default::default(), // pkg-panels-trade
             gate_card: None,            // pkg-panels-open
@@ -528,6 +531,10 @@ impl Scenes3Hosts {
             .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
             .cloned();
         self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
+        // dragonKeepHost.js tick: the mount and the dismount seen in the save
+        let origin = f.loaded.and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| f.outside);
+        let other = matches!(self.ride.mode, TransportMode::Horse | TransportMode::Cart);
+        self.keep_put = self.dragon_keep.mount_seen(self.ride.mode == TransportMode::Dragon, other, origin);
         let ridden = (self.ride.mode == TransportMode::Dragon).then_some(self.dragon_keep.look).or(staff_dragon);
         self.dragon_cam.seat = self.dragon_view.ride(ridden);
         // DRAGON-POV: my dragon at my feet while the camera is out of the head
