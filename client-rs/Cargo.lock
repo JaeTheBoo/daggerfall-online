@@ -830,6 +830,7 @@ dependencies = [
  "regex",
  "reqwest",
  "serde_json",
+ "sha2",
  "tokio",
  "tokio-tungstenite",
  "unicode-segmentation",

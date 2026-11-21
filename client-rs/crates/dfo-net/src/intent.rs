@@ -81,6 +81,9 @@ pub struct NetWorld {
     automap_key: Option<String>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
     orders: Vec<String>,
+    /// The approved POIs (`src/poi/poiFeed.js`): the game layer runs [`crate::poi_feed::pump`] on it once a frame and
+    /// the POI host reads its rows (`WorldSource::poi_rows`).
+    pub poi: crate::poi_feed::PoiBook,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -615,6 +618,10 @@ impl WorldSource for NetWorld {
 
     fn scene_rows(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(self.scene_rows_at(now_ms)))
+    }
+
+    fn poi_rows(&self) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.poi.rows()))
     }
 }
 
