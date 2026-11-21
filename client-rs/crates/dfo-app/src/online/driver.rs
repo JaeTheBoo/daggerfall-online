@@ -60,6 +60,13 @@ impl Sockets for WireSockets {
     }
 }
 
+/// spoilHome.js SPOIL_RETRY_MS and SPOIL_RETRY_MOST_MS: the first wait before a share is asked again, and the
+/// longest; FINAL: the answers no later try changes.
+const SPOIL_RETRY_MS: f64 = 2_000.0;
+const SPOIL_RETRY_MOST_MS: f64 = 60_000.0;
+const SPOIL_FINAL: [&str; 10] =
+    ["sign", "acct", "spent", "shape", "off", "hello", "earned", "lapsed", "level", "terms"];
+
 /// The home's socket among the relay's: past any the relay session numbers.
 const HOME_SOCK: SockId = SockId::MAX - 1;
 /// `REALM_IDLE_CHECKPOINT_MS` (realmSaves.js).
@@ -212,6 +219,12 @@ pub struct Driver {
     pub rolled: Vec<(i64, dfo_net::realm_session::RollAnswer)>,
     /// pkg-worldhosts: the character is female (the roll's `g`).
     female: bool,
+    /// The Delve vaults' shares asked of the home: its `q`, the site, the receipt and the wait before a share the
+    /// home could not judge yet is asked again; those waiting to be asked again (when, site, receipt, wait); and the
+    /// shares answered (the site and the pieces, None where the home refused the share).
+    spoils_asked: Vec<(i64, usize, String, f64)>,
+    spoils_again: Vec<(f64, usize, String, f64)>,
+    pub spoiled: Vec<(usize, Option<Vec<Value>>)>,
     /// pkg-worldhosts: the interior's homes asks (onlineHomes.js), and their answers for it to read.
     pub home_asks: Vec<dfo_net::ui::Ask>,
     pub home_heard: Vec<(dfo_net::ui::Ask, Value)>,
@@ -426,6 +439,9 @@ impl Driver {
             home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
             home: None,
             rolled: Vec::new(),
+            spoils_asked: Vec::new(),
+            spoils_again: Vec::new(),
+            spoiled: Vec::new(),
             home_asks: Vec::new(),
             home_heard: Vec::new(),
             female: false,
@@ -1249,6 +1265,13 @@ impl Driver {
                 }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
+                // a Delve vault's share, its receipt handed to the home (delveVaultServed.js, spoilHome.js servedSpoils)
+                Intent::Ui(ask) if ask.screen == "delve" && ask.verb == "spoil" => {
+                    if let (Some(site), Some(r)) = (ask.args.first().and_then(|a| a.parse().ok()), ask.args.get(1)) {
+                        self.ask_spoil(site, r.clone(), SPOIL_RETRY_MS);
+                    }
+                    continue;
+                }
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
                 Intent::Ui(ask) if ask.screen == "stock" && ask.verb == "open" => {
                     let a = dfo_net::ui::args::Args::new(&ask.args);
@@ -1549,6 +1572,9 @@ impl Driver {
         if let Some(step) = self.trade_lend.tick(now) {
             self.trade_step(step, world); // pkg-panels-trade
         }
+        for (_, site, receipt, wait) in self.spoils_again.extract_if(.., |a| a.0 <= now).collect::<Vec<_>>() {
+            self.ask_spoil(site, receipt, wait);
+        }
         let Some(h) = self.home.as_mut() else { return };
         h.jitter = rand01();
         // comeBack: a socket lost after the ready says hello again on a new token, on a backoff
@@ -1568,6 +1594,20 @@ impl Driver {
             self.relay_socks.send(HOME_SOCK, f);
         }
         self.home_events(events, world, now);
+    }
+
+    /// A Delve vault's share asked of the home (spoilHome.js `ask`); with no home the share is the page's own roll,
+    /// which this client never makes, so nothing is laid.
+    // shortcut: a share whose answer never comes is not asked again (the JS asks again after HOME_ANSWER_MS); a
+    // home's answer of any kind is.
+    fn ask_spoil(&mut self, site: usize, receipt: String, wait: f64) {
+        match self.home.as_mut().and_then(|h| h.spoil("delve", &receipt)) {
+            Some((q, frame)) => {
+                self.relay_socks.send(HOME_SOCK, frame);
+                self.spoils_asked.push((q, site, receipt, wait));
+            }
+            None => self.spoiled.push((site, Some(Vec::new()))),
+        }
     }
 
     fn home_events(&mut self, events: Vec<dfo_net::realm_session::HomeEvent>, world: &mut NetWorld, now: f64) {
@@ -1675,6 +1715,29 @@ impl Driver {
                         }
                     }
                     self.rolled.push((q, answer));
+                }
+                HomeEvent::Spoiled { q, answer } => {
+                    let Some(k) = self.spoils_asked.iter().position(|a| a.0 == q) else { continue };
+                    let (_, site, receipt, wait) = self.spoils_asked.remove(k);
+                    let why = answer["why"].as_str().unwrap_or("refused");
+                    match answer["ls"].as_array().filter(|_| answer["ok"] == true) {
+                        Some(ls) => {
+                            let items = crate::hosts::dungeon::delve::vault_pieces(ls);
+                            // the vault's share opens in the loot window, as a pile's stock does
+                            if let Some(mut p) = dfo_intent::WorldSource::player(&*world).cloned() {
+                                let lines = super::sheet::pile_lines(&items, &p);
+                                p.loot = Some(dfo_intent::Loot { title: String::new(), items: lines });
+                                world.set_player(Some(p));
+                            }
+                            self.spoiled.push((site, Some(items)));
+                        }
+                        // a home that holds no rules for spoils: the page's own roll, which this client never makes
+                        None if why == "off" => self.spoiled.push((site, Some(Vec::new()))),
+                        None if SPOIL_FINAL.contains(&why) => self.spoiled.push((site, None)),
+                        None => {
+                            self.spoils_again.push((now + wait, site, receipt, (wait * 2.0).min(SPOIL_RETRY_MOST_MS)))
+                        }
+                    }
                 }
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;

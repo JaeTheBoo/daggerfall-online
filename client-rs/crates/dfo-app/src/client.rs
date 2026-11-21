@@ -1240,8 +1240,18 @@ impl Client {
         // hosts3-sends: the service's answers to the scene hosts' asks, each to the host that asked; online, the Delve's
         // plan word and the questlines' claims due are sent
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
-        let (answers, signed) =
-            online.map_or((Vec::new(), None), |o| (o.world.take_host_answers(), Some(o.world.signed_in)));
+        let (answers, signed, spoiled) = online.map_or((Vec::new(), None, Vec::new()), |o| {
+            (o.world.take_host_answers(), Some(o.world.signed_in), std::mem::take(&mut o.driver.spoiled))
+        });
+        // the Delve vaults' shares: asked of the home, and laid in the vault as it answers
+        if let Some(d) = self.dungeon.delve.as_mut() {
+            for (site, items) in spoiled {
+                host_out.says.extend(d.laid(site, items));
+            }
+            for (site, receipt) in std::mem::take(&mut d.asks) {
+                host_out.intents.push(crate::hosts::combat::ask("delve", "spoil", vec![site.to_string(), receipt]));
+            }
+        }
         for (route, body, a) in answers {
             if route == "accountGuilds.arms" {
                 // pkg-dungeon

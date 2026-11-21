@@ -249,6 +249,8 @@ pub enum HomeEvent {
     Lost(String),
     /// A stock roll's answer (`rolled`, realmHome.js rollAnswer), by its `q`.
     Rolled { q: i64, answer: RollAnswer },
+    /// A receipt's spoils answered (`spoiled`, realmHome.js spoil): the frame, by its `q`.
+    Spoiled { q: i64, answer: Value },
     /// comeBack's hello found the home holding this page's save: the session goes on at the home's `seq`.
     Back { seq: i64 },
 }
@@ -408,6 +410,17 @@ impl HomeSession {
             f["g"] = json!(g);
         }
         Some((q, stringify(&f)))
+    }
+
+    /// realmHome.js spoil's frame: a relay's receipt `r` of the spoils pool `p` handed to the home, which has the game
+    /// server roll it: `{ t: 'spoil', q, p, r }`. None while no home holds the character.
+    pub fn spoil(&mut self, p: &str, r: &str) -> Option<(i64, String)> {
+        if !self.ready || self.lost.is_some() {
+            return None;
+        }
+        self.gain_n += 1;
+        let q = self.gain_n;
+        Some((q, stringify(&json!({ "t": "spoil", "q": q, "p": p, "r": r }))))
     }
 
     /// The hello once the socket opened (helloHome `onopen`); the home has HOME_ANSWER_MS to say `ready`.
@@ -625,6 +638,11 @@ impl HomeSession {
             "rolled" => {
                 if let Some(q) = f["q"].as_i64() {
                     ev.push(HomeEvent::Rolled { q, answer: roll_answer(&f) });
+                }
+            }
+            "spoiled" => {
+                if let Some(q) = f["q"].as_i64() {
+                    ev.push(HomeEvent::Spoiled { q, answer: f.clone() });
                 }
             }
             // a `did` for this page: its mark, or none (the answer on the socket that asked)
@@ -982,6 +1000,22 @@ mod tests {
         );
         let (ev, _) = s.heard(&json!({"t":"rolled","q":2,"ok":false,"why":"seat"}).to_string(), 0.0);
         assert_eq!(ev, vec![HomeEvent::Rolled { q: 2, answer: RollAnswer::No { why: "seat".into() } }]);
+    }
+
+    #[test]
+    fn a_receipt_is_handed_to_the_home_and_its_spoils_heard() {
+        let mut s = HomeSession::new("m".into());
+        assert!(s.spoil("delve", "rc").is_none(), "no home ready");
+        s.ready = true;
+        let (q, f) = s.spoil("delve", "rc").unwrap();
+        let f: Value = serde_json::from_str(&f).unwrap();
+        assert_eq!(
+            (f["t"].as_str(), f["q"].as_i64(), f["p"].as_str(), f["r"].as_str()),
+            (Some("spoil"), Some(q), Some("delve"), Some("rc"))
+        );
+        let word = json!({"t":"spoiled","q":q,"ok":true,"s":"x","ls":[]});
+        let (ev, _) = s.heard(&word.to_string(), 0.0);
+        assert_eq!(ev, vec![HomeEvent::Spoiled { q, answer: word }]);
     }
 
     #[test]

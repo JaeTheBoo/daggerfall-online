@@ -422,9 +422,9 @@ impl Delve {
             }
             "v" => {
                 let receipt = w.get("r").and_then(Value::as_str).unwrap_or("");
-                // shortcut: no spoils home stands in dfo-app, so a served share is always asked for (`asks`) and an
-                // unserved one (the page's own roll) is not stood: the client rolls nothing.
-                match open_vault_share(self.served, receipt, || None) {
+                // the online page's share is always the home's to roll: the driver asks it (`asks`), and with no home
+                // lays nothing, since this client rolls no vault of its own
+                match open_vault_share(true, receipt, || None) {
                     VaultShare::Ask => self.asks.push((r.site.i as usize, receipt.to_string())),
                     VaultShare::Lay(Some(items)) => r.vault = Some(items),
                     VaultShare::Lay(None) => out.push(delve_line("vault", "notYours", 0.0, 0.0)),
@@ -457,6 +457,19 @@ impl Delve {
         } else if m == Some(NO_HELD) && now - r.held_at >= DELVE_HELD_SAY_MS {
             r.held_at = now;
             out.push(delve_line("room", "held", 0.0, 0.0));
+        }
+    }
+
+    /// A share the home answered for site `i` (openVaultShare's `show`): its pieces laid in the vault, or the line
+    /// that it is not mine where the home refused it.
+    pub fn laid(&mut self, i: usize, items: Option<Vec<Value>>) -> Vec<String> {
+        let Some(r) = self.runs.get_mut(i) else { return Vec::new() };
+        match items {
+            Some(items) => {
+                r.vault = Some(items);
+                Vec::new()
+            }
+            None => vec![delve_line("vault", "notYours", 0.0, 0.0)],
         }
     }
 
@@ -554,7 +567,8 @@ impl Delve {
             .collect()
     }
 
-    // shortcut: the loot window opens on the vault once the spoils home answers in dfo-app; drop the allow then.
+    // shortcut: the share's loot window opens as the home answers (online/driver.rs); a press on the won chest
+    // (delveHost.js takeLoot's `delve:`) opens it again once the dungeon's presses reach the Delve.
     #[allow(dead_code)]
     /// A won site's vault, as the home laid my share.
     pub fn vault(&self, i: usize) -> Option<&[Value]> {
@@ -679,6 +693,17 @@ impl Delve {
             })
             .collect()
     }
+}
+
+/// delveVaultServed.js `laid` over the home's roll: the pieces to lay in the vault.
+// shortcut: the roll's gold rides as a gold pieces piece of the vault, taken as its other pieces are (the JS pays it at
+// once under the spoil's claim, spoilGold); pay it with that claim once the page's gold claims stand in dfo-app.
+pub fn vault_pieces(roll: &[Value]) -> Vec<Value> {
+    let laid = dfo_scenerules::scenes::delve::delve_vault_served::vault_laid(roll);
+    let gold = laid.gold.iter().map(|g| {
+        json!({ "group": "Currency", "templateIndex": dfo_items::inventory::GOLD_TEMPLATE, "stackCount": g["gold"] })
+    });
+    gold.chain(laid.items).collect()
 }
 
 /// delvePieces.js `put`: a mark as the telegraph pass's shape, in the weight style from the blow pool.
@@ -1168,6 +1193,18 @@ mod tests {
         assert_eq!(own.wards[0].site, "delve:0");
         let w = d.words([10.0, 0.0, 0.0], 5.0);
         assert_eq!(w[0]["hb"].as_f64(), Some(1.0), "one blow on my relic");
+    }
+
+    #[test]
+    fn the_homes_share_is_laid_in_the_vault() {
+        let mut d = host("hold");
+        let roll = vec![json!({ "kind": "gold", "gold": 40 }), json!({ "kind": "item", "item": { "id": 7 } })];
+        let pieces = vault_pieces(&roll);
+        assert_eq!(pieces[0]["stackCount"], json!(40));
+        assert_eq!(pieces[1], json!({ "id": 7 }));
+        assert!(d.laid(0, Some(pieces)).is_empty());
+        assert_eq!(d.vault(0).map(<[Value]>::len), Some(2));
+        assert_eq!(d.laid(0, None).len(), 1, "a refused share is said not mine");
     }
 
     #[test]
