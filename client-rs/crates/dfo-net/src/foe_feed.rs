@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use dfo_actors::ai::foe_blows::{blow_phase, make_blow, Blow, BLOW_COLOR, IRON_COLOR};
+use dfo_actors::ai::foe_blows::{blow_phase, make_blow, Blow, Phase, BLOW_COLOR, BLOW_SHATTER, IRON_COLOR};
 use dfo_actors::ai::tactics::{foe_glint, BrainBlow, BrainState};
 use dfo_actors::ai::tells::{blow, TELL_IRON_EXTRA};
 use serde_json::Value;
@@ -50,6 +50,9 @@ pub struct FoeTell {
     /// Its wound-up blow's ground mark while it is drawn (src/ai/puppetBlows.js applyBlowRecord's `setLiveBlow`): at
     /// the record's `wo`, turned to `wy`, a leap's point `wp`; kept through its landing's flash and a feint's cut.
     pub blow: Option<Blow>,
+    /// The mark's phase where it is not the clock's: a wind-up its owner staggered, shattering (foeBlows.js
+    /// shatterBlow's shard).
+    pub blow_phase: Option<Phase>,
 }
 
 /// A puppet's synthetic brain: the wind-up its owner's word stands, and the serial of the last one stood.
@@ -61,6 +64,8 @@ struct Brain {
     wn: Option<i64>,
     /// The live blow's ground mark (the JS's `_live` entry for this puppet).
     mark: Option<Blow>,
+    /// When the mark broke into shards (shatterBlow).
+    shattered: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -335,6 +340,27 @@ fn staff_bosses(data: &Value) -> HashSet<u64> {
 }
 
 impl Brain {
+    /// The mark to draw at `now` and its phase where the clock's is not it (drawableBlows' live one, or its shard).
+    fn drawn(&mut self, now: f64) -> (Option<Blow>, Option<Phase>) {
+        let Some(m) = self.mark.as_ref() else { return (None, None) };
+        if let Some(at) = self.shattered {
+            let after = now - at;
+            if !(0.0..=BLOW_SHATTER).contains(&after) {
+                self.mark = None;
+                self.shattered = None;
+                return (None, None);
+            }
+            let t = ((at - m.start) / (m.land - m.start)).clamp(0.0, 1.0);
+            let phase = Phase { t, flash: 0.0, cut: None, shatter: Some(1.0 - after / BLOW_SHATTER) };
+            return (Some(m.clone()), Some(phase));
+        }
+        if blow_phase(m, now).is_none() {
+            self.mark = None;
+            return (None, None);
+        }
+        (Some(m.clone()), None)
+    }
+
     /// landPuppetBlow's part the glint reads: the blow is gone and the brain engages.
     fn land(&mut self) {
         self.s.blow = None;
@@ -395,6 +421,7 @@ impl Brain {
                             let v: Vec<f64> = a.iter().filter_map(Value::as_f64).collect();
                             [v[0], v[1], v[2]]
                         });
+                        self.shattered = None;
                         self.mark = wo.and_then(|o| {
                             let color = Some(if iron { IRON_COLOR } else { BLOW_COLOR });
                             let guard = if iron { "iron" } else { "poise" };
@@ -403,8 +430,7 @@ impl Brain {
                             b.ahead = r.get("wp").and_then(Value::as_f64).filter(|p| p.is_finite());
                             Some(b)
                         });
-                        // shortcut: the mark is not fitted to the ground (foeBlows.js fitBlowToGround needs the
-                        // place's collider); it lies flat at `wo`
+                        // the client fits it to the place's ground (fitBlowToGround over its collider)
                     }
                 }
             }
@@ -413,7 +439,8 @@ impl Brain {
                 let feint = self.s.blow.as_ref().is_some_and(|b| b.feint);
                 match self.mark.as_mut() {
                     Some(m) if ws != Some(2) && feint => m.cut = Some(now),
-                    // shortcut: a stagger's shatter (shatterBlow) is not drawn; the mark goes at once
+                    // a stagger shatters it (shatterBlow); any other break takes it down
+                    Some(_) if ws == Some(1) => self.shattered = Some(now),
                     _ if ws != Some(2) => self.mark = None,
                     _ => {}
                 }
@@ -519,12 +546,7 @@ impl FoeBook {
                     b.turn(now);
                     foe_glint(Some(&b.s), now, reduced)
                 });
-                let blow = f.brain.as_mut().and_then(|b| {
-                    if b.mark.as_ref().is_some_and(|m| blow_phase(m, now).is_none()) {
-                        b.mark = None;
-                    }
-                    b.mark.clone()
-                });
+                let (blow, blow_phase) = f.brain.as_mut().map_or((None, None), |b| b.drawn(now));
                 out.push(FoeTell {
                     owner: owner.clone(),
                     id,
@@ -537,6 +559,7 @@ impl FoeBook {
                     phase: (seq * 1.7) % 6.28,
                     glint,
                     blow,
+                    blow_phase,
                 });
             }
         }
@@ -594,5 +617,17 @@ mod blow_tests {
         assert!((m.land - 10.6).abs() < 1e-9);
         assert!(b.tells(10.7, false, false)[0].blow.is_some(), "its landing's flash");
         assert!(b.tells(12.0, false, false)[0].blow.is_none());
+    }
+
+    #[test]
+    fn a_staggered_wind_up_shatters() {
+        let mut b = FoeBook::default();
+        let rec = json!({"i": 3, "t": 5, "wk": 2, "wy": 0.0, "wl": 900, "wo": [0.0, 0.0, 0.0], "wn": 1});
+        b.heard("onFoes", &[json!("p1"), json!({"n": 1, "f": [rec]})], 10.0);
+        b.heard("onFoes", &[json!("p1"), json!({"n": 2, "f": [{"i": 3, "t": 5, "ws": 1}]})], 10.3);
+        let t = b.tells(10.4, false, false);
+        let s = t[0].blow_phase.and_then(|p| p.shatter).expect("its shard");
+        assert!((s - (1.0 - 0.1 / BLOW_SHATTER)).abs() < 1e-9);
+        assert!(b.tells(10.7, false, false)[0].blow.is_none(), "gone after the shatter");
     }
 }

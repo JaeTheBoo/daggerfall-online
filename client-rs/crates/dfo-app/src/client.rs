@@ -1278,6 +1278,15 @@ impl Client {
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
+            // pkg-dungeon: each blow laid on the place's ground (puppetBlows.js applyBlowRecord's fitBlowToGround)
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                let c = o.collider();
+                let down = |p: [f64; 3], max: f64| Some(c.raycast(p, [0.0, -1.0, 0.0], max, false));
+                for b in &mut self.world.scene.blows {
+                    dfo_actors::ai::foe_blows::fit_blow_to_ground(&mut b.blow, &down);
+                }
+            }
+            // pkg-dungeon end
         }
     }
 
