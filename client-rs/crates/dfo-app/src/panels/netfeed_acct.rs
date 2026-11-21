@@ -29,6 +29,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
     feed.questlines = Some(Box::new(QlOffers::of(e)));
+    feed.revenants = Some(Box::new(revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref())));
     feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model(e))));
     // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
     // it lands (asked on opening, AcctBook::shown)
@@ -952,6 +953,97 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
     }
 }
 
+/// The client's revenant book: src/systems/revenant/revenant.js's app-storage mirror (`dagger.revenant.<characterId>`,
+/// `{ v: 1, list, lastDay }`), kept as `<config dir>/revenant/<characterId>.json`.
+// CLIENT-DECIDES: one JSON file a character under the client's config folder stands for the JS's localStorage key; the
+// save's own slot (`modData.Revenant`) is merged with it (mergeRevenants: the higher revision of each id) when the page
+// is fed, and the merged book is written back, so a revenant the save forgot is still remembered (ensureMirror).
+fn revenant_path(dir: &std::path::Path, character: &str) -> Option<std::path::PathBuf> {
+    // the id is the save's own (characterId.js mintCharacterId); anything that could leave the folder is refused
+    let ok = !character.is_empty() && character.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    ok.then(|| dir.join("revenant").join(format!("{character}.json")))
+}
+
+/// The book merged now (the save's list and the mirror's), written back when it moved.
+fn revenant_book(e: &Value, own_minutes: Option<f64>, dir: Option<&std::path::Path>) -> RevenantBook {
+    use dfo_tail::revenant::record::{merge_revenants, sanitize_day};
+    let slot = e.pointer("/modData/Revenant");
+    let saved = slot.and_then(|s| s.get("list")).and_then(Value::as_array).cloned().unwrap_or_default();
+    let path = dir.zip(e.get("characterId").and_then(Value::as_str)).and_then(|(d, c)| revenant_path(d, c));
+    let mirror: Option<Value> =
+        path.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok());
+    let kept = mirror.as_ref().and_then(|m| m.get("list")).and_then(Value::as_array).cloned().unwrap_or_default();
+    let list = merge_revenants(&saved, &kept, &|v| v.clone());
+    let day = |v: Option<&Value>| sanitize_day(v.and_then(|v| v.get("lastDay")));
+    let last_day = match (day(slot), day(mirror.as_ref())) {
+        (Some(a), Some(b)) => Some(a.max(b)),
+        (a, b) => a.or(b),
+    };
+    let book = serde_json::json!({ "v": 1, "list": list, "lastDay": last_day });
+    if let Some(p) = path.filter(|_| mirror.as_ref() != Some(&book)) {
+        // a book that cannot be written is the save's alone (the JS's "storage full or gone")
+        let _ = p.parent().map(std::fs::create_dir_all);
+        let _ = std::fs::write(&p, book.to_string());
+    }
+    let now = own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
+    RevenantBook { list, now }
+}
+
+/// src/ui/revenant/revenantPage.js `drawRevenantsPage` over the book (revenant.js `revenantsFor`).
+// shortcut: each row has its name, rank, kind, trait, mood, counts, due minute, fate and sworn state; its lair, scars,
+// learned arts, wrath, weakness and the rule lines (revenantCard.js) are not read, and `held` (Renown under the gate)
+// is read as not held. Upgrade when revenantCard.js's lines are ported.
+struct RevenantBook {
+    list: Vec<Value>,
+    now: f64,
+}
+
+impl dfo_ui_systems::revenant::RevenantsState for RevenantBook {
+    fn revenants(&self) -> Vec<dfo_ui_systems::revenant::Revenant> {
+        let s = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).map(str::to_string);
+        let n = |r: &Value, k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+        self.list
+            .iter()
+            .filter(|r| r.get("gone") != Some(&Value::Bool(true)))
+            .map(|r| {
+                let kind = r.get("mobileType").and_then(Value::as_i64).unwrap_or(-1);
+                let mood = s(r, "personality")
+                    .and_then(|p| dfo_tail::revenant::personality::personality(&p))
+                    .map(|p| (p.label.to_string(), p.blurb.to_string()));
+                let sworn = r.get("sworn") == Some(&Value::Bool(true));
+                dfo_ui_systems::revenant::Revenant {
+                    id: s(r, "id").unwrap_or_default(),
+                    name: s(r, "name").unwrap_or_default(),
+                    rank: n(r, "rank") as i32,
+                    kind: dfo_tail::revenant::kinds::enemy_display_name(kind).unwrap_or("Foe").into(),
+                    trait_word: s(r, "trait"),
+                    elite: r.get("elite") == Some(&Value::Bool(true)),
+                    mood,
+                    defeated: r.get("defeated") == Some(&Value::Bool(true)),
+                    fate: s(r, "fate"),
+                    defeated_at: r.get("defeatedAt").and_then(Value::as_f64),
+                    sworn: sworn.then(|| ("with".to_string(), None)),
+                    kills: n(r, "kills") as u32,
+                    escapes: n(r, "escapes") as u32,
+                    returns: n(r, "returns") as u32,
+                    dread: r.get("dread") == Some(&Value::Bool(true)),
+                    due_at: n(r, "dueAt"),
+                    ..Default::default()
+                }
+            })
+            .collect()
+    }
+    fn now(&self) -> f64 {
+        self.now
+    }
+    fn held(&self) -> bool {
+        false
+    }
+    fn on(&self) -> bool {
+        true
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -978,5 +1070,21 @@ mod tests {
         assert!(titles.iter().filter(|e| e.key != "spirewalker").all(|e| !e.worn));
         assert_eq!(questline_of("doorwarden"), Some("burningDoors"));
         assert!(!wardrobe_entries(WardrobeKind::Glyph, &w, 0.0).is_empty());
+    }
+
+    #[test]
+    fn the_revenant_book_keeps_what_the_save_forgot() {
+        use dfo_ui_systems::revenant::RevenantsState;
+        let dir = std::env::temp_dir().join(format!("dfo-acct-rvn-{}", std::process::id()));
+        let r = |id: &str, rev: i64| serde_json::json!({ "id": id, "rev": rev, "mobileType": 7, "given": "Grushnak", "epithet": "the Butcher", "rank": 2 });
+        let save =
+            serde_json::json!({ "characterId": "c1", "modData": { "Revenant": { "v": 1, "list": [r("a", 1)] } } });
+        assert_eq!(revenant_book(&save, Some(5.0), Some(&dir)).revenants().len(), 1);
+        let later =
+            serde_json::json!({ "characterId": "c1", "modData": { "Revenant": { "v": 1, "list": [r("b", 1)] } } });
+        let book = revenant_book(&later, None, Some(&dir));
+        assert_eq!(book.revenants().len(), 2, "the mirror keeps a");
+        assert!(revenant_path(&dir, "../x").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
