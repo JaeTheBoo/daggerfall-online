@@ -581,6 +581,7 @@ dependencies = [
  "dfo-realm",
  "dfo-render",
  "dfo-rulesab",
+ "dfo-rulesac",
  "dfo-rulesc",
  "dfo-rulesd",
  "dfo-rulesf",
@@ -987,6 +988,21 @@ dependencies = [
  "dfo-rulesg",
  "dfo-rulesj",
  "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesac"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-events",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-sysa",
+ "dfo-sysb",
+ "indexmap",
  "serde_json",
 ]
 

@@ -99,6 +99,41 @@ pub struct TownPanelHost {
     stamp: Option<(Option<f64>, f64)>,
     /// The panel folded to its name (the `townPanelFolded` pref).
     pub folded: bool,
+    /// `openNotice`'s rows for the Notice window: the board's lines, the town's name row left out.
+    pub notice_lines: Vec<String>,
+}
+
+/// ui/messageBox.js `tokenRows`: a row closes at each line break or justify token; a row is `{ text }`.
+fn token_rows(tokens: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    use dfo_sysa::bulletin_board::{RSC_JUSTIFY_CENTER, RSC_NEW_LINE, TOKEN_TEXT};
+    const RSC_JUSTIFY_LEFT: i64 = 0xfc;
+    let mut rows = Vec::new();
+    let mut cur = String::new();
+    for t in tokens {
+        let f = t.get("formatting").and_then(serde_json::Value::as_i64);
+        if let Some(f) = f.filter(|f| [RSC_NEW_LINE, RSC_JUSTIFY_CENTER, RSC_JUSTIFY_LEFT].contains(f)) {
+            let center = f == RSC_JUSTIFY_CENTER;
+            rows.push(serde_json::json!({ "text": std::mem::take(&mut cur), "center": center }));
+        } else if f == Some(TOKEN_TEXT) {
+            cur.push_str(t.get("text").and_then(serde_json::Value::as_str).unwrap_or(""));
+        }
+    }
+    if !cur.is_empty() {
+        rows.push(serde_json::json!({ "text": cur, "center": false }));
+    }
+    rows
+}
+
+/// townPanelHost.js openNotice: bulletinBoard.js `bulletinBoardRows(town.shown, news, tokenRows)`, each row's text, the
+/// first dropped when it is the town's shown name.
+pub fn notice_lines(shown: &str, news: Option<&[serde_json::Value]>) -> Vec<String> {
+    let rows = dfo_sysa::bulletin_board::bulletin_board_rows(Some(shown), news, token_rows);
+    rows.iter()
+        .map(|r| r.get("text").and_then(serde_json::Value::as_str).unwrap_or("").to_string())
+        .enumerate()
+        .filter(|(i, t)| !(*i == 0 && t == shown))
+        .map(|(_, t)| t)
+        .collect()
 }
 
 impl TownPanelHost {

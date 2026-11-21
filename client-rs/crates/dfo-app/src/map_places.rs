@@ -8,7 +8,8 @@
 //! `carriageTown` (heldMap.js carriageAt).
 //!
 //! Past the Bay a capital's slices are its plan's (each named as its capital, a street known once found).
-//! shortcut: no isles past the Veil (`ether`: dfo-app has no Eltheric Sea). Upgrade when the ether places reach dfo-app.
+//! Past the Veil an isle's port or ruin is its own place (etherPlaces.js etherPlaceIsle), known once charted or found.
+//! shortcut: an isle's place is answered as its clone (no index row is built for it).
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -45,6 +46,10 @@ pub struct MapPlaces {
     wild: Option<Arc<crate::online::wild_book::WildSources>>,
     /// Each Bay place's exterior block names, read from MAPS.BSA once on the first carriage ask.
     blocks: std::sync::OnceLock<HashMap<(i64, i64), Vec<String>>>,
+    // pkg-winrows-ether
+    /// The captain's charted isles (`"cx,cy"` keys, captainLedger.js isCharted).
+    // shortcut: nothing fills it yet (the travel map reads no save); feed it from modData.Captain.ether.charted.
+    pub charted: HashSet<String>,
 }
 
 fn arena_kind(kind: &str) -> f64 {
@@ -196,6 +201,38 @@ impl MapPlaces {
     }
 }
 
+// pkg-winrows-ether
+impl MapPlaces {
+    /// mapPlacesHost.js tvPlaceSummary's ether arm: past the Veil (the sea standing, `etherSea`) the isle's own place
+    /// on its pixel (tvEtherPlace), known as tvEtherKnown reads it: charted, or its map id discovered.
+    fn ether_place(&self, px: f64, py: f64, discovered: &dyn Fn(f64) -> bool) -> Option<Option<PlaceSummary>> {
+        use dfo_terrain::ether::{in_ether, isle_at, Kind, CELL_PX, X0, Y0};
+        let (x, y) = (px as i32, py as i32);
+        if !crate::online::harbour_rows::ether_sea_on() || !in_ether(x, y) {
+            return None;
+        }
+        let isle = isle_at(x, y).filter(|i| i.px == x && i.py == y && matches!(i.kind, Kind::Port | Kind::Ruin));
+        let Some(_) = isle else { return Some(None) };
+        let (cx, cy) = ((x - X0).div_euclid(CELL_PX), (y - Y0).div_euclid(CELL_PX));
+        let key = format!("{cx},{cy}");
+        let map_id = f64::from(dfo_worldrules::place_ids::ether_place_id(cx as u32, cy as u32));
+        if !self.charted.contains(&key) && !discovered(map_id) {
+            return Some(None);
+        }
+        let name = crate::online::ether::isle_by_key(&key).map(|i| i.name).unwrap_or_default();
+        Some(Some(PlaceSummary {
+            px,
+            py,
+            name,
+            map_id,
+            region_index: f64::from(dfo_worldrules::place_ids::ETHER_REGION),
+            location_index: dfo_worldrules::place_ids::ether_location_index(cx as u32, cy as u32) as f64,
+            location_type: None,
+            of: dfo_ruleso::map_places::SummaryOf::Ether,
+        }))
+    }
+}
+
 /// The stores with each Bay place's blocks read from MAPS.BSA (carriageTown reads them; the summaries need none).
 struct Full<'a>(&'a MapPlaces);
 
@@ -234,7 +271,7 @@ struct Known<'a> {
 
 impl MapPlacesHost for Known<'_> {
     fn ether(&self, x: f64, y: f64) -> Option<Option<PlaceSummary>> {
-        self.m.ether(x, y)
+        self.m.ether_place(x, y, &|id| dfo_ruleso::map_places::has_discovered(self, id))
     }
     fn hall(&self, x: f64, y: f64) -> Option<(String, f64)> {
         self.m.hall(x, y)
@@ -260,8 +297,8 @@ impl MapPlacesHost for Known<'_> {
 }
 
 impl MapPlacesHost for MapPlaces {
-    fn ether(&self, _: f64, _: f64) -> Option<Option<PlaceSummary>> {
-        None
+    fn ether(&self, x: f64, y: f64) -> Option<Option<PlaceSummary>> {
+        self.ether_place(x, y, &|id| dfo_ruleso::map_places::has_discovered(self, id))
     }
     /// mapPlacesHost.js tvPlaceSummary: `wildHallAt(wildActiveNow(), px, py) ? wildHallStand(px, py)`.
     fn hall(&self, px: f64, py: f64) -> Option<(String, f64)> {
@@ -297,6 +334,18 @@ impl MapPlacesHost for MapPlaces {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn veilhaven_answers_once_charted() {
+        let mut m = MapPlaces::default();
+        // with no discovered set every place shows (reveal_all), so read through an empty known set
+        let none = HashSet::new();
+        assert_eq!(m.summary_known(8068.0, -5185.0, false, Some(&none)), None, "not charted");
+        m.charted.insert("800,249".into());
+        let s = m.summary_known(8068.0, -5185.0, false, Some(&none)).expect("charted");
+        assert_eq!((s.name.as_str(), s.region_index), ("Veilhaven", 19.0));
+        assert!(m.summary_known(8000.0, -5185.0, false, Some(&none)).is_none(), "open sea");
+    }
 
     #[test]
     fn past_bay_place_by_kind_and_named() {

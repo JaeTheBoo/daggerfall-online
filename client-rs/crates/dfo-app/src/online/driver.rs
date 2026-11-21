@@ -246,6 +246,9 @@ pub struct Driver {
     // naval
     /// The hub's sea words (`onWdun`: the fleets' `st` and `fd`), for the sea's ventures.
     pub wdun: Vec<Value>,
+    // pkg-winrows-relayfeeds
+    /// The hub's clock less mine, ms, off its last `wdun` word's `now` (world.js `_wdunSkew`); 0 before one is heard.
+    pub wdun_skew: f64,
     /// The horse and the cart the save's pack holds (mountRig.js's transport rows), which the mount toggles through.
     pub owned: dfo_ui_cards::transport::Owned,
     /// pkg-staff feed: the follow's own hub link and eye (staff_link.rs), while a target is picked.
@@ -447,6 +450,7 @@ impl Driver {
             wref: Vec::new(),
             staff: StaffWords::default(),
             wdun: Vec::new(),
+            wdun_skew: 0.0, // pkg-winrows-relayfeeds
             owned: Default::default(),
             staff_links: None,
             harvested: Vec::new(),
@@ -1148,6 +1152,10 @@ impl Driver {
             // naval: the hub's word of the fleets
             if let Event::Feature { on: "onWdun", args } = &e {
                 self.wdun.extend(args.first().cloned());
+                // pkg-winrows-relayfeeds: world.js wdunWord `_wdunSkew = w.now - now`
+                if let Some(now) = args.first().and_then(|w| w.get("now")).and_then(Value::as_f64) {
+                    self.wdun_skew = wdun_skew(now, driver_ms());
+                }
             }
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
@@ -2787,5 +2795,29 @@ mod tests {
         let mut none = json!({"goldPieces": 5});
         bank_collected(&mut none, &ask, &ans);
         assert_eq!(none["goldPieces"].as_f64(), Some(45.0));
+    }
+}
+
+// pkg-winrows-relayfeeds
+/// The hub's clock less mine (world.js wdunWord): `now` the hub's, `mine` this machine's, ms.
+pub fn wdun_skew(now: f64, mine: f64) -> f64 {
+    if now.is_finite() {
+        now - mine
+    } else {
+        0.0
+    }
+}
+
+fn driver_ms() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
+}
+
+#[cfg(test)]
+mod relayfeeds_tests {
+    // pkg-winrows-relayfeeds
+    #[test]
+    fn the_hub_clock_skew_is_its_now_less_mine() {
+        assert_eq!(super::wdun_skew(5_000.0, 3_000.0), 2_000.0);
+        assert_eq!(super::wdun_skew(f64::NAN, 3_000.0), 0.0);
     }
 }

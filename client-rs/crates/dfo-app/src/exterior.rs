@@ -71,6 +71,9 @@ struct Pixel {
     deep: Option<DeepBuild>,
     /// The ocean hole its floor opens, where it opens one.
     pit: Option<Pit>,
+    // pkg-winrows-pairs
+    /// The tiles the road painter wrote or marked (PixelTerrain's paths: the roads and the tracks), empty with no net.
+    paths: Vec<u8>,
 }
 
 /// A ring neighbour asked of the town builder: its pixel, the scene origin's pixel and its ground archive's water.
@@ -289,7 +292,18 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep, pit })
+    Ok(Pixel {
+        mesh,
+        flats,
+        water,
+        archive,
+        normals,
+        tiles: t.tilemap_bytes,
+        samples: t.samples,
+        deep,
+        pit,
+        paths: t.paths,
+    })
 }
 
 impl Builder {
@@ -519,6 +533,12 @@ impl Ground {
     /// Built pixel `p`'s heightmap samples and tile bytes, None while it is not held.
     pub fn pixel_terrain(&self, p: (i32, i32)) -> Option<(&[f32], &[u8])> {
         self.pixels.get(&p).map(|px| (px.samples.as_slice(), px.tiles.as_slice()))
+    }
+
+    // pkg-winrows-pairs
+    /// Built pixel `p`'s road painter's tiles (terrainGen.js `paths`), None while it is not held or no net painted.
+    pub fn pixel_paths(&self, p: (i32, i32)) -> Option<&[u8]> {
+        self.pixels.get(&p).map(|px| px.paths.as_slice()).filter(|m| !m.is_empty())
     }
 
     /// Every held pixel and its heightmap samples (the motor's floor reads them).

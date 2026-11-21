@@ -94,6 +94,8 @@ pub struct Hosts {
     base: Option<SceneData>,
     /// The last scene's meshes that cast no sun shadow, by index (dfo-render `Renderer::set_no_cast`).
     pub no_cast: Vec<usize>,
+    // pkg-winrows-jflats: the landmarks' casters, which only the sun's maps draw (dfo-render `set_cast_only`)
+    pub cast_only: Vec<usize>,
 }
 
 impl Hosts {
@@ -163,6 +165,8 @@ impl Hosts {
             let rect = town.filter(|t| (t.0, t.1) == p).map(|t| t.2);
             Some(PixelLand { samples, tiles, rect, flats: g.pixel_flats(p).unwrap_or(&[]) })
         };
+        // pkg-winrows-pairs
+        self.landmarks.paint(&|p| g.pixel_paths(p).map(<[u8]>::to_vec));
         self.landmarks.frame(&g.lands_frame(), &land);
         // pkg-winrows-landprops
         self.landmarks.look(eye.map(f64::from));
@@ -189,6 +193,13 @@ impl Hosts {
                 self.no_cast.push(lfirst + k);
             }
         }
+        // pkg-winrows-jflats: the casters cast only; the jungle's flats and far trees (the rainforest archive's)
+        self.cast_only =
+            (self.landmarks.meshes_casting().enumerate()).filter(|(_, (_, c))| *c).map(|(k, _)| lfirst + k).collect();
+        if self.landmarks.has_flats() {
+            textures.extend(g.flat_archive(dfo_scene::jungle::models::JUNGLE_ARCHIVE as u16));
+        }
+        scene.billboards.extend(self.landmarks.billboards(&|a, r| g.flat_size(a, r)));
         scene.billboards.extend(self.gather.billboards().cloned());
         textures.extend(self.poi.textures());
         textures.extend(self.landmarks.textures());

@@ -678,6 +678,26 @@ impl OnlineWorld {
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
+        // pkg-winrows-relayfeeds: the Timers window's shared clock and the gate's kills (world.js timersSource)
+        let wall = driver_wall_s() * 1000.0;
+        let now = self.world.relay_now(wall);
+        feed.relay_offset_ms = self.world.clock_heard().then_some(now - wall);
+        let day = dfo_events::gate::law::gate_at(now, 0.0).day;
+        feed.gate_falls =
+            [day - 1.0, day].into_iter().filter_map(|d| self.world.gate.fell_at(d).map(|at| (d, at))).collect();
+        // pkg-winrows-chase2: the next day's kill too (the gate after this one is read by its own day), the boards'
+        // door (egClient stands online) and the ketch station stood in while the relay keeps them past the Bay
+        feed.gate_falls.extend(self.world.gate.fell_at(day + 1.0).map(|at| (day + 1.0, at)));
+        feed.board_door = self.driver.relay.is_some();
+        let stations = self.driver.relay.as_ref().is_some_and(|r| r.ok("ktTheatres"));
+        let px = self.world.view().place.as_ref().and_then(|p| p.pixel());
+        feed.ketch_here = match (stations, px, dfo_assets::arena2_path()) {
+            (true, Some((x, y)), Some(a)) => {
+                crate::hosts::windows::timer_doors::ketch_here_at(&a, f64::from(x), f64::from(y))
+            }
+            _ => None,
+        };
+        // pkg-winrows-chase2 end
         // the held town sheet: the town on the player's pixel and the body in it
         let title = self.window_rows().town.map(|t| t.name);
         let pose = self.world.view().pose;

@@ -20,13 +20,17 @@ use super::{WinFrame, WinOut};
 
 pub const UNPORTED: &[(&str, &str)] = &[];
 
-/// The source's doors the board reads: the gate's kill of its day as the source carries it (`gate.fellAt`, gateLink.js
-/// `fellAt`). shortcut: the serpent's kill, the Elite boards' door and the ketch stations answer none, the province
-/// names their fallback; upgrade when the online feed carries them.
+/// The source's doors the board reads (timer_doors.rs carries them): the gate's kills by day (`gate.falls`, else the
+/// day's own `gate.fellAt`, gateLink.js `fellAt`), the Elite boards' door (`doors.board`) and the ketch station
+/// stood in (`ketchHere`). shortcut: the serpent's kill answers none (no serpent omen runs online) and the
+/// province names their fallback; upgrade when the online feed carries them.
 struct Doors<'a>(&'a Value);
 
 impl TimerHost for Doors<'_> {
     fn gate_fell_at(&self, day: f64) -> Option<f64> {
+        if let Some(at) = super::timer_doors::SourceDoors(self.0).gate_fell_at(day) {
+            return Some(at);
+        }
         let f = self.0.pointer("/gate/fellAt")?;
         (f.get("day").and_then(Value::as_f64) == Some(day)).then(|| f.get("at").and_then(Value::as_f64)).flatten()
     }
@@ -34,10 +38,10 @@ impl TimerHost for Doors<'_> {
         None
     }
     fn board_door(&self) -> bool {
-        false
+        super::timer_doors::SourceDoors(self.0).board_door()
     }
     fn ketch_station_here(&self, _x: f64, _y: f64) -> Option<f64> {
-        None
+        super::timer_doors::SourceDoors(self.0).ketch_here()
     }
     fn province_name(&self, _lane: f64, fallback: Option<&str>) -> String {
         fallback.unwrap_or_default().to_string()

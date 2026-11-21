@@ -71,6 +71,9 @@ pub mod vendor;
 #[allow(dead_code)]
 pub mod warden;
 pub mod zone_halls;
+// pkg-winrows-chase2
+pub mod timer_doors;
+// pkg-winrows-chase2 end
 
 use dfo_intent::{Intent, Player, UiAsk, WorldView};
 
@@ -256,7 +259,10 @@ pub struct Driven {
 
 impl WindowHosts {
     pub fn new() -> WindowHosts {
-        WindowHosts::default()
+        // pkg-winrows-ether: bootStartHost.js `far`: the boot's start past the Bay, from the page's words
+        let mut h = WindowHosts::default();
+        h.boot_start.far = boot_start::far_start_from_env();
+        h
     }
 
     /// One frame: the hosts that watch every frame (the standing's look, the door token, the town panel, the mentor,
@@ -640,6 +646,9 @@ impl WindowHosts {
                 }
             }
         }
+        // pkg-winrows-chase2: zoneHallsHost.js standOf: a hall stood today kept in the halls' index
+        self.zone_halls.keep(self.drive.stood.as_ref());
+        // pkg-winrows-chase2 end
         // vendorHost.js: the arrivals started once online, their timer run; townEconBook.js: the Watch's claim.
         if rows.online() && !self.drive.arrivals_started {
             self.drive.arrivals_started = true;

@@ -34,6 +34,18 @@ pub fn far_start_of(seat: Option<&str>, region: &str, loc: &str) -> Option<FarSt
     Some(FarStart { id, region: region.into(), loc: loc.into() })
 }
 
+/// bootStartHost.js: `farStartOf(params, regionName, locationName)` off the offline page's words (`DFO_SEAT`,
+/// `DFO_REGION`, `DFO_LOC`); none on a load (`DFO_LOAD`, `DFO_CLASSICLOAD`), as `farStart` skips `?load`.
+// shortcut: the page's words come from the environment; read the launcher's start choice when it has one.
+pub fn far_start_from_env() -> Option<FarStart> {
+    let var = |k: &str| std::env::var(k).ok();
+    if var("DFO_LOAD").is_some() || var("DFO_CLASSICLOAD").is_some() {
+        return None;
+    }
+    let (region, loc) = (var("DFO_REGION").unwrap_or_default(), var("DFO_LOC").unwrap_or_default());
+    far_start_of(var("DFO_SEAT").as_deref(), &region, &loc)
+}
+
 #[derive(Default)]
 pub struct BootStart {
     pub far: Option<FarStart>,

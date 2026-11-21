@@ -256,6 +256,8 @@ pub struct Renderer {
     scene_count: usize,
     /// The scene's meshes that cast no sun shadow, by their index in the scene ([`Renderer::set_no_cast`]).
     no_cast: HashSet<usize>,
+    /// The scene's meshes only the sun's maps draw ([`Renderer::set_cast_only`]).
+    cast_only: HashSet<usize>,
 }
 
 pub(crate) fn shader(device: &wgpu::Device, label: &str, body: &str) -> wgpu::ShaderModule {
@@ -497,6 +499,7 @@ impl Renderer {
             mesh_cast: Vec::new(),
             scene_count: 0,
             no_cast: HashSet::new(),
+            cast_only: HashSet::new(),
         }
     }
 
@@ -529,6 +532,12 @@ impl Renderer {
     /// `noShadow`), by their index in the [`SceneData`] handed to `load_scene`. Held until set again.
     pub fn set_no_cast(&mut self, scene_meshes: impl IntoIterator<Item = usize>) {
         self.no_cast = scene_meshes.into_iter().collect();
+    }
+
+    /// The scene's meshes that only cast (a host's shadow caster, grahtHost.js `castM`): the sun's maps draw them,
+    /// the view does not. By their index in the [`SceneData`]; held until set again.
+    pub fn set_cast_only(&mut self, scene_meshes: impl IntoIterator<Item = usize>) {
+        self.cast_only = scene_meshes.into_iter().collect();
     }
 
     pub fn set_window_emission(&mut self, rgb: [f32; 3]) {
@@ -868,9 +877,9 @@ impl Renderer {
             let mut glass = false;
             pass.set_pipeline(&self.world);
             pass.set_bind_group(3, &self.sun.receiver, &[]);
-            let whole = (self.meshes.iter().enumerate())
-                .filter(|(i, _)| !self.movers.hidden.contains(i))
-                .map(|(_, m)| (m, &m.model, std::borrow::Cow::Borrowed(&m.draws[..])));
+            let whole = (self.meshes.iter().zip(&self.mesh_cast).enumerate())
+                .filter(|(i, (_, (_, s)))| !self.movers.hidden.contains(i) && !self.cast_only.contains(s))
+                .map(|(_, (m, _))| (m, &m.model, std::borrow::Cow::Borrowed(&m.draws[..])));
             for (m, model, draws) in whole.chain(self.movers.draws(&self.meshes)) {
                 pass.set_vertex_buffer(0, m.vbuf.slice(..));
                 pass.set_index_buffer(m.ibuf.slice(..), wgpu::IndexFormat::Uint32);

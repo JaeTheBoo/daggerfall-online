@@ -98,6 +98,58 @@ fn continent_climate(x: i32, y: i32) -> Option<i32> {
 }
 // pkg-winrows-pastbay end
 
+// pkg-winrows-chase2
+/// cyrodiilZone.js PROVINCE_WATER_REACH: how far (picture units) a water pixel looks each side for the province.
+const PROVINCE_WATER_REACH: i64 = 12;
+
+/// cyrodiilZone.js `provinceWaterAt`: a map pixel whose picture pixel is water (by the land's law) with the Imperial
+/// Province's land the nearest on both sides, west and east or north and south, within the reach.
+fn province_water_at(t: &Trace, law: &LandLaw, fit: &Fit, x: i64, y: i64) -> bool {
+    let (qx, qy) = fit.bay_to_picture(x as f64 + 0.5, y as f64 + 0.5);
+    if law.province_key_at(qx, qy).is_some() {
+        return false;
+    }
+    let (px, py, w, h) = (qx.floor() as i64, qy.floor() as i64, t.w as i64, t.h as i64);
+    if px < 0 || py < 0 || px >= w || py >= h {
+        return false;
+    }
+    let bank = |dx: i64, dy: i64| {
+        for k in 1..=PROVINCE_WATER_REACH {
+            let (bx, by) = (px + dx * k, py + dy * k);
+            if bx < 0 || by < 0 || bx >= w || by >= h {
+                return false;
+            }
+            let i = (by * w + bx) as usize;
+            if t.land[i] != 0 {
+                return t.province[i] == IMPERIAL_ID;
+            }
+        }
+        false
+    };
+    (bank(-1, 0) && bank(1, 0)) || (bank(0, -1) && bank(0, 1))
+}
+
+impl WildSources {
+    /// zoneHallsHost.js `free`'s sea test: `climateAt(x, y) === CLIMATES.Ocean` (the Bay's own map on the Bay, the
+    /// continent's bake past it, Ocean where neither reads: tamrielGround.js tamrielClimateAt).
+    pub fn sea_at(&self, maps: Option<&MapsFile>, x: i64, y: i64) -> bool {
+        let (xi, yi) = (x as i32, y as i32);
+        let climate = if dfo_terrain::in_bay(xi, yi) {
+            // BAY-OWN: the Bay's climate pak answers only on the Bay
+            maps.map(|m| m.climate_index(xi, yi))
+        } else {
+            continent_climate(xi, yi)
+        };
+        climate.is_none_or(|c| c == dfo_terrain::bay::OCEAN_CLIMATE as i32)
+    }
+
+    /// The Bay's map, read off its paks (once a pick: `sea_at` asks it).
+    pub fn bay_maps(&self) -> Option<MapsFile<'_>> {
+        self.maps.as_ref().and_then(|b| MapsFile::new(&b[0], &b[1], &b[2]).ok())
+    }
+}
+// pkg-winrows-chase2 end
+
 /// The traced picture off the player's TMAP00I0.IMG and TAMRIEL2.IMG (src/ui/tamrielTrace.js preloadTamrielTrace).
 fn trace_of(arena2: &Path) -> Option<Trace> {
     use dfo_assets::img::ImgFile;
@@ -165,14 +217,15 @@ pub fn make_sources(arena2: &Path) -> WildSources {
     // shortcut: the fit is the authored default (tamrielFrame.js BAY_ORIGIN, PIXELS_PER_PICTURE_UNIT), not the
     // picture's own (bayFitKept.js fitBayToPicture); run the fit here once its inputs are read online.
     let fit = Fit { ox: 862.0, oy: 975.0, ppu: 18.75 };
-    let land = trace_of(arena2).map(|t| (LandLaw::new(&t), fit));
+    let trace = trace_of(arena2); // pkg-winrows-chase2
+    let land = trace.as_ref().map(|t| (LandLaw::new(t), fit));
     let mut s = WildSources { locations, at, main, maps, land, mask: None };
-    if let Some((law, fit)) = s.land.as_ref() {
-        // shortcut: the province's inland water (cyrodiilZone.js NIBEN-SEA) is not the zone's; the mask's
-        // fill_enclosed takes the lakes the land rings.
+    if let (Some((law, fit)), Some(t)) = (s.land.as_ref(), trace.as_ref()) {
+        // cyrodiilZone.js pixelIn: the province's own law, or its own water (NIBEN-SEA, provinceWaterAt)
         let pixel_in = |x: i64, y: i64| {
             let (qx, qy) = fit.bay_to_picture(x as f64 + 0.5, y as f64 + 0.5);
-            !dfo_terrain::in_bay(x as i32, y as i32) && law.label_at(qx, qy) == IMPERIAL_ID
+            (!dfo_terrain::in_bay(x as i32, y as i32) && law.label_at(qx, qy) == IMPERIAL_ID)
+                || province_water_at(t, law, fit, x, y)
         };
         s.mask = dfo_arena::wild::cyrodiil::cyrodiil_mask_of(cyrodiil_box(law, fit), &pixel_in);
     }
@@ -228,12 +281,13 @@ impl WildBook {
         let Some(src) = self.src.clone() else { return Vec::new() };
         let mut out = Vec::new();
         // zoneHallsHost.js activeOf: the day's picks over the zone's mask, again when the day turns
-        // shortcut: the relay's shared clock skew (_wdunSkew) is not heard; the wall clock is read.
+        // `wall_ms` is the hub's clock (the caller adds `_wdunSkew`, online/driver.rs wdun_skew).
         let day = (wall_ms / WDUN_DAY_MS).floor();
         if let Some(mask) = src.mask.as_ref().filter(|_| self.day != Some(day)) {
             self.day = Some(day);
-            // shortcut: `free` is the index's places and their neighbours; the sea and wet ground
-            // (zoneHallsHost.js ground) are not asked. Ask them when the continent's bake is read.
+            // zoneHallsHost.js free: never on a place nor beside one, never the sea (climate Ocean).
+            // shortcut: wet ground (plateauDry over the continent's kernel) is not asked: no kernel is ported;
+            // ask it when sampleKernel is.
             let mut taken = Vec::new();
             for l in &src.locations {
                 if let Some((x, y)) = pixel_of(l) {
@@ -245,9 +299,19 @@ impl WildBook {
                 }
             }
             let set: std::collections::HashSet<(i64, i64)> = taken.iter().map(|&(x, y)| (x as i64, y as i64)).collect();
-            let free = |x: f64, y: f64| !set.contains(&(x as i64, y as i64));
+            // the sea pixels asked are handed on in `taken`, so the windows' own pick over it is this one
+            let sea = std::cell::RefCell::new(Vec::new());
+            let bay = src.bay_maps();
+            let free = |x: f64, y: f64| {
+                let wet = !set.contains(&(x as i64, y as i64)) && src.sea_at(bay.as_ref(), x as i64, y as i64);
+                if wet {
+                    sea.borrow_mut().push((x.floor(), y.floor()));
+                }
+                !set.contains(&(x as i64, y as i64)) && !wet
+            };
             self.halls =
                 dfo_arena::wild::halls::wild_hall_picks(mask, &free, day, dfo_arena::wild::halls::WILD_HALL_POOL_MAX);
+            taken.extend(sea.into_inner());
             out.push(DriveWord::HallsPick {
                 mask: mask.clone(),
                 taken,
@@ -344,7 +408,8 @@ pub fn halls_of_day(src: &WildSources, day: f64) -> Vec<dfo_arena::wild::halls::
             }
         }
     }
-    let free = |x: f64, y: f64| !set.contains(&(x as i64, y as i64));
+    let bay = src.bay_maps();
+    let free = |x: f64, y: f64| !set.contains(&(x as i64, y as i64)) && !src.sea_at(bay.as_ref(), x as i64, y as i64);
     dfo_arena::wild::halls::wild_hall_picks(mask, &free, day, dfo_arena::wild::halls::WILD_HALL_POOL_MAX)
 }
 

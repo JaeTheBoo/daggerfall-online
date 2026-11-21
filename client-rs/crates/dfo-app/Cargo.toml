@@ -58,6 +58,8 @@ dfo-trades = { path = "../dfo-trades" }
 # the recipes table (src/net/recipeLaw.js RECIPES): a recipe key's name on the work and market rows (pkg-panels-trade)
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
+# pkg-winrows-relayfeeds: the band and raider chase books (world.js bandHear, seaRaidHear)
+dfo-rulesac = { path = "../dfo-rulesac" }
 dfo-rulesd = { path = "../dfo-rulesd" }
 # pkg-winrows-towntalk: the town talk engine (townTalk.js)
 dfo-rulestalk = { path = "../dfo-rulestalk" }

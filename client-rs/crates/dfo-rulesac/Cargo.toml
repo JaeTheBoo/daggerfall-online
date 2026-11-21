@@ -1,0 +1,28 @@
+[package]
+name = "dfo-rulesac"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "A dish eaten from the pack, and the Overworld's band and raider chases the world host keeps: what is pruned, spent, heard, yielded and said."
+
+[dependencies]
+# the wilderness notice (createWildAlert)
+dfo-arena = { path = "../dfo-arena" }
+# the sea raiders (seaRaiders.js)
+dfo-events = { path = "../dfo-events" }
+# V8's hypot
+dfo-motor = { path = "../dfo-motor" }
+# the bands (travelBands.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# chaseYields (travelBands.js, kept by navalRaiders.js's port)
+dfo-sysb = { path = "../dfo-sysb" }
+# the JS Map and Set: insertion order, a delete keeps the rest's
+indexmap = "2"
+# Math.round as the JS rounds
+dfo-js = { path = "../dfo-js" }
+# the dishes: isDish, dishOf, handOfDish, feedEffect, dishStandsLine, feastSharedLine (cookItems.js)
+dfo-sysa = { path = "../dfo-sysa" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

@@ -18,8 +18,13 @@ pub struct HarbourLoc {
     pub map_id: Option<f64>,
 }
 
+/// shared.js `etherSeaOn`: the Eltheric Ocean stands unless the page's `ether` word is `off` (`DFO_ETHER=off`).
+pub fn ether_sea_on() -> bool {
+    std::env::var("DFO_ETHER").map_or(true, |v| v != "off")
+}
+
 /// What the client stands for the towns.
-#[derive(Default, Clone)]
+#[derive(Clone)]
 pub struct Harbour {
     pub reg: Option<Arc<Registry>>,
     pub bake: Option<&'static PlacesBake>,
@@ -30,6 +35,12 @@ pub struct Harbour {
     /// The map ids where a Harbour stands at a seat my guild holds (world.js setSeatHarbours over fortLaw.js
     /// `harbourPortFor`): travelPorts.js `hasPortFor`'s members' ports.
     pub seat_ports: Arc<Vec<f64>>,
+}
+
+impl Default for Harbour {
+    fn default() -> Self {
+        Harbour { reg: None, bake: None, ether: ether_sea_on(), seat_ports: Arc::default() }
+    }
 }
 
 impl std::fmt::Debug for Harbour {
@@ -50,12 +61,14 @@ impl Harbour {
             return None;
         }
         let i = dfo_terrain::ether::isle_at(x, y)?;
-        // shortcut: an isle's name (etherPlaces) is not read; the town is named by its pixel's place when it stands.
+        use dfo_terrain::ether::{CELL_PX, X0, Y0};
+        // etherPlaces.js: the isle's own name, off its cell's key (ethericSea.js isleByKey)
+        let cell = format!("{},{}", (x - X0).div_euclid(CELL_PX), (y - Y0).div_euclid(CELL_PX));
         (i.kind == dfo_terrain::ether::Kind::Port && i.px == x && i.py == y).then(|| IslePort {
             px: i64::from(i.px),
             py: i64::from(i.py),
             key: format!("{},{}", i.px, i.py),
-            name: None,
+            name: super::ether::isle_by_key(&cell).map(|i| i.name),
         })
     }
 
@@ -228,6 +241,14 @@ mod tests {
             let (x, y) = dfo_rulesg::bay_places::longitude_latitude_to_map_pixel(lon, lat);
             assert_eq!((m, x, y), (None, px as f64, py as f64));
         }
+    }
+
+    #[test]
+    fn veilhaven_is_a_named_port_while_the_sea_stands() {
+        let h = Harbour { ether: true, ..Harbour::default() };
+        let p = h.ether_port_near(8068, -5185).expect("Veilhaven's port");
+        assert_eq!((p.px, p.py, p.name.as_deref()), (8068, -5185, Some("Veilhaven")));
+        assert!(Harbour { ether: false, ..Harbour::default() }.ether_port_near(8068, -5185).is_none());
     }
 
     // pkg-winrows-timers

@@ -46,6 +46,7 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool, orig
             phase: f.phase,
             glint: f.glint,
             bg: f.bg,
+            site: f.site, // pkg-winrows-relayfeeds
         })
         .collect();
     // the court rows' own list (COURTS under the night's plan) is the floor's constant here
@@ -103,6 +104,7 @@ mod tests {
             bg: 0,
             blow: None,
             blow_phase: None,
+            site: None,
         };
         let rows = SceneRows {
             scene: Default::default(),
@@ -135,6 +137,7 @@ mod tests {
             bg: 0,
             blow,
             blow_phase: None,
+            site: None,
         };
         let rows =
             SceneRows { scene: Default::default(), foes: vec![tell], gate: None, siege: Vec::new(), camps: Vec::new() };

@@ -6,27 +6,39 @@
 //! meshes are dfo-scene's `lands::mesh` (landPropMesh.js), placed and coloured by their look; the graht-oaks' sets
 //! are kept, and both are framed and drawn each frame by land_draw.rs.
 //!
+//! The road net's and the tracks' clearing is the road painter's own mask (terrainGen.js `paths`, handed in by
+//! `paint`) with the painted road records (dfo-terrain path_tile_mask); each frame culls and picks each one's LOD
+//! (land_draw.rs).
+//!
 //! Departures, named: the zones are read on the authored province rings (no traced land, no relief); no places pull
-//! the woods (FOREST1's pois); the road net's clearing is the painted road tiles (dfo-terrain path_tile_mask, no
-//! painter's mask kept); a town's clearing is its rect, not its outline; the Blended
+//! the woods (FOREST1's pois); a town's clearing is its rect, not its outline; the Blended
 //! climates row's border owners are not read (every tile is the pixel's own zone's); a submesh is drawn in its look's flat
 //! colour.
-//! The graht-oaks and the roadside pairs are jungleLayout's storeys (dfo-rulesr `jungle_layout::jungle_storeys`, with
-//! src/world/jungle/jungleRoadside.js standPairs on the road net). Its flats (the canopy, young trees, palms and floor)
-//! are the jungle door's pictures and are not drawn here.
+//! The graht-oaks, the roadside pairs and the flats are jungleLayout's storeys (dfo-rulesr
+//! `jungle_layout::jungle_storeys`, with src/world/jungle/jungleRoadside.js standPairs on the road net: the Bay's
+//! table and the layer past it, handed in as it lands). The canopy's and young trees and each pair's two trees stand
+//! as their species (land_draw.rs: the jungle door's mesh near, the Tree record far); the palms and the floor are
+//! the rainforest archive's flats.
+//!
+//! A pair stands whole or not at all (src/scenes/roadsidePairs.js keptPairs, dfo-rulesr `pair_halves::kept_pairs`);
+//! near the eye each of its trees is its half of the owner's file (standRoadside), far off its species' own.
 
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use dfo_render::{MeshData, TexKey};
+use dfo_render::{BillboardBatch, MeshData, TexKey};
 use dfo_rulesg::biomes::{AuthoredLand, Biomes};
 use dfo_rulesg::jungle_nature::{jungle_tiles, JungleIn};
 use dfo_rulesg::lands::{forest_quantile, lands_nine, Frame, PropWhere};
+use dfo_rulesr::jungle_layout::Flat;
 use dfo_rulesr::jungle_layout::{jungle_storeys, StoreysIn};
 use dfo_rulesr::jungle_roadside::StoodPair;
+use dfo_rulesr::pair_halves::kept_pairs;
 use dfo_scene::jungle::canopy::FIELD_MAX;
+use dfo_scene::jungle::models::JUNGLE_ARCHIVE;
 use dfo_scene::lands::mesh::LAND_KINDS;
 use dfo_scene::lands::props::{land_sites, OwnerProp, Sites, Where, LAND_LOOKS};
+use dfo_terrain::arena_roads::ArenaLayer;
 use dfo_terrain::floracover::{forest_cover, FOREST_EDGE};
 use dfo_terrain::jungle::bantha::bantha_area_has;
 use dfo_terrain::jungle::region::{
@@ -54,8 +66,22 @@ const LATTICE: usize = 4;
 const BAY_W: i32 = 1000;
 const BAY_H: i32 = 500;
 
-/// A built pixel's landmarks' mesh (None: it has none), its graht-oaks and its translation.
-type Held = (Vec<f32>, Vec<f32>, [f64; 3]);
+/// A built pixel's sets: its landmarks, its graht-oaks, its jungle trees (land_draw.rs JUNGLE_TREE_FLOATS each), its
+/// palms' and floor's flats (record and place in the scene) and its translation.
+#[derive(Default)]
+struct Held {
+    props: Vec<f32>,
+    graht: Vec<f32>,
+    trees: Vec<f32>,
+    flats: Vec<(u32, [f32; 3])>,
+    t: [f64; 3],
+}
+
+impl Held {
+    fn any(&self) -> bool {
+        !(self.props.is_empty() && self.graht.is_empty() && self.trees.is_empty() && self.flats.is_empty())
+    }
+}
 
 /// The landmarks and graht-oaks of the built pixels.
 pub struct Landmarks {
@@ -66,15 +92,15 @@ pub struct Landmarks {
     fields: Option<(JungleField, JungleField)>,
     /// The pixels built whose ground was not yet read, by key: their corner.
     waiting: HashMap<u32, [f32; 2]>,
-    /// By pixel key: its landmarks' mesh (None: it has none) and its graht-oaks with its translation.
+    /// By pixel key: its sets.
     pixels: HashMap<u32, Held>,
     sent: bool,
     /// The road net the roadside pairs stand astride, read at the first jungle pixel (None inside: none on disk).
     roads: Option<Option<RoadNet>>,
-    /// By pixel key: its roadside pairs (jungleRoadside.js standPairs).
-    // shortcut: the pairs are stood but not drawn; their trees are the jungle door's owner art (roadsidePairs.js
-    // standRoadside), which the app does not load yet. Draw them with the jungle species' meshes once it does.
-    pairs: HashMap<u32, Vec<StoodPair>>,
+    /// The road layer past the Bay (Paths.past) as landed so far, with the count it was handed at.
+    past: Option<(ArenaLayer, usize)>,
+    /// By pixel key: the road painter's tiles (terrainGen.js `paths`), taken while the pixel waits.
+    painted: HashMap<u32, Vec<u8>>,
     /// The draw each frame (land_draw.rs).
     draw: super::land_draw::LandDraw,
     /// Something drawn changed since the last `take_changed`.
@@ -90,7 +116,8 @@ impl Default for Landmarks {
             pixels: HashMap::new(),
             sent: false,
             roads: None,
-            pairs: HashMap::new(),
+            past: None,
+            painted: HashMap::new(),
             draw: Default::default(),
             changed: false,
         }
@@ -100,13 +127,13 @@ impl Default for Landmarks {
 impl PixelHost for Landmarks {
     fn built(&mut self, b: &BuiltPixel) {
         self.waiting.insert(b.key, b.corner);
-        self.pairs.remove(&b.key);
-        self.changed |= self.pixels.remove(&b.key).is_some_and(|h| !h.0.is_empty() || !h.1.is_empty());
+        self.painted.remove(&b.key);
+        self.changed |= self.pixels.remove(&b.key).is_some_and(|h| h.any());
     }
     fn unbuilt(&mut self, key: u32) {
         self.waiting.remove(&key);
-        self.pairs.remove(&key);
-        self.changed |= self.pixels.remove(&key).is_some_and(|h| !h.0.is_empty() || !h.1.is_empty());
+        self.painted.remove(&key);
+        self.changed |= self.pixels.remove(&key).is_some_and(|h| h.any());
     }
 }
 
@@ -157,8 +184,8 @@ impl Landmarks {
     /// A new place: nothing of the last one's stands; the colours go up again.
     pub fn new_place(&mut self) {
         self.waiting.clear();
+        self.painted.clear();
         self.pixels.clear();
-        self.pairs.clear();
         self.sent = false;
         self.draw.new_place();
         self.changed = false;
@@ -172,14 +199,64 @@ impl Landmarks {
             let p = (x as i32, y as i32);
             let Some(l) = land(p) else { continue };
             let corner = self.waiting.remove(&key).unwrap_or_default();
+            let t = [corner[0] as f64, 0.0, corner[1] as f64];
             let props = self.props(frame, p, &l);
-            let (graht, pairs) = self.storeys(p, &l);
-            if !pairs.is_empty() {
-                self.pairs.insert(key, pairs);
-            }
-            self.changed |= !props.is_empty() || !graht.is_empty();
-            self.pixels.insert(key, (props, graht, [corner[0] as f64, 0.0, corner[1] as f64]));
+            let (graht, pairs, flats) = self.storeys(p, &l);
+            let mut held = Held { props, graht, t, ..Default::default() };
+            stand_jungle(&mut held, &pairs, &flats);
+            self.changed |= held.any();
+            self.pixels.insert(key, held);
         }
+    }
+
+    /// The road painter's tiles of each waiting pixel (`paths` None: not held, or no net painted it).
+    pub fn paint(&mut self, paths: &dyn Fn((i32, i32)) -> Option<Vec<u8>>) {
+        for &key in self.waiting.keys() {
+            if self.painted.contains_key(&key) {
+                continue;
+            }
+            let (x, y) = dfo_travel::world::world_pixel_of_key(key as i64);
+            if let Some(m) = paths((x as i32, y as i32)) {
+                self.painted.insert(key, m);
+            }
+        }
+    }
+
+    /// The pixel's path tiles: the painter's mask and the road records (pathTileMask).
+    fn path_mask(&self, (px, py): (i32, i32), tiles: &[u8]) -> Vec<u8> {
+        let key = dfo_intent::world_pixel_key(px, py);
+        path_tile_mask(tiles, self.painted.get(&key).map(Vec::as_slice).filter(|m| m.len() == tiles.len()))
+    }
+
+    /// The road layer past the Bay as the roads' build has landed it (Paths.past), `landed` its count of regions
+    /// landed: taken again only when that moves.
+    pub fn past(&mut self, layer: &ArenaLayer, landed: usize) {
+        if self.past.as_ref().is_none_or(|p| p.1 != landed) {
+            self.past = Some((layer.clone(), landed));
+        }
+    }
+
+    /// The palms', the floor's and the far jungle trees' flats as billboards (`size` a flat's billboard size).
+    pub fn billboards(&self, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>) -> Vec<BillboardBatch> {
+        let mut groups: HashMap<u32, Vec<[f32; 3]>> = HashMap::new();
+        let near = self.pixels.values().flat_map(|h| h.flats.iter());
+        for (r, p) in near.chain(self.draw.far.iter()) {
+            groups.entry(*r).or_default().push(*p);
+        }
+        let a = JUNGLE_ARCHIVE as u16;
+        let mut out: Vec<BillboardBatch> = groups
+            .into_iter()
+            .filter_map(|(r, bases)| {
+                Some(BillboardBatch { texture: TexKey::new(a, r as u16, 0), size: size(a, r)?, bases })
+            })
+            .collect();
+        out.sort_by_key(|b| b.texture.record);
+        out
+    }
+
+    /// Whether any jungle flat stands (the rainforest's archive is then asked up).
+    pub fn has_flats(&self) -> bool {
+        !self.draw.far.is_empty() || self.pixels.values().any(|h| !h.flats.is_empty())
     }
 
     /// layoutLandProps: pixel `p`'s landmarks, LAND_PROP_FLOATS each, pixel-local.
@@ -228,7 +305,7 @@ impl Landmarks {
         let rect = l.rect;
         let c = NATURE_CLEARANCE;
         // terrainNature.js layoutLandProps `clear`: the road painter's tiles (roads and tracks) and the town's rect
-        let paths = path_tile_mask(l.tiles, None);
+        let paths = self.path_mask((px, py), l.tiles);
         let clear = |ti: usize| {
             if paths.get(ti).is_some_and(|&p| p != 0) {
                 return true;
@@ -262,7 +339,8 @@ impl Landmarks {
 
     /// jungleLayout's storeys on pixel `p` (dfo-rulesr jungle_storeys): its graht-oaks, as `graht`, and the roadside
     /// pairs astride its roads (jungleRoadside.js standPairs), pixel-local.
-    fn storeys(&mut self, (px, py): (i32, i32), l: &PixelLand) -> (Vec<f32>, Vec<StoodPair>) {
+    fn storeys(&mut self, (px, py): (i32, i32), l: &PixelLand) -> (Vec<f32>, Vec<StoodPair>, Vec<Flat>) {
+        let mask = self.path_mask((px, py), l.tiles);
         let biomes = &self.biomes;
         let (jungle, canopy) = self.fields.get_or_insert_with(|| {
             let (b, c) = (biomes.clone(), biomes.clone());
@@ -304,7 +382,7 @@ impl Landmarks {
             heightmap: l.samples,
             tilemap: l.tiles,
             beach: None,
-            paths: Some(&path_tile_mask(l.tiles, None)),
+            paths: Some(&mask),
             share_at: &|x, z| jungle_share(jungle_depth_at(px, py, &jn, x, z)),
             forest_cover: &forest_cover,
             cleared: &cleared,
@@ -313,13 +391,17 @@ impl Landmarks {
             return Default::default();
         };
         let roads = self.roads.get_or_insert_with(|| RoadNet::load(&dfo_terrain::roads::default_dir()).ok());
-        // shortcut: the Bay's road table alone (Paths past None); hand the layer past it once the app reads it.
-        let paths = roads.as_ref().map(|net| Paths { net, past: None });
+        let past = self.past.as_ref().map(|p| &p.0);
+        let paths = roads.as_ref().map(|net| Paths { net, past });
         let lay = jungle_storeys(
             &StoreysIn { px, py, tiles: &t, nine: &jn, canopy: Some(&cn), heightmap: l.samples, net: paths.as_ref() },
             &[],
         );
-        (lay.graht, lay.pairs)
+        // keptPairs: a pair stands whole or not at all
+        // shortcut: keep reads nothing yet (pixelBuild.js's gate clearing and the pixel's rocks are not held here);
+        // pass pointNearGate and insideRocks once the streamer hands this host the gate's clearing and the rocks.
+        let pairs = kept_pairs(lay.pairs, &|_, _| true);
+        (lay.graht, pairs, lay.flats)
     }
 
     /// The landmarks' meshes standing now.
@@ -330,8 +412,9 @@ impl Landmarks {
 
     /// The frame about `eye` (landPropsHost.js and grahtHost.js `frame`): culled, at each one's LOD.
     pub fn look(&mut self, eye: [f64; 3]) {
-        let held: Vec<_> =
-            self.pixels.values().map(|p| super::land_draw::HeldSets { props: &p.0, graht: &p.1, t: p.2 }).collect();
+        let held: Vec<_> = (self.pixels.values())
+            .map(|p| super::land_draw::HeldSets { props: &p.props, graht: &p.graht, trees: &p.trees, t: p.t })
+            .collect();
         self.changed |= self.draw.look(&held, eye);
     }
 
@@ -343,6 +426,11 @@ impl Landmarks {
     /// The frame's fog and wind (land_draw.rs LandDraw::sky).
     pub fn sky(&mut self, fog: &dfo_render::Fog, wind: Option<[f64; 4]>) {
         self.draw.sky(fog, wind);
+    }
+
+    /// Windfall's eight numbers and the view's right axis (land_draw.rs LandDraw::windfall).
+    pub fn windfall(&mut self, u: [f32; 8], right: [f64; 3]) {
+        self.draw.windfall(u, right);
     }
 
     /// Whether a mesh came or went since the last call.
@@ -369,6 +457,27 @@ impl Landmarks {
         out.extend(self.draw.textures());
         out
     }
+}
+
+/// The jungle's storeys held: each species tree (the layout's and each pair's two) a row [x, y, z, turn, scale,
+/// species], pixel-local; each palm and plant of the floor its record and place in the scene.
+fn stand_jungle(h: &mut Held, pairs: &[StoodPair], flats: &[Flat]) {
+    use super::land_draw::JUNGLE_TREE_FLOATS;
+    for f in flats {
+        match (f.jungle, f.js) {
+            (Some(s), js) => {
+                h.trees.extend([f.x, f.y, f.z, 0.0, js.unwrap_or(1.0), s as f64, -1.0, 0.0].map(|v| v as f32))
+            }
+            _ => h.flats.push((f.record, [f.x + h.t[0], f.y + h.t[1], f.z + h.t[2]].map(|v| v as f32))),
+        }
+    }
+    for p in pairs {
+        for (side, t) in p.trees.iter().enumerate() {
+            let half = (p.kind * 2 + side) as f64;
+            h.trees.extend([t.x, t.y, t.z, p.turn, p.js, t.species as f64, half, p.y].map(|v| v as f32));
+        }
+    }
+    debug_assert!(h.trees.len().is_multiple_of(JUNGLE_TREE_FLOATS));
 }
 
 fn key_of(look: usize, sub: usize) -> TexKey {
@@ -434,6 +543,15 @@ mod tests {
         w.built(&BuiltPixel { key, corner: [0.0; 2], pit: None });
         w.frame(&WIDE, &|_| None);
         assert!(!w.take_changed() && w.waiting.len() == 1);
+        // the painter's tiles join the road records' in the clearing, and go with the pixel
+        let (px, py) = dfo_travel::world::world_pixel_of_key(key as i64);
+        let mut m = vec![0u8; TILES * TILES];
+        m[5] = 1;
+        w.paint(&|_| Some(m.clone()));
+        assert_eq!(w.path_mask((px as i32, py as i32), &tiles)[5], 1);
+        assert_eq!(w.path_mask((px as i32, py as i32), &tiles).iter().filter(|&&t| t != 0).count(), 1);
+        w.unbuilt(key);
+        assert!(w.painted.is_empty());
     }
 
     #[test]
@@ -463,5 +581,27 @@ mod tests {
         assert_eq!(tile_slope_sq(&samples, 10, 10), 0.0);
         assert!(!under_beach(&samples, 10, 10));
         assert!(under_beach(&vec![0.0; samples.len()], 10, 10));
+    }
+
+    #[test]
+    fn the_jungle_storeys_hold_trees_and_flats_and_the_past_layer_goes_in_once() {
+        use dfo_rulesr::jungle_roadside::PairTree;
+        let tree = |species, x| PairTree { species, record: 12, x, z: 2.0, y: 1.0 };
+        let pair =
+            StoodPair { kind: 0, js: 1.1, turn: 0.5, ax: 0.0, az: 0.0, y: 1.0, trees: [tree(1, 3.0), tree(4, 5.0)] };
+        let flat = |jungle, record| Flat { record, archive: 500, x: 1.0, y: 0.0, z: 1.0, wood: true, jungle, js: None };
+        let mut h = Held { t: [100.0, 0.0, 200.0], ..Default::default() };
+        stand_jungle(&mut h, &[pair], &[flat(Some(3), 15), flat(None, 7)]);
+        assert_eq!(h.trees.len(), 3 * super::super::land_draw::JUNGLE_TREE_FLOATS);
+        assert_eq!(h.flats, [(7, [101.0, 0.0, 201.0])]);
+        assert_eq!(&h.trees[16..24], &[5.0, 1.0, 2.0, 0.5, 1.1, 4.0, 1.0, 1.0]);
+        let mut l = Landmarks::default();
+        l.pixels.insert(1, h);
+        let b = l.billboards(&|a, r| (a == 500).then_some([2.0, r as f32]));
+        assert_eq!(b.len(), 1);
+        assert_eq!(b[0].size, [2.0, 7.0]);
+        let layer = ArenaLayer::default();
+        l.past(&layer, 3);
+        assert_eq!(l.past.as_ref().map(|p| p.1), Some(3));
     }
 }

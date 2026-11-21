@@ -55,6 +55,9 @@ pub struct FoeTell {
     /// The mark's phase where it is not the clock's: a wind-up its owner staggered, shattering (foeBlows.js
     /// shatterBlow's shard).
     pub blow_phase: Option<Phase>,
+    /// The World of Daggerfall site the record stood for (the frame's `st`, wodShared.js validSiteTags), kept from
+    /// its build as exteriorFoes.js keeps `_site`.
+    pub site: Option<String>,
 }
 
 /// A puppet's synthetic brain: the wind-up its owner's word stands, and the serial of the last one stood.
@@ -80,6 +83,7 @@ struct Foe {
     staff_boss: bool,
     brain: Option<Brain>,
     bg: u8,
+    site: Option<String>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -489,6 +493,8 @@ impl FoeBook {
             o.n = Some(n);
         }
         let bosses = staff_bosses(data);
+        // src/scenes/exteriorFoes.js onFoes: `tags = validSiteTags(data.st)`
+        let tags = dfo_rulesg::wod_shared::valid_site_tags(data.get("st").unwrap_or(&Value::Null));
         let mut seen = HashSet::new();
         for raw in list {
             let Some(r) = rec(raw) else { continue };
@@ -499,6 +505,10 @@ impl FoeBook {
                 o.foes.remove(&r.i);
             }
             let f = o.foes.entry(r.i).or_default();
+            // the site is the build's: a later frame's tag does not move it
+            if f.site.is_none() {
+                f.site = tags.iter().find(|(i, _)| *i == r.i as f64).map(|(_, s)| s.clone());
+            }
             if r.t.is_some() {
                 f.kind = r.t;
             }
@@ -577,6 +587,7 @@ impl FoeBook {
                     bg: f.bg,
                     blow,
                     blow_phase,
+                    site: f.site.clone(),
                 });
             }
         }
@@ -588,6 +599,20 @@ impl FoeBook {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    // pkg-winrows-relayfeeds
+    #[test]
+    fn a_record_keeps_the_site_its_build_was_tagged_with() {
+        let mut b = FoeBook::default();
+        let site = "1200,-300:star.5.1";
+        let f = json!({"n": 1, "f": [{"i": 3, "t": 5}, {"i": 4, "t": 5}], "st": [[3, site]]});
+        b.heard("onFoes", &[json!("p1"), f], 0.0);
+        b.heard("onFoes", &[json!("p1"), json!({"n": 2, "f": [{"i": 3, "h": 1}]})], 0.0);
+        let t = b.tells(0.0, true, false);
+        let site_of = |i| t.iter().find(|x| x.id == i).and_then(|x| x.site.clone());
+        assert_eq!(site_of(3).as_deref(), Some(site), "kept past the Bay and past a frame with no tag");
+        assert_eq!(site_of(4), None);
+    }
 
     #[test]
     fn a_frame_stands_its_records_and_a_full_one_takes_the_rest_down() {

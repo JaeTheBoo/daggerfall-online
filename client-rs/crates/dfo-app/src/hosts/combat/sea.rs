@@ -536,7 +536,9 @@ impl SeaHosts {
         }
         if here.is_some() && self.strikes_seen.is_some_and(|s| feed.strikes > s) {
             // CLIENT-DECIDES (seaEvents.js stormStrikeOf, the naval host's stormStrike): the strike's roll and its
-            // harm to my ship are asked of the server.
+            // harm to my ship are the page's own step (dfo-net ui::sea_asks routes it Local).
+            // shortcut: the naval host keeps no ship of mine, so no strike harms one and none is said; roll
+            // storm_strike_of and strike her when it boards one.
             out.intents.push(ask("sea", "storm-strike", vec![]));
         }
         self.strikes_seen = here.map(|_| feed.strikes);

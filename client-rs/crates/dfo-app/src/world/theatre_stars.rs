@@ -430,16 +430,17 @@ impl StarFoe {
     }
 }
 
-/// The pool's foes as the star reads them. Every pool foe is a peer's or the server's (`puppet`).
-/// shortcut: dfo-net's foe feed does not read the relay's site list (`st`), so no pool foe carries its site and none
-/// is the star's; carry `st` on FoeTell when foe_feed.rs is next opened.
-pub fn pool_star_foes(pool: &crate::hosts::combat::foes::FoePool) -> Vec<StarFoe> {
+/// The pool's foes as the star reads them. Every pool foe is a peer's or the server's (`puppet`); its site is the one
+/// its owner's frame tagged it with (`st`, carried on the scene's tells).
+pub fn pool_star_foes(pool: &crate::hosts::combat::foes::FoePool, tells: &[super::frame::FoeTells]) -> Vec<StarFoe> {
+    let site_of =
+        |owner: &str, id: u64| tells.iter().find(|t| t.owner == owner && t.id == id).and_then(|t| t.site.clone());
     pool.keys()
         .into_iter()
         .filter_map(|k| pool.get(k))
         .map(|f| StarFoe {
             key: f.key,
-            site: None,
+            site: site_of(&f.owner, f.id),
             puppet: true,
             dead: f.dead,
             corpse: f.dead && f.bg == 0,
