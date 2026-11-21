@@ -57,6 +57,21 @@ pub fn stand_pack(places: &[V3], feet: V3, random: f64, mobile_type: u32, count:
     Some(Pack { mobile_type, count, anchor, dx: anchor[0] - feet[0], dz: anchor[2] - feet[2] })
 }
 
+impl Pack {
+    /// Each member's feet and yaw round the lair, one to six metres out (`placeFoeFreely`'s band).
+    // shortcut: a ring at the lair's height, no collider fit and no flier's lift (placeFoeEnv, freely); place
+    // them through the loose-foe chain once dfo-app holds it.
+    pub fn members(&self) -> Vec<(V3, f64)> {
+        (0..self.count)
+            .map(|k| {
+                let (a, r) = (f64::from(k) * 2.399_963, 1.0 + 5.0 * (f64::from(k) * 0.618_034).fract());
+                let p = [self.anchor[0] + r * a.sin(), self.anchor[1], self.anchor[2] + r * a.cos()];
+                (p, a + std::f64::consts::PI)
+            })
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -67,6 +82,18 @@ mod tests {
     }
     fn spawn(x: f64) -> Marker {
         Marker { archive: None, record: SPAWN_MARKER_RECORD, x, y: 0.0, z: 0.0 }
+    }
+
+    #[test]
+    fn each_member_stands_one_to_six_metres_from_the_lair() {
+        let p = Pack { mobile_type: 7, count: 4, anchor: [10.0, 2.0, 10.0], dx: 0.0, dz: 0.0 };
+        let m = p.members();
+        assert_eq!(m.len(), 4);
+        for (f, _) in &m {
+            let r = ((f[0] - 10.0).powi(2) + (f[2] - 10.0).powi(2)).sqrt();
+            assert!((1.0..=6.0).contains(&r) && f[1] == 2.0, "{f:?}");
+        }
+        assert_ne!(m[1].0, m[2].0);
     }
 
     #[test]

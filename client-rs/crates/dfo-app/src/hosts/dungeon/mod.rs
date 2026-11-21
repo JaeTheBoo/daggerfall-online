@@ -196,6 +196,18 @@ impl DungeonHosts {
         self.arc = Some(delve_arc::DelveArc::new(collider));
     }
 
+    /// The page's own foes of the dungeon arrived in (dungeonContext.js's spawns, `_gsOwn` once the server holds
+    /// them): the last place's let go, and the bounty pack's members stood.
+    pub fn stand_own(&self, own: &mut crate::hosts::gs::own_foes::OwnFoes) {
+        own.foes.clear();
+        let opts = || dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
+        if let Some(p) = &self.pack {
+            for (feet, yaw) in p.members() {
+                own.stand(p.mobile_type as u16, feet, yaw, opts());
+            }
+        }
+    }
+
     /// A room's word the relay told (`on`, its args): the Delve's (`onDelve`), said on the next frame.
     pub fn heard(&mut self, on: &str, args: &[Value]) {
         if let ("onDelve", Some(w), Some(d)) = (on, args.first(), self.delve.as_mut()) {

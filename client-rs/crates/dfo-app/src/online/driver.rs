@@ -116,6 +116,10 @@ pub struct StaffWords {
     /// The last presence token minted says the game is hidden (src/net/staffMap.js:noteHidden over
     /// src/net/online.js:tokenHidden: its body's `hd` is 1). Kept across takes, as the JS's `hiddenNow` is.
     pub hidden: bool,
+    /// The hub's `stp` words in order (`onStaffTeleport`).
+    pub teleports: Vec<Value>,
+    /// The staff hosts' place asks answered: the verb and whether the place stands.
+    pub entered: Vec<(String, bool)>,
 }
 
 /// src/net/online.js:tokenHidden: a token's body (identityToken.js:tokenBodyOf, the second dotted part) claims `hd: 1`.
@@ -135,6 +139,7 @@ impl StaffWords {
             }
             Event::StaffNudge(_) => self.nudged = true,
             Event::Feature { on: "onFollow", args } => self.follow.extend(args.first().cloned()),
+            Event::Feature { on: "onStaffTeleport", args } => self.teleports.extend(args.first().cloned()),
             _ => {}
         }
     }
@@ -719,6 +724,23 @@ impl Driver {
         l.take_asks()
     }
 
+    /// pkg-staff feed: the staff hosts' place (staffTeleport.js `validStaffDestination`'s shape: `{ kind, pixel }`)
+    /// entered the way a staff /tp enters it (staffFollowHost.js `prepare`, the spectator enter): the world's place
+    /// set and the relay moved to its room. True when it stands.
+    // shortcut: the open air alone; a dungeon or a building answers false (its MAPS kind and block are not read here).
+    // Upgrade with the save's dungeon entry (save.rs SavePlace) once a destination names its kind.
+    fn staff_enter(&mut self, dest: &Value, world: &mut NetWorld, now: f64) -> bool {
+        let px = dest["pixel"]["x"].as_i64().and_then(|v| i32::try_from(v).ok());
+        let py = dest["pixel"]["y"].as_i64().and_then(|v| i32::try_from(v).ok());
+        let (Some(px), Some(py), Some("exterior")) = (px, py, dest["kind"].as_str()) else { return false };
+        let Some(r) = self.relay.as_mut() else { return false };
+        world.set_world_place(px, py, None, None);
+        let room = dfo_travel::world::world_room(f64::from(px), f64::from(py));
+        r.join(&room, None, now);
+        self.room = Some(room);
+        true
+    }
+
     /// pkg-staff feed: a follow token answered for `room` (None: refused), handed to the link waiting on it.
     // shortcut: nothing answers the `staff`/`token` intent yet - the JS asks the Staff Panel (staffHook.js askToken),
     // which mints on a live staff session (server-account/src/staffFollow.js /v1/staff/follow). Wire it when the
@@ -834,6 +856,24 @@ impl Driver {
                 }
                 Intent::LevelUp(a) => {
                     self.level_ask(world, *a);
+                    continue;
+                }
+                // pkg-staff feed: the staff hosts' asks (hosts/combat/staff.rs): a place to stand in, a teleport word
+                // for the hub, a follow token (answered by the panel alone: staff_link.rs)
+                Intent::Ui(ask) if ask.screen == "staff" => {
+                    let arg: Value = ask.args.first().and_then(|a| serde_json::from_str(a).ok()).unwrap_or(Value::Null);
+                    match ask.verb.as_str() {
+                        "travel" | "land" => {
+                            let ok = self.staff_enter(&arg, world, now);
+                            self.staff.entered.push((ask.verb.clone(), ok));
+                        }
+                        "stp" => {
+                            for r in self.relay.iter_mut() {
+                                r.send_staff_teleport(&arg, now);
+                            }
+                        }
+                        _ => {}
+                    }
                     continue;
                 }
                 Intent::Ui(ask) => {
@@ -1101,8 +1141,10 @@ impl Driver {
             "send_relay_cfg" => {
                 r.send_relay_cfg(arg, now);
             }
-            // shortcut: other named sends are dropped; add each when a route emits it.
-            _ => {}
+            // the relay's other named sends (send_delve ...)
+            _ => {
+                r.send_named(send, arg, now);
+            }
         }
     }
     // pkg-panels-open: end
@@ -1137,6 +1179,9 @@ impl Driver {
                 }
             }
             UiRoute::RelaySend { send, arg } => self.relay_send(send, &arg, now), // pkg-panels-open
+            // verbs: shortcut: the realm home's act socket (realmHome.js `act`, a `{t:'do'}` frame) is not ported, so
+            // a realm act goes nowhere yet; upgrade when the home's link is.
+            UiRoute::Act { .. } => {}
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }

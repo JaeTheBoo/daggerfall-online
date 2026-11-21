@@ -16,8 +16,9 @@ use dfo_scene::events::newera::{
 };
 use dfo_scene::events::Weight;
 // pkg-worldhosts-passes
-use dfo_render::new_era_pass::{NewEraShow, ShowPuff};
-use dfo_scene::events::newera::{new_era_cloud, new_era_dome, new_era_sky_cracks, NEWERA_GLOW_S};
+use dfo_hosts::foes::new_era::NEWERA_REGROUND_S;
+use dfo_render::new_era_pass::{NewEraShow, ShowGround, ShowPuff};
+use dfo_scene::events::newera::{new_era_cloud, new_era_dome, new_era_sky_cracks, NEWERA_GLOW_S, NEWERA_GROUND};
 // pkg-worldhosts-passes end
 
 use super::{HostFrame, HostOut};
@@ -51,6 +52,11 @@ pub struct NewEraHost {
     pins: std::collections::HashMap<usize, ([f64; 3], f64)>,
     /// newEraHost.js `sky`: the stage's sky cracks (newEraSkyCracks).
     sky: (Vec<[f64; 3]>, [f64; 3]),
+    /// newEraHost.js `cracks.origin` (where the ground's cracks were first seen), the grid, where it was laid, its age.
+    cracks: Option<[f64; 2]>,
+    grid: Vec<f32>,
+    grid_at: Option<[f64; 2]>,
+    grid_age: f64,
     // pkg-worldhosts-passes end
 }
 
@@ -67,6 +73,10 @@ impl Default for NewEraHost {
             heard: serde_json::Value::Null,
             pins: Default::default(),
             sky: (Vec::new(), [0.0; 3]),
+            cracks: None,
+            grid: Vec::new(),
+            grid_at: None,
+            grid_age: 0.0,
         }
     }
 }
@@ -133,6 +143,9 @@ impl NewEraHost {
             // pkg-worldhosts-passes
             self.sky = new_era_sky_cracks(self.era.at);
             self.pins.clear();
+            self.cracks = None;
+            self.grid.clear();
+            self.grid_at = None;
         }
         let sec = phase.t;
         let plane = new_era_plane(sec, self.era.at);
@@ -190,7 +203,29 @@ impl NewEraHost {
         self.ear.last_t = if self.era.on() { Some(sec) } else { None };
         // pkg-worldhosts-passes: the show drawn (newEraHost.js frame's `shown` and draw)
         if phase.world {
-            out.new_era = Some(self.show(f, sec, weight, phase.burn * weight, phase.crack * weight));
+            // the ground's grid, laid again as the traveller moves on or every few seconds (newEraHost.js frame)
+            if phase.crack > 0.0 {
+                self.cracks.get_or_insert([stand[0], stand[2]]);
+                self.grid_age += f.dt.max(0.0);
+                let moved = self.grid_at.is_some_and(|g| (stand[0] - g[0]).hypot(stand[2] - g[1]) > NEWERA_GROUND[3]);
+                if self.grid.is_empty() || moved || self.grid_age > NEWERA_REGROUND_S {
+                    self.grid = lay_grid(stand, |x, z| f.ground_at(x, z).unwrap_or(stand[1]));
+                    self.grid_at = Some([stand[0], stand[2]]);
+                    self.grid_age = 0.0;
+                }
+            }
+            let mut show = self.show(f, sec, weight, phase.burn * weight, phase.crack * weight);
+            if let Some(o) = self.cracks {
+                show.ground = Some(ShowGround {
+                    crack: (phase.crack * weight) as f32,
+                    anchor: [0.0, 0.0],
+                    origin: [o[0] as f32, o[1] as f32],
+                    reach: NEWERA_GROUND[0] as f32,
+                    cell: NEWERA_GROUND[2] as f32,
+                    grid: self.grid.clone(),
+                });
+            }
+            out.new_era = Some(show);
         }
     }
 
@@ -239,5 +274,57 @@ impl NewEraHost {
             show.glows.push((v(way), ((-age / NEWERA_GLOW_S).exp() * weight) as f32));
         }
         show
+    }
+}
+
+/// newEraHost.js layGrid: the grid round `stand` the ground's cracks are cut from, each corner on the ground 0.25 m
+/// over it, the cells past the reach (and a cell) left out. Triangles, xyz.
+pub fn lay_grid(stand: [f64; 3], ground: impl Fn(f64, f64) -> f64) -> Vec<f32> {
+    let (reach, cells) = (NEWERA_GROUND[0], NEWERA_GROUND[1] as usize);
+    let step = 2.0 * reach / cells as f64;
+    let (left, top) = (stand[0] - reach, stand[2] - reach);
+    let mut heights = vec![0.0; (cells + 1) * (cells + 1)];
+    for j in 0..=cells {
+        for i in 0..=cells {
+            heights[j * (cells + 1) + i] = ground(left + i as f64 * step, top + j as f64 * step) + 0.25;
+        }
+    }
+    let corner = |i: usize, j: usize| {
+        [(left + i as f64 * step) as f32, heights[j * (cells + 1) + i] as f32, (top + j as f64 * step) as f32]
+    };
+    let mut out = Vec::new();
+    for j in 0..cells {
+        for i in 0..cells {
+            let (mx, mz) = (left + (i as f64 + 0.5) * step - stand[0], top + (j as f64 + 0.5) * step - stand[2]);
+            if mx.hypot(mz) > reach + step {
+                continue;
+            }
+            for c in [
+                corner(i, j),
+                corner(i, j + 1),
+                corner(i + 1, j + 1),
+                corner(i, j),
+                corner(i + 1, j + 1),
+                corner(i + 1, j),
+            ] {
+                out.extend_from_slice(&c);
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod grid_tests {
+    use super::*;
+
+    #[test]
+    fn the_grid_is_a_disc_on_the_ground() {
+        let g = lay_grid([10.0, 5.0, -3.0], |_, _| 2.0);
+        assert_eq!(g.len() % 9, 0);
+        assert!(g.chunks(3).all(|v| v[1] == 2.25));
+        // the corners of the square are left out: fewer cells than the whole 48 x 48
+        let cells = g.len() / 18;
+        assert!(cells < 48 * 48 && cells > 1500, "{cells}");
     }
 }

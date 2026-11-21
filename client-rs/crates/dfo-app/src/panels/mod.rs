@@ -27,11 +27,14 @@ pub mod netfeed_open;
 pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open
 pub mod openers;
+pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
 pub mod samples;
 pub mod social;
+pub mod spellmaker_open; // pkg-panels-open
 pub mod systems;
+pub mod townsheet_open; // pkg-panels-open
 pub mod trade_rules; // pkg-panels-trade
 pub mod uicards;
 pub mod vendor_tab; // pkg-panels-trade
@@ -183,6 +186,8 @@ panel_ids! {
     Vendors = "vendors", // pkg-panels-trade
     GuildWork = "guildwork", // pkg-panels-trade
     MagicItem = "magicitem", // pkg-panels-open
+    SpellMaker = "spellmaker", // pkg-panels-open
+    PackPick = "packpick", // pkg-panels-open
 }
 
 /// What a window reads while it answers or draws.

@@ -548,6 +548,8 @@ impl WorldSource for OnlineWorld {
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);
+        // verbs: the level-up act asks for the level after the one the world says
+        self.books.level = self.world.player().map(|p| i64::from(p.level));
         self.driver.send_acts(&mut self.world, &mut self.books, now);
         self.step(dt, now);
     }

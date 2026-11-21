@@ -319,7 +319,8 @@ impl Client {
         // pkg-dungeon end
         self.renderer.load_scene(gpu, &self.scene)?;
         self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
-        // load_scene keeps the last place's water: the new place's goes up in its stead.
+        self.dungeon.stand_own(&mut self.combat.gs.game.own); // hosts3-gaps6: the dungeon's own foes
+                                                              // load_scene keeps the last place's water: the new place's goes up in its stead.
         self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
         self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
@@ -472,6 +473,12 @@ impl Client {
         self.cam.eye = std::array::from_fn(|i| prev[i] + (now[i] - prev[i]) * a);
         self.cam.yaw = self.input.yaw;
         self.cam.pitch = self.input.pitch;
+        // verbs: the death screen's sink or fall (deathScreen.js `drop`, `tiltView`)
+        let (drop, pitch) = self.mounted.death_view(f64::from(self.cam.pitch));
+        self.cam.eye[1] -= drop as f32;
+        if let Some(p) = pitch {
+            self.cam.pitch = p as f32;
+        }
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -561,7 +568,9 @@ impl Client {
             let pick = p.skills.iter().find(|k| k.name == "Lockpicking").map_or(0, |k| k.value);
             (f64::from(p.level), f64::from(pick))
         });
-        self.interior.world = crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared };
+        let steal = self.input.mode == crate::input::Mode::Steal;
+        self.interior.world =
+            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal };
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
@@ -578,7 +587,8 @@ impl Client {
             let (st, feed) = (&mut self.combat.staff, &self.combat.feed.staff);
             let intents = crate::hosts::staff3::input::claim(st, feed, intents, self.clock_ms, false, &mut staff_out);
             self.staff_said(staff_out);
-            let intents = crate::hosts::staff3::input::claim_editor(&mut self.staff3.poi, intents);
+            let (s3, stand) = (&mut self.staff3, &self.stream.poi);
+            let intents = crate::hosts::staff3::input::claim_editor(&mut s3.poi, &mut s3.uv, stand, intents);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -824,6 +834,7 @@ impl Client {
             let st = &mut self.combat.feed.staff;
             (st.frozen, st.nudged) = (words.frozen, words.nudged);
             st.follow_words = words.follow;
+            (st.teleports, st.entered) = (words.teleports, words.entered);
             (st.glyphs, st.hub_found) = (glyphs, found);
             let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
@@ -851,6 +862,9 @@ impl Client {
             sea.origin = origin;
             sea.strikes = self.naval.strikes.frame(&weather, dt);
         }
+        // pkg-dungeon: the save's blade in the weapon hand, for a held foe's `hit` (gsWire.js hitHand)
+        let blade = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let blade = blade.and_then(|o| o.driver.entity.as_ref()).and_then(crate::hosts::gs::blade_of);
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -883,6 +897,8 @@ impl Client {
             !self.combat.fight.holds_swing() && frame_intents.iter().any(|i| matches!(i, dfo_intent::Intent::Attack));
         // the swing's pace, read while the player row is borrowed
         let speed = player.map_or(50.0, |p| f64::from(p.stats[6].0));
+        let ctx = player.map(crate::hosts::gs::wielder_ctx);
+        let in_dungeon = matches!(view.place, Some(Place::Dungeon { .. }));
         let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
@@ -988,10 +1004,19 @@ impl Client {
             }
         }
         // pkg-dungeon
-        if let Some(way) = self.gs.swing_step(dt, pressed, speed) {
+        let bow = crate::hosts::gs::is_bow(blade.as_ref());
+        // the shot door is the game server's while it runs this dungeon's foes (gsFoesHost.js setShotDoor)
+        let shoots = self.combat.gs.hosts.foes.live() && in_dungeon;
+        if let Some(dr) = bow.then(|| self.gs.bow_step(dt, pressed, speed, self.clock_ms)).flatten() {
+            if shoots {
+                let f = |v: [f32; 3]| v.map(f64::from);
+                self.gs.loose(f(self.cam.eye), f(self.cam.forward()), dr, blade.as_ref());
+            }
+        }
+        if let Some(way) = (!bow).then(|| self.gs.swing_step(dt, pressed, speed, ctx.as_ref())).flatten() {
             let (eye, fwd) = (self.cam.eye, self.cam.forward());
             let f = |v: [f32; 3]| v.map(f64::from);
-            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way));
+            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way), blade.as_ref());
         }
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();
@@ -1005,7 +1030,7 @@ impl Client {
         // gsout: the verdicts played (the hits' sounds; the harm as the pain cry's hurt, read next frame), the pieces
         // handed to the pack as the pickup band's cards, and the server's call of this player's death as health at none
         let (died, given) = (gs.died, gs.given.clone());
-        let (cues, harm) = self.gs.played();
+        let (cues, harm) = self.gs.played(&self.combat.gs.game.pool);
         self.audio.bus.post_all(cues);
         self.combat.feed.fight.hurt = harm;
         self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();
@@ -1041,6 +1066,7 @@ impl Client {
             let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             // pkg-dungeon: the frame's item uses the game server hears of (gsItemUses.js itemUsed)
             let used = online.as_ref().and_then(|o| o.driver.entity.as_ref());
+            let drunk = used.map(|e| crate::hosts::gs::vitals::potions_drunk(e, &frame_intents)).unwrap_or_default();
             let used = used.map(|e| crate::hosts::gs::vitals::items_used(e, &frame_intents)).unwrap_or_default();
             let (cast, worn) = online.map_or((None, None), |o| (o.cast_frame(), o.driver.worn.clone()));
             let to = |p: [f64; 3]| cast.as_ref().map_or(p, |c| c.tell(p, [0.0; 3]).0);
@@ -1061,6 +1087,11 @@ impl Client {
                 cast_seen: gs.hosts.magic.seen(),
             };
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
+            drunk.into_iter().for_each(|(kinds, key)| gs.hosts.vitals.potion(&kinds, key, &ctx));
+            // pkg-dungeon: a drain to nothing is the hour out cold (needs.js markOutCold's listener)
+            let hud = self.source.view().hud;
+            let (fatigue, health) = (f64::from(hud.fatigue.0), f64::from(hud.health.0));
+            crate::hosts::gs::pump::out_cold(&mut self.combat.gs, self.clock_ms, gs_mode, fatigue, health);
             crate::hosts::gs::pump::pump(&mut self.combat.gs, &at);
         }
         if crate::hosts::gs::vitals::cut(&self.combat.gs.told.events) {
@@ -1162,7 +1193,20 @@ impl Client {
         let _sets3 = self.scenes3.trees.step(&trees3);
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
-        self.open_doors_step(&frame_intents); // pkg-panels-open
+        // pkg-panels-open
+        self.open_doors_step(&frame_intents);
+        // pkg-worldhosts: the interaction mode taken is said (ChangeInteractionMode's line)
+        if std::mem::take(&mut self.input.mode_changed) {
+            if let Some(h) = &mut self.hud {
+                h.text.say(&self.input.mode.line());
+            }
+        }
+        // pkg-worldhosts end
+        // pkg-worldhosts: a locked street door met in Steal mode opens lockpickHost's front door
+        if let Some((lock, key)) = self.interior.pick.take() {
+            self.lockpick_front_door(lock, &key);
+        }
+        // pkg-worldhosts end
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
@@ -1180,7 +1224,11 @@ impl Client {
         // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
         {
             let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            // verbs: the death screen rises online and falls back under the Enhanced skins
+            self.mounted.online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+            self.mounted.fall = self.skin().is_enhanced();
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
+            sounds.extend(self.mounted.sounds.drain(..).map(|id| (id, None)));
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
@@ -1220,6 +1268,10 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
+        // pkg-worldhosts: a room's people and piles are drawn with the mobiles
+        let still = self.interior.still_flats();
+        self.mobiles_drawn |= !still.is_empty();
+        // pkg-worldhosts end
         // hosts3-gaps6: the Burning Court's host bodies and the server's layout foes join the mobiles' billboards
         // (gateHost.js draw, dungeonContext.js applyFoesFrame)
         let mut court_host = self.dungeon.gate.mobiles();
@@ -1246,6 +1298,9 @@ impl Client {
                 let (w, eye) = (&mut self.world, self.cam.eye.map(|v| v as f64));
                 drawn.opaque.extend(w.sections.flats(a, &w.scene.sections, eye, now, self.sprite_dt, &ground, &mut up));
             }
+            // pkg-worldhosts: the room's still flats
+            drawn.opaque.extend(self.sprites.still(&still, &mut up));
+            // pkg-worldhosts end
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
@@ -1437,6 +1492,10 @@ impl Client {
         if !front_up {
             if let Some(art) = self.screens.art.as_mut() {
                 self.mounted.load_art(gpu, &mut art.ui, self.arena2.as_deref());
+                // verbs: the blood atlas goes up once its thread has built it
+                if let (None, Some(a)) = (self.mounted.blood_tex, dfo_ui_frame::blood_art::blood_atlas_if_built()) {
+                    self.mounted.blood_tex = Some(art.ui.upload(gpu, a.width as u32, a.height as u32, &a.colors));
+                }
                 let mut q = dfo_ui::Quads::new();
                 self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
                 if !q.is_empty() {
@@ -1646,6 +1705,42 @@ impl Client {
         }
     }
     // pkg-panels-open: end
+
+    // pkg-worldhosts: lockpickHost.js frontDoor over the character's pack, level, Lockpicking and Agility; the pack's
+    // picks are read off the item's name (the view's items carry no template), and the server checks the pick spent.
+    fn lockpick_front_door(&mut self, lock: f64, key: &str) {
+        use dfo_trades::lockpick::{host, item};
+        let Some(p) = self.source.player() else { return };
+        let picks = p.items.iter().filter(|i| i.name == "Lockpick").map(|i| i.stack.max(1)).sum::<u32>();
+        let mut items: Vec<dfo_items::Item> =
+            (0..picks).map(|_| dfo_items::Item::new(item::LOCKPICK_GROUP, item::LOCKPICK_TEMPLATE)).collect();
+        let skill = f64::from(p.skills.iter().find(|k| k.name == "Lockpicking").map_or(0, |k| k.value));
+        let picker =
+            host::Picker { items: &mut items, level: f64::from(p.level), skill, agility: f64::from(p.stats[3].0) };
+        let ask = host::LockAsk {
+            lock,
+            chance: host::exterior_lockpicking_chance(lock, skill),
+            key: key.into(),
+            what: None,
+            exterior: true,
+            tail: host::Tail::FrontDoor,
+        };
+        let out = self.windows.lockpick.begin(&picker, ask, false);
+        if let Some(h) = &mut self.hud {
+            out.says.iter().for_each(|t| h.text.say(t));
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
+        if out.lock.is_some() {
+            self.panels.feed.lock = out.lock.map(|l| *l);
+        }
+        let skin = self.skin();
+        for id in out.opens {
+            if !self.panels.is_open() {
+                self.panels.open(id, skin, Ctx::of(&*self.source).player);
+            }
+        }
+    }
+    // pkg-worldhosts end
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
@@ -1884,7 +1979,15 @@ impl Client {
         let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
         if !self.panels.is_open() {
-            return down && !repeat && opens.is_some_and(|id| self.panels.open(id, skin, player));
+            let opened = down && !repeat && opens.is_some_and(|id| self.panels.open(id, skin, player));
+            // DaggerfallUI.cs: no usable magic item opens no picker and says so on the HUD // pkg-panels-open
+            if down && !repeat && !opened && opens == Some(crate::panels::PanelId::MagicItem) {
+                if let Some(h) = self.hud.as_mut() {
+                    h.text.say(dfo_ui_cards::magic_item::NO_ITEM_TO_ACTIVATE_TEXT);
+                    // pkg-panels-open
+                }
+            }
+            return opened;
         }
         let Some(art) = self.screens.art.as_ref() else { return true };
         let ev = if down {
@@ -2229,8 +2332,46 @@ impl Client {
             self.input.release_all();
         }
         if !poi.on {
+            if was {
+                // the drafts taken off the live set as the editor leaves
+                std::sync::Arc::make_mut(&mut self.stream.poi.feed).set_overlay(Vec::new());
+                self.staff3.overlay_at = None;
+                self.panels.feed.poi = None;
+                self.panels.feed.uv = None;
+                self.staff3.uv = Default::default();
+                if self.panels.shown() == Some(crate::panels::PanelId::PoiEditor) {
+                    self.panels.close();
+                }
+            }
             return;
         }
+        // poiEditorHost.js frame: the working set laid over the live POIs when it (or the feed under it) moved
+        let at = (poi.edit.generation(), std::sync::Arc::as_ptr(&self.stream.poi.feed) as usize);
+        if self.staff3.overlay_at != Some(at) {
+            let drafts = poi
+                .overlay()
+                .into_iter()
+                .map(|(id, d)| (id, d.map(|(doc, rev)| dfo_actors::poi::feed::Draft { rev: Some(rev as f64), doc })));
+            let feed = std::sync::Arc::make_mut(&mut self.stream.poi.feed);
+            feed.set_overlay(drafts.collect());
+            let at = (at.0, std::sync::Arc::as_ptr(&self.stream.poi.feed) as usize);
+            self.staff3.overlay_at = Some(at);
+        }
+        let poi = &mut self.staff3.poi;
+        // poiEditorMount.js mountPoiEditor `panel.setOn(true)`: the panel reads the editor's snapshot
+        let feed = crate::hosts::staff3::poi_panel::PoiPanelFeed::of(poi);
+        self.panels.feed.poi = Some(Box::new(feed));
+        if !was {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            self.panels.open(crate::panels::PanelId::PoiEditor, skin, player);
+        }
+        // ui/poi/poiUvPanel.js: the dialog's feed, and its window once asked
+        self.panels.feed.uv = self.staff3.uv.feed().map(|f| Box::new(f) as Box<dyn dfo_ui_world::poi::uv::UvState>);
+        if std::mem::take(&mut self.staff3.uv.open_asked) {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            self.panels.open(crate::panels::PanelId::PoiUv, skin, player);
+        }
+        let poi = &mut self.staff3.poi;
         poi.camera_frame(dt);
         self.cam.eye = poi.cam.pos.map(|v| v as f32);
         self.cam.yaw = poi.cam.yaw as f32;
@@ -2247,14 +2388,28 @@ impl Client {
         let ray = input::ray_at(&self.cam, self.staff3.screen, (x, y));
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let (cam, screen, panels) = (&self.cam, self.staff3.screen, &self.panels);
-        let (shift, ctrl, alt) = (panels.shift, panels.ctrl, false);
+        let (shift, ctrl, alt) = (panels.shift, panels.ctrl, self.staff3.alt);
         let button = if right { 2 } else { 0 };
+        let button = self.staff3.middle.unwrap_or(button);
         let poi = &mut self.staff3.poi;
         input::with_world(ground, &self.stream.poi, cam, screen, |w, v| match phase {
             0 => poi.pointer_down(button, (x, y), alt, ray, w, v),
             1 => poi.pointer_move((x, y), ctrl, ray, w, v),
             _ => poi.pointer_up(button, shift, ray, w),
         })
+    }
+
+    // pkg-staff input: the POI editor is open (main's mouse hands it the free cursor's presses)
+    pub fn staff_editor_open(&self) -> bool {
+        self.staff3.poi.on && !self.covered()
+    }
+
+    // pkg-staff input: a press of the free cursor for the open editor, `button` 0 left, 1 middle, 2 right
+    pub fn staff_button(&mut self, button: u8, down: bool) {
+        let (x, y) = self.pointer_at;
+        self.staff3.middle = Some(button);
+        self.staff_pointer(if down { 0 } else { 2 }, x, y, button == 2);
+        self.staff3.middle = None;
     }
 
     // pkg-staff input: the gizmo's lines over the world (world.js drawLines: over everything, the glass too)
@@ -2282,6 +2437,31 @@ impl Client {
             return false;
         }
         let name = format!("{code:?}");
+        if name.starts_with("Alt") {
+            self.staff3.alt = down;
+        }
+        // CLIENT-DECIDES: the panel docks beside the world in the JS; here it is a window, so Tab shows or hides it.
+        // While it is up the keys are its own.
+        if self.staff3.poi.on && name == "Tab" && down && !repeat {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            if self.panels.shown() == Some(crate::panels::PanelId::PoiEditor) {
+                self.panels.close();
+            } else if !self.panels.is_open() {
+                self.panels.open(crate::panels::PanelId::PoiEditor, skin, player);
+            }
+            return true;
+        }
+        if self.staff3.poi.on && self.panels.is_open() {
+            return false;
+        }
+        // poiEditorHost.js keyDown KeyF: frame the selection
+        if self.staff3.poi.on && name == "KeyF" && down && !self.panels.ctrl {
+            use crate::hosts::staff3::input;
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            let (cam, screen, poi) = (&self.cam, self.staff3.screen, &mut self.staff3.poi);
+            input::with_world(ground, &self.stream.poi, cam, screen, |w, _| poi.frame_selection(w));
+            return true;
+        }
         let actions = self.screens.bindings.actions(crate::input::Button::Key(code));
         let mods = (down, repeat, self.panels.shift, self.panels.ctrl);
         let mut out = crate::hosts::combat::Out::default();

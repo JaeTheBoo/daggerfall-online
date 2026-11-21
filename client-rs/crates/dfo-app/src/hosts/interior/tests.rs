@@ -208,7 +208,7 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     // a house (18) at three in the morning: shut
     let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
     h.doors = Some(vec![WayDoor { building: Some(shop), ..way(DoorType::Building) }]);
-    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true };
+    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true, steal: false };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
     assert!(h.pending.is_none());
@@ -219,6 +219,17 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     assert_eq!(out.says[0], dfo_sysa::building_locks::LOCKED_EXTERIOR_DOOR_TEXT);
     assert_eq!(out.says.len(), 2);
     assert_eq!(out.cues.len(), 1, "the bash sounds");
+    // in Steal mode the shut door asks the lockpick, and the window's word that it opened walks in
+    h.world.steal = true;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
+    let (lock, key) = h.pick.take().expect("the lockpick asked");
+    assert_eq!(lock, 5.0);
+    assert!(key.starts_with("front:7:"), "{key}");
+    let opened = crate::hosts::windows::ask("lockpick", "opened", &[&key, "frontDoor"]);
+    assert_eq!(h.take_door(vec![opened.clone()], Some(&street), eye, fwd), vec![opened]);
+    assert!(matches!(h.pending, Some(Step { how: Way::Room { .. }, .. })), "picked: in");
+    h.pending = None;
+    h.world.steal = false;
     // at noon it stands open: the press walks in, and a swing at an open door walks in too
     h.world.minute = 720;
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
@@ -255,5 +266,17 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
         })
         .collect();
     assert_eq!(clips, [94, 7]);
+    assert_eq!(h.still_flats(), vec![(182, 0, [1.0, 0.0, 1.0])]);
+    h.piles.0.push((
+        "treasure:0".into(),
+        [2.0, 0.0, 2.0],
+        context::treasure_source(0, Building { building_type: 15.0, faction_id: 0.0, quality: 1.0 }, None),
+    ));
+    assert_eq!(h.still_flats()[1], (204, 0, [2.0, 0.0, 2.0]), "a pile wears the clothing archive's first record");
     assert_eq!(out.room_people, vec![person]);
+    // the pile on the ray: its stock asked
+    let ask = h.take_door(vec![Intent::Activate], Some(&room), [2.0, 0.5, 0.5], [0.0, 0.0, 1.0]);
+    let Some(Intent::Ui(a)) = ask.first() else { panic!("{ask:?}") };
+    assert_eq!((a.screen.as_str(), a.verb.as_str(), a.args[0].as_str()), ("stock", "open", "treasure:0"));
+    assert_eq!(a.args[1], r#"{"k":"treasure","i":0,"bt":15}"#);
 }

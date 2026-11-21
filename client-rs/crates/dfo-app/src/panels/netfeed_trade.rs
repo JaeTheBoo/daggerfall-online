@@ -81,8 +81,9 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let now_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
     // sigilBroker.js brokerStock: the day's six wares, each with brokerOfferState over the pack's stones.
-    // shortcut: `bought` (the save's SigilBroker record) is not on the feed: a ware bought today shows Buy until the
-    // service refuses it; upgrade once the save's mod data is on the net world.
+    // CLIENT-DECIDES: today's bought list (world.js brokerBought, the page's own save under its SigilBroker record) rides
+    // on no account, hub or relay message, so the client keeps none and passes `[]`.
+    // shortcut: a ware bought today shows Buy until the sale refuses it; upgrade once the save's mod data is on NetWorld.
     let day = sb::broker_day(now_ms);
     let offers = super::trade_rules::broker::stock_of_day(day)
         .iter()
@@ -109,25 +110,35 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let eg_door = matches!(door.as_deref(), Some("egstart" | "egboard"));
     // src/scenes/eliteGates/egClient.js askStart: the preflight asked as the door opens (keys, starts, Rehearsal)
     let me = world.prof.account.clone().unwrap_or_default();
+    // egClient.js askStart: `[{ sub: me(), name: '' }, ...party().filter(m => m.sub !== me())].slice(0, 8)`, my own
+    // name the party's row for me
+    let party = world.social.picture.party.as_ref();
+    let mut members: Vec<(String, String)> = vec![(me.clone(), String::new())];
+    for m in party.into_iter().flat_map(|p| p.members.iter()) {
+        if m.row.acct == me {
+            members[0].1 = m.row.name.clone();
+        } else if !m.row.acct.is_empty() {
+            members.push((m.row.acct.clone(), m.row.name.clone()));
+        }
+    }
+    members.truncate(8);
+    let subs: Vec<String> = members.iter().map(|m| m.0.clone()).collect();
     match door.as_deref() {
-        Some(d @ ("egstart" | "egboard")) => world.trade.ask_eg_start(d, std::slice::from_ref(&me)),
+        Some(d @ ("egstart" | "egboard")) => world.trade.ask_eg_start(d, &subs),
         _ => world.trade.eg_door_shut(),
     }
     let t = world.trade.clone();
     feed.eg_start = eg_door.then(|| {
-        Box::new(LiveStart(eg_start_model(
-            t.eg_starts.as_ref(),
-            &me,
-            &[(me.clone(), String::new())],
-            &world.books.world.eg_wager,
-            true,
-        ))) as Box<dyn StartState>
+        Box::new(LiveStart(eg_start_model(t.eg_starts.as_ref(), &me, &members, &world.books.world.eg_wager, true)))
+            as Box<dyn StartState>
     });
     feed.eg_board = eg_door.then(|| Box::new(LiveBoards(t.eg_board.clone())) as Box<dyn BoardState>);
     // the tracker card (egHud.js egHudModel) over the breach's folded words (egLink.js foldEg, dfo-net)
     // shortcut: "in the Spire" is my company row's `in` mark on a live breach (the JS reads the scene standing in the
     // breach's rooms); upgrade when the Spire's scene is on the net world.
     let now = world.sky_clock().0;
+    // the bounty board (src/scenes/bountyHost.js openBoard/boardRows): the town the player stands outside
+    feed.bounty = bounty_at(world, rows).map(|at| Box::new(super::trade_rules::bounty::LiveBounty::new(at)) as _);
     feed.eg_hud = t.eg.as_ref().and_then(|e| {
         let mine = (!me.is_empty()).then_some(me.as_str());
         let in_spire = dfo_events::elite::link::eg_live_held(e)
@@ -136,12 +147,19 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     });
     // the Spire's HUD (egSpireHud.js egSpireHudModel) over the same state, while I stand in its halls
     // CLIENT-DECIDES: the desktop layout (egFormFactor reads the window; the feed has no size here)
+    let here = world.here;
+    let yaw = f64::from(world.view().pose.yaw);
     feed.spire = t.eg.as_ref().and_then(|e| {
         let mine = (!me.is_empty()).then_some(me.as_str());
         let in_spire = dfo_events::elite::link::eg_live_held(e)
             && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
         if in_spire {
-            super::trade_rules::eg_spire::eg_spire_model(e, mine, now, "desktop", false)
+            // egClient.js hands in my feet in the hall and the camera's yaw (the door's marker).
+            // shortcut: the potions' waits (pvpPotions.js potionWaits), the rest's heal share (`eheal`) and whether my
+            // Spirebridge may be asked are not on NetWorld: none, whole and no; upgrade when the relay words reach it.
+            let hands =
+                super::trade_rules::eg_spire::Hands { at: here.map(|p| (p[0], p[2], yaw)), ..Default::default() };
+            super::trade_rules::eg_spire::eg_spire_model_with(e, mine, now, "desktop", false, &hands)
         } else {
             None
         }
@@ -246,8 +264,6 @@ impl BrokerState for LiveBroker {
     }
 }
 
-// shortcut: the start window's members are me alone (egClient.js askStart reads the party's subs); upgrade when the
-// party's subs are on the net world.
 struct LiveStart(StartModel);
 
 impl StartState for LiveStart {
@@ -263,4 +279,19 @@ impl BoardState for LiveBoards {
     fn view(&self, tab: &str) -> BoardView {
         eg_board_view(self.0.as_ref(), tab)
     }
+}
+
+/// The board's town online: the exterior the player stands at, the level and the world's clock (classic minutes, the
+/// character's own clock, else the view's minute of the day).
+fn bounty_at(world: &NetWorld, rows: &PaneRows) -> Option<super::trade_rules::bounty::BoardAt> {
+    let v = world.view();
+    let Some(dfo_intent::Place::Exterior { px, py, location, .. }) = &v.place else { return None };
+    let level = world.player().map_or(1.0, |p| f64::from(p.level.max(1)));
+    Some(super::trade_rules::bounty::BoardAt {
+        now: rows.own_minutes.unwrap_or(f64::from(v.minute)),
+        level,
+        px: i64::from(*px),
+        py: i64::from(*py),
+        town: location.clone(),
+    })
 }

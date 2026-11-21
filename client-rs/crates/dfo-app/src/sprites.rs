@@ -175,6 +175,19 @@ impl Sprites {
     }
 }
 
+impl Sprites {
+    /// Still flats (pkg-worldhosts-interior: a room's people and treasure piles): each its record's first frame
+    /// standing on its point, as a corpse's flat stands.
+    pub fn still(&mut self, flats: &[(u16, u16, [f64; 3])], upload: &mut Vec<TextureData>) -> Vec<BillboardBatch> {
+        let mut frames = Vec::with_capacity(flats.len());
+        for &(archive, record, at) in flats {
+            let Some(sizes) = self.archive(archive, upload).cloned() else { continue };
+            frames.push((None, SpriteFrame::corpse(archive, record, &sizes, at)));
+        }
+        batch(&frames).0
+    }
+}
+
 /// The server's animation as the clock's intent: `one_shot` is a blow, cast or hurt it changed to since the last
 /// update, which starts on this one.
 fn unit_intent(anim: MobileAnim, one_shot: Option<MobileAnim>) -> dfo_mobiles::Intent {

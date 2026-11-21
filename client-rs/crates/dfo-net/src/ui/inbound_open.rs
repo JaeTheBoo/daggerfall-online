@@ -131,6 +131,26 @@ impl OpenBook {
                 self.want_door(None);
                 return None;
             }
+            // spellMakerWindow.js buy: `bookAct(entity, 'spellMake', a)` -> realmActs.js doAct -> realmHome.js act,
+            // the home's `{ t: 'do', k, a }` frame. The act's args are built here; dfo-net has no realm home link.
+            // shortcut: Unported until a home session exists in dfo-net, then send `spell_make_act` down it.
+            ("spellmaker", "spellMake") => {
+                return Some(match spell_make_act(&ask.args) {
+                    Some(_) => {
+                        UiRoute::Unported("realmHome.js act: the home's `do` frame (spellMake); no home link yet")
+                    }
+                    None => UiRoute::Refused,
+                });
+            }
+            // packPicker.js pick -> marketTab.js `st.list.good = it`: the piece only fills the List form; the form's
+            // own List press is what leaves the client (the market owner's route).
+            ("packpick", "Pick") => {
+                return Some(if ask.args.first().is_some_and(|a| !a.is_empty()) {
+                    UiRoute::Local("marketTab.js List form: the picked piece (st.list.good)")
+                } else {
+                    UiRoute::Refused
+                });
+            }
             _ => {}
         }
         let peer = ask.args.first().cloned().unwrap_or_default();
@@ -168,9 +188,36 @@ impl OpenBook {
     }
 }
 
+/// spellMakerWindow.js buy's act args `{ e, r, l, m, c, f }` (src/net/realm/actKinds.js spellMake) from the
+/// spell maker's ask `[rows JSON, r, l, name, icon]`. None when they do not read. `f` is 1: the price factor is the
+/// realm's (CLIENT-DECIDES: the client never names a price).
+pub fn spell_make_act(args: &[String]) -> Option<Value> {
+    let [rows, r, l, m, c] = args else { return None };
+    let e: Value = serde_json::from_str(rows).ok()?;
+    let n = e.as_array()?.len();
+    let r: i64 = r.parse().ok().filter(|v| (0..=4).contains(v))?;
+    let l: i64 = l.parse().ok().filter(|v| (0..=4).contains(v))?;
+    let c: i64 = c.parse().ok()?;
+    if !(1..=3).contains(&n) || m.trim().is_empty() {
+        return None;
+    }
+    Some(json!({ "e": e, "r": r, "l": l, "m": m.trim(), "c": c, "f": 1 }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_maker_and_picker_presses_route() {
+        let mut b = OpenBook::default();
+        let args = ["[[1,0,1,1]]", "2", "0", "Bolt", "3"].map(String::from).to_vec();
+        assert_eq!(spell_make_act(&args).unwrap()["m"], "Bolt");
+        let ask = UiAsk { screen: "spellmaker".into(), verb: "spellMake".into(), args };
+        assert!(matches!(b.route(&ask), Some(UiRoute::Unported(_))));
+        let pick = UiAsk { screen: "packpick".into(), verb: "Pick".into(), args: vec!["7".into()] };
+        assert!(matches!(b.route(&pick), Some(UiRoute::Local(_))));
+    }
 
     #[test]
     fn an_inspect_asks_the_card_and_its_answer_fills_the_profile() {

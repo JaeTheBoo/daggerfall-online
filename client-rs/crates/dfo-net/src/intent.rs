@@ -173,6 +173,11 @@ impl NetWorld {
 
     /// The acts asked since the last call, oldest first: requests for the game layer to put to the server.
     pub fn take_acts(&mut self) -> Vec<Intent> {
+        // noticeWindow.js act: the board read afresh after an act that went well // pkg-panels-open
+        if std::mem::take(&mut self.open.reread) {
+            let read = UiAsk { screen: "notice".into(), verb: "Tab".into(), args: vec!["Notices".into()] };
+            self.acts.push(Intent::Ui(read)); // pkg-panels-open
+        }
         std::mem::take(&mut self.acts)
     }
 
@@ -393,8 +398,9 @@ impl NetWorld {
         }
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
-        self.open.heard_account(ask.route, answer); // pkg-panels-open
-                                                    // pkg-worldhosts
+        // pkg-panels-open
+        self.open.heard_account(ask.route, answer);
+        // pkg-worldhosts
         if self.seats.heard(ask, answer, self.wall) {
             return true;
         }

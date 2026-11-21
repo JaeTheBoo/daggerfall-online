@@ -41,6 +41,20 @@ pub fn treasure_source(i: usize, b: Building, location_type: Option<f64>) -> Tre
     TreasureSource { i, bt: b.building_type, lt, f: hall.then_some(b.faction_id) }
 }
 
+impl TreasureSource {
+    /// The source as the stock reads it (net/realm/stockBook.js: `k`, `i`, `bt`, and `lt` and `f` where known).
+    pub fn json(&self) -> String {
+        let mut o = format!("{{\"k\":\"treasure\",\"i\":{},\"bt\":{}", self.i, self.bt);
+        if let Some(lt) = self.lt {
+            o += &format!(",\"lt\":{lt}");
+        }
+        if let Some(f) = self.f {
+            o += &format!(",\"f\":{f}");
+        }
+        o + "}"
+    }
+}
+
 /// The host's dropped-loot pool as seedInteriorTreasure reads it.
 pub trait TreasurePool {
     /// pool.containerSeeded(key)

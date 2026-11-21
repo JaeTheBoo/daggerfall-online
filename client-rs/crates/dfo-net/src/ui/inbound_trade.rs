@@ -220,8 +220,7 @@ impl TradeInbound {
     }
 
     /// src/scenes/eliteGates/egClient.js askStart: the start window's preflight, asked once as its door opens, for me
-    /// and my party (`members`, me first, eight at most). // shortcut: egClient asks for the party's subs too; here the
-    /// caller passes what it knows (me alone until the party's subs are on the net world).
+    /// and my party (`members`, me first, eight at most: the hub party's subs, dfo-app netfeed_trade).
     pub fn ask_eg_start(&mut self, door: &str, members: &[String]) {
         if self.eg_asked_for.as_deref() == Some(door) {
             return;

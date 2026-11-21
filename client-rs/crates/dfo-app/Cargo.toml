@@ -54,6 +54,7 @@ dfo-worldrules = { path = "../dfo-worldrules" }
 dfo-scenerules = { path = "../dfo-scenerules" }
 dfo-loot = { path = "../dfo-loot" }
 dfo-trades = { path = "../dfo-trades" }
+# the recipes table (src/net/recipeLaw.js RECIPES): a recipe key's name on the work and market rows (pkg-panels-trade)
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }
@@ -85,6 +86,7 @@ dfo-quest = { path = "../dfo-quest" }
 # the combat list's hosts (src/hosts/combat): the staff laws, the fight's feel and casts, the season, the seats
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
+# also pkg-dungeon: the collapse from exhaustion (out_cold)
 dfo-rulesn = { path = "../dfo-rulesn" }
 dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
