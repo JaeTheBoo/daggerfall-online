@@ -20,8 +20,18 @@ pub const UNPORTED: &[(&str, &str)] = &[];
 /// The fallback box's screen: DFU's rumour box over the town's board (PlayerActivate.cs:706-739).
 pub const NOTICE_BOX: &str = "townNotice";
 
-/// `bulletinBoardRows(town.shown, news, tokenRows)`: the board's rows, the town's name centred over its message.
-pub fn notice_rows(shown: &str, news: Option<&[serde_json::Value]>) -> Vec<String> {
+/// `bulletinBoardRows(town.shown, news, tokenRows)`: the board's rows, the town's name centred over its message (`news`
+/// the rumour mill's rows, each a line of the message).
+pub fn notice_rows(shown: &str, news: Option<&[String]>) -> Vec<String> {
+    let news: Option<Vec<serde_json::Value>> = news.filter(|n| !n.is_empty()).map(|rows| {
+        let line = |f: i64, t: &str| serde_json::json!({ "formatting": f, "text": t, "x": 0, "y": 0 });
+        rows.iter()
+            .flat_map(|r| {
+                [line(dfo_sysa::bulletin_board::TOKEN_TEXT, r), line(dfo_sysa::bulletin_board::RSC_NEW_LINE, "")]
+            })
+            .collect()
+    });
+    let news = news.as_deref();
     let rows = |t: &[serde_json::Value]| {
         let toks: Vec<_> = t
             .iter()
@@ -132,7 +142,7 @@ impl TownPanelHost {
 
     /// A press on the panel: a fold kept, a board opened for the town shown. The Notice Board opens where the service
     /// serves it (`served`); otherwise the town's board box shows its rows (`news` the town's message, if any).
-    pub fn press(&mut self, p: TownPress, served: bool, news: Option<&[serde_json::Value]>) -> WinOut {
+    pub fn press(&mut self, p: TownPress, served: bool, news: Option<&[String]>) -> WinOut {
         match p {
             TownPress::Fold(folded) => {
                 self.folded = folded;
@@ -206,6 +216,14 @@ mod tests {
         assert_eq!(o.boxes[0].screen, NOTICE_BOX);
         assert_eq!(o.boxes[0].lines, ["New Wayrest"], "the town's shown name, the leading blank dropped");
         assert_eq!(h.press(TownPress::Bounty, false, None).opens, [PanelId::Bounty]);
+        let news = ["The harvest was poor.".to_string()];
+        let o = h.press(TownPress::Notice, false, Some(&news));
+        assert_eq!(
+            o.boxes[0].lines.last().map(String::as_str),
+            Some("The harvest was poor."),
+            "the message under the name"
+        );
+        assert_eq!(o.boxes[0].lines[0], "New Wayrest");
     }
     // pkg-worldhosts-passes end
 }

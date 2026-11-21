@@ -536,6 +536,24 @@ impl Client {
         }
     }
 
+    // pkg-worldhosts-passes
+    /// rumorMill.js getNewsOrRumorsForBulletinBoard for the town stood in (townPanelHost.js `host.news`): the rumour
+    /// mill's first valid rumour at the town's region, on the wall clock's day; None off a Bay town or with no rumour.
+    fn town_news(&mut self) -> Option<Vec<String>> {
+        let place = self.source.view().place.clone()?;
+        let region = crate::places::bay_row(self.arena2.as_deref()?, &place).ok().flatten()?.region_index as i64;
+        let arena2 = self.arena2.clone();
+        let mill = self.open_doors.rumours.get_or_insert_with(|| {
+            arena2.as_deref().map(crate::panels::rumour_open::TownRumours::load).and_then(Result::ok)
+        });
+        let m = mill.as_mut()?;
+        let now =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        m.step((now / 86_400_000.0).floor() as i64);
+        Some(m.board(region)).filter(|r| !r.is_empty())
+    }
+    // pkg-worldhosts-passes end
+
     /// The online motor's collider over the place shown (online/ground.rs): after an arrival and each ground rebuild.
     fn online_floor(&mut self) {
         let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() else { return };
@@ -3090,7 +3108,8 @@ impl Client {
         self.panels.feed.town_panel = self.windows.town_panel.view.clone();
         for p in std::mem::take(&mut self.panels.layers.town_presses) {
             // pkg-worldhosts-passes: the Notice Board where it is served, else the town's board box
-            let o = self.windows.town_panel.press(p, self.panels.feed.notice.is_some(), None);
+            let news = (p == dfo_ui_hud::town_panel::TownPress::Notice).then(|| self.town_news()).flatten();
+            let o = self.windows.town_panel.press(p, self.panels.feed.notice.is_some(), news.as_deref());
             out.opens.extend(o.opens);
             out.boxes.extend(o.boxes);
         }
