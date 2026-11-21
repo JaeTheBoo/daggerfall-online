@@ -463,11 +463,13 @@ pub struct EnhPanel {
     last: Sheet<Hit>,
     pointer: Pointer,
     over: Option<Over>,
+    /// The Controls pane, while the Bindings row has it open.
+    ctl: Option<Ctl>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None }
+        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None, ctl: None }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -629,7 +631,23 @@ impl EnhPanel {
                 }
                 Out::None
             }
+            // the Bindings row opens the Controls pane over the staged bindings; its presses are the pane's
+            (Kind::Menu(_), Hit::Menu(MenuRequest::RowAct(ref k))) if k == "bindings" => {
+                self.ctl = Some(Ctl::new(c.bindings));
+                Out::None
+            }
+            (Kind::Menu(_), Hit::Menu(MenuRequest::Controls(q))) => {
+                let ctl = self.ctl.get_or_insert_with(|| Ctl::new(c.bindings));
+                match ctl.act(q, c.bindings) {
+                    Some(b) => Out::Bindings(Box::new(b)),
+                    None => Out::None,
+                }
+            }
             (Kind::Menu(d), Hit::Menu(r)) => {
+                if matches!(r, MenuRequest::Category(_) | MenuRequest::Go(_) | MenuRequest::Resume) {
+                    self.ctl = None;
+                    d.settings.controls = None;
+                }
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),
                     MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
@@ -888,8 +906,8 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let tab = (d.confirm.take().is_some_and(|c| c.title == RESTORE_TAB)).then_some(s.category);
             return Ok(Out::Prefs(defaults(tab)));
         }
-        // shortcut: All off with its Restore, a row's own door (an open row) and the bindings are the classic settings
-        // screen's; upgrade with the Features tiles' classic segments.
+        // shortcut: the other open rows (a row's own door) are the classic settings
+        // screen's; upgrade as each row's own window comes.
         MenuRequest::Search => s.searching = true,
         // a row's own door: the Overhauls link is the menu's own page (settingsPane.js openRow 'link:overhauls')
         MenuRequest::RowAct(ref k) if k == "link:overhauls" => d.section = Section::Overhauls,
@@ -909,7 +927,6 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         MenuRequest::Restore => return Ok(Out::Prefs(restore(store))),
         MenuRequest::CategoryCard
         | MenuRequest::RowAct(_)
-        | MenuRequest::Controls(_)
         | MenuRequest::UseLook { .. }
         | MenuRequest::PlusCursor(_)
         | MenuRequest::ItemHover(_)
@@ -1234,6 +1251,210 @@ fn quest_journal(p: &Player, on: &str) -> JournalData {
     JournalData { rail: rail.into_iter().map(|(r, _)| r).collect(), on, detail, doors: Vec::new() }
 }
 
+// ---- the enhanced Controls pane (src/ui/enhanced/enhancedControls.js) over the staged bindings ----
+
+/// systems/inputActions.js ACTION_GROUPS, each action this client binds, with its row's words.
+const ACTION_GROUPS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "Movement",
+        &[
+            ("MoveForwards", "Move forwards"),
+            ("MoveBackwards", "Move backwards"),
+            ("MoveLeft", "Move left"),
+            ("MoveRight", "Move right"),
+            ("TurnLeft", "Turn left"),
+            ("TurnRight", "Turn right"),
+            ("LookUp", "Look up"),
+            ("LookDown", "Look down"),
+            ("CenterView", "Center the view"),
+            ("Jump", "Jump"),
+            ("Crouch", "Crouch and sneak"),
+            ("Run", "Run"),
+            ("Sneak", "Sneak (held, no crouch)"),
+            ("FloatUp", "Float up (levitate, swim)"),
+            ("FloatDown", "Float down (levitate, swim)"),
+        ],
+    ),
+    (
+        "Combat",
+        &[("ReadyWeapon", "Ready or sheathe weapon"), ("SwingWeapon", "Swing weapon"), ("SwitchHand", "Switch hand")],
+    ),
+    (
+        "Magic",
+        &[
+            ("CastSpell", "Spellbook"),
+            ("RecastSpell", "Ready the last spell"),
+            ("AbortSpell", "Drop the readied spell"),
+            ("UseMagicItem", "Use magic item"),
+        ],
+    ),
+    (
+        "Interaction",
+        &[
+            ("ActivateCenterObject", "Activate (mouse)"),
+            ("StealMode", "Steal mode"),
+            ("GrabMode", "Grab mode"),
+            ("InfoMode", "Info mode"),
+            ("TalkMode", "Talk mode"),
+            ("Transport", "Transport"),
+            ("Rest", "Rest"),
+        ],
+    ),
+    (
+        "Windows",
+        &[
+            ("Escape", "Pause menu"),
+            ("CharacterSheet", "Character sheet"),
+            ("Inventory", "Inventory"),
+            ("Status", "Status"),
+            ("LogBook", "Quests"),
+            ("NoteBook", "Notes"),
+            ("AutoMap", "Map"),
+            ("TravelMap", "Travel map"),
+        ],
+    ),
+    ("Mouse", &[("ActivateCursor", "Free the mouse (offline) / open chat (online)")]),
+];
+
+/// The pane's rows from the staged bindings: each action's key in the dict shown, its clash, and whether it differs
+/// from what is saved.
+fn controls_data(
+    st: &Staged,
+    saved: &Bindings,
+    armed: Option<&str>,
+    prompt: Option<CtlPrompt>,
+    notice: Option<String>,
+) -> ControlsData {
+    use dfo_ui::controls::{ControlsState, KeyTint};
+    let shown = usize::from(!st.primary);
+    let groups = ACTION_GROUPS
+        .iter()
+        .map(|(title, rows)| KeyGroup {
+            title: title.to_string(),
+            rows: rows
+                .iter()
+                .map(|(action, label)| {
+                    let code = st.b.dicts[shown].keys.get(*action);
+                    let was = saved.dicts[shown].keys.get(*action);
+                    let clash = match st.tint(action) {
+                        KeyTint::Internal => Clash::Dupe,
+                        KeyTint::Cross => Clash::Cross,
+                        KeyTint::Shared => Clash::Shared,
+                        _ => Clash::None,
+                    };
+                    KeyRow {
+                        action: action.to_string(),
+                        label: label.to_string(),
+                        key: code.map_or(String::new(), |c| button_text(c, true)),
+                        unsaved: code != was,
+                        clash,
+                        subs: Vec::new(),
+                    }
+                })
+                .collect(),
+        })
+        .collect();
+    let owed = (0..2)
+        .map(|d| {
+            let (a, b) = (&st.b.dicts[d].keys, &saved.dicts[d].keys);
+            a.iter().filter(|(k, v)| b.get(*k) != Some(*v)).count() + b.keys().filter(|k| !a.contains_key(*k)).count()
+        })
+        .sum::<usize>() as u32;
+    ControlsData {
+        using_primary: st.primary,
+        armed: armed.map(str::to_string),
+        prompt,
+        owed,
+        notice,
+        dupes_ok: st.dupes_ok(),
+        groups,
+        fixed: Vec::new(),
+        scroll: 0.0,
+    }
+}
+
+use crate::bindings::{button_text, Bindings, Staged};
+use dfo_ui_enhanced::menu::enhanced_controls::{
+    Answer as CtlAnswer, Clash, ControlsData, ControlsRequest, Holder, KeyGroup, KeyRow, Prompt as CtlPrompt,
+};
+
+/// The Controls pane's state while it is open: the staged bindings, the row waiting for a key, the question asked and
+/// the key it is about, and the saved note.
+struct Ctl {
+    st: Staged,
+    armed: Option<String>,
+    prompt: Option<CtlPrompt>,
+    asked: Option<(String, String)>,
+    notice: Option<String>,
+}
+
+impl Ctl {
+    fn new(b: &Bindings) -> Ctl {
+        Ctl { st: Staged::new(b), armed: None, prompt: None, asked: None, notice: None }
+    }
+
+    /// A key pressed while a row waits (enhancedControls.js onKey): bound, or asked about when another row holds it.
+    fn key(&mut self, code: &str) {
+        let Some(action) = self.armed.take() else { return };
+        let others = self.st.others(&action, code);
+        if others.is_empty() {
+            self.st.bind(&action, code);
+            return;
+        }
+        let holders: Vec<Holder> =
+            others.iter().map(|a| Holder { action: a.clone(), primary: self.st.primary }).collect();
+        let rows = vec![
+            format!("{} is already bound to {}.", button_text(code, true), others.join(", ")),
+            format!("Move it to {action}?"),
+        ];
+        self.prompt = Some(CtlPrompt::Replace {
+            action: action.clone(),
+            holders,
+            using_primary: self.st.primary,
+            rows,
+            can_share: true,
+        });
+        self.asked = Some((action, code.to_string()));
+    }
+
+    /// A press on the pane; the bindings to keep on Confirm.
+    fn act(&mut self, r: ControlsRequest, saved: &Bindings) -> Option<Bindings> {
+        self.notice = None;
+        match r {
+            ControlsRequest::Arm(a) => self.armed = Some(a),
+            ControlsRequest::Clear(a) => self.st.remove(&a),
+            ControlsRequest::SwitchDict => self.st.primary = !self.st.primary,
+            ControlsRequest::Defaults => self.prompt = Some(CtlPrompt::Defaults),
+            ControlsRequest::Confirm => {
+                if !dfo_ui::controls::ControlsState::dupes_ok(&self.st) {
+                    self.notice = Some(dfo_ui_enhanced::menu::enhanced_controls::MULTIPLE_ASSIGNMENTS.into());
+                    return None;
+                }
+                self.notice = Some("Your controls are saved.".into());
+                return Some(self.st.b.clone());
+            }
+            ControlsRequest::Answer(a) => {
+                let asked = self.asked.take();
+                match (self.prompt.take(), a, asked) {
+                    (Some(CtlPrompt::Defaults), CtlAnswer::Yes, _) => {
+                        let primary = self.st.primary;
+                        self.st = Staged::new(&saved.reset_defaults());
+                        self.st.primary = primary;
+                    }
+                    (Some(CtlPrompt::Replace { .. }), CtlAnswer::Yes, Some((act, code))) => {
+                        self.st.replace(&act, &code)
+                    }
+                    (Some(CtlPrompt::Replace { .. }), CtlAnswer::Share, Some((act, code))) => {
+                        self.st.share(&act, &code)
+                    }
+                    _ => {}
+                }
+            }
+        }
+        None
+    }
+}
+
 const ALL_OFF: &str = "Turn Everything Off";
 /// FEATURES_RESTORE_PREF: what All off turned off, by row, for Restore.
 const RESTORE_KEEP: &str = "UI/FeaturesRestore";
@@ -1448,6 +1669,12 @@ impl Panel for EnhPanel {
                 return Out::None;
             }
         }
+        if let (Some(ctl), PEv::Key { code, .. }) = (self.ctl.as_mut(), ev) {
+            if ctl.armed.is_some() {
+                ctl.key(code);
+                return Out::None;
+            }
+        }
         if let (Kind::Menu(d), PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
             if d.settings.searching {
                 type_search(&mut d.settings, code, ch);
@@ -1503,6 +1730,12 @@ impl Panel for EnhPanel {
         let Some(art) = c.enh else { return };
         if let Kind::Menu(d) = &mut self.kind {
             bind_settings(&mut d.settings, c.store);
+            if let Some(ctl) = &self.ctl {
+                let scroll = d.settings.controls.as_ref().map_or(0.0, |x| x.scroll);
+                let data =
+                    controls_data(&ctl.st, c.bindings, ctl.armed.as_deref(), ctl.prompt.clone(), ctl.notice.clone());
+                d.settings.controls = Some(ControlsData { scroll, ..data });
+            }
         }
         let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, art.fonts(c.dress)) };
         self.last = self.build(&v, c, art);
@@ -2219,6 +2452,30 @@ mod tests {
         assert_eq!(back.len(), off.len(), "each switch back, and the keep spent");
         assert_eq!(back.last().unwrap(), &(super::RESTORE_KEEP, "{}".to_string()));
         let _ = keep;
+    }
+
+    #[test]
+    fn the_controls_pane_binds_asks_on_a_held_key_and_confirms() {
+        use dfo_ui_enhanced::menu::enhanced_controls::{Answer, ControlsRequest as Q};
+        let saved = crate::bindings::Bindings::defaults();
+        let mut ctl = super::Ctl::new(&saved);
+        ctl.act(Q::Arm("Jump".into()), &saved);
+        ctl.key("KeyJ");
+        assert_eq!(ctl.st.b.dicts[0].keys.get("Jump").map(String::as_str), Some("KeyJ"));
+        // W moves forwards: binding it to Jump asks first
+        ctl.act(Q::Arm("Jump".into()), &saved);
+        ctl.key("KeyW");
+        assert!(ctl.prompt.is_some());
+        ctl.act(Q::Answer(Answer::Yes), &saved);
+        assert_eq!(ctl.st.b.dicts[0].keys.get("Jump").map(String::as_str), Some("KeyW"));
+        assert!(!ctl.st.b.dicts[0].keys.contains_key("MoveForwards"), "the key moved");
+        let data = super::controls_data(&ctl.st, &saved, None, None, None);
+        assert!(data.owed >= 2);
+        let kept = ctl.act(Q::Confirm, &saved).expect("confirmed");
+        assert_eq!(kept.dicts[0].keys.get("Jump").map(String::as_str), Some("KeyW"));
+        ctl.act(Q::Defaults, &saved);
+        ctl.act(Q::Answer(Answer::Yes), &saved);
+        assert_eq!(ctl.st.b, saved.reset_defaults());
     }
 
     #[test]

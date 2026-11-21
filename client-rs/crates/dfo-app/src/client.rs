@@ -1455,6 +1455,17 @@ impl Client {
         let covered = !free || self.panels.is_open();
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
+        // the Enhanced Controls pane's Confirm: the bindings saved and in force; else the pane reads the ones in force
+        match self.panels.bindings_out.take() {
+            Some(b) => {
+                b.save();
+                self.screens.bindings = b;
+            }
+            None if self.panels.bindings != self.screens.bindings => {
+                self.panels.bindings = self.screens.bindings.clone()
+            }
+            None => {}
+        }
         for (key, value) in self.panels.prefs.drain(..) {
             store.set(key, value);
             store.save();
