@@ -86,6 +86,8 @@ use dfo_terrain::snow::law::{
 use dfo_terrain::snow::runtime::{SnowFrameIn, SnowPlayer, SnowTile, SnowUniforms, SnowWorld, SnowfallRuntime, Tile};
 use dfo_terrain::snow::ToGlobal;
 
+use crate::hosts::interior::ground_frame::GroundFrame;
+
 /// A held pixel as the snow reads it (snowGround.js's tile).
 struct PixelTile {
     roads: Option<Rc<BasicRoadsTerrain>>,
@@ -149,14 +151,15 @@ struct StreamedSnow {
     /// Each map pixel's vanilla location: its rectangle (global metres) and its tiles' (None: no location there).
     places: RefCell<HashMap<(i32, i32), Option<SnowPlace>>>,
     tiles: RefCell<HashMap<(i32, i32), Tile>>,
-    origin: RefCell<(i32, i32)>,
+    /// The ground's frame (the town pixel at the scene's origin), the one reading of a scene point's pixel.
+    ground: RefCell<GroundFrame>,
     player: RefCell<(i32, i32)>,
 }
 
 impl ToGlobal for StreamedSnow {
     /// src/scenes/exterior.js toGlobal: the town pixel's corner is the scene's (0, 0).
     fn to_global(&self, x: f64, z: f64) -> [f64; 2] {
-        let (tx, ty) = *self.origin.borrow();
+        let [tx, ty] = self.ground.borrow().frame.map_or([0, 0], |f| f.map_origin);
         [tx as f64 * TERRAIN_SIZE + x, (499 - ty) as f64 * TERRAIN_SIZE + z]
     }
 }
@@ -164,9 +167,7 @@ impl ToGlobal for StreamedSnow {
 impl SnowWorld for StreamedSnow {
     fn terrain_at(&self, x: f64, z: f64) -> Option<Tile> {
         // snowfallHost.js terrainAt -> ground.pixelAt (groundFrameHost.js framePixelAt).
-        let (tx, ty) = *self.origin.borrow();
-        let frame = dfo_hosts::land::ground_frame::Frame { map_origin: [tx, ty], compensation: [0.0; 3] };
-        let [px, py] = dfo_hosts::land::ground_frame::frame_pixel_at(&frame, x, z);
+        let [px, py] = self.ground.borrow().pixel_at(x, z)?;
         self.tiles.borrow().get(&(px, py)).cloned()
     }
     fn terrains_near(&self, ring: i32) -> Vec<Tile> {
@@ -450,9 +451,11 @@ impl SnowfallHost {
                 }
             }
         }
-        *s.world.origin.borrow_mut() = ground.origin();
+        s.world.ground.borrow_mut().step(f);
         let feet = [f.eye[0], f.eye[1] - dfo_scene::build::EYE_HEIGHT, f.eye[2]];
-        *s.world.player.borrow_mut() = ground.pixel_at(feet.map(|v| v as f32));
+        if let Some([px, py]) = s.world.ground.borrow().pixel_at(feet[0], feet[2]) {
+            *s.world.player.borrow_mut() = (px, py);
+        }
         let player =
             SnowPlayer { x: feet[0], y: feet[1], z: feet[2], grounded: true, swimming: false, levitating: false };
         let winter = f.view.winter.unwrap_or(f.view.season == 3);
@@ -514,6 +517,7 @@ impl SnowfallHost {
 #[cfg(test)]
 mod stand_tests {
     use super::*;
+    use dfo_hosts::land::ground_frame::Frame;
 
     #[test]
     fn a_summer_set_wears_its_winter_and_the_masks_load() {
@@ -527,7 +531,7 @@ mod stand_tests {
     #[test]
     fn the_streamed_world_turns_scene_points_global() {
         let w = StreamedSnow::default();
-        *w.origin.borrow_mut() = (100, 200);
+        w.ground.borrow_mut().frame = Some(Frame { map_origin: [100, 200], compensation: [0.0; 3] });
         assert_eq!(w.to_global(5.0, 6.0), [100.0 * TERRAIN_SIZE + 5.0, 299.0 * TERRAIN_SIZE + 6.0]);
         let t: Tile = Rc::new(PixelTile {
             roads: None,
