@@ -292,7 +292,12 @@ impl NetWorld {
     }
 
     pub fn set_player(&mut self, player: Option<Player>) {
+        let rows = self.player.as_ref().map(|p| p.door_rows.clone()).unwrap_or_default();
         self.player = player.map(|mut p| {
+            // the rows the client read for the open door stay while it stands
+            if p.door_rows.is_empty() && self.door.is_some() {
+                p.door_rows = rows;
+            }
             p.door = self.door.clone();
             p.prison_days = self.prison_days;
             p.map_marks = self.marks.clone();
@@ -315,6 +320,9 @@ impl NetWorld {
 
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
+            if door.is_none() {
+                p.door_rows.clear();
+            }
             p.door = door.clone();
             p.prison_days = self.prison_days;
         }
