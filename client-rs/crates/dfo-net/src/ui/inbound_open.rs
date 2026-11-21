@@ -45,6 +45,8 @@ pub struct OpenBook {
     pub seat_edict: Option<String>,
     /// The seat tab's window day and hour index and the Bounty's set-aside (seatTab.js windowAsk, bountyAside).
     pub seat_more: [Option<i64>; 3],
+    /// The seat tab's gift counts, by material (seatTab.js giftCounts).
+    pub seat_gifts: HashMap<String, i64>,
     /// The reader's guild board (`accountBoard.guildRead`).
     pub guild_board: Option<Result<Value, String>>,
     /// A peer's name, by relay id, from the chat lines heard (`peerName`).

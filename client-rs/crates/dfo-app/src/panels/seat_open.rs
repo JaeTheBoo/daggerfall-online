@@ -13,6 +13,8 @@ use dfo_ui_social::seat::SeatLine;
 pub enum Field {
     Tithe,
     Edict,
+    /// A gift's count, by the material's place in giftMaterials('camp').
+    Gift(usize),
     /// windowNode's day and hour selects.
     Day,
     Hour,
@@ -31,6 +33,10 @@ pub struct Typed {
     pub day: Option<usize>,
     pub hour: Option<usize>,
     pub aside: Option<i64>,
+    /// The gift counts asked so far, by material (seatTab.js giftCounts), and each material's spendable Stores and
+    /// bag units (seatTab host.giving stores, bag).
+    pub gift_counts: std::collections::HashMap<String, i64>,
+    pub giving: std::collections::HashMap<String, (f64, f64)>,
     /// Each order line's typed field, by line, as this read laid them out.
     pub fields: Vec<Option<Field>>,
 }
@@ -125,8 +131,7 @@ fn line(text: String, button: Option<&str>) -> SeatLine {
 // CLIENT-DECIDES: the politics are listed with the holder's orders (each line's press needs its own list). The Tithe's
 // number box (dfo-ui NumberField, 0..cap) starts at its present value and the Edict's select (dfo-ui ListPick over
 // the allowed edicts) at the one proclaimed, else the first; both step on their line.
-// shortcut: a gift's counts and the Stores are not offered (giftChoices needs the account's Stores and the bag);
-// upgrade the same way (a stepper on the line).
+// shortcut: a gift's material is named by its key, not materialCountLabel (the item rules are not at hand here).
 pub fn orders(
     seat: &Value,
     data: &Value,
@@ -309,13 +314,32 @@ pub fn orders(
         } else {
             dfo_ui_marks::seat_works::GiftPlace::Stockpile
         };
-        let rule = dfo_ui_marks::seat_works::gift_rule_line(place);
-        let place = if camp {
-            dfo_ui_marks::seat_works::GiftPlace::Camp
-        } else {
-            dfo_ui_marks::seat_works::GiftPlace::Stockpile
-        };
-        out.push((line(rule.into(), Some(dfo_ui_marks::seat_works::gift_head(place))), NetLine::Gift));
+        let (head, rule) = (dfo_ui_marks::seat_works::gift_head(place), dfo_ui_marks::seat_works::gift_rule_line(place));
+        out.push((line(format!("{head}. {rule}"), None), NetLine::Window));
+        // seatWorks.js drawSeatGifts: each material it takes that the member holds, a count (1..most) and Give
+        let giving = typed.giving.clone();
+        let have = |k: &str, i: usize| giving.get(k).map_or(0.0, |h| if i == 0 { h.0 } else { h.1 });
+        let place_word = g["place"].as_str().unwrap_or("stockpile");
+        let choices = dfo_seats::gift::gift_choices(place_word, |k| have(k, 0), |k| have(k, 1));
+        if choices.is_empty() {
+            out.push((line("You hold none of what it takes, in your Stores or your bag.".into(), None), NetLine::Window));
+        }
+        let all = dfo_seats::gift::gift_materials("camp");
+        for c in choices {
+            let idx = all.iter().position(|k| *k == c.key).unwrap_or(0);
+            let most = c.most.floor().max(1.0) as i64;
+            let start = typed.gift_counts.get(c.key).copied().unwrap_or(most).clamp(1, most);
+            let mut f = NumberField::new(start, 1, most, 1);
+            if typed.step_on == Some(Field::Gift(idx)) {
+                f.nudge(typed.dir);
+            }
+            typed.gift_counts.insert(c.key.to_string(), f.value);
+            let text = format!("{}: {} in your Stores, {} in your bag", c.key, n(c.stores), n(c.bag));
+            let mut l = line(text, Some("Give"));
+            l.step = Some(n(f.value as f64));
+            mark(typed, out.len(), Field::Gift(idx));
+            out.push((l, NetLine::GiftOf { material: c.key.to_string(), units: f.value }));
+        }
     }
     out
 }
@@ -331,4 +355,24 @@ fn mark(typed: &mut Typed, i: usize, f: Field) {
 /// The Chronicle's lines, newest first (`chronicleLine`).
 pub fn chronicle(seat: &Value, data: &Value) -> Vec<String> {
     data["chronicle"].as_array().into_iter().flatten().filter_map(|r| law::chronicle_line(r, seat, None)).collect()
+}
+
+#[cfg(test)]
+mod gift_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_gift_offers_each_material_held_with_a_count_and_give() {
+        let seat = json!({"key": "s1"});
+        let gifts = json!({"key": "s1", "place": "stockpile"});
+        let key = dfo_seats::gift::gift_materials("stockpile")[0];
+        let mut typed = Typed::default();
+        typed.giving.insert(key.to_string(), (3.0, 2.0));
+        let mut draft = serde_json::Map::new();
+        let lines = orders(&seat, &json!({}), None, Some(&gifts), &mut draft, &mut typed);
+        let gift = lines.iter().find(|(_, n)| matches!(n, NetLine::GiftOf { .. })).unwrap();
+        assert_eq!(gift.1, NetLine::GiftOf { material: key.into(), units: 5 });
+        assert_eq!(typed.gift_counts.get(key), Some(&5));
+    }
 }

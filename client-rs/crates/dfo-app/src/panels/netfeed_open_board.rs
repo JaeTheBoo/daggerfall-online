@@ -162,6 +162,8 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
             day: day.map(|d| d as usize),
             hour: hour.map(|h| h as usize),
             aside,
+            gift_counts: o.seat_gifts.clone(),
+            giving: giving(&world.prof.book),
             ..Typed::default()
         };
         // a stepper press: which field its line holds, then the lines read again with it applied
@@ -174,6 +176,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         }
         let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut b.draft, &mut typed);
         (o.seat_tithe, o.seat_edict) = (typed.tithe, typed.edict);
+        o.seat_gifts = std::mem::take(&mut typed.gift_counts);
         o.seat_more = [typed.day.map(|d| d as i64), typed.hour.map(|h| h as i64), typed.aside];
         b.seat_orders = pairs.iter().map(|(_, n)| n.clone()).collect();
         orders = pairs.into_iter().map(|(l, _)| l).collect();
@@ -522,6 +525,19 @@ fn craft(c: &Value, full: bool, now_s: f64, items: &[Value]) -> dfo_ui_social::n
         held: (state == "open").then(|| held_text(&shown.kind, pack, made)),
         why: (state == "open").then_some(why).flatten(),
     }
+}
+
+/// seatTab host.giving: each gift material's spendable Stores (storesHeld: own and bought) and the bag's counted units
+/// (the carried count's own and bought, bagLaw.js carriedUsable).
+// shortcut: the bag is the carried record, not checked against the pack's items; upgrade with the ProfHost's carryHeld.
+fn giving(book: &dfo_trades::professions::book::ProfBook) -> std::collections::HashMap<String, (f64, f64)> {
+    dfo_seats::gift::gift_materials("camp")
+        .into_iter()
+        .map(|k| {
+            let c = dfo_trades::professions::ground::clamp_carried(&book.carried(k), 1e9);
+            (k.to_string(), (book.stores_held(k), c.own + c.bought))
+        })
+        .collect()
 }
 
 /// createSeatTab's state online: the seat, and the standings' answer (`data`, `error`; none yet: loading).

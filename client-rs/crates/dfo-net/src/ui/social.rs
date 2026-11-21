@@ -184,6 +184,8 @@ pub enum SeatLine {
         port: bool,
     },
     Gift,
+    /// One material's Give with its count (seatWorks.js drawSeatGifts onGive(key, n)). // pkg-panels-open
+    GiftOf { material: String, units: i64 }, // pkg-panels-open
 }
 
 /// A Broker insignia row.
@@ -1062,6 +1064,12 @@ fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute 
             Some(rid) => acct(ar::account_seats_fort_fund(c, &k, &st(work), &st(&rid), &Value::Bool(*port))),
             None => UiRoute::Refused,
         },
+        // pkg-panels-open: the line's own material and count, then the Gift's press
+        SeatLine::GiftOf { material, units } => {
+            b.draft.insert("gift_material".into(), json!(material)); // pkg-panels-open
+            b.draft.insert("gift_units".into(), json!(units)); // pkg-panels-open
+            seat_line(&SeatLine::Gift, c, key, b) // pkg-panels-open
+        }
         SeatLine::Gift => match (b.seat_region, draft_s(b, "gift_material"), draft_i(b, "gift_units")) {
             (Some(region), Some(m), Some(n)) if n > 0 => match b.rids.once('m', "gift", &format!("{region}:{m}:{n}")) {
                 Some(rid) => UiRoute::Many(vec![
