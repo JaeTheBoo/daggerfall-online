@@ -402,7 +402,8 @@ impl MobileUnit {
         f
     }
 
-    fn frame_count(&self, record: u16) -> i32 {
+    /// A record's frame count off the archive's sizes.
+    pub fn frame_count(&self, record: u16) -> i32 {
         self.sizes.frame_count(record)
     }
 

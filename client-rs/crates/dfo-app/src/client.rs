@@ -2215,6 +2215,8 @@ impl Client {
         // hosts3-gaps6: the Burning Court's host bodies and the server's layout foes join the mobiles' billboards
         // (gateHost.js draw, dungeonContext.js applyFoesFrame)
         let mut court_host = self.dungeon.gate.mobiles();
+        // gateHost.js draw: each body's frame on the relay's clock (hostAct), not the sprites' own
+        self.sprites.pinned = self.dungeon.gate.frames().map(|(id, f)| (id, (f.frame, f.looping))).collect();
         court_host.extend(self.dungeon.layout.mobiles(self.clock_ms, true));
         let joined;
         let mobiles = if court_host.is_empty() {

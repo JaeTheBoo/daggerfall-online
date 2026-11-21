@@ -33,6 +33,8 @@ pub struct HostBody {
     pub anim: MobileAnim,
     pub yaw: f64,
     pub sink: f64,
+    /// Its frame on the relay's clock (hostAct's), pinned over the mobiles' own clock.
+    pub shown: HostFrame,
 }
 
 /// gateBoss.js HOST_FLINCH_MS: how long a blow on one flinches it.
@@ -40,31 +42,62 @@ const HOST_FLINCH_MS: f64 = 350.0;
 /// The court's host bodies' ids among the drawn mobiles (clear of the server's and peers' numbers).
 const HOST_MOBILE_ID: u64 = 0x6A7E_0000_0000;
 
-/// gateBoss.js hostAct as the mobile clock reads it: rising and idle stand, a wind-up and its strike attack, a hurt
-/// flinches, a walk moves; and how far under the floor a rising one still stands.
-// shortcut: the mobiles' own clock plays the table (its frame is not pinned to the relay's as hostAct's is).
-fn act_of(a: &Value, k: i64, t: f64, hurt_at: f64) -> (MobileAnim, f64) {
+/// gateBoss.js hostAct: what its picture shows (rising and idle stand, a wind-up and its strike attack, a hurt
+/// flinches, a walk moves), its frame on the relay's clock `t` and whether that frame loops (bossFrame wraps a looping
+/// one and holds the last of one that does not), and how far under the floor a rising one still stands.
+fn act_of(a: &Value, k: i64, t: f64, hurt_at: f64, look: &HostLook) -> (MobileAnim, f64, HostFrame) {
+    use dfo_mobiles::unit::{state_anims, State, FLY_ANIM_SPEED, HURT_ANIM_SPEED, PRIMARY_ATTACK_ANIM_SPEED};
     let ku = k.clamp(0, 7) as usize;
+    // AUDIT WB11 C1/C7: a flyer moves and idles at FLY_ANIM_SPEED, every other table at its own pace
+    let fps = |st: State| {
+        dfo_mobiles::basics::basics(look.mobile)
+            .and_then(|b| state_anims(st, look.mobile, b, false, look.winged))
+            .map_or(0.0, |t| t[0].fps)
+    };
+    let flyer = look.winged || look.hover > 0.0;
+    let (pace, idle_pace) = if flyer { (FLY_ANIM_SPEED, FLY_ANIM_SPEED) } else { (fps(State::Move), fps(State::Idle)) };
+    let frame = |n: f64, looping: bool| HostFrame { frame: n.floor() as i64, looping };
     let since = t - f(a, "rose");
     if since < HOST_RISE_MS[ku] {
-        return (MobileAnim::Idle, HOST_KINDS[ku].h * (1.0 - since.max(0.0) / HOST_RISE_MS[ku]));
+        let sink = HOST_KINDS[ku].h * (1.0 - since.max(0.0) / HOST_RISE_MS[ku]);
+        return (MobileAnim::Idle, sink, frame(since.max(0.0) / 1000.0 * idle_pace, true));
     }
-    if let Some(atk) = a.get("atk").filter(|v| v.is_object()) {
-        let at = f(atk, "at");
-        if t < at || t - at < 600.0 {
-            return (MobileAnim::Attack { roll: 1 }, 0.0);
+    // gateStrike.js hostTelegraphAt: its wind-up's share, and how long since it landed
+    if let Some((at, windup)) = a
+        .get("atk")
+        .filter(|v| v.is_object())
+        .map(|atk| f(atk, "at"))
+        .filter(|at| at.is_finite())
+        .zip(host_blow(k as f64).map(|b| b.windup))
+    {
+        if t < at {
+            let share = ((t - (at - windup)) / windup).clamp(0.0, 1.0);
+            let n = if look.winged || share < 0.5 { 0.0 } else { 1.0 };
+            return (MobileAnim::Attack { roll: 1 }, 0.0, frame(n, false));
+        }
+        if t - at < 600.0 {
+            let run = (t - at) / 1000.0 * PRIMARY_ATTACK_ANIM_SPEED;
+            let n = if look.winged { run } else { 2.0 + run };
+            return (MobileAnim::Attack { roll: 1 }, 0.0, frame(n, look.winged));
         }
     }
     if t - hurt_at >= 0.0 && t - hurt_at < HOST_FLINCH_MS {
-        return (MobileAnim::Hurt, 0.0);
+        return (MobileAnim::Hurt, 0.0, frame((t - hurt_at) / 1000.0 * HURT_ANIM_SPEED, look.winged));
     }
     if let Some(m) = move_of(a.get("mv")).filter(|m| m.v > 0.0) {
         let [x, z] = host_at(f(a, "x"), f(a, "z"), Some(&m), t);
         if (m.tx - x).hypot(m.tz - z) > 0.05 {
-            return (MobileAnim::Move, 0.0);
+            return (MobileAnim::Move, 0.0, frame(t / 1000.0 * pace, true));
         }
     }
-    (MobileAnim::Idle, 0.0)
+    (MobileAnim::Idle, 0.0, frame(t / 1000.0 * idle_pace, true))
+}
+
+/// A host body's frame as hostAct counts it on the relay's clock: the frame and whether it loops.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HostFrame {
+    pub frame: i64,
+    pub looping: bool,
 }
 
 /// A glow one of them casts: where, how far, its colour.
@@ -181,6 +214,11 @@ impl GateHost {
             .collect()
     }
 
+    /// Each drawn body's frame on the relay's clock, by its mobile's id (the sprites pin these over their own clock).
+    pub fn frames(&self) -> impl Iterator<Item = (u64, HostFrame)> + '_ {
+        self.bodies.iter().map(|b| (HOST_MOBILE_ID + b.i as u64, b.shown))
+    }
+
     /// Out of the court: every body put away and the fight forgotten.
     pub fn leave(&mut self) {
         *self = GateHost::default();
@@ -259,9 +297,9 @@ impl GateHost {
                 let at = [at[0], COURT_CENTRE[1] + HOST_LIGHT_Y, at[2]];
                 lights.push(HostLight { at, range: HOST_LIGHT_RANGE, color: c.map(|v| v * g) });
             }
-            let (anim, sink) = act_of(a, k, t, heard_hurt);
+            let (anim, sink, shown) = act_of(a, k, t, heard_hurt, &look);
             let feet = [at[0], at[1] - sink, at[2]];
-            bodies.push(HostBody { i, look, feet, hp: f(a, "h"), anim, yaw: f(a, "yaw"), sink });
+            bodies.push(HostBody { i, look, feet, hp: f(a, "h"), anim, yaw: f(a, "yaw"), sink, shown });
         }
         let bearer = host::BEARER as f64;
         let gone = rows(s, "gone");
@@ -383,5 +421,27 @@ mod tests {
         h.frame(&court(json!([]), gone), 1300.0);
         assert_eq!(h.cues.len(), 1, "its fall");
         assert!(h.mobiles().is_empty());
+    }
+
+    #[test]
+    fn a_body_s_frame_is_counted_on_the_relay_s_clock() {
+        let mut h = GateHost::default();
+        // a Harrier (kind 0) long risen, its blow landed 150 ms ago: its strike's third frame, held at its last
+        let ad =
+            json!([{ "i": 1, "k": 0, "h": 50, "x": 0, "z": 0, "rose": -60000, "atk": { "at": 9850, "x": 0, "z": 0 } }]);
+        h.frame(&court(ad, json!([])), 10_000.0);
+        let (_, f) = h.frames().next().unwrap();
+        assert_eq!(h.bodies[0].anim, MobileAnim::Attack { roll: 1 });
+        if !h.bodies[0].look.winged {
+            assert_eq!(f, HostFrame { frame: 3, looping: false });
+        }
+        // standing idle: the frame is the clock's, the same on every screen at the same moment
+        let idle = json!([{ "i": 1, "k": 0, "h": 50, "x": 0, "z": 0, "rose": -60000 }]);
+        h.frame(&court(idle.clone(), json!([])), 20_000.0);
+        let a = h.frames().next().unwrap().1;
+        let mut other = GateHost::default();
+        other.frame(&court(idle, json!([])), 20_000.0);
+        assert_eq!(other.frames().next().unwrap().1, a);
+        assert!(a.looping && a.frame > 0);
     }
 }

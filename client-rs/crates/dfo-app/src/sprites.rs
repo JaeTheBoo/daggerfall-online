@@ -50,6 +50,9 @@ pub struct Sprites {
     doll_seq: u16,
     /// pkg-dungeon: the dolls' textures replaced or left, for the client to let go.
     dolls_gone: Vec<TexKey>,
+    /// Mobiles whose frame another clock counts (the gate's host on the relay's, gateBoss.js hostAct): by id, the
+    /// frame and whether it loops over its record (bossFrame), in place of the unit's own clock's. Set by the client.
+    pub pinned: HashMap<u64, (i64, bool)>,
 }
 
 /// pkg-dungeon: remotePlayers.js PEER_ARCHIVE: the peers' dolls' textures, an archive past every ARENA2 one.
@@ -71,6 +74,7 @@ impl Sprites {
             dolls: HashMap::new(),
             doll_seq: 0,
             dolls_gone: Vec::new(),
+            pinned: HashMap::new(),
         }
     }
 
@@ -169,7 +173,11 @@ impl Sprites {
                 own,
                 match &mut shown.clock {
                     Clock::Monster { unit, archive } => {
-                        let pick = unit.update(dt, unit_intent(m.anim, one_shot), m.yaw as f64, feet, camera);
+                        let mut pick = unit.update(dt, unit_intent(m.anim, one_shot), m.yaw as f64, feet, camera);
+                        if let Some(&(f, looping)) = self.pinned.get(&m.id) {
+                            let n = i64::from(unit.frame_count(pick.record).max(1));
+                            pick.frame = if looping { f.rem_euclid(n) } else { f.clamp(0, n - 1) } as i32;
+                        }
                         SpriteFrame::mobile(*archive, pick, &sizes, unit.basics.behaviour, feet)
                     }
                     Clock::Person(p) => {
