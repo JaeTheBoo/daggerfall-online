@@ -8,11 +8,19 @@
 // (NetWorld) that calls them; drop this allow when dfo-app drives a NetWorld.
 #![allow(dead_code)]
 
+pub mod aurum;
+pub mod caravan;
+pub mod dragon;
 pub mod draw;
+pub mod monument;
 pub mod ports;
+pub mod rite;
+pub mod serpent;
+pub mod snow_cover;
 pub mod wild_drop;
 pub mod wild_escrow;
 pub mod wild_seize;
+pub mod witches;
 
 pub use crate::hosts::combat::ask;
 pub use crate::hosts::exterior::{HostFrame, HostOut};
@@ -21,11 +29,22 @@ pub use crate::hosts::exterior::{HostFrame, HostOut};
 pub struct Scenes3Hosts {
     pub passes: draw::Passes,
     pub sheet: draw::FlatSheet,
+    pub rite: rite::RiteSceneHost,
+    pub serpent: serpent::SerpentHost,
+    pub snow_cover: snow_cover::SnowCoverHost,
+    pub caravan: caravan::CaravanHost,
+    pub dragon_keep: dragon::DragonKeepHost,
+    pub dragon_view: dragon::DragonView,
+    pub witches: witches::WitchesHost,
+    pub monuments: monument::Monuments,
+    pub aurum: aurum::AurumHost,
+    /// The town's map id under the player (the place's own; the online driver's seam until a place names it).
+    pub town_map_id: Option<i64>,
     pub ports: ports::PortsHost,
     pub wild_drop: wild_drop::WildDropHost,
     pub wild_escrow: wild_escrow::WildEscrowHost,
     pub wild_seize: wild_seize::WildSeizeHost,
-    /// The online wild account's session is live (the online driver's seam: none offline).
+    /// The online session is live (the online driver's seam: none offline).
     pub wild_session: bool,
 }
 
@@ -34,6 +53,16 @@ impl Scenes3Hosts {
         Scenes3Hosts {
             passes: draw::Passes::new(format),
             sheet: draw::FlatSheet::default(),
+            rite: Default::default(),
+            serpent: Default::default(),
+            snow_cover: Default::default(),
+            caravan: Default::default(),
+            dragon_keep: Default::default(),
+            dragon_view: Default::default(),
+            witches: Default::default(),
+            monuments: Default::default(),
+            aurum: Default::default(),
+            town_map_id: None,
             ports: ports::PortsHost,
             wild_drop: Default::default(),
             wild_escrow: Default::default(),
@@ -44,6 +73,14 @@ impl Scenes3Hosts {
 
     /// The hosts' frame, in world.js's order.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
+        let online = self.wild_session;
+        self.rite.frame(f, online, out);
+        self.serpent.frame(f, out);
+        self.snow_cover.tick(f);
+        let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
+        self.dragon_keep.tick(feet);
+        self.witches.frame(f, self.town_map_id, online, out);
+        self.monuments.frame(f);
         let alive = f.view.hud.health.0 > 0.0;
         self.wild_escrow.frame(f, self.wild_session, alive, out);
         // shortcut: whether a room signs the collect is the relay's room word, not in the app; none do here.
