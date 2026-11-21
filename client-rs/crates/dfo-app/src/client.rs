@@ -1487,6 +1487,7 @@ impl Client {
                 if !front_up
                     && !self.screens.is_open()
                     && !self.mounted.veiled() // pkg-screens
+                    && self.panels.layers.shown.0 // pkg-screens: hudShortcuts.js HUDToggle hides the bars too
                     && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
             {
                 h.draw(gpu, target, width, height, bars)

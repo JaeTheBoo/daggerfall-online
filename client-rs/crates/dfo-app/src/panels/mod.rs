@@ -1077,7 +1077,8 @@ impl Panels {
         {
             let c = ctx!(self, player, fonts, boxes, skin, icons, *doll, store);
             // The open chat is the layers' own panel: the HUD stays under it, as the JS chat leaves the world up.
-            if hud && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
+            // hudShortcuts.js HUDToggle (Shift-F10) puts the bars away with the layers
+            if hud && self.layers.shown.0 && open.as_ref().is_none_or(|p| p.id() == PanelId::Chat) {
                 if let Some(e) = c.enh.filter(|_| skin.is_enhanced()) {
                     self.arrange.sync(store, skin == Skin::EnhancedPlus, self.grimoire);
                     self.arrange.seen.clear();
