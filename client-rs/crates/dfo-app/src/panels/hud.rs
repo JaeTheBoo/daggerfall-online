@@ -40,6 +40,9 @@ pub struct Layers {
     pub prof: ProfHud,
     pub voices: RevenantCards,
     travel: TravelViewHud,
+    /// The Overworld's forecast line (overworldForecastHost.js `line`), said in the travel view's sky slot when the
+    /// view's own frame brings none.
+    pub forecast: String,
     spire: eg::SpireHudView,
     junction: JunctionMap,
     junction_art: Option<Art>,
@@ -52,6 +55,9 @@ pub struct Layers {
     /// The quads the chat's peek and the party list drew this frame (the movable HUD's `chat` and `party` pieces).
     pub chat_run: std::ops::Range<usize>,
     pub party_run: std::ops::Range<usize>,
+    /// The town panel and its presses since the host last read them.
+    pub town: dfo_ui_hud::town_panel::TownPanel,
+    pub town_presses: Vec<dfo_ui_hud::town_panel::TownPress>,
 }
 
 impl Layers {
@@ -140,6 +146,9 @@ impl Layers {
             }
         }
         self.prof.draw(q, w, h, s, font);
+        if let Some(v) = &f.town_panel {
+            self.town.draw(q, font, v, (w, h), (w / 2.0, 52.0));
+        }
         if let Some(a) = &f.act {
             draw_reticle(q, a, w / 2.0, h / 2.0, s, h, font, None);
         }
@@ -171,6 +180,13 @@ impl Layers {
             sd::draw_marks_card(q, stone, aspect, trials, w, h, font);
         }
         if let Some(view) = &f.travel_view {
+            let with_sky;
+            let view = if view.sky.is_empty() && !self.forecast.is_empty() {
+                with_sky = dfo_ui_world::travel::view::ViewFrame { sky: self.forecast.clone(), ..view.clone() };
+                &with_sky
+            } else {
+                view
+            };
             self.travel.draw(q, view, w, h, native_metrics(w, h), font);
         }
         if let Some(j) = &f.junction {
@@ -348,6 +364,23 @@ mod tests {
         feed.junction = None;
         assert!(!draw(&mut layers, &feed));
         assert_eq!(uploads, 2, "the same pixel and heading reuse the picture");
+    }
+    #[test]
+    fn the_forecast_line_fills_the_travel_views_sky_slot() {
+        let (player, icons) = (dfo_intent::Player::default(), Default::default());
+        let view = dfo_ui_world::travel::view::ViewFrame { where_: "Daggerfall".into(), ..Default::default() };
+        let feed = Feed { travel_view: Some(view), ..Feed::default() };
+        let mut layers = Layers::default();
+        // the view's bar at the window's top: a line taller for each line it says
+        let bar = |layers: &mut Layers| {
+            let c = PCtx::bare(&feed, &player, &icons, Dress::new(Skin::Classic, None));
+            let mut q = Quads::new();
+            layers.draw(&mut q, &c, &mut |_| TexId(1));
+            q.iter().filter(|q| q.x == 0.0 && q.y == 0.0 && q.tex.is_none()).map(|q| q.h).fold(0.0, f64::max)
+        };
+        let bare = bar(&mut layers);
+        layers.forecast = "Rain ahead".into();
+        assert!(bar(&mut layers) > bare, "the sky's line stands in the bar");
     }
     #[test]
     fn the_combat_feel_readout_stands_on_its_plate_in_the_corner_while_measured() {

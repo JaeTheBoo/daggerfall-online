@@ -85,6 +85,8 @@ struct RingTown {
     scene: SceneData,
     textures: Vec<TextureData>,
     ground: Pixel,
+    /// pkg-worldhosts: its merchant yards in the scene (pixelBuild.js `merchantYards` over every built town).
+    yards: Vec<dfo_worldrules::yards::YardSite>,
 }
 
 /// A town's stamp on its pixel: the stamped tiles, the rect flattened and the level it is flattened to (None: the
@@ -138,6 +140,8 @@ pub struct Ground {
     grass: HashMap<u16, GrassLook>,
     /// The ring neighbours' towns landed, each on its own pixel's ground.
     towns: HashMap<(i32, i32), SceneData>,
+    /// pkg-worldhosts: each ring town's yards, in the scene.
+    ring_yards: HashMap<(i32, i32), Vec<dfo_worldrules::yards::YardSite>>,
     /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
     asked: HashSet<(i32, i32)>,
     /// The neighbours still to ask, nearest first.
@@ -154,6 +158,10 @@ pub struct Ground {
     mid: Option<MidRing>,
 }
 
+// pkg-worldhosts-passes
+/// A held pixel for the snow: map pixel, scene corner, samples, normals, tile bytes, ground archive.
+pub type SnowPixel<'a> = ((i32, i32), [f32; 2], &'a [f32], &'a [f32], &'a [u8], u16);
+
 /// Whether pixel-local point (x, z) metres lies in `rect`'s tiles.
 fn in_tiles(rect: Option<LocationRect>, x: f64, z: f64) -> bool {
     let (tx, tz) = ((x / TILE).floor() as i32, (z / TILE).floor() as i32);
@@ -161,7 +169,7 @@ fn in_tiles(rect: Option<LocationRect>, x: f64, z: f64) -> bool {
 }
 
 /// The location's whole grid in its pixel's tiles, with a city's clearance (3 tiles).
-fn grid_rect(loc: &Location) -> LocationRect {
+pub(crate) fn grid_rect(loc: &Location) -> LocationRect {
     let (ox, oy) = tile_origin(loc);
     let e = &loc.exterior.exterior_data;
     let (w, h) = (e.width as i32 * 16, e.height as i32 * 16);
@@ -313,14 +321,34 @@ fn ring_town(
     let [m, c, p] = maps;
     let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
     let ground = GroundWoods { bay: &woods, continent };
+    // pkg-worldhosts: the town's yards, carried with its shifts into the scene
+    town.town = Some(crate::places::TownMap::of(
+        blocks,
+        &dfo_scene::build::bay_town_grid(&loc),
+        Some(&own),
+        read_arena2(arena2, "ARCH3D.BSA").ok().as_deref(),
+    ));
     let stamp = stamp_town(&ground, job.pixel, &loc, blocks, Some(&own), capital, &mut town)?;
     let px = pixel_ground(&ground, woods_bytes, &maps, job.pixel, job.origin, Some(&stamp), job.water.as_ref())?;
     let o = corner(job.pixel, job.origin);
     town.shift([o[0], 0.0, o[1]]);
-    Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px }))
+    let yards = town.town.as_ref().map(|m| {
+        let at = |y: &dfo_worldrules::yards::YardSite| dfo_worldrules::yards::YardSite {
+            x: f64::from(m.origin[0]) + y.x,
+            z: f64::from(m.origin[1]) + y.z,
+            ..y.clone()
+        };
+        m.yards.iter().map(at).collect()
+    });
+    Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px, yards: yards.unwrap_or_default() }))
 }
 
 impl Ground {
+    /// pkg-worldhosts: the yards of the ring's towns built about the eye, in the scene.
+    pub fn ring_yards(&self) -> impl Iterator<Item = &dfo_worldrules::yards::YardSite> {
+        self.ring_yards.values().flatten()
+    }
+
     /// Location `loc`'s town `town` (dfo-scene's, at its own origin) on its pixel's ground: the town, its entry and
     /// lights are moved onto the flattened rect, and its scene is kept here (`follow` hands it back with the ground).
     /// `blocks` and `own` serve the grid's blocks (the port's own first), as they served the town.
@@ -385,6 +413,7 @@ impl Ground {
             waters: HashMap::new(),
             grass: HashMap::new(),
             towns: HashMap::new(),
+            ring_yards: HashMap::new(),
             asked: HashSet::new(),
             queue: Vec::new(),
             in_flight: None,
@@ -447,6 +476,30 @@ impl Ground {
     /// Built pixel `p`'s nature flats (archive, record, scene position), None while it is not held.
     pub fn pixel_flats(&self, p: (i32, i32)) -> Option<&[(u16, u32, [f32; 3])]> {
         self.pixels.get(&p).map(|px| px.flats.as_slice())
+    }
+
+    /// A flat archive the gathering nodes draw from (an item archive), read once: its textures, to send, the first
+    /// time; none after, or where it will not load.
+    pub fn flat_archive(&mut self, a: u16) -> Vec<TextureData> {
+        if self.archives.contains_key(&a) {
+            return Vec::new();
+        }
+        match archive_textures(&self.arena2, &self.palette, a, true) {
+            Ok((sizes, tex, _)) => {
+                self.archives.insert(a, Some(sizes));
+                tex
+            }
+            Err(e) => {
+                eprintln!("dfo-app: texture archive {a} did not load ({e})");
+                self.archives.insert(a, None);
+                Vec::new()
+            }
+        }
+    }
+
+    /// A nature flat's billboard size (archive, record), once its archive is read.
+    pub fn flat_size(&self, archive: u16, record: u32) -> Option<[f32; 2]> {
+        self.archives.get(&archive)?.as_ref()?.get(record as usize).copied()
     }
 
     /// Pixel `p`'s world climate (groundClimateIndex) and, on the Bay, its region (BAY-OWN: POLITIC.PAK is the Bay's).
@@ -624,6 +677,7 @@ impl Ground {
                 Ok(Some(t)) if self.pixels.contains_key(&p) => {
                     self.pixels.insert(p, t.ground);
                     self.towns.insert(p, t.scene);
+                    self.ring_yards.insert(p, t.yards);
                     // The pixel stands again with its town on it: its hosts stand theirs afresh.
                     self.events.push(PixelEvent::Built(p));
                     landed.get_or_insert_with(Vec::new).extend(t.textures);
@@ -679,6 +733,7 @@ impl Ground {
             self.events.push(PixelEvent::Unbuilt(p));
         }
         self.towns.retain(|p, _| wanted.contains(p));
+        self.ring_yards.retain(|p, _| wanted.contains(p));
         self.asked.retain(|p| wanted.contains(p));
         // A neighbour that left the ring while it waited is never built.
         self.queue.retain(|p| wanted.contains(p));
@@ -764,6 +819,35 @@ impl Ground {
         }
     }
 
+    /// The rebuild door (src/scenes/world.js markRebuild): held pixels built again behind their views, `near` at the
+    /// queue's head and `far` at its back. A pixel already owed, or not held, is passed over; a neighbour's town on
+    /// one is asked again, so it lands on the new ground.
+    pub fn rebuild(&mut self, near: &[(i32, i32)], far: &[(i32, i32)]) {
+        let wants = |g: &Ground, p: &(i32, i32)| g.pixels.contains_key(p) && !g.owed.contains(p);
+        let near: Vec<(i32, i32)> = near.iter().filter(|p| wants(self, p)).copied().collect();
+        for p in near.iter().rev() {
+            self.owed.insert(0, *p);
+        }
+        for p in far {
+            if wants(self, p) {
+                self.owed.push(*p);
+            }
+        }
+        for p in near.iter().chain(far) {
+            self.asked.remove(p);
+        }
+    }
+
+    /// Whether pixel `p` is owed a build (behind its view, or not yet standing).
+    pub fn owes(&self, p: (i32, i32)) -> bool {
+        self.owed.contains(&p)
+    }
+
+    /// The pixels owed a build, nearest first.
+    pub fn owed(&self) -> &[(i32, i32)] {
+        &self.owed
+    }
+
     /// The pixels built and let go since the last call, in order.
     pub fn take_events(&mut self) -> Vec<PixelEvent> {
         std::mem::take(&mut self.events)
@@ -773,6 +857,25 @@ impl Ground {
     pub fn built(&self, p: (i32, i32)) -> Option<BuiltPixel<'_>> {
         let px = self.pixels.get(&p)?;
         Some(BuiltPixel { key: world_pixel_key(p.0, p.1), corner: corner(p, self.town_pixel), pit: px.pit.as_ref() })
+    }
+
+    /// The rebuild door (world.js `_reskin.mark`, the landform sites' and the sweeps' rebuild queue): held pixels built
+    /// again behind their views, the old build shown until the new one publishes (a Built event, no Unbuilt). A pixel
+    /// with a neighbour's town is asked of the builder again, which lands its ground and town together; the rest are
+    /// owed first, in the order given. A pixel not held, or already owed or asked, is passed over.
+    pub fn rebuild_pixels(&mut self, pixels: &[(i32, i32)]) {
+        for &p in pixels.iter().rev() {
+            let waiting = self.owed.contains(&p) || self.queue.contains(&p) || self.in_flight == Some(p);
+            if !self.pixels.contains_key(&p) || waiting {
+                continue;
+            }
+            if self.towns.contains_key(&p) {
+                self.asked.remove(&p);
+                self.queue.insert(0, p);
+            } else {
+                self.owed.insert(0, p);
+            }
+        }
     }
 
     /// Start the middle ring past the near ring: built off the frame's thread from the next follow on.
@@ -793,6 +896,34 @@ impl Ground {
         let pixels = &self.pixels;
         self.mid.as_mut()?.mesh(self.town_pixel, centre, |x, y| pixels.contains_key(&(x, y)), h.finish())
     }
+
+    // pkg-worldhosts-passes
+    /// The ARENA2 folder the ground reads (the snow's settlements read the Bay's locations there).
+    pub fn arena2(&self) -> &Path {
+        &self.arena2
+    }
+
+    /// The pixels held as the snow reads them (src/scenes/snowGround.js): each map pixel, its south-west corner in the
+    /// scene, its height samples, its grid normals, its tile bytes (row 0 south) and its ground archive.
+    pub fn snow_pixels(&self) -> Vec<SnowPixel<'_>> {
+        let held = self.pixels.iter();
+        held.map(|(&k, p)| (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive))
+            .collect()
+    }
+
+    /// The raw tile byte under scene point (x, z) (world.js groundSampleAt's `tile`), None off the held pixels.
+    pub fn tile_at(&self, x: f64, z: f64) -> Option<u8> {
+        let k = self.pixel_at([x as f32, 0.0, z as f32]);
+        let p = self.pixels.get(&k)?;
+        let [cx, cz] = corner(k, self.town_pixel);
+        let tile = TERRAIN_SIZE / 128.0;
+        let (u, v) = ((x - f64::from(cx)) / tile, (z - f64::from(cz)) / tile);
+        if !(0.0..128.0).contains(&u) || !(0.0..128.0).contains(&v) {
+            return None;
+        }
+        p.tiles.get(v.floor() as usize * 128 + u.floor() as usize).copied()
+    }
+    // pkg-worldhosts-passes end
 
     /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
     pub fn deep_pixels(&self) -> Vec<crate::world::deep::DeepEntry<'_>> {
@@ -911,6 +1042,23 @@ mod tests {
     }
 
     #[test]
+    fn the_rebuild_door_builds_held_pixels_again_near_first() {
+        let Some((mut g, _, _)) = arkbridge() else { return };
+        g.settle();
+        g.take_events();
+        let (tx, ty) = g.town_pixel;
+        let (near, far, gone) = ((tx + 1, ty), (tx - 1, ty), (tx + 50, ty));
+        g.rebuild(&[near, gone], &[far]);
+        assert_eq!(g.owed(), &[near, far], "near at the head, far at the back, an unheld pixel passed over");
+        g.rebuild(&[far], &[]);
+        assert_eq!(g.owed().len(), 2, "one already owed is not owed twice");
+        g.settle();
+        let ev = g.take_events();
+        assert!(ev.contains(&PixelEvent::Built(near)) && ev.contains(&PixelEvent::Built(far)), "{ev:?}");
+        assert!(!g.owes(near) && g.pixels.contains_key(&near), "it stands again");
+    }
+
+    #[test]
     fn a_step_east_moves_the_ring_and_past_the_bay_builds_too() {
         let Some((mut g, _, _)) = arkbridge() else { return };
         g.settle();
@@ -936,6 +1084,30 @@ mod tests {
         g.around((-5, 250)).unwrap();
         assert_eq!(g.pixels.len(), 25);
         assert!(g.pixels.keys().all(|&(x, _)| x < 0), "every pixel past the Bay");
+    }
+
+    #[test]
+    fn a_rebuild_builds_held_pixels_again_behind_their_views() {
+        let Some((mut g, _, _)) = arkbridge() else { return };
+        g.settle();
+        g.take_events();
+        let (tx, ty) = g.town_pixel;
+        let town_near = *g.towns.keys().next().expect("a neighbour's town landed");
+        let bare = (tx - 2, ty - 2);
+        let bare = if g.towns.contains_key(&bare) { (tx + 2, ty + 2) } else { bare };
+        g.rebuild_pixels(&[bare, (tx, ty), town_near, (tx + 40, ty)]);
+        assert_eq!(&g.owed[..], &[bare, (tx, ty)], "owed first, in order; one not held passed over");
+        assert_eq!(g.queue.first(), Some(&town_near), "a town's pixel asked of the builder again");
+        assert!(g.pixels.contains_key(&bare), "still shown while it builds");
+        g.rebuild_pixels(&[bare]);
+        assert_eq!(g.owed.len(), 2, "already owed: not owed twice");
+        g.settle().expect("the rebuilds publish");
+        let built: Vec<(i32, i32)> =
+            g.take_events().iter().filter_map(|e| if let PixelEvent::Built(p) = e { Some(*p) } else { None }).collect();
+        for p in [bare, (tx, ty), town_near] {
+            assert!(built.contains(&p), "{p:?} published again: {built:?}");
+        }
+        assert!(g.towns.contains_key(&town_near), "its town stands again");
     }
 
     #[test]

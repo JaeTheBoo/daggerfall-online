@@ -1,140 +1,225 @@
-//! The dfo-app window hosts' asks on the wire (see [`super`]): the presses the hosts in `dfo-app/src/hosts/windows`
-//! make on their own screens, as the JS hosts they port send them.
+//! The app's scene hosts' requests on the wire (see [`super`]): the open zone's drop, seizure, escrows and collects
+//! (src/scenes/wildDropHost.js, wildSeizeHost.js, wildEscrowHost.js over src/net/accountClient.js accountWild), the
+//! Aurum coffer's claim (src/scenes/aurumCacheHost.js), the questlines' claims (src/systems/questlines/qlLineRunner.js
+//! `ask`) and the Delve's words to the dungeon's room (src/scenes/delve/delveHost.js `sendDelveWord`).
+//!
+//! A host's press carries what it asks (a receipt, a key, a room); the realm record's place (`at`, the session's
+//! `{ id, lease, seq }`) is added here for the acts on the record. The service and the room decide every outcome.
 
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use super::args::Args;
+use super::systems::account;
 use super::UiRoute;
-use crate::account_routes::{Ask, Door};
+use crate::account_routes as ar;
 
-/// The portal told to the character's home (src/systems/portalSay.js portalSaid, src/systems/realmHome.js `portal`).
-const PORTAL_HOME: &str = "realmHome.js portal: the home's { t: 'portal', q, n, to } (no character-home link here yet)";
+/// What the host routes read beyond the press.
+#[derive(Debug, Default)]
+pub struct HostBooks {
+    /// The realm session's place on the record (src/systems/realmSaves.js `session.transact`'s `at`: `{ id, lease, seq }`),
+    /// None before a join. The record's next sequence is read off each act's answer ([`HostBooks::heard_realm`]).
+    pub realm: Option<Value>,
+}
 
-/// src/systems/portalBook.js PORTAL_BOOK_MAX (dfo-ui-world's, which this crate does not read).
-const PORTAL_BOOK_MAX: usize = 10;
+impl HostBooks {
+    /// The realm join's answer (`/v1/realm/join`'s data): the record's place kept.
+    pub fn joined(&mut self, data: &Value) {
+        let id = data.get("id").and_then(Value::as_str);
+        self.realm = id.map(|id| json!({ "id": id, "lease": data["lease"].clone(), "seq": data["seq"].clone() }));
+    }
 
-/// The portal book changed in the save, which the next checkpoint carries.
-const BOOK_SAVE: &str = "portalBook.js: the save's book changed, then saved";
+    /// realmGoldAct's `seq: r.data?.realm?.seq ?? at.seq`: an act's answer that moved the record moves its place.
+    pub fn heard_realm(&mut self, answer: &Value) {
+        let seq = answer.pointer("/data/realm/seq").filter(|s| s.is_number());
+        if let (Some(at), Some(seq)) = (self.realm.as_mut(), seq) {
+            at["seq"] = seq.clone();
+        }
+    }
+}
 
-/// The route for `screen`'s `verb`, or None when `screen` is not one of these hosts'.
-pub fn route(screen: &str, verb: &str, a: &Args) -> Option<UiRoute> {
+/// The account routes whose answers go back to the app's scene hosts ([`crate::intent::NetWorld::take_host_answers`]).
+pub const HOST_ANSWERS: [&str; 6] = [
+    "accountWild.fall",
+    "accountWild.escrows",
+    "accountWild.reclaim",
+    "accountWild.collect",
+    "accountAurumCache.claim",
+    "accountQuestlines.claim",
+];
+
+/// systems/wild/wildDeath.js wildFallWords: the words this game applies to a drop (WILD_FALL_PACKS, WILD_FALL_LETTERS).
+const FALL_WORDS: (i64, i64) = (1, 1);
+
+/// The JS keeps the living world's caravans and the tamed dragon's keep on its own page: no request leaves for them.
+const CARAVAN: &str = "caravanHost.js: the living world's escort, run on the JS page (no wire send)";
+const DRAGON: &str = "dragonKeepHost.js: the keep's law, run on the JS page (no wire send)";
+
+/// The route for `screen`'s `verb`, or None when `screen` is not one of the app's scene hosts'.
+pub fn route(screen: &str, verb: &str, a: &Args, books: &HostBooks) -> Option<UiRoute> {
     let r = match (screen, verb) {
-        // src/scenes/portalStoneHost.js standPortal: the place, the stone and the portal are the page's; the far
-        // end is told to the home, which spends its own copy of the stone
-        ("portalStone", "open") => match pixel(a) {
-            Some(_) => UiRoute::Unported(PORTAL_HOME),
+        ("wild", _) => wild(verb, a, books),
+        ("aurum", "claim") => match a.at(0) {
+            // shortcut: no cache proof (src/net/cacheProof.js cacheProofFor) is kept in the app; the service then asks
+            // the dungeon's own proof. Send it once the app keeps the proof the dungeon's walk earns.
+            Some(id) => account(ar::account_aurum_cache_claim(&json!(id), &Value::Null, &Value::Null)),
             None => UiRoute::Refused,
         },
-        ("portalStone", _) => UiRoute::Refused,
-        // src/scenes/wagon/wagonWardenHost.js: the watch's throw, heard on the relay, moves my own save's wagon
-        // (src/systems/horse/horseCart.js adoptYeet); the save and the cell frame carry the landing, no ask of its own
-        ("wagonWarden", "adoptYeet") if a.len() == 4 && (0..4).all(|i| a.f64("", i).is_some()) => {
-            UiRoute::Local("horseCart.js adoptYeet: my save's wagon moved to the throw's landing")
-        }
-        ("wagonWarden", _) => UiRoute::Refused,
-        // src/scenes/portalBookHost.js: the book is the save's (keepPortalSpot, forgetPortalSpot, then `saved`); a
-        // spot opened is the stone's own door (portalStoneHost.js openToSpot), which asks as `portalStone` does
-        ("portalBook", "keep") if a.is_empty() => UiRoute::Local(BOOK_SAVE),
-        ("portalBook", "forget") if spot(a) => UiRoute::Local(BOOK_SAVE),
-        ("portalBook", "open") if spot(a) => {
-            UiRoute::Local("portalStoneHost.js openToSpot: the stone's door on the spot")
-        }
-        ("portalBook", _) => UiRoute::Refused,
-        // src/scenes/townEconHost.js command: `/town strike` and `/town audit`, judged by the service
-        ("town", "strike") => match a.u32("", 0).filter(|k| *k >= 1 && a.len() == 1) {
-            Some(k) => towns("accountTowns.strike", "/v1/towns/strike", json!({ "map": k })),
-            None => UiRoute::Refused,
-        },
-        ("town", "audit") => match (a.at(0), a.u32("", 1)) {
-            (Some(r), Some(page)) if a.len() == 2 => {
-                let region = r.parse::<i64>().map_or(Value::Null, Value::from);
-                let body =
-                    if page > 0 { json!({ "region": region, "page": page }) } else { json!({ "region": region }) };
-                towns("accountTowns.audit", "/v1/towns/audit", body)
-            }
+        ("aurum", "kept") => UiRoute::Local("aurumCacheHost.js keepId: this week's note on the device"),
+        ("quest", "claim") => match a.at(0).and_then(|b| serde_json::from_str::<Value>(b).ok()) {
+            Some(body) if body.is_object() => account(ar::account_questlines_claim(&body)),
             _ => UiRoute::Refused,
         },
-        // pkg-winrows-econroute: the book's door (townEconBook.js econ / witness / watch) is win_hosts.rs's
-        ("town", "econ" | "witness" | "watch") => return None,
-        ("town", _) => UiRoute::Refused,
+        ("delve", "word") => match a.at(0).and_then(|w| serde_json::from_str::<Value>(w).ok()) {
+            Some(word) if word.is_object() => UiRoute::RelaySend { send: "send_delve", arg: word },
+            _ => UiRoute::Refused,
+        },
+        // roomLootHost.js: a take on a room's container leaves in the claimer's word (roomLoot.js claimWord), which
+        // names the container's terms and base off its room state; the app holds no room state for a layout body yet
+        ("room", "claim") => UiRoute::Unported("roomLootHost.js: the claim word over the container's room state"),
+        ("caravan", _) => UiRoute::Unported(CARAVAN),
+        ("dragon", _) => UiRoute::Unported(DRAGON),
+        ("aurum" | "quest" | "delve" | "room", _) => UiRoute::Refused,
         _ => return None,
     };
     Some(r)
 }
 
-/// The map pixel a press names in its first two arguments, on the world's grid (src/net/realm/leapLaw.js leapPixelOk).
-fn pixel(a: &Args) -> Option<(i32, i32)> {
-    let (x, y) = (a.at(0)?.parse().ok()?, a.at(1)?.parse().ok()?);
-    (dfo_intent::world_pixel_ok(x) && dfo_intent::world_pixel_ok(y)).then_some((x, y))
-}
-
-/// src/net/accountClient.js accountTowns: a session post waited ACCOUNT_ACT_WAIT_MS at most.
-fn towns(route: &'static str, path: &str, body: Value) -> UiRoute {
-    let mut ask = Ask::new(route, "POST", path.into(), Door::Session { wait_ms: Some(15_000) });
-    ask.body = Some(body);
-    UiRoute::Account(ask)
-}
-
-/// Whether a book press names one spot (src/systems/portalBook.js PORTAL_BOOK_MAX spots at most).
-fn spot(a: &Args) -> bool {
-    a.len() == 1 && a.usize("", 0).is_some_and(|i| i < PORTAL_BOOK_MAX)
+/// The open zone's asks (src/net/accountClient.js accountWild). An act on the record waits for a realm session, as
+/// the JS's `realmSession` gate does.
+// shortcut: one asking per press (realmGoldAct retries a lost answer up to REALM_ACT_TRIES and checkpoints the save
+// around it); the hosts ask again on their own clocks. Port the act's retry with the realm session's save.
+fn wild(verb: &str, a: &Args, b: &HostBooks) -> UiRoute {
+    let at = b.realm.clone();
+    let receipt = |i| a.at(i).map(|r| serde_json::from_str::<Value>(r).unwrap_or_else(|_| json!(r)));
+    let collect = |o: &mut Map<String, Value>, i| {
+        if a.at(i) == Some("1") {
+            o.insert("collect".into(), json!(1));
+        }
+    };
+    match (verb, at) {
+        // wildDropHost.js wildTakeDrop: my own fall's drop, against the relay's receipt, in the room my remains lie in
+        ("drop", Some(at)) => match (receipt(0), a.at(1)) {
+            (Some(rc), Some(room)) => {
+                let mut o = Map::new();
+                o.insert("receipt".into(), rc);
+                o.insert("realm".into(), at);
+                o.insert("room".into(), json!(room));
+                collect(&mut o, 2);
+                o.insert("packs".into(), json!(FALL_WORDS.0));
+                o.insert("letters".into(), json!(FALL_WORDS.1));
+                account(ar::account_wild_fall(&Value::Object(o)))
+            }
+            _ => UiRoute::Refused,
+        },
+        // wildSeizeHost.js: a fall I won whose fallen let the grace go by (not an act on my record)
+        ("fall", _) => match (receipt(0), a.at(1)) {
+            (Some(rc), Some(room)) => {
+                let mut o = Map::new();
+                o.insert("receipt".into(), rc);
+                o.insert("room".into(), json!(room));
+                collect(&mut o, 2);
+                account(ar::account_wild_fall(&Value::Object(o)))
+            }
+            _ => UiRoute::Refused,
+        },
+        ("escrows", Some(at)) => account(ar::account_wild_escrows(&json!({ "character": at["id"] }))),
+        ("reclaim", Some(at)) => match a.at(0) {
+            Some(r) => account(ar::account_wild_reclaim(&json!({ "r": r, "realm": at }))),
+            None => UiRoute::Refused,
+        },
+        // `free`: the weight the pack has left (entityMaxEncumbrance - carriedWeight), which the service reads to pay a
+        // policy's gold as coin or as a letter; sent when the host passes it
+        ("collect", Some(at)) => match a.at(0) {
+            Some(cr) => {
+                let mut o = json!({ "receipt": cr, "realm": at });
+                if let Some(free) = a.f64("free", 1) {
+                    o["free"] = json!(free);
+                }
+                account(ar::account_wild_collect(&o))
+            }
+            None => UiRoute::Refused,
+        },
+        ("drop" | "escrows" | "reclaim" | "collect", None) => UiRoute::Window,
+        _ => UiRoute::Refused,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn r(screen: &str, verb: &str, args: &[&str]) -> Option<UiRoute> {
+    fn r(screen: &str, verb: &str, args: &[&str], b: &HostBooks) -> UiRoute {
         let all: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-        route(screen, verb, &Args::new(&all))
+        route(screen, verb, &Args::new(&all), b).unwrap()
     }
 
-    #[test]
-    fn a_portal_pick_is_told_to_the_home() {
-        assert_eq!(r("portalStone", "open", &["3", "4", "Wayrest"]), Some(UiRoute::Unported(PORTAL_HOME)));
-        assert_eq!(r("portalStone", "open", &["-40", "1450", "Past the Bay"]), Some(UiRoute::Unported(PORTAL_HOME)));
-        assert_eq!(r("portalStone", "open", &["9000", "4", "x"]), Some(UiRoute::Refused));
-        assert_eq!(r("portalStone", "open", &[]), Some(UiRoute::Refused));
-        assert_eq!(r("portalStone", "spend", &[]), Some(UiRoute::Refused));
-        assert_eq!(r("heldmap", "Close", &[]), None);
-    }
-
-    #[test]
-    fn a_thrown_wagon_moves_my_own_save() {
-        assert!(matches!(r("wagonWarden", "adoptYeet", &["1", "2.5", "3", "-4"]), Some(UiRoute::Local(_))));
-        assert_eq!(r("wagonWarden", "adoptYeet", &["1", "2", "3"]), Some(UiRoute::Refused));
-        assert_eq!(r("wagonWarden", "adoptYeet", &["1", "2", "3", "NaN"]), Some(UiRoute::Refused));
-        assert_eq!(r("wagonWarden", "throw", &[]), Some(UiRoute::Refused));
-    }
-
-    #[test]
-    fn the_book_is_the_saves_and_a_spot_opens_through_the_stone() {
-        assert_eq!(r("portalBook", "keep", &[]), Some(UiRoute::Local(BOOK_SAVE)));
-        assert_eq!(r("portalBook", "forget", &["9"]), Some(UiRoute::Local(BOOK_SAVE)));
-        assert!(matches!(r("portalBook", "open", &["0"]), Some(UiRoute::Local(l)) if l.contains("openToSpot")));
-        assert_eq!(r("portalBook", "open", &["10"]), Some(UiRoute::Refused));
-        assert_eq!(r("portalBook", "forget", &[]), Some(UiRoute::Refused));
-        assert_eq!(r("portalBook", "keep", &["1"]), Some(UiRoute::Refused));
-    }
-
-    fn sent(r: Option<UiRoute>) -> (String, String, Value) {
-        match r {
-            Some(UiRoute::Account(a)) => (a.method.to_string(), a.path, a.body.unwrap_or_default()),
+    fn body(route: UiRoute) -> (String, Value) {
+        match route {
+            UiRoute::Account(a) => (a.path, a.body.unwrap_or(Value::Null)),
             other => panic!("not an account ask: {other:?}"),
         }
     }
 
+    fn joined() -> HostBooks {
+        let mut b = HostBooks::default();
+        b.joined(&json!({ "id": "char-14", "lease": "l-1", "seq": 3 }));
+        b
+    }
+
     #[test]
-    fn the_town_words_ask_the_registry() {
-        let post = |p: &str, b: Value| ("POST".to_string(), p.to_string(), b);
-        assert_eq!(sent(r("town", "strike", &["12"])), post("/v1/towns/strike", json!({ "map": 12 })));
-        assert_eq!(sent(r("town", "audit", &["17", "0"])), post("/v1/towns/audit", json!({ "region": 17 })));
-        let paged = json!({ "region": 61, "page": 2 });
-        assert_eq!(sent(r("town", "audit", &["61", "2"])), post("/v1/towns/audit", paged));
-        assert_eq!(sent(r("town", "audit", &["", "0"])), post("/v1/towns/audit", json!({ "region": null })));
-        assert_eq!(r("town", "strike", &["0"]), Some(UiRoute::Refused));
-        assert_eq!(r("town", "strike", &["x"]), Some(UiRoute::Refused));
-        assert_eq!(r("town", "audit", &["17"]), Some(UiRoute::Refused));
-        assert_eq!(r("town", "witness", &["5", "1", "2"]), None); // pkg-winrows-econroute: win_hosts.rs routes it
+    fn my_drop_is_an_act_on_the_record_and_waits_for_a_session() {
+        let rc = r#"{"r":"k1","s":"sig"}"#;
+        assert_eq!(r("wild", "drop", &[rc, "w1"], &HostBooks::default()), UiRoute::Window, "no realm session");
+        let (path, b) = body(r("wild", "drop", &[rc, "w1"], &joined()));
+        assert_eq!(path, "/v1/wild/fall");
+        assert_eq!(
+            b,
+            json!({ "receipt": { "r": "k1", "s": "sig" }, "realm": { "id": "char-14", "lease": "l-1", "seq": 3 },
+                "room": "w1", "packs": 1, "letters": 1 })
+        );
+    }
+
+    #[test]
+    fn a_seizure_names_its_room_and_the_collect_where_signed() {
+        let (path, b) = body(r("wild", "fall", &["rc1", "w2", "1", "4.5", "0", "2"], &HostBooks::default()));
+        assert_eq!(path, "/v1/wild/fall");
+        assert_eq!(b, json!({ "receipt": "rc1", "room": "w2", "collect": 1 }));
+        let (_, b) = body(r("wild", "fall", &["rc1", "w2", "0"], &HostBooks::default()));
+        assert_eq!(b, json!({ "receipt": "rc1", "room": "w2" }));
+    }
+
+    #[test]
+    fn escrows_reclaims_and_collects_carry_the_records_place() {
+        let b = joined();
+        assert_eq!(body(r("wild", "escrows", &[], &b)), ("/v1/wild/escrows".into(), json!({ "character": "char-14" })));
+        let (path, v) = body(r("wild", "reclaim", &["e1"], &b));
+        assert_eq!((path.as_str(), &v["r"], &v["realm"]["seq"]), ("/v1/wild/reclaim", &json!("e1"), &json!(3)));
+        let (path, v) = body(r("wild", "collect", &["cr1", "free=12.5"], &b));
+        assert_eq!(path, "/v1/wild/collect");
+        assert_eq!((&v["receipt"], &v["free"]), (&json!("cr1"), &json!(12.5)));
+    }
+
+    #[test]
+    fn the_records_place_moves_with_each_answer() {
+        let mut b = joined();
+        b.heard_realm(&json!({ "ok": true, "data": { "realm": { "seq": 4 } } }));
+        assert_eq!(b.realm.as_ref().unwrap()["seq"], 4);
+        b.heard_realm(&json!({ "ok": true, "data": {} }));
+        assert_eq!(b.realm.as_ref().unwrap()["seq"], 4, "unsaid, it did not move");
+    }
+
+    #[test]
+    fn the_coffer_the_claims_and_the_delve_word() {
+        let b = HostBooks::default();
+        assert_eq!(body(r("aurum", "claim", &["d:1"], &b)), ("/v1/aurum/cache".into(), json!({ "id": "d:1" })));
+        let claim = r#"{"line":"l1","step":0,"phase":"open"}"#;
+        let (path, v) = body(r("quest", "claim", &[claim], &b));
+        assert_eq!((path.as_str(), v), ("/v1/ql/claim", json!({ "line": "l1", "step": 0, "phase": "open" })));
+        assert_eq!(r("quest", "claim", &["not json"], &b), UiRoute::Refused);
+        let w = json!({ "k": "pl", "h": 7, "e": 0, "s": [] });
+        assert_eq!(r("delve", "word", &[&w.to_string()], &b), UiRoute::RelaySend { send: "send_delve", arg: w });
+        assert!(matches!(r("caravan", "hire", &["t1"], &b), UiRoute::Unported(_)));
+        assert!(matches!(r("dragon", "ride", &[], &b), UiRoute::Unported(_)));
+        assert!(route("bank", "x", &Args::new(&[]), &b).is_none());
     }
 }

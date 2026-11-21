@@ -15,7 +15,9 @@ use dfo_intent::Pose;
 use dfo_powers::staff::boss_pilot::BossPilot;
 use dfo_powers::staff::chat::{ChatOut, StaffChat, STAFF_POLL_MS};
 use dfo_powers::staff::hook::{FollowHook, HookPose};
-use dfo_powers::staff::teleport::{staff_destination_key, staff_pull_allowed, staff_pull_line, STAFF_PULLED_LINE};
+use dfo_powers::staff::teleport::{
+    staff_destination_key, staff_pull_allowed, staff_pull_line, StaffTeleportClient, TpOut, STAFF_PULLED_LINE,
+};
 use dfo_ui_cards::staff_flat_map::{FlatPlayer, FlatView, Land};
 use dfo_ui_hud::staff_pilot::pilot_bar_model;
 use dfo_ui_social::chat_safety::staff_line_acts;
@@ -238,6 +240,13 @@ pub struct StaffFeed {
     /// The hub's `fol` words for the follow, and the target's pose seen in the eye's room.
     pub follow_words: Vec<Value>,
     pub seen: Option<HookPose>,
+    /// The hub's `stp` words heard since the last frame (online.js onStaffTeleport -> staffTeleport.js receive).
+    pub teleports: Vec<Value>,
+    /// The page's answers to the hosts' place asks since the last frame: the ask's verb (`travel` the follow's,
+    /// `land` a pull's) and whether the place stands.
+    pub entered: Vec<(String, bool)>,
+    /// The follow's eye's room (its own link's, None before it stands): `frame`'s `eye_room`.
+    pub eye_room: Option<String>,
     /// The target rides (its pose's `rd`).
     pub seen_rides: bool,
     /// My event's boss while I steer it: its name, health, most health and whether it is dead.
@@ -303,6 +312,12 @@ pub struct StaffHosts {
     pub flat: FlatMap,
     politic: Option<Option<dfo_assets::pak::PakFile>>,
     pub draw: StaffDraw,
+    /// Where the follow's eye goes this frame (src/net/staffHook.js `tick`'s second half), for the online driver's
+    /// eye link; None while the hub has not said `on` or no room is known.
+    pub eye: Option<dfo_powers::staff::hook::EyeFrame>,
+    /// The hub's teleport words (src/net/staffTeleport.js createStaffTeleportClient), and the pull being landed.
+    pub tp: StaffTeleportClient,
+    landing: Option<Value>,
 }
 
 impl Default for StaffHosts {
@@ -325,6 +340,9 @@ impl Default for StaffHosts {
             flat: FlatMap::default(),
             politic: None,
             draw: StaffDraw::default(),
+            eye: None,
+            tp: StaffTeleportClient::new(true),
+            landing: None,
         }
     }
 }
@@ -374,14 +392,53 @@ impl StaffHosts {
         out.talk.push(staff_pull_line(player));
     }
 
-    /// The hub's pull landed me (`land`): the travel goes as a request; the line once it stands.
+    /// The hub's pull landed me (src/scenes/staffPullHost.js `land`): refused at once when `why` says so; else the
+    /// place is asked as an intent and the landing answered in [`StaffHosts::entered`].
     pub fn pull_land(&self, dest: &Value, why: Option<&str>, out: &mut Out) -> Result<(), String> {
         if let Some(no) = why {
             return Err(no.to_owned());
         }
-        out.intents.push(ask("staff", "travel", vec![dest.to_string()]));
-        out.talk.push(STAFF_PULLED_LINE.into());
+        out.intents.push(ask("staff", "land", vec![dest.to_string()]));
         Ok(())
+    }
+
+    /// The hub's `stp` words (src/net/staffTeleport.js `receive`): a pull lands here (staffPullHost.js `land`); a
+    /// capture is answered `unavailable`.
+    // shortcut: a staff ask's capture (my exact place, staffTeleport.js `capture`) is refused; upgrade when the page
+    // keeps its staff destination (world.js staffHere).
+    fn teleport_words(&mut self, words: &[Value], out: &mut Out) {
+        for w in words {
+            for o in self.tp.receive(w, || Err(())) {
+                match o {
+                    TpOut::Send(f) => out.intents.push(ask("staff", "stp", vec![f.to_string()])),
+                    TpOut::Land { ticket, dest } => match self.pull_land(&dest, None, out) {
+                        Ok(()) => self.landing = Some(ticket),
+                        Err(no) => {
+                            let f = self.tp.landed(&ticket, Some(&no));
+                            out.intents.push(ask("staff", "stp", vec![f.to_string()]));
+                        }
+                    },
+                    TpOut::Settle { .. } => {}
+                }
+            }
+        }
+    }
+
+    /// The page answered a place ask: the follow's entering (`travel`, staffFollowHost.js prepare's two arms) or a
+    /// pull's landing (`land`: the hub told `landed`, the line said once it stands).
+    pub fn entered(&mut self, verb: &str, ok: bool, now: f64, out: &mut Out) {
+        match verb {
+            "travel" => self.follow_entered(ok, now),
+            "land" => {
+                let Some(ticket) = self.landing.take() else { return };
+                let f = self.tp.landed(&ticket, (!ok).then_some("unavailable"));
+                out.intents.push(ask("staff", "stp", vec![f.to_string()]));
+                if ok {
+                    out.talk.push(STAFF_PULLED_LINE.into());
+                }
+            }
+            _ => {}
+        }
     }
 
     /// `/dragon [on|off|blue|brass]` (createStaffDragonHost `command`): `on` None turns the ride over.
@@ -455,6 +512,11 @@ impl StaffHosts {
         for w in &feed.follow_words {
             self.hook.heard(w, true);
         }
+        self.teleport_words(&feed.teleports, out);
+        for (verb, ok) in &feed.entered {
+            self.entered(verb, *ok, now, out);
+        }
+        self.eye = self.hook.frame(feed.seen, feed.eye_room.as_deref());
         self.follow_frame(now, feed, out);
         self.pilot_frame(feed, out);
         self.draw.follow_eye = self.follow_eye(feed);
@@ -916,5 +978,30 @@ mod tests {
         assert_eq!(h.follow.retry_ms, FOLLOW_RETRY_MS, "a follow that took starts the wait over");
         assert!(follow_in_frame(Some(&json!({ "kind": "gate" })), "dungeon"));
         assert!(!follow_in_frame(Some(&json!({ "kind": "gate" })), "exterior"));
+    }
+
+    #[test]
+    fn a_pull_lands_as_a_place_ask_and_the_hub_hears_it_landed() {
+        let mut h = StaffHosts::default();
+        let dest = json!({ "kind": "exterior", "pixel": { "x": 207, "y": 213 }, "yaw": 0, "pitch": 0, "pos": [1.0, 2.0, 3.0] });
+        let feed = StaffFeed {
+            teleports: vec![json!({ "t": "stp", "k": "pull", "ticket": "abcdefgh12345678", "dest": dest })],
+            ..StaffFeed::default()
+        };
+        let mut out = Out::default();
+        h.step(0.0, &feed, &|_| None, &mut out);
+        let land = out.intents.iter().find_map(|i| match i {
+            dfo_intent::Intent::Ui(a) if a.verb == "land" => Some(a.args[0].clone()),
+            _ => None,
+        });
+        assert!(land.is_some(), "the landing is asked: {:?}", out.intents);
+        let mut out = Out::default();
+        let feed = StaffFeed { entered: vec![("land".into(), true)], ..StaffFeed::default() };
+        h.step(1.0, &feed, &|_| None, &mut out);
+        let landed = out
+            .intents
+            .iter()
+            .any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "stp" && a.args[0].contains("landed")));
+        assert!(landed && out.talk.iter().any(|t| t == STAFF_PULLED_LINE));
     }
 }

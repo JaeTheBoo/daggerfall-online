@@ -6,12 +6,8 @@
 //! The machine's rules are dfo-quest's; the pack is dfo-rulesg's. CLIENT-DECIDES: the acts that pay or change the
 //! character go out as requests (world.rs).
 
-// shortcut: the party's kept-kill rows and the questlines' claim answers have no feed in dfo-app yet (the party
-// pose and the account's claim door); drop the allows when they call these.
-#[allow(dead_code)]
 pub mod foe;
 pub mod lens;
-#[allow(dead_code)]
 pub mod questline;
 pub mod world;
 
@@ -62,6 +58,8 @@ pub struct QuestHost {
     pub acts: QuestActs,
     /// The map the lens and the binding ask: the streamed world's answer, else the classic map's.
     pub where_: Box<dyn QuestWhere>,
+    /// The kills my copies counted on a party mate's word (world.js `keptKills`).
+    kept: dfo_scenerules::scenes::quest::KeptKillLedger,
 }
 
 impl Default for QuestHost {
@@ -104,7 +102,15 @@ impl QuestHost {
             looked: Vec::new(),
             acts: QuestActs::default(),
             where_,
+            kept: Default::default(),
         }
+    }
+
+    /// A party mate's (`owner`) kept-kill rows off their pose, onto my copies once each (`creditKeptKills`) at the
+    /// wall clock `now` (ms). Answers how many it counted.
+    pub fn kept_kills(&mut self, owner: &str, rows: &[dfo_scenerules::scenes::quest::KeptKillRow], now: f64) -> usize {
+        let Some(machine) = self.machine.as_mut() else { return 0 };
+        foe::credit_kept_kills(machine, &mut self.kept, owner, rows, now)
     }
 
     /// The world clock's minute of the day carried into the character's clock: a minute that wraps is a new day.
@@ -219,6 +225,32 @@ impl QuestHost {
             place,
             ..Tracker::default()
         })
+    }
+
+    /// pkg-panels-open: questlineOffers.js board: the lines posted at the notice board and on offer, `(id, title)`.
+    pub fn board_lines(&self, player: Option<&Player>) -> Vec<(String, String)> {
+        let Some(m) = self.machine.as_ref() else { return Vec::new() };
+        let mut acts = QuestActs::default();
+        let world = ClientWorld { now: self.now, player, acts: &mut acts, places: None };
+        dfo_quest::questlines::lines::QL_LINES
+            .iter()
+            .filter(|l| l.post == Some("board") && m.questlines_on_offer(l.id, &world))
+            .map(|l| (l.id.to_string(), l.title.to_string()))
+            .collect()
+    }
+
+    /// pkg-panels-open: questlineOffers.js take: the line begun, and the HUD's words (takeWords).
+    pub fn take_board_line(&mut self, id: &str, player: Option<&Player>) -> String {
+        let title = dfo_quest::questlines::lines::line_by_id(id).map_or(id, |l| l.title).to_string();
+        let Some(m) = self.machine.as_mut() else {
+            return dfo_ui_systems::scene_doors::take_words(false, None, &title);
+        };
+        let places = Some(&mut *self.where_);
+        let mut world = ClientWorld { now: self.now, player, acts: &mut self.acts, places };
+        match m.questlines_take_line(id, None, &mut world) {
+            Ok(()) => dfo_ui_systems::scene_doors::take_words(true, None, &title),
+            Err(why) => dfo_ui_systems::scene_doors::take_words(false, Some(why), &title),
+        }
     }
 }
 

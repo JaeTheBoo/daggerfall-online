@@ -20,6 +20,7 @@ pub mod gate;
 pub mod heldmap;
 pub mod ink;
 pub mod inkplan;
+pub mod inksolid;
 pub mod kit;
 pub mod mapui;
 pub mod naval;

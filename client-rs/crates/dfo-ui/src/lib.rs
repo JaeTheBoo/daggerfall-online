@@ -48,6 +48,7 @@ pub mod transition_gate;
 pub mod travelmap;
 pub mod ui_pack;
 pub mod vendor;
+pub mod widgets;
 
 /// A texture the [`gpu::UiRenderer`] holds, by upload order. `None` on a [`Quad`] is a solid colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

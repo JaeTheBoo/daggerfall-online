@@ -87,6 +87,9 @@ pub struct Built {
     pub lights: Vec<Light>,
     /// The scene's ambient light: a dungeon's, a room's, or daylight's.
     pub ambient: [f32; 3],
+    /// The meshes (indices into `scene.meshes`) that are a dungeon's action doors: their colliders are the JS's door
+    /// buckets (dungeonContext.js isDoorBucket), which the automap's reveal looks past.
+    pub door_meshes: Vec<usize>,
 }
 
 /// ARENA2 files by name, case-insensitively (the data ships upper case).
@@ -175,6 +178,8 @@ struct Builder<'p> {
     own_textures: HashMap<TexKey, SceneTexture>,
     /// The port's own models whose pictures the climate never swaps.
     climate_free: HashSet<u32>,
+    /// The meshes placed as action doors.
+    door_meshes: Vec<usize>,
 }
 
 impl<'p> Builder<'p> {
@@ -190,6 +195,7 @@ impl<'p> Builder<'p> {
             door_cache: HashMap::new(),
             own_textures: HashMap::new(),
             climate_free: HashSet::new(),
+            door_meshes: Vec::new(),
         })
     }
 
@@ -342,6 +348,7 @@ impl<'p> Builder<'p> {
             pitch: 0.0,
             lights,
             ambient,
+            door_meshes: self.door_meshes,
         }
     }
 }
@@ -369,8 +376,15 @@ pub fn load_block(arena2: &Path, name: &str) -> Result<Built, String> {
         let layout = layout_rdb_block(rdb, true);
         let table = climate::DEFAULT_TEXTURE_TABLE;
         let remap = |a: u32, _r: u32| climate::apply_texture_table(a as i32, &table, TEMPERATE.0);
-        for p in layout.placements.iter().chain(&layout.action_doors) {
+        for p in &layout.placements {
             b.place(p, [0.0; 2], &remap)?;
+        }
+        for p in &layout.action_doors {
+            let at = b.meshes.len();
+            b.place(p, [0.0; 2], &remap)?;
+            if b.meshes.len() > at {
+                b.door_meshes.push(at);
+            }
         }
         for f in &layout.flats {
             b.flat(f, [0.0; 2], true);
@@ -640,9 +654,15 @@ fn dungeon_scene(b: &mut Builder, laid: &DungeonLayout, climate_base: i32) -> Re
     let mut lights = Vec::new();
     for block in &laid.blocks {
         let l = &block.layout;
-        let doors = l.action_doors.iter().zip(&l.door_info).filter(|(_, i)| !i.disabled).map(|(p, _)| p);
-        for p in l.placements.iter().chain(doors) {
+        for p in &l.placements {
             b.place(p, block.origin, &remap)?;
+        }
+        for (p, _) in l.action_doors.iter().zip(&l.door_info).filter(|(_, i)| !i.disabled) {
+            let at = b.meshes.len();
+            b.place(p, block.origin, &remap)?;
+            if b.meshes.len() > at {
+                b.door_meshes.push(at);
+            }
         }
         for f in &l.flats {
             b.flat(f, block.origin, true);

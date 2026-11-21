@@ -45,7 +45,15 @@ pub struct Sprites {
     /// at their own rate, and a blow that comes and goes between two of them still plays.
     seen: HashMap<u64, MobileAnim>,
     latched: HashMap<u64, MobileAnim>,
+    /// pkg-dungeon: each peer's doll as drawn: its look's key, its texture record and its size.
+    dolls: HashMap<String, (String, u16, [f64; 2])>,
+    doll_seq: u16,
+    /// pkg-dungeon: the dolls' textures replaced or left, for the client to let go.
+    dolls_gone: Vec<TexKey>,
 }
+
+/// pkg-dungeon: remotePlayers.js PEER_ARCHIVE: the peers' dolls' textures, an archive past every ARENA2 one.
+const DOLL_ARCHIVE: u16 = 0xF000;
 
 impl Sprites {
     pub fn new(arena2: Option<PathBuf>) -> Sprites {
@@ -60,6 +68,9 @@ impl Sprites {
             shown: HashMap::new(),
             seen: HashMap::new(),
             latched: HashMap::new(),
+            dolls: HashMap::new(),
+            doll_seq: 0,
+            dolls_gone: Vec::new(),
         }
     }
 
@@ -172,6 +183,74 @@ impl Sprites {
             frames.into_iter().partition(|(_, f)| is_spectral_archive(f.archive as u32));
         let (opaque, owners) = batch(&opaque);
         Drawn { opaque, spectral: batch(&spectral).0, owners }
+    }
+}
+
+impl Sprites {
+    /// Still flats (pkg-worldhosts-interior: a room's people and treasure piles): each its record's first frame
+    /// standing on its point, as a corpse's flat stands.
+    pub fn still(&mut self, flats: &[(u16, u16, [f64; 3])], upload: &mut Vec<TextureData>) -> Vec<BillboardBatch> {
+        let mut frames = Vec::with_capacity(flats.len());
+        for &(archive, record, at) in flats {
+            let Some(sizes) = self.archive(archive, upload).cloned() else { continue };
+            frames.push((None, SpriteFrame::corpse(archive, record, &sizes, at)));
+        }
+        batch(&frames).0
+    }
+
+    /// pkg-dungeon: the peers as remotePlayers.js draws them by default: each its look's paper doll, the figure
+    /// cropped, PEER_HEIGHT tall, standing at its feet. A doll is composed again when its look changes.
+    pub fn dolls(
+        &mut self,
+        peers: &[(String, serde_json::Value, [f64; 3])],
+        upload: &mut Vec<TextureData>,
+    ) -> Vec<BillboardBatch> {
+        const PEER_HEIGHT: f64 = dfo_motor::motor::CAPSULE_HEIGHT;
+        let (Some(arena2), Some(pal)) = (self.arena2.clone(), self.palette.clone()) else { return Vec::new() };
+        let gone = &mut self.dolls_gone;
+        self.dolls.retain(|id, d| {
+            let here = peers.iter().any(|p| &p.0 == id);
+            if !here {
+                gone.push(TexKey::new(DOLL_ARCHIVE, d.1, 0));
+            }
+            here
+        });
+        let mut frames = Vec::with_capacity(peers.len());
+        for (id, look, feet) in peers {
+            let p = crate::doll::peer_player(look);
+            let key = format!("{:?}", crate::doll::doll_key(&p));
+            if self.dolls.get(id).is_none_or(|d| d.0 != key) {
+                let read = |n: &str| dfo_scene::build::read_arena2(&arena2, n).ok();
+                let Ok(d) = crate::doll::compose_player(&read, &pal, &p) else { continue };
+                let Some((rgba, w, h)) = crate::doll::figure(&d.image.rgba, d.image.width, d.image.height) else {
+                    continue;
+                };
+                if let Some(old) = self.dolls.get(id) {
+                    self.dolls_gone.push(TexKey::new(DOLL_ARCHIVE, old.1, 0));
+                }
+                self.doll_seq = self.doll_seq.wrapping_add(1);
+                upload.push(TextureData::plain(TexKey::new(DOLL_ARCHIVE, self.doll_seq, 0), w, h, rgba));
+                let size = [PEER_HEIGHT * f64::from(w) / f64::from(h), PEER_HEIGHT];
+                self.dolls.insert(id.clone(), (key, self.doll_seq, size));
+            }
+            let (_, record, size) = self.dolls[id];
+            frames.push((
+                None,
+                SpriteFrame { archive: DOLL_ARCHIVE, record, frame: 0, size, mirror: false, base: *feet },
+            ));
+        }
+        batch(&frames).0
+    }
+
+    /// pkg-dungeon: the peers drawn as dolls now, for the local play run.
+    #[cfg(test)]
+    pub fn dolls_shown(&self) -> usize {
+        self.dolls.len()
+    }
+
+    /// pkg-dungeon: the dolls' textures replaced or left since the last take.
+    pub fn take_dolls_gone(&mut self) -> Vec<TexKey> {
+        std::mem::take(&mut self.dolls_gone)
     }
 }
 

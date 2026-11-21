@@ -126,6 +126,41 @@ impl BayGate {
         })
     }
 
+    // pkg-worldhosts: the Bay's scan, once whole (src/scenes/dragonHost.js reads the same `_gateScan` for its sites)
+    pub fn scan(&self) -> Option<&GateScan> {
+        self.scan.as_ref()
+    }
+
+    /// The Sigil Broker's cage site (gateOmen.js cageSite), from the omen to the Wrath's midnight. // pkg-panels-trade
+    pub fn cage_site(&mut self, now: f64) -> Option<(f64, f64, f64)> {
+        let (mut says, no) = (Vec::new(), |_: f64, _: f64, _: f64| false);
+        let mut host = Host {
+            now,
+            bay: &self.bay,
+            scanner: &mut self.scanner,
+            scan: &mut self.scan,
+            broken: &no,
+            says: &mut says,
+        };
+        self.omen.cage_site(&mut host) // pkg-panels-trade
+    }
+
+    /// The notice board's gate card (world.js noticeGateCard): the map mark's state, near the site. // pkg-panels-open
+    pub fn notice_card(&mut self, now: f64) -> Option<(String, String)> {
+        let (mut says, no) = (Vec::new(), |_: f64, _: f64, _: f64| false);
+        let near = self.omen.current()?.site.as_ref()?.near.clone();
+        let host = Host {
+            now,
+            bay: &self.bay,
+            scanner: &mut self.scanner,
+            scan: &mut self.scan,
+            broken: &no,
+            says: &mut says,
+        };
+        let mark = self.omen.map_mark(&host)?;
+        gate_notice_card(&mark.label, &near) // pkg-panels-open
+    }
+
     /// One frame at the relay's clock `now` (ms): a slice of the scan, the omen's frame (its lines into `says`), and
     /// the rite's site while its circle stands. `broken(day, px, py)` the hub's word of a broken rite.
     pub fn frame(
@@ -151,9 +186,31 @@ impl BayGate {
     }
 }
 
+/// world.js noticeGateCard's words: where, then the countdown's state ("Near Copperham. Opens in 4:07."). // pkg-panels-open
+pub fn gate_notice_card(label: &str, near: &str) -> Option<(String, String)> {
+    if near.is_empty() {
+        return None;
+    }
+    let state = label.strip_prefix("Dagon's Breach").unwrap_or(label);
+    let state = state.strip_prefix(" - ").unwrap_or(state);
+    let mut c = state.chars();
+    let body = match c.next() {
+        Some(f) => format!("Near {near}. {}{}.", f.to_uppercase(), c.as_str()),
+        None => format!("Near {near}."),
+    };
+    Some(("Dagon's Breach".into(), body))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_gate_card_says_where_and_its_state() {
+        let c = gate_notice_card("Dagon's Breach - opens in 4:07", "Copperham");
+        assert_eq!(c, Some(("Dagon's Breach".into(), "Near Copperham. Opens in 4:07.".into())));
+        assert_eq!(gate_notice_card("Dagon's Breach", "X").unwrap().1, "Near X.");
+    }
 
     #[test]
     fn the_bay_scan_finds_a_site_and_the_rite_stands_from_its_omen() {

@@ -41,6 +41,42 @@ pub enum Action {
     Press(Intent),
     /// CenterView: level the look.
     CenterView,
+    /// StealMode, GrabMode, InfoMode, TalkMode: the interaction mode a press works in.
+    Mode(Mode),
+}
+
+/// The interaction mode (src/player/interactionMode.js, default Grab): Steal picks a locked door; the others refuse it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Mode {
+    Steal,
+    #[default]
+    Grab,
+    Info,
+    Talk,
+}
+
+impl Mode {
+    /// interactionModeText: the HUD's line for the mode taken.
+    pub fn line(self) -> String {
+        let word = match self {
+            Mode::Steal => "steal",
+            Mode::Grab => "grab",
+            Mode::Info => "info",
+            Mode::Talk => "dialogue",
+        };
+        format!("Interaction is now in {word} mode.")
+    }
+
+    /// The motor's PlayerActivate mode (src/player/interactionMode.js) for the hosts that read it.
+    pub fn motor(self) -> dfo_motor::camera::interaction::Mode {
+        use dfo_motor::camera::interaction::Mode as M;
+        match self {
+            Mode::Steal => M::Steal,
+            Mode::Grab => M::Grab,
+            Mode::Info => M::Info,
+            Mode::Talk => M::Dialogue,
+        }
+    }
 }
 
 /// What each of this client's actions does, by its src/systems/inputActions.js name; the keys are [`Bindings`]'. The actions
@@ -63,6 +99,10 @@ pub fn action_of(name: &str) -> Option<Action> {
         "LookUp" => hold(Hold::LookUp),
         "LookDown" => hold(Hold::LookDown),
         "CenterView" => Some(Action::CenterView),
+        "StealMode" => Some(Action::Mode(Mode::Steal)),
+        "GrabMode" => Some(Action::Mode(Mode::Grab)),
+        "InfoMode" => Some(Action::Mode(Mode::Info)),
+        "TalkMode" => Some(Action::Mode(Mode::Talk)),
         "Jump" => press(Intent::Jump),
         "Crouch" => press(Intent::Crouch),
         "Rest" => press(Intent::Rest),
@@ -100,8 +140,9 @@ pub struct Input {
     pub pitch: f32,
     /// Walk mode latched (host/walk.rs): the motor walks as if Sneak were held.
     pub walk: bool,
-    // pkg-winrows-lockmode: PlayerActivate's mode (src/player/interactionMode.js), set by the mode keys
-    pub mode: dfo_motor::camera::interaction::InteractionMode,
+    /// The interaction mode, and whether it changed since the HUD last said it.
+    pub mode: Mode,
+    pub mode_changed: bool,
 }
 
 impl Input {
@@ -113,8 +154,15 @@ impl Input {
             yaw,
             pitch,
             walk: false,
-            mode: Default::default(),
+            mode: Mode::Grab,
+            mode_changed: false,
         }
+    }
+
+    /// A key or button bound to action `name` is down now: a press action held (the gathering act's steady hand).
+    // shortcut: a pad's or touch's synthetic key is not kept in `down`, so only keys and mouse buttons hold.
+    pub fn action_down(&self, binds: &Bindings, name: &str) -> bool {
+        self.down.iter().any(|b| binds.actions(*b).contains(&name))
     }
 
     /// A key or button went down or up. A held key's repeats are no new press.
@@ -125,10 +173,6 @@ impl Input {
             self.down.remove(&b);
             false
         };
-        // pkg-winrows-lockmode
-        if fresh {
-            self.ask_modes(binds.actions(b));
-        }
         for action in binds.actions(b).into_iter().filter_map(action_of) {
             match action {
                 Action::Hold(h) if down => {
@@ -146,6 +190,7 @@ impl Input {
                 }
                 Action::Press(i) if fresh => self.presses.push(i),
                 Action::CenterView if fresh => self.pitch = 0.0,
+                Action::Mode(m) if fresh => (self.mode, self.mode_changed) = (m, true),
                 _ => {}
             }
         }
@@ -154,10 +199,6 @@ impl Input {
     /// A pad's or touch's synthetic key on a binding code: its actions, held while down. The pad pairs its downs and
     /// ups, so no down set is kept for these.
     pub fn code(&mut self, binds: &Bindings, code: &str, down: bool) {
-        // pkg-winrows-lockmode
-        if down {
-            self.ask_modes(binds.code_actions(code));
-        }
         for action in binds.code_actions(code).into_iter().filter_map(action_of) {
             match action {
                 Action::Hold(h) if down => {
@@ -170,15 +211,6 @@ impl Input {
                 Action::CenterView if down => self.pitch = 0.0,
                 _ => {}
             }
-        }
-    }
-
-    // pkg-winrows-lockmode: interactionMode.js `askInteractionMode` then `setInteractionMode` for each mode key
-    fn ask_modes<'a>(&mut self, actions: impl IntoIterator<Item = &'a str>) {
-        use dfo_motor::camera::interaction::mode_for_action;
-        for m in actions.into_iter().filter_map(mode_for_action) {
-            self.mode.ask(m);
-            self.mode.set(m);
         }
     }
 
@@ -261,6 +293,15 @@ mod tests {
         assert_eq!(find(Key(K::Escape)), None, "Escape opens the pause window");
         let mut seen = HashSet::new();
         assert!(crate::bindings::DEFAULTS.iter().all(|(c, _)| seen.insert(*c)), "one action a button");
+    }
+
+    #[test]
+    fn a_press_action_reads_as_held_while_its_key_is_down() {
+        let (mut i, b) = (Input::new(0.0, 0.0), Bindings::defaults());
+        i.button(&b, Key(K::KeyE), true);
+        assert!(i.action_down(&b, "Interact") && !i.action_down(&b, "Jump"));
+        i.button(&b, Key(K::KeyE), false);
+        assert!(!i.action_down(&b, "Interact"));
     }
 
     #[test]

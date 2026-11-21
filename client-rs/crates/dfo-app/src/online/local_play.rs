@@ -1,9 +1,10 @@
 //! The local play run: the whole client, headless, against local copies of the account service, the relay and the
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
 //! enters, walks ten seconds, goes through a town door and back out, opens a townsman's talk and a smith's
-//! popup, talk, sell and repair windows, casts one spell, gathers one thing, opens the inventory's paper doll,
-//! rejoins to see the harvest kept, skins one body and casts the net once, and writes each step's outcome and a
-//! frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
+//! popup, talk, sell and repair windows, casts one spell, gathers one thing and reads it on the Professions window,
+//! opens the inventory's paper doll, rejoins to see the harvest kept, skins one body, casts the net once, reads the
+//! town panel, the held town sheet, the transport window and the Portal Book, fells one tree, and writes each step's
+//! outcome and a frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -18,6 +19,7 @@ use dfo_society::guild_service_flow::NpcRoute;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
+use dfo_ui_social::chat::ChatState;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 
@@ -147,7 +149,7 @@ fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -
     };
     let pick = ways
         .iter()
-        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w)))
+        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w) && open_now(r, w)))
         .min_by(|x, y| d2(x).total_cmp(&d2(y)));
     let Some(w) = pick else { return false };
     let (dp, n) = (door_world_position(&w.door), door_world_normal(&w.door));
@@ -156,6 +158,21 @@ fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -
     let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
     let dir = dir.map(|v| (v / l) as f32);
     r.c.interior.take_door(vec![Intent::Activate], place.as_ref(), eye.map(|v| v as f32), dir).is_empty()
+}
+
+/// Whether building door `w` stands open at the world's hour (a house or a shop is shut at night, and the press is
+/// then refused), so a step's door does not hang on the wall clock the run starts at.
+fn open_now(r: &Run, w: &WayDoor) -> bool {
+    let world = &r.c.interior.world;
+    w.building.is_none_or(|b| {
+        dfo_sysa::building_locks::building_is_unlocked(&dfo_sysa::building_locks::DoorAsk {
+            building_type: Some(b.building_type),
+            hour: f64::from(world.minute / 60),
+            online: world.online,
+            faction_id: b.faction_id,
+            ..Default::default()
+        })
+    })
 }
 
 #[test]
@@ -185,6 +202,7 @@ fn local_play() {
             transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
             relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
             gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
+            hub_socks: Box::new(WireSockets(Wire::new())),
         };
         OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap())
     };
@@ -256,7 +274,8 @@ fn local_play() {
     let inside =
         pressed && r.until(30, |r| r.online().room_at.is_some() && r.relay_opened().len() > opened && r.seat_open());
     let room = r.online().driver.room.clone();
-    let said = json!({"pressed": pressed, "room": room, "relay": r.relay_opened(), "seat_open": r.seat_open()});
+    let said = json!({"pressed": pressed, "room": room, "relay": r.relay_opened(), "seat_open": r.seat_open(),
+        "minute": r.c.interior.world.minute});
     all &= r.step("door_in", inside, said);
     let opened = r.relay_opened().len();
     let pressed = inside && press_door(&mut r, false);
@@ -321,6 +340,29 @@ fn local_play() {
     }
     leave(&mut r);
 
+    // pkg-screens: a tavern keeper's press stands the tavern's window at its door (worldModes.js openTavern)
+    let keepers: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "tavern" };
+    let opened = r.relay_opened().len();
+    let pressed = press_door_to(&mut r, true, &kind(keepers));
+    let inside =
+        pressed && r.until(30, |r| r.online().room_at.is_some() && r.relay_opened().len() > opened && r.seat_open());
+    let door = |r: &Run| r.c.source.player().and_then(|p| p.door.clone());
+    let met = inside
+        && press_person(&mut r, &dict, keepers)
+        && r.until(5, |r| door(r).as_deref() == Some("tavern") && r.c.mounted.veiled());
+    for _ in 0..30 {
+        r.frame();
+    }
+    let shot = r.shot("tavern_open");
+    r.c.input.push(crate::panels::ask_named("tavern", "exit", Vec::new()));
+    let gone = met && r.until(5, |r| door(r).is_none());
+    all &= r.step(
+        "tavern_keeper",
+        met && gone,
+        json!({"pressed": pressed, "inside": inside, "met": met, "exit": gone, "shot": shot}),
+    );
+    leave(&mut r);
+
     // 6. spells from the book, readied and released by the attack press. Wizard's Fire flies as a missile; the town
     // holds no foe the server runs, so the JS sends it nowhere either (gsMagicHost.js cast: not counted here). Light
     // lands on the caster, so its release goes up as a `cast` frame.
@@ -344,7 +386,7 @@ fn local_play() {
     let d2 = |n: &Node| (n.at[0] - feet[0]).powi(2) + (n.at[2] - feet[2]).powi(2);
     let nodes = r.c.gather_nodes();
     let pick = nodes.iter().filter(|n| n.kind == Kind::Herb).min_by(|a, b| d2(a).total_cmp(&d2(b))).cloned();
-    let asked = open && pick.as_ref().is_some_and(|n| gather(&mut r, n, false));
+    let asked = open && pick.as_ref().is_some_and(|n| gather(&mut r, n, false, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true));
@@ -352,6 +394,22 @@ fn local_play() {
     let said = json!({"open": open, "nodes": nodes.len(), "node": key, "asked": asked,
         "reply": reply, "character": r.online().world.prof.character.clone()});
     all &= r.step("gather", ok, said);
+
+    // 7b. the Professions window opened by its key reads the book the service answered: the herb's XP stands on the
+    // Herbalism row (not the offline samples)
+    r.c.key(KeyCode::ArrowDown, true, false);
+    r.c.key(KeyCode::ArrowDown, false, false);
+    let shown = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Professions));
+    for _ in 0..30 {
+        r.frame();
+    }
+    let rows = r.c.panels.feed.professions.as_ref().map(|s| s.professions()).unwrap_or_default();
+    let herb = rows.iter().find(|p| p.id == "herbalism").map(|p| p.xp_line.clone()).unwrap_or_default();
+    let ok = shown && ok && !herb.is_empty() && !herb.starts_with("0 /");
+    all &= r.step("professions", ok, json!({"shown": shown, "herbalism": herb, "rows": rows.len()}));
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(5, |r| !r.c.panels.is_open());
 
     // 8. the paper doll: the inventory opened by its key (the classic screen, or its Enhanced twin window) draws the
     // save's worn longsword and cuirass
@@ -372,7 +430,12 @@ fn local_play() {
     // 9. the windows read the world's rows, never the viewer's samples: the held map's sheet stands the player on the
     // save's pixel, the transport pane reads the save's items, the spellbook lists the save's book and the notebook
     // opens on the save's notes
-    let samples = r.c.panels.feed.chat.is_some() || r.c.panels.feed.notice.is_some();
+    // online, the chat window reads the net world's own log (panels::social::feed_chat): a sample is a chat that
+    // shows other lines than that log's, or a notice board, which nothing online fills
+    let tabbed = |c: &dyn ChatState| c.tabs().iter().map(|t| c.lines(&t.id)).collect::<Vec<_>>();
+    let chat = r.c.panels.feed.chat.as_deref().map(tabbed);
+    let log = tabbed(&r.online().world.chat);
+    let samples = chat.is_some_and(|c| c != log) || r.c.panels.feed.notice.is_some();
     let me = r.c.panels.feed.held.as_ref().and_then(|h| h.player());
     let on_pixel = me.is_some_and(|(x, y, _)| (x.floor() as i64, y.floor() as i64) == px);
     let transport = r.c.panels.feed.transport.is_some();
@@ -450,7 +513,7 @@ fn local_play() {
     bodies.stamp(1, foe, at, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
     let body = bodies.nodes(|_| Some(at), &[SKINNING_KNIFE.template_index], now_ms).pop();
     r.online().driver.last_harvest = None;
-    let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true));
+    let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true) && v["data"]["kind"] == json!("hide"));
@@ -476,12 +539,53 @@ fn local_play() {
         Casts::default().node(&a, &[ft::FISHING_NET], now_ms, |_| false, super::prof::dice)
     });
     r.online().driver.last_harvest = None;
-    let asked = cast.as_ref().is_some_and(|n| gather(&mut r, n, true));
+    let asked = cast.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true) && v["data"]["kind"] == json!("fish"));
-    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply});
+    let schools = r.c.gather_schools();
+    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply, "schools": schools});
     all &= r.step("fish", ok, said);
+
+    // 14. the world and town rows: the town panel, the held town sheet, the transport window and the Portal Book
+    all &= pworld(&mut r);
+
+    // 15. fell: the nearest common tree's chop is played (the test save carries no Wood-Axe, so one is said to be in
+    // the pack, as the hunt's knife is); once the service counts its logs taken, the tree leaves the nodes (no mark,
+    // no prompt) and its own flat sinks from the ground, its stump stood where it grew
+    let feet = r.feet();
+    let d2 = |n: &Node| (n.at[0] - feet[0]).powi(2) + (n.at[2] - feet[2]).powi(2);
+    let nodes = r.c.gather_nodes();
+    let pick =
+        nodes.iter().filter(|n| n.kind == Kind::Tree && n.tier <= 1.0).min_by(|a, b| d2(a).total_cmp(&d2(b))).cloned();
+    r.online().driver.pack.push(ft::WOOD_AXE);
+    r.online().driver.last_harvest = None;
+    let asked = pick.as_ref().is_some_and(|n| gather(&mut r, n, true, true));
+    let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
+    let reply = r.online().driver.last_harvest.clone();
+    let plan = pick.as_ref().map(|n| {
+        let o = r.online();
+        let rows = BookRows {
+            book: &o.world.prof.book,
+            nodes: Vec::new(),
+            pack: o.driver.pack.clone(),
+            harvested: Default::default(),
+            gentle: true,
+            tired: false,
+            cards: false,
+            collider: None,
+            schools: Vec::new(),
+            look: ([0.0; 3], [0.0, 0.0, 1.0]),
+        };
+        let p = crate::hosts::gather::tree::plan(n, &rows);
+        format!("{} ({}, ready {})", p.verb, p.rest, p.ready)
+    });
+    let key = pick.map(|n| n.key).unwrap_or_default();
+    let sunk = answered && r.until(20, |r| r.c.felled_trees() > 0 && r.c.gather_nodes().iter().all(|n| n.key != key));
+    let ok = sunk && reply.as_ref().is_some_and(|v| v["ok"] == json!(true));
+    let said = json!({"trees": nodes.iter().filter(|n| n.kind == Kind::Tree).count(), "node": key, "plan": plan, "asked": asked,
+        "reply": reply, "felled": r.c.felled_trees()});
+    all &= r.step("fell", ok, said);
 
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
@@ -535,14 +639,230 @@ fn press_person(r: &mut Run, dict: &dfo_assets::faction::FactionFile, want: fn(&
 
 /// Every window closed, then out through the room's door (when in one).
 fn leave(r: &mut Run) {
-    r.c.key(KeyCode::Escape, true, false);
-    r.c.key(KeyCode::Escape, false, false);
-    r.until(3, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
+    let closed = |r: &mut Run| r.c.screens.shown().is_none() && !r.c.panels.is_open();
+    // Escape with nothing up opens the pause window, so it is pressed only while a window still stands.
+    if !r.until(1, closed) {
+        r.c.key(KeyCode::Escape, true, false);
+        r.c.key(KeyCode::Escape, false, false);
+        r.until(3, closed);
+    }
     let opened = r.relay_opened().len();
     let inside = r.online().room_at.is_some();
     if inside && press_door(r, false) {
         r.until(30, |r| r.online().room_at.is_none() && r.relay_opened().len() > opened && r.seat_open());
     }
+}
+
+/// The world and town rows (parity-world): each answers a step.
+fn pworld(r: &mut Run) -> bool {
+    let mut all = true;
+    // the town panel under the compass names the save's town (MAPS's row on the player's pixel)
+    let shown = r.until(5, |r| r.c.panels.feed.town_panel.is_some());
+    let town = r.c.panels.feed.town_panel.clone();
+    let shot = r.shot("town_panel");
+    let here = r.online().window_rows().town.map(|t| (t.name, t.px, t.py));
+    let ok = shown && town.as_ref().zip(here.as_ref()).is_some_and(|(t, h)| !t.name.is_empty() && t.name == h.0);
+    all &= r.step("town_panel", ok, json!({"town": format!("{town:?}"), "maps_row": here, "shot": shot}));
+    // the held town sheet stands the player in the save's town, under its name
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let title = r.c.panels.feed.town.as_ref().map(|t| t.title());
+    let opened = r.c.panels.open(crate::panels::PanelId::HeldTown, skin, &player);
+    // the sheet is made at its first draw and rises over the frames after it
+    r.shot("held_town_first");
+    for _ in 0..60 {
+        r.frame();
+    }
+    let shot = r.shot("held_town");
+    let me = r.c.panels.feed.town.as_ref().and_then(|t| t.player()).map(|b| (b.x, b.y));
+    let ok = opened && title.as_deref() == here.as_ref().map(|h| h.0.as_str()) && me.is_some();
+    all &= r.step("held_town", ok, json!({"opened": opened, "title": title, "player": me, "shot": shot}));
+    r.c.panels.close();
+    // the Transport key opens the transport window on the street
+    r.c.input.push(Intent::Transport);
+    let ok = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Transport));
+    all &= r.step("transport", ok, json!({"shown": format!("{:?}", r.c.panels.shown())}));
+    r.c.panels.close();
+    // the save's Portal Book used from the pack stands its box with the save's spots and stones
+    let entity = r.online().driver.entity.clone().unwrap_or_default();
+    let ids = entity["items"].as_array().cloned().unwrap_or_default();
+    let book = ids
+        .iter()
+        .filter_map(|i| i["id"].as_f64())
+        .find(|&id| crate::hosts::windows::portal_book::book_of(&entity, id as u64).is_some());
+    match book {
+        Some(id) => {
+            r.c.input.push(Intent::UseItem { item: id as u64 });
+            let ok = r.until(5, |r| r.c.windows.portal_book.open.is_some());
+            let open = format!("{:?}", r.c.windows.portal_book.open);
+            all &= r.step("portal_book", ok, json!({"item": id, "open": open}));
+            r.c.key(KeyCode::Escape, true, false);
+            r.c.key(KeyCode::Escape, false, false);
+        }
+        None => all &= r.step("portal_book", true, json!({"skipped": "the save carries no Portal Book"})),
+    }
+    all
+}
+
+/// The dungeon loot claim, run with LOCAL_PLAY_START=dungeon (tools/local-play/run.sh): the save stands in the start
+/// dungeon, the run walks to a foe the game server holds and fights it down, Activates its body, takes the first row
+/// and closes the window, and the claim must go up and the server's verdict (`y`) come back.
+#[test]
+fn local_play_dungeon() {
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    if servers["start"] != json!("dungeon") {
+        return eprintln!("skipped: the servers stand the save in town (LOCAL_PLAY_START=dungeon)");
+    }
+    for k in ["account", "relay", "gs"] {
+        let u = servers[k].as_str().unwrap();
+        assert!(u.contains("//127.0.0.1:"), "the run reaches local servers only: {k} {u}");
+    }
+    let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
+    let shots = Path::new(&run_file).parent().unwrap().join("shots-dungeon");
+    std::fs::create_dir_all(&shots).unwrap();
+    let relay_sent: Arc<Mutex<Vec<String>>> = Arc::default();
+    let gs_sent: Arc<Mutex<Vec<String>>> = Arc::default();
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
+        gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let world = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+    let gpu = Gpu::headless().expect("a GPU adapter");
+    let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
+    c.front = Some(front.clone());
+    let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    let report = Path::new(&run_file).with_file_name("local-play-dungeon.json");
+
+    {
+        let mut f = front.lock();
+        f.text(servers["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(servers["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    let ok = r.until(30, |_| front.lock().stage == Stage::Pick);
+    front.lock().key(Key::Enter);
+    let ok = ok && r.until(30, |_| front.lock().stage == Stage::Playing);
+    let inside = |r: &Run| matches!(r.c.source.view().place, Some(Place::Dungeon { .. }));
+    let ok = ok && r.until(90, |r| inside(r) && r.seat_open());
+    let said = json!({"place": format!("{:?}", r.c.source.view().place), "seat_open": r.seat_open()});
+    let entered = r.step("enter_dungeon", ok, said);
+    if !entered {
+        write_report(&report, &r);
+        panic!("the save never stood in the dungeon with a seat: {}", report.display());
+    }
+
+    // a foe the server holds: the pool's nearest living one
+    // the dungeon's held foes, as the server's last `foes` frame lays them (`i`, feet `f`, dead `d`)
+    let foes_heard = |r: &Run| -> Vec<(u64, [f64; 3], bool)> {
+        let sent = r.gs_sent.lock().unwrap();
+        let last = sent.iter().rev().find(|t| t.starts_with("heard Text") && t.contains("\\\"t\\\":\\\"foes\\\""));
+        let Some(text) = last.and_then(|t| t.find('"').map(|a| &t[a..])) else { return Vec::new() };
+        let Ok(json) = serde_json::from_str::<String>(text.trim_end_matches(')')) else { return Vec::new() };
+        let v: Value = serde_json::from_str(&json).unwrap_or_default();
+        v["data"]["f"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|f| {
+                let at = f["f"].as_array()?;
+                let p = [at.first()?.as_f64()?, at.get(1)?.as_f64()?, at.get(2)?.as_f64()?];
+                Some((f["i"].as_u64()?, p, f["d"].as_u64() == Some(1)))
+            })
+            .collect()
+    };
+    let held = |r: &mut Run| {
+        let feet = r.feet();
+        let d = |p: [f64; 3]| ((p[0] - feet[0]).powi(2) + (p[2] - feet[2]).powi(2)).sqrt();
+        foes_heard(r).into_iter().filter(|f| !f.2).map(|f| (f.0, f.1)).min_by(|a, b| d(a.1).total_cmp(&d(b.1)))
+    };
+    let ok = r.until(60, |r| held(r).is_some());
+    let first = held(&mut r);
+    r.step("held_foe", ok, json!({"foe": first.map(|f| f.0), "at": first.map(|f| f.1)}));
+
+    // walk to it and swing until it falls, facing it each frame
+    let mut killed = None;
+    let t = Instant::now();
+    while t.elapsed() < Duration::from_secs(180) {
+        let Some((k, at)) = held(&mut r) else { break };
+        let feet = r.feet();
+        let d = [at[0] - feet[0], at[1] + 1.0 - (feet[1] + 1.6), at[2] - feet[2]];
+        let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
+        r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+        r.c.key(KeyCode::KeyW, flat > 1.6, false);
+        if flat <= 2.4 {
+            r.c.input.push(Intent::Attack);
+        }
+        for _ in 0..6 {
+            r.frame();
+        }
+        if foes_heard(&r).iter().any(|f| f.0 == k && f.2) {
+            killed = Some(k);
+            break;
+        }
+    }
+    r.c.key(KeyCode::KeyW, false, false);
+    let ok = killed.is_some();
+    r.step("kill_held_foe", ok, json!({"foe": killed, "hits": r.gs_said("\"t\":\"hit\"").len()}));
+
+    // its body: shut until the server's list comes, then Activate, take the first row, close
+    let k = killed.unwrap_or(u64::MAX);
+    // a layout foe's body is the room's container `corpse:N`, laid on the server's loot word
+    let canon = format!("corpse:{k}");
+    let filled = r.until(30, |r| {
+        r.gs_sent
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|t| t.starts_with("heard ") && t.contains(&format!("\\\"k\\\":\\\"{canon}\\\"")))
+    });
+    let claims = r.gs_said("\"t\":\"claim\"").len();
+    let heard = r.gs_sent.lock().unwrap().len();
+    if filled {
+        if let Some(at) = r.c.combat.gs.game.pool.get(k).map(|f| f.feet) {
+            let feet = r.feet();
+            let d = [at[0] - feet[0], at[1] - (feet[1] + 1.6), at[2] - feet[2]];
+            let flat = (d[0] * d[0] + d[2] * d[2]).sqrt();
+            r.c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
+        }
+        r.c.input.push(Intent::Activate);
+        r.frame();
+        let ui = |verb: &str, args: &[&str]| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: crate::hosts::windows::corpse::SCREEN.into(),
+                verb: verb.into(),
+                args: args.iter().map(|a| a.to_string()).collect(),
+            })
+        };
+        r.c.input.push(ui("open", &[&canon]));
+        r.frame();
+        r.c.input.push(ui("take", &["0", "1"]));
+        r.frame();
+        r.c.input.push(ui("close", &[]));
+    }
+    r.step("body_opened", filled, json!({"body": canon, "window": format!("{:?}", r.c.windows.corpse.window.open)}));
+    let sent = filled && r.until(10, |r| r.gs_said("\"t\":\"claim\"").len() > claims);
+    let frame = r.gs_said("\"t\":\"claim\"").last().cloned();
+    r.step("claim_up", sent, json!({"frame": frame}));
+    let verdict =
+        |r: &Run| r.gs_sent.lock().unwrap()[heard..].iter().any(|t| t.starts_with("heard ") && t.contains("\\\"y\\\""));
+    let answered = sent && r.until(15, |r| verdict(r));
+    let after: Vec<String> = r.gs_sent.lock().unwrap()[heard..]
+        .iter()
+        .filter(|t| t.starts_with("heard ") && t.contains("loot"))
+        .cloned()
+        .collect();
+    r.step("y_verdict", answered, json!({"heard": after, "pending": r.c.gs.bodies.pending()}));
+    write_report(&report, &r);
+    assert!(answered, "the dungeon loot claim was not answered: {}", report.display());
 }
 
 /// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,
@@ -571,8 +891,9 @@ fn write_report(path: &Path, r: &Run) {
 /// The gathering host's act at node `n`, played from a stance a metre and a half off it with the eye on its aim
 /// point: E pressed, then held until the act asks its harvest, which goes up through the client's input. Whether it
 /// asked one.
-/// `gentle` plays it under the Gentle acts setting (the knife's line held, not drawn; the net's tug taken by itself).
-fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
+/// `gentle` plays it under the Gentle acts setting (the knife's line held, not drawn; the net's tug taken by itself);
+/// `strike` swings each frame too (an axe's chops, a pick's blows: each lands once the last swing is down).
+fn gather(r: &mut Run, n: &Node, gentle: bool, strike: bool) -> bool {
     let aim = [n.at[0], n.at[1] + n.lift, n.at[2]];
     let eye = [aim[0], n.at[1] + 1.6, aim[2] - 1.5];
     let d = [aim[0] - eye[0], aim[1] - eye[1], aim[2] - eye[2]];
@@ -586,6 +907,11 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
         pack: o.driver.pack.clone(),
         harvested: Default::default(),
         gentle,
+        tired: false,
+        cards: false,
+        collider: None,
+        schools: Vec::new(),
+        look: ([0.0; 3], [0.0, 0.0, 1.0]),
     };
     let mut intents = Vec::new();
     // a net's wait runs to half a minute of the act's own clock
@@ -593,7 +919,7 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
         let wall_ms = super::driver_wall_s() * 1000.0;
         let f =
             GatherFrame { dt: 0.05, now_ms: wall_ms, wall_ms, eye, fwd, feet: eye, live: true, ..Default::default() };
-        let input = GatherInput { press: i == 0, held: i > 0, ..Default::default() };
+        let input = GatherInput { press: i == 0, held: i > 0, attack: strike && i > 0, ..Default::default() };
         intents = host.step(&f, &rows, &input).intents;
         if !intents.is_empty() {
             break;
@@ -602,6 +928,66 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
     let asked = !intents.is_empty();
     intents.into_iter().for_each(|i| r.c.input.push(i));
     asked
+}
+
+/// pkg-screens: a spellbook's new name asked of the character's home (spellbookWindow.js renameButton's spellEdit act):
+/// the `do` frame goes and the home's `did` writes the book back.
+#[test]
+fn local_spell_rename() {
+    use dfo_intent::{UiAsk, WorldSource};
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let lv = &servers["leveler"];
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = true;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(lv["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(lv["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    let ok = until(&mut w, &[], 30, &|w| w.player().is_some_and(|p| !p.spells.is_empty()));
+    assert!(ok, "the home never handed over a save with a spellbook: {:?}", front.lock().note);
+    let ask = UiAsk { screen: "spellbook".into(), verb: "rename".into(), args: vec!["0".into(), "Local Bolt".into()] };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    let frame = r#""k":"spellEdit","a":{"m":"Local Bolt","x":0}"#;
+    let went = sent.lock().unwrap().iter().any(|t| t.contains(r#""t":"do""#) && t.contains("spellEdit"));
+    assert!(went, "the do frame went ({frame})");
+    let ok = until(&mut w, &[], 20, &|w| w.player().is_some_and(|p| p.spells[0].name == "Local Bolt"));
+    let said = w.driver.said.clone();
+    assert!(ok, "the home's did never wrote the new name: {said:?}");
+    eprintln!("local spell rename: done, said {said:?}");
 }
 
 /// The level-up through the character's home, end to end on the local servers: the leveler's account signs in, its
@@ -628,6 +1014,7 @@ fn local_level_up() {
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let boot = |cfg: Config, front: &Front| {
         let mut driver = Driver::new(cfg, front.clone()).unwrap();
@@ -696,6 +1083,7 @@ fn local_level_up() {
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(WireSockets(Wire::new())),
         gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let front = Front::default();
     let mut again = boot(cfg, &front);
@@ -718,4 +1106,142 @@ fn local_level_up() {
     let pos = again.driver.entity_mut().map(|e| e["position"].clone());
     assert!(held, "the second boot's save lacks the checkpoint: {stage:?} {note:?} {pos:?} want x {x}");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
+}
+
+/// pkg-dungeon: a peer drawn as its doll, and a tavern keeper's window (tools/local-play/run.sh with
+/// LOCAL_PLAY_TEST=online::local_play::local_peer_and_tavern). The second throwaway account stands in the same town
+/// on a headless page; the first, on the drawn client, must draw it as a doll from its look. Then into the town's
+/// nearest tavern: the keeper's drinks, one poured, its place used.
+#[test]
+fn local_peer_and_tavern() {
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay", "gs"] {
+        let u = servers[k].as_str().unwrap();
+        assert!(u.contains("//127.0.0.1:"), "the run reaches local servers only: {k} {u}");
+    }
+    let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
+    let shots = Path::new(&run_file).parent().unwrap().join("shots");
+    std::fs::create_dir_all(&shots).unwrap();
+    let page =
+        |handle: &str, password: &str, relay_sent: &Arc<Mutex<Vec<String>>>, gs_sent: &Arc<Mutex<Vec<String>>>| {
+            let front = Front::default();
+            let cfg = Config {
+                base: servers["account"].as_str().unwrap().into(),
+                relay: servers["relay"].as_str().unwrap().into(),
+                store: Arc::new(MemStorage::new()),
+                transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+                relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
+                gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
+                hub_socks: Box::new(WireSockets(Wire::new())),
+            };
+            {
+                let mut f = front.lock();
+                f.text(handle);
+                f.key(Key::Tab);
+                f.text(password);
+                f.key(Key::Enter);
+            }
+            // the realm keeps these characters on its server: the pick goes through the character's home
+            let mut driver = Driver::new(cfg, front.clone()).unwrap();
+            driver.home_on = true;
+            (OnlineWorld::new(driver), front)
+        };
+    let (relay_sent, gs_sent) = (Arc::default(), Arc::default());
+    let (world, front) =
+        page(servers["handle"].as_str().unwrap(), servers["password"].as_str().unwrap(), &relay_sent, &gs_sent);
+    let lv = &servers["leveler"];
+    let (other_relay, other_gs) = (Arc::default(), Arc::default());
+    let (mut peer, peer_front) =
+        page(lv["handle"].as_str().unwrap(), lv["password"].as_str().unwrap(), &other_relay, &other_gs);
+    let gpu = Gpu::headless().expect("a GPU adapter");
+    let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
+    c.front = Some(front.clone());
+    let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    let mut all = true;
+    // both pages to the pick, then both in: the peer's page ticks with every frame of the drawn one
+    let mut both = |r: &mut Run, secs: u64, done: &dyn Fn(&mut Run, &mut OnlineWorld) -> bool| {
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_secs(secs) {
+            r.frame();
+            dfo_intent::WorldSource::tick(&mut peer, 1.0 / 60.0, &[]);
+            if done(r, &mut peer) {
+                return true;
+            }
+        }
+        false
+    };
+    let picked = both(&mut r, 30, &|_, _| front.lock().stage == Stage::Pick && peer_front.lock().stage == Stage::Pick);
+    front.lock().key(Key::Enter);
+    peer_front.lock().key(Key::Enter);
+    // a pick the realm moves onto its server comes back to the pick once (the note says so): pick again
+    let entered = picked
+        && both(&mut r, 90, &|r, p| {
+            for f in [&front, &peer_front] {
+                let mut f = f.lock();
+                if f.stage == Stage::Pick && f.note.as_deref().is_some_and(|n| n.contains("saves this character")) {
+                    f.note = None;
+                    f.key(Key::Enter);
+                }
+            }
+            r.seat_open()
+                && front.lock().stage == Stage::Playing
+                && p.driver.relay.as_ref().is_some_and(|x| !x.peers.is_empty())
+        });
+    // the peer's page has no body of its own: it stands two metres off the drawn player's pose, as it hears it
+    let drawn = entered
+        && both(&mut r, 30, &|r, p| {
+            let Some(relay) = p.driver.relay.as_mut() else { return false };
+            let theirs = relay.peers.values().find_map(|x| x.pose.as_object().cloned());
+            if let Some(mut pose) = theirs {
+                let x = pose.get("x").and_then(Value::as_f64).unwrap_or(0.0);
+                pose.insert("x".into(), json!(x + 2.0));
+                relay.send_pose(Value::Object(pose), driver_now());
+            }
+            // drawn, and drawn beside the player: its feet in this scene's frame
+            let me = r.feet();
+            let near = r.online().peers_here().iter().any(|t| (t.feet[0] - me[0]).hypot(t.feet[2] - me[2]) < 10.0);
+            r.c.sprites.dolls_shown() > 0 && near
+        });
+    let peers = |w: &OnlineWorld| w.driver.relay.as_ref().map_or(0, |x| x.peers.len());
+    let said = json!({"picked": picked, "entered": entered, "dressed": r.c.gs.dressed.len(),
+        "stage": format!("{:?}", front.lock().stage), "seat": r.seat_open(), "peers_seen": peers(r.online()),
+        "peer_stage": format!("{:?}", peer_front.lock().stage),
+        "note": front.lock().note.clone(), "peer_note": peer_front.lock().note.clone(), "peer_sees": peers(&peer),
+        "peer_room": peer.driver.room.clone(), "room": r.online().driver.room.clone(),
+        "dolls": r.c.sprites.dolls_shown(),
+        "tagged": r.online().peers_here().iter().map(|t| json!([t.id, t.feet, t.concealed])).collect::<Vec<_>>(),
+        "poses": r.online().driver.relay.as_ref().map(|x| x.peers.values().map(|p| p.pose.clone()).collect::<Vec<_>>())});
+    all &= r.step("peer_doll", drawn, said);
+
+    // the tavern: the keeper's talk lists the drinks; a pick pours one and the talk says how it went down
+    let a2 = dfo_assets::arena2_path().unwrap();
+    let dict = people::factions(&a2).unwrap();
+    let taverns: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "tavern" };
+    let room = {
+        let (a2, dict) = (a2.clone(), dict.clone());
+        move |w: &WayDoor| {
+            people::room_people(&a2, &w.block, w.record)
+                .is_ok_and(|room| room.people.iter().any(|p| taverns(&people::route_in(&dict, p.faction_id, &room))))
+        }
+    };
+    let (met, said) = visit(&mut r, &room, &dict, taverns, Screen::Talk);
+    let talk = |r: &Run| r.c.source.player().and_then(|p| p.talk.clone());
+    let drinks = talk(&r).map(|t| t.options).unwrap_or_default();
+    let before = talk(&r).map(|t| t.lines).unwrap_or_default();
+    r.c.input.push(Intent::TalkPick(0));
+    let poured = met && !drinks.is_empty() && r.until(5, |r| talk(r).is_some_and(|t| t.lines != before));
+    let after = talk(&r).map(|t| t.lines).unwrap_or_default();
+    all &= r.step("tavern", poured, json!({"visit": said, "drinks": drinks, "said": after}));
+    r.c.input.push(Intent::Goodbye);
+    leave(&mut r);
+    write_report(&Path::new(&run_file).with_file_name("local-play.json"), &r);
+    assert!(all, "a step failed: see local-play.json");
+}
+
+/// A wall clock in milliseconds, for a pose sent by hand.
+fn driver_now() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }

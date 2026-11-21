@@ -17,9 +17,6 @@ pub struct HubHost {
 
 impl HubHost {
     /// A record from the hub at `now` (ms).
-    // shortcut: the online driver's social link does not route the hub's `sd` record yet; drop the allow when it
-    // calls this.
-    #[allow(dead_code)]
     pub fn heard(&mut self, w: &Value, now: f64) {
         self.heard.heard(w, now);
     }

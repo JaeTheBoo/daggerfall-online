@@ -66,6 +66,10 @@ pub const DEFAULTS: &[(&str, &str)] = &[
     ("Digit9", "Hotbar9"),
     ("Digit0", "Hotbar10"),
     ("F3", "AutoRun"),
+    // The JS ships F1-F4's modes unbound behind its Left Alt mode wheel; this client has no wheel, so the classic
+    // F1 and F2 stand for Steal and Grab (Info and Talk stay unbound).
+    ("F1", "StealMode"),
+    ("F2", "GrabMode"),
 ];
 
 /// A button's binding code: winit names its keys by the W3C codes, the JS's `e.code`; the mouse's are `Mouse<n>`.

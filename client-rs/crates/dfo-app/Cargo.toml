@@ -16,6 +16,7 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-audio = { path = "../dfo-audio" }
 dfo-video = { path = "../dfo-video" }
 dfo-hosts = { path = "../dfo-hosts" }
+dfo-mw = { path = "../dfo-mw" }
 dfo-actors = { path = "../dfo-actors" }
 dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }
@@ -54,18 +55,27 @@ dfo-worldrules = { path = "../dfo-worldrules" }
 dfo-scenerules = { path = "../dfo-scenerules" }
 dfo-loot = { path = "../dfo-loot" }
 dfo-trades = { path = "../dfo-trades" }
+# the recipes table (src/net/recipeLaw.js RECIPES): a recipe key's name on the work and market rows (pkg-panels-trade)
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
+# pkg-dungeon: wire.js hitSpellFields for a body's spell hit
+dfo-rulesk = { path = "../dfo-rulesk" }
+# pkg-dungeon: bodyLootHost.js owner half and the served swing's damage-frame pass (served_swings)
+dfo-rulesm = { path = "../dfo-rulesm" }
+# pkg-dungeon: the wear host's kits map
+indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
+dfo-rulesn = { path = "../dfo-rulesn" }
+dfo-ruleso = { path = "../dfo-ruleso" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
 dfo-rulesh = { path = "../dfo-rulesh" }
-dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the front door: the intro film, its gate and its overlay
 dfo-ui-intro = { path = "../dfo-ui-intro" }
@@ -79,17 +89,16 @@ dfo-quest = { path = "../dfo-quest" }
 # the combat list's hosts (src/hosts/combat): the staff laws, the fight's feel and casts, the season, the seats
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
+# also pkg-dungeon: the collapse from exhaustion (out_cold)
+dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }
 dfo-sysa = { path = "../dfo-sysa" }
 # the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
 dfo-tail = { path = "../dfo-tail" }
-dfo-rulesm = { path = "../dfo-rulesm" }
 # the window hosts' market words (goldText) and the craft writ's goods
 dfo-economy = { path = "../dfo-economy" }
-# pkg-winrows-rules: the realm's refusal words (realmSaves.js:realmRefusalText) under the home's boot
-dfo-rulesk = { path = "../dfo-rulesk" }
 # pkg-winrows-rulesp: the window rows' flag-backs, second batch (legacy, town book, mentor, traits, warden, starts)
 dfo-rulesp = { path = "../dfo-rulesp" }
 winit = "0.30"
@@ -107,6 +116,13 @@ tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
+
+# pkg-staff draw and the Enhanced timers: local times in the host's own time zone (localtime_r), as the JS's
+# toLocaleString
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Time"] }
 
 [dev-dependencies]
 # The walk conformance test encodes the motor frame as the game server reads it.

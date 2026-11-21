@@ -32,6 +32,8 @@ const EIGHT: [[f64; 2]; 8] =
     [[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0], [R2, R2], [R2, -R2], [-R2, R2], [-R2, -R2]];
 /// dungeonFires.js DFIRE.floorM: a floor within this far under the point.
 const FLOOR_M: f64 = 4.0;
+/// src/scenes/delve/delveOnline.js DELVE_PLAN_AGAIN_MS: the plan said again this often until the room keeps it.
+const DELVE_PLAN_AGAIN_MS: f64 = 3_000.0;
 
 /// colliderSiteProbe (src/world/dungeon/delveSites.js) over the motor's collider of the dungeon's meshes.
 // shortcut: every bucket is the dungeon's own (no mover or door bucket stands in the app's collider yet), and a face
@@ -163,6 +165,10 @@ pub struct Delve {
     pub served: bool,
     /// A won vault's share the home must be asked for: the site and the receipt (the spoils home's door).
     pub asks: Vec<(usize, String)>,
+    /// The plan's tier (`regular` or `elite`), which its word names.
+    tier: &'static str,
+    /// When the plan was last said to the room (ms on the encounters' clock).
+    plan_said_at: f64,
 }
 
 impl Delve {
@@ -203,7 +209,7 @@ impl Delve {
                 vault: Some(s.vault),
             })
             .collect();
-        Delve::of(sites, seed, look)
+        Delve { tier, ..Delve::of(sites, seed, look) }
     }
 
     /// The host over sites already planned.
@@ -216,7 +222,30 @@ impl Delve {
                 Run::new(site, plates)
             })
             .collect();
-        Delve { runs, seed, look, hash, now: 0.0, plan_heard: false, refused: false, served: false, asks: Vec::new() }
+        Delve {
+            runs,
+            seed,
+            look,
+            hash,
+            now: 0.0,
+            plan_heard: false,
+            refused: false,
+            served: false,
+            asks: Vec::new(),
+            tier: "regular",
+            plan_said_at: f64::NEG_INFINITY,
+        }
+    }
+
+    /// delveHost.js frame's DLV3 plan word: said to the room until the room answers that it keeps it, again each
+    /// DELVE_PLAN_AGAIN_MS (src/scenes/delve/delveOnline.js), on the clock `now` (ms). None while nothing is owed.
+    pub fn plan_word(&mut self, now: f64) -> Option<Value> {
+        if self.plan_heard || self.runs.is_empty() || now - self.plan_said_at < DELVE_PLAN_AGAIN_MS {
+            return None;
+        }
+        self.plan_said_at = now;
+        let sites: Vec<DelveSite> = self.runs.iter().map(|r| r.site.clone()).collect();
+        Some(dfo_scenerules::scenes::delve::delve_plan_wire(&sites, &json!(self.hash as i64), self.tier))
     }
 
     /// The sites stood.
@@ -655,5 +684,17 @@ mod tests {
             }
             assert!(delve.sites().count() > 0, "{location} stands no site");
         }
+    }
+
+    #[test]
+    fn the_plan_is_said_until_the_room_keeps_it() {
+        let mut d = host("altar");
+        let w = d.plan_word(0.0).expect("said at once");
+        assert_eq!((w["k"].as_str(), w["e"].as_i64(), w["s"].as_array().map(Vec::len)), (Some("pl"), Some(0), Some(1)));
+        assert_eq!(w["h"], json!(d.hash as i64));
+        assert!(d.plan_word(2_999.0).is_none(), "not again within DELVE_PLAN_AGAIN_MS");
+        assert!(d.plan_word(3_000.0).is_some());
+        d.plan_heard = true;
+        assert!(d.plan_word(9_000.0).is_none(), "the room keeps it");
     }
 }

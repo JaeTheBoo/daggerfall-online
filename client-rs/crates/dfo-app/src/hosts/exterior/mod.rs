@@ -82,12 +82,26 @@ pub struct HostOut {
     pub intents: Vec<Intent>,
     /// The camera's shaker's strongest kick this frame (0 none).
     pub shake: f64,
-    /// The jungle's fog colour and haze uniforms (held: dfo-render has no haze uniform yet).
+    /// The jungle's fog colour and haze uniforms (dfo-render haze_pass draws the sky's half).
     pub haze: Option<dfo_hosts::land::jungle::HazeOut>,
-    /// The creatures' instances and how many are solid (held: dfo-render has no creature pass yet).
+    /// The creatures' instances and how many are solid (dfo-render creature_pass).
     pub creatures: (Vec<[f32; dfo_hosts::ambient::AL_INSTANCE_FLOATS]>, usize),
-    /// The aurora's dome draw (held: dfo-render has no aurora pass yet).
+    /// The aurora's draw (dfo-render aurora_pass).
     pub aurora: Option<dfo_hosts::land::aurora::AuroraDraw>,
+    // pkg-worldhosts-passes
+    /// The New Era's show for dfo-render's pass (newEraHost.js draw).
+    pub new_era: Option<dfo_render::new_era_pass::NewEraShow>,
+    // pkg-worldhosts-interior: the people lane
+    /// The room's people standing this frame (held: no people pass draws them yet).
+    pub room_people: Vec<crate::hosts::interior::doors::RoomPerson>,
+    /// The ambient the aurora lends the land (auroraHost.js light, withAuroraLight).
+    pub aurora_light: Option<[f64; 3]>,
+    /// The snow's tiers for dfo-render's snow surface pass (snowfallHost.js draw).
+    pub snow: Vec<dfo_render::snow_surface::SnowTier>,
+    /// Made sounds to register with the engine: (key, mono samples, rate) (newEraHost.js keyOf, registerSamples).
+    pub made: Vec<(String, Vec<f32>, f64)>,
+    /// The New Era's white canvas (newEraHost.js paint).
+    pub new_era_canvas: Option<dfo_render::new_era_canvas::CanvasState>,
 }
 
 /// The exterior's hosts, each made at the client's start.
@@ -111,8 +125,11 @@ impl ExteriorHosts {
     pub fn step(&mut self, f: &HostFrame) -> HostOut {
         let mut out = HostOut::default();
         self.bounty.tick(f, &mut out);
-        self.soundscape.frame(f, &mut out);
+        let bay = self.bounty.bay.as_ref().and_then(Option::as_ref);
+        self.soundscape.frame(f, bay, &mut out);
         self.snowfall.frame(f);
+        // pkg-worldhosts-passes
+        self.snowfall.stand(f, &mut out);
         self.new_era.frame(f, &mut out);
         self.jungle.frame(f, &mut out);
         self.ambient.frame(f, &mut out);
