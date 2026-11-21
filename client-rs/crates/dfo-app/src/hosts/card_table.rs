@@ -5,8 +5,9 @@
 //! The client decides nothing of the game: every word goes to the relay, which deals and answers with the table.
 
 use dfo_arena::card::hud::{card_hud_model, event_line, holdem_refusal, HudIn, HudModel, HudOnline};
+use dfo_arena::card::law::Action;
 use dfo_arena::card::remote::RemoteCardTable;
-use dfo_arena::card::session::{buy_in_range, Stakes};
+use dfo_arena::card::session::{buy_in_range, seat_patrons, CardTableSession, PlayerIn, Stakes};
 use serde_json::{json, Value};
 
 /// worldModes.js CARD_SIT_AGAIN_MS: a sit the gate or a `busy` kept is said again after this.
@@ -44,6 +45,29 @@ pub struct Seated {
     stake_word: Option<Value>,
     stake_id: Option<String>,
     stake_seated: bool,
+    /// CARDS4: the regulars' game at this cloth (cardTableSession.js), its regulars' names and the chairs free for them.
+    local: Option<CardTableSession<fn() -> u32>>,
+    names: Vec<String>,
+    free: usize,
+}
+
+/// worldModes.js cardRand32: the table's own source.
+fn rand32() -> u32 {
+    (crate::online::driver::rand01() * 4_294_967_296.0) as u32
+}
+
+/// worldModes.js tavernRegulars over regularSeeds: the same names each evening, one for each free chair (at most 5).
+// shortcut: seeded without the building's key and home town (the room's building does not carry them here) and named
+// from the Breton bank; seed from both, and the province's bank, when the interior host keeps them.
+fn tavern_regulars(table: i64, n: usize) -> Vec<String> {
+    (0..n.clamp(1, 5))
+        .map(|i| {
+            let seed = (31 + i as u32 * 7919 + 1) ^ (table as u32).wrapping_mul(0x9E37_79B1);
+            let gender = (i % 2) as f64;
+            dfo_netrest::names::region::seeded_person_name(f64::from(seed), 0.0, gender, None, -1.0, None)
+                .unwrap_or_else(|| format!("Regular {}", i + 1))
+        })
+        .collect()
 }
 
 /// Where the seated player looks from (cardSeat's eye, yaw and pitch), and the body's eye when it sat: a body that
@@ -77,6 +101,8 @@ pub struct CardTable {
     pub stakes_sat: Vec<String>,
     /// The last stake asked's amount, said once it is held.
     stake_asks_amount: Option<i64>,
+    /// The clock at the last frame, for a press's act.
+    now: f64,
 }
 
 impl CardTable {
@@ -116,6 +142,9 @@ impl CardTable {
             stake_word: None,
             stake_id: None,
             stake_seated: false,
+            local: None,
+            names: Vec::new(),
+            free: 0,
         };
         if !gold {
             self.out.push(sit_word(&mut s, now));
@@ -124,10 +153,48 @@ impl CardTable {
         self.seat = Some(s);
     }
 
+    /// openCardGame with no relay that deals: the regulars' game's buy-in, `free` chairs left for them.
+    // shortcut: always the friendly game (chips, no regulars' book); the native client keeps no offline purse, so the
+    // gold game and regularsFor/regularsAfter's book wait for one.
+    pub fn sit_regulars(&mut self, (table, chair, chairs): (i64, i64, i64), stakes: Stakes, free: usize, now: f64) {
+        self.sit((table, chair, chairs), stakes, "", 0, false, now);
+        if let Some(g) = self.seat.as_mut() {
+            (g.remote, g.phase, g.free) = (None, "buyin".into(), free);
+            g.names = tavern_regulars(table, free);
+        }
+        self.out.retain(|w| w["op"] != "sit");
+    }
+
+    /// The regulars' game's frame (cardGameFrame): the patrons' thought and the deal, the events into the log.
+    pub fn local_frame(&mut self, now: f64) {
+        self.now = now;
+        let Some(g) = self.seat.as_mut() else { return };
+        let Some(s) = g.local.as_mut() else { return };
+        s.tick(now);
+        let events = s.drain();
+        let names: Vec<String> = s.seats.iter().map(|x| x.name.clone()).collect();
+        let you = s.player_seat() as i64;
+        for e in events.iter().filter_map(|e| serde_json::to_value(e).ok()) {
+            let line = event_line(&e, &names, you);
+            if !line.is_empty() {
+                g.log.push(line);
+            }
+        }
+        let cut = g.log.len().saturating_sub(LOG_KEPT);
+        g.log.drain(..cut);
+        if let Some(why) = s.over.clone().filter(|_| g.phase != "over") {
+            (g.phase, g.why) = ("over".into(), Some(why));
+        }
+    }
+
     /// standFromCardTable / cardStand: up from the table; the stand said (again each frame until it goes).
     pub fn stand(&mut self) {
         self.view = None;
-        if let Some(s) = self.seat.take() {
+        if let Some(mut s) = self.seat.take() {
+            if let Some(mut l) = s.local.take() {
+                l.leave(0.0);
+                self.said.push("You leave the friendly game.".into());
+            }
             if s.remote.is_some() {
                 self.stands_due.push(s.table);
             }
@@ -206,6 +273,7 @@ impl CardTable {
     /// cardPress at the relay's table: stand, or an act said to it. Iliac Hand, the King's Gambit, the house's packs
     /// and the regulars' game are not offered here (`iliac`, `gambit` and `regulars` off in the model).
     pub fn press(&mut self, id: &str, value: Option<i64>) {
+        let now = self.now;
         if id == "stand" {
             self.stand();
             return;
@@ -219,6 +287,20 @@ impl CardTable {
             self.stake_asks.push(json!({ "table": g.table, "bb": g.stakes.bb, "amount": amount }));
             return;
         }
+        // cardPress alone: Play the regulars leaves the relay's table for the regulars' buy-in
+        if id == "regulars" && g.remote.is_some() && g.free > 0 {
+            self.stands_due.push(g.table);
+            (g.remote, g.phase) = (None, "buyin".into());
+            g.log.clear();
+            if g.names.is_empty() {
+                g.names = tavern_regulars(g.table, g.free);
+            }
+            return;
+        }
+        if g.remote.is_none() && !g.gold {
+            self.press_local(id, value, now);
+            return;
+        }
         if g.remote.is_none() {
             return;
         }
@@ -230,6 +312,32 @@ impl CardTable {
             };
             self.out.push(json!({ "op": "act", "table": g.table, "action": action }));
         }
+    }
+
+    /// cardPress at the regulars' game: Deal me in seats them (seatPatrons), the rest are acts on the session.
+    fn press_local(&mut self, id: &str, value: Option<i64>, now: f64) {
+        let Some(g) = self.seat.as_mut() else { return };
+        if id == "deal" {
+            if g.phase != "buyin" {
+                return;
+            }
+            if g.free == 0 {
+                self.said.push("There is no chair left at this table for a regular.".into());
+                return;
+            }
+            let Some(b) = buy_in_range((FRIENDLY_CHIPS_BB * g.stakes.bb) as f64, g.stakes.bb) else { return };
+            let amount = value.unwrap_or(b.min).clamp(b.min, b.max);
+            let mut r: fn() -> u32 = rand32;
+            let patrons = seat_patrons(&g.names, g.stakes.bb, &mut r, g.free + 1);
+            let you = PlayerIn { id: "you".into(), name: "You".into(), stack: amount };
+            g.local = Some(CardTableSession::new(you, &patrons, g.stakes, rand32 as fn() -> u32, now));
+            g.phase = "playing".into();
+            self.said.push(format!("You sit in for {amount} chips."));
+        } else if let Some(s) = g.local.as_mut().filter(|_| matches!(id, "fold" | "check" | "call" | "raise")) {
+            let to = (id == "raise").then(|| value.unwrap_or(0) as f64);
+            s.player_act(&Action { kind: id.into(), to }, now);
+        }
+        self.local_frame(now);
     }
 
     /// cardGoldSit's answer: the service's order sat with (the relay's table opened), or the refusal said.
@@ -263,14 +371,14 @@ impl CardTable {
             waiting: r.seated() < 2 && r.state.as_ref().is_none_or(|s| s["hand"].is_null()),
             clock: (r.clock_left(now) / 1000.0).ceil(),
             error: r.error.clone(),
-            regulars: Some(false),
+            regulars: Some(g.free > 0),
             gold: g.gold,
         });
         let buy_in = if g.gold { g.purse } else { (FRIENDLY_CHIPS_BB * g.stakes.bb) as f64 };
         Some(card_hud_model(&HudIn {
             phase: g.phase.clone(),
-            view: r.and_then(RemoteCardTable::view),
-            legal: r.and_then(RemoteCardTable::legal),
+            view: r.and_then(RemoteCardTable::view).or_else(|| local_value(g.local.as_ref().map(|s| s.view()))),
+            legal: r.and_then(RemoteCardTable::legal).or_else(|| local_value(g.local.as_ref().and_then(|s| s.legal()))),
             buy_in: buy_in_range(buy_in, g.stakes.bb),
             stakes: g.stakes,
             friendly: !g.gold,
@@ -285,8 +393,13 @@ impl CardTable {
     }
 }
 
+fn local_value<T: serde::Serialize>(v: Option<T>) -> Option<Value> {
+    v.and_then(|v| serde_json::to_value(v).ok())
+}
+
 /// sitAtCardTable: a press on the room's table `i` - the nearest free seat to the body, the view moved to it, and
-/// the relay's table asked for that chair. Offline, or at the gold table, the player is told why not.
+/// the relay's table asked for that chair; with no relay that deals, the regulars' game. At the gold table the player
+/// is told why not where it cannot seat him.
 pub fn sit_at(
     ct: &mut CardTable,
     tables: &[crate::hosts::interior::tables::RoomTable],
@@ -299,14 +412,41 @@ pub fn sit_at(
     let Some(t) = tables.get(i) else { return };
     // worldModes.js sitAtCardTable: another player's chair is theirs (takenSeats over host.seatedPeers)
     let peers = online.as_ref().map(|o| o.seated_peer_feet()).unwrap_or_default();
+    let regulars = |ct: &mut CardTable, taken: &[usize]| {
+        let Some(k) =
+            dfo_scene::cards::tables::nearest_free_seat(&t.seats, f64::from(body[0]), f64::from(body[2]), taken)
+        else {
+            ct.said.push("Every seat at this table is taken.".into());
+            return;
+        };
+        let free = t.seats.len().saturating_sub(taken.len() + 1);
+        let stakes = dfo_arena::card::session::stakes_for(quality);
+        ct.sit_regulars((i as i64, k as i64, t.seats.len() as i64), stakes, free, now);
+        let st = t.seats[k];
+        ct.view = Some(SeatView {
+            eye: st.eye.map(|v| v as f32),
+            yaw: st.yaw as f32,
+            pitch: st.pitch as f32,
+            body,
+            seat: st,
+        });
+    };
     let Some(o) = online else {
-        ct.said.push(if t.gold { GOLD_BARRED_REALM } else { NOT_DEALING }.into());
+        if t.gold {
+            ct.said.push(GOLD_BARRED_REALM.into());
+        } else {
+            regulars(ct, &[]);
+        }
         return;
     };
     // cardGoldBarred: the gold table seats a realm character's stake, at a relay that deals
     let realm = o.driver.realm_character().is_some();
     let Some(r) = o.driver.relay.as_ref().filter(|r| r.ok("holdem")) else {
-        ct.said.push(if t.gold { GOLD_BARRED_RELAY } else { NOT_DEALING }.into());
+        if t.gold {
+            ct.said.push(GOLD_BARRED_RELAY.into());
+        } else {
+            regulars(ct, &dfo_scene::cards::tables::taken_seats(&t.seats, &peers));
+        }
         return;
     };
     if t.gold && !realm {
@@ -323,6 +463,9 @@ pub fn sit_at(
     let st = seats[k];
     let stakes = dfo_arena::card::session::stakes_for(quality);
     ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, t.gold, now);
+    if let Some(g) = ct.seat.as_mut() {
+        g.free = seats.len().saturating_sub(taken.len() + 1);
+    }
     let eye = st.eye.map(|v| v as f32);
     ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body, seat: st });
 }
@@ -353,7 +496,6 @@ fn stake_refusal(key: &str) -> Option<&'static str> {
         _ => return None,
     })
 }
-const NOT_DEALING: &str = "Nobody is dealing at this table right now.";
 
 /// The frame's turn online: the room's Hold'em frames in, the words out on the table's gate (`sendHoldem`), the lines
 /// said. A stand the gate kept is said again next frame (cardStandsDue); any other word kept is dropped, as the JS's
@@ -458,5 +600,22 @@ mod tests {
         let mut c = seated();
         let m = c.model(0.0).expect("seated");
         assert!(m.title.contains("1/2"), "{}", m.title);
+    }
+
+    #[test]
+    fn the_regulars_deal_without_a_relay_and_the_hand_plays_on() {
+        let mut c = CardTable::default();
+        c.sit_regulars((0, 0, 4), Stakes { sb: 1, bb: 2 }, 3, 0.0);
+        assert!(c.out.is_empty(), "no word goes to a relay");
+        assert_eq!(c.model(0.0).map(|_| ()), Some(()));
+        c.press("deal", Some(200));
+        assert!(c.said.iter().any(|l| l == "You sit in for 200 chips."));
+        for t in 0..400 {
+            c.local_frame(f64::from(t) * 100.0);
+        }
+        assert!(!c.seat.as_ref().unwrap().log.is_empty(), "the hands are told");
+        c.stand();
+        assert!(c.said.iter().any(|l| l == "You leave the friendly game."));
+        assert!(c.out.is_empty());
     }
 }

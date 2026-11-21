@@ -629,6 +629,8 @@ impl Client {
                 // pkg-screens: the card table's frames in, its words out, its panel's model
                 crate::hosts::card_table::tick(&mut self.cards, &mut o.world, &mut o.driver, self.clock_ms);
             }
+            // pkg-screens: the regulars' game turns with the frame, online or not
+            self.cards.local_frame(self.clock_ms);
             self.panels.feed.card_hud = self.cards.model(self.clock_ms);
             // pkg-screens: a press on a tavern's card table seats the player; a body that moves stands him up
             if let Some(i) = self.interior.take_table() {
