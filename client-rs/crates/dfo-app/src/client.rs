@@ -1296,6 +1296,19 @@ impl Client {
                 self.combat.sea.heard(self.clock_ms, &a.verb, &a.args, &a.reply);
             }
         }
+        // pkg-worldhosts-passes: the window draws the book's source (its boards as the host held them last frame)
+        if let (Some(src), Some(season)) = (&self.combat.social.book_source, self.panels.feed.season.as_mut()) {
+            crate::hosts::combat::social::book_into_window(src, season);
+        }
+        // pkg-worldhosts-passes end
+        // pkg-worldhosts-passes: the season book (seasonBookHost.js) reads while its window is up
+        crate::hosts::combat::social::feed_book(
+            &mut self.combat.feed.social,
+            &mut self.combat.social,
+            self.panels.season_book_open(),
+            self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| &o.world.season_boards),
+        );
+        // pkg-worldhosts-passes end
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,

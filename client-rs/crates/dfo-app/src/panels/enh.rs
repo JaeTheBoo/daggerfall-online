@@ -1487,6 +1487,12 @@ impl Panel for EnhPanel {
         self.twin_screen()
     }
 
+    // pkg-worldhosts-passes
+    fn season_book_open(&self) -> bool {
+        matches!(&self.kind, Kind::Menu(d) if matches!(d.window, Some(enhanced_menu::Window::Season(_))))
+    }
+    // pkg-worldhosts-passes end
+
     fn quick_act(&mut self, x: f64, y: f64, c: &PCtx) -> Option<Out> {
         let Kind::Pack { picked, .. } = &mut self.kind else { return None };
         let Some(Hit::Pack(InventoryRequest::Pick { id, .. })) = self.last.hit_at(x, y) else { return None };
