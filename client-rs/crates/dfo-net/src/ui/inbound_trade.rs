@@ -93,6 +93,8 @@ fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBo
 /// What the trade panels have heard.
 #[derive(Debug, Default, Clone)]
 pub struct TradeInbound {
+    /// guildBook.js _refresh: the character's guild view (`accountGuilds.mine`'s `guild`), for the Ranks page.
+    pub guild_view: Option<Value>,
     /// The last market read's answer (`data`), and the body it answered.
     pub market: Option<(Value, Value)>,
     /// The last market read's refusal words (`accountRefusalText`'s), when it failed.
@@ -294,6 +296,10 @@ impl TradeInbound {
     pub fn heard_account(&mut self, ask: &Ask, answer: &Value) -> bool {
         if self.heard_eg(ask, answer) {
             return true;
+        }
+        // guildRanksPage.js reads the guild book's view; the read is handed on (intent.rs keeps the Guild too)
+        if ask.route == "accountGuilds.mine" && answer.get("ok") == Some(&Value::Bool(true)) {
+            self.guild_view = answer.get("data").unwrap_or(answer).get("guild").filter(|g| g.is_object()).cloned();
         }
         if ask.path == "/v1/writs/list" && answer.get("ok") == Some(&Value::Bool(true)) {
             // the Notice's Court writs read the same answer: it is kept here and handed on

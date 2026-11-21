@@ -1927,6 +1927,12 @@ impl Screens {
                     GuildIntent::PickLogo => send(GuildAsk::PickLogo),
                     GuildIntent::WithdrawLogo => send(GuildAsk::WithdrawLogo),
                     GuildIntent::TakeDownLogo => send(GuildAsk::TakeDownLogo),
+                    // pkg-panels-trade: socialPanel.js guild page 'ranks' (guildRanksNodes): the Ranks page's own window
+                    GuildIntent::Page(dfo_ui::guild::GuildPage::Ranks) => {
+                        // pkg-panels-trade
+                        Act::Send(crate::panels::ask_named("guild", "Ranks", Vec::new()))
+                        // pkg-panels-trade
+                    } // pkg-panels-trade
                     GuildIntent::Page(_) | GuildIntent::None => Act::None,
                 }
             }

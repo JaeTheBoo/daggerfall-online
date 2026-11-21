@@ -606,7 +606,7 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // shortcut: no home row reaches the online build yet; that pane stays closed (the guild view is trade.guild_view)
         // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
         // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
         // shipLocation, is not read); the server's answer to the boarding decides.
@@ -617,7 +617,9 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
+        let guild_view = self.world.trade.guild_view.clone(); // pkg-panels-trade
         let rows = crate::panels::netfeed::PaneRows {
+            guild: guild_view.as_ref().map(|v| (v, false)), // pkg-panels-trade
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
