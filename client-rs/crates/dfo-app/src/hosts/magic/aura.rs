@@ -85,6 +85,9 @@ pub struct AuraHost {
 
 impl AuraHost {
     /// `issued`: a token minted, with the aura and kit it said.
+    // shortcut: the online driver's minted token (driver.rs Done::Issued) does not reach the magic hosts yet; drop this
+    // allow when it calls here.
+    #[allow(dead_code)]
     pub fn issued(&mut self, aura: Option<String>, kit: Option<String>) {
         self.heard = Some((aura, kit));
     }
