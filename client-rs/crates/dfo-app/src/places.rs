@@ -815,6 +815,88 @@ pub(crate) fn living_row_past_the_bay(
 }
 // pkg-winrows-livingwide end
 
+// pkg-winrows-pastbay
+/// The location a town past the Bay is read as (tamrielPlacesHost.js locationAt: arenaLocations.js
+/// synthesizeArenaLocation, synthesizeCountryLocation): the template it clones, its buildings with it, under the
+/// place's own name, map id and region (62..70). None on the Bay, where no town stands, or with no places bake.
+// shortcut: the template's own grid and buildings, not townOutline.js outlineTownLocation's cut; a capital's slice
+// keeps no buildings (tamrielCapitals.js plans not read). Upgrade when the outline is ported.
+pub(crate) fn past_location(
+    arena2: &Path,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+    px: i32,
+    py: i32,
+) -> Result<Option<(Location, i64)>, String> {
+    if in_bay(px, py) {
+        return Ok(None);
+    }
+    let [m, c, p] = maps_bytes(arena2)?;
+    let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let Some(row) = living_row_past_the_bay(&maps, &blocks, trace, px, py)? else { return Ok(None) };
+    let Some((bake, templates)) = past_rolled(&maps) else { return Ok(None) };
+    let template = match place_at(bake, templates, &blocks, px, py).map(|(s, _)| s) {
+        Some(Stand::Arena { place, .. }) => templates.arena_template(&bake.arena[place]),
+        Some(Stand::Country { kind, .. }) => templates.country_template(kind, px, py),
+        _ => None,
+    };
+    let mut loc = row.loc;
+    match template {
+        Some(t) => {
+            loc.exterior = t.exterior.clone();
+        }
+        None => loc.exterior.buildings.clear(),
+    }
+    loc.region_index = usize::try_from(row.region).unwrap_or(0);
+    Ok(Some((loc, row.region)))
+}
+
+/// The province trace, read once for the readers past the Bay that have none of their own (None when it will not read).
+pub(crate) fn past_trace(arena2: &Path) -> Option<&'static crate::world::tamriel_trace::TamrielTrace> {
+    static ONE: OnceLock<Option<crate::world::tamriel_trace::TamrielTrace>> = OnceLock::new();
+    ONE.get_or_init(|| crate::world::tamriel_trace::TamrielTrace::load(arena2).ok()).as_ref()
+}
+
+/// The town a pixel past the Bay stands as the town panel reads it (townPanelHost.js townHere over worldPlaces):
+/// its map id, location type, name, and for a capital's slice the capital (`k`, name, centre pixel).
+pub(crate) type PastTown = (f64, i64, String, Option<(usize, String, i32, i32)>);
+
+/// past_town over `trace`; None on the Bay or where no town stands.
+pub(crate) fn past_town(
+    arena2: &Path,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+    px: i32,
+    py: i32,
+) -> Option<PastTown> {
+    if in_bay(px, py) {
+        return None;
+    }
+    let [m, c, p] = maps_bytes(arena2).ok()?;
+    let maps = MapsFile::new(&m, &c, &p).ok()?;
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA").ok()?;
+    let blocks = BlocksFile::new(&blocks_bytes).ok()?;
+    let row = living_row_past_the_bay(&maps, &blocks, trace, px, py).ok()??;
+    let (bake, templates) = past_rolled(&maps)?;
+    // tamrielCapitals.js capitalCentrePixel: a slice's capital, by its pin
+    let capital = match place_at(bake, templates, &blocks, px, py) {
+        Some((Stand::Capital { k, .. }, _)) => bake.capitals[k].as_ref().map(|pin| {
+            let key = dfo_scene::places::CAPITALS[k].key;
+            let name = crate::world::stream::living_names::capital_name(key).map_or(key, |(n, _)| n);
+            (k, name.to_string(), pin.px, pin.py)
+        }),
+        _ => None,
+    };
+    let l = &row.loc;
+    Some((
+        f64::from(l.map_table_data.map_id as u32),
+        i64::from(l.map_table_data.location_type),
+        l.name.clone(),
+        capital,
+    ))
+}
+// pkg-winrows-pastbay end
+
 #[cfg(test)]
 mod tests {
     // pkg-winrows-mapyards
