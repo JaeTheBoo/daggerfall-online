@@ -307,6 +307,10 @@ pub struct Player {
     /// The carried weight and the most the player can carry, kg.
     pub encumbrance: (i32, i32),
     pub skills: Vec<Skill>,
+    /// The skill pages' Master Skills row (charsheet.js SOFTCAP3/4), pages 1..4 in order: the row's words and the rows
+    /// its OK box says when M is pressed. Empty where the world does not say.
+    #[serde(default)]
+    pub master_rows: Vec<(String, Vec<String>)>,
     pub items: Vec<Item>,
     /// The active quests' journal entries, each a list of lines.
     pub quests: Vec<Vec<String>>,

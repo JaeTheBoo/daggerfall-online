@@ -542,7 +542,15 @@ impl EnhPanel {
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => {
-                let d = &live_menu(d, p);
+                let mut d = live_menu(d, p);
+                live_post(&mut d, c.feed);
+                if let (Some(enhanced_menu::Window::Season(w)), Some(src)) = (&mut d.window, &c.feed.season) {
+                    *w = dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+                        scroll: w.scroll,
+                        ..season_from(wall_ms(), src)
+                    };
+                }
+                let d = &d;
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
                     Some(Over::Timers(t)) => {
@@ -880,10 +888,12 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let tab = (d.confirm.take().is_some_and(|c| c.title == RESTORE_TAB)).then_some(s.category);
             return Ok(Out::Prefs(defaults(tab)));
         }
-        // shortcut: search typing, All off with its Restore, a row's own door (an open row) and the bindings are the
-        // classic settings screen's; upgrade when the menu takes typed text and the Features tiles' classic segments.
+        // shortcut: All off with its Restore, a row's own door (an open row) and the bindings are the classic settings
+        // screen's; upgrade with the Features tiles' classic segments.
+        MenuRequest::Search => s.searching = true,
+        // a row's own door: the Overhauls link is the menu's own page (settingsPane.js openRow 'link:overhauls')
+        MenuRequest::RowAct(ref k) if k == "link:overhauls" => d.section = Section::Overhauls,
         MenuRequest::CategoryCard
-        | MenuRequest::Search
         | MenuRequest::RowAct(_)
         | MenuRequest::AllOff
         | MenuRequest::Restore
@@ -943,11 +953,20 @@ fn season_now() -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
 }
 
 fn season_at(now: f64) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    season_from(now, &serde_json::json!({}))
+}
+
+/// The book from what the window reads (`src`: the boards and whether anyone is signed in), at `now`.
+fn season_from(now: f64, src: &serde_json::Value) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
     use dfo_ui_enhanced::menu::enhanced_season::{SeasonData, SeasonDoor, SeasonRow, SeasonSection};
     use serde_json::Value;
     let fest = dfo_trades::festival::festival_next(now).map(|f| (f.from_ms, f.to_ms));
     let open = dfo_trades::festival::festival_at(now).is_some();
-    let book = dfo_rulesc::systems::season_book::season_book_model(&serde_json::json!({ "now": now }), fest, open);
+    let mut src = src.clone();
+    if let Some(o) = src.as_object_mut() {
+        o.insert("now".into(), serde_json::json!(now));
+    }
+    let book = dfo_rulesc::systems::season_book::season_book_model(&src, fest, open);
     let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(str::to_string);
     let sections = book.get("sections").and_then(Value::as_array).map(|all| {
         all.iter()
@@ -961,7 +980,7 @@ fn season_at(now: f64) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
                     lead: text(x, "lead"),
                     foot: text(x, "foot"),
                     left_ms: at - now,
-                    when: utc_words(at),
+                    when: utc_words(at + local_offset_min(at) * 60_000.0),
                     opens: text(x, "atLabel").as_deref() == Some("opens"),
                     rows: rows
                         .iter()
@@ -984,7 +1003,7 @@ fn season_at(now: f64) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
     SeasonData { sections, scroll: 0.0 }
 }
 
-/// A moment as "Sat 21 Nov 18:00" (UTC): the JS says it in the browser's own clock, this client has no zone to read.
+/// A moment as "Sat 21 Nov 18:00", as UTC reads it; callers shift it into the player's zone first.
 fn utc_words(ms: f64) -> String {
     let secs = (ms / 1000.0).floor() as i64;
     let (days, rest) = (secs.div_euclid(86400), secs.rem_euclid(86400));
@@ -1001,6 +1020,59 @@ fn utc_words(ms: f64) -> String {
     const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let wd = WEEK[days.rem_euclid(7) as usize];
     format!("{wd} {day} {} {:02}:{:02}", MONTHS[(month - 1) as usize], rest / 3600, (rest % 3600) / 60)
+}
+
+/// The post window from the service's answers (serverPost.js look, enhancedPost.js draw): the box's state and its
+/// pieces, a piece read showing its body. Before the first answer the window keeps looking.
+fn live_post(d: &mut MenuData, feed: &super::Feed) {
+    use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostItem, PostPiece};
+    use serde_json::Value;
+    let (Some(enhanced_menu::Window::Post(p)), Some(ans)) = (&mut d.window, &feed.post_box) else { return };
+    let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    if ans.get("ok") != Some(&Value::Bool(true)) {
+        p.state = match ans.get("error").and_then(Value::as_str) {
+            Some("post-needs-account") => PostBoxState::Guest,
+            Some("signed-out" | "no-session" | "unauthorized") => PostBoxState::SignedOut,
+            _ => PostBoxState::Error,
+        };
+        return;
+    }
+    let data = ans.get("data").unwrap_or(ans);
+    p.state = PostBoxState::Ready;
+    let heads = data.get("post").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
+    p.post = heads
+        .iter()
+        .filter(|h| h.get("id").and_then(Value::as_str).is_some())
+        .map(|h| PostPiece {
+            id: text(h, "id"),
+            subject: text(h, "subject"),
+            from: text(h, "from"),
+            day: h.get("sentAt").and_then(Value::as_f64).map(|s| day_words(s * 1000.0)).unwrap_or_default(),
+            read: h.get("read") == Some(&Value::Bool(true))
+                || feed.post_read.iter().any(|r| r.get("id") == h.get("id")),
+            claimed: h.get("claimed") == Some(&Value::Bool(true)),
+            item: h.get("item").filter(|i| i.is_object()).map(|i| PostItem {
+                name: text(i, "name"),
+                rarity: i.get("rarity").and_then(Value::as_str).map(str::to_string),
+            }),
+            ware: h.get("ware").and_then(Value::as_str).map(str::to_string),
+            gift: h.get("gift").and_then(Value::as_str).map(|g| vec![g.to_string()]).unwrap_or_default(),
+        })
+        .collect();
+    if let Some(r) = data.get("reports").filter(|r| r.is_object()) {
+        p.reports = Some(Some(r.get("unread").and_then(Value::as_u64).unwrap_or(0) as u32));
+    }
+    if let Some(o) = &mut p.opened {
+        if let Some(whole) = feed.post_read.iter().find(|r| r.get("id").and_then(Value::as_str) == Some(&o.id)) {
+            o.body = whole.get("body").and_then(Value::as_str).map(str::to_string);
+        }
+    }
+}
+
+/// A day as "21 Nov" in the player's own zone (postDayText).
+fn day_words(ms: f64) -> String {
+    let w = utc_words(ms + local_offset_min(ms) * 60_000.0);
+    w.split(' ').skip(1).take(2).collect::<Vec<_>>().join(" ")
 }
 
 /// A report door or a report pane's own press, carried out on the post window; false for any other press.
@@ -1025,6 +1097,12 @@ fn report_pane(d: &mut MenuData, q: &dfo_ui_enhanced::menu::enhanced_post::PostR
                 mine_error: false,
             }));
         }
+        // a piece opened shows its body once read (the read itself goes to the service)
+        P::Open(id) => {
+            use dfo_ui_enhanced::menu::enhanced_post::Opened;
+            p.opened = Some(Opened { id: id.clone(), body: None, failed: false });
+        }
+        P::Back if p.report.is_none() && p.opened.is_some() => p.opened = None,
         P::InboxDoor => {
             let inbox = InboxData { which: Which::Open, open_count: 0, rows: None, error: None, more: false };
             p.report = Some(ReportView::Inbox(inbox));
@@ -1234,12 +1312,16 @@ fn bind_settings(s: &mut SettingsData, store: &Store) {
         .collect();
     s.category = s.category.min(CATEGORIES.len() - 1);
     let tab = &CATEGORIES[s.category];
-    s.sections = tab
-        .sections
-        .iter()
-        .map(|sec| SettingsSection {
-            title: sec.title.into(),
-            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r)).collect(),
+    // a search reads every tab: a row is shown when its name holds the words typed (settingsPane.js search)
+    let q = s.query.trim().to_lowercase();
+    let found = |r: &SettingRow| q.is_empty() || r.name.to_lowercase().contains(&q);
+    let tabs: Vec<_> = if q.is_empty() { vec![tab] } else { CATEGORIES.iter().collect() };
+    s.sections = tabs
+        .into_iter()
+        .flat_map(|t| t.sections.iter().map(move |sec| (t, sec)))
+        .map(|(t, sec)| SettingsSection {
+            title: if q.is_empty() { sec.title.into() } else { format!("{} - {}", t.title, sec.title) },
+            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r) && found(r)).collect(),
         })
         .filter(|sec| !sec.rows.is_empty())
         .collect();
@@ -1329,6 +1411,12 @@ impl Panel for EnhPanel {
                 _ => None,
             }) {
                 return self.act(Hit::Level(r), c);
+            }
+        }
+        if let (Kind::Menu(d), PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
+            if d.settings.searching {
+                type_search(&mut d.settings, code, ch);
+                return Out::None;
             }
         }
         match ev {
@@ -1492,6 +1580,26 @@ fn primary_act(i: &Item) -> Intent {
 
 /// A key while the loot filter's search has the caret (`search.oninput`/`onkeydown`): a letter is typed (at most 40),
 /// Backspace takes one back, Back clears the field and then leaves it, Enter leaves it.
+/// The settings search's typing: a key types into it, Backspace takes one back, Escape clears it (then leaves),
+/// Enter or Tab leaves it.
+fn type_search(s: &mut SettingsData, code: &str, ch: Option<char>) {
+    match code {
+        "Backspace" => {
+            s.query.pop();
+        }
+        "Escape" if !s.query.is_empty() => s.query.clear(),
+        "Escape" | "Enter" | "NumpadEnter" | "Tab" => s.searching = false,
+        _ => {
+            if let Some(ch) = ch.filter(|c| !c.is_control()) {
+                if s.query.chars().count() < 40 {
+                    s.query.push(ch);
+                }
+            }
+        }
+    }
+    s.scroll = 0.0;
+}
+
 fn type_filter(sift: &mut Sift, code: &str, ch: Option<char>) {
     match code {
         "Backspace" => {
@@ -1981,6 +2089,67 @@ mod tests {
         assert_eq!(all[0].id, "realm");
         assert!(all[0].rows.iter().any(|r| r.id == "arena"));
         assert!(all[0].left_ms > 0.0);
+    }
+
+    #[test]
+    #[allow(clippy::field_reassign_with_default)]
+    fn the_post_reads_the_box_answer() {
+        use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
+        let p = crate::offline::sample_player();
+        let mut feed = super::super::Feed {
+            post_box: Some(serde_json::json!({"ok": true, "data": {"post": [
+            {"id": "p1", "from": "The Realm", "subject": "A gift", "sentAt": 1_795_284_000, "read": false,
+             "item": {"name": "Ebony Dagger", "rarity": "rare"}, "claimed": false}
+        ], "reports": {"unread": 2, "open": 3}}})),
+            ..Default::default()
+        };
+        feed.post_read = vec![serde_json::json!({"id": "p1", "body": "For you."})];
+        let icons = Icons::new();
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Open("p1".into()))), &c);
+        let Kind::Menu(d) = &e.kind else { panic!() };
+        let mut d = d.clone();
+        super::live_post(&mut d, &feed);
+        let Some(enhanced_menu::Window::Post(w)) = &d.window else { panic!() };
+        assert_eq!(w.state, PostBoxState::Ready);
+        assert_eq!(w.post[0].item.as_ref().unwrap().name, "Ebony Dagger");
+        assert!(w.post[0].read);
+        assert_eq!(w.reports, Some(Some(2)));
+        assert_eq!(w.opened.as_ref().unwrap().body.as_deref(), Some("For you."));
+        let mut refused = d.clone();
+        feed.post_box = Some(serde_json::json!({"ok": false, "error": "post-needs-account"}));
+        super::live_post(&mut refused, &feed);
+        assert!(matches!(&refused.window, Some(enhanced_menu::Window::Post(w)) if w.state == PostBoxState::Guest));
+    }
+
+    #[test]
+    fn the_season_reads_the_boards() {
+        let src = serde_json::json!({"signedIn": true, "boards": {
+            "spire": {"state": "ok", "data": {"best": {"h": 7}}},
+            "iliac": {"state": "asking"}
+        }});
+        let d = super::season_from(1_795_284_000_000.0, &src);
+        let rows = &d.sections.unwrap()[0].rows;
+        let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap().standing.clone();
+        assert_eq!(at("spire").as_deref(), Some("Your best Descent: Hall 7"));
+        assert_eq!(at("iliac").as_deref(), Some("Reading the board..."));
+    }
+
+    #[test]
+    fn the_settings_search_types_and_reads_every_tab() {
+        let mut s = super::samples::menu::data(Mode::Pause, Section::Home).settings;
+        s.query.clear();
+        super::type_search(&mut s, "KeyX", Some('x'));
+        super::type_search(&mut s, "Backspace", None);
+        assert!(s.query.is_empty());
+        s.searching = true;
+        for ch in "volume".chars() {
+            super::type_search(&mut s, "Key", Some(ch));
+        }
+        assert_eq!(s.query, "volume");
+        super::type_search(&mut s, "Enter", None);
+        assert!(!s.searching);
     }
 
     #[test]

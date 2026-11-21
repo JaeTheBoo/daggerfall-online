@@ -531,7 +531,7 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let intents = self.counter.answer(&mut self.world, intents);
+        let intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
         self.world.tick(dt, &intents);
         // src/systems/transport.js toggleMount: on foot the horse, then the cart; mounted, down again
         if let Some(m) = self.motor.as_mut().filter(|_| intents.contains(&Intent::Transport)) {
