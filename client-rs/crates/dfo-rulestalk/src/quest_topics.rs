@@ -163,13 +163,14 @@ mod tests {
             linked: true,
             ..ResourceInfo::default()
         };
-        let mut t = TopicTree::default();
-        t.dict_quest_info = vec![(7, vec![("_giver_".into(), info(tok("rumor"))), ("_x_".into(), info(Value::Null))])];
-        t.list_person = vec![
-            ListItem { question_type: qt::QUEST_PERSON, key: "_giver_".into(), quest_id: 7, ..ListItem::default() },
-            ListItem { kind: list_item_type::NAVIGATION_BACK, ..ListItem::default() },
-        ];
-        t
+        TopicTree {
+            dict_quest_info: vec![(7, vec![("_giver_".into(), info(tok("rumor"))), ("_x_".into(), info(Value::Null))])],
+            list_person: vec![
+                ListItem { question_type: qt::QUEST_PERSON, key: "_giver_".into(), quest_id: 7, ..ListItem::default() },
+                ListItem { kind: list_item_type::NAVIGATION_BACK, ..ListItem::default() },
+            ],
+            ..TopicTree::default()
+        }
     }
 
     #[test]
