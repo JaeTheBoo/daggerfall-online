@@ -65,6 +65,13 @@ pub struct AcctBook {
     /// and the realm's refusal (`None` on a yes); the window is told it once (reforgeWindow.js `say`).
     pub forge_told: Option<(u64, ForgeAsk, Option<String>)>,
     forge_n: u64,
+    /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
+    pub family_asked: Option<FamilyAsk>,
+    /// The character to play next (legacyHost.js switchTo's `play`, world.js `loadCharacter`: online a member is a
+    /// realm character of their own, joined as any is); `Some(None)`: back to the characters (the mantle passed).
+    pub leave: Option<Option<String>>,
+    /// Lines for the player (legacyHost.js `deps.say`), taken by the driver.
+    pub said: Vec<String>,
     /// The Scry row pressed (renderScry's press), for the feed to scry over the region's rows.
     pub scry_asked: Option<usize>,
     /// The places scried this session (discovery.js `discoverLocation`): map id, region and name.
@@ -228,6 +235,23 @@ impl AcctBook {
                 }
                 return false;
             }
+            // realmLineagePut: the line written; the list is read again (realmLine.js `pull`)
+            "realmLineagePut" => {
+                if !ok {
+                    self.said.push("The realm did not keep that change to your family. Try again.".into());
+                }
+                self.asks.extend(crate::account_routes::realm_lineages());
+            }
+            // legacyHost.js entomb: the retired elder's character is the realm's tombstone; back to the characters
+            "realmDie" => {
+                if ok {
+                    self.leave = Some(None);
+                } else {
+                    self.said.push(
+                        "The realm has not recorded this death yet. It will try again before anyone carries on.".into(),
+                    );
+                }
+            }
             "accountFirmament.state" | "accountFirmament.set" | "accountFirmament.respec" if ok => {
                 // realmGoldAct: the service says when the record moved (`data.realm.seq`)
                 if let (Some(r), Some(seq)) = (self.realm.as_mut(), data.pointer("/realm/seq").and_then(Value::as_f64))
@@ -292,6 +316,18 @@ impl AcctBook {
             ("reforge", "Press") if ask.args.iter().any(|a| a.trim() == "page: Scry") => {
                 let at = ask.args.iter().find_map(|a| a.trim().strip_prefix("at: Row("));
                 self.scry_asked = at.and_then(|r| r.trim_end_matches(')').parse().ok());
+                return Some(UiRoute::Window);
+            }
+            // familyPages.js's presses: legacyHost.js switchTo, passMantle, moveFamilySeat, markHome
+            ("family", v) => {
+                let n = ask.args.first().and_then(|a| a.trim().parse::<i64>().ok());
+                self.family_asked = match (v, n) {
+                    ("PlayAs", Some(id)) => Some(FamilyAsk::Play(id)),
+                    ("PassMantle", _) => Some(FamilyAsk::Mantle),
+                    ("MoveSeat", _) => Some(FamilyAsk::Seat),
+                    ("MakeHome", Some(i)) => Some(FamilyAsk::Home(i.max(0) as usize)),
+                    _ => return None,
+                };
                 return Some(UiRoute::Window);
             }
             ("captain", "setTree") => {
@@ -416,6 +452,19 @@ impl AcctBook {
     }
 
     /// The reads owed the service now, oldest first.
+    /// legacyHost.js `store()` online: the line written past its rev (realmSaves.js realmLineagePut, `base` the rev).
+    pub fn lineage_put(&mut self, id: &Value, record: &Value, base: &Value) {
+        self.asks.extend(crate::account_routes::realm_lineage_put(id, record, base));
+    }
+
+    /// legacyHost.js `entomb()` (realmSaves.js `die`): the played character's tombstone under the joined lease.
+    /// Whether it was asked (no realm joined, none).
+    pub fn ask_die(&mut self, why: &str) -> bool {
+        let Some((id, lease, _)) = self.realm.clone() else { return false };
+        let a = crate::account_routes::realm_die(&id.into(), &lease.into(), &why.into(), &serde_json::json!({}));
+        a.map(|a| self.asks.push(a)).is_ok()
+    }
+
     pub fn take_asks(&mut self) -> Vec<Ask> {
         std::mem::take(&mut self.asks)
     }
@@ -604,6 +653,15 @@ pub struct ReforgeModel {
     pub every_magic: Option<(usize, f64)>,
     /// Those Magic pieces' ids, for the salvage act.
     pub magic_uids: Vec<String>,
+}
+
+/// A Family window press (familyPages.js): Play as a person, Pass the mantle, move the seat, make a house the home.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FamilyAsk {
+    Play(i64),
+    Mantle,
+    Seat,
+    Home(usize),
 }
 
 /// A Reforge press sent as a realm act: its kind and act (`reforge_act`) and the model it was pressed over, so the

@@ -424,7 +424,9 @@ impl Driver {
     /// the sessions and the net world, and the sessions' effects carried out. `now` is the page clock, ms.
     pub fn pump(&mut self, world: &mut NetWorld, now: f64) {
         let _g = self.rt.enter();
-        let asks = self.front.lock().take_asks();
+        let mut asks = self.front.lock().take_asks();
+        self.said.append(&mut world.acct.said); // pkg-panels-acct
+        asks.extend(self.family_leave(world.acct.leave.take(), now)); // pkg-panels-acct
         for a in asks {
             match a {
                 FrontAsk::SignIn { handle, password } => {
@@ -572,6 +574,32 @@ impl Driver {
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
+            }
+        }
+    }
+
+    /// pkg-panels-acct: legacyHost.js switchTo's `play` (world.js loadCharacter: online a member is a realm character
+    /// of their own, joined through the realm's boot, never one the roster does not hold) and the mantle's end: the
+    /// rooms left, then the member picked, or the characters shown.
+    fn family_leave(&mut self, leave: Option<Option<String>>, now: f64) -> Option<FrontAsk> {
+        let to = leave?;
+        if let Some(id) = &to {
+            if !self.front.lock().rows.iter().any(|r| &r.id == id) {
+                self.said.push("That member is not one of your realm characters.".into());
+                return None;
+            }
+        }
+        if let Some(r) = self.relay.as_mut() {
+            r.leave(now);
+        }
+        if self.home.take().is_some() {
+            self.relay_socks.close(HOME_SOCK, 1000, "switch".into());
+        }
+        match to {
+            Some(id) => Some(FrontAsk::Pick(id)),
+            None => {
+                self.back_to_pick("The mantle has passed. Choose who carries the line on.");
+                None
             }
         }
     }

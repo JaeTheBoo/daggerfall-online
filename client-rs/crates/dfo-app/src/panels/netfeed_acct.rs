@@ -67,7 +67,10 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     looks.wall = wall;
     feed.collections = Some(Box::new(looks));
     feed.decor = Some(Box::new(Decor::of(acct.decor.as_ref(), acct.rooms.as_ref())));
-    feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e)));
+    let fctx = family::ctx_of(world);
+    family::take_press(world, e, rows.own_minutes, &fctx);
+    let acct = &world.acct;
+    feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e, fctx)));
     feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
     if let Some(f) = &acct.firmament {
         feed.firmament = Some(Box::new(Firm::of(f, acct.firm_pending.as_ref())));
@@ -940,22 +943,24 @@ impl dfo_ui_systems::decor::DecorState for Decor {
 // the first the account holds.
 /// The Hall (familyPages.js `drawHallPage`) lists every line the account holds.
 /// The cards, Play as, the mantle, the House page and the guide are netfeed_acct_family.rs (legacyHost.js's provider).
-struct Family(Option<Value>, bool, Vec<Value>);
+struct Family(Option<Value>, bool, Vec<Value>, family::Ctx);
 
 impl Family {
-    fn of(lines: Option<&[Value]>, e: &Value) -> Self {
+    fn of(lines: Option<&[Value]>, e: &Value, ctx: family::Ctx) -> Self {
         let me = e.get("id").and_then(Value::as_str);
-        let recs: Vec<&Value> = lines.into_iter().flatten().filter_map(|l| l.get("record")).collect();
-        let mine = recs.iter().find(|r| {
-            r.get("people")
-                .and_then(Value::as_array)
-                .is_some_and(|ps| ps.iter().any(|p| me.is_some() && p.get("character").and_then(Value::as_str) == me))
-        });
-        Family(
-            mine.or(recs.first()).map(|r| (*r).clone()),
-            lines.is_some(),
-            recs.iter().map(|r| (*r).clone()).collect(),
-        )
+        let all = lines.unwrap_or_default();
+        let mine = family::mine(all, me).and_then(|i| all[i].get("record")).cloned();
+        let recs = all.iter().filter_map(|l| l.get("record")).cloned().collect();
+        Family(mine, lines.is_some(), recs, ctx)
+    }
+    /// legacyHost.js `inFight()` beside the card's own refusal.
+    fn fought(&self, a: Option<dfo_ui_social::family::CardAct>) -> Option<dfo_ui_social::family::CardAct> {
+        a.map(|mut a| {
+            if a.why.is_none() && self.3.in_fight {
+                a.why = Some(family::FIGHT.into());
+            }
+            a
+        })
     }
     fn person(&self, id: i64) -> Option<&Value> {
         let ps = self.0.as_ref()?.get("people")?.as_array()?;
@@ -1000,20 +1005,27 @@ impl dfo_ui_social::family::FamilyState for Family {
         }
     }
     fn play(&self, id: i64) -> Option<dfo_ui_social::family::CardAct> {
-        family::play_act(self.0.as_ref()?, self.person(id)?)
+        self.fought(family::play_act(self.0.as_ref()?, self.person(id)?))
     }
     fn mantle(&self, id: i64) -> Option<dfo_ui_social::family::CardAct> {
-        family::mantle_act(self.0.as_ref()?, self.person(id)?)
+        self.fought(family::mantle_act(self.0.as_ref()?, self.person(id)?))
     }
     fn house(&self) -> Option<dfo_ui_social::family::HouseView> {
-        self.0.as_ref().map(family::house_view)
+        let f = self.0.as_ref()?;
+        let mut h = family::house_view(f);
+        h.seat_here = family::seat_here(f, &self.3).map(|t| t["loc"].as_str().unwrap_or_default().to_string());
+        // Family In World off: the family does not live in the world
+        if self.3.settings.get("familyInWorld") != Some(&Value::Bool(true)) {
+            h.world_note.clear();
+        }
+        Some(h)
     }
     fn hall(&self) -> Vec<dfo_ui_social::family::HallRow> {
         self.2.iter().map(|f| hall_row(f, self.0.as_ref().and_then(|m| m.get("id")))).collect()
     }
     fn guide(&self) -> Vec<(String, String)> {
-        // CLIENT-DECIDES: the Standard toll (legacySettings().tollShare)
-        family::family_guide(self.0.as_ref().map(family::model_of), 0.06)
+        let toll = self.3.settings.get("tollShare").and_then(Value::as_f64).unwrap_or(0.06);
+        family::family_guide(self.0.as_ref().map(family::model_of), toll)
     }
 }
 
