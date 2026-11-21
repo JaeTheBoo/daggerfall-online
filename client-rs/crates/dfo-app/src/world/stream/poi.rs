@@ -121,6 +121,11 @@ impl PoiStand {
         changed
     }
 
+    /// Each POI standing now with its meshes (the POI editor's pick, poiHost.js pick).
+    pub fn stood(&self) -> impl Iterator<Item = (&str, &[MeshData])> {
+        self.standing.iter().map(|(id, s)| (id.as_str(), s.meshes.as_slice()))
+    }
+
     /// The POIs' meshes standing now.
     pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
         self.standing.values().flat_map(|s| &s.meshes)

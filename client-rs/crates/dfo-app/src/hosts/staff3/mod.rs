@@ -1,10 +1,6 @@
 //! The builders' and testers' dev hosts (src/scenes/poiEditorHost.js, testPresetHost.js): offline alone, as the JS's
 //! `?editor` and `?test=` pages are. Display and requests only.
 
-// shortcut: the POI editor's doors (pointer, wheel, keys) wait for the client's input routing to hand them the cursor's
-// ray while it is open; drop this allow when the input reaches them.
-#![allow(dead_code)]
-
 pub mod input;
 pub mod poi_editor;
 pub mod test_preset;
@@ -15,6 +11,10 @@ use dfo_intent::Intent;
 pub struct Staff3Hosts {
     pub poi: poi_editor::PoiEditorHost,
     pub test: test_preset::TestPresetHost,
+    /// The drawn surface in the pointer's pixels (the cursor's ray), set by the draw.
+    pub screen: (f64, f64),
+    /// The editor's door was knocked on (`?editor` asked once, at boot).
+    door_asked: bool,
 }
 
 impl Staff3Hosts {
@@ -25,5 +25,30 @@ impl Staff3Hosts {
         }
         let id = std::env::var("DFO_TEST").ok();
         self.test.boot(id.as_deref(), chargen_done, out);
+    }
+
+    /// The editor's door (src/scenes/world.js startPoiEditor, poiEditorMount.js enter): `DFO_EDITOR` stands for the
+    /// page's `?editor`, offline alone (systems/online/onlineLane.js refuses it online), outdoors and on foot. The
+    /// builder's role is the service's to check at every write (`poi save`): the door is a courtesy, not the lock.
+    // shortcut: the service's `poiMe` builder answer is not asked before the door opens (world.js startPoiEditor);
+    // upgrade when the account service runs offline.
+    pub fn editor_door(
+        &mut self,
+        online: bool,
+        outdoors_on_foot: bool,
+        cam: dfo_scene::poi::editor_eye::EyeCam,
+    ) -> Option<&'static str> {
+        if self.door_asked || std::env::var_os("DFO_EDITOR").is_none() {
+            return None;
+        }
+        self.door_asked = true;
+        if online {
+            return None;
+        }
+        if !outdoors_on_foot {
+            return Some("The POI editor opens outdoors, on foot.");
+        }
+        self.poi.enter(true, cam);
+        None
     }
 }

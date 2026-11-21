@@ -518,6 +518,9 @@ impl Client {
             self.update_sky(gpu);
         }
         self.place_camera();
+        // pkg-staff input: the POI editor's door, then its eye flown and made the frame's (poiEditorMount.js enter,
+        // world.js `poiEditor.cameraFrame` and the frame's eye)
+        self.staff_editor_frame(dt);
         crate::world::seams::read(self.source.view());
         self.online_rows();
         self.junction_step(false);
@@ -878,7 +881,8 @@ impl Client {
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
         self.combat.screen = [f64::from(width), f64::from(height)];
-        // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
+        self.staff3.screen = (f64::from(width), f64::from(height)); // pkg-staff input: the cursor's ray
+                                                                    // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.source.view().weather.clone();
         let layout = self.renderer.frame_layout();
         let land =
@@ -1430,6 +1434,73 @@ impl Client {
         taken
     }
 
+    // pkg-staff input: the editor's door (offline, outdoors), its eye flown, and the frame's camera set to it
+    fn staff_editor_frame(&mut self, dt: f64) {
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+        let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }));
+        let c = &self.cam;
+        let eye =
+            dfo_scene::poi::editor_eye::EyeCam { pos: c.eye.map(f64::from), yaw: c.yaw.into(), pitch: c.pitch.into() };
+        // shortcut: on foot is not asked (the app has no saddle yet off the dragon); upgrade with the transport mode.
+        if let Some(no) = self.staff3.editor_door(online, outdoors, eye) {
+            if let Some(h) = &mut self.hud {
+                h.text.say(no);
+            }
+        }
+        let poi = &mut self.staff3.poi;
+        if !poi.on {
+            return;
+        }
+        poi.camera_frame(dt);
+        self.cam.eye = poi.cam.pos.map(|v| v as f32);
+        self.cam.yaw = poi.cam.yaw as f32;
+        self.cam.pitch = poi.cam.pitch as f32;
+    }
+
+    // pkg-staff input: a pointer event for the open POI editor (`phase` 0 down, 1 move, 2 up) over the world alone:
+    // the cursor's ray (rayAt) and the world's answers (the stood POIs' pick, the drawn ground) handed to it.
+    fn staff_pointer(&mut self, phase: u8, x: f64, y: f64, right: bool) -> bool {
+        if !self.staff3.poi.on || self.screens.is_open() || self.panels.is_open() {
+            return false;
+        }
+        use crate::hosts::staff3::{input, poi_editor};
+        let ray = input::ray_at(&self.cam, self.staff3.screen, (x, y));
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+        let origin = ground.map_or((0, 0), |g| g.origin());
+        let size = dfo_terrain::TERRAIN_SIZE;
+        let stand = &self.stream.poi;
+        let pick = |o, d, reach| input::pick_stood(stand.stood(), o, d, reach);
+        // a pixel's corner is at ((x - ox) * size, -(y - oy) * size), the pixel running +x, +z from it
+        let translation =
+            |px: i64, py: i64| [(px - origin.0 as i64) as f64 * size, 0.0, (origin.1 as i64 - py) as f64 * size];
+        let to_pixel = |p: [f64; 3]| {
+            let (fx, fz) = ((p[0] / size).floor(), (p[2] / size).floor());
+            Some((origin.0 as i64 + fx as i64, origin.1 as i64 - fz as i64, p[0] - fx * size, p[2] - fz * size))
+        };
+        let hit = |o, d| input::ground_hit(&height, o, d, dfo_scene::poi::editor_eye::POI_PICK_REACH);
+        let w = poi_editor::PoiWorld {
+            pick: &pick,
+            translation: &translation,
+            surface_at: &height,
+            scene_to_pixel: &to_pixel,
+            ground_hit: &hit,
+        };
+        let v = poi_editor::View {
+            eye: self.cam.eye.map(f64::from),
+            fov_y: f64::from(self.cam.fov_y_rad),
+            h: self.staff3.screen.1,
+        };
+        let (shift, alt) = (self.panels.shift, false);
+        let button = if right { 2 } else { 0 };
+        let poi = &mut self.staff3.poi;
+        match phase {
+            0 => poi.pointer_down(button, (x, y), alt, ray, &w, &v),
+            1 => poi.pointer_move((x, y), self.panels.ctrl, ray, &w, &v),
+            _ => poi.pointer_up(button, shift, ray, &w),
+        }
+    }
+
     // pkg-staff input
     fn staff_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
         if self.screens.is_open() {
@@ -1467,6 +1538,10 @@ impl Client {
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        // pkg-staff input: the open POI editor's press (poiEditorHost.js pointerDown)
+        if self.staff_pointer(0, x, y, right) {
+            return true;
+        }
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
@@ -1482,6 +1557,10 @@ impl Client {
 
     /// A press let go, for the screen that is up.
     pub fn release(&mut self, x: f64, y: f64, right: bool) {
+        // pkg-staff input: poiEditorHost.js pointerUp
+        if self.staff_pointer(2, x, y, right) {
+            return;
+        }
         if self.panel_pointer(|v| PEv::Up { v, x, y, right }, x, y) {
             return;
         }
@@ -1491,6 +1570,10 @@ impl Client {
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
         self.pointer_at = (x, y);
+        // pkg-staff input: poiEditorHost.js pointerMove
+        if self.staff_pointer(1, x, y, false) {
+            return;
+        }
         if self.panel_pointer(|v| PEv::Move { v, x, y }, x, y) {
             return;
         }

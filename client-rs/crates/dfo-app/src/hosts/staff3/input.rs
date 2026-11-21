@@ -9,7 +9,8 @@ use serde_json::Value;
 
 use crate::hosts::combat::staff::{StaffFeed, StaffHosts};
 use crate::hosts::combat::Out;
-use crate::hosts::staff3::poi_editor::PoiEditorHost;
+use crate::hosts::staff3::poi_editor::{PoiEditorHost, Ray};
+use dfo_scene::poi::edit::V3;
 
 /// The intents the staff tools' input claims: `chat Send` lines (the Staff tab, `/tpa`, `/dragon`), and the presses the
 /// staff draw's hit regions push (`staff-view pick <id>`, `staff-flat pick <id>`, `staff-menu act <row>`,
@@ -127,8 +128,110 @@ pub fn wheel(poi: &mut PoiEditorHost, dy: f64) -> bool {
     poi.wheel(dy)
 }
 
+/// `rayAt` (poiEditorHost.js): the cursor's ray through the frame the world drew, None off it. `size` the drawn
+/// surface in the pointer's pixels.
+pub fn ray_at(cam: &dfo_render::camera::Camera, size: (f64, f64), (x, y): (f64, f64)) -> Option<Ray> {
+    let eye = cam.eye.map(f64::from);
+    let d = dfo_actors::player::tap::ray_dir_from_screen(x, y, size.0, size.1, &cam.proj(), &cam.view(), eye, None)?;
+    Some((eye, d))
+}
+
+/// `host.pick` (poiHost.js pick): the nearest standing POI whose triangles the ray meets within `reach`.
+// shortcut: the part key is not kept on the stood meshes, so a hit picks the POI alone; upgrade when PoiStand keeps
+// each mesh's part.
+pub fn pick_stood<'a>(
+    stood: impl Iterator<Item = (&'a str, &'a [dfo_render::scene::MeshData])>,
+    o: V3,
+    d: V3,
+    reach: f64,
+) -> Option<(String, Option<String>)> {
+    let mut best: Option<(f64, &str)> = None;
+    for (id, meshes) in stood {
+        for m in meshes {
+            let at = |i: u32| {
+                let p = &m.positions[i as usize * 3..i as usize * 3 + 3];
+                let mm = &m.model;
+                std::array::from_fn(|r| (mm[r] * p[0] + mm[4 + r] * p[1] + mm[8 + r] * p[2] + mm[12 + r]) as f64)
+            };
+            for t in m.indices.chunks_exact(3) {
+                if let Some(k) = ray_tri(o, d, at(t[0]), at(t[1]), at(t[2])) {
+                    if k <= reach && best.is_none_or(|(b, _)| k < b) {
+                        best = Some((k, id));
+                    }
+                }
+            }
+        }
+    }
+    best.map(|(_, id)| (id.to_owned(), None))
+}
+
+/// Möller-Trumbore: the ray's distance to a two-sided triangle.
+fn ray_tri(o: V3, d: V3, a: V3, b: V3, c: V3) -> Option<f64> {
+    let sub = |p: V3, q: V3| [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+    let cross = |p: V3, q: V3| [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+    let dot = |p: V3, q: V3| p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    let (e1, e2) = (sub(b, a), sub(c, a));
+    let p = cross(d, e2);
+    let det = dot(e1, p);
+    if det.abs() < 1e-12 {
+        return None;
+    }
+    let t = sub(o, a);
+    let u = dot(t, p) / det;
+    if !(0.0..=1.0).contains(&u) {
+        return None;
+    }
+    let q = cross(t, e1);
+    let v = dot(d, q) / det;
+    if v < 0.0 || u + v > 1.0 {
+        return None;
+    }
+    let k = dot(e2, q) / det;
+    (k > 0.0).then_some(k)
+}
+
+/// The ground a ray meets (poiEditorHost.js `groundHit`): stepped along the ray to `reach`, then halved to the
+/// crossing. `height` the drawn ground's height at a scene point.
+// shortcut: models are not met, only the ground; upgrade with a mesh cast when PoiStand's pick keeps parts.
+pub fn ground_hit(height: &dyn Fn(f64, f64) -> Option<f64>, o: V3, d: V3, reach: f64) -> Option<V3> {
+    let at = |k: f64| [o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k];
+    let above = |k: f64| {
+        let p = at(k);
+        height(p[0], p[2]).map(|g| p[1] - g)
+    };
+    let step = 1.0;
+    let mut k0 = 0.0;
+    let mut k = step;
+    while k <= reach {
+        if above(k).is_some_and(|h| h <= 0.0) {
+            let (mut lo, mut hi) = (k0, k);
+            for _ in 0..24 {
+                let mid = (lo + hi) / 2.0;
+                if above(mid).is_some_and(|h| h <= 0.0) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            return Some(at(hi));
+        }
+        k0 = k;
+        k += step;
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_ray_meets_a_triangle_and_the_ground() {
+        let hit =
+            super::ray_tri([0.0, 0.0, -5.0], [0.0, 0.0, 1.0], [-1.0, -1.0, 0.0], [1.0, -1.0, 0.0], [0.0, 1.0, 0.0]);
+        assert!((hit.unwrap() - 5.0).abs() < 1e-9);
+        let g = super::ground_hit(&|_, _| Some(0.0), [0.0, 10.0, 0.0], [0.0, -1.0, 0.0], 100.0).unwrap();
+        assert!(g[1].abs() < 1e-3);
+    }
+
     use super::*;
     use crate::hosts::combat::ask;
 
