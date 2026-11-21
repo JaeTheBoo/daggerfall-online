@@ -187,10 +187,129 @@ impl DragonView {
     }
 }
 
+/// The arm as the dragon's camera asks it: no Morrowind rig stands in the app, so only the dragon under me lets the
+/// view out of the head (mwView.js on a dragon: DRAGON-POV).
+struct DragonArm {
+    on: bool,
+}
+
+impl dfo_fpview::mw_view::ViewArm for DragonArm {
+    fn can_third_person(&self) -> bool {
+        self.on
+    }
+    fn upper_body_ready(&self) -> bool {
+        true
+    }
+    fn standing_in(&self) -> bool {
+        false
+    }
+    fn set_view_mode(&mut self, mode: &str) -> bool {
+        mode == "first" || self.on
+    }
+    fn race_height_scale(&self) -> f64 {
+        1.0
+    }
+    fn shoulder_stance(&self) -> Option<&'static str> {
+        None
+    }
+}
+
+/// The camera out of my head on my dragon (src/player/mwView.js `mwViewFrame` with `dragon`, and its wheel): the
+/// wheel takes the view out about the rider's seat and back in; off the dragon it is always in the head.
+// shortcut: only the dragon's seat lets the view out (no Morrowind rig or sprite body is drawn in the app); give the
+// arm the rig's word once a body stands.
+pub struct DragonCam {
+    view: dfo_fpview::mw_view::MwView,
+    /// The rider's seat over my feet (m) from the ride's last frame, 0 off a dragon.
+    pub seat: f64,
+    last: Option<std::time::Instant>,
+}
+
+impl Default for DragonCam {
+    fn default() -> Self {
+        let mut view = dfo_fpview::mw_view::MwView::new();
+        view.eotb_enabled = false;
+        DragonCam { view, seat: 0.0, last: None }
+    }
+}
+
+impl std::fmt::Debug for DragonCam {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DragonCam").field("seat", &self.seat).finish()
+    }
+}
+
+impl DragonCam {
+    /// `mwViewWheel(deltaY)` on the dragon: answers whether the wheel was the camera's.
+    pub fn wheel(&mut self, dy: f64) -> bool {
+        self.seat > 0.0 && self.view.wheel(&DragonArm { on: true }, dy)
+    }
+
+    /// Whether the view is out of my head now.
+    pub fn third(&self) -> bool {
+        self.seat > 0.0 && self.view.mw.third_person()
+    }
+
+    /// The frame's eye (`mwViewFrame`): out of my head on the dragon, None in it. `ray` the place's
+    /// (origin, dir, max) distance, None for nothing to stop the camera.
+    pub fn frame(
+        &mut self,
+        fp_eye: [f64; 3],
+        yaw: f64,
+        pitch: f64,
+        ray: Option<dfo_fpview::eotb::camera::Raycast<'_>>,
+    ) -> Option<[f64; 3]> {
+        let now = std::time::Instant::now();
+        let dt = self.last.map_or(0.0, |l| now.duration_since(l).as_secs_f64().min(0.25));
+        self.last = Some(now);
+        let mut arm = DragonArm { on: self.seat > 0.0 };
+        if !arm.on {
+            self.view.first_person(&mut arm);
+            return None;
+        }
+        let feet = [fp_eye[0], fp_eye[1] - dfo_motor::motor::EYE_HEIGHT, fp_eye[2]];
+        let f = dfo_fpview::mw_view::FrameIn {
+            fp_eye,
+            feet,
+            yaw,
+            pitch,
+            dt,
+            height_scale: None,
+            raycast: ray,
+            spherecast: None,
+            eye_override: None,
+            sea_reach: 0.0,
+            pivot_floor: None,
+            dragon: self.seat,
+            seated: false,
+            state: dfo_fpview::eotb::camera::CamState { riding: true, ..Default::default() },
+            shoulder: "off",
+            spire_camera: false,
+            spire_shaft: None,
+        };
+        let out = self.view.frame(&mut arm, &f);
+        out.third_person.then_some(out.eye)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_wheel_takes_the_view_out_only_on_the_dragon() {
+        let mut c = DragonCam::default();
+        assert!(!c.wheel(1.0), "on foot the wheel is not the camera's");
+        assert_eq!(c.frame([0.0, 1.7, 0.0], 0.0, 0.0, None), None);
+        c.seat = 2.0;
+        assert!(c.wheel(1.0), "a notch out");
+        let eye = c.frame([0.0, 1.7, 0.0], 0.0, 0.0, None).expect("out of the head");
+        assert!(c.third() && (eye[0].abs() + eye[2].abs()) > 0.5, "behind the seat: {eye:?}");
+        c.seat = 0.0;
+        assert_eq!(c.frame([0.0, 1.7, 0.0], 0.0, 0.0, None), None);
+        assert!(!c.third(), "off the dragon, back in the head");
+    }
 
     #[test]
     fn the_waiting_dragon_off_the_save_is_pressed_by_the_mode() {

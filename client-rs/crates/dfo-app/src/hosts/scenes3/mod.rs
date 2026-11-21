@@ -82,6 +82,8 @@ pub struct Scenes3Hosts {
     pub caravan: caravan::CaravanHost,
     pub dragon_keep: dragon::DragonKeepHost,
     pub dragon_view: dragon::DragonView,
+    /// The camera out of my head on my dragon.
+    pub dragon_cam: dragon::DragonCam,
     /// The waiting dragon's feet this frame, outdoors (None where it does not stand still).
     pub dragon_feet: Option<[f64; 3]>,
     pub witches: witches::WitchesHost,
@@ -161,6 +163,7 @@ impl Scenes3Hosts {
             caravan: Default::default(),
             dragon_keep: Default::default(),
             dragon_view: Default::default(),
+            dragon_cam: Default::default(),
             dragon_feet: None,
             witches: Default::default(),
             broker: Default::default(), // pkg-panels-trade
@@ -499,10 +502,9 @@ impl Scenes3Hosts {
             .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
             .cloned();
         self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
-        self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
-        // shortcut: the app has no third-person camera (player/mwView.js); out of the head is never true, so my
-        // dragon stands in the world only once that camera lands.
-        self.dragon_view.frame(feet, yaw, false, f.dt);
+        self.dragon_cam.seat = self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
+        // DRAGON-POV: my dragon at my feet while the camera is out of the head
+        self.dragon_view.frame(feet, yaw, self.dragon_cam.third(), f.dt);
         let saddle = read?;
         Some(dfo_ui_enhanced::play::saddle::SaddleData {
             saddle: Some(saddle),

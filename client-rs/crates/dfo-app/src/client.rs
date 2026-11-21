@@ -574,6 +574,15 @@ impl Client {
         if let Some(p) = pitch {
             self.cam.pitch = p as f32;
         }
+        // hosts3-uncalled: on my dragon the wheel's view out of the head (mwView.js mwViewFrame, DRAGON-POV)
+        let fp = self.cam.eye.map(f64::from);
+        let (yaw, pitch) = (f64::from(self.cam.yaw), f64::from(self.cam.pitch));
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let col = online.map(|o| o.collider());
+        let ray = |o, d, m| col.map(|c| c.raycast(o, d, m, false)).filter(|t: &f64| t.is_finite());
+        if let Some(eye) = self.scenes3.dragon_cam.frame(fp, yaw, pitch, Some(&ray)) {
+            self.cam.eye = eye.map(|v| v as f32);
+        }
         // pkg-worldhosts: the shake folded into the view (betterAmbience.js view)
         self.view_shake.apply(&mut self.cam);
         // pkg-screens: seated at a card table, the eye is the seat's
@@ -3760,6 +3769,10 @@ impl Client {
             && !self.panels.is_open()
             && crate::hosts::staff3::input::wheel(&mut self.staff3.poi, dy)
         {
+            return;
+        }
+        // hosts3-uncalled: on my dragon the wheel turns the view out of the head and back (mwView.js mwViewWheel)
+        if !self.screens.is_open() && !self.panels.is_open() && self.scenes3.dragon_cam.wheel(dy) {
             return;
         }
         // pkg-screens: the wheel over the pile under the crosshair moves its lit row (quickLoot.js)
