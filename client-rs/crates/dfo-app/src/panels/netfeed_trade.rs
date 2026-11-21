@@ -58,7 +58,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             world.books.social.region = Some(i64::from(r));
         }
         // bankPurchaseWindow.js _buy -> bankActAsk.js shipBuyAsk(s, port): the bank's town a port (world.js
-        // csaIsPortTown). shortcut: no places bake here, so past the Bay no port; pass the bake when the feed has it.
+        // csaIsPortTown); past the Bay an Arena port of the places bake
         world.trade.port_here = port_town_at(*px, *py);
     }
     // worldModes.js currentHousesForSale: the town's houses on the market, kept while the player is inside its bank
@@ -643,7 +643,8 @@ fn port_town_at(x: i32, y: i32) -> bool {
     use dfo_rulesx::harbour_near::HarbourLookups;
     let reg =
         dfo_assets::arena2_path().and_then(|a| crate::online::town_book::Registry::read(std::path::Path::new(&a)));
-    crate::online::harbour_rows::Harbour { reg, ..Default::default() }.is_port_town(i64::from(x), i64::from(y))
+    crate::online::harbour_rows::Harbour { reg, bake: crate::places::places_bake(), ..Default::default() }
+        .is_port_town(i64::from(x), i64::from(y))
 }
 
 fn region_at(x: i32, y: i32) -> Option<i32> {
@@ -749,7 +750,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn daggerfall_sells_priced_houses_and_is_a_port() {
+    fn daggerfall_sells_priced_houses() {
         if arena2_missing() {
             return eprintln!("skipped: no ARENA2");
         }
@@ -757,8 +758,6 @@ mod tests {
         assert!(!rows.is_empty(), "Daggerfall's market has houses");
         assert!(rows.iter().all(|r| r.model.is_some_and(|m| m > 0) && !r.text.contains(": 0 ")));
         assert_eq!(rows.len(), houses_here("Daggerfall", "Daggerfall", 0.0).len(), "the month's list is kept");
-        // a pixel past the Bay is no Bay town: without the places bake no port is claimed there
-        assert!(!port_town_at(-40, 300));
     }
 
     fn arena2_missing() -> bool {

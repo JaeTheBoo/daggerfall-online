@@ -182,11 +182,13 @@ impl BountyState for LiveBounty {
     }
 }
 
-/// The map files world.js siteOk reads: the game's own location pixels, the climate and the height bytes.
+/// The map files world.js siteOk reads: the game's own location pixels, the climate and the height bytes (the Bay's
+/// WOODS.WLD with the continent round it, groundWoods; the continent's climate past the Bay).
 struct SiteWorld {
     locs: std::collections::HashSet<(i32, i32)>,
     maps: dfo_assets::maps::MapsFile<'static>,
-    woods: dfo_assets::woods::WoodsFile<'static>,
+    ground: Option<dfo_terrain::continent::GroundWoods<'static>>,
+    woods: &'static dfo_assets::woods::WoodsFile<'static>,
 }
 
 fn site_world() -> Option<&'static SiteWorld> {
@@ -196,7 +198,10 @@ fn site_world() -> Option<&'static SiteWorld> {
         let read = |n: &str| super::super::arena2_read(n).map(keep);
         let maps =
             dfo_assets::maps::MapsFile::new(read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?).ok()?;
-        let woods = dfo_assets::woods::WoodsFile::new(read("WOODS.WLD")?).ok()?;
+        let woods: &'static _ = Box::leak(Box::new(dfo_assets::woods::WoodsFile::new(read("WOODS.WLD")?).ok()?));
+        let continent = dfo_terrain::continent::Continent::load_default().ok();
+        let ground =
+            continent.map(|c| dfo_terrain::continent::GroundWoods { bay: woods, continent: Box::leak(Box::new(c)) });
         let locs = dfo_scene::build::all_locations(&maps)
             .iter()
             .map(|l| {
@@ -204,33 +209,48 @@ fn site_world() -> Option<&'static SiteWorld> {
                 dfo_assets::maps::longitude_latitude_to_map_pixel(t.longitude as i32, t.latitude as i32)
             })
             .collect();
-        Some(SiteWorld { locs, maps, woods })
+        Some(SiteWorld { locs, maps, ground, woods })
     })
     .as_ref()
 }
 
+/// tamrielPlacesHost.js placeOnPixel: a capital's slice, an Arena place or the countryside's place on a pixel past the
+/// Bay (the places bake).
+// shortcut: the lairs' roll (lairAt) is not baked, so a lair's own pixel passes; upgrade when the bake holds lairs.
+fn place_on_pixel(x: i32, y: i32) -> bool {
+    crate::places::places_bake()
+        .is_some_and(|b| b.capital_on(x, y).is_some() || b.arena_on(x, y).is_some() || b.country.contains_key(&(x, y)))
+}
+
 /// world.js bountyHost `siteOk`: may a pack stand on map pixel (x, y). In the Bay: inside its edge, on no location of
-/// the game's own, on no spawned dungeon; past it: on no spawned dungeon. Then never sea (gateSeaPixel) nor mountain.
-// shortcut: past the Bay, provinceQuestPlaces.placeOnPixel is not held and the Bay's climate and height stand for the
-// province's (none: the pixel passes); upgrade when the province places and Tamriel heights reach dfo-app.
-// shortcut: without the map files nothing is refused but the bound.
+/// the game's own, on no spawned dungeon; past it: on no place (provinceQuestPlaces.placeOnPixel), on no spawned
+/// dungeon. Then never sea (gateSeaPixel) nor mountain, read off the ground (groundWoods, groundClimateIndex).
+// shortcut: without the map files nothing is refused but the bound; without the continent bake past the Bay only the
+// places and dungeons are refused.
 pub fn site_ok(x: i64, y: i64) -> bool {
     use dfo_worldrules::spawned::{spawns_dungeon, ANY_SPAWN_CHANCE, WORLD_SALT};
+    if !dfo_travel::world::world_pixel_ok(x as f64) || !dfo_travel::world::world_pixel_ok(y as f64) {
+        return false;
+    }
     if spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE) {
         return false;
     }
-    // BAY-OWN: the Bay's own map (onTheBay), its edge and its location pixels
-    let bay = (0..1000).contains(&x) && (0..500).contains(&y);
-    let Some(w) = site_world() else { return !bay || (x > 0 && y > 0 && x < 999 && y < 499) };
-    if !bay {
-        return true;
-    }
     let (xi, yi) = (x as i32, y as i32);
-    if !(x > 0 && y > 0 && x < 999 && y < 499) || w.locs.contains(&(xi, yi)) {
+    let bay = dfo_terrain::in_bay(xi, yi);
+    let Some(w) = site_world() else { return !bay || (x > 0 && y > 0 && x < 999 && y < 499) };
+    if bay {
+        if !(x > 0 && y > 0 && x < 999 && y < 499) || w.locs.contains(&(xi, yi)) {
+            return false;
+        }
+    } else if place_on_pixel(xi, yi) {
         return false;
     }
-    let climate = w.maps.climate_index(xi, yi);
-    !dfo_events::gate::site::gate_sea_pixel(f64::from(climate), f64::from(w.woods.height_map_value(xi, yi)))
+    let (climate, height) = match &w.ground {
+        Some(g) => (g.climate(&w.maps, xi, yi), g.height_map_value(xi, yi)),
+        None if bay => (w.maps.climate_index(xi, yi), w.woods.height_map_value(xi, yi)),
+        None => return true,
+    };
+    !dfo_events::gate::site::gate_sea_pixel(f64::from(climate), f64::from(height))
         && i64::from(climate) != dfo_travel::route::TV_MOUNTAIN_CLIMATE
 }
 
@@ -257,5 +277,51 @@ mod tests {
         assert!(b2.held().iter().any(|h| h.id == id));
         let (save, _) = b2.apply(&[("Drop".into(), id.clone())]);
         assert!(LiveBounty::with(b.at.clone(), Some(&save), None).held().is_empty());
+    }
+
+    #[test]
+    fn past_the_bay_sea_and_mountain_are_refused() {
+        let Some(g) = site_world().and_then(|w| w.ground.as_ref()) else {
+            return eprintln!("skipped: no ARENA2 or no continent bake");
+        };
+        let w = site_world().unwrap();
+        let (mut sea, mut mountain, mut land) = (None, None, None);
+        // world pixels past the Bay's own map, east and west of it
+        'scan: for y in (-600..1500).step_by(11) {
+            for x in (-900..3000).step_by(13) {
+                if dfo_terrain::in_bay(x, y) {
+                    continue;
+                }
+                let (c, h) = (g.climate(&w.maps, x, y), g.height_map_value(x, y));
+                if dfo_events::gate::site::gate_sea_pixel(f64::from(c), f64::from(h)) {
+                    sea.get_or_insert((x, y));
+                } else if i64::from(c) == dfo_travel::route::TV_MOUNTAIN_CLIMATE {
+                    mountain.get_or_insert((x, y));
+                } else if !place_on_pixel(x, y)
+                    && !dfo_worldrules::spawned::spawns_dungeon(
+                        dfo_worldrules::spawned::WORLD_SALT,
+                        f64::from(x),
+                        f64::from(y),
+                        dfo_worldrules::spawned::ANY_SPAWN_CHANCE,
+                    )
+                {
+                    land.get_or_insert((x, y));
+                }
+                if sea.is_some() && mountain.is_some() && land.is_some() {
+                    break 'scan;
+                }
+            }
+        }
+        let (sea, land) = (sea.expect("a sea pixel past the Bay"), land.expect("a land pixel past the Bay"));
+        assert!(!site_ok(i64::from(sea.0), i64::from(sea.1)), "sea past the Bay: {sea:?}");
+        assert!(site_ok(i64::from(land.0), i64::from(land.1)), "open land past the Bay: {land:?}");
+        if let Some(m) = mountain {
+            assert!(!site_ok(i64::from(m.0), i64::from(m.1)), "a mountain past the Bay: {m:?}");
+        }
+        // a place past the Bay (an Arena town from the bake) is never a hunt's ground
+        if let Some(p) = crate::places::places_bake().and_then(|b| b.arena.first()) {
+            assert!(!site_ok(i64::from(p.bx), i64::from(p.by)), "a place past the Bay");
+        }
+        assert!(!site_ok(i64::from(i32::MAX), 0), "off the world");
     }
 }
