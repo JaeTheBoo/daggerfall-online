@@ -27,6 +27,91 @@ pub struct MerchantButton {
     pub icon: Option<TexId>,
 }
 
+/// menuGlyphs.js `DFICON_ROWS` for the panel's presses: 12 rows of 12, `#` lit.
+const GLYPHS: [(&str, [&str; 12]); 4] = [
+    (
+        "talk",
+        [
+            "............",
+            ".##########.",
+            "############",
+            "##........##",
+            "##.######.##",
+            "##........##",
+            "##.####...##",
+            "############",
+            ".##########.",
+            "..###.......",
+            ".##.........",
+            "............",
+        ],
+    ),
+    (
+        "treasure",
+        [
+            "............",
+            "...######...",
+            "..########..",
+            "...######...",
+            "..########..",
+            "...######...",
+            "..########..",
+            "...######...",
+            "..########..",
+            "...######...",
+            "............",
+            "............",
+        ],
+    ),
+    (
+        "anvil",
+        [
+            "............",
+            "............",
+            "############",
+            ".##########.",
+            "..########..",
+            "....####....",
+            "....####....",
+            "....####....",
+            "...######...",
+            "..########..",
+            ".##########.",
+            "............",
+        ],
+    ),
+    (
+        "back",
+        [
+            "............",
+            "....#.......",
+            "...##.......",
+            "..##########",
+            ".###########",
+            "..##########",
+            "...##.......",
+            "....#.......",
+            "............",
+            "............",
+            "............",
+            "............",
+        ],
+    ),
+];
+
+/// A glyph's picture, its lit pixels in `ink` (the JS masks the text's colour), the rest clear; None for no glyph.
+pub fn glyph_image(name: &str, ink: [u8; 3]) -> Option<dfo_ui::image::UiImage> {
+    let rows = GLYPHS.iter().find(|g| g.0 == name)?.1;
+    let mut rgba = Vec::with_capacity(12 * 12 * 4);
+    for row in rows {
+        for b in row.bytes() {
+            let a = if b == b'#' { 255 } else { 0 };
+            rgba.extend_from_slice(&[ink[0], ink[1], ink[2], a]);
+        }
+    }
+    Some(dfo_ui::image::UiImage { width: 12, height: 12, rgba })
+}
+
 /// The panel, one frame.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MerchantData {
@@ -110,5 +195,8 @@ mod tests {
         assert_eq!(icon_of("Repair item", None), Some("anvil"));
         assert_eq!(icon_of("Wardrobe", Some("mirror")), Some("mirror"));
         assert_eq!(icon_of("Wardrobe", None), None);
+        let img = glyph_image("anvil", [1, 2, 3]).unwrap();
+        assert_eq!((img.width, img.rgba[2 * 48 + 3]), (12, 255), "the anvil's face is lit");
+        assert!(glyph_image("misc", [0; 3]).is_none());
     }
 }
