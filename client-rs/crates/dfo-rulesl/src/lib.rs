@@ -2,6 +2,7 @@
 //! ported elsewhere, what stays the host's or the drawing thread's, and CLIENT-DECIDES.
 
 pub mod caravan;
+pub mod ground_place;
 pub mod landform_beyond;
 pub mod lefay;
 pub mod raid_sites;

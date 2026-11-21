@@ -16,6 +16,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `raid_sites` | src/scenes/raidSitesHost.js gridStreets, streetCellAt, streetEdgeCell, createRaidSites `reachable` | `f_raid` (`reachable` on the real host) |
 | `route_ahead` | src/scenes/overworldForecastHost.js wayAhead, `begin`'s stretch minutes, `changeAt`, the route pass of `line` | `g_forecast` (wayAhead); unit tests for the pass, `changeAt` and the stretch minutes (closures of the host) |
 | `landform_beyond` | src/world/landforms.js landformSitesBeyond (with terrainTiles.js locationFootprintRect's rect) | `h_landform` |
+| `ground_place` | src/world/spawnGroundPlace.js spawnAt, groundLocationAt: the place town meets read (src/scenes/townMeetsHost.js `groundLocationAt`, via src/scenes/spawnGroundHost.js `_liftLocationAt`, whose Bay-or-build choice is `lift_location_at`) | `i_ground` (the real createSpawnGroundPlace; the open zone's mask the host's read) |
 
 ## PORTED ELSEWHERE
 
@@ -49,6 +50,10 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 - src/scenes/capitalPrebuild.js prebuildWanted, the pieces' keys and the first ready build: `dfo_hosts::land::town`
   (`prebuild_wanted`, `piece_key`, `first_ready`; fixture conformance/assets/scb_land.mjs). Its worker client
   (`createImperialPrebuild`, the `want` posts) is WIRING.
+
+- src/scenes/townMeetsHost.js createTownMeets (meetsTown, the outlines kept, the towns about a pixel) and
+  src/scenes/blockAhead.js's picks (owedOf, townsAbout): `dfo_hosts::land::town` (`meets_town`, `TownMeets`,
+  `towns_about`, `owed_of`, `neighbour_towns`). blockAhead's worker asks and waits are WIRING.
 
 ## DRAWING
 
