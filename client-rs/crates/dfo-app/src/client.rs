@@ -366,6 +366,8 @@ impl Client {
             o.world.prof.stand_pixels(self.stream.gather.stood());
         }
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
+        // outhosts: the land hosts' frame; what they ask built again is owed before this step builds
+        self.scenes3.land(g, &mut self.stream.land, eye);
         match self.stream.step(g, eye, settle) {
             Ok(Some((scene, textures))) => {
                 let water = g.water();

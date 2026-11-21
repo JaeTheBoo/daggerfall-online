@@ -15,6 +15,7 @@ pub mod caravan;
 pub mod dragon;
 pub mod draw;
 pub mod forecast;
+pub mod land;
 pub mod landform_sites;
 pub mod monument;
 pub mod online_feed;
@@ -72,6 +73,12 @@ pub struct Scenes3Hosts {
     pub town_meets: town_meets::TownMeetsHost,
     /// The Starfall's nights over the gate's scan (the online rows' stars).
     pub stars: online_feed::StarNights,
+    arena2: Option<std::path::PathBuf>,
+    /// The Bay's places by pixel, for the town meets.
+    bay_places: land::BayPlaces,
+    /// The towns the eye's pixel meets, read at `meets_at`.
+    pub meets: Option<Vec<(i32, i32, town_meets::Outline)>>,
+    meets_at: Option<(i32, i32)>,
 }
 
 impl Scenes3Hosts {
@@ -104,7 +111,11 @@ impl Scenes3Hosts {
             sweeps: Default::default(),
             saddle: Default::default(),
             town_meets: Default::default(),
-            stars: online_feed::StarNights::new(arena2),
+            stars: online_feed::StarNights::new(arena2.clone()),
+            arena2,
+            bay_places: Default::default(),
+            meets: None,
+            meets_at: None,
         }
     }
 
