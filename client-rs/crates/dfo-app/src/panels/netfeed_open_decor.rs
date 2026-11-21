@@ -227,7 +227,7 @@ impl DecorState for Views {
     fn empty_line(&self, mode: DecorMode) -> String {
         match mode {
             DecorMode::Catalogue if !self.ready => "Reading the catalogue...".into(),
-            m => self.inner.as_ref().map_or_else(|| String::new(), |s| s.empty_line(m)),
+            m => self.inner.as_ref().map_or_else(String::new, |s| s.empty_line(m)),
         }
     }
 }

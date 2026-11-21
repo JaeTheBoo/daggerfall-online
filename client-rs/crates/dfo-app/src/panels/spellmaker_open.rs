@@ -130,8 +130,7 @@ impl SpellMaker {
                 c.as_ref().map(|c| SheetSlot { kind: c.effect.kind, sub_type: c.effect.sub_type, key: String::new() });
         }
         s.update_allowed();
-        (s.range_type, s.element, s.icon, s.name) =
-            (self.range as u8, self.element as u8, f64::from(self.icon), self.name.clone());
+        (s.range_type, s.element, s.icon, s.name) = (self.range, self.element, f64::from(self.icon), self.name.clone());
         s
     }
 
