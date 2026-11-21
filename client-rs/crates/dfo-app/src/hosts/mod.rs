@@ -7,6 +7,10 @@
 pub mod combat;
 pub mod dungeon;
 pub mod exterior;
+// shortcut: the gathering hosts' rows (feed::GatherRows) wait for the professions' book on the online driver, and the
+// stations' words for the professions pages' answers; drop this allow when a source fills the rows.
+#[allow(dead_code)]
+pub mod gather;
 pub mod gs;
 pub mod living;
 pub mod quest;

@@ -123,6 +123,9 @@ pub struct Client {
     /// The window and town hosts (hosts/windows), stepped after the living world, fed what [`hosts::windows::feed`]
     /// reads (nothing yet: the online driver's seam).
     pub windows: crate::hosts::windows::WindowHosts,
+    /// The gathering and professions hosts (hosts/gather), stepped after the window hosts, fed what
+    /// [`hosts::gather::feed`] reads (nothing yet: the professions stay shut).
+    pub gather: crate::hosts::gather::GatherHosts,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
     /// The online build's sign-in form and character pick (src/online), over everything while it is up.
@@ -198,6 +201,7 @@ impl Client {
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
             windows: crate::hosts::windows::WindowHosts::new(),
+            gather: crate::hosts::gather::GatherHosts::new(),
             stream: world::stream::Hosts::new(arena2),
         }
     }
@@ -526,6 +530,7 @@ impl Client {
         }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
+        self.gather_step(dt, wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -798,6 +803,22 @@ impl Client {
                 self.panels.open(id, skin, Ctx::of(&*self.source).player);
             }
         }
+    }
+
+    /// The gathering hosts' frame: their toasts, banner, prompt and cards to the HUD, their harvests to the world.
+    fn gather_step(&mut self, dt: f64, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
+        use crate::hosts::gather::{feed::NoRows, professions};
+        let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+        let f = professions::frame_of(dt, (self.clock_ms, wall_ms), eye, fwd, eye, !covered);
+        let out = self.gather.step(&f, &NoRows, &professions::input_of(intents));
+        self.panels.feed.prof_toasts.extend(out.toasts);
+        self.panels.feed.prof_banner = out.banner.or(self.panels.feed.prof_banner.take());
+        self.panels.layers.prof.prompt = out.prompt;
+        self.panels.layers.prof.chip = out.chip.unwrap_or_default();
+        if !out.cards.is_empty() {
+            self.panels.layers.pickups.push(out.cards.into_iter().map(|c| c.entry).collect(), self.clock_ms);
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
     }
 
     fn panel_size(&self) -> (u32, u32) {
