@@ -23,6 +23,12 @@ pub fn bay_ground(scan: &GateScan) -> Vec<(f64, String)> {
     scan.by_region.values().flatten().map(|&id| (id, name(id))).collect()
 }
 
+/// dragonHost.js toScene: the site's frame (metres about its native point) in the scene laid about pixel `origin`.
+pub fn to_scene(s: &MySite, origin: (i32, i32), x: f64, z: f64) -> [f64; 2] {
+    let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
+    [(s.sx + x * DRAGON_NATIVE_PER_M - cx) / SCENE_MAP_RATIO, (s.sz + z * DRAGON_NATIVE_PER_M - cz) / SCENE_MAP_RATIO]
+}
+
 /// The sites found, by watch (`createDragonSites`' cache).
 #[derive(Default)]
 pub struct DragonSky {
@@ -102,5 +108,25 @@ mod tests {
         let (cx, cz) = map_pixel_to_world_coords(207, 213);
         sky.site = Some(MySite { w: 1.0, sx: cx, sz: cz });
         assert_eq!(sky.site_of(Omen { w: 1.0, s: 0.0 }, None), sky.site);
+    }
+
+    #[test]
+    fn a_site_past_the_bay_is_keyed_and_laid_in_its_own_pixel() {
+        use dfo_events::dragon::law::pixel_centre_native;
+        use dfo_events::dragon::site::{in_bay, world_pixel_key, world_pixel_of_key};
+        // a pixel east and north of the Bay (the TAMRIEL-WIDE grid): its key round-trips and no Bay pixel shares it
+        let (px, py) = (1210.0, -40.0);
+        assert!(!in_bay(px, py));
+        let k = world_pixel_key(px, py);
+        assert_eq!(world_pixel_of_key(k), (px, py));
+        assert_ne!(k, world_pixel_key(210.0, 460.0));
+        let (sx, sz) = pixel_centre_native(px, py);
+        let site = MySite { w: 1.0, sx, sz };
+        let half = 32768.0 / 2.0 / SCENE_MAP_RATIO;
+        let at = to_scene(&site, (1210, -40), 0.0, 0.0);
+        assert!((at[0] - half).abs() < 1e-6 && (at[1] - half).abs() < 1e-6, "{at:?}");
+        // ten metres east of the site is ten scene metres east
+        let east = to_scene(&site, (1210, -40), 10.0, 0.0);
+        assert!((east[0] - at[0] - 10.0 * DRAGON_NATIVE_PER_M / SCENE_MAP_RATIO).abs() < 1e-9);
     }
 }
