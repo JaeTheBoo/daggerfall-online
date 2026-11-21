@@ -12,7 +12,7 @@ use super::WinOut;
 pub const BAY_DEFAULT_START: (&str, &str) = ("Daggerfall", "Daggerfall");
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("bootStart", "src/scenes/bootStartHost.js:farPixelOf, bayGuardOf (the place's pixel: the world's places)"),
+    ("bootStart", "src/scenes/bootStartHost.js:bayGuardOf (the Bay's nearest city: world/safePlace.js nearestSafePlace, the world's places)"),
     ("bootStart", "src/scenes/bootStartHost.js:createBootStart (the classic cell, the random spawn: the world's)"),
 ];
 
@@ -49,6 +49,16 @@ impl BootStart {
     }
 }
 
+/// bootStartHost.js:farPixelOf (dfo-rulesj's): where a start past the Bay stands now, by its id, else by name.
+pub fn far_pixel(
+    far: &FarStart,
+    places: Option<&[dfo_rulesj::boot_start::FarPlace]>,
+    country: impl Fn(i64) -> Option<(i64, i64)>,
+    isle: impl Fn(i64) -> Option<(i64, i64)>,
+) -> Option<(i64, i64)> {
+    dfo_rulesj::boot_start::far_pixel_of(far.id.map(i64::from), &far.region, &far.loc, places, country, isle)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -57,6 +67,8 @@ mod tests {
     fn a_far_start_is_a_province_or_a_seat() {
         assert_eq!(far_start_of(None, "Daggerfall", "Daggerfall"), None);
         assert_eq!(far_start_of(Some("12"), "Daggerfall", "X").and_then(|f| f.id), Some(12));
+        let far = FarStart { id: Some(12), region: "X".into(), loc: "Y".into() };
+        assert_eq!(far_pixel(&far, None, |_| None, |i| Some((i, 1))), Some((12, 1)));
         let past = REGION_NAMES.iter().enumerate().find(|(i, _)| is_province_region(*i as i32)).map(|(_, n)| *n);
         if let Some(r) = past {
             assert_eq!(far_start_of(Some("x"), r, "Somewhere").map(|f| f.id), Some(None));

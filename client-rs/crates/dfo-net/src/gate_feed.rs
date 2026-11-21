@@ -1001,6 +1001,76 @@ impl GateBook {
     }
 }
 
+/// The dungeon hosts' relay words, parsed and held for them to read: an Elite Breach's stage (src/net/eliteGates/egLink.js
+/// foldEg, as far as src/scenes/eliteGates/egClient.js `gateOpen` reads it), the Abyss hub's record of the Super
+/// dungeon (`onSd`'s `ev`/`ln`, src/net/wire.js validSdOut) and the delve room's words (`onDelve`, validDelveOut) queued
+/// for the encounter host (src/net/delve/delveLink.js `attachDelveHearer`). The hosts are wired elsewhere; this only
+/// reads the relay.
+#[derive(Clone, Debug, Default)]
+pub struct DungeonFeed {
+    /// The breach's call (`b`) the stage belongs to.
+    eg_b: Value,
+    /// The company's hall and its stage (egLink.js stageOf `h`, `sg`).
+    eg_h: f64,
+    eg_sg: String,
+    /// The hub's last record of the Abyss (the word as the wire passed it).
+    pub abyss: Option<Value>,
+    /// The delve room's words, oldest first, with their room; drained by the encounter host.
+    pub delve: Vec<(Value, String)>,
+}
+
+impl DungeonFeed {
+    /// A relay event: answers whether it was this feed's.
+    pub fn heard(&mut self, on: &str, args: &[Value]) -> bool {
+        let w = args.first().unwrap_or(&Value::Null);
+        let room = args.get(1).and_then(Value::as_str).unwrap_or("").to_owned();
+        match on {
+            "onEg" => self.fold_eg(w),
+            "onSd" => {
+                if matches!(w.get("k").and_then(Value::as_str), Some("ev" | "ln")) {
+                    self.abyss = Some(w.clone());
+                }
+            }
+            "onDelve" if truthy(w) => self.delve.push((w.clone(), room)),
+            "onDelve" => {}
+            _ => return false,
+        }
+        true
+    }
+
+    // shortcut: only the stage foldEg keeps is read (`call`, `st`, `sg`, `end`); a call kept while a run is live
+    // (egLiveHeld) resets it here; read the whole state once a host draws the breach from this feed.
+    fn fold_eg(&mut self, w: &Value) {
+        let stage = |f: &mut Self| {
+            f.eg_h = crate::js::number(w.get("h"));
+            f.eg_sg = w.get("sg").and_then(Value::as_str).unwrap_or("").to_owned();
+        };
+        match w.get("k").and_then(Value::as_str).unwrap_or("") {
+            "call" if *w.get("b").unwrap_or(&Value::Null) != self.eg_b => {
+                self.eg_b = w.get("b").cloned().unwrap_or(Value::Null);
+                (self.eg_h, self.eg_sg) = (0.0, "wait".into());
+            }
+            "st" => {
+                self.eg_b = w.get("b").cloned().unwrap_or(Value::Null);
+                stage(self);
+            }
+            "sg" => stage(self),
+            "end" => self.eg_sg = "end".into(),
+            _ => {}
+        }
+    }
+
+    /// egClient.js `gateOpen` (the host's `egGateOpen`): whether a Rampart's portcullis in hall `h` stands open.
+    pub fn eg_gate_open(&self, h: f64) -> bool {
+        self.eg_h > h || (self.eg_h == h && matches!(self.eg_sg.as_str(), "closing" | "rest" | "end"))
+    }
+
+    /// Out of the dungeon: the words forgotten.
+    pub fn leave(&mut self) {
+        *self = DungeonFeed::default();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1043,5 +1113,23 @@ mod tests {
         b.heard("onGate", &[json!({"k": "fell", "at": 3000, "top": [], "n": 1})], 3000.0);
         assert_eq!((b.state()["x"].as_f64(), b.state()["move"].is_null()), (Some(4.0), true));
         assert!(b.floor(3000.0, &|_| None).expect("a fight").shapes.is_empty());
+    }
+
+    #[test]
+    fn the_dungeon_feed_reads_the_breach_the_abyss_and_the_delve() {
+        let mut f = DungeonFeed::default();
+        assert!(f.heard("onEg", &[json!({"k": "st", "b": 1, "h": 2, "sg": "fight"})]));
+        assert!(f.eg_gate_open(1.0) && !f.eg_gate_open(2.0));
+        f.heard("onEg", &[json!({"k": "sg", "h": 2, "sg": "rest"})]);
+        assert!(f.eg_gate_open(2.0));
+        f.heard("onEg", &[json!({"k": "call", "b": 3})]);
+        assert!(!f.eg_gate_open(1.0), "a new breach starts at its first hall");
+        f.heard("onSd", &[json!({"k": "pz"})]);
+        assert!(f.abyss.is_none());
+        f.heard("onSd", &[json!({"k": "ev", "s": 5})]);
+        assert_eq!(f.abyss, Some(json!({"k": "ev", "s": 5})));
+        f.heard("onDelve", &[json!({"k": "pl?"}), json!("r")]);
+        assert_eq!(f.delve, vec![(json!({"k": "pl?"}), "r".to_string())]);
+        assert!(!f.heard("onGate", &[]));
     }
 }

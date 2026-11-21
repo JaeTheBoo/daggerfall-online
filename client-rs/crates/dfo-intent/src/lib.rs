@@ -141,6 +141,9 @@ pub struct WorldView {
     /// The travel view (the overworld map): no snow lies and no creatures stand.
     #[serde(default)]
     pub overworld: bool,
+    /// How the player travels (TransportManager's mode: `Foot`, `Horse`, `Cart`, `Ship`, `Dragon`); empty is on foot.
+    #[serde(default)]
+    pub transport: String,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -810,6 +813,7 @@ mod tests {
             climate: Some(231),
             weather_style: Some(5),
             overworld: false,
+            transport: "Horse".into(),
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);

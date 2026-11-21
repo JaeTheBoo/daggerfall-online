@@ -3,6 +3,7 @@
 # (servers.mjs), then the whole Rust client, headless, signing in and playing against them
 # (crates/dfo-app/src/online/local_play.rs). Needs ARENA2_PATH, the repo's node_modules (npm ci) and a GPU
 # adapter wgpu can open (a software one does). Writes everything to $OUT (default: a fresh temp folder):
+# LOCAL_PLAY_START=dungeon with LOCAL_PLAY_TEST=online::local_play::local_play_dungeon runs the dungeon loot claim.
 # run.json (the servers), local-play.json (each step and both sockets' traffic), shots/v*_<step>.png, gs.log.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -22,7 +23,7 @@ done
 [ -s "$OUT/run.json" ] || { echo "the servers never came up"; cat "$OUT/servers.log"; exit 1; }
 cd "$crate_root"
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
-  online::local_play::local_play
+  "${LOCAL_PLAY_TEST:-online::local_play::local_play}"
 # the level-up through the character's home (headless): Ascend's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_level_up

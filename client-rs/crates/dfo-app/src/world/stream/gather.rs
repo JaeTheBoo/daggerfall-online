@@ -3,7 +3,8 @@
 //! offered to the profession book's ground as a [`StoodPixel`]; when the book's word moves (dfo-net `prof_ground`'s
 //! `GatherGround`, through `WorldSource::gather_ground`), each pixel's node table is stood by dfo-rulesg
 //! `gather_stand::pixel_nodes` on the pixel's ground, the nodes taken today left out; the nodes nearest the eye are
-//! marked (dfo-hosts `land::gather_host::node_marks`) as glow quads.
+//! marked (dfo-hosts `land::gather_host::node_marks`) as glow quads. A felled tree's own flat sinks from the ground and
+//! its stump stands where it grew (treeHost.js `stood`, `goneFlatsOf`).
 //!
 //! Nothing here decides a yield or a take: the service rolls and counts every harvest. Offline the book never opens
 //! and nothing stands, as in the JS.
@@ -13,17 +14,21 @@
 //!
 //! Departures, named: no rocks (the pixel's rock pieces are not kept), so a node is never kept out of one; the
 //! forests' and the jungle's own trees are not laid, so only DFU's scatter's trees stand nodes; no verge (roads); the town's rect is the scene's own town's only; the jungle word is the Bay's Bantha field
-//! (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt is not ported). The node's own look (a herb's flat, a vein's
-//! rock) is not drawn: only its mark.
+//! (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt is not ported). A patch's plant and a vein's or boulder's ore
+//! stand as item flats (`node_flats`), unwashed.
 
 use std::collections::HashMap;
 
+use dfo_hosts::land::gather::stump_record;
 use dfo_hosts::land::gather_host::{node_marks, MarkCandidate, NODE_MARK_MAX, NODE_MARK_SIZE};
 use dfo_net::prof_ground::{GatherGround, StoodPixel};
 use dfo_render::{BillboardBatch, TexKey};
 use dfo_rulesg::gather_stand::{pixel_nodes, ForestFlat, GatherNode, LocationRect, PixelEntry, Terrain};
 use dfo_rulesg::node_law::Ground;
 use dfo_terrain::floracover::is_tree_record;
+use dfo_trades::professions::materials::mined_material;
+
+use crate::hosts::gather::haul::rules;
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -31,6 +36,23 @@ use crate::world::TextureData;
 /// The marks' glow (gatherHost.js NODE_MARK's warm gold).
 const MARK_KEY: TexKey = TexKey::new(9105, 0, 0);
 const MARK_RGBA: [u8; 4] = [255, 214, 110, 200];
+
+/// The item flats' archive the herb patches, veins and boulders draw from (herbHost.js HERB_FLAT_ARCHIVE, mineHost.js
+/// ORE_FLAT_ARCHIVE).
+pub const NODE_FLAT_ARCHIVE: u16 = dfo_hosts::land::gather::ORE_FLAT_ARCHIVE;
+
+/// The kinds' `gone` (herbHost.js, mineHost.js, treeHost.js, fishHost.js): the book's `taken` names a node by the
+/// harvest it gave (`"<node>|<harvest>"`), so a patch is gone once both its herbs and its food are.
+fn gone(n: &GatherNode, taken: &[String]) -> bool {
+    let t = |h: &str| taken.iter().any(|x| x.strip_prefix(n.key.as_str()).and_then(|r| r.strip_prefix('|')) == Some(h));
+    match (n.kind, n.what) {
+        ("herb", _) => t("herbs") && t("food"),
+        ("mine", Some("boulder")) => t("stone"),
+        ("mine", _) => t("ore"),
+        ("tree", _) => t("logs"),
+        _ => t("fish"),
+    }
+}
 
 /// What the host reads of a built pixel through the ground: its samples and tile bytes, and the town rect standing on
 /// it (tiles, inclusive).
@@ -59,13 +81,18 @@ pub struct GatherStand {
     /// The book's ground this frame (the source's `gather_ground`), None offline.
     pub ground: Option<GatherGround>,
     pixels: HashMap<u32, Stood>,
-    /// The ground's generation and day the nodes were stood at, and whether the pixels moved since.
-    stood_at: Option<(u64, f64)>,
+    /// The ground's generation, day and taken count the nodes were stood at, and whether the pixels moved since (a
+    /// harvest's answer grows the book's taken without a new generation).
+    stood_at: Option<(u64, f64, usize)>,
     moved: bool,
     /// The marks drawn, by node key.
     marked: Vec<String>,
     marks: Option<BillboardBatch>,
     sent: bool,
+    /// The felled trees' nature flats (archive, record, scene base), and whether they or the nodes standing moved since
+    /// the last frame.
+    felled: Vec<(u16, u32, [f32; 3])>,
+    felled_moved: bool,
 }
 
 impl PixelHost for GatherStand {
@@ -147,8 +174,23 @@ impl GatherStand {
             .collect()
     }
 
+    /// The day's fish schools standing now, in the scene (fishHost.js `schoolPlaces`).
+    pub fn schools(&self) -> Vec<dfo_seats::fish::SchoolPlace> {
+        let c = |s: &Stood| (f64::from(s.corner[0]), f64::from(s.corner[1]));
+        self.pixels
+            .values()
+            .flat_map(|s| s.nodes.iter().map(move |n| (c(s), n)))
+            .filter(|(_, n)| n.school == Some(true))
+            .map(|((cx, cz), n)| dfo_seats::fish::SchoolPlace {
+                k: n.k.unwrap_or(0.0) as u8,
+                x: n.local[0] + cx,
+                z: n.local[2] + cz,
+            })
+            .collect()
+    }
+
     /// The frame: each new pixel's climate read through `climate`, the node tables stood again on `land` when the
-    /// book's word or the pixels moved, and the marks about `eye` laid. Whether the marks drawn changed.
+    /// book's word or the pixels moved, and the marks about `eye` laid. Whether the marks drawn or the felled trees changed.
     pub fn frame<'a>(
         &mut self,
         climate: Climate,
@@ -163,21 +205,24 @@ impl GatherStand {
                 self.moved = true;
             }
         }
-        let at = self.ground.as_ref().map(|g| (g.gen, g.day));
+        let at = self.ground.as_ref().map(|g| (g.gen, g.day, g.taken.len()));
         if self.moved || at != self.stood_at {
             self.moved = false;
             self.stood_at = at;
             self.stand(land);
         }
-        self.mark(eye)
+        self.mark(eye) | std::mem::take(&mut self.felled_moved)
     }
 
     /// gatherHost.js stand over every pixel: its node table, the nodes taken today left out.
     fn stand<'a>(&mut self, land: &dyn Fn((i32, i32)) -> Option<PixelLand<'a>>) {
         let Some(g) = self.ground.as_ref() else {
             self.pixels.values_mut().for_each(|s| s.nodes.clear());
+            self.felled_moved |= !self.felled.is_empty();
+            self.felled.clear();
             return;
         };
+        let mut felled = Vec::new();
         for s in self.pixels.values_mut() {
             s.nodes.clear();
             let (Some((climate, region, jungle)), Some(l)) = (s.land, land(s.pixel)) else { continue };
@@ -221,8 +266,100 @@ impl GatherStand {
                 verge: None,
                 forest: &forest,
             };
-            let taken = |n: &GatherNode| g.taken.iter().any(|t| *t == format!("{}|{}", n.key, n.kind));
-            s.nodes = pixel_nodes(&entry, &g.word, row.fact.as_ref()).into_iter().filter(|n| !taken(n)).collect();
+            let (gone, stand): (Vec<GatherNode>, Vec<GatherNode>) =
+                pixel_nodes(&entry, &g.word, row.fact.as_ref()).into_iter().partition(|n| gone(n, &g.taken));
+            s.nodes = stand;
+            let trees: Vec<&(u16, u32, [f32; 3])> =
+                l.flats.iter().filter(|(a, r, _)| is_tree_record(u32::from(*a), *r)).collect();
+            felled.extend(gone.iter().filter_map(|n| trees.get(n.flat.as_ref()?.id as usize).map(|f| **f)));
+        }
+        self.felled = felled;
+        self.felled_moved = true;
+    }
+
+    /// The kinds' `flatsOf` (herbHost.js, mineHost.js): each standing patch's plant and each vein's and boulder's ore
+    /// or stone as item flats of NODE_FLAT_ARCHIVE about its foot, batched by picture and scale. A tree is its
+    /// forest's own flat and a school is never drawn. `size` is a flat's billboard size in the archive.
+    // shortcut: an ore's wash (ORE_WASH, the batch tint) is not worn - the renderer's billboards take no tint yet;
+    // the ores still differ by their own item pictures.
+    pub fn node_flats(&self, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>) -> Vec<BillboardBatch> {
+        use dfo_hosts::land::gather::{mine_flats, mine_record, mine_scale, patch_flats, MineWhat, PATCH_SCALE};
+        let mut groups: HashMap<(u16, u32), Vec<[f32; 3]>> = HashMap::new();
+        for s in self.pixels.values() {
+            for n in &s.nodes {
+                let slot = n.slot.unwrap_or(0.0) as u32;
+                let (record, scale, centers) = match (n.kind, n.what) {
+                    ("herb", _) => {
+                        let Some(r) = n.herb.and_then(|t| rules().book.by_index(t as f64)?.world_texture_record) else {
+                            continue;
+                        };
+                        (r as u16, PATCH_SCALE, patch_flats(slot, n.local))
+                    }
+                    ("mine", what) => {
+                        let what = match what {
+                            Some("boulder") => MineWhat::Boulder,
+                            Some("dvein") => MineWhat::DVein,
+                            Some("motherlode") => MineWhat::Motherlode,
+                            _ => MineWhat::Vein,
+                        };
+                        let own = n
+                            .material
+                            .and_then(mined_material)
+                            .filter(|m| m.group.is_some())
+                            .and_then(|m| rules().book.by_index(m.template_index as f64)?.world_texture_record)
+                            .map(|r| r as u16);
+                        (mine_record(what, own), mine_scale(what), mine_flats(what, slot, n.local))
+                    }
+                    _ => continue,
+                };
+                let c = s.corner;
+                let bases = centers
+                    .iter()
+                    .map(|p| [(p[0] + f64::from(c[0])) as f32, p[1] as f32, (p[2] + f64::from(c[1])) as f32]);
+                let key = (record, (scale * 100.0) as u32);
+                groups.entry(key).or_default().extend(bases);
+            }
+        }
+        groups
+            .into_iter()
+            .filter_map(|((record, scale), bases)| {
+                let [w, h] = size(NODE_FLAT_ARCHIVE, u32::from(record))?;
+                let k = scale as f32 / 100.0;
+                Some(BillboardBatch { texture: TexKey::new(NODE_FLAT_ARCHIVE, record, 0), size: [w * k, h * k], bases })
+            })
+            .collect()
+    }
+
+    /// How many felled trees are sunk now.
+    #[cfg(test)]
+    pub fn felled_count(&self) -> usize {
+        self.felled.len()
+    }
+
+    /// treeHost.js `stood` + `goneFlatsOf`: the felled trees' own flats taken out of the ground's batches (`base`, the
+    /// scene before the hosts' meshes) and their stumps (the archive's Tree Trunk) stood where they grew, where the
+    /// archive has one. `size` is a nature flat's billboard size.
+    // shortcut: the fall (the flat tipping away over FALL_S) and the logs at the foot are not drawn - the renderer's
+    // billboards stand upright only, and the felling's direction is not kept; add them once a tipped batch exists.
+    pub fn sink(&self, scene: &mut dfo_render::SceneData, size: &dyn Fn(u16, u32) -> Option<[f32; 2]>) {
+        if self.felled.is_empty() {
+            return;
+        }
+        for b in &mut scene.billboards {
+            b.bases.retain(|at| {
+                !self.felled.iter().any(|(a, r, f)| TexKey::new(*a, *r as u16, 0) == b.texture && f == at)
+            });
+        }
+        // a set's winter archive (odd) wears its base's stump record
+        let mut stumps: HashMap<(u16, u16), Vec<[f32; 3]>> = HashMap::new();
+        for (a, _, at) in &self.felled {
+            if let Some(r) = stump_record(a & !1) {
+                stumps.entry((*a, r)).or_default().push(*at);
+            }
+        }
+        for ((a, r), bases) in stumps {
+            let Some(size) = size(a, u32::from(r)) else { continue };
+            scene.billboards.push(BillboardBatch { texture: TexKey::new(a, r, 0), size, bases });
         }
     }
 
@@ -271,6 +408,7 @@ mod tests {
     use super::*;
     use dfo_intent::world_pixel_key;
     use dfo_net::prof_ground::PixelGround;
+    use dfo_render::SceneData;
     use dfo_rulesg::gather_stand::BookWord;
 
     /// A gentle grass pixel: every tile grass, the ground 60 % of the way to the top.
@@ -330,9 +468,10 @@ mod tests {
         assert!(!h.frame(&climate, &land, at), "the same marks, nothing to dress");
         // the node taken today goes
         let first = h.marked[0].clone();
-        let kind = h.pixels.values().flat_map(|s| &s.nodes).find(|n| n.key == first).unwrap().kind;
+        let n = h.pixels.values().flat_map(|s| &s.nodes).find(|n| n.key == first).unwrap();
         let mut g = ground(px, true, 2);
-        g.taken = vec![format!("{first}|{kind}")];
+        // the book names a node by the harvest it gave
+        g.taken = ["herbs", "food", "ore", "stone", "logs", "fish"].map(|h| format!("{}|{h}", n.key)).to_vec();
         h.ground = Some(g);
         h.frame(&climate, &land, at);
         assert!(h.pixels.values().flat_map(|s| &s.nodes).all(|n| n.key != first));
@@ -340,5 +479,115 @@ mod tests {
         h.ground = Some(ground(px, false, 3));
         h.frame(&climate, &land, at);
         assert!(h.billboards().next().is_none());
+    }
+
+    #[test]
+    fn the_patches_veins_and_boulders_stand_as_item_flats_about_their_feet() {
+        // TAMRIEL-WIDE: past the Bay
+        let px = (1100, 260);
+        let (samples, tiles) = flat();
+        let land =
+            |p: (i32, i32)| (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None, flats: &[] });
+        let climate = |p: (i32, i32)| (p == px).then_some((231, None));
+        let mut h = GatherStand::default();
+        h.built(&BuiltPixel { key: world_pixel_key(px.0, px.1), corner: [0.0, 0.0], pit: None });
+        h.ground = Some(ground(px, true, 1));
+        h.frame(&climate, &land, [400.0, 0.0, 400.0]);
+        let nodes: Vec<&GatherNode> = h.pixels.values().flat_map(|s| &s.nodes).collect();
+        let want: usize = nodes
+            .iter()
+            .map(|n| match (n.kind, n.what) {
+                ("herb", _) => 5,
+                ("mine", Some("motherlode")) => 7,
+                ("mine", _) => 3,
+                _ => 0,
+            })
+            .sum();
+        assert!(want > 0, "patches or veins stand");
+        let size = |a: u16, _r: u32| (a == NODE_FLAT_ARCHIVE).then_some([1.0, 2.0]);
+        let batches = h.node_flats(&size);
+        assert!(batches.iter().all(|b| b.texture.archive == NODE_FLAT_ARCHIVE && b.size[0] > 1.0));
+        assert_eq!(batches.iter().map(|b| b.bases.len()).sum::<usize>(), want, "every node's flats, no tree's");
+        // an archive that will not load stands none
+        assert!(h.node_flats(&|_, _| None).is_empty());
+    }
+
+    #[test]
+    fn the_days_schools_stand_on_open_water_and_a_cast_finds_the_one_it_lands_in() {
+        // TAMRIEL-WIDE: a pixel of open water past the Bay, its corner off the origin
+        let px = (1200, 300);
+        let (samples, tiles) = (vec![0.1; 129 * 129], vec![0u8; 128 * 128]);
+        let land =
+            |p: (i32, i32)| (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None, flats: &[] });
+        let climate = |p: (i32, i32)| (p == px).then_some((231, None));
+        let mut h = GatherStand::default();
+        h.built(&BuiltPixel { key: world_pixel_key(px.0, px.1), corner: [1000.0, -500.0], pit: None });
+        h.ground = Some(ground(px, true, 1));
+        h.frame(&climate, &land, [0.0; 3]);
+        let schools = h.schools();
+        assert!(!schools.is_empty() && schools.iter().all(|s| s.k <= 1), "{schools:?}");
+        assert!(schools.iter().all(|s| (1000.0..1000.0 + 819.2).contains(&s.x) && (-500.0..319.2).contains(&s.z)));
+        assert!(h.nodes().is_empty(), "a school is never a target");
+        // a cast of 6 m along the look from 6 m short of a school lands in it
+        let s = schools[0];
+        let eye = [s.x, 0.0, s.z - 6.0];
+        assert_eq!(dfo_seats::fish::school_at(eye, [0.0, 0.0, 1.0], 6.0, &schools), Some(s.k));
+        assert!(!dfo_seats::fish::school_words([s.x, 0.0, s.z - 6.0], &schools).is_empty());
+    }
+
+    #[test]
+    fn a_felled_tree_sinks_from_the_ground_and_leaves_its_stump() {
+        // TAMRIEL-WIDE: past the Bay; a temperate scatter's trees (504, record 12)
+        let px = (1100, 260);
+        let (samples, tiles) = flat();
+        let flats: Vec<(u16, u32, [f32; 3])> =
+            (0..40).map(|k| (504, 12, [100.0 + 150.0 * (k % 8) as f32, 0.0, 100.0 + 300.0 * (k / 8) as f32])).collect();
+        let land = |p: (i32, i32)| {
+            (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None, flats: &flats })
+        };
+        let climate = |p: (i32, i32)| (p == px).then_some((231, None));
+        let mut h = GatherStand::default();
+        h.built(&BuiltPixel { key: world_pixel_key(px.0, px.1), corner: [0.0, 0.0], pit: None });
+        h.ground = Some(ground(px, true, 1));
+        h.frame(&climate, &land, [400.0, 0.0, 400.0]);
+        let tree = h.pixels.values().flat_map(|s| &s.nodes).find(|n| n.kind == "tree").expect("a tree node").clone();
+        let at =
+            flats.iter().filter(|f| is_tree_record(504, f.1)).nth(tree.flat.as_ref().unwrap().id as usize).unwrap().2;
+        let base = SceneData {
+            meshes: Vec::new(),
+            billboards: vec![BillboardBatch {
+                texture: TexKey::new(504, 12, 0),
+                size: [4.0, 8.0],
+                bases: flats.iter().map(|f| f.2).collect(),
+            }],
+        };
+        let size = |a: u16, r: u32| (a == 504 && r == 19).then_some([1.0, 1.0]);
+        // the herb's or the vein's word fells no tree
+        let mut g = ground(px, true, 2);
+        g.taken = vec![format!("{}|ore", tree.key)];
+        h.ground = Some(g);
+        h.frame(&climate, &land, [400.0, 0.0, 400.0]);
+        let mut scene = base.clone();
+        h.sink(&mut scene, &size);
+        assert_eq!(scene, base, "nothing felled, the batch as it was built");
+        // its logs taken (a harvest's answer: the same generation, one more taken): the tree's flat goes, its stump
+        // stands where it grew
+        let mut g = ground(px, true, 2);
+        g.taken = vec![format!("{}|ore", tree.key), format!("{}|logs", tree.key)];
+        h.ground = Some(g);
+        assert!(h.frame(&climate, &land, [400.0, 0.0, 400.0]), "the felled tree dresses the scene again");
+        assert!(h.pixels.values().flat_map(|s| &s.nodes).all(|n| n.key != tree.key), "no node, no mark");
+        let mut scene = base.clone();
+        h.sink(&mut scene, &size);
+        assert_eq!(scene.billboards[0].bases.len(), flats.len() - 1);
+        assert!(!scene.billboards[0].bases.contains(&at));
+        let stump = &scene.billboards[1];
+        assert_eq!((stump.texture, stump.bases.as_slice()), (TexKey::new(504, 19, 0), &[at][..]));
+        // the day's turn: the book's taken empties and the tree stands again
+        h.ground = Some(ground(px, true, 4));
+        assert!(h.frame(&climate, &land, [400.0, 0.0, 400.0]));
+        let mut scene = base.clone();
+        h.sink(&mut scene, &size);
+        assert_eq!(scene, base);
     }
 }

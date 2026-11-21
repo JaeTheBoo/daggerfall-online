@@ -1,0 +1,26 @@
+[package]
+name = "dfo-rulesm"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The dungeon fight's timing (a held blow's cues, a swing the game server rolls), the owner's half of a foe's body claims, and a town's economy as the client reads it."
+
+[dependencies]
+# the tells' lead, the kinds' clips and the muted persons (tells.js, enemySounds.js, enemyBasics.js)
+dfo-actors = { path = "../dfo-actors" }
+# JS number printing (a wire key) and ToUint32 (a map id)
+dfo-js = { path = "../dfo-js" }
+# the body's wire: digest, frames, verdict ledger (src/net/bodyLoot.js)
+dfo-loot = { path = "../dfo-loot" }
+# the room's claim law (src/systems/roomLoot.js judgeRoomClaim, roomState) and its terms
+dfo-rulesi = { path = "../dfo-rulesi" }
+dfo-rulese = { path = "../dfo-rulese" }
+# V8's Math.min (NaN and -0 as the JS has them)
+dfo-motor = { path = "../dfo-motor" }
+# townEconLaw.js and townEconBook.js (laws::town_econ, laws::books)
+dfo-netrest = { path = "../dfo-netrest" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }

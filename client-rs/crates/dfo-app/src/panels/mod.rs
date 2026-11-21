@@ -22,12 +22,20 @@ pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
 pub mod netfeed;
+pub mod netfeed_open;
+pub mod netfeed_trade; // pkg-panels-trade
+pub mod open_doors; // pkg-panels-open
+pub mod openers;
 pub mod pads;
 pub mod panes;
 pub mod samples;
 pub mod social;
 pub mod systems;
+pub mod trade_rules; // pkg-panels-trade
 pub mod uicards;
+pub mod vendor_tab; // pkg-panels-trade
+pub mod widgets_open; // pkg-panels-open
+pub mod work_tab; // pkg-panels-trade
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -171,6 +179,9 @@ panel_ids! {
     Overhauls = "overhauls",
     Enhanced = "enh",
     QuickDial = "dial",
+    Vendors = "vendors", // pkg-panels-trade
+    GuildWork = "guildwork", // pkg-panels-trade
+    MagicItem = "magicitem", // pkg-panels-open
 }
 
 /// What a window reads while it answers or draws.
@@ -663,6 +674,10 @@ impl Panels {
     /// Open `id` over nothing else; false when the feed has no state for it. The skin hook's own window wins.
     pub fn open(&mut self, id: PanelId, skin: Skin, player: &Player) -> bool {
         let made = self.hook.as_mut().and_then(|h| h.panel(skin, id)).or_else(|| self.make(id, player));
+        // world.js socialPick: F with no player in front is the social panel
+        if made.is_none() && id == PanelId::PeerMenu {
+            return self.open(PanelId::Social, skin, player);
+        }
         let Some(p) = made else { return false };
         if id == PanelId::Chat {
             self.layers.chat.open = true;
@@ -680,6 +695,9 @@ impl Panels {
             .or_else(|| cards::make(id, &self.feed, player))
             .or_else(|| uicards::make(id, &self.feed, player))
             .or_else(|| dial::make(id, &self.feed, player))
+            .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
+            .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
+            .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
     }
 
     pub fn close(&mut self) {
@@ -733,10 +751,7 @@ impl Panels {
         if has("QuickDial") && skin.is_enhanced() {
             return Some(PanelId::QuickDial);
         }
-        [("ActivateCursor", PanelId::Chat), ("SocialInteract", PanelId::Social), ("Professions", PanelId::Professions)]
-            .into_iter()
-            .find(|(a, _)| has(a))
-            .map(|(_, p)| p)
+        openers::key_opener(actions).filter(|p| *p != PanelId::QuickDial)
     }
 
     /// The world's door opens its window when nothing is up and the player did not just close it; a door the world
@@ -935,6 +950,12 @@ impl Panels {
 
     /// A press over the world on the HUD's own buttons (the Spire's touch row, its decrees); true when one took it.
     pub fn hud_click(&mut self, x: f64, y: f64) -> bool {
+        if self.feed.town_panel.is_some() {
+            if let Some(p) = self.layers.town.press(x, y, false) {
+                self.layers.town_presses.push(p);
+                return true;
+            }
+        }
         // The spire's buttons are kept from its last draw, so they answer only while the world still shows it.
         if self.feed.spire.is_none() {
             return false;
@@ -1165,7 +1186,8 @@ mod tests {
         let mut store = Store::open(None);
         let o = |a: &str, skin, store: &Store, veil, inside| Panels::opener(&[a], skin, store, veil, inside);
         assert_eq!(o("ActivateCursor", Skin::Classic, &store, false, false), Some(PanelId::Chat));
-        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::Social));
+        assert_eq!(o("SocialInteract", Skin::Classic, &store, false, false), Some(PanelId::PeerMenu));
+        assert_eq!(o("Rest", Skin::Classic, &store, false, false), Some(PanelId::Rest));
         assert_eq!(o("Professions", Skin::Classic, &store, false, false), Some(PanelId::Professions));
         // The held map is worn only under the Enhanced skins, while its switch is on.
         assert_eq!(o("TravelMap", Skin::Classic, &store, false, false), None);
