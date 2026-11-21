@@ -1534,6 +1534,14 @@ impl Driver {
                 (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
                 _ => return false,
             },
+            // growthTab.js specGuide.js: Choose, Reset and Swap as their realm acts // pkg-panels-acct
+            ("growth", v @ ("Choose" | "Reset" | "Swap")) => {
+                match dfo_net::ui::inbound_acct::growth_act(v, &ask.args) {
+                    // pkg-panels-acct
+                    Some(ka) => ka,       // pkg-panels-acct
+                    None => return false, // pkg-panels-acct
+                }
+            } // pkg-panels-acct
             // pkg-panels-acct: the Reforge's presses as their realm acts (craftAsk.js craftPresses); a refused one stays the window's
             ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| {
                 let m = dfo_net::ui::inbound_acct::reforge_model(e); // pkg-panels-acct

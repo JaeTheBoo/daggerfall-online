@@ -1489,3 +1489,53 @@ mod tests {
         assert!(a(&["page: Scry", "at: Row(0)"]).is_none());
     }
 }
+
+/// A Growth window press as the realm act specGuide.js sends through realmActs.js `doAct`: Choose as the family's
+/// act (`arcanePath`/`martialPath` `{id}`, FAMILY_LAW `act`), Reset as `specReset {family}` (resetAsk `go`) and
+/// Swap as `skillSwap {out, inn}` (swapAsk `go`). The realm home judges each (pathRefusal, specResetRefusal,
+/// skillSwapRefusal). `None` for any other press.
+pub fn growth_act(verb: &str, args: &[String]) -> Option<(&'static str, Value)> {
+    use serde_json::json;
+    let word = |k: &str| args.iter().find_map(|a| a.trim().strip_prefix(k)).map(|v| v.trim().trim_matches('"'));
+    let fam = |f: &str| match f {
+        "Arcane" => Some("arcane"),
+        "Martial" => Some("martial"),
+        _ => None,
+    };
+    match verb {
+        "Choose" => {
+            let f = fam(word("family:")?)?;
+            let id = word("path:").filter(|p| !p.is_empty())?;
+            Some((if f == "arcane" { "arcanePath" } else { "martialPath" }, json!({ "id": id })))
+        }
+        "Reset" => Some(("specReset", json!({ "family": fam(args.first()?.trim())? }))),
+        "Swap" => {
+            let out: i64 = word("out:")?.parse().ok()?;
+            let inn: i64 = word("inn:")?.parse().ok()?;
+            Some(("skillSwap", json!({ "out": out, "inn": inn })))
+        }
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod growth_act_tests {
+    use super::growth_act;
+    use serde_json::json;
+
+    fn s(v: &[&str]) -> Vec<String> {
+        v.iter().map(|x| (*x).to_string()).collect()
+    }
+
+    #[test]
+    fn growth_presses_are_their_acts() {
+        let c = growth_act("Choose", &s(&["family: Martial", "path: blademaster"]));
+        assert_eq!(c, Some(("martialPath", json!({ "id": "blademaster" }))));
+        assert_eq!(growth_act("Reset", &s(&["Arcane"])), Some(("specReset", json!({ "family": "arcane" }))));
+        assert_eq!(
+            growth_act("Swap", &s(&["out: 28", "inn: 33"])),
+            Some(("skillSwap", json!({ "out": 28, "inn": 33 })))
+        );
+        assert_eq!(growth_act("Choose", &s(&["family: Arcane", "path: "])), None);
+    }
+}
