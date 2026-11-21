@@ -74,6 +74,7 @@ pub mod view_shake;
 pub mod wind;
 // pkg-winrows-wtworld
 pub mod rocket_voice;
+pub mod tip_draw;
 pub mod yard_draw;
 pub mod yards_host;
 

@@ -12,8 +12,7 @@ use super::feed::{GatherRows, Node};
 use super::gather::{Act, Plan, Started};
 use super::haul::label;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("tree", "src/scenes/treeHost.js:felled's tip (the flat tipping as it falls: billboards stand upright only)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// `treePlan`: what E does at a tree.
 pub fn plan(n: &Node, rows: &dyn GatherRows) -> Plan {

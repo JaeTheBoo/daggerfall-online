@@ -58,7 +58,19 @@ fn gone(n: &GatherNode, taken: &[String]) -> bool {
 }
 
 /// The felled trees by node key: pixel key, archive, scene base.
-type FellKeys = HashMap<String, (u32, u16, [f32; 3])>;
+type FellKeys = HashMap<String, (u32, u16, [f32; 3], u32)>;
+
+/// A tree falling (treeHost.js `felled`'s batch with its `tip`): its flat's archive and record, its root in the scene,
+/// the way it falls (x, z) and its angle now (radians, flat at FALL_ANGLE).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tipping {
+    pub batch: u64,
+    pub archive: u16,
+    pub record: u32,
+    pub root: [f32; 3],
+    pub way: [f64; 2],
+    pub angle: f64,
+}
 
 /// What the host reads of a built pixel through the ground: its samples and tile bytes, and the town rect standing on
 /// it (tiles, inclusive).
@@ -107,6 +119,8 @@ pub struct GatherStand {
     asks: Vec<(LogsAsk, u16)>,
     logs: Vec<(u64, u32, u16, [f32; 3])>,
     batches: u64,
+    /// The trees falling now, each tipped by the falls' frame.
+    tipping: Vec<Tipping>,
 }
 
 impl PixelHost for GatherStand {
@@ -118,6 +132,7 @@ impl PixelHost for GatherStand {
     }
     fn unbuilt(&mut self, key: u32) {
         self.falls.dropped(u64::from(key));
+        // its falls went with its batches; the next frame's tips leave them out
         self.logs.retain(|l| l.1 != key);
         self.moved |= self.pixels.remove(&key).is_some();
     }
@@ -230,6 +245,13 @@ impl GatherStand {
         }
         let pixels = &self.pixels;
         let fr = self.falls.frame(dt, eye, &|entry| pixels.contains_key(&(entry as u32)).then_some([0.0; 3]));
+        // the falls tip, each gone once it lies flat
+        for t in self.tipping.iter_mut() {
+            if let Some((_, a)) = fr.tips.iter().find(|(b, _)| *b == t.batch) {
+                t.angle = *a;
+            }
+        }
+        self.tipping.retain(|t| fr.tips.iter().any(|(b, _)| *b == t.batch) && !fr.gone.contains(&t.batch));
         let before = self.logs.len();
         self.logs.retain(|l| !fr.gone.contains(&l.0));
         self.felled_moved |= self.logs.len() != before;
@@ -295,7 +317,7 @@ impl GatherStand {
             let trees: Vec<&(u16, u32, [f32; 3])> =
                 l.flats.iter().filter(|(a, r, _)| is_tree_record(u32::from(*a), *r)).collect();
             for (n, f) in gone.iter().filter_map(|n| Some((n, **trees.get(n.flat.as_ref()?.id as usize)?))) {
-                keys.insert(n.key.clone(), (px, f.0, f.2));
+                keys.insert(n.key.clone(), (px, f.0, f.2, f.1));
                 felled.push(f);
             }
         }
@@ -307,17 +329,18 @@ impl GatherStand {
     /// treeHost.js `felled` and `refused` over the book's word: a tree gone since the last stand falls away from `eye`
     /// (its logs asked for), one stood again takes its fall back. The first stand of a place fells nothing.
     // shortcut: the book's taken stands for the act's fall (gatherHost.js fallNow/fell), so a fall comes with the
-    // harvest's answer rather than at the act's end; the fall's own flat is not drawn tipping (no tipped billboard).
+    // harvest's answer rather than at the act's end.
     fn fell(&mut self, keys: FellKeys, eye: [f64; 3]) {
         let Some(was) = self.fell_keys.replace(keys) else { return };
         let now = self.fell_keys.as_ref().map_or(&was, |k| k);
         for key in was.keys().filter(|k| !now.contains_key(*k)) {
             let gone = self.falls.refused(key);
+            self.tipping.retain(|t| !gone.contains(&t.batch));
             self.logs.retain(|l| !gone.contains(&l.0));
             self.asks.retain(|(a, _)| &a.key != key);
         }
         let new: FellKeys = now.iter().filter(|(k, _)| !was.contains_key(*k)).map(|(k, v)| (k.clone(), *v)).collect();
-        for (key, (px, archive, at)) in new {
+        for (key, (px, archive, at, record)) in new {
             let batches = &mut self.batches;
             let mut make = |_| {
                 *batches += 1;
@@ -326,6 +349,10 @@ impl GatherStand {
             let centre = Some(at.map(f64::from));
             let base = f64::from(archive & !1);
             let f = self.falls.felled(&key, u64::from(px), centre, [0.0; 3], eye, base, &mut make);
+            if let Some(f) = &f {
+                let way = [f.tip[0], f.tip[1]];
+                self.tipping.push(Tipping { batch: f.batch, archive, record, root: at, way, angle: 0.0 });
+            }
             if let Some(ask) = f.and_then(|f| f.logs) {
                 self.asks.push((ask, archive));
             }
@@ -383,6 +410,11 @@ impl GatherStand {
                 Some(BillboardBatch { texture: TexKey::new(NODE_FLAT_ARCHIVE, record, 0), size: [w * k, h * k], bases })
             })
             .collect()
+    }
+
+    /// The trees falling now (treeHost.js `frame`'s tip), for the world frame to draw tipped.
+    pub fn tipping(&self) -> &[Tipping] {
+        &self.tipping
     }
 
     /// How many felled trees are sunk now.

@@ -2199,6 +2199,14 @@ impl Client {
             Ok(v) => self.world.yard_views = v,
             Err(e) => eprintln!("yards: {e}"),
         }
+        // pkg-dungeon: treeHost.js felled's tip - each falling tree's own picture hinged at its root
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let size = |a: u16, r: u32| ground.and_then(|g| g.flat_size(a, r));
+        let falls = self.stream.gather.tipping();
+        match self.world.tip_draws.views(gpu, &mut self.renderer, falls, &size) {
+            Ok(v) => self.world.tip_views = v,
+            Err(e) => eprintln!("falls: {e}"),
+        }
         // hosts3-deck
         if let Some(b) = self.world.boats.as_mut() {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();

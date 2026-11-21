@@ -194,6 +194,9 @@ pub struct WorldFrame {
     pub(crate) boats: Option<super::boats::Boats>,
     /// pkg-worldhosts: the yards' and fissures' meshes (yard_draw.rs) and this frame's views, joined to the towers'.
     pub yard_draws: super::yard_draw::YardDraws,
+    /// pkg-dungeon: the felled trees tipping as they fall, on the same view list.
+    pub tip_draws: super::tip_draw::TipDraws,
+    pub tip_views: Vec<dfo_render::movers::MeshView>,
     pub yard_views: Vec<dfo_render::movers::MeshView>,
     boats_ms: Option<f64>,
     /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
@@ -245,6 +248,8 @@ impl WorldFrame {
             boats: None,
             boats_ms: None,
             yard_draws: Default::default(),
+            tip_draws: Default::default(),
+            tip_views: Vec::new(),
             yard_views: Vec::new(),
             towers_shown: false,
             hosted: Default::default(),
@@ -519,6 +524,7 @@ impl WorldFrame {
         let mut towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
         // pkg-worldhosts: the yards' timber and the fissures share the list
         towers.extend(self.yard_views.iter().cloned());
+        towers.extend(self.tip_views.iter().cloned()); // pkg-dungeon
         towers.extend(self.sections.broker_cage.views(gpu, renderer, self.scene.sections.broker.as_ref())?); // pkg-panels-trade
         if self.scene.boats.is_empty() && self.boats.is_none() {
             if !towers.is_empty() || std::mem::take(&mut self.towers_shown) {
