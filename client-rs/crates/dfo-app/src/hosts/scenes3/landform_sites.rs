@@ -2,9 +2,9 @@
 //! again when what stands the places moved, and the standing pixels a moved site reaches built again behind their
 //! views, the ones in flight once they publish. The picks are dfo-hosts `land::landform_sites`.
 //!
-//! The table itself is dfo-rulesl `landform_beyond::landform_sites_beyond` over the places' rows ([`sites_of`], the
-//! places bake's, made on the ports' worker); the frame hands it to [`LandformSites::refresh`] and the ground's rebuild
-//! door takes the pixels it answers. The terrain kernel's levelling by the table (`setLandformBeyond`) is not in the
+//! The table itself is dfo-rulesl `landform_beyond::landform_sites_beyond` over the places' rows ([`sites_of`], over
+//! the client's shared places bake [`crate::places::places_bake`], made on the ports' worker); the frame hands it to
+//! [`LandformSites::refresh`] and the ground's rebuild door takes the pixels it answers. The terrain kernel's levelling by the table (`setLandformBeyond`) is not in the
 //! app, so the table is kept and no ground is levelled by it.
 
 use std::collections::{BTreeSet, HashMap};
@@ -144,10 +144,11 @@ mod tests {
 
     #[test]
     fn the_bakes_places_and_inland_capitals_stand_sites_past_the_bay() {
-        let (Ok(bake), Some(a)) = (PlacesBake::load_default(), dfo_assets::arena2_path()) else { return };
-        let Ok([m, c, p]) = crate::places::maps_bytes(&a) else { return };
-        let maps = dfo_assets::maps::MapsFile::new(&m, &c, &p).expect("MAPS.BSA");
-        let t = sites_of(&bake, &Templates::new(&dfo_scene::build::all_locations(&maps)));
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let (Some(bake), Some(templates)) = (crate::places::places_bake(), crate::places::place_templates(&a)) else {
+            return;
+        };
+        let t = sites_of(bake, templates);
         assert!(t.len() > 100, "{} sites", t.len());
         assert!(t.keys().all(|&[x, y]| !dfo_terrain::in_bay(x, y)), "never a Bay pixel");
         let inland = CAPITALS.iter().zip(&bake.capitals).filter(|(c, p)| p.is_some() && !c.shore && c.dims.w == 1);

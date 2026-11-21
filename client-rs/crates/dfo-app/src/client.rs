@@ -802,7 +802,7 @@ impl Client {
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
         self.scenes3.broker.press(&frame_intents, hf.eye, hf.fwd, wall_ms, &mut host_out); // pkg-panels-trade
-        // hosts3-gaps4: the ride's frame (the saddle's pace and panel, my dragon's view)
+                                                                                           // hosts3-gaps4: the ride's frame (the saddle's pace and panel, my dragon's view)
         let gallop = self.input.action_down(&self.screens.bindings, "Run");
         let (staff_dragon, pref) = (self.combat.staff.dragon.riding(), store.get("pref:saddlePanel", "auto"));
         // hosts3-gaps7: the upkeep's tiers (upkeepSwitch.js horseCareRules, wagonUpkeepRules) the saddle's rows read
