@@ -1152,7 +1152,7 @@ impl Driver {
         if let (Some(w), Some(save)) = (self.pack_watch.as_mut(), self.entity.as_ref()) {
             if w.due(now / 1000.0) {
                 if let Some((arrivals, asks)) = w.read(save) {
-                    match h.pack(arrivals, now) {
+                    match h.pack_parts(arrivals, now) {
                         Some((q, frame)) => {
                             w.pending = Some((q, asks));
                             self.relay_socks.send(HOME_SOCK, frame);
