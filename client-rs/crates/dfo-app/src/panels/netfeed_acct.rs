@@ -1976,13 +1976,12 @@ mod tests {
         let m = ReforgeModel { salvage: vec![row], ..ReforgeModel::default() };
         let ask = ForgeAsk { kind: "salvage", act: serde_json::json!({ "u": ["p1"] }), before: m.clone() };
         assert_eq!(forge_words(&ask, &m, None), (true, "Salvaged: Iron Sword, for 3 Welkynd Shards.".into()));
-        assert_eq!(forge_words(&ask, &m, Some("busy")).0, false);
+        assert!(!forge_words(&ask, &m, Some("busy")).0);
         let mut w = NetWorld::default();
         w.acct.forge_heard(ask, Some("You hold too little gold.".into()));
         let e = serde_json::json!({ "items": [] });
         let mut f = Feed::default();
         fill_acct(&mut f, &mut w, &PaneRows { entity: Some(&e), online: true, ..PaneRows::default() });
-        use dfo_ui_systems::reforge::ReforgeState;
         assert_eq!(f.reforge.as_deref().unwrap().told(), Some((1, false, "You hold too little gold.".into())));
     }
 

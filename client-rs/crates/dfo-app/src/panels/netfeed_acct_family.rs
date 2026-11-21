@@ -45,11 +45,14 @@ pub fn ctx_of(world: &dfo_net::intent::NetWorld) -> Ctx {
 
 /// placeHere's town: an exterior stood on a town's pixel (`isTownEntry`), named as the map names it.
 // shortcut: inside a building, and past the Bay (MAPS.BSA holds no row there), no town is read.
+/// The pixel last read and its town.
+type TownAt = ((i32, i32), Option<Value>);
+
 fn town_here(place: &dfo_intent::Place) -> Option<Value> {
     let dfo_intent::Place::Exterior { px, py, .. } = place else { return None };
     // read once a pixel: the map file is not read again while the player stands on it
     thread_local! {
-        static AT: std::cell::RefCell<Option<((i32, i32), Option<Value>)>> = const { std::cell::RefCell::new(None) };
+        static AT: std::cell::RefCell<Option<TownAt>> = const { std::cell::RefCell::new(None) };
     }
     AT.with(|c| {
         let mut c = c.borrow_mut();
