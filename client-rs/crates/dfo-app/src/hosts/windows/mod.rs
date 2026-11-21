@@ -34,8 +34,9 @@ pub mod lockpick;
 // pkg-winrows-locksig
 pub mod lock_meet;
 // pkg-winrows-decor
-pub mod home_decor;
-// pkg-winrows-legacy
+pub mod aim;
+pub mod home_decor; // pkg-winrows-streetpress
+                    // pkg-winrows-legacy
 pub mod legacy;
 // pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
 pub mod market_pieces;
