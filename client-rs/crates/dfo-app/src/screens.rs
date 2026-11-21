@@ -502,6 +502,8 @@ pub struct Screens {
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
     pub save_row: bool, // pkg-panels-open
+    /// The start menu's New Game asked for character creation (startWindow.js newGame: chargen follows).
+    pub chargen_row: bool,
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -788,10 +790,10 @@ impl CharSheetState for Shows<'_> {
     }
     fn skills(&self, page: usize) -> Vec<SkillRow> {
         let rows = self.ctx.player.skills.iter().filter(|s| s.page as usize == page);
-        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: false })
+        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: s.mastered })
             .collect()
     }
-    // shortcut: no master skills or rollout on the sheet; the seam carries none yet.
+    // shortcut: no rollout or Master Skills switch on the sheet; the seam carries none yet.
     /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
     /// CalculateHandToHandMin/MaxDamage of the live value).
     fn hand_to_hand(&self, page: usize) -> Option<String> {
@@ -877,6 +879,7 @@ impl Screens {
             cues: crate::sound::CueBus::default(),
             overhauls: false,
             save_row: false, // pkg-panels-open
+            chargen_row: false,
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -1334,7 +1337,16 @@ impl Screens {
             Window::Menu(m) => match ev {
                 Ev::Click { at: Some((x, y)), right: false } => match m.click(x, y) {
                     Some(StartAction::Exit) => Act::Quit,
-                    Some(StartAction::Load | StartAction::NewGame) => Act::Close,
+                    // startWindow.js / menu.js: Load opens the slot window, New Game hands on to chargen; the client opens
+                    // either panel where it is fed, and the menu stays up where it is not.
+                    Some(StartAction::Load) => {
+                        self.save_row = true;
+                        Act::None
+                    }
+                    Some(StartAction::NewGame) => {
+                        self.chargen_row = true;
+                        Act::None
+                    }
                     None => Act::None,
                 },
                 _ => Act::None,
@@ -2137,7 +2149,7 @@ mod tests {
         let item = |id, tab, worn| Item { id, name: format!("item {id}"), tab, stack: 1, worn, ..Item::default() };
         Player {
             items: vec![item(1, 0, None), item(2, 1, None), item(3, 0, None), item(4, 1, Some(4))],
-            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4 }],
+            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4, mastered: false }],
             ..Player::default()
         }
     }
