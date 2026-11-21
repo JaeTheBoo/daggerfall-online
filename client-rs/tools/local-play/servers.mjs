@@ -68,6 +68,8 @@ const ITEMS = [
   { id: 9001, group: 'Weapons', templateIndex: 120, material: 3, equipSlot: 19, stackCount: 1, currentCondition: 3000, maxCondition: 3200 },
   { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
 ];
+// the hall start's spellbook (spellMaker.js hasSpellbook: MiscItems 132), which the spell maker's Buy asks // pkg-panels-open
+if (START === 'hall') ITEMS.push({ id: 9003, group: 'MiscItems', templateIndex: 132, stackCount: 1, currentCondition: 1, maxCondition: 1 }); // pkg-panels-open
 const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD }
   : { position: { mapPixel: START === 'hall' ? DAGGERFALL : PIXEL } }; // pkg-panels-open
 layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS, goldPieces: 1000 }); // pkg-panels-trade: gold for the Buy step
@@ -84,6 +86,14 @@ svc.env.PROFESSIONS_OPEN = 'on';
 // the Firmament's switch (firmament.js firmamentOpenFor): unset, /v1/firmament/state answers 403 firm-closed and the
 // Growth page's sky window never opens // pkg-panels-open
 svc.env.FIRMAMENT_OPEN = 'on'; // pkg-panels-open
+// the chapters' switch (gsChapters.js): the game server's judge pulls the sheet a priced act's band is read from // pkg-panels-open
+svc.env.CHAPTERS_OPEN = 'on'; // pkg-panels-open
+// the game server's grant key: a throwaway Ed25519 pair made fresh each run, never written to a file. With it the
+// judge pulls the chapter sheet and a priced act (spellMake) settles; the service checks it with the public half
+// (gsGrants.js gsGrantsOn) // pkg-panels-open
+const grantPair = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']); // pkg-panels-open
+const GS_GRANT_KEY = Buffer.from(await crypto.subtle.exportKey('pkcs8', grantPair.privateKey)).toString('base64'); // pkg-panels-open
+svc.env.GS_GRANT_PUBLIC_KEY = Buffer.from(await crypto.subtle.exportKey('raw', grantPair.publicKey)).toString('base64url'); // pkg-panels-open
 // the client's join is a tab's (it does not check out through the character home yet): the homes' door logs it
 // rather than refusing it (vault.js homeDoorOf) // pkg-panels-trade
 svc.env.HOME_DOOR = 'measure';
@@ -129,7 +139,10 @@ const account = http.createServer(async (req, res) => {
       body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
     });
     res.writeHead(answer.status, Object.fromEntries(answer.headers));
-    res.end(Buffer.from(await answer.arrayBuffer()));
+    const bytes = Buffer.from(await answer.arrayBuffer());
+    // a refused or failed answer is logged, so a run's note ("the account service had a problem") has its door // pkg-panels-open
+    if (answer.status >= 400 && !req.url.startsWith('/v1/seats/list')) console.log(`door: ${req.method} ${req.url} ${answer.status} ${bytes.toString('utf8').slice(0, 200)}`); // pkg-panels-open
+    res.end(bytes);
   } catch (e) {
     res.writeHead(500, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: 'server', why: String(e) }));
@@ -148,7 +161,7 @@ const judgePort = await freePort();
 const gsLog = fs.openSync(path.join(path.dirname(out), 'gs.log'), 'w');
 const gs = spawn(process.execPath, [`${ROOT}game-server/src/gameServer.js`], {
   env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH, ...SURVIVE,
-    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1' },
+    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1', GS_GRANT_KEY }, // pkg-panels-open: GS_GRANT_KEY
   stdio: ['ignore', gsLog, gsLog],
 });
 // the runtime's own signal hook may end this process first: the game server goes with it however it ends

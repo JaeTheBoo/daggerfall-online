@@ -262,7 +262,12 @@ pub fn spell_make_act(args: &[String]) -> Option<Value> {
     if !(1..=3).contains(&n) || m.trim().is_empty() {
         return None;
     }
-    Some(json!({ "e": e, "r": r, "l": l, "m": m.trim(), "c": c, "f": 1 }))
+    // realmActs.js doAct: a money act carries its own id (`i: actIdOf()`, 16 hex), which the home's shape asks
+    // (actKinds.js money); without it the home answers `shape` // pkg-panels-open
+    let mut b = [0u8; 8];
+    getrandom::fill(&mut b).ok()?;
+    let i: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    Some(json!({ "e": e, "r": r, "l": l, "m": m.trim(), "c": c, "f": 1, "i": i }))
 }
 
 #[cfg(test)]
@@ -273,7 +278,9 @@ mod tests {
     fn the_maker_and_picker_presses_route() {
         let mut b = OpenBook::default();
         let args = ["[[1,0,1,1]]", "2", "0", "Bolt", "3"].map(String::from).to_vec();
-        assert_eq!(spell_make_act(&args).unwrap()["m"], "Bolt");
+        let a = spell_make_act(&args).unwrap();
+        assert_eq!(a["m"], "Bolt");
+        assert!(a["i"].as_str().is_some_and(|i| i.len() == 16 && i.bytes().all(|c| c.is_ascii_hexdigit())));
         let ask = UiAsk { screen: "spellmaker".into(), verb: "spellMake".into(), args };
         assert!(matches!(b.route(&ask), Some(UiRoute::HomeAct { k: "spellMake", .. })));
         let pick = UiAsk { screen: "packpick".into(), verb: "Pick".into(), args: vec!["7".into()] };
