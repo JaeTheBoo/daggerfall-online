@@ -182,32 +182,6 @@ impl BountyState for LiveBounty {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_town_board_reads_its_days_notices() {
-        let b = LiveBounty::with(
-            BoardAt { now: 3000.0, level: 5.0, px: 200, py: 200, town: "Daggerfall".into() },
-            None,
-            None,
-        );
-        let rows = b.rows();
-        assert!(!rows.is_empty());
-        assert!(rows.iter().all(|r| r.state == NoticeState::Open && r.posting.town == "Daggerfall"));
-        assert_eq!(b.next_day_in(), 1440.0 - 120.0);
-        // a Take holds it in the ledger's save, and the board read over that save shows it held
-        let id = rows[0].posting.id.clone();
-        let (save, said) = b.apply(&[("Take".into(), id.clone())]);
-        assert!(!said.is_empty());
-        let b2 = LiveBounty::with(b.at.clone(), Some(&save), None);
-        assert!(b2.held().iter().any(|h| h.id == id));
-        let (save, _) = b2.apply(&[("Drop".into(), id.clone())]);
-        assert!(LiveBounty::with(b.at.clone(), Some(&save), None).held().is_empty());
-    }
-}
-
 /// The map files world.js siteOk reads: the game's own location pixels, the climate and the height bytes.
 struct SiteWorld {
     locs: std::collections::HashSet<(i32, i32)>,
@@ -258,4 +232,30 @@ pub fn site_ok(x: i64, y: i64) -> bool {
     let climate = w.maps.climate_index(xi, yi);
     !dfo_events::gate::site::gate_sea_pixel(f64::from(climate), f64::from(w.woods.height_map_value(xi, yi)))
         && i64::from(climate) != dfo_travel::route::TV_MOUNTAIN_CLIMATE
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_town_board_reads_its_days_notices() {
+        let b = LiveBounty::with(
+            BoardAt { now: 3000.0, level: 5.0, px: 200, py: 200, town: "Daggerfall".into() },
+            None,
+            None,
+        );
+        let rows = b.rows();
+        assert!(!rows.is_empty());
+        assert!(rows.iter().all(|r| r.state == NoticeState::Open && r.posting.town == "Daggerfall"));
+        assert_eq!(b.next_day_in(), 1440.0 - 120.0);
+        // a Take holds it in the ledger's save, and the board read over that save shows it held
+        let id = rows[0].posting.id.clone();
+        let (save, said) = b.apply(&[("Take".into(), id.clone())]);
+        assert!(!said.is_empty());
+        let b2 = LiveBounty::with(b.at.clone(), Some(&save), None);
+        assert!(b2.held().iter().any(|h| h.id == id));
+        let (save, _) = b2.apply(&[("Drop".into(), id.clone())]);
+        assert!(LiveBounty::with(b.at.clone(), Some(&save), None).held().is_empty());
+    }
 }

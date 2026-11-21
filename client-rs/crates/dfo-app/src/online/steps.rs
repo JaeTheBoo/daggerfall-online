@@ -112,6 +112,41 @@ fn notebook(verb: &str, a: Option<i64>, b: Option<i64>, text: Option<&str>, save
     changed
 }
 
+/// sigilBroker.js `makeBrokerSale` as world.js `brokerBuy` calls it: the day's ware `slot` sold off the pack's unlocked
+/// stones (brokerSale: brokerOfferState, the offer the stock's own), the piece in, the offer marked bought for its day
+/// in the save's `modData.SigilBroker` record (markBrokerBought). All of it or none of it.
+// shortcut: no carry gate (planTake's dryRun), the piece pushed, not stacked (addItem); upgrade with the pack's planTake
+pub fn broker_buy(slot: usize, save: &mut Value, now_ms: f64) -> bool {
+    use dfo_tail::sigil::broker as sb;
+    let day = sb::broker_day(now_ms);
+    let Some(w) = crate::panels::trade_rules::broker::stock_of_day(day).into_iter().nth(slot) else { return false };
+    let (rday, mut ids) = sb::valid_broker_record(save.pointer("/modData/SigilBroker"));
+    if rday != day {
+        ids.clear();
+    }
+    let Some(items) = save.get("items").cloned().filter(Value::is_array) else { return false };
+    let spendable = sb::stones_locked(&items, false);
+    let purse = Value::Array(spendable.iter().map(|&i| items[i].clone()).collect());
+    if sb::broker_offer_state(Some(&w.offer()), &purse, &ids, Some(day))["ok"] != Value::Bool(true) {
+        return false;
+    }
+    let Ok(give) = serde_json::to_value(&w.item) else { return false };
+    let mut items = items;
+    if !sb::spend_stones(&mut items, w.price) {
+        return false;
+    }
+    if let Some(list) = items.as_array_mut() {
+        list.push(give);
+    }
+    ids.push(w.id.clone());
+    save["items"] = items;
+    if !save.get("modData").is_some_and(Value::is_object) {
+        save["modData"] = serde_json::json!({});
+    }
+    save["modData"]["SigilBroker"] = serde_json::json!({ "day": day, "ids": ids });
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -148,39 +183,4 @@ mod tests {
         assert_eq!(save["quest"]["notebook"]["hiddenQuestIds"], json!(["7"]));
         assert!(!apply(&ask("journal", "note", &["0", ""]), &mut save, &mut book));
     }
-}
-
-/// sigilBroker.js `makeBrokerSale` as world.js `brokerBuy` calls it: the day's ware `slot` sold off the pack's unlocked
-/// stones (brokerSale: brokerOfferState, the offer the stock's own), the piece in, the offer marked bought for its day
-/// in the save's `modData.SigilBroker` record (markBrokerBought). All of it or none of it.
-// shortcut: no carry gate (planTake's dryRun), the piece pushed, not stacked (addItem); upgrade with the pack's planTake
-pub fn broker_buy(slot: usize, save: &mut Value, now_ms: f64) -> bool {
-    use dfo_tail::sigil::broker as sb;
-    let day = sb::broker_day(now_ms);
-    let Some(w) = crate::panels::trade_rules::broker::stock_of_day(day).into_iter().nth(slot) else { return false };
-    let (rday, mut ids) = sb::valid_broker_record(save.pointer("/modData/SigilBroker"));
-    if rday != day {
-        ids.clear();
-    }
-    let Some(items) = save.get("items").cloned().filter(Value::is_array) else { return false };
-    let spendable = sb::stones_locked(&items, false);
-    let purse = Value::Array(spendable.iter().map(|&i| items[i].clone()).collect());
-    if sb::broker_offer_state(Some(&w.offer()), &purse, &ids, Some(day))["ok"] != Value::Bool(true) {
-        return false;
-    }
-    let Ok(give) = serde_json::to_value(&w.item) else { return false };
-    let mut items = items;
-    if !sb::spend_stones(&mut items, w.price) {
-        return false;
-    }
-    if let Some(list) = items.as_array_mut() {
-        list.push(give);
-    }
-    ids.push(w.id.clone());
-    save["items"] = items;
-    if !save.get("modData").is_some_and(Value::is_object) {
-        save["modData"] = serde_json::json!({});
-    }
-    save["modData"]["SigilBroker"] = serde_json::json!({ "day": day, "ids": ids });
-    true
 }
