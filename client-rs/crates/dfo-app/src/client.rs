@@ -1235,12 +1235,16 @@ impl Client {
                 // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
                 Some(BodyRef::Layout(_)) | None => None,
             };
+            self.windows.corpse.window.drawn = None;
             if let Some(f) = shown {
                 let mut q = dfo_ui::Quads::new();
                 let m = dfo_ui::native::native_metrics(f64::from(width), f64::from(height));
                 let reticle = Some(dfo_ui::native::NATIVE_H / 2.0);
-                let lit = Some(w.lit);
-                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, lit, None, reticle, None);
+                let lit = Some(self.windows.corpse.window.lit);
+                let n = f.rows.len();
+                let l =
+                    dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, lit, None, reticle, None);
+                self.windows.corpse.window.drawn = l.map(|l| (l, m, n));
                 art.ui.draw(gpu, target, width, height, &q, None);
             }
         }
@@ -1819,6 +1823,10 @@ impl Client {
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
+        // pkg-dungeon: a click on the corpse window's plaque takes the row under it
+        if !right && !self.screens.is_open() && self.windows.corpse.window.click(x, y) {
+            return true;
+        }
         let taken = self.screens.click(x, y, right, &Ctx::of(&*self.source));
         self.screens_up();
         taken
@@ -1843,6 +1851,8 @@ impl Client {
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
         self.pointer_at = (x, y);
+        // pkg-dungeon: the pointer over the corpse window's plaque lights its row
+        self.windows.corpse.window.hover(x, y);
         if self.panel_pointer(|v| PEv::Move { v, x, y }, x, y) {
             return;
         }

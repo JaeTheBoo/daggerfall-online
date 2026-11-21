@@ -65,6 +65,8 @@ pub struct CorpseWindow {
     pub open: Option<BodyRef>,
     /// The row the plaque lights, which an Activate takes.
     pub lit: usize,
+    /// Where the plaque was last drawn (its layout, the virtual pixels' mapping, its rows), for the pointer.
+    pub drawn: Option<(dfo_ui_cards::loot_panel::LootLayout, dfo_ui::native::Metrics, usize)>,
     asks: Vec<CorpseAsk>,
 }
 
@@ -137,6 +139,32 @@ impl CorpseWindow {
             }
             _ => {}
         }
+    }
+
+    /// The plaque's row under window pixel (`x`, `y`), if it is drawn there.
+    pub fn row_at(&self, x: f64, y: f64) -> Option<usize> {
+        let (l, m, n) = self.drawn?;
+        let (vx, vy) = ((x - m.ox) / m.s, (y - m.oy) / m.s);
+        if vx < l.x || vx >= l.x + l.w || vy < l.rows_y || l.row_h <= 0.0 {
+            return None;
+        }
+        let r = ((vy - l.rows_y) / l.row_h).floor() as usize;
+        (r < n).then_some(r)
+    }
+
+    /// The pointer over the plaque lights the row under it.
+    pub fn hover(&mut self, x: f64, y: f64) {
+        if let Some(r) = self.row_at(x, y) {
+            self.lit = r;
+        }
+    }
+
+    /// A click on the plaque: the row under it is taken whole (classicLootPanel.js's row press). Whether it took it.
+    pub fn click(&mut self, x: f64, y: f64) -> bool {
+        let (Some(r), Some(body)) = (self.row_at(x, y), self.open.clone()) else { return false };
+        self.lit = r;
+        self.asks.push(CorpseAsk::Take { body, row: r, n: f64::INFINITY });
+        true
     }
 
     /// The body went (risen, burnt, let go): its window closes with it.
@@ -528,6 +556,28 @@ mod tests {
         let f = plaque_of("Body", &[json!({ "name": "Gold", "stackCount": 12 }), json!({})], &|i| i == 1);
         assert_eq!(f.rows.len(), 2);
         assert_eq!((f.rows[0].name.as_str(), f.rows[0].stack, f.rows[1].mine), ("Gold", 12, true));
+    }
+
+    #[test]
+    fn a_click_on_a_drawn_row_takes_it() {
+        let mut w = CorpseWindow { open: Some(BodyRef::Held(2)), ..Default::default() };
+        let l = dfo_ui_cards::loot_panel::LootLayout {
+            x: 10.0,
+            y: 10.0,
+            w: 50.0,
+            h: 40.0,
+            parchment: false,
+            row_h: 8.0,
+            rows_y: 20.0,
+            middle: 0.0,
+            title_y: 12.0,
+            foot_y: 40.0,
+        };
+        w.drawn = Some((l, dfo_ui::native::Metrics { s: 2.0, ox: 0.0, oy: 0.0 }, 2));
+        assert!(!w.click(0.0, 0.0));
+        assert!(w.click(40.0, 2.0 * 29.0));
+        assert_eq!(w.drain(), vec![CorpseAsk::Take { body: BodyRef::Held(2), row: 1, n: f64::INFINITY }]);
+        assert!(!w.click(40.0, 2.0 * 37.0), "past the rows");
     }
 
     #[test]
