@@ -17,8 +17,14 @@ pub const SCREEN: &str = "town";
 pub const MARKET_BANDS_MAX: usize = 4096;
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("townEcon", "src/systems/town/townEcon.js:createTownEcon (a town's Prosperity, its band, its exchange factors)"),
-    ("townEcon", "src/net/townEconBook.js:createTownEconBook (the players' shares, the Watch's ticks, seaDeal)"),
+    (
+        "townEcon",
+        "src/systems/town/townEcon.js:createTownEcon (the town's state gathered: seats, raids, shares; the reading is here)",
+    ),
+    (
+        "townEcon",
+        "src/net/townEconBook.js:createTownEconBook (the Watch's held ticks, sendWitness receipts, seaDeal; the day's table and claim clock are here)",
+    ),
 ];
 
 /// A sea lane between two ports' map pixels.
@@ -31,6 +37,22 @@ pub struct TownEconHost {
     bands: HashMap<(u32, i64), Option<String>>,
     asked: VecDeque<(u32, i64)>,
     ready: bool,
+    // pkg-winrows-drive
+    /// townEconBook.js `table` (TOWN_ECON_REPORTED_KEY): the town day each town was last witnessed on.
+    reported: HashMap<u32, f64>,
+    /// townEconBook.js `due`: the page time the Watch's claim is next asked at.
+    claim_at: Option<f64>,
+}
+
+// pkg-winrows-drive
+/// A town's reading (src/net/townEconLaw.js via dfo-netrest laws::town_econ): Prosperity, its band, the exchange's
+/// (buy, sale) factors and the economy line against the day before.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reading {
+    pub prosperity: f64,
+    pub band: &'static str,
+    pub factors: (f64, f64),
+    pub line: String,
 }
 
 impl TownEconHost {
@@ -117,6 +139,60 @@ impl TownEconHost {
         town_audit_lines(&r["data"], map_at)
     }
 
+    // pkg-winrows-drive
+    /// townEcon.js `prosperity`/`band`/`exchange`: the law read over the town's state (`prev` its Prosperity the day
+    /// before, for the trend).
+    pub fn reading(t: &dfo_netrest::laws::town_econ::TownState, prev: f64) -> Reading {
+        use dfo_netrest::laws::town_econ as law;
+        let p = law::town_prosperity(t);
+        Reading {
+            prosperity: p,
+            band: law::town_band_of(p),
+            factors: law::town_exchange_factors(p),
+            line: law::town_economy_line(p, prev),
+        }
+    }
+
+    /// townEconBook.js `witness` through its day's table: a town is witnessed once a town day (`wall_ms` the wall
+    /// clock), the table let go whole past MARKET_BANDS_MAX towns.
+    // shortcut: the table lives for the page, not in storage; upgrade when the book's storage is fed here.
+    pub fn witness_day(
+        &mut self,
+        online: bool,
+        map: f64,
+        location_type: f64,
+        px: i32,
+        py: i32,
+        wall_ms: f64,
+    ) -> Option<WinOut> {
+        let out = self.witness(online, map, location_type, px, py)?;
+        let day = dfo_netrest::laws::town_econ::town_day_of(wall_ms);
+        let k = map as i64 as u32;
+        if self.reported.get(&k) == Some(&day) {
+            return None;
+        }
+        if self.reported.len() >= MARKET_BANDS_MAX {
+            self.reported.clear();
+        }
+        self.reported.insert(k, day);
+        Some(out)
+    }
+
+    /// townEconBook.js `due`: the Watch's claim asked every TOWN_ECON_CLAIM_EVERY_MS while online.
+    pub fn claim_frame(&mut self, online: bool, now_ms: f64) -> WinOut {
+        use dfo_netrest::laws::books::TOWN_ECON_CLAIM_EVERY_MS;
+        if !online {
+            return WinOut::default();
+        }
+        match self.claim_at {
+            Some(at) if now_ms < at => WinOut::default(),
+            _ => {
+                self.claim_at = Some(now_ms + TOWN_ECON_CLAIM_EVERY_MS);
+                WinOut { intents: vec![ask(SCREEN, "claim", &[])], ..Default::default() }
+            }
+        }
+    }
+
     /// `witness(mapId)`: the town walked into, reported once a day by the book; a town with an economy alone.
     pub fn witness(&self, online: bool, map: f64, location_type: f64, px: i32, py: i32) -> Option<WinOut> {
         if !online || !map.is_finite() || !is_econ_town(location_type) {
@@ -131,6 +207,36 @@ impl TownEconHost {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    // pkg-winrows-drive
+    #[test]
+    fn a_town_is_witnessed_once_a_day_and_the_claim_ticks() {
+        let mut h = TownEconHost::default();
+        let ty = (0..20).map(f64::from).find(|t| is_econ_town(*t)).unwrap();
+        assert!(h.witness_day(true, 70.0, ty, 1, 2, 0.0).is_some());
+        assert!(h.witness_day(true, 70.0, ty, 1, 2, 1000.0).is_none(), "same day");
+        assert!(h.witness_day(true, 70.0, ty, 1, 2, 3.0 * 86_400_000.0).is_some(), "a later day");
+        assert_eq!(h.claim_frame(true, 0.0).intents.len(), 1);
+        assert!(h.claim_frame(true, 1.0).intents.is_empty());
+        assert!(h.claim_frame(false, 1e12).intents.is_empty());
+    }
+
+    #[test]
+    fn a_reading_is_the_laws() {
+        let seat = Value::Null;
+        let t = dfo_netrest::laws::town_econ::TownState {
+            key: 1.0,
+            kind: 0.0,
+            day: 1.0,
+            seat: &seat,
+            raided: false,
+            players: 0.0,
+            lanes: 0.0,
+            regional: 50.0,
+        };
+        let r = TownEconHost::reading(&t, 50.0);
+        assert!((0.0..=100.0).contains(&r.prosperity) && !r.band.is_empty() && !r.line.is_empty());
+    }
 
     #[test]
     fn a_bay_port_counts_no_lane_across_the_edge() {
