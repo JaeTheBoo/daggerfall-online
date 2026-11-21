@@ -1,0 +1,331 @@
+{
+ "pixels": [
+  [
+   120,
+   340
+  ],
+  [
+   -3000,
+   4000
+  ],
+  [
+   999,
+   499
+  ],
+  [
+   5000,
+   -7000
+  ],
+  [
+   1,
+   1
+  ]
+ ],
+ "steps": [
+  {
+   "t": 1000,
+   "ask": {
+    "url": "BASE/v1/poi/live",
+    "inm": null
+   },
+   "res": {
+    "status": 200,
+    "etag": "\"e5\"",
+    "text": "{\"v\":5,\"pois\":[{\"id\":\"poi-000000000001\",\"rev\":2,\"doc\":{\"v\":1,\"id\":\"poi-000000000001\",\"name\":\"Tower\",\"place\":{\"px\":120,\"py\":340,\"x\":10,\"z\":20,\"y\":0,\"ground\":\"snap\",\"r\":[0,0,0,1],\"s\":1},\"parts\":[{\"key\":\"a\",\"mesh\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"t\":[0,0,0],\"r\":[0,0,0,1],\"s\":[1,1,1],\"collide\":\"mesh\",\"shadow\":true,\"materials\":[{\"texture\":null,\"color\":[1,1,1,1],\"emissive\":null,\"emissiveColor\":[0,0,0],\"alpha\":\"opaque\",\"cutoff\":0.5,\"twoSided\":false,\"wrap\":[\"repeat\",\"repeat\"],\"filter\":\"linear\",\"uv\":{\"offset\":[0,0],\"scale\":[1,1],\"rotation\":0}}]}]}},{\"id\":\"poi-000000000002\",\"rev\":1,\"doc\":{\"v\":1,\"id\":\"poi-000000000002\",\"name\":\"Far east\",\"place\":{\"px\":-3000,\"py\":4000,\"x\":10,\"z\":20,\"y\":0,\"ground\":\"snap\",\"r\":[0,0,0,1],\"s\":1},\"parts\":[{\"key\":\"a\",\"mesh\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"t\":[0,0,0],\"r\":[0,0,0,1],\"s\":[1,1,1],\"collide\":\"mesh\",\"shadow\":true,\"materials\":[{\"texture\":null,\"color\":[1,1,1,1],\"emissive\":null,\"emissiveColor\":[0,0,0],\"alpha\":\"opaque\",\"cutoff\":0.5,\"twoSided\":false,\"wrap\":[\"repeat\",\"repeat\"],\"filter\":\"linear\",\"uv\":{\"offset\":[0,0],\"scale\":[1,1],\"rotation\":0}}]}]}},{\"id\":\"poi-000000000003\",\"rev\":1,\"doc\":{\"v\":1,\"id\":\"poi-000000000003\",\"name\":\"Second\",\"place\":{\"px\":120,\"py\":340,\"x\":10,\"z\":20,\"y\":0,\"ground\":\"snap\",\"r\":[0,0,0,1],\"s\":1},\"parts\":[{\"key\":\"a\",\"mesh\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"t\":[0,0,0],\"r\":[0,0,0,1],\"s\":[1,1,1],\"collide\":\"mesh\",\"shadow\":true,\"materials\":[{\"texture\":null,\"color\":[1,1,1,1],\"emissive\":null,\"emissiveColor\":[0,0,0],\"alpha\":\"opaque\",\"cutoff\":0.5,\"twoSided\":false,\"wrap\":[\"repeat\",\"repeat\"],\"filter\":\"linear\",\"uv\":{\"offset\":[0,0],\"scale\":[1,1],\"rotation\":0}}]}]}},{\"id\":\"poi-000000000004\",\"rev\":1,\"doc\":{\"v\":1,\"id\":\"poi-000000000004\",\"name\":\"\",\"place\":{\"px\":1,\"py\":1,\"x\":10,\"z\":20,\"y\":0,\"ground\":\"snap\",\"r\":[0,0,0,1],\"s\":1},\"parts\":[{\"key\":\"a\",\"mesh\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"t\":[0,0,0],\"r\":[0,0,0,1],\"s\":[1,1,1],\"collide\":\"mesh\",\"shadow\":true,\"materials\":[{\"texture\":null,\"color\":[1,1,1,1],\"emissive\":null,\"emissiveColor\":[0,0,0],\"alpha\":\"opaque\",\"cutoff\":0.5,\"twoSided\":false,\"wrap\":[\"repeat\",\"repeat\"],\"filter\":\"linear\",\"uv\":{\"offset\":[0,0],\"scale\":[1,1],\"rotation\":0}}]}]}},{\"id\":\"poi-000000000008\",\"rev\":1,\"doc\":{\"v\":1,\"id\":\"poi-000000000008\",\"name\":\"South\",\"place\":{\"px\":5000,\"py\":-7000,\"x\":10,\"z\":20,\"y\":0,\"ground\":\"snap\",\"r\":[0,0,0,1],\"s\":1},\"parts\":[{\"key\":\"a\",\"mesh\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"t\":[0,0,0],\"r\":[0,0,0,1],\"s\":[1,1,1],\"collide\":\"mesh\",\"shadow\":true,\"materials\":[{\"texture\":null,\"color\":[1,1,1,1],\"emissive\":null,\"emissiveColor\":[0,0,0],\"alpha\":\"opaque\",\"cutoff\":0.5,\"twoSided\":false,\"wrap\":[\"repeat\",\"repeat\"],\"filter\":\"linear\",\"uv\":{\"offset\":[0,0],\"scale\":[1,1],\"rotation\":0}}]}]}}]}"
+   },
+   "after": {
+    "version": 5,
+    "gen": 1,
+    "all": [
+     [
+      "poi-000000000001",
+      2,
+      "Tower"
+     ],
+     [
+      "poi-000000000003",
+      1,
+      "Second"
+     ],
+     [
+      "poi-000000000002",
+      1,
+      "Far east"
+     ],
+     [
+      "poi-000000000008",
+      1,
+      "South"
+     ]
+    ],
+    "at": [
+     [
+      "poi-000000000001",
+      "poi-000000000003"
+     ],
+     [
+      "poi-000000000002"
+     ],
+     [],
+     [
+      "poi-000000000008"
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "t": 31000,
+   "ask": null,
+   "res": null,
+   "after": {
+    "version": 5,
+    "gen": 1,
+    "all": [
+     [
+      "poi-000000000001",
+      2,
+      "Tower"
+     ],
+     [
+      "poi-000000000003",
+      1,
+      "Second"
+     ],
+     [
+      "poi-000000000002",
+      1,
+      "Far east"
+     ],
+     [
+      "poi-000000000008",
+      1,
+      "South"
+     ]
+    ],
+    "at": [
+     [
+      "poi-000000000001",
+      "poi-000000000003"
+     ],
+     [
+      "poi-000000000002"
+     ],
+     [],
+     [
+      "poi-000000000008"
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "t": 61000,
+   "ask": {
+    "url": "BASE/v1/poi/live",
+    "inm": "\"e5\""
+   },
+   "res": {
+    "status": 304,
+    "text": ""
+   },
+   "after": {
+    "version": 5,
+    "gen": 1,
+    "all": [
+     [
+      "poi-000000000001",
+      2,
+      "Tower"
+     ],
+     [
+      "poi-000000000003",
+      1,
+      "Second"
+     ],
+     [
+      "poi-000000000002",
+      1,
+      "Far east"
+     ],
+     [
+      "poi-000000000008",
+      1,
+      "South"
+     ]
+    ],
+    "at": [
+     [
+      "poi-000000000001",
+      "poi-000000000003"
+     ],
+     [
+      "poi-000000000002"
+     ],
+     [],
+     [
+      "poi-000000000008"
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "t": 121000,
+   "ask": {
+    "url": "BASE/v1/poi/live",
+    "inm": "\"e5\""
+   },
+   "res": {
+    "status": 500,
+    "text": "down"
+   },
+   "after": {
+    "version": 5,
+    "gen": 1,
+    "all": [
+     [
+      "poi-000000000001",
+      2,
+      "Tower"
+     ],
+     [
+      "poi-000000000003",
+      1,
+      "Second"
+     ],
+     [
+      "poi-000000000002",
+      1,
+      "Far east"
+     ],
+     [
+      "poi-000000000008",
+      1,
+      "South"
+     ]
+    ],
+    "at": [
+     [
+      "poi-000000000001",
+      "poi-000000000003"
+     ],
+     [
+      "poi-000000000002"
+     ],
+     [],
+     [
+      "poi-000000000008"
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "t": 126000,
+   "ask": {
+    "url": "BASE/v1/poi/live",
+    "inm": "\"e5\""
+   },
+   "res": {
+    "status": 200,
+    "etag": "\"e6\"",
+    "text": "{\"v\":6,\"pois\":[{\"id\":\"poi-000000000001\",\"rev\":3,\"doc\":{\"v\":1,\"id\":\"poi-000000000001\",\"name\":\"Moved\",\"place\":{\"px\":999,\"py\":499,\"x\":10,\"z\":20,\"y\":0,\"ground\":\"snap\",\"r\":[0,0,0,1],\"s\":1},\"parts\":[{\"key\":\"a\",\"mesh\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"t\":[0,0,0],\"r\":[0,0,0,1],\"s\":[1,1,1],\"collide\":\"mesh\",\"shadow\":true,\"materials\":[{\"texture\":null,\"color\":[1,1,1,1],\"emissive\":null,\"emissiveColor\":[0,0,0],\"alpha\":\"opaque\",\"cutoff\":0.5,\"twoSided\":false,\"wrap\":[\"repeat\",\"repeat\"],\"filter\":\"linear\",\"uv\":{\"offset\":[0,0],\"scale\":[1,1],\"rotation\":0}}]}]}}]}"
+   },
+   "after": {
+    "version": 6,
+    "gen": 2,
+    "all": [
+     [
+      "poi-000000000001",
+      3,
+      "Moved"
+     ]
+    ],
+    "at": [
+     [],
+     [],
+     [
+      "poi-000000000001"
+     ],
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "t": 186000,
+   "ask": {
+    "url": "BASE/v1/poi/live",
+    "inm": "\"e6\""
+   },
+   "res": {
+    "status": 200,
+    "text": "{\"v\":4,\"pois\":[]}"
+   },
+   "after": {
+    "version": 6,
+    "gen": 2,
+    "all": [
+     [
+      "poi-000000000001",
+      3,
+      "Moved"
+     ]
+    ],
+    "at": [
+     [],
+     [],
+     [
+      "poi-000000000001"
+     ],
+     [],
+     []
+    ]
+   }
+  }
+ ],
+ "kept": {
+  "etag": "\"e6\"",
+  "before": {
+   "version": 6,
+   "gen": 1,
+   "all": [
+    [
+     "poi-000000000001",
+     3,
+     "Moved"
+    ]
+   ],
+   "at": [
+    [],
+    [],
+    [
+     "poi-000000000001"
+    ],
+    [],
+    []
+   ]
+  },
+  "after": {
+   "version": 6,
+   "gen": 1,
+   "all": [
+    [
+     "poi-000000000001",
+     3,
+     "Moved"
+    ]
+   ],
+   "at": [
+    [],
+    [],
+    [
+     "poi-000000000001"
+    ],
+    [],
+    []
+   ]
+  }
+ }
+}

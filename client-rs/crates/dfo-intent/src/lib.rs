@@ -750,6 +750,12 @@ pub trait WorldSource {
     fn gs_rows(&mut self) -> Option<Box<dyn std::any::Any>> {
         None
     }
+
+    /// The approved POIs the world's POI host stands (src/scenes/poiHost.js over src/poi/poiFeed.js), in that source's
+    /// own rows type for the app to downcast (dfo-net's `poi_feed::PoiRows`); None for a source that hears no feed.
+    fn poi_rows(&self) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
 }
 
 #[cfg(test)]

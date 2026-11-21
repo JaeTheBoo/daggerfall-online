@@ -83,6 +83,9 @@ pub struct NetWorld {
     orders: Vec<String>,
     /// The game server's events past the room guard since the last frame ([`NetWorld::heard_gs`]).
     gs: Vec<crate::gs::GsEvent>,
+    /// The approved POIs (`src/poi/poiFeed.js`): the game layer runs [`crate::poi_feed::pump`] on it once a frame and
+    /// the POI host reads its rows (`WorldSource::poi_rows`).
+    pub poi: crate::poi_feed::PoiBook,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -636,6 +639,10 @@ impl WorldSource for NetWorld {
 
     fn gs_rows(&mut self) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(self.gs_rows_now()))
+    }
+
+    fn poi_rows(&self) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.poi.rows()))
     }
 }
 
