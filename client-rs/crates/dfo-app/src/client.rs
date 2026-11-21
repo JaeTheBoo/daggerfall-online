@@ -559,6 +559,7 @@ impl Client {
             &mut self.shots,
             &mut self.panels.intents,
             &mut self.panels.feed.shots,
+            &mut self.panels.feed.shot_pictures,
             &mut sb.store,
             &sb.bindings,
             enhanced,

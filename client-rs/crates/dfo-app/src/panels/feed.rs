@@ -145,6 +145,8 @@ pub struct Feed {
     pub town_map: Option<crate::places::TownMap>,
     /// pkg-screens: the Screenshots pane's gallery (shotsPane.js renderShotsPane's reads), None until read.
     pub shots: Option<dfo_ui_panes::shots::ShotsData>,
+    /// pkg-screens: each kept shot's id and its thumbnail and full picture (PNG), read with `shots`.
+    pub shot_pictures: crate::host::shots::ShotPictures,
     /// pkg-screens: the card table panel's model while seated (cardTableHud.js cardHudModel).
     pub card_hud: Option<dfo_arena::card::hud::HudModel>,
     /// The town panel under the compass (townPanelHost.js), None outside a settlement.
