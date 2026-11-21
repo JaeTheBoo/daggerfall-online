@@ -4,6 +4,7 @@
 //! No `unsafe` anywhere.
 #![forbid(unsafe_code)]
 
+pub mod hollow;
 pub mod jungle_layout;
 pub mod jungle_roadside;
 pub mod road_network;

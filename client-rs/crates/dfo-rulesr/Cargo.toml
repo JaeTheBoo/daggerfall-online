@@ -26,6 +26,8 @@ dfo-trades = { path = "../dfo-trades" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 dfo-society = { path = "../dfo-society" }
 dfo-js = { path = "../dfo-js" }
+# a Hollow's site and template pick (sdSite.js)
+dfo-events = { path = "../dfo-events" }
 indexmap = "2"
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
