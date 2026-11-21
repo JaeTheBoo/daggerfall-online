@@ -363,6 +363,8 @@ export const ACT_KINDS = Object.freeze({
   shipyardBuy: money(['yardShips'], (a) => whole(a?.h, 0, 4) && (a.u === undefined || shipNumber(a.u))),
   shipRefit: money(['yardShips'], (a) => shipNumber(a?.u) && pathWord(a.l)),
   shipyardSell: money(['yardShips'], (a) => shipNumber(a?.u) && whole(a.s, 0, 1000)),
+  // the Admiralty's carrack at a harbour office, her number the home's as at the yard
+  admiraltyCarrack: money(['yardShips'], (a) => a?.u === undefined || shipNumber(a.u)),
   cargoBuy: money(['yardCargo'], (a) => cargoAsk(a)),
   cargoSell: money(['yardCargo'], (a) => cargoAsk(a)),
   // men signed on and off ship `u` of the record at an exchange: `n` of them at `p` a man, `k` the port's key
@@ -464,6 +466,7 @@ export const SEAT_OF = Object.freeze({
   shipyardBuy: 'any',
   shipRefit: 'any',
   shipyardSell: 'any',
+  admiraltyCarrack: 'any',
   cargoBuy: 'any',
   cargoSell: 'any',
   crewBuy: 'any',

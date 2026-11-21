@@ -83,8 +83,8 @@
   {
     "name": "STOCK-crew-sold-past-record",
     "file": "src/systems/yardActs.js",
-    "old": "if (!s || yardCrewOf(s) < a.n) return refused(unknown());",
-    "new": "if (!s) return refused(unknown());",
+    "old": "if (!s || shipFromBefore(s) || yardCrewOf(s) < a.n) return refused(unknown());",
+    "new": "if (!s || shipFromBefore(s)) return refused(unknown());",
     "tests": [
       "test/server/seasales_played.test.js"
     ]
@@ -157,7 +157,7 @@
   {
     "name": "STOCK-office-crew-bought-unasked",
     "file": "src/scenes/harbourOffice.js",
-    "old": "if (yardRecorded(uid)) return yardCrewBuy(",
+    "old": "if (yardCrewRecorded(uid)) return yardCrewBuy(",
     "new": "if (false) return yardCrewBuy(",
     "tests": [
       "test/server/seasales_played.test.js"

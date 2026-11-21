@@ -408,5 +408,5 @@ test('CAPT-BOARD the shipwright\'s Harbourmaster tab: the port and the rank, the
   const world = rd('src/scenes/world.js');
   assert.match(world, /return harbourOffice\.model\(\{ uid: model\.uid \?\? null \}\);/);
   assert.match(world, /if \(_officeTickT <= 0 && !gamePaused\(\) && !_loading\) \{\n      _officeTickT = 2; harbourOffice\.tick\(\); captainSay\(\);/);
-  assert.match(world, /carrack: \(price, port\) => \{ const deed = mintDeed\(4, 0, csaNewItemUid\(\), price\); return !!titleDeed\(deed, \{ port: \{ name: port\.name \} \}\); \},/);
+  assert.match(world, /carrack: \(price, port, uid = csaNewItemUid\(\)\) => \{ const deed = mintDeed\(4, 0, uid, price\); return !!titleDeed\(deed, \{ port: \{ name: port\.name \} \}\); \},/);
 });

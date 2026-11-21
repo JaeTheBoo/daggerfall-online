@@ -82,6 +82,8 @@ export const MARQUE_DAYS = 7;
 /** The Admiralty's Carrack: her share off Come Sail Away's own price for the hull. */
 export const ADMIRALTY_OFF = 0.2;
 export const CARRACK_HULL = 4;
+/** What the Admiralty asks for her, gold: the page's office and the server's act read the same. */
+export const ADMIRALTY_PRICE = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));
 /** What a delivery carries, in the board's words. */
 export const CARGOES = Object.freeze([
   'casks of Wayrest wine',
@@ -543,7 +545,7 @@ export function marqueOffer({ crown, perks, gold: purse, held = null }) {
  * @param {{ crown: string, perks: any, gold: number }} o
  */
 export function admiraltyOffer({ crown, perks, gold: purse }) {
-  const price = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));
+  const price = ADMIRALTY_PRICE;
   if (!perks?.admiralty) return { can: false, price, why: `${crown}'s Admiralty sells its carrack to its Commodores.` };
   if ((Number(purse) || 0) < price) return { can: false, price, why: `The Admiralty asks ${gold(price)}.` };
   return { can: true, price, why: '' };

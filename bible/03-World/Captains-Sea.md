@@ -27,7 +27,8 @@ own page (`Eltheric-Ocean.md`).
 - **The harbourmaster's board** (`src/systems/naval/harbourBoard.js`, `src/scenes/harbourOffice.js`). Contracts posted
   daily off the port's key and the world's day, the same for every client: a bounty on a named pirate, a hunt, a
   delivery to another port, a salvage of a sunk merchantman's casks, and the Admiralty's survey through the glass. The
-  office also sells the letter of marque and the Admiralty's carrack.
+  office also sells the letter of marque and the Admiralty's carrack, by the home's act where the server holds the fleet
+  (`admiraltyCarrack`).
 - **The exchange** (`src/systems/naval/tradeGoods.js`). Eleven goods: eight of the Bay (wine, grain, wool, iron, spices,
   silk, silver, ivory) and the Eltheric Ocean's three (ether-amber, starglass, voidsilk). Each crown's ports make some
   and want others, each port twists by one good, prices drift daily the same for every client, with a spread and a
@@ -102,7 +103,8 @@ The page lays the judge's count on her through the host's own strike, so her sta
 as before. A fire's harm is laid when it is set; her flames burn on for the eye. Another ship's blow lays nothing on a
 ship the judge counts. Struck by that count she is taken once by the home's act, and her hold is rolled on the home's
 seed into the pack, a lawful ship's goods marked as her owner's. Sunk by it, each of her casks is hauled once the same
-way. A ship of the sea fought from a ship the record does not hold counts nothing, and says so.
+way. A ship of the sea fought from a ship the record does not hold counts nothing, and says so. A ship the character
+had before the server held the fleet is in the record, carried in once (`src/systems/fleetCarried.js`).
 
 A ship taken by that count and claimed joins the record's ships by the home's act, once, on her prize deed's value
 with no men aboard, so the yard buys her by the record. A legend is met only in her haunt in her band. Ended by the

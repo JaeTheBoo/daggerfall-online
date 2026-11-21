@@ -362,8 +362,8 @@
   {
     "name": "BOARD-admiralty-price",
     "file": "src/systems/naval/harbourBoard.js",
-    "old": "  const price = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));",
-    "new": "  const price = HULL_PRICES[CARRACK_HULL];",
+    "old": "export const ADMIRALTY_PRICE = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));",
+    "new": "export const ADMIRALTY_PRICE = HULL_PRICES[CARRACK_HULL];",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]

@@ -189,7 +189,8 @@ const legendRow = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 15
  *  taken, its site, its crown, a bounty's class and the ships it counted. @param {unknown} v */
 const taskRow = (v) => Array.isArray(v) && v.length === 13 && typeof v[0] === 'string' && JOB_ID_RE.test(v[0]) && whole(v[1], 0, 3) && whole(v[2], 0, 1_000_000) && whole(v[3], 1, 5) && whole(v[4], 0, 5) && (v[5] === 0 || v[5] === 2) && whole(v[6], 0, 0xffffffff) && whole(v[7], 0, Number.MAX_SAFE_INTEGER) && whole(v[8], -100_000, 100_000) && whole(v[9], -100_000, 100_000) && whole(v[10], -1, 2) && whole(v[11], -1, 63) && Array.isArray(v[12]) && v[12].length <= 5 && v[12].every((/** @type {unknown} */ s) => whole(s, 0, 0xffffffff));
 const tierCount = (/** @type {unknown} */ n) => Number.isInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= YARD_TIERS_MOST;
-/** A ship of the yard's record: her number, her hull, the value her sale reads, and her refits by line. @param {unknown} v */
+/** A ship of the yard's record: her number, her hull, the value her sale reads, her refits by line, and `b` 1 for one
+ *  from before the server held the fleet (fleetCarried.js). @param {unknown} v */
 const yardShip = (v) => {
   const s = /** @type {any} */ (v);
   return (
@@ -197,6 +198,7 @@ const yardShip = (v) => {
     Number.isSafeInteger(s.u) && s.u > 0 &&
     Number.isInteger(s.h) && s.h >= 0 && s.h <= 4 &&
     Number.isSafeInteger(s.v) && s.v >= 0 && s.v <= YARD_VALUE_MOST &&
+    (s.b === undefined || s.b === 1) &&
     (s.c === undefined || (Number.isSafeInteger(s.c) && s.c >= 0 && s.c <= YARD_CREW_MOST)) &&
     (s.r === undefined || (record(s.r) && Object.entries(s.r).every(([k, n]) => YARD_KEY_RE.test(k) && tierCount(n))))
   );

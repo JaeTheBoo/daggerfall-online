@@ -2,9 +2,10 @@
 // The yard's and the exchange's money acts where the server holds the fleet (`ownMode` `fleet:server`). The ships the
 // character bought this way are the server's record (`yardShips`: the home's number, hull, value, refits and the men
 // aboard, `c`, her whole where unset), and so are the goods bought at an exchange (`yardCargo`). A ship is bought,
-// refitted and sold at the counter's own law (systems/shipyards.js). A good or a man is dealt at the price the page's
-// exchange asks, held between the port's least and most for the day (naval/tradeGoods.js exchangeOf), an isle's port
-// past the Veil too: the captain's stars and the town's economy are the page's, so the judge reads their range. Pure.
+// refitted and sold at the counter's own law (systems/shipyards.js); a ship from before (fleetCarried.js) is refitted
+// so, and sold for none of the record's gold. A good or a man is dealt at the price the page's exchange asks, held
+// within the port's least and most for the day (naval/tradeGoods.js exchangeOf), an isle's port past the Veil too: the
+// captain's stars and the town's economy are the page's, so the judge reads their range. Pure.
 import { totalGoldAmount, deductGold, addGold } from './court.js';
 import { goldEarned, carriedWeight } from './inventory.js';
 import { entityMaxEncumbrance } from '../combat/formulas.js';
@@ -25,6 +26,8 @@ import { townBuyFactor, townSaleFactor, TOWN_BASE, TOWN_PROSPERITY_MAX } from '.
 import { sharedClassicMinutes, cellOfRoom, WORLD_CELL } from '../net/wire.js';
 import { SEA_RING } from '../net/fortLaw.js';
 import { YARD_SHIPS_MOST, YARD_GOOD_MOST } from '../net/realm/saveOwners.js';
+import { shipFromBefore } from './fleetCarried.js';
+import { ADMIRALTY_PRICE, CARRACK_HULL } from './naval/harbourBoard.js';
 import { t } from './textManager.js';
 
 /** The days around the judge's own an exchange's price is read on: a page's day turns at its own moment. */
@@ -151,6 +154,7 @@ const goodName = (/** @type {string} */ g) => goodById(g)?.name ?? t('yard.thatG
 const soldOut = (/** @type {string} */ g) => t('yard.soldOut', 'The exchange sells no more {name} today.', { name: goodName(g) });
 const takesNone = (/** @type {string} */ g) => t('yard.takesNone', 'The exchange will take no more {name} today.', { name: goodName(g) });
 const cargoShort = (/** @type {number} */ p) => t('yard.cargoShort', 'Not enough gold - {p} a unit.', { p });
+const admiraltyShort = () => t('yard.admiraltyShort', 'The Admiralty asks {g} gold.', { g: ADMIRALTY_PRICE.toLocaleString('en-US') });
 
 /** The acts' rules (realmActRules.js). */
 export const YARD_RULES = Object.freeze({
@@ -181,14 +185,26 @@ export const YARD_RULES = Object.freeze({
     entity.yardShips = yardShipsOf(entity).map((x) => (x.u === s.u ? { ...x, r: { ...(x.r ?? {}), [a.l]: tier + 1 } } : x));
     return done();
   },
-  /** Ship `u` of the record sold back, her hull `s` thousandths whole: her worth off the record, at the counter's law. */
+  /** Ship `u` of the record sold back, her hull `s` thousandths whole: her worth off the record, at the counter's law.
+   *  A ship from before leaves the record for none of its gold: the page pays her sale as the sea's gain. */
   shipyardSell: (/** @type {any} */ entity, /** @type {any} */ a) => {
     if (!townSeat(a).ok) return refused(SHIPYARD_TEXT.notPort);
     const s = yardShipOf(entity, a.u);
     if (!s) return refused(unknown());
-    const offer = shipSalePrice(shipWorth(yardRecOf(s), a.s / 1000), yardSkills(entity));
+    const offer = shipFromBefore(s) ? 0 : shipSalePrice(shipWorth(yardRecOf(s), a.s / 1000), yardSkills(entity));
     entity.yardShips = yardShipsOf(entity).filter((x) => x.u !== s.u);
     paid(entity, offer);
+    return done();
+  },
+  /** The Admiralty's carrack bought at a port, her number `u` the home's, at the Admiralty's own price and value. A
+   *  Commodore's rank is the captain's ledger's, the page's word, as the captain's stars are. */
+  admiraltyCarrack: (/** @type {any} */ entity, /** @type {any} */ a) => {
+    if (!townSeat(a).ok) return refused(SHIPYARD_TEXT.notPort);
+    const book = yardShipsOf(entity);
+    if (!uidOk(a.u) || book.some((s) => s.u === a.u) || book.length >= YARD_SHIPS_MOST) return refused(unknown());
+    if (totalGoldAmount(entity) < ADMIRALTY_PRICE) return refused(admiraltyShort());
+    deductGold(entity, ADMIRALTY_PRICE);
+    entity.yardShips = [...book, { u: a.u, h: CARRACK_HULL, v: ADMIRALTY_PRICE }];
     return done();
   },
   /** `n` of good `g` bought at the exchange of port `k` at `p` a unit. */
@@ -231,12 +247,13 @@ export const YARD_RULES = Object.freeze({
     return done();
   },
   /** `n` men signed on to ship `u` of the record at the exchange of port `k` at `p` a man. The men she lost at sea no
-   *  server saw, so the record counts her full at her whole however many she signs on past it. */
+   *  server saw, so the record counts her full at her whole however many she signs on past it. A ship from before
+   *  deals her men as the page did, never by these acts. */
   crewBuy: (/** @type {any} */ entity, /** @type {any} */ a) => {
     const seat = townSeat(a);
     if (!seat.ok) return refused(notPort());
     const s = yardShipOf(entity, a.u);
-    if (!s || hullCrew(s.h) <= 0) return refused(CREW_TRADE_TEXT.noCrew);
+    if (!s || shipFromBefore(s) || hullCrew(s.h) <= 0) return refused(CREW_TRADE_TEXT.noCrew);
     if (a.n > hullCrew(s.h)) return refused(CREW_TRADE_TEXT.full);
     const r = seat.place ? crewAt(seat.place, a.k) : null;
     if (seat.place && !r) return refused(notPort());
@@ -253,7 +270,7 @@ export const YARD_RULES = Object.freeze({
     const seat = townSeat(a);
     if (!seat.ok) return refused(notPort());
     const s = yardShipOf(entity, a.u);
-    if (!s || yardCrewOf(s) < a.n) return refused(unknown());
+    if (!s || shipFromBefore(s) || yardCrewOf(s) < a.n) return refused(unknown());
     const r = seat.place ? crewAt(seat.place, a.k) : null;
     if (seat.place && !r) return refused(notPort());
     if (r && a.n > r.buys) return refused(CREW_TRADE_TEXT.noneWanted);

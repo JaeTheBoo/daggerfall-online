@@ -8955,7 +8955,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     ports: () => navalPortList(),
     seaAt: openSea,   // INLAND-PORTS (Mac, 2026-10-15: "Fix harbour seaAt too"): the open sea - a bounty's or a salvage's site, a chart's cache and a cargo's port never by a lake inland; AUDIT CAPTAIN'S SEA B10's edge is openSea's own
     waters: () => { const p = playerTravelPixel(); return etherSea && inEther(p.x, p.y) ? null : navalCrownOf(p.x, p.y, navalCapitals(), _questRegionIndex()).name; },   // ETHER-SEA: no crown's waters past the Veil
-    carrack: (price, port) => { const deed = mintDeed(4, 0, csaNewItemUid(), price); return !!titleDeed(deed, { port: { name: port.name } }); },
+    carrack: (price, port, uid = csaNewItemUid()) => { const deed = mintDeed(4, 0, uid, price); return !!titleDeed(deed, { port: { name: port.name } }); },
     stow: (hold, item) => addItem(hold, item),   // CAPT-TRADE: goods into her hold
     etherGoods: () => etherOut, town: townEcon,   // AUDIT CAPTAIN'S SEA B16: the other sea's goods listed where the captain may sail for them; SEA-TRADE: the port town's economy
   });

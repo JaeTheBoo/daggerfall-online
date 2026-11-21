@@ -38,6 +38,7 @@ import { inBay, bayToPicture, tamrielFit } from '../../src/world/tamriel/tamriel
 import { inEther } from '../../src/world/ethericSea.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { seaDayStart } from './seaDay.mjs';
+import { fleetCarried } from '../../src/systems/fleetCarried.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -172,6 +173,21 @@ test("a sea fight's rules: a ship met where the seat sails at a class the sea se
   assert.equal(SEA_RULES.seaCask(e, { r: R(5), s: S2, n: 0 }).ok, true);
   assert.equal(SEA_RULES.seaCask(e, { r: R(6), s: S2, n: 0 }).ok, false, 'a cask hauled twice');
   assert.equal(SEA_RULES.seaCask(e, { r: R(6), s: S2, n: n }).ok, false, 'a cask she never had');
+});
+
+test("a ship from before, carried into the record (fleetCarried.js), fights as a ship the yard sold: her balls count at her hull's guns and her refits (mutants: the refits dropped)", { skip }, (t) => {
+  t.after(clockOff);
+  clockOn();
+  const save = { modData: { Fleet: { ships: [{ uid: SHIP.u, hull: SHIP.h, upgrades: { guns: 2 } }] } } };
+  assert.equal(fleetCarried(save), 1);
+  const carried = sheetOf(/** @type {any} */ (save).yardShips);
+  const sold = sheetOf([{ ...SHIP, r: { guns: 2 } }]);
+  for (const entity of [carried, sold]) {
+    assert.equal(SEA_RULES.seaMeet(entity, { s: SEED, c: SLOOP, ...AT, w: 0 }).ok, true);
+    assert.equal(SEA_RULES.seaShot(entity, { r: R(1), ...broadside(1) }).ok, true);
+  }
+  assert.ok(fightRowOf(carried, SEED)[2] < SHIP_CLASSES[SLOOP].hullHp, 'her balls counted');
+  assert.deepEqual(fightRowOf(carried, SEED), fightRowOf(sold, SEED), "the yard's ship's harm");
 });
 
 test("the record's bounds: a full record lets a finished fight go first; the Captain's Due's most is the set's own; a fight's value outside its law is refused", () => {

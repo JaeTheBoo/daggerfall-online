@@ -17,7 +17,7 @@
 //   ports() -> port[]          every port of the map (its towns - FIELD BUGS 2026-10-13c PORT-TOWNS)
 //   seaAt(px, py) -> bool      a map pixel of open sea (a site's water; the sea beside a port a cargo goes to)
 //   waters() -> crown | null   the crown of the waters the captain sails
-//   carrack(price, port) -> bool  the Admiralty's carrack's title to the Fleet's book (systems/fleet.js titleDeed)
+//   carrack(price, port, uid?) -> bool  the Admiralty's carrack's title to the Fleet's book (systems/fleet.js titleDeed), her number the home's where it gives one
 //   stow(hold, item)           an item into a ship's hold (CAPT-TRADE)
 //   etherGoods() -> bool       whether the captain may sail for the Eltheric Ocean's goods (AUDIT CAPTAIN'S SEA B16)
 //   town                       SEA-TRADE: the town economy (scenes/townEconHost.js) - `exchangeAt(port)` the port town's
@@ -59,7 +59,7 @@ import { markCounterBought } from '../systems/tradeModes.js'; // SEA-TRADE: a go
 import { chartAboard, chartSite, mintChart, cacheGold, CHART_SITE } from '../systems/naval/treasureCharts.js';
 import { t } from '../systems/textManager.js'; // FIELD BUGS 2026-10-13c PORT-TOWNS: a cargo voided, in the player's language
 import { noteAct } from '../systems/questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
-import { yardHeld, yardGoodHeld, yardCargoBuy, yardCargoSell, yardRecorded, yardCrewHeld, yardCrewBuy, yardCrewSell, seaKindOf } from './yardHeld.js'; // where the server holds the fleet
+import { yardHeld, yardGoodHeld, yardCargoBuy, yardCargoSell, yardCrewRecorded, yardCrewHeld, yardCrewBuy, yardCrewSell, seaKindOf, yardCarrack } from './yardHeld.js'; // where the server holds the fleet
 
 const gold = (n) => `${Math.round(n).toLocaleString('en-US')} gold`;
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
@@ -226,16 +226,24 @@ export function createHarbourOffice(deps) {
       text: `${port.crown}'s letter of marque is yours for ${days(o.days)}. ${port.crown} counts its rivals' ships as fair prizes, but their own crowns still call it piracy.`,
     }; // AUDIT CAPTAIN'S SEA L14
   }
-  /** The Admiralty's carrack bought of this port's crown - her title to the Fleet's book. */
+  /** The Admiralty's carrack bought of this port's crown - her title to the Fleet's book. Where the server holds the
+   *  fleet she is bought by its act, so she is a ship of its record: her number the home's, her gold its change. */
   function buyCarrack() {
     const port = portHere();
     if (!port?.crown) return { ok: false, text: '' };
     const o = admiraltyOffer({ crown: port.crown, perks: perksAt(port.crown), gold: deps.gold?.() ?? 0 });
     if (!o.can) return { ok: false, text: o.why };
+    const bought = { ok: true, text: `The Admiralty's carrack is yours. It is waiting at ${port.name}. See Holdings > Fleet.` };
+    if (yardHeld())
+      return yardCarrack().then((answer) => {
+        // her title here, at this port and the Admiralty's price; where it cannot be, the yard's next look titles her
+        if (answer.ok) deps.carrack?.(o.price, port, answer.uid);
+        return answer.ok ? bought : answer;
+      });
     if (!deps.carrack?.(o.price, port))
       return { ok: false, text: "The Admiralty's yard has no carrack to give today." };
     deps.pay?.(o.price);
-    return { ok: true, text: `The Admiralty's carrack is yours. It is waiting at ${port.name}. See Holdings > Fleet.` };
+    return bought;
   }
 
   /**
@@ -388,7 +396,7 @@ export function createHarbourOffice(deps) {
     const k = Math.min(asked(n), r.sells, Math.floor((deps.gold?.() ?? 0) / r.sell));
     if (k <= 0) return { ok: false, text: CREW_TRADE_TEXT.short(r.sell) };
     // a ship of the server's record signs her men on by its act, as many as she has room for, its gold the home's change
-    if (yardRecorded(uid)) return yardCrewBuy(port, uid, Math.min(k, s.room), r.sell).then((x) => (x.ok ? crewBoughtHeld(port, day, deal, r, Math.min(k, s.room)) : x));
+    if (yardCrewRecorded(uid)) return yardCrewBuy(port, uid, Math.min(k, s.room), r.sell).then((x) => (x.ok ? crewBoughtHeld(port, day, deal, r, Math.min(k, s.room)) : x));
     const on = deal.signOn(k),
       got = on.n; // her whole the most she takes
     deps.pay?.(got * r.sell);

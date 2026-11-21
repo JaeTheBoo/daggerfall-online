@@ -7,7 +7,7 @@
 // is read as this build's; and an act's rule reads the character's id from the request, the home's own, so the page
 // never picks the dice a rule seeds. Every restore, rule and boot runs as an online page (asOnlinePage), so a price, a
 // cap or an account reads the online numbers. A money act answers its gold as coin and paper apart (`own`); a boot
-// runs the loan pass and, once, crosses the deeds the server never recorded.
+// runs the loan pass and, once each, crosses the deeds the server never recorded and carries the fleet into its record.
 import { TextDecoder } from 'node:util';
 import { createHash } from 'node:crypto';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
@@ -54,6 +54,7 @@ import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.j
 import { piecesAnswered } from '../../src/net/realm/actKinds.js';
 import { craftRead, craftMoved } from '../../src/net/realm/craftBook.js';
 import { craftHeld } from './craftHeld.js';
+import { fleetCarried } from '../../src/systems/fleetCarried.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
@@ -276,10 +277,13 @@ export function giftIdOf(a) {
 function judged(m, k, id, boot, spellsByIndex) {
   let entity = null;
   let bank = null;
+  /** @type {number | null} the ships the boot carried into the record, where the home asked it to (`fx`) */
+  let fleet = null;
   try {
     if (boot) {
       bootLeveling(m.save);
       bank = bootBank(m.save);
+      if (m.a?.fx === 1) fleet = fleetCarried(m.save);
     }
     // an act reads the curse as the save holds it, so a cure's book is the cure's (a boot repairs, as a page's load)
     entity = restoredSheet({ ...m.save, v: SAVE_VERSION }, spellsByIndex, { repairCurses: boot });
@@ -292,7 +296,8 @@ function judged(m, k, id, boot, spellsByIndex) {
     if (boot) {
       const loans = bootLoans(entity, m.save);
       const own = goldMove(before, countGold(entity));
-      const report = { ...bank, ...loans };
+      // the home marks the fleet carried by this count's being here, so a ship it adds after is never carried
+      const report = { ...bank, ...loans, ...(fleet === null ? {} : { fleet }) };
       return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex), ...(Object.keys(own).length ? { own } : {}), report }, k, id };
     }
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;

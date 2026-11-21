@@ -55,7 +55,7 @@ import { MOBILE } from '../systems/naval/navalBoarding.js'; // AUDIT SHIPYARDS L
 import { createCrewSignBook } from './crewSignBook.js'; // CREW-SIGNED: a recruit signed once online
 import { crewSignOf } from '../net/crewSignLaw.js';
 import { cabinSaleBack } from './decor/decorRoomPay.js';
-import { yardHeld, yardRecorded, yardBuy, yardSell, yardRefit, seaPaid } from './yardHeld.js'; // where the server holds the fleet
+import { yardHeld, yardRecorded, yardFromBefore, yardBuy, yardSell, yardRefit, seaPaid } from './yardHeld.js'; // where the server holds the fleet
 import { yardShown } from './yardHeld.js';
 
 /** The window's pages, in its tabs' order. */
@@ -85,10 +85,11 @@ export function createShipyardHost(deps) {
       cabinPaid.delete(uid);
     }
   };
-  /** The ships whose sale the home made, by her number, while the sale is asked again to be carried out here. */
-  const yardSold = new Set();
-  const soldByHome = (uid, again) => {
-    yardSold.add(uid);
+  /** The ships whose sale the home made, by her number, while the sale is asked again to be carried out here: true for
+   *  one from before, whose sale the home paid none of, so it is paid here as the sea's gain. */
+  const yardSold = new Map();
+  const soldByHome = (uid, again, fromBefore = false) => {
+    yardSold.set(uid, fromBefore);
     try {
       return again();
     } finally {
@@ -365,8 +366,10 @@ export function createShipyardHost(deps) {
       // carried out here with the cabin's half in hand, and its gold is the home's change
       const cabin = cabinPaid.get(uid) ?? null;
       const share = s.row.status?.maxHull > 0 ? s.row.status.hull / s.row.status.maxHull : 1;
-      if (yardRecorded(uid) && !yardSold.has(uid))
-        return yardSell(uid, share).then((r) => (r.ok ? soldByHome(uid, () => soldWith(uid, cabin, () => act(site, verb, a, b))) : said(false, r.text)));
+      if (yardRecorded(uid) && !yardSold.has(uid)) {
+        const fromBefore = yardFromBefore(uid);
+        return yardSell(uid, share).then((r) => (r.ok ? soldByHome(uid, () => soldWith(uid, cabin, () => act(site, verb, a, b)), fromBefore) : said(false, r.text)));
+      }
       // AUDIT SHIPYARDS L1-1: a placing armed with her deed or her parts (Bring her here with no berth, her parts Used) is
       // let go first - its click would stand her again off the item the sale spends, a ship sold twice
       const c = csa();
@@ -383,8 +386,8 @@ export function createShipyardHost(deps) {
       forgetShip(uid);
       (deps.forgetBoat ?? ((u) => naval()?.forgetBoat?.(u)))(uid); // AUDIT SHIPYARDS L1-6: whatever the sea fight's switch
       csa()?.forgetHold?.(uid);
-      // the home paid a sale it made; one no record holds is the sea's gain, never a trade's
-      const paidHere = !yardSold.has(uid);
+      // the home paid a sale it made; one no record prices is the sea's gain, never a trade's
+      const paidHere = !yardSold.has(uid) || yardSold.get(uid) === true;
       if (yardHeld() && paidHere) seaPaid(offer, rec);
       if (yardHeld()) deps.traded?.();
       if (yardHeld()) deps.changed?.();

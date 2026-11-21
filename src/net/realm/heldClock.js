@@ -5,7 +5,7 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof, law and spoils books.
+// run once, the crossing (`dx`), the fleet carried in (`fx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof, law and spoils books.
 import { handPlacesOf } from './handPlace.js';
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
@@ -104,10 +104,11 @@ const journeyKeptOf = (v) => {
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
  * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
- * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, `lo` the last loiter.
+ * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `fx` the fleet carried into the
+ * server's record (systems/fleetCarried.js), `jv` the last journey, `lo` the last loiter.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null, lo?: number,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -145,7 +146,7 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} */
   const out = {};
   const cb = claimBookOf(o.cb);
   if (cb) out.cb = cb;
@@ -178,6 +179,7 @@ function sequencesOf(o) {
       ...(e.r === 1 ? { r: /** @type {1} */ (1) } : {}),
     }));
   if (o.dx === 1) out.dx = 1;
+  if (o.fx === 1) out.fx = 1;
   const jv = journeyKeptOf(o.jv);
   if (jv) out.jv = jv;
   const pr = practiceOf(o.pr);

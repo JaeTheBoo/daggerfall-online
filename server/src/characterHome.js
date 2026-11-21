@@ -104,6 +104,7 @@ import { lessonUnowed } from './homeSkills.js';
 import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
+import { fleetCarryAsk, fleetCarriedBy } from './homeFleet.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { pocketAsked } from './homePocket.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
@@ -2131,7 +2132,10 @@ export class Character {
   async _booted(id, text) {
     const save = parsed(text);
     if (!save || typeof save !== 'object' || Array.isArray(save) || !judgeOn(this.env)) return text;
-    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));
+    // the fleet from before is carried in on the whole save alone (homeFleet.js)
+    const carry = fleetCarryAsk(relayCfgValue(cfgHeld.cfg, this.env, 'ownMode'), heldOf(save.held));
+    let r = await askJudge(this.env, id, BOOT_KIND, carry, /** @type {string} */ (text));
+    const carried = fleetCarriedBy(carry, r);
     // a field of the page's that the judge could not read is no veto, so the boot is asked again of the server's
     // fields alone, the page's left out as empty
     if (!r.ok && !judgeAway(r.why)) {
@@ -2152,7 +2156,7 @@ export class Character {
     // the deeds cross once: the mark rides the held clock, which only the home writes
     const held = heldOf(save.held);
     const crossed = held?.dx === 1;
-    if (!moved.length && !r.own && crossed) return text;
+    if (!moved.length && !r.own && crossed && !carried) return text;
     if (moved.length) console.log(`fields: ${id} boot set ${moved.join(', ')}`);
     const next = withServerSet(save, r.set);
     // the boot's gold, the call-in's draw on the purse and its letters, goes into the save the page is handed
@@ -2161,6 +2165,7 @@ export class Character {
     await lawDefaulted(this.env, id, save, out);
     // a newborn's first boot starts the held clock with the mark, so a deed it buys later is never crossed
     if (!crossed) out.held = { ...(held ?? newHeld()), dx: 1 };
+    if (carried) out.held = { ...out.held, fx: 1 };
     return JSON.stringify(out);
   }
 
