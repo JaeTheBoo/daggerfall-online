@@ -71,7 +71,8 @@ fn the_staff_messages_ask_and_ok_as_the_js_does() {
     let mut shown: Vec<Value> = Vec::new();
     // every request goes out at once and its answer comes back, as `call` answers the JS's
     let pump = |w: &mut NetWorld, sent: &mut Vec<Value>, shown: &mut Vec<Value>| loop {
-        let asks = w.take_account_asks();
+        // the seats list is asked on a signed-in tick too; this fixture covers the staff asks only
+        let asks: Vec<_> = w.take_account_asks().into_iter().filter(|a| a.path != "/v1/seats/list").collect();
         if asks.is_empty() {
             break;
         }

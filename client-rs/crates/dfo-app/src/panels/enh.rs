@@ -32,8 +32,8 @@ use dfo_ui_enhanced::goods::store_filter::{
 use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
 use dfo_ui_enhanced::menu::enhanced_menu::{
-    self, Confirm, Detail, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode, PauseTab, RowValue, Section,
-    SettingRow, SettingsData, SettingsSection, OPT_FILTERS,
+    self, Block, Confirm, Detail, JournalData, JournalRow, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode,
+    PauseTab, RowValue, Section, SettingRow, SettingsData, SettingsSection, OPT_FILTERS,
 };
 use dfo_ui_enhanced::play::hotbar::{hotbar_size, sheet as hotbar_sheet, HotbarData, Shape, Slot};
 use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
@@ -574,6 +574,15 @@ impl EnhPanel {
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => {
+                let mut d = live_menu(d, p);
+                live_post(&mut d, c.feed);
+                if let (Some(enhanced_menu::Window::Season(w)), Some(src)) = (&mut d.window, &c.feed.season) {
+                    *w = dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+                        scroll: w.scroll,
+                        ..season_from(wall_ms(), src)
+                    };
+                }
+                let d = &d;
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
                     Some(Over::Timers(t)) => {
@@ -833,9 +842,9 @@ impl EnhPanel {
             Kind::Menu(d) => {
                 // The menu's panes keep no length: a turn down stands only while it brings a new line into view.
                 let old = d.scroll;
-                let before = enhanced_menu::sheet(v, d);
+                let before = enhanced_menu::sheet(v, &live_menu(d, c.player));
                 d.scroll = (old + dy).max(0.0);
-                if dy > 0.0 && !shows_more(&before.words(), &enhanced_menu::sheet(v, d).words()) {
+                if dy > 0.0 && !shows_more(&before.words(), &enhanced_menu::sheet(v, &live_menu(d, c.player)).words()) {
                     d.scroll = old;
                 }
             }
@@ -875,6 +884,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             (s.category, s.scroll, d.scroll) = (i, 0.0, 0.0);
             pick_row(s, None);
         }
+        MenuRequest::JournalPage(id) => d.journal.on = id,
         MenuRequest::ConfirmNo => d.confirm = None,
         MenuRequest::CloseSheet => s.sheet_open = false,
         MenuRequest::Inside => {}
@@ -914,10 +924,12 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let tab = (d.confirm.take().is_some_and(|c| c.title == RESTORE_TAB)).then_some(s.category);
             return Ok(Out::Prefs(defaults(tab)));
         }
-        // shortcut: search typing, All off with its Restore, a row's own door (an open row) and the bindings are the
-        // classic settings screen's; upgrade when the menu takes typed text and the Features tiles' classic segments.
+        // shortcut: All off with its Restore, a row's own door (an open row) and the bindings are the classic settings
+        // screen's; upgrade with the Features tiles' classic segments.
+        MenuRequest::Search => s.searching = true,
+        // a row's own door: the Overhauls link is the menu's own page (settingsPane.js openRow 'link:overhauls')
+        MenuRequest::RowAct(ref k) if k == "link:overhauls" => d.section = Section::Overhauls,
         MenuRequest::CategoryCard
-        | MenuRequest::Search
         | MenuRequest::RowAct(_)
         | MenuRequest::AllOff
         | MenuRequest::Restore
@@ -929,13 +941,34 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         // The pause face's doors put their window up at once (src/ui/enhanced/enhancedMenu.js openTimers, openShop,
         // the post's envelope and the season's laurel) and still ask the world for its rows.
         // shortcut: the timers' and shop's windows draw as the held face (Window::Other) until their rows are on the
-        // wire; the post shows once the world's rows come. PARTLY.
+        // wire; the post looks in the mailbox until rows come, and no post rows are on the wire yet. PARTLY.
         MenuRequest::OpenTimers | MenuRequest::OpenShop => {
             d.window = Some(enhanced_menu::Window::Other);
             return Err(r);
         }
+        // the envelope's window up at once, looking in the mailbox until the world's rows come (enhancedPost.js)
+        MenuRequest::Post(dfo_ui_enhanced::menu::enhanced_post::PostRequest::OpenWindow) => {
+            use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostData};
+            d.window = Some(enhanced_menu::Window::Post(PostData {
+                state: PostBoxState::Unknown,
+                post: Vec::new(),
+                busy: false,
+                claiming_all: false,
+                opened: None,
+                said: None,
+                reports: Some(None),
+                report: None,
+                scroll: 0.0,
+            }));
+            return Err(r);
+        }
+        // enhancedReport.js: the post's report doors swap its pane for the form or the inbox, and Back steps out again;
+        // the looks and the send still go to the world.
+        MenuRequest::Post(ref q) if matches!(d.window, Some(enhanced_menu::Window::Post(_))) && report_pane(d, q) => {
+            return Err(r);
+        }
         MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
-            d.window = Some(enhanced_menu::Window::Season(Default::default()));
+            d.window = Some(enhanced_menu::Window::Season(season_now()));
             return Err(r);
         }
         MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Close)
@@ -946,6 +979,193 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         r => return Err(r),
     }
     Ok(Out::None)
+}
+
+/// The season book as the clock alone says it (seasonBook.js seasonBookModel with no boards read): the realm's season,
+/// and the Witches' Festival coming or on. The boards' standings and the seats' season are the world's.
+fn season_now() -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    season_at(now)
+}
+
+fn season_at(now: f64) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    season_from(now, &serde_json::json!({}))
+}
+
+/// The book from what the window reads (`src`: the boards and whether anyone is signed in), at `now`.
+fn season_from(now: f64, src: &serde_json::Value) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    use dfo_ui_enhanced::menu::enhanced_season::{SeasonData, SeasonDoor, SeasonRow, SeasonSection};
+    use serde_json::Value;
+    let fest = dfo_trades::festival::festival_next(now).map(|f| (f.from_ms, f.to_ms));
+    let open = dfo_trades::festival::festival_at(now).is_some();
+    let mut src = src.clone();
+    if let Some(o) = src.as_object_mut() {
+        o.insert("now".into(), serde_json::json!(now));
+    }
+    let book = dfo_rulesc::systems::season_book::season_book_model(&src, fest, open);
+    let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(str::to_string);
+    let sections = book.get("sections").and_then(Value::as_array).map(|all| {
+        all.iter()
+            .map(|x| {
+                let at = x.get("at").and_then(Value::as_f64).unwrap_or(now);
+                let rows = x.get("rows").and_then(Value::as_array).map(|r| r.as_slice()).unwrap_or(&[]);
+                SeasonSection {
+                    id: text(x, "id").unwrap_or_default(),
+                    title: text(x, "title").unwrap_or_default(),
+                    sub: text(x, "sub").unwrap_or_default(),
+                    lead: text(x, "lead"),
+                    foot: text(x, "foot"),
+                    left_ms: at - now,
+                    when: utc_words(at + local_offset_min(at) * 60_000.0),
+                    opens: text(x, "atLabel").as_deref() == Some("opens"),
+                    rows: rows
+                        .iter()
+                        .map(|r| SeasonRow {
+                            id: text(r, "id").unwrap_or_default(),
+                            name: text(r, "name").unwrap_or_default(),
+                            standing: text(r, "standing"),
+                            about: text(r, "about").unwrap_or_default(),
+                            door: match text(r, "door").as_deref() {
+                                Some("arena") => Some(SeasonDoor::Arena),
+                                Some("spire") => Some(SeasonDoor::Spire),
+                                _ => None,
+                            },
+                        })
+                        .collect(),
+                }
+            })
+            .collect()
+    });
+    SeasonData { sections, scroll: 0.0 }
+}
+
+/// A moment as "Sat 21 Nov 18:00", as UTC reads it; callers shift it into the player's zone first.
+fn utc_words(ms: f64) -> String {
+    let secs = (ms / 1000.0).floor() as i64;
+    let (days, rest) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+    // days from 1970-01-01 to a civil date (Howard Hinnant's days_from_civil, inverted)
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    const WEEK: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let wd = WEEK[days.rem_euclid(7) as usize];
+    format!("{wd} {day} {} {:02}:{:02}", MONTHS[(month - 1) as usize], rest / 3600, (rest % 3600) / 60)
+}
+
+/// The post window from the service's answers (serverPost.js look, enhancedPost.js draw): the box's state and its
+/// pieces, a piece read showing its body. Before the first answer the window keeps looking.
+fn live_post(d: &mut MenuData, feed: &super::Feed) {
+    use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostItem, PostPiece};
+    use serde_json::Value;
+    let (Some(enhanced_menu::Window::Post(p)), Some(ans)) = (&mut d.window, &feed.post_box) else { return };
+    let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    if ans.get("ok") != Some(&Value::Bool(true)) {
+        p.state = match ans.get("error").and_then(Value::as_str) {
+            Some("post-needs-account") => PostBoxState::Guest,
+            Some("signed-out" | "no-session" | "unauthorized") => PostBoxState::SignedOut,
+            _ => PostBoxState::Error,
+        };
+        return;
+    }
+    let data = ans.get("data").unwrap_or(ans);
+    p.state = PostBoxState::Ready;
+    let heads = data.get("post").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
+    p.post = heads
+        .iter()
+        .filter(|h| h.get("id").and_then(Value::as_str).is_some())
+        .map(|h| PostPiece {
+            id: text(h, "id"),
+            subject: text(h, "subject"),
+            from: text(h, "from"),
+            day: h.get("sentAt").and_then(Value::as_f64).map(|s| day_words(s * 1000.0)).unwrap_or_default(),
+            read: h.get("read") == Some(&Value::Bool(true))
+                || feed.post_read.iter().any(|r| r.get("id") == h.get("id")),
+            claimed: h.get("claimed") == Some(&Value::Bool(true)),
+            item: h.get("item").filter(|i| i.is_object()).map(|i| PostItem {
+                name: text(i, "name"),
+                rarity: i.get("rarity").and_then(Value::as_str).map(str::to_string),
+            }),
+            ware: h.get("ware").and_then(Value::as_str).map(str::to_string),
+            gift: h.get("gift").and_then(Value::as_str).map(|g| vec![g.to_string()]).unwrap_or_default(),
+        })
+        .collect();
+    if let Some(r) = data.get("reports").filter(|r| r.is_object()) {
+        p.reports = Some(Some(r.get("unread").and_then(Value::as_u64).unwrap_or(0) as u32));
+    }
+    if let Some(o) = &mut p.opened {
+        if let Some(whole) = feed.post_read.iter().find(|r| r.get("id").and_then(Value::as_str) == Some(&o.id)) {
+            o.body = whole.get("body").and_then(Value::as_str).map(str::to_string);
+        }
+    }
+}
+
+/// A day as "21 Nov" in the player's own zone (postDayText).
+fn day_words(ms: f64) -> String {
+    let w = utc_words(ms + local_offset_min(ms) * 60_000.0);
+    w.split(' ').skip(1).take(2).collect::<Vec<_>>().join(" ")
+}
+
+/// A report door or a report pane's own press, carried out on the post window; false for any other press.
+fn report_pane(d: &mut MenuData, q: &dfo_ui_enhanced::menu::enhanced_post::PostRequest) -> bool {
+    use dfo_ui_enhanced::menu::enhanced_post::PostRequest as P;
+    use dfo_ui_enhanced::menu::enhanced_report::{
+        ComposeData, InboxData, ReportContext, ReportRequest as R, ReportView, Session, Which,
+    };
+    let Some(enhanced_menu::Window::Post(p)) = &mut d.window else { return false };
+    match q {
+        P::ReportDoor => {
+            let build = option_env!("DFO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).to_string();
+            p.report = Some(ReportView::Compose(ComposeData {
+                session: Session::In,
+                kind: None,
+                subject: String::new(),
+                body: String::new(),
+                focus: None,
+                context: ReportContext { update: None, build: Some(build), app: Some("desktop".into()) },
+                sending: false,
+                mine: None,
+                mine_error: false,
+            }));
+        }
+        // a piece opened shows its body once read (the read itself goes to the service)
+        P::Open(id) => {
+            use dfo_ui_enhanced::menu::enhanced_post::Opened;
+            p.opened = Some(Opened { id: id.clone(), body: None, failed: false });
+        }
+        P::Back if p.report.is_none() && p.opened.is_some() => p.opened = None,
+        P::InboxDoor => {
+            let inbox = InboxData { which: Which::Open, open_count: 0, rows: None, error: None, more: false };
+            p.report = Some(ReportView::Inbox(inbox));
+        }
+        P::Report(R::Back) => {
+            p.report = match p.report.take() {
+                Some(ReportView::Reading(_)) => Some(ReportView::Inbox(InboxData {
+                    which: Which::Open,
+                    open_count: 0,
+                    rows: None,
+                    error: None,
+                    more: false,
+                })),
+                _ => None,
+            }
+        }
+        P::Report(R::Kind(k)) => match &mut p.report {
+            Some(ReportView::Compose(c)) => c.kind = Some(*k),
+            _ => return false,
+        },
+        P::Report(R::Tab(w)) => match &mut p.report {
+            Some(ReportView::Inbox(i)) => (i.which, i.rows) = (*w, None),
+            _ => return false,
+        },
+        _ => return false,
+    }
+    true
 }
 
 /// The Sound card's rows this client keeps (src/systems/overhauls.js SOUND_ROWS): Enhanced sounds. Immersive Footsteps is a
@@ -984,6 +1204,58 @@ fn shows_more(before: &[&str], after: &[&str]) -> bool {
         }
         None => true,
     })
+}
+
+/// The menu's character marks from the live player (enhancedMenu.js profile mark and the Continue card): its name and
+/// level, the build this client was made from, no unread post count until the post rows are on the wire.
+// shortcut: the world clock, the save's place and play time are not on the seam; the sample's clock stands.
+fn live_menu(d: &MenuData, p: &Player) -> MenuData {
+    let mut d = d.clone();
+    let build = option_env!("DFO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).to_string();
+    (d.build, d.about.build, d.marks.post) = (build.clone(), build, None);
+    if p.name.is_empty() {
+        return d;
+    }
+    if d.pause_tab == PauseTab::Quests {
+        d.journal = quest_journal(p, &d.journal.on);
+    }
+    d.profile = Some(p.name.clone());
+    if let Some(c) = d.cards.iter_mut().find(|c| !c.empty) {
+        c.title = p.name.clone();
+        c.meta = vec![format!("{} {}", p.race, p.class).trim().to_string()];
+        c.stats = vec![("Level".into(), p.level.to_string())];
+    }
+    d
+}
+
+/// The Quests tab from the player's own log (enhancedMenu.js questRail): the active quests, then the archive, each page
+/// its entries as the trail. A quest is named by its first entry, as the log carries no title.
+fn quest_journal(p: &Player, on: &str) -> JournalData {
+    let title = |q: &[String]| {
+        let t = q.first().map(|l| l.trim()).unwrap_or("");
+        let cut: String = t.chars().take(32).collect();
+        if cut.len() < t.len() {
+            format!("{}...", cut.trim_end())
+        } else {
+            cut
+        }
+    };
+    let rows = p.quests.iter().map(|q| (q, false)).chain(p.finished.iter().map(|q| (q, true)));
+    let rail: Vec<(JournalRow, &Vec<String>)> = rows
+        .enumerate()
+        .map(|(n, (q, done))| {
+            let first_done = done && n == p.quests.len();
+            let heading = if n == 0 && !done { Some("Active".into()) } else { first_done.then(|| "Archive".into()) };
+            (JournalRow { id: format!("q{n}"), label: title(q), heading, done, timed: false }, q)
+        })
+        .collect();
+    let Some((row, q)) = rail.iter().find(|(r, _)| r.id == on).or(rail.first()) else {
+        return JournalData { detail: vec![Block::Note("No active quests.".into())], ..JournalData::default() };
+    };
+    let mut detail = vec![Block::Name(row.label.clone()), Block::Divider("The trail".into())];
+    detail.extend(q.iter().map(|l| Block::Entry(l.clone())));
+    let on = row.id.clone();
+    JournalData { rail: rail.into_iter().map(|(r, _)| r).collect(), on, detail, doors: Vec::new() }
 }
 
 const RESET_ALL: &str = "Reset Everything";
@@ -1076,12 +1348,16 @@ fn bind_settings(s: &mut SettingsData, store: &Store) {
         .collect();
     s.category = s.category.min(CATEGORIES.len() - 1);
     let tab = &CATEGORIES[s.category];
-    s.sections = tab
-        .sections
-        .iter()
-        .map(|sec| SettingsSection {
-            title: sec.title.into(),
-            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r)).collect(),
+    // a search reads every tab: a row is shown when its name holds the words typed (settingsPane.js search)
+    let q = s.query.trim().to_lowercase();
+    let found = |r: &SettingRow| q.is_empty() || r.name.to_lowercase().contains(&q);
+    let tabs: Vec<_> = if q.is_empty() { vec![tab] } else { CATEGORIES.iter().collect() };
+    s.sections = tabs
+        .into_iter()
+        .flat_map(|t| t.sections.iter().map(move |sec| (t, sec)))
+        .map(|(t, sec)| SettingsSection {
+            title: if q.is_empty() { sec.title.into() } else { format!("{} - {}", t.title, sec.title) },
+            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r) && found(r)).collect(),
         })
         .filter(|sec| !sec.rows.is_empty())
         .collect();
@@ -1171,6 +1447,12 @@ impl Panel for EnhPanel {
                 _ => None,
             }) {
                 return self.act(Hit::Level(r), c);
+            }
+        }
+        if let (Kind::Menu(d), PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
+            if d.settings.searching {
+                type_search(&mut d.settings, code, ch);
+                return Out::None;
             }
         }
         match ev {
@@ -1334,6 +1616,26 @@ fn primary_act(i: &Item) -> Intent {
 
 /// A key while the loot filter's search has the caret (`search.oninput`/`onkeydown`): a letter is typed (at most 40),
 /// Backspace takes one back, Back clears the field and then leaves it, Enter leaves it.
+/// The settings search's typing: a key types into it, Backspace takes one back, Escape clears it (then leaves),
+/// Enter or Tab leaves it.
+fn type_search(s: &mut SettingsData, code: &str, ch: Option<char>) {
+    match code {
+        "Backspace" => {
+            s.query.pop();
+        }
+        "Escape" if !s.query.is_empty() => s.query.clear(),
+        "Escape" | "Enter" | "NumpadEnter" | "Tab" => s.searching = false,
+        _ => {
+            if let Some(ch) = ch.filter(|c| !c.is_control()) {
+                if s.query.chars().count() < 40 {
+                    s.query.push(ch);
+                }
+            }
+        }
+    }
+    s.scroll = 0.0;
+}
+
 fn type_filter(sift: &mut Sift, code: &str, ch: Option<char>) {
     match code {
         "Backspace" => {
@@ -1660,16 +1962,22 @@ fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
             vec![("Talk".into(), ShopAsk::Talk), (service.clone(), ShopAsk::Service)]
         }
         ShopKind::Repair => {
-            vec![("Repair".into(), ShopAsk::Repair), ("Talk".into(), ShopAsk::Talk), ("Sell".into(), ShopAsk::Sell)]
+            vec![
+                ("Repair item".into(), ShopAsk::Repair),
+                ("Talk".into(), ShopAsk::Talk),
+                ("Sell".into(), ShopAsk::Sell),
+            ]
         }
         ShopKind::Hall { .. } => vec![("Talk".into(), ShopAsk::Talk)],
     };
     rows.extend(s.portal.iter().map(|l| (l.clone(), ShopAsk::Portal)));
     rows.extend(s.wardrobe.iter().map(|l| (l.clone(), ShopAsk::Wardrobe)));
     rows.push(("Exit".into(), ShopAsk::Exit));
+    // merchantRepairDoor.js / merchantServiceDoor.js: the panel's own titles, and the repair press's words ("Repair item")
+    // that MERCHANT_ICONS keys its anvil on.
     let title = match s.kind {
-        ShopKind::Repair => "Smith",
-        _ => "Shop",
+        ShopKind::Repair => "Repair Shop",
+        _ => "Merchant",
     };
     let buttons = rows.iter().map(|(l, _)| MerchantButton { label: l.clone(), icon: None }).collect();
     (MerchantData { title: title.into(), buttons }, rows.into_iter().map(|(_, a)| a).collect())
@@ -1774,6 +2082,113 @@ mod tests {
     }
 
     #[test]
+    fn the_envelope_opens_the_post_looking() {
+        use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (e, out) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        assert!(matches!(out, Out::Send(_)));
+        let open = |d: &MenuData| matches!(&d.window, Some(enhanced_menu::Window::Post(p)) if p.state == PostBoxState::Unknown);
+        assert!(matches!(&e.kind, Kind::Menu(d) if open(d)));
+    }
+
+    #[test]
+    fn the_report_door_opens_the_form_and_back_shuts_it() {
+        use dfo_ui_enhanced::menu::enhanced_post::PostRequest;
+        use dfo_ui_enhanced::menu::enhanced_report::{ReportRequest, ReportView};
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        let pane = |e: &EnhPanel| match &e.kind {
+            Kind::Menu(d) => match &d.window {
+                Some(enhanced_menu::Window::Post(p)) => p.report.clone(),
+                _ => None,
+            },
+            _ => None,
+        };
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::ReportDoor)), &c);
+        assert!(matches!(pane(&e), Some(ReportView::Compose(_))));
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Report(ReportRequest::Back))), &c);
+        assert!(pane(&e).is_none());
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::InboxDoor)), &c);
+        assert!(matches!(pane(&e), Some(ReportView::Inbox(_))));
+    }
+
+    #[test]
+    fn the_season_reads_the_clock() {
+        assert_eq!(super::utc_words(0.0), "Thu 1 Jan 00:00");
+        assert_eq!(super::utc_words(1_795_284_000_000.0), "Sat 21 Nov 18:00");
+        let d = super::season_at(1_795_284_000_000.0);
+        let all = d.sections.expect("the realm's season is the clock's");
+        assert_eq!(all[0].id, "realm");
+        assert!(all[0].rows.iter().any(|r| r.id == "arena"));
+        assert!(all[0].left_ms > 0.0);
+    }
+
+    #[test]
+    #[allow(clippy::field_reassign_with_default)]
+    fn the_post_reads_the_box_answer() {
+        use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
+        let p = crate::offline::sample_player();
+        let mut feed = super::super::Feed {
+            post_box: Some(serde_json::json!({"ok": true, "data": {"post": [
+            {"id": "p1", "from": "The Realm", "subject": "A gift", "sentAt": 1_795_284_000, "read": false,
+             "item": {"name": "Ebony Dagger", "rarity": "rare"}, "claimed": false}
+        ], "reports": {"unread": 2, "open": 3}}})),
+            ..Default::default()
+        };
+        feed.post_read = vec![serde_json::json!({"id": "p1", "body": "For you."})];
+        let icons = Icons::new();
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Open("p1".into()))), &c);
+        let Kind::Menu(d) = &e.kind else { panic!() };
+        let mut d = d.clone();
+        super::live_post(&mut d, &feed);
+        let Some(enhanced_menu::Window::Post(w)) = &d.window else { panic!() };
+        assert_eq!(w.state, PostBoxState::Ready);
+        assert_eq!(w.post[0].item.as_ref().unwrap().name, "Ebony Dagger");
+        assert!(w.post[0].read);
+        assert_eq!(w.reports, Some(Some(2)));
+        assert_eq!(w.opened.as_ref().unwrap().body.as_deref(), Some("For you."));
+        let mut refused = d.clone();
+        feed.post_box = Some(serde_json::json!({"ok": false, "error": "post-needs-account"}));
+        super::live_post(&mut refused, &feed);
+        assert!(matches!(&refused.window, Some(enhanced_menu::Window::Post(w)) if w.state == PostBoxState::Guest));
+    }
+
+    #[test]
+    fn the_season_reads_the_boards() {
+        let src = serde_json::json!({"signedIn": true, "boards": {
+            "spire": {"state": "ok", "data": {"best": {"h": 7}}},
+            "iliac": {"state": "asking"}
+        }});
+        let d = super::season_from(1_795_284_000_000.0, &src);
+        let rows = &d.sections.unwrap()[0].rows;
+        let at = |id: &str| rows.iter().find(|r| r.id == id).unwrap().standing.clone();
+        assert_eq!(at("spire").as_deref(), Some("Your best Descent: Hall 7"));
+        assert_eq!(at("iliac").as_deref(), Some("Reading the board..."));
+    }
+
+    #[test]
+    fn the_settings_search_types_and_reads_every_tab() {
+        let mut s = super::samples::menu::data(Mode::Pause, Section::Home).settings;
+        s.query.clear();
+        super::type_search(&mut s, "KeyX", Some('x'));
+        super::type_search(&mut s, "Backspace", None);
+        assert!(s.query.is_empty());
+        s.searching = true;
+        for ch in "volume".chars() {
+            super::type_search(&mut s, "Key", Some(ch));
+        }
+        assert_eq!(s.query, "volume");
+        super::type_search(&mut s, "Enter", None);
+        assert!(!s.searching);
+    }
+
+    #[test]
     fn the_post_close_shuts_the_post() {
         use dfo_ui_enhanced::menu::enhanced_post::PostRequest;
         let p = crate::offline::sample_player();
@@ -1804,6 +2219,25 @@ mod tests {
         assert!(matches!(e.kind, Kind::Pack { tab: 3, .. }), "left of the first tab is the last");
         e.cycle_tab(1, &c);
         assert!(matches!(e.kind, Kind::Pack { tab: 0, .. }));
+    }
+
+    #[test]
+    fn the_menu_names_the_live_character_and_drops_the_samples_post_count() {
+        let d = samples::menu::data(Mode::Pause, Section::Home);
+        let p = Player {
+            name: "Brynja".into(),
+            race: "Nord".into(),
+            class: "Warrior".into(),
+            level: 3,
+            ..Player::default()
+        };
+        let l = live_menu(&d, &p);
+        assert_eq!(l.profile.as_deref(), Some("Brynja"));
+        let card = l.cards.iter().find(|c| !c.empty).unwrap();
+        assert_eq!((card.title.as_str(), card.meta[0].as_str()), ("Brynja", "Nord Warrior"));
+        assert_eq!(card.stats, vec![("Level".to_string(), "3".to_string())]);
+        assert_eq!(l.marks.post, None);
+        assert_eq!(live_menu(&d, &Player::default()).profile, d.profile, "no character: the profile stands");
     }
 
     #[test]
@@ -1904,5 +2338,23 @@ mod tests {
         let png = base64(cursor::GAUNTLET_POINT.split_once(',').unwrap().1).unwrap();
         assert_eq!(&png[1..4], b"PNG");
         assert_eq!(super::super::decode_png_bytes(&png).unwrap().width, 31);
+    }
+
+    #[test]
+    fn quests_tab_reads_the_players_log() {
+        let p = Player {
+            name: "A".into(),
+            quests: vec![vec!["Deliver the letter.".into(), "Go east.".into()]],
+            finished: vec![vec!["Old job.".into()]],
+            ..Player::default()
+        };
+        let j = super::quest_journal(&p, "q1");
+        assert_eq!(j.rail.len(), 2);
+        assert_eq!(j.rail[0].heading.as_deref(), Some("Active"));
+        assert_eq!(j.rail[1].heading.as_deref(), Some("Archive"));
+        assert_eq!(j.on, "q1");
+        assert!(j.detail.contains(&super::Block::Entry("Old job.".into())));
+        let none = super::quest_journal(&Player { name: "A".into(), ..Player::default() }, "");
+        assert!(none.rail.is_empty());
     }
 }

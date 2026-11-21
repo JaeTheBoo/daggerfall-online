@@ -2076,6 +2076,11 @@ impl Client {
             self.screens.hand_over();
             self.panels.open(crate::panels::PanelId::Save, skin, player);
         }
+        // startWindow.js New Game: character creation, where the world fed the chargen panel.
+        if std::mem::take(&mut self.screens.chargen_row) && self.panels.feed.chargen.is_some() {
+            self.screens.hand_over();
+            self.panels.open(crate::panels::PanelId::Chargen, skin, player);
+        }
         if std::mem::take(&mut self.screens.overhauls) {
             self.panels.open(crate::panels::PanelId::Overhauls, skin, player);
         }

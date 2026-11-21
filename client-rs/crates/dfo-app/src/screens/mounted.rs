@@ -8,6 +8,7 @@ pub mod boxes;
 pub mod death;
 pub mod doors;
 pub mod load_classic;
+pub mod pixel_ground;
 pub mod widgets;
 
 use boxes::{BoxAnswer, DecisionBox, InputBox};
@@ -92,6 +93,8 @@ pub struct Mounted {
     shot_waiting: Option<(Vec<u8>, String)>,
     /// The screen up now has asked the gallery for its picture (once a screen).
     shot_asked: bool,
+    /// The loading screen's floor, the menu's pixel night (pixelGround.js), drawn once.
+    ground: Option<dfo_ui::TexId>,
     prison: Option<PrisonScreen>,
     loading: Option<Loading>,
     loot: Option<(LootFrame, f64)>,
@@ -276,6 +279,12 @@ impl Mounted {
                     dfo_ui_frame::loading::Still { tex: ui.upload(gpu, w, h, &rgba), w: f64::from(w), h: f64::from(h) };
                 self.shot = Some((still, self.clock * 1000.0, caption));
             }
+        }
+        if self.ground.is_none() {
+            // shortcut: drawn once for a 1280 x 720 viewport and still (`t` 0), not once per window size with the
+            // menu's drift; upgrade when the loading screen tracks the window size
+            let (gw, gh, rgba) = pixel_ground::draw(1280.0, 720.0, 0.0);
+            self.ground = Some(ui.upload(gpu, gw, gh, &rgba));
         }
     }
 
@@ -464,8 +473,7 @@ impl Mounted {
                 let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
                 let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
                 let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
-                // shortcut: the 'art' mode's night sky (pixelGround.js) is not drawn under the plate; the ink stands
-                l.draw(q, &faces, w, h, now, None, shot, caption);
+                l.draw(q, &faces, w, h, now, self.ground, shot, caption);
             } else if a > 0.0 {
                 q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
                 let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
@@ -490,6 +498,29 @@ fn decode_png(blob: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
 /// `shotCaption(shot)`: the place and the day it was taken, `Place · 3 Mar 2026`.
 // shortcut: the day is read in UTC, not the machine's zone; upgrade with a local-time source.
 fn shot_caption(place: &str, at_ms: f64) -> String {
+    caption_at(place, at_ms + local_offset_s(at_ms) * 1000.0)
+}
+
+/// The zone's offset from UTC at `at_ms`, seconds (`Date`'s local getters).
+#[cfg(unix)]
+fn local_offset_s(at_ms: f64) -> f64 {
+    let t = (at_ms / 1000.0).floor() as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed it, and reads only `t`.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    if unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
+        return 0.0;
+    }
+    tm.tm_gmtoff as f64
+}
+
+// shortcut: no zone read off unix, so the date is UTC's; upgrade with the platform's zone where one ships.
+#[cfg(not(unix))]
+fn local_offset_s(_at_ms: f64) -> f64 {
+    0.0
+}
+
+/// shotCaption's words for a moment already in the zone's own time.
+fn caption_at(place: &str, at_ms: f64) -> String {
     const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     // days since the epoch to the civil date (Howard Hinnant's days_from_civil, inverted)
     let z = (at_ms / 86_400_000.0).floor() as i64 + 719_468;
@@ -555,8 +586,11 @@ mod tests {
 
     #[test]
     fn the_loading_screen_names_its_place_and_asks_for_one_shot() {
-        assert_eq!(shot_caption("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
-        assert_eq!(shot_caption("", 0.0), "1 Jan 1970");
+        assert_eq!(caption_at("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
+        assert_eq!(caption_at("", 0.0), "1 Jan 1970");
+        // the zone's offset moves the day: the caption reads the same moment as the zone's clock does
+        let at = 1_772_496_000_000.0 + 43_200_000.0;
+        assert_eq!(shot_caption("", at), caption_at("", at + local_offset_s(at) * 1000.0));
         let mut m = Mounted { place: "Wayrest".into(), ..Mounted::new() };
         m.watch(&hud(100.0), None, true);
         m.frame(1.0);
