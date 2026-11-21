@@ -33,6 +33,7 @@ pub mod fit_stage;
 pub mod flags;
 pub mod flames;
 pub mod held_tasks;
+pub mod helm_hull;
 pub mod ketch;
 pub mod lane_ships;
 pub mod life;
