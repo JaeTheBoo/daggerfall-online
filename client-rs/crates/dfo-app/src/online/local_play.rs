@@ -350,6 +350,17 @@ fn local_play() {
         "relay_frames": r.relay_sent.lock().unwrap().len() - sent.0});
     all &= r.step("travel_refused", ok, said);
 
+    // 9b. psea: the sea's boards are read from the account service for the picked character: the season's and the
+    // bounty's each answered with a board or a refusal's sentence, never left asking
+    let ask = |v: &str| crate::hosts::combat::ask("account", v, vec![]);
+    r.c.input.push(ask("sea-season"));
+    r.c.input.push(ask("sea-bounty"));
+    let heard = |b: &crate::hosts::combat::sea::Board| b.board.is_some() || b.line.is_some();
+    let ok = r.until(20, |r| heard(&r.c.combat.sea.season) && heard(&r.c.combat.sea.bounty));
+    let (s, b) = (&r.c.combat.sea.season, &r.c.combat.sea.bounty);
+    let said = json!({"season": s.board, "season_line": s.line, "bounty": b.board, "bounty_line": b.line});
+    all &= r.step("sea_boards", ok, said);
+
     // 10. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
     // lists at once), the character entered once more, and the book read again from the account service stands the
     // harvested node taken, as it stood before
