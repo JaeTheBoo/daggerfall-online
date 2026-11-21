@@ -13,8 +13,13 @@ pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
 pub mod divers;
+pub mod eg_circle;
+pub mod gate;
 pub mod hour;
 pub mod hour_hosts;
+// shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
+#[allow(dead_code)]
+pub mod lair;
 // shortcut: hosts::gs feeds the hold word and drains the told blows; the page-own pool's doors (list, kept, land,
 // flown) resolve blows on foes this page stands loose, and this client stands none (every foe is the server's or a
 // peer's, hosts::combat::foes). Drop the allow if a page pool of its own ever stands.
@@ -96,6 +101,14 @@ pub struct DungeonHosts {
     pub lying: Vec<(String, i64, [f64; 3])>,
     /// The last frame's room words and body peeks, for the room's socket and the hit frames.
     pub last: DungeonOut,
+    /// The room's words heard since the last frame, said on the next.
+    heard: Vec<String>,
+    /// The Burning Court's state and the relay's clock (ms) while a court stands; set by the client.
+    pub court: Option<(Value, f64)>,
+    /// His host on the court.
+    pub gate: gate::GateHost,
+    /// An Elite Breach's circle.
+    pub eg: eg_circle::EgCircle,
 }
 
 /// The motor's collider over the place's meshes (each at its own placement).
@@ -159,6 +172,22 @@ impl DungeonHosts {
         }
     }
 
+    /// A room's word the relay told (`on`, its args): the Delve's (`onDelve`), said on the next frame.
+    // shortcut: dfo-net's NetWorld keeps no `onDelve` word for the app (heard_relay drops it); drop the allow when the
+    // online driver hands the room's words on.
+    #[allow(dead_code)]
+    pub fn heard(&mut self, on: &str, args: &[Value]) {
+        if let ("onDelve", Some(w), Some(d)) = (on, args.first(), self.delve.as_mut()) {
+            self.heard.extend(d.hear(w));
+        }
+    }
+
+    /// The Elite Breach's circle the world frame shows (None: no breach), stood and its gates moved.
+    // shortcut: no door word reaches the app (egClient.js egGateOpen), so every portcullis stands closed.
+    pub fn step_eg(&mut self, circle: Option<&crate::world::frame::EliteCircle>) {
+        self.eg.frame(circle, |_| false);
+    }
+
     /// One frame of the client's [`HostFrame`] (`yaw` the heading): the lines go on `out`'s says; the room's words
     /// and the body peeks stay in [`Self::last`].
     pub fn step(&mut self, f: &HostFrame, yaw: f64, out: &mut HostOut) {
@@ -180,8 +209,14 @@ impl DungeonHosts {
             out.says.extend(room.lines);
             last.room_say = room.say;
             if let Some(d) = &mut self.delve {
-                out.says.extend(d.frame(Some(feet)));
+                out.says.extend(d.frame(Some(feet), now));
             }
+        }
+        out.says.append(&mut self.heard);
+        // gateCourt.js frame: his host, after his own (the court's frame is the gate feed's)
+        match &self.court {
+            Some((s, t)) => out.says.extend(self.gate.frame(s, *t)),
+            None => self.gate.leave(),
         }
         if let Some(a) = &mut self.abyss {
             let (lines, ask) = a.frame(f.wall_ms, Some(feet), yaw, Some(f.eye));
@@ -202,6 +237,12 @@ impl DungeonHosts {
     pub fn light(&self, lighting: &mut Lighting, carried: bool, eye: [f32; 3]) {
         let mut mine = self.abyss.as_ref().map_or_else(Vec::new, |a| a.lights(self.now));
         let fx = self.hours.as_ref().map_or_else(Vec::new, |h| h.lights());
+        let glow = |l: &gate::HostLight| dfo_render::PointLight {
+            pos: l.at.map(|v| v as f32),
+            range: l.range as f32,
+            color: l.color.map(|v| v as f32),
+        };
+        mine.extend(self.gate.lights.iter().map(glow));
         let point = |l: &dfo_hosts::halls::sd_fx::FxLight| dfo_render::PointLight {
             pos: l.at.map(|v| v as f32),
             range: l.range as f32,
