@@ -300,6 +300,23 @@ impl Maker {
     }
 }
 
+impl Maker {
+    /// A purchase made through the window's own presses: the first group's first effect, named `name`.
+    #[cfg(test)]
+    pub fn local_buy(&mut self, w: &mut SpellMakerWindow, v: &mut MakerView, p: Option<&Player>, name: &str) -> Intent {
+        use dfo_ui_panes::listpicker::PickerAnswer;
+        self.press(&MakerRequest::AddEffect, w, v);
+        self.press(&MakerRequest::Picked(PickerAnswer::Pick(0)), w, v);
+        if self.slots[0].is_none() {
+            self.press(&MakerRequest::Picked(PickerAnswer::Pick(0)), w, v);
+        }
+        self.press(&MakerRequest::CloseEditor, w, v);
+        v.name = name.into();
+        self.view(v, p);
+        self.press(&MakerRequest::Buy, w, v).expect("the maker's ladder passed")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

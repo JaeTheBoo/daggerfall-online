@@ -10,6 +10,7 @@ pub mod driver;
 pub mod front;
 pub mod ground;
 pub mod prof;
+pub mod rest_save;
 pub mod roll;
 pub mod save;
 pub mod sheet;

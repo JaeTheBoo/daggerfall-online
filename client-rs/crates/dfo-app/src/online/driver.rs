@@ -104,6 +104,10 @@ enum Done {
     Harvest(Box<(Value, String, Value)>),
     /// The guild logo's file (its id, its bytes), or an empty file where it could not be read.
     Logo(String, Vec<u8>),
+    /// The join's save put answered (realmSaves.js realmPut), or its leave.
+    Put(Value),
+    #[allow(dead_code)] // the play-as's leave
+    Left(Value),
 }
 
 /// The online driver.
@@ -174,6 +178,8 @@ pub struct Driver {
     /// The spell maker's hall whose chapter band is being read (its guild and region), and the spells made this
     /// sitting (the maker's inscribed box reads the count).
     maker_band: Option<(dfo_society::guilds::GuildDef, i64)>,
+    /// The join's save with no home (realmSaves.js createRealmSession): its session and the put out.
+    rest: Option<super::rest_save::RestSave>,
     spells_made: u32,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
@@ -387,6 +393,7 @@ impl Driver {
             records: None,
             roll: None,
             maker_band: None,
+            rest: None,
             spells_made: 0,
             logo_asked: None,
             logo: None,
@@ -475,27 +482,22 @@ impl Driver {
                     drop(password);
                     self.call("/v1/auth/login".into(), Some(body), Done::SignedIn);
                 }
-                FrontAsk::Pick(id) => {
-                    self.picked = self.front.lock().rows.iter().find(|r| r.id == id).cloned();
-                    *self.character.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.clone());
-                    world.books.social.character = Some(id.clone());
-                    if self.home_on {
-                        // realmHome.js openHomeBoot: a home's token, then the hello on the home's socket
-                        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
-                        let body = dfo_net::realm_session::home_token_body(&id);
-                        self.rt.spawn(async move {
-                            let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
-                            let _ = tx.send(Done::HomeToken(id, v));
-                        });
-                    } else {
-                        self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
-                    }
-                }
+                FrontAsk::Pick(id) => self.pick(id, world),
             }
         }
         while let Ok(done) = self.rx.try_recv() {
             self.heard(done, world, now);
         }
+        // realmSaves.js: the device copy's clock, onlineCheckpoint.js's periodic checkpoint, and the drain's next put
+        if let Some(r) = self.rest.as_mut() {
+            r.session.tick(now);
+            if r.due(now) {
+                if let Some(save) = self.entity.as_ref() {
+                    r.checkpoint(save, true, now);
+                }
+            }
+        }
+        self.pump_rest();
         // the profession book's reads, on gatherHost.js tick's schedule (the book keeps the wall clock)
         for a in world.prof.take_asks(wall_ms()) {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
@@ -513,6 +515,66 @@ impl Driver {
         }
         self.pump_relay(world, now);
         self.pump_gs(world, now);
+    }
+
+    /// A character picked: through its home, or the join's REST session with none.
+    fn pick(&mut self, id: String, world: &mut NetWorld) {
+        self.picked = self.front.lock().rows.iter().find(|r| r.id == id).cloned();
+        *self.character.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.clone());
+        world.books.social.character = Some(id.clone());
+        if self.home_on {
+            // realmHome.js openHomeBoot: a home's token, then the hello on the home's socket
+            let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+            let body = dfo_net::realm_session::home_token_body(&id);
+            self.rt.spawn(async move {
+                let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
+                let _ = tx.send(Done::HomeToken(id, v));
+            });
+        } else {
+            self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
+        }
+    }
+
+    /// The join's put, once none is out.
+    fn pump_rest(&mut self) {
+        let Some(put) = self.rest.as_mut().and_then(|r| r.take_put()) else { return };
+        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+        self.rt.spawn(async move {
+            let v = account.put_save(secret.as_deref(), &put).await;
+            let _ = tx.send(Done::Put(v));
+        });
+    }
+
+    /// The save's state for a save window or a play-as (realmSaves.js `savedAt`, `lost`, `busy`): the join's
+    /// session's, None while a home holds the character or nothing is joined.
+    #[cfg_attr(not(test), allow(dead_code))] // pkg-panels' save window and play-as call it
+    pub fn save_status(&self) -> Option<super::rest_save::SaveStatus> {
+        self.rest.as_ref().map(|r| r.status())
+    }
+
+    /// realmSaves.js leave: the last save handed over, then the lease given up once the put drains.
+    #[cfg_attr(not(test), allow(dead_code))] // pkg-panels' save window and play-as call it
+    pub fn leave_realm(&mut self, now: f64) {
+        if let (Some(r), Some(save)) = (self.rest.as_mut(), self.entity.as_ref()) {
+            r.checkpoint(save, false, now);
+        }
+        self.pump_rest();
+    }
+
+    /// Play as another character (a family's play-as): the save handed over and the lease given up, the home
+    /// left, and `id` joined as a pick does.
+    #[allow(dead_code)] // pkg-panels' play-as calls it
+    pub fn switch_character(&mut self, id: String, world: &mut NetWorld, now: f64) {
+        self.leave_realm(now);
+        if let Some(mut r) = self.rest.take() {
+            // shortcut: the leave goes at once, beside a put still out; upgrade with a drain-then-leave queue
+            if let Some((path, body)) = r.session.leave(now) {
+                let body: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+                self.call(path, Some(body), Done::Left);
+            }
+        }
+        self.leave_home();
+        self.pick(id, world);
     }
 
     pub fn account(&self) -> &Account {
@@ -613,6 +675,7 @@ impl Driver {
             Done::Joined(v) => match Self::refusal(&v) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
+                    self.rest = super::rest_save::RestSave::joined(&v["data"], self.store.clone(), now);
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
@@ -647,6 +710,18 @@ impl Driver {
                 world.prof.heard(id, &v, wall_ms());
             }
             Done::Logo(id, bytes) => self.logo = Some((id, bytes)),
+            Done::Put(v) => {
+                if let Some(r) = self.rest.as_mut() {
+                    let told = r.answered(&v, now);
+                    super::rest_save::tell(world, told, &mut self.said);
+                }
+                self.pump_rest();
+            }
+            Done::Left(v) => {
+                if v["ok"] != json!(true) {
+                    eprintln!("dfo-app: the realm's leave was refused: {}", v["error"]);
+                }
+            }
             Done::Harvest(h) => {
                 let (req, rid, v) = *h;
                 let who = (world.prof.account.clone(), world.prof.character.clone());
@@ -1085,8 +1160,13 @@ impl Driver {
 
     /// A checkpoint of the save as the page holds it, through the character's home (createHomeSession checkpoint):
     /// what a portal, a wagon or the world's save changed in [`Driver::entity_mut`] goes to the home and on to the
-    /// vault. Nothing goes with no home holding the character.
+    /// vault. With no home, the join's REST session takes it (realmSaves.js checkpoint), its put sent at once.
     pub fn checkpoint(&mut self, now: f64) {
+        if let (None, Some(r), Some(save)) = (self.home.as_ref(), self.rest.as_mut(), self.entity.as_ref()) {
+            r.checkpoint(save, false, now);
+            self.pump_rest();
+            return;
+        }
         let (Some(h), Some(save)) = (self.home.as_mut(), self.entity.as_ref()) else { return };
         let frames = h.checkpoint(save, now);
         self.ckd_at = now;
@@ -1448,6 +1528,7 @@ impl Driver {
                 self.level_shown(world);
             }
             ActAnswer::No { why } => {
+                eprintln!("dfo-app: the realm refused {k}: {why}");
                 self.said.push(dfo_net::realm_acts::refusal_words(&why, dfo_net::realm_acts::gold_kind(k)));
             }
         }
