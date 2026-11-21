@@ -11,6 +11,11 @@ crate_root="$(cd "$here/../.." && pwd)"
 : "${ARENA2_PATH:?set ARENA2_PATH to the ARENA2 folder}"
 OUT="${OUT:-$(mktemp -d -t dfo-local-play-XXXXXX)}"
 mkdir -p "$OUT"
+# the continent's bake (outside the repo) the open country's ground reads: made from ARENA2 once, when missing
+bake="${DFO_CONTINENT:-${XDG_CACHE_HOME:-$HOME/.cache}/dfo/continent.bin}"
+if [ ! -s "$bake" ]; then
+  node --input-type=module -e "const m = await import('$crate_root/conformance/assets/world.mjs'); await m.default(process.env.ARENA2_PATH);"
+fi
 rm -f "$OUT/run.json"
 node "$here/servers.mjs" "$OUT/run.json" > "$OUT/servers.log" 2>&1 &
 servers=$!

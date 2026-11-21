@@ -694,7 +694,13 @@ fn ptrade(r: &mut Run) -> bool {
     let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
     // the Notice's Market tab: its view's read (marketTab.js load) goes to the local service and its rows come back
     let opened = r.c.panels.open(crate::panels::PanelId::Market, skin, &player);
-    let q = format!("{:?}", dfo_ui_social::market::MarketQuery::default());
+    // the Goods view in gold, where the seeded gear listing stands (servers.mjs `pkg-panels-trade`)
+    let q = dfo_ui_social::market::MarketQuery {
+        view: dfo_ui_social::market::MarketView::Goods,
+        gold: true,
+        ..Default::default()
+    };
+    let q = format!("{q:?}");
     r.c.input.push(ui("market", "Read", vec![q]));
     let heard =
         r.until(20, |r| r.online().world.trade.market.is_some() || r.online().world.trade.market_fail.is_some());
