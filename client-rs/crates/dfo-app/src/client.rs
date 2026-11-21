@@ -113,6 +113,11 @@ pub struct Client {
     pub combat: crate::hosts::combat::CombatHosts,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
+    /// The client-run quest machine (hosts/quest).
+    pub quest: crate::hosts::quest::QuestHost,
+    /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
+    pub living: crate::hosts::living::LivingWorld,
+    pub living_people: Vec<dfo_intent::Mobile>,
 }
 
 impl Client {
@@ -178,6 +183,9 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
+            quest: crate::hosts::quest::QuestHost::new(),
+            living: crate::hosts::living::LivingWorld::new(),
+            living_people: Vec::new(),
         }
     }
 
@@ -446,11 +454,26 @@ impl Client {
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        let (view, player) = (self.source.view(), self.source.player());
+        let minute = view.minute;
+        if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
+            let f = &mut self.panels.feed;
+            (f.quests, f.tracked_quest, f.find_pixels) = self.quest.feed_rows();
+        }
+        self.quest.acts.intents.drain(..).for_each(|i| self.input.push(i));
+        self.screens.sounds.extend(self.quest.acts.sounds.drain(..).map(|id| id as u32));
+        if let Some(h) = &mut self.hud {
+            self.quest.acts.says.drain(..).for_each(|t| h.text.say(&t));
+        }
+        let name = player.map(|p| p.name.as_str());
+        self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
         if let Some(h) = &mut self.hud {
-            h.tracker = self.source.player().and_then(|p| p.tracker.as_ref()).map(crate::hud::tracker_frame);
+            let own = self.quest.tracker();
+            h.tracker =
+                self.source.player().and_then(|p| p.tracker.as_ref()).or(own.as_ref()).map(crate::hud::tracker_frame);
             if !self.screens.is_open() {
                 h.tick(dt);
             }
