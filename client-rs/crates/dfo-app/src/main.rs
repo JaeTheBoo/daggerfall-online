@@ -41,6 +41,9 @@ mod itemart;
 mod junction;
 #[allow(dead_code)] // land_view_read waits on the world host reading the radius (outdoor.rs keeps DFU's 3)
 mod land_view;
+// pkg-worldhosts: stood for the travel view, which dfo-app does not mount yet
+#[allow(dead_code)]
+mod map_places;
 mod offline;
 mod online;
 mod outdoor;
