@@ -372,7 +372,9 @@ impl Client {
                 Walked::Into { room, .. } => room.as_deref().and_then(crate::hosts::windows::home_decor::room_of_key),
                 _ => None,
             };
-            if let Some(ask) = self.windows.home_decor.arrive(room) {
+            // pkg-winrows-streetpress: the homes book says which rooms are homes (onlineHomes.js homeAt)
+            let home = room.and_then(|(m, k)| self.interior.homes.home_at(m, u64::from(k)));
+            if let Some(ask) = self.windows.home_decor.arrive(room, home.as_ref()) {
                 self.input.push(ask);
             }
         }
@@ -646,15 +648,22 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
-            let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-winrows-streetpress: a street walker before the door takes the press first (the nearest hit wins);
+            // the place's walls stop it (OnlineWorld::floor's collider)
+            let street_here = matches!(place, None | Some(dfo_intent::Place::Exterior { .. }));
+            let (intents, street_met) = match street_here {
+                true => {
+                    let door = self.interior.door_ahead(eye, fwd);
+                    let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+                    let world = crate::hosts::living::PressWorld { walls: o.map(|o| o.floor().0), door, climate: None };
+                    self.living.take_press(self.input.take_tick(), eye, fwd, &world)
+                }
+                false => (self.input.take_tick(), None),
+            };
+            // pkg-winrows-streetpress end
+            let intents = self.interior.take_door(intents, place.as_ref(), eye, fwd);
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
-            // pkg-winrows-residents: a press on a street walker opens a talk with their census resident
-            let (intents, street_met) = match matches!(place, None | Some(dfo_intent::Place::Exterior { .. })) {
-                true => self.living.take_press(intents, eye, fwd),
-                false => (intents, None),
-            };
-            // pkg-winrows-residents end
             // online, a press on a room's person opens their window (hosts/interior people)
             self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
             if self.interior.take_wyrd() {

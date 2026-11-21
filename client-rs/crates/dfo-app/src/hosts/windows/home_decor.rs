@@ -35,6 +35,9 @@ pub struct HomeDecor {
     pub pieces: Vec<Piece>,
     /// The player's own homes, as (map, building key), from the homes' `mine` answer (onlineHomes.js `own`).
     mine: HashSet<(u32, u32)>,
+    /// The room's owner and whether it is the player's, as the homes book read it on arrival.
+    owner: String,
+    own_home: bool,
     /// The words made this frame, drained into the rows.
     pub words: Vec<HostWord>,
 }
@@ -49,14 +52,16 @@ pub fn room_of_key(key: &str) -> Option<(u32, u32)> {
 impl HomeDecor {
     /// A step into a room (or out, None): its pieces forgotten, and the list asked for a building's room
     /// (`loadHomeDecor`'s ask; the service answers an empty list for a building that is no home).
-    // shortcut: asked for every room entered online, as the homes book (onlineHomes.js homeAt) is not ported to say
-    // which buildings are homes; ask for homes alone when it is.
-    pub fn arrive(&mut self, room: Option<(u32, u32)>) -> Option<dfo_intent::Intent> {
+    /// `home` is the homes book's view of the room (onlineHomes.js `homeAt`): a room that is no home asks nothing.
+    pub fn arrive(&mut self, room: Option<(u32, u32)>, home: Option<&Value>) -> Option<dfo_intent::Intent> {
         if room == self.room {
             return None;
         }
         (self.room, self.pieces) = (room, Vec::new());
+        self.owner = home.and_then(|h| h["owner"].as_str()).unwrap_or_default().to_string();
+        self.own_home = home.is_some_and(|h| h["own"] == true);
         let (m, k) = room?;
+        home?;
         Some(super::ask(SCREEN, VERB, &[&m.to_string(), &k.to_string()]))
     }
 
@@ -84,25 +89,9 @@ impl HomeDecor {
 
     /// The piece the view aims at within reach: the nearest along the line (lock_meet.rs `aimed`'s rule).
     pub fn aimed(&self, eye: [f64; 3], dir: [f64; 3]) -> Option<&Piece> {
-        let n = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt().max(1e-9);
-        let d = dir.map(|v| v / n);
-        let mut best: Option<(&Piece, f64)> = None;
-        for p in &self.pieces {
-            let v = [p.pos[0] - eye[0], p.pos[1] - eye[1], p.pos[2] - eye[2]];
-            let along = v[0] * d[0] + v[1] * d[1] + v[2] * d[2];
-            if !(0.0..=REACH_M).contains(&along) {
-                continue;
-            }
-            let off = [v[0] - along * d[0], v[1] - along * d[1], v[2] - along * d[2]];
-            // a piece's point is its base: the height is let go, only the floor's spread is aimed
-            if (off[0] * off[0] + off[2] * off[2]).sqrt() > AIM_SLACK_M {
-                continue;
-            }
-            if best.is_none_or(|(_, b)| along < b) {
-                best = Some((p, along));
-            }
-        }
-        best.map(|(p, _)| p)
+        // a piece's point is its base: the height is let go, only the floor's spread is aimed
+        let hit = |p: &&Piece, e, d| super::aim::floor_point(p.pos, e, d, AIM_SLACK_M);
+        super::aim::nearest(eye, dir, &self.pieces, REACH_M, hit).map(|(i, _)| &self.pieces[i])
     }
 
     /// An Activate (`activateDecor`): a trader aimed at opens its stall (`openHomeVendor`). True when a piece took it.
@@ -114,10 +103,10 @@ impl HomeDecor {
             return false;
         }
         let vendor = json!({ "map": map, "id": p.id }).to_string();
-        let own = self.mine.contains(&(map, key));
-        // shortcut: a visitor's stall says no owner's name (interiorHome.owner is the homes book's); feed it when the
-        // homes book is ported.
-        self.words.push(HostWord::VendorHome { vendor, own, owner: String::new() });
+        let own = self.own_home || self.mine.contains(&(map, key));
+        // interiorHome.owner, the homes book's: a visitor's stall names its owner, the owner's own names none
+        let owner = if own { String::new() } else { self.owner.clone() };
+        self.words.push(HostWord::VendorHome { vendor, own, owner });
         true
     }
 }
@@ -155,7 +144,7 @@ mod tests {
 
     fn stood() -> HomeDecor {
         let mut h = HomeDecor::default();
-        assert!(h.arrive(Some((7, 300))).is_some());
+        assert!(h.arrive(Some((7, 300)), Some(&json!({ "owner": "Ana" }))).is_some());
         let pieces = json!([row("dv1", Some("vendor"), [0.0, 0.0, 2.0]), row("dc1", None, [0.0, 0.0, 1.0])]);
         h.heard(&[answer(VERB, json!({ "mapId": 7, "buildingKey": 300, "pieces": pieces }))]);
         h
@@ -164,13 +153,14 @@ mod tests {
     #[test]
     fn a_room_asks_its_list_once() {
         let mut h = HomeDecor::default();
-        let Some(dfo_intent::Intent::Ui(a)) = h.arrive(Some((7, 300))) else { panic!("no ask") };
+        assert!(h.arrive(Some((7, 301)), None).is_none(), "a room that is no home asks nothing");
+        let Some(dfo_intent::Intent::Ui(a)) = h.arrive(Some((7, 300)), Some(&json!({}))) else { panic!("no ask") };
         assert_eq!(
             (a.screen.as_str(), a.verb.as_str(), a.args.clone()),
             (SCREEN, VERB, vec!["7".into(), "300".into()])
         );
-        assert!(h.arrive(Some((7, 300))).is_none());
-        assert!(h.arrive(None).is_none());
+        assert!(h.arrive(Some((7, 300)), Some(&json!({}))).is_none());
+        assert!(h.arrive(None, None).is_none());
         assert_eq!(room_of_key("interior:m7.300"), Some((7, 300)));
         assert_eq!(room_of_key("cell:1"), None);
     }
@@ -185,7 +175,8 @@ mod tests {
         assert!(h.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0]));
         let [HostWord::VendorHome { vendor, own, owner }] = &h.words[..] else { panic!("{:?}", h.words) };
         assert_eq!(serde_json::from_str::<Value>(vendor).unwrap(), json!({ "map": 7, "id": "dv1" }));
-        assert!(!own && owner.is_empty());
+        assert!(!own);
+        assert_eq!(owner, "Ana", "a visitor's stall names its owner");
     }
 
     #[test]
