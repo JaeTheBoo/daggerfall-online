@@ -14,6 +14,8 @@ pub mod ground;
 pub mod prof;
 // pkg-winrows-profwords
 pub mod prof_rows;
+pub mod rest_save;
+pub mod roll;
 pub mod save;
 pub mod sea;
 pub mod sheet;
@@ -317,6 +319,16 @@ impl OnlineWorld {
         match self.records_seat() {
             Some(seat) => self.driver.read_records(seat, now),
             None => self.world.notice("The Hall of Records cannot be read now."),
+        }
+    }
+
+    /// A press on a hall's bookshelf (worldModes.js openBookshelf): its chapter's roll, in the region last stood in.
+    pub fn read_roll(&mut self, building_type: f64, guild: Option<dfo_society::guilds::GuildDef>) {
+        let now = self.now();
+        let refused = roll::refusal(building_type, guild.as_ref(), self.driver.entity.as_ref().and_then(|e| e.get("guildMemberships")));
+        match (guild, self.region) {
+            (Some(g), r) if r >= 0 => self.driver.read_roll(g.faction_id as f64, r, refused, now),
+            _ => self.world.notice(refused.unwrap_or("The shelf holds no roll of this hall.")),
         }
     }
 
@@ -719,6 +731,10 @@ fn driver_wall_s() -> f64 {
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         let mut intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
+        if let Some(g) = self.counter.maker_hall.take() {
+            let now = self.now();
+            self.driver.read_maker_band(&mut self.world, g, self.region, now);
+        }
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {

@@ -20,10 +20,7 @@ use dfo_ui::native::native_metrics;
 use dfo_ui::text::Font;
 use dfo_ui::Quads;
 use dfo_ui_cards::magic_item::{MagicItemRequest, UseMagicItemWindow, NO_ITEM_TO_ACTIVATE_TEXT, PICKER_IMG};
-use dfo_ui_panes::listpicker::PickerAnswer;
-use dfo_ui_panes::spellmaker::{MakerArt, MakerRequest, MakerView, SpellMakerWindow, EDITOR_IMG, MAIN_IMG, SELECT_IMG};
-
-use crate::panels::ask_named;
+use dfo_ui_panes::spellmaker::{MakerArt, MakerView, SpellMakerWindow, EDITOR_IMG, MAIN_IMG, SELECT_IMG};
 
 /// The door the world opens the spell maker at.
 pub const SPELLMAKER_DOOR: &str = "spellmaker";
@@ -69,7 +66,7 @@ pub fn usable_items(p: &Player) -> Vec<(u64, String)> {
 
 pub enum Widget {
     Magic(UseMagicItemWindow, Vec<u64>),
-    Maker(Box<SpellMakerWindow>, MakerView),
+    Maker(Box<SpellMakerWindow>, MakerView, Box<super::maker::Maker>),
 }
 
 /// The open widget and what it asked.
@@ -78,34 +75,6 @@ pub struct Widgets {
     pub open: Option<Widget>,
     /// The HUD line a refused opening says (DaggerfallUI.cs:585 `noItemToActivate`).
     pub said: Option<String>,
-}
-
-fn maker_intent(r: &MakerRequest, v: &MakerView) -> Option<Intent> {
-    if let Some(a) = r.ask(v) {
-        return Some(ask_named(SPELLMAKER_DOOR, "Buy", a.args));
-    }
-    // CLIENT-DECIDES nothing: the maker's law (src/systems/spell/spellMaker.js) is the world's; each press goes as
-    // the door's request.
-    let (verb, args): (&str, Vec<String>) = match r {
-        MakerRequest::AddEffect => ("AddEffect", vec![]),
-        MakerRequest::Picked(PickerAnswer::Pick(i)) => ("Picked", vec![i.to_string()]),
-        MakerRequest::Picked(PickerAnswer::Cancel) => ("PickCancel", vec![]),
-        MakerRequest::AlterSlot(s) => ("AlterSlot", vec![s.to_string()]),
-        MakerRequest::EditSlot(s) => ("EditSlot", vec![s.to_string()]),
-        MakerRequest::DeleteSlot(s) => ("DeleteSlot", vec![s.to_string()]),
-        MakerRequest::Target(i) => ("Target", vec![i.to_string()]),
-        MakerRequest::Element(i) => ("Element", vec![i.to_string()]),
-        MakerRequest::Icon(i) => ("Icon", vec![i.to_string()]),
-        MakerRequest::SelectIcon => ("SelectIcon", vec![]),
-        MakerRequest::Name(n) => ("Name", vec![n.clone()]),
-        MakerRequest::Buy => return None,
-        MakerRequest::New => ("New", vec![]),
-        MakerRequest::Exit => ("Exit", vec![]),
-        MakerRequest::Step(f, d) => ("Step", vec![(*f).to_string(), d.to_string()]),
-        MakerRequest::CloseEditor => ("CloseEditor", vec![]),
-        MakerRequest::Dismissed(id) => ("Dismissed", vec![id.to_string()]),
-    };
-    Some(ask_named(SPELLMAKER_DOOR, verb, args))
 }
 
 impl Widgets {
@@ -123,21 +92,25 @@ impl Widgets {
         }
     }
 
+    /// The caster's most spell points, for the maker's label.
+    pub fn spell_points(&mut self, most: f32) {
+        if let Some(Widget::Maker(_, v, m)) = self.open.as_mut() {
+            m.max_sp = most as i64;
+            v.max_spell_points = m.max_sp;
+        }
+    }
+
     /// The world's door: the spell maker opens at its door and closes when the door shuts.
     pub fn door(&mut self, door: Option<&str>, p: Option<&Player>) {
         let at_maker = door == Some(SPELLMAKER_DOOR);
         match (&mut self.open, at_maker) {
-            (Some(Widget::Maker(_, v)), true) => {
-                if let Some(p) = p {
-                    v.gold = p.gold;
-                }
-            }
+            (Some(Widget::Maker(w, v, m)), true) => m.rows(w, v, p),
             (Some(Widget::Maker(..)), false) => self.open = None,
             (None, true) => {
-                // shortcut: the maker's slots, costs and spell points are not on the wire; the view holds the purse
-                // and the name typed. Upgrade when the door carries the maker's view. PARTLY.
-                let v = MakerView { gold: p.map_or(0, |p| p.gold), ..MakerView::default() };
-                self.open = Some(Widget::Maker(Box::default(), v));
+                // the maker's slots, costs and spell points are the client's own (maker.rs); only the purchase leaves
+                let (mut v, mut m) = (MakerView::default(), Box::<super::maker::Maker>::default());
+                m.view(&mut v, p);
+                self.open = Some(Widget::Maker(Box::default(), v, m));
             }
             _ => {}
         }
@@ -159,15 +132,13 @@ impl Widgets {
                     None => {}
                 }
             }
-            Widget::Maker(w, v) => {
+            Widget::Maker(w, v, m) => {
                 if !down {
                     return Some(out);
                 }
                 if let Some(r) = w.key(v, code, 0, ch) {
-                    if let MakerRequest::Name(n) = &r {
-                        v.name = n.clone();
-                    }
-                    out.extend(maker_intent(&r, v));
+                    out.extend(m.press(&r, w, v));
+                    m.view(v, None);
                 }
             }
         }
@@ -186,9 +157,11 @@ impl Widgets {
                 Some(MagicItemRequest::Close) => self.open = None,
                 None => {}
             },
-            Widget::Maker(w, v) => {
-                if let Some(r) = w.click(v, None, vx, vy, now * 1000.0) {
-                    out.extend(maker_intent(&r, v));
+            Widget::Maker(w, v, m) => {
+                let ed = m.editor();
+                if let Some(r) = w.click(v, ed.as_ref(), vx, vy, now * 1000.0) {
+                    out.extend(m.press(&r, w, v));
+                    m.view(v, None);
                 }
             }
         }
@@ -199,9 +172,10 @@ impl Widgets {
         let m = native_metrics(w, h);
         match self.open.as_mut() {
             Some(Widget::Magic(win, _)) => win.picker.draw(q, art.picker, m, font),
-            Some(Widget::Maker(win, v)) => {
+            Some(Widget::Maker(win, v, mk)) => {
                 if let Some(a) = &art.maker {
-                    win.draw(q, w, h, v, None, a, font, None);
+                    let ed = mk.editor();
+                    win.draw(q, w, h, v, ed.as_ref(), a, font, None);
                 }
             }
             None => {}

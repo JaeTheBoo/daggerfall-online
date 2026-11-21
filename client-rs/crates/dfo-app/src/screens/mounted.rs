@@ -9,6 +9,7 @@ pub mod death;
 pub mod doors;
 pub mod load_classic;
 pub mod loot_pick;
+pub mod maker;
 pub mod pixel_ground;
 pub mod widgets;
 
@@ -192,6 +193,7 @@ impl Mounted {
         }
         let door = player.and_then(|p| p.door.clone());
         self.widgets.door(door.as_deref(), player);
+        self.widgets.spell_points(hud.magicka.1);
         if self.modal.as_ref().map(|(d, _)| d) != door.as_ref() {
             // shortcut: the offer's words and the shown page's lines are not on the wire; the prompt's rows stand in.
             // Upgrade when the door carries its rows. PARTLY.
