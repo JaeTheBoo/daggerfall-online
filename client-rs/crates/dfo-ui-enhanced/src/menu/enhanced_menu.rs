@@ -243,6 +243,11 @@ pub const STATS_SECTIONS: [(&str, &str); 6] = [
     ("effects", "Effects"),
 ];
 
+/// vendorPage.js `VENDOR_PAGE_SECTIONS`: the Vendor page, on the Stats tab's rail after the professions'.
+pub const VENDOR_PAGE_SECTIONS: [(&str, &str); 1] = [("vendor", "Vendor")];
+/// The door the Vendor page's rail entry opens: the client asks `door` / `vendor`, and vendorPage's host answers.
+pub const VENDOR_DOOR: &str = "vendor";
+
 /// `SOCIAL_GROUP_NAMES`.
 pub const SOCIAL_GROUP_NAMES: [&str; 5] = ["Commoners", "Merchants", "Scholars", "Nobility", "Underworld"];
 
@@ -380,7 +385,7 @@ pub enum Block {
 }
 
 /// One row of a journal rail, and the archive heading before it, if any.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct JournalRow {
     pub id: String,
     pub label: String,
@@ -1198,14 +1203,15 @@ fn pause_face(s: &mut Sheet<MenuRequest>, v: &View, d: &MenuData) {
     let tabs: Vec<PauseTab> = PauseTab::ALL.into_iter().filter(|t| *t != PauseTab::Family || d.family_shown).collect();
     let chosen = if tabs.contains(&d.pause_tab) { d.pause_tab } else { PauseTab::System };
     let tab_h = 44.0;
-    let widths: Vec<f64> = tabs.iter().map(|t| v.measure.width(Face::Body, &t.label().to_uppercase()) + 18.0).collect();
+    let word_of = |t: &PauseTab| crate::i18n::t(&format!("pause.tab.{}", t.id()), t.label()).to_uppercase();
+    let widths: Vec<f64> = tabs.iter().map(|t| v.measure.width(Face::Body, &word_of(t)) + 18.0).collect();
     let total: f64 = dfo_js::sum(widths.iter().copied()) + 4.0 * (tabs.len() - 1) as f64;
     let strip_w = win.w - 16.0;
     let scale = if total > strip_w { strip_w / total } else { 1.0 };
     let mut x = win.x + (win.w - total * scale) / 2.0;
     for (t, w) in tabs.iter().zip(&widths) {
         let r = Rect::new(x, win.y + 6.0, w * scale, tab_h);
-        let word = clip(v, Face::Body, &t.label().to_uppercase(), r.w - 4.0);
+        let word = clip(v, Face::Body, &word_of(t), r.w - 4.0);
         s.button(v, r, &word, Role::Tab, Look::on(*t == chosen), MenuRequest::PauseTab(*t));
         x += (w + 4.0) * scale;
     }

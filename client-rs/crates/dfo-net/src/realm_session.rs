@@ -414,7 +414,15 @@ impl HomeSession {
 
     /// realmHome.js pack: pieces arrived (`as`), told with the count of the last checkpoint. The frame and its `q`.
     pub fn pack(&mut self, arrivals: Value, now: f64) -> Option<(i64, String)> {
-        let f = json!({ "t": "pack", "n": self.ck_n, "as": arrivals });
+        self.pack_parts(json!({ "as": arrivals }), now)
+    }
+
+    /// realmHome.js pack with every part the watch tells (`as`, `us`, `of`, `ws`), spread into the frame.
+    pub fn pack_parts(&mut self, parts: Value, now: f64) -> Option<(i64, String)> {
+        let mut f = json!({ "t": "pack", "n": self.ck_n });
+        for (k, v) in parts.as_object().into_iter().flatten() {
+            f[k] = v.clone();
+        }
         self.gain("packed", f, now)
     }
 
