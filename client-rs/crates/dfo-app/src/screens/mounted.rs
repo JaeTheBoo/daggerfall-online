@@ -5,6 +5,7 @@
 //! dfo-ui-cards'; this only feeds and draws them over the world, under the windows.
 
 pub mod boxes;
+pub mod load_classic;
 
 use boxes::{BoxAnswer, DecisionBox, InputBox};
 use dfo_intent::{Event, Hud, Intent, Player};
@@ -46,6 +47,8 @@ enum Modal {
     Decision(DecisionBox),
     /// `input`: src/ui/inputMessageBox.js.
     Input(InputBox),
+    /// `loadclassic`: src/ui/loadClassicWindow.js.
+    Load(load_classic::LoadClassic),
 }
 
 /// The door names the modals open at.
@@ -53,6 +56,7 @@ pub const DAEDRA_DOOR: &str = "daedra";
 pub const PAGE_DOOR: &str = "page";
 pub const DECISION_DOOR: &str = "decision";
 pub const INPUT_DOOR: &str = "input";
+pub const LOAD_DOOR: &str = "loadclassic";
 
 #[derive(Default)]
 pub struct Mounted {
@@ -146,6 +150,10 @@ impl Mounted {
                     let b = InputBox::new(rows, "", "", boxes::DEFAULT_INPUT_MAX, false);
                     Some((INPUT_DOOR.into(), Modal::Input(b)))
                 }
+                Some(LOAD_DOOR) => {
+                    let slots = rows.into_iter().map(|r| Some(r).filter(|r| !r.is_empty())).collect();
+                    Some((LOAD_DOOR.into(), Modal::Load(load_classic::LoadClassic::new(slots))))
+                }
                 _ => None,
             };
         }
@@ -175,6 +183,8 @@ impl Mounted {
                     self.intents.push(box_intent(door, a));
                 }
             }
+            Modal::Load(_) if code == "Escape" => self.intents.push(crate::panels::ask_named(door, "Exit", Vec::new())),
+            Modal::Load(_) => {}
             Modal::Page(p) => match p.key(code) {
                 Some(PageRequest::Keep) => self.intents.push(ask("Keep", Vec::new())),
                 Some(PageRequest::Close) => self.intents.push(ask("Close", Vec::new())),
@@ -201,6 +211,11 @@ impl Mounted {
                 DaedraAct::Close => crate::panels::ask_named(door, "Close", Vec::new()),
             }),
             Modal::Input(_) => None,
+            Modal::Load(l) => l.click(vx, vy, false).map(|a| match a {
+                load_classic::LoadAct::Select(i) => crate::panels::ask_named(door, "Select", vec![i.to_string()]),
+                load_classic::LoadAct::Load(i) => crate::panels::ask_named(door, "Load", vec![i.to_string()]),
+                load_classic::LoadAct::Exit => crate::panels::ask_named(door, "Exit", Vec::new()),
+            }),
         };
         self.intents.extend(a);
         true
@@ -261,6 +276,7 @@ impl Mounted {
             Some((_, Modal::Page(p))) => p.draw(q, m, font),
             Some((_, Modal::Decision(b))) => b.draw(q, font, art, w, h),
             Some((_, Modal::Input(b))) => b.draw(q, font, w, h),
+            Some((_, Modal::Load(l))) => l.draw(q, font, w, h),
             None => {}
         }
         if let Some(p) = &self.prison {
