@@ -1017,6 +1017,10 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             let k = port_switch(&key).expect("matched");
             return Ok(Out::Pref(k, (at == 1).to_string()));
         }
+        MenuRequest::SetSegment { key, at } if key == "preset:graphics" => {
+            let prefs = preset_prefs(at);
+            return Ok(if prefs.is_empty() { Out::None } else { Out::Prefs(prefs) });
+        }
         MenuRequest::SetSegment { key, at } if port_row(&key).is_some() => {
             let row = port_row(&key).expect("matched");
             return Ok(port_row_press(&row, Some(at), 0, store).unwrap_or(Out::None));
@@ -1655,10 +1659,25 @@ fn port_switch(item: &str) -> Option<&'static str> {
 /// enhancedMenu.js's other port rows: a choice among values (a bar up to four, else stepped through), a number
 /// stepped in its range, or a press. Each is kept in the player's own store.
 enum PortRow {
-    Choice { key: &'static str, default: &'static str, choices: &'static [(&'static str, &'static str)] },
-    Number { key: &'static str, default: f64, min: f64, max: f64, step: f64, pct: bool },
+    Choice {
+        key: &'static str,
+        default: &'static str,
+        choices: &'static [(&'static str, &'static str)],
+    },
+    Number {
+        key: &'static str,
+        default: f64,
+        min: f64,
+        max: f64,
+        step: f64,
+        pct: bool,
+    },
     /// A press that sets `key` to `value` (Reset UI clears the layout).
-    Act { label: &'static str, key: &'static str, value: &'static str },
+    Act {
+        label: &'static str,
+        key: &'static str,
+        value: &'static str,
+    },
 }
 
 const TOUCH_ACTIONS: [(&str, &str); 20] = [
@@ -1683,6 +1702,206 @@ const TOUCH_ACTIONS: [(&str, &str); 20] = [
     ("Transport", "Transport"),
     ("WeaponTechnique", "Weapon technique (hold to aim)"),
 ];
+
+/// localeCatalog.js's languages (each with its locales/ folder), by their English names.
+const LANGUAGES: [(&str, &str); 27] = [
+    ("en", "English"),
+    ("bg", "Bulgarian"),
+    ("zh-Hans", "Chinese (Simplified)"),
+    ("zh-Hant", "Chinese (Traditional)"),
+    ("cs", "Czech"),
+    ("da", "Danish"),
+    ("nl", "Dutch"),
+    ("fi", "Finnish"),
+    ("fr", "French"),
+    ("de", "German"),
+    ("el", "Greek"),
+    ("hu", "Hungarian"),
+    ("id", "Indonesian"),
+    ("it", "Italian"),
+    ("ja", "Japanese"),
+    ("ko", "Korean"),
+    ("nb", "Norwegian"),
+    ("pl", "Polish"),
+    ("pt-BR", "Portuguese (Brazil)"),
+    ("ro", "Romanian"),
+    ("ru", "Russian"),
+    ("es", "Spanish"),
+    ("sv", "Swedish"),
+    ("tr", "Turkish"),
+    ("uk", "Ukrainian"),
+    ("vi", "Vietnamese"),
+    ("qps-ploc", "Pseudo-locale (testing)"),
+];
+
+const OFF_ON: [(&str, &str); 2] = [("false", "Off"), ("true", "On")];
+const CHAT_LANGS: [(&str, &str); 16] = [
+    ("", "Off"),
+    ("en", "English"),
+    ("de", "Deutsch"),
+    ("fr", "Fran\u{e7}ais"),
+    ("es", "Espa\u{f1}ol"),
+    ("pt", "Portugu\u{ea}s"),
+    ("it", "Italiano"),
+    ("nl", "Nederlands"),
+    ("pl", "Polski"),
+    ("ru", "Russian"),
+    ("fi", "Suomi"),
+    ("sv", "Svenska"),
+    ("tr", "T\u{fc}rk\u{e7}e"),
+    ("ja", "Japanese"),
+    ("zh", "Chinese"),
+    ("ko", "Korean"),
+];
+
+/// A card's rows (enhancedMenu.js peerSpritesCard, nightSoundsCard): the card, the row's key, its name, its control.
+fn card_rows(card: &str) -> Vec<(&'static str, &'static str, &'static str, PortRow)> {
+    use PortRow::Choice;
+    let on = |key, name, default| ("", key, name, Choice { key, default, choices: &OFF_ON });
+    let rows = match card {
+        "card:peerSprites" => vec![
+            on("Prefs/peerClassSprites", "Animated sprite", "true"),
+            on("Prefs/peerAttackSounds", "Attack sounds", "true"),
+            on("Prefs/peerFootsteps", "Footstep sounds", "true"),
+            (
+                "",
+                "Prefs/peerRange",
+                "Draw distance",
+                Choice {
+                    key: "Prefs/peerRange",
+                    default: "300",
+                    choices: &[("150", "150 m"), ("300", "300 m"), ("600", "600 m"), ("0", "Everyone")],
+                },
+            ),
+            (
+                "",
+                "Prefs/yardRange",
+                "Yard decorations",
+                Choice {
+                    key: "Prefs/yardRange",
+                    default: "300",
+                    choices: &[("0", "Off"), ("75", "75 m"), ("150", "150 m"), ("300", "300 m")],
+                },
+            ),
+            (
+                "",
+                "Prefs/gateCrowd",
+                "Players shown at once",
+                Choice {
+                    key: "Prefs/gateCrowd",
+                    default: "0",
+                    choices: &[("0", "Everyone"), ("12", "Nearest 12"), ("24", "Nearest 24")],
+                },
+            ),
+            on("Prefs/acceptStrangerSpells", "Spells from strangers", "true"),
+            on("Prefs/restWithParty", "Rest with my party", "true"),
+            on("Prefs/showToTravellers", "Show me to travelers in my region", "true"),
+            (
+                "",
+                "Prefs/chatLang",
+                "Language channel",
+                Choice { key: "Prefs/chatLang", default: "", choices: &CHAT_LANGS },
+            ),
+            on("Prefs/chatTrade", "Trade channel", "false"),
+            on("Prefs/chatLfg", "LFG channel", "false"),
+        ],
+        "card:nightSounds" => {
+            vec![on("Prefs/nightCrickets", "Crickets", "true"), on("Prefs/distantHowl", "Distant howl", "true")]
+        }
+        _ => Vec::new(),
+    };
+    rows.into_iter().map(|(_, k, n, r)| (card_of(k), k, n, r)).collect()
+}
+
+fn card_of(key: &str) -> &'static str {
+    if key.ends_with("nightCrickets") || key.ends_with("distantHowl") {
+        "card:nightSounds"
+    } else {
+        "card:peerSprites"
+    }
+}
+
+/// A card's row by its key.
+fn card_row(key: &str) -> Option<(&'static str, &'static str, &'static str, PortRow)> {
+    card_rows(card_of(key)).into_iter().find(|r| r.1 == key)
+}
+
+/// systems/graphicsPresets.js: each preset's rows and its Steady shadows.
+const PRESETS: [(&str, [&str; 7], &str); 4] = [
+    ("Low", ["3", "0.25", "lo", "off", "simple", "off", "off"], "false"),
+    ("Medium", ["4", "0.5", "lo", "default", "simple", "wet", "rooms"], "true"),
+    ("High", ["5", "1", "default", "default", "full", "full", "full"], "true"),
+    ("Ultra", ["6", "1", "hi", "max", "full", "full", "full"], "true"),
+];
+/// PRESET_ROWS, by their settings rows, and PRESET_PARTS's one.
+const PRESET_ROWS: [&str; 7] = [
+    "feat:land-view-distance",
+    "feat:grass",
+    "feat:cloud-quality",
+    "feat:ground-sharpness",
+    "feat:water-quality",
+    "feat:wet-world",
+    "feat:real-windows",
+];
+const STEADY_SHADOWS: &str = "pref:steadyShadows";
+
+fn same_value(a: &str, b: &str) -> bool {
+    a == b || matches!((a.parse::<f64>(), b.parse::<f64>()), (Ok(x), Ok(y)) if x == y)
+}
+
+/// presetNow: the preset every row stands at, or None (Custom).
+fn preset_now(store: &Store) -> Option<usize> {
+    PRESETS.iter().position(|(_, vals, steady)| {
+        PRESET_ROWS.iter().zip(vals).all(|(i, v)| law(i).is_some_and(|l| same_value(store.raw(l), v)))
+            && store.get(STEADY_SHADOWS, "true") == *steady
+    })
+}
+
+/// applyGraphicsPreset: each of the preset's rows and its part written.
+fn preset_prefs(at: usize) -> Vec<(&'static str, String)> {
+    let Some((_, vals, steady)) = PRESETS.get(at) else { return Vec::new() };
+    let mut out: Vec<(&'static str, String)> =
+        PRESET_ROWS.iter().zip(vals).filter_map(|(i, v)| Some((law(i)?.key.as_str(), (*v).to_string()))).collect();
+    out.push((STEADY_SHADOWS, (*steady).to_string()));
+    out
+}
+
+/// The rows an item stands for: a card's or the mods index's several, the preset's bar, else its own.
+fn setting_rows(item: &str, store: &Store) -> Vec<SettingRow> {
+    let row = |key: &str, name: &str, value: RowValue, locked: bool| SettingRow {
+        key: key.into(),
+        name: name.into(),
+        note: None,
+        kinds: vec![RowKind::Enhanced],
+        value,
+        locked,
+        picked: false,
+    };
+    match item {
+        "preset:graphics" => {
+            let mut labels: Vec<String> = PRESETS.iter().map(|p| p.0.to_string()).collect();
+            let at = preset_now(store).unwrap_or_else(|| {
+                labels.push("Custom".into());
+                PRESETS.len()
+            });
+            vec![row(item, "Graphics preset", RowValue::Bar { labels, at }, false)]
+        }
+        "card:peerSprites" | "card:nightSounds" => {
+            card_rows(item).into_iter().map(|(_, k, n, r)| row(k, n, port_row_value(&r, store), false)).collect()
+        }
+        // the player's own Morrowind data and texture packs are read from their files, which this client does not
+        "card:morrowind" | "card:packs" => {
+            let name = if item == "card:morrowind" { "Morrowind data" } else { "Texture packs" };
+            vec![row(item, name, RowValue::Value("not here".into()), true)]
+        }
+        // modsIndexRows: every mod's row
+        "mods-index" => {
+            let all = CATEGORIES.iter().flat_map(|t| t.sections.iter().flat_map(|s| s.items.iter()));
+            all.filter(|i| i.starts_with("feat:mod-")).filter_map(|i| setting_row(i, store)).collect()
+        }
+        _ => setting_row(item, store).into_iter().collect(),
+    }
+}
 
 fn port_row(item: &str) -> Option<PortRow> {
     use PortRow::*;
@@ -1718,8 +1937,12 @@ fn port_row(item: &str) -> Option<PortRow> {
             Choice { key: "Prefs/foeBarStyle", default: "bar", choices: &[("bar", "Bar"), ("blade", "Blade")] }
         }
         // the HUD editor's own keys (hudedit.rs), so the rows move what it reads
-        "port:hudLock" => Choice { key: hudedit::LOCKED, default: "True", choices: &[("False", "Off"), ("True", "On")] },
-        "port:hudBars" => Choice { key: hudedit::SPLIT, default: "False", choices: &[("False", "Off"), ("True", "On")] },
+        "port:hudLock" => {
+            Choice { key: hudedit::LOCKED, default: "True", choices: &[("False", "Off"), ("True", "On")] }
+        }
+        "port:hudBars" => {
+            Choice { key: hudedit::SPLIT, default: "False", choices: &[("False", "Off"), ("True", "On")] }
+        }
         "port:hudReset" => Act { label: "Reset", key: hudedit::LAYOUT, value: "{}" },
         "port:graphicsBackend" => Choice {
             key: "Prefs/graphicsBackend",
@@ -1729,7 +1952,12 @@ fn port_row(item: &str) -> Option<PortRow> {
         "port:dangerPalette" => Choice {
             key: "Prefs/dangerPalette",
             default: "standard",
-            choices: &[("standard", "Standard"), ("contrast", "High contrast"), ("deutan", "Deutan-Protan"), ("tritan", "Tritan")],
+            choices: &[
+                ("standard", "Standard"),
+                ("contrast", "High contrast"),
+                ("deutan", "Deutan-Protan"),
+                ("tritan", "Tritan"),
+            ],
         },
         "port:telegraphFill" => Choice {
             key: "Prefs/telegraphFill",
@@ -1749,7 +1977,8 @@ fn port_row(item: &str) -> Option<PortRow> {
         "port:touchButton1" => Choice { key: "Prefs/touchButton1", default: "Jump", choices: &TOUCH_ACTIONS },
         "port:touchButton2" => Choice { key: "Prefs/touchButton2", default: "ReadyWeapon", choices: &TOUCH_ACTIONS },
         "port:touchButton3" => Choice { key: "Prefs/touchButton3", default: "Interact", choices: &TOUCH_ACTIONS },
-        _ => return None,
+        "port:language" => Choice { key: "Prefs/language", default: "en", choices: &LANGUAGES },
+        _ => return card_row(item).map(|c| c.3),
     })
 }
 
@@ -1960,7 +2189,7 @@ fn bind_settings(s: &mut SettingsData, store: &Store) {
         .flat_map(|t| t.sections.iter().map(move |sec| (t, sec)))
         .map(|(t, sec)| SettingsSection {
             title: if q.is_empty() { sec.title.into() } else { format!("{} - {}", t.title, sec.title) },
-            rows: sec.items.iter().filter_map(|i| setting_row(i, store)).filter(|r| shown(r) && found(r)).collect(),
+            rows: sec.items.iter().flat_map(|i| setting_rows(i, store)).filter(|r| shown(r) && found(r)).collect(),
         })
         .filter(|sec| !sec.rows.is_empty())
         .collect();
@@ -2941,7 +3170,10 @@ mod tests {
         assert!(matches!(blade, Some(Out::Pref("Prefs/foeBarStyle", ref b)) if b == "blade"));
         assert_eq!(v("port:touchButton1", &store), RowValue::Step("Jump".into()));
         store.set("Prefs/telegraphFill", "0.50".into());
-        assert_eq!(v("port:telegraphFill", &store), RowValue::Bar { labels: vec!["100%".into(), "85%".into(), "70%".into(), "50%".into()], at: 3 });
+        assert_eq!(
+            v("port:telegraphFill", &store),
+            RowValue::Bar { labels: vec!["100%".into(), "85%".into(), "70%".into(), "50%".into()], at: 3 }
+        );
         assert!(matches!(setting_row("port:hudReset", &store).unwrap().value, RowValue::Action(_)));
         // what the systems read: the HUD's scale, a volume, and the HUD editor's lock under its own key
         store.set("Prefs/hudScale", "9".into());
@@ -2949,6 +3181,36 @@ mod tests {
         assert_eq!((super::hud_scale_of(&store), super::volume_of(&store, "Prefs/monsterVolume")), (2.0, 0.4));
         let unlock = port_row_press(&port_row("port:hudLock").unwrap(), Some(0), 0, &store);
         assert!(matches!(unlock, Some(Out::Pref(super::hudedit::LOCKED, ref v)) if v == "False"));
+    }
+
+    #[test]
+    fn the_preset_cards_language_and_mods_index_are_rows_here() {
+        use super::{preset_prefs, setting_rows};
+        let mut store = Store::default();
+        let preset = &setting_rows("preset:graphics", &store)[0];
+        assert!(matches!(&preset.value, RowValue::Bar { labels, .. } if labels[0] == "Low"));
+        for (k, v) in preset_prefs(0) {
+            store.set(k, v);
+        }
+        assert_eq!(
+            setting_rows("preset:graphics", &store)[0].value,
+            RowValue::Bar { labels: vec!["Low".into(), "Medium".into(), "High".into(), "Ultra".into()], at: 0 }
+        );
+        let peers = setting_rows("card:peerSprites", &store);
+        assert_eq!(peers.len(), 12);
+        let mut d = super::samples::menu::data(Mode::Pause, Section::Home);
+        let out = menu_act(
+            &mut d,
+            MenuRequest::SetSegment { key: "Prefs/peerFootsteps".into(), at: 0 },
+            Skin::Enhanced,
+            &store,
+        );
+        assert_eq!(out, Ok(Out::Pref("Prefs/peerFootsteps", "false".into())));
+        let lang =
+            menu_act(&mut d, MenuRequest::Step { key: "port:language".into(), delta: 1 }, Skin::Enhanced, &store);
+        assert_eq!(lang, Ok(Out::Pref("Prefs/language", "bg".into())));
+        assert!(setting_rows("mods-index", &store).len() > 10);
+        assert!(setting_rows("card:morrowind", &store)[0].locked);
     }
 
     #[test]

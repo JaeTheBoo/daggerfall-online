@@ -25,10 +25,36 @@ const POWER_EVERY: u64 = 5;
 const WEARS_MAX: usize = 32;
 /// pieceBook.js FREE_FIELDS: what a piece may change with no word to the home.
 const FREE_FIELDS: [&str; 30] = [
-    "uid", "currentCondition", "stackCount", "equipSlot", "acquired", "locked", "junk", "appearance", "glowSet",
-    "wagonLook", "wagonEntry", "decks", "stolen", "counterBought", "counterPaid", "counterValue", "socketBought",
-    "foundCondition", "selfMended", "untaken", "horseFed", "soulBoundReleased", "questItem", "questUID", "questSymbol",
-    "questKey", "isIdentified", "variant", "questClone", "id",
+    "uid",
+    "currentCondition",
+    "stackCount",
+    "equipSlot",
+    "acquired",
+    "locked",
+    "junk",
+    "appearance",
+    "glowSet",
+    "wagonLook",
+    "wagonEntry",
+    "decks",
+    "stolen",
+    "counterBought",
+    "counterPaid",
+    "counterValue",
+    "socketBought",
+    "foundCondition",
+    "selfMended",
+    "untaken",
+    "horseFed",
+    "soulBoundReleased",
+    "questItem",
+    "questUID",
+    "questSymbol",
+    "questKey",
+    "isIdentified",
+    "variant",
+    "questClone",
+    "id",
 ];
 /// REALM_LETTER_TEMPLATE: a letter of credit is the purse's.
 const LETTER_TEMPLATE: i64 = 275;
@@ -113,7 +139,8 @@ fn uid_of(it: &Value) -> Option<&str> {
 
 fn is_purse(it: &Value) -> bool {
     let item = Item::from_value(it);
-    item.as_ref().is_some_and(dfo_items::inventory::is_gold_pieces) || it["templateIndex"].as_i64() == Some(LETTER_TEMPLATE)
+    item.as_ref().is_some_and(dfo_items::inventory::is_gold_pieces)
+        || it["templateIndex"].as_i64() == Some(LETTER_TEMPLATE)
 }
 
 fn count_of(it: &Value) -> i64 {
@@ -338,7 +365,13 @@ impl PackWatch {
             self.asked.insert(sid);
             asks.insert(i.clone(), Ask::Piece(sid));
             let from = self.givers.get(&sid).cloned();
-            let k = if from.is_some() { "pile" } else if it["questKey"].is_string() { "quest" } else { "find" };
+            let k = if from.is_some() {
+                "pile"
+            } else if it["questKey"].is_string() {
+                "quest"
+            } else {
+                "find"
+            };
             let mut a = json!({ "i": i, "k": k, "it": it });
             if let Some(f) = from {
                 a["from"] = json!(f);
@@ -366,7 +399,13 @@ impl PackWatch {
             let mut one = it.clone();
             one["stackCount"] = json!(1);
             let from = self.stack_givers.get(k).cloned();
-            let kind = if from.is_some() { "pile" } else if it["questKey"].is_string() { "quest" } else { "find" };
+            let kind = if from.is_some() {
+                "pile"
+            } else if it["questKey"].is_string() {
+                "quest"
+            } else {
+                "find"
+            };
             let mut a = json!({ "i": i, "k": kind, "it": one, "n": n });
             if let Some(f) = from {
                 a["from"] = json!(f);
@@ -419,7 +458,10 @@ impl PackWatch {
     /// lists changed.
     pub fn answer(
         &mut self,
-        asks: HashMap<String, Ask>, f: Option<&Value>, save: &mut Value) -> (Option<String>, bool) {
+        asks: HashMap<String, Ask>,
+        f: Option<&Value>,
+        save: &mut Value,
+    ) -> (Option<String>, bool) {
         let Some(rs) = f.filter(|f| f["ok"] == json!(true)).and_then(|f| f["rs"].as_array()).cloned() else {
             self.unsent(&asks);
             return (None, false);
@@ -590,7 +632,8 @@ mod tests {
 
     #[test]
     fn a_new_piece_is_told_and_its_uid_kept_or_its_refusal_taken_out() {
-        let mut save = json!({ "items": [{ "id": 1, "uid": "00000000000000a1", "group": "Armor", "templateIndex": 103 }] });
+        let mut save =
+            json!({ "items": [{ "id": 1, "uid": "00000000000000a1", "group": "Armor", "templateIndex": 103 }] });
         let mut w = PackWatch::new(&save);
         assert!(w.read(&save).is_none());
         save["items"].as_array_mut().unwrap().push(json!({ "id": 2, "group": "Armor", "templateIndex": 104 }));

@@ -2243,7 +2243,8 @@ fn inventory_save_step(
             // planDropGold: refused outright below 1 or above what the player carries
             if let Some(asked) = arg.filter(|n| *n >= 1 && *n <= carried) {
                 let gp = dfo_items::inventory::GOLD_PIECE_WEIGHT_KG;
-                let fits = dfo_items::inventory::can_hold_amount(carried as f64, gp, wagon_kg(save), wagon_load(save)) as i64;
+                let fits =
+                    dfo_items::inventory::can_hold_amount(carried as f64, gp, wagon_kg(save), wagon_load(save)) as i64;
                 let n = asked.min(fits);
                 let notice = (asked > fits).then(|| format!("Your wagon could only hold {} gold pieces.", fits.max(0)));
                 if n < 1 {

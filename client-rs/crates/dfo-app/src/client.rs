@@ -2895,4 +2895,3 @@ mod tests {
         assert!(!held_forward(&t) && !t.contains(&Intent::Attack), "let go; a held swing's repeat is no new attack");
     }
 }
-
