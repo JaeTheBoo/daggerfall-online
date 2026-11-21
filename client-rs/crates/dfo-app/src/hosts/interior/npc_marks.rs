@@ -3,10 +3,8 @@
 //! player's setting has them on (npcMarksOn: `npcMarks` not false).
 //!
 //! A room's people are offered ([`room_candidates`]: markKindOf over each one's click route, staticNpcRouteIn and
-//! routeMark, against FACTION.TXT and the room's building). Only bodies the Morrowind lane stands are marked (a classic
-//! sprite's picture is its own mark), and the client stands no such lane yet, so each candidate's body height is 0
-//! and nothing is placed.
-// shortcut: each candidate's body height stays 0 until a Morrowind people lane stands in dfo-app.
+//! routeMark, against FACTION.TXT and the room's building). Only bodies the people lane stands are marked (a classic
+//! sprite's picture is its own mark): each candidate's height is its body's (bodies.rs), 0 for a billboard.
 
 use std::collections::BTreeMap;
 
@@ -199,6 +197,8 @@ mod tests {
             record: 0,
             faction_id: 500.0,
             position: 0,
+            raw: [0; 3],
+            flags: 0,
         };
         let host = super::super::context::InteriorPerson { faction_id: 500.0, active: Some(true) };
         let c = room_candidates(&[(p.clone(), host.clone())], shop, &fs, &Pools::default(), &Default::default());

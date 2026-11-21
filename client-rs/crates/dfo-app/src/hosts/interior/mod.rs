@@ -20,6 +20,7 @@
 //! server's), the floor probes (enterExit.js standsOnFloor, floorLanding) and the room's foes' routes
 //! (src/scenes/interiorNav.js: the game server moves a room's foes).
 
+pub mod bodies;
 pub mod context;
 pub mod decor;
 pub mod doors;
@@ -225,6 +226,8 @@ pub struct InteriorHosts {
     pools_changed: bool,
     /// The town's work pool (npcSession npcsWithWork), for the work mark.
     work: work::Work,
+    /// The room's people lane: who stands in a body, and how tall.
+    bodies: bodies::Bodies,
     /// The building key of the room shown (the decor list's answer is matched to it).
     room_key: Option<u64>,
     /// The street door's matrix the room was entered by (the JS's building origin, `buildingOrigin`).
@@ -1110,8 +1113,54 @@ impl InteriorHosts {
     /// The room's standing people and its treasure piles as still flats (archive, record, point); a pile wears the
     /// clothing archive's record 0 (seedInteriorTreasure's `DROP_ICON_ARCHIVES.clothing, 0`).
     pub fn still_flats(&self) -> Vec<(u16, u16, [f64; 3])> {
-        let people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| (p.archive, p.record, p.pos));
+        let stood = |i: &usize| self.bodies.standing.get(*i) == Some(&true);
+        let people = self.people.iter().enumerate().filter(|(i, (_, h))| h.is_active() && !stood(i));
+        let people = people.map(|(_, (p, _))| (p.archive, p.record, p.pos));
         people.chain(self.piles.0.iter().map(|(_, at, _)| (PILE_ARCHIVE, 0, *at))).collect()
+    }
+
+    /// The standing bodies as the peers' dolls draw them.
+    pub fn body_dolls(&self) -> Vec<(String, serde_json::Value, [f64; 3])> {
+        let people: Vec<_> = self.people.iter().map(|(p, _)| p.clone()).collect();
+        self.bodies.dolls(&people)
+    }
+
+    /// The people lane's frame (worldModes.js the people's offer loop), and each mark's body height from it.
+    fn step_bodies(&mut self, eye: [f64; 3]) {
+        if !matches!(self.shown, Some(Place::Interior { .. })) || self.people.is_empty() {
+            self.bodies = bodies::Bodies::default();
+            return;
+        }
+        let people: Vec<_> = self.people.iter().map(|(p, _)| p.clone()).collect();
+        if self.bodies.looks.len() != people.len() {
+            let Some(a) = self.arena2.clone() else { return };
+            if self.faction_file.is_none() {
+                self.faction_file = people::factions(&a).ok();
+            }
+            if self.faction_file.is_none() {
+                return;
+            }
+            let region = self.street_keys(&a).0;
+            let region_race = (region >= 0.0)
+                .then(|| dfo_assets::maps::REGION_RACES.get(region as usize).map(|r| i32::from(*r) + 1))
+                .flatten()
+                .unwrap_or(0);
+            let keys = bodies::RoomKeys {
+                map_id: self.decor_room.map_id as i32,
+                location: self.work.location.unwrap_or(0) as i32,
+                building_key: self.room_key.unwrap_or(0) as i32,
+                region_race,
+            };
+            let file = self.faction_file.as_ref().expect("read above");
+            self.bodies = bodies::Bodies::of(&people, file, keys);
+        }
+        let active: Vec<bool> = self.people.iter().map(|(_, h)| h.is_active()).collect();
+        self.bodies.frame(&people, &active, eye);
+        for c in &mut self.marks.people {
+            if let Some(i) = c.id.strip_prefix("room:").and_then(|i| i.parse::<usize>().ok()) {
+                c.height = self.bodies.height_of(i);
+            }
+        }
     }
 
     /// One frame: the doors' words, the ground's frame and the people's marks.
@@ -1144,6 +1193,7 @@ impl InteriorHosts {
             self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools, &self.work);
         }
         self.pools_changed = false;
+        self.step_bodies(f.eye);
         self.marks.step(f);
     }
 }
