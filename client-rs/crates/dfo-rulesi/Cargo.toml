@@ -1,0 +1,31 @@
+[package]
+name = "dfo-rulesi"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The dungeon, gate and event rules the drawing trace left: room loot, super dungeon steps and foe scaling, gate clearance and spew, delve sites, the realm's cross-levelling and the card tables' leftovers."
+
+[dependencies]
+# JS number printing
+dfo-js = { path = "../dfo-js" }
+# V8's Math so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the room's terms, their order and a base's signature (roomLoot.js)
+dfo-rulese = { path = "../dfo-rulese" }
+# a building's keys, withoutCarried and the record's day (interiorShared.js)
+dfo-worldrules = { path = "../dfo-worldrules" }
+# the Spire's and the Hour's platform clock (egSpanLaw.js) and the realm's origin (sdBrain.js)
+dfo-events = { path = "../dfo-events" }
+# the online climb's sums and levels and checkForLevelUp (levelClimb.js, levelCap.js, levelEven.js)
+dfo-sheet = { path = "../dfo-sheet" }
+# JS truthiness and Number() of a save's values
+dfo-items = { path = "../dfo-items" }
+# the quest tables (table.js) and the questlines' place rows (qlActions.js QL_PLACE_ROWS)
+dfo-quest = { path = "../dfo-quest" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+# clearStolen (stolenGoods.js); newCharacterLevelingSystem (oblivionLeveling.js)
+dfo-sysb = { path = "../dfo-sysb" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

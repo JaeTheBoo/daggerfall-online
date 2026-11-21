@@ -141,6 +141,8 @@ pub struct Client {
     stream: world::stream::Hosts,
     /// The online build's sign-in form and character pick (src/online), over everything while it is up.
     pub front: Option<crate::online::front::Front>,
+    // hosts3-scenes
+    pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
 }
 
 impl Client {
@@ -220,6 +222,8 @@ impl Client {
             windows: crate::hosts::windows::WindowHosts::new(),
             gather: crate::hosts::gather::GatherHosts::new(),
             stream: world::stream::Hosts::new(arena2),
+            // hosts3-scenes
+            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
         }
     }
 
@@ -523,6 +527,8 @@ impl Client {
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
+        // hosts3-scenes
+        self.scenes3.step(&hf, &mut host_out);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
@@ -591,7 +597,8 @@ impl Client {
         }
         magic.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(magic.cues.iter().cloned());
-        // seam: the aura ring pass's feed (dfo-render, hosts3-scenes) takes self.magic.aura.drawn and .kits here.
+        // hosts3-scenes: the aura ring's wearers (only Dagon's Fire is ported; the kits' armory pass is not).
+        self.scenes3.passes.auras = self.magic.aura.drawn.iter().map(crate::hosts::scenes3::draw::aura_draw).collect();
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
             let f = &mut self.panels.feed;
@@ -786,7 +793,11 @@ impl Client {
         for &(i, id) in &self.fx_batches {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
-        self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &self.world);
+        // hosts3-scenes
+        self.renderer.set_fx(gpu, &FxFrame { kill: self.combat.fight.kill_fx.build(), ..FxFrame::default() });
+        self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
+        let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
+        self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &passes);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
         let bars = !self.skin().is_enhanced();
         match &self.hud {
@@ -803,6 +814,10 @@ impl Client {
             if let Some(art) = self.screens.art.as_mut() {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
             }
+        }
+        // hosts3-scenes
+        if let Some(art) = self.screens.art.as_mut() {
+            self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
         }
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();

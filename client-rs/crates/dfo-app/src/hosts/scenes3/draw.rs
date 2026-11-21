@@ -1,0 +1,159 @@
+//! What the hosts' frame leaves for dfo-render's passes, drawn as src/scenes/world.js draws them: the kill effects
+//! (render/killFx.js, the fight host's), the ships' flags (render/shipFlagPass.js, the sea host's), the auras' rings
+//! (render/auraRing.js, fed by the aura host through [`Passes::auras`]) and the far ring's landmarks
+//! (render/farRing.js, fed by the skyline through [`Passes::landmarks`]), and the staff's flat map sheet
+//! (ui/staffFlatMap.js, the staff host's view). Display only: each list is the host's answer.
+
+use std::collections::HashMap;
+
+use dfo_hosts::auras::aura_look;
+use dfo_hosts::sea::flags::FlagDraw;
+use dfo_hosts::wind_drive::wind_drive;
+use dfo_render::aura_ring::{AuraDraw, AuraRingPass};
+use dfo_render::far_landmarks::LandmarkMesh;
+use dfo_render::far_ring::{FarLandmark, FarRingPass};
+use dfo_render::flag_cloth::{FlagClothPass, FlagPicture, FLAG_TEX_W};
+use dfo_render::{wgpu, Gpu, Stage, WorldPasses};
+use dfo_scene::naval::flag::RawFlag;
+use dfo_ui::hud::Art;
+use dfo_ui_cards::staff_flat_map::{draw_flat_map, flat_layout, land_image};
+
+use crate::hosts::combat::staff::FlatMap;
+use crate::hosts::magic::aura::Worn;
+
+/// A landmark the skyline stands: its mesh (reordered for the traveller by the feeder), its pixel's corner in the
+/// scene and its distance in map pixels.
+pub struct LandmarkFeed {
+    pub mesh: LandmarkMesh,
+    pub origin: [f32; 3],
+    pub distance: f64,
+}
+
+struct Built {
+    flag: FlagClothPass,
+    aura: AuraRingPass,
+    far: FarRingPass,
+}
+
+/// The passes this track adds to the world frame, built on the first frame drawn.
+pub struct Passes {
+    format: wgpu::TextureFormat,
+    built: Option<Built>,
+    /// The aura host's wearers this frame, nearest first (dfo-hosts `auras::aura_wearers`).
+    pub auras: Vec<AuraDraw>,
+    /// The skyline's landmarks this frame (dfo-hosts `skyline::Skyline::sweep`).
+    pub landmarks: Vec<LandmarkFeed>,
+}
+
+impl Passes {
+    pub fn new(format: wgpu::TextureFormat) -> Passes {
+        Passes { format, built: None, auras: Vec::new(), landmarks: Vec::new() }
+    }
+
+    /// The frame's lists handed to the passes: the sea host's flags at `seconds` (the host's clock).
+    pub fn set(&mut self, gpu: &Gpu, layout: &wgpu::BindGroupLayout, flags: &[FlagDraw], seconds: f64) {
+        let format = self.format;
+        let b = self.built.get_or_insert_with(|| Built {
+            flag: FlagClothPass::new(&gpu.device, format, layout),
+            aura: AuraRingPass::new(&gpu.device, format, layout),
+            far: FarRingPass::new(&gpu.device, format, layout),
+        });
+        let raws: HashMap<&str, RawFlag> = flags.iter().map(|f| (f.key.as_str(), RawFlag::from(&f.flag))).collect();
+        let list: Vec<_> = flags
+            .iter()
+            .map(|f| dfo_render::flag_cloth::FlagInstance {
+                key: &f.key,
+                top: f.top.map(|v| v as f32),
+                fly: f.fly.map(|v| v as f32),
+                size: f.size.map(|v| v as f32),
+                phase: f.phase as f32,
+                fade: f.fade as f32,
+            })
+            .collect();
+        // shortcut: the sky's cloud wind (the Dynamic Skies deck) is not in the app, so this is the classic sky's calm;
+        // hand the deck's wind to wind_drive when the sky carries it.
+        let wd = wind_drive(None, None, seconds, 0.0);
+        let mut paint = |key: &str| {
+            let img = dfo_ui_cards::heraldry::flag::flag_image(raws.get(key)?, FLAG_TEX_W)?;
+            Some(FlagPicture { width: img.width, height: img.height, rgba: img.rgba })
+        };
+        let wind = (wd.strength01 * wd.gust).min(1.0) as f32;
+        b.flag.set(&gpu.device, &gpu.queue, &list, seconds, wind, &mut paint);
+        b.aura.set(&gpu.device, &self.auras, seconds);
+        let lms: Vec<FarLandmark> = (self.landmarks.iter())
+            .map(|l| FarLandmark { mesh: &l.mesh, origin: l.origin, distance: l.distance })
+            .collect();
+        b.far.set(&gpu.device, &gpu.queue, &lms);
+    }
+}
+
+/// The world frame's passes, then these at their stages.
+pub struct Chain<'a>(pub &'a dyn WorldPasses, pub &'a Passes);
+
+impl WorldPasses for Chain<'_> {
+    fn draw(&self, stage: Stage, pass: &mut wgpu::RenderPass<'_>) {
+        self.0.draw(stage, pass);
+        let Some(b) = &self.1.built else { return };
+        match stage {
+            // world.js: the ships' flags with the banners, in the opaque world
+            Stage::Opaque => b.flag.draw(pass),
+            // the far ring between the sky and anything nearer
+            Stage::Sky => b.far.draw(pass),
+            // the auras over the world, with the hosts' added shows
+            Stage::Flats => b.aura.draw(pass),
+            _ => {}
+        }
+    }
+}
+
+/// The staff's flat map sheet: its land picture made once a region's box, then drawn over the frame.
+#[derive(Default)]
+pub struct FlatSheet {
+    land: Option<([i32; 4], Art)>,
+    politic: Option<Option<dfo_assets::pak::PakFile>>,
+}
+
+impl FlatSheet {
+    /// Draws the staff host's flat map (its view None while shut) over `target`.
+    pub fn draw(
+        &mut self,
+        gpu: &Gpu,
+        target: &wgpu::TextureView,
+        size: (u32, u32),
+        map: &FlatMap,
+        art: &mut crate::screenart::ScreenArt,
+    ) {
+        let Some(v) = map.view.as_ref() else { return };
+        let bbox = v.bbox;
+        if bbox.is_some() && self.land.as_ref().map(|l| l.0) != bbox {
+            let pak = self.politic.get_or_insert_with(|| {
+                let bytes = dfo_assets::arena2_path().and_then(|a| crate::places::maps_bytes(&a).ok())?;
+                dfo_assets::maps::MapsFile::new(&bytes[0], &bytes[1], &bytes[2]).ok().map(|m| m.politic_pak)
+            });
+            if let (Some(b), Some(m)) = (bbox, pak.as_ref()) {
+                // MapsFile politic_index: POLITIC.PAK at +1 X
+                let politic = |x: i32, y: i32| m.value(x + 1, y);
+                let (w, h, rgba) = land_image(b, &|x, y| map.land_at(x, y, &politic));
+                let tex = art.ui.upload(gpu, w, h, &rgba);
+                self.land = Some((b, Art { tex, w: f64::from(w), h: f64::from(h) }));
+            }
+        }
+        let font = &art.fonts[3];
+        let layout = flat_layout(v, f64::from(size.0), f64::from(size.1), font);
+        let mut q = dfo_ui::Quads::new();
+        let land = self.land.filter(|l| Some(l.0) == bbox).map(|l| l.1);
+        draw_flat_map(&mut q, font, v, &layout, land);
+        art.ui.draw(gpu, target, size.0, size.1, &q, None);
+    }
+}
+
+/// A drawn wearer (the magic list's aura host) as the aura ring pass takes it.
+pub fn aura_draw(w: &Worn) -> AuraDraw {
+    let a = w.wearer.at;
+    AuraDraw {
+        at: [a[0] as f32, a[1] as f32, a[2] as f32],
+        seed: w.seed as f32,
+        kindle: w.kindle as f32,
+        look: aura_look(&w.wearer.aura).0,
+    }
+}
