@@ -71,6 +71,21 @@ lines (rules10 dfo-rulesp); fish, gather, hunt, foe traits, hitHand, pvpFightLef
 town meets, jungle storeys, static doors, hollowOf (rules12); chargen (rules13); hostCombat (rules14); tamrielPlaces
 (rules15); guild powers, raid defenders, startWindow, capital skyline, Eltheric bakes, fog column (rules16).
 
+## WIRING, DRAWING, SERVER-ONLY
+
+The other audit (d) "unported rule" rows hold no rule of their own:
+
+- src/scenes/shipyardHost.js's fleet, refits and crew pages: WIRING over the naval host's ledger (fleet.js is
+  rules8's dfo-rulesn).
+- src/scenes/treesHost.js's jungle door, src/scenes/landPropsHost.js's per-frame LOD and sway,
+  src/scenes/oceanHolesHost.js's unlit discs, src/scenes/csaMapHost.js's pictures, the winter seafloor of
+  src/scenes/deepWater/deepWatersHost.js: DRAWING. The road net and tracks landProps waits on are rules12's
+  dfo-rulesr `road_network`.
+- src/scenes/portHost.js `sites`, `lit`; src/scenes/poiHost.js's 4 ms stand budget; src/scenes/realmHomeHost.js
+  openRealmBoot, createRealmSession; src/scenes/instanceDoor.js atDoor; src/scenes/rocketHost.js anchor;
+  src/scenes/regionChaseHost.js bandHear, seaRaidHear: WIRING (rules9's dfo-ruleso README reads each).
+- src/scenes/quest/questFoeHost.js bindQuestFoeHost, placeFoeEnv: SERVER-ONLY (the server places quest foes).
+
 ## CLIENT-DECIDES
 
 - `gate_blows::BlowMarks::step`: src/scenes/gate/gateHost.js:253, a host blow judged on my machine lands on me.
