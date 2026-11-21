@@ -39,6 +39,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             plain,
             amap: None,
             amap_down: None,
+            amap_rdown: None,
             amap_laid: false,
         }) as Box<dyn Panel>
     })
@@ -162,6 +163,9 @@ impl HeldMapState for NoWorld {
     }
 }
 
+/// A right press: where it went down, the last point, and whether it has turned the sheet.
+type RightDrag = ((f64, f64), (f64, f64), bool);
+
 struct Held {
     id: PanelId,
     /// Made at the first draw, at the window's size.
@@ -175,6 +179,8 @@ struct Held {
     amap: Option<AutomapSheet>,
     /// Where a press on the dungeon sheet went down (window pixels): a release near it is a pick, not a pan.
     amap_down: Option<(f64, f64)>,
+    /// A right press on the solid sheet: where it went down, the last point, and whether it has turned the sheet.
+    amap_rdown: Option<RightDrag>,
     /// The dungeon sheet's view has been stood at its home view once.
     amap_laid: bool,
 }
@@ -212,8 +218,24 @@ impl Panel for Held {
                     self.amap_down = Some((x, y));
                 }
                 PEv::Down { x, y, right: true, .. } if win.paper_point(x, y).is_some() => {
-                    let (px, py) = paper(x, y);
-                    sheet.mark(&feed.world, px, py);
+                    self.amap_rdown = Some(((x, y), (x, y), false));
+                    return Out::None;
+                }
+                // a right-drag turns and tilts the solid sheet; a right click that did not move writes a note
+                PEv::Move { x, y, .. } if self.amap_rdown.is_some() => {
+                    let Some((from, last, mut turned)) = self.amap_rdown else { return Out::None };
+                    turned |= (x - from.0).hypot(y - from.1) > 6.0;
+                    if turned && sheet.solid() {
+                        sheet.orbit.drag(x - last.0, y - last.1);
+                    }
+                    self.amap_rdown = Some((from, (x, y), turned));
+                    return Out::None;
+                }
+                PEv::Up { x, y, .. } if self.amap_rdown.is_some() => {
+                    if let Some((_, _, false)) = self.amap_rdown.take() {
+                        let (px, py) = paper(x, y);
+                        sheet.mark(&feed.world, px, py);
+                    }
                     return Out::None;
                 }
                 PEv::Up { x, y, .. } => {
@@ -225,9 +247,13 @@ impl Panel for Held {
                     }
                 }
                 PEv::Move { x, y, .. } => {
+                    if self.amap_down.is_some_and(|d| (x - d.0).hypot(y - d.1) > 6.0) {
+                        sheet.view_moved();
+                    }
                     let (px, py) = paper(x, y);
                     sheet.hover(&feed.world, px, py);
                 }
+                PEv::Wheel { .. } => sheet.view_moved(),
                 _ => {}
             }
         }
@@ -370,6 +396,9 @@ impl Panel for Held {
                     self.amap_laid = true;
                     let home = sheet.home_view(&feed.world, &limits);
                     win.set_view(home, &plain);
+                }
+                if let Some(v) = sheet.reframe(&feed.world, win.view) {
+                    win.set_view(v, &plain);
                 }
                 let view = win.view;
                 let measure = font_measure(c.font);
