@@ -719,10 +719,19 @@ impl Client {
             let intents = self.yards.take_press(intents, eye, fwd);
             // pkg-dungeon: a press on a graveyard's headstone searches it (worldModes.js's `grave:` arm)
             let intents = {
-                let graves = self.loaded.as_ref().map_or(&[][..], |l| &l.graves[..]);
+                let own = match (place.as_ref(), self.loaded.as_ref()) {
+                    (Some(Place::Exterior { px, py, .. }), Some(l)) => Some(((*px, *py), &l.graves[..])),
+                    _ => None,
+                };
+                let ring =
+                    self.loaded.as_ref().and_then(|l| l.ground.as_ref()).into_iter().flat_map(|g| g.ring_graves());
+                let yards: Vec<_> = own.into_iter().chain(ring).collect();
                 let (e, d) = (eye.map(f64::from), fwd.map(f64::from));
                 let feet = [e[0], e[1] - dfo_motor::motor::EYE_HEIGHT, e[2]];
-                self.combat.social.presses.take(intents, place.as_ref(), graves, e, d, feet)
+                let info = self.input.mode == crate::input::Mode::Info;
+                // the epitaph's pick: flavour only, off the clock
+                let roll = (self.clock_ms * 0.618_033_988_7).fract();
+                self.combat.social.presses.take(intents, place.as_ref(), &yards, e, d, feet, info, roll)
             };
             // pkg-dungeon end
             // pkg-winrows-residents: a press on a street walker opens a talk with their census resident
@@ -1910,6 +1919,9 @@ impl Client {
         }
         // pkg-worldhosts end
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // pkg-dungeon: the party ping's routes go to the floor pass (partyPingDraw.js)
+        self.world.ping_ribbons = crate::hosts::combat::social::ping_ribbons(&self.combat.social.ping_draw);
+        // pkg-dungeon end
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         // pkg-worldhosts: the yards standing and the fissures built near me, drawn on the boats' view list
         let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
