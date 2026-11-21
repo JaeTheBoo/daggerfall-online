@@ -8,9 +8,11 @@
 //! Nothing here decides a yield or a take: the service rolls and counts every harvest. Offline the book never opens
 //! and nothing stands, as in the JS.
 //!
-//! Departures, named: no rocks (the pixel's rock pieces are not kept), so a node is never kept out of one; no forest
-//! flats (the ground keeps its nature flats without the forest's ids and groups), so no tree node stands; no verge
-//! (roads); the town's rect is the scene's own town's only; the jungle word is the Bay's Bantha field
+//! A tree node stands on one of the pixel's nature flats that DFU's tree records name (pixelBuild.js's `pixelTrees`,
+//! group '' and no woods share, as the DFU scatter's).
+//!
+//! Departures, named: no rocks (the pixel's rock pieces are not kept), so a node is never kept out of one; the
+//! forests' and the jungle's own trees are not laid, so only DFU's scatter's trees stand nodes; no verge (roads); the town's rect is the scene's own town's only; the jungle word is the Bay's Bantha field
 //! (src/world/tamriel/tamrielBiomes.js tamrielBiomeAt is not ported). The node's own look (a herb's flat, a vein's
 //! rock) is not drawn: only its mark.
 
@@ -19,8 +21,9 @@ use std::collections::HashMap;
 use dfo_hosts::land::gather_host::{node_marks, MarkCandidate, NODE_MARK_MAX, NODE_MARK_SIZE};
 use dfo_net::prof_ground::{GatherGround, StoodPixel};
 use dfo_render::{BillboardBatch, TexKey};
-use dfo_rulesg::gather_stand::{pixel_nodes, GatherNode, LocationRect, PixelEntry, Terrain};
+use dfo_rulesg::gather_stand::{pixel_nodes, ForestFlat, GatherNode, LocationRect, PixelEntry, Terrain};
 use dfo_rulesg::node_law::Ground;
+use dfo_terrain::floracover::is_tree_record;
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -35,6 +38,8 @@ pub struct PixelLand<'a> {
     pub samples: &'a [f32],
     pub tiles: &'a [u8],
     pub rect: Option<dfo_terrain::location::LocationRect>,
+    /// Its nature flats: archive (the climate's base set), record and scene position.
+    pub flats: &'a [(u16, u32, [f32; 3])],
 }
 
 /// A pixel's world climate and its Bay region, read once a pixel.
@@ -143,6 +148,22 @@ impl GatherStand {
             let rect = l
                 .rect
                 .map(|r| LocationRect::new(r.x_min as f64, r.x_max as f64 + 1.0, r.y_min as f64, r.y_max as f64 + 1.0));
+            let c = s.corner;
+            let forest: Vec<ForestFlat> = l
+                .flats
+                .iter()
+                .filter(|(a, r, _)| is_tree_record(u32::from(*a), *r))
+                .enumerate()
+                .map(|(id, (_, _, at))| ForestFlat {
+                    id: id as f64,
+                    group: String::new(),
+                    i: 0.0,
+                    x: f64::from(at[0] - c[0]),
+                    y: f64::from(at[1]),
+                    z: f64::from(at[2] - c[1]),
+                    wood: None,
+                })
+                .collect();
             let entry = PixelEntry {
                 ground: Ground {
                     x: s.pixel.0 as f64,
@@ -158,7 +179,7 @@ impl GatherStand {
                 rocks: &[],
                 near: &[],
                 verge: None,
-                forest: &[],
+                forest: &forest,
             };
             let taken = |n: &GatherNode| g.taken.iter().any(|t| *t == format!("{}|{}", n.key, n.kind));
             s.nodes = pixel_nodes(&entry, &g.word, row.fact.as_ref()).into_iter().filter(|n| !taken(n)).collect();
@@ -244,7 +265,12 @@ mod tests {
         // TAMRIEL-WIDE: a pixel past the Bay's east edge, a temperate climate.
         let px = (1100, 260);
         let (samples, tiles) = flat();
-        let land = |p: (i32, i32)| (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None });
+        // DFU's scatter's trees (temperate set 504, record 12) across the pixel, its corner at the origin
+        let flats: Vec<(u16, u32, [f32; 3])> =
+            (0..40).map(|k| (504, 12, [100.0 + 150.0 * (k % 8) as f32, 0.0, 100.0 + 300.0 * (k / 8) as f32])).collect();
+        let land = |p: (i32, i32)| {
+            (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None, flats: &flats })
+        };
         let climate = |p: (i32, i32)| (p == px).then_some((231, None));
         let mut h = GatherStand::default();
         h.built(&BuiltPixel { key: world_pixel_key(px.0, px.1), corner: [0.0, 0.0], pit: None });
@@ -255,7 +281,7 @@ mod tests {
         h.frame(&climate, &land, [400.0, 0.0, 400.0]);
         let n: usize = h.pixels.values().map(|s| s.nodes.len()).sum();
         assert!(n > 0, "the day's nodes stand");
-        assert!(h.pixels.values().flat_map(|s| &s.nodes).all(|n| n.kind != "tree"), "no forest flats, no trees");
+        assert!(h.pixels.values().flat_map(|s| &s.nodes).any(|n| n.kind == "tree"), "a tree node on a scatter's tree");
         // the marks: the nearest within reach of an eye stood on a node
         let at = h.pixels.values().next().unwrap().nodes[0].local;
         assert!(h.frame(&climate, &land, at));

@@ -40,6 +40,8 @@ pub struct NewEraHost {
     bed_on: bool,
     /// The show's dice for the cracks' bearings and the pitches (the JS's Math.random).
     dice: Mulberry32,
+    /// The hub's last live word heard (dfo-net SceneBook::live), so a word is set once.
+    heard: serde_json::Value,
 }
 
 impl Default for NewEraHost {
@@ -52,6 +54,7 @@ impl Default for NewEraHost {
             shards: Vec::new(),
             bed_on: false,
             dice: Mulberry32::new(0x6e_65_77_61),
+            heard: serde_json::Value::Null,
         }
     }
 }
@@ -64,6 +67,18 @@ fn unit(v: [f64; 3]) -> [f64; 3] {
 
 impl NewEraHost {
     /// `set(word, {live})`: `Some(at)` while the New Era stands (its stage's moment, shared ms), None when it does not.
+    /// The hub's live word (`{ kind, at }` or null, net/online.js onEvent): set when it changes. The New Era stands
+    /// while its kind is the New Era's (src/world/newEraEvent.js NEWERA_EVENT).
+    pub fn hear(&mut self, word: &serde_json::Value) {
+        if *word == self.heard {
+            return;
+        }
+        self.heard = word.clone();
+        let on = word.get("kind").and_then(serde_json::Value::as_str) == Some("newera");
+        let at = word.get("at").and_then(serde_json::Value::as_f64).unwrap_or(f64::NAN);
+        self.set(on.then_some(at), true);
+    }
+
     pub fn set(&mut self, at: Option<f64>, live: bool) {
         self.era.set(at, live);
         self.ear.last_t = None;
