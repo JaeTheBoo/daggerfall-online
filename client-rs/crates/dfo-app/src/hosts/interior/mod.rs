@@ -544,6 +544,14 @@ impl InteriorHosts {
     }
 
     /// The doors of the place shown, read on the first press there (in the scene's frame).
+    /// pkg-panels-open: the Wyrd Sisters standing at this street's tavern doors (witchesDecor.js witchesDressing).
+    pub fn wyrd_sisters(&mut self) -> Vec<[f64; 3]> {
+        match self.shown {
+            Some(Place::Exterior { .. }) => wyrd_spots(&self.doors_here()), // pkg-panels-open
+            _ => Vec::new(),
+        }
+    }
+
     pub(crate) fn doors_here(&mut self) -> Vec<WayDoor> {
         if let Some(d) = &self.doors {
             return d.clone();
@@ -678,13 +686,22 @@ mod tests;
 // shortcut: she is not drawn (FLATS.CFG 179.2), the far side is not tried when the near is blocked, and her side is
 // witch_step_side's roll; upgrade when the street's dressing is stood (witchesDecor.js, pixelBuild.js).
 fn wyrd_hit(ways: &[WayDoor], eye: [f64; 3], dir: [f64; 3]) -> Option<(usize, f64)> {
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as f64;
+    let sisters: Vec<people::Person> =
+        wyrd_spots(ways).into_iter().map(|at| people::Person { at, faction_id: 0 }).collect();
+    people::pick(eye, dir, &sisters)
+}
+
+/// pkg-panels-open: witchesDecor.js dressTown's sisters while festivalOpen: each tavern street door's Wyrd Sister spot
+/// (`sisterAlong` past the jamb on witch_step_side's side, `sisterOut` out), at the door's centre height.
+// shortcut: the far side is not tried when the near side is blocked (dressTown's `clear`); upgrade when the street's
+// flats are filed here.
+fn wyrd_spots(ways: &[WayDoor]) -> Vec<[f64; 3]> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
     if !dfo_trades::festival::festival_open(now) {
-        return None;
+        return Vec::new();
     }
     let (along, out) = (1.3, 1.6);
-    let sisters: Vec<people::Person> = ways
-        .iter()
+    ways.iter()
         .filter(|w| w.tavern && w.kind == DoorType::Building)
         .map(|w| {
             let (c, n) = (door_world_position(&w.door), door_world_normal(&w.door));
@@ -695,8 +712,7 @@ fn wyrd_hit(ways: &[WayDoor], eye: [f64; 3], dir: [f64; 3]) -> Option<(usize, f6
             let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
             let s = f64::from(dfo_worldrules::witches::witch_step_side(f64::from(w.map_id), key as f64));
             let d = s * (half + along);
-            people::Person { at: [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out], faction_id: 0 }
+            [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out]
         })
-        .collect();
-    people::pick(eye, dir, &sisters)
+        .collect()
 }

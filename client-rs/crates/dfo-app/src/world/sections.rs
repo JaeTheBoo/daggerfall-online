@@ -67,12 +67,18 @@ pub struct SectionRows {
     pub lighthouses: Vec<LighthouseRow>,
     /// A burning ship's deck fires, in the scene.
     pub flames: Vec<[f64; 3]>,
+    /// pkg-panels-open: the Wyrd Sisters' spots (witchesDecor.js witchesDressing), each drawn as WYRD_SISTER_FLAT.
+    pub sisters: Vec<[f64; 3]>,
 }
 
 impl SectionRows {
     /// Whether any row draws a picture.
     pub fn has_flats(&self) -> bool {
-        !self.siege.is_empty() || self.dragon.is_some() || !self.camps.is_empty() || !self.flames.is_empty()
+        !self.siege.is_empty()
+            || self.dragon.is_some()
+            || !self.camps.is_empty()
+            || !self.flames.is_empty()
+            || !self.sisters.is_empty() // pkg-panels-open
     }
 }
 
@@ -302,6 +308,16 @@ impl Sections {
                     mirror: false,
                     base: pos,
                 });
+            }
+        }
+        // pkg-panels-open: witchesDecor.js sisters, the street's people's flat (FLATS.CFG 179.2) on the ground
+        let (sa, sr) = dfo_worldrules::witches::WYRD_SISTER_FLAT;
+        if let Some(art) = self.art(arena2, sa as u16, upload).filter(|_| !rows.sisters.is_empty()) {
+            let size = art.sizes.size(sr as u16);
+            for p in &rows.sisters {
+                let base = [p[0], ground(p[0], p[2]).unwrap_or(feet_y), p[2]];
+                let size = [size.0, size.1];
+                frames.push(SpriteFrame { archive: sa as u16, record: sr as u16, frame: 0, size, mirror: false, base });
             }
         }
         batch(&frames)
