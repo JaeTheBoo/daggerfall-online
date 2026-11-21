@@ -6,9 +6,70 @@
 //! `saddle(mode)` (the horse, the wagon, the supplies) and the ride's own reads come in to [`SaddleHost::frame`].
 
 use dfo_rulesl::saddle_read::{saddle_read, RideIn, SaddleMotion};
+use dfo_trades::upkeep::runtime::{Doors, Out, Upkeep};
+use dfo_trades::upkeep::HorseCareRules;
+use dfo_travel::wagon::WagonUpkeepRules;
 use dfo_ui_enhanced::play::saddle::{Horse, Saddle, SaddleRequest, Wagon};
 
 use super::{ask, HostOut};
+
+/// The upkeep's doors the panel reads (upkeepRuntime.js `saddle(mode)`): the pack, the character's clock (minutes)
+/// and the two tiers' rules (None: Off).
+pub struct UpkeepIn<'a> {
+    pub items: &'a [serde_json::Value],
+    pub now: f64,
+    pub care: Option<HorseCareRules>,
+    pub wagon: Option<WagonUpkeepRules>,
+}
+
+/// The two tiers' rules (horse care, wagon upkeep), None each for Off.
+pub type UpkeepRules = (Option<HorseCareRules>, Option<WagonUpkeepRules>);
+
+/// The upkeep's read for the panel: the horse ridden (or the team's hungriest), the wagon, and the oats, apples and
+/// kits to hand. The horse's and wagon's wear stay the upkeep's; this only reads the pack.
+// shortcut: the horse is kept with the rider and no wagon's load or saddlebags are in reach (no Horse Cart and Cargo
+// runtime in the app); the stores' oats and kits count once that runtime stands.
+pub fn upkeep_read(u: &UpkeepIn, mode: &str) -> (Option<Horse>, Option<Wagon>, [f64; 3]) {
+    let mut items = u.items.to_vec();
+    let (mut stores, mut bags, mut out) = (Vec::new(), Vec::new(), Out::default());
+    let mut rand = || 0.0;
+    let d = Doors {
+        items: &mut items,
+        now: u.now,
+        horse_care: u.care,
+        wagon_upkeep: u.wagon,
+        where_: "with",
+        stores: &mut stores,
+        dragon_keep: None,
+        bags: &mut bags,
+        dragon_aloft: false,
+        rand: &mut rand,
+        out: &mut out,
+    };
+    let s = Upkeep::new().saddle(&d, mode);
+    let horse = s.horse.map(|h| Horse {
+        breath: h.breath,
+        winded: h.winded,
+        hunger_key: h.hunger_key.to_owned(),
+        hunger: h.hunger.to_owned(),
+        fed_hours: h.fed_hours,
+        team: h.team as u32,
+        bond: h.bond,
+        tier_at: h.way.tier_at,
+        tier: h.tier.to_owned(),
+        next: h.way.next.map(|n| (n.at, n.name.to_owned())),
+        hunger_costs: Some(h.hunger_costs),
+    });
+    let wagon = s.wagon.map(|w| Wagon {
+        name: w.name.to_owned(),
+        state: w.state.to_owned(),
+        state_key: w.state_key.to_owned(),
+        share: w.share,
+        kit_works: w.kit_works,
+        wear_slows: Some(w.wear_slows),
+    });
+    (horse, wagon, [s.supplies.oats, s.supplies.apples, s.supplies.kits])
+}
 
 #[derive(Default)]
 pub struct SaddleHost {
@@ -128,7 +189,7 @@ mod tests {
         let f0 = HostFrame { view: &view, enhanced: true, ..crate::hosts::scenes3::tests::frame_at(0.0) };
         let mut h = crate::hosts::scenes3::Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
         let step = |h: &mut crate::hosts::scenes3::Scenes3Hosts, f: &HostFrame| {
-            h.ride_frame(f, true, false, 0.0, false, "auto").and_then(|d| d.saddle)
+            h.ride_frame(f, true, false, 0.0, false, "auto", None).and_then(|d| d.saddle)
         };
         assert!(step(&mut h, &f0).is_some_and(|s| s.mode == "Horse"));
         let f1 = HostFrame { eye: [0.5, 1.7, 0.0], ..f0 };
@@ -136,5 +197,20 @@ mod tests {
         assert!(s.speed.is_some_and(|v| v > 0.0), "the pace off the metres rolled");
         let foot = dfo_intent::WorldView::default();
         assert!(step(&mut h, &HostFrame { view: &foot, ..f1 }).is_none(), "on foot no saddle");
+    }
+
+    #[test]
+    fn the_upkeep_reads_the_horse_and_the_oats_off_the_pack() {
+        let items = [
+            serde_json::json!({"templateIndex": 94.0, "horseSeed": 12345}),
+            serde_json::json!({"templateIndex": dfo_trades::upkeep::OATS, "stackCount": 3}),
+        ];
+        let care = Some(dfo_trades::upkeep::HORSE_CARE_HARD);
+        let (horse, wagon, supplies) = upkeep_read(&UpkeepIn { items: &items, now: 1e6, care, wagon: None }, "Horse");
+        assert!(horse.is_some_and(|h| h.breath.is_some() && h.team == 1), "the horse ridden");
+        assert!(wagon.is_none());
+        assert_eq!(supplies[0], 3.0);
+        let off = upkeep_read(&UpkeepIn { items: &items, now: 1e6, care: None, wagon: None }, "Horse");
+        assert!(off.0.is_none(), "horse care Off: no horse row");
     }
 }

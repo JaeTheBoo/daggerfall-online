@@ -106,6 +106,8 @@ pub struct Scenes3Hosts {
     pub saddle: saddle::SaddleHost,
     /// The view's riding state: the transport the saddle and the dragon's view read.
     pub ride: ride::Ride,
+    /// The save's pack online (the upkeep's rows the saddle reads); None offline.
+    pub pack: Option<Vec<Value>>,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
@@ -168,6 +170,7 @@ impl Scenes3Hosts {
             },
             trees: trees::TreesHost::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")),
             ride: Default::default(),
+            pack: None,
             sky: None,
             snow_feed: None,
             bay_gate: None,
@@ -393,18 +396,24 @@ impl Scenes3Hosts {
         yaw: f64,
         gallop: bool,
         pref: &str,
+        rules: Option<saddle::UpkeepRules>,
     ) -> Option<dfo_ui_enhanced::play::saddle::SaddleData> {
         use dfo_motor::ride::TransportMode;
         self.ride.follow(&f.view.transport);
         self.ride.place(f.outside);
         let feet = [f.eye[0], f.eye[1] - dfo_motor::motor::EYE_HEIGHT, f.eye[2]];
         self.saddle.roll(if f.paused { 0.0 } else { f.dt }, feet, gallop);
-        // shortcut: no Horse Cart and Cargo runtime, upkeep or wagon in the app: the read names no horse, no
-        // supplies and no wagon, and the panel's key has no binding yet (toggle false).
+        // shortcut: no Horse Cart and Cargo runtime in the app: the read names no horse and no wagon, and the panel's
+        // key has no binding yet (toggle false). The upkeep's rows come off the save's pack under `rules`, online.
         let ride = dfo_rulesl::saddle_read::RideIn::default();
+        let upkeep = self.pack.as_deref().zip(self.sky).zip(rules).map(|((items, (ms, _)), (care, wagon))| {
+            saddle::UpkeepIn { items, now: shared_classic_minutes(ms), care, wagon }
+        });
+        let (horse, wagon, supplies) =
+            upkeep.as_ref().map_or((None, None, [0.0; 3]), |u| saddle::upkeep_read(u, self.ride.word()));
         let read = self
             .saddle
-            .frame(plus && f.outside, self.ride.word(), &ride, None, None, [0.0; 3], f.paused, false)
+            .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
             .cloned();
         self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
         self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
@@ -533,18 +542,18 @@ pub(crate) mod tests {
     fn the_saddle_stands_only_astride_outdoors_and_a_door_puts_the_rider_on_foot() {
         let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
         let f = frame_at(1000.0);
-        assert!(h.ride_frame(&f, true, false, 0.0, false, "auto").is_none(), "on foot");
+        assert!(h.ride_frame(&f, true, false, 0.0, false, "auto", None).is_none(), "on foot");
         h.ride.pick("Horse", false);
-        assert!(h.ride_frame(&f, false, false, 0.0, false, "auto").is_none(), "the panel is Enhanced Plus's");
-        let d = h.ride_frame(&f, true, false, 0.0, false, "auto").expect("astride");
+        assert!(h.ride_frame(&f, false, false, 0.0, false, "auto", None).is_none(), "the panel is Enhanced Plus's");
+        let d = h.ride_frame(&f, true, false, 0.0, false, "auto", None).expect("astride");
         assert_eq!((d.saddle.unwrap().mode.as_str(), d.since), ("Horse", Some(0.0)));
         let later = frame_at(3000.0);
-        assert_eq!(h.ride_frame(&later, true, false, 0.0, false, "auto").unwrap().since, Some(2000.0));
+        assert_eq!(h.ride_frame(&later, true, false, 0.0, false, "auto", None).unwrap().since, Some(2000.0));
         let indoors = HostFrame { outside: false, ..frame_at(4000.0) };
-        assert!(h.ride_frame(&indoors, true, false, 0.0, false, "auto").is_none());
+        assert!(h.ride_frame(&indoors, true, false, 0.0, false, "auto", None).is_none());
         assert_eq!(h.ride.word(), "Foot");
         h.ride.pick("Dragon", true);
-        h.ride_frame(&f, true, false, 0.0, false, "auto");
+        h.ride_frame(&f, true, false, 0.0, false, "auto", None);
         assert!(h.dragon_view.ride(true) > 0.0 && !h.dragon_view.shown(), "ridden, but only first person here");
     }
 }
