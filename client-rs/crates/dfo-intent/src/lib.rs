@@ -249,6 +249,9 @@ pub struct Item {
     /// A ware's price as the trader states it (the server prices; the window only shows it).
     #[serde(default)]
     pub price: Option<i64>,
+    /// useMagicItemWindow.js usableMagicItems: an enchanted piece with a CastWhenUsed power, or a potion.
+    #[serde(default)]
+    pub usable: bool,
     /// src/systems/loot/lootRarity.js `rarityOf`'s tier id ("common" .. "gilded"); empty when the world has not said.
     #[serde(default)]
     pub rarity: String,
