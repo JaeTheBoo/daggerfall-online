@@ -1729,6 +1729,8 @@ impl Client {
         let at3 = ground.map(|g| g.pixel_at(self.cam.eye));
         self.scenes3.town_meets.step(at3);
         let rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        // hosts3-roads2: the ground's pixels paint the roads laid past the Bay so far (the sweep rebuilds those reached)
+        crate::exterior::set_past_roads(self.scenes3.roads.past());
         if let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) {
             g.rebuild_pixels(&rebuild3.near.iter().chain(&rebuild3.far).map(|&[x, y]| (x, y)).collect::<Vec<_>>());
         }
