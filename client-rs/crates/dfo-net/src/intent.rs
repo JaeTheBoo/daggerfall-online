@@ -967,6 +967,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_play_beat_rides_a_heartbeat_once_signed_in() {
+        let mut w = NetWorld::new();
+        let beat = UiAsk { screen: "playClock".into(), verb: "beat".into(), args: Vec::new() };
+        assert!(matches!(w.route_ui(&beat, &[]), UiRoute::Local(_)), "signed out: dropped");
+        w.signed_in = true;
+        match w.route_ui(&beat, &[]) {
+            UiRoute::Account(a) => assert_eq!((a.method, a.path.as_str()), ("POST", "/v1/heartbeat")),
+            r => panic!("{r:?}"),
+        }
+    }
+
+    #[test]
     fn a_signed_grant_and_a_maul_proof_are_kept_for_the_social_hosts() {
         let mut w = NetWorld::new();
         let ok = serde_json::json!({ "k": "ok", "id": "a1", "gr": { "g": "g1", "q": "c1", "x": 5 } });
