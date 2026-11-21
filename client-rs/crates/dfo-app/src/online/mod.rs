@@ -164,6 +164,7 @@ impl OnlineWorld {
             transport: Arc::new(dfo_net::account_io::HttpTransport::new(std::time::Duration::from_secs(20))),
             relay_socks: Box::new(WireSockets(dfo_net::wire_io::Wire::new())),
             gs_socks: Box::new(WireSockets(dfo_net::wire_io::Wire::new())),
+            hub_socks: Box::new(WireSockets(dfo_net::wire_io::Wire::new())),
         };
         Ok(Self::new(Driver::new(cfg, front)?))
     }
@@ -561,6 +562,7 @@ mod tests {
             transport: Arc::new(Scripted::default()),
             relay_socks: Box::new(Hand::default()),
             gs_socks: Box::new(Hand::default()),
+            hub_socks: Box::new(Hand::default()),
         };
         let mut w = OnlineWorld::new(Driver::new(cfg, Front::default()).unwrap());
         assert_eq!(w.own_aura(), (None, None), "no session, no aura");
@@ -642,7 +644,7 @@ mod tests {
             ("/v1/realm/char-14/data".into(), 200, json!({"v": 1, "position": {"mapPixel": {"x": 213, "y": 340}}})),
         ];
         let store = Arc::new(MemStorage::new());
-        let (relay, gs) = (Hand::default(), Hand::default());
+        let (relay, gs, hub) = (Hand::default(), Hand::default(), Hand::default());
         let front = Front::default();
         let cfg = Config {
             base: "https://accounts.replay.invalid".into(),
@@ -651,6 +653,7 @@ mod tests {
             transport: Arc::new(t.clone()),
             relay_socks: Box::new(relay.clone()),
             gs_socks: Box::new(gs.clone()),
+            hub_socks: Box::new(hub.clone()),
         };
         let mut w = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
 
@@ -676,6 +679,10 @@ mod tests {
         assert_eq!(w.view().place, Some(place.clone()));
         let opened = relay.out.lock().unwrap()[0].clone();
         assert_eq!(opened, json!({"op": "open", "sock": 1, "url": "wss://relay.replay.invalid/room/world:13,21"}));
+        // the game's own hub link beside it (world.js chatStart's SOCIAL_ROOM link): no presence, the player's own id
+        until(&mut w, &[], |_| hub.out.lock().unwrap().iter().any(|o| o["op"] == "open"));
+        let hub_url = hub.out.lock().unwrap()[0]["url"].as_str().unwrap_or("").to_owned();
+        assert!(hub_url.starts_with("wss://relay.replay.invalid/") && hub_url.contains("chat:world"), "{hub_url}");
         let mut doors = crate::host::doors::Doors::default();
         for (setter, v) in w.driver.served.drain(..) {
             doors.serve(setter, &v);
@@ -746,6 +753,7 @@ mod tests {
             transport: Arc::new(t),
             relay_socks: Box::new(relay.clone()),
             gs_socks: Box::new(gs.clone()),
+            hub_socks: Box::new(Hand::default()),
         };
         let mut w = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
         {
