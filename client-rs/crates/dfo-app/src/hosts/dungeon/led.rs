@@ -34,6 +34,44 @@ pub fn dungeon_led_number(seq: i64) -> i64 {
     led_number_of(seq)
 }
 
+/// `pool.puppetOf(owner, n, dead)`: my puppet of party member `owner`'s foe numbered `n`, standing or fallen.
+pub fn puppet_of<'a>(foes: &'a [LedFoe], owner: &str, n: i64, dead: bool) -> Option<&'a LedFoe> {
+    foes.iter().find(|f| f.own_from.as_deref() == Some(owner) && dungeon_led_number(f.seq) == n && f.dead == dead)
+}
+
+/// A held foe's health as the server's row says it (`pool.sync`'s numbers).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Synced {
+    pub max: f64,
+    pub health: f64,
+    /// The row says it died: its fall lands (`ledDeathBlow`) - by a peer's hand, or by mine.
+    pub dies: Option<(bool, bool)>,
+}
+
+/// `pool.sync(f, r, byOther, mine)`: the row `r`'s `k` (its most) and `h` (its health, taken only downward once the
+/// server has spoken, `seen`), and `d` 1 its death. None for a puppet, a fallen foe or one with no body.
+pub fn sync(
+    f: &LedFoe,
+    max: f64,
+    health: f64,
+    seen: bool,
+    r: &serde_json::Value,
+    by_other: bool,
+    mine: bool,
+) -> Option<Synced> {
+    if f.own_from.is_some() || f.dead {
+        return None;
+    }
+    let n = |k: &str| r.get(k).and_then(serde_json::Value::as_f64).filter(|v| v.is_finite());
+    let max = n("k").filter(|k| *k >= 1.0).unwrap_or(max);
+    let health = match n("h") {
+        Some(h) if !seen || h < health => h.min(max),
+        _ => health,
+    };
+    let dies = (n("d") == Some(1.0)).then_some((by_other, mine));
+    Some(Synced { max, health, dies })
+}
+
 /// A blow told up to the server (gsToldHost.js): the foe's number, the blow's kind and the health it took.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Told {
@@ -154,6 +192,18 @@ mod tests {
         assert_eq!(seen, 1.0);
         led.step(None, false);
         assert_eq!((led.kept(&f, 3.0, "melee", true, false), led.feet()), (3.0, Some([1.0, 0.0, 2.0])), "door gone");
+    }
+
+    #[test]
+    fn a_row_syncs_health_downward_and_lands_a_death() {
+        let f = foe(3, true, None);
+        let s = sync(&f, 40.0, 30.0, true, &serde_json::json!({ "k": 50, "h": 35 }), false, true).unwrap();
+        assert_eq!((s.max, s.health, s.dies), (50.0, 30.0, None), "once spoken, health only goes down");
+        let s = sync(&f, 40.0, 30.0, false, &serde_json::json!({ "h": 99, "d": 1 }), true, false).unwrap();
+        assert_eq!((s.health, s.dies), (40.0, Some((true, false))), "held to its most; the death lands");
+        assert!(sync(&foe(3, false, Some("p")), 1.0, 1.0, false, &serde_json::json!({}), false, false).is_none());
+        let foes = [foe(7, false, Some("p")), foe(7, false, Some("q"))];
+        assert_eq!(puppet_of(&foes, "q", dungeon_led_number(7), false), Some(&foes[1]));
     }
 
     #[test]
