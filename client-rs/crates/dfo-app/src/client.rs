@@ -755,9 +755,18 @@ impl Client {
             let busy = self.source.view().place.is_some() && self.loaded.is_none();
             self.mounted.online = self.front.is_some(); // pkg-screens: the death holds and rises online
             self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
+            self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             self.panels.death = self.mounted.death_data(); // pkg-screens
+                                                           // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
+            if self.mounted.wants_shot() {
+                let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
+                let roll = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0.0, |d| d.subsec_nanos() as f64 / 1e9);
+                self.mounted.offer_shot(shots.then(|| self.shots.gallery.loading_shot(roll)).flatten());
+            }
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }
