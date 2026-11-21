@@ -45,6 +45,8 @@ pub struct Met {
     pub greeting: Vec<String>,
     pub npc_faction: i64,
     pub building_type: i64,
+    /// The building record's quality (the counter prices at it), 0 where the room names none.
+    pub quality: f64,
 }
 
 /// `block`'s subrecord `record`: its interior people records and its FLD building record.

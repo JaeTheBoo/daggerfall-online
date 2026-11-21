@@ -604,7 +604,13 @@ impl InteriorHosts {
         let npc = room.people[i].faction_id;
         let route = people::route_in(self.faction_file.as_ref()?, npc, room);
         Some((
-            people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
+            people::Met {
+                route,
+                greeting: people::greeting(&a),
+                npc_faction: npc,
+                building_type: room.building_type,
+                quality: self.building.as_ref().map_or(0.0, |b| b.quality),
+            },
             t,
         ))
     }

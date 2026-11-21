@@ -96,9 +96,11 @@ impl Counter {
             }
         }
         let skills = world_skills(world);
+        // the counter's quality is the building record's (shopStock.js `{ quality }`); a room that names none, the average
+        let quality = self.met.as_ref().map(|m| m.quality).filter(|q| *q > 0.0).unwrap_or(SHOP_QUALITY);
         if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()) {
             if let (Some(save), Some(mode)) = (save.as_deref(), cost_mode(t.mode)) {
-                t.cost = trade_price(save, &t.remote, skills, mode);
+                t.cost = trade_price(save, &t.remote, skills, mode, quality);
             }
         }
         rest
@@ -163,7 +165,7 @@ fn world_skills(world: &mut NetWorld) -> dfo_economy::trade_modes::Skills {
     dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
 }
 
-/// The counter's quality where the room's own is not on the client (shopStock.js's average shop).
+/// The counter's quality where the room names none (shopStock.js's average shop).
 const SHOP_QUALITY: f64 = 10.0;
 
 /// The cost law's mode for a trade this counter prices here, None for one it does not.
@@ -176,7 +178,13 @@ fn cost_mode(k: TradeKind) -> Option<&'static str> {
 }
 
 /// The basket's price (shopStock.js tradeCost, then calculateTradePrice, online): a sale's offer or a repair's bill.
-fn trade_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::trade_modes::Skills, mode: &str) -> i64 {
+fn trade_price(
+    save: &Value,
+    staged: &[dfo_intent::Item],
+    skills: dfo_economy::trade_modes::Skills,
+    mode: &str,
+    quality: f64,
+) -> i64 {
     use dfo_economy::trade_modes::{calculate_trade_price, CostOptions, Counter as Shop};
     let items: Vec<dfo_items::Item> =
         save_items(save, staged).into_iter().filter_map(|(_, v)| dfo_items::Item::from_value(v)).collect();
@@ -185,7 +193,7 @@ fn trade_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::t
     }
     let shop = Shop { rules: crate::itemart::rules(), online: true, condition_prices: false, wagon_wear_prices: false };
     let o = CostOptions {
-        quality: SHOP_QUALITY,
+        quality,
         price_adjustment: None,
         holiday: 0.0,
         guild: None,
@@ -195,7 +203,7 @@ fn trade_price(save: &Value, staged: &[dfo_intent::Item], skills: dfo_economy::t
         is_being_repaired: None,
     };
     let cost = shop.trade_cost(mode, &items, &o).cost;
-    calculate_trade_price(cost, SHOP_QUALITY, skills, mode == "Sell", true) as i64
+    calculate_trade_price(cost, quality, skills, mode == "Sell", true) as i64
 }
 
 /// The save's records of the staged pieces, with their places in `items`.
@@ -266,7 +274,7 @@ mod tests {
     use dfo_intent::{Item, Player, WorldSource};
 
     fn met(route: NpcRoute) -> Met {
-        Met { route, greeting: vec!["Well met.".into()], npc_faction: 0, building_type: 0 }
+        Met { route, greeting: vec!["Well met.".into()], npc_faction: 0, building_type: 0, quality: 0.0 }
     }
 
     fn world() -> NetWorld {
