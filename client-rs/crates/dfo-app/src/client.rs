@@ -1020,6 +1020,7 @@ impl Client {
                 look: self.combat.staff.dragon.look(),
                 lift,
                 covered,
+                eye: cam.eye.map(f64::from),
                 project: &project,
             };
             self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], &scene);

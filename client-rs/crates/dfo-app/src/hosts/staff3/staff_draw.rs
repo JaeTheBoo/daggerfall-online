@@ -51,6 +51,8 @@ pub struct StaffScene<'a> {
     pub lift: f64,
     /// A panel stands over the view (dragonSaddle.js `_covered`).
     pub covered: bool,
+    /// The eye in the scene's frame, as the tagged feet stand.
+    pub eye: [f64; 3],
     /// World to window pixels, None behind the eye.
     pub project: &'a dyn Fn([f64; 3]) -> Option<[f64; 2]>,
 }
@@ -133,8 +135,23 @@ fn civil_local(s: i64) -> Civil {
     (i(tm.tm_year) + 1900, i(tm.tm_mon) + 1, i(tm.tm_mday), i(tm.tm_hour), i(tm.tm_min), i(tm.tm_sec))
 }
 
-// shortcut: UTC off Unix; read the system's zone there when a Windows target is built.
-#[cfg(not(unix))]
+/// Windows: the zone's offset as it stands now (GetTimeZoneInformation).
+// shortcut: today's offset, not the one at `s`; a freeze across a daylight-saving change reads an hour off.
+#[cfg(windows)]
+fn civil_local(s: i64) -> Civil {
+    use windows_sys::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+    // SAFETY: GetTimeZoneInformation writes only into `tzi`, which lives on this frame.
+    let mut tzi: TIME_ZONE_INFORMATION = unsafe { std::mem::zeroed() };
+    let id = unsafe { GetTimeZoneInformation(&mut tzi) };
+    if id == u32::MAX {
+        return civil_utc(s);
+    }
+    // TIME_ZONE_ID_DAYLIGHT is 2; the bias is minutes west of UTC.
+    let bias = tzi.Bias + if id == 2 { tzi.DaylightBias } else { tzi.StandardBias };
+    civil_utc(s - i64::from(bias) * 60)
+}
+
+#[cfg(not(any(unix, windows)))]
 fn civil_local(s: i64) -> Civil {
     civil_utc(s)
 }
@@ -184,7 +201,7 @@ fn level_of(feed: &StaffFeed, id: &str) -> String {
 /// staffViewHost.js `flagLines` with `lineOf`: from the screen's middle to each flagged player in front of the eye (a
 /// flag with a level is a review line), STAFF_LINES_MAX at most.
 // shortcut: the ground's flag lines only; an Admin's Overworld monster lines (staffViewHost.js `frame`'s monsterLines)
-// wait on the travel view's marks.
+// wait on the Overworld travel view, which the app does not run yet (src/scenes/travelViewMarks.js marks).
 pub fn flag_lines(
     feed: &StaffFeed,
     project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
@@ -205,10 +222,20 @@ pub fn flag_lines(
     segs
 }
 
-/// staffViewHost.js `frame`'s `near.length - STAFF_TAGS_MAX`: the tagged players past the cap.
-// shortcut: counts every tagged player, not those within the nameplate distance; take the distance when the host does.
-pub fn more_count(feed: &StaffFeed) -> usize {
-    feed.tagged.len().saturating_sub(STAFF_TAGS_MAX)
+/// staffViewHost.js `frame`'s `near.length - STAFF_TAGS_MAX`: the tagged players whose heads stand within the
+/// nameplate distance of the eye, past the cap.
+// shortcut: NAMEPLATE_DIST (net/staffHook.js); take the panel's `tags().dist` when the hook keeps it.
+pub fn more_count(feed: &StaffFeed, eye: [f64; 3]) -> usize {
+    let dist = dfo_powers::staff::hook::NAMEPLATE_DIST;
+    let near = feed
+        .tagged
+        .iter()
+        .filter(|t| {
+            let h = [t.feet[0], t.feet[1] + STAFF_TAG_HEAD_M, t.feet[2]];
+            (h[0] - eye[0]).hypot(h[1] - eye[1]).hypot(h[2] - eye[2]) <= dist
+        })
+        .count();
+    near.saturating_sub(STAFF_TAGS_MAX)
 }
 
 /// The picked player's menu rows (staffTags.js `menu`): one row a staff act, the host's words as labels.
@@ -260,7 +287,7 @@ impl StaffPainter {
         let groups = tag_groups(draw, feed);
         let lines = if groups.is_empty() { Vec::new() } else { flag_lines(feed, s.project, view) };
         if !groups.is_empty() || draw.menu.is_some() {
-            self.tags.draw(out, font, &groups, more_count(feed), &lines, view);
+            self.tags.draw(out, font, &groups, more_count(feed, s.eye), &lines, view);
         }
         // staffPilotHost.js `frame`: the bar while I steer.
         if draw.pilot_bar.is_some() {
@@ -427,6 +454,12 @@ mod tests {
         let lines = flag_lines(&feed, &|_| Some([5.0, 6.0]), (100.0, 50.0));
         assert_eq!(lines, vec![(50.0, 25.0, 5.0, 6.0, StaffLine::Review)]);
         assert!(flag_lines(&feed, &|_| None, (100.0, 50.0)).is_empty(), "behind the eye: no line");
-        assert_eq!(more_count(&feed), 0);
+        assert_eq!(more_count(&feed, [0.0; 3]), 0);
+        let mut crowd = StaffFeed {
+            tagged: (0..40).map(|i| Tagged { id: i.to_string(), ..Default::default() }).collect(),
+            ..Default::default()
+        };
+        crowd.tagged[0].feet = [500.0, 0.0, 0.0];
+        assert_eq!(more_count(&crowd, [0.0; 3]), 39 - STAFF_TAGS_MAX, "a far player is not near");
     }
 }
