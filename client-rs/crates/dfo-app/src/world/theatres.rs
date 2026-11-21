@@ -91,10 +91,12 @@ impl dfo_rulesg::biomes::BiomeLand for TraceLand<'_> {
     }
 }
 
-/// Every province lane's scan over `places` on `trace`.
-pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+/// The fence and Red Mountain the gates keep off: the bake's, else both stood on the live trace.
+fn frames(
+    trace: &TamrielTrace,
+) -> (Option<dfo_rulesj::ghostfence::GhostfenceFrame>, Option<dfo_rulesj::red_mountain::RedMountainFrame>) {
     // the bake's fence and its Red Mountain; else both stood on the live trace's provinces
-    let (fence, mountain) = match crate::hosts::exterior2::ghostfence::fence_of_bake() {
+    match crate::hosts::exterior2::ghostfence::fence_of_bake() {
         Some(f) => {
             use dfo_rulesg::biomes::{AuthoredLand, Fit};
             let c = dfo_terrain::continent::Continent::load_default().ok();
@@ -105,7 +107,12 @@ pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec
             let rm = dfo_rulesj::red_mountain::RedMountainFrame::stand(&TraceLand(trace));
             (rm.as_ref().map(dfo_rulesj::ghostfence::GhostfenceFrame::new), rm)
         }
-    };
+    }
+}
+
+/// Every province lane's scan over `places` on `trace`.
+pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
+    let (fence, mountain) = frames(trace);
     let at: HashSet<(i64, i64)> = places.iter().map(|p| (p.1, p.2)).collect();
     dfo_ruleso::event_theatres::province_event_lanes()
         .filter_map(|t| {
@@ -219,5 +226,21 @@ mod tests {
         assert_eq!(g.by_area, vec![(70, vec![k])]);
         assert_eq!(g.town_of.get(&k), Some(&0));
         assert!(Theatres::default().ground_in(0.0, 0.0, 8.0).is_none());
+    }
+
+    /// On the live trace the fence and the mountain stand, and a pixel on the fence's line is blocked.
+    #[test]
+    fn the_live_frames_block_the_fence_line() {
+        let Some(a) = dfo_assets::arena2_path() else { return eprintln!("skipped: no ARENA2") };
+        let Ok(trace) = TamrielTrace::load(&a) else { return eprintln!("skipped: no trace") };
+        let rm = dfo_rulesj::red_mountain::RedMountainFrame::stand(&TraceLand(&trace)).expect("Red Mountain stands");
+        let fence = dfo_rulesj::ghostfence::GhostfenceFrame::new(&rm);
+        let places = HashSet::new();
+        let w = World { trace: &trace, fence: Some(&fence), mountain: Some(&rm), theatre: 0, places: &places };
+        let &(x, y) = fence.band.iter().next().expect("a line");
+        assert!(!dfo_terrain::in_bay(x as i32, y as i32), "the fence stands past the Bay");
+        assert!(w.blocked(x, y));
+        let (fx, fy) = frames(&trace);
+        assert!(fx.is_some() && fy.is_some());
     }
 }
