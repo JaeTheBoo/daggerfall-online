@@ -37,6 +37,8 @@ pub struct Homes {
     pub declined: HashSet<(u32, u64)>,
     /// The character's realm deeds (the save's `houses`): a Knightly Order's house is not offered back to its owner.
     pub houses: Value,
+    /// The offered house's answer being asked: take (true) or decline.
+    pub giving: Option<bool>,
 }
 
 fn entry_word(entry: &str) -> &'static str {
@@ -161,8 +163,13 @@ impl Homes {
                 self.towns.insert(map_id, (now_ms, list.iter().filter_map(row_of).collect()));
                 self.failed.remove(&map_id);
             }
-            "accountHomes.claim" | "accountHomes.release" | "accountHomes.vote" => {
+            "accountHomes.claim" | "accountHomes.release" | "accountHomes.vote" | "accountHomes.transfer" => {
                 let line = match (ask.route, v["ok"] == true) {
+                    ("accountHomes.transfer", true) => {
+                        let op =
+                            ask.body.as_ref().and_then(|b| b["op"].as_str().map(str::to_string)).unwrap_or_default();
+                        if op == "accept" { "The house is yours." } else { "The offer is declined." }.to_string()
+                    }
                     ("accountHomes.claim", true) => HOME_BOUGHT_LINE.to_string(),
                     ("accountHomes.release", true) => {
                         let d = &v["data"];
@@ -229,6 +236,24 @@ pub struct DoorAsk {
 
 /// The offer's and the sale's boxes, and a home's votes.
 pub const OFFER: &str = "home-offer";
+/// A house offered to me (another's transfer), and the answer asked.
+pub const GIVEN: &str = "home-given";
+pub const GIVEN_ANSWER: &str = "home-given-answer";
+
+/// answerHomeTransfer's ask: take (with its price and what stays) or decline.
+pub fn home_given_answer_line(offer: &Value, accept: bool) -> String {
+    let price = offer["price"].as_f64().unwrap_or(0.0).max(0.0).floor();
+    let mut kept =
+        if offer["keepDecor"] == true { "The furnishings stay." } else { "The furnishings do not stay." }.to_string();
+    if offer["keepItems"] == true {
+        kept += " The goods stay.";
+    }
+    match (accept, price > 0.0) {
+        (true, true) => format!("Take this house for {price} gold? {kept}"),
+        (true, false) => format!("Take this house? {kept}"),
+        (false, _) => "Decline this house?".into(),
+    }
+}
 pub const SALE: &str = "home-sale";
 pub const VOTE: &str = "home-vote";
 
@@ -353,6 +378,17 @@ pub fn door_rung(homes: &mut Homes, a: &DoorAsk) -> Rung {
             homes.at = Some((a.map_id, a.key, h.clone()));
             return Rung::Rent;
         }
+        // HOME-GIVE: a house another offered me (home.offer): take it or decline it (answerHomeTransfer)
+        // departure: the JS asks through the plaque's take and refuse rows; this client draws no plaque, so the door asks
+        if h["offer"]["id"].is_string() && (h["offer"]["price"].is_i64() || h["offer"]["price"].is_u64()) {
+            homes.at = Some((a.map_id, a.key, h.clone()));
+            let options = [
+                ("KeyT", "T - take it".to_string()),
+                ("KeyR", "R - refuse it".into()),
+                ("Escape", "Esc - not now".into()),
+            ];
+            return Rung::Menu(boxed(GIVEN, vec!["This house is offered to you.".into()], &options));
+        }
         // HOME-VOTE: an Info press on a home I may vote on asks
         if a.info && !home_vote_rows(home.as_ref()).is_empty() {
             let title = format!("{}'s home", h["owner"].as_str().unwrap_or_default());
@@ -468,6 +504,20 @@ impl Homes {
                 self.declined.insert((map_id, key));
                 Pick::GoIn
             }
+            (GIVEN, "KeyT" | "KeyR") => {
+                let accept = code == "KeyT";
+                self.giving = Some(accept);
+                let label = if accept { "Y - accept" } else { "Y - decline" };
+                let options = [("KeyY", label.to_string()), ("Escape", "Esc - not now".into())];
+                Pick::Box(boxed(GIVEN_ANSWER, vec![home_given_answer_line(&h["offer"], accept)], &options))
+            }
+            (GIVEN_ANSWER, "KeyY") => {
+                let Some(accept) = self.giving.take() else { return Pick::None };
+                let op = if accept { "accept" } else { "decline" };
+                let body = json!({ "op": op, "id": h["offer"]["id"], "mapId": map_id, "buildingKey": key });
+                self.push(dfo_net::account_routes::account_homes_transfer(&body));
+                Pick::Asked
+            }
             (VOTE, "KeyU" | "KeyD") => {
                 let choices = dfo_realm::online::homes::home_vote_choices(Some(&h));
                 let Some((_, Some(vote))) = choices.into_iter().find(|(c, _)| *c == code) else { return Pick::None };
@@ -545,6 +595,24 @@ mod tests {
             region: 17.0,
         };
         assert_eq!(door_rung(&mut h, &ask(77, false)), Rung::Locked("This is Ana's home. The door is locked.".into()));
+        // a house Ana offers me: the door asks, T asks the take, Y sends it
+        let offered =
+            json!({ "buildingKey": 77, "owner": "Ana", "offer": { "id": "o1", "price": 500, "keepDecor": true } });
+        h.towns.get_mut(&1_500_123).expect("the town").1.insert(77, offered);
+        assert!(matches!(door_rung(&mut h, &ask(77, false)), Rung::Menu(b) if b.screen == GIVEN));
+        let Pick::Box(b) = h.pick(GIVEN, "KeyT", 0) else { panic!("no answer box") };
+        assert_eq!(b.lines[0], "Take this house for 500 gold? The furnishings stay.");
+        assert_eq!(h.pick(GIVEN_ANSWER, "KeyY", 0), Pick::Asked);
+        let sent = h.asks.pop().expect("the transfer ask");
+        assert_eq!(
+            (sent.route, sent.body.as_ref().map(|b| b["op"].clone())),
+            ("accountHomes.transfer", Some(json!("accept")))
+        );
+        h.towns
+            .get_mut(&1_500_123)
+            .expect("the town")
+            .1
+            .insert(77, json!({ "buildingKey": 77, "owner": "Ana", "entry": "private", "own": false }));
         // a quest set in the residence opens its door (the lock ladder's quest rung)
         assert_eq!(door_rung(&mut h, &DoorAsk { quest_site: true, ..ask(77, false) }), Rung::Ladder { open: true });
         // a house the realm gave me is not offered back to me
