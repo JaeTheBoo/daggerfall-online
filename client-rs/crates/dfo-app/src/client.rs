@@ -2999,8 +2999,14 @@ impl Client {
                     firm: o.world.acct.firmament.as_ref().map(|f| f.tree.clone()),
                     rarity: self.screens.store.get("pref:lootRarity", "true").eq_ignore_ascii_case("true"),
                 };
-                let out = self.gather.step(&f, &rows, &input);
+                let mut out = self.gather.step(&f, &rows, &input);
                 o.driver.gather_pose = out.pose;
+                // pkg-dungeon: the act's tool worn on the save the session checkpoints (foragingInstall.js)
+                if let (Some(t), Some(save)) = (out.wore, o.driver.entity.as_mut()) {
+                    if let Some(line) = crate::hosts::gather::gather::wear_tool(save, t) {
+                        out.toasts.push((line, false));
+                    }
+                }
                 out
             }
             None => self.gather.step(&f, &NoRows, &input),

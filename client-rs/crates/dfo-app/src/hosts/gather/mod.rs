@@ -75,6 +75,9 @@ pub struct GatherOut {
     pub took: bool,
     /// The pose's gathering fields for the peers (`ga`, `gb`, `gm`: peerGather.js `fields`).
     pub pose: dfo_rulesq::gather_pose::PoseFields,
+    /// The tool a completed act wore by one (foragingInstall.js `wearForagingTool`), by template: the client wears it
+    /// on the save it checkpoints.
+    pub wore: Option<i64>,
 }
 
 impl GatherOut {

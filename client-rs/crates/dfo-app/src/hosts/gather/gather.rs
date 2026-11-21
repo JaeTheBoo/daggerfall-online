@@ -46,7 +46,6 @@ pub const SPEC_LINE: &str = "You can now choose a specialization on the Professi
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("gather", "src/scenes/gatherHost.js:createGatherHost deps.choose / deps.lit (no list window or plaque menu: the first pressable row is pressed)"),
-    ("gather", "src/systems/foraging/foragingInstall.js:wearForagingTool (the tool worn by one: the pack's, the world's)"),
     ("gather", "src/systems/questlines/qlActs.js:setActSink (GatherHost.acts hears the acts; no client quest machine is its sink yet)"),
 ];
 
@@ -270,6 +269,38 @@ fn title(k: Kind) -> &'static str {
     }
 }
 
+/// The tool an act draws (the kinds' `start`'s `tool`: foragingToolIn of its template).
+fn act_tool(profession: &str, harvest: &str) -> Option<i64> {
+    use dfo_travel::forage_loot::ft;
+    Some(match (profession, harvest) {
+        ("logging", _) => ft::WOOD_AXE,
+        ("mining", _) => ft::PICK_AXE,
+        ("fishing", _) => ft::FISHING_NET,
+        ("herbalism", "food") => ft::BASKET,
+        ("herbalism", _) => ft::SICKLE,
+        ("hunting", _) => dfo_trades::professions::law::SKINNING_KNIFE.template_index,
+        _ => return None,
+    })
+}
+
+/// `wearForagingTool(item, entity)`: the first unbroken tool of `template` in the save's pack lowered one condition
+/// (LowerCondition(1)); a broken one leaves the pack. The break's line, or None.
+pub fn wear_tool(save: &mut Value, template: i64) -> Option<String> {
+    let items = save.get_mut("items")?.as_array_mut()?;
+    let cond = |it: &Value| it.get("currentCondition").and_then(Value::as_f64);
+    let i = items.iter().position(|it| {
+        it.get("templateIndex").and_then(Value::as_i64) == Some(template) && cond(it).unwrap_or(1.0) > 0.0
+    })?;
+    let left = (cond(&items[i]).unwrap_or(1.0) - 1.0).max(0.0);
+    items[i]["currentCondition"] = json!(left);
+    if left > 0.0 {
+        return None;
+    }
+    let name = items[i].get("name").and_then(Value::as_str).map(str::to_owned);
+    items.remove(i);
+    Some(dfo_travel::forage_loot::broke_message(template, name.as_deref()))
+}
+
 /// The kind's `cleanNote` for a clean act.
 fn clean_note(k: Kind, harvest: &str) -> &'static str {
     match k {
@@ -446,6 +477,8 @@ impl GatherHost {
         let Some(report) = l.started.act.report() else { return };
         let clean = report["clean"] == Value::Bool(true) || num(report.get("finds")) >= 3.0;
         let (n, s) = (l.node, l.started);
+        // FORAGE0 14.1: a completed act wears its tool by one
+        out.wore = act_tool(s.profession, s.harvest);
         let note = match (n.kind, &s.act) {
             (Kind::Haul, Act::Fish(a)) => dfo_seats::fish::act_note(a.report().as_ref()).to_string(),
             (Kind::Body, Act::Trace(a)) => {
@@ -794,6 +827,21 @@ mod tests {
         assert!(lines.iter().any(|l| l.starts_with("+15 Herbalism XP")), "{lines:?}");
         assert!(lines.contains(&"Herbalism 0 -> 25"), "{lines:?}");
         assert_eq!(out.banner.as_deref(), Some("Apprentice Herbalist"));
+    }
+
+    #[test]
+    fn a_completed_act_wears_its_tool_and_a_broken_one_leaves_the_pack() {
+        use dfo_travel::forage_loot::ft;
+        let mut save = json!({ "items": [
+            { "templateIndex": ft::SICKLE, "currentCondition": 0 },
+            { "templateIndex": ft::SICKLE, "currentCondition": 2, "name": "Sickle" } ] });
+        assert_eq!(act_tool("herbalism", "herbs"), Some(ft::SICKLE));
+        assert_eq!(act_tool("herbalism", "food"), Some(ft::BASKET));
+        assert_eq!(wear_tool(&mut save, ft::SICKLE), None);
+        assert_eq!(save["items"][1]["currentCondition"], json!(1.0));
+        assert!(wear_tool(&mut save, ft::SICKLE).is_some_and(|l| l.contains("broke")));
+        assert_eq!(save["items"].as_array().map(Vec::len), Some(1));
+        assert_eq!(wear_tool(&mut save, ft::WOOD_AXE), None);
     }
 
     #[test]
