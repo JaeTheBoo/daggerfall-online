@@ -418,6 +418,51 @@ impl MarketState for LiveMarket {
     fn sections(&self, view: MarketView) -> Vec<MarketSection> {
         sections_of(view, self.data.as_ref(), self.region, self.now_s)
     }
+    // marketLaw.js marketCatalogue: the mined, the foods and the herbs, by MATERIAL_FAMILIES then tier
+    fn catalogue(&self) -> Vec<(String, String)> {
+        market_catalogue()
+    }
+    // marketTab.js orderForm refresh: the orders' cap, the silver the order holds, the courier's words.
+    // shortcut: the cap reads the read's `counts.orders` (marketBook state.counts); none counted is under it
+    fn post_hint(&self, units: u32, price: u32) -> (String, bool) {
+        use dfo_economy::market as m;
+        let orders = self.data.as_ref().and_then(|d| d.pointer("/counts/orders")).and_then(Value::as_f64);
+        if orders.unwrap_or(0.0) >= m::MARKET_ORDERS_MAX {
+            return (format!("You have {} orders up, the most allowed.", m::MARKET_ORDERS_MAX), false);
+        }
+        let cost = f64::from(units) * f64::from(price);
+        let region = dfo_assets::maps::REGION_NAMES.get(self.region.max(0) as usize).copied().unwrap_or("");
+        let hint = format!(
+            "{} is held while it stands (7 days, on every board). Sellers outside {region} pay the courier. What is not filled comes back.",
+            m::marks_text(cost)
+        );
+        (hint, cost <= self.silver as f64)
+    }
+}
+
+/// marketLaw.js `marketCatalogue()`: each material a buy order names, as (key, "Name (tier n)").
+fn market_catalogue() -> Vec<(String, String)> {
+    use dfo_trades::professions::materials as mat;
+    static CAT: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    CAT.get_or_init(|| {
+        let herbs = mat::PLANT_GROUPS
+            .iter()
+            .flat_map(|(g, _)| mat::plant_group_templates(g).iter().map(move |t| format!("{g}:{t}")));
+        let keys = mat::mined_keys().into_iter().map(String::from).chain(mat::FOOD_KEYS.map(String::from)).chain(herbs);
+        let mut all: Vec<_> = keys
+            .filter(|k| !dfo_economy::market::UNYIELDED.contains(&k.as_str()))
+            .filter_map(|k| mat::material(&k))
+            .collect();
+        let at = |f: &str| mat::MATERIAL_FAMILIES.iter().position(|(k, _)| *k == f).map_or(-1, |i| i as i64);
+        all.sort_by(|a, b| at(a.family).cmp(&at(b.family)).then(a.tier.total_cmp(&b.tier)));
+        all.into_iter()
+            .map(|s| {
+                let name = super::trade_rules::names::material_name(&s.key);
+                (s.key, format!("{name} (tier {})", s.tier))
+            })
+            .collect()
+    })
+    .clone()
 }
 
 struct LiveBroker {

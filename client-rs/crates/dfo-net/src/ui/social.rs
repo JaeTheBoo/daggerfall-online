@@ -838,7 +838,25 @@ fn market(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     };
     match verb {
         "EditQuery" | "BidStep" | "OpenSuppliers" => UiRoute::Window,
-        "OpenListForm" | "OpenOrderForm" => UiRoute::Local("the inline List or Post form (its own button sends)"),
+        "OpenListForm" => UiRoute::Local("the inline List form (its own button sends)"),
+        // marketTab.js orderForm's Post: marketBook `order(req)`, its id kept for `order|<req>` (a press asked again)
+        "PostOrder" => {
+            let (Some(material), Some(units), Some(price), Some(c), Some(region)) =
+                (a.named("material"), a.u32("units", 1), a.u32("price", 2), b.character.clone(), b.region)
+            else {
+                return UiRoute::Refused;
+            };
+            let mut m = Map::new();
+            m.insert("region".into(), json!(region));
+            m.insert("material".into(), st(material));
+            m.insert("units".into(), json!(units));
+            m.insert("price".into(), json!(price));
+            m.insert("hubs".into(), b.market_hubs.clone());
+            match market_id(b, &format!("order|{}", stringify(&Value::Object(m.clone())))) {
+                Some(rid) => acct(ar::account_market_order(&with_character(&c, &m, rid))),
+                None => UiRoute::Refused,
+            }
+        }
         "Read" => match a.at(0).and_then(market_query).and_then(|q| market_read(&q, b)) {
             Some(req) => acct(ar::account_market_read(&req)),
             None => UiRoute::Refused,
