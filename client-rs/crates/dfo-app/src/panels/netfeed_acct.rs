@@ -24,7 +24,6 @@ use super::Feed;
 pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let Some(e) = rows.entity else { return };
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
-    feed.growth = Some(Box::new(Growth::of(e)));
     feed.bank = Some((true, ship_rows()));
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
@@ -38,6 +37,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         world.acct.house = Some((m.into(), key));
     }
     let wall = world.sky_clock().0;
+    feed.growth = Some(Box::new(Growth::of(e, world.acct.firmament.as_ref())));
     let acct = &world.acct;
     let mut looks = Looks::of(e);
     looks.wardrobe = acct.wardrobe.clone();
@@ -394,20 +394,89 @@ pub fn questline_of(title: &str) -> Option<&'static str> {
     catalogue::QUESTLINE_OF.iter().find(|(t, _)| *t == title).map(|(_, l)| *l)
 }
 
-/// src/ui/growth/growthTab.js `growthSections`, `growthDue` and `levelPage` over the record.
-// shortcut: the Specs page's model (pathChoices, martialChoices) and the Firmament's stars are not read; the Level page
-// and its owed mark are. Upgrade when the master-skill paths are ported to Rust.
+/// src/ui/growth/growthTab.js `growthSections`, `growthDue` and `levelPage` over the record; the Specs page's
+/// families from systems/arcanePaths.js and martialPaths.js (`pathOf`, `pathChoices`, `pathPossible`, and the martial
+/// three), and the Firmament's due count from the kept Firmament record (firmamentBook `state`, `pointsLeft`).
+// shortcut: each path's skill pair stands (skillStandText), its passive and signature lines and the skill swap are not
+// read; the page lists the paths with Chosen/Available/Not yet. Upgrade with specGuide.js's model.
 struct Growth {
     level: u32,
     owed: bool,
+    specs: SpecModel,
+    firm_due: u32,
 }
 
 impl Growth {
-    fn of(e: &Value) -> Self {
+    fn of(e: &Value, firm: Option<&dfo_net::ui::inbound_acct::Firmament>) -> Self {
+        use dfo_rulesf::systems::arcane_paths as ap;
+        use dfo_sysa::martial_paths as mp;
+        use dfo_ui_systems::growth::{Family, FamilyModel, PathState, SpecPath};
         let level = e.get("level").and_then(Value::as_f64).unwrap_or(1.0).max(1.0) as u32;
+        let m = mp::MartialEntity::of(e);
+        let arc = e.get("arcanePath").and_then(Value::as_str);
+        let master_on = dfo_sheet::master::master_skills_active(&m.sheet);
+        // arcanePaths.js pathChoices / martialPaths.js martialChoices: the paths open now
+        let a_open: Vec<String> = ap::path_choices(&m.sheet, arc).iter().map(|p| p.0.to_string()).collect();
+        let m_open: Vec<String> = mp::martial_choices(&m).iter().map(|p| p.id.to_string()).collect();
+        let state = |held: Option<&str>, open: &[String], id: &str| match held {
+            Some(h) if h == id => PathState::Chosen,
+            Some(_) => PathState::Closed,
+            None if open.iter().any(|o| o == id) => PathState::Open,
+            None => PathState::Reach,
+        };
+        let a_held = ap::path_of(arc).map(|p| p.0.to_string());
+        let a_paths = dfo_magic::power::paths()
+            .iter()
+            .map(|p| SpecPath {
+                id: p.0.clone(),
+                name: ap::path_words(&p.0).map_or_else(|| p.0.clone(), |w| w.name.to_string()),
+                pair_text: ap::path_schools_text(p),
+                state: state(a_held.as_deref(), &a_open, &p.0),
+                ..SpecPath::default()
+            })
+            .collect();
+        let m_held = mp::martial_path_of(&m).map(|p| p.id.to_string());
+        let m_paths = mp::MARTIAL_PATHS
+            .iter()
+            .map(|p| SpecPath {
+                id: p.id.into(),
+                name: p.words().name,
+                pair_text: mp::martial_skills_text(p),
+                state: state(m_held.as_deref(), &m_open, p.id),
+                ..SpecPath::default()
+            })
+            .collect();
+        let name_of = |paths: &Vec<SpecPath>, h: &Option<String>| {
+            h.as_ref().and_then(|h| paths.iter().find(|p| &p.id == h)).map(|p| (p.id.clone(), p.name.clone()))
+        };
+        let arcane = FamilyModel {
+            id: Family::Arcane,
+            held: name_of(&a_paths, &a_held),
+            possible: ap::path_possible(&m.sheet),
+            class_possible: true,
+            open: a_open.len() as u32,
+            paths: a_paths,
+            ..FamilyModel::default()
+        };
+        let martial = FamilyModel {
+            id: Family::Martial,
+            held: name_of(&m_paths, &m_held),
+            possible: mp::martial_possible(&m),
+            class_possible: true,
+            open: m_open.len() as u32,
+            paths: m_paths,
+            ..FamilyModel::default()
+        };
+        // growthDue: a choice per family with a path to choose; FIRM-STARS: the stars and craft not yet placed
+        let firm_due = firm.map_or(0, |f| {
+            let left = dfo_powers::firmament::law::points_left(&f.tree.keys, f.stars, f.craft);
+            (left.stars.max(0.0) as u32) + (left.craft.max(0.0) as u32)
+        });
         Growth {
             level,
             owed: e.get("readyToLevelUp").is_some_and(|v| v.as_bool().unwrap_or(v.as_f64().is_some_and(|n| n != 0.0))),
+            specs: SpecModel { master_on, families: vec![arcane, martial], ..SpecModel::default() },
+            firm_due,
         }
     }
 }
@@ -418,7 +487,12 @@ impl GrowthState for Growth {
         SECTIONS.iter().copied().filter(|s| *s != Section::Captain).collect()
     }
     fn due(&self, s: Section) -> u32 {
-        u32::from(s == Section::Level && self.owed)
+        match s {
+            Section::Level => u32::from(self.owed),
+            Section::Specs => self.specs.families.iter().map(|f| u32::from(f.open > 0)).sum(),
+            Section::Firmament => self.firm_due,
+            _ => 0,
+        }
     }
     fn level(&self) -> LevelFacts {
         let cap = dfo_sheet::level::LEVEL_CAP as u32;
@@ -434,7 +508,7 @@ impl GrowthState for Growth {
         true
     }
     fn spec_model(&self) -> SpecModel {
-        SpecModel::default()
+        self.specs.clone()
     }
 }
 
