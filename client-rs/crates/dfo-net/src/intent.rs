@@ -99,7 +99,17 @@ pub struct NetWorld {
     pub grants_signed: Vec<serde_json::Value>,
     pub maul_proofs: Vec<serde_json::Value>,
     pub relay_v: Option<String>,
+    /// The relay's words the app's scene hosts hear themselves ([`HOST_WORDS`], each with its args), in order, until
+    /// the app drains them once a frame.
+    pub host_words: Vec<(&'static str, Vec<serde_json::Value>)>,
 }
+
+/// The relay's words handed on to the app's scene hosts as heard: the dungeon room's Delve word (`online.onDelve`),
+/// the hub's Hollow record (`link.onSd`), the realm's hall, fight and receipt words, and a party mate's pose
+/// (`link.onParty`, whose kept kills the quest machine counts).
+pub const HOST_WORDS: [&str; 6] = ["onDelve", "onSd", "onSdHall", "onSdFight", "onSdReceipt", "onParty"];
+/// The words kept for a driver that never drains them: the oldest go first.
+const HOST_WORDS_MAX: usize = 256;
 
 fn axis(plus: bool, minus: bool) -> f64 {
     f64::from(u8::from(plus)) - f64::from(u8::from(minus))
@@ -222,6 +232,11 @@ impl NetWorld {
     /// classic lane only).
     pub fn sky_clock(&self) -> (f64, f64) {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
+    }
+
+    /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
+    pub fn relay_now(&self, wall_ms: f64) -> f64 {
+        self.sky.relay_now(wall_ms)
     }
 
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
@@ -573,6 +588,12 @@ impl NetWorld {
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
+            if HOST_WORDS.contains(on) {
+                if self.host_words.len() >= HOST_WORDS_MAX {
+                    self.host_words.remove(0);
+                }
+                self.host_words.push((*on, args.clone()));
+            }
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -724,6 +745,19 @@ mod tests {
         assert_eq!(w.relay_v.as_deref(), Some("world300"));
     }
     use serde_json::json;
+
+    #[test]
+    fn the_scene_hosts_words_wait_for_the_app_and_others_do_not() {
+        let mut w = NetWorld::new();
+        w.heard_relay(&relay::Event::Feature { on: "onDelve", args: vec![json!({ "k": "st" }), json!("dg:1")] });
+        w.heard_relay(&relay::Event::Feature { on: "onRoll", args: vec![json!({})] });
+        assert_eq!(w.host_words, vec![("onDelve", vec![json!({ "k": "st" }), json!("dg:1")])]);
+        for _ in 0..HOST_WORDS_MAX + 5 {
+            w.heard_relay(&relay::Event::Feature { on: "onSd", args: vec![json!({ "s": 1 })] });
+        }
+        assert_eq!(w.host_words.len(), HOST_WORDS_MAX, "a driver that never drains keeps the newest");
+        assert_eq!(w.host_words[0].0, "onSd");
+    }
 
     #[test]
     fn keys_and_look_become_the_motors_input_and_acts_wait_for_the_game() {
