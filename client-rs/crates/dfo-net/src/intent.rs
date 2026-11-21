@@ -330,6 +330,9 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
+        if let Some(r) = self.acct.press(ask) {
+            return r; // pkg-panels-acct
+        }
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
@@ -345,9 +348,6 @@ impl NetWorld {
         }
         if let Some(r) = self.trade.route_bounty(ask) {
             return r; // pkg-panels-trade
-        }
-        if let Some(r) = self.acct.press(ask) {
-            return r; // pkg-panels-acct
         }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
