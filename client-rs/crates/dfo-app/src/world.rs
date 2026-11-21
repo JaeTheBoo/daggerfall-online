@@ -56,6 +56,7 @@ pub mod sites;
 pub mod stream;
 pub mod tamriel_trace;
 pub mod telegraph;
+pub mod theatres;
 #[allow(dead_code)]
 pub mod treasure_fleet;
 #[allow(dead_code)]

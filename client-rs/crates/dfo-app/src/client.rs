@@ -165,6 +165,8 @@ pub struct Client {
     pub yards: crate::world::yards_host::YardsHost,
     /// The camera's shaker (world/view_shake.rs): the tremor's kicks.
     pub view_shake: crate::world::view_shake::ViewShake,
+    /// The theatres past the Bay's gate scans (world/theatres.rs), for the dragon's site and the season's lanes.
+    pub theatres: crate::world::theatres::Theatres,
     // hosts3-jungle
     /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
     pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
@@ -266,6 +268,7 @@ impl Client {
             season_sites: Default::default(),
             yards: Default::default(),
             view_shake: Default::default(),
+            theatres: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
             // pkg-staff draw
@@ -602,6 +605,11 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
+        // pkg-worldhosts: the theatres past the Bay scanned once, outdoors online
+        if outside && self.scenes3.sky.is_some() {
+            self.theatres.ask(self.arena2.as_deref());
+        }
+        self.theatres.take();
         // pkg-worldhosts: the bounty host's character level and the map its pack's ground is read off
         self.hosts.bounty.level = self.source.player().map_or(1.0, |p| f64::from(p.level.max(1)));
         if self.hosts.bounty.arena2.is_none() {
@@ -792,7 +800,7 @@ impl Client {
             let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
             let now = o.world.sky_clock().0;
             f.fissures = match origin {
-                Some(og) => self.season_sites.frame(now, bay, og),
+                Some(og) => self.season_sites.frame(now, bay, Some(&self.theatres), og),
                 None => Vec::new(),
             };
         }
@@ -1796,7 +1804,9 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         if let Some(o) = online {
             let t = o.world.sky_clock().0;
-            let row = origin.and_then(|og| self.dragon_sky.frame(&mut o.world.sections, t, bay, og, feet, &height));
+            let row = origin.and_then(|og| {
+                self.dragon_sky.frame(&mut o.world.sections, t, bay, Some(&self.theatres), og, feet, &height)
+            });
             self.world.scene.sections.dragon = row;
         }
     }

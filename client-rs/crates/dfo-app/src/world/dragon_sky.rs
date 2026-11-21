@@ -2,8 +2,8 @@
 //! scan (src/systems/dragon/dragonSite.js `dragonSiteOf` / `createDragonSites`, kept once found), the relay's row
 //! asked of dfo-net's [`SectionBook::dragon`] and laid in the scene (dragonHost.js `toScene` / `toSite` / `groundY`).
 //!
-//! Seam: the theatres past the Bay (`theatreGates.groundIn`) are not scanned by the app, so a cell wholly past the Bay
-//! answers no site yet (asked again each frame, as `createDragonSites`' retry does).
+//! A cell past the Bay reads the theatres' ground (`theatreGates.groundIn`, crate::world::theatres); before their
+//! scans land it answers no site yet (asked again each frame, as `createDragonSites`' retry does).
 
 use dfo_events::dragon::law::{Omen, DRAGON_NATIVE_PER_M};
 use dfo_events::dragon::link::MySite;
@@ -13,6 +13,7 @@ use dfo_net::section_feed::SectionBook;
 use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 
 use super::sections::DragonRow;
+use super::theatres::Theatres;
 
 /// `dragonSite.js` bayScan's ground: (Bay pixel id, its town's name) of each scanned pixel.
 pub fn bay_ground(scan: &GateScan) -> Vec<(f64, String)> {
@@ -39,12 +40,14 @@ pub struct DragonSky {
 
 impl DragonSky {
     /// The site of `o`'s watch: kept once found; a scan not whole or a cell with no ground asks again.
-    fn site_of(&mut self, o: Omen, bay: Option<&GateScan>) -> Option<MySite> {
+    fn site_of(&mut self, o: Omen, bay: Option<&GateScan>, th: Option<&Theatres>) -> Option<MySite> {
         if let Some(s) = self.site.filter(|s| s.w == o.w) {
             return Some(s);
         }
         let mut bay_fn = || bay.map(bay_ground);
-        let mut theatres = |_: f64, _: f64, _: f64| None;
+        let mut theatres = |x0: f64, y0: f64, side: f64| {
+            th.and_then(|t| t.ground_in(x0, y0, side)).map(|g| dfo_ruleso::dragon_sites::theatre_ground(&g))
+        };
         match dragon_site_of(o, &mut bay_fn, &mut theatres) {
             SiteAnswer::Site(s) => {
                 self.site = Some(MySite { w: s.w, sx: s.sx, sz: s.sz });
@@ -56,16 +59,18 @@ impl DragonSky {
 
     /// The frame's dragon row in the scene at the relay's clock `t` (ms): `origin` the scene's pixel, `feet` my feet
     /// (scene), `ground` the drawn ground's height at scene (x, z).
+    #[allow(clippy::too_many_arguments)]
     pub fn frame(
         &mut self,
         book: &mut SectionBook,
         t: f64,
         bay: Option<&GateScan>,
+        th: Option<&Theatres>,
         origin: (i32, i32),
         feet: [f64; 3],
         ground: &dyn Fn(f64, f64) -> Option<f64>,
     ) -> Option<DragonRow> {
-        let site = book.dragon_watch(t).and_then(|d| self.site_of(Omen { w: d.w, s: d.s }, bay));
+        let site = book.dragon_watch(t).and_then(|d| self.site_of(Omen { w: d.w, s: d.s }, bay, th));
         let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
         let far = site.map_or(f64::INFINITY, |s| {
             let n = [feet[0] * SCENE_MAP_RATIO + cx, feet[2] * SCENE_MAP_RATIO + cz];
@@ -96,11 +101,11 @@ mod tests {
     fn no_watch_no_dragon_and_the_site_lies_where_its_frame_says() {
         let mut sky = DragonSky::default();
         let mut book = SectionBook::default();
-        assert!(sky.frame(&mut book, 0.0, None, (207, 213), [0.0; 3], &|_, _| None).is_none());
+        assert!(sky.frame(&mut book, 0.0, None, None, (207, 213), [0.0; 3], &|_, _| None).is_none());
         // a site at the scene's own corner maps to the origin
         let (cx, cz) = map_pixel_to_world_coords(207, 213);
         sky.site = Some(MySite { w: 1.0, sx: cx, sz: cz });
-        assert_eq!(sky.site_of(Omen { w: 1.0, s: 0.0 }, None), sky.site);
+        assert_eq!(sky.site_of(Omen { w: 1.0, s: 0.0 }, None, None), sky.site);
     }
 
     #[test]
