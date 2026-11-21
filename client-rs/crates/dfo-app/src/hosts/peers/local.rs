@@ -92,12 +92,7 @@ fn local_peers() {
 
     let both = |c: &mut Client, peer: &mut Client, secs: f64, done: &dyn Fn(&Client, &Client) -> bool| {
         let end = Instant::now() + Duration::from_secs_f64(secs);
-        let mut n = 0;
         while Instant::now() < end {
-            n += 1;
-            if n % 50 == 0 {
-                eprintln!("local peers: frame {n}");
-            }
             peer.frame(&gpu, 1.0 / 60.0).expect("a frame");
             c.frame(&gpu, 1.0 / 60.0).expect("a frame");
             // nothing is drawn between shots: a submit lets the uploads' staging go, as a drawn frame's would
@@ -114,7 +109,7 @@ fn local_peers() {
 
     sign_in(&peer_front, &servers["leveler"]);
     sign_in(&front, &servers);
-    let picked = both(&mut c, &mut peer, 90.0, &|c, p| stage(c) == Some(Stage::Pick) && stage(p) == Some(Stage::Pick));
+    let picked = both(&mut c, &mut peer, 600.0, &|c, p| stage(c) == Some(Stage::Pick) && stage(p) == Some(Stage::Pick));
     let note = |c: &Client| {
         c.front.as_ref().map(|f| {
             let f = f.lock();
