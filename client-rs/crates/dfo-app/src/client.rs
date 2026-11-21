@@ -549,6 +549,18 @@ impl Client {
             .intents
             .retain(|i| !matches!(i, dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER));
         picked.iter().for_each(|name| self.screens.find_place(name));
+        // pkg-screens: the Screenshots pane's asks on the gallery, and its reads (shotsPane.js)
+        let enhanced = self.skin().is_enhanced();
+        let sb = &mut self.screens;
+        crate::host::shots::heard_asks(
+            &mut self.shots,
+            &mut self.panels.intents,
+            &mut self.panels.feed.shots,
+            &mut sb.store,
+            &sb.bindings,
+            enhanced,
+        );
+        // pkg-screens end
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
