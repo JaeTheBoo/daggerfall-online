@@ -214,6 +214,9 @@ pub struct InteriorHosts {
     pub decor_room: decor::Room,
     pub vendor_words: Vec<decor::Act>,
     next_room: decor::Room,
+    /// The marks' pools (the live quests' Individuals), set by the client; the room's candidates read again on a change.
+    pools: npc_marks::Pools,
+    pools_changed: bool,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -297,6 +300,13 @@ impl InteriorHosts {
             _ => {}
         }
         true
+    }
+
+    /// The marks' pools as the quest machine stands now.
+    pub fn set_pools(&mut self, pools: npc_marks::Pools) {
+        if pools != self.pools {
+            (self.pools, self.pools_changed) = (pools, true);
+        }
     }
 
     /// The place's scene as the client keeps it: the walls the activation ray stops at, and the room's action doors'
@@ -617,7 +627,7 @@ impl InteriorHosts {
                 None => Default::default(),
             }
         });
-        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs);
+        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools);
     }
 
     /// An action door of the room on the ray, in reach: a press swings it (attachInteriorDoorSounds onDoorState), a
@@ -1046,6 +1056,10 @@ impl InteriorHosts {
         out.cues.append(&mut self.cues);
         out.room_people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| p.clone()).collect();
         self.ground.step(f);
+        if let Some(fs) = self.factions.as_ref().filter(|_| self.pools_changed) {
+            self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools);
+        }
+        self.pools_changed = false;
         self.marks.step(f);
     }
 }

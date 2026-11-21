@@ -155,6 +155,8 @@ pub struct RoomPerson {
     pub archive: u16,
     pub record: u16,
     pub faction_id: f64,
+    /// The record's position (the arena's gate people are found by it).
+    pub position: u32,
 }
 
 /// One of a room's action doors (interiorLayout.js actionDoors): its closed box and its open turn (native units).
@@ -217,6 +219,7 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
             archive: o.texture_archive,
             record: o.texture_record,
             faction_id: f64::from(o.faction_id),
+            position: o.position as u32,
         })
         .collect();
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);

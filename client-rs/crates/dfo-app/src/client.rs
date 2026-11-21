@@ -655,6 +655,13 @@ impl Client {
         if let Some(h) = &mut self.hud {
             self.interior.homes.says.drain(..).for_each(|t| h.text.say(&t));
         }
+        // the marks' quest pool: the Individuals a live quest holds (not ended, broken or set aside)
+        let quest_factions = self.quest.machine.as_ref().map_or_else(Vec::new, |m| {
+            let live = m.quests().iter().filter(|q| !q.complete && !q.tombstoned && q.shelved_at.is_none());
+            let persons = live.flat_map(|q| q.resources.iter().filter_map(|r| r.person()));
+            persons.filter_map(|p| p.faction_id).map(i64::from).collect()
+        });
+        self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
