@@ -360,7 +360,14 @@ impl InteriorHosts {
         let npc = room.people[i].faction_id;
         let route = people::route_in(self.factions.as_ref()?, npc, room);
         Some((
-            people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
+            people::Met {
+                route,
+                greeting: people::greeting(&a),
+                npc_faction: npc,
+                building_type: room.building_type,
+                resident: None,
+                topics: Vec::new(),
+            },
             t,
         ))
     }

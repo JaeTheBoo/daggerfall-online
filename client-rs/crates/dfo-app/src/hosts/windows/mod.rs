@@ -35,8 +35,10 @@ pub mod lockpick;
 pub mod lock_meet;
 // pkg-winrows-legacy
 pub mod legacy;
+// pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
 pub mod market_pieces;
 pub mod mentor;
+pub mod talk_topics;
 // pkg-winrows-netrows
 pub mod net_rows;
 pub mod order_house;
