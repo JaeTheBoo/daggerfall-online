@@ -107,6 +107,8 @@ pub struct NetWorld {
     /// The outdoor scene hosts' relay words since the last frame ([`SCENE3_WORDS`], oldest first): the game layer
     /// takes them with [`NetWorld::take_scene3_words`] and hands each to its host.
     scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
+    pub answers: crate::win_answers::WinAnswers,
 }
 
 /// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
@@ -316,7 +318,12 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
-        ui::route(ask, &mut self.books)
+        // pkg-winrows-netrows2: a press sent to the service waits for its answer
+        let route = ui::route(ask, &mut self.books);
+        if let UiRoute::Account(a) = &route {
+            self.answers.sent(&a.path, ask);
+        }
+        route
     }
 
     /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
@@ -338,6 +345,8 @@ impl NetWorld {
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        // pkg-winrows-netrows2: a window's press answered goes back to its window
+        let pressed = self.answers.heard(&ask.path, answer);
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         // pkg-worldhosts
@@ -368,7 +377,7 @@ impl NetWorld {
         }
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
         self.staff_copies();
-        heard
+        heard || pressed
     }
 
     /// A token's issued identity (src/scenes/world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):

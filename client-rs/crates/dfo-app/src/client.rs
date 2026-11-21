@@ -1504,12 +1504,11 @@ impl Client {
                 superseded: r.superseded,
             });
             let stands = d.picked.is_some() && d.room.is_some();
-            // shortcut: no map pixel handed to the chase yet (None withdraws every band); pass the player's pixel when
-            // the online source exposes it
-            let mut rows = NetRows::of(&mut o.world, session, stands, None);
-            // pworld: the town on the player's pixel
-            rows.town = o.window_rows().town;
-            rows
+            // pkg-winrows-netrows2: the player's map pixel (the view's place) and the town on it
+            let place = dfo_intent::WorldSource::view(o).place.clone();
+            let me = place.as_ref().and_then(|p| p.pixel()).map(|(x, y)| (f64::from(x), f64::from(y)));
+            let town = crate::hosts::windows::net_rows::town_at(self.arena2.as_deref(), place.as_ref());
+            NetRows::of(&mut o.world, session, stands, me).with_town(town)
         });
         let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
             Some(r) => Box::new(r),
@@ -1531,7 +1530,7 @@ impl Client {
                     fare_online,
                     None,
                     None,
-                ) // shortcut: no knight order row online yet; pass OrderRead when it is
+                ) // shortcut: no knight order row online yet (pass OrderRead when it is); the map id slot is unfed
             });
         }
         // pkg-winrows-callers end
