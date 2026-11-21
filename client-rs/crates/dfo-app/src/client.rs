@@ -1923,6 +1923,10 @@ impl Client {
         // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
         // hosts3-peers: the peers host's rows (the relay's play-out), less those it stands as class sprites
         let peers = self.peers.doll_peers();
+        // pkg-worldhosts: the room's people who stand in a body, drawn as the peers' dolls
+        let mut peers = peers;
+        peers.extend(self.interior.body_dolls());
+        // pkg-worldhosts end
         self.mobiles_drawn |= !peers.is_empty();
         // pkg-dungeon end
         let mobiles = &self.source.view().mobiles;
