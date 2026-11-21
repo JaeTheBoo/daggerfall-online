@@ -35,6 +35,10 @@ pub struct OpenBook {
     pub word: Option<(bool, String)>,
     /// An act answered well: the board is read again (noticeWindow.js act: `deps.book.cached(map)`).
     pub reread: bool,
+    /// Each board's seen mark, the newest `at` read (noticeBook.js markSeen), by map id.
+    pub seen_at: HashMap<i64, f64>,
+    /// The mark the board here had at its first read this visit (noticeWindow.js seenAtOpen); None: not read yet.
+    pub seen_open: Option<Option<f64>>,
 }
 
 /// The town a board stands in (world.js openNoticeBoard's `town`, `region`, `seatHere(town.mapId)`).

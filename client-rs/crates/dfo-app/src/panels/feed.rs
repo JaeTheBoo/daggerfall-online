@@ -76,6 +76,8 @@ pub type DungeonSheet = (Plan, Vec<Floor>, i32, Option<(f64, f64, f64)>);
 
 #[derive(Default)]
 pub struct Feed {
+    /// The icon picker's last pick for the spell maker: (pick count, icon). // pkg-panels-open
+    pub maker_icon: Option<(u32, i32)>, // pkg-panels-open
     // dfo-ui-social
     pub chat: S<dyn ChatState>,
     pub social: S<dyn SocialState>,
@@ -120,6 +122,9 @@ pub struct Feed {
     /// The founding choice's options (chargen's `legacyModelScreen`) and whether the account is online.
     pub legacy: Option<(Vec<ModelOption>, bool)>,
     pub succession: Option<Succession>,
+    // pkg-winrows-reach2
+    /// The start's question's rows, while the starts host asks it (panels::start_choice).
+    pub start_choice: Option<Vec<dfo_ui_frame::start_choice::StartOption>>,
     pub ketch: Option<(KetchView, bool)>,
     pub warden: Option<(WardenFight, f64)>,
     pub star_tracker: Option<StarTracker>,

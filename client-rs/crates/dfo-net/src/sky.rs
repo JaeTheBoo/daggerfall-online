@@ -119,6 +119,11 @@ impl Sky {
         wall_ms + self.offset_ms
     }
 
+    /// The sky's classic minutes at wall instant `wall_ms` (world.js skyMinutes): the world's calendar and hour.
+    pub fn minutes_at(&self, wall_ms: f64) -> f64 {
+        self.law.minutes_at(wall_ms + self.offset_ms)
+    }
+
     /// The storms' approach the sim keeps (`currentWindApproach`).
     pub(crate) fn wind_approach(&self) -> f64 {
         self.sim.current_wind_approach()

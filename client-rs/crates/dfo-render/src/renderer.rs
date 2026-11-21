@@ -532,6 +532,11 @@ impl Renderer {
         self.textures.insert(gpu, key, width, height, rgba, emission);
     }
 
+    /// A texture let go: a later draw of its key shows plain white until it is added again.
+    pub fn drop_texture(&mut self, key: TexKey) {
+        self.textures.remove(key);
+    }
+
     pub fn has_texture(&self, key: TexKey) -> bool {
         self.textures.contains(key)
     }

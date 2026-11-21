@@ -39,6 +39,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
             plain,
             amap: None,
             town_in: Default::default(),
+            ic: None, // pkg-panels-open
         }) as Box<dyn Panel>
     })
 }
@@ -172,7 +173,8 @@ struct Held {
     plain: NoWorld,
     /// The dungeon's automap sheet, framed once from the feed's rows.
     amap: Option<AutomapSheet>,
-    town_in: super::townsheet_open::SheetInput, // pkg-panels-open
+    town_in: super::townsheet_open::SheetInput,              // pkg-panels-open
+    ic: Option<dfo_ui_world::town::imperial::ImperialSheet>, // pkg-panels-open
 }
 
 /// The sheet's state: the world's for the world sheet, else the plain frame.
@@ -288,13 +290,20 @@ impl Panel for Held {
                         .collect();
                     let sheet = TownSheet::new(t.width as i32, t.height as i32, blocks);
                     let paper = (pw as f64, ph as f64);
+                    let ic = &mut self.ic; // pkg-panels-open
+                    if let Some(v) = super::imperial_open::sheet_of(ic, t.ic_slice, &sheet, paper, town) {
+                        return (sheet, v); // pkg-panels-open
+                    }
                     let view = sheet.find_me(paper, None, town).unwrap_or_else(|| {
                         let (w, h) = sheet.size();
                         SheetView::centred_on(w / 2.0, h / 2.0, (paper.0 / w).min(paper.1 / h) * 0.9, paper)
                     });
                     (sheet, view)
                 });
-                sheet.paint(&mut canvas, view, (c.now * 0.8).fract(), town);
+                match self.ic.as_mut() {
+                    Some(ic) => ic.paint(&mut canvas, view, (c.now * 0.8).fract(), town), // pkg-panels-open
+                    None => sheet.paint(&mut canvas, view, (c.now * 0.8).fract(), town),
+                }
                 MapContext::Town
             }
             _ if c.feed.automap.is_some() => {
@@ -340,8 +349,11 @@ impl Panel for Held {
         };
         let paper = upload_image(&canvas.image(), up);
         win.draw(q, Some(art.sprite), paper, &art.thumbs, &names, c.font, s);
-        if let (Some((sheet, _)), Some(town)) = (self.sheet.as_mut(), c.feed.town.as_deref()) {
-            sheet.draw_labels(q, c.font, p.x, p.y, 1.0, town);
+        if let (Some((sheet, view)), Some(town)) = (self.sheet.as_mut(), c.feed.town.as_deref()) {
+            match self.ic.as_ref() {
+                Some(ic) => ic.draw_labels(q, c.font, view, p.x, p.y, 1.0), // pkg-panels-open
+                None => sheet.draw_labels(q, c.font, p.x, p.y, 1.0, town),
+            }
             self.town_in.draw(q, c, p); // pkg-panels-open
         }
         let slot: SheetSlot = SheetSlot::new(context, None, None);

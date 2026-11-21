@@ -65,6 +65,8 @@ pub struct CorpseWindow {
     pub open: Option<BodyRef>,
     /// The row the plaque lights, which an Activate takes.
     pub lit: usize,
+    /// Where the plaque was last drawn (its layout, the virtual pixels' mapping, its rows), for the pointer.
+    pub drawn: Option<(dfo_ui_cards::loot_panel::LootLayout, dfo_ui::native::Metrics, usize)>,
     asks: Vec<CorpseAsk>,
 }
 
@@ -139,6 +141,32 @@ impl CorpseWindow {
         }
     }
 
+    /// The plaque's row under window pixel (`x`, `y`), if it is drawn there.
+    pub fn row_at(&self, x: f64, y: f64) -> Option<usize> {
+        let (l, m, n) = self.drawn?;
+        let (vx, vy) = ((x - m.ox) / m.s, (y - m.oy) / m.s);
+        if vx < l.x || vx >= l.x + l.w || vy < l.rows_y || l.row_h <= 0.0 {
+            return None;
+        }
+        let r = ((vy - l.rows_y) / l.row_h).floor() as usize;
+        (r < n).then_some(r)
+    }
+
+    /// The pointer over the plaque lights the row under it.
+    pub fn hover(&mut self, x: f64, y: f64) {
+        if let Some(r) = self.row_at(x, y) {
+            self.lit = r;
+        }
+    }
+
+    /// A click on the plaque: the row under it is taken whole (classicLootPanel.js's row press). Whether it took it.
+    pub fn click(&mut self, x: f64, y: f64) -> bool {
+        let (Some(r), Some(body)) = (self.row_at(x, y), self.open.clone()) else { return false };
+        self.lit = r;
+        self.asks.push(CorpseAsk::Take { body, row: r, n: f64::INFINITY });
+        true
+    }
+
     /// The body went (risen, burnt, let go): its window closes with it.
     pub fn gone(&mut self, b: &BodyRef) {
         if self.open.as_ref() == Some(b) {
@@ -180,12 +208,50 @@ pub trait CorpsePrefab {
     fn sphere(&self) -> Option<([f64; 3], f64)> {
         None
     }
+    /// A spell's missile met the prefab's trigger (`struck(spell, casterLevel, caster)`), by its element.
+    fn struck(&mut self, _element: u8) {}
     /// The runner's word that the body is gone (`gone(kind)`); false: the prefab has no road of its own.
     fn gone(&mut self, _kind: u8) -> bool {
         false
     }
     /// Freed by another road.
     fn release(&mut self) {}
+    /// Where the body lies now (its foot), each frame.
+    fn lies(&mut self, _feet: [f64; 3]) {}
+}
+
+/// Daggerfall Enemy Expansion's troll corpse (src/systems/enemyExpansion/dexTroll.js `makeTrollCorpse`, dfo-realm
+/// `dex::troll`): no loot, a trigger of radius 1 about its centre, and online a body its runner (the game server)
+/// counts down, raises and burns. On this page it only stands the trigger and ends with the runner's word.
+// shortcut: the countdown, the rise and the burn are the runner's; this page runs no troll. The struck bundle's send to
+// the runner waits on the missile carrying its spell record (wire.js hitSpellFields).
+pub struct TrollPrefab {
+    body: dfo_realm::dex::troll::TrollCorpse,
+    feet: Option<[f64; 3]>,
+}
+
+/// The troll corpse's flat height the trigger centres on, m (the prefab's billboard: CorpseBillboardHeight).
+// shortcut: the flat's own height is the renderer's; the trigger centres a metre up until the size is carried.
+const TROLL_BODY_H: f64 = 2.0;
+
+impl CorpsePrefab for TrollPrefab {
+    fn sphere(&self) -> Option<([f64; 3], f64)> {
+        self.body.sphere(self.feet, TROLL_BODY_H)
+    }
+    fn gone(&mut self, kind: u8) -> bool {
+        // the body ends here; the host takes it away (its ash is the runner's flat, told to every copy)
+        let _ = self.body.gone(i64::from(kind));
+        false
+    }
+    fn lies(&mut self, feet: [f64; 3]) {
+        self.feet = Some(feet);
+    }
+}
+
+/// `makeTrollCorpse` as the door's maker.
+pub fn make_troll(_key: u64) -> Option<Box<dyn CorpsePrefab>> {
+    let art = dfo_realm::dex::troll::troll_corpse();
+    Some(Box::new(TrollPrefab { body: dfo_realm::dex::troll::TrollCorpse::new(art.respawn_time, None), feet: None }))
 }
 
 /// `make(f, host)`: the prefab for pool foe `key`'s body, or None.
@@ -215,9 +281,19 @@ pub struct CorpsePrefabs {
     pub window: CorpseWindow,
     /// The encounter pool's bodies as the runner last saw them.
     fates: HashMap<u64, BodyFate>,
+    /// The loaded mods' prefabs are on the door.
+    pub installed: bool,
 }
 
 impl CorpsePrefabs {
+    /// `installDexTroll`: the Enemy Expansion's troll corpse on the door, once (its tables ship with the client).
+    pub fn install_dex_troll(&mut self) {
+        let art = dfo_realm::dex::troll::troll_corpse();
+        if art.archive > 0 {
+            self.register(art.archive as i32, art.record as i32, make_troll);
+        }
+    }
+
     /// `registerCorpsePrefab(archive, record, make)`: a loaded mod's prefab for a corpse flat.
     pub fn register(&mut self, archive: i32, record: i32, make: MakePrefab) {
         self.makers.insert((archive, record), make);
@@ -303,14 +379,17 @@ impl CorpsePrefabs {
     /// stands again forgets its body's fate, one gone from the pool lets its prefab go; then each body's frame.
     /// Each pool foe is `(key, dead, mobile type, bg)`: its corpse flat is its MobileTypes row's (corpseTextureOf), and
     /// `bg` the runner's word that its body is gone (`told`).
-    pub fn pool_frame(&mut self, pool: &[(u64, bool, u16, u8)], dt: f64) {
+    pub fn pool_frame(&mut self, pool: &[(u64, bool, u16, u8, [f64; 3])], dt: f64) {
         let here: HashSet<u64> = pool.iter().map(|p| p.0).collect();
         let gone: Vec<u64> = self.fates.keys().filter(|k| !here.contains(k)).copied().collect();
         for k in gone {
             self.fates.remove(&k);
             self.release(k);
         }
-        for &(k, dead, mobile, bg) in pool {
+        for &(k, dead, mobile, bg, feet) in pool {
+            if let Some(p) = self.prefabs.get_mut(&k) {
+                p.lies(feet);
+            }
             let was = self.fates.get(&k).copied().unwrap_or_default();
             let mut f = was;
             if dead && !was.dead {
@@ -339,6 +418,34 @@ impl CorpsePrefabs {
             let d = ((pos[0] - c[0]).powi(2) + (pos[1] - c[1]).powi(2) + (pos[2] - c[2]).powi(2)).sqrt();
             (d <= r + reach).then_some(*k)
         })
+    }
+
+    /// The missiles in flight against the pool's bodies (DEX5b): one that meets a body's prefab trigger is spent on it
+    /// (its `struck`), and answers the body's key; the others fly on. `missiles` is each one's place and element.
+    /// A body this page does not run is a copy: its bundle goes to the runner through [`Self::sends`].
+    pub fn missiles(&mut self, missiles: &[([f64; 3], u8)], reach: f64) -> Vec<(usize, u64)> {
+        let foes: Vec<(u64, BodyFate)> = self.fates.iter().map(|(k, f)| (*k, *f)).collect();
+        let mut hit = Vec::new();
+        for (i, (pos, element)) in missiles.iter().enumerate() {
+            if let Some(k) = self.struck(*pos, &foes, reach) {
+                if let Some(p) = self.prefabs.get_mut(&k) {
+                    p.struck(*element);
+                }
+                hit.push((i, k));
+            }
+        }
+        hit
+    }
+
+    /// The struck missiles' bundles for the bodies' runners (DEX5b `send`): each `(missile, body)` hit with its spell
+    /// record and level, as the hit the runner applies.
+    pub fn sends(hits: &[(usize, u64)], spells: &[(Option<&Value>, f64)]) -> Vec<(u64, Value)> {
+        hits.iter()
+            .filter_map(|(i, k)| {
+                let (spell, level) = spells.get(*i)?;
+                Some((*k, Self::send(spell.as_ref()?, *level)?))
+            })
+            .collect()
     }
 
     /// The bodies with a prefab standing.
@@ -417,15 +524,44 @@ mod tests {
     }
 
     #[test]
+    fn a_missile_at_a_prefabs_trigger_is_spent_on_it() {
+        let mut c = CorpsePrefabs::default();
+        c.register(1618, 20, |_| Some(Box::new(Troll(0))));
+        let lying = BodyFate { dead: true, corpse: true, ..Default::default() };
+        c.mint(4, &lying, Some((1618, 20)));
+        c.fates.insert(4, lying);
+        assert_eq!(c.missiles(&[([5.0, 0.0, 0.0], 0), ([0.5, 0.0, 0.0], 1)], 0.45), vec![(1, 4)]);
+    }
+
+    #[test]
+    fn the_troll_corpse_stands_its_trigger_where_it_lies() {
+        let mut c = CorpsePrefabs::default();
+        c.install_dex_troll();
+        let art = dfo_realm::dex::troll::troll_corpse();
+        assert!(art.archive > 0, "the prefab's table ships");
+        let lying = BodyFate { dead: true, corpse: true, ..Default::default() };
+        assert!(c.mint(7, &lying, Some((art.archive as i32, art.record as i32))));
+        c.fates.insert(7, lying);
+        c.pool_frame(&[(7, true, 0, 0, [10.0, 0.0, 0.0])], 0.016);
+        assert_eq!(c.missiles(&[([10.0, 1.5, 0.0], 0)], 0.45), vec![(0, 7)]);
+    }
+
+    #[test]
+    fn a_struck_copy_sends_no_hit_without_a_record() {
+        assert!(CorpsePrefabs::sends(&[(0, 4)], &[(None, 3.0)]).is_empty());
+        assert!(CorpsePrefabs::sends(&[(1, 4)], &[(None, 3.0)]).is_empty(), "no such missile");
+    }
+
+    #[test]
     fn the_pool_mints_a_fallen_foe_and_forgets_one_that_stands() {
         let mut c = CorpsePrefabs::default();
-        c.pool_frame(&[(1, false, 0, 0)], 0.016);
-        c.pool_frame(&[(1, true, 0, 0)], 0.016);
+        c.pool_frame(&[(1, false, 0, 0, [0.0; 3])], 0.016);
+        c.pool_frame(&[(1, true, 0, 0, [0.0; 3])], 0.016);
         assert_eq!(c.fates[&1], BodyFate { dead: true, corpse: true, ..Default::default() });
-        c.pool_frame(&[(1, true, 0, 2)], 0.016);
+        c.pool_frame(&[(1, true, 0, 2, [0.0; 3])], 0.016);
         assert_eq!(c.fates[&1].destroyed, 1, "told gone: a copy with no prefab loses the body");
         assert_eq!(c.vanished, vec![1]);
-        c.pool_frame(&[(1, false, 0, 0)], 0.016);
+        c.pool_frame(&[(1, false, 0, 0, [0.0; 3])], 0.016);
         assert_eq!(c.fates[&1], BodyFate::default());
         c.pool_frame(&[], 0.016);
         assert!(c.fates.is_empty());
@@ -436,6 +572,28 @@ mod tests {
         let f = plaque_of("Body", &[json!({ "name": "Gold", "stackCount": 12 }), json!({})], &|i| i == 1);
         assert_eq!(f.rows.len(), 2);
         assert_eq!((f.rows[0].name.as_str(), f.rows[0].stack, f.rows[1].mine), ("Gold", 12, true));
+    }
+
+    #[test]
+    fn a_click_on_a_drawn_row_takes_it() {
+        let mut w = CorpseWindow { open: Some(BodyRef::Held(2)), ..Default::default() };
+        let l = dfo_ui_cards::loot_panel::LootLayout {
+            x: 10.0,
+            y: 10.0,
+            w: 50.0,
+            h: 40.0,
+            parchment: false,
+            row_h: 8.0,
+            rows_y: 20.0,
+            middle: 0.0,
+            title_y: 12.0,
+            foot_y: 40.0,
+        };
+        w.drawn = Some((l, dfo_ui::native::Metrics { s: 2.0, ox: 0.0, oy: 0.0 }, 2));
+        assert!(!w.click(0.0, 0.0));
+        assert!(w.click(40.0, 2.0 * 29.0));
+        assert_eq!(w.drain(), vec![CorpseAsk::Take { body: BodyRef::Held(2), row: 1, n: f64::INFINITY }]);
+        assert!(!w.click(40.0, 2.0 * 37.0), "past the rows");
     }
 
     #[test]

@@ -952,3 +952,141 @@ fn local_level_up() {
     assert!(w.player().unwrap().level_up.as_ref().is_none_or(|l| l.pool == 5), "the rollout moved on");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
 }
+
+/// pkg-dungeon: a peer drawn as its doll, and a tavern keeper's window (tools/local-play/run.sh with
+/// LOCAL_PLAY_TEST=online::local_play::local_peer_and_tavern). The second throwaway account stands in the same town
+/// on a headless page; the first, on the drawn client, must draw it as a doll from its look. Then into the town's
+/// nearest tavern: the keeper's drinks, one poured, its place used.
+#[test]
+fn local_peer_and_tavern() {
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay", "gs"] {
+        let u = servers[k].as_str().unwrap();
+        assert!(u.contains("//127.0.0.1:"), "the run reaches local servers only: {k} {u}");
+    }
+    let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
+    let shots = Path::new(&run_file).parent().unwrap().join("shots");
+    std::fs::create_dir_all(&shots).unwrap();
+    let page =
+        |handle: &str, password: &str, relay_sent: &Arc<Mutex<Vec<String>>>, gs_sent: &Arc<Mutex<Vec<String>>>| {
+            let front = Front::default();
+            let cfg = Config {
+                base: servers["account"].as_str().unwrap().into(),
+                relay: servers["relay"].as_str().unwrap().into(),
+                store: Arc::new(MemStorage::new()),
+                transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+                relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
+                gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
+            };
+            {
+                let mut f = front.lock();
+                f.text(handle);
+                f.key(Key::Tab);
+                f.text(password);
+                f.key(Key::Enter);
+            }
+            // the realm keeps these characters on its server: the pick goes through the character's home
+            let mut driver = Driver::new(cfg, front.clone()).unwrap();
+            driver.home_on = true;
+            (OnlineWorld::new(driver), front)
+        };
+    let (relay_sent, gs_sent) = (Arc::default(), Arc::default());
+    let (world, front) =
+        page(servers["handle"].as_str().unwrap(), servers["password"].as_str().unwrap(), &relay_sent, &gs_sent);
+    let lv = &servers["leveler"];
+    let (other_relay, other_gs) = (Arc::default(), Arc::default());
+    let (mut peer, peer_front) =
+        page(lv["handle"].as_str().unwrap(), lv["password"].as_str().unwrap(), &other_relay, &other_gs);
+    let gpu = Gpu::headless().expect("a GPU adapter");
+    let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
+    c.front = Some(front.clone());
+    let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    let mut all = true;
+    // both pages to the pick, then both in: the peer's page ticks with every frame of the drawn one
+    let mut both = |r: &mut Run, secs: u64, done: &dyn Fn(&mut Run, &mut OnlineWorld) -> bool| {
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_secs(secs) {
+            r.frame();
+            dfo_intent::WorldSource::tick(&mut peer, 1.0 / 60.0, &[]);
+            if done(r, &mut peer) {
+                return true;
+            }
+        }
+        false
+    };
+    let picked = both(&mut r, 30, &|_, _| front.lock().stage == Stage::Pick && peer_front.lock().stage == Stage::Pick);
+    front.lock().key(Key::Enter);
+    peer_front.lock().key(Key::Enter);
+    // a pick the realm moves onto its server comes back to the pick once (the note says so): pick again
+    let entered = picked
+        && both(&mut r, 90, &|r, p| {
+            for f in [&front, &peer_front] {
+                let mut f = f.lock();
+                if f.stage == Stage::Pick && f.note.as_deref().is_some_and(|n| n.contains("saves this character")) {
+                    f.note = None;
+                    f.key(Key::Enter);
+                }
+            }
+            r.seat_open()
+                && front.lock().stage == Stage::Playing
+                && p.driver.relay.as_ref().is_some_and(|x| !x.peers.is_empty())
+        });
+    r.c.peers.sprites_on = false; // hosts3-peers: the doll side, which this step checks
+    // the peer's page has no body of its own: it stands two metres off the drawn player's pose, as it hears it
+    let drawn = entered
+        && both(&mut r, 30, &|r, p| {
+            let Some(relay) = p.driver.relay.as_mut() else { return false };
+            let theirs = relay.peers.values().find_map(|x| x.pose.as_object().cloned());
+            if let Some(mut pose) = theirs {
+                let x = pose.get("x").and_then(Value::as_f64).unwrap_or(0.0);
+                pose.insert("x".into(), json!(x + 2.0));
+                relay.send_pose(Value::Object(pose), driver_now());
+            }
+            // drawn, and drawn beside the player: its feet in this scene's frame
+            let me = r.feet();
+            let near = r.online().peers_here().iter().any(|t| (t.feet[0] - me[0]).hypot(t.feet[2] - me[2]) < 10.0);
+            r.c.sprites.dolls_shown() > 0 && near
+        });
+    let peers = |w: &OnlineWorld| w.driver.relay.as_ref().map_or(0, |x| x.peers.len());
+    let said = json!({"picked": picked, "entered": entered, "dressed": r.c.gs.dressed.len(),
+        "stage": format!("{:?}", front.lock().stage), "seat": r.seat_open(), "peers_seen": peers(r.online()),
+        "peer_stage": format!("{:?}", peer_front.lock().stage),
+        "note": front.lock().note.clone(), "peer_note": peer_front.lock().note.clone(), "peer_sees": peers(&peer),
+        "peer_room": peer.driver.room.clone(), "room": r.online().driver.room.clone(),
+        "dolls": r.c.sprites.dolls_shown(),
+        "tagged": r.online().peers_here().iter().map(|t| json!([t.id, t.feet, t.concealed])).collect::<Vec<_>>(),
+        "poses": r.online().driver.relay.as_ref().map(|x| x.peers.values().map(|p| p.pose.clone()).collect::<Vec<_>>())});
+    all &= r.step("peer_doll", drawn, said);
+
+    // the tavern: the keeper's talk lists the drinks; a pick pours one and the talk says how it went down
+    let a2 = dfo_assets::arena2_path().unwrap();
+    let dict = people::factions(&a2).unwrap();
+    let taverns: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "tavern" };
+    let room = {
+        let (a2, dict) = (a2.clone(), dict.clone());
+        move |w: &WayDoor| {
+            people::room_people(&a2, &w.block, w.record)
+                .is_ok_and(|room| room.people.iter().any(|p| taverns(&people::route_in(&dict, p.faction_id, &room))))
+        }
+    };
+    let (met, said) = visit(&mut r, &room, &dict, taverns, Screen::Talk);
+    let talk = |r: &Run| r.c.source.player().and_then(|p| p.talk.clone());
+    let drinks = talk(&r).map(|t| t.options).unwrap_or_default();
+    let before = talk(&r).map(|t| t.lines).unwrap_or_default();
+    r.c.input.push(Intent::TalkPick(0));
+    let poured = met && !drinks.is_empty() && r.until(5, |r| talk(r).is_some_and(|t| t.lines != before));
+    let after = talk(&r).map(|t| t.lines).unwrap_or_default();
+    all &= r.step("tavern", poured, json!({"visit": said, "drinks": drinks, "said": after}));
+    r.c.input.push(Intent::Goodbye);
+    leave(&mut r);
+    write_report(&Path::new(&run_file).with_file_name("local-play.json"), &r);
+    assert!(all, "a step failed: see local-play.json");
+}
+
+/// A wall clock in milliseconds, for a pose sent by hand.
+fn driver_now() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
+}

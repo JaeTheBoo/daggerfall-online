@@ -156,6 +156,11 @@ pub struct OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// pkg-dungeon: the building services used since the last take (gsPlaceUses.js), for the vitals host.
+    pub fn take_places_used(&mut self) -> Vec<f64> {
+        std::mem::take(&mut self.counter.places_used)
+    }
+
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
@@ -234,6 +239,9 @@ impl OnlineWorld {
 
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
     pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
+        // pkg-dungeon: the save's memberships, reputation and date for onPushEffects
+        self.counter.held = self.driver.entity.clone();
+        // pkg-dungeon end
         self.counter.met(&mut self.world, met);
     }
 
@@ -328,6 +336,20 @@ impl OnlineWorld {
                 })
             })
             .collect()
+    }
+
+    /// pkg-dungeon: the peers at their feet in this page's scene, the frame its own pose is told from: the open
+    /// air's (and a building's street's) origin, a dungeon's own frame.
+    // hosts3-peers: the draw reads hosts/peers's rows; the local play run reads these
+    #[cfg(test)]
+    pub fn peers_here(&self) -> Vec<crate::hosts::combat::staff::Tagged> {
+        self.staff_tagged(self.peer_origin())
+    }
+
+    // hosts3-peers
+    /// The origin pixel a peer's pose is put in this page's scene by: the open air's, None in a dungeon's own frame.
+    pub fn peer_origin(&self) -> Option<(i32, i32)> {
+        self.origin.filter(|_| !self.inside)
     }
 
     // naval
@@ -643,6 +665,49 @@ mod tests {
         let (eye, dir) = CastFrame::Cell((1592, -424)).tell([3.0, 4.0, 5.0], [0.0, 0.0, 1.0]);
         let (cx, cz) = map_pixel_to_world_coords(1592, -424);
         assert_eq!((eye, dir), ([3.0 + cx / SCENE_MAP_RATIO, 4.0, 5.0 + cz / SCENE_MAP_RATIO], [0.0, 0.0, 1.0]));
+    }
+
+    #[test]
+    fn a_tavern_drink_reaches_the_vitals_report_as_a_place_used() {
+        use dfo_net::gs_hosts::vitals::{Vitals, VitalsCtx};
+        use dfo_net::gs_hosts::Mode;
+        use dfo_society::guild_service_flow::NpcRoute;
+        let cfg = Config {
+            base: "https://accounts.replay.invalid".into(),
+            relay: "wss://relay.replay.invalid".into(),
+            store: Arc::new(MemStorage::new()),
+            transport: Arc::new(Scripted::default()),
+            relay_socks: Box::new(Hand::default()),
+            gs_socks: Box::new(Hand::default()),
+        };
+        let mut w = OnlineWorld::new(Driver::new(cfg, Front::default()).unwrap());
+        w.world.set_player(Some(dfo_intent::Player { gold: 100, ..Default::default() }));
+        w.met(crate::hosts::interior::people::Met {
+            route: NpcRoute::Merchant { service: "tavern" },
+            greeting: Vec::new(),
+            npc_faction: 0,
+            building_type: 15,
+            quality: 10.0,
+            region: -1.0,
+            climate: 232.0,
+        });
+        let left = w.counter.answer(&mut w.world, &[Intent::TalkPick(0)]);
+        assert!(left.is_empty());
+        let used = w.take_places_used();
+        assert_eq!(used, vec![2.0], "gsPlaceUses.js GS_VIT_PLACES.drink");
+        // the client hands each to the vitals host (client.rs pkg-dungeon), whose next report carries it as `pl`
+        let mut host = dfo_net::gs_hosts::vitals::VitalsHost::new();
+        host.welcome(true);
+        let ctx = VitalsCtx { live: true, mode: Mode::Interior, cast_seen: 0 };
+        used.into_iter().for_each(|c| host.place_used(c, &ctx));
+        let vit =
+            Vitals { health: 10.0, max_health: 10.0, magicka: 5.0, max_magicka: 5.0, fatigue: 5.0, max_fatigue: 5.0 };
+        let mut sent = Vec::new();
+        host.pump(0.0, &ctx, &vit, &mut |f: &Value| {
+            sent.push(f.clone());
+            true
+        });
+        assert_eq!(sent.last().map(|f| f["pl"].clone()), Some(json!([2])));
     }
 
     #[test]

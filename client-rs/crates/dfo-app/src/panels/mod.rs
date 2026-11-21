@@ -21,6 +21,7 @@ pub mod grimoire;
 pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
+pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
 pub mod netfeed_open;
@@ -33,6 +34,7 @@ pub mod panes;
 pub mod samples;
 pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
+pub mod start_choice; // pkg-winrows-reach2
 pub mod systems;
 pub mod townsheet_open; // pkg-panels-open
 pub mod trade_rules; // pkg-panels-trade
@@ -188,6 +190,8 @@ panel_ids! {
     MagicItem = "magicitem", // pkg-panels-open
     SpellMaker = "spellmaker", // pkg-panels-open
     PackPick = "packpick", // pkg-panels-open
+    // pkg-winrows-reach2
+    StartChoice = "startchoice",
 }
 
 /// What a window reads while it answers or draws.
@@ -704,6 +708,8 @@ impl Panels {
             .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
+            // pkg-winrows-reach2
+            .or_else(|| start_choice::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {

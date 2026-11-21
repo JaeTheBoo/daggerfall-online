@@ -3,32 +3,20 @@
 //! - The 'Other players' card's sprite side (the JS default): each peer stands as its class's enemy sprite
 //!   (`classMobileType`), a beast as the Werewolf or Wereboar, puppeted off its pose through the mobiles' path
 //!   (crate::sprites): `mv` walks it, a change of `an` swings it.
-//! - The doll side: each look's paper doll, dressed with the game server's kit (gsWearHost.js `dressedLook`, kept on
-//!   `GsDisplay::dressed`), cropped to the figure and stood at the feet `PEER_HEIGHT` tall (`_composeDoll`).
+//! - The doll side (the card's sprite side off, or a peer with no look yet): its rows go to crate::sprites's dolls,
+//!   each look's paper doll dressed with the game server's kit (gsWearHost.js `dressedLook`, `GsDisplay::dressed`).
 //! - The names over them (`namePoints`): a head within NAME_RANGE, projected, sized by its depth (`nameScaleFor`).
 
 use std::collections::HashMap;
-use std::path::Path;
 
-use dfo_assets::cifrci::CifRciFile;
-use dfo_assets::img::ImgFile;
-use dfo_assets::palette::DfPalette;
-use dfo_assets::texture::{tex_name, TextureFile};
-use dfo_intent::{Look, Mobile, MobileAnim, MobileKind};
-use dfo_render::{BillboardBatch, TexKey};
-use dfo_ui::image::UiImage;
-use dfo_ui::paperdoll::{compose, doll_plan, item_layer, Body, Layer, WornPiece};
+use dfo_intent::{Mobile, MobileAnim, MobileKind};
 use dfo_ui_social::names::NamePoint;
 use serde_json::Value;
-
-use crate::world::TextureData;
 
 #[cfg(test)]
 mod local;
 
-/// The archive the peers' dolls are uploaded under (the JS's synthetic `PEER_ARCHIVE`; none of ARENA2's is this high).
-pub const PEER_ARCHIVE: u16 = 9106;
-/// `PEER_HEIGHT`: a doll stands the player's capsule tall.
+/// `PEER_HEIGHT`: a doll stands the player's capsule tall (its name over it).
 pub const PEER_HEIGHT: f64 = 1.8;
 /// `NAME_RANGE`: a name past this many metres (on the ground) is not drawn.
 pub const NAME_RANGE: f64 = 60.0;
@@ -36,8 +24,6 @@ pub const NAME_RANGE: f64 = 60.0;
 pub const NAME_SCALE_REF: f64 = 18.0;
 pub const NAME_SCALE_MIN: f64 = 0.55;
 pub const NAME_SCALE_MAX: f64 = 1.5;
-/// `DOLLS_MAX`: the most dolls kept at once.
-pub const DOLLS_MAX: usize = 64;
 /// DFU's Thief class-enemy, `classMobileType`'s answer for a class it does not know.
 const THIEF_MOBILE_TYPE: u16 = 138;
 /// MobileTypes' Werewolf and Wereboar: a peer in beast form is the beast.
@@ -45,10 +31,6 @@ const WEREWOLF: u16 = 9;
 const WEREBOAR: u16 = 14;
 /// A peer's mobile id carries this bit: the server's foes never do.
 const PEER_ID_BIT: u64 = 1 << 63;
-/// `LOOK_GROUPS`: the item groups the doll art knows, in dfo_intent::Look's group order.
-const LOOK_GROUPS: [&str; 5] = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
-/// The equip table's slots (`createEquipTable`): a slot past it is dropped.
-const EQUIP_SLOTS: u64 = 27;
 
 /// `classMobileType(name)`: a career's class-enemy MobileType (128 Mage .. 145 Knight); Thief for no class or one
 /// this build does not know.
@@ -130,44 +112,6 @@ pub fn peer_rows<'a>(
         .collect()
 }
 
-/// `peerStubEntity(look)`'s doll: race, sex, face and the worn pieces with their templates' pictures. A piece of a
-/// group the doll does not know, past the equip table, or whose template the book lacks is dropped.
-pub fn stub_doll(look: &Value) -> (String, bool, u8, Vec<Look>) {
-    let race = look["race"].as_str().map_or("Breton".to_owned(), |r| r.chars().take(16).collect());
-    let female = look["gender"].as_str() == Some("female");
-    let face = look["faceIndex"].as_u64().filter(|f| *f <= 9).unwrap_or(0) as u8;
-    let uint = |v: &Value, max: u64| v.as_u64().filter(|n| *n <= max);
-    let mut slots = [false; EQUIP_SLOTS as usize];
-    let mut worn = Vec::new();
-    for it in look["items"].as_array().into_iter().flatten() {
-        let (Some(ti), Some(slot)) = (uint(&it["templateIndex"], 65535), uint(&it["equipSlot"], EQUIP_SLOTS - 1))
-        else {
-            continue;
-        };
-        let Some(group) = LOOK_GROUPS.iter().position(|g| it["group"].as_str() == Some(g)) else { continue };
-        let Some(t) = crate::itemart::rules().book.by_index(ti as f64) else { continue };
-        // the first piece said for a slot wears it (`equip.slots[slot]` is set once)
-        if std::mem::replace(&mut slots[slot as usize], true) {
-            continue;
-        }
-        let n = |v: Option<f64>| v.unwrap_or(0.0) as i32;
-        worn.push(Look {
-            group: group as u8,
-            template: ti as i32,
-            archive: n(t.player_texture_archive),
-            record: n(t.player_texture_record),
-            variants: n(t.variants),
-            draw_order: n(t.draw_order_or_effect),
-            material: uint(&it["material"], 4095).map_or(0, |m| m as i32),
-            variant: uint(&it["variant"], 4095).map_or(0, |m| m as i32),
-            dye: uint(&it["dye"], 255).map(|d| d as u8),
-            slot: slot as i32,
-            ..Look::default()
-        });
-    }
-    (race, female, face, worn)
-}
-
 /// `composeLook(entity).items` from a save: each worn piece (an `equipSlot`) with the doll's fields
 /// (`LOOK_ITEM_FIELDS`) it carries, for the relay hello's look.
 // shortcut: a weapon's glow (`glow`) and a worn appearance (`ap`) are left off, and a hidden cloak is not left out;
@@ -183,97 +127,17 @@ pub fn look_items(save: &Value) -> Value {
     Value::Array(worn.map(item).collect())
 }
 
-/// The doll of a stub with no backdrop (`_composeDoll`'s `background: false`): the race's body, face and worn layers.
-fn compose_stub(
-    read: &dyn Fn(&str) -> Option<Vec<u8>>,
-    pal: &DfPalette,
-    stub: &(String, bool, u8, Vec<Look>),
-) -> Option<UiImage> {
-    let (race, female, face, worn) = stub;
-    let [_, nude_name, clothed_name, face_name] = crate::doll::race_files(race, *female);
-    let img = |name: &str| -> Option<Layer> {
-        let f = ImgFile::load(&read(name)?, name, Some(pal.clone())).ok()?;
-        let (x, y) = f.image_offset();
-        Some(Layer {
-            bmp: f.bitmap(0, 0).cloned().unwrap_or_default(),
-            off: (x as i32, y as i32),
-            dye: None,
-            slot: None,
-        })
-    };
-    let (nude, clothed) = (img(&nude_name)?, img(&clothed_name)?);
-    let face_bytes = read(&face_name)?;
-    let faces = CifRciFile::load(&face_bytes, &face_name, Some(pal.clone())).ok()?;
-    let fi = i32::from(*face);
-    let (fx, fy) = faces.offset(fi);
-    let head = Layer {
-        bmp: faces.bitmap(fi, 0).ok()?.unwrap_or_default(),
-        off: (fx as i32, fy as i32),
-        dye: None,
-        slot: None,
-    };
-    let (_, morphology) = crate::doll::race_art(race);
-    let pieces: Vec<WornPiece> = worn.iter().map(crate::doll::worn_piece).collect();
-    let plan = doll_plan(&pieces, *female, morphology);
-    let layer = |slot: i32, image: &dfo_ui::paperdoll::ItemImage| -> Option<Layer> {
-        let name = tex_name(image.archive as u32);
-        let bytes = read(&name)?;
-        let tex = TextureFile::load(&bytes, &name, Some(pal.clone())).ok()?;
-        item_layer(&tex, slot, image)
-    };
-    let items: Vec<Layer> = plan.items.iter().filter_map(|(slot, image)| layer(*slot, image)).collect();
-    let cloak = plan.cloak.as_ref().and_then(|(slot, image)| layer(*slot, image));
-    let body = Body { background: None, nude: &nude, clothed: &clothed, head: &head };
-    Some(compose(pal, &body, cloak.as_ref(), &items, plan.chest_covered, plan.legs_covered, false).image)
-}
-
-/// `alphaBounds` + `cropRgba(.., { bottomUp: true })`: the figure's rows and columns with any alpha, cut out and
-/// flipped bottom-up for the billboard. None for an empty picture.
-pub fn crop_figure(img: &UiImage) -> Option<(u32, u32, Vec<u8>)> {
-    let (w, h) = (img.width as usize, img.height as usize);
-    let alpha = |x: usize, y: usize| img.rgba[(y * w + x) * 4 + 3] != 0;
-    let rows: Vec<usize> = (0..h).filter(|&y| (0..w).any(|x| alpha(x, y))).collect();
-    let cols: Vec<usize> = (0..w).filter(|&x| (0..h).any(|y| alpha(x, y))).collect();
-    let (&y0, &y1, &x0, &x1) = (rows.first()?, rows.last()?, cols.first()?, cols.last()?);
-    let (cw, ch) = (x1 - x0 + 1, y1 - y0 + 1);
-    let mut out = Vec::with_capacity(cw * ch * 4);
-    for y in (y0..=y1).rev() {
-        out.extend_from_slice(&img.rgba[(y * w + x0) * 4..(y * w + x1 + 1) * 4]);
-    }
-    Some((cw as u32, ch as u32, out))
-}
-
-/// A composed doll on the GPU: its record under PEER_ARCHIVE and its size in metres.
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct DollArt {
-    record: u16,
-    size: [f32; 2],
-}
-
-/// The peers' host: this frame's rows, each peer's last swing counter, and the dolls by look.
+/// The peers' host: this frame's rows and each peer's last swing counter.
 pub struct Peers {
     /// The 'Other players' card's sprite side (`peerClassSprites`, on unless the player turned it off).
     pub sprites_on: bool,
     pub rows: Vec<PeerRow>,
     last_an: HashMap<String, i64>,
-    /// Each look's doll (None: it could not be composed), with the frame it was last asked.
-    dolls: HashMap<String, (Option<DollArt>, u64)>,
-    next_record: u16,
-    turn: u64,
-    palette: Option<DfPalette>,
 }
 
 impl Default for Peers {
     fn default() -> Self {
-        Peers {
-            sprites_on: true,
-            rows: Vec::new(),
-            last_an: HashMap::new(),
-            dolls: HashMap::new(),
-            next_record: 0,
-            turn: 0,
-            palette: None,
-        }
+        Peers { sprites_on: true, rows: Vec::new(), last_an: HashMap::new() }
     }
 }
 
@@ -320,52 +184,11 @@ impl Peers {
         out
     }
 
-    /// The doll peers' billboards: a look composed the first time it is worn (new pictures to `upload`), stood at
-    /// the feet. A beast whose sprite is not up draws nothing (BEAST-PEER): a beast is never the person.
-    pub fn dolls(&mut self, arena2: Option<&Path>, upload: &mut Vec<TextureData>) -> Vec<BillboardBatch> {
-        self.turn += 1;
-        let mut out = Vec::new();
-        let rows: Vec<PeerRow> = self.rows.iter().filter(|r| self.mobile_type(r).is_none()).cloned().collect();
-        for r in rows {
-            let key = r.look.to_string();
-            if !self.dolls.contains_key(&key) {
-                let art = arena2.and_then(|a| self.compose(a, &r.look, upload));
-                self.dolls.insert(key.clone(), (art, self.turn));
-                self.evict();
-            }
-            let Some(entry) = self.dolls.get_mut(&key) else { continue };
-            entry.1 = self.turn;
-            let Some(art) = entry.0 else { continue };
-            out.push(BillboardBatch {
-                texture: TexKey::new(PEER_ARCHIVE, art.record, 0),
-                size: art.size,
-                bases: vec![r.feet.map(|v| v as f32)],
-            });
-        }
-        out
-    }
-
-    fn compose(&mut self, arena2: &Path, look: &Value, upload: &mut Vec<TextureData>) -> Option<DollArt> {
-        if self.palette.is_none() {
-            let bytes = dfo_scene::build::read_arena2(arena2, "ART_PAL.COL").ok()?;
-            self.palette = DfPalette::from_file(&bytes, "ART_PAL.COL").ok();
-        }
-        let read = |name: &str| dfo_scene::build::read_arena2(arena2, name).ok();
-        let img = compose_stub(&read, self.palette.as_ref()?, &stub_doll(look))?;
-        let (w, h, rgba) = crop_figure(&img)?;
-        let record = self.next_record;
-        self.next_record = self.next_record.wrapping_add(1);
-        upload.push(TextureData::plain(TexKey::new(PEER_ARCHIVE, record, 0), w, h, rgba));
-        let size = [(PEER_HEIGHT * f64::from(w) / f64::from(h)) as f32, PEER_HEIGHT as f32];
-        Some(DollArt { record, size })
-    }
-
-    /// SLAM7: past DOLLS_MAX the doll asked longest ago goes (its record is not reused before the counter wraps).
-    fn evict(&mut self) {
-        while self.dolls.len() > DOLLS_MAX {
-            let Some(old) = self.dolls.iter().min_by_key(|(_, (_, t))| *t).map(|(k, _)| k.clone()) else { return };
-            self.dolls.remove(&old);
-        }
+    /// The doll peers for crate::sprites's dolls: id, dressed look and feet. A beast never stands as the person
+    /// (BEAST-PEER): with no sprite it draws nothing.
+    pub fn doll_peers(&self) -> Vec<(String, Value, [f64; 3])> {
+        let doll = |r: &&PeerRow| r.beast == 0 && self.mobile_type(r).is_none();
+        self.rows.iter().filter(doll).map(|r| (r.id.clone(), r.look.clone(), r.feet)).collect()
     }
 
     /// `namePoints`: each peer's head within NAME_RANGE of the eye on the ground, on the screen in window pixels
@@ -459,23 +282,11 @@ mod tests {
         p.set_rows(vec![row("a", Value::Null, 0), row("b", json!({ "class": "Bard" }), 0), row("c", Value::Null, 1)]);
         let ids: Vec<u64> = p.mobiles().iter().map(|m| m.id).collect();
         assert_eq!(ids, vec![mobile_id("b"), mobile_id("c")]);
+        assert_eq!(p.doll_peers().len(), 1, "the look-less peer");
         p.sprites_on = false;
         assert_eq!(p.mobiles().len(), 1, "the beast stays the beast");
-    }
-
-    #[test]
-    fn the_stub_keeps_known_groups_in_the_table_and_the_first_piece_a_slot() {
-        let look = json!({ "race": "Nord", "gender": "female", "faceIndex": 3, "items": [
-            { "templateIndex": 102, "group": "Armor", "equipSlot": 9, "material": 512 },
-            { "templateIndex": 103, "group": "Armor", "equipSlot": 9 },
-            { "templateIndex": 102, "group": "Potions", "equipSlot": 10 },
-            { "templateIndex": 102, "group": "Armor", "equipSlot": 40 }
-        ]});
-        let (race, female, face, worn) = stub_doll(&look);
-        assert_eq!((race.as_str(), female, face), ("Nord", true, 3));
-        assert_eq!(worn.len(), 1);
-        assert_eq!((worn[0].template, worn[0].slot, worn[0].material, worn[0].group), (102, 9, 512, 2));
-        assert_eq!(stub_doll(&Value::Null).0, "Breton");
+        let dolls: Vec<String> = p.doll_peers().into_iter().map(|d| d.0).collect();
+        assert_eq!(dolls, vec!["a", "b"], "never the beast");
     }
 
     #[test]
@@ -487,18 +298,6 @@ mod tests {
         let want = json!([{ "group": "Armor", "templateIndex": 102, "material": 513, "equipSlot": 18 }]);
         assert_eq!(look_items(&save), want);
         assert_eq!(look_items(&Value::Null), json!([]));
-    }
-
-    #[test]
-    fn the_crop_cuts_to_the_figure_and_turns_it_bottom_up() {
-        // a 3x3 picture with alpha at (1,0) and (1,1) only
-        let mut rgba = vec![0u8; 3 * 3 * 4];
-        rgba[(1) * 4..(1) * 4 + 4].copy_from_slice(&[10, 0, 0, 255]);
-        rgba[(3 + 1) * 4..(3 + 1) * 4 + 4].copy_from_slice(&[20, 0, 0, 255]);
-        let (w, h, out) = crop_figure(&UiImage { width: 3, height: 3, rgba }).expect("a figure");
-        assert_eq!((w, h), (1, 2));
-        assert_eq!((out[0], out[4]), (20, 10), "the bottom row first");
-        assert!(crop_figure(&UiImage { width: 2, height: 2, rgba: vec![0; 16] }).is_none());
     }
 
     #[test]
