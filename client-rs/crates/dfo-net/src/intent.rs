@@ -282,6 +282,11 @@ impl NetWorld {
     }
 
     /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
+    /// A line for the HUD's message stack.
+    pub fn notice(&mut self, text: &str) {
+        self.events.push(Event::Notice(text.into()));
+    }
+
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
             p.door = door.clone();

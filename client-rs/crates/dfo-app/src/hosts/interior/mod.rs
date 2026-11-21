@@ -26,6 +26,9 @@ pub mod ground_frame;
 pub mod npc_marks;
 pub mod people;
 
+/// buildingType Palace (BUILDING_TYPES.Palace).
+const PALACE: f64 = dfo_sysa::building_locks::types::PALACE;
+
 use std::path::{Path, PathBuf};
 
 use dfo_actors::player::doors::{
@@ -150,6 +153,11 @@ pub struct InteriorHosts {
     pub people: Vec<(doors::RoomPerson, context::InteriorPerson)>,
     /// The room's action doors and whether each stands open.
     pub action_doors: Vec<(doors::ActionDoor, bool)>,
+    /// The room's shelves, whether the seats keep a Hall of Records in this town (the online world says, each frame),
+    /// and a press on a palace shelf this tick.
+    pub shelves: Vec<Door>,
+    pub records_here: bool,
+    shelf_pressed: bool,
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
@@ -315,6 +323,20 @@ impl InteriorHosts {
             }
         }
         let door = doors::pick(eye, dir, &list);
+        // worldModes.js shelvesAct, openShelf: a seat's palace shelves are its Hall of Records (DFU leaves a palace's
+        // shelves geometry). shortcut: a shop's shelves and a library's bookshelves stay geometry here; upgrade when
+        // the client stocks shelves and reads bookshelves.
+        if !is_bash && self.records_here && self.building.as_ref().is_some_and(|b| b.building_type == PALACE) {
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            if let Some((_, t)) = shelf {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.shelf_pressed = true,
+                }
+                intents.remove(at);
+                return intents;
+            }
+        }
         // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
         let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
         if let Some((met, t)) = person {
@@ -388,6 +410,7 @@ impl InteriorHosts {
             })
             .collect();
         self.action_doors = r.action_doors.iter().map(|d| (*d, false)).collect();
+        self.shelves = r.shelves.clone();
         if self.people.is_empty() {
             return;
         }
@@ -576,6 +599,11 @@ impl InteriorHosts {
     }
 
     /// The press on a person this tick took, once (for the source, which opens its window).
+    /// A press on a palace's Hall of Records shelf this tick, taken.
+    pub fn take_shelf(&mut self) -> bool {
+        std::mem::take(&mut self.shelf_pressed)
+    }
+
     pub fn take_met(&mut self) -> Option<people::Met> {
         self.met.take()
     }

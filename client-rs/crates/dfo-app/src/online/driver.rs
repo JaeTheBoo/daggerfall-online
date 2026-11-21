@@ -162,6 +162,8 @@ pub struct Driver {
     pub place: Option<SavePlace>,
     /// The relay room joined.
     pub room: Option<String>,
+    /// The seat whose Hall of Records was asked for (worldModes.js `recordsReading`: one read at a time).
+    records: Option<serde_json::Value>,
     front: Front,
     /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
     /// room stood in, whether the seat serves the open world.
@@ -354,6 +356,7 @@ impl Driver {
             picked: None,
             place: None,
             room: None,
+            records: None,
             front,
             served: Vec::new(),
             said: Vec::new(),
@@ -562,6 +565,11 @@ impl Driver {
             }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
+                if ask.path == "/v1/seats/records" {
+                    if let Some(seat) = self.records.take() {
+                        hall_of_records(world, &seat, &v);
+                    }
+                }
                 world.heard_account(&ask, &v);
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
@@ -1102,6 +1110,16 @@ impl Driver {
     }
     // pkg-panels-open: end
 
+    /// worldModes.js openHallOfRecords: the seat's Chronicle asked for (`seatBook.records`), unless a read is out.
+    pub fn read_records(&mut self, seat: serde_json::Value, now: f64) {
+        if self.records.is_some() {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_seats_records(&seat["key"]) else { return };
+        self.records = Some(seat);
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
     fn send_route(&mut self, route: UiRoute, now: f64) {
         match route {
             UiRoute::Relay(f) => {
@@ -1135,6 +1153,29 @@ impl Driver {
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
+}
+
+/// world.js hallOfRecordsRead, ui/hallOfRecords.js hallOfRecordsTokens: the records' answer as the Hall's page at its
+/// door, or the shut line (onlineHomes.js HALL_OF_RECORDS_SHUT) where it could not be read.
+// shortcut: no Roll of Arms (the client holds no guilds' heraldry) and no region's chapters (`hallDoor.history`, read
+// only while the roll tracker holds a chapter); upgrade when both ride the client.
+fn hall_of_records(world: &mut NetWorld, seat: &serde_json::Value, v: &serde_json::Value) {
+    use dfo_seats::seat_law::{hall_of_records_chapters, hall_of_records_title, HALL_OF_RECORDS_EMPTY};
+    let data = v.get("data").filter(|_| v.get("ok") == Some(&serde_json::Value::Bool(true)));
+    let Some(d) = data else {
+        world.notice("The Hall of Records cannot be read now.");
+        return;
+    };
+    let rows = d["rows"].as_array().cloned().unwrap_or_default();
+    let chapters = hall_of_records_chapters(&rows, seat, d["zero"].as_f64());
+    let title = hall_of_records_title(Some(seat));
+    let book =
+        dfo_ui_cards::hall_of_records::hall_of_records_rows(&title, HALL_OF_RECORDS_EMPTY, &chapters, &[], "", &[]);
+    let lines = book.iter().skip(2).map(|r| r.text.clone());
+    if let Some(p) = world.player_mut() {
+        p.door_rows = std::iter::once(title).chain(lines).collect();
+    }
+    world.set_door(Some(crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR.into()));
 }
 
 #[cfg(test)]

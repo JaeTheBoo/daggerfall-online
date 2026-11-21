@@ -346,6 +346,9 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The rows the client itself read for the door's window (a Hall of Records' page); the prompt's rows otherwise.
+    #[serde(default)]
+    pub door_rows: Vec<String>,
     /// The circles the travel map draws: each held bounty's and each revenant lair heard of (src/ui/bounty/bountyMapMark.js).
     #[serde(default)]
     pub map_marks: Vec<MapMark>,
