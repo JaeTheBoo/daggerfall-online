@@ -47,7 +47,6 @@ pub struct GsTold {
 
 /// The game the hosts read: this player's pools and the encounter pool's foes ([`FoePool`], all of them another
 /// page's or the server's: the page asks the server to hold none of its own).
-#[derive(Debug)]
 pub(crate) struct PageGame {
     vitals: Vitals,
     told: Vec<HostEvent>,
@@ -56,20 +55,36 @@ pub(crate) struct PageGame {
     pub laid: Option<Worn>,
     /// pkg-worldhosts: the foes whose grant is owed (grantOwed.js `f._grantDue`, `owner|id`), from the social hosts.
     pub grant_due: Vec<String>,
+    /// The foes this page runs (pool 1), keyed past every puppet's ([`OWN_KEY_BASE`]).
+    pub own: crate::hosts::gs::own_foes::OwnFoes,
 }
+
+/// The led host's key of an own foe: its number past this, so no puppet's key meets it.
+pub const OWN_KEY_BASE: u64 = 1 << 48;
+/// The pool number of the page's own foes for the led host.
+pub const OWN_POOL: u32 = 1;
 
 impl LedWorld for PageGame {
     fn pools(&self) -> Vec<u32> {
-        if self.pool.keys().is_empty() {
-            vec![]
-        } else {
-            vec![0]
+        let mut p = Vec::new();
+        if !self.pool.keys().is_empty() {
+            p.push(0);
         }
+        if !self.own.foes.is_empty() {
+            p.push(OWN_POOL);
+        }
+        p
     }
-    fn list(&self, _pool: u32) -> Vec<u64> {
+    fn list(&self, pool: u32) -> Vec<u64> {
+        if pool == OWN_POOL {
+            return self.own.foes.iter().map(|f| OWN_KEY_BASE + f.n).collect();
+        }
         self.pool.keys()
     }
     fn foe(&self, key: u64) -> Option<LedFoe> {
+        if key >= OWN_KEY_BASE {
+            return self.own.led_foe(key - OWN_KEY_BASE);
+        }
         self.pool.led_foe(key)
     }
     fn puppet_of(&mut self, _pool: u32, owner: &str, n: f64, _dead: bool) -> Option<u64> {
@@ -161,6 +176,7 @@ impl GsHostsHere {
                 pool: FoePool::default(),
                 laid: None,
                 grant_due: Vec::new(),
+                own: Default::default(),
             },
             told: GsTold::default(),
             feel: None,
@@ -205,17 +221,22 @@ impl GsHostsHere {
             };
             self.hosts.route(ev, &ctx, &mut self.game, send);
         }
+        let mut said = Vec::new();
         if let Some(s) = self.session.as_mut() {
             for f in &sent {
                 s.send_frame(f);
             }
+            said = s.take_said();
         }
         self.told.events = std::mem::take(&mut self.game.told);
-        self.feel_frame(now, feed, out);
+        // the feel notes the frames this step said and heard on the session (combatFeelHost.js `said`, `heard`)
+        let heard: Vec<Value> =
+            events.iter().filter_map(|e| if let GsEvent::Frame(f) = e { Some(f.clone()) } else { None }).collect();
+        self.feel_frame(now, feed, &said, &heard, out);
     }
 
     /// src/scenes/combatFeelHost.js: the feel's frame time, the frames it notes, its round trip asked, its readout.
-    fn feel_frame(&mut self, now: f64, feed: &GsFeed, out: &mut Out) {
+    fn feel_frame(&mut self, now: f64, feed: &GsFeed, said: &[Value], heard: &[Value], out: &mut Out) {
         if !self.feel_asked {
             return;
         }
@@ -224,10 +245,10 @@ impl GsHostsHere {
             feel.frame(now - t, now);
         }
         self.last_ms = Some(now);
-        for f in &feed.said {
+        for f in feed.said.iter().chain(said) {
             feel.said(f, now);
         }
-        for f in &feed.heard {
+        for f in feed.heard.iter().chain(heard) {
             feel.heard(f, now);
         }
         if let Some(a) = feel.due(now) {
@@ -243,6 +264,27 @@ impl GsHostsHere {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn an_own_foe_is_asked_for_by_its_number() {
+        use dfo_net::gs_hosts::led::{LedHost, LedPump};
+        let mut here = GsHostsHere::new(None, false);
+        let opts = dfo_rulesd::ai::enemy_motor::EnemyOpts::default();
+        let n = here.game.own.stand(7, [1.0, 0.0, 2.0], 0.0, opts);
+        let mut led = LedHost::new();
+        led.welcome(true, Some("dungeon:1"));
+        let room = dfo_net::gs_hosts::RoomAt::At([0.0; 3]);
+        let at = LedPump { now: 0.0, mode: Mode::Dungeon, frame: Some(&room), body: Some([0.0; 3]), body_told: true };
+        let mut sent = Vec::new();
+        assert!(led.stand(OWN_KEY_BASE + n, OWN_POOL, &at, &mut here.game, &mut |f: &Value| {
+            sent.push(f.clone());
+            true
+        }));
+        assert_eq!(
+            (&sent[0]["t"], &sent[0]["n"], &sent[0]["m"], &sent[0]["ld"]),
+            (&json!("stand"), &json!(1), &json!(7), &json!(1))
+        );
+    }
 
     #[test]
     fn a_welcome_reaches_the_hosts_and_they_tell_the_game() {

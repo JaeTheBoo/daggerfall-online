@@ -145,6 +145,8 @@ pub struct LivingWorld {
     last_minute: Option<u16>,
     player: Rc<std::cell::RefCell<Option<String>>>,
     pub roads: Option<Rc<std::cell::RefCell<dyn RoadsDoor>>>,
+    // pkg-winrows-residents: the last frame's street bodies (feet in scene metres, town, pool row), for a press.
+    street: Vec<([f64; 3], usize, usize)>,
 }
 
 impl PixelBuilds for LivingWorld {
@@ -180,6 +182,12 @@ impl LivingWorld {
         LivingWorld::default()
     }
 
+    // pkg-winrows-lastrows
+    /// The towns standing (each its census row), for the census's reads by map id.
+    pub fn towns_standing(&self) -> Vec<LwTown> {
+        self.towns.iter().map(|s| s.town.town.clone()).collect()
+    }
+
     /// How many towns stand.
     #[cfg(test)]
     fn len(&self) -> usize {
@@ -197,11 +205,14 @@ impl LivingWorld {
         self.last_minute = Some(minute);
         *self.player.borrow_mut() = player.map(str::to_string);
         let mut out = Vec::new();
-        for s in &mut self.towns {
+        self.street.clear();
+        for (ti, s) in self.towns.iter_mut().enumerate() {
             let local = [eye[0] - s.origin[0], eye[1], eye[2] - s.origin[1]];
             for row in s.town.update(dt, local, yaw) {
                 let Some(r) = s.town.pool.get(row) else { continue };
                 let b = &r.body;
+                let feet = [b.pos[0] + s.origin[0], b.pos[1], b.pos[2] + s.origin[1]];
+                self.street.push((feet, ti, row)); // pkg-winrows-residents
                 out.push(Mobile {
                     id: LIVING_ID_BASE + (s.key as u64 & 0xffff_ffff) * 1024 + row as u64,
                     kind: MobileKind::Person { archive: b.archive.max(0) as u16 },
@@ -212,6 +223,60 @@ impl LivingWorld {
             }
         }
         out
+    }
+}
+
+// pkg-winrows-residents
+/// A census resident as the JS object reads (src/systems/livingWorld/census.js `mintResident`'s keys), for the legacy
+/// host's topic rows and the talk's `resident`.
+pub fn resident_json(r: &dfo_society::lw_census::Resident) -> serde_json::Value {
+    serde_json::json!({
+        "id": r.id, "town": r.town, "slot": r.slot, "roll": r.roll.to_string(), "name": r.name,
+        "gender": r.gender, "sex": r.sex, "race": r.race, "variant": r.variant, "archive": r.archive,
+        "face": r.face, "guard": r.guard, "job": r.job, "home": r.home, "work": r.work, "temper": r.temper,
+        "social": r.social, "pious": r.pious, "drink": r.drink, "cls": r.cls, "level": r.level,
+        "faction": r.faction, "civvies": r.civvies,
+    })
+}
+
+impl LivingWorld {
+    /// src/scenes/townTalk.js: a press on a street walker within reach opens a talk with the census resident the
+    /// body stands for (`target.person.living`). The press is taken; a walker out of reach leaves it.
+    // shortcut: walls and doors in front of the walker are not weighed (no street ray cast yet); weigh them when
+    // the street's colliders reach the app. CLIENT-DECIDES: the street is the client's own.
+    pub fn take_press(
+        &self,
+        mut intents: Vec<dfo_intent::Intent>,
+        eye: [f32; 3],
+        dir: [f32; 3],
+    ) -> (Vec<dfo_intent::Intent>, Option<crate::hosts::interior::people::Met>) {
+        use crate::hosts::interior::people::{self, Person};
+        let Some(at) = intents.iter().position(|i| *i == dfo_intent::Intent::Activate) else { return (intents, None) };
+        let bodies: Vec<Person> =
+            self.street.iter().map(|(f, _, _)| Person { at: [f[0], f[1] + 0.9, f[2]], faction_id: 0 }).collect();
+        let Some((i, t)) = people::pick(eye.map(f64::from), dir.map(f64::from), &bodies) else {
+            return (intents, None);
+        };
+        if t > people::PERSON_REACH {
+            return (intents, None);
+        }
+        let (_, ti, row) = self.street[i];
+        let Some(res) = self.towns.get(ti).and_then(|s| s.town.pool.get(row)).and_then(|r| r.res.clone()) else {
+            return (intents, None);
+        };
+        intents.remove(at);
+        let met = people::Met {
+            route: dfo_society::guild_service_flow::NpcRoute::Talk { spymaster: false },
+            greeting: Vec::new(),
+            npc_faction: res.faction as i64,
+            building_type: -1,
+            quality: 0.0,
+            region: -1.0,
+            climate: 232.0,
+            resident: Some(resident_json(&res)),
+            topics: Vec::new(),
+        };
+        (intents, Some(met))
     }
 }
 
@@ -285,5 +350,32 @@ mod tests {
         let c = AppCensus;
         assert!(matches!(c.area_race(0.0).as_deref(), Some("Breton" | "Redguard")));
         assert!(!c.full_name(12345, 0, 0).is_empty());
+    }
+
+    // pkg-winrows-residents
+    #[test]
+    fn a_press_on_a_street_walker_meets_their_resident() {
+        // the Bay's pixel and one past it (Morrowind's side)
+        for px in [200.0, 2100.0] {
+            let mut w = LivingWorld::new();
+            let mut b = built(5);
+            b.town.px = Some(px);
+            w.town_built(b);
+            // a body stood for a census resident, as the street's dress lays it
+            let town = w.towns[0].town.town.clone();
+            let r = dfo_society::lw_census::mint_resident(&AppCensus, &town, 't', 3.0, "smith", Default::default());
+            let id = r.id.clone();
+            let pool = &mut w.towns[0].town.pool;
+            pool.push(dfo_society::lw_living_town::Row { res: Some(Rc::new(r)), ..Default::default() });
+            w.street.push(([120.0, 0.0, 66.0], 0, pool.len() - 1));
+            let eye = [118.0, 0.9, 66.0];
+            let (left, met) = w.take_press(vec![dfo_intent::Intent::Activate], eye, [1.0, 0.0, 0.0]);
+            assert!(left.is_empty(), "the press is taken");
+            let met = met.expect("a met");
+            let res = met.resident.expect("a resident");
+            assert_eq!(res["id"].as_str(), Some(id.as_str()));
+            let (_, none) = w.take_press(vec![dfo_intent::Intent::Activate], eye, [-1.0, 0.0, 0.0]);
+            assert!(none.is_none(), "a press away from them meets no one");
+        }
     }
 }

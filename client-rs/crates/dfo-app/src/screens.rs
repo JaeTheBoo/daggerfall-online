@@ -15,6 +15,7 @@
 // pkg-screens: the full-screen widgets mounted on the world's word (death, blood, prison, loading, loot).
 pub mod mounted;
 
+use dfo_ui_cards::history::{HistoryAct, PlayerHistory};
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;
@@ -85,10 +86,11 @@ pub enum Screen {
     Vendor,
     LevelUp,
     Prompt,
+    History,
 }
 
 impl Screen {
-    pub const NAMES: [(&'static str, Screen); 22] = [
+    pub const NAMES: [(&'static str, Screen); 23] = [
         ("title", Screen::Title),
         ("menu", Screen::Menu),
         ("pause", Screen::Pause),
@@ -111,6 +113,7 @@ impl Screen {
         ("vendor", Screen::Vendor),
         ("levelup", Screen::LevelUp),
         ("prompt", Screen::Prompt),
+        ("history", Screen::History),
     ];
 
     pub fn from_name(name: &str) -> Option<Screen> {
@@ -411,6 +414,8 @@ enum Window {
     Guild(GuildWindow),
     Vendor(VendorWindow),
     LevelUp(LevelUpWindow),
+    /// The character's back story (src/ui/playerHistory.js), opened from the sheet's History button.
+    History(PlayerHistory),
     /// The world's question: the screens' box over nothing else.
     Prompt,
 }
@@ -502,6 +507,8 @@ pub struct Screens {
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
     pub save_row: bool, // pkg-panels-open
+    /// The start menu's New Game asked for character creation (startWindow.js newGame: chargen follows).
+    pub chargen_row: bool,
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -788,15 +795,24 @@ impl CharSheetState for Shows<'_> {
     }
     fn skills(&self, page: usize) -> Vec<SkillRow> {
         let rows = self.ctx.player.skills.iter().filter(|s| s.page as usize == page);
-        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: false })
+        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: s.mastered })
             .collect()
     }
-    // shortcut: no hand-to-hand damage line, master skills or rollout; the seam carries none yet.
-    fn hand_to_hand(&self, _page: usize) -> Option<String> {
-        None
+    // shortcut: no rollout on the sheet (the level-up window owns it); online Master Skills is always on, so its row
+    // is the OK box, never the offline switch.
+    /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
+    /// CalculateHandToHandMin/MaxDamage of the live value).
+    fn hand_to_hand(&self, page: usize) -> Option<String> {
+        use dfo_combat::damage::stock::{hand_to_hand_max_damage, hand_to_hand_min_damage};
+        let name = dfo_sheet::skills::SKILL_NAMES_EN
+            [dfo_sheet::skills::SKILL_KEYS.iter().position(|k| *k == "HandToHand").unwrap_or(0)];
+        let s = self.ctx.player.skills.iter().find(|s| s.page as usize == page && s.name == name)?;
+        let v = f64::from(s.value);
+        Some(format!("{name} dmg: {}-{}", hand_to_hand_min_damage(v), hand_to_hand_max_damage(v)))
     }
-    fn skill_footer(&self, _page: usize) -> Vec<(char, String)> {
-        Vec::new()
+    fn skill_footer(&self, page: usize) -> Vec<(char, String)> {
+        let row = page.checked_sub(1).and_then(|i| self.ctx.player.master_rows.get(i));
+        row.map(|(w, _)| vec![('M', w.clone())]).unwrap_or_default()
     }
     fn rollout(&self) -> Option<Rollout> {
         None
@@ -870,6 +886,7 @@ impl Screens {
             cues: crate::sound::CueBus::default(),
             overhauls: false,
             save_row: false, // pkg-panels-open
+            chargen_row: false,
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -961,6 +978,8 @@ impl Screens {
             }
             Screen::Logbook => Window::Journal(QuestJournal::new(JournalMode::ActiveQuests)),
             Screen::Notebook => Window::Journal(QuestJournal::new(JournalMode::Notebook)),
+            // charSheetNav.js `history: () => new PlayerHistoryWindow(entity)`: the back story the save carries
+            Screen::History => Window::History(PlayerHistory::new(p.history.clone())),
             Screen::Spellbook => Window::Spellbook(Spellbook::new(false, &spell_rows(ctx))),
             Screen::Book => return false,
             Screen::Talk => match &p.talk {
@@ -1327,7 +1346,16 @@ impl Screens {
             Window::Menu(m) => match ev {
                 Ev::Click { at: Some((x, y)), right: false } => match m.click(x, y) {
                     Some(StartAction::Exit) => Act::Quit,
-                    Some(StartAction::Load | StartAction::NewGame) => Act::Close,
+                    // startWindow.js / menu.js: Load opens the slot window, New Game hands on to chargen; the client opens
+                    // either panel where it is fed, and the menu stays up where it is not.
+                    Some(StartAction::Load) => {
+                        self.save_row = true;
+                        Act::None
+                    }
+                    Some(StartAction::NewGame) => {
+                        self.chargen_row = true;
+                        Act::None
+                    }
                     None => Act::None,
                 },
                 _ => Act::None,
@@ -1417,8 +1445,13 @@ impl Screens {
                     SheetIntent::Level => Act::Send(ui_ask("sheet", "info", vec!["level".into()])),
                     SheetIntent::Health => Act::Send(ui_ask("sheet", "info", vec!["health".into()])),
                     SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
-                    SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
+                    SheetIntent::History => Act::Open(Screen::History),
                     // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
+                    // charsheet.js _masterSkillsPrompt online: the OK box with the group's count or the rule
+                    SheetIntent::SkillFooter('M') if sheet.page > 0 => match p.master_rows.get(sheet.page - 1) {
+                        Some((_, rows)) => Act::Ask(Ask::Note, rows.clone(), BoxKind::Click),
+                        None => Act::Send(ui_ask("sheet", "skillFooter", vec!["M".into()])),
+                    },
                     SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
                     // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
                     SheetIntent::RolloutSelect(_) | SheetIntent::RolloutPlus | SheetIntent::RolloutMinus => Act::None,
@@ -1502,6 +1535,21 @@ impl Screens {
                     Act::Close
                 } else {
                     Act::None
+                }
+            }
+            Window::History(h) => {
+                let a = match ev {
+                    Ev::Key { code, .. } => h.key(code),
+                    Ev::Click { at: Some((x, y)), .. } => h.click(x, y),
+                    Ev::Wheel(dy) => {
+                        h.wheel(dy);
+                        None
+                    }
+                    _ => None,
+                };
+                match a {
+                    Some(HistoryAct::Close) => Act::Close,
+                    _ => Act::None,
                 }
             }
             Window::Journal(j) => {
@@ -1982,6 +2030,10 @@ impl Screens {
                 };
                 draw_window_marked(&mut q, &art.automap, m, fill, plan, None, yaw, "", font, Some(marked));
             }
+            Window::History(h) => {
+                draw_backdrop(&mut q, fw, fh, BLACK);
+                h.draw(&mut q, Some(art.logbook), m, font);
+            }
             Window::Journal(j) => {
                 draw_backdrop(&mut q, fw, fh, BLACK);
                 j.draw(&mut q, &shows, Some(art.logbook), font, &art.fonts[0], Some(&art.boxes), m);
@@ -2130,7 +2182,7 @@ mod tests {
         let item = |id, tab, worn| Item { id, name: format!("item {id}"), tab, stack: 1, worn, ..Item::default() };
         Player {
             items: vec![item(1, 0, None), item(2, 1, None), item(3, 0, None), item(4, 1, Some(4))],
-            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4 }],
+            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4, mastered: false }],
             ..Player::default()
         }
     }
@@ -2264,9 +2316,9 @@ mod tests {
 
     #[test]
     fn a_talk_has_its_window_and_answers_by_number() {
-        let one = Talk { lines: vec!["Well met.".into()], options: vec![] };
+        let one = Talk { lines: vec!["Well met.".into()], options: vec![], ..Talk::default() };
         assert!(matches!(talk_window(&one), Window::Talk(_)));
-        let asked = Talk { lines: vec!["Well?".into()], options: vec!["Yes".into(), "No".into()] };
+        let asked = Talk { lines: vec!["Well?".into()], options: vec!["Yes".into(), "No".into()], ..Talk::default() };
         let Window::Choice(c) = talk_window(&asked) else { panic!("options take the choice window") };
         assert_eq!(c.options[1].label, "2 - No");
         assert_eq!(c.key("Digit2"), ChoiceIntent::Pick("Digit2".into()));

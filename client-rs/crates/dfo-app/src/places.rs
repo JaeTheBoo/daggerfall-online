@@ -53,6 +53,10 @@ pub struct Loaded {
     pub town: Option<TownMap>,
     /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
     pub door_meshes: Vec<usize>,
+    /// A graveyard's headstones (pixelBuild.js pixelGraves): each one's scene box, numbered in the build's order.
+    pub graves: Vec<([f64; 3], [f64; 3])>,
+    /// Each placed model's mesh and id (`Built::model_meshes`).
+    pub model_meshes: Vec<(usize, u32)>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -68,6 +72,8 @@ pub struct TownMap {
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
     /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
     pub ic_slice: Option<i32>, // pkg-panels-open
+    /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
+    pub folk: Option<crate::world::yards_host::TownFolk>,
 }
 
 impl TownMap {
@@ -118,7 +124,7 @@ impl TownMap {
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None }
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
     }
 }
 
@@ -130,7 +136,6 @@ const ARENA_BLOCK: &str = "ARENADAG.RMB";
 /// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
 /// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
 /// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
-/// shortcut: no windmills (the Enhanced windmills layout is not laid in dfo-app).
 fn measured_block(
     x: usize,
     y: usize,
@@ -170,9 +175,10 @@ fn measured_block(
 }
 
 /// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
-/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model.
-/// shortcut: no custom models' own positions (the town mods' registry is not in dfo-app), no flat fields
-/// (flatFields.js), no mills (none laid).
+/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model. The other three answer
+/// none, as the JS does for this client: `custom` and `fieldOf` are the town mods' registries (townStandIns.js
+/// registerCustomModel, registerFlatField), installed only with a town pack, which dfo-app does not load; `millBox`
+/// reads the Enhanced windmills' layout, which dfo-app does not lay (MeasuredBlock::windmills stays empty).
 struct ArchMeasures<'a> {
     arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
     sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
@@ -222,6 +228,8 @@ impl Loaded {
             ground: None,
             town: None,
             door_meshes: b.door_meshes,
+            graves: Vec::new(),
+            model_meshes: b.model_meshes,
         }
     }
 
@@ -395,13 +403,50 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
     town.town = Some(TownMap::of(&blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref()));
+    // pkg-worldhosts: the town's folk for its keepers
+    if let Some(t) = town.town.as_mut() {
+        t.folk = Some(crate::world::yards_host::TownFolk::of(loc));
+    }
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
-            Ok(g) => stand_on(&mut town, g),
+            Ok(g) => {
+                // the stones as the stamp stood them on the ground (the town's meshes, in their own order)
+                if !town.graves.is_empty() {
+                    town.graves = tombstone_boxes(g.town_scene(), &town.model_meshes);
+                }
+                stand_on(&mut town, g)
+            }
             Err(e) => eprintln!("dfo-app: {} stands alone, with no ground ({e})", loc.name),
         }
     }
     Ok(town)
+}
+
+/// DFRegion.LocationTypes.Graveyard.
+pub const GRAVEYARD: u32 = 12;
+
+/// pixelBuild.js pixelGraves: each headstone model's box in the scene, in the build's order.
+pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<([f64; 3], [f64; 3])> {
+    let mut out = Vec::new();
+    for &(i, id) in models {
+        if !dfo_rulesf::systems::searchables::is_tombstone_model(f64::from(id)) {
+            continue;
+        }
+        let Some(m) = scene.meshes.get(i) else { continue };
+        let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+        for p in m.positions.chunks_exact(3) {
+            let t = &m.model;
+            for a in 0..3 {
+                let v = f64::from(t[a] * p[0] + t[4 + a] * p[1] + t[8 + a] * p[2] + t[12 + a]);
+                lo[a] = lo[a].min(v);
+                hi[a] = hi[a].max(v);
+            }
+        }
+        if lo[0] <= hi[0] {
+            out.push((lo, hi));
+        }
+    }
+    out
 }
 
 /// A Bay town laid from its row: the town, the row as it was laid for the stamp to read (a walled city's ring already
@@ -415,6 +460,10 @@ fn bay_town(
     let own = own_for(&grid.block_names);
     let mut town = Loaded::from_built(lay_grid_with(arena2, blocks, &grid, Some(&own))?, Kind::Exterior);
     town.sky_base = Some(loc.climate.sky_base);
+    // SEARCH1: a Graveyard's headstones are searched (DFRegion LocationTypes.Graveyard, 12)
+    if loc.map_table_data.location_type == GRAVEYARD {
+        town.graves = tombstone_boxes(&town.scene, &town.model_meshes);
+    }
     let mut laid = loc.clone();
     laid.exterior.exterior_data.block_names = grid.block_names.clone();
     Ok((town, laid, grid, own))
@@ -493,12 +542,27 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        graves: Vec::new(),
+        model_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {
         Some(_) => Ok(out),
         None => Err(format!("the ground at ({px}, {py}) did not build")),
     }
+}
+
+/// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
+/// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
+pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
+    let bake = places_bake()?;
+    let p = bake.arena_on(px, py)?;
+    let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|k| *k == p.province)?;
+    Some(crate::world::yards_host::TownFolk {
+        map_id: f64::from(arena_place_id(p)),
+        region: (61 + t) as f64,
+        people: f64::from(people),
+    })
 }
 
 /// A town past the Bay laid: its build, its made-up row, its map, its own blocks and, for a capital's slice, the
@@ -730,6 +794,22 @@ mod tests {
         assert_eq!(on.scene.meshes.len(), bare.scene.meshes.len() + 25, "plus the near ring's ground");
         let lift = on.entry.eye[1] - bare.entry.eye[1];
         assert!(lift > 0.0, "the town rose onto its ground: {lift}");
+    }
+
+    #[test]
+    fn a_graveyards_headstones_are_its_searchable_stones() {
+        let Some(a) = arena2() else { return };
+        let [m, c, p] = maps_bytes(&a).unwrap();
+        let maps = MapsFile::new(&m, &c, &p).unwrap();
+        let all = dfo_scene::build::all_locations(&maps);
+        let yard = all.iter().find(|l| l.map_table_data.location_type == GRAVEYARD).expect("the Bay has graveyards");
+        let place = bay_place(&a, &yard.region_name, &yard.name, false);
+        let l = load(&a, &place, false).unwrap();
+        assert!(!l.graves.is_empty(), "{} has headstones", yard.name);
+        assert!(l.graves.iter().all(|(lo, hi)| (0..3).all(|i| lo[i] <= hi[i])));
+        let town = all.iter().find(|l| l.map_table_data.location_type == dfo_scene::places::types::TOWN_CITY).unwrap();
+        let city = load(&a, &bay_place(&a, &town.region_name, &town.name, false), false).unwrap();
+        assert!(city.graves.is_empty(), "only a graveyard's stones are searched");
     }
 
     #[test]

@@ -57,10 +57,8 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &PaneBooks, character: O
             Local("systems/tutorials.js: the pages read and the popups' switch, kept on this device")
         }
 
-        ("homeTransfer", "offer" | "cancel" | "decline") => transfer(verb, a, books, character),
-        ("homeTransfer", "accept") => {
-            Local("homeTransferWindow.js send: the accept goes as a realm act, its price held from the wallet")
-        }
+        // the accept's wallet check is the driver's, which holds the save (homeTransferWindow.js send)
+        ("homeTransfer", "offer" | "cancel" | "decline" | "accept") => transfer(verb, a, books, character),
 
         ("transport", "Mode") => {
             Local("mountRig.js onMode: the mode set on this client (the horse, cart, ship or dragon)")
@@ -264,7 +262,7 @@ mod tests {
         );
         let (_, v) = body(r("homeTransfer", "cancel", &["7", "3", "o1"], &b, None));
         assert_eq!(v, json!({"op": "cancel", "id": "o1", "mapId": 7, "buildingKey": 3, "character": null}));
-        assert!(matches!(r("homeTransfer", "accept", &["7", "3", "o1", "5"], &b, None), UiRoute::Local(_)));
+        assert_eq!(body(r("homeTransfer", "accept", &["7", "3", "o1", "5"], &b, None)).1["op"], json!("accept"));
         assert_eq!(r("homeTransfer", "offer", &["7"], &b, None), UiRoute::Refused);
         assert_eq!(r("wait", "Nope", &[], &b, None), UiRoute::Refused);
         assert!(route("chat", "Send", &Args::new(&[]), &b, None).is_none());

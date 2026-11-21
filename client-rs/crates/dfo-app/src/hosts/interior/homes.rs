@@ -28,6 +28,9 @@ pub struct Homes {
     pub character: Option<String>,
     /// Lines for the HUD.
     pub says: Vec<String>,
+    /// A room's placed pieces as the service last listed them: its town, its building key, the pieces
+    /// (decorLaw.js decorPieceOf over `data.pieces`, as homeDecorShownHere lets them stand).
+    pub decor: Option<(u32, u64, Vec<Value>)>,
 }
 
 fn entry_word(entry: &str) -> &'static str {
@@ -106,6 +109,15 @@ impl Homes {
         Some(h)
     }
 
+    /// worldModes.js's room list ask (accountDecor.list): the pieces placed in a home's room.
+    pub fn list_decor(&mut self, map_id: u32, key: u64) {
+        if let Ok(a) =
+            dfo_net::account_routes::account_decor_list(&json!(map_id), &json!(key), &json!(false), &json!(false))
+        {
+            self.asks.push(a);
+        }
+    }
+
     /// openHomeEntryMenu's pick: who may walk in, asked of the service.
     pub fn set_entry(&mut self, map_id: u32, key: u64, entry: &str) {
         if let Ok(a) = account_homes_entry(&json!(map_id), &json!(key), &json!(entry)) {
@@ -117,6 +129,22 @@ impl Homes {
     pub fn heard(&mut self, ask: &Ask, v: &Value, now_ms: f64) {
         let Some(map_id) = ask.body.as_ref().and_then(|b| b["mapId"].as_u64()).map(|m| m as u32) else { return };
         match ask.route {
+            "accountDecor.list" => {
+                let Some(list) = v["data"]["pieces"].as_array().filter(|_| v["ok"] == true) else { return };
+                let key = ask.body.as_ref().and_then(|b| b["buildingKey"].as_u64()).unwrap_or(0);
+                // homeDecorShownHere: a home voted down stands its hired trader alone, but to its insiders
+                let seen = self.home_at(map_id, key).map(|h| dfo_seats::home_vote::HomeSeen {
+                    mine: h["mine"] == true,
+                    member: h["member"] == true,
+                    insider: h["insider"] == true,
+                    score: h["score"].clone(),
+                });
+                let shown = dfo_seats::home_vote::home_decor_shown(seen.as_ref());
+                let pieces = list.iter().filter_map(|p| dfo_tail::decor::law::decor_piece_of(Some(p)));
+                let pieces =
+                    pieces.filter(|p| shown || dfo_seats::home_vote::decor_stays_shunned(p["station"].as_str()));
+                self.decor = Some((map_id, key, pieces.collect()));
+            }
             "accountHomes.town" => {
                 self.asking.remove(&map_id);
                 let list = if v["ok"] == true { v["data"]["homes"].as_array() } else { None };
@@ -271,6 +299,22 @@ mod tests {
         assert!(matches!(door_rung(&mut h, &ask(78, true)), Rung::Menu(b) if b.lines[1] == "Who may enter: Anyone."));
         assert_eq!(door_rung(&mut h, &ask(78, false)), Rung::Ladder { open: true });
         assert_eq!(door_rung(&mut h, &ask(79, false)), Rung::Ladder { open: false });
+    }
+
+    #[test]
+    fn a_rooms_pieces_are_read_and_a_shunned_home_keeps_its_trader_alone() {
+        let mut h = Homes::default();
+        let a = ask_for(&mut h, 7);
+        let homes = json!([{ "buildingKey": 77, "owner": "Ana", "score": -50 }]);
+        h.heard(&a, &json!({ "ok": true, "data": { "homes": homes } }), 0.0);
+        h.list_decor(7, 77);
+        let list = h.asks.pop().expect("a list ask");
+        assert_eq!(list.route, "accountDecor.list");
+        let piece = |id: &str, station: Value| json!({ "id": id, "model": 41000, "pos": [1.0, 0.0, 2.0], "rot": [0, 0, 0], "scale": 1, "paid": 0, "station": station });
+        let pieces = json!([piece("a", Value::Null), piece("t", json!("vendor"))]);
+        h.heard(&list, &json!({ "ok": true, "data": { "pieces": pieces } }), 0.0);
+        let (map, key, got) = h.decor.take().expect("the room's pieces");
+        assert_eq!((map, key, got.len(), got[0]["id"].as_str()), (7, 77, 1, Some("t")));
     }
 
     #[test]

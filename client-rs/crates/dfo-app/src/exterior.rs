@@ -86,7 +86,7 @@ struct RingTown {
     textures: Vec<TextureData>,
     ground: Pixel,
     /// pkg-worldhosts: its merchant yards in the scene (pixelBuild.js `merchantYards` over every built town).
-    yards: Vec<dfo_worldrules::yards::YardSite>,
+    yards: Vec<crate::world::yards_host::FolkSite>,
 }
 
 /// A town's stamp on its pixel: the stamped tiles, the rect flattened and the level it is flattened to (None: the
@@ -141,7 +141,7 @@ pub struct Ground {
     /// The ring neighbours' towns landed, each on its own pixel's ground.
     towns: HashMap<(i32, i32), SceneData>,
     /// pkg-worldhosts: each ring town's yards, in the scene.
-    ring_yards: HashMap<(i32, i32), Vec<dfo_worldrules::yards::YardSite>>,
+    ring_yards: HashMap<(i32, i32), Vec<crate::world::yards_host::FolkSite>>,
     /// The neighbours sent to the builder (in flight, landed, or with no town), not asked again while in the ring.
     asked: HashSet<(i32, i32)>,
     /// The neighbours still to ask, nearest first.
@@ -338,14 +338,20 @@ fn ring_town(
             z: f64::from(m.origin[1]) + y.z,
             ..y.clone()
         };
-        m.yards.iter().map(at).collect()
+        // BAY-OWN: a town on the Bay's own MAPS.BSA row names its folk; past it the row is a template's
+        let folk = if dfo_terrain::in_bay(job.pixel.0, job.pixel.1) {
+            Some(crate::world::yards_host::TownFolk::of(&loc))
+        } else {
+            crate::places::past_folk(job.pixel.0, job.pixel.1, loc.climate.people)
+        };
+        m.yards.iter().map(|y| (at(y), folk)).collect()
     });
     Ok(Some(RingTown { scene: town.scene, textures: town.textures, ground: px, yards: yards.unwrap_or_default() }))
 }
 
 impl Ground {
     /// pkg-worldhosts: the yards of the ring's towns built about the eye, in the scene.
-    pub fn ring_yards(&self) -> impl Iterator<Item = &dfo_worldrules::yards::YardSite> {
+    pub fn ring_yards(&self) -> impl Iterator<Item = &crate::world::yards_host::FolkSite> {
         self.ring_yards.values().flatten()
     }
 
@@ -466,6 +472,11 @@ impl Ground {
     /// Every held pixel and its heightmap samples (the motor's floor reads them).
     pub fn held_pixels(&self) -> impl Iterator<Item = ((i32, i32), &[f32])> {
         self.pixels.iter().map(|(&p, px)| (p, px.samples.as_slice()))
+    }
+
+    /// The town's own scene as the stamp stood it, before the ground joins it.
+    pub fn town_scene(&self) -> &SceneData {
+        &self.town
     }
 
     /// The towns' meshes (the town's own and the ring neighbours' landed), without the ground's: the motor's walls.

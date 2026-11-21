@@ -1,8 +1,8 @@
 //! pkg-worldhosts: the standing POIs' parts in the motor's collider (src/scenes/poiHost.js `fileColliders` and
 //! `takeDown`): a bucket a part, filed once it stands and taken down with it. A part is held back while the feet stand
 //! inside its box, so a body is never walled in (poiHost.js "A BODY IS NEVER WALLED IN"); it is filed once they leave.
-//! shortcut: every part collides (the document's per-part collider choice is not read), and a held-back part is not
-//! carried with the body.
+//! Only a part whose `collide` is 'mesh' is filed (PoiStand::colliders). shortcut: a held-back part is not carried
+//! with the body.
 
 use std::collections::HashSet;
 
@@ -35,14 +35,14 @@ impl PoiSolids {
     pub fn file<'a>(
         &mut self,
         c: &mut Collider,
-        standing: impl Iterator<Item = (&'a String, &'a [MeshData])>,
+        standing: impl Iterator<Item = (String, &'a MeshData)>,
         feet: [f64; 3],
         height: f64,
     ) {
         let mut now = HashSet::new();
-        for (id, meshes) in standing {
-            for (k, m) in meshes.iter().enumerate() {
-                let key = format!("poi:{id}:{k}");
+        for (part, m) in standing {
+            {
+                let key = format!("poi:{part}");
                 now.insert(key.clone());
                 if c.bucket_of(&key).is_some() {
                     continue;
@@ -84,8 +84,9 @@ mod tests {
     #[test]
     fn a_part_is_filed_away_from_the_body_held_back_round_it_and_taken_down_with_it() {
         let (mut c, mut s) = (Collider::new(), PoiSolids::default());
-        let (id, parts) = ("a".to_string(), vec![quad(10.0), quad(0.0)]);
-        s.file(&mut c, std::iter::once((&id, parts.as_slice())), [0.0, 0.5, 0.0], 1.8);
+        let parts = [quad(10.0), quad(0.0)];
+        let it = parts.iter().enumerate().map(|(k, m)| (format!("a:{k}"), m));
+        s.file(&mut c, it, [0.0, 0.5, 0.0], 1.8);
         assert!(c.bucket_of("poi:a:0").is_some(), "far from the feet: filed");
         assert!(c.bucket_of("poi:a:1").is_none(), "round the feet: held back");
         s.file(&mut c, std::iter::empty(), [0.0, 0.5, 0.0], 1.8);
