@@ -368,6 +368,8 @@ pub struct ForgeRow {
     pub lines: Vec<(String, Press, Press)>,
     /// `honePrice(it)`.
     pub hone: Option<(f64, f64)>,
+    /// The line under the name beside the tier: the Lift's `curseLine(it)`, the Sockets' `socketLine(it)`.
+    pub note: String,
 }
 
 /// A line's press: `None` none on the line, `Some(None)` it may be pressed, `Some(Some(why))` refused.
@@ -382,6 +384,10 @@ pub struct ReforgeModel {
     pub reforge: Vec<ForgeRow>,
     pub salvage: Vec<ForgeRow>,
     pub imbue: Vec<ForgeRow>,
+    /// renderLift: `cursedKnown(items)`, each with `liftPrice` (as gold) and `liftRefusal`.
+    pub lift: Vec<ForgeRow>,
+    /// renderSockets' list: the pieces with a socket line (`socketLine`).
+    pub sockets: Vec<ForgeRow>,
     /// LOOT18 `everyMagic(rows)`: the Magic pieces Salvage may break now and their shards, two at the least.
     pub every_magic: Option<(usize, f64)>,
 }
@@ -395,7 +401,8 @@ fn forge_gen() -> &'static dfo_loot::generate::Gen {
 /// `reforgeableLines`) and the picked piece's card, the Salvage's (salvageable first, then the classic pieces that say
 /// why) with SALVAGE EVERY MAGIC, and the Imbue's (`imbueTarget`). The law is dfo-rulesd's reforge.rs.
 // shortcut: the realm's locked templates (Binds `realm_locked`) are read as none and the potion book as the default;
-// the Codex, Imprint, Scry, Sockets and Lift pages are not modelled. Upgrade when those pages are driven online.
+// the Codex, Imprint and Scry pages are not modelled, and Sockets lists its pieces with no card (the Set/Unset/Extract
+// presses). Upgrade when those pages are driven online.
 pub fn reforge_model(record: &Value) -> ReforgeModel {
     use dfo_rulesd::systems::reforge::{hone_price, reforge_price, salvage_shards, Forge, Payer};
     let gen = forge_gen();
@@ -477,7 +484,26 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
             })
         })
         .collect();
+    let gold = total_gold(record);
+    let lift = dfo_loot::curse::cursed_known(&items)
+        .into_iter()
+        .map(|i| {
+            let it = &items[i];
+            ForgeRow {
+                price: dfo_loot::curse::lift_price(&ladder, it).map(|g| (0.0, g)),
+                why: dfo_loot::curse::lift_refusal(&ladder, it, gold),
+                note: ladder.curse_line(it),
+                ..row(it)
+            }
+        })
+        .collect();
+    let sockets = items
+        .iter()
+        .filter_map(|it| Some(ForgeRow { note: dfo_loot::rarity::show::socket_line(it)?, ..row(it) }))
+        .collect();
     ReforgeModel {
+        lift,
+        sockets,
         shards: shards_held(&items),
         gold: total_gold(record),
         reforge,

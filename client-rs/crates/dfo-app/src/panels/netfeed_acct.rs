@@ -1002,6 +1002,33 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
                     }),
                 })
                 .collect(),
+            // renderLift: the curse beside the tier, the price in gold (none for what no temple lifts)
+            ReforgePage::Lift => self
+                .0
+                .lift
+                .iter()
+                .map(|r| {
+                    let gold = r.price.map_or(0, |p| p.1 as i64);
+                    Offer {
+                        name: r.name.clone(),
+                        sub: format!("{} · {}", r.tier, r.note),
+                        price: if r.why == Some("damned") { "-".into() } else { format!("{gold} gold") },
+                        press: Some(Press {
+                            verb: "Lift".into(),
+                            why: r.why.map(str::to_string),
+                            price: price_of(r.price),
+                            ask: None,
+                        }),
+                    }
+                })
+                .collect(),
+            // renderSockets' list (shortcut: no card, so no Set, Unset or Extract)
+            ReforgePage::Sockets => self
+                .0
+                .sockets
+                .iter()
+                .map(|r| Offer { name: r.name.clone(), sub: format!("{} · {}", r.tier, r.note), ..Offer::default() })
+                .collect(),
             ReforgePage::Imbue => self
                 .0
                 .imbue
