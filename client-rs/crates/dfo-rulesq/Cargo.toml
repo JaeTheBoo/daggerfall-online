@@ -27,6 +27,9 @@ dfo-quest = { path = "../dfo-quest" }
 # foeTraitsHost.js over bossTraits.js (dfo-rulesf) and the weapon's skill read (dfo-items Rri)
 dfo-rulesf = { path = "../dfo-rulesf" }
 dfo-items = { path = "../dfo-items" }
+# peerGather.js createGatherPose over gatherSounds.js actBeats (dfo-audio) and the pose's tables (dfo-netrest)
+dfo-audio = { path = "../dfo-audio" }
+dfo-netrest = { path = "../dfo-netrest" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

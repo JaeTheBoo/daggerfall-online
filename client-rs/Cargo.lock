@@ -1193,10 +1193,12 @@ name = "dfo-rulesq"
 version = "0.1.0"
 dependencies = [
  "dfo-arena",
+ "dfo-audio",
  "dfo-combat",
  "dfo-items",
  "dfo-js",
  "dfo-motor",
+ "dfo-netrest",
  "dfo-quest",
  "dfo-rulesf",
  "dfo-rulesg",
