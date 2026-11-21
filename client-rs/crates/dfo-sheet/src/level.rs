@@ -436,6 +436,56 @@ pub fn apply_level_up(e: &mut Character, spread: &[f64], mut rolls: SeededRolls)
     true
 }
 
+/// oblivionLeveling.js `commitVirtueLevelUp(entity, deltas, purse, s, rolls)`: the virtue lane's level, taken with the
+/// purse spent. Daggerfall's health roll first, on the endurance the character came in with, onto the raw maximum;
+/// then the points, the level, the online layer over it (health as it stands) and the latches let go. The level
+/// bar's rollover (`rollOverLevelProgress`) is the save's (`levelProgress`, `levelRollUp`) and its caller's.
+/// Answers whether the level was taken.
+pub fn commit_virtue_level_up(e: &mut Character, deltas: &[f64; 8], purse: f64, mut rolls: SeededRolls) -> bool {
+    if !e.ready_to_level_up.truthy() {
+        return false;
+    }
+    // LEVEL-45: a level latched before the cap is no level at the cap
+    if at_level_cap(e) {
+        e.ready_to_level_up = JsNum::Bool(false);
+        e.pending_level = JsNum::Null;
+        return false;
+    }
+    if purse != 0.0 {
+        return false;
+    }
+    let career = e.career.clone().unwrap_or_default();
+    let endurance = e.stats.as_ref().map_or(f64::NAN, |s| s.arith(Stat::Endurance));
+    // `rawMaxHealth ?? maxHealth`
+    let stored = match &e.max_health {
+        JsNum::Null => max_health(e),
+        _ => stored_raw(e),
+    };
+    e.max_health = JsNum::Num(stored + hit_points_per_level_up(&career, endurance, rolls.next_roll()));
+    e.health = JsNum::Num(js::min(e.health.num(), max_health(e)));
+    let stats = e.stats.get_or_insert_with(Default::default);
+    for (k, st) in Stat::ALL.iter().enumerate() {
+        if deltas[k] > 0.0 {
+            stats.set(*st, stats.or0(*st) + deltas[k]);
+        }
+    }
+    e.level = JsNum::Num(e.level.num() + 1.0);
+    refresh_online_layer(e, true);
+    e.ready_to_level_up = JsNum::Bool(false);
+    e.pending_level = JsNum::Null;
+    true
+}
+
+/// oblivionLeveling.js `rollOverLevelProgress(entity)` on the save's fields.
+pub fn roll_over_level_progress(save: &mut serde_json::Value) {
+    let roll_up = save["levelRollUp"].as_f64().unwrap_or(0.0);
+    // oblivionLeveling.js LEVELUP_TOTAL
+    let total = 100.0;
+    let (p, r) = if roll_up >= total { (total, roll_up - total) } else { (roll_up, 0.0) };
+    save["levelProgress"] = serde_json::json!(p);
+    save["levelRollUp"] = serde_json::json!(r);
+}
+
 /// The stored maximum as the live getter keeps it: 0 when the save held none.
 fn stored_raw(e: &Character) -> f64 {
     crate::vitals::raw_max_health(e)

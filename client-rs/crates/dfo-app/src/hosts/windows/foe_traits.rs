@@ -7,12 +7,12 @@ use std::collections::{HashMap, HashSet};
 
 use dfo_rulesf::systems::boss_traits as bt;
 use dfo_rulesf::systems::boss_traits::{boss_traits_met_line, boss_ward_broke_line, boss_wrath_line};
+use dfo_rulesq::foe_traits::{traits_frame, FrameFoe};
 use serde_json::Value;
 
 use super::WinOut;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("foeTraits", "src/systems/bossTraits.js:giveBossTraits, promoteEliteFoe (a copy's traits: the foe feed's)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
 pub struct FoeTraits {
@@ -24,11 +24,19 @@ pub struct FoeTraits {
     /// The traits taught this session (bossTraitsTaught) and the traits' clock (tickBossClock).
     taught: bt::Taught,
     clock: bt::BossClock,
+    // pkg-winrows-rulesp
+    /// The joiners' copies, by foe key: their elite's mark and traits as the host's record gave them.
+    copies: HashMap<String, dfo_rulesp::foe_traits::TraitFoe>,
 }
 
 impl FoeTraits {
     /// A foe's trait wire (`{ bw, bv }`) heard: `key` names the foe, `name` is its shown name.
+    /// A record that marks an own lane's elite (`z`, `bt`) makes the foe a copy whose traits are kept here
+    /// (`read_copy`); a foe with no copy only has its lines said.
     pub fn read(&mut self, key: &str, name: &str, r: &Value) -> WinOut {
+        if self.copies.contains_key(key) || r.get("z").is_some() || r.get("bt").is_some() {
+            return self.read_copy(key, name, r, false);
+        }
         let mut out = WinOut::default();
         if r.get("bw").and_then(Value::as_f64) == Some(1.0) && self.wrath.insert(key.into()) {
             out.says.push(boss_wrath_line(name));
@@ -40,6 +48,29 @@ impl FoeTraits {
             self.ward.insert(key.into(), bv / 100.0);
         }
         out
+    }
+
+    /// foeTraitsHost.js `readTraitWire` on a joiner's copy (`r` the room's record): an own lane's elite promoted
+    /// (eliteFoes.js `promoteEliteFoe`) and its traits given (bossTraits.js `giveBossTraits`), then its wrath and ward
+    /// said.
+    pub fn read_copy(&mut self, key: &str, name: &str, r: &Value, raid_leader: bool) -> WinOut {
+        let e = self
+            .copies
+            .entry(key.into())
+            .or_insert_with(|| dfo_rulesp::foe_traits::TraitFoe { raid_leader, ..Default::default() });
+        WinOut { says: dfo_rulesp::foe_traits::read_trait_wire(e, r, name), ..Default::default() }
+    }
+
+    /// foeTraitsHost.js `hostLordTraits`: a host body that is a lord given its two traits (giveBossTraits), said once.
+    pub fn lord_copy(&mut self, key: &str, lord: bool, name: &str, kind: &str) -> WinOut {
+        let e = self.copies.entry(key.into()).or_default();
+        let said = dfo_rulesp::foe_traits::host_lord_traits(e, lord, name, kind);
+        WinOut { says: said.into_iter().collect(), ..Default::default() }
+    }
+
+    /// A joiner's copy as its traits now stand.
+    pub fn copy(&self, key: &str) -> Option<&dfo_rulesp::foe_traits::TraitFoe> {
+        self.copies.get(key)
     }
 
     /// A raid lord met with its traits' words (`hostLordTraits`).
@@ -65,7 +96,7 @@ impl FoeTraits {
     #[allow(clippy::too_many_arguments)]
     pub fn strike(
         &mut self,
-        traits: &[&str],
+        traits: &[&'static str],
         damage: f64,
         kind: bt::BlowKind,
         weapon: Option<&Value>,
@@ -73,30 +104,25 @@ impl FoeTraits {
         rri: &dfo_items::rri::Rri,
         thorns: &mut dyn FnMut(f64),
     ) -> (f64, Option<(f64, &'static str)>, WinOut) {
-        let d = bt::boss_strike_at(traits, damage, kind, weapon, whole, rri, thorns);
-        let retell = (d != damage).then_some((d, "Resisted"));
-        (d, retell, WinOut { says: self.taught.teach(traits), ..Default::default() })
+        let e = bt::BossFoe { boss_traits: traits.to_vec(), ..Default::default() };
+        let s = dfo_rulesq::foe_traits::strike_traits(&e, damage, kind, weapon, whole, rri, &mut self.taught, thorns);
+        let retell = s.retell.map(|d| (d, dfo_rulesq::foe_traits::RESISTED_TAG));
+        (s.damage, retell, WinOut { says: s.lines, ..Default::default() })
     }
 
     // pkg-winrows-smallports
     /// src/scenes/foeTraitsHost.js:traitsFrame: the traits' clock ticked (`dt` 0 holds it); on the client that steps
     /// the room's foes (`authority`), a wrath come due turns, said in the foe's name. `foes`: (name, dead, entity).
     pub fn frame(&mut self, foes: &mut [(String, bool, bt::BossFoe)], authority: bool, now_ms: f64, dt: f64) -> WinOut {
-        let s = self.clock.tick(now_ms, dt.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater));
-        let mut out = WinOut::default();
-        if !authority {
-            return out;
-        }
-        for (name, dead, e) in foes.iter_mut() {
-            if !*dead && e.boss_wrath_from.is_some() && bt::boss_traits_tick(e, s) {
-                out.says.push(boss_wrath_line(name));
-            }
-        }
-        out
+        let mut room: Vec<FrameFoe> =
+            foes.iter_mut().map(|(name, dead, entity)| FrameFoe { dead: *dead, entity, name }).collect();
+        let says = traits_frame(&mut self.clock, now_ms, &mut room, authority, dt);
+        WinOut { says, ..Default::default() }
     }
 
     /// A foe gone: its lines are forgotten.
     pub fn forget(&mut self, key: &str) {
+        self.copies.remove(key);
         self.wrath.remove(key);
         self.ward.remove(key);
     }
@@ -106,6 +132,17 @@ impl FoeTraits {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_copy_is_promoted_and_given_its_traits_off_the_record() {
+        let mut h = FoeTraits::default();
+        h.read_copy("f1", "Orc", &serde_json::json!({ "z": 1, "bt": 1 }), false);
+        let c = h.copy("f1").expect("kept");
+        assert!(c.elite_foe);
+        assert!(!c.boss.boss_traits.is_empty());
+        h.forget("f1");
+        assert!(h.copy("f1").is_none());
+    }
 
     #[test]
     fn wrath_is_said_once_and_a_ward_breaks_at_none() {

@@ -222,6 +222,15 @@ pub trait FirmamentState {
     fn tip(&self, key: &str) -> Tip;
     /// The stars whose words hold `query` (two letters at least).
     fn matches(&self, query: &str) -> Vec<String>;
+    /// FIRM-STATUS (firmamentWindow.js `statusText(firmamentStatus(..))`): whether the stars act now, and whether they
+    /// do ('active'). None for a lab sky.
+    fn status(&self) -> Option<(String, bool)> {
+        None
+    }
+    /// Share: the pending tree's build code (firmamentLaw.js `buildCode`), None with no birthsign.
+    fn build_code(&self) -> Option<String> {
+        None
+    }
 }
 
 /// What a press on the Firmament asks.
@@ -680,6 +689,16 @@ impl FirmamentWindow {
             for l in dfo_ui::text::wrap_text(&font.fnt, &lore, wrap) {
                 hud.text(out, font, &l, sx + 12.0, y, 0.85, sky::text_dim());
                 y += hud.line_h(font, 0.85) + 2.0;
+            }
+            // FIRM-STATUS, then Share's build code
+            let code = s.build_code().map(|c| format!("Build code: {c}"));
+            let status = s.status();
+            for (text, ok) in status.into_iter().chain(code.map(|c| (c, true))) {
+                y += 4.0;
+                for l in dfo_ui::text::wrap_text(&font.fnt, &text, wrap) {
+                    hud.text(out, font, &l, sx + 12.0, y, 0.85, if ok { sky::text() } else { sky::refuse() });
+                    y += hud.line_h(font, 0.85) + 2.0;
+                }
             }
             for (head, lines, none) in [
                 ("Combat", combat, "Nothing learned yet."),

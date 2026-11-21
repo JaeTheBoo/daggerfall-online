@@ -33,6 +33,7 @@ pub mod js;
 pub mod pane_feed;
 pub mod poi_feed;
 pub mod prof_ground;
+pub mod realm_acts;
 pub mod realm_saves;
 pub mod realm_session;
 pub mod relay;
@@ -52,6 +53,8 @@ pub mod win_feed;
 pub mod win_answers;
 // pkg-winrows-netrows3
 pub mod roll_tracker;
+// pkg-winrows-wsscene
+pub mod scene_words;
 pub mod window_fields;
 pub mod wire_io;
 pub mod world_publish;

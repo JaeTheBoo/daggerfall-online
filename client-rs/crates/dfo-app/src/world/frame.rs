@@ -98,8 +98,8 @@ pub trait GroundQuery {
     fn normal(&self, x: f64, z: f64) -> Option<[f64; 3]>;
     fn grass(&self, x: f64, z: f64) -> Option<f64>;
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]>;
-    /// The jungle floor's keep (src/scenes/world.js `keep(x, z, true)`: its records, grass and dirt).
-    // shortcut: the meadow's keep (grass records only); the ground holds no floorRecordsOf set yet.
+    /// The jungle floor's keep (src/scenes/world.js `keep(x, z, true)`: its records, grass and dirt); a ground with no
+    /// floor set answers the meadow's.
     fn floor(&self, x: f64, z: f64) -> Option<f64> {
         self.grass(x, z)
     }
@@ -118,6 +118,9 @@ impl GroundQuery for crate::exterior::Ground {
     }
     fn grass(&self, x: f64, z: f64) -> Option<f64> {
         self.grass_at(x, z)
+    }
+    fn floor(&self, x: f64, z: f64) -> Option<f64> {
+        self.floor_at(x, z)
     }
     fn colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
         self.grass_colour(x, z)
@@ -180,11 +183,18 @@ pub struct WorldFrame {
     foe_marks: usize,
     /// The player's telegraph contrast (systems/uiPrefs.js `telegraphContrast`): the bolder foe marks.
     pub telegraph_contrast: bool,
+    /// The party ping's routes this frame (partyPingDraw.js): each ribbon's triangles, colour and alpha.
+    pub ping_ribbons: Vec<dfo_render::ping_route::Ribbon>,
+    ping_route: Option<dfo_render::ping_route::PingRoutePass>,
+    ping_routes: usize,
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
     pub sections: super::sections::Sections,
     pub(crate) boats: Option<super::boats::Boats>,
+    /// pkg-worldhosts: the yards' and fissures' meshes (yard_draw.rs) and this frame's views, joined to the towers'.
+    pub yard_draws: super::yard_draw::YardDraws,
+    pub yard_views: Vec<dfo_render::movers::MeshView>,
     boats_ms: Option<f64>,
     /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
     towers_shown: bool,
@@ -223,11 +233,16 @@ impl WorldFrame {
             foe_telegraph: None,
             foe_marks: 0,
             telegraph_contrast: false,
+            ping_ribbons: Vec::new(),
+            ping_route: None,
+            ping_routes: 0,
             deep: None,
             sea: None,
             sections: Default::default(),
             boats: None,
             boats_ms: None,
+            yard_draws: Default::default(),
+            yard_views: Vec::new(),
             towers_shown: false,
             hosted: Default::default(),
         }
@@ -418,7 +433,7 @@ impl WorldFrame {
         lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
         // pkg-worldhosts-passes
         self.hosted.light(&mut lighting);
-        self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size.1);
+        self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size);
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
@@ -450,6 +465,15 @@ impl WorldFrame {
             // shortcut: no snow rise reaches the frame (render/snowfallGlsl.js snowSurfaceRise); a dungeon has none
             pass.set(&gpu.device, &marks, self.telegraph_contrast, 0.0)
         };
+        self.ping_routes = if self.ping_ribbons.is_empty() {
+            0
+        } else {
+            let fmt = self.format;
+            let pass = self
+                .ping_route
+                .get_or_insert_with(|| dfo_render::ping_route::PingRoutePass::new(&gpu.device, fmt, frame_layout));
+            pass.set(&gpu.device, &self.ping_ribbons)
+        };
         // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {
             let deep = self.deep.get_or_insert_with(|| super::deep::Deep::new(gpu, self.format));
@@ -457,7 +481,7 @@ impl WorldFrame {
             deep.step(gpu, cam, &self.lighting, self.sea, now_ms);
         }
         let hosts = self.stars_drawn + self.rocket_drawn + self.elite_on as usize + self.grass_on as usize;
-        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks
+        hosts + self.bolts_drawn + wind + self.telegraphs + self.foe_marks + self.ping_routes
     }
 
     /// The boats after [`WorldFrame::frame`] (they put meshes, views and flats on the renderer, and their lanterns join
@@ -473,7 +497,10 @@ impl WorldFrame {
     ) -> Result<usize, String> {
         let Some(arena2) = arena2 else { return Ok(0) };
         // the lighthouses' towers share the renderer's view list with the boats
-        let towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
+        let mut towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
+        // pkg-worldhosts: the yards' timber and the fissures share the list
+        towers.extend(self.yard_views.iter().cloned());
+        towers.extend(self.sections.broker_cage.views(gpu, renderer, self.scene.sections.broker.as_ref())?); // pkg-panels-trade
         if self.scene.boats.is_empty() && self.boats.is_none() {
             if !towers.is_empty() || std::mem::take(&mut self.towers_shown) {
                 renderer.set_views(gpu, &towers);
@@ -616,6 +643,10 @@ impl WorldPasses for WorldFrame {
                 // a foe's blow lies on its ground beside them (foeTelegraph.js)
                 if let Some(t) = self.foe_telegraph.as_ref().filter(|_| self.foe_marks > 0) {
                     t.draw(pass);
+                }
+                // the party ping's route over the floors, after the opaque world (partyPingDraw.js)
+                if let Some(r) = self.ping_route.as_ref().filter(|_| self.ping_routes > 0) {
+                    r.draw(pass);
                 }
                 if self.elite_on {
                     self.elite.draw_under(pass);

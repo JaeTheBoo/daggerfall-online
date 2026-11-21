@@ -1,0 +1,13 @@
+[package]
+name = "dfo-rulestalk"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The town talk engine (townTalk.js createTownTalk): the tone, the where-is groups, the question and answer a pick reads."
+
+[dependencies]
+# talkTopics.js: toneTaste, whereIsAnswer, buildingHint, TOPIC_CATEGORIES
+dfo-society = { path = "../dfo-society" }
+# the found places' groups and the shops the port opened (topicTree.js tables)
+dfo-rulesd = { path = "../dfo-rulesd" }
+serde_json = { workspace = true }

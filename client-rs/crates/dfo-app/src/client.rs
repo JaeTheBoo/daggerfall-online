@@ -52,6 +52,9 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    // pkg-dungeon: the place's room identity for the party ping (worldModes.js roomIdentity), read once a place
+    room_ident: Option<(Option<Place>, Option<serde_json::Value>)>,
+    // pkg-dungeon end
     // pkg-screens
     pub mounted: crate::screens::mounted::Mounted,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
@@ -164,17 +167,25 @@ pub struct Client {
     pub staff3: crate::hosts::staff3::Staff3Hosts,
     // pkg-worldhosts
     pub dragon_sky: crate::world::dragon_sky::DragonSky,
-    // hosts3-jungle
-    /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
-    pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
-    // pkg-staff draw
-    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
-    /// The place stood in and its MAPS.BSA map id (the seat hall's `seatHere(mapId)`), found once a place.
+    /// The place stood in and its seat (the seat hall's `seatHere(mapId)`, before dressing), found once a place.
     pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
     /// The season's fissures over the Bay's scan (world/season_sites.rs).
     pub season_sites: crate::world::season_sites::SeasonSites,
     /// The town's merchant yards standing (world/yards_host.rs).
     pub yards: crate::world::yards_host::YardsHost,
+    /// The camera's shaker (world/view_shake.rs): the tremor's kicks.
+    pub view_shake: crate::world::view_shake::ViewShake,
+    /// The standing POIs' parts in the motor's collider (world/poi_solids.rs).
+    pub poi_solids: crate::world::poi_solids::PoiSolids,
+    /// The theatres past the Bay's gate scans (world/theatres.rs), for the dragon's site and the season's lanes.
+    pub theatres: crate::world::theatres::Theatres,
+    // hosts3-jungle
+    /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
+    pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
+    // pkg-staff draw
+    pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
+    // pkg-worldhosts: the frame's format, for the interior's own passes
+    format: wgpu::TextureFormat,
 }
 
 impl Client {
@@ -204,6 +215,9 @@ impl Client {
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            // pkg-dungeon
+            room_ident: None,
+            // pkg-dungeon end
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
             panels: Panels::default(),
@@ -271,13 +285,17 @@ impl Client {
             staff3: Default::default(),
             // pkg-worldhosts
             dragon_sky: Default::default(),
+            seat_map: None,
+            season_sites: Default::default(),
+            yards: Default::default(),
+            view_shake: Default::default(),
+            theatres: Default::default(),
+            poi_solids: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
             // pkg-staff draw
             staff_paint: Default::default(),
-            seat_map: None,
-            season_sites: Default::default(),
-            yards: Default::default(),
+            format,
         }
     }
 
@@ -324,6 +342,8 @@ impl Client {
         // pkg-dungeon end
         self.renderer.load_scene(gpu, &self.scene)?;
         self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
+        // hosts3-gaps6: the dungeon's own foes
+        self.dungeon.stand_own(&mut self.combat.gs.game.own);
         // load_scene keeps the last place's water: the new place's goes up in its stead.
         self.show_water(gpu, loaded.ground.as_ref().map_or_else(Vec::new, |g| g.water()))?;
         self.renderer.set_fx(gpu, &FxFrame::default());
@@ -331,6 +351,9 @@ impl Client {
         self.opaque_drawn = false;
         // A step through a door lands where its door puts the player: the entry the source is handed.
         self.interior.arrive(want.as_ref().filter(|_| !demo), &mut loaded);
+        // pkg-worldhosts: the room's walls and its swinging doors, off the scene the client now keeps
+        self.interior.lay_scene(&self.scene.meshes, &loaded.door_meshes);
+        // pkg-worldhosts end
         // A place shown as the demo was not loaded: the source is not told it was.
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
@@ -358,6 +381,20 @@ impl Client {
         // pkg-winrows-reach2 end
         // online, the door's step joins the new place's relay room (hosts/interior Walked)
         let walked = self.interior.take_walked();
+        // pkg-winrows-decor: the room stepped into asks its placed pieces (worldModes.js loadHomeDecor)
+        if let Some(w) = walked.as_ref().filter(|_| self.source.as_any_mut().is::<crate::online::OnlineWorld>()) {
+            use crate::hosts::interior::Walked;
+            let room = match w {
+                Walked::Into { room, .. } => room.as_deref().and_then(crate::hosts::windows::home_decor::room_of_key),
+                _ => None,
+            };
+            // pkg-winrows-streetpress: the homes book says which rooms are homes (onlineHomes.js homeAt)
+            let home = room.and_then(|(m, k)| self.interior.homes.home_at(m, u64::from(k)));
+            if let Some(ask) = self.windows.home_decor.arrive(room, home.as_ref()) {
+                self.input.push(ask);
+            }
+        }
+        // pkg-winrows-decor end
         if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
             o.walked(w);
         }
@@ -504,6 +541,8 @@ impl Client {
         if let Some(p) = pitch {
             self.cam.pitch = p as f32;
         }
+        // pkg-worldhosts: the shake folded into the view (betterAmbience.js view)
+        self.view_shake.apply(&mut self.cam);
     }
 
     /// The follow key (Travel Options' FollowPathsKey): the journey down the path ahead, or the junction map flipped
@@ -523,6 +562,11 @@ impl Client {
     fn junction_step(&mut self, key: bool) {
         use crate::junction::{SharedRoads, WorldFollow};
         use dfo_travel::follow::FollowEvent;
+        // hosts3-roads: the map's paths past the Bay are the roads laid so far (the feed's old junction let go first)
+        self.panels.feed.junction = None;
+        if let Some(n) = self.roads.as_mut().and_then(std::rc::Rc::get_mut) {
+            self.scenes3.roads.hand_past(&mut n.past);
+        }
         let Some(origin) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()) else {
             self.panels.feed.junction = None;
             return;
@@ -564,6 +608,13 @@ impl Client {
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
+            // hosts3-gaps4: the transport window's pick sets the view's ride (mountRig.js onMode; the mode is ours)
+            if let dfo_intent::Intent::Ui(a) = &i {
+                if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
+                    let dragon = self.panels.feed.transport.is_some_and(|o| o.dragon);
+                    self.scenes3.ride.pick(a.args.first().map_or("", String::as_str), dragon);
+                }
+            }
             self.input.push(i);
         }
         let overlay = self.screens.is_open() || self.panels.is_open();
@@ -594,16 +645,134 @@ impl Client {
             (f64::from(p.level), f64::from(pick))
         });
         let steal = self.input.mode == crate::input::Mode::Steal;
-        self.interior.world =
-            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal };
+        let served = self.combat.gs.session.is_some();
+        let presentation = self.screens.store.get("GUI/ShopQualityPresentation", "0").parse().unwrap_or(0);
+        self.interior.world = crate::hosts::interior::DoorWorld {
+            minute: v.minute,
+            level,
+            lockpick,
+            online: shared,
+            steal,
+            served,
+            presentation,
+            info: self.input.mode == crate::input::Mode::Info,
+            now_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_secs_f64() * 1000.0),
+        };
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let now_ms = self.interior.world.now_ms;
+            self.interior.homes.character = o.driver.character_id();
+            let social = &o.world.social.picture;
+            let members = social
+                .party
+                .as_ref()
+                .map_or_else(Vec::new, |p| p.members.iter().filter_map(|m| serde_json::to_value(m).ok()).collect());
+            self.interior.instance.feed = crate::hosts::interior::instance::Feed {
+                online: shared,
+                instance_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("inst")),
+                account: social.acct.clone(),
+                character: o.driver.character_id(),
+                members,
+                quests: std::mem::take(&mut self.interior.instance.feed.quests),
+                guild: self.interior.instance.feed.guild.take(),
+                guild_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("guildInst")),
+            };
+            if let Some(room) = o.driver.room.as_deref() {
+                self.interior.instance.joined(room);
+            }
+            o.driver.home_asks.append(&mut self.interior.homes.asks);
+            for (ask, v) in std::mem::take(&mut o.driver.home_heard) {
+                // my guild (guildBook.js _refresh): its castles, for the instance door
+                if ask.route == "accountGuilds.mine" && v["ok"] == true {
+                    self.interior.instance.feed.guild = v["data"]["guild"].as_object().map(|g| g.clone().into());
+                }
+                self.interior.homes.heard(&ask, &v, now_ms);
+            }
+        }
+        if let Some(h) = &mut self.hud {
+            self.interior.homes.says.drain(..).for_each(|t| h.text.say(&t));
+        }
+        // the marks' quest pool: the Individuals a live quest holds (not ended, broken or set aside)
+        let quest_factions = self.quest.machine.as_ref().map_or_else(Vec::new, |m| {
+            let live = m.quests().iter().filter(|q| !q.complete && !q.tombstoned && q.shelved_at.is_none());
+            let persons = live.flat_map(|q| q.resources.iter().filter_map(|r| r.person()));
+            persons.filter_map(|p| p.faction_id).map(i64::from).collect()
+        });
+        self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
+        // the instance door's quests (instancePlaces.js's read of the machine), and the epochs it minted kept on them
+        if let Some(m) = self.quest.machine.as_mut() {
+            for (uid, e) in self.interior.instance.minted.drain(..) {
+                if let Some(q) = m.quest_mut(uid) {
+                    q.instance_epoch = serde_json::json!(e);
+                }
+            }
+            let live = m.quests().iter().filter(|q| !q.complete && !q.tombstoned && q.shelved_at.is_none());
+            self.interior.instance.feed.quests = live
+                .map(|q| {
+                    let places = q.resources.iter().filter_map(|r| r.place()?.site.as_ref());
+                    let resources: Vec<serde_json::Value> = places
+                        .map(|s| {
+                            serde_json::json!({ "isPlace": true, "siteDetails": {
+                            "siteType": s.site_type, "mapId": s.map_id, "buildingKey": s.building_key } })
+                        })
+                        .collect();
+                    serde_json::json!({ "uid": q.uid, "instanceEpoch": q.instance_epoch, "resources": resources })
+                })
+                .collect();
+        }
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
-            let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-winrows-streetpress: a street walker before the door takes the press first (the nearest hit wins);
+            // the place's walls stop it (OnlineWorld::floor's collider)
+            let street_here = matches!(place, None | Some(dfo_intent::Place::Exterior { .. }));
+            let (intents, street_met) = match street_here {
+                true => {
+                    let door = self.interior.door_ahead(eye, fwd);
+                    let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+                    let world = crate::hosts::living::PressWorld { walls: o.map(|o| o.floor().0), door, climate: None };
+                    self.living.take_press(self.input.take_tick(), eye, fwd, &world)
+                }
+                false => (self.input.take_tick(), None),
+            };
+            // pkg-winrows-streetpress end
+            let intents = self.interior.take_door(intents, place.as_ref(), eye, fwd);
+            // pkg-worldhosts: a press on a merchant yard asks its trade
+            let intents = self.yards.take_press(intents, eye, fwd);
+            // pkg-dungeon: a press on a graveyard's headstone searches it (worldModes.js's `grave:` arm)
+            let intents = {
+                let own = match (place.as_ref(), self.loaded.as_ref()) {
+                    (Some(Place::Exterior { px, py, .. }), Some(l)) => Some(((*px, *py), &l.graves[..])),
+                    _ => None,
+                };
+                let ring =
+                    self.loaded.as_ref().and_then(|l| l.ground.as_ref()).into_iter().flat_map(|g| g.ring_graves());
+                let yards: Vec<_> = own.into_iter().chain(ring).collect();
+                let (e, d) = (eye.map(f64::from), fwd.map(f64::from));
+                let feet = [e[0], e[1] - dfo_motor::motor::EYE_HEIGHT, e[2]];
+                let info = self.input.mode == crate::input::Mode::Info;
+                // the epitaph's pick: flavour only, off the clock
+                let roll = (self.clock_ms * 0.618_033_988_7).fract();
+                self.combat.social.presses.take(intents, place.as_ref(), &yards, e, d, feet, info, roll)
+            };
+            // pkg-dungeon end
             // online, a press on a room's person opens their window (hosts/interior people)
+            self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
+            if self.interior.take_wyrd() {
+                self.input.push(crate::panels::ask_named("wyrd", "Open", vec![]));
+                // pkg-panels-open: witchesHost.js shop -> noteAct('wyrd-met') (qlActs.js), heard by the quest machine
+                if let Some(m) = self.quest.machine.as_mut() {
+                    m.questlines_act("wyrd-met", 1.0); // pkg-panels-open
+                }
+            }
             let met = self.interior.take_met();
+            // pkg-winrows-residents
+            let met = met.or(street_met);
+            // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
+            let met = met.map(|m| crate::hosts::windows::talk_topics::lay(m, &self.windows.legacy));
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
             }
@@ -621,6 +790,31 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-towntalk2: the talk's Where is, tone and legacy rows answered by dfo_rulestalk
+            let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                Some(o) => {
+                    let w = &mut self.windows;
+                    o.town_talk(intents, &mut w.town_talk, &mut w.town_talk_host, &mut w.town_talk_dir)
+                }
+                None => intents,
+            };
+            // pkg-winrows-towntalk2 end
+            // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
+            let intents = {
+                let player = self.source.player();
+                let talk = player.and_then(|p| p.talk.as_ref());
+                // pkg-winrows-towntalk: the talk's tone and the sheet ride the legacy press
+                crate::hosts::windows::talk_topics::route_toned(intents, talk, &self.windows.town_talk, player)
+            };
+            // pkg-winrows-talk end
+            // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
+            let intents = {
+                let from = self.source.view().place.as_ref().and_then(dfo_intent::Place::pixel);
+                let from = from.filter(|&(x, y)| dfo_terrain::in_bay(x, y));
+                let w = &mut self.windows;
+                crate::hosts::windows::trip_popup::route(intents, &mut w.trip, from, w.fare.as_ref())
+            };
+            // pkg-winrows-popup end
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -640,6 +834,11 @@ impl Client {
         self.world.step_tells(self.clock_ms);
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
         let weather = self.shown_weather();
+        // hosts3-gaps7: Windfall leans by the sky's own wind (world.js `heading: wd.on ? wd.dir : null`)
+        let heading = self.scenes3.passes.wind_heading(self.clock_ms / 1000.0);
+        if let Some(day) = self.world.scene.wind.as_mut() {
+            day.heading = heading;
+        }
         self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
         let (enhanced, store) = (self.skin().is_enhanced(), &self.screens.store);
         let own_sounds = enhanced && store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
@@ -667,6 +866,29 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
+        // pkg-worldhosts: the theatres past the Bay scanned once, outdoors online
+        if outside && self.scenes3.sky.is_some() {
+            self.theatres.ask(self.arena2.as_deref());
+        }
+        self.theatres.take();
+        // pkg-worldhosts: the standing POIs' parts in the online motor's collider
+        let feet = self.cam.eye.map(f64::from);
+        let feet = [feet[0], feet[1] - dfo_scene::build::EYE_HEIGHT, feet[2]];
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let h = dfo_motor::motor::EYE_HEIGHT;
+            self.poi_solids.file(&mut o.collider, self.stream.poi.colliders(), feet, h);
+        }
+        // pkg-worldhosts: the bounty host's character level and the map its pack's ground is read off
+        self.hosts.bounty.level = self.source.player().map_or(1.0, |p| f64::from(p.level.max(1)));
+        if self.hosts.bounty.arena2.is_none() {
+            self.hosts.bounty.arena2.clone_from(&self.arena2);
+        }
+        // the soundscape's wind: windDrive over the sky's model (shared.js windModel), the default air without one
+        let tsec = self.clock_ms / 1000.0;
+        self.hosts.soundscape.wind = self.scenes3.passes.wind.as_ref().map(|m| {
+            let wd = dfo_hosts::wind_drive::wind_drive(Some(m.vector()), Some(m.gust(tsec)), tsec, 0.0);
+            (wd.strength01, wd.gust)
+        });
         // hosts3-gaps1: the outdoor hosts' relay words, my wild self (wildSelf: the hub's account) and the live session
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let (words3, me3, session3) = online.map_or((Vec::new(), None, false), |o| {
@@ -674,6 +896,17 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let relay = online.and_then(|o| o.driver.relay.as_ref());
+        let rooms = self.scenes3.wild_seize.rooms().filter(|r| relay.is_some_and(|s| s.wild_collect_at(r)));
+        self.scenes3.collect_rooms = rooms.map(str::to_owned).collect();
+        // hosts3-gaps7: the save's pack the saddle's upkeep reads, copied when it changes
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let items = online.and_then(|o| o.driver.entity.as_ref()).and_then(|e| e["items"].as_array());
+        if items != self.scenes3.pack.as_ref() {
+            self.scenes3.pack = items.cloned();
+        }
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         // pworld: the soundscape's made beds are registered with this engine
@@ -693,17 +926,52 @@ impl Client {
             fog: self.world.lighting.fog_color.map(f64::from),
             store,
         };
+        // hooks: the land trace past the Bay for the aurora's place rule, asked on the first Enhanced outdoor frame
+        if enhanced && outside {
+            self.hosts.aurora.ask_trace(self.arena2.as_deref());
+        }
+        // pkg-worldhosts-passes: the land's weather map for the aurora's cover
+        // loaded when the aurora needs it (the Enhanced sky outdoors), not only for the forecast or the snow
+        if enhanced && outside && self.hosts.aurora.weather.is_none() {
+            self.hosts.aurora.weather = self.scenes3.land_weather();
+            self.hosts.ambient.weather = self.hosts.aurora.weather;
+        }
+        // pkg-worldhosts-passes end
         let mut host_out = self.hosts.step(&hf);
+        // pkg-worldhosts: the bounty's reward notice opens the Payday window when the screen is free
+        if !self.panels.is_open() {
+            if let Some(n) = self.hosts.bounty.notice.take() {
+                self.panels.feed.payday = Some(crate::hosts::exterior::bounty::payday_of(&n));
+                let player = self.source.player().cloned().unwrap_or_default();
+                self.panels.open(crate::panels::PanelId::Payday, self.skin(), &player);
+            }
+        }
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
+        if !host_out.made.is_empty() {
+            if let Ok(mut e) = self.audio.engine.lock() {
+                if let Some(bank) = e.bank.as_mut() {
+                    for (key, samples, rate) in host_out.made.drain(..) {
+                        bank.register(&key, samples, rate);
+                    }
+                }
+            }
+        }
+        // hooks: Morrowind's spell effects' streams for the particles pass (mwMagicFx.js update)
+        let cam_view = self.cam.view().map(f64::from);
+        self.world.hosted.draws.vfx = self.magic.mw_fx.update(if overlay { 0.0 } else { dt }, &cam_view, eye);
         // pkg-worldhosts-passes end
         self.dungeon.served = self.doors.server_holds_foes_here();
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
         self.dungeon.served |= self.combat.gs.hosts.foes.live();
         let pool = &mut self.combat.gs.game.pool;
-        pool.step(&self.world.scene.foes, &self.source.view().mobiles);
+        // hosts3-gaps6: the server's layout foes join the pool beside the told ones (dungeonContext.js applyFoesFrame)
+        let layout = &self.dungeon.layout;
+        let tells = [self.world.scene.foes.as_slice(), &layout.tells()].concat();
+        let mobiles = [self.source.view().mobiles.as_slice(), &layout.mobiles(self.clock_ms, false)].concat();
+        pool.step(&tells, &mobiles);
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
@@ -717,14 +985,42 @@ impl Client {
                     z: o[1] + s.z,
                     ..s.clone()
                 };
-                t.yards.iter().map(at).collect()
+                t.yards.iter().map(|y| (at(y), t.folk)).collect::<Vec<_>>()
             })
-            .unwrap_or_default();
+            .unwrap_or_default()
+            .into_iter()
+            .chain(
+                loaded
+                    .and_then(|l| l.ground.as_ref())
+                    .filter(|_| outside)
+                    .into_iter()
+                    .flat_map(|g| g.ring_yards().cloned()),
+            )
+            .collect();
         self.yards.frame(&sites, &|x, z| hf.ground_at(x, z), Some(eye), self.clock_ms);
         // hosts3-gaps1
         words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
+        // pkg-panels-trade: the broker's eye, row and feet
+        let (broker_eye, broker_fwd) = (hf.eye, hf.fwd);
+        self.world.scene.sections.broker = self.scenes3.broker.row(wall_ms);
+        let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]];
+        // hosts3-gaps4: the ride's frame (the saddle's pace and panel, my dragon's view)
+        let gallop = self.input.action_down(&self.screens.bindings, "Run");
+        let (staff_dragon, pref) = (self.combat.staff.dragon.riding(), store.get("pref:saddlePanel", "auto"));
+        // hosts3-gaps7: the upkeep's tiers (upkeepSwitch.js horseCareRules, wagonUpkeepRules) the saddle's rows read
+        let tier = |k: &str| match store.get(k, "") {
+            "false" => serde_json::Value::Bool(false),
+            t => serde_json::Value::String(t.to_owned()),
+        };
+        let (care, wagon) = (tier(dfo_trades::upkeep::HORSE_CARE_PREF), tier(dfo_trades::upkeep::WAGON_UPKEEP_PREF));
+        self.scenes3.upkeep_rules = Some((
+            dfo_trades::upkeep::horse_care_rules(enhanced, Some(&care)),
+            dfo_trades::upkeep::wagon_upkeep_rules(enhanced, Some(&wagon)),
+        ));
+        self.panels.feed.saddle =
+            self.scenes3.ride_frame(&hf, plus, staff_dragon, f64::from(self.cam.yaw), gallop, pref);
         // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
@@ -747,8 +1043,22 @@ impl Client {
             if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
                 host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
             }
+            // hosts3-gaps6: my words and acts at the Delve's sites, once the room keeps my plan
+            let lv = self.source.player().map_or(1.0, |p| f64::from(p.level));
+            let feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
+            if let Some(d) = self.dungeon.delve.as_mut().filter(|d| d.plan_heard) {
+                for w in d.words(feet, lv) {
+                    host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+                }
+            }
             self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
         }
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let broker_wall = |e, d, m| crate::hosts::broker_trade::wall_along(&o.collider, e, d, m); // pkg-panels-trade
+            let b = &self.scenes3.broker; // pkg-panels-trade
+            b.press(&frame_intents, broker_eye, broker_fwd, wall_ms, &broker_wall, &mut host_out); // pkg-panels-trade
+            self.scenes3.broker.stand(&mut o.collider, Some(broker_feet)); // pkg-panels-trade
+        } // pkg-panels-trade
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -758,6 +1068,22 @@ impl Client {
         if let Some(rows) = self.source.gs_rows().and_then(|b| b.downcast::<dfo_net::gs_feed::GsRows>().ok()) {
             self.combat.feed.gs.events.extend(rows.events);
         }
+        // pkg-worldhosts: a street door's bash asked of the seat, and the seat's answer (gsBashLaw.js readGsBashAnswer)
+        if let Some(f) = self.interior.bash_ask.take() {
+            if let Some(gs) = self.combat.gs.session.as_mut() {
+                gs.send_frame(&f);
+            }
+        }
+        for e in &self.combat.feed.gs.events {
+            let dfo_net::gs::GsEvent::Frame(f) = e else { continue };
+            if f["t"] == "deed" && f["k"] == "bs" {
+                if let Some(q) = f["q"].as_u64() {
+                    let place = self.source.view().place.clone();
+                    self.interior.bash_answered(q as u32, f["ok"] == 1, place.as_ref(), self.cam.eye);
+                }
+            }
+        }
+        // pkg-worldhosts end
         // online, the combat list's hosts speak on the driver's seat: one socket, as the JS page has one
         if self.combat.gs.session.is_none() {
             let seat = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
@@ -765,8 +1091,15 @@ impl Client {
             self.seat_lent = self.combat.gs.session.is_some();
         }
         // gsout: the PvP hosts' online rows: my relay id, the referee's words, my feet, facing and life, the place
-        // shortcut: the open zone (`wildHere`: Cyrodiil's mask under my feet), the street's watch, the motor and my
-        // effects are not read online yet, so the flag holds the referee's words but stands outside the zone.
+        // shortcut: the street's watch has no client host (cityGuards.js), so the watch is not read yet.
+        // pkg-dungeon: Cyrodiil's mask asked once online; my effects are the server's markers the fx rounds left
+        let pixel = self.combat.feed.sea.pixel;
+        self.combat.feed.pvp.effects = self.magic.worn_effects();
+        if self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some() {
+            self.combat.pvp.wild.ask(self.arena2.as_deref());
+        }
+        self.combat.pvp.wild.take();
+        // pkg-dungeon end
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let (me, wref) = o.pvp_rows();
             let v = dfo_intent::WorldSource::view(&o.world);
@@ -777,6 +1110,12 @@ impl Client {
             p.alive = v.hud.health.0 > 0.0;
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
+            // pkg-dungeon
+            // world.js wildFrame: the relay referees the zone, and Cyrodiil's mask holds my map pixel
+            let ring = pixel.map_or(0, |(x, y)| self.combat.pvp.wild.ring_at(x, y));
+            p.zone = o.wild_ok() && ring > 0;
+            p.motor = o.motor_state();
+            // pkg-dungeon end
         }
         // pkg-worldhosts: the social hosts' grant and season rows (src/scenes/grantHost.js session(), seasonHost.js
         // maulProof): my cell's room while its grant law is on, the grants the relay signed, the Colossus proofs heard,
@@ -808,6 +1147,17 @@ impl Client {
                 me.as_deref(),
                 wall,
             );
+            // pkg-dungeon: a dungeon's pings stand in its room (party_ping.js pingPlace's `d:` key)
+            if self.room_ident.as_ref().is_none_or(|(p, _)| *p != place) {
+                let id = place
+                    .as_ref()
+                    .zip(self.arena2.as_deref())
+                    .and_then(|(p, a)| crate::hosts::interior::doors::dungeon_identity(a, p));
+                self.room_ident = Some((place.clone(), id));
+            }
+            let f = &mut self.combat.feed.social;
+            f.room_id = self.room_ident.as_ref().and_then(|(_, id)| id.clone());
+            // pkg-dungeon end
             // the relay keeps the graves (net/online.js owGraveOk)
             f.grave_ok = o.driver.relay.as_ref().is_some_and(|r| r.ok("owGrave"));
             f.online = true;
@@ -826,18 +1176,23 @@ impl Client {
                     (Some(a), Some(p)) => places::bay_row(a, p).ok().flatten(),
                     _ => None,
                 };
-                let id = row.map(|l| serde_json::json!(l.map_table_data.map_id));
-                self.seat_map = Some((place, id));
+                // townSeats' seatAtMapId: the seat of the place stood in (seatOfLocation over its row)
+                // shortcut: isHub reads false (pickRegionHubs needs every Bay row); the hall reads tier, key and holder.
+                let seat = row.and_then(|l| {
+                    let v = serde_json::to_value(&l).ok()?;
+                    let name = l.region_name.clone();
+                    dfo_rulesd::systems::town::seats::seat_of_location(&v, &|_| name.clone(), &|_| false)
+                });
+                self.seat_map = Some((place, seat));
             }
-            let id = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
-            f.seat = id.and_then(|id| o.world.seats.seat_here(id)).cloned();
+            let seat = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
+            f.seat = seat.and_then(|seat| o.world.seats.dressed(seat));
             f.guild.clone_from(&o.world.seats.guild);
             // src/scenes/seasonHost.js stageSites: the Bay's fissures on the relay's clock, outdoors on the ground
             let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
             let now = o.world.sky_clock().0;
-            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
-            f.fissures = match ground {
-                Some(og) => self.season_sites.frame(now, bay, og),
+            f.fissures = match origin {
+                Some(og) => self.season_sites.frame(now, bay, Some(&self.theatres), og),
                 None => Vec::new(),
             };
         }
@@ -887,6 +1242,12 @@ impl Client {
         // pkg-dungeon: the save's blade in the weapon hand, for a held foe's `hit` (gsWire.js hitHand)
         let blade = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let blade = blade.and_then(|o| o.driver.entity.as_ref()).and_then(crate::hosts::gs::blade_of);
+        // psea: the sea's hosts read the pixel I stand on and, online, the realm session's rows and answers
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            for a in o.sea_feed(&mut self.combat.feed.sea) {
+                self.combat.sea.heard(self.clock_ms, &a.verb, &a.args, &a.reply);
+            }
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -912,6 +1273,9 @@ impl Client {
             st.mode = mode.into();
         }
         self.combat.feed.fight.held = overlay;
+        // pkg-dungeon: the silence the server's `fx` rounds left on me gates the cast (combat steps before magic)
+        self.combat.feed.fight.silenced = self.magic.silenced();
+        // pkg-dungeon end
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
         // pkg-dungeon: the press on a foe the game server holds goes up for its roll (gsLedHost.js struck)
@@ -920,12 +1284,25 @@ impl Client {
         // the swing's pace, read while the player row is borrowed
         let speed = player.map_or(50.0, |p| f64::from(p.stats[6].0));
         let ctx = player.map(crate::hosts::gs::wielder_ctx);
+        let in_dungeon = matches!(view.place, Some(Place::Dungeon { .. }));
         let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        // pkg-dungeon: an own foe's body falls with its loot (enemyLoot.js spawnEnemyLoot) as its pieces
+        let who = crate::hosts::gs::own_loot::Roller {
+            level: player.map_or(1.0, |p| f64::from(p.level)),
+            female: player.is_some_and(|p| p.female),
+            luck: player.map_or(50.0, |p| f64::from(p.stats[7].0)),
+        };
+        for (n, at, kind) in self.combat.gs.own_fell.drain(..) {
+            let mut dice = crate::hosts::gs::own_foes::xorshift((n as u32 ^ self.clock_ms as u32) | 1);
+            let items = crate::hosts::gs::own_loot::roll(i64::from(kind), who, &mut dice);
+            self.dungeon.own_bodies.mint(n as i64, at, &crate::hosts::gs::own_loot::pieces(&items));
+        }
+        // pkg-dungeon end
         // naval: the naval host's sea on open ground: the fleet fed by the ventures, the ships sailed and drawn
         if let Some(g) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()) {
             let sea_y = self.sea.map_or(0.0, f64::from);
@@ -961,6 +1338,11 @@ impl Client {
                 self.combat.sea.told(self.combat.feed.sea.clock.unwrap_or(self.clock_ms));
             }
         }
+        // pkg-worldhosts: the season's tremor kicks the camera (seasonHost.js shake(tr.kick))
+        if let Some(k) = self.combat.social.kick {
+            self.view_shake.kick(k);
+        }
+        self.view_shake.step(dt, overlay);
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         // hosts3-sends: the corpse window's presses over a dungeon layout body (`corpse:N`) go to the room's claims
         let free = self.windows.corpse.window.open.is_none();
@@ -968,7 +1350,11 @@ impl Client {
         for i in &frame_intents {
             if let dfo_intent::Intent::Ui(a) = i {
                 if a.screen == crate::hosts::windows::corpse::SCREEN {
-                    self.dungeon.room.door(a, free, &mut claims);
+                    // hosts3-gaps6: on the wall clock the room's claims run on, named by my relay id
+                    self.dungeon.room.self_id.clone_from(&self.combat.feed.gs.self_id);
+                    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+                    let wall = wall.map_or(0.0, |d| d.as_millis() as f64);
+                    self.dungeon.room.door(a, free, wall, &mut claims);
                 }
             }
         }
@@ -1097,7 +1483,16 @@ impl Client {
             self.peers.set_rows(rows);
         }
         // pkg-dungeon
-        if let Some(way) = self.gs.swing_step(dt, pressed, speed, ctx.as_ref()) {
+        let bow = crate::hosts::gs::is_bow(blade.as_ref());
+        // the shot door is the game server's while it runs this dungeon's foes (gsFoesHost.js setShotDoor)
+        let shoots = self.combat.gs.hosts.foes.live() && in_dungeon;
+        if let Some(dr) = bow.then(|| self.gs.bow_step(dt, pressed, speed, self.clock_ms)).flatten() {
+            if shoots {
+                let f = |v: [f32; 3]| v.map(f64::from);
+                self.gs.loose(f(self.cam.eye), f(self.cam.forward()), dr, blade.as_ref());
+            }
+        }
+        if let Some(way) = (!bow).then(|| self.gs.swing_step(dt, pressed, speed, ctx.as_ref())).flatten() {
             let (eye, fwd) = (self.cam.eye, self.cam.forward());
             let f = |v: [f32; 3]| v.map(f64::from);
             self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way), blade.as_ref());
@@ -1150,6 +1545,7 @@ impl Client {
             let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             // pkg-dungeon: the frame's item uses the game server hears of (gsItemUses.js itemUsed)
             let used = online.as_ref().and_then(|o| o.driver.entity.as_ref());
+            let drunk = used.map(|e| crate::hosts::gs::vitals::potions_drunk(e, &frame_intents)).unwrap_or_default();
             let used = used.map(|e| crate::hosts::gs::vitals::items_used(e, &frame_intents)).unwrap_or_default();
             let (cast, worn) = online.map_or((None, None), |o| (o.cast_frame(), o.driver.worn.clone()));
             let to = |p: [f64; 3]| cast.as_ref().map_or(p, |c| c.tell(p, [0.0; 3]).0);
@@ -1170,6 +1566,7 @@ impl Client {
                 cast_seen: gs.hosts.magic.seen(),
             };
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
+            drunk.into_iter().for_each(|(kinds, key)| gs.hosts.vitals.potion(&kinds, key, &ctx));
             // pkg-dungeon: a building's service used (guildServiceFlow.js onPushEffects, tavernMenu.js tavernRefresh)
             let placed =
                 self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.take_places_used());
@@ -1198,9 +1595,17 @@ impl Client {
             }
             self.magic.feed.frame = o.cast_frame();
             // gsout: my own aura and kit at my feet, as the service last stated them
-            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and a rider's
-            // fold and the travel view are not read; feed them once the relay and the view carry them.
+            // shortcut: the travel view is not read; feed it once the view carries it.
             let (own_aura, own_kit) = o.own_aura();
+            // pkg-dungeon: each minted token's aura and kit (world.js adoptIssued), and my own fold on a mount
+            for who in std::mem::take(&mut o.driver.issued) {
+                self.magic.aura.issued(&who);
+            }
+            let mounted = o.motor_state().2;
+            let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            let peers = o.aura_peers(origin);
+            // pkg-dungeon end
             let pose = dfo_intent::WorldSource::view(&o.world).pose;
             let spawned = dfo_intent::WorldSource::view(&o.world).place.is_some();
             let e = pose.eye.map(f64::from);
@@ -1211,6 +1616,8 @@ impl Client {
                 yaw: pose.yaw.into(),
                 own_aura,
                 own_kit,
+                mounted,
+                peers,
                 ..Default::default()
             };
         }
@@ -1268,10 +1675,14 @@ impl Client {
         let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
         self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
         // hosts3-gaps3: blockAhead's worker reads the neighbour towns' outlines about the player's pixel; the roads'
-        // worker is pumped, and the pixels a landing sweeps wait on a rebuild queue the stream does not have yet
+        // worker is pumped, and the pixels a landing sweeps go through the ground's rebuild door
         let at3 = ground.map(|g| g.pixel_at(self.cam.eye));
         self.scenes3.town_meets.step(at3);
-        let _rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        let rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        if let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) {
+            g.rebuild_pixels(&rebuild3.near.iter().chain(&rebuild3.far).map(|&[x, y]| (x, y)).collect::<Vec<_>>());
+        }
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let trees3 = ground
             .zip(at3)
             .filter(|_| self.scenes3.trees.door)
@@ -1287,6 +1698,19 @@ impl Client {
             if let Some(h) = &mut self.hud {
                 h.text.say(&self.input.mode.line());
             }
+        }
+        // pkg-worldhosts end
+        // pkg-worldhosts: a building's greeting in its box, and the step on once the box shuts
+        if let Some(b) = self.interior.home_box.take() {
+            self.screens.stand_box(&b);
+        }
+        if let Some(lines) = self.interior.popup.take() {
+            let b = crate::hosts::windows::HostBox { screen: "greeting", lines, options: Vec::new() };
+            if !self.screens.stand_box(&b) {
+                self.interior.release();
+            }
+        } else if self.interior.held() && !self.screens.is_open() {
+            self.interior.release();
         }
         // pkg-worldhosts end
         // pkg-worldhosts: a locked street door met in Steal mode opens lockpickHost's front door
@@ -1314,9 +1738,21 @@ impl Client {
             // verbs: the death screen rises online and falls back under the Enhanced skins
             self.mounted.online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
             self.mounted.fall = self.skin().is_enhanced();
+            self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
+            self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             sounds.extend(self.mounted.sounds.drain(..).map(|id| (id, None)));
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            // pkg-screens
+            self.panels.death = self.mounted.death_data();
+            // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
+            if self.mounted.wants_shot() {
+                let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
+                let roll = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0.0, |d| d.subsec_nanos() as f64 / 1e9);
+                self.mounted.offer_shot(shots.then(|| self.shots.gallery.loading_shot(roll)).flatten());
+            }
             if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
                 self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
             }
@@ -1357,13 +1793,33 @@ impl Client {
         // pkg-worldhosts: a room's people and piles are drawn with the mobiles
         let still = self.interior.still_flats();
         self.mobiles_drawn |= !still.is_empty();
-        // pkg-worldhosts end
         // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
         // hosts3-peers: the peers host's rows (the relay's play-out), less those it stands as class sprites
         let peers = self.peers.doll_peers();
         self.mobiles_drawn |= !peers.is_empty();
         // pkg-dungeon end
         let mobiles = &self.source.view().mobiles;
+        // pkg-worldhosts: the yards' keepers stand among the mobiles
+        let keepers = self.yards.keeper_mobiles();
+        let joined: Vec<_>;
+        let mobiles = if keepers.is_empty() {
+            mobiles
+        } else {
+            joined = mobiles.iter().cloned().chain(keepers).collect();
+            &joined
+        };
+        // pkg-worldhosts end
+        // hosts3-gaps6: the Burning Court's host bodies and the server's layout foes join the mobiles' billboards
+        // (gateHost.js draw, dungeonContext.js applyFoesFrame)
+        let mut court_host = self.dungeon.gate.mobiles();
+        court_host.extend(self.dungeon.layout.mobiles(self.clock_ms, true));
+        let joined;
+        let mobiles = if court_host.is_empty() {
+            mobiles
+        } else {
+            joined = [mobiles.as_slice(), &court_host].concat();
+            &joined
+        };
         // hosts3-peers: the sprite peers ride the mobiles' rebuild
         let peers_here = !self.peers.rows.is_empty();
         if mobiles.is_empty() && !peers_here && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
@@ -1492,8 +1948,53 @@ impl Client {
         self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         // hosts3-sd
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // pkg-worldhosts: the POIs' lights among the scene's, the nearest kept (poiHost.js's light rows)
+        let wall =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        let poi_lights = self.stream.poi.lights(wall);
+        if !poi_lights.is_empty() {
+            let keep = usize::from(self.source.view().torch > 0.0).min(lighting.points.len());
+            let mut rest = lighting.points.split_off(keep);
+            rest.extend(poi_lights);
+            let room = dfo_render::renderer::MAX_POINT_LIGHTS - keep;
+            lighting.points.extend(dfo_render::lights::nearest_lights(&rest, self.cam.eye, room, 0.0));
+        }
+        // pkg-worldhosts end
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // pkg-dungeon: the party ping's routes go to the floor pass (partyPingDraw.js)
+        self.world.ping_ribbons = crate::hosts::combat::social::ping_ribbons(&self.combat.social.ping_draw);
+        // pkg-dungeon end
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        // pkg-worldhosts: the yards standing and the fissures built near me, drawn on the boats' view list
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let height_at = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+        let yards: Vec<_> = (self.yards.yards.iter())
+            .filter_map(|y| {
+                y.at.map(|at| crate::world::yard_draw::YardDraw { kind: &y.site.kind, at, yaw: y.site.yaw })
+            })
+            .collect();
+        let built = &self.combat.social.built;
+        let fissures: Vec<_> = (self.combat.feed.social.fissures.iter())
+            .filter(|f| built.contains(&f.key))
+            .map(|f| {
+                let (x, z) = (f.spot[0], f.spot[1]);
+                crate::world::yard_draw::FissureDraw {
+                    key: &f.key,
+                    id: dfo_scene::fissure_model::FissureId {
+                        n: f.n as f64,
+                        stage: f.stage as f64,
+                        area: f.area as f64,
+                        k: f.k as f64,
+                    },
+                    heart: [x, height_at(x, z).unwrap_or(0.0), z],
+                    yaw: f.yaw,
+                }
+            })
+            .collect();
+        match self.world.yard_draws.views(gpu, &mut self.renderer, &yards, &fissures, &height_at) {
+            Ok(v) => self.world.yard_views = v,
+            Err(e) => eprintln!("yards: {e}"),
+        }
         // hosts3-deck
         if let Some(b) = self.world.boats.as_mut() {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
@@ -1516,6 +2017,12 @@ impl Client {
             Ok(views) => crate::hosts::sd::push_views(views),
             Err(e) => eprintln!("ketch deck: {e}"),
         }
+        // pkg-worldhosts: a room's doors as they swing, among the dungeon host's views; their buckets on the collider
+        crate::hosts::sd::push_views(self.interior.swings.views());
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            self.interior.swings.apply(o.collider_mut(), &self.scene.meshes);
+        }
+        // pkg-worldhosts end
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");
         }
@@ -1537,6 +2044,11 @@ impl Client {
             &self.cam,
         );
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
+        // pkg-worldhosts: the marks over the people's heads, after the billboards
+        let (marks, fwd) = (&self.interior.marks.marks, self.cam.forward());
+        self.interior.mark_pass.set(gpu, self.format, self.renderer.frame_layout(), marks, fwd);
+        let passes = crate::hosts::interior::draw::Chain(&passes, &self.interior.mark_pass);
+        // pkg-worldhosts end
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
         let carried = self.renderer.carried();
         let candle = self.magic.candle_light(&self.cam);
@@ -1643,8 +2155,9 @@ impl Client {
                     let title = if st == dfo_loot::body_loot::BodyState::Born { "Corpse" } else { "Corpse (reading)" };
                     plaque_of(title, &self.dungeon.bodies.rows(from, *seq), &|_| false)
                 }),
-                // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
-                Some(BodyRef::Layout(_)) | None => None,
+                // hosts3-gaps6: a layout body's list is the room's state (room_loot `list`)
+                Some(BodyRef::Layout(k)) => self.dungeon.room.list(k).map(|(l, _)| plaque_of("Corpse", &l, &|_| false)),
+                None => None,
             };
             self.windows.corpse.window.drawn = None;
             if let Some(f) = shown {
@@ -1701,6 +2214,10 @@ impl Client {
             a.world.player = Some(crate::panels::automap::player_of(pose));
             let (sy, cy) = (pose.yaw as f64).sin_cos();
             let (sp, cp) = (pose.pitch as f64).sin_cos();
+            // hosts3-gaps6: the reveal follows the dungeon's action graph (its moved models, its shut doors)
+            if let Some(g) = &self.dungeon.acts {
+                g.reveal(&mut a.reveal);
+            }
             a.reveal.tick(&mut a.world, dt, pose.eye.map(f64::from), [sy * cp, sp, cy * cp]);
         }
         let player = Ctx::of(&*self.source).player;
@@ -1708,6 +2225,8 @@ impl Client {
         self.panels.watch(player, skin, free);
         self.panels.frame(dt, player, self.screens.art.as_ref(), skin, &self.screens.store);
         let covered = !free || self.panels.is_open();
+        // hosts3-gaps5: the forecast line to the travel view's sky slot
+        self.panels.layers.forecast.clone_from(&self.scenes3.forecast_line);
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
         for (key, value) in self.panels.prefs.drain(..) {
@@ -1718,9 +2237,15 @@ impl Client {
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
         // pkg-dungeon: the telegraph contrast, the player's own (systems/features.js telegraphContrast, off at first)
         self.world.telegraph_contrast = store.get("pref:telegraphContrast", "false").eq_ignore_ascii_case("true");
+        // the solid dungeon map, on unless turned off (ui/map/mapSkin.js dungeonMap3dOn: `!== false`)
+        self.panels.feed.dungeon_map_flat = store.get("pref:dungeonMap3d", "true").eq_ignore_ascii_case("false");
         // pkg-dungeon end
         self.panels.grimoire = crate::panels::grimoire::worn(skin, self.dress_override.as_deref(), store);
         self.panels.vitals = self.source.view().hud;
+        // pkg-panels-open: enhancedHotbar.js secondOn = pvpSpellMenu.js inForce (my flag up, or the menu open)
+        // shortcut: quickslots.js hotbarSetName is taken as 'pvp' whenever the flag is up; upgrade when sets are ported.
+        let pvp_up = self.combat.pvp.flag.on() || self.panels.shown() == Some(crate::panels::PanelId::PvpMenu); // pkg-panels-open
+        self.panels.hotbar_pvp = pvp_up.then(|| "PvP spells".to_string()); // pkg-panels-open
         self.panels.heading = (self.cam.yaw as f64 / std::f64::consts::TAU).rem_euclid(1.0);
         // src/ui/lootBanner.js `sound`: the top tiers' fanfare while the port's own sounds are on (enhancedSoundsOn), else
         // the codex's chime for a first find; both are DAGGER.SND clips (src/systems/soundClips.js).
@@ -1757,6 +2282,11 @@ impl Client {
             self.screens.hand_over();
             self.panels.open(crate::panels::PanelId::Save, skin, player);
         }
+        // startWindow.js New Game: character creation, where the world fed the chargen panel.
+        if std::mem::take(&mut self.screens.chargen_row) && self.panels.feed.chargen.is_some() {
+            self.screens.hand_over();
+            self.panels.open(crate::panels::PanelId::Chargen, skin, player);
+        }
         if std::mem::take(&mut self.screens.overhauls) {
             self.panels.open(crate::panels::PanelId::Overhauls, skin, player);
         }
@@ -1783,8 +2313,57 @@ impl Client {
     // pkg-panels-open: begin
     /// The open package's doors: a press that opens another window, the PvP store's answers, the online wait.
     fn open_doors_step(&mut self, intents: &[dfo_intent::Intent]) {
+        // decorTool.js frame: decorHere where the room stood in is mine (worldModes.js decorRoomHere, houseOwnedAt)
+        let here = self.interior.building().map(|(street, m, k)| (street.clone(), m, k));
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let entity = online.and_then(|o| o.driver.entity.clone());
+        self.open_doors.decor_here = match (here, entity) {
+            (Some((Place::Exterior { region, .. }, m, k)), Some(e)) => {
+                let r = dfo_assets::maps::REGION_NAMES.iter().position(|n| *n == region).map_or(-1, |r| r as i64);
+                crate::panels::open_doors::house_owned_at(&e, r, m, k)
+            }
+            _ => false,
+        };
+        let room = self.interior.room().filter(|_| self.open_doors.decor_here);
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.open.decor_room = room;
+        }
+        if self.open_doors.decor_here && self.panels.feed.decor.is_none() {
+            self.panels.feed.decor = Some(Box::new(crate::panels::open_doors::NetDecor));
+        }
+        self.panels.decor_button = self.open_doors.decor_here;
         let player = Ctx::of(&*self.source).player;
         let (open, send) = self.open_doors.step(intents, &mut self.panels.feed, player);
+        // noticeWindow.js Help wanted: the board's questline offers, and a card's Take
+        let player = Ctx::of(&*self.source).player.clone();
+        if let Some(id) = self.open_doors.take_line.take() {
+            let said = self.quest.take_board_line(&id, Some(&player));
+            if let Some(h) = self.hud.as_mut() {
+                h.text.say(&said);
+            }
+        }
+        let lines = self.quest.board_lines(Some(&player));
+        let gate_card = self.scenes3.gate_card.clone();
+        let (arena2, sky) = (self.scenes3.arena2.clone(), self.scenes3.sky);
+        let rumours = &mut self.open_doors.rumours;
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.world.open.lines = lines;
+            o.world.open.gate_card = gate_card;
+            // rumorMill.js getNewsOrRumorsForBulletinBoard: the town's rumour, once a board's town is known
+            let region = o.world.open.town.as_ref().and_then(|t| t.region);
+            if let (Some(region), Some((now, _))) = (region, sky) {
+                let mill = rumours.get_or_insert_with(|| {
+                    arena2
+                        .as_deref()
+                        .map(crate::panels::rumour_open::TownRumours::load)
+                        .and_then(|r| r.map_err(|e| eprintln!("town rumours: {e}")).ok())
+                });
+                if let Some(m) = mill.as_mut() {
+                    m.step((now / 86_400_000.0).floor() as i64);
+                    o.world.open.rumour = m.board(region);
+                }
+            }
+        }
         send.into_iter().for_each(|i| self.input.push(i));
         let skin = self.skin();
         // a door over a window: the first of the step's that opens stands
@@ -1805,6 +2384,7 @@ impl Client {
                 Some(crate::panels::PanelId::Notice) => {
                     self.input.push(ask("notice", "Tab", &["Notices"]));
                     self.input.push(ask("notice", "Tab", &["Work"]));
+                    self.input.push(ask("notice", "Tab", &["Guilds"]));
                 }
                 Some(crate::panels::PanelId::Seat) => self.input.push(ask("seat", "Retry", &[])),
                 _ => {}
@@ -1868,6 +2448,8 @@ impl Client {
         // pkg-winrows-netrows: online the sessions' rows, offline nothing heard
         // pkg-winrows-callers
         let fare_online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+        // pkg-winrows-leftovers: the town economy's account asks (seats, the Chapters sheet), sent with the hosts'
+        let mut econ_asks = Vec::new();
         let net_rows = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| {
             use crate::hosts::windows::net_rows::{NetRows, SessionOf};
             let d = &o.driver;
@@ -1889,6 +2471,101 @@ impl Client {
             let me_id = sp.peers.first().or(sp.acct.as_ref()).cloned().unwrap_or_default();
             let entity = d.entity.clone();
             let rows = NetRows::of(&mut o.world, session, stands, me).with_town(town).with_entity(entity);
+            // pkg-winrows-wsbook: the rows the online world book keeps
+            let region = o.region_index();
+            let rows = rows.with_book(&mut o.book, region);
+            // pkg-winrows-econroute
+            let rows = rows.with_econ(&o.world);
+            // pkg-winrows-wsscene: the scene stood in, fed from the online source's view
+            o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
+            let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
+            let rows = rows.with_scene(&o.scene, &mut o.world, &me_id, dungeon);
+            // pkg-winrows-profwords: the professions book's rows, the maker's cauldron and the station's work
+            let pl = dfo_intent::WorldSource::player(&o.world);
+            let (shop, gold) = (pl.and_then(|p| p.shop.clone()), pl.map_or(0, |p| p.gold));
+            let rows = rows.with_prof(&mut o.prof_rows, &o.world.prof.book, shop.as_ref(), intents, gold.max(0) as u64);
+            // pkg-winrows-legrows: the legacy host's reads (the store, the save, the place, the view's minute)
+            let store = &self.screens.store;
+            let get = |k: &str| Some(store.get(k, "").to_string()).filter(|v| !v.is_empty());
+            let minute = dfo_intent::WorldSource::view(o).minute;
+            let li = crate::online::world_book::LegacyIn {
+                entity: o.driver.entity.as_ref(),
+                store: &get,
+                town: rows.town.as_ref(),
+                region,
+                place: place.as_ref(),
+                minute,
+                arena2: self.arena2.as_deref(),
+            };
+            let legacy = o.book.legacy_rows(&li);
+            let rows = rows.with_legacy(legacy);
+            // pkg-winrows-wsbook2: the town book's rows
+            let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
+            // pkg-winrows-spawnsrc: the open zone's drive words
+            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
+            // pkg-winrows-realmrows: the realm's boot line and holds
+            let rows = rows.with_realm(&mut o.world);
+            // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
+            let rows = rows.with_harbour(self.scenes3.ports.bake.clone());
+            // pkg-winrows-timers: the board's source over the Bay's star nights; the board's read never asks the seats
+            // shortcut: the Timers window (panels/enh.rs) reads its own source, so `ask` stays off until it reads this.
+            let held = crate::hosts::windows::net_rows::TimersHeld {
+                stars: Some(&mut self.scenes3.stars),
+                region: Some(region as f64).filter(|r| *r >= 0.0),
+                ask: false,
+                seat_ask: &mut o.timers_seat_ask,
+            };
+            let rows = rows.with_timers(&mut o.world, wall_ms, me, held);
+            // pkg-winrows-lastrows: where the line's fallen lie in the place shown (world.js legacyRemainsFeet), and
+            // the towns standing for the census (world.js residentNow)
+            let (collider, origin) = o.floor();
+            let ray_down = |p: [f64; 3], d: f64| collider.raycast(p, [0.0, -1.0, 0.0], d, false);
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+            let here = crate::online::legacy_feet::Here {
+                place: place.as_ref(),
+                site_loc: self.dungeon.site.as_ref().map(|s| &s.loc),
+                origin,
+                ray_down: &ray_down,
+                height: &height,
+            };
+            let rem = self
+                .windows
+                .legacy
+                .family
+                .as_ref()
+                .and_then(|f| f.get("remains"))
+                .and_then(serde_json::Value::as_array);
+            let feet = rem
+                .into_iter()
+                .flatten()
+                .filter_map(|r| r.get("place"))
+                .filter_map(|p| crate::online::legacy_feet::feet_of(&here, p).map(|f| (p.clone(), f)))
+                .collect();
+            let rows = rows.with_remains(feet, self.living.towns_standing());
+            // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)
+            let lm = &mut self.windows.lock_meet;
+            // pkg-winrows-lockmode: the dungeon host's own layout, the mode keys' mode and the Gentle acts setting
+            lm.arrive(place.as_ref(), self.dungeon.site.as_ref());
+            if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
+                let (eye, fwd) = (self.cam.eye, self.cam.forward());
+                let gentle = self.screens.store.get("pref:gentleActs", "false").eq_ignore_ascii_case("true");
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode, gentle);
+            }
+            let rows = rows.with_words(std::mem::take(&mut lm.words));
+            // pkg-winrows-locksig end
+            // pkg-worldhosts: a trader pressed in its home (worldModes.js openHomeVendor), the window hosts' word
+            let words = self.interior.vendor_words.drain(..).filter_map(|a| match a {
+                crate::hosts::interior::decor::Act::Vendor { vendor, own, owner } => {
+                    Some(crate::hosts::windows::feed::HostWord::VendorHome { vendor, own, owner })
+                }
+                _ => None,
+            });
+            let rows = rows.with_words(words.collect());
+            // pkg-worldhosts end
+            // pkg-winrows-leftovers
+            econ_asks = o.book.towns.econ_asks(wall_ms);
+            let rows = rows.with_leftovers().with_start_begin(&mut o.book.towns.begun_for, intents);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
@@ -1902,6 +2579,10 @@ impl Client {
             };
             r
         });
+        // pkg-winrows-profwords: ui/potionMakerWindow's grid, cauldron and recipes online
+        if let Some(p) = net_rows.as_ref().and_then(|r| r.prof.as_ref()) {
+            self.panels.feed.potion = p.potion.clone();
+        }
         let rows: Box<dyn crate::hosts::windows::feed::WindowRows> = match net_rows {
             Some(r) => Box::new(r),
             None => Box::new(crate::hosts::windows::feed::NoRows),
@@ -1909,19 +2590,37 @@ impl Client {
         let rows = &*rows;
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
+        // pkg-winrows-locksig: the lock's ear on the skin's clips, the lock-*.wav clips registered once
+        self.windows.lock_plus = self.skin().is_plus();
+        if !self.windows.lock_meet.clips_loaded {
+            self.windows.lock_meet.clips_loaded = true;
+            if let Ok(mut e) = self.audio.engine.lock() {
+                let dir = crate::hosts::windows::lock_meet::sfx_dir();
+                for (k, pcm, rate) in crate::hosts::windows::lock_meet::lock_clips(&dir) {
+                    e.bank.as_mut().map(|b| b.register(k, pcm, rate));
+                }
+            }
+        }
+        // pkg-winrows-locksig end
         let mut out = self.windows.step(&f, rows, intents).clone();
+        // pkg-winrows-locksig
+        self.audio.bus.post_all(out.cues.iter().cloned());
         // pkg-winrows-plumb: world.js bandHear's `wildBands.forget(id)` for a chase yielded to a peer.
         // shortcut: wildBands (src/systems/wildBands.js) is not ported, so the yielded ids are drained and dropped; forget them there when it is.
         self.windows.region_chase.yielded.clear();
         // pkg-winrows-callers
         // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
-        // shortcut: no horse or cart row reaches the client and the map's popup shows no fare yet; feed both when they do.
+        // shortcut: no knightly order rank reaches the client (Guild carries no own rank); feed OrderRead when it does.
         if (self.screens.shown() == Some(crate::screens::Screen::Travel)) != self.windows.fare.is_some() {
             let ship = player.is_some_and(|p| p.owned_ship.is_some());
             self.windows.fare = self.windows.fare.is_none().then(|| {
                 crate::hosts::windows::travel_fare::TravelFare::deps(
                     player,
-                    (false, false, ship),
+                    {
+                        // pkg-winrows-popup: the horse and cart off the pack
+                        let (horse, cart) = crate::hosts::windows::trip_popup::owned_transport(player);
+                        (horse, cart, ship)
+                    },
                     fare_online,
                     None,
                     None,
@@ -1929,6 +2628,18 @@ impl Client {
             });
         }
         // pkg-winrows-callers end
+        // pkg-winrows-popup: the held pick opens the popup over the shut map; the popup shut lets it go
+        if let Some(t) = self.windows.trip.as_mut().filter(|t| t.fresh) {
+            t.fresh = false;
+            let state = crate::hosts::windows::trip_popup::TripState::new(t.clone());
+            self.panels.feed.popup = Some(Box::new(state));
+            let skin = self.skin();
+            self.panels.open(crate::panels::PanelId::TravelPopup, skin, Ctx::of(&*self.source).player);
+        } else if self.windows.trip.is_some() && self.panels.shown() != Some(crate::panels::PanelId::TravelPopup) {
+            self.windows.trip = None;
+            self.panels.feed.popup = None;
+        }
+        // pkg-winrows-popup end
         // pkg-winrows-reach2: a stone's teleport map (portalStoneHost.js openPortalStone's buildTravelMapWindow), and a
         // map shut with no pick spends nothing
         if std::mem::take(&mut self.windows.open_map) {
@@ -1974,6 +2685,7 @@ impl Client {
             out.says.iter().chain(&board_says).for_each(|t| h.text.say(t));
         }
         out.intents.into_iter().for_each(|i| self.input.push(i));
+        econ_asks.into_iter().for_each(|i| self.input.push(i)); // pkg-winrows-leftovers
         if let Some(b) = out.boxes.last() {
             self.screens.stand_box(b);
         }
@@ -1997,6 +2709,11 @@ impl Client {
         let input = professions::input_of(intents, self.input.action_down(&self.screens.bindings, "Interact"));
         // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
         let here = self.source.view().place.as_ref().and_then(Place::pixel);
+        let mode = match self.source.view().place {
+            Some(Place::Dungeon { .. }) => "dungeon",
+            Some(Place::Interior { .. }) => "interior",
+            _ => "street",
+        };
         let (fatigue, cards) = (self.source.view().hud.fatigue, self.skin().is_enhanced() && !covered);
         let out = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             Some(o) => {
@@ -2008,10 +2725,19 @@ impl Client {
                     let HostEvent::Led(LedEvent::Sync { key, mine: true, .. }) = e else { continue };
                     let Some(f) = pool.get(*key) else { continue };
                     let id = std::array::from_fn(|_| (crate::online::prof::dice() * 256.0) as u8);
-                    o.driver.bodies.stamp(*key, i64::from(f.mobile), f.feet, wall_ms, id);
+                    o.driver.bodies.stamp(*key, i64::from(f.mobile), wall_ms, id);
                 }
-                let lying = |k: u64| pool.get(k).filter(|f| f.dead).map(|f| f.feet);
-                nodes.extend(o.driver.bodies.nodes(lying, &o.driver.pack, wall_ms));
+                // the bodies of the one pool the place stands (huntHost.js bodiesHere)
+                let foes: Vec<_> = (pool.keys().into_iter().filter_map(|k| pool.get(k)))
+                    .map(|f| dfo_rulesq::hunt_bodies::PoolFoe {
+                        dead: f.dead,
+                        corpse: f.dead,
+                        entity: Some(f.key),
+                        at: Some(f.feet),
+                        loot_key: None,
+                    })
+                    .collect();
+                nodes.extend(o.driver.bodies.nodes(mode, &foes, &o.driver.pack, wall_ms));
                 if let Some(s) = here.and_then(|p| self.stream.gather.stood().into_iter().find(|s| (s.x, s.y) == p)) {
                     let a = crate::hosts::gather::fish::Angler {
                         pixel: (s.x, s.y),
@@ -2039,7 +2765,9 @@ impl Client {
                     schools: self.stream.gather.schools(),
                     look: (eye, fwd),
                 };
-                self.gather.step(&f, &rows, &input)
+                let out = self.gather.step(&f, &rows, &input);
+                o.driver.gather_pose = out.pose;
+                out
             }
             None => self.gather.step(&f, &NoRows, &input),
         };
@@ -2242,7 +2970,9 @@ impl Client {
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         if let Some(o) = online {
             let t = o.world.sky_clock().0;
-            let row = origin.and_then(|og| self.dragon_sky.frame(&mut o.world.sections, t, bay, og, feet, &height));
+            let row = origin.and_then(|og| {
+                self.dragon_sky.frame(&mut o.world.sections, t, bay, Some(&self.theatres), og, feet, &height)
+            });
             self.world.scene.sections.dragon = row;
         }
     }

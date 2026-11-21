@@ -14,9 +14,10 @@ use dfo_terrain::in_bay;
 use dfo_terrain::snowcap::{ash_share_at, cap_line_at, CapLand};
 use dfo_travel::air::{Air, AirGround};
 use dfo_travel::clock::SkyLaw;
+use dfo_travel::ow_forecast::{HERE_HOURS, HERE_STEP_MIN};
 use dfo_travel::snowpack::SnowpackLattice;
 use dfo_travel::weather_field::Land;
-use dfo_travel::weather_map::WeatherMap;
+use dfo_travel::weather_map::{word_name, Forecast, WeatherMap};
 
 /// groundClimateIndex over the whole map: CLIMATE.PAK on the Bay, the continent's bake past it.
 pub struct WorldClimate {
@@ -66,6 +67,37 @@ impl AirGround for AirClimate {
     }
 }
 
+/// One weather map over the land (weatherMap.js over world.js `climateAt`), made once for the program's life: the snow
+/// lane's lattice and the Overworld's forecast read the same map, so its births are found once.
+#[derive(Clone, Copy)]
+pub struct LandWeather {
+    pub climate: &'static WorldClimate,
+    pub map: &'static WeatherMap<'static>,
+}
+
+impl LandWeather {
+    /// The map over the game's data at `arena2`, on the shared sky's calendar.
+    pub fn load(arena2: &Path) -> Result<Self, String> {
+        let climate: &'static WorldClimate = Box::leak(Box::new(WorldClimate::load(arena2)?));
+        let map = Box::leak(Box::new(WeatherMap::new(climate, Some(SkyLaw::default()))));
+        Ok(LandWeather { climate, map })
+    }
+
+    /// overworldForecastHost.js `hereAt`: field (x, z)'s next HERE_HOURS at the weather's `minute` (its whole minute),
+    /// read off one walk of the map over the hours (`weatherSpan`).
+    // shortcut: the first change's minute is the quarter hour's (no `changeAt` bisection); add it if the line is off.
+    pub fn forecast_at(&self, x: f64, z: f64, minute: f64) -> Forecast {
+        let m = minute.floor();
+        let span = self.map.weather_span(x, z, m, m + HERE_HOURS * 60.0);
+        self.map.forecast_at(x, z, m, HERE_HOURS, HERE_STEP_MIN, None, None, Some(&span))
+    }
+
+    /// `wordAt`: the weather's word at field (x, z) and the whole minute.
+    pub fn word_at(&self, x: f64, z: f64, minute: f64) -> String {
+        word_name(self.map.weather_at(x, z, minute.floor(), None, None).word).to_string()
+    }
+}
+
 /// The lattice the snow host reads, over the world's climates and the shared sky's calendar.
 pub struct SnowFeed {
     pub lattice: SnowpackLattice<'static>,
@@ -73,13 +105,11 @@ pub struct SnowFeed {
 }
 
 impl SnowFeed {
-    /// The feed over the game's data at `arena2`. The climate, its weather map and its air are made once and kept for
-    /// the program's life (the lattice borrows them).
-    pub fn load(arena2: &Path) -> Result<Self, String> {
-        let climate: &'static WorldClimate = Box::leak(Box::new(WorldClimate::load(arena2)?));
-        let map: &'static WeatherMap<'static> = Box::leak(Box::new(WeatherMap::new(climate, Some(SkyLaw::default()))));
-        let air: &'static Air = Box::leak(Box::new(Air::new(Some(Box::new(AirClimate(climate))))));
-        Ok(SnowFeed { lattice: SnowpackLattice::new(map, air, i64::from(SPACING)), climate })
+    /// The feed over the land's weather map. Its air is made once and kept for the program's life (the lattice
+    /// borrows it).
+    pub fn new(w: LandWeather) -> Self {
+        let air: &'static Air = Box::leak(Box::new(Air::new(Some(Box::new(AirClimate(w.climate))))));
+        SnowFeed { lattice: SnowpackLattice::new(w.map, air, i64::from(SPACING)), climate: w.climate }
     }
 
     /// A lattice corner's cap line and ash share (`capOf`, `ashOf`).
@@ -101,7 +131,7 @@ mod tests {
     /// Skips without the game's data or the continent bake.
     fn feed() -> Option<SnowFeed> {
         let a = dfo_assets::arena2_path()?;
-        SnowFeed::load(&a).map_err(|e| eprintln!("snow feed: {e}, skipped")).ok()
+        LandWeather::load(&a).map(SnowFeed::new).map_err(|e| eprintln!("snow feed: {e}, skipped")).ok()
     }
 
     #[test]
@@ -144,5 +174,21 @@ mod tests {
         assert_eq!(w.len(), 1);
         let w = super::super::snow_cover::window_made(&mut f.lattice, (1300, 75), t, gone);
         assert_eq!(w.len(), 2, "the made one kept, one more made");
+    }
+
+    #[test]
+    fn the_land_weather_forecasts_here_on_the_bay_and_past_it() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(w) = LandWeather::load(&a).map_err(|e| eprintln!("land weather: {e}, skipped")) else { return };
+        let t = dfo_travel::clock::shared_classic_minutes(1.9e12);
+        // Daggerfall's pixel, and Skyrim's past the Bay
+        for (px, py) in [(207.0, 213.0), (2600.0, 150.0)] {
+            let (x, z) = dfo_travel::weather_field::field_of_pixel_local(px, py, 400.0, 400.0);
+            let fc = w.forecast_at(x, z, t);
+            assert_eq!(fc.steps.len(), 24, "six hours by the quarter");
+            assert_eq!(word_name(fc.now.word), w.word_at(x, z, t), "the line's now is the word here");
+            let line = dfo_travel::ow_forecast::here_line(&fc, HERE_HOURS);
+            assert!(!line.is_empty(), "{px},{py}: a line");
+        }
     }
 }

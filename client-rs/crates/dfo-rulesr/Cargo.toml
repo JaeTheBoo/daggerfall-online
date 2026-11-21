@@ -1,0 +1,36 @@
+[package]
+name = "dfo-rulesr"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The rules the earlier rounds left as too large: a region's roads past the Bay, a town's meet across a pixel's edge, the jungle's storeys and roadside pairs, a front door's lock ladder and a Hollow's find."
+
+[dependencies]
+# V8's Math (hypot, sin, cos, atan2, acos) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the land the routes are costed on, the region's links, the carved waters, a pixel's key, the walk law, the tile draw,
+# the road bands, the trails, the jungle's region and a town's ground mask
+dfo-terrain = { path = "../dfo-terrain" }
+# the jungle's trees: their records and measures, the graht-oaks and the canopy's share (jungleModels.js,
+# grahtOaks.js)
+dfo-scene = { path = "../dfo-scene" }
+# the jungle's tile pass, its numbers and groundAt (jungleNature.js's rule half, terrainNature.js)
+dfo-rulesg = { path = "../dfo-rulesg" }
+# labelLand (tamrielLandPieces.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# the door ladder's helpers: a home's door prompt and votes (dfo-realm), the greeting and locks (dfo-sysa), the lock
+# text (dfo-trades), the shared bash roll (dfo-rulesf), the guild words (dfo-society) and JS's number text (dfo-js)
+dfo-realm = { path = "../dfo-realm" }
+dfo-sysa = { path = "../dfo-sysa" }
+dfo-trades = { path = "../dfo-trades" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+dfo-society = { path = "../dfo-society" }
+dfo-js = { path = "../dfo-js" }
+# a Hollow's site and template pick (sdSite.js)
+dfo-events = { path = "../dfo-events" }
+indexmap = "2"
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }

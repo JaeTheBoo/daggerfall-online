@@ -271,6 +271,9 @@ pub struct Peer {
     pub lv: Value,
     /// Its guild tag, as the relay stamped it: null for none.
     pub gt: Value,
+    /// Its aura and armory kit, as its newest introduction said them (`readAura`, `readArmory`): null for none.
+    pub au: Value,
+    pub ak: Value,
 }
 
 /// What this session remembers of a peer it was introduced to (`_known`).
@@ -281,6 +284,8 @@ struct Known {
     sub: Option<String>,
     lv: Value,
     gt: Value,
+    au: Value,
+    ak: Value,
 }
 
 /// The session's counters (`stats`).
@@ -751,6 +756,12 @@ impl RelaySession {
     /// welcome's `v` at WORLD_WIDE_RELAY_MIN or past it).
     pub fn gate_lanes_ok(&self) -> bool {
         rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::WORLD_WIDE_RELAY_MIN)
+    }
+
+    /// src/net/online.js `wildOk`: the relay referees the open zone (wire.js relaySupportsWildRef, the welcome's `v`
+    /// at WILD_REF_RELAY_MIN or past it).
+    pub fn wild_ok(&self) -> bool {
+        rooms::relay_at_least(self.relay_v.as_deref(), dfo_wire::relay::limits::WILD_REF_RELAY_MIN)
     }
 
     pub fn retry_at(&self) -> Option<f64> {
@@ -2294,12 +2305,16 @@ impl RelaySession {
                 }
                 have.lv = peers_law::read_renown(p);
                 have.gt = peers_law::read_guild_tag(p);
+                have.au = peers_law::read_aura(p);
+                have.ak = peers_law::read_armory(p);
                 let k = Known {
                     name: have.name.clone(),
                     look: have.look.clone(),
                     sub: have.sub.clone(),
                     lv: have.lv.clone(),
                     gt: have.gt.clone(),
+                    au: have.au.clone(),
+                    ak: have.ak.clone(),
                 };
                 self.remember(id, k);
                 let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
@@ -2322,6 +2337,8 @@ impl RelaySession {
             sub: sub_of(p),
             lv: peers_law::read_renown(p),
             gt: peers_law::read_guild_tag(p),
+            au: peers_law::read_aura(p),
+            ak: peers_law::read_armory(p),
         });
         let name = k.name.clone();
         let pose = valid_pose(p.get("pose").unwrap_or(&Value::Null));
@@ -2339,6 +2356,8 @@ impl RelaySession {
             unconfirmed: None,
             lv: k.lv.clone(),
             gt: k.gt.clone(),
+            au: k.au.clone(),
+            ak: k.ak.clone(),
         };
         if told {
             self.remember(id, k);

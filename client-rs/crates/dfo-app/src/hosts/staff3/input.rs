@@ -287,7 +287,8 @@ pub fn claim_editor(
                     let part = parts.and_then(|ps| ps.iter().find(|p| p["key"].as_str() == key));
                     if let Some(p) = part {
                         let bytes = p["mesh"].as_str().and_then(|sha| stand.assets.get(sha));
-                        uv.open(p, n.parse().unwrap_or(0), bytes);
+                        let pic = |sha: &str| stand.assets.get(sha).and_then(super::poi_uv::png_size);
+                        uv.open(p, n.parse().unwrap_or(0), bytes, &pic);
                     }
                 }
                 ("Redo", _) => drop(poi.edit.redo()),

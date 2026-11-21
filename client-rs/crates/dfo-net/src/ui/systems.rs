@@ -81,6 +81,8 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &SystemsBooks) -> Option
         ("growth", "Choose" | "Reset" | "Swap") => Local(SPEC_ACT),
 
         ("legacy", "None" | "Close") | ("succession", "None") => Window,
+        // pkg-winrows-talk
+        ("legacy", "Topic") => Local("legacyHost.js topicRows: the topic's answer (answerTopic, answerDeed)"),
         ("legacy" | "succession", "Model") => Local("chargenSession.js: the founding model"),
         ("legacy" | "succession", "Choose" | "Act" | "End") | ("succession", "Close") => {
             Local("legacyDoor.js: the legacy rules")

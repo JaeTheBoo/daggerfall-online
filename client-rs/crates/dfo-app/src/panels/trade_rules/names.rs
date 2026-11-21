@@ -26,6 +26,54 @@ pub fn recipe_name(id: &str) -> String {
         .map_or_else(|| id.to_string(), str::to_string)
 }
 
+/// itemInfo.js `itemLongName(item)` of a pack piece (its save record).
+pub fn piece_name(it: &serde_json::Value) -> String {
+    match dfo_items::Item::from_value(it) {
+        Some(i) => crate::itemart::rules().item_long_name(&i, Default::default()),
+        None => it.get("name").and_then(serde_json::Value::as_str).unwrap_or("a crafted piece").to_string(),
+    }
+}
+
+/// src/scenes/marketPiecesHost.js `marketPieceName(piece)`: a listed piece's record (`{ recipe, quality, seed, maker,
+/// provenance, ... }`) minted (smithItems.js mintPiece) and named (itemLongName), kept by its provenance id; 'a crafted
+/// piece' with no provenance or a recipe this client does not mint.
+pub fn minted_piece_name(piece: &serde_json::Value) -> String {
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    thread_local! {
+        static NAMES: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
+    }
+    let Some(prov) = piece.get("provenance").filter(|p| p.as_str().is_some_and(|s| !s.is_empty())) else {
+        return "a crafted piece".into();
+    };
+    let key = prov.as_str().unwrap_or_default().to_string();
+    if let Some(n) = NAMES.with(|m| m.borrow().get(&key).cloned()) {
+        return n;
+    }
+    let n = with_smith(|smith| smith.mint_piece(&dfo_rulesd::systems::smith_mint::Made::of(piece), prov)).map_or_else(
+        || "a crafted piece".to_string(),
+        |it| crate::itemart::rules().item_long_name(&it, Default::default()),
+    );
+    NAMES.with(|m| m.borrow_mut().insert(key, n.clone()));
+    n
+}
+
+/// The anvil's mint (smithItems.js) over the catalogue, read once.
+fn with_smith<T>(f: impl FnOnce(&dfo_rulesd::systems::smith_mint::Smith) -> T) -> T {
+    use std::sync::OnceLock;
+    static GEN: OnceLock<dfo_loot::generate::Gen> = OnceLock::new();
+    let gen = GEN.get_or_init(|| dfo_loot::generate::Gen::new(crate::itemart::rules().clone()));
+    let mut ladder = dfo_loot::rarity::Ladder::new(&gen.rules);
+    ladder.hooks.recipe = Some(dfo_rulesd::systems::smith_mint::recipe_hook());
+    f(&dfo_rulesd::systems::smith_mint::Smith { gen, ladder: &ladder })
+}
+
+/// smithItems.js `mintMarketPiece(piece)`: a market record (bought, collected, or back off a listing) minted from its
+/// record as the anvil mints it, at its wear. None with no provenance or a recipe this client does not mint.
+pub fn mint_market_piece(piece: &serde_json::Value) -> Option<dfo_items::Item> {
+    with_smith(|smith| smith.mint_market_piece(piece))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

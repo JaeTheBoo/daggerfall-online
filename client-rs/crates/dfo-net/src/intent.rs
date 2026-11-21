@@ -15,6 +15,7 @@ use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSou
 use dfo_items::Item;
 use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
+use serde_json::Value;
 
 /// A world source fed by the sessions.
 #[derive(Debug, Default)]
@@ -30,11 +31,28 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    // pkg-winrows-realmrows: the Roll's lease, standing and memberships are the netrows3 fields below (one set, typed)
+    /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
+    pub sign_in_line: Option<Option<i64>>,
+    /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
+    pub pieces_locked: Option<Vec<String>>,
+    /// The trade hold a checkpoint told (realmSaves.js:onTradeHeld), and its `tradeHeldWhy`.
+    pub trade_held: Option<String>,
+    pub trade_held_why: Option<Value>,
     /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
     marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The post box's last answer (`/v1/post/box`, src/net/serverPost.js look) and how many were heard.
+    pub post_box: Option<serde_json::Value>,
+    pub post_heard: u64,
+    /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
+    pub post_read: Vec<serde_json::Value>,
+    /// The season window's boards (src/scenes/seasonBookHost.js): each row's `{ state, data }`, by row id.
+    pub season_boards: serde_json::Map<String, serde_json::Value>,
+    /// The wall instant the boards were last asked (asked at a window's opening, no oftener than a minute).
+    season_asked: Option<f64>,
     /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
     pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
@@ -126,13 +144,19 @@ pub struct NetWorld {
     pub roll: crate::roll_tracker::RollTracker,
     pub roll_lease: Option<String>,
     pub roll_events: Vec<crate::roll_tracker::RollEvent>,
+    // pkg-winrows-wsscene: the scene's wire words for the windows (region welcome travellers, foes' trait wires)
+    pub scene_words: crate::scene_words::SceneWords,
     /// The twenty-two as the character holds them (`read()`), None before its store stands; the Roll's word lands here.
     pub roll_values: Option<crate::roll_tracker::Reps>,
     pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
+    // pkg-winrows-realmrows: what the window rows already told of the realm's holds (realmSaves.js lockedKeys, the
+    // hold's last moved state `(reason, until)`), so each is said once as its hook fires
+    pub pieces_told: Vec<String>,
+    pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
-pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`, `onRaid`).
+pub const SCENE3_WORDS: [&str; 4] = ["onWildRef", "onWildRoom", "onSerpent", "onRaid"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
@@ -277,9 +301,21 @@ impl NetWorld {
         self.sky.minutes_at(self.wall)
     }
 
+    // pkg-winrows-timers
+    /// Whether the relay's clock has been heard (world.js `_sharedClockHeard`): before it every relay moment would
+    /// count on this machine's clock.
+    pub fn clock_heard(&self) -> bool {
+        self.sky.clock_heard()
+    }
+
     /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
     pub fn relay_now(&self, wall_ms: f64) -> f64 {
         self.sky.relay_now(wall_ms)
+    }
+
+    /// The sky's clock held `offset_ms` off the wall, as a relay's clock word sets it: a local run's own hour.
+    pub fn hold_clock(&mut self, offset_ms: f64) {
+        self.sky.heard_clock(offset_ms);
     }
 
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
@@ -360,8 +396,31 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
+        if let Some(r) = self.acct.press(ask) {
+            return r; // pkg-panels-acct
+        }
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
+        }
+        if ask.screen == "broker" && ask.verb == "Open" {
+            self.open.want_door(Some("broker")); // pkg-panels-trade: world.js openBroker
+            return UiRoute::Window; // pkg-panels-trade
+        }
+        if let Some(r) = self.trade.route_spire(ask, self.wall) {
+            for l in std::mem::take(&mut self.trade.said) {
+                self.events.push(Event::Notice(l)); // pkg-panels-trade
+            }
+            return r; // pkg-panels-trade
+        }
+        if let Some(r) = self.trade.route_bounty(ask) {
+            return r; // pkg-panels-trade
+        }
+        if ask.screen == "pause" && ask.verb == "Season" && ask.args.first().map(String::as_str) == Some("Open") {
+            self.ask_season_boards();
+            return UiRoute::Window;
+        }
+        if ask.screen == "arena" {
+            return ui::arena_gate::route(&ask.verb); // pkg-dungeon-windows
         }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
@@ -379,6 +438,18 @@ impl NetWorld {
     /// The account read's data, once answered.
     pub fn account_read(&self) -> Option<&serde_json::Value> {
         self.account_read.as_ref()
+    }
+
+    /// A trade panel's press that is a realm act (ui/lend_trade.rs): its account request, `Some(None)` when it cannot be
+    /// asked, None for another press. // pkg-panels-trade
+    pub fn trade_realm_act(&mut self, ask: &dfo_intent::UiAsk) -> Option<Option<ui::Ask>> {
+        ui::lend_trade::realm_act(ask, &mut self.books.social, self.trade.vendors.as_ref())
+        // pkg-panels-trade
+    }
+
+    /// A line the trade panels' hosts say (bountyHost.js deps.say), as a HUD notice. // pkg-panels-trade
+    pub fn trade_said(&mut self, line: String) {
+        self.events.push(Event::Notice(line)); // pkg-panels-trade
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
@@ -403,7 +474,87 @@ impl NetWorld {
         ) {
             asks.push(a);
         }
+        asks.extend(self.open.decor_again(&self.acct, self.wall)); // pkg-panels-open
         asks
+    }
+
+    /// seasonBookHost.js read({ opening }): the boards asked as the window opens, at most once a minute, and only for
+    /// someone signed in; each row reads "asking" until its answer lands.
+    fn ask_season_boards(&mut self) {
+        const FRESH_MS: f64 = 60_000.0;
+        if !self.signed_in || self.season_asked.is_some_and(|t| self.wall - t < FRESH_MS) {
+            return;
+        }
+        self.season_asked = Some(self.wall);
+        let ar = crate::account_routes::account_arena_board;
+        let asks = [
+            ("arena", ar()),
+            ("spire", crate::account_routes::account_eg_board()),
+            ("iliac", crate::account_routes::account_iliac_board()),
+            ("gambit", crate::account_routes::account_gambit_board()),
+        ];
+        for (row, a) in asks {
+            if let Ok(a) = a {
+                self.season_boards.insert(row.into(), serde_json::json!({ "state": "asking" }));
+                self.trade.asks.push(a);
+            }
+        }
+    }
+
+    /// A season board's answer kept under its row; an `/v1/eg/board` answer is the breach's too, so it is not taken.
+    fn heard_season(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let row = match path {
+            "/v1/arena/board" => "arena",
+            "/v1/eg/board" => "spire",
+            "/v1/iliac/board" => "iliac",
+            "/v1/gambit/board" => "gambit",
+            _ => return false,
+        };
+        if !self.season_boards.contains_key(row) {
+            return false;
+        }
+        let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
+        let state = if ok { "ok" } else { "failed" };
+        let data = answer.get("data").cloned().unwrap_or(serde_json::Value::Null);
+        self.season_boards.insert(row.into(), serde_json::json!({ "state": state, "data": data }));
+        row != "spire"
+    }
+
+    /// src/net/serverPost.js: the box's look and a piece's read, kept for the post window; the route's books learn the
+    /// heads (a gift still waiting is never thrown) and the pieces read (opened once a sitting).
+    fn heard_post(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let data = answer.get("data").unwrap_or(answer);
+        match path {
+            "/v1/post/box" => {
+                let e = &mut self.books.enh;
+                e.post_looking = false;
+                let heads = data.get("post").and_then(|p| p.as_array()).map(Vec::as_slice).unwrap_or(&[]);
+                e.post = heads
+                    .iter()
+                    .filter_map(|h| {
+                        Some(ui::enh::PostHead {
+                            id: h.get("id")?.as_str()?.to_string(),
+                            item: h.get("item").is_some_and(|i| !i.is_null()),
+                            claimed: h.get("claimed") == Some(&serde_json::Value::Bool(true)),
+                        })
+                    })
+                    .collect();
+                self.post_box = Some(answer.clone());
+                self.post_heard += 1;
+                true
+            }
+            "/v1/post/read" => {
+                if let Some(p) = data.get("post").filter(|p| p.get("id").is_some()) {
+                    let id = p.get("id").cloned();
+                    self.books.enh.post_opened.extend(id.as_ref().and_then(|i| i.as_str()).map(str::to_string));
+                    self.post_read.retain(|q| q.get("id") != id.as_ref());
+                    self.post_read.push(p.clone());
+                    self.post_heard += 1;
+                }
+                true
+            }
+            _ => false,
+        }
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
@@ -433,6 +584,9 @@ impl NetWorld {
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         // pkg-panels-open
         self.open.heard_account(ask.route, answer);
+        if self.heard_post(&ask.path, answer) || self.heard_season(&ask.path, answer) {
+            return true;
+        }
         // pkg-worldhosts
         if self.seats.heard(ask, answer, self.wall) {
             return true;
@@ -740,6 +894,12 @@ impl NetWorld {
                 }
                 self.host_words.push((*on, args.clone()));
             }
+            // pkg-winrows-wsscene
+            self.scene_words.foes(on, args);
+        }
+        // pkg-winrows-wsscene: a region room's welcome reads its travellers whole (src/net/online.js welcome `tr`)
+        if let relay::Event::Welcomed { room, frame } = ev {
+            self.scene_words.welcomed(room, frame, "");
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -843,7 +1003,18 @@ impl WorldSource for NetWorld {
                 Intent::Look { .. } => {}
                 Intent::Jump => self.jump = true,
                 Intent::Crouch => self.crouch = true,
-                act => self.acts.push(act.clone()),
+                act => {
+                    if let Intent::UseItem { item } = act {
+                        self.trade.used.push(*item); // pkg-panels-trade
+                    }
+                    // mountRig.js onMode: the mode is set on this client; the saddle panel reads it off the view
+                    if let Intent::Ui(a) = act {
+                        if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
+                            self.view.transport = a.args.first().cloned().unwrap_or_default();
+                        }
+                    }
+                    self.acts.push(act.clone())
+                }
             }
         }
     }
@@ -932,6 +1103,20 @@ mod tests {
         let m = w.motor_input();
         assert_eq!((m.forward, m.jump), (-1.0, false), "keys hold, a jump is one tick");
         assert_eq!(w.view().pose.yaw, 0.5, "a look that is not a number is no look");
+    }
+
+    #[test]
+    fn the_transport_windows_mode_stands_in_the_view() {
+        let mut w = NetWorld::new();
+        assert_eq!(w.view().transport, "", "on foot");
+        let mode =
+            |m: &str| Intent::Ui(UiAsk { screen: "transport".into(), verb: "Mode".into(), args: vec![m.into()] });
+        w.tick(1.0 / 60.0, &[mode("Cart")]);
+        assert_eq!(w.view().transport, "Cart");
+        assert_eq!(w.take_acts(), vec![mode("Cart")], "the ask still goes its way");
+        let other = Intent::Ui(UiAsk { screen: "bank".into(), verb: "Mode".into(), args: vec!["Horse".into()] });
+        w.tick(1.0 / 60.0, &[other]);
+        assert_eq!(w.view().transport, "Cart", "another window's Mode is not the transport's");
     }
 
     #[test]

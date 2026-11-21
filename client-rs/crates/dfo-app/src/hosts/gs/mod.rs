@@ -15,6 +15,11 @@
 pub mod blow;
 pub mod body;
 pub mod maul;
+pub mod own_attack;
+pub mod own_targets;
+// shortcut: the pool stands no foe in play yet; the dungeon's spawn hands it its own foes next.
+pub mod own_foes;
+pub mod own_loot;
 pub mod pump;
 pub mod swing;
 pub mod told;
@@ -58,6 +63,13 @@ pub fn wielder_ctx(p: &dfo_intent::Player) -> dfo_combat::swing::SwingCtx {
 pub fn blade_of(save: &Value) -> Option<Value> {
     let worn = |it: &&Value| it.get("equipSlot").and_then(Value::as_f64) == Some(19.0);
     save.get("items").and_then(Value::as_array)?.iter().find(worn).cloned()
+}
+
+/// Whether the blade is a bow (dfo-items SHORT_BOW, LONG_BOW).
+pub fn is_bow(blade: Option<&Value>) -> bool {
+    use dfo_items::weapons::w;
+    let t = blade.and_then(|b| b.get("templateIndex")).and_then(Value::as_i64);
+    t == Some(w::SHORT_BOW) || t == Some(w::LONG_BOW)
 }
 
 /// A verdict the page plays (its sound, blood, cry and number): the server's numbers, never the page's roll.
@@ -128,6 +140,10 @@ pub struct GsDisplay {
     pub asks: Vec<crate::hosts::windows::corpse::CorpseAsk>,
     /// The damage frame's pass (dfo_rulesm served_swings): which reached foes wait for the server's verdict.
     pub served: dfo_rulesm::served_swings::ServedSwings,
+    /// The bow's machine, when the hand holds one; the shots loosed, for their numbers; when the draw began.
+    bow: dfo_combat::swing::WeaponMachine,
+    shots: u32,
+    drawn_at: Option<f64>,
     /// The local player's weapon machine.
     machine: dfo_combat::swing::WeaponMachine,
 }
@@ -146,6 +162,9 @@ impl Default for GsDisplay {
             asks: Default::default(),
             served: Default::default(),
             machine: dfo_combat::swing::WeaponMachine::new(false, false),
+            bow: dfo_combat::swing::WeaponMachine::new(true, false),
+            shots: 0,
+            drawn_at: None,
         }
     }
 }
@@ -198,6 +217,7 @@ impl GsDisplay {
         self.bodies.pump(now, lane.as_deref(), &mut out);
         // the room's words on containers the server judges carry its verdicts on this player's room claims
         for (_, l) in &out.words {
+            dungeon.room.hear(l, lane.as_deref()); // hosts3-gaps6: a layout body's state
             for y in l.iter().filter_map(|w| w.get("y")).filter_map(Value::as_array).flatten() {
                 let (Some(id), Some(g)) = (y.get(0).and_then(Value::as_str), y.get(1).and_then(Value::as_f64)) else {
                     continue;
@@ -206,7 +226,7 @@ impl GsDisplay {
                 out.lines.extend(dungeon.room.verdict(id, g, false, why));
             }
         }
-        out.up.extend(dungeon.led.told.drain(..).filter_map(|t| told::tell(&t)));
+        out.up.extend(dungeon.led.told.drain(..).flat_map(|t| told::tell(&t)));
         self.last = out;
         &self.last
     }
@@ -254,6 +274,7 @@ impl GsDisplay {
                 out.plays.push(Play::Harm(frame.get("dmg").and_then(Value::as_f64).unwrap_or(0.0)));
             }
             HostEvent::Foes(FoesEvent::Apply(data)) => {
+                d.layout.apply(data, now); // hosts3-gaps6
                 if let Some(bw) = data.get("bw").and_then(Value::as_array) {
                     d.bodies.hear(GS_FOE_OWNER, data.get("k").and_then(Value::as_str), bw);
                 }
@@ -365,27 +386,35 @@ impl GsDisplay {
         use dfo_rulesm::served_swings::ReachedFoe;
         let keys = self.swings.reached(pool, eye, fwd);
         // gsBlowHost.js servedSwings at the damage frame: each reached foe the held door holds is the server's
+        // hosts3-gaps6: a layout foe the server streams is the room's own (dungeon::layout_foes), by its number
+        let layout = |k: u64| {
+            let f = pool.get(k).filter(|f| f.owner == GS_FOE_OWNER)?;
+            crate::hosts::dungeon::layout_foes::LayoutFoes::number_of(f.id)
+        };
         let reached: Vec<ReachedFoe> = keys
             .iter()
             .map(|k| ReachedFoe {
                 id: *k,
                 led_held: self.swings.of(*k).is_some(),
-                own_from: true,
-                room_foe: false,
+                own_from: layout(*k).is_none(),
+                room_foe: layout(*k).is_some(),
                 enc_id: None,
                 gs: self.swings.of(*k).map(|i| i as f64),
                 sur_i: None,
-                index: -1.0,
+                index: layout(*k).map_or(-1.0, |i| i as f64),
             })
             .collect();
-        let led: Vec<u64> =
-            self.served.swing(&reached, false, now).into_iter().filter(|r| r.led).map(|r| r.foe).collect();
         let mut n = 0;
-        for k in led {
-            let feet = pool.get(k).map(|f| f.feet);
+        for r in self.served.swing(&reached, true, now).into_iter().filter(|r| r.served) {
+            let feet = pool.get(r.foe).map(|f| f.feet);
             let hand =
                 blow::SwingHand { way: way.map(str::to_owned), blade: blade.cloned(), feet, ..Default::default() };
-            n += usize::from(self.swings.struck(&mut self.blows, k, now, hand));
+            let went = match (r.led, layout(r.foe)) {
+                (true, _) => self.swings.struck(&mut self.blows, r.foe, now, hand.clone()),
+                (false, Some(i)) => self.swings.struck_layout(&mut self.blows, i, now, hand.clone()),
+                (false, None) => false,
+            };
+            n += usize::from(went);
         }
         n
     }
@@ -412,6 +441,36 @@ impl GsDisplay {
         }
         let state = self.machine.state;
         self.machine.step(dt_s, speed, ctx).contains(&MachineEvent::Hit).then(|| state.name())
+    }
+
+    /// The player's bow (weaponStates.js's bow machine): a press at rest draws (`StrikeUp`), a press while drawn
+    /// looses (`StrikeDown`), and at the machine's `hit` the shaft leaves: answers how long it was drawn, ms
+    /// (playerWeapon.js `lastDrawMs`).
+    // shortcut: the input has no release, so the second press stands for letting go of the first.
+    pub fn bow_step(&mut self, dt_s: f64, pressed: bool, speed: f64, now: f64) -> Option<f64> {
+        use dfo_combat::swing::{MachineEvent, WeaponState};
+        if pressed {
+            let state = self.bow.state;
+            match state {
+                WeaponState::Idle if self.bow.attack(WeaponState::StrikeUp) => self.drawn_at = Some(now),
+                WeaponState::StrikeUp => _ = self.bow.attack(WeaponState::StrikeDown),
+                _ => {}
+            }
+        }
+        let hit = self.bow.step(dt_s, speed, None).contains(&MachineEvent::Hit);
+        hit.then(|| self.drawn_at.take().map_or(0.0, |at| now - at))
+    }
+
+    /// gsFoesHost.js's shot door (`setShotDoor`, live and in a dungeon): the shaft loosed from `eye` along `fwd` goes
+    /// up as its `shot` (gsShots.js gsShotOf) and is kept for its verdict (gsBlowHost.js sendServedShot). The server
+    /// flies it. Answers the frame's number.
+    pub fn loose(&mut self, eye: [f64; 3], fwd: [f64; 3], draw_ms: f64, bow: Option<&Value>) -> u32 {
+        self.shots += 1;
+        let pos = swing::player_arrow_origin(eye, fwd, false);
+        let f = swing::shot_of(pos, fwd, draw_ms, self.shots, bow);
+        let n = f["n"].as_u64().unwrap_or(1) as u32;
+        self.swings.shot(&mut self.blows, f, n);
+        n
     }
 
     /// `--scene gs`: the offline sample, what a dungeon's server would say on its first frames (its welcome, a foe it
@@ -578,5 +637,20 @@ mod tests {
         assert_eq!(g.swing_step(0.0, true, 50.0, None), None, "the press itself lands nothing");
         let hit = (0..200).find_map(|_| g.swing_step(1.0 / 60.0, false, 50.0, None));
         assert!(hit.is_some_and(|w| w.starts_with("Strike")), "{hit:?}");
+    }
+
+    #[test]
+    fn a_bow_draws_on_one_press_and_looses_its_shot_on_the_next() {
+        let mut g = GsDisplay::default();
+        assert_eq!(g.bow_step(0.0, true, 50.0, 0.0), None);
+        for i in 0..30 {
+            assert_eq!(g.bow_step(1.0 / 60.0, false, 50.0, f64::from(i)), None, "held drawn");
+        }
+        let dr = (0..120).find_map(|i| g.bow_step(1.0 / 60.0, i == 0, 50.0, 1000.0 + f64::from(i)));
+        assert!(dr.is_some_and(|d| d >= 1000.0), "{dr:?}");
+        assert_eq!(g.loose([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], 1000.0, None), 1);
+        let f = &g.swings.queued[0];
+        assert_eq!((&f["t"], &f["n"], &f["dr"], &f["w"]), (&json!("shot"), &json!(1), &json!(1000), &json!([0, 0])));
+        assert!(g.blows.verdict(&json!({ "t": "blow", "i": 2, "d": 3, "sh": 1 }), 0.0).is_some());
     }
 }

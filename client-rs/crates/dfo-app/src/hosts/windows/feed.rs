@@ -187,6 +187,32 @@ pub trait WindowRows {
     fn econ_town(&self) -> Option<(f64, f64, i32, i32)> {
         self.town_here().map(|t| (t.map_id, t.location_type as f64, t.px, t.py))
     }
+    // pkg-winrows-econroute
+    /// townEconHost.js witness `locAt(px, py)`: the town's (region, location index), None when the map is not read.
+    fn econ_place(&self, _map_id: f64) -> Option<(f64, f64)> {
+        None
+    }
+    /// townEconHost.js `towns.me`: the signed-in account (`storedSession().id`), None before sign-in.
+    fn econ_me(&self) -> Option<String> {
+        None
+    }
+    /// townEconHost.js `relayNowS`: the relay's clock, whole seconds, None before it is heard.
+    fn econ_relay_now_s(&self) -> Option<f64> {
+        None
+    }
+    /// world.js legacyDeps `here()` (legacyHere): `{ pixel, region, mode, loc, mapId }`, None unread.
+    fn legacy_here(&self) -> Option<Value> {
+        None
+    }
+    /// world.js legacyDeps `gold()` (legacyGold): the one played's purse.
+    fn legacy_gold(&self) -> Option<f64> {
+        None
+    }
+    /// world.js legacyDeps `killer()`: who struck the one played down.
+    fn legacy_killer(&self) -> Option<String> {
+        None
+    }
+    // pkg-winrows-econroute end
     // pkg-winrows-legacy
     /// src/scenes/legacyHost.js `deps.on()`: Project Legacy runs for the one played (chargen done).
     fn legacy_on(&self) -> bool {

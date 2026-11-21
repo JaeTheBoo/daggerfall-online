@@ -498,6 +498,30 @@ impl SeaHosts {
         }
     }
 
+    /// The account's answer to one of my asks (`{ ok, error, data }`): a board read (its data, or the refusal's
+    /// sentence, `accountRefusalText`) or a wreck's carry (the receipt is the ask's first word).
+    pub fn heard(&mut self, now: f64, verb: &str, args: &[String], reply: &Value) {
+        let ok = reply.get("ok") == Some(&Value::Bool(true));
+        let error = reply.get("error").and_then(Value::as_str).unwrap_or("server");
+        let board = if ok {
+            Ok(reply.get("data").cloned().unwrap_or(Value::Null))
+        } else {
+            Err(dfo_net::account::account_refusal_text(error).to_owned())
+        };
+        match verb {
+            "sea-season" => self.season.answered(now, board),
+            "sea-bounty" => self.bounty.answered(now, board),
+            "sea-wreck" => {
+                let rc = Value::String(args.first().cloned().unwrap_or_default());
+                let r = read_sea_wreck(&rc).and_then(|c| c.claims.get("r").and_then(Value::as_str).map(str::to_owned));
+                if let Some(r) = r {
+                    self.wreck_answered(now, &r, (!ok).then_some(error));
+                }
+            }
+            _ => {}
+        }
+    }
+
     /// A press in the shipmaster's window (createShipyardHost `act`): every act of gold or a ship goes to the server.
     pub fn shipyard_act(&self, site: &str, verb: &str, a: Option<&str>, b: Option<&str>, out: &mut Out) {
         let mut args = vec![site.to_owned()];
@@ -570,6 +594,21 @@ mod tests {
         let mut out = Out::default();
         h.step(5011.0, &feed, &mut out);
         assert_eq!(out.intents.len(), 1, "the bounty read again after its retry");
+    }
+
+    #[test]
+    fn the_accounts_answers_land_on_their_boards_and_a_refusal_says_its_sentence() {
+        let mut h = SeaHosts::default();
+        let feed = SeaFeed { live: true, office: true, ..SeaFeed::default() };
+        h.step(0.0, &feed, &mut Out::default());
+        let board = serde_json::json!({ "ok": true, "data": { "season": 2 } });
+        h.heard(10.0, "sea-season", &[], &board);
+        assert_eq!(h.season.board, Some(serde_json::json!({ "season": 2 })));
+        h.heard(10.0, "sea-bounty", &[], &serde_json::json!({ "ok": false, "error": "rate" }));
+        assert_eq!(h.bounty.line.as_deref(), Some(dfo_net::account::account_refusal_text("rate")));
+        let mut out = Out::default();
+        h.step(20.0, &feed, &mut out);
+        assert!(out.intents.is_empty(), "both boards wait their time");
     }
 
     #[test]

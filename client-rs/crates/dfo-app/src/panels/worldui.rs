@@ -492,10 +492,18 @@ impl Panel for Firmament {
             Some(FirmamentRequest::Respec) => {
                 Out::Confirm { tag: "respec", rows: vec!["Clear every star you hold?".into()] }
             }
+            // pkg-panels-acct: openShare's box: the code to copy, and a pasted one loaded (firmamentWindow.js loadBuild)
+            Some(FirmamentRequest::Share) => {
+                Out::Field { tag: "build", label: "Build code".into(), value: s.build_code().unwrap_or_default() }
+            } // pkg-panels-acct
             Some(r) => Out::Send(req(PanelId::Firmament, &r)),
         }
     }
     fn answered(&mut self, tag: &'static str, _text: String, _c: &PCtx) -> Out {
+        if tag == "build" {
+            return Out::Send(super::ask_named("firmament", "Load", vec![_text]));
+            // pkg-panels-acct
+        }
         let r = if tag == "accept" { FirmamentRequest::Accept } else { FirmamentRequest::Respec };
         Out::Send(req(PanelId::Firmament, &r))
     }

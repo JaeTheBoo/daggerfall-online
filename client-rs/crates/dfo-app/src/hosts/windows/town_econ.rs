@@ -17,8 +17,7 @@ pub const SCREEN: &str = "town";
 /// The market bands kept, a town a living-world day.
 pub const MARKET_BANDS_MAX: usize = 4096;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("townEcon", "src/net/townEconBook.js:createTownEconBook (the players' shares, the Watch's ticks, seaDeal)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// A sea lane between two ports' map pixels.
 pub type Lane = ((i32, i32), (i32, i32));
@@ -35,6 +34,55 @@ pub struct TownEconHost {
     reported: HashMap<u32, f64>,
     /// townEconBook.js `due`: the page time the Watch's claim is next asked at.
     claim_at: Option<f64>,
+    // pkg-winrows-rulesp
+    /// townEconHost.js `createTownEconBook(...)`: made on the first online frame.
+    book: Option<dfo_rulesp::town_book::TownBook>,
+    /// The book's page: its storage, the signed-in account, the clocks and the die.
+    page: BookPage,
+    // pkg-winrows-econroute
+    /// The town walked into: its (region, location index) off the registry, which the book's report carries.
+    pub place: Option<(f64, f64)>,
+}
+
+/// The book's door onto the page (townEconHost.js's `storage`, `me`, `isTownPixel`, `relayNowS`).
+#[derive(Default)]
+pub struct BookPage {
+    pub now_ms: f64,
+    /// The signed-in account (`towns.me`), None before sign-in.
+    pub me: Option<String>,
+    /// The relay's clock, s, once heard (`clockHeard()`).
+    pub relay_now_s: Option<f64>,
+    /// The econ towns' map pixels (`isEconTown(locAt(x, y))`).
+    pub town_pixels: std::collections::HashSet<(i64, i64)>,
+    // shortcut: the storage lives for the page (appStorage is the device's); upgrade when the app's storage is fed.
+    store: HashMap<String, String>,
+    die: u64,
+}
+
+impl dfo_rulesp::town_book::TownBookHost for BookPage {
+    fn now_ms(&self) -> f64 {
+        self.now_ms
+    }
+    fn me(&self) -> Option<String> {
+        self.me.clone()
+    }
+    fn is_town_pixel(&self, x: f64, y: f64) -> bool {
+        self.town_pixels.contains(&(x as i64, y as i64))
+    }
+    fn relay_now_s(&self) -> Option<f64> {
+        self.relay_now_s
+    }
+    // CLIENT-DECIDES: a failed claim's jitter (src/net/backoff.js jittered) is the page's own die.
+    fn rand(&mut self) -> f64 {
+        self.die = self.die.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (self.die >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn get_item(&self, key: &str) -> Option<String> {
+        self.store.get(key).cloned()
+    }
+    fn set_item(&mut self, key: &str, value: String) {
+        self.store.insert(key.into(), value);
+    }
 }
 
 // pkg-winrows-drive
@@ -158,7 +206,23 @@ impl TownEconHost {
         py: i32,
         wall_ms: f64,
     ) -> Option<WinOut> {
-        let out = self.witness(online, map, location_type, px, py)?;
+        let mut out = self.witness(online, map, location_type, px, py)?;
+        if let Some(book) = self.book.as_mut() {
+            // townEconBook.js `witness(town)`: the book reports once a day with the Watch's receipt.
+            // townEconHost.js witness: `{ map, px, py, region, location }` off `locAt`; with no place read the book
+            // refuses the report.
+            let mut town = serde_json::json!({ "map": map, "px": px, "py": py });
+            if let Some((region, location)) = self.place {
+                town["region"] = region.into();
+                town["location"] = location.into();
+            }
+            book.witness(&mut self.page, &town);
+            out = self.book_asks();
+            if out.intents.is_empty() {
+                return None;
+            }
+            return Some(out);
+        }
         let day = dfo_netrest::laws::town_econ::town_day_of(wall_ms);
         let k = map as i64 as u32;
         if self.reported.get(&k) == Some(&day) {
@@ -171,19 +235,77 @@ impl TownEconHost {
         Some(out)
     }
 
-    /// townEconBook.js `due`: the Watch's claim asked every TOWN_ECON_CLAIM_EVERY_MS while online.
+    /// townEconBook.js `due`/`claim`: the book made once online, its Watch's ticks claimed when due and its shares read
+    /// again past their keeping; the book's asks become the frame's intents.
     pub fn claim_frame(&mut self, online: bool, now_ms: f64) -> WinOut {
-        use dfo_netrest::laws::books::TOWN_ECON_CLAIM_EVERY_MS;
         if !online {
             return WinOut::default();
         }
-        match self.claim_at {
-            Some(at) if now_ms < at => WinOut::default(),
-            _ => {
-                self.claim_at = Some(now_ms + TOWN_ECON_CLAIM_EVERY_MS);
-                WinOut { intents: vec![ask(SCREEN, "claim", &[])], ..Default::default() }
+        self.page.now_ms = now_ms;
+        // shortcut: the book's day turns at midnight (dayTurn.js dayTurnMs reads the page's start); feed it then.
+        let book = self.book.get_or_insert_with(|| dfo_rulesp::town_book::TownBook::new(0.0));
+        book.claim(&mut self.page, false);
+        book.refresh(&self.page);
+        self.book_asks()
+    }
+
+    /// The book's asks as requests to the world.
+    fn book_asks(&mut self) -> WinOut {
+        use dfo_rulesp::town_book::Ask;
+        let Some(book) = self.book.as_mut() else { return WinOut::default() };
+        let n = |x: f64| x.to_string();
+        let intents = book
+            .take_asks()
+            .into_iter()
+            .map(|a| match a {
+                Ask::Econ => ask(SCREEN, "econ", &[]),
+                Ask::Witness { town, receipt } => {
+                    let v = [n(town.map), n(town.px), n(town.py), n(town.region), n(town.location), receipt];
+                    ask(SCREEN, "witness", &v.iter().map(String::as_str).collect::<Vec<_>>())
+                }
+                Ask::Watch { receipts, sea } => {
+                    let (r, s) = (serde_json::json!(receipts).to_string(), serde_json::json!(sea).to_string());
+                    ask(SCREEN, "watch", &[&r, &s])
+                }
+            })
+            .collect();
+        WinOut { intents, ..Default::default() }
+    }
+
+    /// The book's door answered (`econ`, `witness`, `watch`), `None` where it failed. What it asks next goes out
+    /// with the next frame's asks.
+    pub fn book_answered(&mut self, verb: &str, r: Option<&Value>) {
+        let Some(book) = self.book.as_mut() else { return };
+        match verb {
+            "econ" => book.econ_answered(r),
+            "witness" => book.witness_answered(&mut self.page, r),
+            "watch" => {
+                book.watch_answered(&mut self.page, r);
             }
+            _ => {}
         }
+    }
+
+    /// townEconBook.js `keepWatch(r)`: the Watch's signed tick heard off the relay, kept (and claimed when due).
+    pub fn keep_watch(&mut self, r: &Value) -> WinOut {
+        let Some(book) = self.book.as_mut() else { return WinOut::default() };
+        book.keep_watch(&mut self.page, r);
+        self.book_asks()
+    }
+
+    /// townEconBook.js `seaDeal(px, py)`: a captain's dealing at a port vouched by a tick there.
+    pub fn sea_deal(&mut self, px: f64, py: f64) -> bool {
+        self.book.as_mut().is_some_and(|b| b.sea_deal(&mut self.page, px, py))
+    }
+
+    /// townEconBook.js `shareOf(mapId)`: the players' share of a town, 0 before the shares are heard.
+    pub fn share_of(&mut self, map: f64) -> f64 {
+        self.book.as_mut().map_or(0.0, |b| b.share_of(&mut self.page, &serde_json::json!(map)))
+    }
+
+    /// The book's page, for the host to feed the account and the relay's clock.
+    pub fn page(&mut self) -> &mut BookPage {
+        &mut self.page
     }
 
     /// `witness(mapId)`: the town walked into, reported once a day by the book; a town with an economy alone.
@@ -467,6 +589,19 @@ impl TownEconHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_book_is_made_online_and_reads_its_shares() {
+        let mut h = TownEconHost::default();
+        assert!(h.claim_frame(false, 0.0).intents.is_empty());
+        let out = h.claim_frame(true, 1.0);
+        assert_eq!(out.intents, vec![ask(SCREEN, "econ", &[])]);
+        assert!(h.claim_frame(true, 2.0).intents.is_empty(), "asked once while busy");
+        let r = serde_json::json!({ "ok": true, "data": { "towns": [] } });
+        h.book_answered("econ", Some(&r));
+        assert_eq!(h.share_of(5.0), 0.0);
+        assert!(!h.sea_deal(1.0, 1.0));
+    }
     use serde_json::json;
 
     // pkg-winrows-drive

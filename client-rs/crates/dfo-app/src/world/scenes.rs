@@ -105,6 +105,7 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 minutes: date_to_classic_minutes(&fall),
                 mode: DebugMode::Windy,
                 gust_test: true,
+                heading: None,
             });
             sections::stage_wilds(&mut s.sections, eye);
         }
@@ -271,6 +272,7 @@ mod tests {
         assert!(stage("elite", eye, 1e6).elite.is_some());
         let d = stage("dungeon", eye, 1e6);
         assert_eq!((d.blows.len(), d.tech_act.is_some()), (1, true), "a foe's blow and the player's Volley");
+        assert_eq!(WorldScene { blows: vec![], tech_act: None, ..d }, WorldScene::default());
     }
 
     #[test]

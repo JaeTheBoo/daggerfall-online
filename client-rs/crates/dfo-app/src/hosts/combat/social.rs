@@ -257,6 +257,15 @@ impl GrantOwed {
     pub fn due(&self, foe: &str) -> bool {
         self.due.contains_key(foe)
     }
+    /// Every foe whose grant is owed (`owner|id`, the pool's own naming), for the led host's stand (gsLedHost.js:208).
+    /// Its JS source, f._grantDue, is set only by grantOwed.js:27 `owe`, through grantHost.js:272 `owed` and :279
+    /// `member` (a stand this page made whose member did not come) and grantHost.js:484-487 `adopted` (a foe taken
+    /// over from a player who left). This page stands no foes of its own and adopts none (the FoePool holds only
+    /// other players' foes), so nothing calls `ask` here and the list stays empty. That is the JS behaviour for such a
+    /// page, not a gap.
+    pub fn due_keys(&self) -> Vec<String> {
+        self.due.keys().cloned().collect()
+    }
     /// `ask(f, kind)`: `held` the foe already holds a grant, `marked` it stands with a mark only a grant gives
     /// (`markedFoe`), `live` the grant law is on for this page.
     #[allow(clippy::too_many_arguments)]
@@ -350,6 +359,8 @@ pub struct SocialHosts {
     /// The Maul's claims: each claim, when its next ask is due, and whether an ask is out.
     mauls: Vec<(MaulClaim, f64, bool)>,
     collider: Option<Collider>,
+    /// The headstone presses taken since the last step (activateGrave).
+    pub presses: super::grave_press::GravePresses,
 }
 
 impl Default for SocialHosts {
@@ -376,6 +387,7 @@ impl Default for SocialHosts {
             baked: None,
             mauls: Vec::new(),
             collider: None,
+            presses: Default::default(),
         }
     }
 }
@@ -392,6 +404,17 @@ impl SocialHosts {
         out: &mut Out,
     ) {
         self.graves_heard(feed);
+        for p in std::mem::take(&mut self.presses.pending) {
+            match p {
+                super::grave_press::GravePress::Search { px, py, n } => {
+                    self.grave_searched(now, px, py, n, feed.minute, out)
+                }
+                super::grave_press::GravePress::TooFar => {
+                    out.mid.push(crate::hosts::interior::doors::TOO_FAR_TEXT.into())
+                }
+                super::grave_press::GravePress::Epitaph(t) => out.talk.push(t.into()),
+            }
+        }
         self.graves_frame(now, feed, out);
         if self.baked.as_ref() != Some(&view.place) {
             self.baked = Some(view.place.clone());
@@ -685,9 +708,15 @@ pub fn seat_hall_here(seat: &Value, mine: Option<&Value>) -> Option<Value> {
     let key = seat.get("key").cloned().unwrap_or(Value::Null);
     match tier {
         "palace" => {
-            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_i64).unwrap_or(0);
-            // shortcut: a guild's own powers table is read as none (the defaults); upgrade when the feed carries it.
-            let keeper = member && guild_may(rank, "decorate", None);
+            // guildLaw.js guildMay(Number(mine.rank), 'decorate', mine.powers ?? null): the guild's own table's row,
+            // else the law's
+            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_f64);
+            let row = mine.and_then(|m| m.get("powers")).filter(|t| !t.is_null()).and_then(|t| t.get("decorate"));
+            let may = |r: f64| match row.filter(|r| !r.is_null()) {
+                Some(row) => row.as_array().is_some_and(|a| a.iter().any(|x| x.as_f64() == Some(r))),
+                None => r.fract() == 0.0 && guild_may(r as i64, "decorate", None),
+            };
+            let keeper = member && rank.is_some_and(may);
             Some(json!({ "key": key, "name": name, "member": member, "keeper": keeper }))
         }
         "crown" => Some(json!({ "key": key, "name": name, "member": member, "heraldry": seat_banner_of(seat) })),
@@ -756,19 +785,30 @@ pub fn fill_online(
         Some(pl) => pl.pixel().map(|(x, y)| (f64::from(x), f64::from(y))),
         None => None,
     };
-    // shortcut: no room identity (worldModes.js roomIdentity: a dungeon's mapId and size, a building's key) reaches the
-    // client, so a ping stands in the open world only. Fill `room_id` once the place carries them.
-    feed.room_id = None;
+    // `room_id` (worldModes.js roomIdentity) is the caller's: it reads the place's MAPS row once a place.
+}
+
+/// The party ping's routes as the floor pass draws them (partyPingDraw.js): each ribbon dfo-society's dashed strip.
+pub fn ping_ribbons(d: &PingDraw) -> Vec<dfo_render::ping_route::Ribbon> {
+    let shape = dfo_society::party_ping::RibbonShape::default();
+    d.ribbons
+        .iter()
+        .filter(|r| r.pts.len() > 1)
+        .map(|r| dfo_render::ping_route::Ribbon {
+            verts: dfo_society::party_ping::path_ribbon(&r.pts, &shape).into_iter().map(|v| v as f32).collect(),
+            color: r.color.map(|c| c as f32),
+            alpha: r.alpha as f32,
+        })
+        .filter(|r| !r.verts.is_empty())
+        .collect()
 }
 
 /// One frame's ping over the world as screen quads at `w` x `h`: each mark's pin with its author above and its name
-/// and distance below (src/render/partyPingLabels.js), and the routes as dots (src/render/partyPingDraw.js).
+/// and distance below (src/render/partyPingLabels.js); the routes are the floor pass's ([`ping_ribbons`]).
 /// `project` gives a scene point's share of the screen.
-// shortcut: the route is screen dots drawn over everything, not the JS's depth-tested floor strip; move it into a
-// dfo-render pass when one takes world lines.
 pub fn ping_quads(
     d: &PingDraw,
-    project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
+    _project: &dyn Fn([f64; 3]) -> Option<[f64; 2]>,
     w: f64,
     h: f64,
     font: &dfo_ui::text::Font,
@@ -778,20 +818,6 @@ pub fn ping_quads(
     let solid = |q: &mut dfo_ui::Quads, x: f64, y: f64, s: f64, color: [f64; 4]| {
         q.push(dfo_ui::Quad { tex: None, x, y, w: s, h: s, uv: dfo_ui::FULL_UV, color })
     };
-    for r in &d.ribbons {
-        let c = [r.color[0], r.color[1], r.color[2], r.alpha];
-        for seg in r.pts.windows(2) {
-            let len = dist2(&seg[0], &seg[1]).sqrt();
-            let steps = (len / 0.75).ceil().clamp(1.0, 200.0) as usize;
-            for i in 0..steps {
-                let t = i as f64 / steps as f64;
-                let p = [0, 1, 2].map(|k| seg[0][k] + (seg[1][k] - seg[0][k]) * t);
-                if let Some([x, y]) = project(p) {
-                    solid(&mut q, x * w - 1.5, y * h - 1.5, 3.0, c);
-                }
-            }
-        }
-    }
     let line = font.fnt.fixed_height as f64;
     for l in &d.labels {
         let (x, y, a) = (l.x * w, l.y * h, l.alpha.clamp(0.0, 1.0));
@@ -888,6 +914,8 @@ mod tests {
         assert_eq!(out.intents.len(), GRANT_OWED_TRIES as usize, "three tries, then it stops");
         g.ask(0.0, "f3", "enc", true, true, true, &mut out);
         assert!(!g.due("f3"), "a foe with its grant asks none");
+        g.owe("a|7");
+        assert!(g.due_keys().contains(&"a|7".to_owned()), "the led host reads what is owed");
     }
 
     #[test]
@@ -970,6 +998,11 @@ mod tests {
         let h = seat_hall_here(&seat, Some(&json!({ "id": "g2" }))).unwrap();
         assert_eq!(h["name"], "Wardens");
         assert!(seat_hall_here(&json!({ "tier": "town" }), None).is_none());
+        // the guild's own table names who decorates
+        let mine = json!({ "id": "g1", "rank": 3, "powers": { "decorate": [3] } });
+        assert_eq!(seat_hall_here(&seat, Some(&mine)).unwrap()["keeper"], true);
+        let mine = json!({ "id": "g1", "rank": 0, "powers": { "decorate": [3] } });
+        assert_eq!(seat_hall_here(&seat, Some(&mine)).unwrap()["keeper"], false);
         let g = json!({ "id": "g1", "castles": [{ "key": 7, "epoch": 2 }] });
         assert_eq!(castle_at(Some(&g), &json!(7)).unwrap()["epoch"], 2);
     }
@@ -1042,7 +1075,11 @@ mod tests {
         let ribbon = RibbonDraw { pts: vec![[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]], color: [1.0, 0.0, 0.0], alpha: 1.0 };
         let d = PingDraw { marks: Vec::new(), ribbons: vec![ribbon], labels: vec![label] };
         let q = ping_quads(&d, &|p| Some([p[0] / 10.0, 0.5]), 200.0, 100.0, &font);
-        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 4, "a dot each 0.75 along 3");
+        assert_eq!(q.iter().filter(|q| q.tex.is_none() && q.w == 3.0).count(), 0, "the route is the floor pass's");
+        let r = ping_ribbons(&d);
+        assert_eq!(r.len(), 1);
+        assert!(r[0].verts.len() >= 18 && r[0].verts.len().is_multiple_of(9), "dashed triangles: {}", r[0].verts.len());
+        assert_eq!(r[0].color, [1.0, 0.0, 0.0]);
         assert!(q.iter().any(|q| q.tex.is_none() && q.w == 16.0 && q.color[0] == 1.0), "the pin in its colour");
         assert!(q.iter().any(|q| q.tex.is_some()), "its words");
         assert!(ping_quads(&PingDraw::default(), &|_| None, 200.0, 100.0, &font).is_empty());

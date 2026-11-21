@@ -29,6 +29,7 @@ fn world(servers: &Value, front: &Front) -> OnlineWorld {
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(WireSockets(Wire::new())),
         gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let mut driver = Driver::new(cfg, front.clone()).unwrap();
     // the local relay stands character homes (CHAR_HOME on): a pick enters through the home, as local_level_up's

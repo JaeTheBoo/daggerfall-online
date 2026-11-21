@@ -134,6 +134,8 @@ struct Standing {
     key: i64,
     town: LivingTown,
     origin: [f64; 2],
+    /// pkg-winrows-streetpress: each building's key and quality, for a walker's Met.
+    quality: Vec<(f64, f64)>,
 }
 
 /// The living world's host.
@@ -145,6 +147,8 @@ pub struct LivingWorld {
     last_minute: Option<u16>,
     player: Rc<std::cell::RefCell<Option<String>>>,
     pub roads: Option<Rc<std::cell::RefCell<dyn RoadsDoor>>>,
+    // pkg-winrows-residents: the last frame's street bodies (feet in scene metres, town, pool row), for a press.
+    street: Vec<([f64; 3], usize, usize)>,
 }
 
 impl PixelBuilds for LivingWorld {
@@ -156,6 +160,7 @@ impl PixelBuilds for LivingWorld {
             roads: self.roads.clone(),
             town: b.town.clone(),
         };
+        let quality = b.buildings.iter().map(|x| (x.key, x.quality.unwrap_or(0.0))).collect();
         // pixelBuild.js: mpm PERSON_MOVE_SPEED / livingBaseRate()
         let input = TownInput {
             grid: b.grid,
@@ -168,7 +173,12 @@ impl PixelBuilds for LivingWorld {
             region_name: b.region_name,
             world: &AppCensus,
         };
-        self.towns.push(Standing { key: b.key, town: LivingTown::new(input, Box::new(host)), origin: b.origin });
+        self.towns.push(Standing {
+            key: b.key,
+            town: LivingTown::new(input, Box::new(host)),
+            origin: b.origin,
+            quality,
+        });
     }
     fn pixel_dropped(&mut self, key: i64) {
         self.towns.retain(|t| t.key != key);
@@ -178,6 +188,12 @@ impl PixelBuilds for LivingWorld {
 impl LivingWorld {
     pub fn new() -> LivingWorld {
         LivingWorld::default()
+    }
+
+    // pkg-winrows-lastrows
+    /// The towns standing (each its census row), for the census's reads by map id.
+    pub fn towns_standing(&self) -> Vec<LwTown> {
+        self.towns.iter().map(|s| s.town.town.clone()).collect()
     }
 
     /// How many towns stand.
@@ -197,11 +213,14 @@ impl LivingWorld {
         self.last_minute = Some(minute);
         *self.player.borrow_mut() = player.map(str::to_string);
         let mut out = Vec::new();
-        for s in &mut self.towns {
+        self.street.clear();
+        for (ti, s) in self.towns.iter_mut().enumerate() {
             let local = [eye[0] - s.origin[0], eye[1], eye[2] - s.origin[1]];
             for row in s.town.update(dt, local, yaw) {
                 let Some(r) = s.town.pool.get(row) else { continue };
                 let b = &r.body;
+                let feet = [b.pos[0] + s.origin[0], b.pos[1], b.pos[2] + s.origin[1]];
+                self.street.push((feet, ti, row)); // pkg-winrows-residents
                 out.push(Mobile {
                     id: LIVING_ID_BASE + (s.key as u64 & 0xffff_ffff) * 1024 + row as u64,
                     kind: MobileKind::Person { archive: b.archive.max(0) as u16 },
@@ -214,6 +233,103 @@ impl LivingWorld {
         out
     }
 }
+
+// pkg-winrows-residents
+/// A census resident as the JS object reads (src/systems/livingWorld/census.js `mintResident`'s keys), for the legacy
+/// host's topic rows and the talk's `resident`.
+pub fn resident_json(r: &dfo_society::lw_census::Resident) -> serde_json::Value {
+    serde_json::json!({
+        "id": r.id, "town": r.town, "slot": r.slot, "roll": r.roll.to_string(), "name": r.name,
+        "gender": r.gender, "sex": r.sex, "race": r.race, "variant": r.variant, "archive": r.archive,
+        "face": r.face, "guard": r.guard, "job": r.job, "home": r.home, "work": r.work, "temper": r.temper,
+        "social": r.social, "pious": r.pious, "drink": r.drink, "cls": r.cls, "level": r.level,
+        "faction": r.faction, "civvies": r.civvies,
+    })
+}
+
+// pkg-winrows-streetpress
+/// What a street press weighs besides the walkers: the place's walls (OnlineWorld::floor's collider), the nearest
+/// door along the aim, and the climate at a map pixel (None reads the world's own, CLIMATE.PAK and the continent).
+#[derive(Default)]
+pub struct PressWorld<'a> {
+    pub walls: Option<&'a dfo_motor::collider::Collider>,
+    pub door: Option<f64>,
+    pub climate: Option<&'a dyn Fn(i32, i32) -> i32>,
+}
+
+/// The world's climate (groundClimateIndex Tamriel-wide), read once a run; None without ARENA2.
+fn world_climate() -> Option<&'static crate::hosts::scenes3::snow_feed::WorldClimate> {
+    use std::sync::OnceLock;
+    static C: OnceLock<Option<crate::hosts::scenes3::snow_feed::WorldClimate>> = OnceLock::new();
+    C.get_or_init(|| crate::hosts::scenes3::snow_feed::WorldClimate::load(&dfo_assets::arena2_path()?).ok()).as_ref()
+}
+
+impl LivingWorld {
+    /// src/scenes/townTalk.js: a press on a street walker within reach opens a talk with the census resident the
+    /// body stands for (`target.person.living`). As actionSystem.js activate casts one ray and the nearest hit takes
+    /// it, a wall before the walker stops the press there and a door before them leaves it to the door; a walker
+    /// before the door takes it. The press is taken; a walker out of reach or behind leaves it.
+    /// CLIENT-DECIDES: the street is the client's own.
+    pub fn take_press(
+        &self,
+        mut intents: Vec<dfo_intent::Intent>,
+        eye: [f32; 3],
+        dir: [f32; 3],
+        world: &PressWorld<'_>,
+    ) -> (Vec<dfo_intent::Intent>, Option<crate::hosts::interior::people::Met>) {
+        use crate::hosts::interior::people::{self, Person};
+        let Some(at) = intents.iter().position(|i| *i == dfo_intent::Intent::Activate) else { return (intents, None) };
+        let bodies: Vec<Person> =
+            self.street.iter().map(|(f, _, _)| Person { at: [f[0], f[1] + 0.9, f[2]], faction_id: 0 }).collect();
+        let Some((i, t)) = crate::hosts::windows::aim::nearest(
+            eye.map(f64::from),
+            dir.map(f64::from),
+            &bodies,
+            people::PERSON_REACH,
+            |p, e, d| people::hit(p, e, d),
+        ) else {
+            return (intents, None);
+        };
+        if world.door.is_some_and(|d| d < t) {
+            return (intents, None);
+        }
+        if world.walls.is_some_and(|w| w.raycast(eye.map(f64::from), dir.map(f64::from), t, true) < t) {
+            return (intents, None);
+        }
+        let (_, ti, row) = self.street[i];
+        let Some(s) = self.towns.get(ti) else { return (intents, None) };
+        let Some(res) = s.town.pool.get(row).and_then(|r| r.res.clone()) else { return (intents, None) };
+        intents.remove(at);
+        let town = &s.town.town;
+        // shortcut: a street has no building of its own; the walker's work (else home) building's quality stands in,
+        // 0 with neither. Upgrade when townTalk.js names a street quality.
+        let quality = [res.work, res.home]
+            .into_iter()
+            .flatten()
+            .find_map(|k| s.quality.iter().find(|q| q.0 == k).map(|q| q.1))
+            .unwrap_or(0.0);
+        let climate = match (town.px, town.py) {
+            (Some(x), Some(y)) => match world.climate {
+                Some(f) => Some(f(x as i32, y as i32)),
+                None => world_climate().map(|c| c.at(x as i32, y as i32)),
+            },
+            _ => None,
+        };
+        let met = people::Met {
+            route: dfo_society::guild_service_flow::NpcRoute::Talk { spymaster: false },
+            greeting: Vec::new(),
+            npc_faction: res.faction as i64,
+            building_type: -1,
+            quality,
+            region: town.region.unwrap_or(-1.0),
+            climate: climate.map_or(232.0, f64::from),
+            resident: Some(resident_json(&res)),
+            topics: Vec::new(),
+        };
+        (intents, Some(met))
+    }
+}
+// pkg-winrows-streetpress end
 
 #[cfg(test)]
 mod tests {
@@ -285,5 +401,84 @@ mod tests {
         let c = AppCensus;
         assert!(matches!(c.area_race(0.0).as_deref(), Some("Breton" | "Redguard")));
         assert!(!c.full_name(12345, 0, 0).is_empty());
+    }
+
+    // pkg-winrows-residents
+    #[test]
+    fn a_press_on_a_street_walker_meets_their_resident() {
+        // the Bay's pixel and one past it (Morrowind's side)
+        for px in [200.0, 2100.0] {
+            let mut w = LivingWorld::new();
+            let mut b = built(5);
+            b.town.px = Some(px);
+            w.town_built(b);
+            // a body stood for a census resident, as the street's dress lays it
+            let town = w.towns[0].town.town.clone();
+            let r = dfo_society::lw_census::mint_resident(&AppCensus, &town, 't', 3.0, "smith", Default::default());
+            let id = r.id.clone();
+            let pool = &mut w.towns[0].town.pool;
+            pool.push(dfo_society::lw_living_town::Row { res: Some(Rc::new(r)), ..Default::default() });
+            w.street.push(([120.0, 0.0, 66.0], 0, pool.len() - 1));
+            let eye = [118.0, 0.9, 66.0];
+            let (left, met) =
+                w.take_press(vec![dfo_intent::Intent::Activate], eye, [1.0, 0.0, 0.0], &PressWorld::default());
+            assert!(left.is_empty(), "the press is taken");
+            let met = met.expect("a met");
+            let res = met.resident.expect("a resident");
+            assert_eq!(res["id"].as_str(), Some(id.as_str()));
+            let (_, none) =
+                w.take_press(vec![dfo_intent::Intent::Activate], eye, [-1.0, 0.0, 0.0], &PressWorld::default());
+            assert!(none.is_none(), "a press away from them meets no one");
+        }
+    }
+
+    // pkg-winrows-streetpress
+    fn stood_walker(px: f64) -> LivingWorld {
+        let mut w = LivingWorld::new();
+        let mut b = built(5);
+        b.town.px = Some(px);
+        b.town.region = Some(if px > 1000.0 { 61.0 } else { 17.0 });
+        b.buildings = vec![LwBuilding { key: 9.0, kind: 3.0, quality: Some(14.0), faction_id: None }];
+        w.town_built(b);
+        let town = w.towns[0].town.town.clone();
+        let mut r = dfo_society::lw_census::mint_resident(&AppCensus, &town, 't', 3.0, "smith", Default::default());
+        r.work = Some(9.0);
+        let pool = &mut w.towns[0].town.pool;
+        pool.push(dfo_society::lw_living_town::Row { res: Some(Rc::new(r)), ..Default::default() });
+        w.street.push(([120.0, 0.0, 66.0], 0, pool.len() - 1));
+        w
+    }
+
+    #[test]
+    fn a_wall_or_a_nearer_door_takes_the_press_from_the_walker() {
+        let (eye, dir) = ([118.0f32, 0.9, 66.0], [1.0f32, 0.0, 0.0]);
+        let press = || vec![dfo_intent::Intent::Activate];
+        let w = stood_walker(200.0);
+        // a door behind the walker leaves them the press; a door before them takes it
+        let behind = PressWorld { door: Some(3.0), ..Default::default() };
+        assert!(w.take_press(press(), eye, dir, &behind).1.is_some());
+        let before = PressWorld { door: Some(0.5), ..Default::default() };
+        let (left, met) = w.take_press(press(), eye, dir, &before);
+        assert!(met.is_none() && left.len() == 1, "the door's press is left for it");
+        // a wall between eye and walker stops the press
+        let mut c = dfo_motor::collider::Collider::new();
+        let q = [119.0, -5.0, 60.0, 119.0, 5.0, 60.0, 119.0, 5.0, 72.0, 119.0, -5.0, 72.0];
+        let id = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        c.add_mesh("wall", &q, &[0, 1, 2, 0, 2, 3], &id, None);
+        let walled = PressWorld { walls: Some(&c), ..Default::default() };
+        assert!(w.take_press(press(), eye, dir, &walled).1.is_none(), "no press through a wall");
+    }
+
+    #[test]
+    fn a_walker_s_met_reads_the_town_stood_in() {
+        let (eye, dir) = ([118.0f32, 0.9, 66.0], [1.0f32, 0.0, 0.0]);
+        let clim = |x: i32, _y: i32| if x > 1000 { 230 } else { 227 };
+        // the Bay's pixel and one past it
+        for (px, region, climate) in [(200.0, 17.0, 227.0), (2100.0, 61.0, 230.0)] {
+            let w = stood_walker(px);
+            let world = PressWorld { climate: Some(&clim), ..Default::default() };
+            let met = w.take_press(vec![dfo_intent::Intent::Activate], eye, dir, &world).1.expect("a met");
+            assert_eq!((met.region, met.climate, met.quality), (region, climate, 14.0));
+        }
     }
 }

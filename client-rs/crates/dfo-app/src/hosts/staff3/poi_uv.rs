@@ -16,6 +16,12 @@ pub struct PoiUvHost {
     materials: usize,
     tool: Option<UvTool>,
     said: String,
+    /// poiUvPanel.js's own fields: the pack's margin and island turn, the density's goal.
+    margin: f64,
+    turn_islands: bool,
+    density_goal: u32,
+    /// Each material's picture size (px), None without one.
+    pictures: Vec<Option<(f64, f64)>>,
     /// The dialog was asked for and waits for its window.
     pub open_asked: bool,
 }
@@ -31,7 +37,13 @@ fn scene_mode(m: UvMode) -> SceneMode {
 
 impl PoiUvHost {
     /// `EditUvs(material)` on the selected part: its mesh decoded from the held bytes (`part.mesh`'s sha).
-    pub fn open(&mut self, part: &Value, material: usize, bytes: Option<&[u8]>) -> bool {
+    pub fn open(
+        &mut self,
+        part: &Value,
+        material: usize,
+        bytes: Option<&[u8]>,
+        picture: &dyn Fn(&str) -> Option<(f64, f64)>,
+    ) -> bool {
         let Some(m) = bytes.and_then(|b| dfo_scene::poi_mesh::decode_poi_mesh(b).ok()) else {
             self.said = "The model is not loaded yet.".into();
             return false;
@@ -52,6 +64,10 @@ impl PoiUvHost {
         self.title = format!("UVs: {}", part["name"].as_str().unwrap_or(""));
         self.tool = Some(UvTool::Move);
         self.said.clear();
+        (self.margin, self.turn_islands, self.density_goal) = (0.01, true, 256);
+        let mats = part["materials"].as_array().map_or(&[][..], Vec::as_slice);
+        self.pictures =
+            (0..self.materials).map(|i| mats.get(i).and_then(|m| m["texture"].as_str()).and_then(picture)).collect();
         self.open_asked = true;
         true
     }
@@ -82,6 +98,30 @@ impl PoiUvHost {
             ("MarkSeam", _) => drop(e.seams(true)),
             ("ClearSeam", _) => drop(e.seams(false)),
             ("Unwrap", _) => drop(e.unwrap()),
+            ("Fit", _) => drop(e.fit()),
+            // poiUvPanel.js pack: refused, nothing moved, when the islands do not fit at that margin
+            ("Pack", _) => {
+                if e.pack(self.margin, self.turn_islands) == 0.0 {
+                    self.said =
+                        "The islands do not fit in the square at that margin. Nothing was moved. Try a smaller margin."
+                            .into();
+                }
+            }
+            // CLIENT-DECIDES: the JS's typed fields (margin 0..0.2, density >= 1) are steps here, as the page kit has
+            // no number field
+            ("EditMargin", _) => {
+                const STEPS: [f64; 5] = [0.0, 0.005, 0.01, 0.02, 0.05];
+                let i = STEPS.iter().position(|m| *m >= self.margin).map_or(0, |i| (i + 1) % STEPS.len());
+                self.margin = STEPS[i];
+            }
+            ("ToggleTurnIslands", _) => self.turn_islands = !self.turn_islands,
+            ("EditDensity", _) => {
+                self.density_goal = if self.density_goal >= 2048 { 64 } else { self.density_goal * 2 };
+            }
+            ("SetDensity", _) => match self.pictures.get(e.submesh()).copied().flatten() {
+                Some((w, h)) => drop(e.set_density(f64::from(self.density_goal), w, h)),
+                None => self.said = "This material has no picture, so there are no pixels to set a density by.".into(),
+            },
             ("Undo", _) => drop(e.undo()),
             ("Redo", _) => drop(e.redo()),
             // shortcut: Apply writes the UVs back as a new mesh asset in the JS (poiUvPanel.js apply: an upload);
@@ -97,6 +137,7 @@ impl PoiUvHost {
         let e = self.edit.as_ref()?;
         let s = &e.session;
         let sel = e.selection();
+        let vertex = e.mode() == SceneMode::Vertex;
         let uv = |c: usize| (s.corner_uv[c * 2], s.corner_uv[c * 2 + 1]);
         let faces = e
             .faces()
@@ -111,7 +152,7 @@ impl PoiUvHost {
                     uv: [uv(f * 3), uv(f * 3 + 1), uv(f * 3 + 2)],
                     seam: [edge(0), edge(1), edge(2)],
                     lit_edge: [false; 3],
-                    lit: sel.contains(&f),
+                    lit: !vertex && sel.contains(&f),
                 }
             })
             .collect();
@@ -130,6 +171,12 @@ impl PoiUvHost {
             redo: e.can_redo(),
             busy: e.busy(),
             said: self.said.clone(),
+            margin: self.margin,
+            turn_islands: self.turn_islands,
+            density: self.pictures.get(e.submesh()).copied().flatten().map(|(w, h)| e.density(w, h)),
+            density_goal: self.density_goal,
+            // in vertex mode the selection is its corners, lit where they stand
+            lit: if vertex { sel.iter().map(|&c| uv(c)).collect() } else { Vec::new() },
             faces,
         })
     }
@@ -145,6 +192,11 @@ pub struct UvFeed {
     redo: bool,
     busy: bool,
     said: String,
+    margin: f64,
+    turn_islands: bool,
+    density: Option<f64>,
+    density_goal: u32,
+    lit: Vec<Pt>,
     faces: Vec<UvFace>,
 }
 
@@ -173,19 +225,17 @@ impl UvState for UvFeed {
     fn busy(&self) -> bool {
         self.busy
     }
-    // shortcut: the pack's margin, its island turn and the texel density are poiUvPanel.js's own fields, shown at
-    // their defaults; upgrade with the pack and density acts.
     fn margin(&self) -> f64 {
-        0.01
+        self.margin
     }
     fn turn_islands(&self) -> bool {
-        true
+        self.turn_islands
     }
     fn density(&self) -> Option<f64> {
-        None
+        self.density
     }
     fn density_goal(&self) -> u32 {
-        512
+        self.density_goal
     }
     fn said(&self) -> &str {
         &self.said
@@ -194,6 +244,28 @@ impl UvState for UvFeed {
         &self.faces
     }
     fn lit_corners(&self) -> &[Pt] {
-        &[]
+        &self.lit
+    }
+}
+
+// shortcut: a PNG's header alone; a JPEG or WebP picture reads as none (no density) until poiImage.js decode is ported.
+/// A held picture's size from its PNG header (poiImage.js decode's width and height), None when it is not a PNG.
+pub fn png_size(b: &[u8]) -> Option<(f64, f64)> {
+    if b.len() < 24 || &b[..8] != b"\x89PNG\r\n\x1a\n" {
+        return None;
+    }
+    let be = |i: usize| u32::from_be_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]);
+    Some((f64::from(be(16)), f64::from(be(20))))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_png_header_gives_its_size() {
+        let mut b = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+        b.extend_from_slice(&256u32.to_be_bytes());
+        b.extend_from_slice(&128u32.to_be_bytes());
+        assert_eq!(super::png_size(&b), Some((256.0, 128.0)));
+        assert_eq!(super::png_size(b"nope"), None);
     }
 }

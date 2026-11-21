@@ -49,14 +49,16 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
     (PanelId::Bounty, Press("townpanel", "Bounty"), "bountyHost.js openBoardWindow bountyDoor.js createBountyOverlay"),
     (PanelId::EgStart, World("/breach"), "egClient.js command askStart (OpenBook::route sets the door)"),
     (PanelId::EgBoard, World("/breach board"), "egClient.js command board, egBoardWindow.js createEgBoardDoor"),
-    // shortcut: the Broker's press (world.js openBroker on her post) has no body in the scene yet; the place that
-    // stands her calls `world.open.want_door(Some("broker"))`
+    // the Broker's press on her at the omen's cage site (hosts/broker_trade.rs) asks `broker Open`, which dfo-net
+    // turns into `open.want_door(Some("broker"))` // pkg-panels-trade
     (PanelId::Broker, World("the Broker's post"), "world.js openBroker brokerDoor.js createBrokerOverlay"),
     (PanelId::Profile, Press("peermenu", "profile.inspect"), "world.js inspectPeer"),
     (PanelId::SpellMaker, Press("shop", "Service"), "guildServices.js guildServiceSpellMaker createSpellMakerWindow"),
     (PanelId::PackPick, Press("market", "List"), "marketTab.js listForm packPicker.js packPickerNode"),
     (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
     (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),
+    (PanelId::Decor, Press("decor", "Open"), "decorTool.js createDecorButton onPress (own house only)"),
+    (PanelId::Wyrd, Press("wyrd", "Open"), "witchesHost.js shop (a Wyrd Sister pressed at a tavern door)"),
     (PanelId::Wardrobe, Press("shop", "Wardrobe"), "wardrobeCounter.js wardrobeDoor.js createWardrobeOverlay"),
     (PanelId::Bank, Press("bankledger", "BuyShip"), "bankWindow.js BankPurchasePopup (ships)"),
     (PanelId::Bank, Press("bankledger", "BuyHouse"), "bankWindow.js BankPurchasePopup (houses)"),

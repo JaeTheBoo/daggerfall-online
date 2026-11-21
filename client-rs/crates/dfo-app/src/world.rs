@@ -51,10 +51,16 @@ pub mod seams;
 pub mod season_sites;
 pub mod sections;
 // shortcut: the living world host that lays sites and runs quests is not in dfo-app yet.
+pub mod poi_solids;
 #[allow(dead_code)]
 pub mod sites;
 pub mod stream;
+pub mod tamriel_places;
+pub mod tamriel_trace;
+// pkg-dungeon
+pub mod cyrodiil_zone;
 pub mod telegraph;
+pub mod theatres;
 // shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not
 // stood in dfo-app. Drop the allow once a sinking or a boarding calls it.
 #[allow(dead_code)]
@@ -64,7 +70,9 @@ pub mod veil_party;
 // shortcut: dfo-app has no travel view frame yet to ask the list; drop the allow once the view calls it.
 #[allow(dead_code)]
 pub mod travel_dungeons;
+pub mod view_shake;
 pub mod wind;
+pub mod yard_draw;
 pub mod yards_host;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
@@ -206,6 +214,8 @@ pub fn demo() -> Loaded {
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        graves: Vec::new(),
+        model_meshes: Vec::new(),
     }
 }
 

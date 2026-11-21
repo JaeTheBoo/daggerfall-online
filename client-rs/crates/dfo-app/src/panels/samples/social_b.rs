@@ -106,6 +106,8 @@ impl NoticeState for Board {
                 writ("hall", Some("Fighters Guild"), "leather hides", "open", Some("Not enough in your Stores")),
                 writ("member", Some("Mages Guild"), "nightshade", "mine", None),
             ])),
+            crafts: Vec::new(),
+            crafts_today: (0, 3),
             chapters: vec![ChapterCard {
                 head: "Fighters Guild - Steady".into(),
                 lines: vec!["Strength 52 of 100.".into(), "Your Merit here: 120 this week.".into()],

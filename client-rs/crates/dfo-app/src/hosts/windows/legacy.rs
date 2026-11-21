@@ -22,16 +22,7 @@ pub const SCREEN: &str = "legacy";
 /// The Succession window's screen (panels::systems `Succession`'s presses).
 pub const SUCCESSION: &str = "succession";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("legacy", "src/scenes/legacyHost.js:onDeath"),
-    ("legacy", "src/scenes/legacyHost.js:decideDeath"),
-    ("legacy", "src/scenes/legacyHost.js:raise"),
-    ("legacy", "src/scenes/legacyHost.js:entomb"),
-    ("legacy", "src/scenes/legacyHost.js:childrenStep"),
-    ("legacy", "src/scenes/legacyHost.js:onBorn"),
-    ("legacy", "src/scenes/legacyHost.js:answerTopic"),
-    ("legacy", "src/scenes/legacyHost.js:answerDeed"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
 pub struct LegacyHost {
@@ -61,6 +52,14 @@ pub struct LegacyHost {
     remains_sig: String,
     /// `deps.residentNow(rid)` as read when the wedding was asked.
     wed_census: Option<Value>,
+    // pkg-winrows-rulesp
+    /// dfo-rulesp's whole host (legacyHost.js `createLegacyHost`): the death, the Resurrect, the tombstone, the birth,
+    /// the Succession, the children and the talk, over this host's line (synced in and out at each call).
+    law: Option<dfo_rulesp::legacy::LegacyHost>,
+    /// The page's storage the law reads and writes (the store's line, the tab's).
+    page: LegacyPage,
+    /// The one played was alive at the last frame (for the death's moment).
+    was_alive: bool,
 }
 
 impl LegacyHost {
@@ -145,7 +144,14 @@ impl LegacyHost {
         }
         let valid = |k: &str| self.succession.as_ref().is_some_and(|s| s.choices.iter().any(|c| c.key == k));
         match verb {
-            "Choose" if valid(key) => WinOut { intents: vec![ask(SCREEN, "succeed", &[key])], ..Default::default() },
+            "Choose" if valid(key) => {
+                // pkg-winrows-rulesp: legacyHost.js `succeed(choice)` on the page's line, then asked of the realm.
+                let mut out = self.law_call(|l, d| {
+                    l.succeed(&json!({ "key": key }), d);
+                });
+                out.intents.push(ask(SCREEN, "succeed", &[key]));
+                out
+            }
             "Choose" => WinOut { says: vec!["That one cannot take up the name now.".into()], ..Default::default() },
             "End" => WinOut { intents: vec![ask(SCREEN, "endLine", &[])], ..Default::default() },
             // pkg-winrows-legacy2
@@ -153,6 +159,8 @@ impl LegacyHost {
             "Wed" => self.wedding_now(key, Some(false)),
             "WedName" => self.wedding_now(key, Some(true)),
             "Mantle" => self.pass_mantle(),
+            // pkg-winrows-rulesp: a party's Resurrect (`raise(rez)`), the rez as JSON
+            "Raise" => self.raise(&serde_json::from_str(key).unwrap_or(Value::Null)),
             _ => WinOut::default(),
         }
     }
@@ -169,6 +177,11 @@ pub struct LegacyCtx {
     pub carried: Vec<Value>,
     pub fight: bool,
     pub online: bool,
+    // pkg-winrows-econroute: world.js legacyDeps `here`, `town(here)`, `gold`, `killer` as the rows give them
+    pub here: Option<Value>,
+    pub town: Option<Value>,
+    pub gold: Option<f64>,
+    pub killer: Option<String>,
 }
 
 /// One of `topicRows(res, ctx)`'s rows: which topic, and its label (src/scenes/legacyHost.js `topicRows`).
@@ -218,6 +231,15 @@ impl LegacyHost {
                         self.unstored_said = false;
                     }
                 }
+                // pkg-winrows-rulesp: the realm's answers to the law's asks, in the order asked
+                "tombstone" => {
+                    let ok = a.reply.get("ok").and_then(Value::as_bool).unwrap_or(false);
+                    out.take(self.law_call(|l, d| l.tomb_answered(ok, d)));
+                }
+                "raiseDeath" => {
+                    let r = (!a.reply.is_null()).then(|| a.reply.clone());
+                    out.take(self.law_call(|l, d| l.raise_answered(r.as_ref(), d)));
+                }
                 "inheritHouse" => {
                     let (Some(h), Some(fallen)) = (a.args.first(), a.args.get(1)) else { continue };
                     let h: Value = serde_json::from_str(h).unwrap_or_default();
@@ -245,6 +267,11 @@ impl LegacyHost {
             carried: rows.legacy_carried(),
             fight: rows.fighting(),
             online: rows.online(),
+            // pkg-winrows-econroute
+            here: rows.legacy_here(),
+            town: rows.legacy_town(),
+            gold: rows.legacy_gold(),
+            killer: rows.legacy_killer(),
         };
         let Some(ix) = self.current_ix() else { return };
         self.seat_step(rows, out);
@@ -777,9 +804,226 @@ pub fn succession_of(fam: &Value, fall: &Value) -> Succession {
     }
 }
 
+// pkg-winrows-rulesp: dfo-rulesp's legacy host wired at the JS host's moments.
+
+/// The page's storages for the law (`localStorage`, `sessionStorage`).
+// shortcut: both live for the page; upgrade when the app's storage is fed to the window hosts.
+#[derive(Default)]
+struct LegacyPage {
+    store: Mem,
+    tab: Mem,
+    die: u64,
+}
+
+#[derive(Default)]
+struct Mem(Vec<(String, String)>);
+
+impl dfo_tail::legacy::store::Storage for Mem {
+    fn get_item(&self, key: &str) -> Result<Option<String>, ()> {
+        Ok(self.0.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone()))
+    }
+    fn set_item(&mut self, key: &str, value: &str) -> Result<(), ()> {
+        match self.0.iter_mut().find(|(k, _)| k == key) {
+            Some(slot) => slot.1 = value.to_string(),
+            None => self.0.push((key.to_string(), value.to_string())),
+        }
+        Ok(())
+    }
+    fn remove_item(&mut self, key: &str) -> Result<(), ()> {
+        self.0.retain(|(k, _)| k != key);
+        Ok(())
+    }
+    fn keys(&self) -> Result<Vec<String>, ()> {
+        Ok(self.0.iter().map(|(k, _)| k.clone()).collect())
+    }
+}
+
+/// The law's `deps` over the last frame's read (`LegacyCtx`): what it says and asks is gathered as the frame's out.
+struct Deps<'a> {
+    ctx: &'a LegacyCtx,
+    entity: Value,
+    page: &'a mut LegacyPage,
+    out: WinOut,
+}
+
+impl dfo_rulesp::legacy::LegacyDeps for Deps<'_> {
+    fn on(&self) -> bool {
+        true
+    }
+    fn online(&self) -> bool {
+        self.ctx.online
+    }
+    fn now(&self) -> f64 {
+        self.ctx.clock.now
+    }
+    fn own(&self) -> f64 {
+        self.ctx.clock.own
+    }
+    // shortcut: the wall and the birth's handoff read the game's minute in ms; upgrade when the frame's wall reaches it.
+    fn wall(&self) -> f64 {
+        self.ctx.clock.now * 60_000.0
+    }
+    fn date_now(&self) -> f64 {
+        self.ctx.clock.now * 60_000.0
+    }
+    fn sky(&self) -> Option<f64> {
+        Some(self.ctx.clock.sky)
+    }
+    // pkg-winrows-econroute: world.js legacyDeps, off the frame's rows.
+    // shortcut: `height` is not read (no ground lift online); upgrade when the rows carry the height stood at.
+    fn here(&mut self, _height: bool) -> Value {
+        self.ctx.here.clone().unwrap_or(Value::Null)
+    }
+    /// world.js `town(h)`: a town stood on outside a dungeon, `{ region, loc, mapId }`.
+    fn town(&mut self, here: &Value) -> Value {
+        if here.is_null() || here.get("mode").and_then(Value::as_str) == Some("dungeon") {
+            return Value::Null;
+        }
+        self.ctx.town.clone().unwrap_or(Value::Null)
+    }
+    // shortcut: the town stood in, not places.js nearestTown's search; upgrade when the rows read the region's towns.
+    fn nearest_town(&mut self, here: &Value) -> Value {
+        self.town(here)
+    }
+    fn gold(&mut self) -> Value {
+        self.ctx.gold.map_or(Value::Null, Value::from)
+    }
+    fn killer(&mut self) -> Value {
+        self.ctx.killer.clone().map_or(Value::Null, Value::from)
+    }
+    fn say(&mut self, line: String) {
+        self.out.says.push(line);
+    }
+    fn boot(&mut self, search: String) {
+        self.out.intents.push(ask(SCREEN, "boot", &[&search]));
+    }
+    fn search(&mut self) -> String {
+        String::new()
+    }
+    fn load_character(&mut self, cid: &str) -> bool {
+        self.out.intents.push(ask(SCREEN, "loadCharacter", &[cid]));
+        true
+    }
+    fn has_save(&mut self, _cid: &str) -> Option<bool> {
+        None
+    }
+    fn save_now(&mut self) -> bool {
+        self.out.intents.push(ask(SCREEN, "saveNow", &[]));
+        true
+    }
+    fn in_fight(&mut self) -> bool {
+        self.ctx.fight
+    }
+    fn pay_estate(&mut self, gold: f64) {
+        self.out.intents.push(ask(SCREEN, "payEstate", &[&gold.to_string()]));
+    }
+    fn give_items(&mut self, items: Vec<Value>) {
+        self.out.intents.push(ask(SCREEN, "giveItems", &[&Value::Array(items).to_string()]));
+    }
+    // CLIENT-DECIDES: the death's and the birth's dice (legacyHost.js :764, :961, :964, :1286, :1329) are the page's.
+    fn rng(&mut self) -> f64 {
+        self.page.die = self.page.die.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (self.page.die >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn entity(&mut self) -> &mut Value {
+        &mut self.entity
+    }
+    fn storage(&mut self) -> &mut dyn dfo_tail::legacy::store::Storage {
+        &mut self.page.store
+    }
+    fn tab(&mut self) -> &mut dyn dfo_tail::legacy::store::Storage {
+        &mut self.page.tab
+    }
+    fn realm(&self) -> bool {
+        self.ctx.online
+    }
+    fn tombstone(&mut self, why: &str, keepalive: bool, hold: bool) {
+        let (k, h) = (keepalive.to_string(), hold.to_string());
+        self.out.intents.push(ask(SCREEN, "tombstone", &[why, &k, &h]));
+    }
+    fn raise_death(&mut self, at: f64) {
+        self.out.intents.push(ask(SCREEN, "raiseDeath", &[&at.to_string()]));
+    }
+}
+
+impl LegacyHost {
+    /// One call into the law over this host's line: the line synced in, the call made, the line taken back.
+    fn law_call<R>(&mut self, f: impl FnOnce(&mut dfo_rulesp::legacy::LegacyHost, &mut Deps) -> R) -> WinOut {
+        let fam = self.family.clone().unwrap_or(Value::Null);
+        let law = self.law.get_or_insert_with(|| dfo_rulesp::legacy::LegacyHost::new(fam.clone(), Value::Null));
+        law.family = fam;
+        let ctx = self.ctx.clone();
+        let entity = ctx.entity.clone().unwrap_or_else(|| json!({}));
+        let mut d = Deps { ctx: &ctx, entity, page: &mut self.page, out: WinOut::default() };
+        f(law, &mut d);
+        let out = d.out;
+        self.family = (!law.family.is_null()).then(|| law.family.clone());
+        out
+    }
+
+    /// legacyHost.js `onDeath()` at the one played's death (decideDeath, writeDeath and the entomb within).
+    pub fn on_death(&mut self) -> WinOut {
+        self.law_call(|l, d| {
+            l.on_death(d);
+        })
+    }
+
+    /// The frame's health read: the death's moment is the fall from alive (world.js's death hook).
+    pub fn health(&mut self, hp: f32) -> WinOut {
+        let alive = hp > 0.0;
+        let fell = self.was_alive && !alive;
+        self.was_alive = alive;
+        if fell && self.family.is_some() {
+            return self.on_death();
+        }
+        WinOut::default()
+    }
+
+    /// legacyHost.js `raise(rez)`: a party's Resurrect taken for the held death.
+    pub fn raise(&mut self, rez: &Value) -> WinOut {
+        self.law_call(|l, d| {
+            l.raise(rez, d);
+        })
+    }
+
+    /// legacyHost.js `onBorn()` at a newborn's chargen done, then the law's slow `tick` (its `childrenStep`); lines
+    /// this host's own tick said already are not said twice.
+    pub fn law_tick(&mut self, said: &[String]) -> WinOut {
+        let mut out = self.law_call(|l, d| {
+            l.on_born(d);
+            l.tick(d);
+        });
+        out.says.retain(|s| !said.contains(s));
+        out
+    }
+
+    /// legacyHost.js `answerTopic(t, res, taste, ctx)` and `answerDeed(kind, res, taste, heard)` (a `deed:` topic).
+    pub fn answer(&mut self, topic: &str, res: &Value, taste: f64, talk: &Value) -> (String, WinOut) {
+        let mut line = String::new();
+        let out = self.law_call(|l, d| {
+            line = match topic.strip_prefix("deed:") {
+                Some(k) => l.answer_deed(k, res, taste, &mut || {}, d),
+                None => l.answer_topic(topic, res, taste, talk, d),
+            };
+        });
+        (line, out)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_law_runs_over_the_line_and_says_nothing_with_none() {
+        let mut h = LegacyHost::default();
+        assert!(h.health(10.0).says.is_empty());
+        assert!(h.health(0.0).says.is_empty(), "no line: no death written");
+        let (line, _) = h.answer("family", &json!({}), 0.0, &json!({}));
+        assert!(line.is_empty());
+        assert!(h.raise(&json!({})).intents.is_empty());
+        let _ = h.law_tick(&[]);
+    }
     use serde_json::json;
     use std::cell::RefCell;
 

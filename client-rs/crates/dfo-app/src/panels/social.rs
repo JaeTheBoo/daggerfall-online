@@ -265,6 +265,11 @@ impl Panel for Companions {
         };
         match r {
             CompanionRequest::Close => Out::Close,
+            // pkg-dungeon-windows: firmamentOver.js revenantStarsOver: a sworn one's Stars opens its sky
+            CompanionRequest::Stars(id) if c.feed.rvn_skies.iter().any(|(k, _)| *k == id) => {
+                *c.feed.sky_pick.borrow_mut() = Some(id);
+                Out::Open(PanelId::Sky)
+            }
             r => send(PanelId::Companions, r, CompanionRequest::None),
         }
     }
@@ -313,6 +318,8 @@ impl Panel for Notice {
             NoticeIntent::Tab(NoticeTab::Vendors) => Out::Open(PanelId::Vendors), // pkg-panels-trade
             NoticeIntent::GuildWork => Out::Open(PanelId::GuildWork),             // pkg-panels-trade
             NoticeIntent::Tab(_) | NoticeIntent::View => Out::None,
+            // noticeWindow.js deliverCraft -> craftWritHost.js deliver: the craftWrit host's Deliver // pkg-panels-open
+            NoticeIntent::DeliverCraft(id) => Out::Send(super::ask_named("craftWrit", "Deliver", vec![id])), // pkg-panels-open
             NoticeIntent::Edit(Field::NoticeDays) => {
                 let value = self.0.notice_draft.days.to_string();
                 Out::Field { tag: "days", label: "Days".into(), value }

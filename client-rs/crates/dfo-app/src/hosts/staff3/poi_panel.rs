@@ -2,7 +2,8 @@
 //! the editor host's bar, its open documents and its selection, made each frame while the editor is open.
 
 use dfo_ui_world::poi::editor::{
-    Bar, LightFields, OpenPoi, PartFields, PoiEditorState, PoiFields, PoiStatus, Selection, StorePoi, Tool,
+    Alpha, Bar, LightFields, MaterialFields, OpenPoi, PartFields, PoiEditorState, PoiFields, PoiStatus, Selection,
+    StorePoi, Tool, Wrap,
 };
 use serde_json::Value;
 
@@ -37,6 +38,36 @@ fn n(v: &Value, k: &str) -> f64 {
 fn v3(v: &Value, k: &str, or: f64) -> [f64; 3] {
     let a = v.get(k).and_then(Value::as_array);
     std::array::from_fn(|i| a.and_then(|a| a.get(i)).and_then(Value::as_f64).unwrap_or(or))
+}
+
+/// `eulerOfQuat` (poi/poiEdit.js): a document's quaternion as turns in degrees.
+fn euler(q: Option<&Value>) -> [f64; 3] {
+    let c = |i: usize, or: f64| q.and_then(|q| q.get(i)).and_then(Value::as_f64).unwrap_or(or);
+    dfo_scene::poi::edit::euler_of_quat([c(0, 0.0), c(1, 0.0), c(2, 0.0), c(3, 1.0)])
+}
+
+/// A material read back for the inspector (poiEditorPanel.js's material fields).
+fn material(m: &Value) -> MaterialFields {
+    let wrap = match m.pointer("/wrap/0").and_then(Value::as_str) {
+        Some("clamp") => Wrap::Clamp,
+        Some("mirror") => Wrap::Mirror,
+        _ => Wrap::Repeat,
+    };
+    MaterialFields {
+        colour: colour(m.get("color")),
+        alpha: match m.get("alpha").and_then(Value::as_str) {
+            Some("cutout") => Alpha::Cutout,
+            Some("blend") => Alpha::Blend,
+            _ => Alpha::Opaque,
+        },
+        cutoff: m.get("cutoff").and_then(Value::as_f64).unwrap_or(0.5),
+        two_sided: m.get("twoSided").and_then(Value::as_bool).unwrap_or(false),
+        wrap,
+        smooth: m.get("filter").and_then(Value::as_str) != Some("nearest"),
+        picture: m.get("texture").and_then(Value::as_str).map(str::to_owned),
+        glow_picture: m.get("emissive").and_then(Value::as_str).map(str::to_owned),
+        glow: colour(m.get("emissiveColor")),
+    }
 }
 
 /// A light's `[r, g, b]` (0..1) as `#rrggbb`.
@@ -131,8 +162,8 @@ impl PoiEditorState for PoiPanelFeed {
             spot: [n(p, "x"), n(p, "y"), n(p, "z")],
             on_ground: p.get("ground").and_then(Value::as_str) == Some("snap"),
             lift: n(p, "y"),
-            // shortcut: the turn is a quaternion in the document, shown as none; upgrade with the panel's euler read
-            turn: [0.0; 3],
+            // poiEditorPanel.js: eulerOfQuat(place.r), in degrees
+            turn: euler(p.get("r")),
             size: p.get("s").and_then(Value::as_f64).unwrap_or(1.0),
             mark_show: m.get("show").and_then(Value::as_bool).unwrap_or(false),
             mark_label: s(m, "label"),
@@ -146,12 +177,14 @@ impl PoiEditorState for PoiPanelFeed {
             name: s(p, "name"),
             key: key.into(),
             offset: v3(p, "t", 0.0),
-            turn: [0.0; 3],
+            turn: euler(p.get("r")),
             scale: v3(p, "s", 1.0),
             solid: p.get("collide").is_some_and(|c| c != false && c != "none"),
             shadow: p.get("shadow").and_then(Value::as_bool).unwrap_or(true),
-            // shortcut: the materials' fields are not read back into the inspector; upgrade with poiDoc's material law.
-            materials: Vec::new(),
+            materials: p
+                .get("materials")
+                .and_then(Value::as_array)
+                .map_or_else(Vec::new, |ms| ms.iter().map(material).collect()),
         })
     }
     fn light_fields(&self, id: &str, index: usize) -> Option<LightFields> {
