@@ -43,6 +43,12 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
     (PanelId::Profile, Press("peermenu", "profile.inspect"), "world.js inspectPeer"),
     (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
     (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),
+    (PanelId::Wardrobe, Press("shop", "Wardrobe"), "wardrobeCounter.js wardrobeDoor.js createWardrobeOverlay"),
+    (PanelId::Bank, Press("bankledger", "BuyShip"), "bankWindow.js BankPurchasePopup (ships)"),
+    (PanelId::Bank, Press("bankledger", "BuyHouse"), "bankWindow.js BankPurchasePopup (houses)"),
+    (PanelId::Growth, Menu("Growth"), "enhancedMenu.js PAUSE_TABS growth"),
+    (PanelId::Collections, Menu("Collections"), "enhancedMenu.js Holdings collections"),
+    (PanelId::Wait, World("raise time"), "foragingWait.js add (the quest's raised time online)"),
     (PanelId::AskBox, World("ask"), "yesNoBox.js, staffMessageBox.js: the world's question"),
     (PanelId::Wait, World("forage"), "foragingWait.js new WaitWindow"),
 ];

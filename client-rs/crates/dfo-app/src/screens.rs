@@ -471,6 +471,7 @@ pub struct Screens {
     pub cues: crate::sound::CueBus,
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
+    pub save_row: bool, // pkg-panels-open
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -832,6 +833,7 @@ impl Screens {
             sounds: Vec::new(),
             cues: crate::sound::CueBus::default(),
             overhauls: false,
+            save_row: false, // pkg-panels-open
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -1267,6 +1269,7 @@ impl Screens {
                     PauseIntent::Continue => Act::Close,
                     PauseIntent::ExitToMenu => Act::Open(Screen::Menu),
                     PauseIntent::Save | PauseIntent::Load => {
+                        self.save_row = true; // pkg-panels-open: pauseWindow.js openSave, the save window where a slot store is
                         pw.note(vec!["The server keeps your game.".into()]);
                         Act::None
                     }
@@ -1405,6 +1408,12 @@ impl Screens {
                 match a {
                     SpellIntent::Close => Act::Close,
                     SpellIntent::Use(i) => Act::SendClose(Intent::ReadySpell { spell: i as u32 }),
+                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
+                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
+                    SpellIntent::PickIcon(i) => {
+                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
+                        // pkg-panels-open
+                    }
                     // shortcut: deleting, sorting, renaming and buying spells are not on the seam yet.
                     _ => Act::None,
                 }

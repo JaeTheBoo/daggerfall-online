@@ -22,6 +22,7 @@ pub mod hud;
 pub mod hudedit;
 pub mod netfeed;
 pub mod netfeed_open;
+pub mod open_doors; // pkg-panels-open
 pub mod openers;
 pub mod pads;
 pub mod panes;
