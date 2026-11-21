@@ -266,7 +266,10 @@ impl Panel for Companions {
         match r {
             CompanionRequest::Close => Out::Close,
             // pkg-dungeon-windows: firmamentOver.js revenantStarsOver: a sworn one's Stars opens its sky
-            CompanionRequest::Stars(_) if c.feed.sky.is_some() => Out::Open(PanelId::Sky),
+            CompanionRequest::Stars(id) if c.feed.rvn_skies.iter().any(|(k, _)| *k == id) => {
+                *c.feed.sky_pick.borrow_mut() = Some(id);
+                Out::Open(PanelId::Sky)
+            }
             r => send(PanelId::Companions, r, CompanionRequest::None),
         }
     }

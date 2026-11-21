@@ -205,6 +205,9 @@ pub struct Feed {
     pub profile_card: Option<(String, ProfileView)>,
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
+    /// Each sworn revenant's sky by its id, and the id a companion's Stars chose (firmamentOver.js:revenantStarsOver).
+    pub rvn_skies: Vec<(String, Box<dyn SkyState>)>,
+    pub sky_pick: std::cell::RefCell<Option<String>>,
     /// The captain's stars: the sky, the captain's level and points, and the ledger's tree.
     pub captain: Option<dfo_ui_desk::captain::CaptainSkyData>,
     pub pvp_kit: Option<PvpMenuView>,
@@ -260,4 +263,14 @@ pub struct WildFeed {
     pub places: Vec<ZonePlace>,
     pub legend: Legend,
     pub words: Box<dyn ZoneWords>,
+}
+
+impl Feed {
+    /// The sky the Stars window shows: the chosen revenant's, else the first sworn one's, else `sky`.
+    // CLIENT-DECIDES: with no companion chosen yet (a sky opened from elsewhere) the first sworn one listed shows.
+    pub fn sky_now(&self) -> Option<&dyn SkyState> {
+        let pick = self.sky_pick.borrow();
+        let chosen = self.rvn_skies.iter().find(|(id, _)| Some(id) == pick.as_ref()).or(self.rvn_skies.first());
+        chosen.map(|(_, s)| s.as_ref()).or(self.sky.as_deref())
+    }
 }

@@ -3,7 +3,7 @@
 //! the captain's (src/ui/captainTreeWindow.js over the save's `modData.Captain` ledger record) for `feed.captain`.
 
 use dfo_tail::revenant::stars as rs;
-use dfo_ui_desk::sky::{tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWords};
+use dfo_ui_desk::sky::{tone_grave, tone_life, tone_main, SkyLore, SkyStar, SkyState, SkyTone, SkyWords};
 use dfo_ui_world::firmament::{NodeKind, StatLine};
 use serde_json::{json, Value};
 
@@ -38,11 +38,14 @@ pub struct RvnSky {
 }
 
 impl RvnSky {
-    /// The first sworn revenant of the book's list, or none.
-    // CLIENT-DECIDES: the JS opens one sworn revenant's sky by its id from the revenant page; the feed holds one sky,
-    // the first sworn one listed.
-    pub fn of(list: &[Value]) -> Option<RvnSky> {
-        let record = list.iter().find(|r| r.get("sworn") == Some(&Value::Bool(true)))?.clone();
+    /// Every sworn revenant's sky in the book's list, by its id (firmamentOver.js:revenantStarsOver opens one by id).
+    pub fn all(list: &[Value]) -> Vec<(String, RvnSky)> {
+        let sworn = list.iter().filter(|r| r.get("sworn") == Some(&Value::Bool(true)));
+        sworn.map(|r| (r.get("id").and_then(Value::as_str).unwrap_or("").to_string(), RvnSky::of(r.clone()))).collect()
+    }
+
+    /// One revenant record's sky.
+    pub fn of(record: Value) -> RvnSky {
         let kind = |k: &str| match k {
             "start" => NodeKind::Start,
             "notable" => NodeKind::Notable,
@@ -54,7 +57,7 @@ impl RvnSky {
             .map(|s| SkyStar { id: s.id.into(), kind: kind(s.kind), x: s.pos[0], y: s.pos[1] })
             .collect();
         let edges = rs::star_edges().into_iter().map(|(a, b)| (a.into(), b.into())).collect();
-        Some(RvnSky { record, stars, edges })
+        RvnSky { record, stars, edges }
     }
 
     /// `rvnStarsOf(record)`: level, xp, next and points.
@@ -134,13 +137,12 @@ impl SkyState for RvnSky {
     fn refusal(&self, held: &[String], id: &str, points: i64) -> Option<String> {
         words::rvn_star_refusal(Some(&ids(held)), id, points as f64)
     }
-    // shortcut: the Grave's own violet tone (GRAVE_TONE) is drawn in the Firmament's main tone. Upgrade when SkyTone
-    // takes a third ring.
+    /// revenantStarsWindow.js tones: the road verdigris, the Grave its own violet, the rest the main brass.
     fn tone(&self, id: &str) -> SkyTone {
-        if rs::star_of(id).is_some_and(|s| s.sec == "road") {
-            tone_life()
-        } else {
-            tone_main()
+        match rs::star_of(id).map(|s| s.sec) {
+            Some("road") => tone_life(),
+            Some("grave") => tone_grave(),
+            _ => tone_main(),
         }
     }
     fn chips(&self, pending: &[String]) -> Vec<String> {
@@ -244,11 +246,28 @@ mod stars_tests {
     #[test]
     fn the_stars_speak_the_window_words_and_its_refusal() {
         let list = [json!({ "id": "r1", "name": "Grushnak", "sworn": true, "mobileType": 7, "companion": {} })];
-        let sky = RvnSky::of(&list).expect("a sworn one's sky");
+        let all = RvnSky::all(&list);
+        assert_eq!(all.len(), 1);
+        let sky = RvnSky::of(list[0].clone());
         assert_eq!(sky.name("b_hp1"), "Grave-Cold Flesh");
+        assert_eq!(sky.tone("g_pow1"), tone_grave());
+        assert_eq!(sky.tone("b_hp1"), tone_main());
         assert_eq!(sky.kind_words("oath"), "Starting star");
         assert_eq!(sky.refusal(&["oath".into()], "nowhere", 3).as_deref(), Some("Unknown star."));
         assert_eq!(sworn_stars_refusal(&json!({ "sworn": false })).as_deref(), Some("It is no longer sworn to you."));
         assert_eq!(sworn_stars_refusal(&list[0]), None);
+    }
+
+    #[test]
+    fn a_companions_stars_open_its_own_sky() {
+        let list = [
+            json!({ "id": "r1", "name": "Grushnak", "sworn": true, "mobileType": 7, "companion": {} }),
+            json!({ "id": "r2", "name": "Velka", "sworn": true, "mobileType": 7, "companion": {} }),
+        ];
+        let rvn_skies = RvnSky::all(&list).into_iter().map(|(id, s)| (id, Box::new(s) as _)).collect();
+        let feed = crate::panels::feed::Feed { rvn_skies, ..Default::default() };
+        assert_eq!(feed.sky_now().map(|s| s.label()).as_deref(), Some("Grushnak's Stars"));
+        *feed.sky_pick.borrow_mut() = Some("r2".into());
+        assert_eq!(feed.sky_now().map(|s| s.label()).as_deref(), Some("Velka's Stars"));
     }
 }
