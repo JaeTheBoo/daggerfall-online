@@ -1,0 +1,25 @@
+[package]
+name = "dfo-rulesy"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The countryside's roll and the capitals' pixels past the Bay, own foes' loot chain, and the companion's told cast."
+
+[dependencies]
+# hash32 (blockHash.js) and ToUint32
+dfo-js = { path = "../dfo-js" }
+# V8's Math.hypot, so a capital's ring walk matches the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the trace's land law, the fit, the Bay's size and the Waterfront canal (tamrielLand.js, tamrielFrame.js)
+dfo-terrain = { path = "../dfo-terrain" }
+# DFRandom (dfRandom.js)
+dfo-items = { path = "../dfo-items" }
+# NameHelper's banks and firstName (nameHelper.js)
+dfo-tail = { path = "../dfo-tail" }
+# the Nord bank (tamrielPeople.js)
+dfo-rulesg = { path = "../dfo-rulesg" }
+# TAMRIEL1's cities (tamrielGeography.js CITIES)
+dfo-rulest = { path = "../dfo-rulest" }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

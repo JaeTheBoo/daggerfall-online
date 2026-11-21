@@ -1214,6 +1214,154 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-ruleso"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-rulesj",
+ "dfo-seats",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-terrain",
+ "dfo-trades",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesp"
+version = "0.1.0"
+dependencies = [
+ "dfo-economy",
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-netrest",
+ "dfo-realm",
+ "dfo-rulesd",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesq"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-audio",
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-quest",
+ "dfo-rulesf",
+ "dfo-rulesg",
+ "dfo-seats",
+ "dfo-sysa",
+ "dfo-trades",
+ "dfo-wire",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesr"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-rulesf",
+ "dfo-rulesg",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-terrain",
+ "dfo-trades",
+ "indexmap",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-ruless"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-realm",
+ "dfo-rulesd",
+ "dfo-rulesf",
+ "dfo-sheet",
+ "dfo-sysa",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "dfo-ui-social",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulest"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesg",
+ "dfo-tail",
+ "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesu"
+version = "0.1.0"
+dependencies = [
+ "dfo-hosts",
+ "dfo-items",
+ "dfo-powers",
+ "dfo-rulesh",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-terrain",
+ "dfo-ui",
+ "dfo-ui-cards",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesy"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesg",
+ "dfo-rulest",
+ "dfo-tail",
+ "dfo-terrain",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
