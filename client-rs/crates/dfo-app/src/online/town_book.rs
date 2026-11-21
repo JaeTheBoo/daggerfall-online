@@ -255,7 +255,9 @@ impl TownBook {
                 // every town's location read off MAPS takes seconds: the frames go on while it is made
                 let (tx, rx) = std::sync::mpsc::channel();
                 let (reg, a2) = (Arc::clone(&reg), a2.to_path_buf());
-                std::thread::spawn(move || tx.send(atlas_check(&reg, &a2)));
+                std::thread::spawn(move || {
+                    let _ = tx.send(atlas_check(&reg, &a2));
+                });
                 self.atlas_rx = Some(rx);
             }
             if !self.far_done {
