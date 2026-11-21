@@ -2,9 +2,9 @@
 //! the Tamriel sheet past it), the chart's rectangle on the screen, the pixel under the mouse, the markers the
 //! player sets (placed, matched, measured, saved, labelled), and C#'s float-to-string the chart's text uses.
 //!
-//! Left out (drawing): `travelMapPicture` and `tamrielMapPicture` (the bitmaps' colours), `mapOverlayDraws` (the
-//! overlay's quads and text), the colours and the help lines' layout. The Tamriel frame's fit is
-//! src/world/tamriel/tamrielFrame.js's module state; here it is [`Fit`], the host's.
+//! The pictures the chart is drawn on (`travelMapPicture`, `tamrielMapPicture`) and the overlay's draw list
+//! (`mapOverlayDraws`) are here too. The Tamriel frame's fit is src/world/tamriel/tamrielFrame.js's module state; here
+//! it is [`Fit`], the host's.
 
 use crate::js::jsmath::{self, fround as f};
 use dfo_worldrules::fish::round_to_int;
@@ -258,4 +258,133 @@ pub fn cs_float_string(v: f64) -> String {
 pub fn tamriel_cross_at(pixel: [f64; 2], r: Rect, fit: &Fit) -> [f64; 2] {
     let (px, py) = fit.bay_to_picture(pixel[0], pixel[1]);
     [f(f(px) * f(r.w / PICTURE_W)), f(f(py) * f(r.h / PICTURE_H))]
+}
+
+/// DaggerfallTravelMapWindow.regionPanelOffset: the travel map's interior starts this many rows down.
+pub const REGION_PANEL_OFFSET: usize = 12;
+
+/// An RGBA picture, rows top down.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Picture {
+    pub width: usize,
+    pub height: usize,
+    pub data: Vec<u8>,
+}
+
+/// `travelMapPicture`: TRAV0I00.IMG's interior (`indices`, `bitmap_w` a row) sampled nearest at each texel's centre
+/// to `width` x `height`, each index's colour `color_of`'s.
+pub fn travel_map_picture(
+    indices: &[u8],
+    bitmap_w: usize,
+    color_of: &dyn Fn(u8) -> [u8; 3],
+    width: usize,
+    height: usize,
+) -> Picture {
+    let (iw, ih) = (TRAVEL_MAP_INTERIOR[0], TRAVEL_MAP_INTERIOR[1]);
+    let mut data = vec![0u8; width * height * 4];
+    for y in 0..height {
+        let sy = (ih - 1.0).min(dfo_js::round(((y as f64 + 0.5) * ih) / height as f64 - 0.5)) as usize;
+        for x in 0..width {
+            let sx = (iw - 1.0).min(dfo_js::round(((x as f64 + 0.5) * iw) / width as f64 - 0.5)) as usize;
+            let c = color_of(indices.get((sy + REGION_PANEL_OFFSET) * bitmap_w + sx).copied().unwrap_or(0));
+            let i = (y * width + x) * 4;
+            data[i..i + 4].copy_from_slice(&[c[0], c[1], c[2], 255]);
+        }
+    }
+    Picture { width, height, data }
+}
+
+/// `tamrielMapPicture`: TMAP00I0.IMG whole, a texel a picture pixel.
+pub fn tamriel_map_picture(indices: &[u8], width: usize, height: usize, color_of: &dyn Fn(u8) -> [u8; 3]) -> Picture {
+    let mut data = vec![0u8; width * height * 4];
+    for (i, px) in data.chunks_exact_mut(4).enumerate() {
+        let c = color_of(indices.get(i).copied().unwrap_or(0));
+        px.copy_from_slice(&[c[0], c[1], c[2], 255]);
+    }
+    Picture { width, height, data }
+}
+
+fn rgba(r: f64, g: f64, b: f64, a: f64) -> serde_json::Value {
+    serde_json::json!({ "r": f(r), "g": f(g), "b": f(b), "a": f(a) })
+}
+
+/// What `mapOverlayDraws` reads of the runtime's frame (`o`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Overlay {
+    pub screen_rect: Rect,
+    pub screen: [f64; 2],
+    pub scale: [f64; 2],
+    /// The mouse in GUI space.
+    pub mouse: [f64; 2],
+    pub unscaled_time: f64,
+    pub showing_position: bool,
+    pub pixel: [f64; 2],
+    pub markers: Vec<Marker>,
+    pub marker_mode: usize,
+    pub opacity: f64,
+    pub line_thickness: f64,
+    pub marker_thickness: f64,
+    pub outline_thickness: f64,
+    pub marker_thickness_raw: f64,
+    pub click_range: f64,
+}
+
+/// `mapOverlayDraws(o)`: OnGUI's map as a draw list, each `{ kind: 'quad', tex, rect, color }` or
+/// `{ kind: 'text', text, x, y, scale, color, shadow, shadowPos }`: the backdrop, the sheet, the blinking cross, the
+/// help lines, the colour line, the sheet's markers and the labels of those near the mouse.
+pub fn map_overlay_draws(o: &Overlay, fit: &Fit) -> Vec<serde_json::Value> {
+    use serde_json::json;
+    let mut draws = Vec::new();
+    let quad = |d: &mut Vec<serde_json::Value>, tex: &str, x: f64, y: f64, w: f64, h: f64, color: serde_json::Value| {
+        d.push(json!({ "kind": "quad", "tex": tex, "rect": { "x": f(x), "y": f(y), "w": f(w), "h": f(h) }, "color": color }));
+    };
+    let shadow3 = json!([3, 3]);
+    let text_color = rgba(243.0 / 255.0, 239.0 / 255.0, 44.0 / 255.0, 1.0);
+    let text = |d: &mut Vec<serde_json::Value>, s: &str, pos: [f64; 2]| {
+        d.push(json!({
+            "kind": "text", "text": s, "x": f(pos[0]), "y": f(pos[1]), "scale": 3, "color": text_color,
+            "shadow": rgba(0.0, 0.0, 0.0, 1.0), "shadowPos": shadow3,
+        }));
+    };
+    quad(&mut draws, "line", 0.0, 0.0, o.screen[0], o.screen[1], rgba(0.0, 0.0, 0.0, o.opacity));
+    let sheet = map_sheet_at(Some((o.pixel[0], o.pixel[1])), fit);
+    let r = sheet_rect(o.screen_rect, o.scale, sheet);
+    let (num2, num3) = (r.w, r.h);
+    quad(&mut draws, sheet.unwrap_or("map"), r.x, r.y, r.w, r.h, rgba(1.0, 1.0, 1.0, 1.0));
+    let val4 = map_pixel_under(r, o.mouse);
+    if o.showing_position && f(jsmath::sin(f(f(o.unscaled_time) * 5.0))) > 0.0 {
+        let t = o.line_thickness;
+        let [cx, cy] = if sheet.is_some() {
+            tamriel_cross_at(o.pixel, r, fit)
+        } else {
+            [f(f(o.pixel[0]) * o.scale[0]), f(f(o.pixel[1]) * o.scale[1])]
+        };
+        let red = rgba(1.0, 0.0, 0.0, 1.0);
+        quad(&mut draws, "line", f(r.x + f(cx - t)), r.y, 1.0 + t * 2.0, num3, red.clone());
+        quad(&mut draws, "line", r.x, f(f(r.y + cy) - t), num2, 1.0 + t * 2.0, red);
+    }
+    for (i, line) in MAP_HELP_LINES.iter().enumerate() {
+        text(&mut draws, line, [0.0, 20.0 * i as f64]);
+    }
+    let label = MAP_MARKER_MODE_LABELS.get(o.marker_mode).copied().unwrap_or("undefined");
+    text(&mut draws, &format!("Current marker color is {label}"), [0.0, f(o.screen[1] - 20.0)]);
+    let shown: Vec<&Marker> = o.markers.iter().filter(|m| m.sheet.as_deref() == sheet).collect();
+    for m in &shown {
+        let (t, ot) = (o.marker_thickness, o.outline_thickness);
+        let (x, y) = (f(f(r.x + m.position[0]) - t), f(f(r.y - t) + m.position[1]));
+        let (w, h) = (1.0 + t * 2.0, 1.0 + t * 2.0);
+        if ot != 0.0 {
+            quad(&mut draws, "line", f(x - ot), f(y - ot), w + ot * 2.0, h + ot * 2.0, rgba(0.0, 0.0, 0.0, 1.0));
+        }
+        quad(&mut draws, "line", x, y, w, h, m.color.clone());
+    }
+    for m in &shown {
+        // the label's rect takes the raw thickness, not the Final one Left Shift zeroes
+        let t = o.marker_thickness_raw;
+        let (x, y) = (f(f(r.x + m.position[0]) - t), f(f(r.y - t) + m.position[1]));
+        if vector2_int_distance(val4, m.position) <= o.click_range {
+            text(&mut draws, &m.label, [f(x + 10.0), f(y - 20.0)]);
+        }
+    }
+    draws
 }

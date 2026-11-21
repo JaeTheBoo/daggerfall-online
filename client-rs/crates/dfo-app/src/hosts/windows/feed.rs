@@ -159,6 +159,10 @@ pub trait WindowRows {
     fn writ(&self, _id: &str) -> Option<(dfo_economy::craft_writ::CraftBook, Vec<Value>, super::craft_writ::Writ)> {
         None
     }
+    /// The picked character's save (its fleet ledger is the Fleet's and the shipmaster's), None offline.
+    fn save(&self) -> Option<&Value> {
+        None
+    }
     /// The port towns near map pixel (x, y) (`navalHarbourNear`).
     fn port_towns(&self, _x: i32, _y: i32) -> Vec<super::harbour::PortTown> {
         Vec::new()

@@ -9,10 +9,14 @@ pub mod counter;
 pub mod court;
 pub mod driver;
 pub mod ether;
+// No dish is eaten online yet, so the feast door has no caller outside its tests.
+#[allow(dead_code)]
+pub mod feast; // pkg-dungeon-prof
 pub mod front;
 pub mod ground;
 pub mod prof;
-// pkg-winrows-profwords
+pub mod prof_craft; // pkg-dungeon-prof
+                    // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
 pub mod sea;
@@ -174,6 +178,8 @@ pub struct OnlineWorld {
     counter: counter::Counter,
     /// pkg-dungeon-windows: the arena hall's link and the floor rooms (arena.rs).
     arena: arena::ArenaLinks,
+    /// pkg-dungeon-prof: a craft pressed at a station and its answer (prof_craft.rs).
+    crafts: prof_craft::Crafts,
     /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
     towns: Option<towns::Towns>,
     // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
@@ -248,7 +254,8 @@ impl OnlineWorld {
             prof_rows: Default::default(),
             sheet: None,
             counter: Default::default(),
-            arena: Default::default(), // pkg-dungeon-windows
+            arena: Default::default(),  // pkg-dungeon-windows
+            crafts: Default::default(), // pkg-dungeon-prof
             towns: None,
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
@@ -578,7 +585,8 @@ impl OnlineWorld {
     /// the wreck receipts the referee signed since the last frame; and the account's answers to their asks.
     pub fn sea_feed(&mut self, feed: &mut crate::hosts::combat::sea::SeaFeed) -> Vec<sea::SeaAnswer> {
         let relay = self.driver.relay.as_ref();
-        feed.live = self.driver.picked.is_some() && relay.is_some();
+        // world.js seaVentures `live`: a realm character at a relay that routes the open zone (`wildOk`)
+        feed.live = self.driver.picked.is_some() && relay.is_some_and(|r| r.ok("wild"));
         feed.me = relay.map(|r| r.id.clone());
         feed.receipts.append(&mut self.driver.sea.receipts);
         feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
@@ -649,8 +657,15 @@ impl OnlineWorld {
             let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
             Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
         });
-        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
-        feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them); the
+        // fill above already set them over the Accept's kept tree, so only a save without a ledger reads the Helm's
+        if feed.captain.is_none() {
+            feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        }
+        // the Captain page's rows from the same ledger
+        // shortcut: no naval host runs online, so every crown's notoriety reads 0 (navalHost.js notorietyOf); read
+        // the sea fight's when it does.
+        feed.captain_page = crate::hosts::windows::captain::CaptainPage::of_save(self.driver.entity.as_ref(), &|_| 0.0);
         // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
         feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
@@ -661,7 +676,8 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         // ptrades: the Professions window reads the book the service answered, not the samples
-        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
+        let building = prof_craft::building_here(self.world.view().place.as_ref());
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book).at(building)));
         if self.driver.place.is_none() {
             return;
         }
@@ -718,7 +734,8 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let mut intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
+        let intents = self.crafts.take(&mut self.driver, &mut self.world, intents); // pkg-dungeon-prof
+        let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {

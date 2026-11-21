@@ -74,6 +74,42 @@ pub fn mint_market_piece(piece: &serde_json::Value) -> Option<dfo_items::Item> {
     with_smith(|smith| smith.mint_market_piece(piece))
 }
 
+/// smithItems.js `mintPieces(data)`: every piece of a craft's answer, minted at the version its own record names (a
+/// Master's lines with it).
+pub fn mint_pieces(data: &serde_json::Value) -> Vec<dfo_items::Item> {
+    use dfo_rulesd::net::product_record::{master_lines_of, mint_version_of};
+    use dfo_rulesd::systems::smith_mint::Made;
+    let null = serde_json::Value::Null;
+    let pieces = data.get("pieces").and_then(serde_json::Value::as_array).cloned().unwrap_or_default();
+    with_smith(|smith| {
+        pieces
+            .iter()
+            .filter_map(|p| {
+                let rec = p.get("record").unwrap_or(&null);
+                let mut d = data.clone();
+                d["version"] = mint_version_of(rec);
+                d["lines"] = master_lines_of(rec).unwrap_or(serde_json::Value::Null);
+                smith.mint_piece(&Made::of(&d), p.get("provenance").unwrap_or(&null))
+            })
+            .collect()
+    })
+}
+
+/// alchemyItems.js `brewItems(data)`: a brew's answer as potions, each a bottle loot.js `createPotion` makes.
+pub fn brew_pieces(data: &serde_json::Value) -> Vec<dfo_items::Item> {
+    with_smith(|smith| {
+        dfo_sysa::alchemy_items::brew_items(data, |k| {
+            serde_json::Value::Object(smith.gen.create_potion(f64::from(k)).0)
+        })
+        .into_iter()
+        .filter_map(|v| match v {
+            serde_json::Value::Object(m) => Some(dfo_items::Item(m)),
+            _ => None,
+        })
+        .collect()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -567,6 +567,12 @@ impl Driver {
         (self.relay_url.clone(), self.minter.clone())
     }
 
+    /// pkg-dungeon-prof: what a craft's own door calls the service with (online/prof_craft.rs): the account, the
+    /// sign-in's secret and the runtime.
+    pub(crate) fn craft_parts(&self) -> (Account, Option<String>, tokio::runtime::Handle) {
+        (self.account.clone(), self.secret(), self.rt.handle().clone())
+    }
+
     pub fn account(&self) -> &Account {
         &self.account
     }
@@ -734,6 +740,20 @@ impl Driver {
                     }
                 }
                 world.heard_account(&ask, &v);
+                // pkg-worldhosts: marketBook.js collectGold's apply: the gold moved into that region's account
+                // vendorPage.js townOf: the page's traders named off the world's towns
+                if ask.path == dfo_net::acts::MY_VENDORS_PATH {
+                    let now_s = now / 1000.0;
+                    if let Some(p) = world.player_mut() {
+                        let town = |m: f64| crate::places::town_of_map_id(m as u32);
+                        p.vendor = Some(dfo_net::acts::vendor_of_mine(&v, p.vendor.as_ref(), now_s, &town));
+                    }
+                }
+                if ask.path == "/v1/market/gold" {
+                    if let Some(e) = self.entity.as_mut() {
+                        bank_collected(e, &ask, &v);
+                    }
+                }
                 for step in self.trade_lend.answered(&ask, &v, now) {
                     self.trade_step(step, world); // pkg-panels-trade
                 }
@@ -1222,12 +1242,76 @@ impl Driver {
                     }
                     route
                 }
+                // pkg-worldhosts: vendorPage.js's presses on the page's own traders (vendorHost.js vendorTake,
+                // vendorCollectGold) and its read of them (marketBook.myVendors)
+                Intent::Vendor(v) if self.vendor_press(v, world, books, now) => continue,
                 other => match dfo_net::acts::act_route(other, books) {
                     Some(r) => r,
                     None => continue,
                 },
             };
             self.send_route(route, now);
+        }
+    }
+
+    /// pkg-worldhosts: a Vendor page press this answers: Take back names its piece's listing (marketBook.cancel, through
+    /// the Vendors tab's own route and answer), Collect asks the realm's gold act for the region here, Close drops the
+    /// page, and a read of the region's traders also reads mine. Whether `v` was one of those (else the acts route it).
+    fn vendor_press(
+        &mut self,
+        v: &dfo_intent::VendorAsk,
+        world: &mut NetWorld,
+        books: &dfo_net::acts::ActBooks,
+        now: f64,
+    ) -> bool {
+        use dfo_intent::{VendorAsk, WorldSource};
+        let ui = |screen: &str, verb: &str, args: Vec<String>| dfo_intent::UiAsk {
+            screen: screen.into(),
+            verb: verb.into(),
+            args,
+        };
+        match v {
+            VendorAsk::TakeBack { trader, piece } => {
+                let id = world
+                    .player()
+                    .and_then(|p| p.vendor.as_ref())
+                    .and_then(|v| v.traders.get(*trader)?.pieces.get(*piece))
+                    .map(|p| p.id.clone())
+                    .filter(|id| !id.is_empty());
+                let Some(id) = id else { return true };
+                let route = dfo_net::ui::route(&ui("vendors", "TakeBack", vec![id]), &mut world.books);
+                self.send_route(route, now);
+                self.vendor_mine(books, now);
+                true
+            }
+            VendorAsk::Collect => {
+                match books.region_here {
+                    Some(r) => {
+                        let _ = self.trade_act(&ui("vendor", "collectGold", vec![r.to_string()]), world);
+                    }
+                    None => self.said.push("You can only collect your takings in a region with a bank.".into()),
+                }
+                true
+            }
+            VendorAsk::Close => {
+                if let Some(p) = world.player_mut() {
+                    p.vendor = None;
+                }
+                false
+            }
+            VendorAsk::Region(_) | VendorAsk::Search(_) => {
+                self.vendor_mine(books, now);
+                false
+            }
+            _ => false,
+        }
+    }
+
+    /// marketBook.myVendors for the character playing; its answer lays the page (NetWorld::heard_account).
+    fn vendor_mine(&mut self, books: &dfo_net::acts::ActBooks, now: f64) {
+        let c = books.character.clone().map_or(Value::Null, Value::String);
+        if let Ok(a) = dfo_net::account_routes::account_market_my_vendors(&c) {
+            self.send_route(UiRoute::Account(a), now);
         }
     }
 
@@ -2316,6 +2400,19 @@ fn write_level(save: &mut Value, me: &Character) {
     }
 }
 
+/// pkg-worldhosts: world.js realmWallet(region).bank(n): the takings the market moved (`data.gold`, a whole number
+/// over 0) into the region's account (goldRegion: online, the Empire's account where it stands), else the purse.
+fn bank_collected(e: &mut Value, ask: &dfo_net::account::door::Ask, v: &Value) {
+    let Some(n) = v["data"]["gold"].as_i64().filter(|n| *n > 0 && v["ok"] == Value::Bool(true)) else { return };
+    let region = ask.body.as_ref().and_then(|b| b["region"].as_i64()).unwrap_or(0);
+    let len = e["bankAccounts"].as_array().map_or(0, Vec::len);
+    let at = dfo_economy::bank::gold_region(len, region, true);
+    match e["bankAccounts"].get_mut(at as usize).filter(|a| a.is_object()) {
+        Some(a) => a["accountGold"] = json!(a["accountGold"].as_f64().unwrap_or(0.0) + n as f64),
+        None => e["goldPieces"] = json!(e["goldPieces"].as_f64().unwrap_or(0.0) + n as f64),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::tests_support::{Hand, Scripted};
@@ -2520,5 +2617,18 @@ mod tests {
         pump_until(&mut d, &mut w, || front.lock().stage == Stage::SignIn);
         assert_eq!(store.get(SESSION_KEY), None, "a session the service no longer honours is forgotten");
         assert!(front.lock().note.is_some() && !w.signed_in);
+    }
+
+    #[test]
+    fn collected_takings_land_in_the_regions_account_else_the_purse() {
+        let mut ask = dfo_net::account_routes::account_market_gold(&json!({"character": "c", "region": 3})).unwrap();
+        ask.body = Some(json!({"character": "c", "region": 3}));
+        let ans = json!({"ok": true, "data": {"gold": 40}});
+        let mut e = json!({"goldPieces": 5, "bankAccounts": [{"accountGold": 1}, {"accountGold": 2}, {"accountGold": 3}, {"accountGold": 10}]});
+        bank_collected(&mut e, &ask, &ans);
+        assert_eq!(e["bankAccounts"][3]["accountGold"].as_f64(), Some(50.0));
+        let mut none = json!({"goldPieces": 5});
+        bank_collected(&mut none, &ask, &ans);
+        assert_eq!(none["goldPieces"].as_f64(), Some(45.0));
     }
 }
