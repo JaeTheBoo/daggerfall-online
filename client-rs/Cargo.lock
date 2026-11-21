@@ -573,6 +573,7 @@ dependencies = [
  "dfo-net",
  "dfo-netrest",
  "dfo-powers",
+ "dfo-quest",
  "dfo-realm",
  "dfo-render",
  "dfo-rulesc",
