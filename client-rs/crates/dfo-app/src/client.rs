@@ -1156,6 +1156,10 @@ impl Client {
             let me_id = sp.peers.first().or(sp.acct.as_ref()).cloned().unwrap_or_default();
             let entity = d.entity.clone();
             let rows = NetRows::of(&mut o.world, session, stands, me).with_town(town).with_entity(entity);
+            // pkg-winrows-wsscene: the scene stood in, fed from the online source's view
+            o.scene.feed(self.arena2.as_deref(), dfo_intent::WorldSource::view(&o.world));
+            let dungeon = matches!(place, Some(dfo_intent::Place::Dungeon { .. }));
+            let rows = rows.with_scene(&o.scene, &mut o.world, &me_id, dungeon);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)

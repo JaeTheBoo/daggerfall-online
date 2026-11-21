@@ -11,6 +11,8 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+// pkg-winrows-wsscene
+pub mod world_state;
 
 #[cfg(test)]
 mod local_play;
@@ -145,6 +147,8 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    // pkg-winrows-wsscene: the scene of the place stood in, for the window rows
+    pub scene: world_state::SceneState,
 }
 
 impl OnlineWorld {
@@ -186,6 +190,7 @@ impl OnlineWorld {
             region: -1,
             sheet: None,
             counter: Default::default(),
+            scene: Default::default(),
         }
     }
 
