@@ -2,13 +2,20 @@
 //! it shows: each blow in flight heard at its word and at its landing (SD_BLOW_CUES), the Reset's and the End's calls,
 //! the Hearts heard rising, struck and broken, and its fall's thud and line once a fight.
 //!
-//! Its judging of each blow on my feet (sdBlowVerdict through `strike`), the burning brass's bite, the owed blows and
-//! the telegraphs on the floor are not stood here: see the report's flagged list.
+//! The floor's telegraphs and the burning brass a Volley leaves are dfo-rulesl `sd_shapes` over dfo-events'
+//! `sd_volley_pools`, held in [`BlowsHost::shapes`] for the gate telegraph pass.
+//! Its judging of each blow on my feet (sdBlowVerdict through `strike`), the burning brass's bite and the owed blows are
+//! the server's (CLIENT-DECIDES).
 
 use dfo_audio::cues::Cue;
 use dfo_events::super_dungeon::fight::{sd_body_at, sd_end_again, SdFightState};
-use dfo_events::super_dungeon::remnant::{blow_shape, sd_blow, sd_blow_of, SdAtk};
+use dfo_events::super_dungeon::remnant::{
+    blow_shape, sd_blow, sd_blow_of, SdAtk, SD_BODY_GOLD, SD_BODY_HOUR, SD_BODY_REMNANT,
+};
+use dfo_events::super_dungeon::strike::{sd_volley_pools, SdBrassPool};
+use dfo_hosts::events::gate_telegraph::TelegraphShape;
 use dfo_hosts::halls::remnant_voice::SD_VOICE_AWAY_MS;
+use dfo_rulesl::sd_shapes::{sd_pool_shapes, sd_telegraph_shapes};
 
 use super::{arena_point, play3d};
 
@@ -136,6 +143,19 @@ pub struct BlowsHost {
     hearts: Option<Hearts>,
     fell_fi: f64,
     end_said: f64,
+    /// The burning brass the Volleys left, live until each one's `until`.
+    pub pools: Vec<SdBrassPool>,
+    /// The floor's shapes this frame (the arena's frame), for the telegraph pass.
+    pub shapes: Vec<TelegraphShape>,
+}
+
+/// `in_flight`'s body as SD_BODY numbers it: the Remnant, the echoes from Gold, the Hour.
+fn body_of(b: i32) -> f64 {
+    match b {
+        -1 => SD_BODY_REMNANT,
+        2 => SD_BODY_HOUR,
+        k => SD_BODY_GOLD + f64::from(k),
+    }
 }
 
 impl BlowsHost {
@@ -145,13 +165,18 @@ impl BlowsHost {
         if s.fi != self.marks_fi {
             self.marks_fi = s.fi;
             self.marks.clear();
+            self.pools.clear();
         }
         let t0 = self.prev.unwrap_or(t);
         self.prev = Some(t);
         self.hear_hearts(s, t, t - t0 > SD_VOICE_AWAY_MS, &mut out);
+        self.shapes.clear();
         for (b, atk) in in_flight(s) {
             self.blow(s, b, atk, t, &mut out);
+            self.shapes.extend(sd_telegraph_shapes(Some(atk), body_of(b), s.ph, t));
         }
+        self.pools.retain(|p| t < p.until);
+        self.shapes.extend(sd_pool_shapes(&self.pools, t));
         if let Some(f) = s.fell.as_ref().filter(|_| self.fell_fi != s.fi) {
             self.fell_fi = s.fi;
             if t - f.at < 5000.0 {
@@ -214,9 +239,12 @@ impl BlowsHost {
         if !m.landed && t >= atk.at {
             m.landed = true;
             let active = blow_shape(atk).map_or(0.0, |b| b.active.max(0.0));
-            if t - atk.at < LAND_LATE_MS + active && !again {
-                if let Some(c) = land_cue(def.key) {
+            if t - atk.at < LAND_LATE_MS + active {
+                if let Some(c) = land_cue(def.key).filter(|_| !again) {
                     out.cues.extend(at_of(c).into_iter().map(|p| sound(c, p)));
+                }
+                if def.key == "volley" {
+                    self.pools.extend(sd_volley_pools(Some(atk)));
                 }
             }
         }
@@ -310,5 +338,15 @@ mod tests {
         let mut h = BlowsHost::default();
         let out = h.frame(&fighting("reset", 9000.0), 0.0);
         assert_eq!(out.lines, vec![(reset_text(0), Some(HEARTS_KEY))]);
+    }
+
+    #[test]
+    fn a_blow_shows_on_the_floor_while_it_lands() {
+        let mut h = BlowsHost::default();
+        let s = fighting("stomp", 1000.0);
+        h.frame(&s, 1000.0);
+        assert!(!h.shapes.is_empty(), "its landing's flash");
+        h.frame(&s, 1.0e6);
+        assert!(h.shapes.is_empty(), "long gone");
     }
 }

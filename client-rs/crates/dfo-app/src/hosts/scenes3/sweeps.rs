@@ -2,10 +2,12 @@
 //! places, the capitals, the player's capital ring or the roads move, which standing pixels are built again behind
 //! their views, near ones at the queue's head. The picks are dfo-hosts `land::sweeps`.
 //!
+//! capitalPrebuild's picks (the slices wanted ahead, the first ready build) are dfo-hosts `land::town`.
 //! Seams: the stream's built pixels and its queue are the caller's (handed in as [`BuiltPixel`]s, answered as a
-//! [`Sweep`]); `capitalSkyline` and `capitalPrebuild` (the skyline's meshes and the warm build) are not stood.
+//! [`Sweep`]); `capitalSkyline` (the skyline's meshes) and the prebuild's worker posts are not stood.
 
 use dfo_hosts::land::sweeps::{arena_again, capital_again, capital_lod, roads_stale, BuiltPixel};
+use dfo_hosts::land::town::{first_ready, prebuild_wanted, Slice};
 
 /// The pixels a sweep asks built again: `near` at the queue's head, `far` at its back.
 #[derive(Debug, Default, PartialEq)]
@@ -55,6 +57,23 @@ impl SweepsHost {
         Sweep { near, far }
     }
 
+    /// capitalPrebuild `sweep`: the city's slices to build ahead about the player at `at`, the city's centre `centre`,
+    /// `heading` the step's sign.
+    pub fn prebuild(&self, at: [i32; 2], centre: [i32; 2], heading: Option<(i32, i32)>) -> Vec<Slice> {
+        prebuild_wanted(at[0], at[1], centre[0], centre[1], heading)
+    }
+
+    /// capitalPrebuild `firstReady`: of the `n` queued pixels, the first whose pieces are all to hand, and the pieces
+    /// the next ones owe (`owing(i)`, `built(i)` whether pixel i stands already).
+    pub fn first_ready(
+        &self,
+        n: usize,
+        owing: impl Fn(usize) -> Vec<String>,
+        built: impl Fn(usize) -> bool,
+    ) -> (Option<usize>, Vec<String>) {
+        first_ready(n, owing, built)
+    }
+
     /// `arenaRoadsLanded`: a new road layer; `touches` whether it reaches a pixel, `reset` whether it was laid anew,
     /// `wall_ready` whether a town wall there waited for its roads.
     pub fn roads_landed(
@@ -92,5 +111,8 @@ mod tests {
         assert_eq!(h.capital_lod(&built, [1200, 40], |_, _| false), Sweep::default(), "same pixel, no sweep");
         let r = h.roads_landed(&built, |x, _| x == 1210, false, |_, _| false);
         assert_eq!(r.far, vec![[1210, 40]]);
+        let ahead = h.prebuild([0, 0], [0, 0], None);
+        assert_eq!(ahead.first().map(|s| s.near), Some(true), "the player's own slice first, near");
+        assert_eq!(h.first_ready(2, |i| if i == 0 { vec!["b:X".into()] } else { vec![] }, |_| false).0, Some(1));
     }
 }

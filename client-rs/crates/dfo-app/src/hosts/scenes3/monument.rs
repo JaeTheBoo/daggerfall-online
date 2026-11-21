@@ -4,11 +4,11 @@
 //! and the flowers thrown in flight and laid. The pool is dfo-hosts `land::monument::Monument`. The flowers are the
 //! character's own pile and are never sent.
 //!
-//! Seams: where each monument stands (`site(id)`, world/lefayMonument.js: the place's own spot) comes in through
-//! [`Monuments::sites`]; the inscription's lines (world/lefayMonument.js TEXT, not ported) through
-//! [`Monuments::read`]; the stone's mesh and the flowers' pictures are not drawn here.
+//! Where each monument stands is the place's spot (dfo-rulesl `lefay::monument_spot_of`), stood by [`Monuments::stand`];
+//! the inscription is dfo-rulesl `lefay`'s TEXT. Seam: the stone's mesh and the flowers' pictures are not drawn here.
 
 use dfo_hosts::land::monument::{press_of, Monument, Press, Toss};
+use dfo_rulesl::lefay::{self, Spot, LEFAY_TEXT, STEWART_TEXT};
 
 use super::{HostFrame, HostOut};
 
@@ -21,8 +21,6 @@ pub struct Monuments {
     /// Each monument's site this frame: the scene's (x, z) of its middle and the spot's own key, None where its place
     /// is not built.
     pub sites: [Option<[f64; 3]>; 2],
-    /// Each monument's inscription, said on a Read.
-    pub read: [Vec<String>; 2],
     /// The flowers laid (the character's pile, kept by the host while the place stands).
     pub laid: Vec<(usize, Toss)>,
     gen: u32,
@@ -30,6 +28,20 @@ pub struct Monuments {
 }
 
 impl Monuments {
+    /// world.js `site(id)`: the place's monument (`monument_spot_of`, its spot in the location frame) stood at
+    /// `frame`, the scene's corner of that frame (pixelTranslation + locOrigin, its y the vertical compensation); the
+    /// other monument stands nowhere.
+    pub fn stand(&mut self, at: Option<(lefay::Monument, Spot)>, frame: [f64; 3]) {
+        self.sites = [None, None];
+        if let Some((m, s)) = at {
+            let i = match m {
+                lefay::Monument::Lefay => 0,
+                lefay::Monument::Stewart => 1,
+            };
+            self.sites[i] = Some([frame[0] + s.x, frame[2] + s.z, frame[1]]);
+        }
+    }
+
     /// `frame()`: each stone stood and each flower in flight moved; a landed one laid.
     pub fn frame(&mut self, f: &HostFrame) -> Option<[f64; 3]> {
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
@@ -55,7 +67,10 @@ impl Monuments {
     ) {
         let Some(p) = self.pools.get_mut(i) else { return };
         match press_of(mode, verb) {
-            Press::Read => out.says.extend(self.read[i].iter().cloned()),
+            Press::Read => {
+                let text = if i == 0 { &LEFAY_TEXT } else { &STEWART_TEXT };
+                out.says.extend(text.read.iter().map(|l| (*l).to_owned()));
+            }
             Press::Steal => {}
             Press::Throw => {
                 let seed = &mut self.seed;
@@ -85,9 +100,12 @@ mod tests {
     fn no_site_no_stone_and_a_read_says_the_inscription() {
         let mut m = Monuments::default();
         assert_eq!(m.frame(&frame_at(0.0)), None, "nothing built: nothing stands");
-        m.read[0] = vec!["Here lies a mage.".into()];
         let mut out = HostOut::default();
-        m.activate(0, "info", None, [0.0; 3], 0.0, &mut out);
-        assert_eq!(out.says, vec!["Here lies a mage.".to_owned()]);
+        m.activate(1, "info", None, [0.0; 3], 0.0, &mut out);
+        assert_eq!(out.says.len(), 3);
+        assert_eq!(out.says[0], STEWART_TEXT.read[0]);
+        m.stand(Some((lefay::Monument::Stewart, lefay::stewart_spot())), [100.0, 2.0, -50.0]);
+        let s = lefay::stewart_spot();
+        assert_eq!(m.sites, [None, Some([100.0 + s.x, -50.0 + s.z, 2.0])]);
     }
 }

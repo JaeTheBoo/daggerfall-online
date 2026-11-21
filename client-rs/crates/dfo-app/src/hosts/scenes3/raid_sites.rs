@@ -4,9 +4,10 @@
 //!
 //! CLIENT-DECIDES in the JS: the Standard-Bearer and the refugees stood by this page (`standBearer`, `standRefugee`).
 //! Here they are the server's; this host only answers where.
-//! Seams: a town's streets and square (the living town's places, else `gridStreets` over its grid) come in as a
-//! [`RaidTown`]; `reachable` (gridStreets' street labels) is not stood.
+//! A town's streets are the living town's places, else dfo-rulesl `raid_sites::grid_streets` over its grid
+//! ([`grid_town`]); `reachable` is dfo-rulesl's over them.
 
+use dfo_rulesl::raid_sites::{self, grid_streets, nav_of, street_edge_cell, Streets};
 use dfo_society::lw_town_paths::{find_town_path, path_line, NavGrid, PathOpts, PathScratch};
 use dfo_society::town_tables::NAV_CELL;
 
@@ -21,6 +22,17 @@ pub struct RaidTown<'a> {
     pub edges: [Option<[i64; 2]>; 4],
     /// Location-frame metres (x, y) to the scene's (x, z).
     pub to_scene: &'a dyn Fn(f64, f64) -> [f64; 2],
+    /// The town's streets (None: every spot is reached).
+    pub streets: Option<&'a Streets>,
+}
+
+/// `gridStreets(nav)` where the living town names no streets: the streets, then each side's edge cell
+/// (`streetEdgeCell`), the refugees' starts.
+pub fn grid_town(nav: &dyn NavGrid) -> Option<(Streets, [Option<[i64; 2]>; 4])> {
+    let (w, h) = (nav.width(), nav.height());
+    let s = grid_streets(&nav_of(w, h, |x, y| nav.weight_at(x, y)))?;
+    let edges = [0, 1, 2, 3].map(|side| street_edge_cell(w, h, &s.label, s.id, side));
+    Some((s, edges))
 }
 
 #[derive(Default)]
@@ -33,6 +45,12 @@ impl RaidSites {
     pub fn square(&self, t: &RaidTown, ground: &dyn Fn(f64, f64) -> f64) -> [f64; 3] {
         let s = (t.to_scene)((t.square[0] as f64 + 0.5) * NAV_CELL, (t.square[1] as f64 + 0.5) * NAV_CELL);
         [s[0], ground(s[0], s[1]), s[1]]
+    }
+
+    /// `reachable(spot, from)`: a raid's monster at `spot_local` (the town's frame, None off its grid) walks to
+    /// `from_local` (None in no town or another).
+    pub fn reachable(&self, t: &RaidTown, spot_local: Option<[f64; 2]>, from_local: Option<[f64; 2]>) -> bool {
+        raid_sites::reachable(t.nav.width(), t.nav.height(), t.streets, spot_local, from_local)
     }
 
     /// `way(side, raid)`: from the town's edge on `side` to its square, scene points, or None.
@@ -76,10 +94,16 @@ mod tests {
     #[test]
     fn the_refugees_walk_from_the_edge_to_the_square() {
         let to_scene = |x: f64, y: f64| [x, -y];
-        let t = RaidTown { nav: &Open, square: [4, 4], edges: [Some([4, 0]), None, None, None], to_scene: &to_scene };
+        let (streets, edges) = grid_town(&Open).expect("an open grid is all street");
+        assert_eq!(streets.square, [4, 4]);
+        let t = RaidTown { nav: &Open, square: streets.square, edges, to_scene: &to_scene, streets: Some(&streets) };
+        assert!(t.edges[0].is_some());
         let mut s = RaidSites::default();
+        assert!(s.reachable(&t, Some([2.0, 2.0]), None), "a street cell reaches the town's streets");
+        assert!(!s.reachable(&t, Some([-5.0, -5.0]), None), "off the streets");
         let way = s.way(&t, 0, &|_, _| 2.0).expect("a way on an open grid");
         assert_eq!(way.last().copied(), Some(s.square(&t, &|_, _| 2.0)));
+        let t = RaidTown { edges: [None; 4], ..t };
         assert!(s.way(&t, 1, &|_, _| 0.0).is_none(), "no edge on that side");
     }
 }

@@ -3,11 +3,15 @@
 //! the Hour's title card (src/ui/superDungeon/sdTitleCard.js); this client has no such card yet, so the card's words go
 //! over the middle of the screen as the voice's turn.
 //!
-//! The peril under my feet (sdPerilAt) is read by the Hour's host; its ground view (sdGroundModel over gateGroundView)
-//! waits on dfo-ui-world's ground view in this client.
+//! The ground view (world.js: sdPerilAt over my feet, then dfo-rulesl `sd_shapes::sd_ground_model`) is [`ground_view`],
+//! held for a ground view this client does not draw yet.
 
 use dfo_events::super_dungeon::fight::SdFightState;
-use dfo_hosts::halls::sd_arena_read::{Beat, SdBeats};
+use dfo_events::super_dungeon::remnant::SD_PILLAR_OVER_Y;
+use dfo_events::super_dungeon::strike::{sd_pool_under, SdBrassPool};
+use dfo_hosts::halls::sd_arena_read::{sd_peril_at, Beat, SdBeats};
+use dfo_rulesl::sd_shapes::sd_ground_model;
+use dfo_ui_world::gate::GroundView;
 
 /// The beats' memory and the last card said.
 #[derive(Default)]
@@ -24,6 +28,20 @@ pub fn beat_line(b: &Beat) -> String {
     } else {
         format!("{main}. {}", b.text.sub)
     }
+}
+
+/// world.js's arena read: a blow still to land on my feet (`at`, the arena's x, y over the floor, z; None while dead)
+/// and the burning brass under them, in its element.
+pub fn ground_view(
+    s: &SdFightState,
+    t: f64,
+    at: Option<[f64; 3]>,
+    yaw: f64,
+    pools: &[SdBrassPool],
+) -> Option<GroundView> {
+    let peril = at.and_then(|[x, y, z]| sd_peril_at(Some(s), t, x, z, Some(yaw), y >= SD_PILLAR_OVER_Y));
+    let pool = at.and_then(|[x, _, z]| sd_pool_under(pools, x, z, t));
+    sd_ground_model(pool.is_some(), pool.and_then(|p| p.el.as_deref()), t, peril.as_ref())
 }
 
 impl ArenaRead {
@@ -58,5 +76,13 @@ mod tests {
         let line = r.frame(&s, 1100.0).expect("its wake");
         assert!(line.starts_with("The Shattered Hour - The Brass Remnant"), "{line}");
         assert_eq!(r.frame(&s, 1200.0), None, "said once");
+    }
+
+    #[test]
+    fn the_brass_under_my_feet_shows_on_the_ground_view() {
+        let s = sd_fight_empty();
+        let pool = SdBrassPool { x: 0.0, z: 0.0, r: 2.0, from: 0.0, until: 5000.0, pct: 0.1, base: 1.0, el: None };
+        assert!(ground_view(&s, 100.0, Some([0.5, 0.0, 0.5]), 0.0, std::slice::from_ref(&pool)).is_some());
+        assert!(ground_view(&s, 100.0, None, 0.0, &[pool]).is_none(), "dead: nothing shows");
     }
 }

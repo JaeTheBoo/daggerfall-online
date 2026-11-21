@@ -3,18 +3,22 @@
 //! walk, each region told as it lands, and whether a box of pixels is this build's whole. The bookkeeping is dfo-hosts
 //! `land::sweeps` (RoadBuild, the region lattice).
 //!
+//! The order the regions are asked in is dfo-rulesl `roads_client::near_order` (the client's `near`).
 //! Seam: the road worker (world/tamrielRoadsClient.js: the regions' builds off the frame thread) is not in the app; its
 //! landings come back through [`TamrielRoadsHost::landed`] and its count still to land through `pending`.
 
 use dfo_hosts::land::sweeps::{region_at, region_grid, Grid, RoadBuild};
+use dfo_rulesl::roads_client::near_order;
 
 #[derive(Default)]
 pub struct TamrielRoadsHost {
     pub build: RoadBuild,
     lattice: Option<[i32; 2]>,
     at: Option<[i32; 2]>,
-    /// The region the worker is asked to lay first (`roadsClient.near`), the player's.
+    /// The region the worker is asked to lay first (`roadsClient.near`): the queue's nearest the player.
     pub near: Option<[i32; 2]>,
+    /// The regions still to land, nearest the player first.
+    pub queue: Vec<Grid>,
     /// Regions still to land (the worker's count).
     pub pending: usize,
 }
@@ -25,7 +29,8 @@ impl TamrielRoadsHost {
         self.lattice = Some(origin);
         self.at = None;
         self.pending = regions.len();
-        let grids = regions.iter().map(|r| region_grid(origin, r[0], r[1])).collect();
+        let grids: Vec<Grid> = regions.iter().map(|r| region_grid(origin, r[0], r[1])).collect();
+        self.queue = grids.clone();
         self.build.start(grids)
     }
 
@@ -35,13 +40,16 @@ impl TamrielRoadsHost {
         let r = region_at(o, x, y);
         if self.at != Some(r) {
             self.at = Some(r);
-            self.near = Some(r);
+            let core = |g: &Grid| [g.x0, g.y0, g.x1, g.y1].map(f64::from);
+            near_order(&mut self.queue, core, f64::from(x), f64::from(y));
+            self.near = self.queue.first().map(|g| g.region);
         }
     }
 
     /// A region of build `build` landed: the grid its layer and places may move (`onRegion`), None for an old build's.
     pub fn landed(&mut self, build: u32, region: [i32; 2]) -> Option<Grid> {
         let g = self.build.landed(build, region)?;
+        self.queue.retain(|q| q.region != region);
         self.pending = self.pending.saturating_sub(1);
         self.build.asked |= self.pending == 0;
         Some(g)
@@ -66,7 +74,11 @@ mod tests {
         h.frame(Some((1020, 15)));
         assert_eq!(h.near, Some([3, 3]));
         assert!(!h.landed_in(1000, 10, 1050, 20));
+        assert_eq!(h.queue.iter().map(|g| g.region).collect::<Vec<_>>(), vec![[3, 3], [4, 3]]);
+        h.frame(Some((1300, 15)));
+        assert_eq!(h.near, Some([4, 3]), "the region nearer the player asked first");
         assert!(h.landed(b, [3, 3]).is_some());
+        assert_eq!(h.queue.len(), 1);
         assert!(h.landed_in(1000, 10, 1050, 20), "its one region landed");
         assert!(h.landed(b + 1, [4, 3]).is_none(), "another build's");
     }
