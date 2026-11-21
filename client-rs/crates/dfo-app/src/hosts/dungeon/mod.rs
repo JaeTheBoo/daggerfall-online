@@ -14,6 +14,7 @@ pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
 pub mod delve_arc;
+pub mod delve_hold;
 pub mod divers;
 pub mod eg_circle;
 pub mod gate;
@@ -204,6 +205,7 @@ impl DungeonHosts {
     /// them): the last place's let go, and the bounty pack's members stood.
     pub fn stand_own(&self, own: &mut crate::hosts::gs::own_foes::OwnFoes) {
         own.foes.clear();
+        own.wards.clear();
         let opts = || dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
         if let Some(p) = &self.pack {
             for (feet, yaw) in p.members() {

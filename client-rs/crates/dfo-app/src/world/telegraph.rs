@@ -70,6 +70,40 @@ pub fn set(
     pass.set(&gpu.device, &draws, &tf, &[], view_h)
 }
 
+/// A Delve site's floor (src/scenes/delve/delvePieces.js `siteFloor` and `draw`): its heart the frame's origin, its
+/// ward's circle (`r`) the telegraph's one court, and its marks on it now.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SiteFloor {
+    pub centre: [f64; 3],
+    pub r: f64,
+    pub shapes: Vec<TelegraphShape>,
+}
+
+/// Lay each site's floor in a pass of its own (the passes made as sites first come near); answers how many draw.
+pub fn set_sites(
+    passes: &mut Vec<TelegraphPass>,
+    gpu: &Gpu,
+    format: wgpu::TextureFormat,
+    frame_layout: &wgpu::BindGroupLayout,
+    floors: &[SiteFloor],
+    view_h: f32,
+) -> usize {
+    while passes.len() < floors.len() {
+        passes.push(TelegraphPass::new(&gpu.device, format, frame_layout));
+    }
+    let court = [[0.0f32; 2]];
+    let mut drawn = 0;
+    for (pass, f) in passes.iter_mut().zip(floors) {
+        let draws: Vec<TelegraphDraw> = f.shapes.iter().map(draw_of).collect();
+        let tf = TelegraphFloor { centre: f.centre.map(|v| v as f32), courts: &court, r: f.r as f32, ks: None };
+        drawn += pass.set(&gpu.device, &draws, &tf, &[], view_h);
+    }
+    for pass in passes.iter_mut().skip(floors.len()) {
+        pass.set(&gpu.device, &[], &TelegraphFloor { centre: [0.0; 3], courts: &court, r: 0.0, ks: None }, &[], view_h);
+    }
+    drawn
+}
+
 /// A foe's wound-up blow in the world (ai/foeBlows.js's live map), `held` a phase the stage pins in place of the
 /// clock's (a sample's), None the clock's.
 #[derive(Clone, Debug, PartialEq)]

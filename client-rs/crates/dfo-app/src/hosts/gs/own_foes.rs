@@ -18,7 +18,7 @@
 
 use dfo_actors::enemy::sounds::is_class_enemy_id;
 use dfo_actors::enemy::sounds::EnemySoundSource;
-use dfo_actors::enemy::targets::{Candidate, Chooser, FoeAi, TargetOpts, Who};
+use dfo_actors::enemy::targets::{Candidate, Chooser, FoeAi, TargetOpts, TeamEntity, Who};
 use dfo_combat::damage::stock::{calculate_attack_damage, BlowOpts};
 use dfo_combat::damage::{Fighter, Hooks, Weapon};
 use dfo_combat::swing::MachineEvent;
@@ -78,6 +78,21 @@ pub struct OwnFoe {
     pub loot: Vec<dfo_items::Item>,
     /// Its sheet, once the spawn hands one: without it a blow on another foe misses.
     pub sheet: Option<Sheet>,
+    /// The event its kill is told to (gsEventTag.js eventAsk: `ek`, and `er` 1 for the event's chief), for its ask.
+    pub event: serde_json::Map<String, serde_json::Value>,
+    /// The star it hunts before the party (`f.starSite`, a Delve Vigil's relic): a [`Ward`] of that site.
+    pub star_site: Option<String>,
+}
+
+/// A body the pool's foes may hunt that is no foe (delveBodies.js makeRelic, starfallHost.js makeWard): a star ward
+/// of `site`, hunted only by a foe marked for it. Its blows are counted, never rolled.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Ward {
+    /// Its target id, apart from every foe's.
+    pub id: u64,
+    pub site: String,
+    pub feet: [f64; 3],
+    pub height: f64,
 }
 
 /// The die and the live Speed one foe's motor reads (`EnemyAI` opts `rolls`, `liveSpeed`).
@@ -142,6 +157,10 @@ pub struct OwnFrame {
 /// The page's own pool.
 pub struct OwnFoes {
     pub foes: Vec<OwnFoe>,
+    /// The wards its marked foes hunt (a Vigil's relic while its site runs).
+    pub wards: Vec<Ward>,
+    /// Each blow that reached a ward, by the ward's site (makeRelic's `hurtFromFoe`), until the ward's host reads it.
+    pub ward_hit: Vec<String>,
     brain: TacticsBrain,
     #[allow(dead_code)]
     next: u64,
@@ -155,6 +174,8 @@ impl Default for OwnFoes {
     fn default() -> Self {
         OwnFoes {
             foes: Vec::new(),
+            wards: Vec::new(),
+            ward_hit: Vec::new(),
             brain: TacticsBrain::new(true, Box::new(xorshift(0x6d2b_79f5))),
             next: 0,
             seed: 0x9e37_79b9,
@@ -199,6 +220,8 @@ impl OwnFoes {
             loot,
             entity: serde_json::json!({}),
             sheet: None,
+            event: serde_json::Map::new(),
+            star_site: None,
         });
         self.next
     }
@@ -238,6 +261,7 @@ impl OwnFoes {
             grant: stand_ask::led_grant(&js),
             marks: stand_ask::led_marks(&js),
             terms: stand_ask::led_terms(&js),
+            event: f.event.clone(),
             health: f.health,
             body_unset: true,
             ..Default::default()
@@ -266,6 +290,22 @@ impl OwnFoes {
                 targetless: f.ai.target.is_none(),
             });
         }
+        for w in &self.wards {
+            let body = TargetBody { feet: w.feet, height: Some(w.height), centre_offset: Some(w.height / 2.0) };
+            let ai = FoeAi { feet: Some(w.feet), height: Some(w.height), would_be_spawned: true, ..FoeAi::default() };
+            let entity = TeamEntity {
+                team: Some("Civilian".into()),
+                mobile_team: Some("Civilian".into()),
+                ..Default::default()
+            };
+            let mut chain = Candidate::new(Who::Foe { entity: Some(entity), ai });
+            (chain.civilian, chain.star_ward, chain.site) = (true, true, Some(w.site.clone()));
+            c.push(Cand {
+                target: Target { id: w.id, foe: Some(body), ..Target::default() },
+                chain,
+                targetless: false,
+            });
+        }
         c
     }
 
@@ -285,7 +325,7 @@ impl OwnFoes {
             // the target machine over the shared list, the chooser itself skipped by identity
             let mut cands = self.cands(player);
             cands[i + 1].chain.is_self = true;
-            let me = Chooser::default();
+            let me = Chooser { star_site: self.foes[i].star_site.clone(), ..Chooser::default() };
             let pass = run_target_machine(&mut self.foes[i].ai, &me, &cands, Some(player), dt, collider, &o);
             if let Some(id) = pass.recruit {
                 let me_id = self.foes[i].ai.id;
@@ -338,10 +378,19 @@ impl OwnFoes {
     fn land(&mut self, i: usize, player: [f64; 3], roll: &mut dyn FnMut() -> f64) -> Option<FoeBlow> {
         let now = Some(self.brain.clock.now());
         let f = &self.foes[i];
+        let on = f.ai.target.as_ref().filter(|t| !t.is_player).map(|t| t.id);
+        // a ward is no body the server holds: its blow is counted here, whoever holds the foe
+        if let Some(w) = on.and_then(|on| self.wards.iter().find(|w| w.id == on)) {
+            let (feet, site) = (w.feet, w.site.clone());
+            if foe_melee_reaches(&mut self.foes[i].ai, feet, now).0 {
+                self.ward_hit.push(site);
+            }
+            return None;
+        }
+        let f = &self.foes[i];
         if f.held.is_some() {
             return Some(FoeBlow::Ask(f.n));
         }
-        let on = f.ai.target.as_ref().filter(|t| !t.is_player).map(|t| t.id);
         let Some(on) = on else {
             let (reaches, dodged) = foe_melee_reaches(&mut self.foes[i].ai, player, now);
             return Some(FoeBlow::AtMe { n: self.foes[i].n, reaches, dodged });

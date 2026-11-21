@@ -1253,6 +1253,9 @@ impl Client {
                 self.scenes3.answered(route, &body, &a, wall_ms, &mut host_out);
             }
         }
+        // the Delve sites' floor marks near the eye (delveHost.js drawPass), for the world frame's telegraph pass
+        let delve_feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
+        self.world.scene.delve = self.dungeon.delve.as_ref().map_or_else(Vec::new, |d| d.floors(eye, Some(delve_feet)));
         if let Some(signed) = signed {
             if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
                 host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
@@ -1260,7 +1263,12 @@ impl Client {
             // hosts3-gaps6: my words and acts at the Delve's sites, once the room keeps my plan
             let lv = self.source.player().map_or(1.0, |p| f64::from(p.level));
             let feet = [eye[0], eye[1] - dfo_scene::build::EYE_HEIGHT, eye[2]];
+            let layer = (self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+                .and_then(|o| o.driver.relay.as_ref().map(|r| r.layer.max(0) as f64))
+                .unwrap_or(0.0);
             if let Some(d) = self.dungeon.delve.as_mut().filter(|d| d.plan_heard) {
+                // the foes my machine stands for the room, counted before my word says them
+                d.machine(&mut self.combat.gs.game.own, lv, layer);
                 for w in d.words(feet, lv) {
                     host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
                 }

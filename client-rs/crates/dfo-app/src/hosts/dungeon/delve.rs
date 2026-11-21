@@ -1,29 +1,37 @@
 //! The dungeon's Delve encounters (src/scenes/delve/delveHost.js `createDelveHost`), as far as the client shows them
 //! today: the sites the law stands in this dungeon (dfo-worldrules `delve_site_plan`, over the motor's collider), and
 //! each site's near line said once as the player first comes within its reach (`nearSite`), the room's word folded
-//! into each site's ledger and its lines (`hear`), the pieces as the passes draw them, the waves' counts, the vault's
-//! plaque and its share. The room decides every site; this page sends no act of its own yet (see the report).
+//! into each site's ledger and its lines (`hear`), the foes' machine while the room names mine (`machine`), the pieces
+//! as the passes draw them, the vault's plaque and its share. The room decides every site; this page says its words
+//! and acts and counts the foes it stands.
 
 use dfo_events::delve::law::{
-    brazier_spots, delve_plan_hash, delve_plates, in_ward, is_wave_kind, spring_count, DelveSite, Spot, DELVE_REACH_M,
-    DELVE_WARD_PAD_M, DELVE_WEIGHT_HALF_M, DP, HOLD_WAVES, LITANY_STAND_M, VIGIL_LIGHT,
+    brazier_spots, delve_kill_tag, delve_plan_hash, delve_plates, drift_spots, hold_captain_traits, in_ward,
+    is_wave_kind, spring_count, spring_spots, DelveSite, Spot, DELVE_REACH_M, DELVE_WARD_PAD_M, DELVE_WEIGHT_HALF_M,
+    DP, DRIFT_EVERY_MS, DRIFT_MAX, HOLD_WAVES, LITANY_STAND_M, SPRING_ALIVE, SPRING_POUR_MS, VIGIL_LIGHT,
+    VIGIL_RELIC_H,
 };
 use dfo_events::delve::words::delve_line;
+use dfo_hosts::delve::litany::{plate_looks, Wrong};
 use dfo_hosts::delve::props::{piece_crystals, site_flames, source_look, weight_places, Crystal, CrystalClock};
 use dfo_hosts::delve::{DelveLook, WeightLook};
+use dfo_hosts::events::gate_telegraph::{pool, style, TelegraphShape};
 use dfo_hosts::halls::delve_host::{
     delve_key_site, delve_key_weight, failed_line, near_line, sealed_line, vault_key, weight_key, won_line,
     DELVE_AWAY_SAY_MS, DELVE_NEAR_M,
 };
-use dfo_hosts::halls::delve_pieces::{site_shapes, Mark};
+use dfo_hosts::halls::delve_pieces::{site_floor, site_shapes, Mark, DELVE_DRAW_M, MARK_SPAN_S};
 use dfo_motor::collider::Collider;
-use dfo_scenerules::scenes::delve::delve_host::{delve_kinds_for, delve_stands_none};
+use dfo_scenerules::scenes::delve::delve_host::{delve_kinds_for, delve_stands_none, toward};
 use dfo_scenerules::scenes::delve::delve_vault_served::{open_vault_share, VaultShare};
+use dfo_scenerules::scenes::delve::HOLD_RANK_STEP_M;
 use dfo_scenerules::scenes::delve::{delve_view, VIEW_ME};
 use dfo_worldrules::delve::{delve_site_plan, dsite, Block, BlockLayout, Floor, Marker, PlanInput, SiteProbe};
 use serde_json::{json, Value};
 
+use super::delve_hold::{HoldFoes, HoldHost, Stamp};
 use super::site::{door_points, DungeonData};
+use crate::hosts::gs::own_foes::{OwnFoes, Ward};
 
 type V3 = [f64; 3];
 
@@ -107,8 +115,8 @@ struct Run {
     apart: Option<f64>,
     /// When the room last said I hold another encounter (ms).
     held_at: f64,
-    /// A plate was stepped wrong since the order was last shown.
-    wrong: bool,
+    /// A plate was stepped wrong since the order was last shown: which, and when (ms).
+    wrong: Option<Wrong>,
     /// A running ward I stand out of was told once; the relic's low light was told once.
     away: bool,
     low_said: bool,
@@ -122,11 +130,44 @@ struct Run {
     word_at: f64,
     act_key: String,
     act_at: f64,
+    /// The machine's foes (a wave kind's and the Brazier's) and the Litany's wakers.
+    foes: Option<HoldFoes>,
+    wakers: Option<HoldFoes>,
+    /// The room names my machine for its foes (`me.fm`), and did last frame.
+    me_fm: bool,
+    fm: bool,
+    /// The room's events for the machine, `true` the wakers', applied on the next frame.
+    orders: Vec<(bool, Value)>,
+    /// My machine's word (`o`, `kw`, `kn`, `wc`, `cf`) while it is named.
+    handed: Option<[f64; 5]>,
+    /// The relic's blows this attempt; the room's downed when my machine took the wave over, its wave, and a wave I
+    /// took over with none left.
+    hb: f64,
+    kn_base: f64,
+    kn_wave: f64,
+    clear_wave: f64,
+    /// The pours done at each source, and the last drift (ms).
+    poured: Vec<f64>,
+    drift_at: f64,
 }
 
 impl Run {
     fn new(site: DelveSite, plates: usize) -> Run {
+        let foes = (is_wave_kind(&site.kind) || site.kind == "brazier").then(|| HoldFoes::new(site.clone()));
+        let wakers = (site.kind == "litany").then(|| HoldFoes::new(site.clone()));
         Run {
+            foes,
+            wakers,
+            me_fm: false,
+            fm: false,
+            orders: Vec::new(),
+            handed: None,
+            hb: 0.0,
+            kn_base: 0.0,
+            kn_wave: 0.0,
+            clear_wave: 0.0,
+            poured: Vec::new(),
+            drift_at: 0.0,
             site,
             plates,
             said: false,
@@ -136,7 +177,7 @@ impl Run {
             rest: 0.0,
             apart: None,
             held_at: f64::NEG_INFINITY,
-            wrong: false,
+            wrong: None,
             away: false,
             low_said: false,
             broke: Vec::new(),
@@ -179,6 +220,10 @@ pub struct Delve {
     tier: &'static str,
     /// When the plan was last said to the room (ms on the encounters' clock).
     plan_said_at: f64,
+    /// The dungeon's type, whose encounter table the foes are picked from.
+    dungeon_type: Option<f64>,
+    /// The machine's die (the drift's spot, the foes' picks).
+    dice: Box<dyn FnMut() -> f64>,
 }
 
 impl Delve {
@@ -219,7 +264,8 @@ impl Delve {
                 vault: Some(s.vault),
             })
             .collect();
-        Delve { tier, ..Delve::of(sites, seed, look) }
+        let dungeon_type = loc.pointer("/mapTableData/dungeonType").and_then(Value::as_f64);
+        Delve { tier, dungeon_type, ..Delve::of(sites, seed, look) }
     }
 
     /// The host over sites already planned.
@@ -244,6 +290,8 @@ impl Delve {
             asks: Vec::new(),
             tier: "regular",
             plan_said_at: f64::NEG_INFINITY,
+            dungeon_type: None,
+            dice: Box::new(crate::hosts::gs::own_foes::xorshift(seed as u32 | 1)),
         }
     }
 
@@ -267,6 +315,13 @@ impl Delve {
     /// One frame at the player's feet and the clock `now` (ms): each site's near line first come near (nearSite),
     /// a running ward's defender stepped out told once, and the relic's light failing told once (frameSiteOnline).
     pub fn frame(&mut self, feet: Option<V3>, now: f64) -> Vec<String> {
+        // each view's clock runs on between its states, a frame's step at most a second
+        let ms = if self.now > 0.0 { (now - self.now).clamp(0.0, 1_000.0) } else { 0.0 };
+        for r in self.runs.iter_mut().filter(|r| r.num("p").is_some_and(|p| p != phase("won"))) {
+            if let Some(ec) = r.led.as_mut().and_then(|l| l.get_mut("ec")).filter(|e| e.is_number()) {
+                *ec = json!(ec.as_f64().unwrap_or(0.0) + ms);
+            }
+        }
         self.now = now;
         let Some(feet) = feet else { return Vec::new() };
         let mut out = Vec::new();
@@ -339,13 +394,16 @@ impl Delve {
                 if r.apart.is_some() && r.apart != p {
                     r.apart = None; // the site's state moved: my word may count again
                 }
+                r.me_fm = w
+                    .pointer("/me/fm")
+                    .is_some_and(|v| v.as_bool() == Some(true) || v.as_f64().is_some_and(|n| n != 0.0));
                 let was = r.led.is_some();
                 match delve_view(&r.site, w, r.led.as_ref(), Some(r.in_at)) {
                     Some((v, in_at)) => (r.led, r.in_at) = (Some(v), in_at),
                     None => r.led = None,
                 }
                 if !was && r.led.is_some() {
-                    (r.away, r.low_said) = (false, false); // a fresh attempt
+                    (r.away, r.low_said, r.hb) = (false, false, 0.0); // a fresh attempt
                 }
                 r.won = p == Some(phase("won"));
                 if !r.won {
@@ -387,6 +445,7 @@ impl Delve {
             self.plan_heard = false;
             for r in &mut self.runs {
                 r.led = None;
+                r.orders.extend([(false, json!({ "k": "failed" })), (true, json!({ "k": "failed" }))]);
             }
             return;
         }
@@ -414,13 +473,10 @@ impl Delve {
         })
     }
 
-    // shortcut: the telegraph and crystal passes are the world frame's (world/telegraph.rs) and read no Delve marks
-    // yet; drop the allow when the frame hands these to them.
-    #[allow(dead_code)]
     /// Each site's pieces as the passes draw them (delvePieces.js and delveProps.js): its floor marks, its crystals,
-    /// its flames and its weights, read off the room's ledger at the clock `now` (ms). The telegraph pass, the
-    /// crystals' pass and the chest's mesh are the renderer's.
-    pub fn pieces(&self) -> Vec<Pieces> {
+    /// its flames and its weights, read off the room's ledger at the clock `now` (ms), `feet` mine (a Weighing's
+    /// plate lights under me). The telegraph pass, the crystals' pass and the chest's mesh are the renderer's.
+    pub fn pieces(&self, feet: Option<V3>) -> Vec<Pieces> {
         let s = self.now / 1000.0;
         (self.runs.iter())
             .filter(|r| !self.refused || r.won)
@@ -428,8 +484,10 @@ impl Delve {
                 let look = r.led.as_ref().map(look_of);
                 let clock =
                     CrystalClock { look: self.look, seed: self.seed, s, broke: &r.broke, rose: r.rose, won: r.won };
+                let looks = plate_looks_of(r, look.as_ref(), feet, self.now);
                 Pieces {
-                    marks: site_shapes(&r.site, r.led.as_ref(), &[], r.won, !r.won, s, self.seed),
+                    site: r.site.clone(),
+                    marks: site_shapes(&r.site, r.led.as_ref(), &looks, r.won, !r.won, s, self.seed),
                     crystals: piece_crystals(&r.site, look.as_ref(), &clock),
                     flames: site_flames(&r.site, look.as_ref(), r.won),
                     weights: weight_places(&r.site, look.as_ref()),
@@ -438,14 +496,61 @@ impl Delve {
             .collect()
     }
 
-    #[allow(dead_code)]
-    /// A running wave of each site the room names, as the HUD counts it: (site, wave, of the wave's foes, downed).
-    // shortcut: the wave's foes are the game server's (they stand in the encounter pool, hosts::combat::foes); the
-    // page machine that stood them (delveHost.js takeFoes) is not ported, so only the count is shown.
-    pub fn waves(&self) -> Vec<(usize, f64, f64, f64)> {
-        (self.runs.iter().enumerate())
-            .filter(|(_, r)| r.num("p") == Some(phase("wave")))
-            .map(|(i, r)| (i, r.num("w").unwrap_or(0.0), r.num("wz").unwrap_or(0.0), r.num("kn").unwrap_or(0.0)))
+    /// frameSiteOnline's machine, a frame: the relic's blows counted (`hit`, by its hunt site), the room's events
+    /// handed to each site's foes, my machine taking up the foes the room names it for (the rest of a running wave,
+    /// the captain) or letting its own go, the pool read, my machine's word made, and the sources' pours and the rite's
+    /// drift stood (kindFrame). `own` is the pool the foes stand in, `lv` my level, `layer` the relay's.
+    pub fn machine(&mut self, own: &mut OwnFoes, lv: f64, layer: f64) {
+        let (now, hash) = (self.now, self.hash);
+        for site in std::mem::take(&mut own.ward_hit) {
+            let r = self.runs.iter_mut().find(|r| hunt_site(r.site.i) == site);
+            if let Some(r) = r.filter(|r| r.num("p").is_some_and(|p| p != phase("idle"))) {
+                r.hb += 1.0;
+            }
+        }
+        let vigils: Vec<f64> = self.runs.iter().filter(|r| r.site.kind == "vigil").map(|r| r.site.i).collect();
+        own.wards = self.wards();
+        let table = dfo_sysa::encounters::EncounterCtx {
+            dungeon_type: self.dungeon_type,
+            player_level: Some(lv),
+            in_dungeon: true,
+            ..Default::default()
+        };
+        let mut host = PoolHost { own, table, roll: &mut *self.dice, now, hash, layer, vigils: &vigils };
+        for r in &mut self.runs {
+            for (wakers, ev) in std::mem::take(&mut r.orders) {
+                if let Some(m) = if wakers { r.wakers.as_mut() } else { r.foes.as_mut() } {
+                    m.on(&mut host, &ev);
+                }
+            }
+            let fm = r.me_fm;
+            if fm && !r.fm {
+                take_foes(r, &mut host, now);
+            } else if !fm && r.fm {
+                r.foes.iter_mut().chain(r.wakers.iter_mut()).for_each(|m| m.crumble(&mut host));
+            }
+            r.fm = fm;
+            r.handed = None;
+            if !fm {
+                continue;
+            }
+            r.foes.iter_mut().chain(r.wakers.iter_mut()).for_each(|m| m.frame(&mut host));
+            r.handed = Some(handed_word(r));
+            if r.led.is_some() && !r.won {
+                pour_and_drift(r, &mut host, now);
+            }
+        }
+    }
+
+    /// The Vigils' relics as wards their own foes hunt (delveBodies.js makeRelic).
+    fn wards(&self) -> Vec<Ward> {
+        (self.runs.iter().filter(|r| r.site.kind == "vigil"))
+            .map(|r| Ward {
+                id: u64::MAX - r.site.i as u64,
+                site: hunt_site(r.site.i),
+                feet: [r.site.x, r.site.y, r.site.z],
+                height: VIGIL_RELIC_H,
+            })
             .collect()
     }
 
@@ -460,8 +565,8 @@ impl Delve {
     /// word (`k: 'w'`) at once when it changes and every DELVE_WORD_MS, and my acts (kindFrame: the Brazier's flame
     /// taken up or a brazier lit, the Weighing's weight set on a plate) once and again after DELVE_ACT_AGAIN_MS. The
     /// room judges each; the client decides nothing.
-    // shortcut: no foes' machine stands here (the wave's foes are the game server's), so `o`, `kw`, `kn`, `wc` and
-    // `cf` are 0, as a page whose machine was never named; `hb` is 0 (the Vigil's blows are the game server's rolls).
+    // `o`, `kw`, `kn`, `wc` and `cf` are my machine's (`machine`), or `o` alone offering it from the ward; `hb` the
+    // relic's blows its foes landed.
     // A flame let fall and a weight taken off a plate are taken again at once (delveHost.js byFall, offPlate).
     pub fn words(&mut self, feet: V3, lv: f64) -> Vec<Value> {
         let (now, hash) = (self.now, self.hash);
@@ -476,11 +581,15 @@ impl Delve {
             let plate = plate_at(&plates, feet);
             let st = if s.kind == "litany" && iw { plate } else { -1 };
             let i = s.i;
-            if (near || carries(r)) && r.apart.is_none() {
-                let key = format!("{i}|0|0|0|0|0|{st}|0|{}", iw as u8);
+            let peerless = r.led.as_ref().is_none_or(|l| l.get("fo").and_then(Value::as_str).unwrap_or("").is_empty());
+            let offer = if iw && !r.won && peerless { 1.0 } else { 0.0 };
+            let [o, kw, kn, wc, cf] = r.handed.unwrap_or([offer, 0.0, 0.0, 0.0, 0.0]);
+            let hb = r.hb.min(9999.0);
+            if (near || r.fm || carries(r)) && r.apart.is_none() {
+                let key = format!("{i}|{o}|{kw}|{kn}|{wc}|{cf}|{st}|{hb}|{}", iw as u8);
                 if key != r.word_key || now - r.word_at >= DELVE_WORD_MS {
-                    let w = json!({ "k": "w", "h": hash as i64, "i": i, "lv": lv.max(1.0).floor(), "o": 0, "kw": 0,
-                        "kn": 0, "wc": 0, "cf": 0, "st": st, "hb": 0, "iw": iw as u8 });
+                    let w = json!({ "k": "w", "h": hash as i64, "i": i, "lv": lv.max(1.0).floor(), "o": o, "kw": kw,
+                        "kn": kn, "wc": wc, "cf": cf, "st": st, "hb": hb, "iw": iw as u8 });
                     out.push(w);
                     (r.word_key, r.word_at) = (key, now);
                 }
@@ -557,11 +666,75 @@ impl Delve {
         }
         out
     }
+
+    /// drawPass's floors: each site within DELVE_DRAW_M of the eye, its marks as the telegraph pass lays them
+    /// (delvePieces.js `put`).
+    pub fn floors(&self, eye: V3, feet: Option<V3>) -> Vec<crate::world::telegraph::SiteFloor> {
+        let near = |s: &DelveSite| (eye[0] - s.x).powi(2) + (eye[2] - s.z).powi(2) <= DELVE_DRAW_M * DELVE_DRAW_M;
+        (self.pieces(feet).into_iter().filter(|p| near(&p.site)))
+            .map(|p| crate::world::telegraph::SiteFloor {
+                centre: [p.site.x, p.site.y, p.site.z],
+                r: site_floor(&p.site),
+                shapes: p.marks.iter().map(mark_shape).collect(),
+            })
+            .collect()
+    }
+}
+
+/// delvePieces.js `put`: a mark as the telegraph pass's shape, in the weight style from the blow pool.
+fn mark_shape(m: &Mark) -> TelegraphShape {
+    TelegraphShape {
+        kind: m.kind as u8,
+        origin: [m.x, m.z],
+        yaw: 0.0,
+        r: m.r,
+        half_arc: 0.0,
+        body: 0.0,
+        end: [0.0; 2],
+        half_w: 0.0,
+        r0: m.r0,
+        r1: m.r,
+        points: Vec::new(),
+        n: 0.0,
+        t: m.fill,
+        flash: 0.0,
+        alpha: m.alpha,
+        color: m.color,
+        edge: m.color,
+        run_s: 0.0,
+        pool: pool::BLOW,
+        court: 0,
+        style: style::WEIGHT,
+        since: m.since,
+        span: MARK_SPAN_S,
+        after: -1.0,
+    }
+}
+
+/// The plates' looks the marks read: the Litany's (delveLitany.js plateLooks, a wrong step flashed) and the
+/// Weighing's (weighLooks: a plate lit under my feet in the ward, or under a set weight).
+fn plate_looks_of(r: &Run, look: Option<&DelveLook>, feet: Option<V3>, now: f64) -> Vec<u8> {
+    match r.site.kind.as_str() {
+        "litany" => plate_looks(look, r.plates, r.wrong, Some(now)).into_iter().map(|l| l as u8).collect(),
+        "weighing" => {
+            let plates = delve_plates(&r.site);
+            let held = |j: usize| look.is_some_and(|l| l.wt.iter().any(|t| t.s == WEIGHT_PLATE && t.p == j as f64));
+            (0..plates.len())
+                .map(|j| {
+                    let standing =
+                        feet.is_some_and(|f| plate_at(&plates[j..=j], f) == 0 && in_ward(&r.site, f[0], f[1], f[2]));
+                    u8::from(look.is_some() && (standing || held(j)))
+                })
+                .collect()
+        }
+        _ => Vec::new(),
+    }
 }
 
 /// One site's pieces for the passes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pieces {
+    pub site: DelveSite,
     pub marks: Vec<Mark>,
     pub crystals: Vec<Crystal>,
     pub flames: Vec<(String, V3)>,
@@ -651,9 +824,20 @@ fn on_event(r: &mut Run, ev: &Value, now: f64) -> Vec<String> {
             };
             line(t, "gather")
         }
-        "wave" => vec![delve_line("hold", "wave", HOLD_WAVES, n("w"))],
+        "wave" => {
+            (r.kn_base, r.kn_wave, r.clear_wave) = (0.0, 0.0, 0.0);
+            if r.me_fm {
+                r.orders.push((false, ev.clone()));
+            }
+            vec![delve_line("hold", "wave", HOLD_WAVES, n("w"))]
+        }
         "breath" => line(if kind == "vigil" { "vigil" } else { "hold" }, "breath"),
-        "captain" => line("hold", "captain"),
+        "captain" => {
+            if r.me_fm {
+                r.orders.push((false, ev.clone()));
+            }
+            line("hold", "captain")
+        }
         "spring" => {
             r.broke.clear();
             line("springs", "spring")
@@ -678,19 +862,21 @@ fn on_event(r: &mut Run, ev: &Value, now: f64) -> Vec<String> {
         }
         "sink" => line("seals", "sink"),
         "failed" => {
-            (r.led, r.wrong) = (None, false);
+            r.orders.push((false, ev.clone()));
+            (r.led, r.wrong) = (None, None);
             let rest = n("rest");
             r.rest = if rest > 0.0 { now + rest } else { 0.0 };
             let b = |k: &str| ev.get(k).is_some_and(|v| !v.is_null() && v != &Value::Bool(false) && v != &json!(0));
             vec![failed_line(&kind, b("dark"), b("springs"), b("outlasted"))]
         }
         "let" => {
-            (r.led, r.wrong) = (None, false);
+            r.orders.extend([(false, json!({ "k": "failed" })), (true, json!({ "k": "failed" }))]);
+            (r.led, r.wrong) = (None, None);
             Vec::new()
         }
         "show" => {
-            let said = if r.wrong { Vec::new() } else { line("litany", "show") };
-            r.wrong = false;
+            let said = if r.wrong.is_some() { Vec::new() } else { line("litany", "show") };
+            r.wrong = None;
             said
         }
         "work" => match kind.as_str() {
@@ -699,10 +885,16 @@ fn on_event(r: &mut Run, ev: &Value, now: f64) -> Vec<String> {
             _ => line("litany", "work"),
         },
         "wrong" => {
-            r.wrong = true;
+            r.wrong = Some(Wrong { j: n("j") as i64, at: now });
             line("litany", "wrong")
         }
-        "wake" => line("litany", "wake"),
+        "wake" => {
+            if r.me_fm {
+                let w = r.num("shows").unwrap_or(0.0) + 1.0;
+                r.orders.push((true, json!({ "k": "wave", "w": w, "wz": n("n") })));
+            }
+            line("litany", "wake")
+        }
         "take" => line(if kind == "brazier" { "brazier" } else { "weighing" }, "take"),
         "light" => {
             let left = r.num("k").unwrap_or(0.0) - (r.num("lb").unwrap_or(0.0) as u32).count_ones() as f64;
@@ -717,10 +909,140 @@ fn on_event(r: &mut Run, ev: &Value, now: f64) -> Vec<String> {
         "held" => line("weighing", "held"),
         "unheld" => line("weighing", "unheld"),
         "won" => {
+            r.orders.extend([(false, ev.clone()), (true, json!({ "k": "failed" }))]);
             r.won = true;
             vec![won_line(&kind)]
         }
         _ => Vec::new(),
+    }
+}
+
+/// delveBodies.js delveHuntSite: the Vigil's relic's site, its foes' mark.
+fn hunt_site(i: f64) -> String {
+    format!("delve:{}", dfo_events::js::num_str(i))
+}
+
+/// takeFoes: my machine named for a site's foes mid-attempt: the rest of its running wave stood (the room counted
+/// the others' downed), or its captain; the pours and the drift go on from now. A wave with no rest is clear.
+fn take_foes(r: &mut Run, host: &mut dyn HoldHost, now: f64) {
+    r.poured.clear();
+    r.drift_at = now;
+    (r.kn_base, r.kn_wave, r.clear_wave) = (0.0, 0.0, 0.0);
+    let (p, w, wz, kn) =
+        (r.num("p"), r.num("w").unwrap_or(0.0), r.num("wz").unwrap_or(0.0), r.num("kn").unwrap_or(0.0));
+    let (Some(p), Some(foes)) = (p.filter(|_| r.led.is_some()), r.foes.as_mut()) else { return };
+    if p == phase("wave") {
+        let rest = (wz - kn).max(0.0);
+        (r.kn_base, r.kn_wave) = (kn, w);
+        if rest > 0.0 {
+            foes.on(host, &json!({ "k": "wave", "w": w, "wz": rest }));
+        } else {
+            r.clear_wave = w;
+        }
+    } else if p == phase("captain") {
+        foes.on(host, &json!({ "k": "captain", "traits": hold_captain_traits(&r.site.tier) }));
+    }
+}
+
+/// handedWord: my machine's word, its own count on from the room's when it took the wave over mid-way. A site with
+/// no foes host still offers its machine (`o` 1).
+fn handed_word(r: &Run) -> [f64; 5] {
+    let Some(foes) = &r.foes else { return [1.0, 0.0, 0.0, 0.0, 0.0] };
+    let mut w = foes.word();
+    let (p, lw, wz) = (r.num("p"), r.num("w").unwrap_or(f64::NAN), r.num("wz").unwrap_or(0.0));
+    if p != Some(phase("wave")) || lw != r.kn_wave {
+        return w;
+    }
+    if r.clear_wave == lw {
+        return [w[0], lw, wz, lw, w[4]];
+    }
+    if w[1] == lw {
+        w[2] = wz.min(w[2] + r.kn_base);
+    }
+    w
+}
+
+/// kindFrame's foes: a Wellsprings' sources pour one foe each SPRING_POUR_MS while few of theirs stand, and a rite's
+/// foes drift in every DRIFT_EVERY_MS while few drift.
+fn pour_and_drift(r: &mut Run, host: &mut PoolHost, now: f64) {
+    let Some(led) = r.led.as_ref() else { return };
+    let num = |k: &str| led.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+    let p = led.get("p").and_then(Value::as_f64);
+    let Some(foes) = r.foes.as_mut() else { return };
+    if r.site.kind == "wellsprings" && p == Some(phase("spring")) {
+        let due = ((num("ec") - num("ss")) / SPRING_POUR_MS).floor() + 1.0;
+        let hp = |j: usize| led.get("hp").and_then(|h| h.get(j)).and_then(Value::as_f64).unwrap_or(0.0);
+        for (j, at) in spring_spots(&r.site, num("k")).into_iter().enumerate() {
+            if !(hp(j) > 0.0) || r.poured.get(j).copied().unwrap_or(0.0) >= due {
+                continue;
+            }
+            if r.poured.len() <= j {
+                r.poured.resize(j + 1, 0.0);
+            }
+            r.poured[j] = due;
+            if foes.source_live(j) < SPRING_ALIVE {
+                foes.pour(host, j, toward((r.site.x, r.site.z), at, HOLD_RANK_STEP_M));
+            }
+        }
+    } else if r.site.kind == "brazier" && p == Some(phase("work")) {
+        if now - r.drift_at >= DRIFT_EVERY_MS && foes.drift_live() < DRIFT_MAX && host.pick() >= 0 {
+            r.drift_at = now;
+            let spots = drift_spots(&r.site);
+            let k = ((host.roll)() * spots.len() as f64).floor() as usize;
+            if let Some(at) = spots.get(k.min(spots.len().saturating_sub(1))) {
+                foes.drift(host, *at);
+            }
+        }
+    }
+}
+
+/// The pool the Delve's foes stand in: the page's own foes, each tagged for the site's room (its kill told by the game
+/// server, delveKills.js) and a Vigil's marked to hunt its relic.
+struct PoolHost<'a> {
+    own: &'a mut OwnFoes,
+    /// chooseRandomEnemy's place: the dungeon's table at my level.
+    table: dfo_sysa::encounters::EncounterCtx,
+    roll: &'a mut dyn FnMut() -> f64,
+    now: f64,
+    hash: f64,
+    layer: f64,
+    vigils: &'a [f64],
+}
+
+impl HoldHost for PoolHost<'_> {
+    fn pick(&mut self) -> i64 {
+        dfo_sysa::encounters::choose_random_enemy(&self.table, &mut *self.roll)
+    }
+
+    // shortcut: a Delve foe stands as the own pool stands any (hostile, no elite mark, the dungeon's table's mobile);
+    // the encounter's own grant kind (spawnLooseFoe's `delve`) rides its kill tag alone.
+    fn spawn(&mut self, mobile: i64, at: V3, yaw: f64, s: &Stamp) -> Option<u64> {
+        let mobile = u16::try_from(mobile).ok()?;
+        let opts = dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
+        let n = self.own.stand(mobile, at, yaw, opts);
+        let f = self.own.foes.iter_mut().find(|f| f.n == n)?;
+        let tag = delve_kill_tag(self.hash, s.i, if s.cap { 0.0 } else { s.w }, self.layer);
+        f.event.insert("ek".into(), json!(tag));
+        if s.cap {
+            f.event.insert("er".into(), json!(1));
+        }
+        if self.vigils.contains(&s.i) {
+            f.star_site = Some(hunt_site(s.i));
+        }
+        Some(n)
+    }
+
+    fn remove(&mut self, n: u64) {
+        self.own.foes.retain(|f| f.n != n);
+    }
+
+    /// A foe the pool no longer holds fell: the pool lets its fallen go as they fall (OwnFoes::step).
+    fn state(&self, n: u64) -> Option<bool> {
+        Some(self.own.foes.iter().find(|f| f.n == n).is_none_or(|f| f.dead))
+    }
+
+    fn now(&self) -> f64 {
+        self.now
     }
 }
 
@@ -752,10 +1074,10 @@ mod tests {
         let mut d = host("hold");
         let h = d.hash;
         assert!(d.hear(&json!({ "k": "dl", "ph": h + 1.0, "i": 0, "p": 2 })).is_empty());
-        assert!(d.waves().is_empty(), "another plan's word is not mine");
+        assert!(d.runs[0].led.is_none(), "another plan's word is not mine");
         d.hear(&json!({ "k": "dl", "ph": h, "i": 0, "p": 2, "w": 1, "wz": 4, "kn": 1, "bb": 1 }));
         assert!(d.plan_heard && d.served);
-        assert_eq!(d.waves(), vec![(0, 1.0, 4.0, 1.0)]);
+        assert_eq!((d.runs[0].num("w"), d.runs[0].num("wz"), d.runs[0].num("kn")), (Some(1.0), Some(4.0), Some(1.0)));
         let said = d.hear(&json!({ "k": "ev", "ph": h, "i": 0, "ev": [{ "k": "wave", "w": 2 }, { "k": "captain" }] }));
         assert_eq!(said, vec!["Wave 2 of 3".to_string(), "Their captain comes.".into()]);
         assert_eq!(d.name_of("delve:vault:0").map(|n| n.1.len()), Some(1), "sealed: what opens it is said");
@@ -778,7 +1100,7 @@ mod tests {
         assert!(d.hear(&json!({ "k": "no", "m": 1, "i": 0 })).is_empty(), "said once while its state stands");
         d.hear(&json!({ "k": "no", "m": 0 }));
         assert!(d.runs[0].led.is_none() && !d.plan_heard);
-        assert_eq!(d.pieces().len(), 0, "a refused plan draws no pieces");
+        assert_eq!(d.pieces(None).len(), 0, "a refused plan draws no pieces");
     }
 
     #[test]
@@ -802,6 +1124,50 @@ mod tests {
         d.frame(Some([10.0, 0.0, 0.0]), 1_000.0);
         assert_eq!(d.words([10.0, 0.0, 0.0], 5.0).len(), 2, "said again once due");
         assert_eq!(d.targets().len(), 0, "a brazier with no vault offers no target");
+    }
+
+    #[test]
+    fn my_machine_takes_the_wave_over_and_counts_it_for_the_room() {
+        let mut d = host("hold");
+        d.dungeon_type = Some(0.0);
+        let (h, mut own) = (d.hash, OwnFoes::default());
+        let feet = [10.0, 0.0, 0.0];
+        d.hear(&json!({ "k": "dl", "ph": h, "i": 0, "p": phase("wave"), "w": 1, "wz": 4, "kn": 1 }));
+        d.machine(&mut own, 5.0, 0.0);
+        assert!(own.foes.is_empty(), "the room names another machine");
+        let w = d.words(feet, 5.0);
+        assert_eq!((w[0]["o"].as_f64(), w[0]["kw"].as_f64()), (Some(1.0), Some(0.0)), "my ward offers my machine");
+        d.hear(&json!({ "k": "dl", "ph": h, "i": 0, "p": phase("wave"), "w": 1, "wz": 4, "kn": 1, "me": { "fm": 1 } }));
+        d.machine(&mut own, 5.0, 0.0);
+        assert_eq!(own.foes.len(), 3, "the wave's rest stands");
+        assert!(own.foes.iter().all(|f| f.event["ek"].as_str().is_some_and(|t| t.starts_with("dv."))));
+        d.frame(Some(feet), 1_000.0);
+        let w = d.words(feet, 5.0);
+        let n = |k: &str| w[0][k].as_f64().unwrap();
+        assert_eq!((n("o"), n("kw"), n("kn"), n("wc")), (1.0, 1.0, 1.0, 0.0));
+        own.foes.clear(); // the three fell
+        d.machine(&mut own, 5.0, 0.0);
+        d.frame(Some(feet), 2_000.0);
+        let w = d.words(feet, 5.0);
+        let n = |k: &str| w[0][k].as_f64().unwrap();
+        assert_eq!((n("kw"), n("kn"), n("wc")), (1.0, 4.0, 1.0), "the room's one and my three: the wave is clear");
+        d.hear(&json!({ "k": "dl", "ph": h, "i": 0, "p": phase("wave"), "w": 2, "wz": 4, "kn": 0 }));
+        d.hear(&json!({ "k": "ev", "ph": h, "i": 0, "ev": [{ "k": "wave", "w": 2, "wz": 4 }] }));
+        d.machine(&mut own, 5.0, 0.0);
+        assert!(own.foes.is_empty(), "my machine let go: its wave goes to another");
+    }
+
+    #[test]
+    fn a_vigils_relic_is_hunted_and_its_blows_said() {
+        let mut d = host("vigil");
+        let mut own = OwnFoes::default();
+        d.hear(&json!({ "k": "dl", "ph": d.hash, "i": 0, "p": phase("wave"), "w": 1, "wz": 1, "kn": 0, "me": { "fm": 1 } }));
+        own.ward_hit = vec!["delve:0".into(), "delve:9".into()];
+        d.machine(&mut own, 5.0, 0.0);
+        assert_eq!(own.wards.len(), 1);
+        assert_eq!(own.wards[0].site, "delve:0");
+        let w = d.words([10.0, 0.0, 0.0], 5.0);
+        assert_eq!(w[0]["hb"].as_f64(), Some(1.0), "one blow on my relic");
     }
 
     #[test]
