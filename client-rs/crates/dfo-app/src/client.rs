@@ -280,6 +280,11 @@ impl Client {
         self.panels.feed.town_map = loaded.town.clone();
         self.scene = std::mem::take(&mut loaded.scene);
         self.panels.feed.automap = (loaded.kind == Kind::Dungeon).then(|| crate::panels::automap::feed_of(&self.scene));
+        // pkg-dungeon: the reveal's door buckets (automap.js scanRay isDoorBucket)
+        if let Some(a) = self.panels.feed.automap.as_mut() {
+            a.reveal.set_doors(&loaded.door_meshes);
+        }
+        // pkg-dungeon end
         self.renderer.load_scene(gpu, &self.scene)?;
         self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
         // load_scene keeps the last place's water: the new place's goes up in its stead.
@@ -1049,6 +1054,15 @@ impl Client {
             }
         }
         let ctx = Ctx::of(&*self.source);
+        // pkg-dungeon: the classic automap (automapDoor.js's classic arm) draws only what the reveal has seen
+        self.screens.dungeon_seen = self
+            .panels
+            .feed
+            .automap
+            .as_ref()
+            .filter(|_| self.screens.is_open())
+            .map(|a| a.world.record.revealed.iter().filter_map(|k| k.strip_prefix('m')?.parse().ok()).collect());
+        // pkg-dungeon end
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
         // The DFO windows and the HUD's layers stand over the world and its HUD; a classic window covers them.
         if !front_up && !self.screens.is_open() {
