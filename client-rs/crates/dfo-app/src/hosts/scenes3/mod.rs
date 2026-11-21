@@ -36,6 +36,7 @@ pub mod wild_drop;
 pub mod wild_escrow;
 pub mod wild_seize;
 pub mod witches;
+pub mod workers;
 
 pub use crate::hosts::combat::ask;
 pub use crate::hosts::exterior::{HostFrame, HostOut};
@@ -136,7 +137,11 @@ impl Scenes3Hosts {
             landform_sites: Default::default(),
             sweeps: Default::default(),
             saddle: Default::default(),
-            town_meets: Default::default(),
+            town_meets: {
+                let mut t = town_meets::TownMeetsHost::default();
+                t.worker = arena2.clone().and_then(town_meets::meets_worker);
+                t
+            },
             sky: None,
             arena2: None,
             snow_feed: None,
@@ -260,6 +265,20 @@ impl Scenes3Hosts {
 
     /// The monument where its town stands (world.js `site(id)`).
     // shortcut: the Stewart slice (the Imperial City's) is not built in the app, so only LeFay's monument stands.
+    /// The land workers' frame: the roads re-ordered about the player's pixel `at` and their worker pumped; a road
+    /// layer that landed sweeps the built pixels `held` it reaches (tamrielSweepsHost.js `arenaRoadsLanded`). Answers
+    /// the pixels to build again.
+    pub fn land_step(&mut self, at: Option<(i32, i32)>, held: impl Iterator<Item = (i32, i32)>) -> sweeps::Sweep {
+        self.roads.frame(at);
+        if self.roads.pump().is_empty() {
+            return sweeps::Sweep::default();
+        }
+        let built: Vec<_> =
+            held.map(|(px, py)| dfo_hosts::land::sweeps::BuiltPixel { px, py, ..Default::default() }).collect();
+        let layer = &self.roads.layer;
+        self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false)
+    }
+
     fn stand_towns(&mut self) {
         let stood = self.stood_towns.iter().find_map(|t| t.monument);
         // the location frame's corner; its height only keys the ground's read again (the stone stands on the ground)
