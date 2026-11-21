@@ -351,7 +351,7 @@ impl TownBook {
         let mut tab = self.table(h).clone();
         js_set(&mut tab, &dfo_js::num_str(t.map), number(day));
         self.write_table(h, tab);
-        self.witness_out.push_back(t.clone());
+        self.witness_out.push_back(t);
         self.asks.push(Ask::Witness { town: t, receipt });
     }
 

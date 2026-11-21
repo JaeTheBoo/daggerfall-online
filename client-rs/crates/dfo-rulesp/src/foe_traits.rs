@@ -164,5 +164,5 @@ pub fn traits_frame(s: f64, foes: &mut [FrameFoe], authority: bool) -> Vec<Strin
 
 /// The frame's tick of the traits' clock: `tickBossClock(now, !(dt > 0))` - a `dt` not above 0 holds it.
 pub fn frame_clock(clock: &mut BossClock, now_ms: f64, dt: f64) -> f64 {
-    clock.tick(now_ms, !(dt > 0.0))
+    clock.tick(now_ms, dt.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater))
 }
