@@ -95,8 +95,8 @@ pub struct NetWorld {
     scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onRite`, `onWildRef`, `onWildRoom`).
-pub const SCENE3_WORDS: [&str; 3] = ["onRite", "onWildRef", "onWildRoom"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
+pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
@@ -786,11 +786,11 @@ mod tests {
     #[test]
     fn the_scene_hosts_words_are_kept_until_taken() {
         let mut w = NetWorld::new();
-        w.heard_relay(&relay::Event::Feature { on: "onRite", args: vec![json!({"k": "br"})] });
+        w.heard_relay(&relay::Event::Feature { on: "onWildRef", args: vec![json!({"k": "rc"})] });
         w.heard_relay(&relay::Event::Feature { on: "onWildRoom", args: vec![json!({"k": "cr"}), json!("r1")] });
         w.heard_relay(&relay::Event::Feature { on: "onArena", args: vec![json!({})] });
         let words = w.take_scene3_words();
-        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onRite", "onWildRoom"]);
+        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onWildRef", "onWildRoom"]);
         assert_eq!(words[1].1[1], json!("r1"));
         assert!(w.take_scene3_words().is_empty(), "taken once");
     }

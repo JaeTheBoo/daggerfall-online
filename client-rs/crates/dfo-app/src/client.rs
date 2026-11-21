@@ -665,7 +665,7 @@ impl Client {
         let name = player.map(|p| p.name.as_str());
         for t in self.stream.towns() {
             use crate::hosts::living::PixelBuilds;
-            // hosts3-gaps1: the town under the player and Gothway Garden's monument
+            // hosts3-gaps1: the stood towns' map ids and Gothway Garden's monument
             match &t {
                 world::stream::living::TownEvent::Built(b) => self.scenes3.town_built(b),
                 world::stream::living::TownEvent::Dropped(k) => self.scenes3.town_dropped(*k),

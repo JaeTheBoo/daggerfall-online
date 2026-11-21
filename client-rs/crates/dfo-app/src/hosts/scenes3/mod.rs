@@ -71,9 +71,9 @@ pub struct Scenes3Hosts {
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
-    /// The town's map id under the player (the stood town on the place's pixel).
+    /// The town's map id under the player (the place's own; the online driver's seam until a place names it).
     pub town_map_id: Option<i64>,
-    /// The towns the stream stands (`town_built`), for the town under the player and Gothway Garden's monument.
+    /// The towns the stream stands (`town_built`): each map id (`town_map_of`) and Gothway Garden's monument.
     towns: Vec<StoodTown>,
     pub ports: ports::PortsHost,
     pub wild_drop: wild_drop::WildDropHost,
@@ -181,12 +181,11 @@ impl Scenes3Hosts {
         self.rite.feed.site = site;
     }
 
-    /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onRite`, `onWildRef`, `onWildRoom`):
+    /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
     /// `me` my wild self (wildSelf: the hub's account), `now` the wall clock (ms).
     pub fn heard(&mut self, on: &str, args: &[Value], me: Option<&str>, now: f64, out: &mut HostOut) {
         let (w, room) = (args.first().unwrap_or(&Value::Null), args.get(1).and_then(Value::as_str));
         match (on, w.get("k").and_then(Value::as_str)) {
-            ("onRite", _) => self.rite.on_broken(w),
             ("onWildRef", Some("rc")) => self.wild_rc_in(w, room, me, now, out),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
@@ -244,13 +243,17 @@ impl Scenes3Hosts {
         self.towns.retain(|t| t.key != key);
     }
 
-    /// The town under the player and the monument where its town stands (world.js `site(id)`).
-    // shortcut: the Stewart slice (the Imperial City's) is not built in the app, so only LeFay's monument stands.
-    fn stand_towns(&mut self, f: &HostFrame) {
-        let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel);
+    /// The map id of the town stood on the place's pixel, None where none stands.
+    pub fn town_map_of(&self, place: Option<&dfo_intent::Place>) -> Option<i64> {
+        let here = place.and_then(dfo_intent::Place::pixel);
         let here = here.filter(|&(x, y)| dfo_intent::world_pixel_ok(x) && dfo_intent::world_pixel_ok(y));
         let key = here.map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
-        self.town_map_id = self.towns.iter().find(|t| Some(t.key) == key).map(|t| t.map_id);
+        self.towns.iter().find(|t| Some(t.key) == key).map(|t| t.map_id)
+    }
+
+    /// The monument where its town stands (world.js `site(id)`).
+    // shortcut: the Stewart slice (the Imperial City's) is not built in the app, so only LeFay's monument stands.
+    fn stand_towns(&mut self) {
         let stood = self.towns.iter().find_map(|t| t.monument);
         // the location frame's corner; its height only keys the ground's read again (the stone stands on the ground)
         self.monuments.stand(stood.map(|(m, _)| m), stood.map_or([0.0; 3], |(_, o)| [o[0], 0.0, o[1]]));
@@ -267,7 +270,7 @@ impl Scenes3Hosts {
         self.tick_snow(f);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
-        self.stand_towns(f);
+        self.stand_towns();
         self.witches.frame(f, self.town_map_id, online, out);
         self.monuments.frame(f);
         let alive = f.view.hud.health.0 > 0.0;
@@ -342,7 +345,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_stood_town_names_the_map_under_me_and_gothway_garden_stands_its_monument() {
+    fn a_stood_town_keeps_its_map_id_and_gothway_garden_stands_its_monument() {
         use crate::hosts::living::TownBuilt;
         use crate::world::stream::living::CityNav;
         let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm);
@@ -375,23 +378,13 @@ pub(crate) mod tests {
             }),
             ..WorldView::default()
         };
-        let f = HostFrame { view: &view, ..frame_at(0.0) };
-        h.stand_towns(&f);
-        assert_eq!(h.town_map_id, Some(4242));
+        h.stand_towns();
+        assert_eq!(h.town_map_of(view.place.as_ref()), Some(4242));
         let site = h.monuments.sites[0].expect("LeFay's stone stands");
         assert!(site[0] > 100.0 && site[1] > 200.0, "inside the town's frame: {site:?}");
         assert!(h.monuments.sites[1].is_none());
         h.town_dropped(i64::from(key));
-        h.stand_towns(&f);
-        assert_eq!((h.town_map_id, h.monuments.sites[0]), (None, None));
-    }
-
-    #[test]
-    fn the_hubs_broken_rite_is_kept() {
-        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm);
-        let mut out = HostOut::default();
-        let w = serde_json::json!({"k": "br", "d": 5, "px": 10, "py": 20});
-        h.heard("onRite", &[w], None, 0.0, &mut out);
-        assert!(h.rite.is_broken(5.0, 10.0, 20.0));
+        h.stand_towns();
+        assert_eq!((h.town_map_of(view.place.as_ref()), h.monuments.sites[0]), (None, None));
     }
 }
