@@ -1516,6 +1516,7 @@ dependencies = [
  "dfo-assets",
  "dfo-intent",
  "dfo-js",
+ "dfo-realm",
  "dfo-render",
  "dfo-scene",
  "dfo-ui",

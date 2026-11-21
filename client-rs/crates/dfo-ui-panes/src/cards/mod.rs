@@ -1,4 +1,5 @@
 //! The Plus cards and panes ported by the third panes worker: each module names its JS file.
+pub mod card_binder;
 pub mod coven;
 pub mod guild_ranks;
 pub mod home_transfer;
