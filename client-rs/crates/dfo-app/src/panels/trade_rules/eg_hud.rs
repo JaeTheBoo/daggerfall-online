@@ -56,24 +56,7 @@ pub(super) fn spec_of(seed: f64, h: f64, geo: f64, law: f64) -> Option<Spec> {
     if h <= 0.0 {
         return None;
     }
-    type Laid = Vec<((u32, i64, i32, i64), Option<Value>)>;
-    static KEPT: std::sync::Mutex<Laid> = std::sync::Mutex::new(Vec::new());
-    let law = if law > 0.0 { law } else { EG_SPEC };
-    let key = (seed as i64 as u32, h as i64, geo as i32, law as i64);
-    let laid = {
-        let mut k = KEPT.lock().unwrap_or_else(|e| e.into_inner());
-        match k.iter().find(|(x, _)| *x == key) {
-            Some((_, v)) => v.clone(),
-            None => {
-                let v = dfo_loot::left::eg_hall::hall_of::eg_hall_of(key.0, h, key.2, law);
-                if k.len() >= 48 {
-                    k.remove(0);
-                }
-                k.push((key, v.clone()));
-                v
-            }
-        }
-    };
+    let laid = laid_hall(seed, h, geo, law);
     if let Some(l) = laid {
         let s = |k: &str| l.get(k).and_then(Value::as_str).map(str::to_string);
         let kind = s("kind").unwrap_or_default();
@@ -94,6 +77,28 @@ pub(super) fn spec_of(seed: f64, h: f64, geo: f64, law: f64) -> Option<Spec> {
         name,
         band: eg_band_of_hall(h),
     })
+}
+
+/// egLaw.js egHallOf's laid hall (the JSON dfo-loot lays), kept for the last 48 halls; `None` where the ascent lays none.
+pub(super) fn laid_hall(seed: f64, h: f64, geo: f64, law: f64) -> Option<Value> {
+    type Laid = Vec<((u32, i64, i32, i64), Option<Value>)>;
+    static KEPT: std::sync::Mutex<Laid> = std::sync::Mutex::new(Vec::new());
+    let law = if law > 0.0 { law } else { EG_SPEC };
+    let key = (seed as i64 as u32, h as i64, geo as i32, law as i64);
+    {
+        let mut k = KEPT.lock().unwrap_or_else(|e| e.into_inner());
+        match k.iter().find(|(x, _)| *x == key) {
+            Some((_, v)) => v.clone(),
+            None => {
+                let v = dfo_loot::left::eg_hall::hall_of::eg_hall_of(key.0, h, key.2, law);
+                if k.len() >= 48 {
+                    k.remove(0);
+                }
+                k.push((key, v.clone()));
+                v
+            }
+        }
+    }
 }
 
 pub(super) fn decrees(dc: &Value) -> Vec<String> {

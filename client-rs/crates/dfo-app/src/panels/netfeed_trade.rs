@@ -139,12 +139,19 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     });
     // the Spire's HUD (egSpireHud.js egSpireHudModel) over the same state, while I stand in its halls
     // CLIENT-DECIDES: the desktop layout (egFormFactor reads the window; the feed has no size here)
+    let here = world.here;
+    let yaw = f64::from(world.view().pose.yaw);
     feed.spire = t.eg.as_ref().and_then(|e| {
         let mine = (!me.is_empty()).then_some(me.as_str());
         let in_spire = dfo_events::elite::link::eg_live_held(e)
             && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
         if in_spire {
-            super::trade_rules::eg_spire::eg_spire_model(e, mine, now, "desktop", false)
+            // egClient.js hands in my feet in the hall and the camera's yaw (the door's marker).
+            // shortcut: the potions' waits (pvpPotions.js potionWaits), the rest's heal share (`eheal`) and whether my
+            // Spirebridge may be asked are not on NetWorld: none, whole and no; upgrade when the relay words reach it.
+            let hands =
+                super::trade_rules::eg_spire::Hands { at: here.map(|p| (p[0], p[2], yaw)), ..Default::default() };
+            super::trade_rules::eg_spire::eg_spire_model_with(e, mine, now, "desktop", false, &hands)
         } else {
             None
         }

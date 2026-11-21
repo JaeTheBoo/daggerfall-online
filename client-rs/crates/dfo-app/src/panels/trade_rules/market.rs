@@ -94,7 +94,11 @@ pub fn road_lines(data: &Value, me: Option<&str>, now_s: f64) -> Vec<String> {
                 x.get("from").and_then(Value::as_f64).map_or(String::new(), |f| format!(" from {}", region_name(f)));
             let kind = s(x, "kind");
             let what = match kind {
-                "material" => format!("{} {}", int(n(x, "units")), super::names::material_count_name(s(x, "material"), n(x, "units"))),
+                "material" => format!(
+                    "{} {}",
+                    int(n(x, "units")),
+                    super::names::material_count_name(s(x, "material"), n(x, "units"))
+                ),
                 "item" => good_name(&x["item"]),
                 _ => piece_name(&x["piece"]),
             };
@@ -174,7 +178,12 @@ pub fn sections_of(view: MarketView, data: Option<&Value>, region: i64, now_s: f
                     let name = match s(l, "kind") {
                         "piece" => piece_name(&l["piece"]),
                         "item" => good_name(&l["item"]),
-                        _ if open => format!("{} - {} of {} left", super::names::material_name(s(l, "material")), n(l, "units"), n(l, "listed")),
+                        _ if open => format!(
+                            "{} - {} of {} left",
+                            super::names::material_name(s(l, "material")),
+                            n(l, "units"),
+                            n(l, "listed")
+                        ),
                         _ => format!("{} x{}", super::names::material_name(s(l, "material")), n(l, "listed")),
                     };
                     let each = if s(l, "kind") == "material" { " each" } else { "" };
@@ -275,7 +284,11 @@ pub fn sections_of(view: MarketView, data: Option<&Value>, region: i64, now_s: f
                     let what = match s(t, "kind") {
                         "piece" => "a crafted piece".to_string(),
                         "item" => good_name(&t["item"]),
-                        _ => format!("{} {}", n(t, "units"), super::names::material_count_name(s(t, "material"), n(t, "units"))),
+                        _ => format!(
+                            "{} {}",
+                            n(t, "units"),
+                            super::names::material_count_name(s(t, "material"), n(t, "units"))
+                        ),
                     };
                     let (v, way) = match s(t, "side") {
                         "bought" => ("Bought", "paid"),
