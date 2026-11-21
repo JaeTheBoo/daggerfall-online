@@ -8,6 +8,7 @@ pub mod combat;
 pub mod dungeon;
 pub mod exterior;
 pub mod gs;
+pub mod interior;
 pub mod living;
 pub mod quest;
 // shortcut: the window hosts' doors wait for the windows' presses and the online driver's answers (feed::WindowRows);

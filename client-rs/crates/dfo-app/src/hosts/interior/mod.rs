@@ -1,0 +1,340 @@
+//! Walking in and out through a door (src/scenes/worldModes.js's static-door arms: tryEnter's building and dungeon
+//! doors, tryExit, exitInteriorNow; the landings are src/player/enterExit.js's, through dfo-actors), the room's
+//! context as the landing reads it (src/scenes/interiorContext.js's doors and enter markers, [`doors::room_of`]), and
+//! two hosts stood beside them: the ground's frame ([`ground_frame`], src/scenes/groundFrameHost.js) and the marks over
+//! the people's heads ([`npc_marks`], src/scenes/npcMarksHost.js).
+//!
+//! The press is the client's: an Activate whose ray meets a door of the place shown is taken from the tick's intents
+//! and becomes a [`Step`]. The client then shows the step's place in the source's stead ([`InteriorHosts::want`]) and
+//! hands the source the landing as the place's entry ([`InteriorHosts::arrive`]). A source that names the street
+//! while the player stands in its building (the online one: the relay's room is the street's) keeps it; the room is
+//! shown for as long as the source names that street.
+//!
+//! Not stood here, each the JS's and flagged back: the door's gates (worldModes.js activateStaticDoor: locks, opening
+//! hours, the greeting, the bash, a home's menu), the instance door's ask (src/scenes/instanceDoor.js atDoor), the
+//! room's people, loot and treasure (interiorContext.js seedInteriorTreasure, makeInteriorPersonHost: the game
+//! server's), the floor probes (enterExit.js standsOnFloor, floorLanding) and the room's foes' routes
+//! (src/scenes/interiorNav.js: the game server moves a room's foes).
+
+pub mod doors;
+pub mod ground_frame;
+pub mod npc_marks;
+
+use std::path::{Path, PathBuf};
+
+use dfo_actors::player::doors::{
+    door_world_normal, door_world_position, exterior_landing, interior_landing, Door, NOTHING_OF_VALUE_TEXT,
+};
+use dfo_intent::{Intent, Place, Pose};
+use dfo_scene::mesh::DoorType;
+
+use super::exterior::{HostFrame, HostOut};
+use crate::places::Loaded;
+use doors::WayDoor;
+
+/// The eye stands this far over the feet (dfo-scene EYE_HEIGHT), and a landing (a capsule's middle) this far over them
+/// (half of enterExit.js's CAPSULE_HEIGHT), as dfo-scene's load_interior stands its own landing.
+const EYE_HEIGHT: f64 = dfo_scene::build::EYE_HEIGHT;
+const MIDDLE: f64 = dfo_actors::player::doors::CAPSULE_HEIGHT / 2.0;
+/// enterExit.js exteriorLanding's caller: the body's controller stands at 0.65 of its height over the feet.
+const CONTROLLER: f64 = dfo_actors::player::doors::CAPSULE_HEIGHT * 0.65;
+
+/// A step through a door, asked and not yet shown.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Step {
+    /// The place the door leads to.
+    pub to: Place,
+    /// The place the source named when the door was pressed.
+    from: Option<Place>,
+    how: Way,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Way {
+    /// Into a building's room through `door` (the street's grid frame), its building's other doors beside it.
+    Room { street: Place, door: Door, siblings: Vec<Door> },
+    /// Into the street's dungeon through `door`.
+    Dungeon { street: Place, door: Door },
+    /// Out onto the street in front of the nearest of `siblings` to `at` (the grid frame); with none, in front of the
+    /// town's dungeon entrance.
+    Street { at: Option<[f64; 3]>, siblings: Vec<Door> },
+}
+
+/// The building or dungeon the player walked into, and the way back.
+#[derive(Clone, Debug, PartialEq)]
+struct Inside {
+    street: Place,
+    place: Place,
+    /// The street door walked in through (the grid frame), and its building's doors.
+    door: Door,
+    siblings: Vec<Door>,
+}
+
+/// The doors and the step's state.
+#[derive(Default)]
+pub struct InteriorHosts {
+    arena2: Option<PathBuf>,
+    /// The place shown, and its doors once the first press there has read them.
+    shown: Option<Place>,
+    doors: Option<Vec<WayDoor>>,
+    /// The scene's offset from the shown town's grid frame.
+    shift: [f64; 3],
+    /// The entry the place's data gave (before a landing replaced it).
+    entry: [f64; 3],
+    pending: Option<Step>,
+    inside: Option<Inside>,
+    says: Vec<String>,
+    pub ground: ground_frame::GroundFrame,
+    pub marks: npc_marks::NpcMarks,
+}
+
+/// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
+fn town_eye([w, h]: [usize; 2]) -> [f64; 3] {
+    let side = dfo_scene::build::RMB_SIDE;
+    let ground = dfo_scene::rmb::GROUND_OFFSET * dfo_scene::GLOBAL_SCALE;
+    [(w as f64 * side * 0.46) as f32 as f64, (ground + EYE_HEIGHT) as f32 as f64, (h as f64 * side * 0.5) as f32 as f64]
+}
+
+fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+fn moved(d: &Door, by: [f64; 3]) -> Door {
+    let mut d = *d;
+    (0..3).for_each(|i| d.matrix[12 + i] += by[i]);
+    d
+}
+
+/// A rigid door frame's point in the world: `m * p`.
+fn to_world(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
+    [0, 1, 2].map(|r| m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r])
+}
+
+/// A landing (a capsule's middle) facing along `normal`, as the source's entry.
+fn pose_at(middle: [f64; 3], normal: [f64; 3]) -> Pose {
+    let eye = [middle[0], middle[1] - MIDDLE + EYE_HEIGHT, middle[2]].map(|v| v as f32);
+    Pose { eye, yaw: normal[0].atan2(normal[2]) as f32, pitch: 0.0 }
+}
+
+impl InteriorHosts {
+    pub fn new(arena2: Option<PathBuf>) -> Self {
+        InteriorHosts { arena2, ..Default::default() }
+    }
+
+    /// The place to show for the source's `source`: a step's while one is asked, the room while the source names the
+    /// street it stands in, else the source's own. A source that moves elsewhere ends both.
+    pub fn want(&mut self, source: Option<Place>) -> Option<Place> {
+        if let Some(s) = &self.pending {
+            if s.from == source {
+                return Some(s.to.clone());
+            }
+            (self.pending, self.inside) = (None, None);
+        }
+        match &self.inside {
+            Some(i) if source.as_ref() == Some(&i.street) => Some(i.place.clone()),
+            Some(i) if source.as_ref() == Some(&i.place) => source,
+            Some(_) => {
+                self.inside = None;
+                source
+            }
+            None => source,
+        }
+    }
+
+    /// The client has loaded `shown` (None: the demo stands in for a place that would not load): a step into it puts
+    /// its landing on `loaded`'s entry, which the client then hands the source.
+    pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
+        (self.shown, self.doors, self.shift) = (shown.cloned(), None, [0.0; 3]);
+        self.entry = loaded.entry.eye.map(f64::from);
+        let step = self.pending.take();
+        let Some(place) = shown else {
+            self.inside = None;
+            return;
+        };
+        let Some(step) = step.filter(|s| &s.to == place) else { return };
+        let arena2 = self.arena2.clone();
+        match step.how {
+            Way::Room { street, door, siblings } => {
+                // interiorLanding from the street door, whose centre in the room's frame is its own model-local one
+                let room = arena2.as_deref().map(|a| match place {
+                    Place::Interior { block, record } => doors::room_of(a, block, *record),
+                    _ => Err("not a room".into()),
+                });
+                let landing = match room {
+                    Some(Ok(r)) => interior_landing(door.centre, &r.markers, &r.doors, None).map(|at| {
+                        let nearest = r.doors.iter().min_by(|a, b| {
+                            let d = |x: &Door| dist2(door_world_position(x), at);
+                            d(a).total_cmp(&d(b))
+                        });
+                        (at, nearest.map_or([0.0, 0.0, 1.0], door_world_normal))
+                    }),
+                    _ => None,
+                };
+                match landing {
+                    Some((at, n)) => loaded.entry = pose_at(at, n),
+                    None => self.says.push(NOTHING_OF_VALUE_TEXT.into()),
+                }
+                self.inside = Some(Inside { street, place: place.clone(), door, siblings });
+            }
+            Way::Dungeon { street, door } => {
+                // the dungeon's own entry (its enter marker); a departure from dungeonEntranceLanding's exit door, named
+                self.inside = Some(Inside { street, place: place.clone(), door, siblings: vec![door] });
+            }
+            Way::Street { at, siblings } => {
+                self.inside = None;
+                let Some(a) = arena2.as_deref() else { return };
+                let Ok((town, grid)) = doors::town_doors(a, place) else { return };
+                let shift = add(self.entry, town_eye(grid).map(|v| -v));
+                let (siblings, at) = if siblings.is_empty() {
+                    let gates: Vec<Door> =
+                        town.iter().filter(|w| w.kind == DoorType::DungeonEntrance).map(|w| w.door).collect();
+                    let at = gates.first().map(door_world_position);
+                    (gates, at)
+                } else {
+                    (siblings, at)
+                };
+                let Some(at) = at else { return };
+                if let Some(p) = exterior_landing(at, &siblings) {
+                    let n = siblings.iter().min_by(|a, b| {
+                        let d = |x: &Door| dist2(door_world_position(x), at);
+                        d(a).total_cmp(&d(b))
+                    });
+                    loaded.entry = pose_at(add(p, shift), n.map_or([0.0, 0.0, 1.0], door_world_normal));
+                }
+                (self.doors, self.shift) = (Some(town.iter().map(|w| shifted(w, shift)).collect()), shift);
+            }
+        }
+    }
+
+    /// The press of one tick: an Activate whose ray from `eye` along `dir` meets a door of the place shown is the
+    /// door's (taken from the intents); one past the door's reach says so and is taken too.
+    pub fn take_door(
+        &mut self,
+        mut intents: Vec<Intent>,
+        source: Option<&Place>,
+        eye: [f32; 3],
+        dir: [f32; 3],
+    ) -> Vec<Intent> {
+        let Some(at) = intents.iter().position(|i| *i == Intent::Activate) else { return intents };
+        if self.pending.is_some() {
+            return intents;
+        }
+        let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
+        let ways = self.doors_here();
+        let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
+        let Some((i, t)) = doors::pick(eye, dir, &list) else { return intents };
+        if t > doors::DOOR_REACH {
+            self.says.push(doors::TOO_FAR_TEXT.into());
+            intents.remove(at);
+            return intents;
+        }
+        let Some(how) = self.way_through(&ways, i, eye) else { return intents };
+        let to = match &how {
+            Way::Room { .. } => Place::Interior { block: ways[i].block.clone(), record: ways[i].record },
+            Way::Dungeon { street, .. } => match self.arena2.as_deref().and_then(|a| doors::dungeon_place(a, street)) {
+                Some(p) => p,
+                None => return intents,
+            },
+            Way::Street { .. } => match &self.inside {
+                Some(inside) => inside.street.clone(),
+                None => match self.shown.as_ref() {
+                    Some(Place::Dungeon { px, py, region, location, .. }) => {
+                        Place::Exterior { px: *px, py: *py, region: region.clone(), location: location.clone() }
+                    }
+                    _ => return intents,
+                },
+            },
+        };
+        self.pending = Some(Step { to, from: source.cloned(), how });
+        intents.remove(at);
+        intents
+    }
+
+    /// Where the door `i` of the place shown leads: its step's way, in the grid's frame.
+    fn way_through(&self, ways: &[WayDoor], i: usize, eye: [f64; 3]) -> Option<Way> {
+        let w = &ways[i];
+        let unshift = |d: &Door| moved(d, self.shift.map(|v| -v));
+        match self.shown.as_ref()? {
+            street @ Place::Exterior { .. } => {
+                let door = unshift(&w.door);
+                Some(match w.kind {
+                    DoorType::DungeonEntrance => Way::Dungeon { street: street.clone(), door },
+                    _ => {
+                        let same =
+                            ways.iter().filter(|o| o.kind == w.kind && o.block == w.block && o.record == w.record);
+                        let siblings = same.map(|o| unshift(&o.door)).collect();
+                        Way::Room { street: street.clone(), door, siblings }
+                    }
+                })
+            }
+            Place::Interior { .. } => {
+                // tryExit: the controller's point, in the street's frame through the door's own
+                let inside = self.inside.as_ref()?;
+                let feet = [eye[0], eye[1] - EYE_HEIGHT, eye[2]];
+                let at = to_world(&inside.door.matrix, [feet[0], feet[1] + CONTROLLER, feet[2]]);
+                Some(Way::Street { at: Some(at), siblings: inside.siblings.clone() })
+            }
+            Place::Dungeon { .. } => Some(match &self.inside {
+                Some(inside) => {
+                    Way::Street { at: Some(door_world_position(&inside.door)), siblings: inside.siblings.clone() }
+                }
+                None => Way::Street { at: None, siblings: Vec::new() },
+            }),
+            Place::Block { .. } => None,
+        }
+    }
+
+    /// The doors of the place shown, read on the first press there (in the scene's frame).
+    fn doors_here(&mut self) -> Vec<WayDoor> {
+        if let Some(d) = &self.doors {
+            return d.clone();
+        }
+        let (Some(a), Some(place)) = (self.arena2.clone(), self.shown.clone()) else { return Vec::new() };
+        let ways = read_doors(&a, &place, self.entry).unwrap_or_else(|e| {
+            eprintln!("dfo-app: the doors of {place:?} were not read ({e})");
+            (Vec::new(), [0.0; 3])
+        });
+        (self.doors, self.shift) = (Some(ways.0.clone()), ways.1);
+        ways.0
+    }
+
+    /// One frame: the doors' words, the ground's frame and the people's marks.
+    pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
+        out.says.append(&mut self.says);
+        self.ground.step(f);
+        self.marks.step(f);
+    }
+}
+
+fn dist2(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (0..3).map(|i| (a[i] - b[i]).powi(2)).sum()
+}
+
+fn shifted(w: &WayDoor, by: [f64; 3]) -> WayDoor {
+    WayDoor { door: moved(&w.door, by), ..w.clone() }
+}
+
+/// The place's doors in the scene's frame, and the scene's shift from the town's grid frame (`entry` the town's
+/// entry as the client stood it).
+fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>, [f64; 3]), String> {
+    let plain = |door| WayDoor { door, kind: DoorType::DungeonExit, block: String::new(), record: 0 };
+    match place {
+        Place::Exterior { .. } => {
+            let (town, grid) = doors::town_doors(a, place)?;
+            let shift = add(entry, town_eye(grid).map(|v| -v));
+            Ok((town.iter().map(|w| shifted(w, shift)).collect(), shift))
+        }
+        Place::Interior { block, record } => {
+            let room = doors::room_of(a, block, *record)?;
+            Ok((
+                room.doors.into_iter().map(|door| WayDoor { kind: DoorType::Building, ..plain(door) }).collect(),
+                [0.0; 3],
+            ))
+        }
+        Place::Dungeon { .. } => Ok((doors::dungeon_exits(a, place)?.into_iter().map(plain).collect(), [0.0; 3])),
+        Place::Block { .. } => Ok((Vec::new(), [0.0; 3])),
+    }
+}
+
+#[cfg(test)]
+mod tests;

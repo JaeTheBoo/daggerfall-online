@@ -113,6 +113,8 @@ pub struct Client {
     pub combat: crate::hosts::combat::CombatHosts,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
+    /// The doors walked through into a building or a dungeon and back out (hosts/interior), and its two hosts.
+    pub interior: crate::hosts::interior::InteriorHosts,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
     /// The client-run quest machine (hosts/quest).
@@ -193,6 +195,7 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
+            interior: crate::hosts::interior::InteriorHosts::new(arena2.clone()),
             gs: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
@@ -205,7 +208,7 @@ impl Client {
     /// Load the source's place when it is not the one drawn. The first place must load; a later one that will not
     /// is reported and the demo shows in its stead (never the last place, whose ground and lights would follow on).
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
-        let want = self.source.view().place.clone();
+        let want = self.interior.want(self.source.view().place.clone());
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
@@ -245,6 +248,8 @@ impl Client {
         self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
+        // A step through a door lands where its door puts the player: the entry the source is handed.
+        self.interior.arrive(want.as_ref().filter(|_| !demo), &mut loaded);
         // A place shown as the demo was not loaded: the source is not told it was.
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
@@ -431,7 +436,8 @@ impl Client {
         while self.acc >= TICK {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
-            let intents = self.input.take_tick();
+            let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
+            let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
@@ -471,6 +477,7 @@ impl Client {
         let mut host_out = self.hosts.step(&hf);
         self.dungeon.served = self.doors.server_holds_foes_here();
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
+        self.interior.step(&hf, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
