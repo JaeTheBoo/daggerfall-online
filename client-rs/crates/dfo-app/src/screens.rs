@@ -1027,6 +1027,14 @@ impl Screens {
         Ok(())
     }
 
+    /// The classic reader's lines while a book is up.
+    pub fn book_lines(&self) -> Option<Vec<dfo_ui::book::BookLine>> {
+        match &self.open {
+            Some((_, Window::Book(r))) => Some(r.lines.clone()),
+            _ => None,
+        }
+    }
+
     fn close(&mut self) {
         self.open = None;
         self.host_box = None;

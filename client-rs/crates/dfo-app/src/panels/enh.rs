@@ -9,6 +9,7 @@
 //! the rest go to the world as intents, mostly the classic screens' own (Equip, ReadySpell, TalkPick ...), else an
 //! [`Intent::Ui`] with the crate's request. Nothing here decides an outcome or a price.
 
+use dfo_ui_enhanced::talk::book as reader;
 use std::collections::HashMap;
 
 use dfo_intent::{Intent, Item, Player, ShopAsk, ShopKind, TradeAsk, TradeKind};
@@ -299,6 +300,7 @@ enum Hit {
     Shop(MerchantRequest),
     Timers(dfo_ui_enhanced::play::timers::TimersRequest),
     Store(dfo_ui_enhanced::goods::shop::ShopRequest),
+    Read(reader::BookRequest),
 }
 
 /// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
@@ -408,12 +410,25 @@ fn timers_at(
 enum Kind {
     Shot(String),
     Menu(Box<MenuData>),
-    Pack { tab: usize, picked: Option<u64>, scroll: [f64; 2], sift: Sift },
+    Pack {
+        tab: usize,
+        picked: Option<u64>,
+        scroll: [f64; 2],
+        sift: Sift,
+    },
     Sheet(SheetView),
-    Book { picked: usize },
+    Book {
+        picked: usize,
+    },
     Talk(TalkUi),
-    Trade { tab: usize, picked: Option<(u64, bool)>, scroll: [f64; 2] },
+    Trade {
+        tab: usize,
+        picked: Option<(u64, bool)>,
+        scroll: [f64; 2],
+    },
     Shop,
+    /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
+    Read(reader::BookData),
 }
 
 /// The loot window's filter (src/ui/storeFilter.js): its choices, the menu open and whether the search has the caret.
@@ -449,6 +464,20 @@ impl EnhPanel {
     /// Sample screen `name` (`--screen enh:<name>`).
     pub fn shot(name: &str) -> EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Shot(name.into()))
+    }
+
+    /// The Enhanced book over the classic reader's lines (bookDoor.js: `isEnhanced()` opens enhancedBook.js's
+    /// window in the classic reader's place, from its model's lines).
+    pub fn read(lines: &[dfo_ui::book::BookLine]) -> EnhPanel {
+        let title = lines.iter().find(|l| !l.text.trim().is_empty()).map_or(String::new(), |l| l.text.clone());
+        let line = |l: &dfo_ui::book::BookLine| reader::BookLine {
+            text: l.text.clone(),
+            center: l.center,
+            face: l.font.clamp(0, 255) as u8,
+            color: None,
+        };
+        let d = reader::BookData { title, author: String::new(), lines: lines.iter().map(line).collect(), spread: 0 };
+        EnhPanel::new(PanelId::Enhanced, Kind::Read(d))
     }
 
     /// The twin of classic screen `s`.
@@ -487,6 +516,7 @@ impl EnhPanel {
             (Kind::Talk(_), _) => "talk".into(),
             (Kind::Trade { .. }, _) => "trade".into(),
             (Kind::Shop, _) => "merchant".into(),
+            (Kind::Read(_), _) => "book".into(),
         }
     }
 
@@ -532,6 +562,7 @@ impl EnhPanel {
                 trade::sheet(v, &counter(p, *tab, *picked, *scroll, &icon)).map(Hit::Trade)
             }
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
+            Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
         }
     }
 
@@ -698,6 +729,17 @@ impl EnhPanel {
                 TradeRequest::Inside | TradeRequest::No => Out::None,
                 r => Out::Send(self.ask(&r)),
             },
+            // enhancedBook.js: a leaf turns within the book's spreads; Exit is the model's own close
+            (Kind::Read(_), Hit::Read(reader::BookRequest::Exit)) => Out::Close,
+            (Kind::Read(d), Hit::Read(reader::BookRequest::Turn(n))) => {
+                let last = c.enh.map_or(0, |art| {
+                    let v = View::new(c.w, c.h, c.dress, art.fonts(c.dress));
+                    reader::spreads(&v, d).saturating_sub(1)
+                });
+                let at = (d.spread / 2) as i64 + i64::from(n);
+                d.spread = (at.clamp(0, last as i64) as usize) * 2;
+                Out::None
+            }
             (Kind::Shop, Hit::Shop(r)) => match r {
                 MerchantRequest::Exit => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
                 MerchantRequest::Press(i) => match shop(p).1.get(i) {
@@ -758,6 +800,9 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
+            Kind::Read(_) if dy != 0.0 => {
+                self.act(Hit::Read(reader::BookRequest::Turn(dy.signum() as i32)), c);
+            }
             _ => {}
         }
     }
@@ -1062,6 +1107,12 @@ impl Panel for EnhPanel {
                 sift.open = None;
                 return Out::None;
             }
+        }
+        if let (Kind::Read(_), PEv::Key { code, .. }) = (&self.kind, ev) {
+            return match reader::book_key(code) {
+                Some(r) => self.act(Hit::Read(r), c),
+                None => Out::None,
+            };
         }
         match ev {
             PEv::Key { code: "Escape", .. } => self.back(c),
@@ -1678,6 +1729,12 @@ mod tests {
         assert_eq!(t.back(&c), Out::SendClose(Intent::Goodbye));
         let mut b = EnhPanel::twin(Screen::Spellbook).unwrap();
         b.act(Hit::Book(BookRequest::Pick(2)), &c);
+        let line = |t: &str| dfo_ui::book::BookLine { text: t.into(), center: false, font: 5 };
+        let mut r = EnhPanel::read(&[line(""), line("The Real Barenziah"), line("Volume I")]);
+        let Kind::Read(d) = &r.kind else { panic!() };
+        assert_eq!((d.title.as_str(), d.lines.len(), d.lines[1].face), ("The Real Barenziah", 3, 5));
+        assert_eq!(r.act(Hit::Read(reader::BookRequest::Turn(-1)), &c), Out::None);
+        assert_eq!(r.act(Hit::Read(reader::BookRequest::Exit), &c), Out::Close);
         assert_eq!(b.act(Hit::Book(BookRequest::Ready), &c), Out::SendClose(Intent::ReadySpell { spell: 2 }));
         let m = sheet_model(&p, &dfo_intent::Hud::default());
         assert_eq!(m.attributes[0], ("Strength".into(), 55));
