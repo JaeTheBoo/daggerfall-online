@@ -825,10 +825,10 @@ fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_sys
 
 /// src/ui/questlines/qlJournal.js's rewards waiting, from the save's quest envelope (src/scenes/quest/questBridge.js
 /// `snapshot().questlines`, systems/questlines/qlLayer.js `snapshot().offers`): each offer and its pieces.
-/// The lines from the save's runner snapshot (inbound_acct ql_line_rows).
-// shortcut: the quests' objectives and the ladders are the bridge's questLog, built by the quest machine on this client
-// (not on the wire, and the machine is not ported; qlLadders needs the quest lists' pools). A piece's stat and affix lines
-// (pieceStatWords, affixLine) are not read. Upgrade when the quest machine's questLog is ported.
+/// The lines from the save's runner snapshot (inbound_acct ql_line_rows), each step's quest read off the save's machine;
+/// the stamped quests' objectives, choices and outcome (inbound_acct ql_quest_rows: qlLayer.js rowOf).
+// shortcut: the ladders (qlLadders needs the quest lists' pools) are not fed, and a piece's stat and affix lines
+// (pieceStatWords, affixLine) are not read. Upgrade when the quest lists reach the client.
 struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>, Vec<dfo_ui_systems::questlines::QlEntry>);
 
 impl QlOffers {
@@ -858,7 +858,7 @@ impl QlOffers {
                         .collect(),
                 })
                 .collect(),
-            dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line).collect(),
+            ql_quests(e).into_iter().chain(dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line)).collect(),
         )
     }
 }
@@ -869,6 +869,28 @@ impl dfo_ui_systems::questlines::QlJournalState for QlOffers {
         v.extend(self.1.iter().cloned());
         v
     }
+}
+
+/// The questLog rows of the stamped quests (qlObjectivesBlock's `ql`).
+fn ql_quests(e: &Value) -> Vec<dfo_ui_systems::questlines::QlEntry> {
+    use dfo_ui_systems::questlines::{Objective, QlEntry, QlQuest};
+    dfo_net::ui::inbound_acct::ql_quest_rows(e)
+        .into_iter()
+        .map(|r| QlEntry::Quest {
+            title: r.title,
+            ql: QlQuest {
+                objectives: r
+                    .objectives
+                    .into_iter()
+                    .map(|(text, state, optional, any)| Objective { text, state, optional, any })
+                    .collect(),
+                choices: r.choices,
+                outcome: r.outcome,
+                gear: false,
+                tier: r.tier as i32,
+            },
+        })
+        .collect()
 }
 
 /// qlJournal.js `qlLineDetail`'s row: qlLineRunner.js `rows()` (inbound_acct ql_line_rows) as the journal's QlLine.

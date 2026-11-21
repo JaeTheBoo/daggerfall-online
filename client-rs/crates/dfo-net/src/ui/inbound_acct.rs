@@ -490,9 +490,9 @@ pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
 
 /// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
 /// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
-// shortcut: no quest machine runs here, so a begun line's step stands as running (CLIENT-DECIDES); the needs (Renown,
-// the Starfall, the rule switches) read as not holding, and the claims' refusals as none. Upgrade when the quest
-// bridge's questLog reaches the client.
+/// Each step's quest is read off the save's machine (runningStep).
+// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding, and the claims' refusals as none.
+// Upgrade when the quest bridge's questLog reaches the client.
 pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
     use dfo_quest::questlines::layer::LineRecord;
     use dfo_quest::questlines::lines::{line_by_id, LineProbe, Need};
@@ -546,13 +546,83 @@ pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
     }
     let level = record.get("level").and_then(Value::as_f64).unwrap_or(1.0).max(1.0) as i64;
     let probe = Probe(level, &lines);
-    // a begun line's step quest: running (see the shortcut above)
-    let running = |q: &str| {
-        lines
-            .iter()
-            .any(|(id, r)| !r.done && line_by_id(id).and_then(|l| l.steps.get(r.step)).is_some_and(|s| s.quest == q))
+    // qlLineRunner.js runningStep over the save's machine: the step's quest running (not ended), or scheduled, and
+    // whether it is set aside (`shelvedAt`)
+    let m = record.pointer("/quest/machine");
+    let list = |k: &str| m.and_then(|m| m.get(k)).and_then(Value::as_array).cloned().unwrap_or_default();
+    let (quests, waiting) = (list("quests"), list("toInvoke"));
+    let step_quest = |name: &str| {
+        let named = |q: &&Value| q.get("questName").and_then(Value::as_str) == Some(name);
+        let live = |q: &&Value| !truthy(q.get("questComplete")) && !truthy(q.get("questTombstoned"));
+        let q = quests.iter().filter(named).find(live).or_else(|| waiting.iter().find(named))?;
+        Some(q.get("shelvedAt").is_some_and(|v| !v.is_null()))
     };
-    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &|q| running(q).then_some(false), &|_, _| None)
+    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &step_quest, &|_, _| None)
+}
+
+fn truthy(v: Option<&Value>) -> bool {
+    v.is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0))
+}
+
+/// A questLog row's `ql` (qlLayer.js `rowOf`), read off the save's machine.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct QlQuestRow {
+    pub title: String,
+    pub tier: i64,
+    /// Each objective shown: its words, state ("done", "failed", "open"), optional, and its `any`.
+    pub objectives: Vec<(String, String, bool, Option<String>)>,
+    pub choices: Vec<(String, String)>,
+    pub outcome: Option<(String, bool)>,
+}
+
+/// qlLayer.js `rowOf` for each stamped quest the save's machine holds (`quest.machine.quests`, restored bare as
+/// restoreSaveData does): readObjectives, the choices taken, the outcome latched.
+// shortcut: the words are the sheet's own, not expanded through the quest's macros (questLens.js quietText), and
+// `gear` reads as none; upgrade when the client runs the quest machine.
+pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
+    use dfo_quest::questlines::{law, sheets::sheet_for};
+    struct Still;
+    impl dfo_quest::Dice for Still {
+        fn draw(&mut self, _: &str) -> f64 {
+            0.0
+        }
+    }
+    let m = record.pointer("/quest/machine");
+    let mut globals = dfo_quest::quest::Globals::default();
+    for g in m.and_then(|m| m.get("globalVars")).and_then(Value::as_array).into_iter().flatten() {
+        if let (Some(id), Some(v)) = (g.get(0).and_then(Value::as_i64), g.get(1).and_then(Value::as_bool)) {
+            globals.insert(id as i32, v);
+        }
+    }
+    let quests = m.and_then(|m| m.get("quests")).and_then(Value::as_array).cloned().unwrap_or_default();
+    let mut world = dfo_quest::Headless;
+    let mut out = Vec::new();
+    for data in quests.iter().filter(|q| !truthy(q.get("questTombstoned"))) {
+        let Some(sheet) = data.get("questName").and_then(Value::as_str).and_then(sheet_for) else { continue };
+        let Ok(q) = dfo_quest::quest::Quest::from_save(data, Box::new(Still), &mut world) else { continue };
+        let Some(st) = q.ql.as_ref() else { continue };
+        let probe = law::Probe { world: &world, globals: &globals, ending: law::is_ending(&q) };
+        let objectives = law::read_objectives(&q, sheet, &probe)
+            .into_iter()
+            .filter(|o| o.state != "hidden")
+            .map(|o| (o.text, o.state.to_string(), o.optional, o.any.as_str().map(str::to_string)))
+            .collect();
+        let choices = sheet
+            .branches
+            .iter()
+            .filter_map(|b| {
+                let c = st.choices.get(&b.id)?;
+                Some((
+                    b.text.clone(),
+                    b.choices.iter().find(|x| &x.id == c).map(|x| x.text.clone()).unwrap_or_default(),
+                ))
+            })
+            .collect();
+        let outcome = law::outcome_of(&q, sheet).map(|o| (o.text.clone(), o.failure));
+        let title = q.display_name.clone().unwrap_or_else(|| q.name.clone());
+        out.push(QlQuestRow { title, tier: st.tier, objectives, choices, outcome });
+    }
+    out
 }
 
 /// A sky's Commit arguments: the ids, or one `["a", "b"]` list as the window's request prints it.
@@ -1264,13 +1334,27 @@ mod tests {
 
     #[test]
     fn the_journal_reads_a_begun_line_from_the_save() {
-        let id = dfo_quest::questlines::lines::QL_LINES[0].id;
-        let rec = json!({ "level": 30, "quest": { "questlines": { "lines": { id: { "step": 1, "taken": true } } } } });
+        let sheeted = |l: &&dfo_quest::questlines::lines::Line| {
+            l.steps.len() > 1 && dfo_quest::questlines::sheets::sheet_for(l.steps[1].quest).is_some()
+        };
+        let line = dfo_quest::questlines::lines::QL_LINES.iter().find(sheeted).expect("a line with a sheet");
+        let (id, q) = (line.id, line.steps[1].quest);
+        let lines = json!({ id: { "step": 1, "taken": true } });
+        let quest = json!({ "uid": 7, "questName": q, "questComplete": false, "ql": { "stamp": 1, "tier": 2 } });
+        let rec =
+            json!({ "level": 30, "quest": { "questlines": { "lines": lines }, "machine": { "quests": [quest] } } });
         let rows = ql_line_rows(&rec);
         let row = rows.iter().find(|r| r.id == id).expect("the begun line");
         assert_eq!(row.state, "running");
         assert_eq!(row.steps[0].state, "done");
         assert_eq!(row.steps[1].state, "current");
+        // the step's quest, set aside, is no longer running
+        let mut shelved = rec.clone();
+        shelved["quest"]["machine"]["quests"][0]["shelvedAt"] = json!(5);
+        assert_ne!(ql_line_rows(&shelved).iter().find(|r| r.id == id).unwrap().state, "running");
+        // its journal row, if its sheet and stamp read
+        let qs = ql_quest_rows(&rec);
+        assert!(qs.len() == 1 && qs[0].tier == 2, "{qs:?}");
     }
 
     #[test]
