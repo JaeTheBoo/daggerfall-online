@@ -135,6 +135,8 @@ pub struct Client {
     pub ghostfence: crate::hosts::exterior2::ghostfence::GhostfenceHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
+    /// pkg-dungeon-arena: the bout joined in the hall, mirrored from its floor's words.
+    pub arena: crate::hosts::arena::ArenaHost,
     /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
     pub magic: crate::hosts::magic::MagicHosts,
     /// The online driver's game server seat is lent to the combat list's hosts for this frame.
@@ -258,6 +260,7 @@ impl Client {
             // hosts3-sd2
             ghostfence: Default::default(),
             gs: Default::default(),
+            arena: Default::default(),
             magic: Default::default(),
             seat_lent: false,
             quest: crate::hosts::quest::QuestHost::new(),
@@ -1256,6 +1259,19 @@ impl Client {
         let (cues, harm) = self.gs.played(&self.combat.gs.game.pool);
         self.audio.bus.post_all(cues);
         self.combat.feed.fight.hurt = harm;
+        // pkg-dungeon-arena: the bout the book joined, fed its floor room's words; the relay's blow is the pain cry's
+        {
+            let hud = self.source.view().hud.health;
+            let me = Some((f64::from(hud.0), f64::from(hud.1)));
+            let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            let (joined, words) = o.map_or((None, Vec::new()), |o| {
+                let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.kind != "watch"));
+                (j, o.world.take_arena_words())
+            });
+            let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);
+            self.combat.feed.fight.hurt += a.struck;
+        }
+        // pkg-dungeon-arena end
         self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let moved: Vec<_> = given

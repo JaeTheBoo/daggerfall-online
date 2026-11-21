@@ -122,6 +122,8 @@ pub struct NetWorld {
     /// The outdoor scene hosts' relay words since the last frame ([`SCENE3_WORDS`], oldest first): the game layer
     /// takes them with [`NetWorld::take_scene3_words`] and hands each to its host.
     scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    /// pkg-dungeon-arena: the arena words heard in the room I stand in (a floor's), for the bout's mirror.
+    arena_words: Vec<Value>,
     // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
     pub answers: crate::win_answers::WinAnswers,
     pub acct: crate::ui::inbound_acct::AcctBook, // pkg-panels-acct
@@ -785,6 +787,11 @@ impl NetWorld {
         }
     }
 
+    /// pkg-dungeon-arena: the room's arena words since the last take.
+    pub fn take_arena_words(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.arena_words)
+    }
+
     /// The outdoor scene hosts' relay words heard since the last call, oldest first: each its `on` and its args.
     pub fn take_scene3_words(&mut self) -> Vec<(&'static str, Vec<serde_json::Value>)> {
         std::mem::take(&mut self.scene3_words)
@@ -799,6 +806,10 @@ impl NetWorld {
             if let Some(w) = args.first() {
                 let room = self.room.clone();
                 self.arena.heard_room(w, room.as_deref());
+                if self.arena_words.len() >= SCENE3_WORDS_KEPT {
+                    self.arena_words.remove(0);
+                }
+                self.arena_words.push(w.clone());
             }
         }
         if let relay::Event::Feature { on, args } = ev {

@@ -710,8 +710,8 @@ impl InteriorHosts {
         let ask = homes::DoorAsk {
             map_id: w.map_id,
             key: home_key(w),
-            building_type: f64::from(b.building_type),
-            faction_id: f64::from(b.faction_id),
+            building_type: b.building_type,
+            faction_id: b.faction_id,
             info: self.world.info,
             steal: self.world.steal,
             is_bash,
@@ -1005,9 +1005,6 @@ fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>,
 }
 
 #[cfg(test)]
-mod tests;
-
-#[cfg(test)]
 mod layout_tests {
     #[test]
     fn a_town_with_no_layout_mod_is_in_daggerfalls_own_layout() {
@@ -1053,3 +1050,6 @@ fn wyrd_spots(ways: &[WayDoor]) -> Vec<[f64; 3]> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;
