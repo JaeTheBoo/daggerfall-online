@@ -28,7 +28,7 @@ use crate::places::{Kind, Loaded};
 use crate::world::TextureData;
 
 /// The names `--scene` takes.
-pub const NAMES: [&str; 6] = ["town", "dungeon", "abyss", "sea", "elite", "wilds"];
+pub const NAMES: [&str; 7] = ["town", "dungeon", "abyss", "sea", "elite", "wilds", "hour"];
 
 /// A world pixel of open water in the Iliac Bay, and one of wild land past the towns.
 // BAY-OWN: both pixels are the Bay's own sample spots for the offline viewer, not a bound on the world.
@@ -64,7 +64,8 @@ pub fn place(name: &str) -> Option<(Option<Place>, bool)> {
         }
         "sea" => (Some(exterior(SEA_PIXEL)), true),
         "wilds" => (Some(exterior(WILDS_PIXEL)), true),
-        "elite" => (None, false),
+        // the Shattered Hour, staged as the Elite hall is (hosts/dungeon/hour.rs)
+        "elite" | "hour" => (None, false),
         _ => return None,
     })
 }
@@ -244,7 +245,7 @@ mod tests {
     fn every_scene_names_a_place_and_its_hosts() {
         for n in NAMES {
             let (p, _) = place(n).unwrap();
-            assert_eq!(p.is_none(), n == "elite");
+            assert_eq!(p.is_none(), n == "elite" || n == "hour");
         }
         assert!(place("moon").is_none());
         let eye = [0.0, 1.7, 0.0];

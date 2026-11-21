@@ -49,11 +49,15 @@ pub mod sections;
 // shortcut: the living world host that lays sites and runs quests is not in dfo-app yet.
 #[allow(dead_code)]
 pub mod sites;
+pub mod stream;
 pub mod telegraph;
 #[allow(dead_code)]
 pub mod treasure_fleet;
 #[allow(dead_code)]
 pub mod veil_party;
+// shortcut: dfo-app has no travel view frame yet to ask the list; drop the allow once the view calls it.
+#[allow(dead_code)]
+pub mod travel_dungeons;
 pub mod wind;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
