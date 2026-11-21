@@ -58,7 +58,9 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &SystemsBooks) -> Option
 
         ("decor", "None" | "Mode" | "Select" | "Sort" | "Size") => Window,
         ("decor", "Start" | "Act" | "Bar" | "Slot" | "Close") => Local(DECOR),
-
+        // pkg-winrows-homeroutes: a placed piece pressed (activateDecor) is win_hosts.rs's
+        ("decor", "hearth" | "stores" | "music" | "station" | "chest") => return None,
+        // pkg-winrows-homeroutes end
         ("rest", "None") => Window,
         ("rest", "RestWhile" | "RestHealed" | "Start" | "LoiterInstead" | "Stop" | "StopChannel") => Local(REST),
         ("rest", "Close" | "Finished") => Local("restWindow.js onClose and onRestFinished"),
