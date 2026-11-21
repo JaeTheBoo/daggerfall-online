@@ -613,6 +613,20 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let now_ms = self.interior.world.now_ms;
             self.interior.homes.character = o.driver.character_id();
+            let social = &o.world.social.picture;
+            let members = social
+                .party
+                .as_ref()
+                .map_or_else(Vec::new, |p| p.members.iter().filter_map(|m| serde_json::to_value(m).ok()).collect());
+            self.interior.instance.feed = crate::hosts::interior::instance::Feed {
+                online: shared,
+                instance_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("inst")),
+                account: social.acct.clone(),
+                members,
+            };
+            if let Some(room) = o.driver.room.as_deref() {
+                self.interior.instance.joined(room);
+            }
             o.driver.home_asks.append(&mut self.interior.homes.asks);
             for (ask, v) in std::mem::take(&mut o.driver.home_heard) {
                 self.interior.homes.heard(&ask, &v, now_ms);

@@ -25,6 +25,7 @@ pub mod doors;
 pub mod draw;
 pub mod ground_frame;
 pub mod homes;
+pub mod instance;
 pub mod npc_marks;
 pub mod people;
 pub mod swing;
@@ -196,6 +197,9 @@ pub struct InteriorHosts {
     home_menu: Option<(usize, u32, u64, String)>,
     /// The room's action doors' meshes and hinges, and the bucket changes for the place's collider.
     pub swings: swing::Swings,
+    /// instanceDoor.js: the door's feed and choice, and the step waiting on the choice's answer.
+    pub instance: instance::InstanceDoor,
+    instance_wait: Option<Step>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -368,6 +372,9 @@ impl InteriorHosts {
         if self.home_menu.is_some() {
             self.home_pick(&mut intents, source, eye);
         }
+        if self.instance_wait.is_some() {
+            self.instance_pick(&mut intents);
+        }
         let press = intents.iter().position(|i| *i == Intent::Activate);
         let swing = intents.iter().position(|i| *i == Intent::Attack);
         let Some(at) = press.or(swing) else { return intents };
@@ -478,11 +485,47 @@ impl InteriorHosts {
                 },
             },
         };
-        self.pending = Some(Step { to, from: source.cloned(), how });
+        let step = Step { to, from: source.cloned(), how };
         if !is_bash {
             intents.remove(at);
         }
+        if street {
+            // atDoor: a choice where the instance law offers one, else the public room
+            match self.instance.at_door(self.site_of(&ways[i], &step.how)) {
+                instance::AtDoor::Go(None) => self.pending = Some(step),
+                instance::AtDoor::Go(Some(room)) => self.pending = Some(in_room(step, room)),
+                instance::AtDoor::Ask(b) => (self.home_box, self.instance_wait) = (Some(b), Some(step)),
+            }
+        } else {
+            self.pending = Some(step);
+        }
         intents
+    }
+
+    /// buildingSite / dungeonSite of the street door `w` taken by `how`.
+    fn site_of(&self, w: &WayDoor, how: &Way) -> instance::Site {
+        match how {
+            Way::Dungeon { .. } => instance::Site::dungeon(w.map_id, ""),
+            Way::Room { room, .. } => {
+                let home = self.homes.home_at(w.map_id, home_key(w)).is_some();
+                instance::Site::building(room.clone(), home)
+            }
+            Way::Street { .. } => instance::Site { base: None, home: false, name: String::new() },
+        }
+    }
+
+    /// The instance choice answered: the waiting step goes, to the room picked, or Leave drops it.
+    fn instance_pick(&mut self, intents: &mut Vec<Intent>) {
+        let Some(k) = intents.iter().position(|it| matches!(it, Intent::Ui(a) if a.screen == instance::SCREEN)) else {
+            return;
+        };
+        let Intent::Ui(a) = intents.remove(k) else { return };
+        let Some(step) = self.instance_wait.take() else { return };
+        match self.instance.picked(&a.verb) {
+            Some(None) => self.pending = Some(step),
+            Some(Some(room)) => self.pending = Some(in_room(step, room)),
+            None => {}
+        }
     }
 
     /// A room's people and action doors as its layout lays them: each person's host is made while the room builds
@@ -714,8 +757,8 @@ impl InteriorHosts {
             steal: self.world.steal,
             is_bash,
             now_ms: self.world.now_ms,
-            // shortcut: the party's names are not fed to the host yet, so a party-only home stays shut
-            party: Vec::new(),
+            // host.partyNames: the party's handles, as the hub tells its members
+            party: self.instance.feed.members.iter().filter_map(|m| m["name"].as_str().map(str::to_string)).collect(),
         };
         match homes::door_rung(&mut self.homes, &ask) {
             homes::Rung::Ladder { open: false } => None,
@@ -906,6 +949,15 @@ fn layout_stamp(map_id: u32) -> String {
 }
 
 /// The front door's lock key (`front:<town>:<building key>`).
+/// A step whose relay room is the instance `room` in its place's public room's stead.
+fn in_room(mut s: Step, r: String) -> Step {
+    match &mut s.how {
+        Way::Room { room, .. } | Way::Dungeon { room, .. } => *room = Some(r),
+        Way::Street { .. } => {}
+    }
+    s
+}
+
 /// A street door's building key (buildingKey).
 fn home_key(w: &WayDoor) -> u64 {
     dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32) as u64
