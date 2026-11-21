@@ -221,7 +221,7 @@ impl Sprites {
             let key = format!("{:?}", crate::doll::doll_key(&p));
             if self.dolls.get(id).is_none_or(|d| d.0 != key) {
                 let read = |n: &str| dfo_scene::build::read_arena2(&arena2, n).ok();
-                let Ok(d) = crate::doll::compose_player(&read, &pal, &p) else { continue };
+                let Ok(d) = crate::doll::compose_player(&read, &pal, &p, false) else { continue };
                 let Some((rgba, w, h)) = crate::doll::figure(&d.image.rgba, d.image.width, d.image.height) else {
                     continue;
                 };
