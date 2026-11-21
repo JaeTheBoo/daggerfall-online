@@ -12,13 +12,14 @@ use std::collections::HashMap;
 
 use dfo_hosts::land::ghostfence::{foot_matrix, ghostgate_seat, pylon_seat, FOOTING_FROM};
 use dfo_render::{MeshData, MeshDraw, SceneData, TexKey};
-use dfo_rulesg::biomes::AuthoredLand;
+use dfo_rulesg::biomes::{AuthoredLand, Fit};
 use dfo_rulesj::ghostfence::GhostfenceFrame;
 use dfo_rulesj::red_mountain::RedMountainFrame;
 use dfo_scene::ghostfence::model::{
     ghostfence_pictures, ghostgate_model, pylon_footing, pylon_model, GfModel, Picture, GF_ORB, GF_STONE,
     GHOSTFENCE_ARCHIVE,
 };
+use dfo_terrain::continent::{Continent, SHORE_BYTE};
 use dfo_terrain::sampler::TERRAIN_SIZE;
 
 use crate::exterior::Ground;
@@ -105,6 +106,21 @@ fn pictures() -> Vec<TextureData> {
     vec![td(GF_STONE, &stone, false), td(GF_ORB, &orb, true)]
 }
 
+/// The fence on the ground the app stands: about the Red Mountain found on the authored province rings under the fit
+/// the continent's bake was made with (the ground's own), and only where its Ghostgate stands on the bake's land.
+// shortcut: the rings stand in for the traced land (no Tamriel trace is loaded in the app) and put the Red Mountain
+// out at sea off the bake's Morrowind, so no fence stands yet; read the trace's BiomeLand when it is loaded.
+pub fn fence_of_bake() -> Option<GhostfenceFrame> {
+    let c = Continent::load_default().ok()?;
+    let f = fence_frame(&AuthoredLand { fit: Fit { ox: c.fit.0, oy: c.fit.1, ppu: c.fit.2 } })?;
+    (c.height_byte(f.gate_pixel.0 as i32, f.gate_pixel.1 as i32) > SHORE_BYTE).then_some(f)
+}
+
+/// The fence about `land`'s Red Mountain, None where it has none.
+pub fn fence_frame(land: &AuthoredLand) -> Option<GhostfenceFrame> {
+    RedMountainFrame::stand(land).map(|rm| GhostfenceFrame::new(&rm))
+}
+
 /// The fence's frame (made once) and each built pixel's mesh, kept while its ground is the same.
 #[derive(Default)]
 pub struct GhostfenceHost {
@@ -117,11 +133,7 @@ impl GhostfenceHost {
     /// The fence's meshes joined to the stream's fresh `scene` for every pixel `g` holds, and its pictures (the
     /// caller sends those the renderer lacks).
     pub fn dress(&mut self, g: &Ground, scene: &mut SceneData) -> Vec<TextureData> {
-        // shortcut: the Red Mountain is found on the authored province rings (no Tamriel trace is loaded in the app),
-        // as the stream's landmarks read them.
-        let frame = self.frame.get_or_insert_with(|| {
-            RedMountainFrame::stand(&AuthoredLand::default()).map(|rm| GhostfenceFrame::new(&rm))
-        });
+        let frame = self.frame.get_or_insert_with(fence_of_bake);
         let Some(f) = frame.as_ref() else { return Vec::new() };
         let mut keep = HashMap::new();
         for &(px, py) in f.by_pixel.keys() {
@@ -149,8 +161,8 @@ mod tests {
 
     #[test]
     fn the_authored_land_has_a_red_mountain() {
-        let rm = RedMountainFrame::stand(&AuthoredLand::default()).expect("Morrowind's Red Mountain");
-        assert!(!GhostfenceFrame::new(&rm).by_pixel.is_empty(), "pylons on its ring");
+        let f = fence_frame(&AuthoredLand::default()).expect("Morrowind's Red Mountain");
+        assert!(!f.by_pixel.is_empty(), "pylons on its ring");
     }
 
     #[test]
