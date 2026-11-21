@@ -26,6 +26,7 @@ pub mod rite;
 pub mod rite_feed;
 pub mod saddle;
 pub mod serpent;
+pub mod skyline;
 pub mod snow_cover;
 pub mod snow_feed;
 pub mod sweeps;
@@ -93,6 +94,12 @@ pub struct Scenes3Hosts {
     pub roads: tamriel_roads::TamrielRoadsHost,
     pub landform_sites: landform_sites::LandformSites,
     pub sweeps: sweeps::SweepsHost,
+    pub skyline: skyline::SkylineHost,
+    /// The Imperial City's centre pixel on the live fit (tamrielCapitals.js `capitalCentrePixel(0)`): None until the
+    /// capitals' placing is in the app.
+    pub capital_centre: Option<[i32; 2]>,
+    /// The far ring's ground grid (farRing.js `_ringY`): None until the far ring's relief is built in the app.
+    pub far_ring: Option<skyline::RingGround>,
     pub saddle: saddle::SaddleHost,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
@@ -137,6 +144,9 @@ impl Scenes3Hosts {
             roads: Default::default(),
             landform_sites: Default::default(),
             sweeps: Default::default(),
+            skyline: Default::default(),
+            capital_centre: None,
+            far_ring: None,
             saddle: Default::default(),
             town_meets: {
                 let mut t = town_meets::TownMeetsHost::default();
@@ -281,6 +291,16 @@ impl Scenes3Hosts {
         self.sweeps.roads_landed(&built, |x, y| layer.touches(x, y), false, |_, _| false)
     }
 
+    /// tamrielSweepsHost.js `sweepCapitalPixels`' skyline and prebuild sweeps, outdoors on the stream's ground.
+    fn sweep_skyline(&mut self, f: &HostFrame) {
+        let g = f.loaded.and_then(|l| l.ground.as_ref()).filter(|_| f.outside);
+        let eye = f.eye.map(|v| v as f32);
+        let current = g.map(|g| g.pixel_at(eye)).map(|(x, y)| [x, y]);
+        let at = skyline::SkylineIn { current, centre: self.capital_centre, ring: self.far_ring.as_ref() };
+        let built = |x, y| g.is_some_and(|g| g.built((x, y)).is_some());
+        self.skyline.sweep(&at, g.map(|g| g.origin()), built, &mut self.passes.landmarks);
+    }
+
     fn stand_towns(&mut self) {
         let stood = self.stood_towns.iter().find_map(|t| t.monument);
         // the location frame's corner; its height only keys the ground's read again (the stone stands on the ground)
@@ -299,6 +319,7 @@ impl Scenes3Hosts {
         }
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
+        self.sweep_skyline(f);
         self.tick_snow(f);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);

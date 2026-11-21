@@ -31,6 +31,8 @@ pub struct LandmarkFeed {
     pub mesh: LandmarkMesh,
     pub origin: [f32; 3],
     pub distance: f64,
+    /// Drawn this frame: not on a pixel the stream stands (farRing.js `_landmarksNow`).
+    pub shown: bool,
 }
 
 struct Built {
@@ -106,7 +108,7 @@ impl Passes {
         let (view, eye) = (cam.view(), cam.eye.map(f64::from));
         let vp = dfo_render::camera::multiply(&cam.proj(), &view);
         b.armory.set(&gpu.device, &self.armory, eye, &vp, &view, seconds);
-        let lms: Vec<FarLandmark> = (self.landmarks.iter())
+        let lms: Vec<FarLandmark> = (self.landmarks.iter().filter(|l| l.shown))
             .map(|l| FarLandmark { mesh: &l.mesh, origin: l.origin, distance: l.distance })
             .collect();
         b.far.set(&gpu.device, &gpu.queue, &lms);
