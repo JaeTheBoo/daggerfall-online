@@ -26,6 +26,7 @@ pub mod social;
 pub mod systems;
 pub mod trade_open; // pkg-panels-open
 pub mod trade_pack_open; // pkg-panels-open
+pub mod escrow_open; // pkg-panels-open
 pub mod verbs;
 pub mod win_screens;
 pub mod world;
