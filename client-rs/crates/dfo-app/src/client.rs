@@ -173,6 +173,8 @@ pub struct Client {
     pub poi_solids: crate::world::poi_solids::PoiSolids,
     /// The theatres past the Bay's gate scans (world/theatres.rs), for the dragon's site and the season's lanes.
     pub theatres: crate::world::theatres::Theatres,
+    // pkg-winrows-poistars: the Starfall's province stars (world/theatre_stars.rs)
+    pub theatre_stars: crate::world::theatre_stars::TheatreStars,
     // hosts3-jungle
     /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
     pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
@@ -279,6 +281,8 @@ impl Client {
             yards: Default::default(),
             view_shake: Default::default(),
             theatres: Default::default(),
+            // pkg-winrows-poistars
+            theatre_stars: Default::default(),
             poi_solids: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
@@ -787,8 +791,7 @@ impl Client {
         let feet = self.cam.eye.map(f64::from);
         let feet = [feet[0], feet[1] - dfo_scene::build::EYE_HEIGHT, feet[2]];
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
-            let h = dfo_motor::motor::EYE_HEIGHT;
-            self.poi_solids.file(&mut o.collider, self.stream.poi.colliders(), feet, h);
+            self.poi_solids.file(&mut o.collider, self.stream.poi.colliders(), feet);
         }
         // pkg-worldhosts: the bounty host's character level and the map its pack's ground is read off
         self.hosts.bounty.level = self.source.player().map_or(1.0, |p| f64::from(p.level.max(1)));
@@ -2693,6 +2696,13 @@ impl Client {
                 }
                 _ => Vec::new(),
             };
+            // pkg-winrows-poistars: starfallHost.js allSitesOf - each warm theatre's stars join the Bay's
+            if let Some(g) = ground {
+                let more = self
+                    .theatre_stars
+                    .stars(&self.theatres.gates, &rows.scene, wall_ms, g.origin(), &|x, z| g.height_at(x, z));
+                self.world.scene.stars.extend(more);
+            }
             // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
             self.scenes3.wild_session = true;
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
