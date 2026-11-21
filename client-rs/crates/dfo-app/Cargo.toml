@@ -109,7 +109,8 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
 
-# pkg-staff draw: the freeze's end in the host's own time zone (localtime_r), as the JS's toLocaleString
+# pkg-staff draw: the freeze's end in the host's own time zone (localtime_r), as the JS's toLocaleString; and the
+# page's own zone for the Enhanced timers' local times
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 [target.'cfg(windows)'.dependencies]
@@ -118,10 +119,6 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_
 [dev-dependencies]
 # The walk conformance test encodes the motor frame as the game server reads it.
 dfo-wire = { path = "../dfo-wire" }
-
-# the page's own zone for the Enhanced timers' local times (localtime_r)
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"
 
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
