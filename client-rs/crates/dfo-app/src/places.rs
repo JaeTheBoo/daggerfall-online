@@ -53,6 +53,10 @@ pub struct Loaded {
     pub town: Option<TownMap>,
     /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
     pub door_meshes: Vec<usize>,
+    /// pkg-worldhosts: a town's street people (`Built::people`), out of the scene's billboards.
+    pub people: Vec<dfo_scene::build::TownPerson>,
+    /// pkg-worldhosts: the same people as billboards, for a town no lane takes them from (`people_back`).
+    pub people_flats: Vec<dfo_render::BillboardBatch>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -224,7 +228,15 @@ impl Loaded {
             ground: None,
             town: None,
             door_meshes: b.door_meshes,
+            people: b.people,
+            people_flats: b.people_billboards,
         }
+    }
+
+    /// pkg-worldhosts: a town whose street people no lane stands (a ring neighbour's) draws them as billboards.
+    pub fn people_back(&mut self) {
+        self.scene.billboards.append(&mut self.people_flats);
+        self.people.clear();
     }
 
     /// Move everything by `t` metres.
@@ -236,6 +248,12 @@ impl Loaded {
         }
         if let Some(m) = &mut self.town {
             m.origin = [m.origin[0] + t[0], m.origin[1] + t[2]];
+        }
+        for b in &mut self.people_flats {
+            b.bases.iter_mut().for_each(|v| add(v, t));
+        }
+        for p in &mut self.people {
+            p.person.pos = [0, 1, 2].map(|i| p.person.pos[i] + f64::from(t[i]));
         }
     }
 
@@ -432,13 +450,16 @@ fn bay_town(
 pub(crate) fn town_on(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<RingPlace>, String> {
     if !in_bay(px, py) {
         let past = town_past_the_bay(arena2, blocks, px, py)?;
-        return Ok(
-            past.map(|(built, loc, _, own, capital)| (Loaded::from_built(built, Kind::Exterior), loc, own, capital))
-        );
+        return Ok(past.map(|(built, loc, _, own, capital)| {
+            let mut town = Loaded::from_built(built, Kind::Exterior);
+            town.people_back();
+            (town, loc, own, capital)
+        }));
     }
     let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
     let Some(loc) = bay_row(arena2, &place)? else { return Ok(None) };
-    let (town, laid, _, own) = bay_town(arena2, blocks, &loc)?;
+    let (mut town, laid, _, own) = bay_town(arena2, blocks, &loc)?;
+    town.people_back();
     Ok(Some((town, laid, own, None)))
 }
 
@@ -499,6 +520,8 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {

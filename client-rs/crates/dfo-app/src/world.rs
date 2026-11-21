@@ -212,6 +212,8 @@ pub fn demo() -> Loaded {
         ground: None,
         town: None,
         door_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     }
 }
 
