@@ -42,4 +42,24 @@ const rnd = mulberry32(5);
 for (let i = 0; i < 300; i++) FLOATS.push((rnd() - 0.5) * 10 ** Math.floor(rnd() * 24 - 10));
 for (const v of FLOATS) add('csFloatString', [v], M.csFloatString(v));
 add('labels', [], [M.MAP_MARKER_MODE_LABELS, M.MAP_HELP_LINES]);
+// the pictures over a made bitmap (no game bytes) and the overlay's draw list
+const bm = { width: 320, height: 200, data: Uint8Array.from({ length: 320 * 200 }, (_, i) => ((i % 320) * 31 + Math.floor(i / 320) * 17) % 256) };
+const colorOf = (i) => ({ r: i, g: 255 - i, b: (i * 7) % 256 });
+const pic = (p) => [p.width, p.height, Array.from(p.data)];
+for (const [w, h] of [[25, 12], [7, 31]]) add('travelMapPicture', [w, h], pic(M.travelMapPicture(bm, colorOf, w, h)));
+const small = { width: 9, height: 4, data: bm.data.slice(0, 36) };
+add('tamrielMapPicture', [], pic(M.tamrielMapPicture(small, colorOf)));
+const mk = (pos, label, mode, sheet) => M.placedMarker(pos, label, M.MAP_MARKER_MODE_COLORS[mode], sheet);
+for (const fit of FITS) {
+  setTamrielFit(fit);
+  for (const pixel of [[300, 200], [1400, 700], [-6000, 9000]]) for (const time of [0.1, 0.7]) for (const ot of [0, 2]) {
+    const o = {
+      screenRect: { x: 0, y: 0, width: 1280, height: 720 }, screen: [1280, 720], scale: [1.28, 1.44], mouse: [320.5, 210],
+      unscaledTime: time, showingPosition: true, pixel, markers: [mk([30, 40], 'a', 0), mk([31, 41], 'b', 3, 'tamriel'), mk([500, 300], 'c', 5)],
+      markerMode: ot ? 7 : 2, opacity: 0.6, lineThickness: 1.5, markerThickness: 2, outlineThickness: ot, markerThicknessRaw: 3, clickRange: 400,
+    };
+    add('mapOverlayDraws', [fit, o], M.mapOverlayDraws(o));
+  }
+}
+setTamrielFit(null);
 console.log('b_csa_map', write('b_csa_map.json'));

@@ -464,12 +464,48 @@ pub fn stage_sea(rows: &mut SectionRows, eye: [f64; 3], deck: [f64; 3]) {
     rows.flames = vec![on(-6.0, 0.5), on(-1.5, -1.0), on(4.0, 1.0)];
 }
 
+/// portHost.js `sites` and `lit`: each built port town's lighthouse (keyed `mapId:kind`, in the scene) stood on the
+/// drawn ground, lit in the lanterns' hours. A site off the streamed ground stands none.
+pub fn port_lighthouses<'a>(
+    sites: impl Iterator<Item = &'a (String, dfo_worldrules::yards::YardSite)>,
+    ground: &dyn Fn(f64, f64) -> Option<f64>,
+    lit: bool,
+) -> Vec<LighthouseRow> {
+    sites
+        .filter(|(_, s)| s.kind == "lighthouse")
+        .filter_map(|(key, s)| {
+            let y = ground(s.x, s.z)?;
+            Some(LighthouseRow { key: key.clone(), at: [s.x, y, s.z], yaw: s.yaw, lit })
+        })
+        .collect()
+}
+
 /// The sample hull's main deck over her root, metres.
 const DECK_Y: f64 = 5.0;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_port_towns_lighthouse_stands_on_the_ground_and_its_yard_stands_none() {
+        let site = |kind: &str| dfo_worldrules::yards::YardSite {
+            kind: kind.into(),
+            turn: 0,
+            yaw: 90.0,
+            x: 10.0,
+            z: -4.0,
+            gx: 0,
+            gy: 0,
+            nx: 1,
+            nz: 1,
+        };
+        let sites = [("7:shipyard".to_string(), site("shipyard")), ("7:lighthouse".to_string(), site("lighthouse"))];
+        let rows = port_lighthouses(sites.iter(), &|_, _| Some(3.0), true);
+        let want = LighthouseRow { key: "7:lighthouse".into(), at: [10.0, 3.0, -4.0], yaw: 90.0, lit: true };
+        assert_eq!(rows, vec![want]);
+        assert!(port_lighthouses(sites.iter(), &|_, _| None, true).is_empty(), "off the ground: none");
+    }
 
     #[test]
     fn the_samples_stand_rows_and_the_flats_say_so() {

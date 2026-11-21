@@ -397,10 +397,6 @@ impl WindowHosts {
                 };
                 self.starts.choose(&key)
             }
-            (harbour::SCREEN, "Near") => {
-                self.harbour.near((num(0) as i32, num(1) as i32), &|x, y| rows.port_towns(x, y));
-                WinOut::default()
-            }
             // pkg-winrows-reach2: the window's `deps.onAnswer` (src/scenes/lockpickHost.js `answer`); the world spends
             // the pick and keeps the pack, so no local list is spent here
             (lockpick::SCREEN, v @ ("Break" | "Open")) => {
@@ -755,8 +751,6 @@ mod tests {
         let want = json!({ "dmg": 0, "kind": "spell", "sp": "ash", "cs": 1 }).to_string();
         assert_eq!(hit.intents, vec![ask(corpse::SCREEN, "hit", &["dun:1|2", &want])]);
         assert!(press(&mut h, &NoRows, corpse::SCREEN, "Spell", &["dun:1", "3", "3", "{}"]).intents.is_empty());
-        press(&mut h, &Rows(Vec::new()), harbour::SCREEN, "Near", &["4", "5"]);
-        assert_eq!(h.harbour.near((4, 5), &|_, _| Vec::new())[0].id, "4:5", "read once, kept");
         assert!(press(&mut h, &NoRows, craft_writ::SCREEN, "Deliver", &["w1"]).says.is_empty(), "no writ held");
         assert!(press(&mut h, &NoRows, lockpick::SCREEN, "Leave", &[]).intents.is_empty(), "no lock picked");
     }

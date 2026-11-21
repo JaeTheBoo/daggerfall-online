@@ -673,6 +673,10 @@ impl Client {
                     let dragon = self.panels.feed.transport.is_some_and(|o| o.dragon);
                     self.scenes3.ride.pick(a.args.first().map_or("", String::as_str), dragon);
                 }
+                // the harbourmaster's tab shown has the sea's boards read (seaSeasonHost.js, seaBountyHost.js office)
+                if (a.screen.as_str(), a.verb.as_str()) == ("yard", "Tab") {
+                    self.combat.feed.sea.office = a.args.first().is_some_and(|t| t == "Office");
+                }
             }
             self.input.push(i);
         }
@@ -1115,6 +1119,28 @@ impl Client {
             )
             .collect();
         self.yards.frame(&sites, &|x, z| hf.ground_at(x, z), Some(eye), self.clock_ms);
+        // portHost.js sites and lit: the drawn town's lighthouse and the ring towns', lit in the lanterns' hours (the
+        // offline sea sample keeps its own)
+        let lights = &mut self.world.scene.sections.lighthouses;
+        if !lights.first().is_some_and(|h| h.key == "sample-light") {
+            let own = town.map(|t| {
+                let o = t.origin.map(f64::from);
+                let at = |s: &dfo_worldrules::yards::YardSite| dfo_worldrules::yards::YardSite {
+                    x: o[0] + s.x,
+                    z: o[1] + s.z,
+                    ..s.clone()
+                };
+                t.ports.iter().map(|(k, s)| (k.clone(), at(s))).collect::<Vec<_>>()
+            });
+            let ring = loaded.and_then(|l| l.ground.as_ref()).filter(|_| outside);
+            let ports: Vec<_> = own
+                .unwrap_or_default()
+                .into_iter()
+                .chain(ring.into_iter().flat_map(|g| g.ring_ports().cloned()))
+                .collect();
+            let lit = dfo_hosts::clock::is_city_lights_on(f64::from(self.source.view().minute));
+            *lights = crate::world::sections::port_lighthouses(ports.iter(), &|x, z| hf.ground_at(x, z), lit);
+        }
         // hosts3-gaps1
         words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
         // hosts3-scenes
@@ -1372,8 +1398,14 @@ impl Client {
             self.combat.feed.sea.hub = o.map(|o| o.sea_words()).unwrap_or_default();
             let weather = self.shown_weather();
             let sea = &mut self.combat.feed.sea;
-            // shortcut: the relay's `wildOk` (the open sea's word) is not read; a session standing in a place is live.
-            sea.live = online && self.source.view().place.is_some();
+            // online, `live` is the session's (online/mod.rs sea_feed: the relay's `wildOk`)
+            if !online {
+                sea.live = false;
+            }
+            // the boards are read only while the harbourmaster's tab stands open
+            if self.panels.shown() != Some(PanelId::Yard) {
+                sea.office = false;
+            }
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
             sea.pixel = origin.map(|o| crate::junction::WorldFollow::at(self.cam.eye, self.cam.yaw, o).1);
             sea.origin = origin;
@@ -2841,6 +2873,10 @@ impl Client {
             }
         }
         // pkg-winrows-locksig end
+        // harbourHost.js navalHarbourNear: the port towns near the pixel I stand on, asked once a pixel, outdoors
+        if let Some(p) = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.pixel_at(view.pose.eye)) {
+            self.windows.harbour.near(p, &|x, y| rows.port_towns(x, y));
+        }
         let mut out = self.windows.step(&f, rows, intents).clone();
         // pkg-winrows-locksig
         self.audio.bus.post_all(out.cues.iter().cloned());

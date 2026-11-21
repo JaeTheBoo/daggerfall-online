@@ -25,7 +25,7 @@ use dfo_tail::yards::shipyard::{
 };
 use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState, YardPage};
 use dfo_ui_world::etherchart::compass_point;
-use dfo_ui_world::naval::yard::YardState;
+use dfo_ui_world::naval::yard::{Season, YardState};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -503,11 +503,10 @@ impl SeaHosts {
     pub fn heard(&mut self, now: f64, verb: &str, args: &[String], reply: &Value) {
         let ok = reply.get("ok") == Some(&Value::Bool(true));
         let error = reply.get("error").and_then(Value::as_str).unwrap_or("server");
-        let board = if ok {
-            Ok(reply.get("data").cloned().unwrap_or(Value::Null))
-        } else {
-            Err(dfo_net::account::account_refusal_text(error).to_owned())
-        };
+        let data = reply.get("data").cloned().unwrap_or(Value::Null);
+        // seaSeasonHost.js read: a season answer that is no board (readSeaSeasonBoard) is refused as a failed read
+        let good = verb != "sea-season" || dfo_sea::law::read_sea_season_board(&data).is_some();
+        let board = if ok && good { Ok(data) } else { Err(dfo_net::account::account_refusal_text(error).to_owned()) };
         match verb {
             "sea-season" => self.season.answered(now, board),
             "sea-bounty" => self.bounty.answered(now, board),
@@ -520,6 +519,32 @@ impl SeaHosts {
             }
             _ => {}
         }
+    }
+
+    /// The harbourmaster tab's season section (seaSeasonHost.js `office`): None off the realm (`live` false), the
+    /// asking page before the first board, else the board as last read with its days left at `now` (ms).
+    pub fn season_page(&self, now: f64, live: bool) -> Option<Season> {
+        if !live {
+            return None;
+        }
+        let line = self.season.line.clone().map(|l| (l, true));
+        let Some(b) = self.season.board.as_ref().and_then(dfo_sea::law::read_sea_season_board) else {
+            return Some(Season { asking: true, line, ..Season::default() });
+        };
+        let rows = |l: &[dfo_sea::law::SeasonRow]| l.iter().map(|r| (r.name.clone(), r.n as f64)).collect::<Vec<_>>();
+        let first = |l: &[dfo_sea::law::SeasonRow]| l.first().map(|r| (r.name.clone(), r.n as f64));
+        Some(Season {
+            asking: false,
+            season: b.season,
+            days_left: (((b.ends as f64) * 1000.0 - now) / 86_400_000.0).ceil().max(0.0) as i64,
+            deep: rows(&b.deep),
+            legends: rows(&b.legends),
+            mine_deep: b.mine.deep.map(|m| (m.rank, m.n as f64)),
+            mine_legends: b.mine.legends.map(|m| (m.rank, m.n as f64)),
+            last_deep: first(&b.last.deep),
+            last_legends: first(&b.last.legends),
+            line,
+        })
     }
 
     /// A press in the shipmaster's window (createShipyardHost `act`): every act of gold or a ship goes to the server.
@@ -611,6 +636,29 @@ mod tests {
         assert!(out.intents.is_empty(), "both boards wait their time");
     }
 
+    #[test]
+    fn the_season_page_asks_then_shows_the_board_and_a_bad_board_is_a_failed_read() {
+        let mut h = SeaHosts::default();
+        assert_eq!(h.season_page(0.0, false), None, "off the realm: no section");
+        assert!(h.season_page(0.0, true).is_some_and(|s| s.asking));
+        h.heard(0.0, "sea-season", &[], &serde_json::json!({ "ok": true, "data": { "season": 0 } }));
+        assert_eq!(h.season.board, None, "no board");
+        assert!(h.season.line.is_some(), "said as a refusal");
+        let data = serde_json::json!({
+            "season": 3, "ends": 2 * 86_400,
+            "deep": [{ "name": "Ana", "n": 40 }], "legends": [],
+            "mine": { "deep": { "rank": 1, "n": 40 } },
+            "last": { "deep": [{ "name": "Bo", "n": 9 }, { "name": "Cy", "n": 2 }] },
+        });
+        h.heard(0.0, "sea-season", &[], &serde_json::json!({ "ok": true, "data": data }));
+        let s = h.season_page(86_400_000.0 - 1.0, true).expect("a page");
+        assert!(!s.asking);
+        assert_eq!((s.season, s.days_left), (3, 2), "a part day counts whole");
+        assert_eq!(s.deep, vec![("Ana".to_string(), 40.0)]);
+        assert_eq!(s.mine_deep, Some((1, 40.0)));
+        assert_eq!(s.last_deep, Some(("Bo".to_string(), 9.0)), "last season's first");
+        assert_eq!(s.line, None);
+    }
     #[test]
     fn a_ship_of_mine_flies_her_ledgers_colours_where_her_flag_node_stands() {
         let b = FlagBoat {
