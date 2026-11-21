@@ -30,12 +30,15 @@ fn boxed(w: ChoiceWindow) -> HostBox {
     HostBox { screen: SCREEN, lines: w.lines, options: w.options.into_iter().map(|o| (o.code, o.label)).collect() }
 }
 
+// shortcut: the book is opened by its item's use, which no host routes yet; call open_book there.
+#[allow(dead_code)]
 fn interior(f: &WinFrame) -> bool {
     matches!(f.view.place, Some(dfo_intent::Place::Interior { .. }))
 }
 
 impl PortalBookHost {
     /// `open()`: the book's box.
+    #[allow(dead_code)]
     pub fn open_book(&mut self, book: Book, f: &WinFrame) -> WinOut {
         let b = boxed(book_window(&book.spots, book.stones, interior(f), book.here));
         self.open = Some((book, false));

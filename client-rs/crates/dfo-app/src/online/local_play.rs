@@ -1,8 +1,9 @@
 //! The local play run: the whole client, headless, against local copies of the account service, the relay and the
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
-//! enters, walks ten seconds, goes through a town door and back out, casts one spell, gathers one thing, opens the
-//! inventory's paper doll, rejoins to see the harvest kept, skins one body and casts the net once, and writes each
-//! step's outcome and a frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
+//! enters, walks ten seconds, goes through a town door and back out, opens a townsman's talk and a smith's
+//! popup, talk, sell and repair windows, casts one spell, gathers one thing, opens the inventory's paper doll,
+//! rejoins to see the harvest kept, skins one body and casts the net once, and writes each step's outcome and a frame
+//! after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -13,6 +14,7 @@ use dfo_intent::{Intent, Place};
 use dfo_net::identity::MemStorage;
 use dfo_net::wire_io::{SockEvent, Wire};
 use dfo_render::Gpu;
+use dfo_society::guild_service_flow::NpcRoute;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
@@ -27,6 +29,8 @@ use crate::hosts::gather::feed::{BookRows, Kind, Node};
 use crate::hosts::gather::fish::{Angler, Casts};
 use crate::hosts::gather::hunt::Bodies;
 use crate::hosts::gather::{GatherFrame, GatherHosts, GatherInput};
+use crate::hosts::interior::doors::WayDoor;
+use crate::hosts::interior::people::{self, RoomPeople};
 use crate::hosts::interior::Walked;
 use crate::screens::Screen;
 
@@ -129,16 +133,21 @@ impl Run {
 
 /// An Activate pressed at the nearest door of `kind` (or any door, None) from two metres out along its normal.
 fn press_door(r: &mut Run, building: bool) -> bool {
+    press_door_to(r, building, &|_| true)
+}
+
+/// As [`press_door`], at the nearest building door whose room `room` takes.
+fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -> bool {
     let place = r.c.source.view().place.clone();
     let ways = r.c.interior.doors_here();
     let feet = r.feet();
-    let d2 = |w: &crate::hosts::interior::doors::WayDoor| {
+    let d2 = |w: &WayDoor| {
         let q = door_world_position(&w.door);
         (q[0] - feet[0]).powi(2) + (q[2] - feet[2]).powi(2)
     };
     let pick = ways
         .iter()
-        .filter(|w| !building || w.kind == dfo_scene::mesh::DoorType::Building)
+        .filter(|w| !building || (w.kind == dfo_scene::mesh::DoorType::Building && room(w)))
         .min_by(|x, y| d2(x).total_cmp(&d2(y)));
     let Some(w) = pick else { return false };
     let (dp, n) = (door_world_position(&w.door), door_world_normal(&w.door));
@@ -250,7 +259,62 @@ fn local_play() {
         "walked_street": matches!(r.c.interior.take_walked(), Some(Walked::Street) | None)});
     all &= r.step("door_out", out, said);
 
-    // 5. spells from the book, readied and released by the attack press. Wizard's Fire flies as a missile; the town
+    // 5. the people's windows: a townsman's talk; a smith's popup, its talk, its sell and its repair windows. Each
+    // a room of the town holding such a person, the person pressed, the window shown, then out again. (The save's
+    // town holds no bank and no guild hall: the teller's and the hall's windows are online/counter.rs's tests.)
+    let a2 = dfo_assets::arena2_path().unwrap();
+    let dict = people::factions(&a2).unwrap();
+    let kind = |want: fn(&NpcRoute) -> bool| {
+        let (a2, dict) = (a2.clone(), dict.clone());
+        move |w: &WayDoor| {
+            people::room_people(&a2, &w.block, w.record)
+                .is_ok_and(|room| room.people.iter().any(|p| want(&people::route_in(&dict, p.faction_id, &room))))
+        }
+    };
+    let talks: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::Talk { .. });
+    let smiths: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "repair" };
+    let lines = |r: &Run| r.c.source.player().and_then(|p| p.talk.clone()).map(|t| t.lines).unwrap_or_default();
+    let (met, said) = visit(&mut r, &kind(talks), &dict, talks, Screen::Talk);
+    let greeting = lines(&r);
+    let open = r.shot("talk_open");
+    r.c.input.push(Intent::Goodbye);
+    let gone = met && r.until(5, |r| r.c.source.player().is_some_and(|p| p.talk.is_none()) && !shows(r, Screen::Talk));
+    let ok = met && !greeting.is_empty() && gone;
+    all &= r.step("talk", ok, json!({"visit": said, "greeting": greeting, "goodbye": gone, "open": open}));
+    leave(&mut r);
+
+    let (met, said) = visit(&mut r, &kind(smiths), &dict, smiths, Screen::Repair);
+    let popup = r.shot("smith_popup_open");
+    r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Talk));
+    let talk = met && r.until(5, |r| shows(r, Screen::Talk));
+    for _ in 0..60 {
+        r.frame();
+    }
+    let greeting = lines(&r);
+    let talk_shot = r.shot("smith_talk_open");
+    r.c.input.push(Intent::Goodbye);
+    let gone = talk && r.until(5, |r| !shows(r, Screen::Talk));
+    all &= r.step(
+        "smith_popup",
+        met && talk && gone,
+        json!({"visit": said, "talk": talk, "greeting": greeting, "open": [popup, talk_shot]}),
+    );
+    for (ask, mode) in [(dfo_intent::ShopAsk::Sell, "Sell"), (dfo_intent::ShopAsk::Repair, "Repair")] {
+        let popup = met && press_person(&mut r, &dict, smiths) && r.until(5, |r| shows(r, Screen::Repair));
+        r.c.input.push(Intent::Shop(ask));
+        let trade = popup && r.until(5, |r| shows(r, Screen::Trade));
+        let shown = r.c.source.player().and_then(|p| p.trade.as_ref().map(|t| format!("{:?}", t.mode)));
+        for _ in 0..60 {
+            r.frame();
+        }
+        let ok = trade && shown.as_deref() == Some(mode);
+        all &= r.step(&format!("smith_{}", mode.to_lowercase()), ok, json!({"popup": popup, "trade": shown}));
+        r.c.input.push(Intent::Trade(dfo_intent::TradeAsk::Close));
+        r.until(5, |r| r.c.source.player().is_some_and(|p| p.trade.is_none()));
+    }
+    leave(&mut r);
+
+    // 6. spells from the book, readied and released by the attack press. Wizard's Fire flies as a missile; the town
     // holds no foe the server runs, so the JS sends it nowhere either (gsMagicHost.js cast: not counted here). Light
     // lands on the caster, so its release goes up as a `cast` frame.
     let (sent, answer) = cast(&mut r, 0);
@@ -266,7 +330,7 @@ fn local_play() {
     let said = json!({"cast": r.gs_said("\"t\":\"cast\"").last(), "answer": answer, "hud": format!("{:?}", r.c.source.view().hud)});
     all &= r.step("cast", sent && taken, said);
 
-    // 6. gather one thing: the book opens on the service's word, the nodes stand on the streamed ground, the act is
+    // 7. gather one thing: the book opens on the service's word, the nodes stand on the streamed ground, the act is
     // played at the nearest herb patch, and the harvest it asks goes to the service and comes back answered
     let open = r.until(40, |r| r.online().world.prof.book.state.open == Some(true) && !r.c.gather_nodes().is_empty());
     let feet = r.feet();
@@ -282,7 +346,7 @@ fn local_play() {
         "reply": reply, "character": r.online().world.prof.character.clone()});
     all &= r.step("gather", ok, said);
 
-    // 7. the paper doll: the inventory opened by its key (the classic screen, or its Enhanced twin window) draws the
+    // 8. the paper doll: the inventory opened by its key (the classic screen, or its Enhanced twin window) draws the
     // save's worn longsword and cuirass
     r.c.key(KeyCode::F6, true, false);
     r.c.key(KeyCode::F6, false, false);
@@ -415,6 +479,63 @@ fn local_play() {
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
     assert!(all, "a step failed: {}", report.display());
+}
+
+/// The world's window `s` is up: the world holds it open and a window (the classic screen or its Enhanced twin)
+/// stands for it.
+fn shows(r: &Run, s: Screen) -> bool {
+    let Some(p) = r.c.source.player() else { return false };
+    let held = match s {
+        Screen::Talk => p.talk.is_some(),
+        Screen::Trade => p.trade.is_some(),
+        Screen::Repair => p.shop.as_ref().is_some_and(|s| s.kind == dfo_intent::ShopKind::Repair),
+        _ => p.shop.is_some(),
+    };
+    held && (r.c.screens.shown() == Some(s) || r.c.panels.is_open())
+}
+
+/// Into the nearest building whose room `room` takes, its person whose route `want` takes pressed, until the
+/// world's window `s` is up: whether it came, and what was seen.
+fn visit(
+    r: &mut Run,
+    room: &dyn Fn(&WayDoor) -> bool,
+    dict: &dfo_assets::faction::FactionFile,
+    want: fn(&NpcRoute) -> bool,
+    s: Screen,
+) -> (bool, Value) {
+    let opened = r.relay_opened().len();
+    let pressed = press_door_to(r, true, room);
+    let inside =
+        pressed && r.until(30, |r| r.online().room_at.is_some() && r.relay_opened().len() > opened && r.seat_open());
+    let met = inside && press_person(r, dict, want) && r.until(5, |r| shows(r, s));
+    for _ in 0..60 {
+        r.frame();
+    }
+    let place = format!("{:?}", r.c.interior.shown());
+    (met, json!({"pressed": pressed, "inside": inside, "met": met, "place": place, "room": r.online().driver.room}))
+}
+
+/// An Activate pressed at the room's first person whose route `want` takes, from a metre and a half off them.
+fn press_person(r: &mut Run, dict: &dfo_assets::faction::FactionFile, want: fn(&NpcRoute) -> bool) -> bool {
+    let Some(Place::Interior { block, record }) = r.c.interior.shown().cloned() else { return false };
+    let a2 = dfo_assets::arena2_path().unwrap();
+    let room: RoomPeople = people::room_people(&a2, &block, record).unwrap_or_default();
+    let Some(p) = room.people.iter().find(|p| want(&people::route_in(dict, p.faction_id, &room))) else { return false };
+    let eye = [p.at[0], p.at[1], p.at[2] - 1.5].map(|v| v as f32);
+    let n = r.c.interior.take_door(vec![Intent::Activate], r.c.source.view().place.as_ref(), eye, [0.0, 0.0, 1.0]);
+    n.is_empty()
+}
+
+/// Every window closed, then out through the room's door (when in one).
+fn leave(r: &mut Run) {
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(3, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
+    let opened = r.relay_opened().len();
+    let inside = r.online().room_at.is_some();
+    if inside && press_door(r, false) {
+        r.until(30, |r| r.online().room_at.is_none() && r.relay_opened().len() > opened && r.seat_open());
+    }
 }
 
 /// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,

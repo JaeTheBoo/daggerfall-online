@@ -4,6 +4,7 @@
 //! src/player/motor.js does; the game server replays the same inputs and corrects it. The window's sign-in and pick
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
+pub mod counter;
 pub mod driver;
 pub mod front;
 pub mod ground;
@@ -142,6 +143,8 @@ pub struct OnlineWorld {
     region: i64,
     /// The held map's world sheet, read once at the first frame in the world (None inside: no ARENA2).
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
+    /// The windows a press on a room's person opened.
+    counter: counter::Counter,
 }
 
 impl OnlineWorld {
@@ -182,6 +185,7 @@ impl OnlineWorld {
             http: reqwest::Client::new(),
             region: -1,
             sheet: None,
+            counter: Default::default(),
         }
     }
 
@@ -194,6 +198,7 @@ impl OnlineWorld {
     /// cell room on the way out), joined as `online.join` joins it, and a building room's frame.
     pub fn walked(&mut self, walked: crate::hosts::interior::Walked) {
         use crate::hosts::interior::Walked;
+        self.counter.leave(&mut self.world);
         let room = match walked {
             Walked::Into { room, frame } => {
                 self.room_at = frame;
@@ -210,6 +215,11 @@ impl OnlineWorld {
         self.world.set_room(Some(room.clone()), Vec::new());
         self.driver.served.push(("setStoodRoom", serde_json::json!(room)));
         self.driver.room = Some(room);
+    }
+
+    /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
+    pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
+        self.counter.met(&mut self.world, met);
     }
 
     fn now(&self) -> f64 {
@@ -374,7 +384,8 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        self.world.tick(dt, intents);
+        let intents = self.counter.answer(&mut self.world, intents);
+        self.world.tick(dt, &intents);
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);
