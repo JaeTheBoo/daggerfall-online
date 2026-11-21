@@ -9,6 +9,9 @@ pub mod front;
 pub mod ground;
 pub mod save;
 
+#[cfg(test)]
+mod local_play;
+
 use std::sync::Arc;
 use std::time::Instant;
 

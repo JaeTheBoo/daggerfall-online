@@ -1,0 +1,293 @@
+//! The local play run: the whole client, headless, against local copies of the account service, the relay and the
+//! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
+//! enters, walks ten seconds, goes through a town door and back out, casts one spell and gathers one thing, and writes
+//! each step's outcome and a frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use dfo_actors::player::doors::{door_world_normal, door_world_position};
+use dfo_intent::{Intent, Place};
+use dfo_net::identity::MemStorage;
+use dfo_net::wire_io::{SockEvent, Wire};
+use dfo_render::Gpu;
+use serde_json::{json, Value};
+use winit::keyboard::KeyCode;
+
+use super::driver::{Config, Driver, Sockets, WireSockets};
+use super::front::{Front, Key, Stage};
+use super::OnlineWorld;
+use crate::client::Client;
+use crate::hosts::interior::Walked;
+
+const W: u32 = 960;
+const H: u32 = 540;
+
+/// The real wire, keeping every text sent for the run's checks.
+struct Spy(WireSockets, Arc<Mutex<Vec<String>>>);
+
+impl Sockets for Spy {
+    fn open(&mut self, sock: dfo_net::relay::SockId, url: String) {
+        self.1.lock().unwrap().push(format!("open {url}"));
+        self.0.open(sock, url);
+    }
+    fn send(&mut self, sock: dfo_net::relay::SockId, text: String) {
+        self.1.lock().unwrap().push(text.clone());
+        self.0.send(sock, text);
+    }
+    fn close(&mut self, sock: dfo_net::relay::SockId, code: u16, reason: String) {
+        self.0.close(sock, code, reason);
+    }
+    fn poll(&mut self) -> Option<SockEvent> {
+        let ev = self.0.poll();
+        if let Some(e) = &ev {
+            self.1.lock().unwrap().push(format!("heard {e:?}"));
+        }
+        ev
+    }
+}
+
+struct Run {
+    c: Client,
+    gpu: Gpu,
+    shots: PathBuf,
+    shot_n: u32,
+    relay_sent: Arc<Mutex<Vec<String>>>,
+    gs_sent: Arc<Mutex<Vec<String>>>,
+    steps: Vec<Value>,
+}
+
+impl Run {
+    fn online(&mut self) -> &mut OnlineWorld {
+        self.c.source.as_any_mut().downcast_mut::<OnlineWorld>().expect("the online build")
+    }
+
+    /// One frame of 1/60 s, at about the wall's pace so the sockets and the service answer between frames.
+    fn frame(&mut self) {
+        self.c.frame(&self.gpu, 1.0 / 60.0).expect("a frame");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+
+    /// Frames until `done` holds, at most `secs` of wall time; false when it never held.
+    fn until(&mut self, secs: u64, mut done: impl FnMut(&mut Run) -> bool) -> bool {
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_secs(secs) {
+            self.frame();
+            if done(self) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn shot(&mut self, name: &str) -> String {
+        self.shot_n += 1;
+        let file = self.shots.join(format!("v{}_{name}.png", self.shot_n));
+        let target = dfo_ui::gpu::offscreen_target(&self.gpu, W, H);
+        self.c.draw(&self.gpu, &target.create_view(&Default::default()), W, H);
+        let rgba = dfo_ui::gpu::read_rgba(&self.gpu, &target);
+        let mut enc = png::Encoder::new(std::io::BufWriter::new(std::fs::File::create(&file).unwrap()), W, H);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.write_header().unwrap().write_image_data(&rgba).unwrap();
+        file.display().to_string()
+    }
+
+    fn step(&mut self, name: &str, ok: bool, said: Value) -> bool {
+        let shot = self.shot(name);
+        eprintln!("local play: {name}: {} {said}", if ok { "ok" } else { "FAILED" });
+        self.steps.push(json!({"step": name, "ok": ok, "said": said, "shot": shot}));
+        ok
+    }
+
+    fn gs_said(&self, has: &str) -> Vec<String> {
+        self.gs_sent.lock().unwrap().iter().filter(|t| !t.starts_with("heard ") && t.contains(has)).cloned().collect()
+    }
+
+    fn relay_opened(&self) -> Vec<String> {
+        self.relay_sent.lock().unwrap().iter().filter_map(|t| t.strip_prefix("open ").map(String::from)).collect()
+    }
+
+    fn seat_open(&mut self) -> bool {
+        self.online().driver.gs.as_ref().is_some_and(|g| g.is_open())
+    }
+
+    fn feet(&mut self) -> [f64; 3] {
+        self.online().motor.as_ref().map_or([f64::NAN; 3], |m| m.pos.map(f64::from))
+    }
+}
+
+/// An Activate pressed at the nearest door of `kind` (or any door, None) from two metres out along its normal.
+fn press_door(r: &mut Run, building: bool) -> bool {
+    let place = r.c.source.view().place.clone();
+    let ways = r.c.interior.doors_here();
+    let feet = r.feet();
+    let d2 = |w: &crate::hosts::interior::doors::WayDoor| {
+        let q = door_world_position(&w.door);
+        (q[0] - feet[0]).powi(2) + (q[2] - feet[2]).powi(2)
+    };
+    let pick = ways
+        .iter()
+        .filter(|w| !building || w.kind == dfo_scene::mesh::DoorType::Building)
+        .min_by(|x, y| d2(x).total_cmp(&d2(y)));
+    let Some(w) = pick else { return false };
+    let (dp, n) = (door_world_position(&w.door), door_world_normal(&w.door));
+    let eye = [dp[0] + n[0] * 2.0, dp[1], dp[2] + n[2] * 2.0];
+    let dir = [dp[0] - eye[0], dp[1] - eye[1], dp[2] - eye[2]];
+    let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+    let dir = dir.map(|v| (v / l) as f32);
+    r.c.interior.take_door(vec![Intent::Activate], place.as_ref(), eye.map(|v| v as f32), dir).is_empty()
+}
+
+#[test]
+fn local_play() {
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay", "gs"] {
+        let u = servers[k].as_str().unwrap();
+        assert!(u.contains("//127.0.0.1:"), "the run reaches local servers only: {k} {u}");
+    }
+    let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
+    let shots = std::env::var("DFO_LOCAL_SHOTS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| Path::new(&run_file).parent().unwrap().join("shots"));
+    std::fs::create_dir_all(&shots).unwrap();
+    let (relay_sent, gs_sent) = (Arc::default(), Arc::default());
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
+        gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
+    };
+    let world = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+    let gpu = Gpu::headless().expect("a GPU adapter");
+    let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
+    c.front = Some(front.clone());
+    let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    let mut all = true;
+
+    // 1. sign in with the throwaway account's handle and password
+    {
+        let mut f = front.lock();
+        f.text(servers["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(servers["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    let ok = r.until(30, |_| front.lock().stage == Stage::Pick);
+    let note = front.lock().note.clone();
+    all &= r.step("sign_in", ok, json!({"stage": format!("{:?}", front.lock().stage), "note": note}));
+    assert!(ok, "the sign-in never reached the pick");
+
+    // 2. pick the one character and enter its save's town; the relay room and the game server seat follow
+    front.lock().key(Key::Enter);
+    let ok = r.until(30, |_| front.lock().stage == Stage::Playing);
+    let px = (servers["pixel"]["x"].as_i64().unwrap(), servers["pixel"]["y"].as_i64().unwrap());
+    let at = |r: &Run| match r.c.source.view().place {
+        Some(Place::Exterior { px: x, py: y, .. }) => (i64::from(x), i64::from(y)) == px,
+        _ => false,
+    };
+    let ok = ok && r.until(60, |r| at(r) && r.seat_open());
+    let said = json!({"place": format!("{:?}", r.c.source.view().place), "relay": r.relay_opened(),
+        "seat_open": r.seat_open(), "gs_hello": !r.gs_said("\"t\":\"hello\"").is_empty(),
+        "book": r.online().book().len(), "note": front.lock().note.clone()});
+    all &= r.step("pick_and_enter", ok, said);
+    if !ok {
+        write_report(&Path::new(&run_file).with_file_name("local-play.json"), &r);
+    }
+    assert!(ok, "the pick never stood the body in its town with a seat");
+
+    // 3. walk forward ten seconds
+    let start = r.feet();
+    let ins = r.gs_said("\"t\":\"in\"").len();
+    r.c.key(KeyCode::KeyW, true, false);
+    for _ in 0..600 {
+        r.frame();
+    }
+    r.c.key(KeyCode::KeyW, false, false);
+    let end = r.feet();
+    let moved = ((end[0] - start[0]).powi(2) + (end[2] - start[2]).powi(2)).sqrt();
+    let walked_ins = r.gs_said("\"t\":\"in\"").len() - ins;
+    let poses = r.relay_sent.lock().unwrap().iter().filter(|t| t.contains("\"t\":\"pose\"")).count();
+    let ok = moved > 3.0 && walked_ins > 0 && r.seat_open();
+    let said = json!({"from": start, "to": end, "metres": moved, "in_frames": walked_ins, "poses": poses,
+        "seat_open": r.seat_open()});
+    all &= r.step("walk_10s", ok, said);
+
+    // 4. a building's door in, then its door out, each room joined on the relay
+    let opened = r.relay_opened().len();
+    let pressed = press_door(&mut r, true);
+    let inside = pressed
+        && r.until(30, |r| matches!(r.online().room_at, Some(_)) && r.relay_opened().len() > opened && r.seat_open());
+    let room = r.online().driver.room.clone();
+    let said = json!({"pressed": pressed, "room": room, "relay": r.relay_opened(), "seat_open": r.seat_open()});
+    all &= r.step("door_in", inside, said);
+    let opened = r.relay_opened().len();
+    let pressed = inside && press_door(&mut r, false);
+    let out =
+        pressed && r.until(30, |r| r.online().room_at.is_none() && r.relay_opened().len() > opened && r.seat_open());
+    let said = json!({"pressed": pressed, "room": r.online().driver.room.clone(), "relay": r.relay_opened(),
+        "walked_street": matches!(r.c.interior.take_walked(), Some(Walked::Street) | None)});
+    all &= r.step("door_out", out, said);
+
+    // 5. spells from the book, readied and released by the attack press. Wizard's Fire flies as a missile; the town
+    // holds no foe the server runs, so the JS sends it nowhere either (gsMagicHost.js cast: not counted here). Light
+    // lands on the caster, so its release goes up as a `cast` frame.
+    let (sent, answer) = cast(&mut r, 0);
+    let book: Vec<Value> = r.online().book().iter().map(|s| s["name"].clone()).collect();
+    let said = json!({"book": book, "sent": sent, "answer": answer, "frame": format!("{:?}", r.c.magic.feed.frame)});
+    all &= r.step("missile", !sent, said);
+    let (sent, answer) = cast(&mut r, 1);
+    // the seat's verdict: a `spell` frame naming the cost, with no refusal mark
+    let taken = answer.iter().any(|a| a.contains(r#"\"t\":\"spell\""#) && !a.contains(r#"\"no\""#));
+    // and the HUD shows the magicka the server left
+    let (m, most) = r.c.source.view().hud.magicka;
+    let taken = taken && m < most;
+    let said = json!({"cast": r.gs_said("\"t\":\"cast\"").last(), "answer": answer, "hud": format!("{:?}", r.c.source.view().hud)});
+    all &= r.step("cast", sent && taken, said);
+
+    // 6. gather one thing: BLOCKED until the online driver feeds the gathering hosts (see gather_blocked)
+    let shot = r.shot("gather");
+    eprintln!("local play: gather: BLOCKED {}", gather_blocked());
+    r.steps.push(json!({"step": "gather", "ok": false, "blocked": gather_blocked(), "shot": shot}));
+
+    let report = Path::new(&run_file).with_file_name("local-play.json");
+    write_report(&report, &r);
+    assert!(all, "a step failed: {}", report.display());
+}
+
+/// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,
+/// and what the seat said in the second after.
+fn cast(r: &mut Run, index: u32) -> (bool, Vec<String>) {
+    let casts = r.gs_said("\"t\":\"cast\"").len();
+    r.c.input.push(Intent::ReadySpell { spell: index });
+    r.frame();
+    r.c.input.push(Intent::Attack);
+    let sent = r.until(5, |r| r.gs_said("\"t\":\"cast\"").len() > casts);
+    let heard = r.gs_sent.lock().unwrap().len();
+    for _ in 0..60 {
+        r.frame();
+    }
+    let answer = r.gs_sent.lock().unwrap()[heard..].iter().filter(|t| t.starts_with("heard ")).cloned().collect();
+    (sent, answer)
+}
+
+/// The steps and both sockets' traffic, for the report.
+fn write_report(path: &Path, r: &Run) {
+    let (relay, gs) = (r.relay_sent.lock().unwrap().clone(), r.gs_sent.lock().unwrap().clone());
+    let v = json!({"steps": r.steps, "relay": relay, "gs": gs});
+    std::fs::write(path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Why the run gathers nothing yet: the gathering hosts read `NoRows` online, so their book stays shut and no node
+/// stands. Turn the step into a press at a node once both pieces land.
+fn gather_blocked() -> &'static str {
+    "the online source fills no GatherRows (the professions book's state, the streamed pixels' nodes, the answers), \
+     and no route sends UiAsk accountProf/harvest to dfo_net::account_routes::account_prof_harvest"
+}
