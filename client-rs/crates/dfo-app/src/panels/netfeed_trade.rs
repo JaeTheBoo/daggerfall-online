@@ -63,6 +63,17 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         purse: None,
         waypoint: None,
     }));
+    // the Work tab's guild cards (workTab.js entries): the writs' list, the last act's answer, the Stores' counts
+    let stores = rows.entity.and_then(|e| e.get("stores")).and_then(Value::as_object);
+    feed.work = Some(Box::new(super::work_tab::WorkFeed {
+        data: t.work.clone(),
+        heard: t.work_heard,
+        said: t.work_said.clone(),
+        said_n: t.work_said_n,
+        held: stores.map(|o| o.iter().map(|(k, v)| (k.clone(), v.as_i64().unwrap_or(0))).collect()).unwrap_or_default(),
+        region_names: dfo_assets::maps::REGION_NAMES.iter().map(|n| n.to_string()).collect(),
+        now_s,
+    }));
     feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
     use dfo_tail::sigil::broker as sb;

@@ -10,6 +10,80 @@ use super::Ask;
 /// The market read's path (account_routes `account_market_read`).
 pub const MARKET_READ_PATH: &str = "/v1/market/read";
 
+/// The Work tab's guild cards' and forms' presses (screen `guildwork`, dfo-app panels/work_tab.rs), as
+/// src/net/writBook.js sends them: each act under one `w` request id a press (`idAct`, kept while unanswered).
+fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBooks) -> super::UiRoute {
+    use super::UiRoute;
+    use crate::account_routes as ar;
+    use serde_json::json;
+    let acct = |r: Result<Ask, crate::account::jsops::Thrown>| r.map_or(UiRoute::Refused, UiRoute::Account);
+    let (Some(ch), Some(region)) = (b.character.clone(), b.region) else { return UiRoute::Refused };
+    let id = a.at(0).unwrap_or("").to_string();
+    let num = |i: usize| a.at(i).and_then(|v| v.parse::<i64>().ok());
+    let mut rid = |key: String| b.rids.once('w', &key, "").map(Value::String);
+    match verb {
+        "Read" => acct(ar::account_prof_writs(&json!(ch), &json!(region))),
+        "Close" | "Form" | "Edit" | "Pick" => UiRoute::Window,
+        // workTab.js guildWritCard: supply({ region, writ, units, material })
+        "Deliver" => match (num(1), a.at(2), rid(format!("supply|{id}"))) {
+            (Some(units), Some(material), Some(r)) => acct(ar::account_writs_supply(
+                &json!({ "character": ch, "region": region, "writ": id, "units": units, "material": material, "rid": r }),
+            )),
+            _ => UiRoute::Refused,
+        },
+        "Withdraw" => match rid(format!("withdraw|{id}")) {
+            Some(r) => acct(ar::account_writs_withdraw(&json!({ "character": ch, "writ": id, "rid": r }))),
+            None => UiRoute::Refused,
+        },
+        "WithdrawContract" => match rid(format!("cwithdraw|{id}")) {
+            Some(r) => acct(ar::account_writs_withdraw_contract(&json!({ "character": ch, "contract": id, "rid": r }))),
+            None => UiRoute::Refused,
+        },
+        "Cancel" => match rid(format!("cancel|{id}")) {
+            Some(r) => acct(ar::account_writs_cancel(&json!(id), &r)),
+            None => UiRoute::Refused,
+        },
+        "Decline" => match rid(format!("decline|{id}")) {
+            Some(r) => acct(ar::account_writs_decline(&json!(id), &r)),
+            None => UiRoute::Refused,
+        },
+        // shortcut: the fill picker lists the save's pieces that answer a commission and fulfils through the realm's
+        // piece act (writBook.js fulfil, realmPieceAct); upgrade once the save's pieces are on the client.
+        "Fill" => UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act"),
+        // workTab.js writForm: post({ region, material, units, pay })
+        "PostWrit" => match (a.at(0), num(1), num(2)) {
+            (Some(m), Some(units), Some(pay)) => match rid(format!("post|{m}|{units}|{pay}")) {
+                Some(r) => acct(ar::account_writs_post(&json!({
+                    "character": ch, "region": region, "material": m, "units": units, "pay": pay, "rid": r }))),
+                None => UiRoute::Refused,
+            },
+            _ => UiRoute::Refused,
+        },
+        // workTab.js contractForm: contract({ region, kind: 'raid', pay, deeds })
+        "PostContract" => match (num(0), num(1)) {
+            (Some(pay), Some(deeds)) => match rid(format!("contract|{pay}|{deeds}")) {
+                Some(r) => acct(ar::account_writs_contract(&json!({
+                    "character": ch, "region": region, "kind": "raid", "pay": pay, "deeds": deeds, "rid": r }))),
+                None => UiRoute::Refused,
+            },
+            _ => UiRoute::Refused,
+        },
+        // workTab.js commissionForm: commission({ region, crafter, recipe, quality, pay })
+        "Commission" => match (a.at(0), a.at(1), num(2), num(3)) {
+            (Some(crafter), Some(recipe), q, Some(pay)) if !crafter.trim().is_empty() => {
+                match rid(format!("commission|{crafter}|{recipe}|{pay}")) {
+                    Some(r) => acct(ar::account_writs_commission(&json!({
+                        "character": ch, "region": region, "crafter": crafter.trim(), "recipe": recipe,
+                        "quality": q, "pay": pay, "rid": r }))),
+                    None => UiRoute::Refused,
+                }
+            }
+            _ => UiRoute::Refused,
+        },
+        _ => UiRoute::Refused,
+    }
+}
+
 /// What the trade panels have heard.
 #[derive(Debug, Default, Clone)]
 pub struct TradeInbound {
@@ -34,7 +108,26 @@ pub struct TradeInbound {
     pub vendors: Option<Value>,
     /// How many traders' answers were heard (the tab drops an answer it already read).
     pub vendors_heard: u64,
+    /// The writs' list answer's `data` (`/v1/writs/list`, src/net/writBook.js list): the Work tab's guild writs,
+    /// contracts and commissions (src/ui/workTab.js entries), and how many were heard.
+    pub work: Option<Value>,
+    pub work_heard: u64,
+    /// The last writ act's answer (`{ ok, data, error }`), and how many were heard (workTab.js act's word).
+    pub work_said: Option<Value>,
+    pub work_said_n: u64,
 }
+
+/// The writs' acts' paths (accountWrits.*), whose answer is the Work tab's word.
+pub const WRIT_ACT_PATHS: [&str; 8] = [
+    "/v1/writs/post",
+    "/v1/writs/supply",
+    "/v1/writs/withdraw",
+    "/v1/writs/contract",
+    "/v1/writs/contract-withdraw",
+    "/v1/writs/commission",
+    "/v1/writs/cancel",
+    "/v1/writs/decline",
+];
 
 /// The traders' reads' paths (vendorHost.js vendorReachable, marketBook.js vendorStock).
 pub const VENDOR_PATHS: [&str; 2] = ["/v1/market/vendors", "/v1/market/vendor"];
@@ -45,10 +138,13 @@ pub fn route(
     screen: &str,
     verb: &str,
     a: &super::args::Args,
-    b: &super::social::SocialBooks,
+    b: &mut super::social::SocialBooks,
 ) -> Option<super::UiRoute> {
     use super::UiRoute;
     use crate::account_routes as ar;
+    if screen == "guildwork" {
+        return Some(work_route(verb, a, b));
+    }
     if screen != "vendors" {
         return None;
     }
@@ -88,6 +184,16 @@ impl TradeInbound {
     // src/ui/marketTab.js load: `r.ok` keeps the data, else its words (and Retry)
     pub fn heard_account(&mut self, ask: &Ask, answer: &Value) -> bool {
         if self.heard_eg(ask, answer) {
+            return true;
+        }
+        if ask.path == "/v1/writs/list" && answer.get("ok") == Some(&Value::Bool(true)) {
+            // the Notice's Court writs read the same answer: it is kept here and handed on
+            self.work = answer.get("data").cloned();
+            self.work_heard += 1;
+        }
+        if WRIT_ACT_PATHS.contains(&ask.path.as_str()) {
+            self.work_said = Some(answer.clone());
+            self.work_said_n += 1;
             return true;
         }
         if VENDOR_PATHS.contains(&ask.path.as_str()) {

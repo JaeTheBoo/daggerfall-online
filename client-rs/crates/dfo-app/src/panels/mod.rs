@@ -30,6 +30,7 @@ pub mod systems;
 pub mod trade_rules; // pkg-panels-trade
 pub mod uicards;
 pub mod vendor_tab; // pkg-panels-trade
+pub mod work_tab; // pkg-panels-trade
 pub mod worldui;
 
 use dfo_intent::{Intent, Player, UiAsk};
@@ -174,6 +175,7 @@ panel_ids! {
     Enhanced = "enh",
     QuickDial = "dial",
     Vendors = "vendors", // pkg-panels-trade
+    GuildWork = "guildwork", // pkg-panels-trade
 }
 
 /// What a window reads while it answers or draws.
@@ -684,6 +686,7 @@ impl Panels {
             .or_else(|| uicards::make(id, &self.feed, player))
             .or_else(|| dial::make(id, &self.feed, player))
             .or_else(|| vendor_tab::make(id, &self.feed, player)) // pkg-panels-trade
+            .or_else(|| work_tab::make(id, &self.feed, player)) // pkg-panels-trade
     }
 
     pub fn close(&mut self) {
