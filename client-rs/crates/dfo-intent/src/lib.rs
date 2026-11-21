@@ -375,6 +375,9 @@ pub struct Player {
     /// A container the player opened (a body, a chest, a pile): its loot window.
     #[serde(default)]
     pub loot: Option<Loot>,
+    /// The wagon's pieces while the inventory shows the wagon (nativeInventory.js usingWagon), None while it does not.
+    #[serde(default)]
+    pub wagon: Option<Vec<Item>>,
     /// The ship the player owns (`ownedShip`) and one a quest lends (`lentShip`), by the bank's ship numbers; None for
     /// none (src/systems/banking.js SHIP_NONE).
     #[serde(default)]

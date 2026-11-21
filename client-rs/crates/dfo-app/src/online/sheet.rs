@@ -306,6 +306,12 @@ fn master_picks(me: &Character) -> Vec<Vec<(u32, Vec<String>)>> {
         .collect()
 }
 
+/// The wagon's pieces as the inventory's right-hand list shows them (`wagonItems`), in the save's order.
+pub(crate) fn wagon_of(save: &Value, p: &Player) -> Vec<Item> {
+    let raw = save["wagonItems"].as_array().into_iter().flatten();
+    raw.filter_map(dfo_items::Item::from_value).enumerate().map(|(i, it)| line_of(i, &it, p)).collect()
+}
+
 /// The discovered places' keys as the save keeps them (src/systems/discovery.js `snapshotDiscovery`'s `locations`,
 /// keyed by `discoveryKeyOf(mapId)`); a save from before the split (`restoreDiscovery`'s legacy shape) holds none.
 fn discovered_of(save: &Value) -> Vec<u32> {

@@ -444,6 +444,8 @@ enum Ask {
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
     JournalNote(i32),
+    /// The inventory's gold to drop (nativeInventory.js _dropGold).
+    DropGold,
     /// charsheet.js _masterSkillsPrompt: master skill `id`? (Yes: the realm's `master` act).
     Master(u32),
 }
@@ -831,10 +833,11 @@ impl InventoryState for Shows<'_> {
         items.into_iter().map(|i| ItemCell { icon: self.icon(i), background: None, stack: i.stack }).collect()
     }
     fn remote_items(&self) -> Vec<ItemCell> {
-        Vec::new()
+        let wagon = self.ctx.player.wagon.as_deref().unwrap_or(&[]);
+        wagon.iter().map(|i| ItemCell { icon: self.icon(i), background: None, stack: i.stack }).collect()
     }
     fn using_wagon(&self) -> bool {
-        false
+        self.ctx.player.wagon.is_some()
     }
     fn doll(&self) -> Option<TexId> {
         self.art.doll
@@ -1124,6 +1127,7 @@ impl Screens {
         match (ask, a.answer) {
             (Ask::World(id), _) => self.intents.push(Intent::Answer { id, yes }),
             (Ask::TradeConfirm, _) if yes => self.intents.push(Intent::Trade(TradeAsk::Confirm)),
+            (Ask::DropGold, BoxAnswer::Input(n)) => self.intents.push(ui_ask("inventory", "dropGold", vec![n])),
             (Ask::Master(id), _) if yes => self.intents.push(ui_ask("sheet", "master", vec![id.to_string()])),
             (Ask::RenameRank(rank), BoxAnswer::Input(name)) => {
                 self.intents.push(Intent::Guild(GuildAsk::RenameRank { rank, name }))
@@ -1458,6 +1462,13 @@ impl Screens {
                 match a {
                     InvIntent::Close => Act::Close,
                     InvIntent::Tab(_) => Act::Info(None),
+                    // nativeInventory.js _localItemClick in Remove mode with the wagon shown: the piece into the wagon
+                    InvIntent::LocalItem(i, dfo_ui::inventory::Mode::Remove) if p.wagon.is_some() => {
+                        match tab_items(p, inv.tab).get(i) {
+                            Some(it) => Act::Send(ui_ask("inventory", "toWagon", vec![it.id.to_string()])),
+                            None => Act::None,
+                        }
+                    }
                     InvIntent::LocalItem(i, mode) => item(tab_items(p, inv.tab).get(i).copied(), mode),
                     InvIntent::Accessory(slot, mode) => item(worn_at(p, slot), mode),
                     InvIntent::Doll(x, y, mode) => {
@@ -1471,7 +1482,11 @@ impl Screens {
                     }
                     InvIntent::RemoteIcon(d) => Act::Send(ui_ask("inventory", "remoteIcon", vec![d.to_string()])),
                     InvIntent::Wagon => Act::Send(ui_ask("inventory", "wagon", Vec::new())),
-                    InvIntent::DropGold => Act::Send(ui_ask("inventory", "dropGold", Vec::new())),
+                    // GoldButton_OnMouseClick: how much, in a numeric field of 8 seeded 0 (DropGoldPopup_OnGotUserInput)
+                    InvIntent::DropGold => {
+                        let field = BoxKind::Field { label: String::new(), numeric: true, max: 8, value: "0".into() };
+                        Act::Ask(Ask::DropGold, vec!["How much gold?".into()], field)
+                    }
                     _ => Act::None,
                 }
             }

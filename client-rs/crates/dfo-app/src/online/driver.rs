@@ -945,6 +945,7 @@ impl Driver {
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
                 Intent::Ui(ask) if self.post_claim(ask, world) => continue,
+                Intent::Ui(ask) if self.inventory_step(ask, world) => continue,
                 Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
                     let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
                     self.realm_act(world, &ask.verb, a, now);
@@ -1624,6 +1625,33 @@ impl Driver {
         }
     }
 
+    /// nativeInventory.js's wagon and gold on the save (planWagonToggle, the wagon transfers, planDropGold): the
+    /// wagon shown or hidden, a piece moved between the pack and the wagon, gold dropped into the wagon. A drop with the
+    /// wagon hidden is the ground's, which the world owns, so it is said and nothing moves. Whether it was one of these.
+    fn inventory_step(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
+        if ask.screen != "inventory" || !matches!(ask.verb.as_str(), "wagon" | "toWagon" | "remote" | "dropGold") {
+            return false;
+        }
+        let (Some(save), Some(mut p)) = (self.entity.as_mut(), dfo_intent::WorldSource::player(world).cloned()) else {
+            return true;
+        };
+        let arg = ask.args.first().and_then(|a| a.parse::<i64>().ok());
+        let (showing, said) = inventory_save_step(&ask.verb, arg, p.wagon.is_some(), self.owned.cart, save);
+        p.wagon = showing.then(Vec::new);
+        self.said.extend(said);
+        // the pack, the purse and the wagon the window reads, from the save as it stands now
+        if let Some(me) = self.me() {
+            let save = self.entity.as_ref().unwrap();
+            let fresh = super::sheet::player_of(save, &me, String::new(), String::new(), false, 0);
+            (p.items, p.encumbrance, p.gold) = (fresh.items, fresh.encumbrance, fresh.gold);
+            if p.wagon.is_some() {
+                p.wagon = Some(super::sheet::wagon_of(save, &p));
+            }
+        }
+        world.set_player(Some(p));
+        true
+    }
+
     /// serverPost.js claim: the post window's Claim borrows the home's lease (lend), then asks the service to claim
     /// under it. One claim at a time; ClaimAll takes the first piece still waiting.
     fn post_claim(&mut self, ask: &dfo_intent::UiAsk, world: &NetWorld) -> bool {
@@ -2009,6 +2037,63 @@ fn write_level(save: &mut Value, me: &Character) {
     }
 }
 
+/// The inventory's wagon and gold steps on the save: whether the wagon shows after, and the words to say.
+fn inventory_save_step(
+    verb: &str,
+    arg: Option<i64>,
+    showing: bool,
+    cart: bool,
+    save: &mut Value,
+) -> (bool, Option<String>) {
+    let say = |w: &str| Some(w.to_string());
+    match verb {
+        "wagon" if showing => return (false, None),
+        "wagon" if !cart => return (false, say("You don't own a wagon.")),
+        "wagon" => return (true, None),
+        "toWagon" if showing => {
+            let items = save["items"].as_array_mut();
+            let at = items.as_ref().and_then(|a| a.iter().position(|i| i["id"].as_i64() == arg));
+            if let (Some(items), Some(at)) = (items, at) {
+                if items[at]["equipSlot"].is_number() {
+                    return (true, say("Unequip it first."));
+                }
+                let it = items.remove(at);
+                wagon_list(save).push(it);
+            }
+        }
+        "remote" if showing => {
+            let list = wagon_list(save);
+            if let Some(it) =
+                arg.and_then(|i| usize::try_from(i).ok()).filter(|i| *i < list.len()).map(|i| list.remove(i))
+            {
+                if let Some(items) = save["items"].as_array_mut() {
+                    items.push(it);
+                }
+            }
+        }
+        "dropGold" if !showing => return (false, say("Gold can only be dropped into the wagon here.")),
+        "dropGold" => {
+            let carried = save["goldPieces"].as_f64().unwrap_or(0.0) as i64;
+            // planDropGold: refused outright below 1 or above what the player carries
+            if let Some(n) = arg.filter(|n| *n >= 1 && *n <= carried) {
+                save["goldPieces"] = json!(carried - n);
+                let gold = json!({ "group": "Currency", "templateIndex": 276, "name": "Gold Pieces", "value": 1, "stackCount": n });
+                wagon_list(save).push(gold);
+            }
+        }
+        _ => {}
+    }
+    (showing, None)
+}
+
+/// The save's wagon list (`wagonItems`), made on demand as the JS makes it.
+fn wagon_list(save: &mut Value) -> &mut Vec<Value> {
+    if !save["wagonItems"].is_array() {
+        save["wagonItems"] = json!([]);
+    }
+    save["wagonItems"].as_array_mut().expect("made above")
+}
+
 /// The haggle's skills off the sheet: Mercantile and Personality.
 fn shelf_skills(world: &NetWorld) -> dfo_economy::trade_modes::Skills {
     let Some(p) = dfo_intent::WorldSource::player(world) else { return Default::default() };
@@ -2018,6 +2103,24 @@ fn shelf_skills(world: &NetWorld) -> dfo_economy::trade_modes::Skills {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_wagon_shows_takes_and_gives_pieces_and_takes_dropped_gold() {
+        use super::inventory_save_step as step;
+        let mut save = serde_json::json!({"goldPieces": 50, "items": [{"id": 3}, {"id": 4, "equipSlot": 2}]});
+        assert_eq!(step("wagon", None, false, false, &mut save), (false, Some("You don't own a wagon.".into())));
+        assert_eq!(step("wagon", None, false, true, &mut save), (true, None));
+        step("toWagon", Some(3), true, true, &mut save);
+        assert_eq!(step("toWagon", Some(4), true, true, &mut save).1.as_deref(), Some("Unequip it first."));
+        assert_eq!((save["items"].as_array().unwrap().len(), save["wagonItems"].as_array().unwrap().len()), (1, 1));
+        step("dropGold", Some(60), true, true, &mut save);
+        assert_eq!(save["goldPieces"], 50, "more than carried is refused");
+        step("dropGold", Some(20), true, true, &mut save);
+        assert_eq!((save["goldPieces"].as_i64(), save["wagonItems"][1]["stackCount"].as_i64()), (Some(30), Some(20)));
+        step("remote", Some(0), true, true, &mut save);
+        assert_eq!(save["items"].as_array().unwrap().len(), 2);
+        assert_eq!(step("wagon", None, true, true, &mut save), (false, None));
+    }
+
     use super::tests_support::{Hand, Scripted};
     use super::*;
 
