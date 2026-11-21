@@ -20,6 +20,8 @@ impl dfo_society::guild_words::Words for English {}
 #[derive(Default)]
 pub struct Counter {
     met: Option<Met>,
+    /// pkg-dungeon: the building services used since the last take (gsPlaceUses.js placeUsed), for the vitals host.
+    pub places_used: Vec<f64>,
 }
 
 impl Counter {
@@ -36,6 +38,9 @@ impl Counter {
                 (shop(ShopKind::Merchant { service: "Banking".into() }), false)
             }
             NpcRoute::GuildService { .. } => {
+                // pkg-dungeon: guildServiceFlow.js onPushEffects on entering the service window: a member's free heal
+                // or recharge restores the pools and says the place used to the vitals host
+                self.places_used.extend(push_effects(world, m.npc_faction).into_iter().map(|c| c as f64));
                 let kind = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("Training");
                 let service = dfo_society::guild_service_flow::service_label(kind, &English);
                 let hall = ShopKind::Hall {
@@ -123,6 +128,32 @@ impl Counter {
         }
         true
     }
+}
+
+/// pkg-dungeon: `onPushEffects` over the page's pools for the guild of `faction`: the places it used.
+// shortcut: the client holds no realm memberships, so the review and the members' free services find no membership
+// and use nothing; pass the realm's memberships, reputation and the character's date once they reach the client.
+fn push_effects(world: &mut NetWorld, faction: i64) -> Vec<i64> {
+    use dfo_society::guild_service_flow::{on_push_effects, Vitals};
+    use dfo_society::guild_services::{free_healing, free_magicka_recharge};
+    let Some(guild) = dfo_society::guilds::guild_of_faction(faction, false, None) else { return Vec::new() };
+    let mut memberships = dfo_society::guilds::Memberships::new();
+    let m = memberships.get(&guild.faction_id);
+    let (heal, recharge) = (free_healing(&guild, m), free_magicka_recharge(&guild, m, false));
+    let hud = dfo_intent::WorldSource::view(world).hud;
+    let mut v = Vitals {
+        health: f64::from(hud.health.0),
+        max_health: f64::from(hud.health.1),
+        magicka: f64::from(hud.magicka.0),
+        max_magicka: f64::from(hud.magicka.1),
+    };
+    let date = dfo_society::guild_rank::GameDate { year: 0.0, month: 0.0, day: 0.0 };
+    let store = dfo_sheet::faction::FactionRep::default();
+    let mut ctx = dfo_society::guilds::ReviewCtx::default();
+    let skill = |_: i64| 0.0;
+    let out =
+        on_push_effects(&mut v, &[], None, &skill, &guild, &mut memberships, &store, date, heal, recharge, &mut ctx);
+    out.places_used
 }
 
 #[cfg(test)]

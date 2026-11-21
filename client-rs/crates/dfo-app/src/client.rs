@@ -986,9 +986,49 @@ impl Client {
                 })
                 .collect();
             let pool = &self.combat.gs.game.pool;
-            let fates: Vec<(u64, bool, u16, u8)> =
-                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
+            let fates: Vec<(u64, bool, u16, u8, [f64; 3])> = pool
+                .keys()
+                .into_iter()
+                .filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg, f.feet)))
+                .collect();
+            // dexInstall.js installEnemyExpansion: the troll's prefab only while the mod is on, read as the JS reads it
+            // (modSetting(DEX_VENDOR, 'Enabled') === true: the room's value online, else the stored, else the default)
+            if !self.windows.corpse.installed {
+                self.windows.corpse.installed = true;
+                let raw = self.screens.store.get(dfo_realm::settings::mods::STORE_KEY, "").to_string();
+                let (store, _) = dfo_realm::settings::mods::ModStore::load(Some(&raw));
+                let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+                let page = dfo_realm::settings::mods::Page { online, room_roll: 0 };
+                let on = store.get("daggerfall-enemy-expansion", "Enabled", page) == Ok(serde_json::Value::Bool(true));
+                if on {
+                    self.windows.corpse.install_dex_troll();
+                }
+            }
             self.windows.corpse.pool_frame(&fates, dt);
+            // a spell's missile meets a body's prefab trigger (corpseMarker.js corpsePrefabStruck) and is spent on it
+            let flying: Vec<([f64; 3], u8)> = self.magic.flights.missiles.iter().map(|m| (m.pos, m.element)).collect();
+            let reach = crate::hosts::magic::flight::MISSILE_COLLIDER_RADIUS;
+            let hits = self.windows.corpse.missiles(&flying, reach);
+            let spells: Vec<(Option<&serde_json::Value>, f64)> =
+                self.magic.flights.missiles.iter().map(|m| (m.spell.as_ref(), m.level)).collect();
+            // a body the server holds is its copy here: the bundle goes up as the held foe's hit (corpsePrefabHost.js
+            // send, `{ i, xs: 1, ... }` for a shared encounter's foe)
+            let sends = crate::hosts::windows::corpse::CorpsePrefabs::sends(&hits, &spells);
+            for (k, mut hit) in sends {
+                if let Some(f) = self.combat.gs.game.pool.get(k) {
+                    hit["i"] = serde_json::json!(f.id);
+                    hit["xs"] = serde_json::json!(1);
+                    if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                        o.driver.body_peeks.push(hit);
+                    }
+                }
+            }
+            let spent: Vec<usize> = hits.into_iter().map(|h| h.0).collect();
+            let mut i = 0;
+            self.magic.flights.missiles.retain(|_| {
+                i += 1;
+                !spent.contains(&(i - 1))
+            });
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
             if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
@@ -1006,6 +1046,32 @@ impl Client {
                     o.driver.body_peeks.extend(back);
                 }
                 o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
+                // pkg-dungeon: an equip pressed online lays the piece on the save and the pack; a refused wear lays
+                // the server's set back
+                let laid = self.combat.gs.game.laid.take();
+                if let (Some(save), Some(p)) = (o.driver.entity.as_mut(), o.world.player_mut()) {
+                    for i in &frame_intents {
+                        match i {
+                            dfo_intent::Intent::Equip { item } => crate::hosts::gs::wear::equip(save, p, *item, true),
+                            dfo_intent::Intent::Unequip { item } => {
+                                crate::hosts::gs::wear::equip(save, p, *item, false)
+                            }
+                            _ => {}
+                        }
+                    }
+                    if let Some(w) = laid {
+                        crate::hosts::gs::wear::lay_back(save, p, &w);
+                    }
+                }
+                // pkg-dungeon: the worn set live off the pack; a change tells the wear host (equip listener)
+                if let (Some(save), Some(p)) = (o.driver.entity.as_ref(), dfo_intent::WorldSource::player(&o.world)) {
+                    let pack: Vec<(u64, Option<u8>)> = p.items.iter().map(|i| (i.id, i.worn)).collect();
+                    let now = crate::hosts::gs::pump::worn_of_save(&crate::hosts::gs::wear::worn_now(save, &pack));
+                    if o.driver.worn.as_ref() != Some(&now) {
+                        o.driver.worn = Some(now);
+                        self.combat.gs.hosts.wear.equip_changed();
+                    }
+                }
                 // pkg-dungeon: the peers' looks, dressed with the server's kits (gsWearHost.js dressedLook)
                 if let Some(r) = o.driver.relay.as_ref() {
                     let peers = r.peers.values().map(|p| (p.id.as_str(), &p.look));
@@ -1099,6 +1165,12 @@ impl Client {
             };
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
             drunk.into_iter().for_each(|(kinds, key)| gs.hosts.vitals.potion(&kinds, key, &ctx));
+            // pkg-dungeon: a building's service used (guildServiceFlow.js onPushEffects, tavernMenu.js tavernRefresh)
+            // shortcut: no tavern window stands online (worldModes.js openTavern), so tavern_drink has no caller yet
+            let placed =
+                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.take_places_used());
+            let gs = &mut self.combat.gs;
+            placed.into_iter().flatten().for_each(|c| gs.hosts.vitals.place_used(c, &ctx));
             // pkg-dungeon: a drain to nothing is the hour out cold (needs.js markOutCold's listener)
             let hud = self.source.view().hud;
             let (fatigue, health) = (f64::from(hud.fatigue.0), f64::from(hud.health.0));
@@ -1541,12 +1613,16 @@ impl Client {
                 // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
                 Some(BodyRef::Layout(_)) | None => None,
             };
+            self.windows.corpse.window.drawn = None;
             if let Some(f) = shown {
                 let mut q = dfo_ui::Quads::new();
                 let m = dfo_ui::native::native_metrics(f64::from(width), f64::from(height));
                 let reticle = Some(dfo_ui::native::NATIVE_H / 2.0);
-                let lit = Some(w.lit);
-                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, lit, None, reticle, None);
+                let lit = Some(self.windows.corpse.window.lit);
+                let n = f.rows.len();
+                let l =
+                    dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, lit, None, reticle, None);
+                self.windows.corpse.window.drawn = l.map(|l| (l, m, n));
                 art.ui.draw(gpu, target, width, height, &q, None);
             }
         }
@@ -2551,6 +2627,10 @@ impl Client {
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
+        // pkg-dungeon: a click on the corpse window's plaque takes the row under it
+        if !right && !self.screens.is_open() && self.windows.corpse.window.click(x, y) {
+            return true;
+        }
         let taken = self.screens.click(x, y, right, &Ctx::of(&*self.source));
         self.screens_up();
         taken
@@ -2583,6 +2663,8 @@ impl Client {
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
         self.pointer_at = (x, y);
+        // pkg-dungeon: the pointer over the corpse window's plaque lights its row
+        self.windows.corpse.window.hover(x, y);
         // pkg-staff draw: a crowd under the pointer opens its list
         self.staff_paint.hover(x, y);
         // pkg-staff input: poiEditorHost.js pointerMove

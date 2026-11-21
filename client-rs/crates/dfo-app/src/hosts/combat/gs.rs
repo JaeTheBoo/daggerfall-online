@@ -52,6 +52,8 @@ pub(crate) struct PageGame {
     vitals: Vitals,
     told: Vec<HostEvent>,
     pub pool: FoePool,
+    /// pkg-dungeon: the set the server laid back on a refused wear, for the page's pack to wear (gsWearHost.js).
+    pub laid: Option<Worn>,
 }
 
 impl LedWorld for PageGame {
@@ -93,7 +95,8 @@ impl Game for PageGame {
         self
     }
     fn lay_worn(&mut self, worn: &Worn) -> (Worn, Vec<u32>) {
-        // The server's set as the page wears it: the wear itself is the server's.
+        // The server's set as the page wears it: the wear itself is the server's; the pack lays it next frame.
+        self.laid = Some(worn.clone());
         (worn.clone(), Vec::new())
     }
 }
@@ -152,6 +155,7 @@ impl GsHostsHere {
                 },
                 told: Vec::new(),
                 pool: FoePool::default(),
+                laid: None,
             },
             told: GsTold::default(),
             feel: None,
