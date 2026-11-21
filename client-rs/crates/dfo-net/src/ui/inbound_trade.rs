@@ -48,9 +48,8 @@ fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBo
             None => UiRoute::Refused,
         },
         // writBook.js fulfil({ region, commission, provenance, wear }, piece): the piece the fill picker chose (args:
-        // commission, provenance, wear). shortcut: the JS sends it only through the realm's piece act
-        // (marketBook.js realmPieceAct: the piece taken out of the realm record inside its hold), and no realm act
-        // rides this client's wire, so the press stays here; upgrade when realm acts are on dfo-net.
+        // commission, provenance, wear). Online it goes through the realm's piece act over the home's lease
+        // (ui/lend_trade.rs, the driver's trade_act); this route is the one without a home.
         "Fill" => match (a.at(1), num(2)) {
             (Some(_), Some(_)) => {
                 UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act")
@@ -135,10 +134,27 @@ pub struct TradeInbound {
     pub potion_last: Vec<(String, f64)>,
     /// The rest's heal share, the room's word (`eheal` why `rest`): (breach, hall, share) (egClient.js pres.restP).
     pub rest_p: Option<(String, i64, f64)>,
+    /// My feet in the hall's frame (egClient.js feetInHall: egLocalX of my slot), set by the feed each frame.
+    pub spire_feet: Option<(f64, f64)>,
+    /// I watch as a witness (my member's `wit`), set by the feed.
+    pub spire_witness: bool,
+    /// The member a witness watches, by index among the living (egClient.js witness.idx).
+    pub watch_idx: i64,
+    /// When my Spirebridge was last asked, and my last ping (wall ms; egClient.js bridgeAskedAt, pingAt).
+    pub bridge_at: f64,
+    pub ping_at: f64,
+    /// Lines the Spire's presses say, said as HUD notices by NetWorld.
+    pub said: Vec<String>,
 }
 
+/// `EG_PING_MS` (egBrain.js): a ping's cooldown.
+pub const EG_PING_MS: f64 = 3000.0;
+/// egClient.js bridgeAsk: an ask is held this long before another.
+pub const EG_BRIDGE_HOLD_MS: f64 = 1000.0;
+
 /// The writs' acts' paths (accountWrits.*), whose answer is the Work tab's word.
-pub const WRIT_ACT_PATHS: [&str; 8] = [
+pub const WRIT_ACT_PATHS: [&str; 9] = [
+    "/v1/writs/fulfil",
     "/v1/writs/post",
     "/v1/writs/supply",
     "/v1/writs/withdraw",
@@ -182,9 +198,9 @@ pub fn route(
             None => UiRoute::Refused,
         },
         "Pick" | "Search" | "Close" => UiRoute::Window,
-        // shortcut: the buy, the take-back and the put-up go through marketBook with the item mint
-        // (vendorHost.js vendorBuy/vendorTake/vendorPut); upgrade once the market's mint is on the client.
-        "Buy" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
+        // Buy and Put go through the realm act over the home's lease (ui/lend_trade.rs); without a home they stay here.
+        // shortcut: TakeBack (vendorTake, marketBook cancel + collectGood) needs the market's item mint; upgrade with it.
+        "Buy" | "Put" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
         "Waypoint" => UiRoute::Local("vendorHost.js vendorWaypointOn: the waypoint on the trader's house"),
         _ => UiRoute::Refused,
     })
@@ -203,6 +219,53 @@ impl TradeInbound {
         }
         self.bounty_presses.push((ask.verb.clone(), id));
         Some(super::UiRoute::Local("bountyHost.js take/drop/share: the ledger on NetWorld (trade.bounty_save)"))
+    }
+
+    /// What is left of my ping's cooldown at `now` (egClient.js pingLeft).
+    pub fn ping_left(&self, now: f64) -> f64 {
+        (EG_PING_MS - (now - self.ping_at)).max(0.0)
+    }
+
+    /// The Spire HUD's ping, Spirebridge and witness presses (screen `spire` Touch, egClient.js touchAct): the ping
+    /// past its cooldown at my feet (pingSay: `ping` a witness, else `lping`), the bridge once a second (bridgeAsk:
+    /// `mast`), whom a witness watches (`prev`/`next`). None for another press.
+    pub fn route_spire(&mut self, ask: &dfo_intent::UiAsk, now: f64) -> Option<super::UiRoute> {
+        use super::UiRoute;
+        use serde_json::json;
+        if ask.screen != "spire" || ask.verb != "Touch" {
+            return None;
+        }
+        let eg = |k: &str, f: Value| UiRoute::RelaySend { send: "send_eg", arg: json!([k, f]) };
+        Some(match ask.args.first().map(String::as_str) {
+            Some("ping") => {
+                let left = self.ping_left(now);
+                if left > 0.0 {
+                    self.said.push(format!("Your ping is ready in {}s.", (left / 1000.0).ceil()));
+                    return Some(UiRoute::Refused);
+                }
+                // shortcut: a witness pings at my own feet, not the watched member's pose; upgrade with the poses' place.
+                let Some((x, z)) = self.spire_feet else { return Some(UiRoute::Refused) };
+                self.ping_at = now;
+                let r = |v: f64| (v * 100.0).round() / 100.0;
+                eg(if self.spire_witness { "ping" } else { "lping" }, json!({ "x": r(x), "z": r(z), "w": 0 }))
+            }
+            Some("bridge") => {
+                if now - self.bridge_at < EG_BRIDGE_HOLD_MS {
+                    return Some(UiRoute::Window);
+                }
+                self.bridge_at = now;
+                eg("mast", json!({}))
+            }
+            Some("prev") => {
+                self.watch_idx -= 1;
+                UiRoute::Window
+            }
+            Some("next") => {
+                self.watch_idx += 1;
+                UiRoute::Window
+            }
+            _ => return None,
+        })
     }
 
     /// A route sent: a market read marks the tab busy. Whether it was one.

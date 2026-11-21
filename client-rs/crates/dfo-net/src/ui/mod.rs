@@ -14,6 +14,7 @@ pub mod enh;
 pub mod inbound_acct;
 pub mod inbound_open;
 pub mod inbound_trade; // pkg-panels-trade
+pub mod lend_trade; // pkg-panels-trade
 pub mod panes;
 pub mod rids;
 pub mod screens;
