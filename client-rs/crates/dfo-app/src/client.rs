@@ -1399,6 +1399,8 @@ impl Client {
             };
             f.foes = dfo_intent::WorldSource::view(&o.world).mobiles.iter().filter_map(foe).collect();
             f.persons = self.living.street_people();
+            let graph = self.dungeon.acts.as_ref().map(|a| &a.graph);
+            f.act_doors = crate::hosts::combat::social::act_doors_here(place.as_ref(), &self.interior.action_doors, graph);
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
@@ -1748,7 +1750,9 @@ impl Client {
             // hosts3-peers2: their steps and swings heard at them, and a dragon's riders on their dragons
             let eye = self.cam.eye.map(f64::from);
             let (steps, swings) = (store.get("pref:peerFootsteps", "true"), store.get("pref:peerAttackSounds", "true"));
-            let cues = self.peers.sounds(eye, steps != "false", swings != "false");
+            let mut cues = self.peers.sounds(eye, steps != "false", swings != "false");
+            let own = self.skin().is_enhanced() && store.get("pref:soundEnhancements", "true") == "true";
+            cues.extend(self.peers.gather_sounds(eye, swings != "false", own, self.clock_ms));
             self.audio.bus.post_all(cues);
             self.world.scene.sections.riders = self.peers.riders();
         }

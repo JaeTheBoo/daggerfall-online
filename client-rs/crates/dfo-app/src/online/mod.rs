@@ -94,6 +94,29 @@ fn street_to_room(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|c| m[4 * c] * d[0] + m[4 * c + 1] * d[1] + m[4 * c + 2] * d[2])
 }
 
+/// The pose's `fk` (world.js PEER-FS1): a building's wood, a dungeon's stone, the open ground outdoors.
+// shortcut: outdoors the snow, the path and the water are not read (the client keeps no step surface of its own);
+// upgrade when the motor reports its ground.
+fn pose_step_kind(dungeon: bool, building: bool) -> usize {
+    use dfo_sysa::footsteps::kind;
+    match (dungeon, building) {
+        (true, _) => kind::STONE,
+        (_, true) => kind::WOOD,
+        _ => kind::OUTSIDE,
+    }
+}
+
+/// effects.js `concealBits` of the save's entity, read from its effects and the staff pilot's flag alone.
+fn conceal_of(save: &serde_json::Value) -> u8 {
+    let mut only = serde_json::Map::new();
+    for k in ["activeEffects", "staffPilot"] {
+        if let Some(v) = save.get(k).filter(|v| !v.is_null()) {
+            only.insert(k.into(), v.clone());
+        }
+    }
+    serde_json::from_value(only.into()).map_or(0, |c| dfo_sheet::effects::conceal_bits(&c))
+}
+
 /// The room's frame a cast's eye and aim are told in (gsShadowHost.js roomFrame, as gsMagicHost.js inRoom reads it).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum CastFrame {
@@ -568,6 +591,11 @@ impl OnlineWorld {
         if let Some(r) = self.driver.relay.as_mut() {
             let mv = u8::from(m.forward != 0.0 || m.strafe != 0.0);
             let mut pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            // world.js's pose: what the others hear underfoot (fk) and my concealment (cv), which they draw as a veil
+            pose["fk"] = pose_step_kind(self.inside, room_at.is_some()).into();
+            if let Some(cv) = self.driver.entity.as_ref().map(conceal_of).filter(|&c| c != 0) {
+                pose["cv"] = cv.into();
+            }
             let g = self.driver.gather_pose;
             for (k, v) in [("ga", g.ga.map(i64::from)), ("gb", g.gb.map(i64::from)), ("gm", g.gm)] {
                 if let Some(v) = v {
@@ -872,6 +900,17 @@ mod tests {
     use dfo_net::wire_io::SockEvent;
     use front::{Key, Stage};
     use serde_json::{json, Value};
+
+    #[test]
+    fn the_pose_says_my_concealment_and_my_ground() {
+        assert_eq!(conceal_of(&json!({"name": "A"})), 0, "none: the pose omits cv");
+        let fx = |k: &str, ended: bool| json!({"activeEffects": [{"kind": k, "ended": ended}]});
+        assert_eq!(conceal_of(&fx("invisNormal", false)), 1);
+        assert_eq!(conceal_of(&fx("chameleonTrue", false)), 2);
+        assert_eq!(conceal_of(&fx("invisNormal", true)), 0, "an ended effect hides nothing");
+        assert_eq!(conceal_of(&json!({"staffPilot": true, "activeEffects": null})), 7);
+        assert_eq!([pose_step_kind(false, false), pose_step_kind(false, true), pose_step_kind(true, false)], [0, 2, 3]);
+    }
 
     #[test]
     fn a_peers_feet_are_its_drawn_mobiles_in_the_scene() {

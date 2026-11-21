@@ -97,6 +97,58 @@ pub struct SocialFeed {
     /// ping's look can name.
     pub foes: Vec<(i64, [f64; 3])>,
     pub persons: Vec<(Option<String>, [f64; 3])>,
+    /// The room's action doors (activationTargets over the interior's or the dungeon's objects), by their boxes.
+    pub act_doors: Vec<Aabb>,
+}
+
+/// activate.js `activationTargets`' action doors where I stand: a building's (its door boxes) or a dungeon's (its
+/// action graph's live doors, each box walked from its mesh, `objectAabb`).
+// shortcut: a searchable (a chest, a crate) is not among them (the client's room objects carry no model id); upgrade
+// when the interior's and the dungeon's objects keep theirs.
+pub fn act_doors_here(
+    place: Option<&Place>,
+    interior: &[(crate::hosts::interior::doors::ActionDoor, bool)],
+    dungeon: Option<&dfo_rulesq::action_graph::ActionGraph>,
+) -> Vec<Aabb> {
+    use dfo_rulesq::action_graph::Kind;
+    match place {
+        Some(Place::Interior { .. }) => interior
+            .iter()
+            .map(|d| {
+                let (min, max) = dfo_actors::player::doors::door_world_aabb(&d.0.door);
+                Aabb { min, max }
+            })
+            .collect(),
+        Some(Place::Dungeon { .. }) => dungeon
+            .map_or(&[][..], |g| &g.objects[..])
+            .iter()
+            .filter(|o| o.kind == Kind::Door && !o.special)
+            .filter_map(|o| {
+                let (m, p) = (&o.matrix, &o.mesh.as_ref()?.positions);
+                let mut b = Aabb { min: [f64::INFINITY; 3], max: [f64::NEG_INFINITY; 3] };
+                for v in p.chunks_exact(3) {
+                    for r in 0..3 {
+                        let w = f64::from(m[r]) * v[0] + f64::from(m[4 + r]) * v[1] + f64::from(m[8 + r]) * v[2]
+                            + f64::from(m[12 + r]);
+                        (b.min[r], b.max[r]) = (b.min[r].min(w), b.max[r].max(w));
+                    }
+                }
+                b.min[0].is_finite().then_some(b)
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// activate.js `pickActivatableHit` over the action doors: the nearest box the look meets with no wall before it.
+fn act_door_hit(eye: [f64; 3], dir: [f64; 3], doors: &[Aabb], wall: &dyn Fn([f64; 3], [f64; 3], f64) -> f64) -> Option<f64> {
+    // the door's own face may stand in the collider: a wall counts only well before the box
+    const SLACK: f64 = 0.25;
+    doors
+        .iter()
+        .filter_map(|b| dfo_society::automap_pick::ray_aabb(eye, dir, b))
+        .filter(|&t| wall(eye, dir, t) >= t - SLACK)
+        .min_by(f64::total_cmp)
 }
 
 /// world.js's crowd picks for a ping: the street's walkers through townTalk.js `nearestPerson`, the peers through
@@ -193,10 +245,9 @@ impl PingWorld for PingHere<'_> {
         Some(None)
     }
     /// world.js's `pingSubject`: the foe under the look (pickFoeHit), the crowd's walker and peer.
-    // shortcut: the room's activatables (a door, a searchable) are not fed (the look's targets and the room's objects
-    // are the interior and dungeon hosts'); a foe's own proper name and its elite mark are not fed either.
+    // shortcut: a foe's own proper name and its elite mark are not fed (the client's foes carry neither).
     fn subject(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<PingSubject> {
-        use dfo_society::party_ping_caption::{ping_crowd, ping_subject, FoeHit};
+        use dfo_society::party_ping_caption::{ping_crowd, ping_subject, ActHit, FoeHit, ObjectHit};
         let has = self.col.is_some();
         let wall = self.col.as_ref().map(|c| PlaceRay(c.0));
         let foe = pick_foe_hit(eye, dir, &self.feed.foes, reach, &|o, d, m| {
@@ -208,9 +259,15 @@ impl PingWorld for PingHere<'_> {
             elite: false,
             distance: d,
         });
+        let act = act_door_hit(eye, dir, &self.feed.act_doors, &|o, d, m| {
+            wall.as_ref().map_or(f64::INFINITY, |w| w.0.raycast(o, d, m, false))
+        });
+        let act = act.map(|distance| {
+            ActHit::Object(ObjectHit { door: true, searchable: false, kind_name: None, lock: None, distance })
+        });
         let col = self.col.as_mut().map(|c| c as &mut dyn RayCollider);
         let crowd = ping_crowd(eye, dir, reach, &mut PeerPicks(&self.feed.peers, &self.feed.persons), col);
-        ping_subject(has, foe.as_ref(), None, &crowd).map(|s| PingSubject {
+        ping_subject(has, foe.as_ref(), act.as_ref(), &crowd).map(|s| PingSubject {
             name: s.name,
             elite: s.elite,
             dist: s.dist,
@@ -1046,6 +1103,23 @@ mod tests {
         let hit = w.collider().unwrap().raycast_hit([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], 10.0).unwrap();
         assert!((hit.dist - 3.0).abs() < 1e-6 && hit.key.as_deref() == Some("wall"), "{hit:?}");
         assert!(!w.clear(&[0.0, -0.85, 0.0], &[0.0, -0.85, 6.0]), "the wall stops a walker");
+    }
+
+    #[test]
+    fn a_ping_on_an_action_door_names_it_unless_a_wall_stands_before_it() {
+        let door = Aabb { min: [-0.5, -1.0, 4.0], max: [0.5, 1.0, 4.2] };
+        let feed = SocialFeed { act_doors: vec![door], ..SocialFeed::default() };
+        let cam = Camera::new(1.0);
+        let id = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        let open = Collider::new();
+        let mut w = PingHere { feed: &feed, cam: &cam, col: Some(PlaceRay(&open)), ground: None };
+        let s = w.subject([0.0; 3], [0.0, 0.0, 1.0], 20.0).expect("the door");
+        assert_eq!((s.name.as_str(), s.dist), ("Door", 4.0));
+        assert!(w.subject([0.0; 3], [1.0, 0.0, 0.0], 20.0).is_none(), "a look beside it names nothing");
+        let mut walled = Collider::new();
+        walled.add_mesh("wall", &[-5.0, -5.0, 2.0, 5.0, -5.0, 2.0, 0.0, 5.0, 2.0], &[0, 1, 2], &id, None);
+        let mut w = PingHere { feed: &feed, cam: &cam, col: Some(PlaceRay(&walled)), ground: None };
+        assert!(w.subject([0.0; 3], [0.0, 0.0, 1.0], 20.0).is_none(), "a wall hides it");
     }
 
     #[test]

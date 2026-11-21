@@ -108,6 +108,23 @@ impl Registry {
         maps.location(t.region, t.location).ok()
     }
 
+    /// Every town's location off MAPS, the file and each region read once: a walk over all of them reading each anew
+    /// (`location`) took minutes in a debug build.
+    pub fn locations(&self) -> Vec<(u32, dfo_assets::maps::Location)> {
+        let Some(maps) = self.maps.as_ref().and_then(|b| MapsFile::new(&b[0], &b[1], &b[2]).ok()) else {
+            return Vec::new();
+        };
+        let mut regions = HashMap::new();
+        let mut out = Vec::new();
+        for t in &self.towns {
+            let reg = regions.entry(t.region).or_insert_with(|| maps.region(t.region).ok());
+            if let Some(l) = reg.as_ref().and_then(|r| maps.location_in(r, t.region, t.location).ok()) {
+                out.push((t.map_id, l));
+            }
+        }
+        out
+    }
+
     /// src/scenes/world.js `csaIsPortTown` on the Bay: the town's PortTownAndUnknown byte not 0.
     // shortcut: a members' Harbour at a seat (hasPortFor) is not read; add it when the seat book is kept here.
     pub fn is_port(&self, t: &Town) -> bool {
@@ -331,9 +348,9 @@ fn atlas_check(reg: &Registry, arena2: &Path) -> DriveWord {
         })
         .unwrap_or_default();
     let locations = reg
-        .towns
-        .iter()
-        .filter_map(|t| Some((f64::from(t.map_id), serde_json::to_value(reg.location(t)?).ok()?)))
+        .locations()
+        .into_iter()
+        .filter_map(|(id, l)| Some((f64::from(id), serde_json::to_value(l).ok()?)))
         .collect();
     DriveWord::AtlasCheck { places: reg.places(), served, locations }
 }

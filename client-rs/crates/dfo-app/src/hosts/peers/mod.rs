@@ -17,6 +17,7 @@ use dfo_sysa::footsteps::FootstepMachine;
 use dfo_ui_social::names::NamePoint;
 use serde_json::Value;
 
+pub mod gather_sounds;
 #[cfg(test)]
 mod local;
 
@@ -129,6 +130,8 @@ pub struct PeerRow {
     pub fk: usize,
     pub lh: bool,
     pub wd: bool,
+    /// `ga`, `gb`, `gm`: its gathering act, beat and net's throw (PEER-ACTS).
+    pub gather: gather_sounds::GatherPose,
     /// Its look, dressed with the server's kit; Null before an introduction says it.
     pub look: Value,
     /// Renown (`lv`) and guild tag (`gt`), the relay's stamps.
@@ -163,6 +166,11 @@ pub fn peer_rows<'a>(
                 fk: n("fk").map_or(0, |k| k as usize),
                 lh: n("lh").is_some_and(|v| v != 0.0),
                 wd: n("wd").is_some_and(|v| v != 0.0),
+                gather: gather_sounds::GatherPose {
+                    ga: n("ga").map_or(0, |v| v as i32),
+                    gb: n("gb").map_or(0, |v| v as i32),
+                    gm: n("gm").map_or(0, |v| v as i32),
+                },
                 look,
                 renown: p.lv.as_f64().filter(|v| *v >= 0.0).map(|v| v as u32),
                 guild_tag: p.gt.as_str().map(str::to_owned),
@@ -258,9 +266,13 @@ pub struct Peers {
     /// Each peer's stride (PEER-FS1) and the last swing counter heard (PEER-FS2), for its sounds.
     strides: HashMap<String, FootstepMachine>,
     heard_an: HashMap<String, i64>,
-    /// The local run's stand-in for a pose field the Rust peer does not send yet (a concealment, a dragon).
+    /// Each peer's gathering as last heard (PEER-ACTS).
+    gathers: gather_sounds::PeerGatherSounds,
+    /// The local run's stand-in for a pose field the Rust peer does not send yet (a dragon), and the steps it heard.
     #[cfg(test)]
     pub tweak: Option<fn(&mut PeerRow)>,
+    #[cfg(test)]
+    pub steps_heard: usize,
 }
 
 impl Default for Peers {
@@ -274,8 +286,11 @@ impl Default for Peers {
             veil_t: 0.0,
             strides: HashMap::new(),
             heard_an: HashMap::new(),
+            gathers: Default::default(),
             #[cfg(test)]
             tweak: None,
+            #[cfg(test)]
+            steps_heard: 0,
         }
     }
 }
@@ -302,7 +317,7 @@ impl Peers {
     /// pose names (`steps`, the 'peerFootsteps' switch), and each new swing with the weapon in the hand it uses
     /// (`swings`, 'peerAttackSounds'). A concealed peer is heard: DFU hides a body, not its sounds.
     // shortcut: a scene origin's move is not rebased (rebaseFootsteps), so a peer's stride can count one step at a
-    // cell crossing; the climb's, the gathering's and the hooves' sounds are not ported.
+    // cell crossing; the climb's and the hooves' sounds are not ported (no climb clips, no named 3D loop yet).
     pub fn sounds(&mut self, eye: [f64; 3], steps: bool, swings: bool) -> Vec<Cue> {
         use dfo_audio::clips::{sound, swing_sound_for, Swinger};
         use dfo_audio::cues::{peer_in_earshot, peer_sound};
@@ -319,6 +334,10 @@ impl Peers {
                     StepMotion { grounded: true, standing_still: !r.moving, on_foot: r.rd == 0, ..Default::default() };
                 if let Some((clip, volume)) = m.update(r.feet, &motion, set).filter(|_| peer_in_earshot(r.feet, eye)) {
                     out.push(peer_sound(clip, r.feet, volume));
+                    #[cfg(test)]
+                    {
+                        self.steps_heard += 1;
+                    }
                 }
             }
             let last = self.heard_an.insert(r.id.clone(), r.an);
@@ -346,6 +365,19 @@ impl Peers {
     /// art, whatever the 'Other players' card says.
     // shortcut: every rider's dragon is the brass (an Aetherbright's `rc` 1 pictures are not loaded), it idles on the
     // ground rather than hovering (dragonHoverFrame), is drawn unveiled, and its name rides at a person's height.
+    /// The peers' gathering heard at them (remotePlayers.js `_syncGatherSound`): every peer's act is followed, and
+    /// heard within earshot while the swings' switch (`swings`) is on; `own` the port's own sounds, `t` the clock (ms).
+    pub fn gather_sounds(&mut self, eye: [f64; 3], swings: bool, own: bool, t: f64) -> Vec<Cue> {
+        let mut out = Vec::new();
+        let rows = &self.rows;
+        self.gathers.keep(|id| rows.iter().any(|r| r.id == id));
+        for r in rows {
+            let heard = swings && dfo_audio::cues::peer_in_earshot(r.feet, eye);
+            self.gathers.update(&r.id, r.gather, r.yaw, r.feet, heard, own, t, &mut out);
+        }
+        out
+    }
+
     pub fn riders(&self) -> Vec<crate::world::sections::DragonRow> {
         let ride = |r: &&PeerRow| rides_dragon(r) && self.draw(r) != Draw::Hidden;
         let row = |r: &PeerRow| crate::world::sections::DragonRow {
