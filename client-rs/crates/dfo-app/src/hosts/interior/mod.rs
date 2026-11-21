@@ -256,6 +256,8 @@ pub struct InteriorHosts {
     pub quest_sites: Vec<(i64, i64)>,
     /// The quest people stood in the room (quest_mount), by their quest and symbol.
     quest_stood: Vec<quest_mount::Stood>,
+    /// The dungeon shown and its map id (dungeon_identity's), read once for the quest mount's Dungeon site.
+    dungeon_map: Option<(Place, Option<u32>)>,
     /// The player's standing with the factions (the save's), for a greeting's reaction.
     pub standing: people::Standing,
     /// The room's people lane: who stands in a body, and how tall.

@@ -803,7 +803,7 @@ impl Client {
             persons.filter_map(|p| p.faction_id).map(i64::from).collect()
         });
         self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
-        // the quest machine's people at the building stood in (sceneMount.js standNPC)
+        // the quest machine's people at the building or dungeon stood in (sceneMount.js standNPC)
         if let Some(m) = self.quest.machine.as_ref() {
             self.interior.mount_quests(m.quests());
             // the door's quest rung (questSiteHere): every active quest's sites

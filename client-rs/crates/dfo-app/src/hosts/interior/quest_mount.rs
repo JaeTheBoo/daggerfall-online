@@ -54,13 +54,30 @@ impl MountHost for Mount<'_> {
 }
 
 impl InteriorHosts {
-    /// addQuestResourceObjects at the building stood in (the Building site, its key): each new Person stood through
-    /// standNPC, each stood one whose quest let it go freed.
-    pub fn mount_quests(&mut self, quests: &[Quest]) {
-        let Some((map_id, key)) = self.inside.as_ref().and_then(|i| i.building) else { return };
-        if !matches!(self.shown, Some(dfo_intent::Place::Interior { .. })) {
-            return;
+    /// The site the quest mount reads here: (map id, site type, building key).
+    fn quest_site_here(&mut self) -> Option<(u32, i32, i64)> {
+        match self.shown.clone()? {
+            dfo_intent::Place::Interior { .. } => {
+                let (map_id, key) = self.inside.as_ref()?.building?;
+                Some((map_id, dfo_quest::bind::SITE_BUILDING, key))
+            }
+            place @ dfo_intent::Place::Dungeon { .. } => {
+                if self.dungeon_map.as_ref().is_none_or(|(p, _)| *p != place) {
+                    let id = self.arena2.as_deref().and_then(|a| super::doors::dungeon_identity(a, &place));
+                    let id = id.and_then(|v| v["mapId"].as_u64()).map(|m| m as u32);
+                    self.dungeon_map = Some((place, id));
+                }
+                Some((self.dungeon_map.as_ref()?.1?, dfo_quest::bind::SITE_DUNGEON, 0))
+            }
+            _ => None,
         }
+    }
+
+    /// addQuestResourceObjects at the site stood in: a building's room (the Building site, its key) or a dungeon (the
+    /// Dungeon site, key 0, its map's id); each new Person stood through standNPC, each stood one whose quest let it go
+    /// freed.
+    pub fn mount_quests(&mut self, quests: &[Quest]) {
+        let Some((map_id, site, key)) = self.quest_site_here() else { return };
         // a person whose quest is gone (ended or dropped) or no longer holds the resource goes
         let held =
             |s: &Stood| quests.iter().any(|q| q.uid == s.quest_uid && !q.tombstoned && q.resource(&s.symbol).is_some());
@@ -72,7 +89,6 @@ impl InteriorHosts {
             }
         }
         let mut m = Mount { map_id: i64::from(map_id), stood: &self.quest_stood, made: Vec::new(), quests };
-        let site = dfo_quest::bind::SITE_BUILDING;
         if let Err(e) = add_quest_resource_objects(quests, &mut m, site, key, MountSwitches::default()) {
             eprintln!("dfo-app: the quest's stands at this building were not stood ({e:?})");
         }
@@ -102,9 +118,9 @@ mod tests {
         }
     }
 
-    /// A vendored quest whose questor and inn are bound by hand: the inn a building (map 7, key 300) whose marker
+    /// A vendored quest whose questor and inn are bound by hand: the inn a site (its type, map and key) whose marker
     /// holds the questor.
-    fn quest() -> Option<Quest> {
+    fn quest(site_type: i32, map: i64, key: i64) -> Option<Quest> {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../vendor/dfu-quests");
         let tables = dfo_quest::QuestTables::from_dir(&root.join("Tables")).ok()?;
         let text = std::fs::read_to_string(root.join("Quests/A0C00Y00.txt")).ok()?;
@@ -122,18 +138,18 @@ mod tests {
                 }
                 ResourceKind::Place(p) if r.symbol.name == "inn" => {
                     let selected = Marker { targets: Some(held), pos: [1.0, 0.0, 2.0], ..Marker::default() };
-                    p.site = Some(Site { site_type: 3, selected, ..Site::default() });
+                    p.site = Some(Site { site_type, selected, ..Site::default() });
                 }
                 _ => {}
             }
         }
-        q.site_links.push(SiteLink { place: Symbol::new("_inn_"), site: Some((3, 7, 300, 0)), seq: 0 });
+        q.site_links.push(SiteLink { place: Symbol::new("_inn_"), site: Some((site_type, map, key, 0)), seq: 0 });
         Some(q)
     }
 
     #[test]
     fn a_site_links_questor_stands_once_in_its_building() {
-        let Some(q) = quest() else {
+        let Some(q) = quest(dfo_quest::bind::SITE_BUILDING, 7, 300) else {
             eprintln!("skipped: the vendored quests are not here");
             return;
         };
@@ -146,5 +162,27 @@ mod tests {
         assert_eq!(h.quest_stood.len(), 1, "stood once, however often the mount runs");
         let (p, _) = &h.people[h.quest_stood[0].person];
         assert!(p.quest_person && (p.archive, p.record) == (182, 3) && p.pos == [1.0, 0.0, 2.0]);
+    }
+
+    /// A person a quest stands in a dungeon (the Dungeon site, key 0, the map's id) stands there, and nowhere else.
+    #[test]
+    fn a_site_links_questor_stands_in_its_dungeon() {
+        let Some(q) = quest(dfo_quest::bind::SITE_DUNGEON, 9, 0) else {
+            eprintln!("skipped: the vendored quests are not here");
+            return;
+        };
+        let mut h = InteriorHosts::new(None);
+        h.factions = Some(Default::default());
+        let place =
+            dfo_intent::Place::Dungeon { px: 2, py: 2, kind: 0, region: String::new(), location: String::new() };
+        h.shown = Some(place.clone());
+        h.dungeon_map = Some((place, Some(8)));
+        let quests = [q];
+        h.mount_quests(&quests);
+        assert!(h.quest_stood.is_empty(), "another dungeon's person stands nothing here");
+        h.dungeon_map.as_mut().unwrap().1 = Some(9);
+        h.mount_quests(&quests);
+        assert_eq!(h.quest_stood.len(), 1);
+        assert!(h.people[h.quest_stood[0].person].0.quest_person);
     }
 }
