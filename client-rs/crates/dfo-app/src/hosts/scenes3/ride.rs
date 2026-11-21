@@ -4,6 +4,9 @@
 //!
 //! The saddle panel and the dragon's view read it here. The motor's ride math (`PlayerMotor::set_transport_mode`) is
 //! not fed from here: the motors live in the online and walk hosts.
+//!
+//! shortcut: the seam is `Ride::pick`, called from the client's transport-window ask. When `WorldView` carries the
+//! mode (`transport`), call `pick` on its change instead and drop the client's call.
 
 use dfo_motor::ride::TransportMode;
 
