@@ -16,8 +16,14 @@ use std::collections::BTreeMap;
 
 use dfo_intent::{Place, WorldView};
 use dfo_motor::collider::Collider;
+use dfo_net::account::account_refusal_text;
+use dfo_net::grant_law::{
+    grant_pixel_read_back, grant_refusal, relay_supports_grant_world, verify_grant, wire_grant, GrantAt,
+    GRANT_RENEW_LEAD_MS, GRANT_RENEW_MAX, GRANT_SKEW_MS, GRANT_TALLY_MS,
+};
 use dfo_render::Camera;
 use dfo_rulesf::systems::searchables::{search_key, SearchLedger, SEARCH_COOLDOWN_MINUTES};
+use dfo_rulesg::maul_claim::{maul_claim_of_proof, maul_says_taken, MaulAnswer, MaulClaim, MaulStep};
 use dfo_seats::seat_law::{seat_banner_of, seat_hall_of};
 use dfo_society::automap::Aabb;
 use dfo_society::guild_law::guild_may;
@@ -25,6 +31,7 @@ use dfo_society::guild_words::English;
 use dfo_society::party_ping::{ping_place, PingPlace, RayCollider, RayHit};
 use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 use dfo_trades::pass::host::{camp_reach, presence, CampReach, Presence, TremorBeat};
+use dfo_trades::pass::words::{colossus_falls, colossus_maul};
 use dfo_trades::pass::world::Fissure;
 use dfo_ui_enhanced::menu::season_reads::{SeasonReads, SeasonSource};
 use dfo_ui_social::party_ping::{knee_clear, PartyPing, Pg, PingDraw, PingSubject, PingWorld};
@@ -38,11 +45,6 @@ pub const GRAVE_SAY_MS: f64 = 1000.0;
 pub const GRAVE_OWED_KEEP_MS: f64 = 10.0 * 60.0 * 1000.0;
 pub const GRAVE_OWED_MAX: usize = 32;
 pub const GRAVE_BOOK_MAX: usize = 256;
-/// src/net/grantLaw.js: a grant's renewal lead, the clock's skew, the tally's pace, a renewal's most grants.
-pub const GRANT_RENEW_LEAD_MS: f64 = 2.0 * 60.0 * 1000.0;
-pub const GRANT_SKEW_MS: f64 = 60.0 * 1000.0;
-pub const GRANT_TALLY_MS: f64 = 10.0 * 60.0 * 1000.0;
-pub const GRANT_RENEW_MAX: usize = 32;
 
 /// What the party and season hosts read each frame.
 #[derive(Clone, Debug, Default)]
@@ -69,8 +71,14 @@ pub struct SocialFeed {
     /// The cell's grant law is on, its room, and the grants the relay signed for my asks (answered).
     pub grant_room: Option<String>,
     pub grants_signed: Vec<Value>,
+    /// The relay's version word (`worldNNN`): whether it reads a grant's pixel back past the Bay.
+    pub relay: Option<String>,
     /// The season's fissures where I stand, and whether I stand in the world.
     pub fissures: Vec<Fissure>,
+    /// The relay's proofs that the game server saw me strike a fallen Colossus (`attachMaulHearer`), and whether I
+    /// play online.
+    pub maul_proofs: Vec<Value>,
+    pub online: bool,
     /// The pixel whose corner is the scene's origin (outdoors: the wire's world metres are taken from it).
     pub origin: Option<(i32, i32)>,
     /// The season book's window is open (`opening` its first frame).
@@ -271,12 +279,13 @@ impl GrantOwed {
     }
 }
 
-/// A grant this page holds members of: its id, room, expiry; dead once expired or refused.
+/// A grant this page holds members of: its id, room, expiry, the signed grant whole; dead once expired or refused.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HeldGrant {
     pub g: String,
     pub q: String,
     pub x: f64,
+    pub raw: Value,
     pub members: u32,
     pub dead: bool,
 }
@@ -307,6 +316,8 @@ pub struct SocialHosts {
     pub hall: Option<Value>,
     /// The place the collider was baked for, and the collider (the motor's over its meshes).
     baked: Option<Option<Place>>,
+    /// The Maul's claims: each claim, when its next ask is due, and whether an ask is out.
+    mauls: Vec<(MaulClaim, f64, bool)>,
     collider: Option<Collider>,
 }
 
@@ -332,6 +343,7 @@ impl Default for SocialHosts {
             book_source: None,
             hall: None,
             baked: None,
+            mauls: Vec::new(),
             collider: None,
         }
     }
@@ -375,6 +387,7 @@ impl SocialHosts {
         }
         self.ping_draw = self.ping.draw(&w, now);
         self.season_frame(now, feed, out);
+        self.maul_frame(now, feed, out);
         if feed.book_open {
             self.book_source = Some(self.season_book.source(
                 feed.book_opening,
@@ -459,6 +472,15 @@ impl SocialHosts {
         true
     }
 
+    /// The reader's check of a peer's stand (grantHost.js's reader): why member `i` of signed grant `g` may not stand -
+    /// "unsigned" when the relay's key does not verify it, else grantRefusal's - or None.
+    pub fn member_refusal(g: &Value, key: Option<&[u8]>, at: &GrantAt) -> Option<&'static str> {
+        if !verify_grant(g, key) {
+            return Some("unsigned");
+        }
+        grant_refusal(g, at)
+    }
+
     /// src/scenes/grantHost.js `flush` and `tick`: the frame's mints, a crossing's carry, the renewals due, the
     /// expired dropped, the tally handed on.
     fn grants_tick(&mut self, now: f64, feed: &SocialFeed, out: &mut Out) {
@@ -478,8 +500,11 @@ impl SocialHosts {
             };
             let x = g.get("x").and_then(Value::as_f64).unwrap_or(0.0);
             match self.grants.iter_mut().find(|h| h.g == id) {
-                Some(h) => h.x = x,
-                None => self.grants.push(HeldGrant { g: id.into(), q: q.into(), x, members: 1, dead: false }),
+                Some(h) => (h.x, h.raw) = (x, g.clone()),
+                None => {
+                    let held = HeldGrant { g: id.into(), q: q.into(), x, raw: g.clone(), members: 1, dead: false };
+                    self.grants.push(held);
+                }
             }
         }
         let Some(room) = feed.grant_room.clone() else {
@@ -488,8 +513,14 @@ impl SocialHosts {
         if self.grant_room.as_ref() != Some(&room) {
             self.carry_to = self.grant_room.replace(room.clone()).map(|_| room.clone());
         }
+        // an older relay reads back only a grant on the Bay's map: one past it is carried and renewed nowhere
+        let world = relay_supports_grant_world(feed.relay.as_deref());
+        let wired = |g: &HeldGrant| wire_grant(&g.raw).to_string();
         if let Some(to) = self.carry_to.take() {
-            let gs: Vec<String> = self.grants.iter().filter(|g| !g.dead && g.q != to).map(|g| g.g.clone()).collect();
+            let gs: Vec<String> = (self.grants.iter())
+                .filter(|g| !g.dead && g.q != to && grant_pixel_read_back(&g.raw, world))
+                .map(wired)
+                .collect();
             for chunk in gs.chunks(GRANT_RENEW_MAX) {
                 out.intents.push(ask("grant", "carry", chunk.to_vec()));
             }
@@ -497,9 +528,11 @@ impl SocialHosts {
         let due: Vec<String> = self
             .grants
             .iter()
-            .filter(|g| !g.dead && g.q == room && g.x - now <= GRANT_RENEW_LEAD_MS)
+            .filter(|g| {
+                !g.dead && g.q == room && g.x - now <= GRANT_RENEW_LEAD_MS && grant_pixel_read_back(&g.raw, world)
+            })
             .take(GRANT_RENEW_MAX)
-            .map(|g| g.g.clone())
+            .map(wired)
             .collect();
         if !due.is_empty() {
             out.intents.push(ask("grant", "renew", due));
@@ -509,6 +542,67 @@ impl SocialHosts {
         if now - at >= GRANT_TALLY_MS {
             self.tally_at = Some(now);
             out.intents.push(ask("grant", "tally", vec![]));
+        }
+    }
+
+    /// src/scenes/seasonHost.js `colossusFell`: the Colossus's fall said, and the Maul claimed with a fresh id `rid` when my
+    /// blow landed on it (`struck`).
+    pub fn colossus_fell(&mut self, now: f64, struck: bool, rid: &str, out: &mut Out) {
+        out.mid.push(colossus_falls(&English));
+        if struck {
+            self.maul_start(now, MaulClaim::new(rid, None));
+        }
+    }
+
+    fn maul_start(&mut self, now: f64, c: MaulClaim) {
+        if !self.mauls.iter().any(|m| m.0.rid == c.rid) {
+            self.mauls.push((c, now, false));
+        }
+    }
+
+    /// `claimMaul`'s asks, each due once its wait is out: the body to the account service (SEASON_MAUL_PATH).
+    fn maul_frame(&mut self, now: f64, feed: &SocialFeed, out: &mut Out) {
+        for p in &feed.maul_proofs {
+            if let Some(c) = maul_claim_of_proof(p, feed.online) {
+                self.maul_start(now, c);
+            }
+        }
+        let mut done = Vec::new();
+        for (c, _, asked) in self.mauls.iter_mut().filter(|m| !m.2 && now >= m.1) {
+            // the wait between asks is the due time already set
+            match c.ask() {
+                Some(a) => {
+                    *asked = true;
+                    out.intents.push(ask("account", "season-maul", vec![a.body.to_string()]));
+                }
+                None => done.push(c.rid.clone()),
+            }
+        }
+        self.mauls.retain(|m| !done.contains(&m.0.rid));
+    }
+
+    /// The service answered claim `rid` (`None`: no answer object). Asked again after SEASON_MAUL_ASK_MS while no answer
+    /// reached it; on its yes the line and the piece asked of the server (the JS mints it on the page, CLIENT-DECIDES);
+    /// a taken day says why no Maul came. Answers how the claim ended, None while it goes on.
+    pub fn maul_answered(&mut self, now: f64, rid: &str, a: Option<&Value>, out: &mut Out) -> Option<MaulAnswer> {
+        let i = self.mauls.iter().position(|m| m.0.rid == rid && m.2)?;
+        if maul_says_taken(a) {
+            out.mid.push(account_refusal_text("taken").to_owned());
+        }
+        match self.mauls[i].0.answer(a) {
+            MaulStep::Again => {
+                let m = &mut self.mauls[i];
+                (m.1, m.2) = (now + dfo_trades::pass::host::SEASON_MAUL_ASK_MS, false);
+                None
+            }
+            MaulStep::End(end) => {
+                self.mauls.remove(i);
+                if matches!(end, MaulAnswer::Yes { .. }) {
+                    out.intents.push(ask("season", "maul-take", vec![rid.to_owned()]));
+                    out.mid.push(colossus_maul(&English));
+                }
+                Some(end)
+            }
         }
     }
 
@@ -599,12 +693,15 @@ mod tests {
         let mut h = SocialHosts::default();
         let feed = SocialFeed {
             grant_room: Some("c1".into()),
-            grants_signed: vec![json!({ "g": "a", "q": "c1", "x": 60_000 })],
+            grants_signed: vec![json!({ "g": "a", "q": "c1", "x": 60_000, "p": [10, 20], "c": [] })],
             ..SocialFeed::default()
         };
         let mut out = Out::default();
         h.grants_tick(0.0, &feed, &mut out);
-        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "renew")));
+        assert!(out
+            .intents
+            .iter()
+            .any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "renew" && a.args[0].contains("\"g\":\"a\""))));
         h.grants_tick(
             200_000.0,
             &SocialFeed { grant_room: Some("c1".into()), ..SocialFeed::default() },
@@ -648,6 +745,48 @@ mod tests {
         let hit = w.collider().unwrap().raycast_hit([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], 10.0).unwrap();
         assert!((hit.dist - 3.0).abs() < 1e-6 && hit.key.as_deref() == Some("wall"), "{hit:?}");
         assert!(!w.clear(&[0.0, -0.85, 0.0], &[0.0, -0.85, 6.0]), "the wall stops a walker");
+    }
+
+    #[test]
+    fn an_unsigned_member_is_refused_and_a_grant_past_the_bay_waits_for_a_world_relay() {
+        let g = json!({ "g": "a", "o": "s1", "q": "c1", "x": 60_000, "n": 1, "h": -1, "p": [1200, 20], "c": [] });
+        let at = GrantAt { from: "s1", cell: "c1", cover: None, now_ms: 0.0, i: 0.0 };
+        assert_eq!(SocialHosts::member_refusal(&g, None, &at), Some("unsigned"));
+        let mut h = SocialHosts::default();
+        let feed = SocialFeed { grant_room: Some("c1".into()), grants_signed: vec![g], ..SocialFeed::default() };
+        let mut out = Out::default();
+        h.grants_tick(0.0, &feed, &mut out);
+        assert!(!out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "renew")));
+        let feed = SocialFeed { relay: Some("world999".into()), ..feed };
+        let mut out = Out::default();
+        h.grants_tick(1.0, &feed, &mut out);
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "renew")));
+    }
+
+    #[test]
+    fn the_maul_is_asked_again_while_no_answer_comes_and_taken_on_a_yes() {
+        let mut h = SocialHosts::default();
+        let mut out = Out::default();
+        h.colossus_fell(0.0, true, "rid1", &mut out);
+        h.maul_frame(0.0, &SocialFeed::default(), &mut out);
+        let asks = |o: &Out| {
+            o.intents.iter().filter(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "season-maul")).count()
+        };
+        assert_eq!(asks(&out), 1);
+        assert!(h.maul_answered(10.0, "rid1", Some(&json!({ "error": "offline" })), &mut out).is_none());
+        h.maul_frame(100.0, &SocialFeed::default(), &mut out);
+        assert_eq!(asks(&out), 1, "waits between asks");
+        h.maul_frame(4010.0, &SocialFeed::default(), &mut out);
+        assert_eq!(asks(&out), 2);
+        let end = h.maul_answered(4020.0, "rid1", Some(&json!({ "ok": true, "data": { "day": 5 } })), &mut out);
+        assert!(matches!(end, Some(MaulAnswer::Yes { .. })));
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "maul-take")));
+        let mut out = Out::default();
+        h.colossus_fell(0.0, true, "rid2", &mut out);
+        h.maul_frame(0.0, &SocialFeed::default(), &mut out);
+        let end = h.maul_answered(1.0, "rid2", Some(&json!({ "error": "taken" })), &mut out);
+        assert_eq!(end, Some(MaulAnswer::Refused));
+        assert_eq!(out.mid.last().map(String::as_str), Some(account_refusal_text("taken")));
     }
 
     #[test]
