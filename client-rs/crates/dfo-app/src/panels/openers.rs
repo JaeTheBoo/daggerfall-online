@@ -53,6 +53,12 @@ pub const OPENERS: &[(PanelId, Opener, &str)] = &[
     // stands her calls `world.open.want_door(Some("broker"))`
     (PanelId::Broker, World("the Broker's post"), "world.js openBroker brokerDoor.js createBrokerOverlay"),
     (PanelId::Profile, Press("peermenu", "profile.inspect"), "world.js inspectPeer"),
+    (
+        PanelId::SpellMaker,
+        Press("guildservice", "MakeSpells"),
+        "guildServices.js guildServiceSpellMaker createSpellMakerWindow",
+    ),
+    (PanelId::PackPick, Press("market", "List"), "marketTab.js listForm packPicker.js packPickerNode"),
     (PanelId::IconPicker, Press("spellbook", "Icon"), "spellbookWindow.js _openIconPicker"),
     (PanelId::PvpMenu, Press("hotbar", "PvpSet"), "pvpSpellMenu.js openMenu"),
     (PanelId::Wardrobe, Press("shop", "Wardrobe"), "wardrobeCounter.js wardrobeDoor.js createWardrobeOverlay"),

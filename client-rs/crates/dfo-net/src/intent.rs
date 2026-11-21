@@ -160,6 +160,11 @@ impl NetWorld {
 
     /// The acts asked since the last call, oldest first: requests for the game layer to put to the server.
     pub fn take_acts(&mut self) -> Vec<Intent> {
+        // noticeWindow.js act: the board read afresh after an act that went well // pkg-panels-open
+        if std::mem::take(&mut self.open.reread) {
+            let read = UiAsk { screen: "notice".into(), verb: "Tab".into(), args: vec!["Notices".into()] };
+            self.acts.push(Intent::Ui(read)); // pkg-panels-open
+        }
         std::mem::take(&mut self.acts)
     }
 
