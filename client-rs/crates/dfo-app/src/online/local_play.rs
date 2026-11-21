@@ -429,6 +429,11 @@ fn pworld(r: &mut Run) -> bool {
     let here = r.online().window_rows().town.map(|t| (t.name, t.px, t.py));
     let ok = shown && town.as_ref().zip(here.as_ref()).is_some_and(|(t, h)| !t.name.is_empty() && t.name == h.0);
     all &= r.step("town_panel", ok, json!({"town": format!("{town:?}"), "maps_row": here, "shot": shot}));
+    // the Transport key opens the transport window on the street
+    r.c.input.push(Intent::Transport);
+    let ok = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Transport));
+    all &= r.step("transport", ok, json!({"shown": format!("{:?}", r.c.panels.shown())}));
+    r.c.panels.close();
     all
 }
 

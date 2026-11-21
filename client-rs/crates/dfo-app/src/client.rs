@@ -989,6 +989,15 @@ impl Client {
         for p in std::mem::take(&mut self.panels.layers.town_presses) {
             out.opens.extend(self.windows.town_panel.press(p).opens);
         }
+        // pworld: the Transport key opens the transport window (mountRig.open), indoors the town's refusal
+        if intents.contains(&dfo_intent::Intent::Transport) {
+            match self.source.view().place {
+                Some(dfo_intent::Place::Interior { .. }) => {
+                    out.says.push(dfo_ui_cards::transport::CANNOT_CHANGE_INDOORS.into())
+                }
+                _ => out.opens.push(crate::panels::PanelId::Transport),
+            }
+        }
         if let Some(h) = &mut self.hud {
             out.says.iter().for_each(|t| h.text.say(t));
         }
