@@ -14,6 +14,7 @@ use dfo_render::far_landmarks::LandmarkMesh;
 use dfo_render::far_ring::{FarLandmark, FarRingPass};
 use dfo_render::flag_cloth::{FlagClothPass, FlagPicture, FLAG_TEX_W};
 use dfo_render::{wgpu, Gpu, Stage, WorldPasses};
+use dfo_rulesl::wind_model::WindModel;
 use dfo_scene::naval::flag::RawFlag;
 use dfo_ui::hud::Art;
 use dfo_ui_cards::staff_flat_map::{draw_flat_map, flat_layout, land_image};
@@ -43,11 +44,24 @@ pub struct Passes {
     pub auras: Vec<AuraDraw>,
     /// The skyline's landmarks this frame (dfo-hosts `skyline::Skyline::sweep`).
     pub landmarks: Vec<LandmarkFeed>,
+    /// The sky's wind (wind.js createWindModel): enhanced skies only, None under the classic sky's calm.
+    pub wind: Option<WindModel>,
 }
 
 impl Passes {
     pub fn new(format: wgpu::TextureFormat) -> Passes {
-        Passes { format, built: None, auras: Vec::new(), landmarks: Vec::new() }
+        Passes { format, built: None, auras: Vec::new(), landmarks: Vec::new(), wind: None }
+    }
+
+    /// shared.js's `windModel.tick` for the frame: the enhanced sky keeps a model, the classic sky drops it.
+    pub fn tick_wind(&mut self, enhanced: bool, minute: f64, weather: &str) {
+        if !enhanced {
+            self.wind = None;
+            return;
+        }
+        // shortcut: the minute of the day stands for classicMinutes (no day count in WorldView) and the storms' approach
+        // (weatherSim currentWindApproach) is 0; feed both when the view carries the world clock and the weather field.
+        self.wind.get_or_insert_with(WindModel::default).tick(minute, weather, None, 0.0);
     }
 
     /// The frame's lists handed to the passes: the sea host's flags at `seconds` (the host's clock).
@@ -70,9 +84,10 @@ impl Passes {
                 fade: f.fade as f32,
             })
             .collect();
-        // shortcut: the sky's cloud wind (the Dynamic Skies deck) is not in the app, so this is the classic sky's calm;
-        // hand the deck's wind to wind_drive when the sky carries it.
-        let wd = wind_drive(None, None, seconds, 0.0);
+        let wd = match &self.wind {
+            Some(m) => wind_drive(Some(m.vector()), Some(m.gust(seconds)), seconds, 0.0),
+            None => wind_drive(None, None, seconds, 0.0),
+        };
         let mut paint = |key: &str| {
             let img = dfo_ui_cards::heraldry::flag::flag_image(raws.get(key)?, FLAG_TEX_W)?;
             Some(FlagPicture { width: img.width, height: img.height, rgba: img.rgba })

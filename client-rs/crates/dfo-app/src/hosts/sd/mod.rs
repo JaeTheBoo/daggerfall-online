@@ -37,6 +37,7 @@ use dfo_render::{Gpu, Lighting, MeshData, MeshDraw, Renderer, TexKey};
 use dfo_scene::build::EYE_HEIGHT;
 use dfo_scene::mesh::ModelMesh;
 use dfo_scene::sd::{realm_to_dungeon, SD_ARENA};
+use dfo_worldrules::sd::hall::SD_REALM_ORIGIN;
 use serde_json::Value;
 
 use super::dungeon::hour::lamp_lights;
@@ -138,6 +139,8 @@ pub struct SdHosts {
     pub cast_to: Option<[f64; 3]>,
     pub hands: [f64; 16],
     pub marks: Vec<Mark>,
+    /// The ground view under my feet (the blow to come, the burning brass), held: no ground view is drawn yet.
+    pub ground: Option<dfo_ui_world::gate::GroundView>,
     /// The Reset's dimming of the arena's lamps this frame (1 at rest).
     dim: f64,
     /// The fight's ms of the last frame, whether the Hour was shown, and whether the meshes need leaving.
@@ -160,7 +163,7 @@ impl SdHosts {
                 self.blows.leave();
                 self.read.leave();
                 self.voice.leave();
-                self.steps = steps::StepsHost::default();
+                self.steps = steps::StepsHost::on_course(None);
                 self.cast_to = None;
             }
             return;
@@ -199,6 +202,12 @@ impl SdHosts {
         self.hands = arena_watch::hands_at(s, t);
         self.marks = arena_watch::marks_at(s, t);
         self.beams = dfo_hosts::halls::remnant_rig::sd_beam_draws(s, t);
+        let alive = f.view.hud.health.0 > 0.0;
+        let at = alive.then(|| {
+            let r = [feet[0] - SD_REALM_ORIGIN[0], feet[1] - SD_REALM_ORIGIN[1], feet[2] - SD_REALM_ORIGIN[2]];
+            [r[0] - SD_ARENA.x, r[1], r[2] - SD_ARENA.z]
+        });
+        self.ground = arena_read::ground_view(s, t, at, f64::from(f.view.pose.yaw), &self.blows.pools);
         self.dim = h.dim;
         out.says.extend(self.voice.frame(t, covered));
     }

@@ -104,9 +104,12 @@ impl Scenes3Hosts {
     /// The hosts' frame, in world.js's order.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         let online = self.wild_session;
+        self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather);
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);
-        self.snow_cover.tick(f);
+        // shortcut: no SnowpackLattice stands in the app (its WeatherMap needs the land and the climate history); hand
+        // it in here when the world streams them.
+        self.snow_cover.tick(f, None);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
         self.witches.frame(f, self.town_map_id, online, out);

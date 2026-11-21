@@ -1,19 +1,18 @@
 //! The saddle panel's host (src/scenes/saddleHost.js `createSaddleHost`): the pace measured from the metres the motor
-//! rolled, the panel's read in the saddle (Horse or Cart), and its buttons. The words, the pace and the panel are
-//! dfo-ui-enhanced `play::saddle`.
+//! rolled, the panel's read in the saddle (Horse or Cart), and its buttons. The read and the pace are dfo-rulesl
+//! `saddle_read` (`SaddleMotion`, `saddle_read`); the words and the panel dfo-ui-enhanced `play::saddle`.
 //!
-//! The upkeep (feed, treat, kit) and the transport's dismount are the server's: a press is a request.
-//! Seam: the upkeep's `saddle` read (the horse, the wagon, the oats ...) is handed in as the base [`Saddle`].
+//! The upkeep (feed, treat, kit) and the transport's dismount are the server's: a press is a request. The upkeep's
+//! `saddle(mode)` (the horse, the wagon, the supplies) and the ride's own reads come in to [`SaddleHost::frame`].
 
-use dfo_ui_enhanced::play::saddle::{saddle_pace, Saddle, SaddleRequest, SADDLE_MODES};
+use dfo_rulesl::saddle_read::{saddle_read, RideIn, SaddleMotion};
+use dfo_ui_enhanced::play::saddle::{Horse, Saddle, SaddleRequest, Wagon};
 
 use super::{ask, HostOut};
 
 #[derive(Default)]
 pub struct SaddleHost {
-    pub speed: f64,
-    galloping: bool,
-    walking: bool,
+    pub motion: SaddleMotion,
     /// The panel's key's last word (None: the mode's own).
     pub open: Option<bool>,
     /// The read the panel stands on now.
@@ -23,36 +22,48 @@ pub struct SaddleHost {
 impl SaddleHost {
     /// `motion(dt, metres, gallop, walk)`: the frame's roll; a pause holds the pace.
     pub fn motion(&mut self, dt: f64, metres: f64, gallop: bool, walk: bool) {
-        self.galloping = gallop;
-        self.walking = walk;
-        self.speed = saddle_pace(self.speed, dt, metres);
+        self.motion.motion(dt, metres, gallop, walk);
     }
 
-    /// `frame`: `show` the gate (Enhanced Plus, walking, outdoors), `base` the upkeep's read for `mode`, `toggle` the
-    /// panel's key this frame. Answers the read the panel draws, None out of the saddle.
+    /// `frame`: `show` the gate (Enhanced Plus, walking, outdoors), `ride` the transport's reads, `horse`, `wagon` and
+    /// `supplies` (oats, apples, kits) the upkeep's `saddle(mode)`, `toggle` the panel's key this frame. Answers the read
+    /// the panel draws, None out of the saddle.
+    #[allow(clippy::too_many_arguments)] // the upkeep's read and the ride's, as the JS takes them
     pub fn frame(
         &mut self,
         show: bool,
         mode: &str,
-        base: Option<Saddle>,
+        ride: &RideIn,
+        horse: Option<Horse>,
+        wagon: Option<Wagon>,
+        supplies: [f64; 3],
         covered: bool,
         toggle: bool,
     ) -> Option<&Saddle> {
-        let read = base.filter(|_| show && SADDLE_MODES.contains(&mode)).map(|mut s| {
-            s.mode = mode.to_owned();
-            s.speed = Some(self.speed);
-            s.galloping = mode == "Horse" && self.galloping;
-            s.walks = mode == "Horse" && self.walking;
-            s.near = true;
-            s
+        let read = saddle_read(mode, &self.motion, ride, horse, wagon, supplies).filter(|_| show).map(|r| Saddle {
+            mode: r.mode,
+            name: r.name,
+            wagon_name: r.wagon_name,
+            speed: Some(r.speed),
+            galloping: r.galloping,
+            walks: r.walks,
+            near: r.near,
+            oats: r.oats as u32,
+            apples: r.apples as u32,
+            kits: r.kits as u32,
+            wagon_near: r.wagon_near,
+            cargo: r.cargo,
+            view: r.view,
+            hcc: r.hcc,
+            horse: r.horse,
+            wagon: r.wagon,
+            load: r.load,
         });
         if read.is_some() && toggle && !covered {
             self.open = Some(!self.open.unwrap_or(false));
         }
         if read.is_none() {
-            self.speed = 0.0;
-            self.galloping = false;
-            self.walking = false;
+            self.motion.reset();
         }
         self.shown = read;
         self.shown.as_ref()
@@ -85,12 +96,13 @@ mod tests {
     fn the_pace_shows_in_the_saddle_and_rests_on_foot() {
         let mut h = SaddleHost::default();
         h.motion(0.35, 3.5, true, false);
-        assert!((h.speed - 10.0).abs() < 1e-9);
-        let s = h.frame(true, "Horse", Some(Saddle::default()), false, true).cloned().expect("astride");
-        assert_eq!((s.speed, s.galloping), (Some(10.0), true));
+        assert!((h.motion.speed - 10.0).abs() < 1e-9);
+        let ride = RideIn { runtime: true, horse_name: Some("Shadowmere".into()), ..RideIn::default() };
+        let s = h.frame(true, "Horse", &ride, None, None, [3.0, 1.0, 0.0], false, true).cloned().expect("astride");
+        assert_eq!((s.speed, s.galloping, s.name.as_str(), s.oats), (Some(10.0), true, "Shadowmere", 3));
         assert_eq!(h.open, Some(true));
-        assert!(h.frame(true, "Foot", Some(Saddle::default()), false, false).is_none());
-        assert_eq!(h.speed, 0.0);
+        assert!(h.frame(true, "Foot", &ride, None, None, [0.0; 3], false, false).is_none());
+        assert_eq!(h.motion.speed, 0.0);
         let mut out = HostOut::default();
         h.press(SaddleRequest::Feed, &mut out);
         assert_eq!(out.intents, vec![ask("saddle", "feed", Vec::new())]);
