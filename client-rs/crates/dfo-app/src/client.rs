@@ -508,6 +508,12 @@ impl Client {
         // shortcut: no wind; the app has no sky deck, so windDrive is off (world.js setFlatWind null). Hand
         // wind_drive's [wind_v, clock, gust] once the sky's cloud wind is read.
         self.stream.landmarks.sky(&self.lighting.fog, None);
+        // pkg-winrows-jflats: the road layer past the Bay as it lands (Paths.past), for the roadside pairs
+        let landed = self.scenes3.roads.queue.len() + self.scenes3.roads.pending;
+        self.stream.landmarks.past(&self.scenes3.roads.layer, landed);
+        // shortcut: Windfall's law is handed off (all zero, windfallUniforms with no frame), as the app runs no
+        // Windfall frame; hand windfall_uniforms of its WindFrame and the view's right once it does.
+        self.stream.landmarks.windfall([0.0; 8], [1.0, 0.0, 0.0]);
         match self.stream.step(g, eye, settle) {
             Ok(Some((mut scene, mut textures))) => {
                 // hosts3-sd2: the Ghostfence's pylons and Ghostgate on the built pixels
@@ -522,6 +528,8 @@ impl Client {
                 }
                 // the POI parts whose `shadow` is off
                 self.renderer.set_no_cast(self.stream.no_cast.iter().copied());
+                // pkg-winrows-jflats: the landmarks' casters, drawn into the sun's maps alone
+                self.renderer.set_cast_only(self.stream.cast_only.iter().copied());
                 if let Err(e) = self.show_water(gpu, water) {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
@@ -1478,6 +1486,7 @@ impl Client {
         {
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let online = o.is_some();
+            let wild_ok = o.as_ref().is_some_and(|o| o.wild_ok()); // pkg-winrows-relayfeeds
             let wall =
                 || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
             self.combat.feed.sea.clock = Some(o.as_ref().map_or_else(|| wall() * 1000.0, |o| o.world.sky_clock().0));
@@ -1487,10 +1496,8 @@ impl Client {
             // shortcut: read on any of its tabs, not only the harbourmaster's (the window's tab is its own).
             let office = self.panels.shown() == Some(crate::panels::PanelId::Yard);
             let sea = &mut self.combat.feed.sea;
-            // online, `live` is the session's (online/mod.rs sea_feed: the relay's `wildOk`)
-            if !online {
-                sea.live = false;
-            }
+            // world.js ventures `live`: the online session in a place, on a relay that keeps the open sea (`wildOk`)
+            sea.live = sea.live && online && wild_ok && self.source.view().place.is_some();
             // the boards are read only while the harbourmaster's tab stands open
             if !office {
                 sea.office = false;
@@ -2978,7 +2985,9 @@ impl Client {
             // pkg-winrows-wsbook2: the town book's rows
             let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
             // pkg-winrows-spawnsrc: the open zone's drive words
-            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
+            // pkg-winrows-relayfeeds: the halls' day on the hub's clock (world.js wdunDayNow, `_wdunSkew`)
+            let skew = o.driver.wdun_skew;
+            let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms + skew);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
@@ -3478,7 +3487,8 @@ impl Client {
                 if let Some(k) = said.shake {
                     self.view_shake.kick(k);
                 }
-                let foes = crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool);
+                let foes =
+                    crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool, &self.world.scene.foes);
                 // shortcut: no stand intent is on the wire, so this screen holds no star (`may_stand` false) and asks
                 // none; pass the cell's starReady and `holds` once a star-stand intent exists.
                 let def = self.theatre_stars.defend(&rows.scene, wall_ms, feet, &foes, false);

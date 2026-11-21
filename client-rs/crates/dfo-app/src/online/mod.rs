@@ -664,6 +664,13 @@ impl OnlineWorld {
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
+        // pkg-winrows-relayfeeds: the Timers window's shared clock and the gate's kills (world.js timersSource)
+        let wall = driver_wall_s() * 1000.0;
+        let now = self.world.relay_now(wall);
+        feed.relay_offset_ms = self.world.clock_heard().then_some(now - wall);
+        let day = dfo_events::gate::law::gate_at(now, 0.0).day;
+        feed.gate_falls =
+            [day - 1.0, day].into_iter().filter_map(|d| self.world.gate.fell_at(d).map(|at| (d, at))).collect();
         // the held town sheet: the town on the player's pixel and the body in it
         let title = self.window_rows().town.map(|t| t.name);
         let pose = self.world.view().pose;
