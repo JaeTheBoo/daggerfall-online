@@ -1554,16 +1554,22 @@ fn shop(p: &Player) -> (MerchantData, Vec<ShopAsk>) {
             vec![("Talk".into(), ShopAsk::Talk), (service.clone(), ShopAsk::Service)]
         }
         ShopKind::Repair => {
-            vec![("Repair".into(), ShopAsk::Repair), ("Talk".into(), ShopAsk::Talk), ("Sell".into(), ShopAsk::Sell)]
+            vec![
+                ("Repair item".into(), ShopAsk::Repair),
+                ("Talk".into(), ShopAsk::Talk),
+                ("Sell".into(), ShopAsk::Sell),
+            ]
         }
         ShopKind::Hall { .. } => vec![("Talk".into(), ShopAsk::Talk)],
     };
     rows.extend(s.portal.iter().map(|l| (l.clone(), ShopAsk::Portal)));
     rows.extend(s.wardrobe.iter().map(|l| (l.clone(), ShopAsk::Wardrobe)));
     rows.push(("Exit".into(), ShopAsk::Exit));
+    // merchantRepairDoor.js / merchantServiceDoor.js: the panel's own titles, and the repair press's words ("Repair item")
+    // that MERCHANT_ICONS keys its anvil on.
     let title = match s.kind {
-        ShopKind::Repair => "Smith",
-        _ => "Shop",
+        ShopKind::Repair => "Repair Shop",
+        _ => "Merchant",
     };
     let buttons = rows.iter().map(|(l, _)| MerchantButton { label: l.clone(), icon: None }).collect();
     (MerchantData { title: title.into(), buttons }, rows.into_iter().map(|(_, a)| a).collect())
