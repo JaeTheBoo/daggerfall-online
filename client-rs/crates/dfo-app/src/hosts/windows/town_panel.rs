@@ -14,10 +14,7 @@ const STAMP_MS: f64 = 1000.0;
 /// TownCity, TownHamlet, TownVillage (MapsFile's location types).
 pub const PANEL_TOWN_TYPES: [i64; 3] = [0, 1, 2];
 
-pub const UNPORTED: &[(&str, &str)] = &[(
-    "townPanel",
-    "src/systems/bulletinBoard.js:bulletinBoardRows (the board's fallback box: the Notice window shows the town's rows)",
-)];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// The town as the panel reads it (`panelTownOf`).
 #[derive(Clone, Debug, PartialEq)]
@@ -69,6 +66,41 @@ pub struct TownPanelHost {
     stamp: Option<(Option<f64>, f64)>,
     /// The panel folded to its name (the `townPanelFolded` pref).
     pub folded: bool,
+    /// `openNotice`'s rows for the Notice window: the board's lines, the town's name row left out.
+    pub notice_lines: Vec<String>,
+}
+
+/// ui/messageBox.js `tokenRows`: a row closes at each line break or justify token; a row is `{ text }`.
+fn token_rows(tokens: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    use dfo_sysa::bulletin_board::{RSC_JUSTIFY_CENTER, RSC_NEW_LINE, TOKEN_TEXT};
+    const RSC_JUSTIFY_LEFT: i64 = 0xfc;
+    let mut rows = Vec::new();
+    let mut cur = String::new();
+    for t in tokens {
+        let f = t.get("formatting").and_then(serde_json::Value::as_i64);
+        if let Some(f) = f.filter(|f| [RSC_NEW_LINE, RSC_JUSTIFY_CENTER, RSC_JUSTIFY_LEFT].contains(f)) {
+            let center = f == RSC_JUSTIFY_CENTER;
+            rows.push(serde_json::json!({ "text": std::mem::take(&mut cur), "center": center }));
+        } else if f == Some(TOKEN_TEXT) {
+            cur.push_str(t.get("text").and_then(serde_json::Value::as_str).unwrap_or(""));
+        }
+    }
+    if !cur.is_empty() {
+        rows.push(serde_json::json!({ "text": cur, "center": false }));
+    }
+    rows
+}
+
+/// townPanelHost.js openNotice: bulletinBoard.js `bulletinBoardRows(town.shown, news, tokenRows)`, each row's text, the
+/// first dropped when it is the town's shown name.
+pub fn notice_lines(shown: &str, news: Option<&[serde_json::Value]>) -> Vec<String> {
+    let rows = dfo_sysa::bulletin_board::bulletin_board_rows(Some(shown), news, token_rows);
+    rows.iter()
+        .map(|r| r.get("text").and_then(serde_json::Value::as_str).unwrap_or("").to_string())
+        .enumerate()
+        .filter(|(i, t)| !(*i == 0 && t == shown))
+        .map(|(_, t)| t)
+        .collect()
 }
 
 impl TownPanelHost {
@@ -118,7 +150,13 @@ impl TownPanelHost {
                 WinOut::default()
             }
             _ if self.shown_for.is_none() => WinOut::default(),
-            TownPress::Notice => WinOut { opens: vec![PanelId::Notice], ..Default::default() },
+            TownPress::Notice => {
+                // shortcut: no board news is fed online (host.news), so the board holds the town's name alone; pass
+                // the news tokens when the board's message is heard.
+                let shown = self.shown_for.as_ref().map(|t| t.shown.clone()).unwrap_or_default();
+                self.notice_lines = notice_lines(&shown, None);
+                WinOut { opens: vec![PanelId::Notice], ..Default::default() }
+            }
             TownPress::Bounty => WinOut { opens: vec![PanelId::Bounty], ..Default::default() },
         }
     }
@@ -160,5 +198,20 @@ mod tests {
         assert_eq!(v.lines[0], "New Wayrest", "the district first");
         let hamlet = TownHere { location_type: 7, ..Default::default() };
         assert!(panel_town_of(&hamlet, &|_, n| n.into()).is_none(), "no settlement");
+    }
+
+    #[test]
+    fn board_rows_past_the_bay_drop_the_towns_name() {
+        // a town past the Bay (a Skyrim pixel) reads the same board rows
+        let view = dfo_intent::WorldView::default();
+        let f = WinFrame { now_ms: 0.0, wall_ms: 0.0, view: &view, player: None, covered: false };
+        let town =
+            TownHere { map_id: 5.0, location_type: 0, name: "Dawnstar".into(), px: 1500, py: -800, capital: None };
+        let mut h = TownPanelHost::default();
+        h.frame(&f, &Rows(town));
+        h.press(TownPress::Notice);
+        assert!(h.notice_lines.is_empty(), "no news: the name alone, left out");
+        let news = [serde_json::json!({ "formatting": -1, "text": "A ship is lost." })];
+        assert_eq!(notice_lines("Dawnstar", Some(&news)), vec!["", "", "A ship is lost."]);
     }
 }

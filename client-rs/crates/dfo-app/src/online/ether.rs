@@ -127,10 +127,34 @@ pub fn isle_by_key(key: &str) -> Option<Isle> {
         px: f64::from(i.px),
         py: f64::from(i.py),
         r: i.r,
-        // shortcut: a port's good of the Bay (ISLE-TRADE) is not drawn from the cell's stream here; read it when the
-        // isle's goods are ported with the rest of makeIsle.
-        good: None,
+        // etherChartWindow.js ISLE-TRADE: a port's good of the Bay off its pixel's key (tradeGoods.js isleGood)
+        good: (i.kind == Kind::Port).then(|| port_good(i.px, i.py)).flatten(),
     })
+}
+
+/// ethericSea.js `islesNear`: the isles whose centres lie within `reach` pixels (Chebyshev) of a pixel, nearest first.
+pub fn isles_near(x: i32, y: i32, reach: i32) -> Vec<Isle> {
+    use dfo_terrain::ether::{CELL_PX, X0, Y0};
+    let cell = |x: i32, y: i32| ((x - X0).div_euclid(CELL_PX), (y - Y0).div_euclid(CELL_PX));
+    let ((c0, r0), (c1, r1)) = (cell(x - reach, y - reach), cell(x + reach, y + reach));
+    let mut out = Vec::new();
+    for cy in r0..=r1 {
+        for cx in c0..=c1 {
+            let Some(i) = isle_by_key(&format!("{cx},{cy}")) else { continue };
+            if (i.px - f64::from(x)).abs().max((i.py - f64::from(y)).abs()) <= f64::from(reach) {
+                out.push(i);
+            }
+        }
+    }
+    let d = |i: &Isle| (i.px - f64::from(x)).hypot(i.py - f64::from(y));
+    out.sort_by(|a, b| d(a).total_cmp(&d(b)));
+    out
+}
+
+/// tradeGoods.js `goodById(isleGood({ key: "px,py" }))`'s name: the good of the Bay an isle's port makes.
+pub fn port_good(px: i32, py: i32) -> Option<String> {
+    let port = dfo_sea::cargo::Port { key: format!("{px},{py}"), crown: None, ether: true };
+    dfo_sea::cargo::good_by_id(dfo_sea::cargo::isle_good(&port)).map(|g| g.name.to_string())
 }
 
 /// The chart's state for the window.
@@ -167,6 +191,17 @@ mod tests {
             assert_eq!((i.name.as_str(), i.kind.as_str(), i.px, i.py), (name, kind, px, py), "{key}");
         }
         assert!(isle_by_key("0,0").is_none() && isle_by_key("x").is_none());
+        let haven = isle_by_key("800,249").expect("Veilhaven");
+        assert_eq!(haven.good, port_good(8068, -5185), "a port makes its good of the Bay");
+        assert!(haven.good.is_some() && isle_by_key("707,37").and_then(|i| i.good).is_none(), "a wild isle none");
+    }
+
+    #[test]
+    fn isles_near_veilhaven_nearest_first() {
+        let near = isles_near(8068, -5185, 40);
+        assert_eq!(near.first().map(|i| i.key.as_str()), Some("800,249"));
+        assert!(near.iter().all(|i| (i.px - 8068.0).abs().max((i.py + 5185.0).abs()) <= 40.0));
+        assert!(isles_near(200, 150, 40).is_empty(), "the Bay has no isles");
     }
 
     #[test]
