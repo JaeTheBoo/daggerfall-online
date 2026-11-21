@@ -893,10 +893,22 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         MenuRequest::Search => s.searching = true,
         // a row's own door: the Overhauls link is the menu's own page (settingsPane.js openRow 'link:overhauls')
         MenuRequest::RowAct(ref k) if k == "link:overhauls" => d.section = Section::Overhauls,
+        // enhancedMenu.js featuresAllOff, featuresRestore: asked first, then every switch Off with what it was kept for
+        // Restore, which brings each back and spends the keep
+        MenuRequest::AllOff => {
+            d.confirm = Some(Confirm {
+                title: ALL_OFF.into(),
+                body: "Every feature switch goes Off. Restore brings back what you had.".into(),
+                yes: "All off".into(),
+            })
+        }
+        MenuRequest::ConfirmYes if d.confirm.as_ref().is_some_and(|c| c.title == ALL_OFF) => {
+            d.confirm = None;
+            return Ok(Out::Prefs(all_off(store)));
+        }
+        MenuRequest::Restore => return Ok(Out::Prefs(restore(store))),
         MenuRequest::CategoryCard
         | MenuRequest::RowAct(_)
-        | MenuRequest::AllOff
-        | MenuRequest::Restore
         | MenuRequest::Controls(_)
         | MenuRequest::UseLook { .. }
         | MenuRequest::PlusCursor(_)
@@ -1220,6 +1232,45 @@ fn quest_journal(p: &Player, on: &str) -> JournalData {
     detail.extend(q.iter().map(|l| Block::Entry(l.clone())));
     let on = row.id.clone();
     JournalData { rail: rail.into_iter().map(|(r, _)| r).collect(), on, detail, doors: Vec::new() }
+}
+
+const ALL_OFF: &str = "Turn Everything Off";
+/// FEATURES_RESTORE_PREF: what All off turned off, by row, for Restore.
+const RESTORE_KEEP: &str = "UI/FeaturesRestore";
+
+/// Every row's switch to Off (allOffPlan: a two-state row standing On), and the keep that remembers each one's value.
+fn all_off(store: &Store) -> Vec<(&'static str, String)> {
+    let mut keep: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(store.get(RESTORE_KEEP, "{}")).unwrap_or_default();
+    let mut out = Vec::new();
+    let items = CATEGORIES.iter().flat_map(|t| t.sections.iter().flat_map(|s| s.items.iter()));
+    for i in items {
+        let Some(l) = law(i).filter(|l| l.kind == "switch") else { continue };
+        let raw = store.raw(l);
+        let Some((labels, at)) = segments(l, raw) else { continue };
+        let Some(off) = labels.iter().position(|w| w == "Off").filter(|o| *o != at) else { continue };
+        if let Some(w) = segment_pref(i, off, store) {
+            keep.entry(l.key.clone()).or_insert_with(|| serde_json::json!(raw));
+            out.push(w);
+        }
+    }
+    if !keep.is_empty() {
+        out.push((RESTORE_KEEP, serde_json::Value::Object(keep).to_string()));
+    }
+    out
+}
+
+/// Restore: each kept row back to the value it had, and the keep spent.
+fn restore(store: &Store) -> Vec<(&'static str, String)> {
+    let keep: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(store.get(RESTORE_KEEP, "{}")).unwrap_or_default();
+    let items = CATEGORIES.iter().flat_map(|t| t.sections.iter().flat_map(|s| s.items.iter()));
+    let mut out: Vec<(&'static str, String)> = items
+        .filter_map(|i| law(i))
+        .filter_map(|l| Some((l.key.as_str(), keep.get(&l.key)?.as_str()?.to_string())))
+        .collect();
+    out.push((RESTORE_KEEP, "{}".into()));
+    out
 }
 
 const RESET_ALL: &str = "Reset Everything";
@@ -2151,6 +2202,23 @@ mod tests {
         assert_eq!(s.query, "volume");
         super::type_search(&mut s, "Enter", None);
         assert!(!s.searching);
+    }
+
+    #[test]
+    fn all_off_keeps_what_it_turned_off_and_restore_brings_it_back() {
+        let mut store = Store::default();
+        let off = super::all_off(&store);
+        let (keep_key, keep) = off.last().cloned().expect("something stood on");
+        assert_eq!(keep_key, super::RESTORE_KEEP);
+        assert!(off.len() > 1, "some switches go Off");
+        for (k, v) in &off {
+            store.set(k, v.clone());
+        }
+        assert_eq!(super::all_off(&store).len(), 1, "nothing left on: only the keep is written again");
+        let back = super::restore(&store);
+        assert_eq!(back.len(), off.len(), "each switch back, and the keep spent");
+        assert_eq!(back.last().unwrap(), &(super::RESTORE_KEEP, "{}".to_string()));
+        let _ = keep;
     }
 
     #[test]
