@@ -123,6 +123,8 @@ pub struct Scenes3Hosts {
     pub pack: Option<Vec<Value>>,
     /// The upkeep's tiers the saddle reads the pack under (None: none set this frame).
     pub upkeep_rules: Option<saddle::UpkeepRules>,
+    /// The relay's word of each day's gate kill (gateLink.js `fellAt`: day -> its moment), online.
+    pub gate_falls: std::collections::BTreeMap<i64, f64>,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
@@ -189,6 +191,7 @@ impl Scenes3Hosts {
             far_ring: None,
             pack: None,
             upkeep_rules: None,
+            gate_falls: Default::default(),
             saddle: Default::default(),
             town_meets: {
                 let mut t = town_meets::TownMeetsHost::default();
@@ -279,12 +282,13 @@ impl Scenes3Hosts {
             }
             self.bay_gate = Some(loaded.and_then(Result::ok));
         }
-        let rite = &self.rite;
+        let (rite, falls) = (&self.rite, &self.gate_falls);
+        let fell_at = |day: f64| falls.get(&(day as i64)).copied().filter(|_| day.fract() == 0.0);
         let site = self
             .bay_gate
             .as_mut()
             .and_then(Option::as_mut)
-            .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
+            .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &fell_at, &mut out.says));
         self.rite.feed.site = site;
         self.gate_card = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.notice_card(now)); // pkg-panels-open
         self.cage = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.cage_site(now));
@@ -425,7 +429,9 @@ impl Scenes3Hosts {
         self.feed_rite(out);
         // outhosts: without the Bay lane's omen data, the rite's circle stands where the stars' gate scan puts it
         if online && matches!(self.bay_gate, Some(None)) {
-            self.rite.feed.site = self.stars.rite_site(f.wall_ms);
+            let falls = &self.gate_falls;
+            let fell_at = |day: f64| falls.get(&(day as i64)).copied().filter(|_| day.fract() == 0.0);
+            self.rite.feed.site = self.stars.rite_site(f.wall_ms, &fell_at);
         }
         self.rite.frame(f, online, out);
         let rite = &self.rite;

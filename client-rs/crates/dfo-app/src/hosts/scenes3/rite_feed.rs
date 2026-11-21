@@ -4,8 +4,7 @@
 //! circle stands (riteHost.js `frame`'s `riteStands`). The omen's lines are said on the HUD.
 //!
 //! Seams: the lanes past the Bay (`createTheatreGateScans`) need the place registry, which the app does not hold, so
-//! `nearCurrent` is always the Bay's; the relay's word of a kill (`fellAt`) and the local hour of a line (`localTime`,
-//! "?" in its stead) are not read.
+//! `nearCurrent` is always the Bay's; the local hour of a line (`localTime`, "?" in its stead) is not read.
 
 use std::time::{Duration, Instant};
 
@@ -167,11 +166,13 @@ impl BayGate {
     }
 
     /// One frame at the relay's clock `now` (ms): a slice of the scan, the omen's frame (its lines into `says`), and
-    /// the rite's site while its circle stands. `broken(day, px, py)` the hub's word of a broken rite.
+    /// the rite's site while its circle stands. `broken(day, px, py)` the hub's word of a broken rite, `fell_at(day)`
+    /// the relay's word of that day's kill (gateLink.js `fellAt`): a felled gate's rite ends with its collapse.
     pub fn frame(
         &mut self,
         now: f64,
         broken: &dyn Fn(f64, f64, f64) -> bool,
+        fell_at: &dyn Fn(f64) -> Option<f64>,
         says: &mut Vec<String>,
     ) -> Option<RiteSite> {
         if self.scan.is_none() {
@@ -182,7 +183,7 @@ impl BayGate {
         let c = self.omen.frame(&mut host)?;
         let s = c.site.as_ref()?;
         let day = s.day;
-        (day.fract() == 0.0 && rite_stands(day, now, None)).then(|| RiteSite {
+        (day.fract() == 0.0 && rite_stands(day, now, fell_at(day))).then(|| RiteSite {
             day,
             px: s.px,
             py: s.py,
@@ -224,11 +225,12 @@ mod tests {
         let (start, hour) = (1.9e12, 3.6e6);
         let mut says = Vec::new();
         let no = |_: f64, _: f64, _: f64| false;
-        assert_eq!(g.frame(start, &no, &mut says), None, "the omen settles first");
+        let unheard = |_: f64| None;
+        assert_eq!(g.frame(start, &no, &unheard, &mut says), None, "the omen settles first");
         let (at, site) = (1..24 * 40)
             .find_map(|h| {
                 let at = start + f64::from(h) * hour;
-                g.frame(at, &no, &mut says).map(|s| (at, s))
+                g.frame(at, &no, &unheard, &mut says).map(|s| (at, s))
             })
             .expect("a breach within forty days");
         assert!(rite_stands(site.day, at, None));
