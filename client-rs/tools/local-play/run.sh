@@ -49,6 +49,8 @@ play online::local_play::local_spell_rename
 play online::local_play::local_vendor_buy
 # the join's REST save with the character homes off: a checkpoint's put lands
 DFO_CHAR_HOME=0 play online::local_play::local_rest_save
+# pkg-panels-acct: the save window's Save and a family play-as on the join's REST save
+DFO_CHAR_HOME=0 play online::local_play::local_save_window_and_play_as
 echo "local play: $OUT"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "local play failed: ${failed[*]}"

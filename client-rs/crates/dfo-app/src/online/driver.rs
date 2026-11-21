@@ -608,13 +608,11 @@ impl Driver {
 
     /// The save's state for a save window or a play-as (realmSaves.js `savedAt`, `lost`, `busy`): the join's
     /// session's, None while a home holds the character or nothing is joined.
-    #[cfg_attr(not(test), allow(dead_code))] // pkg-panels' save window and play-as call it
     pub fn save_status(&self) -> Option<super::rest_save::SaveStatus> {
         self.rest.as_ref().map(|r| r.status())
     }
 
     /// realmSaves.js leave: the last save handed over, then the lease given up once the put drains.
-    #[cfg_attr(not(test), allow(dead_code))] // pkg-panels' save window and play-as call it
     pub fn leave_realm(&mut self, now: f64) {
         if let (Some(r), Some(save)) = (self.rest.as_mut(), self.entity.as_ref()) {
             r.checkpoint(save, false, now);
@@ -849,6 +847,18 @@ impl Driver {
                 return None;
             }
         }
+        // legacyHost.js switchTo saveNow: the last save handed over first, the join's lease given up // pkg-panels-acct
+        if self.home.is_some() {
+            self.checkpoint(now); // pkg-panels-acct
+        } // pkg-panels-acct
+        self.leave_realm(now); // pkg-panels-acct
+        if let Some(mut r) = self.rest.take() {
+            // pkg-panels-acct
+            if let Some((path, body)) = r.session.leave(now) {
+                let body: Value = serde_json::from_str(&body).unwrap_or(Value::Null); // pkg-panels-acct
+                self.call(path, Some(body), Done::Left); // pkg-panels-acct
+            } // pkg-panels-acct
+        } // pkg-panels-acct
         if let Some(r) = self.relay.as_mut() {
             r.leave(now);
         }
@@ -1638,6 +1648,14 @@ impl Driver {
                 (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
                 _ => return false,
             },
+            // pkg-panels-acct: the save window online (dungeonContext.js quickSave): Save is a checkpoint
+            ("save", v) => {
+                match crate::panels::netfeed_acct_save::press_said(v) {
+                    Some(w) => self.said.push(w.into()), // pkg-panels-acct
+                    None => self.checkpoint(self.clock), // pkg-panels-acct
+                } // pkg-panels-acct
+                return true; // pkg-panels-acct
+            } // pkg-panels-acct
             // growthTab.js specGuide.js: Choose, Reset and Swap as their realm acts // pkg-panels-acct
             ("growth", v @ ("Choose" | "Reset" | "Swap")) => {
                 match dfo_net::ui::inbound_acct::growth_act(v, &ask.args) {

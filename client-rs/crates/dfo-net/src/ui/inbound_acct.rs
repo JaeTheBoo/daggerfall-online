@@ -75,6 +75,8 @@ pub struct AcctBook {
     firm_respec: Option<(Ask, u32, f64, f64)>,
     /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
     pub family_asked: Option<FamilyAsk>,
+    /// pkg-panels-acct: the join's save state as the driver reads it (`lost`, `busy`), None while a home holds it.
+    pub save_state: Option<(bool, bool)>,
     /// The mantle passed and its tombstone kept: the Succession waits on the player's choice (legacyHost.js
     /// passMantle's `outcome`, world.js openLegacySuccession).
     pub heir_wait: bool,

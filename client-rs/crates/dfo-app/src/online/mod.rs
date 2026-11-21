@@ -325,7 +325,11 @@ impl OnlineWorld {
     /// A press on a hall's bookshelf (worldModes.js openBookshelf): its chapter's roll, in the region last stood in.
     pub fn read_roll(&mut self, building_type: f64, guild: Option<dfo_society::guilds::GuildDef>) {
         let now = self.now();
-        let refused = roll::refusal(building_type, guild.as_ref(), self.driver.entity.as_ref().and_then(|e| e.get("guildMemberships")));
+        let refused = roll::refusal(
+            building_type,
+            guild.as_ref(),
+            self.driver.entity.as_ref().and_then(|e| e.get("guildMemberships")),
+        );
         match (guild, self.region) {
             (Some(g), r) if r >= 0 => self.driver.read_roll(g.faction_id as f64, r, refused, now),
             _ => self.world.notice(refused.unwrap_or("The shelf holds no roll of this hall.")),
@@ -637,7 +641,21 @@ impl OnlineWorld {
             ..Default::default()
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
+        let status = self.driver.save_status(); // pkg-panels-acct
+        self.world.acct.save_state = status.as_ref().map(|s| (s.lost.is_some(), s.busy)); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // pkg-panels-acct: the save window over the realm's one save (saveWindow.js online: quickSave's checkpoint)
+        let name = self.driver.entity.as_ref().and_then(|e| e["name"].as_str()).map(str::to_string); // pkg-panels-acct
+        feed.save = name.map(|name| {
+            // the session clock's landing as a wall time (unix ms), for the window's date // pkg-panels-acct
+            let wall = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
+            let clock = self.driver.clock(); // pkg-panels-acct
+            let saved_at = status.filter(|s| s.saved_at > 0.0).map_or(0.0, |s| wall - (clock - s.saved_at)); // pkg-panels-acct
+            Box::new(crate::panels::netfeed_acct_save::RealmSave { name, saved_at }) as Box<_>
+            // pkg-panels-acct
+        }); // pkg-panels-acct
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());

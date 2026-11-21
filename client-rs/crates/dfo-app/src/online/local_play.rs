@@ -1839,3 +1839,65 @@ fn local_rest_save() {
     w.driver.leave_realm(now);
     assert!(until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy)), "the leave's put never landed");
 }
+
+/// pkg-panels-acct: the save window's Save and a family play-as on the join's REST save (homes off): the Save press
+/// asks a checkpoint whose put lands, and a play-as (the family's `leave`) hands the last save over, gives the lease
+/// up and joins the member, here the same character again. Headless.
+#[test]
+fn local_save_window_and_play_as() {
+    use dfo_intent::WorldSource;
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else { return };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let who = &servers["criminal"];
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = false;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, &[]);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(who["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(who["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(until(&mut w, 30, &|w| w.player().is_some()), "the join never handed a save: {:?}", front.lock().note);
+    // the save window's Save: a checkpoint
+    let before = w.driver.save_status().expect("the join's session").saved_at;
+    let save = crate::panels::ask_named("save", "Save", vec!["Realm".into()]);
+    w.tick(1.0 / 60.0, &[save]);
+    let landed = until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy && s.saved_at > before));
+    assert!(landed, "the Save's put never landed: {:?} {:?}", w.driver.save_status(), w.driver.said);
+    // a play-as: the family's leave to a realm character of the account
+    let id = w.driver.character_id().expect("the picked id");
+    w.world.acct.leave = Some(Some(id));
+    w.tick(1.0 / 60.0, &[]);
+    let rejoined =
+        until(&mut w, 30, &|w| w.driver.save_status().is_some_and(|s| s.lost.is_none()) && w.player().is_some());
+    assert!(rejoined, "the play-as never joined: {:?} {:?}", w.driver.save_status(), w.driver.said);
+    println!("local save window and play-as: {:?}", w.driver.save_status());
+}
