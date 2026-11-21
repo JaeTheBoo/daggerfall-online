@@ -26,6 +26,7 @@ use dfo_net::gs_hosts::HostEvent;
 use dfo_wire::gs::GS_FOE_OWNER;
 use serde_json::{json, Value};
 
+use super::combat::foes::{BodyWord, FoePool};
 use super::dungeon::DungeonHosts;
 
 /// A verdict the page plays (its sound, blood, cry and number): the server's numbers, never the page's roll.
@@ -82,10 +83,22 @@ impl GsDisplay {
         told: &[HostEvent],
         mut lane: Option<&mut LootLane>,
         dungeon: &mut DungeonHosts,
+        pool: &mut FoePool,
     ) -> &GsOut {
         let mut out = GsOut::default();
         for e in told {
-            self.route(e, now, lane.as_deref_mut(), dungeon, &mut out);
+            self.route(e, now, lane.as_deref_mut(), dungeon, pool, &mut out);
+        }
+        // the led host's `fell`: a body the server lays its list on; one it let go holds nothing (`_gsBody` false)
+        for key in std::mem::take(&mut pool.fell) {
+            if self.bodies.fell(key, now, lane.as_deref()) {
+                pool.set_body(key, BodyWord::Held);
+            }
+        }
+        for key in pool.keys() {
+            if pool.get(key).is_some_and(|f| f.body == BodyWord::Held) && self.bodies.of(key).is_none() {
+                pool.set_body(key, BodyWord::Refused);
+            }
         }
         self.bodies.pump(now, lane.as_deref(), &mut out);
         // the room's words on containers the server judges carry its verdicts on this player's room claims
@@ -103,19 +116,27 @@ impl GsDisplay {
         &self.last
     }
 
-    fn route(&mut self, e: &HostEvent, now: f64, lane: Option<&mut LootLane>, d: &mut DungeonHosts, out: &mut GsOut) {
+    fn route(
+        &mut self,
+        e: &HostEvent,
+        now: f64,
+        lane: Option<&mut LootLane>,
+        d: &mut DungeonHosts,
+        pool: &mut FoePool,
+        out: &mut GsOut,
+    ) {
         match e {
-            // the dungeon pool's key is its led number (hosts::dungeon::led `dungeon_led_number`)
+            // a key is the dungeon pool's led number (hosts::dungeon::led `dungeon_led_number`) or the encounter
+            // pool's (hosts::combat::foes, past every led number)
             HostEvent::Led(LedEvent::Hold { key, i, .. }) => {
                 d.led.hold(*key as i64, true);
                 self.bodies.held(*key, i);
             }
             HostEvent::Led(LedEvent::LetGo(key)) => d.led.hold(*key as i64, false),
-            // shortcut: the pool's `fell` is a no-op in hosts::combat::gs (PageGame), so a held foe's death by the
-            // stream's record stands in for its body falling; take the pool's own call once it stands.
-            HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => {
-                self.bodies.fell(*key, now, lane.as_deref());
-            }
+            // shortcut: the led host calls the pool's `fell` from its pump, which the online driver runs with the
+            // session (GsSession::after_update_with); until it does, a held foe's death by the stream's record stands
+            // in for its body falling.
+            HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => pool.fell.push(*key),
             HostEvent::Led(LedEvent::Lives(key)) => self.bodies.lives(*key, now),
             HostEvent::Led(LedEvent::Away(key)) => self.bodies.away(*key),
             HostEvent::Led(LedEvent::Forget(key)) => self.bodies.forget(*key),
@@ -146,6 +167,10 @@ impl GsDisplay {
             HostEvent::Led(LedEvent::Served { live: false, .. }) => {
                 self.mauls.forget();
                 self.bodies.stop(now, out);
+                // every body is set aside for the next room, to be asked for again there (`park`)
+                for key in pool.keys() {
+                    pool.set_body(key, BodyWord::Unset);
+                }
             }
             _ => {}
         }
@@ -174,13 +199,19 @@ mod tests {
         let mut d = DungeonHosts::default();
         d.led.step(None, true);
         let n = dungeon_led_number(4);
-        g.step(0.0, &[HostEvent::Led(LedEvent::Hold { key: n as u64, i: json!(9), own: true })], None, &mut d);
+        g.step(
+            0.0,
+            &[HostEvent::Led(LedEvent::Hold { key: n as u64, i: json!(9), own: true })],
+            None,
+            &mut d,
+            &mut FoePool::default(),
+        );
         let f = LedFoe { seq: 4, loose: true, ..Default::default() };
         assert!(d.led.held(&f));
         assert_eq!(d.led.kept(&f, 6.0, "fall", false, false), 0.0);
-        let out = g.step(1.0, &[], None, &mut d);
+        let out = g.step(1.0, &[], None, &mut d, &mut FoePool::default());
         assert_eq!(out.up, vec![json!({ "t": "hit", "i": n, "xs": 1, "kind": "spell", "dmg": 6.0, "wy": 3, "fl": 1 })]);
-        g.step(2.0, &[HostEvent::Led(LedEvent::LetGo(n as u64))], None, &mut d);
+        g.step(2.0, &[HostEvent::Led(LedEvent::LetGo(n as u64))], None, &mut d, &mut FoePool::default());
         assert!(!d.led.held(&f));
     }
 
@@ -195,7 +226,7 @@ mod tests {
             HostEvent::Foes(FoesEvent::Harm(json!({ "t": "harm", "i": 1, "dmg": 4 }))),
             HostEvent::Loot(LootEvent::Words { k: "d".into(), l: vec![json!({ "k": "loot:1" })] }),
         ];
-        let out = g.step(0.0, &told, None, &mut d);
+        let out = g.step(0.0, &told, None, &mut d, &mut FoePool::default());
         assert_eq!(out.lines, vec!["Rat is pacified by your Etiquette skill.".to_string(), "No.".into()]);
         assert!(out.died);
         assert_eq!(out.plays, vec![Play::Harm(4.0)]);
@@ -212,7 +243,29 @@ mod tests {
         };
         h.step(0.0, 0.016, &feed, &mut Default::default());
         let mut g = GsDisplay::default();
-        let out = g.step(0.0, &h.told.events, h.hosts.loot.lane_mut(), &mut DungeonHosts::default());
+        let out =
+            g.step(0.0, &h.told.events, h.hosts.loot.lane_mut(), &mut DungeonHosts::default(), &mut FoePool::default());
         assert!(out.lines.iter().any(|l| l.contains("pacified")), "{:?}", out.lines);
+    }
+
+    #[test]
+    fn a_pool_foe_the_server_holds_falls_into_a_body_and_one_let_go_holds_nothing() {
+        use crate::world::frame::FoeTells;
+        use dfo_intent::{Mobile, MobileAnim, MobileKind};
+        let kind = MobileKind::Monster { mobile_type: 7, female: false };
+        let m = Mobile { id: 4, kind, anim: MobileAnim::Idle, feet: [0.0; 3], yaw: 0.0 };
+        let mut pool = FoePool::default();
+        pool.step(&[FoeTells { owner: "a".into(), id: 4, health: Some(0.0), ..Default::default() }], &[m]);
+        let key = pool.puppet_of("a", 4.0).unwrap();
+        let mut lane = dfo_net::gs_hosts::loot::LootHost::new();
+        lane.welcome(Some(&json!("d")), false);
+        let (mut g, mut d) = (GsDisplay::default(), DungeonHosts::default());
+        let hold = HostEvent::Led(LedEvent::Hold { key, i: json!(9), own: false });
+        let dead = HostEvent::Led(LedEvent::Sync { key, record: json!({ "d": 1 }), by_other: true, mine: false });
+        g.step(0.0, &[hold, dead], lane.lane_mut(), &mut d, &mut pool);
+        assert_eq!(pool.get(key).unwrap().body, BodyWord::Held);
+        assert!(g.bodies.of(key).is_some_and(|b| b.canon == "enc:9" && b.shut));
+        g.step(1000.0, &[HostEvent::Led(LedEvent::Lives(key))], lane.lane_mut(), &mut d, &mut pool);
+        assert_eq!(pool.get(key).unwrap().body, BodyWord::Refused, "a body let go holds nothing");
     }
 }

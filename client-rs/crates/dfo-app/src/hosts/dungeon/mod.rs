@@ -9,15 +9,16 @@
 //! The dungeon's collider is the motor's (dfo-motor `Collider`) over the place's meshes, as the JS host bakes its own.
 
 pub mod abyss;
-// shortcut: hosts::gs feeds the game server's hold word, its told blows and its bodies' digests; the peeks' answers
-// (the relay's hit frames), the dungeon foe pool's own calls (kept, land, list: hostCombat's) and the room's verdicts
-// have no feed in dfo-app yet, so those doors stand unread; drop the allows once they are fed.
 pub mod body_loot;
 pub mod bounty_pack;
 pub mod delve;
 pub mod divers;
 pub mod hour;
 pub mod hour_hosts;
+// shortcut: hosts::gs feeds the hold word and drains the told blows; the page-own pool's doors (list, kept, land,
+// flown) resolve blows on foes this page stands loose, and this client stands none (every foe is the server's or a
+// peer's, hosts::combat::foes). Drop the allow if a page pool of its own ever stands.
+#[allow(dead_code)]
 pub mod led;
 pub mod room_loot;
 pub mod site;
@@ -91,6 +92,8 @@ pub struct DungeonHosts {
     pub divers: Divers,
     /// Whether the game server holds foes in the room the player stands in (the served doors' word); set by the client.
     pub served: bool,
+    /// The encounter pool's bodies lying here (owner, number, feet); set by the client (hosts::combat::foes).
+    pub lying: Vec<(String, i64, [f64; 3])>,
     /// The last frame's room words and body peeks, for the room's socket and the hit frames.
     pub last: DungeonOut,
 }
@@ -163,8 +166,9 @@ impl DungeonHosts {
         let now = f.wall_ms;
         let feet = [f.eye[0], f.eye[1] - EYE_HEIGHT, f.eye[2]];
         // the encounter pool's bodies (exteriorFoes.js update), in every place
-        // shortcut: no puppet body stands in dfo-app yet, so none is in reach; pass the pool's bodies once it does.
-        let mut last = DungeonOut { peeks: self.bodies.update(now, Some(feet), &|_, _| None), ..Default::default() };
+        let lying = &self.lying;
+        let at = |o: &str, n: i64| lying.iter().find(|(lo, ln, _)| lo == o && *ln == n).map(|l| l.2);
+        let mut last = DungeonOut { peeks: self.bodies.update(now, Some(feet), &at), ..Default::default() };
         if self.delve.is_some() {
             // world.js steps the divers with the dive's list each frame, before the dungeon's own
             // shortcut: no dive is listed (divers_at needs the living world's towns and rosters in dfo-app); feed it then.

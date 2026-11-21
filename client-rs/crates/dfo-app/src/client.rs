@@ -470,6 +470,9 @@ impl Client {
         };
         let mut host_out = self.hosts.step(&hf);
         self.dungeon.served = self.doors.server_holds_foes_here();
+        let pool = &mut self.combat.gs.game.pool;
+        pool.step(&self.world.scene.foes, &self.source.view().mobiles);
+        self.dungeon.lying = pool.lying();
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
@@ -498,7 +501,8 @@ impl Client {
         self.audio.bus.post_all(combat.cues.iter().cloned());
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         let gs_hosts = &mut self.combat.gs;
-        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, gs_hosts.hosts.loot.lane_mut(), &mut self.dungeon);
+        let lane = gs_hosts.hosts.loot.lane_mut();
+        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, lane, &mut self.dungeon, &mut gs_hosts.game.pool);
         if let Some(session) = gs_hosts.session.as_mut() {
             gs.up.iter().for_each(|f| _ = session.send_frame(f));
         }

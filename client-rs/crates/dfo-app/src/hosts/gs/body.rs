@@ -190,11 +190,12 @@ fn compose(body: &mut Body, ledger: &ClaimLedger, lane: Option<&LootLane>) {
         list.push(piece);
     }
     if body.bonus.is_none() {
-        body.bonus = lane.and_then(|l| l.bonus.get(&body.canon)).filter(|r| Some(r.g) == generation(w)).map(|r| Bonus {
-            h: r.h.clone(),
-            pieces: r.pieces.clone(),
-            left: r.pieces.iter().enumerate().map(|(bp, p)| (bp, piece_count(p))).collect(),
-        });
+        body.bonus =
+            lane.and_then(|l| l.bonus.get(&body.canon)).filter(|r| Some(r.g) == generation(w)).map(|r| Bonus {
+                h: r.h.clone(),
+                pieces: r.pieces.clone(),
+                left: r.pieces.iter().enumerate().map(|(bp, p)| (bp, piece_count(p))).collect(),
+            });
     }
     for (bp, piece) in body.bonus.iter().flat_map(|b| b.pieces.iter().enumerate()) {
         let own = body.bonus.as_ref().expect("bonus");
@@ -227,7 +228,8 @@ fn frame_of(body: &Body, id: &str, at: &At, n: f64) -> Value {
     let w = body.word.as_ref().expect("a filled body has its word");
     let tm = w.get("tm").cloned().unwrap_or(Value::Null);
     let mut claim = json!({ "id": id, "n": n, "tm": tm });
-    let mut word = json!({ "k": body.canon, "g": w.get("g"), "lv": w.get("lv"), "tm": tm, "h": body.base.as_ref().map(|b| &b.h) });
+    let mut word =
+        json!({ "k": body.canon, "g": w.get("g"), "lv": w.get("lv"), "tm": tm, "h": body.base.as_ref().map(|b| &b.h) });
     if let Some(n) = w.get("n").and_then(Value::as_f64).filter(|n| *n > 1.0) {
         word["n"] = json!(n);
     }
@@ -352,7 +354,8 @@ impl Bodies {
             }
         }
         // a piece laid in is no piece of the server's: it went back to the pack above
-        let keep: Vec<bool> = body.ids.iter().zip(&body.list).map(|(id, p)| id.is_some() || is_quest_piece(p)).collect();
+        let keep: Vec<bool> =
+            body.ids.iter().zip(&body.list).map(|(id, p)| id.is_some() || is_quest_piece(p)).collect();
         let (mut a, mut b) = (keep.iter(), keep.iter());
         body.list.retain(|_| *a.next().expect("one flag a row"));
         body.ids.retain(|_| *b.next().expect("one flag a row"));
@@ -495,6 +498,9 @@ impl Bodies {
         }
     }
 
+    // shortcut: window, take and pending are the body window's doors (hosts/windows/corpse.rs, a stub so far), which
+    // reaches the body by hosts::combat::foes `loot_targets`; drop the allows once it calls them.
+    #[allow(dead_code)]
     /// The window over pool foe `key`'s body opened (`opened`) or closed (`closed`: its takes are read now).
     pub fn window(&mut self, key: u64, open: bool, now: f64, lane: Option<&LootLane>, out: &mut GsOut) {
         let Some(b) = self.bodies.get_mut(&key) else { return };
@@ -507,6 +513,7 @@ impl Bodies {
 
     /// A take off row `row` of the body's list, `n` of it (a window's, or the quick door's): the row falls by that
     /// much, or goes. The window reads it as it closes; with none open it is read at once.
+    #[allow(dead_code)]
     pub fn take(&mut self, key: u64, row: usize, n: f64, now: f64, lane: Option<&LootLane>, out: &mut GsOut) {
         let Some(b) = self.bodies.get_mut(&key).filter(|b| b.filled && row < b.list.len()) else { return };
         let left = piece_count(&b.list[row]) - n;
@@ -527,6 +534,7 @@ impl Bodies {
     }
 
     /// How many claims wait for their verdict.
+    #[allow(dead_code)]
     pub fn pending(&self) -> usize {
         self.ledger.open(None).len()
     }
@@ -587,8 +595,7 @@ mod tests {
 
     /// A body filled with a sword and 10 arrows at generation 2.
     fn filled() -> (LootHost, Bodies, Value) {
-        let frame =
-            json!({ "t": "loot", "s": [["enc:9", 2, [sword(), arrows(10)], "x"]], "l": [{ "k": "enc:9", "g": 2, "lv": 3, "tm": 7 }] });
+        let frame = json!({ "t": "loot", "s": [["enc:9", 2, [sword(), arrows(10)], "x"]], "l": [{ "k": "enc:9", "g": 2, "lv": 3, "tm": 7 }] });
         let mut host = lane_with(&frame);
         let mut b = Bodies { self_id: Some("me".into()), ..Default::default() };
         b.held(4, &json!(9));
@@ -639,7 +646,12 @@ mod tests {
         let id = format!("me:{}:1", b.stamp);
         let mut out = GsOut::default();
         let mut host = host;
-        b.loot(&json!({ "t": "loot", "l": [{ "k": "enc:9", "g": 2, "y": [[id, 0]] }] }), host.lane_mut(), 4400.0, &mut out);
+        b.loot(
+            &json!({ "t": "loot", "l": [{ "k": "enc:9", "g": 2, "y": [[id, 0]] }] }),
+            host.lane_mut(),
+            4400.0,
+            &mut out,
+        );
         assert_eq!(out.lines, vec!["Someone took that first.".to_string()]);
         assert!(out.given.is_empty());
     }
