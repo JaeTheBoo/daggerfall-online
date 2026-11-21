@@ -49,6 +49,8 @@ pub fn fill(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     });
     feed.home_door = rows.home.map(|(map_id, building, home)| door(world.home_door(map_id, building, home)));
     feed.ask_box = world.ask_box().map(|b| AskBox { rows: b.rows, ok_only: b.ok_only });
+    // pkg-worldhosts-passes: the coven's popup stands online (covenWindow.js needs no rows): the witch's door opens it
+    feed.coven = true;
     super::netfeed_trade::fill_trade(feed, world, rows); // pkg-panels-trade
     super::netfeed_open::fill_open(feed, world, rows); // pkg-panels-open
     super::netfeed_acct::fill_acct(feed, world, rows); // pkg-panels-acct

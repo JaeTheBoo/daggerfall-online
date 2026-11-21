@@ -219,7 +219,9 @@ impl Counter {
             }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
-                world.set_door(Some(crate::panels::PanelId::Bank.name().into()));
+                // pkg-worldhosts-passes: Banking is the bank's ledger (DaggerfallBankingWindow); its Buy Ship and Buy
+                // House open the purchase window
+                world.set_door(Some(crate::panels::PanelId::BankLedger.name().into()));
             }
             Intent::Shop(ShopAsk::Service | ShopAsk::Sell)
                 if matches!(p.shop.as_ref().map(|s| &s.kind), Some(ShopKind::Merchant { .. } | ShopKind::Repair)) =>
@@ -552,7 +554,7 @@ mod tests {
         let mut c = Counter::default();
         c.met(&mut w, met(NpcRoute::Merchant { service: "banking" }));
         c.answer(&mut w, &[Intent::Shop(ShopAsk::Service)]);
-        assert_eq!(w.player().unwrap().door.as_deref(), Some("bank"));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("bankledger")); // pkg-worldhosts-passes
         c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
         assert_eq!(w.player().unwrap().door, None);
         c.answer(&mut w, &[Intent::Shop(ShopAsk::Repair)]);

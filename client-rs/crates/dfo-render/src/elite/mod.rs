@@ -112,9 +112,9 @@ pub(crate) mod harness {
     }
 
     /// frame.wgsl's Frame for `cam`, no fog unless `exp_fog` (density) and its colour: proj, view, then 17 vec4s
-    /// (cam_pos first, fog_color + density at 8, the mode at 9), then the 32 light vec4s.
+    /// (cam_pos first, fog_color + density at 8, the mode at 9), then the 32 light vec4s and the 2 haze vec4s.
     pub fn frame(g: &Gpu, cam: &Camera, exp_fog: Option<(f32, [f32; 3])>) -> Frame {
-        let mut f = vec![0f32; 16 + 16 + 17 * 4 + 32 * 4];
+        let mut f = vec![0f32; 16 + 16 + 17 * 4 + 32 * 4 + 2 * 4];
         f[..16].copy_from_slice(&cam.proj());
         f[16..32].copy_from_slice(&cam.view());
         f[32..35].copy_from_slice(&cam.eye);

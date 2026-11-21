@@ -362,6 +362,12 @@ pub trait Panel {
         Out::None
     }
     fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId);
+    // pkg-worldhosts-passes
+    /// The Season book's window is this panel's up (seasonBookHost.js reads while it is open).
+    fn season_book_open(&self) -> bool {
+        false
+    }
+    // pkg-worldhosts-passes end
     fn answered(&mut self, _tag: &'static str, _text: String, _c: &PCtx) -> Out {
         Out::None
     }
@@ -650,6 +656,13 @@ impl Panels {
     pub fn is_open(&self) -> bool {
         self.open.is_some()
     }
+
+    // pkg-worldhosts-passes
+    /// The Season book's window is up (the window on top holds it).
+    pub fn season_book_open(&self) -> bool {
+        self.open.as_ref().is_some_and(|p| p.season_book_open())
+    }
+    // pkg-worldhosts-passes end
 
     pub fn shown(&self) -> Option<PanelId> {
         self.open.as_ref().map(|p| p.id())

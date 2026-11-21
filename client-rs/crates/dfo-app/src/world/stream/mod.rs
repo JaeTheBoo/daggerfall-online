@@ -92,6 +92,8 @@ pub struct Hosts {
     // shortcut: a clone of the ground's scene is kept; hand the renderer the hosts' meshes on their own when it can
     // load meshes apart from the scene.
     base: Option<SceneData>,
+    /// The last scene's meshes that cast no sun shadow, by index (dfo-render `Renderer::set_no_cast`).
+    pub no_cast: Vec<usize>,
 }
 
 impl Hosts {
@@ -120,6 +122,7 @@ impl Hosts {
         self.gather.new_place();
         self.land.new_place();
         self.base = None;
+        self.no_cast.clear();
     }
 
     /// The ground's step about `eye` (`settle`: everything owed, waited for), the pixels it built and let go handed
@@ -172,7 +175,12 @@ impl Hosts {
         self.gather.sink(&mut scene, &|a, r| g.flat_size(a, r));
         scene.billboards.extend(self.gather.node_flats(&|a, r| g.flat_size(a, r)));
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
+        let first = scene.meshes.len();
         scene.meshes.extend(self.poi.meshes().cloned());
+        self.no_cast = (self.poi.meshes_casting().map(|(_, c)| c).enumerate())
+            .filter(|&(_, c)| !c)
+            .map(|(k, _)| first + k)
+            .collect();
         scene.meshes.extend(self.landmarks.meshes().cloned());
         scene.billboards.extend(self.gather.billboards().cloned());
         textures.extend(self.ocean_holes.textures());
