@@ -235,6 +235,8 @@ struct Asked {
     k: String,
     a: Value,
     tries: u32,
+    /// The `n` the act was first asked as: its answer is told by that number.
+    first: i64,
 }
 
 /// An act askKept asks again once its backoff runs out.
@@ -244,12 +246,14 @@ struct AskAgain {
     a: Value,
     tries: u32,
     at: f64,
+    first: i64,
 }
 
 /// The act that timed out, until the home says whether it kept it (keepLate).
 #[derive(Debug, Clone)]
 struct Unresolved {
     n: i64,
+    first: i64,
     next_ask: f64,
     wait: f64,
 }
@@ -357,7 +361,7 @@ impl HomeSession {
         // a checkpoint ahead of the frame is answered first: the whole wait is ACT_WAIT_MAX_MS
         let wait = if self.running.is_some() { HOME_ANSWER_MS + ACT_ANSWER_MS } else { ACT_ANSWER_MS };
         let frame = stringify(&json!({ "t": "do", "n": n, "k": k, "a": a, "m": self.mark }));
-        self.asked = Some(Asked { n, until: now + wait, k: k.into(), a, tries: 0 });
+        self.asked = Some(Asked { n, until: now + wait, k: k.into(), a, tries: 0, first: n });
         Some((n, frame))
     }
 
@@ -367,10 +371,11 @@ impl HomeSession {
         let again =
             matches!(&answer, ActAnswer::No { why } if why == "offline" || ACT_ASK_AGAIN.contains(&why.as_str()));
         if !again || self.lost.is_some() || asked.tries >= ACT_RETRIES {
-            return Some(HomeEvent::Did { n: asked.n, answer, late: false });
+            return Some(HomeEvent::Did { n: asked.first, answer, late: false });
         }
         let ms = ACT_RETRY_MS * f64::from(1u32 << asked.tries) * (0.75 + self.jitter / 2.0);
-        self.again = Some(AskAgain { k: asked.k, a: asked.a, tries: asked.tries + 1, at: now + ms });
+        self.again =
+            Some(AskAgain { k: asked.k, a: asked.a, tries: asked.tries + 1, at: now + ms, first: asked.first });
         None
     }
 
@@ -379,7 +384,7 @@ impl HomeSession {
         let Some(g) = self.again.take_if(|g| now >= g.at) else { return };
         self.act_n += 1;
         let n = self.act_n;
-        let asked = Asked { n, until: now + ACT_ANSWER_MS, k: g.k, a: g.a, tries: g.tries };
+        let asked = Asked { n, until: now + ACT_ANSWER_MS, k: g.k, a: g.a, tries: g.tries, first: g.first };
         if !self.ready {
             ev.extend(self.kept(asked, ActAnswer::No { why: "offline".into() }, now));
             return;
@@ -542,9 +547,8 @@ impl HomeSession {
                 let n = f["n"].as_i64().unwrap_or(-1);
                 if let Some(a) = self.asked.take_if(|a| a.n == n) {
                     ev.extend(self.kept(a, did_answer(&f), now));
-                } else if self.unresolved.as_ref().is_some_and(|u| u.n == n) {
-                    self.unresolved = None;
-                    ev.push(HomeEvent::Did { n, answer: did_answer(&f), late: true });
+                } else if let Some(u) = self.unresolved.take_if(|u| u.n == n) {
+                    ev.push(HomeEvent::Did { n: u.first, answer: did_answer(&f), late: true });
                 }
             }
             _ => {}
@@ -665,8 +669,8 @@ impl HomeSession {
         }
         if let Some(a) = self.asked.take_if(|a| now >= a.until) {
             let n = a.n;
-            ev.push(HomeEvent::Did { n, answer: ActAnswer::No { why: "timeout".into() }, late: false });
-            self.unresolved = Some(Unresolved { n, next_ask: now, wait: ACT_RETRY_MS });
+            ev.push(HomeEvent::Did { n: a.first, answer: ActAnswer::No { why: "timeout".into() }, late: false });
+            self.unresolved = Some(Unresolved { n, next_ask: now, wait: ACT_RETRY_MS, first: a.first });
         }
         if let Some(u) = self.unresolved.as_mut().filter(|u| now >= u.next_ask) {
             let n = u.n;
@@ -904,7 +908,10 @@ mod tests {
         let (_, out) = s.tick(10.0 + ACT_RETRY_MS);
         assert_eq!(out, vec![r#"{"t":"do","n":2,"k":"levelUp","a":{"to":2},"m":"0123456789abcdef"}"#.to_string()]);
         let (ev, _) = s.tick(20_000.0);
-        assert!(matches!(&ev[0], HomeEvent::Did { n: 2, answer: ActAnswer::No { why }, .. } if why == "timeout"));
+        assert!(
+            matches!(&ev[0], HomeEvent::Did { n: 1, answer: ActAnswer::No { why }, .. } if why == "timeout"),
+            "told as first asked"
+        );
     }
 
     #[test]

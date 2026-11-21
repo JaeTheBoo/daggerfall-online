@@ -575,6 +575,24 @@ fn local_level_up() {
     w.driver.checkpoint(now);
     assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "no checkpoint landed after the return");
     println!("local come back: the home took the hello again");
+    // a money act through the home (realmActs.js doAct): the spec reset, its gold the home's change
+    let ask = dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: "specReset".into(),
+        args: vec![r#"{"family":"arcane"}"#.into()],
+    };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    assert_eq!(w.driver.act_waiting(), Some("specReset"), "the act went: {:?}", w.driver.said);
+    assert!(sent.lock().unwrap().iter().any(|t| t.contains(r#""k":"specReset","a":{"family":"arcane","i":""#)));
+    let ok = until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none());
+    let e = w.driver.entity_mut().unwrap().clone();
+    assert!(
+        ok && e["arcanePath"].as_str().is_none() && e["goldPieces"].as_f64() == Some(0.0),
+        "the reset: {:?} {}",
+        w.driver.said,
+        e["goldPieces"]
+    );
+    println!("local spec reset: the path gone, its gold the home's change");
     w.driver.leave_home();
     w.tick(1.0 / 60.0, &[]);
     std::thread::sleep(Duration::from_millis(500));

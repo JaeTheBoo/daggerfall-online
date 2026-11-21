@@ -141,6 +141,8 @@ pub struct Driver {
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
+    /// A home act a window asked (doAct): its `n`, its name and its arguments.
+    act_asked: Option<(i64, String, Value)>,
     /// When the last checkpoint went (the page clock, ms).
     ckd_at: f64,
     /// The page clock at the last pump (ms): the home's clocks run on it.
@@ -316,6 +318,7 @@ impl Driver {
             home: None,
             home_tok: None,
             level_asked: None,
+            act_asked: None,
             ckd_at: 0.0,
             clock: 0.0,
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
@@ -748,6 +751,25 @@ impl Driver {
                     self.level_ask(world, *a);
                     continue;
                 }
+                Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
+                    let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
+                    self.realm_act(world, &ask.verb, a, now);
+                    continue;
+                }
+                // homeTransferWindow.js send: an accept's price must be in the wallet before it goes
+                Intent::Ui(ask) if ask.screen == "homeTransfer" && ask.verb == "accept" => {
+                    let price = ask.args.get(3).and_then(|p| p.parse::<f64>().ok()).unwrap_or(0.0).floor().max(0.0);
+                    let have = self.entity.as_ref().map_or(0.0, |s| {
+                        let (c, p) = dfo_rulesc::net::realm::home_change::count_gold(s);
+                        c + p
+                    });
+                    if price > 0.0 && have < price {
+                        // accountClient.js REFUSAL_TEXT["realm-gold"]
+                        self.said.push("The realm holds less gold for this character than that costs.".into());
+                        continue;
+                    }
+                    dfo_net::ui::route(ask, &mut world.books)
+                }
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     world.route_ui(ask, &links)
@@ -917,9 +939,21 @@ impl Driver {
                         None => self.back_to_pick(account_refusal_text("no-data")),
                     }
                 }
-                HomeEvent::Did { n, answer, late } if self.level_asked == Some(n) || late => {
+                HomeEvent::Did { n, answer, .. } if self.level_asked == Some(n) => {
                     self.level_asked = None;
                     self.level_answered(answer, world);
+                }
+                HomeEvent::Did { n, answer, .. } if self.act_asked.as_ref().is_some_and(|a| a.0 == n) => {
+                    if let Some((_, k, _)) = self.act_asked.take() {
+                        self.act_answered(&k, answer, world);
+                    }
+                }
+                // takeChange: a change the home told, placed in the save as it comes (the act's gold among them)
+                HomeEvent::Change(ch) => {
+                    if let Some(save) = self.entity.as_mut() {
+                        dfo_rulesc::net::realm::home_change::place_change(save, Some(&ch), None);
+                    }
+                    self.level_shown(world);
                 }
                 // onServerFields: the server's fields the home told over the save the page holds
                 HomeEvent::Checkpointed { set, answer, .. } => {
@@ -942,7 +976,7 @@ impl Driver {
                         }
                     }
                 }
-                HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Back { .. } => {}
+                HomeEvent::Did { .. } | HomeEvent::Back { .. } => {}
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
                     if self.place.is_none() {
@@ -986,6 +1020,73 @@ impl Driver {
     /// first; with none, the rule runs here (doAct's `runHere`, levelUpAct.js:levelUpAct).
     // shortcut: with no home the level stands for this session only (the join's write is realm_saves.rs's, not yet
     // driven here); upgrade once the driver drives it.
+    /// realmActs.js doAct for a window's act `k` (bankActAsk.js bankAsk, specGuide.js's reset, the yard's and the
+    /// court's): its rule's refusal said here, else asked of the home after a checkpoint, a money act with its own id.
+    /// One at a time; with no home the act is refused, since online the page never runs it alone.
+    fn realm_act(&mut self, world: &mut NetWorld, k: &str, a: Value, now: f64) {
+        if let Some(why) = self.act_refusal(k, &a) {
+            self.said.push(why);
+            return;
+        }
+        if self.act_asked.is_some() || self.level_asked.is_some() {
+            // oneText
+            self.said.push("Wait for the realm to answer your last change.".into());
+            return;
+        }
+        let a = dfo_net::realm_acts::act_args(k, a, || (rand01() * 256.0) as u8);
+        self.checkpoint(now);
+        let Some((n, frame)) = self.home.as_mut().and_then(|h| h.act(k, a.clone(), now)) else {
+            self.said.push(dfo_net::realm_acts::refusal_words("offline", false));
+            return;
+        };
+        self.relay_socks.send(HOME_SOCK, frame);
+        self.act_asked = Some((n, k.to_string(), a));
+        let _ = world;
+    }
+
+    /// ACT_REFUSALS: the rule's own check, which changes nothing. Most money acts' windows checked their purse
+    /// already, so only the spec reset's is asked here (specReset.js specResetRefusal).
+    fn act_refusal(&self, k: &str, a: &Value) -> Option<String> {
+        let save = self.entity.as_ref()?;
+        if k != "specReset" {
+            return None;
+        }
+        use dfo_sysb::sw::spec_reset::{reset_gold, spec_reset_refusal, Family};
+        let family = a["family"].as_str().and_then(Family::of);
+        let field = if a["family"] == "arcane" { "arcanePath" } else { "martialPath" };
+        let held = save[field].as_str().is_some_and(|s| !s.is_empty());
+        let (c, p) = dfo_rulesc::net::realm::home_change::count_gold(save);
+        // shortcut: the Empire's account is not counted (it is the judge's to draw on); upgrade with the bank books
+        spec_reset_refusal(family, held, reset_gold(c + p, None), true)
+    }
+
+    /// realmActs.js answered and lined: a yes lands the server's fields; a money act's gold is the home's change,
+    /// already placed as it came (takeChange), and the page runs no half of its own here, so lined's fix is none.
+    // shortcut: no page half runs on a yes (a bank window's transaction words, a ship's scenes); upgrade as each
+    // window is ported and hands its half here.
+    fn act_answered(&mut self, k: &str, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+        use dfo_net::realm_session::ActAnswer;
+        match answer {
+            ActAnswer::Yes { set, .. } => {
+                if let Some(save) = self.entity.as_mut() {
+                    for (f, v) in set.iter() {
+                        save[f.as_str()] = v.clone();
+                    }
+                }
+                self.level_shown(world);
+            }
+            ActAnswer::No { why } => {
+                self.said.push(dfo_net::realm_acts::refusal_words(&why, dfo_net::realm_acts::gold_kind(k)));
+            }
+        }
+    }
+
+    /// The act asked last and not yet answered (its name).
+    #[cfg(test)]
+    pub fn act_waiting(&self) -> Option<&str> {
+        self.act_asked.as_ref().map(|a| a.1.as_str())
+    }
+
     fn level_ask(&mut self, world: &mut NetWorld, a: dfo_intent::LevelAsk) {
         use dfo_intent::LevelAsk;
         let Some(me) = self.me() else { return };
