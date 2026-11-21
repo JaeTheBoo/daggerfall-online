@@ -1442,7 +1442,7 @@ fn live_menu(d: &MenuData, p: &Player) -> MenuData {
         d.journal = quest_journal(p, &d.journal.on);
     }
     // statsSections: the Vendor page follows the Stats tab's own (vendorPage.js VENDOR_PAGE_SECTIONS)
-    if d.pause_tab == PauseTab::Stats {
+    if d.pause_tab == PauseTab::Stats && p.vendor_shown {
         for (id, label) in dfo_ui_enhanced::menu::enhanced_menu::VENDOR_PAGE_SECTIONS {
             if !d.journal.rail.iter().any(|r| r.id == id) {
                 d.journal.rail.push(JournalRow { id: id.into(), label: label.into(), ..JournalRow::default() });

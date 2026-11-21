@@ -1201,6 +1201,13 @@ impl Driver {
                     self.realm_act(world, "plea", json!({ "p": p }), now);
                     continue;
                 }
+                // pkg-worldhosts: the Vendor page's rail entry (enhancedMenu.js statsSections) opens vendorPage
+                Intent::Ui(ask)
+                    if ask.screen == "door" && ask.verb == dfo_ui_enhanced::menu::enhanced_menu::VENDOR_DOOR =>
+                {
+                    self.vendor_door(world, books, now);
+                    continue;
+                }
                 Intent::Ui(ask) if ask.screen == dfo_net::realm_acts::REALM_ACT_SCREEN => {
                     let a = ask.args.first().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(json!({}));
                     self.realm_act(world, &ask.verb, a, now);
@@ -1295,6 +1302,15 @@ impl Driver {
     }
 
     /// marketBook.myVendors for the character playing; its answer lays the page (NetWorld::heard_account).
+    /// vendorPage.js drawVendorPage: the page opens only while vendorPageShown, and reads the traders afresh.
+    fn vendor_door(&mut self, world: &mut NetWorld, books: &dfo_net::acts::ActBooks, now: f64) {
+        use dfo_intent::WorldSource;
+        let Some(mut p) = world.player().cloned().filter(|p| p.vendor_shown) else { return };
+        p.vendor.get_or_insert_with(Default::default);
+        world.set_player(Some(p));
+        self.vendor_mine(books, now);
+    }
+
     fn vendor_mine(&mut self, books: &dfo_net::acts::ActBooks, now: f64) {
         let c = books.character.clone().map_or(Value::Null, Value::String);
         if let Ok(a) = dfo_net::account_routes::account_market_my_vendors(&c) {

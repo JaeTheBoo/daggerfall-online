@@ -744,6 +744,11 @@ impl WorldSource for OnlineWorld {
         self.driver.pump(&mut self.world, now);
         // verbs: the level-up act asks for the level after the one the world says
         self.books.level = self.world.player().map(|p| i64::from(p.level));
+        // pkg-worldhosts: vendorPage.js vendorPageShown, world.js shown (vendorMarketOpen and goldOk: online here)
+        let shown = self.book.towns.market_open(true);
+        if let Some(p) = self.world.player_mut().filter(|p| p.vendor_shown != shown) {
+            p.vendor_shown = shown;
+        }
         self.driver.send_acts(&mut self.world, &mut self.books, now);
         self.step(dt, now);
     }

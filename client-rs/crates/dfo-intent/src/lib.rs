@@ -353,6 +353,9 @@ pub struct Player {
     /// The notice board's traders page, while the player stands at a board.
     #[serde(default)]
     pub vendor: Option<Vendor>,
+    /// vendorPage.js `vendorPageShown`: a realm character with the market open (vendorHost.js `vendorMarketOpen`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub vendor_shown: bool,
     /// The level-up rollout, while one is open.
     #[serde(default)]
     pub level_up: Option<LevelUp>,
