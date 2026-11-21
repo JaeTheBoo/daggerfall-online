@@ -979,6 +979,10 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             s.filter = OPT_FILTERS.iter().position(|f| f.0 == id).unwrap_or(0);
             pick_row(s, None);
         }
+        MenuRequest::SetSegment { key, at } if port_switch(&key).is_some() => {
+            let k = port_switch(&key).expect("matched");
+            return Ok(Out::Pref(k, (at == 1).to_string()));
+        }
         MenuRequest::SetSegment { key, at } => return Ok(segment_pref(&key, at, store).map_or(Out::None, pref)),
         MenuRequest::Step { key, delta } => {
             let next = law(&key).and_then(|l| Some((l.key.as_str(), step_value(l, store.raw(l), delta, false)?)));
@@ -1547,6 +1551,27 @@ impl Ctl {
     }
 }
 
+/// enhancedMenu.js prefRow's switches (`!!getPref(key)`, off unless set), by their settings row, and the store key
+/// each is kept under.
+const PORT_SWITCHES: [(&str, &str); 11] = [
+    ("port:padCursorAssist", "Prefs/padCursorAssist"),
+    ("port:touchAnalogStick", "Prefs/touchAnalogStick"),
+    ("port:touchGyroLook", "Prefs/touchGyroLook"),
+    ("port:touchHaptics", "Prefs/touchHaptics"),
+    ("port:touchFullscreen", "Prefs/touchFullscreen"),
+    ("port:shopHidden", "Prefs/shopHidden"),
+    ("port:standingAll", "Prefs/standingAll"),
+    ("port:showFps", "Prefs/showFps"),
+    ("port:skipStartVideo", "Prefs/skipStartVideo"),
+    ("port:autoUpdates", "Prefs/autoUpdates"),
+    ("port:reducedMotion", "Prefs/reducedMotion"),
+];
+
+/// The store key of a port switch's row, None for any other row.
+fn port_switch(item: &str) -> Option<&'static str> {
+    PORT_SWITCHES.iter().find(|(i, _)| *i == item).map(|(_, k)| *k)
+}
+
 const ALL_OFF: &str = "Turn Everything Off";
 /// FEATURES_RESTORE_PREF: what All off turned off, by row, for Restore.
 const RESTORE_KEEP: &str = "UI/FeaturesRestore";
@@ -1646,8 +1671,14 @@ fn setting_row(item: &str, store: &Store) -> Option<SettingRow> {
         None if item.contains('/') => vec![RowKind::Classic],
         _ => Vec::new(),
     };
+    let port = port_switch(item);
     let (value, locked) = match (segments(l, raw), l.kind.as_str()) {
         (Some((labels, at)), _) => (RowValue::Bar { labels, at }, false),
+        // enhancedMenu.js prefRow: a port switch, Off or On, in the player's own store
+        (None, "open") if port.is_some() => {
+            let on = port.is_some_and(|k| store.get(k, "false") == "true");
+            (RowValue::Bar { labels: vec!["Off".into(), "On".into()], at: usize::from(on) }, false)
+        }
         (None, "number") => (RowValue::Step(format_value(l, raw)), false),
         (None, "colour" | "text") => (RowValue::Value(format_value(l, raw)), false),
         (None, "open") => (RowValue::Action("Open".into()), false),
@@ -2631,6 +2662,20 @@ mod tests {
         ctl.act(Q::Defaults, &saved);
         ctl.act(Q::Answer(Answer::Yes), &saved);
         assert_eq!(ctl.st.b, saved.reset_defaults());
+    }
+
+    #[test]
+    fn a_port_switch_row_is_a_bar_kept_in_the_store() {
+        let mut store = Store::default();
+        let row = super::setting_row("port:showFps", &store).unwrap();
+        assert!(matches!(row.value, RowValue::Bar { at: 0, .. }));
+        store.set("Prefs/showFps", "true".into());
+        let row = super::setting_row("port:showFps", &store).unwrap();
+        assert!(matches!(row.value, RowValue::Bar { at: 1, .. }));
+        let mut d = super::samples::menu::data(Mode::Pause, Section::Home);
+        let out =
+            menu_act(&mut d, MenuRequest::SetSegment { key: "port:showFps".into(), at: 0 }, Skin::Enhanced, &store);
+        assert_eq!(out, Ok(Out::Pref("Prefs/showFps", "false".into())));
     }
 
     #[test]
