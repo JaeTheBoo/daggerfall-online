@@ -61,6 +61,9 @@ pub struct TownMap {
     pub height: usize,
     pub cells: Vec<Vec<u8>>,
     pub origin: [f32; 2],
+    /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
+    /// yardSitesOf), in the location's frame about `origin`.
+    pub yards: Vec<dfo_worldrules::yards::YardSite>,
 }
 
 impl TownMap {
@@ -76,7 +79,34 @@ impl TownMap {
             block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
         };
         let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2] }
+        // pkg-worldhosts: the yards' law over the town's blocks (merchantYardSites.js yardSitesOf)
+        // shortcut: no measures (the blocks' buildings, props and flats kept clear: yardMeasuresOf needs the models'
+        // boxes); JS's `measures = {}` default.
+        let rmb = |raw: &String| -> Option<dfo_assets::blocks::RmbBlock> {
+            if let Some(r) = own.and_then(|o| o.blocks.get(raw)) {
+                return Some(r.clone());
+            }
+            let name = blocks.check_name(raw);
+            (!name.is_empty()).then(|| blocks.block_by_name(&name).ok()).flatten().and_then(|b| b.rmb_block)
+        };
+        let laid = grid.block_names.iter().take(grid.width * grid.height).enumerate().map(|(i, raw)| {
+            let r = rmb(raw);
+            let f = r.as_ref().map(|r| &r.fld_header);
+            dfo_rulesj::town_yards_law::TownBlock {
+                x: i % grid.width.max(1),
+                y: i / grid.width.max(1),
+                name: Some(raw.clone()),
+                auto_map: f.map(|f| f.auto_map_data.clone()).filter(|a| !a.is_empty()),
+                tiles: f.map(|f| {
+                    let g = &f.ground_data.ground_tiles;
+                    g.iter().map(|col| col.iter().map(|t| u32::from(t.texture_record)).collect()).collect()
+                }),
+            }
+        });
+        let layout =
+            dfo_rulesj::town_yards_law::TownLayout { width: grid.width, height: grid.height, blocks: laid.collect() };
+        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &Default::default());
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards }
     }
 }
 

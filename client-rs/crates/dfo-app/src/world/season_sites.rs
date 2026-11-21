@@ -11,7 +11,7 @@ use dfo_terrain::roadband::near_road;
 use dfo_terrain::roadclearance::UNITS_PER_METRE;
 use dfo_terrain::roads::RoadNet;
 use dfo_terrain::sampler::TERRAIN_SIZE;
-use dfo_trades::pass::world::{season_stage_at, stage_fissures, BayScan, Fissure};
+use dfo_trades::pass::world::{season_stage_at, stage_fissures, BayScan, Fissure, OnRoad};
 use serde_json::json;
 
 /// The gate scan as seasonWorld.js reads it (`byRegion`, `towns`, `townAt`).
@@ -71,7 +71,7 @@ impl SeasonSites {
                     m * UNITS_PER_METRE,
                 )
             };
-            let rn: Option<&dyn Fn(i64, i64, [f64; 2], f64) -> bool> = paths.is_some().then_some(&on_road);
+            let rn: Option<OnRoad> = paths.is_some().then_some(&on_road);
             self.list = stage_fissures(at.n, at.stage, &bay_scan_of(scan), rn);
         }
         let (ox, oy) = (i64::from(origin.0), i64::from(origin.1));

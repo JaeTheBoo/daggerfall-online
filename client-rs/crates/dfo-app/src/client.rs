@@ -156,6 +156,8 @@ pub struct Client {
     pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
     /// The season's fissures over the Bay's scan (world/season_sites.rs).
     pub season_sites: crate::world::season_sites::SeasonSites,
+    /// The town's merchant yards standing (world/yards_host.rs).
+    pub yards: crate::world::yards_host::YardsHost,
 }
 
 impl Client {
@@ -246,6 +248,7 @@ impl Client {
             dragon_sky: Default::default(),
             seat_map: None,
             season_sites: Default::default(),
+            yards: Default::default(),
         }
     }
 
@@ -571,6 +574,20 @@ impl Client {
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
+        // pkg-worldhosts: the town's merchant yards (src/scenes/merchantYardsHost.js frame), outdoors on the town's own
+        let town = loaded.and_then(|l| l.town.as_ref()).filter(|_| outside);
+        let sites: Vec<_> = town
+            .map(|t| {
+                let o = t.origin.map(f64::from);
+                let at = |s: &dfo_worldrules::yards::YardSite| dfo_worldrules::yards::YardSite {
+                    x: o[0] + s.x,
+                    z: o[1] + s.z,
+                    ..s.clone()
+                };
+                t.yards.iter().map(at).collect()
+            })
+            .unwrap_or_default();
+        self.yards.frame(&sites, &|x, z| hf.ground_at(x, z), Some(eye), self.clock_ms);
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
         // hosts3-feeds: the dev test room's ask, offline

@@ -61,6 +61,7 @@ pub mod veil_party;
 #[allow(dead_code)]
 pub mod travel_dungeons;
 pub mod wind;
+pub mod yards_host;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
 /// wears the window style), or its own emission map (`glow`, drawn as it is).
