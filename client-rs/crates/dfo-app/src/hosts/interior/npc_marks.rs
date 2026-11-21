@@ -6,8 +6,7 @@
 //! routeMark, against FACTION.TXT and the room's building). Only bodies the Morrowind lane stands are marked (a classic
 //! sprite's picture is its own mark), and the client stands no such lane yet, so each candidate's body height is 0
 //! and nothing is placed.
-// shortcut: no work pool is read (npcSession's npcsWithWork: the client stands no talk session), and each candidate's
-// body height stays 0 until a Morrowind people lane stands in dfo-app.
+// shortcut: each candidate's body height stays 0 until a Morrowind people lane stands in dfo-app.
 
 use std::collections::BTreeMap;
 
@@ -134,6 +133,7 @@ pub fn room_candidates(
     building: Option<super::context::Building>,
     fs: &Factions,
     pools: &Pools,
+    work: &super::work::Work,
 ) -> Vec<MarkCandidate> {
     people
         .iter()
@@ -148,7 +148,8 @@ pub fn room_candidates(
                     let individual = fs.dict.get(&id).is_some_and(|f| f.faction_type == INDIVIDUAL);
                     individual && pools.quest_factions.contains(&id)
                 },
-                ..Default::default()
+                // the work pool's questor (world.js offersWork), where the person's faction is known
+                offers_work: fs.dict.contains_key(&(p.faction_id as i64)) && work.offers(p.position),
             };
             let kind = mark_kind(&ask)?;
             Some(MarkCandidate { id: format!("room:{i}"), kind, feet: p.pos, height: 0.0 })
@@ -200,14 +201,14 @@ mod tests {
             position: 0,
         };
         let host = super::super::context::InteriorPerson { faction_id: 500.0, active: Some(true) };
-        let c = room_candidates(&[(p.clone(), host.clone())], shop, &fs, &Pools::default());
+        let c = room_candidates(&[(p.clone(), host.clone())], shop, &fs, &Pools::default(), &Default::default());
         assert_eq!((c.len(), c[0].height), (1, 0.0));
         assert!(place_marks(&c, [0.0, 1.7, 0.0], 0.0, false).is_empty(), "a classic sprite wears no mark");
         // an Individual a live quest holds is the quest's; the arena's herald holds an office
         fs.dict.insert(600, dfo_sheet::faction::Faction { id: 600, faction_type: 4, ..Default::default() });
         let q = super::super::doors::RoomPerson { faction_id: 600.0, ..p.clone() };
         let pools = Pools { quest_factions: vec![600] };
-        let c = room_candidates(&[(q, host.clone())], None, &fs, &pools);
+        let c = room_candidates(&[(q, host.clone())], None, &fs, &pools, &Default::default());
         assert_eq!(c[0].kind, MarkKind::Quest);
         let herald = super::super::doors::RoomPerson { archive: 183, record: 5, position: 0x4152_4e01, ..p.clone() };
         assert!(arena_officer(&herald) && !arena_officer(&p));

@@ -30,6 +30,7 @@ pub mod instance;
 pub mod npc_marks;
 pub mod people;
 pub mod swing;
+pub mod work;
 
 use crate::hosts::windows;
 use dfo_tail::decor::usage::DecorUse;
@@ -105,6 +106,8 @@ pub struct Step {
     how: Way,
 }
 
+// one step is held at a time, so the room's wider variant costs nothing worth a box
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq)]
 enum Way {
     /// Into a building's room through `door` (the street's grid frame), its building's other doors beside it; the
@@ -220,6 +223,8 @@ pub struct InteriorHosts {
     /// The marks' pools (the live quests' Individuals), set by the client; the room's candidates read again on a change.
     pools: npc_marks::Pools,
     pools_changed: bool,
+    /// The town's work pool (npcSession npcsWithWork), for the work mark.
+    work: work::Work,
     /// The building key of the room shown (the decor list's answer is matched to it).
     room_key: Option<u64>,
     /// The street door's matrix the room was entered by (the JS's building origin, `buildingOrigin`).
@@ -371,6 +376,14 @@ impl InteriorHosts {
                 // the room's placed pieces, asked of the service where it is an online home
                 if let (Some(_), Some(key)) = (self.decor_room.home.as_ref(), self.next_key.take()) {
                     self.homes.list_decor(self.decor_room.map_id, key);
+                }
+                if let Some(a) = arena2.as_deref() {
+                    if self.faction_file.is_none() {
+                        self.faction_file = people::factions(a).ok();
+                    }
+                    if let Some(file) = self.faction_file.as_ref() {
+                        self.work.read_town(a, &street, file, &mut rand01);
+                    }
                 }
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
@@ -670,7 +683,7 @@ impl InteriorHosts {
                 None => Default::default(),
             }
         });
-        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools);
+        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools, &self.work);
     }
 
     /// An action door of the room on the ray, in reach: a press swings it (attachInteriorDoorSounds onDoorState), a
@@ -1127,7 +1140,7 @@ impl InteriorHosts {
             }
         }
         if let Some(fs) = self.factions.as_ref().filter(|_| self.pools_changed) {
-            self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools);
+            self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools, &self.work);
         }
         self.pools_changed = false;
         self.marks.step(f);

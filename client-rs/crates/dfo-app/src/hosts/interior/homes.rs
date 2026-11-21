@@ -96,7 +96,6 @@ impl Homes {
     }
 
     /// `known`.
-    #[cfg(test)]
     pub fn known(&self, map_id: u32) -> bool {
         self.towns.contains_key(&map_id)
     }
@@ -536,7 +535,7 @@ mod tests {
         assert!(matches!(door_rung(&mut h, &ask(78, true)), Rung::Menu(_)));
         assert!(matches!(h.pick(MENU, "KeyS", 0), Pick::Box(b) if b.screen == SALE));
         assert_eq!(h.pick(SALE, "KeyY", 0), Pick::Asked);
-        assert_eq!(h.asks.pop().map(|a| a.route), Some("accountHomes.release".into()));
+        assert_eq!(h.asks.pop().map(|a| a.route), Some("accountHomes.release"));
         assert!(matches!(h.pick(MENU, "KeyT", 0), Pick::Intent(dfo_intent::Intent::Ui(a)) if a.verb == "transfer"));
         assert_eq!(h.pick(MENU, "KeyG", 0), Pick::GoIn);
     }
