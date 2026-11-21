@@ -333,6 +333,7 @@ impl Scenes3Hosts {
         self.serpent.frame(f, out);
         self.tick_snow(f);
         self.tick_forecast(f);
+        self.saddle.step(f);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
         self.dragon_keep.tick(feet);
         self.stand_towns();
