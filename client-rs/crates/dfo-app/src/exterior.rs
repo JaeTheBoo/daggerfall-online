@@ -794,6 +794,16 @@ impl Ground {
         self.mid.as_mut()?.mesh(self.town_pixel, centre, |x, y| pixels.contains_key(&(x, y)), h.finish())
     }
 
+    // pkg-worldhosts-passes
+    /// The pixels held as the snow reads them (src/scenes/snowGround.js): each map pixel, its south-west corner in the
+    /// scene, its height samples, its grid normals, its tile bytes (row 0 south) and its ground archive.
+    pub fn snow_pixels(&self) -> Vec<((i32, i32), [f32; 2], &[f32], &[f32], &[u8], u16)> {
+        let held = self.pixels.iter();
+        held.map(|(&k, p)| (k, corner(k, self.town_pixel), &p.samples[..], &p.normals[..], &p.tiles[..], p.archive))
+            .collect()
+    }
+    // pkg-worldhosts-passes end
+
     /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
     pub fn deep_pixels(&self) -> Vec<crate::world::deep::DeepEntry<'_>> {
         let held = self.pixels.iter();

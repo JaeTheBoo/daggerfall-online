@@ -7,7 +7,8 @@
 //! - the aurora (src/scenes/auroraHost.js draw through scenes/shared.js createSkyController: over the sky);
 //! - the jungle's haze (src/scenes/jungleHost.js: the sky's half, over the sky after the aurora);
 //! - the New Era (src/scenes/newEraHost.js draw: after the world, the Rocket's place);
-//! - the snow's surface and world particles: passes stood, no host hands them a frame yet.
+//! - the snow's surface (src/scenes/snowfallHost.js draw: with the opaque world, after the ground);
+//! - world particles (renderer.js drawWorldParticleEffects): the running effects' streams, none run yet.
 
 use dfo_hosts::ambient::{Kind, AL_INSTANCE_FLOATS};
 use dfo_hosts::land::aurora::AuroraDraw;
@@ -98,6 +99,7 @@ impl HostedPasses {
         d.haze_law = haze.and_then(|h| h.haze);
         d.new_era = out.new_era.take();
         d.aurora_light = out.aurora_light.take();
+        d.snow = std::mem::take(&mut out.snow);
     }
 
     /// auroraHost.js withAuroraLight: the aurora's light added to the night's ambient (the moon's term's, which every
