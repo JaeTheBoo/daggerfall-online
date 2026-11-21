@@ -7,7 +7,7 @@
 use dfo_arena::card::hud::{card_hud_model, event_line, holdem_refusal, HudIn, HudModel, HudOnline};
 use dfo_arena::card::law::Action;
 use dfo_arena::card::remote::RemoteCardTable;
-use dfo_arena::card::session::{buy_in_range, seat_patrons, CardTableSession, PlayerIn, Stakes};
+use dfo_arena::card::session::{buy_in_range, seat_patrons, CardTableSession, PlayerIn, SessionEvent, Stakes};
 use serde_json::{json, Value};
 
 /// worldModes.js CARD_SIT_AGAIN_MS: a sit the gate or a `busy` kept is said again after this.
@@ -297,7 +297,6 @@ impl CardTable {
     }
 
     /// The cloth's bodies now, as views on the renderer.
-    // shortcut: the relay's table draws no cloth (cardSceneForTable over RemoteCardTable); upgrade with its frames.
     pub fn cloth_views(
         &mut self,
         gpu: &dfo_render::Gpu,
@@ -305,9 +304,17 @@ impl CardTable {
         now: f64,
     ) -> Result<Vec<dfo_render::movers::MeshView>, String> {
         let Some(g) = self.seat.as_mut() else { return Ok(Vec::new()) };
-        let (Some(c), Some(s)) = (g.cloth.as_mut(), g.local.as_ref()) else { return Ok(Vec::new()) };
-        let view = super::card_cloth::view_of(&s.view());
-        let p = c.poses(now / 1000.0, Some(&view), None);
+        let Some(c) = g.cloth.as_mut() else { return Ok(Vec::new()) };
+        // the relay's view is the session view's shape (RemoteCardTable view)
+        let view = match (g.local.as_ref(), g.remote.as_ref()) {
+            (Some(s), _) => Some(super::card_cloth::view_of(&s.view())),
+            (None, Some(r)) => r
+                .view()
+                .and_then(|v| serde_json::from_value::<dfo_arena::card::session::SessionView>(v).ok())
+                .map(|v| super::card_cloth::view_of(&v)),
+            (None, None) => return Ok(Vec::new()),
+        };
+        let p = c.poses(now / 1000.0, view.as_ref(), None);
         self.cloth_draw.views(gpu, r, &p)
     }
 
@@ -430,6 +437,22 @@ impl CardTable {
             r.need_look = false;
         }
         let events = r.drain();
+        // cardSceneForTable: the relay's seats are the room's chairs, mine the one I sit in; a table of other chairs
+        // is no cloth of this room's
+        let chairs = r.state.as_ref().and_then(|s| s["chairs"].as_u64()).map(|n| n as usize);
+        if g.cloth.is_none() && chairs == Some(g.chair_seats.len()) {
+            let seat_of: Vec<usize> = (0..g.chair_seats.len()).collect();
+            let mine = g.chair as usize;
+            g.cloth = g.frame.as_ref().and_then(|f| super::card_cloth::scene_for(f, &g.chair_seats, &seat_of, mine, 0));
+        } else if chairs.is_some_and(|n| n != g.chair_seats.len()) {
+            g.cloth = None;
+        }
+        if let Some(c) = g.cloth.as_mut() {
+            let evs = events.iter().filter_map(|e| serde_json::from_value::<SessionEvent>(e.clone()).ok());
+            for e in evs.filter_map(|e| super::card_cloth::event_of(&e)) {
+                c.on_event(&e, |seat, k| r.hole_of(seat as i64, k) as i32);
+            }
+        }
         let names: Vec<String> = r
             .state
             .as_ref()
