@@ -155,39 +155,92 @@ impl NetRows {
     }
 }
 
-/// The town at the player's place: MAPS.BSA's row on its pixel ([`crate::places::bay_row`], the offline client's own
-/// place lookup), read once per pixel. Only towns (location types 0..=7, src/scenes/townPanelHost.js
-/// PANEL_TOWN_TYPES' range) are towns here.
-// shortcut: capital left None (capitalCentrePixel not ported); fill it when the capitals' book is read in Rust.
-pub fn town_at(arena2: Option<&std::path::Path>, place: Option<&dfo_intent::Place>) -> Option<TownHere> {
+// pkg-worldhosts-passes
+/// The town at the player's place (townPanelHost.js `panelTownOf`'s `loc`), read once per pixel: a capital's slice
+/// stands as its capital (its own map id, its name and centre pixel off the places bake), a place past the Bay as the
+/// bake's Arena place (`arenaPlaceId`, its kind's location type), else MAPS.BSA's row on the pixel
+/// ([`crate::places::bay_row`]). Only towns (location types 0..=7) are towns here. Until the bake lands the Bay's rows
+/// answer alone.
+// shortcut: a capital's slice is read as the capital itself (its map id the capital's), so no district line shows; the
+// slices' names (tamrielCapitals.js sliceName) are not ported.
+pub fn town_at(
+    arena2: Option<&std::path::Path>,
+    place: Option<&dfo_intent::Place>,
+    bake: Option<&dfo_scene::places::PlacesBake>,
+) -> Option<TownHere> {
     use std::sync::Mutex;
-    type Seen = Option<((i32, i32), Option<TownHere>)>;
+    type Seen = Option<((i32, i32), bool, Option<TownHere>)>;
     static LAST: Mutex<Seen> = Mutex::new(None);
-    let (arena2, place) = (arena2?, place?);
+    let place = place?;
     if !matches!(place, dfo_intent::Place::Exterior { .. }) {
         return None;
     }
     let px = place.pixel()?;
     let mut last = LAST.lock().ok()?;
-    if let Some((at, t)) = last.as_ref() {
-        if *at == px {
+    if let Some((at, baked, t)) = last.as_ref() {
+        if *at == px && *baked == bake.is_some() {
             return t.clone();
         }
     }
-    let t = crate::places::bay_row(arena2, place).ok().flatten().and_then(|loc| {
-        let e = &loc.map_table_data;
-        (e.location_type <= 7).then(|| TownHere {
-            map_id: f64::from(e.map_id),
-            location_type: i64::from(e.location_type),
-            name: loc.name.clone(),
-            px: px.0,
-            py: px.1,
-            capital: None,
-        })
-    });
-    *last = Some((px, t.clone()));
+    let t = town_of(arena2, place, px, bake);
+    *last = Some((px, bake.is_some(), t.clone()));
     t
 }
+
+fn town_of(
+    arena2: Option<&std::path::Path>,
+    place: &dfo_intent::Place,
+    (x, y): (i32, i32),
+    bake: Option<&dfo_scene::places::PlacesBake>,
+) -> Option<TownHere> {
+    use dfo_rulesg::past_bay_rows::{arena_kind_type, arena_place_id, capital_place_id, StoodPlace};
+    if let Some(b) = bake {
+        if let Some((k, _, _, _)) = b.capital_on(x, y) {
+            let pin = b.capitals.get(k)?.as_ref()?;
+            let name = dfo_rulesy::capital_pixels::CAPITALS.get(k)?.name.to_string();
+            return Some(TownHere {
+                map_id: f64::from(capital_place_id(k as f64, 0.0)),
+                location_type: 0,
+                name: name.clone(),
+                px: x,
+                py: y,
+                capital: Some((k, name, pin.px, pin.py)),
+            });
+        }
+        if let Some(a) = b.arena_on(x, y) {
+            let ty = arena_kind_type(&a.kind)?;
+            let stood = StoodPlace {
+                name: a.name.clone(),
+                bx: f64::from(a.bx),
+                by: f64::from(a.by),
+                kind: a.kind.clone(),
+                port: a.port,
+                pinned: false,
+                province_index: f64::from(a.province_index),
+                id: f64::from(a.id),
+            };
+            return Some(TownHere {
+                map_id: f64::from(arena_place_id(&stood)),
+                location_type: ty as i64,
+                name: a.name.clone(),
+                px: x,
+                py: y,
+                capital: None,
+            });
+        }
+    }
+    let loc = crate::places::bay_row(arena2?, place).ok().flatten()?;
+    let e = &loc.map_table_data;
+    (e.location_type <= 7).then(|| TownHere {
+        map_id: f64::from(e.map_id),
+        location_type: i64::from(e.location_type),
+        name: loc.name.clone(),
+        px: x,
+        py: y,
+        capital: None,
+    })
+}
+// pkg-worldhosts-passes end
 
 impl NetRows {
     /// The frame's rows with the town the player stands in.
@@ -928,7 +981,7 @@ mod tests {
         assert_eq!(r.town_name(9.0).as_deref(), Some("T"));
         assert_eq!(r.town_name(8.0), None);
         assert_eq!(r.econ_town(), Some((9.0, 0.0, 3, 4)));
-        assert!(town_at(None, None).is_none());
+        assert!(town_at(None, None, None).is_none());
     }
 
     #[test]
