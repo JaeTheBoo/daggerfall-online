@@ -234,6 +234,13 @@ pub struct Feed {
     pub relay_offset_ms: Option<f64>,
     /// The Bay gate's kills heard about the relay's day (gateLink.js `fellAt`): `(day, at)`.
     pub gate_falls: Vec<(f64, f64)>,
+    // pkg-winrows-chase2
+    /// The Elite boards' door is handed (world.js timersSource `doors`: `egClient ? { board } : null`).
+    pub board_door: bool,
+    /// The Sky-Ketch station of the province stood in, while the relay keeps the stations past the Bay
+    /// (ketchStanding.js `ketchStationsStanding() && ketchStationHere(pixel)`).
+    pub ketch_here: Option<f64>,
+    // pkg-winrows-chase2 end
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,

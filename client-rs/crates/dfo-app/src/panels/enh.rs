@@ -363,11 +363,14 @@ fn local_offset_min(_ms: f64) -> f64 {
     0.0
 }
 
-/// The schedule's doors the Timers window reads off the feed: the Bay gate's kills heard (empty offline).
-/// shortcut: the serpent's kills, the boards' door and the ketch stations answer none and the provinces their fallback
-/// (as the event board's host); the serpent's word is the outdoor scene's and is not on the panels' feed.
+/// The schedule's doors the Timers window reads off the feed: the Bay gate's kills heard (empty offline), the Elite
+/// boards' door and the ketch station stood in (timer_doors.rs).
+/// shortcut: the serpent's kills answer none and the provinces their fallback (as the event board's host); the
+/// serpent's word is the outdoor scene's and is not on the panels' feed.
 struct Heard<'a> {
     gate_falls: &'a [(f64, f64)],
+    board: bool,
+    ketch: Option<f64>,
 }
 
 impl dfo_events::board::timers::TimerHost for Heard<'_> {
@@ -378,10 +381,10 @@ impl dfo_events::board::timers::TimerHost for Heard<'_> {
         None
     }
     fn board_door(&self) -> bool {
-        false
+        self.board
     }
     fn ketch_station_here(&self, _x: f64, _y: f64) -> Option<f64> {
-        None
+        self.ketch
     }
     fn province_name(&self, _lane: f64, fallback: Option<&str>) -> String {
         fallback.unwrap_or_default().to_string()
@@ -553,7 +556,11 @@ impl EnhPanel {
                     Some(Over::Timers(t)) => {
                         // pkg-winrows-relayfeeds: the relay's clock once heard, and the gate's kills
                         let now = wall_ms() + c.feed.relay_offset_ms.unwrap_or(0.0);
-                        let host = Heard { gate_falls: &c.feed.gate_falls };
+                        let host = Heard {
+                            gate_falls: &c.feed.gate_falls,
+                            board: c.feed.board_door,
+                            ketch: c.feed.ketch_here,
+                        };
                         let t = timers_at(t, now, c.feed.gate_lanes_ok, &host);
                         s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
                     }
@@ -1892,7 +1899,7 @@ mod relayfeeds_tests {
     #[test]
     fn the_timers_host_answers_the_gate_kill_heard_for_its_day() {
         let falls = [(20_000.0, 1.5e12)];
-        let h = super::Heard { gate_falls: &falls };
+        let h = super::Heard { gate_falls: &falls, board: false, ketch: None };
         assert_eq!(h.gate_fell_at(20_000.0), Some(1.5e12));
         assert_eq!(h.gate_fell_at(20_001.0), None);
         let _ = super::timers_at(&Default::default(), 1.5e12, false, &h);

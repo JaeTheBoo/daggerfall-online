@@ -2368,6 +2368,24 @@ impl Client {
                 seat_ask: &mut o.timers_seat_ask,
             };
             let rows = rows.with_timers(&mut o.world, wall_ms, me, held);
+            // pkg-winrows-chase2: the board's doors on its source (world.js timersSource `doors`, the gate's kills by
+            // day, ketchStanding.js the station stood in while the relay keeps them past the Bay)
+            let mut rows = rows;
+            if let Some(v) = rows.book2.event.as_mut() {
+                let now = o.world.relay_now(wall_ms);
+                let day = dfo_events::gate::law::gate_at(now, 0.0).day;
+                let falls: Vec<(f64, f64)> = [day - 1.0, day, day + 1.0]
+                    .into_iter()
+                    .filter_map(|d| o.world.gate.fell_at(d).map(|at| (d, at)))
+                    .collect();
+                let stations = o.driver.relay.as_ref().is_some_and(|r| r.ok("ktTheatres"));
+                let ketch = match (stations, me, self.arena2.as_deref()) {
+                    (true, Some((x, y)), Some(a)) => crate::hosts::windows::timer_doors::ketch_here_at(a, x, y),
+                    _ => None,
+                };
+                crate::hosts::windows::timer_doors::carry(v, o.driver.relay.is_some(), ketch, &falls);
+            }
+            // pkg-winrows-chase2 end
             // pkg-winrows-lastrows: where the line's fallen lie in the place shown (world.js legacyRemainsFeet), and
             // the towns standing for the census (world.js residentNow)
             let (collider, origin) = o.floor();
@@ -2465,9 +2483,49 @@ impl Client {
         let mut out = self.windows.step(&f, rows, intents).clone();
         // pkg-winrows-locksig
         self.audio.bus.post_all(out.cues.iter().cloned());
-        // pkg-winrows-plumb: world.js bandHear's `wildBands.forget(id)` for a chase yielded to a peer.
-        // shortcut: wildBands (src/systems/wildBands.js) is not ported, so the yielded ids are drained and dropped; forget them there when it is.
+        // pkg-winrows-plumb: world.js bandHear's `wildBands.forget(id)` for a chase yielded to a peer is the band
+        // book's own (BandBook::hear forgets its notice), so the yielded ids are only drained.
         self.windows.region_chase.yielded.clear();
+        // pkg-winrows-chase2: world.js frame's bandFrame(performance.now(), dt) and raidFrame(dt) over the region
+        // chase's books, and the peers' chases on the travel view (travelViewMarks.js).
+        // shortcut: the Overworld travel view does not run, so `up` is false and the marks reach a view only when one
+        // is fed; set `up` from it when it runs.
+        {
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            let rc = &mut self.windows.region_chase;
+            let dt = ((rc.clock.now - rc.last_ms) / 1000.0).clamp(0.0, 0.25);
+            rc.last_ms = rc.clock.now;
+            let (feet, pixel) = origin.map_or(((0.0, 0.0), (0.0, 0.0)), |o| {
+                let (w, p, _) = crate::junction::WorldFollow::at(self.cam.eye, self.cam.yaw, o);
+                (w, p)
+            });
+            let mut w = crate::hosts::windows::region_chase::ChaseWorld {
+                up: false,
+                holds: covered,
+                off: origin.is_none(),
+                scale: 1.0,
+                feet,
+                pixel,
+                night: false,
+                band_ms: rc.clock.band_ms,
+                raid_ms: rc.clock.raid_ms,
+                perf_now: rc.clock.now,
+                said: Vec::new(),
+            };
+            rc.frame(&mut w, dt);
+            if let (Some(view), Some(o)) = (self.panels.feed.travel_view.as_mut(), origin) {
+                let (ox, oz) = dfo_travel::paths::map_pixel_world_origin(f64::from(o.0), f64::from(o.1));
+                let k = dfo_travel::paths::MP_WORLD_UNITS / dfo_terrain::TERRAIN_SIZE;
+                let cam = &self.cam;
+                let at = |x: f64, z: f64| {
+                    let p = crate::hosts::combat::project(cam, [(x - ox) / k, f64::from(cam.eye[1]), (z - oz) / k])?;
+                    Some((p[0], p[1], true))
+                };
+                view.marks.retain(|m| !m.key.starts_with("band:") && !m.key.starts_with("raid:"));
+                view.marks.extend(rc.tv_marks(&at));
+            }
+        }
+        // pkg-winrows-chase2 end
         // pkg-winrows-callers
         // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
         // shortcut: no knightly order rank reaches the client (Guild carries no own rank); feed OrderRead when it does.
