@@ -7,10 +7,12 @@
 //! there and stands it afresh, as the JS's destroyPixel and buildPixel do for a rebuild.
 
 pub mod budget;
+pub mod gather;
 pub mod landmarks;
 pub mod living;
 pub mod midring;
 pub mod ocean_holes;
+pub mod online;
 pub mod poi;
 
 use std::time::Instant;
@@ -22,6 +24,7 @@ use dfo_render::SceneData;
 use crate::exterior::Ground;
 use crate::world::TextureData;
 use budget::FrameFit;
+use gather::{GatherStand, PixelLand};
 use landmarks::Landmarks;
 use living::{LivingFeed, TownEvent};
 use ocean_holes::OceanHoles;
@@ -72,6 +75,8 @@ pub struct Hosts {
     pub living: LivingFeed,
     /// The lands' landmarks and the graht-oaks.
     pub landmarks: Landmarks,
+    /// The gathering nodes (the book's ground handed in by the client).
+    pub gather: GatherStand,
     frame_start: Option<Instant>,
     frame_ms: f64,
     /// The ground's last scene with the mid ring, before the hosts' meshes: a host that changes alone (a POI's bytes
@@ -104,6 +109,7 @@ impl Hosts {
         self.poi.new_place();
         self.living.new_place();
         self.landmarks.new_place();
+        self.gather.new_place();
         self.base = None;
     }
 
@@ -119,7 +125,7 @@ impl Hosts {
         dispatch(
             &events,
             |p| g.built(p),
-            &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living, &mut self.landmarks],
+            &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living, &mut self.landmarks, &mut self.gather],
         );
         let mut textures = Vec::new();
         let ground_moved = fresh.is_some();
@@ -131,15 +137,24 @@ impl Hosts {
         let wall_ms = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
-        let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed();
+        let town = g.town_rect();
+        let land = |p: (i32, i32)| {
+            let (samples, tiles) = g.pixel_terrain(p)?;
+            let rect = town.filter(|t| (t.0, t.1) == p).map(|t| t.2);
+            Some(PixelLand { samples, tiles, rect })
+        };
+        let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from));
+        let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
         let mut scene = base.clone();
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
         scene.meshes.extend(self.poi.meshes().cloned());
         scene.meshes.extend(self.landmarks.meshes().cloned());
+        scene.billboards.extend(self.gather.billboards().cloned());
         textures.extend(self.ocean_holes.textures());
         textures.extend(self.poi.textures());
         textures.extend(self.landmarks.textures());
+        textures.extend(self.gather.textures());
         Ok(Some((scene, textures)))
     }
 }

@@ -611,6 +611,7 @@ dependencies = [
  "image-webp",
  "jpeg-decoder",
  "png",
+ "reqwest",
  "serde",
  "serde_json",
  "winit",
