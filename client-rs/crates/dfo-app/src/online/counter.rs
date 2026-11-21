@@ -12,6 +12,18 @@ use dfo_society::guild_service_flow::NpcRoute;
 
 use crate::hosts::interior::people::Met;
 
+// pkg-winrows-talk
+/// The talk a person opens on: their greeting, then legacyHost.js topicRows' rows for a resident.
+fn talk_of(m: &Met) -> Talk {
+    Talk {
+        lines: m.greeting.clone(),
+        options: m.topics.iter().map(|(_, l)| l.clone()).collect(),
+        resident: m.resident.as_ref().map(|r| r.to_string()),
+        topics: m.topics.iter().map(|(t, _)| t.clone()).collect(),
+    }
+}
+// pkg-winrows-talk
+
 /// A Words reader with no runtime strings: each label reads its English.
 struct English;
 impl dfo_society::guild_words::Words for English {}
@@ -76,7 +88,7 @@ impl Counter {
         };
         if let Some(p) = world.player_mut() {
             p.shop = popup;
-            p.talk = talk.then(|| Talk { lines: m.greeting.clone(), options: Vec::new() });
+            p.talk = talk.then(|| talk_of(&m));
         }
         self.met = Some(m);
     }
@@ -125,14 +137,14 @@ impl Counter {
         }
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
-        let greeting = m.greeting.clone();
+        let opened = talk_of(m);
         let Some(p) = world.player_mut() else { return false };
         let trade = |mode| Some(Trade { mode, ..Trade::default() });
         match i {
             Intent::Shop(ShopAsk::Exit) if p.shop.is_some() => p.shop = None,
             Intent::Shop(ShopAsk::Talk) if p.shop.is_some() => {
                 p.shop = None;
-                p.talk = Some(Talk { lines: greeting, options: Vec::new() });
+                p.talk = Some(opened);
             }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
@@ -152,7 +164,7 @@ impl Counter {
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "exit" => world.set_door(None),
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "talk" => {
                 let options = self.tavern.iter().flatten().map(|r| r.text.clone()).collect();
-                p.talk = Some(Talk { lines: greeting, options });
+                p.talk = Some(Talk { options, ..opened });
                 world.set_door(None);
             }
             // the basket is staged on the client's side; its price and the deal are the server's
@@ -268,6 +280,8 @@ mod tests {
             quality: 0.0,
             region: -1.0,
             climate: 232.0,
+            resident: None,
+            topics: Vec::new(),
         }
     }
 

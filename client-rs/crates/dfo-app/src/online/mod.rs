@@ -751,6 +751,8 @@ mod tests {
             quality: 10.0,
             region: -1.0,
             climate: 232.0,
+            resident: None,
+            topics: Vec::new(),
         });
         let left = w.counter.answer(&mut w.world, &[Intent::TalkPick(0)]);
         assert!(left.is_empty());

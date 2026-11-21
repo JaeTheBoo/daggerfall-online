@@ -857,7 +857,20 @@ impl InteriorHosts {
         let (building_type, quality) = (room.building_type, room.quality);
         let (region, climate) = self.street_keys(&a);
         let greeting = people::greeting(&a);
-        Some((people::Met { route, greeting, npc_faction: npc, building_type, quality, region, climate }, t))
+        Some((
+            people::Met {
+                route,
+                greeting,
+                npc_faction: npc,
+                building_type,
+                quality,
+                region,
+                climate,
+                resident: None,
+                topics: Vec::new(),
+            },
+            t,
+        ))
     }
 
     /// pkg-dungeon: PlayerGPS.CurrentRegionIndex and CurrentClimateIndex of the street walked in from (the tavern

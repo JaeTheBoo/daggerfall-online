@@ -647,6 +647,8 @@ impl Client {
                 }
             }
             let met = self.interior.take_met();
+            // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
+            let met = met.map(|m| crate::hosts::windows::talk_topics::lay(m, &self.windows.legacy));
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
             }
@@ -664,6 +666,12 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
+            let intents = {
+                let talk = self.source.player().and_then(|p| p.talk.as_ref());
+                crate::hosts::windows::talk_topics::route(intents, talk)
+            };
+            // pkg-winrows-talk end
             // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
             let intents = {
                 let from = self.source.view().place.as_ref().and_then(dfo_intent::Place::pixel);
