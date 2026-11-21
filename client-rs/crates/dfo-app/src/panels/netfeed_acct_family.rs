@@ -469,7 +469,7 @@ mod tests {
             "seat": { "loc": "Daggerfall", "region": "Daggerfall" },
             "houses": [{ "mapId": 5, "buildingKey": 7, "location": "Daggerfall", "by": 1 }],
             "people": [
-                { "id": 1, "given": "Ysolde", "surname": "Hlaalu", "race": "DarkElf", "className": "Nightblade", "level": 7, "characterId": "c1", "gen": 0, "startAge": 80, "children": [2] },
+                { "id": 1, "given": "Ysolde", "surname": "Hlaalu", "race": "DarkElf", "className": "Nightblade", "level": 7, "characterId": "c1", "gen": 0, "startAge": 900, "children": [2] },
                 { "id": 2, "given": "Bran", "surname": "Hlaalu", "race": "Breton", "className": "Knight", "level": 1, "gen": 1, "parents": [1] },
                 { "id": 3, "given": "Aldric", "surname": "Hlaalu", "race": "Nord", "gen": 0, "died": { "cause": "slain", "by": "a troll", "at": 0 } }
             ]

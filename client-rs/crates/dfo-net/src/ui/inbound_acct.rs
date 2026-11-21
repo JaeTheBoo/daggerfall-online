@@ -1118,4 +1118,27 @@ mod tests {
         assert_eq!(row.steps[0].state, "done");
         assert_eq!(row.steps[1].state, "current");
     }
+
+    #[test]
+    fn reforge_presses_are_realm_acts() {
+        let m = ReforgeModel {
+            salvage: vec![ForgeRow { uid: "00112233aabbccdd".into(), ..ForgeRow::default() }],
+            sockets: vec![ForgeRow {
+                uid: "00112233aabbccdd".into(),
+                gems: vec![GemSet { at: 1, ..GemSet::default() }],
+                empty: 1,
+                choices: vec![("Ruby".into(), None)],
+                choice_ids: vec!["ruby".into()],
+                ..ForgeRow::default()
+            }],
+            ..ReforgeModel::default()
+        };
+        let a = |v: &[&str]| reforge_act(&m, &v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!(a(&["page: Salvage", "at: Row(0)"]).unwrap().0, "salvage");
+        let (k, v) = a(&["page: Sockets", "at: Line { row: 0, line: 2 }"]).unwrap();
+        assert_eq!((k, v["x"].as_u64()), ("gemUnset", Some(1)));
+        let (k, v) = a(&["page: Sockets", "at: Line { row: 0, line: 4 }"]).unwrap();
+        assert_eq!((k, v["g"].as_str()), ("gemSet", Some("ruby")));
+        assert!(a(&["page: Scry", "at: Row(0)"]).is_none());
+    }
 }
