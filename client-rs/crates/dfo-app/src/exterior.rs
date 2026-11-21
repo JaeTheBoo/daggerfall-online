@@ -799,6 +799,25 @@ impl Ground {
         Some(BuiltPixel { key: world_pixel_key(p.0, p.1), corner: corner(p, self.town_pixel), pit: px.pit.as_ref() })
     }
 
+    /// The rebuild door (world.js `_reskin.mark`, the landform sites' and the sweeps' rebuild queue): held pixels built
+    /// again behind their views, the old build shown until the new one publishes (a Built event, no Unbuilt). A pixel
+    /// with a neighbour's town is asked of the builder again, which lands its ground and town together; the rest are
+    /// owed first, in the order given. A pixel not held, or already owed or asked, is passed over.
+    pub fn rebuild(&mut self, pixels: &[(i32, i32)]) {
+        for &p in pixels.iter().rev() {
+            let waiting = self.owed.contains(&p) || self.queue.contains(&p) || self.in_flight == Some(p);
+            if !self.pixels.contains_key(&p) || waiting {
+                continue;
+            }
+            if self.towns.contains_key(&p) {
+                self.asked.remove(&p);
+                self.queue.insert(0, p);
+            } else {
+                self.owed.insert(0, p);
+            }
+        }
+    }
+
     /// Start the middle ring past the near ring: built off the frame's thread from the next follow on.
     pub fn start_mid_ring(&mut self) {
         if self.mid.is_none() {
@@ -960,6 +979,30 @@ mod tests {
         g.around((-5, 250)).unwrap();
         assert_eq!(g.pixels.len(), 25);
         assert!(g.pixels.keys().all(|&(x, _)| x < 0), "every pixel past the Bay");
+    }
+
+    #[test]
+    fn a_rebuild_builds_held_pixels_again_behind_their_views() {
+        let Some((mut g, _, _)) = arkbridge() else { return };
+        g.settle();
+        g.take_events();
+        let (tx, ty) = g.town_pixel;
+        let town_near = *g.towns.keys().next().expect("a neighbour's town landed");
+        let bare = (tx - 2, ty - 2);
+        let bare = if g.towns.contains_key(&bare) { (tx + 2, ty + 2) } else { bare };
+        g.rebuild(&[bare, (tx, ty), town_near, (tx + 40, ty)]);
+        assert_eq!(&g.owed[..], &[bare, (tx, ty)], "owed first, in order; one not held passed over");
+        assert_eq!(g.queue.first(), Some(&town_near), "a town's pixel asked of the builder again");
+        assert!(g.pixels.contains_key(&bare), "still shown while it builds");
+        g.rebuild(&[bare]);
+        assert_eq!(g.owed.len(), 2, "already owed: not owed twice");
+        g.settle().expect("the rebuilds publish");
+        let built: Vec<(i32, i32)> =
+            g.take_events().iter().filter_map(|e| if let PixelEvent::Built(p) = e { Some(*p) } else { None }).collect();
+        for p in [bare, (tx, ty), town_near] {
+            assert!(built.contains(&p), "{p:?} published again: {built:?}");
+        }
+        assert!(g.towns.contains_key(&town_near), "its town stands again");
     }
 
     #[test]
