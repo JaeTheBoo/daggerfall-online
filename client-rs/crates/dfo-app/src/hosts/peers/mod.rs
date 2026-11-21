@@ -31,6 +31,9 @@ const WEREWOLF: u16 = 9;
 const WEREBOAR: u16 = 14;
 /// A peer's mobile id carries this bit: the server's foes never do.
 const PEER_ID_BIT: u64 = 1 << 63;
+/// `LOOK_GLOW_SLOTS`: the hands a weapon's glow rides the look from (RightHand, LeftHand).
+const GLOW_SLOTS: [usize; 2] = [19, 21];
+use dfo_sysa::cape_shown::CAPE_SLOTS;
 
 /// `classMobileType(name)`: a career's class-enemy MobileType (128 Mage .. 145 Knight); Thief for no class or one
 /// this build does not know.
@@ -112,19 +115,76 @@ pub fn peer_rows<'a>(
         .collect()
 }
 
-/// `composeLook(entity).items` from a save: each worn piece (an `equipSlot`) with the doll's fields
-/// (`LOOK_ITEM_FIELDS`) it carries, for the relay hello's look.
-// shortcut: a weapon's glow (`glow`) and a worn appearance (`ap`) are left off, and a hidden cloak is not left out;
-// add them when the client reads the glow and the appearances.
-pub fn look_items(save: &Value) -> Value {
+/// `composeLook(entity)` for the relay hello: the realm row's race, gender and face, the save's class, `hc` while my
+/// capes are hidden, and each worn piece (an `equipSlot`, in slot order) with the doll's fields (`LOOK_ITEM_FIELDS`),
+/// a hand's weapon's `glow` and the look it wears over its own (`ap`), each left out when none.
+pub fn compose_look(summary: &Value, save: &Value, capes_shown: bool) -> Value {
     const FIELDS: [&str; 6] = ["templateIndex", "group", "material", "dye", "variant", "equipSlot"];
-    let worn = save["items"].as_array().into_iter().flatten().filter(|it| it["equipSlot"].is_number());
-    let item = |it: &Value| {
-        let o: serde_json::Map<String, Value> =
+    let slot = |it: &Value| it["equipSlot"].as_f64().map(|s| s as usize);
+    // the equip table as the body is drawn (drawnEquipTable): a hidden cloak is left out, so a peer draws none
+    let hidden = |s: usize| !capes_shown && CAPE_SLOTS.contains(&s);
+    let mut worn: Vec<&Value> =
+        save["items"].as_array().into_iter().flatten().filter(|it| slot(it).is_some_and(|s| !hidden(s))).collect();
+    worn.sort_by_key(|it| slot(it));
+    let item = |it: &&Value| {
+        let mut o: serde_json::Map<String, Value> =
             FIELDS.iter().filter(|k| !it[**k].is_null()).map(|k| ((*k).to_owned(), it[*k].clone())).collect();
+        if it["group"] == "Weapons" && slot(it).is_some_and(|s| GLOW_SLOTS.contains(&s)) {
+            if let Some(g) = look_glow(it) {
+                o.insert("glow".into(), Value::String(g));
+            }
+        }
+        if let Some(a) = dfo_sysa::appearances::appearance_of(it) {
+            o.insert("ap".into(), serde_json::json!([a.t, a.m, a.v]));
+        }
         Value::Object(o)
     };
-    Value::Array(worn.map(item).collect())
+    let mut look = serde_json::json!({
+        "race": summary["race"].as_str().unwrap_or("Breton"),
+        "gender": if summary["gender"] == "female" { "female" } else { "male" },
+        "faceIndex": summary["face"].as_i64().unwrap_or(0),
+    });
+    if let Some(c) = career_name(save) {
+        look["class"] = Value::String(c);
+    }
+    if !capes_shown {
+        look["hc"] = 1.into();
+    }
+    look["items"] = Value::Array(worn.iter().map(item).collect());
+    look
+}
+
+/// `careerName(entity)`: a custom class's own name, else the stock career at `careerIndex`; None for neither (the
+/// look then carries no `class`, so its bytes stay those of a class-less look).
+fn career_name(save: &Value) -> Option<String> {
+    let custom = save["career"]["name"].as_str().filter(|n| !n.is_empty());
+    let stock = || {
+        let i = save["careerIndex"].as_u64()?;
+        dfo_tail::legacy::tables::CLASS_CAREERS.get(i as usize).map(|c| (*c).to_owned())
+    };
+    custom.map(str::to_owned).or_else(stock)
+}
+
+/// `glowWord(meshGlow(it, { on: true }))` for a weapon in my hand: what its owner's card knows, whatever the owner's
+/// own switch says (each viewer's switch is theirs).
+// shortcut: the loot ladder is read as on (its default) and the Aura Armory's weapon piece is not fed; read both
+// once the client keeps the lootRarity pref and the own armory kit.
+fn look_glow(it: &Value) -> Option<String> {
+    let item = dfo_items::Item::from_value(it)?;
+    let lines = dfo_loot::rarity::show::read_lines(&item);
+    let piece = dfo_powers::weapon_glow::GlowPiece {
+        glow_set: it["glowSet"].as_str(),
+        hand_wraps: dfo_sysa::hand_wraps::is_hand_wraps(it),
+        gilded: it["rarity"] == "gilded",
+        enchanted: dfo_items::inventory::is_enchanted(&item),
+        lines_known: it["affixes"].is_array() && dfo_loot::rarity::identified(&item),
+        elemental: lines
+            .iter()
+            .filter(|a| a["id"] == "elemental" && dfo_loot::rarity::affix::valid_affix(a))
+            .filter_map(|a| Some((a["param"].as_str()?, a["value"].as_f64()?)))
+            .collect(),
+    };
+    dfo_powers::weapon_glow::mesh_glow(&piece, true, true, None).map(|g| g.word())
 }
 
 /// The peers' host: this frame's rows and each peer's last swing counter.
@@ -291,13 +351,54 @@ mod tests {
 
     #[test]
     fn the_hellos_look_carries_the_worn_pieces_doll_fields() {
-        let save = json!({ "items": [
+        let save = json!({ "careerIndex": 2, "items": [
             { "id": 1, "group": "Armor", "templateIndex": 102, "material": 513, "equipSlot": 18, "stackCount": 1 },
             { "id": 2, "group": "Weapons", "templateIndex": 120 }
         ]});
-        let want = json!([{ "group": "Armor", "templateIndex": 102, "material": 513, "equipSlot": 18 }]);
-        assert_eq!(look_items(&save), want);
-        assert_eq!(look_items(&Value::Null), json!([]));
+        let summary = json!({ "race": "Nord", "gender": "female", "face": 3 });
+        let want = json!({ "race": "Nord", "gender": "female", "faceIndex": 3, "class": "Battlemage",
+            "items": [{ "group": "Armor", "templateIndex": 102, "material": 513, "equipSlot": 18 }] });
+        assert_eq!(compose_look(&summary, &save, true), want);
+        let bare = json!({ "race": "Breton", "gender": "male", "faceIndex": 0, "items": [] });
+        assert_eq!(compose_look(&Value::Null, &Value::Null, true), bare, "no class, no hc: the bytes it always had");
+    }
+
+    #[test]
+    fn a_custom_class_names_itself_and_a_hidden_cloak_is_left_out() {
+        let save = json!({ "careerIndex": 2, "career": { "name": "Duelist" }, "items": [
+            { "group": "MensClothing", "templateIndex": 159, "equipSlot": 16 },
+            { "group": "MensClothing", "templateIndex": 141, "equipSlot": 4 }
+        ]});
+        let shown = compose_look(&Value::Null, &save, true);
+        assert_eq!(shown["class"], "Duelist");
+        assert_eq!(shown["items"].as_array().map(Vec::len), Some(2));
+        assert_eq!(shown["items"][0]["equipSlot"], 4, "slot order");
+        assert!(shown.get("hc").is_none());
+        let hid = compose_look(&Value::Null, &save, false);
+        assert_eq!(hid["hc"], 1);
+        assert_eq!(hid["items"], json!([{ "group": "MensClothing", "templateIndex": 141, "equipSlot": 4 }]));
+    }
+
+    #[test]
+    fn a_weapon_in_hand_says_its_glow_and_a_worn_look_its_ap() {
+        let save = json!({ "items": [
+            { "group": "Weapons", "templateIndex": 120, "equipSlot": 19, "rarity": "gilded" },
+            { "group": "Weapons", "templateIndex": 120, "equipSlot": 21, "enchantments": [{ "type": 1 }] },
+            { "group": "Weapons", "templateIndex": 120, "equipSlot": 5, "rarity": "gilded" }
+        ]});
+        let items = compose_look(&Value::Null, &save, true)["items"].clone();
+        assert!(items[0].get("glow").is_none(), "a weapon off the hands says none");
+        assert!(items[1]["glow"].as_str().is_some_and(|g| g.starts_with("gilded")), "{items}");
+        assert!(items[2]["glow"].as_str().is_some_and(|g| g.starts_with("arcane")), "{items}");
+        let l = dfo_sysa::appearances::all_looks()[0];
+        let group = dfo_sysa::appearances::group_of_template(l.t).unwrap();
+        let worn = json!({ "items": [
+            { "group": group, "templateIndex": l.t, "equipSlot": 2, "appearance": l.to_field() },
+            { "group": group, "templateIndex": l.t, "equipSlot": 3 }
+        ]});
+        let items = compose_look(&Value::Null, &worn, true)["items"].clone();
+        assert_eq!(items[0]["ap"], json!([l.t, l.m, l.v]));
+        assert!(items[1].get("ap").is_none());
     }
 
     #[test]
