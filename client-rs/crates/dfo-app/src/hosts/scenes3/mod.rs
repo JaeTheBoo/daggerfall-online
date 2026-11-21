@@ -17,6 +17,7 @@ pub mod draw;
 pub mod forecast;
 pub mod landform_sites;
 pub mod monument;
+pub mod online_feed;
 pub mod ports;
 pub mod raid;
 pub mod raid_sites;
@@ -67,10 +68,12 @@ pub struct Scenes3Hosts {
     pub sweeps: sweeps::SweepsHost,
     pub saddle: saddle::SaddleHost,
     pub town_meets: town_meets::TownMeetsHost,
+    /// The Starfall's nights over the gate's scan (the online rows' stars).
+    pub stars: online_feed::StarNights,
 }
 
 impl Scenes3Hosts {
-    pub fn new(format: dfo_render::wgpu::TextureFormat) -> Scenes3Hosts {
+    pub fn new(format: dfo_render::wgpu::TextureFormat, arena2: Option<std::path::PathBuf>) -> Scenes3Hosts {
         Scenes3Hosts {
             passes: draw::Passes::new(format),
             sheet: draw::FlatSheet::default(),
@@ -98,12 +101,15 @@ impl Scenes3Hosts {
             sweeps: Default::default(),
             saddle: Default::default(),
             town_meets: Default::default(),
+            stars: online_feed::StarNights::new(arena2),
         }
     }
 
     /// The hosts' frame, in world.js's order.
     pub fn step(&mut self, f: &HostFrame, out: &mut HostOut) {
         let online = self.wild_session;
+        // outhosts: the rite's circle where the day's gate stands (online only: the scan warms off the relay's rows)
+        self.rite.feed.site = if online { self.stars.rite_site(f.wall_ms) } else { None };
         self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather);
         self.rite.frame(f, online, out);
         self.serpent.frame(f, out);

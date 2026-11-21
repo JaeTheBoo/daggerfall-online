@@ -224,9 +224,10 @@ impl Client {
             living_people: Vec::new(),
             windows: crate::hosts::windows::WindowHosts::new(),
             gather: crate::hosts::gather::GatherHosts::new(),
-            stream: world::stream::Hosts::new(arena2),
+            stream: world::stream::Hosts::new(arena2.clone()),
             // hosts3-scenes
-            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
+            // outhosts: the arena2 the stars' scan reads
+            scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format, arena2),
         }
     }
 
@@ -1121,7 +1122,25 @@ impl Client {
             // (`elite()`) holds the circle only while its hall is live.
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            // outhosts: the Starfall's stars of the night off the relay's words, on the world's ground only
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            self.world.scene.stars = match ground {
+                Some(g) if self.scenes3.stars.warm() => {
+                    self.scenes3.stars.stars(&rows.scene, wall_ms, g.origin(), &|x, z| g.height_at(x, z))
+                }
+                _ => Vec::new(),
+            };
+            // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
+            self.scenes3.wild_session = true;
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);
+            // outhosts: Windfall's day off the live place (offline, the `--scene` sample's stays)
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            self.world.scene.wind = ground.and_then(|g| {
+                let pixel = g.pixel_at(self.cam.eye);
+                let climate =
+                    self.source.view().climate.map(i32::from).or_else(|| g.pixel_land(pixel).ok().map(|l| l.0));
+                climate.map(|c| crate::hosts::scenes3::online_feed::wind_day(c, pixel, wall_ms))
+            });
         }
     }
 
