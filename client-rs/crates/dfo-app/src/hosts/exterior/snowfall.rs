@@ -156,9 +156,11 @@ impl ToGlobal for StreamedSnow {
 
 impl SnowWorld for StreamedSnow {
     fn terrain_at(&self, x: f64, z: f64) -> Option<Tile> {
+        // snowfallHost.js terrainAt -> ground.pixelAt (groundFrameHost.js framePixelAt).
         let (tx, ty) = *self.origin.borrow();
-        let p = (tx + (x / TERRAIN_SIZE).floor() as i32, ty - (z / TERRAIN_SIZE).floor() as i32);
-        self.tiles.borrow().get(&p).cloned()
+        let frame = dfo_hosts::land::ground_frame::Frame { map_origin: [tx, ty], compensation: [0.0; 3] };
+        let [px, py] = dfo_hosts::land::ground_frame::frame_pixel_at(&frame, x, z);
+        self.tiles.borrow().get(&(px, py)).cloned()
     }
     fn terrains_near(&self, ring: i32) -> Vec<Tile> {
         let (px, py) = *self.player.borrow();
