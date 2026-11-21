@@ -102,6 +102,8 @@ pub struct NetWorld {
     // pkg-winrows-netrows
     /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
     pub win: crate::win_feed::WinFeed,
+    /// pkg-worldhosts: the seats' list and my guild (src/scenes/seatHallHost.js deps), read through the account asks.
+    pub seats: crate::seat_feed::SeatFeed,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -316,7 +318,12 @@ impl NetWorld {
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
-        self.staff.take_asks()
+        let mut asks = self.staff.take_asks();
+        // pkg-worldhosts: the seat hall's reads, once signed in
+        if self.signed_in {
+            asks.extend(self.seats.take_asks(self.wall, self.prof.character.as_deref()));
+        }
+        asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
@@ -324,6 +331,10 @@ impl NetWorld {
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
+        // pkg-worldhosts
+        if self.seats.heard(ask, answer, self.wall) {
+            return true;
+        }
         match ask.route {
             // src/scenes/chatSafetyHost.js adoptList: the block list as the service holds it now
             "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {

@@ -165,6 +165,12 @@ pub struct Client {
     pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
     // pkg-staff draw
     pub staff_paint: crate::hosts::staff3::staff_draw::StaffPainter,
+    /// The place stood in and its MAPS.BSA map id (the seat hall's `seatHere(mapId)`), found once a place.
+    pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
+    /// The season's fissures over the Bay's scan (world/season_sites.rs).
+    pub season_sites: crate::world::season_sites::SeasonSites,
+    /// The town's merchant yards standing (world/yards_host.rs).
+    pub yards: crate::world::yards_host::YardsHost,
 }
 
 impl Client {
@@ -262,6 +268,9 @@ impl Client {
             jungle_floor: Default::default(),
             // pkg-staff draw
             staff_paint: Default::default(),
+            seat_map: None,
+            season_sites: Default::default(),
+            yards: Default::default(),
         }
     }
 
@@ -631,6 +640,20 @@ impl Client {
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
+        // pkg-worldhosts: the town's merchant yards (src/scenes/merchantYardsHost.js frame), outdoors on the town's own
+        let town = loaded.and_then(|l| l.town.as_ref()).filter(|_| outside);
+        let sites: Vec<_> = town
+            .map(|t| {
+                let o = t.origin.map(f64::from);
+                let at = |s: &dfo_worldrules::yards::YardSite| dfo_worldrules::yards::YardSite {
+                    x: o[0] + s.x,
+                    z: o[1] + s.z,
+                    ..s.clone()
+                };
+                t.yards.iter().map(at).collect()
+            })
+            .unwrap_or_default();
+        self.yards.frame(&sites, &|x, z| hf.ground_at(x, z), Some(eye), self.clock_ms);
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
         // hosts3-feeds: the dev test room's ask, offline
@@ -707,6 +730,27 @@ impl Client {
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
+            // src/scenes/seatHallHost.js deps: the seat on the map id I stand in, and my guild
+            let place = dfo_intent::WorldSource::view(&o.world).place.clone();
+            if self.seat_map.as_ref().is_none_or(|m| m.0 != place) {
+                let row = match (&self.arena2, &place) {
+                    (Some(a), Some(p)) => places::bay_row(a, p).ok().flatten(),
+                    _ => None,
+                };
+                let id = row.map(|l| serde_json::json!(l.map_table_data.map_id));
+                self.seat_map = Some((place, id));
+            }
+            let id = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
+            f.seat = id.and_then(|id| o.world.seats.seat_here(id)).cloned();
+            f.guild.clone_from(&o.world.seats.guild);
+            // src/scenes/seasonHost.js stageSites: the Bay's fissures on the relay's clock, outdoors on the ground
+            let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
+            let now = o.world.sky_clock().0;
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+            f.fissures = match ground {
+                Some(og) => self.season_sites.frame(now, bay, og),
+                None => Vec::new(),
+            };
         }
         // pkg-staff feed: the hub's staff words, my glyphs, the hub's search answer and where I stand, for the staff
         // hosts (src/scenes/world.js's staff wiring). The relay and the hub decide who is staff; this only carries words.
