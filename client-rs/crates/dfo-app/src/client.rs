@@ -627,6 +627,7 @@ impl Client {
             let st = &mut self.combat.feed.staff;
             (st.frozen, st.nudged) = (words.frozen, words.nudged);
             st.follow_words = words.follow;
+            (st.teleports, st.entered) = (words.teleports, words.entered);
             (st.glyphs, st.hub_found) = (glyphs, found);
             let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
             let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
