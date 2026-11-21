@@ -90,6 +90,8 @@ pub struct GsDisplay {
     pub last: GsOut,
     /// The hit sounds' roll.
     seed: u32,
+    /// The corpse window's asks of this frame (hosts::windows::corpse), read before the bodies' pump.
+    pub asks: Vec<crate::hosts::windows::corpse::CorpseAsk>,
 }
 
 impl GsDisplay {
@@ -116,6 +118,21 @@ impl GsDisplay {
         for key in pool.keys() {
             if pool.get(key).is_some_and(|f| f.body == BodyWord::Held) && self.bodies.of(key).is_none() {
                 pool.set_body(key, BodyWord::Refused);
+            }
+        }
+        // the corpse window's intents: a held body's window and takes (claimed of the server by the ledger), a
+        // peer's body peeked at once
+        for a in std::mem::take(&mut self.asks) {
+            use crate::hosts::windows::corpse::{BodyRef, CorpseAsk};
+            match a {
+                CorpseAsk::Open(BodyRef::Held(k)) => self.bodies.window(k, true, now, lane.as_deref(), &mut out),
+                CorpseAsk::Close(BodyRef::Held(k)) => self.bodies.window(k, false, now, lane.as_deref(), &mut out),
+                CorpseAsk::Take { body: BodyRef::Held(k), row, n } => {
+                    self.bodies.take(k, row, n, now, lane.as_deref(), &mut out)
+                }
+                CorpseAsk::Open(BodyRef::Peer { from, seq }) => dungeon.bodies.peek_now(&from, seq),
+                // shortcut: a peer's body's takes wait on the owner's half (exteriorFoes.js); upgrade with it
+                _ => {}
             }
         }
         self.bodies.pump(now, lane.as_deref(), &mut out);

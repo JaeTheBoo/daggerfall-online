@@ -660,6 +660,16 @@ impl Client {
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
+        // pkg-dungeon: the corpse window's Activate and presses, as intents for the held bodies' claims and peeks
+        {
+            let e = self.source.view().pose.eye.map(f64::from);
+            let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
+            let bodies = &self.gs.bodies;
+            let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
+            let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
+            self.windows.corpse.window.hear(&frame_intents, &targets);
+            self.gs.asks.extend(self.windows.corpse.window.drain());
+        }
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();
         let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, lane, &mut self.dungeon, &mut gs_hosts.game.pool);
