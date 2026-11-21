@@ -134,6 +134,8 @@ fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
     // BAY-OWN: the viewer's names alone, no world pixel.
     let street = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
     let mut h = InteriorHosts::new(Some(a.clone()));
+    // noon: a house's door is shut at night
+    h.world.minute = 12 * 60;
     let mut town = crate::places::load(&a, &street, false).unwrap();
     h.arrive(Some(&street), &mut town);
     let ways = h.doors_here();

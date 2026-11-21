@@ -927,6 +927,8 @@ mod tests {
         let mut town = entered(&mut run, &recs, &a, &cell);
         let street = run.w.view().place.clone().unwrap();
         let mut h = InteriorHosts::new(Some(a.clone()));
+        // noon: a house's door is shut at night
+        h.world.minute = 12 * 60;
         h.arrive(Some(&street), &mut town);
 
         // in: Activate at a building door, from two metres out along its normal
