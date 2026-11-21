@@ -657,9 +657,15 @@ pub fn seat_hall_here(seat: &Value, mine: Option<&Value>) -> Option<Value> {
     let key = seat.get("key").cloned().unwrap_or(Value::Null);
     match tier {
         "palace" => {
-            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_i64).unwrap_or(0);
-            // shortcut: a guild's own powers table is read as none (the defaults); upgrade when the feed carries it.
-            let keeper = member && guild_may(rank, "decorate", None);
+            // guildLaw.js guildMay(Number(mine.rank), 'decorate', mine.powers ?? null): the guild's own table's row,
+            // else the law's
+            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_f64);
+            let row = mine.and_then(|m| m.get("powers")).filter(|t| !t.is_null()).and_then(|t| t.get("decorate"));
+            let may = |r: f64| match row.filter(|r| !r.is_null()) {
+                Some(row) => row.as_array().is_some_and(|a| a.iter().any(|x| x.as_f64() == Some(r))),
+                None => r.fract() == 0.0 && guild_may(r as i64, "decorate", None),
+            };
+            let keeper = member && rank.is_some_and(may);
             Some(json!({ "key": key, "name": name, "member": member, "keeper": keeper }))
         }
         "crown" => Some(json!({ "key": key, "name": name, "member": member, "heraldry": seat_banner_of(seat) })),
@@ -816,6 +822,11 @@ mod tests {
         let h = seat_hall_here(&seat, Some(&json!({ "id": "g2" }))).unwrap();
         assert_eq!(h["name"], "Wardens");
         assert!(seat_hall_here(&json!({ "tier": "town" }), None).is_none());
+        // the guild's own table names who decorates
+        let mine = json!({ "id": "g1", "rank": 3, "powers": { "decorate": [3] } });
+        assert_eq!(seat_hall_here(&seat, Some(&mine)).unwrap()["keeper"], true);
+        let mine = json!({ "id": "g1", "rank": 0, "powers": { "decorate": [3] } });
+        assert_eq!(seat_hall_here(&seat, Some(&mine)).unwrap()["keeper"], false);
         let g = json!({ "id": "g1", "castles": [{ "key": 7, "epoch": 2 }] });
         assert_eq!(castle_at(Some(&g), &json!(7)).unwrap()["epoch"], 2);
     }
