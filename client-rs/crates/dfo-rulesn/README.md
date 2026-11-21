@@ -1,7 +1,7 @@
 # dfo-rulesn
 
 The fleet and the ports (rules8): the Fleet's ledger and its refits' price and stores, where a port town's shipyard
-and lighthouse stand, the raid foes this session stood, and a POI material's baked pictures. `conformance/dfo-rulesn.fixture.mjs` runs each
+and lighthouse stand, the raid foes this session stood, the technique key's aim and swing, the collapse from exhaustion, and a POI material's baked pictures. `conformance/dfo-rulesn.fixture.mjs` runs each
 `conformance/dfo-rulesn/<part>.mjs` against the real JS and writes `fixtures/dfo-rulesn/<part>.json` as
 `[name, args, answer]` cases; `cargo test -p dfo-rulesn` holds every case to it. No ARENA2 data is read.
 
@@ -11,6 +11,7 @@ and lighthouse stand, the raid foes this session stood, and a POI material's bak
 | `port_sites` | src/world/portSites.js: townSeaOf, seaBearing, openSeaOf, portTownOnSea, seaField, portSpans, backMiddle, frontMiddle, portSite, portSitesOn, boardPortAt, siteToLocation | `b_ports` |
 | `poi_bakes` | src/poi/poiRuntime.js: bakeAlbedo, bleedClearSteps (run whole), bakeEmission, emits | `d_poi` |
 | `technique_run` | src/combat/techniques.js stepTechnique's aim (`run_aim`: the window's hold, the keys' edges, the aim held and let go, a press) and stepAct's swing (`run_swing`, with execute's swing begun: `begin_swing`) | `e_technique` |
+| `out_cold` | src/systems/rest/rest.js exhaustionOutcome (spentDamage, the three arms) and src/systems/survival/needs.js markOutCold | `f_out_cold` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -20,6 +21,13 @@ and lighthouse stand, the raid foes this session stood, and a POI material's bak
   `dfo_rulesn::port_sites::{port_sites_on, port_site, town_sea_of, sea_field, port_town_on_sea, sea_bearing}`.
 - raidingParties.js staffPilotBoss and its `_live` list: `dfo_rulesn::raid_live::RaidLive::{staff_pilot_boss, frame,
   adopt, tally, sweep, pool_cleared, stood}`.
+- techniques.js runAim and runSwing: `dfo_rulesn::technique_run::TechRunner::{run_aim, run_swing, begin_swing}`.
+- needs.js the out_cold collapse: `dfo_rulesn::out_cold::{mark_out_cold, exhaustion_outcome}`.
+- The rest rule behind `Intent::Rest`: already in dfo-travel, `rest_session::{rest_decision, can_rest,
+  RestSession}` (restSession.js restDecision, canRest, the session), with rest.js's rates in `rest`.
+- ai/tactics.js's blow: already ported. dfo-rulesd `ai::tactics_brain` (the wind-up, landing and verdict machine,
+  blowPool), dfo-actors `ai::foe_blows` and `ai::tells` (makeBlow, inBlow, the shapes), dfo-rulesm `tell_cues`
+  (hostCombat's held-foe cues). No part lacks a port.
 
 ## JS files
 
@@ -41,6 +49,13 @@ and lighthouse stand, the raid foes this session stood, and a POI material's bak
   numbers, lines and the day's roll (dfo-events `raid::parties`). routRaid is reached only through a raid's end in
   the whole machine: the host sets `routed`. The rest of the file is NOT REACHED: not in this item.
 
+- src/systems/rest/rest.js: DONE for exhaustionOutcome (`out_cold`). PORTED ELSEWHERE: the three rates and
+  healingRateModifier (dfo-travel `rest`). The texts in the player's language are the host's.
+- src/systems/survival/needs.js: DONE for markOutCold (`out_cold`). PORTED ELSEWHERE: the rest of the needs, with
+  the marked hour walked as a rough sleep (dfo-travel `needs`, `survival`). setOutColdListener is WIRING.
+- src/systems/rest/restSession.js: PORTED ELSEWHERE (dfo-travel `rest_session`).
+- src/ai/tactics.js: PORTED ELSEWHERE (dfo-rulesd `ai::tactics_brain`, dfo-actors `ai::tactics`).
+
 ## CLIENT-DECIDES
 
 - `fleet::materials_for` / `take_materials`: CLIENT-DECIDES: src/systems/fleet.js:327 - which stores pay a refit (and
@@ -49,6 +64,9 @@ and lighthouse stand, the raid foes this session stood, and a POI material's bak
   shipyard and lighthouse itself, off the layout alone.
 - `raid_live::RaidLive::tally`: CLIENT-DECIDES: src/systems/raidingParties.js:843 - the deaths my machine counts toward
   a raid.
+
+- `out_cold::exhaustion_outcome`: CLIENT-DECIDES: src/systems/rest/rest.js:132 - the health a collapse takes and the
+  hour's rates.
 
 ## What stays the host's
 

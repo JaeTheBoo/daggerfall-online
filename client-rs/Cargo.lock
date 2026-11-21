@@ -1201,6 +1201,7 @@ dependencies = [
  "dfo-sea",
  "dfo-seats",
  "dfo-sysb",
+ "dfo-travel",
  "dfo-worldrules",
  "serde_json",
 ]
