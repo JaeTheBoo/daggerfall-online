@@ -1067,7 +1067,13 @@ impl Panels {
                     self.arrange.seen.clear();
                     let bar =
                         hotbar_shape(store.get("pref:quickbarStyle", "hotbar"), store.get("pref:hotbarShape", "row"));
+                    let hud_from = q.len();
                     e.draw_hud(&mut q, c.dress, self.size, &self.vitals, self.heading, bar, &mut self.arrange);
+                    // hosts3-gaps4: the saddle panel in the saddle, Enhanced Plus only (the host's gate)
+                    if let Some(d) = self.feed.saddle.as_ref() {
+                        let hud = hud_from..q.len();
+                        e.draw_saddle(&mut q, c.dress, self.size, d, hud);
+                    }
                     // The quest card steps aside while the junction map shows (`.qtrack` hidden under it).
                     if let Some(t) = player.tracker.as_ref().filter(|_| self.feed.junction.is_none()) {
                         let from = q.len();
