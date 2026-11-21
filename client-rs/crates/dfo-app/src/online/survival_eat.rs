@@ -1,6 +1,6 @@
 //! Climates & Calories online (src/systems/survival/switch.js, items.js `eatFood`): the player's own tier read from the
-//! settings (`pref:survival`; online each player picks their own), and a meal eaten against the save's survival record
-//! - refused when putrid or not hungry, else the hunger and thirst eased, the item taken, and a raw or spoiled meal's
+//! settings (`pref:survival`; online each player picks their own), and a meal eaten against the save's survival record:
+//! refused when putrid or not hungry, else the hunger and thirst eased, the item taken, and a raw or spoiled meal's
 //! sickness rolled (food.js `sickenFromMeal` through diseases.js `inflictDisease`).
 
 use serde_json::{json, Value};
@@ -136,7 +136,7 @@ pub fn eat_food(
         }
     }
     let sick_word = sick.map(|s| if s == Sick::Foul { "foul" } else { "mild" });
-    if let (Some(e), Some(s)) = (entity.as_deref_mut(), sick) {
+    if let (Some(e), Some(s)) = (entity, sick) {
         let list: &[i64] = if s == Sick::Foul { &sv::FOUL_MEAL_DISEASES } else { &sv::MILD_MEAL_DISEASES };
         let day = (now / 1440.0).trunc();
         let mut save = |t: &Value, r: &mut dyn FnMut() -> f64| disease_save(t, r);
