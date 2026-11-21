@@ -49,7 +49,7 @@ impl dfo_net::account_io::Transport for AcctSpy {
         req: dfo_net::account::Request,
     ) -> futures_util::future::BoxFuture<'static, Result<dfo_net::account::Answer, dfo_net::account::Failure>> {
         use futures_util::FutureExt;
-        let watch = req.url.contains("/v1/firmament");
+        let watch = req.url.contains("/v1/firmament") || std::env::var_os("LOCAL_PLAY_SPY").is_some();
         let line = format!("{} {} {:?}", req.method, req.url, req.body);
         if watch {
             eprintln!("account ask: {line}");
@@ -805,10 +805,15 @@ fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::factio
     // enhancedMenu.js PAUSE_TABS family: the tree
     r.c.input.push(ask("pause", "PauseTab", &["family"]));
     let (shown, shot) = up(r, PanelId::Family, "family");
-    let tree = r.c.panels.feed.family.as_ref().map(|f| f.tree().map(|t| t.plates.len()).map_err(|e| format!("{e:?}")));
-    // the hub's lineages answered: a tree, or the fresh character's honest "no family yet" (NoGame)
-    let ok = shown && tree.as_ref().is_some_and(|t| t.as_ref().map_or_else(|e| e == "NoGame", |n| *n > 0));
-    all &= r.step("family", ok, json!({"shown": shown, "tree": format!("{tree:?}"), "shot": shot}));
+    let tree = r.c.panels.feed.family.as_ref().map(|f| f.tree().map(|t| t.plates.len()));
+    // pkg-panels-open: online a fresh character with no house is refused (netfeed_acct.rs Family::tree, NoFamily::Online)
+    // and the panel says noFamilyLine's online line; a house's tree still passes
+    use dfo_ui_social::family::{no_family_line, NoFamily}; // pkg-panels-open
+    let line = tree.as_ref().and_then(|t| t.as_ref().err()).map(|e| no_family_line(*e)); // pkg-panels-open
+    let refused =
+        matches!(tree, Some(Err(NoFamily::Online))) && line.as_deref().is_some_and(|l| l.contains("no house")); // pkg-panels-open
+    let ok = shown && (refused || matches!(tree, Some(Ok(n)) if n > 0)); // pkg-panels-open
+    all &= r.step("family", ok, json!({"shown": shown, "tree": format!("{tree:?}"), "line": line, "shot": shot})); // pkg-panels-open
     shut(r);
     // marketTab.js listForm: the market's List press opens the pack picker
     r.c.input.push(ask("market", "List", &[]));
@@ -838,7 +843,7 @@ fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::factio
         let heard = r.online().driver.said.clone(); // pkg-panels-open
         let said =
             json!({"visit": said, "shown": shown, "shot": shot, "do_sent": reached, "book_grew": did, "said": heard}); // pkg-panels-open
-        all &= r.step("spell_maker", shown && reached, said); // pkg-panels-open
+        all &= r.step("spell_maker", shown && reached && did, said); // pkg-panels-open: the Buy settles (GS_GRANT_KEY)
     } else {
         r.step("spell_maker", true, json!({"skipped": "no guild hall reached in the save's town", "visit": said}));
     }
@@ -945,7 +950,7 @@ fn local_play_dungeon() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
         gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
     };
@@ -1143,7 +1148,7 @@ fn local_spell_rename() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
     };
@@ -1204,7 +1209,7 @@ fn local_level_up() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
     };
@@ -1270,7 +1275,7 @@ fn local_vendor_buy() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
     };
