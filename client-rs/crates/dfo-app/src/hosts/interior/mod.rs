@@ -143,6 +143,9 @@ pub struct InteriorHosts {
     pub people: Vec<(doors::RoomPerson, context::InteriorPerson)>,
     /// The room's action doors and whether each stands open.
     pub action_doors: Vec<(doors::ActionDoor, bool)>,
+    /// The room's building record, and FACTION.TXT once a room's people first asked it.
+    building: Option<Building>,
+    factions: Option<npc_marks::Factions>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -206,7 +209,8 @@ impl InteriorHosts {
         self.piles.0.clear();
         // the room left: each person's host is destroyed, unstood with the room
         self.people.iter_mut().for_each(|(_, h)| _ = h.destroy(true));
-        (self.people, self.action_doors) = (Vec::new(), Vec::new());
+        (self.people, self.action_doors, self.building) = (Vec::new(), Vec::new(), None);
+        self.marks.people.clear();
         let step = self.pending.take();
         let Some(place) = shown else {
             self.inside = None;
@@ -225,6 +229,7 @@ impl InteriorHosts {
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
                     context::seed_interior_treasure(&r.treasure, building, None, &mut self.piles);
+                    self.building = building;
                     self.lay_room(r);
                 }
                 let landing = match room {
@@ -365,6 +370,22 @@ impl InteriorHosts {
             })
             .collect();
         self.action_doors = r.action_doors.iter().map(|d| (*d, false)).collect();
+        if self.people.is_empty() {
+            return;
+        }
+        let a = self.arena2.clone();
+        let fs = self.factions.get_or_insert_with(|| {
+            let file = a.as_deref().map(|a| dfo_scene::build::read_arena2(a, "FACTION.TXT"));
+            match file.map(|b| b.and_then(|b| dfo_assets::faction::FactionFile::load(&b).map_err(|e| e.0))) {
+                Some(Ok(f)) => npc_marks::factions(&f),
+                Some(Err(e)) => {
+                    eprintln!("dfo-app: FACTION.TXT was not read ({e})");
+                    Default::default()
+                }
+                None => Default::default(),
+            }
+        });
+        self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs);
     }
 
     /// An action door of the room on the ray, in reach: a press swings it (attachInteriorDoorSounds onDoorState), a
