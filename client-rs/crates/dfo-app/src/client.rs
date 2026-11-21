@@ -839,8 +839,10 @@ impl Client {
         words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
-        self.scenes3.broker.press(&frame_intents, hf.eye, hf.fwd, wall_ms, &mut host_out); // pkg-panels-trade
-                                                                                           // hosts3-feeds: the dev test room's ask, offline
+        let (broker_eye, broker_fwd) = (hf.eye, hf.fwd); // pkg-panels-trade
+        self.world.scene.sections.broker = self.scenes3.broker.row(wall_ms); // pkg-panels-trade
+        let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]]; // pkg-panels-trade
+        // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
@@ -864,6 +866,12 @@ impl Client {
             }
             self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
         }
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let broker_wall = |e, d, m| crate::hosts::broker_trade::wall_along(&o.collider, e, d, m); // pkg-panels-trade
+            let b = &self.scenes3.broker; // pkg-panels-trade
+            b.press(&frame_intents, broker_eye, broker_fwd, wall_ms, &broker_wall, &mut host_out); // pkg-panels-trade
+            self.scenes3.broker.stand(&mut o.collider, Some(broker_feet)); // pkg-panels-trade
+        } // pkg-panels-trade
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -2038,8 +2046,26 @@ impl Client {
             }
         }
         let lines = self.quest.board_lines(Some(&player));
+        let gate_card = self.scenes3.gate_card.clone();
+        let (arena2, sky) = (self.scenes3.arena2.clone(), self.scenes3.sky);
+        let rumours = &mut self.open_doors.rumours;
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.world.open.lines = lines;
+            o.world.open.gate_card = gate_card;
+            // rumorMill.js getNewsOrRumorsForBulletinBoard: the town's rumour, once a board's town is known
+            let region = o.world.open.town.as_ref().and_then(|t| t.region);
+            if let (Some(region), Some((now, _))) = (region, sky) {
+                let mill = rumours.get_or_insert_with(|| {
+                    arena2
+                        .as_deref()
+                        .map(crate::panels::rumour_open::TownRumours::load)
+                        .and_then(|r| r.map_err(|e| eprintln!("town rumours: {e}")).ok())
+                });
+                if let Some(m) = mill.as_mut() {
+                    m.step((now / 86_400_000.0).floor() as i64);
+                    o.world.open.rumour = m.board(region);
+                }
+            }
         }
         send.into_iter().for_each(|i| self.input.push(i));
         let skin = self.skin();

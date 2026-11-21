@@ -481,6 +481,7 @@ impl WorldFrame {
         let mut towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
         // pkg-worldhosts: the yards' timber and the fissures share the list
         towers.extend(self.yard_views.iter().cloned());
+        towers.extend(self.sections.broker_cage.views(gpu, renderer, self.scene.sections.broker.as_ref())?); // pkg-panels-trade
         if self.scene.boats.is_empty() && self.boats.is_none() {
             if !towers.is_empty() || std::mem::take(&mut self.towers_shown) {
                 renderer.set_views(gpu, &towers);

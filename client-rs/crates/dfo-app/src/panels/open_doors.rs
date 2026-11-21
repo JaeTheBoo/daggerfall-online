@@ -115,12 +115,21 @@ pub struct Doors {
     pub decor_here: bool,
     /// noticeWindow.js: a questline card's Take (the client begins the line; questlineOffers.js take).
     pub take_line: Option<String>,
+    /// The town rumours (rumour_open.rs), loaded at the first board read (None: not yet asked; Some(None): no data).
+    pub rumours: Option<Option<crate::panels::rumour_open::TownRumours>>,
 }
 
 impl Doors {
     pub fn new() -> Doors {
         let path = crate::store::config_dir().map(|d| d.join("pvpbar.json"));
-        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None, decor_here: false, take_line: None }
+        Doors {
+            icon_for: None,
+            pvp: PvpPrefs::load(path),
+            shown: None,
+            decor_here: false,
+            take_line: None,
+            rumours: None,
+        }
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.

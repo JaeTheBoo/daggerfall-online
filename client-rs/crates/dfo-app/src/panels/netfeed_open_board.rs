@@ -10,6 +10,7 @@ use dfo_assets::maps::{MapsFile, REGION_NAMES};
 use dfo_intent::{Place, WorldSource};
 use dfo_net::intent::NetWorld;
 use dfo_net::ui::inbound_open::Town;
+use dfo_net::ui::social::SeatLine as NetSeatLine;
 use dfo_ui_social::notices::{
     BoardRead, Card, GuildBoard, GuildBoardEmpty, Me, Note, NotesRead, NoticeState, Poster, Seal, WorkRead, Writ,
 };
@@ -118,6 +119,8 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         guild_board: world.open.guild_board.clone(),
         // CLIENT-DECIDES: online the bounty board stands in every town (world.js bountyHost)
         bounty: true,
+        rumour: world.open.rumour.clone(),
+        gate: world.open.gate_card.clone(),
     }));
     let ok = |r: &Option<Result<Value, String>>| r.as_ref().and_then(|r| r.as_ref().ok()).cloned();
     let (forts, gifts) = (ok(&world.open.forts), ok(&world.open.gifts));
@@ -125,7 +128,22 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     let b = &mut world.books.social;
     let (mut orders, mut chronicle) = (Vec::new(), Vec::new());
     if let (Some(seat), Some(d)) = (town.seat.as_ref(), data.as_ref()) {
-        let pairs = crate::panels::seat_open::orders(seat, d, forts.as_ref(), gifts.as_ref(), &mut b.draft);
+        use crate::panels::seat_open::{orders as orders_of, Field, Typed};
+        let o = &mut world.open;
+        let mut typed = Typed { tithe: o.seat_tithe, edict: o.seat_edict.clone(), ..Typed::default() };
+        // a stepper press: which field its line holds, then the lines read again with it applied
+        if let Some((i, dir)) = o.seat_step.take() {
+            let mut scratch = b.draft.clone();
+            let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut scratch, &mut typed.clone());
+            typed.step_on = match pairs.get(i).map(|p| &p.1) {
+                Some(NetSeatLine::Tithe) => Some(Field::Tithe),
+                Some(NetSeatLine::Edict) => Some(Field::Edict),
+                _ => None,
+            };
+            typed.dir = dir;
+        }
+        let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut b.draft, &mut typed);
+        (o.seat_tithe, o.seat_edict) = (typed.tithe, typed.edict);
         b.seat_orders = pairs.iter().map(|(_, n)| n.clone()).collect();
         orders = pairs.into_iter().map(|(l, _)| l).collect();
         chronicle = crate::panels::seat_open::chronicle(seat, d);
@@ -193,6 +211,9 @@ struct NetNotice {
     lines: Vec<(String, String)>,
     /// The reader's guild board (`accountBoard.guildRead`), None while it is read.
     guild_board: Option<Result<Value, String>>,
+    /// The town's rumour rows and the gate's card (world.js townPanel news, noticeGateCard).
+    rumour: Vec<String>,
+    gate: Option<(String, String)>,
     /// Whether a bounty board stands in the town (townPanelHost.js `host.bounty()`).
     bounty: bool,
 }
@@ -219,8 +240,10 @@ impl NoticeState for NetNotice {
             notices: list("notices", true),
             notes: self.data().map(|_| list("notes", false)),
             bounty_line: self.bounty,
-            // shortcut: the rumour (rumorMill.js getNewsOrRumorsForBulletinBoard), the Breach's card (world.js
-            // noticeGateCard) and a Super dungeon's (noticeSdCard) are not read; upgrade with the rumour mill's port
+            rumour: self.rumour.clone(),
+            gate: self.gate.clone(),
+            // shortcut: a Super dungeon's card (world.js noticeSdCard) waits on the Hollow's site (sdOmen.js sdMapMark),
+            // which no world scan stands in this client; feed it with the Hollows' lanes
             ..BoardRead::default()
         }
     }
@@ -563,7 +586,7 @@ impl SeatState for NetSeat {
     }
     fn battle(&self) -> Vec<SeatLine> {
         let line = self.data().and_then(|d| dfo_seats::seat_law::seat_battle_line(d.get("battle")));
-        line.map(|text| SeatLine { text, button: None }).into_iter().collect()
+        line.map(|text| SeatLine { text, button: None, step: None }).into_iter().collect()
     }
     fn standings(&self) -> Vec<Standing> {
         let Some(d) = self.data() else { return vec![] };
@@ -592,7 +615,7 @@ impl SeatState for NetSeat {
         let name = |k: &Value| (k == &self.seat["key"]).then(|| s(&self.seat["name"]));
         dfo_seats::seat_law::seat_mine_lines(&self.seat, mine, name)
             .into_iter()
-            .map(|text| SeatLine { text, button: None })
+            .map(|text| SeatLine { text, button: None, step: None })
             .collect()
     }
     fn orders(&self) -> Vec<SeatLine> {
@@ -634,6 +657,8 @@ mod tests {
             lines: vec![("intro".into(), "A Line".into())],
             guild_board: None,
             bounty: true,
+            rumour: vec!["The king is ill.".into()],
+            gate: Some(("Dagon's Breach".into(), "Near X.".into())),
         };
         assert_eq!(n.questlines()[0].key, "ql:intro");
         assert!(n.guild_board().is_none());

@@ -69,7 +69,9 @@ pub struct Scenes3Hosts {
     pub sheet: draw::FlatSheet,
     pub rite: rite::RiteSceneHost,
     pub broker: crate::hosts::broker_trade::BrokerHost, // pkg-panels-trade
-    cage: Option<(f64, f64, f64)>,                      // pkg-panels-trade
+    /// The notice board's gate card (world.js noticeGateCard). // pkg-panels-open
+    pub gate_card: Option<(String, String)>,
+    cage: Option<(f64, f64, f64)>, // pkg-panels-trade
     pub serpent: serpent::SerpentHost,
     pub snow_cover: snow_cover::SnowCoverHost,
     pub caravan: caravan::CaravanHost,
@@ -142,6 +144,7 @@ impl Scenes3Hosts {
             dragon_view: Default::default(),
             witches: Default::default(),
             broker: Default::default(), // pkg-panels-trade
+            gate_card: None,            // pkg-panels-open
             cage: None,                 // pkg-panels-trade
             monuments: Default::default(),
             aurum: Default::default(),
@@ -243,6 +246,7 @@ impl Scenes3Hosts {
     fn feed_rite(&mut self, out: &mut HostOut) {
         let Some((now, _)) = self.sky else {
             self.rite.feed.site = None;
+            self.gate_card = None; // pkg-panels-open
             return;
         };
         if self.bay_gate.is_none() {
@@ -259,6 +263,7 @@ impl Scenes3Hosts {
             .and_then(Option::as_mut)
             .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
         self.rite.feed.site = site;
+        self.gate_card = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.notice_card(now)); // pkg-panels-open
         self.cage = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.cage_site(now));
         // pkg-panels-trade
     }
