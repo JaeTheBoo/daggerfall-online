@@ -24,7 +24,7 @@ use dfo_assets::woods::WoodsFile;
 use dfo_hosts::sea::deep_host::DeepBuild;
 use dfo_hosts::sea::ocean_holes::Pit;
 use dfo_intent::world_pixel_key;
-use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
+use dfo_render::lab_grass::{floor_records_of, grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
 use dfo_scene::own::OwnBake;
@@ -104,7 +104,7 @@ struct Builder {
 type WaterLook = ([f32; 3], Vec<PuddleMask>);
 
 /// A ground archive's grass: the records a blade stands on (src/render/labGrass.js grassRecordsOf) and each record's mean colour.
-type GrassLook = (Vec<usize>, Vec<[f64; 3]>);
+type GrassLook = (Vec<usize>, Vec<[f64; 3]>, Vec<usize>);
 
 /// An archive read: each record's flat size, its textures, and a ground archive's water and grass.
 type ArchiveRead = (Vec<[f32; 2]>, Vec<TextureData>, Option<(WaterLook, GrassLook)>);
@@ -554,8 +554,19 @@ impl Ground {
     // shortcut: a puddle record's dry part, road painters' paths, winter and a star's or a rite's clearing are not
     // asked (the app builds no roads or seasons yet); add them with those.
     pub fn grass_at(&self, x: f64, z: f64) -> Option<f64> {
+        self.keep_at(x, z, false)
+    }
+
+    /// src/scenes/world.js frameGrass `keep(x, z, true)`: the jungle floor's keep, on its records (labGrass.js
+    /// floorRecordsOf: the dirt and the grass by their place, whatever their colour) and the meadow's other laws.
+    pub fn floor_at(&self, x: f64, z: f64) -> Option<f64> {
+        self.keep_at(x, z, true)
+    }
+
+    fn keep_at(&self, x: f64, z: f64, floor: bool) -> Option<f64> {
         static WATER: std::sync::OnceLock<[u8; 256]> = std::sync::OnceLock::new();
-        let (byte, (records, _), p, lx, lz) = self.grass_tile(x, z)?;
+        let (byte, (grass, _, floors), p, lx, lz) = self.grass_tile(x, z)?;
+        let records = if floor { floors } else { grass };
         let rec = (byte >> 2) as usize;
         let wet = WATER.get_or_init(|| water_mask_table(true))[byte as usize] != 0;
         if rec == 0 || wet || !records.contains(&rec) {
@@ -567,7 +578,7 @@ impl Ground {
 
     /// src/scenes/world.js frameGrass `ground`: the mean colour of the tile under (x, z), for a blade's root.
     pub fn grass_colour(&self, x: f64, z: f64) -> Option<[f64; 3]> {
-        let (byte, (_, means), ..) = self.grass_tile(x, z)?;
+        let (byte, (_, means, _), ..) = self.grass_tile(x, z)?;
         means.get((byte >> 2) as usize).copied()
     }
 
@@ -931,7 +942,7 @@ fn archive_textures(arena2: &Path, palette: &DfPalette, archive: u16, flat: bool
     }
     let tiles: Vec<Tile> =
         layers.iter().map(|l| Tile { width: l.width as usize, height: l.height as usize, colors: &l.colors }).collect();
-    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect());
+    let grass = (grass_records_of(&tiles), tiles.iter().map(tile_mean_colour).collect(), floor_records_of(&tiles));
     let water = layers.first().map(|w| (body_color(w), puddle_masks(&layers).unwrap_or_default()));
     Ok((sizes, out, water.map(|w| (w, grass))))
 }
@@ -969,6 +980,29 @@ mod tests {
         let (mut g, _) = arkbridge_ground()?;
         let (scene, tex) = g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().expect("the first call builds");
         Some((g, scene, tex))
+    }
+
+    /// The Rainforest's ground is the Swamp's (402): its grass is an olive mud the meadow's colour test refuses, so
+    /// about the eye at pixel (903, 273) only the jungle floor's keep (its records by place) takes the ground.
+    #[test]
+    fn the_jungle_floor_keeps_the_swamp_grass_the_meadow_refuses() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        if !dfo_terrain::continent::default_path().exists() {
+            return;
+        }
+        let mut g = Ground::open(&a, (903, 273)).unwrap();
+        let mid = TERRAIN_SIZE / 2.0;
+        g.follow([mid as f32, 0.0, mid as f32], FrameFit::default()).unwrap();
+        let ring = |keep: &dyn Fn(f64, f64) -> Option<f64>| {
+            (0..64)
+                .filter(|i| {
+                    let an = *i as f64 / 64.0 * std::f64::consts::TAU;
+                    keep(mid + 10.0 * an.cos(), mid + 10.0 * an.sin()).is_some()
+                })
+                .count()
+        };
+        assert_eq!(ring(&|x, z| g.grass_at(x, z)), 0, "the meadow stands none on the swamp's grass");
+        assert!(ring(&|x, z| g.floor_at(x, z)) > 48, "the floor takes the ground about the eye");
     }
 
     #[test]
