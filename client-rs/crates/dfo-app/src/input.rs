@@ -41,6 +41,31 @@ pub enum Action {
     Press(Intent),
     /// CenterView: level the look.
     CenterView,
+    /// StealMode, GrabMode, InfoMode, TalkMode: the interaction mode a press works in.
+    Mode(Mode),
+}
+
+/// The interaction mode (src/player/interactionMode.js, default Grab): Steal picks a locked door; the others refuse it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Mode {
+    Steal,
+    #[default]
+    Grab,
+    Info,
+    Talk,
+}
+
+impl Mode {
+    /// interactionModeText: the HUD's line for the mode taken.
+    pub fn line(self) -> String {
+        let word = match self {
+            Mode::Steal => "steal",
+            Mode::Grab => "grab",
+            Mode::Info => "info",
+            Mode::Talk => "dialogue",
+        };
+        format!("Interaction is now in {word} mode.")
+    }
 }
 
 /// What each of this client's actions does, by its src/systems/inputActions.js name; the keys are [`Bindings`]'. The actions
@@ -63,6 +88,10 @@ pub fn action_of(name: &str) -> Option<Action> {
         "LookUp" => hold(Hold::LookUp),
         "LookDown" => hold(Hold::LookDown),
         "CenterView" => Some(Action::CenterView),
+        "StealMode" => Some(Action::Mode(Mode::Steal)),
+        "GrabMode" => Some(Action::Mode(Mode::Grab)),
+        "InfoMode" => Some(Action::Mode(Mode::Info)),
+        "TalkMode" => Some(Action::Mode(Mode::Talk)),
         "Jump" => press(Intent::Jump),
         "Crouch" => press(Intent::Crouch),
         "Rest" => press(Intent::Rest),
@@ -100,11 +129,23 @@ pub struct Input {
     pub pitch: f32,
     /// Walk mode latched (host/walk.rs): the motor walks as if Sneak were held.
     pub walk: bool,
+    /// The interaction mode, and whether it changed since the HUD last said it.
+    pub mode: Mode,
+    pub mode_changed: bool,
 }
 
 impl Input {
     pub fn new(yaw: f32, pitch: f32) -> Input {
-        Input { down: HashSet::new(), held: HashSet::new(), presses: Vec::new(), yaw, pitch, walk: false }
+        Input {
+            down: HashSet::new(),
+            held: HashSet::new(),
+            presses: Vec::new(),
+            yaw,
+            pitch,
+            walk: false,
+            mode: Mode::Grab,
+            mode_changed: false,
+        }
     }
 
     /// A key or button bound to action `name` is down now: a press action held (the gathering act's steady hand).
@@ -138,6 +179,7 @@ impl Input {
                 }
                 Action::Press(i) if fresh => self.presses.push(i),
                 Action::CenterView if fresh => self.pitch = 0.0,
+                Action::Mode(m) if fresh => (self.mode, self.mode_changed) = (m, true),
                 _ => {}
             }
         }

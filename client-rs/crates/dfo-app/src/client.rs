@@ -561,7 +561,9 @@ impl Client {
             let pick = p.skills.iter().find(|k| k.name == "Lockpicking").map_or(0, |k| k.value);
             (f64::from(p.level), f64::from(pick))
         });
-        self.interior.world = crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared };
+        let steal = self.input.mode == crate::input::Mode::Steal;
+        self.interior.world =
+            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal };
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
@@ -1087,7 +1089,20 @@ impl Client {
         let _sets3 = self.scenes3.trees.step(&trees3);
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
-        self.open_doors_step(&frame_intents); // pkg-panels-open
+        // pkg-panels-open
+        self.open_doors_step(&frame_intents);
+        // pkg-worldhosts: the interaction mode taken is said (ChangeInteractionMode's line)
+        if std::mem::take(&mut self.input.mode_changed) {
+            if let Some(h) = &mut self.hud {
+                h.text.say(&self.input.mode.line());
+            }
+        }
+        // pkg-worldhosts end
+        // pkg-worldhosts: a locked street door met in Steal mode opens lockpickHost's front door
+        if let Some((lock, key)) = self.interior.pick.take() {
+            self.lockpick_front_door(lock, &key);
+        }
+        // pkg-worldhosts end
         self.gather_step(dt, wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
@@ -1145,6 +1160,10 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
+        // pkg-worldhosts: a room's people and piles are drawn with the mobiles
+        let still = self.interior.still_flats();
+        self.mobiles_drawn |= !still.is_empty();
+        // pkg-worldhosts end
         if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
@@ -1160,6 +1179,9 @@ impl Client {
                 let (w, eye) = (&mut self.world, self.cam.eye.map(|v| v as f64));
                 drawn.opaque.extend(w.sections.flats(a, &w.scene.sections, eye, now, self.sprite_dt, &ground, &mut up));
             }
+            // pkg-worldhosts: the room's still flats
+            drawn.opaque.extend(self.sprites.still(&still, &mut up));
+            // pkg-worldhosts end
             upload(&mut self.renderer, gpu, up);
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
@@ -1540,6 +1562,42 @@ impl Client {
         }
     }
     // pkg-panels-open: end
+
+    // pkg-worldhosts: lockpickHost.js frontDoor over the character's pack, level, Lockpicking and Agility; the pack's
+    // picks are read off the item's name (the view's items carry no template), and the server checks the pick spent.
+    fn lockpick_front_door(&mut self, lock: f64, key: &str) {
+        use dfo_trades::lockpick::{host, item};
+        let Some(p) = self.source.player() else { return };
+        let picks = p.items.iter().filter(|i| i.name == "Lockpick").map(|i| i.stack.max(1)).sum::<u32>();
+        let mut items: Vec<dfo_items::Item> =
+            (0..picks).map(|_| dfo_items::Item::new(item::LOCKPICK_GROUP, item::LOCKPICK_TEMPLATE)).collect();
+        let skill = f64::from(p.skills.iter().find(|k| k.name == "Lockpicking").map_or(0, |k| k.value));
+        let picker =
+            host::Picker { items: &mut items, level: f64::from(p.level), skill, agility: f64::from(p.stats[3].0) };
+        let ask = host::LockAsk {
+            lock,
+            chance: host::exterior_lockpicking_chance(lock, skill),
+            key: key.into(),
+            what: None,
+            exterior: true,
+            tail: host::Tail::FrontDoor,
+        };
+        let out = self.windows.lockpick.begin(&picker, ask, false);
+        if let Some(h) = &mut self.hud {
+            out.says.iter().for_each(|t| h.text.say(t));
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
+        if out.lock.is_some() {
+            self.panels.feed.lock = out.lock.map(|l| *l);
+        }
+        let skin = self.skin();
+        for id in out.opens {
+            if !self.panels.is_open() {
+                self.panels.open(id, skin, Ctx::of(&*self.source).player);
+            }
+        }
+    }
+    // pkg-worldhosts end
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
