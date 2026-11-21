@@ -71,6 +71,13 @@ impl Passes {
         self.wind.get_or_insert_with(WindModel::default).tick(now, weather, None, approach);
     }
 
+    /// world.js's Windfall frame `heading`: the cloud wind's direction (windDrive `dir`) while the enhanced sky keeps a
+    /// model, None under the classic sky.
+    pub fn wind_heading(&self, seconds: f64) -> Option<[f64; 2]> {
+        let m = self.wind.as_ref()?;
+        Some(wind_drive(Some(m.vector()), Some(m.gust(seconds)), seconds, 0.0).dir)
+    }
+
     /// The frame's lists handed to the passes: the sea host's flags at `seconds` (the host's clock), under `cam`.
     pub fn set(&mut self, gpu: &Gpu, layout: &wgpu::BindGroupLayout, flags: &[FlagDraw], seconds: f64, cam: &Camera) {
         let format = self.format;

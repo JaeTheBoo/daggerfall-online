@@ -8,7 +8,7 @@
 use dfo_rulesl::saddle_read::{saddle_read, RideIn, SaddleMotion};
 use dfo_ui_enhanced::play::saddle::{Horse, Saddle, SaddleRequest, Wagon};
 
-use super::{ask, HostFrame, HostOut};
+use super::{ask, HostOut};
 
 #[derive(Default)]
 pub struct SaddleHost {
@@ -104,6 +104,7 @@ impl SaddleHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hosts::scenes3::HostFrame;
 
     #[test]
     fn the_pace_shows_in_the_saddle_and_rests_on_foot() {

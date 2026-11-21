@@ -105,6 +105,7 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
                 minutes: date_to_classic_minutes(&fall),
                 mode: DebugMode::Windy,
                 gust_test: true,
+                heading: None,
             });
             sections::stage_wilds(&mut s.sections, eye);
         }
