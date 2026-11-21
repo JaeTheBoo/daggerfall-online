@@ -1,0 +1,428 @@
+//! The Notice board and its Seat tab online: the town the player stands in (world.js openNoticeBoard's `town`, its
+//! region and `seatHere(town.mapId)`), and the board's model (src/ui/noticeWindow.js createNoticeWindow's state: the
+//! board read, the writs read, `me`, `word`, `stale`) and the seat tab's (src/ui/seatTab.js createSeatTab's `data`,
+//! `error`, `loading`) from the account answers the net world kept ([`dfo_net::ui::inbound_open::OpenBook`]).
+//! The reads are asked when the window opens (client.rs `open_doors_step`).
+
+use std::cell::RefCell;
+
+use dfo_assets::maps::{MapsFile, REGION_NAMES};
+use dfo_intent::{Place, WorldSource};
+use dfo_net::intent::NetWorld;
+use dfo_net::ui::inbound_open::Town;
+use dfo_ui_social::notices::{BoardRead, Card, Me, Note, NotesRead, NoticeState, Seal, WorkRead, Writ};
+use dfo_ui_social::seat::{Pledge, Seat, SeatData, SeatLine, SeatMine, SeatRead, SeatState, Standing};
+use serde_json::Value;
+
+use super::Feed;
+
+thread_local! {
+    /// MAPS.BSA, read once (None: no ARENA2 here).
+    static MAPS: RefCell<Option<Option<[Vec<u8>; 3]>>> = const { RefCell::new(None) };
+}
+
+/// The location's map id and its seat (seatOfLocation, systems/town/townSeats.js), by its region and name.
+fn town_of(region: &str, location: &str) -> Town {
+    let names = (region.to_string(), location.to_string());
+    let r = REGION_NAMES.iter().position(|n| *n == region);
+    let mut t = Town { names, region: r.map(|r| r as i64), ..Town::default() };
+    MAPS.with(|m| {
+        let mut m = m.borrow_mut();
+        let bytes = m.get_or_insert_with(|| crate::places::maps_bytes(&dfo_assets::arena2_path()?).ok());
+        let Some([a, b, c]) = bytes.as_ref() else { return };
+        let Ok(maps) = MapsFile::new(a, b, c) else { return };
+        let Some(ri) = maps.region_index(region) else { return };
+        let Ok(reg) = maps.region(ri) else { return };
+        let Some(li) = reg.location_by_name(location) else { return };
+        let Ok(loc) = maps.location_in(&reg, ri, li) else { return };
+        t.map_id = Some(loc.map_table_data.map_id as i64);
+        let v = serde_json::to_value(&loc).unwrap_or(Value::Null);
+        let name_of = |r: i64| dfo_rulesd::systems::town::seats::default_region_name(r);
+        // shortcut: no hub test (regionHubs.byMapId); a hub seat reads as a plain one until the hubs are ported
+        t.seat = dfo_rulesd::systems::town::seats::seat_of_location(&v, &name_of, &|_| false);
+    });
+    t
+}
+
+/// Once a frame online: the town looked up when the player moves to another, the books the board's presses read
+/// set, and the board's and the seat's windows fed.
+pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
+    let here = match world.view().place.clone() {
+        Some(Place::Exterior { region, location, .. }) if !location.is_empty() => Some((region, location)),
+        // a building's room keeps the street's town
+        Some(Place::Interior { .. }) => world.open.town.as_ref().map(|t| t.names.clone()),
+        _ => None,
+    };
+    let Some((region, location)) = here else {
+        world.open.town = None;
+        feed.notice = None;
+        feed.seat = None;
+        return;
+    };
+    if world.open.town.as_ref().map(|t| &t.names) != Some(&(region.clone(), location.clone())) {
+        world.open.town = Some(town_of(&region, &location));
+        (world.open.board, world.open.writs, world.open.standings, world.open.word) = (None, None, None, None);
+    }
+    let Some(town) = world.open.town.clone() else { return };
+    let b = &mut world.books.social;
+    b.board_map = town.map_id;
+    b.region = town.region;
+    b.seat_key = town.seat.as_ref().and_then(|s| s["key"].as_i64());
+    b.seat_region = town.seat.as_ref().and_then(|s| s["region"].as_i64());
+    let notes = world.open.board.as_ref().and_then(|r| r.as_ref().ok()).and_then(|d| d["notes"].as_array());
+    for n in notes.into_iter().flatten() {
+        if let Some(id) = n["id"].as_str() {
+            b.notes.insert(format!("note:{id}"), id.to_string());
+        }
+    }
+    let mine = world.open.standings.as_ref().and_then(|r| r.as_ref().ok()).map(|d| d["mine"].clone());
+    b.seat_tribute_room = mine.as_ref().and_then(|m| m["tributeRoom"].as_i64());
+    if town.map_id.is_none() {
+        feed.notice = None;
+        feed.seat = None;
+        return;
+    }
+    // the boards' times are the service's wall clock, seconds
+    let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+    feed.notice = Some(Box::new(NetNotice {
+        town: location.clone(),
+        region_name: region.clone(),
+        board: world.open.board.clone(),
+        writs: world.open.writs.clone(),
+        word: world.open.word.clone(),
+        seat: town.seat.is_some(),
+        now_s,
+    }));
+    feed.seat = town
+        .seat
+        .clone()
+        .map(|seat| Box::new(NetSeat { seat, standings: world.open.standings.clone(), now_s }) as Box<dyn SeatState>);
+}
+
+fn s(v: &Value) -> String {
+    v.as_str().unwrap_or_default().to_string()
+}
+
+/// noticeWindow.js noticeCards: a note's or a notice's card.
+fn card(n: &Value, notice: bool) -> Card {
+    let id = s(&n["id"]);
+    let guild = n["guild"].as_object().map(|g| (s(&g["tag"].clone()), s(&g["name"].clone())));
+    let note = (!notice).then(|| Note {
+        id: id.clone(),
+        button: n["button"].as_str().map(str::to_string),
+        guild: guild.clone(),
+        title: n["title"].as_str().map(str::to_string),
+        mine: n["mine"].as_bool().unwrap_or(false),
+        hidden: n["hidden"].as_bool().unwrap_or(false),
+        reports: n["reports"].as_u64().unwrap_or(0) as u32,
+    });
+    Card {
+        key: format!("{}:{id}", if notice { "notice" } else { "note" }),
+        seal: if notice {
+            Seal::Server
+        } else if guild.is_some() {
+            Seal::Guild
+        } else {
+            Seal::Player
+        },
+        subject: s(&n["subject"]),
+        body: s(&n["body"]),
+        from: n["from"].as_str().map(str::to_string),
+        expires_at: n["expiresAt"].as_f64(),
+        // shortcut: `isNew` needs the board's seen mark (book.markSeen); upgrade when it is kept
+        is_new: false,
+        note,
+        notice,
+        line: false,
+    }
+}
+
+/// createNoticeWindow's state online.
+struct NetNotice {
+    town: String,
+    region_name: String,
+    board: Option<Result<Value, String>>,
+    writs: Option<Result<Value, String>>,
+    word: Option<(bool, String)>,
+    seat: bool,
+    now_s: f64,
+}
+
+impl NetNotice {
+    fn data(&self) -> Option<&Value> {
+        self.board.as_ref()?.as_ref().ok()
+    }
+}
+
+impl NoticeState for NetNotice {
+    fn town(&self) -> String {
+        self.town.clone()
+    }
+    fn board(&self) -> BoardRead {
+        let list = |k: &str, notice: bool| -> Vec<Card> {
+            self.data()
+                .and_then(|d| d[k].as_array())
+                .map(|a| a.iter().map(|n| card(n, notice)).collect())
+                .unwrap_or_default()
+        };
+        BoardRead {
+            town: self.town.clone(),
+            notices: list("notices", true),
+            notes: self.data().map(|_| list("notes", false)),
+            ..BoardRead::default()
+        }
+    }
+    fn notes_read(&self) -> NotesRead {
+        match &self.board {
+            None => NotesRead::Reading,
+            Some(Ok(_)) => NotesRead::Read,
+            // AUDIT 28 N11: a board closed to this account says so
+            Some(Err(e)) if matches!(e.as_str(), "board-closed" | "no-session" | "auth") => NotesRead::Closed,
+            Some(Err(_)) => NotesRead::Slow,
+        }
+    }
+    fn me(&self) -> Me {
+        // noticeWindow.js me(): `board?.me ?? { canPin: false, live: 0, max: 3 }`
+        let m = self.data().map(|d| &d["me"]);
+        let b = |k: &str| m.and_then(|m| m[k].as_bool()).unwrap_or(false);
+        let n = |k: &str, d: u64| m.and_then(|m| m[k].as_u64()).unwrap_or(d) as u32;
+        Me {
+            can_pin: b("canPin"),
+            live: n("live", 0),
+            max: n("max", 3),
+            developer: b("developer"),
+            moderator: b("moderator"),
+            // CLIENT-DECIDES: a reader who may pin is registered; the guest's word is the service's refusal otherwise
+            registered: b("canPin") || b("registered"),
+        }
+    }
+    fn shown(&self) -> [bool; 5] {
+        // work, market, vendors, guilds, seat
+        // shortcut: Work and Market show wherever the region is known (the JS asks profBook.open); Vendors and Guilds
+        // wait on their windows (vendorTab.js, the guild board read)
+        let work = !matches!(&self.writs, Some(Err(e)) if e == "prof-closed");
+        [work, true, false, false, self.seat]
+    }
+    fn work(&self) -> Option<WorkRead> {
+        let mut w = WorkRead { region: self.region_name.clone(), max: 3, ..WorkRead::default() };
+        match &self.writs {
+            None => {}
+            Some(Err(_)) => w.writs = Some(Err(false)),
+            Some(Ok(d)) => {
+                let today = &d["today"];
+                w.filled = today["filled"].as_u64().unwrap_or(0) as u32;
+                w.max = today["max"].as_u64().unwrap_or(3) as u32;
+                let list = d["writs"].as_array().map(|a| a.iter().map(writ).collect()).unwrap_or_default();
+                w.writs = Some(Ok(list));
+            }
+        }
+        Some(w)
+    }
+    fn word(&self) -> Option<(bool, String)> {
+        self.word.clone()
+    }
+    fn now_s(&self) -> f64 {
+        self.now_s
+    }
+}
+
+/// A writ's row (noticeWindow.js writNode's reads).
+fn writ(w: &Value) -> Writ {
+    let n = |k: &str| w[k].as_u64().unwrap_or(0);
+    Writ {
+        kind: w["kind"].as_str().unwrap_or("court").to_string(),
+        poster: w["faction"].as_str().map(str::to_string),
+        qty: n("qty") as u32,
+        // shortcut: the material's key stands for materialCountLabel's name
+        goods: s(&w["material"]),
+        pay: n("pay"),
+        renown: n("renown"),
+        earns_merit: w["merit"].as_bool().unwrap_or(false),
+        state: w["state"].as_str().unwrap_or("open").to_string(),
+        expires_at: w["expiresAt"].as_f64().unwrap_or(0.0),
+        ..Writ::default()
+    }
+}
+
+/// createSeatTab's state online: the seat, and the standings' answer (`data`, `error`; none yet: loading).
+struct NetSeat {
+    seat: Value,
+    standings: Option<Result<Value, String>>,
+    now_s: f64,
+}
+
+impl NetSeat {
+    fn data(&self) -> Option<&Value> {
+        self.standings.as_ref()?.as_ref().ok()
+    }
+}
+
+impl SeatState for NetSeat {
+    fn seat(&self) -> Seat {
+        Seat {
+            key: self.seat["key"].as_i64().unwrap_or(0),
+            name: s(&self.seat["name"]),
+            region: self.seat["region"].as_i64().unwrap_or(0),
+        }
+    }
+    fn read(&self) -> SeatRead {
+        match &self.standings {
+            None => SeatRead::Reading,
+            Some(Err(e)) => {
+                // townSeatBook.js SHUT: the seats not open to this account are said, never retried
+                let shut = matches!(e.as_str(), "seats-closed" | "no-session" | "auth");
+                let text = if shut { dfo_ui_social::seat::SHUT } else { dfo_ui_social::seat::SLOW };
+                SeatRead::Failed { text: text.into(), retry: !shut }
+            }
+            Some(Ok(d)) => {
+                let m = &d["mine"];
+                let rank = m["rank"].as_f64().unwrap_or(f64::NAN);
+                let mine = m.is_object().then(|| SeatMine {
+                    may_pledge: dfo_seats::seat_law::seat_may(rank, "pledge"),
+                    may_tribute: dfo_seats::seat_law::seat_may(rank, "tribute"),
+                    pledges: m["pledges"]
+                        .as_array()
+                        .map(|a| {
+                            a.iter()
+                                .map(|p| Pledge {
+                                    region: p["region"].as_i64().unwrap_or(-1),
+                                    key: p["key"].as_i64().unwrap_or(0),
+                                    held: p["held"].as_bool().unwrap_or(false),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    seasoned: m["seasoned"].as_bool().unwrap_or(true),
+                    bound_elsewhere: m["boundElsewhere"].as_bool().unwrap_or(false),
+                    tribute_room: m["tributeRoom"].as_i64().unwrap_or(0),
+                });
+                SeatRead::Data(SeatData {
+                    phase: s(&d["phase"]),
+                    reckoning_at: d["reckoningAt"].as_f64(),
+                    turning_at: d["turningAt"].as_f64(),
+                    mine,
+                })
+            }
+        }
+    }
+    fn now_s(&self) -> f64 {
+        self.now_s
+    }
+    fn name_of(&self, key: i64) -> Option<String> {
+        (self.seat["key"].as_i64() == Some(key)).then(|| s(&self.seat["name"]))
+    }
+    fn charter(&self) -> Vec<String> {
+        let holder = self.data().map(|d| &d["holder"]["guild"]).filter(|h| h.is_object());
+        let mut out = vec![dfo_seats::seat_law::seat_info_line(&self.seat, holder)];
+        out.extend(dfo_seats::seat_law::seat_rule_line(&self.seat, holder));
+        out
+    }
+    // shortcut: seatTab.js seatGuide and seatWords (their constants' sentences) are not ported; upgrade with them
+    fn guide(&self) -> Vec<(String, String)> {
+        vec![]
+    }
+    fn glossary(&self) -> Vec<(String, String)> {
+        vec![]
+    }
+    fn week(&self) -> Vec<String> {
+        let Some(d) = self.data() else { return vec![] };
+        let at = |k: &str| d[k].as_f64().unwrap_or(f64::NAN);
+        vec![dfo_seats::seat_law::seat_week_line(
+            d["phase"].as_str().unwrap_or(""),
+            at("reckoningAt"),
+            at("turningAt"),
+            self.now_s,
+        )]
+    }
+    fn battle(&self) -> Vec<SeatLine> {
+        let line = self.data().and_then(|d| dfo_seats::seat_law::seat_battle_line(d.get("battle")));
+        line.map(|text| SeatLine { text, button: None }).into_iter().collect()
+    }
+    fn standings(&self) -> Vec<Standing> {
+        let Some(d) = self.data() else { return vec![] };
+        let mine = d["mine"]["guild"].clone();
+        let rows = d["standings"].as_array().cloned().unwrap_or_default();
+        rows.iter()
+            .enumerate()
+            .map(|(i, r)| Standing {
+                line: dfo_seats::seat_law::seat_standing_line(r, i),
+                // shortcut: the bar's target (seatTab.js targetOf) is not read; no bar is drawn
+                share: None,
+                mine: !mine.is_null() && r["guild"]["id"] == mine,
+            })
+            .collect()
+    }
+    fn standings_notes(&self) -> Vec<String> {
+        let Some(d) = self.data() else { return vec![] };
+        let mut out = Vec::new();
+        if d["standings"].as_array().is_none_or(Vec::is_empty) {
+            out.push(dfo_seats::seat_law::seat_no_standings_line(&self.seat));
+        }
+        out.push(dfo_seats::seat_law::seat_claim_line(&self.seat, d["defence"].as_f64()));
+        out
+    }
+    fn mine_lines(&self) -> Vec<SeatLine> {
+        let mine = self.data().map(|d| &d["mine"]).filter(|m| m.is_object());
+        let name = |k: &Value| (k == &self.seat["key"]).then(|| s(&self.seat["name"]));
+        dfo_seats::seat_law::seat_mine_lines(&self.seat, mine, name)
+            .into_iter()
+            .map(|text| SeatLine { text, button: None })
+            .collect()
+    }
+    // shortcut: the holder's levers (holdingNode, windowNode), the politics and the works are not ported
+    fn orders(&self) -> Vec<SeatLine> {
+        vec![]
+    }
+    fn may_relinquish(&self) -> bool {
+        false
+    }
+    fn chronicle(&self) -> Vec<String> {
+        vec![]
+    }
+    fn can_read_records(&self) -> bool {
+        false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn the_board_reads_its_answer() {
+        let mut n = NetNotice {
+            town: "Daggerfall".into(),
+            region_name: "Daggerfall".into(),
+            board: None,
+            writs: None,
+            word: None,
+            seat: false,
+            now_s: 0.0,
+        };
+        assert_eq!(n.notes_read(), NotesRead::Reading);
+        n.board =
+            Some(Ok(json!({"notes": [{"id": "a", "subject": "Hi", "body": "x"}], "me": {"canPin": true, "live": 1}})));
+        let b = n.board();
+        assert_eq!(b.notes.as_ref().map(Vec::len), Some(1));
+        assert_eq!(b.notes.unwrap()[0].key, "note:a");
+        assert_eq!((n.me().can_pin, n.me().live, n.me().max), (true, 1, 3));
+        n.board = Some(Err("board-closed".into()));
+        assert_eq!(n.notes_read(), NotesRead::Closed);
+        n.writs =
+            Some(Ok(json!({"writs": [{"kind": "court", "qty": 3, "material": "iron", "pay": 10, "state": "open"}]})));
+        assert!(matches!(n.work().unwrap().writs, Some(Ok(w)) if w.len() == 1));
+    }
+
+    #[test]
+    fn the_seat_reads_its_standings() {
+        let seat = json!({"key": 7, "name": "Wayrest", "region": 17});
+        let mut t = NetSeat { seat, standings: None, now_s: 0.0 };
+        assert_eq!(t.read(), SeatRead::Reading);
+        t.standings =
+            Some(Ok(json!({"phase": "muster", "standings": [{"guild": {"id": 1, "name": "A"}, "influence": 5}],
+            "mine": {"guild": 1, "rank": 0, "pledges": []}})));
+        assert!(matches!(t.read(), SeatRead::Data(d) if d.mine.as_ref().is_some_and(|m| m.may_pledge)));
+        assert!(t.standings()[0].mine);
+    }
+}
