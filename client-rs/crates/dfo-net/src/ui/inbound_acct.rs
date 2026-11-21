@@ -65,6 +65,22 @@ pub struct AcctBook {
     /// and the realm's refusal (`None` on a yes); the window is told it once (reforgeWindow.js `say`).
     pub forge_told: Option<(u64, ForgeAsk, Option<String>)>,
     forge_n: u64,
+    /// firmamentWindow.js loadBuild's line (`say`): the words and whether they are good news.
+    pub firm_said: Option<(String, bool)>,
+    /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
+    pub family_asked: Option<FamilyAsk>,
+    /// The mantle passed and its tombstone kept: the Succession waits on the player's choice (legacyHost.js
+    /// passMantle's `outcome`, world.js openLegacySuccession).
+    pub heir_wait: bool,
+    /// The Succession window to open (taken by the client).
+    pub open_succession: bool,
+    /// The Succession window's press while `heir_wait` holds: the chosen key, or `None` for End the line.
+    pub heir_asked: Option<Option<String>>,
+    /// The character to play next (legacyHost.js switchTo's `play`, world.js `loadCharacter`: online a member is a
+    /// realm character of their own, joined as any is); `Some(None)`: back to the characters (the mantle passed).
+    pub leave: Option<Option<String>>,
+    /// Lines for the player (legacyHost.js `deps.say`), taken by the driver.
+    pub said: Vec<String>,
     /// The Scry row pressed (renderScry's press), for the feed to scry over the region's rows.
     pub scry_asked: Option<usize>,
     /// The places scried this session (discovery.js `discoverLocation`): map id, region and name.
@@ -228,6 +244,24 @@ impl AcctBook {
                 }
                 return false;
             }
+            // realmLineagePut: the line written; the list is read again (realmLine.js `pull`)
+            "realmLineagePut" => {
+                if !ok {
+                    self.said.push("The realm did not keep that change to your family. Try again.".into());
+                }
+                self.asks.extend(crate::account_routes::realm_lineages());
+            }
+            // legacyHost.js entomb: the retired elder's character is the realm's tombstone; back to the characters
+            "realmDie" => {
+                if ok {
+                    self.heir_wait = true;
+                    self.open_succession = true;
+                } else {
+                    self.said.push(
+                        "The realm has not recorded this death yet. It will try again before anyone carries on.".into(),
+                    );
+                }
+            }
             "accountFirmament.state" | "accountFirmament.set" | "accountFirmament.respec" if ok => {
                 // realmGoldAct: the service says when the record moved (`data.realm.seq`)
                 if let (Some(r), Some(seq)) = (self.realm.as_mut(), data.pointer("/realm/seq").and_then(Value::as_f64))
@@ -294,6 +328,23 @@ impl AcctBook {
                 self.scry_asked = at.and_then(|r| r.trim_end_matches(')').parse().ok());
                 return Some(UiRoute::Window);
             }
+            // world.js openLegacySuccession's choose(key) -> succeed, and End -> endLine, while the mantle's waits
+            ("succession", v @ ("Choose" | "End")) if self.heir_wait => {
+                self.heir_asked = Some((v == "Choose").then(|| ask.args.first().cloned().unwrap_or_default()));
+                return Some(UiRoute::Window);
+            }
+            // familyPages.js's presses: legacyHost.js switchTo, passMantle, moveFamilySeat, markHome
+            ("family", v) => {
+                let n = ask.args.first().and_then(|a| a.trim().parse::<i64>().ok());
+                self.family_asked = match (v, n) {
+                    ("PlayAs", Some(id)) => Some(FamilyAsk::Play(id)),
+                    ("PassMantle", _) => Some(FamilyAsk::Mantle),
+                    ("MoveSeat", _) => Some(FamilyAsk::Seat),
+                    ("MakeHome", Some(i)) => Some(FamilyAsk::Home(i.max(0) as usize)),
+                    _ => return None,
+                };
+                return Some(UiRoute::Window);
+            }
             ("captain", "setTree") => {
                 self.captain_tree = Some(sky_ids(&ask.args));
                 return Some(UiRoute::Window);
@@ -344,13 +395,33 @@ impl AcctBook {
             // firmamentWindow.js loadBuild: treeOfCode, then treeFault over this character's purses; the tree becomes
             // the window's changes. A refused code is Refused (the box's words are not said here).
             "Load" => {
-                let Ok(tree) = law::tree_of_code(key) else { return Some(UiRoute::Refused) };
-                let v = serde_json::json!({ "start": tree.start, "keys": tree.keys });
-                if law::tree_fault(&v, stars, craft).is_some() {
-                    return Some(UiRoute::Refused);
-                }
-                self.firm_pending = Some(tree);
-                return Some(UiRoute::Window);
+                let (ok, words) = match law::tree_of_code(key) {
+                    Err(e) => (false, build_refusal(e).to_string()),
+                    Ok(tree) => {
+                        let v = serde_json::json!({ "start": tree.start, "keys": tree.keys });
+                        match law::tree_fault(&v, stars, craft) {
+                            Some("firm-points") => (false, points_line(&tree.keys, stars, craft)),
+                            Some(fault) => (false, build_refusal(fault).to_string()),
+                            None => {
+                                // changes(): only the committed sky's stars left out cost silver (refundSilver)
+                                let d = law::tree_diff(&f.tree, &tree);
+                                let removed = if f.tree.start.is_some() { d.removed.len() as f64 } else { 0.0 };
+                                let silver = law::refund_silver(removed, Some(f.renown));
+                                self.firm_pending = Some(tree);
+                                let words = if d.added.is_empty() && removed == 0.0 {
+                                    "You already have that build.".to_string()
+                                } else if silver > 0.0 {
+                                    format!("{BUILD_LOADED} Removing the stars it leaves out costs {silver} silver.")
+                                } else {
+                                    BUILD_LOADED.to_string()
+                                };
+                                (true, words)
+                            }
+                        }
+                    }
+                };
+                self.firm_said = Some((words, ok));
+                return Some(if ok { UiRoute::Window } else { UiRoute::Refused });
             }
             "Accept" | "Respec" => {
                 let ch = self.character.clone().map_or(Value::Null, Value::String);
@@ -391,6 +462,9 @@ impl AcctBook {
         if matches!(panel, Some("reforge" | "lift")) {
             self.forge_told = None;
         }
+        if panel == Some("firmament") {
+            self.firm_said = None;
+        }
         self.character = character.map(str::to_string);
         use crate::account_routes as r;
         let null = Value::Null;
@@ -421,6 +495,19 @@ impl AcctBook {
     }
 
     /// The reads owed the service now, oldest first.
+    /// legacyHost.js `store()` online: the line written past its rev (realmSaves.js realmLineagePut, `base` the rev).
+    pub fn lineage_put(&mut self, id: &Value, record: &Value, base: &Value) {
+        self.asks.extend(crate::account_routes::realm_lineage_put(id, record, base));
+    }
+
+    /// legacyHost.js `entomb()` (realmSaves.js `die`): the played character's tombstone under the joined lease.
+    /// Whether it was asked (no realm joined, none).
+    pub fn ask_die(&mut self, why: &str) -> bool {
+        let Some((id, lease, _)) = self.realm.clone() else { return false };
+        let a = crate::account_routes::realm_die(&id.into(), &lease.into(), &why.into(), &serde_json::json!({}));
+        a.map(|a| self.asks.push(a)).is_ok()
+    }
+
     pub fn take_asks(&mut self) -> Vec<Ask> {
         std::mem::take(&mut self.asks)
     }
@@ -430,9 +517,9 @@ pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
 
 /// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
 /// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
-// shortcut: no quest machine runs here, so a begun line's step stands as running (CLIENT-DECIDES); the needs (Renown,
-// the Starfall, the rule switches) read as not holding, and the claims' refusals as none. Upgrade when the quest
-// bridge's questLog reaches the client.
+/// Each step's quest is read off the save's machine (runningStep).
+// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding, and the claims' refusals as none.
+// Upgrade when the quest bridge's questLog reaches the client.
 pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
     use dfo_quest::questlines::layer::LineRecord;
     use dfo_quest::questlines::lines::{line_by_id, LineProbe, Need};
@@ -486,13 +573,97 @@ pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
     }
     let level = record.get("level").and_then(Value::as_f64).unwrap_or(1.0).max(1.0) as i64;
     let probe = Probe(level, &lines);
-    // a begun line's step quest: running (see the shortcut above)
-    let running = |q: &str| {
-        lines
-            .iter()
-            .any(|(id, r)| !r.done && line_by_id(id).and_then(|l| l.steps.get(r.step)).is_some_and(|s| s.quest == q))
+    // qlLineRunner.js runningStep over the save's machine: the step's quest running (not ended), or scheduled, and
+    // whether it is set aside (`shelvedAt`)
+    let m = record.pointer("/quest/machine");
+    let list = |k: &str| m.and_then(|m| m.get(k)).and_then(Value::as_array).cloned().unwrap_or_default();
+    let (quests, waiting) = (list("quests"), list("toInvoke"));
+    let step_quest = |name: &str| {
+        let named = |q: &&Value| q.get("questName").and_then(Value::as_str) == Some(name);
+        let live = |q: &&Value| !truthy(q.get("questComplete")) && !truthy(q.get("questTombstoned"));
+        let q = quests.iter().filter(named).find(live).or_else(|| waiting.iter().find(named))?;
+        Some(q.get("shelvedAt").is_some_and(|v| !v.is_null()))
     };
-    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &|q| running(q).then_some(false), &|_, _| None)
+    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &step_quest, &|_, _| None)
+}
+
+fn truthy(v: Option<&Value>) -> bool {
+    v.is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0))
+}
+
+/// A questLog row's `ql` (qlLayer.js `rowOf`), read off the save's machine.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct QlQuestRow {
+    pub title: String,
+    pub tier: i64,
+    /// Each objective shown: its words, state ("done", "failed", "open"), optional, and its `any`.
+    pub objectives: Vec<(String, String, bool, Option<String>)>,
+    pub choices: Vec<(String, String)>,
+    pub outcome: Option<(String, bool)>,
+}
+
+/// qlLayer.js `rowOf` for each stamped quest the save's machine holds (`quest.machine.quests`, restored bare as
+/// restoreSaveData does): readObjectives, the choices taken, the outcome latched.
+// Each line is expanded through the quest's macros as questLens.js quietText does (a line that will not expand reads
+// as written). shortcut: `gear` reads as none; upgrade when the client runs the quest machine.
+pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
+    use dfo_quest::questlines::{law, sheets::sheet_for};
+    struct Still;
+    impl dfo_quest::Dice for Still {
+        fn draw(&mut self, _: &str) -> f64 {
+            0.0
+        }
+    }
+    let m = record.pointer("/quest/machine");
+    let mut globals = dfo_quest::quest::Globals::default();
+    for g in m.and_then(|m| m.get("globalVars")).and_then(Value::as_array).into_iter().flatten() {
+        if let (Some(id), Some(v)) = (g.get(0).and_then(Value::as_i64), g.get(1).and_then(Value::as_bool)) {
+            globals.insert(id as i32, v);
+        }
+    }
+    let quests = m.and_then(|m| m.get("quests")).and_then(Value::as_array).cloned().unwrap_or_default();
+    let mut world = dfo_quest::Headless;
+    let mut out = Vec::new();
+    for data in quests.iter().filter(|q| !truthy(q.get("questTombstoned"))) {
+        let Some(sheet) = data.get("questName").and_then(Value::as_str).and_then(sheet_for) else { continue };
+        let Ok(mut q) = dfo_quest::quest::Quest::from_save(data, Box::new(Still), &mut world) else { continue };
+        let Some(st) = q.ql.as_ref() else { continue };
+        let probe = law::Probe { world: &world, globals: &globals, ending: law::is_ending(&q) };
+        let objectives: Vec<_> = law::read_objectives(&q, sheet, &probe)
+            .into_iter()
+            .filter(|o| o.state != "hidden")
+            .map(|o| (o.text, o.state.to_string(), o.optional, o.any.as_str().map(str::to_string)))
+            .collect();
+        let choices: Vec<(String, String)> = sheet
+            .branches
+            .iter()
+            .filter_map(|b| {
+                let c = st.choices.get(&b.id)?;
+                Some((
+                    b.text.clone(),
+                    b.choices.iter().find(|x| &x.id == c).map(|x| x.text.clone()).unwrap_or_default(),
+                ))
+            })
+            .collect();
+        let outcome = law::outcome_of(&q, sheet).map(|o| (o.text.clone(), o.failure));
+        let tier = st.tier;
+        let mut quiet = |t: String| quiet_text(&mut q, &t, &mut world);
+        let objectives = objectives.into_iter().map(|(t, a, b, c)| (quiet(t), a, b, c)).collect();
+        let choices = choices.into_iter().map(|(a, b)| (quiet(a), quiet(b))).collect();
+        let outcome = outcome.map(|(t, f)| (quiet(t), f));
+        let title = q.display_name.clone().unwrap_or_else(|| q.name.clone());
+        out.push(QlQuestRow { title, tier, objectives, choices, outcome });
+    }
+    out
+}
+
+/// questLens.js `quietText`: one line through expandQuestMessage, its spaces folded; as written when it will not expand.
+fn quiet_text(q: &mut dfo_quest::Quest, raw: &str, w: &mut dyn dfo_quest::World) -> String {
+    let mut tokens = vec![dfo_quest::Token { formatting: dfo_quest::Formatting::Text, text: raw.to_string() }];
+    match dfo_quest::macros::expand_quest_message(q, &mut tokens, false, w) {
+        Ok(()) => tokens[0].text.split_whitespace().collect::<Vec<_>>().join(" "),
+        Err(_) => raw.to_string(),
+    }
 }
 
 /// A sky's Commit arguments: the ids, or one `["a", "b"]` list as the window's request prints it.
@@ -609,6 +780,41 @@ pub struct ReforgeModel {
     pub every_magic: Option<(usize, f64)>,
     /// Those Magic pieces' ids, for the salvage act.
     pub magic_uids: Vec<String>,
+}
+
+const BUILD_LOADED: &str = "Build loaded. Press Accept to keep it.";
+
+/// firmamentWindow.js `BUILD_REFUSALS[why]`, else 'You can't learn that build.'.
+fn build_refusal(why: &str) -> &'static str {
+    match why {
+        "build-code" | "firm-key" => "Not a valid build code.",
+        "build-sky" => "That code is from a different version of the Firmament. Ask for a new code.",
+        "build-start" | "firm-start" => "That build has no valid birthsign.",
+        "firm-path" => "That build has a star that isn't connected to its birthsign.",
+        _ => "You can't learn that build.",
+    }
+}
+
+/// loadBuild's points line ('firm-points'): what the build needs against the purses.
+fn points_line(keys: &[String], stars: f64, craft: f64) -> String {
+    let c = dfo_powers::firmament::law::firm_cost_of(keys);
+    let need = c.combat.max(c.combat + c.life - craft);
+    let n = |v: f64, one: &str| format!("{v} {one}{}", if v == 1.0 { "" } else { "s" });
+    let have = format!("You have {} and {}.", n(stars, "Star"), n(craft, "Craft point"));
+    if c.life > 0.0 {
+        format!("That build needs {} and up to {}. {have}", n(need, "Star"), n(c.life, "Craft point"))
+    } else {
+        format!("That build needs {}. {have}", n(need, "Star"))
+    }
+}
+
+/// A Family window press (familyPages.js): Play as a person, Pass the mantle, move the seat, make a house the home.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FamilyAsk {
+    Play(i64),
+    Mantle,
+    Seat,
+    Home(usize),
 }
 
 /// A Reforge press sent as a realm act: its kind and act (`reforge_act`) and the model it was pressed over, so the
@@ -1143,6 +1349,13 @@ mod tests {
         assert!(body.contains("\"lease\"") && body.contains('7'), "{body}");
         b.heard(&sent, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
         assert_eq!(b.realm.as_ref().map(|r| r.2), Some(8.0));
+        let load =
+            |c: &str| dfo_intent::UiAsk { screen: "firmament".into(), verb: "Load".into(), args: vec![c.into()] };
+        assert!(matches!(b.press(&load("nonsense")), Some(super::super::UiRoute::Refused)));
+        assert_eq!(b.firm_said, Some(("Not a valid build code.".into(), false)));
+        assert!(
+            points_line(&[], 4.0, 0.0).starts_with("That build needs 0 Stars. You have 4 Stars and 0 Craft points.")
+        );
     }
 
     #[test]
@@ -1162,13 +1375,27 @@ mod tests {
 
     #[test]
     fn the_journal_reads_a_begun_line_from_the_save() {
-        let id = dfo_quest::questlines::lines::QL_LINES[0].id;
-        let rec = json!({ "level": 30, "quest": { "questlines": { "lines": { id: { "step": 1, "taken": true } } } } });
+        let sheeted = |l: &&dfo_quest::questlines::lines::Line| {
+            l.steps.len() > 1 && dfo_quest::questlines::sheets::sheet_for(l.steps[1].quest).is_some()
+        };
+        let line = dfo_quest::questlines::lines::QL_LINES.iter().find(sheeted).expect("a line with a sheet");
+        let (id, q) = (line.id, line.steps[1].quest);
+        let lines = json!({ id: { "step": 1, "taken": true } });
+        let quest = json!({ "uid": 7, "questName": q, "questComplete": false, "ql": { "stamp": 1, "tier": 2 } });
+        let rec =
+            json!({ "level": 30, "quest": { "questlines": { "lines": lines }, "machine": { "quests": [quest] } } });
         let rows = ql_line_rows(&rec);
         let row = rows.iter().find(|r| r.id == id).expect("the begun line");
         assert_eq!(row.state, "running");
         assert_eq!(row.steps[0].state, "done");
         assert_eq!(row.steps[1].state, "current");
+        // the step's quest, set aside, is no longer running
+        let mut shelved = rec.clone();
+        shelved["quest"]["machine"]["quests"][0]["shelvedAt"] = json!(5);
+        assert_ne!(ql_line_rows(&shelved).iter().find(|r| r.id == id).unwrap().state, "running");
+        // its journal row, if its sheet and stamp read
+        let qs = ql_quest_rows(&rec);
+        assert!(qs.len() == 1 && qs[0].tier == 2, "{qs:?}");
     }
 
     #[test]

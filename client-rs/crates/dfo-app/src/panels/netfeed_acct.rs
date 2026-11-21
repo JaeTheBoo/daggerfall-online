@@ -67,10 +67,19 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     looks.wall = wall;
     feed.collections = Some(Box::new(looks));
     feed.decor = Some(Box::new(Decor::of(acct.decor.as_ref(), acct.rooms.as_ref())));
-    feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e)));
+    let fctx = family::ctx_of(world);
+    family::take_press(world, e, rows.own_minutes, &fctx);
+    family::take_heir(world, e, rows.own_minutes);
+    if let Some(sc) = family::succession(world, e, &fctx) {
+        feed.succession = Some(sc);
+    }
+    let acct = &world.acct;
+    feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e, fctx)));
     feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
     if let Some(f) = &acct.firmament {
-        feed.firmament = Some(Box::new(Firm::of(f, acct.firm_pending.as_ref())));
+        let mut firm = Firm::of(f, acct.firm_pending.as_ref());
+        firm.said = acct.firm_said.clone();
+        feed.firmament = Some(Box::new(firm));
     }
 }
 
@@ -288,6 +297,9 @@ mod family;
 #[path = "netfeed_acct_sky.rs"]
 mod sky;
 
+#[path = "netfeed_acct_ladders.rs"]
+mod ladders;
+
 #[path = "netfeed_acct_wardrobe.rs"]
 mod catalogue;
 
@@ -431,8 +443,62 @@ pub fn questline_of(title: &str) -> Option<&'static str> {
 /// (systems/skillSwap.js swapOutChoices, swapInChoices, swapTradeChoices, skillSwapRefusal).
 /// specGuide.js `pathState` whole (chosen, open, ready, reach, closed, slots, never) and the list's order, the martial
 /// signature's `techniqueLines`, `resetModel`'s refusal and the swap's warnings (lockTurn, shortfall, slotsLeft).
-// shortcut: the arcane signature's spellLines need spellFrame/effectWords (not ported); the Reset's gold reads the
-// pack only (resetGold's account gold is not on this client). Upgrade when the spellbook's effect words are ported.
+/// The arcane signature's lines are `spellLines` (enhancedSpellbook.js spellFrame/effectWords); the Reset's gold is
+/// `resetGold` (the purse and, online, the Empire's account).
+/// realmGoldLaw.js `REALM_EMPIRE_ACCOUNT`: the bank account a realm save's gold moves in.
+const REALM_EMPIRE_ACCOUNT: usize = 17;
+
+/// specGuide.js `spellLines(pathId)`: the signature spell in the spellbook's words (spellFrame's target and element,
+/// then each effect's effectWords).
+fn spell_lines(path: &str) -> Vec<String> {
+    use dfo_rulesf::systems::spell::spell_effects::{classic_effect_settings, effect_by_key};
+    const TARGETS: [&str; 5] =
+        ["Caster only", "By touch", "Single target at range", "Area around caster", "Area at range"];
+    const ELEMENTS: [&str; 5] = ["Fire based", "Cold based", "Poison based", "Shock based", "Magic based"];
+    let Some(sp) = dfo_sysb::sw::signature_spells::signature_spell(path) else { return Vec::new() };
+    let pick = |k: &str, t: &[&'static str]| sp.get(k).and_then(Value::as_u64).and_then(|i| t.get(i as usize).copied());
+    let head: Vec<&str> = [pick("rangeType", &TARGETS), pick("element", &ELEMENTS)].into_iter().flatten().collect();
+    let mut out = Vec::new();
+    if !head.is_empty() {
+        out.push(head.join(" - "));
+    }
+    let num = |v: f64| if v.fract() == 0.0 { format!("{}", v as i64) } else { format!("{v}") };
+    for e in sp.get("effects").and_then(Value::as_array).into_iter().flatten() {
+        let ty = e.get("type").and_then(Value::as_f64).unwrap_or(-1.0);
+        if ty < 0.0 {
+            continue; // an empty slot of the maker's three
+        }
+        let sub = e.get("subType").and_then(Value::as_f64).unwrap_or(0.0) as i64 & 0xff;
+        let key = format!("{},{sub}", ty as i64);
+        let Some(t) = effect_by_key(&key) else {
+            out.push(format!("<effect not found> {key}."));
+            continue;
+        };
+        let st = classic_effect_settings(Some(e));
+        let mut parts = Vec::new();
+        if t.duration {
+            parts.push(format!("Duration: {} + {} per {} level(s)", num(st[0]), num(st[1]), num(st[2])));
+        }
+        if t.chance {
+            parts.push(format!("Chance: {} + {} per {} level(s)", num(st[3]), num(st[4]), num(st[5])));
+        }
+        if t.magnitude {
+            parts.push(format!(
+                "Magnitude: {} - {} + {} - {} per {} level(s)",
+                num(st[6]),
+                num(st[7]),
+                num(st[8]),
+                num(st[9]),
+                num(st[10])
+            ));
+        }
+        let name = [t.group.as_str(), t.subgroup.as_str()].into_iter().filter(|w| !w.is_empty()).collect::<Vec<_>>();
+        let name = name.join(" ");
+        out.push(if parts.is_empty() { format!("{name}.") } else { format!("{name}. {}.", parts.join(". ")) });
+    }
+    out
+}
+
 struct Growth {
     sheet: dfo_sheet::Character,
     gold: f64,
@@ -498,7 +564,7 @@ impl Growth {
                             spell: true,
                             name: w.spell.into(),
                             text: w.rider.into(),
-                            lines: Vec::new(),
+                            lines: spell_lines(&p.0),
                         })
                         .unwrap_or_default(),
                 }
@@ -531,6 +597,9 @@ impl Growth {
         // specGuide.js resetModel's refusal: no other path could open (afterReset over the record with none held),
         // else specResetRefusal over the purse
         let gold = dfo_net::ui::inbound_acct::total_gold(e);
+        // specReset.js resetAccount: online the Empire's account (realmGoldLaw.js accountOfSave)
+        let account_gold =
+            e.pointer(&format!("/bankAccounts/{REALM_EMPIRE_ACCOUNT}/accountGold")).and_then(Value::as_f64);
         let reset = |fam: dfo_sysb::sw::spec_reset::Family,
                      held: &Option<String>,
                      others: bool,
@@ -543,7 +612,7 @@ impl Growth {
                     "No other {word} path can open for you, so a reset would only let you choose {name} again."
                 ));
             }
-            let have = dfo_sysb::sw::spec_reset::reset_gold(gold, None);
+            let have = dfo_sysb::sw::spec_reset::reset_gold(gold, account_gold);
             dfo_sysb::sw::spec_reset::spec_reset_refusal(Some(fam), true, have, true)
         };
         let reach = |s: PathState| matches!(s, PathState::Open | PathState::Ready | PathState::Reach);
@@ -763,10 +832,10 @@ fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_sys
 
 /// src/ui/questlines/qlJournal.js's rewards waiting, from the save's quest envelope (src/scenes/quest/questBridge.js
 /// `snapshot().questlines`, systems/questlines/qlLayer.js `snapshot().offers`): each offer and its pieces.
-/// The lines from the save's runner snapshot (inbound_acct ql_line_rows).
-// shortcut: the quests' objectives and the ladders are the bridge's questLog, built by the quest machine on this client
-// (not on the wire, and the machine is not ported; qlLadders needs the quest lists' pools). A piece's stat and affix lines
-// (pieceStatWords, affixLine) are not read. Upgrade when the quest machine's questLog is ported.
+/// The lines from the save's runner snapshot (inbound_acct ql_line_rows), each step's quest read off the save's machine;
+/// the stamped quests' objectives, choices and outcome (inbound_acct ql_quest_rows: qlLayer.js rowOf).
+/// The guilds' ladders from the quest pack's lists (netfeed_acct_ladders: questBridge.js ladderRows).
+// shortcut: a piece's stat and affix lines (pieceStatWords, affixLine) are not read. Upgrade when items carry them.
 struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>, Vec<dfo_ui_systems::questlines::QlEntry>);
 
 impl QlOffers {
@@ -796,7 +865,11 @@ impl QlOffers {
                         .collect(),
                 })
                 .collect(),
-            dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line).collect(),
+            ql_quests(e)
+                .into_iter()
+                .chain(dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line))
+                .chain(ladders::ladder_entries(e))
+                .collect(),
         )
     }
 }
@@ -807,6 +880,28 @@ impl dfo_ui_systems::questlines::QlJournalState for QlOffers {
         v.extend(self.1.iter().cloned());
         v
     }
+}
+
+/// The questLog rows of the stamped quests (qlObjectivesBlock's `ql`).
+fn ql_quests(e: &Value) -> Vec<dfo_ui_systems::questlines::QlEntry> {
+    use dfo_ui_systems::questlines::{Objective, QlEntry, QlQuest};
+    dfo_net::ui::inbound_acct::ql_quest_rows(e)
+        .into_iter()
+        .map(|r| QlEntry::Quest {
+            title: r.title,
+            ql: QlQuest {
+                objectives: r
+                    .objectives
+                    .into_iter()
+                    .map(|(text, state, optional, any)| Objective { text, state, optional, any })
+                    .collect(),
+                choices: r.choices,
+                outcome: r.outcome,
+                gear: false,
+                tier: r.tier as i32,
+            },
+        })
+        .collect()
 }
 
 /// qlJournal.js `qlLineDetail`'s row: qlLineRunner.js `rows()` (inbound_acct ql_line_rows) as the journal's QlLine.
@@ -940,22 +1035,24 @@ impl dfo_ui_systems::decor::DecorState for Decor {
 // the first the account holds.
 /// The Hall (familyPages.js `drawHallPage`) lists every line the account holds.
 /// The cards, Play as, the mantle, the House page and the guide are netfeed_acct_family.rs (legacyHost.js's provider).
-struct Family(Option<Value>, bool, Vec<Value>);
+struct Family(Option<Value>, bool, Vec<Value>, family::Ctx);
 
 impl Family {
-    fn of(lines: Option<&[Value]>, e: &Value) -> Self {
+    fn of(lines: Option<&[Value]>, e: &Value, ctx: family::Ctx) -> Self {
         let me = e.get("id").and_then(Value::as_str);
-        let recs: Vec<&Value> = lines.into_iter().flatten().filter_map(|l| l.get("record")).collect();
-        let mine = recs.iter().find(|r| {
-            r.get("people")
-                .and_then(Value::as_array)
-                .is_some_and(|ps| ps.iter().any(|p| me.is_some() && p.get("character").and_then(Value::as_str) == me))
-        });
-        Family(
-            mine.or(recs.first()).map(|r| (*r).clone()),
-            lines.is_some(),
-            recs.iter().map(|r| (*r).clone()).collect(),
-        )
+        let all = lines.unwrap_or_default();
+        let mine = family::mine(all, me).and_then(|i| all[i].get("record")).cloned();
+        let recs = all.iter().filter_map(|l| l.get("record")).cloned().collect();
+        Family(mine, lines.is_some(), recs, ctx)
+    }
+    /// legacyHost.js `inFight()` beside the card's own refusal.
+    fn fought(&self, a: Option<dfo_ui_social::family::CardAct>) -> Option<dfo_ui_social::family::CardAct> {
+        a.map(|mut a| {
+            if a.why.is_none() && self.3.in_fight {
+                a.why = Some(family::FIGHT.into());
+            }
+            a
+        })
     }
     fn person(&self, id: i64) -> Option<&Value> {
         let ps = self.0.as_ref()?.get("people")?.as_array()?;
@@ -1000,20 +1097,27 @@ impl dfo_ui_social::family::FamilyState for Family {
         }
     }
     fn play(&self, id: i64) -> Option<dfo_ui_social::family::CardAct> {
-        family::play_act(self.0.as_ref()?, self.person(id)?)
+        self.fought(family::play_act(self.0.as_ref()?, self.person(id)?))
     }
     fn mantle(&self, id: i64) -> Option<dfo_ui_social::family::CardAct> {
-        family::mantle_act(self.0.as_ref()?, self.person(id)?)
+        self.fought(family::mantle_act(self.0.as_ref()?, self.person(id)?))
     }
     fn house(&self) -> Option<dfo_ui_social::family::HouseView> {
-        self.0.as_ref().map(family::house_view)
+        let f = self.0.as_ref()?;
+        let mut h = family::house_view(f);
+        h.seat_here = family::seat_here(f, &self.3).map(|t| t["loc"].as_str().unwrap_or_default().to_string());
+        // Family In World off: the family does not live in the world
+        if self.3.settings.get("familyInWorld") != Some(&Value::Bool(true)) {
+            h.world_note.clear();
+        }
+        Some(h)
     }
     fn hall(&self) -> Vec<dfo_ui_social::family::HallRow> {
         self.2.iter().map(|f| hall_row(f, self.0.as_ref().and_then(|m| m.get("id")))).collect()
     }
     fn guide(&self) -> Vec<(String, String)> {
-        // CLIENT-DECIDES: the Standard toll (legacySettings().tollShare)
-        family::family_guide(self.0.as_ref().map(family::model_of), 0.06)
+        let toll = self.3.settings.get("tollShare").and_then(Value::as_f64).unwrap_or(0.06);
+        family::family_guide(self.0.as_ref().map(family::model_of), toll)
     }
 }
 
@@ -1140,6 +1244,7 @@ struct Firm {
     f: dfo_net::ui::inbound_acct::Firmament,
     /// The committed tree (`f.tree` is the pending one the window shows).
     committed: dfo_powers::firmament::Tree,
+    said: Option<(String, bool)>,
 }
 
 impl Firm {
@@ -1173,7 +1278,7 @@ impl Firm {
         if let Some(p) = pending {
             shown.tree = p.clone();
         }
-        Firm { nodes, edges, f: shown, committed: f.tree.clone() }
+        Firm { nodes, edges, f: shown, committed: f.tree.clone(), said: None }
     }
 }
 
@@ -1187,6 +1292,9 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
     }
     fn build_code(&self) -> Option<String> {
         dfo_powers::firmament::law::build_code(&self.f.tree)
+    }
+    fn said(&self) -> Option<(String, bool)> {
+        self.said.clone()
     }
     fn nodes(&self) -> &[dfo_ui_world::firmament::FirmNode] {
         &self.nodes
@@ -1863,6 +1971,14 @@ impl dfo_ui_systems::revenant::RevenantsState for RevenantBook {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_signature_spell_reads_in_the_spellbook_words() {
+        let id = &dfo_magic::power::paths()[0].0;
+        let lines = spell_lines(id);
+        assert!(lines.len() >= 2, "{lines:?}");
+        assert!(lines[1..].iter().all(|l| l.ends_with('.')), "{lines:?}");
+    }
 
     #[test]
     fn a_forge_answer_is_told_once_worded() {
