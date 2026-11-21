@@ -132,6 +132,8 @@ pub struct Input {
     /// The interaction mode, and whether it changed since the HUD last said it.
     pub mode: Mode,
     pub mode_changed: bool,
+    /// How many times Info mode was asked for, changed or not (interactionMode.js interactionModeAsks). // pkg-worldhosts-passes
+    pub info_asks: u64,
 }
 
 impl Input {
@@ -145,6 +147,7 @@ impl Input {
             walk: false,
             mode: Mode::Grab,
             mode_changed: false,
+            info_asks: 0, // pkg-worldhosts-passes
         }
     }
 
@@ -179,7 +182,10 @@ impl Input {
                 }
                 Action::Press(i) if fresh => self.presses.push(i),
                 Action::CenterView if fresh => self.pitch = 0.0,
-                Action::Mode(m) if fresh => (self.mode, self.mode_changed) = (m, true),
+                Action::Mode(m) if fresh => {
+                    (self.mode, self.mode_changed) = (m, true);
+                    self.info_asks += u64::from(m == Mode::Info); // pkg-worldhosts-passes
+                }
                 _ => {}
             }
         }

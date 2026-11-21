@@ -14,6 +14,9 @@ use serde_json::Value;
 
 use super::UiRoute;
 
+/// A duel row: its label, its key, whether it is enabled and why not.
+pub type DuelAction = (String, String, bool, Option<String>);
+
 /// The game's side of the duel: what the client measured this frame, and what the manager said and sent.
 #[derive(Debug, Default)]
 pub struct DuelEnv {
@@ -105,7 +108,7 @@ impl DuelBook {
     }
 
     /// world.js duelActionsFor: `(label, k, enabled, why)` and whether a Decline row shows.
-    pub fn actions_for(&self, peer: &str) -> (Option<(String, String, bool, Option<String>)>, bool) {
+    pub fn actions_for(&self, peer: &str) -> (Option<DuelAction>, bool) {
         match self.mgr.state_for(peer) {
             "incoming" => {
                 let can = self.env.can();

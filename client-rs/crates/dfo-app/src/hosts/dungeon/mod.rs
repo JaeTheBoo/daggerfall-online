@@ -21,7 +21,8 @@ pub mod heard;
 pub mod hour;
 pub mod hour_hosts;
 pub mod realm; // pkg-worldhosts-passes
-// shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
+pub mod trail; // pkg-worldhosts-passes
+               // shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
 #[allow(dead_code)]
 pub mod lair;
 pub mod layout_foes;
@@ -83,6 +84,14 @@ pub struct DungeonHosts {
     /// The Hollow's slot of the Shattered Hour the next staged place is (`--scene hour`'s 1; the realm's `s` once its
     /// entry, world.js sdEnterRealm, is stood), None for no Hour. // pkg-worldhosts-passes
     pub hour: Option<u32>,
+    // pkg-worldhosts-passes
+    /// The held map's walked trail in the dungeon shown.
+    pub trail: trail::Trail,
+    /// Where the fall under way began (the client's motor), None on the ground.
+    pub fall_from: Option<f64>,
+    /// How many times Info mode was asked for (the client's input).
+    pub info_asks: u64,
+    // pkg-worldhosts-passes end
     /// The Hour's hosts, while its place is shown.
     pub hours: Option<hour_hosts::Hour>,
     /// The meshes the last frame drew.
@@ -177,6 +186,7 @@ impl DungeonHosts {
         self.site = None;
         self.room = RoomLoot::default();
         self.acts = None;
+        self.trail = trail::Trail::default(); // pkg-worldhosts-passes
         self.layout.clear();
         self.arc_out = Default::default();
         self.divers.clear();
@@ -327,6 +337,9 @@ impl DungeonHosts {
                 self.arc_feed.chain_targets.clear();
             }
             self.arc_feed.way_in = self.site.as_ref().and_then(|d| d.laid.enter_marker.or(d.laid.start_marker));
+            self.trail.tick(feet, self.fall_from);
+            self.arc_feed.trail = Some((self.trail.cells.clone(), self.trail.way_steps()));
+            self.arc_feed.info_asks = self.info_asks;
             // pkg-worldhosts-passes end
             let pref = |k: &str| Some(f.store.get(k, "")).filter(|v| !v.is_empty()).map(str::to_owned);
             let t = f.wall_ms / 1000.0;

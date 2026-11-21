@@ -1174,6 +1174,11 @@ impl Client {
         pool.step(&tells, &mobiles);
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
+        // pkg-worldhosts-passes: the trail's fall and the Info asks (automapTrailTick, interactionModeAsks)
+        self.dungeon.info_asks = self.input.info_asks;
+        let any: &dyn std::any::Any = &*self.source;
+        self.dungeon.fall_from = any.downcast_ref::<crate::online::OnlineWorld>().and_then(|o| o.fall_from());
+        // pkg-worldhosts-passes end
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // pkg-worldhosts-passes: the Rift stepped through (world.js sdEnterRealm)
         let over = self.shown.clone().flatten();

@@ -221,6 +221,12 @@ impl OnlineWorld {
     pub fn motor_state(&self) -> (bool, bool, bool) {
         self.motor.as_ref().map_or((true, false, false), |m| (m.grounded, m.levitating(), m.riding()))
     }
+    // pkg-worldhosts-passes
+    /// The height the fall under way began at (the motor's fallStart while it falls), None on the ground.
+    pub fn fall_from(&self) -> Option<f64> {
+        self.motor.as_ref().filter(|m| m.falling && !m.grounded).map(|m| m.fall_start)
+    }
+    // pkg-worldhosts-passes end
     /// pkg-dungeon: the relay referees the open zone (online.js `wildOk`).
     pub fn wild_ok(&self) -> bool {
         self.driver.relay.as_ref().is_some_and(|r| r.wild_ok())
