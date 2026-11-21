@@ -83,7 +83,8 @@ impl NetRows {
 // shortcut: capital left None (capitalCentrePixel not ported); fill it when the capitals' book is read in Rust.
 pub fn town_at(arena2: Option<&std::path::Path>, place: Option<&dfo_intent::Place>) -> Option<TownHere> {
     use std::sync::Mutex;
-    static LAST: Mutex<Option<((i32, i32), Option<TownHere>)>> = Mutex::new(None);
+    type Seen = Option<((i32, i32), Option<TownHere>)>;
+    static LAST: Mutex<Seen> = Mutex::new(None);
     let (arena2, place) = (arena2?, place?);
     if !matches!(place, dfo_intent::Place::Exterior { .. }) {
         return None;
