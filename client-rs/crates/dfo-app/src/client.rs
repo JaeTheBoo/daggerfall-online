@@ -595,6 +595,9 @@ impl Client {
         let mut host_out = self.hosts.step(&hf);
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
+        // pkg-worldhosts-passes
+        self.world.hosted.feed(&mut host_out);
+        // pkg-worldhosts-passes end
         self.dungeon.served = self.doors.server_holds_foes_here();
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
         self.dungeon.served |= self.combat.gs.hosts.foes.live();

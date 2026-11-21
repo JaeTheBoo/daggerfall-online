@@ -173,6 +173,10 @@ pub struct WorldFrame {
     boats_ms: Option<f64>,
     /// Views of the lighthouses' towers were set with no boats (so the list is cleared when they go).
     towers_shown: bool,
+    // pkg-worldhosts-passes
+    /// The scene hosts' draws in dfo-render's creature, aurora, haze, New Era, snow and particle passes.
+    pub hosted: super::hosted::HostedPasses,
+    // pkg-worldhosts-passes end
 }
 
 impl WorldFrame {
@@ -207,6 +211,7 @@ impl WorldFrame {
             boats: None,
             boats_ms: None,
             towers_shown: false,
+            hosted: Default::default(),
         }
     }
 
@@ -393,6 +398,8 @@ impl WorldFrame {
 
         let rows = &self.scene.sections;
         lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
+        // pkg-worldhosts-passes
+        self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size.1);
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());
         lighting.points.extend(nearest_lights(&lights, cam.eye, room, 0.0));
@@ -536,6 +543,8 @@ impl WorldFrame {
 
 impl WorldPasses for WorldFrame {
     fn draw(&self, stage: Stage, pass: &mut wgpu::RenderPass<'_>) {
+        // pkg-worldhosts-passes: each in its stage, before the stage's own (some of which rebind group 0)
+        self.hosted.draw(stage, pass);
         match stage {
             Stage::Opaque => {
                 if let Some(g) = self.grass.as_ref().filter(|_| self.grass_on) {
