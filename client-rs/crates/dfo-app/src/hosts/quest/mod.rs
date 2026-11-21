@@ -8,6 +8,7 @@
 
 pub mod foe;
 pub mod lens;
+pub mod ql_letters; // pkg-panels-open
 pub mod questline;
 pub mod world;
 
@@ -60,6 +61,8 @@ pub struct QuestHost {
     pub where_: Box<dyn QuestWhere>,
     /// The kills my copies counted on a party mate's word (world.js `keptKills`).
     kept: dfo_scenerules::scenes::quest::KeptKillLedger,
+    /// The board's parsed offers (questlineOffers.js board). // pkg-panels-open
+    letters: ql_letters::Letters, // pkg-panels-open
 }
 
 impl Default for QuestHost {
@@ -103,6 +106,7 @@ impl QuestHost {
             acts: QuestActs::default(),
             where_,
             kept: Default::default(),
+            letters: Default::default(), // pkg-panels-open
         }
     }
 
@@ -242,12 +246,13 @@ impl QuestHost {
     /// pkg-panels-open: questlineOffers.js take: the line begun, and the HUD's words (takeWords).
     pub fn take_board_line(&mut self, id: &str, player: Option<&Player>) -> String {
         let title = dfo_quest::questlines::lines::line_by_id(id).map_or(id, |l| l.title).to_string();
+        let read = self.take_letter(id);
         let Some(m) = self.machine.as_mut() else {
             return dfo_ui_systems::scene_doors::take_words(false, None, &title);
         };
         let places = Some(&mut *self.where_);
         let mut world = ClientWorld { now: self.now, player, acts: &mut self.acts, places };
-        match m.questlines_take_line(id, None, &mut world) {
+        match m.questlines_take_line(id, read, &mut world) {
             Ok(()) => dfo_ui_systems::scene_doors::take_words(true, None, &title),
             Err(why) => dfo_ui_systems::scene_doors::take_words(false, Some(why), &title),
         }

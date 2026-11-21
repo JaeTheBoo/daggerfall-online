@@ -2574,7 +2574,8 @@ impl Client {
                 h.text.say(&said);
             }
         }
-        let lines = self.quest.board_lines(Some(&player));
+        let lines = self.quest.board_cards(Some(&player)); // pkg-panels-open
+        let lines = lines.into_iter().map(|c| (c.id, c.title, c.giver, c.text)).collect(); // pkg-panels-open
         let gate_card = self.scenes3.gate_card.clone();
         let sd_card = crate::panels::open_doors::sd_card(self.sd.hub.record(0)); // pkg-panels-open
         let (arena2, sky) = (self.scenes3.arena2.clone(), self.scenes3.sky);

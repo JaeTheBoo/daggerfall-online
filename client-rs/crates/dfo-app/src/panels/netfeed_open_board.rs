@@ -238,8 +238,8 @@ struct NetNotice {
     seen_at: Option<f64>,
     /// The pack's records (craftWritHost.js `player().items`).
     items: Vec<Value>,
-    /// questlineOffers.js board: the lines on offer here, `(id, title)`.
-    lines: Vec<(String, String)>,
+    /// questlineOffers.js board: the lines on offer here, `(id, title, giver, letter)`.
+    lines: Vec<(String, String, String, String)>,
     /// The reader's guild board (`accountBoard.guildRead`), None while it is read.
     guild_board: Option<Result<Value, String>>,
     /// The town's rumour rows and the gate's card (world.js townPanel news, noticeGateCard).
@@ -279,15 +279,16 @@ impl NoticeState for NetNotice {
         }
     }
     // noticeWindow.js boardBody's Help wanted: each line on offer, under the town's seal, taken with Take it
-    // shortcut: the letter's words (firstLetterTokens) and the giver's name are not read; the card says the line's title
+    // the card is the giver's letter (firstLetterTokens, letterText) from the giver (`from: l.giver`)
     fn questlines(&self) -> Vec<Card> {
         self.lines
             .iter()
-            .map(|(id, title)| Card {
+            .map(|(id, title, giver, text)| Card {
                 key: format!("ql:{id}"),
                 seal: Seal::Town,
                 subject: title.clone(),
-                body: "A questline. Take it to begin it.".into(),
+                body: text.clone(),
+                from: Some(giver.clone()).filter(|g| !g.is_empty()),
                 line: true,
                 ..Card::default()
             })
@@ -709,7 +710,7 @@ mod tests {
             now_s: 0.0,
             seen_at: Some(5.0),
             items: Vec::new(),
-            lines: vec![("intro".into(), "A Line".into())],
+            lines: vec![("intro".into(), "A Line".into(), "a herald".into(), "Come.".into())],
             guild_board: None,
             bounty: true,
             rumour: vec!["The king is ill.".into()],
