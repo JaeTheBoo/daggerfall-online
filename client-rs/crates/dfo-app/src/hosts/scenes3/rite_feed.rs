@@ -3,16 +3,22 @@
 //! lane's omen (dfo-events `GateOmen`) stepped on the relay's clock, and its site handed to the rite host while the
 //! circle stands (riteHost.js `frame`'s `riteStands`). The omen's lines are said on the HUD.
 //!
-//! Seams: the lanes past the Bay (`createTheatreGateScans`) need the place registry, which the app does not hold, so
-//! `nearCurrent` is always the Bay's; the local hour of a line (`localTime`, "?" in its stead) is not read.
+//! The lanes past the Bay ([`LaneGate`]) step their own omens over their theatres' whole scans (world/theatres.rs),
+//! and the rite stands at the gate nearest the player (`nearCurrent`, [`near_current`]).
+//! Seams: the local hour of a line (`localTime`, "?" in its stead) is not read.
 
 use std::time::{Duration, Instant};
 
 use dfo_assets::maps::{MapsFile, REGION_NAMES};
 use dfo_assets::woods::WoodsFile;
-use dfo_events::gate::omen::{GateOmen, OmenHost, OMEN_SETTLE_MS};
+use dfo_events::gate::clock::gate_lane_open;
+use dfo_events::gate::law::{gate_lane_of, GATE_LANES};
+use dfo_events::gate::omen::{GateOmen, OmenCurrent, OmenHost, OMEN_SETTLE_MS};
 use dfo_events::gate::rite::rite_stands;
-use dfo_events::gate::site::{find_gate_site, BayMaps, GateScan, GateScanner, GateSite, MapRow};
+use dfo_events::gate::site::{
+    find_gate_site, find_theatre_gate_site, theatre_gate_areas, BayMaps, GateScan, GateScanner, GateSite, MapRow,
+    TheatreGateScan,
+};
 use dfo_scene::build::read_arena2;
 use dfo_scenerules::scenes::gate::gate_lanes::BAY_THEATRE;
 use dfo_worldrules::spawned::{spawns_dungeon, ANY_SPAWN_CHANCE, WORLD_SALT};
@@ -180,16 +186,104 @@ impl BayGate {
             self.scan = self.scanner.step(&self.bay, &mut || Instant::now() < until).cloned();
         }
         let mut host = Host { now, bay: &self.bay, scanner: &mut self.scanner, scan: &mut self.scan, broken, says };
-        let c = self.omen.frame(&mut host)?;
-        let s = c.site.as_ref()?;
-        let day = s.day;
-        (day.fract() == 0.0 && rite_stands(day, now, fell_at(day))).then(|| RiteSite {
-            day,
-            px: s.px,
-            py: s.py,
-            near: s.near.clone(),
-        })
+        rite_site_of(self.omen.frame(&mut host)?, now, fell_at)
     }
+}
+
+/// The rite's site at a gate's state while its circle stands (riteHost.js `frame`'s `riteStands`).
+pub fn rite_site_of(c: &OmenCurrent, now: f64, fell_at: &dyn Fn(f64) -> Option<f64>) -> Option<RiteSite> {
+    let s = c.site.as_ref()?;
+    let day = s.day;
+    (day.fract() == 0.0 && rite_stands(day, now, fell_at(day))).then(|| RiteSite {
+        day,
+        px: s.px,
+        py: s.py,
+        near: s.near.clone(),
+    })
+}
+
+/// A province lane's omen host for one frame: its theatre's whole scan answers its own gates' sites
+/// (gateLanes.js `siteOf`: findTheatreGateSite over the lane's scan).
+struct LaneHost<'a> {
+    now: f64,
+    scan: &'a TheatreGateScan,
+    broken: &'a dyn Fn(f64, f64, f64) -> bool,
+    says: &'a mut Vec<String>,
+}
+
+impl OmenHost for LaneHost<'_> {
+    fn now(&self) -> f64 {
+        self.now
+    }
+    fn site(&mut self, day: f64) -> Option<GateSite> {
+        if gate_lane_of(day) as i64 != self.scan.theatre {
+            return None;
+        }
+        find_theatre_gate_site(day, self.scan, &dfo_trades::pass::world::area_name)
+    }
+    fn say(&mut self, text: &str, _day: f64) {
+        self.says.push(text.to_owned());
+    }
+    fn rite_broken(&self, day: f64, site: &GateSite) -> bool {
+        (self.broken)(day, site.px, site.py)
+    }
+}
+
+/// A province lane's gate (gateLanes.js createGateLanes' `omenOf` past the Bay): its theatre's whole scan and its omen.
+pub struct LaneGate {
+    scan: TheatreGateScan,
+    omen: GateOmen,
+}
+
+impl LaneGate {
+    /// The lanes past the Bay that stand a gate (gateLanes.js `wanted` and `theatres()`): a theatre on an open lane
+    /// whose scan offers gate ground.
+    pub fn stand(scans: &[TheatreGateScan]) -> Vec<LaneGate> {
+        (scans.iter())
+            .filter(|s| s.theatre != BAY_THEATRE && (s.theatre as f64) < GATE_LANES)
+            .filter(|s| gate_lane_open(s.theatre as f64) && !theatre_gate_areas(s).is_empty())
+            .map(|s| LaneGate { scan: s.clone(), omen: GateOmen::new(OMEN_SETTLE_MS, s.theatre as f64) })
+            .collect()
+    }
+
+    /// The lane's theatre.
+    pub fn theatre(&self) -> i64 {
+        self.scan.theatre
+    }
+
+    /// The lane's gate as its last frame saw it (gateOmen.js `current()`).
+    pub fn current(&self) -> Option<&OmenCurrent> {
+        self.omen.current()
+    }
+
+    /// One frame of the lane's omen at the relay's clock `now` (its lines into `says`).
+    pub fn frame(&mut self, now: f64, broken: &dyn Fn(f64, f64, f64) -> bool, says: &mut Vec<String>) {
+        let mut host = LaneHost { now, scan: &self.scan, broken, says };
+        self.omen.frame(&mut host);
+    }
+}
+
+/// gateLanes.js `nearCurrent`: of the Bay's gate and the lanes', the one with a site nearest pixel `here` (the Bay's
+/// first, and the Bay's where no pixel is known).
+pub fn near_current<'a>(
+    bay: Option<&'a OmenCurrent>,
+    lanes: impl IntoIterator<Item = &'a OmenCurrent>,
+    here: Option<(i32, i32)>,
+) -> Option<&'a OmenCurrent> {
+    let mut best: Option<(&OmenCurrent, f64)> = None;
+    let all = bay.map(|c| (true, c)).into_iter().chain(lanes.into_iter().map(|c| (false, c)));
+    for (is_bay, c) in all {
+        let Some(s) = c.site.as_ref() else { continue };
+        let d = match here {
+            Some((x, y)) if s.px.is_finite() => (s.px - f64::from(x)).hypot(s.py - f64::from(y)),
+            _ if is_bay => 0.0,
+            _ => f64::INFINITY,
+        };
+        if best.is_none_or(|(_, bd)| d < bd) {
+            best = Some((c, d));
+        }
+    }
+    best.map(|(c, _)| c).or(bay)
 }
 
 /// world.js noticeGateCard's words: where, then the countdown's state ("Near Copperham. Opens in 4:07."). // pkg-panels-open
@@ -210,6 +304,39 @@ pub fn gate_notice_card(label: &str, near: &str) -> Option<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn at(px: f64, py: f64) -> OmenCurrent {
+        let site = GateSite {
+            day: 3.0,
+            region: 0.0,
+            area: None,
+            theatre: None,
+            region_name: String::new(),
+            px,
+            py,
+            town: None,
+            spot: [0.0; 2],
+            ring: dfo_events::gate::law::OmenRing { cx: px, cy: py, r: 1.0, gx: px, gy: py },
+            near: String::new(),
+            place: String::new(),
+        };
+        OmenCurrent { t: dfo_events::gate::law::gate_times(3.0), phase: "omen", site: Some(site) }
+    }
+
+    #[test]
+    fn the_rite_takes_the_nearest_gate_and_the_bay_s_where_no_pixel_is_known() {
+        let (bay, lane) = (at(400.0, 200.0), at(2400.0, 1500.0));
+        // a pixel past the Bay, by the lane's gate
+        let near = near_current(Some(&bay), [&lane], Some((2390, 1490)));
+        assert_eq!(near.and_then(|c| c.site.as_ref()).map(|s| s.px), Some(2400.0));
+        let near = near_current(Some(&bay), [&lane], Some((410, 200)));
+        assert_eq!(near.and_then(|c| c.site.as_ref()).map(|s| s.px), Some(400.0));
+        let near = near_current(Some(&bay), [&lane], None);
+        assert_eq!(near.and_then(|c| c.site.as_ref()).map(|s| s.px), Some(400.0));
+        // without the Bay's gate, a lane's stands even where no pixel is known (gateLanes.js `!best`)
+        let near = near_current(None, [&lane], None);
+        assert_eq!(near.and_then(|c| c.site.as_ref()).map(|s| s.px), Some(2400.0));
+    }
 
     #[test]
     fn the_gate_card_says_where_and_its_state() {

@@ -1050,6 +1050,8 @@ impl Client {
         self.scenes3.gate_falls = online.as_ref().map_or_else(Default::default, |o| o.world.gate.falls().collect());
         self.scenes3.defenders_allowed =
             crate::hosts::scenes3::raid::defenders_allowed(online.as_ref().and_then(|o| o.driver.entity.as_ref()));
+        self.scenes3.gate_lanes_ok =
+            online.as_ref().is_some_and(|o| o.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok()));
         self.scenes3.sky = online.map(|o| o.world.sky_clock());
         self.scenes3.arena2.clone_from(&self.arena2);
         // pkg-worldhosts: the theatres past the Bay scanned once, outdoors online
@@ -1057,6 +1059,9 @@ impl Client {
             self.theatres.ask(self.arena2.as_deref());
         }
         self.theatres.take();
+        if self.scenes3.lanes.is_empty() && !self.theatres.gates.is_empty() {
+            self.scenes3.lanes = crate::hosts::scenes3::rite_feed::LaneGate::stand(&self.theatres.gates);
+        }
         // pkg-worldhosts: the standing POIs' parts in the online motor's collider
         let feet = self.cam.eye.map(f64::from);
         let feet = [feet[0], feet[1] - dfo_scene::build::EYE_HEIGHT, feet[2]];

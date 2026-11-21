@@ -141,6 +141,10 @@ pub struct Scenes3Hosts {
     pub forecast_line: String,
     /// The Bay lane's breach the rite stands at, loaded on the first online frame (as `snow_feed`).
     pub bay_gate: Option<Option<rite_feed::BayGate>>,
+    /// The lanes past the Bay that stand a gate, stood once from the theatres' scans (gateLanes.js `lanes()`).
+    pub lanes: Vec<rite_feed::LaneGate>,
+    /// The relay keeps the lanes past the Bay (gateLanes.js `lanesOk`), set each frame.
+    pub gate_lanes_ok: bool,
     /// The Starfall's nights over the gate's scan (the online rows' stars).
     pub stars: online_feed::StarNights,
     /// The Bay's places by pixel, for the town meets.
@@ -206,6 +210,8 @@ impl Scenes3Hosts {
             snow_feed: None,
             forecast_line: String::new(),
             bay_gate: None,
+            lanes: Vec::new(),
+            gate_lanes_ok: false,
             stars: online_feed::StarNights::new(arena2.clone()),
             arena2,
             bay_places: Default::default(),
@@ -271,8 +277,9 @@ impl Scenes3Hosts {
         }
     }
 
-    /// The rite's site off the Bay lane's omen (gateLanes.js `nearCurrent`): online only, as the gate is.
-    fn feed_rite(&mut self, out: &mut HostOut) {
+    /// The rite's site at the gate nearest pixel `here` (gateLanes.js `frame` then `nearCurrent`): online only, as
+    /// the gate is.
+    fn feed_rite(&mut self, here: Option<(i32, i32)>, out: &mut HostOut) {
         let Some((now, _)) = self.sky else {
             self.rite.feed.site = None;
             self.gate_card = None; // pkg-panels-open
@@ -287,23 +294,29 @@ impl Scenes3Hosts {
         }
         let (rite, falls) = (&self.rite, &self.gate_falls);
         let fell_at = |day: f64| falls.get(&(day as i64)).copied().filter(|_| day.fract() == 0.0);
-        let site = self
-            .bay_gate
-            .as_mut()
-            .and_then(Option::as_mut)
-            .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &fell_at, &mut out.says));
-        self.rite.feed.site = site;
+        let broken = |day, px, py| rite.is_broken(day, px, py);
+        if let Some(g) = self.bay_gate.as_mut().and_then(Option::as_mut) {
+            g.frame(now, &broken, &fell_at, &mut out.says);
+        }
+        let lanes_ok = self.gate_lanes_ok;
+        for lane in self.lanes.iter_mut().filter(|_| lanes_ok) {
+            lane.frame(now, &broken, &mut out.says);
+        }
+        let lanes = self.lanes.iter().filter(|_| lanes_ok).filter_map(rite_feed::LaneGate::current);
+        let bay = self.bay_gate.as_ref().and_then(Option::as_ref).and_then(rite_feed::BayGate::current);
+        let near = rite_feed::near_current(bay, lanes, here);
+        self.rite.feed.site = near.and_then(|c| rite_feed::rite_site_of(c, now, &fell_at));
         self.gate_card = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.notice_card(now)); // pkg-panels-open
         self.cage = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.cage_site(now));
         // pkg-panels-trade
     }
 
-    /// gateOmen.js `currents()` for the event board: every lane's omen with its lane, the Bay's (lane 0) first.
-    // shortcut: only the Bay lane's omen stands in this client (the provinces' lanes need their theatre scans), so the
-    // list is the Bay's alone. Add the lanes' omens when they stand.
+    /// gateLanes.js `currents()` for the event board: every lane's omen with its lane, the Bay's (lane 0) first.
     pub fn gate_currents(&self) -> Vec<(u32, &dfo_events::gate::omen::OmenCurrent)> {
         let bay = self.bay_gate.as_ref().and_then(Option::as_ref).and_then(rite_feed::BayGate::current);
-        bay.map(|c| (0, c)).into_iter().collect()
+        let lanes = self.lanes.iter().filter(|_| self.gate_lanes_ok);
+        let lanes = lanes.filter_map(|l| l.current().map(|c| (l.theatre() as u32, c)));
+        bay.map(|c| (0, c)).into_iter().chain(lanes).collect()
     }
 
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
@@ -429,7 +442,8 @@ impl Scenes3Hosts {
         let online = self.wild_session;
         let wind = self.sky.map(|(ms, approach)| (shared_classic_minutes(ms), approach));
         self.passes.tick_wind(f.enhanced, f.view.minute as f64, &f.view.weather, wind);
-        self.feed_rite(out);
+        let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel).filter(|_| f.outside);
+        self.feed_rite(here, out);
         // outhosts: without the Bay lane's omen data, the rite's circle stands where the stars' gate scan puts it
         if online && matches!(self.bay_gate, Some(None)) {
             let falls = &self.gate_falls;
@@ -459,7 +473,6 @@ impl Scenes3Hosts {
         let rooms = &self.collect_rooms;
         self.wild_seize.frame(f, |r| rooms.contains(r), out);
         // hosts3-gaps7: the raid on my town off the day's roll, outdoors on the shared clock (FindCurrentRaid)
-        let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel).filter(|_| f.outside);
         if let Some((ms, _)) = self.sky {
             self.raid_word = self.raid_feed.frame(self.arena2.as_deref(), shared_classic_minutes(ms), here);
         }
