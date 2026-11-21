@@ -573,6 +573,7 @@ dependencies = [
  "dfo-magic",
  "dfo-mobiles",
  "dfo-motor",
+ "dfo-mw",
  "dfo-net",
  "dfo-netrest",
  "dfo-powers",

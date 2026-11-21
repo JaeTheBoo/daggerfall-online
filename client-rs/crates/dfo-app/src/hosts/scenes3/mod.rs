@@ -118,7 +118,9 @@ pub struct Scenes3Hosts {
     pub sky: Option<(f64, f64)>,
     /// The game's data, read for the snow lane's climates.
     pub arena2: Option<std::path::PathBuf>,
-    /// The snow lane's lattice, loaded on the lane's first frame (None: not yet asked; Some(None): no data).
+    /// The land's weather map the snow lane reads, loaded on its first frame (None: not yet asked; Some(None): no data).
+    pub land_weather: Option<Option<snow_feed::LandWeather>>,
+    /// The snow lane's lattice over [`Scenes3Hosts::land_weather`], made on the lane's first frame (as it).
     pub snow_feed: Option<Option<snow_feed::SnowFeed>>,
     /// The Bay lane's breach the rite stands at, loaded on the first online frame (as `snow_feed`).
     pub bay_gate: Option<Option<rite_feed::BayGate>>,
@@ -179,6 +181,7 @@ impl Scenes3Hosts {
             upkeep_rules: None,
             sky: None,
             snow_feed: None,
+            land_weather: None,
             bay_gate: None,
             stars: online_feed::StarNights::new(arena2.clone()),
             arena2,
@@ -205,16 +208,24 @@ impl Scenes3Hosts {
         }
     }
 
+    /// The land's weather map, loaded once (said once when the data will not load).
+    fn land_weather(&mut self) -> Option<snow_feed::LandWeather> {
+        if self.land_weather.is_none() {
+            let loaded = self.arena2.as_deref().map(snow_feed::LandWeather::load);
+            if let Some(Err(e)) = &loaded {
+                eprintln!("weather map: {e}");
+            }
+            self.land_weather = Some(loaded.and_then(Result::ok));
+        }
+        self.land_weather.flatten()
+    }
+
     /// The snow host's tick over the lattice: on the enhanced lane outdoors, once the world's whole clock is known
     /// (offline the app keeps the minute of the day only, and the pack would roll back each midnight).
     fn tick_snow(&mut self, f: &HostFrame) {
         let now = self.sky.map(|(ms, _)| shared_classic_minutes(ms)).filter(|_| f.enhanced && f.outside);
         if now.is_some() && self.snow_feed.is_none() {
-            let loaded = self.arena2.as_deref().map(snow_feed::SnowFeed::load);
-            if let Some(Err(e)) = &loaded {
-                eprintln!("snow cover: {e}");
-            }
-            self.snow_feed = Some(loaded.and_then(Result::ok));
+            self.snow_feed = Some(self.land_weather().map(snow_feed::SnowFeed::new));
         }
         match (now, self.snow_feed.as_mut().and_then(Option::as_mut)) {
             (Some(now), Some(feed)) => {

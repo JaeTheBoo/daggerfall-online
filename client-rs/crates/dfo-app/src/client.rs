@@ -532,8 +532,9 @@ impl Client {
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
-            // hosts3-gaps4: the transport window's pick sets the view's ride (mountRig.js onMode; the mode is ours)
-            if let dfo_intent::Intent::Ui(a) = &i {
+            // hosts3-gaps4: offline, the transport window's pick sets the ride (mountRig.js onMode; the mode is ours);
+            // online the view carries it (NetWorld's `transport`) and the ride follows that (hosts3-gaps7)
+            if let (dfo_intent::Intent::Ui(a), None) = (&i, self.scenes3.sky) {
                 if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
                     let dragon = self.panels.feed.transport.is_some_and(|o| o.dragon);
                     self.scenes3.ride.pick(a.args.first().map_or("", String::as_str), dragon);
@@ -665,11 +666,18 @@ impl Client {
             fog: self.world.lighting.fog_color.map(f64::from),
             store,
         };
+        // hooks: the land trace past the Bay for the aurora's place rule, asked on the first Enhanced outdoor frame
+        if enhanced && outside {
+            self.hosts.aurora.ask_trace(self.arena2.as_deref());
+        }
         let mut host_out = self.hosts.step(&hf);
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
+        // hooks: Morrowind's spell effects' streams for the particles pass (mwMagicFx.js update)
+        let cam_view = self.cam.view().map(f64::from);
+        self.world.hosted.draws.vfx = self.magic.mw_fx.update(if overlay { 0.0 } else { dt }, &cam_view, eye);
         // pkg-worldhosts-passes end
         self.dungeon.served = self.doors.server_holds_foes_here();
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
@@ -1115,10 +1123,15 @@ impl Client {
         let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
         self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
         // hosts3-gaps3: blockAhead's worker reads the neighbour towns' outlines about the player's pixel; the roads'
-        // worker is pumped, and the pixels a landing sweeps wait on a rebuild queue the stream does not have yet
+        // worker is pumped, and the pixels a landing sweeps go through the ground's rebuild door
         let at3 = ground.map(|g| g.pixel_at(self.cam.eye));
         self.scenes3.town_meets.step(at3);
-        let _rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        let rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        if let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) {
+            let px = |l: &[[i32; 2]]| l.iter().map(|&[x, y]| (x, y)).collect::<Vec<_>>();
+            g.rebuild(&px(&rebuild3.near), &px(&rebuild3.far));
+        }
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let trees3 = ground
             .zip(at3)
             .filter(|_| self.scenes3.trees.door)

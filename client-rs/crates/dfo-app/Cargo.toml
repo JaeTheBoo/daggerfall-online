@@ -16,6 +16,7 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-audio = { path = "../dfo-audio" }
 dfo-video = { path = "../dfo-video" }
 dfo-hosts = { path = "../dfo-hosts" }
+dfo-mw = { path = "../dfo-mw" }
 dfo-actors = { path = "../dfo-actors" }
 dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }

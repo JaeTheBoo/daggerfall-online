@@ -141,7 +141,8 @@ pub struct WorldView {
     /// The travel view (the overworld map): no snow lies and no creatures stand.
     #[serde(default)]
     pub overworld: bool,
-    /// How the player travels (TransportManager's mode: `Foot`, `Horse`, `Cart`, `Ship`, `Dragon`); empty is on foot.
+    /// The player's transport mode as this client set it (src/player/mountRig.js onMode, the transport window's
+    /// `Mode`): `Horse`, `Cart`, `Ship`, `Dragon`; empty or `Foot` on foot.
     #[serde(default)]
     pub transport: String,
 }
