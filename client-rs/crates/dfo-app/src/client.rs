@@ -564,7 +564,7 @@ impl Client {
             &sb.bindings,
             enhanced,
         );
-        // the card table panel's presses go to the table's host; seated, its panel stands up
+        // the card table strip's presses go to the table's host
         self.panels.intents.retain(|i| match i {
             dfo_intent::Intent::Ui(u) if u.screen == "cardTable" => {
                 self.cards.press(&u.verb, u.args.first().and_then(|a| a.parse().ok()));
@@ -572,10 +572,6 @@ impl Client {
             }
             _ => true,
         });
-        if self.panels.feed.card_hud.is_some() && !self.panels.is_open() {
-            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
-            self.panels.open(crate::panels::PanelId::CardTable, skin, player);
-        }
         // pkg-screens end
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
