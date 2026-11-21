@@ -1199,6 +1199,7 @@ dependencies = [
  "dfo-motor",
  "dfo-rulesd",
  "dfo-sysa",
+ "dfo-travel",
  "serde_json",
 ]
 

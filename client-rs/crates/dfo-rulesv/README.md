@@ -8,12 +8,15 @@ crates. `conformance/rulesv.fixture.mjs` runs each `conformance/rulesv/<part>.mj
 |---|---|---|
 | `market_goods` | src/systems/tradePack.js: the pack's wire, take, restore, give; goodItemOf; createMarketGoods (goods, good, goodName, receive) | `a_market_goods` |
 | `death_screen` | src/ui/deathScreen.js: fallCurve, riseHint, DeathScreen (drop, tiltView, tick, restoreView, holdSeconds, canRise, respawnIn, input, the classic hint) | `b_death_screen` |
+| `aurora_sky` | src/world/tamriel/skyrimAurora.js: auroraRoll, auroraNight, auroraNightBase, auroraNightStrength, auroraDark, auroraClear, skyrimRows, skyTheatreAt (the sea scan), auroraLatitude, auroraSky, auroraTarget | `c_aurora` |
 
 ## DONE
 
 - src/systems/tradePack.js: `market_goods` (with `dfo_economy::trade_modes`, which already held tradeRefusal,
   packTradeRefusal, wagonLoadedHeld, wholeLot, unwire, offerWeight and fits). `take` lifts whole stacks only (shortcut:
   splitStack's fresh mint is not ported; the market always takes whole stacks).
+- src/world/tamriel/skyrimAurora.js: `aurora_sky` (the land through `AuroraLand`; cases on the Bay, in Skyrim, at sea
+  past it and off the grid).
 - src/ui/deathScreen.js: `death_screen`. Its `draw` is DRAWING (the enhanced face is dfo-ui-enhanced `talk::death`).
 
 ## PORTED ELSEWHERE
@@ -48,6 +51,8 @@ Rows audit (d) lists as "unported rule" that a crate already holds (each read):
   `systems::come_sail_away::map` says so).
 - src/scenes/ketch/ketchDeckHost.js resolveKetchArt: dfo-scene `ketch::art`.
 - src/net/motherlodeBook.js: dfo-netrest `laws::books`.
+- src/ui/revenantStarsWindow.js every rule export (rvnStarName ... rvnArtNote): dfo-scenerules
+  `ui::top::revenant_stars_window`; its mount (the sky's DOM) is DRAWING.
 - src/scenes/groundFrameHost.js groundFrameHeight: dfo-hosts `land::ground_frame`.
 - src/world/capitalLane.js isCapitalPlaceId: dfo-society `lw_living_town`.
 - src/ui/collections/wardrobeCatalogue.js and src/ui/workTab.js writs: the render track's dfo-app panels
