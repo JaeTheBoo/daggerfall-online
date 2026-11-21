@@ -219,6 +219,9 @@ pub struct Feed {
     pub ask_box: Option<super::uicards::AskBox>,
     /// A timed act's wait window: its word and its seconds.
     pub wait: Option<(String, f64)>,
+    // dfo-ui-hud
+    /// The event board's plate this frame (the event board host's), None while it stands down.
+    pub events: Option<crate::hosts::windows::event_board::Board>,
 }
 
 /// The wild zone map: the mask, its ink, the places named on it, the legend's switches and its words.

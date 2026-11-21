@@ -950,8 +950,15 @@ impl Client {
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
         let out = self.windows.step(&f, &rows, intents).clone();
+        // notrows: the event board, its switches off the prefs shelf, its plate for the HUD's draw
+        let store = &self.screens.store;
+        let piece_off = dfo_ui_hud::layout::hidden(&self.panels.arrange.prefs, &self.panels.arrange.layout, "events");
+        let get = |k: &str| Some(store.get(k, "").to_string()).filter(|v| !v.is_empty());
+        let prefs = crate::hosts::windows::event_board::BoardPrefs::read(&get, self.skin().is_plus(), piece_off);
+        let board_says = self.windows.event_board.frame(&f, &rows, &prefs).says;
+        self.panels.feed.events = self.windows.event_board.board.clone();
         if let Some(h) = &mut self.hud {
-            out.says.iter().for_each(|t| h.text.say(t));
+            out.says.iter().chain(&board_says).for_each(|t| h.text.say(t));
         }
         out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(b) = out.boxes.last() {
