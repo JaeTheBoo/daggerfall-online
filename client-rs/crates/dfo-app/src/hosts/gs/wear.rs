@@ -37,6 +37,23 @@ pub fn dressed_look(look: &Value, rows: &[Value]) -> Value {
     Value::Object(out)
 }
 
+/// The worn set live: the save's pieces with each one's slot as the player's pack shows it now (`(id, worn slot)`), so
+/// a piece put on or taken off moves the set the wear host tells (gsWearHost.js's equip listener).
+pub fn worn_now(save: &Value, pack: &[(u64, Option<u8>)]) -> Value {
+    let mut save = save.clone();
+    if let Some(items) = save.get_mut("items").and_then(Value::as_array_mut) {
+        for it in items.iter_mut().filter_map(Value::as_object_mut) {
+            let Some(id) = it.get("id").and_then(Value::as_f64).map(|i| i as u64) else { continue };
+            let Some((_, slot)) = pack.iter().find(|(p, _)| *p == id) else { continue };
+            match slot {
+                Some(s) => it.insert("equipSlot".into(), Value::from(*s)),
+                None => it.remove("equipSlot"),
+            };
+        }
+    }
+    save
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,5 +76,13 @@ mod tests {
         // another piece in the slot carries no glow
         let other = dressed_look(&look, &[json!({ "equipSlot": 9, "templateIndex": 4, "material": 2 })]);
         assert!(other["items"][0].get("glow").is_none());
+    }
+
+    #[test]
+    fn a_piece_taken_off_leaves_the_worn_set() {
+        let save = serde_json::json!({ "items": [{ "id": 1, "equipSlot": 18 }, { "id": 2 }] });
+        let now = worn_now(&save, &[(1, None), (2, Some(19))]);
+        assert!(now["items"][0].get("equipSlot").is_none());
+        assert_eq!(now["items"][1]["equipSlot"], 19);
     }
 }

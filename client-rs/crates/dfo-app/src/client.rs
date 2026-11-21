@@ -783,6 +783,15 @@ impl Client {
                     o.driver.body_peeks.extend(back);
                 }
                 o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
+                // pkg-dungeon: the worn set live off the pack; a change tells the wear host (equip listener)
+                if let (Some(save), Some(p)) = (o.driver.entity.as_ref(), dfo_intent::WorldSource::player(&o.world)) {
+                    let pack: Vec<(u64, Option<u8>)> = p.items.iter().map(|i| (i.id, i.worn)).collect();
+                    let now = crate::hosts::gs::pump::worn_of_save(&crate::hosts::gs::wear::worn_now(save, &pack));
+                    if o.driver.worn.as_ref() != Some(&now) {
+                        o.driver.worn = Some(now);
+                        self.combat.gs.hosts.wear.equip_changed();
+                    }
+                }
                 // pkg-dungeon: the peers' looks, dressed with the server's kits (gsWearHost.js dressedLook)
                 if let Some(r) = o.driver.relay.as_ref() {
                     let peers = r.peers.values().map(|p| (p.id.as_str(), &p.look));
