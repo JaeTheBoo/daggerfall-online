@@ -264,6 +264,9 @@ pub struct Skill {
     pub value: i32,
     /// The sheet's page: 1 primary, 2 major, 3 minor, 4 miscellaneous.
     pub page: u8,
+    /// The skill is one of the character's mastered skills (masterSkills.js isMasteredSkill).
+    #[serde(default)]
+    pub mastered: bool,
 }
 
 /// One spell in the player's spellbook.

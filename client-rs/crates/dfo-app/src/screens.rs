@@ -776,10 +776,10 @@ impl CharSheetState for Shows<'_> {
     }
     fn skills(&self, page: usize) -> Vec<SkillRow> {
         let rows = self.ctx.player.skills.iter().filter(|s| s.page as usize == page);
-        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: false })
+        rows.map(|s| SkillRow { name: s.name.clone(), value: s.value, recently_increased: false, mastered: s.mastered })
             .collect()
     }
-    // shortcut: no master skills or rollout on the sheet; the seam carries none yet.
+    // shortcut: no rollout or Master Skills switch on the sheet; the seam carries none yet.
     /// charsheet.js skill dialog: a page listing Hand-to-Hand ends on its damage (`hthDamageFormatString`,
     /// CalculateHandToHandMin/MaxDamage of the live value).
     fn hand_to_hand(&self, page: usize) -> Option<String> {
@@ -2109,7 +2109,7 @@ mod tests {
         let item = |id, tab, worn| Item { id, name: format!("item {id}"), tab, stack: 1, worn, ..Item::default() };
         Player {
             items: vec![item(1, 0, None), item(2, 1, None), item(3, 0, None), item(4, 1, Some(4))],
-            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4 }],
+            skills: vec![Skill { name: "Axe".into(), value: 30, page: 4, mastered: false }],
             ..Player::default()
         }
     }

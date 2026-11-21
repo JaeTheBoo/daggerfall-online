@@ -72,7 +72,7 @@ pub(crate) fn sample_player() -> Player {
     let wear = |it: Item, l: LookRow| Item { worn: Some(l.7 as u8), look: Some(look(l)), icon: (0, 0), ..it };
     // A piece in the pack carries its picture fields too: the list draws it by them.
     let carry = |it: Item, l: LookRow| Item { look: Some(look(l)), icon: (0, 0), ..it };
-    let skill = |name: &str, value, page| Skill { name: name.into(), value, page };
+    let skill = |name: &str, value, page| Skill { name: name.into(), value, page, mastered: false };
     let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
     Player {
         name: "Aldric Selvane".into(),

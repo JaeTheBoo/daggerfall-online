@@ -170,6 +170,7 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
             name: SKILL_NAMES_EN[s].into(),
             value: display_skill_value(me, s) as i32,
             page: page_of(me, s),
+            mastered: dfo_sheet::master::master_skills_active(me) && dfo_sheet::master::is_mastered_skill(me, s),
         })
         .collect();
     skills.sort_by_key(|s| s.page);
