@@ -639,6 +639,9 @@ impl Client {
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-dungeon-arena: the floor's ways out
+            let on_floor = matches!(self.shown.as_ref().and_then(Option::as_ref), Some(Place::Block { name }) if crate::hosts::arena::floor_of(name).is_some());
+            let intents = self.arena.take_door(intents, on_floor, eye.map(f64::from), fwd.map(f64::from));
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
@@ -1267,12 +1270,10 @@ impl Client {
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let (joined, words) = o.map_or((None, Vec::new()), |o| {
                 let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.casual));
-                self.arena.floor = o
-                    .world
-                    .arena
-                    .bout
-                    .as_ref()
-                    .map(|b| crate::hosts::arena::floor_name(b.kind, b.side, &b.banners, b.mine.as_deref()));
+                let floor = o.world.arena.bout.as_ref().map(|b| {
+                    (b.o.clone(), crate::hosts::arena::floor_name(b.kind, b.side, &b.banners, b.mine.as_deref()))
+                });
+                self.arena.book(floor.as_ref().map(|(o, n)| (o.as_str(), n.clone())));
                 (j, o.world.take_arena_words())
             });
             let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);

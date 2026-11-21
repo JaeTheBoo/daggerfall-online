@@ -9,7 +9,7 @@ pub mod sound;
 
 use dfo_arena::arena::scenes::HudModel;
 use dfo_arena::duel::arena_law::ArenaOut;
-use dfo_intent::Place;
+use dfo_intent::{Intent, Place};
 use dfo_scene::arena::floor::{Arrive, Banner, Banners, ARENA_FLOOR_BLOCK};
 use relay_bout::{RelayAsk, RelayBout};
 use serde_json::Value;
@@ -69,6 +69,16 @@ fn bill(seed: f64, i: i64, mob: i64) -> dfo_arena::duel::arena_link::FighterIden
     dfo_arena::duel::arena_link::FighterIdentity { name: Some(id.name), home: Some(id.home), epithet: Some(id.epithet) }
 }
 
+/// The floor's ways out in its level's frame.
+pub fn exit_doors() -> Vec<dfo_actors::player::doors::Door> {
+    use dfo_scene::arena::floor as fl;
+    let c = fl::floor_centre(fl::arena_block_json());
+    fl::arena_exit_doors(c)
+        .into_iter()
+        .map(|d| dfo_actors::player::doors::Door { matrix: d.matrix, centre: d.centre, normal: d.normal, size: d.size })
+        .collect()
+}
+
 /// What a frame of the arena asks of the game.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ArenaFrame {
@@ -88,20 +98,61 @@ pub struct ArenaHost {
     pub hud: Option<HudModel>,
     /// The stands' presses as last drawn.
     pub hit: Option<draw::StandsHit>,
-    /// The floor's place while the book holds a bout (`floor_name`).
+    /// The floor's place, from a bout's start until I walk out of one of its ways (`floor_name`).
     pub floor: Option<String>,
+    /// The bout whose floor I last stood on, so a floor left is not entered again for it.
+    floor_of_bout: Option<String>,
     /// The stands heard.
     pub sound: sound::CrowdSound,
     last: Option<f64>,
 }
 
 impl ArenaHost {
+    /// The book's bout this frame: its id and its floor. A new bout's floor is entered (worldModes.js enterArenaFloor);
+    /// the floor stays when the bout goes, as the JS's instance does, until a way out is taken.
+    pub fn book(&mut self, bout: Option<(&str, String)>) {
+        if let Some((o, name)) = bout {
+            if self.floor_of_bout.as_deref() != Some(o) {
+                self.floor_of_bout = Some(o.to_owned());
+                self.floor = Some(name);
+            }
+        }
+    }
+
+    /// arenaHolds: a live bout I fight in keeps me on the floor.
+    fn holds(&self) -> bool {
+        self.bout.as_ref().is_some_and(|b| {
+            b.you().is_some() && b.mirror.as_ref().is_some_and(|m| m.b.phase != "done" && m.b.result.is_none())
+        })
+    }
+
+    /// A press on the floor's ways out (arenaFloor.js arenaExitDoors, taken as a dungeon's exit door): out to the
+    /// street, refused while a bout holds me (leaveArenaFloor). `on_floor` is whether the floor is the place shown.
+    pub fn take_door(&mut self, mut intents: Vec<Intent>, on_floor: bool, eye: [f64; 3], dir: [f64; 3]) -> Vec<Intent> {
+        use crate::hosts::interior::doors::{pick, DOOR_REACH};
+        let Some(at) = intents.iter().position(|i| *i == Intent::Activate) else { return intents };
+        if !on_floor || self.floor.is_none() {
+            return intents;
+        }
+        let Some((_, t)) = pick(eye, dir, &exit_doors()) else { return intents };
+        if t > DOOR_REACH || self.holds() {
+            return intents;
+        }
+        intents.remove(at);
+        self.floor = None;
+        intents
+    }
+
     /// The place to show for the source's `source`: the floor's level while a bout stands, entered from the street only
     /// (worldModes.js enterArenaFloor: `mode !== 'exterior'` refuses), left when the bout goes.
-    pub fn want(&self, source: Option<Place>) -> Option<Place> {
+    pub fn want(&mut self, source: Option<Place>) -> Option<Place> {
         match (&self.floor, &source) {
             (Some(name), Some(Place::Exterior { .. })) => Some(Place::Block { name: name.clone() }),
-            _ => source,
+            // the street's source moved away (a death, a travel): the floor is left with it
+            _ => {
+                self.floor = None;
+                source
+            }
         }
     }
 
@@ -201,5 +252,19 @@ mod tests {
         assert_eq!(floor_of("N0000008.RDB"), None);
         let room = Some(Place::Interior { block: "B".into(), record: 0 });
         assert_eq!(h.want(room.clone()), room, "never from indoors");
+        assert!(h.floor.is_none(), "left with the street");
+    }
+
+    #[test]
+    fn the_floor_outlives_its_bout_and_is_not_entered_twice() {
+        let street = Some(Place::Exterior { px: 1, py: 2, region: String::new(), location: String::new() });
+        let mut h = ArenaHost::default();
+        h.book(Some(("b1", floor_name("watch", None, &[None, None], None))));
+        h.book(None);
+        assert!(matches!(h.want(street.clone()), Some(Place::Block { .. })), "the bout gone, the floor stays");
+        h.floor = None;
+        h.book(Some(("b1", floor_name("watch", None, &[None, None], None))));
+        assert!(matches!(h.want(street), Some(Place::Exterior { .. })), "left, not entered again");
+        assert_eq!(exit_doors().len(), 3);
     }
 }
