@@ -437,14 +437,6 @@ impl Mounted {
     }
 
     /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
-    /// The death's eye for the camera (world.js `cam.pos[1] -= overlay.drop`, `tiltView`): the eye's drop and the
-    /// pitch to show, from the pitch the player holds. None while no death stands.
-    pub fn death_eye(&mut self, pitch: f32) -> Option<(f32, f32)> {
-        let d = self.death.as_mut()?;
-        let tilt = d.tilt(f64::from(pitch)).map_or(pitch, |t| t as f32);
-        Some((d.drop() as f32, tilt))
-    }
-
     /// The pile's lit row, on the body under the crosshair now (a new body lights its first).
     fn lit_row(&self) -> usize {
         match &self.pile {
