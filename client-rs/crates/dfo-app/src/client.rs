@@ -772,6 +772,7 @@ impl Client {
             self.mounted.online = self.front.is_some(); // pkg-screens: the death holds and rises online
             self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
             self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
+            self.mounted.interior_door = matches!(self.source.view().place, Some(Place::Interior { .. })); // pkg-screens
             self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             self.panels.death = self.mounted.death_data(); // pkg-screens

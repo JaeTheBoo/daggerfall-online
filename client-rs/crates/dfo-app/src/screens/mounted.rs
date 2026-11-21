@@ -218,6 +218,9 @@ pub struct Mounted {
     ground_want: (f64, f64),
     /// The pile under the crosshair this frame (classicLootFrame): its body's key and frame, over a loot arrival's.
     pub pile: Option<(u64, LootFrame)>,
+    /// The place a move is bound for is a building's inside: its load is the hotbar's ring (interiorLoadMark.js).
+    pub interior_door: bool,
+    interior: dfo_ui_hud::interior_load::InteriorLoad,
     /// The pile row the activate key took (the quick door's take), for the client to ask of the body.
     pub pile_take: Option<(u64, usize)>,
 }
@@ -319,6 +322,12 @@ impl Mounted {
             };
         }
         let now_ms = self.clock * 1000.0;
+        // interiorLoadMark.js: a building's door loads under a ring over the hotbar, the full screen aside
+        if busy && self.interior_door && !self.interior.on() {
+            self.interior.mark(true, now_ms);
+        }
+        self.interior.sync(busy);
+        let busy = busy && !self.interior.aside();
         if let Some(l) = self.loading.as_mut() {
             l.sync(now_ms, busy, &self.place, "Loading");
             if !l.shown() && !l.held() {
@@ -604,6 +613,8 @@ impl Mounted {
         if let Some(p) = &self.prison {
             p.draw(q, None, font, w, h);
         }
+        // the ring over the hotbar, 108 px up at the HUD's scale (interiorLoadMark.js)
+        self.interior.draw(q, (w / 2.0, h - 108.0), self.clock * 1000.0);
         if let Some(l) = &self.loading {
             let now = self.clock * 1000.0;
             let a = l.opacity(now);
@@ -821,5 +832,14 @@ mod tests {
         assert_eq!(f.tilt(0.2), Some(0.2));
         f.elapsed = 3.0;
         assert!((f.tilt(-0.5).unwrap() - 1.3).abs() < 1e-6, "the pitch held from the first call eases to the sky");
+    }
+
+    #[test]
+    fn a_buildings_door_loads_under_the_ring_not_the_screen() {
+        let mut m = Mounted { interior_door: true, ..Mounted::default() };
+        m.watch(&Hud::default(), None, true);
+        assert!(m.interior.on() && m.interior.aside());
+        m.watch(&Hud::default(), None, false);
+        assert!(!m.interior.on());
     }
 }
