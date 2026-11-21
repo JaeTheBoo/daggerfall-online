@@ -429,6 +429,18 @@ fn pworld(r: &mut Run) -> bool {
     let here = r.online().window_rows().town.map(|t| (t.name, t.px, t.py));
     let ok = shown && town.as_ref().zip(here.as_ref()).is_some_and(|(t, h)| !t.name.is_empty() && t.name == h.0);
     all &= r.step("town_panel", ok, json!({"town": format!("{town:?}"), "maps_row": here, "shot": shot}));
+    // the held town sheet stands the player in the save's town, under its name
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let title = r.c.panels.feed.town.as_ref().map(|t| t.title());
+    let opened = r.c.panels.open(crate::panels::PanelId::HeldTown, skin, &player);
+    for _ in 0..30 {
+        r.frame();
+    }
+    let shot = r.shot("held_town");
+    let me = r.c.panels.feed.town.as_ref().and_then(|t| t.player()).map(|b| (b.x, b.y));
+    let ok = opened && title.as_deref() == here.as_ref().map(|h| h.0.as_str()) && me.is_some();
+    all &= r.step("held_town", ok, json!({"opened": opened, "title": title, "player": me, "shot": shot}));
+    r.c.panels.close();
     // the Transport key opens the transport window on the street
     r.c.input.push(Intent::Transport);
     let ok = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Transport));
