@@ -4,6 +4,7 @@
 pub mod input;
 pub mod poi_editor;
 pub mod poi_panel;
+pub mod poi_uv;
 pub mod test_preset;
 
 use dfo_intent::Intent;
@@ -12,6 +13,8 @@ use dfo_intent::Intent;
 pub struct Staff3Hosts {
     pub poi: poi_editor::PoiEditorHost,
     pub test: test_preset::TestPresetHost,
+    /// The POI editor's UV dialog.
+    pub uv: poi_uv::PoiUvHost,
     /// The drawn surface in the pointer's pixels (the cursor's ray), set by the draw.
     pub screen: (f64, f64),
     /// The editor's door was knocked on (`?editor` asked once, at boot).
@@ -20,6 +23,8 @@ pub struct Staff3Hosts {
     pub alt: bool,
     /// The press's button while main hands one over (0 left, 1 middle, 2 right).
     pub middle: Option<u8>,
+    /// The working set's generation and the feed snapshot it was last laid over (poiEditorHost.js frame).
+    pub overlay_at: Option<(u64, usize)>,
 }
 
 impl Staff3Hosts {

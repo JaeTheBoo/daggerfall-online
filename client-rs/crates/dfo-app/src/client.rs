@@ -508,7 +508,8 @@ impl Client {
             let (st, feed) = (&mut self.combat.staff, &self.combat.feed.staff);
             let intents = crate::hosts::staff3::input::claim(st, feed, intents, self.clock_ms, false, &mut staff_out);
             self.staff_said(staff_out);
-            let intents = crate::hosts::staff3::input::claim_editor(&mut self.staff3.poi, intents);
+            let (s3, stand) = (&mut self.staff3, &self.stream.poi);
+            let intents = crate::hosts::staff3::input::claim_editor(&mut s3.poi, &mut s3.uv, stand, intents);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -1464,19 +1465,43 @@ impl Client {
         }
         if !poi.on {
             if was {
+                // the drafts taken off the live set as the editor leaves
+                std::sync::Arc::make_mut(&mut self.stream.poi.feed).set_overlay(Vec::new());
+                self.staff3.overlay_at = None;
                 self.panels.feed.poi = None;
+                self.panels.feed.uv = None;
+                self.staff3.uv = Default::default();
                 if self.panels.shown() == Some(crate::panels::PanelId::PoiEditor) {
                     self.panels.close();
                 }
             }
             return;
         }
+        // poiEditorHost.js frame: the working set laid over the live POIs when it (or the feed under it) moved
+        let at = (poi.edit.generation(), std::sync::Arc::as_ptr(&self.stream.poi.feed) as usize);
+        if self.staff3.overlay_at != Some(at) {
+            let drafts = poi
+                .overlay()
+                .into_iter()
+                .map(|(id, d)| (id, d.map(|(doc, rev)| dfo_actors::poi::feed::Draft { rev: Some(rev as f64), doc })));
+            let feed = std::sync::Arc::make_mut(&mut self.stream.poi.feed);
+            feed.set_overlay(drafts.collect());
+            let at = (at.0, std::sync::Arc::as_ptr(&self.stream.poi.feed) as usize);
+            self.staff3.overlay_at = Some(at);
+        }
+        let poi = &mut self.staff3.poi;
         // poiEditorMount.js mountPoiEditor `panel.setOn(true)`: the panel reads the editor's snapshot
         let feed = crate::hosts::staff3::poi_panel::PoiPanelFeed::of(poi);
         self.panels.feed.poi = Some(Box::new(feed));
         if !was {
             let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
             self.panels.open(crate::panels::PanelId::PoiEditor, skin, player);
+        }
+        // ui/poi/poiUvPanel.js: the dialog's feed, and its window once asked
+        self.panels.feed.uv = self.staff3.uv.feed().map(|f| Box::new(f) as Box<dyn dfo_ui_world::poi::uv::UvState>);
+        if std::mem::take(&mut self.staff3.uv.open_asked) {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            self.panels.open(crate::panels::PanelId::PoiUv, skin, player);
         }
         let poi = &mut self.staff3.poi;
         poi.camera_frame(dt);
@@ -1560,6 +1585,14 @@ impl Client {
         }
         if self.staff3.poi.on && self.panels.is_open() {
             return false;
+        }
+        // poiEditorHost.js keyDown KeyF: frame the selection
+        if self.staff3.poi.on && name == "KeyF" && down && !self.panels.ctrl {
+            use crate::hosts::staff3::input;
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            let (cam, screen, poi) = (&self.cam, self.staff3.screen, &mut self.staff3.poi);
+            input::with_world(ground, &self.stream.poi, cam, screen, |w, _| poi.frame_selection(w));
+            return true;
         }
         let actions = self.screens.bindings.actions(crate::input::Button::Key(code));
         let mods = (down, repeat, self.panels.shift, self.panels.ctrl);

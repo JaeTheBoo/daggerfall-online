@@ -39,6 +39,17 @@ fn v3(v: &Value, k: &str, or: f64) -> [f64; 3] {
     std::array::from_fn(|i| a.and_then(|a| a.get(i)).and_then(Value::as_f64).unwrap_or(or))
 }
 
+/// A light's `[r, g, b]` (0..1) as `#rrggbb`.
+fn colour(v: Option<&Value>) -> String {
+    let c = |i: usize| v.and_then(|v| v.get(i)).and_then(Value::as_f64).unwrap_or(1.0);
+    format!(
+        "#{:02x}{:02x}{:02x}",
+        (c(0) * 255.0).round() as u8,
+        (c(1) * 255.0).round() as u8,
+        (c(2) * 255.0).round() as u8
+    )
+}
+
 impl PoiPanelFeed {
     pub fn of(h: &PoiEditorHost) -> PoiPanelFeed {
         let e = &h.edit;
@@ -118,10 +129,11 @@ impl PoiEditorState for PoiPanelFeed {
                 .map_or_else(String::new, |t| t.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")),
             map_pixel: (n(p, "px") as i32, n(p, "py") as i32),
             spot: [n(p, "x"), n(p, "y"), n(p, "z")],
-            on_ground: p.get("ground").and_then(Value::as_bool).unwrap_or(true),
+            on_ground: p.get("ground").and_then(Value::as_str) == Some("snap"),
             lift: n(p, "y"),
-            turn: v3(p, "rot", 0.0),
-            size: p.get("scale").and_then(Value::as_f64).unwrap_or(1.0),
+            // shortcut: the turn is a quaternion in the document, shown as none; upgrade with the panel's euler read
+            turn: [0.0; 3],
+            size: p.get("s").and_then(Value::as_f64).unwrap_or(1.0),
             mark_show: m.get("show").and_then(Value::as_bool).unwrap_or(false),
             mark_label: s(m, "label"),
         })
@@ -133,10 +145,10 @@ impl PoiEditorState for PoiPanelFeed {
         Some(PartFields {
             name: s(p, "name"),
             key: key.into(),
-            offset: v3(p, "pos", 0.0),
-            turn: v3(p, "rot", 0.0),
-            scale: v3(p, "scale", 1.0),
-            solid: p.get("collide").and_then(Value::as_bool).unwrap_or(true),
+            offset: v3(p, "t", 0.0),
+            turn: [0.0; 3],
+            scale: v3(p, "s", 1.0),
+            solid: p.get("collide").is_some_and(|c| c != false && c != "none"),
             shadow: p.get("shadow").and_then(Value::as_bool).unwrap_or(true),
             // shortcut: the materials' fields are not read back into the inspector; upgrade with poiDoc's material law.
             materials: Vec::new(),
@@ -145,9 +157,9 @@ impl PoiEditorState for PoiPanelFeed {
     fn light_fields(&self, id: &str, index: usize) -> Option<LightFields> {
         let l = self.doc(id)?.get("lights")?.as_array()?.get(index)?;
         Some(LightFields {
-            offset: v3(l, "pos", 0.0),
-            colour: s(l, "color"),
-            reach: n(l, "range"),
+            offset: v3(l, "t", 0.0),
+            colour: colour(l.get("color")),
+            reach: n(l, "radius"),
             strength: n(l, "intensity"),
             flicker: l.get("flicker").and_then(Value::as_bool).unwrap_or(false),
         })
