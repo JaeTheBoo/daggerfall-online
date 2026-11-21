@@ -987,9 +987,12 @@ fn local_level_up() {
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
     };
-    let mut driver = Driver::new(cfg, front.clone()).unwrap();
-    driver.home_on = true;
-    let mut w = OnlineWorld::new(driver);
+    let boot = |cfg: Config, front: &Front| {
+        let mut driver = Driver::new(cfg, front.clone()).unwrap();
+        driver.home_on = true;
+        OnlineWorld::new(driver)
+    };
+    let mut w = boot(cfg, &front);
     let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
         let end = Instant::now() + Duration::from_secs(secs);
         while Instant::now() < end {
@@ -1027,5 +1030,50 @@ fn local_level_up() {
     assert!(ok, "the home's did never took the level: {said:?}");
     // the window closes, or offers the next level owed with a fresh pool (levelUpAct's checkForLevelUp)
     assert!(w.player().unwrap().level_up.as_ref().is_none_or(|l| l.pool == 5), "the rollout moved on");
+    // a checkpoint through the home (realmHome.js drain): a page field set, sent, kept (`ckd`); then a second boot's
+    // ready hands back the save with it, so the home holds what the page checkpointed
+    let landed = w.driver.home_landed();
+    let e = w.driver.entity_mut().unwrap();
+    let x = e["position"]["mapPixel"]["x"].as_i64().unwrap() + 1;
+    e["position"]["mapPixel"]["x"] = json!(x);
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(sent
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|t| t.starts_with(r#"{"t":"ck","n":"#) && t.contains(&format!(r#"\"mapPixel\":{{\"x\":{x},"#))));
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "the home never kept the checkpoint");
+    w.driver.leave_home();
+    w.tick(1.0 / 60.0, &[]);
+    std::thread::sleep(Duration::from_millis(500));
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let front = Front::default();
+    let mut again = boot(cfg, &front);
+    {
+        let mut f = front.lock();
+        f.text(lv["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(lv["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut again, &[], 30, &|_| front.lock().stage == Stage::Pick), "the second sign-in");
+    front.lock().key(Key::Enter);
+    let held = until(&mut again, &[], 30, &|w| {
+        w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
+    });
+    let (stage, note) = {
+        let f = front.lock();
+        (f.stage.clone(), f.note.clone())
+    };
+    let pos = again.driver.entity_mut().map(|e| e["position"].clone());
+    assert!(held, "the second boot's save lacks the checkpoint: {stage:?} {note:?} {pos:?} want x {x}");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
 }

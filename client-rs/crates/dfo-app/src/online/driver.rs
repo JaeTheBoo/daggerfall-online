@@ -61,6 +61,8 @@ impl Sockets for WireSockets {
 
 /// The home's socket among the relay's: past any the relay session numbers.
 const HOME_SOCK: SockId = SockId::MAX - 1;
+/// `REALM_IDLE_CHECKPOINT_MS` (realmSaves.js).
+const REALM_IDLE_CHECKPOINT_MS: f64 = 10.0 * 60.0 * 1000.0;
 
 /// Where the driver reaches and what it keeps.
 pub struct Config {
@@ -186,6 +188,10 @@ pub struct Driver {
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     /// The screen acts sent to the home, in order (what a run reads back).
     pub(crate) acts_sent: Vec<&'static str>,
+    /// When the last checkpoint went (the page clock, ms).
+    ckd_at: f64,
+    /// The page clock at the last pump (ms): the home's clocks run on it.
+    clock: f64,
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -371,6 +377,8 @@ impl Driver {
             level_asked: None,
             acts_asked: Vec::new(),
             acts_sent: Vec::new(),
+            ckd_at: 0.0,
+            clock: 0.0,
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -427,6 +435,7 @@ impl Driver {
     /// Once a frame, before the motor: the front's asks sent, the runtime's answers and the sockets' words handed to
     /// the sessions and the net world, and the sessions' effects carried out. `now` is the page clock, ms.
     pub fn pump(&mut self, world: &mut NetWorld, now: f64) {
+        self.clock = now;
         let _g = self.rt.enter();
         let asks = self.front.lock().take_asks();
         for a in asks {
@@ -512,7 +521,20 @@ impl Driver {
                     Err(_) => self.front.lock().refused(account_refusal_text("server")),
                 },
             },
+            // mintHomeTokenInLine: told `queue`, the boot waits in the sign-in line and asks again
+            Done::HomeToken(id, v) if v["error"] == "queue" => {
+                world.sign_in_line = Some(v["position"].as_i64().or_else(|| v["data"]["position"].as_i64()));
+                let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                let body = dfo_net::realm_session::home_token_body(&id);
+                // shortcut: a fixed 3 s wait, not lineHoldMs's told hold with jitter; upgrade when a line is seen live
+                self.rt.spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
+                    let _ = tx.send(Done::HomeToken(id, v));
+                });
+            }
             Done::HomeToken(id, v) => {
+                world.sign_in_line = None;
                 // homeToken: a token that names the character, in play or at rest
                 match (Self::refusal(&v), v["data"]["token"].as_str()) {
                     (None, Some(tok)) => {
@@ -591,6 +613,11 @@ impl Driver {
         let summary = row.as_ref().map_or(Value::Null, |r| r.summary.clone());
         world.set_world_place(place.px, place.py, place.inside.map(|i| i.0), None);
         self.said.extend(place.woke.map(str::to_string));
+        // npcRollTracker.js: the lease and the character's standing the tracker polls with
+        world.roll_lease = self.home.as_ref().map(|h| format!("home.{}", h.mark));
+        world.roll_values = save.get("factionRep").cloned();
+        world.roll_members = save.get("guildMemberships").cloned();
+        world.sign_in_line = None;
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
@@ -891,7 +918,7 @@ impl Driver {
                 return;
             }
             SockEvent::Text(_, text) => {
-                let (events, out) = h.heard(&text);
+                let (events, out) = h.heard(&text, now);
                 for f in out {
                     self.relay_socks.send(HOME_SOCK, f);
                 }
@@ -904,7 +931,50 @@ impl Driver {
         self.home_events(events, world, now);
     }
 
+    /// A checkpoint of the save as the page holds it, through the character's home (createHomeSession checkpoint):
+    /// what a portal, a wagon or the world's save changed in [`Driver::entity_mut`] goes to the home and on to the
+    /// vault. Nothing goes with no home holding the character.
+    pub fn checkpoint(&mut self, now: f64) {
+        let (Some(h), Some(save)) = (self.home.as_mut(), self.entity.as_ref()) else { return };
+        let frames = h.checkpoint(save, now);
+        self.ckd_at = now;
+        for f in frames {
+            self.relay_socks.send(HOME_SOCK, f);
+        }
+    }
+
+    /// The page leaves its home: the socket closed, and the home commits what it holds once its linger runs out.
+    // shortcut: no `bye` with the leave's last checkpoint (createHomeSession leave); upgrade with the session's leave.
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn leave_home(&mut self) {
+        if self.home.take().is_some() {
+            self.relay_socks.close(HOME_SOCK, 1000, "bye".into());
+        }
+    }
+
+    /// The page clock at the last pump (ms).
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn clock(&self) -> f64 {
+        self.clock
+    }
+
+    /// The last checkpoint the character's home kept (0 for none).
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn home_landed(&self) -> i64 {
+        self.home.as_ref().map_or(0, |h| h.landed_n)
+    }
+
+    /// The save's entity the session plays, to change before a [`Driver::checkpoint`].
+    #[cfg_attr(not(test), allow(dead_code))] // the doors that change the save call it; the local play proves it
+    pub fn entity_mut(&mut self) -> Option<&mut Value> {
+        self.entity.as_mut()
+    }
+
     fn home_tick(&mut self, world: &mut NetWorld, now: f64) {
+        // REALM_IDLE_CHECKPOINT_MS: a session that saved nothing for ten minutes checkpoints anyway
+        if self.home.as_ref().is_some_and(|h| h.ready) && now - self.ckd_at >= REALM_IDLE_CHECKPOINT_MS {
+            self.checkpoint(now);
+        }
         let Some(h) = self.home.as_mut() else { return };
         let (events, out) = h.tick(now);
         for f in out {
@@ -944,7 +1014,24 @@ impl Driver {
                     self.level_asked = None;
                     self.level_answered(answer, world);
                 }
-                HomeEvent::Did { .. } | HomeEvent::Change(_) => {}
+                // onServerFields: the server's fields the home told over the save the page holds
+                HomeEvent::Checkpointed { set, answer, .. } => {
+                    if let (Some(save), Some(set)) = (self.entity.as_mut(), set.as_ref().and_then(Value::as_object)) {
+                        for (k, v) in set {
+                            save[k.as_str()] = v.clone();
+                        }
+                    }
+                    // onLockedKeys / onTradeHeld: an answer naming none locked means none
+                    world.pieces_locked =
+                        Some(answer["locked"].as_array().map_or_else(Vec::new, |a| {
+                            a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect()
+                        }));
+                    if answer.get("tradeHeld").is_some() {
+                        world.trade_held = answer["tradeHeld"].as_str().map(str::to_string);
+                        world.trade_held_why = answer.get("tradeHeldWhy").filter(|w| w.is_object()).cloned();
+                    }
+                }
+                HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Missed { .. } => {}
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
                     if self.place.is_none() {
@@ -1096,7 +1183,13 @@ impl Driver {
                         return;
                     }
                     let args = dfo_net::realm_session::level_up_args(to, &self.spread);
-                    match h.act("levelUp", args, wall_ms()) {
+                    // askAct: the save as it stands goes first, as a checkpoint, then `do`
+                    let save = self.entity.clone().unwrap_or_default();
+                    for f in h.checkpoint(&save, self.clock) {
+                        self.relay_socks.send(HOME_SOCK, f);
+                    }
+                    let Some(h) = self.home.as_mut() else { return };
+                    match h.act("levelUp", args, self.clock) {
                         Some((n, frame)) => {
                             self.level_asked = Some(n);
                             self.relay_socks.send(HOME_SOCK, frame);
