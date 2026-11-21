@@ -537,6 +537,7 @@ impl OnlineWorld {
         // the town sheet read from the place's blocks and the save's discovery book, when it reads; else the bare sheet
         let bare = feed.town.take();
         feed.account_read = self.world.account_read().cloned();
+        feed.pass_said = self.world.pass_said().clone();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
         self.town_feed(feed);

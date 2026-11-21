@@ -120,6 +120,9 @@ pub struct NetWorld {
     orders: Vec<String>,
     /// The account read's data (`readAccount`), as the shop and the Aurum read it.
     account_read: Option<serde_json::Value>,
+    /// The Folios' last spend answered (accountFlow.js passAct): a count of answers, whether it went, and the grant
+    /// bought ('' for an unlock) or the refusal's word.
+    pass_said: (u64, bool, String),
     /// The game server's events past the room guard since the last frame ([`NetWorld::heard_gs`]).
     gs: Vec<crate::gs::GsEvent>,
     /// The approved POIs (`src/poi/poiFeed.js`): the game layer runs [`crate::poi_feed::pump`] on it once a frame and
@@ -411,6 +414,11 @@ impl NetWorld {
         self.account_read.as_ref()
     }
 
+    /// The Folios' last spend answered: how many have been, whether it went, its grant or its refusal's word.
+    pub fn pass_said(&self) -> &(u64, bool, String) {
+        &self.pass_said
+    }
+
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
@@ -540,6 +548,28 @@ impl NetWorld {
             // src/ui/accountFlow.js: the account read's cards (`shopCardOf`, `aurumCardOf` read them where shown)
             "readAccount" if ok => {
                 self.account_read = Some(data.clone());
+                return true;
+            }
+            // accountFlow.js passAct: a spend's answer - the wardrobe, Aurum and pass cards it carries, its note or refusal
+            "passBuy" | "passUnlock" => {
+                let words = if ok {
+                    ask.body.as_ref().and_then(|b| b["grant"].as_str()).unwrap_or_default().to_string()
+                } else {
+                    answer["error"].as_str().unwrap_or("server").to_string()
+                };
+                if let (true, Some(read)) = (ok, self.account_read.as_mut()) {
+                    for k in ["titles", "title", "glyphs", "glyphsOff", "auras", "aura"] {
+                        if let Some(v) = data.get(k) {
+                            read["wardrobe"][k] = v.clone();
+                        }
+                    }
+                    for k in ["aurum", "pass"] {
+                        if let Some(v) = data.get(k).filter(|v| v.is_object()) {
+                            read[k] = v.clone();
+                        }
+                    }
+                }
+                self.pass_said = (self.pass_said.0 + 1, ok, words);
                 return true;
             }
             // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)

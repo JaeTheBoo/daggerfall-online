@@ -478,7 +478,7 @@ pub fn folio_press(d: &mut ShopData, read: Option<&Value>, now: f64, r: PassRequ
     let mut keep = Keep {
         open: f.spread.as_ref().map(|sp| (sp.track, sp.page)),
         armed: f.armed.clone(),
-        going: None,
+        going: f.going.clone(),
         scroll: f.scroll,
     };
     let sid = pass_season_shown_of(read, now)?.id;
@@ -487,8 +487,11 @@ pub fn folio_press(d: &mut ShopData, read: Option<&Value>, now: f64, r: PassRequ
         PassRequest::OpenFolio(t) => keep.open = Some((t, landing(read, now, t))),
         PassRequest::Back => keep.open = None,
         PassRequest::Page(p) => keep.open = keep.open.map(|(t, _)| (t, p)),
+        // a spend's answer still out: no other spends (enhancedPass.js spend's `pending`)
+        PassRequest::Spend(_) if f.going.is_some() => {}
         PassRequest::Spend(id) if keep.armed.as_deref() == Some(id.as_str()) => {
             keep.armed = None;
+            keep.going = Some(id.clone());
             let args = if id == UNLOCK_ID { vec![sid.to_string()] } else { vec![sid.to_string(), id.clone()] };
             let verb = if id == UNLOCK_ID { "unlock" } else { "buy" };
             ask = Some(UiAsk { screen: FOLIOS_SCREEN.into(), verb: verb.into(), args });
@@ -510,6 +513,34 @@ pub fn folio_press(d: &mut ShopData, read: Option<&Value>, now: f64, r: PassRequ
     }
     d.folios = folios_data(read, now, &keep);
     ask
+}
+
+/// The shop as drawn now: the Folios redrawn off the latest read, a spend's answer (`said`, counted past `since`)
+/// ending its "Buying..." and said under the head - its note, or the refusal's sentence (accountFlow.js passAct).
+pub fn heard(d: &ShopData, read: Option<&Value>, now: f64, since: u64, said: &(u64, bool, String)) -> ShopData {
+    let mut d = d.clone();
+    let Some(f) = d.folios.as_ref() else { return d };
+    let answered = said.0 > since;
+    let keep = Keep {
+        open: f.spread.as_ref().map(|sp| (sp.track, sp.page)),
+        armed: f.armed.clone(),
+        going: f.going.clone().filter(|_| !answered),
+        scroll: f.scroll,
+    };
+    d.folios = folios_data(read, now, &keep).map(|mut p| {
+        p.note = answered.then(|| said_text(&p.season_name, said));
+        p
+    });
+    d
+}
+
+/// A spend's answer in words: `passBought` / `passUnlocked`, or `accountRefusalText`.
+fn said_text(season: &str, (_, ok, w): &(u64, bool, String)) -> String {
+    match (ok, w.is_empty()) {
+        (true, true) => format!("The Gilded Folio of {season} is unlocked."),
+        (true, false) => format!("{} is yours. Wear it here or from your profile.", grant_name(w)),
+        (false, _) => dfo_net::account::account_refusal_text(w).to_string(),
+    }
 }
 
 /// The Folios' asks' screen (dfo-net's `ui` routes it to the pass's account calls).
@@ -578,6 +609,16 @@ mod tests {
         let a = folio_press(&mut d, Some(&read), now, buy()).expect("the second sends it");
         assert_eq!((a.screen.as_str(), a.verb.as_str()), (FOLIOS_SCREEN, "buy"));
         assert_eq!(a.args, vec!["s1".to_string(), "icon:aetherium".into()]);
+        assert_eq!(d.folios.as_ref().and_then(|f| f.going.as_deref()), Some("icon:aetherium"), "Buying...");
+        assert_eq!(folio_press(&mut d, Some(&read), now, buy()), None, "no second spend while one is out");
+        let waiting = heard(&d, Some(&read), now, 0, &(0, false, String::new()));
+        assert!(waiting.folios.as_ref().is_some_and(|f| f.going.is_some() && f.note.is_none()));
+        let no = heard(&d, Some(&read), now, 0, &(1, false, "pass-short".into()));
+        let f = no.folios.expect("the folios");
+        assert_eq!(f.going, None);
+        assert_eq!(f.note.as_deref(), Some(dfo_net::account::account_refusal_text("pass-short")));
+        let yes = heard(&d, Some(&read), now, 0, &(1, true, "icon:aetherium".into())).folios.expect("the folios");
+        assert!(yes.note.is_some_and(|n| n.starts_with("Aetherium Shard is yours")));
         // past the Bay's days: no card, still the season shown, and nobody can buy
         let out = shop_data(None, now).folios.expect("shown signed out");
         assert_eq!(out.cannot, Some(Cannot::Reading));

@@ -489,6 +489,8 @@ pub struct EnhPanel {
     shot_seen: Option<crate::host::shots::ShotPictures>,
     /// The merchant panel's press pictures (menuGlyphs.js), up once each.
     glyphs: HashMap<&'static str, TexId>,
+    /// The Folios' answers counted when their spend went: a later count is its answer.
+    folio_heard: u64,
     /// The Controls pane, while the Bindings row has it open.
     ctl: Option<Ctl>,
 }
@@ -506,6 +508,7 @@ impl EnhPanel {
             shot_tex: Default::default(),
             shot_seen: None,
             glyphs: HashMap::new(),
+            folio_heard: 0,
         }
     }
 
@@ -634,7 +637,11 @@ impl EnhPanel {
                         let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
                         s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
                     }
-                    Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
+                    Some(Over::Shop(x)) => {
+                        let read = c.feed.account_read.as_ref();
+                        let x = super::enh_shop::heard(x, read, wall_ms(), self.folio_heard, &c.feed.pass_said);
+                        s.extend(dfo_ui_enhanced::goods::shop::sheet(v, &x).map(Hit::Store))
+                    }
                     None => {}
                 }
                 s
@@ -710,7 +717,9 @@ impl EnhPanel {
                     (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
                     (S::Folio(f), Some(Over::Shop(x))) => {
                         let read = c.feed.account_read.as_ref();
+                        *x = Box::new(super::enh_shop::heard(x, read, wall_ms(), self.folio_heard, &c.feed.pass_said));
                         if let Some(a) = super::enh_shop::folio_press(x, read, wall_ms(), f) {
+                            self.folio_heard = c.feed.pass_said.0;
                             return Out::Send(Intent::Ui(a));
                         }
                     }

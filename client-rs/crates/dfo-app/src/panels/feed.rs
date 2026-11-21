@@ -231,6 +231,8 @@ pub struct Feed {
     pub home_door: Option<super::cards::HomeDoor>,
     /// The account read's answer (src/ui/accountFlow.js `readAccount`'s data): the shop's and the Aurum's cards.
     pub account_read: Option<serde_json::Value>,
+    /// The Folios' last spend answered (dfo-net's `pass_said`): its count, whether it went, its grant or refusal word.
+    pub pass_said: (u64, bool, String),
     /// The relay keeps the gate lanes past the Bay (src/scenes/world.js `gateOmen.lanesOk()`).
     pub gate_lanes_ok: bool,
     // dfo-ui-cards
