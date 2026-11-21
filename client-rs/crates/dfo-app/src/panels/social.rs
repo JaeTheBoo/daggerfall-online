@@ -161,6 +161,10 @@ pub fn feed_social(feed: &mut Feed, world: &mut NetWorld, local_ms: f64) {
     let v = world.social.view(local_ms);
     feed.social = Some(Box::new(v.clone()));
     feed.party = Some(Box::new(v));
+    // pkg-worldhosts-passes: the Letters tab reads the box online (mail.js MailBox on the relay's clock)
+    let relay_ms = world.social.picture.now(local_ms);
+    feed.mail = Some(Box::new(dfo_net::social_book::mail_view(&world.mail, relay_ms)));
+    // pkg-worldhosts-passes end
 }
 
 /// The social panel and its crest as last uploaded (the arms' key and the picture).
