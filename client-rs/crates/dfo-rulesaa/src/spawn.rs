@@ -161,6 +161,7 @@ fn face(from: [f64; 3], to: [f64; 3]) -> f64 {
 /// the room) where the player is inside a shop, tavern or house; immediate - the walking guards in range, else the
 /// passers-by behind the player at 1 in 4, else 2-5 on the ring; witnessed - once a guard has seen, every walker
 /// after him turns, and seen by civilians only the watch comes in 5-10 seconds. Answers the countdown set, if any.
+#[allow(clippy::too_many_arguments)]
 pub fn spawn_city_guards<H: WatchHost>(
     watch: &mut Watch,
     host: &mut H,

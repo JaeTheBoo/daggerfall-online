@@ -43,7 +43,7 @@ fn law_matches_js() {
                 if dz.abs() > 1.5 {
                     None
                 } else {
-                    Some(!(s[0] > 3.0))
+                    Some(s[0] <= 3.0 || s[0].is_nan())
                 }
             };
             let col = a[3] == true;

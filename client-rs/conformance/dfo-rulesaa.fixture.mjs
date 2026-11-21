@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'dfo-rulesaa');
 let failed = 0;
-for (const f of readdirSync(dir).filter((n) => n.endsWith('.mjs') && n !== 'cases.mjs').sort()) {
+for (const f of readdirSync(dir).filter((n) => /^[a-z]_.*\.mjs$/.test(n)).sort()) {
   const r = spawnSync(process.execPath, [join(dir, f)], { stdio: 'inherit' });
   if (r.status !== 0) {
     failed++;

@@ -48,6 +48,11 @@ pub fn angle_deg(v: [f64; 3], fwd: [f64; 3]) -> f64 {
     acos(max(-1.0, min(1.0, c))) * 180.0 / std::f64::consts::PI
 }
 
+/// A collider's ray: (origin, direction, reach) to the hit's distance.
+pub type Ray<'a> = &'a mut dyn FnMut([f64; 3], [f64; 3], f64) -> f64;
+/// A capsule walk: moves the spot by (dx, dz) at a height, answers its `grounded`.
+pub type CapsuleWalk<'a> = &'a mut dyn FnMut(&mut [f64; 3], f64, f64, f64) -> Option<bool>;
+
 /// `indoorWatchSpot(at, normal, i, collider)`: the i-th watchman's spot - from the door's arrival point, down to the
 /// floor, then along the door's into-the-room normal past the threshold and out to its lane.
 ///
@@ -58,8 +63,8 @@ pub fn indoor_watch_spot(
     at: [f64; 3],
     normal: [f64; 3],
     i: usize,
-    ray: Option<&mut dyn FnMut([f64; 3], [f64; 3], f64) -> f64>,
-    mut walk: Option<&mut dyn FnMut(&mut [f64; 3], f64, f64, f64) -> Option<bool>>,
+    ray: Option<Ray<'_>>,
+    mut walk: Option<CapsuleWalk<'_>>,
 ) -> [f64; 3] {
     let nl = hypot2(normal[0], normal[2]);
     let nl = if nl == 0.0 || nl.is_nan() { 1.0 } else { nl };

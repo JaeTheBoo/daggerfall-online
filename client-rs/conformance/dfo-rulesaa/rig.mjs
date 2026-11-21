@@ -3,9 +3,11 @@
 await import('../../../test/modsOff.js');
 export const C = await import('../../../src/scenes/cityGuards.js');
 
-export function makeRig(rng, { collider = {}, enterExitFlags = () => null, guardScale = null, currentPixelKey = () => null, raidHere = () => false, fightHere = () => false } = {}) {
+export function makeRig(rng, { collider = {}, enterExitFlags = () => null, guardScale = null, currentPixelKey = () => null, raidHere = () => false, fightHere = () => false, playerEntity = null, extra = {} } = {}) {
   const trace = [];
-  const rand = () => { const v = rng(); trace.push(['r', v]); return v; };
+  // a stand's own dice (his kit, his voice) are the host's, so the trace keeps none of them between 'begin' and 'stood'
+  let inStand = false;
+  const rand = () => { const v = rng(); if (!inStand) trace.push(['r', v]); return v; };
   const col = {
     heightAt: () => 0,
     raycast: () => Infinity,
@@ -20,15 +22,17 @@ export function makeRig(rng, { collider = {}, enterExitFlags = () => null, guard
     getTexture: async () => ({ getFrameCount: () => 4, getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }) }),
     uploadRecordFrame: () => {},
     currentMinute: () => 523530,
-    playerEntity: { level: 1, reflexes: 2, skills: 30, stats: { strength: 50, agility: 50, luck: 50 } },
+    playerEntity: playerEntity ?? { level: 1, reflexes: 2, skills: 30, stats: { strength: 50, agility: 50, luck: 50 } },
     audio: null,
     onPlayerHurt: () => {},
     rand,
-    levelBonus: () => { trace.push(['begin']); return 0; },
+    levelBonus: () => { trace.push(['begin']); inStand = true; return 0; },
     guardScale, enterExitFlags, currentPixelKey, raidHere, fightHere,
+    ...extra,
   });
   const push = g.guards.push;
   g.guards.push = function (x) {
+    inStand = false;
     trace.push(['stood', [...x.ai.feet], x.ai.yaw, !!x.defender, x.ai.height]);
     return push.call(this, x);
   };

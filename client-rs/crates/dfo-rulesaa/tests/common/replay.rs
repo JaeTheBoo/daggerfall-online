@@ -98,7 +98,7 @@ impl WatchHost for Replay<'_> {
     fn walk(&mut self, s: &mut [f64; 3], dx: f64, dz: f64, _h: f64) -> Option<bool> {
         s[0] += dx;
         s[2] += dz;
-        Some(!(s[0] > 3.0))
+        Some(s[0] <= 3.0 || s[0].is_nan())
     }
 }
 
@@ -151,10 +151,10 @@ pub fn pool(v: &Value) -> Vec<Person> {
 
 pub fn ee(v: &Value) -> Option<EnterExit> {
     v.as_object().map(|o| EnterExit {
-        inside_dungeon: o["isPlayerInsideDungeon"] == true,
-        inside: o["isPlayerInside"] == true,
-        open_shop: o["insideOpenShop"] == true,
-        tavern: o["insideTavern"] == true,
-        residence: o["insideResidence"] == true,
+        inside_dungeon: o.get("isPlayerInsideDungeon") == Some(&Value::Bool(true)),
+        inside: o.get("isPlayerInside") == Some(&Value::Bool(true)),
+        open_shop: o.get("insideOpenShop") == Some(&Value::Bool(true)),
+        tavern: o.get("insideTavern") == Some(&Value::Bool(true)),
+        residence: o.get("insideResidence") == Some(&Value::Bool(true)),
     })
 }
