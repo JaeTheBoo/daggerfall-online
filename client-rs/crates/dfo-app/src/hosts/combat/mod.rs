@@ -82,7 +82,8 @@ impl CombatHosts {
     ) -> &Out {
         let mut out = Out::default();
         let feed = self.sample.clone().unwrap_or_else(|| std::mem::take(&mut self.feed));
-        self.fight.step(now_ms, dt, &feed.fight, player, intents, &mut out);
+        let eye = cam.eye.map(f64::from);
+        self.fight.step(now_ms, dt, &feed.fight, player, intents, eye, &mut out);
         self.gs.step(now_ms, dt, &feed.gs, &mut out);
         self.pvp.step(now_ms, &feed.pvp, player, &mut out);
         let [w, h] = if self.screen[0] > 0.0 { self.screen } else { [1280.0, 720.0] };

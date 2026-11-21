@@ -409,7 +409,7 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let intents = self.input.take_tick();
-            self.source.tick(TICK, &intents);
+            self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
@@ -454,12 +454,14 @@ impl Client {
             host_out.says.iter().for_each(|t| h.text.say(t));
         }
         let (view, player) = (self.source.view(), self.source.player());
+        self.combat.feed.fight.held = overlay;
         let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        self.combat.staff.keep_dismissed(&mut self.screens.store);
         let (view, player) = (self.source.view(), self.source.player());
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {

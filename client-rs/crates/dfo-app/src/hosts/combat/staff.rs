@@ -18,8 +18,13 @@ use dfo_powers::staff::hook::{FollowHook, HookPose};
 use dfo_powers::staff::teleport::{staff_destination_key, staff_pull_allowed, staff_pull_line, STAFF_PULLED_LINE};
 use dfo_ui_hud::staff_pilot::pilot_bar_model;
 use dfo_ui_social::chat_safety::staff_line_acts;
-use dfo_ui_systems::staff::{crowded, TagGroup, TagMember, STAFF_TAGS_ASK_MS, STAFF_TAG_HEAD_M};
-use serde_json::Value;
+use dfo_ui_systems::staff::{
+    crowded, no_account_text, staff_flag_key, staff_tag_words, StaffFlag, TagGroup, TagMember, DISMISSED_FLAGS_MAX,
+    STAFF_FIND_WAIT_MS, STAFF_TAGS_ASK_MS, STAFF_TAG_HEAD_M,
+};
+use dfo_wire::relay::limits::HUB_FIND_Q_MAX;
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
 
 use super::{ask, Out};
 use crate::rate::Rate;
@@ -30,6 +35,39 @@ pub const FOLLOW_RETRY_MAX_MS: f64 = 60000.0;
 /// src/player/motor.js: the eye over a rider's feet and a walker's (`RIDE_EYE_HEIGHT`, `CAPSULE_HEIGHT - 0.2`).
 const RIDE_EYE_HEIGHT: f64 = 2.51;
 const CAPSULE_HEIGHT: f64 = 1.8;
+/// src/scenes/staffViewHost.js: where the dismissed flags are kept, and the most accounts a search found kept by socket.
+pub const DISMISSED_KEY: &str = "dfo.staffDismissedFlags";
+const KNOWN_MAX: usize = 256;
+
+/// A player the staff view tags: socket id, name, account when the page knows it, feet, concealed, monsters near.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Tagged {
+    pub id: String,
+    pub name: String,
+    pub sub: Option<String>,
+    pub feet: [f64; 3],
+    pub concealed: bool,
+    pub monsters: u32,
+}
+
+/// A picked player's menu (`chosen`): the name over it, the account and the rows (the line menu's staff acts, then
+/// `dismiss` for a flagged player).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TagMenu {
+    pub name: String,
+    pub sub: String,
+    pub rows: Vec<&'static str>,
+}
+
+/// A tag's click waiting on the hub's search: the socket, the name, the query and the answer the hub held at the ask.
+#[derive(Clone, Debug)]
+struct Finding {
+    id: String,
+    name: String,
+    q: String,
+    was: Option<Value>,
+    at: f64,
+}
 
 /// src/scenes/staffFollowHost.js `followInFrame`: a place's kind in the mode the page shows.
 pub fn follow_in_frame(place: Option<&Value>, mode: &str) -> bool {
@@ -64,8 +102,11 @@ pub struct StaffFeed {
     pub seen_rides: bool,
     /// My event's boss while I steer it: its name, health, most health and whether it is dead.
     pub boss: Option<(String, f64, f64, bool)>,
-    /// The players the staff view tags: id, name, the flag's words, feet.
-    pub tagged: Vec<(String, String, String, [f64; 3])>,
+    /// The players the staff view tags, and the panel's flags by account (net/staffHook.js validTags).
+    pub tagged: Vec<Tagged>,
+    pub flags: BTreeMap<String, StaffFlag>,
+    /// The hub's last search answer (`hubFound`: `{ q, l: [{ id, sub }] }`).
+    pub hub_found: Option<Value>,
     /// A frozen screen hides me (`Hide me`).
     pub hidden: bool,
 }
@@ -83,6 +124,8 @@ pub struct StaffDraw {
     pub tags: Vec<TagGroup>,
     /// The follow's camera this frame.
     pub follow_eye: Option<Pose>,
+    /// A picked player's menu while it is open.
+    pub menu: Option<TagMenu>,
 }
 
 /// The follow's own state (createStaffFollowHost's lets); `prepare` is the page's travel, asked as an intent.
@@ -107,6 +150,12 @@ pub struct StaffHosts {
     pub dragon: DragonRide,
     tags_asked: f64,
     view_was_on: bool,
+    finding: Option<Finding>,
+    known: BTreeMap<String, String>,
+    /// FLAG-DISMISS: account -> the flag's key, oldest first; `dismissed_dirty` until the store keeps it.
+    dismissed: Vec<(String, String)>,
+    dismissed_dirty: bool,
+    dismissed_loaded: bool,
     pub draw: StaffDraw,
 }
 
@@ -122,6 +171,11 @@ impl Default for StaffHosts {
             dragon: DragonRide::new(),
             tags_asked: f64::NEG_INFINITY,
             view_was_on: false,
+            finding: None,
+            known: BTreeMap::new(),
+            dismissed: Vec::new(),
+            dismissed_dirty: false,
+            dismissed_loaded: false,
             draw: StaffDraw::default(),
         }
     }
@@ -364,15 +418,148 @@ impl StaffHosts {
             self.draw.tags.clear();
             return;
         }
+        self.answered(feed, out);
+        if self.finding.as_ref().is_some_and(|f| now - f.at >= STAFF_FIND_WAIT_MS) {
+            let f = self.finding.take().map(|f| f.name).unwrap_or_default();
+            out.mid.push(no_account_text(&f));
+        }
         let tagged = feed
             .tagged
             .iter()
-            .filter_map(|(id, name, line, feet)| {
-                let p = project([feet[0], feet[1] + STAFF_TAG_HEAD_M, feet[2]])?;
-                Some((p, TagMember { id: id.clone(), name: name.clone(), line: line.clone() }))
+            .filter_map(|t| {
+                let p = project([t.feet[0], t.feet[1] + STAFF_TAG_HEAD_M, t.feet[2]])?;
+                let line = staff_tag_words(self.flag_of(feed, t.sub.as_deref()).as_ref(), t.monsters, t.concealed);
+                Some((p, TagMember { id: t.id.clone(), name: t.name.clone(), line }))
             })
             .collect();
         self.draw.tags = crowded(tagged);
+    }
+
+    /// `flagOf`: the panel's flag on an account, none once this staff member dismissed what it says.
+    fn flag_of(&self, feed: &StaffFeed, sub: Option<&str>) -> Option<StaffFlag> {
+        let sub = sub?;
+        let f = feed.flags.get(sub)?;
+        let key = staff_flag_key(f);
+        (!self.dismissed.iter().any(|(s, k)| s == sub && *k == key)).then(|| f.clone())
+    }
+
+    /// A tag's click (`pick`): the player's account as the page knows it, else the hub's search by the name they wear.
+    pub fn pick(&mut self, now: f64, id: &str, feed: &StaffFeed, out: &mut Out) {
+        let t = feed.tagged.iter().find(|t| t.id == id);
+        let name = t.map_or_else(String::new, |t| t.name.clone());
+        let sub = t.and_then(|t| t.sub.clone()).or_else(|| self.known.get(id).cloned());
+        match sub {
+            Some(sub) => self.chosen(&sub, &name, feed),
+            None => self.search(now, id, &name, feed, out),
+        }
+    }
+
+    /// `search`: the hub asked for the name (askFind's own cut), its row matched by the socket, never by the name.
+    fn search(&mut self, now: f64, id: &str, name: &str, feed: &StaffFeed, out: &mut Out) {
+        let q: String = name.trim().chars().take(HUB_FIND_Q_MAX as usize).collect::<String>().trim().to_owned();
+        if q.is_empty() {
+            out.mid.push(no_account_text(name));
+            return;
+        }
+        let was = feed.hub_found.clone();
+        self.finding = Some(Finding { id: id.into(), name: name.into(), q: q.to_lowercase(), was, at: now });
+        if !self.answered(feed, out) {
+            out.intents.push(ask("hub", "find", vec![q]));
+        }
+    }
+
+    /// `answered`: the search settled by the hub's answer to the same name (a no only from an answer after the ask).
+    fn answered(&mut self, feed: &StaffFeed, out: &mut Out) -> bool {
+        let (Some(f), Some(found)) = (&self.finding, &feed.hub_found) else { return false };
+        let q = found.get("q").and_then(Value::as_str).unwrap_or("").to_lowercase();
+        if q != f.q {
+            return false;
+        }
+        let rows = found.get("l").and_then(Value::as_array);
+        let row = rows.and_then(|l| l.iter().find(|r| r.get("id").and_then(Value::as_str) == Some(f.id.as_str())));
+        let sub =
+            row.and_then(|r| r.get("sub")).and_then(Value::as_str).filter(|s| dfo_powers::staff::follow::id_ok(s));
+        if sub.is_none() && f.was.as_ref() == Some(found) {
+            return false;
+        }
+        let Some(f) = self.finding.take() else { return false };
+        let Some(sub) = sub else {
+            out.mid.push(no_account_text(&f.name));
+            return true;
+        };
+        if self.known.len() >= KNOWN_MAX {
+            self.known.clear();
+        }
+        self.known.insert(f.id, sub.to_owned());
+        self.chosen(sub, &f.name, feed);
+        true
+    }
+
+    /// `chosen`: the picked player's menu, the line menu's staff acts and the dismiss row for a flagged player.
+    fn chosen(&mut self, sub: &str, name: &str, feed: &StaffFeed) {
+        let glyphs: Vec<&str> = feed.glyphs.iter().map(String::as_str).collect();
+        let mut rows = staff_line_acts(&glyphs);
+        if self.flag_of(feed, Some(sub)).is_some() {
+            rows.push("dismiss");
+        }
+        let name = if name.is_empty() { sub } else { name };
+        self.draw.menu = Some(TagMenu { name: name.into(), sub: sub.into(), rows });
+    }
+
+    /// A row of the open menu pressed: Follow follows at once and hands the panel its card; Dismiss keeps the flag off
+    /// this staff member's own tags; every other act is the panel's to check and carry out.
+    pub fn menu_act(&mut self, row: &str, feed: &StaffFeed, out: &mut Out) {
+        let Some(m) = self.draw.menu.take().filter(|m| m.rows.contains(&row)) else { return };
+        match row {
+            "follow" => {
+                // shortcut: the panel's card is asked beside the follow; the JS asks it once the follow took. Upgrade
+                // when the source answers the follow.
+                out.intents.push(ask("staff", "follow", vec![m.sub.clone()]));
+                let name: String = m.name.chars().take(64).collect();
+                out.intents.push(ask("staff-panel", "act", vec!["follow".into(), m.sub, name]));
+            }
+            "dismiss" => {
+                if let Some(f) = feed.flags.get(&m.sub) {
+                    self.dismissed.retain(|(s, _)| *s != m.sub);
+                    self.dismissed.push((m.sub, staff_flag_key(f)));
+                    let over = self.dismissed.len().saturating_sub(DISMISSED_FLAGS_MAX);
+                    self.dismissed.drain(..over);
+                    self.dismissed_dirty = true;
+                }
+            }
+            act => out.intents.push(ask("staff-act", act, vec![m.sub, m.name])),
+        }
+    }
+
+    /// `loadDismissedFlags`: the kept list (`[[account, key], ...]`), the newest DISMISSED_FLAGS_MAX, valid ids only.
+    pub fn load_dismissed(&mut self, raw: &str) {
+        let v: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
+        let rows = v.as_array().map(Vec::as_slice).unwrap_or(&[]);
+        let from = rows.len().saturating_sub(DISMISSED_FLAGS_MAX);
+        self.dismissed = rows[from..]
+            .iter()
+            .filter_map(|e| {
+                let (s, k) = (e.get(0)?.as_str()?, e.get(1)?.as_str()?);
+                dfo_powers::staff::follow::id_ok(s).then(|| (s.to_owned(), k.to_owned()))
+            })
+            .collect();
+    }
+
+    /// `saveDismissedFlags`: the list to keep once a dismissal changed it.
+    pub fn take_dismissed_save(&mut self) -> Option<String> {
+        std::mem::take(&mut self.dismissed_dirty).then(|| json!(self.dismissed).to_string())
+    }
+
+    /// The dismissed flags kept in the page's store: read at the first frame, written when a dismissal changed them.
+    pub fn keep_dismissed(&mut self, store: &mut crate::store::Store) {
+        if !self.dismissed_loaded {
+            self.dismissed_loaded = true;
+            let raw = store.get(DISMISSED_KEY, "null").to_owned();
+            self.load_dismissed(&raw);
+        }
+        if let Some(raw) = self.take_dismissed_save() {
+            store.set(DISMISSED_KEY, raw);
+        }
     }
 }
 
@@ -410,8 +597,8 @@ mod tests {
             panel: true,
             glyphs: vec!["dev".into()],
             tagged: vec![
-                ("a".into(), "Ann".into(), String::new(), [0.0, 0.0, 0.0]),
-                ("b".into(), "Bo".into(), String::new(), [0.1, 0.0, 0.0]),
+                Tagged { id: "a".into(), name: "Ann".into(), ..Tagged::default() },
+                Tagged { id: "b".into(), name: "Bo".into(), feet: [0.1, 0.0, 0.0], ..Tagged::default() },
             ],
             ..StaffFeed::default()
         };
@@ -420,6 +607,67 @@ mod tests {
         assert_eq!(h.draw.tags.len(), 1);
         assert_eq!(h.draw.tags[0].members.len(), 2);
         assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "tags")));
+    }
+
+    fn flagged() -> StaffFeed {
+        let flag = StaffFlag { level: Some("red".into()), why: "gold".into(), watch: false };
+        StaffFeed {
+            panel: true,
+            glyphs: vec!["mod".into()],
+            tagged: vec![Tagged {
+                id: "sock1".into(),
+                name: "Ann".into(),
+                sub: Some("acct1".into()),
+                ..Tagged::default()
+            }],
+            flags: [("acct1".to_string(), flag)].into(),
+            ..StaffFeed::default()
+        }
+    }
+
+    #[test]
+    fn a_tag_click_opens_the_menu_and_a_dismissed_flag_leaves_my_tags() {
+        let mut h = StaffHosts::default();
+        let feed = flagged();
+        h.step(0.0, &feed, &|_| Some([400.0, 300.0]), &mut Out::default());
+        assert_eq!(h.draw.tags[0].members[0].line, "gold");
+        h.pick(0.0, "sock1", &feed, &mut Out::default());
+        let m = h.draw.menu.clone().unwrap();
+        assert!(m.rows.contains(&"follow") && m.rows.contains(&"dismiss") && !m.rows.contains(&"freeze"));
+        h.menu_act("dismiss", &feed, &mut Out::default());
+        let kept = h.take_dismissed_save().unwrap();
+        assert!(h.take_dismissed_save().is_none());
+        h.step(1.0, &feed, &|_| Some([400.0, 300.0]), &mut Out::default());
+        assert_eq!(h.draw.tags[0].members[0].line, "", "dismissed for me");
+        let mut again = StaffHosts::default();
+        again.load_dismissed(&kept);
+        assert!(again.flag_of(&feed, Some("acct1")).is_none());
+        h.pick(2.0, "sock1", &feed, &mut Out::default());
+        let mut out = Out::default();
+        h.menu_act("follow", &feed, &mut out);
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "follow")));
+    }
+
+    #[test]
+    fn an_unknown_account_is_searched_by_name_and_matched_by_socket() {
+        let mut h = StaffHosts::default();
+        let mut feed = flagged();
+        feed.tagged[0].sub = None;
+        let mut out = Out::default();
+        h.pick(0.0, "sock1", &feed, &mut out);
+        assert!(out
+            .intents
+            .iter()
+            .any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "find" && a.args == ["Ann"])));
+        feed.hub_found = Some(json!({ "q": "ann", "l": [{ "id": "sock1", "sub": "acct1" }] }));
+        h.step(100.0, &feed, &|_| None, &mut Out::default());
+        assert_eq!(h.draw.menu.as_ref().map(|m| m.sub.as_str()), Some("acct1"));
+        let mut lost = StaffHosts::default();
+        feed.hub_found = None;
+        lost.pick(0.0, "sock1", &feed, &mut Out::default());
+        let mut out = Out::default();
+        lost.step(STAFF_FIND_WAIT_MS, &feed, &|_| None, &mut out);
+        assert_eq!(out.mid, vec![no_account_text("Ann")]);
     }
 
     #[test]

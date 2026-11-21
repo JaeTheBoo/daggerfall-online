@@ -131,6 +131,107 @@ impl PingWorld for PingHere<'_> {
     }
 }
 
+/// src/scenes/grantOwed.js: how long one owed ask waits for its answer, and how many are asked while none comes.
+pub const GRANT_OWED_WAIT_MS: f64 = 5_000.0;
+pub const GRANT_OWED_TRIES: u32 = 3;
+
+/// What an owed member's mint answered (`mint(kind)`'s promise): a member, a refusal, or nothing at all.
+#[derive(Clone, Debug, PartialEq)]
+pub enum OwedAnswer {
+    Member(Value),
+    Refused,
+    None,
+}
+
+/// One owed ask in flight: its foe, kind, tries left, whether the foe is marked, when it was asked.
+#[derive(Clone, Debug, PartialEq)]
+struct OwedAsk {
+    foe: String,
+    kind: String,
+    left: u32,
+    marked: bool,
+    at: f64,
+}
+
+/// src/scenes/grantOwed.js `createGrantOwed`: a foe whose spawn grant is owed is asked one member again, alone, until it
+/// has one or dies. A marked foe's grant stays due meanwhile, so its page asks the game server for none of it.
+#[derive(Clone, Debug, Default)]
+pub struct GrantOwed {
+    due: BTreeMap<String, u32>,
+    asks: Vec<OwedAsk>,
+}
+
+impl GrantOwed {
+    /// `owe(f)`.
+    pub fn owe(&mut self, foe: &str) {
+        *self.due.entry(foe.to_owned()).or_default() += 1;
+    }
+    /// `paid(f)`.
+    pub fn paid(&mut self, foe: &str) {
+        match self.due.get_mut(foe) {
+            Some(n) if *n > 1 => *n -= 1,
+            _ => {
+                self.due.remove(foe);
+            }
+        }
+    }
+    /// `f._grantDue`: the foe's grant is owed.
+    pub fn due(&self, foe: &str) -> bool {
+        self.due.contains_key(foe)
+    }
+    /// `ask(f, kind)`: `held` the foe already holds a grant, `marked` it stands with a mark only a grant gives
+    /// (`markedFoe`), `live` the grant law is on for this page.
+    #[allow(clippy::too_many_arguments)]
+    pub fn ask(&mut self, now: f64, foe: &str, kind: &str, held: bool, marked: bool, live: bool, out: &mut Out) {
+        if held || kind.is_empty() || !live {
+            return;
+        }
+        if marked {
+            self.owe(foe);
+        }
+        let a = OwedAsk { foe: foe.to_owned(), kind: kind.to_owned(), left: GRANT_OWED_TRIES, marked, at: now };
+        out.intents.push(ask("grant", "mint", vec![a.kind.clone(), "1".into(), a.foe.clone()]));
+        self.asks.push(a);
+    }
+    /// The mint for `foe` answered: a member laid on the foe while it lives and has none (returned for the pool to
+    /// stand), no answer asked again while tries are left; the foe's debt paid once the asking ends.
+    pub fn answered(
+        &mut self,
+        now: f64,
+        foe: &str,
+        answer: OwedAnswer,
+        alive: bool,
+        live: bool,
+        out: &mut Out,
+    ) -> Option<Value> {
+        let i = self.asks.iter().position(|a| a.foe == foe)?;
+        let mut a = self.asks.remove(i);
+        let stood = match answer {
+            OwedAnswer::Member(m) if alive => Some(m),
+            OwedAnswer::None if a.left > 1 && alive && live => {
+                a.left -= 1;
+                a.at = now;
+                out.intents.push(ask("grant", "mint", vec![a.kind.clone(), "1".into(), a.foe.clone()]));
+                self.asks.push(a);
+                return None;
+            }
+            _ => None,
+        };
+        if a.marked {
+            self.paid(foe);
+        }
+        stood
+    }
+    /// An ask unanswered past GRANT_OWED_WAIT_MS is an answer of nothing (the mint's own wait).
+    pub fn frame(&mut self, now: f64, live: bool, out: &mut Out) {
+        let late: Vec<String> =
+            self.asks.iter().filter(|a| now - a.at >= GRANT_OWED_WAIT_MS).map(|a| a.foe.clone()).collect();
+        for f in late {
+            self.answered(now, &f, OwedAnswer::None, true, live, out);
+        }
+    }
+}
+
 /// A grant this page holds members of: its id, room, expiry; dead once expired or refused.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HeldGrant {
@@ -154,6 +255,8 @@ pub struct SocialHosts {
     grant_room: Option<String>,
     carry_to: Option<String>,
     tally_at: Option<f64>,
+    /// The foes whose grant is owed (grantHost.js `owing`).
+    pub owing: GrantOwed,
     /// The fissures built near me (their keys), the tremor's beat and the camps asked.
     pub built: Vec<String>,
     tremor: TremorBeat,
@@ -179,6 +282,7 @@ impl Default for SocialHosts {
             grant_room: None,
             carry_to: None,
             tally_at: None,
+            owing: GrantOwed::default(),
             built: Vec::new(),
             tremor: TremorBeat::default(),
             kick: None,
@@ -301,6 +405,7 @@ impl SocialHosts {
     /// src/scenes/grantHost.js `flush` and `tick`: the frame's mints, a crossing's carry, the renewals due, the
     /// expired dropped, the tally handed on.
     fn grants_tick(&mut self, now: f64, feed: &SocialFeed, out: &mut Out) {
+        self.owing.frame(now, feed.grant_room.is_some(), out);
         for (kind, n) in std::mem::take(&mut self.grant_queue) {
             let max = GRANT_KINDS.iter().find(|(k, _)| *k == kind).map_or(1.0, |(_, m)| *m) as u32;
             let mut left = n;
@@ -449,6 +554,26 @@ mod tests {
             &mut Out::default(),
         );
         assert!(h.grants.is_empty());
+    }
+
+    #[test]
+    fn an_owed_member_is_asked_again_while_none_comes_and_a_marked_foe_stays_due() {
+        let mut g = GrantOwed::default();
+        let mut out = Out::default();
+        g.ask(0.0, "f1", "enc", false, true, true, &mut out);
+        assert!(g.due("f1"));
+        g.frame(GRANT_OWED_WAIT_MS, true, &mut out);
+        assert_eq!(out.intents.len(), 2, "asked again after no answer");
+        let m = g.answered(6000.0, "f1", OwedAnswer::Member(json!({ "g": "a" })), true, true, &mut out);
+        assert!(m.is_some() && !g.due("f1"));
+        let mut out = Out::default();
+        g.ask(0.0, "f2", "enc", false, false, true, &mut out);
+        for k in 1..=GRANT_OWED_TRIES {
+            g.frame(k as f64 * GRANT_OWED_WAIT_MS, true, &mut out);
+        }
+        assert_eq!(out.intents.len(), GRANT_OWED_TRIES as usize, "three tries, then it stops");
+        g.ask(0.0, "f3", "enc", true, true, true, &mut out);
+        assert!(!g.due("f3"), "a foe with its grant asks none");
     }
 
     #[test]
