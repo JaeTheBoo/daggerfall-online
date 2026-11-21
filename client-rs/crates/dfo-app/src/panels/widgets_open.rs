@@ -92,11 +92,11 @@ mod tests {
 
     #[test]
     fn only_the_magic_items_are_offered_and_a_pick_uses_one() {
-        let mut p = Player::default();
-        p.items = vec![
+        let items = vec![
             Item { id: 1, name: "Sword".into(), tab: 0, ..Item::default() },
             Item { id: 7, name: "Ring of Fire".into(), tab: 1, ..Item::default() },
         ];
+        let p = Player { items, ..Player::default() };
         assert_eq!(usable(&p), [(7, "Ring of Fire".to_string())]);
         assert!(make(PanelId::MagicItem, &Feed::default(), &Player::default()).is_none());
         let w = MagicItem { ids: vec![7], pick: ListPick::new(vec!["Ring of Fire".into()], ROWS, true) };
