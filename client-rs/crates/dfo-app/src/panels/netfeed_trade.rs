@@ -85,6 +85,20 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // CLIENT-DECIDES: today's bought list (world.js brokerBought, the page's own save under its SigilBroker record) rides
     // on no account, hub or relay message, so the client keeps none and passes `[]`.
     // shortcut: a ware bought today shows Buy until the sale refuses it; upgrade once the save's mod data is on NetWorld.
+    // pvpPotions.js pvpPotionDrunk: a bottle used starts each kind it lands (whole where potions are timed, the
+    // Spire's way) on its wait
+    for id in std::mem::take(&mut world.trade.used) {
+        let it = items.as_array().into_iter().flatten().find(|i| i.get("id").and_then(Value::as_u64) == Some(id));
+        let Some(key) = it.and_then(|i| i.get("potionRecipeKey")).and_then(Value::as_i64).filter(|k| *k != 0) else {
+            continue;
+        };
+        let bundle = dfo_rulesc::systems::potions::Potions::default().potion_bundle(key as i32);
+        let effects = bundle.as_ref().and_then(|b| b.get("effects")).and_then(Value::as_array).cloned().unwrap_or_default();
+        for k in dfo_rulesf::combat::pvp_potions::potion_kinds_of(&effects, true) {
+            world.trade.potion_last.retain(|(x, _)| x != k);
+            world.trade.potion_last.push((k.to_string(), now_ms));
+        }
+    }
     let day = sb::broker_day(now_ms);
     let offers = super::trade_rules::broker::stock_of_day(day)
         .iter()
@@ -184,16 +198,63 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         let in_spire = dfo_events::elite::link::eg_live_held(e)
             && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
         if in_spire {
-            // egClient.js hands in my feet in the hall and the camera's yaw (the door's marker).
-            // shortcut: the potions' waits (pvpPotions.js potionWaits), the rest's heal share (`eheal`) and whether my
-            // Spirebridge may be asked are not on NetWorld: none, whole and no; upgrade when the relay words reach it.
-            let hands =
-                super::trade_rules::eg_spire::Hands { at: here.map(|p| (p[0], p[2], yaw)), ..Default::default() };
+            // egClient.js hands in my feet in the hall and the camera's yaw (the door's marker), the potions' waits
+            // (pvpPotions.js potionWaits: the Spire times them), the rest's heal share and whether my Spirebridge may
+            // be asked (bridgeGap() >= 0)
+            let at = here.map(|p| (p[0], p[2], yaw));
+            let rest_p = match &t.rest_p {
+                Some((b, h, p)) if e.get("b").and_then(Value::as_str) == Some(b.as_str()) && e["h"].as_i64() == Some(*h) => *p,
+                _ => 1.0,
+            };
+            let hands = super::trade_rules::eg_spire::Hands {
+                at,
+                potions: potion_waits(&t.potion_last, now_ms),
+                rest_p,
+                bridge: mine.is_some_and(|m| bridge_ready(e, m, at)),
+            };
             super::trade_rules::eg_spire::eg_spire_model_with(e, mine, now, "desktop", false, &hands)
         } else {
             None
         }
     });
+}
+
+/// pvpPotions.js potionWaits: each kind still waiting and its whole seconds, in the kinds' order.
+fn potion_waits(last: &[(String, f64)], now_ms: f64) -> Vec<(String, f64)> {
+    const PVP_POTION_MS: f64 = 15_000.0;
+    ["health", "magicka", "other"]
+        .iter()
+        .filter_map(|k| {
+            let at = last.iter().find(|(x, _)| x == k)?.1;
+            let s = ((at + PVP_POTION_MS - now_ms) / 1000.0).ceil();
+            (s > 0.0).then(|| (k.to_string(), s))
+        })
+        .collect()
+}
+
+/// egClient.js bridgeWhy/bridgeGap: my Spirebridge may be asked - my run's Mastery is it, the hall is in its trial or
+/// closing, mine is not spent this hall, and a gap lies ahead of my feet (egBridgeAhead over the laid hall).
+// shortcut: my feet are the net world's position read in the hall's frame (egLocalX of the slot not applied), and the
+// one-second hold after an ask is not kept; upgrade with the Spire's scene on the net world.
+fn bridge_ready(e: &Value, me: &str, at: Option<(f64, f64, f64)>) -> bool {
+    use dfo_events::elite::link::eg_run_of_member;
+    let h = e.get("h").and_then(Value::as_f64).unwrap_or(0.0);
+    if e.get("end").is_some_and(|v| !v.is_null() && v != &Value::Bool(false)) || h <= 0.0 {
+        return false;
+    }
+    if eg_run_of_member(e, me).get("mast").and_then(Value::as_f64) != Some(dfo_events::elite::vestige::EG_SPIREBRIDGE_ID) {
+        return false;
+    }
+    if !matches!(e.get("sg").and_then(Value::as_str), Some("trial" | "closing")) {
+        return false;
+    }
+    let spent = e.pointer("/fight/bridges").and_then(Value::as_array).is_some_and(|l| {
+        l.iter().any(|q| q.get("h").and_then(Value::as_f64) == Some(h) && q.get("s").and_then(Value::as_str) == Some(me))
+    });
+    let Some((x, z, _)) = at.filter(|_| !spent) else { return false };
+    let num = |k: &str| e.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+    super::trade_rules::eg_hud::laid_hall(num("seed"), h, num("geo"), num("egv"))
+        .is_some_and(|spec| dfo_loot::left::eg_hall::span::eg_bridge_ahead(&spec, x, z) >= 0)
 }
 
 fn row_of(r: &MarketRowIn) -> MarketRow {

@@ -659,7 +659,12 @@ impl WorldSource for NetWorld {
                 Intent::Look { .. } => {}
                 Intent::Jump => self.jump = true,
                 Intent::Crouch => self.crouch = true,
-                act => self.acts.push(act.clone()),
+                act => {
+                    if let Intent::UseItem { item } = act {
+                        self.trade.used.push(*item); // pkg-panels-trade
+                    }
+                    self.acts.push(act.clone());
+                }
             }
         }
     }

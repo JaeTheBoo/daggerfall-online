@@ -126,6 +126,13 @@ pub struct TradeInbound {
     pub bounty_save: Option<Value>,
     /// The board's Take, Drop and Share presses (verb, bounty id) since the feed last applied them.
     pub bounty_presses: Vec<(String, String)>,
+    /// The pack items used since the feed last read them (Intent::UseItem's ids): a bottle drunk starts its kinds'
+    /// waits (pvpPotions.js pvpPotionDrunk), read by the Spire HUD.
+    pub used: Vec<u64>,
+    /// Each potion kind's last drink, wall ms (pvpPotions.js `last`).
+    pub potion_last: Vec<(String, f64)>,
+    /// The rest's heal share, the room's word (`eheal` why `rest`): (breach, hall, share) (egClient.js pres.restP).
+    pub rest_p: Option<(String, i64, f64)>,
 }
 
 /// The writs' acts' paths (accountWrits.*), whose answer is the Work tab's word.
@@ -305,6 +312,16 @@ impl TradeInbound {
             return false;
         }
         if let Some(w) = args.first().filter(|v| v.is_object()) {
+            // egClient.js onEg: `eheal` for the rest says the share it healed, kept against this breach and hall
+            let rest = w.get("k").and_then(Value::as_str) == Some("eheal")
+                && w.get("why").and_then(Value::as_str) == Some("rest");
+            if rest {
+                let e = self.eg.as_ref();
+                let b = e.and_then(|e| e.get("b")).and_then(Value::as_str).unwrap_or("").to_string();
+                let h = e.and_then(|e| e.get("h")).and_then(Value::as_i64).unwrap_or(0);
+                let p = w.get("p").and_then(Value::as_f64).filter(|p| *p != 0.0).unwrap_or(1.0);
+                self.rest_p = Some((b, h, p));
+            }
             // egLink.js foldEg whole, foldFight with it (the bodies, blows, zones, tethers): dfo-loot's port
             let s = self.eg.take().unwrap_or_else(dfo_loot::left::eg_link::eg_state_empty);
             self.eg = Some(dfo_loot::left::eg_link::fold_eg(&s, w, now));
