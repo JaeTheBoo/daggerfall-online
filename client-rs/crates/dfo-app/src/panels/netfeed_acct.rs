@@ -47,7 +47,7 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e)));
     feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
     if let Some(f) = &acct.firmament {
-        feed.firmament = Some(Box::new(Firm::of(f)));
+        feed.firmament = Some(Box::new(Firm::of(f, acct.firm_pending.as_ref())));
     }
 }
 
@@ -800,17 +800,20 @@ impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
 
 /// src/ui/firmamentWindow.js's model over the character's Firmament record (firmamentBook.js `state`): the sky
 /// (dfo-powers' FIRM_NODES/FIRM_EDGES), the tree held, pathTo and refundTakes, the purses (pointsLeft).
-// shortcut: the pending tree is the committed one (the window's own edits are not kept on the feed), the summary
-// names the sign only and a star's card has its name, kind and stat words; the search and respec read the sky's
-// names and nothing else. Upgrade with firmamentWindow.js's model (1254 lines).
+/// The window's edits are kept by dfo-net (AcctBook::press, `firm_pending`); the summary is `summaryOf` (treeStats,
+/// overCap, statDef's ring).
+// shortcut: a star's card has its name, kind and stat words; the search reads the sky's names and nothing else; the
+// FIRM-STATUS line and the build code (Share) are not drawn. Upgrade with the rest of firmamentWindow.js's model.
 struct Firm {
     nodes: Vec<dfo_ui_world::firmament::FirmNode>,
     edges: Vec<dfo_ui_world::firmament::FirmEdge>,
     f: dfo_net::ui::inbound_acct::Firmament,
+    /// The committed tree (`f.tree` is the pending one the window shows).
+    committed: dfo_powers::firmament::Tree,
 }
 
 impl Firm {
-    fn of(f: &dfo_net::ui::inbound_acct::Firmament) -> Self {
+    fn of(f: &dfo_net::ui::inbound_acct::Firmament, pending: Option<&dfo_powers::firmament::Tree>) -> Self {
         use dfo_powers::firmament::tree::{sky, Kind, Ring};
         use dfo_ui_world::firmament::{FirmEdge, FirmNode, NodeKind};
         let nodes = sky()
@@ -836,7 +839,11 @@ impl Firm {
             .iter()
             .map(|e| FirmEdge { a: e.a.clone(), b: e.b.clone(), arc: e.arc.map(|a| (a.cx, a.cy, a.r)) })
             .collect();
-        Firm { nodes, edges, f: f.clone() }
+        let mut shown = f.clone();
+        if let Some(p) = pending {
+            shown.tree = p.clone();
+        }
+        Firm { nodes, edges, f: shown, committed: f.tree.clone() }
     }
 }
 
@@ -867,10 +874,15 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
         (left.stars as i64, self.f.stars as i64, left.craft as i64, self.f.craft as i64)
     }
     fn changes(&self) -> usize {
-        0
+        // the pending changes: stars added, stars removed, a new birthsign
+        let (a, b) = (&self.f.tree, &self.committed);
+        a.keys.iter().filter(|k| !b.keys.contains(k)).count()
+            + b.keys.iter().filter(|k| !a.keys.contains(k)).count()
+            + usize::from(a.start != b.start)
     }
     fn can_respec(&self) -> bool {
-        !self.f.tree.keys.is_empty()
+        // firmamentBook.js canRespec: a sky with something in it (the record's, not the window's)
+        self.committed.start.is_some()
     }
     fn summary(
         &self,
@@ -882,11 +894,28 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
             .as_deref()
             .and_then(|s| s.split('.').next())
             .and_then(dfo_powers::firmament::tree::sign_by_id);
+        // firmamentWindow.js summaryOf: the capped sums by key, each in its ring, a channel over its budget marked
+        use dfo_powers::firmament::law;
+        use dfo_powers::firmament::tree::Ring;
+        let held = law::tree_stats(&self.f.tree).stats;
+        let over: Vec<String> = law::over_cap(&law::tree_parts(&self.f.tree).0).into_iter().map(|o| o.key).collect();
+        let mut keys: Vec<(String, f64)> = held.iter().map(|(k, v)| (k.to_string(), v)).collect();
+        keys.sort_by(|a, b| a.0.cmp(&b.0));
+        let lines = |ring: Ring| {
+            keys.iter()
+                .filter(|(k, _)| law::stat_def(k).is_some_and(|d| d.kind == ring))
+                .map(|(k, v)| dfo_ui_world::firmament::StatLine {
+                    text: law::stat_words(k, *v),
+                    neg: if k.ends_with("Taken") { *v > 0.0 } else { *v < 0.0 },
+                    capped: over.contains(k),
+                })
+                .collect::<Vec<_>>()
+        };
         (
             sign.map_or(String::new(), |s| s.name.into()),
             sign.map_or(String::new(), |s| s.lore.into()),
-            Vec::new(),
-            Vec::new(),
+            lines(Ring::Combat),
+            lines(Ring::Life),
         )
     }
     fn tip(&self, key: &str) -> dfo_ui_world::firmament::Tip {

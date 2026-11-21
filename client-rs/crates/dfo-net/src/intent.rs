@@ -289,6 +289,9 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
+        if let Some(r) = self.acct.press(ask) {
+            return r; // pkg-panels-acct
+        }
         ui::route(ask, &mut self.books)
     }
 

@@ -78,6 +78,10 @@ pub struct AcctBook {
     pub wardrobe: Option<Value>,
     /// The house the decor asks name: its map id and building key (the home door's row, set by the game layer).
     pub house: Option<(Value, Value)>,
+    /// The Firmament window's edits not yet accepted (firmamentWindow.js `pending`): `None` is the record's tree.
+    pub firm_pending: Option<dfo_powers::firmament::Tree>,
+    /// The character played, as the last [`AcctBook::shown`] named it.
+    character: Option<String>,
     /// The window shown now ([`AcctBook::shown`]).
     shown: Option<String>,
     asks: Vec<Ask>,
@@ -207,6 +211,10 @@ impl AcctBook {
                 // firmamentBook.js: `set` and `respec` answer the tree as it stands now, as `state` does
                 if data.get("tree").is_some() {
                     self.firmament = Some(Firmament::apply(self.firmament.as_ref(), data));
+                    // the window's edits are what was sent: the record now stands for them
+                    if ask.route != "accountFirmament.state" {
+                        self.firm_pending = None;
+                    }
                 }
             }
             _ => return false,
@@ -226,6 +234,83 @@ impl AcctBook {
         }
     }
 
+    /// The Firmament window's tree as it stands (the pending edits, else the record's).
+    pub fn firm_tree(&self) -> Option<dfo_powers::firmament::Tree> {
+        self.firm_pending.clone().or_else(|| self.firmament.as_ref().map(|f| f.tree.clone()))
+    }
+
+    /// A Firmament window press (src/ui/firmamentWindow.js `allocate`, `refund`, the bar's Discard, Accept and Respec):
+    /// Learn and Remove change the pending tree here; Accept sends it (firmamentBook.js `commit`/`send`, under a fresh
+    /// `mintFirmRid` id), Respec asks the service (`respec`). `None` for a press that is not the Firmament's.
+    pub fn press(&mut self, ask: &dfo_intent::UiAsk) -> Option<super::UiRoute> {
+        use super::UiRoute;
+        use dfo_powers::firmament::tree::{firm_node, Kind};
+        use dfo_powers::firmament::{law, Tree};
+        if ask.screen != "firmament" {
+            return None;
+        }
+        let f = self.firmament.as_ref()?;
+        let (stars, craft) = (f.stars, f.craft);
+        let mut t = self.firm_tree().unwrap_or_default();
+        let key = ask.args.first().map(String::as_str).unwrap_or("");
+        let kind = firm_node(key).map(|n| n.kind);
+        match ask.verb.as_str() {
+            "Learn" => {
+                if t.start.is_none() {
+                    // a birthsign first
+                    if kind != Some(Kind::Start) {
+                        return Some(UiRoute::Window);
+                    }
+                    t = Tree { start: Some(key.into()), keys: Vec::new() };
+                } else {
+                    // refusalOf: a way open, and the purse fits it (law `fits`)
+                    let path = law::path_to(&t, key);
+                    let mut keys = t.keys.clone();
+                    keys.extend(path.iter().cloned());
+                    if path.is_empty() || !law::fits(&keys, stars, craft) {
+                        return Some(UiRoute::Window);
+                    }
+                    t.keys = keys;
+                }
+            }
+            "Remove" => {
+                if kind == Some(Kind::Start) {
+                    if t.start.as_deref() == Some(key) {
+                        t = Tree::default();
+                    }
+                } else {
+                    let takes = law::refund_takes(&t, key);
+                    t.keys.retain(|k| !takes.contains(k));
+                }
+            }
+            "Discard" => {
+                self.firm_pending = None;
+                return Some(UiRoute::Window);
+            }
+            "Accept" | "Respec" => {
+                let ch = self.character.clone().map_or(Value::Null, Value::String);
+                let mut b = [0u8; 15];
+                // CLIENT-DECIDES: the id's bytes from the OS (the JS's crypto.getRandomValues)
+                let _ = getrandom::fill(&mut b);
+                let rid = Value::String(dfo_powers::firmament::book::mint_firm_rid(&b));
+                let a = if ask.verb == "Accept" {
+                    crate::account_routes::account_firmament_set(&ch, &Value::String(law::pack_tree(&t)), &rid)
+                } else {
+                    // shortcut: the respec goes without the realm's gold act (realmSaves.js realmGoldAct) and its
+                    // region; the service refuses it where a realm is needed. Upgrade with the realm gold act.
+                    crate::account_routes::account_firmament_respec(&ch, &rid, &Value::Null, &Value::Null)
+                };
+                return Some(a.map_or(UiRoute::Refused, |a| {
+                    self.asks.push(a);
+                    UiRoute::Window
+                }));
+            }
+            _ => return None,
+        }
+        self.firm_pending = (Some(&t) != self.firmament.as_ref().map(|f| &f.tree)).then_some(t);
+        Some(UiRoute::Window)
+    }
+
     /// The window shown now (its `PanelId` name), and the character played. A window opened sends the reads its JS
     /// sends on opening, once per opening (the answers land through [`AcctBook::heard`]).
     pub fn shown(&mut self, panel: Option<&str>, character: Option<&str>) {
@@ -233,6 +318,7 @@ impl AcctBook {
             return;
         }
         self.shown = panel.map(str::to_string);
+        self.character = character.map(str::to_string);
         use crate::account_routes as r;
         let null = Value::Null;
         let ch = character.map_or(Value::Null, |c| Value::String(c.into()));
