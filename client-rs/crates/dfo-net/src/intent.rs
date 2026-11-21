@@ -327,6 +327,10 @@ impl NetWorld {
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
         }
+        if ask.screen == "broker" && ask.verb == "Open" {
+            self.open.want_door(Some("broker")); // pkg-panels-trade: world.js openBroker
+            return UiRoute::Window; // pkg-panels-trade
+        }
         if let Some(r) = self.trade.route_bounty(ask) {
             return r; // pkg-panels-trade
         }
