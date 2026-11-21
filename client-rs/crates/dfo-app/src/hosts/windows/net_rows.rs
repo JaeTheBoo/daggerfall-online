@@ -647,9 +647,9 @@ mod realmrows_tests {
 
     #[test]
     fn the_timers_source_reads_the_relays_clock_and_the_pixel_past_the_bay_too() {
-        let mut w = NetWorld::default();
+        let w = NetWorld::default();
         for me in [(200.0, 150.0), (-40.0, 300.0)] {
-            let r = NetRows::default().with_timers(&mut w, 1000.0, Some(me));
+            let r = NetRows::default().with_timers(&w, 1000.0, Some(me));
             let e = r.book2.event.expect("a source online");
             assert_eq!(e["pixel"], serde_json::json!({ "x": me.0, "y": me.1 }));
             assert_eq!(e["seatsOpen"], Value::Bool(false));
