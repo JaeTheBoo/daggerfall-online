@@ -852,10 +852,15 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
                 claiming_all: false,
                 opened: None,
                 said: None,
-                reports: None,
+                reports: Some(None),
                 report: None,
                 scroll: 0.0,
             }));
+            return Err(r);
+        }
+        // enhancedReport.js: the post's report doors swap its pane for the form or the inbox, and Back steps out again;
+        // the looks and the send still go to the world.
+        MenuRequest::Post(ref q) if matches!(d.window, Some(enhanced_menu::Window::Post(_))) && report_pane(d, q) => {
             return Err(r);
         }
         MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
@@ -870,6 +875,57 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         r => return Err(r),
     }
     Ok(Out::None)
+}
+
+/// A report door or a report pane's own press, carried out on the post window; false for any other press.
+fn report_pane(d: &mut MenuData, q: &dfo_ui_enhanced::menu::enhanced_post::PostRequest) -> bool {
+    use dfo_ui_enhanced::menu::enhanced_post::PostRequest as P;
+    use dfo_ui_enhanced::menu::enhanced_report::{
+        ComposeData, InboxData, ReportContext, ReportRequest as R, ReportView, Session, Which,
+    };
+    let Some(enhanced_menu::Window::Post(p)) = &mut d.window else { return false };
+    match q {
+        P::ReportDoor => {
+            let build = option_env!("DFO_BUILD").unwrap_or(env!("CARGO_PKG_VERSION")).to_string();
+            p.report = Some(ReportView::Compose(ComposeData {
+                session: Session::In,
+                kind: None,
+                subject: String::new(),
+                body: String::new(),
+                focus: None,
+                context: ReportContext { update: None, build: Some(build), app: Some("desktop".into()) },
+                sending: false,
+                mine: None,
+                mine_error: false,
+            }));
+        }
+        P::InboxDoor => {
+            let inbox = InboxData { which: Which::Open, open_count: 0, rows: None, error: None, more: false };
+            p.report = Some(ReportView::Inbox(inbox));
+        }
+        P::Report(R::Back) => {
+            p.report = match p.report.take() {
+                Some(ReportView::Reading(_)) => Some(ReportView::Inbox(InboxData {
+                    which: Which::Open,
+                    open_count: 0,
+                    rows: None,
+                    error: None,
+                    more: false,
+                })),
+                _ => None,
+            }
+        }
+        P::Report(R::Kind(k)) => match &mut p.report {
+            Some(ReportView::Compose(c)) => c.kind = Some(*k),
+            _ => return false,
+        },
+        P::Report(R::Tab(w)) => match &mut p.report {
+            Some(ReportView::Inbox(i)) => (i.which, i.rows) = (*w, None),
+            _ => return false,
+        },
+        _ => return false,
+    }
+    true
 }
 
 /// The Sound card's rows this client keeps (src/systems/overhauls.js SOUND_ROWS): Enhanced sounds. Immersive Footsteps is a
@@ -1699,6 +1755,29 @@ mod tests {
         assert!(matches!(out, Out::Send(_)));
         let open = |d: &MenuData| matches!(&d.window, Some(enhanced_menu::Window::Post(p)) if p.state == PostBoxState::Unknown);
         assert!(matches!(&e.kind, Kind::Menu(d) if open(d)));
+    }
+
+    #[test]
+    fn the_report_door_opens_the_form_and_back_shuts_it() {
+        use dfo_ui_enhanced::menu::enhanced_post::PostRequest;
+        use dfo_ui_enhanced::menu::enhanced_report::{ReportRequest, ReportView};
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        let pane = |e: &EnhPanel| match &e.kind {
+            Kind::Menu(d) => match &d.window {
+                Some(enhanced_menu::Window::Post(p)) => p.report.clone(),
+                _ => None,
+            },
+            _ => None,
+        };
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::ReportDoor)), &c);
+        assert!(matches!(pane(&e), Some(ReportView::Compose(_))));
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Report(ReportRequest::Back))), &c);
+        assert!(pane(&e).is_none());
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::InboxDoor)), &c);
+        assert!(matches!(pane(&e), Some(ReportView::Inbox(_))));
     }
 
     #[test]
