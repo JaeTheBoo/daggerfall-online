@@ -81,8 +81,10 @@ impl Run {
     /// One frame of 1/60 s, at about the wall's pace so the sockets and the service answer between frames.
     fn frame(&mut self) {
         self.c.frame(&self.gpu, 1.0 / 60.0).expect("a frame");
-        // A window's draw submits every frame, and a submit frees the buffers a frame let go. Headless, nothing is
-        // drawn between shots: each scene re-upload (the mobiles' turn, every few frames) piled up gigabytes.
+        // A window's draw submits every frame, and a submit flushes the queue's pending uploads and frees the buffers a
+        // frame let go. Headless, nothing is drawn between shots: each scene re-upload (the mobiles' turn, every few
+        // frames) piled up gigabytes. An empty submit, then a poll, does what the draw would.
+        self.gpu.queue.submit([]);
         let _ = self.gpu.device.poll(dfo_render::wgpu::PollType::Wait { submission_index: None, timeout: None });
         std::thread::sleep(Duration::from_millis(5));
     }
