@@ -185,12 +185,15 @@ pub struct Dfmods {
     pub gate: bool,
     /// looseTextureExists(archive, 0, 0): the player's loose folder
     pub loose_record0: HashSet<i32>,
+    /// dfmodGeneration: bumped by each install, so a reader knows to ask again
+    pub generation: u64,
     prio: Vec<DfmodWalk>,
 }
 
 impl Dfmods {
     /// setDfmodSources + install: `mods` attached, `enabled` dfmodEnabled.
     pub fn install(&mut self, mods: &[DfmodEntry], enabled: &dyn Fn(&str) -> bool) {
+        self.generation += 1;
         self.prio = dfmod_load_order(mods)
             .into_iter()
             .rev()

@@ -28,6 +28,10 @@ pub struct SnowfallHost {
     /// The snowpack once stood, and whether the masks would not load.
     stand: Option<SnowStand>,
     masks_failed: bool,
+    /// The attached texture packs (dfmodTextures.js), whose winter set may draw without snow.
+    pub dfmods: dfo_assets::dfmod::Dfmods,
+    /// The climate and the packs' generation the desert's word was read for.
+    read_at: Option<(i32, u64)>,
 }
 
 impl SnowfallHost {
@@ -43,10 +47,13 @@ impl SnowfallHost {
         }
         self.was_inside = Some(inside);
         let ci = f.view.climate.map_or(0, i32::from);
-        if self.climate != Some(ci) {
-            self.climate = Some(ci);
-            // shortcut: no texture pack's winter set is read in the app, so none draws without snow
-            self.desert = snowless_ground(world_climate_settings(ci).climate_type, false);
+        self.climate = Some(ci);
+        if self.read_at != Some((ci, self.dfmods.generation)) {
+            self.read_at = Some((ci, self.dfmods.generation));
+            // snowfallHost.js tick: climateType 0 || winterGroundSnowless(winterArchive)
+            let cs = world_climate_settings(ci);
+            let winter = winter_archive(cs.ground_archive as u16);
+            self.desert = snowless_ground(cs.climate_type, self.dfmods.winter_ground_snowless(winter));
         }
         self.game_seconds = (f64::from(f.view.minute) * 60.0).floor();
         let weather = Weather::from_word(&f.view.weather).unwrap_or_default();
