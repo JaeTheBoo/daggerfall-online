@@ -208,6 +208,13 @@ impl NetWorld {
         self.view.weather_style = Some(now.style);
     }
 
+    /// The sky's clock at the last [`NetWorld::tick_sky`]: the relay's ms (`Date.now() + _sharedOffsetMs`, the gates'
+    /// and the shared clock's) and the storms' approach (weatherSim `currentWindApproach`, 0 while the sky runs its
+    /// classic lane only).
+    pub fn sky_clock(&self) -> (f64, f64) {
+        (self.sky.relay_now(self.wall), self.sky.wind_approach())
+    }
+
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
     /// kept on `tab`, and a bubble over somebody else.
     pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {
@@ -682,6 +689,14 @@ mod tests {
         let m = w.motor_input();
         assert_eq!((m.forward, m.jump), (-1.0, false), "keys hold, a jump is one tick");
         assert_eq!(w.view().pose.yaw, 0.5, "a look that is not a number is no look");
+    }
+
+    #[test]
+    fn the_sky_clock_is_the_relays() {
+        let mut w = NetWorld::new();
+        let wall = 1.9e12;
+        w.tick_sky(wall);
+        assert_eq!(w.sky_clock(), (wall, 0.0), "no offset heard; the classic lane has no storms drawing near");
     }
 
     #[test]
