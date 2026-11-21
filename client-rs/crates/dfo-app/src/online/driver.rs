@@ -101,6 +101,8 @@ enum Done {
     Prof(u64, Value),
     /// A harvest's answer: the gathering host's request, the id it was sent under, the reply.
     Harvest(Box<(Value, String, Value)>),
+    /// The guild logo's file (its id, its bytes), or an empty file where it could not be read.
+    Logo(String, Vec<u8>),
 }
 
 /// The online driver.
@@ -166,6 +168,9 @@ pub struct Driver {
     pub room: Option<String>,
     /// The seat whose Hall of Records was asked for (worldModes.js `recordsReading`: one read at a time).
     records: Option<serde_json::Value>,
+    /// The guild logo asked for, and its file once read (the screens take it).
+    logo_asked: Option<String>,
+    pub logo: Option<(String, Vec<u8>)>,
     front: Front,
     /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
     /// room stood in, whether the seat serves the open world.
@@ -371,6 +376,8 @@ impl Driver {
             place: None,
             room: None,
             records: None,
+            logo_asked: None,
+            logo: None,
             front,
             served: Vec::new(),
             said: Vec::new(),
@@ -443,6 +450,7 @@ impl Driver {
     pub fn pump(&mut self, world: &mut NetWorld, now: f64) {
         self.clock = now;
         let _g = self.rt.enter();
+        self.read_logo(world);
         let asks = self.front.lock().take_asks();
         for a in asks {
             match a {
@@ -602,6 +610,7 @@ impl Driver {
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }
+            Done::Logo(id, bytes) => self.logo = Some((id, bytes)),
             Done::Harvest(h) => {
                 let (req, rid, v) = *h;
                 let who = (world.prof.account.clone(), world.prof.character.clone());
@@ -1529,6 +1538,23 @@ impl Driver {
         }
     }
     // pkg-panels-open: end
+
+    /// guildArmsBook.js guildLogoSrc: the approved logo's picture, read once an id (`/v1/guilds/logo/:id`).
+    fn read_logo(&mut self, world: &NetWorld) {
+        use dfo_intent::WorldSource;
+        let id = world.player().and_then(|p| p.guild.as_ref()).and_then(|g| g.logo.clone());
+        let Some(id) = id.filter(|id| self.logo_asked.as_ref() != Some(id)) else { return };
+        self.logo_asked = Some(id.clone());
+        let Ok(ask) = dfo_net::account_routes::guild_logo_url(&json!(id)) else { return };
+        let (url, tx) = (format!("{}{}", self.account.base, ask.path), self.tx.clone());
+        self.rt.spawn(async move {
+            let bytes = match reqwest::get(&url).await {
+                Ok(r) if r.status().is_success() => r.bytes().await.map(|b| b.to_vec()).unwrap_or_default(),
+                _ => Vec::new(),
+            };
+            let _ = tx.send(Done::Logo(id, bytes));
+        });
+    }
 
     /// worldModes.js openHallOfRecords: the seat's Chronicle asked for (`seatBook.records`), unless a read is out.
     pub fn read_records(&mut self, seat: serde_json::Value, now: f64) {

@@ -52,12 +52,17 @@ pub struct RanksView {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct LogoView {
+    /// The approved logo's picture once read (guildLogoPage.js `pic(guildLogoSrc(v.logo))`).
+    pub picture: Option<crate::hud::Art>,
     /// What stands: none, under review, approved, refused.
     pub state: String,
     pub can_send: bool,
     pub can_withdraw: bool,
     pub can_take_down: bool,
 }
+
+/// How many rows the logo's picture stands on.
+pub const LOGO_ROWS: usize = 5;
 
 /// The guild book's reads.
 pub trait GuildState {
@@ -251,6 +256,12 @@ impl GuildWindow {
             GuildPage::Logo => {
                 let l = s.logo();
                 push(Row::title("Guild logo"), Act::None);
+                // guildLogoPage.js: the approved logo's picture over its words, LOGO_ROWS rows tall
+                if l.picture.is_some() {
+                    for _ in 0..LOGO_ROWS {
+                        push(Row::plain("", Vec::new()), Act::None);
+                    }
+                }
                 push(Row::note(l.state), Act::None);
                 let cells = vec![
                     Cell::Button { label: "Send".into(), enabled: l.can_send },
@@ -320,7 +331,15 @@ impl GuildWindow {
 
     pub fn draw(&mut self, out: &mut Quads, s: &dyn GuildState, width: f64, height: f64, font: &Font) {
         let (v, _) = self.view(s);
-        self.kit.draw(out, &v, width, height, font);
+        let m = self.kit.draw(out, &v, width, height, font);
+        // the logo's picture on its rows (the first after the page's title), square, while they are in view
+        let pic = s.logo().picture.filter(|_| self.page == GuildPage::Logo);
+        if let Some(art) = pic.filter(|_| self.kit.scroll <= 1) {
+            let side = LOGO_ROWS as f64 * crate::page::ROW_H;
+            let y = crate::page::CONTENT[1] + (1 - self.kit.scroll) as f64 * crate::page::ROW_H;
+            let dst = [crate::page::CONTENT[0] + 4.0, y, side, side];
+            crate::native::draw_img_crop(out, art, m, [0.0, 0.0, art.w, art.h], dst);
+        }
     }
 }
 
@@ -395,5 +414,37 @@ mod tests {
         w.page = GuildPage::Requests;
         assert_eq!(w.click(&Hall, RIGHT, row_y(1)), GuildIntent::Answer { index: 0, accept: false });
         assert_eq!(guild_power_name("vaultGrant"), "Set vault access");
+    }
+
+    #[test]
+    fn the_logo_stands_over_its_words_and_buttons() {
+        struct Pictured;
+        impl GuildState for Pictured {
+            fn guild_name(&self) -> String {
+                Hall.guild_name()
+            }
+            fn shop(&self) -> Result<ShopView, String> {
+                Hall.shop()
+            }
+            fn ranks(&self) -> RanksView {
+                Hall.ranks()
+            }
+            fn requests(&self) -> (Vec<String>, bool) {
+                Hall.requests()
+            }
+            fn logo(&self) -> LogoView {
+                let picture = Some(crate::hud::Art { tex: crate::TexId(1), w: 128.0, h: 128.0 });
+                LogoView { can_take_down: true, picture, ..LogoView::default() }
+            }
+            fn foot(&self) -> String {
+                String::new()
+            }
+        }
+        let mut w = GuildWindow { page: GuildPage::Logo, ..GuildWindow::default() };
+        // title, the picture's rows, the words, then Send
+        assert_eq!(w.click(&Pictured, RIGHT, row_y(1)), GuildIntent::None, "a press on the picture does nothing");
+        assert_eq!(w.click(&Pictured, RIGHT - 1.0, row_y(1 + LOGO_ROWS + 1)), GuildIntent::TakeDownLogo);
+        let (v, _) = w.view(&Pictured);
+        assert_eq!(v.rows.len(), 1 + LOGO_ROWS + 2);
     }
 }

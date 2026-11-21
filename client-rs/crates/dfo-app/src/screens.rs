@@ -520,6 +520,8 @@ pub struct Screens {
     /// The window's size at the last draw, for clicks.
     size: (f64, f64),
     clock: f64,
+    /// The guild's logo: its id, its file's bytes until drawn, and its picture once uploaded.
+    logo: Option<(String, Vec<u8>, Option<Art>)>,
     /// The list picker over the travel map (listPicker.js ListPickerWindow), and the names it picks from.
     list: Option<ListPicker>,
     /// The automap's top view is made at its next draw.
@@ -557,6 +559,8 @@ struct Shows<'a> {
     ctx: &'a Ctx<'a>,
     art: &'a ScreenArt,
     info: Option<u64>,
+    /// The guild's logo picture once uploaded.
+    logo: Option<Art>,
 }
 
 impl Shows<'_> {
@@ -688,6 +692,7 @@ impl GuildState for Shows<'_> {
             can_send: g.logo_send,
             can_withdraw: g.logo_withdraw,
             can_take_down: g.logo_take_down,
+            picture: self.logo,
         }
     }
     fn foot(&self) -> String {
@@ -895,6 +900,7 @@ impl Screens {
             info: None,
             size: (1.0, 1.0),
             clock: 0.0,
+            logo: None,
             list: None,
             plan_due: false,
             dungeon_seen: None,
@@ -1065,6 +1071,11 @@ impl Screens {
     /// A name picked from the list, found on the travel map (travelMapWindow.js findLocation).
     pub fn find_place(&mut self, name: &str) {
         self.travel_find(name);
+    }
+
+    /// The guild logo's file, read from the service (guildArmsBook.js guildLogoSrc).
+    pub fn set_logo(&mut self, id: String, bytes: Vec<u8>) {
+        self.logo = Some((id, bytes, None));
     }
 
     /// The classic reader's lines while a book is up.
@@ -1385,7 +1396,7 @@ impl Screens {
     /// Hand one input to the window up and carry out its answer.
     fn route(&mut self, ev: Ev, ctx: &Ctx) -> bool {
         let (Some((_, w)), Some(art)) = (self.open.as_mut(), self.art.as_ref()) else { return false };
-        let shows = Shows { ctx, art, info: self.info };
+        let shows = Shows { ctx, art, info: self.info, logo: self.logo.as_ref().and_then(|l| l.2) };
         let p = ctx.player;
         let act = match w {
             Window::Title(_) => match ev {
@@ -2056,8 +2067,20 @@ impl Screens {
         if let Window::Trade(_) = w {
             art.set_trade_mode(trade_mode(ctx.player.trade.as_ref().map_or(TradeKind::Buy, |t| t.mode)));
         }
+        // guildLogoPage.js: the logo's picture, read as its file is (a PNG or a WebP), up once
+        if let Some(l) = self.logo.as_mut().filter(|l| l.2.is_none() && !l.1.is_empty()) {
+            let bytes = std::mem::take(&mut l.1);
+            let img = crate::panels::decode_png_bytes(&bytes).or_else(|_| crate::panels::decode_webp_bytes(&bytes));
+            match img {
+                Ok(i) => {
+                    let tex = art.ui.upload(gpu, i.width, i.height, &i.rgba);
+                    l.2 = Some(Art { tex, w: f64::from(i.width), h: f64::from(i.height) });
+                }
+                Err(e) => eprintln!("dfo-app: the guild's logo was not read ({e})"),
+            }
+        }
         let art = &*art;
-        let shows = Shows { ctx, art, info: self.info };
+        let shows = Shows { ctx, art, info: self.info, logo: self.logo.as_ref().and_then(|l| l.2) };
         let font = art.font();
         match w {
             Window::Title(t) => {
