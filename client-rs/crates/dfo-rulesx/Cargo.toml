@@ -3,11 +3,13 @@ name = "dfo-rulesx"
 version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
-description = "The window rows' rules, third batch: a dungeon room's layout word, a Recall anchor's landing, the port towns near the player, and the Timers window's source."
+description = "The window rows' rules, third batch: a dungeon room's layout word, a Recall anchor's landing, the talk's tone for Project Legacy's rows, the port towns near the player, and the Timers window's source."
 
 [dependencies]
-# JS number printing (String(n))
+# JS number printing (String(n)) and ToUint32 (`>>> 0`)
 dfo-js = { path = "../dfo-js" }
+# toneTaste (src/systems/talk/talkTopics.js)
+dfo-society = { path = "../dfo-society" }
 # inEther (src/world/ethericSea.js)
 dfo-terrain = { path = "../dfo-terrain" }
 # inBay (src/world/tamriel/tamrielFrame.js)
