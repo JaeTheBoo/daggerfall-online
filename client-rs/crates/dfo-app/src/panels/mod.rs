@@ -1039,6 +1039,23 @@ impl Panels {
                         self.arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("tracker", 0..1)]);
                     }
                 }
+                // notrows: the event board at the left edge in every skin, its rows cut to its room.
+                // shortcut: the room is the screen's (no chat or bar boxes measured); upgrade when the layers answer
+                // their rects.
+                if let Some(b) = self.feed.events.as_ref() {
+                    use dfo_ui_hud::event_board as eb;
+                    let (vw, vh) = self.size;
+                    let span = (eb::EVENT_LEFT, eb::EVENT_LEFT + eb::plate_width(vw));
+                    let (top, room) = eb::event_board_place(vh, span, &[], &[], !skin.is_enhanced());
+                    if let Some(v) = b.fitted(vh, &|v| eb::plate_height(font, v, vw) <= room) {
+                        let from = q.len();
+                        eb::draw(&mut q, font, &v, vw, top);
+                        if skin.is_enhanced() {
+                            let n = q.len() - from;
+                            self.arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("events", 0..1)]);
+                        }
+                    }
+                }
                 self.layers.draw(&mut q, &c, &mut up);
                 // shortcut: the chat's and the party's quads move with their pieces, their hit boxes stay where
                 // their sheets put them; upgrade when those panels take an offset.

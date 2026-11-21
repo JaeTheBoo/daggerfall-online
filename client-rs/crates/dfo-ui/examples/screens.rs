@@ -301,6 +301,44 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut q = Quads::new();
     TalkWindow { text: "Greetings, traveller. The roads past Daggerfall are dangerous at night, and the guards say a band of brigands waits by the old bridge.".into() }.draw(&mut q, &f3, w, h, s);
     shots.push(("talk", q));
+    // the classic talk screen as conformance/shots/uia/talk-classic.js mounts it
+    {
+        use dfo_ui::native_talk::{draw_talk, Category, Entry, TalkArt, TalkView, TALK_BASE_IMG};
+        use dfo_ui::native_talk::{TALK_CATEGORIES_IMG, TALK_HIGHLIGHT_IMG};
+        let art = TalkArt {
+            base: img(TALK_BASE_IMG, &mut up)?,
+            categories: Some(img(TALK_CATEGORIES_IMG, &mut up)?),
+            highlighted: Some(img(TALK_HIGHLIGHT_IMG, &mut up)?),
+            portrait: None,
+        };
+        let entry = |t: &str, question| Entry { text: t.into(), question };
+        let mut v = TalkView {
+            npc_name: "Lady Brisienna".into(),
+            question: "Where is the Daggerfall Fighters Guild hall?".into(),
+            tone: 1,
+            category: Category::People,
+            topics: [
+                "Castle Daggerfall",
+                "The Daggerfall Fighters Guild hall by the docks",
+                "Lord Castellian",
+                "Mynisera",
+            ]
+            .map(String::from)
+            .to_vec(),
+            selected: Some(1),
+            conversation: vec![
+                entry("Greetings, stranger. What brings you to Daggerfall on this cold morning?", false),
+                entry("Where is Castle Daggerfall?", true),
+                entry("Castle Daggerfall is in the north of the city, beyond the great gate.", false),
+            ],
+            conversation_selected: Some(2),
+            copied: vec![0],
+            ..TalkView::default()
+        };
+        let mut q = Quads::new();
+        draw_talk(&mut q, &f3, &art, &mut v, w, h);
+        shots.push(("talk-classic", q));
+    }
     let opt = |c: &str, l: &str| ChoiceOption { code: c.into(), label: l.into() };
     let mut q = Quads::new();
     ChoiceWindow::new(

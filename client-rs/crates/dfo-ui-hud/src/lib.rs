@@ -10,6 +10,7 @@ pub mod combat_feel;
 pub mod dial_classic_art;
 pub mod dragon_bar;
 pub mod escort;
+pub mod event_board;
 pub mod fps;
 pub mod gfx_prep;
 pub mod hit_numbers;

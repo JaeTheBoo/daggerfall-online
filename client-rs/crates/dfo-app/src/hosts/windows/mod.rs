@@ -16,6 +16,7 @@ pub mod csa_map;
 pub mod door_token;
 pub mod enchant;
 pub mod ether;
+pub mod event_board;
 pub mod feed;
 pub mod fleet;
 pub mod foe_traits;
@@ -117,6 +118,7 @@ pub struct WindowHosts {
     pub standing: standing::StandingWatch,
     pub door_token: door_token::DoorToken,
     pub town_panel: town_panel::TownPanelHost,
+    pub event_board: event_board::EventBoardHost,
     pub fleet: fleet::FleetHost,
     pub craft_writ: craft_writ::CraftWritHost,
     pub portal_book: portal_book::PortalBookHost,
@@ -197,6 +199,7 @@ impl WindowHosts {
             standing::UNPORTED,
             door_token::UNPORTED,
             town_panel::UNPORTED,
+            event_board::UNPORTED,
             fleet::UNPORTED,
             craft_writ::UNPORTED,
             portal_book::UNPORTED,

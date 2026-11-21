@@ -140,6 +140,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         dfo_ui_hud::town_panel::TownPanel::default().draw(&mut q, &shots.f3, &town, view, (view.0 / 2.0, 52.0));
         shots.save(&format!("uia-rs-hud-town-{v}"), &q)?;
     }
+    if want("events") {
+        use dfo_ui_hud::event_board::{draw, BoardView, NewsView, RowView};
+        let mut q = Quads::new();
+        fill(&mut q, [0.0, 0.0, view.0, view.1], rgb(0x2a2f24, 1.0));
+        let row = |kind: &str, title: &str, clock: &str, live, where_: &str, detail: &str| RowView {
+            kind: kind.into(),
+            title: title.into(),
+            clock: clock.into(),
+            live,
+            where_: where_.into(),
+            detail: detail.into(),
+        };
+        let board = BoardView {
+            title: "World Events".into(),
+            news: vec![NewsView {
+                kind: "star".into(),
+                heading: "Starfall \u{b7} Under way".into(),
+                row: Some(row("star", "Fallen star near Wayrest", "12:04 left", true, "4.2 km NE \u{b7} Wayrest", "")),
+                notes: vec!["The star still burns. Its guardians wake.".into()],
+            }],
+            rows: vec![
+                row("gate", "Dagon's Breach", "in 4:30", false, "12 km W \u{b7} Daggerfall", ""),
+                row("raid", "Orc raid on Sentinel", "9:12 left", true, "31 km S \u{b7} Sentinel", "Raiders: 14/40"),
+            ],
+            more: "1 more in Timers".into(),
+        };
+        draw(&mut q, &shots.f3, &board, view.0, 240.0);
+        shots.save(&format!("uia-rs-hud-events-{v}"), &q)?;
+    }
     if want("escort") {
         use dfo_ui_hud::escort::*;
         let mut pal = dfo_assets::palette::DfPalette::new();

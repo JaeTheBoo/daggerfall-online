@@ -144,6 +144,15 @@ pub trait WindowRows {
     fn sign_in_line(&self) -> Option<i64> {
         None
     }
+    /// The event board's source (src/scenes/world.js `timersSource`): `{ now, pixel, gate, serpent, sd, stars, elite,
+    /// raids, region, ... }` as the JS hands it, None offline or before the relay's clock is heard.
+    fn event_source(&self) -> Option<Value> {
+        None
+    }
+    /// The events' lines waiting for the board this frame (src/systems/eventNotices.js `takeEventNotices`), taken.
+    fn event_lines(&self) -> Vec<dfo_events::board::notices::Notice> {
+        Vec::new()
+    }
 }
 
 /// A Roll tracker word (src/scenes/rollNoticeHost.js rollNoticeDoors' four hooks).
