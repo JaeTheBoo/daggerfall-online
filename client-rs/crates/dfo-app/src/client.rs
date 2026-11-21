@@ -802,7 +802,10 @@ impl Client {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
         // hosts3-scenes
-        self.renderer.set_fx(gpu, &FxFrame { kill: self.combat.fight.kill_fx.build(), ..FxFrame::default() });
+        let mut kill = self.combat.fight.kill_fx.build();
+        // hosts3-sd2: the Hour's blow sparks and beams join the kill pass's added layer
+        kill.add.extend(self.sd.sparks());
+        self.renderer.set_fx(gpu, &FxFrame { kill, ..FxFrame::default() });
         self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
