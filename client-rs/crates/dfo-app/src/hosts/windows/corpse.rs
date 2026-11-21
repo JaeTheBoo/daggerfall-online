@@ -127,6 +127,25 @@ impl CorpseWindow {
     }
 }
 
+/// The window's rows as the loot plaque draws them (src/ui/classicLootPanel.js, dfo-ui-cards `loot_panel`): the
+/// pieces the body's composed list shows, by name and stack; `mine` a row of this player's own bonus.
+pub fn plaque_of(title: &str, list: &[Value], mine: &dyn Fn(usize) -> bool) -> dfo_ui_cards::loot_panel::LootFrame {
+    use dfo_ui_cards::loot_panel::{LootFrame, LootRow};
+    let name = |it: &Value| {
+        ["name", "shortName"].iter().find_map(|k| it.get(*k).and_then(Value::as_str)).unwrap_or("?").to_owned()
+    };
+    let rows = list
+        .iter()
+        .enumerate()
+        .map(|(i, it)| LootRow {
+            name: name(it),
+            stack: it.get("stackCount").and_then(Value::as_u64).unwrap_or(1) as u32,
+            mine: mine(i),
+        })
+        .collect();
+    LootFrame { title: title.to_owned(), rows, above: 0, rest: 0 }
+}
+
 /// A mod's prefab on a body (corpseMarker.js's `make(f, host)` answer).
 pub trait CorpsePrefab {
     /// Each frame of the foes' clock while the body lies.
@@ -325,6 +344,13 @@ mod tests {
         assert_eq!(c.window.open, None, "the window closes with the body");
         c.settle(4, &mut lying.clone(), 1);
         assert!(c.minted().is_empty());
+    }
+
+    #[test]
+    fn the_plaque_names_each_row_and_its_stack() {
+        let f = plaque_of("Body", &[json!({ "name": "Gold", "stackCount": 12 }), json!({})], &|i| i == 1);
+        assert_eq!(f.rows.len(), 2);
+        assert_eq!((f.rows[0].name.as_str(), f.rows[0].stack, f.rows[1].mine), ("Gold", 12, true));
     }
 
     #[test]

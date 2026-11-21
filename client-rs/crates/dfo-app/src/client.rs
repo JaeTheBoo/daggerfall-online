@@ -968,6 +968,19 @@ impl Client {
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
         }
+        // pkg-dungeon: the corpse window's plaque over the open body's composed list (classicLootPanel.js)
+        if let (Some(crate::hosts::windows::corpse::BodyRef::Held(k)), Some(art)) =
+            (self.windows.corpse.window.open.as_ref(), self.screens.art.as_mut())
+        {
+            if let Some(b) = self.gs.bodies.of(*k).filter(|b| b.filled) {
+                let f = crate::hosts::windows::corpse::plaque_of("Corpse", &b.list, &|_| false);
+                let mut q = dfo_ui::Quads::new();
+                let m = dfo_ui::native::native_metrics(f64::from(width), f64::from(height));
+                let reticle = Some(dfo_ui::native::NATIVE_H / 2.0);
+                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, None, None, reticle, None);
+                art.ui.draw(gpu, target, width, height, &q, None);
+            }
+        }
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();
             if f.up() {
