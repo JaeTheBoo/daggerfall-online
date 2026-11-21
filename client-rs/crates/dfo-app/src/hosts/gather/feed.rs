@@ -178,6 +178,10 @@ pub struct BookRows<'a> {
     pub harvested: std::cell::RefCell<Vec<Harvested>>,
     /// The Gentle acts setting.
     pub gentle: bool,
+    /// The player treads water too tired for the net (`tooTiredForTheWater`: swimming, fatigue under its share).
+    pub tired: bool,
+    /// The haul cards can stand (`deps.haul`: an Enhanced skin, the world live under them).
+    pub cards: bool,
 }
 
 impl BookRows<'_> {
@@ -211,5 +215,14 @@ impl GatherRows for BookRows<'_> {
     }
     fn harvested(&self) -> Vec<Harvested> {
         self.harvested.take()
+    }
+    fn tired_in_water(&self) -> bool {
+        self.tired
+    }
+    fn high_hides(&self) -> i64 {
+        self.book.state.hunt_high as i64
+    }
+    fn cards(&self) -> bool {
+        self.cards
     }
 }
