@@ -19,6 +19,7 @@ use dfo_society::guild_service_flow::NpcRoute;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
+use dfo_ui_social::chat::ChatState;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 
@@ -382,7 +383,12 @@ fn local_play() {
     // 9. the windows read the world's rows, never the viewer's samples: the held map's sheet stands the player on the
     // save's pixel, the transport pane reads the save's items, the spellbook lists the save's book and the notebook
     // opens on the save's notes
-    let samples = r.c.panels.feed.chat.is_some() || r.c.panels.feed.notice.is_some();
+    // online, the chat window reads the net world's own log (panels::social::feed_chat): a sample is a chat that
+    // shows other lines than that log's, or a notice board, which nothing online fills
+    let tabbed = |c: &dyn ChatState| c.tabs().iter().map(|t| c.lines(&t.id)).collect::<Vec<_>>();
+    let chat = r.c.panels.feed.chat.as_deref().map(tabbed);
+    let log = tabbed(&r.online().world.chat);
+    let samples = chat.is_some_and(|c| c != log) || r.c.panels.feed.notice.is_some();
     let me = r.c.panels.feed.held.as_ref().and_then(|h| h.player());
     let on_pixel = me.is_some_and(|(x, y, _)| (x.floor() as i64, y.floor() as i64) == px);
     let transport = r.c.panels.feed.transport.is_some();

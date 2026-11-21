@@ -83,7 +83,11 @@ const account = http.createServer(async (req, res) => {
 await new Promise((resolve) => account.listen(0, HOST, resolve));
 const accountUrl = `http://${HOST}:${account.address().port}`;
 
-// 2. the game server, on the service's key
+// 2. the game server, on the service's key. It imports the generated src/firstVisitPins.js, which npm's postinstall
+// writes; a worktree whose node_modules is a link to another clone's never ran it, so write it here when it is missing.
+if (!fs.existsSync(`${ROOT}src/firstVisitPins.js`)) {
+  execFileSync(process.execPath, [`${ROOT}scripts/firstVisitPins.mjs`], { cwd: ROOT, stdio: 'inherit' });
+}
 const gsPort = await freePort();
 const gsLog = fs.openSync(path.join(path.dirname(out), 'gs.log'), 'w');
 const gs = spawn(process.execPath, [`${ROOT}game-server/src/gameServer.js`], {
