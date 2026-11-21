@@ -14,6 +14,8 @@ dfo-terrain = { path = "../dfo-terrain" }
 # the jungle's trees: their records and measures, the graht-oaks and the canopy's share (jungleModels.js,
 # grahtOaks.js)
 dfo-scene = { path = "../dfo-scene" }
+# the jungle's tile pass, its numbers and groundAt (jungleNature.js's rule half, terrainNature.js)
+dfo-rulesg = { path = "../dfo-rulesg" }
 # labelLand (tamrielLandPieces.js)
 dfo-rulesc = { path = "../dfo-rulesc" }
 indexmap = "2"

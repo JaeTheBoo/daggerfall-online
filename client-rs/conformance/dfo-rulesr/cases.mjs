@@ -98,3 +98,6 @@ export function shapeOf(cx, cy, rb, rm) {
 
 /** FNV-1a over a Float32Array's bits. */
 export const fnvF32 = (a) => fnvInts(new Uint32Array(Float32Array.from(a).buffer));
+
+/** FNV-1a over a list of numbers' Float64 bits. */
+export const fnvF64 = (list) => fnvInts(new Uint32Array(Float64Array.from(list).buffer));
