@@ -6,9 +6,10 @@
 
 use std::collections::HashMap;
 
+use dfo_items::law::NoArena;
 use dfo_loot::body_loot::{
-    body_state_of, merge_digest, peek_frame, places_lacking, valid_digest_entry, BodyState, Digest, Record,
-    BODY_PEEK_REACH, PEEK_PLACES_MAX, PEEK_RETRY_MS,
+    body_state_of, merge_digest, peek_frame, places_lacking, read_record, valid_digest, valid_digest_entry,
+    valid_records, BodyState, Digest, PeerRules, Record, BODY_PEEK_REACH, PEEK_PLACES_MAX, PEEK_RETRY_MS,
 };
 use dfo_wire::relay::limits::CELL_FRAME_RECORDS_MAX;
 use serde_json::Value;
@@ -62,9 +63,40 @@ impl BodyLoot {
         }
     }
 
+    /// `readerAnswer(from, data)`: a relay hit frame that answers this reader's peek (`bw` the digest, `br` the
+    /// records), read as this build reads a piece. Answers whether it landed.
+    // shortcut: no realm lock reaches the reader; a realm-locked record reads as a piece until it does.
+    pub fn answer_frame(&mut self, from: &str, data: &Value) -> bool {
+        let seq = data.get("i").and_then(Value::as_f64).map_or(0, |i| i as i32 as i64);
+        let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) else { return false };
+        if r.peek_at.is_none() {
+            return false;
+        }
+        let (Some(dg), Some(recs)) = (data.get("bw").and_then(valid_digest), data.get("br").and_then(valid_records))
+        else {
+            return false;
+        };
+        if dg.g != r.digest.g {
+            return false;
+        }
+        merge_digest(&mut r.digest, &dg);
+        let unlocked = |_: &dfo_items::Item| false;
+        let peer = PeerRules { rules: crate::itemart::rules(), realm_locked: &unlocked };
+        let mut read = Vec::new();
+        for (p, rec) in recs {
+            if (p as f64) >= r.digest.l || r.items.get(p).is_some_and(Option::is_some) {
+                continue;
+            }
+            read.push((p, read_record(&rec, &peer, &NoArena)));
+        }
+        self.answer(from, seq, read);
+        if let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) {
+            r.peek_at = None;
+        }
+        true
+    }
+
     /// A peek's answer: the records read for their places.
-    // shortcut: the answers ride the relay's hit frames, which the online driver reads; it calls this once it does.
-    #[allow(dead_code)]
     pub fn answer(&mut self, from: &str, seq: i64, records: Vec<(usize, Record)>) {
         let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) else { return };
         for (p, rec) in records {
@@ -141,5 +173,19 @@ mod tests {
         let next = digest_word(6.0, 1.0, &[], &[]);
         b.hear("peer", None, &[digest_entry(7.0, &next)]);
         assert_eq!(b.state("peer", 7), Some(BodyState::Unborn), "another generation is another body");
+    }
+
+    #[test]
+    fn a_hit_frame_with_records_answers_the_peek() {
+        use dfo_loot::body_loot::answer_frame;
+        let mut b = BodyLoot::default();
+        let w = digest_word(5.0, 1.0, &[], &[]);
+        b.hear("peer", Some("cell:1"), &[digest_entry(7.0, &w)]);
+        let frame = answer_frame("me", Some("cell:1"), 7.0, &w, &[(0, serde_json::json!({"junk": true}))]);
+        assert!(!b.answer_frame("peer", &frame), "no peek asked yet");
+        let at = |_: &str, _: i64| Some([0.0; 3]);
+        assert_eq!(b.update(0.0, Some([0.0; 3]), &at).len(), 1);
+        assert!(b.answer_frame("peer", &frame));
+        assert_ne!(b.state("peer", 7), Some(BodyState::Unborn));
     }
 }

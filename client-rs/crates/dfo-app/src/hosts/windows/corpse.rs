@@ -16,8 +16,7 @@ use std::collections::{HashMap, HashSet};
 use dfo_intent::{Intent, UiAsk};
 use serde_json::{json, Map, Value};
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("corpse", "src/net/wire.js:hitSpellFields (a spell's fields on a hit; the caller passes them in)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// The window's screen name for its presses (`UiAsk.screen`).
 pub const SCREEN: &str = "corpse";
@@ -127,6 +126,25 @@ impl CorpseWindow {
     }
 }
 
+/// The window's rows as the loot plaque draws them (src/ui/classicLootPanel.js, dfo-ui-cards `loot_panel`): the
+/// pieces the body's composed list shows, by name and stack; `mine` a row of this player's own bonus.
+pub fn plaque_of(title: &str, list: &[Value], mine: &dyn Fn(usize) -> bool) -> dfo_ui_cards::loot_panel::LootFrame {
+    use dfo_ui_cards::loot_panel::{LootFrame, LootRow};
+    let name = |it: &Value| {
+        ["name", "shortName"].iter().find_map(|k| it.get(*k).and_then(Value::as_str)).unwrap_or("?").to_owned()
+    };
+    let rows = list
+        .iter()
+        .enumerate()
+        .map(|(i, it)| LootRow {
+            name: name(it),
+            stack: it.get("stackCount").and_then(Value::as_u64).unwrap_or(1) as u32,
+            mine: mine(i),
+        })
+        .collect();
+    LootFrame { title: title.to_owned(), rows, above: 0, rest: 0 }
+}
+
 /// A mod's prefab on a body (corpseMarker.js's `make(f, host)` answer).
 pub trait CorpsePrefab {
     /// Each frame of the foes' clock while the body lies.
@@ -168,6 +186,8 @@ pub struct CorpsePrefabs {
     pub vanished: Vec<u64>,
     /// The window over one body.
     pub window: CorpseWindow,
+    /// The encounter pool's bodies as the runner last saw them.
+    fates: HashMap<u64, BodyFate>,
 }
 
 impl CorpsePrefabs {
@@ -252,6 +272,33 @@ impl CorpsePrefabs {
         keys.into_iter().for_each(|k| self.release(k));
     }
 
+    /// The encounter pool's frame (exteriorFoes.js's runner wiring): a foe that fell is minted at its corpse, one that
+    /// stands again forgets its body's fate, one gone from the pool lets its prefab go; then each body's frame.
+    // shortcut: the pool carries no corpse flat (archive, record), so no mod's prefab matches yet; pass it once the
+    // pool keeps the foe's corpse texture. The runner's `bg` word is not carried either; `told` waits on it.
+    pub fn pool_frame(&mut self, pool: &[(u64, bool)], dt: f64) {
+        let here: HashSet<u64> = pool.iter().map(|p| p.0).collect();
+        let gone: Vec<u64> = self.fates.keys().filter(|k| !here.contains(k)).copied().collect();
+        for k in gone {
+            self.fates.remove(&k);
+            self.release(k);
+        }
+        for &(k, dead) in pool {
+            let was = self.fates.get(&k).copied().unwrap_or_default();
+            let mut f = was;
+            if dead && !was.dead {
+                f = BodyFate { dead: true, corpse: true, ..was };
+                self.mint(k, &f, None);
+            } else if !dead && was.dead {
+                f = BodyFate::default();
+                self.forget(k, &mut f);
+            }
+            self.fates.insert(k, f);
+        }
+        let foes: Vec<(u64, BodyFate)> = self.fates.iter().map(|(k, f)| (*k, *f)).collect();
+        self.frame(&foes, dt);
+    }
+
     /// `corpsePrefabStruck(pos, foes, reach)`: the body a missile at `pos` meets, among the dead foes whose prefab
     /// stands a trigger.
     pub fn struck(&self, pos: [f64; 3], foes: &[(u64, BodyFate)], reach: f64) -> Option<u64> {
@@ -270,6 +317,15 @@ impl CorpsePrefabs {
     /// A dungeon body's key: `location|index` for a foe the layout laid (`index < laid`), else None.
     pub fn dungeon_key(location: &str, index: Option<usize>, laid: usize) -> Option<String> {
         index.filter(|&i| i < laid).map(|i| format!("{location}|{i}"))
+    }
+
+    /// corpsePrefabHost.js `send(f, spell, level)`: a copy's missile on a body, as the hit for the foe's runner
+    /// (wire.js `hitSpellFields`), or None for a spell the projection refuses.
+    pub fn send(spell: &Value, level: f64) -> Option<Value> {
+        match dfo_rulesk::hit_spell::hit_spell_fields(Some(spell), level)? {
+            Value::Object(sp) => Some(Self::spell_hit(&sp)),
+            _ => None,
+        }
     }
 
     /// The spell's hit on a body's foe (`send`): no damage, a spell, cast; `spell` the spell's own fields.
@@ -294,6 +350,7 @@ mod tests {
         let mut sp = Map::new();
         sp.insert("sp".into(), json!("ash"));
         assert_eq!(CorpsePrefabs::spell_hit(&sp), json!({ "dmg": 0, "kind": "spell", "sp": "ash", "cs": 1 }));
+        assert_eq!(CorpsePrefabs::send(&json!(7), 1.0), None, "no record, no hit");
     }
 
     struct Troll(u32);
@@ -325,6 +382,25 @@ mod tests {
         assert_eq!(c.window.open, None, "the window closes with the body");
         c.settle(4, &mut lying.clone(), 1);
         assert!(c.minted().is_empty());
+    }
+
+    #[test]
+    fn the_pool_mints_a_fallen_foe_and_forgets_one_that_stands() {
+        let mut c = CorpsePrefabs::default();
+        c.pool_frame(&[(1, false)], 0.016);
+        c.pool_frame(&[(1, true)], 0.016);
+        assert_eq!(c.fates[&1], BodyFate { dead: true, corpse: true, ..Default::default() });
+        c.pool_frame(&[(1, false)], 0.016);
+        assert_eq!(c.fates[&1], BodyFate::default());
+        c.pool_frame(&[], 0.016);
+        assert!(c.fates.is_empty());
+    }
+
+    #[test]
+    fn the_plaque_names_each_row_and_its_stack() {
+        let f = plaque_of("Body", &[json!({ "name": "Gold", "stackCount": 12 }), json!({})], &|i| i == 1);
+        assert_eq!(f.rows.len(), 2);
+        assert_eq!((f.rows[0].name.as_str(), f.rows[0].stack, f.rows[1].mine), ("Gold", 12, true));
     }
 
     #[test]

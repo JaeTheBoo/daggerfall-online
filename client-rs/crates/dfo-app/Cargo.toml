@@ -61,6 +61,8 @@ dfo-rulesf = { path = "../dfo-rulesf" }
 dfo-rulesl = { path = "../dfo-rulesl" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
+# pkg-dungeon: wire.js hitSpellFields for a body's spell hit
+dfo-rulesk = { path = "../dfo-rulesk" }
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
