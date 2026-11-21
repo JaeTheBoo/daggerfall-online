@@ -248,6 +248,11 @@ impl OnlineWorld {
         self.collider = collider;
     }
 
+    /// pkg-worldhosts: the place's collider, for a room's swinging doors' buckets.
+    pub fn collider_mut(&mut self) -> &mut Collider {
+        &mut self.collider
+    }
+
     /// pkg-dungeon: the place's collider, for what lies on its ground (a foe's blow, foeBlows.js fitBlowToGround).
     pub fn collider(&self) -> &Collider {
         &self.collider

@@ -346,6 +346,9 @@ impl Client {
         self.opaque_drawn = false;
         // A step through a door lands where its door puts the player: the entry the source is handed.
         self.interior.arrive(want.as_ref().filter(|_| !demo), &mut loaded);
+        // pkg-worldhosts: the room's walls and its swinging doors, off the scene the client now keeps
+        self.interior.lay_scene(&self.scene.meshes, &loaded.door_meshes);
+        // pkg-worldhosts end
         // A place shown as the demo was not loaded: the source is not told it was.
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
@@ -636,13 +639,63 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let now_ms = self.interior.world.now_ms;
             self.interior.homes.character = o.driver.character_id();
+            let social = &o.world.social.picture;
+            let members = social
+                .party
+                .as_ref()
+                .map_or_else(Vec::new, |p| p.members.iter().filter_map(|m| serde_json::to_value(m).ok()).collect());
+            self.interior.instance.feed = crate::hosts::interior::instance::Feed {
+                online: shared,
+                instance_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("inst")),
+                account: social.acct.clone(),
+                character: o.driver.character_id(),
+                members,
+                quests: std::mem::take(&mut self.interior.instance.feed.quests),
+                guild: self.interior.instance.feed.guild.take(),
+                guild_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("guildInst")),
+            };
+            if let Some(room) = o.driver.room.as_deref() {
+                self.interior.instance.joined(room);
+            }
             o.driver.home_asks.append(&mut self.interior.homes.asks);
             for (ask, v) in std::mem::take(&mut o.driver.home_heard) {
+                // my guild (guildBook.js _refresh): its castles, for the instance door
+                if ask.route == "accountGuilds.mine" && v["ok"] == true {
+                    self.interior.instance.feed.guild = v["data"]["guild"].as_object().map(|g| g.clone().into());
+                }
                 self.interior.homes.heard(&ask, &v, now_ms);
             }
         }
         if let Some(h) = &mut self.hud {
             self.interior.homes.says.drain(..).for_each(|t| h.text.say(&t));
+        }
+        // the marks' quest pool: the Individuals a live quest holds (not ended, broken or set aside)
+        let quest_factions = self.quest.machine.as_ref().map_or_else(Vec::new, |m| {
+            let live = m.quests().iter().filter(|q| !q.complete && !q.tombstoned && q.shelved_at.is_none());
+            let persons = live.flat_map(|q| q.resources.iter().filter_map(|r| r.person()));
+            persons.filter_map(|p| p.faction_id).map(i64::from).collect()
+        });
+        self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
+        // the instance door's quests (instancePlaces.js's read of the machine), and the epochs it minted kept on them
+        if let Some(m) = self.quest.machine.as_mut() {
+            for (uid, e) in self.interior.instance.minted.drain(..) {
+                if let Some(q) = m.quest_mut(uid) {
+                    q.instance_epoch = serde_json::json!(e);
+                }
+            }
+            let live = m.quests().iter().filter(|q| !q.complete && !q.tombstoned && q.shelved_at.is_none());
+            self.interior.instance.feed.quests = live
+                .map(|q| {
+                    let places = q.resources.iter().filter_map(|r| r.place()?.site.as_ref());
+                    let resources: Vec<serde_json::Value> = places
+                        .map(|s| {
+                            serde_json::json!({ "isPlace": true, "siteDetails": {
+                            "siteType": s.site_type, "mapId": s.map_id, "buildingKey": s.building_key } })
+                        })
+                        .collect();
+                    serde_json::json!({ "uid": q.uid, "instanceEpoch": q.instance_epoch, "resources": resources })
+                })
+                .collect();
         }
         // pkg-worldhosts end
         while self.acc >= TICK {
@@ -1872,6 +1925,12 @@ impl Client {
             Ok(views) => crate::hosts::sd::push_views(views),
             Err(e) => eprintln!("ketch deck: {e}"),
         }
+        // pkg-worldhosts: a room's doors as they swing, among the dungeon host's views; their buckets on the collider
+        crate::hosts::sd::push_views(self.interior.swings.views());
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            self.interior.swings.apply(o.collider_mut(), &self.scene.meshes);
+        }
+        // pkg-worldhosts end
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");
         }
@@ -2385,6 +2444,15 @@ impl Client {
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end
+            // pkg-worldhosts: a trader pressed in its home (worldModes.js openHomeVendor), the window hosts' word
+            let words = self.interior.vendor_words.drain(..).filter_map(|a| match a {
+                crate::hosts::interior::decor::Act::Vendor { vendor, own, owner } => {
+                    Some(crate::hosts::windows::feed::HostWord::VendorHome { vendor, own, owner })
+                }
+                _ => None,
+            });
+            let rows = rows.with_words(words.collect());
+            // pkg-worldhosts end
             // pkg-winrows-leftovers
             econ_asks = o.book.towns.econ_asks(wall_ms);
             let rows = rows.with_leftovers().with_start_begin(&mut o.book.towns.begun_for, intents);

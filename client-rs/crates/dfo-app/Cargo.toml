@@ -60,6 +60,7 @@ dfo-trades = { path = "../dfo-trades" }
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-rulesf = { path = "../dfo-rulesf" }
+sha2 = "0.10"
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
 dfo-rulesn = { path = "../dfo-rulesn" }

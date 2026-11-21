@@ -701,8 +701,16 @@ pub fn load_interior(arena2: &Path, name: &str, record: usize) -> Result<Built, 
     let laid = interior::layout_interior(rmb, index, record, |id| interior_model(&mut b, id))?;
     let climate_base = TEMPERATE.0;
     let remap = |a: u32, r: u32| climate::apply_climate(a as i32, r as i32, climate_base, Season::Summer);
-    for p in laid.placements.iter().map(|p| &p.placed).chain(laid.action_doors.iter().map(|d| &d.placed)) {
+    for p in laid.placements.iter().map(|p| &p.placed) {
         b.place(p, [0.0; 2], &remap)?;
+    }
+    // the room's action doors, each its own mesh, which the interior host swings
+    for p in laid.action_doors.iter().map(|d| &d.placed) {
+        let at = b.meshes.len();
+        b.place(p, [0.0; 2], &remap)?;
+        if b.meshes.len() > at {
+            b.door_meshes.push(at);
+        }
     }
     for f in &laid.flats {
         b.flat(f, [0.0; 2], false);

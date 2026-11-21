@@ -147,6 +147,8 @@ fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
     let eye = [p[0] + n[0] * 2.0, p[1], p[2] + n[2] * 2.0];
     let ev = eye.map(|v| v as f32);
     assert!(h.take_door(vec![Intent::Activate], Some(&street), ev, at_door(eye, &w.door)).is_empty());
+    // a greeting's box holds the step until it shuts
+    (h.popup, h.held) = (None, false);
     let room = h.want(Some(street.clone())).unwrap();
     assert_eq!(room, Place::Interior { block: w.block.clone(), record: w.record });
     let mut inside = crate::places::load(&a, &room, false).unwrap();
@@ -254,7 +256,7 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
     let mut h = InteriorHosts::new(None);
     h.arrive(Some(&room), &mut bare(Kind::Interior));
     h.doors = Some(Vec::new());
-    let person = doors::RoomPerson { pos: [1.0, 0.0, 1.0], archive: 182, record: 0, faction_id: 0.0 };
+    let person = doors::RoomPerson { pos: [1.0, 0.0, 1.0], archive: 182, record: 0, faction_id: 0.0, position: 0 };
     let action = doors::ActionDoor { door: door_at(0.0), open_rotation: 512 };
     h.lay_room(&doors::Room {
         doors: Vec::new(),
