@@ -188,10 +188,15 @@ impl DungeonHosts {
         self.delve = Some(Delve::new(&d, &collider));
         let from = d.laid.enter_marker.or(d.laid.start_marker);
         if let (Some((mobile, count)), Some(feet)) = (self.pack_word.take(), from) {
-            // shortcut: the lair is picked with a fixed roll (the band's first); take the bounty host's roll once it
-            // stands in dfo-app.
-            self.pack =
-                bounty_pack::stand_pack(&bounty_pack::quest_spawn_spots(&d.laid, &d.markers), feet, 0.0, mobile, count);
+            // pkg-worldhosts-passes: the lair's spot by the page's roll (bountyDungeonPack.js Math.random)
+            let roll = crate::online::driver::rand01();
+            self.pack = bounty_pack::stand_pack(
+                &bounty_pack::quest_spawn_spots(&d.laid, &d.markers),
+                feet,
+                roll,
+                mobile,
+                count,
+            );
         }
         if let Some(word) = self.abyss_word.clone() {
             self.abyss = Some(Abyss::new(word, collider_of(scene), dress_blocks(&d.laid), from));
@@ -199,6 +204,22 @@ impl DungeonHosts {
         self.arc = Some(delve_arc::DelveArc::new(collider));
         self.site = Some(d);
     }
+
+    // pkg-worldhosts-passes
+    /// bountyDungeonPack.js standBountyDungeonPack: the pack word (`pack_word`) stood now in the dungeon held, round
+    /// the hunter's `feet` at a spawn spot the roll picks, and its members added to the page's own foes.
+    pub fn stand_bounty(&mut self, feet: [f64; 3], roll: f64, own: &mut crate::hosts::gs::own_foes::OwnFoes) -> bool {
+        let (Some((mobile, count)), Some(d)) = (self.pack_word.take(), self.site.as_ref()) else { return false };
+        let spots = bounty_pack::quest_spawn_spots(&d.laid, &d.markers);
+        let Some(p) = bounty_pack::stand_pack(&spots, feet, roll, mobile, count) else { return false };
+        let opts = || dfo_rulesd::ai::enemy_motor::EnemyOpts { is_hostile: true, ..Default::default() };
+        for (at, yaw) in p.members() {
+            own.stand(p.mobile_type as u16, at, yaw, opts());
+        }
+        self.pack = Some(p);
+        true
+    }
+    // pkg-worldhosts-passes end
 
     /// The page's own foes of the dungeon arrived in (dungeonContext.js's spawns, `_gsOwn` once the server holds
     /// them): the last place's let go, and the bounty pack's members stood.

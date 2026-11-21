@@ -91,6 +91,8 @@ pub struct HostOut {
     // pkg-worldhosts-passes
     /// The New Era's show for dfo-render's pass (newEraHost.js draw).
     pub new_era: Option<dfo_render::new_era_pass::NewEraShow>,
+    /// The bounty's pack asked of the dungeon stood in (bountyHost.js standDungeonPack): its mobile type and count.
+    pub dungeon_pack: Option<(u32, u32)>,
     // pkg-worldhosts-interior: the people lane
     /// The room's people standing this frame (held: no people pass draws them yet).
     pub room_people: Vec<crate::hosts::interior::doors::RoomPerson>,

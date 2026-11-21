@@ -179,6 +179,26 @@ impl BountyDeps for Deps<'_, '_> {
         // shortcut: resting, a journey, swimming and a deck are not in the view; the server refuses those stands
         self.f.outside && !self.f.paused && self.f.view.hud.health.0 > 0.0
     }
+    // pkg-worldhosts-passes: the dungeon hunt (world.js standDungeonPack: bountyDungeonPack.js in the room's pool)
+    fn dungeon_pixel(&self) -> Option<Pixel> {
+        match &self.f.view.place {
+            Some(p @ dfo_intent::Place::Dungeon { .. }) => {
+                p.pixel().map(|(x, y)| Pixel { x: i64::from(x), y: i64::from(y) })
+            }
+            _ => None,
+        }
+    }
+    fn can_stand_dungeon(&self) -> bool {
+        matches!(self.f.view.place, Some(dfo_intent::Place::Dungeon { .. }))
+            && !self.f.paused
+            && self.f.view.hud.health.0 > 0.0
+    }
+    fn stand_dungeon_pack(&mut self, o: &StandOrder) -> Option<Stood> {
+        let (mobile, count) = (u32::try_from(o.mobile_type).ok()?, u32::try_from(o.count).ok().filter(|&c| c > 0)?);
+        self.out.dungeon_pack = Some((mobile, count));
+        Some(Stood::Foes { dx: 0.0, dz: 0.0, count: count as usize })
+    }
+    // pkg-worldhosts-passes end
     fn stand_pack(&mut self, o: &StandOrder) -> Option<Stood> {
         // CLIENT-DECIDES in the JS (_standBountyPack): the stand is asked of the game
         let order = serde_json::to_string(o).ok()?;

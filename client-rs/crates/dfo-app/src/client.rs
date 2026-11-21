@@ -1090,6 +1090,15 @@ impl Client {
         }
         // pkg-worldhosts-passes end
         let mut host_out = self.hosts.step(&hf);
+        // pkg-worldhosts-passes: the bounty's dungeon pack stood in the dungeon held (bountyDungeonPack.js)
+        if let Some(word) = host_out.dungeon_pack.take() {
+            self.dungeon.pack_word = Some(word);
+            let e = self.cam.eye.map(f64::from);
+            let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
+            let roll = crate::online::driver::rand01();
+            self.dungeon.stand_bounty(feet, roll, &mut self.combat.gs.game.own);
+        }
+        // pkg-worldhosts-passes end
         // pkg-worldhosts: the bounty's reward notice opens the Payday window when the screen is free
         if !self.panels.is_open() {
             if let Some(n) = self.hosts.bounty.notice.take() {
