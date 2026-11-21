@@ -26,6 +26,8 @@ const GEM_STORE: i64 = 8;
 const GENERAL_STORE: i64 = 9;
 const PAWN_SHOP: i64 = 12;
 const WEAPON_SMITH: i64 = 13;
+const ALCHEMIST: i64 = 0;
+const GUILD_HALL: i64 = 11;
 
 /// world.js craftStation: a craft's station by its recipe's profession - its building, article, keeper, noun, the
 /// kept word, and the track its experience is said under.
@@ -48,8 +50,24 @@ pub fn station_of(profession: &str) -> Station {
         "masonry" => Station { a: "a mason's bench", who: "mason", noun: "mason's bench", kept: kept("The chisel rang, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Masonry", fee: l::MASON_FEE, builds: &[GENERAL_STORE] },
         "jewelcrafting" => Station { a: "a jeweller's bench", who: "jeweller", noun: "jeweller's bench", kept: kept("The bench's wheel turned, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Jewelcrafting", fee: l::JEWEL_FEE, builds: &[PAWN_SHOP, GEM_STORE] },
         "cooking" => Station { a: "a fire", who: "cook", noun: "fire", kept: kept("The pan hissed, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Cooking", fee: 0.0, builds: &[] },
+        // shortcut: any guild hall stands for the Mages Guild's; the hall's own guild is not read here.
+        "alchemy" => Station { a: "an alchemy station", who: "alchemist", noun: "station", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Alchemy", fee: l::ALCHEMY_FEE, builds: &[ALCHEMIST, GUILD_HALL] },
         _ => Station { a: "an anvil", who: "smith", noun: "anvil", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Smithing", fee: l::FORGE_FEE, builds: &[WEAPON_SMITH, ARMORER] },
     }
+}
+
+/// A work's station by its id in the Professions window (`WORK_RECIPES`' `station`): the forge is the smith's.
+pub fn station_at(id: &str) -> Option<Station> {
+    let prof = match id {
+        "forge" | "anvil" => "smithing",
+        "workbench" => "carpentry",
+        "loom" => "outfitting",
+        "mason" => "masonry",
+        "jeweller" => "jewelcrafting",
+        "alchemy" => "alchemy",
+        _ => return None,
+    };
+    Some(station_of(prof))
 }
 
 /// The building type of the room the player stands in, off its RMB record.
@@ -187,10 +205,17 @@ impl ProfHost for Live {
 
 type Done = (ProfBook, Value, Vec<Value>);
 
-/// A craft under way, and the recipe and fee it was pressed with.
+/// What a press set going: a recipe's craft, a station's work, or a brew.
+enum Job {
+    Craft(String),
+    Work(String, &'static str),
+    Brew,
+}
+
+/// A craft under way, what it was and the fee it was pressed with.
 #[derive(Default)]
 pub struct Crafts {
-    running: Option<(JoinHandle<Done>, String, f64)>,
+    running: Option<(JoinHandle<Done>, Job, f64)>,
 }
 
 fn arg<'a>(args: &'a [String], k: &str) -> Option<&'a str> {
@@ -208,6 +233,14 @@ impl Crafts {
                 Intent::Ui(a) if a.screen == "professions" && matches!(a.verb.as_str(), "Craft" | "Quick") => {
                     let recipe = arg(&a.args, "recipe").unwrap_or_default().to_string();
                     if let Some(line) = self.press(d, w, &recipe) {
+                        d.said.push(line);
+                    }
+                }
+                Intent::Ui(a) if a.screen == "professions" && a.verb == "Work" => {
+                    let station = arg(&a.args, "station").unwrap_or_default().to_string();
+                    let work = arg(&a.args, "work").unwrap_or_default().to_string();
+                    let n = arg(&a.args, "n").and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.0).max(1.0);
+                    if let Some(line) = self.work(d, w, &station, &work, n) {
                         d.said.push(line);
                     }
                 }
@@ -231,8 +264,23 @@ impl Crafts {
         if self.running.is_some() {
             return Some(dfo_net::account::account_refusal_text("prof-busy").into());
         }
-        let (account, secret, rt) = d.craft_parts();
         let name = d.entity.as_ref().and_then(|e| e["name"].as_str()).map_or(Value::Null, |n| json!(n));
+        let opts = CraftOpts { name, fee: json!(fee), ..CraftOpts::default() };
+        let id = recipe.to_string();
+        self.spawn(d, w, Job::Craft(recipe.to_string()), fee, move |book, h| book.craft(h, &id, &opts));
+        None
+    }
+
+    /// The book handed to a thread with its live host, and the job kept until its answer.
+    fn spawn(
+        &mut self,
+        d: &Driver,
+        w: &mut NetWorld,
+        job: Job,
+        fee: f64,
+        run: impl FnOnce(&mut ProfBook, &mut dyn ProfHost) -> Value + Send + 'static,
+    ) {
+        let (account, secret, rt) = d.craft_parts();
         let mut h = Live {
             account,
             secret,
@@ -243,13 +291,54 @@ impl Crafts {
             minted: Vec::new(),
         };
         let mut book = std::mem::replace(&mut w.prof.book, ProfBook::new(0.0));
-        let opts = CraftOpts { name, fee: json!(fee), ..CraftOpts::default() };
-        let id = recipe.to_string();
-        let run = std::thread::spawn(move || {
-            let r = book.craft(&mut h, &id, &opts);
+        let j = std::thread::spawn(move || {
+            let r = run(&mut book, &mut h);
             (book, r, h.minted)
         });
-        self.running = Some((run, recipe.to_string(), fee));
+        self.running = Some((j, job, fee));
+    }
+
+    /// professionsHost.js `smelt` and `brew`: a station's work pressed `n` times, or a potion brewed, refused in the
+    /// station's words or run on its thread.
+    fn work(&mut self, d: &mut Driver, w: &mut NetWorld, station: &str, work: &str, n: f64) -> Option<String> {
+        use super::super::hosts::gather::professions::{fee_text, not_at_text};
+        let st = station_at(station)?;
+        let Some(fee) = here(&st, building_here(dfo_intent::WorldSource::view(&*w).place.as_ref())) else {
+            return Some(not_at_text(st.a));
+        };
+        let gold = d.entity.as_ref().and_then(|e| e["goldPieces"].as_f64()).unwrap_or(0.0);
+        if fee > 0.0 && gold < fee {
+            return Some(fee_text(st.who, fee, st.noun));
+        }
+        if self.running.is_some() {
+            return Some(dfo_net::account::account_refusal_text("prof-busy").into());
+        }
+        if let Some(potion) = work.strip_prefix("brew:") {
+            let p = dfo_magic::alchemy::potion_by_id(potion)?;
+            let stores = w.prof.book.state.stores.clone();
+            let held = |k: &str| {
+                let n = |f: &str| stores.get(k).and_then(|v| v.get(f)).and_then(Value::as_f64).unwrap_or(0.0);
+                n("own") + n("bought")
+            };
+            // CLIENT-DECIDES: each ingredient's Stores key, the one held most (the station's own pick, as the window's).
+            let keys: Vec<Value> = p
+                .ingredients
+                .iter()
+                .map(|t| {
+                    let ks = dfo_magic::alchemy::ingredient_keys(*t);
+                    let best = ks.iter().copied().max_by(|a, b| held(a).total_cmp(&held(b)));
+                    json!(best.unwrap_or(""))
+                })
+                .collect();
+            let (id, keys) = (p.id.clone(), Value::Array(keys));
+            self.spawn(d, w, Job::Brew, fee, move |book, h| book.brew(h, &id, &keys, &json!(fee), &Value::Null, false));
+            return None;
+        }
+        let rec = dfo_trades::professions::works::smelt_recipe(work)?;
+        let id = json!(rec.id);
+        self.spawn(d, w, Job::Work(rec.id.clone(), st.who), fee, move |book, h| {
+            book.smelt(h, &id, n, false, false, None)
+        });
         None
     }
 
@@ -258,9 +347,42 @@ impl Crafts {
         if !self.running.as_ref().is_some_and(|(j, ..)| j.is_finished()) {
             return;
         }
-        let Some((j, recipe, fee)) = self.running.take() else { return };
+        let Some((j, job, fee)) = self.running.take() else { return };
         let Ok((book, r, minted)) = j.join() else { return };
         w.prof.book = book;
+        let recipe = match job {
+            Job::Craft(recipe) => recipe,
+            Job::Work(id, who) => {
+                let ok = r.get("ok") == Some(&Value::Bool(true));
+                if ok && fee > 0.0 {
+                    if let Some(save) = d.entity_mut() {
+                        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+                        save["goldPieces"] = json!(gold - fee.min(gold));
+                    }
+                }
+                d.said.push(work_line(&id, &r, fee, who));
+                return;
+            }
+            Job::Brew => {
+                let mut pieces = Vec::new();
+                if let Some(save) = d.entity_mut() {
+                    for m in &minted {
+                        let paid = m["_fee"].as_f64().unwrap_or(0.0);
+                        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+                        save["goldPieces"] = json!(gold - paid.max(0.0).min(gold));
+                        pieces.extend(crate::panels::trade_rules::names::brew_pieces(m));
+                    }
+                    if !save["items"].is_array() {
+                        save["items"] = json!([]);
+                    }
+                    if let Some(l) = save["items"].as_array_mut() {
+                        l.extend(pieces.iter().map(|it| Value::Object(it.0.clone())));
+                    }
+                }
+                d.said.push(brew_line(&r, fee));
+                return;
+            }
+        };
         let mut pieces = Vec::new();
         if let Some(save) = d.entity_mut() {
             for m in &minted {
@@ -354,6 +476,71 @@ pub fn craft_line(book: &ProfBook, recipe: &str, r: &Value, pieces: &[dfo_items:
     format!("{lead}{made} {xp}{paid}.")
 }
 
+/// professionsHost.js smelt's answer in words: the verb, what it made, its experience and the fee paid.
+pub fn work_line(id: &str, r: &Value, fee: f64, who: &str) -> String {
+    if r.get("ok") != Some(&Value::Bool(true)) {
+        return crate::hosts::windows::station_fee::work_refusal_text(r);
+    }
+    let data = r.get("data").cloned().unwrap_or(Value::Null);
+    let num = |k: &str| data.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+    let made = match num("own") + num("bought") + num("loose") {
+        0.0 => num("count"),
+        n => n,
+    };
+    let rec = dfo_trades::professions::works::smelt_recipe(id);
+    let out = rec.map_or(id, |w| w.out.as_str());
+    let verb = match id.split(':').next().unwrap_or("") {
+        "saw" => "Sawed",
+        "burn" => "Burnt",
+        "cure" => "Cured",
+        "weave" => "Wove",
+        "cut" => "Cut",
+        "mix" => "Mixed",
+        _ if rec.is_some_and(|w| w.station == "alchemy") => "Transmuted into",
+        _ => "Smelted",
+    };
+    let xp = num("xp");
+    let how: Vec<&str> = [
+        (data.get("clean") == Some(&Value::Bool(true))).then_some("a clean chisel"),
+        (data.get("first") == Some(&Value::Bool(true))).then_some("your first"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    let xp = if xp > 0.0 {
+        let word = dfo_trades::professions::law::profession_name(rec.and_then(|w| w.xp).unwrap_or("smithing"));
+        let how = if how.is_empty() { String::new() } else { format!(", {}", how.join(", ")) };
+        format!(" (+{} {word} experience{how})", dfo_travel::js::num_str(xp))
+    } else {
+        String::new()
+    };
+    let paid =
+        if fee > 0.0 { format!(", and paid the {who} {} gold", dfo_travel::js::num_str(fee)) } else { String::new() };
+    let label = crate::hosts::gather::haul::label(out, made, false);
+    format!("{verb} {} {label}{xp}{paid}.", dfo_travel::js::num_str(made))
+}
+
+/// professionsHost.js brew's answer in words: what was brewed, its Alchemy experience and the alchemist's fee.
+pub fn brew_line(r: &Value, fee: f64) -> String {
+    if r.get("ok") != Some(&Value::Bool(true)) {
+        if r.get("kept").is_some_and(|k| k != &Value::Null && k != &Value::Bool(false)) {
+            return dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT.into();
+        }
+        if r.get("error").and_then(Value::as_str) == Some("prof-busy") {
+            return "Your hands are busy with another craft.".into();
+        }
+        return crate::hosts::windows::station_fee::work_refusal_text(r);
+    }
+    let data = r.get("data").cloned().unwrap_or(Value::Null);
+    let xp = dfo_travel::js::num_str(data.get("xp").and_then(Value::as_f64).unwrap_or(0.0));
+    let paid = if fee > 0.0 && r.get("elsewhere") != Some(&Value::Bool(true)) {
+        format!(", and paid the alchemist {} gold", dfo_travel::js::num_str(fee))
+    } else {
+        String::new()
+    };
+    format!("{} (+{xp} Alchemy experience){paid}.", dfo_sysa::alchemy_items::brewed_text(&data))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -376,5 +563,20 @@ mod tests {
         assert!(
             craft_line(&book, "dagger:iron", &no, &[], 0.0).contains("2 of the materials went into your Stores first")
         );
+    }
+
+    #[test]
+    fn a_work_and_a_brew_say_what_they_made_and_the_fee() {
+        let st = station_at("alchemy").expect("the alchemy station");
+        assert_eq!(here(&st, Some(ALCHEMIST)), Some(dfo_trades::professions::law::ALCHEMY_FEE));
+        assert!(station_at("enchant").is_none());
+        let id = dfo_trades::professions::works::works().smelt[0].id.clone();
+        let r = json!({ "ok": true, "data": { "own": 2, "xp": 4 } });
+        let line = work_line(&id, &r, 10.0, "smith");
+        assert!(line.starts_with("Smelted 2 "), "{line}");
+        assert!(line.ends_with("(+4 Smithing experience), and paid the smith 10 gold."), "{line}");
+        let p = &dfo_magic::alchemy::potions()[0];
+        let b = json!({ "ok": true, "data": { "potion": p.id, "count": 1, "xp": 7 } });
+        assert!(brew_line(&b, 25.0).ends_with("(+7 Alchemy experience), and paid the alchemist 25 gold."));
     }
 }

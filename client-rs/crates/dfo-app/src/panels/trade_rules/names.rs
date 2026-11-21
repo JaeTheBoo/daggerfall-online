@@ -95,6 +95,21 @@ pub fn mint_pieces(data: &serde_json::Value) -> Vec<dfo_items::Item> {
     })
 }
 
+/// alchemyItems.js `brewItems(data)`: a brew's answer as potions, each a bottle loot.js `createPotion` makes.
+pub fn brew_pieces(data: &serde_json::Value) -> Vec<dfo_items::Item> {
+    with_smith(|smith| {
+        dfo_sysa::alchemy_items::brew_items(data, |k| {
+            serde_json::Value::Object(smith.gen.create_potion(f64::from(k)).0)
+        })
+        .into_iter()
+        .filter_map(|v| match v {
+            serde_json::Value::Object(m) => Some(dfo_items::Item(m)),
+            _ => None,
+        })
+        .collect()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
