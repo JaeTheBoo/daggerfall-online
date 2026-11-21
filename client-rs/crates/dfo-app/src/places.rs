@@ -113,7 +113,15 @@ impl TownMap {
             .iter()
             .take(grid.width * grid.height)
             .enumerate()
-            .map(|(i, raw)| measured_block(i % grid.width.max(1), i / grid.width.max(1), raw, rmb(raw).as_ref()))
+            .map(|(i, raw)| {
+                let mut b = measured_block(i % grid.width.max(1), i / grid.width.max(1), raw, rmb(raw).as_ref());
+                // pkg-winrows-mapyards: rmbLayout.js layoutRmbBlock `windmills` - Kamer's placed mills, never on a
+                // block served from world data (the port's own)
+                if !own.is_some_and(|o| o.blocks.contains_key(raw)) {
+                    b.windmills = windmills_for(&blocks.check_name(raw));
+                }
+                b
+            })
             .collect();
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
@@ -130,7 +138,8 @@ const ARENA_BLOCK: &str = "ARENADAG.RMB";
 /// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
 /// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
 /// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
-/// shortcut: no windmills (the Enhanced windmills layout is not laid in dfo-app).
+/// The block's own mills (the Enhanced skin's records of model 41600) are not laid; Kamer's placed ones are
+/// (`windmills_for`).
 fn measured_block(
     x: usize,
     y: usize,
@@ -169,10 +178,47 @@ fn measured_block(
     b
 }
 
+// pkg-winrows-mapyards
+/// rmbLayout.js `windmillsFor`: each of Kamer's mills placed on a block by name, its subrecord's frame times its own.
+fn windmills_for(block: &str) -> Vec<[f64; 16]> {
+    use dfo_assets::blocks::{RMB_DIMENSION, ROTATION_DIVISOR};
+    use dfo_scene::mat::{multiply, trs};
+    let gs = dfo_scene::GLOBAL_SCALE;
+    dfo_scene::windmill::PLACEMENTS
+        .iter()
+        .filter(|p| p.block == block)
+        .map(|p| {
+            let sub = trs(
+                [f64::from(p.sub_x) * gs, 0.0, f64::from(RMB_DIMENSION - p.sub_z) * gs],
+                0.0,
+                -f64::from(p.sub_rot) / ROTATION_DIVISOR,
+                0.0,
+                [1.0; 3],
+            );
+            let model = trs(
+                [f64::from(p.x) * gs, -f64::from(p.y) * gs, f64::from(p.z) * gs],
+                0.0,
+                -f64::from(p.rot_y) / ROTATION_DIVISOR,
+                0.0,
+                [1.0; 3],
+            );
+            multiply(&sub, &model).map(f64::from)
+        })
+        .collect()
+}
+
+/// world.js townPlacesFor `millBox`: the mill body's box (windmillMesh.js BODY) under `at`.
+fn mill_body_box(at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+    static BODY: std::sync::OnceLock<Vec<f64>> = std::sync::OnceLock::new();
+    let p = BODY.get_or_init(|| dfo_scene::windmill::BODY.positions.iter().map(|&v| f64::from(v)).collect());
+    dfo_rulesj::town_yards_law::placed_model_box(Some(p), None, &at.map(f64::from))
+}
+// pkg-winrows-mapyards end
+
 /// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
 /// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model.
-/// shortcut: no custom models' own positions (the town mods' registry is not in dfo-app), no flat fields
-/// (flatFields.js), no mills (none laid).
+/// shortcut: no custom models' own positions and no flat fields (flatFields.js flatFieldFor): both are the town
+/// mods' registry, which dfo-app does not load. Upgrade when the registry is read.
 struct ArchMeasures<'a> {
     arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
     sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
@@ -200,8 +246,8 @@ impl dfo_rulesj::town_yards_law::MeasureHost for ArchMeasures<'_> {
     fn field_of(&self, _id: u32) -> Option<dfo_rulesj::town_yards_law::FieldSpec> {
         None
     }
-    fn mill_box(&mut self, _at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
-        None
+    fn mill_box(&mut self, at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        mill_body_box(at)
     }
 }
 
@@ -665,6 +711,19 @@ pub(crate) fn living_row_past_the_bay(
 
 #[cfg(test)]
 mod tests {
+    // pkg-winrows-mapyards
+    #[test]
+    fn kamers_mill_stands_in_a_yards_way() {
+        let w = super::windmills_for("FARMAA00.RMB");
+        assert_eq!(w.len(), 1);
+        assert!(super::windmills_for("TVRNAL01.RMB").is_empty());
+        let at = w[0].map(|v| v as f32);
+        let b = super::mill_body_box(&at).expect("a mill's body");
+        // inside the block's 102.4 m square, a body metres wide
+        assert!(b[0] > 0.0 && b[2] < 102.4 && b[1] > 0.0 && b[3] < 102.4 && b[2] - b[0] > 2.0, "{b:?}");
+    }
+    // pkg-winrows-mapyards end
+
     use super::*;
     use dfo_intent::WorldView;
     use dfo_render::{BillboardBatch, MeshData, TexKey, IDENTITY};
