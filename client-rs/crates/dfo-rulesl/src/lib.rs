@@ -3,6 +3,7 @@
 
 pub mod caravan;
 pub mod lefay;
+pub mod raid_sites;
 pub mod rite_site;
 pub mod snow_read;
 pub mod wind_model;

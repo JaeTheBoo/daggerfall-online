@@ -13,6 +13,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `snow_read` | src/scenes/snowCoverHost.js createSnowCover `readNow`: a window point's target and build lines | `c_snow` (readNow's two lines over the exports it calls: it is a closure) |
 | `caravan` | src/scenes/caravanHost.js createCaravanHost `offers` (the door's choices), `nextStop`, `travel`'s contract minute; src/scenes/world.js `travelWith` (the offline journey's clock and set-down) | `d_caravan` (the real host driven); `travel_with` unit tests (a world.js closure) |
 | `lefay` | src/world/lefayMonument.js LEFAY_TEXT, STEWART_TEXT, LEFAY_ROWS, the keys, isLefayTown, isStewartSlice, discCells, lefaySpot, northEntrance, lefaySpotOf (over the built walk grid), STEWART_AT, stewartSpot, monumentSpotOf, carveLefay | `e_lefay` (grids laid by the real CityNavigation) |
+| `raid_sites` | src/scenes/raidSitesHost.js gridStreets, streetCellAt, streetEdgeCell, createRaidSites `reachable` | `f_raid` (`reachable` on the real host) |
 
 ## PORTED ELSEWHERE
 
