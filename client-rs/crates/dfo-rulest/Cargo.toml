@@ -1,0 +1,40 @@
+[package]
+name = "dfo-rulest"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The combat laws the scene hosts share (src/scenes/hostCombat.js): a foe's blow landing on a foe, the poise door, the voices and the foes' sounds, the reach of a swing, the area's hostility, the tongue that calms a foe, and the loot a foe is stood with."
+
+[dependencies]
+# JS Math.round and number printing
+dfo-js = { path = "../dfo-js" }
+# V8's Math (hypot, sin, cos) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# the weapon's skill (characters/weapons.js weaponSkillUsed) and the RRI switches it reads
+dfo-items = { path = "../dfo-items" }
+# Dice100, the knockback and reach laws, the language pacification (combat/formulas.js)
+dfo-combat = { path = "../dfo-combat" }
+# the skill ids (systems/skills.js SKILLS)
+dfo-sheet = { path = "../dfo-sheet" }
+# the voice tables (combat/combatVoices.js), the tells' weights (ai/tells.js), EnemySounds (enemySounds.js)
+dfo-actors = { path = "../dfo-actors" }
+# the swing and hit clips (systems/soundClips.js)
+dfo-audio = { path = "../dfo-audio" }
+# the foe's motor and its tactics brain (enemyMotor.js, ai/tactics.js)
+dfo-rulesd = { path = "../dfo-rulesd" }
+# the vampire's grunt and the beast's silence (vampirism.js, lycanthropy.js)
+dfo-powers = { path = "../dfo-powers" }
+# the skill uses the server counts too (systems/skillUses.js)
+dfo-sysb = { path = "../dfo-sysb" }
+# the wild zone's ring (wild/wildZone.js)
+dfo-arena = { path = "../dfo-arena" }
+# LOOT-EASE's step (renownLoot.js lootEased)
+dfo-travel = { path = "../dfo-travel" }
+# a landing's shape on the player (systems/blowEffects.js)
+dfo-sysa = { path = "../dfo-sysa" }
+# the zero-damage blow's sound (served_swings.rs zeroDamageHitSound)
+dfo-rulesm = { path = "../dfo-rulesm" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

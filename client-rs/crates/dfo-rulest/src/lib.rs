@@ -1,0 +1,21 @@
+//! The combat laws the scene hosts share (src/scenes/hostCombat.js), each held to the JS by a conformance part
+//! (`conformance/dfo-rulest/<part>.mjs`). See README.md for what each module ports.
+
+pub mod kit;
+pub mod landing;
+pub mod sounds;
+pub mod voices;
+
+/// One positional play (`audio.play3d(clip, at, volume, { maxDistance, distanceModel, pitch })`): the host's audio
+/// device plays it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Play3d {
+    pub clip: i64,
+    pub at: [f64; 3],
+    pub volume: f64,
+    pub max_distance: f64,
+    /// `distanceModel: 'linear'`; otherwise the device's own rolloff.
+    pub linear: bool,
+    /// The playback rate; `None` the clip's own.
+    pub pitch: Option<f64>,
+}
