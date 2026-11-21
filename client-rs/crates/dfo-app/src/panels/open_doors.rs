@@ -136,8 +136,18 @@ impl Doors {
                     }
                     // the picker's pick names the spell it was opened for
                     ("iconpicker", "Pick") => {
-                        if let (Some(spell), Some(icon)) = (self.icon_for.take(), a.args.first()) {
-                            send.push(ask_named("spellbook", "SetIcon", vec![spell, icon.clone()]));
+                        match (self.icon_for.take(), a.args.first()) {
+                            (Some(spell), Some(icon)) => {
+                                send.push(ask_named("spellbook", "SetIcon", vec![spell, icon.clone()]))
+                            }
+                            // spellMakerWindow.js SelectIcon: no spell named, the pick is the maker's
+                            (None, Some(icon)) => {
+                                if let Ok(i) = icon.parse() {
+                                    let n = feed.maker_icon.map_or(0, |(n, _)| n.wrapping_add(1));
+                                    feed.maker_icon = Some((n, i));
+                                }
+                            }
+                            _ => {}
                         }
                     }
                     ("hotbar", "PvpSet") => open.push(PanelId::PvpMenu),
