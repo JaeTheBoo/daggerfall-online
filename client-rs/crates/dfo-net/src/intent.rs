@@ -348,6 +348,13 @@ impl NetWorld {
         self.account_read.as_ref()
     }
 
+    /// A trade panel's press that is a realm act (ui/lend_trade.rs): its account request, `Some(None)` when it cannot be
+    /// asked, None for another press. // pkg-panels-trade
+    pub fn trade_realm_act(&mut self, ask: &dfo_intent::UiAsk) -> Option<Option<ui::Ask>> {
+        ui::lend_trade::realm_act(ask, &mut self.books.social, self.trade.vendors.as_ref())
+        // pkg-panels-trade
+    }
+
     /// A line the trade panels' hosts say (bountyHost.js deps.say), as a HUD notice. // pkg-panels-trade
     pub fn trade_said(&mut self, line: String) {
         self.events.push(Event::Notice(line)); // pkg-panels-trade

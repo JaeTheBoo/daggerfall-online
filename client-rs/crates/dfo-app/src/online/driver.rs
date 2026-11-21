@@ -182,6 +182,7 @@ pub struct Driver {
     level_asked: Option<i64>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     acts_asked: Vec<(i64, &'static str)>,
+    trade_lend: dfo_net::ui::lend_trade::TradeLend, // pkg-panels-trade
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -365,6 +366,7 @@ impl Driver {
             home_tok: None,
             level_asked: None,
             acts_asked: Vec::new(),
+            trade_lend: Default::default(), // pkg-panels-trade
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -513,6 +515,7 @@ impl Driver {
                         let mark = dfo_net::realm_session::new_mark(|| (rand01() * 256.0) as u8);
                         self.home = Some(dfo_net::realm_session::HomeSession::new(mark));
                         self.home_tok = Some(tok.to_string());
+                        self.trade_lend.id = id.clone(); // pkg-panels-trade
                         let url = dfo_net::realm_session::home_url(&self.relay_url, &id);
                         self.relay_socks.open(HOME_SOCK, url);
                     }
@@ -566,6 +569,9 @@ impl Driver {
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 world.heard_account(&ask, &v);
+                if let Some(f) = self.trade_lend.answered(&ask, &v) {
+                    self.relay_socks.send(HOME_SOCK, f); // pkg-panels-trade
+                }
                 let mut links: Vec<&mut RelaySession> = self.relay.iter_mut().collect();
                 let minter = self.minter.clone();
                 world.carry_orders(&mut links, &move || minter.forget(), now);
@@ -839,6 +845,7 @@ impl Driver {
                     continue;
                 }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
+                Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -875,6 +882,12 @@ impl Driver {
 
     /// The home's socket's words (realmHome.js helloHome, createHomeSession onFrame).
     fn home_heard(&mut self, ev: SockEvent, world: &mut NetWorld, now: f64) {
+        if let SockEvent::Text(_, text) = &ev {
+            if let Some(step) = self.trade_lend.heard(text) {
+                self.trade_step(step, world); // pkg-panels-trade
+                return;
+            }
+        }
         let Some(h) = self.home.as_mut() else { return };
         let events = match ev {
             SockEvent::Open(_) => {
@@ -1004,6 +1017,36 @@ impl Driver {
             None => self.said.push("Wait for the realm to answer your last change.".into()),
         }
         true
+    }
+
+    /// pkg-panels-trade: a trade panel's realm act (ui/lend_trade.rs, realmSaves.js realmGoldAct over the home's
+    /// `transact`): the lend asked of the home. Whether the press was one (then it is answered here).
+    fn trade_act(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
+        let Some(req) = world.trade_realm_act(ask) else { return false };
+        let Some(req) = req else {
+            world.trade_said("That cannot be done now.".into());
+            return true;
+        };
+        if !self.home.as_ref().is_some_and(|h| h.ready && h.lost.is_none()) {
+            // writBook.js fulfil: `realm-needed` without a realm record's home
+            world.trade_said(account_refusal_text("realm-needed").to_string());
+            return true;
+        }
+        match self.trade_lend.ask(req) {
+            Ok(f) => self.relay_socks.send(HOME_SOCK, f),
+            Err(why) => world.trade_said(account_refusal_text(why).to_string()),
+        }
+        true
+    }
+
+    /// pkg-panels-trade: the home's word on the lend: the door asked under the lent lease, or the home's no said.
+    fn trade_step(&mut self, step: dfo_net::ui::lend_trade::LendStep, world: &mut NetWorld) {
+        use dfo_net::ui::lend_trade::LendStep;
+        match step {
+            LendStep::Call(ask) => self.send_route(UiRoute::Account(*ask), 0.0),
+            LendStep::Refused(why) => world.trade_said(account_refusal_text(&why).to_string()),
+            LendStep::Back => {}
+        }
     }
 
     /// The home's answer to a screen's act (realmActs.js answered): the fields its rule moved written into the save,

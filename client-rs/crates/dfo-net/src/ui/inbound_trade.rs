@@ -48,9 +48,8 @@ fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBo
             None => UiRoute::Refused,
         },
         // writBook.js fulfil({ region, commission, provenance, wear }, piece): the piece the fill picker chose (args:
-        // commission, provenance, wear). shortcut: the JS sends it only through the realm's piece act
-        // (marketBook.js realmPieceAct: the piece taken out of the realm record inside its hold), and no realm act
-        // rides this client's wire, so the press stays here; upgrade when realm acts are on dfo-net.
+        // commission, provenance, wear). Online it goes through the realm's piece act over the home's lease
+        // (ui/lend_trade.rs, the driver's trade_act); this route is the one without a home.
         "Fill" => match (a.at(1), num(2)) {
             (Some(_), Some(_)) => {
                 UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act")
@@ -138,7 +137,8 @@ pub struct TradeInbound {
 }
 
 /// The writs' acts' paths (accountWrits.*), whose answer is the Work tab's word.
-pub const WRIT_ACT_PATHS: [&str; 8] = [
+pub const WRIT_ACT_PATHS: [&str; 9] = [
+    "/v1/writs/fulfil",
     "/v1/writs/post",
     "/v1/writs/supply",
     "/v1/writs/withdraw",
@@ -182,9 +182,9 @@ pub fn route(
             None => UiRoute::Refused,
         },
         "Pick" | "Search" | "Close" => UiRoute::Window,
-        // shortcut: the buy, the take-back and the put-up go through marketBook with the item mint
-        // (vendorHost.js vendorBuy/vendorTake/vendorPut); upgrade once the market's mint is on the client.
-        "Buy" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
+        // Buy and Put go through the realm act over the home's lease (ui/lend_trade.rs); without a home they stay here.
+        // shortcut: TakeBack (vendorTake, marketBook cancel + collectGood) needs the market's item mint; upgrade with it.
+        "Buy" | "Put" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
         "Waypoint" => UiRoute::Local("vendorHost.js vendorWaypointOn: the waypoint on the trader's house"),
         _ => UiRoute::Refused,
     })
