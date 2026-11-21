@@ -4,7 +4,7 @@
 
 use dfo_assets::blocks::BlocksFile;
 use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
-use dfo_quest::bind::{Location, Places, Region, RegionRow};
+use dfo_quest::bind::{Location, Places, Region, RegionRow, TownBuilding};
 use dfo_quest::macros::{get_macro, message_resources, NAME1, NAME2, NAME3, NAME4};
 use dfo_quest::resource::Marker;
 use dfo_quest::resource::ResourceKind;
@@ -270,6 +270,108 @@ impl Places for MapsWhere {
         }
         (spawn, item)
     }
-    // shortcut: a town's buildings (with their interiors' markers) are the built town's (the streamed world's pixel
-    // build); until it answers them through this trait, a building site does not bind.
+    fn town_buildings(&self, map_id: i64) -> Vec<TownBuilding> {
+        self.town_walk(map_id)
+            .into_iter()
+            .map(|(key, data, markers)| {
+                let (spawn, item) = markers;
+                TownBuilding {
+                    key,
+                    building_type: data.building_type,
+                    faction_id: data.faction_id,
+                    name_seed: data.name_seed,
+                    spawn: spawn.len(),
+                    item: item.len(),
+                }
+            })
+            .collect()
+    }
+    fn building_markers(&self, map_id: i64, key: i64) -> (Vec<[f64; 3]>, Vec<[f64; 3]>) {
+        self.town_walk(map_id).into_iter().find(|(k, _, _)| *k == key).map(|(_, _, m)| m).unwrap_or_default()
+    }
+    // shortcut: a town pack's curated marker spots (curatedMarkerSpot) and the capitals' generated fabric cells are
+    // not read; a building's markers are its classic interior's.
+}
+
+/// A town building's key, merged data and quest markers (spawn, item).
+type Walked = (i64, dfo_society::talk_buildings::BuildingData, (Vec<[f64; 3]>, Vec<[f64; 3]>));
+
+impl MapsWhere {
+    /// place.js townBuildings over townBlockGrid: the location's directory merged with each block's records
+    /// (mergeNamedBuildings), each building with its key and its interior's quest markers
+    /// (_enumerateBuildingQuestMarkers).
+    fn town_walk(&self, map_id: i64) -> Vec<Walked> {
+        use dfo_society::talk_buildings as tb;
+        const EDITOR_FLAT_ARCHIVE: u16 = 199;
+        const SPAWN_MARKER_RECORD: u16 = 11;
+        const ITEM_MARKER_RECORD: u16 = 18;
+        const GLOBAL_SCALE: f64 = 0.025;
+        let (Some(file), Some(&(r, l))) = (self.blocks.as_ref(), self.by_map_id.get(&map_id)) else {
+            return Vec::new();
+        };
+        let Ok(loc) = self.maps.location(r, l) else { return Vec::new() };
+        let data = |d: &dfo_assets::blocks::BuildingData| tb::BuildingData {
+            name_seed: i64::from(d.name_seed),
+            service_time_limit: i64::from(d.service_time_limit),
+            faction_id: i64::from(d.faction_id),
+            sector: i64::from(d.sector),
+            location_id: i64::from(d.location_id),
+            building_type: i64::from(d.building_type),
+            quality: i64::from(d.quality),
+            ..Default::default()
+        };
+        let e = &loc.exterior.exterior_data;
+        let (w, h) = (e.width as usize, e.height as usize);
+        let (mut blocks, mut dfs, mut rmbs) = (Vec::new(), Vec::new(), Vec::new());
+        for y in 0..h {
+            for x in 0..w {
+                let Some(df) = e.block_names.get(y * w + x).and_then(|n| file.block_by_name(n).ok()) else { continue };
+                let Some(rmb) = df.rmb_block.clone() else { continue };
+                dfs.push(tb::DfBlock {
+                    name: df.name.clone(),
+                    index: df.index as i64,
+                    building_data_list: rmb.fld_header.building_data_list.iter().map(data).collect(),
+                    num_block_data_records: Some(usize::from(rmb.fld_header.num_block_data_records)),
+                    other_names: Some(rmb.fld_header.other_names.clone()),
+                    sub_records: vec![tb::SubRecord::default(); rmb.sub_records.len()],
+                    ..Default::default()
+                });
+                blocks.push(tb::BlockInstance {
+                    x: x as i32,
+                    y: y as i32,
+                    origin_x: x as f64 * tb::RMB_SIDE,
+                    origin_z: y as f64 * tb::RMB_SIDE,
+                    df_block: dfs.len() - 1,
+                });
+                rmbs.push(rmb);
+            }
+        }
+        let exterior: Vec<_> = loc.exterior.buildings.iter().map(data).collect();
+        let merged =
+            tb::merge_named_buildings(&exterior, &blocks, &dfs, loc.location_index as i64, &mut tb::NoReplacements);
+        let mut out = Vec::new();
+        for (bi, b) in blocks.iter().enumerate() {
+            let list = merged.get(bi).cloned().unwrap_or_default();
+            let count = list.len().min(tb::block_building_count(&dfs[b.df_block]));
+            for (i, d) in list.into_iter().take(count).enumerate() {
+                let (mut spawn, mut item) = (Vec::new(), Vec::new());
+                let flats = rmbs[bi].sub_records.get(i).map(|s| &s.interior.block_flat_object_records);
+                for obj in flats.into_iter().flatten().filter(|o| o.texture_archive == EDITOR_FLAT_ARCHIVE) {
+                    let at = [
+                        f64::from(obj.x_pos) * GLOBAL_SCALE,
+                        -f64::from(obj.y_pos) * GLOBAL_SCALE,
+                        f64::from(obj.z_pos) * GLOBAL_SCALE,
+                    ];
+                    match obj.texture_record {
+                        SPAWN_MARKER_RECORD => spawn.push(at),
+                        ITEM_MARKER_RECORD => item.push(at),
+                        _ => {}
+                    }
+                }
+                let key = dfo_society::talk::make_building_key(b.x, b.y, i as i32);
+                out.push((key, d, (spawn, item)));
+            }
+        }
+        out
+    }
 }

@@ -140,9 +140,7 @@ mod tests {
             .find(|b| matches!(b, super::CovenBox::Offer(_)))
             .unwrap_or(super::CovenBox::Fail);
         let before = h.machine.as_ref().map_or(0, |m| m.quests().len());
-        // shortcut: the client's quest places list no town buildings yet (lens.rs MapsWhere), so a coven quest's
-        // house sites do not bind and the draw fails; the offer's walk is checked where one binds.
-        let super::CovenBox::Offer(lines) = b else { return };
+        let super::CovenBox::Offer(lines) = b else { panic!("a coven quest binds in Daggerfall, got {b:?}") };
         assert!(!lines.is_empty(), "the offer has words");
         h.answer_coven(true, 5);
         assert_eq!(h.machine.as_ref().map_or(0, |m| m.quests().len()), before + 1, "the quest runs");
