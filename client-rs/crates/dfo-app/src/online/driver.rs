@@ -725,7 +725,17 @@ impl Driver {
                 self.last_harvest = Some(reply.clone());
                 self.harvested.push(crate::hosts::gather::feed::Harvested { node, reply, before: None });
             }
-            Done::Sea(a) => self.sea.answers.push(*a),
+            Done::Sea(a) => {
+                // realmGoldAct: an act's answer moves the record's place; the prizes' pieces go into the pack
+                world.books.hosts.heard_realm(&a.reply);
+                let ok = a.reply.get("ok") == Some(&Value::Bool(true));
+                if ok && matches!(a.verb.as_str(), "sea-prize-collect" | "sea-prize-reclaim") {
+                    if let Some(save) = self.entity.as_mut() {
+                        super::sea::prizes_to_pack(save, &a.reply);
+                    }
+                }
+                self.sea.answers.push(*a);
+            }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
                 let interior = ["accountHomes.", "accountDecor.list", "accountGuilds.mine"];
@@ -1159,7 +1169,15 @@ impl Driver {
                     continue;
                 }
                 Intent::Ui(ask) if ask.screen == "account" && ask.verb.starts_with("sea-") => {
-                    self.sea_ask(ask);
+                    self.sea_ask(ask, world.books.hosts.realm.clone());
+                    continue;
+                }
+                // seawireC: etherHost.js buyChart on this client's save (online/ether.rs buy_chart)
+                Intent::Ui(ask) if ask.screen == "ether" && ask.verb == "buyChart" => {
+                    let at = |i: usize| ask.args.get(i).and_then(|a| a.parse::<f64>().ok());
+                    if let (Some(save), Some(px), Some(py)) = (self.entity.as_mut(), at(0), at(1)) {
+                        self.said.push(super::ether::buy_chart(save, px, py));
+                    }
                     continue;
                 }
                 Intent::UseItem { item } if self.book_use(*item) => continue,
@@ -2040,12 +2058,17 @@ impl Driver {
 
     /// A sea host's account ask (online/sea.rs `sea_ask`), sent for the picked character; its answer comes back as
     /// [`Done::Sea`].
-    fn sea_ask(&mut self, ask: &dfo_intent::UiAsk) {
-        let Some(a) = super::sea::sea_ask(&ask.verb, &ask.args, self.picked.as_ref().map(|p| p.id.as_str())) else {
+    /// An act on the record with no realm session is answered `realm-needed` unasked, as realmGoldAct answers it.
+    fn sea_ask(&mut self, ask: &dfo_intent::UiAsk, realm: Option<Value>) {
+        let (verb, args) = (ask.verb.clone(), ask.args.clone());
+        let Some(a) =
+            super::sea::sea_ask(&ask.verb, &ask.args, self.picked.as_ref().map(|p| p.id.as_str()), realm.as_ref())
+        else {
+            let reply = json!({ "ok": false, "error": "realm-needed" });
+            self.sea.answers.push(super::sea::SeaAnswer { verb, args, reply });
             return;
         };
         let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
-        let (verb, args) = (ask.verb.clone(), ask.args.clone());
         self.rt.spawn(async move {
             let reply = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
             let _ = tx.send(Done::Sea(Box::new(super::sea::SeaAnswer { verb, args, reply })));

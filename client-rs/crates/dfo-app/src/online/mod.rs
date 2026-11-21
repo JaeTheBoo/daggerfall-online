@@ -8,6 +8,9 @@ pub mod arena; // pkg-dungeon-windows
 pub mod counter;
 pub mod court;
 pub mod driver;
+// shortcut: the office, strand and gather rows are tested but not yet fed to the yard window; drop the allow
+// once the yard window reads them.
+#[allow(dead_code)]
 pub mod ether;
 // No dish is eaten online yet, so the feast door has no caller outside its tests.
 #[allow(dead_code)]
@@ -590,6 +593,18 @@ impl OnlineWorld {
         feed.me = relay.map(|r| r.id.clone());
         feed.receipts.append(&mut self.driver.sea.receipts);
         feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        // seaBountyHost.js purseOf and deps.region: the save's gold (coin and paper) and the region its account banks in
+        // shortcut: the region's bank account is not added to the purse; the service refuses a post it cannot pay.
+        feed.purse = self.driver.entity.as_ref().map(|s| {
+            let (c, p) = dfo_rulesc::net::realm::home_change::count_gold(s);
+            c + p
+        });
+        feed.region = Some(self.region).filter(|r| *r >= 0);
+        // etherHost.js sight (world.js's exterior frame): the isles in sight charted on the save, each new one said
+        if let (Some(save), Some(p)) = (self.driver.entity.as_mut(), feed.pixel) {
+            let said = ether::sight(save, p.0, p.1);
+            self.driver.said.extend(said);
+        }
         std::mem::take(&mut self.driver.sea.answers)
     }
 }
@@ -655,7 +670,11 @@ impl OnlineWorld {
         let yaw = f64::from(self.world.view().pose.yaw);
         feed.chart = self.origin.map(|(x, y)| {
             let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
-            Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
+            Box::new(ether::Chart(ether::Events::with_events(
+                ether::chart_word(self.driver.entity.as_ref(), at, day),
+                driver_wall_s() * 1000.0,
+                day,
+            ))) as Box<_>
         });
         // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them); the
         // fill above already set them over the Accept's kept tree, so only a save without a ledger reads the Helm's

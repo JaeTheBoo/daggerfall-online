@@ -111,6 +111,7 @@ impl Hosts {
     pub fn frame(&mut self, dt: f64) {
         self.frame_start = Some(Instant::now());
         self.frame_ms = dt * 1000.0;
+        self.ocean_holes.step(dt);
     }
 
     /// A new place: nothing of the last one's stands.
@@ -174,7 +175,6 @@ impl Hosts {
         }
         self.gather.sink(&mut scene, &|a, r| g.flat_size(a, r));
         scene.billboards.extend(self.gather.node_flats(&|a, r| g.flat_size(a, r)));
-        scene.meshes.extend(self.ocean_holes.meshes().cloned());
         let first = scene.meshes.len();
         scene.meshes.extend(self.poi.meshes().cloned());
         self.no_cast = (self.poi.meshes_casting().map(|(_, c)| c).enumerate())
@@ -183,7 +183,6 @@ impl Hosts {
             .collect();
         scene.meshes.extend(self.landmarks.meshes().cloned());
         scene.billboards.extend(self.gather.billboards().cloned());
-        textures.extend(self.ocean_holes.textures());
         textures.extend(self.poi.textures());
         textures.extend(self.landmarks.textures());
         textures.extend(self.gather.textures());
