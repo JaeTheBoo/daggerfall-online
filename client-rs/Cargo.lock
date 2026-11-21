@@ -936,6 +936,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesaa"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-arena",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesd",
+ "dfo-rulesg",
+ "dfo-scenerules",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-rulesab"
 version = "0.1.0"
 dependencies = [
