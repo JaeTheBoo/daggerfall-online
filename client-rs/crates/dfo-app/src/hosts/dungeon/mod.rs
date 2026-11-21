@@ -118,6 +118,8 @@ pub struct DungeonHosts {
     pub arc_feed: delve_arc::ArcFeed,
     /// The arc's last frame: the glow's marks, the compass's way out, the held map's echoes.
     pub arc_out: delve_arc::ArcOut,
+    // pkg-winrows-lockmode: the dungeon laid on arrival, kept for the hosts that read its doors (lock_meet.rs)
+    pub site: Option<site::DungeonData>,
 }
 
 /// The motor's collider over the place's meshes (each at its own placement).
@@ -161,6 +163,7 @@ impl DungeonHosts {
         }
         self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
         (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
+        self.site = None;
         self.room = RoomLoot::default();
         self.arc_out = Default::default();
         self.divers.clear();
@@ -181,6 +184,7 @@ impl DungeonHosts {
             self.abyss = Some(Abyss::new(word, collider_of(scene), dress_blocks(&d.laid), from));
         }
         self.arc = Some(delve_arc::DelveArc::new(collider));
+        self.site = Some(d);
     }
 
     /// A room's word the relay told (`on`, its args): the Delve's (`onDelve`), said on the next frame.

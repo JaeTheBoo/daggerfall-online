@@ -11,8 +11,10 @@ use dfo_audio::cues::Cue;
 use dfo_audio::ears::{lock_sfx_files, LockEar};
 use dfo_audio::made::Dice;
 use dfo_intent::Place;
+use dfo_motor::camera::interaction::Mode;
 use dfo_scene::dungeon::DungeonLayout;
-use dfo_trades::lockpick::host::{interior_lockpicking_chance, LockAsk, Tail};
+use dfo_sheet::character::{Character, Stat};
+use dfo_trades::lockpick::host::{interior_lockpicking_chance, look_at_lock_text, LockAsk, Tail};
 use serde_json::Value;
 
 use super::feed::HostWord;
@@ -32,7 +34,7 @@ pub struct LockedDoor {
 
 /// The laid dungeon's locked action doors (src/world/rdbLayout.js startingLockValue, dungeonContext.js's graph);
 /// a door the overlap pass took out is not one.
-pub fn locked_doors(laid: &DungeonLayout, map_id: i64) -> Vec<LockedDoor> {
+pub fn locked_doors(laid: &DungeonLayout, map_id: u32) -> Vec<LockedDoor> {
     let mut out = Vec::new();
     for b in &laid.blocks {
         for (p, i) in b.layout.action_doors.iter().zip(&b.layout.door_info) {
@@ -48,14 +50,14 @@ pub fn locked_doors(laid: &DungeonLayout, map_id: i64) -> Vec<LockedDoor> {
     out
 }
 
-/// The picker's live reads off the save entity (src/scenes/lockpickHost.js `player`): level, Lockpicking, Agility.
+/// The picker's live reads off the online player (src/scenes/lockpickHost.js `player`): level, the live Lockpicking
+/// (`skillValue`: softcap, mentor and mods) and the live Agility (`liveStat`: its effects).
 pub fn picker_of(entity: &Value) -> (Vec<dfo_items::Item>, f64, f64, f64) {
     let items = entity["items"].as_array().into_iter().flatten().filter_map(dfo_items::Item::from_value).collect();
+    let me: Character = serde_json::from_value(entity.clone()).unwrap_or_default();
     let level = entity["level"].as_f64().unwrap_or(1.0);
-    // shortcut: the raw skill and stat, not the live ones (no active effects read); read live_stat when the sheet's
-    // effects reach the window hosts.
-    let skill = entity["skills"][dfo_sheet::skills::id::LOCKPICKING].as_f64().unwrap_or(0.0);
-    let agility = entity["stats"]["agility"].as_f64().unwrap_or(50.0);
+    let skill = dfo_sheet::skills::skill_value(&me, dfo_sheet::skills::id::LOCKPICKING);
+    let agility = dfo_sheet::stats::live_stat(&me, Stat::Agility);
     (items, level, skill, agility)
 }
 
@@ -80,13 +82,16 @@ impl Default for Xor {
 
 #[derive(Default)]
 pub struct LockMeet {
-    /// The place the doors were read for.
+    /// The place and the dungeon's map id the doors were read for.
     place: Option<Place>,
+    map: Option<u32>,
     pub doors: Vec<LockedDoor>,
     /// The doors opened here (`lockpicked`'s lock zeroed), by key.
     pub opened: HashSet<String>,
     /// The words made this frame, drained into the rows.
     pub words: Vec<HostWord>,
+    /// The mid-screen lines a locked door said outside Steal mode (lookAtLockText), drained by the windows host.
+    pub said: Vec<String>,
     ear: LockEar,
     dice: Xor,
     /// The lock clips registered with the sound bank.
@@ -94,23 +99,22 @@ pub struct LockMeet {
 }
 
 impl LockMeet {
-    /// A new place: its dungeon's locked doors (a room, the street or a lair past the Bay has none here).
-    // shortcut: BLOCKS.BSA is laid a third time on entry (site::dungeon_of); share the dungeon host's layout once it
-    // keeps one. A room's action doors carry no lock in the RMB data the builders read, so none is met indoors.
-    pub fn arrive(&mut self, place: Option<&Place>, arena2: Option<&Path>) {
-        if self.place.as_ref() == place {
+    /// A new place: the locked doors of the dungeon the dungeon host laid (`laid`, its layout read once on entry:
+    /// a Bay dungeon or a lair past the Bay). A room's action doors start unlocked (src/scenes/interiorContext.js adds
+    /// them with no lock; only RDB records carry one, src/world/rdbLayout.js startingLockValue), so none is met indoors.
+    pub fn arrive(&mut self, place: Option<&Place>, laid: Option<&crate::hosts::dungeon::site::DungeonData>) {
+        let dungeon = matches!(place, Some(Place::Dungeon { .. }));
+        let map = laid.filter(|_| dungeon).map(|d| d.map_id);
+        if self.place.as_ref() == place && self.map == map {
             return;
         }
-        self.place = place.cloned();
-        self.opened.clear();
-        self.doors = match (place, arena2) {
-            (Some(p @ Place::Dungeon { .. }), Some(a)) => crate::hosts::dungeon::site::dungeon_of(a, p)
-                .map(|d| {
-                    let id = d.loc["mapId"].as_i64().or_else(|| d.loc["mapTableData"]["mapId"].as_i64());
-                    locked_doors(&d.laid, id.unwrap_or(0))
-                })
-                .unwrap_or_default(),
-            _ => Vec::new(),
+        if self.place.as_ref() != place {
+            self.opened.clear();
+        }
+        (self.place, self.map) = (place.cloned(), map);
+        self.doors = match laid.filter(|_| dungeon) {
+            Some(d) => locked_doors(&d.laid, d.map_id),
+            None => Vec::new(),
         };
     }
 
@@ -137,13 +141,18 @@ impl LockMeet {
         best.map(|(x, _)| x)
     }
 
-    /// An Activate at a locked door: the lockpick host's word (src/scenes/lockpickHost.js `wire` -> `inside`), at
-    /// DFU's interior chance. None when nothing locked is aimed at.
-    // shortcut: dfo-app keeps no interaction mode, so any Activate on a locked door picks it as Steal mode does; take
-    // the mode (dfo-rulesf player/interaction_mode) and say lookAtLockText in the others once it stands.
-    pub fn activate(&mut self, eye: [f64; 3], dir: [f64; 3], entity: &Value) -> bool {
+    /// An Activate at a locked door in `mode`: in Steal mode the lockpick host's word (src/scenes/lockpickHost.js
+    /// `wire` -> `inside`) at DFU's interior chance; in the others the door says lookAtLockText (actionSystem.js
+    /// `activate`: no steal, `toggleDoor` refuses the lock). `gentle` is the Gentle acts setting. None when nothing
+    /// locked is aimed at.
+    pub fn activate(&mut self, eye: [f64; 3], dir: [f64; 3], entity: &Value, mode: Mode, gentle: bool) -> bool {
         let Some(door) = self.aimed(eye, dir).cloned() else { return false };
         let (items, level, skill, agility) = picker_of(entity);
+        if mode != Mode::Steal {
+            let w = dfo_society::guild_words::English;
+            self.said.push(look_at_lock_text(&w, door.lock, level, skill));
+            return true;
+        }
         let ask = LockAsk {
             lock: door.lock,
             chance: interior_lockpicking_chance(level, door.lock, skill),
@@ -152,8 +161,7 @@ impl LockMeet {
             exterior: false,
             tail: Tail::Graph { has_result: true },
         };
-        // shortcut: gentle work is read as off; feed the player's gentle-acts rule once it reaches the client.
-        self.words.push(HostWord::LockMet { items, level, skill, agility, ask, gentle: false });
+        self.words.push(HostWord::LockMet { items, level, skill, agility, ask, gentle });
         true
     }
 
@@ -205,15 +213,36 @@ mod tests {
         LockedDoor { pos: [0.0, 0.0, 2.0], lock: 4.0, key: "door:9:12".into() }
     }
 
+    fn picker() -> Value {
+        json!({"level": 5, "skills": vec![30; 35], "stats": {"agility": 60}, "items": []})
+    }
+
     #[test]
-    fn an_activate_at_a_locked_door_makes_lock_met() {
+    fn an_activate_in_steal_mode_makes_lock_met_at_the_live_reads() {
         let mut m = meet_with(door());
-        let e = json!({"level": 5, "skills": vec![30; 35], "stats": {"agility": 60}, "items": []});
-        assert!(!m.activate([0.0, 1.0, 0.0], [0.0, 0.0, -1.0], &e), "behind the eye");
-        assert!(m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &e));
-        let [HostWord::LockMet { ask, skill, agility, .. }] = &m.words[..] else { panic!("{:?}", m.words) };
-        assert_eq!((ask.key.as_str(), ask.lock, *skill, *agility), ("door:9:12", 4.0, 30.0, 60.0));
-        assert_eq!(ask.chance, interior_lockpicking_chance(5.0, 4.0, 30.0));
+        let e = picker();
+        assert!(!m.activate([0.0, 1.0, 0.0], [0.0, 0.0, -1.0], &e, Mode::Steal, false), "behind the eye");
+        assert!(m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &e, Mode::Steal, true));
+        let [HostWord::LockMet { ask, skill, agility, gentle, .. }] = &m.words[..] else { panic!("{:?}", m.words) };
+        let me: Character = serde_json::from_value(e.clone()).unwrap();
+        let live = dfo_sheet::skills::skill_value(&me, dfo_sheet::skills::id::LOCKPICKING);
+        assert_eq!((*skill, *agility), (live, dfo_sheet::stats::live_stat(&me, Stat::Agility)));
+        assert_eq!((ask.key.as_str(), ask.lock, *gentle), ("door:9:12", 4.0, true));
+        assert_eq!(ask.chance, interior_lockpicking_chance(5.0, 4.0, live));
+        assert!(m.said.is_empty());
+    }
+
+    #[test]
+    fn the_other_modes_say_the_lock_and_start_no_pick() {
+        let e = picker();
+        for mode in [Mode::Grab, Mode::Info, Mode::Dialogue] {
+            let mut m = meet_with(door());
+            assert!(m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &e, mode, false));
+            assert!(m.words.is_empty(), "{mode:?}");
+            let (_, level, skill, _) = picker_of(&e);
+            let w = dfo_society::guild_words::English;
+            assert_eq!(m.said, vec![look_at_lock_text(&w, 4.0, level, skill)]);
+        }
     }
 
     #[test]
@@ -222,13 +251,13 @@ mod tests {
         assert!(m.lockpicked("door:9:12"));
         assert!(!m.lockpicked("door:9:12"), "already open");
         assert!(!m.lockpicked("door:9:99"), "no such door");
-        assert!(!m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &json!({})));
+        assert!(!m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &json!({}), Mode::Steal, false));
     }
 
     #[test]
     fn a_far_door_is_out_of_reach() {
         let mut m = meet_with(LockedDoor { pos: [0.0, 0.0, 5.0], ..door() });
-        assert!(!m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &json!({})));
+        assert!(!m.activate([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], &json!({}), Mode::Steal, false));
     }
 
     #[test]
@@ -240,16 +269,58 @@ mod tests {
         assert_eq!(clips.len(), lock_sfx_files().len(), "public/sfx lock-*.wav");
     }
 
+    /// The dungeon host's layout for a place, read as the client hands it on.
+    fn laid(a: &Path, p: &Place) -> Option<crate::hosts::dungeon::site::DungeonData> {
+        crate::hosts::dungeon::site::dungeon_of(a, p)
+    }
+
     #[test]
-    fn a_real_dungeon_has_locked_doors_past_and_in_the_bay() {
+    fn a_lair_past_the_bay_meets_a_lock() {
         let Some(a) = dfo_assets::arena2_path() else { return };
+        // Past the Bay: a lair laid as the dungeon host lays it (its climate fixed here: the ground's climate needs the
+        // continent bake), its doors keyed by the lair's place id.
+        let lair = |c: u32, kind: u32| {
+            let (px, py) = dfo_scene::dungeon::lair_site(c);
+            let site = dfo_scene::build::lair_site(&a, px, py, kind, 231).ok()?;
+            let d = crate::hosts::dungeon::site::laid_site(&a, &site, json!({ "hasDungeon": true }))?;
+            let p = Place::Dungeon { px, py, kind: kind as u8, region: String::new(), location: String::new() };
+            Some((p, d))
+        };
+        let found = (0..4000u32)
+            .step_by(97)
+            .flat_map(|c| (0..18u32).map(move |k| (c, k)))
+            .filter(|&(c, _)| {
+                let (px, py) = dfo_scene::dungeon::lair_site(c);
+                !dfo_terrain::in_bay(px, py)
+            })
+            .find_map(|(c, k)| lair(c, k).filter(|(_, d)| !locked_doors(&d.laid, d.map_id).is_empty()));
+        let (p, d) = found.expect("a lair past the Bay with a locked door");
         let mut m = LockMeet::default();
-        // Privateer's Hold (the Bay) is laid; a dungeon past the Bay is not laid here (dungeon_of is the Bay's).
+        m.arrive(Some(&p), Some(&d));
+        let door = m.doors[0].clone();
+        assert!(door.key.starts_with(&format!("door:{}:", d.map_id)));
+        let eye = [door.pos[0], door.pos[1] + 1.0, door.pos[2] - 1.0];
+        assert!(m.activate(eye, [0.0, 0.0, 1.0], &picker(), Mode::Steal, false));
+        assert!(matches!(&m.words[..], [HostWord::LockMet { ask, .. }] if ask.key == door.key));
+        // The same place keeps what was opened; another place clears the doors and it.
+        m.lockpicked(&door.key);
+        m.arrive(Some(&p), Some(&d));
+        assert!(m.opened.contains(&door.key));
+        m.arrive(None, None);
+        assert!(m.doors.is_empty() && m.opened.is_empty());
+        // The whole road (the ground's climate) where the continent bake stands.
+        if let Some(full) = crate::hosts::dungeon::site::dungeon_of(&a, &p) {
+            assert_eq!(full.map_id, d.map_id);
+        }
+    }
+
+    #[test]
+    fn a_bay_dungeon_is_read_from_the_hosts_layout() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
         let p = Place::Dungeon { px: 109, py: 158, kind: 0, region: String::new(), location: String::new() };
-        m.arrive(Some(&p), Some(&a));
-        let _ = m.doors.len();
-        let far = Place::Dungeon { px: 1840, py: 620, kind: 0, region: String::new(), location: String::new() };
-        m.arrive(Some(&far), Some(&a));
-        assert!(m.opened.is_empty());
+        let Some(d) = laid(&a, &p) else { return };
+        let mut m = LockMeet::default();
+        m.arrive(Some(&p), Some(&d));
+        assert_eq!(m.doors, locked_doors(&d.laid, d.map_id));
     }
 }

@@ -281,6 +281,8 @@ impl WindowHosts {
         for a in std::mem::take(&mut self.lockpick.heard) {
             out.cues.extend(self.lock_meet.cue(&a, self.lock_plus));
         }
+        // pkg-winrows-lockmode: a locked door's lookAtLockText outside Steal mode
+        out.says.extend(std::mem::take(&mut self.lock_meet.said));
         self.last = out;
         &self.last
     }
