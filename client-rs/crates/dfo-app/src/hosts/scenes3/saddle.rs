@@ -8,7 +8,7 @@
 use dfo_rulesl::saddle_read::{saddle_read, RideIn, SaddleMotion};
 use dfo_ui_enhanced::play::saddle::{Horse, Saddle, SaddleRequest, Wagon};
 
-use super::{ask, HostOut};
+use super::{ask, HostFrame, HostOut};
 
 #[derive(Default)]
 pub struct SaddleHost {
@@ -17,6 +17,8 @@ pub struct SaddleHost {
     pub open: Option<bool>,
     /// The read the panel stands on now.
     pub shown: Option<Saddle>,
+    /// The eye at the last [`SaddleHost::step`], the pace's roll measured from it.
+    eye: Option<[f64; 3]>,
 }
 
 impl SaddleHost {
@@ -69,6 +71,19 @@ impl SaddleHost {
         self.shown.as_ref()
     }
 
+    /// The frame off the host's frame (world.js's saddle wiring): the metres the eye rolled since the last step, the
+    /// transport mode the view carries (the transport window's `Mode`) and the gate (an Enhanced skin, outdoors).
+    // shortcut: the upkeep's saddle(mode) rows, the gallop and walk keys and Horse Cart and Cargo's runtime reads (the
+    // horse's name, the wagon) are not in the app; the read stands on the mode and the pace alone until they are.
+    pub fn step(&mut self, f: &HostFrame) -> Option<&Saddle> {
+        let metres = self.eye.replace(f.eye).map_or(0.0, |e| (f.eye[0] - e[0]).hypot(f.eye[2] - e[2]));
+        if !f.paused {
+            self.motion(f.dt, metres, false, false);
+        }
+        let mode = if f.view.transport.is_empty() { "Foot" } else { f.view.transport.as_str() };
+        self.frame(f.enhanced && f.outside, mode, &RideIn::default(), None, None, [0.0; 3], false, false)
+    }
+
     /// A button pressed: the upkeep's verbs and the dismount go to the server; the view and the panel stay here.
     pub fn press(&mut self, r: SaddleRequest, out: &mut HostOut) {
         let verb = match r {
@@ -106,5 +121,36 @@ mod tests {
         let mut out = HostOut::default();
         h.press(SaddleRequest::Feed, &mut out);
         assert_eq!(out.intents, vec![ask("saddle", "feed", Vec::new())]);
+    }
+
+    #[test]
+    fn the_views_horse_reads_in_the_saddle_and_foot_reads_none() {
+        let view = dfo_intent::WorldView { transport: "Horse".into(), ..Default::default() };
+        let f0 = HostFrame { view: &view, enhanced: true, ..crate::hosts::scenes3::tests::frame_at(0.0) };
+        let mut h = SaddleHost::default();
+        assert!(h.step(&f0).is_some_and(|s| s.mode == "Horse"));
+        let f1 = HostFrame { eye: [0.5, 1.7, 0.0], ..f0 };
+        let s = h.step(&f1).cloned().expect("astride");
+        assert!(s.speed.is_some_and(|v| v > 0.0), "the pace off the metres rolled");
+        let foot = dfo_intent::WorldView::default();
+        assert!(h.step(&HostFrame { view: &foot, ..f1 }).is_none(), "on foot no saddle");
+    }
+
+    #[test]
+    fn the_views_mode_puts_the_panel_up_and_the_eyes_roll_is_the_pace() {
+        let mut h = SaddleHost::default();
+        let view = dfo_intent::WorldView { transport: "Cart".into(), ..Default::default() };
+        let mut f = crate::hosts::scenes3::tests::frame_at(0.0);
+        f.enhanced = true;
+        f.view = &view;
+        assert_eq!(h.step(&f).map(|s| s.mode.clone()), Some("Cart".into()), "astride: the panel's read");
+        f.eye[0] += 5.0;
+        assert!(h.step(&f).and_then(|s| s.speed).is_some_and(|v| v > 0.0), "the eye rolled: a pace");
+        let foot = dfo_intent::WorldView::default();
+        f.view = &foot;
+        assert!(h.step(&f).is_none(), "on foot: no read");
+        f.enhanced = false;
+        f.view = &view;
+        assert!(h.step(&f).is_none(), "the classic skin: no saddle panel");
     }
 }

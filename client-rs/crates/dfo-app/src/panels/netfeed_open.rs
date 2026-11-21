@@ -1,0 +1,128 @@
+//! The open package's online rows: the rest window, the tutorials book, the social menu of the player in front and
+//! the profile card, filled from what the net world already heard. A row with nothing heard leaves its window closed
+//! (its sample shows offline only).
+
+use dfo_intent::WorldSource;
+use dfo_net::intent::NetWorld;
+use dfo_ui_desk::social::PeerActions;
+use dfo_ui_panes::cards::tutorials::{Page, TutorialsView};
+use dfo_ui_systems::rest::{RestState, RestVitals};
+
+use super::netfeed::PaneRows;
+use super::Feed;
+
+/// How near a player stands for F to open their menu, metres.
+// CLIENT-DECIDES: the nearest within reach stands for the JS's ray pick (player/socialPick.js).
+// shortcut: no ray or concealment test; upgrade when the scene's pick reaches the panels.
+const PEER_REACH: f64 = 3.0;
+
+/// The rest window's reads online: the world's vitals and its clock.
+struct NetRest {
+    vitals: RestVitals,
+    clock: (u32, u32),
+}
+
+impl RestState for NetRest {
+    // the window runs no session until the player picks one (restWindow.js, the session the host starts)
+    fn hours(&self) -> i64 {
+        0
+    }
+    fn vitals(&self) -> Option<RestVitals> {
+        Some(self.vitals)
+    }
+    fn world_clock(&self) -> Option<(u32, u32)> {
+        Some(self.clock)
+    }
+}
+
+/// The open package's rows into `feed`.
+pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
+    let view = world.view();
+    let hud = view.hud;
+    if rows.online && hud.health.1 > 0.0 {
+        // restWindow.js restVitalsLine: the entity's health, its maximum, fatigue and magicka
+        let vitals = RestVitals {
+            health: hud.health.0 as f64,
+            max_health: hud.health.1 as f64,
+            fatigue: hud.fatigue.0 as f64,
+            magicka: hud.magicka.0 as f64,
+        };
+        let m = u32::from(view.minute);
+        feed.rest = Some(Box::new(NetRest { vitals, clock: (m / 60, m % 60) }));
+    }
+    if feed.tutorials.is_none() {
+        feed.tutorials = Some(tutorials_view());
+    }
+    feed.peer_menu = peer_in_front(world).map(|peer| {
+        // world.js peerActsFor: the social picture's actionsFor, Inspect always
+        let a = world.social.picture.actions_for(&peer);
+        let acts = PeerActions {
+            can_friend: a.can_friend,
+            can_invite: a.can_invite,
+            why_not_friend: a.why_not_friend.map(str::to_string),
+            why_not_invite: a.why_not_invite.map(str::to_string),
+            can_inspect: Some(true),
+            ..PeerActions::default()
+        };
+        (world.open.name_of(&peer), peer, acts)
+    });
+    feed.profile_card = world.open.profile();
+    if let Some(door) = world.open.take_door() {
+        // egClient.js askStart / the boards' door; brokerDoor.js, bountyDoor.js through `OpenBook::want_door`
+        world.set_door(door);
+    }
+    if rows.online {
+        board::fill_board(feed, world);
+    }
+}
+
+/// The nearest player within reach of the player's feet.
+fn peer_in_front(world: &NetWorld) -> Option<String> {
+    let here = world.here?;
+    let d = |p: &[f64; 3]| (0..3).map(|i| (p[i] - here[i]).powi(2)).sum::<f64>().sqrt();
+    world
+        .near
+        .iter()
+        .map(|(id, at)| (id, d(at)))
+        .filter(|(_, r)| *r <= PEER_REACH)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(id, _)| id.clone())
+}
+
+/// tutorialsPane.js's book: every page of the catalogue (dfo-sysb's port of `TUTORIALS`), the popups on.
+// shortcut: the pages read and the popups' switch are not read from the prefs shelf; upgrade when the shelf is fed.
+fn tutorials_view() -> TutorialsView {
+    use dfo_sysb::swb::tutorials::{tutorial_groups, tutorials};
+    let pages = tutorials(true)
+        .iter()
+        .map(|t| Page {
+            id: t.id.clone(),
+            group: t.group.clone(),
+            title: t.title.clone(),
+            trigger: t.trigger.clone(),
+            body: t.body.clone(),
+            points: t.points.clone(),
+        })
+        .collect();
+    TutorialsView { pages, groups: tutorial_groups().to_vec(), seen: Default::default(), popups_on: true }
+}
+
+#[path = "netfeed_open_board.rs"]
+mod board;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn online_the_rest_reads_the_world_and_f_finds_the_player_in_front() {
+        let mut w = NetWorld::new();
+        w.here = Some([0.0, 0.0, 0.0]);
+        w.near = vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0])];
+        let mut f = Feed::default();
+        fill_open(&mut f, &mut w, &PaneRows { online: true, ..Default::default() });
+        assert_eq!(f.peer_menu.as_ref().map(|m| m.1.as_str()), Some("p1"));
+        assert!(f.tutorials.as_ref().is_some_and(|t| !t.pages.is_empty()));
+        assert!(f.profile_card.is_none());
+    }
+}

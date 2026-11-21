@@ -288,11 +288,18 @@ fn shop_ask(i: &ShopIntent) -> Option<ShopAsk> {
     })
 }
 
+/// The door the world opens the travel map at for a teleport (world.js openTeleportMap, portalStoneHost.js).
+pub const TELEPORT_MAP_DOOR: &str = "teleportmap";
+
 /// The screen the world has open, the most pressing first: a question, a trade, a talk, the rollout, a shop popup,
 /// the traders page.
 fn world_screen(p: &Player) -> Option<Screen> {
     if p.prompt.is_some() {
         return Some(Screen::Prompt);
+    }
+    // the guild's teleport service and a portal stone open the travel map armed (world.js openTeleportMap)
+    if p.door.as_deref() == Some(TELEPORT_MAP_DOOR) {
+        return Some(Screen::Travel);
     }
     if p.trade.is_some() {
         return Some(Screen::Trade);
@@ -426,6 +433,8 @@ enum Ask {
     TravelFind,
     /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
     TravelPick(Vec<String>),
+    /// The teleport popup over the armed map's pick (teleportPopUp.js), its destination.
+    Teleport(String),
     /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
     SpellRename(usize),
     /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
@@ -477,6 +486,9 @@ enum Act {
 /// The screen states the player sees through, and the window up, if any.
 pub struct Screens {
     open: Option<(Screen, Window)>,
+    /// travelMapWindow.js `teleportationTravel`: the map open now was armed for a teleport (activateTeleportationTravel),
+    /// one visit only.
+    teleport_arm: bool,
     pub art: Option<ScreenArt>,
     /// The player's settings and bindings, kept on this computer.
     pub store: Store,
@@ -489,6 +501,7 @@ pub struct Screens {
     pub cues: crate::sound::CueBus,
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
+    pub save_row: bool, // pkg-panels-open
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -502,6 +515,8 @@ pub struct Screens {
     clock: f64,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// pkg-dungeon: the dungeon meshes the automap reveal has seen, for the classic window's plan (None outside).
+    pub dungeon_seen: Option<std::collections::HashSet<usize>>,
     /// The town map's view mode: it outlives a close, as the JS window's module-scope mode does.
     map_mode: ViewMode,
     /// The town map's background a hotkey picked (`extautomap::BACKGROUND_NAMES`), kept across closes as the JS's
@@ -826,7 +841,10 @@ impl JournalState for Shows<'_> {
         let entries = match mode {
             JournalMode::ActiveQuests => &self.ctx.player.quests,
             JournalMode::Notebook => &self.ctx.player.notes,
-            JournalMode::FinishedQuests | JournalMode::Messages => return Vec::new(),
+            JournalMode::FinishedQuests => &self.ctx.player.finished,
+            // notebook.js: the messages are the unsaved ring (`messages`, never in the save), empty after a load;
+            // shortcut: online the quest machine's messages do not reach the ring yet.
+            JournalMode::Messages => return Vec::new(),
         };
         let token = |l: &String| JournalToken { kind: TokenKind::Text, text: l.clone() };
         entries.iter().map(|e| e.iter().map(token).collect()).collect()
@@ -843,6 +861,7 @@ impl Screens {
     pub fn new(art: Option<ScreenArt>, config: Option<&std::path::Path>) -> Screens {
         Screens {
             open: None,
+            teleport_arm: false,
             art,
             store: Store::open(config),
             bindings: Bindings::open(config),
@@ -850,6 +869,7 @@ impl Screens {
             sounds: Vec::new(),
             cues: crate::sound::CueBus::default(),
             overhauls: false,
+            save_row: false, // pkg-panels-open
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -857,6 +877,7 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             plan_due: false,
+            dungeon_seen: None,
             map_mode: ViewMode::Original,
             ext_background: None,
             town: None,
@@ -916,6 +937,7 @@ impl Screens {
                 Ok(w) => {
                     // pkg-screens: travelMapWindow.js:checkLocationDiscovered, online the save's discovery set.
                     w.known = p.discovered.clone().map(|v| v.into_iter().collect());
+                    self.teleport_arm = p.door.as_deref() == Some(TELEPORT_MAP_DOOR);
                     Window::Travel(TravelMap::new(Filters::default()))
                 }
                 Err(e) => {
@@ -1055,6 +1077,8 @@ impl Screens {
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
             // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
             (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
+            // teleportPopUp.js Yes: the teleport asked of the world under the popup's name, as panes.rs's popup asks it
+            (Ask::Teleport(name), _) if yes => self.intents.push(ui_ask("teleport", "Teleport", vec![name])),
             (Ask::TravelPick(names), BoxAnswer::Pick(i)) => {
                 if let Some(name) = names.get(i) {
                     self.travel_find(name);
@@ -1324,6 +1348,7 @@ impl Screens {
                     PauseIntent::Continue => Act::Close,
                     PauseIntent::ExitToMenu => Act::Open(Screen::Menu),
                     PauseIntent::Save | PauseIntent::Load => {
+                        self.save_row = true; // pkg-panels-open: pauseWindow.js openSave, the save window where a slot store is
                         pw.note(vec!["The server keeps your game.".into()]);
                         Act::None
                     }
@@ -1409,6 +1434,18 @@ impl Screens {
                 };
                 match a {
                     TravelIntent::Close => Act::Close,
+                    // travelMapWindow.js:_pick under `teleportationTravel`: the teleport popup, no journey
+                    // shortcut: the popup is the yes/no message box over its words, not TELE00I0's art; upgrade by
+                    // mounting dfo_ui_panes' TeleportPopUp here.
+                    TravelIntent::Travel { region, map_index } if self.teleport_arm => {
+                        match world.name_of(region, map_index) {
+                            Some(name) => {
+                                let rows = vec![format!("Teleport to {name}?")];
+                                Act::Ask(Ask::Teleport(name), rows, BoxKind::YesNo)
+                            }
+                            None => Act::None,
+                        }
+                    }
                     TravelIntent::Travel { region, map_index } => match world.pixel_of(region, map_index) {
                         Some((px, py)) => Act::SendClose(Intent::Travel { px, py }),
                         None => Act::Close,
@@ -1531,6 +1568,12 @@ impl Screens {
                         Act::None
                     }
                     SpellIntent::BuyConfirmed(i) => Act::SendClose(ui_ask("spellbook", "buy", vec![i.to_string()])),
+                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
+                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
+                    SpellIntent::PickIcon(i) => {
+                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
+                        // pkg-panels-open
+                    }
                     _ => Act::None,
                 }
             }
@@ -1875,7 +1918,8 @@ impl Screens {
                 art.update_doll(gpu, ctx.player);
             }
             Window::Automap(v) if self.plan_due => {
-                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode);
+                let seen = self.dungeon_seen.as_ref().filter(|_| v.frame.is_none());
+                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode, seen);
                 self.plan_due = false;
             }
             _ => {}
@@ -2254,5 +2298,12 @@ mod tests {
         assert_eq!(bay_pixel(Some(&at(200, 150))), Some((200, 150)));
         assert_eq!(bay_pixel(Some(&at(-300, 150))), None, "past the Bay");
         assert_eq!(bay_pixel(None), None);
+    }
+
+    #[test]
+    fn the_teleport_door_opens_the_travel_map_armed() {
+        let p = Player { door: Some(TELEPORT_MAP_DOOR.into()), ..Player::default() };
+        assert_eq!(world_screen(&p), Some(Screen::Travel));
+        assert_eq!(world_screen(&Player::default()), None);
     }
 }

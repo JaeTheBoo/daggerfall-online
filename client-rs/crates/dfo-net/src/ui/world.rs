@@ -108,7 +108,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &WorldBooks) -> Option<U
             None => UiRoute::Refused,
         },
         ("egstart", "Rehearse") => eg_open(books, true, 0, &[]),
-        ("egstart", "Boards") => Local("egBoardWindow.js: the boards window"),
+        ("egstart", "Boards") => account(ar::account_eg_board()), // pkg-panels-trade: egBoardWindow.js openEgBoard asks accountEg.board
         ("egpanel", "Take") => match a.i64("", 0) {
             Some(v) => eg("pick", json!({ "v": v })),
             None => UiRoute::Refused,

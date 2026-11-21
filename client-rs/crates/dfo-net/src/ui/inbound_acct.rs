@@ -1,0 +1,943 @@
+//! pkg-panels-acct: the account-side windows' state, read from what dfo-net already receives (the character record
+//! the account service and the relay hand over). Each reader names the JS rule it ports.
+
+use serde_json::Value;
+
+use super::Ask;
+
+/// src/systems/court.js `totalGoldAmount`: the purse and the letters of credit.
+pub fn total_gold(record: &Value) -> f64 {
+    dfo_rulesd::systems::act_place::total_gold_amount(record)
+}
+
+/// The pack's items, in the record's order.
+pub fn pack_items(record: &Value) -> impl Iterator<Item = &Value> {
+    record.get("items").and_then(Value::as_array).into_iter().flatten()
+}
+
+fn s<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or_default()
+}
+
+/// src/ui/item/itemMakerWindow.js `itemMakerFilter`: whether `item` is listed on `tab` (the tab's JS name).
+// shortcut: keptEnchantments is read as "no enchantments, not legendary"; a crafted jewel, an identified Rare and a
+// Gilded piece (enchanting.js craftedJewelRecipe/rareKeeps/gildedKeeps) are refused here. Upgrade when those three
+// are ported to Rust.
+pub fn item_maker_filter(item: &Value, tab: &str) -> bool {
+    if s(item, "rarity") == "legendary" || s(item, "rarity") == "aetheric" {
+        return false;
+    }
+    if item.get("enchantments").and_then(Value::as_array).is_some_and(|l| !l.is_empty()) {
+        return false;
+    }
+    let group = s(item, "group");
+    if group == "UselessItems2" || item.get("potionRecipe").is_some_and(|p| !p.is_null()) {
+        return false;
+    }
+    let weapon_or_armor =
+        (group == "Weapons" || group == "Armor") && !(group == "Weapons" && s(item, "name") == "Arrow");
+    match tab {
+        "WeaponsAndArmor" => weapon_or_armor,
+        "Ingredients" => group == "Gems",
+        "ClothingAndMisc" => matches!(group, "MensClothing" | "WomensClothing" | "Jewellery"),
+        _ => false,
+    }
+}
+
+/// An item's stack (`stackCount`, 1 when absent).
+pub fn stack_count(item: &Value) -> u32 {
+    item.get("stackCount").and_then(Value::as_u64).unwrap_or(1) as u32
+}
+
+/// src/ui/holdingsPages.js `stableProviderFor`'s `hasHorse`/`hasCart` over the record's pack (inventory_session's
+/// has_horse/has_cart, as pane_feed's transport rows read them).
+pub fn stable_owned(record: &Value) -> (bool, bool) {
+    let items = record.get("items").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+    let o = crate::pane_feed::transport_owned(items, false);
+    (o.horse, o.cart)
+}
+
+/// The account answers the account-side windows read, kept as dfo-net hears them (`NetWorld::acct`). Each answer is
+/// kept whole (its `data`), the latest one standing; the windows read them in dfo-app's `fill_acct`.
+#[derive(Debug, Default)]
+pub struct AcctBook {
+    /// skyWindow's Accept (revenantCompanions.js `setSwornStars`): the sworn revenant's stars, for the app's revenant
+    /// book to write (taken by the feed).
+    pub sworn_stars: Option<Vec<String>>,
+    /// captainTreeWindow's Accept (captainLedger `setTree`): the captain's stars, read over the save's ledger tree.
+    pub captain_tree: Option<Vec<String>>,
+    /// The realm record joined (`/v1/realm/join`'s `{ id, lease, seq }`), for realmSaves.js `realmGoldAct`.
+    pub realm: Option<(String, String, f64)>,
+    /// `accountDecor.list` (POST /v1/homes/decor): the room's decor view (src/ui/decorPanel.js `view`).
+    pub decor: Option<Value>,
+    /// `accountHomes.rooms` (POST /v1/homes/rooms): the house's rooms to rent (decorPanel.js Rent view).
+    pub rooms: Option<Value>,
+    /// `realmLineages` (POST /v1/realm/lineages): the account's families (src/systems/realmSaves.js `realmLineages`).
+    pub lineages: Option<Vec<Value>>,
+    /// The festival as the service last said it (src/systems/festival/festivalClient.js `learn`).
+    pub festival: Festival,
+    /// The festival town's answer (`accountFestival.town`, POST /v1/festival/town): its Hearth Offerings.
+    pub town: Option<Value>,
+    /// The character's Firmament record (src/net/firmament/firmamentBook.js `apply`), from `accountFirmament.*`.
+    pub firmament: Option<Firmament>,
+    /// The account's wardrobe (`readAccount`'s `data.wardrobe`, and each wear's answer, which is the wardrobe after
+    /// it): what the Collections page and the Wyrd Sister read as held and worn.
+    pub wardrobe: Option<Value>,
+    /// The house the decor asks name: its map id and building key (the home door's row, set by the game layer).
+    pub house: Option<(Value, Value)>,
+    /// The Firmament window's edits not yet accepted (firmamentWindow.js `pending`): `None` is the record's tree.
+    pub firm_pending: Option<dfo_powers::firmament::Tree>,
+    /// The character played, as the last [`AcctBook::shown`] named it.
+    character: Option<String>,
+    /// The window shown now ([`AcctBook::shown`]).
+    shown: Option<String>,
+    asks: Vec<Ask>,
+}
+
+/// festivalClient.js `_state`: every count `None` until an answer says it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Festival {
+    pub cakes: Option<i64>,
+    pub bowls: Option<i64>,
+    pub wares: Vec<String>,
+    pub given: Option<i64>,
+    pub taken: Option<i64>,
+    pub open: Option<bool>,
+    pub today: Option<i64>,
+    /// The UTC day `today` was said in, and the day the service said the finds are all found.
+    pub today_day: Option<f64>,
+    pub full_day: Option<f64>,
+    /// Whether any answer was heard.
+    pub heard: bool,
+}
+
+/// firmamentBook.js `state`'s record: the tree and the purses.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Firmament {
+    pub tree: dfo_powers::firmament::Tree,
+    pub renown: f64,
+    pub stars: f64,
+    pub craft: f64,
+}
+
+fn safe_int(v: Option<&Value>) -> Option<i64> {
+    v.and_then(Value::as_f64).filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0).map(|n| n as i64)
+}
+
+impl Festival {
+    /// festivalClient.js `learn(d)` at the wall instant `now_ms` (the day a count was said in).
+    pub fn learn(&mut self, d: &Value, now_ms: f64) {
+        if !d.is_object() {
+            return;
+        }
+        self.heard = true;
+        let day = dfo_trades::festival::rest::utc_day(now_ms / 1000.0);
+        let count = |k: &str| safe_int(d.get(k)).filter(|n| *n >= 0);
+        if let Some(c) = count("cakes") {
+            self.cakes = Some(c);
+        }
+        if let Some(b) = count("bowls") {
+            self.bowls = Some(b);
+        }
+        if let Some(w) = d.get("wares").and_then(Value::as_array) {
+            let col: Vec<String> = w.iter().map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string)).collect();
+            self.wares = dfo_trades::festival::festival_wares_held(&col.join(" "));
+        }
+        if let Some(g) = safe_int(d.get("given")) {
+            self.given = Some(g);
+        }
+        if let Some(t) = safe_int(d.get("taken")) {
+            self.taken = Some(t);
+        }
+        if let Some(o) = d.get("open").and_then(Value::as_bool) {
+            self.open = Some(o);
+        }
+        if let Some(t) = count("today") {
+            self.today = Some(t);
+            self.today_day = Some(day);
+        }
+        if d.get("capped") == Some(&Value::Bool(true)) || d.get("error").and_then(Value::as_str) == Some("capped") {
+            self.full_day = Some(day);
+        }
+    }
+}
+
+impl Firmament {
+    /// firmamentBook.js `apply(data)` over the record kept (or the empty one): each field the answer says.
+    pub fn apply(prev: Option<&Firmament>, d: &Value) -> Firmament {
+        let mut f = prev.cloned().unwrap_or(Firmament {
+            tree: dfo_powers::firmament::Tree::default(),
+            renown: 1.0,
+            stars: 0.0,
+            craft: 0.0,
+        });
+        f.tree = dfo_powers::firmament::law::unpack_tree(d.get("tree").and_then(Value::as_str).unwrap_or(""));
+        let int = |k: &str| safe_int(d.get(k)).map(|n| n as f64);
+        f.renown = int("renown").unwrap_or(f.renown);
+        f.stars = int("stars").unwrap_or(f.stars);
+        f.craft = int("craft").unwrap_or(f.craft);
+        f
+    }
+}
+
+impl AcctBook {
+    /// The service's answer to `ask`: kept when it is one the windows read. Whether it was.
+    pub fn heard(&mut self, ask: &Ask, answer: &Value, now_ms: f64) -> bool {
+        let ok = answer.get("ok") == Some(&Value::Bool(true));
+        let data = answer.get("data").unwrap_or(&Value::Null);
+        match ask.route {
+            "accountDecor.list" if ok => self.decor = Some(data.clone()),
+            "accountHomes.rooms" if ok => self.rooms = Some(data.clone()),
+            // realmSaves.js realmLineages: `Array.isArray(r.data?.lineages) ? r.data.lineages : []`
+            "realmLineages" if ok => {
+                self.lineages = Some(data.get("lineages").and_then(Value::as_array).cloned().unwrap_or_default());
+            }
+            "accountFestival.town" if ok => {
+                self.festival.learn(data, now_ms);
+                self.town = Some(data.clone());
+            }
+            // festivalClient.js: every festival answer is learnt (a refusal's `capped` too)
+            r if r.starts_with("accountFestival.") => {
+                self.festival.learn(if ok { data } else { answer }, now_ms);
+                return false;
+            }
+            // accountFlow.js / festivalClient.js loadWardrobe: the account's wardrobe
+            "readAccount" if ok => match data.get("wardrobe") {
+                Some(w) if w.is_object() => self.wardrobe = Some(w.clone()),
+                _ => return false,
+            },
+            // accountClient.js equipTitle/equipAura/equipIcon/equipArmory: the wardrobe after the write
+            "equipTitle" | "equipAura" | "equipIcon" | "equipArmory" if ok && data.is_object() => {
+                let w = self.wardrobe.get_or_insert_with(|| Value::Object(Default::default()));
+                if let (Some(w), Some(d)) = (w.as_object_mut(), data.as_object()) {
+                    w.extend(d.iter().map(|(k, v)| (k.clone(), v.clone())));
+                }
+                return false;
+            }
+            "accountFirmament.state" | "accountFirmament.set" | "accountFirmament.respec" if ok => {
+                // realmGoldAct: the service says when the record moved (`data.realm.seq`)
+                if let (Some(r), Some(seq)) = (self.realm.as_mut(), data.pointer("/realm/seq").and_then(Value::as_f64))
+                {
+                    r.2 = seq;
+                }
+                // firmamentBook.js: `set` and `respec` answer the tree as it stands now, as `state` does
+                if data.get("tree").is_some() {
+                    self.firmament = Some(Firmament::apply(self.firmament.as_ref(), data));
+                    // the window's edits are what was sent: the record now stands for them
+                    if ask.route != "accountFirmament.state" {
+                        self.firm_pending = None;
+                    }
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    /// The realm join's answer (`data`): the record's id, lease and sequence (realmSaves.js `rejoin`).
+    pub fn joined(&mut self, data: &Value) {
+        let id = data.get("id").and_then(Value::as_str);
+        let lease = data.get("lease").and_then(Value::as_str);
+        let seq = data.get("seq").and_then(Value::as_f64);
+        self.realm = match (id, lease, seq) {
+            (Some(i), Some(l), Some(q)) => Some((i.into(), l.into(), q)),
+            _ => None,
+        };
+    }
+
+    /// Online, the room the player stands in (`online.room`): a building's room names its house, as worldModes.js's
+    /// interior `stand` asks the decor of `homeTownOf(b)` and `b.buildingKey` (service_acts.rs `tavernSeat` reads the
+    /// pair back from the room key). Any other room names none.
+    pub fn stood(&mut self, room: Option<&str>) {
+        let house = room.and_then(dfo_rulesd::systems::service_acts::tavern_seat).map(|(m, b)| (m.into(), b.into()));
+        if house != self.house {
+            self.house = house;
+            // the decor window reads again for the new house
+            self.shown = None;
+        }
+    }
+
+    /// The Firmament window's tree as it stands (the pending edits, else the record's).
+    pub fn firm_tree(&self) -> Option<dfo_powers::firmament::Tree> {
+        self.firm_pending.clone().or_else(|| self.firmament.as_ref().map(|f| f.tree.clone()))
+    }
+
+    /// A Firmament window press (src/ui/firmamentWindow.js `allocate`, `refund`, the bar's Discard, Accept and Respec):
+    /// Learn and Remove change the pending tree here; Accept sends it (firmamentBook.js `commit`/`send`, under a fresh
+    /// `mintFirmRid` id), Respec asks the service (`respec`). `None` for a press that is not the Firmament's.
+    pub fn press(&mut self, ask: &dfo_intent::UiAsk) -> Option<super::UiRoute> {
+        use super::UiRoute;
+        use dfo_powers::firmament::tree::{firm_node, Kind};
+        use dfo_powers::firmament::{law, Tree};
+        match (ask.screen.as_str(), ask.verb.as_str()) {
+            ("sky", "Commit") => {
+                self.sworn_stars = Some(sky_ids(&ask.args));
+                return Some(UiRoute::Window);
+            }
+            ("captain", "setTree") => {
+                self.captain_tree = Some(sky_ids(&ask.args));
+                return Some(UiRoute::Window);
+            }
+            ("firmament", _) => {}
+            _ => return None,
+        }
+        let f = self.firmament.as_ref()?;
+        let (stars, craft) = (f.stars, f.craft);
+        let mut t = self.firm_tree().unwrap_or_default();
+        let key = ask.args.first().map(String::as_str).unwrap_or("");
+        let kind = firm_node(key).map(|n| n.kind);
+        match ask.verb.as_str() {
+            "Learn" => {
+                if t.start.is_none() {
+                    // a birthsign first
+                    if kind != Some(Kind::Start) {
+                        return Some(UiRoute::Window);
+                    }
+                    t = Tree { start: Some(key.into()), keys: Vec::new() };
+                } else {
+                    // refusalOf: a way open, and the purse fits it (law `fits`)
+                    let path = law::path_to(&t, key);
+                    let mut keys = t.keys.clone();
+                    keys.extend(path.iter().cloned());
+                    if path.is_empty() || !law::fits(&keys, stars, craft) {
+                        return Some(UiRoute::Window);
+                    }
+                    t.keys = keys;
+                }
+            }
+            "Remove" => {
+                if kind == Some(Kind::Start) {
+                    if t.start.as_deref() == Some(key) {
+                        t = Tree::default();
+                    }
+                } else {
+                    let takes = law::refund_takes(&t, key);
+                    t.keys.retain(|k| !takes.contains(k));
+                }
+            }
+            "Discard" => {
+                self.firm_pending = None;
+                return Some(UiRoute::Window);
+            }
+            // openShare: the build code is on the side panel (CLIENT-DECIDES)
+            "Share" => return Some(UiRoute::Window),
+            "Accept" | "Respec" => {
+                let ch = self.character.clone().map_or(Value::Null, Value::String);
+                let mut b = [0u8; 15];
+                // CLIENT-DECIDES: the id's bytes from the OS (the JS's crypto.getRandomValues)
+                let _ = getrandom::fill(&mut b);
+                let rid = Value::String(dfo_powers::firmament::book::mint_firm_rid(&b));
+                let a = if ask.verb == "Accept" {
+                    crate::account_routes::account_firmament_set(&ch, &Value::String(law::pack_tree(&t)), &rid)
+                } else {
+                    // firmamentBook.js `respec` through realmSaves.js `realmGoldAct`: the realm record's
+                    // { id, lease, seq } as joined. No realm: 'realm-needed', asked of no one.
+                    // shortcut: one try (REALM_ACT_TRIES' retries on a transient word are not made), and no region
+                    // (the wallet's). Upgrade when the client keeps a realm session.
+                    let Some(at) = self.realm.as_ref() else { return Some(UiRoute::Refused) };
+                    let at = serde_json::json!({ "id": at.0, "lease": at.1, "seq": at.2 });
+                    crate::account_routes::account_firmament_respec(&ch, &rid, &at, &Value::Null)
+                };
+                return Some(a.map_or(UiRoute::Refused, |a| {
+                    self.asks.push(a);
+                    UiRoute::Window
+                }));
+            }
+            _ => return None,
+        }
+        self.firm_pending = (Some(&t) != self.firmament.as_ref().map(|f| &f.tree)).then_some(t);
+        Some(UiRoute::Window)
+    }
+
+    /// The window shown now (its `PanelId` name), and the character played. A window opened sends the reads its JS
+    /// sends on opening, once per opening (the answers land through [`AcctBook::heard`]).
+    pub fn shown(&mut self, panel: Option<&str>, character: Option<&str>) {
+        if self.shown.as_deref() == panel {
+            return;
+        }
+        self.shown = panel.map(str::to_string);
+        self.character = character.map(str::to_string);
+        use crate::account_routes as r;
+        let null = Value::Null;
+        let ch = character.map_or(Value::Null, |c| Value::String(c.into()));
+        let asks: Vec<Result<Ask, _>> = match panel {
+            // decorPanel.js: the room's view and, for an owner, its rooms (decorHost's `load`)
+            // asked once the house is known (`house`: the home door's row offline, the stood room online, `stood`)
+            Some("decor") => match &self.house {
+                Some((m, b)) => vec![r::account_decor_list(m, b, &null, &null), r::account_homes_rooms(m, b, &ch)],
+                None => vec![],
+            },
+            // familyPages.js setFamilyProvider: the provider reads the lines realmLine.js `pull` keeps
+            Some("family") => vec![r::realm_lineages()],
+            // witchesHost.js wyrd deps `load`: refreshFestival (accountFestival.mine)
+            Some("wyrd") => vec![r::account_festival_mine(), r::read_account()],
+            // collectionsPage.js: the account's wardrobe (accountFlow.js readAccount)
+            Some("collections") => vec![r::read_account()],
+            // firmamentBook.js `read`: the character's tree and purses
+            Some("firmament" | "sky" | "growth") if character.is_some() => vec![r::account_firmament_state(&ch)],
+            _ => vec![],
+        };
+        self.asks.extend(asks.into_iter().flatten());
+    }
+
+    /// The reads owed the service now, oldest first.
+    pub fn take_asks(&mut self) -> Vec<Ask> {
+        std::mem::take(&mut self.asks)
+    }
+}
+
+pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
+
+/// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
+/// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
+// shortcut: no quest machine runs here, so a begun line's step stands as running (CLIENT-DECIDES); the needs (Renown,
+// the Starfall, the rule switches) read as not holding, and the claims' refusals as none. Upgrade when the quest
+// bridge's questLog reaches the client.
+pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
+    use dfo_quest::questlines::layer::LineRecord;
+    use dfo_quest::questlines::lines::{line_by_id, LineProbe, Need};
+    struct Probe<'a>(i64, &'a std::collections::BTreeMap<String, LineRecord>);
+    impl LineProbe for Probe<'_> {
+        fn level(&self) -> i64 {
+            self.0
+        }
+        fn line_done(&self, id: &str) -> bool {
+            self.1.get(id).is_some_and(|r| r.done)
+        }
+        fn online(&self) -> bool {
+            true
+        }
+        fn registered(&self) -> bool {
+            true
+        }
+        fn need(&self, _: Need) -> bool {
+            false
+        }
+    }
+    let mut lines = std::collections::BTreeMap::new();
+    for (id, r) in record.pointer("/quest/questlines/lines").and_then(Value::as_object).into_iter().flatten() {
+        let (Some(l), true) = (line_by_id(id), r.is_object()) else { continue };
+        let b = |k: &str| {
+            r.get(k).is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0))
+        };
+        let step = safe_int(r.get("step")).unwrap_or(0).clamp(0, l.steps.len() as i64) as usize;
+        let num = |k: &str| r.get(k).and_then(Value::as_f64).filter(|f| f.is_finite()).unwrap_or(0.0);
+        let map = |k: &str| r.get(k).and_then(Value::as_object);
+        lines.insert(
+            id.clone(),
+            LineRecord {
+                step,
+                done: b("done") || step >= l.steps.len(),
+                wait: num("wait"),
+                begun: num("begun"),
+                lettered: num("lettered"),
+                stalled: b("stalled"),
+                retry: b("retry"),
+                aside: b("aside"),
+                taken: true,
+                outcomes: map("outcomes")
+                    .map(|m| m.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
+                    .unwrap_or_default(),
+                claims: map("claims")
+                    .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect())
+                    .unwrap_or_default(),
+            },
+        );
+    }
+    let level = record.get("level").and_then(Value::as_f64).unwrap_or(1.0).max(1.0) as i64;
+    let probe = Probe(level, &lines);
+    // a begun line's step quest: running (see the shortcut above)
+    let running = |q: &str| {
+        lines
+            .iter()
+            .any(|(id, r)| !r.done && line_by_id(id).and_then(|l| l.steps.get(r.step)).is_some_and(|s| s.quest == q))
+    };
+    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &|q| running(q).then_some(false), &|_, _| None)
+}
+
+/// A sky's Commit arguments: the ids, or one `["a", "b"]` list as the window's request prints it.
+fn sky_ids(args: &[String]) -> Vec<String> {
+    match args {
+        [one] if one.starts_with('[') => serde_json::from_str(one).unwrap_or_default(),
+        _ => args.to_vec(),
+    }
+}
+
+/// One piece a Reforge page lists (src/ui/reforgeWindow.js `mountReforgeWindow`'s rows), as reforge.js's law reads it.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ForgeRow {
+    /// `nameOf(it)` (itemLongName) and `tierLabel(it)`.
+    pub name: String,
+    pub tier: String,
+    /// The page's price: the Reforge's (`reforgePrice`), the Imbue's (`imbuePrice`), as shards and gold.
+    pub price: Option<(f64, f64)>,
+    /// The Salvage's shards (`salvageShards`).
+    pub shards: f64,
+    /// The row's own press's refusal word (`salvageRefusal`, `imbueRefusal`), `None` when it may be pressed.
+    pub why: Option<&'static str>,
+    /// The Imbue's target tier (`imbueTarget`).
+    pub to: Option<&'static str>,
+    /// The Reforge's card: identified, and each line (`affixLine`) with its Reforge's and Hone's refusal where the line
+    /// takes one (`Some(None)`: it may be pressed).
+    pub identified: bool,
+    pub lines: Vec<(String, Press, Press)>,
+    /// `honePrice(it)`.
+    pub hone: Option<(f64, f64)>,
+    /// The line under the name beside the tier: the Lift's `curseLine(it)`, the Sockets' `socketLine(it)`.
+    pub note: String,
+    /// renderSockets' card (GEM1): each set gem (`socketsOf`) with its line, Extract's price and refusal and Unset's
+    /// refusal; the empty sockets; the pack's gems offered (`gemsHeld`) with `setGemRefusal`.
+    pub gems: Vec<GemSet>,
+    pub empty: usize,
+    pub choices: Vec<(String, Option<&'static str>)>,
+}
+
+/// A set gem on renderSockets' card.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct GemSet {
+    /// The socket's index (`at`), the gem's name (`GEM_NAMES`) and `${name}: ${affixLabel(gemLine(it, gem))}`.
+    pub at: usize,
+    pub gem: String,
+    pub line: String,
+    pub extract: f64,
+    pub extract_why: Option<&'static str>,
+    pub unset_why: Option<&'static str>,
+}
+
+/// renderCodex's row (lootCodex.js `codexRows`, `codexGilded`): withheld until found.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CodexRow {
+    pub id: String,
+    pub kind: &'static str,
+    pub name: Option<String>,
+    pub group: String,
+    pub day: Option<f64>,
+    pub hint: String,
+    /// The found record's lines (`affixLine`), `powerLine` and lore.
+    pub lines: Vec<String>,
+}
+
+/// renderImprint's row: a Rare, its `imprintLine`, and its choices (`imprintChoices`) with `imprintRefusal`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ImprintRow {
+    pub name: String,
+    pub tier: String,
+    pub now: String,
+    pub choices: Vec<(String, Option<&'static str>)>,
+}
+
+/// renderScry's row: `SCRY_FAMILY_WORDS[f]`, `familyPlaces(f)` and `scryRefusal`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ScryRow {
+    pub family: &'static str,
+    pub words: String,
+    pub places: String,
+    pub why: Option<&'static str>,
+}
+
+/// A line's press: `None` none on the line, `Some(None)` it may be pressed, `Some(Some(why))` refused.
+pub type Press = Option<Option<&'static str>>;
+
+/// The Reforge pages' model (reforgeWindow.js `render`'s rows) over the record's pack and purse.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ReforgeModel {
+    /// `shardsHeld(items)` and `totalGoldAmount(player)`.
+    pub shards: f64,
+    pub gold: f64,
+    pub reforge: Vec<ForgeRow>,
+    pub salvage: Vec<ForgeRow>,
+    pub imbue: Vec<ForgeRow>,
+    /// renderLift: `cursedKnown(items)`, each with `liftPrice` (as gold) and `liftRefusal`.
+    pub lift: Vec<ForgeRow>,
+    /// renderSockets' list: the pieces with a socket line (`socketLine`).
+    pub sockets: Vec<ForgeRow>,
+    /// renderCodex's Legendary rows and its count (found, of).
+    pub codex: Vec<CodexRow>,
+    pub imprint: Vec<ImprintRow>,
+    pub scry: Vec<ScryRow>,
+    /// LOOT18 `everyMagic(rows)`: the Magic pieces Salvage may break now and their shards, two at the least.
+    pub every_magic: Option<(usize, f64)>,
+}
+
+fn forge_gen() -> &'static dfo_loot::generate::Gen {
+    static GEN: std::sync::OnceLock<dfo_loot::generate::Gen> = std::sync::OnceLock::new();
+    GEN.get_or_init(|| dfo_loot::generate::Gen::new(dfo_items::ItemRules::new(dfo_items::Rri::default())))
+}
+
+/// reforgeWindow.js `mountReforgeWindow`'s offers over the record: the Reforge's rows (`reforgePrice` and
+/// `reforgeableLines`) and the picked piece's card, the Salvage's (salvageable first, then the classic pieces that say
+/// why) with SALVAGE EVERY MAGIC, and the Imbue's (`imbueTarget`). The law is dfo-rulesd's reforge.rs.
+// shortcut: the realm's locked templates (Binds `realm_locked`) are read as none and the potion book as the default;
+// the Codex lists the Legendaries only (codexGilded and codexSets are not ported), and Scry knows no map rows (scryWhere
+// is the map's), so each family says 'nowhere'. Upgrade when the map's dungeon rows reach the feed.
+pub fn reforge_model(record: &Value) -> ReforgeModel {
+    use dfo_rulesd::systems::reforge::{hone_price, reforge_price, salvage_shards, Forge, Payer};
+    let gen = forge_gen();
+    let rules = &gen.rules;
+    let ladder = dfo_loot::rarity::Ladder::new(rules);
+    let potions = Default::default();
+    let mint = |n: f64| dfo_loot::spoils::gate::welkynd_shards(dfo_loot::spoils::Mint { gen, ladder: &ladder }, n);
+    let forge = Forge {
+        gen,
+        potions: &potions,
+        ladder: &ladder,
+        binds: dfo_rulesc::systems::item::marks::Binds { book: &rules.book, realm_locked: &[] },
+        shards: &mint,
+    };
+    let items: Vec<dfo_items::Item> = pack_items(record).filter_map(dfo_items::Item::from_value).collect();
+    let payer = Payer {
+        items: items.clone(),
+        gold_pieces: record.get("goldPieces").and_then(Value::as_f64).unwrap_or(0.0),
+        ..Payer::default()
+    };
+    let pair = |p: dfo_rulesd::systems::reforge::Price| (p.shards, p.gold);
+    let row = |it: &dfo_items::Item| ForgeRow {
+        name: rules.item_long_name(it, Default::default()),
+        tier: ladder.tier_label(it),
+        identified: dfo_items::inventory::item_is_identified(it),
+        ..ForgeRow::default()
+    };
+    let reforge = items
+        .iter()
+        .filter(|it| reforge_price(it).is_some() && !ladder.reforgeable_lines(it).is_empty())
+        .map(|it| {
+            let may = ladder.reforgeable_lines(it);
+            let hone = ladder.honeable_lines(it);
+            let hp = hone_price(it);
+            let n = it.get("affixes").and_then(Value::as_array).map_or(0, Vec::len);
+            ForgeRow {
+                price: reforge_price(it).map(pair),
+                hone: hp.map(pair),
+                lines: (0..n)
+                    .map(|i| {
+                        (
+                            ladder.affix_line(it, i),
+                            may.contains(&i).then(|| forge.reforge_refusal(it, i as f64, &payer)),
+                            (hp.is_some() && hone.contains(&i)).then(|| forge.hone_refusal(it, i as f64, &payer)),
+                        )
+                    })
+                    .collect(),
+                ..row(it)
+            }
+        })
+        .collect();
+    let refusal = |it: &dfo_items::Item| forge.salvage_refusal(Some(it));
+    let salvage: Vec<ForgeRow> = items
+        .iter()
+        .filter(|it| {
+            salvage_shards(Some(it)) > 0.0
+                && !matches!(refusal(it), Some("aetheric" | "gilded" | "artifact" | "quest" | "off"))
+        })
+        .chain(items.iter().filter(|it| refusal(it) == Some("classic")))
+        .map(|it| ForgeRow { shards: salvage_shards(Some(it)), why: refusal(it), ..row(it) })
+        .collect();
+    let magics: Vec<&dfo_items::Item> = items
+        .iter()
+        .filter(|it| {
+            salvage_shards(Some(it)) > 0.0
+                && !matches!(refusal(it), Some("aetheric" | "gilded" | "artifact" | "quest" | "off"))
+        })
+        .filter(|it| it.get("rarity").and_then(Value::as_str) == Some("magic") && refusal(it).is_none())
+        .collect();
+    let imbue = items
+        .iter()
+        .filter_map(|it| {
+            let to = forge.imbue_target(it)?;
+            Some(ForgeRow {
+                to: Some(to),
+                price: forge.imbue_price(it).map(pair),
+                why: forge.imbue_refusal(it, &payer),
+                ..row(it)
+            })
+        })
+        .collect();
+    let gold = total_gold(record);
+    let lift = dfo_loot::curse::cursed_known(&items)
+        .into_iter()
+        .map(|i| {
+            let it = &items[i];
+            ForgeRow {
+                price: dfo_loot::curse::lift_price(&ladder, it).map(|g| (0.0, g)),
+                why: dfo_loot::curse::lift_refusal(&ladder, it, gold),
+                note: ladder.curse_line(it),
+                ..row(it)
+            }
+        })
+        .collect();
+    let sockets = items
+        .iter()
+        .filter_map(|it| {
+            Some(ForgeRow { note: dfo_loot::rarity::show::socket_line(it)?, ..socket_card(&forge, &payer, it) })
+        })
+        .collect();
+    let codex_rec = record.pointer("/modData/LootCodex").cloned().unwrap_or(Value::Null);
+    let found = |id: &str| dfo_loot::imprint::codex_found_in(&ladder, &codex_rec, id);
+    let codex = codex_rows(&ladder, &codex_rec);
+    let shards = shards_held(&items);
+    let imprint = items
+        .iter()
+        .filter(|it| it.get("rarity").and_then(Value::as_str) == Some("rare"))
+        .map(|it| {
+            let r = row(it);
+            let now = ladder.imprint_line(it);
+            let choices = if now.is_empty() {
+                dfo_loot::imprint::imprint_choices_of(&ladder, it, &found)
+                    .into_iter()
+                    .map(|rec| {
+                        let p = ladder.power_of(&rec.id);
+                        let pn = p.as_ref().and_then(|p| p.get("name")).and_then(Value::as_str).unwrap_or("");
+                        let brief = p.as_ref().and_then(|p| p.get("brief")).and_then(Value::as_str).unwrap_or("");
+                        let brief = if brief.is_empty() { String::new() } else { format!(" - {brief}") };
+                        let why = dfo_loot::imprint::imprint_refusal_of(&ladder, it, &rec.id, shards, gold, &found);
+                        (format!("{pn} (of {}){brief}", rec.name), why)
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            ImprintRow { name: r.name, tier: r.tier, now, choices }
+        })
+        .collect();
+    let scry = dfo_loot::scry::scry_families()
+        .into_iter()
+        .map(|f| {
+            let places = dfo_loot::scry::family_places(f);
+            let mut c = places.chars();
+            let places = c.next().map_or(String::new(), |h| h.to_uppercase().chain(c).collect());
+            ScryRow {
+                family: f,
+                words: dfo_loot::scry::scry_family_words(f).unwrap_or(f).to_string(),
+                places,
+                why: dfo_loot::scry::scry_refusal(ladder.on, f, &[], None, &|_| false, shards, gold),
+            }
+        })
+        .collect();
+    ReforgeModel {
+        codex,
+        imprint,
+        scry,
+        lift,
+        sockets,
+        shards: shards_held(&items),
+        gold: total_gold(record),
+        reforge,
+        salvage,
+        imbue,
+        every_magic: (magics.len() >= 2)
+            .then(|| (magics.len(), magics.iter().map(|it| salvage_shards(Some(it))).sum())),
+    }
+}
+
+/// renderSockets' card over dfo-rulesd's socket law: setGemRefusal, unsetGemRefusal, extractGemRefusal, extractPrice.
+fn socket_card(
+    forge: &dfo_rulesd::systems::reforge::Forge,
+    payer: &dfo_rulesd::systems::reforge::Payer,
+    it: &dfo_items::Item,
+) -> ForgeRow {
+    use dfo_loot::gems::gem_name;
+    let ladder = forge.ladder;
+    let label =
+        |gem: &str| ladder.gem_line(it, gem).map(|l| dfo_loot::rarity::affix::affix_label(&l)).unwrap_or_default();
+    let gems = dfo_loot::rarity::mint::sockets_of(it)
+        .iter()
+        .enumerate()
+        .filter_map(|(at, v)| {
+            let gem = v.as_str().filter(|g| dfo_loot::gems::is_gem_id(g))?;
+            let name = gem_name(gem).unwrap_or_else(|| gem.to_string());
+            Some(GemSet {
+                at,
+                line: format!("{name}: {}", label(gem)),
+                gem: name,
+                extract: dfo_rulesd::systems::reforge::extract_price(it, Some(at)).unwrap_or(0.0),
+                extract_why: forge.extract_gem_refusal(it, payer, Some(at)),
+                unset_why: forge.unset_gem_refusal(it, Some(at)),
+            })
+        })
+        .collect();
+    let empty = dfo_loot::rarity::mint::empty_sockets(it);
+    let choices = if empty == 0 {
+        Vec::new()
+    } else {
+        dfo_rulesd::systems::reforge::gems_held(&payer.items)
+            .into_iter()
+            .filter(|(_, n)| *n > 0.0)
+            .map(|(g, n)| {
+                let name = gem_name(&g).unwrap_or_else(|| g.clone());
+                (format!("{name} ({n}) - {}", label(&g)), forge.set_gem_refusal(it, &g, &payer.items, None))
+            })
+            .collect()
+    };
+    ForgeRow {
+        name: ladder.rules.item_long_name(it, Default::default()),
+        tier: ladder.tier_label(it),
+        identified: dfo_items::inventory::item_is_identified(it),
+        gems,
+        empty,
+        choices,
+        ..ForgeRow::default()
+    }
+}
+
+/// lootCodex.js `codexRows()` over the save's codex (`modData.LootCodex`, `{ legendary: { id: day } }`).
+fn codex_rows(ladder: &dfo_loot::rarity::Ladder, rec: &Value) -> Vec<CodexRow> {
+    ladder
+        .all_legendaries()
+        .map(|r| {
+            let day = rec
+                .pointer(&format!("/legendary/{}", r.id))
+                .and_then(Value::as_f64)
+                .filter(|_| dfo_loot::imprint::codex_found_in(ladder, rec, &r.id));
+            let hint = ladder
+                .found_among(&r.id)
+                .and_then(dfo_loot::codex::family_hint)
+                .map(str::to_string)
+                .or_else(|| r.hint.clone())
+                .unwrap_or_default();
+            let mut lines = Vec::new();
+            if day.is_some() {
+                let piece = dfo_items::Item::from_value(&serde_json::json!({ "rarity": "legendary", "affixes": [] }));
+                for a in &r.affixes {
+                    if let Some(mut p) = piece.clone() {
+                        p.set("affixes", Value::Array(vec![a.clone()]));
+                        let l = ladder.affix_line(&p, 0);
+                        if !l.is_empty() {
+                            lines.push(l);
+                        }
+                    }
+                }
+                if let Some(p) = ladder.power_of(&r.id) {
+                    lines.push(ladder.power_line(Some(&p)));
+                }
+                lines.extend(r.lore.clone());
+            }
+            CodexRow {
+                id: r.id.clone(),
+                kind: "legendary",
+                name: day.map(|_| r.name.clone()),
+                group: r.group.clone(),
+                day,
+                hint,
+                lines,
+            }
+        })
+        .collect()
+}
+
+/// reforge.js `shardsHeld(items)` (dfo-sysb portal_stone's port): the Welkynd Shards the pack may spend (not locked,
+/// not worn).
+fn shards_held(items: &[dfo_items::Item]) -> f64 {
+    items
+        .iter()
+        .filter(|it| {
+            !it.is_true("locked")
+                && !it.has("equipSlot")
+                && it.get("group").and_then(Value::as_str) == Some("Gems")
+                && it.get("templateIndex").and_then(Value::as_f64)
+                    == Some(dfo_loot::spoils::gate::WELKYND_SHARD_TEMPLATE as f64)
+        })
+        .map(|it| it.get("stackCount").and_then(Value::as_f64).unwrap_or(1.0))
+        .sum()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn maker_lists_plain_weapons_not_arrows_or_enchanted() {
+        let sword = json!({"group": "Weapons", "name": "Longsword"});
+        assert!(item_maker_filter(&sword, "WeaponsAndArmor"));
+        assert!(!item_maker_filter(&json!({"group": "Weapons", "name": "Arrow"}), "WeaponsAndArmor"));
+        assert!(!item_maker_filter(&json!({"group": "Armor", "enchantments": [{"type": 1}]}), "WeaponsAndArmor"));
+        assert!(item_maker_filter(&json!({"group": "Gems"}), "Ingredients"));
+        assert!(!item_maker_filter(&sword, "MagicItems"));
+    }
+
+    #[test]
+    fn the_book_keeps_the_windows_answers_and_asks_on_opening() {
+        let mut b = AcctBook::default();
+        b.shown(Some("family"), Some("c1"));
+        b.shown(Some("family"), Some("c1"));
+        let asks = b.take_asks();
+        assert_eq!(asks.len(), 1);
+        assert!(b.heard(&asks[0], &json!({"ok": true, "data": {"lineages": [{"id": "l1"}]}}), 0.0));
+        assert_eq!(b.lineages.as_ref().map(Vec::len), Some(1));
+        b.shown(Some("firmament"), Some("c1"));
+        let a = b.take_asks().remove(0);
+        assert!(b.heard(&a, &json!({"ok": true, "data": {"tree": "", "stars": 4, "renown": 3}}), 0.0));
+        assert_eq!(b.firmament.as_ref().map(|f| f.stars), Some(4.0));
+        b.shown(Some("wyrd"), None);
+        let a = b.take_asks().remove(0);
+        assert!(!b.heard(&a, &json!({"ok": true, "data": {"cakes": 12, "today": 3}}), 0.0));
+        assert_eq!((b.festival.cakes, b.festival.today), (Some(12), Some(3)));
+    }
+
+    #[test]
+    fn reforge_models_the_codex_scry_and_a_sockets_card() {
+        let rec = json!({
+            "goldPieces": 0,
+            "items": [{"group": "Weapons", "name": "Longsword", "templateIndex": 1, "identified": true,
+                       "sockets": ["ruby", "empty"]}],
+            "modData": {"LootCodex": {"legendary": {"wyrmbane": 3}}},
+        });
+        let m = reforge_model(&rec);
+        let w = m.codex.iter().find(|r| r.id == "wyrmbane").expect("wyrmbane row");
+        assert_eq!((w.day, w.name.is_some()), (Some(3.0), true));
+        assert!(m.codex.iter().any(|r| r.name.is_none() && !r.hint.is_empty()));
+        assert!(!m.scry.is_empty() && m.scry.iter().all(|r| r.why.is_some()));
+        {
+            let s = m.sockets.first().expect("the socketed sword");
+            assert_eq!(s.gems.len(), 1);
+            assert_eq!(s.gems[0].at, 0);
+            assert!(s.gems[0].line.starts_with("Ruby: "));
+            assert_eq!(s.empty, 1);
+            assert_eq!(s.gems[0].extract_why, Some("gold"));
+        }
+    }
+
+    #[test]
+    fn the_respec_pays_through_the_realm_joined() {
+        let mut b = AcctBook::default();
+        b.shown(Some("firmament"), Some("c1"));
+        let a = b.take_asks().remove(0);
+        b.heard(&a, &json!({"ok": true, "data": {"tree": "", "stars": 4, "renown": 3}}), 0.0);
+        let ask = |verb: &str| dfo_intent::UiAsk { screen: "firmament".into(), verb: verb.into(), args: vec![] };
+        assert!(matches!(b.press(&ask("Respec")), Some(super::super::UiRoute::Refused)));
+        assert!(matches!(b.press(&ask("Share")), Some(super::super::UiRoute::Window)));
+        b.joined(&json!({"id": "c1", "lease": "L", "seq": 7}));
+        assert!(matches!(b.press(&ask("Respec")), Some(super::super::UiRoute::Window)));
+        let sent = b.take_asks().remove(0);
+        assert_eq!(sent.route, "accountFirmament.respec");
+        let body = format!("{:?}", sent.body);
+        assert!(body.contains("\"lease\"") && body.contains('7'), "{body}");
+        b.heard(&sent, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
+        assert_eq!(b.realm.as_ref().map(|r| r.2), Some(8.0));
+    }
+
+    #[test]
+    fn the_skies_accept_is_kept_for_the_book_and_the_ledger() {
+        let mut b = AcctBook::default();
+        let ask = |screen: &str, verb: &str, args: Vec<String>| dfo_intent::UiAsk {
+            screen: screen.into(),
+            verb: verb.into(),
+            args,
+        };
+        assert!(b.press(&ask("sky", "Commit", vec![r#"["oath", "b_hp1"]"#.into()])).is_some());
+        assert_eq!(b.sworn_stars, Some(vec!["oath".to_string(), "b_hp1".to_string()]));
+        assert!(b.press(&ask("captain", "setTree", vec!["helm".into(), "x".into()])).is_some());
+        assert_eq!(b.captain_tree.as_ref().map(Vec::len), Some(2));
+        assert!(b.press(&ask("bank", "Close", vec![])).is_none());
+    }
+
+    #[test]
+    fn the_journal_reads_a_begun_line_from_the_save() {
+        let id = dfo_quest::questlines::lines::QL_LINES[0].id;
+        let rec = json!({ "level": 30, "quest": { "questlines": { "lines": { id: { "step": 1, "taken": true } } } } });
+        let rows = ql_line_rows(&rec);
+        let row = rows.iter().find(|r| r.id == id).expect("the begun line");
+        assert_eq!(row.state, "running");
+        assert_eq!(row.steps[0].state, "done");
+        assert_eq!(row.steps[1].state, "current");
+    }
+}

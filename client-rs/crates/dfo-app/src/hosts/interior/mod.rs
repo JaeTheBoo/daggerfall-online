@@ -2,7 +2,8 @@
 //! doors, tryExit, exitInteriorNow; the landings are src/player/enterExit.js's, through dfo-actors), the room's
 //! context as the landing reads it (src/scenes/interiorContext.js's doors and enter markers, [`doors::room_of`]), and
 //! two hosts stood beside them: the ground's frame ([`ground_frame`], src/scenes/groundFrameHost.js) and the marks over
-//! the people's heads ([`npc_marks`], src/scenes/npcMarksHost.js).
+//! the people's heads ([`npc_marks`], src/scenes/npcMarksHost.js). A press on a room's person is taken too, and its
+//! route ([`people`], staticNpcRouteIn) handed to the source, which opens the person's window.
 //!
 //! The press is the client's: an Activate whose ray meets a door of the place shown is taken from the tick's intents
 //! and becomes a [`Step`]. The client then shows the step's place in the source's stead ([`InteriorHosts::want`]) and
@@ -15,7 +16,7 @@
 //! treasure piles ([`context::seed_interior_treasure`]) into [`InteriorHosts::piles`].
 //! Not stood here, each the JS's and flagged back: the rest of activateStaticDoor (opening hours, the greeting, the
 //! bash roll, a home's menu), the instance door's ask (src/scenes/instanceDoor.js atDoor), the
-//! room's people, loot and treasure (interiorContext.js seedInteriorTreasure, makeInteriorPersonHost: the game
+//! room's people's bodies, loot and treasure (interiorContext.js seedInteriorTreasure, makeInteriorPersonHost: the game
 //! server's), the floor probes (enterExit.js standsOnFloor, floorLanding) and the room's foes' routes
 //! (src/scenes/interiorNav.js: the game server moves a room's foes).
 
@@ -25,6 +26,7 @@ pub mod draw;
 pub mod ground_frame;
 pub mod homes;
 pub mod npc_marks;
+pub mod people;
 
 use std::path::{Path, PathBuf};
 
@@ -152,6 +154,11 @@ pub struct InteriorHosts {
     inside: Option<Inside>,
     says: Vec<String>,
     walked: Option<Walked>,
+    /// The room's people once the first press there has read them, FACTION.TXT once a run, and the press on a person
+    /// this tick.
+    room_read: Option<people::RoomPeople>,
+    faction_file: Option<dfo_assets::faction::FactionFile>,
+    met: Option<people::Met>,
     pub ground: ground_frame::GroundFrame,
     pub marks: npc_marks::NpcMarks,
     pub world: DoorWorld,
@@ -248,7 +255,7 @@ impl InteriorHosts {
     /// The client has loaded `shown` (None: the demo stands in for a place that would not load): a step into it puts
     /// its landing on `loaded`'s entry, which the client then hands the source.
     pub fn arrive(&mut self, shown: Option<&Place>, loaded: &mut Loaded) {
-        (self.shown, self.doors, self.shift) = (shown.cloned(), None, [0.0; 3]);
+        (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
         self.walls = doors::Walls::of(&loaded.scene.meshes);
         self.piles.0.clear();
@@ -373,7 +380,18 @@ impl InteriorHosts {
                 return intents;
             }
         }
-        let Some((i, t)) = doors::pick(eye, dir, &list) else { return intents };
+        let door = doors::pick(eye, dir, &list);
+        // a person before the door (or with none behind) takes the press: staticNpc's route, for the source
+        let person = self.person_hit(eye, dir).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+        if let Some((met, t)) = person {
+            match t > people::PERSON_REACH {
+                true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                false => self.met = Some(met),
+            }
+            intents.remove(at);
+            return intents;
+        }
+        let Some((i, t)) = door else { return intents };
         // the door's box stands a quarter metre proud of its face, which is a wall's own surface
         if self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
             return intents;
@@ -788,6 +806,44 @@ impl InteriorHosts {
         });
         (self.doors, self.shift) = (Some(ways.0.clone()), ways.1);
         ways.0
+    }
+
+    /// The person of the room shown that the ray meets first, the route a press on them takes, and how far.
+    fn person_hit(&mut self, eye: [f64; 3], dir: [f64; 3]) -> Option<(people::Met, f64)> {
+        let (Some(a), Some(Place::Interior { block, record })) = (self.arena2.clone(), self.shown.clone()) else {
+            return None;
+        };
+        if self.room_read.is_none() {
+            self.room_read = Some(people::room_people(&a, &block, record).unwrap_or_else(|e| {
+                eprintln!("dfo-app: the people of {block}:{record} were not read ({e})");
+                Default::default()
+            }));
+        }
+        let room = self.room_read.as_ref()?;
+        let (i, t) = people::pick(eye, dir, &room.people)?;
+        if self.faction_file.is_none() {
+            self.faction_file = Some(people::factions(&a).unwrap_or_else(|e| {
+                eprintln!("dfo-app: FACTION.TXT was not read ({e})");
+                Default::default()
+            }));
+        }
+        let npc = room.people[i].faction_id;
+        let route = people::route_in(self.faction_file.as_ref()?, npc, room);
+        Some((
+            people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
+            t,
+        ))
+    }
+
+    /// The place shown (a building's room while the source names its street), for the local play run.
+    #[cfg(test)]
+    pub fn shown(&self) -> Option<&Place> {
+        self.shown.as_ref()
+    }
+
+    /// The press on a person this tick took, once (for the source, which opens its window).
+    pub fn take_met(&mut self) -> Option<people::Met> {
+        self.met.take()
     }
 
     /// The step through a door the last arrival showed, once (for an online source's room).

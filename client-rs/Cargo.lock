@@ -580,11 +580,17 @@ dependencies = [
  "dfo-realm",
  "dfo-render",
  "dfo-rulesc",
+ "dfo-rulesd",
  "dfo-rulesf",
  "dfo-rulesg",
+ "dfo-rulesh",
  "dfo-rulesi",
  "dfo-rulesj",
+ "dfo-rulesk",
  "dfo-rulesl",
+ "dfo-rulesm",
+ "dfo-rulesn",
+ "dfo-rulesq",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -615,6 +621,7 @@ dependencies = [
  "futures-util",
  "gilrs",
  "image-webp",
+ "indexmap",
  "jpeg-decoder",
  "libc",
  "png",
@@ -622,6 +629,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.59.0",
  "winit",
 ]
 
@@ -821,6 +829,7 @@ dependencies = [
 name = "dfo-net"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "dfo-actors",
  "dfo-combat",
  "dfo-economy",
@@ -832,7 +841,9 @@ dependencies = [
  "dfo-loot",
  "dfo-netrest",
  "dfo-powers",
+ "dfo-quest",
  "dfo-realm",
+ "dfo-rulesc",
  "dfo-rulesd",
  "dfo-rulesg",
  "dfo-scene",
@@ -844,10 +855,12 @@ dependencies = [
  "dfo-trades",
  "dfo-travel",
  "dfo-ui-cards",
+ "dfo-ui-desk",
  "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-wire",
  "ed25519-dalek",
+ "flate2",
  "futures-util",
  "getrandom 0.3.4",
  "indexmap",
@@ -1174,6 +1187,53 @@ dependencies = [
  "dfo-ui-enhanced",
  "dfo-ui-world",
  "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesm"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-rulese",
+ "dfo-rulesi",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesn"
+version = "0.1.0"
+dependencies = [
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-rulesj",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sysb",
+ "dfo-travel",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesq"
+version = "0.1.0"
+dependencies = [
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-sysa",
+ "dfo-trades",
+ "dfo-wire",
  "serde_json",
 ]
 
@@ -1512,9 +1572,11 @@ dependencies = [
 name = "dfo-ui-panes"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-assets",
  "dfo-intent",
  "dfo-js",
+ "dfo-realm",
  "dfo-render",
  "dfo-scene",
  "dfo-ui",

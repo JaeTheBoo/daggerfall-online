@@ -3,15 +3,18 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod armory_pass;
 pub mod armory_pose;
 pub mod aura_pixel;
 pub mod aura_ring;
+pub mod aurora_pass;
 pub mod banner;
 pub mod bolts;
 pub mod camera;
 pub mod character_mesh;
 pub mod character_sprite;
 pub mod classic_shadow_lane;
+pub mod creature_pass;
 pub mod deep_waters;
 pub mod dynamic_skies;
 pub mod dynamic_skies_bridge;
@@ -21,6 +24,7 @@ pub mod elite;
 pub mod far_landmarks;
 pub mod far_ring;
 pub mod flag_cloth;
+pub mod foe_telegraph;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gate_telegraph;
@@ -28,6 +32,8 @@ pub mod ghostfence_glow;
 pub mod gpu;
 pub mod graht_oak_art;
 pub mod grass_art;
+pub mod haze_pass;
+pub mod jungle_floor_art;
 pub mod kill_fx;
 pub mod lab_grass;
 pub mod light_clusters;
@@ -37,7 +43,9 @@ pub mod low_poly_trees;
 pub mod meadow_art;
 pub mod mesh_alpha;
 pub mod movers;
+pub mod new_era_pass;
 pub mod npc_mark;
+pub mod particles_pass;
 pub mod precip;
 pub mod renderer;
 pub mod road_edge;
@@ -48,6 +56,8 @@ pub mod sd_omen;
 pub mod sky;
 #[cfg(test)]
 mod sky_pass_test;
+pub mod snow_surface;
+pub mod spell_impact_fx;
 pub mod starfall;
 pub mod textures;
 pub mod vfx_gpu;

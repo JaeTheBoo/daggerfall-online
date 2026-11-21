@@ -126,6 +126,25 @@ impl BayGate {
         })
     }
 
+    // pkg-worldhosts: the Bay's scan, once whole (src/scenes/dragonHost.js reads the same `_gateScan` for its sites)
+    pub fn scan(&self) -> Option<&GateScan> {
+        self.scan.as_ref()
+    }
+
+    /// The Sigil Broker's cage site (gateOmen.js cageSite), from the omen to the Wrath's midnight. // pkg-panels-trade
+    pub fn cage_site(&mut self, now: f64) -> Option<(f64, f64, f64)> {
+        let (mut says, no) = (Vec::new(), |_: f64, _: f64, _: f64| false);
+        let mut host = Host {
+            now,
+            bay: &self.bay,
+            scanner: &mut self.scanner,
+            scan: &mut self.scan,
+            broken: &no,
+            says: &mut says,
+        };
+        self.omen.cage_site(&mut host) // pkg-panels-trade
+    }
+
     /// One frame at the relay's clock `now` (ms): a slice of the scan, the omen's frame (its lines into `says`), and
     /// the rite's site while its circle stands. `broken(day, px, py)` the hub's word of a broken rite.
     pub fn frame(

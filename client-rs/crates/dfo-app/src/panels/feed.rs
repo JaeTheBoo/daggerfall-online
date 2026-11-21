@@ -76,6 +76,8 @@ pub type DungeonSheet = (Plan, Vec<Floor>, i32, Option<(f64, f64, f64)>);
 
 #[derive(Default)]
 pub struct Feed {
+    /// The icon picker's last pick for the spell maker: (pick count, icon). // pkg-panels-open
+    pub maker_icon: Option<(u32, i32)>, // pkg-panels-open
     // dfo-ui-social
     pub chat: S<dyn ChatState>,
     pub social: S<dyn SocialState>,
@@ -86,6 +88,8 @@ pub struct Feed {
     pub market: S<dyn MarketState>,
     pub seat: S<dyn SeatState>,
     pub broker: S<dyn BrokerState>,
+    pub vendors: S<super::vendor_tab::VendorsFeed>, // pkg-panels-trade
+    pub work: S<super::work_tab::WorkFeed>,         // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
     pub account: S<dyn AccountState>,
@@ -118,9 +122,14 @@ pub struct Feed {
     /// The founding choice's options (chargen's `legacyModelScreen`) and whether the account is online.
     pub legacy: Option<(Vec<ModelOption>, bool)>,
     pub succession: Option<Succession>,
+    // pkg-winrows-reach2
+    /// The start's question's rows, while the starts host asks it (panels::start_choice).
+    pub start_choice: Option<Vec<dfo_ui_frame::start_choice::StartOption>>,
     pub ketch: Option<(KetchView, bool)>,
     pub warden: Option<(WardenFight, f64)>,
     pub star_tracker: Option<StarTracker>,
+    /// The combat feel's readout lines (`?perf=combat`, the gs host's), drawn in the top-left corner.
+    pub combat_feel: Option<String>,
     pub star_master: Option<StarMaster>,
     pub remnant: Option<RemnantFight>,
     pub sd_title: Option<SdTitleCard>,
@@ -134,6 +143,8 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// The town panel under the compass (townPanelHost.js), None outside a settlement.
+    pub town_panel: Option<dfo_ui_hud::town_panel::TownView>,
     /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
     pub quests: Vec<dfo_ui_marks::quest::QuestView>,
     pub tracked_quest: Option<String>,
@@ -144,6 +155,8 @@ pub struct Feed {
     pub plan: Option<DungeonSheet>,
     /// The dungeon's automap sheet: the loaded level's rows and the world it reads each frame (the app's own).
     pub automap: Option<super::automap::AutomapFeed>,
+    /// The player turned the solid dungeon map off (mapSkin.js dungeonMap3dOn: pref `dungeonMap3d`, on by default).
+    pub dungeon_map_flat: bool,
     pub popup: S<dyn PopupState>,
     pub pace: S<dyn PaceState>,
     pub travel_view: Option<ViewFrame>,

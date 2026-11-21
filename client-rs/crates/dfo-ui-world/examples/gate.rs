@@ -472,6 +472,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         dec: vec!["Keen Edges".into(), "Ember Floor".into()],
         objective: "Close the rifts.".into(),
         progress: "Rifts 1 of 3 closed".into(),
+        riddles: String::new(),
         lord: Some(eg::LordBar { name: "Xivkyn Lord".into(), frac: 0.7, phase: "II".into(), ward: true }),
         door: Some(eg::eg_door_marker(0.0, 0.0, 20.0, 4.0, 0.0)),
         touch: eg::eg_touch_buttons(true, false, false, 2500.0),

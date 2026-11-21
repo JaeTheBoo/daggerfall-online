@@ -8,6 +8,7 @@
 
 pub mod budget;
 pub mod gather;
+pub mod land;
 pub mod landmarks;
 pub mod living;
 pub mod midring;
@@ -77,6 +78,8 @@ pub struct Hosts {
     pub landmarks: Landmarks,
     /// The gathering nodes (the book's ground handed in by the client).
     pub gather: GatherStand,
+    /// The land hosts' book of the built pixels, and the near trees' slot.
+    pub land: land::LandBook,
     frame_start: Option<Instant>,
     frame_ms: f64,
     /// The ground's last scene with the mid ring, before the hosts' meshes: a host that changes alone (a POI's bytes
@@ -110,6 +113,7 @@ impl Hosts {
         self.living.new_place();
         self.landmarks.new_place();
         self.gather.new_place();
+        self.land.new_place();
         self.base = None;
     }
 
@@ -125,7 +129,14 @@ impl Hosts {
         dispatch(
             &events,
             |p| g.built(p),
-            &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living, &mut self.landmarks, &mut self.gather],
+            &mut [
+                &mut self.ocean_holes,
+                &mut self.poi,
+                &mut self.living,
+                &mut self.landmarks,
+                &mut self.gather,
+                &mut self.land,
+            ],
         );
         let mut textures = Vec::new();
         let ground_moved = fresh.is_some();
@@ -148,6 +159,11 @@ impl Hosts {
         let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
         let mut scene = base.clone();
+        if self.gather.ground.is_some() {
+            textures.extend(g.flat_archive(gather::NODE_FLAT_ARCHIVE));
+        }
+        self.gather.sink(&mut scene, &|a, r| g.flat_size(a, r));
+        scene.billboards.extend(self.gather.node_flats(&|a, r| g.flat_size(a, r)));
         scene.meshes.extend(self.ocean_holes.meshes().cloned());
         scene.meshes.extend(self.poi.meshes().cloned());
         scene.meshes.extend(self.landmarks.meshes().cloned());

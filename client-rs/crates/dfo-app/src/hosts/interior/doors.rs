@@ -293,8 +293,8 @@ pub fn ray_aabb(origin: [f64; 3], dir: [f64; 3], (min, max): ([f64; 3], [f64; 3]
 
 /// The door the ray from `eye` along `dir` meets first within RAY_DISTANCE (worldModes.js's static-door targets), and
 /// its distance; the first listed wins a tie, as pickActivatableHit's strict `<` keeps it.
-// shortcut: the ray is not stopped by a wall (pickActivatableHit's collider) nor met by a nearer person or foe first;
-// read the place's collider and the shown mobiles here when a press can name them.
+// shortcut: the ray is not stopped by a wall (pickActivatableHit's collider) nor met by a nearer foe first (a room's
+// person is weighed by the caller); read the place's collider and the shown mobiles here when a press can name them.
 pub fn pick(eye: [f64; 3], dir: [f64; 3], doors: &[Door]) -> Option<(usize, f64)> {
     let hits = doors.iter().enumerate().filter_map(|(i, d)| Some((i, ray_aabb(eye, dir, door_world_aabb(d))?)));
     hits.filter(|&(_, t)| t <= RAY_DISTANCE).fold(None, |best, (i, t)| match best {

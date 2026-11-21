@@ -9,15 +9,14 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "marketPieces";
 
+// shortcut: the board's list of pieces waits on the market board's feed; read it there.
 /// A piece the board names with no mint to read.
+#[allow(dead_code)]
 pub const UNNAMED_PIECE: &str = "a crafted piece";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("marketPieces", "src/systems/market/marketMint.js:mintMarketPiece, asMinted (a piece minted: the world's)"),
-    ("marketPieces", "src/systems/trade/tradeModes.js:tradeRefusal (a piece no trade takes: the feed's row)"),
-    ("marketPieces", "src/systems/market/commissions.js:commissionFilledBy (a commission's pieces)"),
-    ("marketPieces", "src/systems/market/marketHubs.js:createMarketHubs (the hubs a board reaches)"),
-];
+// pkg-winrows-drive: marketPiecesHost.js `marketHubs` (createMarketHubs) is dfo-realm's MarketHubs, held once on
+// vendor::VendorHost::hubs, which the vendor's buy reads as the JS's vendorHost does.
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// Where a piece lies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,11 +43,26 @@ pub struct Piece {
     pub name: String,
 }
 
+/// `commissionPieces`'s `answers(it)` (src/net/writLaw.js `commissionFilledBy`, through dfo-rulesk): a piece answers
+/// commission `c` when the commission names it (where it names any, `c.eligible`), it is of the commission's recipe
+/// (`of_recipe`: smithItems.js pieceOfRecipe, the caller's), at least its quality, and whole (marketLaw.js wearOf).
+pub fn answers_commission(c: &serde_json::Value, it: &Item, of_recipe: bool, whole: bool) -> bool {
+    let pv = it.str("provenance");
+    let named = c.get("eligible").and_then(serde_json::Value::as_array);
+    let named_ok = named.is_none_or(|n| n.iter().any(|e| e.get("provenance").and_then(|v| v.as_str()) == pv));
+    let piece = serde_json::json!({
+        "recipe": if of_recipe { c.get("recipe").cloned().unwrap_or_default() } else { serde_json::Value::Null },
+        "quality": it.get("quality").cloned().unwrap_or_default(),
+    });
+    named_ok && dfo_rulesk::commission::commission_filled_by(c, Some(&piece)) && whole
+}
+
 #[derive(Default)]
 pub struct MarketPieces;
 
 impl MarketPieces {
     /// `marketPieces()`: the pack's pieces (not locked, `kept` false) then the home's, named by `name`.
+    #[allow(dead_code)]
     pub fn pieces(
         pack: &[Item],
         home: &[Item],
@@ -60,7 +74,17 @@ impl MarketPieces {
             for (index, it) in list.iter().enumerate() {
                 let Some(pv) = it.str("provenance").filter(|p| !p.is_empty()) else { continue };
                 let locked = it.get("locked").is_some_and(|v| v.as_bool() == Some(true));
-                if (at == Where::Pack && locked) || kept(pv) {
+                // marketPiecesHost.js:marketPieces -> tradePack.js:tradeRefusal (dfo-economy's), the pack's side only
+                // shortcut: the realm's locked ledger keys are not fed here (none passed); the server refuses those.
+                let refused = at == Where::Pack
+                    && dfo_economy::trade_modes::trade_refusal(crate::itemart::rules(), Some(it), &[]).is_some();
+                // pkg-winrows-smallports: smithItems.js:asMinted (dfo-rulesd's) - a piece enchanted, honed or spoiled
+                // since its mint does not list (the record minted again would lose it)
+                if (at == Where::Pack && locked)
+                    || refused
+                    || kept(pv)
+                    || !dfo_rulesd::systems::smith_mint::as_minted(it)
+                {
                     continue;
                 }
                 let name = name(it).unwrap_or_else(|| UNNAMED_PIECE.into());
@@ -71,8 +95,24 @@ impl MarketPieces {
     }
 
     /// `marketMint`'s line: a bought piece arrived, in the pack or among the home's things.
+    #[allow(dead_code)]
     pub fn arrived_line(name: &str, home: bool) -> String {
         format!("{name} is {}.", if home { "among your home's things" } else { "in your pack" })
+    }
+
+    // pkg-winrows-smallports
+    /// src/scenes/marketPiecesHost.js `mint` -> smithItems.js:mintMarketPiece (dfo-rulesd's): a bought record minted at
+    /// its wear, with the arrived line; None where the record mints nothing. CLIENT-DECIDES: the look only; the world
+    /// lays the piece in the pack or the home.
+    #[allow(dead_code)]
+    pub fn mint(
+        smith: &dfo_rulesd::systems::smith_mint::Smith,
+        piece: &serde_json::Value,
+        home: bool,
+    ) -> Option<(Item, String)> {
+        let it = smith.mint_market_piece(piece)?;
+        let name = it.str("name").unwrap_or(UNNAMED_PIECE).to_string();
+        Some((it, Self::arrived_line(&name, home)))
     }
 
     /// `marketTake`: the piece taken off its list for the board.
@@ -105,5 +145,32 @@ mod tests {
         assert_eq!(got[0].name, UNNAMED_PIECE);
         assert_eq!(MarketPieces::arrived_line("A Chair", true), "A Chair is among your home's things.");
         assert_eq!(MarketPieces::take(&got[0]).intents, vec![ask(SCREEN, "take", &["a", "pack"])]);
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn a_piece_changed_since_its_mint_is_not_listed() {
+        // node asMinted: {provenance} true; +honed false; +foodStage 1 false; +enchantments [x] (not rare) false
+        let it = |v: serde_json::Value| -> Item { serde_json::from_value(v).unwrap() };
+        let pack = [
+            it(json!({ "provenance": "a" })),
+            it(json!({ "provenance": "b", "honed": 1 })),
+            it(json!({ "provenance": "c", "foodStage": 1 })),
+            it(json!({ "provenance": "d", "enchantments": [{ "type": 1, "param": 2 }] })),
+        ];
+        let got = MarketPieces::pieces(&pack, &[], &|_| false, &|_| None);
+        assert_eq!(got.iter().map(|p| p.provenance.as_str()).collect::<Vec<_>>(), vec!["a"]);
+    }
+
+    #[test]
+    fn a_piece_answers_a_commission_of_its_recipe_and_quality() {
+        let c = json!({ "recipe": "chair", "quality": 3 });
+        let it = |q: i64| -> Item { serde_json::from_value(json!({ "provenance": "p1", "quality": q })).unwrap() };
+        assert!(answers_commission(&c, &it(3), true, true));
+        assert!(!answers_commission(&c, &it(2), true, true));
+        assert!(!answers_commission(&c, &it(5), false, true));
+        assert!(!answers_commission(&c, &it(5), true, false));
+        let named = json!({ "recipe": "chair", "eligible": [{ "provenance": "p2" }] });
+        assert!(!answers_commission(&named, &it(5), true, true));
     }
 }

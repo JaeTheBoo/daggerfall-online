@@ -146,3 +146,43 @@ fn the_field_draws_in_every_style() {
         }
     }
 }
+
+/// A made picture for archive 500's record `r` (no game bytes): a green plant on air, its size the record's own.
+fn made(r: u32) -> grass_art::SheetLevel {
+    let (w, h) = (16 + r as usize * 3, 24 + (r as usize * 5) % 40);
+    let mut data = vec![0u8; w * h * 4];
+    for y in 0..h {
+        for x in 0..w {
+            let i = (y * w + x) * 4;
+            let on = (x as f64 - w as f64 / 2.0).abs() < (y as f64 + 2.0) * w as f64 / (2.0 * h as f64);
+            data[i..i + 4].copy_from_slice(&[
+                40 + (r * 5) as u8,
+                120 + (x % 7 * 10) as u8,
+                30,
+                if on { 255 } else { 0 },
+            ]);
+        }
+    }
+    grass_art::SheetLevel { width: w, height: h, data }
+}
+
+#[test]
+fn the_jungle_floor_draws_its_own_plants() {
+    let Some(g) = gpu() else { return };
+    let art = jungle_floor_art::jungle_floor_art(|r| Some(made(r))).expect("art");
+    let mut pass = LabGrassPass::with_art(&g.device, &g.queue, OFFSCREEN_FORMAT, &art);
+    let field = grown(&mut pass);
+    assert!(field.live() > 0);
+    let img = render(&g, &mut pass, GrassStyle::Meadow);
+    assert!(pass.drawn.slots > 0, "no cell in view");
+    let n = green(&img);
+    assert!(n > (W * H / 20) as usize, "{n} green pixels");
+    // the floor's ferns stand taller than the meadow's tufts, but a field of them still leaves the sky clear
+    assert!(img[..(W * 4 * 4) as usize].chunks(4).all(|p| p[..3] == [0, 0, 0]), "plants in the sky");
+    if let Some(path) = std::env::var_os("DFO_FLOOR_SHOT") {
+        let f = std::fs::File::create(path).unwrap();
+        let mut e = png::Encoder::new(f, W, H);
+        e.set_color(png::ColorType::Rgba);
+        e.write_header().unwrap().write_image_data(&img).unwrap();
+    }
+}

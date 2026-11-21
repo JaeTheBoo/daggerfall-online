@@ -6,12 +6,8 @@
 //! The machine's rules are dfo-quest's; the pack is dfo-rulesg's. CLIENT-DECIDES: the acts that pay or change the
 //! character go out as requests (world.rs).
 
-// shortcut: the party's kept-kill rows and the questlines' claim answers have no feed in dfo-app yet (the party
-// pose and the account's claim door); drop the allows when they call these.
-#[allow(dead_code)]
 pub mod foe;
 pub mod lens;
-#[allow(dead_code)]
 pub mod questline;
 pub mod world;
 
@@ -62,6 +58,8 @@ pub struct QuestHost {
     pub acts: QuestActs,
     /// The map the lens and the binding ask: the streamed world's answer, else the classic map's.
     pub where_: Box<dyn QuestWhere>,
+    /// The kills my copies counted on a party mate's word (world.js `keptKills`).
+    kept: dfo_scenerules::scenes::quest::KeptKillLedger,
 }
 
 impl Default for QuestHost {
@@ -104,7 +102,15 @@ impl QuestHost {
             looked: Vec::new(),
             acts: QuestActs::default(),
             where_,
+            kept: Default::default(),
         }
+    }
+
+    /// A party mate's (`owner`) kept-kill rows off their pose, onto my copies once each (`creditKeptKills`) at the
+    /// wall clock `now` (ms). Answers how many it counted.
+    pub fn kept_kills(&mut self, owner: &str, rows: &[dfo_scenerules::scenes::quest::KeptKillRow], now: f64) -> usize {
+        let Some(machine) = self.machine.as_mut() else { return 0 };
+        foe::credit_kept_kills(machine, &mut self.kept, owner, rows, now)
     }
 
     /// The world clock's minute of the day carried into the character's clock: a minute that wraps is a new day.

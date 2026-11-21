@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use dfo_actors::ai::foe_blows::{BLOW_COLOR, IRON_COLOR};
+use dfo_actors::ai::foe_blows::{blow_phase, make_blow, Blow, Phase, BLOW_COLOR, BLOW_SHATTER, IRON_COLOR};
 use dfo_actors::ai::tactics::{foe_glint, BrainBlow, BrainState};
 use dfo_actors::ai::tells::{blow, TELL_IRON_EXTRA};
 use serde_json::Value;
@@ -47,6 +47,14 @@ pub struct FoeTell {
     pub phase: f64,
     /// `[r, g, b, strength]`: an honest wind-up's glint now.
     pub glint: Option<[f64; 4]>,
+    /// pkg-dungeon: the runner's word that the body is gone (`bg`: 1 taken away, 2 burnt to ash), else 0.
+    pub bg: u8,
+    /// Its wound-up blow's ground mark while it is drawn (src/ai/puppetBlows.js applyBlowRecord's `setLiveBlow`): at
+    /// the record's `wo`, turned to `wy`, a leap's point `wp`; kept through its landing's flash and a feint's cut.
+    pub blow: Option<Blow>,
+    /// The mark's phase where it is not the clock's: a wind-up its owner staggered, shattering (foeBlows.js
+    /// shatterBlow's shard).
+    pub blow_phase: Option<Phase>,
 }
 
 /// A puppet's synthetic brain: the wind-up its owner's word stands, and the serial of the last one stood.
@@ -56,6 +64,10 @@ struct Brain {
     /// The live blow's serial (`b.n`) and the last serial stood (`s.wn`).
     n: Option<i64>,
     wn: Option<i64>,
+    /// The live blow's ground mark (the JS's `_live` entry for this puppet).
+    mark: Option<Blow>,
+    /// When the mark broke into shards (shatterBlow).
+    shattered: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -67,6 +79,7 @@ struct Foe {
     elite: bool,
     staff_boss: bool,
     brain: Option<Brain>,
+    bg: u8,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -330,6 +343,27 @@ fn staff_bosses(data: &Value) -> HashSet<u64> {
 }
 
 impl Brain {
+    /// The mark to draw at `now` and its phase where the clock's is not it (drawableBlows' live one, or its shard).
+    fn drawn(&mut self, now: f64) -> (Option<Blow>, Option<Phase>) {
+        let Some(m) = self.mark.as_ref() else { return (None, None) };
+        if let Some(at) = self.shattered {
+            let after = now - at;
+            if !(0.0..=BLOW_SHATTER).contains(&after) {
+                self.mark = None;
+                self.shattered = None;
+                return (None, None);
+            }
+            let t = ((at - m.start) / (m.land - m.start)).clamp(0.0, 1.0);
+            let phase = Phase { t, flash: 0.0, cut: None, shatter: Some(1.0 - after / BLOW_SHATTER) };
+            return (Some(m.clone()), Some(phase));
+        }
+        if blow_phase(m, now).is_none() {
+            self.mark = None;
+            return (None, None);
+        }
+        (Some(m.clone()), None)
+    }
+
     /// landPuppetBlow's part the glint reads: the blow is gone and the brain engages.
     fn land(&mut self) {
         self.s.blow = None;
@@ -361,6 +395,9 @@ impl Brain {
                 if windup && self.n == n {
                     if landed_there {
                         self.land();
+                    } else if let Some(m) = self.mark.as_mut() {
+                        // a lunge's tracking, turned on its owner's
+                        m.yaw = r["wy"].as_f64().unwrap_or(m.yaw);
                     }
                 } else {
                     if windup {
@@ -383,10 +420,35 @@ impl Brain {
                         self.s.state = "windup".into();
                         self.n = n;
                         self.wn = n;
+                        let wo = r.get("wo").and_then(Value::as_array).map(|a| {
+                            let v: Vec<f64> = a.iter().filter_map(Value::as_f64).collect();
+                            [v[0], v[1], v[2]]
+                        });
+                        self.shattered = None;
+                        self.mark = wo.and_then(|o| {
+                            let color = Some(if iron { IRON_COLOR } else { BLOW_COLOR });
+                            let guard = if iron { "iron" } else { "poise" };
+                            let wy = r["wy"].as_f64().unwrap_or(0.0);
+                            let mut b = make_blow(kind, o, wy, start, color, guard, Some(total))?;
+                            b.ahead = r.get("wp").and_then(Value::as_f64).filter(|p| p.is_finite());
+                            Some(b)
+                        });
+                        // the client fits it to the place's ground (fitBlowToGround over its collider)
                     }
                 }
             }
-            _ if windup && self.s.blow.as_ref().is_some_and(|b| now < b.land - 0.05) => self.land(),
+            _ if windup && self.s.blow.as_ref().is_some_and(|b| now < b.land - 0.05) => {
+                // an overreach lands it; a feint's cut dashes its mark out; any other break takes the mark down
+                let feint = self.s.blow.as_ref().is_some_and(|b| b.feint);
+                match self.mark.as_mut() {
+                    Some(m) if ws != Some(2) && feint => m.cut = Some(now),
+                    // a stagger shatters it (shatterBlow); any other break takes it down
+                    Some(_) if ws == Some(1) => self.shattered = Some(now),
+                    _ if ws != Some(2) => self.mark = None,
+                    _ => {}
+                }
+                self.land();
+            }
             _ => {}
         }
         match ws {
@@ -449,6 +511,10 @@ impl FoeBook {
             if let Some(d) = r.d {
                 f.dead = d == 1;
             }
+            // pkg-dungeon: the body's fate (corpseMarker.js told's `bg`), validated 1 or 2 on a dead record
+            if let Some(bg) = r.raw.get("bg").and_then(Value::as_u64).filter(|b| (1..=2).contains(b)) {
+                f.bg = bg as u8;
+            }
             // a puppet stands as an elite, or as the event's mini boss, and stays one
             f.elite |= r.z;
             f.staff_boss |= bosses.contains(&r.i);
@@ -465,6 +531,15 @@ impl FoeBook {
     /// Everything heard let go (src/scenes/exteriorFoes.js clearPuppets: the player left the room).
     pub fn clear(&mut self) {
         self.owners.clear();
+    }
+
+    /// src/scenes/staffViewHost.js `monstersBy`: the live foes an owner's game stands here, the sea's own kinds
+    /// (`STAFF_SEA_TYPES`: Slaughterfish 11, Dreugh 41, Lamia 42) not counted (`threatOf`).
+    pub fn threats_of(&self, owner: &str) -> u32 {
+        const SEA: [u32; 3] = [11, 41, 42];
+        self.owners.get(owner).map_or(0, |o| {
+            o.foes.values().filter(|f| !f.dead && !f.kind.is_some_and(|k| SEA.contains(&k))).count() as u32
+        })
     }
 
     /// src/scenes/exteriorFoes.js pruneOwners: an owner no longer among the room's peers (`alive`) takes its foes with it.
@@ -487,6 +562,7 @@ impl FoeBook {
                     b.turn(now);
                     foe_glint(Some(&b.s), now, reduced)
                 });
+                let (blow, blow_phase) = f.brain.as_mut().map_or((None, None), |b| b.drawn(now));
                 out.push(FoeTell {
                     owner: owner.clone(),
                     id,
@@ -498,6 +574,9 @@ impl FoeBook {
                     staff_boss: f.staff_boss,
                     phase: (seq * 1.7) % 6.28,
                     glint,
+                    bg: f.bg,
+                    blow,
+                    blow_phase,
                 });
             }
         }
@@ -536,5 +615,43 @@ mod tests {
         let f = json!({"i": 1, "wk": 16, "wy": 0.5, "wl": 700, "wo": [0, 0, 0], "wn": 10});
         b.frame("p1", &json!({"f": [f]}), 11.0);
         assert!(b.tells(11.0, true, false)[0].glint.is_none());
+    }
+
+    #[test]
+    fn the_staff_view_counts_an_owners_land_foes_alone() {
+        let mut b = FoeBook::default();
+        b.frame("p1", &json!({"f": [{"i": 1, "t": 5}, {"i": 2, "t": 11}, {"i": 3, "t": 6}]}), 0.0);
+        assert_eq!((b.threats_of("p1"), b.threats_of("p2")), (2, 0));
+    }
+}
+
+#[cfg(test)]
+mod blow_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_wound_up_record_is_a_ground_mark_until_its_flash_ends() {
+        let mut b = FoeBook::default();
+        let rec = json!({"i": 3, "t": 5, "wk": 1 | 8, "wy": 0.5, "wl": 600, "wo": [1.0, 2.0, 3.0], "wn": 7});
+        b.heard("onFoes", &[json!("p1"), json!({"n": 1, "f": [rec]})], 10.0);
+        let t = b.tells(10.1, false, false);
+        let m = t[0].blow.as_ref().expect("a sweep wound up");
+        assert_eq!((m.kind.as_str(), m.origin, m.yaw, m.guard), ("sweep", [1.0, 2.0, 3.0], 0.5, "iron"));
+        assert!((m.land - 10.6).abs() < 1e-9);
+        assert!(b.tells(10.7, false, false)[0].blow.is_some(), "its landing's flash");
+        assert!(b.tells(12.0, false, false)[0].blow.is_none());
+    }
+
+    #[test]
+    fn a_staggered_wind_up_shatters() {
+        let mut b = FoeBook::default();
+        let rec = json!({"i": 3, "t": 5, "wk": 2, "wy": 0.0, "wl": 900, "wo": [0.0, 0.0, 0.0], "wn": 1});
+        b.heard("onFoes", &[json!("p1"), json!({"n": 1, "f": [rec]})], 10.0);
+        b.heard("onFoes", &[json!("p1"), json!({"n": 2, "f": [{"i": 3, "t": 5, "ws": 1}]})], 10.3);
+        let t = b.tells(10.4, false, false);
+        let s = t[0].blow_phase.and_then(|p| p.shatter).expect("its shard");
+        assert!((s - (1.0 - 0.1 / BLOW_SHATTER)).abs() < 1e-9);
+        assert!(b.tells(10.7, false, false)[0].blow.is_none(), "gone after the shatter");
     }
 }

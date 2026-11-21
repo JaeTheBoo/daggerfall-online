@@ -102,7 +102,7 @@ impl CombatHosts {
         let project = |p: [f64; 3]| project(cam, p).map(|[x, y]| [x * w, y * h]);
         self.staff.step(now_ms, &feed.staff, &project, &mut out);
         self.social.step(now_ms, &feed.social, view, loaded, cam, &mut out);
-        self.sea.step(now_ms, &feed.sea, &mut out);
+        self.sea.step(feed.sea.clock.unwrap_or(now_ms), &feed.sea, &mut out);
         self.out = out;
         &self.out
     }

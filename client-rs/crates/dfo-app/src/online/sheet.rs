@@ -189,6 +189,7 @@ pub fn player_of(save: &Value, me: &Character, name: String, race: String, femal
     let carried = p.items.iter().map(|i| i.weight).sum::<f32>();
     p.encumbrance = (carried.round() as i32, dfo_sheet::derived::entity_max_encumbrance(me) as i32);
     p.notes = notes_of(save);
+    p.finished = finished_of(save);
     p.discovered = Some(discovered_of(save));
     p
 }
@@ -203,7 +204,16 @@ fn discovered_of(save: &Value) -> Vec<u32> {
 /// The notebook's notes as the save keeps them (questBridge snapshot's `notebook.notebookEntries`, each entry its
 /// lines with the header and talk prefixes), as the journal prints them: the prefixes off, the blank lines out.
 pub(crate) fn notes_of(save: &Value) -> Vec<Vec<String>> {
-    let entries = save["quest"]["notebook"]["notebookEntries"].as_array();
+    entries_of(save, "notebookEntries")
+}
+
+/// The finished quests' entries as the save keeps them (questBridge snapshot's `notebook.finishedQuestEntries`).
+pub(crate) fn finished_of(save: &Value) -> Vec<Vec<String>> {
+    entries_of(save, "finishedQuestEntries")
+}
+
+fn entries_of(save: &Value, list: &str) -> Vec<Vec<String>> {
+    let entries = save["quest"]["notebook"][list].as_array();
     let words = |e: &Value| {
         let tokens = dfo_sysb::nr::notebook::convert_lines(e);
         tokens.into_iter().filter(|t| !t.text.is_empty()).map(|t| t.text).collect()

@@ -3,6 +3,7 @@
 //! frame, and a verdict's line as it lands. The rules are dfo-scenerules' (`room_claim_tick`, `room_verdict_line`);
 //! the room's lists themselves (judging, composing, minting) wait on src/systems/roomLoot.js's port.
 
+use dfo_intent::{Intent, UiAsk};
 use dfo_scenerules::scenes::top::room_loot_host::{room_claim_tick, room_lapsed_text, room_verdict_line, Mine};
 
 /// What the claims' frame hands the client.
@@ -22,6 +23,8 @@ pub struct RoomLoot {
     mine: Vec<Mine>,
     /// The containers this client judges (it holds the room's seat).
     judged: Vec<String>,
+    /// The layout body the corpse window shows (`corpse:N`).
+    pub shown: Option<String>,
 }
 
 impl RoomLoot {
@@ -66,6 +69,27 @@ impl RoomLoot {
         }
     }
 
+    /// The corpse window's presses (`corpse open <key>`, `take <row> <n>`, `close`) over a dungeon layout body
+    /// (`corpse:N`), which the room's claims serve, not the game server's bodies. `window_free`: the corpse window is
+    /// over no other body. A take leaves as a `room claim` request (its container, row and count); the seat judges it
+    /// (judgeRoomClaim), never this client. Whether the press was this door's.
+    pub fn door(&mut self, a: &UiAsk, window_free: bool, out: &mut Vec<Intent>) -> bool {
+        match (a.verb.as_str(), a.args.first()) {
+            ("open", Some(k)) if k.starts_with("corpse:") && window_free => self.shown = Some(k.clone()),
+            ("take", _) => {
+                let Some(canon) = self.shown.clone() else { return false };
+                let row = a.args.first().and_then(|r| r.parse::<usize>().ok());
+                let n = a.args.get(1).and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.0);
+                let Some(row) = row.filter(|_| n > 0.0 && n.is_finite()) else { return true };
+                let args = vec![canon, row.to_string(), n.trunc().max(1.0).to_string()];
+                out.push(crate::hosts::combat::ask("room", "claim", args));
+            }
+            ("close", _) if self.shown.is_some() => self.shown = None,
+            _ => return false,
+        }
+        true
+    }
+
     /// Claims in flight.
     #[allow(dead_code)]
     pub fn open(&self) -> usize {
@@ -97,5 +121,26 @@ mod tests {
         r.said("p1", "loot:1", false, 0.0);
         assert!(r.frame(2000.0, &[]).say.is_empty());
         assert_eq!(r.verdict("p1", 1.0, false, None), None);
+    }
+
+    #[test]
+    fn the_corpse_window_over_a_layout_body_asks_the_room_for_its_takes() {
+        let press = |verb: &str, args: &[&str]| UiAsk {
+            screen: "corpse".into(),
+            verb: verb.into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+        };
+        let (mut r, mut out) = (RoomLoot::default(), Vec::new());
+        assert!(!r.door(&press("open", &["foeCorpse:4"]), true, &mut out), "the game server's body");
+        assert!(!r.door(&press("open", &["corpse:3"]), false, &mut out), "the window is over another body");
+        assert!(!r.door(&press("take", &["0", "1"]), true, &mut out));
+        assert!(r.door(&press("open", &["corpse:3"]), true, &mut out));
+        assert!(r.door(&press("take", &["2", "5"]), true, &mut out));
+        assert_eq!(
+            out,
+            vec![crate::hosts::combat::ask("room", "claim", vec!["corpse:3".into(), "2".into(), "5".into()])]
+        );
+        assert!(r.door(&press("close", &[]), true, &mut out));
+        assert_eq!(r.shown, None);
     }
 }

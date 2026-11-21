@@ -25,7 +25,9 @@ pub struct Writ {
     pub pieces: Vec<String>,
 }
 
+// shortcut: the Work tab's held row waits on its feed; read it there.
 /// `held(w)`: what the pack holds, what was made for it, and whether it may be delivered.
+#[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Held {
     pub pack: f64,
@@ -49,6 +51,7 @@ fn pieces_of(book: &CraftBook, items: &[Value], w: &Writ) -> Vec<String> {
 }
 
 impl CraftWritHost {
+    #[allow(dead_code)]
     pub fn held(&self, book: &CraftBook, items: &[Value], w: &Writ) -> Held {
         let pack = book.craft_goods_held(items, &w.product);
         if w.kind == "potion" {

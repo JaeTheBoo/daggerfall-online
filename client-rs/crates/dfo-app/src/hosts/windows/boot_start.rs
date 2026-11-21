@@ -11,10 +11,8 @@ use super::WinOut;
 /// The Bay's own start when nothing else answers.
 pub const BAY_DEFAULT_START: (&str, &str) = ("Daggerfall", "Daggerfall");
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("bootStart", "src/scenes/bootStartHost.js:farPixelOf, bayGuardOf (the place's pixel: the world's places)"),
-    ("bootStart", "src/scenes/bootStartHost.js:createBootStart (the classic cell, the random spawn: the world's)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("bootStart", "src/scenes/bootStartHost.js:createBootStart (the classic cell, the random spawn: the world's)")];
 
 /// A start past the Bay: a seat's map id (`?seat=`), or its region and place by name.
 #[derive(Clone, Debug, PartialEq)]
@@ -49,6 +47,45 @@ impl BootStart {
     }
 }
 
+/// bootStartHost.js:farPixelOf (dfo-rulesj's): where a start past the Bay stands now, by its id, else by name.
+pub fn far_pixel(
+    far: &FarStart,
+    places: Option<&[dfo_rulesj::boot_start::FarPlace]>,
+    country: impl Fn(i64) -> Option<(i64, i64)>,
+    isle: impl Fn(i64) -> Option<(i64, i64)>,
+) -> Option<(i64, i64)> {
+    dfo_rulesj::boot_start::far_pixel_of(far.id.map(i64::from), &far.region, &far.loc, places, country, isle)
+}
+
+// pkg-winrows-smallports
+/// Where the world stands on the Bay while a start past it waits.
+#[derive(Clone, Debug, PartialEq)]
+pub enum BayGuard {
+    /// The location index's key (`"x,y"`) of the Bay's city nearest the far place.
+    Indexed(String),
+    /// The boot's default (BAY_DEFAULT_START), read by name.
+    Default,
+}
+
+// pkg-winrows-smallports
+/// src/scenes/bootStartHost.js:bayGuardOf: the Bay's town (a `city` of world/safePlace.js nearestSafePlace, dfo-sysa's)
+/// nearest the far place's pixel among `bay` (the registry's Bay theatre now), else the boot's default. `indexed`
+/// answers whether the location index holds a key (the JS's `locationIndex.get(..) ?? default`).
+pub fn bay_guard_of(
+    at: Option<(i64, i64)>,
+    bay: &[dfo_sysa::death_respawn::Place],
+    indexed: impl Fn(&str) -> bool,
+) -> BayGuard {
+    let accept = |h: &dfo_sysa::death_respawn::SafeHit| h.kind == "city";
+    let hit = at.and_then(|(x, y)| {
+        dfo_sysa::death_respawn::nearest_safe_place(&[bay.to_vec()], [x as f64, y as f64], Some(&accept))
+    });
+    match hit.map(|(h, _, _)| format!("{},{}", h.map_pixel[0], h.map_pixel[1])) {
+        Some(k) if indexed(&k) => BayGuard::Indexed(k),
+        _ => BayGuard::Default,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -57,10 +94,24 @@ mod tests {
     fn a_far_start_is_a_province_or_a_seat() {
         assert_eq!(far_start_of(None, "Daggerfall", "Daggerfall"), None);
         assert_eq!(far_start_of(Some("12"), "Daggerfall", "X").and_then(|f| f.id), Some(12));
+        let far = FarStart { id: Some(12), region: "X".into(), loc: "Y".into() };
+        assert_eq!(far_pixel(&far, None, |_| None, |i| Some((i, 1))), Some((12, 1)));
         let past = REGION_NAMES.iter().enumerate().find(|(i, _)| is_province_region(*i as i32)).map(|(_, n)| *n);
         if let Some(r) = past {
             assert_eq!(far_start_of(Some("x"), r, "Somewhere").map(|f| f.id), Some(None));
         }
         assert_eq!(BootStart::default().unreached().says, vec![NO_SITE_TEXT.to_string()]);
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_bay_guard_is_the_nearest_city_else_the_default() {
+        use dfo_sysa::death_respawn::Place;
+        // town/city type 0, temple 5 (a temple is safe but not a city): the nearer temple is passed over
+        let pl = |t: f64, x: f64, y: f64| Place { location_type: Some(t), dungeon_type: None, px: x, py: y };
+        let bay = [pl(0.0, 100.0, 100.0), pl(5.0, 11.0, 11.0), pl(0.0, 20.0, 20.0)];
+        assert_eq!(bay_guard_of(Some((10, 10)), &bay, |_| true), BayGuard::Indexed("20,20".into()));
+        assert_eq!(bay_guard_of(Some((10, 10)), &bay, |_| false), BayGuard::Default);
+        assert_eq!(bay_guard_of(None, &bay, |_| true), BayGuard::Default);
     }
 }

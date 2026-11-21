@@ -35,6 +35,7 @@ fn bare(kind: Kind) -> Loaded {
         sky_base: None,
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     }
 }
 
@@ -133,6 +134,8 @@ fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
     // BAY-OWN: the viewer's names alone, no world pixel.
     let street = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
     let mut h = InteriorHosts::new(Some(a.clone()));
+    // noon: the street's houses stand unlocked (building_is_unlocked's hours)
+    h.world.minute = 720;
     let mut town = crate::places::load(&a, &street, false).unwrap();
     h.arrive(Some(&street), &mut town);
     let ways = h.doors_here();

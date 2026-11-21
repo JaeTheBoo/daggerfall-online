@@ -188,6 +188,10 @@ pub enum LockRequest {
     Press,
     Auto,
     Leave,
+    /// The machine's answers the door is told (src/ui/lockpickWindow.js `answered` -> `deps.onAnswer(a)`): a pick
+    /// snapped, the lock open.
+    Break,
+    Open,
 }
 
 /// The window: its words, its moments (shake, fall, turn) and its presses as last drawn.
@@ -309,8 +313,8 @@ impl LockpickWindow {
         out
     }
 
-    /// The machine's answer: its words and its moment.
-    pub fn answered(&mut self, v: &LockView, a: Answer) {
+    /// The machine's answer: its words and its moment; a break or an open is the door's to hear (`deps.onAnswer`).
+    pub fn answered(&mut self, v: &LockView, a: Answer) -> Option<LockRequest> {
         match a {
             Answer::FalseSet if !self.reduced => self.shake = Some(0.0),
             Answer::Break => {
@@ -321,6 +325,11 @@ impl LockpickWindow {
             _ => {}
         }
         self.word = answer_words(a, v.picks.max(0));
+        match a {
+            Answer::Break => Some(LockRequest::Break),
+            Answer::Open => Some(LockRequest::Open),
+            _ => None,
+        }
     }
 
     /// The picks are gone.

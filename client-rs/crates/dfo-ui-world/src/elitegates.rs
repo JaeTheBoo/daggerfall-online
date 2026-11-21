@@ -960,6 +960,8 @@ pub struct SpireHud {
     pub fold_open: bool,
     pub objective: String,
     pub progress: String,
+    /// An Athenaeum's six riddles, a line each (spireOrrery.js spireRiddleLines). // pkg-panels-trade
+    pub riddles: String,
     pub stage: String,
     pub marks_said: String,
     pub eclipse: String,
@@ -1052,11 +1054,13 @@ impl SpireHudView {
         for (t, c) in [
             (&m.objective, hex(BRASS, 1.0)),
             (&m.progress, hex(STONE_TEXT, 1.0)),
+            (&m.riddles, hex(STONE_TEXT, 1.0)), // pkg-panels-trade
             (&m.eclipse, hex(0xff9a7a, 1.0)),
             (&m.marks_said, hex(0xff9a7a, 1.0)),
             (&m.stage, hex(STONE_TEXT, 1.0)),
         ] {
-            for l in dfo_ui::text::wrap_text(&font.fnt, t, wrap).into_iter().filter(|l| !l.is_empty()) {
+            let lines = t.split('\n').flat_map(|p| dfo_ui::text::wrap_text(&font.fnt, p, wrap)); // pkg-panels-trade
+            for l in lines.filter(|l| !l.is_empty()) {
                 hud.text(out, font, &l, hud.css(14.0), ly, 0.9, c);
                 ly += hud.line_h(font, 0.9) + hud.u;
             }
