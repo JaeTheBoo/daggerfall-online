@@ -226,6 +226,13 @@ fn local_play() {
     }
     assert!(ok, "the pick never stood the body in its town with a seat");
 
+    // pkg-winrows-netrows2: two window hosts read the live rows end to end: the town panel names the town at the
+    // player's map pixel (NetRows town_here from MAPS) and the town economy witnesses it (econ_town)
+    let ok = r.until(10, |r| r.c.windows.town_panel.view.is_some() && r.c.windows.econ_witnessed.is_some());
+    let said = json!({"town_panel": r.c.windows.town_panel.view.as_ref().map(|v| v.name.clone()),
+        "econ_witnessed": r.c.windows.econ_witnessed});
+    all &= r.step("window_rows", ok, said);
+
     // 3. walk forward ten seconds
     let start = r.feet();
     let ins = r.gs_said("\"t\":\"in\"").len();
