@@ -690,6 +690,10 @@ impl Client {
                 cast_seen: gs.hosts.magic.seen(),
             };
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
+            // pkg-dungeon: a drain to nothing is the hour out cold (needs.js markOutCold's listener)
+            let hud = self.source.view().hud;
+            let (fatigue, health) = (f64::from(hud.fatigue.0), f64::from(hud.health.0));
+            crate::hosts::gs::pump::out_cold(&mut self.combat.gs, self.clock_ms, gs_mode, fatigue, health);
             crate::hosts::gs::pump::pump(&mut self.combat.gs, &at);
         }
         if crate::hosts::gs::vitals::cut(&self.combat.gs.told.events) {
