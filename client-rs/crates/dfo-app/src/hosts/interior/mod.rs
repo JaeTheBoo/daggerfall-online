@@ -51,10 +51,11 @@ pub struct Step {
 
 #[derive(Clone, Debug, PartialEq)]
 enum Way {
-    /// Into a building's room through `door` (the street's grid frame), its building's other doors beside it.
-    Room { street: Place, door: Door, siblings: Vec<Door> },
-    /// Into the street's dungeon through `door`.
-    Dungeon { street: Place, door: Door },
+    /// Into a building's room through `door` (the street's grid frame), its building's other doors beside it; the
+    /// room's relay room and the door's frame in the street's scene.
+    Room { street: Place, door: Door, siblings: Vec<Door>, room: Option<String>, frame: [f64; 16] },
+    /// Into the street's dungeon through `door`, and the dungeon's relay room.
+    Dungeon { street: Place, door: Door, room: Option<String> },
     /// Out onto the street in front of the nearest of `siblings` to `at` (the grid frame); with none, in front of the
     /// town's dungeon entrance.
     Street { at: Option<[f64; 3]>, siblings: Vec<Door> },
@@ -68,6 +69,16 @@ struct Inside {
     /// The street door walked in through (the grid frame), and its building's doors.
     door: Door,
     siblings: Vec<Door>,
+}
+
+/// A step through a door the client has shown, for an online source: the relay room the place meets in.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Walked {
+    /// Back on the street: its own cell room.
+    Street,
+    /// Into a building or a dungeon: its room (None where the place cannot be keyed), and a building room's frame in
+    /// the street's scene (the entered model's matrix, column-major), which the room's points are told through.
+    Into { room: Option<String>, frame: Option<[f64; 16]> },
 }
 
 /// The doors and the step's state.
@@ -84,6 +95,7 @@ pub struct InteriorHosts {
     pending: Option<Step>,
     inside: Option<Inside>,
     says: Vec<String>,
+    walked: Option<Walked>,
     pub ground: ground_frame::GroundFrame,
     pub marks: npc_marks::NpcMarks,
 }
@@ -154,7 +166,8 @@ impl InteriorHosts {
         let Some(step) = step.filter(|s| &s.to == place) else { return };
         let arena2 = self.arena2.clone();
         match step.how {
-            Way::Room { street, door, siblings } => {
+            Way::Room { street, door, siblings, room, frame } => {
+                self.walked = Some(Walked::Into { room, frame: Some(frame) });
                 // interiorLanding from the street door, whose centre in the room's frame is its own model-local one
                 let room = arena2.as_deref().map(|a| match place {
                     Place::Interior { block, record } => doors::room_of(a, block, *record),
@@ -176,12 +189,13 @@ impl InteriorHosts {
                 }
                 self.inside = Some(Inside { street, place: place.clone(), door, siblings });
             }
-            Way::Dungeon { street, door } => {
+            Way::Dungeon { street, door, room } => {
+                self.walked = Some(Walked::Into { room, frame: None });
                 // the dungeon's own entry (its enter marker); a departure from dungeonEntranceLanding's exit door, named
                 self.inside = Some(Inside { street, place: place.clone(), door, siblings: vec![door] });
             }
             Way::Street { at, siblings } => {
-                self.inside = None;
+                (self.inside, self.walked) = (None, Some(Walked::Street));
                 let Some(a) = arena2.as_deref() else { return };
                 let Ok((town, grid)) = doors::town_doors(a, place) else { return };
                 let shift = add(self.entry, town_eye(grid).map(|v| -v));
@@ -258,12 +272,20 @@ impl InteriorHosts {
             street @ Place::Exterior { .. } => {
                 let door = unshift(&w.door);
                 Some(match w.kind {
-                    DoorType::DungeonEntrance => Way::Dungeon { street: street.clone(), door },
+                    DoorType::DungeonEntrance => {
+                        let room = self.arena2.as_deref().and_then(|a| doors::dungeon_room(a, street));
+                        Way::Dungeon { street: street.clone(), door, room }
+                    }
                     _ => {
-                        let same =
-                            ways.iter().filter(|o| o.kind == w.kind && o.block == w.block && o.record == w.record);
+                        let same = ways.iter().filter(|o| o.kind == w.kind && o.cell == w.cell && o.record == w.record);
                         let siblings = same.map(|o| unshift(&o.door)).collect();
-                        Way::Room { street: street.clone(), door, siblings }
+                        // net/online.js roomKeyFor's interior arm, in Daggerfall's own layout
+                        // shortcut: no layout mod serves a town in the client, so the layout's tag is never set; pass
+                        // the town's layout stamp when one does.
+                        let key = dfo_society::talk::make_building_key(w.cell[0], w.cell[1], w.record as i32);
+                        let room =
+                            dfo_worldrules::interior::interior_location_key(f64::from(w.map_id), key as f64, None);
+                        Way::Room { street: street.clone(), door, siblings, room, frame: w.door.matrix }
                     }
                 })
             }
@@ -285,7 +307,7 @@ impl InteriorHosts {
     }
 
     /// The doors of the place shown, read on the first press there (in the scene's frame).
-    fn doors_here(&mut self) -> Vec<WayDoor> {
+    pub(crate) fn doors_here(&mut self) -> Vec<WayDoor> {
         if let Some(d) = &self.doors {
             return d.clone();
         }
@@ -296,6 +318,11 @@ impl InteriorHosts {
         });
         (self.doors, self.shift) = (Some(ways.0.clone()), ways.1);
         ways.0
+    }
+
+    /// The step through a door the last arrival showed, once (for an online source's room).
+    pub fn take_walked(&mut self) -> Option<Walked> {
+        self.walked.take()
     }
 
     /// One frame: the doors' words, the ground's frame and the people's marks.
@@ -317,7 +344,8 @@ fn shifted(w: &WayDoor, by: [f64; 3]) -> WayDoor {
 /// The place's doors in the scene's frame, and the scene's shift from the town's grid frame (`entry` the town's
 /// entry as the client stood it).
 fn read_doors(a: &Path, place: &Place, entry: [f64; 3]) -> Result<(Vec<WayDoor>, [f64; 3]), String> {
-    let plain = |door| WayDoor { door, kind: DoorType::DungeonExit, block: String::new(), record: 0 };
+    let plain =
+        |door| WayDoor { door, kind: DoorType::DungeonExit, block: String::new(), record: 0, cell: [0; 2], map_id: 0 };
     match place {
         Place::Exterior { .. } => {
             let (town, grid) = doors::town_doors(a, place)?;

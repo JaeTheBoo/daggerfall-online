@@ -254,6 +254,11 @@ impl Client {
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
         }
+        // online, the door's step joins the new place's relay room (hosts/interior Walked)
+        let walked = self.interior.take_walked();
+        if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+            o.walked(w);
+        }
         let Pose { eye, yaw, pitch } = self.source.view().pose;
         self.input.yaw = yaw;
         self.input.pitch = pitch;

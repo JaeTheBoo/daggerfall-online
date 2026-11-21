@@ -37,6 +37,9 @@ pub struct WayDoor {
     pub block: String,
     /// The block's subrecord whose room it opens.
     pub record: u32,
+    /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
+    pub cell: [i32; 2],
+    pub map_id: u32,
 }
 
 /// A static door at `matrix` moved by `by`, as enterExit.js reads one.
@@ -73,6 +76,7 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let arch_bytes = read_arena2(arena2, "ARCH3D.BSA")?;
     let mut doors = Doors { arch: Arch3dFile::new(&arch_bytes).map_err(|e| e.0)?, cache: HashMap::new() };
+    let map_id = loc.map_table_data.map_id as u32;
     let mut out = Vec::new();
     for y in 0..grid.height {
         for x in 0..grid.width {
@@ -86,11 +90,19 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             let Some(rmb) = &block.rmb_block else { continue };
             // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
             let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
+            let way = |door, kind, record| WayDoor {
+                door,
+                kind,
+                block: name.clone(),
+                record,
+                cell: [x as i32, y as i32],
+                map_id,
+            };
             for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {
                 let room = s.door_type == DoorType::Building && dfo_scene::interior::has_interior(rmb, s.record_index);
                 if room || s.door_type == DoorType::DungeonEntrance {
                     let record = s.record_index as u32;
-                    out.push(WayDoor { door: door_of(&s, at), kind: s.door_type, block: name.clone(), record });
+                    out.push(way(door_of(&s, at), s.door_type, record));
                 }
             }
             // exterior.js reads the doors of every placed model: a dungeon's entrance is often a block's own (misc)
@@ -99,7 +111,7 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             for p in dfo_scene::rmb::layout_rmb_block(rmb, 0).models.iter().skip(subs) {
                 for s in dfo_scene::doors::static_doors(&doors.of(p.model_id), index, 0, &p.matrix) {
                     if s.door_type == DoorType::DungeonEntrance {
-                        out.push(WayDoor { door: door_of(&s, at), kind: s.door_type, block: name.clone(), record: 0 });
+                        out.push(way(door_of(&s, at), s.door_type, 0));
                     }
                 }
             }
@@ -155,6 +167,21 @@ pub fn dungeon_place(arena2: &Path, street: &Place) -> Option<Place> {
     DungeonSite::of_location(&loc)?;
     let kind = loc.map_table_data.location_type as u8;
     Some(Place::Dungeon { px: *px, py: *py, kind, region: region.clone(), location: location.clone() })
+}
+
+/// The relay room of a Bay town's dungeon (net/online.js roomKeyFor's dungeon arm): `dungeon:m<mapId>` and the tag of
+/// the size it is built at online (wire.js dungeonRoomTag).
+// shortcut: a curated block's `.c<n>` tag is not added (dungeonRoomSize); add it with the curated slot's word.
+pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
+    let loc = crate::places::bay_row(arena2, street).ok()??;
+    let site = DungeonSite::of_location(&loc)?;
+    let tag = match online_size(&site, false) {
+        dfo_scene::dungeon::DungeonSize::Medium => ".m",
+        dfo_scene::dungeon::DungeonSize::Small => ".s",
+        dfo_scene::dungeon::DungeonSize::Full => "",
+    };
+    let id = loc.map_table_data.map_id as u32;
+    (id > 0).then(|| format!("dungeon:m{id}{tag}"))
 }
 
 /// activate.js `rayAabb`: the ray's distance to the box, 0 from inside it, or None when it misses.
