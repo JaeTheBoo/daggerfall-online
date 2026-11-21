@@ -49,9 +49,6 @@ pub struct Mauls {
 impl Mauls {
     /// `ask`: the blow of my own held foe `i` came due (or its shaft met), the caller having checked the server rolls
     /// it (`serves` / `serverFoe`). Answers the `swing` frame for the socket.
-    // shortcut: nothing in dfo-app swings a held foe yet (the pools are hostCombat's, combat2's); the swing's damage
-    // frame calls this once the pool stands.
-    #[allow(dead_code)]
     pub fn ask(&mut self, i: u64, struck: Struck, shaft: bool, now: f64) -> Value {
         self.asked.retain(|(_, _, at)| now - *at <= MAUL_KEPT_MS);
         let key = key_of(i, struck);

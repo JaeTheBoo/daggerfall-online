@@ -4,12 +4,14 @@
 //! src/player/motor.js does; the game server replays the same inputs and corrects it. The window's sign-in and pick
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
+pub mod counter;
 pub mod driver;
 pub mod front;
 pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod towns;
 
 #[cfg(test)]
 mod local_play;
@@ -127,7 +129,7 @@ pub struct OnlineWorld {
     pub driver: Driver,
     books: dfo_net::acts::ActBooks,
     motor: Option<PlayerMotor>,
-    collider: Collider,
+    pub(crate) collider: Collider,
     origin: Option<(i32, i32)>,
     /// The place is a dungeon (its own frame), not the open world.
     inside: bool,
@@ -142,6 +144,10 @@ pub struct OnlineWorld {
     region: i64,
     /// The held map's world sheet, read once at the first frame in the world (None inside: no ARENA2).
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
+    /// The windows a press on a room's person opened.
+    counter: counter::Counter,
+    /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
+    towns: Option<towns::Towns>,
 }
 
 impl OnlineWorld {
@@ -182,6 +188,8 @@ impl OnlineWorld {
             http: reqwest::Client::new(),
             region: -1,
             sheet: None,
+            counter: Default::default(),
+            towns: None,
         }
     }
 
@@ -194,6 +202,7 @@ impl OnlineWorld {
     /// cell room on the way out), joined as `online.join` joins it, and a building room's frame.
     pub fn walked(&mut self, walked: crate::hosts::interior::Walked) {
         use crate::hosts::interior::Walked;
+        self.counter.leave(&mut self.world);
         let room = match walked {
             Walked::Into { room, frame } => {
                 self.room_at = frame;
@@ -210,6 +219,11 @@ impl OnlineWorld {
         self.world.set_room(Some(room.clone()), Vec::new());
         self.driver.served.push(("setStoodRoom", serde_json::json!(room)));
         self.driver.room = Some(room);
+    }
+
+    /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
+    pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
+        self.counter.met(&mut self.world, met);
     }
 
     fn now(&self) -> f64 {
@@ -306,6 +320,16 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// The window hosts' rows this frame: the town on the player's pixel (a building's room keeps its street's).
+    pub fn window_rows(&mut self) -> towns::OnlineRows {
+        let stands = self.driver.place.is_some() && self.motor.is_some();
+        let town = match self.origin.filter(|_| stands && !self.inside) {
+            Some((x, y)) => self.towns.get_or_insert_with(towns::Towns::read).at(x, y).cloned(),
+            None => None,
+        };
+        towns::OnlineRows { town, stands }
+    }
+
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).
@@ -333,6 +357,10 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // the held town sheet: the town on the player's pixel and the body in it
+        let title = self.window_rows().town.map(|t| t.name);
+        let pose = self.world.view().pose;
+        crate::panels::netfeed::town(feed, title, pose.eye, pose.yaw);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
@@ -340,6 +368,8 @@ impl OnlineWorld {
             p.quests = journal;
             self.world.set_player(Some(p));
         }
+        // ptrades: the Professions window reads the book the service answered, not the samples
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
         if self.driver.place.is_none() {
             return;
         }
@@ -374,7 +404,8 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        self.world.tick(dt, intents);
+        let intents = self.counter.answer(&mut self.world, intents);
+        self.world.tick(dt, &intents);
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);

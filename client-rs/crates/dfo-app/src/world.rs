@@ -15,14 +15,17 @@ use crate::places::{Kind, Loaded};
 
 pub mod boats;
 pub mod deep;
+pub mod dragon_sky;
 pub mod eg_lamps;
 // shortcut: the naval host and the living world host that call these are not in dfo-app yet; drop the allow once
 // client.rs wires them.
 #[allow(dead_code)]
 pub mod fishing_fleet;
 pub mod frame;
+// pkg-worldhosts-passes
 #[allow(dead_code)]
 pub mod held_deliveries;
+pub mod hosted;
 #[allow(dead_code)]
 pub mod living_books;
 #[allow(dead_code)]
@@ -198,6 +201,7 @@ pub fn demo() -> Loaded {
         sky_base: None,
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     }
 }
 

@@ -146,6 +146,10 @@ pub trait GatherRows {
     fn school_words(&self) -> String {
         String::new()
     }
+    /// `schoolAt`: which of the day's schools a cast of `m` metres along the look lands in, or None for no schools.
+    fn school_at(&self) -> Option<Box<dyn Fn(f64) -> Option<u8>>> {
+        None
+    }
     /// The answers to this page's harvests since the last frame, oldest first (the act's own and the pump's).
     fn harvested(&self) -> Vec<Harvested> {
         Vec::new()
@@ -161,6 +165,11 @@ pub trait GatherRows {
     /// A Classic Content item set is on (profItems.js reads it for the food's names).
     fn cc_on(&self) -> bool {
         false
+    }
+    /// The eye sees `to` from `from` through the place's collider (professionsHost.js `clear`): a vein through a wall
+    /// or a patch behind a rock is no target. True where no collider stands.
+    fn clear(&self, _from: [f64; 3], _to: [f64; 3]) -> bool {
+        true
     }
 }
 
@@ -178,6 +187,15 @@ pub struct BookRows<'a> {
     pub harvested: std::cell::RefCell<Vec<Harvested>>,
     /// The Gentle acts setting.
     pub gentle: bool,
+    /// The player treads water too tired for the net (`tooTiredForTheWater`: swimming, fatigue under its share).
+    pub tired: bool,
+    /// The haul cards can stand (`deps.haul`: an Enhanced skin, the world live under them).
+    pub cards: bool,
+    /// The place's collider the clear-sight ray is cast through.
+    pub collider: Option<&'a dfo_motor::collider::Collider>,
+    /// The day's schools standing on the streamed water, and the look (eye, direction) a cast is thrown along.
+    pub schools: Vec<dfo_seats::fish::SchoolPlace>,
+    pub look: ([f64; 3], [f64; 3]),
 }
 
 impl BookRows<'_> {
@@ -211,5 +229,30 @@ impl GatherRows for BookRows<'_> {
     }
     fn harvested(&self) -> Vec<Harvested> {
         self.harvested.take()
+    }
+    fn tired_in_water(&self) -> bool {
+        self.tired
+    }
+    fn high_hides(&self) -> i64 {
+        self.book.state.hunt_high as i64
+    }
+    fn cards(&self) -> bool {
+        self.cards
+    }
+    fn school_words(&self) -> String {
+        dfo_seats::fish::school_words(self.look.0, &self.schools)
+    }
+    fn school_at(&self) -> Option<Box<dyn Fn(f64) -> Option<u8>>> {
+        let (schools, (eye, fwd)) = (self.schools.clone(), self.look);
+        // shortcut: the look at the act's start, where the JS reads it as the net leaves the hand (a second later)
+        Some(Box::new(move |m| dfo_seats::fish::school_at(eye, fwd, m, &schools)))
+    }
+    fn clear(&self, from: [f64; 3], to: [f64; 3]) -> bool {
+        let Some(c) = self.collider else { return true };
+        let d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+        let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt().max(f64::MIN_POSITIVE);
+        // the node's own upright stands this short of the ray's end
+        let room = l - 0.35;
+        room <= 0.0 || c.raycast(from, d.map(|v| v / l), room, false) >= room
     }
 }

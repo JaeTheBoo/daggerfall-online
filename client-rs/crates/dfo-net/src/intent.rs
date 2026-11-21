@@ -71,6 +71,9 @@ pub struct NetWorld {
     /// A party mate's revealed automap rows for the dungeon the player stands in (`onAmap` through src/systems/automap/automap.js
     /// mergePartyAutomap), for the live dungeon's record.
     amap: std::collections::BTreeSet<String>,
+    /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
+    /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
+    graves: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -90,7 +93,26 @@ pub struct NetWorld {
     /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
     /// each answer to `prof.heard`.
     pub prof: crate::prof_ground::ProfGround,
+    /// pkg-worldhosts: the grants the relay signed for my asks (`onGrant`'s `ok` answers' `gr`, src/net/online.js:4103),
+    /// the Colossus proofs heard (`hearMaulProof`, src/net/maulProof.js) and the relay's version word, for the
+    /// combat list's social hosts to drain (src/scenes/grantHost.js, src/scenes/seasonHost.js).
+    pub grants_signed: Vec<serde_json::Value>,
+    pub maul_proofs: Vec<serde_json::Value>,
+    pub relay_v: Option<String>,
+    /// The relay's words the app's scene hosts hear themselves ([`HOST_WORDS`], each with its args), in order, until
+    /// the app drains them once a frame.
+    pub host_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
+    /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
+    host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
 }
+
+/// The relay's words handed on to the app's scene hosts as heard: the dungeon room's Delve word (`online.onDelve`),
+/// the hub's Hollow record (`link.onSd`), the realm's hall, fight and receipt words, and a party mate's pose
+/// (`link.onParty`, whose kept kills the quest machine counts).
+pub const HOST_WORDS: [&str; 6] = ["onDelve", "onSd", "onSdHall", "onSdFight", "onSdReceipt", "onParty"];
+/// The words kept for a driver that never drains them: the oldest go first.
+const HOST_WORDS_MAX: usize = 256;
 
 fn axis(plus: bool, minus: bool) -> f64 {
     f64::from(u8::from(plus)) - f64::from(u8::from(minus))
@@ -215,6 +237,11 @@ impl NetWorld {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
 
+    /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
+    pub fn relay_now(&self, wall_ms: f64) -> f64 {
+        self.sky.relay_now(wall_ms)
+    }
+
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
     /// kept on `tab`, and a bubble over somebody else.
     pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {
@@ -232,6 +259,12 @@ impl NetWorld {
             crate::item_icons::fill_icons(&mut p);
             p
         });
+    }
+
+    /// The player's sheet, for the windows a press opens on the client's side (a room's person's popup, talk and
+    /// trade staging); None before a character is entered.
+    pub fn player_mut(&mut self) -> Option<&mut Player> {
+        self.player.as_mut()
     }
 
     /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
@@ -285,6 +318,11 @@ impl NetWorld {
         ui::route(ask, &mut self.books)
     }
 
+    /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.graves)
+    }
+
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
@@ -294,6 +332,15 @@ impl NetWorld {
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
+            self.books.hosts.heard_realm(answer);
+            if self.host_answers.len() >= HOST_WORDS_MAX {
+                self.host_answers.remove(0);
+            }
+            let body = ask.body.clone().unwrap_or(serde_json::Value::Null);
+            self.host_answers.push((ask.route, body, answer.clone()));
+            return true;
+        }
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         match ask.route {
@@ -314,6 +361,16 @@ impl NetWorld {
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
         self.staff_copies();
         heard
+    }
+
+    /// The scene hosts' answers heard since the last take, oldest first: `(route, the ask's body, the answer)`.
+    pub fn take_host_answers(&mut self) -> Vec<(&'static str, serde_json::Value, serde_json::Value)> {
+        std::mem::take(&mut self.host_answers)
+    }
+
+    /// The realm join's answer's data (`{ id, lease, seq }`): the record's place the scene hosts' acts name.
+    pub fn realm_joined(&mut self, data: &serde_json::Value) {
+        self.books.hosts.joined(data);
     }
 
     /// A token's issued identity (src/scenes/world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
@@ -399,6 +456,19 @@ impl NetWorld {
     fn heard_place(&mut self, on: &str, args: &[serde_json::Value]) {
         let data = args.get(1).unwrap_or(&serde_json::Value::Null);
         let relay = self.sky.relay_now(self.wall);
+        // pkg-worldhosts: src/scenes/grantHost.js's session answers and src/net/maulProof.js's proofs
+        match on {
+            "onGrant" => {
+                let g = args.first().unwrap_or(&serde_json::Value::Null);
+                if let Some(gr) =
+                    g.get("gr").filter(|gr| gr.is_object() && g.get("k").and_then(|k| k.as_str()) == Some("ok"))
+                {
+                    self.grants_signed.push(gr.clone());
+                }
+            }
+            "hearMaulProof" => self.maul_proofs.extend(args.first().cloned()),
+            _ => {}
+        }
         match on {
             "onFoes" if self.foes_here(data) => {
                 self.foes.heard(on, args, self.wall / 1000.0);
@@ -540,6 +610,12 @@ impl NetWorld {
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
+            if HOST_WORDS.contains(on) {
+                if self.host_words.len() >= HOST_WORDS_MAX {
+                    self.host_words.remove(0);
+                }
+                self.host_words.push((*on, args.clone()));
+            }
         }
         match ev {
             relay::Event::Chat(line) => {
@@ -577,6 +653,14 @@ impl NetWorld {
             relay::Event::Feature { on: on @ ("onDragon" | "onSiege"), args } => {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
             }
+            // src/scenes/world.js online.onOverworld: a cell's graves searched go to the search party (its `heard`)
+            relay::Event::Feature { on: "onOverworld", args } => {
+                let msg = args.first();
+                if msg.and_then(|m| m.get("k")).and_then(|k| k.as_str()) == Some("gr") {
+                    let rows = msg.and_then(|m| m.get("rows")).and_then(|r| r.as_array());
+                    self.graves.extend(rows.into_iter().flatten().cloned());
+                }
+            }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
@@ -599,7 +683,11 @@ impl NetWorld {
                     self.chat.set_shown("party", self.social.picture.party.is_some());
                 }
             }
-            relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::Relay(v) => {
+                self.social.lead_ok = relay_supports_party_lead(v);
+                // pkg-worldhosts
+                self.relay_v = Some(v.clone());
+            }
             relay::Event::World(shared) => self.sections.room_memory(shared),
             relay::Event::Clock(offset) => {
                 self.sky.heard_clock(*offset);
@@ -664,7 +752,34 @@ impl WorldSource for NetWorld {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_signed_grant_and_a_maul_proof_are_kept_for_the_social_hosts() {
+        let mut w = NetWorld::new();
+        let ok = serde_json::json!({ "k": "ok", "id": "a1", "gr": { "g": "g1", "q": "c1", "x": 5 } });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![ok] });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![serde_json::json!({ "k": "no" })] });
+        w.heard_relay(&relay::Event::Feature { on: "hearMaulProof", args: vec![serde_json::json!({ "p": 1 })] });
+        w.heard_relay(&relay::Event::Relay("world300".into()));
+        assert_eq!(w.grants_signed.len(), 1);
+        assert_eq!(w.grants_signed[0]["g"], "g1");
+        assert_eq!(w.maul_proofs.len(), 1);
+        assert_eq!(w.relay_v.as_deref(), Some("world300"));
+    }
     use serde_json::json;
+
+    #[test]
+    fn the_scene_hosts_words_wait_for_the_app_and_others_do_not() {
+        let mut w = NetWorld::new();
+        w.heard_relay(&relay::Event::Feature { on: "onDelve", args: vec![json!({ "k": "st" }), json!("dg:1")] });
+        w.heard_relay(&relay::Event::Feature { on: "onRoll", args: vec![json!({})] });
+        assert_eq!(w.host_words, vec![("onDelve", vec![json!({ "k": "st" }), json!("dg:1")])]);
+        for _ in 0..HOST_WORDS_MAX + 5 {
+            w.heard_relay(&relay::Event::Feature { on: "onSd", args: vec![json!({ "s": 1 })] });
+        }
+        assert_eq!(w.host_words.len(), HOST_WORDS_MAX, "a driver that never drains keeps the newest");
+        assert_eq!(w.host_words[0].0, "onSd");
+    }
 
     #[test]
     fn keys_and_look_become_the_motors_input_and_acts_wait_for_the_game() {
@@ -780,5 +895,28 @@ mod tests {
         };
         let UiRoute::Account(a) = w.route_ui(&ask, &[]) else { panic!("a withdraw") };
         assert_eq!(a.body.unwrap()["id"], json!(9));
+    }
+
+    #[test]
+    fn the_scene_hosts_asks_carry_the_records_place_and_their_answers_wait_for_the_app() {
+        let mut w = NetWorld::new();
+        let reclaim = UiAsk { screen: "wild".into(), verb: "reclaim".into(), args: vec!["e1".into()] };
+        assert_eq!(w.route_ui(&reclaim, &[]), UiRoute::Window, "no realm session yet");
+        w.realm_joined(&json!({"id": "char-14", "lease": "l-1", "seq": 3}));
+        let UiRoute::Account(a) = w.route_ui(&reclaim, &[]) else { panic!("an act on the record") };
+        assert_eq!(a.body.as_ref().unwrap()["realm"], json!({"id": "char-14", "lease": "l-1", "seq": 3}));
+        let answer = json!({"ok": true, "data": {"item": null, "realm": {"seq": 4}}});
+        assert!(w.heard_account(&a, &answer));
+        assert_eq!(
+            w.take_host_answers(),
+            vec![(
+                "accountWild.reclaim",
+                json!({"r": "e1", "realm": {"id": "char-14", "lease": "l-1", "seq": 3}}),
+                answer
+            )]
+        );
+        assert!(w.take_host_answers().is_empty());
+        let UiRoute::Account(a) = w.route_ui(&reclaim, &[]) else { panic!("asked again") };
+        assert_eq!(a.body.unwrap()["realm"]["seq"], 4, "the record moved with the answer");
     }
 }

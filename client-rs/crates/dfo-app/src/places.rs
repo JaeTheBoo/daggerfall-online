@@ -51,6 +51,8 @@ pub struct Loaded {
     pub ground: Option<Ground>,
     /// A town's blocks for its town map (M outdoors).
     pub town: Option<TownMap>,
+    /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
+    pub door_meshes: Vec<usize>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -96,6 +98,7 @@ impl Loaded {
             sky_base: None,
             ground: None,
             town: None,
+            door_meshes: b.door_meshes,
         }
     }
 
@@ -357,6 +360,7 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         sky_base: Some(world_climate_settings(g.climate()?).sky_base),
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {

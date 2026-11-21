@@ -200,6 +200,10 @@ pub fn harvest_hauls(d: &Value, name: Option<&str>, note: &str, cc: bool) -> Vec
             },
             miners: miners.unwrap_or_default(),
         });
+        // the card draws its own row from the same words
+        if let (Some(h), Some(l)) = (main.entry.haul.as_mut(), main.lode.as_ref()) {
+            h.lode = Some((l.silver.clone(), l.held.clone(), l.miners.clone()));
+        }
     }
     let mut out = vec![main];
     if !lode {
@@ -274,6 +278,8 @@ mod tests {
             (l.silver.as_str(), l.held.as_str(), l.miners.as_str()),
             ("+10 silver", "you hold 1,380", "4 / 20 miners")
         );
+        let row = cards[0].entry.haul.as_ref().and_then(|h| h.lode.clone());
+        assert_eq!(row, Some(("+10 silver".into(), "you hold 1,380".into(), "4 / 20 miners".into())));
     }
 
     #[test]

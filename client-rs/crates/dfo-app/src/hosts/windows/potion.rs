@@ -91,7 +91,9 @@ pub enum Brew {
 pub struct PotionDoor;
 
 impl PotionDoor {
+    // shortcut: the maker is opened at the profession's station, which no host routes yet; call it there.
     /// The maker opened over the world.
+    #[allow(dead_code)]
     pub fn open(&self) -> WinOut {
         WinOut { opens: vec![PanelId::Potion], ..Default::default() }
     }

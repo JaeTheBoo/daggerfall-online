@@ -56,13 +56,16 @@ impl LockpickDoor {
         out
     }
 
+    // shortcut: a lock met is the activate path's and the window's break or open is no LockRequest yet; call these there.
     /// `begin`: a lock met, at the character's live Lockpicking and Agility; `gentle` the player's gentle-acts rule.
+    #[allow(dead_code)]
     pub fn begin(&mut self, p: &Picker, a: LockAsk, gentle: bool) -> WinOut {
         let ev = self.host.begin(&English, p, a);
         self.out_of(ev, gentle)
     }
 
     /// The window's answer (`break` or `open`), sent to the world with the lock's key.
+    #[allow(dead_code)]
     pub fn answer(&mut self, items: &mut Vec<Item>, a: &str) -> WinOut {
         let key = self.key();
         self.host.answer(items, a);

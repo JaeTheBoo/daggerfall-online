@@ -425,6 +425,7 @@ impl Driver {
             Done::Joined(v) => match Self::refusal(&v) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
+                    world.realm_joined(&v["data"]);
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
@@ -726,9 +727,7 @@ impl Driver {
                     self.send_route(r, now);
                 }
             }
-            // shortcut: the relay session's named sends (send_social, send_eg ...) are not dispatched by name yet;
-            // wire each when its window is driven online.
-            UiRoute::RelaySend { .. } => {}
+            UiRoute::RelaySend { send, arg } => _ = self.relay.as_mut().map(|r| r.send_named(send, &arg, now)),
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
