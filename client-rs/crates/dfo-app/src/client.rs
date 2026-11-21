@@ -420,6 +420,8 @@ impl Client {
             enhanced,
             own_sounds,
             paused: overlay,
+            fog: self.world.lighting.fog_color.map(f64::from),
+            store,
         };
         let host_out = self.hosts.step(&hf);
         self.audio.bus.post_all(host_out.cues);
