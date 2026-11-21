@@ -2622,6 +2622,11 @@ impl Client {
         let input = professions::input_of(intents, self.input.action_down(&self.screens.bindings, "Interact"));
         // online, the profession book the service answered, the streamed ground's nodes and the harvests' answers
         let here = self.source.view().place.as_ref().and_then(Place::pixel);
+        let mode = match self.source.view().place {
+            Some(Place::Dungeon { .. }) => "dungeon",
+            Some(Place::Interior { .. }) => "interior",
+            _ => "street",
+        };
         let (fatigue, cards) = (self.source.view().hud.fatigue, self.skin().is_enhanced() && !covered);
         let out = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             Some(o) => {
@@ -2633,10 +2638,19 @@ impl Client {
                     let HostEvent::Led(LedEvent::Sync { key, mine: true, .. }) = e else { continue };
                     let Some(f) = pool.get(*key) else { continue };
                     let id = std::array::from_fn(|_| (crate::online::prof::dice() * 256.0) as u8);
-                    o.driver.bodies.stamp(*key, i64::from(f.mobile), f.feet, wall_ms, id);
+                    o.driver.bodies.stamp(*key, i64::from(f.mobile), wall_ms, id);
                 }
-                let lying = |k: u64| pool.get(k).filter(|f| f.dead).map(|f| f.feet);
-                nodes.extend(o.driver.bodies.nodes(lying, &o.driver.pack, wall_ms));
+                // the bodies of the one pool the place stands (huntHost.js bodiesHere)
+                let foes: Vec<_> = (pool.keys().into_iter().filter_map(|k| pool.get(k)))
+                    .map(|f| dfo_rulesq::hunt_bodies::PoolFoe {
+                        dead: f.dead,
+                        corpse: f.dead,
+                        entity: Some(f.key),
+                        at: Some(f.feet),
+                        loot_key: None,
+                    })
+                    .collect();
+                nodes.extend(o.driver.bodies.nodes(mode, &foes, &o.driver.pack, wall_ms));
                 if let Some(s) = here.and_then(|p| self.stream.gather.stood().into_iter().find(|s| (s.x, s.y) == p)) {
                     let a = crate::hosts::gather::fish::Angler {
                         pixel: (s.x, s.y),
@@ -2664,7 +2678,9 @@ impl Client {
                     schools: self.stream.gather.schools(),
                     look: (eye, fwd),
                 };
-                self.gather.step(&f, &rows, &input)
+                let out = self.gather.step(&f, &rows, &input);
+                o.driver.gather_pose = out.pose;
+                out
             }
             None => self.gather.step(&f, &NoRows, &input),
         };

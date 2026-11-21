@@ -477,7 +477,13 @@ impl OnlineWorld {
         // a cell room's pose is in the wire's native frame (world.js sceneToOnline = campToWire)
         if let Some(r) = self.driver.relay.as_mut() {
             let mv = u8::from(m.forward != 0.0 || m.strafe != 0.0);
-            let pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let mut pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let g = self.driver.gather_pose;
+            for (k, v) in [("ga", g.ga.map(i64::from)), ("gb", g.gb.map(i64::from)), ("gm", g.gm)] {
+                if let Some(v) = v {
+                    pose[k] = v.into();
+                }
+            }
             r.send_pose(pose, now);
         }
         // the window's camera stands at the eye; the seat and the relay were told the feet

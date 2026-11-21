@@ -94,6 +94,7 @@ dfo-quest = { path = "../dfo-quest" }
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
 # also pkg-dungeon: the collapse from exhaustion (out_cold)
+# the gathering hosts' rules (the net's cast, the bodies, a tree's fall, E's press), the acts' door, the action graph
 dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
