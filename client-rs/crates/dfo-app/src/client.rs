@@ -1473,7 +1473,8 @@ impl Client {
         // gsout: the verdicts played (the hits' sounds; the harm as the pain cry's hurt, read next frame), the pieces
         // handed to the pack as the pickup band's cards, and the server's call of this player's death as health at none
         let (died, given) = (gs.died, gs.given.clone());
-        let (cues, harm) = self.gs.played(&self.combat.gs.game.pool);
+        let own = &self.combat.gs.game.own;
+        let (cues, harm) = self.gs.played(&self.combat.gs.game.pool, &|i| own.scale_of_held(i)); // pkg-dungeon
         self.audio.bus.post_all(cues);
         self.combat.feed.fight.hurt = harm;
         self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();
@@ -2457,7 +2458,7 @@ impl Client {
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
             // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
-            let rows = rows.with_harbour(self.scenes3.ports.bake.clone()).with_timers(&o.world, wall_ms, me);
+            let rows = rows.with_harbour(self.scenes3.ports.bake).with_timers(&o.world, wall_ms, me);
             // pkg-winrows-lastrows: where the line's fallen lie in the place shown (world.js legacyRemainsFeet), and
             // the towns standing for the census (world.js residentNow)
             let (collider, origin) = o.floor();

@@ -61,7 +61,7 @@ impl Harbour {
         if dfo_terrain::in_bay(x, y) {
             return None;
         }
-        self.bake.as_deref()?.arena_on(x, y).filter(|p| p.port)
+        self.bake?.arena_on(x, y).filter(|p| p.port)
     }
 
     fn bay_town(&self, x: i64, y: i64) -> Option<&crate::online::town_book::Town> {

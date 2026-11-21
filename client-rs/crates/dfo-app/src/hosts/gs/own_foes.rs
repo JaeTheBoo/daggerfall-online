@@ -72,6 +72,8 @@ pub struct OwnFoe {
     pub voice: VoiceFoe,
     pub health: f64,
     pub dead: bool,
+    /// Its entity as its marks stood it (own_scale::dress): `damageScale` for the server's roll of its blow at me.
+    pub entity: serde_json::Value,
     /// Its loot, rolled as it stands (enemyLoot.js spawnEnemyLoot at the spawn), laid on its body when it falls.
     pub loot: Vec<dfo_items::Item>,
     /// Its sheet, once the spawn hands one: without it a blow on another foe misses.
@@ -195,9 +197,24 @@ impl OwnFoes {
             health: 1.0,
             dead: false,
             loot,
+            entity: serde_json::json!({}),
             sheet: None,
         });
         self.next
+    }
+
+    #[allow(dead_code)] // shortcut: the spawn hook calls it (own_scale.rs)
+    /// The spawn's marks on foe `n` (super dungeon, growth, champion, elite): its entity dressed with them.
+    pub fn dress(&mut self, n: u64, marks: &super::own_scale::Marks) {
+        if let Some(f) = self.foes.iter_mut().find(|f| f.n == n) {
+            f.entity = super::own_scale::dress(std::mem::take(&mut f.entity), marks);
+        }
+    }
+
+    /// The blow scale of my foe the server holds as number `gs`, None for none of mine.
+    pub fn scale_of_held(&self, gs: u64) -> Option<f64> {
+        let f = self.foes.iter().find(|f| f.held == Some(gs))?;
+        Some(super::own_scale::scale_of(&f.entity))
     }
 
     /// The foe as the led host reads it (`ledEligible`, the `stand` ask's fields): a plain foe of this page's, of a
