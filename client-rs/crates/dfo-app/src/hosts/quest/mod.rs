@@ -42,11 +42,13 @@ impl Dice for Roll {
 /// The feed's quest rows: the views, the followed quest's id, each Find's world pixel.
 pub type FeedRows = (Vec<QuestView>, Option<String>, Vec<(Find, (i64, i64))>);
 
-/// One quest as the lens looked at it after the last tick: its view and its latest entry's lines.
+/// One quest as the lens looked at it after the last tick: its view, every logged entry's lines (the journal's, a
+/// blank line between entries) and its latest entry's lines (the tracker's).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Looked {
     pub view: QuestView,
     pub lines: Vec<String>,
+    pub latest: Vec<String>,
 }
 
 /// The quest machine's host.
@@ -181,10 +183,23 @@ impl QuestHost {
             let target = latest.and_then(|m| entry_target(q, m, &*self.where_)).unwrap_or_default();
             let places = Some(&mut *self.where_);
             let mut world = ClientWorld { now: self.now, player, acts: &mut self.acts, places };
-            let lines = latest.map(|m| entry_lines(q, m, &mut world)).unwrap_or_default();
+            let latest = latest.map(|m| entry_lines(q, m, &mut world)).unwrap_or_default();
+            // machine.js getAllQuestLogMessages: every logged message, in the order logged
+            let ids: Vec<i32> = q.log.iter().map(|e| e.message).collect();
+            let mut lines = Vec::new();
+            for m in ids {
+                let entry = entry_lines(q, m, &mut world);
+                if entry.is_empty() {
+                    continue;
+                }
+                if !lines.is_empty() {
+                    lines.push(String::new());
+                }
+                lines.extend(entry);
+            }
             let title = quest_title_of(q.display_name.as_deref().unwrap_or(&q.name));
             let view = QuestView { id: Some(uid.to_string()), title, target, ..QuestView::default() };
-            looked.push(Looked { view, lines });
+            looked.push(Looked { view, lines, latest });
         }
         self.looked = looked;
     }
@@ -215,7 +230,7 @@ impl QuestHost {
         Some(Tracker {
             title: l.view.title.clone(),
             pinned: self.tracked.is_some(),
-            opening: dfo_ui_marks::quest::entry_opening(&l.lines, 120),
+            opening: dfo_ui_marks::quest::entry_opening(&l.latest, 120),
             place,
             ..Tracker::default()
         })
@@ -311,7 +326,7 @@ mod tests {
         };
         let target = dfo_ui_marks::quest::Target { find: Some(find.clone()), past_bay: true, ..Default::default() };
         let view = QuestView { id: Some("9".into()), title: "North".into(), target, ..QuestView::default() };
-        h.looked = vec![Looked { view, lines: Vec::new() }];
+        h.looked = vec![Looked { view, ..Looked::default() }];
         assert_eq!(h.feed_rows().2, vec![(find, (1840, -620))]);
     }
 

@@ -504,8 +504,7 @@ impl OnlineWorld {
         if feed.town.is_none() {
             feed.town = bare;
         }
-        // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
-        // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
+        // the journal: each quest's logged entries, all of them (machine.js getAllQuestLogMessages)
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
             let mut p = p.clone();
             p.quests = journal;
