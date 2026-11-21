@@ -1153,6 +1153,12 @@ impl Client {
                 cast_seen: gs.hosts.magic.seen(),
             };
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
+            // pkg-dungeon: a building's service used (guildServiceFlow.js onPushEffects, tavernMenu.js tavernRefresh)
+            // shortcut: no tavern window stands online (worldModes.js openTavern), so tavern_drink has no caller yet
+            let placed =
+                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.take_places_used());
+            let gs = &mut self.combat.gs;
+            placed.into_iter().flatten().for_each(|c| gs.hosts.vitals.place_used(c, &ctx));
             // pkg-dungeon: a drain to nothing is the hour out cold (needs.js markOutCold's listener)
             let hud = self.source.view().hud;
             let (fatigue, health) = (f64::from(hud.fatigue.0), f64::from(hud.health.0));

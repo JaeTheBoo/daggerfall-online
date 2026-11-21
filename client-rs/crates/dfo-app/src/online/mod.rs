@@ -156,6 +156,11 @@ pub struct OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// pkg-dungeon: the building services used since the last take (gsPlaceUses.js), for the vitals host.
+    pub fn take_places_used(&mut self) -> Vec<f64> {
+        std::mem::take(&mut self.counter.places_used)
+    }
+
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
