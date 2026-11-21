@@ -5,6 +5,7 @@
 // `!(x > y)` is the JS's own test, true for NaN as the JS's is.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub mod civil;
 pub mod law;
 pub mod roster;
 pub mod spawn;

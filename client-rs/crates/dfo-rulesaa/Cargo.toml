@@ -18,6 +18,8 @@ dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-arena = { path = "../dfo-arena" }
 # entityOccupancy, the ring's occupancy term over the live watch (questFoeHost.js)
 dfo-scenerules = { path = "../dfo-scenerules" }
+# rayPersonDistance, the swing's reach to a walker (townTalk.js)
+dfo-rulesg = { path = "../dfo-rulesg" }
 
 [dev-dependencies]
 # the ring hit and the door the tests build

@@ -10,7 +10,7 @@ const { villainMirror } = await import('../../../src/systems/wild/villainHunt.js
 const { rulesaaCases, mulberry32 } = await import('./cases.mjs');
 
 const { add, write } = rulesaaCases();
-const rng = mulberry32(2104);
+const rng = mulberry32(Number(process.env.RULESAA_SEED ?? 2104));
 const r = (a) => Math.round((rng() * 2 - 1) * a * 100) / 100;
 const fov = (fieldOfView() * 180) / Math.PI;
 const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((res) => setImmediate(res)); };

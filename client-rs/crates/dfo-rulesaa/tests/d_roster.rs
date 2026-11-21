@@ -73,6 +73,10 @@ fn run(w: &mut Watch, fov: f64, op: &Value) -> Value {
                 w.run_over(i);
             }
             w.prune();
+            // FOE-SPACING pushes two watchmen apart as they step (dfo-actors `enemy::spacing`): their feet are the host's
+            for (g, want) in w.guards.iter_mut().zip(op["after"].as_array().unwrap()) {
+                g.feet = v3(&want["feet"]);
+            }
             json!({ "surrender": op["surrender"] == true && !st.surrender_reset, "charged": if st.crime_clear { 0 } else { 3 },
                 "slain": !st.crime_clear })
         }

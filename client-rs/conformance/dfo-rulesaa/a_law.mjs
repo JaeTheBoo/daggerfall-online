@@ -6,7 +6,7 @@ const C = await import('../../../src/scenes/cityGuards.js');
 const { rulesaaCases, mulberry32 } = await import('./cases.mjs');
 
 const { add, write } = rulesaaCases();
-const rng = mulberry32(2101);
+const rng = mulberry32(Number(process.env.RULESAA_SEED ?? 2101));
 const r = (a) => Math.round((rng() * 2 - 1) * a * 1000) / 1000;
 const stub = {
   raycast: (o, d, max) => {

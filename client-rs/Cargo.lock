@@ -945,6 +945,7 @@ dependencies = [
  "dfo-js",
  "dfo-motor",
  "dfo-rulesd",
+ "dfo-rulesg",
  "dfo-scenerules",
  "serde_json",
 ]

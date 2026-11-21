@@ -5,6 +5,16 @@ export const C = await import('../../../src/scenes/cityGuards.js');
 
 export function makeRig(rng, { collider = {}, enterExitFlags = () => null, guardScale = null, currentPixelKey = () => null, raidHere = () => false, fightHere = () => false, playerEntity = null, extra = {} } = {}) {
   const trace = [];
+  // the watchman's own sheet rolls Math.random (makeEnemyEntity, MobileUnit): seeded too, so a rerun writes the same trace
+  const seed = Math.floor(rng() * 4294967296);
+  let a = seed >>> 0;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   // a stand's own dice (his kit, his voice) are the host's, so the trace keeps none of them between 'begin' and 'stood'
   let inStand = false;
   const rand = () => { const v = rng(); if (!inStand) trace.push(['r', v]); return v; };

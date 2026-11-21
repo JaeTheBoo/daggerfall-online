@@ -10,7 +10,7 @@ const { villainMirror } = await import('../../../src/systems/wild/villainHunt.js
 const { rulesaaCases, mulberry32 } = await import('./cases.mjs');
 
 const { add, write } = rulesaaCases();
-const rng = mulberry32(2103);
+const rng = mulberry32(Number(process.env.RULESAA_SEED ?? 2103));
 const r = (a) => Math.round((rng() * 2 - 1) * a * 100) / 100;
 const fov = (fieldOfView() * 180) / Math.PI;
 const flags = () => (rng() < 0.7 ? null : { isPlayerInsideDungeon: rng() < 0.2, isPlayerInside: rng() < 0.3 });

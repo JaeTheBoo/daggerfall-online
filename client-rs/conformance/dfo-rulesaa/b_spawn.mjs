@@ -8,7 +8,7 @@ const { fieldOfView } = await import('../../../src/ui/viewSettings.js');
 const { rulesaaCases, mulberry32 } = await import('./cases.mjs');
 
 const { add, write } = rulesaaCases();
-const rng = mulberry32(2102);
+const rng = mulberry32(Number(process.env.RULESAA_SEED ?? 2102));
 const r = (a) => Math.round((rng() * 2 - 1) * a * 100) / 100;
 const fov = (fieldOfView() * 180) / Math.PI;
 const flags = () => (rng() < 0.3 ? null : {

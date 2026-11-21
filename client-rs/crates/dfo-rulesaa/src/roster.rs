@@ -276,6 +276,11 @@ impl Watch {
         true
     }
 
+    /// PVP-GUARDS: the villain's hunters still standing (pvpGuardsHost.js `standing`); its `end` removes each.
+    pub fn hunters(&self) -> Vec<usize> {
+        (0..self.guards.len()).filter(|&i| self.guards[i].hunter && !self.guards[i].dead).collect()
+    }
+
     /// `removeGuard(g)`: taken off the scene, no body.
     pub fn remove(&mut self, i: usize) {
         let g = &mut self.guards[i];
@@ -284,6 +289,8 @@ impl Watch {
         }
     }
 
+    /// CLIENT-DECIDES: src/scenes/cityGuards.js:1197 - the witnesses' countdown and the watch's walk-away.
+    ///
     /// `update`'s start: the crime enlists the defenders, a clear crime (or an arrest) walks the watch away unless the
     /// player is a beast, the surrender flag resets once no watch stands, the crime's charge ends with it, and the
     /// witnesses' countdown runs - arriving only where it was called.
@@ -365,6 +372,8 @@ impl Watch {
         self.guards.retain(|g| !(g.dead && !g.corpse));
     }
 
+    /// CLIENT-DECIDES: src/scenes/cityGuards.js:918 - handleAttackFromPlayer: Assault on a defender.
+    ///
     /// `handleAttackFromPlayer(g)`: a blow on a defender is Assault (unless a crime is held) and enlists the whole
     /// squad; a watchman not hostile turns the area first; he turns on the player, off the player's team.
     pub fn attacked_by_player(&mut self, i: usize, crime_held: bool) -> Turned {
@@ -399,6 +408,8 @@ impl Watch {
         Some(Struck { damage: Some(damage), turned })
     }
 
+    /// CLIENT-DECIDES: src/scenes/cityGuards.js:954 - damageGuard's death: Murder when the player's hand felled him.
+    ///
     /// The death the door rings when his health falls to 0 or under.
     pub fn fell(&mut self, i: usize, b: Blow) -> Death {
         let g = &mut self.guards[i];
