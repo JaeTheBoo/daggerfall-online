@@ -28,6 +28,8 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `naval_pvp` | scenes/naval/navalPvp.js: helm, struck, wreck, takeHold, captainNear | `c_naval` |
 | `peer_hulls` | scenes/comeSailAway/peerHulls.js: hullPlan, hullsPassing, hullsStood, deckPressed, peerHullSweep | `c_naval` |
 | `eg_hero_frags` | net/eliteGates/egHeroFrags.js egHeroFragLaws over dfo-loot's registry of the eleven egfrags law halves | `d_hero` |
+| `grant_law` | net/grantLaw.js, the reader's half: grantBytes, verifyGrant, grantRefusal, grantMarksAllow, grantElite, grantRng, grantDice, wireGrant, grantPixelReadBack, grantKindOf, relaySupportsGrant*, the reader's numbers | `f_grant` |
+| `maul_claim` | scenes/seasonHost.js claimMaul (as asks and answers), the proof's hearer, tendMaul's re-asks | `f_grant` |
 
 ## What stays the host's (display and wiring)
 
@@ -72,3 +74,5 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 - src/scenes/livingWorld/troubleFoes.js:26 `troubleFoesOf`: the trouble's foes are rolled on the page. Server: roll
   them from the trouble's place.
 - src/world/haulSpecies.js:24 `speciesOfHaul`: the page names the fish; the judge mints the trophy by the same law.
+- src/scenes/seasonHost.js:473 `claimMaul`: on the account service's yes the page mints the Resonant Maul itself
+  (`mintResonantMaul`). Server: the service's answer carries the piece.
