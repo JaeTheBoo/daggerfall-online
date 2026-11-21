@@ -26,6 +26,7 @@ members = [
     "crates/dfo-realm",
     "crates/dfo-render",
     "crates/dfo-replay",
+    "crates/dfo-rulesac",
     "crates/dfo-rulesc",
     "crates/dfo-rulesd",
     "crates/dfo-rulese",
