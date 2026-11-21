@@ -153,6 +153,8 @@ pub struct Client {
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
     // hosts3-feeds
     pub staff3: crate::hosts::staff3::Staff3Hosts,
+    // pkg-worldhosts
+    pub dragon_sky: crate::world::dragon_sky::DragonSky,
 }
 
 impl Client {
@@ -241,6 +243,8 @@ impl Client {
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format, arena2),
             // hosts3-feeds
             staff3: Default::default(),
+            // pkg-worldhosts
+            dragon_sky: Default::default(),
         }
     }
 
@@ -622,6 +626,13 @@ impl Client {
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
         }
+        // pkg-worldhosts: the social hosts' grant and season rows (src/scenes/grantHost.js session(), seasonHost.js
+        // maulProof): my cell's room while its grant law is on, the grants the relay signed, the Colossus proofs heard,
+        // the relay's version word, my feet and the scene's origin.
+        let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+        let e = self.cam.eye.map(f64::from);
+        let s = &mut self.combat.feed.social;
+        (s.origin, s.feet) = (origin, Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]));
         // hosts3-social: the party hosts' inputs online; nothing pings under a window or with no body
         self.combat.feed.social.blocked = overlay || self.source.player().is_none();
         let (place, at) = (self.source.view().place.clone(), self.source.view().pose.eye);
@@ -647,6 +658,13 @@ impl Client {
             );
             // the relay keeps the graves (net/online.js owGraveOk)
             f.grave_ok = o.driver.relay.as_ref().is_some_and(|r| r.ok("owGrave"));
+            f.online = true;
+            f.grants_signed = std::mem::take(&mut o.world.grants_signed);
+            f.maul_proofs = std::mem::take(&mut o.world.maul_proofs);
+            f.relay.clone_from(&o.world.relay_v);
+            let r = o.driver.relay.as_ref();
+            let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
+            f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
         }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
@@ -1458,6 +1476,19 @@ impl Client {
                     self.source.view().climate.map(i32::from).or_else(|| g.pixel_land(pixel).ok().map(|l| l.0));
                 climate.map(|c| crate::hosts::scenes3::online_feed::wind_day(c, pixel, wall_ms))
             });
+        }
+        // pkg-worldhosts: the dragon row (src/scenes/dragonHost.js frame) off the sections' book, sited on the Bay scan
+        let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+        let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());
+        let e = self.cam.eye.map(f64::from);
+        let feet = [e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]];
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        if let Some(o) = online {
+            let t = o.world.sky_clock().0;
+            let row = origin.and_then(|og| self.dragon_sky.frame(&mut o.world.sections, t, bay, og, feet, &height));
+            self.world.scene.sections.dragon = row;
         }
     }
 

@@ -15,6 +15,7 @@ use crate::places::{Kind, Loaded};
 
 pub mod boats;
 pub mod deep;
+pub mod dragon_sky;
 pub mod eg_lamps;
 // shortcut: the naval host and the living world host that call these are not in dfo-app yet; drop the allow once
 // client.rs wires them.
