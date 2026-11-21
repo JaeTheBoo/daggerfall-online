@@ -361,6 +361,10 @@ pub struct GatherHost {
     pub lodes: mine::Lodes,
     /// The list open over a node (`deps.choose`): its key, the rows offered (ids) and their words.
     menu: Option<(String, Vec<String>, Vec<String>)>,
+    /// The worked vein's crack as the last blow landed left it (veinCrack.js crackTo), and the chunks the blows shed,
+    /// each burst by its node's key (gatherHost.js `shed`).
+    crack: f64,
+    bursts: Vec<(String, Vec<dfo_hosts::gather_blow::Chunk>)>,
 }
 
 impl Default for GatherHost {
@@ -382,6 +386,8 @@ impl Default for GatherHost {
             marks: dfo_rulesp::marks_lines::MarksState { balance: Value::Null, open: Value::Null, today: Value::Null },
             lodes: mine::Lodes::default(),
             menu: None,
+            crack: 0.0,
+            bursts: Vec::new(),
         }
     }
 }
@@ -391,7 +397,12 @@ impl GatherHost {
     /// The vein or boulder a mining act works now and the share worked (veinCrack.js: the crack laid as blows land).
     pub fn struck(&self) -> Option<(&str, f64)> {
         let l = self.live.as_ref().filter(|l| matches!(l.started.act, Act::Mine(_)))?;
-        Some((l.node.key.as_str(), l.started.act.progress()))
+        Some((l.node.key.as_str(), self.crack))
+    }
+
+    /// The chunks in the air or lying, each burst by its node's key.
+    pub fn bursts(&self) -> &[(String, Vec<dfo_hosts::gather_blow::Chunk>)] {
+        &self.bursts
     }
 
     pub fn acting(&self) -> bool {
@@ -731,6 +742,13 @@ impl GatherHost {
             self.chip = None;
         }
         out.chip = self.chip.as_ref().map(|(p, _)| profession_name(p).to_string());
+        for (_, b) in self.bursts.iter_mut() {
+            b.retain_mut(|c| dfo_hosts::gather_blow::step_chunk(c, f.dt));
+        }
+        self.bursts.retain(|(_, b)| !b.is_empty());
+        if self.live.is_none() {
+            self.crack = 0.0;
+        }
         let day = (f.wall_ms / 86_400_000.0).floor();
         let turned = self.day.is_some_and(|d| d != day);
         self.day = Some(day);
@@ -760,8 +778,23 @@ impl GatherHost {
                 pos,
                 aim: Some(aim_at(f.eye, [l.node.at[0], l.node.at[1] + l.node.lift, l.node.at[2]], f.view)),
             };
+            let landed = |a: &Act| if let Act::Mine(m) = a { m.landed } else { 0.0 };
+            let was = landed(&l.started.act);
             let dice = &mut self.dice;
             l.started.act.tick(f.dt, &i, &mut || dice.next_f64());
+            // gatherHost.js blowLanded: a worked vein opens to its share every blow but the last, and sheds its chunks
+            // out of the struck face toward the striker - the most where the blow broke it
+            if let (true, Act::Mine(m)) = (landed(&l.started.act) > was, &l.started.act) {
+                use dfo_hosts::gather_blow::{chunks_for, shed_chunks};
+                if !m.done {
+                    self.crack = m.progress();
+                }
+                let n = chunks_for(m.done, m.last == Some(dfo_rulesf::systems::mine_act::Strike::Glint));
+                let at = [l.node.at[0], l.node.at[1] + l.node.lift, l.node.at[2]];
+                let dice = &mut self.dice;
+                let chunks = shed_chunks(at, f.eye, n, &mut || dice.next_f64(), l.node.at[1], None);
+                self.bursts.push((l.node.key.clone(), chunks));
+            }
             let st = l.started.act.ear(rows.gentle());
             self.pose.frame(Some((l.id, Some(&st))));
             out.pose = self.pose.fields(Some(&st));
@@ -850,6 +883,43 @@ mod tests {
         fn harvested(&self) -> Vec<Harvested> {
             self.said.take()
         }
+    }
+
+    #[test]
+    fn a_landed_blow_cracks_the_vein_and_sheds_chunks_that_fall_and_go() {
+        struct Pick(Rows);
+        impl GatherRows for Pick {
+            fn open(&self) -> bool {
+                true
+            }
+            fn nodes(&self) -> Vec<Node> {
+                self.0.nodes()
+            }
+            fn tool(&self, _t: i64) -> bool {
+                true
+            }
+        }
+        let mut n = patch(1.0);
+        (n.kind, n.what, n.key, n.at) = (Kind::Mine, Some("vein".into()), "mine:1:2:3:0".into(), [0.0, 0.0, 2.0]);
+        n.material = Some("metal:iron".into());
+        let rows = Pick(Rows { node: n, said: RefCell::new(Vec::new()) });
+        let mut h = GatherHost::default();
+        let f = GatherFrame { dt: 0.05, eye: [0.0, 0.3, 0.0], fwd: [0.0, 0.0, 1.0], live: true, ..Default::default() };
+        h.frame(&f, &rows, &GatherInput { press: true, ..Default::default() });
+        assert!(h.acting(), "the vein's act plays");
+        for _ in 0..200 {
+            h.frame(&f, &rows, &GatherInput { attack: true, ..Default::default() });
+            if !h.bursts().is_empty() {
+                break;
+            }
+        }
+        assert!(!h.bursts().is_empty(), "a blow landed and shed its chunks");
+        assert_eq!(h.bursts()[0].0, "mine:1:2:3:0");
+        assert!(h.struck().is_none_or(|(k, share)| k == "mine:1:2:3:0" && share > 0.0));
+        for _ in 0..200 {
+            h.frame(&GatherFrame { live: false, ..f }, &rows, &GatherInput::default());
+        }
+        assert!(h.bursts().is_empty(), "the chunks lie, sink and go");
     }
 
     #[test]

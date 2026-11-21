@@ -13,8 +13,7 @@ use super::feed::{GatherRows, Node};
 use super::gather::{Act, Plan, Started};
 use super::haul::label;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("mine", "src/systems/veinCrack.js (a vein's cracks and chunks as its blows land: drawn by no pass yet)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// `MOTHERLODE_STRIKERS`: a Motherlode's miners before it is spent.
 const STRIKERS: i64 = 20;

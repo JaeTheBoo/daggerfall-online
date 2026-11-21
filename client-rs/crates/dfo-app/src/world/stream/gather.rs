@@ -386,6 +386,11 @@ impl GatherStand {
         self.flats_of(size, &|n| n == k, crack.map(|c| [c[0] as f32, c[1] as f32]))
     }
 
+    /// gatherHost.js `chunkOf`: the picture a node's chunks wear (its first flat's record), None for one not standing.
+    pub fn chunk_record(&self, key: &str) -> Option<u16> {
+        self.flats_of(&|_, _| Some([1.0, 1.0]), &|n| n == key, None).first().map(|b| b.texture.record)
+    }
+
     fn flats_of(
         &self,
         size: &dyn Fn(u16, u32) -> Option<[f32; 2]>,

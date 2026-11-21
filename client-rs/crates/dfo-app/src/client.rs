@@ -58,6 +58,8 @@ pub struct Client {
     street_zone: Option<(Option<Place>, Option<crate::hosts::combat::pvp::Street>)>,
     /// The gathering list's row picked by its number key, or let go by Escape (usize::MAX), for the next frame.
     gather_pick: Option<usize>,
+    /// The picture each burst of chunks wears, by its node's key, kept once read (its node goes as it breaks).
+    chunk_looks: std::collections::HashMap<String, u16>,
     // pkg-dungeon end
     // pkg-screens
     pub mounted: crate::screens::mounted::Mounted,
@@ -232,6 +234,7 @@ impl Client {
             room_ident: None,
             street_zone: None,
             gather_pick: None,
+            chunk_looks: std::collections::HashMap::new(),
             // pkg-dungeon end
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
@@ -2205,7 +2208,29 @@ impl Client {
         // pkg-dungeon: veinCrack.js - the struck vein drawn apart, its seams opening as the blows land
         let struck = self.gather.gather.struck();
         self.stream.gather.strike(struck.map(|s| s.0));
-        let cracked = self.stream.gather.struck_flats(&size, struck.map_or(0.0, |s| s.1));
+        let mut cracked = self.stream.gather.struck_flats(&size, struck.map_or(0.0, |s| s.1));
+        // gatherHost.js mintBurst: each burst of chunks the node's own picture, small, where each flies or lies
+        let bursts = self.gather.gather.bursts();
+        self.chunk_looks.retain(|k, _| bursts.iter().any(|(b, _)| b == k));
+        for (key, chunks) in bursts {
+            let gather = &self.stream.gather;
+            let look = match self.chunk_looks.get(key) {
+                Some(r) => Some(*r),
+                None => gather.chunk_record(key).inspect(|r| _ = self.chunk_looks.insert(key.clone(), *r)),
+            };
+            let archive = crate::world::stream::gather::NODE_FLAT_ARCHIVE;
+            let Some((record, [w, h])) = look.and_then(|r| Some((r, size(archive, u32::from(r))?))) else { continue };
+            let k = dfo_hosts::gather_blow::CHUNK_SCALE as f32;
+            let bases = chunks
+                .iter()
+                .map(|c| {
+                    let sunk = dfo_hosts::gather_blow::chunk_sink(c, f64::from(h * k));
+                    [c.p[0] as f32, (c.p[1] - sunk) as f32, c.p[2] as f32]
+                })
+                .collect();
+            let texture = dfo_render::TexKey::new(archive, record, 0);
+            cracked.push(dfo_render::BillboardBatch { texture, size: [w * k, h * k], bases, crack: None });
+        }
         self.renderer.set_crack_flats(gpu, &cracked);
         let falls = self.stream.gather.tipping();
         match self.world.tip_draws.views(gpu, &mut self.renderer, falls, &size) {
