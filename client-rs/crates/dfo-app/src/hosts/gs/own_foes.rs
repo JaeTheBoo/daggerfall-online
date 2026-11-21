@@ -70,6 +70,25 @@ impl OwnFoes {
         self.next
     }
 
+    /// The foe as the led host reads it (`ledEligible`, the `stand` ask's fields): a plain foe of this page's, of a
+    /// kind the server holds (gsLedHost.js `ledKind`: no companion, no marks, no champion).
+    // shortcut: every own foe stands plain (no sheet marks, grant, terms or revenant), male and hostile; carry the
+    // entity's sheet once the spawn hands one.
+    pub fn led_foe(&self, n: u64) -> Option<dfo_net::gs_hosts::led::LedFoe> {
+        let f = self.foes.iter().find(|f| f.n == n)?;
+        Some(dfo_net::gs_hosts::led::LedFoe {
+            number: n as i64,
+            mobile: f64::from(f.mobile_type),
+            feet: f.ai.feet,
+            yaw: Some(f.ai.yaw),
+            kind: true,
+            peaceful: !f.ai.is_hostile,
+            health: 1.0,
+            body_unset: true,
+            ..Default::default()
+        })
+    }
+
     /// One frame of every foe (hostCombat.js's loop: `f.ai.update(dt, playerFeet, senses)`). A foe the server holds
     /// is stepped too: the JS page keeps running its brain, and only its blows' rolls are the server's.
     // shortcut: no senses context (stealth, concealment, the classic target machine) and the default live Speed; the
