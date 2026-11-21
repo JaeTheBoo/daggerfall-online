@@ -54,6 +54,8 @@ pub struct Client {
     pub screens: Screens,
     // pkg-screens
     pub mounted: crate::screens::mounted::Mounted,
+    /// pkg-screens: the seat at the relay's Hold'em table (hosts/card_table.rs).
+    pub cards: crate::hosts::card_table::CardTable,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
     pub panels: Panels,
     /// `--skin`: the skin for this run, over the stored one.
@@ -203,6 +205,7 @@ impl Client {
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
+            cards: Default::default(),
             panels: Panels::default(),
             skin_override: None,
             dress_override: None,
@@ -549,6 +552,30 @@ impl Client {
             .intents
             .retain(|i| !matches!(i, dfo_intent::Intent::Ui(u) if u.screen == crate::panels::enh::LIST_PICKER));
         picked.iter().for_each(|name| self.screens.find_place(name));
+        // pkg-screens: the Screenshots pane's asks on the gallery, and its reads (shotsPane.js)
+        let enhanced = self.skin().is_enhanced();
+        let sb = &mut self.screens;
+        crate::host::shots::heard_asks(
+            &mut self.shots,
+            &mut self.panels.intents,
+            &mut self.panels.feed.shots,
+            &mut sb.store,
+            &sb.bindings,
+            enhanced,
+        );
+        // the card table panel's presses go to the table's host; seated, its panel stands up
+        self.panels.intents.retain(|i| match i {
+            dfo_intent::Intent::Ui(u) if u.screen == "cardTable" => {
+                self.cards.press(&u.verb, u.args.first().and_then(|a| a.parse().ok()));
+                false
+            }
+            _ => true,
+        });
+        if self.panels.feed.card_hud.is_some() && !self.panels.is_open() {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player);
+            self.panels.open(crate::panels::PanelId::CardTable, skin, player);
+        }
+        // pkg-screens end
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
             self.input.push(i);
         }
@@ -596,7 +623,10 @@ impl Client {
                 if let Some((id, bytes)) = o.driver.logo.take() {
                     self.screens.set_logo(id, bytes);
                 }
+                // pkg-screens: the card table's frames in, its words out, its panel's model
+                crate::hosts::card_table::tick(&mut self.cards, &mut o.world, &mut o.driver, self.clock_ms);
             }
+            self.panels.feed.card_hud = self.cards.model(self.clock_ms);
             // pkg-screens: a press on a palace's Hall of Records shelf reads the seat's Chronicle
             let shelf = self.interior.take_shelf();
             if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {

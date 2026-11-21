@@ -495,6 +495,9 @@ pub struct GuildWare {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Guild {
     pub name: String,
+    /// The guild's tag (the view's `tag`), as heraldry lookups key a guild.
+    #[serde(default)]
+    pub tag: String,
     /// The approved logo's id (the view's `logo`), its picture served at `/v1/guilds/logo/:id`.
     #[serde(default)]
     pub logo: Option<String>,

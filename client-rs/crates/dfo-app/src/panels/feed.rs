@@ -143,6 +143,10 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// pkg-screens: the Screenshots pane's gallery (shotsPane.js renderShotsPane's reads), None until read.
+    pub shots: Option<dfo_ui_panes::shots::ShotsData>,
+    /// pkg-screens: the card table panel's model while seated (cardTableHud.js cardHudModel).
+    pub card_hud: Option<dfo_arena::card::hud::HudModel>,
     /// The town panel under the compass (townPanelHost.js), None outside a settlement.
     pub town_panel: Option<dfo_ui_hud::town_panel::TownView>,
     /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
