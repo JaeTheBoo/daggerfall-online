@@ -60,6 +60,7 @@ dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
+dfo-rulesn = { path = "../dfo-rulesn" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
 # pkg-dungeon: wire.js hitSpellFields for a body's spell hit

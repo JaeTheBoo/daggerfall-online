@@ -4,9 +4,9 @@
 //! `poi::feed`; the same-build and height rules are dfo-hosts' `land::poi`; the mesh is dfo-scene's `poi_mesh`.
 //!
 //! Departures, named: a POI stands whole in one frame once its bytes are held (the JS steps it under a 4 ms budget);
-//! a part's picture is its material's colour over its texture with no emission bake, no sampler and no blend sort
-//! (src/poi/poiRuntime.js bakeAlbedoSteps' rows and bleedClearSteps, bakeEmissionSteps are not applied); the part's
-//! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
+//! a part's picture is its material's colour over its texture, with its emission map (bakeEmissionSteps) as its glow,
+//! and no sampler and no blend sort (bakeAlbedoSteps' rows and bleedClearSteps are not applied); the part's scale
+//! rides in its model matrix; no collider, lights or shadow (the renderer has no sun shadow maps to cast into). The bytes come in through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
@@ -186,11 +186,51 @@ impl PoiStand {
             None => (1, 1, vec![255; 4]),
         };
         let key = TexKey::new(POI_ARCHIVE, self.book.record_of(&look) as u16, 0);
-        self.textures.push(TextureData::plain(key, image.0, image.1, albedo(image.2, m)));
+        // pkg-worldhosts-passes: the emission map (poiRuntime.js bakeEmissionSteps) as the picture's glow
+        let glow_image = match m.get("emissive").and_then(Value::as_str) {
+            Some(sha) => {
+                let Some(bytes) = self.assets.get(sha) else {
+                    self.missing.push(sha.to_string());
+                    return None;
+                };
+                crate::panels::decode_png_bytes(bytes).ok().map(|i| (i.width, i.height, i.rgba))
+            }
+            None => None,
+        };
+        let glow = emission(glow_image, (image.0, image.1), m);
+        let mut td = TextureData::plain(key, image.0, image.1, albedo(image.2, m));
+        td.glow = glow;
+        self.textures.push(td);
+        // pkg-worldhosts-passes end
         self.sent.insert(look, key);
         Some(key)
     }
 }
+
+// pkg-worldhosts-passes
+/// bakeEmissionSteps (dfo-rulesn poi_bakes::bake_emission): the emissive picture (`glow`, decoded) times the emissive
+/// colour at the albedo's size, its rows turned back to the decoded order the albedo keeps. None for a material that
+/// emits nothing, or for an emissive picture whose size is not the albedo's (the glow layer shares its texture's).
+fn emission(glow: Option<(u32, u32, Vec<u8>)>, size: (u32, u32), m: &Value) -> Option<Vec<u8>> {
+    use dfo_rulesn::poi_bakes::{bake_emission, Picture, PoiMaterial};
+    let list = |k: &str| {
+        m.get(k).and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(f64::NAN)).collect())
+    };
+    let mat = PoiMaterial {
+        emissive: m.get("emissive").and_then(Value::as_str).is_some(),
+        emissive_color: list("emissiveColor"),
+        ..Default::default()
+    };
+    if glow.as_ref().is_some_and(|g| (g.0, g.1) != size) {
+        eprintln!("dfo-app: a POI's emissive picture is not its texture's size; it is drawn without its glow");
+        return None;
+    }
+    let pic = glow.map(|(w, h, data)| Picture { width: w as usize, height: h as usize, data });
+    let (bw, bh, c) = bake_emission(pic.as_ref(), &mat, (size.0 as usize, size.1 as usize))?;
+    let row = bw * 4;
+    Some((0..bh).rev().flat_map(|y| c[y * row..(y + 1) * row].iter().copied()).collect())
+}
+// pkg-worldhosts-passes end
 
 /// bakeAlbedoSteps' colour: the picture through the material's colour, its alpha cut or kept (rows as decoded).
 fn albedo(mut rgba: Vec<u8>, m: &Value) -> Vec<u8> {
@@ -321,4 +361,15 @@ mod tests {
         assert!(h.frame(&|_, _| Some(0.0), 0.0), "the same build in a new colour stands again");
         assert_eq!(h.textures().len(), 2);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn an_emissive_colour_bakes_a_glow_and_a_plain_material_none() {
+        let m = serde_json::json!({ "emissiveColor": [1.0, 0.5, 0.0] });
+        let g = emission(None, (1, 1), &m).expect("a colour alone glows");
+        assert_eq!(&g[..3], &[255, 128, 0]);
+        assert!(emission(None, (1, 1), &serde_json::json!({})).is_none());
+        assert!(emission(Some((2, 2, vec![255; 16])), (1, 1), &m).is_none(), "a size not the texture's");
+    }
+    // pkg-worldhosts-passes end
 }
