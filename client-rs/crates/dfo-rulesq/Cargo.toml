@@ -32,3 +32,5 @@ serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-items = { path = "../dfo-items" }
+# enemyDisplayName (the search row's foe)
+dfo-arena = { path = "../dfo-arena" }

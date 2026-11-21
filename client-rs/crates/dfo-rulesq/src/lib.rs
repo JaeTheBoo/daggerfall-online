@@ -6,3 +6,4 @@ pub mod action_graph;
 pub mod acts;
 pub mod fish_cast;
 pub mod foe_traits;
+pub mod hunt_bodies;
