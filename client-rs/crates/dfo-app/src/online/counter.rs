@@ -148,15 +148,21 @@ impl Counter {
     pub fn answer_on(&mut self, world: &mut NetWorld, intents: &[Intent], mut save: Option<&mut Value>) -> Vec<Intent> {
         let mut rest = Vec::new();
         for i in intents {
-            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) && !repair(world, i, save.as_deref_mut()) {
+            if let Some(act) = self.repair(world, i, save.as_deref_mut()) {
+                rest.extend(act);
+                continue;
+            }
+            if !self.take(world, i) && !sell(world, i, save.as_deref_mut()) {
                 rest.push(i.clone());
             }
         }
         let skills = world_skills(world);
+        let quality =
+            self.met.as_ref().map_or(SHOP_QUALITY, |m| if m.quality > 0.0 { m.quality } else { SHOP_QUALITY });
         let priced = |m: &TradeKind| matches!(m, TradeKind::Sell | TradeKind::Repair);
         if let Some(t) = world.player_mut().and_then(|p| p.trade.as_mut()).filter(|t| priced(&t.mode)) {
             if let Some(save) = save.as_deref() {
-                t.cost = trade_price(save, &t.remote, skills, &t.mode);
+                t.cost = trade_price(save, &t.remote, skills, &t.mode, quality);
             }
         }
         rest
@@ -333,7 +339,7 @@ fn world_skills(world: &mut NetWorld) -> dfo_economy::trade_modes::Skills {
     dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
 }
 
-/// The counter's quality where the room's own is not on the client (shopStock.js's average shop).
+/// The counter's quality where the room's own is not known (shopStock.js's average shop).
 const SHOP_QUALITY: f64 = 10.0;
 
 /// The basket's price (shopStock.js tradeCost of the mode, then calculateTradePrice, online): a sale's selling, a
@@ -343,6 +349,7 @@ fn trade_price(
     staged: &[dfo_intent::Item],
     skills: dfo_economy::trade_modes::Skills,
     mode: &TradeKind,
+    quality: f64,
 ) -> i64 {
     use dfo_economy::trade_modes::{calculate_trade_price, CostOptions, Counter as Shop};
     let items: Vec<dfo_items::Item> =
@@ -352,7 +359,7 @@ fn trade_price(
     }
     let shop = Shop { rules: crate::itemart::rules(), online: true, condition_prices: false, wagon_wear_prices: false };
     let o = CostOptions {
-        quality: SHOP_QUALITY,
+        quality,
         price_adjustment: None,
         holiday: 0.0,
         guild: None,
@@ -363,7 +370,7 @@ fn trade_price(
     };
     let selling = *mode == TradeKind::Sell;
     let cost = shop.trade_cost(if selling { "Sell" } else { "Repair" }, &items, &o).cost;
-    calculate_trade_price(cost, SHOP_QUALITY, skills, selling, true) as i64
+    calculate_trade_price(cost, quality, skills, selling, true) as i64
 }
 
 /// The save's records of the staged pieces, with their places in `items`.
@@ -393,35 +400,98 @@ fn sell(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
     true
 }
 
-/// A repair confirmed (worldModes.js commitTrade's Repair arm, InstantRepairs: repairWhole): the price leaves the
-/// save's purse and each staged piece stands at its full condition, back in the pack. Whether `i` was that.
-// shortcut: InstantRepairs only; the smith's queue (leaveForRepair, updateRepairTimes) is not kept online.
-fn repair(world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> bool {
-    let Intent::Trade(TradeAsk::Confirm) = i else { return false };
-    let Some(save) = save else { return false };
-    let Some(p) = world.player_mut() else { return false };
-    let Some(t) = p.trade.as_mut().filter(|t| t.mode == TradeKind::Repair && !t.remote.is_empty()) else {
-        return false;
-    };
-    let price = t.cost.max(0);
-    let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
-    if (gold as i64) < price {
-        return true;
-    }
-    let mended: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
-    if let Some(items) = save["items"].as_array_mut() {
-        for n in mended {
-            let max = items[n]["maxCondition"].clone();
-            if max.is_number() {
-                items[n]["currentCondition"] = max;
-            }
+impl Counter {
+    /// A repair confirmed (worldModes.js commitTrade's Repair arm; counterServiceAsk.js askService): the realm's
+    /// `repair` act asked over the pieces' uids and the price (tradeActs.js serviceRule judges it), and the page's
+    /// half laid on the save: the price off the purse, then InstantRepairs' repairWhole, or the smith's queue
+    /// (repairService.js leaveForRepair, updateRepairTimes) with the pieces left at the counter. Answers the act's
+    /// intent, or None when `i` was not that confirm.
+    // CLIENT-DECIDES: the half is laid as the act is asked; the home's answer is the save's last word.
+    fn repair(&mut self, world: &mut NetWorld, i: &Intent, save: Option<&mut Value>) -> Option<Vec<Intent>> {
+        let Intent::Trade(TradeAsk::Confirm) = i else { return None };
+        let save = save?;
+        let now = world.sky_minutes();
+        let p = world.player_mut()?;
+        let t = p.trade.as_mut().filter(|t| t.mode == TradeKind::Repair && !t.remote.is_empty())?;
+        let price = t.cost.max(0);
+        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+        if (gold as i64) < price {
+            p.items.append(&mut t.remote);
+            return Some(Vec::new());
         }
+        let staged: Vec<usize> = save_items(save, &t.remote).into_iter().map(|(n, _)| n).collect();
+        let uids: Vec<Value> = staged.iter().filter_map(|&n| save["items"][n].get("uid").cloned()).collect();
+        save["goldPieces"] = serde_json::json!(gold - price as f64);
+        let instant = crate::store::Store::open(crate::store::config_dir().as_deref())
+            .get("Controls/InstantRepairs", "True")
+            == "True";
+        if instant {
+            if let Some(items) = save["items"].as_array_mut() {
+                for &n in &staged {
+                    let max = items[n]["maxCondition"].clone();
+                    if max.is_number() {
+                        items[n]["currentCondition"] = max;
+                    }
+                }
+            }
+            p.items.append(&mut t.remote);
+        } else {
+            leave_for_repair(save, &staged, now.floor());
+            t.remote.clear();
+        }
+        t.cost = 0;
+        p.gold = (gold as i64) - price;
+        let a = serde_json::json!({ "u": uids, "g": price });
+        let ask = dfo_intent::UiAsk {
+            screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+            verb: "repair".into(),
+            args: vec![a.to_string()],
+        };
+        Some(vec![Intent::Ui(ask)])
     }
-    save["goldPieces"] = serde_json::json!(gold - price as f64);
-    p.items.append(&mut t.remote);
-    t.cost = 0;
-    p.gold = (gold as i64) - price;
-    true
+}
+
+/// repairService.js calculateItemRepairTime: a thousandth of a day per point of damage, a day at least.
+fn repair_time(condition: f64, max: f64) -> f64 {
+    ((max - condition) * MINUTES_PER_DAY / 1000.0).trunc().max(MINUTES_PER_DAY)
+}
+const MINUTES_PER_DAY: f64 = 1440.0;
+
+/// leaveForRepair and updateRepairTimes(commit) over the staged pieces: each leaves the pack for the save's
+/// `otherItems` with its ticket, the longest job stretched by half the rest (the queue).
+// shortcut: the ticket's buildingKey and mapId are 0 (the room's building key is not on Met, hosts/interior/people.rs),
+// so jobs already left at this smith are not found to stretch or clamp.
+fn leave_for_repair(save: &mut Value, staged: &[usize], now: f64) {
+    let Some(items) = save["items"].as_array_mut() else { return };
+    let mut left: Vec<Value> = Vec::new();
+    for &n in staged.iter().rev() {
+        left.push(items.remove(n));
+    }
+    let times: Vec<f64> = left
+        .iter()
+        .map(|it| {
+            let c = it["currentCondition"].as_f64().unwrap_or(0.0);
+            repair_time(c, it["maxCondition"].as_f64().unwrap_or(0.0))
+        })
+        .collect();
+    let total: f64 = times.iter().sum();
+    let longest = times.iter().copied().enumerate().fold(None, |b: Option<(usize, f64)>, (i, t)| match b {
+        Some((_, bt)) if bt >= t => b,
+        _ => Some((i, t)),
+    });
+    for (i, it) in left.iter_mut().enumerate() {
+        let mut time = times[i];
+        if let Some((_, lt)) = longest.filter(|(li, _)| *li == i) {
+            time = lt + ((total - lt) / 2.0).trunc();
+        }
+        it["repairData"] = serde_json::json!({ "buildingKey": 0, "timeStarted": now, "repairTime": time });
+    }
+    if !save["otherItems"].is_array() {
+        save["otherItems"] = serde_json::json!([]);
+    }
+    if let Some(other) = save["otherItems"].as_array_mut() {
+        other.extend(left);
+    }
 }
 
 #[cfg(test)]
@@ -573,7 +643,7 @@ mod tests {
         let mut w = world();
         let mut c = Counter::default();
         let mut save = serde_json::json!({"goldPieces": 1000, "items": [
-            {"id": 7, "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 10, "maxCondition": 100}
+            {"id": 7, "uid": "p7", "itemGroup": "Weapons", "templateIndex": 113, "value": 200, "currentCondition": 10, "maxCondition": 100}
         ]});
         c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
         c.answer_on(
@@ -583,7 +653,8 @@ mod tests {
         );
         let cost = w.player().unwrap().trade.as_ref().unwrap().cost;
         assert!(cost > 0, "the repair is priced");
-        assert!(c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save)).is_empty());
+        let sent = c.answer_on(&mut w, &[Intent::Trade(TradeAsk::Confirm)], Some(&mut save));
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "repair" && u.args[0].contains("\"g\"")));
         assert_eq!(save["goldPieces"].as_f64(), Some(1000.0 - cost as f64));
         assert_eq!(save["items"][0]["currentCondition"].as_f64(), Some(100.0));
         assert!(w.player().unwrap().items.iter().any(|x| x.id == 7), "the piece is back in the pack");
@@ -611,5 +682,20 @@ mod tests {
             panic!("a hall")
         };
         assert!(reforge && !lift);
+    }
+
+    #[test]
+    fn a_smiths_queue_takes_the_pieces_and_stretches_the_longest() {
+        let mut save = serde_json::json!({"items": [
+            {"id": 1, "currentCondition": 0, "maxCondition": 4000},
+            {"id": 2, "currentCondition": 0, "maxCondition": 2000},
+            {"id": 3}
+        ]});
+        leave_for_repair(&mut save, &[0, 1], 100.0);
+        assert_eq!(save["items"].as_array().unwrap().len(), 1);
+        let other = save["otherItems"].as_array().unwrap();
+        let time = |id: i64| other.iter().find(|v| v["id"] == id).unwrap()["repairData"]["repairTime"].as_f64();
+        assert_eq!(time(1), Some(5760.0 + 1440.0));
+        assert_eq!(time(2), Some(2880.0));
     }
 }
