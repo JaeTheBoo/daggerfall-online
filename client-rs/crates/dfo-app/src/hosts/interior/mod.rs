@@ -214,9 +214,12 @@ pub struct InteriorHosts {
     pub decor_room: decor::Room,
     pub vendor_words: Vec<decor::Act>,
     next_room: decor::Room,
+    next_key: Option<u64>,
     /// The marks' pools (the live quests' Individuals), set by the client; the room's candidates read again on a change.
     pools: npc_marks::Pools,
     pools_changed: bool,
+    /// The building key of the room shown (the decor list's answer is matched to it).
+    room_key: Option<u64>,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -347,6 +350,10 @@ impl InteriorHosts {
                     _ => Err("not a room".into()),
                 });
                 self.decor_room = std::mem::take(&mut self.next_room);
+                // the room's placed pieces, asked of the service where it is an online home
+                if let (Some(_), Some(key)) = (self.decor_room.home.as_ref(), self.next_key.take()) {
+                    self.homes.list_decor(self.decor_room.map_id, key);
+                }
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
                     context::seed_interior_treasure(&r.treasure, building, None, &mut self.piles);
@@ -559,6 +566,8 @@ impl InteriorHosts {
             let home = self.homes.home_at(ways[i].map_id, home_key(&ways[i]));
             let owner_here = home.as_ref().is_some_and(|h| h["own"] == true);
             self.next_room = decor::Room { map_id: ways[i].map_id, home, owner_here };
+            self.next_key = Some(home_key(&ways[i]));
+            self.room_key = self.next_key;
         }
         if street {
             // atDoor: a choice where the instance law offers one, else the public room
@@ -1063,6 +1072,19 @@ impl InteriorHosts {
         out.cues.append(&mut self.cues);
         out.room_people = self.people.iter().filter(|(_, h)| h.is_active()).map(|(p, _)| p.clone()).collect();
         self.ground.step(f);
+        // the listed pieces of the room shown (their `pos` in the room's own frame)
+        if let Some((map, key, pieces)) = self.homes.decor.take() {
+            if map == self.decor_room.map_id && Some(key) == self.room_key {
+                self.placed = pieces
+                    .into_iter()
+                    .filter_map(|p| {
+                        let a = p["pos"].as_array()?;
+                        let at = [a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?];
+                        Some((p["id"].as_str()?.to_string(), p, at))
+                    })
+                    .collect();
+            }
+        }
         if let Some(fs) = self.factions.as_ref().filter(|_| self.pools_changed) {
             self.marks.people = npc_marks::room_candidates(&self.people, self.building, fs, &self.pools);
         }

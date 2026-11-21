@@ -647,7 +647,8 @@ impl Driver {
             Done::Sea(a) => self.sea.answers.push(*a),
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
-                if ask.route.starts_with("accountHomes.") || ask.route == "accountGuilds.mine" {
+                let interior = ["accountHomes.", "accountDecor.list", "accountGuilds.mine"];
+                if interior.iter().any(|r| ask.route.starts_with(r)) {
                     self.home_heard.push((ask.clone(), v.clone()));
                 }
                 world.heard_account(&ask, &v);
