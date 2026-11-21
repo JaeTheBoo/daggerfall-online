@@ -30,6 +30,7 @@ pub mod samples;
 pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
 pub mod systems;
+pub mod townsheet_open; // pkg-panels-open
 pub mod uicards;
 pub mod widgets_open; // pkg-panels-open
 pub mod worldui;
