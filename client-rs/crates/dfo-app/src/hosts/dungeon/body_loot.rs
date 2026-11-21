@@ -76,7 +76,7 @@ impl BodyLoot {
     }
 
     /// `stateOf`: what the reader makes of a body, None for a body never heard of.
-    // shortcut: read by the body's window and plaque (hosts/windows/corpse.rs, a stub so far).
+    // shortcut: read by the body's plaque once the corpse window draws (hosts/windows/corpse.rs).
     #[allow(dead_code)]
     pub fn state(&self, from: &str, seq: i64) -> Option<BodyState> {
         self.readers.get(&(from.to_owned(), seq)).map(|r| body_state_of(Some(&r.digest), &r.items))
@@ -103,6 +103,13 @@ impl BodyLoot {
             }
         }
         out
+    }
+
+    /// The body's window opened: an unborn body is peeked on the next update, past its retry.
+    pub fn peek_now(&mut self, from: &str, seq: i64) {
+        if let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) {
+            r.peek_at = None;
+        }
     }
 
     /// `clearAll`: a room change; every puppet is the old cell's.
