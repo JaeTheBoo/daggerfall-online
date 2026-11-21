@@ -57,6 +57,8 @@ pub struct DoorWorld {
     pub steal: bool,
     /// The game server runs the street (doorBash.js bashServed): it rolls a bash.
     pub served: bool,
+    /// GUI/ShopQualityPresentation: 0 a popup, 1 the HUD, 2 none.
+    pub presentation: u8,
 }
 
 /// The room's treasure piles as the host's dropped-loot pool holds them: key, place, the stock's source.
@@ -166,6 +168,9 @@ pub struct InteriorHosts {
     pub bash_ask: Option<serde_json::Value>,
     bashing: Option<(u32, String)>,
     bash_q: u32,
+    /// A greeting's lines for a box, taken by the client; the step held until the box shuts.
+    pub popup: Option<Vec<String>>,
+    held: bool,
     /// The marks' draw pass.
     pub mark_pass: draw::MarkPasses,
     /// The place's surfaces, which stop the activation ray (a door behind a wall is not pressed).
@@ -209,6 +214,10 @@ impl InteriorHosts {
     /// The place to show for the source's `source`: a step's while one is asked, the room while the source names the
     /// street it stands in, else the source's own. A source that moves elsewhere ends both.
     pub fn want(&mut self, source: Option<Place>) -> Option<Place> {
+        if self.held {
+            // the greeting's box is up: the step waits on its close
+            return source;
+        }
         if let Some(s) = &self.pending {
             if s.from == source {
                 return Some(s.to.clone());
@@ -507,6 +516,16 @@ impl InteriorHosts {
         }
     }
 
+    /// Whether a step waits on the greeting's box.
+    pub fn held(&self) -> bool {
+        self.held && self.popup.is_none()
+    }
+
+    /// The greeting's box shut: the step goes on.
+    pub fn release(&mut self) {
+        self.held = false;
+    }
+
     /// The lockpick window's word that the lock asked for at a street door opened (lockpickHost's frontDoor tail): the
     /// door it stands for.
     fn lock_opened(&mut self, intents: &[Intent]) -> Option<usize> {
@@ -524,8 +543,8 @@ impl InteriorHosts {
 
     /// activateStaticDoor's greeting (buildingGreeting, PlayerActivate.cs:585-628): a house's random welcome, a shop's
     /// quality line, read off TEXT.RSC. `unlocked` DFU's buildingUnlocked, `broken_in` its isBrokenIn.
-    // shortcut: the lines are said on the HUD (ShopQualityPresentation's HUD arm) and the entry is not deferred behind
-    // a popup; stand the popup arm once a text box can hold the step.
+    /// A house's greeting, and a shop's under ShopQualityPresentation's popup (0), stand in a box ([`Self::popup`])
+    /// and hold the step until it shuts (:617-623); the HUD arm (1) says the lines; 2 says nothing.
     fn greet(&mut self, w: &WayDoor, unlocked: bool, broken_in: bool) {
         use dfo_sysa::building_greeting::{building_greeting, Building as Greeted, Greeting};
         let Some(b) = w.building.filter(|_| w.kind == DoorType::Building) else { return };
@@ -549,8 +568,15 @@ impl InteriorHosts {
             }
             Greeting::ShopQuality(id) => (id as u32, 0),
         };
-        let lines = rsc.lines_by_id(id, variant).into_iter().map(|r| r.text).filter(|t| !t.trim().is_empty());
-        self.says.extend(lines);
+        let lines: Vec<String> =
+            rsc.lines_by_id(id, variant).into_iter().map(|r| r.text).filter(|t| !t.trim().is_empty()).collect();
+        let how = if matches!(g, Greeting::House(_)) { 0 } else { self.world.presentation };
+        match how {
+            _ if lines.is_empty() => {}
+            0 => (self.popup, self.held) = (Some(lines), true),
+            1 => self.says.extend(lines),
+            _ => {}
+        }
     }
 
     /// worldModes.js activateStaticDoor's gates for the street door `w`; a bash on a shut door is rolled here offline

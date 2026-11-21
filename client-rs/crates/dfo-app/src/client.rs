@@ -513,8 +513,16 @@ impl Client {
         });
         let steal = self.input.mode == crate::input::Mode::Steal;
         let served = self.combat.gs.session.is_some();
-        self.interior.world =
-            crate::hosts::interior::DoorWorld { minute: v.minute, level, lockpick, online: shared, steal, served };
+        let presentation = self.screens.store.get("GUI/ShopQualityPresentation", "0").parse().unwrap_or(0);
+        self.interior.world = crate::hosts::interior::DoorWorld {
+            minute: v.minute,
+            level,
+            lockpick,
+            online: shared,
+            steal,
+            served,
+            presentation,
+        };
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;
@@ -771,6 +779,16 @@ impl Client {
             if let Some(h) = &mut self.hud {
                 h.text.say(&self.input.mode.line());
             }
+        }
+        // pkg-worldhosts end
+        // pkg-worldhosts: a building's greeting in its box, and the step on once the box shuts
+        if let Some(lines) = self.interior.popup.take() {
+            let b = crate::hosts::windows::HostBox { screen: "greeting", lines, options: Vec::new() };
+            if !self.screens.stand_box(&b) {
+                self.interior.release();
+            }
+        } else if self.interior.held() && !self.screens.is_open() {
+            self.interior.release();
         }
         // pkg-worldhosts end
         // pkg-worldhosts: a locked street door met in Steal mode opens lockpickHost's front door

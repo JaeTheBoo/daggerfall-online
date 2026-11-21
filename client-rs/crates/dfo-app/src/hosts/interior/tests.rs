@@ -205,7 +205,15 @@ fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
     // a house (18) at three in the morning: shut
     let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
     h.doors = Some(vec![WayDoor { building: Some(shop), ..way(DoorType::Building) }]);
-    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true, steal: false, served: false };
+    h.world = DoorWorld {
+        minute: 180,
+        level: 1.0,
+        lockpick: 5.0,
+        online: true,
+        steal: false,
+        served: false,
+        presentation: 1,
+    };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
     assert!(h.pending.is_none());
@@ -300,7 +308,8 @@ fn a_served_bash_asks_the_seat_and_its_answer_opens_the_door() {
     h.arrive(Some(&street), &mut bare(Kind::Exterior));
     let house = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
     h.doors = Some(vec![WayDoor { building: Some(house), ..way(DoorType::Building) }]);
-    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true, steal: false, served: true };
+    h.world =
+        DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true, steal: false, served: true, presentation: 1 };
     let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
     assert_eq!(h.take_door(vec![Intent::Attack], Some(&street), eye, fwd), vec![Intent::Attack]);
     let f = h.bash_ask.take().expect("the seat is asked");
@@ -313,4 +322,20 @@ fn a_served_bash_asks_the_seat_and_its_answer_opens_the_door() {
     assert!(h.pending.is_none(), "another ask's answer");
     h.bash_answered(1, true, Some(&street), [0.0, 1.0, -2.0]);
     assert!(matches!(h.pending, Some(Step { how: Way::Room { .. }, .. })), "the door gave");
+}
+
+#[test]
+fn a_greetings_box_holds_the_step_until_it_shuts() {
+    let (street, room) = (street(), Place::Interior { block: "RESIAM01.RMB".into(), record: 2 });
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    h.doors = Some(vec![way(DoorType::Building)]);
+    h.take_door(vec![Intent::Activate], Some(&street), [0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    (h.popup, h.held) = (Some(vec!["Welcome.".into()]), true);
+    assert_eq!(h.want(Some(street.clone())), Some(street.clone()), "held behind the box");
+    assert!(!h.held(), "the box is not up yet");
+    h.popup.take();
+    assert!(h.held());
+    h.release();
+    assert_eq!(h.want(Some(street.clone())), Some(room));
 }
