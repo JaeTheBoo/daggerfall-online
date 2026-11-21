@@ -716,6 +716,7 @@ impl Driver {
                     continue;
                 }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
+                Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -993,17 +994,34 @@ impl Driver {
         self.said.push(r.text);
         let Some(save) = self.entity.as_mut().filter(|_| r.ok) else { return };
         self.spread = [0; 8];
-        save["level"] = json!(me.level.num());
-        save["maxHealth"] = json!(me.max_health.num());
-        save["health"] = json!(me.health.num());
-        save["currentLevelUpSkillSum"] = json!(me.current_level_up_skill_sum.num());
-        save["readyToLevelUp"] = json!(me.ready_to_level_up.truthy());
-        save["pendingLevel"] = Value::Null;
-        save["pendingBonusPool"] = Value::Null;
-        let stats_held = save["stats"].is_object();
-        for s in Stat::ALL.into_iter().filter(|_| stats_held) {
-            save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
+        write_level(save, &me);
+    }
+
+    /// pkg-screens: the virtue window's Commit (virtueLevelUp.js commit: oblivionLeveling.js commitVirtueLevelUp on
+    /// the entity, as the JS page takes it; the realm's checkpoint carries the save, no act of its own). The eight
+    /// deltas spend the purse whole (the window commits only an empty purse).
+    fn virtue_commit(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
+        if ask.screen != "virtue" || ask.verb != "Commit" {
+            return false;
         }
+        let mut deltas = [0.0; 8];
+        for (k, d) in deltas.iter_mut().enumerate() {
+            match ask.args.get(k).and_then(|a| a.parse::<f64>().ok()) {
+                Some(v) => *d = v,
+                None => return true,
+            }
+        }
+        let Some(mut me) = self.me() else { return true };
+        let rolls = dfo_sheet::level::level_rolls(&me);
+        if !dfo_sheet::level::commit_virtue_level_up(&mut me, &deltas, 0.0, rolls) {
+            return true;
+        }
+        let Some(save) = self.entity.as_mut() else { return true };
+        write_level(save, &me);
+        dfo_sheet::level::roll_over_level_progress(save);
+        self.said.push(format!("You are now level {}.", me.level.num()));
+        self.level_shown(world);
+        true
     }
 
     /// The Player's level, attributes and rollout read again from the save: the window closes once no level is owed.
@@ -1125,6 +1143,21 @@ pub(crate) mod tests_support {
         fn poll(&mut self) -> Option<SockEvent> {
             self.inbox.lock().unwrap().pop_front()
         }
+    }
+}
+
+/// The fields a level-up moves, written from the rule's character into the save.
+fn write_level(save: &mut Value, me: &Character) {
+    save["level"] = json!(me.level.num());
+    save["maxHealth"] = json!(me.max_health.num());
+    save["health"] = json!(me.health.num());
+    save["currentLevelUpSkillSum"] = json!(me.current_level_up_skill_sum.num());
+    save["readyToLevelUp"] = json!(me.ready_to_level_up.truthy());
+    save["pendingLevel"] = Value::Null;
+    save["pendingBonusPool"] = Value::Null;
+    let stats_held = save["stats"].is_object();
+    for s in Stat::ALL.into_iter().filter(|_| stats_held) {
+        save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
     }
 }
 
