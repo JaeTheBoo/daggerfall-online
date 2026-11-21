@@ -9,6 +9,8 @@
 pub mod budget;
 pub mod gather;
 pub mod land;
+// pkg-winrows-landprops
+pub mod land_draw;
 pub mod landmarks;
 pub mod living;
 pub mod midring;
@@ -158,6 +160,8 @@ impl Hosts {
             Some(PixelLand { samples, tiles, rect, flats: g.pixel_flats(p).unwrap_or(&[]) })
         };
         self.landmarks.frame(&g.lands_frame(), &land);
+        // pkg-winrows-landprops
+        self.landmarks.look(eye.map(f64::from));
         let marks = self.gather.frame(&|p| g.pixel_land(p).ok(), &land, eye.map(f64::from));
         let hosts_moved = self.poi.frame(&|x, z| g.height_at(x, z), wall_ms) | self.landmarks.take_changed() | marks;
         let Some(base) = self.base.as_ref().filter(|_| ground_moved || hosts_moved) else { return Ok(None) };
