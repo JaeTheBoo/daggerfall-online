@@ -2748,7 +2748,8 @@ impl Client {
                 if let Some(k) = said.shake {
                     self.view_shake.kick(k);
                 }
-                let foes = crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool);
+                let foes =
+                    crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool, &self.world.scene.foes);
                 // shortcut: no stand intent is on the wire, so this screen holds no star (`may_stand` false) and asks
                 // none; pass the cell's starReady and `holds` once a star-stand intent exists.
                 let def = self.theatre_stars.defend(&rows.scene, wall_ms, feet, &foes, false);
