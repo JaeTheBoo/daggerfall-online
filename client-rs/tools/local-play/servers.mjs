@@ -75,11 +75,20 @@ const lv = await svc.seated(LEVELER);
 layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400,
   // a path held and its reset's price in the purse, so the spec reset's money act can be asked end to end
   arcanePath: 'battlemage', goldPieces: 200000, spells: SPELLS });
+// a third: a known criminal of every region with a spellbook and a full purse, so the maker's spellMake and the watch's
+// surrender to the court (courtActs.js courtArrest's known name) can each be asked end to end
+const CRIMINAL = 'LocalCriminal';
+const cr = await svc.seated(CRIMINAL);
+layRecord(svc.env, cr.character, { ...recordOf(svc.env, cr.character), v: 1, position: { mapPixel: PIXEL }, goldPieces: 200000,
+  spells: SPELLS, legalRep: Array(62).fill(-50),
+  items: [...ITEMS, { id: 9003, group: 'MiscItems', templateIndex: 132, stackCount: 1, currentCondition: 1, maxCondition: 1 }] });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
 // the professions switch, on for every account here, so the run's gather step finds the book open
 svc.env.PROFESSIONS_OPEN = 'on';
+// the homes' door measures rather than refuses, so a tab's REST join (the client with its homes off) is served too
+svc.env.HOME_DOOR = 'measure';
 const account = http.createServer(async (req, res) => {
   const chunks = [];
   for await (const c of req) chunks.push(c);
@@ -150,7 +159,8 @@ const mf = new Miniflare({
 const relayPort = Number(new URL(String(await mf.ready)).port);
 
 const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: START === 'dungeon' ? HOLD.pixel : PIXEL, start: START,
-  leveler: { handle: LEVELER, password: PASSWORD, character: lv.character } };
+  leveler: { handle: LEVELER, password: PASSWORD, character: lv.character },
+  criminal: { handle: CRIMINAL, password: PASSWORD, character: cr.character } };
 fs.writeFileSync(out, JSON.stringify(run, null, 2));
 console.log(`local servers up: ${JSON.stringify(run)}`);
 

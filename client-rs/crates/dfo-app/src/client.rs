@@ -623,6 +623,7 @@ impl Client {
             // pkg-screens: the Hall of Records' shelves act where the seats keep one in this town
             self.interior.records_here =
                 self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some_and(|o| o.records_here());
+            self.interior.rolls_here = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
             // pkg-screens end
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             // online, a press on a room's person opens their window (hosts/interior people)
@@ -663,6 +664,12 @@ impl Client {
             let shelf = self.interior.take_shelf();
             if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.read_records();
+            }
+            let roll = self.interior.take_roll();
+            if let (Some((t, g)), Some(o)) =
+                (roll, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.read_roll(t, g);
             }
             // pkg-screens end
             // a shop's shelf opens its wares to buy, the home's roll (stockLists.js)

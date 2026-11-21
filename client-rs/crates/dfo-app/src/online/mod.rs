@@ -11,6 +11,8 @@ pub mod front;
 pub mod ground;
 pub mod pack_watch;
 pub mod prof;
+pub mod rest_save;
+pub mod roll;
 pub mod save;
 pub mod sheet;
 pub mod shelf;
@@ -253,6 +255,16 @@ impl OnlineWorld {
     pub fn open_shelf(&mut self, i: usize, bt: i64, quality: f64) {
         let now = self.now();
         self.driver.open_shelf(i, bt, quality, now);
+    }
+
+    /// A press on a hall's bookshelf (worldModes.js openBookshelf): its chapter's roll, in the region last stood in.
+    pub fn read_roll(&mut self, building_type: f64, guild: Option<dfo_society::guilds::GuildDef>) {
+        let now = self.now();
+        let refused = roll::refusal(building_type, guild.as_ref(), self.world.roll_members.as_ref());
+        match (guild, self.region) {
+            (Some(g), r) if r >= 0 => self.driver.read_roll(g.faction_id as f64, r, refused, now),
+            _ => self.world.notice(refused.unwrap_or("The shelf holds no roll of this hall.")),
+        }
     }
 
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
@@ -562,6 +574,10 @@ impl WorldSource for OnlineWorld {
         // a shop's shelf open takes its window's presses first (online/shelf.rs)
         let intents = self.driver.shelf_take(&mut self.world, intents);
         let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
+        if let Some(g) = self.counter.maker_hall.take() {
+            let now = self.now();
+            self.driver.read_maker_band(&mut self.world, g, self.region, now);
+        }
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {

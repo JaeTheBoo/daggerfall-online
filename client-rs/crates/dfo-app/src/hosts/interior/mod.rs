@@ -162,6 +162,10 @@ pub struct InteriorHosts {
     /// A press on a shop's shelf this tick (worldModes.js openShelf): the shelf's place among the room's and the
     /// building's type.
     shop_shelf: Option<(usize, i64)>,
+    /// Online, a hall's or temple's bookshelf holds its chapter's roll; a press on one this tick: the building's type
+    /// and the guild the hall stands for (None for a library or a guild FACTION.TXT does not name).
+    pub rolls_here: bool,
+    roll_pressed: Option<(f64, Option<dfo_society::guilds::GuildDef>)>,
     /// A tavern room's card tables, and a press on one this tick (worldModes.js sitAtCardTable).
     pub tables: Vec<tables::RoomTable>,
     table_pressed: Option<usize>,
@@ -376,6 +380,26 @@ impl InteriorHosts {
                 match t > doors::DOOR_REACH {
                     true => self.says.push(doors::TOO_FAR_TEXT.into()),
                     false => self.shop_shelf = Some((i, bt as i64)),
+                }
+                intents.remove(at);
+                return intents;
+            }
+        }
+        // worldModes.js openBookshelf: a hall's or temple's bookshelf opens on its chapter's roll online, its guild the
+        // building faction's (GetGuildGroup, then createGuildForGroup)
+        // shortcut: the shelf's other books are not read; upgrade with the book reader
+        let hall = self.building.filter(|b| dfo_sysa::bookshelf::is_bookshelf_building(b.building_type));
+        if let (false, true, Some(b)) = (is_bash, self.rolls_here, hall) {
+            let dict = self.factions.as_ref().map(|f| &f.dict);
+            let bf = b.faction_id as i64;
+            let group = dfo_society::guilds::guild_group_of_faction(dict, bf);
+            let guild = (bf != 0).then(|| dfo_society::guilds::create_guild_for_group(group, bf, dict)).flatten();
+            let f = (b.building_type, guild);
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            if let Some((_, t)) = shelf {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.roll_pressed = Some(f),
                 }
                 intents.remove(at);
                 return intents;
@@ -674,6 +698,11 @@ impl InteriorHosts {
     /// A press on a palace's Hall of Records shelf this tick, taken.
     pub fn take_shelf(&mut self) -> bool {
         std::mem::take(&mut self.shelf_pressed)
+    }
+
+    /// A press on a hall's bookshelf this tick (its faction), taken.
+    pub fn take_roll(&mut self) -> Option<(f64, Option<dfo_society::guilds::GuildDef>)> {
+        self.roll_pressed.take()
     }
 
     pub fn take_met(&mut self) -> Option<people::Met> {

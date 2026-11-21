@@ -21,6 +21,8 @@ impl dfo_society::guild_words::Words for English {}
 #[derive(Default)]
 pub struct Counter {
     met: Option<Met>,
+    /// The hall whose spell maker just opened, for the driver to read its chapter's band.
+    pub maker_hall: Option<dfo_society::guilds::GuildDef>,
 }
 
 impl Counter {
@@ -136,7 +138,15 @@ impl Counter {
                     && Self::hall_door(service).is_some() =>
             {
                 p.shop = None;
-                world.set_door(Self::hall_door(service).map(str::to_string));
+                let door = Self::hall_door(service);
+                // the maker's price rides the hall's chapter (worldModes.js makerFactor), read for the hall's guild
+                if door == Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR) {
+                    if let NpcRoute::GuildService { guild_group, building_faction_id } = m.route {
+                        self.maker_hall =
+                            dfo_society::guilds::create_guild_for_group(guild_group, building_faction_id, None);
+                    }
+                }
+                world.set_door(door.map(str::to_string));
             }
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
