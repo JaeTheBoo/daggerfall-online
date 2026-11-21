@@ -83,7 +83,7 @@ fn or0(x: f64) -> f64 {
 pub(crate) fn int32(v: Option<&Value>) -> f64 {
     f64::from(to_int32(to_number(v)))
 }
-fn truthy(v: Option<&Value>) -> bool {
+pub(crate) fn truthy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) => false,
         Some(Value::Bool(b)) => *b,

@@ -16,3 +16,4 @@ pub mod raid_live;
 pub mod set_cast;
 pub mod shop_bundle;
 pub mod technique_run;
+pub mod yard_pages;

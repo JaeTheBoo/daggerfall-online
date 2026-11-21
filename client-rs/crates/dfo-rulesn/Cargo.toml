@@ -38,6 +38,8 @@ dfo-trades = { path = "../dfo-trades" }
 dfo-assets = { path = "../dfo-assets" }
 # perlinNoise (world/perlin.js) for Solitude's cliffs
 dfo-terrain = { path = "../dfo-terrain" }
+# the crew hall: enlistPlan, hireCharge and its words (crewHall.js)
+dfo-sysa = { path = "../dfo-sysa" }
 # intl_number for the gold a contract pays
 dfo-sheet = { path = "../dfo-sheet" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

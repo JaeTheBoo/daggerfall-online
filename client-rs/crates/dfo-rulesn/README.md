@@ -20,6 +20,7 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 | `ketch_palette` | src/scenes/ketch/ketchDeckHost.js ketchPaletteRgb's read | `k_ketch_palette` |
 | `ledger` | src/systems/naval/captainLedger.js createCaptainLedger (every door: deed, regard, note, sailed, deepest, prize, the marque, the contracts, the charts, the dealing, the Eltheric record, the sky, the save's three); src/systems/naval/harbourBoard.js advance, expired, restoreContract | `l_ledger` |
 | `office_page` | src/scenes/harbourOffice.js pageContracts, pageCharts; src/systems/naval/harbourBoard.js contractLine | `m_office` |
+| `yard_pages` | src/scenes/shipyardHost.js model's fleet, yard, refits and crew pages (saleOf, saleWhy, serving, the crew hall's room, prices and whys) | `o_yard` |
 | `raid_live` | src/systems/raidingParties.js `_live`: spawn's push (`stood`), raidFrame's adoption of my foes with tookStaffBoss (`adopt`), tallyDeaths' counted marks (`tally`), the sweep (`sweep`, `frame`), raidPoolCleared, staffPilotBoss | `c_raid_live` |
 
 ## Flag-backs landed
@@ -51,6 +52,9 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
 - navalOffice (harbourOffice.js) pageContracts and pageCharts: `dfo_rulesn::office_page::{page_contracts,
   page_charts, contract_line}`.
 - harbourKeep.js the keep's choice: `dfo_rulesn::capital_keep::{harbour_keep, capital_law, HarbourKeep::kept}`.
+- fleetHost/navalHost yard pages (the shipmaster's window's fleet, yard, refits and crew pages, shipyardHost.js model):
+  `dfo_rulesn::yard_pages::{yard_page, serving}`. The pages' reads (the Fleet's rows, whereIs, the sea fight's hands,
+  yardModelOf, the refits' offer) stay the hosts'.
 - Already ported, the audit's (d) list: pvpFlagHost.js pvpFightLeft (dfo-arena `pvp::flag` `fight_left`),
   navalShips.js batteriesOf (dfo-sysb `naval::ship_knowledge`), firmamentLive.js firmActMult (dfo-powers
   `firmament::live`), gatheredLog.js noteGathered (dfo-trades `hunt::trophies`), ethericSea.js islesNear and
@@ -109,6 +113,9 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   townWallOf, the walled town's line, is the host's (dfo-scene `makers::townwall`).
 - src/world/solitudeRelief.js: DONE for onSolitudeRock and solitudeHeight (`capital_keep`). PORTED ELSEWHERE: the
   relief inside dfo-scene `makers::solitude` (crate-private). The rest is NOT REACHED: not in this item.
+- src/scenes/shipyardHost.js: DONE for model's fleet, yard, refits and crew pages (`yard_pages`). PORTED ELSEWHERE:
+  the ships page and SHIPYARD_PAGES (dfo-app `hosts::combat::sea`, dfo-tail `yards::shipyard`). The acts (buy, sell,
+  summon, rename, refit, hire, payoff, role) are NOT REACHED: not in this item.
 - src/scenes/harbourOffice.js: DONE for pageContracts and pageCharts (`office_page`). The office's acts (event,
   take, abandon, the marque and carrack, the exchange, the charts' reading) are NOT REACHED: not in this item.
 - src/scenes/pvpFlagHost.js pvpFightLeft: PORTED ELSEWHERE (dfo-arena `pvp::flag`); its caller is WIRING.
@@ -130,6 +137,8 @@ and lighthouse stand, the raid foes this session stood, the technique key's aim 
   client's own fights.
 - `ledger::CaptainLedger::{contract_event, expire_contracts}`: CLIENT-DECIDES: src/systems/naval/captainLedger.js:396,
   :427 - a harbour contract ended and its purse logged.
+- `yard_pages::yard_page`: CLIENT-DECIDES: src/scenes/shipyardHost.js:211, :278 - the shipmaster's offer for a ship and
+  a recruit's price.
 - `guard_sight::guard_sees_player`: CLIENT-DECIDES: src/scenes/cityGuards.js:704 - whether a guard sees a known
   criminal, and so stops them.
 

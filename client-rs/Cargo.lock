@@ -1203,6 +1203,7 @@ dependencies = [
  "dfo-sea",
  "dfo-seats",
  "dfo-sheet",
+ "dfo-sysa",
  "dfo-sysb",
  "dfo-tail",
  "dfo-terrain",
