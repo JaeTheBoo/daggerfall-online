@@ -1291,6 +1291,10 @@ impl Client {
                     casual: b.casual,
                     next: b.next.clone(),
                     ex: b.ex,
+                    banners: (b.banners.iter().enumerate())
+                        .filter_map(|(i, x)| x.clone().map(|x| (format!("p{i}"), serde_json::Value::from(x))))
+                        .collect(),
+                    mine: b.mine.clone(),
                     name: name.clone(),
                     ..Default::default()
                 });
@@ -1669,7 +1673,9 @@ impl Client {
             // pkg-dungeon: the peers drawn from their looks as the server dresses them (remotePlayers.js's dolls)
             drawn.opaque.extend(self.sprites.dolls(&peers, &mut up));
             // pkg-dungeon-arena: the stands' crowd
-            drawn.opaque.extend(self.sprites.placed(&self.arena.crowd_frames(now), &mut up));
+            let crowd_at = drawn.opaque.len();
+            let (crowd, washes) = self.sprites.placed(&self.arena.crowd_frames(now), &mut up);
+            drawn.opaque.extend(crowd);
             // pkg-dungeon end
             upload(&mut self.renderer, gpu, up);
             // pkg-dungeon: a redrawn or departed peer's old doll let go
@@ -1686,6 +1692,10 @@ impl Client {
                 self.opaque_drawn = !drawn.opaque.is_empty();
                 self.scene.billboards.extend(drawn.opaque);
                 let r = self.renderer.load_scene(gpu, &self.scene);
+                // pkg-dungeon-arena: the crowd's halves washed in their banners (renderer.js uBatchTint)
+                for (k, t) in washes.iter().enumerate().filter(|(_, t)| **t != [1.0; 3]) {
+                    self.renderer.set_batch_tint(gpu, first + crowd_at + k, *t);
+                }
                 self.scene.billboards.truncate(n);
                 r?;
             }

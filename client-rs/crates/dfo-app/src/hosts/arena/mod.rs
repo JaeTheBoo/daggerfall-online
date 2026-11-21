@@ -182,18 +182,20 @@ impl ArenaHost {
         if self.stands.as_ref().is_some_and(|(o, _)| *o == b.ask.o) {
             return;
         }
-        self.stands =
-            Some((b.ask.o.clone(), stands::Stands::build(arena2, b.ask.next.as_ref(), b.ask.ex, nudity, height_at)));
+        self.stands = Some((
+            b.ask.o.clone(),
+            stands::Stands::build(arena2, b.ask.next.as_ref(), b.ask.ex, nudity, &b.halves(), height_at),
+        ));
     }
 
     /// The stands' figures now.
-    pub fn crowd_frames(&self, now: f64) -> Vec<dfo_mobiles::size::SpriteFrame> {
+    pub fn crowd_frames(&self, now: f64) -> Vec<(dfo_mobiles::size::SpriteFrame, [f32; 3])> {
         use dfo_scene::arena::floor as fl;
         let Some((_, s)) = &self.stands else { return Vec::new() };
         let crowd = self.bout.as_ref().and_then(|b| b.crowd.as_ref());
         let c = fl::floor_centre(fl::arena_block_json());
         let mut out = s.frames(crowd, now, c);
-        out.extend(self.throws.iter().map(|t| t.frame(now, c)));
+        out.extend(self.throws.iter().map(|t| (t.frame(now, c), [1.0; 3])));
         out
     }
 

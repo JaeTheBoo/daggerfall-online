@@ -27,6 +27,9 @@ pub struct RelayAsk {
     pub name: String,
     /// The hour's exhibition watched (startExhibitionRelay's `ex`): its hour.
     pub ex: Option<f64>,
+    /// Each fighter's banner as the hall billed it (`p.banners`), and my realm's (`R.banner`).
+    pub banners: serde_json::Map<String, serde_json::Value>,
+    pub mine: Option<String>,
 }
 
 /// arenaBouts.js BARK_SHOWN_MS: how long the crowd's bark stays under the plate.
@@ -299,12 +302,44 @@ impl RelayBout {
         Some(line)
     }
 
+    /// relayBanners' `C.teams`: an exhibition's Red against its Blue, else the hall's billing with mine over my fighter.
+    pub fn teams(&self) -> serde_json::Map<String, serde_json::Value> {
+        use serde_json::Value;
+        if self.ask.ex.is_some() {
+            return [("a0", "red"), ("a1", "blue")].iter().map(|(k, v)| (k.to_string(), Value::from(*v))).collect();
+        }
+        let ok = |b: &Value| matches!(b.as_str(), Some("red" | "blue"));
+        let mut out: serde_json::Map<String, Value> =
+            self.ask.banners.iter().filter(|(_, b)| ok(b)).map(|(k, b)| (k.clone(), b.clone())).collect();
+        if let (Some(y), Some(m)) = (self.you(), self.ask.mine.as_deref().filter(|m| *m == "red" || *m == "blue")) {
+            out.insert(y.to_string(), Value::from(m));
+        }
+        out
+    }
+
+    /// crowdHalves over the bout's fighters and its teams: each half's banner, `[west, east]`.
+    pub fn halves(&self) -> [Option<String>; 2] {
+        use dfo_arena::arena::crowd::{crowd_halves, SideOf};
+        let Some(m) = self.mirror.as_ref() else { return [None, None] };
+        let teams = self.teams();
+        let f: Vec<SideOf> = m.b.fighters.iter().map(|f| SideOf { id: f.id.clone(), side: f.side as f64 }).collect();
+        crowd_halves(&f, &|id| teams.get(id).and_then(|v| v.as_str()).map(str::to_string))
+    }
+
     /// `arenaHudModel` over the mirror: what the bout's HUD says now.
     pub fn hud(&self, now: f64, stamina: Option<f64>) -> Option<HudModel> {
         let b = bout_of(&self.mirror.as_ref()?.b);
         let you = self.you();
         let bark = if now - self.bark_at < BARK_SHOWN_MS { self.bark.as_str() } else { "" };
-        let o = HudIn { you, stamina, stands: you.is_none().then_some(true), bark, ..HudIn::default() };
+        let teams = self.teams();
+        let o = HudIn {
+            you,
+            stamina,
+            stands: you.is_none().then_some(true),
+            bark,
+            teams: Some(&teams),
+            ..HudIn::default()
+        };
         arena_hud_model(Some(&b), self.crowd.as_ref(), now, &o)
     }
 }

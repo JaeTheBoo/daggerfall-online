@@ -4,13 +4,14 @@
 // Kept too: a foe's tells (systems/hitFlash.js): the struck red, an elite's warmth, rim and embers, a wind-up's glint.
 // Kept too: the elite pad (the quad widened past the sprite for the rim and embers).
 // Not ported yet: the wind sway, the felled tree's tip, the lamp facing, the low-poly trees, dissolve, vein cracks,
-// the batch tint and dye, the cloud shadow, the window light and the Deep Waters fog (see SHADERS.md).
+// the batch dye, the cloud shadow, the window light and the Deep Waters fog (see SHADERS.md).
 struct Batch {
   size: vec4<f32>,      // uSize (xy); uOrigin is zero: every base is baked in world space
   spectral: vec4<f32>,  // x = uSpectral (0 or 1)
   conceal: vec4<f32>,   // uConceal: x mode (0 plain), y opacity, z seconds, w phase
   fx: vec4<f32>,        // x uHitFlash, y uEliteGlow (negative: a corpse's phase), z uEliteTime
   glint: vec4<f32>,     // uGlint: rgb the blow's colour, a its strength (0 off)
+  tint: vec4<f32>,      // uBatchTint (rgb): the batch's own wash, white but for the arena crowd's banner halves
 };
 @group(1) @binding(0) var t_tex: texture_2d<f32>;
 @group(1) @binding(1) var t_emission: texture_2d<f32>;
@@ -174,6 +175,7 @@ fn fs_main(i: VsOut) -> @location(0) vec4<f32> {
   let id = length(frame.indirect.xyz - i.bb_world);
   let iatt = clamp(1.0 - id / max(frame.indirect.w, 1e-4), 0.0, 1.0);
   var lit = albedo * (frame.bb_tint.xyz + frame.bb_sun.xyz + point_acc + iatt * iatt * frame.indirect_color.xyz) + emission;
+  lit *= batch.tint.xyz;
   if (mode == 2.0) { lit *= 0.12; }   // SHADE_DARK (systems/concealDraw.js)
   if (mode == 5.0) { lit = mix(lit, vec3<f32>(0.95, 0.06, 0.04), batch.conceal.z); }
   lit = elite_glow_lit(lit, albedo + emission, max(batch.fx.y, 0.0));

@@ -699,12 +699,13 @@ impl Renderer {
             None => (0.0, [0.0; 4]),
         };
         #[rustfmt::skip]
-        let block: [f32; 20] = [
+        let block: [f32; 24] = [
             batch.size[0], batch.size[1], 0.0, 0.0,
             spectral, 0.0, 0.0, 0.0,
             conceal[0], conceal[1], conceal[2], conceal[3],
             0.0, 0.0, 0.0, 0.0,
             0.0, 0.0, 0.0, 0.0,
+            1.0, 1.0, 1.0, 0.0,
         ];
         let (block, size) = uniform_group(device, &self.draw_layout, bytemuck::cast_slice(&block));
         Some(GpuBatch {
@@ -725,6 +726,13 @@ impl Renderer {
         let g = fx.glint;
         let tells = [fx.hit_flash, fx.elite_glow, fx.elite_time, 0.0, g[0], g[1], g[2], g[3]];
         gpu.queue.write_buffer(&b.block, 48, bytemuck::cast_slice(&tells));
+    }
+
+    /// A batch's own wash (renderer.js uBatchTint) on the opaque flat batch at `index`, as [`Self::set_batch_fx`]
+    /// finds it; white is none.
+    pub fn set_batch_tint(&self, gpu: &Gpu, index: usize, tint: [f32; 3]) {
+        let Some(b) = self.batches.get(index) else { return };
+        gpu.queue.write_buffer(&b.block, 80, bytemuck::cast_slice(&[tint[0], tint[1], tint[2], 0.0]));
     }
 
     /// The frame's group 0 layout, for a host's own pass ([`WorldPasses`]) to build its pipelines on.

@@ -204,11 +204,31 @@ impl Sprites {
         batch(&frames).0
     }
 
-    /// pkg-dungeon-arena: flats a host placed and sized itself (the arena's crowd), each archive's frames read once.
-    pub fn placed(&mut self, frames: &[SpriteFrame], upload: &mut Vec<TextureData>) -> Vec<BillboardBatch> {
-        let drawn: Vec<_> =
-            frames.iter().filter(|f| self.archive(f.archive, upload).is_some()).map(|f| (None, *f)).collect();
-        batch(&drawn).0
+    /// pkg-dungeon-arena: flats a host placed and sized itself (the arena's crowd), each archive's frames read once,
+    /// batched apart by their wash: the batches and each one's tint.
+    pub fn placed(
+        &mut self,
+        frames: &[(SpriteFrame, [f32; 3])],
+        upload: &mut Vec<TextureData>,
+    ) -> (Vec<BillboardBatch>, Vec<[f32; 3]>) {
+        let mut tints: Vec<[f32; 3]> = Vec::new();
+        for (_, t) in frames {
+            if !tints.contains(t) {
+                tints.push(*t);
+            }
+        }
+        let (mut out, mut washes) = (Vec::new(), Vec::new());
+        for t in tints {
+            let drawn: Vec<_> = frames
+                .iter()
+                .filter(|(f, w)| *w == t && self.archive(f.archive, upload).is_some())
+                .map(|(f, _)| (None, *f))
+                .collect();
+            let b = batch(&drawn).0;
+            washes.extend(std::iter::repeat_n(t, b.len()));
+            out.extend(b);
+        }
+        (out, washes)
     }
 
     /// pkg-dungeon: the peers as remotePlayers.js draws them by default: each its look's paper doll, the figure

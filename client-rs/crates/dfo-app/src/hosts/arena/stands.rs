@@ -24,6 +24,8 @@ struct Sat {
     half: bool,
     size: [f64; 2],
     frames: i32,
+    /// Its half's wash (crowdWash), white with none.
+    tint: [f32; 3],
 }
 
 #[derive(Default)]
@@ -51,6 +53,7 @@ impl Stands {
         next: Option<&NextBout>,
         ex: Option<f64>,
         nudity: bool,
+        halves: &[Option<String>; 2],
         height_at: &dyn Fn(f64, f64) -> Option<f64>,
     ) -> Stands {
         let seats = crowd_seats(height_at, SEAT_STEP);
@@ -83,13 +86,19 @@ impl Stands {
                 let scale = CROWD_SCALE.iter().find(|c| c.0 == i64::from(archive)).map(|c| c.1);
                 size_of(tex.as_ref(), record, scale)
             });
-            sat.push(Sat { at: [s.x, s.y, s.z], archive, record, half: s.phase >= 0.5, size, frames });
+            // ARENA5: each half of the tiers whose side fights under a banner is washed in its colours
+            let split = halves.iter().any(Option::is_some);
+            let side = if split { dfo_arena::arena::crowd::crowd_half_of(s.x) as usize } else { 0 };
+            let wash = halves.get(side).cloned().flatten().filter(|_| split);
+            let tint =
+                wash.and_then(|b| dfo_arena::arena::crowd::crowd_wash(&b)).map_or([1.0; 3], |c| c.map(|v| v as f32));
+            sat.push(Sat { at: [s.x, s.y, s.z], archive, record, half: s.phase >= 0.5, size, frames, tint });
         }
         Stands { sat }
     }
 
     /// crowdFrame at `now`: each figure's frame and the tiers' hop, about the sand's `centre`.
-    pub fn frames(&self, crowd: Option<&Crowd>, now: f64, centre: [f64; 3]) -> Vec<SpriteFrame> {
+    pub fn frames(&self, crowd: Option<&Crowd>, now: f64, centre: [f64; 3]) -> Vec<(SpriteFrame, [f32; 3])> {
         let (fps, hop) = crowd.map_or((crowd_flip_fps(0.0), 0.0), |c| (crowd_flip_fps(c.mood), crowd_hop(c, now)));
         self.sat
             .iter()
@@ -98,14 +107,15 @@ impl Stands {
                 let up = if s.half { hop } else { hop * 0.6 };
                 let n = f64::from(s.frames);
                 let frame = if s.frames > 1 { ((now / 1000.0) * fps + half * 0.5 * n).floor() % n } else { 0.0 };
-                SpriteFrame {
+                let f = SpriteFrame {
                     archive: s.archive,
                     record: s.record,
                     frame: frame as u16,
                     size: s.size,
                     mirror: false,
                     base: [centre[0] + s.at[0], centre[1] + up + s.at[1], centre[2] + s.at[2]],
-                }
+                };
+                (f, s.tint)
             })
             .collect()
     }
@@ -187,10 +197,15 @@ mod tests {
     fn the_stands_seat_the_houses_count_and_flip_by_halves() {
         // a terrace 8 m over the sand all the way round; no archive: every figure the JS's fallback size
         let tiers = |x: f64, z: f64| ((20.0..38.0).contains(&x.hypot(z))).then_some(8.0);
-        let s = Stands::build(Path::new("/nowhere"), None, None, false, &tiers);
+        let s = Stands::build(Path::new("/nowhere"), None, None, false, &[Some("red".into()), None], &tiers);
         assert_eq!(s.len(), crowd_count("exhibition", 0.0, false, false) as usize);
         let f = s.frames(None, 0.0, [1.0, 2.0, 3.0]);
-        assert!(f.iter().all(|f| f.size == [1.1, 1.95] && (f.base[1] - 10.0).abs() < 1e-9));
+        assert!(f.iter().all(|(f, _)| f.size == [1.1, 1.95] && (f.base[1] - 10.0).abs() < 1e-9));
+        let red = dfo_arena::arena::crowd::crowd_wash("red").unwrap().map(|v| v as f32);
+        assert!(f
+            .iter()
+            .all(|(f, t)| *t == if f.base[0] - 1.0 < 0.0 { red } else { [1.0; 3] } || *t == red || *t == [1.0; 3]));
+        assert!(f.iter().any(|(_, t)| *t == red) && f.iter().any(|(_, t)| *t == [1.0; 3]), "the Red's half washed");
     }
 
     #[test]
