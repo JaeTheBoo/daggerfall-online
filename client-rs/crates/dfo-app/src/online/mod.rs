@@ -871,6 +871,7 @@ mod tests {
             climate: 232.0,
             resident: None,
             topics: Vec::new(),
+            building_key: None,
         });
         let left = w.counter.answer(&mut w.world, &[Intent::TalkPick(0)]);
         assert!(left.is_empty());

@@ -3244,9 +3244,11 @@ mod tests {
     fn the_stats_rail_ends_in_the_vendor_page_whose_press_opens_its_door() {
         let mut d = super::samples::menu::data(Mode::Pause, Section::Home);
         d.pause_tab = PauseTab::Stats;
-        let p = Player { name: "Ann".into(), ..Player::default() };
-        let live = super::live_menu(&d, &p);
-        assert_eq!(live.journal.rail.last().map(|r| r.id.as_str()), Some("vendor"));
+        let mut p = Player { name: "Ann".into(), ..Player::default() };
+        let rail_ends = |p: &Player| super::live_menu(&d, p).journal.rail.last().map(|r| r.id.clone());
+        assert_ne!(rail_ends(&p).as_deref(), Some("vendor"), "vendorPageShown false: no entry");
+        p.vendor_shown = true;
+        assert_eq!(rail_ends(&p).as_deref(), Some("vendor"));
         let out = menu_act(&mut d, MenuRequest::JournalPage("vendor".into()), Skin::Enhanced, &Store::default());
         let door = dfo_intent::UiAsk { screen: "door".into(), verb: "vendor".into(), args: Vec::new() };
         assert_eq!(out, Ok(Out::Send(Intent::Ui(door))));

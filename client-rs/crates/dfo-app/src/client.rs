@@ -707,6 +707,10 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let now_ms = self.interior.world.now_ms;
             self.interior.homes.character = o.driver.character_id();
+            // the player's standing for a greeting's reaction (the save the driver holds)
+            if let Some(e) = o.driver.entity.as_ref() {
+                self.interior.standing = crate::hosts::interior::people::Standing::of(e);
+            }
             let social = &o.world.social.picture;
             let members = social
                 .party
@@ -894,11 +898,19 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-wtwin: a typed `/town` line is the town economy's (world.js onSend -> townEcon.command)
+            let intents = self.windows.town_econ.claim(intents);
             // pkg-winrows-towntalk2: the talk's Where is, tone and legacy rows answered by dfo_rulestalk
             let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 Some(o) => {
                     let w = &mut self.windows;
-                    o.town_talk(intents, &mut w.town_talk, &mut w.town_talk_host, &mut w.town_talk_dir)
+                    o.town_talk(
+                        intents,
+                        &mut w.town_talk,
+                        &mut w.town_talk_host,
+                        &mut w.town_talk_dir,
+                        &mut self.interior.work,
+                    )
                 }
                 None => intents,
             };
@@ -1052,6 +1064,8 @@ impl Client {
         }
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
+        // pkg-winrows-wtworld: the Rocket's lines and made farts (rocketHost.js frame)
+        self.world.take_rocket_words(&mut host_out.says, &mut host_out.made);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
         if !host_out.made.is_empty() {
@@ -1921,6 +1935,10 @@ impl Client {
         // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
         // hosts3-peers: the peers host's rows (the relay's play-out), less those it stands as class sprites
         let peers = self.peers.doll_peers();
+        // pkg-worldhosts: the room's people who stand in a body, drawn as the peers' dolls
+        let mut peers = peers;
+        peers.extend(self.interior.body_dolls());
+        // pkg-worldhosts end
         self.mobiles_drawn |= !peers.is_empty();
         // pkg-dungeon end
         let mobiles = &self.source.view().mobiles;

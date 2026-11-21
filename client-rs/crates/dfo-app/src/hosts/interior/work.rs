@@ -4,8 +4,7 @@
 //!
 //! CLIENT-DECIDES: none. The pool only says which people wear the work mark; the quest a talk offers stays the
 //! server's.
-// shortcut: each building's name is left empty (the questor's building name is read by the offer, not the mark), and
-// the name bank is 0 (the mark reads only the seeds).
+// shortcut: each building's name is left empty here: the talk names it from its own directory by the building key.
 
 use std::path::Path;
 
@@ -119,6 +118,35 @@ impl Work {
     }
 }
 
+impl Work {
+    /// The pool's questors in its order: each one's name (getQuestorName: srand(nameSeed), then fullName over the
+    /// region's bank and the questor's gender) and the building key the talk names its building by.
+    pub fn questors(&self, bank: usize) -> Vec<(String, i64)> {
+        let pool = &self.session.npcs_with_work;
+        pool.iter()
+            .map(|(seed, q)| {
+                let mut rng = dfo_items::dfrandom::DfRandom::new(*seed as i64 as u32);
+                let female = q.npc["gender"] == 1;
+                let name = dfo_items::painting::full_name(&mut rng, bank, female, "sen");
+                (name, q.npc["buildingKey"].as_i64().unwrap_or(0))
+            })
+            .collect()
+    }
+
+    /// The index of the standing questor (selectedNpcWorkKey) in the pool.
+    pub fn selected(&self) -> usize {
+        let s = &self.session;
+        s.npcs_with_work.iter().position(|(k, _)| *k == s.selected_npc_work_key).unwrap_or(0)
+    }
+
+    /// The talk drew questor `i` (setRandomQuestor's pick): it stands.
+    pub fn select(&mut self, i: usize) {
+        if let Some((k, _)) = self.session.npcs_with_work.get(i) {
+            self.session.selected_npc_work_key = *k;
+        }
+    }
+}
+
 /// questorCandidateBuildings' feed in the JSON buildQuestorPool reads: each building of the town's blocks with its
 /// people (`nameSeed`, `factionID`, `isChild`).
 fn town_buildings(arena2: &Path, loc: &dfo_assets::maps::Location, location: i64) -> Result<Vec<Value>, String> {
@@ -146,7 +174,8 @@ fn town_buildings(arena2: &Path, loc: &dfo_assets::maps::Location, location: i64
                             i32::from(p.texture_record),
                         ) || p.faction_id == 514;
                         json!({ "nameSeed": name_seed(p.position as u32, key, location),
-                            "factionID": p.faction_id, "isChild": child })
+                            "factionID": p.faction_id, "isChild": child,
+                            "gender": if p.flags & 32 == 32 { 1 } else { 0 } })
                     })
                     .collect();
                 let bt = i64::from(b.building_type);

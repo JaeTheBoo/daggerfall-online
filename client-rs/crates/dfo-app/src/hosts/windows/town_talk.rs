@@ -5,7 +5,8 @@
 
 use dfo_intent::{Intent, Talk, UiAsk};
 use dfo_rulesd::systems::topic_tree::{question_type as qt, ListItem, INFO_FACTION_IDS};
-use dfo_rulestalk::pipeline::{answer_of, question_of, work_list_item, NpcSession};
+use dfo_rulestalk::pipeline::{answer_in, question_of, work_list_item, NpcSession};
+use dfo_rulestalk::quest_topics::QuestTopics;
 use dfo_rulestalk::{answer_pick, legacy_ctx, question_text, Building, Category, Pick, Reply, TalkText, TownTalk};
 use dfo_society::talk::{reaction_tier_012, ReactionAsk};
 use dfo_society::talk_session::{expand_answer_record, honorific_of, race_display_name, AnswerValues};
@@ -78,10 +79,14 @@ pub struct TalkCtx {
     pub npc_race: String,
     /// The Tell me about organizations' captions, in INFO_FACTION_IDS order.
     pub orgs: Vec<String>,
-    /// TalkManager.WorkAvailable: the town's questor pool.
-    // shortcut: the questor pool is the server's and not on the client, so no work is offered; feed it when the realm
-    // sends the town's questors.
+    /// TalkManager.WorkAvailable: the town's questor pool is not empty (npcSession.js `workAvailable`).
     pub work_available: bool,
+    /// The pool's questors as (name, building name), in the pool's order (npcSession.js `npcsWithWork`,
+    /// getQuestorName, getQuestorLocation), and the one standing selected (`selectedNpcWorkKey`).
+    pub questors: Vec<(String, String)>,
+    pub questor: usize,
+    /// The town's spoken rumors, expanded, each its weight (rumorMill.js getValidRumors, `_expandCommon`).
+    pub news: Vec<(String, u32)>,
 }
 
 /// The person's seed: a resident's own (livingTown.js `p._talkSeed`), else one off the room's person.
@@ -106,6 +111,9 @@ pub struct HostText<'a> {
     pub bank: i64,
     pub region: i64,
     pub race: String,
+    /// The standing questor's name and building (`%pqn`, `%pqp`), and the spoken rumors.
+    pub questor: Option<(String, String)>,
+    pub news: Vec<(String, u32)>,
 }
 
 impl HostText<'_> {
@@ -148,6 +156,12 @@ impl TalkText for HostText<'_> {
     /// townTalk.js answerText's `expandAnswerRecord(raw, {...})`: `%oth` drawn only when the record carries it
     /// (randomPooledText(oathTextId(race))), `%fn`/`%mn` off the bank (MaleName's 3547 seed nudge).
     fn expand(&mut self, raw: &str) -> String {
+        // talkMacros.js potentialQuestorName / potentialQuestorLocation
+        let raw = match &self.questor {
+            Some((n, l)) => raw.replace("%pqn", n).replace("%pqp", l),
+            None => raw.to_string(),
+        };
+        let raw = raw.as_str();
         let mut v = self.values.clone();
         if raw.contains("%oth") {
             v.oath = self.pooled(dfo_society::talk_session::oath_text_id(&self.race));
@@ -173,6 +187,14 @@ impl TalkText for HostText<'_> {
     fn discover(&mut self, b: &Building) {
         self.found.push(b.building_key);
     }
+    fn rumors(&mut self) -> Vec<(String, u32)> {
+        self.news.clone()
+    }
+    fn mark_quest_building(&mut self, key: i64, _name: &str) {
+        if let Ok(k) = u32::try_from(key) {
+            self.found.push(k);
+        }
+    }
 }
 
 /// A [`HostText`] over the person and the town: the name stream seeded off the talk's rolls.
@@ -184,7 +206,20 @@ pub fn host_text<'a>(
 ) -> HostText<'a> {
     let names = dfo_items::dfrandom::DfRandom::new((*rng as u32) | 1);
     let race = if ctx.npc_race.is_empty() { "Breton".into() } else { ctx.npc_race.clone() };
-    HostText { rsc, rng, values, found: Vec::new(), names, bank: ctx.name_bank, region: ctx.region, race }
+    let questor = ctx.questors.get(ctx.questor).cloned();
+    let news = ctx.news.clone();
+    HostText {
+        rsc,
+        rng,
+        values,
+        found: Vec::new(),
+        names,
+        bank: ctx.name_bank,
+        region: ctx.region,
+        race,
+        questor,
+        news,
+    }
 }
 
 /// The talk's own rows and where it stands.
@@ -205,14 +240,23 @@ pub struct TownTalkHost {
     /// The person's session (answerPipeline.js npcSession) and the three flat lists' items, knowledge cached.
     session: NpcSession,
     lists: [Vec<ListItem>; 3],
+    /// The quest machine's topic tree and the game around it (answerPipeline.js `deps.tree`), set by the wiring.
+    // shortcut: nothing sets it online yet (the quest machine's tree is not kept on this client); People and Things
+    // stay empty and the quest hints answer the resolving error until a host hands it in.
+    pub quest:
+        Option<(dfo_rulesd::systems::topic_tree::TopicTree, Box<dyn dfo_rulesd::systems::topic_tree::TopicHost>)>,
+    /// A Work answer's npcSession.setRandomQuestor: the pool index drawn (CLIENT-DECIDES: the JS draws it on the page
+    /// too, unseeded), for the wiring to keep as the pool's selection.
+    pub questor_drawn: Option<usize>,
 }
 
-/// topicTree.js assembleTopiclistTellMeAbout without quests: "Where am I?" and the organizations.
-// shortcut: "Any news?" is left off: the rumor mill (getNewsOrRumors) is the server's. Lay it when the realm sends
-// the town's rumors.
-fn tell_me_about(ctx: &TalkCtx) -> Vec<ListItem> {
-    let mut out =
-        vec![ListItem { question_type: qt::WHERE_AM_I, caption: Some("Where am I?".into()), ..ListItem::default() }];
+/// topicTree.js assembleTopiclistTellMeAbout: "Any news?", "Where am I?", the quests' rows, the organizations.
+fn tell_me_about(ctx: &TalkCtx, quest_rows: Vec<ListItem>) -> Vec<ListItem> {
+    let mut out = vec![
+        ListItem { question_type: qt::NEWS, caption: Some("Any news?".into()), ..ListItem::default() },
+        ListItem { question_type: qt::WHERE_AM_I, caption: Some("Where am I?".into()), ..ListItem::default() },
+    ];
+    out.extend(quest_rows);
     out.extend(INFO_FACTION_IDS.iter().enumerate().filter_map(|(i, id)| {
         let caption = ctx.orgs.get(i).filter(|c| !c.is_empty())?.clone();
         Some(ListItem {
@@ -283,7 +327,11 @@ impl TownTalkHost {
         self.legacy = t.topics.iter().cloned().zip(t.options[first..].iter().cloned()).collect();
         self.cats = dfo_rulestalk::directory_by_category(&ctx.directory);
         self.session = NpcSession::default();
-        self.lists = [tell_me_about(ctx), Vec::new(), Vec::new()];
+        let [quest_rows, people, things] = match &self.quest {
+            Some((tree, host)) => QuestTopics { tree, host: host.as_ref() }.lists(),
+            None => Default::default(),
+        };
+        self.lists = [tell_me_about(ctx, quest_rows), people, things];
         self.stage = Stage::Root { asked: false };
         self.lay_root(tt, t, false);
     }
@@ -485,7 +533,15 @@ impl TownTalkHost {
         let reaction = ctx.regard.unwrap_or(f64::from(tier));
         let q = question_of(tt, &mut x, reaction, &ctx.npc_name, item);
         let here = (ctx.town_name.as_str(), ctx.region_name.as_str());
-        let a = answer_of(tt, &mut x, item, &mut self.session, tier, ctx.npc_seed, ctx.work_available, here);
+        let topics = self.quest.as_ref().map(|(tree, host)| QuestTopics { tree, host: host.as_ref() });
+        let s = &mut self.session;
+        let a = answer_in(tt, &mut x, item, s, tier, ctx.npc_seed, ctx.work_available, here, topics.as_ref());
+        // npcSession.js setRandomQuestor: an empty pool leaves the selection
+        if std::mem::take(&mut s.questor_draw) && !ctx.questors.is_empty() {
+            let i = ((x.next() * ctx.questors.len() as f64) as usize).min(ctx.questors.len() - 1);
+            self.questor_drawn = Some(i);
+        }
+        self.discovered.append(&mut x.found);
         self.rng = rng;
         vec![q, a]
     }
@@ -609,11 +665,38 @@ mod tests {
         h.step(vec![Intent::TalkPick(3)], &mut tt, Some(&mut t), &c, None, 7);
         assert_eq!((t.lines.len(), t.options[0].as_str(), tt.questions_asked), (2, ASK_ANOTHER, 1));
         h.step(vec![Intent::TalkPick(2)], &mut tt, Some(&mut t), &c, None, 7);
-        assert_eq!(t.options, ["1 - Where am I?", "2 - The Mages Guild", BACK]);
-        h.step(vec![Intent::TalkPick(0)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!(t.options, ["1 - Any news?", "2 - Where am I?", "3 - The Mages Guild", BACK]);
+        h.step(vec![Intent::TalkPick(1)], &mut tt, Some(&mut t), &c, None, 7);
         assert_eq!(t.lines, ["Where am I?", "You are in Daggerfall in Wayrest."]);
         h.step(vec![Intent::TalkPick(4)], &mut tt, Some(&mut t), &c, None, 7);
         assert_eq!(t.options, [BACK]);
+    }
+
+    #[test]
+    fn news_and_work_read_the_mill_and_the_pool() {
+        let (mut h, mut tt, mut t) = (TownTalkHost::default(), TownTalk::default(), talk());
+        let c = TalkCtx {
+            news: vec![("The king is ill.".into(), 1)],
+            work_available: true,
+            questors: vec![("Ann".into(), "The Inn".into()), ("Bo".into(), "The Forge".into())],
+            personality: 100.0,
+            ..ctx(1)
+        };
+        h.step(vec![Intent::TalkPick(2)], &mut tt, Some(&mut t), &c, None, 7);
+        h.step(vec![Intent::TalkPick(0)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!(t.lines[1], "The king is ill.");
+        // one answer a talk: the second is the out-of-news record (no TEXT.RSC: empty)
+        h.step(vec![Intent::TalkPick(2), Intent::TalkPick(0)], &mut tt, Some(&mut t), &c, None, 7);
+        assert_eq!(t.lines[1], "");
+        let mut drawn = false;
+        for _ in 0..8 {
+            h.step(vec![Intent::TalkPick(3)], &mut tt, Some(&mut t), &c, None, 7);
+            drawn |= h.questor_drawn.take().is_some_and(|i| i < 2);
+        }
+        assert!(drawn);
+        let mut rng = 3;
+        let mut x = host_text(None, &mut rng, AnswerValues::default(), &c);
+        assert_eq!(x.expand("See %pqn at %pqp."), "See Ann at The Inn.");
     }
 
     #[test]

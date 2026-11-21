@@ -72,6 +72,8 @@ pub mod veil_party;
 pub mod travel_dungeons;
 pub mod view_shake;
 pub mod wind;
+// pkg-winrows-wtworld
+pub mod rocket_voice;
 pub mod yard_draw;
 pub mod yards_host;
 
@@ -216,6 +218,8 @@ pub fn demo() -> Loaded {
         door_meshes: Vec::new(),
         graves: Vec::new(),
         model_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     }
 }
 

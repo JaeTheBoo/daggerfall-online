@@ -511,7 +511,8 @@ impl Counter {
             }
             p.items.append(&mut t.remote);
         } else {
-            leave_for_repair(save, &staged, now.floor());
+            let key = self.met.as_ref().and_then(|m| m.building_key).unwrap_or(0);
+            leave_for_repair(save, &staged, now.floor(), key);
             t.remote.clear();
         }
         t.cost = 0;
@@ -532,40 +533,53 @@ fn repair_time(condition: f64, max: f64) -> f64 {
 }
 const MINUTES_PER_DAY: f64 = 1440.0;
 
-/// leaveForRepair and updateRepairTimes(commit) over the staged pieces: each leaves the pack for the save's
-/// `otherItems` with its ticket, the longest job stretched by half the rest (the queue).
-// shortcut: the ticket's buildingKey and mapId are 0 (the room's building key is not on Met, hosts/interior/people.rs),
-// so jobs already left at this smith are not found to stretch or clamp.
-fn leave_for_repair(save: &mut Value, staged: &[usize], now: f64) {
+/// repairService.js leaveForRepair and updateRepairTimes(commit) over this smith's jobs: the staged pieces leave the
+/// pack for the save's `otherItems` with their ticket; the jobs not yet done at `building_key` share the queue, the
+/// longest stretched by half the rest, and a job already left never shortens.
+// shortcut: the ticket carries no mapId (stampLayout), so a ticket matches its smith by building key alone.
+fn leave_for_repair(save: &mut Value, staged: &[usize], now: f64, building_key: i64) {
     let Some(items) = save["items"].as_array_mut() else { return };
     let mut left: Vec<Value> = Vec::new();
     for &n in staged.iter().rev() {
         left.push(items.remove(n));
     }
-    let times: Vec<f64> = left
-        .iter()
-        .map(|it| {
-            let c = it["currentCondition"].as_f64().unwrap_or(0.0);
-            repair_time(c, it["maxCondition"].as_f64().unwrap_or(0.0))
+    let time_of = |it: &Value| {
+        let c = it["currentCondition"].as_f64().unwrap_or(0.0);
+        repair_time(c, it["maxCondition"].as_f64().unwrap_or(0.0))
+    };
+    for it in left.iter_mut() {
+        it["repairData"] =
+            serde_json::json!({ "buildingKey": building_key, "timeStarted": now, "repairTime": time_of(it) });
+    }
+    if !save["otherItems"].is_array() {
+        save["otherItems"] = serde_json::json!([]);
+    }
+    let Some(other) = save["otherItems"].as_array_mut() else { return };
+    let fresh = other.len();
+    other.extend(left);
+    // updateRepairTimes: isRepairFinished skips a job whose time has run
+    let queue: Vec<usize> = (0..other.len())
+        .filter(|&i| {
+            let r = &other[i]["repairData"];
+            i >= fresh
+                || (r["buildingKey"].as_i64() == Some(building_key)
+                    && r["timeStarted"].as_f64().unwrap_or(0.0) + r["repairTime"].as_f64().unwrap_or(0.0) > now)
         })
         .collect();
+    let times: Vec<f64> = queue.iter().map(|&i| time_of(&other[i])).collect();
     let total: f64 = times.iter().sum();
     let longest = times.iter().copied().enumerate().fold(None, |b: Option<(usize, f64)>, (i, t)| match b {
         Some((_, bt)) if bt >= t => b,
         _ => Some((i, t)),
     });
-    for (i, it) in left.iter_mut().enumerate() {
-        let mut time = times[i];
-        if let Some((_, lt)) = longest.filter(|(li, _)| *li == i) {
+    for (k, &i) in queue.iter().enumerate() {
+        let mut time = times[k];
+        if let Some((_, lt)) = longest.filter(|(li, _)| *li == k) {
             time = lt + ((total - lt) / 2.0).trunc();
         }
-        it["repairData"] = serde_json::json!({ "buildingKey": 0, "timeStarted": now, "repairTime": time });
-    }
-    if !save["otherItems"].is_array() {
-        save["otherItems"] = serde_json::json!([]);
-    }
-    if let Some(other) = save["otherItems"].as_array_mut() {
-        other.extend(left);
+        let r = &mut other[i]["repairData"];
+        let prev = if i < fresh { r["repairTime"].as_f64().unwrap_or(0.0) } else { 0.0 };
+        r["repairTime"] = serde_json::json!(time.max(prev));
     }
 }
 
@@ -901,6 +915,7 @@ mod tests {
             climate: 232.0,
             resident: None,
             topics: Vec::new(),
+            building_key: None,
         }
     }
 
@@ -1089,12 +1104,22 @@ mod tests {
             {"id": 2, "currentCondition": 0, "maxCondition": 2000},
             {"id": 3}
         ]});
-        leave_for_repair(&mut save, &[0, 1], 100.0);
+        save["otherItems"] = serde_json::json!([
+            {"id": 9, "currentCondition": 0, "maxCondition": 1000,
+             "repairData": {"buildingKey": 7, "timeStarted": 50, "repairTime": 1440}},
+            {"id": 8, "currentCondition": 0, "maxCondition": 1000,
+             "repairData": {"buildingKey": 6, "timeStarted": 50, "repairTime": 1440}}
+        ]);
+        leave_for_repair(&mut save, &[0, 1], 100.0, 7);
         assert_eq!(save["items"].as_array().unwrap().len(), 1);
         let other = save["otherItems"].as_array().unwrap();
         let time = |id: i64| other.iter().find(|v| v["id"] == id).unwrap()["repairData"]["repairTime"].as_f64();
-        assert_eq!(time(1), Some(5760.0 + 1440.0));
+        assert_eq!(other.iter().find(|v| v["id"] == 1).unwrap()["repairData"]["buildingKey"], 7);
+        // this smith's job joins the queue; another smith's is left alone
+        assert_eq!(time(1), Some(5760.0 + (1440.0 + 2880.0) / 2.0));
         assert_eq!(time(2), Some(2880.0));
+        assert_eq!(time(9), Some(1440.0));
+        assert_eq!(time(8), Some(1440.0));
     }
 
     #[test]
