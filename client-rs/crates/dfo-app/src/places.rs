@@ -204,8 +204,6 @@ fn bay_sea(arena2: &Path) -> Option<&'static crate::hosts::exterior::bounty::Bay
 
 /// world.js townPlacesFor's port: where `loc` stands the port's places (portOnSea, portSites.js portTownOnSea: a port
 /// by its own data that the open sea bears on), the sea's bearing off the map and the town's pinned cells.
-// shortcut: the open sea is the Bay's map's alone (bounty.rs BayGround), so past the Bay no town stands a shipyard or a
-// lighthouse yet; read the continent's sea (world.js openSea past the map) when the rules crates carry it.
 pub fn port_of(arena2: &Path, loc: &Location) -> Option<PortIn> {
     use dfo_rulesn::port_sites::{port_town_on_sea, sea_bearing, PortNear, PortTable, PortTownLoc};
     let sea = bay_sea(arena2)?;

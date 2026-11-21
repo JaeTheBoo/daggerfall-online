@@ -104,15 +104,56 @@ impl BayGround {
         Ok(BayGround { climate, continent, arena2: arena2.to_path_buf(), heights, places, open_sea })
     }
 
-    /// world.js openSea on the Bay (BAY-OWN); past it no pixel is the sea here (the province's sea is the rules
-    /// thread's).
+    /// A pixel's climate and height byte off the Bay, as the composed maps read it: the Eltheric Ocean's in its law's
+    /// box (ethericSea.js etherClimateIndex, etherWoods), else the continent's (tamrielGround.js groundClimateIndex,
+    /// groundWoods, blended from the Bay's clamped edge). None without the continent.
+    fn ground_beyond(&self, x: i32, y: i32) -> Option<(i32, u8)> {
+        use dfo_terrain::ether::{ether_climate_at, ether_height_byte, in_ether_law};
+        if in_ether_law(x, y) {
+            return Some((ether_climate_at(x, y), ether_height_byte(x, y)));
+        }
+        let c = self.continent.as_ref()?;
+        // BAY-OWN: WOODS.WLD's own grid, clamped at its edge as woodsFile.js getHeightMapValue does
+        let edge = self.heights.get((y.clamp(0, 499) * 1000 + x.clamp(0, 999)) as usize).copied().unwrap_or(0);
+        Some((c.climate(x, y), dfo_terrain::continent::ground_height_byte(edge, c, x, y)))
+    }
+
+    /// world.js seaPixel off the Bay: overworldModel.js isWaterPixel over the composed climate and height.
+    fn sea_pixel_beyond(&self, x: i32, y: i32) -> bool {
+        self.ground_beyond(x, y).is_some_and(|(c, h)| gate_sea_pixel(f64::from(c), f64::from(h)))
+    }
+
+    /// world.js openSea: the Eltheric Ocean's water round its isles; on the Bay (BAY-OWN) the water its border joins;
+    /// past it the continent's sea, never one of the picture's lakes (arenaPlaces.js pastBayLakeAt), and Lake Rumare's
+    /// water the Imperial City's plan leaves the sea's (rumareWaters.js rumareSeaPixel).
+    // shortcut: the lands past the Bay are taken as on (shared.js tamrielLandOn); read its switch when the app has one.
     pub fn open_sea(&self, x: i32, y: i32) -> bool {
-        (0..1000).contains(&x) && (0..500).contains(&y) && self.open_sea[(y * 1000 + x) as usize] == 1
+        if dfo_terrain::ether::in_ether(x, y) {
+            return self.sea_pixel_beyond(x, y);
+        }
+        if dfo_terrain::in_bay(x, y) {
+            return self.open_sea[(y * 1000 + x) as usize] == 1;
+        }
+        let Some(t) = crate::places::past_trace(&self.arena2) else { return false };
+        let lake = || {
+            dfo_ruleso::arena_places::Land::new(&t.trace, &t.law, &t.lakes, t.fit)
+                .past_bay_lake_at(f64::from(x), f64::from(y))
+        };
+        let rumare = || {
+            use dfo_terrain::deepwaters::rumare::{waterfront_canal, Rumare};
+            static CITY: std::sync::OnceLock<Option<Rumare>> = std::sync::OnceLock::new();
+            let city = CITY.get_or_init(|| {
+                waterfront_canal(&t.law, &t.fit)
+                    .map(|c| Rumare::at(&c, dfo_scene::makers::imperial_city::imperial_land))
+            });
+            city.as_ref().is_some_and(|c| c.sea_pixel(x, y))
+        };
+        (self.sea_pixel_beyond(x, y) && !lake()) || rumare()
     }
 
     /// world.js siteOk: on the Bay inside its border and off the game's own places, past it off the places the
     /// world host stands there (`placeOnPixel`); never a spawned dungeon's pixel, the sea or a mountain. Past the Bay
-    /// the climate and height are the continent's (tamrielGround.js groundClimateIndex, groundWoods).
+    /// the climate and height are the composed maps' ([`Self::ground_beyond`]).
     // shortcut: past the Bay placeOnPixel's lairs (tamrielPlacesHost.js lairAt, its lairStandsAt roll) are not
     // ported, so a lair's pixel may take a pack; port the roll to close it.
     pub fn site_ok(&self, x: i64, y: i64) -> bool {
@@ -126,14 +167,12 @@ impl BayGround {
         if placed || spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE) {
             return false;
         }
-        // BAY-OWN: WOODS.WLD's own grid, clamped at its edge as woodsFile.js getHeightMapValue does
-        let i = (y.clamp(0, 499) * 1000 + x.clamp(0, 999)) as usize;
-        let edge = self.heights.get(i).copied().unwrap_or(0);
         let (climate, height) = if bay {
-            (self.climate[i], edge)
+            let i = (y * 1000 + x) as usize;
+            (self.climate[i], self.heights.get(i).copied().unwrap_or(0))
         } else {
-            let Some(c) = &self.continent else { return false };
-            (c.climate(xi, yi), dfo_terrain::continent::ground_height_byte(edge, c, xi, yi))
+            let Some(g) = self.ground_beyond(xi, yi) else { return false };
+            g
         };
         let climate = f64::from(climate);
         !gate_sea_pixel(climate, f64::from(height)) && climate != TV_MOUNTAIN_CLIMATE as f64
@@ -296,5 +335,21 @@ mod tests {
         let (x, y) = (i64::from(p.bx), i64::from(p.by));
         let mut near = (-6..=6).flat_map(|dx| (-6..=6).map(move |dy| (x + dx, y + dy)));
         assert!(near.any(|(x, y)| b.site_ok(x, y)), "some open land about {}", p.name);
+    }
+
+    #[test]
+    fn the_open_sea_reaches_past_the_bay() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let b = BayGround::load(&a).unwrap();
+        if crate::places::past_trace(&a).is_none() || b.continent.is_none() {
+            return;
+        }
+        // a port past the Bay stands on the sea's shore: the open sea within a few pixels of it, and its own pixel land
+        let Some(bake) = crate::places::places_bake() else { return };
+        let port = bake.arena.iter().find(|p| p.port && !dfo_terrain::in_bay(p.bx, p.by)).expect("a port past the Bay");
+        let (x, y) = (port.bx, port.by);
+        let mut near = (-4..=4).flat_map(|dx| (-4..=4).map(move |dy| (x + dx, y + dy)));
+        assert!(near.any(|(x, y)| b.open_sea(x, y)), "the sea by {}", port.name);
+        assert!(!b.open_sea(x, y), "{} stands on land", port.name);
     }
 }

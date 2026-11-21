@@ -3,7 +3,7 @@
 //! `scape::SeaAir`) or the land's (`scape::WorldAir`) their frame, and posts the cues they answer. Off the street,
 //! or with the port's own sounds off, both fall silent (`stopAll`).
 //!
-//! The land near (`landNear` over world.js `openSea`, the Bay's) is asked when the pixel moves; the wind is the sky's
+//! The land near (`landNear` over world.js `openSea`, past the Bay too) is asked when the pixel moves; the wind is the sky's
 //! (`wind`, windDrive's strength and gust while an enhanced sky keeps a model, else the default air).
 //! Not asked yet: Come Sail Away's port and boat (no boat host stands in the app, so I am never aboard), the town's
 //! smithy and tavern doors (the street's door list is the interior host's), and the town's murmur and tavern
