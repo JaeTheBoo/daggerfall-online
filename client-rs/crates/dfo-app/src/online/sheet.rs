@@ -55,7 +55,7 @@ fn look_of(it: &dfo_items::Item) -> Option<Look> {
 }
 
 /// One pack line from a save item. Its picture is the law's for the player's body; a worn piece carries its look.
-fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
+pub(crate) fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
     let r = rules();
     let stack = it.num_or("stackCount", 1.0).max(1.0);
     let icon = crate::itemart::law_key(it, crate::itemart::identity(p)).map_or((0, 0), |k| (k.0, k.1));

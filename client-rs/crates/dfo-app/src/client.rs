@@ -597,6 +597,14 @@ impl Client {
                 o.read_records();
             }
             // pkg-screens end
+            // a shop's shelf opens its wares to buy, the home's roll (stockLists.js)
+            let shop_shelf = self.interior.take_shop_shelf();
+            let quality = self.interior.building_quality();
+            if let (Some((i, bt)), Some(o)) =
+                (shop_shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.open_shelf(i, bt, quality);
+            }
             let met = self.interior.take_met();
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);

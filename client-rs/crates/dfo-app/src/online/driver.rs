@@ -190,6 +190,11 @@ pub struct Driver {
     level_asked: Option<i64>,
     /// serverPost.js claim: the piece asked for under the home's lend, by the lend's number.
     claim: Option<(i64, String)>,
+    /// A shop's shelf: its roll asked of the home (its `q`, list name, the room's quality), the shelf open, and the
+    /// purchases told to the home and not yet answered.
+    shelf_roll: Option<(i64, String, f64)>,
+    shelf: Option<super::shelf::Shelf>,
+    shelf_told: Vec<(i64, super::shelf::Told)>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     /// The screen acts sent to the home, in order (what a run reads back).
@@ -387,6 +392,9 @@ impl Driver {
             home_tok: None,
             level_asked: None,
             claim: None,
+            shelf_roll: None,
+            shelf: None,
+            shelf_told: Vec::new(),
             acts_asked: Vec::new(),
             acts_sent: Vec::new(),
             act_asked: None,
@@ -1186,7 +1194,7 @@ impl Driver {
                         self.home_copy().map(|c| c.forget());
                     }
                 }
-                HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Missed { .. } => {}
+                HomeEvent::Gained { q, kind, frame } => self.shelf_gained(q, kind, frame, world),
                 HomeEvent::Lent { n, lease, seq } => {
                     let Some((_, id)) = self.claim.as_ref().filter(|c| c.0 == n) else { continue };
                     let character = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone();
@@ -1518,6 +1526,102 @@ impl Driver {
             None => self.said.push("This book cannot be read.".into()),
         }
         true
+    }
+
+    /// worldModes.js openShelf online (stockLists.js): shelf `i` of a shop of type `bt` asked of the home, its
+    /// window opened when the list comes. `quality` the room's own, used when the server names no terms.
+    pub fn open_shelf(&mut self, i: usize, bt: i64, quality: f64, now: f64) {
+        let g = self.entity.as_ref().map(|s| {
+            if s["gender"] == json!("female") || s["gender"] == json!(1) {
+                "female"
+            } else {
+                "male"
+            }
+        });
+        let s = json!([{ "k": "shelf", "i": i, "bt": bt }]);
+        match self.home.as_mut().and_then(|h| h.roll(s, g, now)) {
+            Some((q, frame)) => {
+                self.shelf_roll = Some((q, format!("shelf:{i}"), quality));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("The shelf cannot be read now.".into()),
+        }
+    }
+
+    /// The shop's shelf takes its window's presses while it is open; the rest go on.
+    pub fn shelf_take(&mut self, world: &mut NetWorld, intents: &[dfo_intent::Intent]) -> Vec<dfo_intent::Intent> {
+        use dfo_intent::{Intent, TradeAsk};
+        let Some(sh) = self.shelf.as_mut() else { return intents.to_vec() };
+        let skills = shelf_skills(world);
+        let mut rest = Vec::new();
+        for i in intents {
+            let (Intent::Trade(a), Some(mut p)) = (i, dfo_intent::WorldSource::player(world).cloned()) else {
+                rest.push(i.clone());
+                continue;
+            };
+            if matches!(a, TradeAsk::Close) {
+                sh.close(&mut p);
+                world.set_player(Some(p));
+                self.shelf = None;
+                return rest;
+            }
+            let Some(save) = self.entity.as_mut() else { break };
+            let (took, bought) = sh.press(a, &mut p, save, skills);
+            world.set_player(Some(p));
+            if !took {
+                rest.push(i.clone());
+            }
+            if let Some((told, arrivals)) = bought {
+                match self.home.as_mut().and_then(|h| h.pack(arrivals, self.clock)) {
+                    Some((q, frame)) => {
+                        self.shelf_told.push((q, told));
+                        self.relay_socks.send(HOME_SOCK, frame);
+                    }
+                    None => {
+                        self.said.push("The realm did not hear the purchase; it is told with the next save.".into())
+                    }
+                }
+            }
+        }
+        rest
+    }
+
+    /// A `q` answer of the home's: a shelf's roll (its window opens), or a purchase's arrivals settled.
+    fn shelf_gained(&mut self, q: i64, kind: &str, frame: Option<Value>, world: &mut NetWorld) {
+        match kind {
+            "rolled" => {
+                let Some((_, at, quality)) = self.shelf_roll.take().filter(|r| r.0 == q) else { return };
+                let Some(f) = frame else {
+                    self.said.push("The shelf cannot be read now.".into());
+                    return;
+                };
+                match super::shelf::Shelf::from_roll(at, &f, quality) {
+                    Ok(sh) => {
+                        let skills = shelf_skills(world);
+                        if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                            sh.show(&mut p, skills);
+                            world.set_player(Some(p));
+                        }
+                        self.shelf = Some(sh);
+                    }
+                    Err(why) => self.said.push(account_refusal_text(&why).to_string()),
+                }
+            }
+            "packed" => {
+                let Some(at) = self.shelf_told.iter().position(|(n, _)| *n == q) else { return };
+                let (_, told) = self.shelf_told.remove(at);
+                let (Some(save), Some(mut p)) = (self.entity.as_mut(), dfo_intent::WorldSource::player(world).cloned())
+                else {
+                    return;
+                };
+                if let Some(words) = super::shelf::settle(&told, frame.as_ref(), save, &mut p) {
+                    p.items.retain(|i| !told.iter().any(|(_, id, _)| i.id == *id));
+                    self.said.push(words);
+                }
+                world.set_player(Some(p));
+            }
+            _ => {}
+        }
     }
 
     /// serverPost.js claim: the post window's Claim borrows the home's lease (lend), then asks the service to claim
@@ -1903,6 +2007,13 @@ fn write_level(save: &mut Value, me: &Character) {
     for s in Stat::ALL.into_iter().filter(|_| stats_held) {
         save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
     }
+}
+
+/// The haggle's skills off the sheet: Mercantile and Personality.
+fn shelf_skills(world: &NetWorld) -> dfo_economy::trade_modes::Skills {
+    let Some(p) = dfo_intent::WorldSource::player(world) else { return Default::default() };
+    let mercantile = p.skills.iter().find(|s| s.name == "Mercantile").map_or(0.0, |s| s.value as f64);
+    dfo_economy::trade_modes::Skills { mercantile, personality: p.stats[5].0 as f64 }
 }
 
 #[cfg(test)]

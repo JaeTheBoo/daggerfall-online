@@ -253,6 +253,8 @@ pub enum HomeEvent {
     Lent { n: i64, lease: String, seq: i64 },
     /// Lend `n` refused (`no`), in the home's word.
     LendRefused { n: i64, why: String },
+    /// A `q` ask's answer (`rolled`, `packed`): the whole frame, or None when its time ran out (`timeout`).
+    Gained { q: i64, kind: &'static str, frame: Option<Value> },
     /// Lend `n`'s lease taken back (`back`), the record at `seq`.
     LendBack { n: i64, seq: Option<i64> },
     /// comeBack's hello found the home holding this page's save: the session goes on at the home's `seq`.
@@ -324,6 +326,9 @@ pub struct HomeSession {
     pub lending: Option<i64>,
     /// When the lend out is given up unanswered (the page clock, ms); set by [`HomeSession::lend_at`].
     pub lend_until: Option<f64>,
+    /// The asks that answer by `q` (realmHome.js gainN: roll, pack), each with its kind and clock.
+    pub gain_n: i64,
+    gains: Vec<(i64, &'static str, f64)>,
     /// comeBack: the socket dropped after a ready, and the session waits to say hello again.
     pub away: bool,
     again_ms: f64,
@@ -369,6 +374,8 @@ impl HomeSession {
             lend_n: 0,
             lending: None,
             lend_until: None,
+            gain_n: 0,
+            gains: Vec::new(),
             away: false,
             again_ms: HOME_AGAIN_MS,
             again_at: None,
@@ -394,6 +401,31 @@ impl HomeSession {
     /// The lend's clock starts at `now`: unanswered by HOME_LEND_MS, [`HomeSession::tick`] answers it refused.
     pub fn lend_at(&mut self, now: f64) {
         self.lend_until = Some(now + HOME_LEND_MS);
+    }
+
+    /// realmHome.js roll: the stock of sources `s` (stockBook.js), `g` the character's gender. The frame and its `q`.
+    pub fn roll(&mut self, s: Value, g: Option<&str>, now: f64) -> Option<(i64, String)> {
+        let mut f = json!({ "t": "roll", "s": s });
+        if let Some(g) = g {
+            f["g"] = json!(g);
+        }
+        self.gain("rolled", f, now)
+    }
+
+    /// realmHome.js pack: pieces arrived (`as`), told with the count of the last checkpoint. The frame and its `q`.
+    pub fn pack(&mut self, arrivals: Value, now: f64) -> Option<(i64, String)> {
+        let f = json!({ "t": "pack", "n": self.ck_n, "as": arrivals });
+        self.gain("packed", f, now)
+    }
+
+    fn gain(&mut self, answer: &'static str, mut f: Value, now: f64) -> Option<(i64, String)> {
+        if !self.ready || self.lost.is_some() {
+            return None;
+        }
+        self.gain_n += 1;
+        f["q"] = json!(self.gain_n);
+        self.gains.push((self.gain_n, answer, now + HOME_ANSWER_MS));
+        Some((self.gain_n, stringify(&f)))
     }
 
     /// The act under lend `n` is done, the record at `seq`: the lease given back (`acted`).
@@ -626,6 +658,11 @@ impl HomeSession {
             _ => {}
         }
         // a change the home told, alone or carried on an answer (takeChange: in order, the caller places it)
+        if let Some(at) = self.gains.iter().position(|(q, k, _)| *k == t && f["q"].as_i64() == Some(*q)) {
+            let (q, kind, _) = self.gains.remove(at);
+            ev.push(HomeEvent::Gained { q, kind, frame: Some(f) });
+            return (ev, out);
+        }
         if t == "own" && f["n"].is_i64() {
             self.change(&f, &mut ev);
         }
@@ -753,6 +790,9 @@ impl HomeSession {
     /// asked on a backoff until its late `did`).
     pub fn tick(&mut self, now: f64) -> (Vec<HomeEvent>, Vec<String>) {
         let (mut ev, mut out): (Vec<HomeEvent>, Vec<String>) = (Vec::new(), Vec::new());
+        let (late, kept): (Vec<_>, Vec<_>) = self.gains.drain(..).partition(|(_, _, until)| now >= *until);
+        self.gains = kept;
+        ev.extend(late.into_iter().map(|(q, kind, _)| HomeEvent::Gained { q, kind, frame: None }));
         if let (Some(n), Some(_)) = (self.lending, self.lend_until.filter(|u| now >= *u)) {
             (self.lending, self.lend_until) = (None, None);
             ev.push(HomeEvent::LendRefused { n, why: "offline".into() });
@@ -1051,6 +1091,20 @@ mod tests {
         let mut s = HomeSession::new("0123456789abcdef".into());
         ready(&mut s);
         assert_eq!(s.closed(HOME_CLOSE_LOST, None), vec![HomeEvent::Lost("lease".into())]);
+    }
+
+    #[test]
+    fn a_roll_and_a_pack_are_answered_by_their_q() {
+        let mut h = HomeSession::new("m".into());
+        ready(&mut h);
+        let (q, f) = h.roll(json!([{"k": "shelf", "i": 0, "bt": 7}]), Some("male"), 0.0).unwrap();
+        assert!(f.contains("\"roll\"") && f.contains("\"g\":\"male\""));
+        let (ev, _) =
+            h.heard(&format!("{{\"t\":\"rolled\",\"q\":{q},\"ok\":true,\"ls\":[[]],\"qy\":12,\"pa\":1000}}"), 1.0);
+        assert!(matches!(&ev[..], [HomeEvent::Gained { kind: "rolled", frame: Some(_), .. }]));
+        let (_, _) = h.pack(json!([]), 2.0).unwrap();
+        let (ev, _) = h.tick(2.0 + HOME_ANSWER_MS);
+        assert!(ev.iter().any(|e| matches!(e, HomeEvent::Gained { kind: "packed", frame: None, .. })));
     }
 
     #[test]
