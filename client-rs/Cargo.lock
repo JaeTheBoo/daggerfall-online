@@ -563,6 +563,7 @@ dependencies = [
  "dfo-assets",
  "dfo-audio",
  "dfo-combat",
+ "dfo-economy",
  "dfo-events",
  "dfo-fpview",
  "dfo-hosts",

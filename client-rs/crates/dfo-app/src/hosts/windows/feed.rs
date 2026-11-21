@@ -1,0 +1,160 @@
+//! The rows the window hosts read that no [`dfo_intent::WorldSource`] method carries yet: a reader of the same shape,
+//! every method None or empty by default, so a host stands with nothing fed and shows nothing. A source that hears
+//! the relay and the account fills what it can (the online driver's seam: each method names the JS it stands for).
+
+use serde_json::Value;
+
+/// The world's answer to a host's press ([`super::ask`]): the press as it was sent and the reply the JS's promise
+/// resolved to (`{ ok, error, data }`, the account's or the realm's shape).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Answer {
+    pub screen: String,
+    pub verb: String,
+    pub args: Vec<String>,
+    pub reply: Value,
+}
+
+/// The town the player stands in, as the MAPS location names it (src/scenes/townPanelHost.js `panelTownOf`'s `loc`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TownHere {
+    pub map_id: f64,
+    pub location_type: i64,
+    pub name: String,
+    pub px: i32,
+    pub py: i32,
+    /// The capital it is a district of (`loc.capital.k`), with the capital's name and centre pixel
+    /// (`capitalCentrePixel(k)`), if any.
+    pub capital: Option<(usize, String, i32, i32)>,
+}
+
+/// A party mate as the social book holds them (src/scenes/mentorHost.js `social.others()`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Mate {
+    pub acct: String,
+    pub online: bool,
+    /// The character's level (`p.cl`), if the relay said it.
+    pub level: Option<i64>,
+}
+
+/// A peer standing near (`deps.near()`): its account and its feet, if it stands in this scene.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Near {
+    pub acct: String,
+    pub feet: Option<[f64; 3]>,
+}
+
+/// The realm session the door token watches (src/scenes/doorTokenHost.js `session()`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RoomSession {
+    pub url: String,
+    pub room: String,
+    pub terminal: bool,
+    pub superseded: bool,
+}
+
+/// What the window hosts read beside the world source.
+pub trait WindowRows {
+    /// The answers to this page's presses since the last frame, oldest first.
+    fn answers(&self) -> Vec<Answer> {
+        Vec::new()
+    }
+    /// The town the player stands in (MAPS's location at the player's pixel), or None.
+    fn town_here(&self) -> Option<TownHere> {
+        None
+    }
+    /// A town's shown name by its map id (`_townOfMapId.get(map).name`, the town book's renames over MAPS's).
+    fn town_name(&self, _map_id: f64) -> Option<String> {
+        None
+    }
+    /// The town panel's lines for a town (`host.panelLines(mapId)`: its seat, its prosperity, its chapters).
+    fn panel_lines(&self, _map_id: f64) -> Vec<String> {
+        Vec::new()
+    }
+    /// The notices not yet read on a town's board (`host.unseen(mapId)`).
+    fn unseen(&self, _map_id: f64) -> u32 {
+        0
+    }
+    /// The party (`social.party`) and its other members, None out of a party.
+    fn party(&self) -> Option<Vec<Mate>> {
+        None
+    }
+    /// The peers near (`deps.near()`).
+    fn near(&self) -> Vec<Near> {
+        Vec::new()
+    }
+    /// The player is in a fight (`deps.fighting()`).
+    fn fighting(&self) -> bool {
+        false
+    }
+    /// The realm session as it stands, None with none.
+    fn session(&self) -> Option<RoomSession> {
+        None
+    }
+    /// The nearest exit door's distance, metres (`exitDistance()`), None with no door in this place.
+    fn exit_distance(&self) -> Option<f64> {
+        None
+    }
+    /// The professions book is open and the marks book not shut (`vendorMarketOpen`'s two books).
+    fn market_open(&self) -> bool {
+        false
+    }
+    /// A market good's name (`marketGoods.goodName(it)`).
+    fn good_name(&self, _item: &Value) -> Option<String> {
+        None
+    }
+    /// The realm's locked pieces just heard (`session.onPiecesLocked`): each found piece's long name and the count of
+    /// keys no carried piece answers.
+    fn pieces_locked(&self) -> Option<(Vec<String>, usize)> {
+        None
+    }
+    /// The trade hold heard (`session.onTradeHeld`): the notice the hold's change says, if it says one.
+    fn trade_held(&self) -> Option<String> {
+        None
+    }
+    /// The Roll tracker's words since the last frame (src/net/npcRollTracker.js's hooks).
+    fn roll_words(&self) -> Vec<RollWord> {
+        Vec::new()
+    }
+    /// The twenty-two of the Roll the character belongs to by its active book (`rollMembershipsOf(entity)`).
+    fn roll_memberships(&self) -> Vec<i64> {
+        Vec::new()
+    }
+    /// The character is loaded and stands in the world (src/scenes/homesBootHost.js `loaded() && stands()`).
+    fn character_stands(&self) -> bool {
+        false
+    }
+    /// The parked wagon's anchor (wire x, z), None with no wagon parked (`anchorOf()`).
+    fn wagon_anchor(&self) -> Option<[f64; 2]> {
+        None
+    }
+    /// The relay's word that a park was thrown (`onParkYeet`): `{ k, at, from, to }`.
+    fn park_yeets(&self) -> Vec<Value> {
+        Vec::new()
+    }
+    /// A watch's stop the law says is due here and seen (src/scenes/standingHost.js `frame`'s checks).
+    fn challenge(&self) -> Option<super::standing::Challenge> {
+        None
+    }
+    /// The page is online (`online()`).
+    fn online(&self) -> bool {
+        false
+    }
+}
+
+/// A Roll tracker word (src/scenes/rollNoticeHost.js rollNoticeDoors' four hooks).
+#[derive(Clone, Debug, PartialEq)]
+pub enum RollWord {
+    Capped(Vec<i64>),
+    Standing {
+        changes: Vec<dfo_ui_social::roll_notice::StandingMove>,
+        first: bool,
+    },
+    /// The factions whose day's room a gain hit, each with what is now owed it (`standingOwedOf(f)`).
+    Ceiling(Vec<(i64, i64)>),
+    Full(Vec<i64>),
+}
+
+/// The reader that has heard nothing: every host stands and shows nothing.
+pub struct NoRows;
+
+impl WindowRows for NoRows {}

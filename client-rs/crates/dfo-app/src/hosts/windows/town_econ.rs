@@ -1,0 +1,170 @@
+//! The town economy as the world host wires it (src/scenes/townEconHost.js): a port's sea lanes counted, a market
+//! town's band kept for its day, a developer's `/town` word, and the town walked into witnessed. The reading itself
+//! (Prosperity, its band) is the TE1 law's; the band a page keeps is the one it was handed.
+
+use std::collections::{HashMap, VecDeque};
+
+use dfo_net::account::account_refusal_text;
+use dfo_netrest::laws::commands::{parse_town_command, town_audit_lines, BookCommand};
+use dfo_netrest::laws::town_econ::is_econ_town;
+use serde_json::Value;
+
+use super::{ask, WinOut};
+
+pub const SCREEN: &str = "town";
+
+/// The market bands kept, a town a living-world day.
+pub const MARKET_BANDS_MAX: usize = 4096;
+
+pub const UNPORTED: &[(&str, &str)] = &[
+    ("townEcon", "src/systems/town/townEcon.js:createTownEcon (a town's Prosperity, its band, its exchange factors)"),
+    ("townEcon", "src/net/townEconBook.js:createTownEconBook (the players' shares, the Watch's ticks, seaDeal)"),
+];
+
+/// A sea lane between two ports' map pixels.
+pub type Lane = ((i32, i32), (i32, i32));
+
+#[derive(Default)]
+pub struct TownEconHost {
+    lane_counts: HashMap<(i32, i32), u32>,
+    counted: Option<u64>,
+    bands: HashMap<(u32, i64), Option<String>>,
+    asked: VecDeque<(u32, i64)>,
+    ready: bool,
+}
+
+impl TownEconHost {
+    /// `lanesAt(px, py)`: a port's lanes, counted again when the lanes' `generation` moves. A Bay port's are the Bay's
+    /// alone: a lane across the edge counts at its far port only.
+    pub fn lanes_at(&mut self, px: i32, py: i32, generation: u64, lanes: &[Lane]) -> u32 {
+        if self.counted != Some(generation) {
+            self.counted = Some(generation);
+            self.lane_counts.clear();
+            for &(a, b) in lanes {
+                for (p, q) in [(a, b), (b, a)] {
+                    if dfo_terrain::in_bay(p.0, p.1) && !dfo_terrain::in_bay(q.0, q.1) {
+                        continue;
+                    }
+                    *self.lane_counts.entry(p).or_default() += 1;
+                }
+            }
+        }
+        self.lane_counts.get(&(px, py)).copied().unwrap_or(0)
+    }
+
+    /// `marketBandOf(town, day)`: before the shares and the seats have answered (`heard`) the band is answered and
+    /// never kept; then each (town, day) keeps the band it was first asked with, the oldest let go past the cap.
+    pub fn market_band_of(
+        &mut self,
+        map: f64,
+        day: i64,
+        heard: bool,
+        band: impl Fn() -> Option<String>,
+    ) -> Option<String> {
+        if !self.ready {
+            if !heard {
+                return band();
+            }
+            self.ready = true;
+            self.bands.clear();
+            self.asked.clear();
+        }
+        let k = (map as i64 as u32, day);
+        if !self.bands.contains_key(&k) {
+            if self.bands.len() >= MARKET_BANDS_MAX {
+                if let Some(old) = self.asked.pop_front() {
+                    self.bands.remove(&old);
+                }
+            }
+            self.bands.insert(k, band());
+            self.asked.push_back(k);
+        }
+        self.bands.get(&k).cloned().flatten()
+    }
+
+    /// `command(text)`: `/town audit [page]` or `/town strike <map id>`, sent for the service to judge (never guarded
+    /// here); None when the line is not the word. `online` whether the towns' door stands.
+    pub fn command(&self, text: &str, online: bool, region: Option<i64>) -> Option<WinOut> {
+        let said = |l: &str| WinOut { says: vec![l.into()], ..Default::default() };
+        Some(match parse_town_command(text)? {
+            BookCommand::Error(usage) => said(usage),
+            _ if !online => said(account_refusal_text("towns-closed")),
+            BookCommand::Strike(k) => {
+                WinOut { intents: vec![ask(SCREEN, "strike", &[&k.to_string()])], ..Default::default() }
+            }
+            BookCommand::Audit(page) => {
+                let (r, p) = (region.map_or(String::new(), |r| r.to_string()), page.unwrap_or(0.0).to_string());
+                WinOut { intents: vec![ask(SCREEN, "audit", &[&r, &p])], ..Default::default() }
+            }
+            BookCommand::NoteRemove(_) => return None,
+        })
+    }
+
+    /// A strike's answer.
+    pub fn struck(r: &Value, key: &str) -> String {
+        if r.get("ok").and_then(Value::as_bool) == Some(true) {
+            let n = r.pointer("/data/reports").and_then(Value::as_f64).unwrap_or(0.0);
+            return format!("Town {key} is struck from the registry ({n} reports).");
+        }
+        account_refusal_text(r.get("error").and_then(Value::as_str).unwrap_or("server")).into()
+    }
+
+    /// An audit's answer: its lines, each town set beside the one this client's map holds there (`map_at`).
+    pub fn audited(r: &Value, map_at: &dyn Fn(&Value, &Value) -> Option<f64>) -> Vec<String> {
+        if r.get("ok").and_then(Value::as_bool) != Some(true) {
+            return vec![account_refusal_text(r.get("error").and_then(Value::as_str).unwrap_or("server")).into()];
+        }
+        town_audit_lines(&r["data"], map_at)
+    }
+
+    /// `witness(mapId)`: the town walked into, reported once a day by the book; a town with an economy alone.
+    pub fn witness(&self, online: bool, map: f64, location_type: f64, px: i32, py: i32) -> Option<WinOut> {
+        if !online || !map.is_finite() || !is_econ_town(location_type) {
+            return None;
+        }
+        let args = [map.to_string(), px.to_string(), py.to_string()];
+        Some(WinOut { intents: vec![ask(SCREEN, "witness", &[&args[0], &args[1], &args[2]])], ..Default::default() })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_bay_port_counts_no_lane_across_the_edge() {
+        let mut h = TownEconHost::default();
+        let (bay, past) = ((300, 300), (-900, 300));
+        assert!(dfo_terrain::in_bay(bay.0, bay.1) && !dfo_terrain::in_bay(past.0, past.1));
+        let lanes = [(bay, past), (bay, (310, 300))];
+        assert_eq!(h.lanes_at(bay.0, bay.1, 1, &lanes), 1);
+        assert_eq!(h.lanes_at(past.0, past.1, 1, &lanes), 1);
+        assert_eq!(h.lanes_at(bay.0, bay.1, 2, &[]), 0, "counted again on a new generation");
+    }
+
+    #[test]
+    fn a_band_is_kept_for_its_day_once_heard() {
+        let mut h = TownEconHost::default();
+        assert_eq!(h.market_band_of(1.0, 5, false, || Some("low".into())), Some("low".into()));
+        assert_eq!(h.market_band_of(1.0, 5, true, || Some("high".into())), Some("high".into()));
+        assert_eq!(h.market_band_of(1.0, 5, true, || Some("low".into())), Some("high".into()), "the day's band stands");
+        assert_eq!(h.market_band_of(1.0, 6, true, || None), None);
+    }
+
+    #[test]
+    fn the_town_word_goes_to_the_service() {
+        let h = TownEconHost::default();
+        assert!(h.command("hello", true, None).is_none());
+        assert_eq!(
+            h.command("/town strike 12", true, None).map(|o| o.intents),
+            Some(vec![ask(SCREEN, "strike", &["12"])])
+        );
+        assert_eq!(h.command("/town strike 12", false, None).map(|o| o.says.len()), Some(1));
+        assert_eq!(
+            TownEconHost::struck(&json!({ "ok": true, "data": { "reports": 3 } }), "12"),
+            "Town 12 is struck from the registry (3 reports)."
+        );
+        assert!(h.witness(true, 5.0, 99.0, 0, 0).is_none(), "no economy there");
+    }
+}

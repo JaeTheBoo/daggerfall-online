@@ -120,6 +120,9 @@ pub struct Client {
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
     pub living: crate::hosts::living::LivingWorld,
     pub living_people: Vec<dfo_intent::Mobile>,
+    /// The window and town hosts (hosts/windows), stepped after the living world, fed what [`hosts::windows::feed`]
+    /// reads (nothing yet: the online driver's seam).
+    pub windows: crate::hosts::windows::WindowHosts,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
     /// The online build's sign-in form and character pick (src/online), over everything while it is up.
@@ -194,6 +197,7 @@ impl Client {
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
+            windows: crate::hosts::windows::WindowHosts::new(),
             stream: world::stream::Hosts::new(arena2),
         }
     }
@@ -521,6 +525,7 @@ impl Client {
             }
         }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
+        self.windows_step(wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -769,6 +774,26 @@ impl Client {
     /// The skin in force this frame.
     pub fn skin(&self) -> Skin {
         crate::panels::skin_of(&self.screens.store, self.skin_override.as_deref())
+    }
+
+    /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
+    // shortcut: a host's keyed box (WinOut::boxes) has no public door to stand over the world (screens.rs keeps its
+    // Choice window for the talk); the boxes wait in `windows.last` until one stands.
+    fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
+        let rows = crate::hosts::windows::feed::NoRows;
+        let (view, player) = (self.source.view(), self.source.player());
+        let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
+        let out = self.windows.step(&f, &rows, intents).clone();
+        if let Some(h) = &mut self.hud {
+            out.says.iter().for_each(|t| h.text.say(t));
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
+        let skin = self.skin();
+        for id in out.opens {
+            if !self.panels.is_open() {
+                self.panels.open(id, skin, Ctx::of(&*self.source).player);
+            }
+        }
     }
 
     fn panel_size(&self) -> (u32, u32) {
@@ -1139,7 +1164,7 @@ mod tests {
     }
 
     impl WorldSource for Recorder {
-        fn tick(&mut self, _dt: f64, intents: &[Intent]) {
+        fn tick(&mut self, _dt: f64, intents: &[dfo_intent::Intent]) {
             self.ticks.lock().unwrap().push(intents.to_vec());
             self.view.pose.eye[2] += 1.0;
             if self.ticks.lock().unwrap().len() == 3 {

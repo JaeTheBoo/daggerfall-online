@@ -76,6 +76,8 @@ dfo-seats = { path = "../dfo-seats" }
 dfo-sysa = { path = "../dfo-sysa" }
 # the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
 dfo-tail = { path = "../dfo-tail" }
+# the window hosts' market words (goldText) and the craft writ's goods
+dfo-economy = { path = "../dfo-economy" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
