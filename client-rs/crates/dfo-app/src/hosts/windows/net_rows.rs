@@ -157,12 +157,11 @@ impl NetRows {
 
 // pkg-worldhosts-passes
 /// The town at the player's place (townPanelHost.js `panelTownOf`'s `loc`), read once per pixel: a capital's slice
-/// stands as its capital (its own map id, its name and centre pixel off the places bake), a place past the Bay as the
+/// stands as its capital (its centre pixel and name off the places bake; the slice's own map id and name, which the
+/// panel shows as the district line), a place past the Bay as the
 /// bake's Arena place (`arenaPlaceId`, its kind's location type), else MAPS.BSA's row on the pixel
 /// ([`crate::places::bay_row`]). Only towns (location types 0..=7) are towns here. Until the bake lands the Bay's rows
 /// answer alone.
-// shortcut: a capital's slice is read as the capital itself (its map id the capital's), so no district line shows; the
-// slices' names (tamrielCapitals.js sliceName) are not ported.
 pub fn town_at(
     arena2: Option<&std::path::Path>,
     place: Option<&dfo_intent::Place>,
@@ -195,16 +194,26 @@ fn town_of(
 ) -> Option<TownHere> {
     use dfo_rulesg::past_bay_rows::{arena_kind_type, arena_place_id, capital_place_id, StoodPlace};
     if let Some(b) = bake {
-        if let Some((k, _, _, _)) = b.capital_on(x, y) {
+        if let Some((k, s, _, _)) = b.capital_on(x, y) {
             let pin = b.capitals.get(k)?.as_ref()?;
-            let name = dfo_rulesy::capital_pixels::CAPITALS.get(k)?.name.to_string();
+            let cap = dfo_rulesy::capital_pixels::CAPITALS.get(k)?.name.to_string();
+            let d = &dfo_scene::places::CAPITALS.get(k)?.dims;
+            // capitalSliceOrdinal: the centre slice 0, the rest 1 on
+            let centre = (d.my * d.w + d.mx) as usize;
+            let so = match s.cmp(&centre) {
+                std::cmp::Ordering::Equal => 0,
+                std::cmp::Ordering::Less => s + 1,
+                std::cmp::Ordering::Greater => s,
+            };
+            // capitalSliceName: the Imperial City's slices by their districts, another capital's one slice its own name
+            let name = if k == 0 { imperial_slice_name(s) } else { cap.clone() };
             return Some(TownHere {
-                map_id: f64::from(capital_place_id(k as f64, 0.0)),
+                map_id: f64::from(capital_place_id(k as f64, so as f64)),
                 location_type: 0,
-                name: name.clone(),
+                name,
                 px: x,
                 py: y,
-                capital: Some((k, name, pin.px, pin.py)),
+                capital: Some((k, cap, pin.px, pin.py)),
             });
         }
         if let Some(a) = b.arena_on(x, y) {
@@ -239,6 +248,69 @@ fn town_of(
         py: y,
         capital: None,
     })
+}
+/// imperialCity.js `imperialSliceName(s)`: the centre slice the city's own name; else the named district holding the
+/// most of the slice's 8 x 8 cells (8 at the least), else City Isle, Lake Rumare or Rumare Shore, whichever holds most.
+pub fn imperial_slice_name(s: usize) -> String {
+    use dfo_scene::makers::imperial_city::{imperial_district_at, District, HALF};
+    const SPAN: usize = 25;
+    const B: f64 = dfo_terrain::sampler::TERRAIN_SIZE / 8.0;
+    if s == (SPAN * SPAN - 1) / 2 {
+        return "Imperial City".into();
+    }
+    let word = |d: Option<District>| match d {
+        Some(District::Market) => "Market District",
+        Some(District::Arena) => "Arena District",
+        Some(District::Arboretum) => "Arboretum",
+        Some(District::Temple) => "Temple District",
+        Some(District::Talos) => "Talos Plaza District",
+        Some(District::Elven) => "Elven Gardens District",
+        Some(District::Palace) => "Palace District",
+        Some(District::Prison) => "Prison District",
+        Some(District::University) => "Arcane University",
+        Some(District::Waterfront) => "Waterfront District",
+        Some(District::CityIsle) => "City Isle",
+        Some(District::Shore) => "Rumare Shore",
+        None => "Lake Rumare",
+    };
+    let (sx, sy) = (s % SPAN, s / SPAN);
+    let mut count: Vec<(&str, usize)> = Vec::new();
+    for r in sy * 8..sy * 8 + 8 {
+        for c in sx * 8..sx * 8 + 8 {
+            let d = word(imperial_district_at((c as f64 - HALF + 0.5) * B, (r as f64 - HALF + 0.5) * B));
+            match count.iter_mut().find(|(k, _)| *k == d) {
+                Some(e) => e.1 += 1,
+                None => count.push((d, 1)),
+            }
+        }
+    }
+    let n = |d: &str| count.iter().find(|(k, _)| *k == d).map_or(0, |e| e.1);
+    let named = [
+        "Market District",
+        "Arena District",
+        "Arboretum",
+        "Temple District",
+        "Talos Plaza District",
+        "Elven Gardens District",
+        "Prison District",
+        "Arcane University",
+        "Waterfront District",
+        "Palace District",
+    ];
+    let mut best: Option<&str> = None;
+    for d in named {
+        if n(d) >= 8 && n(d) > best.map_or(0, n) {
+            best = Some(d);
+        }
+    }
+    if best.is_none() {
+        for d in ["City Isle", "Lake Rumare", "Rumare Shore"] {
+            if n(d) > best.map_or(0, n) {
+                best = Some(d);
+            }
+        }
+    }
+    best.unwrap_or("Lake Rumare").to_string()
 }
 // pkg-worldhosts-passes end
 
@@ -1173,3 +1245,28 @@ impl NetRows {
         self
     }
 }
+
+// pkg-worldhosts-passes
+#[cfg(test)]
+mod slice_tests {
+    use super::*;
+
+    #[test]
+    fn the_imperial_slices_are_named_as_the_js_names_them() {
+        let got: Vec<String> =
+            [0, 100, 250, 300, 311, 312, 330, 400, 624].into_iter().map(imperial_slice_name).collect();
+        let want = [
+            "Rumare Shore",
+            "Rumare Shore",
+            "Lake Rumare",
+            "Lake Rumare",
+            "Palace District",
+            "Imperial City",
+            "Talos Plaza District",
+            "Rumare Shore",
+            "Rumare Shore",
+        ];
+        assert_eq!(got, want, "imperialCity.js imperialSliceName");
+    }
+}
+// pkg-worldhosts-passes end
