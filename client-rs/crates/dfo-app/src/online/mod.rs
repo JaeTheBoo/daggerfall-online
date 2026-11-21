@@ -10,6 +10,7 @@ pub mod driver;
 pub mod front;
 pub mod ground;
 pub mod prof;
+pub mod roll;
 pub mod save;
 pub mod sheet;
 pub mod staff_link;
@@ -244,6 +245,15 @@ impl OnlineWorld {
         match self.records_seat() {
             Some(seat) => self.driver.read_records(seat, now),
             None => self.world.notice("The Hall of Records cannot be read now."),
+        }
+    }
+
+    /// A press on a hall's bookshelf (worldModes.js openBookshelf): its chapter's roll, in the region last stood in.
+    pub fn read_roll(&mut self, faction: f64) {
+        let now = self.now();
+        match self.region {
+            r if r >= 0 => self.driver.read_roll(faction, r, now),
+            _ => self.world.notice("The shelf holds no roll of this hall."),
         }
     }
 

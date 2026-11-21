@@ -158,6 +158,9 @@ pub struct InteriorHosts {
     pub shelves: Vec<Door>,
     pub records_here: bool,
     shelf_pressed: bool,
+    /// Online, a hall's or temple's bookshelf holds its chapter's roll; a press on one this tick, by its faction.
+    pub rolls_here: bool,
+    roll_pressed: Option<f64>,
     /// The room's building record, and FACTION.TXT once a room's people first asked it.
     building: Option<Building>,
     factions: Option<npc_marks::Factions>,
@@ -332,6 +335,20 @@ impl InteriorHosts {
                 match t > doors::DOOR_REACH {
                     true => self.says.push(doors::TOO_FAR_TEXT.into()),
                     false => self.shelf_pressed = true,
+                }
+                intents.remove(at);
+                return intents;
+            }
+        }
+        // worldModes.js openBookshelf: a hall's or temple's bookshelf opens on its chapter's roll online
+        // shortcut: the shelf's other books and the access check are not read; upgrade with the book reader
+        let hall = self.building.as_ref().filter(|b| dfo_sysa::bookshelf::is_bookshelf_building(b.building_type));
+        if let (false, true, Some(f)) = (is_bash, self.rolls_here, hall.map(|b| b.faction_id)) {
+            let shelf = doors::pick(eye, dir, &self.shelves).filter(|(_, t)| door.is_none_or(|(_, d)| *t < d));
+            if let Some((_, t)) = shelf {
+                match t > doors::DOOR_REACH {
+                    true => self.says.push(doors::TOO_FAR_TEXT.into()),
+                    false => self.roll_pressed = Some(f),
                 }
                 intents.remove(at);
                 return intents;
@@ -602,6 +619,11 @@ impl InteriorHosts {
     /// A press on a palace's Hall of Records shelf this tick, taken.
     pub fn take_shelf(&mut self) -> bool {
         std::mem::take(&mut self.shelf_pressed)
+    }
+
+    /// A press on a hall's bookshelf this tick (its faction), taken.
+    pub fn take_roll(&mut self) -> Option<f64> {
+        self.roll_pressed.take()
     }
 
     pub fn take_met(&mut self) -> Option<people::Met> {

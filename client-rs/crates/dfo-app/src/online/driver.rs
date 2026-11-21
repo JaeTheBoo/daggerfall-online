@@ -169,6 +169,8 @@ pub struct Driver {
     pub room: Option<String>,
     /// The seat whose Hall of Records was asked for (worldModes.js `recordsReading`: one read at a time).
     records: Option<serde_json::Value>,
+    /// The hall whose roll was asked for (its faction and region), while the chapter sheet is read.
+    roll: Option<(f64, i64)>,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -379,6 +381,7 @@ impl Driver {
             place: None,
             room: None,
             records: None,
+            roll: None,
             logo_asked: None,
             logo: None,
             front,
@@ -648,6 +651,11 @@ impl Driver {
             }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
+                if ask.path == "/v1/chapters/list" {
+                    if let Some((f, r)) = self.roll.take() {
+                        super::roll::open_roll(world, f, r, Some(&v), now);
+                    }
+                }
                 if ask.path == "/v1/seats/records" {
                     if let Some(seat) = self.records.take() {
                         hall_of_records(world, &seat, &v);
@@ -1639,6 +1647,16 @@ impl Driver {
         }
         let Ok(ask) = dfo_net::account_routes::account_seats_records(&seat["key"]) else { return };
         self.records = Some(seat);
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
+    /// world.js chapterRoll: the chapter sheet asked for (`accountRoll.list`), unless a read is out.
+    pub fn read_roll(&mut self, faction: f64, region: i64, now: f64) {
+        if self.roll.is_some() {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_roll_list() else { return };
+        self.roll = Some((faction, region));
         self.send_route(UiRoute::Account(ask), now);
     }
 
