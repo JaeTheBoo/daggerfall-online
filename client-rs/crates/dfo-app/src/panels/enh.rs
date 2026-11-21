@@ -864,7 +864,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             return Err(r);
         }
         MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
-            d.window = Some(enhanced_menu::Window::Season(Default::default()));
+            d.window = Some(enhanced_menu::Window::Season(season_now()));
             return Err(r);
         }
         MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Close)
@@ -875,6 +875,74 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         r => return Err(r),
     }
     Ok(Out::None)
+}
+
+/// The season book as the clock alone says it (seasonBook.js seasonBookModel with no boards read): the realm's season,
+/// and the Witches' Festival coming or on. The boards' standings and the seats' season are the world's.
+fn season_now() -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    season_at(now)
+}
+
+fn season_at(now: f64) -> dfo_ui_enhanced::menu::enhanced_season::SeasonData {
+    use dfo_ui_enhanced::menu::enhanced_season::{SeasonData, SeasonDoor, SeasonRow, SeasonSection};
+    use serde_json::Value;
+    let fest = dfo_trades::festival::festival_next(now).map(|f| (f.from_ms, f.to_ms));
+    let open = dfo_trades::festival::festival_at(now).is_some();
+    let book = dfo_rulesc::systems::season_book::season_book_model(&serde_json::json!({ "now": now }), fest, open);
+    let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(str::to_string);
+    let sections = book.get("sections").and_then(Value::as_array).map(|all| {
+        all.iter()
+            .map(|x| {
+                let at = x.get("at").and_then(Value::as_f64).unwrap_or(now);
+                let rows = x.get("rows").and_then(Value::as_array).map(|r| r.as_slice()).unwrap_or(&[]);
+                SeasonSection {
+                    id: text(x, "id").unwrap_or_default(),
+                    title: text(x, "title").unwrap_or_default(),
+                    sub: text(x, "sub").unwrap_or_default(),
+                    lead: text(x, "lead"),
+                    foot: text(x, "foot"),
+                    left_ms: at - now,
+                    when: utc_words(at),
+                    opens: text(x, "atLabel").as_deref() == Some("opens"),
+                    rows: rows
+                        .iter()
+                        .map(|r| SeasonRow {
+                            id: text(r, "id").unwrap_or_default(),
+                            name: text(r, "name").unwrap_or_default(),
+                            standing: text(r, "standing"),
+                            about: text(r, "about").unwrap_or_default(),
+                            door: match text(r, "door").as_deref() {
+                                Some("arena") => Some(SeasonDoor::Arena),
+                                Some("spire") => Some(SeasonDoor::Spire),
+                                _ => None,
+                            },
+                        })
+                        .collect(),
+                }
+            })
+            .collect()
+    });
+    SeasonData { sections, scroll: 0.0 }
+}
+
+/// A moment as "Sat 21 Nov 18:00" (UTC): the JS says it in the browser's own clock, this client has no zone to read.
+fn utc_words(ms: f64) -> String {
+    let secs = (ms / 1000.0).floor() as i64;
+    let (days, rest) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+    // days from 1970-01-01 to a civil date (Howard Hinnant's days_from_civil, inverted)
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    const WEEK: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let wd = WEEK[days.rem_euclid(7) as usize];
+    format!("{wd} {day} {} {:02}:{:02}", MONTHS[(month - 1) as usize], rest / 3600, (rest % 3600) / 60)
 }
 
 /// A report door or a report pane's own press, carried out on the post window; false for any other press.
@@ -1778,6 +1846,17 @@ mod tests {
         assert!(pane(&e).is_none());
         e.act(Hit::Menu(MenuRequest::Post(PostRequest::InboxDoor)), &c);
         assert!(matches!(pane(&e), Some(ReportView::Inbox(_))));
+    }
+
+    #[test]
+    fn the_season_reads_the_clock() {
+        assert_eq!(super::utc_words(0.0), "Thu 1 Jan 00:00");
+        assert_eq!(super::utc_words(1_795_284_000_000.0), "Sat 21 Nov 18:00");
+        let d = super::season_at(1_795_284_000_000.0);
+        let all = d.sections.expect("the realm's season is the clock's");
+        assert_eq!(all[0].id, "realm");
+        assert!(all[0].rows.iter().any(|r| r.id == "arena"));
+        assert!(all[0].left_ms > 0.0);
     }
 
     #[test]
