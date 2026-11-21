@@ -229,6 +229,7 @@ impl MarksBook {
     }
 
     /// The session dropped with an ask out: the ask is let go (the sale stays kept, to settle under the same id).
+    #[allow(dead_code, reason = "a dropped account socket's hook; nothing reports the drop yet")]
     pub fn dropped(&mut self) {
         self.busy = None;
     }

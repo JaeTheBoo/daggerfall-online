@@ -1685,7 +1685,8 @@ fn local_shop_bank() {
     let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
     let shots = Path::new(&run_file).parent().unwrap().join("shots");
     std::fs::create_dir_all(&shots).unwrap();
-    let (relay_sent, gs_sent): (Arc<Mutex<Vec<String>>>, Arc<Mutex<Vec<String>>>) = (Arc::default(), Arc::default());
+    let relay_sent: Arc<Mutex<Vec<String>>> = Arc::default();
+    let gs_sent: Arc<Mutex<Vec<String>>> = Arc::default();
     let front = Front::default();
     let cfg = Config {
         base: servers["account"].as_str().unwrap().into(),
@@ -1779,7 +1780,7 @@ fn local_shop_bank() {
     r.frame();
 
     // the shelf: its roll asked of the home, one ware bought and told as an arrival
-    let bt = r.online().counter.talk_met().map_or(9, |m| m.building_type as i64);
+    let bt = r.online().counter.talk_met().map_or(9, |m| m.building_type);
     r.online().open_shelf(0, bt, 10.0);
     let shown =
         r.until(20, |r| r.c.source.player().and_then(|p| p.trade.as_ref()).is_some_and(|t| !t.remote.is_empty()));
