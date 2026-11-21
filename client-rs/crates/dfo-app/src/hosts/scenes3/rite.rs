@@ -7,8 +7,10 @@
 //! roll. Here each is a request (`rite stand`, `rite drop`); the casket is the server's.
 //! Not drawn (no pass or art port here): the stone, the tents, the braziers' flames, the smoke and the sigil.
 
+use dfo_rulesl::rite_site::feet_in_pixel;
 use dfo_scenerules::scenes::top::rite_host::{RiteDo, RiteFoe, RiteFrame, RiteHost, RiteWords};
 use dfo_sysb::nr::rite_chest::RiteDay;
+use dfo_terrain::sampler::TERRAIN_SIZE;
 use serde_json::Value;
 
 use super::{ask, HostFrame, HostOut};
@@ -64,7 +66,13 @@ impl RiteSceneHost {
             self.host = Some(RiteHost { c: None, mem, words, day: s.day, px: s.px, py: s.py, near: s.near.clone() });
         }
         let Some(h) = self.host.as_mut() else { return };
-        let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]).or(Some(f.eye));
+        // The rules measure feet from the gate pixel's corner (rite_local_of), so the scene feet move into its frame.
+        let corner = f.loaded.and_then(|l| l.ground.as_ref()).map(|g| {
+            let (tx, ty) = g.origin();
+            [(s.px as i32 - tx) as f64 * TERRAIN_SIZE, 0.0, -(s.py as i32 - ty) as f64 * TERRAIN_SIZE]
+        });
+        let scene_feet = f.ground_at(f.eye[0], f.eye[2]).map_or(f.eye, |y| [f.eye[0], y, f.eye[2]]);
+        let feet = corner.map(|c| feet_in_pixel(scene_feet, c));
         let rf = RiteFrame {
             on: online && f.outside,
             foes: &self.feed.foes,

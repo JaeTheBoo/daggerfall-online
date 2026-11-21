@@ -2,16 +2,25 @@
 //! again when what stands the places moved, and the standing pixels a moved site reaches built again behind their
 //! views, the ones in flight once they publish. The picks are dfo-hosts `land::landform_sites`.
 //!
-//! Seam: the table itself (src/world/landforms.js landformSitesBeyond over Arena's places and the capitals) is made by
-//! the caller and handed to [`LandformSites::refresh`]; the terrain's `setLandformBeyond` and the stream's rebuild
-//! queue take what it answers.
+//! The table itself is dfo-rulesl `landform_beyond::landform_sites_beyond` over the places' rows ([`table_of`]); the
+//! caller hands it to [`LandformSites::refresh`], and the terrain's `setLandformBeyond` and the stream's rebuild queue
+//! take what it answers.
 
 use std::collections::{BTreeSet, HashMap};
 
 use dfo_hosts::land::landform_sites::{rebuild_about, sites_moved};
+use dfo_intent::WORLD_PIXEL_SPAN;
+use dfo_rulesl::landform_beyond::{landform_sites_beyond, SiteRow};
 
 /// A table of sites: a pixel to its site's rect id.
 pub type SiteTable = HashMap<[i32; 2], u32>;
+
+/// `landformSitesBeyond(rows)` as a table by pixel: each world pixel key read back to its [px, py].
+pub fn table_of<'a>(rows: impl IntoIterator<Item = SiteRow<'a>>) -> SiteTable {
+    let side = 2 * WORLD_PIXEL_SPAN as u32;
+    let pixel = |k: u32| [(k % side) as i32 - WORLD_PIXEL_SPAN, (k / side) as i32 - WORLD_PIXEL_SPAN];
+    landform_sites_beyond(rows).into_iter().map(|(k, rect)| (pixel(k), rect)).collect()
+}
 
 #[derive(Default)]
 pub struct LandformSites {
@@ -85,5 +94,20 @@ mod tests {
         let later = h.refresh(None, &[[1199, 41]], &[], |_| false);
         assert_eq!(later.again, vec![[1199, 41]], "the one in flight, once it published");
         assert_eq!(h.generation, 2);
+    }
+
+    #[test]
+    fn the_table_is_keyed_by_the_site_pixel() {
+        let row = SiteRow {
+            px: -1200,
+            py: 400,
+            exterior: true,
+            width: 2,
+            height: 2,
+            first_block: "TVRNAL01.RMB",
+            town_city: false,
+        };
+        let t = table_of([row, SiteRow { px: 10, py: 10, ..row }]);
+        assert_eq!(t.keys().collect::<Vec<_>>(), vec![&[-1200, 400]], "a Bay pixel never takes a site");
     }
 }
