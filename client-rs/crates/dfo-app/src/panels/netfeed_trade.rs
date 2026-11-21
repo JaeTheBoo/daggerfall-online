@@ -52,10 +52,19 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let data = t.market.as_ref().map(|(d, _)| d.clone());
     // marketTab.js region(): the region the player stands in (PlayerGPS.CurrentRegionIndex), which the market's and
     // the stalls' reads carry; nothing else on the client fills it
-    if let Some(dfo_intent::Place::Exterior { px, py, .. }) = &world.view().place {
+    let place = world.view().place.clone();
+    if let Some(dfo_intent::Place::Exterior { px, py, .. }) = &place {
         if let Some(r) = region_at(*px, *py) {
             world.books.social.region = Some(i64::from(r));
         }
+        // bankPurchaseWindow.js _buy -> bankActAsk.js shipBuyAsk(s, port): the bank's town a port (world.js
+        // csaIsPortTown). shortcut: no places bake here, so past the Bay no port; pass the bake when the feed has it.
+        world.trade.port_here = port_town_at(*px, *py);
+    }
+    // worldModes.js currentHousesForSale: the town's houses on the market, kept while the player is inside its bank
+    if let Some(dfo_intent::Place::Exterior { region, location, .. }) = &place {
+        let month = (world.sky_minutes() / (1440.0 * 30.0)).floor();
+        feed.bank_houses = houses_here(region, location, month);
     }
     let region = world.books.social.region.unwrap_or(-1);
     let road = data.as_ref().map(|d| road_lines(d, world.books.social.character.as_deref(), now_s)).unwrap_or_default();
@@ -575,6 +584,68 @@ fn bounty_at(world: &NetWorld, rows: &PaneRows) -> Option<super::trade_rules::bo
 // shortcut: no seats' book or world registry is on the client, so the provinces past the Bay have no hub of this
 // client's (the witnesses' answer stands there); upgrade when the seats and worldPlaces reach dfo-app.
 /// The region of a map pixel (maps.getRegionIndexAt), or None off the Bay's map or without its files.
+/// worldModes.js currentHousesForSale over banking.js housesForSale: the town's buildings from BLOCKS, each priced
+/// by its model's radius (houseMeshRadius, GetHousePrice). Cached by town and month.
+// shortcut: `owned` (a deed or a player's home) and the quest sites are not asked; upgrade with the town answer's homes.
+fn houses_here(region: &str, location: &str, month: f64) -> Vec<dfo_ui_desk::bank::PurchaseRow> {
+    type Kept = Option<((String, String, i64), Vec<(f64, u32)>)>;
+    static KEPT: std::sync::Mutex<Kept> = std::sync::Mutex::new(None);
+    let key = (region.to_string(), location.to_string(), month as i64);
+    let Ok(mut kept) = KEPT.lock() else { return Vec::new() };
+    if kept.as_ref().map(|k| &k.0) != Some(&key) {
+        *kept = Some((key, read_houses(region, location, month).unwrap_or_default()));
+    }
+    let rows = kept.as_ref().map_or(&[][..], |k| k.1.as_slice());
+    rows.iter()
+        .map(|&(price, model)| dfo_ui_desk::bank::PurchaseRow {
+            text: dfo_ui_desk::bank::price_row("Price : %s gold", &(price as i64).to_string()),
+            model: Some(model),
+        })
+        .collect()
+}
+
+fn read_houses(region: &str, location: &str, month: f64) -> Option<Vec<(f64, u32)>> {
+    use dfo_assets::{arch3d::Arch3dFile, blocks::BlocksFile, maps::MapsFile};
+    let (m, c, p) =
+        (super::arena2_read("MAPS.BSA")?, super::arena2_read("CLIMATE.PAK")?, super::arena2_read("POLITIC.PAK")?);
+    let maps = MapsFile::new(&m, &c, &p).ok()?;
+    let r = maps.region_index(region)?;
+    let reg = maps.region(r).ok()?;
+    let loc = maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?;
+    let bb = super::arena2_read("BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&bb).ok()?;
+    let ab = super::arena2_read(Arch3dFile::FILENAME)?;
+    let mut arch = Arch3dFile::new(&ab).ok()?;
+    let e = &loc.exterior.exterior_data;
+    let w = e.width as usize;
+    let mut types = Vec::new();
+    let mut models = Vec::new();
+    for name in e.block_names.iter().take(w * e.height as usize) {
+        let Some(rmb) = blocks.block_by_name(name).ok().and_then(|b| b.rmb_block) else { continue };
+        for (j, b) in rmb.fld_header.building_data_list.iter().enumerate() {
+            types.push(f64::from(b.building_type));
+            // the building's own model: its sub-record's first exterior model (WD3: none, it stands nowhere)
+            let model = rmb.sub_records.get(j).and_then(|s| s.exterior.block3d_object_records.first());
+            models.push(model.map_or(0, |m| m.model_id_num.max(0) as u32));
+        }
+    }
+    let mut radius =
+        |id: u32| arch.record_index(id).and_then(|r| arch.mesh(r).ok()).map_or(0.0, |m| f64::from(m.radius));
+    let radii: Vec<f64> = models.iter().map(|&id| if id == 0 { 0.0 } else { radius(id) }).collect();
+    let stands = |i: usize| radii[i] > 0.0;
+    let asks = dfo_economy::bank::SaleAsks { stands: Some(&stands), ..Default::default() };
+    let map_id = f64::from(loc.map_table_data.map_id as u32);
+    let sale = dfo_economy::bank::houses_for_sale(&types, map_id, month, &asks);
+    Some(sale.into_iter().map(|i| (dfo_economy::bank::house_price(radii[i]), models[i])).collect())
+}
+
+fn port_town_at(x: i32, y: i32) -> bool {
+    use dfo_rulesx::harbour_near::HarbourLookups;
+    let reg =
+        dfo_assets::arena2_path().and_then(|a| crate::online::town_book::Registry::read(std::path::Path::new(&a)));
+    crate::online::harbour_rows::Harbour { reg, ..Default::default() }.is_port_town(i64::from(x), i64::from(y))
+}
+
 fn region_at(x: i32, y: i32) -> Option<i32> {
     static MAPS: std::sync::OnceLock<Option<dfo_assets::maps::MapsFile<'static>>> = std::sync::OnceLock::new();
     let maps = MAPS.get_or_init(|| {
@@ -671,4 +742,26 @@ fn province_seats(
         })
         .collect();
     (seats, places)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn daggerfall_sells_priced_houses_and_is_a_port() {
+        if arena2_missing() {
+            return eprintln!("skipped: no ARENA2");
+        }
+        let rows = houses_here("Daggerfall", "Daggerfall", 0.0);
+        assert!(!rows.is_empty(), "Daggerfall's market has houses");
+        assert!(rows.iter().all(|r| r.model.is_some_and(|m| m > 0) && !r.text.contains(": 0 ")));
+        assert_eq!(rows.len(), houses_here("Daggerfall", "Daggerfall", 0.0).len(), "the month's list is kept");
+        // a pixel past the Bay is no Bay town: without the places bake no port is claimed there
+        assert!(!port_town_at(-40, 300));
+    }
+
+    fn arena2_missing() -> bool {
+        super::super::arena2_read("MAPS.BSA").is_none()
+    }
 }

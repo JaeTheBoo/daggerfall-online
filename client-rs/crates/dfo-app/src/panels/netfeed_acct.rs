@@ -24,7 +24,9 @@ use super::Feed;
 pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let Some(e) = rows.entity else { return };
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
-    feed.bank = Some((true, ship_rows()));
+    // bankPurchaseWindow.js isShips: the arm the door opened keeps its rows (houses from fill_trade) // pkg-panels-trade
+    let ships = feed.bank.as_ref().is_none_or(|b| b.0); // pkg-panels-trade
+    feed.bank = Some((ships, if ships { ship_rows() } else { feed.bank_houses.clone() })); // pkg-panels-trade
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
     feed.questlines = Some(Box::new(QlOffers::of(e)));

@@ -204,6 +204,8 @@ pub struct Feed {
     // dfo-ui-desk
     /// The bank's purchase window: ships (else houses) and its rows (`price_row`'s words, the model shown).
     pub bank: Option<(bool, Vec<dfo_ui_desk::bank::PurchaseRow>)>,
+    /// The town's houses on the market (banking.js housesForSale), the bank window's houses arm. // pkg-panels-trade
+    pub bank_houses: Vec<dfo_ui_desk::bank::PurchaseRow>, // pkg-panels-trade
     pub item_maker: S<dyn ItemMakerState>,
     /// A peer's social menu: their name, socket id and what may be done with them.
     pub peer_menu: Option<(String, String, PeerActions)>,

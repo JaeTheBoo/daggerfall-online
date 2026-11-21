@@ -1201,7 +1201,6 @@ impl Driver {
                 }
                 // pkg-panels-trade: bankPurchaseWindow.js _buy, the ships arm through the realm's home (bankActAsk.js
                 // shipBuyAsk: act `shipBuy` { r, s, p }, the server judging the purchase)
-                // shortcut: p 0 (not a port town); upgrade with harbour_rows is_port_town at the bank's pixel
                 Intent::Ui(ask) if ask.screen == "bank" && ask.verb == "Buy" => {
                     // pkg-panels-trade
                     let arg = |k: &str| {
@@ -1216,7 +1215,12 @@ impl Driver {
                     let s = arg("index").and_then(|v| v.parse::<i64>().ok()); // pkg-panels-trade
                     if let (Some(s), Some("true"), Some(r)) = (s, arg("ships"), world.books.social.region) {
                         // pkg-panels-trade
-                        self.realm_act(world, "shipBuy", json!({ "r": r, "s": s, "p": 0 }), now);
+                        self.realm_act(
+                            world,
+                            "shipBuy",
+                            json!({ "r": r, "s": s, "p": i64::from(world.trade.port_here) }),
+                            now,
+                        );
                         // pkg-panels-trade
                     } // pkg-panels-trade
                     continue; // pkg-panels-trade
