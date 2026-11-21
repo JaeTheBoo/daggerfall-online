@@ -468,7 +468,7 @@ pub fn build_blood_atlas(size: usize, cells: usize, seed: u32) -> BloodAtlas {
                     let x = (px as f64 + 0.5) / cell as f64 * 2.0 - 1.0;
                     let y = (py as f64 + 0.5) / cell as f64 * 2.0 - 1.0;
                     let (a, depth) = if in_border { (0.0, 0.0) } else { at(x, y) };
-                    let g = if in_border || !(a > 0.0) {
+                    let g = if in_border || a.is_nan() || a <= 0.0 {
                         1.0
                     } else {
                         1.0 + 0.1 * noise.fbm(x * 7.0 + gx, y * 7.0 + gy, 2)
