@@ -49,6 +49,11 @@ dfo-events = { path = "../dfo-events" }
 # The dungeon hosts' collider and the Abyss end's laws.
 dfo-motor = { path = "../dfo-motor" }
 dfo-worldrules = { path = "../dfo-worldrules" }
+# the dungeon hosts' rules: the Delve host's and room loot's (dfo-scenerules), a peer's body's wire (dfo-loot), a
+# bounty pack's lair (dfo-trades)
+dfo-scenerules = { path = "../dfo-scenerules" }
+dfo-loot = { path = "../dfo-loot" }
+dfo-trades = { path = "../dfo-trades" }
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }
@@ -62,8 +67,6 @@ dfo-wire = { path = "../dfo-wire" }
 # the rams at sea (navalRams.js) and the damage they lay, under the rams host
 dfo-rulesg = { path = "../dfo-rulesg" }
 dfo-quest = { path = "../dfo-quest" }
-# the bounty host's law (bountyHost.js's rule half)
-dfo-trades = { path = "../dfo-trades" }
 # the combat list's hosts (src/hosts/combat): the staff laws, the fight's feel and casts, the season, the seats
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
