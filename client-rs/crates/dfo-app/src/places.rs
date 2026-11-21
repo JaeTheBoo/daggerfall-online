@@ -1020,6 +1020,24 @@ fn town_stands_past(arena2: &Path, px: i32, py: i32) -> Result<bool, String> {
     Ok(place_at_with(bake, templates, &blocks, px, py, &country).is_some())
 }
 
+/// tamrielPlacesHost.js placeOnPixel's towns (lairFree's three: a capital's slice, an Arena place, the countryside's)
+/// on (px, py) past the Bay, BLOCKS.BSA read once for every ask (a board asks many pixels). False on the Bay.
+pub(crate) fn town_on_pixel_past(arena2: &Path, px: i32, py: i32) -> bool {
+    static BLOCKS: OnceLock<Option<Vec<u8>>> = OnceLock::new();
+    if in_bay(px, py) {
+        return false;
+    }
+    let (Some(bake), Some(templates)) = (live_bake(arena2), place_templates(arena2)) else { return false };
+    let Some(bytes) = BLOCKS.get_or_init(|| read_arena2(arena2, "BLOCKS.BSA").ok()) else { return false };
+    let Ok(blocks) = BlocksFile::new(bytes) else { return false };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    place_at_with(bake, templates, &blocks, px, py, &country).is_some()
+}
+
 // pkg-winrows-mapyards end
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.

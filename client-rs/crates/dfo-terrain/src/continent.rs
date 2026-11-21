@@ -172,6 +172,23 @@ pub fn tamriel_large_map(c: &Continent, x: i32, y: i32) -> [[u8; 5]; 5] {
     data
 }
 
+/// groundWoods getHeightMapValue over `edge`, the Bay's own (clamped) byte at (x, y): that byte on the Bay and in the
+/// seam, the continent's blended in past it.
+pub fn ground_height_byte(edge: u8, continent: &Continent, x: i32, y: i32) -> u8 {
+    let d = bay_edge_distance(x, y);
+    if d <= SEAM_PX {
+        return edge;
+    }
+    let t = ((d - SEAM_PX) as f64 / BLEND_PX as f64).min(1.0);
+    let own = continent.height_byte(x, y);
+    let b = round_u8(edge as f64 * (1.0 - t) + own as f64 * t);
+    if own > 0 {
+        b.max(SHORE_BYTE)
+    } else {
+        b
+    }
+}
+
 /// groundWoods: the Bay's WOODS.WLD with the continent round it, as a [`HeightSource`].
 pub struct GroundWoods<'a> {
     pub bay: &'a WoodsFile<'a>,
@@ -181,19 +198,7 @@ pub struct GroundWoods<'a> {
 impl GroundWoods<'_> {
     /// getHeightMapValue: the Bay's (clamped) byte on the Bay and in the seam, the continent's blended in past it.
     pub fn height_map_value(&self, x: i32, y: i32) -> u8 {
-        let d = bay_edge_distance(x, y);
-        let edge = self.bay.height_map_value(x, y);
-        if d <= SEAM_PX {
-            return edge;
-        }
-        let t = ((d - SEAM_PX) as f64 / BLEND_PX as f64).min(1.0);
-        let own = self.continent.height_byte(x, y);
-        let b = round_u8(edge as f64 * (1.0 - t) + own as f64 * t);
-        if own > 0 {
-            b.max(SHORE_BYTE)
-        } else {
-            b
-        }
+        ground_height_byte(self.bay.height_map_value(x, y), self.continent, x, y)
     }
 
     /// getLargeMapData: `[x][y]` as WoodsFile shapes it.

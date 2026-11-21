@@ -6,8 +6,7 @@
 //! its kills counted off the page's foes. Here the stand is asked of the game (`bounty`/`stand` with the order): the
 //! server stands the pack round the hunter, so the answer is the pack at the hunter's feet.
 //! The ground a pack may stand on (world.js `siteOk`) is read off the Bay's map: land, no location of the game's own,
-//! no spawned dungeon, no mountain. Shortcut: past the Bay no pixel is ok (the province's places are the rules
-//! thread's). The reward's notice waits for the screen and opens the Payday window (`notice`, taken by the client).
+//! no spawned dungeon, no mountain; past the Bay, no place the world host stands there. The reward's notice waits for the screen and opens the Payday window (`notice`, taken by the client).
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -28,6 +27,11 @@ const DAY_MINUTES: f64 = 1440.0;
 /// The Bay's map as `siteOk` reads it: each pixel's climate and height, and the pixels a location stands on.
 pub struct BayGround {
     climate: Vec<i32>,
+    /// The continent round the Bay (tamrielGround.js groundMaps, groundWoods): the climate and height siteOk reads
+    /// past the Bay. None where its file will not read (then no pixel past the Bay is ok).
+    continent: Option<dfo_terrain::continent::Continent>,
+    /// Where the game's data is (the places past the Bay are read under it).
+    arena2: PathBuf,
     heights: Vec<u8>,
     places: HashSet<(i64, i64)>,
     /// world.js openSea's Bay half (portSites.js openSeaOf over seaPixel): the water the map's border joins.
@@ -96,7 +100,8 @@ impl BayGround {
             gate_sea_pixel(f64::from(climate[i]), f64::from(heights.get(i).copied().unwrap_or(0)))
         };
         let open_sea = open_sea_of(&water, 1000, 500);
-        Ok(BayGround { climate, heights, places, open_sea })
+        let continent = dfo_terrain::continent::Continent::load_default().ok();
+        Ok(BayGround { climate, continent, arena2: arena2.to_path_buf(), heights, places, open_sea })
     }
 
     /// world.js openSea on the Bay (BAY-OWN); past it no pixel is the sea here (the province's sea is the rules
@@ -105,18 +110,36 @@ impl BayGround {
         (0..1000).contains(&x) && (0..500).contains(&y) && self.open_sea[(y * 1000 + x) as usize] == 1
     }
 
-    /// world.js siteOk's Bay branch.
+    /// world.js siteOk: on the Bay inside its border and off the game's own places, past it off the places the
+    /// world host stands there (`placeOnPixel`); never a spawned dungeon's pixel, the sea or a mountain. Past the Bay
+    /// the climate and height are the continent's (tamrielGround.js groundClimateIndex, groundWoods).
+    // shortcut: past the Bay placeOnPixel's lairs (tamrielPlacesHost.js lairAt, its lairStandsAt roll) are not
+    // ported, so a lair's pixel may take a pack; port the roll to close it.
     pub fn site_ok(&self, x: i64, y: i64) -> bool {
-        if !(x > 0 && y > 0 && x < 999 && y < 499) {
+        let (xi, yi) = (x as i32, y as i32);
+        let bay = dfo_terrain::in_bay(xi, yi);
+        if bay && !(x > 0 && y > 0 && x < 999 && y < 499) {
             return false;
         }
-        let i = (y * 1000 + x) as usize;
-        let climate = f64::from(self.climate[i]);
-        let height = f64::from(self.heights.get(i).copied().unwrap_or(0));
-        !self.places.contains(&(x, y))
-            && !spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE)
-            && !gate_sea_pixel(climate, height)
-            && climate != TV_MOUNTAIN_CLIMATE as f64
+        let placed = if bay {
+            self.places.contains(&(x, y))
+        } else {
+            crate::places::town_on_pixel_past(&self.arena2, xi, yi)
+        };
+        if placed || spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE) {
+            return false;
+        }
+        // BAY-OWN: WOODS.WLD's own grid, clamped at its edge as woodsFile.js getHeightMapValue does
+        let i = (y.clamp(0, 499) * 1000 + x.clamp(0, 999)) as usize;
+        let edge = self.heights.get(i).copied().unwrap_or(0);
+        let (climate, height) = if bay {
+            (self.climate[i], edge)
+        } else {
+            let Some(c) = &self.continent else { return false };
+            (c.climate(xi, yi), dfo_terrain::continent::ground_height_byte(edge, c, xi, yi))
+        };
+        let climate = f64::from(climate);
+        !gate_sea_pixel(climate, f64::from(height)) && climate != TV_MOUNTAIN_CLIMATE as f64
     }
 }
 
@@ -262,5 +285,19 @@ mod tests {
         let town = *b.places.iter().find(|(x, y)| *x > 0 && *y > 0 && *x < 999 && *y < 499).unwrap();
         assert!(!b.site_ok(town.0, town.1));
         assert!((1..999).any(|x| b.site_ok(x, 250)), "some open land");
+    }
+
+    #[test]
+    fn past_the_bay_a_town_refuses_a_pack_and_open_land_takes_one() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let b = BayGround::load(&a).unwrap();
+        let Some(bake) = crate::places::places_bake() else { return };
+        let p = bake.arena.iter().find(|p| !dfo_terrain::in_bay(p.bx, p.by)).expect("a place past the Bay");
+        assert!(crate::places::town_on_pixel_past(&a, p.bx, p.by), "{} stands on its pixel", p.name);
+        assert!(!b.site_ok(i64::from(p.bx), i64::from(p.by)));
+        // the land about that town: some pixel takes a pack
+        let (x, y) = (i64::from(p.bx), i64::from(p.by));
+        let mut near = (-6..=6).flat_map(|dx| (-6..=6).map(move |dy| (x + dx, y + dy)));
+        assert!(near.any(|(x, y)| b.site_ok(x, y)), "some open land about {}", p.name);
     }
 }
