@@ -20,6 +20,9 @@ dfo-events = { path = "../dfo-events" }
 dfo-sheet = { path = "../dfo-sheet" }
 # JS truthiness and Number() of a save's values
 dfo-items = { path = "../dfo-items" }
+# the quest tables (table.js) and the questlines' place rows (qlActions.js QL_PLACE_ROWS)
+dfo-quest = { path = "../dfo-quest" }
+dfo-rulesf = { path = "../dfo-rulesf" }
 # clearStolen (stolenGoods.js); newCharacterLevelingSystem (oblivionLeveling.js)
 dfo-sysb = { path = "../dfo-sysb" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

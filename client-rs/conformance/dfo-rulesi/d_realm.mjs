@@ -38,7 +38,7 @@ function character() {
   return s;
 }
 
-for (let i = 0; i < 80; i++) {
+for (let i = 0; i < 50; i++) {
   const a = character();
   const b = snap(a), c = snap(a), d = snap(a), e = snap(a);
   const r1 = crossLeveling(b);

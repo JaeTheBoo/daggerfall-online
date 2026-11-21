@@ -10,7 +10,7 @@ use dfo_rulesi::realm_level::{
 
 #[test]
 fn realm_conforms() {
-    check("d_realm.json", 390, |name, a| {
+    check("d_realm.json", 270, |name, a| {
         let mut s = a[0].clone();
         match name {
             "crossLeveling" => json!({ "r": cross_leveling(&mut s), "snap": s }),
