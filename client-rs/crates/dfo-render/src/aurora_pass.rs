@@ -165,7 +165,7 @@ impl AuroraPass {
         proj_11: f32,
         height_px: f32,
     ) -> bool {
-        if !(weight > 0.0) {
+        if weight.is_nan() || weight <= 0.0 {
             self.group = None;
             return false;
         }
