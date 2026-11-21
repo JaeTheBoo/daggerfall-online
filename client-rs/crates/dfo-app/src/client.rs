@@ -185,6 +185,8 @@ pub struct Client {
     pub poi_solids: crate::world::poi_solids::PoiSolids,
     /// The theatres past the Bay's gate scans (world/theatres.rs), for the dragon's site and the season's lanes.
     pub theatres: crate::world::theatres::Theatres,
+    // pkg-winrows-poistars: the Starfall's province stars (world/theatre_stars.rs)
+    pub theatre_stars: crate::world::theatre_stars::TheatreStars,
     // hosts3-jungle
     /// The jungle's floor (hosts/exterior2/jungle_floor.rs), fed to the world frame's second grass field.
     pub jungle_floor: crate::hosts::exterior2::jungle_floor::JungleFloorHost,
@@ -304,6 +306,8 @@ impl Client {
             yards: Default::default(),
             view_shake: Default::default(),
             theatres: Default::default(),
+            // pkg-winrows-poistars
+            theatre_stars: Default::default(),
             poi_solids: Default::default(),
             // hosts3-jungle
             jungle_floor: Default::default(),
@@ -920,10 +924,17 @@ impl Client {
             // pkg-winrows-towntalk2 end
             // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
             let intents = {
+                // pkg-winrows-talkctx: the resident's regard and the town's name ride the press's ctx
+                let talk = self.source.player().and_then(|p| p.talk.clone());
+                let (regard, town) = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                    Some(o) => o.talk_ctx_of(talk.as_ref(), &self.windows.town_talk_dir),
+                    None => (0.0, String::new()),
+                };
                 let player = self.source.player();
                 let talk = player.and_then(|p| p.talk.as_ref());
                 // pkg-winrows-towntalk: the talk's tone and the sheet ride the legacy press
-                crate::hosts::windows::talk_topics::route_toned(intents, talk, &self.windows.town_talk, player)
+                let tt = &self.windows.town_talk;
+                crate::hosts::windows::talk_topics::route_ctx(intents, talk, tt, player, regard, &town)
             };
             // pkg-winrows-talk end
             // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
@@ -994,8 +1005,7 @@ impl Client {
         let feet = self.cam.eye.map(f64::from);
         let feet = [feet[0], feet[1] - dfo_scene::build::EYE_HEIGHT, feet[2]];
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
-            let h = dfo_motor::motor::EYE_HEIGHT;
-            self.poi_solids.file(&mut o.collider, self.stream.poi.colliders(), feet, h);
+            self.poi_solids.file(&mut o.collider, self.stream.poi.colliders(), feet);
         }
         // pkg-worldhosts: the bounty host's character level and the map its pack's ground is read off
         self.hosts.bounty.level = self.source.player().map_or(1.0, |p| f64::from(p.level.max(1)));
@@ -2242,6 +2252,19 @@ impl Client {
             Ok(v) => self.world.yard_views = v,
             Err(e) => eprintln!("yards: {e}"),
         }
+        // pkg-winrows-yards2: the yards' wagons on show and horses, on the same view list
+        let stock: Vec<_> = (self.yards.yards.iter())
+            .filter_map(|y| {
+                let at = y.at?;
+                Some(crate::world::yard_draw::YardStock { kind: &y.site.kind, at, yaw: y.site.yaw, horses: &y.horses })
+            })
+            .collect();
+        let eye = self.cam.eye.map(f64::from);
+        match self.world.yard_draws.stock(gpu, &mut self.renderer, &stock, eye) {
+            Ok(v) => self.world.yard_views.extend(v),
+            Err(e) => eprintln!("yards: {e}"),
+        }
+        // pkg-winrows-yards2 end
         // hosts3-deck
         if let Some(b) = self.world.boats.as_mut() {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
@@ -3225,6 +3248,47 @@ impl Client {
                 }
                 _ => Vec::new(),
             };
+            // pkg-winrows-poistars: starfallHost.js allSitesOf - each warm theatre's stars join the Bay's
+            // pkg-winrows-starclaim: starfallHost.js lanesOk (session ww5Ok) and the player's region and star lane
+            let (lanes_ok, region) = self
+                .source
+                .as_any_mut()
+                .downcast_mut::<crate::online::OnlineWorld>()
+                .map_or((false, -1), |o| (o.driver.relay.as_ref().is_some_and(|r| r.ok("ww5")), o.region_index()));
+            if let Some(g) = ground {
+                let more = self.theatre_stars.stars(
+                    lanes_ok,
+                    &self.theatres.gates,
+                    &rows.scene,
+                    wall_ms,
+                    g.origin(),
+                    &|x, z| g.height_at(x, z),
+                );
+                self.world.scene.stars.extend(more);
+            }
+            // pkg-winrows-starclaim: the province stars' moments heard and their holds said
+            {
+                let region = Some(region as f64).filter(|r| *r >= 0.0);
+                let feet = Some(self.cam.eye.map(f64::from));
+                let lane = crate::online::timers_rows::star_lane(region);
+                let said = self.theatre_stars.moments(&rows.scene, wall_ms, feet, region, lane);
+                self.audio.bus.post_all(said.cues);
+                if let Some(h) = &mut self.hud {
+                    said.says.iter().for_each(|t| h.text.say(t));
+                }
+                // pkg-winrows-starowner: the landing's shake, and starfallHost.js defend's foe half (tend, owner)
+                if let Some(k) = said.shake {
+                    self.view_shake.kick(k);
+                }
+                let foes = crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool);
+                // shortcut: no stand intent is on the wire, so this screen holds no star (`may_stand` false) and asks
+                // none; pass the cell's starReady and `holds` once a star-stand intent exists.
+                let def = self.theatre_stars.defend(&rows.scene, wall_ms, feet, &foes, false);
+                self.audio.bus.post_all(def.cues);
+                if let Some(h) = &mut self.hud {
+                    def.says.iter().for_each(|t| h.text.say(t));
+                }
+            }
             // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
             self.scenes3.wild_session = true;
             crate::world::online::lay_rows(&mut self.world.scene, *rows, hall, origin);

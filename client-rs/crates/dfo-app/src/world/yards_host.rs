@@ -4,9 +4,8 @@
 //! joinery's workbench reach (dfo-hosts `land::yards`). A press names the trade the window opens; the stock, the
 //! prices and the mend are the server's (CLIENT-DECIDES none: the trade is asked).
 //!
-//! The timber is drawn by world/yard_draw.rs and the keepers by the sprites ([`YardsHost::keeper_mobiles`]).
-//! Seams: the horses are not drawn (Horse Cart and Cargo's `hcc` pictures are not in the app's assets); the wagons on show are not
-//! tended (no wagon model boxes), and only the place drawn stands its yards, not every streamed town.
+//! The timber, the wagons on show and the horses are drawn by world/yard_draw.rs and the keepers by the sprites
+//! ([`YardsHost::keeper_mobiles`]). Seam: only the place drawn stands its yards, not every streamed town.
 
 use dfo_hosts::land::yards::{
     overworld_mark, pose_horses, pose_keeper, yard_part, yard_targets, YardHorse, YardTarget, YARD_BENCH_RISE,

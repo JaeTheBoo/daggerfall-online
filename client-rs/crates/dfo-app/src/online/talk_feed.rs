@@ -334,6 +334,16 @@ impl OnlineWorld {
         self.driver.checkpoint(now);
     }
 
+    // pkg-winrows-talkctx
+    /// The talk's resident regard and the town's name, for the legacy press's ctx (legacyHost.js topicRows).
+    pub fn talk_ctx_of(&self, talk: Option<&dfo_intent::Talk>, dir: &TalkDirectory) -> (f64, String) {
+        let res: Option<Value> = talk.and_then(|t| t.resident.as_deref()).and_then(|r| serde_json::from_str(r).ok());
+        let regard = res.as_ref().and_then(|r| self.resident_regard(r));
+        let town = dir.town.as_ref().map(|t| t.0.clone()).unwrap_or_default();
+        (regard.unwrap_or(0.0), town)
+    }
+    // pkg-winrows-talkctx end
+
     /// A resident's regard of the character today, for the legacy rows (talkTopics' `lay`).
     pub fn resident_regard(&self, res: &Value) -> Option<f64> {
         let save = self.driver.entity.as_ref()?;

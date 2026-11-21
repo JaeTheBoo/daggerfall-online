@@ -131,7 +131,23 @@ impl TownMap {
             .iter()
             .take(grid.width * grid.height)
             .enumerate()
-            .map(|(i, raw)| measured_block(i % grid.width.max(1), i / grid.width.max(1), raw, rmb(raw).as_ref()))
+            .map(|(i, raw)| {
+                let mut b = measured_block(i % grid.width.max(1), i / grid.width.max(1), raw, rmb(raw).as_ref());
+                // pkg-winrows-mapyards: rmbLayout.js layoutRmbBlock `windmills` - Kamer's placed mills, never on a
+                // block served from world data (the port's own)
+                if !own.is_some_and(|o| o.blocks.contains_key(raw)) {
+                    b.windmills = windmills_for(&blocks.check_name(raw));
+                }
+                // pkg-winrows-yards2
+                lay_block_mills(
+                    &mut b,
+                    &blocks.check_name(raw),
+                    own.is_some_and(|o| o.blocks.contains_key(raw)),
+                    rmb(raw).as_ref(),
+                );
+                // pkg-winrows-yards2 end
+                b
+            })
             .collect();
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
@@ -214,6 +230,7 @@ const ARENA_BLOCK: &str = "ARENADAG.RMB";
 /// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
 /// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
 /// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
+/// The mills are laid by `lay_block_mills`.
 fn measured_block(
     x: usize,
     y: usize,
@@ -252,14 +269,112 @@ fn measured_block(
     b
 }
 
+// pkg-winrows-mapyards
+/// rmbLayout.js `windmillsFor`: each of Kamer's mills placed on a block by name, its subrecord's frame times its own.
+fn windmills_for(block: &str) -> Vec<[f64; 16]> {
+    use dfo_assets::blocks::{RMB_DIMENSION, ROTATION_DIVISOR};
+    use dfo_scene::mat::{multiply, trs};
+    let gs = dfo_scene::GLOBAL_SCALE;
+    dfo_scene::windmill::PLACEMENTS
+        .iter()
+        .filter(|p| p.block == block)
+        .map(|p| {
+            let sub = trs(
+                [f64::from(p.sub_x) * gs, 0.0, f64::from(RMB_DIMENSION - p.sub_z) * gs],
+                0.0,
+                -f64::from(p.sub_rot) / ROTATION_DIVISOR,
+                0.0,
+                [1.0; 3],
+            );
+            let model = trs(
+                [f64::from(p.x) * gs, -f64::from(p.y) * gs, f64::from(p.z) * gs],
+                0.0,
+                -f64::from(p.rot_y) / ROTATION_DIVISOR,
+                0.0,
+                [1.0; 3],
+            );
+            multiply(&sub, &model).map(f64::from)
+        })
+        .collect()
+}
+
+/// world.js townPlacesFor `millBox`: the mill body's box (windmillMesh.js BODY) under `at`.
+fn mill_body_box(at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+    static BODY: std::sync::OnceLock<Vec<f64>> = std::sync::OnceLock::new();
+    let p = BODY.get_or_init(|| dfo_scene::windmill::BODY.positions.iter().map(|&v| f64::from(v)).collect());
+    dfo_rulesj::town_yards_law::placed_model_box(Some(p), None, &at.map(f64::from))
+}
+// pkg-winrows-mapyards end
+
+// pkg-winrows-yards2
+/// world.js townPlacesFor `custom`: a registered town model's own positions (customModels.js customModelFor over
+/// townStandIns.js installTownStandIns: the paintings, Rosy's pieces and the RMB pack's pieces), None for any other id.
+// shortcut: the capitals', chests' and city-wall fill's registered models are not measured by their geometry (they
+// fall to ARCH3D's size); upgrade when dfo-app reads the whole custom-model registry.
+fn custom_positions(id: u32) -> Option<Vec<f64>> {
+    let m = dfo_scene::townstand::town_stand_in_model(id)?;
+    Some(m.positions.iter().map(|&v| f64::from(v)).collect())
+}
+
+/// rmbLayout.js layoutRmbBlock with `enhanced` and `windmills` on (townPlacesFor measures that layout): a 41600 the
+/// block's own records place is a mill, not a model, and each of Kamer's placed mills brings its building, on the
+/// subrecord attachWindmillRecord adds.
+fn lay_block_mills(
+    b: &mut dfo_rulesj::town_yards_law::MeasuredBlock,
+    block: &str,
+    served: bool,
+    rmb: Option<&dfo_assets::blocks::RmbBlock>,
+) {
+    use dfo_assets::blocks::{RMB_DIMENSION, ROTATION_DIVISOR};
+    use dfo_scene::mat::{multiply, trs};
+    const WINDMILL_MODEL_ID: u32 = 41600;
+    let mut own = Vec::new();
+    b.models.retain(|m| {
+        let mill = m.model_id == WINDMILL_MODEL_ID;
+        if mill {
+            own.push(m.matrix);
+        }
+        !mill
+    });
+    if served {
+        b.windmills.clear();
+    } else {
+        let gs = dfo_scene::GLOBAL_SCALE;
+        let attach = rmb.map_or(0, |r| r.sub_records.len() as u32);
+        for p in dfo_scene::windmill::PLACEMENTS.iter().filter(|p| p.block == block) {
+            let sub = trs(
+                [f64::from(p.sub_x) * gs, 0.0, f64::from(RMB_DIMENSION - p.sub_z) * gs],
+                0.0,
+                -f64::from(p.sub_rot) / ROTATION_DIVISOR,
+                0.0,
+                [1.0; 3],
+            );
+            let w = &p.building;
+            let at = trs(
+                [f64::from(w.x) * gs, -f64::from(w.y) * gs, f64::from(w.z) * gs],
+                0.0,
+                -f64::from(w.rot_y) / ROTATION_DIVISOR,
+                0.0,
+                [1.0; 3],
+            );
+            b.models.push(dfo_rulesj::town_yards_law::LayoutModel {
+                model_id: w.model_id,
+                matrix: multiply(&sub, &at).map(f64::from),
+                record_index: Some(attach),
+            });
+        }
+    }
+    b.windmills.extend(own);
+}
+// pkg-winrows-yards2 end
+
 /// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
-/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model. The other three answer
-/// none, as the JS does for this client: `custom` and `fieldOf` are the town mods' registries (townStandIns.js
-/// registerCustomModel, registerFlatField), installed only with a town pack, which dfo-app does not load; `millBox`
-/// reads the Enhanced windmills' layout, which dfo-app does not lay (MeasuredBlock::windmills stays empty).
+/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model.
 struct ArchMeasures<'a> {
     arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
     sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
+    // pkg-winrows-yards2
+    customs: std::collections::HashMap<u32, Option<Vec<f64>>>,
 }
 
 impl<'a> ArchMeasures<'a> {
@@ -267,12 +382,19 @@ impl<'a> ArchMeasures<'a> {
         ArchMeasures {
             arch: bytes.and_then(|b| dfo_assets::arch3d::Arch3dFile::new(b).ok()),
             sizes: Default::default(),
+            customs: Default::default(),
         }
     }
 }
 
 impl dfo_rulesj::town_yards_law::MeasureHost for ArchMeasures<'_> {
     fn box_of(&mut self, id: u32, at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        // pkg-winrows-yards2
+        if let Some(p) = self.customs.entry(id).or_insert_with(|| custom_positions(id)).as_deref() {
+            return dfo_rulesj::town_yards_law::placed_model_box(Some(p), None, &at.map(f64::from));
+        }
+        let id = dfo_scene::townstand::town_bed_of(id).map_or(id, |(m, _)| m);
+        // pkg-winrows-yards2 end
         let arch = &mut self.arch;
         let size = *self.sizes.entry(id).or_insert_with(|| {
             let a = arch.as_mut()?;
@@ -281,11 +403,13 @@ impl dfo_rulesj::town_yards_law::MeasureHost for ArchMeasures<'_> {
         });
         dfo_rulesj::town_yards_law::placed_model_box(None, size, &at.map(f64::from))
     }
-    fn field_of(&self, _id: u32) -> Option<dfo_rulesj::town_yards_law::FieldSpec> {
-        None
+    fn field_of(&self, id: u32) -> Option<dfo_rulesj::town_yards_law::FieldSpec> {
+        // pkg-winrows-yards2: flatFields.js flatFieldFor over townStandIns.js TOWN_CROP_FIELDS
+        let f = dfo_scene::townstand::TOWN_CROP_FIELDS.iter().find(|f| f.0 == id)?;
+        Some(dfo_rulesj::town_yards_law::FieldSpec { range_x: f.1, range_z: f.2, noise: f.4 })
     }
-    fn mill_box(&mut self, _at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
-        None
+    fn mill_box(&mut self, at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        mill_body_box(at)
     }
 }
 
@@ -573,8 +697,10 @@ pub(crate) type RingPlace = (Loaded, Location, OwnBake, Option<(i32, i32)>);
 /// A pixel the game's rows leave empty: an exterior is the town the world host stands past the Bay (a capital's slice,
 /// an Arena place, the countryside's) on its ground, else its bare ground; a dungeon past the Bay is the lair of its
 /// kind on the pixel's lair cell (lairs stand past the Bay only, src/scenes/tamrielPlacesHost.js lairAt).
-// A capital's centre's dungeon is its castle (capital_castle_site); past the Bay the JS stands no other dungeon on an
-// Arena place or a countryside town (tamrielPlacesHost.js: a country row's dungeon is a lair's).
+/// A capital's centre's dungeon is its castle (capital_castle_site). Otherwise a capital, an Arena place or a
+/// country place has no dungeon under it: their templates hold none
+/// (arenaLocations.js arenaTemplates, tamrielCountry.js countryTemplates, tamrielCapitals.js), and a lair stands only
+/// where none of them does (tamrielPlacesHost.js lairFree, spawnStandHost.js _locationToBuild's order).
 fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool) -> Result<Loaded, String> {
     if matches!(place, Place::Dungeon { .. }) && in_bay(px, py) {
         return Err(format!("no dungeon on the Bay's pixel ({px}, {py})"));
@@ -587,6 +713,11 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
             let built = load_site(arena2, &site, online_size(&site, false))?;
             return Ok(Loaded::from_built(built, Kind::Dungeon));
         }
+        // pkg-winrows-mapyards: the town past the Bay takes its pixel before a lair
+        if town_stands_past(arena2, px, py)? {
+            return Err(format!("the town at ({px}, {py}) has no dungeon"));
+        }
+        // pkg-winrows-mapyards end
         let built = dfo_scene::build::load_lair(arena2, px, py, *kind as u32, g.climate()?)?;
         return Ok(Loaded::from_built(built, Kind::Dungeon));
     }
@@ -839,6 +970,26 @@ pub fn place_templates(arena2: &Path) -> Option<&'static Templates> {
     let t = Templates::new(&all_locations(&maps));
     Some(TEMPLATES.get_or_init(|| t))
 }
+
+// pkg-winrows-mapyards
+/// Whether a capital's slice, an Arena place or a country place stands on (px, py) past the Bay
+/// (tamrielPlacesHost.js standAt's first three), without laying it out.
+fn town_stands_past(arena2: &Path, px: i32, py: i32) -> Result<bool, String> {
+    if in_bay(px, py) {
+        return Ok(false);
+    }
+    let (Some(bake), Some(templates)) = (live_bake(arena2), place_templates(arena2)) else { return Ok(false) };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    Ok(place_at_with(bake, templates, &blocks, px, py, &country).is_some())
+}
+
+// pkg-winrows-mapyards end
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
 /// Also answers the grid's own blocks and a capital slice's centre pixel, for the stamp.
@@ -1033,6 +1184,33 @@ pub(crate) fn living_row_past_the_bay(
 
 #[cfg(test)]
 mod tests {
+    // pkg-winrows-mapyards
+    #[test]
+    fn kamers_mill_stands_in_a_yards_way() {
+        let w = super::windmills_for("FARMAA00.RMB");
+        assert_eq!(w.len(), 1);
+        assert!(super::windmills_for("TVRNAL01.RMB").is_empty());
+        let at = w[0].map(|v| v as f32);
+        let b = super::mill_body_box(&at).expect("a mill's body");
+        // inside the block's 102.4 m square, a body metres wide
+        assert!(b[0] > 0.0 && b[2] < 102.4 && b[1] > 0.0 && b[3] < 102.4 && b[2] - b[0] > 2.0, "{b:?}");
+    }
+    #[test]
+    fn a_town_past_the_bay_has_no_dungeon() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(bake) = dfo_scene::places::PlacesBake::load_default() else { return };
+        let Some(p) = bake.arena.first() else { return };
+        let (px, py) = (p.bx, p.by);
+        assert!(!dfo_terrain::in_bay(px, py));
+        if super::town_stands_past(&a, px, py).unwrap_or(false) {
+            let place = super::Place::Dungeon { px, py, kind: 0, region: String::new(), location: String::new() };
+            let e = super::load(&a, &place, true).err().expect("no dungeon under a town");
+            assert!(e.contains("has no dungeon"), "{e}");
+        }
+        assert!(!super::town_stands_past(&a, 100, 100).unwrap(), "the Bay's own rows answer there");
+    }
+    // pkg-winrows-mapyards end
+
     use super::*;
 
     /// capitalCastles.js capitalCastleBlocks: Alinor (past the Bay) borrows Daggerfall's halls, closed on four sides;
@@ -1291,3 +1469,37 @@ mod tests {
         assert!(load(&a, &Place::Dungeon { px: 500, py: 200, kind: 7, region: r2, location: l2 }, false).is_err());
     }
 }
+
+// pkg-winrows-yards2
+#[cfg(test)]
+mod yards2_tests {
+    use super::*;
+    use dfo_rulesj::town_yards_law::{LayoutModel, MeasureHost, MeasuredBlock};
+
+    #[test]
+    fn the_town_mods_registry_measures() {
+        let mut h = ArchMeasures::new(None);
+        assert_eq!(h.field_of(53212).map(|f| (f.range_x, f.range_z)), Some((35.0, 85.0)));
+        assert!(h.field_of(118).is_none());
+        let id = dfo_scene::townstand::RMBRP_STALLS[0].0;
+        let at = dfo_scene::mat::trs([0.0; 3], 0.0, 0.0, 0.0, [1.0; 3]);
+        assert!(h.box_of(id, &at).is_some(), "a pack stall is measured by its own geometry");
+        assert!(h.box_of(7, &at).is_none(), "no ARCH3D, no box");
+    }
+
+    #[test]
+    fn a_blocks_own_mill_is_a_mill() {
+        let m = |id| LayoutModel { model_id: id, matrix: [0.0; 16], record_index: None };
+        let mut b = MeasuredBlock { models: vec![m(41600), m(118)], ..Default::default() };
+        lay_block_mills(&mut b, "NOT_A_FARM.RMB", false, None);
+        assert_eq!((b.models.len(), b.windmills.len()), (1, 1));
+        let farm = dfo_scene::windmill::PLACEMENTS[0].block;
+        let mut b = MeasuredBlock::default();
+        lay_block_mills(&mut b, farm, false, None);
+        assert_eq!(b.models.len(), 1, "the placed mill's building");
+        let mut b = MeasuredBlock { windmills: vec![[0.0; 16]], ..Default::default() };
+        lay_block_mills(&mut b, farm, true, None);
+        assert!(b.models.is_empty() && b.windmills.is_empty(), "a served block stands only its own");
+    }
+}
+// pkg-winrows-yards2 end

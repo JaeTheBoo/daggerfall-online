@@ -60,6 +60,8 @@ pub mod tamriel_trace;
 // pkg-dungeon
 pub mod cyrodiil_zone;
 pub mod telegraph;
+// pkg-winrows-poistars
+pub mod theatre_stars;
 pub mod theatres;
 // shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not
 // stood in dfo-app. Drop the allow once a sinking or a boarding calls it.

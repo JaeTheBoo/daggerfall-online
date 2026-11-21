@@ -318,6 +318,43 @@ fn hall_templates(src: &WildSources) -> Vec<&Value> {
         .collect()
 }
 
+// pkg-winrows-mapyards: the day's halls and a hall's stand, for the map places' host (mapPlacesHost.js `hall`)
+/// The sources for a data folder, made once on a worker thread: None until done.
+pub fn shared_sources(arena2: &Path) -> Option<Arc<WildSources>> {
+    sources(arena2)
+}
+
+/// zoneHallsHost.js `activeOf`: the day's halls over the zone's mask, kept off the index's places and their
+/// neighbours (the same `free` as [`WildBook::drive`]).
+pub fn halls_of_day(src: &WildSources, day: f64) -> Vec<dfo_arena::wild::halls::WildHall> {
+    let Some(mask) = src.mask.as_ref() else { return Vec::new() };
+    let mut set = std::collections::HashSet::new();
+    for (x, y) in src.locations.iter().filter_map(pixel_of) {
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                set.insert((x as i64 + dx, y as i64 + dy));
+            }
+        }
+    }
+    let free = |x: f64, y: f64| !set.contains(&(x as i64, y as i64));
+    dfo_arena::wild::halls::wild_hall_picks(mask, &free, day, dfo_arena::wild::halls::WILD_HALL_POOL_MAX)
+}
+
+/// zoneHallsHost.js `standOf`: the hall's name (`Elite <template> (x,y)`) and region on a pixel, never over a
+/// place it did not make.
+pub fn hall_stand(src: &WildSources, x: i64, y: i64) -> Option<(String, f64)> {
+    if src.location_at(x, y).is_some() {
+        return None;
+    }
+    let templates = hall_templates(src);
+    let t = dfo_worldrules::spawned::pick_template(templates.len(), WDUN_SALT, x as f64, y as f64)
+        .and_then(|i| templates.get(i))?;
+    let name = t.get("name").and_then(Value::as_str).unwrap_or("");
+    let region = src.place_at(x, y).get("regionIndex").and_then(Value::as_f64).unwrap_or(-1.0);
+    Some((format!("Elite {name} ({x},{y})"), region))
+}
+// pkg-winrows-mapyards end
+
 #[cfg(test)]
 mod tests {
     use super::*;
