@@ -155,6 +155,14 @@ pub fn feed_chat(feed: &mut Feed, world: &mut NetWorld, panel: &ChatPanel, asks:
     feed.chat = Some(Box::new(world.chat.clone()));
 }
 
+/// The hub's picture online (the net world's SocialBook, src/net/social.js): the friends and party panel and the party
+/// HUD read one frame's view of it at `local_ms` (this machine's wall clock, as the book heard it).
+pub fn feed_social(feed: &mut Feed, world: &mut NetWorld, local_ms: f64) {
+    let v = world.social.view(local_ms);
+    feed.social = Some(Box::new(v.clone()));
+    feed.party = Some(Box::new(v));
+}
+
 /// The social panel and its crest as last uploaded (the arms' key and the picture).
 struct Social(SocialPanel, Option<(String, TexId)>);
 
@@ -663,6 +671,7 @@ mod tests {
     use dfo_net::chat_safety::SafetySeat;
     use dfo_net::ui::UiRoute;
     use dfo_ui_social::chat::LineAct;
+    use serde_json::json;
 
     fn presses(rows: Vec<LineAct>, out: &mut Vec<LinePress>) {
         for r in rows {
@@ -716,5 +725,21 @@ mod tests {
         assert_eq!(s.lines("local").last().map(|l| l.text.clone()), Some("hail".into()));
         assert_eq!(s.active(), "region");
         assert!(w.chat.open);
+    }
+
+    #[test]
+    fn the_party_hud_and_the_social_panel_read_the_hubs_picture() {
+        use dfo_net::relay::Event;
+        let mut w = NetWorld::new();
+        let member =
+            |acct: &str| json!({"acct": acct, "name": acct, "online": true, "seen": null, "peers": [], "p": null});
+        let party = json!({"t": "social", "k": "party", "acct": "aMe_x", "party": {"id": "P1_x", "leader": "aMe_x",
+            "members": [member("aMe_x"), member("aBob")]}});
+        w.heard_relay(&Event::Feature { on: "onSocial", args: vec![party] });
+        let mut feed = Feed::default();
+        feed_social(&mut feed, &mut w, 1000.0);
+        let social = feed.social.as_deref().expect("the panel's state");
+        assert_eq!(social.party().map(|p| p.members.len()), Some(2));
+        assert_eq!(feed.party.as_deref().map(|p| p.size()), Some(2));
     }
 }
