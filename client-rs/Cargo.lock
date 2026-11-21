@@ -1112,6 +1112,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesk"
+version = "0.1.0"
+dependencies = [
+ "dfo-arena",
+ "dfo-items",
+ "dfo-net",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-seats",
+ "dfo-sysa",
+ "dfo-terrain",
+ "dfo-trades",
+ "dfo-wire",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [

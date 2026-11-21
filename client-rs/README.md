@@ -358,3 +358,4 @@ runs each `conformance/rulesg/<part>.mjs` against the real JS; `cargo test -p df
 `crates/dfo-rulesg/README.md` lists what stays the host's and CLIENT-DECIDES.
 - `crates/dfo-rulesh` (`conformance/dfo-rulesh/`): the sea's and the deep's rules the drawing trace left - deep-water loot, fish and foes, the sea lanes past the Bay, Come Sail Away's deck bake, the crew exchange; its README lists every file, CLIENT-DECIDES and what stays the host's.
 `crates/dfo-rulesi` holds the dungeon, gate and event rules the drawing trace left (room claims, shelves, super dungeon, gates, delve sites, cross-levelling, card tables); its README lists every JS file's section and CLIENT-DECIDES.
+- `dfo-rulesk`: the net, realm and trade flag-backs (hit spell fields, commissions, realm deeds and refusals, stowed keys, where a story begins, who the open zone hides); `conformance/dfo-rulesk.fixture.mjs`, `crates/dfo-rulesk/README.md`.
