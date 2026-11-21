@@ -130,7 +130,6 @@ const ARENA_BLOCK: &str = "ARENADAG.RMB";
 /// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
 /// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
 /// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
-/// shortcut: no windmills (the Enhanced windmills layout is not laid in dfo-app).
 fn measured_block(
     x: usize,
     y: usize,
@@ -170,9 +169,10 @@ fn measured_block(
 }
 
 /// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
-/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model.
-/// shortcut: no custom models' own positions (the town mods' registry is not in dfo-app), no flat fields
-/// (flatFields.js), no mills (none laid).
+/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model. The other three answer
+/// none, as the JS does for this client: `custom` and `fieldOf` are the town mods' registries (townStandIns.js
+/// registerCustomModel, registerFlatField), installed only with a town pack, which dfo-app does not load; `millBox`
+/// reads the Enhanced windmills' layout, which dfo-app does not lay (MeasuredBlock::windmills stays empty).
 struct ArchMeasures<'a> {
     arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
     sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
