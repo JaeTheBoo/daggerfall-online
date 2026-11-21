@@ -489,8 +489,8 @@ impl Scenes3Hosts {
         self.ride.place(f.outside);
         let feet = [f.eye[0], f.eye[1] - dfo_motor::motor::EYE_HEIGHT, f.eye[2]];
         self.saddle.roll(if f.paused { 0.0 } else { f.dt }, feet, gallop);
-        // shortcut: no Horse Cart and Cargo runtime in the app: the read names no horse and no wagon, and the panel's
-        // key has no binding yet (toggle false). The upkeep's rows come off the save's pack under `upkeep_rules`.
+        // shortcut: no Horse Cart and Cargo runtime in the app: the read names no horse and no wagon. The upkeep's rows
+        // come off the save's pack under `upkeep_rules`.
         let ride = dfo_rulesl::saddle_read::RideIn::default();
         let upkeep =
             self.pack.as_deref().zip(self.sky).zip(self.upkeep_rules).map(|((items, (ms, _)), (care, wagon))| {
@@ -500,7 +500,7 @@ impl Scenes3Hosts {
             upkeep.as_ref().map_or((None, None, [0.0; 3]), |u| saddle::upkeep_read(u, self.ride.word()));
         let read = self
             .saddle
-            .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
+            .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, self.saddle.toggle)
             .cloned();
         self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
         self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);

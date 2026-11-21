@@ -1061,6 +1061,13 @@ impl Client {
             dfo_trades::upkeep::horse_care_rules(enhanced, Some(&care)),
             dfo_trades::upkeep::wagon_upkeep_rules(enhanced, Some(&wagon)),
         ));
+        // The panel's key (inputActions.js SaddlePanel). Its JS default F2 is GrabMode's here, so, as the JS leaves it when
+        // a file keeps GrabMode on F2, the action stands unbound until the player gives it a key.
+        self.scenes3.saddle.key(self.input.action_down(&self.screens.bindings, "SaddlePanel"));
+        // saddleHost.js onRequest: the panel's presses since the last frame
+        for r in std::mem::take(&mut self.panels.saddle_presses) {
+            self.scenes3.saddle.press(r, &mut host_out);
+        }
         self.panels.feed.saddle =
             self.scenes3.ride_frame(&hf, plus, staff_dragon, f64::from(self.cam.yaw), gallop, pref);
         // hosts3-feeds: the dev test room's ask, offline
