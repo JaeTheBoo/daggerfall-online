@@ -960,7 +960,7 @@ impl Client {
         if !front_up {
             if let Some(art) = self.screens.art.as_mut() {
                 let mut q = dfo_ui::Quads::new();
-                self.mounted.draw(&mut q, &art.fonts[3], f64::from(width), f64::from(height));
+                self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
                 if !q.is_empty() {
                     art.ui.draw(gpu, target, width, height, &q, None);
                 }
@@ -1434,8 +1434,10 @@ impl Client {
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
         // pkg-screens: a mounted modal takes the key first.
-        let taken = (down && self.mounted.key(&format!("{code:?}")))
-            || self.panel_key(code, down, repeat)
+        let taken = (down && {
+            let c = format!("{code:?}");
+            self.mounted.key(&c, crate::screens::typed(&c, false))
+        }) || self.panel_key(code, down, repeat)
             || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
@@ -1464,6 +1466,10 @@ impl Client {
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        // pkg-screens: a mounted modal takes the press first.
+        if !right && self.mounted.click(x, y) {
+            return true;
+        }
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
