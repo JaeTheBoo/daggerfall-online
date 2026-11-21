@@ -177,6 +177,12 @@ pub struct Driver {
     pub gold: super::gold_act::GoldActs,
     /// The card seat this body sits on (worldModes.js modes.seatPose): its feet in the room, its facing, its `st`.
     pub seat_pose: Option<([f64; 3], f64, i64)>,
+    /// The hall whose roll was asked for (its faction and region), while the chapter sheet is read.
+    roll: Option<(f64, i64, Option<&'static str>)>,
+    /// The spell maker's hall whose chapter band is being read (its guild and region), and the spells made this
+    /// sitting (the maker's inscribed box reads the count).
+    maker_band: Option<(dfo_society::guilds::GuildDef, i64)>,
+    spells_made: u32,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -396,6 +402,9 @@ impl Driver {
             records: None,
             gold: Default::default(),
             seat_pose: None,
+            roll: None,
+            maker_band: None,
+            spells_made: 0,
             logo_asked: None,
             logo: None,
             front,
@@ -672,6 +681,15 @@ impl Driver {
             }
             Done::Asked(asked) => {
                 let (ask, v) = *asked;
+                if ask.path == "/v1/chapters/list" {
+                    if let Some((g, r)) = self.maker_band.take() {
+                        let f = super::roll::hall_factor(g.faction_id as f64, r, Some(&v), now);
+                        super::roll::maker_rows(world, f, g.name, self.spells_made);
+                    }
+                    if let Some((f, r, no)) = self.roll.take() {
+                        super::roll::open_roll(world, f, r, no, Some(&v), now);
+                    }
+                }
                 if ask.path == "/v1/seats/records" {
                     if let Some(seat) = self.records.take() {
                         hall_of_records(world, &seat, &v);
@@ -972,6 +990,12 @@ impl Driver {
                 }
                 Intent::Ui(ask) if self.post_claim(ask, world) => continue,
                 Intent::Ui(ask) if self.inventory_step(ask, world) => continue,
+                // arrestFlow.js surrenderToChallenge: "come quietly" at the watch's stop goes to court as a surrender
+                // shortcut: a guard's blow (onGuardHit's surrender box) is not seen online; upgrade when hits name a guard
+                Intent::Ui(ask) if ask.screen == crate::hosts::windows::standing::SCREEN && ask.verb == "surrender" => {
+                    self.realm_act(world, "arrest", court::arrest_args(true), now);
+                    continue;
+                }
                 // courtHeld.js runHeldCourt: an arrest (a surrender's `1`) asks the home's `arrest`
                 Intent::Ui(ask) if ask.screen == court::ARREST_SCREEN && ask.verb == "Arrest" => {
                     let voluntary = ask.args.first().is_some_and(|v| v == "1");
@@ -1476,6 +1500,11 @@ impl Driver {
                 {
                     world.prison_days = Some(d);
                     world.set_door(Some("prison".into()));
+                }
+                // spellMakerWindow.js _buy's yes: the inscribed box and the reset, told on the maker's rows
+                if k == "spellMake" {
+                    self.spells_made += 1;
+                    super::roll::maker_made(world, self.spells_made);
                 }
                 match k {
                     "arrest" => court::arrested(cr.as_ref(), world, &mut self.said),
@@ -1984,6 +2013,27 @@ impl Driver {
         }
         let Ok(ask) = dfo_net::account_routes::account_seats_records(&seat["key"]) else { return };
         self.records = Some(seat);
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
+    /// worldModes.js makerFactor: the maker's hall's chapter sheet asked for; the rows stand at once at Steady's 1.
+    pub fn read_maker_band(&mut self, world: &mut NetWorld, g: dfo_society::guilds::GuildDef, region: i64, now: f64) {
+        super::roll::maker_rows(world, 1.0, g.name, self.spells_made);
+        if self.maker_band.is_some() || region < 0 {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_roll_list() else { return };
+        self.maker_band = Some((g, region));
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
+    /// world.js chapterRoll: the chapter sheet asked for (`accountRoll.list`), unless a read is out.
+    pub fn read_roll(&mut self, faction: f64, region: i64, refused: Option<&'static str>, now: f64) {
+        if self.roll.is_some() {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_roll_list() else { return };
+        self.roll = Some((faction, region, refused));
         self.send_route(UiRoute::Account(ask), now);
     }
 
