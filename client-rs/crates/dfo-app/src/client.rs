@@ -145,7 +145,7 @@ impl Client {
             hud,
             sprites: Sprites::new(arena2.clone()),
             audio: Audio::open(arena2.as_deref()),
-            arena2,
+            arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
             panels: Panels::default(),
@@ -188,7 +188,7 @@ impl Client {
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
-            stream: world::stream::Hosts::default(),
+            stream: world::stream::Hosts::new(arena2),
         }
     }
 
@@ -476,6 +476,13 @@ impl Client {
             self.quest.acts.says.drain(..).for_each(|t| h.text.say(&t));
         }
         let name = player.map(|p| p.name.as_str());
+        for t in self.stream.towns() {
+            use crate::hosts::living::PixelBuilds;
+            match t {
+                world::stream::living::TownEvent::Built(b) => self.living.town_built(*b),
+                world::stream::living::TownEvent::Dropped(k) => self.living.pixel_dropped(k),
+            }
+        }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));

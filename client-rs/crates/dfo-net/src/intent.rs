@@ -81,6 +81,15 @@ pub struct NetWorld {
     automap_key: Option<String>,
     /// The orders a safety answer carried (`data.order`: a mute's, a ban's), for every room to carry.
     orders: Vec<String>,
+    /// The game server's events past the room guard since the last frame ([`NetWorld::heard_gs`]).
+    gs: Vec<crate::gs::GsEvent>,
+    /// The approved POIs (`src/poi/poiFeed.js`): the game layer runs [`crate::poi_feed::pump`] on it once a frame and
+    /// the POI host reads its rows (`WorldSource::poi_rows`).
+    pub poi: crate::poi_feed::PoiBook,
+    /// The profession book's ground the gathering host stands from ([`crate::prof_ground`]): the game layer sets
+    /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
+    /// each answer to `prof.heard`.
+    pub prof: crate::prof_ground::ProfGround,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -346,6 +355,8 @@ impl NetWorld {
             if !(cell(&room) && cell(&self.room)) {
                 self.foes.clear();
             }
+            // the old room's welcome and frames not yet handed out are an old scene's
+            crate::gs_feed::left_room(&mut self.gs);
             self.room = room;
         }
         self.halos = halos;
@@ -414,6 +425,19 @@ impl NetWorld {
             // worldMinutes online: the shared clock through the relay's offset
             camps: self.sections.camps(dfo_travel::clock::shared_classic_minutes(relay)),
         }
+    }
+
+    /// What the game server session said (`GsSession::take_events`, its room `gs.room()`): a welcome or a frame of a
+    /// session in another room than the page's is an old scene's and is dropped (gsShadowHost.js: `ws !== sock`).
+    pub fn heard_gs(&mut self, session_room: Option<&str>, ev: crate::gs::GsEvent) {
+        if crate::gs_feed::of_room(&ev, session_room, self.room.as_deref()) {
+            self.gs.push(ev);
+        }
+    }
+
+    /// The game server's word since the last call, drained once.
+    pub fn gs_rows_now(&mut self) -> crate::gs_feed::GsRows {
+        crate::gs_feed::GsRows { events: std::mem::take(&mut self.gs) }
     }
 
     /// The staff messages' copies on the Staff tab (`log.push(STAFF_TAB, ...)`), and the tab kept on the bar once one
@@ -615,6 +639,18 @@ impl WorldSource for NetWorld {
 
     fn scene_rows(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(self.scene_rows_at(now_ms)))
+    }
+
+    fn gs_rows(&mut self) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.gs_rows_now()))
+    }
+
+    fn poi_rows(&self) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.poi.rows()))
+    }
+
+    fn gather_ground(&mut self, now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(self.prof.ground(now_ms)))
     }
 }
 

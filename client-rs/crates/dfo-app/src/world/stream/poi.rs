@@ -1,0 +1,323 @@
+//! The places of interest on the streamed ground (src/scenes/poiHost.js `frame`, `stand`, `place` and `takeDown`):
+//! every POI the approved feed puts on a built pixel is stood once its part meshes and pictures are held, placed on
+//! the ground under it, and taken down with its pixel or when the feed drops it. The feed's law is dfo-actors'
+//! `poi::feed`; the same-build and height rules are dfo-hosts' `land::poi`; the mesh is dfo-scene's `poi_mesh`.
+//!
+//! Departures, named: a POI stands whole in one frame once its bytes are held (the JS steps it under a 4 ms budget);
+//! a part's picture is its material's colour over its texture with no emission bake, no sampler and no blend sort
+//! (src/poi/poiRuntime.js bakeAlbedoSteps' rows and bleedClearSteps, bakeEmissionSteps are not applied); the part's
+//! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
+//! the online loop that asks the service for the feed and the assets (`missing`) is not in the app yet.
+
+use std::collections::HashMap;
+
+use dfo_actors::poi::feed::{AssetMemory, FeedEntry, PoiFeed};
+use dfo_actors::poi::runtime::{det3, material_look, TextureBook};
+use dfo_hosts::land::poi::{place_parts, poi_height, same_build, scene_part, POI_RETRY_MS};
+use dfo_render::{MeshData, MeshDraw, TexKey};
+use dfo_scene::poi_mesh::{decode_poi_mesh, PoiMesh};
+use serde_json::Value;
+
+use super::{BuiltPixel, PixelHost};
+use crate::world::TextureData;
+
+/// The POI pictures' texture archive (src/scenes/poiHost.js POI_TEXTURE_ARCHIVE's place among the made archives).
+const POI_ARCHIVE: u16 = 9103;
+
+/// One POI standing: the document it was built from and its parts' meshes, placed.
+struct Stood {
+    doc: Value,
+    draft: bool,
+    meshes: Vec<MeshData>,
+    /// The height it was placed at (NaN: no ground under it yet).
+    y: f64,
+}
+
+/// The POI host on the stream.
+#[derive(Default)]
+pub struct PoiStand {
+    pub feed: PoiFeed,
+    /// The meshes and pictures held, by sha256.
+    pub assets: AssetMemory,
+    /// The built pixels: key to (pixel, its corner in the scene).
+    pixels: HashMap<u32, ((i32, i32), [f32; 2])>,
+    standing: HashMap<String, Stood>,
+    /// A POI that would not stand, and when (it is tried again after POI_RETRY_MS).
+    failed: HashMap<String, f64>,
+    book: TextureBook,
+    /// The pictures made and not yet sent.
+    textures: Vec<TextureData>,
+    sent: HashMap<String, TexKey>,
+    /// The shas a wanted POI waits on, for the loop that asks the service.
+    pub missing: Vec<String>,
+}
+
+impl PixelHost for PoiStand {
+    fn built(&mut self, b: &BuiltPixel) {
+        let (x, y) = dfo_travel::world::world_pixel_of_key(b.key as i64);
+        self.pixels.insert(b.key, ((x as i32, y as i32), b.corner));
+    }
+    fn unbuilt(&mut self, key: u32) {
+        self.pixels.remove(&key);
+    }
+}
+
+impl PoiStand {
+    /// A new place: the feed and its bytes outlive it; only what stood on its pixels goes.
+    pub fn new_place(&mut self) {
+        let (feed, assets) = (std::mem::take(&mut self.feed), std::mem::take(&mut self.assets));
+        *self = PoiStand { feed, assets, ..PoiStand::default() };
+    }
+
+    /// `frame`: the POIs on the built pixels stood, placed and the rest taken down. `ground` is the drawn ground's
+    /// height at scene (x, z); `now` the wall clock (ms). Whether anything drawn changed.
+    pub fn frame(&mut self, ground: &dyn Fn(f64, f64) -> Option<f64>, now: f64) -> bool {
+        let mut want: HashMap<String, (FeedEntry, [f32; 2])> = HashMap::new();
+        for &((px, py), corner) in self.pixels.values() {
+            for e in self.feed.at_pixel(px as f64, py as f64) {
+                want.insert(e.id.clone(), (e.clone(), corner));
+            }
+        }
+        let before = self.standing.len();
+        // A draft and its live revision are two stands; a new document of another build stands again.
+        self.standing.retain(|id, s| {
+            want.get(id).is_some_and(|(e, _)| e.draft == s.draft && (e.doc == s.doc || same_build(&s.doc, &e.doc)))
+        });
+        let mut changed = before != self.standing.len();
+        self.missing.clear();
+        for (id, (e, corner)) in want {
+            if self.failed.get(&id).is_some_and(|&t| now - t < POI_RETRY_MS) {
+                continue;
+            }
+            let t = [corner[0] as f64, 0.0, corner[1] as f64];
+            let place = e.doc.get("place").cloned().unwrap_or(Value::Null);
+            let at = |k: &str| place.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+            let g = ground(t[0] + at("x"), t[2] + at("z")).unwrap_or(f64::NAN);
+            let y = poi_height(&place, g, t);
+            if let Some(s) = self.standing.get_mut(&id) {
+                let moved = !(y - s.y).abs().le(&dfo_hosts::land::poi::POI_Y_EPS);
+                if s.doc == e.doc && !moved {
+                    continue;
+                }
+                s.doc = e.doc.clone();
+            }
+            if !y.is_finite() {
+                continue;
+            }
+            match self.stand(&e, t, y) {
+                Ok(Some(meshes)) => {
+                    self.failed.remove(&id);
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, y });
+                    changed = true;
+                }
+                Ok(None) => {}
+                Err(why) => {
+                    eprintln!("dfo-app: POI {id} r{} would not stand ({why})", e.rev);
+                    self.failed.insert(id, now);
+                }
+            }
+        }
+        changed
+    }
+
+    /// The POIs' meshes standing now.
+    pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
+        self.standing.values().flat_map(|s| &s.meshes)
+    }
+
+    /// The pictures made since the last call.
+    pub fn textures(&mut self) -> Vec<TextureData> {
+        std::mem::take(&mut self.textures)
+    }
+
+    /// One POI's parts placed at height `y` in the pixel whose translation is `t`; None while a byte is not held.
+    fn stand(&mut self, e: &FeedEntry, t: [f64; 3], y: f64) -> Result<Option<Vec<MeshData>>, String> {
+        let parts = e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+        let mut meshes = Vec::new();
+        for p in parts {
+            let sha = p.get("mesh").and_then(Value::as_str).unwrap_or_default();
+            let Some(bytes) = self.assets.get(sha) else {
+                self.missing.push(sha.to_string());
+                continue;
+            };
+            meshes.push(decode_poi_mesh(bytes).map_err(|w| format!("part {}: {w}", p["key"]))?);
+        }
+        if !self.missing.is_empty() {
+            return Ok(None);
+        }
+        let bounds: Vec<_> =
+            meshes.iter().map(|m| (m.bounds_min.map(|v| v as f64), m.bounds_max.map(|v| v as f64))).collect();
+        let placed = place_parts(&e.doc, y, &bounds);
+        let mut out = Vec::new();
+        for ((p, mesh), at) in parts.iter().zip(&meshes).zip(&placed) {
+            let (model, _) = scene_part(at, t);
+            let materials = p.get("materials").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+            let mut keys = Vec::new();
+            for m in materials {
+                let Some(k) = self.look(m) else { return Ok(None) };
+                keys.push((k, m.get("twoSided").and_then(Value::as_bool).unwrap_or(false)));
+            }
+            out.push(part_mesh(mesh, &keys, model, det3(&at.local) < 0.0));
+        }
+        Ok(Some(out))
+    }
+
+    /// A material's picture's key, made once a look (its colour over its texture); None while the texture is not held.
+    fn look(&mut self, m: &Value) -> Option<TexKey> {
+        let look = material_look(m);
+        if let Some(&k) = self.sent.get(&look) {
+            return Some(k);
+        }
+        let image = match m.get("texture").and_then(Value::as_str) {
+            Some(sha) => {
+                let Some(bytes) = self.assets.get(sha) else {
+                    self.missing.push(sha.to_string());
+                    return None;
+                };
+                match crate::panels::decode_png_bytes(bytes) {
+                    Ok(i) => (i.width, i.height, i.rgba),
+                    Err(e) => {
+                        eprintln!("dfo-app: a POI picture {sha} did not decode ({e}); it is drawn white");
+                        (1, 1, vec![255; 4])
+                    }
+                }
+            }
+            None => (1, 1, vec![255; 4]),
+        };
+        let key = TexKey::new(POI_ARCHIVE, self.book.record_of(&look) as u16, 0);
+        self.textures.push(TextureData::plain(key, image.0, image.1, albedo(image.2, m)));
+        self.sent.insert(look, key);
+        Some(key)
+    }
+}
+
+/// bakeAlbedoSteps' colour: the picture through the material's colour, its alpha cut or kept (rows as decoded).
+fn albedo(mut rgba: Vec<u8>, m: &Value) -> Vec<u8> {
+    let c: Vec<f64> = (0..4)
+        .map(|i| m.get("color").and_then(|c| c.get(i)).and_then(Value::as_f64).unwrap_or(1.0).clamp(0.0, 1.0))
+        .collect();
+    let alpha = m.get("alpha").and_then(Value::as_str).unwrap_or("opaque");
+    let cut = m.get("cutoff").and_then(Value::as_f64).unwrap_or(0.5).clamp(0.0, 1.0);
+    for px in rgba.chunks_exact_mut(4) {
+        for k in 0..3 {
+            px[k] = (px[k] as f64 * c[k]).round() as u8;
+        }
+        let a = px[3] as f64 / 255.0 * c[3];
+        px[3] = match alpha {
+            "blend" => (a * 255.0).round() as u8,
+            "cutout" if a < cut => 0,
+            _ => 255,
+        };
+    }
+    rgba
+}
+
+/// A part's mesh in the scene: one draw a submesh in its material's picture, a two-sided one's back faces added, the
+/// winding turned when its matrix mirrors.
+fn part_mesh(m: &PoiMesh, keys: &[(TexKey, bool)], model: [f32; 16], mirrored: bool) -> MeshData {
+    let mut indices = Vec::with_capacity(m.indices.len());
+    let mut draws = Vec::new();
+    for (&(start, count), &(texture, two)) in m.submeshes.iter().zip(keys) {
+        let first = indices.len() as u32;
+        let run = &m.indices[start as usize..(start + count) as usize];
+        for tri in run.chunks_exact(3) {
+            let (a, b, c) = (tri[0], tri[1], tri[2]);
+            indices.extend(if mirrored { [a, c, b] } else { [a, b, c] });
+            if two {
+                indices.extend(if mirrored { [a, b, c] } else { [a, c, b] });
+            }
+        }
+        draws.push(MeshDraw { first_index: first, index_count: indices.len() as u32 - first, texture });
+    }
+    MeshData { positions: m.positions.clone(), normals: m.normals.clone(), uvs: m.uvs.clone(), indices, draws, model }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dfo_intent::world_pixel_key;
+    use dfo_scene::poi_mesh::encode_poi_mesh;
+    use serde_json::json;
+
+    const MESH_SHA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    /// One triangle, a metre high.
+    fn tri() -> Vec<u8> {
+        let m = PoiMesh {
+            positions: vec![0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+            normals: vec![0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0],
+            uvs: vec![0.0; 6],
+            indices: vec![0, 1, 2],
+            wide: false,
+            submeshes: vec![(0, 3)],
+            bounds_min: [0.0; 3],
+            bounds_max: [1.0, 1.0, 0.0],
+        };
+        encode_poi_mesh(&m).unwrap()
+    }
+
+    fn feed_at(px: i32, py: i32, color: f64) -> PoiFeed {
+        let mut material = dfo_actors::poi::law::default_material();
+        material["color"] = json!([color, 1.0, 1.0, 1.0]);
+        let doc = json!({
+            "v": 1, "id": "poi-0123456789ab", "name": "A cairn",
+            "place": { "px": px, "py": py, "x": 100.0, "z": 200.0, "y": 0.5, "ground": "snap",
+                       "r": [0.0, 0.0, 0.0, 1.0], "s": 1.0 },
+            "parts": [{ "key": "stone", "mesh": MESH_SHA, "collide": "none", "shadow": false,
+                        "materials": [material],
+                        "t": [0.0, 0.0, 0.0], "r": [0.0, 0.0, 0.0, 1.0], "s": [1.0, 1.0, 1.0] }],
+        });
+        let problems = dfo_actors::poi::law::poi_doc_problems(&doc, false);
+        assert!(
+            problems.is_empty(),
+            "{:?}",
+            problems.iter().map(dfo_actors::poi::law::problem_line).collect::<Vec<_>>()
+        );
+        let mut f = PoiFeed::new();
+        assert!(f.take(&json!({ "v": 3, "pois": [{ "id": "poi-0123456789ab", "rev": 1, "doc": doc }] }), None));
+        f
+    }
+
+    #[test]
+    fn a_poi_stands_on_its_built_pixel_past_the_bay_on_the_ground_and_leaves_with_it() {
+        // TAMRIEL-WIDE: a pixel past the Bay's west edge.
+        let (px, py) = (-40, 260);
+        let mut h = PoiStand { feed: feed_at(px, py, 0.5), ..PoiStand::default() };
+        let corner = [-819.2, 409.6];
+        let key = world_pixel_key(px, py);
+        h.built(&BuiltPixel { key, corner, pit: None });
+        let flat = |_: f64, _: f64| Some(12.0);
+        assert!(!h.frame(&flat, 0.0), "nothing stands before its mesh is held");
+        assert_eq!(h.missing, [MESH_SHA]);
+        h.assets.remember(MESH_SHA, tri());
+        assert!(h.frame(&flat, 0.0));
+        let m: Vec<_> = h.meshes().collect();
+        assert_eq!(m.len(), 1);
+        // snap: the ground (12) plus its place's y (0.5), at its pixel's corner plus its place.
+        assert_eq!([m[0].model[12], m[0].model[13], m[0].model[14]], [-719.2, 12.5, 609.6]);
+        let tex = h.textures();
+        assert_eq!(tex.len(), 1);
+        assert_eq!(tex[0].rgba, [128, 255, 255, 255], "the material's colour over white");
+        assert!(!h.frame(&flat, 0.0), "a frame with nothing new changes nothing");
+        // the ground moves under it: placed again
+        assert!(h.frame(&|_, _| Some(20.0), 0.0));
+        assert_eq!(h.meshes().next().unwrap().model[13], 20.5);
+        h.unbuilt(key);
+        assert!(h.frame(&flat, 0.0));
+        assert_eq!(h.meshes().count(), 0);
+    }
+
+    #[test]
+    fn a_pixel_not_built_stands_nothing_and_a_new_look_rebuilds() {
+        let mut h = PoiStand { feed: feed_at(500, 200, 1.0), ..PoiStand::default() };
+        h.assets.remember(MESH_SHA, tri());
+        h.built(&BuiltPixel { key: world_pixel_key(501, 200), corner: [0.0; 2], pit: None });
+        assert!(!h.frame(&|_, _| Some(0.0), 0.0));
+        assert_eq!(h.meshes().count(), 0);
+        h.built(&BuiltPixel { key: world_pixel_key(500, 200), corner: [0.0; 2], pit: None });
+        assert!(h.frame(&|_, _| Some(0.0), 0.0));
+        h.feed = feed_at(500, 200, 0.0);
+        assert!(h.frame(&|_, _| Some(0.0), 0.0), "the same build in a new colour stands again");
+        assert_eq!(h.textures().len(), 2);
+    }
+}

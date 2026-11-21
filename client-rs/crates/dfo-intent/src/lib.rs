@@ -744,6 +744,25 @@ pub trait WorldSource {
     fn scene_rows(&mut self, _now_ms: f64) -> Option<Box<dyn std::any::Any>> {
         None
     }
+    /// The game server's word since the last call, drained once, past the room guard (a welcome or a frame of an old
+    /// room's session is dropped): dfo-net's `gs_feed::GsRows`, its events in order for `gs_hosts::GsHosts::route`, and
+    /// `GsRows::frames(host)` for a host that only shows them. None for a source that hears no game server.
+    fn gs_rows(&mut self) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
+
+    /// The approved POIs the world's POI host stands (src/scenes/poiHost.js over src/poi/poiFeed.js), in that source's
+    /// own rows type for the app to downcast (dfo-net's `poi_feed::PoiRows`); None for a source that hears no feed.
+    fn poi_rows(&self) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
+
+    /// The gathering host's ground at `now_ms` (the shared clock's wall time): the profession book's word and each stood
+    /// pixel's and the dungeon's nodes of the day, in the source's own rows type for the app to downcast (dfo-net's
+    /// `prof_ground::GatherGround`); None for a source with no profession book.
+    fn gather_ground(&mut self, _now_ms: f64) -> Option<Box<dyn std::any::Any>> {
+        None
+    }
 }
 
 #[cfg(test)]
