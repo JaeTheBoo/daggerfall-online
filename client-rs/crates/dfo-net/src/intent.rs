@@ -33,6 +33,8 @@ pub struct NetWorld {
     door: Option<String>,
     /// The roll tracker's lease (npcRollTracker.js): `home.<mark>` on a home, the join's lease otherwise.
     pub roll_lease: Option<String>,
+    /// The sentence's days a court's answer told, shown at the prison door (courtActs.js `answered`'s `d`).
+    pub prison_days: Option<i64>,
     /// The character's standing the tracker reads: the save's `factionRep`.
     pub roll_values: Option<Value>,
     /// The save's `guildMemberships`, for the tracker.
@@ -295,6 +297,7 @@ impl NetWorld {
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
+            p.prison_days = self.prison_days;
             p.map_marks = self.marks.clone();
             crate::item_icons::fill_icons(&mut p);
             p
@@ -316,6 +319,7 @@ impl NetWorld {
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
             p.door = door.clone();
+            p.prison_days = self.prison_days;
         }
         self.door = door;
     }
