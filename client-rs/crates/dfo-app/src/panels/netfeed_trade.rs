@@ -52,7 +52,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // marketTab.js region(): the region the player stands in (PlayerGPS.CurrentRegionIndex), which the market's and
     // the stalls' reads carry; nothing else on the client fills it
     if let Some(dfo_intent::Place::Exterior { px, py, .. }) = &world.view().place {
-        if let Some(r) = region_at(i32::from(*px), i32::from(*py)) {
+        if let Some(r) = region_at(*px, *py) {
             world.books.social.region = Some(i64::from(r));
         }
     }
