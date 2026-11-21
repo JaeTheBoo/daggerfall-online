@@ -22,6 +22,7 @@ pub mod grant_law;
 pub mod gs;
 pub mod gs_feed;
 pub mod gs_hosts;
+pub mod guild_view;
 pub mod haul_cards;
 pub mod hud_events;
 pub mod identity;
