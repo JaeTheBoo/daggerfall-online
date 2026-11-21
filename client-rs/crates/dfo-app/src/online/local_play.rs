@@ -470,8 +470,10 @@ fn local_play() {
     let foe = (0..256).find(|m| hide_of_foe(*m as f64).is_some_and(|h| h.tier == 1.0)).unwrap_or(0);
     let at = [feet[0] + 1.0, feet[1], feet[2]];
     let mut bodies = Bodies::default();
-    bodies.stamp(1, foe, at, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
-    let body = bodies.nodes(|_| Some(at), &[SKINNING_KNIFE.template_index], now_ms).pop();
+    bodies.stamp(1, foe, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
+    let lies =
+        dfo_rulesq::hunt_bodies::PoolFoe { dead: true, corpse: true, entity: Some(1), at: Some(at), loot_key: None };
+    let body = bodies.nodes("street", &[lies], &[SKINNING_KNIFE.template_index], now_ms).pop();
     r.online().driver.last_harvest = None;
     let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
