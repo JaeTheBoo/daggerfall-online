@@ -80,8 +80,30 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let count = |locked| sb::stone_count_of(&items, &sb::stones_locked(&items, locked)) as i64;
     let now_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
-    feed.broker =
-        Some(Box::new(LiveBroker { purse: (count(false), count(true)), turns_in: sb::broker_turns_in(now_ms) }));
+    // sigilBroker.js brokerStock: the day's six wares, each with brokerOfferState over the pack's stones.
+    // shortcut: `bought` (the save's SigilBroker record) is not on the feed: a ware bought today shows Buy until the
+    // service refuses it; upgrade once the save's mod data is on the net world.
+    let day = sb::broker_day(now_ms);
+    let offers = super::trade_rules::broker::stock_of_day(day)
+        .iter()
+        .map(|w| {
+            let st = sb::broker_offer_state(Some(&w.offer()), &items, &[], Some(day));
+            BrokerOffer {
+                name: w.item.get("name").and_then(Value::as_str).unwrap_or("A ware").to_string(),
+                set_line: super::trade_rules::broker::set_line(w),
+                price: w.price as i64,
+                state: dfo_ui_social::broker::OfferState {
+                    ok: st["ok"] == Value::Bool(true),
+                    reason: st["reason"].as_str().unwrap_or("").to_string(),
+                },
+            }
+        })
+        .collect();
+    feed.broker = Some(Box::new(LiveBroker {
+        purse: (count(false), count(true)),
+        turns_in: sb::broker_turns_in(now_ms),
+        offers,
+    }));
     // the Elite Breach's windows open from the start's door word (NetWorld::set_door)
     let door = world.player().and_then(|p| p.door.clone());
     let eg_door = matches!(door.as_deref(), Some("egstart" | "egboard"));
@@ -193,12 +215,12 @@ impl MarketState for LiveMarket {
 struct LiveBroker {
     purse: (i64, i64),
     turns_in: f64,
+    offers: Vec<BrokerOffer>,
 }
 
 impl BrokerState for LiveBroker {
-    // shortcut: sigilBroker.js brokerStock mints the day's six wares (the item mint is unported); no offers show
     fn offers(&self) -> Vec<BrokerOffer> {
-        Vec::new()
+        self.offers.clone()
     }
     fn purse(&self) -> (i64, i64) {
         self.purse
