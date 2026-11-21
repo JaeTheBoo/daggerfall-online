@@ -11,7 +11,6 @@
 // town, the sea, the vendor, the ether, the starts); each keeps its allow until a source feeds it and a window presses
 // it.
 pub mod atlas;
-#[allow(dead_code)]
 pub mod boot_start;
 pub mod captain;
 pub mod corpse;
@@ -28,7 +27,6 @@ pub mod event_board;
 pub mod feed;
 #[allow(dead_code)]
 pub mod fleet;
-#[allow(dead_code)]
 pub mod foe_traits;
 pub mod harbour;
 pub mod homes_boot;
@@ -42,18 +40,14 @@ pub mod portal_stone;
 pub mod potion;
 pub mod realm_hold;
 pub mod realm_home;
-#[allow(dead_code)]
 pub mod region_chase;
 #[allow(dead_code)]
 pub mod roll_notice;
 #[allow(dead_code)]
 pub mod spawn;
 pub mod standing;
-#[allow(dead_code)]
 pub mod starts;
-#[allow(dead_code)]
 pub mod station_fee;
-#[allow(dead_code)]
 pub mod town_econ;
 #[allow(dead_code)]
 pub mod town_panel;
@@ -61,11 +55,9 @@ pub mod town_panel;
 pub mod town_walk;
 #[allow(dead_code)]
 pub mod travel_fare;
-#[allow(dead_code)]
 pub mod vendor;
 #[allow(dead_code)]
 pub mod warden;
-#[allow(dead_code)]
 pub mod zone_halls;
 
 use dfo_intent::{Intent, Player, UiAsk, WorldView};
@@ -189,6 +181,9 @@ pub struct WindowHosts {
     pub csa_map: csa_map::CsaMap,
     /// The last frame's rows, for the draw and the tests.
     pub last: WinOut,
+    // pkg-winrows-step
+    /// The town the economy last witnessed (its map id), so a town walked into is witnessed once per entry.
+    pub econ_witnessed: Option<f64>,
 }
 
 impl WindowHosts {
@@ -214,6 +209,8 @@ impl WindowHosts {
         for a in rows.answers() {
             out.take(self.answer(&a));
         }
+        // pkg-winrows-step
+        out.take(self.step_events(rows));
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
@@ -275,12 +272,85 @@ impl WindowHosts {
                 let hit = corpse::CorpsePrefabs::spell_hit(&spell).to_string();
                 WinOut { intents: vec![ask(corpse::SCREEN, "hit", &[&key, &hit])], ..Default::default() }
             }
+            // pkg-winrows-step: src/ui/startChoice.js `_onAnswer(id)` -> src/scenes/startsHost.js `choose`; the Plus
+            // page's Press/Pick carry the option's index, the classic page's answer its key.
+            (starts::SCREEN | "startChoice", "Press" | "Pick" | "choose" | "Answer") => {
+                let key = match arg(0).parse::<usize>() {
+                    Ok(i) => self.starts.options("").get(i).map(|o| o.key.clone()).unwrap_or_default(),
+                    Err(_) => arg(0).to_string(),
+                };
+                self.starts.choose(&key)
+            }
             (harbour::SCREEN, "Near") => {
                 self.harbour.near((num(0) as i32, num(1) as i32), &|x, y| rows.port_towns(x, y));
                 WinOut::default()
             }
             _ => WinOut::default(),
         }
+    }
+
+    // pkg-winrows-step
+    /// The event-wired hosts (src/scenes/*Host.js hooks, one per [`feed::HostWord`]) and the town economy's witness
+    /// (src/scenes/townEconHost.js `witness`, called by the world as a town is walked into).
+    fn step_events(&mut self, rows: &dyn WindowRows) -> WinOut {
+        use feed::HostWord as W;
+        let said = |s: String| WinOut { says: vec![s], ..Default::default() };
+        let mut out = WinOut::default();
+        let here = rows.econ_town();
+        if here.map(|t| t.0) != self.econ_witnessed {
+            self.econ_witnessed = here.map(|t| t.0);
+            if let Some((map, ty, px, py)) = here {
+                out.take(self.town_econ.witness(rows.online(), map, ty, px, py).unwrap_or_default());
+            }
+        }
+        for w in rows.host_words() {
+            out.take(match w {
+                W::BootUnreached => self.boot_start.unreached(),
+                W::LockMet { mut items, level, skill, agility, ask, gentle } => {
+                    let p = dfo_trades::lockpick::host::Picker { items: &mut items, level, skill, agility };
+                    self.lockpick.begin(&p, ask, gentle)
+                }
+                W::LockAnswer { mut items, answer } => self.lockpick.answer(&mut items, &answer),
+                W::PieceArrived { name, home } => said(market_pieces::MarketPieces::arrived_line(&name, home)),
+                W::OrderHeld { reply, lent } => WinOut {
+                    says: order_house::OrderHouseHold::held(&reply, lent).into_iter().collect(),
+                    ..Default::default()
+                },
+                W::VendorHome { vendor, own, owner } => {
+                    self.vendor.open_home_vendor(rows.market_open(), &vendor, own, &owner)
+                }
+                W::VendorStocked(r) => {
+                    self.vendor.stocked(&r);
+                    WinOut::default()
+                }
+                W::PotionOpen => self.potion.open(),
+                W::StationWork { through_home, station, fee, free_room } => {
+                    self.station_fee.press(through_home, &station, fee, free_room)
+                }
+                W::FoeWire { key, name, wire } => self.foe_traits.read(&key, &name, &wire),
+                W::LordMet { name, words } => foe_traits::FoeTraits::lord_met(&name, &words),
+                W::FoeGone(key) => {
+                    self.foe_traits.forget(&key);
+                    WinOut::default()
+                }
+                W::HallsHeard { day, halls } => {
+                    self.zone_halls.heard(day, halls);
+                    WinOut::default()
+                }
+                W::ChaseFrame { from, frame, me, hidden } => {
+                    self.region_chase.hear(&from, &frame, me, hidden);
+                    WinOut::default()
+                }
+                W::ChaseRoom { list, me } => {
+                    self.region_chase.room(&list, me);
+                    WinOut::default()
+                }
+                W::TownCommand { text, region } => {
+                    self.town_econ.command(&text, rows.online(), region).unwrap_or_default()
+                }
+            });
+        }
+        out
     }
 
     /// The world's answer to a host's request, by its screen: the atlas's check, the mentor's word, the order
@@ -415,5 +485,89 @@ mod tests {
         assert_eq!(out.says.len(), 3, "{:?}", out.says);
         assert!(out.says[0].starts_with("[atlas] 1 block reference"));
         assert!(h.atlas.report.is_some());
+    }
+
+    // pkg-winrows-step
+    struct Words(Vec<feed::HostWord>, Option<(f64, f64, i32, i32)>);
+    impl WindowRows for Words {
+        fn host_words(&self) -> Vec<feed::HostWord> {
+            self.0.clone()
+        }
+        fn econ_town(&self) -> Option<(f64, f64, i32, i32)> {
+            self.1
+        }
+        fn online(&self) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn the_event_hosts_are_stepped_by_their_words() {
+        use feed::HostWord as W;
+        use serde_json::json;
+        let mut h = WindowHosts::new();
+        let rows = Words(
+            vec![
+                W::BootUnreached,
+                W::PieceArrived { name: "Sword".into(), home: true },
+                W::PotionOpen,
+                W::LordMet { name: "Lord".into(), words: vec!["Wrathful".into()] },
+                W::HallsHeard { day: 3.0, halls: Vec::new() },
+                W::ChaseRoom { list: Vec::new(), me: None },
+                W::FoeGone("f1".into()),
+                W::VendorStocked(json!({})),
+                W::TownCommand { text: "/town audit".into(), region: Some(1) },
+                W::StationWork { through_home: false, station: "anvil".into(), fee: 5.0, free_room: None },
+            ],
+            None,
+        );
+        let out = press(&mut h, &rows, "none", "none", &[]);
+        assert_eq!(out.opens, vec![PanelId::Potion], "the potion maker opened");
+        assert!(out.says.len() >= 3, "boot, piece and lord said: {:?}", out.says);
+        assert_eq!(h.zone_halls.day, Some(3.0));
+        assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.screen == town_econ::SCREEN)), "/town sent");
+    }
+
+    #[test]
+    fn a_lock_met_reaches_the_lockpick_door() {
+        let mut h = WindowHosts::new();
+        let ask_ = dfo_trades::lockpick::host::LockAsk {
+            lock: 5.0,
+            chance: 50.0,
+            key: "k".into(),
+            what: None,
+            exterior: true,
+            tail: dfo_trades::lockpick::host::Tail::Plain,
+        };
+        let w = feed::HostWord::LockMet {
+            items: Vec::new(),
+            level: 1.0,
+            skill: 30.0,
+            agility: 50.0,
+            ask: ask_,
+            gentle: false,
+        };
+        let out = press(&mut h, &Words(vec![w], None), "none", "none", &[]);
+        assert_eq!(out.says.len(), 1, "no pick carried: {out:?}");
+    }
+
+    #[test]
+    fn a_town_walked_into_is_witnessed_once() {
+        let mut h = WindowHosts::new();
+        let rows = Words(Vec::new(), Some((70.0, 0.0, 10, 20)));
+        let first = press(&mut h, &rows, "none", "none", &[]);
+        let again = press(&mut h, &rows, "none", "none", &[]);
+        assert!(again.intents.is_empty(), "once per entry");
+        let _ = first; // the location type decides whether it is an economy town (town_econ's own test)
+    }
+
+    #[test]
+    fn a_start_pressed_is_chosen() {
+        let mut h = WindowHosts::new();
+        let key = h.starts.options("")[0].key.clone();
+        let out = press(&mut h, &NoRows, "startChoice", "Pick", &["0"]);
+        assert_eq!(out.intents, vec![ask(starts::SCREEN, "choose", &[&key])]);
+        let out = press(&mut h, &NoRows, starts::SCREEN, "choose", &[&key]);
+        assert_eq!(out.intents.len(), 1);
     }
 }
