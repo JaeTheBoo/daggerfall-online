@@ -1552,7 +1552,11 @@ pub fn ql_take(args: &[String], save: &mut Value) -> bool {
     let Some(offers) = save.pointer_mut("/quest/questlines/offers").and_then(Value::as_array_mut) else {
         return false;
     };
-    let Some(i) = offers.iter().position(|o| o.get("id").is_some_and(|v| v.to_string() == id)) else { return false };
+    let Some(i) = offers.iter().position(|o| {
+        o.get("id").is_some_and(|v| v.as_str() == Some(id) || v.as_i64().is_some_and(|n| id.parse() == Ok(n)))
+    }) else {
+        return false;
+    };
     let Some(piece) = offers[i].pointer(&format!("/pieces/{index}")).cloned() else { return false };
     let offer = offers.remove(i);
     if piece.get("named") == Some(&Value::Bool(true)) {
