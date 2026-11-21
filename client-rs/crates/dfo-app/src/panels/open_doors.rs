@@ -284,18 +284,19 @@ impl Doors {
                     ("market", "List") => open.push(PanelId::PackPick),
                     // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
                     // CLIENT-DECIDES: Holdings opens its first section the feed has (stable, revenants, collections)
-                    ("pause", "PauseTab") => match a.args.first().map(String::as_str) {
-                        Some("growth") => open.push(PanelId::Growth),
-                        Some("family") => open.push(PanelId::Family),
-                        // enhancedMenu.js drawTutorialsPane: the Tutorials tab's pane
-                        Some("tutorials") => open.push(PanelId::Tutorials),
-                        // shortcut: the Quests tab's questline cards stand as their own window over the journal
-                        Some("quests") => open.push(PanelId::Questlines),
-                        Some("holdings") => {
-                            open.extend([PanelId::Stable, PanelId::Revenants, PanelId::Collections]);
-                        }
-                        _ => {}
-                    },
+                    // shortcut: the Quests tab's questline cards stand as their own window over the journal
+                    ("pause", "PauseTab") => {
+                        let row = match a.args.first().map(String::as_str) {
+                            Some("growth") => "Growth",
+                            Some("family") => "Family",
+                            // enhancedMenu.js drawTutorialsPane: the Tutorials tab's pane
+                            Some("tutorials") => "Tutorials",
+                            Some("quests") => "Quests",
+                            Some("holdings") => "Holdings",
+                            _ => "",
+                        };
+                        open.extend(super::openers::menu_openers(row)); // pkg-panels-acct: the openers' table
+                    }
                     ("pvpmenu", _) => self.pvp.answer(a),
                     // tutorials.js markTutorialsSeen / setTutorialPopups / the pane's Show all again, on the prefs
                     ("tutorials", verb) => {

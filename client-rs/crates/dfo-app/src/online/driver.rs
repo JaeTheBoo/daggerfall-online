@@ -114,6 +114,10 @@ enum Done {
     Sea(Box<super::sea::SeaAnswer>),
     /// The guild logo's file (its id, its bytes), or an empty file where it could not be read.
     Logo(String, Vec<u8>),
+    /// The join's save put answered (realmSaves.js realmPut), or its leave.
+    Put(Value),
+    #[allow(dead_code)] // the play-as's leave
+    Left(Value),
 }
 
 /// The online driver.
@@ -188,6 +192,14 @@ pub struct Driver {
     pub room: Option<String>,
     /// The seat whose Hall of Records was asked for (worldModes.js `recordsReading`: one read at a time).
     records: Option<serde_json::Value>,
+    /// The hall whose roll was asked for (its faction and region), while the chapter sheet is read.
+    roll: Option<(f64, i64, Option<&'static str>)>,
+    /// The spell maker's hall whose chapter band is being read (its guild and region), and the spells made this
+    /// sitting (the maker's inscribed box reads the count).
+    maker_band: Option<(dfo_society::guilds::GuildDef, i64)>,
+    /// The join's save with no home (realmSaves.js createRealmSession): its session and the put out.
+    rest: Option<super::rest_save::RestSave>,
+    spells_made: u32,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -419,6 +431,10 @@ impl Driver {
             place: None,
             room: None,
             records: None,
+            roll: None,
+            maker_band: None,
+            rest: None,
+            spells_made: 0,
             logo_asked: None,
             logo: None,
             front,
@@ -526,27 +542,22 @@ impl Driver {
                     drop(password);
                     self.call("/v1/auth/login".into(), Some(body), Done::SignedIn);
                 }
-                FrontAsk::Pick(id) => {
-                    self.picked = self.front.lock().rows.iter().find(|r| r.id == id).cloned();
-                    *self.character.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.clone());
-                    world.books.social.character = Some(id.clone());
-                    if self.home_on {
-                        // realmHome.js openHomeBoot: a home's token, then the hello on the home's socket
-                        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
-                        let body = dfo_net::realm_session::home_token_body(&id);
-                        self.rt.spawn(async move {
-                            let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
-                            let _ = tx.send(Done::HomeToken(id, v));
-                        });
-                    } else {
-                        self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
-                    }
-                }
+                FrontAsk::Pick(id) => self.pick(id, world),
             }
         }
         while let Ok(done) = self.rx.try_recv() {
             self.heard(done, world, now);
         }
+        // realmSaves.js: the device copy's clock, onlineCheckpoint.js's periodic checkpoint, and the drain's next put
+        if let Some(r) = self.rest.as_mut() {
+            r.session.tick(now);
+            if r.due(now) {
+                if let Some(save) = self.entity.as_ref() {
+                    r.checkpoint(save, true, now);
+                }
+            }
+        }
+        self.pump_rest();
         // the profession book's reads, on gatherHost.js tick's schedule (the book keeps the wall clock)
         for a in world.prof.take_asks(wall_ms()) {
             let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
@@ -583,6 +594,64 @@ impl Driver {
     /// sign-in's secret and the runtime.
     pub(crate) fn craft_parts(&self) -> (Account, Option<String>, tokio::runtime::Handle) {
         (self.account.clone(), self.secret(), self.rt.handle().clone())
+    }
+
+    /// A character picked: through its home, or the join's REST session with none.
+    fn pick(&mut self, id: String, world: &mut NetWorld) {
+        self.picked = self.front.lock().rows.iter().find(|r| r.id == id).cloned();
+        *self.character.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.clone());
+        world.books.social.character = Some(id.clone());
+        if self.home_on {
+            // realmHome.js openHomeBoot: a home's token, then the hello on the home's socket
+            let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+            let body = dfo_net::realm_session::home_token_body(&id);
+            self.rt.spawn(async move {
+                let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
+                let _ = tx.send(Done::HomeToken(id, v));
+            });
+        } else {
+            self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
+        }
+    }
+
+    /// The join's put, once none is out.
+    fn pump_rest(&mut self) {
+        let Some(put) = self.rest.as_mut().and_then(|r| r.take_put()) else { return };
+        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+        self.rt.spawn(async move {
+            let v = account.put_save(secret.as_deref(), &put).await;
+            let _ = tx.send(Done::Put(v));
+        });
+    }
+
+    /// The save's state for a save window or a play-as (realmSaves.js `savedAt`, `lost`, `busy`): the join's
+    /// session's, None while a home holds the character or nothing is joined.
+    pub fn save_status(&self) -> Option<super::rest_save::SaveStatus> {
+        self.rest.as_ref().map(|r| r.status())
+    }
+
+    /// realmSaves.js leave: the last save handed over, then the lease given up once the put drains.
+    pub fn leave_realm(&mut self, now: f64) {
+        if let (Some(r), Some(save)) = (self.rest.as_mut(), self.entity.as_ref()) {
+            r.checkpoint(save, false, now);
+        }
+        self.pump_rest();
+    }
+
+    /// Play as another character (a family's play-as): the save handed over and the lease given up, the home
+    /// left, and `id` joined as a pick does.
+    #[allow(dead_code)] // pkg-panels' play-as calls it
+    pub fn switch_character(&mut self, id: String, world: &mut NetWorld, now: f64) {
+        self.leave_realm(now);
+        if let Some(mut r) = self.rest.take() {
+            // shortcut: the leave goes at once, beside a put still out; upgrade with a drain-then-leave queue
+            if let Some((path, body)) = r.session.leave(now) {
+                let body: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+                self.call(path, Some(body), Done::Left);
+            }
+        }
+        self.leave_home();
+        self.pick(id, world);
     }
 
     pub fn account(&self) -> &Account {
@@ -689,6 +758,7 @@ impl Driver {
                     world.realm_joined(&v["data"]);
                     // pkg-panels-acct
                     world.acct.joined(&v["data"]);
+                    self.rest = super::rest_save::RestSave::joined(&v["data"], self.store.clone(), now);
                     let id = v["data"]["id"].as_str().unwrap_or_default().to_string();
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
@@ -731,6 +801,18 @@ impl Driver {
                 world.prof.heard(id, &v, wall_ms());
             }
             Done::Logo(id, bytes) => self.logo = Some((id, bytes)),
+            Done::Put(v) => {
+                if let Some(r) = self.rest.as_mut() {
+                    let told = r.answered(&v, now);
+                    super::rest_save::tell(world, told, &mut self.said);
+                }
+                self.pump_rest();
+            }
+            Done::Left(v) => {
+                if v["ok"] != json!(true) {
+                    eprintln!("dfo-app: the realm's leave was refused: {}", v["error"]);
+                }
+            }
             Done::Harvest(h) => {
                 let (req, rid, v) = *h;
                 let who = (world.prof.account.clone(), world.prof.character.clone());
@@ -755,6 +837,15 @@ impl Driver {
                 let interior = ["accountHomes.", "accountDecor.list", "accountGuilds.mine"];
                 if interior.iter().any(|r| ask.route.starts_with(r)) {
                     self.home_heard.push((ask.clone(), v.clone()));
+                }
+                if ask.path == "/v1/chapters/list" {
+                    if let Some((g, r)) = self.maker_band.take() {
+                        let f = super::roll::hall_factor(g.faction_id as f64, r, Some(&v), now);
+                        super::roll::maker_rows(world, f, g.name, self.spells_made);
+                    }
+                    if let Some((f, r, no)) = self.roll.take() {
+                        super::roll::open_roll(world, f, r, no, Some(&v), now);
+                    }
                 }
                 if ask.path == "/v1/seats/records" {
                     if let Some(seat) = self.records.take() {
@@ -798,6 +889,18 @@ impl Driver {
                 return None;
             }
         }
+        // legacyHost.js switchTo saveNow: the last save handed over first, the join's lease given up // pkg-panels-acct
+        if self.home.is_some() {
+            self.checkpoint(now); // pkg-panels-acct
+        } // pkg-panels-acct
+        self.leave_realm(now); // pkg-panels-acct
+        if let Some(mut r) = self.rest.take() {
+            // pkg-panels-acct
+            if let Some((path, body)) = r.session.leave(now) {
+                let body: Value = serde_json::from_str(&body).unwrap_or(Value::Null); // pkg-panels-acct
+                self.call(path, Some(body), Done::Left); // pkg-panels-acct
+            } // pkg-panels-acct
+        } // pkg-panels-acct
         if let Some(r) = self.relay.as_mut() {
             r.leave(now);
         }
@@ -1256,6 +1359,16 @@ impl Driver {
                     continue;
                 }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
+                // pkg-panels-acct: itemMakerWindow.js _enchantAsked, the `enchant` act through the realm home
+                Intent::Ui(ask) if ask.screen == "itemmaker" && ask.verb == "Enchant" => {
+                    let e = self.entity.as_ref().map(|r| world.acct.maker.enchant(r)); // pkg-panels-acct
+                    match e {
+                        Some(Ok(a)) => self.realm_act(world, "enchant", a, now), // pkg-panels-acct
+                        Some(Err(w)) => self.said.push(w.into()),                // pkg-panels-acct
+                        None => {}                                               // pkg-panels-acct
+                    }
+                    continue; // pkg-panels-acct
+                }
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
                 Intent::Ui(ask) if ask.screen == "stock" && ask.verb == "open" => {
@@ -1291,6 +1404,12 @@ impl Driver {
                 Intent::Ui(ask) if ask.screen == "prison" && ask.verb == "Served" => {
                     world.prison_days = None;
                     world.set_door(None);
+                    continue;
+                }
+                // arrestFlow.js surrenderToChallenge: "come quietly" at the watch's stop goes to court as a surrender
+                // shortcut: a guard's blow (onGuardHit's surrender box) is not seen online; upgrade when hits name a guard
+                Intent::Ui(ask) if ask.screen == crate::hosts::windows::standing::SCREEN && ask.verb == "surrender" => {
+                    self.realm_act(world, "arrest", court::arrest_args(true), now);
                     continue;
                 }
                 // courtHeld.js runHeldCourt: an arrest (a surrender's `1`) asks the home's `arrest`
@@ -1500,8 +1619,13 @@ impl Driver {
 
     /// A checkpoint of the save as the page holds it, through the character's home (createHomeSession checkpoint):
     /// what a portal, a wagon or the world's save changed in [`Driver::entity_mut`] goes to the home and on to the
-    /// vault. Nothing goes with no home holding the character.
+    /// vault. With no home, the join's REST session takes it (realmSaves.js checkpoint), its put sent at once.
     pub fn checkpoint(&mut self, now: f64) {
+        if let (None, Some(r), Some(save)) = (self.home.as_ref(), self.rest.as_mut(), self.entity.as_ref()) {
+            r.checkpoint(save, false, now);
+            self.pump_rest();
+            return;
+        }
         let (Some(h), Some(save)) = (self.home.as_mut(), self.entity.as_ref()) else { return };
         let frames = h.checkpoint(save, now);
         self.ckd_at = now;
@@ -1735,6 +1859,22 @@ impl Driver {
                 (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
                 _ => return false,
             },
+            // pkg-panels-acct: the save window online (dungeonContext.js quickSave): Save is a checkpoint
+            ("save", v) => {
+                match crate::panels::netfeed_acct_save::press_said(v) {
+                    Some(w) => self.said.push(w.into()), // pkg-panels-acct
+                    None => self.checkpoint(self.clock), // pkg-panels-acct
+                } // pkg-panels-acct
+                return true; // pkg-panels-acct
+            } // pkg-panels-acct
+            // growthTab.js specGuide.js: Choose, Reset and Swap as their realm acts // pkg-panels-acct
+            ("growth", v @ ("Choose" | "Reset" | "Swap")) => {
+                match dfo_net::ui::inbound_acct::growth_act(v, &ask.args) {
+                    // pkg-panels-acct
+                    Some(ka) => ka,       // pkg-panels-acct
+                    None => return false, // pkg-panels-acct
+                }
+            } // pkg-panels-acct
             // pkg-panels-acct: the Reforge's presses as their realm acts (craftAsk.js craftPresses); a refused one stays the window's
             ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| {
                 let m = dfo_net::ui::inbound_acct::reforge_model(e); // pkg-panels-acct
@@ -1980,6 +2120,11 @@ impl Driver {
                     world.prison_days = Some(d);
                     world.set_door(Some("prison".into()));
                 }
+                // spellMakerWindow.js _buy's yes: the inscribed box and the reset, told on the maker's rows
+                if k == "spellMake" {
+                    self.spells_made += 1;
+                    super::roll::maker_made(world, self.spells_made);
+                }
                 match k {
                     "arrest" => court::arrested(cr.as_ref(), world, &mut self.said),
                     "plea" => court::sentenced(cr.as_ref(), a["p"].as_i64().unwrap_or(0), world, &mut self.said),
@@ -1993,6 +2138,7 @@ impl Driver {
                 self.level_shown(world);
             }
             ActAnswer::No { why } => {
+                eprintln!("dfo-app: the realm refused {k}: {why}");
                 self.said.push(dfo_net::realm_acts::refusal_words(&why, dfo_net::realm_acts::gold_kind(k)));
             }
         }
@@ -2236,6 +2382,27 @@ impl Driver {
         }
         let Ok(ask) = dfo_net::account_routes::account_seats_records(&seat["key"]) else { return };
         self.records = Some(seat);
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
+    /// worldModes.js makerFactor: the maker's hall's chapter sheet asked for; the rows stand at once at Steady's 1.
+    pub fn read_maker_band(&mut self, world: &mut NetWorld, g: dfo_society::guilds::GuildDef, region: i64, now: f64) {
+        super::roll::maker_rows(world, 1.0, g.name, self.spells_made);
+        if self.maker_band.is_some() || region < 0 {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_roll_list() else { return };
+        self.maker_band = Some((g, region));
+        self.send_route(UiRoute::Account(ask), now);
+    }
+
+    /// world.js chapterRoll: the chapter sheet asked for (`accountRoll.list`), unless a read is out.
+    pub fn read_roll(&mut self, faction: f64, region: i64, refused: Option<&'static str>, now: f64) {
+        if self.roll.is_some() {
+            return;
+        }
+        let Ok(ask) = dfo_net::account_routes::account_roll_list() else { return };
+        self.roll = Some((faction, region, refused));
         self.send_route(UiRoute::Account(ask), now);
     }
 

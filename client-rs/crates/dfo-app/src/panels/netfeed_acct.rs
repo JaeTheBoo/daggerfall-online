@@ -25,9 +25,14 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let Some(e) = rows.entity else { return };
     feed.wardrobe = Some(Box::new(Wardrobe::of(e)));
     feed.bank = Some((true, ship_rows()));
-    feed.item_maker = Some(Box::new(Maker::of(e)));
-    feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
-    feed.questlines = Some(Box::new(QlOffers::of(e)));
+    feed.item_maker = Some(Box::new(Maker::of(e, &world.acct.maker)));
+    feed.stable = Some(Box::new(Stable(
+        dfo_net::ui::inbound_acct::stable_owned(e),
+        world.acct.hcc,
+        e.clone(),
+        world.acct.stable_said.clone(),
+    )));
+    feed.questlines = Some(Box::new(QlOffers::of(e, &world.acct.ql_pending)));
     let sworn = world.acct.sworn_stars.take();
     let pick = feed.sky_pick.borrow().clone();
     let book = revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref(), sworn, pick.as_deref());
@@ -112,41 +117,116 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
 }
 
-/// src/ui/holdingsPages.js `stableProviderFor(...).stable` over the record: what the pack owns.
-// shortcut: `hcc` is read as off and `view` as none (runtime.stableView is the Horse Cart and Cargo runtime's, local,
-// not on the wire), so the page shows ownership and the mod's turn-on line; wagonKind is read as a plain wagon
-// (stableWagonName's default). Upgrade when the app hands its horse-cart runtime's view over.
-struct Stable((bool, bool));
+/// src/ui/holdingsPages.js `stableProviderFor(...).stable` over the record: what the pack owns, the switch, and
+/// horseCart.js `stableView` over the save's Horse Cart and Cargo record.
+// shortcut: no distances (no pair stands in this client's world), the transport read as on foot, and wagonKind as a
+// plain wagon (stableWagonName's default). Upgrade when the world hosts the horse-cart runtime.
+struct Stable((bool, bool), bool, Value, Option<(String, bool)>);
 
 impl dfo_ui_social::holdings::HoldingsState for Stable {
     fn stable(&self) -> dfo_ui_social::holdings::StableModel {
+        use dfo_trades::horse::law::{normalize_save_data, HCC_VENDOR};
+        let (has_horse, has_cart) = self.0;
+        let view = self.1.then(|| {
+            let s = normalize_save_data(self.2.pointer(&format!("/modData/{HCC_VENDOR}")), 1.0).unwrap_or_default();
+            let out = s.mode == 2
+                || s.mode == 3
+                || s.horse_mode == 1
+                || s.horse_mode == 4
+                || (has_cart && s.mode == 1 && !s.wagon_stabled)
+                || (has_horse && s.horse_mode == 2 && !s.horse_stabled);
+            dfo_ui_social::holdings::StableView {
+                persistence: true,
+                has_horse,
+                has_cart,
+                transport: dfo_ui_social::holdings::Transport::Foot,
+                horse_mode: s.horse_mode.clamp(0, 255) as u8,
+                wagon_mode: s.mode.clamp(0, 255) as u8,
+                horse_at: None,
+                wagon_at: None,
+                horse_stabled: s.horse_stabled,
+                wagon_stabled: s.wagon_stabled,
+                horse_name: s.horse_name,
+                out,
+                kg: 0.0,
+                limit: 0.0,
+            }
+        });
         dfo_ui_social::holdings::StableModel {
-            hcc: false,
-            has_horse: self.0 .0,
-            has_cart: self.0 .1,
-            view: None,
+            hcc: self.1,
+            has_horse,
+            has_cart,
+            view,
             wagon_name: "Your wagon".into(),
             wagon_kind: None,
         }
     }
+    fn horse_care(&self) -> Vec<dfo_ui_social::holdings::CareLine> {
+        let line =
+            |t: &str, b: &str| dfo_ui_social::holdings::CareLine { text: t.into(), button: Some((b.into(), true)) };
+        if !self.0 .0 {
+            return Vec::new();
+        }
+        vec![line("Oats from your pack.", "Feed"), line("An apple from your pack.", "Treat")]
+    }
+    fn wagon_care(&self) -> Vec<dfo_ui_social::holdings::CareLine> {
+        if !self.0 .1 {
+            return Vec::new();
+        }
+        vec![dfo_ui_social::holdings::CareLine {
+            text: "A repair kit from your pack.".into(),
+            button: Some(("Mend".into(), true)),
+        }]
+    }
+    fn said(&self) -> Option<(String, bool)> {
+        self.3.clone()
+    }
 }
 
 /// src/ui/item/itemMakerWindow.js over the record: the pack through `itemMakerFilter` (inbound_acct), the gold label.
-// shortcut: no icons (the item art is the inventory screen's, not the feed's) and nothing selected; the window's own
-// pick, lists and costs are the app's once it holds the maker. Upgrade when the feed carries the item art.
+// shortcut: no icons (the item art is the inventory screen's, not the feed's), and the picks' rows are named by their
+// effect alone. Upgrade when the feed carries the item art.
 struct Maker {
     tabs: [Vec<u32>; 4],
     gold: f64,
+    sel: Option<u32>,
+    picks: Vec<(String, u8)>,
+    /// The picks as settings, the piece a weapon, the name typed, and whether the piece keeps its name.
+    lists: [Vec<dfo_rulesd::systems::enchant_catalogue::Settings>; 2],
+    weapon: bool,
+    name: String,
+    keeps_name: bool,
 }
 
 impl Maker {
-    fn of(e: &Value) -> Self {
+    fn of(e: &Value, m: &dfo_net::ui::inbound_acct::MakerSel) -> Self {
         use dfo_net::ui::inbound_acct as ia;
         let tab = |t: &str| ia::pack_items(e).filter(|i| ia::item_maker_filter(i, t)).map(ia::stack_count).collect();
+        use dfo_rulesd::systems::enchant_catalogue::enchantment_settings;
+        let piece = m.piece(e);
+        let mut lists: [Vec<_>; 2] = [Vec::new(), Vec::new()];
+        for (k, p, l) in &m.picks {
+            if let Some(st) = enchantment_settings(k, Some(*p as f64), serde_json::json!(0)) {
+                lists[usize::from(*l == 1)].push(st);
+            }
+        }
         Maker {
             tabs: [tab("WeaponsAndArmor"), tab("MagicItems"), tab("ClothingAndMisc"), tab("Ingredients")],
             gold: dfo_net::ui::inbound_acct::total_gold(e),
+            sel: piece.map(ia::stack_count),
+            picks: m.picks.iter().map(|(k, _, l)| (k.clone(), *l)).collect(),
+            lists,
+            weapon: piece.and_then(|p| p.get("group")).and_then(Value::as_str) == Some("Weapons"),
+            name: m.name.clone(),
+            keeps_name: piece.is_some_and(ia::maker_keeps_name),
         }
+    }
+}
+
+impl Maker {
+    fn rows(&self, list: u8) -> Vec<EnchantRow> {
+        let rows = self.picks.iter().filter(|p| p.1 == list);
+        rows.map(|(k, _)| EnchantRow { name: k.clone(), has_params: false, secondary: None, forced: false }).collect()
     }
 }
 
@@ -156,16 +236,53 @@ impl ItemMakerState for Maker {
         self.tabs[i].iter().map(|&stack| ItemCell { icon: None, background: None, stack }).collect()
     }
     fn selected(&self) -> Option<ItemCell> {
-        None
+        self.sel.map(|stack| ItemCell { icon: None, background: None, stack })
     }
     fn powers(&self) -> Vec<EnchantRow> {
-        Vec::new()
+        self.rows(0)
     }
     fn side_effects(&self) -> Vec<EnchantRow> {
-        Vec::new()
+        self.rows(1)
     }
     fn labels(&self) -> MakerLabels {
-        MakerLabels { available_gold: (self.gold.max(0.0).trunc() as i64).to_string(), ..MakerLabels::default() }
+        let item_name = if self.sel.is_some() { self.name.clone() } else { String::new() };
+        MakerLabels {
+            available_gold: (self.gold.max(0.0).trunc() as i64).to_string(),
+            item_name,
+            ..MakerLabels::default()
+        }
+    }
+    fn primary_list(&self, powers: bool) -> Result<Vec<(String, String)>, String> {
+        use dfo_rulesd::systems::enchant_catalogue::primary_picker_list;
+        let (p, s) = (&self.lists[0], &self.lists[1]);
+        if let Some(no) = dfo_magic::enchant::open_picker_decision(powers, self.sel.is_some(), p.len(), s.len()) {
+            return Err(no.into());
+        }
+        let l = self.picker_lists();
+        let kinds = primary_picker_list(powers, self.weapon, &l, &|_| Vec::new());
+        Ok(kinds.into_iter().map(|k| (k.to_string(), dfo_loot::rarity::show::default_enchantment_name(k))).collect())
+    }
+    fn secondary(&self, powers: bool, kind: &str) -> Option<(bool, Vec<(f64, String)>)> {
+        use dfo_rulesd::systems::enchant_catalogue::{primary_pick, Primary};
+        Some(match primary_pick(kind, &self.picker_lists(), powers, &[])? {
+            Primary::Add(st) => (true, vec![(st?.param, String::new())]),
+            Primary::Choose(o) => (false, o.into_iter().map(|c| (c.param, c.label)).collect()),
+        })
+    }
+    fn rename_seed(&self) -> Result<String, String> {
+        if self.keeps_name {
+            return Err("A Gilded piece keeps its own name.".into());
+        }
+        Ok(self.name.clone())
+    }
+}
+
+impl Maker {
+    // shortcut: no soul list (the pack's filled traps are not read, so SoulBound lists every soul) and the secondary
+    // rows are named by their param, not enchantmentParams' skill, soul and spell names. Upgrade when those names are
+    // ported.
+    fn picker_lists(&self) -> dfo_rulesd::systems::enchant_catalogue::Lists<'_> {
+        dfo_rulesd::systems::enchant_catalogue::Lists { powers: &self.lists[0], sides: &self.lists[1], souls: None }
     }
 }
 
@@ -264,9 +381,10 @@ impl WardrobeState for Wardrobe {
 
 /// src/ui/collectionsPage.js over the record (`lookGroups`) and the account's wardrobe (the wardrobe kinds, through
 /// wardrobeCatalogue.js's WARDROBE, wardrobeAvail and wardrobeHeld).
-// shortcut: the gathered parts need the hub's trophy and fish books; they are empty.
+/// The gathered parts are netfeed_acct_gathered.rs (gatheredPart.js over the save and the wardrobe).
 struct Looks {
     groups: Vec<LookGroup>,
+    save: Value,
     /// The account's wardrobe as dfo-net last heard it (inbound_acct::AcctBook `wardrobe`), and the relay's clock.
     wardrobe: Option<Value>,
     wall: f64,
@@ -296,7 +414,7 @@ impl Looks {
                     .collect(),
             })
             .collect();
-        Looks { groups, wardrobe: None, wall: 0.0 }
+        Looks { groups, save: e.clone(), wardrobe: None, wall: 0.0 }
     }
 }
 
@@ -315,10 +433,13 @@ impl CollectionsState for Looks {
     fn look_groups(&self) -> Vec<LookGroup> {
         self.groups.clone()
     }
-    fn gathered(&self, _: Gathered) -> Vec<GatheredRow> {
-        Vec::new()
+    fn gathered(&self, part: Gathered) -> Vec<GatheredRow> {
+        gathered::gathered(part, &self.save, self.wardrobe.as_ref())
     }
 }
+
+#[path = "netfeed_acct_gathered.rs"]
+mod gathered;
 
 #[path = "netfeed_acct_family.rs"]
 mod family;
@@ -456,12 +577,6 @@ fn wardrobe_entries(kind: WardrobeKind, w: &Value, now_ms: f64) -> Vec<WardrobeE
                 .collect(),
         })
         .collect()
-}
-
-/// wardrobeCatalogue.js `questlineOf(title)`: the questline (its qlLines.js id) whose ending pays `title`.
-#[allow(dead_code)]
-pub fn questline_of(title: &str) -> Option<&'static str> {
-    catalogue::QUESTLINE_OF.iter().find(|(t, _)| *t == title).map(|(_, l)| *l)
 }
 
 /// src/ui/growth/growthTab.js `growthSections`, `growthDue` and `levelPage` over the record; the Specs page's
@@ -868,7 +983,7 @@ fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_sys
 struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>, Vec<dfo_ui_systems::questlines::QlEntry>);
 
 impl QlOffers {
-    fn of(e: &Value) -> Self {
+    fn of(e: &Value, pending: &[dfo_quest::questlines::layer::Claim]) -> Self {
         let offers = e.pointer("/quest/questlines/offers").and_then(Value::as_array);
         let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
         QlOffers(
@@ -896,7 +1011,7 @@ impl QlOffers {
                 .collect(),
             ql_quests(e)
                 .into_iter()
-                .chain(dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line))
+                .chain(dfo_net::ui::inbound_acct::ql_line_rows(e, pending).iter().map(ql_line))
                 .chain(ladders::ladder_entries(e))
                 .collect(),
         )
@@ -1540,7 +1655,8 @@ fn scry_rows(world: &NetWorld) -> Option<(Vec<dfo_loot::scry::ScryRow>, (f64, f6
 /// src/ui/reforgeWindow.js `mountReforgeWindow` over inbound_acct's `reforge_model`: the Reforge's rows and the
 /// picked piece's card, the Salvage's rows with SALVAGE EVERY MAGIC, the Imbue's rows.
 /// renderCodex/renderImprint/renderScry and renderSockets' card (Set, Unset asked first, Extract).
-// shortcut: see inbound_acct::reforge_model (Codex is the Legendaries only; Scry knows no map rows).
+// shortcut: see inbound_acct::reforge_model (Scry knows no map rows). The Codex reads the Gilded, the Legendaries and
+// the Aetheric sets (codex_list).
 struct Reforge(dfo_net::ui::inbound_acct::ReforgeModel, Option<(u64, bool, String)>);
 
 /// The save with the places scried this session in its discovery store (`discovery.locations`, `discoveryKeyOf`).
@@ -2240,6 +2356,17 @@ mod tests {
         assert!(r.end.starts_with("Carried by Young"), "{}", r.end);
     }
 
+    /// wardrobeCatalogue.js `questlineOf` words a questline title's how live from its line (qlLines.js); the
+    /// generator bakes those words, so each must still name its line's title.
+    #[test]
+    fn each_questline_title_says_its_line() {
+        for (title, line) in catalogue::QUESTLINE_OF {
+            let l = dfo_quest::questlines::lines::line_by_id(line).expect("a line");
+            let e = catalogue::ENTRIES.iter().find(|e| e.kind == "title" && e.key == *title).expect("a title");
+            assert!(e.how.contains(l.title), "{title}: {}", e.how);
+        }
+    }
+
     #[test]
     fn the_wardrobe_catalogue_reads_held_and_worn() {
         let w = serde_json::json!({ "titles": ["spirewalker"], "title": "spirewalker" });
@@ -2247,7 +2374,6 @@ mod tests {
         let s = titles.iter().find(|e| e.key == "spirewalker").unwrap();
         assert!(s.held && s.worn && s.src == "spire");
         assert!(titles.iter().filter(|e| e.key != "spirewalker").all(|e| !e.worn));
-        assert_eq!(questline_of("doorwarden"), Some("burningDoors"));
         assert!(!wardrobe_entries(WardrobeKind::Glyph, &w, 0.0).is_empty());
     }
 

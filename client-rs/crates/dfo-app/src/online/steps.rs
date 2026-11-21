@@ -50,6 +50,7 @@ pub fn apply(ask: &UiAsk, save: &mut Value, book: &mut Vec<Value>) -> bool {
                 .map_or(0.0, |d| d.as_millis() as f64);
             broker_buy(i, save, now)
         }),
+        ("questlines", "Take") => dfo_net::ui::inbound_acct::ql_take(&ask.args, save), // pkg-panels-acct
         _ => false,
     }
 }

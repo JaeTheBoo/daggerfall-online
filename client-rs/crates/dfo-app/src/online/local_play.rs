@@ -1671,3 +1671,237 @@ fn local_peer_and_tavern() {
 fn driver_now() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }
+
+/// The maker's purchase and the watch's surrender, end to end on the local servers through the character's home: the
+/// known criminal's account signs in, its maker's `spellMake` is answered with the spell in the book (the maker's rows
+/// count it, its inscribed box), then "come quietly" at the watch's stop asks the `arrest`, the plea box opens, and the
+/// guilty plea's verdict lands: the prison door with its days, or the court's words and the box shut. Headless.
+#[test]
+#[ignore = "the headless world's game server seat never opens, and both acts are seated; run it once it does"]
+fn local_spell_make_and_court() {
+    use dfo_intent::{UiAsk, WorldSource};
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let who = &servers["criminal"];
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = true;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(who["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(who["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(until(&mut w, &[], 30, &|w| w.player().is_some_and(|p| !p.spells.is_empty())), "no save came");
+    // a seated act needs the home to know a room the page stands in: the body stood at the place (the seat's
+    // pump reads the motor), then the game server's seat, told on by the relay
+    let place = w.world.view().place.clone().expect("the save's place");
+    w.arrived(&place, dfo_intent::Pose { eye: [0.0, 1.6, 0.0], yaw: 0.0, pitch: 0.0 });
+    let seated = until(&mut w, &[], 60, &|w| w.driver.gs.as_ref().is_some_and(|g| g.is_open()));
+    assert!(seated, "the seat never opened: gs {} {:?}", w.driver.gs.is_some(), w.driver.said);
+    // the maker: one Fire Damage-like effect off the maker's own law, bought; the home's did writes the book
+    let spells = w.player().unwrap().spells.len();
+    w.world.set_door(Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR.into()));
+    let mut m = crate::screens::mounted::maker::Maker::default();
+    let (mut win, mut v) = (dfo_ui_panes::spellmaker::SpellMakerWindow::default(), Default::default());
+    let buy = m.local_buy(&mut win, &mut v, w.player(), "Local Made");
+    // the home answers `again` until the relay has told it the room; the page asks again, as doAct does
+    for _ in 0..10 {
+        w.tick(1.0 / 60.0, std::slice::from_ref(&buy));
+        assert_eq!(w.driver.act_waiting(), Some("spellMake"), "the act went: {:?}", w.driver.said);
+        assert!(until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none()), "spellMake never answered");
+        if w.player().is_some_and(|p| p.spells.len() > spells) {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    }
+    if let Some(f) = sent.lock().unwrap().iter().find(|t| t.contains("spellMake")) {
+        println!("local spell make: {f}");
+    }
+    let made = w.player().is_some_and(|p| p.spells.len() > spells);
+    assert!(made, "the home never wrote the made spell: {:?}", w.driver.said);
+    println!("local spell make: {} spells", w.player().unwrap().spells.len());
+    w.world.set_door(None);
+    // the watch's stop: "come quietly"; the arrest answers the plea box
+    let stop = UiAsk { screen: "standing".into(), verb: "surrender".into(), args: vec!["17".into()] };
+    let court = super::court::COURT_DOOR;
+    let at = |w: &mut OnlineWorld, d: &str| w.player().and_then(|p| p.door.clone()).as_deref() == Some(d);
+    for _ in 0..10 {
+        w.tick(1.0 / 60.0, &[Intent::Ui(stop.clone())]);
+        assert_eq!(w.driver.act_waiting(), Some("arrest"), "the arrest went: {:?}", w.driver.said);
+        assert!(until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none()), "the arrest never answered");
+        if at(&mut w, court) {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    }
+    assert!(at(&mut w, court), "the plea box never opened: {:?}", w.driver.said);
+    let guilty = crate::panels::ask_named(court, "Yes", Vec::new());
+    w.tick(1.0 / 60.0, &[guilty]);
+    assert_eq!(w.driver.act_waiting(), Some("plea"), "the plea went: {:?}", w.driver.said);
+    assert!(until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none()), "the plea never answered");
+    let prison = w.world.prison_days;
+    let door = w.player().and_then(|p| p.door.clone());
+    match prison {
+        Some(d) => assert_eq!(door.as_deref(), Some("prison"), "{d} days and the prison door"),
+        None => assert!(door.is_none(), "the box shut on a verdict without days: {:?}", w.driver.said),
+    }
+    println!("local court: prison {prison:?}, said {:?}", w.driver.said);
+}
+
+/// The join's save with no home (realmSaves.js createRealmSession): the leveler's account signs in with the character
+/// homes off, its pick joins over REST, a changed save is checkpointed and its put lands (the session's `savedAt` moves,
+/// nothing out), and the leave hands the last save over. Headless.
+#[test]
+fn local_rest_save() {
+    use dfo_intent::WorldSource;
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let who = &servers["criminal"];
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = false;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, &[]);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(who["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(who["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(until(&mut w, 30, &|w| w.player().is_some()), "the join never handed a save: {:?}", front.lock().note);
+    let status = w.driver.save_status().expect("the join's session");
+    assert!(status.lost.is_none() && !status.busy, "{status:?}");
+    let e = w.driver.entity_mut().unwrap();
+    e["goldPieces"] = json!(123_456);
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(w.driver.save_status().unwrap().busy, "the put went");
+    let landed = until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy && s.saved_at >= now));
+    let status = w.driver.save_status().unwrap();
+    assert!(landed && status.lost.is_none(), "the put never landed: {status:?} {:?}", w.driver.said);
+    assert!(matches!(status.last, Some(dfo_net::realm_saves::Outcome::Saved { idle: false, .. })), "{status:?}");
+    println!("local rest save: {status:?}");
+    let now = w.driver.clock();
+    w.driver.leave_realm(now);
+    assert!(until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy)), "the leave's put never landed");
+}
+
+/// pkg-panels-acct: the save window's Save and a family play-as on the join's REST save (homes off): the Save press
+/// asks a checkpoint whose put lands, and a play-as (the family's `leave`) hands the last save over, gives the lease
+/// up and joins the member, here the same character again. Headless.
+#[test]
+fn local_save_window_and_play_as() {
+    use dfo_intent::WorldSource;
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else { return };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let who = &servers["criminal"];
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = false;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, &[]);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(who["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(who["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(until(&mut w, 30, &|w| w.player().is_some()), "the join never handed a save: {:?}", front.lock().note);
+    // the save window's Save: a checkpoint
+    let before = w.driver.save_status().expect("the join's session").saved_at;
+    let save = crate::panels::ask_named("save", "Save", vec!["Realm".into()]);
+    w.tick(1.0 / 60.0, &[save]);
+    let landed = until(&mut w, 20, &|w| w.driver.save_status().is_some_and(|s| !s.busy && s.saved_at > before));
+    assert!(landed, "the Save's put never landed: {:?} {:?}", w.driver.save_status(), w.driver.said);
+    // a play-as: the family's leave to a realm character of the account
+    let id = w.driver.character_id().expect("the picked id");
+    w.world.acct.leave = Some(Some(id));
+    w.tick(1.0 / 60.0, &[]);
+    let rejoined =
+        until(&mut w, 30, &|w| w.driver.save_status().is_some_and(|s| s.lost.is_none()) && w.player().is_some());
+    assert!(rejoined, "the play-as never joined: {:?} {:?}", w.driver.save_status(), w.driver.said);
+    println!("local save window and play-as: {:?}", w.driver.save_status());
+}

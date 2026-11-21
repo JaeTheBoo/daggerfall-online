@@ -91,12 +91,16 @@ pub fn key_opener(actions: &[&str]) -> Option<PanelId> {
     OPENERS.iter().find_map(|(p, o, _)| matches!(o, Key(a) if actions.contains(a)).then_some(*p))
 }
 
-/// The window a menu row opens.
-// shortcut: the pause menus (enh.rs, screens) and the Notice tabs (social.rs) are other packages' files and open
-// by their own match; upgrade by reading this table there.
-#[allow(dead_code)]
+/// The windows a menu row opens, in the table's order (the pause tabs read it: open_doors' `pause PauseTab`).
+pub fn menu_openers(row: &str) -> impl Iterator<Item = PanelId> + '_ {
+    OPENERS.iter().filter_map(move |(p, o, _)| matches!(o, Menu(r) if *r == row).then_some(*p))
+}
+
+/// The window a menu row opens (the first).
+// shortcut: the classic pause menu (screens) opens by its own match; upgrade by reading this table there.
+#[cfg(test)]
 pub fn menu_opener(row: &str) -> Option<PanelId> {
-    OPENERS.iter().find_map(|(p, o, _)| matches!(o, Menu(r) if *r == row).then_some(*p))
+    menu_openers(row).next()
 }
 
 /// The window a Notice tab opens.

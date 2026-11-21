@@ -17,6 +17,7 @@ pub mod cards;
 pub mod controls_pop;
 pub mod deckplan;
 pub mod decor_catalogue; // pkg-panels-open
+pub mod decor_tool_acct; // pkg-panels-acct
 pub mod desk;
 pub mod dial;
 pub mod enh;
@@ -28,9 +29,11 @@ pub mod holdings;
 pub mod hud;
 pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
+pub mod maker_acct; // pkg-panels-acct
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
-mod netfeed_open;
+pub mod netfeed_acct_save; // pkg-panels-acct
+pub mod netfeed_open;
 pub mod netfeed_open_decor; // pkg-panels-open
 pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open
@@ -45,6 +48,7 @@ pub mod samples;
 pub mod seat_open; // pkg-panels-open
 pub mod social;
 pub mod spellmaker_open; // pkg-panels-open
+pub mod stable_acct; // pkg-panels-acct
 pub mod start_choice; // pkg-winrows-reach2
 pub mod systems;
 pub mod townsheet_open; // pkg-panels-open

@@ -93,6 +93,8 @@ pub struct Counter {
     tavern: Option<Vec<dfo_travel::tavern::MenuRow>>,
     /// pkg-dungeon: the character's survival record as the drinks write it (tavernMenu.js tavernDrink).
     survival: dfo_travel::survival::Survival,
+    /// The hall whose spell maker just opened, for the driver to read its chapter's band.
+    pub maker_hall: Option<dfo_society::guilds::GuildDef>,
 }
 
 impl Counter {
@@ -247,7 +249,15 @@ impl Counter {
                     && Self::hall_door(service).is_some() =>
             {
                 p.shop = None;
-                world.set_door(Self::hall_door(service).map(str::to_string));
+                let door = Self::hall_door(service);
+                // the maker's price rides the hall's chapter (worldModes.js makerFactor), read for the hall's guild
+                if door == Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR) {
+                    if let NpcRoute::GuildService { guild_group, building_faction_id } = m.route {
+                        self.maker_hall =
+                            dfo_society::guilds::create_guild_for_group(guild_group, building_faction_id, None);
+                    }
+                }
+                world.set_door(door.map(str::to_string));
             }
             // guildServiceWindows.js's flows a hall's Service opens on the page: the counter's trade modes and the
             // Teleport window; the makers, the Roll and the summoning are their own hosts' (open_doors.rs, prof_rows.rs)

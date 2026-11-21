@@ -45,6 +45,7 @@ pub const SOURCES: &[(&str, &str)] = &[
 ];
 
 /// `questlineOf(title)`: the questline (qlLines.js id) whose ending pays the title (questlineClaims.js QL_SERVICE_LINES).
+#[cfg_attr(not(test), allow(dead_code))]
 pub const QUESTLINE_OF: &[(&str, &str)] = &[
     ("doorwarden", "burningDoors"),
     ("covenbane", "covensHoard"),

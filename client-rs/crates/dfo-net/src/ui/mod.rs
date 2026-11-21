@@ -16,6 +16,7 @@ pub mod duel_open; // pkg-panels-open
 pub mod enh;
 pub mod hosts;
 pub mod inbound_acct;
+pub mod inbound_acct_stable;
 pub mod inbound_open;
 pub mod inbound_trade; // pkg-panels-trade
 pub mod lend_trade; // pkg-panels-trade

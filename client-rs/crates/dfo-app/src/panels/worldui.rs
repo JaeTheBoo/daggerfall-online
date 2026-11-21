@@ -553,7 +553,7 @@ impl Panel for Firmament {
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
         let Some(s) = c.feed.firmament.as_deref() else { return Out::Close };
         let r = match ev {
-            PEv::Key { code, .. } => self.0.key(s, code),
+            PEv::Key { code, ch, .. } => self.0.key_typed(s, code, ch),
             PEv::Down { x, y, right, .. } => self.0.pointer_down(s, x, y, right),
             PEv::Move { x, y, .. } => {
                 self.0.pointer_move(s, x, y);
@@ -579,18 +579,13 @@ impl Panel for Firmament {
             Some(FirmamentRequest::Respec) => {
                 Out::Confirm { tag: "respec", rows: vec!["Clear every star you hold?".into()] }
             }
-            // pkg-panels-acct: openShare's box: the code to copy, and a pasted one loaded (firmamentWindow.js loadBuild)
-            Some(FirmamentRequest::Share) => {
-                Out::Field { tag: "build", label: "Build code".into(), value: s.build_code().unwrap_or_default() }
-            } // pkg-panels-acct
+            // pkg-panels-acct: openShare's box stands in the window (its field); a pasted code is loaded (loadBuild)
+            Some(FirmamentRequest::Share) => Out::None, // pkg-panels-acct
+            Some(FirmamentRequest::Load(code)) => Out::Send(super::ask_named("firmament", "Load", vec![code])), // pkg-panels-acct
             Some(r) => Out::Send(req(PanelId::Firmament, &r)),
         }
     }
     fn answered(&mut self, tag: &'static str, _text: String, _c: &PCtx) -> Out {
-        if tag == "build" {
-            return Out::Send(super::ask_named("firmament", "Load", vec![_text]));
-            // pkg-panels-acct
-        }
         let r = if tag == "accept" { FirmamentRequest::Accept } else { FirmamentRequest::Respec };
         Out::Send(req(PanelId::Firmament, &r))
     }
@@ -602,6 +597,7 @@ impl Panel for Firmament {
             self.1 = true;
         }
         self.0.draw(q, c.font, s, up);
+        self.0.draw_share(q, c.font); // pkg-panels-acct
     }
 }
 

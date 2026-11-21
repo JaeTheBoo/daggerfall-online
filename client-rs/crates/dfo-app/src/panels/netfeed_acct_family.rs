@@ -160,7 +160,9 @@ pub fn mine(lines: &[Value], me: Option<&str>) -> Option<usize> {
 /// A Family window press (inbound_acct::FamilyAsk) taken over the save: legacyHost.js switchTo, passMantle,
 /// moveFamilySeat, markHome. Each writes the line through the realm; what it says goes to the player.
 /// The line a refused online switch says.
-pub const SWITCH_SHUT: &str = "Switching to another family member is not open online yet. Your game is safe.";
+pub const SWITCH_SHUT: &str = "Your game could not be saved here right now, so you cannot switch. Your game is safe.";
+/// The line a switch says while the last save is still going out.
+pub const SWITCH_BUSY: &str = "Your game is being saved. Try again in a moment.";
 
 pub fn take_press(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Option<f64>, ctx: &Ctx) {
     use dfo_net::ui::inbound_acct::FamilyAsk;
@@ -187,11 +189,13 @@ pub fn take_press(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Opt
                 acct.said.push(format!("{} has no realm character yet.", s(&p, "given")));
                 return;
             };
-            // legacyHost.js switchTo saves first (saveNow). The client holds no checkpoint session
-            // (realmSaves.js createRealmSession), so a put of its copy could overwrite what the realm keeps.
-            // shortcut: the switch is refused online; upgrade when the client runs a realm checkpoint session.
-            let _ = cid;
-            acct.said.push(SWITCH_SHUT.into());
+            // legacyHost.js switchTo saves first (saveNow): the driver's switch hands the last save over, then
+            // joins the member. A save that was lost or is still going out refuses the switch.
+            match acct.save_state {
+                Some((true, _)) => acct.said.push(SWITCH_SHUT.into()),
+                Some((_, true)) => acct.said.push(SWITCH_BUSY.into()),
+                _ => acct.leave = Some(Some(cid)),
+            }
         }
         FamilyAsk::Mantle => {
             let Some(p) = fam::current_of(&f).cloned() else { return };
@@ -811,13 +815,20 @@ mod tests {
         take_press(&mut w, &e, Some(10.0), &fight);
         assert_eq!(w.acct.said, vec![FIGHT.to_string()]);
         assert!(w.acct.leave.is_none());
-        // online the switch is refused: no put of the save, no lineage change, no switch
+        // a lost save refuses the switch, a busy one waits, a kept one plays the member (the driver saves first)
         w.acct.said.clear();
         w.acct.realm = Some(("r1".into(), "L".into(), 4.0));
+        for (state, said) in [((true, false), SWITCH_SHUT), ((false, true), SWITCH_BUSY)] {
+            w.acct.save_state = Some(state);
+            w.acct.family_asked = Some(FamilyAsk::Play(2));
+            take_press(&mut w, &e, Some(10.0), &Ctx::default());
+            assert!(w.acct.leave.is_none() && w.acct.take_asks().is_empty());
+            assert_eq!(w.acct.said.pop(), Some(said.to_string()));
+        }
+        w.acct.save_state = Some((false, false));
         w.acct.family_asked = Some(FamilyAsk::Play(2));
         take_press(&mut w, &e, Some(10.0), &Ctx::default());
-        assert!(w.acct.leave.is_none() && w.acct.take_asks().is_empty());
-        assert_eq!(w.acct.said, vec![SWITCH_SHUT.to_string()]);
+        assert_eq!(w.acct.leave.take(), Some(Some("c2".into())));
         // the mantle's Succession: the heir chosen is made current and played
         w.acct.leave = None;
         w.acct.heir_wait = true;

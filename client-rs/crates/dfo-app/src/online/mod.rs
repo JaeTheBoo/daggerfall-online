@@ -21,6 +21,8 @@ pub mod prof;
 pub mod prof_craft; // pkg-dungeon-prof
                     // pkg-winrows-profwords
 pub mod prof_rows;
+pub mod rest_save;
+pub mod roll;
 pub mod save;
 pub mod sea;
 pub mod sheet;
@@ -341,6 +343,20 @@ impl OnlineWorld {
         }
     }
 
+    /// A press on a hall's bookshelf (worldModes.js openBookshelf): its chapter's roll, in the region last stood in.
+    pub fn read_roll(&mut self, building_type: f64, guild: Option<dfo_society::guilds::GuildDef>) {
+        let now = self.now();
+        let refused = roll::refusal(
+            building_type,
+            guild.as_ref(),
+            self.driver.entity.as_ref().and_then(|e| e.get("guildMemberships")),
+        );
+        match (guild, self.region) {
+            (Some(g), r) if r >= 0 => self.driver.read_roll(g.faction_id as f64, r, refused, now),
+            _ => self.world.notice(refused.unwrap_or("The shelf holds no roll of this hall.")),
+        }
+    }
+
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
     pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
         // pkg-dungeon: the save's memberships, reputation and date for onPushEffects
@@ -651,6 +667,7 @@ impl OnlineWorld {
             (p.owned_ship, p.lent_ship) = ship;
             self.world.set_player(Some(p));
         }
+        let door = self.world.acct.transfer_home.clone(); // pkg-panels-acct
         let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
         let guild_view = self.world.trade.guild_view.clone(); // pkg-panels-trade
         let rows = crate::panels::netfeed::PaneRows {
@@ -659,9 +676,12 @@ impl OnlineWorld {
             bank_region: self.region,
             online: true,
             ship: dfo_economy::bank::sails_ship(&holder),
+            home: door.as_ref().map(|(m, k, h)| (*m, *k, h)), // pkg-panels-acct
             ..Default::default()
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
+        let status = self.driver.save_status(); // pkg-panels-acct
+        self.world.acct.save_state = status.as_ref().map(|s| (s.lost.is_some(), s.busy)); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
         // bountyHost.js getSaveData: the ledger kept in the save's mod data (pkg-panels-trade)
         if let (Some(b), Some(e)) = (self.world.trade.bounty_save.as_ref(), self.driver.entity.as_mut()) {
@@ -675,6 +695,18 @@ impl OnlineWorld {
                 e["modData"]["bountyBoard"] = b.clone(); // pkg-panels-trade
             } // pkg-panels-trade
         } // pkg-panels-trade
+        // pkg-panels-acct: the save window over the realm's one save (saveWindow.js online: quickSave's checkpoint)
+        let name = self.driver.entity.as_ref().and_then(|e| e["name"].as_str()).map(str::to_string); // pkg-panels-acct
+        feed.save = name.map(|name| {
+            // the session clock's landing as a wall time (unix ms), for the window's date // pkg-panels-acct
+            let wall = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
+            let clock = self.driver.clock(); // pkg-panels-acct
+            let saved_at = status.filter(|s| s.saved_at > 0.0).map_or(0.0, |s| wall - (clock - s.saved_at)); // pkg-panels-acct
+            Box::new(crate::panels::netfeed_acct_save::RealmSave { name, saved_at }) as Box<_>
+            // pkg-panels-acct
+        }); // pkg-panels-acct
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
@@ -809,6 +841,10 @@ impl WorldSource for OnlineWorld {
             }
         }
         // pkg-worldhosts-passes end
+        if let Some(g) = self.counter.maker_hall.take() {
+            let now = self.now();
+            self.driver.read_maker_band(&mut self.world, g, self.region, now);
+        }
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {

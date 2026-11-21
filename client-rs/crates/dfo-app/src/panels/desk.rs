@@ -10,7 +10,6 @@ use dfo_ui::{Quads, TexId};
 use dfo_ui_desk::bank::{BankPurchaseWindow, PurchaseArt, PurchaseRequest};
 use dfo_ui_desk::captain::{CaptainLaw, CaptainSky, CaptainSkyData};
 use dfo_ui_desk::iconpicker::{SpellIconPicker, CLASSIC_ICONS_HEADER};
-use dfo_ui_desk::itemmaker::{ItemMakerArt, ItemMakerWindow, MakerRequest};
 use dfo_ui_desk::lockpick::{LockRequest, LockpickWindow};
 use dfo_ui_desk::profile::{ProfileRequest, ProfileWindow};
 use dfo_ui_desk::pvpmenu::{draw_drop_bar, PvpMenuRequest, PvpSpellMenu};
@@ -35,9 +34,7 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::IconPicker => {
             Box::new(Picker { win: SpellIconPicker::new(CLASSIC_ICONS_HEADER), icons: None, tried: false })
         }
-        PanelId::ItemMaker if f.item_maker.is_some() => {
-            Box::new(Maker { win: ItemMakerWindow::default(), art: None, tried: false })
-        }
+        PanelId::ItemMaker if f.item_maker.is_some() => Box::new(super::maker_acct::Maker::new()),
         PanelId::PeerMenu => {
             let (name, peer, acts) = f.peer_menu.as_ref()?;
             let mut m = SocialMenu::default();
@@ -182,53 +179,6 @@ impl Panel for Picker {
             self.icons = arena2_palette().and_then(|pal| load_img_art(&arena2_read, &pal, "ICON00I0.IMG", up).ok());
         }
         self.win.draw(q, Some(c.font), self.icons, c.w, c.h);
-    }
-}
-
-struct Maker {
-    win: ItemMakerWindow,
-    art: Option<ItemMakerArt>,
-    tried: bool,
-}
-
-impl Panel for Maker {
-    fn id(&self) -> PanelId {
-        PanelId::ItemMaker
-    }
-    fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
-        let Some(s) = c.feed.item_maker.as_deref() else { return Out::Close };
-        let r = match ev {
-            PEv::Key { code, .. } => self.win.key(code),
-            PEv::Down { v: Some((x, y)), right: false, .. } => Some(self.win.click(s, x, y)),
-            PEv::Move { v: Some((x, y)), .. } => {
-                self.win.hover(x, y);
-                None
-            }
-            PEv::Wheel { dy, .. } => {
-                self.win.wheel(s, PEv::dir(dy));
-                None
-            }
-            _ => None,
-        };
-        match r {
-            None | Some(MakerRequest::None) | Some(MakerRequest::Scrolled) => Out::None,
-            Some(MakerRequest::Close) => Out::Close,
-            Some(r) => Out::Send(req(PanelId::ItemMaker, &r)),
-        }
-    }
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
-        let Some(s) = c.feed.item_maker.as_deref() else { return };
-        if !self.tried {
-            self.tried = true;
-            self.art = arena2_palette().and_then(|pal| {
-                let mut img = |n: &str| load_img_art(&arena2_read, &pal, n, up).ok();
-                Some(ItemMakerArt { base: img("ITEM00I0.IMG")?, tabs: img("ITEM01I0.IMG")?, boxes: None })
-            });
-        }
-        if let Some(art) = &self.art {
-            // shortcut: FONT0004's row words are drawn in the window's own font; upgrade when PCtx carries both.
-            self.win.draw(q, art, s, c.w, c.h, c.font, c.font);
-        }
     }
 }
 

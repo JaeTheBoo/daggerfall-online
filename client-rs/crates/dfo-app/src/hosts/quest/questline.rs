@@ -40,8 +40,6 @@ impl super::QuestHost {
 
     /// The questlines' claim state, read-only (the journal's qlJournal rows): `pending` the claims asked and not yet
     /// answered, `lines` each line's record with the claims its answers settled. None before the machine stands.
-    // shortcut: read by the panels' journal once it shows the claims (the pkg-panels track).
-    #[allow(dead_code)]
     pub fn questlines(&self) -> Option<&dfo_quest::questlines::layer::Layer> {
         self.machine.as_ref()?.questlines.as_ref()
     }

@@ -90,6 +90,19 @@ pub trait ItemMakerState {
     fn powers(&self) -> Vec<EnchantRow>;
     fn side_effects(&self) -> Vec<EnchantRow>;
     fn labels(&self) -> MakerLabels;
+    /// itemMakerWindow.js `_openPicker`: the refusal line, else the primary list's rows `(effect, name)`.
+    fn primary_list(&self, _powers: bool) -> Result<Vec<(String, String)>, String> {
+        Ok(Vec::new())
+    }
+    /// `_pickPrimary`: `(true, [the one param])` to add straight, `(false, rows)` for the secondary picker's
+    /// `(param, label)` rows, `None` for nothing.
+    fn secondary(&self, _powers: bool, _kind: &str) -> Option<(bool, Vec<(f64, String)>)> {
+        None
+    }
+    /// `_openRename`: the refusal line (a Gilded piece), else the box's seed.
+    fn rename_seed(&self) -> Result<String, String> {
+        Ok(String::new())
+    }
 }
 
 /// A press, for the host. Every one plays ButtonClick except the item rail's arrows (their own click).

@@ -34,7 +34,11 @@ impl HttpTransport {
 
 impl Transport for HttpTransport {
     fn send(&self, req: crate::account::Request) -> BoxFuture<'static, Result<Answer, Failure>> {
-        let method = if req.method == "POST" { reqwest::Method::POST } else { reqwest::Method::GET };
+        let method = match req.method {
+            "POST" => reqwest::Method::POST,
+            "PUT" => reqwest::Method::PUT,
+            _ => reqwest::Method::GET,
+        };
         let mut b = self.client.request(method, &req.url).timeout(self.timeout);
         for (k, v) in &req.headers {
             b = b.header(*k, v);
@@ -129,6 +133,30 @@ impl Account {
             Some(w) => tokio::time::timeout(w, sent).await.unwrap_or(Err(Failure::Timeout)),
             None => sent.await,
         };
+        let now = self.now();
+        let mut rand = lock(&self.rand);
+        let mut state = lock(&self.state);
+        match res {
+            Ok(a) => state.answered(&call, &a, now, &mut *rand),
+            Err(f) => state.failed(&call, f, now, &mut *rand),
+        }
+    }
+}
+
+impl Account {
+    /// `realmAsk`'s put (realmSaves.js realmPut): the save's text under the session's headers, answered in `call`'s
+    /// one shape.
+    pub async fn put_save(&self, secret: Option<&str>, put: &crate::realm_saves::PutAsk) -> Value {
+        let asked = lock(&self.state).ask(&self.base, secret, &put.path, Some(&Value::Null), false, self.now());
+        let (mut req, call) = match asked {
+            Asked::Held => return AccountClient::held_answer(),
+            Asked::Go(req, call) => (req, call),
+        };
+        req.method = "PUT";
+        req.headers.retain(|(k, _)| *k != "content-type");
+        req.headers.extend(put.headers.iter().cloned());
+        req.body = Some(put.body.clone());
+        let res = self.transport.send(req).await;
         let now = self.now();
         let mut rand = lock(&self.rand);
         let mut state = lock(&self.state);

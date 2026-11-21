@@ -653,10 +653,35 @@ impl Client {
         self.stream.frame(dt);
         self.seat_back();
         let mut heir_open = false; // pkg-panels-acct
+        let mut transfer_open = false; // pkg-panels-acct
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             heir_open = std::mem::take(&mut o.world.acct.open_succession); // pkg-panels-acct
+            if let Some((m, k)) = o.world.acct.transfer_asked.take() {
+                // pkg-panels-acct: the T press's door, with its home as the town last answered (onlineHomes.js homeAt)
+                let home = self.interior.homes.home_at(m as u32, k as u64).unwrap_or_default(); // pkg-panels-acct
+                o.world.acct.transfer_home = Some((m, k, home)); // pkg-panels-acct
+                transfer_open = true; // pkg-panels-acct
+            } // pkg-panels-acct
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
+            o.world.acct.ql_pending = self.quest.questlines().map(|l| l.pending.clone()).unwrap_or_default(); // pkg-panels-acct
+            let pose = self.interior.room().map(|_| {
+                crate::panels::decor_tool_acct::Pose::of(
+                    self.cam.eye.map(f64::from),
+                    self.cam.forward().map(f64::from),
+                    self.interior.room_frame(),
+                    1.6,
+                )
+            }); // pkg-panels-acct
+            crate::panels::decor_tool_acct::step(&mut o.world.acct, pose); // pkg-panels-acct
+            let (care, wagon) = self.scenes3.upkeep_rules.unwrap_or((None, None)); // pkg-panels-acct
+            let now = self.scenes3.sky.map_or(0.0, |(ms, _)| dfo_travel::clock::shared_classic_minutes(ms)); // pkg-panels-acct
+            let hcc = crate::panels::stable_acct::hcc_on(&self.screens.store, true); // pkg-panels-acct
+            let inside = self.interior.room().is_some(); // pkg-panels-acct
+            crate::panels::stable_acct::step(
+                o,
+                dfo_net::ui::inbound_acct_stable::StableIn { hcc, inside, care, wagon, now },
+            ); // pkg-panels-acct
             o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream, journal);
             // hosts3-social: the chat's book and the hub's picture into their windows (offline keeps the samples)
             let p = &mut self.panels;
@@ -671,6 +696,10 @@ impl Client {
             let skin = self.skin(); // pkg-panels-acct
             let player = Ctx::of(&*self.source).player; // pkg-panels-acct
             self.panels.open(PanelId::Succession, skin, player); // pkg-panels-acct
+        }
+        if transfer_open && self.panels.feed.home_door.is_some() {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player); // pkg-panels-acct
+            self.panels.open(PanelId::HomeTransfer, skin, player); // pkg-panels-acct
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
@@ -843,6 +872,7 @@ impl Client {
             // pkg-screens: the Hall of Records' shelves act where the seats keep one in this town
             self.interior.records_here =
                 self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some_and(|o| o.records_here());
+            self.interior.rolls_here = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
             // pkg-screens end
             // pkg-winrows-streetpress: a street walker before the door takes the press first (the nearest hit wins);
             // the place's walls stop it (OnlineWorld::floor's collider)
@@ -923,6 +953,12 @@ impl Client {
             let shelf = self.interior.take_shelf();
             if let (true, Some(o)) = (shelf, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.read_records();
+            }
+            let roll = self.interior.take_roll();
+            if let (Some((t, g)), Some(o)) =
+                (roll, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>())
+            {
+                o.read_roll(t, g);
             }
             // pkg-screens end
             let met = self.interior.take_met();

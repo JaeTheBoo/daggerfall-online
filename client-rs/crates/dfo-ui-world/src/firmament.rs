@@ -251,6 +251,8 @@ pub enum FirmamentRequest {
     /// Respec; the caller confirms first.
     Respec,
     Share,
+    /// openShare's Load: a pasted build code (firmamentWindow.js `loadBuild`).
+    Load(String),
     /// Close; the caller asks again when changes are unaccepted (the JS's armed close).
     Close,
 }
@@ -304,7 +306,12 @@ pub struct FirmamentWindow {
     drag: Option<(f64, f64, f64, f64, bool, bool)>,
     dust: Vec<Dust>,
     bar: Vec<([f64; 4], Bar)>,
+    /// openShare's field for a pasted build code, while the box stands.
+    pub share: Option<dfo_ui::widgets::TextInput>,
 }
+
+/// The most characters a pasted build code takes (CLIENT-DECIDES: well past any code buildCode mints).
+pub const BUILD_CODE_MAX: usize = 400;
 
 impl FirmamentWindow {
     /// The window fitted to its room (`fit`), the summary open on a wide screen.
@@ -332,6 +339,7 @@ impl FirmamentWindow {
             drag: None,
             dust,
             bar: Vec::new(),
+            share: None,
         };
         f.fit();
         f
@@ -434,7 +442,10 @@ impl FirmamentWindow {
                     self.focus_sign(s);
                     None
                 }
-                Bar::Share => Some(FirmamentRequest::Share),
+                Bar::Share => {
+                    self.share = Some(dfo_ui::widgets::TextInput::new("", BUILD_CODE_MAX));
+                    Some(FirmamentRequest::Share)
+                }
                 Bar::Discard => Some(FirmamentRequest::Discard),
                 Bar::Respec => Some(FirmamentRequest::Respec),
                 Bar::Accept => Some(FirmamentRequest::Accept),
@@ -472,6 +483,24 @@ impl FirmamentWindow {
         Some(if d.5 { FirmamentRequest::Remove(key) } else { FirmamentRequest::Learn(key) })
     }
 
+    /// A key with the character it typed: openShare's field takes it while it stands (Enter loads, Escape shuts
+    /// the box), else [`FirmamentWindow::key`].
+    pub fn key_typed(&mut self, s: &dyn FirmamentState, code: &str, ch: Option<char>) -> Option<FirmamentRequest> {
+        let Some(field) = self.share.as_mut() else { return self.key(s, code) };
+        match field.key(code, ch.filter(|c| !c.is_control())) {
+            Some(dfo_ui::widgets::FieldAct::Submit(text)) => {
+                self.share = None;
+                let text = text.trim().to_string();
+                (!text.is_empty()).then_some(FirmamentRequest::Load(text))
+            }
+            Some(dfo_ui::widgets::FieldAct::Cancel) => {
+                self.share = None;
+                None
+            }
+            None => None,
+        }
+    }
+
     /// The keys: Escape closes, Enter accepts, F centres the birthsign, + and - zoom, the arrows pan.
     pub fn key(&mut self, s: &dyn FirmamentState, code: &str) -> Option<FirmamentRequest> {
         match code {
@@ -488,6 +517,18 @@ impl FirmamentWindow {
         }
         self.hold();
         None
+    }
+
+    /// openShare's box under the bar: "Load a build code:" and the field.
+    pub fn draw_share(&self, out: &mut Quads, font: &Font) {
+        let Some(field) = &self.share else { return };
+        let hud = Hud::new(self.w, self.h);
+        let (bw, bh) = ((self.w - 32.0).min(520.0), 64.0);
+        let (x, y) = (((self.w - bw) / 2.0).round(), self.bar_foot() + 12.0);
+        hud.rect(out, x, y, bw, bh, [0.05, 0.05, 0.06, 0.95]);
+        hud.frame(out, [x, y, bw, bh], 1.0, sky::rim());
+        hud.text(out, font, "Load a build code (Enter loads, Escape closes):", x + 10.0, y + 6.0, 0.85, sky::text());
+        field.draw(out, font, [x + 10.0, y + 30.0, bw - 20.0, 24.0], 1.0, true);
     }
 
     /// Paints the sky (ground, dust, lines, stars) at the window's size.

@@ -29,7 +29,7 @@ L += ['}', '', "/// `WARDROBE_SOURCES`: each source and its name, in the page's 
       'pub const SOURCES: &[(&str, &str)] = &[']
 L += [f'    ({j(i)}, {j(w)}),' for i, w in d['sources']]
 L += ['];', '', '/// `questlineOf(title)`: the questline (qlLines.js id) whose ending pays the title (questlineClaims.js QL_SERVICE_LINES).',
-      'pub const QUESTLINE_OF: &[(&str, &str)] = &[']
+      '#[cfg_attr(not(test), allow(dead_code))]', 'pub const QUESTLINE_OF: &[(&str, &str)] = &[']
 L += [f'    ({j(k)}, {j(v)}),' for k, v in d['ql'].items()]
 L += ['];', '', '/// Every entry, kind by kind (`WARDROBE_KINDS`), each kind in `wardrobeEntries` order.', 'pub const ENTRIES: &[Entry] = &[']
 for kind, es in d['out'].items():

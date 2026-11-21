@@ -75,6 +75,11 @@ pub struct AcctBook {
     firm_respec: Option<(Ask, u32, f64, f64)>,
     /// A Family window press, for the feed to take over the save and the world it stands in (legacyHost.js).
     pub family_asked: Option<FamilyAsk>,
+    /// pkg-panels-acct: the join's save state as the driver reads it (`lost`, `busy`), None while a home holds it.
+    pub save_state: Option<(bool, bool)>,
+    /// pkg-panels-acct: the questline claims asked and not yet answered (the quest host's layer `pending`), whose
+    /// refusals the journal says under their steps.
+    pub ql_pending: Vec<dfo_quest::questlines::layer::Claim>,
     /// The mantle passed and its tombstone kept: the Succession waits on the player's choice (legacyHost.js
     /// passMantle's `outcome`, world.js openLegacySuccession).
     pub heir_wait: bool,
@@ -117,11 +122,165 @@ pub struct AcctBook {
     pub house: Option<(Value, Value)>,
     /// The Firmament window's edits not yet accepted (firmamentWindow.js `pending`): `None` is the record's tree.
     pub firm_pending: Option<dfo_powers::firmament::Tree>,
+    /// worldModes.js openHomeTransfer: the owner's menu's T pressed at (map id, building key), for the client to
+    /// take with the door's home row and open the transfer window.
+    pub transfer_asked: Option<(i64, i64)>,
+    /// The door the transfer window stands for, with the town's homes row for it (the feed's `rows.home`).
+    pub transfer_home: Option<(i64, i64, Value)>,
+    /// The Item Maker's own state (itemMakerWindow.js `tab`, `selected`, `_picks`), kept while it stands.
+    pub maker: MakerSel,
+    /// decorTool.js's presses (Place, Move, the turns, the switches, the station, Offer, the painter, the bar), for the
+    /// app's placement tool (it knows the catalogue and where the player stands) to answer.
+    pub decor_tool: Vec<dfo_intent::UiAsk>,
+    /// Horse Cart and Cargo is on (the app reads its mod setting each frame).
+    pub hcc: bool,
+    /// The Stable's acts, for the app to run on the save (inbound_acct_stable.rs), and the last one's word.
+    pub stable_asked: Vec<dfo_intent::UiAsk>,
+    pub stable_said: Option<(String, bool)>,
     /// The character played, as the last [`AcctBook::shown`] named it.
     character: Option<String>,
     /// The window shown now ([`AcctBook::shown`]).
     shown: Option<String>,
     asks: Vec<Ask>,
+}
+
+/// The Item Maker's state online: the tab (its JS name), the piece's index on it, and the picks
+/// (`[effect, setting, list]`, list 0 the powers, 1 the side effects).
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct MakerSel {
+    pub tab: String,
+    pub sel: Option<usize>,
+    pub picks: Vec<(String, i64, u8)>,
+    /// The name typed in the rename box (itemMakerWindow.js `itemName`), empty for none.
+    pub name: String,
+    /// The Enchanting share off, a whole percent (itemMakerWindow.js `goldDiscountPct`), 0 for none.
+    // shortcut: nothing online fills it yet (profPages.js enchantGoldPct reads the profession book, which this
+    // client does not hold online). Upgrade when the feed carries the book's enchanting track.
+    pub discount: f64,
+}
+
+impl MakerSel {
+    /// itemMakerWindow.js `_setTab`, `_select`, `_removeRow`: a new tab or piece clears the picks.
+    /// The pickers and the rename box are the app panel's; it sends `Pick [kind, param, list]` and `Rename [text]`.
+    pub fn press(&mut self, verb: &str, args: &[String]) {
+        let n = |i: usize| args.get(i).and_then(|a| a.trim().parse::<usize>().ok());
+        match verb {
+            "Tab" => {
+                self.tab = args.first().map(|t| t.trim().to_string()).unwrap_or_default();
+                self.sel = None;
+                self.clear();
+            }
+            "SelectItem" => {
+                self.sel = n(0);
+                self.clear();
+            }
+            "Deselect" => {
+                self.sel = None;
+                self.clear();
+            }
+            // itemMakerWindow.js `_add` (the chosen row, in the order picked) and `_openRename`'s onSubmit
+            "Pick" => {
+                let kind = args.first().map(|a| a.trim().to_string()).unwrap_or_default();
+                let param = args.get(1).and_then(|a| a.trim().parse::<f64>().ok());
+                if let (false, Some(p)) = (kind.is_empty(), param) {
+                    self.picks.push((kind, p as i64, u8::from(args.get(2).map(|a| a.trim()) == Some("1"))));
+                }
+            }
+            "Rename" => {
+                if let Some(t) = args.first() {
+                    self.name = t.chars().take(MAX_ITEM_NAME).collect();
+                }
+            }
+            "Remove" => {
+                let list = u8::from(args.first().map(|a| a.trim()) != Some("true"));
+                let mine: Vec<usize> = (0..self.picks.len()).filter(|&i| self.picks[i].2 == list).collect();
+                if let Some(&i) = n(1).and_then(|r| mine.get(r)) {
+                    self.picks.remove(i);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn clear(&mut self) {
+        self.picks.clear();
+        self.name.clear();
+    }
+
+    /// The tab's JS name (WeaponsAndArmor first, as the window opens).
+    pub fn tab_name(&self) -> &str {
+        if self.tab.is_empty() {
+            "WeaponsAndArmor"
+        } else {
+            &self.tab
+        }
+    }
+
+    /// The piece selected, off the record's pack through `itemMakerFilter`.
+    pub fn piece<'a>(&self, record: &'a Value) -> Option<&'a Value> {
+        pack_items(record).filter(|i| item_maker_filter(i, self.tab_name())).nth(self.sel?)
+    }
+
+    /// itemMakerWindow.js `_enchant` -> `_enchantAsked`: the `enchant` act (actKinds.js `{u, e, nm, d}`), or the
+    /// maker's refusal words (enchanting.js enchantDecision's first rungs).
+    /// craftAsk.js `enchant`: the piece by its realm uid, else a stacking kind by its key (`k`), with the new name
+    /// (`nm`) and the share off (`d`) when there are. The gold and soul rungs are the realm's to refuse.
+    pub fn enchant(&self, record: &Value) -> Result<Value, &'static str> {
+        use dfo_magic::enchant as en;
+        let Some(piece) = self.piece(record) else { return Err(en::ITEM_MUST_BE_SELECTED) };
+        if s(piece, "rarity") == "aetheric" {
+            return Err(en::AETHERIC_TAKES_NO_ENCHANTMENT);
+        }
+        if self.picks.is_empty() {
+            return Err(en::NO_ENCHANTMENTS_PREPARED);
+        }
+        let e: Vec<Value> = self.picks.iter().map(|(k, p, l)| serde_json::json!([k, p, l])).collect();
+        let mut a = serde_json::Map::new();
+        let it = dfo_items::Item(piece.as_object().cloned().unwrap_or_default());
+        match piece.get("uid").and_then(Value::as_str) {
+            Some(u) if piece_uid_ok(u) => a.insert("u".into(), u.into()),
+            _ if forge_gen().rules.piece_stacks(&it) => {
+                a.insert("k".into(), dfo_items::piece::stack_key_of(&it).into())
+            }
+            _ => return Err(UNNAMED_PIECE),
+        };
+        a.insert("e".into(), e.into());
+        let shown = piece.get("shortName").or(piece.get("name")).and_then(Value::as_str).unwrap_or_default();
+        if !self.name.is_empty() && self.name != shown && !maker_keeps_name(piece) {
+            a.insert("nm".into(), self.name.clone().into());
+        }
+        if self.discount > 0.0 {
+            a.insert("d".into(), self.discount.into());
+        }
+        Ok(Value::Object(a))
+    }
+}
+
+/// DFU's `MAX_ITEM_NAME`: the rename box's most characters.
+pub const MAX_ITEM_NAME: usize = 31;
+
+/// craftAsk.js `unnamedText`: a piece the realm does not hold yet.
+pub const UNNAMED_PIECE: &str = "The realm does not hold one of those pieces yet. Try again in a moment.";
+
+/// pieceBook.js `PIECE_UID_RE`: 16 lower-case hex digits.
+fn piece_uid_ok(u: &str) -> bool {
+    u.len() == 16 && u.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// itemMakerWindow.js `makerKeepsName`: a Gilded piece's name is its record's.
+pub fn maker_keeps_name(piece: &Value) -> bool {
+    s(piece, "rarity") == "gilded"
+}
+
+/// holdingsPages.js stableAct's answer online, the mod off: the pair's acts name the switch; the rest is "Not here.".
+pub fn stable_said(verb: &str) -> String {
+    match verb {
+        "Summon" | "SendAway" | "SaveName" => {
+            let at = dfo_ui_social::holdings::option_path("feat:mod-horse-cart-and-cargo");
+            format!("Turn on Horse Cart and Cargo ({at}) to call your horse and wagon.")
+        }
+        _ => "Not here.".into(),
+    }
 }
 
 /// festivalClient.js `_state`: every count `None` until an answer says it.
@@ -226,6 +385,20 @@ impl AcctBook {
         let data = answer.get("data").unwrap_or(&Value::Null);
         match ask.route {
             "accountDecor.list" if ok => self.decor = Some(data.clone()),
+            // decorTool.js's acts: the room (and its rooms) read again, a refusal said
+            "accountDecor.remove"
+            | "accountDecor.place"
+            | "accountDecor.move"
+            | "accountHomes.offerRoom"
+            | "accountHomes.look"
+            | "accountHomes.collectRent"
+            | "accountHomes.withdrawRoom" => {
+                if !ok {
+                    let e = answer.get("error").and_then(Value::as_str).unwrap_or("server");
+                    self.said.push(crate::account::account_refusal_text(e).into());
+                }
+                self.decor_again();
+            }
             "accountHomes.rooms" if ok => self.rooms = Some(data.clone()),
             // realmSaves.js realmLineages: `Array.isArray(r.data?.lineages) ? r.data.lineages : []`
             "realmLineages" if ok => {
@@ -354,6 +527,27 @@ impl AcctBook {
                 };
                 return Some(UiRoute::Window);
             }
+            // worldModes.js menu KeyT -> homeTransferWindow.js openHomeTransfer: the name box opens first; nothing
+            // is asked of the service until a name is typed
+            ("homes", "transfer") => {
+                let n = |i: usize| ask.args.get(i).and_then(|a| a.trim().parse::<i64>().ok());
+                self.transfer_asked = n(0).zip(n(1));
+                return Some(UiRoute::Window);
+            }
+            // itemMakerWindow.js's own presses: the tab, the piece, a row off. Enchant is the driver's realm act.
+            ("itemmaker", v @ ("Tab" | "SelectItem" | "Deselect" | "Remove" | "Picker" | "Rename")) => {
+                self.maker.press(v, &ask.args);
+                return Some(UiRoute::Window);
+            }
+            ("decor", "Start" | "Act" | "Bar" | "Slot") => {
+                self.decor_press(ask);
+                return Some(UiRoute::Window);
+            }
+            // holdingsPages.js stableAct: run by the app on the save (inbound_acct_stable.rs stable_act)
+            ("stable", "Summon" | "SendAway" | "SaveName" | "HorseCare" | "WagonCare") => {
+                self.stable_asked.push(ask.clone());
+                return Some(UiRoute::Window);
+            }
             ("captain", "setTree") => {
                 self.captain_tree = Some(sky_ids(&ask.args));
                 return Some(UiRoute::Window);
@@ -474,6 +668,8 @@ impl AcctBook {
         if self.shown.as_deref() == panel {
             return;
         }
+        // the Item Maker opens empty (itemMakerWindow.js's constructor)
+        self.maker = MakerSel::default();
         self.shown = panel.map(str::to_string);
         // a window opened fresh says no answer of an earlier one
         if matches!(panel, Some("reforge" | "lift")) {
@@ -504,6 +700,63 @@ impl AcctBook {
             _ => vec![],
         };
         self.asks.extend(asks.into_iter().flatten());
+    }
+
+    /// decorPanel.js's presses as decorTool.js answers them online: a placed piece taken down (decorRemove), a room's
+    /// offer withdrawn (homeRent withdrawRoom) and its rent collected (collectRent), asked of the service.
+    /// The placement tool's presses go to `decor_tool` for the app (panels/decor_tool_acct.rs).
+    fn decor_press(&mut self, ask: &dfo_intent::UiAsk) {
+        use crate::account_routes as r;
+        let word = |k: &str| ask.args.iter().find_map(|a| a.trim().strip_prefix(k)).map(str::trim).unwrap_or("");
+        let (mode, act) = (word("mode:"), word("act:"));
+        let row: Option<usize> = word("row:").parse().ok();
+        let Some((m, b)) = self.house.clone() else { return };
+        let ch = self.character.clone().map_or(Value::Null, Value::String);
+        let a = match (ask.verb.as_str(), mode, act) {
+            ("Act", "Room", "Remove") => {
+                let list = self.decor.as_ref().and_then(|d| d.get("pieces")).and_then(Value::as_array);
+                let Some(id) = list.and_then(|l| l.get(row?)).and_then(|p| p.get("id")).cloned() else { return };
+                r::account_decor_remove(&serde_json::json!({ "mapId": m, "buildingKey": b, "character": ch, "id": id }))
+            }
+            ("Act", "Rent", "Collect") => {
+                r::account_homes_collect_rent(&serde_json::json!({ "mapId": m, "buildingKey": b, "character": ch }))
+            }
+            ("Act", "Rent", "Withdraw") => {
+                let rooms = self.rooms.as_ref().and_then(|d| d.get("rooms")).and_then(Value::as_array);
+                let Some(room) = rooms.and_then(|l| l.get(row?)).and_then(|p| p.get("id")).cloned() else { return };
+                let body = serde_json::json!({ "mapId": m, "buildingKey": b, "character": ch, "room": room });
+                r::account_homes_withdraw_room(&body)
+            }
+            _ => {
+                self.decor_tool.push(ask.clone());
+                return;
+            }
+        };
+        if let Ok(a) = a {
+            self.asks.push(a);
+        }
+    }
+
+    /// The decor window's reads again (decorHost's `load`), once an act is answered.
+    fn decor_again(&mut self) {
+        use crate::account_routes as r;
+        let Some((m, b)) = self.house.clone() else { return };
+        let ch = self.character.clone().map_or(Value::Null, Value::String);
+        self.asks.extend(
+            [r::account_decor_list(&m, &b, &Value::Null, &Value::Null), r::account_homes_rooms(&m, &b, &ch)]
+                .into_iter()
+                .flatten(),
+        );
+    }
+
+    /// The character played, as the last [`AcctBook::shown`] named it.
+    pub fn character(&self) -> Option<&str> {
+        self.character.as_deref()
+    }
+
+    /// An act the app's placement tool asks of the service; the decor window's reads follow its answer.
+    pub fn decor_ask(&mut self, a: Ask) {
+        self.asks.push(a);
     }
 
     /// The window shown now, as the last [`AcctBook::shown`] named it. // pkg-panels-open
@@ -575,10 +828,10 @@ pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
 /// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
 /// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
 /// Each step's quest is read off the save's machine (runningStep).
-// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding, and the claims' refusals as none
-// (the client makes no questline claims: questlineHost.js claim runs in the game layer).
+/// The claims' refusals are read off `pending`, the quest host's layer's claims not yet answered (qlLineRunner.js rows).
+// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding.
 // Upgrade when the quest bridge's questLog reaches the client.
-pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
+pub fn ql_line_rows(record: &Value, pending: &[dfo_quest::questlines::layer::Claim]) -> Vec<LineRow> {
     use dfo_quest::questlines::layer::LineRecord;
     use dfo_quest::questlines::lines::{line_by_id, LineProbe, Need};
     struct Probe<'a>(i64, &'a std::collections::BTreeMap<String, LineRecord>);
@@ -642,7 +895,12 @@ pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
         let q = quests.iter().filter(named).find(live).or_else(|| waiting.iter().find(named))?;
         Some(q.get("shelvedAt").is_some_and(|v| !v.is_null()))
     };
-    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &step_quest, &|_, _| None)
+    dfo_rulesd::systems::questlines::line_rows::rows(
+        &lines,
+        &probe,
+        &step_quest,
+        &dfo_rulesd::systems::questlines::line_rows::refused_in(pending),
+    )
 }
 
 fn truthy(v: Option<&Value>) -> bool {
@@ -1452,7 +1710,7 @@ mod tests {
         let quest = json!({ "uid": 7, "questName": q, "questComplete": false, "ql": { "stamp": 1, "tier": 2 } });
         let rec =
             json!({ "level": 30, "quest": { "questlines": { "lines": lines }, "machine": { "quests": [quest] } } });
-        let rows = ql_line_rows(&rec);
+        let rows = ql_line_rows(&rec, &[]);
         let row = rows.iter().find(|r| r.id == id).expect("the begun line");
         assert_eq!(row.state, "running");
         assert_eq!(row.steps[0].state, "done");
@@ -1460,7 +1718,7 @@ mod tests {
         // the step's quest, set aside, is no longer running
         let mut shelved = rec.clone();
         shelved["quest"]["machine"]["quests"][0]["shelvedAt"] = json!(5);
-        assert_ne!(ql_line_rows(&shelved).iter().find(|r| r.id == id).unwrap().state, "running");
+        assert_ne!(ql_line_rows(&shelved, &[]).iter().find(|r| r.id == id).unwrap().state, "running");
         // its journal row, if its sheet and stamp read
         let qs = ql_quest_rows(&rec);
         assert!(qs.len() == 1 && qs[0].tier == 2, "{qs:?}");
@@ -1487,5 +1745,213 @@ mod tests {
         let (k, v) = a(&["page: Sockets", "at: Line { row: 0, line: 4 }"]).unwrap();
         assert_eq!((k, v["g"].as_str()), ("gemSet", Some("ruby")));
         assert!(a(&["page: Scry", "at: Row(0)"]).is_none());
+    }
+}
+
+/// A Growth window press as the realm act specGuide.js sends through realmActs.js `doAct`: Choose as the family's
+/// act (`arcanePath`/`martialPath` `{id}`, FAMILY_LAW `act`), Reset as `specReset {family}` (resetAsk `go`) and
+/// Swap as `skillSwap {out, inn}` (swapAsk `go`). The realm home judges each (pathRefusal, specResetRefusal,
+/// skillSwapRefusal). `None` for any other press.
+pub fn growth_act(verb: &str, args: &[String]) -> Option<(&'static str, Value)> {
+    use serde_json::json;
+    let word = |k: &str| args.iter().find_map(|a| a.trim().strip_prefix(k)).map(|v| v.trim().trim_matches('"'));
+    let fam = |f: &str| match f {
+        "Arcane" => Some("arcane"),
+        "Martial" => Some("martial"),
+        _ => None,
+    };
+    match verb {
+        "Choose" => {
+            let f = fam(word("family:")?)?;
+            let id = word("path:").filter(|p| !p.is_empty())?;
+            Some((if f == "arcane" { "arcanePath" } else { "martialPath" }, json!({ "id": id })))
+        }
+        "Reset" => Some(("specReset", json!({ "family": fam(args.first()?.trim())? }))),
+        "Swap" => {
+            let out: i64 = word("out:")?.parse().ok()?;
+            let inn: i64 = word("inn:")?.parse().ok()?;
+            Some(("skillSwap", json!({ "out": out, "inn": inn })))
+        }
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod growth_act_tests {
+    use super::growth_act;
+    use serde_json::json;
+
+    fn s(v: &[&str]) -> Vec<String> {
+        v.iter().map(|x| (*x).to_string()).collect()
+    }
+
+    #[test]
+    fn growth_presses_are_their_acts() {
+        let c = growth_act("Choose", &s(&["family: Martial", "path: blademaster"]));
+        assert_eq!(c, Some(("martialPath", json!({ "id": "blademaster" }))));
+        assert_eq!(growth_act("Reset", &s(&["Arcane"])), Some(("specReset", json!({ "family": "arcane" }))));
+        assert_eq!(
+            growth_act("Swap", &s(&["out: 28", "inn: 33"])),
+            Some(("skillSwap", json!({ "out": 28, "inn": 33 })))
+        );
+        assert_eq!(growth_act("Choose", &s(&["family: Arcane", "path: "])), None);
+    }
+}
+
+/// qlLayer.js `take(id, index)` on the online save's quest envelope (questBridge.js `snapshot().questlines`): the
+/// piece goes to the pack (`items`; ctx.offerReward's pile at the feet is the page's), the offer is gone, and a
+/// named piece spends its line's name (`history["named:<questName>"]`). Whether the save changed.
+// shortcut: the piece lands in the pack, not RW1's pile opened over it; upgrade when the client drops loot piles.
+pub fn ql_take(args: &[String], save: &mut Value) -> bool {
+    let word = |k: &str| args.iter().find_map(|a| a.trim().strip_prefix(k)).map(|v| v.trim().trim_matches('"'));
+    let (Some(id), Some(index)) = (word("offer:"), word("index:").and_then(|i| i.parse::<usize>().ok())) else {
+        return false;
+    };
+    let Some(offers) = save.pointer_mut("/quest/questlines/offers").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let Some(i) = offers.iter().position(|o| {
+        o.get("id").is_some_and(|v| v.as_str() == Some(id) || v.as_i64().is_some_and(|n| id.parse() == Ok(n)))
+    }) else {
+        return false;
+    };
+    let Some(piece) = offers[i].pointer(&format!("/pieces/{index}")).cloned() else { return false };
+    let offer = offers.remove(i);
+    if piece.get("named") == Some(&Value::Bool(true)) {
+        let q = offer.get("questName").and_then(Value::as_str).unwrap_or_default();
+        let name = piece.pointer("/item/name").and_then(Value::as_str).unwrap_or_default().to_string();
+        if let Some(h) = save.pointer_mut("/quest/questlines").and_then(Value::as_object_mut) {
+            let hist = h.entry("history").or_insert_with(|| serde_json::json!({}));
+            if hist.is_object() {
+                hist[format!("named:{q}")] = Value::String(name);
+            }
+        }
+    }
+    if !save["items"].is_array() {
+        save["items"] = serde_json::json!([]);
+    }
+    if let Some(items) = save["items"].as_array_mut() {
+        items.push(piece.get("item").cloned().unwrap_or(Value::Null));
+    }
+    true
+}
+
+#[cfg(test)]
+mod ql_take_tests {
+    use super::ql_take;
+    use serde_json::json;
+
+    #[test]
+    fn a_take_moves_the_piece_and_drops_the_offer() {
+        let mut save = json!({ "quest": { "questlines": { "offers": [
+            { "id": 3, "questName": "Q1", "pieces": [{ "item": { "name": "a" } }, { "named": true, "item": { "name": "Blade" } }] }
+        ] } } });
+        let args = vec!["offer: \"3\"".to_string(), "index: 1".to_string()];
+        assert!(ql_take(&args, &mut save));
+        assert_eq!(save["items"], json!([{ "name": "Blade" }]));
+        assert_eq!(save["quest"]["questlines"]["offers"], json!([]));
+        assert_eq!(save["quest"]["questlines"]["history"]["named:Q1"], "Blade");
+        assert!(!ql_take(&args, &mut save), "gone");
+    }
+}
+
+#[cfg(test)]
+mod transfer_tests {
+    use super::*;
+
+    #[test]
+    fn the_owners_t_press_asks_the_window_and_sends_nothing() {
+        let mut b = AcctBook::default();
+        let ask = dfo_intent::UiAsk {
+            screen: "homes".into(),
+            verb: "transfer".into(),
+            args: vec!["1500123".into(), "77".into()],
+        };
+        assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Window)));
+        assert_eq!(b.transfer_asked, Some((1_500_123, 77)));
+        assert!(b.take_asks().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod maker_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn the_maker_keeps_its_piece_and_asks_the_enchant_act() {
+        let rec = json!({ "items": [{ "uid": "00000000000000a1", "group": "Weapons", "name": "Dagger" }] });
+        let mut m = MakerSel::default();
+        assert_eq!(m.enchant(&rec), Err(dfo_magic::enchant::ITEM_MUST_BE_SELECTED));
+        m.press("SelectItem", &["0".into()]);
+        assert_eq!(m.enchant(&rec), Err(dfo_magic::enchant::NO_ENCHANTMENTS_PREPARED));
+        m.press("Pick", &["CastWhenUsed".into(), "3".into(), "0".into()]);
+        m.press("Rename", &["Fang".into()]);
+        m.discount = 10.0;
+        let want = json!({ "u": "00000000000000a1", "e": [["CastWhenUsed", 3, 0]], "nm": "Fang", "d": 10.0 });
+        assert_eq!(m.enchant(&rec), Ok(want));
+        m.press("Remove", &["true".into(), "0".into()]);
+        assert!(m.picks.is_empty());
+        m.press("SelectItem", &["0".into()]);
+        assert!(m.name.is_empty(), "a new piece clears the name");
+    }
+
+    #[test]
+    fn a_stack_with_no_realm_uid_goes_by_its_key() {
+        let rec = json!({ "items": [{ "group": "Gems", "templateIndex": 1, "stackCount": 3 }] });
+        let mut m = MakerSel { tab: "Ingredients".into(), ..Default::default() };
+        m.press("SelectItem", &["0".into()]);
+        m.press("Pick", &["PotentVs".into(), "0".into(), "0".into()]);
+        let a = m.enchant(&rec).expect("asked");
+        assert!(a.get("k").and_then(Value::as_str).is_some_and(|k| !k.is_empty()), "{a}");
+        assert!(a.get("u").is_none());
+    }
+}
+
+#[cfg(test)]
+mod decor_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn act(args: &[&str]) -> dfo_intent::UiAsk {
+        dfo_intent::UiAsk {
+            screen: "decor".into(),
+            verb: "Act".into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+        }
+    }
+
+    #[test]
+    fn a_placed_piece_is_taken_down_and_the_placing_presses_say_so() {
+        let mut b = AcctBook { house: Some((json!(1_500_123), json!(77))), ..Default::default() };
+        b.decor = Some(json!({ "pieces": [{ "id": "p1" }] }));
+        b.rooms = Some(json!({ "rooms": [{ "id": 2 }] }));
+        b.press(&act(&["mode: Room", "row: 0", "act: Remove"]));
+        b.press(&act(&["mode: Rent", "row: 0", "act: Withdraw"]));
+        b.press(&act(&["mode: Rent", "row: 0", "act: Collect"]));
+        let asks = b.take_asks();
+        let routes: Vec<_> = asks.iter().map(|a| a.route).collect();
+        assert_eq!(routes, ["accountDecor.remove", "accountHomes.withdrawRoom", "accountHomes.collectRent"]);
+        assert_eq!(asks[0].body.as_ref().map(|b| b["id"].clone()), Some(json!("p1")));
+        b.press(&act(&["mode: Room", "row: 0", "act: Move"]));
+        assert_eq!(b.decor_tool.len(), 1, "the placement tool's press goes to the app");
+        b.heard(&asks[0], &json!({ "ok": true }), 0.0);
+        assert_eq!(b.take_asks().len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod stable_tests {
+    use super::*;
+
+    #[test]
+    fn the_pairs_acts_name_the_switch_online() {
+        let mut b = AcctBook::default();
+        let ask = dfo_intent::UiAsk { screen: "stable".into(), verb: "Summon".into(), args: vec![] };
+        assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Window)));
+        assert_eq!(b.stable_asked.len(), 1, "the app runs it on the save");
+        let s = stable_said("Summon");
+        assert!(s.starts_with("Turn on Horse Cart and Cargo (") && s.contains("Settings"));
+        assert_eq!(stable_said("HorseCare"), "Not here.");
     }
 }
