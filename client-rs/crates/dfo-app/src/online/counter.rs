@@ -258,9 +258,19 @@ impl Counter {
                 p.shop = None;
                 world.set_door(Self::hall_door(service).map(str::to_string));
             }
+            // pkg-worldhosts-passes: the coven's Talk (covenWindow.js onTalk: popupTalkToStaticNpc), its popup shut
+            Intent::Ui(a) if a.screen == "coven" && a.verb == "talk" && m.route == NpcRoute::WitchesCoven => {
+                world.set_door(None);
+                if let Some(p) = world.player_mut() {
+                    p.talk = Some(opened);
+                }
+            }
+            // pkg-worldhosts-passes end
             Intent::Shop(ShopAsk::Service) if banking => {
                 p.shop = None;
-                world.set_door(Some(crate::panels::PanelId::Bank.name().into()));
+                // pkg-worldhosts-passes: Banking is the bank's ledger (DaggerfallBankingWindow); its Buy Ship and Buy
+                // House open the purchase window
+                world.set_door(Some(crate::panels::PanelId::BankLedger.name().into()));
             }
             Intent::Shop(ShopAsk::Service | ShopAsk::Sell)
                 if matches!(p.shop.as_ref().map(|s| &s.kind), Some(ShopKind::Merchant { .. } | ShopKind::Repair)) =>
@@ -595,6 +605,8 @@ enum Flow {
     Donate { divine: i64 },
     /// The healer's offer at its cost, Yes / No.
     CureOffer { cost: f64 },
+    /// The coven's summoning of prince `d` at summoner `t`, Yes / No (summonAsk.js summonCalled).
+    Summon { t: i64, d: usize },
     /// A last box: any answer closes it.
     Said,
 }
@@ -633,6 +645,11 @@ impl Counter {
             Intent::Shop(ShopAsk::Service) if self.flow.is_none() && save.is_some() => {
                 let kind = self.hall_kind.filter(|k| matches!(*k, "Training" | "Donate" | "CureDisease"))?;
                 return Some(self.flow_open(world, kind, save.as_deref()));
+            }
+            Intent::Ui(u) if u.screen == "coven" && u.verb == "summon" && self.flow.is_none() && save.is_some() => {
+                let m = self.met.as_ref().filter(|m| m.route == NpcRoute::WitchesCoven)?;
+                let t = m.npc_faction;
+                return Some(self.summon_open(world, t, save.as_deref()));
             }
             Intent::Answer { id, yes } if self.flow.as_ref().is_some_and(|f| f.0 == *id) => Answer::Yes(*yes),
             Intent::Ui(u)
@@ -691,6 +708,24 @@ impl Counter {
                     // serviceAsk.js donateThroughHome: the realm's `donate` act { g, v: the divine }
                     acts.push(realm_act("donate", serde_json::json!({ "g": amount, "v": divine })));
                     Some((record_rows(gsa::DONATION_THANKS_ID, &m), Flow::Said))
+                }
+            }
+            (Flow::Summon { t, d }, Answer::Yes(true)) => {
+                use dfo_sysa::daedra_summoning as ds;
+                // summonOnline: the purse checked at the summoner's price; the realm pays and rolls
+                if gold < ds::summoning_cost(rep_of(save, t)) {
+                    Some((vec![dfo_rulesd::systems::service_acts::SUMMON_POOR_TEXT.into()], Flow::Said))
+                } else {
+                    // the quests the page can make: Sheogorath's (2) unless he is the one named, and the prince's (1)
+                    // shortcut: a quest counts as makeable where its source is in the pack; the page's offer flow
+                    // also loads it against the region, which the realm's answer settles.
+                    let makes =
+                        |q: &str| crate::world::sites::quest_pack().get_quest_source_lines(q, false, "").is_some();
+                    let named = makes(ds::DAEDRA[d].quest);
+                    let sheo = d != ds::SHEOGORATH_INDEX && makes(ds::DAEDRA[ds::SHEOGORATH_INDEX].quest);
+                    let q = i64::from(named) | if sheo { 2 } else { 0 };
+                    acts.push(realm_act("summon", serde_json::json!({ "t": t, "d": d, "q": q })));
+                    None
                 }
             }
             (Flow::CureOffer { cost }, Answer::Yes(true)) => match gsa::pay_for_cure(gold, cost) {
@@ -797,6 +832,43 @@ impl Counter {
         Vec::new()
     }
 
+    /// The coven's Summon (covenWindow.js onSummon -> guildServiceDaedraSummoning): the prince of the realm's event
+    /// day (summonAsk.js summonerPrince: Glenmoril's Hircine, else covenDraw off the public seed), asked Yes / No.
+    fn summon_open(&mut self, world: &mut NetWorld, t: i64, save: Option<&Value>) -> Vec<Intent> {
+        use dfo_sysa::daedra_summoning as ds;
+        let Some(save) = save else { return Vec::new() };
+        let minute = dfo_travel::clock::shared_classic_minutes(world.sky_clock().0).floor();
+        let day = dfo_travel::clock::day_of_year_from_minutes(minute);
+        let d = if t as f64 == ds::GLENMORIL_WITCHES {
+            Some(ds::HIRCINE_INDEX)
+        } else {
+            let st = ds::CovenRoll {
+                day: save.get("daedraSummonDay").and_then(Value::as_f64),
+                index: save.get("daedraSummonIndex").and_then(Value::as_f64),
+            };
+            let st = dfo_rulesd::systems::service_acts::coven_draw(save.get("characterId"), day, st);
+            st.index.map(|i| i as usize).filter(|i| *i < ds::DAEDRA.len())
+        };
+        if let Some(p) = world.player_mut() {
+            p.door = None;
+        }
+        let Some(d) = d else { return Vec::new() };
+        let macros = dfo_society::guild_service_actions::GuildMacros {
+            player_name: save["name"].as_str().unwrap_or_default().to_string(),
+            ..Default::default()
+        };
+        let name = ds::DAEDRA[d].name;
+        let mut rows: Vec<String> = record_rows(ds::SUMMON_TEXT_ARE_YOU_SURE as i64, &macros)
+            .into_iter()
+            .map(|l| l.replace("%dae", name))
+            .collect();
+        if rows.is_empty() {
+            rows.push(SUMMON_SURE.into());
+        }
+        self.flow_ask(world, rows, Flow::Summon { t, d }, Vec::new(), None);
+        Vec::new()
+    }
+
     /// The flow's next box, as the world's prompt.
     fn flow_ask(
         &mut self,
@@ -808,7 +880,7 @@ impl Counter {
     ) {
         self.flows_asked += 1;
         let id = FLOW_IDS + self.flows_asked;
-        let yes_no = matches!(flow, Flow::TrainOffer { .. } | Flow::CureOffer { .. });
+        let yes_no = matches!(flow, Flow::TrainOffer { .. } | Flow::CureOffer { .. } | Flow::Summon { .. });
         if let Some(p) = world.player_mut() {
             p.prompt = Some(dfo_intent::Prompt { id, rows, yes_no, pick, field });
         }
@@ -828,6 +900,21 @@ const DONATE_HOW_MUCH: &str = "Donate how much money : ";
 /// guildServiceWindows.js FREE_HOLIDAY_CURING and CURED_DISEASE.
 const FREE_HOLIDAY_CURING: &str = "You are cured free from cost due to today's holiday.";
 const CURED_DISEASE: &str = "You are cured.";
+/// summonAsk's box when record 481 is not read: its last sentence (the coven's question).
+const SUMMON_SURE: &str = "Are you sure you wish to attempt this?";
+
+/// factionRep.js getReputation over the save's `factionRep` dictionary: 0 for a faction not held.
+fn rep_of(save: &Value, id: i64) -> f64 {
+    save["factionRep"]["dict"][id.to_string()]["rep"].as_f64().unwrap_or(0.0)
+}
+
+impl Counter {
+    /// The witch met at a coven, by her faction: the coven's Quest offers on her faction's standing.
+    pub fn coven_faction(&self, save: Option<&Value>) -> Option<(i64, f64)> {
+        let m = self.met.as_ref().filter(|m| m.route == NpcRoute::WitchesCoven)?;
+        Some((m.npc_faction, save.map_or(0.0, |s| rep_of(s, m.npc_faction))))
+    }
+}
 
 /// A realm act as the driver asks it (realmActs.js doAct).
 fn realm_act(k: &str, a: Value) -> Intent {
@@ -1008,7 +1095,7 @@ mod tests {
         let mut c = Counter::default();
         c.met(&mut w, met(NpcRoute::Merchant { service: "banking" }));
         c.answer(&mut w, &[Intent::Shop(ShopAsk::Service)]);
-        assert_eq!(w.player().unwrap().door.as_deref(), Some("bank"));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("bankledger")); // pkg-worldhosts-passes
         c.met(&mut w, met(NpcRoute::Merchant { service: "repair" }));
         assert_eq!(w.player().unwrap().door, None);
         c.answer(&mut w, &[Intent::Shop(ShopAsk::Repair)]);
@@ -1214,4 +1301,44 @@ mod tests {
         assert_eq!(curable_diseases(&save), 0.0);
         assert_eq!(save["goldPieces"].as_f64(), Some(400.0));
     }
+    #[test]
+    fn the_covens_summon_asks_for_the_prince_of_the_day_then_the_summon_act() {
+        let mut w = world();
+        let mut c = Counter::default();
+        let mut m = met(NpcRoute::WitchesCoven);
+        m.npc_faction = 419;
+        c.met(&mut w, m);
+        let mut save = serde_json::json!({"goldPieces": 500_000, "characterId": "c1"});
+        let ask = dfo_intent::UiAsk { screen: "coven".into(), verb: "summon".into(), args: vec![] };
+        c.answer_on(&mut w, &[Intent::Ui(ask.clone())], Some(&mut save));
+        let q = w.player().unwrap().prompt.clone().expect("the question");
+        assert!(q.yes_no && !q.rows.is_empty());
+        let sent = c.answer_on(&mut w, &[Intent::Answer { id: q.id, yes: true }], Some(&mut save));
+        // Glenmoril's witches call Hircine (index 0)
+        assert!(matches!(sent.as_slice(), [Intent::Ui(u)] if u.verb == "summon" && u.args[0].contains("\"d\":0")));
+        assert!(w.player().unwrap().prompt.is_none());
+        // a purse short of the price is told so, and nothing is asked
+        save["goldPieces"] = serde_json::json!(10);
+        c.answer_on(&mut w, &[Intent::Ui(ask)], Some(&mut save));
+        let q = w.player().unwrap().prompt.clone().unwrap();
+        let sent = c.answer_on(&mut w, &[Intent::Answer { id: q.id, yes: true }], Some(&mut save));
+        assert!(sent.is_empty());
+        assert_eq!(
+            w.player().unwrap().prompt.as_ref().unwrap().rows,
+            vec!["You cannot afford the summoning.".to_string()]
+        );
+    }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn the_covens_talk_opens_the_witchs_talk_and_shuts_the_popup() {
+        let mut w = world();
+        let mut c = Counter::default();
+        c.met(&mut w, met(NpcRoute::WitchesCoven));
+        assert_eq!(w.player().unwrap().door.as_deref(), Some("coven"));
+        let talk = dfo_intent::UiAsk { screen: "coven".into(), verb: "talk".into(), args: vec![] };
+        assert!(c.answer(&mut w, &[Intent::Ui(talk)]).is_empty());
+        assert!(w.player().unwrap().door.is_none() && w.player().unwrap().talk.is_some());
+    }
+    // pkg-worldhosts-passes end
 }

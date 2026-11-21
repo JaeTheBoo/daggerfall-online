@@ -155,39 +155,164 @@ impl NetRows {
     }
 }
 
-/// The town at the player's place: MAPS.BSA's row on its pixel ([`crate::places::bay_row`], the offline client's own
-/// place lookup), read once per pixel. Only towns (location types 0..=7, src/scenes/townPanelHost.js
-/// PANEL_TOWN_TYPES' range) are towns here.
-// shortcut: capital left None (capitalCentrePixel not ported); fill it when the capitals' book is read in Rust.
-pub fn town_at(arena2: Option<&std::path::Path>, place: Option<&dfo_intent::Place>) -> Option<TownHere> {
+// pkg-worldhosts-passes
+/// The town at the player's place (townPanelHost.js `panelTownOf`'s `loc`), read once per pixel: a capital's slice
+/// stands as its capital (its centre pixel and name off the places bake; the slice's own map id and name, which the
+/// panel shows as the district line), a place past the Bay as the
+/// bake's Arena place (`arenaPlaceId`, its kind's location type), else MAPS.BSA's row on the pixel
+/// ([`crate::places::bay_row`]). Only towns (location types 0..=7) are towns here. Until the bake lands the Bay's rows
+/// answer alone.
+pub fn town_at(
+    arena2: Option<&std::path::Path>,
+    place: Option<&dfo_intent::Place>,
+    bake: Option<&dfo_scene::places::PlacesBake>,
+) -> Option<TownHere> {
     use std::sync::Mutex;
-    type Seen = Option<((i32, i32), Option<TownHere>)>;
+    type Seen = Option<((i32, i32), bool, Option<TownHere>)>;
     static LAST: Mutex<Seen> = Mutex::new(None);
-    let (arena2, place) = (arena2?, place?);
+    let place = place?;
     if !matches!(place, dfo_intent::Place::Exterior { .. }) {
         return None;
     }
     let px = place.pixel()?;
     let mut last = LAST.lock().ok()?;
-    if let Some((at, t)) = last.as_ref() {
-        if *at == px {
+    if let Some((at, baked, t)) = last.as_ref() {
+        if *at == px && *baked == bake.is_some() {
             return t.clone();
         }
     }
-    let t = crate::places::bay_row(arena2, place).ok().flatten().and_then(|loc| {
-        let e = &loc.map_table_data;
-        (e.location_type <= 7).then(|| TownHere {
-            map_id: f64::from(e.map_id),
-            location_type: i64::from(e.location_type),
-            name: loc.name.clone(),
-            px: px.0,
-            py: px.1,
-            capital: None,
-        })
-    });
-    *last = Some((px, t.clone()));
+    let t = town_of(arena2, place, px, bake);
+    *last = Some((px, bake.is_some(), t.clone()));
     t
 }
+
+fn town_of(
+    arena2: Option<&std::path::Path>,
+    place: &dfo_intent::Place,
+    (x, y): (i32, i32),
+    bake: Option<&dfo_scene::places::PlacesBake>,
+) -> Option<TownHere> {
+    use dfo_rulesg::past_bay_rows::{arena_kind_type, arena_place_id, capital_place_id, StoodPlace};
+    if let Some(b) = bake {
+        if let Some((k, s, _, _)) = b.capital_on(x, y) {
+            let pin = b.capitals.get(k)?.as_ref()?;
+            let cap = dfo_rulesy::capital_pixels::CAPITALS.get(k)?.name.to_string();
+            let d = &dfo_scene::places::CAPITALS.get(k)?.dims;
+            // capitalSliceOrdinal: the centre slice 0, the rest 1 on
+            let centre = (d.my * d.w + d.mx) as usize;
+            let so = match s.cmp(&centre) {
+                std::cmp::Ordering::Equal => 0,
+                std::cmp::Ordering::Less => s + 1,
+                std::cmp::Ordering::Greater => s,
+            };
+            // capitalSliceName: the Imperial City's slices by their districts, another capital's one slice its own name
+            let name = if k == 0 { imperial_slice_name(s) } else { cap.clone() };
+            return Some(TownHere {
+                map_id: f64::from(capital_place_id(k as f64, so as f64)),
+                location_type: 0,
+                name,
+                px: x,
+                py: y,
+                capital: Some((k, cap, pin.px, pin.py)),
+            });
+        }
+        if let Some(a) = b.arena_on(x, y) {
+            let ty = arena_kind_type(&a.kind)?;
+            let stood = StoodPlace {
+                name: a.name.clone(),
+                bx: f64::from(a.bx),
+                by: f64::from(a.by),
+                kind: a.kind.clone(),
+                port: a.port,
+                pinned: false,
+                province_index: f64::from(a.province_index),
+                id: f64::from(a.id),
+            };
+            return Some(TownHere {
+                map_id: f64::from(arena_place_id(&stood)),
+                location_type: ty as i64,
+                name: a.name.clone(),
+                px: x,
+                py: y,
+                capital: None,
+            });
+        }
+    }
+    let loc = crate::places::bay_row(arena2?, place).ok().flatten()?;
+    let e = &loc.map_table_data;
+    (e.location_type <= 7).then(|| TownHere {
+        map_id: f64::from(e.map_id),
+        location_type: i64::from(e.location_type),
+        name: loc.name.clone(),
+        px: x,
+        py: y,
+        capital: None,
+    })
+}
+/// imperialCity.js `imperialSliceName(s)`: the centre slice the city's own name; else the named district holding the
+/// most of the slice's 8 x 8 cells (8 at the least), else City Isle, Lake Rumare or Rumare Shore, whichever holds most.
+pub fn imperial_slice_name(s: usize) -> String {
+    use dfo_scene::makers::imperial_city::{imperial_district_at, District, HALF};
+    const SPAN: usize = 25;
+    const B: f64 = dfo_terrain::sampler::TERRAIN_SIZE / 8.0;
+    if s == (SPAN * SPAN - 1) / 2 {
+        return "Imperial City".into();
+    }
+    let word = |d: Option<District>| match d {
+        Some(District::Market) => "Market District",
+        Some(District::Arena) => "Arena District",
+        Some(District::Arboretum) => "Arboretum",
+        Some(District::Temple) => "Temple District",
+        Some(District::Talos) => "Talos Plaza District",
+        Some(District::Elven) => "Elven Gardens District",
+        Some(District::Palace) => "Palace District",
+        Some(District::Prison) => "Prison District",
+        Some(District::University) => "Arcane University",
+        Some(District::Waterfront) => "Waterfront District",
+        Some(District::CityIsle) => "City Isle",
+        Some(District::Shore) => "Rumare Shore",
+        None => "Lake Rumare",
+    };
+    let (sx, sy) = (s % SPAN, s / SPAN);
+    let mut count: Vec<(&str, usize)> = Vec::new();
+    for r in sy * 8..sy * 8 + 8 {
+        for c in sx * 8..sx * 8 + 8 {
+            let d = word(imperial_district_at((c as f64 - HALF + 0.5) * B, (r as f64 - HALF + 0.5) * B));
+            match count.iter_mut().find(|(k, _)| *k == d) {
+                Some(e) => e.1 += 1,
+                None => count.push((d, 1)),
+            }
+        }
+    }
+    let n = |d: &str| count.iter().find(|(k, _)| *k == d).map_or(0, |e| e.1);
+    let named = [
+        "Market District",
+        "Arena District",
+        "Arboretum",
+        "Temple District",
+        "Talos Plaza District",
+        "Elven Gardens District",
+        "Prison District",
+        "Arcane University",
+        "Waterfront District",
+        "Palace District",
+    ];
+    let mut best: Option<&str> = None;
+    for d in named {
+        if n(d) >= 8 && n(d) > best.map_or(0, n) {
+            best = Some(d);
+        }
+    }
+    if best.is_none() {
+        for d in ["City Isle", "Lake Rumare", "Rumare Shore"] {
+            if n(d) > best.map_or(0, n) {
+                best = Some(d);
+            }
+        }
+    }
+    best.unwrap_or("Lake Rumare").to_string()
+}
+// pkg-worldhosts-passes end
 
 impl NetRows {
     /// The frame's rows with the town the player stands in.
@@ -928,7 +1053,7 @@ mod tests {
         assert_eq!(r.town_name(9.0).as_deref(), Some("T"));
         assert_eq!(r.town_name(8.0), None);
         assert_eq!(r.econ_town(), Some((9.0, 0.0, 3, 4)));
-        assert!(town_at(None, None).is_none());
+        assert!(town_at(None, None, None).is_none());
     }
 
     #[test]
@@ -1120,3 +1245,57 @@ impl NetRows {
         self
     }
 }
+
+// pkg-worldhosts-passes
+#[cfg(test)]
+mod slice_tests {
+    use super::*;
+
+    #[test]
+    fn a_town_past_the_bay_and_a_capitals_slice_read_off_the_places_bake() {
+        // TAMRIEL-WIDE: Skyrim's Dawnstar and Solitude, past the Bay's edge
+        let text = r#"{ "version": 1,
+            "capitals": [ null, { "key": "solitude", "px": 1900, "py": 250, "slices": [[1900, 250, 230, 0]] } ],
+            "arena": [ { "bx": 2000, "by": 300, "province": "Skyrim", "provinceIndex": 1, "id": 4, "kind": "town",
+                "name": "Dawnstar", "port": true, "climate": 230, "look": 0 } ],
+            "country": [] }"#;
+        let bake = dfo_scene::places::PlacesBake::from_json(text).expect("a bake");
+        let at = |px, py| dfo_intent::Place::Exterior { px, py, region: String::new(), location: String::new() };
+        let t = town_of(None, &at(2000, 300), (2000, 300), Some(&bake)).expect("Dawnstar stands");
+        assert_eq!((t.name.as_str(), t.location_type, t.capital.is_none()), ("Dawnstar", 1, true));
+        let stood = dfo_rulesg::past_bay_rows::StoodPlace {
+            name: "Dawnstar".into(),
+            bx: 2000.0,
+            by: 300.0,
+            kind: "town".into(),
+            port: true,
+            pinned: false,
+            province_index: 1.0,
+            id: 4.0,
+        };
+        assert_eq!(t.map_id, f64::from(dfo_rulesg::past_bay_rows::arena_place_id(&stood)));
+        let c = town_of(None, &at(1900, 250), (1900, 250), Some(&bake)).expect("Solitude stands");
+        assert_eq!(c.capital, Some((1, "Solitude".to_string(), 1900, 250)));
+        assert_eq!(c.map_id, f64::from(dfo_rulesg::past_bay_rows::capital_place_id(1.0, 0.0)), "its centre slice");
+        assert!(town_of(None, &at(1950, 280), (1950, 280), Some(&bake)).is_none(), "the wilds between");
+    }
+
+    #[test]
+    fn the_imperial_slices_are_named_as_the_js_names_them() {
+        let got: Vec<String> =
+            [0, 100, 250, 300, 311, 312, 330, 400, 624].into_iter().map(imperial_slice_name).collect();
+        let want = [
+            "Rumare Shore",
+            "Rumare Shore",
+            "Lake Rumare",
+            "Lake Rumare",
+            "Palace District",
+            "Imperial City",
+            "Talos Plaza District",
+            "Rumare Shore",
+            "Rumare Shore",
+        ];
+        assert_eq!(got, want, "imperialCity.js imperialSliceName");
+    }
+}
+// pkg-worldhosts-passes end

@@ -6,6 +6,7 @@
 //! The machine's rules are dfo-quest's; the pack is dfo-rulesg's. CLIENT-DECIDES: the acts that pay or change the
 //! character go out as requests (world.rs).
 
+pub mod coven;
 pub mod foe;
 pub mod lens;
 pub mod questline;
@@ -60,6 +61,8 @@ pub struct QuestHost {
     pub where_: Box<dyn QuestWhere>,
     /// The kills my copies counted on a party mate's word (world.js `keptKills`).
     kept: dfo_scenerules::scenes::quest::KeptKillLedger,
+    /// The coven's quest offer between its box and the answer (coven.rs).
+    coven: coven::CovenOffer,
 }
 
 impl Default for QuestHost {
@@ -103,6 +106,7 @@ impl QuestHost {
             acts: QuestActs::default(),
             where_,
             kept: Default::default(),
+            coven: Default::default(),
         }
     }
 

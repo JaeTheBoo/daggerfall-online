@@ -14,10 +14,40 @@ const STAMP_MS: f64 = 1000.0;
 /// TownCity, TownHamlet, TownVillage (MapsFile's location types).
 pub const PANEL_TOWN_TYPES: [i64; 3] = [0, 1, 2];
 
-pub const UNPORTED: &[(&str, &str)] = &[(
-    "townPanel",
-    "src/systems/bulletinBoard.js:bulletinBoardRows (the board's fallback box: the Notice window shows the town's rows)",
-)];
+pub const UNPORTED: &[(&str, &str)] = &[];
+
+// pkg-worldhosts-passes
+/// The fallback box's screen: DFU's rumour box over the town's board (PlayerActivate.cs:706-739).
+pub const NOTICE_BOX: &str = "townNotice";
+
+/// `bulletinBoardRows(town.shown, news, tokenRows)`: the board's rows, the town's name centred over its message (`news`
+/// the rumour mill's rows, each a line of the message).
+pub fn notice_rows(shown: &str, news: Option<&[String]>) -> Vec<String> {
+    let news: Option<Vec<serde_json::Value>> = news.filter(|n| !n.is_empty()).map(|rows| {
+        let line = |f: i64, t: &str| serde_json::json!({ "formatting": f, "text": t, "x": 0, "y": 0 });
+        rows.iter()
+            .flat_map(|r| {
+                [line(dfo_sysa::bulletin_board::TOKEN_TEXT, r), line(dfo_sysa::bulletin_board::RSC_NEW_LINE, "")]
+            })
+            .collect()
+    });
+    let news = news.as_deref();
+    let rows = |t: &[serde_json::Value]| {
+        let toks: Vec<_> = t
+            .iter()
+            .map(|v| dfo_assets::text_rsc::Token {
+                formatting: v.get("formatting").and_then(serde_json::Value::as_i64).unwrap_or(0) as i32,
+                text: v.get("text").and_then(serde_json::Value::as_str).unwrap_or("").to_string(),
+                x: 0,
+                y: 0,
+            })
+            .collect();
+        crate::panels::rumour_open::token_rows(&toks).into_iter().map(|r| serde_json::json!({ "text": r })).collect()
+    };
+    let out = dfo_sysa::bulletin_board::bulletin_board_rows(Some(shown), news, rows);
+    out.iter().filter_map(|r| r.get("text").and_then(serde_json::Value::as_str).map(str::to_string)).collect()
+}
+// pkg-worldhosts-passes end
 
 /// The town as the panel reads it (`panelTownOf`).
 #[derive(Clone, Debug, PartialEq)]
@@ -110,15 +140,25 @@ impl TownPanelHost {
         WinOut::default()
     }
 
-    /// A press on the panel: a fold kept, a board opened for the town shown.
-    pub fn press(&mut self, p: TownPress) -> WinOut {
+    /// A press on the panel: a fold kept, a board opened for the town shown. The Notice Board opens where the service
+    /// serves it (`served`); otherwise the town's board box shows its rows (`news` the town's message, if any).
+    pub fn press(&mut self, p: TownPress, served: bool, news: Option<&[String]>) -> WinOut {
         match p {
             TownPress::Fold(folded) => {
                 self.folded = folded;
                 WinOut::default()
             }
             _ if self.shown_for.is_none() => WinOut::default(),
-            TownPress::Notice => WinOut { opens: vec![PanelId::Notice], ..Default::default() },
+            TownPress::Notice if served => WinOut { opens: vec![PanelId::Notice], ..Default::default() },
+            // pkg-worldhosts-passes: the fallback box (townPanelHost.js openNotice's ChoiceWindow)
+            TownPress::Notice => {
+                let shown = self.shown_for.as_ref().map_or("", |s| s.shown.as_str());
+                let lines = notice_rows(shown, news);
+                WinOut {
+                    boxes: vec![super::HostBox { screen: NOTICE_BOX, lines, options: vec![] }],
+                    ..Default::default()
+                }
+            }
             TownPress::Bounty => WinOut { opens: vec![PanelId::Bounty], ..Default::default() },
         }
     }
@@ -150,7 +190,7 @@ mod tests {
         h.frame(&f, &Rows(town.clone()));
         let v = h.view.clone().expect("shown");
         assert_eq!((v.name.as_str(), v.lines.len()), ("New Wayrest", 1));
-        assert_eq!(h.press(TownPress::Notice).opens, vec![PanelId::Notice]);
+        assert_eq!(h.press(TownPress::Notice, true, None).opens, vec![PanelId::Notice]);
         assert_eq!(h.board_town(500.0, 1000.0), Some(9.0));
         let cap = TownHere { capital: Some((1, "Solitude".into(), -2000, -900)), ..town };
         let mut h = TownPanelHost::default();
@@ -161,4 +201,29 @@ mod tests {
         let hamlet = TownHere { location_type: 7, ..Default::default() };
         assert!(panel_town_of(&hamlet, &|_, n| n.into()).is_none(), "no settlement");
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn the_notice_press_opens_the_served_board_else_the_towns_box() {
+        let mut h = TownPanelHost::default();
+        let town = TownHere { map_id: 9.0, location_type: 0, name: "Wayrest".into(), px: -900, py: 10, capital: None };
+        let view = dfo_intent::WorldView::default();
+        let f = WinFrame { now_ms: 0.0, wall_ms: 0.0, view: &view, player: None, covered: false };
+        h.frame(&f, &Rows(town));
+        assert_eq!(h.press(TownPress::Notice, true, None).opens, [PanelId::Notice]);
+        let o = h.press(TownPress::Notice, false, None);
+        assert!(o.opens.is_empty());
+        assert_eq!(o.boxes[0].screen, NOTICE_BOX);
+        assert_eq!(o.boxes[0].lines, ["New Wayrest"], "the town's shown name, the leading blank dropped");
+        assert_eq!(h.press(TownPress::Bounty, false, None).opens, [PanelId::Bounty]);
+        let news = ["The harvest was poor.".to_string()];
+        let o = h.press(TownPress::Notice, false, Some(&news));
+        assert_eq!(
+            o.boxes[0].lines.last().map(String::as_str),
+            Some("The harvest was poor."),
+            "the message under the name"
+        );
+        assert_eq!(o.boxes[0].lines[0], "New Wayrest");
+    }
+    // pkg-worldhosts-passes end
 }

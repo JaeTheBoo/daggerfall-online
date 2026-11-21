@@ -61,6 +61,7 @@ mod sky_pass_test;
 pub mod snow_surface;
 pub mod spell_impact_fx;
 pub mod starfall;
+pub mod sun_shadow;
 pub mod textures;
 pub mod vfx_gpu;
 pub mod water;

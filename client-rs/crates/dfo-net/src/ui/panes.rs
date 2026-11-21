@@ -43,6 +43,16 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &PaneBooks, character: O
         ("bankledger", "Button" | "Commit" | "Answer") => Local(BANK_ACT),
         ("bankledger", "None" | "Click" | "Close") => Window,
 
+        // pkg-worldhosts-passes: the coven's popup (covenWindow.js): Talk opens the witch's talk on this client
+        ("coven", "talk") => Local("covenWindow.js onTalk: popupTalkToStaticNpc, the met witch's talk"),
+        ("coven", "summon") => {
+            Local("summonAsk.js summonCalled: the prince of the day asked, then the realm's `summon` act")
+        }
+        ("coven", "quest") => {
+            Local("questBridge.offerCovenQuest: the Witches pool drawn on this client's quest machine")
+        }
+        ("coven", "exit") => Window,
+        // pkg-worldhosts-passes end
         ("potion", "Mix") => Local("potionMakerWindow.js mix: the cauldron mixed on this client"),
         ("potion", "None" | "Click" | "Close" | "Recipes" | "Add" | "Remove" | "Pick") => Window,
 

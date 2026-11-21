@@ -7,9 +7,9 @@
 //! POIs (the JS steps within one);
 //! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
 //! `poi_bakes`) with its emission map (bakeEmissionSteps) as its glow, and no sampler and no blend sort; the part's
-//! scale rides in its model matrix; no shadow yet (each part's cast flag is kept for the sun shadow pass). Its
-//! colliders ([`PoiStand::colliders`]) and lights ([`PoiStand::lights`]) are the client's to file and light. The
-//! bytes come in through [`PoiStand::assets`]:
+//! scale rides in its model matrix; a part casts the sun's shadow while its `shadow` holds. Its colliders
+//! ([`PoiStand::colliders`]) and lights ([`PoiStand::lights`]) are the client's to file and light. The bytes come in
+//! through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
@@ -213,9 +213,8 @@ impl PoiStand {
     }
 
     // pkg-worldhosts-passes
-    /// The POIs' meshes standing now with whether each casts a shadow, in [`Self::meshes`]' order: the sun shadow pass
-    /// (being built on the render-shadow branch) reads the flag; MeshData carries none yet.
-    #[allow(dead_code, reason = "the sun shadow pass reads it once it lands")]
+    /// The POIs' meshes standing now with whether each casts a shadow, in [`Self::meshes`]' order (dfo-render
+    /// `Renderer::set_no_cast` takes the ones that do not).
     pub fn meshes_casting(&self) -> impl Iterator<Item = (&MeshData, bool)> {
         self.standing.values().flat_map(|s| s.meshes.iter().zip(s.casts.iter().copied()))
     }

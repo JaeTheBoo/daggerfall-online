@@ -62,7 +62,6 @@ pub mod standing;
 pub mod starts;
 pub mod station_fee;
 pub mod town_econ;
-#[allow(dead_code)]
 pub mod town_panel;
 #[allow(dead_code)]
 pub mod town_walk;

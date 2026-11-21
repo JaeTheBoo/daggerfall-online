@@ -165,6 +165,8 @@ impl QuestWhere for MapsWhere {
             Some(Place::Exterior { region, location, .. } | Place::Dungeon { region, location, .. }) => {
                 Some((region.clone(), location.clone()))
             }
+            // a building stands in the place last walked: its region and location stay the player's current ones
+            Some(Place::Interior { .. }) => self.here.take(),
             _ => None,
         };
     }

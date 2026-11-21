@@ -210,7 +210,12 @@ impl Client {
             front: None,
             source,
             ground,
-            renderer: Renderer::new(gpu, format),
+            renderer: {
+                // the sun map (shadowPass.js): a sun with height casts, offline and online alike
+                let mut r = Renderer::new(gpu, format);
+                r.set_sun_shadows(true);
+                r
+            },
             hud,
             sprites: Sprites::new(arena2.clone()),
             audio: Audio::open(arena2.as_deref()),
@@ -345,6 +350,8 @@ impl Client {
             a.reveal.set_doors(&loaded.door_meshes);
         }
         // pkg-dungeon end
+        // a new place's meshes are others: the last ground's no-cast marks do not name them
+        self.renderer.set_no_cast([]);
         self.renderer.load_scene(gpu, &self.scene)?;
         self.dungeon.arrive(&mut self.renderer, want.as_ref().filter(|_| !demo), &self.scene, self.arena2.as_deref());
         // hosts3-gaps6: the dungeon's own foes
@@ -498,6 +505,8 @@ impl Client {
                     eprintln!("dfo-app: the ground about {eye:?} did not go up ({e})");
                     return;
                 }
+                // the POI parts whose `shadow` is off
+                self.renderer.set_no_cast(self.stream.no_cast.iter().copied());
                 if let Err(e) = self.show_water(gpu, water) {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
@@ -511,6 +520,24 @@ impl Client {
             Err(e) => eprintln!("dfo-app: the ground about {eye:?} did not build ({e})"),
         }
     }
+
+    // pkg-worldhosts-passes
+    /// rumorMill.js getNewsOrRumorsForBulletinBoard for the town stood in (townPanelHost.js `host.news`): the rumour
+    /// mill's first valid rumour at the town's region, on the wall clock's day; None off a Bay town or with no rumour.
+    fn town_news(&mut self) -> Option<Vec<String>> {
+        let place = self.source.view().place.clone()?;
+        let region = crate::places::bay_row(self.arena2.as_deref()?, &place).ok().flatten()?.region_index as i64;
+        let arena2 = self.arena2.clone();
+        let mill = self.open_doors.rumours.get_or_insert_with(|| {
+            arena2.as_deref().map(crate::panels::rumour_open::TownRumours::load).and_then(Result::ok)
+        });
+        let m = mill.as_mut()?;
+        let now =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        m.step((now / 86_400_000.0).floor() as i64);
+        Some(m.board(region)).filter(|r| !r.is_empty())
+    }
+    // pkg-worldhosts-passes end
 
     /// The online motor's collider over the place shown (online/ground.rs): after an arrival and each ground rebuild.
     fn online_floor(&mut self) {
@@ -794,6 +821,12 @@ impl Client {
             let intents = self.interior.take_door(intents, place.as_ref(), eye, fwd);
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
+            // pkg-worldhosts: the coven's Quest (covenWindow.js onQuest) on this client's quest machine
+            let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                Some(o) => o.coven_quest(intents, &mut self.quest),
+                None => intents,
+            };
+            // pkg-worldhosts end
             // pkg-dungeon: a press on a graveyard's headstone searches it (worldModes.js's `grave:` arm)
             let intents = {
                 let own = match (place.as_ref(), self.loaded.as_ref()) {
@@ -1368,6 +1401,19 @@ impl Client {
                 self.combat.sea.heard(self.clock_ms, &a.verb, &a.args, &a.reply);
             }
         }
+        // pkg-worldhosts-passes: the window draws the book's source (its boards as the host held them last frame)
+        if let (Some(src), Some(season)) = (&self.combat.social.book_source, self.panels.feed.season.as_mut()) {
+            crate::hosts::combat::social::book_into_window(src, season);
+        }
+        // pkg-worldhosts-passes end
+        // pkg-worldhosts-passes: the season book (seasonBookHost.js) reads while its window is up
+        crate::hosts::combat::social::feed_book(
+            &mut self.combat.feed.social,
+            &mut self.combat.social,
+            self.panels.season_book_open(),
+            self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| &o.world.season_boards),
+        );
+        // pkg-worldhosts-passes end
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -2631,10 +2677,14 @@ impl Client {
             // pkg-winrows-netrows2: the player's map pixel (the view's place) and the town on it
             let place = dfo_intent::WorldSource::view(o).place.clone();
             let me = place.as_ref().and_then(|p| p.pixel()).map(|(x, y)| (f64::from(x), f64::from(y)));
-            let town = crate::hosts::windows::net_rows::town_at(self.arena2.as_deref(), place.as_ref());
-            // pkg-winrows-plumb: src/scenes/world.js regionChase's clocks and `online?.id` (bandHear: performance.now(),
-            // bandNowMs, raidNowMs). shortcut: the shared clock offset (_sharedOffsetMs) is not heard; add it when it is.
-            // shortcut: `online.id` read as my first own peer id (else the account); use the relay's own id when it is kept.
+            let town = crate::hosts::windows::net_rows::town_at(
+                self.arena2.as_deref(),
+                place.as_ref(),
+                self.scenes3.ports.bake,
+            ); // pkg-worldhosts-passes
+               // pkg-winrows-plumb: src/scenes/world.js regionChase's clocks and `online?.id` (bandHear: performance.now(),
+               // bandNowMs, raidNowMs). shortcut: the shared clock offset (_sharedOffsetMs) is not heard; add it when it is.
+               // shortcut: `online.id` read as my first own peer id (else the account); use the relay's own id when it is kept.
             let sp = &o.world.social.picture;
             let me_id = sp.peers.first().or(sp.acct.as_ref()).cloned().unwrap_or_default();
             let entity = d.entity.clone();
@@ -2838,7 +2888,11 @@ impl Client {
         // pworld: the town panel under the compass, and its presses this frame
         self.panels.feed.town_panel = self.windows.town_panel.view.clone();
         for p in std::mem::take(&mut self.panels.layers.town_presses) {
-            out.opens.extend(self.windows.town_panel.press(p).opens);
+            // pkg-worldhosts-passes: the Notice Board where it is served, else the town's board box
+            let news = (p == dfo_ui_hud::town_panel::TownPress::Notice).then(|| self.town_news()).flatten();
+            let o = self.windows.town_panel.press(p, self.panels.feed.notice.is_some(), news.as_deref());
+            out.opens.extend(o.opens);
+            out.boxes.extend(o.boxes);
         }
         // pworld: the Transport key opens the transport window (mountRig.open), indoors the town's refusal
         if intents.contains(&dfo_intent::Intent::Transport) {
