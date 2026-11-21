@@ -375,6 +375,20 @@ impl Client {
         // pkg-winrows-reach2 end
         // online, the door's step joins the new place's relay room (hosts/interior Walked)
         let walked = self.interior.take_walked();
+        // pkg-winrows-decor: the room stepped into asks its placed pieces (worldModes.js loadHomeDecor)
+        if let Some(w) = walked.as_ref().filter(|_| self.source.as_any_mut().is::<crate::online::OnlineWorld>()) {
+            use crate::hosts::interior::Walked;
+            let room = match w {
+                Walked::Into { room, .. } => room.as_deref().and_then(crate::hosts::windows::home_decor::room_of_key),
+                _ => None,
+            };
+            // pkg-winrows-streetpress: the homes book says which rooms are homes (onlineHomes.js homeAt)
+            let home = room.and_then(|(m, k)| self.interior.homes.home_at(m, u64::from(k)));
+            if let Some(ask) = self.windows.home_decor.arrive(room, home.as_ref()) {
+                self.input.push(ask);
+            }
+        }
+        // pkg-winrows-decor end
         if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
             o.walked(w);
         }
@@ -701,15 +715,22 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
-            let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // pkg-winrows-streetpress: a street walker before the door takes the press first (the nearest hit wins);
+            // the place's walls stop it (OnlineWorld::floor's collider)
+            let street_here = matches!(place, None | Some(dfo_intent::Place::Exterior { .. }));
+            let (intents, street_met) = match street_here {
+                true => {
+                    let door = self.interior.door_ahead(eye, fwd);
+                    let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+                    let world = crate::hosts::living::PressWorld { walls: o.map(|o| o.floor().0), door, climate: None };
+                    self.living.take_press(self.input.take_tick(), eye, fwd, &world)
+                }
+                false => (self.input.take_tick(), None),
+            };
+            // pkg-winrows-streetpress end
+            let intents = self.interior.take_door(intents, place.as_ref(), eye, fwd);
             // pkg-worldhosts: a press on a merchant yard asks its trade
             let intents = self.yards.take_press(intents, eye, fwd);
-            // pkg-winrows-residents: a press on a street walker opens a talk with their census resident
-            let (intents, street_met) = match matches!(place, None | Some(dfo_intent::Place::Exterior { .. })) {
-                true => self.living.take_press(intents, eye, fwd),
-                false => (intents, None),
-            };
-            // pkg-winrows-residents end
             // online, a press on a room's person opens their window (hosts/interior people)
             self.world.scene.sections.sisters = self.interior.wyrd_sisters(); // pkg-panels-open
             if self.interior.take_wyrd() {
@@ -723,6 +744,15 @@ impl Client {
             let met = met.or(street_met); // pkg-winrows-residents
                                           // pkg-winrows-talk: a resident's legacy topic rows laid on the talk they open
             let met = met.map(|m| crate::hosts::windows::talk_topics::lay(m, &self.windows.legacy));
+            // pkg-winrows-towntalk3: the legacy rows laid again with the resident's real regard
+            let met = match (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+                (Some(m), Some(o)) => {
+                    let regard = m.resident.as_ref().and_then(|r| o.resident_regard(r));
+                    Some(crate::hosts::windows::talk_topics::lay_regard(m, &self.windows.legacy, regard))
+                }
+                (m, _) => m,
+            };
+            // pkg-winrows-towntalk3 end
             if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
                 o.met(m);
             }
@@ -740,10 +770,23 @@ impl Client {
                 crate::hosts::windows::portal_stone::route(intents, player, self.windows.portal_stone.armed())
             };
             // pkg-winrows-reach2 end
+            // pkg-winrows-wtwin: a typed `/town` line is the town economy's (world.js onSend -> townEcon.command)
+            let intents = self.windows.town_econ.claim(intents);
+            // pkg-winrows-towntalk2: the talk's Where is, tone and legacy rows answered by dfo_rulestalk
+            let intents = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                Some(o) => {
+                    let w = &mut self.windows;
+                    o.town_talk(intents, &mut w.town_talk, &mut w.town_talk_host, &mut w.town_talk_dir)
+                }
+                None => intents,
+            };
+            // pkg-winrows-towntalk2 end
             // pkg-winrows-talk: a legacy topic's row picked in the talk is the legacy host's Topic press
             let intents = {
-                let talk = self.source.player().and_then(|p| p.talk.as_ref());
-                crate::hosts::windows::talk_topics::route(intents, talk)
+                let player = self.source.player();
+                let talk = player.and_then(|p| p.talk.as_ref());
+                // pkg-winrows-towntalk: the talk's tone and the sheet ride the legacy press
+                crate::hosts::windows::talk_topics::route_toned(intents, talk, &self.windows.town_talk, player)
             };
             // pkg-winrows-talk end
             // pkg-winrows-popup: a map pick (not a stone's) waits on the travel popup; its Begin sends the journey
@@ -887,6 +930,8 @@ impl Client {
         }
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
+        // pkg-winrows-wtworld: the Rocket's lines and made farts (rocketHost.js frame)
+        self.world.take_rocket_words(&mut host_out.says, &mut host_out.made);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
         if !host_out.made.is_empty() {
@@ -2391,6 +2436,17 @@ impl Client {
             let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
+            // pkg-winrows-rulesx: Arena's ports past the Bay for the port towns
+            let rows = rows.with_harbour(self.scenes3.ports.bake);
+            // pkg-winrows-timers: the board's source over the Bay's star nights; the board's read never asks the seats
+            // shortcut: the Timers window (panels/enh.rs) reads its own source, so `ask` stays off until it reads this.
+            let held = crate::hosts::windows::net_rows::TimersHeld {
+                stars: Some(&mut self.scenes3.stars),
+                region: Some(region as f64).filter(|r| *r >= 0.0),
+                ask: false,
+                seat_ask: &mut o.timers_seat_ask,
+            };
+            let rows = rows.with_timers(&mut o.world, wall_ms, me, held);
             // pkg-winrows-lastrows: where the line's fallen lie in the place shown (world.js legacyRemainsFeet), and
             // the towns standing for the census (world.js residentNow)
             let (collider, origin) = o.floor();
@@ -2425,7 +2481,7 @@ impl Client {
             if let Some(e) = o.driver.entity.as_ref().filter(|_| intents.contains(&dfo_intent::Intent::Activate)) {
                 let (eye, fwd) = (self.cam.eye, self.cam.forward());
                 let gentle = self.screens.store.get("pref:gentleActs", "false").eq_ignore_ascii_case("true");
-                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode.motor(), gentle);
+                lm.activate(eye.map(f64::from), fwd.map(f64::from), e, self.input.mode, gentle);
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end
@@ -2438,6 +2494,23 @@ impl Client {
             });
             let rows = rows.with_words(words.collect());
             // pkg-worldhosts end
+            // pkg-winrows-decor: an Activate at a home's trader (worldModes.js activateDecor -> openHomeVendor)
+            let hd = &mut self.windows.home_decor;
+            hd.heard(&rows.answers);
+            if matches!(place, Some(Place::Interior { .. })) && intents.contains(&dfo_intent::Intent::Activate) {
+                hd.activate(self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+            }
+            let rows = rows.with_words(std::mem::take(&mut hd.words));
+            // pkg-winrows-decor end
+            // pkg-winrows-wtwin: the `/town` lines typed, with the region stood in (townEconHost.js regionHere)
+            let region = Some(o.region_index()).filter(|r| *r >= 0);
+            let typed = std::mem::take(&mut self.windows.town_econ.typed);
+            let rows = rows.with_words(
+                typed
+                    .into_iter()
+                    .map(|text| crate::hosts::windows::feed::HostWord::TownCommand { text, region })
+                    .collect(),
+            );
             // pkg-winrows-leftovers
             econ_asks = o.book.towns.econ_asks(wall_ms);
             let rows = rows.with_leftovers().with_start_begin(&mut o.book.towns.begun_for, intents);

@@ -164,7 +164,7 @@ impl Counter {
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "exit" => world.set_door(None),
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "talk" => {
                 let options = self.tavern.iter().flatten().map(|r| r.text.clone()).collect();
-                p.talk = Some(Talk { options, ..opened });
+                p.talk = Some(Talk { lines: opened.lines.clone(), options, ..Talk::default() });
                 world.set_door(None);
             }
             // the basket is staged on the client's side; its price and the deal are the server's
@@ -186,6 +186,15 @@ impl Counter {
         true
     }
 }
+
+// pkg-winrows-towntalk2
+impl Counter {
+    /// The person whose talk is open, unless it pours a tavern's drinks.
+    pub fn talk_met(&self) -> Option<&Met> {
+        self.met.as_ref().filter(|_| self.tavern.is_none())
+    }
+}
+// pkg-winrows-towntalk2 end
 
 impl Counter {
     /// pkg-dungeon: a drink poured (tavernWindow.js onPick): tavernDrink, then tavernRefresh's place used when it gives.

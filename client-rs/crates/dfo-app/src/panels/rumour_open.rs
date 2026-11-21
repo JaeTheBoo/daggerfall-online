@@ -252,6 +252,39 @@ impl TownRumours {
     }
 }
 
+// pkg-winrows-talkquest
+impl TownRumours {
+    /// rumorMill.js `getValidRumors()` (spoken, not the board's) with each entry `_expandCommon`'d and joined as
+    /// `tokensToString(tokens, false)`: the town talk's "Any news?" pool, each CommonRumor weighing 1
+    /// (`weightedRandomRumor`).
+    pub fn talk(&self, region: i64) -> Vec<(String, u32)> {
+        let flags = |id: i64| self.file.faction(id).map(|f| f.flags);
+        let mut rng = SeededRng::new((self.day.unwrap_or(0) as u32 ^ region as u32).wrapping_add(0x7461_6c6b));
+        let mut out = Vec::new();
+        for e in &self.mill.entries {
+            if e.region != -1 && e.region != region {
+                continue;
+            }
+            // sign rumors never speak
+            if e.flags & 1 == 1 {
+                continue;
+            }
+            if e.faction1 != 0 || e.faction2 != 0 || e.kind != 100 {
+                let hushed = |id: i64| id != 0 && flags(id).is_some_and(|f| f & 1 == 1);
+                if (hushed(e.faction1) || hushed(e.faction2)) && dice100(75.0, rng.next_f64()) {
+                    continue;
+                }
+            }
+            let text = token_rows(&self.expand(e)).join(" ");
+            if !text.trim().is_empty() {
+                out.push((text, 1));
+            }
+        }
+        out
+    }
+}
+// pkg-winrows-talkquest end
+
 #[cfg(test)]
 mod tests {
     use super::*;

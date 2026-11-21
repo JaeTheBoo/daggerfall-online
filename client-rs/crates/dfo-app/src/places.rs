@@ -635,6 +635,95 @@ pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
+// pkg-winrows-livingwide
+/// A town past the Bay as the world's registry holds it (src/world/worldWide/worldPlaces.js placeOfRow): its location
+/// row, its region (a province's, 62..70), its area (worldGrid.js) and whether it is a port.
+pub(crate) struct PastBayRow {
+    pub loc: Location,
+    pub region: i64,
+    pub area: i64,
+    pub port: bool,
+}
+
+/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
+static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
+
+/// The row the living world reads for the town on pixel (px, py) past the Bay (src/scenes/livingWorld/livingIndex.js
+/// townAt over src/world/pastBayRows.js pastBayPlaceRows and tamrielPlacesHost.js countryLocationAt). `trace` names
+/// the province under a place (worldGrid.js theatreAt); none leaves its area and region -1 and a country place
+/// unnamed. None on the Bay, where no town stands, or with no places bake.
+pub(crate) fn living_row_past_the_bay(
+    maps: &MapsFile,
+    blocks: &BlocksFile,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+    px: i32,
+    py: i32,
+) -> Result<Option<PastBayRow>, String> {
+    use crate::world::stream::living_names::{capital_name, country_name, country_name_seed};
+    use dfo_travel::world::{area_of_district, district_of, region_of_theatre, theatre_of_area};
+    if in_bay(px, py) {
+        return Ok(None);
+    }
+    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
+        Ok(bake) => Some((bake, Templates::new(&all_locations(maps)))),
+        Err(e) => {
+            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
+            None
+        }
+    });
+    let Some((bake, templates)) = rolled else { return Ok(None) };
+    let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
+    let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
+    // worldPlaces.js placeOfRow: a row's own area, else areaAt under the pixel.
+    let area_here = || trace.map_or(-1, |t| crate::world::theatres::area_at(t, i64::from(px), i64::from(py)));
+    let (map_id, name, kind, area, port) = match &stand {
+        // tamrielCapitals.js capitalPlaceId, capitalSliceOrdinal and capitalSliceName; a capital is a TownCity (0).
+        Stand::Capital { k, s } => {
+            let cap = &dfo_scene::places::CAPITALS[*k];
+            let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
+            let so = if *s == centre { 0 } else { 1 + if *s < centre { *s } else { *s - 1 } };
+            let (name, province) = capital_name(cap.key).unwrap_or((cap.key, ""));
+            // pastBayRows.js: every slice in its capital's province's district.
+            let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|q| *q == province).map_or(-1, |i| i as i64);
+            let (cx, cy) = district_of(i64::from(px), i64::from(py));
+            // tamrielCapitals.js capitalSlicePort: the centre is the harbour's slice but for the Imperial City's
+            // Waterfront, a port where the place of its name pinned on it is one.
+            let pin_port = bake.arena.iter().any(|p| p.bx == px && p.by == py && p.port);
+            let port = *s == centre && *k != 0 && pin_port;
+            // shortcut: a street is named as its capital (capitalSliceName's street names are not ported); the
+            // living world reads a capital's centre alone, so upgrade when a reader stands on a street.
+            let id = dfo_rulesg::past_bay_rows::capital_place_id(*k as f64, so as f64);
+            (id, name.to_string(), 0, if t > 0 { area_of_district(t, cx, cy) } else { area_here() }, port)
+        }
+        Stand::Arena { place, .. } => {
+            let p = &bake.arena[*place];
+            (arena_place_id(p), p.name.clone(), 0, area_here(), p.port)
+        }
+        // tamrielPlacesHost.js countryRollAt: named off its province's bank (tamrielPeople.js provinceNameBank).
+        Stand::Country { kind, .. } => {
+            let bank = trace
+                .and_then(|t| t.law.province_key_beyond_bay(&t.fit, px, py))
+                .and_then(dfo_rulesg::tamriel_people::province_name_bank);
+            // shortcut: no province under it (or no trace) leaves it unnamed, where the JS takes the clamp's
+            // region's bank (getNameBankOfRegion); upgrade when MapsFile's region clamp past the Bay is read here.
+            let name = bank.map_or_else(String::new, |b| country_name(*kind, b, country_name_seed(px, py)));
+            let id = dfo_scene::places::country_place_id(dfo_scene::places::country_ordinal(px, py).unwrap_or(0));
+            (id, name, *kind, area_here(), false)
+        }
+    };
+    let ext = &mut loc.exterior.exterior_data;
+    (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
+    loc.climate = grid.climate;
+    loc.map_table_data.map_id = map_id as _;
+    loc.map_table_data.location_type = kind as _;
+    loc.name = name;
+    loc.region_name = String::new();
+    // worldPlaces.js placeOfRow, WW-R: past the Bay its province's region.
+    let region = region_of_theatre(theatre_of_area(area as f64));
+    Ok(Some(PastBayRow { loc, region, area, port }))
+}
+// pkg-winrows-livingwide end
+
 #[cfg(test)]
 mod tests {
     use super::*;

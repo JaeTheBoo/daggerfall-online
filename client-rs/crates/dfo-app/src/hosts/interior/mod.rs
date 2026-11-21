@@ -1028,6 +1028,15 @@ impl InteriorHosts {
         }
     }
 
+    // pkg-winrows-streetpress
+    /// The nearest door along the aim and its distance (doors::pick over the doors here), for a street press that
+    /// weighs a walker against the door behind them (actionSystem.js activate: the nearest hit takes the press).
+    pub fn door_ahead(&mut self, eye: [f32; 3], dir: [f32; 3]) -> Option<f64> {
+        let list: Vec<Door> = self.doors_here().iter().map(|w| w.door).collect();
+        doors::pick(eye.map(f64::from), dir.map(f64::from), &list).map(|(_, t)| t)
+    }
+    // pkg-winrows-streetpress end
+
     pub(crate) fn doors_here(&mut self) -> Vec<WayDoor> {
         if let Some(d) = &self.doors {
             return d.clone();
@@ -1074,6 +1083,8 @@ impl InteriorHosts {
                 quality,
                 region,
                 climate,
+                // pkg-winrows-talk2: a room's FLD person is no Living World resident; townTalk.js gives one only
+                // to a street walker the census minted (target.person.living)
                 resident: None,
                 topics: Vec::new(),
             },

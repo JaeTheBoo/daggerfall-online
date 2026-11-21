@@ -197,6 +197,9 @@ pub struct WorldFrame {
     // pkg-worldhosts-passes
     /// The scene hosts' draws in dfo-render's creature, aurora, haze, New Era, snow and particle passes.
     pub hosted: super::hosted::HostedPasses,
+    // pkg-winrows-wtworld: the Rocket's voice and what it owes the client this frame
+    rocket_voice: super::rocket_voice::RocketVoice,
+    rocket_out: super::rocket_voice::VoiceOut,
     // pkg-worldhosts-passes end
 }
 
@@ -238,6 +241,8 @@ impl WorldFrame {
             yard_views: Vec::new(),
             towers_shown: false,
             hosted: Default::default(),
+            rocket_voice: Default::default(), // pkg-winrows-wtworld
+            rocket_out: Default::default(),   // pkg-winrows-wtworld
         }
     }
 
@@ -250,11 +255,25 @@ impl WorldFrame {
             let w = self.wind.get_or_insert_with(super::wind::Wind::default);
             w.step(day, outside, weather, eye.map(|v| v as f64), dt);
         }
+        // pkg-winrows-wtworld: rocketHost.js frame, every client frame drawn or not
+        let o = self.rocket_voice.step(self.scene.rocket.as_ref(), now_ms, eye.map(|v| v as f64), dt);
+        self.rocket_out.cues.extend(o.cues);
+        self.rocket_out.says.extend(o.says);
+        self.rocket_out.made.extend(o.made);
     }
 
     /// The hosts' sounds since the last call, for the audio bus.
     pub fn take_cues(&mut self) -> Vec<dfo_audio::cues::Cue> {
-        self.wind.as_mut().map_or_else(Vec::new, |w| std::mem::take(&mut w.cues))
+        let mut cues = self.wind.as_mut().map_or_else(Vec::new, |w| std::mem::take(&mut w.cues));
+        cues.append(&mut self.rocket_out.cues); // pkg-winrows-wtworld
+        cues
+    }
+
+    // pkg-winrows-wtworld
+    /// The Rocket's owed lines and its made samples, handed to the host frame's `says` and `made`.
+    pub fn take_rocket_words(&mut self, says: &mut Vec<String>, made: &mut Vec<(String, Vec<f32>, f64)>) {
+        says.append(&mut self.rocket_out.says);
+        made.append(&mut self.rocket_out.made);
     }
 
     /// A new place: the grass field grown on the last one's ground is dropped.
