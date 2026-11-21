@@ -63,6 +63,17 @@ impl HeldSwings {
         })
     }
 
+    /// gsFoesHost.js `routeHit` for a layout foe the server runs (hosts3-gaps6): my swing on its number `i`, kept
+    /// for its verdict and asked of the server (`hit`, `l<i>`).
+    pub fn struck_layout(&mut self, blows: &mut Blows, i: u64, now: f64, hand: SwingHand) -> bool {
+        blows.keep(wire_key(i, false), now, hand);
+        let q = &mut self.queued;
+        blows.send(json!({ "t": "hit", "i": i, "kind": "melee" }), &mut |f| {
+            q.push(f.clone());
+            true
+        })
+    }
+
     /// gsLedHost.js `swing`: a held foe's blow at my player came due; the server is asked to roll it.
     // shortcut: no foe brain or shaft in dfo-app calls this yet; the pool's foe AI (hostCombat.js) does once it
     // lands.
@@ -106,7 +117,10 @@ impl HeldSwings {
     // shortcut: no ray is cast (losClear true) and friendly protection is off; cast against the dungeon's collider
     // once the hosts read it.
     pub fn reached(&self, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3]) -> Vec<u64> {
-        let keys: Vec<u64> = pool.keys().into_iter().filter(|k| self.held.contains_key(k)).collect();
+        // hosts3-gaps6: and the layout foes the server streams (its own, GS_FOE_OWNER's)
+        let served =
+            |k: &u64| self.held.contains_key(k) || pool.get(*k).is_some_and(|f| f.owner == dfo_wire::gs::GS_FOE_OWNER);
+        let keys: Vec<u64> = pool.keys().into_iter().filter(served).collect();
         let views: Vec<FoeView> = keys
             .iter()
             .filter_map(|k| pool.get(*k))

@@ -230,6 +230,7 @@ impl GsDisplay {
                 out.plays.push(Play::Harm(frame.get("dmg").and_then(Value::as_f64).unwrap_or(0.0)));
             }
             HostEvent::Foes(FoesEvent::Apply(data)) => {
+                d.layout.apply(data, now); // hosts3-gaps6
                 if let Some(bw) = data.get("bw").and_then(Value::as_array) {
                     d.bodies.hear(GS_FOE_OWNER, data.get("k").and_then(Value::as_str), bw);
                 }
@@ -295,23 +296,35 @@ impl GsDisplay {
         use dfo_rulesm::served_swings::ReachedFoe;
         let keys = self.swings.reached(pool, eye, fwd);
         // gsBlowHost.js servedSwings at the damage frame: each reached foe the held door holds is the server's
+        // hosts3-gaps6: a layout foe the server streams is the room's own (dungeon::layout_foes), by its number
+        let layout = |k: u64| {
+            let f = pool.get(k).filter(|f| f.owner == GS_FOE_OWNER)?;
+            crate::hosts::dungeon::layout_foes::LayoutFoes::number_of(f.id)
+        };
         let reached: Vec<ReachedFoe> = keys
             .iter()
             .map(|k| ReachedFoe {
                 id: *k,
                 led_held: self.swings.of(*k).is_some(),
-                own_from: true,
-                room_foe: false,
+                own_from: layout(*k).is_none(),
+                room_foe: layout(*k).is_some(),
                 enc_id: None,
                 gs: self.swings.of(*k).map(|i| i as f64),
                 sur_i: None,
-                index: -1.0,
+                index: layout(*k).map_or(-1.0, |i| i as f64),
             })
             .collect();
         let hand = blow::SwingHand { way: way.map(str::to_owned), ..blow::SwingHand::default() };
-        let led: Vec<u64> =
-            self.served.swing(&reached, false, now).into_iter().filter(|r| r.led).map(|r| r.foe).collect();
-        led.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, hand.clone())).count()
+        let mut n = 0;
+        for r in self.served.swing(&reached, true, now).into_iter().filter(|r| r.served) {
+            let went = match (r.led, layout(r.foe)) {
+                (true, _) => self.swings.struck(&mut self.blows, r.foe, now, hand.clone()),
+                (false, Some(i)) => self.swings.struck_layout(&mut self.blows, i, now, hand.clone()),
+                (false, None) => false,
+            };
+            n += usize::from(went);
+        }
+        n
     }
 
     /// The local player's weapon machine (src/characters/weaponStates.js machineAttack, machineStep): a press starts a

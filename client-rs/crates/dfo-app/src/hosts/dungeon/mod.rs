@@ -22,6 +22,7 @@ pub mod hour_hosts;
 // shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
 #[allow(dead_code)]
 pub mod lair;
+pub mod layout_foes;
 // shortcut: hosts::gs feeds the hold word and drains the told blows; the page-own pool's doors (list, kept, land,
 // flown) resolve blows on foes this page stands loose, and this client stands none (every foe is the server's or a
 // peer's, hosts::combat::foes). Drop the allow if a page pool of its own ever stands.
@@ -91,6 +92,8 @@ pub struct DungeonHosts {
     pub room: RoomLoot,
     /// The loose foes the game server holds.
     pub led: DungeonLed,
+    /// The room's layout foes as the game server streams them.
+    pub layout: layout_foes::LayoutFoes,
     /// The professions' name for the dungeon shown (dungeonIdentity.js).
     pub identity: Option<Value>,
     /// The bounty pack the next dungeon stands (its mobile type and count), and the pack stood.
@@ -165,6 +168,7 @@ impl DungeonHosts {
         self.hours = (place.is_none() && std::mem::take(&mut self.hour)).then(|| hour_hosts::Hour::new(1));
         (self.abyss, self.delve, self.identity, self.pack, self.arc) = (None, None, None, None, None);
         self.room = RoomLoot::default();
+        self.layout.clear();
         self.arc_out = Default::default();
         self.divers.clear();
         self.bodies.clear();

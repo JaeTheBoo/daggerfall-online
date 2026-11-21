@@ -661,7 +661,11 @@ impl Client {
         // hosts3-dungeon2: a game server that runs the room's foes holds them too (gsFoesHost.js setDungeonAuthority)
         self.dungeon.served |= self.combat.gs.hosts.foes.live();
         let pool = &mut self.combat.gs.game.pool;
-        pool.step(&self.world.scene.foes, &self.source.view().mobiles);
+        // hosts3-gaps6: the server's layout foes join the pool beside the told ones (dungeonContext.js applyFoesFrame)
+        let layout = &self.dungeon.layout;
+        let tells = [self.world.scene.foes.as_slice(), &layout.tells()].concat();
+        let mobiles = [self.source.view().mobiles.as_slice(), &layout.mobiles(self.clock_ms, false)].concat();
+        pool.step(&tells, &mobiles);
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
@@ -1212,8 +1216,10 @@ impl Client {
         self.sprite_dt += dt;
         let now = self.clock_ms;
         let mobiles = &self.source.view().mobiles;
-        // hosts3-gaps6: the Burning Court's host bodies join the mobiles' billboards (gateHost.js draw)
-        let court_host = self.dungeon.gate.mobiles();
+        // hosts3-gaps6: the Burning Court's host bodies and the server's layout foes join the mobiles' billboards
+        // (gateHost.js draw, dungeonContext.js applyFoesFrame)
+        let mut court_host = self.dungeon.gate.mobiles();
+        court_host.extend(self.dungeon.layout.mobiles(self.clock_ms, true));
         let joined;
         let mobiles = if court_host.is_empty() {
             mobiles
