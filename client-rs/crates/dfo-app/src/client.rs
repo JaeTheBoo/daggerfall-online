@@ -2495,21 +2495,20 @@ impl Client {
             }
             let rows = rows.with_words(std::mem::take(&mut lm.words));
             // pkg-winrows-locksig end
-            // pkg-worldhosts: a trader pressed in its home (worldModes.js openHomeVendor), the window hosts' word
-            let words = self.interior.vendor_words.drain(..).filter_map(|a| match a {
+            // pkg-winrows-decor: an Activate at a home's trader (worldModes.js activateDecor -> openHomeVendor)
+            let hd = &mut self.windows.home_decor;
+            hd.heard(&rows.answers);
+            // pkg-worldhosts: the interior host's own trader press (openHomeVendor) routed through the decor host
+            let routed = self.interior.vendor_words.drain(..).filter_map(|a| match a {
                 crate::hosts::interior::decor::Act::Vendor { vendor, own, owner } => {
                     Some(crate::hosts::windows::feed::HostWord::VendorHome { vendor, own, owner })
                 }
                 _ => None,
             });
-            let rows = rows.with_words(words.collect());
+            let pressed =
+                matches!(place, Some(Place::Interior { .. })) && intents.contains(&dfo_intent::Intent::Activate);
+            hd.press(routed.collect(), self.cam.eye.map(f64::from), self.cam.forward().map(f64::from), pressed);
             // pkg-worldhosts end
-            // pkg-winrows-decor: an Activate at a home's trader (worldModes.js activateDecor -> openHomeVendor)
-            let hd = &mut self.windows.home_decor;
-            hd.heard(&rows.answers);
-            if matches!(place, Some(Place::Interior { .. })) && intents.contains(&dfo_intent::Intent::Activate) {
-                hd.activate(self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
-            }
             let rows = rows.with_words(std::mem::take(&mut hd.words));
             // pkg-winrows-decor end
             // pkg-winrows-wtwin: the `/town` lines typed, with the region stood in (townEconHost.js regionHere)
