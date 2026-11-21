@@ -152,7 +152,7 @@ pub struct Client {
     pub staff3: crate::hosts::staff3::Staff3Hosts,
     // pkg-worldhosts
     pub dragon_sky: crate::world::dragon_sky::DragonSky,
-    /// The place stood in and its MAPS.BSA map id (the seat hall's `seatHere(mapId)`), found once a place.
+    /// The place stood in and its seat (the seat hall's `seatHere(mapId)`, before dressing), found once a place.
     pub seat_map: Option<(Option<Place>, Option<serde_json::Value>)>,
     /// The season's fissures over the Bay's scan (world/season_sites.rs).
     pub season_sites: crate::world::season_sites::SeasonSites,
@@ -658,11 +658,17 @@ impl Client {
                     (Some(a), Some(p)) => places::bay_row(a, p).ok().flatten(),
                     _ => None,
                 };
-                let id = row.map(|l| serde_json::json!(l.map_table_data.map_id));
-                self.seat_map = Some((place, id));
+                // townSeats' seatAtMapId: the seat of the place stood in (seatOfLocation over its row)
+                // shortcut: isHub reads false (pickRegionHubs needs every Bay row); the hall reads tier, key and holder.
+                let seat = row.and_then(|l| {
+                    let v = serde_json::to_value(&l).ok()?;
+                    let name = l.region_name.clone();
+                    dfo_rulesd::systems::town::seats::seat_of_location(&v, &|_| name.clone(), &|_| false)
+                });
+                self.seat_map = Some((place, seat));
             }
-            let id = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
-            s.seat = id.and_then(|id| o.world.seats.seat_here(id)).cloned();
+            let seat = self.seat_map.as_ref().and_then(|m| m.1.as_ref());
+            s.seat = seat.and_then(|seat| o.world.seats.dressed(seat));
             s.guild.clone_from(&o.world.seats.guild);
             // src/scenes/seasonHost.js stageSites: the Bay's fissures on the relay's clock, outdoors on the ground
             let bay = self.scenes3.bay_gate.as_ref().and_then(Option::as_ref).and_then(|g| g.scan());

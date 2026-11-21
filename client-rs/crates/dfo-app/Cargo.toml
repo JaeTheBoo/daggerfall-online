@@ -56,6 +56,7 @@ dfo-loot = { path = "../dfo-loot" }
 dfo-trades = { path = "../dfo-trades" }
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
