@@ -144,6 +144,8 @@ fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
     let eye = [p[0] + n[0] * 2.0, p[1], p[2] + n[2] * 2.0];
     let ev = eye.map(|v| v as f32);
     assert!(h.take_door(vec![Intent::Activate], Some(&street), ev, at_door(eye, &w.door)).is_empty());
+    // a greeting's box holds the step until it shuts
+    (h.popup, h.held) = (None, false);
     let room = h.want(Some(street.clone())).unwrap();
     assert_eq!(room, Place::Interior { block: w.block.clone(), record: w.record });
     let mut inside = crate::places::load(&a, &room, false).unwrap();
