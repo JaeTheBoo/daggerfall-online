@@ -8,6 +8,8 @@
 pub mod combat;
 pub mod dungeon;
 pub mod exterior;
+// hosts3-sd2
+pub mod exterior2;
 // shortcut: the gathering hosts' rows (feed::GatherRows) wait for the professions' book on the online driver, and the
 // stations' words for the professions pages' answers; drop this allow when a source fills the rows.
 #[allow(dead_code)]
@@ -24,6 +26,8 @@ pub mod quest;
 // hosts3-scenes
 pub mod scenes3;
 pub mod sd;
+// hosts3-feeds
+pub mod staff3;
 // shortcut: the window hosts' doors wait for the windows' presses and the online driver's answers (feed::WindowRows);
 // drop this allow when a source fills the rows and the windows call the doors.
 #[allow(dead_code)]
