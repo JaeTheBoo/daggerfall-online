@@ -191,6 +191,11 @@ impl SceneBook {
         (self.live.get("kind").and_then(Value::as_str) == Some(ROCKET_EVENT)).then(|| number(self.live.get("at")))
     }
 
+    /// The hub's live event as its last `onEvent` word carried it (`{ kind, at }`, or null when none is live).
+    pub fn live(&self) -> &Value {
+        &self.live
+    }
+
     /// The breach's state as its words left it (src/net/eliteGates/egLink.js `state()`).
     pub fn eg_state(&self) -> &Value {
         &self.eg
