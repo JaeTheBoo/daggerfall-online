@@ -47,7 +47,7 @@ pub struct Client {
     ground: bool,
     pub renderer: Renderer,
     pub hud: Option<HudLayer>,
-    sprites: Sprites,
+    pub(crate) sprites: Sprites,
     pub audio: Audio,
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
@@ -1296,7 +1296,6 @@ impl Client {
             used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
             drunk.into_iter().for_each(|(kinds, key)| gs.hosts.vitals.potion(&kinds, key, &ctx));
             // pkg-dungeon: a building's service used (guildServiceFlow.js onPushEffects, tavernMenu.js tavernRefresh)
-            // shortcut: no tavern window stands online (worldModes.js openTavern), so tavern_drink has no caller yet
             let placed =
                 self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.take_places_used());
             let gs = &mut self.combat.gs;
@@ -1509,10 +1508,26 @@ impl Client {
 
         self.sprite_dt += dt;
         let now = self.clock_ms;
-        let mobiles = &self.source.view().mobiles;
         // pkg-worldhosts: a room's people and piles are drawn with the mobiles
         let still = self.interior.still_flats();
         self.mobiles_drawn |= !still.is_empty();
+        // pkg-dungeon: each seen peer's dressed look at its feet; a concealed one stands nowhere
+        let peers: Vec<(String, serde_json::Value, [f64; 3])> = {
+            let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            let tagged =
+                self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| o.staff_tagged(origin));
+            let dressed = &self.gs.dressed;
+            tagged
+                .into_iter()
+                .flatten()
+                .filter(|t| !t.concealed)
+                .filter_map(|t| dressed.iter().find(|d| d.0 == t.id).map(|d| (t.id, d.1.clone(), t.feet)))
+                .collect()
+        };
+        self.mobiles_drawn |= !peers.is_empty();
+        // pkg-dungeon end
+        let mobiles = &self.source.view().mobiles;
         // pkg-worldhosts: the yards' keepers stand among the mobiles
         let keepers = self.yards.keeper_mobiles();
         let joined: Vec<_>;
@@ -1541,7 +1556,13 @@ impl Client {
             // pkg-worldhosts: the room's still flats
             drawn.opaque.extend(self.sprites.still(&still, &mut up));
             // pkg-worldhosts end
+            // pkg-dungeon: the peers drawn from their looks as the server dresses them (remotePlayers.js's dolls)
+            drawn.opaque.extend(self.sprites.dolls(&peers, &mut up));
+            // pkg-dungeon end
             upload(&mut self.renderer, gpu, up);
+            // pkg-dungeon: a redrawn or departed peer's old doll let go
+            self.sprites.take_dolls_gone().into_iter().for_each(|k| self.renderer.drop_texture(k));
+            // pkg-dungeon end
             self.mobiles_drawn = !drawn.opaque.is_empty() || !drawn.spectral.is_empty();
             if self.opaque_drawn || !drawn.opaque.is_empty() {
                 // dfo-render replaces its whole scene: the static part goes up again with this turn's mobiles.

@@ -164,6 +164,8 @@ pub struct InteriorHosts {
     met: Option<people::Met>,
     /// pkg-panels-open: a Wyrd Sister was pressed this tick (witchesHost.js shop), once.
     wyrd: bool, // pkg-panels-open
+    /// pkg-dungeon: MAPS.BSA, CLIMATE.PAK and POLITIC.PAK once a run, for a street's region and climate.
+    bay: Option<Option<[Vec<u8>; 3]>>,
     pub ground: ground_frame::GroundFrame,
     pub marks: npc_marks::NpcMarks,
     pub world: DoorWorld,
@@ -852,10 +854,26 @@ impl InteriorHosts {
         }
         let npc = room.people[i].faction_id;
         let route = people::route_in(self.faction_file.as_ref()?, npc, room);
-        Some((
-            people::Met { route, greeting: people::greeting(&a), npc_faction: npc, building_type: room.building_type },
-            t,
-        ))
+        let (building_type, quality) = (room.building_type, room.quality);
+        let (region, climate) = self.street_keys(&a);
+        let greeting = people::greeting(&a);
+        Some((people::Met { route, greeting, npc_faction: npc, building_type, quality, region, climate }, t))
+    }
+
+    /// pkg-dungeon: PlayerGPS.CurrentRegionIndex and CurrentClimateIndex of the street walked in from (the tavern
+    /// host's regionIndex and climateIndex), or -1 and 232 where it is not known.
+    fn street_keys(&mut self, a: &std::path::Path) -> (f64, f64) {
+        const NONE: (f64, f64) = (-1.0, 232.0);
+        let Some(Place::Exterior { px, py, .. }) = self.inside.as_ref().map(|i| &i.street) else { return NONE };
+        let (x, y) = (*px, *py);
+        // BAY-OWN: MAPS.BSA and its PAKs hold the Bay's own pixels; past them the street keeps the defaults.
+        if !dfo_travel::world::in_bay(f64::from(x), f64::from(y)) {
+            return NONE;
+        }
+        let bay = self.bay.get_or_insert_with(|| crate::places::maps_bytes(a).ok());
+        let Some([m, c, p]) = bay.as_ref() else { return NONE };
+        let Ok(maps) = dfo_assets::maps::MapsFile::new(m, c, p) else { return NONE };
+        (f64::from(maps.region_index_at(x, y)), f64::from(maps.climate_index(x, y)))
     }
 
     /// pkg-panels-open: the building stood in (a town's room walked into by its street door): the street, the

@@ -31,7 +31,7 @@ fn tab_of(it: &dfo_items::Item) -> u8 {
 /// A save item's doll fields (paperDoll.js `paperdollItemImage` reads them): the group, the template's player
 /// picture, draw order and variants, and the item's own material, variant, dye, slot and artifact record. None for a
 /// group the doll does not wear or a template the book lacks.
-fn look_of(it: &dfo_items::Item) -> Option<Look> {
+pub(crate) fn look_of(it: &dfo_items::Item) -> Option<Look> {
     let groups = ["MensClothing", "WomensClothing", "Armor", "Weapons", "Jewellery"];
     let group = groups.iter().position(|g| it.in_group(g))? as u8;
     let ti = it.template_index()?;

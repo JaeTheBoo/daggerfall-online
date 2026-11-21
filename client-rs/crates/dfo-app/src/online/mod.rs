@@ -263,6 +263,9 @@ impl OnlineWorld {
 
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
     pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
+        // pkg-dungeon: the save's memberships, reputation and date for onPushEffects
+        self.counter.held = self.driver.entity.clone();
+        // pkg-dungeon end
         self.counter.met(&mut self.world, met);
     }
 

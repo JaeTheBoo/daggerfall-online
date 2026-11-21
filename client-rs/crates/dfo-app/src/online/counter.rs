@@ -22,6 +22,12 @@ pub struct Counter {
     met: Option<Met>,
     /// pkg-dungeon: the building services used since the last take (gsPlaceUses.js placeUsed), for the vitals host.
     pub places_used: Vec<f64>,
+    /// pkg-dungeon: the picked character's save (driver.entity): its memberships, reputation and game minutes.
+    pub held: Option<serde_json::Value>,
+    /// pkg-dungeon: the open tavern's drink rows (worldModes.js openTavern), the talk's options in order.
+    tavern: Option<Vec<dfo_travel::tavern::MenuRow>>,
+    /// pkg-dungeon: the character's survival record as the drinks write it (tavernMenu.js tavernDrink).
+    survival: dfo_travel::survival::Survival,
 }
 
 impl Counter {
@@ -40,7 +46,8 @@ impl Counter {
             NpcRoute::GuildService { .. } => {
                 // pkg-dungeon: guildServiceFlow.js onPushEffects on entering the service window: a member's free heal
                 // or recharge restores the pools and says the place used to the vitals host
-                self.places_used.extend(push_effects(world, m.npc_faction).into_iter().map(|c| c as f64));
+                self.places_used
+                    .extend(push_effects(world, m.npc_faction, self.held.as_ref()).into_iter().map(|c| c as f64));
                 let kind = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("Training");
                 let service = dfo_society::guild_service_flow::service_label(kind, &English);
                 let hall = ShopKind::Hall {
@@ -61,6 +68,8 @@ impl Counter {
             // door (screens/mounted/doors.rs, src/ui/tavernWindow.js); its rooms and meals are the server's.
             NpcRoute::Merchant { service: "tavern" } => {
                 world.set_door(Some(crate::screens::mounted::doors::TAVERN_DOOR.into()));
+                // pkg-dungeon: tavernMenu.js's drink rows, the talk's options once Talk is pressed
+                self.tavern = Some(tavern_rows(self.held.as_ref(), &m));
                 (None, false)
             }
             NpcRoute::Merchant { .. } | NpcRoute::Talk { .. } => (None, true),
@@ -74,6 +83,7 @@ impl Counter {
 
     /// The player left the room: every window a person opened closes.
     pub fn leave(&mut self, world: &mut NetWorld) {
+        self.tavern = None;
         if self.met.take().is_none() {
             return;
         }
@@ -90,6 +100,29 @@ impl Counter {
     }
 
     fn take(&mut self, world: &mut NetWorld, i: &Intent) -> bool {
+        if let (Intent::TalkPick(n), Some(rows)) = (i, &self.tavern) {
+            let Some(row) = rows.get(usize::from(*n)).cloned() else { return true };
+            let gold = world.player_mut().map_or(0, |p| p.gold);
+            // tavernWindow.js onPick: the purse too light refuses (record 454) before anything is poured
+            let line = if (gold as f64) < row.price {
+                dfo_economy::trade_modes::SERVICE_POOR_TEXT
+            } else {
+                // court.js:deductGold on the page's purse, as the JS pays a drink: no realm act carries it.
+                // CLIENT-DECIDES: the drink's price comes off the page's purse; the realm's record of the purse is
+                // the server's, and the JS sends it nothing for a drink.
+                if let Some(p) = world.player_mut() {
+                    p.gold -= row.price.max(0.0) as i64;
+                }
+                self.drink(row.strength.unwrap_or(f64::NAN))
+            };
+            if let Some(t) = world.player_mut().and_then(|p| p.talk.as_mut()) {
+                t.lines = vec![line.into()];
+            }
+            return true;
+        }
+        if matches!(i, Intent::Goodbye) {
+            self.tavern = None;
+        }
         let Some(m) = &self.met else { return false };
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
         let greeting = m.greeting.clone();
@@ -118,7 +151,8 @@ impl Counter {
             // TalkButton_OnMouseClick). Room and Food are the realm's.
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "exit" => world.set_door(None),
             Intent::Ui(u) if u.screen == "tavern" && u.verb == "talk" => {
-                p.talk = Some(Talk { lines: greeting, options: Vec::new() });
+                let options = self.tavern.iter().flatten().map(|r| r.text.clone()).collect();
+                p.talk = Some(Talk { lines: greeting, options });
                 world.set_door(None);
             }
             // the basket is staged on the client's side; its price and the deal are the server's
@@ -141,15 +175,69 @@ impl Counter {
     }
 }
 
+impl Counter {
+    /// pkg-dungeon: a drink poured (tavernWindow.js onPick): tavernDrink, then tavernRefresh's place used when it gives.
+    /// CLIENT-DECIDES: the client writes the thirst and the drunk counter; the vitals host carries the pools.
+    fn drink(&mut self, strength: f64) -> &'static str {
+        let endurance = self.held.as_ref().and_then(|s| s.pointer("/stats/endurance")).and_then(|v| v.as_f64());
+        let r = dfo_travel::tavern::tavern_drink(&mut self.survival, strength, endurance.unwrap_or(50.0), None);
+        if r.fatigue.is_some_and(|f| f > 0.0) || r.magicka.is_some_and(|m| m > 0.0) {
+            self.places_used.push(GS_VIT_PLACE_DRINK);
+        }
+        r.text
+    }
+}
+
+/// gsPlaceUses.js GS_VIT_PLACES.drink.
+const GS_VIT_PLACE_DRINK: f64 = 2.0;
+
+/// pkg-dungeon: tavernMenu.js:tavernMenu's drink rows, priced online, at the save's own hour, keyed by the room's
+/// region, climate and quality (worldModes.js:openTavern's regionIndex, climateIndex and quality).
+fn tavern_rows(save: Option<&serde_json::Value>, m: &Met) -> Vec<dfo_travel::tavern::MenuRow> {
+    let minutes = save.and_then(|s| s.get("lastGameMinutes")).and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let hour = ((minutes / 60.0).floor() % 24.0 + 24.0) % 24.0;
+    let menu = dfo_travel::tavern::tavern_menu(m.climate, m.region, m.quality, hour, Some(minutes), true);
+    menu.rows.into_iter().filter(|r| r.kind == dfo_travel::tavern::RowKind::Drink).collect()
+}
+
+/// pkg-dungeon: guildMemberships, factionRep and ownDate (guildActs.js:ownDate, from `lastGameMinutes`) of a save.
+fn held_of(
+    save: Option<&serde_json::Value>,
+) -> (dfo_society::guilds::Memberships, dfo_sheet::faction::FactionRep, dfo_society::guild_rank::GameDate) {
+    use dfo_society::guilds::Membership;
+    let mut memberships = dfo_society::guilds::Memberships::new();
+    let mut store = dfo_sheet::faction::FactionRep::default();
+    let field = |k: &str| save.and_then(|s| s.get(k));
+    for (k, m) in field("guildMemberships").and_then(|v| v.as_object()).into_iter().flatten() {
+        let (Ok(group), Some(guild)) = (k.parse::<i64>(), m.get("guild").and_then(|g| g.as_str())) else { continue };
+        let num = |f: &str| m.get(f).and_then(|v| v.as_f64());
+        memberships.insert(
+            group,
+            Membership {
+                guild: guild.to_string(),
+                rank: num("rank").unwrap_or(0.0) as i64,
+                last_rank_change: num("lastRankChange").unwrap_or(f64::NAN),
+                probation: m.get("probation").and_then(|v| v.as_bool()).unwrap_or(false),
+            },
+        );
+    }
+    for (k, f) in field("factionRep").and_then(|r| r.get("dict")).and_then(|d| d.as_object()).into_iter().flatten() {
+        let (Ok(id), Ok(f)) = (k.parse::<i64>(), serde_json::from_value(f.clone())) else { continue };
+        store.dict.insert(id, f);
+    }
+    let minutes = field("lastGameMinutes").and_then(|v| v.as_f64()).filter(|m| m.is_finite()).unwrap_or(0.0);
+    let d = dfo_travel::clock::date_from_classic_minutes(minutes.floor());
+    (memberships, store, dfo_society::guild_rank::GameDate { year: d.year, month: d.month, day: d.day })
+}
+
 /// pkg-dungeon: `onPushEffects` over the page's pools for the guild of `faction`: the places it used.
-// shortcut: the client holds no realm memberships, so the review and the members' free services find no membership
-// and use nothing; pass the realm's memberships, reputation and the character's date once they reach the client.
-fn push_effects(world: &mut NetWorld, faction: i64) -> Vec<i64> {
+// shortcut: the save as it was entered; a review's rank change rides the server's answer, not this copy.
+fn push_effects(world: &mut NetWorld, faction: i64, save: Option<&serde_json::Value>) -> Vec<i64> {
     use dfo_society::guild_service_flow::{on_push_effects, Vitals};
     use dfo_society::guild_services::{free_healing, free_magicka_recharge};
     let Some(guild) = dfo_society::guilds::guild_of_faction(faction, false, None) else { return Vec::new() };
-    let mut memberships = dfo_society::guilds::Memberships::new();
-    let m = memberships.get(&guild.faction_id);
+    let (mut memberships, store, date) = held_of(save);
+    let m = dfo_society::guilds::membership_of(&memberships, &guild);
     let (heal, recharge) = (free_healing(&guild, m), free_magicka_recharge(&guild, m, false));
     let hud = dfo_intent::WorldSource::view(world).hud;
     let mut v = Vitals {
@@ -158,8 +246,6 @@ fn push_effects(world: &mut NetWorld, faction: i64) -> Vec<i64> {
         magicka: f64::from(hud.magicka.0),
         max_magicka: f64::from(hud.magicka.1),
     };
-    let date = dfo_society::guild_rank::GameDate { year: 0.0, month: 0.0, day: 0.0 };
-    let store = dfo_sheet::faction::FactionRep::default();
     let mut ctx = dfo_society::guilds::ReviewCtx::default();
     let skill = |_: i64| 0.0;
     let out =
@@ -173,7 +259,15 @@ mod tests {
     use dfo_intent::{Item, Player, WorldSource};
 
     fn met(route: NpcRoute) -> Met {
-        Met { route, greeting: vec!["Well met.".into()], npc_faction: 0, building_type: 0 }
+        Met {
+            route,
+            greeting: vec!["Well met.".into()],
+            npc_faction: 0,
+            building_type: 0,
+            quality: 0.0,
+            region: -1.0,
+            climate: 232.0,
+        }
     }
 
     fn world() -> NetWorld {
@@ -193,6 +287,39 @@ mod tests {
         assert!(w.player().unwrap().door.is_none() && w.player().unwrap().talk.is_some());
         let room = Intent::Ui(dfo_intent::UiAsk { screen: "tavern".into(), verb: "room".into(), args: vec![] });
         assert_eq!(c.answer(&mut w, &[room]).len(), 1, "the room is the server's");
+    }
+
+    #[test]
+    fn a_tavern_keeper_pours_and_a_drink_is_a_place_used() {
+        let mut w = world();
+        w.player_mut().unwrap().gold = 1000;
+        let mut c = Counter::default();
+        c.met(&mut w, met(NpcRoute::Merchant { service: "tavern" }));
+        let talk = Intent::Ui(dfo_intent::UiAsk { screen: "tavern".into(), verb: "talk".into(), args: vec![] });
+        assert!(c.answer(&mut w, &[talk]).is_empty());
+        let options = w.player_mut().unwrap().talk.clone().unwrap().options;
+        assert!(!options.is_empty());
+        assert!(c.answer(&mut w, &[Intent::TalkPick(0)]).is_empty());
+        assert_eq!(c.places_used, vec![GS_VIT_PLACE_DRINK]);
+        assert!(w.player_mut().unwrap().gold < 1000, "the drink is paid");
+        w.player_mut().unwrap().gold = 0;
+        c.answer(&mut w, &[Intent::TalkPick(0)]);
+        assert_eq!(c.places_used.len(), 1, "no coin, no drink");
+        assert!(c.answer(&mut w, &[Intent::Goodbye]).is_empty());
+        assert!(c.tavern.is_none());
+    }
+
+    #[test]
+    fn a_save_gives_its_memberships_reputation_and_date() {
+        let save = serde_json::json!({
+            "guildMemberships": { "40": { "guild": "Mages Guild", "rank": 3, "lastRankChange": 12, "probation": false } },
+            "factionRep": { "dict": { "40": { "id": 40, "rep": 25 } } },
+            "lastGameMinutes": 1000.0,
+        });
+        let (m, rep, _) = held_of(Some(&save));
+        assert_eq!(m[&40].rank, 3);
+        assert_eq!(rep.dict[&40].rep, 25.0);
+        assert!(held_of(None).0.is_empty());
     }
 
     #[test]
