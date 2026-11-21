@@ -1834,11 +1834,18 @@ impl Driver {
             }
         }
     }
+}
 
+/// realmSaves.js REALM_ACT_TRIES and REALM_ACT_RETRY_MS.
+const REALM_ACT_TRIES: u32 = 4;
+const REALM_ACT_RETRY_MS: u64 = 1_000;
+
+impl Driver {
     /// The lease lent: a first stake's gold held out of the purse (`reserve`), the service asked where the record
     /// stands.
-    // shortcut: one asking, no REALM_ACT_TRIES retry on a transient word nor the `seq` landed rule; a lost answer is
-    // `unknown` and the kept stake is asked again by `recover`. Upgrade with realmGoldAct's loop.
+    /// realmGoldAct's loop: a transient word (REALM_ACT_TRANSIENT, or no answer) asked again up to REALM_ACT_TRIES, each
+    /// wait REALM_ACT_RETRY_MS longer; a stake's and a claim's answer is needed (`needsAnswer`), so a record moved
+    /// (`seq`) or a loop still lost ends `unknown`, settled later by `recover`.
     fn gold_lent(&mut self, n: i64, lease: String, seq: i64) {
         let character = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone();
         let realm = json!({ "id": character, "lease": lease, "seq": seq });
@@ -1853,8 +1860,25 @@ impl Driver {
             Some(a) => {
                 let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
                 self.rt.spawn(async move {
-                    let v = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
-                    let _ = tx.send(Done::GoldActed(n, seq, v));
+                    let lost = json!({ "ok": false, "error": "offline", "unknown": true });
+                    let mut out = lost.clone();
+                    for i in 0..REALM_ACT_TRIES {
+                        let v = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
+                        let error = v["error"].as_str().unwrap_or(if v["ok"].is_boolean() { "" } else { "offline" });
+                        if v["ok"] == json!(true) || error == "seq" {
+                            out = if error == "seq" { lost } else { v };
+                            break;
+                        }
+                        if !dfo_net::realm_saves::REALM_ACT_TRANSIENT.contains(&error) {
+                            out = v;
+                            break;
+                        }
+                        if i + 1 < REALM_ACT_TRIES {
+                            tokio::time::sleep(std::time::Duration::from_millis(REALM_ACT_RETRY_MS * u64::from(i + 1)))
+                                .await;
+                        }
+                    }
+                    let _ = tx.send(Done::GoldActed(n, seq, out));
                 });
             }
             None => self.gold_acted(n, seq, json!({ "ok": false, "error": "server" })),
