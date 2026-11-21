@@ -5,4 +5,5 @@
 // drop this allow when dfo-app drives a NetWorld.
 #[allow(dead_code)]
 pub mod combat;
+pub mod dungeon;
 pub mod exterior;

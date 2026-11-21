@@ -255,8 +255,12 @@ fn source(args: &Args) -> OfflineViewer {
     }
 }
 
-/// `--scene elite`: the hall no place of the world names, shown while the source names none.
+/// `--scene elite`: the hall no place of the world names, shown while the source names none. `--scene abyss`: the
+/// Hollow's word its dungeon's end stands with, held before the dungeon is shown.
 fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
+    let wall_ms =
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+    client.dungeon.abyss_word = (args.scene.as_deref() == Some("abyss")).then(|| hosts::dungeon::sample_word(wall_ms));
     if args.scene.as_deref() == Some("elite") {
         let arena2 = dfo_assets::arena2_path().ok_or("--scene elite needs ARENA2 (set ARENA2_PATH)")?;
         client.staged = Some(world::scenes::elite_hall(&arena2)?);
