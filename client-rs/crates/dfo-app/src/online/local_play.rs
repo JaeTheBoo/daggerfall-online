@@ -2,8 +2,9 @@
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
 //! enters, walks ten seconds, goes through a town door and back out, opens a townsman's talk and a smith's
 //! popup, talk, sell and repair windows, casts one spell, gathers one thing, opens the inventory's paper doll,
-//! rejoins to see the harvest kept, skins one body and casts the net once, and writes each step's outcome and a
-//! frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
+//! rejoins to see the harvest kept, skins one body, casts the net once, reads the town panel, the held town sheet,
+//! the transport window and the Portal Book, and writes each step's outcome and a frame after each step. It runs
+//! only when DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -476,6 +477,9 @@ fn local_play() {
     let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply});
     all &= r.step("fish", ok, said);
 
+    // 14. the world and town rows: the town panel, the held town sheet, the transport window and the Portal Book
+    all &= pworld(&mut r);
+
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
     assert!(all, "a step failed: {}", report.display());
@@ -536,6 +540,56 @@ fn leave(r: &mut Run) {
     if inside && press_door(r, false) {
         r.until(30, |r| r.online().room_at.is_none() && r.relay_opened().len() > opened && r.seat_open());
     }
+}
+
+/// The world and town rows (parity-world): each answers a step.
+fn pworld(r: &mut Run) -> bool {
+    let mut all = true;
+    // the town panel under the compass names the save's town (MAPS's row on the player's pixel)
+    let shown = r.until(5, |r| r.c.panels.feed.town_panel.is_some());
+    let town = r.c.panels.feed.town_panel.clone();
+    let shot = r.shot("town_panel");
+    let here = r.online().window_rows().town.map(|t| (t.name, t.px, t.py));
+    let ok = shown && town.as_ref().zip(here.as_ref()).is_some_and(|(t, h)| !t.name.is_empty() && t.name == h.0);
+    all &= r.step("town_panel", ok, json!({"town": format!("{town:?}"), "maps_row": here, "shot": shot}));
+    // the held town sheet stands the player in the save's town, under its name
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let title = r.c.panels.feed.town.as_ref().map(|t| t.title());
+    let opened = r.c.panels.open(crate::panels::PanelId::HeldTown, skin, &player);
+    // the sheet is made at its first draw and rises over the frames after it
+    r.shot("held_town_first");
+    for _ in 0..60 {
+        r.frame();
+    }
+    let shot = r.shot("held_town");
+    let me = r.c.panels.feed.town.as_ref().and_then(|t| t.player()).map(|b| (b.x, b.y));
+    let ok = opened && title.as_deref() == here.as_ref().map(|h| h.0.as_str()) && me.is_some();
+    all &= r.step("held_town", ok, json!({"opened": opened, "title": title, "player": me, "shot": shot}));
+    r.c.panels.close();
+    // the Transport key opens the transport window on the street
+    r.c.input.push(Intent::Transport);
+    let ok = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Transport));
+    all &= r.step("transport", ok, json!({"shown": format!("{:?}", r.c.panels.shown())}));
+    r.c.panels.close();
+    // the save's Portal Book used from the pack stands its box with the save's spots and stones
+    let entity = r.online().driver.entity.clone().unwrap_or_default();
+    let ids = entity["items"].as_array().cloned().unwrap_or_default();
+    let book = ids
+        .iter()
+        .filter_map(|i| i["id"].as_f64())
+        .find(|&id| crate::hosts::windows::portal_book::book_of(&entity, id as u64).is_some());
+    match book {
+        Some(id) => {
+            r.c.input.push(Intent::UseItem { item: id as u64 });
+            let ok = r.until(5, |r| r.c.windows.portal_book.open.is_some());
+            let open = format!("{:?}", r.c.windows.portal_book.open);
+            all &= r.step("portal_book", ok, json!({"item": id, "open": open}));
+            r.c.key(KeyCode::Escape, true, false);
+            r.c.key(KeyCode::Escape, false, false);
+        }
+        None => all &= r.step("portal_book", true, json!({"skipped": "the save carries no Portal Book"})),
+    }
+    all
 }
 
 /// The book's spell `index` readied and cast by the attack press: whether a `cast` frame went up within ten seconds,

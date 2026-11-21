@@ -11,6 +11,7 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod towns;
 
 #[cfg(test)]
 mod local_play;
@@ -145,6 +146,8 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
+    towns: Option<towns::Towns>,
 }
 
 impl OnlineWorld {
@@ -186,6 +189,7 @@ impl OnlineWorld {
             region: -1,
             sheet: None,
             counter: Default::default(),
+            towns: None,
         }
     }
 
@@ -316,6 +320,16 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// The window hosts' rows this frame: the town on the player's pixel (a building's room keeps its street's).
+    pub fn window_rows(&mut self) -> towns::OnlineRows {
+        let stands = self.driver.place.is_some() && self.motor.is_some();
+        let town = match self.origin.filter(|_| stands && !self.inside) {
+            Some((x, y)) => self.towns.get_or_insert_with(towns::Towns::read).at(x, y).cloned(),
+            None => None,
+        };
+        towns::OnlineRows { town, stands }
+    }
+
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).
@@ -343,6 +357,10 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // the held town sheet: the town on the player's pixel and the body in it
+        let title = self.window_rows().town.map(|t| t.name);
+        let pose = self.world.view().pose;
+        crate::panels::netfeed::town(feed, title, pose.eye, pose.yaw);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {

@@ -554,6 +554,8 @@ impl Client {
         self.scenes3.arena2.clone_from(&self.arena2);
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
+        // pworld: the soundscape's made beds are registered with this engine
+        self.hosts.soundscape.engine.get_or_insert_with(|| self.audio.engine.clone());
         let hf = crate::hosts::exterior::HostFrame {
             dt,
             wall_ms,
@@ -1132,17 +1134,53 @@ impl Client {
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
-        let rows = crate::hosts::windows::feed::NoRows;
+        // pworld: online, the town on the player's pixel and the world's word that the character stands; a used item
+        // that is the save's Portal Book (world.js openPortal)
+        let (online, books) = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            Some(o) => {
+                let used = intents.iter().filter_map(|i| match i {
+                    dfo_intent::Intent::UseItem { item } => {
+                        crate::hosts::windows::portal_book::book_of(o.driver.entity.as_ref()?, *item)
+                    }
+                    _ => None,
+                });
+                let books: Vec<_> = used.collect();
+                (Some(o.window_rows()), books)
+            }
+            None => (None, Vec::new()),
+        };
+        let rows: &dyn crate::hosts::windows::feed::WindowRows = match &online {
+            Some(r) => r,
+            None => &crate::hosts::windows::feed::NoRows,
+        };
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
-        let out = self.windows.step(&f, &rows, intents).clone();
+        let mut out = self.windows.step(&f, rows, intents).clone();
         // notrows: the event board, its switches off the prefs shelf, its plate for the HUD's draw
         let store = &self.screens.store;
         let piece_off = dfo_ui_hud::layout::hidden(&self.panels.arrange.prefs, &self.panels.arrange.layout, "events");
         let get = |k: &str| Some(store.get(k, "").to_string()).filter(|v| !v.is_empty());
         let prefs = crate::hosts::windows::event_board::BoardPrefs::read(&get, self.skin().is_plus(), piece_off);
-        let board_says = self.windows.event_board.frame(&f, &rows, &prefs).says;
+        let board_says = self.windows.event_board.frame(&f, rows, &prefs).says;
         self.panels.feed.events = self.windows.event_board.board.clone();
+        for b in books {
+            let o = self.windows.portal_book.open_book(b, &f);
+            out.boxes.extend(o.boxes);
+        }
+        // pworld: the town panel under the compass, and its presses this frame
+        self.panels.feed.town_panel = self.windows.town_panel.view.clone();
+        for p in std::mem::take(&mut self.panels.layers.town_presses) {
+            out.opens.extend(self.windows.town_panel.press(p).opens);
+        }
+        // pworld: the Transport key opens the transport window (mountRig.open), indoors the town's refusal
+        if intents.contains(&dfo_intent::Intent::Transport) {
+            match self.source.view().place {
+                Some(dfo_intent::Place::Interior { .. }) => {
+                    out.says.push(dfo_ui_cards::transport::CANNOT_CHANGE_INDOORS.into())
+                }
+                _ => out.opens.push(crate::panels::PanelId::Transport),
+            }
+        }
         if let Some(h) = &mut self.hud {
             out.says.iter().chain(&board_says).for_each(|t| h.text.say(t));
         }

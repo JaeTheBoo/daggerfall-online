@@ -40,8 +40,13 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool, orig
         Some(o) => rows.camps.into_iter().map(|c| CampRow { pos: camp_to_scene(c.pos, o), lit: c.lit }).collect(),
         None => Vec::new(),
     };
-    // the Rocket's mounds stand round the scene's origin (src/scenes/rocketHost.js anchor); a NaN stage is none
-    scene.rocket = rows.scene.rocket_at().filter(|at| at.is_finite()).map(|at_ms| Rocket { at_ms, anchor: [0.0; 2] });
+    // the Rocket's mounds stand in the world: the anchor is the scene origin's place there, metres (rocketHost.js
+    // anchor); a NaN stage is none
+    let anchor = origin.map_or([0.0; 2], |o| {
+        let (cx, cz) = map_pixel_to_world_coords(o.0, o.1);
+        [cx / SCENE_MAP_RATIO, cz / SCENE_MAP_RATIO]
+    });
+    scene.rocket = rows.scene.rocket_at().filter(|at| at.is_finite()).map(|at_ms| Rocket { at_ms, anchor });
     scene.elite = if eg_hall {
         rows.scene.elite().map(|r| {
             let lamps = super::eg_lamps::eg_circle_lights(&r.specs);
