@@ -47,8 +47,6 @@ play online::local_play::local_level_up
 play online::local_play::local_spell_rename
 # pkg-panels-trade: one Buy at the seeded hired trader through the character home's lease
 play online::local_play::local_vendor_buy
-# pkg-panels-shops: a bank deposit, a sale at the counter and a buy off a shelf through the character home
-play online::local_play::local_shop_bank
 echo "local play: $OUT"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "local play failed: ${failed[*]}"

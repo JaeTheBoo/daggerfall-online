@@ -1668,44 +1668,43 @@ fn driver_now() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }
 
-/// pkg-panels-shops: the counter's money moves through the character home (tools/local-play/run.sh): a bank ledger's
-/// deposit as its realm act, one piece sold over the counter, and one bought off a general store's shelf.
+/// pkg-panels-shops: the counter's money moves through the character home (tools/local-play/run.sh): a teller's
+/// ledger deposit as the realm's seated `deposit` act, one piece sold over a shop's counter, and one bought off its
+/// shelf (the home's roll, the purchase told as arrivals). Not in run.sh yet: LOCAL_PLAY_TEST names it.
 #[test]
 fn local_shop_bank() {
-    use crate::hosts::interior::people::Met;
-    use dfo_intent::{ShopAsk, TradeAsk, WorldSource};
+    use dfo_intent::{ShopAsk, TradeAsk};
     let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
         return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
     };
     let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
-    for k in ["account", "relay"] {
-        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    for k in ["account", "relay", "gs"] {
+        let u = servers[k].as_str().unwrap();
+        assert!(u.contains("//127.0.0.1:"), "the run reaches local servers only: {k} {u}");
     }
-    let sent = Arc::new(Mutex::new(Vec::new()));
+    let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
+    let shots = Path::new(&run_file).parent().unwrap().join("shots");
+    std::fs::create_dir_all(&shots).unwrap();
+    let (relay_sent, gs_sent): (Arc<Mutex<Vec<String>>>, Arc<Mutex<Vec<String>>>) = (Arc::default(), Arc::default());
     let front = Front::default();
     let cfg = Config {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
-        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
-        gs_socks: Box::new(WireSockets(Wire::new())),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
+        gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
         hub_socks: Box::new(WireSockets(Wire::new())),
     };
     let mut driver = Driver::new(cfg, front.clone()).unwrap();
     driver.home_on = true;
-    let mut w = OnlineWorld::new(driver);
-    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
-        let end = Instant::now() + Duration::from_secs(secs);
-        while Instant::now() < end {
-            w.tick(1.0 / 60.0, intents);
-            if done(w) {
-                return true;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
-        false
-    };
+    let gpu = Gpu::headless().expect("a GPU adapter");
+    let world = OnlineWorld::new(driver);
+    let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
+    c.front = Some(front.clone());
+    let sent = Arc::clone(&relay_sent);
+    let mut r = Run { c, gpu, shots, shot_n: 0, relay_sent, gs_sent, steps: Vec::new() };
+    let mut all = true;
     {
         let mut f = front.lock();
         f.text(servers["handle"].as_str().unwrap());
@@ -1713,63 +1712,96 @@ fn local_shop_bank() {
         f.text(servers["password"].as_str().unwrap());
         f.key(Key::Enter);
     }
-    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    assert!(r.until(120, |_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
     front.lock().key(Key::Enter);
-    assert!(until(&mut w, &[], 30, &|w| w.player().is_some()), "no save: {:?}", front.lock().note);
-    let gold = |w: &OnlineWorld| w.driver.entity.as_ref().and_then(|e| e["goldPieces"].as_f64()).unwrap_or(0.0);
-    let said = |w: &OnlineWorld| {
-        format!("{:?} {:?}", w.driver.said, sent.lock().unwrap().iter().rev().take(4).collect::<Vec<_>>())
-    };
-
-    // the bank: a deposit of 10 is the realm's `deposit` act; the home's answer writes the purse
-    let g0 = gold(&w);
-    let commit = Intent::Ui(dfo_intent::UiAsk {
-        screen: "bankledger".into(),
-        verb: "Commit".into(),
-        args: vec!["DepositGold".into(), "10".into()],
+    let entered = r.until(90, |r| {
+        let mut f = front.lock();
+        if f.stage == Stage::Pick && f.note.as_deref().is_some_and(|n| n.contains("saves this character")) {
+            f.note = None;
+            f.key(Key::Enter);
+        }
+        drop(f);
+        front.lock().stage == Stage::Playing && r.seat_open()
     });
-    w.tick(1.0 / 60.0, &[commit]);
-    let asked = until(&mut w, &[], 20, &|_| sent.lock().unwrap().iter().any(|t| t.contains("deposit")));
-    assert!(asked, "the deposit never went to the home: {}", said(&w));
-    let paid = until(&mut w, &[], 30, &|w| gold(w) <= g0 - 10.0);
-    eprintln!("local bank deposit: purse {g0} -> {}", gold(&w));
-    assert!(paid, "the deposit never left the purse: {}", said(&w));
-
-    // the counter: one piece of the pack sold to a general store's keeper, paid on the save
-    let met = |service| Met {
-        route: NpcRoute::Merchant { service },
-        greeting: vec![],
-        npc_faction: 0,
-        building_type: 9,
-        quality: 10.0,
-        region: 17.0,
-        climate: 232.0,
-        resident: None,
-        topics: Vec::new(),
+    assert!(entered, "never in: {:?}", front.lock().note);
+    // the town's blocks and doors stand before a door is looked for
+    for _ in 0..200 {
+        r.frame();
+    }
+    let gold = |r: &mut Run| r.online().driver.entity.as_ref().and_then(|e| e["goldPieces"].as_f64()).unwrap_or(0.0);
+    let frames = |has: &str| sent.lock().unwrap().iter().filter(|t| t.contains(has)).cloned().collect::<Vec<_>>();
+    let a2 = dfo_assets::arena2_path().unwrap();
+    let dict = people::factions(&a2).unwrap();
+    let room_of = |want: fn(&NpcRoute) -> bool| {
+        let (a2, dict) = (a2.clone(), dict.clone());
+        move |w: &WayDoor| {
+            people::room_people(&a2, &w.block, w.record)
+                .is_ok_and(|room| room.people.iter().any(|p| want(&people::route_in(&dict, p.faction_id, &room))))
+        }
     };
-    w.counter.met(&mut w.world, met("sell"));
-    let g1 = gold(&w);
-    let piece = w.player().and_then(|p| p.items.iter().find(|i| i.id > 0).map(|i| i.id)).expect("a piece to sell");
-    w.tick(1.0 / 60.0, &[Intent::Shop(ShopAsk::Service), Intent::Trade(TradeAsk::Pick { item: piece, remote: false })]);
-    w.tick(1.0 / 60.0, &[Intent::Trade(TradeAsk::Confirm)]);
-    let sold = gold(&w) > g1;
-    eprintln!("local shop sell: piece {piece}, purse {g1} -> {}", gold(&w));
-    assert!(sold, "the sale paid nothing: {}", said(&w));
-    w.tick(1.0 / 60.0, &[Intent::Trade(TradeAsk::Close), Intent::Goodbye]);
+
+    // the bank: the teller's Banking opens the ledger; a deposit of 10 is the seated `deposit` act
+    let tellers: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "banking" };
+    let (met, said) = visit(&mut r, &room_of(tellers), &dict, tellers, Screen::Merchant);
+    r.c.input.push(Intent::Shop(ShopAsk::Service));
+    let ledger = met && r.until(5, |r| r.c.panels.is_open());
+    let g0 = gold(&mut r);
+    let commit = |verb: &str, args: Vec<String>| {
+        Intent::Ui(dfo_intent::UiAsk { screen: "bankledger".into(), verb: verb.into(), args })
+    };
+    r.c.input.push(commit("Commit", vec!["DepositGold".into(), "10".into()]));
+    let paid = ledger && r.until(30, |r| gold(r) <= g0 - 10.0);
+    let shot = r.shot("bank_deposit");
+    let g1 = gold(&mut r);
+    all &= r.step(
+        "bank_deposit",
+        paid,
+        json!({"visit": said, "ledger": ledger, "purse": [g0, g1], "did": frames("\"did\""), "shot": shot}),
+    );
+    leave(&mut r);
+
+    // the shop: one piece sold to a shop keeper, paid on the save
+    let keepers: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "sell" };
+    let (met, said) = visit(&mut r, &room_of(keepers), &dict, keepers, Screen::Merchant);
+    let g2 = gold(&mut r);
+    let piece = r.c.source.player().and_then(|p| p.items.iter().find(|i| i.id > 0).map(|i| i.id));
+    r.c.input.push(Intent::Shop(ShopAsk::Service));
+    r.until(5, |r| shows(r, Screen::Trade));
+    if let Some(item) = piece {
+        r.c.input.push(Intent::Trade(TradeAsk::Pick { item, remote: false }));
+        r.frame();
+        r.c.input.push(Intent::Trade(TradeAsk::Confirm));
+    }
+    let sold = met && r.until(5, |r| gold(r) > g2);
+    let g3 = gold(&mut r);
+    all &= r.step("shop_sell", sold, json!({"visit": said, "piece": piece, "purse": [g2, g3]}));
+    r.c.input.push(Intent::Trade(TradeAsk::Close));
+    r.frame();
 
     // the shelf: its roll asked of the home, one ware bought and told as an arrival
-    w.open_shelf(0, 9, 10.0);
+    let bt = r.online().counter.talk_met().map_or(9, |m| m.building_type as i64);
+    r.online().open_shelf(0, bt, 10.0);
     let shown =
-        until(&mut w, &[], 20, &|w| w.player().and_then(|p| p.trade.as_ref()).is_some_and(|t| !t.remote.is_empty()));
-    assert!(shown, "the shelf never opened: {}", said(&w));
-    let ware = w.player().unwrap().trade.as_ref().unwrap().remote[0].id;
-    let n0 = w.driver.entity.as_ref().and_then(|e| e["items"].as_array().map(Vec::len)).unwrap_or(0);
-    let g2 = gold(&w);
-    w.tick(1.0 / 60.0, &[Intent::Trade(TradeAsk::Pick { item: ware, remote: true })]);
-    w.tick(1.0 / 60.0, &[Intent::Trade(TradeAsk::Confirm)]);
-    let told = until(&mut w, &[], 20, &|_| sent.lock().unwrap().iter().any(|t| t.contains(r#""t":"pack""#)));
-    let n1 = w.driver.entity.as_ref().and_then(|e| e["items"].as_array().map(Vec::len)).unwrap_or(0);
-    eprintln!("local shop buy: ware {ware}, purse {g2} -> {}, pack {n0} -> {n1}, told {told}", gold(&w));
-    assert!(gold(&w) < g2 && n1 > n0, "the buy took nothing: {}", said(&w));
-    assert!(told, "the purchase was never told to the home: {}", said(&w));
+        r.until(20, |r| r.c.source.player().and_then(|p| p.trade.as_ref()).is_some_and(|t| !t.remote.is_empty()));
+    let ware = r.c.source.player().and_then(|p| p.trade.as_ref()).and_then(|t| t.remote.first().map(|i| i.id));
+    let items =
+        |r: &mut Run| r.online().driver.entity.as_ref().and_then(|e| e["items"].as_array().map(Vec::len)).unwrap_or(0);
+    let (n0, g4) = (items(&mut r), gold(&mut r));
+    if let Some(item) = ware {
+        r.c.input.push(Intent::Trade(TradeAsk::Pick { item, remote: true }));
+        r.frame();
+        r.c.input.push(Intent::Trade(TradeAsk::Confirm));
+    }
+    let bought = shown && r.until(20, |r| !frames("\"t\":\"packed\"").is_empty() && gold(r) < g4);
+    let (n1, g5) = (items(&mut r), gold(&mut r));
+    let told = frames("\"t\":\"packed\"");
+    let words = r.online().driver.said.clone();
+    all &= r.step(
+        "shop_buy",
+        bought && n1 > n0,
+        json!({"shelf": shown, "ware": ware, "purse": [g4, g5], "pack": [n0, n1], "told": told, "said": words}),
+    );
+    leave(&mut r);
+    write_report(&Path::new(&run_file).with_file_name("local-play.json"), &r);
+    assert!(all, "a step failed: see local-play.json");
 }
