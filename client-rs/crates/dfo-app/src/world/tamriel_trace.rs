@@ -18,6 +18,8 @@ use dfo_ui_intro::tamriel_trace::{sea_indices, trace_tamriel_picture};
 pub struct TamrielTrace {
     pub law: LandLaw,
     pub fit: Fit,
+    /// The picture's own pixels (land and province), which the zone's water law reads.
+    pub trace: Trace,
 }
 
 impl TamrielTrace {
@@ -37,7 +39,7 @@ impl TamrielTrace {
             .ok_or("the two pictures do not share a grid")?;
         let trace = Trace { w: t.w, h: t.h, land: t.land, province: t.province };
         let (ox, oy, ppu) = dfo_terrain::continent::Continent::load_default()?.fit;
-        Ok(TamrielTrace { law: LandLaw::new(&trace), fit: Fit { ox, oy, ppu } })
+        Ok(TamrielTrace { law: LandLaw::new(&trace), fit: Fit { ox, oy, ppu }, trace })
     }
 
     /// The province under Bay pixel (px, py)'s centre (provinceKeyAt over bayToPicture), None at sea.
