@@ -72,6 +72,8 @@ pub struct Client {
     opaque_drawn: bool,
     /// The sky shown: its SKY##.DAT index and the day frame (None, None: the fallback).
     sky_shown: Option<(Option<i32>, Option<i32>)>,
+    /// DaggerfallSky's one System.Random(0) for the stars: a second night continues the same sequence.
+    stars: dfo_render::NetRandom,
     /// The ground's water sheets (the sea's height reads them).
     water: Vec<WaterSheet>,
     /// The sea's height under the water sheets, if any.
@@ -183,6 +185,7 @@ impl Client {
             mobiles_drawn: false,
             opaque_drawn: false,
             sky_shown: None,
+            stars: dfo_render::NetRandom::new(0),
             water: Vec::new(),
             sea: None,
             outdoor: Outdoor::default(),
@@ -299,7 +302,7 @@ impl Client {
     }
 
     /// The classic sky for the world's minute, weather and season over an exterior, loaded when its pick changes; the
-    /// fallback sky where there is no classic one (the demo, a lone block, the night).
+    /// night sky when the clock gives no day frame; the fallback where there is no classic one (the demo, a lone block).
     fn update_sky(&mut self, gpu: &Gpu) {
         let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) else { return };
         let want = match l.sky_base {
@@ -314,6 +317,7 @@ impl Client {
         }
         let sky = match (self.arena2.as_deref(), want) {
             (Some(a), (Some(index), Some(frame))) => places::classic_sky(a, index, frame),
+            (Some(a), (Some(index), None)) => places::night_sky(a, index, &mut self.stars),
             _ => None,
         };
         let sky = sky.unwrap_or_else(SkyPanorama::fallback);

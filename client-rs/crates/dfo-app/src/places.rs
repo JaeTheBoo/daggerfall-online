@@ -146,6 +146,20 @@ pub fn classic_sky(arena2: &Path, index: i32, frame: i32) -> Option<SkyPanorama>
     SkyPanorama::day(&SkyFile::load(&bytes, &name)?, frame)
 }
 
+/// src/scenes/shared.js buildPanorama's night branch: NITE??I0.IMG through its palette, the stars laid on the index
+/// bitmap from the sky's one `stars` sequence before the colours, across both halves. None when the file is missing.
+pub fn night_sky(arena2: &Path, index: i32, stars: &mut dfo_render::NetRandom) -> Option<SkyPanorama> {
+    use dfo_assets::baseimage::get_color32;
+    let name = dfo_render::sky::night_sky_image_name(index);
+    let mut img = dfo_assets::img::ImgFile::load(&read_arena2(arena2, &name).ok()?, &name, None).ok()?;
+    let pal = img.palette_name();
+    img.palette = dfo_assets::palette::DfPalette::from_file(&read_arena2(arena2, pal).ok()?, pal).ok()?;
+    let mut bitmap = img.bitmap(0, 0)?.clone();
+    dfo_render::sky::apply_night_stars(&mut bitmap.data, stars);
+    let c = get_color32(&bitmap, &img.palette, None, 0, None, 255).ok()?;
+    Some(SkyPanorama::night(c.width as u32, c.height as u32, &c.colors))
+}
+
 /// Add `t` to every mesh's placement and every flat's base. The models are affine, so a world move is their
 /// translation column alone.
 pub fn shift_scene(scene: &mut SceneData, t: [f32; 3]) {
@@ -517,7 +531,7 @@ mod tests {
     }
 
     #[test]
-    fn a_town_has_its_climates_sky_by_day_only() {
+    fn a_town_has_its_climates_sky_by_day_and_night() {
         let Some(a) = arena2() else { return };
         // BAY-OWN: the viewer's names alone, no world pixel.
         let named = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
@@ -527,7 +541,15 @@ mod tests {
         let (index, frame) = crate::outdoor::sky_pick(&at(720), base);
         let noon = classic_sky(&a, index, frame.expect("a day frame at noon")).expect("a day sky at noon");
         assert_eq!(noon.width, 1024);
-        assert_eq!(crate::outdoor::sky_pick(&at(0), base).1, None, "no classic night sky yet");
+        let (index, frame) = crate::outdoor::sky_pick(&at(0), base);
+        assert_eq!(frame, None, "midnight takes the night sky");
+        let night = night_sky(&a, index, &mut dfo_render::NetRandom::new(0)).expect("NITE??I0.IMG");
+        assert_eq!((night.width, night.height), (1024, 219));
+        assert_ne!(night.rgba, SkyPanorama::fallback().rgba, "the night is not the day's gradient");
+        let lum = |p: &SkyPanorama| {
+            p.rgba.chunks(4).map(|c| u32::from(c[0]) + u32::from(c[1]) + u32::from(c[2])).sum::<u32>()
+        };
+        assert!(lum(&night) * 2 < lum(&noon), "the night sky is darker than noon's");
         assert_ne!(crate::outdoor::sky_pick(&at(720), base), crate::outdoor::sky_pick(&at(9 * 60), base));
     }
 
