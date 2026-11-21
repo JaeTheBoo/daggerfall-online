@@ -543,7 +543,8 @@ impl OnlineWorld {
     /// the wreck receipts the referee signed since the last frame; and the account's answers to their asks.
     pub fn sea_feed(&mut self, feed: &mut crate::hosts::combat::sea::SeaFeed) -> Vec<sea::SeaAnswer> {
         let relay = self.driver.relay.as_ref();
-        feed.live = self.driver.picked.is_some() && relay.is_some();
+        // world.js seaVentures `live`: a realm character at a relay that routes the open zone (`wildOk`)
+        feed.live = self.driver.picked.is_some() && relay.is_some_and(|r| r.ok("wild"));
         feed.me = relay.map(|r| r.id.clone());
         feed.receipts.append(&mut self.driver.sea.receipts);
         feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
