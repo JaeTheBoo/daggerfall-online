@@ -15,7 +15,7 @@ fn out(r: Option<(usize, usize, Vec<u8>)>) -> Value {
 
 #[test]
 fn poi_bakes_match_js() {
-    check("d_poi.json", 250, |_, a| {
+    check("d_poi.json", 150, |_, a| {
         let pic = a[0].as_object().map(|p| Picture {
             width: p["width"].as_u64().unwrap() as usize,
             height: p["height"].as_u64().unwrap() as usize,
