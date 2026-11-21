@@ -936,17 +936,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "dfo-rulesaa"
+name = "dfo-rulesab"
 version = "0.1.0"
 dependencies = [
- "dfo-actors",
- "dfo-arena",
- "dfo-items",
- "dfo-js",
- "dfo-motor",
- "dfo-rulesd",
  "dfo-rulesg",
- "dfo-scenerules",
+ "dfo-rulesj",
+ "dfo-terrain",
  "serde_json",
 ]
 
