@@ -67,13 +67,6 @@ impl DragonSky {
     ) -> Option<DragonRow> {
         let site = book.dragon_watch(t).and_then(|d| self.site_of(Omen { w: d.w, s: d.s }, bay));
         let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
-        // dragonHost.js toScene / toSite: the site's frame is metres about its native point
-        let to_scene = |s: &MySite, x: f64, z: f64| {
-            [
-                (s.sx + x * DRAGON_NATIVE_PER_M - cx) / SCENE_MAP_RATIO,
-                (s.sz + z * DRAGON_NATIVE_PER_M - cz) / SCENE_MAP_RATIO,
-            ]
-        };
         let far = site.map_or(f64::INFINITY, |s| {
             let n = [feet[0] * SCENE_MAP_RATIO + cx, feet[2] * SCENE_MAP_RATIO + cz];
             ((n[0] - s.sx) / DRAGON_NATIVE_PER_M).hypot((n[1] - s.sz) / DRAGON_NATIVE_PER_M)
@@ -81,9 +74,9 @@ impl DragonSky {
         let row = book.dragon(t, site, far)?;
         let s = site?;
         // groundY: the drawn ground, else the site's, else my feet's
-        let o = to_scene(&s, 0.0, 0.0);
+        let o = to_scene(&s, origin, 0.0, 0.0);
         let site_y = ground(o[0], o[1]);
-        let [x, z] = to_scene(&s, row.feet[0], row.feet[2]);
+        let [x, z] = to_scene(&s, origin, row.feet[0], row.feet[2]);
         let y = ground(x, z).or(site_y).unwrap_or(feet[1]) + row.feet[1].max(0.0);
         Some(DragonRow {
             feet: [x, y, z],
