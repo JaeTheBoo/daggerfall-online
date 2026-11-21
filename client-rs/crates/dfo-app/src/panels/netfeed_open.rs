@@ -64,7 +64,7 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             why_not_trade: trade.1,
             trade_label: trade.2,
             duel_row: duel_row(world, &peer),
-            can_decline_duel: world.open.duel_in.contains_key(&peer),
+            can_decline_duel: world.open.duel.actions_for(&peer).1,
             ..PeerActions::default()
         };
         (world.open.name_of(&peer), peer, acts)
@@ -82,17 +82,10 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
 }
 
-/// world.js duelActionsFor: 'Accept duel' while their challenge waits, 'Yield the duel' while ours is on.
+/// world.js duelActionsFor: 'Accept duel' (with its why) while their challenge waits, 'Yield the duel' while ours is on.
 fn duel_row(world: &NetWorld, peer: &str) -> Option<dfo_ui_desk::social::DuelRow> {
-    use dfo_ui_desk::social::DuelRow;
-    let row = |label: &str, k: &str| DuelRow { label: label.into(), k: k.into(), enabled: true, why: None };
-    if world.open.duel_in.contains_key(peer) {
-        Some(row("Accept duel", "duel.accept"))
-    } else if world.open.duel_on.as_ref().is_some_and(|(p, _)| p == peer) {
-        Some(row("Yield the duel", "duel.yield"))
-    } else {
-        None
-    }
+    let (row, _) = world.open.duel.actions_for(peer);
+    row.map(|(label, k, enabled, why)| dfo_ui_desk::social::DuelRow { label, k, enabled, why })
 }
 
 /// world.js tradeNear: each peer within TRADE_RANGE_M of my feet (tradeSession.js inTradeRange).
@@ -109,6 +102,11 @@ fn trade_near(world: &mut NetWorld) {
         })
         .collect();
     world.open.trade.near = near;
+    // duelSession.js near / ringFor: the same feet, for the duel's host
+    // (the duel's law reads natives: scene metres times NATIVES_PER_M)
+    let nat = |p: [f64; 3]| p.map(|v| v * dfo_arena::duel::session::NATIVES_PER_M);
+    world.open.duel.env.my_feet = Some(nat(me));
+    world.open.duel.env.feet = world.near.iter().map(|(id, f)| (id.clone(), nat(*f))).collect();
 }
 
 /// socialPick.js pickPeerInFront: the peer the camera's ray meets first (townTalk.js rayPersonDistance), within

@@ -76,14 +76,10 @@ pub struct OpenBook {
     pub seen_open: Option<Option<f64>>,
     /// The camera's eye and forward, set by the client each frame (socialPick.js pickPeerInFront's `camPos`, `fwd`).
     pub aim: Option<([f64; 3], [f64; 3])>,
-    /// A duel challenge waiting from each peer, by session id (duelSession.js `incoming`), and the duel I accepted
-    /// (duelSession.js `waiting`, then `duel`).
-    pub duel_in: HashMap<String, String>,
-    pub duel_on: Option<(String, String)>,
+    /// The duel (duelSession.js createDuelManager over this book's host).
+    pub duel: super::duel_open::DuelBook,
     /// The player trade (tradeSession.js createTradeManager): asks, the live session, range and version refusals.
     pub trade: super::trade_open::TradeBook,
-    /// online.duelOk: the relay routes duel frames (wire.js relaySupportsDuel).
-    pub duel_ok: bool,
     /// The session ids minted so far (the minter's seed with the clock).
     minted: u64,
 }
@@ -124,23 +120,8 @@ impl OpenBook {
                 let name = self.name_of(from);
                 self.trade.on_frame(from, d, &name, wall_ms());
             }
-            // duelSession.js onFrame: an ask stands until answered, cancelled or ended
-            Event::Feature { on: "onDuel", args } => {
-                let (Some(from), Some(d)) = (args.first().and_then(Value::as_str), args.get(1)) else { return };
-                let s = d.get("s").and_then(Value::as_str).unwrap_or_default().to_string();
-                match d.get("k").and_then(Value::as_str) {
-                    Some("ask") if !s.is_empty() => {
-                        self.duel_in.insert(from.to_string(), s);
-                    }
-                    Some("no" | "cancel" | "end") => {
-                        self.duel_in.remove(from);
-                        if self.duel_on.as_ref().is_some_and(|(p, _)| p == from) {
-                            self.duel_on = None;
-                        }
-                    }
-                    _ => {}
-                }
-            }
+            // duelSession.js onFrame / onRef
+            Event::Feature { on: on @ ("onDuel" | "onDuelRef"), args } => self.duel.heard(on, args, wall_ms()),
             _ => {}
         }
     }
@@ -206,25 +187,8 @@ impl OpenBook {
                 self.trade.decline(peer);
                 UiRoute::Many(self.trade.take_routes())
             }
-            // duelSession.js accept / decline / yieldDuel
-            // shortcut: the ring, the count and the referee are not run; upgrade when duelSession.js is wired.
-            "duel.accept" => match self.duel_in.remove(peer) {
-                Some(s) => {
-                    self.duel_on = Some((peer.to_string(), s.clone()));
-                    UiRoute::RelaySend { send: "send_duel", arg: json!({"k": "yes", "to": peer, "s": s}) }
-                }
-                None => UiRoute::Refused,
-            },
-            "duel.decline" => match self.duel_in.remove(peer) {
-                Some(s) => UiRoute::RelaySend { send: "send_duel", arg: json!({"k": "no", "to": peer, "s": s}) },
-                None => UiRoute::Refused,
-            },
-            "duel.yield" => match self.duel_on.take() {
-                Some((p, s)) => {
-                    UiRoute::RelaySend { send: "send_duel", arg: json!({"k": "end", "to": p, "s": s, "why": "yield"}) }
-                }
-                None => UiRoute::Refused,
-            },
+            // duelSession.js request / accept / decline / yieldDuel
+            "duel.request" | "duel.accept" | "duel.decline" | "duel.yield" => self.duel.act(k, peer, wall_ms()),
             _ => return None,
         })
     }
@@ -232,9 +196,10 @@ impl OpenBook {
     /// The relay's welcome as the driver reads it each frame: trade and duel routed, and my peer id.
     pub fn relay_says(&mut self, trade_ok: bool, duel_ok: bool, me: &str) {
         self.trade.relay_ok = trade_ok;
-        self.duel_ok = duel_ok;
+        self.duel.env.relay_ok = duel_ok;
         if self.trade.me != me {
             self.trade.me = me.to_string();
+            self.duel.env.me = me.to_string();
         }
     }
 
@@ -243,12 +208,17 @@ impl OpenBook {
         let names = self.names.clone();
         let name_of = |p: &str| names.get(p).cloned().unwrap_or_else(|| "another player".into());
         self.trade.tick(wall_ms(), name_of);
-        self.trade.take_routes()
+        self.duel.env.names.clone_from(&self.names);
+        let mut out = self.trade.take_routes();
+        out.extend(self.duel.tick(wall_ms()));
+        out
     }
 
     /// The lines the trade and the duel said since the last call (tradeSay, duelSay).
     pub fn take_said(&mut self) -> Vec<String> {
-        std::mem::take(&mut self.trade.said)
+        let mut out = std::mem::take(&mut self.trade.said);
+        out.append(&mut self.duel.env.said);
+        out
     }
 
     /// A peer's name as the room said it, else the JS's fallback (`peerName(id) ?? 'another player'`).
@@ -496,11 +466,13 @@ mod tests {
         assert_eq!((arg[1]["k"].as_str(), arg[1]["s"].as_str().map(str::len)), (Some("ask"), Some(10)));
         b.heard(&Event::Feature { on: "onTrade", args: vec![json!("p1"), json!({"k": "ask", "s": "abcdefghij"})] });
         assert_eq!(b.trade.state_for("p1"), "active");
-        // a challenge: accepted, then yielded
-        assert_eq!(b.route(&ask("duel.accept")), Some(UiRoute::Refused));
+        // a challenge: refused with nothing asked, then accepted in range (the manager's own law, duel_open.rs)
+        assert_eq!(b.route(&ask("duel.accept")), Some(UiRoute::Many(vec![])));
+        b.duel.env.relay_ok = true;
+        b.duel.env.my_feet = Some([0.0; 3]);
+        b.duel.env.feet.insert("p1".into(), [80.0, 0.0, 0.0]);
         b.heard(&Event::Feature { on: "onDuel", args: vec![json!("p1"), json!({"k": "ask", "s": "0123456789"})] });
-        let yes = json!({"k": "yes", "to": "p1", "s": "0123456789"});
-        assert_eq!(b.route(&ask("duel.accept")), Some(UiRoute::RelaySend { send: "send_duel", arg: yes }));
-        assert!(matches!(b.route(&ask("duel.yield")), Some(UiRoute::RelaySend { send: "send_duel", .. })));
+        let Some(UiRoute::Many(v)) = b.route(&ask("duel.accept")) else { panic!() };
+        assert_eq!(super::super::duel_open::frame_k(&v[0]).as_deref(), Some("yes"));
     }
 }
