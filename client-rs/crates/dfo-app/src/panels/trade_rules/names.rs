@@ -57,9 +57,10 @@ pub fn minted_piece_name(piece: &serde_json::Value) -> String {
     ladder.hooks.recipe = Some(dfo_rulesd::systems::smith_mint::recipe_hook());
     let smith = dfo_rulesd::systems::smith_mint::Smith { gen, ladder: &ladder };
     let made = dfo_rulesd::systems::smith_mint::Made::of(piece);
-    let n = smith
-        .mint_piece(&made, prov)
-        .map_or_else(|| "a crafted piece".to_string(), |it| crate::itemart::rules().item_long_name(&it, Default::default()));
+    let n = smith.mint_piece(&made, prov).map_or_else(
+        || "a crafted piece".to_string(),
+        |it| crate::itemart::rules().item_long_name(&it, Default::default()),
+    );
     NAMES.with(|m| m.borrow_mut().insert(key, n.clone()));
     n
 }

@@ -137,12 +137,7 @@ pub fn fill_pieces(pack: &[Value], c: &Value) -> Vec<(String, String, Option<i64
 }
 
 fn commission_of<'a>(fd: &'a WorkFeed, id: &str) -> Option<&'a Value> {
-    fd.data
-        .as_ref()?
-        .get("commissions")?
-        .as_array()?
-        .iter()
-        .find(|x| x.get("id").and_then(Value::as_str) == Some(id))
+    fd.data.as_ref()?.get("commissions")?.as_array()?.iter().find(|x| x.get("id").and_then(Value::as_str) == Some(id))
 }
 
 /// workTab.js fresh(): the forms' drafts.
@@ -324,7 +319,9 @@ impl Work {
         let poster = c.get("poster").and_then(Value::as_str);
         push(
             Row::title(match poster {
-                Some(p) => format!("The piece to fill {p}{} commission with", if p.ends_with('s') { "'" } else { "'s" }),
+                Some(p) => {
+                    format!("The piece to fill {p}{} commission with", if p.ends_with('s') { "'" } else { "'s" })
+                }
                 None => "The piece to fill its poster's commission with".into(),
             }),
             Act::None,

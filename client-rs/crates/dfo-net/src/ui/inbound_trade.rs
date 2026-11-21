@@ -52,7 +52,9 @@ fn work_route(verb: &str, a: &super::args::Args, b: &mut super::social::SocialBo
         // (marketBook.js realmPieceAct: the piece taken out of the realm record inside its hold), and no realm act
         // rides this client's wire, so the press stays here; upgrade when realm acts are on dfo-net.
         "Fill" => match (a.at(1), num(2)) {
-            (Some(_), Some(_)) => UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act"),
+            (Some(_), Some(_)) => {
+                UiRoute::Local("writBook.js fulfil: the piece picked, sent through the realm's piece act")
+            }
             _ => UiRoute::Refused,
         },
         // workTab.js writForm: post({ region, material, units, pay })

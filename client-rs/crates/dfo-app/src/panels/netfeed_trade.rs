@@ -93,7 +93,8 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             continue;
         };
         let bundle = dfo_rulesc::systems::potions::Potions::default().potion_bundle(key as i32);
-        let effects = bundle.as_ref().and_then(|b| b.get("effects")).and_then(Value::as_array).cloned().unwrap_or_default();
+        let effects =
+            bundle.as_ref().and_then(|b| b.get("effects")).and_then(Value::as_array).cloned().unwrap_or_default();
         for k in dfo_rulesf::combat::pvp_potions::potion_kinds_of(&effects, true) {
             world.trade.potion_last.retain(|(x, _)| x != k);
             world.trade.potion_last.push((k.to_string(), now_ms));
@@ -144,13 +145,8 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
     let t = world.trade.clone();
     feed.eg_start = eg_door.then(|| {
-        Box::new(LiveStart(eg_start_model(
-            t.eg_starts.as_ref(),
-            &me,
-            &members,
-            &world.books.world.eg_wager,
-            true,
-        ))) as Box<dyn StartState>
+        Box::new(LiveStart(eg_start_model(t.eg_starts.as_ref(), &me, &members, &world.books.world.eg_wager, true)))
+            as Box<dyn StartState>
     });
     feed.eg_board = eg_door.then(|| Box::new(LiveBoards(t.eg_board.clone())) as Box<dyn BoardState>);
     // the tracker card (egHud.js egHudModel) over the breach's folded words (egLink.js foldEg, dfo-net)
@@ -203,7 +199,11 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             // be asked (bridgeGap() >= 0)
             let at = here.map(|p| (p[0], p[2], yaw));
             let rest_p = match &t.rest_p {
-                Some((b, h, p)) if e.get("b").and_then(Value::as_str) == Some(b.as_str()) && e["h"].as_i64() == Some(*h) => *p,
+                Some((b, h, p))
+                    if e.get("b").and_then(Value::as_str) == Some(b.as_str()) && e["h"].as_i64() == Some(*h) =>
+                {
+                    *p
+                }
                 _ => 1.0,
             };
             let hands = super::trade_rules::eg_spire::Hands {
@@ -242,14 +242,17 @@ fn bridge_ready(e: &Value, me: &str, at: Option<(f64, f64, f64)>) -> bool {
     if e.get("end").is_some_and(|v| !v.is_null() && v != &Value::Bool(false)) || h <= 0.0 {
         return false;
     }
-    if eg_run_of_member(e, me).get("mast").and_then(Value::as_f64) != Some(dfo_events::elite::vestige::EG_SPIREBRIDGE_ID) {
+    if eg_run_of_member(e, me).get("mast").and_then(Value::as_f64)
+        != Some(dfo_events::elite::vestige::EG_SPIREBRIDGE_ID)
+    {
         return false;
     }
     if !matches!(e.get("sg").and_then(Value::as_str), Some("trial" | "closing")) {
         return false;
     }
     let spent = e.pointer("/fight/bridges").and_then(Value::as_array).is_some_and(|l| {
-        l.iter().any(|q| q.get("h").and_then(Value::as_f64) == Some(h) && q.get("s").and_then(Value::as_str) == Some(me))
+        l.iter()
+            .any(|q| q.get("h").and_then(Value::as_f64) == Some(h) && q.get("s").and_then(Value::as_str) == Some(me))
     });
     let Some((x, z, _)) = at.filter(|_| !spent) else { return false };
     let num = |k: &str| e.get(k).and_then(Value::as_f64).unwrap_or(0.0);

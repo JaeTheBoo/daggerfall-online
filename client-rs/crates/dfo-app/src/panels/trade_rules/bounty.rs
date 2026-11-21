@@ -190,7 +190,11 @@ mod tests {
 
     #[test]
     fn a_town_board_reads_its_days_notices() {
-        let b = LiveBounty::with(BoardAt { now: 3000.0, level: 5.0, px: 200, py: 200, town: "Daggerfall".into() }, None, None);
+        let b = LiveBounty::with(
+            BoardAt { now: 3000.0, level: 5.0, px: 200, py: 200, town: "Daggerfall".into() },
+            None,
+            None,
+        );
         let rows = b.rows();
         assert!(!rows.is_empty());
         assert!(rows.iter().all(|r| r.state == NoticeState::Open && r.posting.town == "Daggerfall"));
