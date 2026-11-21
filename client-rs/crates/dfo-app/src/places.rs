@@ -577,6 +577,65 @@ pub(crate) fn maps_bytes(arena2: &Path) -> Result<[Vec<u8>; 3], String> {
     Ok([read_arena2(arena2, "MAPS.BSA")?, read_arena2(arena2, "CLIMATE.PAK")?, read_arena2(arena2, "POLITIC.PAK")?])
 }
 
+// pkg-winrows-livingwide
+/// The row the living world reads for the town on pixel (px, py) past the Bay (src/scenes/livingWorld/livingIndex.js
+/// townAt over src/world/pastBayRows.js pastBayPlaceRows): its grid's blocks, its type, and the place's own map id and
+/// name (its region the caller's -1). None on the Bay, where no town stands, or with no places bake.
+// shortcut: a countryside place is named by its template (src/world/tamrielCountry.js names it); take its name when
+// that naming is ported.
+pub(crate) fn living_row_past_the_bay(
+    maps: &MapsFile,
+    blocks: &BlocksFile,
+    px: i32,
+    py: i32,
+) -> Result<Option<Location>, String> {
+    if in_bay(px, py) {
+        return Ok(None);
+    }
+    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
+        Ok(bake) => Some((bake, Templates::new(&all_locations(maps)))),
+        Err(e) => {
+            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
+            None
+        }
+    });
+    let Some((bake, templates)) = rolled else { return Ok(None) };
+    let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
+    let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
+    let (map_id, name, kind) = match &stand {
+        // tamrielCapitals.js capitalPlaceId and capitalSliceOrdinal; a capital is a TownCity (0).
+        Stand::Capital { k, s } => {
+            let cap = &dfo_scene::places::CAPITALS[*k];
+            let centre = (cap.dims.my * cap.dims.w + cap.dims.mx) as usize;
+            let so = if *s == centre { 0 } else { 1 + if *s < centre { *s } else { *s - 1 } };
+            (dfo_rulesg::past_bay_rows::capital_place_id(*k as f64, so as f64), cap.key.to_string(), 0)
+            // shortcut: the key, not tamrielCapitals.js CAPITALS name; take the name when dfo-scene keeps it.
+        }
+        Stand::Arena { place, .. } => {
+            let p = &bake.arena[*place];
+            (arena_place_id(p), p.name.clone(), 0)
+        }
+        Stand::Country { kind, template } => {
+            let name = templates
+                .by_type
+                .get(kind)
+                .and_then(|l| l.iter().find(|t| t.map_table_data.map_id as u32 == *template))
+                .map_or_else(String::new, |t| t.name.clone());
+            let id = dfo_scene::places::country_place_id(dfo_scene::places::country_ordinal(px, py).unwrap_or(0));
+            (id, name, *kind)
+        }
+    };
+    let ext = &mut loc.exterior.exterior_data;
+    (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
+    loc.climate = grid.climate;
+    loc.map_table_data.map_id = map_id as _;
+    loc.map_table_data.location_type = kind as _;
+    loc.name = name;
+    loc.region_name = String::new();
+    Ok(Some(loc))
+}
+// pkg-winrows-livingwide end
+
 #[cfg(test)]
 mod tests {
     use super::*;
