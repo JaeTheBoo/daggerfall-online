@@ -22,6 +22,20 @@ use serde_json::Value;
 
 /// poiHost.js POI_STAND_BUDGET_MS: a frame's stands run this long, at least one.
 const POI_STAND_BUDGET_MS: f64 = 4.0;
+/// poiHost.js FLICKER_HZ and FLICKER_DEPTH: a light's flicker, steps a second and how far it dips.
+const FLICKER_HZ: f64 = 12.0;
+const FLICKER_DEPTH: f64 = 0.25;
+
+/// A JS value's truthiness (a light's `flicker`).
+fn js_truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0 && !f.is_nan()),
+        Value::String(s) => !s.is_empty(),
+        _ => true,
+    }
+}
 
 use super::{BuiltPixel, PixelHost};
 use crate::world::TextureData;
@@ -35,7 +49,9 @@ struct Stood {
     draft: bool,
     meshes: Vec<MeshData>,
     /// pkg-worldhosts: its lights in the scene (poiHost.js `lightsOf` over `placeMatrix`, the pixel's corner added).
-    lights: Vec<dfo_render::PointLight>,
+    lights: Vec<(dfo_render::PointLight, bool)>,
+    /// Which parts are solid (poiHost.js `collide`: the part's `collide` is 'mesh').
+    collide: Vec<bool>,
     /// The height it was placed at (NaN: no ground under it yet).
     y: f64,
 }
@@ -131,8 +147,12 @@ impl PoiStand {
                             range: l.range as f32,
                             color: [0, 1, 2].map(|k| l.color.get(k).copied().unwrap_or(0.0) as f32),
                         })
+                        .zip(dfo_actors::poi::runtime::lights_of(&e.doc, &pl).iter().map(|l| js_truthy(&l.flicker)))
                         .collect();
-                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, lights, y });
+                    let collide = (e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice).iter())
+                        .map(|p| p.get("collide").and_then(Value::as_str) == Some("mesh"))
+                        .collect();
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, lights, collide, y });
                     changed = true;
                 }
                 Ok(None) => {}
@@ -150,15 +170,36 @@ impl PoiStand {
         self.standing.values().flat_map(|s| &s.meshes)
     }
 
-    /// pkg-worldhosts: every standing POI's lights (poiHost.js's rows in the scene's lights).
-    /// shortcut: a light's flicker is not stepped (its row stands steady).
-    pub fn lights(&self) -> impl Iterator<Item = &dfo_render::PointLight> {
-        self.standing.values().flat_map(|s| &s.lights)
+    /// pkg-worldhosts: every standing POI's lights at wall clock `now` (ms), a flickering one's range stepped
+    /// (poiHost.js `lights`: FLICKER_HZ steps a second, each a hash of the light and the step, down to FLICKER_DEPTH).
+    pub fn lights(&self, now: f64) -> Vec<dfo_render::PointLight> {
+        let tick = (now / (1000.0 / FLICKER_HZ)).floor() as i64 as i32;
+        let mut out = Vec::new();
+        for s in self.standing.values() {
+            for (i, (l, flicker)) in s.lights.iter().enumerate() {
+                let f = if *flicker {
+                    let h =
+                        (tick.wrapping_add((i as i32).wrapping_mul(7919))).wrapping_mul(2_654_435_761u32 as i32) as u32;
+                    1.0 - FLICKER_DEPTH * f64::from(h % 1000) / 1000.0
+                } else {
+                    1.0
+                };
+                out.push(dfo_render::PointLight { range: (f64::from(l.range) * f) as f32, ..*l });
+            }
+        }
+        out
     }
 
-    /// pkg-worldhosts: each standing POI's parts for the motor's collider, by the POI's id (poiHost.js `fileColliders`).
-    pub fn colliders(&self) -> impl Iterator<Item = (&String, &[MeshData])> {
-        self.standing.iter().map(|(id, s)| (id, s.meshes.as_slice()))
+    /// pkg-worldhosts: each standing POI's solid parts for the motor's collider (poiHost.js `collide`), by the POI's id
+    /// and the part's index.
+    pub fn colliders(&self) -> impl Iterator<Item = (String, &MeshData)> {
+        self.standing.iter().flat_map(|(id, s)| {
+            s.meshes
+                .iter()
+                .enumerate()
+                .filter(|(k, _)| s.collide.get(*k).copied().unwrap_or(false))
+                .map(move |(k, m)| (format!("{id}:{k}"), m))
+        })
     }
 
     /// The pictures made since the last call.
