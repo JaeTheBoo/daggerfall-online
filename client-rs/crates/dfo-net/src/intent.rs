@@ -35,6 +35,8 @@ pub struct NetWorld {
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
+    pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
     pub chat: ChatLog,
     /// The hub's social picture: the friends and party panel's and the party HUD's state (`Feed::social`,
@@ -302,6 +304,9 @@ impl NetWorld {
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
+        if self.trade.heard_account(ask, answer) {
+            return true; // pkg-panels-trade
+        }
         match ask.route {
             // src/scenes/chatSafetyHost.js adoptList: the block list as the service holds it now
             "safetyBlock" | "safetyUnblock" | "safetyBlocks" if ok => {
@@ -584,6 +589,9 @@ impl NetWorld {
                 self.sections.heard(on, args, self.sky.relay_now(self.wall));
             }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
+            relay::Event::Feature { on: on @ "onEg", args } => {
+                self.trade.heard_relay(on, args); // pkg-panels-trade
+            }
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");
                 let key = args.get(2).and_then(|k| k.as_str());

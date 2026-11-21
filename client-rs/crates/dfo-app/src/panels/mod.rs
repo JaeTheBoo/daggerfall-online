@@ -21,6 +21,7 @@ pub mod heldmap;
 pub mod hud;
 pub mod hudedit;
 pub mod netfeed;
+pub mod netfeed_trade; // pkg-panels-trade
 pub mod pads;
 pub mod panes;
 pub mod samples;
