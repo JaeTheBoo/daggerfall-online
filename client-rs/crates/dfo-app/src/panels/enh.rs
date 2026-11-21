@@ -328,10 +328,8 @@ impl Over {
         let account = read.map(|d| &d["account"]);
         let flow = read.map(|_| Flow {
             stage: Stage::In,
-            handle: account
-                .filter(|a| a["kind"].as_str() != Some("guest"))
-                .and_then(|a| a["name"].as_str())
-                .map(str::to_string),
+            // shopWhoText reads `flow.account.handle` (accountFlow.js: `self.account = r.data.account`)
+            handle: account.and_then(|a| a["handle"].as_str()).filter(|h| !h.is_empty()).map(str::to_string),
             shop: card.as_ref().map(|c| c.on),
             aurum: aurum.as_ref().map(|a| (a["open"] == true, a["balance"].as_i64().unwrap_or(0))),
         });
