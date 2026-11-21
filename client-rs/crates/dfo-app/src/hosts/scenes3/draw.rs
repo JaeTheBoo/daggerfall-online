@@ -16,6 +16,7 @@ use dfo_render::camera::Camera;
 use dfo_render::far_landmarks::LandmarkMesh;
 use dfo_render::far_ring::{FarLandmark, FarRingPass};
 use dfo_render::flag_cloth::{FlagClothPass, FlagPicture, FLAG_TEX_W};
+use dfo_render::particles_pass::{ParticleEffect, ParticlesPass};
 use dfo_render::{wgpu, Gpu, Stage, WorldPasses};
 use dfo_rulesl::wind_model::WindModel;
 use dfo_scene::naval::flag::RawFlag;
@@ -40,6 +41,7 @@ struct Built {
     aura: AuraRingPass,
     armory: ArmoryPass,
     far: FarRingPass,
+    particles: ParticlesPass,
 }
 
 /// The passes this track adds to the world frame, built on the first frame drawn.
@@ -52,13 +54,23 @@ pub struct Passes {
     pub armory: Vec<ArmoryWearer>,
     /// The skyline's landmarks this frame (dfo-hosts `skyline::Skyline::sweep`).
     pub landmarks: Vec<LandmarkFeed>,
+    /// The sea's spray this frame (the serpent host's landings).
+    pub particles: Vec<ParticleEffect>,
     /// The sky's wind (wind.js createWindModel): enhanced skies only, None under the classic sky's calm.
     pub wind: Option<WindModel>,
 }
 
 impl Passes {
     pub fn new(format: wgpu::TextureFormat) -> Passes {
-        Passes { format, built: None, auras: Vec::new(), armory: Vec::new(), landmarks: Vec::new(), wind: None }
+        Passes {
+            format,
+            built: None,
+            auras: Vec::new(),
+            armory: Vec::new(),
+            landmarks: Vec::new(),
+            particles: Vec::new(),
+            wind: None,
+        }
     }
 
     /// shared.js's `windModel.tick` for the frame: the enhanced sky keeps a model, the classic sky drops it. `sky` the
@@ -81,6 +93,7 @@ impl Passes {
             aura: AuraRingPass::new(&gpu.device, format, layout),
             armory: ArmoryPass::new(&gpu.device, format, layout),
             far: FarRingPass::new(&gpu.device, format, layout),
+            particles: ParticlesPass::new(&gpu.device, format, layout),
         });
         let raws: HashMap<&str, RawFlag> = flags.iter().map(|f| (f.key.as_str(), RawFlag::from(&f.flag))).collect();
         let list: Vec<_> = flags
@@ -112,6 +125,7 @@ impl Passes {
             .map(|l| FarLandmark { mesh: &l.mesh, origin: l.origin, distance: l.distance })
             .collect();
         b.far.set(&gpu.device, &gpu.queue, &lms);
+        b.particles.set(&gpu.device, &self.particles);
     }
 }
 
@@ -131,6 +145,7 @@ impl WorldPasses for Chain<'_> {
             Stage::Flats => {
                 b.aura.draw(pass);
                 b.armory.draw(pass);
+                b.particles.draw(pass);
             }
             _ => {}
         }

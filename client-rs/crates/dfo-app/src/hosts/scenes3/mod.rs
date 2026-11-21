@@ -243,6 +243,7 @@ impl Scenes3Hosts {
         let (w, room) = (args.first().unwrap_or(&Value::Null), args.get(1).and_then(Value::as_str));
         match (on, w.get("k").and_then(Value::as_str)) {
             ("onWildRef", Some("rc")) => self.wild_rc_in(w, room, me, now, out),
+            ("onSerpent", _) => self.serpent.heard(w, now, out),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
                 if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
@@ -350,7 +351,10 @@ impl Scenes3Hosts {
             self.rite.feed.site = self.stars.rite_site(f.wall_ms);
         }
         self.rite.frame(f, online, out);
+        let origin = f.loaded.and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+        self.serpent.place(origin.filter(|_| f.outside), f.sea);
         self.serpent.frame(f, out);
+        self.passes.particles = self.serpent.particles();
         self.sweep_skyline(f);
         self.tick_snow(f);
         self.tick_forecast(f);

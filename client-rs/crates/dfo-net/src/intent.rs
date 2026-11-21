@@ -107,8 +107,8 @@ pub struct NetWorld {
     scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
-pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`).
+pub const SCENE3_WORDS: [&str; 3] = ["onWildRef", "onWildRoom", "onSerpent"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
