@@ -113,6 +113,8 @@ pub struct Client {
     pub world: world::frame::WorldFrame,
     /// A place no place of the world names (the offline Elite Gate hall), shown while the source names none.
     pub staged: Option<Loaded>,
+    /// The Shattered Hour held over the Hollow's dungeon (world.js sdEnterRealm). // pkg-worldhosts-passes
+    realm: Option<crate::hosts::dungeon::realm::Realm>,
     /// The Travel Options follow journey and its junction map (junction.rs), over Basic Roads' net.
     pub junction: crate::junction::JunctionHost,
     roads: Option<std::rc::Rc<crate::junction::NetRoads>>,
@@ -267,6 +269,7 @@ impl Client {
             lights_rate: Rate::new(LIGHTS_HZ),
             world: world::frame::WorldFrame::new(format),
             staged: None,
+            realm: None, // pkg-worldhosts-passes
             junction: crate::junction::JunctionHost::new(&crate::junction::default_bag()),
             roads,
             fx_batches: Vec::new(),
@@ -322,6 +325,7 @@ impl Client {
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
         let want = self.interior.want(self.source.view().place.clone());
         let want = self.arena.want(want); // pkg-dungeon-arena: the floor's level while a bout stands
+        let want = crate::hosts::dungeon::realm::want(&mut self.realm, want); // pkg-worldhosts-passes
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
@@ -381,6 +385,11 @@ impl Client {
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
         }
+        // pkg-worldhosts-passes: the Hour's hall over its dungeon stands the player at its arrival
+        if let Some(r) = self.realm.as_ref().filter(|_| was_staged) {
+            self.source.arrived(&r.over, loaded.entry);
+        }
+        // pkg-worldhosts-passes end
         // pkg-winrows-reach2: the door's token asked before the step joins its room (hosts/windows/door_token.rs
         // `moved`, src/scenes/world.js onPreTransition/onInteriorLeave/onDungeonLeave/dwTeleported)
         if let Some(m) = crate::hosts::windows::door_token::DoorMove::of(
@@ -1166,6 +1175,14 @@ impl Client {
         self.dungeon.lying = pool.lying();
         self.audio.bus.post_all(pool.cues.drain(..));
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
+        // pkg-worldhosts-passes: the Rift stepped through (world.js sdEnterRealm)
+        let over = self.shown.clone().flatten();
+        match self.dungeon.enter_realm(over.as_ref(), self.arena2.as_deref(), &mut self.staged) {
+            Some(Ok(r)) => self.realm = Some(r),
+            Some(Err(no)) => host_out.says.push(no.to_owned()),
+            None => {}
+        }
+        // pkg-worldhosts-passes end
         // pkg-worldhosts: the town's merchant yards (src/scenes/merchantYardsHost.js frame), outdoors on the town's own
         let town = loaded.and_then(|l| l.town.as_ref()).filter(|_| outside);
         let sites: Vec<_> = town

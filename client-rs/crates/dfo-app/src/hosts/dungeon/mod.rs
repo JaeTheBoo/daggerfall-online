@@ -20,6 +20,7 @@ pub mod gate;
 pub mod heard;
 pub mod hour;
 pub mod hour_hosts;
+pub mod realm; // pkg-worldhosts-passes
 // shortcut: the lair door waits for the revenant feud's host (the exterior's) to ask it; drop the allow when it does.
 #[allow(dead_code)]
 pub mod lair;
@@ -205,6 +206,33 @@ impl DungeonHosts {
         self.arc = Some(delve_arc::DelveArc::new(collider));
         self.site = Some(d);
     }
+
+    // pkg-worldhosts-passes
+    /// world.js sdEnterRealm: the Rift's Enter ask, answered over the dungeon `over`. The realm (its slot) when the
+    /// hall builds, its staged place in `staged`; the lost line otherwise. None when nothing was asked.
+    pub fn enter_realm(
+        &mut self,
+        over: Option<&Place>,
+        arena2: Option<&Path>,
+        staged: &mut Option<crate::places::Loaded>,
+    ) -> Option<Result<realm::Realm, &'static str>> {
+        if self.ask != Some(AbyssAsk::Enter) {
+            return None;
+        }
+        self.ask = None;
+        let slot = self.abyss.as_ref()?.word.slot as u32;
+        let over = over.filter(|p| matches!(p, Place::Dungeon { .. }))?.clone();
+        let hall = arena2.ok_or(()).and_then(|a| hour::hour_hall(a).map_err(|_| ()));
+        Some(match hall {
+            Ok(l) => {
+                *staged = Some(l);
+                self.hour = Some(slot);
+                Ok(realm::Realm { slot, over })
+            }
+            Err(()) => Err(realm::TEXT_LOST),
+        })
+    }
+    // pkg-worldhosts-passes end
 
     // pkg-worldhosts-passes
     /// bountyDungeonPack.js standBountyDungeonPack: the pack word (`pack_word`) stood now in the dungeon held, round
