@@ -146,8 +146,8 @@ pub struct NetWorld {
     pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`).
-pub const SCENE3_WORDS: [&str; 3] = ["onWildRef", "onWildRoom", "onSerpent"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`, `onRaid`).
+pub const SCENE3_WORDS: [&str; 4] = ["onWildRef", "onWildRoom", "onSerpent", "onRaid"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;

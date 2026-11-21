@@ -23,7 +23,9 @@ pub mod monument;
 pub mod online_feed;
 pub mod ports;
 pub mod raid;
+pub mod raid_feed;
 pub mod raid_sites;
+pub mod ride;
 pub mod rite;
 pub mod rite_feed;
 pub mod saddle;
@@ -54,6 +56,8 @@ struct StoodTown {
     key: i64,
     map_id: i64,
     monument: Option<((lefay::Monument, lefay::Spot), [f64; 2])>,
+    /// Its walk grid, for a raid's places.
+    grid: raid_sites::TownGrid,
 }
 
 /// The town's walking grid as the monument's search reads it (a weight in each cell's high nibble).
@@ -92,10 +96,16 @@ pub struct Scenes3Hosts {
     pub wild_seize: wild_seize::WildSeizeHost,
     /// The online session is live (the online driver's seam: none offline).
     pub wild_session: bool,
+    /// The owed seizures' rooms whose relay signs a killer's collect (online.js `wildCollectAt`), read each frame.
+    pub collect_rooms: std::collections::HashSet<String>,
     pub raid: raid::RaidHost,
     /// The raid on the town the player stands in (the relay's word; none offline).
     pub raid_word: Option<raid::RaidWord>,
+    /// The day's raids and the relay's cleanses, which `raid_word` is read off online.
+    pub raid_feed: raid_feed::RaidFeed,
     pub raid_sites: raid_sites::RaidSites,
+    /// The active raid's square and ways in my town (raidSitesHost.js `square`, `way`).
+    pub raid_places: Option<raid_sites::RaidPlaces>,
     pub forecast: forecast::ForecastHost,
     pub roads: tamriel_roads::TamrielRoadsHost,
     pub landform_sites: landform_sites::LandformSites,
@@ -106,6 +116,12 @@ pub struct Scenes3Hosts {
     /// The far ring's ground grid (farRing.js `_ringY`): None until the far ring's relief is built in the app.
     pub far_ring: Option<skyline::RingGround>,
     pub saddle: saddle::SaddleHost,
+    /// The view's riding state: the transport the saddle and the dragon's view read.
+    pub ride: ride::Ride,
+    /// The save's pack online (the upkeep's rows the saddle reads); None offline.
+    pub pack: Option<Vec<Value>>,
+    /// The upkeep's tiers the saddle reads the pack under (None: none set this frame).
+    pub upkeep_rules: Option<saddle::UpkeepRules>,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
@@ -149,6 +165,7 @@ impl Scenes3Hosts {
             monuments: Default::default(),
             aurum: Default::default(),
             town_map_id: None,
+            ride: Default::default(),
             towns: Default::default(),
             stood_towns: Vec::new(),
             ports: Default::default(),
@@ -156,8 +173,11 @@ impl Scenes3Hosts {
             wild_escrow: Default::default(),
             wild_seize: Default::default(),
             wild_session: false,
+            collect_rooms: Default::default(),
             raid: Default::default(),
             raid_word: None,
+            raid_feed: Default::default(),
+            raid_places: None,
             raid_sites: Default::default(),
             forecast: Default::default(),
             roads: Default::default(),
@@ -166,6 +186,8 @@ impl Scenes3Hosts {
             skyline: Default::default(),
             capital_centre: None,
             far_ring: None,
+            pack: None,
+            upkeep_rules: None,
             saddle: Default::default(),
             town_meets: {
                 let mut t = town_meets::TownMeetsHost::default();
@@ -275,6 +297,8 @@ impl Scenes3Hosts {
         match (on, w.get("k").and_then(Value::as_str)) {
             ("onWildRef", Some("rc")) => self.wild_rc_in(w, room, me, now, out),
             ("onSerpent", _) => self.serpent.heard(w, now, out),
+            // raidingParties.js raidRelayWord: a raid's cleanse on the town's cell or the hub
+            ("onRaid", _) => self.raid_feed.heard(w),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
                 if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
@@ -323,7 +347,8 @@ impl Scenes3Hosts {
             .then(|| lefay_nav(&*b.grid))
             .and_then(|nav| lefay::monument_spot_of(false, true, Some(&nav)))
             .map(|s| (s, b.origin));
-        self.stood_towns.push(StoodTown { key: b.key, map_id: b.town.map_id as i64, monument });
+        let grid = raid_sites::TownGrid::copy(&*b.grid, b.origin);
+        self.stood_towns.push(StoodTown { key: b.key, map_id: b.town.map_id as i64, monument, grid });
     }
 
     /// A pixel's town let go.
@@ -400,7 +425,6 @@ impl Scenes3Hosts {
         self.sweep_skyline(f);
         self.tick_snow(f);
         self.tick_forecast(f);
-        self.saddle.step(f);
         // outhosts: the forecast line said on the HUD when it changes
         self.forecast_frame(f, out);
         let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
@@ -410,13 +434,77 @@ impl Scenes3Hosts {
         self.monuments.frame(f);
         let alive = f.view.hud.health.0 > 0.0;
         self.wild_escrow.frame(f, self.wild_session, alive, out);
-        // shortcut: whether a room signs the collect is the relay's room word, not in the app; none do here.
-        self.wild_seize.frame(f, |_| false, out);
+        let rooms = &self.collect_rooms;
+        self.wild_seize.frame(f, |r| rooms.contains(r), out);
         // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
         // app; the watch is not asked to defend until they are.
+        // hosts3-gaps7: the raid on my town off the day's roll, outdoors on the shared clock (FindCurrentRaid)
+        let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel).filter(|_| f.outside);
+        if let Some((ms, _)) = self.sky {
+            self.raid_word = self.raid_feed.frame(self.arena2.as_deref(), shared_classic_minutes(ms), here);
+        }
         self.raid.frame(self.raid_word.as_ref(), false, out);
-        // outhosts: the saddle's read off the view's transport mode
-        self.saddle.step(f);
+        self.raid_sites_frame(f, here);
+    }
+
+    /// The active raid's places in the town stood on my pixel, found once a raid.
+    fn raid_sites_frame(&mut self, f: &HostFrame, here: Option<(i32, i32)>) {
+        let key = self.raid_word.as_ref().filter(|r| r.active).map(|r| r.key.as_str());
+        if self.raid_places.as_ref().map(|p| p.key.as_str()) == key {
+            return;
+        }
+        let pixel = here.map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
+        let town = self.stood_towns.iter().find(|t| Some(t.key) == pixel);
+        let ground = |x, z| f.ground_at(x, z).unwrap_or(0.0);
+        self.raid_places = key.zip(town).and_then(|(k, t)| self.raid_sites.places(k, &t.grid, &ground));
+    }
+
+    /// The ride's frame (exterior.js's saddle step, then the dragon's view): the rider put on foot indoors, the
+    /// saddle's pace and read, and my dragon under me. `plus` the Enhanced Plus skin (the panel's gate), `staff_dragon`
+    /// an Admin's `/dragon`, `yaw` the camera's, `gallop` the run held, `pref` the panel's choice (`saddlePanel`).
+    /// Answers the panel's data, None out of the saddle.
+    pub fn ride_frame(
+        &mut self,
+        f: &HostFrame,
+        plus: bool,
+        staff_dragon: bool,
+        yaw: f64,
+        gallop: bool,
+        pref: &str,
+    ) -> Option<dfo_ui_enhanced::play::saddle::SaddleData> {
+        use dfo_motor::ride::TransportMode;
+        self.ride.follow(&f.view.transport);
+        self.ride.place(f.outside);
+        let feet = [f.eye[0], f.eye[1] - dfo_motor::motor::EYE_HEIGHT, f.eye[2]];
+        self.saddle.roll(if f.paused { 0.0 } else { f.dt }, feet, gallop);
+        // shortcut: no Horse Cart and Cargo runtime in the app: the read names no horse and no wagon, and the panel's
+        // key has no binding yet (toggle false). The upkeep's rows come off the save's pack under `upkeep_rules`.
+        let ride = dfo_rulesl::saddle_read::RideIn::default();
+        let upkeep =
+            self.pack.as_deref().zip(self.sky).zip(self.upkeep_rules).map(|((items, (ms, _)), (care, wagon))| {
+                saddle::UpkeepIn { items, now: shared_classic_minutes(ms), care, wagon }
+            });
+        let (horse, wagon, supplies) =
+            upkeep.as_ref().map_or((None, None, [0.0; 3]), |u| saddle::upkeep_read(u, self.ride.word()));
+        let read = self
+            .saddle
+            .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
+            .cloned();
+        self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
+        self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
+        // shortcut: the app has no third-person camera (player/mwView.js); out of the head is never true, so my
+        // dragon stands in the world only once that camera lands.
+        self.dragon_view.frame(feet, yaw, false, f.dt);
+        let saddle = read?;
+        Some(dfo_ui_enhanced::play::saddle::SaddleData {
+            saddle: Some(saddle),
+            mode: pref.to_owned(),
+            open: self.saddle.open,
+            since: self.saddle.mounted_ms.map(|m| f.wall_ms - m),
+            mouse_free: true,
+            free_key: "Y".into(),
+            ..Default::default()
+        })
     }
 }
 
@@ -523,5 +611,24 @@ pub(crate) mod tests {
         h.town_dropped(i64::from(key));
         h.stand_towns();
         assert_eq!((h.town_map_of(view.place.as_ref()), h.monuments.sites[0]), (None, None));
+    }
+
+    #[test]
+    fn the_saddle_stands_only_astride_outdoors_and_a_door_puts_the_rider_on_foot() {
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
+        let f = frame_at(1000.0);
+        assert!(h.ride_frame(&f, true, false, 0.0, false, "auto").is_none(), "on foot");
+        h.ride.pick("Horse", false);
+        assert!(h.ride_frame(&f, false, false, 0.0, false, "auto").is_none(), "the panel is Enhanced Plus's");
+        let d = h.ride_frame(&f, true, false, 0.0, false, "auto").expect("astride");
+        assert_eq!((d.saddle.unwrap().mode.as_str(), d.since), ("Horse", Some(0.0)));
+        let later = frame_at(3000.0);
+        assert_eq!(h.ride_frame(&later, true, false, 0.0, false, "auto").unwrap().since, Some(2000.0));
+        let indoors = HostFrame { outside: false, ..frame_at(4000.0) };
+        assert!(h.ride_frame(&indoors, true, false, 0.0, false, "auto").is_none());
+        assert_eq!(h.ride.word(), "Foot");
+        h.ride.pick("Dragon", true);
+        h.ride_frame(&f, true, false, 0.0, false, "auto");
+        assert!(h.dragon_view.ride(true) > 0.0 && !h.dragon_view.shown(), "ridden, but only first person here");
     }
 }

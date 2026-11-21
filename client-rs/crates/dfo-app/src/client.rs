@@ -573,6 +573,13 @@ impl Client {
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
+            // hosts3-gaps4: the transport window's pick sets the view's ride (mountRig.js onMode; the mode is ours)
+            if let dfo_intent::Intent::Ui(a) = &i {
+                if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
+                    let dragon = self.panels.feed.transport.is_some_and(|o| o.dragon);
+                    self.scenes3.ride.pick(a.args.first().map_or("", String::as_str), dragon);
+                }
+            }
             self.input.push(i);
         }
         let overlay = self.screens.is_open() || self.panels.is_open();
@@ -691,6 +698,11 @@ impl Client {
         self.world.step_tells(self.clock_ms);
         let outside = self.loaded.as_ref().is_some_and(|l| l.ground.is_some());
         let weather = self.shown_weather();
+        // hosts3-gaps7: Windfall leans by the sky's own wind (world.js `heading: wd.on ? wd.dir : null`)
+        let heading = self.scenes3.passes.wind_heading(self.clock_ms / 1000.0);
+        if let Some(day) = self.world.scene.wind.as_mut() {
+            day.heading = heading;
+        }
         self.world.step_world(self.clock_ms, self.cam.eye, &weather, outside);
         let (enhanced, store) = (self.skin().is_enhanced(), &self.screens.store);
         let own_sounds = enhanced && store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
@@ -748,6 +760,17 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let relay = online.and_then(|o| o.driver.relay.as_ref());
+        let rooms = self.scenes3.wild_seize.rooms().filter(|r| relay.is_some_and(|s| s.wild_collect_at(r)));
+        self.scenes3.collect_rooms = rooms.map(str::to_owned).collect();
+        // hosts3-gaps7: the save's pack the saddle's upkeep reads, copied when it changes
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let items = online.and_then(|o| o.driver.entity.as_ref()).and_then(|e| e["items"].as_array());
+        if items != self.scenes3.pack.as_ref() {
+            self.scenes3.pack = items.cloned();
+        }
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         // pworld: the soundscape's made beds are registered with this engine
@@ -842,7 +865,22 @@ impl Client {
         let (broker_eye, broker_fwd) = (hf.eye, hf.fwd); // pkg-panels-trade
         self.world.scene.sections.broker = self.scenes3.broker.row(wall_ms); // pkg-panels-trade
         let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]]; // pkg-panels-trade
-                                                                                            // hosts3-feeds: the dev test room's ask, offline
+        // hosts3-gaps4: the ride's frame (the saddle's pace and panel, my dragon's view)
+        let gallop = self.input.action_down(&self.screens.bindings, "Run");
+        let (staff_dragon, pref) = (self.combat.staff.dragon.riding(), store.get("pref:saddlePanel", "auto"));
+        // hosts3-gaps7: the upkeep's tiers (upkeepSwitch.js horseCareRules, wagonUpkeepRules) the saddle's rows read
+        let tier = |k: &str| match store.get(k, "") {
+            "false" => serde_json::Value::Bool(false),
+            t => serde_json::Value::String(t.to_owned()),
+        };
+        let (care, wagon) = (tier(dfo_trades::upkeep::HORSE_CARE_PREF), tier(dfo_trades::upkeep::WAGON_UPKEEP_PREF));
+        self.scenes3.upkeep_rules = Some((
+            dfo_trades::upkeep::horse_care_rules(enhanced, Some(&care)),
+            dfo_trades::upkeep::wagon_upkeep_rules(enhanced, Some(&wagon)),
+        ));
+        self.panels.feed.saddle =
+            self.scenes3.ride_frame(&hf, plus, staff_dragon, f64::from(self.cam.yaw), gallop, pref);
+        // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd

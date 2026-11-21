@@ -505,22 +505,38 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
 /// capital's centre pixel.
 type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
-/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
-static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
+/// The places bake (dfo-scene `PlacesBake`: the world's roll past the Bay, the JS's `arenaPlaceOnPixel`,
+/// `countryPlaceOnPixel` and the capitals' pins), read once for the whole client (seconds) and shared read-only by
+/// every host that asks, from any thread. None without the bake, said once.
+pub fn places_bake() -> Option<&'static PlacesBake> {
+    static BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
+    BAKE.get_or_init(|| {
+        PlacesBake::load_default()
+            .map_err(|e| eprintln!("dfo-app: no places bake, only ground past the Bay ({e})"))
+            .ok()
+    })
+    .as_ref()
+}
+
+/// MAPS.BSA's templates the bake's places clone (dfo-scene `Templates`), read once under the game's data and shared
+/// as [`places_bake`] is. None while MAPS.BSA will not read (asked again next time: a bad path is not kept).
+pub fn place_templates(arena2: &Path) -> Option<&'static Templates> {
+    static TEMPLATES: OnceLock<Templates> = OnceLock::new();
+    if let Some(t) = TEMPLATES.get() {
+        return Some(t);
+    }
+    let [m, c, p] = maps_bytes(arena2).ok()?;
+    let maps = MapsFile::new(&m, &c, &p).ok()?;
+    let t = Templates::new(&all_locations(&maps));
+    Some(TEMPLATES.get_or_init(|| t))
+}
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
 /// Also answers the grid's own blocks and a capital slice's centre pixel, for the stamp.
 fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<PastTheBay>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
-        Ok(bake) => Some((bake, Templates::new(&all_locations(&maps)))),
-        Err(e) => {
-            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
-            None
-        }
-    });
-    let Some((bake, templates)) = rolled else { return Ok(None) };
+    let (Some(bake), Some(templates)) = (places_bake(), place_templates(arena2)) else { return Ok(None) };
     let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
     // load_place's own-block step, kept here so the bake and templates above are read once, not per town.
     let mut own = own_for(&grid.block_names);
@@ -594,6 +610,17 @@ mod tests {
         assert_eq!(&scene.meshes[0].model[12..15], &[11.0, 5.0, -3.0]);
         assert_eq!(scene.meshes[0].model[0], 1.0, "the rotation stays");
         assert_eq!(scene.billboards[0].bases[0], [10.0, 5.0, -1.0]);
+    }
+
+    #[test]
+    fn the_places_bake_and_templates_are_read_once_and_shared() {
+        let Some(bake) = places_bake() else { return };
+        assert!(std::ptr::eq(bake, places_bake().unwrap()), "one bake for every asker");
+        let Some(a) = arena2() else { return };
+        let t = place_templates(&a).expect("the templates");
+        assert!(std::ptr::eq(t, place_templates(&a).unwrap()));
+        let ports = bake.arena.iter().filter(|p| p.port && t.arena_template(p).is_some()).count();
+        assert!(ports > 0, "the bake's ports clone MAPS templates");
     }
 
     fn arena2() -> Option<std::path::PathBuf> {
@@ -744,10 +771,10 @@ mod tests {
             eprintln!("skipped: no continent or places bake (node conformance/run-all.mjs)");
             return;
         }
-        let bake = PlacesBake::load_default().unwrap();
+        let bake = places_bake().unwrap();
         // Mournhold's slice, Solitude's, and a countryside town.
         for (px, py) in [(3293, 550), (1569, -430), (1592, -424)] {
-            let want = dfo_scene::load_place(&a, &bake, px, py).unwrap().expect("a town stands there");
+            let want = dfo_scene::load_place(&a, bake, px, py).unwrap().expect("a town stands there");
             let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
             let alone = load(&a, &place, false).unwrap();
             assert_eq!((alone.kind, alone.entry.eye), (Kind::Exterior, want.eye), "({px}, {py})");
