@@ -180,6 +180,12 @@ impl LivingWorld {
         LivingWorld::default()
     }
 
+    // pkg-winrows-lastrows
+    /// The towns standing (each its census row), for the census's reads by map id.
+    pub fn towns_standing(&self) -> Vec<LwTown> {
+        self.towns.iter().map(|s| s.town.town.clone()).collect()
+    }
+
     /// How many towns stand.
     #[cfg(test)]
     fn len(&self) -> usize {

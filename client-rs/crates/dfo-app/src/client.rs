@@ -1268,6 +1268,33 @@ impl Client {
             let rows = rows.with_wild(&mut o.book.wild, self.arena2.as_deref(), me, wall_ms);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
+            // pkg-winrows-lastrows: where the line's fallen lie in the place shown (world.js legacyRemainsFeet), and
+            // the towns standing for the census (world.js residentNow)
+            let (collider, origin) = o.floor();
+            let ray_down = |p: [f64; 3], d: f64| collider.raycast(p, [0.0, -1.0, 0.0], d, false);
+            let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+            let height = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z));
+            let here = crate::online::legacy_feet::Here {
+                place: place.as_ref(),
+                site_loc: self.dungeon.site.as_ref().map(|s| &s.loc),
+                origin,
+                ray_down: &ray_down,
+                height: &height,
+            };
+            let rem = self
+                .windows
+                .legacy
+                .family
+                .as_ref()
+                .and_then(|f| f.get("remains"))
+                .and_then(serde_json::Value::as_array);
+            let feet = rem
+                .into_iter()
+                .flatten()
+                .filter_map(|r| r.get("place"))
+                .filter_map(|p| crate::online::legacy_feet::feet_of(&here, p).map(|f| (p.clone(), f)))
+                .collect();
+            let rows = rows.with_remains(feet, self.living.towns_standing());
             // pkg-winrows-locksig: an Activate at a locked dungeon door makes LockMet (lockpickHost.js wire -> inside)
             let lm = &mut self.windows.lock_meet;
             // pkg-winrows-lockmode: the dungeon host's own layout, the mode keys' mode and the Gentle acts setting
