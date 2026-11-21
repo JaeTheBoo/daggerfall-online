@@ -109,6 +109,8 @@ pub struct Client {
     fx_batches: Vec<(usize, u64)>,
     /// The exterior's scene hosts (hosts/exterior), stepped after the world frame's.
     pub hosts: crate::hosts::exterior::ExteriorHosts,
+    /// The combat list's scene hosts (hosts/combat): the fight, the magic, the open zone, the staff, the sea, the party.
+    pub combat: crate::hosts::combat::CombatHosts,
 }
 
 impl Client {
@@ -172,6 +174,7 @@ impl Client {
             roads,
             fx_batches: Vec::new(),
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
+            combat: Default::default(),
         }
     }
 
@@ -384,11 +387,13 @@ impl Client {
         self.arrive(gpu)?;
         self.input.frame(dt as f32);
         self.acc += dt;
+        let mut frame_intents = Vec::new();
         while self.acc >= TICK {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let intents = self.input.take_tick();
             self.source.tick(TICK, &intents);
+            frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
             self.follow_ground(gpu);
@@ -429,6 +434,13 @@ impl Client {
         if let Some(h) = &mut self.hud {
             host_out.says.iter().for_each(|t| h.text.say(t));
         }
+        let (view, player) = (self.source.view(), self.source.player());
+        let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
+        if let Some(h) = &mut self.hud {
+            combat.mid.iter().for_each(|l| h.text.say(l));
+        }
+        combat.intents.iter().cloned().for_each(|i| self.input.push(i));
+        self.audio.bus.post_all(combat.cues.iter().cloned());
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -548,6 +560,7 @@ impl Client {
     /// Draw the frame into `target` (`width` x `height`): the world, then the HUD over it.
     pub fn draw(&mut self, gpu: &Gpu, target: &wgpu::TextureView, width: u32, height: u32) {
         self.cam.aspect = width as f32 / height.max(1) as f32;
+        self.combat.screen = [f64::from(width), f64::from(height)];
         // The scene hosts step as the frame is drawn: they read the camera and the world image's size.
         let weather = self.source.view().weather.clone();
         let layout = self.renderer.frame_layout();

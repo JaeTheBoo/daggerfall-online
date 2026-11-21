@@ -60,6 +60,13 @@ dfo-wire = { path = "../dfo-wire" }
 dfo-rulesg = { path = "../dfo-rulesg" }
 # the bounty host's law (bountyHost.js's rule half)
 dfo-trades = { path = "../dfo-trades" }
+# the combat list's hosts (src/hosts/combat): the staff laws, the fight's feel and casts, the season, the seats
+dfo-powers = { path = "../dfo-powers" }
+dfo-combat = { path = "../dfo-combat" }
+dfo-magic = { path = "../dfo-magic" }
+dfo-sheet = { path = "../dfo-sheet" }
+dfo-seats = { path = "../dfo-seats" }
+dfo-sysa = { path = "../dfo-sysa" }
 winit = "0.30"
 png = "0.18"
 # grimoire-wood.jpg and grimoire-desk.jpg, the Grimoire dress's served pictures.

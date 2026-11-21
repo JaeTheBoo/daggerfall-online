@@ -1,0 +1,478 @@
+//! The party's and the season's hosts:
+//!
+//! - the party ping (src/scenes/partyPingHost.js): a look's point said to the party, a mate's heard, the route to it;
+//!   the host's state and geometry are dfo-ui-social's (`party_ping::PartyPing`), the world it reads this module's;
+//! - the search party (src/scenes/searchPartyHost.js): the stones my party searched, heard from the cell, and mine owed
+//!   to it, said once a second;
+//! - the spawn grants (src/scenes/grantHost.js): the owner's clock (renew near expiry, carry cell to cell, drop the
+//!   expired, the tally every ten minutes) and a turn's stands of one kind asked as one mint;
+//! - the season in the world (src/scenes/seasonHost.js): each Brass Fissure built or let go by distance, its camp's
+//!   stand asked, the tremor's line and kick;
+//! - the season book (src/scenes/seasonBookHost.js): the laurel's boards asked while its window is open (dfo-ui-enhanced
+//!   `menu::season_reads`);
+//! - the seat's halls (src/scenes/seatHallHost.js): a palace's Charter Room, a crown's throne room, the guild's castle.
+
+use std::collections::BTreeMap;
+
+use dfo_intent::WorldView;
+use dfo_render::Camera;
+use dfo_rulesf::systems::searchables::{search_key, SearchLedger, SEARCH_COOLDOWN_MINUTES};
+use dfo_seats::seat_law::{seat_banner_of, seat_hall_of};
+use dfo_society::automap::Aabb;
+use dfo_society::guild_law::guild_may;
+use dfo_society::guild_words::English;
+use dfo_society::party_ping::{ping_place, PingPlace, RayCollider, RayHit};
+use dfo_trades::pass::host::{camp_reach, presence, CampReach, Presence, TremorBeat};
+use dfo_trades::pass::world::Fissure;
+use dfo_ui_enhanced::menu::season_reads::{SeasonReads, SeasonSource};
+use dfo_ui_social::party_ping::{PartyPing, Pg, PingDraw, PingSubject, PingWorld};
+use dfo_wire::gs::grant::GRANT_KINDS;
+use serde_json::{json, Value};
+
+use super::{ask, Out};
+
+/// src/scenes/searchPartyHost.js: the owed rows' pace, their keep and bounds.
+pub const GRAVE_SAY_MS: f64 = 1000.0;
+pub const GRAVE_OWED_KEEP_MS: f64 = 10.0 * 60.0 * 1000.0;
+pub const GRAVE_OWED_MAX: usize = 32;
+pub const GRAVE_BOOK_MAX: usize = 256;
+/// src/net/grantLaw.js: a grant's renewal lead, the clock's skew, the tally's pace, a renewal's most grants.
+pub const GRANT_RENEW_LEAD_MS: f64 = 2.0 * 60.0 * 1000.0;
+pub const GRANT_SKEW_MS: f64 = 60.0 * 1000.0;
+pub const GRANT_TALLY_MS: f64 = 10.0 * 60.0 * 1000.0;
+pub const GRANT_RENEW_MAX: usize = 32;
+
+/// What the party and season hosts read each frame.
+#[derive(Clone, Debug, Default)]
+pub struct SocialFeed {
+    /// The page's mode and its room identity, the world pixel, my feet.
+    pub mode: Option<String>,
+    pub room_id: Option<Value>,
+    pub pixel: Option<(f64, f64)>,
+    pub feet: Option<[f64; 3]>,
+    /// My account and name, and my party's accounts with their names.
+    pub acct: Option<String>,
+    pub name: String,
+    pub party: Vec<(String, String)>,
+    /// The ping key this frame, and the HUD hiding the world (a window up).
+    pub ping_pressed: bool,
+    pub blocked: bool,
+    /// Party mates' pings heard (account, pose field).
+    pub pings: Vec<(String, Pg)>,
+    /// The cell's grave rows heard (`gr`): [px, py, n, minute, acct, name].
+    pub graves: Vec<Value>,
+    /// The world's minute (the shared clock) and whether the cell takes grave rows.
+    pub minute: f64,
+    pub grave_ok: bool,
+    /// The cell's grant law is on, its room, and the grants the relay signed for my asks (answered).
+    pub grant_room: Option<String>,
+    pub grants_signed: Vec<Value>,
+    /// The season's fissures where I stand, and whether I stand in the world.
+    pub fissures: Vec<Fissure>,
+    /// The season book's window is open (`opening` its first frame).
+    pub book_open: bool,
+    pub book_opening: bool,
+    pub season: i64,
+    /// The seats where I stand: the seat by its map id, and my guild (`{ id, rank, powers, castles }`).
+    pub seat: Option<Value>,
+    pub guild: Option<Value>,
+}
+
+/// The ping's world, read from the feed and the camera.
+struct PingHere<'a> {
+    feed: &'a SocialFeed,
+    cam: &'a Camera,
+}
+
+impl PingWorld for PingHere<'_> {
+    fn place(&self) -> Option<PingPlace> {
+        ping_place(self.feed.mode.as_deref(), self.feed.room_id.as_ref(), self.feed.pixel)
+    }
+    fn feet(&self) -> Option<[f64; 3]> {
+        self.feed.feet
+    }
+    // shortcut: the scene's origin is the world's here (dfo-app keeps no floating origin yet); upgrade with one.
+    fn to_wire(&self, p: [f64; 3], _space: &str) -> [f64; 3] {
+        p
+    }
+    fn scene_of(&self, w: [f64; 3], _space: &str) -> Option<[f64; 3]> {
+        Some(w)
+    }
+    // shortcut: no collider of the place reaches the hosts yet, so a look meets no wall and a route none either.
+    fn collider(&mut self) -> Option<&mut dyn RayCollider> {
+        None
+    }
+    fn surface_hit(&mut self, _o: [f64; 3], _d: [f64; 3], _max: f64) -> Option<RayHit> {
+        None
+    }
+    fn ground(&self, _x: f64, _z: f64) -> Option<f64> {
+        self.feed.feet.map(|f| f[1])
+    }
+    fn clear(&self, _a: &[f64; 3], _b: &[f64; 3]) -> bool {
+        true
+    }
+    fn nav_route(&mut self, _place: &str, _from: [f64; 3], _to: [f64; 3]) -> Option<Option<Vec<[f64; 3]>>> {
+        Some(None)
+    }
+    fn subject(&mut self, _eye: [f64; 3], _dir: [f64; 3], _reach: f64) -> Option<PingSubject> {
+        None
+    }
+    fn buildings(&self) -> Vec<Aabb> {
+        Vec::new()
+    }
+    fn project(&self, p: [f64; 3]) -> Option<(f64, f64, bool)> {
+        super::project(self.cam, p).map(|s| (s[0], s[1], true))
+    }
+    fn author(&self) -> String {
+        self.feed.name.clone()
+    }
+    fn mate_name(&self, acct: &str) -> String {
+        self.feed.party.iter().find(|(a, _)| a == acct).map_or_else(String::new, |(_, n)| n.clone())
+    }
+}
+
+/// A grant this page holds members of: its id, room, expiry; dead once expired or refused.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HeldGrant {
+    pub g: String,
+    pub q: String,
+    pub x: f64,
+    pub members: u32,
+    pub dead: bool,
+}
+
+pub struct SocialHosts {
+    pub ping: PartyPing,
+    pub ping_draw: PingDraw,
+    /// The searches the ping's sound and the stones' book.
+    pub graves: SearchLedger,
+    book: BTreeMap<String, Value>,
+    owed: Vec<(String, Value, f64)>,
+    said_at: f64,
+    pub grants: Vec<HeldGrant>,
+    grant_queue: BTreeMap<String, u32>,
+    grant_room: Option<String>,
+    carry_to: Option<String>,
+    tally_at: Option<f64>,
+    /// The fissures built near me (their keys), the tremor's beat and the camps asked.
+    pub built: Vec<String>,
+    tremor: TremorBeat,
+    /// The tremor's camera kick this frame.
+    pub kick: Option<f64>,
+    pub season_book: SeasonReads<Value>,
+    pub book_source: Option<SeasonSource<Value>>,
+    /// The seat's hall here, as the modes host asks it.
+    pub hall: Option<Value>,
+}
+
+impl Default for SocialHosts {
+    fn default() -> Self {
+        SocialHosts {
+            ping: PartyPing::default(),
+            ping_draw: PingDraw::default(),
+            graves: SearchLedger::default(),
+            book: BTreeMap::new(),
+            owed: Vec::new(),
+            said_at: f64::NEG_INFINITY,
+            grants: Vec::new(),
+            grant_queue: BTreeMap::new(),
+            grant_room: None,
+            carry_to: None,
+            tally_at: None,
+            built: Vec::new(),
+            tremor: TremorBeat::default(),
+            kick: None,
+            season_book: SeasonReads::default(),
+            book_source: None,
+            hall: None,
+        }
+    }
+}
+
+impl SocialHosts {
+    /// One frame in the JS's order: the search party's frame, the ping's, the season's, the grants' clock.
+    pub fn step(&mut self, now: f64, feed: &SocialFeed, _view: &WorldView, cam: &Camera, out: &mut Out) {
+        self.graves_heard(feed);
+        self.graves_frame(now, feed, out);
+        let mut w = PingHere { feed, cam };
+        let eye = cam.eye.map(|v| v as f64);
+        let dir = cam.forward().map(|v| v as f64);
+        for (acct, g) in &feed.pings {
+            if self.ping.hear(&w, now, acct, g) {
+                out.intents.push(ask("sound", "ping", vec![]));
+            }
+        }
+        if self.ping.frame(&mut w, now, feed.ping_pressed, feed.blocked, eye, dir) {
+            out.intents.push(ask("sound", "ping", vec![]));
+        }
+        if self.ping.unsent() {
+            if let Some(pg) = self.ping.pose_field(now) {
+                let pg = json!({ "k": pg.k, "x": pg.x, "y": pg.y, "z": pg.z, "at": pg.at, "n": pg.n, "e": pg.e });
+                out.intents.push(ask("party", "ping", vec![pg.to_string()]));
+            }
+            self.ping.sent();
+        }
+        self.ping_draw = self.ping.draw(&w, now);
+        self.season_frame(now, feed, out);
+        if feed.book_open {
+            self.book_source = Some(self.season_book.source(
+                feed.book_opening,
+                now,
+                feed.season,
+                feed.acct.as_deref(),
+                feed.acct.is_none(),
+                false,
+                None,
+            ));
+        } else {
+            self.book_source = None;
+        }
+        self.hall = feed.seat.as_ref().and_then(|s| seat_hall_here(s, feed.guild.as_ref()));
+        self.grants_tick(now, feed, out);
+    }
+
+    /// src/scenes/searchPartyHost.js `heard`: the cell's rows, each landed on my book when a mate of my party searched it.
+    fn graves_heard(&mut self, feed: &SocialFeed) {
+        let party = |acct: &str| feed.party.iter().any(|(a, _)| a == acct);
+        for g in &feed.graves {
+            let Some(r) = g.as_array().filter(|r| r.len() >= 5) else { continue };
+            let k = format!("{},{}|{}|{}", r[0], r[1], r[2], r[4]);
+            self.book.insert(k, g.clone());
+            let acct = r[4].as_str().unwrap_or("");
+            if !party(acct) {
+                continue;
+            }
+            let key = search_key(&format!("g{},{}", r[0], r[1]), &r[2].to_string());
+            let minute = r[3].as_f64().unwrap_or(feed.minute).min(feed.minute);
+            let who = r.get(5).and_then(Value::as_str).unwrap_or(acct);
+            self.graves.mark_searched(&key, minute, Some(who));
+        }
+        while self.book.len() > GRAVE_BOOK_MAX {
+            let first = self.book.keys().next().cloned();
+            first.map(|k| self.book.remove(&k));
+        }
+        let now = feed.minute;
+        self.book.retain(|_, g| now - g.get(3).and_then(Value::as_f64).unwrap_or(now) < SEARCH_COOLDOWN_MINUTES);
+    }
+
+    /// A stone I searched (`activateGrave`'s `owe`): the cell is told so my party's games lock it. The search's own
+    /// roll is CLIENT-DECIDES in the JS (`rollSearchOutcome`): it is asked of the server.
+    pub fn grave_searched(&mut self, now: f64, px: i64, py: i64, n: i64, minute: f64, out: &mut Out) {
+        let key = search_key(&format!("g{px},{py}"), &n.to_string());
+        if self.graves.cooldown_left(&key, minute) > 0.0 {
+            out.mid.push(self.graves.searched_text(&key));
+            return;
+        }
+        self.graves.mark_searched(&key, minute, None);
+        let k = format!("{px},{py}|{n}");
+        self.owed.retain(|o| o.0 != k);
+        self.owed.push((k, json!([px, py, n]), now));
+        while self.owed.len() > GRAVE_OWED_MAX {
+            self.owed.remove(0);
+        }
+        out.intents.push(ask("search", "grave", vec![format!("g{px},{py}"), n.to_string()]));
+    }
+
+    /// src/scenes/searchPartyHost.js `frame`: my owed rows said to the cell once a second.
+    fn graves_frame(&mut self, now: f64, feed: &SocialFeed, out: &mut Out) {
+        if self.owed.is_empty() || !feed.grave_ok || now - self.said_at < GRAVE_SAY_MS {
+            return;
+        }
+        self.said_at = now;
+        self.owed.retain(|o| now - o.2 <= GRAVE_OWED_KEEP_MS);
+        if self.owed.is_empty() {
+            return;
+        }
+        let rows: Vec<Value> = self.owed.iter().map(|o| o.1.clone()).collect();
+        out.intents.push(ask("overworld", "gr", vec![Value::Array(rows).to_string()]));
+        self.owed.clear();
+    }
+
+    /// A pool's stand of `kind` asks a member (`memberFor`): every stand of a kind in one frame is one mint, split at
+    /// the kind's most. False for a kind the law does not name.
+    pub fn member_for(&mut self, kind: &str) -> bool {
+        if !GRANT_KINDS.iter().any(|(k, _)| *k == kind) {
+            return false;
+        }
+        *self.grant_queue.entry(kind.to_owned()).or_default() += 1;
+        true
+    }
+
+    /// src/scenes/grantHost.js `flush` and `tick`: the frame's mints, a crossing's carry, the renewals due, the
+    /// expired dropped, the tally handed on.
+    fn grants_tick(&mut self, now: f64, feed: &SocialFeed, out: &mut Out) {
+        for (kind, n) in std::mem::take(&mut self.grant_queue) {
+            let max = GRANT_KINDS.iter().find(|(k, _)| *k == kind).map_or(1.0, |(_, m)| *m) as u32;
+            let mut left = n;
+            while left > 0 {
+                let c = left.min(max.max(1));
+                out.intents.push(ask("grant", "mint", vec![kind.clone(), c.to_string()]));
+                left -= c;
+            }
+        }
+        for g in &feed.grants_signed {
+            let (Some(id), Some(q)) = (g.get("g").and_then(Value::as_str), g.get("q").and_then(Value::as_str)) else {
+                continue;
+            };
+            let x = g.get("x").and_then(Value::as_f64).unwrap_or(0.0);
+            match self.grants.iter_mut().find(|h| h.g == id) {
+                Some(h) => h.x = x,
+                None => self.grants.push(HeldGrant { g: id.into(), q: q.into(), x, members: 1, dead: false }),
+            }
+        }
+        let Some(room) = feed.grant_room.clone() else {
+            return;
+        };
+        if self.grant_room.as_ref() != Some(&room) {
+            self.carry_to = self.grant_room.replace(room.clone()).map(|_| room.clone());
+        }
+        if let Some(to) = self.carry_to.take() {
+            let gs: Vec<String> = self.grants.iter().filter(|g| !g.dead && g.q != to).map(|g| g.g.clone()).collect();
+            for chunk in gs.chunks(GRANT_RENEW_MAX) {
+                out.intents.push(ask("grant", "carry", chunk.to_vec()));
+            }
+        }
+        let due: Vec<String> = self
+            .grants
+            .iter()
+            .filter(|g| !g.dead && g.q == room && g.x - now <= GRANT_RENEW_LEAD_MS)
+            .take(GRANT_RENEW_MAX)
+            .map(|g| g.g.clone())
+            .collect();
+        if !due.is_empty() {
+            out.intents.push(ask("grant", "renew", due));
+        }
+        self.grants.retain(|g| now <= g.x + GRANT_SKEW_MS && !g.dead);
+        let at = *self.tally_at.get_or_insert(now);
+        if now - at >= GRANT_TALLY_MS {
+            self.tally_at = Some(now);
+            out.intents.push(ask("grant", "tally", vec![]));
+        }
+    }
+
+    /// src/scenes/seasonHost.js `frame`: each fissure built or let go by my distance to its heart, its camp's stand
+    /// asked, and the tremor's line and kick.
+    fn season_frame(&mut self, now: f64, feed: &SocialFeed, out: &mut Out) {
+        self.kick = None;
+        let Some(feet) = feed.feet else {
+            self.built.clear();
+            return;
+        };
+        for f in &feed.fissures {
+            let d = (f.spot[0] - feet[0]).hypot(f.spot[1] - feet[2]);
+            let built = self.built.contains(&f.key);
+            match presence(built, d) {
+                Presence::Skip => continue,
+                Presence::Leave => {
+                    self.built.retain(|k| k != &f.key);
+                    continue;
+                }
+                Presence::Keep if !built => self.built.push(f.key.clone()),
+                Presence::Keep => {}
+            }
+            // CLIENT-DECIDES in the JS (the camp stands its own foes): the stand is asked of the server.
+            if camp_reach(d) == CampReach::MaybeStand {
+                out.intents.push(ask("season", "camp", vec![f.key.clone()]));
+            }
+        }
+        if !feed.fissures.is_empty() {
+            let q = self.tremor.frame(&English, now, true);
+            if let Some(s) = q.say.filter(|s| !s.is_empty()) {
+                out.mid.push(s);
+            }
+            self.kick = q.kick;
+        }
+    }
+}
+
+/// src/scenes/seatHallHost.js `here` and `crown`: a palace's hall or a crown's throne room for the holder's guild,
+/// whether I am of it, and (a palace) whether I keep it.
+pub fn seat_hall_here(seat: &Value, mine: Option<&Value>) -> Option<Value> {
+    let tier = seat.get("tier").and_then(Value::as_str)?;
+    let g = seat.get("holder").and_then(|h| h.get("guild"))?;
+    g.get("id").filter(|v| !v.is_null())?;
+    let my_id = mine.and_then(|m| m.get("id")).and_then(Value::as_str);
+    let member = seat_hall_of(Some(seat), my_id);
+    let name = g.get("name").and_then(Value::as_str).unwrap_or("");
+    let key = seat.get("key").cloned().unwrap_or(Value::Null);
+    match tier {
+        "palace" => {
+            let rank = mine.and_then(|m| m.get("rank")).and_then(Value::as_i64).unwrap_or(0);
+            // shortcut: a guild's own powers table is read as none (the defaults); upgrade when the feed carries it.
+            let keeper = member && guild_may(rank, "decorate", None);
+            Some(json!({ "key": key, "name": name, "member": member, "keeper": keeper }))
+        }
+        "crown" => Some(json!({ "key": key, "name": name, "member": member, "heraldry": seat_banner_of(seat) })),
+        _ => None,
+    }
+}
+
+/// src/scenes/seatHallHost.js `castleAt`: my guild's castle on this map, with its epoch.
+pub fn castle_at(guild: Option<&Value>, map_id: &Value) -> Option<Value> {
+    let g = guild?;
+    let id = g.get("id").filter(|v| !v.is_null())?;
+    let c = g.get("castles")?.as_array()?.iter().find(|c| c.get("key") == Some(map_id))?;
+    Some(json!({ "guild": id, "key": c["key"], "epoch": c.get("epoch"), "region": c.get("region") }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_turns_stands_of_one_kind_are_one_mint_split_at_its_most() {
+        let mut h = SocialHosts::default();
+        let (kind, max) = GRANT_KINDS[0];
+        for _ in 0..(max as u32 + 1) {
+            assert!(h.member_for(kind));
+        }
+        assert!(!h.member_for("nonsense"));
+        let mut out = Out::default();
+        h.grants_tick(0.0, &SocialFeed::default(), &mut out);
+        assert_eq!(out.intents.len(), 2, "{:?}", out.intents);
+    }
+
+    #[test]
+    fn a_grant_near_its_expiry_is_renewed_and_an_expired_one_dropped() {
+        let mut h = SocialHosts::default();
+        let feed = SocialFeed {
+            grant_room: Some("c1".into()),
+            grants_signed: vec![json!({ "g": "a", "q": "c1", "x": 60_000 })],
+            ..SocialFeed::default()
+        };
+        let mut out = Out::default();
+        h.grants_tick(0.0, &feed, &mut out);
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "renew")));
+        h.grants_tick(
+            200_000.0,
+            &SocialFeed { grant_room: Some("c1".into()), ..SocialFeed::default() },
+            &mut Out::default(),
+        );
+        assert!(h.grants.is_empty());
+    }
+
+    #[test]
+    fn a_stone_searched_is_owed_to_the_cell_and_said_once_a_second() {
+        let mut h = SocialHosts::default();
+        let mut out = Out::default();
+        h.grave_searched(0.0, -300, 120, 4, 600.0, &mut out);
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "grave")));
+        let mut out = Out::default();
+        h.grave_searched(10.0, -300, 120, 4, 601.0, &mut out);
+        assert_eq!(out.mid.len(), 1, "searched already");
+        let feed = SocialFeed { grave_ok: true, ..SocialFeed::default() };
+        let mut out = Out::default();
+        h.graves_frame(2000.0, &feed, &mut out);
+        assert!(out.intents.iter().any(|i| matches!(i, dfo_intent::Intent::Ui(a) if a.verb == "gr")));
+    }
+
+    #[test]
+    fn a_palace_hall_names_its_holders_guild() {
+        let seat = json!({ "tier": "palace", "key": "s1", "holder": { "guild": { "id": "g1", "name": "Wardens" } } });
+        let h = seat_hall_here(&seat, Some(&json!({ "id": "g2" }))).unwrap();
+        assert_eq!(h["name"], "Wardens");
+        assert!(seat_hall_here(&json!({ "tier": "town" }), None).is_none());
+        let g = json!({ "id": "g1", "castles": [{ "key": 7, "epoch": 2 }] });
+        assert_eq!(castle_at(Some(&g), &json!(7)).unwrap()["epoch"], 2);
+    }
+}

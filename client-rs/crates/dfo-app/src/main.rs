@@ -107,7 +107,7 @@ struct Args {
     dress: Option<String>,
     /// `--scene town|dungeon|sea|elite|wilds`: a place with what the world frame's hosts show in it.
     scene: Option<String>,
-    /// `--host newera`: an exterior host's offline sample (hosts/exterior), its word as the relay would give it.
+    /// `--host newera`: an exterior host's offline sample (hosts/exterior; `combat` the combat hosts'), its word as the relay would give it.
     host: Option<String>,
 }
 
@@ -270,6 +270,7 @@ fn stage_scene(client: &mut Client, args: &Args) {
         let wall =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         client.hosts.stage(h, wall);
+        client.combat.stage(h);
     }
     if let Some(name) = &args.scene {
         let eye = client.source.view().pose.eye.map(f64::from);
