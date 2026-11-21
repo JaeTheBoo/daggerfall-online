@@ -48,6 +48,8 @@ pub struct NetRows {
     // pkg-winrows-lastrows: the remains' feet this frame (online/legacy_feet.rs) and the towns standing (the census)
     pub feet: Vec<(Value, [f64; 3])>,
     pub census: Vec<dfo_society::lw_census::LwTown>,
+    // pkg-winrows-rulesx: what the port towns are read over (online/harbour_rows.rs)
+    pub harbour: crate::online::harbour_rows::Harbour,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -354,7 +356,9 @@ impl WindowRows for NetRows {
         )
     }
     fn port_towns(&self, x: i32, y: i32) -> Vec<super::harbour::PortTown> {
-        self.book2.reg.as_ref().map(|r| r.port_towns(x, y)).unwrap_or_default()
+        // pkg-winrows-rulesx: the ether's, Arena's and the Bay's towns (harbourHost.js navalHarbourNear)
+        let h = crate::online::harbour_rows::Harbour { reg: self.book2.reg.clone(), ..self.harbour.clone() };
+        h.port_towns(x, y)
     }
     fn event_source(&self) -> Option<Value> {
         self.book2.event.clone()
@@ -932,6 +936,12 @@ mod leftovers_tests {
 // pkg-winrows-lastrows
 impl NetRows {
     /// The frame's rows with the remains' feet and the census's towns.
+    /// pkg-winrows-rulesx: the frame's rows with Arena's places bake for the port towns past the Bay.
+    pub fn with_harbour(mut self, bake: Option<std::sync::Arc<dfo_scene::places::PlacesBake>>) -> Self {
+        self.harbour.bake = bake;
+        self
+    }
+
     pub fn with_remains(mut self, feet: Vec<(Value, [f64; 3])>, census: Vec<dfo_society::lw_census::LwTown>) -> Self {
         self.feet = feet;
         self.census = census;

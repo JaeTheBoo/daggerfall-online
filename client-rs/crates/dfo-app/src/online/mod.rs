@@ -28,6 +28,8 @@ mod trade_hold;
 pub mod wild_book; // pkg-panels-trade
                    // pkg-winrows-lastrows
 pub mod legacy_feet;
+// pkg-winrows-rulesx: the port towns near the player
+pub mod harbour_rows;
 
 #[cfg(test)]
 mod local_play;
