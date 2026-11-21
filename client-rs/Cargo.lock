@@ -1078,6 +1078,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesh"
+version = "0.1.0"
+dependencies = [
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesd",
+ "dfo-sea",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
