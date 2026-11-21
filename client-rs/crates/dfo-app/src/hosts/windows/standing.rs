@@ -11,10 +11,8 @@ pub const SCREEN: &str = "standing";
 /// The watch looks this often, ms.
 pub const STANDING_LOOK_MS: f64 = 1000.0;
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("standing", "src/systems/standing.js:challengeDue, challengeFine (the stop and its fine: the world's)"),
-    ("standing", "src/scenes/cityGuards.js:guardSeesPlayer (a guard's sight of the player)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("standing", "src/scenes/cityGuards.js:guardSeesPlayer (a guard's sight of the player)")];
 
 /// A stop the world says (`open(region, clocks)`'s reads).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -24,6 +22,33 @@ pub struct Challenge {
     pub banished: bool,
     pub fine: f64,
     pub can_pay: bool,
+}
+
+/// What the stop reads of the character in one region (`frame`/`open`'s reads).
+pub struct LawRead<'a> {
+    pub book: &'a dfo_sysb::sw::standing::Standing,
+    pub rep: f64,
+    pub condition: Option<dfo_sysb::sw::standing::RegionCondition>,
+    pub region: i64,
+    pub region_name: String,
+    pub own_now: f64,
+    pub world_now: f64,
+    pub gold: f64,
+}
+
+/// `frame`'s `challengeDue` and `open`'s reads (src/systems/standing.js `challengeDue`, `challengeFine`, `isBanished`):
+/// the stop a known criminal is due, with its fine; None where none is due. CLIENT-DECIDES: offline only; online the
+/// world hands the stop through [`WindowRows::challenge`].
+pub fn challenge_of(l: &LawRead) -> Option<Challenge> {
+    use dfo_sysb::sw::standing::{challenge_fine, is_banished};
+    let region = l.region as f64;
+    let mut rc = l.condition;
+    if !l.book.challenge_due(l.rep, rc.as_mut(), region, l.own_now, l.world_now, None) {
+        return None;
+    }
+    let banished = is_banished(rc.as_mut(), l.world_now, None);
+    let fine = challenge_fine(l.rep, rc.as_mut(), l.world_now, None);
+    Some(Challenge { region: l.region, region_name: l.region_name.clone(), banished, fine, can_pay: l.gold >= fine })
 }
 
 #[derive(Default)]
@@ -158,6 +183,33 @@ mod tests {
         assert_eq!(w.pick("KeyX"), WinOut::default());
         assert_eq!(w.pick("KeyP").intents, vec![ask(SCREEN, "pay", &["17"])]);
         assert!(w.open.is_none());
+    }
+
+    #[test]
+    fn a_known_criminal_is_stopped_with_the_conspiracy_fine() {
+        use dfo_sysb::sw::standing::Standing;
+        let book = Standing::default();
+        let read = |rep: f64, gold: f64| LawRead {
+            book: &book,
+            rep,
+            condition: None,
+            region: 17,
+            region_name: "Daggerfall".into(),
+            own_now: 1000.0,
+            world_now: 1000.0,
+            gold,
+        };
+        // standing.js knownCriminal: rep < -10.
+        assert!(challenge_of(&read(-10.0, 0.0)).is_none());
+        let c = challenge_of(&read(-50.0, 10_000.0)).unwrap();
+        assert!(!c.banished && c.can_pay);
+        // court.js Criminal_Conspiracy: 500 - 5 * -50 = 750, to the 40 below: 720.
+        assert_eq!(c.fine, 720.0);
+        assert!(!challenge_of(&read(-50.0, 0.0)).unwrap().can_pay);
+        let mut stopped = Standing::default();
+        stopped.note_challenge(17.0, 950.0);
+        // CHALLENGE_COOLDOWN_MINUTES 120: a stop at 950 holds until 1070.
+        assert!(challenge_of(&LawRead { book: &stopped, ..read(-50.0, 0.0) }).is_none());
     }
 
     #[test]
