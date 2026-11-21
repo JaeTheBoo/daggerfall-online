@@ -31,6 +31,7 @@ pub mod locale_data;
 pub mod menu;
 pub mod msgbox;
 pub mod native;
+pub mod native_talk;
 pub mod page;
 pub mod panel_picture;
 pub mod paperdoll;
