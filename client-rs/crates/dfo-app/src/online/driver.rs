@@ -192,6 +192,8 @@ pub struct Driver {
     pub(crate) acts_sent: Vec<&'static str>,
     /// A home act a window asked (doAct): its `n`, its name and its arguments.
     act_asked: Option<(i64, String, Value)>,
+    /// The sign-in line's waits so far this boot (mintHomeTokenInLine `spent`).
+    line_spent_ms: f64,
     /// When the last checkpoint went (the page clock, ms).
     ckd_at: f64,
     /// The page clock at the last pump (ms): the home's clocks run on it.
@@ -383,6 +385,7 @@ impl Driver {
             acts_asked: Vec::new(),
             acts_sent: Vec::new(),
             act_asked: None,
+            line_spent_ms: 0.0,
             ckd_at: 0.0,
             clock: 0.0,
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
@@ -435,6 +438,8 @@ impl Driver {
         if v["error"] == json!("auth") {
             forget_session(&*self.store, Some(&self.account));
         }
+        // the answer the player is shown a line for, on the log: a code alone does not say what failed
+        eprintln!("dfo-app: the account service refused: {}", dfo_net::js::stringify(v));
         self.front.lock().refused(&why);
     }
 
@@ -524,23 +529,36 @@ impl Driver {
                         world.signed_in = true;
                         self.front.lock().list(l.characters);
                     }
-                    Err(_) => self.front.lock().refused(account_refusal_text("server")),
+                    Err(e) => {
+                        eprintln!("dfo-app: the realm list did not read ({e}): {}", dfo_net::js::stringify(&v["data"]));
+                        self.front.lock().refused(account_refusal_text("server"))
+                    }
                 },
             },
             // mintHomeTokenInLine: told `queue`, the boot waits in the sign-in line and asks again
             Done::HomeToken(id, v) if v["error"] == "queue" => {
-                world.sign_in_line = Some(v["position"].as_i64().or_else(|| v["data"]["position"].as_i64()));
+                let pick = |k: &str| v[k].as_i64().or_else(|| v["data"][k].as_i64());
+                // lineHoldMs: the told wait within the line's bounds, a tenth's jitter; HOME_LINE_WAIT_MAX_MS in all
+                let ms = dfo_net::realm_session::line_hold_ms(pick("wait"), rand01());
+                if self.line_spent_ms + ms > dfo_net::realm_session::HOME_LINE_WAIT_MAX_MS {
+                    world.sign_in_line = None;
+                    self.line_spent_ms = 0.0;
+                    self.back_to_pick(account_refusal_text("queue"));
+                    return;
+                }
+                self.line_spent_ms += ms;
+                world.sign_in_line = Some(pick("position"));
                 let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
                 let body = dfo_net::realm_session::home_token_body(&id);
-                // shortcut: a fixed 3 s wait, not lineHoldMs's told hold with jitter; upgrade when a line is seen live
                 self.rt.spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    tokio::time::sleep(std::time::Duration::from_millis(ms as u64)).await;
                     let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
                     let _ = tx.send(Done::HomeToken(id, v));
                 });
             }
             Done::HomeToken(id, v) => {
                 world.sign_in_line = None;
+                self.line_spent_ms = 0.0;
                 // homeToken: a token that names the character, in play or at rest
                 let back = self.home.as_ref().is_some_and(|h| h.away);
                 match (Self::refusal(&v), v["data"]["token"].as_str()) {
@@ -549,11 +567,16 @@ impl Driver {
                         self.home_tok = Some(tok.to_string());
                         self.relay_socks.open(HOME_SOCK, dfo_net::realm_session::home_url(&self.relay_url, &id));
                     }
-                    // shortcut: a rejoin's token refusal waits its backoff, the fatal words (FATAL) too; upgrade
-                    // when the account service's refusals are sorted for the home
+                    // hello's FATAL: a token refused for good ends the session; any other waits its backoff
                     (_, _) if back => {
+                        let word = v["error"].as_str().unwrap_or("server");
                         if let Some(h) = self.home.as_mut() {
-                            h.again_failed();
+                            if dfo_net::realm_session::HOME_FATAL.contains(&word) {
+                                let ev = h.end(word);
+                                self.home_events(ev, world, now);
+                            } else {
+                                h.again_failed();
+                            }
                         }
                     }
                     (None, Some(tok)) => {
@@ -563,7 +586,10 @@ impl Driver {
                         let url = dfo_net::realm_session::home_url(&self.relay_url, &id);
                         self.relay_socks.open(HOME_SOCK, url);
                     }
-                    (why, _) => self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string())),
+                    (why, _) => {
+                        eprintln!("dfo-app: the home's token was refused: {}", dfo_net::js::stringify(&v));
+                        self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string()))
+                    }
                 }
             }
             Done::Joined(v) => match Self::refusal(&v) {
@@ -626,6 +652,7 @@ impl Driver {
     }
 
     fn back_to_pick(&self, why: &str) {
+        eprintln!("dfo-app: back to the pick: {why}");
         let mut f = self.front.lock();
         f.stage = Stage::Pick;
         f.note = Some(why.to_string());
@@ -966,6 +993,9 @@ impl Driver {
                 return;
             }
             SockEvent::Text(_, text) => {
+                if !h.ready && !text.starts_with(r#"{"t":"ready""#) {
+                    eprintln!("dfo-app: the home before its ready: {}", text.chars().take(300).collect::<String>());
+                }
                 let (events, out) = h.heard(&text, now);
                 for f in out {
                     self.relay_socks.send(HOME_SOCK, f);
@@ -973,6 +1003,7 @@ impl Driver {
                 events
             }
             SockEvent::Closed(_, code, why) => {
+                eprintln!("dfo-app: the home's socket closed: {code} {why}");
                 h.jitter = rand01();
                 let rejoin = h.away;
                 let ev = h.closed_at(code, (!why.is_empty()).then_some(why.as_str()), now);
@@ -1091,6 +1122,9 @@ impl Driver {
                     if let Some(b) = boot.as_ref().filter(|b| b.restored) {
                         save = b.save.clone();
                         self.said.push(RESTORED.to_string());
+                    }
+                    if boot.as_ref().is_some_and(|b| b.stranded) {
+                        self.said.push(STRANDED.to_string());
                     }
                     if let (Some(c), Some(h)) = (copy.as_ref(), self.home.as_ref()) {
                         c.claim(&h.mark);
@@ -1629,16 +1663,20 @@ struct BootSave {
     restored: bool,
     #[allow(dead_code)] // the join's A8 line reads it; the home's boot says one line either way
     missed: bool,
+    /// The copy was set aside (strandUnsent), and the player is told where it waits.
+    stranded: bool,
 }
+
+/// `realmStrandedText()` (realmSaves.js).
+const STRANDED: &str = "This device kept a save of this character that did not reach the realm, and the character was played somewhere else since. That save may hold progress you do not have now. It is set aside on this device, not played. To keep it, recover it from this character\u{2019}s tile at the Online door.";
 
 /// `homeBootSave` (realmHome.js): the home's save, or the device's copy of one the home never took when it continues
 /// the home's: a later save of the page that stamped it, or one built on that very save, the home's server fields
 /// over it. A copy the home holds, or one built on a save another page replaced, is forgotten.
-// shortcut: a copy past a service move is dropped, not set aside (settleMovedCopy); upgrade with the stranded copies.
 fn home_boot_save(copy: &dfo_net::realm_session::HomeCopy, seq: i64, svc: Option<i64>, text: &str) -> BootSave {
     use dfo_net::realm_session::{stamp_in, stamp_of, HOME_STAMP_FIELD};
     let home: Value = serde_json::from_str(text).unwrap_or(Value::Null);
-    let plain = BootSave { save: home.clone(), restored: false, missed: false };
+    let plain = BootSave { save: home.clone(), restored: false, missed: false, stranded: false };
     let Some(kept) = copy.read().filter(|_| home.is_object()) else { return plain };
     let snap: Value = serde_json::from_str(&kept.text).unwrap_or(Value::Null);
     let (hs, ks) = (stamp_in(text), snap.is_object().then(|| stamp_in(&kept.text)).flatten());
@@ -1656,10 +1694,14 @@ fn home_boot_save(copy: &dfo_net::realm_session::HomeCopy, seq: i64, svc: Option
         if let Some(o) = save.as_object_mut() {
             o.shift_remove(HOME_STAMP_FIELD);
         }
-        return BootSave { save, restored: true, missed: kept.missed };
+        return BootSave { save, restored: true, missed: kept.missed, stranded: false };
     }
-    copy.forget();
-    plain
+    // settleMovedCopy: a copy the home never took, played on elsewhere since, is set aside; any other goes
+    if !kept.missed || kept.text == text {
+        copy.forget();
+        return plain;
+    }
+    BootSave { stranded: copy.strand(seq, wall_ms()), ..plain }
 }
 
 /// onLockedKeys / onTradeHeld (realmSaves.js): a landed checkpoint's locks and trade hold, for the window hosts.
@@ -1902,6 +1944,11 @@ mod tests {
         // a service move past the copy: the home's save plays
         c.keep(1, r#"{"level":9,"realmCk":"0123456789abcdef.5"}"#, "", false, None, 0.0);
         assert!(!home_boot_save(&c, 1, Some(4), home).restored);
+        // a missed copy another page played past: set aside, the player told
+        c.keep(1, r#"{"level":9,"realmCk":"fedcba9876543210.5"}"#, "", true, None, 0.0);
+        let b = home_boot_save(&c, 3, None, home);
+        assert!(!b.restored && b.stranded && c.read().is_none());
+        assert!(st.get("dagger.realm.stranded.c1").is_some());
     }
 
     #[test]

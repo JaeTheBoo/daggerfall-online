@@ -1638,7 +1638,24 @@ fn level_frame(
         rows,
         focus,
         can_ascend: l.pool == 0 || l.all_maxed,
-        ribbon: l.ribbon.iter().map(|n| level_up::RibbonSkill { name: n.clone(), ..Default::default() }).collect(),
+        ribbon: l
+            .ribbon
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let f = l.ribbon_facts.get(i);
+                level_up::RibbonSkill {
+                    name: n.clone(),
+                    value: f.map_or(0, |f| f.0),
+                    risen: f.is_some_and(|f| f.1),
+                    group: f.map_or_else(String::new, |f| f.2.clone()),
+                    ..Default::default()
+                }
+            })
+            .collect(),
+        progress: l.progress.as_ref().map_or_else(level_up::Progress::default, |(label, now, max, cap)| {
+            level_up::Progress { label: label.clone(), now: *now, max: *max, cap: *cap, carried: 0 }
+        }),
         ribbon_at,
         blurb_scroll: scroll,
         ..level_up::LevelUpFrame::default()
