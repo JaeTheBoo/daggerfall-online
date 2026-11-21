@@ -74,6 +74,10 @@ dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }
 dfo-sysa = { path = "../dfo-sysa" }
+# the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
+dfo-tail = { path = "../dfo-tail" }
+# the window hosts' market words (goldText) and the craft writ's goods
+dfo-economy = { path = "../dfo-economy" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
@@ -84,6 +88,9 @@ jpeg-decoder = { version = "0.3", default-features = false }
 image-webp = "0.2"
 serde.workspace = true
 serde_json.workspace = true
+# the online driver's runtime beside the window: the sockets' and the account calls' tasks (src/online)
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
 

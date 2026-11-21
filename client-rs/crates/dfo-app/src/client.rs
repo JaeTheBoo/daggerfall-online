@@ -10,7 +10,7 @@
 
 use std::path::PathBuf;
 
-use dfo_intent::{Event, Place, Pose, WorldSource};
+use dfo_intent::{Event, Place, Pose};
 use dfo_render::{
     wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, SkyPanorama, WaterSheet,
 };
@@ -41,7 +41,7 @@ const SOUND_ARENA_FANFARE_LEVEL_UP: u32 = 32;
 const SOUND_LEVEL_UP: u32 = 96;
 
 pub struct Client {
-    pub source: Box<dyn WorldSource>,
+    pub source: Box<dyn crate::online::AppSource>,
     arena2: Option<PathBuf>,
     /// An exterior stands on its map pixel's ground (`--place`), or alone (`--town`).
     ground: bool,
@@ -120,15 +120,20 @@ pub struct Client {
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
     pub living: crate::hosts::living::LivingWorld,
     pub living_people: Vec<dfo_intent::Mobile>,
+    /// The window and town hosts (hosts/windows), stepped after the living world, fed what [`hosts::windows::feed`]
+    /// reads (nothing yet: the online driver's seam).
+    pub windows: crate::hosts::windows::WindowHosts,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
+    /// The online build's sign-in form and character pick (src/online), over everything while it is up.
+    pub front: Option<crate::online::front::Front>,
 }
 
 impl Client {
     pub fn new(
         gpu: &Gpu,
         format: wgpu::TextureFormat,
-        source: Box<dyn WorldSource>,
+        source: Box<dyn crate::online::AppSource>,
         arena2: Option<PathBuf>,
         ground: bool,
         aspect: f32,
@@ -141,6 +146,7 @@ impl Client {
             .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
         let roads = crate::junction::load_roads(&crate::junction::default_bag(), arena2.as_deref());
         Client {
+            front: None,
             source,
             ground,
             renderer: Renderer::new(gpu, format),
@@ -191,6 +197,7 @@ impl Client {
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
+            windows: crate::hosts::windows::WindowHosts::new(),
             stream: world::stream::Hosts::new(arena2),
         }
     }
@@ -397,6 +404,9 @@ impl Client {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
         self.stream.frame(dt);
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream);
+        }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
@@ -422,7 +432,7 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let intents = self.input.take_tick();
-            self.source.tick(TICK, &intents);
+            self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
@@ -477,7 +487,10 @@ impl Client {
             Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
             _ => dfo_net::gs_hosts::Mode::Other,
         });
-        let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
+        self.combat.feed.fight.held = overlay;
+        self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
+        self.combat.feed.sea.flags_shown = outside;
+        let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }
@@ -491,6 +504,7 @@ impl Client {
         if let Some(h) = &mut self.hud {
             gs.lines.iter().for_each(|l| h.text.say(l));
         }
+        self.combat.staff.keep_dismissed(&mut self.screens.store);
         let (view, player) = (self.source.view(), self.source.player());
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
@@ -511,6 +525,7 @@ impl Client {
             }
         }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
+        self.windows_step(wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -671,6 +686,14 @@ impl Client {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
             }
         }
+        if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
+            let f = f.lock();
+            if f.up() {
+                let mut q = dfo_ui::Quads::new();
+                f.draw(&mut q, &art.fonts[3], (f64::from(width), f64::from(height)));
+                art.ui.draw(gpu, target, width, height, &q, None);
+            }
+        }
     }
 
     /// Once a frame: the world's door, the window's clock, the HUD layers' feed, and a classic screen a window asked
@@ -751,6 +774,26 @@ impl Client {
     /// The skin in force this frame.
     pub fn skin(&self) -> Skin {
         crate::panels::skin_of(&self.screens.store, self.skin_override.as_deref())
+    }
+
+    /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
+    // shortcut: a host's keyed box (WinOut::boxes) has no public door to stand over the world (screens.rs keeps its
+    // Choice window for the talk); the boxes wait in `windows.last` until one stands.
+    fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
+        let rows = crate::hosts::windows::feed::NoRows;
+        let (view, player) = (self.source.view(), self.source.player());
+        let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
+        let out = self.windows.step(&f, &rows, intents).clone();
+        if let Some(h) = &mut self.hud {
+            out.says.iter().for_each(|t| h.text.say(t));
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
+        let skin = self.skin();
+        for id in out.opens {
+            if !self.panels.is_open() {
+                self.panels.open(id, skin, Ctx::of(&*self.source).player);
+            }
+        }
     }
 
     fn panel_size(&self) -> (u32, u32) {
@@ -866,6 +909,7 @@ impl Client {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
         let rows = self.source.scene_rows(wall_ms).and_then(|b| b.downcast::<dfo_net::scene_feed::SceneRows>().ok());
         if let Some(rows) = rows {
+            self.hosts.new_era.hear(rows.scene.live());
             // shortcut: no Place names an Elite Gate hall yet, so a dungeon stands for one; the scene's own word
             // (`elite()`) holds the circle only while its hall is live.
             let hall = matches!(self.source.view().place, Some(Place::Dungeon { .. }));
@@ -1108,7 +1152,7 @@ fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
 mod tests {
     use super::*;
     use crate::input::Button;
-    use dfo_intent::{Intent, WorldView};
+    use dfo_intent::{Intent, WorldSource, WorldView};
     use std::sync::{Arc, Mutex};
 
     /// A source that keeps every tick's intents and walks its eye a metre a tick.
@@ -1121,7 +1165,7 @@ mod tests {
     }
 
     impl WorldSource for Recorder {
-        fn tick(&mut self, _dt: f64, intents: &[Intent]) {
+        fn tick(&mut self, _dt: f64, intents: &[dfo_intent::Intent]) {
             self.ticks.lock().unwrap().push(intents.to_vec());
             self.view.pose.eye[2] += 1.0;
             if self.ticks.lock().unwrap().len() == 3 {

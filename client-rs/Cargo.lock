@@ -563,6 +563,7 @@ dependencies = [
  "dfo-assets",
  "dfo-audio",
  "dfo-combat",
+ "dfo-economy",
  "dfo-events",
  "dfo-fpview",
  "dfo-hosts",
@@ -589,6 +590,7 @@ dependencies = [
  "dfo-society",
  "dfo-sysa",
  "dfo-sysb",
+ "dfo-tail",
  "dfo-terrain",
  "dfo-trades",
  "dfo-travel",
@@ -607,6 +609,7 @@ dependencies = [
  "dfo-video",
  "dfo-wire",
  "dfo-worldrules",
+ "futures-util",
  "gilrs",
  "image-webp",
  "jpeg-decoder",
@@ -614,6 +617,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "tokio",
  "winit",
 ]
 

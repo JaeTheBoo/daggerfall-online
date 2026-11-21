@@ -1,0 +1,174 @@
+//! The watch's stop and the law's notices (src/scenes/standingHost.js): once a second on the street the watch may
+//! halt a known criminal (pay the fine, come quietly, or refuse), and each move of the law's standing is said. Whether
+//! a stop is due and what it costs are the law's: the world hands the stop ([`WindowRows::challenge`]), the host
+//! stands its box and sends the answer.
+
+use super::feed::WindowRows;
+use super::{ask, HostBox, WinFrame, WinOut};
+
+pub const SCREEN: &str = "standing";
+
+/// The watch looks this often, ms.
+pub const STANDING_LOOK_MS: f64 = 1000.0;
+
+pub const UNPORTED: &[(&str, &str)] = &[
+    ("standing", "src/systems/standing.js:challengeDue, challengeFine (the stop and its fine: the world's)"),
+    ("standing", "src/scenes/cityGuards.js:guardSeesPlayer (a guard's sight of the player)"),
+];
+
+/// A stop the world says (`open(region, clocks)`'s reads).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Challenge {
+    pub region: i64,
+    pub region_name: String,
+    pub banished: bool,
+    pub fine: f64,
+    pub can_pay: bool,
+}
+
+#[derive(Default)]
+pub struct StandingWatch {
+    next: f64,
+    /// The stop standing, until it is answered.
+    pub open: Option<Challenge>,
+}
+
+/// The stop's box (`open`): its two lines and its options.
+pub fn challenge_box(c: &Challenge) -> HostBox {
+    let name = &c.region_name;
+    let first = if c.banished {
+        format!("Halt! You are banished from {name}.")
+    } else {
+        format!("Halt! The watch of {name} knows your face.")
+    };
+    let second = if c.can_pay {
+        format!("Pay a fine of {} gold{}, or come with me.", c.fine, if c.banished { " and be gone" } else { "" })
+    } else {
+        "You will come with me.".into()
+    };
+    let mut options = Vec::new();
+    if c.can_pay {
+        options.push(("KeyP".into(), format!("P - pay {} gold", c.fine)));
+    }
+    options.push(("KeyS".into(), "S - come quietly".into()));
+    options.push(("KeyR".into(), "R - refuse".into()));
+    HostBox { screen: SCREEN, lines: vec![first, second], options }
+}
+
+/// `legalNoticeLine`: a move of the law's standing in a region, said.
+pub fn legal_notice_line(name: &str, after: i32, delta: i32, cause: &str, crime: Option<&str>) -> String {
+    let word = legal_standing_word(after);
+    let by = format!("{}{delta}", if delta > 0 { "+" } else { "" });
+    match cause {
+        "crime" => {
+            format!("{}: the law of {name} thinks less of you ({by}). You are {word}.", crime.unwrap_or("A crime"))
+        }
+        "sentence" => format!("Your debt to {name} is paid ({by}). You are {word}."),
+        "acquittal" => format!("The court of {name} clears your name ({by}). You are {word}."),
+        "penance" => format!("Your penance is accepted in {name} ({by}). You are {word}."),
+        "served" => format!("Time served mends your name in {name} ({by}). You are {word}."),
+        "contract" => format!("{name} thanks you for your work ({by}). You are {word}."),
+        "raid" => format!("{name} thanks you for its defense ({by}). You are {word}."),
+        _ => format!(
+            "Your standing with the law of {name} {} ({by}). You are {word}.",
+            if delta < 0 { "falls" } else { "rises" }
+        ),
+    }
+}
+
+// shortcut: a private copy of src/systems/legalBands.js:legalStandingWord (dfo-quest's macros keeps its own private);
+// share one once a crate exports it.
+fn legal_standing_word(rep: i32) -> &'static str {
+    match rep {
+        r if r > 80 => "revered",
+        r if r > 60 => "esteemed",
+        r if r > 40 => "honored",
+        r if r > 20 => "admired",
+        r if r > 10 => "respected",
+        r if r > 0 => "dependable",
+        0 => "a common citizen",
+        r if r < -80 => "hated",
+        r if r < -60 => "pond scum",
+        r if r < -40 => "a villain",
+        r if r < -20 => "a criminal",
+        r if r < -10 => "a scoundrel",
+        _ => "undependable",
+    }
+}
+
+impl StandingWatch {
+    /// One frame: once a second, on the street with nothing up, a stop the world says opens its box.
+    pub fn frame(&mut self, f: &WinFrame, rows: &dyn WindowRows) -> WinOut {
+        if f.now_ms < self.next {
+            return WinOut::default();
+        }
+        self.next = f.now_ms + STANDING_LOOK_MS;
+        let street = matches!(f.view.place, Some(dfo_intent::Place::Exterior { .. }));
+        if self.open.is_some() || !street || f.covered {
+            return WinOut::default();
+        }
+        let Some(c) = rows.challenge() else { return WinOut::default() };
+        let b = challenge_box(&c);
+        self.open = Some(c);
+        WinOut { boxes: vec![b], ..Default::default() }
+    }
+
+    /// The box's answer (its key code): the pay, the surrender or the refusal, sent for the law to judge.
+    pub fn pick(&mut self, code: &str) -> WinOut {
+        let Some(c) = self.open.take() else { return WinOut::default() };
+        let verb = match code {
+            "KeyP" if c.can_pay => "pay",
+            "KeyS" => "surrender",
+            "KeyR" => "refuse",
+            _ => {
+                self.open = Some(c);
+                return WinOut::default();
+            }
+        };
+        WinOut { intents: vec![ask(SCREEN, verb, &[&c.region.to_string()])], ..Default::default() }
+    }
+
+    /// The fine's paid line.
+    pub fn paid_line(fine: f64) -> String {
+        format!("You pay the watch {fine} gold.")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_stop_offers_the_fine_only_when_it_can_be_paid() {
+        let c = Challenge { region: 17, region_name: "Daggerfall".into(), banished: true, fine: 560.0, can_pay: true };
+        let b = challenge_box(&c);
+        assert_eq!(
+            b.lines,
+            vec!["Halt! You are banished from Daggerfall.", "Pay a fine of 560 gold and be gone, or come with me."]
+        );
+        assert_eq!(b.options.len(), 3);
+        let poor = challenge_box(&Challenge { can_pay: false, ..c.clone() });
+        assert_eq!(poor.lines[1], "You will come with me.");
+        assert_eq!(poor.options.len(), 2);
+        let mut w = StandingWatch { open: Some(c), ..Default::default() };
+        assert_eq!(w.pick("KeyX"), WinOut::default());
+        assert_eq!(w.pick("KeyP").intents, vec![ask(SCREEN, "pay", &["17"])]);
+        assert!(w.open.is_none());
+    }
+
+    #[test]
+    fn the_law_s_moves_are_said_by_cause() {
+        assert_eq!(
+            legal_notice_line("Wayrest", 5, 3, "raid", None),
+            "Wayrest thanks you for its defense (+3). You are dependable."
+        );
+        assert_eq!(
+            legal_notice_line("Wayrest", -15, -5, "crime", Some("Theft")),
+            "Theft: the law of Wayrest thinks less of you (-5). You are a scoundrel."
+        );
+        assert_eq!(
+            legal_notice_line("X", 0, -1, "", None),
+            "Your standing with the law of X falls (-1). You are a common citizen."
+        );
+    }
+}
