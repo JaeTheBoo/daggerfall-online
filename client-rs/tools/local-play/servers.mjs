@@ -31,7 +31,9 @@ const MINIFLARE = '4.20260730.0';
 const GS_REACH = 'all';
 // LOCAL_PLAY_START=dungeon (local test servers only): the save stands in Privateer's Hold, the start dungeon, so the
 // run can fight a foe the game server holds and claim its body's loot. Unset, the save is the town's, as before.
-const START = process.env.LOCAL_PLAY_START === 'dungeon' ? 'dungeon' : 'town';
+// LOCAL_PLAY_START=hall: the save stands in Daggerfall, a town with guild halls, for the spell maker step // pkg-panels-open
+const START = ['dungeon', 'hall'].includes(process.env.LOCAL_PLAY_START) ? process.env.LOCAL_PLAY_START : 'town'; // pkg-panels-open
+const DAGGERFALL = { x: 207, y: 213 }; // pkg-panels-open
 // the dungeon run's seat is counted and logged, never cut to death (seatVitals.js GS_VITALS=measure), so the fight
 // lasts until the claim; the town run keeps the server's default
 const SURVIVE = START === 'dungeon' ? { GS_VITALS: 'measure' } : {};
@@ -66,7 +68,8 @@ const ITEMS = [
   { id: 9001, group: 'Weapons', templateIndex: 120, material: 3, equipSlot: 19, stackCount: 1, currentCondition: 3000, maxCondition: 3200 },
   { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
 ];
-const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD } : { position: { mapPixel: PIXEL } };
+const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD }
+  : { position: { mapPixel: START === 'hall' ? DAGGERFALL : PIXEL } }; // pkg-panels-open
 layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS, goldPieces: 1000 }); // pkg-panels-trade: gold for the Buy step
 // a second throwaway account whose character owes a level: its held skill sum past the start, so the home's act
 // channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
@@ -180,7 +183,8 @@ const mf = new Miniflare({
 });
 const relayPort = Number(new URL(String(await mf.ready)).port);
 
-const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: START === 'dungeon' ? HOLD.pixel : PIXEL, start: START,
+const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: START === 'dungeon' ? HOLD.pixel : START === 'hall' ? DAGGERFALL : PIXEL, // pkg-panels-open
+  start: START,
   leveler: { handle: LEVELER, password: PASSWORD, character: lv.character } };
 fs.writeFileSync(out, JSON.stringify(run, null, 2));
 console.log(`local servers up: ${JSON.stringify(run)}`);

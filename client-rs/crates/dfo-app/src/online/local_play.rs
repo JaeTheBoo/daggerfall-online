@@ -40,6 +40,33 @@ const W: u32 = 960;
 const H: u32 = 540;
 
 /// The real wire, keeping every text sent for the run's checks.
+// pkg-panels-open: begin
+/// The account calls on the Firmament's routes, each request and its answer written to stderr.
+struct AcctSpy(dfo_net::account_io::HttpTransport);
+impl dfo_net::account_io::Transport for AcctSpy {
+    fn send(
+        &self,
+        req: dfo_net::account::Request,
+    ) -> futures_util::future::BoxFuture<'static, Result<dfo_net::account::Answer, dfo_net::account::Failure>> {
+        use futures_util::FutureExt;
+        let watch = req.url.contains("/v1/firmament");
+        let line = format!("{} {} {:?}", req.method, req.url, req.body);
+        if watch {
+            eprintln!("account ask: {line}");
+        }
+        self.0
+            .send(req)
+            .map(move |a| {
+                if watch {
+                    eprintln!("account answer: {line} -> {a:?}");
+                }
+                a
+            })
+            .boxed()
+    }
+}
+// pkg-panels-open: end
+
 struct Spy(WireSockets, Arc<Mutex<Vec<String>>>);
 
 impl Sockets for Spy {
@@ -184,11 +211,14 @@ fn local_play() {
             base: servers["account"].as_str().unwrap().into(),
             relay: servers["relay"].as_str().unwrap().into(),
             store: store.clone(),
-            transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+            transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
             relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
             gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
         };
-        OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap())
+        // the hall start's spell maker Buy is a realm act, sent through the character's home (realmHome.js act)
+        let mut driver = Driver::new(cfg, front.clone()).unwrap(); // pkg-panels-open
+        driver.home_on = std::env::var("LOCAL_PLAY_START").is_ok_and(|s| s == "hall"); // pkg-panels-open
+        OnlineWorld::new(driver) // pkg-panels-open
     };
     let world = online(&relay_sent, &gs_sent);
     let gpu = Gpu::headless().expect("a GPU adapter");
@@ -751,7 +781,9 @@ fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::factio
     let (shown, shot) = up(r, PanelId::Firmament, "firmament");
     let nodes = r.c.panels.feed.firmament.as_ref().map(|f| (f.nodes().len(), f.purse()));
     let ok = shown && nodes.is_some_and(|(n, _)| n > 0);
-    all &= r.step("firmament", ok, json!({"shown": shown, "record": record, "nodes_purse": nodes, "shot": shot}));
+    let who = r.online().world.books.social.character.clone(); // pkg-panels-open
+    let said = json!({"shown": shown, "record": record, "nodes_purse": nodes, "character": who, "shot": shot}); // pkg-panels-open
+    all &= r.step("firmament", ok, said); // pkg-panels-open
     shut(r);
     // enhancedMenu.js PAUSE_TABS family: the tree
     r.c.input.push(ask("pause", "PauseTab", &["family"]));
@@ -772,7 +804,24 @@ fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::factio
     if met {
         r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Service));
         let (shown, shot) = up(r, PanelId::SpellMaker, "spellmaker");
-        all &= r.step("spell_maker", shown, json!({"visit": said, "shown": shown, "shot": shot}));
+        // spellMakerWindow.js buy: the Buy press's act, one effect at its blank settings, to the character's home
+        let made = r.c.source.player().map_or(0, |p| p.spells.len()); // pkg-panels-open
+        let sent = r.relay_sent.lock().unwrap().len(); // pkg-panels-open
+        let e = dfo_rulesf::systems::spell::spell_effects::spell_maker_groups()[0]; // pkg-panels-open
+        let e = dfo_rulesf::systems::spell::spell_effects::spell_maker_subgroups(e)[0]; // pkg-panels-open
+        let mut row = vec![e.kind as i64, e.sub_type as i64]; // pkg-panels-open
+        row.extend([1; 11]); // pkg-panels-open
+        let args = vec![json!([row]).to_string(), "0".into(), "4".into(), "Local Spark".into(), "3".into()]; // pkg-panels-open
+        r.c.input.push(ask_named("spellmaker", "spellMake", args)); // pkg-panels-open
+        let went = |r: &Run| {
+            r.relay_sent.lock().unwrap()[sent..].iter().any(|t| t.contains(r#""t":"do""#) && t.contains("spellMake"))
+        }; // pkg-panels-open
+        let reached = r.until(10, |r| went(r)); // pkg-panels-open
+        let did = reached && r.until(20, |r| r.c.source.player().is_some_and(|p| p.spells.len() > made)); // pkg-panels-open
+        let heard = r.online().driver.said.clone(); // pkg-panels-open
+        let said =
+            json!({"visit": said, "shown": shown, "shot": shot, "do_sent": reached, "book_grew": did, "said": heard}); // pkg-panels-open
+        all &= r.step("spell_maker", shown && reached, said); // pkg-panels-open
     } else {
         r.step("spell_maker", true, json!({"skipped": "no guild hall reached in the save's town", "visit": said}));
     }
