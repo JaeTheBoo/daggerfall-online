@@ -467,12 +467,6 @@ fn wardrobe_entries(kind: WardrobeKind, w: &Value, now_ms: f64) -> Vec<WardrobeE
         .collect()
 }
 
-/// wardrobeCatalogue.js `questlineOf(title)`: the questline (its qlLines.js id) whose ending pays `title`.
-#[allow(dead_code)]
-pub fn questline_of(title: &str) -> Option<&'static str> {
-    catalogue::QUESTLINE_OF.iter().find(|(t, _)| *t == title).map(|(_, l)| *l)
-}
-
 /// src/ui/growth/growthTab.js `growthSections`, `growthDue` and `levelPage` over the record; the Specs page's
 /// families from systems/arcanePaths.js and martialPaths.js (`pathOf`, `pathChoices`, `pathPossible`, and the martial
 /// three), and the Firmament's due count from the kept Firmament record (firmamentBook `state`, `pointsLeft`).
@@ -2247,6 +2241,17 @@ mod tests {
         assert!(r.end.starts_with("Carried by Young"), "{}", r.end);
     }
 
+    /// wardrobeCatalogue.js `questlineOf` words a questline title's how live from its line (qlLines.js); the
+    /// generator bakes those words, so each must still name its line's title.
+    #[test]
+    fn each_questline_title_says_its_line() {
+        for (title, line) in catalogue::QUESTLINE_OF {
+            let l = dfo_quest::questlines::lines::line_by_id(line).expect("a line");
+            let e = catalogue::ENTRIES.iter().find(|e| e.kind == "title" && e.key == *title).expect("a title");
+            assert!(e.how.contains(l.title), "{title}: {}", e.how);
+        }
+    }
+
     #[test]
     fn the_wardrobe_catalogue_reads_held_and_worn() {
         let w = serde_json::json!({ "titles": ["spirewalker"], "title": "spirewalker" });
@@ -2254,7 +2259,6 @@ mod tests {
         let s = titles.iter().find(|e| e.key == "spirewalker").unwrap();
         assert!(s.held && s.worn && s.src == "spire");
         assert!(titles.iter().filter(|e| e.key != "spirewalker").all(|e| !e.worn));
-        assert_eq!(questline_of("doorwarden"), Some("burningDoors"));
         assert!(!wardrobe_entries(WardrobeKind::Glyph, &w, 0.0).is_empty());
     }
 
