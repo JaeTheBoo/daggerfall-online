@@ -115,6 +115,8 @@ pub struct MapsWhere {
     by_map_id: std::collections::HashMap<i64, (usize, usize)>,
     /// The place the player stands at: (region name, location name).
     here: Option<(String, String)>,
+    /// FACTION.TXT, read once (factionDict: a quest's Person and Foe records).
+    factions: Option<dfo_assets::faction::FactionFile>,
 }
 
 impl MapsWhere {
@@ -141,7 +143,8 @@ impl MapsWhere {
                 by_map_id.entry(row.map_id as i64).or_insert((r, l));
             }
         }
-        Some(MapsWhere { maps, blocks, rows, by_map_id, here: None })
+        let factions = crate::hosts::interior::people::factions(&a2).ok();
+        Some(MapsWhere { maps, blocks, rows, by_map_id, here: None, factions })
     }
 
     fn region_of(&self, name: &str) -> Option<usize> {
@@ -269,6 +272,25 @@ impl Places for MapsWhere {
             }
         }
         (spawn, item)
+    }
+    fn faction(&self, id: i32) -> Option<dfo_quest::bind::Faction> {
+        let f = self.factions.as_ref()?.faction(i64::from(id))?;
+        Some(dfo_quest::bind::Faction {
+            id: f.id as i32,
+            parent: f.parent as i32,
+            faction_type: f.kind as i32,
+            name: f.name.clone(),
+            race: f.race as i32,
+            flat1: f.flat1 as i32,
+            flat2: f.flat2 as i32,
+            children: f.children.iter().flatten().map(|c| *c as i32).collect(),
+            ruler: f.ruler as i32,
+            ruler_name_seed: f.ruler_name_seed,
+        })
+    }
+    fn factions_of_type(&self, faction_type: i32) -> Vec<i32> {
+        let Some(file) = self.factions.as_ref() else { return Vec::new() };
+        file.factions.iter().filter(|f| f.kind == i64::from(faction_type)).map(|f| f.id as i32).collect()
     }
     fn town_buildings(&self, map_id: i64) -> Vec<TownBuilding> {
         self.town_walk(map_id)

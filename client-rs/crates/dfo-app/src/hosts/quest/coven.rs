@@ -94,6 +94,32 @@ impl QuestHost {
         }
     }
 
+    /// questBridge.offerDaedricQuest(name, summonerId) (offerFlow.offerNamedQuest): a prince's quest made here. `keep`
+    /// holds it as the offer its box answers; otherwise it is only asked whether it can be made (the summoning's `q`).
+    pub fn offer_named(&mut self, name: &str, faction_id: i32, level: i32, keep: bool) -> Option<CovenBox> {
+        let o = &mut self.coven;
+        let lists = o.lists.get_or_insert_with(|| {
+            let pack = crate::world::sites::quest_pack();
+            QuestLists::load(&|n| pack.read_list_table(n).map(str::to_string), &[], false)
+        });
+        o.roll = o.roll.wrapping_add(1);
+        let mut roll = Roll(o.roll.wrapping_mul(0x9e37_79b9));
+        let machine = self.machine.as_mut()?;
+        let mut world =
+            ClientWorld { now: self.now, player: None, acts: &mut self.acts, places: Some(&mut *self.where_) };
+        let mut host = Host { machine, world: &mut world, roll: &mut roll, level };
+        let mut scratch = OfferFlow::default();
+        let flow = if keep { &mut o.flow } else { &mut scratch };
+        match flow.offer_named_quest(&mut host, lists, name, faction_id) {
+            Ok(Some(Step::Offer)) => {
+                let q = flow.offered.as_mut()?;
+                Some(CovenBox::Offer(entry_lines(q, QUESTOR_OFFER, &mut world)))
+            }
+            Ok(Some(_)) => Some(CovenBox::Said(Vec::new())),
+            _ => None,
+        }
+    }
+
     /// The offer's Yes or No (offerFlow.respond): the quest starts on Yes; the answer's words, if the quest has them.
     pub fn answer_coven(&mut self, yes: bool, level: i32) -> Vec<String> {
         let o = &mut self.coven;
@@ -144,5 +170,10 @@ mod tests {
         assert!(!lines.is_empty(), "the offer has words");
         h.answer_coven(true, 5);
         assert_eq!(h.machine.as_ref().map_or(0, |m| m.quests().len()), before + 1, "the quest runs");
+        // a prince's quest is asked whether it can be made (the summoning's q) without being held
+        let hircine = dfo_sysa::daedra_summoning::DAEDRA[0].quest;
+        assert!(h.offer_named(hircine, 419, 5, false).is_some(), "Hircine's quest is made here");
+        assert!(h.offer_named("NOSUCHQ", 419, 5, false).is_none());
+        assert!(matches!(h.offer_named(hircine, 419, 5, true), Some(super::CovenBox::Offer(_))));
     }
 }

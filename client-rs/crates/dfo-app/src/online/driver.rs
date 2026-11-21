@@ -201,6 +201,8 @@ pub struct Driver {
     pub stats: Stats,
     /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
     pub said: Vec<String>,
+    // pkg-worldhosts: the summoner of a `summon` the realm answered yes, for its outcome box (online/coven.rs)
+    pub summoned: Option<i64>,
     /// The book files a Use on a book item opens (Event::Book), drained with the world's events.
     pub(crate) books_opened: Vec<String>,
     /// The level-up rollout's points as placed, in STAT_KEYS_ORDER, until Ascend (the screens' spread).
@@ -434,6 +436,7 @@ impl Driver {
             front,
             served: Vec::new(),
             said: Vec::new(),
+            summoned: None,
             books_opened: Vec::new(),
             spread: [0; 8],
             home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
@@ -1924,6 +1927,9 @@ impl Driver {
                     for (f, v) in set.iter() {
                         save[f.as_str()] = v.clone();
                     }
+                }
+                if k == "summon" {
+                    self.summoned = a["t"].as_i64();
                 }
                 self.level_shown(world);
             }

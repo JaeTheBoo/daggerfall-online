@@ -89,6 +89,8 @@ pub struct Counter {
     /// The hall service's flow under way (guildServiceWindows.js), its question's id the prompt's.
     flow: Option<(u32, Flow)>,
     flows_asked: u32,
+    /// The summoning's `q` as the quest machine answered it (online/coven.rs), for the Yes it was asked for.
+    pub summon_q: Option<i64>,
     /// pkg-dungeon: the open tavern's drink rows (worldModes.js openTavern), the talk's options in order.
     tavern: Option<Vec<dfo_travel::tavern::MenuRow>>,
     /// pkg-dungeon: the character's survival record as the drinks write it (tavernMenu.js tavernDrink).
@@ -716,9 +718,8 @@ impl Counter {
                 if gold < ds::summoning_cost(rep_of(save, t)) {
                     Some((vec![dfo_rulesd::systems::service_acts::SUMMON_POOR_TEXT.into()], Flow::Said))
                 } else {
-                    // the quests the page can make: Sheogorath's (2) unless he is the one named, and the prince's (1)
-                    // shortcut: a quest counts as makeable where its source is in the pack; the page's offer flow
-                    // also loads it against the region, which the realm's answer settles.
+                    // the quests the page can make: Sheogorath's (2) unless he is the one named, and the prince's (1),
+                    // as the quest machine offered them (online/coven.rs); with no machine, those the pack holds
                     let makes =
                         |q: &str| crate::world::sites::quest_pack().get_quest_source_lines(q, false, "").is_some();
                     let named = makes(ds::DAEDRA[d].quest);
@@ -909,6 +910,14 @@ fn rep_of(save: &Value, id: i64) -> f64 {
 }
 
 impl Counter {
+    /// The summoning's Yes / No box standing: its prompt id, the summoner and the prince.
+    pub fn summon_pending(&self) -> Option<(u32, i64, usize)> {
+        match self.flow.as_ref()? {
+            (id, Flow::Summon { t, d }) => Some((*id, *t, *d)),
+            _ => None,
+        }
+    }
+
     /// The witch met at a coven, by her faction: the coven's Quest offers on her faction's standing.
     pub fn coven_faction(&self, save: Option<&Value>) -> Option<(i64, f64)> {
         let m = self.met.as_ref().filter(|m| m.route == NpcRoute::WitchesCoven)?;
