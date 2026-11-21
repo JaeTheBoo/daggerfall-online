@@ -567,6 +567,11 @@ impl WindowHosts {
             // plain hold until the realm's rows say so.
             (order_house::SCREEN, "hold") => order_house::OrderHouseHold::held(&a.reply, false).into_iter().collect(),
             // pkg-winrows-rulesp
+            (town_econ::SCREEN, v @ ("econ" | "witness" | "watch")) => {
+                let r = (!a.reply.is_null()).then_some(&a.reply);
+                self.town_econ.book_answered(v, r);
+                Vec::new()
+            }
             // shortcut: the sweep's clock reads the last frame's wall time; upgrade when answers carry their frame.
             (vendor::SCREEN, "sweep") => {
                 self.vendor.sweep_answered(&data, self.drive.wall_ms);
