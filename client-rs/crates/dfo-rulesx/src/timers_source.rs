@@ -30,7 +30,7 @@ impl Default for SeatAsk {
 
 impl SeatAsk {
     /// Whether this read asks the seat list (`seatBook.read()`), noting it when it does. `open` is `seatBook?.open`
-    /// (None where there is no book or no such field).
+    /// (None where there is no book or no such field). With no book the ask is still noted and nothing is read.
     pub fn due(&mut self, ask: bool, open: Option<&Value>, now: f64) -> bool {
         if ask && open != Some(&Value::Bool(false)) && now - self.last > SEAT_ASK_MS {
             self.last = now;
