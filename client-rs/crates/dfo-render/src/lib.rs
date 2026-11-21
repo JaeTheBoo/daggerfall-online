@@ -12,6 +12,7 @@ pub mod camera;
 pub mod character_mesh;
 pub mod character_sprite;
 pub mod classic_shadow_lane;
+pub mod creature_pass;
 pub mod deep_waters;
 pub mod dynamic_skies;
 pub mod dynamic_skies_bridge;
