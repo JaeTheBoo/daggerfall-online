@@ -16,7 +16,7 @@ pub const HCC_VENDOR: &str = "horse-cart-and-cargo";
 const WAGON_DEPLOYED: f64 = 2.0;
 
 /// What the online client keeps between frames for the window rows.
-#[derive(Clone, Debug, Default)]
+#[derive(Default)]
 pub struct WorldBook {
     /// src/systems/standing.js `noteChallenge`: the stops this session has seen (region -> own minute). The save the
     /// client holds is the one it entered with, so a stop it already opened is noted here too.
@@ -24,6 +24,8 @@ pub struct WorldBook {
     noted: std::collections::BTreeMap<String, f64>,
     /// The start's question was asked of this character (by its id).
     asked_start: Option<String>,
+    // pkg-winrows-wsbook2: the town book (registry, town economy, account answers)
+    pub towns: crate::online::town_book::TownBook,
 }
 
 fn region_value(v: Option<&Value>, region: i64) -> Option<&Value> {

@@ -13,6 +13,8 @@ pub mod save;
 pub mod sheet;
 // pkg-winrows-wsbook
 pub mod world_book;
+// pkg-winrows-wsbook2
+pub mod town_book;
 
 #[cfg(test)]
 mod local_play;
