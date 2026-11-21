@@ -37,6 +37,9 @@ DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-a
 # a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_spell_rename
+# the shop's Folios: an unlock and a buy asked of the local account service, answered and patched into the read
+DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
+  online::local_play::local_folios
 # the join's REST save with the character homes off: a checkpoint's put lands
 DFO_CHAR_HOME=0 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture \
   --exact online::local_play::local_rest_save

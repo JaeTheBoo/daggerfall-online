@@ -984,6 +984,75 @@ fn local_spell_rename() {
     eprintln!("local spell rename: done, said {said:?}");
 }
 
+/// pkg-screens: the shop's Folios against the local account service: after the account read, an unlock's ask
+/// (`flow.passUnlock`) and a buy's (`flow.passBuy`) each go as the pass's call and come back answered - a yes, or the
+/// service's refusal word - for the Folios to say. Headless.
+#[test]
+fn local_folios() {
+    use dfo_intent::{UiAsk, WorldSource};
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    assert!(servers["account"].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    let lv = &servers["leveler"];
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut w = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(lv["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(lv["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(until(&mut w, &[], 30, &|w| w.player().is_some()), "the pick never entered: {:?}", front.lock().note);
+    // the read goes on entry (accountFlow.js's read, the driver's entry)
+    assert!(until(&mut w, &[], 30, &|w| w.world.account_read().is_some()), "the account read never came");
+    let read = w.world.account_read().cloned();
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as f64;
+    let shop = crate::panels::enh_shop::shop_data(read.as_ref(), now);
+    eprintln!("local folios: read pass {} aurum {}", read.as_ref().unwrap()["pass"], read.as_ref().unwrap()["aurum"]);
+    assert!(shop.folios.is_some(), "the season's folios are shown");
+    for (verb, args) in [("unlock", vec!["s1"]), ("buy", vec!["s1", "glyph:cog"])] {
+        let before = w.world.pass_said().0;
+        let ask = UiAsk {
+            screen: crate::panels::enh_shop::FOLIOS_SCREEN.into(),
+            verb: verb.into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+        };
+        w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+        let ok = until(&mut w, &[], 20, &|w| w.world.pass_said().0 > before);
+        assert!(ok, "the {verb} was never answered: {:?}", w.driver.said);
+        eprintln!("local folios: {verb} answered {:?}", w.world.pass_said());
+        assert!(w.world.pass_said().1, "the service refused the {verb}: {:?}", w.world.pass_said());
+    }
+    // the read's cards patched from the answers: the premium track open and the cog held
+    let pass = &w.world.account_read().unwrap()["pass"];
+    assert_eq!(pass["tracks"]["premium"], json!(true));
+    assert!(pass["bought"].as_array().is_some_and(|b| b.contains(&json!("glyph:cog"))));
+}
+
 /// The level-up through the character's home, end to end on the local servers: the leveler's account signs in, its
 /// pick boots through the home (`DFO_CHAR_HOME`'s switch), the rollout offers the owed level, five points go on
 /// Strength, and Ascend's `do` frame is answered by the home's `did`, which closes the window at the next level.

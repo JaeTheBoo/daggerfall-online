@@ -58,7 +58,8 @@ const freePort = () =>
 // the vault's key and the judge's: throwaway, made fresh each run, so the relay's character homes stand (charHomesOn)
 const VAULT_KEY = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
 const JUDGE_KEY = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
-const svc = await standService({ VAULT_KEY });
+// the Folios and Aurum open, so the shop's spends can be asked end to end (battlePass.js passOpenFor, aurumOpenFor)
+const svc = await standService({ VAULT_KEY, PASS_OPEN: 'on', AURUM_OPEN: 'on' });
 const who = await svc.seated(HANDLE);
 // `v: 1` is the save format's version, which the game server's record read checks (save.js)
 // The pack: a longsword in the right hand and a steel cuirass on the chest, which the paper doll step draws.
@@ -75,6 +76,8 @@ const lv = await svc.seated(LEVELER);
 layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, position: { mapPixel: PIXEL }, currentLevelUpSkillSum: 400,
   // a path held and its reset's price in the purse, so the spec reset's money act can be asked end to end
   arcanePath: 'battlemage', goldPieces: 200000, spells: SPELLS });
+// Aurum on its ledger, enough for the Gilded Folio's unlock and a Folio's first items
+svc.env.DB._raw.prepare("INSERT INTO aurum_ledger (account, kind, ref, amount, day, at) VALUES (?, 'test', 'local-play', 2000, 1, 1)").run(lv.id);
 // a third: a known criminal of every region with a spellbook and a full purse, so the maker's spellMake and the watch's
 // surrender to the court (courtActs.js courtArrest's known name) can each be asked end to end
 const CRIMINAL = 'LocalCriminal';
