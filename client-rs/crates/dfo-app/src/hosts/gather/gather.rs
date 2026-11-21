@@ -546,11 +546,15 @@ impl GatherHost {
                 // shortcut: the trophy fish is not put in the pack here (the JS host adds the item to the save); the
                 // pack is the service's online, so its line waits on the service naming the trophy among the goods.
             }
-            let cards: Vec<Card> = if f.live && rows.cards() {
+            let mut cards: Vec<Card> = if f.live && rows.cards() {
                 harvest_hauls(d, species.map(|s| s.item_name.as_str()), &note, cc)
             } else {
                 Vec::new()
             };
+            // lootRarity.js lootRarityOn: the tiers coloured only while the setting is on
+            if !rows.rarity_on() {
+                cards.iter_mut().for_each(|c| c.entry.rarity = None);
+            }
             let hauled = !cards.is_empty();
             let where_ = goods_where(d);
             if !hauled {

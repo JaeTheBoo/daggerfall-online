@@ -123,6 +123,10 @@ pub trait GatherRows {
     fn act_mult(&self, _profession: &str) -> f64 {
         1.0
     }
+    /// The loot's tiers coloured (lootRarity.js `lootRarityOn`, on by default).
+    fn rarity_on(&self) -> bool {
+        true
+    }
     /// The weather word falling on the player (`fallingWeather().word`).
     fn weather(&self) -> String {
         String::new()
@@ -202,6 +206,8 @@ pub struct BookRows<'a> {
     pub look: ([f64; 3], [f64; 3]),
     /// The character's committed Firmament tree, online (firmamentLive.js `setFirmamentTree`); None unread.
     pub firm: Option<dfo_powers::firmament::Tree>,
+    /// The loot's tiers coloured (the `lootRarity` setting).
+    pub rarity: bool,
 }
 
 impl BookRows<'_> {
@@ -235,6 +241,9 @@ impl GatherRows for BookRows<'_> {
     }
     fn harvested(&self) -> Vec<Harvested> {
         self.harvested.take()
+    }
+    fn rarity_on(&self) -> bool {
+        self.rarity
     }
     fn act_mult(&self, profession: &str) -> f64 {
         let mut live = dfo_powers::firmament::live::FirmamentLive::new();
@@ -288,6 +297,7 @@ mod firm_tests {
             schools: Vec::new(),
             look: ([0.0; 3], [0.0, 0.0, 1.0]),
             firm,
+            rarity: true,
         };
         assert_eq!(rows(None).act_mult("herbalism"), 1.0);
         assert_eq!(NoRows.act_mult("fishing"), 1.0);

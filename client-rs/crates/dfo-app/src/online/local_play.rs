@@ -645,6 +645,7 @@ fn local_play() {
             schools: Vec::new(),
             look: ([0.0; 3], [0.0, 0.0, 1.0]),
             firm: None,
+            rarity: true,
         };
         let p = crate::hosts::gather::tree::plan(n, &rows);
         format!("{} ({}, ready {})", p.verb, p.rest, p.ready)
@@ -983,6 +984,7 @@ fn gather(r: &mut Run, n: &Node, gentle: bool, strike: bool) -> bool {
         schools: Vec::new(),
         look: ([0.0; 3], [0.0, 0.0, 1.0]),
         firm: None,
+        rarity: true,
     };
     let mut intents = Vec::new();
     // a net's wait runs to half a minute of the act's own clock
