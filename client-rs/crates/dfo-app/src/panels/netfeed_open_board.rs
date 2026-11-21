@@ -229,6 +229,15 @@ impl NoticeState for NetNotice {
                 w.max = today["max"].as_u64().unwrap_or(3) as u32;
                 let list = d["writs"].as_array().map(|a| a.iter().map(writ).collect()).unwrap_or_default();
                 w.writs = Some(Ok(list));
+                // noticeWindow.js craftNode: writs.crafts' writs and their day
+                let crafts = &d["crafts"];
+                let day = |k: &str, or: u64| crafts["today"][k].as_u64().unwrap_or(or) as u32;
+                w.crafts_today = (day("filled", 0), day("max", 3));
+                let full = w.crafts_today.0 >= w.crafts_today.1;
+                w.crafts = crafts["writs"]
+                    .as_array()
+                    .map(|a| a.iter().map(|c| craft(c, full, self.now_s)).collect())
+                    .unwrap_or_default();
             }
         }
         Some(w)
@@ -256,6 +265,40 @@ fn writ(w: &Value) -> Writ {
         state: w["state"].as_str().unwrap_or("open").to_string(),
         expires_at: w["expiresAt"].as_f64().unwrap_or(0.0),
         ..Writ::default()
+    }
+}
+
+/// A crafting writ's card (noticeWindow.js craftNode, craftWritLaw.js craftNeedText / craftMadeText / craftPayText).
+// shortcut: the craft book (products, guild and track names) is empty here, so the need says the product's key and the
+// pay names no track; the pack is not read (craftWritHost.js held), so Deliver stands whenever the day is not full and
+// the service refuses what is short. Upgrade when the prof book's catalogue and the pack reach the board.
+fn craft(c: &Value, full: bool, now_s: f64) -> dfo_ui_social::notices::CraftCard {
+    let book = dfo_economy::craft_writ::CraftBook::default();
+    let f = |k: &str| c[k].as_f64().unwrap_or(0.0);
+    let product = c["product"].as_str().unwrap_or("").to_string();
+    let shown = dfo_economy::craft_writ::WritShown {
+        product: product.clone(),
+        kind: c["kind"].as_str().unwrap_or("").to_string(),
+        qty: f("qty"),
+        pay: f("pay"),
+        xp: f("xp"),
+        renown: f("renown"),
+        faction: f("faction"),
+        track: c["track"].as_str().unwrap_or("").to_string(),
+    };
+    let state = c["state"].as_str().unwrap_or("open");
+    dfo_ui_social::notices::CraftCard {
+        id: c["id"].as_str().unwrap_or("").to_string(),
+        need: format!("{} {product}", book.need_text(&product, shown.qty, shown.faction)),
+        made: book.made_text(&product).to_string(),
+        pay: book.pay_text(&shown),
+        left: match state {
+            "mine" => "Filled by you".into(),
+            _ => dfo_ui_social::notices::time_left_text(f("expiresAt"), now_s),
+        },
+        open: state == "open",
+        held: None,
+        why: full.then(|| "You have filled today's crafting writs".to_string()),
     }
 }
 
@@ -432,6 +475,10 @@ mod tests {
         n.writs =
             Some(Ok(json!({"writs": [{"kind": "court", "qty": 3, "material": "iron", "pay": 10, "state": "open"}]})));
         assert!(matches!(n.work().unwrap().writs, Some(Ok(w)) if w.len() == 1));
+        n.writs = Some(Ok(json!({"writs": [], "crafts": {"today": {"filled": 1, "max": 3},
+            "writs": [{"id": "cw1", "product": "p", "qty": 2, "state": "open"}]}})));
+        let w = n.work().unwrap();
+        assert_eq!((w.crafts.len(), w.crafts[0].id.as_str(), w.crafts[0].open), (1, "cw1", true));
     }
 
     #[test]
