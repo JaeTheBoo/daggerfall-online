@@ -551,6 +551,7 @@ impl Panel for Account {
         };
         match r {
             AccountRequest::Close => Out::Close,
+            AccountRequest::Skins => Out::Open(PanelId::SkinCard),
             // Secrets stay off the request's words: the account flow takes the card's values itself.
             AccountRequest::Submit(_) => Out::Send(super::ask(PanelId::Account, "Submit", Vec::new())),
             r => send(PanelId::Account, r, AccountRequest::None),

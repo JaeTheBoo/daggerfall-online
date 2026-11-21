@@ -270,6 +270,8 @@ pub enum AccountRequest {
     /// The codes to the clipboard, or saved as `recovery_codes_file_name` with `recovery_codes_text`.
     CopyCodes,
     SaveCodes,
+    /// The Skins card: who the player is drawn as (skinCard.js, on the profile).
+    Skins,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -446,6 +448,7 @@ impl AccountCard {
                     Some(None) => {}
                     None => act("Give it a username", Act::Do(Q::Go(Stage::Register)), true, !busy),
                 }
+                act("Skins", Act::Do(Q::Skins), false, true);
                 act(
                     if busy { "Signing out..." } else { "Sign out" },
                     Act::Do(Q::SignOut { everywhere: false }),

@@ -103,12 +103,20 @@ pub struct Doors {
     pub pvp: PvpPrefs,
     /// The window up last frame: a Notice or Seat newly up asks its reads.
     pub shown: Option<PanelId>,
+    /// The Skins card's settings, kept on this device.
+    pub skins: super::skin_store::SkinStore,
 }
 
 impl Doors {
     pub fn new() -> Doors {
         let path = crate::store::config_dir().map(|d| d.join("pvpbar.json"));
-        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None }
+        let skins = super::skin_store::SkinStore::load(crate::store::config_dir().map(|d| d.join("mod-settings.json")));
+        Doors { icon_for: None, pvp: PvpPrefs::load(path), shown: None, skins }
+    }
+
+    /// The Skins card's offer and what is worn (skinCard.js skinSets, wornSkin), the character's body female or not.
+    pub fn skin_feed(&self, feed: &mut Feed, female: bool) {
+        feed.skin_card = Some(self.skins.card(female));
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.
@@ -120,6 +128,10 @@ impl Doors {
                 // wardrobeCounter.js: the shop popup's Wardrobe row opens the wardrobe overlay
                 Intent::Shop(ShopAsk::Wardrobe) => open.push(PanelId::Wardrobe),
                 Intent::Ui(a) => match (a.screen.as_str(), a.verb.as_str()) {
+                    // skinCard.js: a pick is setModSetting, kept on this device
+                    ("skin", "setModSetting") => {
+                        self.skins.press(&a.args);
+                    }
                     // bankWindow.js: BUY SHIP / BUY HOUSE push BankPurchasePopup, its ships flag the row's
                     ("bankledger", "Button")
                         if matches!(a.args.first().map(String::as_str), Some("BuyShip" | "BuyHouse")) =>

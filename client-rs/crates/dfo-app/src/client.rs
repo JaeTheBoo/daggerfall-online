@@ -1722,6 +1722,8 @@ impl Client {
     /// The open package's doors: a press that opens another window, the PvP store's answers, the online wait.
     fn open_doors_step(&mut self, intents: &[dfo_intent::Intent]) {
         let (open, send) = self.open_doors.step(intents, &mut self.panels.feed);
+        let female = Ctx::of(&*self.source).player.female;
+        self.open_doors.skin_feed(&mut self.panels.feed, female);
         send.into_iter().for_each(|i| self.input.push(i));
         let skin = self.skin();
         for id in open {

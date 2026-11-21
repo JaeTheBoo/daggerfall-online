@@ -32,6 +32,7 @@ pub mod openers;
 pub mod pads;
 pub mod panes;
 pub mod samples;
+pub mod skin_store; // pkg-screens
 pub mod social;
 pub mod systems;
 pub mod trade_rules; // pkg-panels-trade
