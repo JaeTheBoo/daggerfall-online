@@ -52,6 +52,8 @@ pub struct Client {
     pub input: Input,
     /// The classic screens over the world: while one is up it takes the keys and clicks.
     pub screens: Screens,
+    // pkg-screens
+    pub mounted: crate::screens::mounted::Mounted,
     /// The DFO windows and the HUD's layers over the world, and the pad and touch layers.
     pub panels: Panels,
     /// `--skin`: the skin for this run, over the stored one.
@@ -182,6 +184,8 @@ impl Client {
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
             screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            // pkg-screens
+            mounted: crate::screens::mounted::Mounted::new(),
             panels: Panels::default(),
             skin_override: None,
             dress_override: None,
@@ -839,7 +843,29 @@ impl Client {
         }
 
         let mut sounds: Vec<(u32, Option<[f32; 3]>)> = self.screens.sounds.drain(..).map(|id| (id, None)).collect();
+        // pkg-screens: the mounted widgets watch the vitals and doors; a place still loading holds the loading screen.
+        {
+            let busy = self.source.view().place.is_some() && self.loaded.is_none();
+            self.mounted.online = self.front.is_some(); // pkg-screens: the death holds and rises online
+            self.mounted.enhanced = self.skin().is_enhanced(); // pkg-screens
+            self.mounted.place = self.place_name(); // pkg-screens: the loading screen's place line
+            self.mounted.watch(&self.source.view().hud, self.source.player(), busy);
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            self.panels.death = self.mounted.death_data(); // pkg-screens
+                                                           // pkg-screens: the loading screen's picture, once a screen, on the row's Your screenshots (loadingShot)
+            if self.mounted.wants_shot() {
+                let shots = self.screens.store.get("pref:loadingScreen", "shots") == "shots";
+                let roll = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0.0, |d| d.subsec_nanos() as f64 / 1e9);
+                self.mounted.offer_shot(shots.then(|| self.shots.gallery.loading_shot(roll)).flatten());
+            }
+            if let Some(crate::screens::mounted::MountOut::Served(d)) = self.mounted.frame(dt) {
+                self.input.push(crate::panels::ask_named("prison", "Served", vec![d.to_string()]));
+            }
+        }
         for e in self.source.drain_events() {
+            self.mounted.event(&e); // pkg-screens
             match e {
                 Event::Notice(text) => {
                     if let Some(h) = &mut self.hud {
@@ -1046,7 +1072,10 @@ impl Client {
         let bars = !self.skin().is_enhanced();
         match &self.hud {
             Some(h)
-                if !front_up && !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
+                if !front_up
+                    && !self.screens.is_open()
+                    && !self.mounted.veiled() // pkg-screens
+                    && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
             {
                 h.draw(gpu, target, width, height, bars)
             }
@@ -1061,6 +1090,17 @@ impl Client {
                 crate::hosts::combat::social::ping_quads(&self.combat.social.ping_draw, &project, w, h, &art.fonts[3]);
             if !q.is_empty() {
                 art.ui.draw(gpu, target, width, height, &q, None);
+            }
+        }
+        // pkg-screens: the mounted widgets over the world and HUD, under the windows.
+        if !front_up {
+            if let Some(art) = self.screens.art.as_mut() {
+                self.mounted.load_art(gpu, &mut art.ui, self.arena2.as_deref());
+                let mut q = dfo_ui::Quads::new();
+                self.mounted.draw(&mut q, &art.fonts[3], Some(&art.boxes), f64::from(width), f64::from(height));
+                if !q.is_empty() {
+                    art.ui.draw(gpu, target, width, height, &q, None);
+                }
             }
         }
         let ctx = Ctx::of(&*self.source);
@@ -1220,6 +1260,8 @@ impl Client {
             let rows = rows.with_legacy(legacy);
             // pkg-winrows-wsbook2: the town book's rows
             let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
+            // pkg-winrows-realmrows: the realm's boot line and holds
+            let rows = rows.with_realm(&mut o.world);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
@@ -1672,7 +1714,21 @@ impl Client {
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
-        let taken = self.panel_key(code, down, repeat) || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
+        // pkg-screens: a mounted modal takes the key first; the classic widgets (the U key's window) before it.
+        let widget = !repeat && {
+            let c = format!("{code:?}");
+            let acts = self.screens.bindings.actions(crate::input::Button::Key(code));
+            self.mounted.widget_key(&c, crate::screens::typed(&c, false), down, &acts, self.source.player())
+        };
+        if widget {
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            return true;
+        }
+        let taken = (down && {
+            let c = format!("{code:?}");
+            self.mounted.key(&c, crate::screens::typed(&c, false))
+        }) || self.panel_key(code, down, repeat)
+            || self.screens.key(code, down, repeat, &Ctx::of(&*self.source));
         // A release always reaches the game, so a key held as a screen opened is not left down.
         if !repeat && (!taken || !down) {
             let b = crate::input::Button::Key(code);
@@ -1703,6 +1759,15 @@ impl Client {
 
     /// A press at window pixels, for the screen that is up. True when a screen took it.
     pub fn click(&mut self, x: f64, y: f64, right: bool) -> bool {
+        // pkg-screens: a mounted modal takes the press first.
+        let font = self.screens.art.as_ref().map(|a| &a.fonts[3]);
+        if !right && font.is_some_and(|f| self.mounted.widget_click(x, y, f)) {
+            self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
+            return true;
+        }
+        if !right && self.mounted.click(x, y) {
+            return true;
+        }
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }

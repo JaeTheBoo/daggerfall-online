@@ -542,6 +542,8 @@ pub struct Panels {
     /// The windows' sounds, for the client's cue bus.
     pub cues: crate::sound::CueBus,
     /// The enhanced screens' art, loaded at the first draw.
+    /// pkg-screens: the death screen's data while the player lies dead, for the enhanced face.
+    pub death: Option<dfo_ui_enhanced::talk::death::DeathData>,
     enh: Option<enh::EnhArt>,
     /// The stored Plus colour (`UI/PlusTheme`), the world's vitals and the heading (0..1), set by the host each frame.
     pub theme: String,
@@ -590,6 +592,7 @@ impl Panels {
             ctrl: false,
             cues: crate::sound::CueBus::default(),
             enh: None,
+            death: None,
             theme: String::new(),
             vitals: dfo_intent::Hud::default(),
             heading: 0.0,
@@ -1088,6 +1091,10 @@ impl Panels {
                 if let Some(m) = unfold_at((self.clock - self.top_since) * 1000.0, false) {
                     unfold(&mut q, from, m);
                 }
+            }
+            // pkg-screens: the enhanced death screen over everything but the cursor (the mounted death's data)
+            if let (Some(e), Some(d)) = (c.enh.filter(|_| skin.is_enhanced()), self.death.as_ref()) {
+                e.draw_death(&mut q, c.dress, self.size, d);
             }
             if let (Some(e), Some(at)) = (c.enh, self.pad_cursor) {
                 e.draw_cursor(&mut q, c.dress, at, false);

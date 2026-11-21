@@ -450,6 +450,102 @@ fn ask(route: &'static str, path: &str, body: Value) -> Ask {
     a
 }
 
+// pkg-winrows-realmrows: the save's columns the tracker reads (NetWorld::roll_values / roll_members)
+/// npcRollTracker.js rollValuesOf over the save's `factionRep` snapshot (save.js snapshotFactionRep `{ ids, rep }`):
+/// the twenty-two the snapshot holds, each rollRep'd. None with no snapshot.
+pub fn roll_values_of_save(v: &Value) -> Option<Reps> {
+    let (ids, rep) = (v.get("ids")?.as_array()?, v.get("rep")?.as_array()?);
+    let mut out = Reps::new();
+    for (id, r) in ids.iter().zip(rep) {
+        let Some(f) = id.as_i64() else { continue };
+        if ROLL_FACTIONS.contains(&f) {
+            out.insert(f, roll_rep(whole(Some(r))));
+        }
+    }
+    Some(out)
+}
+
+/// guildFactions.js GUILD_FACTION_IDS, DIVINES, ORDERS by name (npcChapterLaw.js rollFactionOfGuild).
+pub fn roll_faction_of_guild(name: &str) -> Option<i64> {
+    const GUILDS: [(&str, i64); 4] =
+        [("FightersGuild", 41), ("MagesGuild", 40), ("ThievesGuild", 42), ("DarkBrotherhood", 108)];
+    const DIVINES: [(&str, i64); 8] = [
+        ("Akatosh", 26),
+        ("Arkay", 21),
+        ("Dibella", 29),
+        ("Julianos", 27),
+        ("Kynareth", 35),
+        ("Mara", 24),
+        ("Stendarr", 33),
+        ("Zenithar", 22),
+    ];
+    const ORDERS: [(&str, i64); 10] = [
+        ("Horn", 411),
+        ("Dragon", 368),
+        ("Flame", 410),
+        ("Hawk", 417),
+        ("Owl", 413),
+        ("Rose", 409),
+        ("Wheel", 415),
+        ("Candle", 408),
+        ("Raven", 414),
+        ("Scarab", 416),
+    ];
+    let find = |t: &[(&str, i64)], k: &str| t.iter().find(|(n, _)| *n == k).map(|(_, f)| *f);
+    if let Some(f) = find(&GUILDS, name) {
+        return Some(f);
+    }
+    let (kind, which) = name.split_once(':')?;
+    match kind {
+        "Temple" => find(&DIVINES, which),
+        "Order" => find(&ORDERS, which),
+        _ => None,
+    }
+}
+
+/// npcChapterLaw.js rollMembersOf over the save's `guildMemberships` (both books, or a plain mortal book): one line a
+/// guild faction, the higher rank, ascending; dormant when only the inactive book holds it. None with no store.
+pub fn roll_members_of_save(store: &Value, vampire: bool) -> Option<Vec<Member>> {
+    let obj = store.as_object()?;
+    let both = obj.contains_key("mortal") && obj.contains_key("vampire");
+    let books: Vec<&Value> = if both { vec![&store["mortal"], &store["vampire"]] } else { vec![store] };
+    let active = if both { usize::from(vampire) } else { 0 };
+    let mut ranks: BTreeMap<i64, (i64, bool)> = BTreeMap::new();
+    for (i, book) in books.iter().enumerate() {
+        let Some(book) = book.as_object() else { continue };
+        for m in book.values() {
+            let Some(f) = m.get("guild").and_then(Value::as_str).and_then(roll_faction_of_guild) else { continue };
+            let rank = m.get("rank").and_then(Value::as_f64).filter(|x| x.is_finite() && *x >= 0.0);
+            let Some(rank) = rank.map(|x| x.trunc() as i64) else { continue };
+            let e = ranks.entry(f).or_insert((0, false));
+            e.0 = e.0.max(rank.min(9));
+            e.1 |= i == active;
+        }
+    }
+    Some(ranks.into_iter().map(|(f, (rank, awake))| Member { f, rank, dormant: !awake }).collect())
+}
+
+#[cfg(test)]
+mod realmrows_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn save_columns_read() {
+        let v = roll_values_of_save(&json!({"ids": [41, 1, 26], "rep": [5, 9, 1000]})).unwrap();
+        assert_eq!(v.get(&41), Some(&5));
+        assert!(!v.contains_key(&1));
+        assert_eq!(v.get(&26), Some(&MAX_REPUTATION));
+        let m = roll_members_of_save(
+            &json!({"mortal": {"a": {"guild": "MagesGuild", "rank": 3}}, "vampire": {"b": {"guild": "Temple:Arkay", "rank": 12}}}),
+            false,
+        )
+        .unwrap();
+        assert_eq!(m, vec![Member { f: 21, rank: 9, dormant: true }, Member { f: 40, rank: 3, dormant: false }]);
+        assert_eq!(roll_members_of_save(&json!(null), false), None);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

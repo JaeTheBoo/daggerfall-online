@@ -1,0 +1,687 @@
+//! The full-screen widgets the classic screens never built, mounted on the world's word that opens each in the JS:
+//! blood on a hard hit (src/ui/bloodScreen.js), the death veil at health none (src/ui/deathScreen.js), the prison
+//! days at the prison door (src/ui/prisonScreen.js), the loading screen over a place move (src/ui/loadingScreen.js)
+//! and the classic loot panel on a loot arrival (src/ui/classicLootPanel.js). The widgets are dfo-ui-frame's and
+//! dfo-ui-cards'; this only feeds and draws them over the world, under the windows.
+
+pub mod blood_art;
+pub mod boxes;
+pub mod doors;
+pub mod load_classic;
+pub mod widgets;
+
+use boxes::{BoxAnswer, DecisionBox, InputBox};
+use dfo_intent::{Event, Hud, Intent, Player};
+use dfo_ui::native::native_metrics;
+use dfo_ui::text::{shadow_text, Font, Label};
+use dfo_ui::{Quad, Quads, FULL_UV};
+use dfo_ui_cards::daedra::{DaedraAct, DaedraSummoned, Token};
+use dfo_ui_cards::loot_panel::{draw_loot_panel, LootFrame, LootRow};
+use dfo_ui_cards::page_window::{page_view, PageRequest, PageWindow};
+use dfo_ui_frame::blood::{screen_drops, BloodScreen};
+use dfo_ui_frame::loading::{tip_at, Loading};
+use dfo_ui_frame::prison::{PrisonOut, PrisonScreen};
+
+/// How long a loot arrival's panel stays up, s.
+// shortcut: the JS panel follows the pile under the crosshair; here it shows each arrival for this long. Upgrade when
+// the pile under the crosshair is on the wire.
+const LOOT_HOLD: f64 = 4.0;
+/// The door name the world opens the prison at (`Player::door`).
+pub const PRISON_DOOR: &str = "prison";
+/// The death screen's words (deathScreen.js `death.title`).
+const DEATH_TITLE: &str = "YOU HAVE DIED";
+/// `DEATH_TIME_BEFORE_RESET`, `DEATH_FADE_DURATION` (playerDeath.js).
+const DEATH_TIME_BEFORE_RESET: f64 = 3.0;
+const DEATH_FADE_DURATION: f64 = 2.0;
+/// `DEATH_AUTO_RISE_S`: online the screen rises on its own after this; Enter rises at once (`DEATH_RISE_MIN_S` 0).
+const DEATH_AUTO_RISE_S: f64 = 10.0;
+/// `DIM`: the hint's ink.
+const DEATH_DIM: [f64; 4] = [0.5, 0.5, 0.45, 1.0];
+
+/// The death screen's sequence (deathScreen.js DeathScreen over playerDeath.js PlayerDeathSequence): the fade over
+/// two seconds, then classic offline DFU's reset three seconds in; online the hold is the screen's own, risen at
+/// DEATH_AUTO_RISE_S or on Enter.
+#[derive(Debug, Clone, Default)]
+struct Death {
+    /// The sequence's clock (`sequence.elapsed`), held short of its reset while the screen holds it.
+    elapsed: f64,
+    /// The screen's own clock online (`clock`).
+    clock: f64,
+    online: bool,
+    /// The reset ran: the rise or the end was asked.
+    reset: bool,
+}
+
+impl Death {
+    fn fade(&self) -> f64 {
+        (self.elapsed / DEATH_FADE_DURATION).min(1.0)
+    }
+
+    /// `tick(dt)`: true on the frame the reset is due.
+    // shortcut: the classic skin's sink and the enhanced fall (`drop`, `tiltView`) move no camera here; upgrade when
+    // the hosts read the death's eye.
+    fn tick(&mut self, dt: f64) -> bool {
+        if self.reset {
+            return false;
+        }
+        if !self.online {
+            self.elapsed += dt;
+            self.reset = self.elapsed > DEATH_TIME_BEFORE_RESET;
+            return self.reset;
+        }
+        self.clock += dt.max(0.0);
+        if self.clock >= DEATH_AUTO_RISE_S {
+            self.reset = true;
+            return true;
+        }
+        self.elapsed += dt.max(0.0).min(DEATH_TIME_BEFORE_RESET - 1e-3 - self.elapsed).max(0.0);
+        false
+    }
+
+    /// `respawnIn`: whole seconds left online.
+    fn respawn_in(&self) -> Option<u32> {
+        self.online.then(|| (DEATH_AUTO_RISE_S - self.clock).ceil().max(0.0) as u32)
+    }
+
+    /// The hint under the title: online the hold said out loud, offline the keys.
+    fn hint(&self) -> String {
+        match self.respawn_in() {
+            Some(n) => format!("RISING IN {n}   ENTER now"),
+            None => "ENTER end   F11 load".into(),
+        }
+    }
+}
+
+/// What the mounted widgets hand back to the client.
+#[derive(Debug, Clone, PartialEq)]
+pub enum MountOut {
+    /// The prison sentence was served (prisonScreen.js `onServed`): the days.
+    Served(i64),
+}
+
+/// A modal widget the world opens at a door (`Player::door`), with its keys.
+enum Modal {
+    /// `daedra`: src/ui/daedraSummonedWindow.js.
+    Daedra(DaedraSummoned),
+    /// `page`: src/ui/pageWindow.js.
+    Page(PageWindow),
+    /// `decision`: src/ui/decisionBox.js.
+    Decision(DecisionBox),
+    /// `input`: src/ui/inputMessageBox.js.
+    Input(InputBox),
+    /// `loadclassic`: src/ui/loadClassicWindow.js.
+    Load(load_classic::LoadClassic),
+    /// The tavern, the leveling question, the virtue level-up, the chapter's roll.
+    Door(doors::DoorWindow),
+}
+
+/// The door names the modals open at.
+pub const DAEDRA_DOOR: &str = "daedra";
+pub const PAGE_DOOR: &str = "page";
+pub const DECISION_DOOR: &str = "decision";
+pub const INPUT_DOOR: &str = "input";
+pub const LOAD_DOOR: &str = "loadclassic";
+
+#[derive(Default)]
+pub struct Mounted {
+    modal: Option<(String, Modal)>,
+    /// The intents the modals' answers send.
+    pub intents: Vec<Intent>,
+    blood: BloodScreen,
+    last_health: Option<f32>,
+    /// Since when health has been none (s on the mount clock).
+    dead_since: Option<f64>,
+    death: Option<Death>,
+    /// The world plays online (the client's front is up): the death holds and rises rather than ending the run.
+    pub online: bool,
+    /// The Enhanced skins are on: the death's face is the enhanced one (panels draw it).
+    pub enhanced: bool,
+    /// The place a move is bound for, or the one stood in (loadingScreen.js `loadingPlaceOf`): the screen's place line.
+    pub place: String,
+    /// The loading screen's faces (the `--data` face at 44, 15 and 14 px), once rasterised.
+    loading_faces: Option<[dfo_ui_enhanced::webfont::WebFace; 3]>,
+    /// The screenshot the screen lays under its plate (shotGallery.js loadingShot): its picture since when, and its
+    /// caption; and one handed over and not yet uploaded.
+    shot: Option<(dfo_ui_frame::loading::Still, f64, String)>,
+    shot_waiting: Option<(Vec<u8>, String)>,
+    /// The screen up now has asked the gallery for its picture (once a screen).
+    shot_asked: bool,
+    prison: Option<PrisonScreen>,
+    loading: Option<Loading>,
+    loot: Option<(LootFrame, f64)>,
+    clock: f64,
+    seed: u64,
+    /// The screen last drawn on, pixels.
+    size: (f64, f64),
+    /// The classic widgets opened by a key or a door (widgets.rs).
+    pub widgets: widgets::Widgets,
+    art: Option<widgets::WidgetArt>,
+    /// The blood atlas's texture and its spatter cells (bloodArt.js), once made.
+    blood_art: Option<(dfo_ui::TexId, Vec<[f64; 4]>)>,
+}
+
+impl Mounted {
+    pub fn new() -> Mounted {
+        Mounted { loading: Some(Loading::new(false)), seed: 0x9e37_79b9_7f4a_7c15, ..Mounted::default() }
+    }
+
+    fn roll(&mut self) -> f64 {
+        // xorshift; CLIENT-DECIDES: the drops' places are paint only.
+        let mut x = self.seed;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.seed = x;
+        (x >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    /// The world's vitals and doors this frame (bloodScreen.js `spatter` on a hit's share of the health; deathScreen.js
+    /// `show` at health none; prisonScreen.js at the prison door).
+    pub fn watch(&mut self, hud: &Hud, player: Option<&Player>, busy: bool) {
+        let (now, most) = hud.health;
+        if let Some(was) = self.last_health {
+            if now < was && most > 0.0 {
+                let share = f64::from((was - now) / most);
+                if screen_drops(share) > 0 {
+                    let mut seed = self.seed;
+                    let mut rng = || {
+                        seed ^= seed << 13;
+                        seed ^= seed >> 7;
+                        seed ^= seed << 17;
+                        (seed >> 11) as f64 / (1u64 << 53) as f64
+                    };
+                    // bloodScreen.js spatter: each drop's cell picked from the atlas with the same roll (`pickCell`)
+                    match self.blood_art.as_ref().map(|a| a.1.clone()) {
+                        Some(cells) => {
+                            let mut pick = |r: &mut dyn FnMut() -> f64| blood_art::pick_cell(&cells, r);
+                            self.blood.spatter(share, &mut rng, Some(&mut pick));
+                        }
+                        None => {
+                            self.blood.spatter(share, &mut rng, None);
+                        }
+                    }
+                    self.seed = seed;
+                    self.roll();
+                }
+            }
+        }
+        if now <= 0.0 && most > 0.0 {
+            self.dead_since.get_or_insert(self.clock);
+            let online = self.online;
+            self.death.get_or_insert_with(|| Death { online, ..Death::default() });
+        } else {
+            self.dead_since = None;
+            self.death = None;
+            if now > 0.0 && self.last_health.is_some_and(|w| w <= 0.0) {
+                self.blood.clear();
+            }
+        }
+        self.last_health = Some(now);
+        let at_prison = player.and_then(|p| p.door.as_deref()) == Some(PRISON_DOOR);
+        match (&self.prison, at_prison) {
+            // shortcut: the sentence's days are not on the wire; one day shows until the world says them. PARTLY.
+            (None, true) => self.prison = Some(PrisonScreen::new(1, None)),
+            (Some(_), false) => self.prison = None,
+            _ => {}
+        }
+        let door = player.and_then(|p| p.door.clone());
+        self.widgets.door(door.as_deref(), player);
+        if self.modal.as_ref().map(|(d, _)| d) != door.as_ref() {
+            // shortcut: the offer's words and the shown page's lines are not on the wire; the prompt's rows stand in.
+            // Upgrade when the door carries its rows. PARTLY.
+            let rows: Vec<String> = player.and_then(|p| p.prompt.as_ref()).map(|q| q.rows.clone()).unwrap_or_default();
+            self.modal = match door.as_deref() {
+                Some(DAEDRA_DOOR) => {
+                    let t: Vec<Token> = rows.into_iter().flat_map(|r| [Token::Text(r), Token::Break]).collect();
+                    Some((DAEDRA_DOOR.into(), Modal::Daedra(DaedraSummoned::new(&t))))
+                }
+                Some(PAGE_DOOR) => {
+                    let v = page_view(None, None, rows, false, true);
+                    Some((PAGE_DOOR.into(), Modal::Page(PageWindow::new("", v))))
+                }
+                Some(DECISION_DOOR) => {
+                    let ok = player.and_then(|p| p.prompt.as_ref()).is_some_and(|q| !q.yes_no);
+                    Some((DECISION_DOOR.into(), Modal::Decision(DecisionBox::new(rows, ok))))
+                }
+                Some(INPUT_DOOR) => {
+                    let b = InputBox::new(rows, "", "", boxes::DEFAULT_INPUT_MAX, false);
+                    Some((INPUT_DOOR.into(), Modal::Input(b)))
+                }
+                Some(LOAD_DOOR) => {
+                    let slots = rows.into_iter().map(|r| Some(r).filter(|r| !r.is_empty())).collect();
+                    Some((LOAD_DOOR.into(), Modal::Load(load_classic::LoadClassic::new(slots))))
+                }
+                Some(d) => doors::open(d, player).map(|w| (d.to_string(), Modal::Door(w))),
+                None => None,
+            };
+        }
+        let now_ms = self.clock * 1000.0;
+        if let Some(l) = self.loading.as_mut() {
+            l.sync(now_ms, busy, &self.place, "Loading");
+            if !l.shown() && !l.held() {
+                (self.shot, self.shot_waiting, self.shot_asked) = (None, None, false);
+            }
+        }
+    }
+
+    /// A key's down edge (`code` the JS's `e.code`): true when a modal took it.
+    pub fn key(&mut self, code: &str, ch: Option<char>) -> bool {
+        // deathScreen.js input('confirm'): Enter ends the run offline, rises at once online
+        if let Some(d) = self.death.as_mut().filter(|d| !d.reset) {
+            if code == "Enter" || code == "NumpadEnter" {
+                d.reset = true;
+                self.death_reset();
+            }
+            // the screen holds the top: no other window takes a key under it but the quickload (its F11 hint)
+            return code != "F11";
+        }
+        let Some((door, m)) = self.modal.as_mut() else { return false };
+        let ask = |verb: &str, args: Vec<String>| crate::panels::ask_named(door, verb, args);
+        match m {
+            Modal::Daedra(d) => match d.key(code) {
+                Some(DaedraAct::Answer(yes)) => self.intents.push(ask("Answer", vec![yes.to_string()])),
+                Some(DaedraAct::Close) => self.intents.push(ask("Close", Vec::new())),
+                None => {}
+            },
+            Modal::Decision(b) => {
+                if let Some(a) = b.key(code) {
+                    self.intents.push(box_intent(door, a));
+                }
+            }
+            Modal::Input(b) => {
+                if let Some(a) = b.key(code, ch) {
+                    self.intents.push(box_intent(door, a));
+                }
+            }
+            Modal::Load(_) if code == "Escape" => self.intents.push(crate::panels::ask_named(door, "Exit", Vec::new())),
+            Modal::Load(_) => {}
+            Modal::Door(w) => {
+                let out = w.key(door, code);
+                self.intents.extend(out);
+            }
+            Modal::Page(p) => match p.key(code) {
+                Some(PageRequest::Keep) => self.intents.push(ask("Keep", Vec::new())),
+                Some(PageRequest::Close) => self.intents.push(ask("Close", Vec::new())),
+                None => {}
+            },
+        }
+        true
+    }
+
+    /// The widgets' pictures, read once on the first draw with ARENA2 at hand.
+    pub fn load_art(
+        &mut self,
+        gpu: &dfo_render::Gpu,
+        ui: &mut dfo_ui::gpu::UiRenderer,
+        arena2: Option<&std::path::Path>,
+    ) {
+        if self.art.is_none() {
+            self.art = Some(arena2.map(|a| widgets::WidgetArt::load(gpu, ui, a)).unwrap_or_default());
+        }
+        if self.loading_faces.is_none() {
+            let mut face = |px: f64| {
+                let r = dfo_ui_enhanced::webfont::rasterise(px, 500);
+                let tex = ui.upload(gpu, r.atlas.width, r.atlas.height, &r.atlas.rgba);
+                r.face(tex, 0.0)
+            };
+            self.loading_faces = Some([face(44.0), face(15.0), face(14.0)]);
+        }
+        if let Some((blob, caption)) = self.shot_waiting.take() {
+            if let Some((w, h, rgba)) = decode_png(&blob) {
+                let still =
+                    dfo_ui_frame::loading::Still { tex: ui.upload(gpu, w, h, &rgba), w: f64::from(w), h: f64::from(h) };
+                self.shot = Some((still, self.clock * 1000.0, caption));
+            }
+        }
+        if self.blood_art.is_none() {
+            let a = blood_art::build();
+            self.blood_art = Some((ui.upload(gpu, a.width, a.height, &a.rgba), a.spatter));
+        }
+    }
+
+    /// A key down or up for the classic widgets, `actions` the key's bindings: the UseMagicItem key opens the
+    /// use-magic-item window (src/ui/input.js `case 'UseMagicItem'`). True when a widget took it.
+    pub fn widget_key(
+        &mut self,
+        code: &str,
+        ch: Option<char>,
+        down: bool,
+        actions: &[&str],
+        p: Option<&Player>,
+    ) -> bool {
+        let closes = code == "Escape" || actions.contains(&"UseMagicItem");
+        if let Some(out) = self.widgets.key(code, ch, down, closes) {
+            self.intents.extend(out);
+            return true;
+        }
+        if down && self.modal.is_none() && actions.contains(&"UseMagicItem") {
+            if let Some(p) = p {
+                self.widgets.open_magic(p);
+                return self.widgets.is_open();
+            }
+        }
+        false
+    }
+
+    /// A press at window pixels `(x, y)` for the classic widgets: true when one is up.
+    pub fn widget_click(&mut self, x: f64, y: f64, font: &Font) -> bool {
+        if !self.widgets.is_open() {
+            return false;
+        }
+        let n = native_metrics(self.size.0, self.size.1);
+        let (vx, vy) = ((x - n.ox) / n.s, (y - n.oy) / n.s);
+        if let Some(out) = self.widgets.click(font, vx, vy, self.clock) {
+            self.intents.extend(out);
+        }
+        true
+    }
+
+    /// A press at window pixels `(x, y)` on a `w` x `h` screen: true when a modal took it.
+    pub fn click(&mut self, x: f64, y: f64) -> bool {
+        let (w, h) = self.size;
+        let Some((door, m)) = self.modal.as_mut() else { return false };
+        let n = native_metrics(w, h);
+        let (vx, vy) = ((x - n.ox) / n.s, (y - n.oy) / n.s);
+        let a = match m {
+            Modal::Decision(b) => b.click(vx, vy).map(|a| box_intent(door, a)),
+            Modal::Page(p) => p.click(vx, vy).map(|r| {
+                let verb = if r == PageRequest::Keep { "Keep" } else { "Close" };
+                crate::panels::ask_named(door, verb, Vec::new())
+            }),
+            Modal::Daedra(d) => d.click().map(|a| match a {
+                DaedraAct::Answer(y) => crate::panels::ask_named(door, "Answer", vec![y.to_string()]),
+                DaedraAct::Close => crate::panels::ask_named(door, "Close", Vec::new()),
+            }),
+            Modal::Input(_) => None,
+            Modal::Door(w) => {
+                let out = w.click(door, vx, vy);
+                self.intents.extend(out);
+                None
+            }
+            Modal::Load(l) => l.click(vx, vy, false).map(|a| match a {
+                load_classic::LoadAct::Select(i) => crate::panels::ask_named(door, "Select", vec![i.to_string()]),
+                load_classic::LoadAct::Load(i) => crate::panels::ask_named(door, "Load", vec![i.to_string()]),
+                load_classic::LoadAct::Exit => crate::panels::ask_named(door, "Exit", Vec::new()),
+            }),
+        };
+        self.intents.extend(a);
+        true
+    }
+
+    /// A world event: a loot arrival puts the classic loot panel up (classicLootPanel.js `show`).
+    pub fn event(&mut self, e: &Event) {
+        if let Event::Loot(list) = e {
+            let rows =
+                list.iter().map(|a| LootRow { name: a.name.clone(), stack: a.count.max(1), mine: true }).collect();
+            let frame = LootFrame { title: "Loot".into(), rows, above: 0, rest: 0 };
+            self.loot = Some((frame, self.clock + LOOT_HOLD));
+        }
+    }
+
+    pub fn frame(&mut self, dt: f64) -> Option<MountOut> {
+        self.clock += dt;
+        self.blood.tick(dt);
+        if self.death.as_mut().is_some_and(|d| d.tick(dt)) {
+            self.death_reset();
+        }
+        if let Some((_, Modal::Daedra(d))) = self.modal.as_mut() {
+            d.tick(dt);
+        }
+        if self.loot.as_ref().is_some_and(|(_, until)| self.clock >= *until) {
+            self.loot = None;
+        }
+        if let Some(l) = self.loading.as_mut() {
+            l.tick(self.clock * 1000.0);
+        }
+        self.prison.as_mut().and_then(|p| p.tick(dt, false)).map(|PrisonOut::Served(d)| MountOut::Served(d))
+    }
+
+    /// Whether the loading screen up wants its screenshot (`loadingMode() === 'shots'`, asked once a screen).
+    pub fn wants_shot(&self) -> bool {
+        !self.shot_asked && self.loading.as_ref().is_some_and(|l| l.shown())
+    }
+
+    /// The gallery's pick for the screen (`loadingShot`): its picture and its caption (`shotCaption`), or none.
+    pub fn offer_shot(&mut self, shot: Option<dfo_ui_frame::gallery::ShotRecord>) {
+        self.shot_asked = true;
+        self.shot_waiting = shot.filter(|s| !s.blob.is_empty()).map(|s| {
+            let caption = shot_caption(&s.place, s.at);
+            (s.blob, caption)
+        });
+    }
+
+    /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
+    pub fn death_data(&self) -> Option<dfo_ui_enhanced::talk::death::DeathData> {
+        let d = self.death.as_ref().filter(|d| !d.reset)?;
+        Some(dfo_ui_enhanced::talk::death::DeathData {
+            online: d.online,
+            hint: "ENTER end   F11 load".into(),
+            respawn_in: d.respawn_in(),
+            can_rise: true,
+            fade: d.fade(),
+            ..Default::default()
+        })
+    }
+
+    /// The death's reset (deathScreen.js onReset): online the rise, offline the end of the run (the death video and
+    /// the title menu), each asked of the world under the screen's name.
+    fn death_reset(&mut self) {
+        let online = self.death.as_ref().is_some_and(|d| d.online);
+        let verb = if online { "rise" } else { "end" };
+        self.intents.push(crate::panels::ask_named("death", verb, Vec::new()));
+    }
+
+    /// Something of these is drawn (the HUD's own layers step aside under the death, prison and loading veils).
+    pub fn veiled(&self) -> bool {
+        self.dead_since.is_some()
+            || self.modal.is_some()
+            || self.widgets.is_open()
+            || self.prison.is_some()
+            || self.loading.as_ref().is_some_and(|l| l.hud_veiled())
+    }
+
+    /// The widgets over a `w` x `h` screen.
+    pub fn draw(&mut self, q: &mut Quads, font: &Font, art: Option<&dfo_ui::msgbox::MsgBoxArt>, w: f64, h: f64) {
+        self.size = (w, h);
+        let m = native_metrics(w, h);
+        if let Some((tex, _)) = &self.blood_art {
+            self.blood.draw(q, *tex, blood_art::BLOOD_BASE, w, h);
+        }
+        if let Some((f, _)) = &self.loot {
+            draw_loot_panel(q, m, font, f, None, None, None, None);
+        }
+        if let Some(d) = self.death.as_ref().filter(|_| !self.enhanced) {
+            // FadeHUDToBlack: the world dims to black behind the words
+            let a = 0.35 + 0.6 * d.fade();
+            q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.05, 0.01, 0.01, a] });
+            let centre = dfo_ui::native::NATIVE_H / 2.0;
+            let title =
+                Label { center_in: Some(dfo_ui::native::NATIVE_W), color: [0.9, 0.2, 0.15, 1.0], ..Label::default() };
+            shadow_text(q, font, DEATH_TITLE, m, 0.0, centre - 10.0, title);
+            let hint = Label { center_in: Some(dfo_ui::native::NATIVE_W), color: DEATH_DIM, ..Label::default() };
+            shadow_text(q, font, &d.hint(), m, 0.0, centre + 6.0, hint);
+        }
+        match self.modal.as_mut() {
+            Some((_, Modal::Daedra(d))) => d.draw(q, None, m, font),
+            Some((_, Modal::Page(p))) => p.draw(q, m, font),
+            Some((_, Modal::Decision(b))) => b.draw(q, font, art, w, h),
+            Some((_, Modal::Input(b))) => b.draw(q, font, w, h),
+            Some((_, Modal::Load(l))) => l.draw(q, font, w, h),
+            Some((_, Modal::Door(d))) => d.draw(q, font, w, h),
+            None => {}
+        }
+        if let Some(a) = &self.art {
+            self.widgets.draw(q, font, a, w, h);
+        }
+        if let Some(p) = &self.prison {
+            p.draw(q, None, font, w, h);
+        }
+        if let Some(l) = &self.loading {
+            let now = self.clock * 1000.0;
+            let a = l.opacity(now);
+            if let Some([place, line, tip]) = &self.loading_faces {
+                let faces = dfo_ui_frame::loading::LoadingFaces { place, line, tip };
+                let shot = self.shot.as_ref().map(|(st, since, _)| (*st, *since));
+                let caption = self.shot.as_ref().map(|(_, _, c)| c.as_str()).filter(|c| !c.is_empty());
+                // shortcut: the 'art' mode's night sky (pixelGround.js) is not drawn under the plate; the ink stands
+                l.draw(q, &faces, w, h, now, None, shot, caption);
+            } else if a > 0.0 {
+                q.push(Quad { tex: None, x: 0.0, y: 0.0, w, h, uv: FULL_UV, color: [0.055, 0.063, 0.075, a] });
+                let lb = Label { center_in: Some(dfo_ui::native::NATIVE_W), ..Label::default() };
+                shadow_text(q, font, "LOADING", m, 0.0, 95.0, lb);
+                shadow_text(q, font, tip_at(now), m, 0.0, 180.0, lb);
+            }
+        }
+    }
+}
+
+/// A PNG's size and RGBA, as the gallery keeps its pictures (host/shots.rs).
+fn decode_png(blob: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+    let mut dec = png::Decoder::new(std::io::Cursor::new(blob));
+    dec.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+    let mut r = dec.read_info().ok()?;
+    let mut buf = vec![0; r.output_buffer_size()?];
+    let info = r.next_frame(&mut buf).ok()?;
+    buf.truncate(info.buffer_size());
+    (info.color_type == png::ColorType::Rgba).then_some((info.width, info.height, buf))
+}
+
+/// `shotCaption(shot)`: the place and the day it was taken, `Place · 3 Mar 2026`.
+// shortcut: the day is read in UTC, not the machine's zone; upgrade with a local-time source.
+fn shot_caption(place: &str, at_ms: f64) -> String {
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    // days since the epoch to the civil date (Howard Hinnant's days_from_civil, inverted)
+    let z = (at_ms / 86_400_000.0).floor() as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    let day = format!("{d} {} {y}", MONTHS[(m - 1) as usize]);
+    [place, day.as_str()].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(" \u{b7} ")
+}
+
+/// A box's answer as the door's request (`Yes`, `No`, `Text <value>`, `Cancel`).
+fn box_intent(door: &str, a: BoxAnswer) -> Intent {
+    match a {
+        BoxAnswer::Yes => crate::panels::ask_named(door, "Yes", Vec::new()),
+        BoxAnswer::No => crate::panels::ask_named(door, "No", Vec::new()),
+        BoxAnswer::Text(t) => crate::panels::ask_named(door, "Text", vec![t]),
+        BoxAnswer::Cancel => crate::panels::ask_named(door, "Cancel", Vec::new()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hud(h: f32) -> Hud {
+        Hud { health: (h, 100.0), ..Hud::default() }
+    }
+
+    #[test]
+    fn a_hard_hit_spatters_and_death_veils() {
+        let mut m = Mounted::new();
+        m.watch(&hud(100.0), None, false);
+        m.watch(&hud(50.0), None, false);
+        assert!(!m.blood.drops.is_empty());
+        m.watch(&hud(0.0), None, false);
+        assert!(m.veiled());
+        m.watch(&hud(100.0), None, false);
+        assert!(m.dead_since.is_none());
+    }
+
+    #[test]
+    fn the_death_screen_ends_offline_and_rises_online() {
+        let ask = |v: &str| crate::panels::ask_named("death", v, Vec::new());
+        // offline: DFU's three seconds, then the end of the run
+        let mut m = Mounted::new();
+        m.watch(&hud(100.0), None, false);
+        m.watch(&hud(0.0), None, false);
+        m.frame(2.0);
+        assert!(m.intents.is_empty());
+        assert_eq!(m.death.as_ref().map(|d| d.hint()), Some("ENTER end   F11 load".into()));
+        m.frame(1.5);
+        assert_eq!(m.intents, vec![ask("end")]);
+        // online: held, counted down, risen on its own at ten seconds or at once on Enter
+        let mut m = Mounted { online: true, ..Mounted::new() };
+        m.watch(&hud(100.0), None, false);
+        m.watch(&hud(0.0), None, false);
+        m.frame(5.0);
+        assert!(m.intents.is_empty());
+        assert_eq!(m.death.as_ref().map(|d| d.hint()), Some("RISING IN 5   ENTER now".into()));
+        assert!(m.key("KeyW", None), "the screen holds the keys");
+        assert!(!m.key("F11", None), "but the quickload");
+        assert!(m.key("Enter", None));
+        assert_eq!(m.intents, vec![ask("rise")]);
+        m.frame(10.0);
+        assert_eq!(m.intents.len(), 1, "one reset");
+    }
+
+    #[test]
+    fn the_loading_screen_names_its_place_and_asks_for_one_shot() {
+        assert_eq!(shot_caption("Daggerfall", 1_772_496_000_000.0), "Daggerfall \u{b7} 3 Mar 2026");
+        assert_eq!(shot_caption("", 0.0), "1 Jan 1970");
+        let mut m = Mounted { place: "Wayrest".into(), ..Mounted::new() };
+        m.watch(&hud(100.0), None, true);
+        m.frame(1.0);
+        m.watch(&hud(100.0), None, true);
+        assert_eq!(m.loading.as_ref().map(|l| l.place.as_str()), Some("Wayrest"));
+        if m.wants_shot() {
+            m.offer_shot(None);
+        }
+        assert!(!m.wants_shot(), "one ask a screen");
+    }
+
+    #[test]
+    fn the_prison_door_mounts_the_prison() {
+        let mut m = Mounted::new();
+        let p = Player { door: Some(PRISON_DOOR.into()), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(m.prison.is_some());
+        assert_eq!(m.frame(10.0), Some(MountOut::Served(1)));
+    }
+
+    #[test]
+    fn the_daedra_door_asks_and_answers() {
+        let mut m = Mounted::new();
+        let q = dfo_intent::Prompt { rows: vec!["Serve me.".into()], ..Default::default() };
+        let p = Player { door: Some(DAEDRA_DOOR.into()), prompt: Some(q), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(m.key("KeyY", None));
+        assert_eq!(m.intents.len(), 1);
+        m.watch(&hud(100.0), Some(&Player::default()), false);
+        assert!(!m.key("KeyY", None));
+    }
+
+    #[test]
+    fn the_page_door_closes_on_escape() {
+        let mut m = Mounted::new();
+        let p = Player { door: Some(PAGE_DOOR.into()), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        assert!(m.key("Escape", None));
+        assert!(matches!(&m.intents[0], Intent::Ui(a) if a.verb == "Close"));
+    }
+
+    #[test]
+    fn the_input_door_types_and_sends_its_text() {
+        let mut m = Mounted::new();
+        let p = Player { door: Some(INPUT_DOOR.into()), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        m.key("KeyA", Some('a'));
+        m.key("Enter", None);
+        assert!(matches!(&m.intents[0], Intent::Ui(a) if a.verb == "Text"));
+    }
+
+    #[test]
+    fn a_loot_arrival_shows_the_panel_a_while() {
+        let mut m = Mounted::new();
+        m.event(&Event::Loot(vec![dfo_intent::LootArrival { name: "Dagger".into(), count: 1, ..Default::default() }]));
+        assert!(m.loot.is_some());
+        m.frame(LOOT_HOLD + 0.1);
+        assert!(m.loot.is_none());
+    }
+}
