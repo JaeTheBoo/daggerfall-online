@@ -42,6 +42,32 @@ pub fn sane_wait(r: Option<&Value>) -> Option<(f64, Option<String>)> {
     Some((secs.min(wait_real_seconds(8.0 * 60.0)), label))
 }
 
+/// A tutorials press written to the prefs file. A failed write keeps it for nothing (the JS's shelf may fail too).
+fn tutorial_pref(verb: &str, arg: &str) {
+    use super::netfeed_open::{tutorial_prefs, tutorial_prefs_path};
+    let mut p = tutorial_prefs();
+    if !p.is_object() {
+        p = json!({});
+    }
+    match verb {
+        "MarkSeen" => {
+            let new: Vec<Value> = serde_json::from_str(arg).unwrap_or_default();
+            let mut seen = p["tutorialsSeen"].as_array().cloned().unwrap_or_default();
+            new.into_iter().filter(|v| !seen.contains(v)).collect::<Vec<_>>().into_iter().for_each(|v| seen.push(v));
+            p["tutorialsSeen"] = Value::Array(seen);
+        }
+        "SetPopups" => p["tutorialPopups"] = Value::Bool(arg == "true"),
+        "ShowAllAgain" => p = json!({ "tutorialsSeen": [], "tutorialPopups": true }),
+        _ => return,
+    }
+    if let Some(path) = tutorial_prefs_path() {
+        if let Some(d) = path.parent() {
+            let _ = std::fs::create_dir_all(d);
+        }
+        let _ = std::fs::write(path, p.to_string());
+    }
+}
+
 /// The PvP set's store (ui/pvpSpellMenu.js PVP_SET_STORE `dfo.pvpBar.v2`), kept as a file in the app's config folder.
 /// CLIENT-DECIDES: a client-local pref, as the JS keeps it in the page's storage.
 #[derive(Default)]
@@ -245,6 +271,11 @@ impl Doors {
                         _ => {}
                     },
                     ("pvpmenu", _) => self.pvp.answer(a),
+                    // tutorials.js markTutorialsSeen / setTutorialPopups / the pane's Show all again, on the prefs
+                    ("tutorials", verb) => {
+                        tutorial_pref(verb, a.args.first().map(String::as_str).unwrap_or(""));
+                        feed.tutorials = None;
+                    }
                     // foragingWait.js add: the quest's raised time online, a wait of real seconds
                     ("quest", "RaiseTime") => {
                         let Some(secs) = a.args.first().and_then(|s| s.parse::<f64>().ok()) else { continue };

@@ -110,11 +110,26 @@ fn peer_in_front(world: &NetWorld) -> Option<String> {
     best.filter(|b| b.1 <= SOCIAL_REACH).map(|b| b.0.clone())
 }
 
-/// tutorialsPane.js's book: every page of the catalogue (dfo-sysb's port of `TUTORIALS`), the popups on.
-// shortcut: the pages read and the popups' switch are not read from the prefs shelf; upgrade when the shelf is fed.
+/// The tutorials' prefs file (tutorials.js TUTORIALS_SEEN_PREF, TUTORIAL_POPUPS_PREF on uiPrefs' shelf).
+// CLIENT-DECIDES: a client-local pref, as the JS keeps it in the page's storage.
+pub fn tutorial_prefs_path() -> Option<std::path::PathBuf> {
+    crate::store::config_dir().map(|d| d.join("tutorials.json"))
+}
+
+/// The prefs as stored: `{ tutorialsSeen: [...], tutorialPopups: bool }`.
+pub fn tutorial_prefs() -> serde_json::Value {
+    tutorial_prefs_path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+/// tutorialsPane.js's book: every page of the catalogue (dfo-sysb's port of `TUTORIALS`), the pages read and the
+/// popups' switch from the prefs (tutorials.js seenTutorials, tutorialPopupsOn).
 fn tutorials_view() -> TutorialsView {
+    let prefs = tutorial_prefs();
     use dfo_sysb::swb::tutorials::{tutorial_groups, tutorials};
-    let pages = tutorials(true)
+    let pages: Vec<Page> = tutorials(true)
         .iter()
         .map(|t| Page {
             id: t.id.clone(),
@@ -125,7 +140,19 @@ fn tutorials_view() -> TutorialsView {
             points: t.points.clone(),
         })
         .collect();
-    TutorialsView { pages, groups: tutorial_groups().to_vec(), seen: Default::default(), popups_on: true }
+    let seen = prefs["tutorialsSeen"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.as_str().map(str::to_string))
+        .filter(|id| pages_have(&pages, id))
+        .collect();
+    let popups_on = prefs["tutorialPopups"] != serde_json::Value::Bool(false);
+    TutorialsView { pages, groups: tutorial_groups().to_vec(), seen, popups_on }
+}
+
+fn pages_have(pages: &[Page], id: &str) -> bool {
+    pages.iter().any(|p| p.id == id)
 }
 
 #[path = "netfeed_open_board.rs"]
