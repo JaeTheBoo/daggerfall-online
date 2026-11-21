@@ -17,7 +17,6 @@ use super::haul::label;
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("fish", "src/scenes/fishHost.js:looseNodesOf waterAt / waterY / busy (the cast's own water, the helm's hands)"),
-    ("fish", "src/scenes/fishHost.js:schoolAt (which school a throw lands in: the stood schools are the stream's)"),
     ("fish", "src/systems/hunt/gatheredLog.js:noteGathered (the Collections page's fish: the character's log)"),
     ("fish", "src/scenes/fishHost.js:fishKind answered (a trophy fish into the pack: the pack's)"),
     ("fish", "src/systems/firmamentLive.js:firmActMult (the Firmament's patient line: the act takes 1)"),
@@ -71,7 +70,7 @@ pub fn start(n: &Node, p: &Plan, rows: &dyn GatherRows, seed: f64) -> Result<Sta
             firm: 1.0,
         },
         Box::new(move || dice.next_f64()),
-        None,
+        rows.school_at(),
     );
     Ok(Started {
         act: Act::Fish(act),

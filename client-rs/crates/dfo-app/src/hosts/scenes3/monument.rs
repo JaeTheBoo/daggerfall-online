@@ -9,6 +9,7 @@
 
 use dfo_hosts::land::monument::{press_of, Monument, Press, Toss};
 use dfo_rulesl::lefay::{self, Spot, LEFAY_TEXT, STEWART_TEXT};
+use dfo_society::lw_town_paths::NavGrid;
 
 use super::{HostFrame, HostOut};
 
@@ -25,6 +26,8 @@ pub struct Monuments {
     pub laid: Vec<(usize, Toss)>,
     gen: u32,
     seed: u32,
+    /// The town pixel whose monument stands (its world key), so its leaving takes the stone down.
+    stood_by: Option<i64>,
 }
 
 impl Monuments {
@@ -39,6 +42,38 @@ impl Monuments {
                 lefay::Monument::Stewart => 1,
             };
             self.sites[i] = Some([frame[0] + s.x, frame[2] + s.z, frame[1]]);
+        }
+    }
+
+    /// pixelBuild.js: a town pixel built. Gothway Garden's monument stands on its walk grid's open bench
+    /// (`monument_spot_of` over `grid`), in the location frame whose scene origin is `origin` (x, z).
+    pub fn town_built(
+        &mut self,
+        key: i64,
+        region: Option<f64>,
+        name: Option<&str>,
+        grid: &dyn NavGrid,
+        origin: [f64; 2],
+    ) {
+        let lefay_town = matches!((region, name), (Some(r), Some(n)) if lefay::is_lefay_town(r as i64, n));
+        if !lefay_town {
+            return;
+        }
+        let (w, h) = (grid.width(), grid.height());
+        let bytes = grid.grid().map(<[u8]>::to_vec).unwrap_or_else(|| {
+            (0..w * h).map(|i| (grid.weight_at((i % w) as i64, (i / w) as i64) as u8) << 4).collect()
+        });
+        let nav = lefay::Nav { width: w as i64, height: h as i64, grid: bytes };
+        let Some(at) = lefay::monument_spot_of(false, true, Some(&nav)) else { return };
+        self.stand(Some(at), [origin[0], 0.0, origin[1]]);
+        self.stood_by = Some(key);
+    }
+
+    /// The town pixel `key` dropped: its monument no longer stands.
+    pub fn town_dropped(&mut self, key: i64) {
+        if self.stood_by == Some(key) {
+            self.stood_by = None;
+            self.stand(None, [0.0; 3]);
         }
     }
 
@@ -107,5 +142,34 @@ mod tests {
         m.stand(Some((lefay::Monument::Stewart, lefay::stewart_spot())), [100.0, 2.0, -50.0]);
         let s = lefay::stewart_spot();
         assert_eq!(m.sites, [None, Some([100.0 + s.x, -50.0 + s.z, 2.0])]);
+    }
+
+    struct Open(usize);
+    impl NavGrid for Open {
+        fn width(&self) -> usize {
+            self.0
+        }
+        fn height(&self) -> usize {
+            self.0
+        }
+        fn weight_at(&self, _: i64, _: i64) -> f64 {
+            1.0
+        }
+    }
+
+    #[test]
+    fn gothway_garden_stands_its_monument_on_the_grid_and_its_leaving_takes_it_down() {
+        let mut m = Monuments::default();
+        m.town_built(7, Some(17.0), Some("Daggerfall"), &Open(64), [0.0; 2]);
+        assert_eq!(m.sites, [None, None], "another town: nothing");
+        m.town_built(9, Some(17.0), Some(lefay::LEFAY_TOWN), &Open(64), [1000.0, -500.0]);
+        let [x, z, y] = m.sites[0].expect("the stone stands");
+        assert!((1000.0..1000.0 + 64.0 * lefay::NAV_CELL).contains(&x), "{x}");
+        assert!((-500.0..-500.0 + 64.0 * lefay::NAV_CELL).contains(&z), "{z}");
+        assert_eq!(y, 0.0);
+        m.town_dropped(7);
+        assert!(m.sites[0].is_some(), "another pixel's leaving keeps it");
+        m.town_dropped(9);
+        assert_eq!(m.sites, [None, None]);
     }
 }

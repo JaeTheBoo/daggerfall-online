@@ -86,6 +86,8 @@ pub struct Feed {
     pub market: S<dyn MarketState>,
     pub seat: S<dyn SeatState>,
     pub broker: S<dyn BrokerState>,
+    pub vendors: S<super::vendor_tab::VendorsFeed>, // pkg-panels-trade
+    pub work: S<super::work_tab::WorkFeed>,         // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
     pub account: S<dyn AccountState>,
@@ -121,6 +123,8 @@ pub struct Feed {
     pub ketch: Option<(KetchView, bool)>,
     pub warden: Option<(WardenFight, f64)>,
     pub star_tracker: Option<StarTracker>,
+    /// The combat feel's readout lines (`?perf=combat`, the gs host's), drawn in the top-left corner.
+    pub combat_feel: Option<String>,
     pub star_master: Option<StarMaster>,
     pub remnant: Option<RemnantFight>,
     pub sd_title: Option<SdTitleCard>,
@@ -134,6 +138,8 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// The town panel under the compass (townPanelHost.js), None outside a settlement.
+    pub town_panel: Option<dfo_ui_hud::town_panel::TownView>,
     /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
     pub quests: Vec<dfo_ui_marks::quest::QuestView>,
     pub tracked_quest: Option<String>,
@@ -212,6 +218,10 @@ pub struct Feed {
     pub tutorials: Option<dfo_ui_panes::cards::tutorials::TutorialsView>,
     /// A house door's hand-over.
     pub home_door: Option<super::cards::HomeDoor>,
+    /// The account read's answer (src/ui/accountFlow.js `readAccount`'s data): the shop's and the Aurum's cards.
+    pub account_read: Option<serde_json::Value>,
+    /// The relay keeps the gate lanes past the Bay (src/scenes/world.js `gateOmen.lanesOk()`).
+    pub gate_lanes_ok: bool,
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,

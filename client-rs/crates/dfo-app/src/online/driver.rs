@@ -59,6 +59,9 @@ impl Sockets for WireSockets {
     }
 }
 
+/// The home's socket among the relay's: past any the relay session numbers.
+const HOME_SOCK: SockId = SockId::MAX - 1;
+
 /// Where the driver reaches and what it keeps.
 pub struct Config {
     /// The account service (`serviceBase`).
@@ -75,6 +78,8 @@ pub struct Config {
 /// What came back from the runtime.
 enum Done {
     SignedIn(Value),
+    /// A home's token answered (homeToken): the character's id and the answer.
+    HomeToken(String, Value),
     Listed(Value),
     Joined(Value),
     Fetched(Value),
@@ -97,6 +102,44 @@ enum Done {
 }
 
 /// The online driver.
+/// The hub's staff words for the staff hosts (src/net/online.js `_onMessage`'s `frozen`, staff `chat` and `fol` arms,
+/// routed as src/scenes/world.js hands them to staffChat.js and staffFollowHost.js). The relay already held each to its
+/// gate (the hub alone, the law's bucket); the hub decides who is staff and whom it freezes: this only carries words.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StaffWords {
+    /// The last `frozen` heard (`onFrozen({ until })`, epoch s; 0 lifted).
+    pub frozen: Option<f64>,
+    /// A staff thread's nudge was heard (`onStaffNudge`, net/staffChat.js `nudge`).
+    pub nudged: bool,
+    /// The `fol` words in order (`onFollow`, validFollowOut's).
+    pub follow: Vec<Value>,
+    /// The last presence token minted says the game is hidden (src/net/staffMap.js:noteHidden over
+    /// src/net/online.js:tokenHidden: its body's `hd` is 1). Kept across takes, as the JS's `hiddenNow` is.
+    pub hidden: bool,
+}
+
+/// src/net/online.js:tokenHidden: a token's body (identityToken.js:tokenBodyOf, the second dotted part) claims `hd: 1`.
+pub fn token_hidden(tok: &str) -> bool {
+    let body = tok.split('.').nth(1).unwrap_or("");
+    dfo_realm::iliac::receipt::b64url_decode(body)
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .is_some_and(|v| v.get("hd").and_then(Value::as_f64) == Some(1.0))
+}
+
+impl StaffWords {
+    /// One relay event: kept when it is a staff word.
+    pub fn heard(&mut self, e: &Event) {
+        match e {
+            Event::Law { kind, value } if kind == "frozen" => {
+                self.frozen = value.get("until").and_then(Value::as_f64);
+            }
+            Event::StaffNudge(_) => self.nudged = true,
+            Event::Feature { on: "onFollow", args } => self.follow.extend(args.first().cloned()),
+            _ => {}
+        }
+    }
+}
+
 pub struct Driver {
     rt: tokio::runtime::Runtime,
     account: Account,
@@ -107,6 +150,9 @@ pub struct Driver {
     tx: Sender<Done>,
     rx: Receiver<Done>,
     pub relay: Option<RelaySession>,
+    // pkg-dungeon: a peer's body's peek answers heard (owner, frame), and the peeks to send as hit frames
+    pub body_answers: Vec<(String, Value)>,
+    pub body_peeks: Vec<Value>,
     pub gs: Option<GsSession>,
     relay_socks: Box<dyn Sockets>,
     gs_socks: Box<dyn Sockets>,
@@ -124,6 +170,18 @@ pub struct Driver {
     pub stats: Stats,
     /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
     pub said: Vec<String>,
+    /// The level-up rollout's points as placed, in STAT_KEYS_ORDER, until Ascend (the screens' spread).
+    spread: [i32; 8],
+    /// The page's switch (realmHomeHost.js charHomeOn, `DFO_CHAR_HOME=1`): the pick boots through the character's
+    /// home, and the realm acts go through it.
+    pub home_on: bool,
+    /// The home's session once its socket is asked for, and the token its hello carries.
+    home: Option<dfo_net::realm_session::HomeSession>,
+    home_tok: Option<String>,
+    /// The level-up act asked of the home and not yet answered, by its number.
+    level_asked: Option<i64>,
+    /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
+    acts_asked: Vec<(i64, &'static str)>,
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -132,6 +190,15 @@ pub struct Driver {
     pub worn: Option<(dfo_net::gs_hosts::wear::Worn, Vec<u32>)>,
     /// The open zone referee's words heard since the PvP hosts last took them (`onWildRef`).
     pub wref: Vec<Value>,
+    /// pkg-staff feed: the hub's staff words heard since the staff hosts last took them (`StaffWords`).
+    pub staff: StaffWords,
+    // naval
+    /// The hub's sea words (`onWdun`: the fleets' `st` and `fd`), for the sea's ventures.
+    pub wdun: Vec<Value>,
+    /// The horse and the cart the save's pack holds (mountRig.js's transport rows), which the mount toggles through.
+    pub owned: dfo_ui_cards::transport::Owned,
+    /// pkg-staff feed: the follow's own hub link and eye (staff_link.rs), while a target is picked.
+    pub staff_links: Option<super::staff_link::StaffLinks>,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -192,7 +259,7 @@ pub fn book_spell(v: &Value) -> dfo_intent::Spell {
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
-fn fresh(n: usize) -> String {
+pub(crate) fn fresh(n: usize) -> String {
     use std::hash::{BuildHasher, Hasher};
     const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let mut out = String::new();
@@ -246,7 +313,7 @@ fn wall_ms() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }
 
-fn rand01() -> f64 {
+pub(crate) fn rand01() -> f64 {
     use std::hash::{BuildHasher, Hasher};
     let mut h = std::collections::hash_map::RandomState::new().build_hasher();
     h.write_u64(wall_ms().to_bits());
@@ -280,6 +347,8 @@ impl Driver {
             tx,
             rx,
             relay: None,
+            body_answers: Vec::new(),
+            body_peeks: Vec::new(),
             gs: None,
             relay_socks: cfg.relay_socks,
             gs_socks: cfg.gs_socks,
@@ -290,11 +359,21 @@ impl Driver {
             front,
             served: Vec::new(),
             said: Vec::new(),
+            spread: [0; 8],
+            home_on: std::env::var("DFO_CHAR_HOME").is_ok_and(|v| v == "1"),
+            home: None,
+            home_tok: None,
+            level_asked: None,
+            acts_asked: Vec::new(),
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
             worn: None,
             wref: Vec::new(),
+            staff: StaffWords::default(),
+            wdun: Vec::new(),
+            owned: Default::default(),
+            staff_links: None,
             harvested: Vec::new(),
             last_harvest: None,
             bodies: Default::default(),
@@ -356,7 +435,17 @@ impl Driver {
                     self.picked = self.front.lock().rows.iter().find(|r| r.id == id).cloned();
                     *self.character.lock().unwrap_or_else(|e| e.into_inner()) = Some(id.clone());
                     world.books.social.character = Some(id.clone());
-                    self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
+                    if self.home_on {
+                        // realmHome.js openHomeBoot: a home's token, then the hello on the home's socket
+                        let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                        let body = dfo_net::realm_session::home_token_body(&id);
+                        self.rt.spawn(async move {
+                            let v = account.call(secret.as_deref(), "/v1/auth/token", Some(&body), false).await;
+                            let _ = tx.send(Done::HomeToken(id, v));
+                        });
+                    } else {
+                        self.call("/v1/realm/join".into(), Some(json!({ "id": id })), Done::Joined);
+                    }
                 }
             }
         }
@@ -417,6 +506,19 @@ impl Driver {
                     Err(_) => self.front.lock().refused(account_refusal_text("server")),
                 },
             },
+            Done::HomeToken(id, v) => {
+                // homeToken: a token that names the character, in play or at rest
+                match (Self::refusal(&v), v["data"]["token"].as_str()) {
+                    (None, Some(tok)) => {
+                        let mark = dfo_net::realm_session::new_mark(|| (rand01() * 256.0) as u8);
+                        self.home = Some(dfo_net::realm_session::HomeSession::new(mark));
+                        self.home_tok = Some(tok.to_string());
+                        let url = dfo_net::realm_session::home_url(&self.relay_url, &id);
+                        self.relay_socks.open(HOME_SOCK, url);
+                    }
+                    (why, _) => self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string())),
+                }
+            }
             Done::Joined(v) => match Self::refusal(&v) {
                 Some(why) => self.back_to_pick(&why),
                 None => {
@@ -437,6 +539,9 @@ impl Driver {
                 }
             }
             Done::Minted { gs: false, sock, tok, why, .. } => {
+                if let Some(t) = &tok {
+                    self.staff.hidden = token_hidden(t);
+                }
                 if let Some(r) = self.relay.as_mut() {
                     r.on_minted(sock, tok, why, now);
                 }
@@ -513,12 +618,16 @@ impl Driver {
         self.relay = Some(relay);
         self.room = Some(room);
         // the save's entity: its stats, skills, career and effects as the sheet rules read them
-        let me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
+        let mut me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
+        // a realm character plays online (realmSaves.js restore's `_online`)
+        me.online = true;
         self.stats = motor_stats(&me);
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
         self.entity = Some(save.clone());
         self.worn = Some(crate::hosts::gs::pump::worn_of_save(save));
+        let items = save["items"].as_array().map_or(&[][..], Vec::as_slice);
+        self.owned = dfo_net::pane_feed::transport_owned(items, false);
         // the profession book reads as the save's character (`characterIdOf(playerEntity)`), from a new book each entry
         let character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
         super::prof::rejoined(&mut world.prof, character);
@@ -542,6 +651,17 @@ impl Driver {
         );
         player.spells = self.book.iter().map(book_spell).collect();
         world.set_player(Some(player));
+        // pkg-screens: src/ui/accountFlow.js's read on entry, whose shop and Aurum cards the shop window shows
+        if let Ok(ask) = dfo_net::account_routes::read_account() {
+            self.send_route(UiRoute::Account(ask), 0.0);
+        }
+        // src/net/guild/guildBook.js _refresh on entry: the character's guild read, so the guild window and the
+        // Player's `guild` hold it (dfo_net::guild_view); a character in none reads None
+        if let Some(c) = save["characterId"].as_str().filter(|c| !c.is_empty()) {
+            if let Ok(ask) = dfo_net::account_routes::account_guilds_mine(&json!(c)) {
+                self.send_route(UiRoute::Account(ask), 0.0);
+            }
+        }
         self.hello = HelloParts {
             stats: json!({ "speed": self.stats.speed, "running": self.stats.running, "swimming": self.stats.swimming,
                 "jump": jump_base(&me) }),
@@ -568,11 +688,62 @@ impl Driver {
         });
     }
 
-    fn pump_relay(&mut self, world: &mut NetWorld, now: f64) {
-        let Some(r) = self.relay.as_mut() else { return };
-        while let Some(ev) = self.relay_socks.poll() {
-            dfo_net::wire_io::feed_relay(r, ev, now);
+    /// pkg-staff feed: the follow's links each frame (src/net/staffHook.js createStaffHook `tick`): made for `target`
+    /// (None, or no relay: closed), the eye moved where `frame` says. The hub's `fol` words join [`StaffWords`].
+    /// Answers the follow tokens to ask for, `(sub, room)` each.
+    pub fn staff_follow(
+        &mut self,
+        target: Option<&str>,
+        frame: Option<&dfo_powers::staff::hook::EyeFrame>,
+        ly: f64,
+        now: f64,
+    ) -> Vec<(String, String)> {
+        let keep = self.staff_links.as_ref().is_some_and(|l| Some(l.target()) == target) && self.relay.is_some();
+        if !keep {
+            if let Some(mut l) = self.staff_links.take() {
+                l.close(now);
+            }
+            if let (Some(t), true) = (target, self.relay.is_some()) {
+                let handle = self.rt.handle().clone();
+                let make = Box::new(move || -> Box<dyn Sockets> {
+                    let _g = handle.enter();
+                    Box::new(WireSockets(dfo_net::wire_io::Wire::new()))
+                });
+                self.staff_links =
+                    Some(super::staff_link::StaffLinks::new(&self.relay_url, t, make, Box::new(|| fresh(24))));
+            }
         }
+        let Some(l) = self.staff_links.as_mut() else { return Vec::new() };
+        {
+            let _g = self.rt.enter();
+            l.tick(now, frame, ly);
+        }
+        self.staff.follow.append(&mut l.words);
+        l.take_asks()
+    }
+
+    /// pkg-staff feed: a follow token answered for `room` (None: refused), handed to the link waiting on it.
+    // shortcut: nothing answers the `staff`/`token` intent yet - the JS asks the Staff Panel (staffHook.js askToken),
+    // which mints on a live staff session (server-account/src/staffFollow.js /v1/staff/follow). Wire it when the
+    // native client holds a staff session; until then every follow link's hello waits and goes out tokenless (late).
+    #[allow(dead_code)]
+    pub fn staff_token(&mut self, room: &str, tok: Option<String>, now: f64) {
+        if let Some(l) = self.staff_links.as_mut() {
+            l.token(room, tok, now);
+        }
+    }
+
+    fn pump_relay(&mut self, world: &mut NetWorld, now: f64) {
+        while let Some(ev) = self.relay_socks.poll() {
+            let home = matches!(ev, SockEvent::Open(s) | SockEvent::Text(s, _) | SockEvent::Error(s) | SockEvent::Closed(s, ..) if s == HOME_SOCK);
+            if home {
+                self.home_heard(ev, world, now);
+            } else if let Some(r) = self.relay.as_mut() {
+                dfo_net::wire_io::feed_relay(r, ev, now);
+            }
+        }
+        self.home_tick(world, now);
+        let Some(r) = self.relay.as_mut() else { return };
         r.tick(now);
         let mut mints = Vec::new();
         for e in r.take_effects() {
@@ -589,11 +760,28 @@ impl Driver {
             self.mint(false, sock, room);
         }
         let Some(r) = self.relay.as_mut() else { return };
+        // pkg-dungeon: the body reader's peeks ride the hit lane (bodyLootHost.js update's `hit(peekFrame)`)
+        for p in self.body_peeks.drain(..) {
+            r.send_hit(&p, now);
+        }
         for e in r.take_events() {
             world.heard_relay(&e);
+            // pkg-dungeon: a hit frame with records answers a peek (bodyLootHost.js onHit's `br`)
+            if let Event::Feature { on: "onHit", args } = &e {
+                if let (Some(from), Some(d)) = (args.first().and_then(Value::as_str), args.get(1)) {
+                    if ["br", "bp", "bq"].iter().any(|k| d.get(*k).is_some_and(Value::is_array)) {
+                        self.body_answers.push((from.to_owned(), d.clone()));
+                    }
+                }
+            }
             // gsout: the referee's word, for the PvP hosts
             if let Event::Feature { on: "onWildRef", args } = &e {
                 self.wref.extend(args.first().cloned());
+            }
+            self.staff.heard(&e);
+            // naval: the hub's word of the fleets
+            if let Event::Feature { on: "onWdun", args } = &e {
+                self.wdun.extend(args.first().cloned());
             }
             // the welcome names the game server (`gs`): the seat is made once, as gsShadowHost's host is
             if let (Event::Welcomed { .. }, None, Some(url)) = (&e, &self.gs, &r.gs_at) {
@@ -647,9 +835,19 @@ impl Driver {
                     self.said.push(dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL.to_string());
                     continue;
                 }
+                Intent::LevelUp(a) => {
+                    self.level_ask(world, *a);
+                    continue;
+                }
+                Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
-                    world.route_ui(ask, &links)
+                    let route = world.route_ui(ask, &links);
+                    // pkg-screens: a classic screen's own step, taken on the save as the JS page takes it
+                    if matches!(route, UiRoute::Local(_)) {
+                        self.local_step(ask, world);
+                    }
+                    route
                 }
                 other => match dfo_net::acts::act_route(other, books) {
                     Some(r) => r,
@@ -658,6 +856,290 @@ impl Driver {
             };
             self.send_route(route, now);
         }
+    }
+
+    /// The classic screens' steps on this client ([`super::steps`]): the save changed, and the sheet the windows read
+    /// rebuilt from it (its notes, its spells).
+    fn local_step(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) {
+        use dfo_intent::WorldSource;
+        let Some(save) = self.entity.as_mut() else { return };
+        if !super::steps::apply(ask, save, &mut self.book) {
+            return;
+        }
+        if let Some(mut p) = world.player().cloned() {
+            p.notes = super::sheet::notes_of(save);
+            p.finished = super::sheet::finished_of(save);
+            p.spells = self.book.iter().map(book_spell).collect();
+            world.set_player(Some(p));
+        }
+    }
+
+    /// The home's socket's words (realmHome.js helloHome, createHomeSession onFrame).
+    fn home_heard(&mut self, ev: SockEvent, world: &mut NetWorld, now: f64) {
+        let Some(h) = self.home.as_mut() else { return };
+        let events = match ev {
+            SockEvent::Open(_) => {
+                let hello = h.hello(self.home_tok.as_deref().unwrap_or_default(), now);
+                self.relay_socks.send(HOME_SOCK, hello);
+                return;
+            }
+            SockEvent::Text(_, text) => {
+                let (events, out) = h.heard(&text);
+                for f in out {
+                    self.relay_socks.send(HOME_SOCK, f);
+                }
+                events
+            }
+            SockEvent::Closed(_, code, why) => h.closed(code, (!why.is_empty()).then_some(why.as_str())),
+            SockEvent::Error(_) => h.closed(1006, None),
+            _ => return,
+        };
+        self.home_events(events, world, now);
+    }
+
+    fn home_tick(&mut self, world: &mut NetWorld, now: f64) {
+        let Some(h) = self.home.as_mut() else { return };
+        let (events, out) = h.tick(now);
+        for f in out {
+            self.relay_socks.send(HOME_SOCK, f);
+        }
+        self.home_events(events, world, now);
+    }
+
+    fn home_events(&mut self, events: Vec<dfo_net::realm_session::HomeEvent>, world: &mut NetWorld, now: f64) {
+        use dfo_net::realm_session::HomeEvent;
+        for e in events {
+            match e {
+                // openHomeBoot: the save the home handed over, parsed as a join's boot parses it
+                HomeEvent::Ready(r) => {
+                    let Some(id) = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone() else { continue };
+                    let mut save: Value = serde_json::from_str(&r.text).unwrap_or(Value::Null);
+                    if !save.is_object() {
+                        self.back_to_pick(account_refusal_text("no-data"));
+                        continue;
+                    }
+                    save["characterId"] = json!(id);
+                    if let Some(o) = save.as_object_mut() {
+                        o.shift_remove(dfo_net::realm_session::HOME_STAMP_FIELD);
+                    }
+                    let maps = maps_bytes();
+                    let maps = maps.as_ref().and_then(|[m, c, p]| dfo_assets::maps::MapsFile::new(m, c, p).ok());
+                    match SavePlace::of(&save, maps.as_ref()) {
+                        Some(place) => self.enter(place, &save, world, now),
+                        None => self.back_to_pick(account_refusal_text("no-data")),
+                    }
+                }
+                HomeEvent::Did { n, answer, .. } if self.acts_asked.iter().any(|(m, _)| *m == n) => {
+                    self.acts_asked.retain(|(m, _)| *m != n);
+                    self.act_answered(answer, world);
+                }
+                HomeEvent::Did { n, answer, late } if self.level_asked == Some(n) || late => {
+                    self.level_asked = None;
+                    self.level_answered(answer, world);
+                }
+                HomeEvent::Did { .. } | HomeEvent::Change(_) => {}
+                HomeEvent::Lost(why) => {
+                    self.level_asked = None;
+                    if self.place.is_none() {
+                        self.back_to_pick(account_refusal_text(&why));
+                    }
+                }
+            }
+        }
+    }
+
+    /// pkg-screens: a classic screen's press that is a realm act (src/systems/realmActs.js doAct through the home's
+    /// `do`): the tavern's room (serviceAsk.js rentThroughHome: `rentRoom`), the spellbook's purchase and new name
+    /// (bookActs.js bookAct: `spellBuy`, `spellEdit`). Whether the press was one of these (then it is answered here).
+    fn screen_act(&mut self, ask: &dfo_intent::UiAsk) -> bool {
+        let n = |i: usize| ask.args.get(i).and_then(|a| a.parse::<f64>().ok());
+        let (k, a): (&'static str, Value) = match (ask.screen.as_str(), ask.verb.as_str()) {
+            // the room's map, building, nights, quality and the order's free room, as the tavern's opener hands them
+            ("tavern", "room") => match (n(0), n(1), n(2)) {
+                (Some(m), Some(b), Some(d)) => {
+                    let k = i64::from(n(4).is_some_and(|f| f != 0.0));
+                    (
+                        "rentRoom",
+                        json!({ "m": m as i64, "b": b as i64, "d": d as i64, "q": n(3).unwrap_or(0.0) as i64, "k": k }),
+                    )
+                }
+                // shortcut: the tavern's opener (the doors branch) hands no building yet; nothing is asked
+                _ => return false,
+            },
+            // spellbookWindow.js confirmTrade: the shop's index, the hall's quality and its band
+            ("spellbook", "buy") => {
+                let Some(i) = n(0) else { return false };
+                // loadSpellsForSale: the file's spells, none of its internal ('!') ones, by name
+                let mut offer: Vec<_> = std_spells().into_iter().filter(|r| !r.name.starts_with('!')).collect();
+                offer.sort_by(|a, b| a.name.cmp(&b.name));
+                offer.dedup_by_key(|r| r.index);
+                let Some(r) = offer.get(i as usize) else { return false };
+                // shortcut: the hall's quality (0) and band (1) until the guild's host hands them
+                ("spellBuy", json!({ "s": r.index, "q": 0, "f": 1 }))
+            }
+            // spellbookWindow.js renameButton: `{ x, m }`
+            ("spellbook", "rename") => match (n(0), ask.args.get(1)) {
+                (Some(x), Some(m)) => ("spellEdit", json!({ "x": x as i64, "m": m })),
+                _ => return false,
+            },
+            _ => return false,
+        };
+        // doAct: a money act carries an id of its own (actIdOf, 8 random bytes in hex)
+        let a = if matches!(k, "spellBuy" | "rentRoom") {
+            let mut a = a;
+            a["i"] = json!(fresh(16).to_lowercase());
+            a
+        } else {
+            a
+        };
+        let home = self.home.as_mut().filter(|h| h.ready && h.lost.is_none());
+        let Some(h) = home else {
+            self.said.push("The realm did not answer. Try again in a moment.".into());
+            return true;
+        };
+        match h.act(k, a, wall_ms()) {
+            Some((n, frame)) => {
+                self.acts_asked.push((n, k));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("Wait for the realm to answer your last change.".into()),
+        }
+        true
+    }
+
+    /// The home's answer to a screen's act (realmActs.js answered): the fields its rule moved written into the save,
+    /// and the sheet the windows read rebuilt (its spells); a no said as the realm's words.
+    fn act_answered(&mut self, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+        use dfo_net::realm_session::ActAnswer;
+        match answer {
+            ActAnswer::Yes { set, .. } => {
+                let Some(save) = self.entity.as_mut() else { return };
+                for (k, v) in set.iter() {
+                    save[k.as_str()] = v.clone();
+                }
+                self.book = book_of(save, &std_spells());
+                if let Some(mut p) = dfo_intent::WorldSource::player(world).cloned() {
+                    p.spells = self.book.iter().map(book_spell).collect();
+                    world.set_player(Some(p));
+                }
+            }
+            no => self.level_answered(no, world),
+        }
+    }
+
+    /// The home's answer to the level-up (realmActs.js answered): on a yes the rule runs here too, then the server's
+    /// fields are written as it answered them; a no says the rule's refusal, the judge's words, or the realm's line.
+    fn level_answered(&mut self, answer: dfo_net::realm_session::ActAnswer, world: &mut NetWorld) {
+        use dfo_net::realm_session::ActAnswer;
+        match answer {
+            ActAnswer::Yes { set, .. } => {
+                self.level_run_here(world);
+                if let Some(save) = self.entity.as_mut() {
+                    for (k, v) in set.iter() {
+                        save[k.as_str()] = v.clone();
+                    }
+                }
+                self.level_shown(world);
+            }
+            ActAnswer::No { why } => {
+                // wordsOf: words a player can read; a short code reads as the realm's line (codeText)
+                let words = why.len() <= 200 && why.trim().contains(' ');
+                self.said.push(match why.as_str() {
+                    _ if words => why,
+                    "timeout" => "The realm has not answered yet.".into(),
+                    "offline" | "busy" | "unkept" => "The realm did not answer. Try again in a moment.".into(),
+                    _ => "The realm refused this change. Try again later.".into(),
+                });
+            }
+        }
+    }
+
+    /// The level-up rollout's presses. A raise or a lower moves the screens' spread (CLIENT-DECIDES: the points'
+    /// placing is the player's, and the act's refusal judges it). Ascend asks src/systems/realmActs.js:doAct's
+    /// `levelUp` act (`{ to, s }`): through the home's `do` when a home holds the character, its rule's refusal said
+    /// first; with none, the rule runs here (doAct's `runHere`, levelUpAct.js:levelUpAct).
+    // shortcut: with no home the level stands for this session only (the join's write is realm_saves.rs's, not yet
+    // driven here); upgrade once the driver drives it.
+    fn level_ask(&mut self, world: &mut NetWorld, a: dfo_intent::LevelAsk) {
+        use dfo_intent::LevelAsk;
+        let Some(me) = self.me() else { return };
+        let pool = dfo_sheet::level::ONLINE_BONUS_POOL as i32 - self.spread.iter().sum::<i32>();
+        match a {
+            LevelAsk::Raise(i) if i < 8 && pool > 0 => self.spread[i] += 1,
+            LevelAsk::Lower(i) if i < 8 && self.spread[i] > 0 => self.spread[i] -= 1,
+            LevelAsk::Ascend if self.level_asked.is_some() => return,
+            LevelAsk::Ascend => {
+                let to = me.level_or1() as i64 + 1;
+                let home = self.home.as_mut().filter(|h| h.ready && h.lost.is_none());
+                if let Some(h) = home {
+                    let ask = dfo_sheet::level::LevelUpAsk {
+                        to: Some(to as f64),
+                        s: Some(self.spread.iter().map(|&n| f64::from(n)).collect()),
+                    };
+                    if let Some(why) = dfo_sheet::level::level_up_refusal(&me, Some(&ask)) {
+                        self.said.push(why.text());
+                        return;
+                    }
+                    let args = dfo_net::realm_session::level_up_args(to, &self.spread);
+                    match h.act("levelUp", args, wall_ms()) {
+                        Some((n, frame)) => {
+                            self.level_asked = Some(n);
+                            self.relay_socks.send(HOME_SOCK, frame);
+                        }
+                        None => self.said.push("Wait for the realm to answer your last change.".into()),
+                    }
+                    return;
+                }
+                self.level_run_here(world);
+            }
+            _ => return,
+        }
+        self.level_shown(world);
+    }
+
+    /// The save's entity as the sheet rules read it: a realm character plays online (`entity._online`).
+    fn me(&self) -> Option<Character> {
+        let save = self.entity.as_ref()?;
+        let mut me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
+        me.online = true;
+        Some(me)
+    }
+
+    /// levelUpAct.js:levelUpAct on the save's entity with the spread placed, its line said, and the fields it moved
+    /// written into the save.
+    fn level_run_here(&mut self, world: &mut NetWorld) {
+        let (Some(mut me), Some(_)) = (self.me(), dfo_intent::WorldSource::player(world)) else { return };
+        let ask = dfo_sheet::level::LevelUpAsk {
+            to: Some(me.level_or1() + 1.0),
+            s: Some(self.spread.iter().map(|&n| f64::from(n)).collect()),
+        };
+        let r = dfo_sheet::level::level_up_act(&mut me, &ask);
+        self.said.push(r.text);
+        let Some(save) = self.entity.as_mut().filter(|_| r.ok) else { return };
+        self.spread = [0; 8];
+        save["level"] = json!(me.level.num());
+        save["maxHealth"] = json!(me.max_health.num());
+        save["health"] = json!(me.health.num());
+        save["currentLevelUpSkillSum"] = json!(me.current_level_up_skill_sum.num());
+        save["readyToLevelUp"] = json!(me.ready_to_level_up.truthy());
+        save["pendingLevel"] = Value::Null;
+        save["pendingBonusPool"] = Value::Null;
+        let stats_held = save["stats"].is_object();
+        for s in Stat::ALL.into_iter().filter(|_| stats_held) {
+            save["stats"][s.key()] = json!(me.stats.as_ref().map_or(0.0, |st| st.or0(s)));
+        }
+    }
+
+    /// The Player's level, attributes and rollout read again from the save: the window closes once no level is owed.
+    fn level_shown(&mut self, world: &mut NetWorld) {
+        let (Some(me), Some(mut p)) = (self.me(), dfo_intent::WorldSource::player(world).cloned()) else { return };
+        p.level = me.level.num() as i32;
+        for (k, s) in Stat::ALL.iter().enumerate() {
+            let permanent = me.stats.as_ref().map_or(0.0, |st| st.or0(*s));
+            p.stats[k] = (live_stat(&me, *s) as i32, permanent as i32);
+        }
+        p.level_up = super::sheet::level_up_of(&me, &self.spread);
+        world.set_player(Some(p));
     }
 
     /// A gathering host's harvest (`book.harvest(req)`, `req` its JSON): sent to `accountProf.harvest` as the book's
@@ -680,6 +1162,34 @@ impl Driver {
             let _ = tx.send(Done::Harvest(Box::new((req, rid, v))));
         });
     }
+
+    // pkg-panels-open: begin
+    /// Dispatch a relay session's named send (the JS `relay.<send>(...)` calls).
+    fn relay_send(&mut self, send: &str, arg: &Value, now: f64) {
+        let Some(r) = self.relay.as_mut() else { return };
+        let pair = |a: &Value| {
+            (a.get(0).and_then(Value::as_str).unwrap_or("").to_string(), a.get(1).cloned().unwrap_or(Value::Null))
+        };
+        match send {
+            "send_social" => {
+                r.send_social(arg, now);
+            }
+            "send_directed" => {
+                let (t, d) = pair(arg);
+                r.send_directed(&t, &d, now);
+            }
+            "send_eg" => {
+                let (k, f) = pair(arg);
+                r.send_eg(&k, &f, now);
+            }
+            "send_relay_cfg" => {
+                r.send_relay_cfg(arg, now);
+            }
+            // shortcut: other named sends are dropped; add each when a route emits it.
+            _ => {}
+        }
+    }
+    // pkg-panels-open: end
 
     fn send_route(&mut self, route: UiRoute, now: f64) {
         match route {
@@ -710,9 +1220,7 @@ impl Driver {
                     self.send_route(r, now);
                 }
             }
-            // shortcut: the relay session's named sends (send_social, send_eg ...) are not dispatched by name yet;
-            // wire each when its window is driven online.
-            UiRoute::RelaySend { .. } => {}
+            UiRoute::RelaySend { send, arg } => self.relay_send(send, &arg, now), // pkg-panels-open
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
@@ -774,6 +1282,19 @@ pub(crate) mod tests_support {
 mod tests {
     use super::tests_support::{Hand, Scripted};
     use super::*;
+
+    #[test]
+    fn the_hubs_staff_words_are_kept_for_the_staff_hosts() {
+        let mut w = StaffWords::default();
+        w.heard(&Event::Law { kind: "frozen".into(), value: json!({ "until": 1900000000 }) });
+        w.heard(&Event::Law { kind: "muted".into(), value: json!({ "until": 5 }) });
+        w.heard(&Event::StaffNudge(3));
+        w.heard(&Event::Feature { on: "onFollow", args: vec![json!({ "k": "w" })] });
+        assert_eq!(w.frozen, Some(1.9e9));
+        assert!(w.nudged);
+        assert_eq!(w.follow, vec![json!({ "k": "w" })]);
+        assert!(token_hidden("h.eyJoZCI6MX0.s") && !token_hidden("h.eyJoZCI6MH0.s") && !token_hidden("bad"));
+    }
     use dfo_net::identity::{MemStorage, SESSION_KEY};
 
     fn driver(answers: Vec<(String, u16, Value)>, store: Arc<MemStorage>, front: &Front) -> Driver {

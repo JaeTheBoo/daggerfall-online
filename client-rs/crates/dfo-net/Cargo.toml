@@ -41,6 +41,7 @@ dfo-actors = { path = "../dfo-actors" }
 dfo-hosts = { path = "../dfo-hosts" }
 dfo-scene = { path = "../dfo-scene" }
 dfo-ui-panes = { path = "../dfo-ui-panes" }
+dfo-ui-desk = { path = "../dfo-ui-desk" }
 dfo-ui-cards = { path = "../dfo-ui-cards" }
 # the staff message box's book (net/staffMessages.js) and the purse with its letters (court.js totalGoldAmount)
 dfo-powers = { path = "../dfo-powers" }
@@ -52,6 +53,9 @@ dfo-quest = { path = "../dfo-quest" } # pkg-panels-acct: the questlines' records
 getrandom = "0.3"
 # an approved POI asset is the bytes its sha256 names (poi_feed.rs, as poiFeed.js digests them)
 sha2 = "0.10"
+# realm_saves.rs packUnsent: the device's copy of a large save, gzip in base64
+flate2 = "1"
+base64 = "0.22"
 # the profession book (net/profBook.js) and the nodes' law (net/nodeLaw.js) the gathering ground stands from (prof_ground.rs)
 dfo-trades = { path = "../dfo-trades" }
 dfo-rulesg = { path = "../dfo-rulesg" }

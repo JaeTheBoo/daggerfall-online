@@ -118,6 +118,132 @@ pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option
     ground.character = character;
 }
 
+/// The Professions window's rows online (src/ui/professions/profPages.js and craftHall.js over the book the service
+/// answered): each track's rank, bar and XP line, and the Stores' counts. A snapshot of the book, made each frame.
+// shortcut: the stations, recipes, specialisation cards and first-time standings need the recipe law's tables in the
+// client; they stand empty until a station's rows are served (stationHere is false, so no station page opens).
+pub struct Hall {
+    tracks: serde_json::Map<String, Value>,
+    stores: serde_json::Map<String, Value>,
+}
+
+impl Hall {
+    pub fn of(book: &ProfBook) -> Hall {
+        Hall { tracks: book.state.tracks.clone(), stores: book.state.stores.clone() }
+    }
+
+    /// A track's row (`trackHeader`): `trackBar`, `xpLine` and `toNextWords` under the crafter's limit.
+    fn row(&self, id: &str, gathering: bool) -> dfo_ui_systems::professions::ProfRow {
+        use dfo_trades::professions::law::{craft_limit_of, profession_name, rank_name, xp_for_rank, PROF_RANK_MAX};
+        use dfo_ui_systems::professions::hall::number;
+        let t = self.tracks.get(id);
+        let xp = t.and_then(|t| t.get("xp")).and_then(Value::as_f64).unwrap_or(0.0);
+        let rank = t.and_then(|t| t.get("rank")).and_then(Value::as_f64).unwrap_or(0.0);
+        let limit = craft_limit_of(self.tracks.values(), id);
+        let held = !limit.by.is_empty() && rank >= limit.rank;
+        let full = rank >= PROF_RANK_MAX || held;
+        let (floor, next) = (xp_for_rank(rank), xp_for_rank(rank + 1.0));
+        let bar = if full { 1.0 } else { (xp - floor).max(0.0) / (next - floor).max(1.0) };
+        let n = |x: f64| number(x as i64);
+        let mut xp_line = if rank >= PROF_RANK_MAX {
+            format!("{} XP - Master", n(xp))
+        } else if held {
+            let cap = limit.cap.max(xp);
+            format!("{} / {} XP - the crafter's limit holds it at rank {}", n(xp), n(cap), limit.rank)
+        } else {
+            format!("{} / {} XP", n(xp), n(next))
+        };
+        if !full {
+            xp_line += &format!(" · {} XP to rank {}", n((next - xp).max(0.0)), rank + 1.0);
+        }
+        dfo_ui_systems::professions::ProfRow {
+            id: id.into(),
+            name: profession_name(id).into(),
+            gathering,
+            rank: rank as i64,
+            rank_name: rank_name(rank).into(),
+            bar,
+            xp_line,
+            firsts: String::new(),
+        }
+    }
+}
+
+impl dfo_ui_systems::professions::ProfState for Hall {
+    fn professions(&self) -> Vec<dfo_ui_systems::professions::ProfRow> {
+        dfo_trades::professions::law::PROFESSIONS.iter().map(|p| self.row(p.id, p.kind == "gathering")).collect()
+    }
+    fn pane(&self, id: &str) -> dfo_ui_systems::professions::ProfPane {
+        let row = self.row(id, dfo_trades::professions::law::is_gathering(id));
+        dfo_ui_systems::professions::ProfPane {
+            crafting: !row.gathering,
+            row,
+            limit_rule: self.limit_rule(),
+            ..Default::default()
+        }
+    }
+    fn crafts(&self) -> Vec<dfo_ui_systems::professions::ProfRow> {
+        self.professions().into_iter().filter(|p| !p.gathering).collect()
+    }
+    fn limit_rule(&self) -> String {
+        use dfo_trades::professions::law::{rank_of_xp, JOURNEYMAN_RANK, PROFESSIONS};
+        let past: Vec<String> = PROFESSIONS
+            .iter()
+            .filter(|p| p.kind == "crafting")
+            .filter(|p| {
+                let xp = self.tracks.get(p.id).and_then(|t| t.get("xp")).and_then(Value::as_f64).unwrap_or(0.0);
+                rank_of_xp(xp) > JOURNEYMAN_RANK
+            })
+            .map(|p| p.id.to_string())
+            .collect();
+        dfo_scenerules::ui::top::craft_xp_words::limit_rule_line(&past)
+    }
+    fn station_here(&self) -> bool {
+        false
+    }
+    fn stations(&self) -> Vec<dfo_ui_systems::professions::StationView> {
+        Vec::new()
+    }
+    fn recipe(&self, _station: &str, _recipe: &str) -> Option<dfo_ui_systems::professions::RecipeDetail> {
+        None
+    }
+    fn stores(&self) -> Vec<dfo_ui_systems::professions::hall::StoreEntry> {
+        use dfo_trades::professions::materials::material;
+        let int = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0) as i64;
+        self.stores
+            .iter()
+            .map(|(k, v)| {
+                let m = material(k);
+                dfo_ui_systems::professions::hall::StoreEntry {
+                    material: k.clone(),
+                    // shortcut: the material's label needs the item rules (items.rs material_label); the key stands
+                    // in until the window's rows carry the label.
+                    name: k.clone(),
+                    family: m.as_ref().map(|m| m.family.to_string()),
+                    tier: m.as_ref().map_or(0, |m| m.tier as i64),
+                    value: m.as_ref().map_or(0, |m| m.value as i64),
+                    own: int(v, "own"),
+                    bought: int(v, "bought"),
+                    ..Default::default()
+                }
+            })
+            .collect()
+    }
+    fn families(&self) -> Vec<(String, String)> {
+        let f = dfo_trades::professions::materials::MATERIAL_FAMILIES;
+        f.iter().map(|(a, b)| ((*a).into(), (*b).into())).collect()
+    }
+    fn withdrawable(&self, _material: &str) -> bool {
+        false
+    }
+    fn stores_empty(&self) -> String {
+        "Your Stores are empty. What you gather online goes here. Press the use key at an herb patch, a tree, an ore vein, a boulder or a creature you killed, or in water with a net. You can also use the matching tool from your hotbar or a quick slot. Tools used from your pack gather nothing.".into()
+    }
+    fn gentle(&self) -> bool {
+        false
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -158,5 +284,23 @@ mod tests {
         assert!(a.ask.path.contains("prof"), "{}", a.ask.path);
         g.heard(a.id, &state, 3000.0);
         assert!(g.book.taken("herb:1:2:3:0", "herbs"), "the harvest the service kept stands taken again");
+    }
+
+    #[test]
+    fn the_hall_shows_the_tracks_and_stores_the_service_answered() {
+        use dfo_ui_systems::professions::ProfState;
+        let mut book = ProfBook::new(0.0);
+        book.state.tracks.insert("mining".into(), json!({ "profession": "mining", "xp": 1000, "rank": 10 }));
+        book.state.stores.insert("ore:iron".into(), json!({ "material": "ore:iron", "own": 4, "bought": 1 }));
+        let h = Hall::of(&book);
+        let rows = h.professions();
+        assert_eq!(rows.len(), 10);
+        let m = &rows[0];
+        assert_eq!((m.id.as_str(), m.rank, m.rank_name.as_str()), ("mining", 10, "Novice"));
+        assert_eq!(m.xp_line, "1,000 / 1,210 XP · 210 XP to rank 11");
+        assert_eq!(rows[1].xp_line, "0 / 10 XP · 10 XP to rank 1");
+        let s = h.stores();
+        assert_eq!((s[0].own, s[0].bought), (4, 1));
+        assert!(h.limit_rule().starts_with("Only 2 crafts"));
     }
 }

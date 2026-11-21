@@ -302,9 +302,22 @@ impl ScreenArt {
 
     /// The automap's source: the place's floors and roofs from above (`scene` about the eye's height), read when the
     /// automap opens; its picture is made at the camera's first view.
-    pub fn make_plan(&mut self, scene: &SceneData, eye_y: f32, town: Option<&TownMap>, mode: ViewMode) {
+    /// `seen`, inside a dungeon: the meshes the reveal has seen; the plan draws only those (automapWindow.js draws
+    /// the record's revealed models). None draws every mesh.
+    pub fn make_plan(
+        &mut self,
+        scene: &SceneData,
+        eye_y: f32,
+        town: Option<&TownMap>,
+        mode: ViewMode,
+        seen: Option<&std::collections::HashSet<usize>>,
+    ) {
         self.layout = town.map(|t| town_layout(t, mode));
-        self.plan_tris = if self.layout.is_some() { Vec::new() } else { plan_tris(scene, eye_y) };
+        self.plan_tris = match (&self.layout, seen) {
+            (Some(_), _) => Vec::new(),
+            (None, Some(k)) => plan_tris_of(scene, eye_y, &|i| k.contains(&i)),
+            (None, None) => plan_tris(scene, eye_y),
+        };
         self.plan_view = None;
     }
 
@@ -398,8 +411,13 @@ fn town_layout(t: &TownMap, mode: ViewMode) -> UiImage {
 /// The scene's floors and roofs seen from above: each triangle that is not a wall, placed by its mesh's model
 /// matrix and shaded lighter the higher it stands over the eye's floor.
 pub fn plan_tris(scene: &SceneData, eye_y: f32) -> Vec<PlanTri> {
+    plan_tris_of(scene, eye_y, &|_| true)
+}
+
+/// [`plan_tris`] over the meshes `keep` names by index.
+pub fn plan_tris_of(scene: &SceneData, eye_y: f32, keep: &dyn Fn(usize) -> bool) -> Vec<PlanTri> {
     let mut out = Vec::new();
-    for mesh in &scene.meshes {
+    for (_, mesh) in scene.meshes.iter().enumerate().filter(|(i, _)| keep(*i)) {
         let m = mesh.model;
         let at = |i: u32| {
             let p = &mesh.positions[i as usize * 3..i as usize * 3 + 3];
@@ -433,6 +451,10 @@ pub struct TravelWorld {
     /// BAY-OWN: the classic map's pages are the Bay's (1000 x 500 pixels), so is POLITIC.PAK.
     politic: Vec<i32>,
     places: HashMap<(i32, i32), travelmap::Place>,
+    /// Each place's discovery key and MAPS.BSA's baked Discovered bit, by pixel.
+    keys: HashMap<(i32, i32), (u32, bool)>,
+    /// The character's discovered set (Player::discovered); None: every place shows.
+    pub known: Option<std::collections::HashSet<u32>>,
     names: HashMap<i32, Places>,
     /// Each region's place by its map table row: its pixel.
     pixels: HashMap<(i32, usize), (i32, i32)>,
@@ -452,12 +474,14 @@ impl TravelWorld {
         let politic =
             (0..BAY_H).flat_map(|y| (0..BAY_W).map(move |x| (x, y))).map(|(x, y)| maps.politic_index(x, y)).collect();
         let (mut places, mut names, mut pixels) = (HashMap::new(), HashMap::<i32, Vec<_>>::new(), HashMap::new());
+        let mut keys = HashMap::new();
         for r in 0..maps.region_count() {
             let Ok(reg) = maps.region(r) else { continue };
             for (i, e) in reg.map_table.iter().enumerate() {
                 let px = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
                 let name = reg.map_names[i].clone();
-                // shortcut: every place shows as discovered; the seam carries no discovered set yet.
+                // discovery.js discoveryKeyOf: a Bay id keeps its low 20 bits
+                keys.insert(px, ((e.map_id as u32) & 0xfffff, e.discovered));
                 places.insert(
                     px,
                     travelmap::Place {
@@ -471,7 +495,7 @@ impl TravelWorld {
                 pixels.insert((r as i32, i), px);
             }
         }
-        Ok(TravelWorld { politic, places, names, pixels, player: None, marks: Vec::new() })
+        Ok(TravelWorld { politic, places, keys, known: None, names, pixels, player: None, marks: Vec::new() })
     }
 
     /// The pixel of a region's place by its map table row: where a travel request goes.
@@ -488,8 +512,15 @@ impl TravelMapState for TravelWorld {
             0
         }
     }
+    /// travelMapWindow.js checkLocationDiscovered: the character's set (discovery.js hasDiscoveredLocationId) or the
+    /// baked MapTable bit; with no set every place shows.
+    // shortcut: the guild-hall ids (isHallMapId) are not told apart; they have no Bay map row today.
     fn place_at(&self, x: i32, y: i32) -> Option<travelmap::Place> {
-        self.places.get(&(x, y)).cloned()
+        let mut p = self.places.get(&(x, y)).cloned()?;
+        if let (Some(known), Some(&(key, baked))) = (&self.known, self.keys.get(&(x, y))) {
+            p.discovered = baked || known.contains(&key);
+        }
+        Some(p)
     }
     fn player_pixel(&self) -> Option<(i32, i32)> {
         self.player
@@ -534,6 +565,8 @@ mod tests {
             draws: vec![],
             model,
         };
+        let unseen = plan_tris_of(&SceneData { meshes: vec![mesh.clone()], billboards: vec![] }, 1.7, &|_| false);
+        assert!(unseen.is_empty(), "an unrevealed mesh draws nothing");
         let tris = plan_tris(&SceneData { meshes: vec![mesh], billboards: vec![] }, 1.7);
         assert_eq!(tris.len(), 2, "the wall is left out");
         assert_eq!(tris[0].xz[0], (10.0, 0.0), "placed by the model matrix");

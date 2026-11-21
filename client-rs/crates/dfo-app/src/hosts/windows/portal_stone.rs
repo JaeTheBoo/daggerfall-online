@@ -4,7 +4,10 @@
 //! a portal still open). Where the gate stands, the stone spent and the step through are the world's: its answer is
 //! said.
 
-use dfo_sysb::nr::portal_stone::{portal_hold, portal_hold_text, text, Holds};
+use dfo_items::Item;
+use dfo_sysb::nr::portal_stone::{
+    portal_hold, portal_hold_text, portal_stone_place, spend_portal_stone, text, Holds, Probe,
+};
 
 use super::feed::WindowRows;
 use super::{ask, WinOut};
@@ -12,7 +15,6 @@ use super::{ask, WinOut};
 pub const SCREEN: &str = "portalStone";
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("portalStone", "src/systems/portalStone.js:portalStonePlace, spendPortalStone (the gate's spot, the stone spent)"),
     ("portalStone", "src/ui/travel/travelMapDoor.js:travelMapDoorReady (the map's teleport pick from a host: no door)"),
     ("portalStone", "src/scenes/pvpFlagHost.js:pvpFightLeft (the combat lock's seconds)"),
 ];
@@ -56,6 +58,29 @@ fn refused_text(why: &str) -> Option<String> {
         "gone" => text::gone(),
         _ => return None,
     })
+}
+
+/// `standPortal`'s place (src/systems/portalStone.js `portalStonePlace`): along the facing, short of a wall, on the
+/// ground, off an event's ground; the spot, or the line why not (nothing is spent). CLIENT-DECIDES: a pre-check on
+/// the player's own collider; the world stands the gate and may still refuse.
+pub fn place_or_line(
+    feet: [f64; 3],
+    yaw: f64,
+    ground: Option<Probe>,
+    wall: Option<Probe>,
+    event_ground: &dyn Fn([f64; 3]) -> bool,
+) -> Result<[f64; 3], String> {
+    portal_stone_place(feet, yaw, ground, wall, event_ground).map_err(|why| refused_text(why).unwrap_or_default())
+}
+
+/// `standPortal`'s spend (src/systems/portalStone.js `spendPortalStone`), offline only: one stone off the stack at
+/// `at`, or the gone line. CLIENT-DECIDES: online the home spends its own copy.
+pub fn spend_or_line(list: &mut Vec<Item>, at: usize) -> Result<(), String> {
+    if spend_portal_stone(list, at) {
+        Ok(())
+    } else {
+        Err(text::gone())
+    }
 }
 
 #[derive(Default)]
@@ -128,5 +153,34 @@ mod tests {
         assert!(h.open_stone(&out_here, true).0);
         assert_eq!(h.stand(&out_here, 3, 4, "Wayrest").intents, vec![ask(SCREEN, "open", &["3", "4", "Wayrest"])]);
         assert_eq!(h.frame(&Opened).says, vec![text::opened("Wayrest")]);
+    }
+
+    #[test]
+    fn the_place_is_found_short_of_walls_and_off_events() {
+        // portalStone.js: PORTAL_AHEAD 2, PORTAL_WALL_GAP 0.6, PORTAL_MIN_AHEAD 1.2, PORTAL_GROUND_PROBE 3.
+        let flat = |_: [f64; 3], _: [f64; 3], _: f64| Some(1.0);
+        let none = |_: [f64; 3]| false;
+        let at = place_or_line([0.0, 0.0, 0.0], 0.0, Some(&flat), None, &none).unwrap();
+        assert_eq!(at, [0.0, 0.0, 2.0]);
+        let wall = |_: [f64; 3], _: [f64; 3], _: f64| Some(1.5);
+        assert_eq!(place_or_line([0.0; 3], 0.0, Some(&flat), Some(&wall), &none), Err(text::ROOM.to_string()));
+        assert_eq!(place_or_line([0.0; 3], 0.0, None, None, &none), Err(text::GROUND.to_string()));
+        let event = |_: [f64; 3]| true;
+        assert_eq!(place_or_line([0.0; 3], 0.0, Some(&flat), None, &event), Err(text::EVENT.to_string()));
+    }
+
+    #[test]
+    fn one_stone_is_spent_off_the_stack() {
+        let stone = |n: f64| {
+            let mut it = Item::new("misc", dfo_events::gate::spoils::PORTAL_STONE_TEMPLATE as i64);
+            it.set_num("stackCount", n);
+            it
+        };
+        let mut list = vec![stone(2.0)];
+        assert!(spend_or_line(&mut list, 0).is_ok());
+        assert_eq!(list.len(), 1);
+        assert!(spend_or_line(&mut list, 0).is_ok());
+        assert!(list.is_empty());
+        assert_eq!(spend_or_line(&mut list, 0), Err(text::gone()));
     }
 }

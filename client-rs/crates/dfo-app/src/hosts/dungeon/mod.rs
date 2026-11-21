@@ -97,6 +97,8 @@ pub struct DungeonHosts {
     pub pack: Option<Pack>,
     /// Peers' bodies as this reader sees them.
     pub bodies: BodyLoot,
+    /// pkg-dungeon: the owner's half of this page's foes' bodies.
+    pub own_bodies: body_loot::OwnBodies,
     /// The living world's companies met in the dungeon.
     pub divers: Divers,
     /// Whether the game server holds foes in the room the player stands in (the served doors' word); set by the client.
@@ -165,6 +167,7 @@ impl DungeonHosts {
         self.arc_out = Default::default();
         self.divers.clear();
         self.bodies.clear();
+        self.own_bodies.clear();
         let Some(place @ Place::Dungeon { .. }) = place else { return };
         let Some(d) = arena2.and_then(|a| site::dungeon_of(a, place)) else { return };
         let collider = collider_of(scene);

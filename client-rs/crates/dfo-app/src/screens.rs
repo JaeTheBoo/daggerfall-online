@@ -12,12 +12,15 @@
 //! it again, and what the player asks of the world (wear, drop, use, travel, ready a spell, answer a talk) goes to the
 //! [`WorldSource`] as an [`Intent`]. The windows are dfo-ui's; they decide nothing and neither does this.
 
+// pkg-screens: the full-screen widgets mounted on the world's word (death, blood, prison, loading, loot).
+pub mod mounted;
+
 use std::sync::LazyLock;
 
 use dfo_assets::book::BookFile;
 use dfo_intent::{
     Guild, GuildAsk, Hud, Intent, Item, LevelAsk, LevelUp, Place, Player, ShopAsk, ShopKind, Talk, Trade, TradeAsk,
-    TradeKind, Vendor, VendorAsk, WorldSource,
+    TradeKind, UiAsk, Vendor, VendorAsk, WorldSource,
 };
 use dfo_render::{wgpu, Gpu, SceneData};
 use dfo_ui::automap::{draw_window_marked, AutomapChrome, Chrome, Drag, Marked, Phase, Side, Table, ViewMode};
@@ -417,6 +420,21 @@ enum Ask {
     Edit(&'static str),
     /// A note: any press closes it.
     Note,
+    /// The character sheet's name field (charsheet.js:_showName).
+    SheetName,
+    /// The travel map's find field (travelMapWindow.js:_openFindBox).
+    TravelFind,
+    /// The travel map's list picker over these names (listPicker.js:ListPickerWindow).
+    TravelPick(Vec<String>),
+    /// The spellbook's rename field for spell `i` (spellbookWindow.js:_rename).
+    SpellRename(usize),
+    /// The journal's note field, added at entry `at` (questJournal.js:_enterNote).
+    JournalNote(i32),
+}
+
+/// A DFO window's request as a [`UiAsk`] intent: the client asks, the server decides.
+fn ui_ask(screen: &str, verb: &str, args: Vec<String>) -> Intent {
+    Intent::Ui(UiAsk { screen: screen.into(), verb: verb.into(), args })
 }
 
 /// One input as a window takes it: a key's down edge (`code` the JS's `e.code`), a press at native pixels (None off
@@ -471,6 +489,7 @@ pub struct Screens {
     pub cues: crate::sound::CueBus,
     /// A settings row asked for the Overhauls pane (a DFO window the host opens).
     pub overhauls: bool,
+    pub save_row: bool, // pkg-panels-open
     /// The start menu's Exit: the window closes.
     pub quit: bool,
     /// What the screens asked of the world, for the next tick.
@@ -484,6 +503,8 @@ pub struct Screens {
     clock: f64,
     /// The automap's top view is made at its next draw.
     plan_due: bool,
+    /// pkg-dungeon: the dungeon meshes the automap reveal has seen, for the classic window's plan (None outside).
+    pub dungeon_seen: Option<std::collections::HashSet<usize>>,
     /// The town map's view mode: it outlives a close, as the JS window's module-scope mode does.
     map_mode: ViewMode,
     /// The town map's background a hotkey picked (`extautomap::BACKGROUND_NAMES`), kept across closes as the JS's
@@ -808,7 +829,10 @@ impl JournalState for Shows<'_> {
         let entries = match mode {
             JournalMode::ActiveQuests => &self.ctx.player.quests,
             JournalMode::Notebook => &self.ctx.player.notes,
-            JournalMode::FinishedQuests | JournalMode::Messages => return Vec::new(),
+            JournalMode::FinishedQuests => &self.ctx.player.finished,
+            // notebook.js: the messages are the unsaved ring (`messages`, never in the save), empty after a load;
+            // shortcut: online the quest machine's messages do not reach the ring yet.
+            JournalMode::Messages => return Vec::new(),
         };
         let token = |l: &String| JournalToken { kind: TokenKind::Text, text: l.clone() };
         entries.iter().map(|e| e.iter().map(token).collect()).collect()
@@ -832,6 +856,7 @@ impl Screens {
             sounds: Vec::new(),
             cues: crate::sound::CueBus::default(),
             overhauls: false,
+            save_row: false, // pkg-panels-open
             quit: false,
             intents: Vec::new(),
             talk_seen: None,
@@ -839,6 +864,7 @@ impl Screens {
             size: (1.0, 1.0),
             clock: 0.0,
             plan_due: false,
+            dungeon_seen: None,
             map_mode: ViewMode::Original,
             ext_background: None,
             town: None,
@@ -895,7 +921,11 @@ impl Screens {
             Screen::Inventory => Window::Inventory(InventoryWindow::default()),
             Screen::Sheet => Window::Sheet(CharSheet::default()),
             Screen::Travel => match art.open_world(bay_pixel(ctx.place), crate::screenart::bay_marks(&p.map_marks)) {
-                Ok(_) => Window::Travel(TravelMap::new(Filters::default())),
+                Ok(w) => {
+                    // pkg-screens: travelMapWindow.js:checkLocationDiscovered, online the save's discovery set.
+                    w.known = p.discovered.clone().map(|v| v.into_iter().collect());
+                    Window::Travel(TravelMap::new(Filters::default()))
+                }
                 Err(e) => {
                     eprintln!("dfo-app: no travel map ({e})");
                     return false;
@@ -1026,7 +1056,30 @@ impl Screens {
             (Ask::RenameRank(rank), BoxAnswer::Input(name)) => {
                 self.intents.push(Intent::Guild(GuildAsk::RenameRank { rank, name }))
             }
+            // charsheet.js:_showName: a non-empty name only.
+            (Ask::SheetName, BoxAnswer::Input(name)) if !name.is_empty() => {
+                self.intents.push(ui_ask("sheet", "rename", vec![name]))
+            }
             (Ask::VendorQuery, BoxAnswer::Input(q)) => self.intents.push(Intent::Vendor(VendorAsk::Search(q))),
+            // travelMapWindow.js:findLocation: the typed or picked name goes to the map, which may offer the trip.
+            (Ask::TravelFind, BoxAnswer::Input(name)) => self.travel_find(&name),
+            (Ask::TravelPick(names), BoxAnswer::Pick(i)) => {
+                if let Some(name) = names.get(i) {
+                    self.travel_find(name);
+                }
+            }
+            // spellbookWindow.js:_rename: a non-empty answer only.
+            (Ask::SpellRename(i), BoxAnswer::Input(name)) if !name.trim().is_empty() => {
+                self.intents.push(ui_ask("spellbook", "rename", vec![i.to_string(), name]))
+            }
+            // charsheet.js:_showName: a non-empty name only.
+            (Ask::SheetName, BoxAnswer::Input(name)) if !name.is_empty() => {
+                self.intents.push(ui_ask("sheet", "rename", vec![name]))
+            }
+            // questJournal.js:_enterNote: a non-empty note only.
+            (Ask::JournalNote(at), BoxAnswer::Input(note)) if !note.trim().is_empty() => {
+                self.intents.push(ui_ask("journal", "note", vec![at.to_string(), note]))
+            }
             (Ask::Edit(item), BoxAnswer::Input(v)) => {
                 if let Some(l) = store::law(item) {
                     self.store.set(&l.key, v);
@@ -1038,6 +1091,18 @@ impl Screens {
         }
         if self.boxes.done() && self.shown() == Some(Screen::Prompt) {
             self.close();
+        }
+    }
+
+    /// travelMapWindow.js:findLocation on the open travel map; a found place offers its trip.
+    fn travel_find(&mut self, name: &str) {
+        let (Some((_, Window::Travel(t))), Some(art)) = (self.open.as_mut(), self.art.as_ref()) else { return };
+        let Some(world) = art.world.as_ref() else { return };
+        if let TravelIntent::Travel { region, map_index } = t.find(world, name) {
+            if let Some((px, py)) = world.pixel_of(region, map_index) {
+                self.intents.push(Intent::Travel { px, py });
+                self.close();
+            }
         }
     }
 
@@ -1267,6 +1332,7 @@ impl Screens {
                     PauseIntent::Continue => Act::Close,
                     PauseIntent::ExitToMenu => Act::Open(Screen::Menu),
                     PauseIntent::Save | PauseIntent::Load => {
+                        self.save_row = true; // pkg-panels-open: pauseWindow.js openSave, the save window where a slot store is
                         pw.note(vec!["The server keeps your game.".into()]);
                         Act::None
                     }
@@ -1299,7 +1365,14 @@ impl Screens {
                         let slot = art.doll_layout.as_ref().and_then(|d| slot_at(d, x, y));
                         item(slot.and_then(|s| worn_on_doll(p, s)), mode)
                     }
-                    // shortcut: the remote pile, the wagon and gold are not on the seam yet.
+                    // nativeInventory.js:_remoteItemClick, _wagonClick, _goldClick, _remoteIconClick: the server
+                    // owns the pile, the wagon and the purse, so each press is asked.
+                    InvIntent::RemoteItem(i, mode) => {
+                        Act::Send(ui_ask("inventory", "remote", vec![i.to_string(), format!("{mode:?}")]))
+                    }
+                    InvIntent::RemoteIcon(d) => Act::Send(ui_ask("inventory", "remoteIcon", vec![d.to_string()])),
+                    InvIntent::Wagon => Act::Send(ui_ask("inventory", "wagon", Vec::new())),
+                    InvIntent::DropGold => Act::Send(ui_ask("inventory", "dropGold", Vec::new())),
                     _ => Act::None,
                 }
             }
@@ -1314,7 +1387,26 @@ impl Screens {
                     SheetIntent::Inventory => Act::Open(Screen::Inventory),
                     SheetIntent::Spellbook => Act::Open(Screen::Spellbook),
                     SheetIntent::Logbook => Act::Open(Screen::Logbook),
-                    _ => Act::None,
+                    // charsheet.js:_showName: the name field; the server owns the name, so the answer is asked.
+                    SheetIntent::Name => {
+                        let field =
+                            BoxKind::Field { label: "Name".into(), numeric: false, max: 32, value: p.name.clone() };
+                        Act::Ask(Ask::SheetName, vec!["Enter new name".into()], field)
+                    }
+                    // charsheet.js:onClick (StatButton arm), _showLevel, _showHealth, _showAffiliations, the gold
+                    // button and History: each box reads the entity's TEXT.RSC rows, level progress, bank accounts
+                    // or affiliations, none of which ride the seam. The server answers the ask with a Click prompt.
+                    SheetIntent::StatInfo(i) => Act::Send(ui_ask("sheet", "info", vec!["stat".into(), i.to_string()])),
+                    SheetIntent::Gold => Act::Send(ui_ask("sheet", "info", vec!["gold".into()])),
+                    SheetIntent::Level => Act::Send(ui_ask("sheet", "info", vec!["level".into()])),
+                    SheetIntent::Health => Act::Send(ui_ask("sheet", "info", vec!["health".into()])),
+                    SheetIntent::Affiliations => Act::Send(ui_ask("sheet", "info", vec!["affiliations".into()])),
+                    SheetIntent::History => Act::Send(ui_ask("sheet", "info", vec!["history".into()])),
+                    // charsheet.js:_pathPrompt, _martialPrompt (the skill page's footer rows): server-owned choices.
+                    SheetIntent::SkillFooter(c) => Act::Send(ui_ask("sheet", "skillFooter", vec![c.to_string()])),
+                    // The rollout never mounts on this sheet (Shows::rollout is None): the level-up window owns it.
+                    SheetIntent::RolloutSelect(_) | SheetIntent::RolloutPlus | SheetIntent::RolloutMinus => Act::None,
+                    SheetIntent::Click | SheetIntent::None => Act::None,
                 }
             }
             Window::Travel(t) => {
@@ -1330,8 +1422,18 @@ impl Screens {
                         Some((px, py)) => Act::SendClose(Intent::Travel { px, py }),
                         None => Act::Close,
                     },
-                    // shortcut: no find field or list picker yet; Find and the list do nothing.
-                    _ => Act::None,
+                    // travelMapWindow.js:_openFindBox: "Enter name of place : ", 32 characters.
+                    TravelIntent::FindPrompt => {
+                        let field =
+                            BoxKind::Field { label: "Find".into(), numeric: false, max: 32, value: String::new() };
+                        Act::Ask(Ask::TravelFind, vec!["Enter name of place : ".into()], field)
+                    }
+                    // listPicker.js:ListPickerWindow over the region's names.
+                    TravelIntent::List(names) => {
+                        let picker = BoxKind::Picker { items: names.clone(), at: 0 };
+                        Act::Ask(Ask::TravelPick(names), Vec::new(), picker)
+                    }
+                    TravelIntent::None => Act::None,
                 }
             }
             Window::Automap(v) => {
@@ -1387,7 +1489,17 @@ impl Screens {
                 match a {
                     JournalIntent::Close => Act::Close,
                     JournalIntent::GotoPlace => Act::Open(Screen::Travel),
-                    // shortcut: moving, removing and writing notes are not on the seam yet.
+                    // questJournal.js:_moveEntry, _removeEntry: the server keeps the journal.
+                    JournalIntent::Move { src, dst } => {
+                        Act::Send(ui_ask("journal", "move", vec![src.to_string(), dst.to_string()]))
+                    }
+                    JournalIntent::Remove(i) => Act::Send(ui_ask("journal", "remove", vec![i.to_string()])),
+                    // questJournal.js:_enterNote: "Enter your note:", 70 characters.
+                    JournalIntent::EnterNote { at } => {
+                        let field =
+                            BoxKind::Field { label: "Note".into(), numeric: false, max: 70, value: String::new() };
+                        Act::Ask(Ask::JournalNote(at), vec!["Enter your note:".into()], field)
+                    }
                     _ => Act::None,
                 }
             }
@@ -1405,7 +1517,35 @@ impl Screens {
                 match a {
                     SpellIntent::Close => Act::Close,
                     SpellIntent::Use(i) => Act::SendClose(Intent::ReadySpell { spell: i as u32 }),
-                    // shortcut: deleting, sorting, renaming and buying spells are not on the seam yet.
+                    // spellbookWindow.js:deleteSpell, _swap, sortSpells: the server keeps the book.
+                    SpellIntent::Delete(i) => Act::Send(ui_ask("spellbook", "delete", vec![i.to_string()])),
+                    SpellIntent::Swap { i, dir } => {
+                        Act::Send(ui_ask("spellbook", "swap", vec![i.to_string(), dir.to_string()]))
+                    }
+                    SpellIntent::Sort => Act::SendClose(ui_ask("spellbook", "sort", Vec::new())),
+                    // spellbookWindow.js:_rename: a pushed input box with the shown name.
+                    SpellIntent::Rename(i) => {
+                        let value = rows.get(i).map(|r| r.name.clone()).unwrap_or_default();
+                        let field = BoxKind::Field { label: "Name".into(), numeric: false, max: 32, value };
+                        Act::Ask(Ask::SpellRename(i), vec!["Enter a new name:".into()], field)
+                    }
+                    // spellbookWindow.js:_buy: CLIENT-DECIDES only the box's price text (casting cost x4, floor 1);
+                    // the server checks the gold and the book on the confirm.
+                    // shortcut: no guild discount or TEXT.RSC trade record; upgrade when the offer carries its price.
+                    SpellIntent::Buy(i) => {
+                        if let Some(r) = rows.get(i) {
+                            let price = (r.cost * 4).max(1);
+                            b.ask_trade(i, vec![format!("{} will cost {price} gold.", r.name), "Buy it?".into()]);
+                        }
+                        Act::None
+                    }
+                    SpellIntent::BuyConfirmed(i) => Act::SendClose(ui_ask("spellbook", "buy", vec![i.to_string()])),
+                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
+                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
+                    SpellIntent::PickIcon(i) => {
+                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
+                        // pkg-panels-open
+                    }
                     _ => Act::None,
                 }
             }
@@ -1750,7 +1890,8 @@ impl Screens {
                 art.update_doll(gpu, ctx.player);
             }
             Window::Automap(v) if self.plan_due => {
-                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode);
+                let seen = self.dungeon_seen.as_ref().filter(|_| v.frame.is_none());
+                art.make_plan(scene, eye[1], self.town.as_ref().filter(|_| v.frame.is_some()), self.map_mode, seen);
                 self.plan_due = false;
             }
             _ => {}

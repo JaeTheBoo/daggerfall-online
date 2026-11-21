@@ -18,14 +18,16 @@ pub mod gs;
 pub mod interior;
 pub mod ketch;
 pub mod living;
-// shortcut: the magic hosts' book and aura feeds and the token's `issued` wait for the online driver (NetWorld) that
-// fills them; drop this allow when dfo-app drives a NetWorld.
-#[allow(dead_code)]
 pub mod magic;
+// naval
+pub mod naval;
 pub mod quest;
 // hosts3-scenes
 pub mod scenes3;
 pub mod sd;
 // hosts3-feeds
 pub mod staff3;
+// shortcut: the window hosts' doors wait for the windows' presses and the online driver's answers (feed::WindowRows);
+// drop this allow when a source fills the rows and the windows call the doors.
+#[allow(dead_code)]
 pub mod windows;
