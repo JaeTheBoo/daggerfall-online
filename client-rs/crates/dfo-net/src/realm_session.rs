@@ -33,7 +33,9 @@ pub const HOME_CLOSE_REFUSED: u16 = 4400;
 pub const HOME_CLOSE_REPLACED: u16 = 4409;
 pub const HOME_CLOSE_LOST: u16 = 4410;
 /// `REALM_TEXT_MAX_BYTES`'s bound on a save the reader puts back together (realmSaveCodec.js).
-pub const TEXT_MAX: usize = 8 * 1024 * 1024;
+pub const TEXT_MAX: usize = 16 * 1024 * 1024;
+/// `HOME_PART_CHARS`: the most characters (UTF-16 units) of a save one frame carries.
+pub const HOME_PART_CHARS: usize = 256 * 1024;
 
 /// The home's socket: `${relay}${CHAR_HOME_PREFIX}${id}` (openHomeBoot).
 pub fn home_url(relay: &str, id: &str) -> String {
@@ -60,6 +62,58 @@ pub fn home_word(why: Option<&str>) -> String {
         w => w,
     }
     .to_string()
+}
+
+/// `stampedText(text, mark, n)`: the save's text with this page's stamp as its last field.
+pub fn stamped_text(text: &str, mark: &str, n: i64) -> String {
+    let tag = format!("\"{HOME_STAMP_FIELD}\":\"{mark}.{n}\"");
+    if text == "{}" {
+        return format!("{{{tag}}}");
+    }
+    if text.starts_with('{') && text.ends_with('}') {
+        return format!("{},{tag}}}", &text[..text.len() - 1]);
+    }
+    text.to_string()
+}
+
+/// `stampIn(text)`: the stamp a save's text ends with, `(mark, n)`.
+pub fn stamp_in(text: &str) -> Option<(String, i64)> {
+    let snap: Value = serde_json::from_str(text).ok()?;
+    let w = snap[HOME_STAMP_FIELD].as_str()?;
+    let (mark, n) = w.split_once('.')?;
+    let ok = mark.len() == 16 && mark.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase());
+    ok.then_some(())?;
+    Some((mark.to_string(), n.parse().ok()?))
+}
+
+/// `realmSummaryOf(entity)`: the tile's summary a checkpoint carries.
+pub fn summary_of(save: &Value) -> Value {
+    let int = |v: &Value| v.as_i64().map_or(Value::Null, |n| json!(n));
+    let text = |v: &Value| v.as_str().map_or(Value::Null, |t| json!(t));
+    json!({
+        "level": int(&save["level"]),
+        "className": text(&save["career"]["name"]),
+        "race": text(&save["race"]),
+        "gender": if save["gender"] == json!("female") { "female" } else { "male" },
+        "face": int(&save["faceIndex"]),
+    })
+}
+
+/// `framesOf(head, text)`: the frames a save rides in, `{ ...head, i, of, d }`, cut at HOME_PART_CHARS UTF-16 units.
+pub fn frames_of(head: &Value, text: &str) -> Vec<String> {
+    let units: Vec<u16> = text.encode_utf16().collect();
+    let of = units.len().div_ceil(HOME_PART_CHARS).max(1);
+    (0..of)
+        .map(|i| {
+            let part = &units[(i * HOME_PART_CHARS).min(units.len())..((i + 1) * HOME_PART_CHARS).min(units.len())];
+            let mut f = head.clone();
+            f["i"] = json!(i);
+            f["of"] = json!(of);
+            // a cut through a surrogate pair leaves a lone half, which JSON.stringify writes as `\udXXX`
+            f["d"] = json!(String::from_utf16_lossy(part));
+            stringify(&f)
+        })
+        .collect()
 }
 
 /// helloHome's hello: `{ t: 'hello', tok, hv, ca? }`.
@@ -151,6 +205,10 @@ pub enum HomeEvent {
     Did { n: i64, answer: ActAnswer, late: bool },
     /// A change the home told (`own`, or carried on a `did`/`ckd`): the session applies it in order.
     Change(Value),
+    /// A checkpoint the home kept (`ckd`), and the server's fields it told (`onServerFields`).
+    Checkpointed { n: i64, set: Option<Value> },
+    /// A checkpoint the home did not keep: it waits on the device, and the next one carries it (`missed`).
+    Missed { n: i64, why: String },
     /// The session ended for good, in the door's word.
     Lost(String),
 }
@@ -188,6 +246,26 @@ pub struct HomeSession {
     /// The word the session ended on, once it did.
     pub lost: Option<String>,
     hello_until: Option<f64>,
+    ck_n: i64,
+    /// The checkpoint on its way: its number, when its answer is late, its job.
+    running: Option<(i64, f64, CkJob)>,
+    /// The newest checkpoint not yet sent (drain's `pending`).
+    pending: Option<CkJob>,
+    /// The last checkpoint the home kept, and the stamp of the save it holds.
+    pub landed_n: i64,
+    pub stamp: Option<(String, i64)>,
+    /// A checkpoint not kept since the last one that was (`missed`).
+    pub missed: bool,
+}
+
+/// One checkpoint: its stamped text, its summary, its number and the change it was told up to.
+#[derive(Debug, Clone)]
+struct CkJob {
+    text: String,
+    summary: Value,
+    n: i64,
+    ca: i64,
+    again: bool,
 }
 
 impl HomeSession {
@@ -203,6 +281,12 @@ impl HomeSession {
             unresolved: None,
             lost: None,
             hello_until: None,
+            ck_n: 0,
+            running: None,
+            pending: None,
+            landed_n: 0,
+            stamp: None,
+            missed: false,
         }
     }
 
@@ -227,8 +311,74 @@ impl HomeSession {
         }
         self.act_n += 1;
         let n = self.act_n;
-        self.asked = Some(Asked { n, until: now + ACT_ANSWER_MS });
+        // a checkpoint ahead of the frame is answered first: the whole wait is ACT_WAIT_MAX_MS
+        let wait = if self.running.is_some() { HOME_ANSWER_MS + ACT_ANSWER_MS } else { ACT_ANSWER_MS };
+        self.asked = Some(Asked { n, until: now + wait });
         Some((n, stringify(&json!({ "t": "do", "n": n, "k": k, "a": a, "m": self.mark }))))
+    }
+
+    /// A checkpoint of the save (createHomeSession checkpoint, drain): stamped with this page's mark and count, sent
+    /// in parts at once when none is on its way, else held as the newest; frames to send.
+    pub fn checkpoint(&mut self, save: &Value, now: f64) -> Vec<String> {
+        if self.lost.is_some() || !self.ready {
+            return Vec::new();
+        }
+        self.ck_n += 1;
+        let text = stamped_text(&stringify(save), &self.mark, self.ck_n);
+        let job = CkJob { text, summary: summary_of(save), n: self.ck_n, ca: self.ca, again: false };
+        self.pending = Some(job);
+        self.drain(now)
+    }
+
+    /// Whether a checkpoint is on its way or waits.
+    pub fn saving(&self) -> bool {
+        self.running.is_some() || self.pending.is_some()
+    }
+
+    /// drain: the pending checkpoint sent when none runs. `sendCk`'s head: `{ t: 'ck', n, ca, summary }`.
+    // shortcut: practiceRoom's `wr`/`ly` are not added; upgrade with the practice door.
+    fn drain(&mut self, now: f64) -> Vec<String> {
+        if self.running.is_some() {
+            return Vec::new();
+        }
+        let Some(job) = self.pending.take() else { return Vec::new() };
+        let head = json!({ "t": "ck", "n": job.n, "ca": job.ca, "summary": job.summary });
+        let frames = frames_of(&head, &job.text);
+        self.running = Some((job.n, now + HOME_ANSWER_MS, job));
+        frames
+    }
+
+    /// A `ckd` or a `no` for the running checkpoint (drain's answers); frames for the next.
+    fn ck_answer(&mut self, f: &Value, ev: &mut Vec<HomeEvent>, now: f64) -> Vec<String> {
+        let Some((n, _, job)) = self.running.take_if(|r| f["n"].as_i64() == Some(r.0)) else { return Vec::new() };
+        if f["t"] == "ckd" {
+            self.landed_n = self.landed_n.max(n);
+            self.stamp = Some((self.mark.clone(), n));
+            self.missed = false;
+            let set = f["set"].is_object().then(|| f["set"].clone());
+            ev.push(HomeEvent::Checkpointed { n, set });
+            return self.drain(now);
+        }
+        let why = f["why"].as_str().unwrap_or("server").to_string();
+        match why.as_str() {
+            // the home holds this one for now: it goes again with the next ask
+            "held" => {
+                self.pending.get_or_insert(job);
+            }
+            // the home lost a part on the way: the checkpoint goes again, once
+            "parts" if !job.again => {
+                self.pending.get_or_insert(CkJob { again: true, ..job });
+                return self.drain(now);
+            }
+            "too-large" | "save" | "parts" | "leaving" => {}
+            w => {
+                self.lose(home_word(Some(w)), ev);
+                return Vec::new();
+            }
+        }
+        self.missed = true;
+        ev.push(HomeEvent::Missed { n, why });
+        Vec::new()
     }
 
     /// `askLast`'s frame: `{ t: 'last', m, n }`.
@@ -237,9 +387,9 @@ impl HomeSession {
     }
 
     /// A text frame from the home (`onFrame`): the events it makes, and frames to send back.
-    pub fn heard(&mut self, text: &str) -> (Vec<HomeEvent>, Vec<String>) {
+    pub fn heard(&mut self, text: &str, now: f64) -> (Vec<HomeEvent>, Vec<String>) {
         let mut ev = Vec::new();
-        let out = Vec::new();
+        let mut out = Vec::new();
         let Ok(f) = serde_json::from_str::<Value>(text) else { return (ev, out) };
         let Some(t) = f["t"].as_str() else { return (ev, out) };
         if !self.ready {
@@ -274,7 +424,11 @@ impl HomeSession {
         if matches!(t, "ckd" | "did" | "gained") && f["own"].is_object() {
             self.change(&f["own"], &mut ev);
         }
+        if matches!(t, "ckd" | "no") && f["n"].is_i64() {
+            out = self.ck_answer(&f, &mut ev, now);
+        }
         match t {
+            "no" if f["n"].is_null() && f["why"] == "held" => {}
             "saved" => {
                 if let Some(s) = f["seq"].as_i64().filter(|s| *s > self.seq) {
                     self.seq = s;
@@ -335,10 +489,16 @@ impl HomeSession {
     /// The clocks (`now` the page clock, ms): a hello unanswered, an act timed out (answered `timeout`, then `last`
     /// asked on a backoff until its late `did`).
     pub fn tick(&mut self, now: f64) -> (Vec<HomeEvent>, Vec<String>) {
-        let (mut ev, mut out) = (Vec::new(), Vec::new());
+        let (mut ev, mut out): (Vec<HomeEvent>, Vec<String>) = (Vec::new(), Vec::new());
         if self.hello_until.is_some_and(|u| now >= u) {
             self.hello_until = None;
             self.lose("offline".into(), &mut ev);
+        }
+        // no answer: it waits on the device, and the next checkpoint carries it
+        if let Some((n, _, _)) = self.running.take_if(|r| now >= r.1) {
+            self.missed = true;
+            ev.push(HomeEvent::Missed { n, why: "offline".into() });
+            out.extend(self.drain(now));
         }
         if let Some(a) = self.asked.as_ref().filter(|a| now >= a.until) {
             let n = a.n;
@@ -383,7 +543,7 @@ mod tests {
 
     fn ready(s: &mut HomeSession) {
         let r = json!({"t":"ready","seq":1,"svc":null,"summary":null,"tn":0,"i":0,"of":1,"d":"{\"level\":1}"});
-        let (ev, _) = s.heard(&r.to_string());
+        let (ev, _) = s.heard(&r.to_string(), 0.0);
         assert!(matches!(&ev[0], HomeEvent::Ready(r) if r.text == "{\"level\":1}"));
     }
 
@@ -405,9 +565,9 @@ mod tests {
         let mut s = HomeSession::new("0123456789abcdef".into());
         ready(&mut s);
         s.act("levelUp", json!({}), 0.0);
-        let (ev, _) = s.heard(r#"{"t":"did","n":1,"m":"ffffffffffffffff","ok":true,"set":{}}"#);
+        let (ev, _) = s.heard(r#"{"t":"did","n":1,"m":"ffffffffffffffff","ok":true,"set":{}}"#, 0.0);
         assert!(ev.is_empty(), "another page's did");
-        let (ev, _) = s.heard(r#"{"t":"did","n":1,"m":"0123456789abcdef","ok":true,"set":{"level":2}}"#);
+        let (ev, _) = s.heard(r#"{"t":"did","n":1,"m":"0123456789abcdef","ok":true,"set":{"level":2}}"#, 0.0);
         assert!(
             matches!(&ev[0], HomeEvent::Did { n: 1, answer: ActAnswer::Yes { set, .. }, late: false } if set["level"] == 2)
         );
@@ -416,9 +576,29 @@ mod tests {
         assert!(matches!(&ev[0], HomeEvent::Did { answer: ActAnswer::No { why }, .. } if why == "timeout"));
         assert_eq!(out, vec![r#"{"t":"last","m":"0123456789abcdef","n":2}"#.to_string()]);
         assert!(!s.can_act());
-        let (ev, _) = s.heard(r#"{"t":"did","n":2,"ok":false,"why":"No level is owed yet."}"#);
+        let (ev, _) = s.heard(r#"{"t":"did","n":2,"ok":false,"why":"No level is owed yet."}"#, 0.0);
         assert!(matches!(&ev[0], HomeEvent::Did { late: true, .. }));
         assert!(s.can_act());
+    }
+
+    #[test]
+    fn a_checkpoint_goes_stamped_in_parts_and_the_next_waits_for_its_answer() {
+        let mut s = HomeSession::new("0123456789abcdef".into());
+        ready(&mut s);
+        let save = json!({"level": 2, "race": "Breton"});
+        let f = s.checkpoint(&save, 0.0);
+        assert_eq!(f, vec![r#"{"t":"ck","n":1,"ca":0,"summary":{"level":2,"className":null,"race":"Breton","gender":"male","face":null},"i":0,"of":1,"d":"{\"level\":2,\"race\":\"Breton\",\"realmCk\":\"0123456789abcdef.1\"}"}"#.to_string()]);
+        assert!(s.checkpoint(&save, 0.0).is_empty(), "one on its way at a time");
+        let (ev, out) = s.heard(r#"{"t":"ckd","n":1,"set":{"held":{}}}"#, 0.0);
+        assert!(matches!(&ev[0], HomeEvent::Checkpointed { n: 1, set: Some(_) }));
+        assert!(out[0].starts_with(r#"{"t":"ck","n":2,"#), "the newest went next");
+        let (ev, out) = s.heard(r#"{"t":"no","n":2,"why":"parts"}"#, 0.0);
+        assert!(ev.is_empty() && out[0].starts_with(r#"{"t":"ck","n":2,"#), "a part lost goes again once");
+        let (ev, _) = s.heard(r#"{"t":"no","n":2,"why":"parts"}"#, 0.0);
+        assert!(matches!(&ev[0], HomeEvent::Missed { n: 2, .. }) && s.missed);
+        assert_eq!(s.stamp, Some(("0123456789abcdef".into(), 1)));
+        assert_eq!(frames_of(&json!({"t":"ck"}), &"a".repeat(HOME_PART_CHARS + 1)).len(), 2);
+        assert_eq!(stamp_in(&stamped_text("{}", "0123456789abcdef", 7)), Some(("0123456789abcdef".into(), 7)));
     }
 
     #[test]
