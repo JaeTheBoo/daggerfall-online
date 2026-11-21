@@ -480,6 +480,8 @@ enum Kind {
     Daedra(dfo_ui_cards::daedra::DaedraSummoned),
     /// The bank's ledger (`bank`), with its open amount field: what it runs and what is typed.
     Bank(Option<(BankTxn, String)>),
+    /// The spell maker (`spellMaker`), its law and faces in the port module.
+    Spell(Box<super::enh_spell::SpellPort>),
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -589,6 +591,11 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Daedra(d))
     }
 
+    /// enhancedPort.js over enhancedPorts.js `spellMaker`: the spell maker under the Enhanced skins.
+    pub fn spell_maker(p: super::enh_spell::SpellPort) -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Spell(Box::new(p)))
+    }
+
     /// enhancedPort.js over enhancedPorts.js `bank`: the bank's ledger under the Enhanced skins.
     pub fn bank() -> EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Bank(None))
@@ -653,6 +660,7 @@ impl EnhPanel {
             (Kind::Transport(_), _) => PanelId::Transport.name().into(),
             (Kind::Potion { .. }, _) => PanelId::Potion.name().into(),
             (Kind::Maker { .. }, _) => PanelId::ItemMaker.name().into(),
+            (Kind::Spell(_), _) => crate::screens::mounted::widgets::SPELLMAKER_DOOR.into(),
             (Kind::Bank(_), _) => PanelId::BankLedger.name().into(),
             (Kind::Daedra(_), _) => crate::screens::mounted::DAEDRA_DOOR.into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
@@ -726,6 +734,10 @@ impl EnhPanel {
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
             Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
+            Kind::Spell(sp) => match sp.face() {
+                super::enh_spell::Face::Port(view) => port::sheet(v, &view).map(Hit::Port),
+                super::enh_spell::Face::Pick(d) => picker::sheet(v, &d).map(Hit::Pick),
+            },
             Kind::Bank(entry) => match c.feed.bank_ledger.as_ref() {
                 Some(b) => port::sheet(v, &ports::bank(&bank_state(b, entry.as_ref()))).map(Hit::Port),
                 None => Sheet::new(),
@@ -987,6 +999,8 @@ impl EnhPanel {
                     _ => Out::None,
                 },
             },
+            (Kind::Spell(sp), Hit::Port(port::PortRequest::Act(a))) => sp.act(&a, c.player),
+            (Kind::Spell(sp), Hit::Pick(r)) => sp.pick(r, c.player),
             // the ledger's acts are BankWindow's: the four amount presses open the field, the rest ask as buttons
             (Kind::Bank(entry), Hit::Port(port::PortRequest::Act(a))) => bank_act(entry, &a),
             // the daedra's acts are DaedraSummoned's key and click, asked at its door as mounted.rs asks them
@@ -1163,6 +1177,7 @@ impl EnhPanel {
             Kind::Shop | Kind::Port(_) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
             Kind::Coven(_) => Out::SendClose(super::ask(PanelId::Coven, "Close", Vec::new())),
             Kind::Daedra(d) => daedra_out(d.key("Escape")),
+            Kind::Spell(sp) => sp.escape(c.player),
             Kind::Bank(entry) if entry.is_some() => bank_act(entry, "cancel"),
             _ => Out::Close,
         }
@@ -2544,6 +2559,19 @@ impl Panel for EnhPanel {
         self.last.hits().into_iter().map(|(r, _)| [r.x, r.y, r.w, r.h]).collect()
     }
 
+    fn frame(&mut self, _dt: f64, c: &PCtx) -> Out {
+        match &mut self.kind {
+            Kind::Spell(sp) => {
+                if sp.tick(c.player, c.vitals.magicka.1) {
+                    Out::None
+                } else {
+                    Out::Close
+                }
+            }
+            _ => Out::None,
+        }
+    }
+
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
         if let (Kind::Pack { sift, .. }, PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
             if sift.typing {
@@ -2559,6 +2587,17 @@ impl Panel for EnhPanel {
             if ctl.armed.is_some() {
                 ctl.key(code);
                 return Out::None;
+            }
+        }
+        if let (Kind::Spell(sp), PEv::Key { code, ch, .. }) = (&mut self.kind, ev) {
+            if let Some(out) = sp.key(code, ch, c.player) {
+                return out;
+            }
+            if let super::enh_spell::Face::Pick(d) = sp.face() {
+                return match picker::key(code, &d) {
+                    Some(r) => sp.pick(r, c.player),
+                    None => Out::None,
+                };
             }
         }
         // the ledger's amount field takes whole numbers; Enter runs it (BankWindow's key_down)

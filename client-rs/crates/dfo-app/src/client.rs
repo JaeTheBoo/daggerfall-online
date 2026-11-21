@@ -1719,6 +1719,12 @@ impl Client {
             self.panels.mount(Box::new(EnhPanel::potion()));
             return;
         }
+        if self.panels.shown().is_none() && self.mounted.enhanced {
+            if let Some(m) = self.mounted.widgets.take_maker() {
+                self.panels.mount(Box::new(EnhPanel::spell_maker(crate::panels::enh_spell::SpellPort::new(m))));
+                return;
+            }
+        }
         if self.panels.shown().is_none() {
             if let Some(d) = self.mounted.take_daedra() {
                 self.panels.mount(Box::new(EnhPanel::daedra(d)));

@@ -78,6 +78,8 @@ pub struct Widgets {
     pub open: Option<Widget>,
     /// The HUD line a refused opening says (DaggerfallUI.cs:585 `noItemToActivate`).
     pub said: Option<String>,
+    /// The maker went to the Enhanced skins' ported window, which keeps it until the door shuts.
+    ported: bool,
 }
 
 impl Widgets {
@@ -95,6 +97,20 @@ impl Widgets {
         }
     }
 
+    /// The open maker for the Enhanced skins' ported window; from then on that window holds it.
+    pub fn take_maker(&mut self) -> Option<(Box<SpellMakerWindow>, MakerView, Box<super::maker::Maker>)> {
+        match self.open.take() {
+            Some(Widget::Maker(w, v, m)) => {
+                self.ported = true;
+                Some((w, v, m))
+            }
+            other => {
+                self.open = other;
+                None
+            }
+        }
+    }
+
     /// The caster's most spell points, for the maker's label.
     pub fn spell_points(&mut self, most: f32) {
         if let Some(Widget::Maker(_, v, m)) = self.open.as_mut() {
@@ -106,6 +122,10 @@ impl Widgets {
     /// The world's door: the spell maker opens at its door and closes when the door shuts.
     pub fn door(&mut self, door: Option<&str>, p: Option<&Player>) {
         let at_maker = door == Some(SPELLMAKER_DOOR);
+        if self.ported {
+            self.ported = at_maker;
+            return;
+        }
         match (&mut self.open, at_maker) {
             (Some(Widget::Maker(w, v, m)), true) => m.rows(w, v, p),
             (Some(Widget::Maker(..)), false) => self.open = None,

@@ -80,6 +80,17 @@ impl Maker {
         self.slots[slot].as_ref().and_then(|(i, _)| law::maker_effects().get(*i))
     }
 
+    /// The slot the editor works on, if one.
+    pub fn editing(&self) -> Option<usize> {
+        self.edit
+    }
+
+    /// Whether target or element `i` is allowed for the effects set (`allowedTargets`, `allowedElements`).
+    pub fn allows(&self, element: bool, i: usize) -> bool {
+        let flags = if element { self.elements } else { self.targets };
+        flags & law::flag_of_index(i as u8) != 0
+    }
+
     fn law_slots(&self) -> Vec<Option<Slot>> {
         self.slots.iter().map(|s| s.as_ref().map(|(_, s)| s.clone())).collect()
     }
