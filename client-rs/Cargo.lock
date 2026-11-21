@@ -1212,15 +1212,22 @@ dependencies = [
 name = "dfo-rulesn"
 version = "0.1.0"
 dependencies = [
+ "dfo-assets",
  "dfo-combat",
  "dfo-items",
  "dfo-js",
  "dfo-motor",
+ "dfo-netrest",
  "dfo-rulesc",
  "dfo-rulesj",
  "dfo-sea",
  "dfo-seats",
+ "dfo-sheet",
+ "dfo-sysa",
  "dfo-sysb",
+ "dfo-tail",
+ "dfo-terrain",
+ "dfo-trades",
  "dfo-travel",
  "dfo-worldrules",
  "serde_json",
@@ -1230,14 +1237,18 @@ dependencies = [
 name = "dfo-ruleso"
 version = "0.1.0"
 dependencies = [
+ "dfo-assets",
  "dfo-events",
  "dfo-items",
  "dfo-js",
  "dfo-motor",
+ "dfo-realm",
  "dfo-rulesc",
  "dfo-rulesj",
  "dfo-seats",
  "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
  "dfo-terrain",
  "dfo-trades",
  "serde_json",
@@ -1282,6 +1293,27 @@ dependencies = [
  "dfo-trades",
  "dfo-wire",
  "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesr"
+version = "0.1.0"
+dependencies = [
+ "dfo-events",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-realm",
+ "dfo-rulesc",
+ "dfo-rulesf",
+ "dfo-rulesg",
+ "dfo-scene",
+ "dfo-society",
+ "dfo-sysa",
+ "dfo-terrain",
+ "dfo-trades",
+ "indexmap",
  "serde_json",
 ]
 
