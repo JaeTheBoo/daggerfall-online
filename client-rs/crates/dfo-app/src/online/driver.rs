@@ -1069,6 +1069,7 @@ impl Driver {
                 }
                 Intent::Ui(ask) if self.post_claim(ask, world) => continue,
                 Intent::Ui(ask) if self.inventory_step(ask, world) => continue,
+                Intent::Ui(ask) if self.save_step(ask) => continue,
                 // arrestFlow.js surrenderToChallenge: "come quietly" at the watch's stop goes to court as a surrender
                 // shortcut: a guard's blow (onGuardHit's surrender box) is not seen online; upgrade when hits name a guard
                 Intent::Ui(ask) if ask.screen == crate::hosts::windows::standing::SCREEN && ask.verb == "surrender" => {
@@ -1832,6 +1833,19 @@ impl Driver {
     /// nativeInventory.js's wagon and gold on the save (planWagonToggle, the wagon transfers, planDropGold): the
     /// wagon shown or hidden, a piece moved between the pack and the wagon, gold dropped into the wagon. A drop with the
     /// wagon hidden is the ground's, which the world owns, so it is said and nothing moves. Whether it was one of these.
+    /// A press whose whole effect is the save or the screen (online/save_steps.rs): taken here, its words said.
+    fn save_step(&mut self, ask: &dfo_intent::UiAsk) -> bool {
+        let mut none = Value::Null;
+        let save = self.entity.as_mut().unwrap_or(&mut none);
+        match super::save_steps::step(&ask.screen, &ask.verb, &ask.args, save) {
+            Some(said) => {
+                self.said.extend(said);
+                true
+            }
+            None => false,
+        }
+    }
+
     fn inventory_step(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld) -> bool {
         if ask.screen != "inventory" || !matches!(ask.verb.as_str(), "wagon" | "toWagon" | "remote" | "dropGold") {
             return false;

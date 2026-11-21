@@ -16,6 +16,7 @@ pub mod rest_save;
 pub mod roll;
 pub mod save;
 pub mod sheet;
+pub mod save_steps;
 pub mod shelf;
 pub mod staff_link;
 pub mod steps;
