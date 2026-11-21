@@ -28,6 +28,7 @@ pub mod fx;
 pub mod gate_telegraph;
 pub mod ghostfence_glow;
 pub mod gpu;
+pub mod haze_pass;
 pub mod graht_oak_art;
 pub mod grass_art;
 pub mod kill_fx;
