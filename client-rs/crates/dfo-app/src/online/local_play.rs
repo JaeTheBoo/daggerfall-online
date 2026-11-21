@@ -484,6 +484,34 @@ fn local_play() {
         "relay_frames": r.relay_sent.lock().unwrap().len() - sent.0});
     all &= r.step("travel_refused", ok, said);
 
+    // 10b. psea: the sea's boards are read from the account service for the picked character: the season's and the
+    // bounty's each answered with a board or a refusal's sentence, never left asking
+    let ask = |v: &str| crate::hosts::combat::ask("account", v, vec![]);
+    r.c.input.push(ask("sea-season"));
+    r.c.input.push(ask("sea-bounty"));
+    let heard = |b: &crate::hosts::combat::sea::Board| b.board.is_some() || b.line.is_some();
+    let ok = r.until(20, |r| heard(&r.c.combat.sea.season) && heard(&r.c.combat.sea.bounty));
+    let (s, b) = (&r.c.combat.sea.season, &r.c.combat.sea.bounty);
+    let said = json!({"season": s.board, "season_line": s.line, "bounty": b.board, "bounty_line": b.line});
+    all &= r.step("sea_boards", ok, said);
+
+    // psea: the Holdings tab's sea windows over the save's ledgers: the captain's stars and the Fleet page open on
+    // the world's rows (the save's captain ledger and fleet ledger), and the ether chart's word stands at the pixel
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    let feed = &r.c.panels.feed;
+    let level = feed.captain.as_ref().map(|c| c.captain.level);
+    let ships = feed.fleet.as_deref().map(|f| f.ships().len());
+    let chart = feed.chart.as_deref().map(|c| (c.word().px, c.word().py, c.word().charted.len()));
+    let stars = r.c.panels.open(crate::panels::PanelId::Captain, skin, &player);
+    r.frame();
+    r.c.panels.close();
+    let fleet = r.c.panels.open(crate::panels::PanelId::Fleet, skin, &player);
+    r.frame();
+    r.c.panels.close();
+    let ok = level.is_some() && ships.is_some() && chart.is_some() && stars && fleet;
+    let said = json!({"captain_level": level, "ships": ships, "chart": chart, "stars": stars, "fleet": fleet});
+    all &= r.step("sea_holdings", ok, said);
+
     // 11. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
     // lists at once), the character entered once more, and the book read again from the account service stands the
     // harvested node taken, as it stood before

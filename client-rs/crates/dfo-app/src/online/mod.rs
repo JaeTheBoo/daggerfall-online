@@ -6,12 +6,14 @@
 
 pub mod counter;
 pub mod driver;
+pub mod ether;
 pub mod front;
 pub mod ground;
 pub mod prof;
 // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
+pub mod sea;
 pub mod sheet;
 pub mod staff_link;
 pub mod steps;
@@ -472,6 +474,19 @@ impl OnlineWorld {
         towns::OnlineRows { town, stands }
     }
 
+    /// The sea hosts' online rows (hosts/combat/sea.rs `SeaFeed`): live with a realm character in a room, my peer id,
+    /// the wreck receipts the referee signed since the last frame; and the account's answers to their asks.
+    pub fn sea_feed(&mut self, feed: &mut crate::hosts::combat::sea::SeaFeed) -> Vec<sea::SeaAnswer> {
+        let relay = self.driver.relay.as_ref();
+        feed.live = self.driver.picked.is_some() && relay.is_some();
+        feed.me = relay.map(|r| r.id.clone());
+        feed.receipts.append(&mut self.driver.sea.receipts);
+        feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        std::mem::take(&mut self.driver.sea.answers)
+    }
+}
+
+impl OnlineWorld {
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).
@@ -491,11 +506,22 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view, ship or home row reaches the online build yet; those panes stay closed
+        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
+        // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
+        // shipLocation, is not read); the server's answer to the boarding decides.
+        let ship = sea::save_ships(self.driver.entity.as_ref());
+        if let Some(p) = self.world.player().filter(|p| (p.owned_ship, p.lent_ship) != ship) {
+            let mut p = p.clone();
+            (p.owned_ship, p.lent_ship) = ship;
+            self.world.set_player(Some(p));
+        }
+        let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
         let rows = crate::panels::netfeed::PaneRows {
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
+            ship: dfo_economy::bank::sails_ship(&holder),
             ..Default::default()
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
@@ -513,6 +539,20 @@ impl OnlineWorld {
         if feed.town.is_none() {
             feed.town = bare;
         }
+        // psea: the Eltheric chart's word from the save's captain ledger, at the place's pixel (the map keys open it
+        // past the Veil)
+        // shortcut: the world's day is the shared clock at the wall's instant, not through the relay's offset; a day's
+        // edge may read a few seconds off. Read the relay's clock when the sea's hosts take it.
+        let day = (dfo_travel::clock::shared_classic_minutes(driver_wall_s() * 1000.0) / 1440.0).floor();
+        let yaw = f64::from(self.world.view().pose.yaw);
+        feed.chart = self.origin.map(|(x, y)| {
+            let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
+            Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
+        });
+        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
+        feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
+        feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
