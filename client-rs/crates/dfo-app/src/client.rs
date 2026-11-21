@@ -116,6 +116,8 @@ pub struct Client {
     // hosts3-sd
     /// The Abyss Dungeon's hosts in the Shattered Hour (hosts/sd), stepped after the dungeon's.
     pub sd: crate::hosts::sd::SdHosts,
+    /// The Sky-Ketch's deck drawn (hosts/ketch), posed by the combat list's fight host.
+    pub ketch: crate::hosts::ketch::deck_host::KetchDeckHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
     /// The client-run quest machine (hosts/quest).
@@ -198,6 +200,7 @@ impl Client {
             dungeon: Default::default(),
             // hosts3-sd
             sd: crate::hosts::sd::SdHosts::new(),
+            ketch: Default::default(),
             gs: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
@@ -672,6 +675,7 @@ impl Client {
         self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         // hosts3-sd
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
@@ -681,6 +685,12 @@ impl Client {
         // hosts3-sd
         if let Err(e) = self.sd.draw(gpu, &mut self.renderer, self.dungeon.hours.as_ref().map(|h| &h.fight)) {
             eprintln!("abyss hosts: {e}");
+        }
+        let (fight, eye) = (&self.combat.fight, self.cam.eye.map(f64::from));
+        match self.ketch.views(gpu, &mut self.renderer, fight.deck.as_ref().map(|p| (p, fight.deck_look.as_ref())), eye)
+        {
+            Ok(views) => crate::hosts::sd::push_views(views),
+            Err(e) => eprintln!("ketch deck: {e}"),
         }
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");

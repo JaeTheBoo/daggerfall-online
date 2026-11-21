@@ -51,6 +51,11 @@ thread_local! {
     static VIEWS: RefCell<Vec<MeshView>> = const { RefCell::new(Vec::new()) };
 }
 
+/// More views for the dungeon host's list this frame (the ketch's deck joins the Abyss hosts' here).
+pub fn push_views(views: Vec<MeshView>) {
+    VIEWS.with(|v| v.borrow_mut().extend(views));
+}
+
 /// The views [`SdHosts::draw`] made this frame, taken once (the dungeon host's draw joins them to its own).
 // shortcut: handed over through the render thread's own slot so the dungeon host needs one line; pass them in its
 // draw's arguments when the hosts' view lists are joined in one place.
@@ -240,7 +245,7 @@ impl SdHosts {
         if let Some(h) = &mut self.hall {
             views.extend(h.views(gpu, r, &mut self.keys)?);
         }
-        VIEWS.with(|v| *v.borrow_mut() = views);
+        push_views(views);
         Ok(())
     }
 }
