@@ -3,7 +3,7 @@ name = "dfo-rulest"
 version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
-description = "The combat laws the scene hosts share (src/scenes/hostCombat.js): a foe's blow landing on a foe, the poise door, the voices and the foes' sounds, the reach of a swing, the area's hostility, the tongue that calms a foe, and the loot a foe is stood with."
+description = "The combat laws the scene hosts share (src/scenes/hostCombat.js): a foe's blow landing on a foe, the poise door, the voices and the foes' sounds, the reach of a swing, the area's hostility, the tongue that calms a foe, and the ask that a game server hold a page's own foe."
 
 [dependencies]
 # JS Math.round and number printing

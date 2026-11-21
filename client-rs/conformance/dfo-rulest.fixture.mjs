@@ -1,4 +1,4 @@
-// The rest of hostCombat.js (the combat laws the scene hosts share) (crates/dfo-rulest): runs each conformance/dfo-rulest/<part>.mjs
+// The combat laws the scene hosts share and the stand ask (crates/dfo-rulest): runs each conformance/dfo-rulest/<part>.mjs
 // in its own Node process (the JS keeps module state); each writes fixtures/dfo-rulest/<part>.json as [name, args, answer].
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
