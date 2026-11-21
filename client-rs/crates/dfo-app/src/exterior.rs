@@ -429,6 +429,25 @@ impl Ground {
         Ok(build_location_pixel(&ground, x, y, tiles.clone(), rect, *level)?.samples)
     }
 
+    /// Built pixel `p`'s heightmap samples and tile bytes, None while it is not held.
+    pub fn pixel_terrain(&self, p: (i32, i32)) -> Option<(&[f32], &[u8])> {
+        self.pixels.get(&p).map(|px| (px.samples.as_slice(), px.tiles.as_slice()))
+    }
+
+    /// Pixel `p`'s world climate (groundClimateIndex) and, on the Bay, its region (BAY-OWN: POLITIC.PAK is the Bay's).
+    pub fn pixel_land(&self, p: (i32, i32)) -> Result<(i32, Option<i32>), String> {
+        let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;
+        let [m, c, pk] = &*self.maps;
+        let maps = MapsFile::new(m, c, pk).map_err(|e| e.0)?;
+        let climate = GroundWoods { bay: &woods, continent: &self.continent }.climate(&maps, p.0, p.1);
+        Ok((climate, dfo_terrain::in_bay(p.0, p.1).then(|| maps.region_index_at(p.0, p.1))))
+    }
+
+    /// The town pixel's stamped rect in its tiles (inclusive), None with no town on it.
+    pub fn town_rect(&self) -> Option<(i32, i32, LocationRect)> {
+        self.stamp.as_ref().map(|s| (self.town_pixel.0, self.town_pixel.1, s.1))
+    }
+
     /// The pixel whose corner is the scene's origin.
     pub fn origin(&self) -> (i32, i32) {
         self.town_pixel

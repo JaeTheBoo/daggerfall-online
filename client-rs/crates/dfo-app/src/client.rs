@@ -113,6 +113,8 @@ pub struct Client {
     pub combat: crate::hosts::combat::CombatHosts,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
+    /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
+    pub gs: crate::hosts::gs::GsDisplay,
     /// The client-run quest machine (hosts/quest).
     pub quest: crate::hosts::quest::QuestHost,
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
@@ -188,6 +190,7 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
+            gs: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
@@ -306,6 +309,16 @@ impl Client {
 
     fn ground_step(&mut self, gpu: &Gpu, settle: bool) {
         let eye = self.source.view().pose.eye;
+        // A source that hears the service hands the stream its POI set and the profession book's ground.
+        let wall_ms =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        if let Some(r) = self.source.poi_rows().and_then(|b| b.downcast::<dfo_net::poi_feed::PoiRows>().ok()) {
+            self.stream.poi.feed = *r;
+        }
+        let gather = self.source.gather_ground(wall_ms);
+        if let Some(g) = gather.and_then(|b| b.downcast::<dfo_net::prof_ground::GatherGround>().ok()) {
+            self.stream.gather.ground = Some(*g);
+        }
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         match self.stream.step(g, eye, settle) {
             Ok(Some((scene, textures))) => {
@@ -412,7 +425,7 @@ impl Client {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let intents = self.input.take_tick();
-            self.source.tick(TICK, &intents);
+            self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
@@ -456,13 +469,35 @@ impl Client {
         if let Some(h) = &mut self.hud {
             host_out.says.iter().for_each(|t| h.text.say(t));
         }
+        // the online driver's game server word (NetWorld::heard_gs), oldest first, routed by the combat list's hosts
+        if let Some(rows) = self.source.gs_rows().and_then(|b| b.downcast::<dfo_net::gs_feed::GsRows>().ok()) {
+            self.combat.feed.gs.events.extend(rows.events);
+        }
         let (view, player) = (self.source.view(), self.source.player());
-        let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
+        self.combat.feed.gs.mode.get_or_insert(match view.place {
+            Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
+            Some(Place::Interior { .. }) => dfo_net::gs_hosts::Mode::Interior,
+            Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
+            _ => dfo_net::gs_hosts::Mode::Other,
+        });
+        self.combat.feed.fight.held = overlay;
+        self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
+        self.combat.feed.sea.flags_shown = outside;
+        let combat = self.combat.step(self.clock_ms, dt, view, player, self.loaded.as_ref(), &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        let gs_hosts = &mut self.combat.gs;
+        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, gs_hosts.hosts.loot.lane(), &mut self.dungeon);
+        if let Some(session) = gs_hosts.session.as_mut() {
+            gs.up.iter().for_each(|f| _ = session.send_frame(f));
+        }
+        if let Some(h) = &mut self.hud {
+            gs.lines.iter().for_each(|l| h.text.say(l));
+        }
+        self.combat.staff.keep_dismissed(&mut self.screens.store);
         let (view, player) = (self.source.view(), self.source.player());
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {

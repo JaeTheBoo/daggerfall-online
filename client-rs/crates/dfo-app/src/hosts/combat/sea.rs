@@ -17,8 +17,16 @@ use dfo_arena::wild::ether::{ether_band_index, in_ether};
 use dfo_arena::wild::text::{ether_ring_name, ether_way_word};
 use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
 use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye, storm_here};
+use dfo_scene::naval::flag::Flag;
+use dfo_sysb::naval::quays::DOCK_REFUSED;
+use dfo_tail::yards::shipyard::{
+    ship_buy_price, ship_spec, shipyard_short, CounterLaw, Skills, SHIPYARD_HULLS, SHIPYARD_NO_SAIL,
+};
+use dfo_ui_desk::shipyard::{ForSale, ShipyardModel, ShipyardState, YardPage};
 use dfo_ui_world::etherchart::compass_point;
+use dfo_ui_world::naval::yard::YardState;
 use serde_json::Value;
+use std::collections::BTreeMap;
 
 use super::{ask, Out};
 
@@ -41,6 +49,75 @@ pub fn board_retry_ms(fails: f64) -> f64 {
     SEA_BOARD_FRESH_MS.min(SEA_BOARD_READ_RETRY_MS * 2f64.powf((fails - 1.0).max(0.0)))
 }
 
+/// The shipmaster's window's host half (src/scenes/shipyardHost.js `model`): the yard pressed and the buyer at the
+/// counter. The ships for sale are the laws' (shipSpec, shipBuyPrice); a deal is the server's (`shipyard_act`).
+#[derive(Clone, Debug, Default)]
+pub struct YardHere {
+    /// The yard's name, its shipmaster's, its town.
+    pub title: String,
+    pub keeper: Option<String>,
+    pub town: String,
+    /// The purse, the buyer's Mercantile and Personality, and the counter's law (online, condition prices).
+    pub gold: f64,
+    pub skills: (f64, f64),
+    pub law: CounterLaw,
+    /// Come Sail Away is on (a ship can be sailed).
+    pub sailing: bool,
+}
+
+impl ShipyardState for YardHere {
+    fn model(&self, page: YardPage, uid: Option<&str>) -> ShipyardModel {
+        let gold = self.gold.max(0.0).floor();
+        let base = ShipyardModel {
+            page,
+            uid: uid.map(str::to_owned),
+            title: if self.title.is_empty() { "The Shipyard".into() } else { self.title.clone() },
+            keeper: self.keeper.clone(),
+            gold,
+            ..ShipyardModel::default()
+        };
+        if page != YardPage::Ships {
+            // shortcut: the fleet, the shipwright, the refits and the crew hall read the Fleet's ledger and the sea fight
+            // (src/scenes/fleetHost.js, src/scenes/naval/navalHost.js), not in dfo-app; those pages stand empty.
+            return base;
+        }
+        let sk = Skills { mercantile: self.skills.0, personality: self.skills.1 };
+        let ships = SHIPYARD_HULLS
+            .iter()
+            .map(|&hull| {
+                let s = ship_spec(hull);
+                let asked = ship_buy_price(s.price, sk, self.law);
+                let why = if !self.sailing {
+                    Some(SHIPYARD_NO_SAIL.to_owned())
+                } else {
+                    (gold < asked).then(|| shipyard_short(asked))
+                };
+                ForSale {
+                    hull: hull as u32,
+                    name: s.name.into(),
+                    line: s.line.into(),
+                    length: s.length,
+                    beam: s.beam,
+                    crew: s.crew as i64,
+                    hands: s.hands as i64,
+                    guns: s.guns as i64,
+                    barrels: s.barrels,
+                    ram: s.ram,
+                    hull_hp: s.hull_hp as i64,
+                    sail_hp: s.sail_hp as i64,
+                    docks: !DOCK_REFUSED.contains(&hull),
+                    asked,
+                    why,
+                }
+            })
+            .collect();
+        ShipyardModel { ships, ..base }
+    }
+    fn yard(&self) -> Option<&dyn YardState> {
+        None
+    }
+}
+
 /// What the sea's hosts read each frame.
 #[derive(Clone, Debug, Default)]
 pub struct SeaFeed {
@@ -55,8 +132,10 @@ pub struct SeaFeed {
     /// Wreck receipts the sea's broadsides said since the last frame, and my peer id.
     pub receipts: Vec<Value>,
     pub me: Option<String>,
-    /// The boats offered to the flags this frame, and whether the exterior's pass draws cloth.
-    pub flag_boats: Vec<FlagBoat>,
+    /// The boats offered to the flags this frame with their deed uids (world/boats.rs `flag_boats`), the colours the
+    /// Fleet's ledger gives my ships by uid (flownFlag's answer), and whether the exterior's pass draws cloth.
+    pub flag_boats: Vec<(Option<String>, FlagBoat)>,
+    pub colours: BTreeMap<String, Flag>,
     pub flags_shown: bool,
 }
 
@@ -180,7 +259,10 @@ impl SeaHosts {
             self.season.office(now, out);
             self.bounty.office(now, out);
         }
-        (self.flags, self.flies) = flags_frame(&feed.flag_boats, feed.flags_shown);
+        let boats: Vec<FlagBoat> = (feed.flag_boats.iter())
+            .map(|(uid, b)| FlagBoat { flag: uid.as_ref().and_then(|u| feed.colours.get(u)).cloned(), ..b.clone() })
+            .collect();
+        (self.flags, self.flies) = flags_frame(&boats, feed.flags_shown);
     }
 
     /// src/scenes/seaVenturesHost.js `step`.
@@ -327,6 +409,41 @@ mod tests {
         let mut out = Out::default();
         h.step(5011.0, &feed, &mut out);
         assert_eq!(out.intents.len(), 1, "the bounty read again after its retry");
+    }
+
+    #[test]
+    fn a_ship_of_mine_flies_her_ledgers_colours_where_her_flag_node_stands() {
+        let b = FlagBoat {
+            hull: 3,
+            top: Some([0.0, 10.0, 0.0]),
+            forward: [1.0, 0.0, 0.0],
+            active: true,
+            fade: 1.0,
+            phase: 7.0,
+            flag: None,
+        };
+        let feed = SeaFeed {
+            flag_boats: vec![(Some("7".into()), b.clone()), (None, b)],
+            colours: [("7".to_string(), dfo_scene::naval::flag::flag_default())].into(),
+            flags_shown: true,
+            ..SeaFeed::default()
+        };
+        let mut h = SeaHosts::default();
+        h.step(0.0, &feed, &mut Out::default());
+        assert_eq!(h.flies, vec![true, false], "only the ship with colours flies cloth");
+        assert_eq!(h.flags[0].top, [0.0, 10.0, 0.0]);
+    }
+
+    #[test]
+    fn the_slips_show_every_hull_at_the_counters_price_and_why_not() {
+        let yard = YardHere { gold: 100.0, sailing: true, skills: (5.0, 50.0), ..YardHere::default() };
+        let m = yard.model(YardPage::Ships, None);
+        assert_eq!(m.ships.len(), SHIPYARD_HULLS.len());
+        assert!(m.ships.iter().all(|s| s.asked > 100.0 && s.why == Some(shipyard_short(s.asked))));
+        assert!(m.ships.iter().any(|s| !s.docks), "the big ship anchors off");
+        let off = YardHere { gold: 1e9, ..YardHere::default() }.model(YardPage::Ships, None);
+        assert!(off.ships.iter().all(|s| s.why.as_deref() == Some(SHIPYARD_NO_SAIL)));
+        assert!(yard.model(YardPage::Fleet, None).fleet.is_empty());
     }
 
     #[test]

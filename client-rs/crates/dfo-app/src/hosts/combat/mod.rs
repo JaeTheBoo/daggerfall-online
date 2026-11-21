@@ -71,24 +71,27 @@ impl CombatHosts {
     /// engine and the swing, src/scenes/hostMagic.js and hostCombat.js) step first as the place's own frame does; the
     /// game server's hosts route what the session heard; then the world's pollers (the PvP flag, its rules and the
     /// hunt), the staff follow and view, the party's ping, and the sea's hosts last, as src/scenes/world.js frames them.
+    #[allow(clippy::too_many_arguments)]
     pub fn step(
         &mut self,
         now_ms: f64,
         dt: f64,
         view: &WorldView,
         player: Option<&Player>,
+        loaded: Option<&crate::places::Loaded>,
         cam: &Camera,
         intents: &[Intent],
     ) -> &Out {
         let mut out = Out::default();
         let feed = self.sample.clone().unwrap_or_else(|| std::mem::take(&mut self.feed));
-        self.fight.step(now_ms, dt, &feed.fight, player, intents, &mut out);
+        let eye = cam.eye.map(f64::from);
+        self.fight.step(now_ms, dt, &feed.fight, player, intents, eye, &mut out);
         self.gs.step(now_ms, dt, &feed.gs, &mut out);
         self.pvp.step(now_ms, &feed.pvp, player, &mut out);
         let [w, h] = if self.screen[0] > 0.0 { self.screen } else { [1280.0, 720.0] };
         let project = |p: [f64; 3]| project(cam, p).map(|[x, y]| [x * w, y * h]);
         self.staff.step(now_ms, &feed.staff, &project, &mut out);
-        self.social.step(now_ms, &feed.social, view, cam, &mut out);
+        self.social.step(now_ms, &feed.social, view, loaded, cam, &mut out);
         self.sea.step(now_ms, &feed.sea, &mut out);
         self.out = out;
         &self.out
@@ -145,7 +148,7 @@ mod tests {
     #[test]
     fn an_empty_feed_steps_every_host_and_asks_nothing() {
         let mut h = CombatHosts::default();
-        let out = h.step(0.0, 0.016, &WorldView::default(), None, &Camera::new(1.0), &[]);
+        let out = h.step(0.0, 0.016, &WorldView::default(), None, None, &Camera::new(1.0), &[]);
         assert!(out.mid.is_empty(), "{:?}", out.mid);
     }
 
@@ -153,7 +156,7 @@ mod tests {
     fn the_sample_villain_is_hunted_by_the_watch() {
         let mut h = CombatHosts::default();
         h.stage("combat");
-        let out = h.step(0.0, 0.016, &WorldView::default(), None, &Camera::new(1.0), &[]);
+        let out = h.step(0.0, 0.016, &WorldView::default(), None, None, &Camera::new(1.0), &[]);
         assert!(!out.mid.is_empty(), "the watch's line shows");
         assert!(h.pvp.hunting());
     }
