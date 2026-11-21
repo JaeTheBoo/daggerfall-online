@@ -14,10 +14,10 @@ use dfo_intent::{Intent, Place};
 use dfo_net::identity::MemStorage;
 use dfo_net::wire_io::{SockEvent, Wire};
 use dfo_render::Gpu;
+use dfo_society::guild_service_flow::NpcRoute;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
-use dfo_society::guild_service_flow::NpcRoute;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 
