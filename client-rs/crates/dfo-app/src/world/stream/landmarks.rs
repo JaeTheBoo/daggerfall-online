@@ -17,8 +17,8 @@
 //! as their species (land_draw.rs: the jungle door's mesh near, the Tree record far); the palms and the floor are
 //! the rainforest archive's flats.
 //!
-//! Departures, named: a pair's trees stand as the canopy stands its own (src/scenes/roadsidePairs.js standRoadside's
-//! fallback), not as the owner's halves, and every pair stands (keptPairs' felling is not read).
+//! A pair stands whole or not at all (src/scenes/roadsidePairs.js keptPairs, dfo-rulesr `pair_halves::kept_pairs`);
+//! near the eye each of its trees is its half of the owner's file (standRoadside), far off its species' own.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -30,6 +30,7 @@ use dfo_rulesg::lands::{forest_quantile, lands_nine, Frame, PropWhere};
 use dfo_rulesr::jungle_layout::Flat;
 use dfo_rulesr::jungle_layout::{jungle_storeys, StoreysIn};
 use dfo_rulesr::jungle_roadside::StoodPair;
+use dfo_rulesr::pair_halves::kept_pairs;
 use dfo_scene::jungle::canopy::FIELD_MAX;
 use dfo_scene::jungle::models::JUNGLE_ARCHIVE;
 use dfo_scene::lands::mesh::LAND_KINDS;
@@ -367,7 +368,11 @@ impl Landmarks {
             &StoreysIn { px, py, tiles: &t, nine: &jn, canopy: Some(&cn), heightmap: l.samples, net: paths.as_ref() },
             &[],
         );
-        (lay.graht, lay.pairs, lay.flats)
+        // keptPairs: a pair stands whole or not at all
+        // shortcut: keep reads nothing yet (pixelBuild.js's gate clearing and the pixel's rocks are not held here);
+        // pass pointNearGate and insideRocks once the streamer hands this host the gate's clearing and the rocks.
+        let pairs = kept_pairs(lay.pairs, &|_, _| true);
+        (lay.graht, pairs, lay.flats)
     }
 
     /// The landmarks' meshes standing now.
@@ -431,13 +436,14 @@ fn stand_jungle(h: &mut Held, pairs: &[StoodPair], flats: &[Flat]) {
     use super::land_draw::JUNGLE_TREE_FLOATS;
     for f in flats {
         match (f.jungle, f.js) {
-            (Some(s), js) => h.trees.extend([f.x, f.y, f.z, 0.0, js.unwrap_or(1.0), s as f64].map(|v| v as f32)),
+            (Some(s), js) => h.trees.extend([f.x, f.y, f.z, 0.0, js.unwrap_or(1.0), s as f64, -1.0, 0.0].map(|v| v as f32)),
             _ => h.flats.push((f.record, [f.x + h.t[0], f.y + h.t[1], f.z + h.t[2]].map(|v| v as f32))),
         }
     }
     for p in pairs {
-        for t in &p.trees {
-            h.trees.extend([t.x, t.y, t.z, p.turn, p.js, t.species as f64].map(|v| v as f32));
+        for (side, t) in p.trees.iter().enumerate() {
+            let half = (p.kind * 2 + side) as f64;
+            h.trees.extend([t.x, t.y, t.z, p.turn, p.js, t.species as f64, half, p.y].map(|v| v as f32));
         }
     }
     debug_assert!(h.trees.len().is_multiple_of(JUNGLE_TREE_FLOATS));
@@ -548,7 +554,7 @@ mod tests {
         stand_jungle(&mut h, &[pair], &[flat(Some(3), 15), flat(None, 7)]);
         assert_eq!(h.trees.len(), 3 * super::super::land_draw::JUNGLE_TREE_FLOATS);
         assert_eq!(h.flats, [(7, [101.0, 0.0, 201.0])]);
-        assert_eq!(&h.trees[12..18], &[5.0, 1.0, 2.0, 0.5, 1.1, 4.0]);
+        assert_eq!(&h.trees[16..24], &[5.0, 1.0, 2.0, 0.5, 1.1, 4.0, 1.0, 1.0]);
         let mut l = Landmarks::default();
         l.pixels.insert(1, h);
         let b = l.billboards(&|a, r| (a == 500).then_some([2.0, r as f32]));
