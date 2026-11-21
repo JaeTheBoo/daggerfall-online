@@ -314,13 +314,15 @@ impl SkyState for RvnSky {
 
 /// The captain's sky from the save's ledger record (captainLedger.js `restoreSaveData`: `modData.Captain`'s log and
 /// tree, the tree held as the law and the log allow).
-pub fn captain_of(e: &Value) -> Option<dfo_ui_desk::captain::CaptainSkyData> {
+pub fn captain_of(e: &Value, accepted: Option<&[String]>) -> Option<dfo_ui_desk::captain::CaptainSkyData> {
     use dfo_sysb::naval::captain_tree as ct;
     let r = e.pointer("/modData/Captain")?;
     let log = r.get("log").cloned().unwrap_or(Value::Null);
     let c = ct::captain_of(&log);
     let info =
         dfo_ui_desk::captain::CaptainInfo { xp: c.xp, level: c.level as i64, points: c.points as i64, next: c.next };
-    let tree = ct::held_stars(r.get("tree").unwrap_or(&json!(["helm"])), c.points as f64);
+    // captainLedger setTree: the accepted tree over the ledger's, held by the same law
+    let accepted = accepted.map(|a| json!(a));
+    let tree = ct::held_stars(accepted.as_ref().or(r.get("tree")).unwrap_or(&json!(["helm"])), c.points as f64);
     Some(crate::panels::desk::captain_data(info, tree.into_iter().map(String::from).collect()))
 }

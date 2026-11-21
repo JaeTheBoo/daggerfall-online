@@ -61,6 +61,11 @@ pub fn stable_owned(record: &Value) -> (bool, bool) {
 /// kept whole (its `data`), the latest one standing; the windows read them in dfo-app's `fill_acct`.
 #[derive(Debug, Default)]
 pub struct AcctBook {
+    /// skyWindow's Accept (revenantCompanions.js `setSwornStars`): the sworn revenant's stars, for the app's revenant
+    /// book to write (taken by the feed).
+    pub sworn_stars: Option<Vec<String>>,
+    /// captainTreeWindow's Accept (captainLedger `setTree`): the captain's stars, read over the save's ledger tree.
+    pub captain_tree: Option<Vec<String>>,
     /// The realm record joined (`/v1/realm/join`'s `{ id, lease, seq }`), for realmSaves.js `realmGoldAct`.
     pub realm: Option<(String, String, f64)>,
     /// `accountDecor.list` (POST /v1/homes/decor): the room's decor view (src/ui/decorPanel.js `view`).
@@ -264,8 +269,17 @@ impl AcctBook {
         use super::UiRoute;
         use dfo_powers::firmament::tree::{firm_node, Kind};
         use dfo_powers::firmament::{law, Tree};
-        if ask.screen != "firmament" {
-            return None;
+        match (ask.screen.as_str(), ask.verb.as_str()) {
+            ("sky", "Commit") => {
+                self.sworn_stars = Some(sky_ids(&ask.args));
+                return Some(UiRoute::Window);
+            }
+            ("captain", "setTree") => {
+                self.captain_tree = Some(sky_ids(&ask.args));
+                return Some(UiRoute::Window);
+            }
+            ("firmament", _) => {}
+            _ => return None,
         }
         let f = self.firmament.as_ref()?;
         let (stars, craft) = (f.stars, f.craft);
@@ -369,6 +383,14 @@ impl AcctBook {
     /// The reads owed the service now, oldest first.
     pub fn take_asks(&mut self) -> Vec<Ask> {
         std::mem::take(&mut self.asks)
+    }
+}
+
+/// A sky's Commit arguments: the ids, or one `["a", "b"]` list as the window's request prints it.
+fn sky_ids(args: &[String]) -> Vec<String> {
+    match args {
+        [one] if one.starts_with('[') => serde_json::from_str(one).unwrap_or_default(),
+        _ => args.to_vec(),
     }
 }
 
@@ -822,5 +844,20 @@ mod tests {
         assert!(body.contains("\"lease\"") && body.contains('7'), "{body}");
         b.heard(&sent, &json!({"ok": true, "data": {"tree": "", "realm": {"seq": 8}}}), 0.0);
         assert_eq!(b.realm.as_ref().map(|r| r.2), Some(8.0));
+    }
+
+    #[test]
+    fn the_skies_accept_is_kept_for_the_book_and_the_ledger() {
+        let mut b = AcctBook::default();
+        let ask = |screen: &str, verb: &str, args: Vec<String>| dfo_intent::UiAsk {
+            screen: screen.into(),
+            verb: verb.into(),
+            args,
+        };
+        assert!(b.press(&ask("sky", "Commit", vec![r#"["oath", "b_hp1"]"#.into()])).is_some());
+        assert_eq!(b.sworn_stars, Some(vec!["oath".to_string(), "b_hp1".to_string()]));
+        assert!(b.press(&ask("captain", "setTree", vec!["helm".into(), "x".into()])).is_some());
+        assert_eq!(b.captain_tree.as_ref().map(Vec::len), Some(2));
+        assert!(b.press(&ask("bank", "Close", vec![])).is_none());
     }
 }
