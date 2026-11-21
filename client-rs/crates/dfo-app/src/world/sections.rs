@@ -63,6 +63,8 @@ pub struct SectionRows {
     /// The siege's fighters (the relay's `sn` rows); the ground under them is the place's.
     pub siege: Vec<SiegeNpc>,
     pub dragon: Option<DragonRow>,
+    /// hosts3-peers2: the peers riding their dragons (remotePlayers.js DRAGON1), each drawn as the dragon is.
+    pub riders: Vec<DragonRow>,
     pub camps: Vec<CampRow>,
     pub lighthouses: Vec<LighthouseRow>,
     /// A burning ship's deck fires, in the scene.
@@ -79,6 +81,7 @@ impl SectionRows {
         broker
             || !self.siege.is_empty()
             || self.dragon.is_some()
+            || !self.riders.is_empty() // hosts3-peers2
             || !self.camps.is_empty()
             || !self.flames.is_empty()
             || !self.sisters.is_empty() // pkg-panels-open
@@ -270,7 +273,7 @@ impl Sections {
             frames.extend(self.body(arena2, archive, &act, r.yaw, r.feet, eye, behaviour, upload));
         }
         // The Dwarven Dragon (src/scenes/dragonHost.js draw): its act's frame at DRAGON_SCALE.
-        if let Some(d) = &rows.dragon {
+        for d in rows.dragon.iter().chain(&rows.riders) {
             let act = dragon_act(None, now_ms, d.blow, d.moving, d.hurt_at);
             let archive = DWARVEN_DRAGON_ARCHIVE as u16;
             if let Some(mut f) = self.body(arena2, archive, &act, d.yaw, d.feet, eye, Behaviour::General, upload) {

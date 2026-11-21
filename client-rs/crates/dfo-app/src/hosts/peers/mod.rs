@@ -9,9 +9,11 @@
 
 use std::collections::HashMap;
 
+use dfo_audio::cues::Cue;
 use dfo_hosts::foes::conceal::{peer_draw, Draw};
 use dfo_intent::{Mobile, MobileAnim, MobileKind};
 use dfo_render::FlatBlend;
+use dfo_sysa::footsteps::FootstepMachine;
 use dfo_ui_social::names::NamePoint;
 use serde_json::Value;
 
@@ -33,6 +35,8 @@ const WEREWOLF: u16 = 9;
 const WEREBOAR: u16 = 14;
 /// A peer's mobile id carries this bit: the server's foes never do.
 const PEER_ID_BIT: u64 = 1 << 63;
+/// `POSE_RIDE.Dragon`.
+const RIDE_DRAGON: u8 = 3;
 /// `LOOK_GLOW_SLOTS`: the hands a weapon's glow rides the look from (RightHand, LeftHand).
 const GLOW_SLOTS: [usize; 2] = [19, 21];
 use dfo_sysa::cape_shown::CAPE_SLOTS;
@@ -87,6 +91,11 @@ pub fn sight_blocked_by(raycast: &dyn Fn([f64; 3], [f64; 3], f64) -> f64, eye: [
     hit.is_finite() && hit < reach
 }
 
+/// `POSE_RIDE.Dragon`: a person (never a beast) riding their dragon.
+fn rides_dragon(r: &PeerRow) -> bool {
+    r.beast == 0 && r.rd == RIDE_DRAGON
+}
+
 /// Whether a mobile id is a peer's (the server's foes never carry PEER_ID_BIT).
 pub fn is_peer_mobile(id: u64) -> bool {
     id & PEER_ID_BIT != 0
@@ -113,6 +122,13 @@ pub struct PeerRow {
     pub beast: u8,
     /// `cv`: the pose's concealment bits (1 invisible, 2 blending, 4 a shade).
     pub cv: u32,
+    /// `rd`: what it rides (POSE_RIDE: 0 on foot, 1 a horse, 2 a cart, 3 its dragon).
+    pub rd: u8,
+    /// `fk`: the ground kind under its feet (its footsteps' clip set); `lh` it swings the left hand; `wd` its weapon is
+    /// drawn.
+    pub fk: usize,
+    pub lh: bool,
+    pub wd: bool,
     /// Its look, dressed with the server's kit; Null before an introduction says it.
     pub look: Value,
     /// Renown (`lv`) and guild tag (`gt`), the relay's stamps.
@@ -139,10 +155,14 @@ pub fn peer_rows<'a>(
                 name: p.name.as_str().unwrap_or("").to_owned(),
                 feet: origin.map_or(at, |o| crate::world::online::camp_to_scene(at, o)),
                 yaw: n("yaw").unwrap_or(0.0),
-                moving: n("mv").is_some_and(|m| m != 0.0),
+                moving: dfo_netrest::peer::climb::peer_moving(Some(s)),
                 an: n("an").unwrap_or(0.0) as i64,
                 beast: n("wb").map_or(0, |b| b as u8),
                 cv: n("cv").map_or(0, |c| c as u32),
+                rd: n("rd").map_or(0, |r| r as u8),
+                fk: n("fk").map_or(0, |k| k as usize),
+                lh: n("lh").is_some_and(|v| v != 0.0),
+                wd: n("wd").is_some_and(|v| v != 0.0),
                 look,
                 renown: p.lv.as_f64().filter(|v| *v >= 0.0).map(|v| v as u32),
                 guild_tag: p.gt.as_str().map(str::to_owned),
@@ -235,6 +255,9 @@ pub struct Peers {
     /// clock (s).
     pub veil_on: bool,
     veil_t: f64,
+    /// Each peer's stride (PEER-FS1) and the last swing counter heard (PEER-FS2), for its sounds.
+    strides: HashMap<String, FootstepMachine>,
+    heard_an: HashMap<String, i64>,
 }
 
 impl Default for Peers {
@@ -246,6 +269,8 @@ impl Default for Peers {
             heights: HashMap::new(),
             veil_on: false,
             veil_t: 0.0,
+            strides: HashMap::new(),
+            heard_an: HashMap::new(),
         }
     }
 }
@@ -255,6 +280,66 @@ impl Peers {
     pub fn set_rows(&mut self, rows: Vec<PeerRow>) {
         self.last_an.retain(|id, _| rows.iter().any(|r| r.id == *id));
         self.rows = rows;
+    }
+
+    /// The peers' sounds this frame, played at them within earshot of `eye`: each stride's step on the ground its
+    /// pose names (`steps`, the 'peerFootsteps' switch), and each new swing with the weapon in the hand it uses
+    /// (`swings`, 'peerAttackSounds'). A concealed peer is heard: DFU hides a body, not its sounds.
+    // shortcut: a scene origin's move is not rebased (rebaseFootsteps), so a peer's stride can count one step at a
+    // cell crossing; the climb's, the gathering's and the hooves' sounds are not ported.
+    pub fn sounds(&mut self, eye: [f64; 3], steps: bool, swings: bool) -> Vec<Cue> {
+        use dfo_audio::clips::{sound, swing_sound_for, Swinger};
+        use dfo_audio::cues::{peer_in_earshot, peer_sound};
+        use dfo_sysa::footsteps::{StepMotion, FOOTSTEP_CLIP_SETS};
+        let mut out = Vec::new();
+        let rows = &self.rows;
+        self.strides.retain(|id, _| rows.iter().any(|r| r.id == *id));
+        self.heard_an.retain(|id, _| rows.iter().any(|r| r.id == *id));
+        for r in rows {
+            if steps {
+                let m = self.strides.entry(r.id.clone()).or_default();
+                let set = FOOTSTEP_CLIP_SETS.get(r.fk).copied().unwrap_or(FOOTSTEP_CLIP_SETS[0]);
+                let motion =
+                    StepMotion { grounded: true, standing_still: !r.moving, on_foot: r.rd == 0, ..Default::default() };
+                if let Some((clip, volume)) = m.update(r.feet, &motion, set).filter(|_| peer_in_earshot(r.feet, eye)) {
+                    out.push(peer_sound(clip, r.feet, volume));
+                }
+            }
+            let last = self.heard_an.insert(r.id.clone(), r.an);
+            if !swings || last.is_none_or(|a| a == r.an) || !peer_in_earshot(r.feet, eye) {
+                continue;
+            }
+            let hand = if r.lh { 21 } else { 19 };
+            let items = r.look["items"].as_array().filter(|_| r.wd && r.beast == 0);
+            let weapon = items.into_iter().flatten().find(|it| it["group"] == "Weapons" && it["equipSlot"] == hand);
+            let clip = match weapon.filter(|w| !dfo_sysa::hand_wraps::is_hand_wraps(w)) {
+                Some(w) => swing_sound_for(Swinger::Weapon {
+                    template: w["templateIndex"].as_u64().unwrap_or(0) as u32,
+                    custom: None,
+                }),
+                None => sound::SWING_HIGH_PITCH,
+            };
+            if clip >= 0 {
+                out.push(peer_sound(clip as u32, r.feet, 1.1));
+            }
+        }
+        out
+    }
+
+    /// DRAGON1: the peers riding their dragon, each standing as the Dwarven Dragon's own picture, its rider in the
+    /// art, whatever the 'Other players' card says.
+    // shortcut: every rider's dragon is the brass (an Aetherbright's `rc` 1 pictures are not loaded), it idles on the
+    // ground rather than hovering (dragonHoverFrame), is drawn unveiled, and its name rides at a person's height.
+    pub fn riders(&self) -> Vec<crate::world::sections::DragonRow> {
+        let ride = |r: &&PeerRow| rides_dragon(r) && self.draw(r) != Draw::Hidden;
+        let row = |r: &PeerRow| crate::world::sections::DragonRow {
+            feet: r.feet,
+            yaw: r.yaw,
+            moving: r.moving,
+            blow: None,
+            hurt_at: f64::NEG_INFINITY,
+        };
+        self.rows.iter().filter(ride).map(row).collect()
     }
 
     /// The concealed peers' clock carried `dt` seconds, and their look switched (world.js `_veilT`, `veilOn`).
@@ -298,6 +383,9 @@ impl Peers {
 
     /// The peer standing as a class or beast sprite (`_syncMobilePeer`'s choice), or None for the doll.
     fn mobile_type(&self, r: &PeerRow) -> Option<u16> {
+        if rides_dragon(r) {
+            return None;
+        }
         match r.beast {
             1 => Some(WEREWOLF),
             2 => Some(WEREBOAR),
@@ -338,7 +426,9 @@ impl Peers {
     /// The doll peers for crate::sprites's dolls: id, dressed look and feet. A beast never stands as the person
     /// (BEAST-PEER): with no sprite it draws nothing.
     pub fn doll_peers(&self) -> Vec<(String, Value, [f64; 3])> {
-        let doll = |r: &&PeerRow| r.beast == 0 && self.mobile_type(r).is_none() && self.draw(r) != Draw::Hidden;
+        let doll = |r: &&PeerRow| {
+            r.beast == 0 && !rides_dragon(r) && self.mobile_type(r).is_none() && self.draw(r) != Draw::Hidden
+        };
         self.rows.iter().filter(doll).map(|r| (r.id.clone(), r.look.clone(), r.feet)).collect()
     }
 
@@ -546,6 +636,58 @@ mod tests {
         let open = |m: &[String]| p.open_peers(m).into_iter().map(|o| o.0).collect::<Vec<_>>();
         assert_eq!(open(&[]), vec!["plain"]);
         assert_eq!(open(&["blend".into()]), vec!["plain", "blend"], "a concealed mate stays pickable");
+    }
+
+    #[test]
+    fn a_peer_is_heard_stepping_and_swinging_within_earshot() {
+        use dfo_audio::clips::sound;
+        let mut p = Peers::default();
+        let sword = json!({ "items": [{ "group": "Weapons", "templateIndex": 120, "equipSlot": 19 }] });
+        let row = |z: f64, an: i64, wd: bool| PeerRow {
+            id: "a".into(),
+            feet: [0.0, 0.0, z],
+            moving: true,
+            an,
+            wd,
+            look: sword.clone(),
+            ..PeerRow::default()
+        };
+        let lines = |c: &[Cue]| -> Vec<String> { c.iter().map(Cue::line).collect() };
+        p.set_rows(vec![row(5.0, 1, true)]);
+        assert!(p.sounds([0.0; 3], true, true).is_empty(), "first sight: no stride, no swing");
+        let mut steps = 0;
+        for i in 1..=20 {
+            p.set_rows(vec![row(5.0 + f64::from(i) * 0.5, 1, true)]);
+            steps += p.sounds([0.0; 3], true, true).len();
+        }
+        assert!(steps > 0, "a walk is heard");
+        p.set_rows(vec![row(15.0, 2, true)]);
+        let swing = lines(&p.sounds([0.0; 3], false, true));
+        assert_eq!(swing.len(), 1);
+        assert!(swing[0].contains(&format!(" {} ", sound::SWING_MEDIUM_PITCH)), "{swing:?}");
+        p.set_rows(vec![row(15.0, 3, false)]);
+        let fist = lines(&p.sounds([0.0; 3], false, true));
+        assert!(fist[0].contains(&format!(" {} ", sound::SWING_HIGH_PITCH)), "sheathed swings as a fist: {fist:?}");
+        p.set_rows(vec![row(40.0, 4, true)]);
+        assert!(p.sounds([0.0; 3], true, true).is_empty(), "past 30 m nothing is made");
+    }
+
+    #[test]
+    fn a_dragon_rider_stands_as_the_dragon_never_the_person() {
+        let mut p = Peers::default();
+        let row = |id: &str, rd: u8, beast: u8| PeerRow {
+            id: id.into(),
+            rd,
+            beast,
+            look: json!({ "class": "Bard" }),
+            ..PeerRow::default()
+        };
+        p.set_rows(vec![row("rider", 3, 0), row("horse", 1, 0), row("wolf", 3, 1)]);
+        assert_eq!(p.riders().len(), 1);
+        let ids: Vec<u64> = p.mobiles().iter().map(|m| m.id).collect();
+        assert_eq!(ids, vec![mobile_id("horse"), mobile_id("wolf")], "a beast stays the beast");
+        p.sprites_on = false;
+        assert_eq!(p.doll_peers().into_iter().map(|d| d.0).collect::<Vec<_>>(), vec!["horse"]);
     }
 
     #[test]

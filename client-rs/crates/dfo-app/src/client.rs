@@ -1486,6 +1486,12 @@ impl Client {
             let store = &self.screens.store;
             let on = self.skin().is_enhanced() && store.get("pref:enhancedCombatVisuals", "true") == "true";
             self.peers.step_veils(dt, on);
+            // hosts3-peers2: their steps and swings heard at them, and a dragon's riders on their dragons
+            let eye = self.cam.eye.map(f64::from);
+            let (steps, swings) = (store.get("pref:peerFootsteps", "true"), store.get("pref:peerAttackSounds", "true"));
+            let cues = self.peers.sounds(eye, steps != "false", swings != "false");
+            self.audio.bus.post_all(cues);
+            self.world.scene.sections.riders = self.peers.riders();
         }
         // pkg-dungeon
         let bow = crate::hosts::gs::is_bow(blade.as_ref());
