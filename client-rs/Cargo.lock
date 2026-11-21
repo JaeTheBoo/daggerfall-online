@@ -1057,6 +1057,7 @@ dependencies = [
  "dfo-quest",
  "dfo-rulesc",
  "dfo-rulesd",
+ "dfo-scene",
  "dfo-sea",
  "dfo-seats",
  "dfo-society",

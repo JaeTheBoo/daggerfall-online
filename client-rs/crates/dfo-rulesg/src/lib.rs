@@ -4,12 +4,15 @@
 //! decides today (CLIENT-DECIDES) and what stays the drawing thread's.
 
 pub mod bay_places;
+pub mod biomes;
 pub mod camp_shared;
 pub mod eg_hero_frags;
 pub mod foe_handover;
 pub mod forage_fix;
 pub mod gather_stand;
 pub mod haul_species;
+pub mod jungle_nature;
+pub mod lands;
 pub mod living_watch;
 pub mod maul_claim;
 pub mod naval_pvp;
