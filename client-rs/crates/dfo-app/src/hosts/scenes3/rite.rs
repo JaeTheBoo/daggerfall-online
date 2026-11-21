@@ -55,6 +55,19 @@ impl RiteSceneHost {
         self.host.as_ref().map_or(&self.words, |h| &h.words).is_broken(day, px, py)
     }
 
+    // hosts3-peers
+    /// `isCleared(day, px, py, ownEyes)` and `clearedAt`: the hub's word that every one of the faithful fell (with
+    /// `own_eyes`, what this page saw of the circle it stands), and when the hub said it (NaN unknown).
+    pub fn cleared(&self, day: f64, px: f64, py: f64, own_eyes: bool) -> (bool, f64) {
+        match self.host.as_ref() {
+            Some(h) => {
+                let seen = ((h.day, h.px, h.py) == (day, px, py)).then_some(&h.mem);
+                (h.words.is_cleared(day, px, py, own_eyes, seen), h.words.cleared_at(day, px, py))
+            }
+            None => (self.words.is_cleared(day, px, py, own_eyes, None), self.words.cleared_at(day, px, py)),
+        }
+    }
+
     /// `frame()`: `online` the relay's session; my feet are the eye's ground point.
     pub fn frame(&mut self, f: &HostFrame, online: bool, out: &mut HostOut) {
         let Some(s) = self.feed.site.clone() else {

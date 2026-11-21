@@ -135,6 +135,9 @@ pub struct Client {
     pub ghostfence: crate::hosts::exterior2::ghostfence::GhostfenceHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
+    // hosts3-peers
+    /// The other players of my relay room, drawn with the mobiles and named (hosts/peers).
+    pub peers: crate::hosts::peers::Peers,
     /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
     pub magic: crate::hosts::magic::MagicHosts,
     /// The online driver's game server seat is lent to the combat list's hosts for this frame.
@@ -250,6 +253,8 @@ impl Client {
             // hosts3-sd2
             ghostfence: Default::default(),
             gs: Default::default(),
+            // hosts3-peers
+            peers: Default::default(),
             magic: Default::default(),
             seat_lent: false,
             quest: crate::hosts::quest::QuestHost::new(),
@@ -698,6 +703,35 @@ impl Client {
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
         self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
+        // hosts3-peers: a press on the Sigil Broker (world.js openBroker): her window once free, else her line; and
+        // midnight taking her shuts a window open on her
+        {
+            use crate::input::Mode;
+            use dfo_tail::sigil::pool::{text, Press};
+            let pressed = frame_intents.iter().any(|i| matches!(i, dfo_intent::Intent::Activate));
+            let mode = match self.input.mode {
+                Mode::Steal => "steal",
+                Mode::Info => "info",
+                _ => "grab",
+            };
+            let now = self.scenes3.sky.map_or(wall_ms, |(ms, _)| ms);
+            let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+            let hit = self.scenes3.broker.press(eye, fwd, mode, now).filter(|_| pressed);
+            let gone = self.scenes3.broker_gone && self.panels.shown() == Some(PanelId::Broker);
+            if let Some(Press::Say(l)) = hit {
+                host_out.says.push(l.to_owned());
+            }
+            if gone {
+                host_out.says.push(text::GONE.to_owned());
+            }
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                if hit == Some(Press::Open) {
+                    o.world.open.want_door(Some("broker"));
+                } else if gone {
+                    o.world.open.want_door(None);
+                }
+            }
+        }
         // hosts3-sends: the service's answers to the scene hosts' asks, each to the host that asked; online, the Delve's
         // plan word and the questlines' claims due are sent
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
@@ -985,6 +1019,18 @@ impl Client {
                 }
             }
         }
+        // hosts3-peers: the room's other players where the relay's play-out shows them, dressed by the server's kits
+        {
+            let outdoors = matches!(self.source.view().place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            let rows = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                Some(o) => o.driver.relay.as_ref().map_or_else(Vec::new, |r| {
+                    crate::hosts::peers::peer_rows(r.peers.values(), &self.gs.dressed, origin)
+                }),
+                None => Vec::new(),
+            };
+            self.peers.set_rows(rows);
+        }
         // pkg-dungeon
         if let Some(way) = self.gs.swing_step(dt, pressed, speed, ctx.as_ref()) {
             let (eye, fwd) = (self.cam.eye, self.cam.forward());
@@ -1243,14 +1289,27 @@ impl Client {
         let still = self.interior.still_flats();
         self.mobiles_drawn |= !still.is_empty();
         // pkg-worldhosts end
-        if mobiles.is_empty() && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
+        // hosts3-peers: the peers ride the mobiles' rebuild
+        let peers_here = !self.peers.rows.is_empty() || self.scenes3.broker.mobile().is_some();
+        if mobiles.is_empty() && !peers_here && !self.mobiles_drawn && !self.world.scene.sections.has_flats() {
             // Nothing to draw: the clocks owe nothing, so a mobile that comes later starts from its first frame.
             self.sprite_dt = 0.0;
         } else if self.mobiles_rate.due(now, self.mobiles_fresh) {
             let mut up = Vec::new();
             let tells = &self.world.scene.foes;
             let shows = |id: u64| tells.iter().any(|f| f.id == id);
+            // hosts3-peers: the sprite peers and the Sigil Broker as mobiles beside the server's
+            let peer_mobiles: Vec<_> = self.peers.mobiles().into_iter().chain(self.scenes3.broker.mobile()).collect();
+            let all;
+            let mobiles = if peer_mobiles.is_empty() {
+                mobiles.as_slice()
+            } else {
+                all = [mobiles.as_slice(), &peer_mobiles].concat();
+                all.as_slice()
+            };
             let mut drawn = self.sprites.update(mobiles, self.sprite_dt, self.cam.eye, &mut up, &shows);
+            // hosts3-peers: the doll peers
+            drawn.opaque.extend(self.peers.dolls(self.arena2.as_deref(), &mut up));
             // The world's sections' pictures (the siege, the dragon, the fires) ride after the mobiles' batches.
             if let Some(a) = self.arena2.as_deref() {
                 let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
@@ -1462,6 +1521,13 @@ impl Client {
                     art.ui.draw(gpu, target, width, height, &q, None);
                 }
             }
+        }
+        // hosts3-peers: the names over the peers, on this frame's camera
+        {
+            let (w, h, cam) = (f64::from(width), f64::from(height), &self.cam);
+            let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p);
+            let (eye, fwd) = (cam.eye.map(f64::from), cam.forward().map(f64::from));
+            self.panels.feed.names = self.peers.name_points(eye, fwd, w, h, &project);
         }
         let ctx = Ctx::of(&*self.source);
         // pkg-dungeon: the classic automap (automapDoor.js's classic arm) draws only what the reveal has seen

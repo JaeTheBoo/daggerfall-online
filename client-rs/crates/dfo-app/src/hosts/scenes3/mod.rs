@@ -28,6 +28,8 @@ pub mod rite;
 pub mod rite_feed;
 pub mod saddle;
 pub mod serpent;
+// hosts3-peers
+pub mod sigil_broker;
 pub mod snow_cover;
 pub mod snow_feed;
 pub mod sweeps;
@@ -68,6 +70,10 @@ pub struct Scenes3Hosts {
     pub passes: draw::Passes,
     pub sheet: draw::FlatSheet,
     pub rite: rite::RiteSceneHost,
+    // hosts3-peers
+    /// The Sigil Broker caged at the rite's circle; `broker_gone` midnight took her this frame.
+    pub broker: sigil_broker::SigilBroker,
+    pub broker_gone: bool,
     pub serpent: serpent::SerpentHost,
     pub snow_cover: snow_cover::SnowCoverHost,
     pub caravan: caravan::CaravanHost,
@@ -126,6 +132,9 @@ impl Scenes3Hosts {
             passes: draw::Passes::new(format),
             sheet: draw::FlatSheet::default(),
             rite: Default::default(),
+            // hosts3-peers
+            broker: Default::default(),
+            broker_gone: false,
             serpent: Default::default(),
             snow_cover: Default::default(),
             caravan: Default::default(),
@@ -225,6 +234,37 @@ impl Scenes3Hosts {
             .and_then(Option::as_mut)
             .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
         self.rite.feed.site = site;
+    }
+
+    // hosts3-peers
+    /// The Sigil Broker's frame at the rite's site (world.js's `createSigilBroker` deps): the gate pixel's corner off
+    /// the ground's origin, the drawn ground, my feet, the relay's clock, freed when the faithful fell.
+    // shortcut: world.js frees her too where the relay keeps no rite (`_relayKeepsRite === false`) and reads my own
+    // eyes only while the relay keeps no cage (`_relayKeepsCage`); neither word reaches here, so own eyes count.
+    fn broker_frame(&mut self, f: &HostFrame, online: bool, out: &mut HostOut) {
+        let site = self.rite.feed.site.as_ref().filter(|_| online && f.outside).map(|s| (s.day, s.px, s.py));
+        let ground = f.loaded.and_then(|l| l.ground.as_ref());
+        let translation = site.zip(ground).map(|((_, px, py), g)| {
+            let (tx, ty) = g.origin();
+            let size = dfo_terrain::sampler::TERRAIN_SIZE;
+            [(px as i32 - tx) as f64 * size, 0.0, -(py as i32 - ty) as f64 * size]
+        });
+        let (freed, freed_at) = site.map_or((false, f64::NAN), |(d, x, y)| self.rite.cleared(d, x, y, true));
+        let feet = f.ground_at(f.eye[0], f.eye[2]).map(|y| [f.eye[0], y, f.eye[2]]);
+        let now = self.sky.map_or(f.wall_ms, |(ms, _)| ms);
+        let frame = sigil_broker::BrokerFrame {
+            site,
+            now,
+            dt: f.dt,
+            translation,
+            height_at: &|x, z| f.ground_at(x, z),
+            feet,
+            freed,
+            freed_at,
+        };
+        let says = self.broker.frame(&frame);
+        out.says.extend(says.lines.iter().map(|l| (*l).to_owned()));
+        self.broker_gone = says.gone;
     }
 
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
@@ -330,6 +370,8 @@ impl Scenes3Hosts {
             self.rite.feed.site = self.stars.rite_site(f.wall_ms);
         }
         self.rite.frame(f, online, out);
+        // hosts3-peers
+        self.broker_frame(f, online, out);
         self.serpent.frame(f, out);
         self.tick_snow(f);
         // outhosts: the forecast line off the weather map
