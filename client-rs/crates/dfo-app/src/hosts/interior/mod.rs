@@ -239,6 +239,8 @@ pub struct InteriorHosts {
     pools_changed: bool,
     /// The town's work pool (npcSession npcsWithWork), for the work mark.
     pub work: work::Work,
+    /// The player's standing with the factions (the save's), for a greeting's reaction.
+    pub standing: people::Standing,
     /// The room's people lane: who stands in a body, and how tall.
     bodies: bodies::Bodies,
     /// The building key of the room shown (the decor list's answer is matched to it).
@@ -1073,7 +1075,22 @@ impl InteriorHosts {
         let route = people::route_in(self.faction_file.as_ref()?, npc, room);
         let (building_type, quality) = (room.building_type, room.quality);
         let (region, climate) = self.street_keys(&a);
-        let greeting = people::greeting(&a);
+        // the reaction is the person's faction's (staticNpcFaction: none, the region's people) to the player
+        let file = self.faction_file.as_ref()?;
+        let faction = if npc == 0 {
+            let r = region as i64;
+            // getPeopleOfCurrentRegion: the region's one People faction (Commoners, General Populace), else none
+            let mut people =
+                file.factions.iter().filter(|f| f.kind == 15 && f.sgroup == 0 && f.ggroup == 4 && f.region == r);
+            match (people.next(), people.next()) {
+                (Some(f), None) => f.id,
+                _ => 0,
+            }
+        } else {
+            npc
+        };
+        let reaction = self.standing.reaction(file, faction);
+        let greeting = people::greeting(&a, reaction, rand01());
         Some((
             people::Met {
                 route,
@@ -1087,6 +1104,7 @@ impl InteriorHosts {
                 // to a street walker the census minted (target.person.living)
                 resident: None,
                 topics: Vec::new(),
+                building_key: self.inside.as_ref().and_then(|i| i.building).map(|(_, k)| k),
             },
             t,
         ))

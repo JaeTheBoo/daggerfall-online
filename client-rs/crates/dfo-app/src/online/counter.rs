@@ -291,6 +291,7 @@ mod tests {
             climate: 232.0,
             resident: None,
             topics: Vec::new(),
+            building_key: None,
         }
     }
 

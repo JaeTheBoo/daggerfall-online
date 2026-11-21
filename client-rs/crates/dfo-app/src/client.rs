@@ -652,6 +652,10 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let now_ms = self.interior.world.now_ms;
             self.interior.homes.character = o.driver.character_id();
+            // the player's standing for a greeting's reaction (the save the driver holds)
+            if let Some(e) = o.driver.entity.as_ref() {
+                self.interior.standing = crate::hosts::interior::people::Standing::of(e);
+            }
             let social = &o.world.social.picture;
             let members = social
                 .party

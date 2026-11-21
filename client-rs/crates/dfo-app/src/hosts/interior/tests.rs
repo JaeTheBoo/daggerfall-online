@@ -419,3 +419,20 @@ fn a_quest_person_stands_in_the_lane_with_the_quest_mark() {
         "a quest's person takes a body by the quest's word"
     );
 }
+
+#[test]
+fn a_greeting_reads_the_players_standing_and_a_rolled_variant() {
+    let save =
+        serde_json::json!({ "factionRep": { "dict": { "40": { "id": 40, "rep": 35 } } }, "biographyReactionMod": 2 });
+    let s = people::Standing::of(&save);
+    let mut file = dfo_assets::faction::FactionFile::default();
+    let mut f = dfo_assets::faction::Faction::default();
+    (f.id, f.rep, f.sgroup) = (40, -50, 2);
+    file.factions.push(f);
+    assert_eq!(s.reaction(&file, 40), 37.0);
+    assert_eq!(s.reaction(&file, 41), 0.0);
+    let Some(a) = arena2() else { return };
+    let (lo, hi) = (people::greeting(&a, 37.0, 0.0), people::greeting(&a, 37.0, 0.999));
+    assert!(!lo.is_empty() && !hi.is_empty());
+    assert_ne!(people::greeting(&a, -30.0, 0.0), lo, "a refusal under the refuse band");
+}
