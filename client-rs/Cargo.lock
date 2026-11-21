@@ -1181,6 +1181,43 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfo-rulesm"
+version = "0.1.0"
+dependencies = [
+ "dfo-actors",
+ "dfo-items",
+ "dfo-js",
+ "dfo-loot",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-rulese",
+ "dfo-rulesi",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesn"
+version = "0.1.0"
+dependencies = [
+ "dfo-assets",
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-netrest",
+ "dfo-rulesc",
+ "dfo-rulesj",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sysb",
+ "dfo-tail",
+ "dfo-trades",
+ "dfo-travel",
+ "dfo-worldrules",
+ "serde_json",
+]
+
+[[package]]
 name = "dfo-scene"
 version = "0.1.0"
 dependencies = [
