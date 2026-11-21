@@ -91,6 +91,8 @@ pub struct HostOut {
     // pkg-worldhosts-passes
     /// The New Era's show for dfo-render's pass (newEraHost.js draw).
     pub new_era: Option<dfo_render::new_era_pass::NewEraShow>,
+    /// The ambient the aurora lends the land (auroraHost.js light, withAuroraLight).
+    pub aurora_light: Option<[f64; 3]>,
 }
 
 /// The exterior's hosts, each made at the client's start.
