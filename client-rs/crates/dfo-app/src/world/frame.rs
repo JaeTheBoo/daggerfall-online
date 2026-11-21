@@ -145,6 +145,8 @@ pub struct WorldFrame {
     telegraphs: usize,
     foe_telegraph: Option<dfo_render::foe_telegraph::FoeTelegraphPass>,
     foe_marks: usize,
+    /// The player's telegraph contrast (systems/uiPrefs.js `telegraphContrast`): the bolder foe marks.
+    pub telegraph_contrast: bool,
     deep: Option<super::deep::Deep>,
     /// The sea's top where the place has one (the client's water sheets): Deep Waters reads it.
     pub sea: Option<f32>,
@@ -181,6 +183,7 @@ impl WorldFrame {
             telegraphs: 0,
             foe_telegraph: None,
             foe_marks: 0,
+            telegraph_contrast: false,
             deep: None,
             sea: None,
             sections: Default::default(),
@@ -387,9 +390,8 @@ impl WorldFrame {
             let pass = self.foe_telegraph.get_or_insert_with(|| {
                 dfo_render::foe_telegraph::FoeTelegraphPass::new(&gpu.device, fmt, frame_layout)
             });
-            // shortcut: no telegraph-contrast preference (systems/uiPrefs.js telegraphContrast) or snow rise reaches
-            // the frame; both off until the Features row and the snow surface pass hand them
-            pass.set(&gpu.device, &marks, false, 0.0)
+            // shortcut: no snow rise reaches the frame (render/snowfallGlsl.js snowSurfaceRise); a dungeon has none
+            pass.set(&gpu.device, &marks, self.telegraph_contrast, 0.0)
         };
         // Deep Waters outdoors (src/scenes/deepWater/deepWatersHost.js: the exterior hosts build it, not the interiors or dungeons).
         if let Some(land) = land {
