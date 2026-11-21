@@ -61,8 +61,8 @@ impl SnowfallHost {
 // shortcut (named): the settlements and Basic Roads are the Bay's (past the Bay a tile reads as wild: TESA's curves,
 // snowfallNetworkBeyond, are not read); a road's authored tiles inside a town are not marked (authoredTiles) and its
 // crossings' joins (arenaJoinByte) are not added; the blanket's hole round the nearer tiers is cut by whole
-// triangles; the surface's rise is the wild depth everywhere (the masks' resolve is dfo-render snow_surface.rs's
-// flag-back).
+// triangles. The vertex law (snowfallGlsl.js SNOW_VS: the context's resolve, the static mask's multiplier and
+// coverage, the fades, the ring's morph) runs here on the CPU; the track masks' remain is not read (tracks not drawn).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -76,9 +76,7 @@ use dfo_terrain::snow::law::{
     is_vanilla_location, location_rect, road_corners, BasicRoadsTerrain, Rect, RoadNet as SnowRoadNet, SnowCoverage,
     SnowSettings, TileRect, SNOW_MASK_ARCHIVES,
 };
-use dfo_terrain::snow::runtime::{
-    SnowFrameIn, SnowPlayer, SnowTile, SnowUniforms, SnowWorld, SnowfallRuntime, Tile, SNOW_SURFACE_OFFSET,
-};
+use dfo_terrain::snow::runtime::{SnowFrameIn, SnowPlayer, SnowTile, SnowUniforms, SnowWorld, SnowfallRuntime, Tile};
 use dfo_terrain::snow::ToGlobal;
 
 /// A held pixel as the snow reads it (snowGround.js's tile).
@@ -257,6 +255,137 @@ fn read_masks() -> Option<Vec<Vec<u8>>> {
     SNOW_MASK_ARCHIVES.iter().map(|a| std::fs::read(dir.join(format!("snow_surface_masks_{a}.bytes"))).ok()).collect()
 }
 
+/// A tier's static mask (rgba: r the depth multiplier, g the coverage, b a path, a the offset's share) and its
+/// context mask (rgba bytes, snowResolve's input), square, read at their nearest texel.
+#[derive(Clone, Copy)]
+struct Masks<'a> {
+    statics: &'a [u8],
+    context: &'a [u8],
+}
+
+fn texel(mask: &[u8], uv: [f64; 2]) -> Option<[f64; 4]> {
+    let res = ((mask.len() / 4) as f64).sqrt() as usize;
+    if res == 0 {
+        return None;
+    }
+    let at = |v: f64| ((v * res as f64).floor().max(0.0) as usize).min(res - 1);
+    let k = (at(uv[1]) * res + at(uv[0])) * 4;
+    Some([0, 1, 2, 3].map(|i| f64::from(mask[k + i]) / 255.0))
+}
+
+/// The middle ring's morph toward the blanket: its corners' contexts, the blanket's height, offset and weights, its
+/// normal.
+struct Morph<'a> {
+    ctx: [&'a [f32]; 3],
+    blanket: &'a [f32],
+    bnrm: &'a [f32],
+}
+
+/// snowfallGlsl.js snowStep.
+fn snow_step(t: f64) -> f64 {
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// snowfallGlsl.js snowResolve: a context's depth under the tier's depths and limits (a context's x under 0 is none).
+fn snow_resolve(c: [f64; 4], u: &SnowUniforms) -> f64 {
+    if c[0] < 0.0 {
+        return 0.0;
+    }
+    let (dp, lm) = (u.depths, u.limits);
+    let mut d = dp[0] + c[0] * (dp[1] - dp[0]);
+    let ceil0 = lm[1] + c[0] * (lm[2] - lm[1]);
+    d += (ceil0 - d).max(0.0).min(c[3] * lm[0]);
+    let l = [d + c[1] * (d.min(dp[2]) - d), d + c[2] * (d.min(dp[3]) - d)];
+    d.min(l[0].min(l[1]))
+}
+
+/// SNOW_VS's fades: the grid's own border, the hole round the nearer tiers, the outer clip, under the boundary fade.
+fn snow_fade(u: &SnowUniforms, uv: [f64; 2], xz: [f64; 2]) -> f64 {
+    let mut fade = 1.0;
+    if u.radius[1] > 0.0 {
+        let e = (uv[0].min(1.0 - uv[0])).min(uv[1].min(1.0 - uv[1]));
+        fade = snow_step((2.0 * u.radius[0] * e / u.radius[1]).clamp(0.0, 1.0));
+    }
+    if u.inner[2] < u.inner[3] {
+        let d = (xz[0] - u.inner[0]).abs().max((xz[1] - u.inner[1]).abs());
+        fade *= snow_step(((d - u.inner[2]) / (u.inner[3] - u.inner[2])).clamp(0.0, 1.0));
+    }
+    let outer = (xz[0] - u.outer[0]).abs().max((xz[1] - u.outer[1]).abs()) - u.outer[2];
+    let span = u.outer[3] - u.outer[2];
+    let outer_fade = if u.outer[2] < u.outer[3] { 1.0 - snow_step((outer / span).clamp(0.0, 1.0)) } else { 1.0 };
+    1.0 + u.boundary_fade * (fade * outer_fade - 1.0)
+}
+
+/// SNOW_VS on the CPU for the window and the ring (no tracks: the dynamic mask's remain is 1, the ground's own laid
+/// cover 1): each vertex risen by its context's depth times the static mask's multiplier, faded, plus the coverage's
+/// offset; the ring morphed toward the blanket over its outer band. The coverage rides to the fragment's cut.
+fn snow_tier(
+    pos: &[f32],
+    nrm: &[f32],
+    uv: &[f32],
+    index: &[u32],
+    u: &SnowUniforms,
+    masks: Option<Masks<'_>>,
+    morph: Option<Morph<'_>>,
+) -> SnowTier {
+    let n = pos.len() / 3;
+    let (mut p, mut nr, mut cover) = (Vec::with_capacity(n * 3), nrm.to_vec(), Vec::with_capacity(n));
+    for i in 0..n {
+        let (x, y, z) =
+            (f64::from(pos[i * 3]) + u.origin[0], f64::from(pos[i * 3 + 1]), f64::from(pos[i * 3 + 2]) + u.origin[2]);
+        let stat_uv = [(x - u.stat_map[0]) * u.stat_map[2], (z - u.stat_map[1]) * u.stat_map[2]];
+        let st = masks.and_then(|m| texel(m.statics, stat_uv)).unwrap_or([0.5, 1.0, 0.0, 1.0]);
+        let depth = masks.and_then(|m| texel(m.context, stat_uv)).map_or(u.depths[0], |c| snow_resolve(c, u));
+        let lifted = depth * (st[0] * 2.0).clamp(0.0, 1.0);
+        let guv = [f64::from(*uv.get(i * 2).unwrap_or(&0.5)), f64::from(*uv.get(i * 2 + 1).unwrap_or(&0.5))];
+        let fade = snow_fade(u, guv, [x, z]);
+        let offset = st[1] * u.radius[2] * st[3] * fade;
+        let mut h = y + fade * lifted + offset;
+        if let Some(m) = &morph {
+            let b = |k: usize| f64::from(*m.blanket.get(i * 4 + k).unwrap_or(&0.0));
+            let w3 = [b(2), b(3), 1.0 - b(2) - b(3)];
+            let ctx = |c: &[f32]| [0, 1, 2, 3].map(|k| f64::from(*c.get(i * 4 + k).unwrap_or(&-1.0)));
+            let v_depth: f64 = (0..3).map(|j| w3[j] * snow_resolve(ctx(m.ctx[j]), u)).sum();
+            let outer = (x - u.outer[0]).abs().max((z - u.outer[1]).abs()) - u.outer[2];
+            let span = u.outer[3] - u.outer[2];
+            let t = snow_step((outer / (span - 8.0)).clamp(0.0, 1.0));
+            h += t * (v_depth + b(0) + b(1) + 0.002 - h);
+            for k in 0..3 {
+                let bn = f64::from(*m.bnrm.get(i * 3 + k).unwrap_or(&0.0));
+                nr[i * 3 + k] = (f64::from(nr[i * 3 + k]) + t * (bn - f64::from(nr[i * 3 + k]))) as f32;
+            }
+        }
+        p.extend_from_slice(&[x as f32, (h + u.origin[1]) as f32, z as f32]);
+        cover.push([st[1] as f32, st[2] as f32]);
+    }
+    SnowTier { pos: p, nrm: nr, cover, index: index.to_vec() }
+}
+
+/// SNOW_VS for a blanket tile: risen by its vertex's own context (vDepth) and the coverage's offset, no fade.
+fn snow_blanket(
+    pos: &[f32],
+    nrm: &[f32],
+    _uv: &[f32],
+    index: &[u32],
+    u: &SnowUniforms,
+    masks: Masks<'_>,
+    ctx: &[f32],
+) -> SnowTier {
+    let n = pos.len() / 3;
+    let (mut p, mut cover) = (Vec::with_capacity(n * 3), Vec::with_capacity(n));
+    for i in 0..n {
+        let (x, y, z) =
+            (f64::from(pos[i * 3]) + u.origin[0], f64::from(pos[i * 3 + 1]), f64::from(pos[i * 3 + 2]) + u.origin[2]);
+        let stat_uv = [(x - u.stat_map[0]) * u.stat_map[2], (z - u.stat_map[1]) * u.stat_map[2]];
+        let st = texel(masks.statics, stat_uv).unwrap_or([0.5, 1.0, 0.0, 1.0]);
+        let c = [0, 1, 2, 3].map(|k| f64::from(*ctx.get(i * 4 + k).unwrap_or(&-1.0)));
+        let h = y + snow_resolve(c, u) + st[1] * u.radius[2] * st[3];
+        p.extend_from_slice(&[x as f32, (h + u.origin[1]) as f32, z as f32]);
+        cover.push([st[1] as f32, st[2] as f32]);
+    }
+    SnowTier { pos: p, nrm: nrm.to_vec(), cover, index: index.to_vec() }
+}
+
 /// The snowpack and the ground it stands on.
 pub struct SnowStand {
     world: Rc<StreamedSnow>,
@@ -331,30 +460,20 @@ impl SnowfallHost {
             corpses: Vec::new(),
         };
         let shown = s.runtime.frame(&frame);
-        let rise = (s.runtime.rendered_depth() + SNOW_SURFACE_OFFSET) as f32;
-        if rise <= SNOW_SURFACE_OFFSET as f32 {
-            return;
-        }
         let mut u = SnowUniforms::default();
-        let tier = |pos: &[f32], nrm: &[f32], index: &[u32], o: [f64; 3]| {
-            let n = pos.len() / 3;
-            let mut p = pos.to_vec();
-            for v in p.chunks_exact_mut(3) {
-                v[0] += o[0] as f32;
-                v[1] += o[1] as f32 + rise;
-                v[2] += o[2] as f32;
-            }
-            SnowTier { pos: p, nrm: nrm.to_vec(), cover: vec![[1.0, 0.0]; n], index: index.to_vec() }
-        };
+        s.runtime.depth_uniforms(&mut u);
         if shown.local {
             s.runtime.local_uniforms(&mut u);
             let l = &s.runtime.local;
-            out.snow.push(tier(&l.pos, &l.nrm, &l.index, u.origin));
+            let m = Masks { statics: &l.statics, context: &l.context };
+            out.snow.push(snow_tier(&l.pos, &l.nrm, &l.uv, &l.index, &u, Some(m), None));
         }
         if shown.mid {
             s.runtime.mid_uniforms(&mut u);
-            let m = &s.runtime.mid;
-            out.snow.push(tier(&m.pos, &m.nrm, &m.index, u.origin));
+            let r = &s.runtime.mid;
+            let m = Masks { statics: &r.statics, context: &r.context };
+            let morph = Morph { ctx: [&r.ctx_a, &r.ctx_b, &r.ctx_c], blanket: &r.heights, bnrm: &r.bnrm };
+            out.snow.push(snow_tier(&r.pos, &r.nrm, &r.uv, &r.index, &u, Some(m), Some(morph)));
         }
         // the blanket's tiles (snowfallSurface.js draw: each ready overlay at its tile's origin), the hole round the
         // nearer tiers cut where a triangle's centre lies inside the inner radius
@@ -366,7 +485,8 @@ impl SnowfallHost {
                     continue;
                 }
                 s.runtime.blanket_uniforms(&o, false, &mut u);
-                let mut t = tier(&o.pos, &o.nrm, &b.index, u.origin);
+                let m = Masks { statics: &o.statics, context: &[] };
+                let mut t = snow_blanket(&o.pos, &o.nrm, &b.uv, &b.index, &u, m, &o.ctx);
                 let (hx, hz, r) = (u.inner[0] as f32, u.inner[1] as f32, u.inner[3] as f32);
                 let p = &t.pos;
                 let keep = |tri: &[u32]| {
@@ -417,5 +537,39 @@ mod stand_tests {
         *w.player.borrow_mut() = (100, 200);
         assert_eq!(w.terrains_near(1).len(), 1);
         assert!(w.terrains_near(0).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod law_tests {
+    use super::*;
+
+    #[test]
+    fn snow_resolve_is_the_shaders() {
+        let u = SnowUniforms { depths: [0.2, 0.4, 0.1, 0.05], limits: [0.3, 0.5, 0.6, 0.0], ..SnowUniforms::default() };
+        assert_eq!(snow_resolve([-1.0, 0.0, 0.0, 0.0], &u), 0.0);
+        assert!((snow_resolve([0.0; 4], &u) - 0.2).abs() < 1e-12);
+        assert!((snow_resolve([1.0, 0.0, 0.0, 0.0], &u) - 0.4).abs() < 1e-12);
+        // a cap (y) pulls it down to the location's depth
+        assert!((snow_resolve([0.0, 1.0, 0.0, 0.0], &u) - 0.1).abs() < 1e-12);
+        // a berm (w) lifts it toward the ceiling, by at most the berm's rise
+        assert!((snow_resolve([0.0, 0.0, 0.0, 1.0], &u) - 0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_tier_rises_by_its_masks() {
+        let u = SnowUniforms {
+            depths: [0.2, 0.4, 0.1, 0.05],
+            stat_map: [0.0, 0.0, 1.0, 0.0],
+            radius: [1.0, 0.0, 0.008, 1.0],
+            ..SnowUniforms::default()
+        };
+        // static: r 255 (whole multiplier), g 255 (covered), a 255; context all zero (wild)
+        let statics = [255u8, 255, 0, 255];
+        let context = [0u8; 4];
+        let m = Masks { statics: &statics, context: &context };
+        let t = snow_tier(&[0.5, 1.0, 0.5], &[0.0, 1.0, 0.0], &[0.5, 0.5], &[0, 0, 0], &u, Some(m), None);
+        assert!((t.pos[1] - (1.0 + 0.2 + 0.008)).abs() < 1e-6, "{}", t.pos[1]);
+        assert_eq!(t.cover[0], [1.0, 0.0]);
     }
 }
