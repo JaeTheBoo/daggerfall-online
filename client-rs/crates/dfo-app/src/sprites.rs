@@ -204,6 +204,13 @@ impl Sprites {
         batch(&frames).0
     }
 
+    /// pkg-dungeon-arena: flats a host placed and sized itself (the arena's crowd), each archive's frames read once.
+    pub fn placed(&mut self, frames: &[SpriteFrame], upload: &mut Vec<TextureData>) -> Vec<BillboardBatch> {
+        let drawn: Vec<_> =
+            frames.iter().filter(|f| self.archive(f.archive, upload).is_some()).map(|f| (None, *f)).collect();
+        batch(&drawn).0
+    }
+
     /// pkg-dungeon: the peers as remotePlayers.js draws them by default: each its look's paper doll, the figure
     /// cropped, PEER_HEIGHT tall, standing at its feet. A doll is composed again when its look changes.
     pub fn dolls(

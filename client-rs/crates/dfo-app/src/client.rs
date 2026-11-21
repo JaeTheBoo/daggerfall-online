@@ -1300,6 +1300,22 @@ impl Client {
                 (j, o.world.take_arena_words())
             });
             let a = self.arena.step(self.clock_ms, joined, &words, me);
+            // buildCrowd: the stands filled on the floor's tiers (worldModes.js arenaFloorStage heightAt: a ray down
+            // from 24 m over the sand)
+            let on_floor = matches!(self.shown.as_ref().and_then(Option::as_ref), Some(Place::Block { name }) if crate::hosts::arena::floor_of(name).is_some());
+            if let (true, true, Some(a2)) = (on_floor, self.arena.wants_stands(), self.arena2.clone()) {
+                let c = {
+                    use dfo_scene::arena::floor as fl;
+                    fl::floor_centre(fl::arena_block_json())
+                };
+                let col = crate::hosts::dungeon::collider_of(&self.scene);
+                let top = c[1] + 24.0;
+                let height_at = |x: f64, z: f64| {
+                    let d = col.raycast([c[0] + x, top, c[2] + z], [0.0, -1.0, 0.0], 48.0, false);
+                    d.is_finite().then(|| top - d - c[1])
+                };
+                self.arena.fill_stands(&a2, &height_at);
+            }
             self.combat.feed.fight.hurt += a.struck;
             let heard = self.arena.heard(&a.cues, &self.audio.engine);
             self.audio.bus.post_all(heard);
@@ -1610,8 +1626,8 @@ impl Client {
                 .filter_map(|t| dressed.iter().find(|d| d.0 == t.id).map(|d| (t.id, d.1.clone(), t.feet)))
                 .collect()
         };
-        self.mobiles_drawn |= !peers.is_empty();
-        // pkg-dungeon end
+        self.mobiles_drawn |= !peers.is_empty() || self.arena.stands.is_some(); // pkg-dungeon-arena: the stands
+                                                                                // pkg-dungeon end
         let mobiles = &self.source.view().mobiles;
         // pkg-worldhosts: the yards' keepers stand among the mobiles
         let mut keepers = self.yards.keeper_mobiles();
@@ -1644,6 +1660,8 @@ impl Client {
             // pkg-worldhosts end
             // pkg-dungeon: the peers drawn from their looks as the server dresses them (remotePlayers.js's dolls)
             drawn.opaque.extend(self.sprites.dolls(&peers, &mut up));
+            // pkg-dungeon-arena: the stands' crowd
+            drawn.opaque.extend(self.sprites.placed(&self.arena.crowd_frames(now), &mut up));
             // pkg-dungeon end
             upload(&mut self.renderer, gpu, up);
             // pkg-dungeon: a redrawn or departed peer's old doll let go

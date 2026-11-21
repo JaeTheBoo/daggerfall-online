@@ -1,11 +1,11 @@
 //! The arena's scene on this client (src/scenes/arena/arenaBouts.js, scenes/arena/arenaOnline.js goTo): the bout I
 //! joined in the hall's book mirrored from its floor room's words, and its HUD's model.
-// shortcut: the floor's crowd seats stand empty, and a champion's puppet stands at a common foe's size.
 
 pub mod draw;
 pub mod puppets;
 pub mod relay_bout;
 pub mod sound;
+pub mod stands;
 
 use dfo_arena::arena::scenes::HudModel;
 use dfo_arena::duel::arena_law::ArenaOut;
@@ -108,6 +108,8 @@ pub struct ArenaHost {
     pub sound: sound::CrowdSound,
     /// The relay's AI fighters on the floor.
     pub puppets: puppets::Puppets,
+    /// The stands filled for the bout, and the bout they were filled for.
+    pub stands: Option<(String, stands::Stands)>,
     last: Option<f64>,
 }
 
@@ -143,7 +145,7 @@ impl ArenaHost {
             return intents;
         }
         intents.remove(at);
-        self.floor = None;
+        (self.floor, self.stands) = (None, None);
         intents
     }
 
@@ -154,10 +156,37 @@ impl ArenaHost {
             (Some(name), Some(Place::Exterior { .. })) => Some(Place::Block { name: name.clone() }),
             // the street's source moved away (a death, a travel): the floor is left with it
             _ => {
-                self.floor = None;
+                (self.floor, self.stands) = (None, None);
                 source
             }
         }
+    }
+
+    /// Whether a bout's stands wait to be filled.
+    pub fn wants_stands(&self) -> bool {
+        self.floor.is_some()
+            && self
+                .bout
+                .as_ref()
+                .is_some_and(|b| b.mirror.is_some() && self.stands.as_ref().is_none_or(|(o, _)| *o != b.ask.o))
+    }
+
+    /// buildCrowd once a bout's state stands (its first `st`), on the floor's tiers `height_at` finds; the stands stay
+    /// with the floor until another bout fills them.
+    pub fn fill_stands(&mut self, arena2: &std::path::Path, height_at: &dyn Fn(f64, f64) -> Option<f64>) {
+        let Some(b) = self.bout.as_ref().filter(|b| b.mirror.is_some()) else { return };
+        if self.stands.as_ref().is_some_and(|(o, _)| *o == b.ask.o) {
+            return;
+        }
+        self.stands = Some((b.ask.o.clone(), stands::Stands::build(arena2, b.ask.next.as_ref(), height_at)));
+    }
+
+    /// The stands' figures now.
+    pub fn crowd_frames(&self, now: f64) -> Vec<dfo_mobiles::size::SpriteFrame> {
+        use dfo_scene::arena::floor as fl;
+        let Some((_, s)) = &self.stands else { return Vec::new() };
+        let crowd = self.bout.as_ref().and_then(|b| b.crowd.as_ref());
+        s.frames(crowd, now, fl::floor_centre(fl::arena_block_json()))
     }
 
     /// The frame's cues heard and the bed set at the crowd's mood, `near` 1 in the floor's level (relayFrame `C.near ?? 1`),
