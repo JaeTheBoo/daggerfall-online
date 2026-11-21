@@ -1001,7 +1001,7 @@ impl InteriorHosts {
     /// A pick on the owner's menu, the offer, the sale, the vote or the entry box: go in (homeOnward), a box next,
     /// an ask of the service, or a window's intent.
     fn home_pick(&mut self, intents: &mut Vec<Intent>, source: Option<&Place>, eye: [f32; 3]) {
-        const SCREENS: [&str; 5] = [homes::MENU, homes::ENTRY, homes::OFFER, homes::SALE, homes::VOTE];
+        const SCREENS: [&str; 6] = [homes::MENU, homes::ENTRY, homes::OFFER, homes::SALE, homes::VOTE, homes::GIFT];
         let Some(k) = intents.iter().position(|it| matches!(it, Intent::Ui(a) if SCREENS.contains(&a.screen.as_str())))
         else {
             return;

@@ -159,8 +159,12 @@ impl Homes {
                 self.towns.insert(map_id, (now_ms, list.iter().filter_map(row_of).collect()));
                 self.failed.remove(&map_id);
             }
-            "accountHomes.claim" | "accountHomes.release" | "accountHomes.vote" => {
+            "accountHomes.claim" | "accountHomes.release" | "accountHomes.vote" | "accountHomes.transfer" => {
+                let op = ask.body.as_ref().and_then(|b| b["op"].as_str()).unwrap_or_default();
                 let line = match (ask.route, v["ok"] == true) {
+                    ("accountHomes.transfer", true) if op == "accept" => "The house is yours.".to_string(),
+                    ("accountHomes.transfer", true) if op == "decline" => "The offer is declined.".to_string(),
+                    ("accountHomes.transfer", true) => return,
                     ("accountHomes.claim", true) => HOME_BOUGHT_LINE.to_string(),
                     ("accountHomes.release", true) => {
                         let d = &v["data"];
@@ -225,6 +229,24 @@ pub struct DoorAsk {
 pub const OFFER: &str = "home-offer";
 pub const SALE: &str = "home-sale";
 pub const VOTE: &str = "home-vote";
+/// answerHomeTransfer's box: a house offered to this account, taken or declined.
+pub const GIFT: &str = "home-gift";
+
+/// homeTransferWindow.js answerHomeTransfer's line: the price, and what stays.
+pub fn home_gift_lines(offer: &Value) -> Vec<String> {
+    let price = offer["price"].as_f64().filter(|p| p.is_finite()).map_or(0.0, |p| p.max(0.0).floor());
+    let mut kept =
+        String::from(if offer["keepDecor"] == true { "The furnishings stay." } else { "The furnishings do not stay." });
+    if offer["keepItems"] == true {
+        kept += " The goods stay.";
+    }
+    let take = if price > 0.0 {
+        format!("Take this house for {price} gold? {kept}")
+    } else {
+        format!("Take this house? {kept}")
+    };
+    vec![take]
+}
 
 fn boxed(screen: &'static str, lines: Vec<String>, options: &[(&str, String)]) -> crate::hosts::windows::HostBox {
     let options = options.iter().map(|(c, l)| ((*c).to_string(), l.clone())).collect();
@@ -332,6 +354,17 @@ pub fn door_rung(homes: &mut Homes, a: &DoorAsk) -> Rung {
     let free = !a.is_bash && !a.steal;
     if let Some(h) = home.as_ref().filter(|h| free && h["own"] != true) {
         // HOME-RENT: a home that shuts me out but has a room to rent asks which room
+        // answerHomeTransfer: a house offered to this account is taken or declined at its door (CLIENT-DECIDES: one
+        // box asks both, where the plaque's Take and Refuse rows would)
+        if h["offer"]["id"].is_string() || h["offer"]["id"].is_number() {
+            homes.at = Some((a.map_id, a.key, h.clone()));
+            let options = [
+                ("KeyY", "Y - accept".to_string()),
+                ("KeyN", "N - decline".into()),
+                ("Escape", "Esc - not now".into()),
+            ];
+            return Rung::Menu(boxed(GIFT, home_gift_lines(&h["offer"]), &options));
+        }
         if door == Door::Locked && h["rent"].is_object() {
             homes.at = Some((a.map_id, a.key, h.clone()));
             return Rung::Rent;
@@ -451,6 +484,12 @@ impl Homes {
                 self.declined.insert((map_id, key));
                 Pick::GoIn
             }
+            (GIFT, "KeyY" | "KeyN") => {
+                let op = if code == "KeyY" { "accept" } else { "decline" };
+                let body = json!({ "op": op, "id": h["offer"]["id"], "mapId": map_id, "buildingKey": key });
+                self.push(dfo_net::account_routes::account_homes_transfer(&body));
+                Pick::Asked
+            }
             (VOTE, "KeyU" | "KeyD") => {
                 let choices = dfo_realm::online::homes::home_vote_choices(Some(&h));
                 let Some((_, Some(vote))) = choices.into_iter().find(|(c, _)| *c == code) else { return Pick::None };
@@ -538,6 +577,36 @@ mod tests {
         assert_eq!(h.asks.pop().map(|a| a.route), Some("accountHomes.release"));
         assert!(matches!(h.pick(MENU, "KeyT", 0), Pick::Intent(dfo_intent::Intent::Ui(a)) if a.verb == "transfer"));
         assert_eq!(h.pick(MENU, "KeyG", 0), Pick::GoIn);
+    }
+
+    #[test]
+    fn a_house_offered_to_me_is_taken_at_its_door() {
+        let mut h = Homes { character: Some("c1".into()), ..Default::default() };
+        let a = ask_for(&mut h, 1_500_123);
+        let offer = json!({ "id": "o1", "price": 300, "keepDecor": true });
+        let homes = json!([{ "buildingKey": 77, "owner": "Ana", "entry": "private", "offer": offer }]);
+        h.heard(&a, &json!({ "ok": true, "data": { "homes": homes } }), 1.0);
+        let ask = DoorAsk {
+            map_id: 1_500_123,
+            key: 77,
+            building_type: 17.0,
+            faction_id: 0.0,
+            info: false,
+            steal: false,
+            is_bash: false,
+            now_ms: 2.0,
+            party: vec![],
+            ground: 120.0,
+            town_blocks: 16.0,
+        };
+        let Rung::Menu(b) = door_rung(&mut h, &ask) else { panic!("the offer's box") };
+        assert_eq!((b.screen, b.lines[0].as_str()), (GIFT, "Take this house for 300 gold? The furnishings stay."));
+        assert_eq!(h.pick(GIFT, "KeyY", 0), Pick::Asked);
+        let t = h.asks.pop().expect("the transfer");
+        assert_eq!(t.route, "accountHomes.transfer");
+        assert_eq!(t.body.as_ref().map(|b| (b["op"].clone(), b["id"].clone())), Some((json!("accept"), json!("o1"))));
+        h.heard(&t, &json!({ "ok": true }), 3.0);
+        assert_eq!(h.says.last().map(String::as_str), Some("The house is yours."));
     }
 
     #[test]
