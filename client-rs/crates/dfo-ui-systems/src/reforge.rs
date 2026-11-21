@@ -290,6 +290,15 @@ pub trait ReforgeState {
     fn every_magic(&self) -> Option<(i64, i64)> {
         None
     }
+    /// The last press's answer as the host heard it: a count that moves with each answer, done or refused, and its
+    /// words. The window says each once ([`ReforgeWindow::hear`]).
+    fn told(&self) -> Option<(u64, bool, String)> {
+        None
+    }
+    /// The Scry page's row for Codex row `i`'s [`SCRY_FOR_KIN`] (its family), where it has one.
+    fn scry_kin(&self, _codex_row: usize) -> Option<usize> {
+        None
+    }
 }
 
 /// Where a press stands: a row's own, a card line's, or Salvage every Magic.
@@ -332,12 +341,21 @@ pub struct ReforgeWindow {
     asking: Option<PressAt>,
     note: Option<(bool, String)>,
     page: Page,
+    heard: u64,
 }
 
 impl ReforgeWindow {
     /// The last press's word (done, or a refusal).
     pub fn said(&mut self, ok: bool, text: impl Into<String>) {
         self.note = Some((ok, text.into()));
+    }
+
+    /// The host's answer `n` said once (a later count is a new answer).
+    pub fn hear(&mut self, n: u64, ok: bool, text: &str) {
+        if n != self.heard {
+            self.heard = n;
+            self.said(ok, text);
+        }
     }
 
     fn cur(&self, s: &dyn ReforgeState) -> ReforgePage {
@@ -486,6 +504,16 @@ impl ReforgeWindow {
             self.note = Some((false, text.into()));
             return ReforgeRequest::None;
         }
+        // the Codex's SCRY_FOR_KIN: to the scryers' page, on the record's family (renderCodex's `scry-kin`)
+        if p.verb == SCRY_FOR_KIN {
+            let tab = s.pages().iter().position(|g| *g == ReforgePage::Scry);
+            let PressAt::Line { row, .. } = at else { return ReforgeRequest::None };
+            let Some(tab) = tab else { return ReforgeRequest::None };
+            self.tab = tab;
+            self.asking = None;
+            self.picked = s.scry_kin(row);
+            return ReforgeRequest::Page(ReforgePage::Scry);
+        }
         if let Some((question, _)) = &p.ask {
             if self.asking != Some(at) {
                 self.asking = Some(at);
@@ -552,6 +580,9 @@ impl ReforgeWindow {
     }
 
     pub fn draw(&mut self, out: &mut Quads, s: &dyn ReforgeState, width: f64, height: f64, font: &Font) {
+        if let Some((n, ok, text)) = s.told() {
+            self.hear(n, ok, &text);
+        }
         let b = self.build(s);
         self.page.draw(out, &b.view, width, height, font);
     }

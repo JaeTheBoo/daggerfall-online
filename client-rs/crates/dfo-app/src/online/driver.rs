@@ -182,6 +182,7 @@ pub struct Driver {
     level_asked: Option<i64>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     acts_asked: Vec<(i64, &'static str)>,
+    forge_asks: (Option<dfo_net::ui::inbound_acct::ForgeAsk>, Vec<(i64, dfo_net::ui::inbound_acct::ForgeAsk)>), // pkg-panels-acct
     /// The picked character's spellbook records (`entity.spells`), which the cast door names by place.
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
@@ -365,6 +366,7 @@ impl Driver {
             home_tok: None,
             level_asked: None,
             acts_asked: Vec::new(),
+            forge_asks: Default::default(), // pkg-panels-acct
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
@@ -931,7 +933,16 @@ impl Driver {
                 }
                 HomeEvent::Did { n, answer, .. } if self.acts_asked.iter().any(|(m, _)| *m == n) => {
                     self.acts_asked.retain(|(m, _)| *m != n);
+                    let forge = self.forge_asks.1.iter().position(|(m, _)| *m == n); // pkg-panels-acct
+                    let forge = forge.map(|i| self.forge_asks.1.remove(i).1); // pkg-panels-acct
+                    let no = match &answer {
+                        dfo_net::realm_session::ActAnswer::No { why } => Some(why.clone()), // pkg-panels-acct
+                        _ => None,                                                          // pkg-panels-acct
+                    }; // pkg-panels-acct
                     self.act_answered(answer, world);
+                    if let Some(f) = forge {
+                        world.acct.forge_heard(f, no); // pkg-panels-acct
+                    } // pkg-panels-acct
                 }
                 HomeEvent::Did { n, answer, late } if self.level_asked == Some(n) || late => {
                     self.level_asked = None;
@@ -984,9 +995,15 @@ impl Driver {
             },
             // pkg-panels-acct: the Reforge's presses as their realm acts (craftAsk.js craftPresses); a refused one stays the window's
             ("reforge" | "lift", "Press") => match self.entity.as_ref().and_then(|e| {
-                dfo_net::ui::inbound_acct::reforge_act(&dfo_net::ui::inbound_acct::reforge_model(e), &ask.args)
+                let m = dfo_net::ui::inbound_acct::reforge_model(e); // pkg-panels-acct
+                let (k, a) = dfo_net::ui::inbound_acct::reforge_act(&m, &ask.args)?; // pkg-panels-acct
+                let before = dfo_net::ui::inbound_acct::ForgeAsk { kind: k, act: a.clone(), before: m }; // pkg-panels-acct
+                Some((k, a, before)) // pkg-panels-acct
             }) {
-                Some(ka) => ka,       // pkg-panels-acct
+                Some((k, a, f)) => {
+                    self.forge_asks.0 = Some(f); // pkg-panels-acct
+                    (k, a) // pkg-panels-acct
+                } // pkg-panels-acct
                 None => return false, // pkg-panels-acct
             }, // pkg-panels-acct
             _ => return false,
@@ -999,6 +1016,7 @@ impl Driver {
         } else {
             a
         };
+        let forge = self.forge_asks.0.take(); // pkg-panels-acct
         let home = self.home.as_mut().filter(|h| h.ready && h.lost.is_none());
         let Some(h) = home else {
             self.said.push("The realm did not answer. Try again in a moment.".into());
@@ -1006,6 +1024,7 @@ impl Driver {
         };
         match h.act(k, a, wall_ms()) {
             Some((n, frame)) => {
+                self.forge_asks.1.extend(forge.map(|f| (n, f))); // pkg-panels-acct
                 self.acts_asked.push((n, k));
                 self.relay_socks.send(HOME_SOCK, frame);
             }

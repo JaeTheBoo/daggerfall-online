@@ -43,7 +43,16 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.revenants = Some(Box::new(book));
     let scry = scry_rows(world);
     let at = scry.as_ref().map(|(rows, at)| (&rows[..], *at));
-    feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model_at(e, at))));
+    // the places scried this session stand in the save's discovery store until the realm keeps them
+    let scried = (!world.acct.scried.is_empty()).then(|| with_scried(e, &world.acct.scried));
+    let rec = scried.as_ref().unwrap_or(e);
+    let model = dfo_net::ui::inbound_acct::reforge_model_at(rec, at);
+    if let Some(i) = world.acct.scry_asked.take() {
+        scry_pressed(world, &model, i, at);
+    }
+    let told = world.acct.forge_told.as_ref().map(|(n, ask, no)| (*n, forge_words(ask, &model, no.as_deref())));
+    let told = told.map(|(n, (ok, t))| (n, ok, t));
+    feed.reforge = Some(Box::new(Reforge(model, told)));
     // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
     // it lands (asked on opening, AcctBook::shown)
     if let Some((m, b, home)) = rows.home {
@@ -1322,13 +1331,149 @@ fn scry_rows(world: &NetWorld) -> Option<(Vec<dfo_loot::scry::ScryRow>, (f64, f6
 /// picked piece's card, the Salvage's rows with SALVAGE EVERY MAGIC, the Imbue's rows.
 /// renderCodex/renderImprint/renderScry and renderSockets' card (Set, Unset asked first, Extract).
 // shortcut: see inbound_acct::reforge_model (Codex is the Legendaries only; Scry knows no map rows).
-struct Reforge(dfo_net::ui::inbound_acct::ReforgeModel);
+struct Reforge(dfo_net::ui::inbound_acct::ReforgeModel, Option<(u64, bool, String)>);
+
+/// The save with the places scried this session in its discovery store (`discovery.locations`, `discoveryKeyOf`).
+fn with_scried(e: &Value, scried: &[(f64, String, String)]) -> Value {
+    let mut e = e.clone();
+    for (id, region, name) in scried {
+        let key = dfo_rulesc::systems::discovery::discovery_key_of(*id);
+        e["discovery"]["locations"][format!("{key}")] =
+            serde_json::json!({ "regionName": region, "locationName": name });
+    }
+    e
+}
+
+/// reforgeWindow.js renderScry's press: lootScry.js `scryPlace` (the nearest hidden haunt of the family, put on the
+/// map by discoverLocation), told to the window (`SCRIED`, else the refusal).
+// shortcut: actKinds.js names no scry act, so the price is not taken and the place is marked on this client's map
+// only (the player's discovered list and the window's store); upgrade when the realm takes a scry act.
+fn scry_pressed(
+    world: &mut NetWorld,
+    m: &dfo_net::ui::inbound_acct::ReforgeModel,
+    i: usize,
+    at: Option<(&[dfo_loot::scry::ScryRow], (f64, f64))>,
+) {
+    use dfo_net::ui::inbound_acct::ForgeAsk;
+    let Some(r) = m.scry.get(i) else { return };
+    let scried = &world.acct.scried;
+    let known = |id: f64| scried.iter().any(|s| s.0 == id);
+    let place = at.filter(|_| r.why.is_none()).and_then(|(rows, at)| {
+        dfo_loot::scry::nearest_hidden(rows, r.family, at, &known)
+            .map(|p| (p.map_id, p.region_name.clone(), p.name.clone()))
+    });
+    let act = match &place {
+        Some((_, _, name)) => serde_json::json!({ "f": r.words, "name": name }),
+        None => serde_json::json!({ "why": r.why.unwrap_or("nowhere") }),
+    };
+    if let Some(p) = place {
+        let key = dfo_rulesc::systems::discovery::discovery_key_of(p.0) as u32;
+        if let Some(pl) = world.player_mut() {
+            pl.discovered.get_or_insert_with(Vec::new).push(key);
+        }
+        world.acct.scried.push(p);
+    }
+    world.acct.forge_heard(ForgeAsk { kind: "scry", act, before: m.clone() }, None);
+}
+
+/// The words reforgeWindow.js `say`s once a press is answered: craftPresses' `after` on a yes (REFORGED, HONED,
+/// SALVAGED, IMBUED, LIFTED, GEM_SET, GEM_SHATTERED, GEM_EXTRACTED, IMPRINTED, SCRIED), else the realm's words.
+fn forge_words(
+    ask: &dfo_net::ui::inbound_acct::ForgeAsk,
+    now: &dfo_net::ui::inbound_acct::ReforgeModel,
+    refused: Option<&str>,
+) -> (bool, String) {
+    use dfo_ui_systems::reforge::{done, reforge_refusal};
+    if let Some(why) = refused {
+        // wordsOf: words a player can read; a code reads as the realm's line (codeText)
+        let words = why.len() <= 200 && why.trim().contains(' ');
+        let text = match why {
+            _ if words => why.to_string(),
+            "timeout" => "The realm has not answered yet.".into(),
+            "offline" | "busy" | "unkept" => "The realm did not answer. Try again in a moment.".into(),
+            _ => "The Reforge will not take that.".into(),
+        };
+        return (false, text);
+    }
+    let m = &ask.before;
+    let a = &ask.act;
+    let u = a["u"].as_str().unwrap_or("");
+    let x = a["x"].as_u64().map(|x| x as usize);
+    let by = |rows: &[dfo_net::ui::inbound_acct::ForgeRow]| rows.iter().find(|r| r.uid == u).cloned();
+    let name = |rows: &[dfo_net::ui::inbound_acct::ForgeRow]| by(rows).map(|r| r.name).unwrap_or_default();
+    let line = |rows: &[dfo_net::ui::inbound_acct::ForgeRow]| {
+        let l = x.and_then(|x| by(rows)?.lines.get(x).map(|l| l.0.clone()));
+        l.unwrap_or_default()
+    };
+    let gem = |r: Option<dfo_net::ui::inbound_acct::ForgeRow>| {
+        r.and_then(|r| r.gems.into_iter().find(|g| Some(g.at) == x)).map(|g| (g.gem, g.extract)).unwrap_or_default()
+    };
+    let text = match ask.kind {
+        "reforge" => done::reforged(&name(&m.reforge), &line(&now.reforge)),
+        "hone" => done::honed(&name(&m.reforge), &line(&now.reforge)),
+        "imbue" => {
+            let r = by(&m.imbue);
+            let to = if r.as_ref().and_then(|r| r.to) == Some("rare") { "Rare" } else { "Magic" };
+            done::imbued(&r.map(|r| r.name).unwrap_or_default(), to)
+        }
+        "curseLift" => done::lifted(&name(&m.lift)),
+        "salvage" => {
+            let us: Vec<&str> = a["u"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+            let rows: Vec<_> = m.salvage.iter().filter(|r| us.contains(&r.uid.as_str())).collect();
+            let shards = rows.iter().map(|r| r.shards).sum::<f64>() as i64;
+            match rows.as_slice() {
+                [one] => done::salvaged(&one.name, shards),
+                _ => done::salvaged_every(rows.len() as i64, shards),
+            }
+        }
+        "gemSet" => {
+            let r = by(&m.sockets);
+            let g = a["g"].as_str().unwrap_or("");
+            let words = r.as_ref().and_then(|r| {
+                let c = r.choice_ids.iter().position(|id| id == g)?;
+                r.choices.get(c).map(|c| c.0.clone())
+            });
+            done::gem_set(&r.map(|r| r.name).unwrap_or_default(), &words.unwrap_or_default())
+        }
+        "gemUnset" => done::gem_shattered(&name(&m.sockets), &gem(by(&m.sockets)).0),
+        "gemExtract" => {
+            let (g, price) = gem(by(&m.sockets));
+            done::gem_extracted(&name(&m.sockets), &g, price as i64)
+        }
+        "imprint" => {
+            let r = m.imprint.iter().find(|r| r.uid == u);
+            let id = a["x"].as_str().unwrap_or("");
+            let choice = r.and_then(|r| r.choices.get(r.choice_ids.iter().position(|c| c == id)?).map(|c| c.0.clone()));
+            // the choice reads "<power> (of <record>) - <brief>"
+            let choice = choice.unwrap_or_default();
+            let head = choice.split(" - ").next().unwrap_or("");
+            let (power, rec) = head.split_once(" (of ").unwrap_or((head, ""));
+            done::imprinted(&r.map(|r| r.name.clone()).unwrap_or_default(), rec.trim_end_matches(')'), power)
+        }
+        "scry" => match a["name"].as_str() {
+            Some(n) => done::scried(n, a["f"].as_str().unwrap_or("")),
+            None => {
+                let why = a["why"].as_str().unwrap_or("nowhere");
+                return (false, reforge_refusal(why).to_string());
+            }
+        },
+        _ => return (true, String::new()),
+    };
+    (true, text)
+}
 
 fn price_of(p: Option<(f64, f64)>) -> Option<dfo_ui_systems::reforge::Price> {
     p.map(|(s, g)| dfo_ui_systems::reforge::Price { shards: s as i64, gold: g as i64 })
 }
 
 impl dfo_ui_systems::reforge::ReforgeState for Reforge {
+    fn told(&self) -> Option<(u64, bool, String)> {
+        self.1.clone()
+    }
+    fn scry_kin(&self, codex_row: usize) -> Option<usize> {
+        let kin = self.0.codex.get(codex_row)?.kin.as_deref()?;
+        self.0.scry.iter().position(|r| r.family == kin)
+    }
     fn purse(&self) -> dfo_ui_systems::reforge::Price {
         dfo_ui_systems::reforge::Price { shards: self.0.shards as i64, gold: self.0.gold.max(0.0).trunc() as i64 }
     }
@@ -1581,6 +1726,7 @@ fn imprint_card(r: &dfo_net::ui::inbound_acct::ImprintRow) -> dfo_ui_systems::re
 
 /// reforgeWindow.js renderCodex's card: the record's label and group, a found one's lines and its day, the hint.
 fn codex_card(r: &dfo_net::ui::inbound_acct::CodexRow) -> dfo_ui_systems::reforge::ReforgeCard {
+    use dfo_ui_systems::reforge::SCRY_FOR_KIN;
     let label = if r.kind == "gilded" { "Gilded" } else { "Legendary" };
     let mut lines = vec![(format!("{label} · {}", r.group), None)];
     match r.day {
@@ -1589,6 +1735,11 @@ fn codex_card(r: &dfo_net::ui::inbound_acct::CodexRow) -> dfo_ui_systems::reforg
             lines.push((format!("First found on day {d}"), None));
         }
         None => lines.push(("Not yet found".into(), None)),
+    }
+    // renderCodex: an unfound Legendary's family, to the scryers' page
+    if r.kin.is_some() {
+        let p = dfo_ui_systems::reforge::Press { verb: SCRY_FOR_KIN.into(), ..Default::default() };
+        lines.push((SCRY_FOR_KIN.into(), Some(p)));
     }
     let title = r.name.clone().unwrap_or_else(|| "Unfound".into());
     dfo_ui_systems::reforge::ReforgeCard { title, lines, notes: vec![r.hint.clone()] }
@@ -1712,6 +1863,23 @@ impl dfo_ui_systems::revenant::RevenantsState for RevenantBook {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_forge_answer_is_told_once_worded() {
+        use dfo_net::ui::inbound_acct::{ForgeAsk, ForgeRow, ReforgeModel};
+        let row = ForgeRow { uid: "p1".into(), name: "Iron Sword".into(), shards: 3.0, ..ForgeRow::default() };
+        let m = ReforgeModel { salvage: vec![row], ..ReforgeModel::default() };
+        let ask = ForgeAsk { kind: "salvage", act: serde_json::json!({ "u": ["p1"] }), before: m.clone() };
+        assert_eq!(forge_words(&ask, &m, None), (true, "Salvaged: Iron Sword, for 3 Welkynd Shards.".into()));
+        assert_eq!(forge_words(&ask, &m, Some("busy")).0, false);
+        let mut w = NetWorld::default();
+        w.acct.forge_heard(ask, Some("You hold too little gold.".into()));
+        let e = serde_json::json!({ "items": [] });
+        let mut f = Feed::default();
+        fill_acct(&mut f, &mut w, &PaneRows { entity: Some(&e), online: true, ..PaneRows::default() });
+        use dfo_ui_systems::reforge::ReforgeState;
+        assert_eq!(f.reforge.as_deref().unwrap().told(), Some((1, false, "You hold too little gold.".into())));
+    }
 
     #[test]
     fn the_record_fills_the_account_windows() {

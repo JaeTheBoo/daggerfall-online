@@ -61,6 +61,14 @@ pub fn stable_owned(record: &Value) -> (bool, bool) {
 /// kept whole (its `data`), the latest one standing; the windows read them in dfo-app's `fill_acct`.
 #[derive(Debug, Default)]
 pub struct AcctBook {
+    /// The Reforge's last act answered (craftAsk.js `pressed`): a count that moves with each, the press as asked,
+    /// and the realm's refusal (`None` on a yes); the window is told it once (reforgeWindow.js `say`).
+    pub forge_told: Option<(u64, ForgeAsk, Option<String>)>,
+    forge_n: u64,
+    /// The Scry row pressed (renderScry's press), for the feed to scry over the region's rows.
+    pub scry_asked: Option<usize>,
+    /// The places scried this session (discovery.js `discoverLocation`): map id, region and name.
+    pub scried: Vec<(f64, String, String)>,
     /// skyWindow's Accept (revenantCompanions.js `setSwornStars`): the sworn revenant's stars, for the app's revenant
     /// book to write (taken by the feed).
     pub sworn_stars: Option<Vec<String>>,
@@ -181,6 +189,12 @@ impl Firmament {
 }
 
 impl AcctBook {
+    /// A Reforge act answered: kept for the window to be told (the feed words it over the save as it now stands).
+    pub fn forge_heard(&mut self, ask: ForgeAsk, refused: Option<String>) {
+        self.forge_n += 1;
+        self.forge_told = Some((self.forge_n, ask, refused));
+    }
+
     /// The service's answer to `ask`: kept when it is one the windows read. Whether it was.
     pub fn heard(&mut self, ask: &Ask, answer: &Value, now_ms: f64) -> bool {
         let ok = answer.get("ok") == Some(&Value::Bool(true));
@@ -272,6 +286,12 @@ impl AcctBook {
         match (ask.screen.as_str(), ask.verb.as_str()) {
             ("sky", "Commit") => {
                 self.sworn_stars = Some(sky_ids(&ask.args));
+                return Some(UiRoute::Window);
+            }
+            // lootScry.js scryPlace is the host's own (actKinds.js names no scry act); the feed scries
+            ("reforge", "Press") if ask.args.iter().any(|a| a.trim() == "page: Scry") => {
+                let at = ask.args.iter().find_map(|a| a.trim().strip_prefix("at: Row("));
+                self.scry_asked = at.and_then(|r| r.trim_end_matches(')').parse().ok());
                 return Some(UiRoute::Window);
             }
             ("captain", "setTree") => {
@@ -367,6 +387,10 @@ impl AcctBook {
             return;
         }
         self.shown = panel.map(str::to_string);
+        // a window opened fresh says no answer of an earlier one
+        if matches!(panel, Some("reforge" | "lift")) {
+            self.forge_told = None;
+        }
         self.character = character.map(str::to_string);
         use crate::account_routes as r;
         let null = Value::Null;
@@ -531,6 +555,8 @@ pub struct CodexRow {
     pub hint: String,
     /// The found record's lines (`affixLine`), `powerLine` and lore.
     pub lines: Vec<String>,
+    /// An unfound Legendary's scrying family (`foundAmong(id)` in SCRY_FAMILIES), for SCRY_FOR_KIN.
+    pub kin: Option<String>,
 }
 
 /// renderImprint's row: a Rare, its `imprintLine`, and its choices (`imprintChoices`) with `imprintRefusal`.
@@ -580,6 +606,15 @@ pub struct ReforgeModel {
     pub magic_uids: Vec<String>,
 }
 
+/// A Reforge press sent as a realm act: its kind and act (`reforge_act`) and the model it was pressed over, so the
+/// answer can be worded with the piece's name and what it took (craftPresses' `after`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ForgeAsk {
+    pub kind: &'static str,
+    pub act: Value,
+    pub before: ReforgeModel,
+}
+
 /// `SERVICE_PIECES_MOST` (src/net/realm/actKinds.js): the most pieces one salvage act names.
 const SERVICE_PIECES_MOST: usize = 16;
 
@@ -602,7 +637,6 @@ pub fn reforge_model(record: &Value) -> ReforgeModel {
 
 /// [`reforge_model`] with the scryers' region (world.js `scryWhere`: the region's map rows, lootScry.js `scryRows`,
 /// and the player's map pixel), so Scry names the nearest hidden place.
-// shortcut: the player's own discovery store (hasDiscoveredLocationId) is not read; only the table's Discovered flag.
 pub fn reforge_model_at(record: &Value, scry_at: Option<(&[dfo_loot::scry::ScryRow], (f64, f64))>) -> ReforgeModel {
     use dfo_rulesd::systems::reforge::{hone_price, reforge_price, salvage_shards, Forge, Payer};
     let gen = forge_gen();
@@ -749,7 +783,7 @@ pub fn reforge_model_at(record: &Value, scry_at: Option<(&[dfo_loot::scry::ScryR
                     f,
                     scry_at.map_or(&[][..], |s| s.0),
                     scry_at.map(|s| s.1),
-                    &|_| false,
+                    &|id| known_place(record, id),
                     shards,
                     gold,
                 ),
@@ -771,6 +805,13 @@ pub fn reforge_model_at(record: &Value, scry_at: Option<(&[dfo_loot::scry::ScryR
         every_magic: (magics.len() >= 2)
             .then(|| (magics.len(), magics.iter().map(|it| salvage_shards(Some(it))).sum())),
     }
+}
+
+/// discovery.js `hasDiscoveredLocationId` over the save's store (`discovery.locations`, keyed by `discoveryKeyOf`).
+fn known_place(record: &Value, map_id: f64) -> bool {
+    use dfo_rulesc::systems::discovery::{discovery_key_of, is_hall_map_id};
+    let key = discovery_key_of(map_id);
+    !is_hall_map_id(map_id) && record["discovery"]["locations"].get(format!("{key}")).is_some()
 }
 
 fn uid_of(it: &dfo_items::Item) -> String {
@@ -939,6 +980,7 @@ fn codex_list(ladder: &dfo_loot::rarity::Ladder, rec: &Value) -> Vec<CodexRow> {
             day: g.get("day").and_then(Value::as_f64),
             hint: st("hint").unwrap_or_default(),
             lines,
+            kin: None,
         });
     }
     out.push(head(format!("Legendaries - {} of {} found", k("legendary"), k("legendaries"))));
@@ -965,6 +1007,10 @@ fn codex_rows(ladder: &dfo_loot::rarity::Ladder, rec: &Value) -> Vec<CodexRow> {
                 .pointer(&format!("/legendary/{}", r.id))
                 .and_then(Value::as_f64)
                 .filter(|_| dfo_loot::imprint::codex_found_in(ladder, rec, &r.id));
+            let kin = ladder
+                .found_among(&r.id)
+                .filter(|f| day.is_none() && dfo_loot::scry::scry_families().contains(f))
+                .map(str::to_string);
             let hint = ladder
                 .found_among(&r.id)
                 .and_then(dfo_loot::codex::family_hint)
@@ -996,6 +1042,7 @@ fn codex_rows(ladder: &dfo_loot::rarity::Ladder, rec: &Value) -> Vec<CodexRow> {
                 day,
                 hint,
                 lines,
+                kin,
             }
         })
         .collect()
