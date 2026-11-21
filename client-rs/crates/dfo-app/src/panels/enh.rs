@@ -837,9 +837,25 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         // The pause face's doors put their window up at once (src/ui/enhanced/enhancedMenu.js openTimers, openShop,
         // the post's envelope and the season's laurel) and still ask the world for its rows.
         // shortcut: the timers' and shop's windows draw as the held face (Window::Other) until their rows are on the
-        // wire; the post shows once the world's rows come. PARTLY.
+        // wire; the post looks in the mailbox until rows come, and no post rows are on the wire yet. PARTLY.
         MenuRequest::OpenTimers | MenuRequest::OpenShop => {
             d.window = Some(enhanced_menu::Window::Other);
+            return Err(r);
+        }
+        // the envelope's window up at once, looking in the mailbox until the world's rows come (enhancedPost.js)
+        MenuRequest::Post(dfo_ui_enhanced::menu::enhanced_post::PostRequest::OpenWindow) => {
+            use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostData};
+            d.window = Some(enhanced_menu::Window::Post(PostData {
+                state: PostBoxState::Unknown,
+                post: Vec::new(),
+                busy: false,
+                claiming_all: false,
+                opened: None,
+                said: None,
+                reports: None,
+                report: None,
+                scroll: 0.0,
+            }));
             return Err(r);
         }
         MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
@@ -1671,6 +1687,18 @@ mod tests {
         assert!(matches!(&e.kind, Kind::Menu(d) if matches!(d.window, Some(enhanced_menu::Window::Season(_)))));
         e.act(Hit::Menu(MenuRequest::Season(SeasonRequest::Close)), &c);
         assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+    }
+
+    #[test]
+    fn the_envelope_opens_the_post_looking() {
+        use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (e, out) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        assert!(matches!(out, Out::Send(_)));
+        let open = |d: &MenuData| matches!(&d.window, Some(enhanced_menu::Window::Post(p)) if p.state == PostBoxState::Unknown);
+        assert!(matches!(&e.kind, Kind::Menu(d) if open(d)));
     }
 
     #[test]
