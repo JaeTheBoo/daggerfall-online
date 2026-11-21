@@ -117,6 +117,10 @@ pub struct Doors {
     pub take_line: Option<String>,
     /// The town rumours (rumour_open.rs), loaded at the first board read (None: not yet asked; Some(None): no data).
     pub rumours: Option<Option<crate::panels::rumour_open::TownRumours>>,
+    /// world.js inspectPeer: Inspect was pressed, and the card opens when its answer is on the feed.
+    inspect: bool,
+    /// yesNoBox.js: the question up last, so a new one opens its box once.
+    asked: Option<Vec<String>>,
 }
 
 impl Doors {
@@ -129,6 +133,8 @@ impl Doors {
             decor_here: false,
             take_line: None,
             rumours: None,
+            inspect: false,
+            asked: None,
         }
     }
 
@@ -136,6 +142,12 @@ impl Doors {
     pub fn step(&mut self, intents: &[Intent], feed: &mut Feed, player: &Player) -> (Vec<PanelId>, Vec<Intent>) {
         let (mut open, mut send) = (Vec::new(), Vec::new());
         feed.pvp_kit = Some(self.pvp.view());
+        // yesNoBox.js: the world's question opens its box when it is new (feed.ask_box, filled online)
+        let rows = feed.ask_box.as_ref().map(|b| b.rows.clone());
+        if rows.is_some() && rows != self.asked {
+            open.push(PanelId::AskBox);
+        }
+        self.asked = rows;
         for i in intents {
             match i {
                 // guildServiceFlow.js SERVICE_DESTINATION: the hall's service opens its maker
@@ -188,6 +200,8 @@ impl Doors {
                         }
                         open.push(PanelId::Wyrd);
                     }
+                    // world.js inspectPeer: the peer menu's Inspect asks the card; it opens once answered
+                    ("peermenu", "profile.inspect") => self.inspect = true,
                     ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
                     ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
                     // marketTab.js listForm: List opens packPicker.js packPickerNode over the market
@@ -197,6 +211,8 @@ impl Doors {
                     ("pause", "PauseTab") => match a.args.first().map(String::as_str) {
                         Some("growth") => open.push(PanelId::Growth),
                         Some("family") => open.push(PanelId::Family),
+                        // enhancedMenu.js drawTutorialsPane: the Tutorials tab's pane
+                        Some("tutorials") => open.push(PanelId::Tutorials),
                         // shortcut: the Quests tab's questline cards stand as their own window over the journal
                         Some("quests") => open.push(PanelId::Questlines),
                         Some("holdings") => {
@@ -219,6 +235,10 @@ impl Doors {
                 _ => {}
             }
         }
+        if self.inspect && feed.profile_card.is_some() {
+            self.inspect = false;
+            open.push(PanelId::Profile);
+        }
         (open, send)
     }
 }
@@ -230,6 +250,7 @@ pub fn opens_over(id: PanelId) -> bool {
         id,
         PanelId::Growth
             | PanelId::Family
+            | PanelId::Tutorials
             | PanelId::Questlines
             | PanelId::Stable
             | PanelId::Revenants
@@ -292,6 +313,24 @@ mod tests {
         let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wait]);
         assert_eq!(f.wait, Some(("Time passes...".to_string(), 24.0)));
+        let (o, _) = d.step(&[ui("pause", "PauseTab", &["tutorials"])], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::Tutorials]);
+    }
+
+    #[test]
+    fn answers_open_the_profile_card_and_the_ask_box() {
+        let mut d = Doors::default();
+        let mut f = Feed::default();
+        let (o, _) = d.step(&[ui("peermenu", "profile.inspect", &["p1"])], &mut f, &Player::default());
+        assert!(o.is_empty());
+        f.profile_card = Some(Default::default());
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::Profile]);
+        f.ask_box = Some(crate::panels::uicards::AskBox { rows: vec!["Leave?".into()], ok_only: false });
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::AskBox]);
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert!(o.is_empty());
     }
 
     #[test]
