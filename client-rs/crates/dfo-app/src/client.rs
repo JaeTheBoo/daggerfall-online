@@ -534,7 +534,8 @@ impl Client {
         if heir_open && self.panels.feed.succession.is_some() {
             // pkg-panels-acct: the Succession stands over the Family window that passed the mantle
             let skin = self.skin(); // pkg-panels-acct
-            self.panels.open(PanelId::Succession, skin, Ctx::of(&*self.source).player); // pkg-panels-acct
+            let player = Ctx::of(&*self.source).player; // pkg-panels-acct
+            self.panels.open(PanelId::Succession, skin, player); // pkg-panels-acct
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));

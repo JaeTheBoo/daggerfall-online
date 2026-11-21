@@ -51,9 +51,7 @@ fn saved_switches() -> &'static dfo_realm::settings::mods::ModStore {
     static STORE: std::sync::OnceLock<dfo_realm::settings::mods::ModStore> = std::sync::OnceLock::new();
     STORE.get_or_init(|| {
         let dir = crate::store::config_dir().map(|d| d.join("net"));
-        let raw = dir.and_then(|d| {
-            dfo_net::identity::FileStorage::new(d).get(dfo_realm::settings::mods::STORE_KEY)
-        });
+        let raw = dir.and_then(|d| dfo_net::identity::FileStorage::new(d).get(dfo_realm::settings::mods::STORE_KEY));
         dfo_realm::settings::mods::ModStore::load(raw.as_deref()).0
     })
 }
@@ -266,7 +264,11 @@ pub fn take_press(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Opt
 }
 
 /// The mantle's Succession (world.js openLegacySuccession over legacyHost.js `fallOutcome`), while it waits.
-pub fn succession(world: &dfo_net::intent::NetWorld, e: &Value, ctx: &Ctx) -> Option<dfo_ui_systems::legacy::Succession> {
+pub fn succession(
+    world: &dfo_net::intent::NetWorld,
+    e: &Value,
+    ctx: &Ctx,
+) -> Option<dfo_ui_systems::legacy::Succession> {
     if !world.acct.heir_wait {
         return None;
     }
@@ -298,9 +300,9 @@ pub fn take_heir(world: &mut dfo_net::intent::NetWorld, e: &Value, minutes: Opti
         return;
     }
     let pid = key.strip_prefix('p').and_then(|n| n.parse::<i64>().ok()).map(Value::from);
-    let heir = fam::person_of(&f, pid.as_ref()).cloned().filter(|h| {
-        fam::is_alive(Some(h)) && kind(h) == "member" && h.get("retired").is_none_or(Value::is_null)
-    });
+    let heir = fam::person_of(&f, pid.as_ref())
+        .cloned()
+        .filter(|h| fam::is_alive(Some(h)) && kind(h) == "member" && h.get("retired").is_none_or(Value::is_null));
     let Some(heir) = heir else {
         acct.said.push("That one cannot take up the name now.".into());
         acct.open_succession = true;
