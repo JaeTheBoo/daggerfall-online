@@ -18,10 +18,7 @@ use serde_json::Value;
 use super::feed::WindowRows;
 use super::{WinFrame, WinOut};
 
-pub const UNPORTED: &[(&str, &str)] = &[(
-    "eventBoard",
-    "src/scenes/world.js:timersSource (the serpent, the Super dungeon, the province gates and the raids answer none online)",
-)];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// The source's doors the board reads: the gate's kill of its day as the source carries it (`gate.fellAt`, gateLink.js
 /// `fellAt`). shortcut: the serpent's kill, the Elite boards' door and the ketch stations answer none, the province
