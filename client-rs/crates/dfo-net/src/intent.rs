@@ -93,6 +93,8 @@ pub struct NetWorld {
     // pkg-winrows-netrows
     /// The window hosts' relay words no other book keeps ([`crate::win_feed`]).
     pub win: crate::win_feed::WinFeed,
+    // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
+    pub answers: crate::win_answers::WinAnswers,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -291,7 +293,12 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
-        ui::route(ask, &mut self.books)
+        // pkg-winrows-netrows2: a press sent to the service waits for its answer
+        let route = ui::route(ask, &mut self.books);
+        if let UiRoute::Account(a) = &route {
+            self.answers.sent(&a.path, ask);
+        }
+        route
     }
 
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
@@ -303,6 +310,8 @@ impl NetWorld {
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
+        // pkg-winrows-netrows2: a window's press answered goes back to its window
+        let pressed = self.answers.heard(&ask.path, answer);
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         match ask.route {
@@ -322,7 +331,7 @@ impl NetWorld {
         }
         let heard = self.staff.heard_answer(ask, answer, self.signed_in, self.wall);
         self.staff_copies();
-        heard
+        heard || pressed
     }
 
     /// A token's issued identity (src/scenes/world.js `adoptIssued`, `who` as [`crate::identity::issued_identity`] reads it):
