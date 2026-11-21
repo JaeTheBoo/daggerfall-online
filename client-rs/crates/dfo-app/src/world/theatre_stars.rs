@@ -9,8 +9,14 @@
 use std::collections::{HashMap, HashSet};
 
 use dfo_audio::cues::{Clip, Cue, Opts3d};
+use dfo_events::starfall::client::{star_circle_places, star_stand_places, STAR_HUD_M, STAR_SAY_M, STAR_SHAKE_M};
 use dfo_events::starfall::client::{star_clock_phase, star_held_key, star_held_line, StarSiteRef};
-use dfo_events::starfall::law::{star_times, P_HELD, P_LOST, P_MASTER, STAR_CIRCLE_AT};
+use dfo_events::starfall::coven::{star_circle_foes, star_master_of, star_wave_foes, Master, STAR_MEMBERS};
+use dfo_events::starfall::law::{star_circle_size, star_times, P_HELD, P_LOST, P_MASTER, P_WAVE, STAR_CIRCLE_AT};
+use dfo_events::starfall::night::heart_star;
+use dfo_rulesg::wod_shared::star_site_id;
+use dfo_scene::dread::thunder_of;
+use dfo_scenerules::scenes::starfall::starfall_host::{circle_broken, master_lost, STAR_RESTAND_MS};
 use serde_json::Value;
 
 use dfo_events::gate::law::gate_number;
@@ -46,6 +52,9 @@ pub fn lane_sites(n: i64, lane: i64, g: &TheatreGateScan) -> Vec<StarSite> {
         .collect()
 }
 
+/// A landing's cue due: when (ms), the star's heart, and the thunder's clip and loudness (None: the strike).
+type Strike = (f64, [f64; 3], Option<(u32, f64)>);
+
 /// The province stars found, by (night, lane), with the scan they were found over (its pixel count and towns).
 #[derive(Default)]
 pub struct TheatreStars {
@@ -54,8 +63,9 @@ pub struct TheatreStars {
     placed: Vec<(StarSite, [f64; 3])>,
     /// Each star's moments and words heard, by starHeldKey.
     moments: HashMap<String, StarMoments>,
-    /// The landings' strikes due (ms, the shared clock), heard their distance late.
-    strikes: Vec<(f64, [f64; 3])>,
+    /// The landings' cues due (ms, the shared clock), heard their distance late: the strike, or the thunder's clip
+    /// and loudness.
+    strikes: Vec<Strike>,
 }
 
 impl TheatreStars {
@@ -179,6 +189,8 @@ struct StarMoments {
     impact: bool,
     ledger: Option<Value>,
     hold_said: bool,
+    /// The defense, this screen's own (starfallHost.js `enter`'s defense fields).
+    def: StarDefense,
 }
 
 /// What the stars' moments ask this frame: the sounds and the lines said to the board.
@@ -186,6 +198,10 @@ struct StarMoments {
 pub struct StarOut {
     pub cues: Vec<Cue>,
     pub says: Vec<String>,
+    /// The landing's shake (`shake(4 * (1 - d / STAR_SHAKE_M))`), the most of the frame.
+    pub shake: Option<f64>,
+    /// The owner's stands asked this frame (`stand`).
+    pub stands: Vec<StandAsk>,
 }
 
 impl TheatreStars {
@@ -223,8 +239,18 @@ impl TheatreStars {
                 m.impact = true;
                 let fall_at = star_times(site.n, site.k).fall_at;
                 // the landing seen as it happens; its strike heard its distance late, as the thunder is
-                if t - fall_at < 4000.0 && d <= 2000.0 {
-                    self.strikes.push((fall_at + star_heard_after_ms(d), *heart));
+                if t - fall_at < 4000.0 {
+                    if d <= 2000.0 {
+                        self.strikes.push((fall_at + star_heard_after_ms(d), *heart, None));
+                    }
+                    // starfallHost.js the landing: distantStorms.js thunderOf's roll, and the shake near it
+                    if let Some((delay, volume, clip)) = thunder_of(d) {
+                        self.strikes.push((fall_at + delay * 1000.0, *heart, Some((clip, volume))));
+                    }
+                    if d <= STAR_SHAKE_M {
+                        let k = 4.0 * (1.0 - d / STAR_SHAKE_M);
+                        out.shake = Some(out.shake.map_or(k, |s: f64| s.max(k)));
+                    }
                 }
             }
             if phase == "fallen" && d <= 40.0 && t - m.hum_at >= STAR_HUM_MS {
@@ -270,21 +296,35 @@ impl TheatreStars {
                 }
             }
         }
-        let (due, wait): (Vec<_>, Vec<_>) = self.strikes.drain(..).partition(|(at, _)| *at <= t);
+        let (due, wait): (Vec<_>, Vec<_>) = self.strikes.drain(..).partition(|(at, ..)| *at <= t);
         self.strikes = wait;
-        out.cues.extend(due.into_iter().filter_map(|(_, at)| star_sound("impact", Some(at), 1.0)));
+        // a cue come due over a second late, or with no feet to hear it, is dropped
+        for (_, heart, thunder) in due.into_iter().filter(|(at, ..)| t - at < 1000.0) {
+            let Some(f) = feet else { continue };
+            match thunder {
+                None => out.cues.extend(star_sound("impact", Some(heart), 1.0)),
+                Some((clip, volume)) => out.cues.push(Cue::Play3d {
+                    clip: Clip::Index(clip),
+                    pos: thunder_source_at(f, heart[0], heart[2]),
+                    volume,
+                    opts: Opts3d {
+                        ref_distance: Some(THUNDER_SOURCE_M),
+                        max_distance: Some(THUNDER_SOURCE_M * 8.0),
+                        far: Some(STAR_THUNDER_FAR),
+                        ..Default::default()
+                    },
+                }),
+            }
+        }
         out
     }
 }
 
 // ── claim (src/scenes/starfall/starfallHost.js `claim`) ──
-// shortcut: no foe pool stands at a star in the app yet, so `claim` is called by its tests alone; wire it into the
-// star's owner step once the exterior foes stand the star's coven.
 
 /// A foe at a star as `claim` reads it: its stand site, whether it is a peer's copy, dead, already the star's
 /// (`S.mine`) or of this star's ground at all (`ownSite`), and its health's share.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(dead_code)]
 pub struct ClaimFoe {
     pub site: u32,
     pub puppet: bool,
@@ -296,7 +336,6 @@ pub struct ClaimFoe {
 
 /// What `claim` makes of one foe.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[allow(dead_code)]
 pub enum Claimed {
     /// A second master stood in a race: warded as the first, a world boss.
     WardedAsMaster,
@@ -315,7 +354,6 @@ pub enum Claimed {
 /// `wave_now` that the ledger is in the wave this screen stood (`L.p === P_WAVE && S.stoodWave === L.w`). `calls`
 /// rises to the circle's calls the owner before me made, read off the master's health.
 /// CLIENT-DECIDES: the stand is the owner screen's, as the JS's; the relay judges only its word.
-#[allow(dead_code)]
 pub fn claim(
     foes: &[ClaimFoe],
     master_site: u32,
@@ -351,6 +389,436 @@ pub fn claim(
         out.push((i, what));
     }
     out
+}
+
+// ── the defense (src/scenes/starfall/starfallHost.js `tend`, `owner`) ──
+
+/// distantStorms.js `THUNDER_SOURCE_M`: the thunder is played this far from the ear, toward its strike.
+const THUNDER_SOURCE_M: f64 = 13.0;
+/// The `far` tag the landing's thunder is played under (audio.js play3d's `far: true`).
+const STAR_THUNDER_FAR: &str = "starThunder";
+
+/// distantStorms.js `thunderSourceAt(cam, x, z)`: THUNDER_SOURCE_M from the ear toward (x, z), 6 m over it.
+fn thunder_source_at(cam: [f64; 3], x: f64, z: f64) -> [f64; 3] {
+    let (dx, dz) = (x - cam[0], z - cam[2]);
+    let l = dx.hypot(dz);
+    let l = if l == 0.0 || l.is_nan() { 1.0 } else { l };
+    [cam[0] + dx / l * THUNDER_SOURCE_M, cam[1] + 6.0, cam[2] + dz / l * THUNDER_SOURCE_M]
+}
+
+/// A foe of the pool as the star reads it (exteriorFoes.js's foe): its key, its stand site, whether it is a peer's
+/// copy, dead, lying as a body, its career, and its health.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StarFoe {
+    pub key: u64,
+    pub site: Option<String>,
+    pub puppet: bool,
+    pub dead: bool,
+    pub corpse: bool,
+    pub mobile: f64,
+    pub health: f64,
+    pub max_health: f64,
+}
+
+impl StarFoe {
+    fn share(&self) -> f64 {
+        if self.max_health > 0.0 {
+            self.health / self.max_health
+        } else {
+            1.0
+        }
+    }
+}
+
+/// The pool's foes as the star reads them. Every pool foe is a peer's or the server's (`puppet`).
+/// shortcut: dfo-net's foe feed does not read the relay's site list (`st`), so no pool foe carries its site and none
+/// is the star's; carry `st` on FoeTell when foe_feed.rs is next opened.
+pub fn pool_star_foes(pool: &crate::hosts::combat::foes::FoePool) -> Vec<StarFoe> {
+    pool.keys()
+        .into_iter()
+        .filter_map(|k| pool.get(k))
+        .map(|f| StarFoe {
+            key: f.key,
+            site: None,
+            puppet: true,
+            dead: f.dead,
+            corpse: f.dead && f.bg == 0,
+            mobile: f64::from(f.mobile),
+            health: if f.dead { 0.0 } else { 1.0 },
+            max_health: 1.0,
+        })
+        .collect()
+}
+
+/// A star's three stand sites (`S.sites`): its waves', its master's and its circle's.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StarSites {
+    pub base: String,
+    pub m: String,
+    pub c: String,
+}
+
+impl StarSites {
+    pub fn of(s: &StarSite) -> Self {
+        let id = |part| star_site_id(s.px, s.py, s.n, s.k, part);
+        StarSites { base: id(""), m: id("m"), c: id("c") }
+    }
+    /// starfallHost.js `ownSite`.
+    fn owns(&self, site: Option<&str>) -> bool {
+        site.is_some_and(|s| s == self.base || s == self.m || s == self.c)
+    }
+}
+
+/// One stand the owner asks (`stand(S, careers, places, site, made, { elite, about })`): `careers` at `places`
+/// (`[dx, dz, yaw]` from `about`), under `site`.
+/// CLIENT-DECIDES: the owner's stand, as the JS's; the game server stands the foes it grants.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StandAsk {
+    pub careers: Vec<f64>,
+    pub places: Vec<[f64; 3]>,
+    pub site: String,
+    pub about: [f64; 3],
+    pub elite: bool,
+    /// The wave it stands for (`starKillTag`'s `w`), 0 for the master's and the circle's.
+    pub wave: f64,
+}
+
+/// The ledger's numbers `owner` reads: phase, wave, kills, wave size, band, defenders.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct OwnerLedger {
+    pub p: f64,
+    pub w: f64,
+    pub kn: f64,
+    pub wz: f64,
+    pub b: f64,
+    pub nd: f64,
+}
+
+impl OwnerLedger {
+    pub fn of(v: &Value) -> Option<Self> {
+        let n = |k: &str, d: f64| v.get(k).and_then(Value::as_f64).unwrap_or(d);
+        Some(OwnerLedger {
+            p: v.get("p").and_then(Value::as_f64)?,
+            w: n("w", 0.0),
+            kn: n("kn", 0.0),
+            wz: n("wz", 0.0),
+            b: n("b", 1.0),
+            nd: n("nd", 1.0),
+        })
+    }
+}
+
+/// A star's defense on this screen (starfallHost.js `enter`'s defense fields), foes by pool key.
+#[derive(Debug)]
+pub struct StarDefense {
+    pub own: bool,
+    pub stood_wave: f64,
+    pub stand_at: f64,
+    pub wave_foes: HashSet<u64>,
+    pub counted: HashSet<u64>,
+    pub kn: f64,
+    pub wc: f64,
+    pub mine: HashSet<u64>,
+    pub handed: HashSet<u64>,
+    pub master: Option<u64>,
+    pub master_stood: bool,
+    pub calls: usize,
+    pub mf: bool,
+    pub circle: usize,
+    pub circle_seen: usize,
+    pub broken: usize,
+    pub lost_at: f64,
+    pub fell_at: f64,
+    /// The once-a-star ids said at it (`S.said`).
+    said: HashSet<String>,
+}
+
+impl Default for StarDefense {
+    fn default() -> Self {
+        StarDefense {
+            own: false,
+            stood_wave: 0.0,
+            stand_at: f64::NEG_INFINITY,
+            wave_foes: HashSet::new(),
+            counted: HashSet::new(),
+            kn: 0.0,
+            wc: 0.0,
+            mine: HashSet::new(),
+            handed: HashSet::new(),
+            master: None,
+            master_stood: false,
+            calls: 0,
+            mf: false,
+            circle: 0,
+            circle_seen: 0,
+            broken: 0,
+            lost_at: f64::NAN,
+            fell_at: f64::NAN,
+            said: HashSet::new(),
+        }
+    }
+}
+
+/// What `tend` says: the foes' names (pool key, name), the lines said at the star, and whether the circle broke.
+#[derive(Debug, Default, PartialEq)]
+pub struct Tended {
+    pub names: Vec<(u64, String)>,
+    pub says: Vec<String>,
+    pub broke: bool,
+}
+
+impl StarDefense {
+    /// starfallHost.js `dropDefense`: my foes of the star given up.
+    pub fn drop(&mut self) {
+        self.own = false;
+        self.stood_wave = 0.0;
+        self.wave_foes.clear();
+        self.handed.clear();
+        self.master = None;
+        self.master_stood = false;
+        self.calls = 0;
+    }
+
+    fn say_once(&mut self, id: String, text: String, out: &mut Vec<String>) {
+        if !text.is_empty() && self.said.insert(id) {
+            out.push(text);
+        }
+    }
+
+    /// starfallHost.js `tend(S)`: every screen's foes of the star named and counted, its circle's calls said by the
+    /// master's health, and its breaking said when the last of a call falls (`playStarSound('circle')`).
+    pub fn tend(&mut self, foes: &[StarFoe], sites: &StarSites, m: &Master, member: &str, now: f64) -> Tended {
+        let mut out = Tended::default();
+        let (mut master, mut circle) = (None, 0usize);
+        for f in foes.iter().filter(|f| sites.owns(f.site.as_deref())) {
+            let site = f.site.as_deref();
+            let name = if site == Some(sites.m.as_str()) {
+                Some(m.name.clone())
+            } else if STAR_MEMBERS.contains(&f.mobile) {
+                Some(member.to_string())
+            } else {
+                None
+            };
+            if let Some(n) = name {
+                out.names.push((f.key, n));
+            }
+            if site == Some(sites.m.as_str()) {
+                master = Some(f);
+            }
+            if f.dead {
+                if !f.corpse || !self.counted.insert(f.key) {
+                    continue;
+                }
+                if !f.puppet && self.wave_foes.contains(&f.key) {
+                    self.kn += 1.0;
+                }
+                if site == Some(sites.m.as_str()) && !f.puppet {
+                    self.mf = true;
+                }
+                continue;
+            }
+            if site == Some(sites.c.as_str()) {
+                circle += 1;
+            }
+        }
+        if let Some(mf) = master.filter(|f| !f.dead && f.max_health > 0.0) {
+            for (i, at) in STAR_CIRCLE_AT.iter().enumerate() {
+                if mf.share() <= *at {
+                    self.say_once(format!("circle{i}"), m.circle.clone(), &mut out.says);
+                }
+            }
+        }
+        if circle > 0 {
+            self.circle_seen = circle;
+        } else if self.circle_seen > 0 {
+            self.circle_seen = 0;
+            self.broken += 1;
+            self.say_once(format!("broken{}", self.broken), circle_broken(m.female), &mut out.says);
+            out.broke = true;
+        }
+        self.circle = circle;
+        if master.is_some_and(|f| f.dead && f.corpse) && !self.fell_at.is_finite() {
+            self.fell_at = now;
+        }
+        out
+    }
+
+    /// starfallHost.js `owner(S, L)`: the owner's stand as the ledger says - each wave its size less what was handed
+    /// to me of it (`claim`), the master, and its circle at each of its calls. `heart` the star's heart now.
+    /// shortcut: a master handed on alive (exteriorFoes.js letGo's `_gone`, `handedOn`) is not told by the pool;
+    /// read it when the pool carries a let-go foe.
+    #[allow(clippy::too_many_arguments)]
+    pub fn owner(
+        &mut self,
+        foes: &[StarFoe],
+        site: &StarSite,
+        sites: &StarSites,
+        l: Option<&OwnerLedger>,
+        heart: [f64; 3],
+        heart_star: bool,
+        now: f64,
+    ) -> Vec<StandAsk> {
+        let mut asks = Vec::new();
+        self.own = true;
+        // claim: the foes handed to me made the star's
+        let view: Vec<ClaimFoe> = foes
+            .iter()
+            .map(|f| ClaimFoe {
+                site: if f.site.as_deref() == Some(sites.m.as_str()) {
+                    1
+                } else if f.site.as_deref() == Some(sites.base.as_str()) {
+                    2
+                } else {
+                    3
+                },
+                puppet: f.puppet,
+                dead: f.dead,
+                mine: self.mine.contains(&f.key),
+                own_site: sites.owns(f.site.as_deref()),
+                share: f.share(),
+            })
+            .collect();
+        let alive = self.master.is_some_and(|k| foes.iter().any(|f| f.key == k && !f.dead));
+        let wave_now = l.is_some_and(|l| l.p == P_WAVE && self.stood_wave == l.w);
+        for (i, what) in claim(&view, 1, 2, alive, wave_now, &mut self.calls) {
+            let k = foes[i].key;
+            self.mine.insert(k);
+            match what {
+                Claimed::Master => {
+                    self.master = Some(k);
+                    self.master_stood = true;
+                    self.lost_at = f64::NAN;
+                    self.fell_at = f64::NAN;
+                }
+                Claimed::Wave => {
+                    self.wave_foes.insert(k);
+                }
+                Claimed::Handed => {
+                    self.handed.insert(k);
+                }
+                Claimed::WardedAsMaster | Claimed::Marked => {}
+            }
+        }
+        let Some(l) = l else { return asks };
+        let dead = |k: &u64| foes.iter().find(|f| f.key == *k).is_none_or(|f| f.dead);
+        if l.p == P_WAVE
+            && self.stood_wave == l.w
+            && self.wave_foes.is_empty()
+            && now - self.stand_at >= STAR_RESTAND_MS
+        {
+            self.stood_wave = 0.0;
+        }
+        if l.p == P_WAVE && self.stood_wave != l.w {
+            self.stood_wave = l.w;
+            self.kn = l.kn;
+            self.wc = 0.0;
+            self.wave_foes = self.handed.drain().filter(|k| !dead(k)).collect();
+            let size = (l.wz - l.kn - self.wave_foes.len() as f64).max(0.0);
+            let careers = star_wave_foes(site.n, site.k, l.w, size, l.b);
+            let places = star_stand_places(site.n, site.k, l.w, careers.len() as f64);
+            self.stand_at = now;
+            asks.push(StandAsk { careers, places, site: sites.base.clone(), about: heart, elite: false, wave: l.w });
+            return asks;
+        }
+        if l.p == P_WAVE && self.stood_wave == l.w && !self.wave_foes.is_empty() && self.wave_foes.iter().all(dead) {
+            self.wc = l.w;
+        }
+        if l.p == P_MASTER && self.master.is_some_and(|k| dead(&k)) && !self.mf {
+            let lying = self.master.is_some_and(|k| foes.iter().any(|f| f.key == k && f.corpse));
+            if !lying {
+                self.master = None;
+            }
+        }
+        let seen = foes.iter().any(|f| f.site.as_deref() == Some(sites.m.as_str()) && !f.dead);
+        if l.p == P_MASTER && self.master_stood && self.master.is_none() && master_lost(&mut self.lost_at, now, seen) {
+            self.master_stood = false;
+        }
+        if l.p == P_MASTER && !self.master_stood && !seen {
+            self.master_stood = true;
+            self.calls = 0;
+            self.lost_at = now;
+            let m = star_master_of(l.b, site.k, Some(site.coven));
+            self.stand_at = now;
+            asks.push(StandAsk {
+                careers: vec![m.career],
+                places: star_stand_places(site.n, site.k, 9.0, 1.0),
+                site: sites.m.clone(),
+                about: heart,
+                elite: true,
+                wave: 0.0,
+            });
+            return asks;
+        }
+        // the circle: at two-thirds and a third of the master's health, its call
+        let mf = self.master.and_then(|k| foes.iter().find(|f| f.key == k)).filter(|f| !f.dead);
+        if let Some(mf) = mf {
+            if self.calls < STAR_CIRCLE_AT.len() && mf.share() <= STAR_CIRCLE_AT[self.calls] {
+                let call = self.calls;
+                self.calls += 1;
+                let size = star_circle_size(l.nd, heart_star);
+                self.stand_at = now;
+                asks.push(StandAsk {
+                    careers: star_circle_foes(site.n, site.k, call as f64, size, l.b),
+                    places: star_circle_places(size).into_iter().map(|[dx, dz]| [dx, dz, 0.0]).collect(),
+                    site: sites.c.clone(),
+                    about: heart,
+                    elite: false,
+                    wave: 0.0,
+                });
+            }
+        }
+        asks
+    }
+}
+
+impl TheatreStars {
+    /// starfallHost.js `defend`'s foe half for the stars last placed: `tend` within STAR_HUD_M, and `owner` while
+    /// `may_stand` (online at the star's cell, holding it) and my feet are within STAR_SAY_M; given up once the
+    /// star is over. The circle's breaking is heard at the star.
+    pub fn defend(
+        &mut self,
+        book: &SceneBook,
+        t: f64,
+        feet: Option<[f64; 3]>,
+        foes: &[StarFoe],
+        may_stand: bool,
+    ) -> StarOut {
+        let mut out = StarOut::default();
+        for (site, heart) in &self.placed {
+            let key = star_held_key(site.n, site.k, site.px, site.py);
+            let Some(m) = self.moments.get_mut(&key) else { continue };
+            let d = feet.map_or(f64::INFINITY, |f| ((heart[0] - f[0]).powi(2) + (heart[2] - f[2]).powi(2)).sqrt());
+            let phase = star_clock_phase(site.n, site.k, t);
+            if phase != "fallen" && !m.def.own {
+                continue;
+            }
+            let sites = StarSites::of(site);
+            let lv = book.star_ledger(&key);
+            let l = lv.and_then(OwnerLedger::of);
+            if d <= STAR_HUD_M {
+                let master = star_master_of(l.map_or(1.0, |l| l.b), site.k, Some(site.coven));
+                let td = m.def.tend(foes, &sites, &master, site.coven.member, t);
+                if td.broke {
+                    out.cues.extend(star_sound("circle", Some(*heart), 1.0));
+                }
+                out.says.extend(td.says);
+            }
+            let held = book.star_hold(&key).is_some();
+            let over = held || l.is_some_and(|l| l.p == P_HELD || l.p == P_LOST) || phase != "fallen";
+            if over {
+                if m.def.own {
+                    m.def.drop();
+                }
+                continue;
+            }
+            if may_stand && d <= STAR_SAY_M {
+                out.stands.extend(m.def.owner(foes, site, &sites, l.as_ref(), *heart, heart_star(site.n, site.k), t));
+            } else if m.def.own && d > STAR_SAY_M {
+                m.def.drop();
+            }
+        }
+        out
+    }
 }
 
 #[cfg(test)]
@@ -460,8 +928,17 @@ mod tests {
         let t = tt.fall_at + 10.0;
         let out = ts.moments(&book, t, feet, region, 3.0);
         assert_eq!(out.cues, vec![star_sound("hum", Some(heart), 1.0).unwrap()]);
+        assert!(out.shake.is_some_and(|k| (k - 4.0 * (1.0 - 10.0 / STAR_SHAKE_M)).abs() < 1e-9), "shaken near it");
         let out = ts.moments(&book, t + 100.0, feet, region, 3.0);
-        assert_eq!(out.cues, vec![star_sound("impact", Some(heart), 1.0).unwrap()]);
+        assert_eq!(out.cues[0], star_sound("impact", Some(heart), 1.0).unwrap());
+        let (delay, volume, clip) = thunder_of(10.0).unwrap();
+        assert!(delay * 1000.0 < 110.0);
+        let Cue::Play3d { clip: c, volume: v, pos, .. } = &out.cues[1] else { panic!("{:?}", out.cues) };
+        assert_eq!((c, *v), (&Clip::Index(clip), volume), "the landing's thunder");
+        assert!(
+            (pos[0] - (10.0 - 13.0)).abs() < 1e-9 && (pos[1] - 6.0).abs() < 1e-9,
+            "from the star's way, over the ear"
+        );
         // the ledger: the first taken in silently, then a blow and the master
         book.heard("onStar", &[w(serde_json::json!({ "k": "st", "p": 2, "lt": 100 }))], 0.0);
         assert!(ts.moments(&book, t + 200.0, feet, region, 3.0).cues.is_empty());
@@ -495,5 +972,86 @@ mod tests {
         let got = claim(&foes, 1, 2, true, false, &mut calls);
         assert_eq!(got[0].1, Claimed::WardedAsMaster);
         assert_eq!(got[2].1, Claimed::Handed);
+    }
+
+    fn star_of() -> (StarSite, StarSites) {
+        let s = a_star();
+        let sites = StarSites::of(&s);
+        (s, sites)
+    }
+
+    fn foe(key: u64, site: &str, mobile: f64, share: f64) -> StarFoe {
+        StarFoe {
+            key,
+            site: Some(site.into()),
+            puppet: false,
+            dead: false,
+            corpse: false,
+            mobile,
+            health: share * 100.0,
+            max_health: 100.0,
+        }
+    }
+
+    #[test]
+    fn the_owner_stands_the_wave_less_what_was_handed_then_the_master_and_its_circle() {
+        let (s, sites) = star_of();
+        let mut d = StarDefense::default();
+        let l = OwnerLedger { p: P_WAVE, w: 1.0, kn: 0.0, wz: 6.0, b: 1.0, nd: 1.0 };
+        // one foe of the waves' site handed to me before the wave: the wave stands five
+        let handed = vec![foe(7, &sites.base, 128.0, 1.0)];
+        let asks = d.owner(&handed, &s, &sites, None, [0.0; 3], false, 0.0);
+        assert!(asks.is_empty() && d.handed.contains(&7) && d.own);
+        let asks = d.owner(&handed, &s, &sites, Some(&l), [0.0; 3], false, 0.0);
+        assert_eq!(asks.len(), 1);
+        assert_eq!(asks[0].careers, star_wave_foes(s.n, s.k, 1.0, 5.0, 1.0));
+        assert_eq!((asks[0].site.as_str(), asks[0].wave), (sites.base.as_str(), 1.0));
+        assert!(d.wave_foes.contains(&7));
+        assert!(d.owner(&handed, &s, &sites, Some(&l), [0.0; 3], false, 1.0).is_empty(), "stood once");
+        // the master: none of its site standing, it is stood an elite
+        let lm = OwnerLedger { p: P_MASTER, ..l };
+        let asks = d.owner(&[], &s, &sites, Some(&lm), [0.0; 3], false, 2.0);
+        assert_eq!(asks[0].careers, vec![star_master_of(1.0, s.k, Some(s.coven)).career]);
+        assert!(asks[0].elite && asks[0].site == sites.m);
+        // it lands at half its health: claimed the master, and its first circle called
+        let m = vec![foe(9, &sites.m, 128.0, 0.5)];
+        let asks = d.owner(&m, &s, &sites, Some(&lm), [0.0; 3], false, 3.0);
+        assert_eq!(d.master, Some(9));
+        assert_eq!(d.calls, 1, "the call its owner made before me is not made again");
+        assert!(asks.is_empty());
+        let m = vec![foe(9, &sites.m, 128.0, 0.3)];
+        let asks = d.owner(&m, &s, &sites, Some(&lm), [0.0; 3], true, 4.0);
+        assert_eq!(asks.len(), 1);
+        assert_eq!(asks[0].site, sites.c);
+        assert_eq!(asks[0].careers.len() as f64, star_circle_size(1.0, true));
+    }
+
+    #[test]
+    fn tend_names_the_coven_and_hears_its_circle_break() {
+        let (s, sites) = star_of();
+        let m = star_master_of(1.0, s.k, Some(s.coven));
+        let mut d = StarDefense::default();
+        let mut foes = vec![foe(1, &sites.m, 0.0, 0.6), foe(2, &sites.c, 128.0, 1.0), foe(3, "other", 128.0, 1.0)];
+        let td = d.tend(&foes, &sites, &m, s.coven.member, 0.0);
+        assert_eq!(td.names, vec![(1, m.name.clone()), (2, s.coven.member.to_string())]);
+        assert_eq!(td.says, vec![m.circle.clone()], "its first call, once");
+        assert!(!td.broke && d.circle == 1);
+        foes[1].dead = true;
+        foes[1].corpse = true;
+        let td = d.tend(&foes, &sites, &m, s.coven.member, 1.0);
+        assert!(td.broke && td.says == vec![circle_broken(m.female)]);
+        // heard at the star through defend
+        let mut ts = TheatreStars::default();
+        ts.placed.push((s.clone(), [0.0; 3]));
+        let book = SceneBook::default();
+        let t = star_times(s.n, s.k).fall_at + 10.0;
+        ts.moments(&book, t, Some([5.0, 0.0, 0.0]), None, 3.0);
+        foes[1].dead = false;
+        ts.defend(&book, t, Some([5.0, 0.0, 0.0]), &foes, false);
+        foes[1].dead = true;
+        foes[1].corpse = true;
+        let out = ts.defend(&book, t + 1.0, Some([5.0, 0.0, 0.0]), &foes, false);
+        assert_eq!(out.cues, vec![star_sound("circle", Some([0.0; 3]), 1.0).unwrap()]);
+        assert!(out.stands.is_empty(), "no stand while not holding it");
     }
 }

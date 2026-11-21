@@ -2731,6 +2731,18 @@ impl Client {
                 if let Some(h) = &mut self.hud {
                     said.says.iter().for_each(|t| h.text.say(t));
                 }
+                // pkg-winrows-starowner: the landing's shake, and starfallHost.js defend's foe half (tend, owner)
+                if let Some(k) = said.shake {
+                    self.view_shake.kick(k);
+                }
+                let foes = crate::world::theatre_stars::pool_star_foes(&self.combat.gs.game.pool);
+                // shortcut: no stand intent is on the wire, so this screen holds no star (`may_stand` false) and asks
+                // none; pass the cell's starReady and `holds` once a star-stand intent exists.
+                let def = self.theatre_stars.defend(&rows.scene, wall_ms, feet, &foes, false);
+                self.audio.bus.post_all(def.cues);
+                if let Some(h) = &mut self.hud {
+                    def.says.iter().for_each(|t| h.text.say(t));
+                }
             }
             // outhosts: the relay's rows are heard, so the session is live (the wild hosts' and the rite's gate)
             self.scenes3.wild_session = true;
