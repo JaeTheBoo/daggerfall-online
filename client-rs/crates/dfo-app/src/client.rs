@@ -642,7 +642,11 @@ impl Client {
                 online: shared,
                 instance_ok: o.driver.relay.as_ref().is_some_and(|r| r.ok("inst")),
                 account: social.acct.clone(),
+                character: o.driver.character_id(),
                 members,
+                quests: std::mem::take(&mut self.interior.instance.feed.quests),
+                // shortcut: no guild castle is fed to the client (domain seats)
+                castle: None,
             };
             if let Some(room) = o.driver.room.as_deref() {
                 self.interior.instance.joined(room);
@@ -662,6 +666,27 @@ impl Client {
             persons.filter_map(|p| p.faction_id).map(i64::from).collect()
         });
         self.interior.set_pools(crate::hosts::interior::npc_marks::Pools { quest_factions });
+        // the instance door's quests (instancePlaces.js's read of the machine), and the epochs it minted kept on them
+        if let Some(m) = self.quest.machine.as_mut() {
+            for (uid, e) in self.interior.instance.minted.drain(..) {
+                if let Some(q) = m.quest_mut(uid) {
+                    q.instance_epoch = serde_json::json!(e);
+                }
+            }
+            let live = m.quests().iter().filter(|q| !q.complete && !q.tombstoned && q.shelved_at.is_none());
+            self.interior.instance.feed.quests = live
+                .map(|q| {
+                    let places = q.resources.iter().filter_map(|r| r.place()?.site.as_ref());
+                    let resources: Vec<serde_json::Value> = places
+                        .map(|s| {
+                            serde_json::json!({ "isPlace": true, "siteDetails": {
+                            "siteType": s.site_type, "mapId": s.map_id, "buildingKey": s.building_key } })
+                        })
+                        .collect();
+                    serde_json::json!({ "uid": q.uid, "instanceEpoch": q.instance_epoch, "resources": resources })
+                })
+                .collect();
+        }
         // pkg-worldhosts end
         while self.acc >= TICK {
             self.acc -= TICK;

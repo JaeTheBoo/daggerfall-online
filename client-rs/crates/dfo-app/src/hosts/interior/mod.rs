@@ -576,12 +576,18 @@ impl InteriorHosts {
     /// buildingSite / dungeonSite of the street door `w` taken by `how`.
     fn site_of(&self, w: &WayDoor, how: &Way) -> instance::Site {
         match how {
-            Way::Dungeon { .. } => instance::Site::dungeon(w.map_id, ""),
+            Way::Dungeon { street, .. } => {
+                let name = match street {
+                    Place::Exterior { location, .. } => location.as_str(),
+                    _ => "",
+                };
+                instance::Site::dungeon(w.map_id, name)
+            }
             Way::Room { room, .. } => {
                 let home = self.homes.home_at(w.map_id, home_key(w)).is_some();
-                instance::Site::building(room.clone(), home)
+                instance::Site::building(room.clone(), home, w.map_id, home_key(w) as u32)
             }
-            Way::Street { .. } => instance::Site { base: None, home: false, name: String::new() },
+            Way::Street { .. } => instance::Site::default(),
         }
     }
 
@@ -597,6 +603,7 @@ impl InteriorHosts {
             Some(Some(room)) => self.pending = Some(in_room(step, room)),
             None => {}
         }
+        self.says.append(&mut self.instance.says);
     }
 
     /// A room's people and action doors as its layout lays them: each person's host is made while the room builds
