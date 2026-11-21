@@ -594,6 +594,7 @@ dependencies = [
  "dfo-ruleso",
  "dfo-rulesp",
  "dfo-rulesq",
+ "dfo-rulest",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -1314,6 +1315,19 @@ dependencies = [
  "dfo-terrain",
  "dfo-trades",
  "indexmap",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulest"
+version = "0.1.0"
+dependencies = [
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesg",
+ "dfo-tail",
+ "dfo-terrain",
  "serde_json",
 ]
 

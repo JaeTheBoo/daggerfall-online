@@ -822,7 +822,7 @@ impl Client {
                     z: o[1] + s.z,
                     ..s.clone()
                 };
-                t.yards.iter().map(at).collect::<Vec<_>>()
+                t.yards.iter().map(|y| (at(y), t.folk)).collect::<Vec<_>>()
             })
             .unwrap_or_default()
             .into_iter()
@@ -1677,7 +1677,9 @@ impl Client {
         // hosts3-sd
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         // pkg-worldhosts: the POIs' lights among the scene's, the nearest kept (poiHost.js's light rows)
-        let poi_lights: Vec<_> = self.stream.poi.lights().cloned().collect();
+        let wall =
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        let poi_lights = self.stream.poi.lights(wall);
         if !poi_lights.is_empty() {
             let keep = usize::from(self.source.view().torch > 0.0).min(lighting.points.len());
             let mut rest = lighting.points.split_off(keep);

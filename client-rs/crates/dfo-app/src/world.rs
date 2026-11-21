@@ -55,6 +55,7 @@ pub mod poi_solids;
 #[allow(dead_code)]
 pub mod sites;
 pub mod stream;
+pub mod tamriel_places;
 pub mod tamriel_trace;
 pub mod telegraph;
 pub mod theatres;
