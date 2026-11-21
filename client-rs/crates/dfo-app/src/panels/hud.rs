@@ -30,6 +30,8 @@ use super::{PCtx, Skin};
 
 #[derive(Default)]
 pub struct Layers {
+    /// hudShortcuts.js HUDToggle: the HUD's layers drawn (hudRenderEnabled).
+    pub shown: dfo_ui_frame::hud_bits::HudShown,
     /// The chat panel: open it takes the input (the Chat window), shut its peek draws here.
     pub chat: ChatPanel,
     /// The social panel's toast (a new letter) while the panel is shut.
@@ -114,6 +116,9 @@ impl Layers {
     }
 
     pub fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        if !self.shown.0 {
+            return;
+        }
         let (w, h, font, f) = (c.w, c.h, c.font, c.feed);
         let s = native_metrics(w, h).s;
         let now_ms = c.now * 1000.0;

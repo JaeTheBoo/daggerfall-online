@@ -2242,6 +2242,10 @@ impl Client {
             self.mounted.intents.drain(..).for_each(|i| self.input.push(i));
             return true;
         }
+        // pkg-screens: the HUD's own keys (hudShortcuts.js): the large HUD flipped, the HUD's layers shown or hidden
+        if down && self.hud_key(code, repeat) {
+            return true;
+        }
         let taken = (down && {
             let c = format!("{code:?}");
             self.mounted.key(&c, crate::screens::typed(&c, false))
@@ -2359,6 +2363,27 @@ impl Client {
     }
 
     // pkg-staff input
+    // pkg-screens
+    /// hudShortcutKey over the bound hotkeys (dfo-ui-panes shortcuts' defaults): F10 flips GUI/LargeHUD, Shift-F10 the
+    /// HUD's layers. The retro screen's key has no retro mode to flip here.
+    fn hud_key(&mut self, code: winit::keyboard::KeyCode, repeat: bool) -> bool {
+        let c = format!("{code:?}");
+        let mods = dfo_ui_panes::shortcuts::keyboard_modifiers(self.panels.ctrl, self.panels.shift, false);
+        let bound = |a: &str| dfo_ui_panes::shortcuts::hotkey_hit(a, &c, mods);
+        match dfo_ui_frame::hud_bits::hud_shortcut_key(repeat, &bound) {
+            Some(dfo_ui_frame::hud_bits::HudKey::LargeHud) => {
+                let on = self.screens.store.get("GUI/LargeHUD", "False") == "True";
+                self.screens.store.set("GUI/LargeHUD", if on { "False" } else { "True" }.to_string());
+                true
+            }
+            Some(dfo_ui_frame::hud_bits::HudKey::HudToggle) => {
+                self.panels.layers.shown.toggle();
+                true
+            }
+            _ => false,
+        }
+    }
+
     fn staff_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
         if self.screens.is_open() {
             return false;
