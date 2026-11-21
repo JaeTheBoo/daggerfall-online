@@ -5,6 +5,7 @@
 
 pub mod armory_pose;
 pub mod aura_pixel;
+pub mod aura_ring;
 pub mod banner;
 pub mod bolts;
 pub mod camera;
@@ -18,6 +19,8 @@ pub mod ecotone;
 /// The Elite Spire's look: its sky, mist, motes, halos, lines and lights (src/render/eliteGates).
 pub mod elite;
 pub mod far_landmarks;
+pub mod far_ring;
+pub mod flag_cloth;
 pub mod fp_weapon;
 pub mod fx;
 pub mod gate_telegraph;
