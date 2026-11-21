@@ -4,6 +4,9 @@
 //! and the classic loot panel on a loot arrival (src/ui/classicLootPanel.js). The widgets are dfo-ui-frame's and
 //! dfo-ui-cards'; this only feeds and draws them over the world, under the windows.
 
+pub mod boxes;
+
+use boxes::{BoxAnswer, DecisionBox, InputBox};
 use dfo_intent::{Event, Hud, Intent, Player};
 use dfo_ui::native::native_metrics;
 use dfo_ui::text::{shadow_text, Font, Label};
@@ -39,11 +42,17 @@ enum Modal {
     Daedra(DaedraSummoned),
     /// `page`: src/ui/pageWindow.js.
     Page(PageWindow),
+    /// `decision`: src/ui/decisionBox.js.
+    Decision(DecisionBox),
+    /// `input`: src/ui/inputMessageBox.js.
+    Input(InputBox),
 }
 
 /// The door names the modals open at.
 pub const DAEDRA_DOOR: &str = "daedra";
 pub const PAGE_DOOR: &str = "page";
+pub const DECISION_DOOR: &str = "decision";
+pub const INPUT_DOOR: &str = "input";
 
 #[derive(Default)]
 pub struct Mounted {
@@ -59,6 +68,8 @@ pub struct Mounted {
     loot: Option<(LootFrame, f64)>,
     clock: f64,
     seed: u64,
+    /// The screen last drawn on, pixels.
+    size: (f64, f64),
 }
 
 impl Mounted {
@@ -127,6 +138,14 @@ impl Mounted {
                     let v = page_view(None, None, rows, false, true);
                     Some((PAGE_DOOR.into(), Modal::Page(PageWindow::new("", v))))
                 }
+                Some(DECISION_DOOR) => {
+                    let ok = player.and_then(|p| p.prompt.as_ref()).is_some_and(|q| !q.yes_no);
+                    Some((DECISION_DOOR.into(), Modal::Decision(DecisionBox::new(rows, ok))))
+                }
+                Some(INPUT_DOOR) => {
+                    let b = InputBox::new(rows, "", "", boxes::DEFAULT_INPUT_MAX, false);
+                    Some((INPUT_DOOR.into(), Modal::Input(b)))
+                }
                 _ => None,
             };
         }
@@ -137,7 +156,7 @@ impl Mounted {
     }
 
     /// A key's down edge (`code` the JS's `e.code`): true when a modal took it.
-    pub fn key(&mut self, code: &str) -> bool {
+    pub fn key(&mut self, code: &str, ch: Option<char>) -> bool {
         let Some((door, m)) = self.modal.as_mut() else { return false };
         let ask = |verb: &str, args: Vec<String>| crate::panels::ask_named(door, verb, args);
         match m {
@@ -146,12 +165,44 @@ impl Mounted {
                 Some(DaedraAct::Close) => self.intents.push(ask("Close", Vec::new())),
                 None => {}
             },
+            Modal::Decision(b) => {
+                if let Some(a) = b.key(code) {
+                    self.intents.push(box_intent(door, a));
+                }
+            }
+            Modal::Input(b) => {
+                if let Some(a) = b.key(code, ch) {
+                    self.intents.push(box_intent(door, a));
+                }
+            }
             Modal::Page(p) => match p.key(code) {
                 Some(PageRequest::Keep) => self.intents.push(ask("Keep", Vec::new())),
                 Some(PageRequest::Close) => self.intents.push(ask("Close", Vec::new())),
                 None => {}
             },
         }
+        true
+    }
+
+    /// A press at window pixels `(x, y)` on a `w` x `h` screen: true when a modal took it.
+    pub fn click(&mut self, x: f64, y: f64) -> bool {
+        let (w, h) = self.size;
+        let Some((door, m)) = self.modal.as_mut() else { return false };
+        let n = native_metrics(w, h);
+        let (vx, vy) = ((x - n.ox) / n.s, (y - n.oy) / n.s);
+        let a = match m {
+            Modal::Decision(b) => b.click(vx, vy).map(|a| box_intent(door, a)),
+            Modal::Page(p) => p.click(vx, vy).map(|r| {
+                let verb = if r == PageRequest::Keep { "Keep" } else { "Close" };
+                crate::panels::ask_named(door, verb, Vec::new())
+            }),
+            Modal::Daedra(d) => d.click().map(|a| match a {
+                DaedraAct::Answer(y) => crate::panels::ask_named(door, "Answer", vec![y.to_string()]),
+                DaedraAct::Close => crate::panels::ask_named(door, "Close", Vec::new()),
+            }),
+            Modal::Input(_) => None,
+        };
+        self.intents.extend(a);
         true
     }
 
@@ -189,7 +240,8 @@ impl Mounted {
     }
 
     /// The widgets over a `w` x `h` screen.
-    pub fn draw(&mut self, q: &mut Quads, font: &Font, w: f64, h: f64) {
+    pub fn draw(&mut self, q: &mut Quads, font: &Font, art: Option<&dfo_ui::msgbox::MsgBoxArt>, w: f64, h: f64) {
+        self.size = (w, h);
         let m = native_metrics(w, h);
         let from = q.len();
         self.blood.draw(q, font.tex, BLOOD_RGB, w, h);
@@ -207,6 +259,8 @@ impl Mounted {
         match self.modal.as_mut() {
             Some((_, Modal::Daedra(d))) => d.draw(q, None, m, font),
             Some((_, Modal::Page(p))) => p.draw(q, m, font),
+            Some((_, Modal::Decision(b))) => b.draw(q, font, art, w, h),
+            Some((_, Modal::Input(b))) => b.draw(q, font, w, h),
             None => {}
         }
         if let Some(p) = &self.prison {
@@ -222,6 +276,16 @@ impl Mounted {
                 shadow_text(q, font, tip_at(now), m, 0.0, 180.0, lb);
             }
         }
+    }
+}
+
+/// A box's answer as the door's request (`Yes`, `No`, `Text <value>`, `Cancel`).
+fn box_intent(door: &str, a: BoxAnswer) -> Intent {
+    match a {
+        BoxAnswer::Yes => crate::panels::ask_named(door, "Yes", Vec::new()),
+        BoxAnswer::No => crate::panels::ask_named(door, "No", Vec::new()),
+        BoxAnswer::Text(t) => crate::panels::ask_named(door, "Text", vec![t]),
+        BoxAnswer::Cancel => crate::panels::ask_named(door, "Cancel", Vec::new()),
     }
 }
 
@@ -260,10 +324,10 @@ mod tests {
         let q = dfo_intent::Prompt { rows: vec!["Serve me.".into()], ..Default::default() };
         let p = Player { door: Some(DAEDRA_DOOR.into()), prompt: Some(q), ..Player::default() };
         m.watch(&hud(100.0), Some(&p), false);
-        assert!(m.key("KeyY"));
+        assert!(m.key("KeyY", None));
         assert_eq!(m.intents.len(), 1);
         m.watch(&hud(100.0), Some(&Player::default()), false);
-        assert!(!m.key("KeyY"));
+        assert!(!m.key("KeyY", None));
     }
 
     #[test]
@@ -271,8 +335,18 @@ mod tests {
         let mut m = Mounted::new();
         let p = Player { door: Some(PAGE_DOOR.into()), ..Player::default() };
         m.watch(&hud(100.0), Some(&p), false);
-        assert!(m.key("Escape"));
+        assert!(m.key("Escape", None));
         assert!(matches!(&m.intents[0], Intent::Ui(a) if a.verb == "Close"));
+    }
+
+    #[test]
+    fn the_input_door_types_and_sends_its_text() {
+        let mut m = Mounted::new();
+        let p = Player { door: Some(INPUT_DOOR.into()), ..Player::default() };
+        m.watch(&hud(100.0), Some(&p), false);
+        m.key("KeyA", Some('a'));
+        m.key("Enter", None);
+        assert!(matches!(&m.intents[0], Intent::Ui(a) if a.verb == "Text"));
     }
 
     #[test]
