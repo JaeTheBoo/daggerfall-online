@@ -1353,6 +1353,13 @@ export class Character {
       const waits = new Set(log ? [] : [...wants.filter((w) => w.got === null).map((w) => w.i), ...[...quested.waits].filter((i) => !(m.as ?? []).some((/** @type {any} */ a) => a.i === i && laxOf(a.it)))]);
       let bought = 0;
       for (const a of m.as ?? []) {
+        // a piece the home took already, asked again with no id because its answer was lost: the same id once more
+        const takenAs = proofs.taken.get(a.i);
+        if (takenAs) {
+          seen.arrival(a, 'proved', { said: null, by: 'the home held it', server: held.by.get(takenAs) ?? this.arrived.get(takenAs) ?? null });
+          rs.push({ i: a.i, uid: takenAs });
+          continue;
+        }
         // its prover refused it, or its proof may yet come
         const nay = proofs.no.get(a.i);
         if (nay && nay !== 'wait') spoke.push(`${a.k} ${nay}`);

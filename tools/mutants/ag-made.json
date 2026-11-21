@@ -117,6 +117,33 @@
     ]
   },
   {
+    "name": "MADE-14-the-lost-answer-refused-as-spent",
+    "file": "server/src/homeProofs.js",
+    "old": "    const takenAs = v.no === 'spent' && fn === 'piece' ? unheardPieceOf(b, a.it, (uid) => mine(uid) != null) : null;",
+    "new": "    const takenAs = null;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-15-the-lost-answer-dropped-at-the-save",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      const unheardId = unheardPieceOf(b, it, takenNotHeard);",
+    "new": "      const unheardId = null;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-16-a-copy-of-a-heard-piece-taken",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    !pageIds.has(uid) && !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
+    "new": "    !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
     "name": "MEND-1-the-mend-unheard",
     "file": "server/src/characterHome.js",
     "old": "          const mend = offered.ok && !used ? mendCaused(book, o, hands) : null;",
