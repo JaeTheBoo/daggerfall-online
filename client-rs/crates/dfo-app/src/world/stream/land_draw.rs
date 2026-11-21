@@ -1,14 +1,14 @@
 //! The landmarks' and graht-oaks' draw each frame (src/scenes/landPropsHost.js `frame` and src/scenes/grahtHost.js
 //! `frame`): dfo-hosts `land::instanced` culls the held sets about the eye and buckets them by look, variant and LOD;
 //! the buckets are baked into one mesh, rebuilt only when what is drawn changes. The graht-oaks wear their pictures
-//! (dfo-render `graht_oak_art`, src/render/grahtOakArt.js): the bark, and the leaves tinted by variant (GRAHT_TINTS).
+//! (dfo-render `graht_oak_art`, src/render/grahtOakArt.js): the bark, and the leaves and cards tinted by variant
+//! (GRAHT_TINTS). Their mesh is grahtOakMesh.js's (dfo-rulesj `graht_oak::graht_oak_mesh`).
 //!
 //! The reach is the fog's (grahtHost.js fogReach) and the wind leans each tree up its height as BB_VS's low-poly
 //! branch does (src/render/renderer.js, WIND3), by its run's sway (GRAHT_DRAW.sway, LAND_KIND_LAW's sway).
 //!
 //! Departures, named: the renderer has no instanced low-poly pass here, so the instances are baked on the CPU and the
-//! lean is moved on the CPU too; no shadow casters are drawn; the graht-oak is a proxy of its skeleton (its trunk on trunkRadius and
-//! trunkAxis, its crown one mass), not grahtOakMesh.js's mesh.
+//! lean is moved on the CPU too; no shadow casters are drawn.
 
 use std::collections::HashMap;
 
@@ -16,10 +16,10 @@ use dfo_hosts::land::instanced::{
     fog_reach, graht_frame, land_frame, InstanceFrame, PixelSet, GRAHT_DRAW, GRAHT_LODS, GRAHT_TINTS,
     LPT_INSTANCE_FLOATS,
 };
-use dfo_render::graht_oak_art::{bark_picture, leaves_picture, Picture};
+use dfo_render::graht_oak_art::{bark_picture, cards_picture, leaves_picture, Picture};
 use dfo_render::{Fog, MeshData, MeshDraw, TexKey};
-use dfo_rulesj::graht_oak::{trunk_axis, trunk_radius, GRAHT_DETAIL};
-use dfo_scene::jungle::graht::{graht_measures, graht_skeleton, GRAHT_TREE_FLOATS, GRAHT_VARIANTS};
+use dfo_rulesj::graht_oak::graht_oak_mesh;
+use dfo_scene::jungle::graht::{graht_measures, GRAHT_TREE_FLOATS, GRAHT_VARIANTS};
 use dfo_scene::lands::mesh::{land_prop_mesh, LandMesh, LAND_LODS};
 use dfo_scene::lands::props::{land_measures, LAND_KIND_LAW, LAND_LOOKS, LAND_PROP_FLOATS};
 
@@ -159,6 +159,7 @@ impl LandDraw {
     }
 
     /// The meshes drawn now.
+    #[cfg(test)]
     pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
         self.baked.iter().map(|b| &b.mesh)
     }
@@ -179,15 +180,17 @@ impl LandDraw {
             TextureData::plain(TexKey::new(GRAHT_ARCHIVE, r, 0), p.width as u32, p.height as u32, p.data)
         };
         let mut out = vec![up(0, bark_picture())];
-        let leaves = leaves_picture();
-        for (v, tint) in GRAHT_TINTS.iter().enumerate() {
-            let mut p = leaves.clone();
-            for px in p.data.chunks_exact_mut(4) {
-                for c in 0..3 {
-                    px[c] = (f64::from(px[c]) * tint[c]).round().clamp(0.0, 255.0) as u8;
+        // each variant's leaves, then its cards, tinted (the bark never is)
+        for (k, pic) in [leaves_picture(), cards_picture()].into_iter().enumerate() {
+            for (v, tint) in GRAHT_TINTS.iter().enumerate() {
+                let mut p = pic.clone();
+                for px in p.data.chunks_exact_mut(4) {
+                    for c in 0..3 {
+                        px[c] = (f64::from(px[c]) * tint[c]).round().clamp(0.0, 255.0) as u8;
+                    }
                 }
+                out.push(up(1 + (k * GRAHT_VARIANTS + v) as u16, p));
             }
-            out.push(up(1 + v as u16, p));
         }
         out
     }
@@ -225,7 +228,7 @@ impl LandDraw {
                 continue;
             }
             let (v, lod) = (b / GRAHT_LODS, b % GRAHT_LODS);
-            let stamp = self.oaks.entry((v, lod)).or_insert_with(|| oak_proxy(v, lod));
+            let stamp = self.oaks.entry((v, lod)).or_insert_with(|| oak_stamp(v, lod));
             stamp_all(
                 &mut parts,
                 &casters,
@@ -298,73 +301,19 @@ fn stamp_all(parts: &mut [Baked; 2], casters: &[[f64; 2]], s: &Stamp, rows: &[f3
     }
 }
 
-/// A graht-oak variant's proxy at `lod`, three vertices a face: its trunk rings on trunkRadius about trunkAxis
-/// (GRAHT_DETAIL's trunk sides) in bark, and its crown one mass in its variant's leaves.
-// shortcut: a proxy, not grahtOakMesh.js (limbs, masses, fins, roots, cards and lianas); port that mesh (a flag-back,
-// over 700 lines) and stamp it here instead.
-fn oak_proxy(v: usize, lod: usize) -> Stamp {
-    let sk = graht_skeleton(v.min(GRAHT_VARIANTS - 1));
-    let t = &sk.trunk;
-    let sides = GRAHT_DETAIL[lod].trunk_sides as usize;
-    let rings = [12usize, 7, 4][lod];
-    let (mut pos, mut nor, mut uv) = (Vec::new(), Vec::new(), Vec::new());
-    let ring = |y: f64, a: f64| {
-        let (ax, r) = (trunk_axis(t, y), trunk_radius(t, y));
-        ([ax[0] + r * a.cos(), y, ax[2] + r * a.sin()], [a.cos(), 0.0, a.sin()])
-    };
-    let mut quad = |p: [([f64; 3], [f64; 3], [f64; 2]); 4]| {
-        for i in [0, 1, 2, 0, 2, 3] {
-            pos.extend(p[i].0.map(|c| c as f32));
-            nor.extend(p[i].1.map(|c| c as f32));
-            uv.extend(p[i].2.map(|c| c as f32));
-        }
-    };
-    let top = sk.height.min(t.leader_top);
-    for j in 0..rings {
-        let (y0, y1) = (top * j as f64 / rings as f64, top * (j + 1) as f64 / rings as f64);
-        for i in 0..sides {
-            let (a0, a1) = (
-                std::f64::consts::TAU * i as f64 / sides as f64,
-                std::f64::consts::TAU * (i + 1) as f64 / sides as f64,
-            );
-            let (p00, n00) = ring(y0, a0);
-            let (p10, n10) = ring(y0, a1);
-            let (p11, n11) = ring(y1, a1);
-            let (p01, n01) = ring(y1, a0);
-            let (u0, u1) = (i as f64 / sides as f64 * 4.0, (i + 1) as f64 / sides as f64 * 4.0);
-            let (w0, w1) = (y0 / 16.0, y1 / 16.0);
-            quad([(p00, n00, [u0, w0]), (p01, n01, [u0, w1]), (p11, n11, [u1, w1]), (p10, n10, [u1, w0])]);
-        }
-    }
-    let bark = (rings * sides * 6) as u32;
-    let (cy, ry, rh) = ((t.crown_from + sk.height) * 0.5, (sk.height - t.crown_from) * 0.5, sk.crown_r);
-    let cax = trunk_axis(t, cy);
-    let (lat, lon) = (rings.max(4), sides.max(6));
-    let pt = |i: usize, j: usize| {
-        let (th, ph) = (std::f64::consts::PI * i as f64 / lat as f64, std::f64::consts::TAU * j as f64 / lon as f64);
-        let n = [th.sin() * ph.cos(), th.cos(), th.sin() * ph.sin()];
-        (
-            [cax[0] + rh * n[0], cy + ry * n[1], cax[2] + rh * n[2]],
-            n,
-            [j as f64 / lon as f64 * 6.0, i as f64 / lat as f64 * 4.0],
-        )
-    };
-    for i in 0..lat {
-        for j in 0..lon {
-            quad([pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)]);
-        }
-    }
-    let all = bark + (lat * lon * 6) as u32;
+/// A graht-oak variant at `lod`: dfo-rulesj `graht_oak_mesh` (grahtOakMesh.js), its bark, its leaves and its cards
+/// (the leaf sprays and lianas) in their variant's tinted pictures.
+fn oak_stamp(v: usize, lod: usize) -> Stamp {
+    let v = v.min(GRAHT_VARIANTS - 1);
+    let m = graht_oak_mesh(v, lod);
+    let tex = [0, 1 + v as u16, 1 + (GRAHT_VARIANTS + v) as u16];
     Stamp {
-        positions: pos,
-        normals: nor,
-        uvs: uv,
-        subs: vec![
-            ([0, bark], TexKey::new(GRAHT_ARCHIVE, 0, 0)),
-            ([bark, all - bark], TexKey::new(GRAHT_ARCHIVE, 1 + v as u16, 0)),
-        ],
+        positions: m.positions,
+        normals: m.normals,
+        uvs: m.uvs,
+        subs: (0..3).map(|i| (m.subs[i], TexKey::new(GRAHT_ARCHIVE, tex[i], 0))).collect(),
         sway: GRAHT_DRAW.sway,
-        size_y: graht_measures()[v.min(GRAHT_VARIANTS - 1)].height,
+        size_y: graht_measures()[v].height,
     }
 }
 
@@ -374,8 +323,8 @@ mod tests {
 
     #[test]
     fn an_oak_near_is_drawn_finer_than_one_far_and_both_wear_their_pictures() {
-        let near = oak_proxy(0, 0);
-        let far = oak_proxy(0, 2);
+        let near = oak_stamp(0, 0);
+        let far = oak_stamp(0, 2);
         assert!(near.positions.len() > far.positions.len());
         assert!(near.positions.len().is_multiple_of(9) && near.subs.iter().all(|s| s.0[1] > 0));
         let trees = [10.0f32, 0.0, 10.0, 0.0, 1.0, 1.0, 3000.0, 0.0, 3000.0, 0.0, 1.0, 2.0];
@@ -387,7 +336,7 @@ mod tests {
             assert!(m.draws.iter().all(|dr| dr.texture.archive == GRAHT_ARCHIVE));
         }
         assert!(!d.look(&held, [0.0, 2.0, 0.0]), "nothing changed, nothing rebuilt");
-        assert_eq!(d.textures().len(), 1 + GRAHT_VARIANTS);
+        assert_eq!(d.textures().len(), 1 + 2 * GRAHT_VARIANTS);
         assert!(d.textures().is_empty());
     }
 

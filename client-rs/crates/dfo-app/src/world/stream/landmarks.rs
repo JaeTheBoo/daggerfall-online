@@ -255,6 +255,7 @@ impl Landmarks {
     }
 
     /// jungleLayout's graht-oaks on pixel `p`: GRAHT_TREE_FLOATS each, pixel-local; none where no canopy closes.
+    #[cfg(test)]
     fn graht(&mut self, p: (i32, i32), l: &PixelLand) -> Vec<f32> {
         self.storeys(p, l).0
     }
@@ -322,6 +323,7 @@ impl Landmarks {
     }
 
     /// The landmarks' meshes standing now.
+    #[cfg(test)]
     pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
         self.draw.meshes()
     }
@@ -416,7 +418,7 @@ mod tests {
         assert!(m[0].check().is_ok());
         let first = &m[0].positions[..3];
         assert!(first[0] > 0.0 && first[0] < 100.0 + TERRAIN_SIZE as f32 + 40.0, "{first:?}");
-        assert_eq!(h.textures().len(), LAND_LOOKS.len() * 3 + 4);
+        assert_eq!(h.textures().len(), LAND_LOOKS.len() * 3 + 1 + 2 * dfo_scene::jungle::graht::GRAHT_VARIANTS);
         assert!(h.textures().is_empty());
         h.unbuilt(key);
         h.look([100.0, 0.0, 200.0]);
