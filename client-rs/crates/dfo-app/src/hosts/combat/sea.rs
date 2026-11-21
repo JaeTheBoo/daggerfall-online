@@ -16,6 +16,7 @@ use dfo_arena::pvp::receipt::read_sea_wreck;
 use dfo_arena::wild::ether::{ether_band_index, in_ether};
 use dfo_arena::wild::text::{ether_ring_name, ether_way_word};
 use dfo_hosts::sea::flags::{flags_frame, FlagBoat, FlagDraw};
+use dfo_intent::Player;
 use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye, storm_here};
 use dfo_scene::naval::flag::Flag;
 use dfo_sysb::naval::quays::DOCK_REFUSED;
@@ -379,8 +380,24 @@ impl SeaHosts {
     }
 
     /// The ship's key (createShipBoard `boardOrDisembark`): aboard, or ashore where the boarding was remembered.
-    /// CLIENT-DECIDES in the JS (the teleport is the page's): asked of the server with where I stand.
-    pub fn board_or_disembark(&self, pixel: (f64, f64), feet: [f64; 3], yaw: f64, out: &mut Out) {
+    /// CLIENT-DECIDES in the JS (the teleport is the page's): asked of the server with where I stand, and only by a
+    /// player who sails a ship (dfo-sysb `ship_transition` answers none for the rest).
+    pub fn board_or_disembark(
+        &self,
+        player: Option<&Player>,
+        pixel: (f64, f64),
+        feet: [f64; 3],
+        yaw: f64,
+        out: &mut Out,
+    ) {
+        let holder = dfo_economy::bank::ShipHolder {
+            owned_ship: player.and_then(|p| p.owned_ship),
+            lent_ship: player.and_then(|p| p.lent_ship),
+            ..Default::default()
+        };
+        if !dfo_economy::bank::sails_ship(&holder) {
+            return;
+        }
         out.intents.push(ask(
             "ship",
             "board",
@@ -392,6 +409,24 @@ impl SeaHosts {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_player_who_sails_a_ship_asks_to_board() {
+        let sea = SeaHosts::default();
+        let mut out = Out::default();
+        sea.board_or_disembark(None, (2.0, 2.0), [0.0; 3], 0.0, &mut out);
+        sea.board_or_disembark(
+            Some(&Player { owned_ship: Some(-1.0), ..Player::default() }),
+            (2.0, 2.0),
+            [0.0; 3],
+            0.0,
+            &mut out,
+        );
+        assert!(out.intents.is_empty(), "no ship, no board");
+        let lent = Player { lent_ship: Some(0.0), ..Player::default() };
+        sea.board_or_disembark(Some(&lent), (2.0, 2.0), [1.0, 2.0, 3.0], 0.5, &mut out);
+        assert_eq!(out.intents, vec![ask("ship", "board", vec!["2,2".into(), "1,2,3".into(), "0.5".into()])]);
+    }
 
     #[test]
     fn the_boards_are_read_once_at_a_time_and_retried_with_backoff() {

@@ -16,6 +16,7 @@ use dfo_net::gs_hosts::{Game, GsHosts as NetHosts, HostEvent, Mode, RouteCtx};
 use dfo_ui_hud::combat_feel::{combat_feel_text, READOUT_EVERY_MS};
 use serde_json::Value;
 
+use super::foes::FoePool;
 use super::Out;
 use crate::rate::Rate;
 
@@ -44,39 +45,40 @@ pub struct GsTold {
     pub events: Vec<HostEvent>,
 }
 
-/// The game the hosts read: this player's pools and the page's own foes. The online driver keeps them; offline the
-/// page has no foes the server holds.
+/// The game the hosts read: this player's pools and the encounter pool's foes ([`FoePool`], all of them another
+/// page's or the server's: the page asks the server to hold none of its own).
 #[derive(Debug)]
-struct PageGame {
+pub(crate) struct PageGame {
     vitals: Vitals,
     told: Vec<HostEvent>,
-    foes: Vec<(u64, LedFoe)>,
+    pub pool: FoePool,
 }
 
 impl LedWorld for PageGame {
     fn pools(&self) -> Vec<u32> {
-        if self.foes.is_empty() {
+        if self.pool.keys().is_empty() {
             vec![]
         } else {
             vec![0]
         }
     }
     fn list(&self, _pool: u32) -> Vec<u64> {
-        self.foes.iter().map(|(k, _)| *k).collect()
+        self.pool.keys()
     }
     fn foe(&self, key: u64) -> Option<LedFoe> {
-        self.foes.iter().find(|(k, _)| *k == key).map(|(_, f)| f.clone())
+        self.pool.led_foe(key)
     }
-    fn puppet_of(&mut self, _pool: u32, _owner: &str, _n: f64, _dead: bool) -> Option<u64> {
-        None
+    fn puppet_of(&mut self, _pool: u32, owner: &str, n: f64, _dead: bool) -> Option<u64> {
+        self.pool.puppet_of(owner, n)
     }
     fn ask_waits(&mut self, _key: u64) -> bool {
         false
     }
-    // shortcut: a held foe's fall and body are the foes pool's (src/scenes/exteriorFoes.js), not in dfo-app yet; the
-    // fall is told as an event and the pool's door waits for it.
+    // a held revenant's fall is its owner page's to play, and every foe here is another's
     fn fall(&mut self, _key: u64, _damage: f64, _whole: bool) {}
-    fn fell(&mut self, _key: u64) {}
+    fn fell(&mut self, key: u64) {
+        self.pool.fell.push(key);
+    }
 }
 
 impl Game for PageGame {
@@ -100,7 +102,7 @@ impl Game for PageGame {
 pub struct GsHostsHere {
     pub session: Option<GsSession>,
     pub hosts: NetHosts,
-    game: PageGame,
+    pub(crate) game: PageGame,
     pub told: GsTold,
     /// The combat feel, made on the first ask (`on()`); None until then.
     pub feel: Option<CombatFeel>,
@@ -145,7 +147,7 @@ impl GsHostsHere {
                     max_fatigue: 0.0,
                 },
                 told: Vec::new(),
-                foes: Vec::new(),
+                pool: FoePool::default(),
             },
             told: GsTold::default(),
             feel: None,

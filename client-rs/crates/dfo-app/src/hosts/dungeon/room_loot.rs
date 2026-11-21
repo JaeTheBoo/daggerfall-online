@@ -26,6 +26,9 @@ pub struct RoomLoot {
 
 impl RoomLoot {
     /// A take (`claim`) or put said to the room at `now`.
+    // shortcut: said, judge and open are the room containers' window doors (hosts/windows, not standing yet) and the
+    // room seat's word, which no feed carries yet; the verdicts and the frame are fed (hosts::gs, hosts::dungeon).
+    #[allow(dead_code)]
     pub fn said(&mut self, id: &str, canon: &str, claim: bool, now: f64) {
         let m =
             Mine { id: id.into(), canon: canon.into(), claim, at: now, said_at: now, lapsed: false, refused: false };
@@ -33,6 +36,7 @@ impl RoomLoot {
     }
 
     /// Whether this client judges `canon` (the room's seat is its own).
+    #[allow(dead_code)]
     pub fn judge(&mut self, canon: &str, on: bool) {
         self.judged.retain(|c| c != canon);
         if on {
@@ -63,6 +67,7 @@ impl RoomLoot {
     }
 
     /// Claims in flight.
+    #[allow(dead_code)]
     pub fn open(&self) -> usize {
         self.mine.len()
     }

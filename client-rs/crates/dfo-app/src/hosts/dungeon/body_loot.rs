@@ -63,6 +63,8 @@ impl BodyLoot {
     }
 
     /// A peek's answer: the records read for their places.
+    // shortcut: the answers ride the relay's hit frames, which the online driver reads; it calls this once it does.
+    #[allow(dead_code)]
     pub fn answer(&mut self, from: &str, seq: i64, records: Vec<(usize, Record)>) {
         let Some(r) = self.readers.get_mut(&(from.to_owned(), seq)) else { return };
         for (p, rec) in records {
@@ -74,6 +76,8 @@ impl BodyLoot {
     }
 
     /// `stateOf`: what the reader makes of a body, None for a body never heard of.
+    // shortcut: read by the body's window and plaque (hosts/windows/corpse.rs, a stub so far).
+    #[allow(dead_code)]
     pub fn state(&self, from: &str, seq: i64) -> Option<BodyState> {
         self.readers.get(&(from.to_owned(), seq)).map(|r| body_state_of(Some(&r.digest), &r.items))
     }

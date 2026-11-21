@@ -10,7 +10,9 @@ use crate::hosts::dungeon::led::Told;
 
 /// The `hit` frame a told blow sends, or None where the server rolls it itself.
 // shortcut: the dungeon pool's Told row has no striker or `how`, so a fall is the world's and any other blow the
-// player's own; a companion's `ally` frame and a fall's `led` position wait for the pool to carry them.
+// player's own; a fall's `led` position waits for the pool to carry it.
+// seam: a companion's blow goes up as an `ally` frame by dfo_rulesg::gs_foe_casts (ownCompanion and the ally law),
+// which the logic thread ports; branch on the striker here once the Told row carries it and that module lands.
 pub fn tell(t: &Told) -> Option<Value> {
     let fall = t.kind == "fall";
     let why = told_why(&t.kind, How { from_player: !fall, ..How::default() }, false)?;

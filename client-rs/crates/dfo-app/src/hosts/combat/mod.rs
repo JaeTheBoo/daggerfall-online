@@ -8,6 +8,7 @@
 //! Staff tab's lines, and intents for the source.
 
 pub mod fight;
+pub mod foes;
 pub mod gs;
 pub mod pvp;
 pub mod sea;
