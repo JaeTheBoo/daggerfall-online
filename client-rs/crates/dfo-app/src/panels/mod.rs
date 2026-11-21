@@ -29,7 +29,7 @@ pub mod hudedit;
 pub mod imperial_open; // pkg-panels-open
 pub mod netfeed;
 pub mod netfeed_acct; // pkg-panels-acct
-mod netfeed_open;
+pub(crate) mod netfeed_open;
 pub mod netfeed_open_decor; // pkg-panels-open
 pub mod netfeed_trade; // pkg-panels-trade
 pub mod open_doors; // pkg-panels-open

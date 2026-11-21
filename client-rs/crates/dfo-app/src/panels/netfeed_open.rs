@@ -193,3 +193,44 @@ mod tests {
         assert!(f.profile_card.is_none());
     }
 }
+
+/// world.js frame: `player.arena` is the live duel's ring outdoors (campToScene(live.c), DUEL_RADIUS_M), else none.
+/// The ring's centre is world natives; the motor's frame is scene metres (natives over NATIVES_PER_M).
+pub fn duel_ring(world: &NetWorld, outdoors: bool) -> Option<[f64; 3]> {
+    let (c, _) = world.open.duel.ring().filter(|_| outdoors)?;
+    Some(c.map(|v| v / dfo_arena::duel::session::NATIVES_PER_M))
+}
+
+/// The motor's arena set to the duel's ring (motor.js _keepInArena clamps to it with clampToRing after every step),
+/// or the duel's ring taken off once the duel is over. Another arena (one with a clamp or another radius) is kept.
+pub fn wall_duel(arena: &mut Option<dfo_motor::client::Arena>, ring: Option<[f64; 3]>) {
+    use dfo_arena::duel::session::DUEL_RADIUS_M;
+    match ring {
+        Some(centre) => {
+            *arena = Some(dfo_motor::client::Arena { centre, radius: DUEL_RADIUS_M, ceil_above: f64::NAN, clamp: None })
+        }
+        None if arena.as_ref().is_some_and(|a| a.clamp.is_none() && a.radius == DUEL_RADIUS_M) => *arena = None,
+        None => {}
+    }
+}
+
+#[cfg(test)]
+mod duel_wall_tests {
+    use super::*;
+
+    /// The JS's own numbers: node -e clampToRing(...) from src/net/duel/duelSession.js, with CAPSULE_RADIUS 0.35.
+    #[test]
+    fn the_duel_ring_holds_the_body_where_the_js_does() {
+        use dfo_motor::client::Arena;
+        let mut a: Option<Arena> = None;
+        wall_duel(&mut a, Some([0.0, 0.0, 0.0]));
+        let r = a.as_ref().unwrap();
+        let to = dfo_arena::duel::session::clamp_to_ring(&[20.0, 1.0, 5.0], &r.centre, r.radius, 0.35);
+        assert_eq!(to, Some([11.302160126693117, 2.8255400316732793]));
+        let to = dfo_arena::duel::session::clamp_to_ring(&[400.5, 2.0, -30.25], &[390.0, 0.0, -20.0], 12.0, 0.35);
+        assert_eq!(to, Some([398.33643949851114, -28.13795284378469]));
+        assert_eq!(dfo_arena::duel::session::clamp_to_ring(&[3.0, 0.0, 4.0], &[1.0, 0.0, 1.0], 12.0, 0.35), None);
+        wall_duel(&mut a, None);
+        assert!(a.is_none());
+    }
+}

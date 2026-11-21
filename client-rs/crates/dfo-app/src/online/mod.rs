@@ -526,6 +526,14 @@ impl OnlineWorld {
             down: m.down,
             crouch: m.crouch,
         };
+        let hp = self.world.view().hud.health; // pkg-panels-open: world.js duelCan's body (no health read yet: none)
+        self.world.open.duel.env.can = dfo_net::ui::duel_open::duel_can(
+            if hp.1 > 0.0 { hp.0 as f64 } else { 1.0 },
+            false,
+            !self.inside && room_at.is_none(),
+        ); // pkg-panels-open
+        let ring = crate::panels::netfeed_open::duel_ring(&self.world, !self.inside && room_at.is_none()); // pkg-panels-open
+        crate::panels::netfeed_open::wall_duel(&mut motor.client.arena, ring); // pkg-panels-open
         motor.update(&self.collider, dt, &input, yaw, pitch);
         // a building's room tells its points in the street's scene, as the JS's parented room stands them
         let feet = room_at.map_or(motor.pos.map(f64::from), |m| room_to_street(&m, motor.pos.map(f64::from)));
