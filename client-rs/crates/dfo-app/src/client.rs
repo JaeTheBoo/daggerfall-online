@@ -979,8 +979,15 @@ impl Client {
             self.seat_lent = self.combat.gs.session.is_some();
         }
         // gsout: the PvP hosts' online rows: my relay id, the referee's words, my feet, facing and life, the place
-        // shortcut: the open zone (`wildHere`: Cyrodiil's mask under my feet), the street's watch, the motor and my
-        // effects are not read online yet, so the flag holds the referee's words but stands outside the zone.
+        // shortcut: the street's watch has no client host (cityGuards.js), so the watch is not read yet.
+        // pkg-dungeon: Cyrodiil's mask asked once online; my effects are the server's markers the fx rounds left
+        let pixel = self.combat.feed.sea.pixel;
+        self.combat.feed.pvp.effects = self.magic.worn_effects();
+        if self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some() {
+            self.combat.pvp.wild.ask(self.arena2.as_deref());
+        }
+        self.combat.pvp.wild.take();
+        // pkg-dungeon end
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let (me, wref) = o.pvp_rows();
             let v = dfo_intent::WorldSource::view(&o.world);
@@ -991,6 +998,12 @@ impl Client {
             p.alive = v.hud.health.0 > 0.0;
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
+            // pkg-dungeon
+            // world.js wildFrame: the relay referees the zone, and Cyrodiil's mask holds my map pixel
+            let ring = pixel.map_or(0, |(x, y)| self.combat.pvp.wild.ring_at(x, y));
+            p.zone = o.wild_ok() && ring > 0;
+            p.motor = o.motor_state();
+            // pkg-dungeon end
         }
         // pkg-worldhosts: the social hosts' grant and season rows (src/scenes/grantHost.js session(), seasonHost.js
         // maulProof): my cell's room while its grant law is on, the grants the relay signed, the Colossus proofs heard,
@@ -1146,6 +1159,9 @@ impl Client {
             st.mode = mode.into();
         }
         self.combat.feed.fight.held = overlay;
+        // pkg-dungeon: the silence the server's `fx` rounds left on me gates the cast (combat steps before magic)
+        self.combat.feed.fight.silenced = self.magic.silenced();
+        // pkg-dungeon end
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
         // pkg-dungeon: the press on a foe the game server holds goes up for its roll (gsLedHost.js struck)
@@ -1443,9 +1459,15 @@ impl Client {
             }
             self.magic.feed.frame = o.cast_frame();
             // gsout: my own aura and kit at my feet, as the service last stated them
-            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and a rider's
-            // fold and the travel view are not read; feed them once the relay and the view carry them.
+            // shortcut: the relay keeps no peer's `au`/`ak` (dfo-net relay Peer), so no peer wears one here, and the
+            // travel view is not read; feed them once the relay and the view carry them.
             let (own_aura, own_kit) = o.own_aura();
+            // pkg-dungeon: each minted token's aura and kit (world.js adoptIssued), and my own fold on a mount
+            for who in std::mem::take(&mut o.driver.issued) {
+                self.magic.aura.issued(&who);
+            }
+            let mounted = o.motor_state().2;
+            // pkg-dungeon end
             let pose = dfo_intent::WorldSource::view(&o.world).pose;
             let spawned = dfo_intent::WorldSource::view(&o.world).place.is_some();
             let e = pose.eye.map(f64::from);
@@ -1456,6 +1478,7 @@ impl Client {
                 yaw: pose.yaw.into(),
                 own_aura,
                 own_kit,
+                mounted,
                 ..Default::default()
             };
         }

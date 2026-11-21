@@ -251,6 +251,8 @@ pub struct Driver {
     pub entity: Option<Value>,
     /// The sea hosts' wire: the referee's wreck receipts and the account's answers to their asks.
     pub sea: super::sea::SeaWire,
+    /// pkg-dungeon: each minted token's identity since the last take, for the aura host (world.js adoptIssued).
+    pub issued: Vec<Value>,
 }
 
 /// SPELLS.STD's records from ARENA2, empty without it.
@@ -437,6 +439,7 @@ impl Driver {
             casts: Default::default(),
             entity: None,
             sea: Default::default(),
+            issued: Vec::new(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -654,7 +657,10 @@ impl Driver {
                     g.on_minted_by(&room, tok, &ctx, now);
                 }
             }
-            Done::Issued(who) => world.adopt_issued(&who),
+            Done::Issued(who) => {
+                world.adopt_issued(&who);
+                self.issued.push(who);
+            }
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }
