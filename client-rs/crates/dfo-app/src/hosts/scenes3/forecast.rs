@@ -185,4 +185,29 @@ mod tests {
         h.place_line([10.0, 3.0], 60.9, &at);
         assert_eq!(reads.get(), 3, "the same place in the same minute");
     }
+
+    #[test]
+    fn a_driven_journey_reads_the_way_ahead() {
+        let at = |_: f64, _: f64, _: f64| None;
+        let word = |x: f64, _: f64, _: f64| if x >= 2000.0 { "rain".to_string() } else { "sunny".to_string() };
+        let pace = Pace { fwd: 10.0, rate: 1.0, sea: false };
+        let pace_of = |_: &WayOf| Some(pace);
+        let j = Journey {
+            plan: 1,
+            way: Some((vec![[0.0, 0.0], [8000.0, 0.0]], vec![WayOf::Street])),
+            pace_of: &pace_of,
+            now: pace,
+            shared: false,
+            rate_now: 1.0,
+            dest: None,
+        };
+        let mut h = ForecastHost::default();
+        let mut line = String::new();
+        // ten metres and a minute a second, a frame each 100 ms
+        for k in 0..200 {
+            let t = f64::from(k) * 100.0;
+            line = h.line(t, [t / 100.0, 0.0], t / 1000.0, true, &at, Some(&j), &word);
+        }
+        assert!(line.contains("ahead"), "{line}");
+    }
 }
