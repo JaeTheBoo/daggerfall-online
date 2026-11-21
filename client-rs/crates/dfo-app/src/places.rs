@@ -61,6 +61,8 @@ pub struct TownMap {
     pub height: usize,
     pub cells: Vec<Vec<u8>>,
     pub origin: [f32; 2],
+    /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
+    pub ic_slice: Option<i32>, // pkg-panels-open
 }
 
 impl TownMap {
@@ -76,7 +78,7 @@ impl TownMap {
             block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
         };
         let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2] }
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], ic_slice: None }
     }
 }
 
@@ -395,7 +397,8 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         }
     }
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
-    let map = TownMap::of(blocks, &grid, Some(&own));
+    let mut map = TownMap::of(blocks, &grid, Some(&own));
+    map.ic_slice = crate::panels::imperial_open::slice_of(&stand); // pkg-panels-open
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);
