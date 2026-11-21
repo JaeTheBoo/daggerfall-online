@@ -7,6 +7,7 @@
 //! feet, the breath's push and the landing of the cast-back are the motor's: the landing is held in `cast_to`.
 
 use dfo_audio::cues::{Clip, Cue};
+use dfo_rulesi::sd_steps_ride::{sd_breath_band, Course};
 use dfo_scene::sd::realm_to_dungeon;
 use dfo_scene::sd::steps_law::{gust_at, SD_BEAT_HALF};
 use dfo_worldrules::sd::hall::SD_REALM_ORIGIN;
@@ -34,15 +35,23 @@ pub struct StepsOut {
     pub cast_to: Option<[f64; 3]>,
 }
 
-/// The Steps' memory: the span I last stood in, the last half beat ticked, the last breath warned.
+/// The Steps' memory: the span I last stood in, the last half beat ticked, the last breath warned, and the breath's
+/// band across the course (None: the Hour's, which breathes at every x).
 #[derive(Default)]
 pub struct StepsHost {
+    pub band: Option<(f64, f64)>,
     last_span: i32,
     last_tick: Option<f64>,
     last_warned: Option<f64>,
 }
 
 impl StepsHost {
+    /// The Steps over `course` (None: the Hour's own, the only course this client stands): the breath blows on its
+    /// band alone (`sdBreathBand`; the Hour's breathes at every x).
+    pub fn on_course(course: Option<&Course>) -> StepsHost {
+        StepsHost { band: course.and_then(|c| sd_breath_band(c, false)), ..StepsHost::default() }
+    }
+
     /// One frame at `t` (the realm's seconds), `feet` mine (the dungeon's frame), `grounded` whether they stand.
     pub fn frame(&mut self, t: f64, feet: [f64; 3], grounded: bool) -> StepsOut {
         let mut out = StepsOut::default();
@@ -51,10 +60,10 @@ impl StepsHost {
         if grounded {
             self.last_span = span;
         }
-        // shortcut: the breath's line (sdBreathBand) is taken as the whole span; port sdBreathBand when a step's
-        // narrow line is heard wrongly
+        let rx = feet[0] - SD_REALM_ORIGIN[0];
+        let on_line = self.band.is_none_or(|(a, b)| rx >= a && rx <= b);
         let gust = (t / GUST_EVERY).floor();
-        if gust_at(t).1 && span == 2 && self.last_warned != Some(gust) {
+        if gust_at(t).1 && on_line && span == 2 && self.last_warned != Some(gust) {
             self.last_warned = Some(gust);
             out.cues.extend([one(WIND, 0.9, 1.0), one(CLACK, 0.45, 2.2)]);
         }
@@ -99,5 +108,17 @@ mod tests {
         let at = realm_to_dungeon(c.x, c.y, c.z + 0.5);
         assert!(h.frame(0.1, at, true).cues.is_empty());
         assert_eq!(h.frame(SD_BEAT_HALF + 0.1, at, true).cues.len(), 1);
+    }
+
+    #[test]
+    fn the_breath_warns_on_its_band_alone() {
+        assert_eq!(StepsHost::on_course(None).band, None, "the Hour breathes at every x");
+        let c = SD_CHECKPOINTS[2];
+        let at = realm_to_dungeon(c.x, c.y, c.z + 0.5);
+        let t = (0..600).map(|k| k as f64 * 0.01).find(|&t| gust_at(t).1).expect("a warning within the gust");
+        let mut off = StepsHost { band: Some((1e6, 1e6 + 1.0)), ..StepsHost::default() };
+        assert!(off.frame(t, at, true).cues.is_empty(), "off the band: no wind");
+        let mut on = StepsHost::default();
+        assert_eq!(on.frame(t, at, true).cues.len(), 2, "the wind and the clack");
     }
 }

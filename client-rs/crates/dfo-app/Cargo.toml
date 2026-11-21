@@ -59,6 +59,8 @@ dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }
+# the Steps' breath band (sd_steps_ride::sd_breath_band)
+dfo-rulesi = { path = "../dfo-rulesi" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the front door: the intro film, its gate and its overlay
 dfo-ui-intro = { path = "../dfo-ui-intro" }
