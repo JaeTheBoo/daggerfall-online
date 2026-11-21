@@ -60,6 +60,8 @@ pub struct NetWorld {
     /// out through [`NetWorld::take_account_asks`] and come back through [`NetWorld::heard_account`]; its Staff tab
     /// copies land in [`NetWorld::chat`].
     pub staff: crate::pane_feed::StaffBox,
+    /// The peer menu's and the profile card's rows (ui/inbound_open.rs). // pkg-panels-open
+    pub open: ui::inbound_open::OpenBook, // pkg-panels-open
     /// A signed-in account session stands (`storedSession`): the staff box asks the service only then.
     pub signed_in: bool,
     /// The foes other clients own, as their frames tell them ([`crate::foe_feed`]).
@@ -290,6 +292,9 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
+        if let Some(r) = self.open.route(ask) {
+            return r; // pkg-panels-open
+        }
         ui::route(ask, &mut self.books)
     }
 
@@ -306,6 +311,7 @@ impl NetWorld {
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
+        self.open.heard_account(ask.route, answer); // pkg-panels-open
         if self.trade.heard_account(ask, answer) {
             return true; // pkg-panels-trade
         }
@@ -551,6 +557,7 @@ impl NetWorld {
     /// What the relay said: a chat line becomes a notice for the HUD and, said by somebody else, a bubble over them;
     /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
+        self.open.heard(ev); // pkg-panels-open
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
         }

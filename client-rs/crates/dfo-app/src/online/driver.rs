@@ -680,6 +680,34 @@ impl Driver {
         });
     }
 
+    // pkg-panels-open: begin
+    /// Dispatch a relay session's named send (the JS `relay.<send>(...)` calls).
+    fn relay_send(&mut self, send: &str, arg: &Value, now: f64) {
+        let Some(r) = self.relay.as_mut() else { return };
+        let pair = |a: &Value| {
+            (a.get(0).and_then(Value::as_str).unwrap_or("").to_string(), a.get(1).cloned().unwrap_or(Value::Null))
+        };
+        match send {
+            "send_social" => {
+                r.send_social(arg, now);
+            }
+            "send_directed" => {
+                let (t, d) = pair(arg);
+                r.send_directed(&t, &d, now);
+            }
+            "send_eg" => {
+                let (k, f) = pair(arg);
+                r.send_eg(&k, &f, now);
+            }
+            "send_relay_cfg" => {
+                r.send_relay_cfg(arg, now);
+            }
+            // shortcut: other named sends are dropped; add each when a route emits it.
+            _ => {}
+        }
+    }
+    // pkg-panels-open: end
+
     fn send_route(&mut self, route: UiRoute, now: f64) {
         match route {
             UiRoute::Relay(f) => {
@@ -709,9 +737,7 @@ impl Driver {
                     self.send_route(r, now);
                 }
             }
-            // shortcut: the relay session's named sends (send_social, send_eg ...) are not dispatched by name yet;
-            // wire each when its window is driven online.
-            UiRoute::RelaySend { .. } => {}
+            UiRoute::RelaySend { send, arg } => self.relay_send(send, &arg, now), // pkg-panels-open
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }

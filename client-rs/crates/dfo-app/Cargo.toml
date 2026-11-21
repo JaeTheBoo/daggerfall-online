@@ -55,7 +55,6 @@ dfo-scenerules = { path = "../dfo-scenerules" }
 dfo-loot = { path = "../dfo-loot" }
 dfo-trades = { path = "../dfo-trades" }
 # the recipes table (src/net/recipeLaw.js RECIPES): a recipe key's name on the work and market rows (pkg-panels-trade)
-dfo-rulesd = { path = "../dfo-rulesd" }
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
 dfo-rulesf = { path = "../dfo-rulesf" }
@@ -81,6 +80,7 @@ dfo-combat = { path = "../dfo-combat" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }
+dfo-rulesd = { path = "../dfo-rulesd" } # pkg-panels-open
 dfo-sysa = { path = "../dfo-sysa" }
 # the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
 dfo-tail = { path = "../dfo-tail" }
