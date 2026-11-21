@@ -58,6 +58,27 @@ pub fn quad(center: [f32; 3], color: [f32; 4], size: f32) -> [[f32; PARTICLE_FLO
     })
 }
 
+/// renderer.js _drawParticleEffects over a running effect's streams (vfx_gpu.rs `VfxGpu`, vfxGpu.js): each shown
+/// effect with vertices, its blend arm by its draw state. A hidden one, or one with no vertices, draws nothing.
+pub fn effects_of(vfx: &crate::vfx_gpu::VfxGpu) -> Vec<ParticleEffect> {
+    vfx.effects
+        .iter()
+        .filter(|e| !e.hidden && e.count > 0)
+        .map(|e| {
+            let n = e.count.min(e.verts.len() / PARTICLE_FLOATS);
+            let verts = e.verts[..n * PARTICLE_FLOATS]
+                .chunks_exact(PARTICLE_FLOATS)
+                .map(|c| <[f32; PARTICLE_FLOATS]>::try_from(c).unwrap_or([0.0; PARTICLE_FLOATS]))
+                .collect();
+            ParticleEffect {
+                verts,
+                blend: blend_of(e.draw.blend, e.draw.dst_blend.max(0) as u32),
+                alpha_cut: e.draw.alpha_cut as f32,
+            }
+        })
+        .collect()
+}
+
 pub struct ParticlesPass {
     pipes: [wgpu::RenderPipeline; 3],
     layout: wgpu::BindGroupLayout,
@@ -161,5 +182,28 @@ mod tests {
         assert_eq!(blend_of(true, 1), ParticleBlend::Added);
         assert_eq!(blend_of(true, 7), ParticleBlend::Over);
         assert_eq!(blend_of(false, 1), ParticleBlend::Cut);
+    }
+
+    #[test]
+    fn a_running_effects_streams_become_effects() {
+        use crate::vfx_gpu::{VfxDraw, VfxEffect, VfxGpu};
+        let q: Vec<f32> = quad([0.0; 3], [1.0; 4], 1.0).iter().flatten().copied().collect();
+        let e = |hidden, count, dst| VfxEffect {
+            key: "k".into(),
+            quads: 1,
+            draw: VfxDraw { blend: true, dst_blend: dst, alpha_cut: 0.1, ..VfxDraw::default() },
+            texture: None,
+            hidden,
+            verts: q.clone(),
+            count,
+        };
+        let vfx = VfxGpu {
+            effects: vec![e(false, 6, 1), e(true, 6, 7), e(false, 0, 7), e(false, 3, 7)],
+            ..VfxGpu::default()
+        };
+        let out = effects_of(&vfx);
+        assert_eq!(out.len(), 2);
+        assert_eq!((out[0].blend, out[0].verts.len()), (ParticleBlend::Added, 6));
+        assert_eq!((out[1].blend, out[1].verts.len()), (ParticleBlend::Over, 3));
     }
 }
