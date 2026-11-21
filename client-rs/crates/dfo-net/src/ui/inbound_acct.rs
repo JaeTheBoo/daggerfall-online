@@ -214,6 +214,18 @@ impl AcctBook {
         true
     }
 
+    /// Online, the room the player stands in (`online.room`): a building's room names its house, as worldModes.js's
+    /// interior `stand` asks the decor of `homeTownOf(b)` and `b.buildingKey` (service_acts.rs `tavernSeat` reads the
+    /// pair back from the room key). Any other room names none.
+    pub fn stood(&mut self, room: Option<&str>) {
+        let house = room.and_then(dfo_rulesd::systems::service_acts::tavern_seat).map(|(m, b)| (m.into(), b.into()));
+        if house != self.house {
+            self.house = house;
+            // the decor window reads again for the new house
+            self.shown = None;
+        }
+    }
+
     /// The window shown now (its `PanelId` name), and the character played. A window opened sends the reads its JS
     /// sends on opening, once per opening (the answers land through [`AcctBook::heard`]).
     pub fn shown(&mut self, panel: Option<&str>, character: Option<&str>) {
@@ -226,8 +238,7 @@ impl AcctBook {
         let ch = character.map_or(Value::Null, |c| Value::String(c.into()));
         let asks: Vec<Result<Ask, _>> = match panel {
             // decorPanel.js: the room's view and, for an owner, its rooms (decorHost's `load`)
-            // shortcut: asked only once the game layer names the house (`house`); online no home row reaches the feed
-            // yet (online/mod.rs frame_hooks). Upgrade when the house door's row is handed over.
+            // asked once the house is known (`house`: the home door's row offline, the stood room online, `stood`)
             Some("decor") => match &self.house {
                 Some((m, b)) => vec![r::account_decor_list(m, b, &null, &null), r::account_homes_rooms(m, b, &ch)],
                 None => vec![],
