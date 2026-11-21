@@ -1150,7 +1150,6 @@ fn local_level_up() {
 /// count it, its inscribed box), then "come quietly" at the watch's stop asks the `arrest`, the plea box opens, and the
 /// guilty plea's verdict lands: the prison door with its days, or the court's words and the box shut. Headless.
 #[test]
-#[ignore = "the headless world's game server seat never opens, and both acts are seated; run it once it does"]
 fn local_spell_make_and_court() {
     use dfo_intent::{UiAsk, WorldSource};
     let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
@@ -1162,6 +1161,7 @@ fn local_spell_make_and_court() {
     }
     let who = &servers["criminal"];
     let sent = Arc::new(Mutex::new(Vec::new()));
+    let gs_sent = Arc::new(Mutex::new(Vec::new()));
     let front = Front::default();
     let cfg = Config {
         base: servers["account"].as_str().unwrap().into(),
@@ -1169,7 +1169,7 @@ fn local_spell_make_and_court() {
         store: Arc::new(MemStorage::new()),
         transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
-        gs_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
     };
     let mut driver = Driver::new(cfg, front.clone()).unwrap();
     driver.home_on = true;
@@ -1195,35 +1195,14 @@ fn local_spell_make_and_court() {
     assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
     front.lock().key(Key::Enter);
     assert!(until(&mut w, &[], 30, &|w| w.player().is_some_and(|p| !p.spells.is_empty())), "no save came");
-    // a seated act needs the home to know a room the page stands in: the body stood at the place (the seat's
-    // pump reads the motor), then the game server's seat, told on by the relay
+    // a seated act needs the home to know a room the page stands in: the body stood at the place, its town room
+    // joined (online.js roomKeyFor), told on by the relay
     let place = w.world.view().place.clone().expect("the save's place");
     w.arrived(&place, dfo_intent::Pose { eye: [0.0, 1.6, 0.0], yaw: 0.0, pitch: 0.0 });
-    let seated = until(&mut w, &[], 60, &|w| w.driver.gs.as_ref().is_some_and(|g| g.is_open()));
-    assert!(seated, "the seat never opened: gs {} {:?}", w.driver.gs.is_some(), w.driver.said);
-    // the maker: one Fire Damage-like effect off the maker's own law, bought; the home's did writes the book
-    let spells = w.player().unwrap().spells.len();
-    w.world.set_door(Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR.into()));
-    let mut m = crate::screens::mounted::maker::Maker::default();
-    let (mut win, mut v) = (dfo_ui_panes::spellmaker::SpellMakerWindow::default(), Default::default());
-    let buy = m.local_buy(&mut win, &mut v, w.player(), "Local Made");
-    // the home answers `again` until the relay has told it the room; the page asks again, as doAct does
-    for _ in 0..10 {
-        w.tick(1.0 / 60.0, std::slice::from_ref(&buy));
-        assert_eq!(w.driver.act_waiting(), Some("spellMake"), "the act went: {:?}", w.driver.said);
-        assert!(until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none()), "spellMake never answered");
-        if w.player().is_some_and(|p| p.spells.len() > spells) {
-            break;
-        }
-        std::thread::sleep(Duration::from_secs(2));
-    }
-    if let Some(f) = sent.lock().unwrap().iter().find(|t| t.contains("spellMake")) {
-        println!("local spell make: {f}");
-    }
-    let made = w.player().is_some_and(|p| p.spells.len() > spells);
-    assert!(made, "the home never wrote the made spell: {:?}", w.driver.said);
-    println!("local spell make: {} spells", w.player().unwrap().spells.len());
-    w.world.set_door(None);
+    let seated = until(&mut w, &[], 60, &|w| w.driver.relay.as_ref().is_some_and(|r| r.room.is_some()));
+    let rooms =
+        (w.driver.relay.as_ref().map(|r| r.room.clone()), w.driver.gs.as_ref().map(|g| g.room().map(str::to_string)));
+    assert!(seated, "no room joined: {rooms:?} at {place:?}: {:?} {:?}", w.driver.said, gs_sent.lock().unwrap().len());
     // the watch's stop: "come quietly"; the arrest answers the plea box
     let stop = UiAsk { screen: "standing".into(), verb: "surrender".into(), args: vec!["17".into()] };
     let court = super::court::COURT_DOOR;
@@ -1237,7 +1216,7 @@ fn local_spell_make_and_court() {
         }
         std::thread::sleep(Duration::from_secs(2));
     }
-    assert!(at(&mut w, court), "the plea box never opened: {:?}", w.driver.said);
+    assert!(at(&mut w, court), "the plea box never opened in {:?}: {:?}", w.driver.room, w.driver.said.first());
     let guilty = crate::panels::ask_named(court, "Yes", Vec::new());
     w.tick(1.0 / 60.0, &[guilty]);
     assert_eq!(w.driver.act_waiting(), Some("plea"), "the plea went: {:?}", w.driver.said);
@@ -1249,6 +1228,36 @@ fn local_spell_make_and_court() {
         None => assert!(door.is_none(), "the box shut on a verdict without days: {:?}", w.driver.said),
     }
     println!("local court: prison {prison:?}, said {:?}", w.driver.said);
+    // the maker asks from a building: a step into the town's first block's second building, as a door's walk joins it
+    let town = w.driver.room.clone().expect("a town room");
+    let room = format!("{}.1", town.replacen("town:", "interior:", 1));
+    w.walked(crate::hosts::interior::Walked::Into { room: Some(room), frame: None });
+    until(&mut w, &[], 3, &|_| false);
+    // the maker: one Fire Damage-like effect off the maker's own law, bought; the home's did writes the book
+    let book =
+        |w: &mut OnlineWorld| w.driver.entity_mut().and_then(|e| e["spells"].as_array().map(Vec::len)).unwrap_or(0);
+    let spells = book(&mut w);
+    w.world.set_door(Some(crate::screens::mounted::widgets::SPELLMAKER_DOOR.into()));
+    let mut m = crate::screens::mounted::maker::Maker::default();
+    let (mut win, mut v) = (dfo_ui_panes::spellmaker::SpellMakerWindow::default(), Default::default());
+    let buy = m.local_buy(&mut win, &mut v, w.player(), "Local Made");
+    // the home answers `again` until the relay has told it the room; the page asks again, as doAct does
+    for _ in 0..10 {
+        w.tick(1.0 / 60.0, std::slice::from_ref(&buy));
+        assert_eq!(w.driver.act_waiting(), Some("spellMake"), "the act went: {:?}", w.driver.said);
+        assert!(until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none()), "spellMake never answered");
+        if book(&mut w) > spells {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    }
+    if let Some(f) = sent.lock().unwrap().iter().find(|t| t.contains("spellMake")) {
+        println!("local spell make: {f}");
+    }
+    let made = book(&mut w) > spells;
+    assert!(made, "the home never wrote the made spell: {:?}", w.driver.said);
+    println!("local spell make: {} spells", book(&mut w));
+    w.world.set_door(None);
 }
 
 /// The join's save with no home (realmSaves.js createRealmSession): the leveler's account signs in with the character

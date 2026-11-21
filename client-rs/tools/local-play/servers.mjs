@@ -80,13 +80,20 @@ layRecord(svc.env, lv.character, { ...recordOf(svc.env, lv.character), v: 1, pos
 const CRIMINAL = 'LocalCriminal';
 const cr = await svc.seated(CRIMINAL);
 layRecord(svc.env, cr.character, { ...recordOf(svc.env, cr.character), v: 1, position: { mapPixel: PIXEL }, goldPieces: 200000,
-  spells: SPELLS, legalRep: Array(62).fill(-50),
+  spells: SPELLS, legalRep: Array(71).fill(-50),
   items: [...ITEMS, { id: 9003, group: 'MiscItems', templateIndex: 132, stackCount: 1, currentCondition: 1, maxCondition: 1 }] });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
 // the professions switch, on for every account here, so the run's gather step finds the book open
 svc.env.PROFESSIONS_OPEN = 'on';
+// the game server's grant key, its public half the service's and the relay's: with it the game server reads the
+// chapter sheet, which a priced act (the spell maker's) is judged on
+const grant = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+const GRANT_PUBLIC = Buffer.from(new Uint8Array(await crypto.subtle.exportKey('raw', grant.publicKey))).toString('base64url');
+const GRANT_KEY = Buffer.from(new Uint8Array(await crypto.subtle.exportKey('pkcs8', grant.privateKey))).toString('base64');
+svc.env.GS_GRANT_PUBLIC_KEY = GRANT_PUBLIC;
+svc.env.GS_GRANT_AUDIENCE = 'beta';
 // the homes' door measures rather than refuses, so a tab's REST join (the client with its homes off) is served too
 svc.env.HOME_DOOR = 'measure';
 const account = http.createServer(async (req, res) => {
@@ -120,7 +127,7 @@ const judgePort = await freePort();
 const gsLog = fs.openSync(path.join(path.dirname(out), 'gs.log'), 'w');
 const gs = spawn(process.execPath, [`${ROOT}game-server/src/gameServer.js`], {
   env: { ...process.env, GS_HOST: HOST, GS_PORT: String(gsPort), IDENTITY_PUBLIC_KEY: publicB64, GS_ACCOUNT_URL: accountUrl, GS_FOES: '1', GS_WORKERS: '0', GS_REACH, ...SURVIVE,
-    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1' },
+    GS_JUDGE_KEY: JUDGE_KEY, GS_JUDGE_PORT: String(judgePort), GS_JUDGE_WORKERS: '1', GS_GRANT_KEY: GRANT_KEY, GS_GRANT_AUDIENCE: 'beta' },
   stdio: ['ignore', gsLog, gsLog],
 });
 // the runtime's own signal hook may end this process first: the game server goes with it however it ends
@@ -151,7 +158,9 @@ const mf = new Miniflare({
   durableObjects: { ROOMS: 'Room', CHARACTERS: 'Character', VAULT_LINES: 'VaultLine' },
   bindings: {
     IDENTITY_PUBLIC_KEY: publicB64, IDENTITY_MAX_TTL_S: '300', GAME_SERVER_FOES: `ws://${HOST}:${gsPort}`, GS_REACH,
-    CHAR_HOME: 'on', VAULT_KEY, VAULT_URL: accountUrl, GS_JUDGE_URL: `http://${HOST}:${judgePort}`, GS_JUDGE_KEY: JUDGE_KEY,
+    // the law held by the homes (ownedFields.js `law:server`), so a court's acts are judged as they are live
+    OWN_MODE: 'law:server',
+    CHAR_HOME: 'on', GS_GRANT_PUBLIC_KEY: GRANT_PUBLIC, GS_GRANT_AUDIENCE: 'beta', VAULT_KEY, VAULT_URL: accountUrl, GS_JUDGE_URL: `http://${HOST}:${judgePort}`, GS_JUDGE_KEY: JUDGE_KEY,
   },
   host: HOST,
   port: 0,

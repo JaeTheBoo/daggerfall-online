@@ -9,6 +9,8 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 crate_root="$(cd "$here/../.." && pwd)"
 : "${ARENA2_PATH:?set ARENA2_PATH to the ARENA2 folder}"
+# the game server builds its rooms' walls and the judge its places from the game files
+export ARENA2_PATH
 OUT="${OUT:-$(mktemp -d -t dfo-local-play-XXXXXX)}"
 mkdir -p "$OUT"
 rm -f "$OUT/run.json"
@@ -37,6 +39,9 @@ DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-a
 # a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_spell_rename
+# the watch's surrender, court and prison, then the maker's spellMake, through the character's home
+DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
+  online::local_play::local_spell_make_and_court
 # the join's REST save with the character homes off: a checkpoint's put lands
 DFO_CHAR_HOME=0 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture \
   --exact online::local_play::local_rest_save

@@ -699,7 +699,10 @@ impl Driver {
                     r.on_minted(sock, tok, why, now);
                 }
             }
-            Done::Minted { gs: true, room, tok, .. } => {
+            Done::Minted { gs: true, room, tok, why, .. } => {
+                if tok.is_none() {
+                    eprintln!("dfo-app: the seat's token was not minted: {why:?}");
+                }
                 if let (Some(g), Some(r)) = (self.gs.as_mut(), self.relay.as_ref()) {
                     let ctx = dfo_net::gs::PumpContext::from_relay(r, None, false, wall_ms() / 1000.0);
                     g.on_minted_by(&room, tok, &ctx, now);
@@ -772,7 +775,10 @@ impl Driver {
         world.roll_values = save.get("factionRep").cloned();
         world.roll_members = save.get("guildMemberships").cloned();
         world.sign_in_line = None;
-        let room = place.room();
+        let room = match place.inside {
+            Some(_) => place.room(),
+            None => super::towns::Towns::read().exterior_room(place.px, place.py),
+        };
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
         let look = json!({
