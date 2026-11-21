@@ -1,14 +1,14 @@
-//! The open package's windows built on dfo-ui's shared widgets ([`dfo_ui::widgets`]): the Use Magic Item picker
+//! The open package's windows built in the classic dress: the Use Magic Item picker (dfo-ui-cards' window)
 //! (src/ui/useMagicItemWindow.js, DaggerfallUseMagicItemWindow) on the UseMagicItem key.
 
 use dfo_intent::{Intent, Player};
-use dfo_ui::widgets::{ListPick, PickAct};
+use dfo_ui::hud::Art;
+use dfo_ui::image::load_img_art;
+use dfo_ui::native::native_metrics;
 use dfo_ui::Quads;
+use dfo_ui_cards::magic_item::{MagicItemRequest, UseMagicItemWindow, PICKER_IMG};
 
-use super::{Feed, Out, PCtx, PEv, Panel, PanelId, TexId, UiImage};
-
-/// The window's rows shown at once (DaggerfallListPickerWindow's ten).
-const ROWS: usize = 10;
+use super::{arena2_palette, arena2_read, Feed, Out, PCtx, PEv, Panel, PanelId, TexId, UiImage};
 
 /// useMagicItemWindow.js usableMagicItems: the pack's magic items, (id, name).
 // shortcut: the classic inventory's Magic Items tab (`tab == 1`) stands for `isEnchanted`; upgrade when the item
@@ -23,12 +23,12 @@ pub fn make(id: PanelId, _f: &Feed, p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::MagicItem => {
             let items = usable(p);
             // DaggerfallUI.cs: with nothing usable, no window (dfo_ui_cards::magic_item::NO_ITEM_TO_ACTIVATE_TEXT)
-            // shortcut: that word is not said on the HUD yet
+            // the HUD line is said where the key opens it (client.rs, pkg-panels-open)
             if items.is_empty() {
                 return None;
             }
-            let pick = ListPick::new(items.iter().map(|(_, n)| n.clone()).collect(), ROWS, true);
-            Some(Box::new(MagicItem { ids: items.into_iter().map(|(i, _)| i).collect(), pick }))
+            let win = UseMagicItemWindow::new(items.iter().map(|(_, n)| n.clone()).collect())?;
+            Some(Box::new(MagicItem { ids: items.into_iter().map(|(i, _)| i).collect(), win, art: None, tried: false }))
         }
         PanelId::SpellMaker => Some(Box::new(super::spellmaker_open::make())),
         _ => None,
@@ -37,20 +37,16 @@ pub fn make(id: PanelId, _f: &Feed, p: &Player) -> Option<Box<dyn Panel>> {
 
 struct MagicItem {
     ids: Vec<u64>,
-    pick: ListPick,
+    win: UseMagicItemWindow,
+    art: Option<Art>,
+    tried: bool,
 }
 
 impl MagicItem {
-    fn rect(c: &PCtx) -> [f64; 4] {
-        let s = (c.h / 200.0).max(1.0);
-        let (w, h) = (180.0 * s, (ROWS as f64 * (c.font.fnt.fixed_height as f64 + 2.0) + 4.0) * s);
-        [(c.w - w) / 2.0, (c.h - h) / 2.0, w, h]
-    }
-
-    fn act(&self, a: Option<PickAct>) -> Out {
+    fn act(&self, a: Option<MagicItemRequest>) -> Out {
         match a {
-            Some(PickAct::Pick(i)) => Out::SendClose(Intent::UseItem { item: self.ids[i] }),
-            Some(PickAct::Cancel) => Out::Close,
+            Some(MagicItemRequest::Use(i)) => Out::SendClose(Intent::UseItem { item: self.ids[i] }),
+            Some(MagicItemRequest::Close) => Out::Close,
             None => Out::None,
         }
     }
@@ -61,28 +57,30 @@ impl Panel for MagicItem {
         PanelId::MagicItem
     }
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
-        let s = (c.h / 200.0).max(1.0);
-        match ev {
-            // the key that opened it closes it (useMagicItemWindow.js: the binding's own key)
-            PEv::Key { own: true, .. } => Out::Close,
-            PEv::Key { code, .. } => {
-                let a = self.pick.key(code);
-                self.act(a)
-            }
+        let a = match ev {
+            // Escape or the binding that opened it closes it on the key's release (useMagicItemWindow.js)
+            PEv::Key { code, own, .. } => self.win.key_down(code, own || code == "Escape"),
+            PEv::KeyUp(code) => self.win.key_up(code == "Escape" || code == "KeyU"),
             PEv::Wheel { dy, .. } => {
-                self.pick.wheel(dy);
-                Out::None
+                self.win.picker.wheel(dy.signum());
+                None
             }
-            PEv::Down { x, y, right: false, .. } => {
-                let a = self.pick.click(c.font, Self::rect(c), s, x, y, c.now);
-                self.act(a)
+            PEv::Move { v: Some((x, y)), .. } => {
+                self.win.picker.hover(c.font, x, y, false);
+                None
             }
-            _ => Out::None,
-        }
+            PEv::Down { v: Some((x, y)), right: false, .. } => self.win.click(c.font, x, y, c.now),
+            _ => None,
+        };
+        self.act(a)
     }
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
-        let s = (c.h / 200.0).max(1.0);
-        self.pick.draw(q, c.font, Self::rect(c), s);
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
+        if !self.tried {
+            self.tried = true;
+            self.art = arena2_palette().and_then(|pal| load_img_art(&arena2_read, &pal, PICKER_IMG, up).ok());
+        }
+        let m = native_metrics(c.w, c.h);
+        self.win.picker.draw(q, self.art, m, c.font);
     }
 }
 
@@ -100,7 +98,8 @@ mod tests {
         let p = Player { items, ..Player::default() };
         assert_eq!(usable(&p), [(7, "Ring of Fire".to_string())]);
         assert!(make(PanelId::MagicItem, &Feed::default(), &Player::default()).is_none());
-        let w = MagicItem { ids: vec![7], pick: ListPick::new(vec!["Ring of Fire".into()], ROWS, true) };
-        assert!(matches!(w.act(Some(PickAct::Pick(0))), Out::SendClose(Intent::UseItem { item: 7 })));
+        let win = UseMagicItemWindow::new(vec!["Ring of Fire".into()]).unwrap();
+        let w = MagicItem { ids: vec![7], win, art: None, tried: false };
+        assert!(matches!(w.act(Some(MagicItemRequest::Use(0))), Out::SendClose(Intent::UseItem { item: 7 })));
     }
 }

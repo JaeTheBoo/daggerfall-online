@@ -1232,7 +1232,15 @@ impl Client {
         let skin = self.skin();
         let player = Ctx::of(&*self.source).player;
         if !self.panels.is_open() {
-            return down && !repeat && opens.is_some_and(|id| self.panels.open(id, skin, player));
+            let opened = down && !repeat && opens.is_some_and(|id| self.panels.open(id, skin, player));
+            // DaggerfallUI.cs: no usable magic item opens no picker and says so on the HUD // pkg-panels-open
+            if down && !repeat && !opened && opens == Some(crate::panels::PanelId::MagicItem) {
+                if let Some(h) = self.hud.as_mut() {
+                    h.text.say(dfo_ui_cards::magic_item::NO_ITEM_TO_ACTIVATE_TEXT);
+                    // pkg-panels-open
+                }
+            }
+            return opened;
         }
         let Some(art) = self.screens.art.as_ref() else { return true };
         let ev = if down {
