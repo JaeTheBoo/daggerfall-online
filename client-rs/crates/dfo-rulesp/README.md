@@ -11,6 +11,7 @@ The window rows' flag-backs, second batch: the rule halves the window rows' trac
 | `kept_word` | src/scenes/wagon/wagonWardenHost.js `createWagonWarden`'s `keptWord` | `a_small` |
 | `mentor` | src/systems/mentorMode.js `groupReferenceLevel`, `mentorEngages`, `mentorTargetLevel`, `mentorWorldLevel`, `mentorProfile`, `refreshMentor`, `pupilMentorLevel`, `refreshPupil`, `createMentorPresence` | `b_mentor` |
 | `foe_traits` | src/scenes/foeTraitsHost.js `traitWire`, `traitWireKey`, `readTraitWire` (over src/systems/eliteFoes.js `promoteEliteFoe` and src/systems/bossTraits.js `giveBossTraits`), `traitsAuthority`, `hostLordTraits`, `strikeTraits`, `traitsFrame` | `c_traits` |
+| `town_book` | src/net/townEconBook.js `createTownEconBook`: `refresh`, `shareOf`, `regionalOf`, `stopped`, `heard`, `keepWatch`, `watchHeldCount`, `seaDeal`, `claim`, `witness` | `d_townbook` |
 
 ## Each JS file's end
 
@@ -31,6 +32,13 @@ DONE
 - src/systems/bossTraits.js `giveBossTraits` and src/systems/eliteFoes.js `promoteEliteFoe`: PORTED ELSEWHERE (dfo-rulesf
   `systems::boss_traits::give_boss_traits`, dfo-events `elite::foes::promote_elite_foe`); the flag-back was their call
   off the room's record, which is `foe_traits::read_trait_wire` here.
+- src/net/townEconBook.js: `createTownEconBook` (`town_book`): its door's asks are queued and their answers handed
+  back by the host (the account client's calls are I/O). Its constants are PORTED ELSEWHERE (dfo-netrest
+  `laws::books`), and so are `parseTownCommand`, `TOWN_USAGE` and `townAuditLines` (dfo-netrest `laws::commands`).
+- src/net/marketArrivals.js: PORTED ELSEWHERE. `createMarketArrivals`' sweep and settle are dfo-economy
+  `market_book::Arrivals` (`start`, `soon`, `tick`, `begin`, `swept`) and `mine_on_road`, proved by
+  conformance/economy/market_book.mjs's arrivals steps; `marketArrivedText` and `marketBackText` are there too. The
+  flag-back was the vendor host's wiring of it (dfo-app `hosts::windows::vendor`), which is not a rule.
 
 ## CLIENT-DECIDES
 

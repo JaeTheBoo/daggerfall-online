@@ -17,6 +17,11 @@ dfo-events = { path = "../dfo-events" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 # JS ToNumber of a wire value; the Roleplay & Realism switches a weapon's skill reads
 dfo-items = { path = "../dfo-items" }
+# the town book's words and clocks, the town law and a region's number (src/net/townEconBook.js, townEconLaw.js,
+# regionClockLaw.js); the Watch's receipt (src/net/watchReceipt.js); a page's turned day (src/net/dayTurn.js)
+dfo-netrest = { path = "../dfo-netrest" }
+dfo-wire = { path = "../dfo-wire" }
+dfo-travel = { path = "../dfo-travel" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]

@@ -6,3 +6,4 @@ pub mod foe_traits;
 pub mod kept_word;
 pub mod mentor;
 pub mod start_quests;
+pub mod town_book;

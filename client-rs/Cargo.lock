@@ -1195,9 +1195,12 @@ dependencies = [
  "dfo-events",
  "dfo-items",
  "dfo-js",
+ "dfo-netrest",
  "dfo-realm",
  "dfo-rulesf",
  "dfo-trades",
+ "dfo-travel",
+ "dfo-wire",
  "serde_json",
 ]
 
