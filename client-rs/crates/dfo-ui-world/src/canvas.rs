@@ -59,6 +59,17 @@ impl Canvas {
         d[3] = oa;
     }
 
+    /// drawImage at the origin: `top` laid source-over this canvas (sizes may differ; the overlap is drawn).
+    pub fn draw_over(&mut self, top: &Canvas) {
+        let (w, h) = (self.width.min(top.width) as usize, self.height.min(top.height) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                let c = top.px[y * top.width as usize + x];
+                self.blend(x, y, c, 1.0);
+            }
+        }
+    }
+
     /// Source-over one whole pixel; off the canvas does nothing. Per-pixel washes use this, not a 1x1 `fill_rect`,
     /// which pays a whole polygon fill per pixel.
     pub fn blend_px(&mut self, x: usize, y: usize, c: Rgba) {

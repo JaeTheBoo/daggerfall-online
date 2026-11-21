@@ -6,8 +6,10 @@
 //! map is never renumbered as the player explores; only the ink is what the player has seen. The sheet's own space is
 //! plan units from the level's north-west corner: x east, y south ([`AutomapSheet::to_plan`] is the one seam).
 //!
-//! Departure: the solid 3D sheet (inkDungeonSolid / inkDungeonGL, the orbit and its pivots) is not ported; the sheet
-//! is always the flat plan. The note editor's rule (tryAddOrEditUserNote) stays with dfo-scenerules: a press that
+//! The solid sheet (automapSheet.js's EM3-3D half, [`AutomapSheet::set_solid`]) inks every sheet in the round through
+//! [`crate::inksolid`]; its flat space is the orbit's turned sheet space, so a view over it is [`ink::View`] as well.
+//! Departure: the GPU ink (inkDungeonGL) and the kept image are not ported; the CPU cell model draws every frame.
+//! The note editor's rule (tryAddOrEditUserNote) stays with dfo-scenerules: a press that
 //! would write a note answers [`SheetAct::Note`] for the app to run it. Names go out as [`InkLabel`]s, because the
 //! CPU canvas draws no text: the window draws them with its font.
 
@@ -27,6 +29,7 @@ use crate::ink::{
 use crate::inkplan::{
     self, plan_pen, FloorMarks, FloorStrip, BEACON_R, FLOOR_GRAB, FLOOR_MARK_GAP, FLOOR_MARK_R, MARK_R,
 };
+use crate::inksolid::{self, Orbit, OrbitFrame, SolidModel, SolidOpts};
 use crate::mapui::{Measure, STRIP_GRAB};
 
 /// What the window's foot says while this sheet is up.
@@ -198,6 +201,8 @@ pub enum SheetAct {
     None,
     /// The page turned (a floor key, a strip row, a stair): repaint.
     Floor(usize),
+    /// The orbit turned or tilted: the sheet repaints as it eases.
+    Turn,
     /// Home: back on the player's floor; the window resets its view to [`AutomapSheet::home_view`].
     Home,
     /// Write or edit a note: on note `id`, or a new one at `at` (world). The app runs tryAddOrEditUserNote and asks
@@ -301,7 +306,26 @@ pub struct AutomapSheet {
     hover_row: Option<i32>,
     hover_note: Option<u32>,
     note_boxes: Vec<(u32, [f64; 4])>,
+    /// The solid map on (mapSkin.js dungeonMap3dOn), its orbit, and each sheet's models per cut bucket.
+    solid: bool,
+    pub orbit: Orbit,
+    solids: HashMap<usize, Solids>,
 }
+
+/// One sheet's kept solid models (solidOf's `kept`): the reveal they were made for, its classification, and a model
+/// per sixteenth of a turn.
+struct Solids {
+    seen_key: String,
+    classified: Option<inksolid::Classified>,
+    by_cut: HashMap<i64, Option<SolidModel>>,
+}
+
+/// automapSheet.js CUT_STEP: the cutaway is remade each sixteenth of a turn.
+pub const CUT_STEP: f64 = std::f64::consts::PI / 8.0;
+/// automapSheet.js ABOVE_STRENGTH: sheets over the one up are inked lighter.
+pub const ABOVE_STRENGTH: f64 = 0.7;
+/// automapSheet.js SOLID_PAD_BASE: the margin round the turned level, plus the floors' span.
+pub const SOLID_PAD_BASE: f64 = 48.0;
 
 fn adapt_segments(inside: &dyn Fn(i64, i64) -> bool, w: i64, h: i64) -> Vec<Seg> {
     boundary_segments(&|x, y| inside(x as i64, y as i64), w as i32, h as i32)
@@ -356,6 +380,9 @@ impl AutomapSheet {
             hover_row: None,
             hover_note: None,
             note_boxes: Vec::new(),
+            solid: false,
+            orbit: Orbit::default(),
+            solids: HashMap::new(),
         };
         if let Some(i) = feet_y.and_then(|y| s.sheet_at(y)) {
             s.index = i;
@@ -399,10 +426,174 @@ impl AutomapSheet {
 
     /// The plan's own size in plan units: the level's box.
     pub fn size(&self) -> (f64, f64) {
+        if self.solid {
+            let fr = self.orbit_now();
+            return (fr.width, fr.height);
+        }
+        self.plan_size()
+    }
+
+    fn plan_size(&self) -> (f64, f64) {
         match self.frame.bounds {
             Some(b) => ((b.x1 - b.x0).max(1.0), (b.z1 - b.z0).max(1.0)),
             None => (1.0, 1.0),
         }
+    }
+
+    /// The solid map on or off (the window's view must be refit: [`AutomapSheet::size`] changes space).
+    pub fn set_solid(&mut self, on: bool) {
+        self.solid = on;
+    }
+    pub fn solid(&self) -> bool {
+        self.solid
+    }
+
+    /// orbitNow: the turned space at the orbit, widened by the margin round the level.
+    pub fn orbit_now(&self) -> OrbitFrame {
+        let (w, h) = self.plan_size();
+        let mut fr = inksolid::orbit_frame(w, h, self.orbit.yaw, self.orbit.pitch);
+        let fl = &self.frame.floors;
+        let span = match (fl.first(), fl.last()) {
+            (Some(a), Some(b)) => (b.y - a.y).max(0.0),
+            _ => 0.0,
+        };
+        let pad = SOLID_PAD_BASE + span;
+        fr.umin -= pad;
+        fr.vmin -= pad;
+        fr.width += 2.0 * pad;
+        fr.height += 2.0 * pad;
+        fr
+    }
+
+    /// groundY: the live sheet's height, the ground the flat space is laid at.
+    fn ground_y(&self) -> f64 {
+        self.frame.sheets.get(self.index).map_or(0.0, |s| s.y)
+    }
+
+    /// paperOf / the flat plan's toPaper: plan point (px, py) at height `y` (else the ground) on the paper.
+    pub fn paper_of(&self, view: View, px: f64, py: f64, y: Option<f64>) -> Pt {
+        if !self.solid {
+            return to_paper(view, px, py);
+        }
+        let g = self.ground_y();
+        let [u, v] = inksolid::to_sheet(&self.orbit_now(), px, py, y.unwrap_or(g), g);
+        to_paper(view, u, v)
+    }
+
+    /// planOfPaper on the live ground (toMap on the flat plan).
+    fn plan_of_paper(&self, view: View, px: f64, py: f64) -> Pt {
+        let (u, v) = to_map(view, px, py);
+        if !self.solid {
+            return (u, v);
+        }
+        let [x, y] = inksolid::from_sheet(&self.orbit_now(), u, v);
+        (x, y)
+    }
+
+    /// solidOf: sheet `i` as solid cells for cut bucket `bucket`, kept until the reveal moves.
+    fn solid_of(&mut self, w: &SheetWorld, i: usize, bucket: i64) -> Option<&SolidModel> {
+        if self.frame.field.is_none() || self.frame.bounds.is_none() || i >= self.frame.sheets.len() {
+            return None;
+        }
+        let use_trail = !w.record.trail.is_empty() && !w.record.trail_all && !w.inside_building;
+        let walked = self.walked_keys(w);
+        let seen_key = format!(
+            "{}|{}|{}",
+            w.record.revealed.len(),
+            walked.len(),
+            if use_trail { w.record.trail.len().to_string() } else { "all".into() }
+        );
+        let n = self.rows.len();
+        let revealed = inksolid::row_mask_of(&self.frame.key_index, n, Some(&w.record.revealed));
+        let walked = inksolid::row_mask_of(&self.frame.key_index, n, Some(walked));
+        let pass: HashSet<usize> = self.pass_cells(i).into_iter().filter_map(|k| usize::try_from(k).ok()).collect();
+        let f = &self.frame;
+        let kept = self.solids.entry(i).or_insert_with(|| Solids {
+            seen_key: String::new(),
+            classified: None,
+            by_cut: HashMap::new(),
+        });
+        if kept.seen_key != seen_key {
+            *kept = Solids { seen_key, classified: None, by_cut: HashMap::new() };
+        }
+        if !kept.by_cut.contains_key(&bucket) {
+            let (fl, b) = (f.field.as_ref()?, f.bounds?);
+            let storey_y: Vec<f64> = f.floors.iter().map(|s| s.y).collect();
+            let opts = SolidOpts {
+                revealed: Some(&revealed),
+                walked: Some(&walked),
+                pass: Some(&pass),
+                plan_x0: fl.x0 - b.x0,
+                plan_y0: b.z1 - (fl.z0 + fl.h as f64 * fl.cell),
+                rise: None,
+                storey_y: Some(&storey_y),
+                trail: use_trail.then_some(w.record.trail.as_slice()),
+                cut_yaw: Some(bucket as f64 * CUT_STEP),
+            };
+            let model = inksolid::build_solid(Some(fl), &f.sheets[i].storeys, &opts, kept.classified.clone());
+            kept.classified = model.as_ref().map(|m| m.classified.clone());
+            kept.by_cut.insert(bucket, model);
+        }
+        kept.by_cut.get(&bucket).and_then(|m| m.as_ref())
+    }
+
+    /// paintSolid's CPU half: every sheet at its own height, lowest first, those over the one up lighter; the
+    /// quick sketch while the orbit moves.
+    fn paint_solid(&mut self, c: &mut Canvas, w: &SheetWorld, view: View) {
+        let bucket = (self.orbit.yaw / CUT_STEP).round() as i64;
+        let n = self.frame.sheets.len();
+        for i in 0..n {
+            self.solid_of(w, i, bucket);
+        }
+        let mut layers = Vec::new();
+        for i in 0..n {
+            if let Some(model) = self.solids.get(&i).and_then(|k| k.by_cut.get(&bucket)).and_then(|m| m.as_ref()) {
+                if model.count > 0 {
+                    let strength = if i > self.index { ABOVE_STRENGTH } else { inksolid::GHOST[0] };
+                    layers.push(inksolid::Layer { model, strength });
+                }
+            }
+        }
+        let cam = inksolid::Camera::new(
+            self.orbit_now(),
+            inksolid::View { ox: view.ox, oy: view.oy, scale: view.scale },
+            self.ground_y(),
+        );
+        let opts = inksolid::PaintOpts {
+            paper_w: c.width as f64,
+            paper_h: c.height as f64,
+            clear: false,
+            draft: self.orbit.moving(),
+        };
+        // the solid is inked on a clear layer (its cuts erase), then laid over the parchment
+        let mut layer = Canvas::new(c.width, c.height);
+        inksolid::paint_solid_static(&mut layer, &layers, &cam, opts);
+        c.draw_over(&layer);
+    }
+
+    /// headingOnPaper: the caret's heading on the turned sheet (the plan heading on the flat plan).
+    fn caret_yaw(&self, view: View, x: f64, z: f64, y: Option<f64>, yaw: f64) -> f64 {
+        if !self.solid {
+            return yaw;
+        }
+        inksolid::heading_on_paper(
+            |px, py| {
+                let (a, b) = self.paper_of(view, px, py, y);
+                [a, b]
+            },
+            x,
+            z,
+            yaw,
+        )
+    }
+
+    /// The orbit eases toward its goal; answers whether it moved (the sheet repaints).
+    pub fn tick(&mut self, dt: f64) -> bool {
+        let moving = self.solid && self.orbit.moving();
+        if moving {
+            self.orbit.ease(dt);
+        }
+        moving
     }
 
     fn walked_keys<'a>(&self, w: &'a SheetWorld) -> &'a HashSet<String> {
@@ -766,6 +957,16 @@ impl AutomapSheet {
         let moved = match code {
             "PageUp" | "BracketRight" => self.step(w, 1),
             "PageDown" | "BracketLeft" => self.step(w, -1),
+            "KeyQ" | "KeyE" | "KeyR" | "KeyF" | "KeyP" if self.solid => {
+                match code {
+                    "KeyQ" => self.orbit.turn(-1.0),
+                    "KeyE" => self.orbit.turn(1.0),
+                    "KeyR" => self.orbit.tilt(1.0),
+                    "KeyF" => self.orbit.tilt(-1.0),
+                    _ => self.orbit.toggle_flat(),
+                }
+                return SheetAct::Turn;
+            }
             "Home" => {
                 if let Some(s) = self.you_sheet(w) {
                     self.set_floor(s);
@@ -784,6 +985,16 @@ impl AutomapSheet {
     /// homeView: what has been seen on this sheet, at a readable size, centred on the player (else on what was seen).
     pub fn home_view(&mut self, w: &SheetWorld, limits: &Limits) -> View {
         let p = self.player_here(w);
+        if self.solid {
+            // the turned sheet: the player (else the level's middle) in sheet space, at a readable size
+            let (cx, cz, y) = match p {
+                Some((x, z, _)) => (x, z, w.player.map(|(f, _)| f[1])),
+                None => (self.plan_size().0 / 2.0, self.plan_size().1 / 2.0, None),
+            };
+            let g = self.ground_y();
+            let [u, v] = inksolid::to_sheet(&self.orbit_now(), cx, cz, y.unwrap_or(g), g);
+            return view_centred_on(u, v, READABLE_SCALE.max(scale_min_of(limits)), limits);
+        }
         let ext = self.ensure(w).and_then(|c| c.occ.as_ref()).and_then(|o| o.extent());
         if ext.is_none() && p.is_none() {
             return fit_view(limits, None);
@@ -826,7 +1037,7 @@ impl AutomapSheet {
     }
 
     fn mark_paper(&self, x: f64, z: f64) -> Option<Pt> {
-        self.last_view.map(|v| to_paper(v, x, z))
+        self.last_view.map(|v| self.paper_of(v, x, z, None))
     }
 
     fn nearest_mark(&self, w: &SheetWorld, px: f64, py: f64) -> Option<Mark> {
@@ -856,6 +1067,9 @@ impl AutomapSheet {
 
     fn nearest_stair(&mut self, w: &SheetWorld, px: f64, py: f64) -> Option<Stair> {
         let v = self.last_view?;
+        if self.solid {
+            return None;
+        }
         let stairs = self.ensure(w)?.stairs.clone();
         let mut best = None;
         let mut best_d = MARK_REACH * MARK_REACH;
@@ -905,7 +1119,7 @@ impl AutomapSheet {
                 initial: n.map(|n| n.note.clone()).unwrap_or_default(),
             };
         }
-        let (mx, my) = to_map(v, px, py);
+        let (mx, my) = self.plan_of_paper(v, px, py);
         let on = self
             .ensure(w)
             .and_then(|c| c.occ.as_ref())
@@ -952,7 +1166,7 @@ impl AutomapSheet {
         }
         if let Some(v) = self.last_view {
             for (x, z, _, name) in self.party_here(w) {
-                let (mx, my) = to_paper(v, x, z);
+                let (mx, my) = self.paper_of(v, x, z, None);
                 if (mx - px).powi(2) + (my - py).powi(2) <= MARK_REACH * MARK_REACH {
                     return Hover { label: name, pointer: false };
                 }
@@ -1004,10 +1218,16 @@ impl AutomapSheet {
         let paper_w = c.width as f64;
         self.last_view = Some(view);
         self.last_paper = paper_w;
-        let plan = self.ensure(w).map(|c| c.plan.clone()).unwrap_or_default();
-        inkplan::paint_plan(c, &plan, view, None, true);
-        let stairs = self.cut.as_ref().map(|c| c.stairs.clone()).unwrap_or_default();
-        let labels = paint_stairs(c, view, &stairs, hands);
+        self.ensure(w);
+        let labels = if self.solid {
+            self.paint_solid(c, w, view);
+            Vec::new()
+        } else {
+            let plan = self.cut.as_ref().map(|c| c.plan.clone()).unwrap_or_default();
+            inkplan::paint_plan(c, &plan, view, None, true);
+            let stairs = self.cut.as_ref().map(|c| c.stairs.clone()).unwrap_or_default();
+            paint_stairs(c, view, &stairs, hands)
+        };
         let listed: Vec<inkplan::Floor> = self
             .listed_sheets(w)
             .into_iter()
@@ -1041,12 +1261,12 @@ impl AutomapSheet {
         self.last_view = Some(view);
         let mut labels = Vec::new();
         for l in self.links_here(w) {
-            let (a, b) = (to_paper(view, l.x0, l.z0), to_paper(view, l.x1, l.z1));
+            let (a, b) = (self.paper_of(view, l.x0, l.z0, None), self.paper_of(view, l.x1, l.z1, None));
             c.stroke_dashed(&[a, b], 1.2, 2.0, 3.0, plan_pen::MARK);
         }
         self.note_boxes.clear();
         for m in self.marks_here(w) {
-            let (x, y) = to_paper(view, m.x, m.z);
+            let (x, y) = self.paper_of(view, m.x, m.z, Some(m.y));
             let name = |text: String, dy: f64, size: f64, color: Rgba| InkLabel {
                 text,
                 x,
@@ -1115,7 +1335,7 @@ impl AutomapSheet {
             }
         }
         if let Some((ex, ez)) = self.entrance_here(w) {
-            let (x, y) = to_paper(view, ex, ez);
+            let (x, y) = self.paper_of(view, ex, ez, w.start_marker.map(|s| s[1]));
             c.stroke_circle((x, y), BEACON_R + pulse * 2.0, 1.8, plan_pen::BEACON);
             let r = BEACON_R;
             c.stroke(&[(x, y + r * 0.55), (x, y - r * 0.55)], 1.8, plan_pen::BEACON);
@@ -1126,11 +1346,14 @@ impl AutomapSheet {
             );
         }
         for (x, z, yaw, _) in self.party_here(w) {
-            let (px, py) = to_paper(view, x, z);
+            let (px, py) = self.paper_of(view, x, z, None);
+            let yaw = self.caret_yaw(view, x, z, None, yaw);
             crate::ink::paint_caret(c, px, py, yaw, PARTY_FILL);
         }
         if let Some((x, z, yaw)) = self.player_here(w) {
-            let (px, py) = to_paper(view, x, z);
+            let feet = w.player.map(|(f, _)| f[1]);
+            let (px, py) = self.paper_of(view, x, z, feet);
+            let yaw = self.caret_yaw(view, x, z, feet, yaw);
             crate::ink::paint_caret(c, px, py, yaw, plan_pen::CARET);
         }
         if let (Some(st), Some(row)) = (&self.strip, self.hover_row) {
@@ -1458,6 +1681,29 @@ mod tests {
         let p = sheet.player_here(&w).unwrap();
         let (px, py) = to_paper(v, p.0, p.1);
         assert!((px - 260.0).abs() < 1e-6 && (py - 200.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_solid_sheet_inks_in_the_round_centres_the_player_and_turns_on_q() {
+        let mut sheet = AutomapSheet::new(vec![slab("a", 0.0, 0.0, 0.0, 40.0)], Some(0.0));
+        sheet.set_solid(true);
+        let w = world(&["a"], [0.0, 0.0, 0.0]);
+        let (mw, mh) = sheet.size();
+        assert_eq!((mw, mh), (sheet.orbit_now().width, sheet.orbit_now().height));
+        let l = Limits { map_w: mw, map_h: mh, paper_w: 400.0, paper_h: 300.0, map_x0: 0.0, map_y0: 0.0 };
+        let v = sheet.home_view(&w, &l);
+        let p = sheet.player_here(&w).unwrap();
+        let (px, py) = sheet.paper_of(v, p.0, p.1, Some(0.0));
+        assert!((px - 200.0).abs() < 1e-6 && (py - 150.0).abs() < 1e-6);
+        let mut c = Canvas::new(400, 300);
+        sheet.paint_static(&mut c, &w, v, 0.0, &[], None);
+        assert!((0..300).any(|y| (0..400).any(|x| c.get(x, y)[3] > 0.0)), "the solid inked nothing");
+        let yaw = sheet.orbit.goal_yaw;
+        assert_eq!(sheet.key(&w, "KeyQ"), SheetAct::Turn);
+        assert!(sheet.orbit.goal_yaw < yaw);
+        assert!(sheet.tick(0.05));
+        sheet.set_solid(false);
+        assert_eq!(sheet.key(&w, "KeyQ"), SheetAct::None);
     }
 
     #[test]
