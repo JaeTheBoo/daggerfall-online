@@ -71,6 +71,17 @@ pub fn route(screen: &str, verb: &str, a: &Args, character: Option<&str>) -> Opt
         },
         ("craftWrit", "held") => Local("craftWritHost.js held: the pack's count, on this client"),
 
+        // pkg-winrows-leftovers: townEconHost.js `seats` (world.js seatBook -> accountSeats.list) and `patronsIn`
+        // (chapterSheet.js refresh -> accountRoll.list).
+        ("townEcon", "seats") => account(ar::account_seats_list()),
+        ("townEcon", "chapters") => account(ar::account_roll_list()),
+        ("townEcon", _) => Refused,
+        // pkg-winrows-leftovers: vendorHost.js openHomeVendorWindow `read` -> marketBook.vendorStock ->
+        // accountMarket.vendor: POST /v1/market/vendor, `vendor` the trader's `{ map, id }` as JSON.
+        ("vendor", "stock") => match a.at(0).and_then(|v| serde_json::from_str::<Value>(v).ok()) {
+            Some(v @ Value::Object(_)) => account(ar::account_market_vendor(&v)),
+            _ => Refused,
+        },
         ("homes" | "marketPieces" | "mentor" | "orderHouse" | "craftWrit", _) => Refused,
         _ => return None,
     };
@@ -96,6 +107,11 @@ mod tests {
         assert!(matches!(go("orderHouse", "hold", &["3", "77", "9", "Town"]), UiRoute::Account(_)));
         assert!(matches!(go("craftWrit", "deliver", &["w1", "p1"]), UiRoute::Account(_)));
         assert_eq!(go("orderHouse", "hold", &["x"]), UiRoute::Refused);
+        // pkg-winrows-leftovers
+        assert!(matches!(go("townEcon", "seats", &[]), UiRoute::Account(_)));
+        assert!(matches!(go("townEcon", "chapters", &[]), UiRoute::Account(_)));
+        assert!(matches!(go("vendor", "stock", &[r#"{"map":7,"id":"p1"}"#]), UiRoute::Account(_)));
+        assert_eq!(go("vendor", "stock", &["x"]), UiRoute::Refused);
         assert!(route("other", "x", &Args::new(&[]), None).is_none());
     }
 }

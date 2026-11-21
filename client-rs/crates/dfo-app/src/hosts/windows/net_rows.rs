@@ -750,3 +750,86 @@ mod tests {
         assert!(NetRows::of(&mut w, None, false, None).legacy_carried().is_empty());
     }
 }
+
+// pkg-winrows-leftovers
+impl NetRows {
+    /// The host words the account's answers say: vendorHost.js openHomeVendorWindow `read`'s answer (the stall's
+    /// stock read).
+    pub fn with_leftovers(mut self) -> Self {
+        let stocked: Vec<HostWord> = self
+            .answers
+            .iter()
+            .filter(|a| a.screen == super::vendor::SCREEN && a.verb == "stock")
+            .map(|a| HostWord::VendorStocked(a.reply.clone()))
+            .collect();
+        self.words.extend(stocked);
+        self
+    }
+}
+
+// pkg-winrows-leftovers
+impl NetRows {
+    /// src/ui/startChoice.js `_onAnswer` -> startsHost.js `choose` then `begin(then, key)`: the page's answer begins
+    /// the story, once a character, with the world's report.
+    // shortcut: the world's report online is the boot's (no landing heard: `site_found`, `moved` false), so a province
+    // start falls back to the Bay's as the JS does when no site is found; upgrade when the server reports the move.
+    pub fn with_start_begin(mut self, begun_for: &mut Option<String>, intents: &[dfo_intent::Intent]) -> Self {
+        use super::starts;
+        let Some(cid) = self.entity.as_ref().and_then(|e| e.get("characterId")).map(Value::to_string) else {
+            return self;
+        };
+        for i in intents {
+            let dfo_intent::Intent::Ui(a) = i else { continue };
+            let ok = matches!(a.screen.as_str(), starts::SCREEN | "startChoice")
+                && matches!(a.verb.as_str(), "Press" | "Pick" | "choose" | "Answer");
+            if !ok || begun_for.as_deref() == Some(cid.as_str()) {
+                continue;
+            }
+            let arg = a.args.first().map_or("", String::as_str);
+            let key = match arg.parse::<usize>() {
+                Ok(n) => starts::StartsHost::default().options("").get(n).map(|o| o.key.clone()),
+                Err(_) => Some(arg.to_string()),
+            };
+            *begun_for = Some(cid.clone());
+            let world = dfo_rulesk::starts_begin::BeginWorld {
+                online: true,
+                classic: false,
+                past_bay: false,
+                site_found: false,
+                moved: false,
+            };
+            self.drive.push(super::feed::DriveWord::StartBegin { chosen: key, param: None, world });
+        }
+        self
+    }
+}
+
+#[cfg(test)]
+mod leftovers_tests {
+    use super::*;
+
+    #[test]
+    fn a_stock_answer_is_the_vendor_host_s_word() {
+        let mut r = NetRows::default();
+        r.answers.push(Answer {
+            screen: "vendor".into(),
+            verb: "stock".into(),
+            args: vec![],
+            reply: serde_json::json!({ "ok": true }),
+        });
+        let r = r.with_leftovers();
+        assert!(matches!(r.words.last(), Some(HostWord::VendorStocked(_))));
+    }
+
+    #[test]
+    fn the_start_s_answer_begins_the_story_once() {
+        use dfo_intent::{Intent, UiAsk};
+        let pick = Intent::Ui(UiAsk { screen: "startChoice".into(), verb: "Pick".into(), args: vec!["0".into()] });
+        let mut begun = None;
+        let r = NetRows { entity: Some(serde_json::json!({ "characterId": "c1" })), ..Default::default() };
+        let r = r.with_start_begin(&mut begun, std::slice::from_ref(&pick));
+        assert!(matches!(r.drive.last(), Some(super::super::feed::DriveWord::StartBegin { chosen: Some(_), .. })));
+        let r = r.with_start_begin(&mut begun, &[pick]);
+        assert_eq!(r.drive.len(), 1, "begun once a character");
+    }
+}

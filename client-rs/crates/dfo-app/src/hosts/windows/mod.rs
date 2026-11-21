@@ -499,6 +499,10 @@ impl WindowHosts {
                     self.drive.far_px = self.boot_start.far.as_ref().and_then(|far| {
                         boot_start::far_pixel(far, places.as_deref(), |i| find(&countries, i), |i| find(&isles, i))
                     });
+                    // pkg-winrows-leftovers: bootStartHost.js `reach`: no pixel past the Bay, the boot's place stands
+                    if self.boot_start.far.is_some() && self.drive.far_px.is_none() {
+                        out.take(self.boot_start.unreached());
+                    }
                 }
                 D::WardenAt { built, origins, size, x, z } => {
                     let at = |px, py| origins.iter().find(|(k, _)| *k == (px, py)).map_or([0.0; 3], |(_, o)| *o);
@@ -812,6 +816,12 @@ mod tests {
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "claimHouse")));
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "begin")));
         assert!(out.says.iter().any(|s| s.starts_with("Mentoring")), "{:?}", out.says);
+        // pkg-winrows-leftovers: a far start with no pixel says it and lets the start go
+        h.boot_start.far = Some(boot_start::FarStart { id: Some(99), region: "X".into(), loc: "Y".into() });
+        let rows = Drive(vec![D::FarPixel { places: None, countries: Vec::new(), isles: Vec::new() }]);
+        let unr = press(&mut h, &rows, "none", "none", &[]);
+        assert!(h.boot_start.far.is_none());
+        assert!(unr.says.iter().any(|s| s == starts::NO_SITE_TEXT));
         let off = press(&mut h, &Drive(vec![D::MentorProfile(None)]), "none", "none", &[]);
         assert!(off.says.iter().any(|s| s.starts_with("Mentoring ended")), "{:?}", off.says);
     }

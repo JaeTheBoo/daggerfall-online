@@ -178,6 +178,12 @@ pub struct TownBook {
     far_done: bool,
     deeds_for: Option<String>,
     quests_at: Option<u32>,
+    // pkg-winrows-leftovers: src/net/chapterSheet.js's sheet and src/net/townSeatBook.js's list beat
+    pub sheet: dfo_netrest::side::chapter_sheet::ChapterSheet,
+    seats_at: Option<f64>,
+    sheet_sent: f64,
+    /// startsHost.js `begun`: the character whose story was begun.
+    pub begun_for: Option<String>,
 }
 
 fn data(a: &Answer) -> &Value {
@@ -205,6 +211,18 @@ impl TownBook {
                 "marks" => {
                     if let Some(o) = d.get("open").and_then(Value::as_bool) {
                         self.marks_open = Some(o);
+                    }
+                }
+                // pkg-winrows-leftovers: chapterSheet.js refresh's answer, each region's patrons made again off it
+                "townEcon" if a.verb == ECON_CHAPTERS => {
+                    self.sheet.answer(Some(&a.reply));
+                    self.patrons.clear();
+                    for r in 0..=70i64 {
+                        // CLIENT-DECIDES: only the card's patrons line; the sheet is the account's.
+                        let (p, _) = self.sheet.patrons_in(r as f64, f64::NEG_INFINITY);
+                        if !p.is_empty() {
+                            self.patrons.insert(r, p);
+                        }
                     }
                 }
                 _ => {}
@@ -409,5 +427,68 @@ mod tests {
         assert!(b.drive(None, Some(&e), true, Some((5, "T", "R", 1.0, 2.0))).is_empty());
         assert_eq!(owed_house(&e).unwrap().rank, Some(9.0));
         assert!(owed_house(&json!({ "guildMemberships": { "mortal": { "40": { "rank": 9, "flags": 2 } } } })).is_none());
+    }
+}
+
+// pkg-winrows-leftovers
+/// The town economy's asks (src/scenes/townEconHost.js `seats`, `patronsIn`): the seats' list and the Chapters sheet.
+pub const ECON_SCREEN: &str = "townEcon";
+pub const ECON_SEATS: &str = "seats";
+pub const ECON_CHAPTERS: &str = "chapters";
+/// How long an ask with no answer stands before it is asked again, ms.
+const ECON_LOST_MS: f64 = 60_000.0;
+
+impl TownBook {
+    /// src/net/chapterSheet.js `refresh` and src/net/townSeatBook.js's list read: each asked once a beat
+    /// (`SHEET_KEPT_MS`), the sheet asked again when an ask is lost.
+    // shortcut: the seats' list is read on the sheet's beat, not townSeatBook.js's spread turning read; upgrade when
+    // the seat book is ported whole.
+    pub fn econ_asks(&mut self, now_ms: f64) -> Vec<dfo_intent::Intent> {
+        use dfo_intent::{Intent, UiAsk};
+        use dfo_netrest::side::chapter_sheet::SHEET_KEPT_MS;
+        let ask = |verb: &str| Intent::Ui(UiAsk { screen: ECON_SCREEN.into(), verb: verb.into(), args: Vec::new() });
+        let mut out = Vec::new();
+        if self.sheet_sent > 0.0 && now_ms - self.sheet_sent > ECON_LOST_MS {
+            self.sheet.failed();
+            self.sheet_sent = 0.0;
+        }
+        if self.sheet.refresh(now_ms) {
+            self.sheet_sent = now_ms;
+            out.push(ask(ECON_CHAPTERS));
+        }
+        if self.seats_at.is_none_or(|t| now_ms - t >= SHEET_KEPT_MS) {
+            self.seats_at = Some(now_ms);
+            out.push(ask(ECON_SEATS));
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod leftovers_tests {
+    use super::*;
+
+    #[test]
+    fn the_econ_asks_go_once_a_beat_and_the_sheet_feeds_the_patrons() {
+        let mut b = TownBook::default();
+        assert_eq!(b.econ_asks(1000.0).len(), 2);
+        assert!(b.econ_asks(2000.0).is_empty());
+        let reply = json!({ "ok": true, "data": { "chapters": [
+            { "f": 41, "region": 17, "strength": 3, "patron": { "id": "g0000000001", "name": "Oak", "tag": "OAK" } },
+            { "f": 42, "region": 17, "strength": 3, "patron": { "id": "g0000000002", "name": "Hid", "tag": "HID" } },
+            { "f": 41, "region": 61, "strength": 2, "patron": { "id": "g0000000003", "name": "Far", "tag": "FAR" } }
+        ] } });
+        let a = Answer { screen: ECON_SCREEN.into(), verb: ECON_CHAPTERS.into(), args: vec![], reply };
+        b.hear(&[a]);
+        assert_eq!(b.patrons[&17].len(), 1, "the hidden guild's chapter is not said");
+        assert_eq!(b.patrons[&61][0]["name"], "Far", "a region past the Bay is kept");
+        let seats = Answer {
+            screen: ECON_SCREEN.into(),
+            verb: ECON_SEATS.into(),
+            args: vec![],
+            reply: json!({ "ok": true, "data": { "seats": [{ "key": "s1" }] } }),
+        };
+        b.hear(&[seats]);
+        assert_eq!(b.seats.as_ref().map(Vec::len), Some(1));
     }
 }

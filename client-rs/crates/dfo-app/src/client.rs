@@ -1211,6 +1211,8 @@ impl Client {
         // pkg-winrows-netrows: online the sessions' rows, offline nothing heard
         // pkg-winrows-callers
         let fare_online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+        // pkg-winrows-leftovers: the town economy's account asks (seats, the Chapters sheet), sent with the hosts'
+        let mut econ_asks = Vec::new();
         let net_rows = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().map(|o| {
             use crate::hosts::windows::net_rows::{NetRows, SessionOf};
             let d = &o.driver;
@@ -1262,6 +1264,9 @@ impl Client {
             let rows = rows.with_towns(&mut o.book, self.arena2.as_deref(), wall_ms);
             // pkg-winrows-realmrows: the realm's boot line and holds
             let rows = rows.with_realm(&mut o.world);
+            // pkg-winrows-leftovers
+            econ_asks = o.book.towns.econ_asks(wall_ms);
+            let rows = rows.with_leftovers().with_start_begin(&mut o.book.towns.begun_for, intents);
             (rows, me_id)
         });
         // pkg-winrows-plumb: the region chase's clocks and my id each frame (CLIENT-DECIDES: the client's own clocks)
@@ -1349,6 +1354,7 @@ impl Client {
             out.says.iter().chain(&board_says).for_each(|t| h.text.say(t));
         }
         out.intents.into_iter().for_each(|i| self.input.push(i));
+        econ_asks.into_iter().for_each(|i| self.input.push(i)); // pkg-winrows-leftovers
         if let Some(b) = out.boxes.last() {
             self.screens.stand_box(b);
         }
