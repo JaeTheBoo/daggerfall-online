@@ -9,7 +9,7 @@
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { proofBookOf, proofVerdict, proverBookOf } from '../../src/net/realm/proofBook.js';
 import { claimKept, flagsWith } from '../../src/net/realm/claimBook.js';
-import { stacks, stackKeyOf, countOf, pieceBookOf, printOf } from '../../src/net/realm/pieceBook.js';
+import { stacks, stackKeyOf, countOf, pieceBookOf, printOf, unheardPieceOf } from '../../src/net/realm/pieceBook.js';
 import { madeProver } from './homeMade.js';
 import { giftProver } from './homeGifts.js';
 import { estateProver } from './homeEstate.js';
@@ -121,7 +121,7 @@ export async function claimsProved(held, flags, claims, atOf, { log, provers = P
 /**
  * A pack frame's arrivals and changes of power of the proved kinds put to their provers. A proved single piece is
  * named by its ask (`stocked`); a proved stack gives its kind room in the book. Answers the clock and the book after,
- * `stocked`, `powered`, the refusals by ask (`no`), and `flags`. `again`: by ask, the print of each arrival answered `wait`.
+ * `stocked`, `powered`, the refusals and pieces taken already by ask (`no`, `taken`), and `flags`. `again`: by ask, the print of each arrival answered `wait`.
  * @param {any} held @param {any} book @param {unknown} flags @param {any} m the frame
  * @param {(uid: string) => any} mine the home's copy of a held piece @param {(kind: string, pv: unknown) => ProofAt} atOf
  * @param {{ log: boolean, provers?: Readonly<Record<string, Prover>>, again?: ReadonlyMap<string, string> }} o
@@ -138,6 +138,8 @@ export async function packProved(held, book, flags, m, mine, atOf, { log, prover
   const no = new Map();
   /** @type {Map<string, string>} each arrival its proof held, by its ask, with its piece's print */
   const spends = new Map();
+  /** @type {Map<string, string>} by ask, the id of a piece the home took already, whose answer the page never heard */
+  const taken = new Map();
   const spent = new Set();
   const asks = [
     ...(Array.isArray(m.as) ? m.as : []).map((/** @type {any} */ a) => ({ a, fn: 'piece', args: [a] })),
@@ -156,6 +158,12 @@ export async function packProved(held, book, flags, m, mine, atOf, { log, prover
     }
     const v = proofVerdict(pv, a.k, await wordOf(prover[fn], atOf(a.k, pv), args), { log, spent });
     pv = v.pv;
+    // its proof was spent on this very piece, and the page asks again because the answer was lost: no refusal
+    const takenAs = v.no === 'spent' && fn === 'piece' ? unheardPieceOf(b, a.it, (uid) => mine(uid) != null) : null;
+    if (takenAs) {
+      taken.set(a.i, takenAs);
+      continue;
+    }
     if (v.no && v.no !== 'wait') out = flagsWith(out, log ? `log-item-${v.no}` : `item-${v.no}`);
     if (v.judge) continue;
     if (v.no) no.set(a.i, v.no);
@@ -169,7 +177,7 @@ export async function packProved(held, book, flags, m, mine, atOf, { log, prover
   }
   const rest = { ...(held ?? {}) };
   delete rest.pv;
-  return { held: { ...rest, ...(pv ? { pv } : {}) }, book: b, flags: out, stocked, powered, no, spends };
+  return { held: { ...rest, ...(pv ? { pv } : {}) }, book: b, flags: out, stocked, powered, no, spends, taken };
 }
 
 /** The most arrivals a home keeps proved across a wait. */

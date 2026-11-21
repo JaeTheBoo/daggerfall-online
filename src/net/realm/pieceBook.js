@@ -316,6 +316,21 @@ export const packFrameOk = (m) => {
 };
 
 /**
+ * The id of the piece the home took as `item` when the page never heard the id: the answer to its arrival was lost,
+ * so the page holds the piece with no id and asks for it again. Only a crafted piece answers, since its provenance
+ * makes its print its own: one with no id, the print of a piece taken since the last save (the book's `ar`) that the
+ * home still holds (`holds`). Null for any other piece. A copy answered so is no second piece, since an id is kept once.
+ * @param {PieceBook | null} book @param {any} item @param {(uid: string) => boolean} holds
+ * @returns {string | null}
+ */
+export function unheardPieceOf(book, item, holds) {
+  if (!record(item) || uidOf(item) !== null || typeof item.provenance !== 'string' || stacks(item)) return null;
+  const print = printOf(item);
+  const taken = (pieceBookOf(book)?.ar ?? []).find(([uid, takenPrint]) => takenPrint === print && holds(uid));
+  return taken ? taken[0] : null;
+}
+
+/**
  * One arrival answered on what the home's save holds (`held`) and the ids the game server granted. A single piece
  * answers `uid`, accepted under that id, or `has`. A stacking kind says how many the page holds (`n`) and answers
  * `most`, how many the home allows. `no` is a refusal's reason; `why` an unchecked kind let in under `log`.
@@ -712,6 +727,13 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   const out = new Set();
   /** @type {Map<any, any>} */
   const swap = new Map();
+  // a crafted piece the home took under an id the page never heard stands here with no id, and the piece taken not at
+  // all: it is that piece, under that id, and stays unheard until a save holds the id (unheardPieceOf)
+  const pageIds = new Set([...possessedItemLists(paged, { crossed: true })].flat().map(uidOf).filter((uid) => uid !== null));
+  /** @type {Set<string>} the ids this save's pieces took as unheard pieces */
+  const unheard = new Set();
+  const takenNotHeard = (/** @type {string} */ uid) =>
+    !pageIds.has(uid) && !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));
   for (const list of possessedItemLists(paged, { crossed: true })) {
     for (let i = 0; i < list.length; i++) {
       const it = list[i];
@@ -734,6 +756,11 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
         }
         counts.set(k, have + n);
         continue;
+      }
+      const unheardId = unheardPieceOf(b, it, takenNotHeard);
+      if (unheardId) {
+        it.uid = unheardId;
+        unheard.add(unheardId);
       }
       const uid = uidOf(it);
       const known =
@@ -821,7 +848,10 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   b.un = (b.un ?? []).filter((u) => seen.has(u) || offered.has(u));
   b.uc = Object.fromEntries(Object.entries(b.uc ?? {}).map(([k, n]) => [k, Math.min(n, (counts.get(k) ?? 0) + (b.os?.[k] ?? 0))]));
   delete b.wr;
-  delete b.ar;
+  // a piece taken under an id the page has not heard stays taken so: its next ask is answered with that id
+  const stillUnheard = (b.ar ?? []).filter(([uid]) => unheard.has(uid));
+  if (stillUnheard.length) b.ar = stillUnheard;
+  else delete b.ar;
   // a grant's marks go with the arrivals accepted: the save holds the piece now, or it is gone
   if (b.pm) b.pm = b.pm.filter((e) => e[0] !== 'g');
   delete b.up;
