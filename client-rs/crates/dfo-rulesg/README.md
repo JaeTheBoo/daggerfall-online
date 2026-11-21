@@ -33,6 +33,7 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `lands` | world/tamriel/tamrielLands.js: LANDS (`tools/lands_table.mjs` writes `lands/table.rs`), forestQuantile, DEAD_TREES, landOf, landKeyAt, landsNine, landGroundSet; tamrielGround.js climateNeighbourIn | `f_lands_jungle` |
 | `jungle_nature` | world/terrain/jungleNature.js: JUNGLE, JUNGLE_PALMS, JUNGLE_COVER, jungleStandNoise, canopySite, jungleWhole, pick, fromPool, canopySpecies, gladeField, pairTile, and jungleLayout's tile pass (`jungle_tiles`) | `f_lands_jungle` |
 | `biomes` | world/tamriel/tamrielBiomes.js: BIOMES (`conformance/tamriel-biomes.gen.mjs` writes `biomes/table.rs`), BIOME_BY_KEY, ASH_COUNTRY, wanderPoint, heartsAnchor, standSeeds, biomeAtPicture, biomeStamp, the cache, tamrielBiomeAt; tamrielGeography.js provinceAt, rangeLiftBy, spineDistance; segment.js segmentDistance | `g_biomes` |
+| `gs_foe_casts` | net/gsWire.js hitHand (`hit_hand`); scenes/gsFoeCasts.js: COMPANION_ASKED_MS, SELF_CAST_TAKEN_MS, ownCompanion, companionNumber, centimetres, stockIndex, createGsFoeCasts (`GsFoeCasts`: spell, self, absorbed, turned, companion, asked; the queue is `flush`), and the `ally` frame gsToldHost.js `tell` also builds (`ally_frame`) | `h_gs_casts` |
 
 ## What stays the host's (display and wiring)
 
