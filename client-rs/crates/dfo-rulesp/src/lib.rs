@@ -3,4 +3,5 @@
 
 pub mod craft_door;
 pub mod kept_word;
+pub mod mentor;
 pub mod start_quests;
