@@ -592,9 +592,13 @@ fn press_person(r: &mut Run, dict: &dfo_assets::faction::FactionFile, want: fn(&
 
 /// Every window closed, then out through the room's door (when in one).
 fn leave(r: &mut Run) {
-    r.c.key(KeyCode::Escape, true, false);
-    r.c.key(KeyCode::Escape, false, false);
-    r.until(3, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
+    let closed = |r: &mut Run| r.c.screens.shown().is_none() && !r.c.panels.is_open();
+    // Escape with nothing up opens the pause window, so it is pressed only while a window still stands.
+    if !r.until(1, closed) {
+        r.c.key(KeyCode::Escape, true, false);
+        r.c.key(KeyCode::Escape, false, false);
+        r.until(3, closed);
+    }
     let opened = r.relay_opened().len();
     let inside = r.online().room_at.is_some();
     if inside && press_door(r, false) {
