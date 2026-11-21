@@ -32,8 +32,8 @@ use dfo_ui_enhanced::goods::store_filter::{
 use dfo_ui_enhanced::goods::trade::{self, TradeData, TradeRequest, TradeRow};
 use dfo_ui_enhanced::kit::{frame_rgba, Kit, KitArt, FRAME_N};
 use dfo_ui_enhanced::menu::enhanced_menu::{
-    self, Confirm, Detail, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode, PauseTab, RowValue, Section,
-    SettingRow, SettingsData, SettingsSection, OPT_FILTERS,
+    self, Block, Confirm, Detail, JournalData, JournalRow, Kind as RowKind, MenuData, MenuKey, MenuRequest, Mode,
+    PauseTab, RowValue, Section, SettingRow, SettingsData, SettingsSection, OPT_FILTERS,
 };
 use dfo_ui_enhanced::play::hotbar::{hotbar_size, sheet as hotbar_sheet, HotbarData, Shape, Slot};
 use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
@@ -782,6 +782,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
             (s.category, s.scroll, d.scroll) = (i, 0.0, 0.0);
             pick_row(s, None);
         }
+        MenuRequest::JournalPage(id) => d.journal.on = id,
         MenuRequest::ConfirmNo => d.confirm = None,
         MenuRequest::CloseSheet => s.sheet_open = false,
         MenuRequest::Inside => {}
@@ -903,6 +904,9 @@ fn live_menu(d: &MenuData, p: &Player) -> MenuData {
     if p.name.is_empty() {
         return d;
     }
+    if d.pause_tab == PauseTab::Quests {
+        d.journal = quest_journal(p, &d.journal.on);
+    }
     d.profile = Some(p.name.clone());
     if let Some(c) = d.cards.iter_mut().find(|c| !c.empty) {
         c.title = p.name.clone();
@@ -910,6 +914,36 @@ fn live_menu(d: &MenuData, p: &Player) -> MenuData {
         c.stats = vec![("Level".into(), p.level.to_string())];
     }
     d
+}
+
+/// The Quests tab from the player's own log (enhancedMenu.js questRail): the active quests, then the archive, each page
+/// its entries as the trail. A quest is named by its first entry, as the log carries no title.
+fn quest_journal(p: &Player, on: &str) -> JournalData {
+    let title = |q: &[String]| {
+        let t = q.first().map(|l| l.trim()).unwrap_or("");
+        let cut: String = t.chars().take(32).collect();
+        if cut.len() < t.len() {
+            format!("{}...", cut.trim_end())
+        } else {
+            cut
+        }
+    };
+    let rows = p.quests.iter().map(|q| (q, false)).chain(p.finished.iter().map(|q| (q, true)));
+    let rail: Vec<(JournalRow, &Vec<String>)> = rows
+        .enumerate()
+        .map(|(n, (q, done))| {
+            let first_done = done && n == p.quests.len();
+            let heading = if n == 0 && !done { Some("Active".into()) } else { first_done.then(|| "Archive".into()) };
+            (JournalRow { id: format!("q{n}"), label: title(q), heading, done, timed: false }, q)
+        })
+        .collect();
+    let Some((row, q)) = rail.iter().find(|(r, _)| r.id == on).or(rail.first()) else {
+        return JournalData { detail: vec![Block::Note("No active quests.".into())], ..JournalData::default() };
+    };
+    let mut detail = vec![Block::Name(row.label.clone()), Block::Divider("The trail".into())];
+    detail.extend(q.iter().map(|l| Block::Entry(l.clone())));
+    let on = row.id.clone();
+    JournalData { rail: rail.into_iter().map(|(r, _)| r).collect(), on, detail, doors: Vec::new() }
 }
 
 const RESET_ALL: &str = "Reset Everything";
@@ -1744,5 +1778,23 @@ mod tests {
         let png = base64(cursor::GAUNTLET_POINT.split_once(',').unwrap().1).unwrap();
         assert_eq!(&png[1..4], b"PNG");
         assert_eq!(super::super::decode_png_bytes(&png).unwrap().width, 31);
+    }
+
+    #[test]
+    fn quests_tab_reads_the_players_log() {
+        let p = Player {
+            name: "A".into(),
+            quests: vec![vec!["Deliver the letter.".into(), "Go east.".into()]],
+            finished: vec![vec!["Old job.".into()]],
+            ..Player::default()
+        };
+        let j = super::quest_journal(&p, "q1");
+        assert_eq!(j.rail.len(), 2);
+        assert_eq!(j.rail[0].heading.as_deref(), Some("Active"));
+        assert_eq!(j.rail[1].heading.as_deref(), Some("Archive"));
+        assert_eq!(j.on, "q1");
+        assert!(j.detail.contains(&super::Block::Entry("Old job.".into())));
+        let none = super::quest_journal(&Player { name: "A".into(), ..Player::default() }, "");
+        assert!(none.rail.is_empty());
     }
 }
