@@ -4,6 +4,8 @@
 
 use serde_json::{json, Map, Value};
 
+pub const SCREEN: &str = "corpse";
+
 pub const UNPORTED: &[(&str, &str)] = &[
     ("corpse", "src/scenes/corpseMarker.js:createCorpsePrefabs (a body risen, vanished, burned: the world's)"),
     ("corpse", "src/net/wire.js:hitSpellFields (a spell's fields on a hit)"),

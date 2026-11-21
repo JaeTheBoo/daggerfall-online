@@ -82,7 +82,9 @@ pub trait WindowRows {
     fn near(&self) -> Vec<Near> {
         Vec::new()
     }
+    // shortcut: read by hosts still waiting on their items (allowed in mod.rs); drop it when they are routed.
     /// The player is in a fight (`deps.fighting()`).
+    #[allow(dead_code)]
     fn fighting(&self) -> bool {
         false
     }
@@ -95,10 +97,12 @@ pub trait WindowRows {
         None
     }
     /// The professions book is open and the marks book not shut (`vendorMarketOpen`'s two books).
+    #[allow(dead_code)]
     fn market_open(&self) -> bool {
         false
     }
     /// A market good's name (`marketGoods.goodName(it)`).
+    #[allow(dead_code)]
     fn good_name(&self, _item: &Value) -> Option<String> {
         None
     }
@@ -139,6 +143,26 @@ pub trait WindowRows {
     fn online(&self) -> bool {
         false
     }
+    /// The potion maker's door at the profession's station (`potionMakerDoor`), None offline.
+    fn potion_door(&self) -> Option<super::potion::Door> {
+        None
+    }
+    /// The recipe the classic law found in the cauldron (`result`), None with none.
+    fn potion_mix(&self) -> Option<String> {
+        None
+    }
+    /// The cauldron's units, as the maker holds them.
+    fn cauldron(&self) -> Vec<super::potion::Unit> {
+        Vec::new()
+    }
+    /// A crafting writ the Work tab holds by its id, with the craft book and the pack's items it is read against.
+    fn writ(&self, _id: &str) -> Option<(dfo_economy::craft_writ::CraftBook, Vec<Value>, super::craft_writ::Writ)> {
+        None
+    }
+    /// The port towns near map pixel (x, y) (`navalHarbourNear`).
+    fn port_towns(&self, _x: i32, _y: i32) -> Vec<super::harbour::PortTown> {
+        Vec::new()
+    }
     /// The boot's place in the sign-in line (src/scenes/realmHomeHost.js `onLine`): None out of it, 0 in it with no
     /// place told.
     fn sign_in_line(&self) -> Option<i64> {
@@ -155,7 +179,9 @@ pub trait WindowRows {
     }
 }
 
+// shortcut: the Roll's words are read by the waiting roll notice host; drop it when that host is fed.
 /// A Roll tracker word (src/scenes/rollNoticeHost.js rollNoticeDoors' four hooks).
+#[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq)]
 pub enum RollWord {
     Capped(Vec<i64>),

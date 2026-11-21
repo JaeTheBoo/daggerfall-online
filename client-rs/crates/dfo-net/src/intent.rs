@@ -234,6 +234,12 @@ impl NetWorld {
         });
     }
 
+    /// The player's sheet, for the windows a press opens on the client's side (a room's person's popup, talk and
+    /// trade staging); None before a character is entered.
+    pub fn player_mut(&mut self) -> Option<&mut Player> {
+        self.player.as_mut()
+    }
+
     /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
