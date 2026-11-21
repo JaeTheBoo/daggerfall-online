@@ -18,6 +18,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `landform_beyond` | src/world/landforms.js landformSitesBeyond (with terrainTiles.js locationFootprintRect's rect) | `h_landform` |
 | `ground_place` | src/world/spawnGroundPlace.js spawnAt, groundLocationAt: the place town meets read (src/scenes/townMeetsHost.js `groundLocationAt`, via src/scenes/spawnGroundHost.js `_liftLocationAt`, whose Bay-or-build choice is `lift_location_at`) | `i_ground` (the real createSpawnGroundPlace; the open zone's mask the host's read) |
 | `saddle_read` | src/scenes/saddleHost.js createSaddleHost `read` (the panel's read over the upkeep's base saddle) and `motion` (the eased pace, the gait) | `j_saddle` (the real host driven; the wagon's word by dfo-travel's `active_wagon_item`, `wagon_word`) |
+| `sd_shapes` | src/scenes/superDungeon/sdRemnantBlows.js sdTelegraphShapes, sdPoolShapes, SD_BLOW_STYLE, SD_ELEMENT_STYLE; src/scenes/superDungeon/sdArenaRead.js sdGroundModel: the floor's warning of a blow and the brass, the crosshair's words | `k_sd` |
 
 ## PORTED ELSEWHERE
 
@@ -55,6 +56,12 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 - src/scenes/townMeetsHost.js createTownMeets (meetsTown, the outlines kept, the towns about a pixel) and
   src/scenes/blockAhead.js's picks (owedOf, townsAbout): `dfo_hosts::land::town` (`meets_town`, `TownMeets`,
   `towns_about`, `owed_of`, `neighbour_towns`). blockAhead's worker asks and waits are WIRING.
+
+- src/net/superDungeon/sdStrike.js sdVolleyPools (the pools the Volley leaves, which sdRemnantBlows.js lays):
+  `dfo_events::super_dungeon::strike::sd_volley_pools`. The rest of src/scenes/superDungeon/sdArenaRead.js (sdPerilAt,
+  sdWayOut, the beats, the colours): `dfo_hosts::halls::sd_arena_read`.
+- src/scenes/superDungeon/sdSteps.js sdBreathBand: `dfo_rulesi::sd_steps_ride::sd_breath_band`. The rest of the file is
+  the steps' stage (their art, the ghosts' pass, the chunks' matrices): drawing.
 
 ## DRAWING
 

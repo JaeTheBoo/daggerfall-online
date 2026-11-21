@@ -28,6 +28,8 @@ dfo-events = { path = "../dfo-events" }
 dfo-scene = { path = "../dfo-scene" }
 # the lanes' nearest (scenes/gate/gateLanes.js)
 dfo-scenerules = { path = "../dfo-scenerules" }
+# the gate pass's telegraph shapes and the Hour's colours and peril (render/gate/gateTelegraph.js, scenes/superDungeon/sdArenaRead.js)
+dfo-hosts = { path = "../dfo-hosts" }
 # the saddle pace and modes (scenes/saddleHost.js SADDLE_SPEED_TAU, motion)
 dfo-ui-enhanced = { path = "../dfo-ui-enhanced" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
