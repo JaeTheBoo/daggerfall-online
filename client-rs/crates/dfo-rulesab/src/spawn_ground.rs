@@ -81,13 +81,16 @@ pub fn plateau_dry(woods: &impl HeightSource, px: i64, py: i64) -> bool {
     }
 }
 
+/// The version last asked and each pixel's answer under it.
+type Seen<K> = (Option<K>, HashMap<(i64, i64), bool>);
+
 /// createCountryGround (src/world/tamrielCountry.js): plateauDry kept per pixel, cleared whenever `version` (the
 /// JS's tamrielFit and tamrielLandVersion: the ground past the Bay) answers anew. Hand `&|x, y| g.dry(x, y)` to
 /// dfo-rulesy `CountryRoll::ground`.
 pub struct CountryGround<'a, W: HeightSource, K: PartialEq, V: Fn() -> K> {
     woods: &'a W,
     version: V,
-    seen: RefCell<(Option<K>, HashMap<(i64, i64), bool>)>,
+    seen: RefCell<Seen<K>>,
 }
 
 impl<'a, W: HeightSource, K: PartialEq, V: Fn() -> K> CountryGround<'a, W, K, V> {

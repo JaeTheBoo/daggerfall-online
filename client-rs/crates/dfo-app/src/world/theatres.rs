@@ -5,8 +5,10 @@
 //! (`groundIn`) and the season's lanes (`laneSites`) read them.
 //!
 //! shortcuts, named: every lane's scan is made whole at load (the JS warms one at a time in idle moments); a square's
-//! ground is the theatres' scans cut to the square (the JS scans the square's own towns); `blocked` is within the
-//! Ghostfence (dfo-rulesj GhostfenceFrame::inside; Red Mountain's lava and spawned dungeons are not read); the countryside's places have no names.
+//! ground is the theatres' scans cut to the square (the JS scans the square's own towns); `blocked` is
+//! theatreGateSite.js's: the Ghostfence's line (dfo-rulesj GhostfenceFrame::on), Red Mountain's lava
+//! (RedMountainFrame::lava_in) and a spawned dungeon's pixel (dfo-worldrules spawns_dungeon); the countryside's places
+//! have no names.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
@@ -36,6 +38,7 @@ pub fn area_at(t: &TamrielTrace, px: i64, py: i64) -> i64 {
 struct World<'a> {
     trace: &'a TamrielTrace,
     fence: Option<&'a dfo_rulesj::ghostfence::GhostfenceFrame>,
+    mountain: Option<&'a dfo_rulesj::red_mountain::RedMountainFrame>,
     theatre: i64,
     places: &'a HashSet<(i64, i64)>,
 }
@@ -54,7 +57,10 @@ impl TheatreWorld for World<'_> {
         theatre_at(self.trace, x, y) < 0
     }
     fn blocked(&self, x: i64, y: i64) -> bool {
-        self.fence.is_some_and(|f| f.inside(x, y))
+        use dfo_worldrules::spawned::{spawns_dungeon, ANY_SPAWN_CHANCE, WORLD_SALT};
+        self.fence.is_some_and(|f| f.on(x, y))
+            || self.mountain.is_some_and(|m| m.lava_in(x, y))
+            || spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE)
     }
 }
 
@@ -72,6 +78,14 @@ fn places_of(bake: &PlacesBake, stood: &[dfo_scene::places::ArenaPlace]) -> Vec<
 /// Every province lane's scan over `places` on `trace`.
 pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec<TheatreScan> {
     let fence = crate::hosts::exterior2::ghostfence::fence_of_bake();
+    // the fence's own Red Mountain: stood on the same land, so only where the fence stands
+    let mountain = fence.as_ref().and_then(|_| {
+        use dfo_rulesg::biomes::{AuthoredLand, Fit};
+        let c = dfo_terrain::continent::Continent::load_default().ok()?;
+        dfo_rulesj::red_mountain::RedMountainFrame::stand(&AuthoredLand {
+            fit: Fit { ox: c.fit.0, oy: c.fit.1, ppu: c.fit.2 },
+        })
+    });
     let at: HashSet<(i64, i64)> = places.iter().map(|p| (p.1, p.2)).collect();
     dfo_ruleso::event_theatres::province_event_lanes()
         .filter_map(|t| {
@@ -86,7 +100,7 @@ pub fn scan_all(trace: &TamrielTrace, places: &[(String, i64, i64, f64)]) -> Vec
                     kind: p.3,
                 })
                 .collect();
-            let w = World { trace, fence: fence.as_ref(), theatre: t, places: &at };
+            let w = World { trace, fence: fence.as_ref(), mountain: mountain.as_ref(), theatre: t, places: &at };
             let g = TheatreGateScanner::new(t).step(&towns, &w, None)?.clone();
             Some(TheatreScan {
                 theatre: t,

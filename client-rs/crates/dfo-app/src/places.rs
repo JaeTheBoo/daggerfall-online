@@ -15,7 +15,7 @@ use dfo_scene::build::{all_locations, lay_grid_with, load_site, read_arena2, EYE
 use dfo_scene::dungeon::{online_size, DungeonSite};
 use dfo_scene::makers::townwall::add_town_wall;
 use dfo_scene::own::{own_for, OwnBake};
-use dfo_scene::places::{arena_place_id, place_at, PlacesBake, Stand, Templates, TownGrid};
+use dfo_scene::places::{arena_place_id, place_at_with, PlacesBake, Stand, Templates, TownGrid};
 use dfo_scene::Built;
 use dfo_terrain::{in_bay, TERRAIN_SIZE};
 
@@ -522,6 +522,11 @@ fn live_arena(arena2: &Path, bake: PlacesBake) -> PlacesBake {
             let mut bake = bake;
             bake.capitals = crate::world::tamriel_places::capital_pins(&t, &bake);
             let live = crate::world::tamriel_places::arena_places(&t, &bake);
+            // the countryside's live roll keeps the trace for its provinces' town looks
+            let t: &'static _ = Box::leak(Box::new(t));
+            if let Some(templates) = place_templates(arena2) {
+                let _ = LIVE_COUNTRY.set(crate::world::tamriel_places::CountryLive::new(arena2, t, templates));
+            }
             bake.with_arena(live)
         }
         Err(e) => {
@@ -653,6 +658,8 @@ pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::y
 /// pkg-worldhosts: the places bake with the capitals' pins and the Arena places stood live on the trace (live_arena),
 /// read once under the game's data (seconds); the town builder past the Bay stands on it.
 static LIVE_BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
+/// The countryside's live roll, set by [`live_arena`]; the bake's rows stand while it is None.
+static LIVE_COUNTRY: OnceLock<Option<crate::world::tamriel_places::CountryLive>> = OnceLock::new();
 fn live_bake(arena2: &Path) -> Option<&'static PlacesBake> {
     LIVE_BAKE
         .get_or_init(|| {
@@ -700,7 +707,12 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
     let (Some(bake), Some(templates)) = (live_bake(arena2), place_templates(arena2)) else { return Ok(None) };
-    let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let Some((stand, grid)) = place_at_with(bake, templates, blocks, px, py, &country) else { return Ok(None) };
     // load_place's own-block step, kept here so the bake and templates above are read once, not per town.
     let mut own = own_for(&grid.block_names);
     if let (Stand::Arena { .. }, Some(p)) = (&stand, bake.arena_on(px, py)) {
