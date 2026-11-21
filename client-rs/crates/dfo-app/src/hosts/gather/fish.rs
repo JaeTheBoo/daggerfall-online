@@ -3,9 +3,8 @@
 //! haul). Where the cast stands, which school it lands in and the haul's count are the world's and the service's.
 
 use dfo_audio::made::Mulberry32;
-use dfo_seats::fish::{
-    cast_at, fish_plan, haul_id, haul_key, FishAct, FishActOpts, CAST_REACH_M, FISH_KEY, NET_TIRED_WORDS,
-};
+use dfo_rulesq::fish_cast::{CastAsk, FishCast, LooseCast, CAST_REACH_M};
+use dfo_seats::fish::{fish_plan, FishAct, FishActOpts, FISH_KEY, NET_TIRED_WORDS};
 use dfo_trades::professions::law::act_band;
 use dfo_travel::forage_loot::ft;
 use dfo_travel::foraging::attribute_average;
@@ -16,10 +15,8 @@ use super::gather::{Act, Plan, Started};
 use super::haul::label;
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("fish", "src/scenes/fishHost.js:looseNodesOf waterAt / waterY / busy (the cast's own water, the helm's hands)"),
-    ("fish", "src/systems/hunt/gatheredLog.js:noteGathered (the Collections page's fish: the character's log)"),
-    ("fish", "src/scenes/fishHost.js:fishKind answered (a trophy fish into the pack: the pack's)"),
-    ("fish", "src/systems/firmamentLive.js:firmActMult (the Firmament's patient line: the act takes 1)"),
+    ("fish", "src/scenes/professionsHost.js:waterAt / waterY / busy (no helm and no water read at the cast stand)"),
+    ("fish", "src/scenes/professionsHost.js:trophy (a trophy fish into the pack: the pack is the service's)"),
 ];
 
 /// `NET_WHERE_WORDS`: where the ground refuses the cast.
@@ -45,6 +42,7 @@ pub fn plan(n: &Node, rows: &dyn GatherRows) -> Plan {
         verb: f.verb.into(),
         rest: f.rest,
         ready: f.ready,
+        loot: false,
         needs_rank: None,
         profession: "fishing",
     }
@@ -67,7 +65,7 @@ pub fn start(n: &Node, p: &Plan, rows: &dyn GatherRows, seed: f64) -> Result<Sta
             hour: rows.hour(),
             storm: rows.storm(),
             gentle: rows.gentle(),
-            firm: 1.0,
+            firm: rows.act_mult("fishing"),
         },
         Box::new(move || dice.next_f64()),
         rows.school_at(),
@@ -94,47 +92,52 @@ pub struct Angler {
     pub fwd: [f64; 3],
 }
 
-/// The cast's key now (`castNow`): minted anew at a new pixel, a new day, or once its haul is asked.
+/// The cast's key now (`castNow`), minted anew at a new pixel, a new day, or once its haul is taken or counting
+/// (dfo-rulesq `fish_cast::FishCast`).
 #[derive(Default)]
-pub struct Casts(Option<(String, (i32, i32), f64)>);
+pub struct Casts(pub FishCast);
 
 impl Casts {
     /// `looseNodesOf`: the cast just ahead of the look, while the pack holds a net and the player stands in the net's
     /// water; `gone` the book's taken-or-counted word on a key; `id` the haul id's dice.
-    // shortcut: SHORE-CAST, HIGH-CAST and HELM-NET (the cast over dry ground, from a cliff, at the helm) are not
-    // checked: the swimming body stands for the net's water. Check them once the hosts read the ground's water.
     pub fn node(
         &mut self,
         a: &Angler,
         pack: &[i64],
         now_ms: f64,
         gone: impl Fn(&str) -> bool,
-        id: impl FnMut() -> f64,
+        mut id: impl FnMut() -> f64,
     ) -> Option<Node> {
-        if !a.in_water || !pack.contains(&ft::FISHING_NET) {
-            return None;
-        }
-        let day = dfo_rulesg::node_law::utc_day_of_ms(now_ms);
-        let stale = self.0.as_ref().is_none_or(|(k, px, d)| *px != a.pixel || *d != day || gone(k));
-        if stale {
-            let key = haul_key(a.pixel.0 as f64, a.pixel.1 as f64, day, &haul_id(id));
-            self.0 = Some((key, a.pixel, day));
-        }
-        let key = self.0.as_ref()?.0.clone();
+        // shortcut: no helm (HELM-NET's busy) and no water read at the cast's point (SHORE-CAST, HIGH-CAST) stand in
+        // the app yet, so they pass as the JS host without such reads; feed them once the sea and the ground's water do.
+        let ask = CastAsk {
+            dungeon: false,
+            busy: false,
+            has_net: pack.contains(&ft::FISHING_NET),
+            in_water: a.in_water,
+            acting: false,
+            water_at: None,
+            water_y: None,
+            eye_pos: a.eye,
+            eye_dir: a.fwd,
+            pixel: Some((f64::from(a.pixel.0), f64::from(a.pixel.1))),
+            day: dfo_rulesg::node_law::utc_day_of_ms(now_ms),
+        };
+        let cast = self.0.loose_node(&ask, &gone, &|_| false, &mut id)?;
         Some(Node {
-            key,
+            key: cast.key,
             kind: Kind::Haul,
             what: None,
             tier: 0.0,
             material: None,
             herb: None,
             foe: None,
-            at: cast_at(a.eye, a.fwd),
-            lift: 0.0,
+            at: cast.at,
+            lift: LooseCast::LIFT,
             mark_h: 0.0,
             reach: Some(CAST_REACH_M),
             loose: true,
-            yields: true,
+            yields: LooseCast::YIELDS,
             region: a.region,
             climate: Some(a.climate),
             closes_at_s: None,

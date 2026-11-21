@@ -115,6 +115,9 @@ pub struct ArmoryDraw {
     pub clip: Option<[f64; 4]>,
 }
 
+/// armoryPass.js `armletColours` with no arms: the field's and the ink's greys.
+pub const ARMLET_PLAIN: [[f32; 3]; 2] = [[0.9; 3], [0.54; 3]];
+
 /// One wearer as the pass reads it: feet, facing, kit, pose, seed, kindling, a rider's fold, a beast's turn, the
 /// smoothed velocity and the footfall embers ([x, y, z, born], born < 0 for none).
 #[derive(Clone, Debug, PartialEq)]
@@ -131,6 +134,8 @@ pub struct ArmoryWearer {
     pub trail: [[f64; 4]; ARMORY_TRAIL],
     /// Its own first person: no body piece is drawn.
     pub at_head: bool,
+    /// The Insignia Armlet's field and ink (armoryPass.js `armletColours`); None: the plain armlet's.
+    pub armlet: Option<[[f32; 3]; 2]>,
 }
 
 impl Default for ArmoryWearer {
@@ -147,6 +152,7 @@ impl Default for ArmoryWearer {
             vel: [0.0; 3],
             trail: [[0.0, 0.0, 0.0, -1.0]; ARMORY_TRAIL],
             at_head: false,
+            armlet: None,
         }
     }
 }
@@ -773,6 +779,8 @@ impl ArmoryPass {
                 let trail = trail_of(w, seconds);
                 for dr in &draws {
                     // no crest painted: the armlet's band and its glow
+                    // shortcut: the crest's picture (armoryPass.js _crestPaint, the device or logo) is never painted;
+                    // upload it per arms once the pass binds a texture.
                     if piece == ARMLET && dr.mesh == Mesh::Decal && dr.part == 1 {
                         continue;
                     }
@@ -781,8 +789,7 @@ impl ArmoryPass {
                     let f = |v: [f64; 3]| v.map(|x| x as f32);
                     let (a, b, n, u, vel) = (f(dr.a), f(dr.b), f(dr.n), f(dr.u), f(w.vel));
                     let clip = dr.clip.map_or([0.0; 4], |c| c.map(|x| x as f32));
-                    // the armlet's default colours: no guild's arms are read here
-                    let (ink, field) = ([0.54f32; 3], [0.9f32; 3]);
+                    let [field, ink] = w.armlet.unwrap_or(ARMLET_PLAIN);
                     let mut block = [0f32; BLOCK_FLOATS];
                     #[rustfmt::skip]
                     let head: [f32; 48] = [

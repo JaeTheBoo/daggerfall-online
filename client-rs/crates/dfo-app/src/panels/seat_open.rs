@@ -13,6 +13,11 @@ use dfo_ui_social::seat::SeatLine;
 pub enum Field {
     Tithe,
     Edict,
+    /// windowNode's day and hour selects.
+    Day,
+    Hour,
+    /// holdingNode's Bounty set-aside number.
+    Aside,
 }
 
 /// The seat tab's typed fields: the values held, and a stepper press to apply this read (`step_on`, `dir`).
@@ -22,6 +27,12 @@ pub struct Typed {
     pub edict: Option<String>,
     pub step_on: Option<Field>,
     pub dir: i64,
+    /// The window's day and hour index (SIEGE_WINDOW_DAYS, SIEGE_WINDOW_HOURS) and the Bounty's set-aside.
+    pub day: Option<usize>,
+    pub hour: Option<usize>,
+    pub aside: Option<i64>,
+    /// Each order line's typed field, by line, as this read laid them out.
+    pub fields: Vec<Option<Field>>,
 }
 use serde_json::Value;
 
@@ -114,7 +125,7 @@ fn line(text: String, button: Option<&str>) -> SeatLine {
 // CLIENT-DECIDES: the politics are listed with the holder's orders (each line's press needs its own list). The Tithe's
 // number box (dfo-ui NumberField, 0..cap) starts at its present value and the Edict's select (dfo-ui ListPick over
 // the allowed edicts) at the one proclaimed, else the first; both step on their line.
-// shortcut: the battle window's day and hour, the Bounty's set-aside, a gift's counts and the Stores are not offered;
+// shortcut: a gift's counts and the Stores are not offered (giftChoices needs the account's Stores and the bag);
 // upgrade the same way (a stepper on the line).
 pub fn orders(
     seat: &Value,
@@ -164,6 +175,7 @@ pub fn orders(
             draft.insert("tithe".into(), f.value.into());
             let mut l = line(format!("The Tithe: {}% now (at most {}%).", n(now), n(cap)), Some("Set the Tithe"));
             l.step = Some(format!("{}%", f.value));
+            mark(typed, out.len(), Field::Tithe);
             out.push((l, NetLine::Tithe));
         } else {
             out.push((line("The Tithe has been set this week.".into(), None), NetLine::Window));
@@ -189,14 +201,64 @@ pub fn orders(
             let words = law::edict_line(c, t, tide, Some(seat)).unwrap_or_default();
             let mut l = line(words, Some("Proclaim for next week"));
             l.step = law::EDICTS.iter().find(|e| e.id == c).map(|e| e.name.to_string());
-            out.push((l, NetLine::Edict));
+            mark(typed, out.len() - 1, Field::Edict);
+            // seatTab.js holdingNode: the Bounty's set-aside, from BOUNTY_MARKS in its steps, 200 at first
+            if c == "bounty" {
+                let mut f = NumberField::new(typed.aside.unwrap_or(200), law::BOUNTY_MARKS as i64, i64::MAX / 2, 20);
+                if typed.step_on == Some(Field::Aside) {
+                    f.nudge(typed.dir);
+                }
+                typed.aside = Some(f.value);
+                draft.insert("set_aside".into(), f.value.into());
+                let mut l = line("Silver set aside for the Bounty.".into(), Some("Proclaim for next week"));
+                l.step = Some(n(f.value as f64));
+                mark(typed, out.len(), Field::Aside);
+                out.push((l, NetLine::Edict));
+            }
         }
         if h["next"].is_string() {
             out.push((line(String::new(), Some("Take it back")), NetLine::EdictBack));
         }
     }
+    // seatTab.js windowNode: a crown fights on its Saturday slot; else the holder's day and hour, steppers each
     if ruling {
-        out.push((line("The battle window.".into(), Some("Set the window")), NetLine::Window));
+        let slot = (seat["tier"] == "crown")
+            .then(|| law::crown_of_region(seat["region"].as_i64().unwrap_or(-1)))
+            .flatten()
+            .and_then(|c| law::CROWN_SIEGE_SLOT.iter().find(|(k, _)| *k == c).map(|(_, s)| *s));
+        if let Some((d, h)) = slot {
+            let when = law::siege_window_text(d, h).unwrap_or_default();
+            let words =
+                format!("Sieges here are fought on the crown's Saturday slot, {when}, whatever the holder's window.");
+            out.push((line(words, None), NetLine::Window));
+        } else {
+            let w = &data["fight"]["window"];
+            let had = w["day"].as_f64().zip(w["hour"].as_f64());
+            let (d0, h0) = had.unwrap_or(law::SIEGE_WINDOW_DEFAULT);
+            let hours = law::SIEGE_WINDOW_HOURS;
+            let mut day = typed.day.unwrap_or(d0 as usize).min(law::SIEGE_WINDOW_DAYS.len() - 1);
+            let mut hour = typed.hour.unwrap_or_else(|| hours.iter().position(|x| *x == h0).unwrap_or(4));
+            let step = |i: usize, len: usize, dir: i64| (i as i64 + dir.signum()).clamp(0, len as i64 - 1) as usize;
+            match typed.step_on {
+                Some(Field::Day) => day = step(day, law::SIEGE_WINDOW_DAYS.len(), typed.dir),
+                Some(Field::Hour) => hour = step(hour, hours.len(), typed.dir),
+                _ => {}
+            }
+            (typed.day, typed.hour) = (Some(day), Some(hour));
+            draft.insert("day".into(), (day as i64).into());
+            draft.insert("hour".into(), (hours[hour] as i64).into());
+            let now = law::siege_window_text(d0, h0).unwrap_or_default();
+            let said =
+                format!("Battles here are fought from {now}{}.", if had.is_some() { "" } else { " (the default)" });
+            let mut l = line(said, None);
+            l.step = Some(law::SIEGE_WINDOW_DAYS[day].to_string());
+            mark(typed, out.len(), Field::Day);
+            out.push((l, NetLine::Window));
+            let mut l = line(String::new(), Some("Set the window"));
+            l.step = Some(format!("{:02}:00 UTC", hours[hour] as i64));
+            mark(typed, out.len(), Field::Hour);
+            out.push((l, NetLine::Window));
+        }
     }
     // drawSeatWorks
     if let (true, Some(f)) = (holder.is_object(), forts) {
@@ -256,6 +318,14 @@ pub fn orders(
         out.push((line(rule.into(), Some(dfo_ui_marks::seat_works::gift_head(place))), NetLine::Gift));
     }
     out
+}
+
+/// Line `i`'s typed field.
+fn mark(typed: &mut Typed, i: usize, f: Field) {
+    if typed.fields.len() <= i {
+        typed.fields.resize(i + 1, None);
+    }
+    typed.fields[i] = Some(f);
 }
 
 /// The Chronicle's lines, newest first (`chronicleLine`).

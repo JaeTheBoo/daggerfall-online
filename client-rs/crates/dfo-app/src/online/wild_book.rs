@@ -67,8 +67,8 @@ impl WildSources {
     /// The `where` synthesizeDungeonLocation dresses a clone in (spawnGroundHost.js `_spawnCloneAt`, zoneHallsHost.js
     /// `standOf`): region, its name, politic and climate. Past the Bay the region is the province's
     /// (mapsTables.js regionOfTheatre) and the politic `128 + region`.
-    // shortcut: past the Bay the climate is DEFAULT_CLIMATE, not tamrielClimateAt (the continent's bake is not read
-    // here); read dfo-terrain's Continent once the app loads it.
+    /// Past the Bay the climate is the continent's bake's (tamrielGround.js groundClimateIndex), DEFAULT_CLIMATE
+    /// only where the bake will not read.
     pub fn place_at(&self, x: i64, y: i64) -> Value {
         let bay = dfo_terrain::in_bay(x as i32, y as i32);
         let maps = self.maps.as_ref().and_then(|b| MapsFile::new(&b[0], &b[1], &b[2]).ok());
@@ -81,7 +81,7 @@ impl WildSources {
             _ => {
                 let r =
                     self.province_at(x, y).map_or(-1, |p| dfo_assets::maps::BAY_REGION_COUNT as i64 - 1 + i64::from(p));
-                (r, 128 + r, dfo_assets::maps::DEFAULT_CLIMATE)
+                (r, 128 + r, continent_climate(x as i32, y as i32).unwrap_or(dfo_assets::maps::DEFAULT_CLIMATE))
             }
         };
         let name = usize::try_from(region).ok().and_then(|r| REGION_NAMES.get(r)).copied().unwrap_or("");
@@ -89,6 +89,14 @@ impl WildSources {
             "climate": serde_json::to_value(world_climate_settings(climate)).unwrap_or(Value::Null) })
     }
 }
+
+// pkg-winrows-pastbay
+/// The continent bake's climate on a pixel past the Bay (read once; None when the bake will not read).
+fn continent_climate(x: i32, y: i32) -> Option<i32> {
+    static ONE: std::sync::OnceLock<Option<dfo_terrain::continent::Continent>> = std::sync::OnceLock::new();
+    ONE.get_or_init(|| dfo_terrain::continent::Continent::load_default().ok()).as_ref().map(|c| c.climate(x, y))
+}
+// pkg-winrows-pastbay end
 
 /// The traced picture off the player's TMAP00I0.IMG and TAMRIEL2.IMG (src/ui/tamrielTrace.js preloadTamrielTrace).
 fn trace_of(arena2: &Path) -> Option<Trace> {
@@ -318,6 +326,43 @@ fn hall_templates(src: &WildSources) -> Vec<&Value> {
         .collect()
 }
 
+// pkg-winrows-mapyards: the day's halls and a hall's stand, for the map places' host (mapPlacesHost.js `hall`)
+/// The sources for a data folder, made once on a worker thread: None until done.
+pub fn shared_sources(arena2: &Path) -> Option<Arc<WildSources>> {
+    sources(arena2)
+}
+
+/// zoneHallsHost.js `activeOf`: the day's halls over the zone's mask, kept off the index's places and their
+/// neighbours (the same `free` as [`WildBook::drive`]).
+pub fn halls_of_day(src: &WildSources, day: f64) -> Vec<dfo_arena::wild::halls::WildHall> {
+    let Some(mask) = src.mask.as_ref() else { return Vec::new() };
+    let mut set = std::collections::HashSet::new();
+    for (x, y) in src.locations.iter().filter_map(pixel_of) {
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                set.insert((x as i64 + dx, y as i64 + dy));
+            }
+        }
+    }
+    let free = |x: f64, y: f64| !set.contains(&(x as i64, y as i64));
+    dfo_arena::wild::halls::wild_hall_picks(mask, &free, day, dfo_arena::wild::halls::WILD_HALL_POOL_MAX)
+}
+
+/// zoneHallsHost.js `standOf`: the hall's name (`Elite <template> (x,y)`) and region on a pixel, never over a
+/// place it did not make.
+pub fn hall_stand(src: &WildSources, x: i64, y: i64) -> Option<(String, f64)> {
+    if src.location_at(x, y).is_some() {
+        return None;
+    }
+    let templates = hall_templates(src);
+    let t = dfo_worldrules::spawned::pick_template(templates.len(), WDUN_SALT, x as f64, y as f64)
+        .and_then(|i| templates.get(i))?;
+    let name = t.get("name").and_then(Value::as_str).unwrap_or("");
+    let region = src.place_at(x, y).get("regionIndex").and_then(Value::as_f64).unwrap_or(-1.0);
+    Some((format!("Elite {name} ({x},{y})"), region))
+}
+// pkg-winrows-mapyards end
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -391,5 +436,17 @@ mod tests {
         let (cx, cy) = (m.ox + m.cell * m.width as i64 / 2, m.oy + m.cell * m.height as i64 / 2);
         let p = s.place_at(cx, cy);
         assert!(p["regionIndex"].as_i64().unwrap_or(-1) >= 62, "a province's region past the Bay: {p}");
+    }
+
+    // pkg-winrows-pastbay
+    #[test]
+    fn a_place_past_the_bay_reads_the_continents_climate() {
+        let Ok(c) = dfo_terrain::continent::Continent::load_default() else { return };
+        // Skyrim's land, past the Bay: the clone's climate is the continent's, not the default
+        let (x, y) = (1600, -300);
+        let p = src(None).place_at(x, y);
+        let want = serde_json::to_value(world_climate_settings(c.climate(x as i32, y as i32))).unwrap();
+        assert_eq!(p["climate"], want);
+        assert_ne!(c.climate(x as i32, y as i32), dfo_assets::maps::DEFAULT_CLIMATE);
     }
 }

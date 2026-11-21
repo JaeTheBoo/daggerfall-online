@@ -248,11 +248,12 @@ impl TownBook {
                 self.atlas_done = true;
                 out.push(atlas_check(&reg, a2));
             }
-            if !self.far_done {
+            // the places past the Bay land off the frame's thread; the far start waits for them (bootStartHost.js
+            // reach's wait for the world's land)
+            let far = if self.far_done { None } else { super::past_places::far_lists_for(a2) };
+            if let Some(far) = far {
                 self.far_done = true;
-                // shortcut: the registry is the Bay's alone online (no worldPlaces past it), and the countries and
-                // isles are not read; a far start finds no pixel until they are.
-                let places = reg
+                let mut places: Vec<_> = reg
                     .towns
                     .iter()
                     .map(|t| dfo_rulesj::boot_start::FarPlace {
@@ -263,7 +264,12 @@ impl TownBook {
                         region: t.region,
                     })
                     .collect();
-                out.push(DriveWord::FarPixel { places: Some(places), countries: Vec::new(), isles: Vec::new() });
+                places.extend(far.places.iter().cloned());
+                out.push(DriveWord::FarPixel {
+                    places: Some(places),
+                    countries: far.countries.clone(),
+                    isles: far.isles.clone(),
+                });
             }
         }
         if let Some(e) = entity {

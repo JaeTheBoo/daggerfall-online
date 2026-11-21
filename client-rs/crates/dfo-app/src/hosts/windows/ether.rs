@@ -13,16 +13,11 @@ use dfo_sysb::naval::captain_ledger::ETHER_CHARTED_MAX;
 
 use super::{ask, WinOut};
 use crate::panels::PanelId;
+use dfo_ui_world::naval::yard::{ChartSale, EtherOffice};
 
 pub const SCREEN: &str = "ether";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    (
-        "ether",
-        "src/world/ethericSea.js:islesNear, isleByKey (the sea's isles: the office's chart counts the isles handed it)",
-    ),
-    ("ether", "src/systems/naval/tradeGoods.js:mintGood (a strand's cask: the world's gather answers it)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 pub const ETHER_SEA_TITLE: &str = "The Eltheric Ocean";
 /// A map pixel's metres over a league's (`LEAGUE_PX`'s inverse).
@@ -155,6 +150,22 @@ impl EtherHost {
         format!("{}, {} leagues past the Veil", BAND_NAMES[ether_band_index(port_px)], d.round())
     }
 
+    /// `office(port)`: an Eltheric freeport's harbourmaster's tab (navalYardWindow.js) at the port's pixel: its
+    /// waters, the legends' rumours, the isles charted and the chart's offer over `isles` (islesNear's keys within
+    /// CHART_BUY_PX). The Wanted and season sections are the sea hosts' to fill.
+    pub fn office(&self, port: &str, at: (f64, f64), isles: &[String], day: f64, purse: f64) -> EtherOffice {
+        let o = self.chart_offer(at.0, isles, purse);
+        EtherOffice {
+            port: port.into(),
+            waters: Self::office_waters(at.0),
+            charted: self.ledger.charted.len() as i64,
+            rumours: self.rumours(at, day),
+            chart: Some(ChartSale { fresh: o.fresh as i64, can: o.can, why: o.why, price: o.price }),
+            wanted: None,
+            season: None,
+        }
+    }
+
     /// The office shown: every legend's haunt heard on the quay.
     pub fn hear_all(&mut self) {
         for l in &LEGENDS {
@@ -203,6 +214,10 @@ mod tests {
         assert_eq!((o.price, o.fresh, o.can), (150.0, 2, false));
         assert_eq!(o.why, "You need 150 gold.");
         assert_eq!(h.buy_chart("Veilhaven", &o).says, vec![o.why.clone()]);
+        let office = h.office("Veilhaven", (VEIL_X, -5000.0), &isles, 3.0, 10.0);
+        assert_eq!((office.port.as_str(), office.charted, office.rumours.len()), ("Veilhaven", 0, LEGENDS.len()));
+        assert_eq!(office.chart.as_ref().map(|c| (c.fresh, c.can, c.price)), Some((2, false, 150.0)));
+        assert_eq!(office.waters, "the Shallows, 0 leagues past the Veil");
         h.ledger.charted.extend(isles.iter().cloned());
         assert!(h.chart_offer(VEIL_X, &isles, 1e6).why.starts_with("Every isle"));
         assert_eq!(

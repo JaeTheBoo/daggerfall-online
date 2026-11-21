@@ -32,6 +32,8 @@ pub struct NetWorld {
     player: Option<Player>,
     door: Option<String>,
     // pkg-winrows-realmrows: the Roll's lease, standing and memberships are the netrows3 fields below (one set, typed)
+    /// The sentence's days a court's answer told, shown at the prison door (courtActs.js `answered`'s `d`).
+    pub prison_days: Option<i64>,
     /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
     pub sign_in_line: Option<Option<i64>>,
     /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
@@ -44,6 +46,15 @@ pub struct NetWorld {
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The post box's last answer (`/v1/post/box`, src/net/serverPost.js look) and how many were heard.
+    pub post_box: Option<serde_json::Value>,
+    pub post_heard: u64,
+    /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
+    pub post_read: Vec<serde_json::Value>,
+    /// The season window's boards (src/scenes/seasonBookHost.js): each row's `{ state, data }`, by row id.
+    pub season_boards: serde_json::Map<String, serde_json::Value>,
+    /// The wall instant the boards were last asked (asked at a window's opening, no oftener than a minute).
+    season_asked: Option<f64>,
     /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
     pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
@@ -87,6 +98,9 @@ pub struct NetWorld {
     /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
     /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
     graves: Vec<serde_json::Value>,
+    /// The room's Hold'em frames heard (src/scenes/world.js online.onHoldem), for the card table host
+    /// ([`NetWorld::take_holdem`]).
+    holdem: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -122,15 +136,21 @@ pub struct NetWorld {
     /// The outdoor scene hosts' relay words since the last frame ([`SCENE3_WORDS`], oldest first): the game layer
     /// takes them with [`NetWorld::take_scene3_words`] and hands each to its host.
     scene3_words: Vec<(&'static str, Vec<serde_json::Value>)>,
+    /// pkg-dungeon-arena: the arena words heard in the room I stand in (a floor's), for the bout's mirror.
+    arena_words: Vec<Value>,
     // pkg-winrows-netrows2: the window presses waiting on the service, and their answers
     pub answers: crate::win_answers::WinAnswers,
     pub acct: crate::ui::inbound_acct::AcctBook, // pkg-panels-acct
+    /// pkg-dungeon-windows: the arena online's client half (scenes/arena/arenaOnline.js).
+    pub arena: crate::ui::arena_gate::ArenaBook,
     /// The relay's words the app's scene hosts hear themselves ([`HOST_WORDS`], each with its args), in order, until
     /// the app drains them once a frame.
     pub host_words: Vec<(&'static str, Vec<serde_json::Value>)>,
     /// The service's answers to the scene hosts' asks ([`ui::hosts::HOST_ANSWERS`]): each ask's route, its body and the
     /// answer, in order, until the app drains them ([`NetWorld::take_host_answers`]).
     host_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
+    /// pkg-worldhosts-passes: the Marks book's answers (route, request body, answer), until the app drains them.
+    pub marks_answers: Vec<(&'static str, serde_json::Value, serde_json::Value)>,
     // pkg-winrows-netrows3: the Roll's tracker (npcRollTracker.js), its lease and its words for the windows
     pub roll: crate::roll_tracker::RollTracker,
     pub roll_lease: Option<String>,
@@ -146,8 +166,9 @@ pub struct NetWorld {
     pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`, `onRaid`).
-pub const SCENE3_WORDS: [&str; 4] = ["onWildRef", "onWildRoom", "onSerpent", "onRaid"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`, `onRaid`,
+/// `onRite`).
+pub const SCENE3_WORDS: [&str; 5] = ["onWildRef", "onWildRoom", "onSerpent", "onRaid", "onRite"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
@@ -283,6 +304,11 @@ impl NetWorld {
     /// The sky's clock at the last [`NetWorld::tick_sky`]: the relay's ms (`Date.now() + _sharedOffsetMs`, the gates'
     /// and the shared clock's) and the storms' approach (weatherSim `currentWindApproach`, 0 while the sky runs its
     /// classic lane only).
+    /// The wall clock the last tick read, ms. // pkg-dungeon-windows
+    pub fn wall_ms(&self) -> f64 {
+        self.wall
+    }
+
     pub fn sky_clock(&self) -> (f64, f64) {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
@@ -304,6 +330,11 @@ impl NetWorld {
         self.sky.relay_now(wall_ms)
     }
 
+    /// The sky's clock held `offset_ms` off the wall, as a relay's clock word sets it: a local run's own hour.
+    pub fn hold_clock(&mut self, offset_ms: f64) {
+        self.sky.heard_clock(offset_ms);
+    }
+
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
     /// kept on `tab`, and a bubble over somebody else.
     pub fn heard_chat(&mut self, tab: &str, line: &serde_json::Value, now: f64) {
@@ -320,8 +351,14 @@ impl NetWorld {
     }
 
     pub fn set_player(&mut self, player: Option<Player>) {
+        let rows = self.player.as_ref().map(|p| p.door_rows.clone()).unwrap_or_default();
         self.player = player.map(|mut p| {
+            // the rows the client read for the open door stay while it stands
+            if p.door_rows.is_empty() && self.door.is_some() {
+                p.door_rows = rows;
+            }
             p.door = self.door.clone();
+            p.prison_days = self.prison_days;
             p.map_marks = self.marks.clone();
             crate::item_icons::fill_icons(&mut p);
             p
@@ -335,9 +372,18 @@ impl NetWorld {
     }
 
     /// The DFO window the world opened at a door the player used (its `--screen` name), or None when it closed.
+    /// A line for the HUD's message stack.
+    pub fn notice(&mut self, text: &str) {
+        self.events.push(Event::Notice(text.into()));
+    }
+
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
+            if door.is_none() {
+                p.door_rows.clear();
+            }
             p.door = door.clone();
+            p.prison_days = self.prison_days;
         }
         self.door = door;
     }
@@ -401,6 +447,30 @@ impl NetWorld {
         if let Some(r) = self.trade.route_bounty(ask) {
             return r; // pkg-panels-trade
         }
+        if ask.screen == "pause" && ask.verb == "Season" && ask.args.first().map(String::as_str) == Some("Open") {
+            self.ask_season_boards();
+            return UiRoute::Window;
+        }
+        if ask.screen == "arena" {
+            // pkg-dungeon-windows: arenaOnline.js act, the hall's and a private session's presses
+            let hall = matches!(
+                ask.verb.as_str(),
+                "queue" | "casual" | "unqueue" | "accept" | "decline" | "spectate" | "watch"
+            );
+            if !hall && !ask.verb.starts_with("priv") {
+                return ui::arena_gate::route(&ask.verb);
+            }
+            let me = links.first();
+            let c = ui::arena_gate::Ctx {
+                here: me.and_then(|l| l.room.as_deref()),
+                open: me.is_some_and(|l| l.status == relay::Status::Open),
+                signed_in: self.signed_in,
+                guest: false,
+                level: self.player.as_ref().map_or(1, |p| i64::from(p.level)),
+                now: self.wall,
+            };
+            return self.arena.press(&ask.verb, &ask.args, &c);
+        }
         // pkg-winrows-netrows2: a press sent to the service waits for its answer
         let route = ui::route(ask, &mut self.books);
         if let UiRoute::Account(a) = &route {
@@ -410,6 +480,10 @@ impl NetWorld {
     }
 
     /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_holdem(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.holdem)
+    }
+
     pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
         std::mem::take(&mut self.graves)
     }
@@ -454,7 +528,87 @@ impl NetWorld {
             asks.push(a);
         }
         asks.extend(self.open.decor_again(&self.acct, self.wall)); // pkg-panels-open
+        asks.append(&mut self.arena.take_asks()); // pkg-dungeon-windows
         asks
+    }
+
+    /// seasonBookHost.js read({ opening }): the boards asked as the window opens, at most once a minute, and only for
+    /// someone signed in; each row reads "asking" until its answer lands.
+    fn ask_season_boards(&mut self) {
+        const FRESH_MS: f64 = 60_000.0;
+        if !self.signed_in || self.season_asked.is_some_and(|t| self.wall - t < FRESH_MS) {
+            return;
+        }
+        self.season_asked = Some(self.wall);
+        let ar = crate::account_routes::account_arena_board;
+        let asks = [
+            ("arena", ar()),
+            ("spire", crate::account_routes::account_eg_board()),
+            ("iliac", crate::account_routes::account_iliac_board()),
+            ("gambit", crate::account_routes::account_gambit_board()),
+        ];
+        for (row, a) in asks {
+            if let Ok(a) = a {
+                self.season_boards.insert(row.into(), serde_json::json!({ "state": "asking" }));
+                self.trade.asks.push(a);
+            }
+        }
+    }
+
+    /// A season board's answer kept under its row; an `/v1/eg/board` answer is the breach's too, so it is not taken.
+    fn heard_season(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let row = match path {
+            "/v1/arena/board" => "arena",
+            "/v1/eg/board" => "spire",
+            "/v1/iliac/board" => "iliac",
+            "/v1/gambit/board" => "gambit",
+            _ => return false,
+        };
+        if !self.season_boards.contains_key(row) {
+            return false;
+        }
+        let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
+        let state = if ok { "ok" } else { "failed" };
+        let data = answer.get("data").cloned().unwrap_or(serde_json::Value::Null);
+        self.season_boards.insert(row.into(), serde_json::json!({ "state": state, "data": data }));
+        row != "spire"
+    }
+
+    /// src/net/serverPost.js: the box's look and a piece's read, kept for the post window; the route's books learn the
+    /// heads (a gift still waiting is never thrown) and the pieces read (opened once a sitting).
+    fn heard_post(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let data = answer.get("data").unwrap_or(answer);
+        match path {
+            "/v1/post/box" => {
+                let e = &mut self.books.enh;
+                e.post_looking = false;
+                let heads = data.get("post").and_then(|p| p.as_array()).map(Vec::as_slice).unwrap_or(&[]);
+                e.post = heads
+                    .iter()
+                    .filter_map(|h| {
+                        Some(ui::enh::PostHead {
+                            id: h.get("id")?.as_str()?.to_string(),
+                            item: h.get("item").is_some_and(|i| !i.is_null()),
+                            claimed: h.get("claimed") == Some(&serde_json::Value::Bool(true)),
+                        })
+                    })
+                    .collect();
+                self.post_box = Some(answer.clone());
+                self.post_heard += 1;
+                true
+            }
+            "/v1/post/read" => {
+                if let Some(p) = data.get("post").filter(|p| p.get("id").is_some()) {
+                    let id = p.get("id").cloned();
+                    self.books.enh.post_opened.extend(id.as_ref().and_then(|i| i.as_str()).map(str::to_string));
+                    self.post_read.retain(|q| q.get("id") != id.as_ref());
+                    self.post_read.push(p.clone());
+                    self.post_heard += 1;
+                }
+                true
+            }
+            _ => false,
+        }
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
@@ -469,6 +623,13 @@ impl NetWorld {
             self.roll_events.extend(ev);
             return true;
         }
+        // pkg-worldhosts-passes: the Marks book's asks (marksBook.js refresh, sell, settle) answered to the app's book
+        if matches!(ask.route, "accountMarks.balance" | "accountMarks.exchange") {
+            let body = ask.body.clone().unwrap_or(serde_json::Value::Null);
+            self.marks_answers.push((ask.route, body, answer.clone()));
+            return true;
+        }
+        // pkg-worldhosts-passes end
         // pkg-winrows-netrows2: a window's press answered goes back to its window
         let pressed = self.answers.heard(&ask.path, answer);
         if ui::hosts::HOST_ANSWERS.contains(&ask.route) {
@@ -484,12 +645,27 @@ impl NetWorld {
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         // pkg-panels-open
         self.open.heard_account(ask.route, answer);
+        if self.heard_post(&ask.path, answer) || self.heard_season(&ask.path, answer) {
+            return true;
+        }
         // pkg-worldhosts
         if self.seats.heard(ask, answer, self.wall) {
             return true;
         }
+        // pkg-worldhosts: vendorPage.js's `mine` (marketBook.myVendors), the page's own traders laid on the player
+        if ask.path == crate::acts::MY_VENDORS_PATH {
+            let now = self.wall / 1000.0;
+            if let Some(p) = self.player_mut() {
+                let v = crate::acts::vendor_of_mine(answer, p.vendor.as_ref(), now, &|_| None);
+                p.vendor = Some(v);
+            }
+            return true;
+        }
         if self.trade.heard_account(ask, answer) {
             return true; // pkg-panels-trade
+        }
+        if self.arena.heard_account(ask.route, answer) {
+            return true; // pkg-dungeon-windows
         }
         match ask.route {
             _ if self.acct.heard(ask, answer, self.wall) => return true, // pkg-panels-acct
@@ -513,8 +689,25 @@ impl NetWorld {
             // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
             "accountGuilds.mine" if ok => {
                 if let Some(mut p) = self.player.take() {
+                    // the shop read is the guild's own: a new read of the guild keeps the last one
+                    let shop = p.guild.take().map(|g| (g.shop_error, g.shop_open, g.wares));
                     p.guild = crate::guild_view::guild_of_mine(answer);
+                    if let (Some(g), Some((error, open, wares))) = (p.guild.as_mut(), shop) {
+                        (g.shop_error, g.shop_open, g.wares) = (error, open, wares);
+                    }
                     self.player = Some(p);
+                }
+            }
+            // guildBook.js readShop, buyWare: the Shop page's read, and a buy's answer
+            "accountGuilds.shop" | "accountGuilds.shopBuy" => {
+                if let Some(g) = self.player.as_mut().and_then(|p| p.guild.as_mut()) {
+                    if ask.route == "accountGuilds.shopBuy" && answer["data"].get("shop").is_none() {
+                        let why = answer["error"].as_str().unwrap_or("server");
+                        let said = crate::account::refusals::REFUSALS.iter().find(|(k, _)| *k == why);
+                        g.foot = said.map_or(why, |(_, t)| t).to_string();
+                    } else {
+                        crate::guild_view::heard_shop(g, answer);
+                    }
                 }
             }
             _ => {}
@@ -766,6 +959,11 @@ impl NetWorld {
         }
     }
 
+    /// pkg-dungeon-arena: the room's arena words since the last take.
+    pub fn take_arena_words(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.arena_words)
+    }
+
     /// The outdoor scene hosts' relay words heard since the last call, oldest first: each its `on` and its args.
     pub fn take_scene3_words(&mut self) -> Vec<(&'static str, Vec<serde_json::Value>)> {
         std::mem::take(&mut self.scene3_words)
@@ -775,6 +973,17 @@ impl NetWorld {
     /// its clock sets the sky's.
     pub fn heard_relay(&mut self, ev: &relay::Event) {
         self.open.heard(ev); // pkg-panels-open
+                             // pkg-dungeon-windows: a word in the room I stand in (a session's state, a bout's end)
+        if let relay::Event::Feature { on: "onArena", args } = ev {
+            if let Some(w) = args.first() {
+                let room = self.room.clone();
+                self.arena.heard_room(w, room.as_deref());
+                if self.arena_words.len() >= SCENE3_WORDS_KEPT {
+                    self.arena_words.remove(0);
+                }
+                self.arena_words.push(w.clone());
+            }
+        }
         if let relay::Event::Feature { on, args } = ev {
             self.heard_place(on, args);
             // pkg-winrows-netrows
@@ -819,6 +1028,7 @@ impl NetWorld {
                     self.chat.push("local", &Said::of_relay(line), false);
                 }
             }
+            relay::Event::Feature { on: "onHoldem", args } => self.holdem.extend(args.first().cloned()),
             relay::Event::Feature { on: "onStaffMessage", args } => {
                 self.staff.heard(args.first().unwrap_or(&serde_json::Value::Null), self.signed_in, self.wall);
                 self.staff_copies();
@@ -1095,8 +1305,9 @@ mod tests {
         w.heard_relay(&relay::Event::Feature { on: "onWildRef", args: vec![json!({"k": "rc"})] });
         w.heard_relay(&relay::Event::Feature { on: "onWildRoom", args: vec![json!({"k": "cr"}), json!("r1")] });
         w.heard_relay(&relay::Event::Feature { on: "onArena", args: vec![json!({})] });
+        w.heard_relay(&relay::Event::Feature { on: "onRite", args: vec![json!({"d": 1}), json!("r1")] });
         let words = w.take_scene3_words();
-        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onWildRef", "onWildRoom"]);
+        assert_eq!(words.iter().map(|(on, _)| *on).collect::<Vec<_>>(), ["onWildRef", "onWildRoom", "onRite"]);
         assert_eq!(words[1].1[1], json!("r1"));
         assert!(w.take_scene3_words().is_empty(), "taken once");
     }

@@ -234,6 +234,14 @@ impl LivingWorld {
     }
 }
 
+impl LivingWorld {
+    /// hosts3-peers2: the last frame's street walkers, each its resident's name (mobilePersonName) and its feet.
+    pub fn street_people(&self) -> Vec<(Option<String>, [f64; 3])> {
+        let name = |ti: usize, row: usize| Some(self.towns.get(ti)?.town.pool.get(row)?.res.as_ref()?.name.clone());
+        self.street.iter().map(|&(feet, ti, row)| (name(ti, row), feet)).collect()
+    }
+}
+
 // pkg-winrows-residents
 /// A census resident as the JS object reads (src/systems/livingWorld/census.js `mintResident`'s keys), for the legacy
 /// host's topic rows and the talk's `resident`.

@@ -73,6 +73,8 @@ pub struct PvpHosts {
     hunt: Option<Hunt>,
     /// The rest window's refusal now (`registerPreventRestCondition`), None when I may rest.
     pub rest_refusal: Option<String>,
+    /// The open zone's mask (cyrodiilZone.js), which the client asks once online and reads each frame.
+    pub wild: crate::world::cyrodiil_zone::CyrodiilZone,
 }
 
 impl Default for PvpHosts {
@@ -86,6 +88,7 @@ impl Default for PvpHosts {
             was: false,
             hunt: None,
             rest_refusal: None,
+            wild: Default::default(),
         }
     }
 }
@@ -201,6 +204,35 @@ impl PvpHosts {
     }
 }
 
+/// The street I stand in as the safe streets read it (world.js locationIndex's row for the town's pixel): its type,
+/// its exterior and its world rectangle (streamingWorld.js locationWorldRect), in the wire's world units.
+pub fn street_zone(px: i32, py: i32, loc: &dfo_assets::maps::Location) -> dfo_arena::wild::safe::ZoneLoc {
+    let (ox, oz) = dfo_terrain::stream::map_pixel_to_world_coords(px, py);
+    let (tx, ty) = dfo_terrain::location::tile_origin(loc);
+    let e = &loc.exterior.exterior_data;
+    let (min_x, min_z) = (ox + f64::from(tx) * 2.0 * 128.0, oz + f64::from(ty) * 2.0 * 128.0);
+    dfo_arena::wild::safe::ZoneLoc {
+        location_type: Some(i64::from(loc.map_table_data.location_type)),
+        has_exterior: e.width > 0 && e.height > 0,
+        rect: Some(dfo_arena::wild::safe::LocRect {
+            min_x,
+            max_x: min_x + f64::from(e.width) * 4096.0,
+            min_z,
+            max_z: min_z + f64::from(e.height) * 4096.0,
+        }),
+    }
+}
+
+/// A town's pixel and its row as the safe streets read it.
+pub type Street = ((i32, i32), dfo_arena::wild::safe::ZoneLoc);
+
+/// settledAt over the town's own row: do the wire feet `p` stand in its streets.
+pub fn settled_in(p: [f64; 3], street: Option<&Street>) -> bool {
+    let Some(&((px, py), z)) = street else { return false };
+    let at = move |x: f64, y: f64| ((x as i32, y as i32) == (px, py)).then_some(z);
+    dfo_arena::wild::safe::settled_at(Some(p), Some(&at))
+}
+
 fn coords(p: [f64; 3]) -> String {
     format!("{},{},{}", p[0], p[1], p[2])
 }
@@ -234,6 +266,21 @@ pub fn mirror_of(player: Option<&Player>) -> VillainMirror {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_villain_in_the_towns_rect_is_settled_and_one_past_it_is_not() {
+        let z = dfo_arena::wild::safe::ZoneLoc {
+            location_type: Some(0),
+            has_exterior: true,
+            rect: Some(dfo_arena::wild::safe::LocRect { min_x: 100.0, max_x: 8292.0, min_z: 200.0, max_z: 8392.0 }),
+        };
+        let street = ((0, 499), z);
+        assert!(settled_in([4000.0, 0.0, 4000.0], Some(&street)));
+        assert!(!settled_in([30000.0, 0.0, 4000.0], Some(&street)), "past the rect's margin");
+        let farm = ((0, 499), dfo_arena::wild::safe::ZoneLoc { location_type: Some(3), ..z });
+        assert!(!settled_in([4000.0, 0.0, 4000.0], Some(&farm)), "a farm is no settlement");
+        assert!(!settled_in([4000.0, 0.0, 4000.0], None));
+    }
     use dfo_intent::Intent;
     use serde_json::json;
 

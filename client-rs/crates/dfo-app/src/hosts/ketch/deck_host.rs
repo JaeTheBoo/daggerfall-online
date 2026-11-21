@@ -5,13 +5,13 @@
 //! by their frame, the bosun's line, the lodestone - where the deck's pose (dfo-hosts `ketch::deck`, posed by the fight
 //! host) has it; and her lamps at the gain of the zone the eye stands in with the lit things, nearest first.
 //!
-//! The colliders' buckets (the motor's), the clouds' and the steam's billboards, the parts' culling by the eye's zone
-//! and the player's palette for her art are not stood here: see the report's flagged list.
+//! Her art goes up through the player's palette (ART_PAL.COL). The colliders' buckets (the motor's), the clouds' and
+//! the steam's billboards and the parts' culling by the eye's zone are not stood here: see the report's flagged list.
 
 use dfo_hosts::ketch::deck::{lamp_color, lights_near, DeckPose, FrameLook, Light, M4};
 use dfo_render::movers::{MeshView, ViewOf};
 use dfo_render::{Gpu, Lighting, MeshData, MeshDraw, PointLight, Renderer, TexKey};
-use dfo_scene::ketch::art::{ketch_art, KT_ARCHIVE};
+use dfo_scene::ketch::art::{ketch_art, resolve_ketch_art, KT_ARCHIVE};
 use dfo_scene::ketch::model::{build_ketch_ground, build_ketch_parts, build_ketch_ship, Deck};
 use dfo_scene::makers::meshkit::Model;
 
@@ -58,6 +58,16 @@ struct Stood {
     lamps: Vec<dfo_scene::ketch::model::Light>,
 }
 
+/// src/scenes/ketch/ketchDeckHost.js ketchPaletteRgb: ART_PAL.COL's 768 colour bytes, past its header; None without
+/// the game's files (her art keeps its fallback colours).
+fn ketch_palette_rgb() -> Option<Vec<u8>> {
+    let a = dfo_assets::arena2_path()?;
+    let bytes = dfo_scene::build::read_arena2(&a, "ART_PAL.COL").ok()?;
+    let pal = dfo_assets::palette::DfPalette::from_file(&bytes, "ART_PAL.COL").ok()?;
+    let h = pal.header_length();
+    pal.buffer().get(h..h + 768).map(<[u8]>::to_vec)
+}
+
 /// The deck drawn while she is shown.
 #[derive(Default)]
 pub struct KetchDeckHost {
@@ -75,10 +85,10 @@ impl KetchDeckHost {
     }
 
     fn stand(&mut self, gpu: &Gpu, r: &mut Renderer, d: &Deck) -> Result<(), String> {
-        // ketchArtUp: her art in its fallback colours
-        // shortcut: the player's palette (ketchPaletteRgb, resolveKetchArt) is not read; upload through it when
-        // ART_PAL.COL is handed to the hosts
+        // ketchArtUp: her art through the player's palette, or in its fallback colours without one
+        let rgb = ketch_palette_rgb();
         for (rec, a) in ketch_art() {
+            let a = resolve_ketch_art(&a, rgb.as_deref());
             let key = TexKey::new(KT_ARCHIVE as u16, rec as u16, 0);
             r.add_texture(gpu, key, a.albedo.width, a.albedo.height, &a.albedo.rgba, Some(&a.emission.rgba));
         }

@@ -242,6 +242,8 @@ pub fn realm_act(
             let data = vendors.map(|v| &v["data"]);
             let row = data.and_then(|d| d["rows"].as_array()).and_then(|r| r.iter().find(|r| r["id"] == json!(id)));
             let Some(row) = row else { return Some(None) };
+            // the stall's trader; a row of the region's traders carries its own (marketVendors' `vendor`)
+            let vendor = data.map(|d| &d["vendor"]).filter(|v| !v.is_null()).unwrap_or(&row["vendor"]).clone();
             let rid = b.rids.fresh('k')?;
             // vendorBuy: `const hub = marketHubs()[row.region]`, the hubs as they stand (SocialBooks::market_hubs)
             let key = crate::js::stringify(&row["region"]);
@@ -250,7 +252,7 @@ pub fn realm_act(
                 _ => json!({}),
             };
             ar::account_market_buy(&json!({ "character": c, "region": row["region"], "listing": id, "units": 1,
-                "max": row["price"], "hubs": hubs, "currency": "gold", "vendor": data.map_or(Value::Null, |d| d["vendor"].clone()),
+                "max": row["price"], "hubs": hubs, "currency": "gold", "vendor": vendor,
                 "rid": rid }))
             .ok()
         }
@@ -270,6 +272,12 @@ pub fn realm_act(
             ar::account_market_list(&json!({ "character": c, "region": b.region.unwrap_or(0), "kind": "item",
                 "item": item, "pick": pick, "price": price, "hubs": {}, "currency": "gold", "vendor": vendor, "rid": rid }))
             .ok()
+        }
+        // pkg-worldhosts: vendorHost.js vendorCollectGold, marketBook.js collectGold(region): door.gold({ character,
+        // realm, region }) under the realm record's act; the region is the one the player stands in
+        ("vendor", "collectGold") => {
+            let (Some(c), Some(region)) = (ch, arg(0).and_then(|r| r.parse::<i64>().ok())) else { return Some(None) };
+            ar::account_market_gold(&json!({ "character": c, "region": region })).ok()
         }
         _ => return None,
     })

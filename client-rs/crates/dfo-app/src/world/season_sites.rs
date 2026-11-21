@@ -3,8 +3,8 @@
 //! Roads' bands), each heart laid in the scene for the combat list's season frame (hosts/combat/social.rs).
 //!
 //! The lanes past the Bay follow the Bay's (`laneSites`, dfo-ruleso `lane_sites`, over crate::world::theatres' scans).
-//! shortcuts: past the Bay no roads are laid in the app, so a theatre's areas count as landed and its fissures keep
-//! off no road (`R` none); a fissure beside its gate of the day is not given way (`fissureUnderGate`: the gate's
+//! The roads past the Bay are scenes3's (TamrielRoadsHost: its build, `landedIn` and its layer, which the fissures
+//! keep off with the Bay's). shortcut: a fissure beside its gate of the day is not given way (`fissureUnderGate`: the gate's
 //! site of the day is not asked here).
 
 use dfo_events::gate::site::GateScan;
@@ -43,18 +43,6 @@ pub struct SeasonSites {
     lanes: dfo_ruleso::lane_sites::LaneSites,
 }
 
-/// The roads past the Bay as laneSites reads them while none are laid: one build, every box landed.
-struct NoPastRoads;
-
-impl dfo_ruleso::lane_sites::PastRoads for NoPastRoads {
-    fn build(&self) -> f64 {
-        1.0
-    }
-    fn landed_in(&self, _: i64, _: i64, _: i64, _: i64) -> bool {
-        true
-    }
-}
-
 impl SeasonSites {
     /// The Bay's fissures at the relay's clock `now` (ms), each with its heart's spot in the scene laid about pixel
     /// `origin` (seasonHost.js placeOf: the pixel's corner plus its spot). None before the scan is whole.
@@ -63,8 +51,10 @@ impl SeasonSites {
         now: f64,
         scan: Option<&GateScan>,
         th: Option<&super::theatres::Theatres>,
+        past: Option<&crate::hosts::scenes3::tamriel_roads::TamrielRoadsHost>,
         origin: (i32, i32),
     ) -> Vec<Fissure> {
+        let layer = past.map(|p| p.past());
         let Some(at) = season_stage_at(now) else {
             self.list.clear();
             self.key = None;
@@ -80,7 +70,7 @@ impl SeasonSites {
         });
         if self.key != Some((at.n, at.stage)) {
             self.key = Some((at.n, at.stage));
-            let paths = roads.as_ref().map(|net| Paths { net, past: None });
+            let paths = roads.as_ref().map(|net| Paths { net, past: layer.as_deref() });
             // seasonWorld.js onRoad: the heart within FISSURE_ROAD_M of a road's or a track's band
             let on_road = |px: i64, py: i64, spot: [f64; 2], m: f64| {
                 near_road(
@@ -96,16 +86,29 @@ impl SeasonSites {
             self.list = stage_fissures(at.n, at.stage, &bay_scan_of(scan), rn);
         }
         let mut all = self.list.clone();
+        // laneSites: each theatre's fissures once the roads past the Bay are laid over its areas, kept off them
+        let paths = roads.as_ref().map(|net| Paths { net, past: layer.as_deref() });
+        let on_road = |px: i64, py: i64, spot: [f64; 2], m: f64| {
+            near_road(
+                paths.as_ref(),
+                px as i32,
+                py as i32,
+                spot[0] * UNITS_PER_METRE,
+                spot[1] * UNITS_PER_METRE,
+                m * UNITS_PER_METRE,
+            )
+        };
+        let roads_id = layer.as_ref().map_or(0, |l| std::sync::Arc::as_ptr(l) as u64);
         for (i, sc) in th.map_or(&[][..], |t| &t.scans[..]).iter().enumerate() {
             let ask = dfo_ruleso::lane_sites::LaneAsk {
                 n: at.n,
                 stage: at.stage,
                 scan: sc,
                 scan_id: i as u64 + 1,
-                roads: None,
-                roads_id: 0,
-                past: Some(&NoPastRoads),
-                roads_version: 1.0,
+                roads: paths.is_some().then_some(&on_road as OnRoad),
+                roads_id,
+                past: past.map(|p| p as &dyn dfo_ruleso::lane_sites::PastRoads),
+                roads_version: past.map_or(0.0, dfo_ruleso::lane_sites::PastRoads::build),
                 now,
             };
             all.extend(self.lanes.sites(sc.theatre, &ask).iter().cloned());
@@ -140,6 +143,6 @@ mod tests {
         assert_eq!(b.by_region, vec![(3, vec![1205, 1206])]);
         assert_eq!(b.town_at.get(&1205), Some(&0));
         assert_eq!(b.towns[0]["name"], "Ash");
-        assert!(SeasonSites::default().frame(0.0, None, None, (0, 0)).is_empty());
+        assert!(SeasonSites::default().frame(0.0, None, None, None, (0, 0)).is_empty());
     }
 }

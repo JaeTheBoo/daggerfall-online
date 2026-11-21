@@ -89,7 +89,12 @@ pub struct Feed {
     pub seat: S<dyn SeatState>,
     pub broker: S<dyn BrokerState>,
     pub vendors: S<super::vendor_tab::VendorsFeed>, // pkg-panels-trade
-    pub work: S<super::work_tab::WorkFeed>,         // pkg-panels-trade
+    /// The post box's last answer (`/v1/post/box`) and the pieces read (`/v1/post/read`'s `data.post`).
+    pub post_box: Option<serde_json::Value>,
+    pub post_read: Vec<serde_json::Value>,
+    /// What the season window reads past the clock (seasonBookModel's `boards`, `signedIn`); None offline.
+    pub season: Option<serde_json::Value>,
+    pub work: S<super::work_tab::WorkFeed>, // pkg-panels-trade
     pub stable: S<dyn HoldingsState>,
     pub family: S<dyn FamilyState>,
     pub account: S<dyn AccountState>,
@@ -143,6 +148,12 @@ pub struct Feed {
     pub town: S<dyn TownState>,
     /// The town the player stands in (the app sets it from the place it loaded).
     pub town_map: Option<crate::places::TownMap>,
+    /// pkg-screens: the Screenshots pane's gallery (shotsPane.js renderShotsPane's reads), None until read.
+    pub shots: Option<dfo_ui_panes::shots::ShotsData>,
+    /// pkg-screens: each kept shot's id and its thumbnail and full picture (PNG), read with `shots`.
+    pub shot_pictures: crate::host::shots::ShotPictures,
+    /// pkg-screens: the card table panel's model while seated (cardTableHud.js cardHudModel).
+    pub card_hud: Option<dfo_arena::card::hud::HudModel>,
     /// The town panel under the compass (townPanelHost.js), None outside a settlement.
     pub town_panel: Option<dfo_ui_hud::town_panel::TownView>,
     /// The journal's quests as the map marks them (questLens's views) and the followed quest's id.
@@ -169,6 +180,11 @@ pub struct Feed {
     pub plunder: S<dyn PlunderState>,
     pub yard: S<dyn YardState>,
     pub fleet: S<dyn FleetState>,
+    /// The carving each of my ships wears and the paint it takes, by her number (the Fleet ledger's `figurehead`, none 0;
+    /// her livery's accent).
+    pub fleet_carvings: std::collections::BTreeMap<String, (usize, i64)>,
+    /// The plan of a ship's deck, while the Fleet page's Deck has it open (panels::deckplan).
+    pub deck_plan: Option<super::deckplan::DeckPlanFeed>,
     pub gate_bar: Option<GateBar>,
     pub gate_ground: Option<GroundIn>,
     pub gate_title: Option<GateTitle>,
@@ -205,11 +221,20 @@ pub struct Feed {
     pub profile_card: Option<(String, ProfileView)>,
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
+    /// arenaGate.js atGate: outdoors near the Arena's Herald.
+    pub at_arena_gate: bool,
+    /// Each sworn revenant's sky by its id, and the id a companion's Stars chose (firmamentOver.js:revenantStarsOver).
+    pub rvn_skies: Vec<(String, Box<dyn SkyState>)>,
+    pub sky_pick: std::cell::RefCell<Option<String>>,
     /// The captain's stars: the sky, the captain's level and points, and the ledger's tree.
     pub captain: Option<dfo_ui_desk::captain::CaptainSkyData>,
+    /// The Holdings tab's Captain page (captainPageHost.js `model`): crowns, marque, contracts, charts and the log.
+    pub captain_page: Option<dfo_ui_panes::captain::CaptainModel>,
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,
+    /// pkg-dungeon-windows: the Arena window's board and the page its door names (arenaWindow.js).
+    pub arena: Option<Box<super::arena::ArenaDoor>>,
     // dfo-ui-panes (the classic doors)
     /// The bank's ledger: the account, the purse and the loan as the window prints them.
     pub bank_ledger: Option<dfo_ui_panes::classic::bank::BankView>,
@@ -260,4 +285,14 @@ pub struct WildFeed {
     pub places: Vec<ZonePlace>,
     pub legend: Legend,
     pub words: Box<dyn ZoneWords>,
+}
+
+impl Feed {
+    /// The sky the Stars window shows: the chosen revenant's, else the first sworn one's, else `sky`.
+    // CLIENT-DECIDES: with no companion chosen yet (a sky opened from elsewhere) the first sworn one listed shows.
+    pub fn sky_now(&self) -> Option<&dyn SkyState> {
+        let pick = self.sky_pick.borrow();
+        let chosen = self.rvn_skies.iter().find(|(id, _)| Some(id) == pick.as_ref()).or(self.rvn_skies.first());
+        chosen.map(|(_, s)| s.as_ref()).or(self.sky.as_deref())
+    }
 }

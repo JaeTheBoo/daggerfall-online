@@ -6,9 +6,10 @@
 //! Departures, named: a POI stands whole once its bytes are held, stands kept to the 4 ms budget a frame between
 //! POIs (the JS steps within one);
 //! a part's picture is its material's baked albedo (poiRuntime.js bakeAlbedoSteps and bleedClearSteps, dfo-rulesn
-//! `poi_bakes`) with no emission map drawn (no emissive slot in the scene pass), no sampler and no blend sort; the part's
-//! scale rides in its model matrix; no shadow. Its colliders ([`PoiStand::colliders`]) and lights
-//! ([`PoiStand::lights`]) are the client's to file and light. The bytes come in through [`PoiStand::assets`]:
+//! `poi_bakes`) with its emission map (bakeEmissionSteps) as its glow, and no sampler and no blend sort; the part's
+//! scale rides in its model matrix; a part casts the sun's shadow while its `shadow` holds. Its colliders
+//! ([`PoiStand::colliders`]) and lights ([`PoiStand::lights`]) are the client's to file and light. The bytes come in
+//! through [`PoiStand::assets`]:
 //! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
@@ -48,10 +49,14 @@ struct Stood {
     doc: Value,
     draft: bool,
     meshes: Vec<MeshData>,
+    /// Each part's `collide === 'mesh'` (poiHost.js loadSteps `collide`): only those are filed in the collider.
+    collide: Vec<bool>,
     /// pkg-worldhosts: its lights in the scene (poiHost.js `lightsOf` over `placeMatrix`, the pixel's corner added).
     lights: Vec<(dfo_render::PointLight, bool)>,
-    /// Which parts are solid (poiHost.js `collide`: the part's `collide` is 'mesh').
-    collide: Vec<bool>,
+    // pkg-worldhosts-passes
+    /// Each mesh's part casts into the sun's shadow maps (the part's `shadow`, poiHost.js drawSeen's NO_SHADOW).
+    casts: Vec<bool>,
+    // pkg-worldhosts-passes end
     /// The height it was placed at (NaN: no ground under it yet).
     y: f64,
 }
@@ -74,6 +79,32 @@ pub struct PoiStand {
     sent: HashMap<String, TexKey>,
     /// The shas a wanted POI waits on, for the loop that asks the service.
     pub missing: Vec<String>,
+    /// A POI part way through its stand: the document and the parts' meshes decoded so far (poiHost.js loadSteps).
+    loading: HashMap<String, (Value, Vec<PoiMesh>)>,
+}
+
+/// poiHost.js `turn`: the frame's stand work, a step at a time while the budget lasts, at least one.
+struct Turn {
+    clock: std::time::Instant,
+    units: usize,
+}
+
+impl Turn {
+    fn new() -> Turn {
+        Turn { clock: std::time::Instant::now(), units: 0 }
+    }
+    /// Whether the budget is spent (a step was taken and the time is up).
+    fn spent(&self) -> bool {
+        self.units > 0 && self.clock.elapsed().as_secs_f64() * 1000.0 >= POI_STAND_BUDGET_MS
+    }
+    /// poiHost.js `turn`: one more step, when the budget lasts.
+    fn take(&mut self) -> bool {
+        if self.spent() {
+            return false;
+        }
+        self.units += 1;
+        true
+    }
 }
 
 impl PixelHost for PoiStand {
@@ -109,12 +140,13 @@ impl PoiStand {
         });
         let mut changed = before != self.standing.len();
         self.missing.clear();
-        // pkg-worldhosts: poiHost.js POI_STAND_BUDGET_MS - stands this frame while the budget lasts, at least one
-        // (shortcut: a stand runs whole, so the budget is checked between stands, not between a bake's slices)
-        let clock = std::time::Instant::now();
-        let mut stood = 0usize;
+        self.loading.retain(|id, (doc, _)| want.get(id).is_some_and(|(e, _)| e.doc == *doc));
+        // poiHost.js stepWork: the stand work is steps (a part's mesh decoded, the models made), POI_STAND_BUDGET_MS
+        // of them a frame and at least one; a stand cut off keeps its decoded parts for the next frame.
+        // shortcut: a part's picture bakes in one step, not in the bake's slices; upgrade if a big texture stalls.
+        let mut turn = Turn::new();
         for (id, (e, corner)) in want {
-            if stood > 0 && clock.elapsed().as_secs_f64() * 1000.0 >= POI_STAND_BUDGET_MS {
+            if turn.spent() {
                 break;
             }
             if self.failed.get(&id).is_some_and(|&t| now - t < POI_RETRY_MS) {
@@ -135,9 +167,8 @@ impl PoiStand {
             if !y.is_finite() {
                 continue;
             }
-            stood += 1;
-            match self.stand(&e, t, y) {
-                Ok(Some(meshes)) => {
+            match self.stand(&id, &e, t, y, &mut turn) {
+                Ok(Some((meshes, casts))) => {
                     self.failed.remove(&id);
                     let pl = dfo_actors::poi::runtime::place_matrix(&place, y);
                     let lights = dfo_actors::poi::runtime::lights_of(&e.doc, &pl)
@@ -149,10 +180,11 @@ impl PoiStand {
                         })
                         .zip(dfo_actors::poi::runtime::lights_of(&e.doc, &pl).iter().map(|l| js_truthy(&l.flicker)))
                         .collect();
-                    let collide = (e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice).iter())
+                    let collide = parts_of(&e.doc)
+                        .iter()
                         .map(|p| p.get("collide").and_then(Value::as_str) == Some("mesh"))
                         .collect();
-                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, lights, collide, y });
+                    self.standing.insert(id, Stood { doc: e.doc, draft: e.draft, meshes, casts, lights, collide, y });
                     changed = true;
                 }
                 Ok(None) => {}
@@ -195,53 +227,91 @@ impl PoiStand {
         out
     }
 
-    /// pkg-worldhosts: each standing POI's solid parts for the motor's collider (poiHost.js `collide`), by the POI's id
-    /// and the part's index.
-    pub fn colliders(&self) -> impl Iterator<Item = (String, &MeshData)> {
-        self.standing.iter().flat_map(|(id, s)| {
-            s.meshes
-                .iter()
-                .enumerate()
-                .filter(|(k, _)| s.collide.get(*k).copied().unwrap_or(false))
-                .map(move |(k, m)| (format!("{id}:{k}"), m))
-        })
+    /// pkg-worldhosts: each standing POI's parts for the motor's collider, by the POI's id (poiHost.js `fileColliders`).
+    /// Each part comes with whether it collides.
+    pub fn colliders(&self) -> impl Iterator<Item = (&String, &[MeshData], &[bool])> {
+        self.standing.iter().map(|(id, s)| (id, s.meshes.as_slice(), s.collide.as_slice()))
     }
+
+    // pkg-worldhosts-passes
+    /// The POIs' meshes standing now with whether each casts a shadow, in [`Self::meshes`]' order (dfo-render
+    /// `Renderer::set_no_cast` takes the ones that do not).
+    pub fn meshes_casting(&self) -> impl Iterator<Item = (&MeshData, bool)> {
+        self.standing.values().flat_map(|s| s.meshes.iter().zip(s.casts.iter().copied()))
+    }
+    // pkg-worldhosts-passes end
 
     /// The pictures made since the last call.
     pub fn textures(&mut self) -> Vec<TextureData> {
         std::mem::take(&mut self.textures)
     }
 
-    /// One POI's parts placed at height `y` in the pixel whose translation is `t`; None while a byte is not held.
-    fn stand(&mut self, e: &FeedEntry, t: [f64; 3], y: f64) -> Result<Option<Vec<MeshData>>, String> {
-        let parts = e.doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
-        let mut meshes = Vec::new();
-        for p in parts {
-            let sha = p.get("mesh").and_then(Value::as_str).unwrap_or_default();
-            let Some(bytes) = self.assets.get(sha) else {
-                self.missing.push(sha.to_string());
-                continue;
-            };
-            meshes.push(decode_poi_mesh(bytes).map_err(|w| format!("part {}: {w}", p["key"]))?);
-        }
-        if !self.missing.is_empty() {
+    /// One POI's parts placed at height `y` in the pixel whose translation is `t`; None while a byte is not held or
+    /// the frame's budget ran out (poiHost.js loadSteps: a part's mesh decoded a step, the models a step).
+    fn stand(
+        &mut self,
+        id: &str,
+        e: &FeedEntry,
+        t: [f64; 3],
+        y: f64,
+        turn: &mut Turn,
+    ) -> Result<Option<Parts>, String> {
+        let parts = parts_of(&e.doc);
+        let missing: Vec<String> = parts
+            .iter()
+            .map(|p| p.get("mesh").and_then(Value::as_str).unwrap_or_default())
+            .filter(|sha| self.assets.get(sha).is_none())
+            .map(str::to_string)
+            .collect();
+        if !missing.is_empty() {
+            self.missing.extend(missing);
             return Ok(None);
+        }
+        let (_, meshes) = self.loading.entry(id.to_string()).or_insert_with(|| (e.doc.clone(), Vec::new()));
+        while meshes.len() < parts.len() {
+            if !turn.take() {
+                return Ok(None);
+            }
+            let p = &parts[meshes.len()];
+            let bytes = self.assets.get(p.get("mesh").and_then(Value::as_str).unwrap_or_default()).unwrap_or_default();
+            match decode_poi_mesh(bytes) {
+                Ok(m) => meshes.push(m),
+                Err(w) => {
+                    self.loading.remove(id);
+                    return Err(format!("part {}: {w}", p["key"]));
+                }
+            }
+        }
+        if !turn.take() {
+            return Ok(None);
+        }
+        let Some((_, meshes)) = self.loading.remove(id) else { return Ok(None) };
+        // The looks first: a picture not held keeps the decoded parts for when it is.
+        let mut looks = Vec::with_capacity(parts.len());
+        for p in parts {
+            let materials = p.get("materials").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+            let mut keys = Vec::new();
+            for m in materials {
+                let Some(k) = self.look(m) else {
+                    self.loading.insert(id.to_string(), (e.doc.clone(), meshes));
+                    return Ok(None);
+                };
+                keys.push((k, m.get("twoSided").and_then(Value::as_bool).unwrap_or(false)));
+            }
+            looks.push(keys);
         }
         let bounds: Vec<_> =
             meshes.iter().map(|m| (m.bounds_min.map(|v| v as f64), m.bounds_max.map(|v| v as f64))).collect();
         let placed = place_parts(&e.doc, y, &bounds);
         let mut out = Vec::new();
-        for ((p, mesh), at) in parts.iter().zip(&meshes).zip(&placed) {
+        // pkg-worldhosts-passes: each part's `shadow` (absent or false: none, poiHost.js `p.shadow ? undefined : NO_SHADOW`)
+        let casts = parts.iter().map(|p| p.get("shadow").and_then(Value::as_bool).unwrap_or(false)).collect();
+        // pkg-worldhosts-passes end
+        for ((mesh, keys), at) in meshes.iter().zip(&looks).zip(&placed) {
             let (model, _) = scene_part(at, t);
-            let materials = p.get("materials").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
-            let mut keys = Vec::new();
-            for m in materials {
-                let Some(k) = self.look(m) else { return Ok(None) };
-                keys.push((k, m.get("twoSided").and_then(Value::as_bool).unwrap_or(false)));
-            }
-            out.push(part_mesh(mesh, &keys, model, det3(&at.local) < 0.0));
+            out.push(part_mesh(mesh, keys, model, det3(&at.local) < 0.0));
         }
-        Ok(Some(out))
+        Ok(Some((out, casts)))
     }
 
     /// A material's picture's key, made once a look (its colour over its texture); None while the texture is not held.
@@ -267,15 +337,59 @@ impl PoiStand {
             None => (1, 1, vec![255; 4]),
         };
         let key = TexKey::new(POI_ARCHIVE, self.book.record_of(&look) as u16, 0);
-        self.textures.push(TextureData::plain(
-            key,
-            image.0,
-            image.1,
-            albedo(image.2, image.0 as usize, image.1 as usize, m),
-        ));
+        // pkg-worldhosts-passes: the emission map (poiRuntime.js bakeEmissionSteps) as the picture's glow
+        let glow_image = match m.get("emissive").and_then(Value::as_str) {
+            Some(sha) => {
+                let Some(bytes) = self.assets.get(sha) else {
+                    self.missing.push(sha.to_string());
+                    return None;
+                };
+                crate::panels::decode_png_bytes(bytes).ok().map(|i| (i.width, i.height, i.rgba))
+            }
+            None => None,
+        };
+        let glow = emission(glow_image, (image.0, image.1), m);
+        let (w, h) = (image.0 as usize, image.1 as usize);
+        let mut td = TextureData::plain(key, image.0, image.1, albedo(image.2, w, h, m));
+        td.glow = glow;
+        self.textures.push(td);
+        // pkg-worldhosts-passes end
         self.sent.insert(look, key);
         Some(key)
     }
+}
+
+// pkg-worldhosts-passes
+/// A POI's part meshes and whether each casts a shadow.
+type Parts = (Vec<MeshData>, Vec<bool>);
+
+/// bakeEmissionSteps (dfo-rulesn poi_bakes::bake_emission): the emissive picture (`glow`, decoded) times the emissive
+/// colour at the albedo's size, its rows turned back to the decoded order the albedo keeps. None for a material that
+/// emits nothing, or for an emissive picture whose size is not the albedo's (the glow layer shares its texture's).
+fn emission(glow: Option<(u32, u32, Vec<u8>)>, size: (u32, u32), m: &Value) -> Option<Vec<u8>> {
+    use dfo_rulesn::poi_bakes::{bake_emission, Picture, PoiMaterial};
+    let list = |k: &str| {
+        m.get(k).and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(f64::NAN)).collect())
+    };
+    let mat = PoiMaterial {
+        emissive: m.get("emissive").and_then(Value::as_str).is_some(),
+        emissive_color: list("emissiveColor"),
+        ..Default::default()
+    };
+    if glow.as_ref().is_some_and(|g| (g.0, g.1) != size) {
+        eprintln!("dfo-app: a POI's emissive picture is not its texture's size; it is drawn without its glow");
+        return None;
+    }
+    let pic = glow.map(|(w, h, data)| Picture { width: w as usize, height: h as usize, data });
+    let (bw, bh, c) = bake_emission(pic.as_ref(), &mat, (size.0 as usize, size.1 as usize))?;
+    let row = bw * 4;
+    Some((0..bh).rev().flat_map(|y| c[y * row..(y + 1) * row].iter().copied()).collect())
+}
+// pkg-worldhosts-passes end
+
+/// A document's parts.
+fn parts_of(doc: &Value) -> &[Value] {
+    doc.get("parts").and_then(Value::as_array).map_or(&[][..], Vec::as_slice)
 }
 
 /// The material as dfo-rulesn's bakes read it (poiRuntime.js: `color`, `alpha`, `cutoff`, `emissive`,
@@ -382,6 +496,9 @@ mod tests {
         assert!(h.frame(&flat, 0.0));
         let m: Vec<_> = h.meshes().collect();
         assert_eq!(m.len(), 1);
+        // pkg-worldhosts-passes: the part's `shadow: false` rides beside its mesh
+        assert_eq!(h.meshes_casting().map(|(_, c)| c).collect::<Vec<_>>(), [false]);
+        // pkg-worldhosts-passes end
         // snap: the ground (12) plus its place's y (0.5), at its pixel's corner plus its place.
         assert_eq!([m[0].model[12], m[0].model[13], m[0].model[14]], [-719.2, 12.5, 609.6]);
         let tex = h.textures();
@@ -409,4 +526,15 @@ mod tests {
         assert!(h.frame(&|_, _| Some(0.0), 0.0), "the same build in a new colour stands again");
         assert_eq!(h.textures().len(), 2);
     }
+
+    // pkg-worldhosts-passes
+    #[test]
+    fn an_emissive_colour_bakes_a_glow_and_a_plain_material_none() {
+        let m = serde_json::json!({ "emissiveColor": [1.0, 0.5, 0.0] });
+        let g = emission(None, (1, 1), &m).expect("a colour alone glows");
+        assert_eq!(&g[..3], &[255, 128, 0]);
+        assert!(emission(None, (1, 1), &serde_json::json!({})).is_none());
+        assert!(emission(Some((2, 2, vec![255; 16])), (1, 1), &m).is_none(), "a size not the texture's");
+    }
+    // pkg-worldhosts-passes end
 }

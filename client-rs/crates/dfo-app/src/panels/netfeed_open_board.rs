@@ -10,7 +10,6 @@ use dfo_assets::maps::{MapsFile, REGION_NAMES};
 use dfo_intent::{Place, WorldSource};
 use dfo_net::intent::NetWorld;
 use dfo_net::ui::inbound_open::Town;
-use dfo_net::ui::social::SeatLine as NetSeatLine;
 use dfo_ui_social::notices::{
     BoardRead, Card, GuildBoard, GuildBoardEmpty, Me, Note, NotesRead, NoticeState, Poster, Seal, WorkRead, Writ,
 };
@@ -41,8 +40,16 @@ fn town_of(region: &str, location: &str) -> Town {
         t.map_id = Some(loc.map_table_data.map_id as i64);
         let v = serde_json::to_value(&loc).unwrap_or(Value::Null);
         let name_of = |r: i64| dfo_rulesd::systems::town::seats::default_region_name(r);
-        // shortcut: no hub test (regionHubs.byMapId); a hub seat reads as a plain one until the hubs are ported
-        t.seat = dfo_rulesd::systems::town::seats::seat_of_location(&v, &name_of, &|_| false);
+        // world.js townSeats' isHub: regionHubs.byMapId (regionHubs.js pickRegionHubs) over the region's own rows; one
+        // region's rows decide its hub, so only this region's are read
+        let rows: Vec<Value> = (0..reg.location_count as usize)
+            .filter_map(|i| maps.location_in(&reg, ri, i).ok())
+            .filter_map(|l| serde_json::to_value(&l).ok())
+            .collect();
+        let hubs =
+            dfo_realm::region::hubs::pick_region_hubs(&rows, &dfo_realm::region::hubs::region_name_of, &|_| true);
+        let is_hub = |k: u32| hubs.by_map_id.iter().any(|(m, _)| *m == k);
+        t.seat = dfo_rulesd::systems::town::seats::seat_of_location(&v, &name_of, &is_hub);
     });
     t
 }
@@ -52,6 +59,8 @@ fn town_of(region: &str, location: &str) -> Town {
 pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     let here = match world.view().place.clone() {
         Some(Place::Exterior { region, location, .. }) if !location.is_empty() => Some((region, location)),
+        // the net world's street names no town: MAPS's row on the pixel does (townPanelHost.js panelTownOf)
+        Some(Place::Exterior { px, py, .. }) => maps_names(px, py),
         // a building's room keeps the street's town
         Some(Place::Interior { .. }) => world.open.town.as_ref().map(|t| t.names.clone()),
         _ => None,
@@ -94,7 +103,14 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         return;
     }
     // noticeWindow.js load: `seenAtOpen = book.seenAt(map)`, then `book.markSeen(map)` (noticeBook.js: the newest `at`)
-    // shortcut: the marks live for the session, not in the page's storage; keep them in the app's store to upgrade
+    // CLIENT-DECIDES: the marks are kept in the config folder's notice_seen.json, as the JS keeps them in the page's storage
+    let path = crate::store::config_dir().map(|d| d.join("notice_seen.json"));
+    if world.open.seen_at.is_empty() {
+        let kept = path.as_ref().and_then(|p| std::fs::read_to_string(p).ok());
+        let kept: std::collections::HashMap<String, f64> =
+            kept.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        world.open.seen_at.extend(kept.into_iter().filter_map(|(k, v)| Some((k.parse().ok()?, v))));
+    }
     let map = town.map_id.unwrap_or(0);
     let data = world.open.board.as_ref().and_then(|r| r.as_ref().ok());
     if let (Some(d), None) = (data, world.open.seen_open) {
@@ -102,6 +118,14 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         let ats = ["notices", "notes"].into_iter().filter_map(|k| d[k].as_array()).flatten();
         let newest = ats.filter_map(|x| x["at"].as_f64()).fold(0.0, f64::max);
         world.open.seen_at.insert(map, newest);
+        let out: std::collections::HashMap<String, f64> =
+            world.open.seen_at.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+        if let (Some(p), Ok(text)) = (path.as_ref(), serde_json::to_string(&out)) {
+            if let Some(d) = p.parent() {
+                let _ = std::fs::create_dir_all(d);
+            }
+            let _ = std::fs::write(p, text);
+        }
     }
     // the boards' times are the service's wall clock, seconds
     let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
@@ -121,6 +145,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
         bounty: true,
         rumour: world.open.rumour.clone(),
         gate: world.open.gate_card.clone(),
+        sd: world.open.sd_card.clone(),
     }));
     let ok = |r: &Option<Result<Value, String>>| r.as_ref().and_then(|r| r.as_ref().ok()).cloned();
     let (forts, gifts) = (ok(&world.open.forts), ok(&world.open.gifts));
@@ -128,22 +153,28 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld, items: Vec<Value>) {
     let b = &mut world.books.social;
     let (mut orders, mut chronicle) = (Vec::new(), Vec::new());
     if let (Some(seat), Some(d)) = (town.seat.as_ref(), data.as_ref()) {
-        use crate::panels::seat_open::{orders as orders_of, Field, Typed};
+        use crate::panels::seat_open::{orders as orders_of, Typed};
         let o = &mut world.open;
-        let mut typed = Typed { tithe: o.seat_tithe, edict: o.seat_edict.clone(), ..Typed::default() };
+        let [day, hour, aside] = o.seat_more;
+        let mut typed = Typed {
+            tithe: o.seat_tithe,
+            edict: o.seat_edict.clone(),
+            day: day.map(|d| d as usize),
+            hour: hour.map(|h| h as usize),
+            aside,
+            ..Typed::default()
+        };
         // a stepper press: which field its line holds, then the lines read again with it applied
         if let Some((i, dir)) = o.seat_step.take() {
             let mut scratch = b.draft.clone();
-            let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut scratch, &mut typed.clone());
-            typed.step_on = match pairs.get(i).map(|p| &p.1) {
-                Some(NetSeatLine::Tithe) => Some(Field::Tithe),
-                Some(NetSeatLine::Edict) => Some(Field::Edict),
-                _ => None,
-            };
+            let mut laid = typed.clone();
+            orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut scratch, &mut laid);
+            typed.step_on = laid.fields.get(i).copied().flatten();
             typed.dir = dir;
         }
         let pairs = orders_of(seat, d, forts.as_ref(), gifts.as_ref(), &mut b.draft, &mut typed);
         (o.seat_tithe, o.seat_edict) = (typed.tithe, typed.edict);
+        o.seat_more = [typed.day.map(|d| d as i64), typed.hour.map(|h| h as i64), typed.aside];
         b.seat_orders = pairs.iter().map(|(_, n)| n.clone()).collect();
         orders = pairs.into_iter().map(|(l, _)| l).collect();
         chronicle = crate::panels::seat_open::chronicle(seat, d);
@@ -207,13 +238,15 @@ struct NetNotice {
     seen_at: Option<f64>,
     /// The pack's records (craftWritHost.js `player().items`).
     items: Vec<Value>,
-    /// questlineOffers.js board: the lines on offer here, `(id, title)`.
-    lines: Vec<(String, String)>,
+    /// questlineOffers.js board: the lines on offer here, `(id, title, giver, letter)`.
+    lines: Vec<(String, String, String, String)>,
     /// The reader's guild board (`accountBoard.guildRead`), None while it is read.
     guild_board: Option<Result<Value, String>>,
     /// The town's rumour rows and the gate's card (world.js townPanel news, noticeGateCard).
     rumour: Vec<String>,
     gate: Option<(String, String)>,
+    /// The Super dungeon's card (world.js noticeSdCard).
+    sd: Option<(String, String)>,
     /// Whether a bounty board stands in the town (townPanelHost.js `host.bounty()`).
     bounty: bool,
 }
@@ -242,21 +275,20 @@ impl NoticeState for NetNotice {
             bounty_line: self.bounty,
             rumour: self.rumour.clone(),
             gate: self.gate.clone(),
-            // shortcut: a Super dungeon's card (world.js noticeSdCard) waits on the Hollow's site (sdOmen.js sdMapMark),
-            // which no world scan stands in this client; feed it with the Hollows' lanes
-            ..BoardRead::default()
+            sd: self.sd.clone(),
         }
     }
     // noticeWindow.js boardBody's Help wanted: each line on offer, under the town's seal, taken with Take it
-    // shortcut: the letter's words (firstLetterTokens) and the giver's name are not read; the card says the line's title
+    // the card is the giver's letter (firstLetterTokens, letterText) from the giver (`from: l.giver`)
     fn questlines(&self) -> Vec<Card> {
         self.lines
             .iter()
-            .map(|(id, title)| Card {
+            .map(|(id, title, giver, text)| Card {
                 key: format!("ql:{id}"),
                 seal: Seal::Town,
                 subject: title.clone(),
-                body: "A questline. Take it to begin it.".into(),
+                body: text.clone(),
+                from: Some(giver.clone()).filter(|g| !g.is_empty()),
                 line: true,
                 ..Card::default()
             })
@@ -637,6 +669,30 @@ impl SeatState for NetSeat {
     }
 }
 
+/// MAPS.BSA's region and place names on world pixel `(px, py)`, read once from ARENA2.
+// BAY-OWN: MAPS.BSA's rows are the Bay's own data; a town past the Bay names none here, as the town panel's index
+fn maps_names(px: i32, py: i32) -> Option<(String, String)> {
+    use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile, REGION_NAMES};
+    use dfo_travel::world::world_pixel_key;
+    use std::collections::HashMap;
+    static AT: std::sync::OnceLock<HashMap<i64, (String, String)>> = std::sync::OnceLock::new();
+    let at = AT.get_or_init(|| {
+        let mut at = HashMap::new();
+        let Some(bytes) = dfo_assets::arena2_path().and_then(|a| crate::places::maps_bytes(&a).ok()) else { return at };
+        let [m, c, p] = &bytes;
+        let Ok(maps) = MapsFile::new(m, c, p) else { return at };
+        for r in 0..maps.region_count() {
+            let (Ok(reg), Some(rn)) = (maps.region(r), REGION_NAMES.get(r)) else { continue };
+            for (e, name) in reg.map_table.iter().zip(&reg.map_names) {
+                let (x, y) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
+                at.entry(world_pixel_key(i64::from(x), i64::from(y))).or_insert_with(|| (rn.to_string(), name.clone()));
+            }
+        }
+        at
+    });
+    at.get(&world_pixel_key(i64::from(px), i64::from(py))).cloned()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -654,11 +710,12 @@ mod tests {
             now_s: 0.0,
             seen_at: Some(5.0),
             items: Vec::new(),
-            lines: vec![("intro".into(), "A Line".into())],
+            lines: vec![("intro".into(), "A Line".into(), "a herald".into(), "Come.".into())],
             guild_board: None,
             bounty: true,
             rumour: vec!["The king is ill.".into()],
             gate: Some(("Dagon's Breach".into(), "Near X.".into())),
+            sd: None,
         };
         assert_eq!(n.questlines()[0].key, "ql:intro");
         assert!(n.guild_board().is_none());

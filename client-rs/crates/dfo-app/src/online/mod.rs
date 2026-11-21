@@ -4,13 +4,22 @@
 //! src/player/motor.js does; the game server replays the same inputs and corrects it. The window's sign-in and pick
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
+pub mod arena; // pkg-dungeon-windows
 pub mod counter;
+pub mod court;
 pub mod driver;
+// shortcut: the office, strand and gather rows are tested but not yet fed to the yard window; drop the allow
+// once the yard window reads them.
+#[allow(dead_code)]
 pub mod ether;
+// No dish is eaten online yet, so the feast door has no caller outside its tests.
+#[allow(dead_code)]
+pub mod feast; // pkg-dungeon-prof
 pub mod front;
 pub mod ground;
 pub mod prof;
-// pkg-winrows-profwords
+pub mod prof_craft; // pkg-dungeon-prof
+                    // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
 pub mod sea;
@@ -26,10 +35,12 @@ pub mod world_state;
 // pkg-winrows-wsbook2
 pub mod town_book;
 // pkg-winrows-spawnsrc
-mod trade_hold;
-pub mod wild_book; // pkg-panels-trade
-                   // pkg-winrows-lastrows
+mod trade_hold; // pkg-panels-trade
+pub mod wild_book;
+// pkg-winrows-lastrows
 pub mod legacy_feet;
+// pkg-worldhosts-passes
+pub mod marks;
 // pkg-winrows-rulesx: the port towns near the player
 pub mod harbour_rows;
 // pkg-winrows-timers: the event board's online answers
@@ -39,6 +50,8 @@ pub mod timers_rows;
 mod local_play;
 // pkg-winrows-towntalk2
 pub mod talk_feed;
+// pkg-winrows-pastbay
+pub mod past_places;
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -67,7 +80,7 @@ impl HeightSource for Flat {
 
 /// world.js campToWire, the inverse of `world::online::camp_to_scene`: a scene point as the wire's native world point,
 /// the scene's origin being pixel `origin`'s corner.
-fn scene_to_native(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
+pub(crate) fn scene_to_native(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
     let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
     [p[0] * SCENE_MAP_RATIO + cx, p[1], p[2] * SCENE_MAP_RATIO + cz]
 }
@@ -166,10 +179,19 @@ pub struct OnlineWorld {
     http: reqwest::Client,
     /// The region the player last stood in outdoors (REGION_NAMES' index, -1 before any): the bank's.
     region: i64,
+    // pkg-worldhosts-passes
+    /// This device's Marks at the Bank (marksBook.js), and whether the bank's ledger was up last tick.
+    marks: marks::MarksBook,
+    bank_was_up: bool,
+    // pkg-worldhosts-passes end
     /// The held map's world sheet, read once at the first frame in the world (None inside: no ARENA2).
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    /// pkg-dungeon-windows: the arena hall's link and the floor rooms (arena.rs).
+    arena: arena::ArenaLinks,
+    /// pkg-dungeon-prof: a craft pressed at a station and its answer (prof_craft.rs).
+    crafts: prof_craft::Crafts,
     /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
     towns: Option<towns::Towns>,
     // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
@@ -194,6 +216,14 @@ impl OnlineWorld {
     /// The region the player last stood in outdoors (REGION_NAMES' index, -1 before any).
     pub fn region_index(&self) -> i64 {
         self.region
+    }
+    /// pkg-dungeon: the motor as the PvP rules read it (pvpRulesHost.js tick): grounded, levitating, riding.
+    pub fn motor_state(&self) -> (bool, bool, bool) {
+        self.motor.as_ref().map_or((true, false, false), |m| (m.grounded, m.levitating(), m.riding()))
+    }
+    /// pkg-dungeon: the relay referees the open zone (online.js `wildOk`).
+    pub fn wild_ok(&self) -> bool {
+        self.driver.relay.as_ref().is_some_and(|r| r.wild_ok())
     }
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
@@ -232,10 +262,14 @@ impl OnlineWorld {
             stream: Default::default(),
             http: reqwest::Client::new(),
             region: -1,
+            marks: marks::MarksBook::default(), // pkg-worldhosts-passes
+            bank_was_up: false,                 // pkg-worldhosts-passes
             // pkg-winrows-profwords
             prof_rows: Default::default(),
             sheet: None,
             counter: Default::default(),
+            arena: Default::default(),  // pkg-dungeon-windows
+            crafts: Default::default(), // pkg-dungeon-prof
             towns: None,
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
@@ -286,6 +320,25 @@ impl OnlineWorld {
         self.world.set_room(Some(room.clone()), Vec::new());
         self.driver.served.push(("setStoodRoom", serde_json::json!(room)));
         self.driver.room = Some(room);
+    }
+
+    /// worldModes.js hallOfRecordsHere: the seats keep a Hall of Records in the town the player stands in.
+    pub fn records_here(&self) -> bool {
+        self.records_seat().is_some()
+    }
+
+    fn records_seat(&self) -> Option<serde_json::Value> {
+        let id = self.world.open.town.as_ref()?.map_id?;
+        self.world.seats.seat_here(&serde_json::json!(id)).cloned()
+    }
+
+    /// A press on a palace's Hall of Records shelf (worldModes.js openShelf): its Chronicle read.
+    pub fn read_records(&mut self) {
+        let now = self.now();
+        match self.records_seat() {
+            Some(seat) => self.driver.read_records(seat, now),
+            None => self.world.notice("The Hall of Records cannot be read now."),
+        }
     }
 
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
@@ -378,10 +431,7 @@ impl OnlineWorld {
                     id: p.id.clone(),
                     name: p.name.as_str().unwrap_or("").to_owned(),
                     sub: p.sub.clone(),
-                    feet: {
-                        let p = [n("x")?, n("y")?, n("z")?];
-                        origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o))
-                    },
+                    feet: peer_feet(&p.pose, origin)?,
                     concealed: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
                     monsters: self.world.foes.threats_of(&p.id),
                 })
@@ -401,6 +451,41 @@ impl OnlineWorld {
     /// The origin pixel a peer's pose is put in this page's scene by: the open air's, None in a dungeon's own frame.
     pub fn peer_origin(&self) -> Option<(i32, i32)> {
         self.origin.filter(|_| !self.inside)
+    }
+
+    // pkg-dungeon
+    /// The aura host's peers (auraHost.js frame's `seen`): my relay's peers with a pose and an aura or a kit, at their
+    /// feet; a concealing pose (`cv`) wears none. `origin` as [`Self::staff_tagged`].
+    /// A peer stands at its sprite's own feet (the drawn mobile's, [`peer_feet`]), lifted into a dragon's seat when it
+    /// rides one (world.js `peerLift`: dragonAuraLift of the rider sprite's height, none drawn here so the view's seat).
+    pub fn aura_peers(&self, origin: Option<(i32, i32)>) -> Vec<crate::hosts::magic::aura::AuraPeer> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        let word = |v: &serde_json::Value| v.as_str().map(str::to_owned);
+        r.peers
+            .values()
+            .filter(|p| !p.au.is_null() || !p.ak.is_null())
+            .filter_map(|p| {
+                let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+                let mut feet = peer_feet(&p.pose, origin)?;
+                // POSE_RIDE.Dragon (wire.js): the rider's cosmetics in its seat
+                if n("rd") == Some(3.0) {
+                    feet[1] += dfo_hosts::foes::dragon::dragon_aura_lift(0.0, "");
+                }
+                Some(crate::hosts::magic::aura::AuraPeer {
+                    id: p.id.clone(),
+                    feet,
+                    yaw: n("yaw").unwrap_or(0.0),
+                    aura: word(&p.au),
+                    kit: word(&p.ak),
+                    mounted: dfo_hosts::auras::peer_mounted(
+                        n("rd").is_some_and(|r| r != 0.0),
+                        n("bench").unwrap_or(0.0) as i32,
+                    ),
+                    veiled: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
+                    guild: word(&p.gt),
+                })
+            })
+            .collect()
     }
 
     // naval
@@ -484,7 +569,13 @@ impl OnlineWorld {
         // a cell room's pose is in the wire's native frame (world.js sceneToOnline = campToWire)
         if let Some(r) = self.driver.relay.as_mut() {
             let mv = u8::from(m.forward != 0.0 || m.strafe != 0.0);
-            let pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let mut pose = serde_json::json!({"x": native[0], "y": native[1], "z": native[2], "yaw": yaw, "pitch": pitch, "mv": mv});
+            let g = self.driver.gather_pose;
+            for (k, v) in [("ga", g.ga.map(i64::from)), ("gb", g.gb.map(i64::from)), ("gm", g.gm)] {
+                if let Some(v) = v {
+                    pose[k] = v.into();
+                }
+            }
             r.send_pose(pose, now);
         }
         // the window's camera stands at the eye; the seat and the relay were told the feet
@@ -508,10 +599,24 @@ impl OnlineWorld {
     /// the wreck receipts the referee signed since the last frame; and the account's answers to their asks.
     pub fn sea_feed(&mut self, feed: &mut crate::hosts::combat::sea::SeaFeed) -> Vec<sea::SeaAnswer> {
         let relay = self.driver.relay.as_ref();
-        feed.live = self.driver.picked.is_some() && relay.is_some();
+        // world.js seaVentures `live`: a realm character at a relay that routes the open zone (`wildOk`)
+        feed.live = self.driver.picked.is_some() && relay.is_some_and(|r| r.ok("wild"));
         feed.me = relay.map(|r| r.id.clone());
         feed.receipts.append(&mut self.driver.sea.receipts);
-        feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        let arms = self.world.player().and_then(|p| p.guild.as_ref()).and_then(|g| g.arms.as_ref());
+        feed.colours = self.driver.entity.as_ref().map(|s| sea::fleet_colours(s, arms)).unwrap_or_default();
+        // seaBountyHost.js purseOf and deps.region: the save's gold (coin and paper) and the region its account banks in
+        // shortcut: the region's bank account is not added to the purse; the service refuses a post it cannot pay.
+        feed.purse = self.driver.entity.as_ref().map(|s| {
+            let (c, p) = dfo_rulesc::net::realm::home_change::count_gold(s);
+            c + p
+        });
+        feed.region = Some(self.region).filter(|r| *r >= 0);
+        // etherHost.js sight (world.js's exterior frame): the isles in sight charted on the save, each new one said
+        if let (Some(save), Some(p)) = (self.driver.entity.as_mut(), feed.pixel) {
+            let said = ether::sight(save, p.0, p.1);
+            self.driver.said.extend(said);
+        }
         std::mem::take(&mut self.driver.sea.answers)
     }
 }
@@ -536,10 +641,10 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // shortcut: no home row reaches the online build yet; that pane stays closed (the guild view is trade.guild_view)
         // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
-        // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
-        // shipLocation, is not read); the server's answer to the boarding decides.
+        // The Ship row stands wherever a captain is, as the JS with Roleplay Realism's shipPorts off (its default,
+        // modSettings.js); no mod setting reaches the online build, so the port check never applies here.
         let ship = sea::save_ships(self.driver.entity.as_ref());
         if let Some(p) = self.world.player().filter(|p| (p.owned_ship, p.lent_ship) != ship) {
             let mut p = p.clone();
@@ -547,7 +652,9 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
+        let guild_view = self.world.trade.guild_view.clone(); // pkg-panels-trade
         let rows = crate::panels::netfeed::PaneRows {
+            guild: guild_view.as_ref().map(|v| (v, false)), // pkg-panels-trade
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
@@ -556,6 +663,18 @@ impl OnlineWorld {
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // bountyHost.js getSaveData: the ledger kept in the save's mod data (pkg-panels-trade)
+        if let (Some(b), Some(e)) = (self.world.trade.bounty_save.as_ref(), self.driver.entity.as_mut()) {
+            // pkg-panels-trade
+            if e.pointer("/modData/bountyBoard") != Some(b) && e.is_object() {
+                // pkg-panels-trade
+                if !e.get("modData").is_some_and(serde_json::Value::is_object) {
+                    // pkg-panels-trade
+                    e["modData"] = serde_json::json!({}); // pkg-panels-trade
+                } // pkg-panels-trade
+                e["modData"]["bountyBoard"] = b.clone(); // pkg-panels-trade
+            } // pkg-panels-trade
+        } // pkg-panels-trade
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
@@ -577,12 +696,24 @@ impl OnlineWorld {
         let yaw = f64::from(self.world.view().pose.yaw);
         feed.chart = self.origin.map(|(x, y)| {
             let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
-            Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
+            Box::new(ether::Chart(ether::Events::with_events(
+                ether::chart_word(self.driver.entity.as_ref(), at, day),
+                driver_wall_s() * 1000.0,
+                day,
+            ))) as Box<_>
         });
-        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
-        feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them); the
+        // fill above already set them over the Accept's kept tree, so only a save without a ledger reads the Helm's
+        if feed.captain.is_none() {
+            feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        }
+        // the Captain page's rows from the same ledger
+        // shortcut: no naval host runs online, so every crown's notoriety reads 0 (navalHost.js notorietyOf); read
+        // the sea fight's when it does.
+        feed.captain_page = crate::hosts::windows::captain::CaptainPage::of_save(self.driver.entity.as_ref(), &|_| 0.0);
         // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
         feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
+        feed.fleet_carvings = self.driver.entity.as_ref().map(sea::fleet_carvings).unwrap_or_default();
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
@@ -591,7 +722,8 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         // ptrades: the Professions window reads the book the service answered, not the samples
-        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
+        let building = prof_craft::building_here(self.world.view().place.as_ref());
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book).at(building)));
         if self.driver.place.is_none() {
             return;
         }
@@ -648,7 +780,24 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let intents = self.counter.answer(&mut self.world, intents);
+        let intents = self.crafts.take(&mut self.driver, &mut self.world, intents); // pkg-dungeon-prof
+        let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
+        // pkg-worldhosts-passes: the ledger's amounts go through the realm's home (bankActAsk.js bankAsk)
+        for i in intents.iter_mut() {
+            if let Some(act) = bank_commit_act(i, self.region) {
+                *i = act;
+            }
+        }
+        // pkg-worldhosts-passes end
+        // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
+        let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
+        if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {
+            intents.remove(at);
+            if let Some(p) = self.world.player_mut() {
+                p.door_rows.clear();
+            }
+            self.world.set_door(None);
+        }
         self.world.tick(dt, &intents);
         // src/systems/transport.js toggleMount: on foot the horse, then the cart; mounted, down again
         if let Some(m) = self.motor.as_mut().filter(|_| intents.contains(&Intent::Transport)) {
@@ -660,9 +809,11 @@ impl WorldSource for OnlineWorld {
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);
-        // verbs: the level-up act asks for the level after the one the world says
+        self.arena.frame(&mut self.driver, &mut self.world, now); // pkg-dungeon-windows
+                                                                  // verbs: the level-up act asks for the level after the one the world says
         self.books.level = self.world.player().map(|p| i64::from(p.level));
         self.driver.send_acts(&mut self.world, &mut self.books, now);
+        self.marks_tick(now); // pkg-worldhosts-passes
         self.step(dt, now);
     }
 
@@ -672,6 +823,7 @@ impl WorldSource for OnlineWorld {
 
     fn drain_events(&mut self) -> Vec<Event> {
         let mut said: Vec<Event> = self.driver.said.drain(..).map(Event::Notice).collect();
+        said.extend(self.driver.books_opened.drain(..).map(Event::Book));
         said.extend(self.world.drain_events());
         said
     }
@@ -718,6 +870,13 @@ impl WorldSource for OnlineWorld {
     }
 }
 
+/// A peer's feet in the scene off its pose, as its mobile is drawn (`origin` the outdoor scene's corner pixel).
+pub fn peer_feet(pose: &serde_json::Value, origin: Option<(i32, i32)>) -> Option<[f64; 3]> {
+    let n = |k: &str| pose.get(k).and_then(serde_json::Value::as_f64);
+    let p = [n("x")?, n("y")?, n("z")?];
+    Some(origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o)))
+}
+
 #[cfg(test)]
 mod tests {
     //! Sign in, pick, enter, one move: the recorded session's own answers and frames (dfo-replay's
@@ -731,6 +890,13 @@ mod tests {
     use dfo_net::wire_io::SockEvent;
     use front::{Key, Stage};
     use serde_json::{json, Value};
+
+    #[test]
+    fn a_peers_feet_are_its_drawn_mobiles_in_the_scene() {
+        let pose = serde_json::json!({"x": 1.0, "y": 2.0, "z": 3.0});
+        assert_eq!(super::peer_feet(&pose, None), Some([1.0, 2.0, 3.0]));
+        assert_eq!(super::peer_feet(&serde_json::json!({"x": 1.0}), None), None);
+    }
 
     #[test]
     fn plain_http_reaches_only_this_machine() {
@@ -1145,6 +1311,9 @@ mod tests {
         let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
         let dir = dir.map(|v| (v / l) as f32);
         assert!(h.take_door(vec![Intent::Activate], Some(&street), eye.map(|v| v as f32), dir).is_empty());
+        // a greeting's box holds the step until it shuts
+        h.popup = None;
+        h.release();
         let room = h.want(run.w.view().place.clone()).unwrap();
         let mut inside = crate::places::load(&a, &room, false).unwrap();
         h.arrive(Some(&room), &mut inside);
@@ -1205,3 +1374,162 @@ mod tests {
         assert!(((b[0] - dp[0]).powi(2) + (b[2] - dp[2]).powi(2)).sqrt() < 2.5, "out in front of the door");
     }
 }
+
+// pkg-worldhosts-passes
+/// The Marks the bank's window reads (bankWindow.js `hooks.marks`): `open` the currency open to this account (None
+/// before the service said), the balance, today's counts, and `pending` a sale waiting to settle or an ask out.
+#[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MarksState {
+    pub open: Option<bool>,
+    pub balance: Option<i64>,
+    pub today: Option<serde_json::Value>,
+    pub pending: bool,
+}
+
+/// The net store as the Marks book keeps its sales.
+struct NetStore(Arc<dyn dfo_net::identity::Storage>);
+
+impl marks::MarksStore for NetStore {
+    fn get(&self, key: &str) -> Option<String> {
+        self.0.get(key)
+    }
+    fn set(&mut self, key: &str, value: Option<String>) {
+        match value {
+            Some(v) => self.0.set(key, &v),
+            None => self.0.remove(key),
+        };
+    }
+}
+
+impl OnlineWorld {
+    fn marks_who(&self) -> (Option<String>, Option<String>) {
+        (self.world.social.picture.acct.clone(), self.world.books.social.character.clone())
+    }
+
+    fn marks_ask(&mut self, sale: &marks::Sale) {
+        let rid = serde_json::json!(sale.rid);
+        if let Ok(a) = dfo_net::account_routes::account_marks_exchange(
+            &serde_json::json!(sale.marks),
+            &rid,
+            &serde_json::Value::Null,
+        ) {
+            self.world.trade.asks.push(a);
+        }
+    }
+
+    /// The Marks hook: the state the bank's window reads (`marks.open()`, `balance()`, `today()`, `pending()`).
+    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
+    pub fn marks_state(&self) -> MarksState {
+        let (acct, ch) = self.marks_who();
+        let store = NetStore(store());
+        MarksState {
+            open: self.marks.open,
+            balance: self.marks.balance,
+            today: self.marks.today.clone(),
+            pending: self.marks.pending(&store, acct.as_deref(), ch.as_deref()),
+        }
+    }
+
+    /// The Marks hook: `sellMarks(n)` at this bank (marksBook.js sell). Err with the words when it is not asked; the
+    /// sale's own words come as the service answers, on the driver's line.
+    #[allow(dead_code, reason = "the bank window's Marks hook; pkg-panels wires the button")]
+    pub fn sell_marks(&mut self, n: u64) -> Result<(), String> {
+        let (acct, ch) = self.marks_who();
+        let mut store = NetStore(store());
+        let mut bytes = [0u8; 15];
+        bytes.iter_mut().for_each(|b| *b = (driver::rand01() * 256.0) as u8);
+        let rid = dfo_netrest::side::marks_book::mint_marks_rid(&bytes);
+        let at = (self.region >= 0).then_some(self.region);
+        let sale = self.marks.sell(&mut store, n, acct.as_deref(), ch.as_deref(), at, rid)?;
+        self.marks_ask(&sale);
+        Ok(())
+    }
+
+    /// The book's tick: the bank's ledger opening asks the balance and settles a kept sale (worldModes.js's bank
+    /// open), a retry whose wait is over goes again under its id, and each answer lands (its credit in the save's
+    /// account of the sale's bank, a checkpoint after it, its words said).
+    fn marks_tick(&mut self, now: f64) {
+        let up = self.world.player().is_some_and(|p| p.door.as_deref() == Some("bankledger"));
+        let (acct, ch) = self.marks_who();
+        let mut store = NetStore(store());
+        if up && !std::mem::replace(&mut self.bank_was_up, true) {
+            if let Ok(a) = dfo_net::account_routes::account_marks_balance() {
+                self.world.trade.asks.push(a);
+            }
+            if let Some(sale) = self.marks.settle(&mut store, acct.as_deref(), ch.as_deref()) {
+                self.marks_ask(&sale);
+            }
+        }
+        self.bank_was_up &= up;
+        if let Some(sale) = self.marks.poll(now) {
+            self.marks_ask(&sale);
+        }
+        for (route, body, answer) in std::mem::take(&mut self.world.marks_answers) {
+            if route == "accountMarks.balance" {
+                self.marks.balance_answered(&answer);
+                continue;
+            }
+            let rid = body.get("rid").and_then(serde_json::Value::as_str).unwrap_or_default();
+            let landed = self.marks.answered(&mut store, rid, &answer, now);
+            if let Some((gold, at)) = landed.credit {
+                let region = at.unwrap_or(self.region);
+                let paid = self.driver.entity_mut().and_then(|e| marks::credit_sale(e, region, gold));
+                if paid.is_some() && gold > 0 {
+                    self.driver.checkpoint(now);
+                }
+            }
+            self.driver.said.extend(landed.text);
+        }
+    }
+}
+
+/// bankWindow.js `_commit` online (`bankThroughHome`): the ledger's Commit `[txn, amount]` as the realm act that moves
+/// it (bankActAsk.js BANK_ACT_OF_TYPE), `{ r: region, g: amount }`, asked of the home as any realm act is; the home's
+/// change and answer write the entity the ledger reads. None for any other press.
+pub fn bank_commit_act(i: &Intent, region: i64) -> Option<Intent> {
+    let Intent::Ui(a) = i else { return None };
+    if a.screen != "bankledger" || a.verb != "Commit" {
+        return None;
+    }
+    let k = match a.args.first()?.as_str() {
+        "DepositGold" => "deposit",
+        "WithdrawGold" => "withdraw",
+        "WithdrawLetter" => "letter",
+        "RepayLoan" => "repay",
+        "BorrowLoan" => "borrow",
+        _ => return None,
+    };
+    let g: u64 = a.args.get(1)?.parse().ok()?;
+    let args = serde_json::json!({ "r": region, "g": g }).to_string();
+    Some(Intent::Ui(dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: k.into(),
+        args: vec![args],
+    }))
+}
+
+#[cfg(test)]
+mod bank_act_tests {
+    use super::*;
+
+    #[test]
+    fn a_ledger_commit_is_its_realm_act() {
+        let c = |t: &str, n: &str| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: "bankledger".into(),
+                verb: "Commit".into(),
+                args: vec![t.into(), n.into()],
+            })
+        };
+        let Some(Intent::Ui(a)) = bank_commit_act(&c("DepositGold", "100"), 7) else { panic!() };
+        assert_eq!((a.screen.as_str(), a.verb.as_str()), (dfo_net::realm_acts::REALM_ACT_SCREEN, "deposit"));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&a.args[0]).unwrap(),
+            serde_json::json!({ "r": 7, "g": 100 })
+        );
+        assert!(bank_commit_act(&c("None", "1"), 7).is_none());
+        assert!(bank_commit_act(&c("BorrowLoan", "x"), 7).is_none());
+    }
+}
+// pkg-worldhosts-passes end

@@ -1012,6 +1012,10 @@ impl GateBook {
     pub fn fell_at(&self, day: f64) -> Option<f64> {
         self.falls.get(&(day as i64)).filter(|_| day.fract() == 0.0).and_then(|f| f.get("at")).and_then(Value::as_f64)
     }
+    /// Every kill heard, its day and its moment (gateLink.js `falls`), for the readers of `fellAt` on another day.
+    pub fn falls(&self) -> impl Iterator<Item = (i64, f64)> + '_ {
+        self.falls.iter().filter_map(|(d, f)| Some((*d, f.get("at")?.as_f64()?)))
+    }
     /// The falls heard since the last take (`onFell`'s day and `{at, top, n}`), taken.
     pub fn take_falls(&mut self) -> Vec<(i64, Value)> {
         std::mem::take(&mut self.fell_new)

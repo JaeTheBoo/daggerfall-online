@@ -28,6 +28,7 @@ pub mod raid_sites;
 pub mod ride;
 pub mod rite;
 pub mod rite_feed;
+pub mod roads_feed;
 pub mod saddle;
 pub mod serpent;
 pub mod skyline;
@@ -122,6 +123,10 @@ pub struct Scenes3Hosts {
     pub pack: Option<Vec<Value>>,
     /// The upkeep's tiers the saddle reads the pack under (None: none set this frame).
     pub upkeep_rules: Option<saddle::UpkeepRules>,
+    /// The relay's word of each day's gate kill (gateLink.js `fellAt`: day -> its moment), online.
+    pub gate_falls: std::collections::BTreeMap<i64, f64>,
+    /// The watch's refusals on the save (raid::defenders_allowed), set each frame.
+    pub defenders_allowed: bool,
     pub town_meets: town_meets::TownMeetsHost,
     pub trees: trees::TreesHost,
     /// The online sky's relay clock (ms) and storms' approach (`NetWorld::sky_clock`); None offline.
@@ -188,6 +193,8 @@ impl Scenes3Hosts {
             far_ring: None,
             pack: None,
             upkeep_rules: None,
+            gate_falls: Default::default(),
+            defenders_allowed: true,
             saddle: Default::default(),
             town_meets: {
                 let mut t = town_meets::TownMeetsHost::default();
@@ -278,16 +285,25 @@ impl Scenes3Hosts {
             }
             self.bay_gate = Some(loaded.and_then(Result::ok));
         }
-        let rite = &self.rite;
+        let (rite, falls) = (&self.rite, &self.gate_falls);
+        let fell_at = |day: f64| falls.get(&(day as i64)).copied().filter(|_| day.fract() == 0.0);
         let site = self
             .bay_gate
             .as_mut()
             .and_then(Option::as_mut)
-            .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &mut out.says));
+            .and_then(|g| g.frame(now, &|day, px, py| rite.is_broken(day, px, py), &fell_at, &mut out.says));
         self.rite.feed.site = site;
         self.gate_card = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.notice_card(now)); // pkg-panels-open
         self.cage = self.bay_gate.as_mut().and_then(Option::as_mut).and_then(|g| g.cage_site(now));
         // pkg-panels-trade
+    }
+
+    /// gateOmen.js `currents()` for the event board: every lane's omen with its lane, the Bay's (lane 0) first.
+    // shortcut: only the Bay lane's omen stands in this client (the provinces' lanes need their theatre scans), so the
+    // list is the Bay's alone. Add the lanes' omens when they stand.
+    pub fn gate_currents(&self) -> Vec<(u32, &dfo_events::gate::omen::OmenCurrent)> {
+        let bay = self.bay_gate.as_ref().and_then(Option::as_ref).and_then(rite_feed::BayGate::current);
+        bay.map(|c| (0, c)).into_iter().collect()
     }
 
     /// A relay word for these hosts (dfo-net `SCENE3_WORDS`, world.js `online.onWildRef`, `onWildRoom`):
@@ -299,6 +315,8 @@ impl Scenes3Hosts {
             ("onSerpent", _) => self.serpent.heard(w, now, out),
             // raidingParties.js raidRelayWord: a raid's cleanse on the town's cell or the hub
             ("onRaid", _) => self.raid_feed.heard(w),
+            // world.js online.onRite: the hub's word of a broken rite or a circle cleared
+            ("onRite", _) => self.rite.on_broken(w),
             // wildRemains.js onWord `cr`: the room's collect of my piece in escrow, carried to the service
             ("onWildRoom", Some("cr")) => {
                 if let (Some(cr), Some(r)) = (w.get("cr").and_then(Value::as_str), w.get("r").and_then(Value::as_str)) {
@@ -372,6 +390,7 @@ impl Scenes3Hosts {
     // shortcut: the ground keeps its in-flight pixel and owed list to itself; a pixel in flight as a site moves is not
     // asked again once it publishes (the door passes over owed ones). Hand them in when the ground answers them.
     pub fn land_step(&mut self, at: Option<(i32, i32)>, held: impl Iterator<Item = (i32, i32)>) -> sweeps::Sweep {
+        self.roads.boot(self.arena2.as_deref(), at);
         self.roads.frame(at);
         let held: Vec<[i32; 2]> = held.map(|(x, y)| [x, y]).collect();
         let sites = self.landform_sites.refresh(self.ports.sites.take(), &held, &[], |_| false);
@@ -413,7 +432,9 @@ impl Scenes3Hosts {
         self.feed_rite(out);
         // outhosts: without the Bay lane's omen data, the rite's circle stands where the stars' gate scan puts it
         if online && matches!(self.bay_gate, Some(None)) {
-            self.rite.feed.site = self.stars.rite_site(f.wall_ms);
+            let falls = &self.gate_falls;
+            let fell_at = |day: f64| falls.get(&(day as i64)).copied().filter(|_| day.fract() == 0.0);
+            self.rite.feed.site = self.stars.rite_site(f.wall_ms, &fell_at);
         }
         self.rite.frame(f, online, out);
         let rite = &self.rite;
@@ -422,6 +443,7 @@ impl Scenes3Hosts {
         self.serpent.place(origin.filter(|_| f.outside), f.sea);
         self.serpent.frame(f, out);
         self.passes.particles = self.serpent.particles();
+        self.passes.serpent = self.serpent.draw_frame(f.wall_ms);
         self.sweep_skyline(f);
         self.tick_snow(f);
         self.tick_forecast(f);
@@ -436,14 +458,12 @@ impl Scenes3Hosts {
         self.wild_escrow.frame(f, self.wild_session, alive, out);
         let rooms = &self.collect_rooms;
         self.wild_seize.frame(f, |r| rooms.contains(r), out);
-        // shortcut: the watch's refusals (raid_defenders_allowed) need the forms entity and the crime, not in the
-        // app; the watch is not asked to defend until they are.
         // hosts3-gaps7: the raid on my town off the day's roll, outdoors on the shared clock (FindCurrentRaid)
         let here = f.view.place.as_ref().and_then(dfo_intent::Place::pixel).filter(|_| f.outside);
         if let Some((ms, _)) = self.sky {
             self.raid_word = self.raid_feed.frame(self.arena2.as_deref(), shared_classic_minutes(ms), here);
         }
-        self.raid.frame(self.raid_word.as_ref(), false, out);
+        self.raid.frame(self.raid_word.as_ref(), self.defenders_allowed, out);
         self.raid_sites_frame(f, here);
     }
 
@@ -477,8 +497,8 @@ impl Scenes3Hosts {
         self.ride.place(f.outside);
         let feet = [f.eye[0], f.eye[1] - dfo_motor::motor::EYE_HEIGHT, f.eye[2]];
         self.saddle.roll(if f.paused { 0.0 } else { f.dt }, feet, gallop);
-        // shortcut: no Horse Cart and Cargo runtime in the app: the read names no horse and no wagon, and the panel's
-        // key has no binding yet (toggle false). The upkeep's rows come off the save's pack under `upkeep_rules`.
+        // shortcut: no Horse Cart and Cargo runtime in the app: the read names no horse and no wagon. The upkeep's rows
+        // come off the save's pack under `upkeep_rules`.
         let ride = dfo_rulesl::saddle_read::RideIn::default();
         let upkeep =
             self.pack.as_deref().zip(self.sky).zip(self.upkeep_rules).map(|((items, (ms, _)), (care, wagon))| {
@@ -488,7 +508,7 @@ impl Scenes3Hosts {
             upkeep.as_ref().map_or((None, None, [0.0; 3]), |u| saddle::upkeep_read(u, self.ride.word()));
         let read = self
             .saddle
-            .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
+            .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, self.saddle.toggle)
             .cloned();
         self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
         self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
@@ -567,6 +587,16 @@ pub(crate) mod tests {
         h.heard("onWildRef", &[fall("them", "else"), Value::Null], Some("me01"), 0.0, &mut out);
         h.heard("onWildRef", &[fall("me01", "them"), Value::Null], None, 0.0, &mut out);
         assert_eq!((out.intents.len(), h.wild_seize.owed()), (1, 1));
+    }
+
+    #[test]
+    fn the_hubs_rite_word_breaks_the_circle() {
+        let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Bgra8Unorm, None);
+        let mut out = HostOut::default();
+        assert!(!h.rite.is_broken(3.0, 10.0, 20.0));
+        let w = serde_json::json!({"k": "br", "d": 3, "px": 10, "py": 20, "by": ["a"]});
+        h.heard("onRite", &[w, Value::String("social".into())], None, 0.0, &mut out);
+        assert!(h.rite.is_broken(3.0, 10.0, 20.0), "world.js online.onRite: riteHost.onBroken(w)");
     }
 
     #[test]

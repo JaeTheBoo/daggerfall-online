@@ -13,8 +13,12 @@ use dfo_hosts::auras::{
     AURA_FORGET_S,
 };
 use dfo_intent::Intent;
-use dfo_render::armory_pass::{armory_motion_step, ArmoryMotion, ArmoryWearer};
-use dfo_render::armory_pose::pose_at_rest;
+use dfo_render::armory_pass::{
+    armory_kit_pieces, armory_motion_step, ArmoryMotion, ArmoryWearer, ARMLET_PLAIN, ARMORY_PIECES,
+};
+use dfo_render::armory_pose::{pose_at_rest, pose_from_figure, Figure};
+use dfo_society::guild_arms::{heraldry_of, ArmsBook, AskPlan};
+use dfo_ui_marks::heraldry::colour_of;
 
 use crate::hosts::combat::ask;
 
@@ -35,6 +39,8 @@ pub struct AuraPeer {
     pub mounted: bool,
     /// Concealed: their fire is concealed with them.
     pub veiled: bool,
+    /// Their token's guild tag (`online.guildTagOf`): an Insignia Armlet bears that guild's arms.
+    pub guild: Option<String>,
 }
 
 /// What the gather reads each frame.
@@ -55,6 +61,8 @@ pub struct AuraFeed {
     /// The "Others' armory" choice.
     pub others: Option<ArmoryOthers>,
     pub peers: Vec<AuraPeer>,
+    /// My own guild's heraldry as the guild window last read it (`ownGuildArms`).
+    pub own_arms: Option<serde_json::Value>,
 }
 
 /// A drawn aura: its wearer, seed and kindling (0..1).
@@ -81,15 +89,64 @@ pub struct AuraHost {
     /// The picked kits as the armory pass takes them, and each wearer's own between frames (its walk's embers).
     pub armory: Vec<ArmoryWearer>,
     worn: HashMap<String, (ArmoryWearer, ArmoryMotion)>,
+    /// Other guilds' arms (guildArmsBook.js), and when its gap's timer runs out (ms).
+    book: ArmsBook,
+    book_timer: Option<f64>,
+    /// Each peer's figure as its sprite is drawn (peerRiders.js `figureOf`), filled by the client each frame.
+    pub figures: HashMap<String, Figure>,
+}
+
+/// armoryPass.js `armletColours`: the armlet's field and ink (the charge's colour, else the border's) off a guild's
+/// heraldry; the plain greys where it has none.
+pub fn armlet_colours(heraldry: Option<&serde_json::Value>) -> [[f32; 3]; 2] {
+    let h = heraldry_of(heraldry);
+    let rgb = |key: Option<&str>, dflt: [f32; 3]| {
+        key.and_then(colour_of).map_or(dflt, |c| [c[0] as f32, c[1] as f32, c[2] as f32])
+    };
+    let key = |k: &str| h.as_ref().and_then(|h| h.get(k)).and_then(serde_json::Value::as_str);
+    [rgb(key("field"), ARMLET_PLAIN[0]), rgb(key("charge").or(key("border")), ARMLET_PLAIN[1])]
+}
+
+/// The kit's arms piece is the Insignia Armlet (auraHost.js `armletArmsOf`).
+fn insignia(kit: &str) -> bool {
+    armory_kit_pieces(kit)[2].is_some_and(|i| ARMORY_PIECES[i].0 == "insigniaarmlet")
+}
+
+/// What the book wants done: an ask of the service, or the gap's timer set.
+fn plan(p: AskPlan, now_ms: f64, timer: &mut Option<f64>, intents: &mut Vec<Intent>) {
+    match p {
+        AskPlan::Ask(tags) => intents.push(ask("guildarms", "ask", vec![serde_json::json!(tags).to_string()])),
+        AskPlan::Timer(ms) => *timer = Some(now_ms + ms),
+        AskPlan::Nothing => {}
+    }
 }
 
 impl AuraHost {
-    /// `issued`: a token minted, with the aura and kit it said.
-    // shortcut: the online driver's minted token (driver.rs Done::Issued) does not reach the magic hosts yet; drop this
-    // allow when it calls here.
-    #[allow(dead_code)]
-    pub fn issued(&mut self, aura: Option<String>, kit: Option<String>) {
+    /// `issued`: a token minted, with the aura and kit it said; a word the token leaves out keeps the last one heard.
+    pub fn issued(&mut self, who: &serde_json::Value) {
+        let (mut aura, mut kit) = self.heard.clone().unwrap_or_default();
+        let word = |v: &serde_json::Value| v.as_str().map(str::to_string);
+        if let Some(a) = who.get("aura") {
+            aura = word(a);
+        }
+        if let Some(k) = who.get("armory") {
+            kit = word(k);
+        }
         self.heard = Some((aura, kit));
+    }
+
+    /// The service's answer to the book's ask (`accountGuilds.arms`, its body's `tags`) at `now` s.
+    pub fn arms_answered(&mut self, body: &serde_json::Value, answer: &serde_json::Value, now: f64) -> Vec<Intent> {
+        let tags: Vec<String> = body
+            .get("tags")
+            .and_then(serde_json::Value::as_array)
+            .map(|t| t.iter().filter_map(|t| t.as_str().map(str::to_owned)).collect())
+            .unwrap_or_default();
+        let ok = answer.get("ok").is_some();
+        let p = self.book.answered(&tags, ok.then_some(answer), now * 1000.0);
+        let mut out = Vec::new();
+        plan(p, now * 1000.0, &mut self.book_timer, &mut out);
+        out
     }
 
     /// `frame` and the draw's picks at `now` s from `eye`. A wear the room's token did not say is said again
@@ -100,6 +157,12 @@ impl AuraHost {
         self.armory.clear();
         if !feed.online || feed.travel || feed.quiet {
             return;
+        }
+        let now_ms = now * 1000.0;
+        self.book.door = true;
+        if self.book_timer.is_some_and(|due| now_ms >= due) {
+            self.book_timer = None;
+            plan(self.book.timer_fired(now_ms), now_ms, &mut self.book_timer, intents);
         }
         let mine = (feed.own_aura.clone(), feed.own_kit.clone());
         if self.heard.as_ref().is_some_and(|h| *h != mine) {
@@ -112,6 +175,8 @@ impl AuraHost {
         let mut kits = Vec::new();
         // each kit's facing, fold, kindling and seed, beside `kits`
         let mut kit_looks = Vec::new();
+        // each kit's guild heraldry, beside `kits`
+        let mut arms: Vec<Option<serde_json::Value>> = Vec::new();
         let wearer = |id: &str, at, yaw, mounted, aura: &str| AuraWearer {
             id: id.into(),
             at,
@@ -136,6 +201,7 @@ impl AuraHost {
         if let Some((k, since)) = &self.own_kit {
             kits.push(KitWearer { id: SELF_ID.into(), at: feed.feet, kit: k.clone(), posed: true });
             kit_looks.push((feed.yaw, feed.mounted, kindle(now, *since), SELF_SEED));
+            arms.push(feed.own_arms.clone());
         }
         let others = feed.others.unwrap_or(ArmoryOthers::All);
         for p in feed.peers.iter().filter(|p| !p.veiled) {
@@ -164,6 +230,12 @@ impl AuraHost {
                 if armory_others_shown(others, p.feet, eye) {
                     kits.push(KitWearer { id: p.id.clone(), at: p.feet, kit: k.clone(), posed: true });
                     kit_looks.push((p.yaw, p.mounted, kindle(now, e.1), aura_seed_of(&p.id)));
+                    let tag = p.guild.as_deref().filter(|_| insignia(k));
+                    arms.push(tag.and_then(|t| {
+                        let (a, p) = self.book.arms_of(t, now_ms);
+                        plan(p, now_ms, &mut self.book_timer, intents);
+                        a.and_then(|a| a.heraldry)
+                    }));
                 }
             }
         }
@@ -182,9 +254,14 @@ impl AuraHost {
                 (*w, *m) = Default::default();
             }
             (w.at, w.yaw, w.mounted, w.kindle, w.seed, w.kit) = (k.at, yaw, mounted, kindled, seed, k.kit.clone());
-            // shortcut: every wearer stands at rest (no bones or sprite figure read here); pose them once a body's
-            // bones reach this host.
-            pose_at_rest(&mut w.pose, 1.0, mounted);
+            w.armlet = insignia(&k.kit).then(|| armlet_colours(arms[i].as_ref()));
+            // auraHost.js peerPose: a peer's sprite figure, else the rest pose (a rider's saddled)
+            // shortcut: no Morrowind body's bones, and my own figure is not read (no sprite of mine is drawn); pose
+            // them off bones once a body reaches this host.
+            let fig = self.figures.get(&k.id).filter(|_| k.id != SELF_ID);
+            if !fig.is_some_and(|f| pose_from_figure(f, &mut w.pose)) {
+                pose_at_rest(&mut w.pose, 1.0, mounted);
+            }
             armory_motion_step(w, m, now, None);
             self.armory.push(w.clone());
         }
@@ -200,7 +277,7 @@ mod tests {
         AuraPeer { id: id.into(), feet: [x, 0.0, 0.0], aura: Some(aura.into()), ..AuraPeer::default() }
     }
 
-    fn feed(peers: Vec<AuraPeer>) -> AuraFeed {
+    pub(super) fn feed(peers: Vec<AuraPeer>) -> AuraFeed {
         AuraFeed { online: true, spawned: true, own_aura: Some("dagonfire".into()), peers, ..AuraFeed::default() }
     }
 
@@ -246,10 +323,18 @@ mod tests {
     }
 
     #[test]
+    fn a_token_word_left_out_keeps_the_last_heard() {
+        let mut h = AuraHost::default();
+        h.issued(&serde_json::json!({"aura": "ember", "armory": "kit1"}));
+        h.issued(&serde_json::json!({"aura": null}));
+        assert_eq!(h.heard, Some((None, Some("kit1".to_string()))));
+    }
+
+    #[test]
     fn a_wear_the_token_did_not_say_is_said_again_once() {
         let mut h = AuraHost::default();
         let mut asks = Vec::new();
-        h.issued(None, None);
+        h.issued(&serde_json::json!({}));
         h.step(0.0, &feed(vec![]), [0.0; 3], &mut asks);
         h.step(0.1, &feed(vec![]), [0.0; 3], &mut asks);
         assert_eq!(asks, vec![ask("online", "rehello", vec![])]);
@@ -301,5 +386,40 @@ mod armory_tests {
         assert!(w.trail.iter().any(|e| e[3] > 0.0), "an ember at a footfall");
         h.step(2.1, &AuraFeed { peers: vec![], ..f(0.0) }, [0.0; 3], &mut asks);
         assert!(h.armory.is_empty() && h.worn.is_empty(), "gone: no pieces, no walk kept");
+    }
+
+    #[test]
+    fn an_insignia_armlet_bears_its_guilds_colours_once_the_service_names_them() {
+        let mut h = AuraHost::default();
+        let mut asks = Vec::new();
+        let peer = AuraPeer {
+            id: "a".into(),
+            feet: [1.0, 0.0, 0.0],
+            kit: Some("00c00".into()),
+            guild: Some("HND".into()),
+            ..AuraPeer::default()
+        };
+        let own = serde_json::json!({ "field": "crimson", "border": "argent", "device": "wolf", "charge": "sable" });
+        let f = AuraFeed { own_kit: Some("00c00".into()), own_arms: Some(own), ..super::tests::feed(vec![peer]) };
+        h.step(0.0, &f, [0.0; 3], &mut asks);
+        // mine: crimson under a sable charge; theirs plain until the book hears, and the book asks
+        let colours = |h: &AuraHost| h.armory.iter().map(|w| w.armlet).collect::<Vec<_>>();
+        let (crimson, sable) =
+            ([0xb3 as f32 / 255.0, 0x26 as f32 / 255.0, 0x2e as f32 / 255.0], [0x1d as f32 / 255.0; 3]);
+        assert!(colours(&h).contains(&Some([crimson, sable])));
+        assert!(colours(&h).contains(&Some(ARMLET_PLAIN)));
+        assert!(asks.iter().any(|i| format!("{i:?}").contains("guildarms")));
+        let answer = serde_json::json!({ "ok": true, "data": { "arms": { "HND": {
+            "heraldry": { "field": "azure", "border": "gold", "device": "stag" } } } } });
+        h.arms_answered(&serde_json::json!({ "tags": ["HND"] }), &answer, 1.0);
+        h.step(2.0, &f, [0.0; 3], &mut asks);
+        let (azure, gold) = (
+            [0x3b as f32 / 255.0, 0x6f as f32 / 255.0, 0xd8 as f32 / 255.0],
+            [0xd4 as f32 / 255.0, 0xa0 as f32 / 255.0, 0x17 as f32 / 255.0],
+        );
+        assert!(colours(&h).contains(&Some([azure, gold])));
+        // no heraldry, or a plain kit: the greys, or no armlet colours at all
+        assert_eq!(armlet_colours(None), ARMLET_PLAIN);
+        assert!(!insignia("abaa0"));
     }
 }

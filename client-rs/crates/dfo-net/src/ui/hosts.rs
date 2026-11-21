@@ -38,13 +38,14 @@ impl HostBooks {
 }
 
 /// The account routes whose answers go back to the app's scene hosts ([`crate::intent::NetWorld::take_host_answers`]).
-pub const HOST_ANSWERS: [&str; 6] = [
+pub const HOST_ANSWERS: [&str; 7] = [
     "accountWild.fall",
     "accountWild.escrows",
     "accountWild.reclaim",
     "accountWild.collect",
     "accountAurumCache.claim",
     "accountQuestlines.claim",
+    "accountGuilds.arms",
 ];
 
 /// systems/wild/wildDeath.js wildFallWords: the words this game applies to a drop (WILD_FALL_PACKS, WILD_FALL_LETTERS).
@@ -88,9 +89,19 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &HostBooks) -> Option<Ui
             Some(f) if claim_frame_ok(&f) => UiRoute::Gs(f),
             _ => UiRoute::Refused,
         },
+        // guildArmsBook.js _askNow: the tags whose arms the armlets want, as a JSON list
+        ("guildarms", "ask") => match a.at(0).and_then(|t| serde_json::from_str::<Value>(t).ok()) {
+            Some(tags) if tags.is_array() => account(ar::account_guilds_arms(&tags)),
+            _ => UiRoute::Refused,
+        },
+        // witchesHost.js townOfferings: the town under me asked for its Hearth Offerings (festivalClient.js `town`)
+        ("festival", "offerings") => match a.at(0).and_then(|m| m.parse::<i64>().ok()) {
+            Some(map_id) => account(ar::account_festival_town(&json!(map_id))),
+            None => UiRoute::Refused,
+        },
         ("caravan", _) => UiRoute::Unported(CARAVAN),
         ("dragon", _) => UiRoute::Unported(DRAGON),
-        ("aurum" | "quest" | "delve" | "room", _) => UiRoute::Refused,
+        ("aurum" | "quest" | "delve" | "room" | "guildarms", _) => UiRoute::Refused,
         _ => return None,
     };
     Some(r)
@@ -209,6 +220,16 @@ mod tests {
         let (path, v) = body(r("wild", "collect", &["cr1", "free=12.5"], &b));
         assert_eq!(path, "/v1/wild/collect");
         assert_eq!((&v["receipt"], &v["free"]), (&json!("cr1"), &json!(12.5)));
+    }
+
+    #[test]
+    fn a_towns_offerings_are_asked_by_its_map_id() {
+        let b = HostBooks::default();
+        assert_eq!(
+            body(r("festival", "offerings", &["2051"], &b)),
+            ("/v1/festival/town".into(), json!({ "mapId": 2051 }))
+        );
+        assert_eq!(r("festival", "offerings", &["x"], &b), UiRoute::Refused);
     }
 
     #[test]

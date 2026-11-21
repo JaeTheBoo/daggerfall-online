@@ -166,6 +166,13 @@ pub struct Room {
     pub people: Vec<RoomPerson>,
     /// The room's action doors, each a box about its model's bounds (the closed matrix).
     pub action_doors: Vec<ActionDoor>,
+    /// The room's shelf-set models (interiorContext.js `shelves`: isShopShelfModel), each a box about its bounds.
+    pub shelves: Vec<Door>,
+    /// The record's first enter marker, else its rest marker (where a tavern's card table walk starts), and every
+    /// marker's and flat's point (what the table keeps off).
+    pub enter: Option<[f64; 3]>,
+    pub marker_points: Vec<[f64; 3]>,
+    pub flats: Vec<[f64; 3]>,
 }
 
 /// One of a room's people as its record lays it.
@@ -234,6 +241,16 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
             Some(ActionDoor { door, open_rotation: d.open_rotation })
         })
         .collect();
+    // interiorContext.js: a placement whose model is a shop shelf's (shopStock.js isShopShelfModel) is a shelf
+    let shelves = laid
+        .placements
+        .iter()
+        .filter(|p| dfo_tail::decor::catalogue::is_shop_shelf_model(Some(&serde_json::json!(p.placed.model_id))))
+        .filter_map(|p| {
+            let (centre, size) = bounds(&kit.model(p.placed.model_id)?.positions);
+            Some(Door { matrix: p.placed.matrix.map(f64::from), centre, normal: [0.0, 0.0, 1.0], size })
+        })
+        .collect();
     let s = GLOBAL;
     let people = rmb.sub_records[record as usize]
         .interior
@@ -258,6 +275,10 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
         treasure,
         people,
         action_doors,
+        shelves,
+        enter: laid.enter_marker(),
+        marker_points: laid.markers.iter().map(|m| m.pos).collect(),
+        flats: laid.flats.iter().map(|f| f.pos).collect(),
     })
 }
 
@@ -300,6 +321,28 @@ pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
     };
     let id = loc.map_table_data.map_id as u32;
     (id > 0).then(|| format!("dungeon:m{id}{tag}"))
+}
+
+/// worldModes.js roomIdentity's dungeon arm for a Bay dungeon: its MAPS row's mapId, region and name, and the size
+/// it is built at online (smallerDungeons.js dungeonRoomSize). None where the place is no Bay dungeon.
+// shortcut: no `instance` (placeInstance) and no curated `+n`: the client lays neither; add them with those slots.
+pub fn dungeon_identity(arena2: &Path, place: &Place) -> Option<serde_json::Value> {
+    let Place::Dungeon { .. } = place else { return None };
+    let loc = crate::places::bay_row(arena2, place).ok()??;
+    let site = DungeonSite::of_location(&loc)?;
+    let size = match online_size(&site, false) {
+        dfo_scene::dungeon::DungeonSize::Medium => "medium",
+        dfo_scene::dungeon::DungeonSize::Small => "small",
+        dfo_scene::dungeon::DungeonSize::Full => "full",
+    };
+    Some(serde_json::json!({
+        "kind": "dungeon",
+        "mapId": loc.map_table_data.map_id as u32,
+        "regionIndex": loc.region_index,
+        "name": loc.name,
+        "size": size,
+        "instance": null,
+    }))
 }
 
 /// activate.js `rayAabb`: the ray's distance to the box, 0 from inside it, or None when it misses.

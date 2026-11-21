@@ -29,6 +29,8 @@ pub struct VendorsFeed {
     pub waypoint: Option<String>,
     /// The pack's goods as the stall's Put up form offers them (tradePack.js createMarketGoods goods).
     pub goods: Vec<Good>,
+    /// vendorHost.js `_townOfMapId`: each town's name by its map id (MAPS.BSA's locations).
+    pub towns: std::sync::Arc<std::collections::HashMap<u32, String>>,
 }
 
 /// One pack piece the Put up form lists: its pick (its index in the save's `items`), name, why it may not go (the
@@ -103,6 +105,7 @@ pub fn sample() -> VendorsFeed {
         purse: Some(500),
         waypoint: None,
         goods: Vec::new(),
+        towns: std::sync::Arc::new([(1, "Daggerfall".to_string())].into_iter().collect()),
     }
 }
 
@@ -131,14 +134,38 @@ struct Vendors {
     putting: Option<Good>,
 }
 
-// shortcut: vendorNameOf names a piece by the item catalogue; here the piece's own `name`. Upgrade with the item mint.
+/// vendorHost.js `vendorNameOf`: tradePack.js goodName, the record as the pack names it (itemLongName), else 'a piece'.
+// shortcut: the wire's clamp (goodItemOf) is not run first; the record is named as it came
 fn name_of(i: Option<&Value>) -> String {
-    i.and_then(|i| i.get("name").or_else(|| i.get("shortName"))).and_then(Value::as_str).unwrap_or("").to_string()
+    match i.filter(|i| i.is_object()) {
+        Some(i) => super::trade_rules::names::piece_name(i),
+        None => "a piece".into(),
+    }
 }
 
-// shortcut: vendorTownOf names the map from the world's towns; the map's town names are not on the client's feed.
-fn town_of(_m: f64) -> String {
-    String::new()
+/// vendorHost.js `vendorTownOf(map)`: `_townOfMapId.get(map >>> 0)?.name || 'a town'`.
+fn town_of(towns: &std::collections::HashMap<u32, String>, m: f64) -> String {
+    towns.get(&(m as i64 as u32)).filter(|n| !n.is_empty()).cloned().unwrap_or_else(|| "a town".into())
+}
+
+/// MAPS.BSA's towns by map id, read once (vendorHost.js `_townOfMapId`).
+// shortcut: the Bay's MAPS rows only (BAY-OWN); the places past the Bay join when worldPlaces reaches dfo-app
+pub fn town_names() -> std::sync::Arc<std::collections::HashMap<u32, String>> {
+    static T: std::sync::OnceLock<std::sync::Arc<std::collections::HashMap<u32, String>>> = std::sync::OnceLock::new();
+    T.get_or_init(|| {
+        let read = || -> Option<std::collections::HashMap<u32, String>> {
+            let (m, c, p) = (
+                super::arena2_read("MAPS.BSA")?,
+                super::arena2_read("CLIMATE.PAK")?,
+                super::arena2_read("POLITIC.PAK")?,
+            );
+            let maps = dfo_assets::maps::MapsFile::new(&m, &c, &p).ok()?;
+            let rows = dfo_scene::build::all_locations(&maps);
+            Some(rows.into_iter().map(|l| (l.map_table_data.map_id as u32, l.name)).collect())
+        };
+        std::sync::Arc::new(read().unwrap_or_default())
+    })
+    .clone()
 }
 
 fn mode_of(fd: &VendorsFeed) -> VendorMode {
@@ -155,7 +182,16 @@ impl Vendors {
 
     fn model(&self, fd: &VendorsFeed) -> VendorTabView {
         let refusal = |e: &str| dfo_net::account::account_refusal_text(e).to_string();
-        self.st.view(mode_of(fd), fd.now_s, &name_of, &town_of, fd.purse, fd.waypoint.as_deref(), false, &refusal)
+        self.st.view(
+            mode_of(fd),
+            fd.now_s,
+            &name_of,
+            &|m| town_of(&fd.towns, m),
+            fd.purse,
+            fd.waypoint.as_deref(),
+            false,
+            &refusal,
+        )
     }
 
     /// vendorTab.js body() as page rows, each with its act.

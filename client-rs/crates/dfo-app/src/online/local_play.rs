@@ -40,6 +40,33 @@ const W: u32 = 960;
 const H: u32 = 540;
 
 /// The real wire, keeping every text sent for the run's checks.
+// pkg-panels-open: begin
+/// The account calls on the Firmament's routes, each request and its answer written to stderr.
+struct AcctSpy(dfo_net::account_io::HttpTransport);
+impl dfo_net::account_io::Transport for AcctSpy {
+    fn send(
+        &self,
+        req: dfo_net::account::Request,
+    ) -> futures_util::future::BoxFuture<'static, Result<dfo_net::account::Answer, dfo_net::account::Failure>> {
+        use futures_util::FutureExt;
+        let watch = req.url.contains("/v1/firmament") || std::env::var_os("LOCAL_PLAY_SPY").is_some();
+        let line = format!("{} {} {:?}", req.method, req.url, req.body);
+        if watch {
+            eprintln!("account ask: {line}");
+        }
+        self.0
+            .send(req)
+            .map(move |a| {
+                if watch {
+                    eprintln!("account answer: {line} -> {a:?}");
+                }
+                a
+            })
+            .boxed()
+    }
+}
+// pkg-panels-open: end
+
 struct Spy(WireSockets, Arc<Mutex<Vec<String>>>);
 
 impl Sockets for Spy {
@@ -138,8 +165,30 @@ fn press_door(r: &mut Run, building: bool) -> bool {
     press_door_to(r, building, &|_| true)
 }
 
+/// The town's doors keep their hours (building_locks): before a press the run holds the shared clock at the day's
+/// noon, so a house's door opens whatever hour the run starts at. The local relay's clock is the wall's, and its next
+/// room's welcome sets the clock back.
+fn hold_noon(r: &mut Run) {
+    let law = dfo_travel::clock::SkyLaw::default();
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64() * 1000.0;
+    // the sky's law has its own stretches: step a real minute at a time to the next sky hour past ten
+    let off = (0..60 * 24 * 7)
+        .map(|m| f64::from(m) * 60_000.0)
+        .find(|off| (600.0..800.0).contains(&law.minutes_at(wall + off).rem_euclid(1440.0)))
+        .unwrap_or(0.0);
+    // a room's welcome can set the relay's clock back between frames: hold again until the doors read the hour
+    for _ in 0..120 {
+        r.online().world.hold_clock(off);
+        r.frame();
+        if (600..800).contains(&r.c.interior.world.minute) {
+            break;
+        }
+    }
+}
+
 /// As [`press_door`], at the nearest building door whose room `room` takes.
 fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -> bool {
+    hold_noon(r);
     let place = r.c.source.view().place.clone();
     let ways = r.c.interior.doors_here();
     let feet = r.feet();
@@ -199,12 +248,15 @@ fn local_play() {
             base: servers["account"].as_str().unwrap().into(),
             relay: servers["relay"].as_str().unwrap().into(),
             store: store.clone(),
-            transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+            transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
             relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
             gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
             hub_socks: Box::new(WireSockets(Wire::new())),
         };
-        OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap())
+        // the hall start's spell maker Buy is a realm act, sent through the character's home (realmHome.js act)
+        let mut driver = Driver::new(cfg, front.clone()).unwrap(); // pkg-panels-open
+        driver.home_on = std::env::var("LOCAL_PLAY_START").is_ok_and(|s| s == "hall"); // pkg-panels-open
+        OnlineWorld::new(driver) // pkg-panels-open
     };
     let world = online(&relay_sent, &gs_sent);
     let gpu = Gpu::headless().expect("a GPU adapter");
@@ -297,6 +349,8 @@ fn local_play() {
                 .is_ok_and(|room| room.people.iter().any(|p| want(&people::route_in(&dict, p.faction_id, &room))))
         }
     };
+    // the Mages Guild's hall (faction 40, DFU FactionFile), whose service row is the spell maker // pkg-panels-open
+    let halls: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { building_faction_id: 40, .. }); // pkg-panels-open
     let talks: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::Talk { .. });
     let smiths: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "repair" };
     let lines = |r: &Run| r.c.source.player().and_then(|p| p.talk.clone()).map(|t| t.lines).unwrap_or_default();
@@ -354,6 +408,22 @@ fn local_play() {
         r.frame();
     }
     let shot = r.shot("tavern_open");
+    // the Room press: the realm act rentRoom through the home for the room the player stands in (DFO_CHAR_HOME=1);
+    // with no home the realm's line is said instead
+    let said_before = r.online().driver.said.len();
+    let seat = r.online().driver.room.clone();
+    r.c.input.push(crate::panels::ask_named("tavern", "room", Vec::new()));
+    let home = r.online().driver.home_on;
+    let rented = met
+        && r.until(10, |r| {
+            let d = &r.online().driver;
+            match home {
+                true => d.acts_sent.contains(&"rentRoom") && d.acts_asked.is_empty(),
+                false => d.said.len() > said_before,
+            }
+        });
+    let rent_said: Vec<String> = r.online().driver.said.iter().skip(said_before).cloned().collect();
+    all &= r.step("tavern_room", rented, json!({"room": seat, "home": home, "said": rent_said}));
     r.c.input.push(crate::panels::ask_named("tavern", "exit", Vec::new()));
     let gone = met && r.until(5, |r| door(r).is_none());
     all &= r.step(
@@ -431,11 +501,11 @@ fn local_play() {
     // save's pixel, the transport pane reads the save's items, the spellbook lists the save's book and the notebook
     // opens on the save's notes
     // online, the chat window reads the net world's own log (panels::social::feed_chat): a sample is a chat that
-    // shows other lines than that log's, or a notice board, which nothing online fills
+    // shows other lines than that log's; the notice board is the town's own read
     let tabbed = |c: &dyn ChatState| c.tabs().iter().map(|t| c.lines(&t.id)).collect::<Vec<_>>();
     let chat = r.c.panels.feed.chat.as_deref().map(tabbed);
     let log = tabbed(&r.online().world.chat);
-    let samples = chat.is_some_and(|c| c != log) || r.c.panels.feed.notice.is_some();
+    let samples = chat.is_some_and(|c| c != log); // pkg-panels-open: the board is fed online now
     let me = r.c.panels.feed.held.as_ref().and_then(|h| h.player());
     let on_pixel = me.is_some_and(|(x, y, _)| (x.floor() as i64, y.floor() as i64) == px);
     let transport = r.c.panels.feed.transport.is_some();
@@ -538,8 +608,10 @@ fn local_play() {
     let foe = (0..256).find(|m| hide_of_foe(*m as f64).is_some_and(|h| h.tier == 1.0)).unwrap_or(0);
     let at = [feet[0] + 1.0, feet[1], feet[2]];
     let mut bodies = Bodies::default();
-    bodies.stamp(1, foe, at, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
-    let body = bodies.nodes(|_| Some(at), &[SKINNING_KNIFE.template_index], now_ms).pop();
+    bodies.stamp(1, foe, now_ms, std::array::from_fn(|_| (super::prof::dice() * 256.0) as u8));
+    let lies =
+        dfo_rulesq::hunt_bodies::PoolFoe { dead: true, corpse: true, entity: Some(1), at: Some(at), loot_key: None };
+    let body = bodies.nodes("street", &[lies], &[SKINNING_KNIFE.template_index], now_ms).pop();
     r.online().driver.last_harvest = None;
     let asked = body.as_ref().is_some_and(|n| gather(&mut r, n, true, false));
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
@@ -578,6 +650,9 @@ fn local_play() {
     // 14. the world and town rows: the town panel, the held town sheet, the transport window and the Portal Book
     all &= pworld(&mut r);
 
+    // 14b. the open package's windows, each by the JS's own door // pkg-panels-open
+    all &= popen(&mut r, &kind(halls), &dict); // pkg-panels-open
+
     // 15. fell: the nearest common tree's chop is played (the test save carries no Wood-Axe, so one is said to be in
     // the pack, as the hunt's knife is); once the service counts its logs taken, the tree leaves the nodes (no mark,
     // no prompt) and its own flat sinks from the ground, its stump stood where it grew
@@ -604,6 +679,8 @@ fn local_play() {
             collider: None,
             schools: Vec::new(),
             look: ([0.0; 3], [0.0, 0.0, 1.0]),
+            firm: None,
+            rarity: true,
         };
         let p = crate::hosts::gather::tree::plan(n, &rows);
         format!("{} ({}, ready {})", p.verb, p.rest, p.ready)
@@ -614,6 +691,9 @@ fn local_play() {
     let said = json!({"trees": nodes.iter().filter(|n| n.kind == Kind::Tree).count(), "node": key, "plan": plan, "asked": asked,
         "reply": reply, "felled": r.c.felled_trees()});
     all &= r.step("fell", ok, said);
+
+    // 16. the trade rows: the Notice's Market tab, /breach's start window, the bounty board, the Vendors tab
+    all &= ptrade(&mut r); // pkg-panels-trade
 
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
@@ -731,6 +811,194 @@ fn pworld(r: &mut Run) -> bool {
     all
 }
 
+// pkg-panels-open: begin
+/// A window pressed open waits up to five seconds, stands a second, and leaves a frame.
+fn up(r: &mut Run, id: crate::panels::PanelId, name: &str) -> (bool, String) {
+    let shown = r.until(5, |r| r.c.panels.shown() == Some(id));
+    for _ in 0..60 {
+        r.frame();
+    }
+    (shown, r.shot(name))
+}
+
+fn shut(r: &mut Run) {
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(3, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
+    r.c.panels.close();
+}
+
+/// The open package's rows: each window opened the way the JS opens it, reading what the services sent.
+fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::faction::FactionFile) -> bool {
+    use crate::panels::{ask_named, PanelId};
+    let mut all = true;
+    let ask = |s: &str, v: &str, a: &[&str]| ask_named(s, v, a.iter().map(|x| x.to_string()).collect());
+    // world.js keydown Rest -> toggleRest: the Rest window over the world's own vitals
+    r.c.key(KeyCode::KeyR, true, false);
+    r.c.key(KeyCode::KeyR, false, false);
+    let (shown, shot) = up(r, PanelId::Rest, "rest");
+    let vitals = r.c.panels.feed.rest.as_ref().and_then(|s| s.vitals());
+    let ok = shown && vitals.as_ref().is_some_and(|v| v.max_health > 0.0);
+    all &= r.step("rest", ok, json!({"shown": shown, "vitals": format!("{vitals:?}"), "shot": shot}));
+    shut(r);
+    // world.js openNoticeBoard: the town panel's Notice press, the board read from the hub
+    r.c.panels.layers.town_presses.push(dfo_ui_hud::town_panel::TownPress::Notice);
+    let (shown, _) = up(r, PanelId::Notice, "notice_first");
+    for _ in 0..120 {
+        r.frame();
+    }
+    let shot = r.shot("notice");
+    let board = r.c.panels.feed.notice.as_ref().map(|n| n.board());
+    let ok = shown && board.as_ref().is_some_and(|b| !b.town.is_empty());
+    let said = json!({"shown": shown, "town": board.as_ref().map(|b| b.town.clone()),
+        "notices": board.as_ref().map(|b| b.notices.len()), "rumour": board.as_ref().map(|b| b.rumour.clone()), "shot": shot});
+    all &= r.step("notice", ok, said);
+    shut(r);
+    // wardrobeDoor.js: the counter's Wardrobe row, the save's worn pieces
+    r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Wardrobe));
+    let (shown, shot) = up(r, PanelId::Wardrobe, "wardrobe");
+    let pieces = r.c.panels.feed.wardrobe.as_ref().map(|w| w.pieces().len()).unwrap_or_default();
+    all &= r.step("wardrobe", shown && pieces > 0, json!({"shown": shown, "pieces": pieces, "shot": shot}));
+    shut(r);
+    // enhancedMenu.js PAUSE_TABS growth: the level from the account
+    r.c.input.push(ask("pause", "PauseTab", &["growth"]));
+    let (shown, shot) = up(r, PanelId::Growth, "growth");
+    let level = r.c.panels.feed.growth.as_ref().map(|g| g.level());
+    let ok = shown && level.as_ref().is_some_and(|l| !l.none && l.level > 0);
+    let said = json!({"shown": shown, "level": level.as_ref().map(|l| l.level), "shot": shot});
+    all &= r.step("growth", ok, said);
+    // growthTab.js openFirmament: over the Growth page, the account's sky record (firmamentBook.js read on Growth)
+    let record = r.until(15, |r| r.c.panels.feed.firmament.is_some());
+    r.c.input.push(ask("growth", "OpenFirmament", &[]));
+    let (shown, shot) = up(r, PanelId::Firmament, "firmament");
+    let nodes = r.c.panels.feed.firmament.as_ref().map(|f| (f.nodes().len(), f.purse()));
+    let ok = shown && nodes.is_some_and(|(n, _)| n > 0);
+    let who = r.online().world.books.social.character.clone(); // pkg-panels-open
+    let said = json!({"shown": shown, "record": record, "nodes_purse": nodes, "character": who, "shot": shot}); // pkg-panels-open
+    all &= r.step("firmament", ok, said); // pkg-panels-open
+    shut(r);
+    // enhancedMenu.js PAUSE_TABS family: the tree
+    r.c.input.push(ask("pause", "PauseTab", &["family"]));
+    let (shown, shot) = up(r, PanelId::Family, "family");
+    let tree = r.c.panels.feed.family.as_ref().map(|f| f.tree().map(|t| t.plates.len()));
+    // pkg-panels-open: online a fresh character with no house is refused (netfeed_acct.rs Family::tree, NoFamily::Online)
+    // and the panel says noFamilyLine's online line; a house's tree still passes
+    use dfo_ui_social::family::{no_family_line, NoFamily}; // pkg-panels-open
+    let line = tree.as_ref().and_then(|t| t.as_ref().err()).map(|e| no_family_line(*e)); // pkg-panels-open
+    let refused =
+        matches!(tree, Some(Err(NoFamily::Online))) && line.as_deref().is_some_and(|l| l.contains("no house")); // pkg-panels-open
+    let ok = shown && (refused || matches!(tree, Some(Ok(n)) if n > 0)); // pkg-panels-open
+    all &= r.step("family", ok, json!({"shown": shown, "tree": format!("{tree:?}"), "line": line, "shot": shot})); // pkg-panels-open
+    shut(r);
+    // marketTab.js listForm: the market's List press opens the pack picker
+    r.c.input.push(ask("market", "List", &[]));
+    let (shown, shot) = up(r, PanelId::PackPick, "packpick");
+    all &= r.step("pack_picker", shown, json!({"shown": shown, "shot": shot}));
+    shut(r);
+    // guildServices.js guildServiceSpellMaker: a hall's service row, where the town holds a hall
+    let wants: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { building_faction_id: 40, .. });
+    let (met, said) = visit(r, hall, dict, wants, Screen::Hall);
+    if met {
+        r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Service));
+        let (shown, shot) = up(r, PanelId::SpellMaker, "spellmaker");
+        // spellMakerWindow.js buy: the Buy press's act, one effect at its blank settings, to the character's home
+        let made = r.c.source.player().map_or(0, |p| p.spells.len()); // pkg-panels-open
+        let sent = r.relay_sent.lock().unwrap().len(); // pkg-panels-open
+        let e = dfo_rulesf::systems::spell::spell_effects::spell_maker_groups()[0]; // pkg-panels-open
+        let e = dfo_rulesf::systems::spell::spell_effects::spell_maker_subgroups(e)[0]; // pkg-panels-open
+        let mut row = vec![e.kind as i64, e.sub_type as i64]; // pkg-panels-open
+        row.extend([1; 11]); // pkg-panels-open
+        let args = vec![json!([row]).to_string(), "0".into(), "4".into(), "Local Spark".into(), "3".into()]; // pkg-panels-open
+        r.c.input.push(ask_named("spellmaker", "spellMake", args)); // pkg-panels-open
+        let went = |r: &Run| {
+            r.relay_sent.lock().unwrap()[sent..].iter().any(|t| t.contains(r#""t":"do""#) && t.contains("spellMake"))
+        }; // pkg-panels-open
+        let reached = r.until(10, |r| went(r)); // pkg-panels-open
+        let did = reached && r.until(20, |r| r.c.source.player().is_some_and(|p| p.spells.len() > made)); // pkg-panels-open
+        let heard = r.online().driver.said.clone(); // pkg-panels-open
+        let said =
+            json!({"visit": said, "shown": shown, "shot": shot, "do_sent": reached, "book_grew": did, "said": heard}); // pkg-panels-open
+        all &= r.step("spell_maker", shown && reached && did, said); // pkg-panels-open: the Buy settles (GS_GRANT_KEY)
+    } else {
+        r.step("spell_maker", true, json!({"skipped": "no guild hall reached in the save's town", "visit": said}));
+    }
+    leave(r);
+    all
+}
+// pkg-panels-open: end
+/// The trade rows (pkg-panels-trade): each answers a step.
+fn ptrade(r: &mut Run) -> bool {
+    let mut all = true;
+    let ui = |screen: &str, verb: &str, args: Vec<String>| {
+        Intent::Ui(dfo_intent::UiAsk { screen: screen.into(), verb: verb.into(), args })
+    };
+    let (skin, player) = (r.c.skin(), r.c.source.player().cloned().unwrap_or_default());
+    // the Notice's Market tab: its view's read (marketTab.js load) goes to the local service and its rows come back
+    let opened = r.c.panels.open(crate::panels::PanelId::Market, skin, &player);
+    // the Goods view in gold, where the seeded gear listing stands (servers.mjs `pkg-panels-trade`)
+    let q = dfo_ui_social::market::MarketQuery {
+        view: dfo_ui_social::market::MarketView::Goods,
+        gold: true,
+        ..Default::default()
+    };
+    let q = format!("{q:?}");
+    r.c.input.push(ui("market", "Read", vec![q]));
+    let heard =
+        r.until(20, |r| r.online().world.trade.market.is_some() || r.online().world.trade.market_fail.is_some());
+    let t = r.online().world.trade.clone();
+    let rows = t.market.as_ref().map(|(d, _)| dfo_net::ui::inbound_trade::market_rows(d).len());
+    // the seeded listing (servers.mjs `pkg-panels-trade`) comes back as a row and the panel draws a frame on it
+    for _ in 0..10 {
+        r.frame();
+    }
+    let ok = opened && heard && rows.is_some_and(|n| n >= 1);
+    let said = json!({"opened": opened, "rows": rows, "fail": t.market_fail, "data": t.market.map(|(d, _)| d)});
+    all &= r.step("market", ok, said);
+    r.c.panels.close();
+    // `/breach` in the chat opens the start window, and its preflight (/v1/eg/starts) answers the keys
+    r.c.input.push(ui("chat", "Send", vec!["local".into(), "/breach".into()]));
+    let shown = r.until(10, |r| r.c.panels.feed.eg_start.is_some());
+    let keyed =
+        shown && r.until(20, |r| r.online().world.trade.eg_starts.as_ref().is_some_and(|s| s.get("keys").is_some()));
+    let starts = r.online().world.trade.eg_starts.clone();
+    let ok = shown && keyed;
+    all &=
+        r.step("breach", ok, json!({"shown": shown, "panel": format!("{:?}", r.c.panels.shown()), "starts": starts}));
+    r.c.input.push(ui("egstart", "Close", vec![]));
+    r.until(3, |r| r.c.panels.feed.eg_start.is_none());
+    r.c.panels.close();
+    // the bounty board's feed fills outside the town's walls (bountyHost.js boardRows) and its window opens on it
+    let fed = r.until(5, |r| r.c.panels.feed.bounty.is_some());
+    let opened = fed && r.c.panels.open(crate::panels::PanelId::Bounty, skin, &player);
+    for _ in 0..30 {
+        r.frame();
+    }
+    all &= r.step(
+        "bounty",
+        fed && opened,
+        json!({"fed": fed, "opened": opened, "panel": format!("{:?}", r.c.panels.shown())}),
+    );
+    r.c.panels.close();
+    // the Vendors tab's read (vendorTab.js load) is sent to the local service and answered
+    let before = r.online().world.trade.vendors_heard;
+    r.c.input.push(ui("vendors", "Read", vec![]));
+    let heard = r.until(20, |r| r.online().world.trade.vendors_heard > before);
+    let answer = r.online().world.trade.vendors.clone();
+    // the seeded stall's ware is a row of the region's traders
+    let rows = answer.as_ref().and_then(|a| a["data"]["rows"].as_array()).map_or(0, Vec::len);
+    let opened = r.c.panels.open(crate::panels::PanelId::Vendors, skin, &player);
+    for _ in 0..10 {
+        r.frame();
+    }
+    all &= r.step(
+        "vendors",
+        heard && opened && rows >= 1,
+        json!({"heard": heard, "opened": opened, "rows": rows, "answer": answer}),
+    );
+    r.c.panels.close();
+    all
+}
+
 /// The dungeon loot claim, run with LOCAL_PLAY_START=dungeon (tools/local-play/run.sh): the save stands in the start
 /// dungeon, the run walks to a foe the game server holds and fights it down, Activates its body, takes the first row
 /// and closes the window, and the claim must go up and the server's verdict (`y`) come back.
@@ -757,7 +1025,7 @@ fn local_play_dungeon() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
         gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
         hub_socks: Box::new(WireSockets(Wire::new())),
@@ -941,6 +1209,8 @@ fn gather(r: &mut Run, n: &Node, gentle: bool, strike: bool) -> bool {
         collider: None,
         schools: Vec::new(),
         look: ([0.0; 3], [0.0, 0.0, 1.0]),
+        firm: None,
+        rarity: true,
     };
     let mut intents = Vec::new();
     // a net's wait runs to half a minute of the act's own clock
@@ -978,7 +1248,7 @@ fn local_spell_rename() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
         hub_socks: Box::new(WireSockets(Wire::new())),
@@ -1040,7 +1310,7 @@ fn local_level_up() {
         base: servers["account"].as_str().unwrap().into(),
         relay: servers["relay"].as_str().unwrap().into(),
         store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
         hub_socks: Box::new(WireSockets(Wire::new())),
@@ -1102,6 +1372,41 @@ fn local_level_up() {
         .iter()
         .any(|t| t.starts_with(r#"{"t":"ck","n":"#) && t.contains(&format!(r#"\"mapPixel\":{{\"x\":{x},"#))));
     assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "the home never kept the checkpoint");
+    // the window hosts' rows: the tracker's lease names the home, and a kept checkpoint told its locks (none here)
+    assert!(
+        w.world.roll_lease.as_deref().is_some_and(|l| l.starts_with("home.")),
+        "roll lease: {:?}",
+        w.world.roll_lease
+    );
+    assert_eq!(w.world.pieces_locked, Some(vec![]), "a landed checkpoint names its locks");
+    assert!(w.world.sign_in_line.is_none(), "let in: out of the line");
+    // comeBack: the socket drops, the session says hello again on a new token and goes on; a checkpoint lands after
+    w.driver.drop_home_socket();
+    assert!(until(&mut w, &[], 10, &|w| w.driver.home_away()), "the drop was never heard");
+    assert!(until(&mut w, &[], 30, &|w| !w.driver.home_away()), "the home never came back: {:?}", w.driver.said);
+    let landed = w.driver.home_landed();
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "no checkpoint landed after the return");
+    println!("local come back: the home took the hello again");
+    // a money act through the home (realmActs.js doAct): the spec reset, its gold the home's change
+    let ask = dfo_intent::UiAsk {
+        screen: dfo_net::realm_acts::REALM_ACT_SCREEN.into(),
+        verb: "specReset".into(),
+        args: vec![r#"{"family":"arcane"}"#.into()],
+    };
+    w.tick(1.0 / 60.0, &[Intent::Ui(ask)]);
+    assert_eq!(w.driver.act_waiting(), Some("specReset"), "the act went: {:?}", w.driver.said);
+    assert!(sent.lock().unwrap().iter().any(|t| t.contains(r#""k":"specReset","a":{"family":"arcane","i":""#)));
+    let ok = until(&mut w, &[], 20, &|w| w.driver.act_waiting().is_none());
+    let e = w.driver.entity_mut().unwrap().clone();
+    assert!(
+        ok && e["arcanePath"].as_str().is_none() && e["goldPieces"].as_f64() == Some(0.0),
+        "the reset: {:?} {}",
+        w.driver.said,
+        e["goldPieces"]
+    );
+    println!("local spec reset: the path gone, its gold the home's change");
     w.driver.leave_home();
     w.tick(1.0 / 60.0, &[]);
     std::thread::sleep(Duration::from_millis(500));
@@ -1124,10 +1429,20 @@ fn local_level_up() {
         f.key(Key::Enter);
     }
     assert!(until(&mut again, &[], 30, &|_| front.lock().stage == Stage::Pick), "the second sign-in");
-    front.lock().key(Key::Enter);
-    let held = until(&mut again, &[], 30, &|w| {
-        w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
-    });
+    // the home still holds the character while its linger runs after the first page left: the account mints a
+    // token with no idle character in it, and the home refuses it (`token`); the player picks again, as here
+    let mut held = false;
+    for _ in 0..10 {
+        front.lock().note = None;
+        front.lock().key(Key::Enter);
+        held = until(&mut again, &[], 8, &|w| {
+            w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
+                || front.lock().note.is_some()
+        }) && again.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x));
+        if held {
+            break;
+        }
+    }
     let (stage, note) = {
         let f = front.lock();
         (f.stage.clone(), f.note.clone())
@@ -1135,6 +1450,86 @@ fn local_level_up() {
     let pos = again.driver.entity_mut().map(|e| e["position"].clone());
     assert!(held, "the second boot's save lacks the checkpoint: {stage:?} {note:?} {pos:?} want x {x}");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
+}
+
+/// pkg-panels-trade: one Buy at the seeded hired trader (servers.mjs) through the character home's lease: the Vendors
+/// read, the Buy press lent by the home (`lend` -> `lent`), the account's buy under the lease, and the ware gone from
+/// the region's traders after. Headless: the online world alone, no GPU and no ARENA2.
+#[test]
+fn local_vendor_buy() {
+    use dfo_intent::WorldSource;
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(AcctSpy(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20)))), // pkg-panels-open
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+        hub_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = true;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(servers["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(servers["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(
+        until(&mut w, &[], 30, &|w| w.player().is_some()),
+        "the home never handed over a save: {:?}",
+        front.lock().note
+    );
+    // the region the panels' feed sets from the player's pixel (netfeed_trade.rs): Daggerfall, the seed's
+    w.world.books.social.region = Some(17);
+    let ui = |verb: &str, args: Vec<String>| {
+        Intent::Ui(dfo_intent::UiAsk { screen: "vendors".into(), verb: verb.into(), args })
+    };
+    let rows = |w: &OnlineWorld| {
+        w.world.trade.vendors.as_ref().and_then(|a| a["data"]["rows"].as_array().cloned()).unwrap_or_default()
+    };
+    let read = |w: &mut OnlineWorld| {
+        let before = w.world.trade.vendors_heard;
+        w.tick(1.0 / 60.0, &[ui("Read", vec![])]);
+        until(w, &[], 20, &|w| w.world.trade.vendors_heard > before)
+    };
+    assert!(read(&mut w), "the traders' read was never answered");
+    let row = rows(&w).into_iter().find(|r| r["mine"] != json!(true)).expect("the seeded ware is a row");
+    let id = row["id"].as_str().map_or_else(|| row["id"].to_string(), String::from);
+    w.tick(1.0 / 60.0, &[ui("Buy", vec![id.clone()])]);
+    let lent = until(&mut w, &[], 20, &|_| sent.lock().unwrap().iter().any(|t| t.contains(r#""t":"lend""#)));
+    assert!(lent, "the lend never went to the home");
+    let gone = until(&mut w, &[], 30, &|w| !w.driver.trade_busy());
+    let said = w.driver.said.clone();
+    assert!(gone, "the lease never came back: {said:?}");
+    assert!(read(&mut w), "the traders' second read was never answered");
+    let left = rows(&w).iter().any(|r| r["id"].as_str().map_or_else(|| r["id"].to_string(), String::from) == id);
+    assert!(!left, "the ware is still for sale after the buy: {said:?} {:?}", w.world.trade.said);
+    eprintln!("local vendor buy: {id} bought, said {said:?}");
 }
 
 /// pkg-dungeon: a peer drawn as its doll, and a tavern keeper's window (tools/local-play/run.sh with

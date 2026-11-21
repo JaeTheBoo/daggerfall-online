@@ -8,14 +8,15 @@
 //! The cell's words come in through [`SerpentHost::heard`] (world.js `online.onSerpent`), folded by dfo-events'
 //! link; [`word_of`] places the fold's state in the scene (world.js `toScene`). The landings' sprays are the sea's
 //! splashes (navalHost.js `serpentFx` over dfo-hosts `naval_fx`), drawn by the world particles pass.
-//! Not drawn (no pass here): the body, the telegraphs, the maelstrom, the venom and the glob (`drawFrame`).
+//! The body, the telegraphs, the maelstrom, the venom and the glob are the renderer's frame ([`SerpentHost::draw_frame`],
+//! drawn by dfo-render `serpent_pass`).
 
 use std::collections::BTreeMap;
 
 use dfo_audio::cues::{Clip, Cue, Opts3d};
 use dfo_events::serpent::brain::{attack_by_id, SERPENT_PHASE_NAMES};
 use dfo_events::serpent::law::{serpent_boss_by_id, serpent_day_at, SERPENT_NATIVE_PER_M};
-use dfo_events::serpent::link::{LinkWorld, SerpentLink};
+use dfo_events::serpent::link::{LinkWorld, SerpentLink, Told};
 use dfo_hosts::naval_fx::NavalFx;
 use dfo_hosts::sea::serpent::{bar_attack, begun_cue, landed_cue, phase_line, BarAttack, Spray};
 use dfo_render::particles_pass::{quad, ParticleBlend, ParticleEffect};
@@ -128,6 +129,60 @@ pub struct SerpentHost {
     pub sprays: Vec<(Spray, [f64; 3])>,
     fx: SeaFx,
     scatter: Scatter,
+    /// The scene this frame's fold was placed in (its origin pixel and the sea's top), and the venom on the water.
+    placed: Option<((i32, i32), f64)>,
+    pools: Vec<dfo_events::serpent::strike::Pool>,
+}
+
+/// The fold's attack in flight as the strike law reads it (`a`, `at`, `x`, `z`, `yw`, `tg`), in the site's frame.
+fn atk_of(s: &Value) -> Option<dfo_events::serpent::strike::Atk> {
+    let a = s.get("atk").filter(|a| a.is_object())?;
+    let n = |k: &str| a.get(k).and_then(Value::as_f64);
+    let tg = (a.get("tg").and_then(Value::as_array).into_iter().flatten())
+        .filter_map(|p| Some([p.get(0)?.as_f64()?, p.get(1)?.as_f64()?]))
+        .collect();
+    Some(dfo_events::serpent::strike::Atk {
+        a: n("a")?,
+        at: n("at")?,
+        x: n("x")?,
+        z: n("z")?,
+        yw: n("yw").unwrap_or(0.0),
+        tg,
+    })
+}
+
+/// serpentBody.js `bodyAt`'s input from the fold: its legs, its modes and its coil.
+fn body_of(s: &Value) -> dfo_events::serpent::body::Body {
+    use dfo_events::serpent::body::{Body, Coil, Leg, Mode};
+    let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64);
+    let list = |k: &str| s.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+    let legs = (list("legs").iter())
+        .filter_map(|l| {
+            Some(Leg {
+                k: n(l, "k").unwrap_or(0.0),
+                at: n(l, "at")?,
+                x: n(l, "x")?,
+                z: n(l, "z")?,
+                yw: n(l, "yw").unwrap_or(0.0),
+                v: n(l, "v").unwrap_or(0.0),
+                r: n(l, "r").unwrap_or(0.0),
+                sd: n(l, "sd").unwrap_or(0.0),
+                j: l.get("j").is_some_and(|j| j.as_bool() == Some(true) || j.as_f64().is_some_and(|v| v != 0.0)),
+            })
+        })
+        .collect();
+    let modes = list("modes").iter().filter_map(|m| Some(Mode { at: n(m, "at")?, m: n(m, "m")? })).collect();
+    let coil = s.get("coil").filter(|c| c.is_object()).and_then(|c| {
+        Some(Coil {
+            x: n(c, "x")?,
+            z: n(c, "z")?,
+            th: n(c, "th").unwrap_or(0.0),
+            at: n(c, "at")?,
+            off: n(c, "off"),
+            w: n(c, "w"),
+        })
+    });
+    Body { legs, modes, coil }
 }
 
 impl Default for SerpentHost {
@@ -141,6 +196,8 @@ impl Default for SerpentHost {
             sprays: Vec::new(),
             fx: sea_fx(),
             scatter: Scatter(0xD1B5_4A32_D192_ED03),
+            placed: None,
+            pools: Vec::new(),
         }
     }
 }
@@ -163,10 +220,19 @@ impl SerpentHost {
         self.link.word(w, now, &mut Says(site, &mut out.says));
     }
 
+    /// The event board's serpent row (world.js timersSource `serpent`): the day's site the hub told for the shared
+    /// clock `now` (ms), and its kill at that site (`serpentLink.fellAt`), None while not heard.
+    pub fn timers(&self, now: f64) -> Option<(&Told, Option<f64>)> {
+        let day = serpent_day_at(now);
+        let site = self.link.told_at(day)?;
+        Some((site, self.link.fell_at(day, site.sx, site.sz)))
+    }
+
     /// The fold placed in this frame's scene: `origin` the scene's origin pixel and `sea` the sea's top, None off
     /// the sea's world.
     pub fn place(&mut self, origin: Option<(i32, i32)>, sea: Option<f32>) {
         self.word = origin.zip(sea).and_then(|(o, y)| word_of(self.link.state(), o, f64::from(y)));
+        self.placed = origin.zip(sea).map(|(o, y)| (o, f64::from(y))).filter(|_| self.word.is_some());
     }
 
     /// navalHost.js `serpentFx`: a landing's splashes, scattered by its kind and scale.
@@ -203,6 +269,7 @@ impl SerpentHost {
         let Some(w) = &self.word else {
             self.seen.clear();
             self.landed.clear();
+            self.pools.clear();
             return;
         };
         let t = f.wall_ms;
@@ -220,6 +287,11 @@ impl SerpentHost {
         if t >= at && !self.landed.contains(&k) {
             self.landed.push(k);
             let p = [target[0], w.sea_y, target[1]];
+            // its venom lies on the water (serpentHost.js `pools`)
+            if a.key == "spit" {
+                let pool = atk_of(self.link.state()).as_ref().and_then(dfo_events::serpent::strike::pool_of);
+                self.pools.extend(pool);
+            }
             let (spray, cue) = landed_cue(a, p);
             self.sprays.extend(spray.map(|s| (s, p)));
             out.cues.extend(cue.map(play));
@@ -234,6 +306,88 @@ impl SerpentHost {
         if self.landed.len() > 16 {
             self.landed.remove(0);
         }
+    }
+
+    /// serpentHost.js `drawFrame` at `t` (the fight's clock): the body over the sea, the attack's shape as it winds up
+    /// (or the maelstrom's waters as they gather), the maelstrom, the glob in flight and the venom; None while no
+    /// serpent swims here.
+    // shortcut: no telegraph reads `mine` (my ship is the naval host's, not in the app), and the body is gone with
+    // the cell's `gone` word rather than diving SERPENT_DIVE_MS (word_of drops the fold at once).
+    pub fn draw_frame(&self, t: f64) -> Option<dfo_render::serpent_pass::SerpentFrame> {
+        use dfo_events::serpent::brain::MAEL_R;
+        use dfo_events::serpent::law::SERPENT_DIVE_MS;
+        use dfo_render::serpent_pass::{Mael, SerpentFrame, SpinePoint, Tele};
+        let (origin, sea_y) = self.placed?;
+        let s = self.link.state();
+        let num = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64);
+        let fell = s.get("fell").filter(|f| f.is_object()).and_then(|f| num(f, "at"));
+        if fell.is_some_and(|at| t > at + SERPENT_DIVE_MS) {
+            return None;
+        }
+        let site = [num(s, "sx").unwrap_or(0.0), num(s, "sz").unwrap_or(0.0)];
+        let scene = |x: f64, z: f64| site_to_scene(site, x, z, origin);
+        let points = (dfo_events::serpent::body::body_at(&body_of(s), t).into_iter())
+            .map(|q| {
+                let [x, z] = scene(q.x, q.z);
+                SpinePoint { p: [x, sea_y + q.y, z], r: q.r }
+            })
+            .collect();
+        let atk = atk_of(s);
+        let a = atk.as_ref().and_then(|k| attack_by_id(k.a).map(|a| (k, a)));
+        let mut tele = Vec::new();
+        let at_scene = |p: Option<&[f64; 2]>| p.map(|p| scene(p[0], p[1]));
+        if let Some((k, a)) = a {
+            let n = s.pointer("/atk/i").and_then(Value::as_f64).unwrap_or(0.0) as u64;
+            let from = self.seen.get(&n).copied().unwrap_or(k.at - a.windup);
+            let wind = ((t - from) / (k.at - from).max(1.0)).clamp(0.0, 1.0);
+            let mael_forming = a.key == "mael" && t < k.at && s.get("mael").is_none_or(Value::is_null);
+            if a.shape != "none" && t <= k.at + a.active.max(400.0) {
+                tele.push(Tele {
+                    shape: a.shape.into(),
+                    key: a.key.into(),
+                    c: at_scene(k.tg.first()).unwrap_or_else(|| scene(k.x, k.z)),
+                    e: at_scene(k.tg.get(1)),
+                    r: a.r.unwrap_or(0.0),
+                    r0: a.r0.unwrap_or(0.0),
+                    r1: a.r1.unwrap_or(0.0),
+                    width: a.width.unwrap_or(0.0),
+                    arc: a.arc.unwrap_or(0.0),
+                    yw: k.yw,
+                    k: wind,
+                    landed: t >= k.at,
+                    mine: false,
+                });
+            } else if mael_forming {
+                // the maelstrom's waters laid on the sea as it winds up, its eye where its word says it forms
+                let c = at_scene(k.tg.first()).unwrap_or_else(|| scene(0.0, 0.0));
+                tele.push(Tele { shape: "disc".into(), key: a.key.into(), c, r: MAEL_R, k: wind, ..Tele::default() });
+            }
+        }
+        let gone = s.get("gone").is_some_and(|g| !g.is_null());
+        let mael = s.get("mael").filter(|m| m.is_object() && !gone).map(|m| Mael {
+            c: scene(num(m, "x").unwrap_or(0.0), num(m, "z").unwrap_or(0.0)),
+            r: MAEL_R,
+            at: num(m, "at").unwrap_or(t),
+            fade: fell.map_or(1.0, |at| (1.0 - (t - at) / SERPENT_DIVE_MS).max(0.0)),
+        });
+        let glob = atk.as_ref().and_then(|k| dfo_events::serpent::strike::glob_at(k, t, 14.0)).map(|g| {
+            let [x, z] = scene(g[0], g[2]);
+            [x, sea_y + g[1], z]
+        });
+        let venom = (self.pools.iter().filter(|q| t < q.until))
+            .map(|q| (scene(q.x, q.z), q.r, ((q.until - t) / 2000.0).min(1.0)))
+            .collect();
+        Some(SerpentFrame {
+            t,
+            sea_y,
+            points,
+            tele,
+            mael,
+            glob,
+            venom,
+            stunned: num(s, "su").is_some_and(|su| t < su),
+            dying: fell.is_some(),
+        })
     }
 
     /// `bar().atk`: the attack row of the boss bar at `t`.
@@ -275,6 +429,17 @@ mod tests {
     }
 
     #[test]
+    fn the_boards_row_reads_the_days_told_site() {
+        let mut h = SerpentHost::default();
+        assert!(h.timers(100.0).is_none(), "nothing told");
+        let day = serpent_day_at(100.0);
+        let told = serde_json::json!({ "k": "at", "d": day, "sx": 8000, "sz": 4000, "pl": "the Abecean" });
+        h.heard(&told, 100.0, &mut HostOut::default());
+        let (site, kill) = h.timers(100.0).expect("the day's site");
+        assert_eq!((site.sx, site.sz, kill), (8000.0, 4000.0, None));
+    }
+
+    #[test]
     fn the_cells_words_fold_into_a_placed_word_and_a_landing_sprays_the_sea() {
         let mut h = SerpentHost::default();
         let mut out = HostOut::default();
@@ -311,5 +476,34 @@ mod tests {
         assert!(!h.particles().is_empty(), "the breach's splashes on the sea");
         h.place(None, Some(1.0));
         assert!(h.word.is_none(), "off the world's ground");
+    }
+
+    #[test]
+    fn the_renderers_frame_lays_the_body_the_attack_and_the_venom_in_the_scene() {
+        use dfo_events::serpent::brain::SERPENT_ATTACK_BY_ID;
+        let mut h = SerpentHost::default();
+        let mut out = HostOut::default();
+        assert!(h.draw_frame(0.0).is_none(), "no serpent");
+        let spit = SERPENT_ATTACK_BY_ID.iter().position(|a| a.key == "spit").unwrap();
+        let day = serpent_day_at(100.0);
+        let told = serde_json::json!({ "k": "at", "d": day, "sx": 8000, "sz": 4000, "pl": "the Abecean" });
+        h.heard(&told, 100.0, &mut out);
+        let legs = serde_json::json!([{ "k": 0, "at": 0, "x": 0, "z": 0, "yw": 0, "v": 4 }]);
+        let st = serde_json::json!({ "k": "st", "d": day, "b": "", "sx": 8000, "sz": 4000, "ph": 1, "h": 9, "m": 9, "legs": legs });
+        h.heard(&st, 100.0, &mut out);
+        let atk = serde_json::json!({ "k": "atk", "sx": 8000, "sz": 4000, "i": 4, "a": spit, "at": 3000, "x": 0, "z": 0, "tg": [[30, 40]] });
+        h.heard(&atk, 200.0, &mut out);
+        h.place(Some((207, 213)), Some(1.0));
+        h.frame(&frame_at(2500.0), &mut out);
+        let f = h.draw_frame(2500.0).expect("a serpent swims");
+        assert_eq!(f.points.len(), dfo_events::serpent::body::SEG_N + 1);
+        assert_eq!(f.tele.len(), 1);
+        assert_eq!(f.tele[0].key, "spit");
+        assert_eq!(f.tele[0].c, site_to_scene([8000.0, 4000.0], 30.0, 40.0, (207, 213)));
+        assert!(f.glob.is_some(), "the glob in flight before it lands");
+        h.frame(&frame_at(3100.0), &mut out);
+        let f = h.draw_frame(3100.0).expect("a serpent swims");
+        assert_eq!(f.venom.len(), 1, "its venom on the water once it landed");
+        assert!(!dfo_render::serpent_pass::body_mesh(&f, 7.0).is_empty());
     }
 }

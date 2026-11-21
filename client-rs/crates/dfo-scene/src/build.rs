@@ -90,6 +90,8 @@ pub struct Built {
     /// The meshes (indices into `scene.meshes`) that are a dungeon's action doors: their colliders are the JS's door
     /// buckets (dungeonContext.js isDoorBucket), which the automap's reveal looks past.
     pub door_meshes: Vec<usize>,
+    /// Each placed model's mesh and its model id (a searcher's kinds, a graveyard's headstones).
+    pub model_meshes: Vec<(usize, u32)>,
     /// A town's street people, kept out of `scene.billboards` (their own lane draws them), feet in the scene's frame.
     pub people: Vec<TownPerson>,
     /// The same people as billboards, for a town whose people no lane takes (a ring neighbour's).
@@ -191,6 +193,7 @@ struct Builder<'p> {
     climate_free: HashSet<u32>,
     /// The meshes placed as action doors.
     door_meshes: Vec<usize>,
+    model_meshes: Vec<(usize, u32)>,
     people: Vec<TownPerson>,
     people_flats: BTreeMap<TexKey, (Vec<[f32; 3]>, [f32; 2])>,
 }
@@ -209,6 +212,7 @@ impl<'p> Builder<'p> {
             own_textures: HashMap::new(),
             climate_free: HashSet::new(),
             door_meshes: Vec::new(),
+            model_meshes: Vec::new(),
             people: Vec::new(),
             people_flats: BTreeMap::new(),
         })
@@ -230,6 +234,11 @@ impl<'p> Builder<'p> {
                 e.insert(Some(m.into_mesh()));
             }
         }
+        // the colosseum (vendor/daggerfall-arena's 864102, arenaModel.js buildArenaModel) is made of ARCH3D's pieces
+        if id == crate::arena::model::ARENA_MODEL_ID && !self.model_cache.contains_key(&id) {
+            let made = self.colosseum()?;
+            self.model_cache.insert(id, Some(made));
+        }
         if !self.model_cache.contains_key(&id) {
             let mut arch = Arch3dFile::new(&self.arch).map_err(|e| e.0)?;
             let built = match arch.record_index(id) {
@@ -246,6 +255,22 @@ impl<'p> Builder<'p> {
             self.model_cache.insert(id, built);
         }
         Ok(self.model_cache[&id].clone())
+    }
+
+    fn colosseum(&mut self) -> Result<ModelMesh, String> {
+        let index: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../vendor/daggerfall-arena/Models/864102.json"))
+                .map_err(|e| e.to_string())?;
+        let bin = include_bytes!("../../../../vendor/daggerfall-arena/Models/864102.bin");
+        let mut arch = Arch3dFile::new(&self.arch).map_err(|e| e.0)?;
+        let textures = &mut self.textures;
+        let classic_of = |id: u32| -> Option<ModelMesh> {
+            let mesh = arch.mesh(arch.record_index(id)?).ok()?;
+            Some(model_mesh(&mesh, |a, r| {
+                textures.size(a as u16, r as u16).map_or((1.0, 1.0), |(w, h)| (w as f64, h as f64))
+            }))
+        };
+        Ok(crate::arena::model::build_arena_model(&index, bin, classic_of))
     }
 
     /// A model's door faces (none where ARCH3D has no such model).
@@ -276,6 +301,7 @@ impl<'p> Builder<'p> {
                 MeshDraw { first_index: d.start_index, index_count: d.index_count, texture }
             })
             .collect();
+        self.model_meshes.push((self.meshes.len(), p.model_id));
         self.meshes.push(MeshData {
             positions: m.positions,
             normals: m.normals,
@@ -373,6 +399,7 @@ impl<'p> Builder<'p> {
             lights,
             ambient,
             door_meshes: self.door_meshes,
+            model_meshes: self.model_meshes,
             people: self.people,
             people_billboards: self
                 .people_flats
@@ -403,34 +430,7 @@ pub fn load_block(arena2: &Path, name: &str) -> Result<Built, String> {
     let block = blocks.block_by_name(&upper).map_err(|e| format!("{upper}: {}", e.0))?;
     let mut b = Builder::new(arena2)?;
     if let Some(rdb) = &block.rdb_block {
-        let layout = layout_rdb_block(rdb, true);
-        let table = climate::DEFAULT_TEXTURE_TABLE;
-        let remap = |a: u32, _r: u32| climate::apply_texture_table(a as i32, &table, TEMPERATE.0);
-        for p in &layout.placements {
-            b.place(p, [0.0; 2], &remap)?;
-        }
-        for p in &layout.action_doors {
-            let at = b.meshes.len();
-            b.place(p, [0.0; 2], &remap)?;
-            if b.meshes.len() > at {
-                b.door_meshes.push(at);
-            }
-        }
-        for f in &layout.flats {
-            b.flat(f, [0.0; 2], true);
-        }
-        // startSpawn drops the player from the marker to the floor under it: the marker's centre less half its
-        // sprite is that floor.
-        let eye = match layout.start_marker {
-            Some(m) => {
-                let half =
-                    b.textures.billboard_size(EDITOR_FLATS_ARCHIVE, START_MARKER_RECORD).map_or(0.0, |s| s[1] / 2.0);
-                [m[0] as f32, (m[1] - half + EYE_HEIGHT) as f32, m[2] as f32]
-            }
-            // No start marker: the block's middle, at eye height over its 0.
-            None => [(RDB_SIDE / 2.0) as f32, EYE_HEIGHT as f32, (RDB_SIDE / 2.0) as f32],
-        };
-        return Ok(b.finish(Place::Dungeon, eye, 0.0, layout.lights));
+        return rdb_scene(b, rdb, 0.0);
     }
     let rmb = block.rmb_block.as_ref().ok_or_else(|| format!("{upper} is neither an RDB nor an RMB block"))?;
     let (climate_base, ground, nature) = TEMPERATE;
@@ -483,6 +483,49 @@ fn town_eye(width: u8, height: u8) -> [f32; 3] {
         (GROUND_OFFSET * GLOBAL_SCALE + EYE_HEIGHT) as f32,
         (height as f64 * RMB_SIDE * 0.5) as f32,
     ]
+}
+
+/// One RDB block alone, in a temperate climate, its eye on its start marker facing `yaw`.
+fn rdb_scene(mut b: Builder, rdb: &dfo_assets::blocks::RdbBlock, yaw: f32) -> Result<Built, String> {
+    let layout = layout_rdb_block(rdb, true);
+    let table = climate::DEFAULT_TEXTURE_TABLE;
+    let remap = |a: u32, _r: u32| climate::apply_texture_table(a as i32, &table, TEMPERATE.0);
+    for p in &layout.placements {
+        b.place(p, [0.0; 2], &remap)?;
+    }
+    for p in &layout.action_doors {
+        let at = b.meshes.len();
+        b.place(p, [0.0; 2], &remap)?;
+        if b.meshes.len() > at {
+            b.door_meshes.push(at);
+        }
+    }
+    for f in &layout.flats {
+        b.flat(f, [0.0; 2], true);
+    }
+    // startSpawn drops the player from the marker to the floor under it: the marker's centre less half its
+    // sprite is that floor.
+    let eye = match layout.start_marker {
+        Some(m) => {
+            let half = b.textures.billboard_size(EDITOR_FLATS_ARCHIVE, START_MARKER_RECORD).map_or(0.0, |s| s[1] / 2.0);
+            [m[0] as f32, (m[1] - half + EYE_HEIGHT) as f32, m[2] as f32]
+        }
+        // No start marker: the block's middle, at eye height over its 0.
+        None => [(RDB_SIDE / 2.0) as f32, EYE_HEIGHT as f32, (RDB_SIDE / 2.0) as f32],
+    };
+    Ok(b.finish(Place::Dungeon, eye, yaw, layout.lights))
+}
+
+/// worldModes.js enterArenaFloor: the arena floor's made block of `kind` with the bout's `banners` hung (arenaFloorBlocks),
+/// stood on its arrival marker facing as ARRIVE faces.
+pub fn load_arena_floor(
+    arena2: &Path,
+    kind: crate::arena::floor::Arrive,
+    banners: Option<crate::arena::floor::Banners>,
+) -> Result<Built, String> {
+    use crate::arena::floor as fl;
+    let rdb = fl::arena_floor_block(kind, fl::arena_block_json(), banners);
+    rdb_scene(Builder::new(arena2)?, &rdb, fl::arrive(kind).1 as f32)
 }
 
 /// A Bay town by region and location name: its exterior on its grid, in its own climate.
