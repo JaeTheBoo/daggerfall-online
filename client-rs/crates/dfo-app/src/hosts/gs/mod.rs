@@ -15,6 +15,9 @@
 pub mod blow;
 pub mod body;
 pub mod maul;
+// shortcut: driven by the own pool once its foes stand in play.
+#[allow(dead_code)]
+pub mod own_attack;
 // shortcut: the pool stands no foe in play yet; the dungeon's spawn hands it its own foes next.
 #[allow(dead_code)]
 pub mod own_foes;
