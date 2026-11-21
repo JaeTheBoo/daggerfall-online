@@ -2540,6 +2540,8 @@ impl Client {
         let here = self.interior.building().map(|(street, m, k)| (street.clone(), m, k));
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let entity = online.and_then(|o| o.driver.entity.clone());
+        // foragingWait.js record(): the wait the entity carries // pkg-panels-open
+        self.open_doors.forage = crate::panels::open_doors::sane_wait(entity.as_ref().and_then(|e| e.get("foragingWait"))); // pkg-panels-open
         self.open_doors.decor_here = match (here, entity) {
             (Some((Place::Exterior { region, .. }, m, k)), Some(e)) => {
                 let r = dfo_assets::maps::REGION_NAMES.iter().position(|n| *n == region).map_or(-1, |r| r as i64);
@@ -2548,8 +2550,11 @@ impl Client {
             _ => false,
         };
         let room = self.interior.room().filter(|_| self.open_doors.decor_here);
+        let (e, f) = (self.cam.eye, self.cam.forward()); // pkg-panels-open
+        let aim = ([e[0] as f64, e[1] as f64, e[2] as f64], [f[0] as f64, f[1] as f64, f[2] as f64]); // pkg-panels-open
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             o.world.open.decor_room = room;
+            o.world.open.aim = Some(aim); // socialPick.js pickPeerInFront's camPos and fwd
         }
         if self.open_doors.decor_here && self.panels.feed.decor.is_none() {
             self.panels.feed.decor = Some(Box::new(crate::panels::open_doors::NetDecor));

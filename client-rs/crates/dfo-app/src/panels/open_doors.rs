@@ -33,6 +33,15 @@ pub fn wait_real_seconds(minutes: f64) -> f64 {
     (minutes / 60.0 * WAIT_PER_HOUR * 100.0).round() / 100.0
 }
 
+/// foragingWait.js saneWait: seconds in [0, FORAGING_WAIT_MAX_SECONDS], a label cut to 60; None with no time.
+// shortcut: the held boxes are not read; upgrade when the quest's boxes ride the feed.
+pub fn sane_wait(r: Option<&Value>) -> Option<(f64, Option<String>)> {
+    let r = r.filter(|r| r.is_object())?;
+    let secs = r.get("seconds").and_then(Value::as_f64).filter(|s| s.is_finite() && *s > 0.0)?;
+    let label = r.get("label").and_then(Value::as_str).map(|l| l.chars().take(60).collect());
+    Some((secs.min(wait_real_seconds(8.0 * 60.0)), label))
+}
+
 /// The PvP set's store (ui/pvpSpellMenu.js PVP_SET_STORE `dfo.pvpBar.v2`), kept as a file in the app's config folder.
 /// CLIENT-DECIDES: a client-local pref, as the JS keeps it in the page's storage.
 #[derive(Default)]
@@ -121,6 +130,10 @@ pub struct Doors {
     inspect: bool,
     /// yesNoBox.js: the question up last, so a new one opens its box once.
     asked: Option<Vec<String>>,
+    /// foragingWait.js record: the entity's `foragingWait` (`{ seconds, label }`, made safe), set by the host each
+    /// frame; and the record whose page already opened, so it opens once.
+    pub forage: Option<(f64, Option<String>)>,
+    forage_shown: Option<(f64, Option<String>)>,
 }
 
 impl Doors {
@@ -135,6 +148,8 @@ impl Doors {
             rumours: None,
             inspect: false,
             asked: None,
+            forage: None,
+            forage_shown: None,
         }
     }
 
@@ -148,6 +163,15 @@ impl Doors {
             open.push(PanelId::AskBox);
         }
         self.asked = rows;
+        // foragingWait.js tick -> open: a pending wait (the foraging tool's, or one a save brought) opens its page
+        // shortcut: the client cannot write the record back (intents only), so a record opens its page once; upgrade
+        // when the wait's end reaches the entity.
+        if self.forage.as_ref().is_some_and(|r| r.0 > 0.0) && self.forage != self.forage_shown {
+            let (secs, label) = self.forage.clone().unwrap_or_default();
+            feed.wait = Some((dfo_ui_social::scene_words::wait_line(label.as_deref().unwrap_or("")), secs));
+            open.push(PanelId::Wait);
+            self.forage_shown = self.forage.clone();
+        }
         for i in intents {
             match i {
                 // guildServiceFlow.js SERVICE_DESTINATION: the hall's service opens its maker
@@ -313,6 +337,11 @@ mod tests {
         let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wait]);
         assert_eq!(f.wait, Some(("Time passes...".to_string(), 24.0)));
+        // foraging's own wait (the entity's record) opens the page once
+        d.forage = sane_wait(Some(&json!({"seconds": 999, "label": "Chop and Gather Wood"})));
+        let (o, _) = d.step(&[], &mut f, &Player::default());
+        assert_eq!((o, f.wait.clone()), (vec![PanelId::Wait], Some(("Chop and Gather Wood...".to_string(), 64.0))));
+        assert!(d.step(&[], &mut f, &Player::default()).0.is_empty());
         let (o, _) = d.step(&[ui("pause", "PauseTab", &["tutorials"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Tutorials]);
     }

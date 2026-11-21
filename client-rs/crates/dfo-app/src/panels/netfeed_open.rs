@@ -11,10 +11,6 @@ use dfo_ui_systems::rest::{RestState, RestVitals};
 use super::netfeed::PaneRows;
 use super::Feed;
 
-/// How near a player stands for F to open their menu, metres.
-// CLIENT-DECIDES: the nearest within reach stands for the JS's ray pick (player/socialPick.js).
-// shortcut: no ray or concealment test; upgrade when the scene's pick reaches the panels.
-const PEER_REACH: f64 = 3.0;
 
 /// The rest window's reads online: the world's vitals and its clock.
 struct NetRest {
@@ -62,6 +58,13 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             why_not_friend: a.why_not_friend.map(str::to_string),
             why_not_invite: a.why_not_invite.map(str::to_string),
             can_inspect: Some(true),
+            // world.js tradeActionsFor 'incoming' -> 'Accept trade'; duelActionsFor 'incoming' / 'live'
+            // shortcut: the range and relay-version refusals are not read; upgrade when tradeSession.js is ported.
+            can_trade: Some(world.open.trade_out.is_none() || world.open.trade_in.contains_key(&peer)),
+            why_not_trade: world.open.trade_out.as_ref().map(|_| "request sent".to_string()),
+            trade_label: world.open.trade_in.contains_key(&peer).then(|| "Accept trade".to_string()),
+            duel_row: duel_row(world, &peer),
+            can_decline_duel: world.open.duel_in.contains_key(&peer),
             ..PeerActions::default()
         };
         (world.open.name_of(&peer), peer, acts)
@@ -79,17 +82,32 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
 }
 
-/// The nearest player within reach of the player's feet.
+/// world.js duelActionsFor: 'Accept duel' while their challenge waits, 'Yield the duel' while ours is on.
+fn duel_row(world: &NetWorld, peer: &str) -> Option<dfo_ui_desk::social::DuelRow> {
+    use dfo_ui_desk::social::DuelRow;
+    let row = |label: &str, k: &str| DuelRow { label: label.into(), k: k.into(), enabled: true, why: None };
+    if world.open.duel_in.contains_key(peer) {
+        Some(row("Accept duel", "duel.accept"))
+    } else if world.open.duel_on.as_ref().is_some_and(|(p, _)| p == peer) {
+        Some(row("Yield the duel", "duel.yield"))
+    } else {
+        None
+    }
+}
+
+/// socialPick.js pickPeerInFront: the peer the camera's ray meets first (townTalk.js rayPersonDistance), within
+/// SOCIAL_REACH. A tie keeps the first.
 fn peer_in_front(world: &NetWorld) -> Option<String> {
-    let here = world.here?;
-    let d = |p: &[f64; 3]| (0..3).map(|i| (p[i] - here[i]).powi(2)).sum::<f64>().sqrt();
-    world
-        .near
-        .iter()
-        .map(|(id, at)| (id, d(at)))
-        .filter(|(_, r)| *r <= PEER_REACH)
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(id, _)| id.clone())
+    use dfo_rulesf::player::social_pick::SOCIAL_REACH;
+    let (eye, fwd) = world.open.aim?;
+    let mut best: Option<(&String, f64)> = None;
+    for (id, feet) in &world.near {
+        let d = dfo_rulesg::road_strike::ray_person_distance(eye, fwd, *feet);
+        if d < best.map_or(f64::INFINITY, |b| b.1) {
+            best = Some((id, d));
+        }
+    }
+    best.filter(|b| b.1 <= SOCIAL_REACH).map(|b| b.0.clone())
 }
 
 /// tutorialsPane.js's book: every page of the catalogue (dfo-sysb's port of `TUTORIALS`), the popups on.
@@ -120,8 +138,8 @@ mod tests {
     #[test]
     fn online_the_rest_reads_the_world_and_f_finds_the_player_in_front() {
         let mut w = NetWorld::new();
-        w.here = Some([0.0, 0.0, 0.0]);
-        w.near = vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0])];
+        w.open.aim = Some(([0.0, 1.6, 0.0], [1.0, 0.0, 0.0]));
+        w.near = vec![("far".into(), [9.0, 0.0, 0.0]), ("p1".into(), [1.0, 0.0, 0.0]), ("side".into(), [0.0, 0.0, 1.0])];
         let mut f = Feed::default();
         fill_open(&mut f, &mut w, &PaneRows { online: true, ..Default::default() });
         assert_eq!(f.peer_menu.as_ref().map(|m| m.1.as_str()), Some("p1"));

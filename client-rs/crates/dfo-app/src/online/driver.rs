@@ -1980,6 +1980,10 @@ impl Driver {
             "send_relay_cfg" => {
                 r.send_relay_cfg(arg, now);
             }
+            // duelSession.js `send` = online.sendDuel(data): to the peer
+            "send_duel" => {
+                r.send_duel(arg, None, now);
+            }
             // the relay's other named sends (send_delve ...)
             _ => {
                 r.send_named(send, arg, now);

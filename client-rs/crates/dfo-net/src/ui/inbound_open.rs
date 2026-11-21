@@ -64,6 +64,17 @@ pub struct OpenBook {
     pub seen_at: HashMap<i64, f64>,
     /// The mark the board here had at its first read this visit (noticeWindow.js seenAtOpen); None: not read yet.
     pub seen_open: Option<Option<f64>>,
+    /// The camera's eye and forward, set by the client each frame (socialPick.js pickPeerInFront's `camPos`, `fwd`).
+    pub aim: Option<([f64; 3], [f64; 3])>,
+    /// A trade ask and a duel challenge waiting from each peer, by session id (tradeSession.js / duelSession.js
+    /// `incoming`), and the duel I accepted (duelSession.js `waiting`, then `duel`).
+    pub trade_in: HashMap<String, String>,
+    pub duel_in: HashMap<String, String>,
+    pub duel_on: Option<(String, String)>,
+    /// My own trade ask (tradeSession.js `outgoing`).
+    pub trade_out: Option<(String, String)>,
+    /// The session ids minted so far (the minter's seed with the clock).
+    minted: u64,
 }
 
 /// The town a board stands in (world.js openNoticeBoard's `town`, `region`, `seatHere(town.mapId)`).
@@ -96,8 +107,100 @@ impl OpenBook {
                     }
                 }
             }
+            // tradeSession.js onFrame / duelSession.js onFrame: an ask stands until answered, cancelled or ended
+            Event::Feature { on: on @ ("onTrade" | "onDuel"), args } => {
+                let (Some(from), Some(d)) = (args.first().and_then(Value::as_str), args.get(1)) else { return };
+                let s = d.get("s").and_then(Value::as_str).unwrap_or_default().to_string();
+                let trade = *on == "onTrade";
+                let book = if trade { &mut self.trade_in } else { &mut self.duel_in };
+                match d.get("k").and_then(Value::as_str) {
+                    Some("ask") if !s.is_empty() => {
+                        book.insert(from.to_string(), s);
+                    }
+                    Some("no" | "cancel" | "end") => {
+                        book.remove(from);
+                        if trade && self.trade_out.as_ref().is_some_and(|(p, _)| p == from) {
+                            self.trade_out = None;
+                        }
+                        if !trade && self.duel_on.as_ref().is_some_and(|(p, _)| p == from) {
+                            self.duel_on = None;
+                        }
+                    }
+                    Some("yes") if trade && self.trade_out.as_ref().is_some_and(|(p, _)| p == from) => {
+                        self.trade_out = None;
+                    }
+                    _ => {}
+                }
+            }
             _ => {}
         }
+    }
+
+    /// wire.js mintTradeSid (duelSession.js mint is the same): ten of the base-36 alphabet.
+    // CLIENT-DECIDES: the clock and a count stand for Math.random.
+    fn mint(&mut self) -> String {
+        self.minted += 1;
+        let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
+        let mut x = t ^ self.minted.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let mut s = String::new();
+        while s.len() < 10 {
+            x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            s.push(char::from_digit(((x >> 33) % 36) as u32, 36).unwrap_or('0'));
+        }
+        s
+    }
+
+    /// festivalClient.js saleRid: twelve hex digits.
+    fn mint_hex(&mut self) -> String {
+        let a = self.mint();
+        a.chars().map(|c| char::from_digit(c.to_digit(36).unwrap_or(0) % 16, 16).unwrap_or('0')).chain("00".chars()).collect()
+    }
+
+    /// world.js peerAct: the F-menu's acts. Friend and invite go to the hub; a page read is the host's own; trade and
+    /// the duel's answers go to the peer as tradeSession.js and duelSession.js send them.
+    fn peer_act(&mut self, k: &str, peer: &str) -> Option<UiRoute> {
+        let to = |t: &str, d: Value| UiRoute::RelaySend { send: "send_directed", arg: json!([t, d]) };
+        Some(match k {
+            "friend.request" | "party.invite" => UiRoute::RelaySend { send: "send_social", arg: json!({"k": k, "peer": peer}) },
+            "page.read" => UiRoute::Local("world.js readPage: the page they hold out, read"),
+            // tradeSession.js request: an ask of theirs is accepted, else my own ask leaves
+            // shortcut: the trade window and its range test are not run; upgrade when tradeSession.js is ported.
+            "trade.request" => match self.trade_in.remove(peer) {
+                Some(s) => {
+                    let mut out = vec![to("trade", json!({"k": "yes", "to": peer, "s": s}))];
+                    if let Some((p, s)) = self.trade_out.take() {
+                        out.push(to("trade", json!({"k": "cancel", "to": p, "s": s})));
+                    }
+                    UiRoute::Many(out)
+                }
+                None if self.trade_out.is_some() => UiRoute::Local("tradeSession.js request: request sent"),
+                None => {
+                    let s = self.mint();
+                    self.trade_out = Some((peer.to_string(), s.clone()));
+                    to("trade", json!({"k": "ask", "to": peer, "s": s}))
+                }
+            },
+            // duelSession.js accept / decline / yieldDuel
+            // shortcut: the ring, the count and the referee are not run; upgrade when duelSession.js is wired.
+            "duel.accept" => match self.duel_in.remove(peer) {
+                Some(s) => {
+                    self.duel_on = Some((peer.to_string(), s.clone()));
+                    UiRoute::RelaySend { send: "send_duel", arg: json!({"k": "yes", "to": peer, "s": s}) }
+                }
+                None => UiRoute::Refused,
+            },
+            "duel.decline" => match self.duel_in.remove(peer) {
+                Some(s) => UiRoute::RelaySend { send: "send_duel", arg: json!({"k": "no", "to": peer, "s": s}) },
+                None => UiRoute::Refused,
+            },
+            "duel.yield" => match self.duel_on.take() {
+                Some((p, s)) => {
+                    UiRoute::RelaySend { send: "send_duel", arg: json!({"k": "end", "to": p, "s": s, "why": "yield"}) }
+                }
+                None => UiRoute::Refused,
+            },
+            _ => return None,
+        })
     }
 
     /// A peer's name as the room said it, else the JS's fallback (`peerName(id) ?? 'another player'`).
@@ -221,6 +324,27 @@ impl OpenBook {
                 self.asked = Some((peer.clone(), None));
                 UiRoute::RelaySend { send: "send_directed", arg: json!(["card", { "to": peer, "ask": true }]) }
             }
+            ("peermenu", k) if !peer.is_empty() && k != "profile.inspect" => return self.peer_act(k, &peer),
+            // wyrdWindow.js buy -> festivalClient.js buyWare: the sale asked under a fresh rid (saleRid)
+            // shortcut: a sale left unanswered is not asked again by its rid; upgrade when the pending sale is kept.
+            ("wyrd", "Buy") if !peer.is_empty() => {
+                let rid = self.mint_hex();
+                crate::account_routes::account_festival_buy(&json!(peer), &json!(rid))
+                    .map_or(UiRoute::Refused, UiRoute::Account)
+            }
+            // wyrdWindow.js wear -> festivalClient.js wearAccount: the title, aura or icon worn, or `null` to take it off
+            ("wyrd", "Wear") => {
+                let a = super::args::Args::new(&ask.args);
+                let (kind, key) = (a.field("kind", 0).unwrap_or_default(), a.field("key", 1).unwrap_or_default());
+                let on = a.field("on", 2) != Some("false");
+                let want = if on { json!(key) } else { Value::Null };
+                let r = match kind {
+                    "title" => crate::account_routes::equip_title(&want),
+                    "aura" => crate::account_routes::equip_aura(&want),
+                    _ => crate::account_routes::equip_icon(&want),
+                };
+                r.map_or(UiRoute::Refused, UiRoute::Account)
+            }
             ("profile", "Close") => {
                 self.asked = None;
                 UiRoute::Window
@@ -302,5 +426,25 @@ mod tests {
         let (peer, v) = b.profile().unwrap();
         assert_eq!((peer.as_str(), v.name.as_str(), v.line.as_str()), ("p1", "Traveller", "Level 12 Breton Mage"));
         assert_eq!((v.attrs, v.vitals), (Some([1, 2, 3, 4, 5, 6, 7, 8]), [9, 10, 11]));
+    }
+
+    #[test]
+    fn the_peer_menu_acts_leave_as_the_js_sends_them() {
+        let mut b = OpenBook::default();
+        let ask = |k: &str| UiAsk { screen: "peermenu".into(), verb: k.into(), args: vec!["p1".into()] };
+        let friend = b.route(&ask("friend.request"));
+        assert_eq!(friend, Some(UiRoute::RelaySend { send: "send_social", arg: json!({"k": "friend.request", "peer": "p1"}) }));
+        assert!(matches!(b.route(&ask("page.read")), Some(UiRoute::Local(_))));
+        // my ask leaves with a fresh id; their ask is taken up and mine cancelled
+        let Some(UiRoute::RelaySend { arg, .. }) = b.route(&ask("trade.request")) else { panic!() };
+        assert_eq!((arg[1]["k"].as_str(), arg[1]["s"].as_str().map(str::len)), (Some("ask"), Some(10)));
+        b.heard(&Event::Feature { on: "onTrade", args: vec![json!("p1"), json!({"k": "ask", "s": "abcdefghij"})] });
+        assert!(matches!(b.route(&ask("trade.request")), Some(UiRoute::Many(v)) if v.len() == 2));
+        // a challenge: accepted, then yielded
+        assert_eq!(b.route(&ask("duel.accept")), Some(UiRoute::Refused));
+        b.heard(&Event::Feature { on: "onDuel", args: vec![json!("p1"), json!({"k": "ask", "s": "0123456789"})] });
+        let yes = json!({"k": "yes", "to": "p1", "s": "0123456789"});
+        assert_eq!(b.route(&ask("duel.accept")), Some(UiRoute::RelaySend { send: "send_duel", arg: yes }));
+        assert!(matches!(b.route(&ask("duel.yield")), Some(UiRoute::RelaySend { send: "send_duel", .. })));
     }
 }

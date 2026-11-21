@@ -101,7 +101,9 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     }
     let acct = &world.acct;
     feed.family = Some(Box::new(Family::of(acct.lineages.as_deref(), e, fctx)));
-    feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall }));
+    let sky = world.sky_minutes(); // pkg-panels-open
+    let acct = &world.acct; // pkg-panels-open
+    feed.wyrd = Some(Box::new(Wyrd { f: acct.festival.clone(), w: acct.wardrobe.clone(), wall, sky })); // pkg-panels-open
     if let Some(f) = &acct.firmament {
         let mut firm = Firm::of(f, acct.firm_pending.as_ref());
         firm.said = acct.firm_said.clone();
@@ -1192,13 +1194,14 @@ fn hall_row(f: &Value, playing: Option<&Value>) -> dfo_ui_social::family::HallRo
 
 /// src/ui/wyrdWindow.js over the festival as dfo-net last heard it (festivalClient.js `festivalState`,
 /// `festivalFindsToday`, `festivalShut`) at the relay's clock `wall`.
-// shortcut: `night` is read as the festival's own eve only (the sky's day of the year is the world's), and the cards'
-// lines are empty. Upgrade when the sky's day of the year reaches the feed.
+// shortcut: the cards' lines are empty; upgrade when wareItem's long names reach the feed.
 struct Wyrd {
     f: dfo_net::ui::inbound_acct::Festival,
     /// The account's wardrobe (festivalClient.js adoptWardrobe's source, readAccount).
     w: Option<Value>,
     wall: f64,
+    /// The sky's minutes (world.js skyMinutes). // pkg-panels-open
+    sky: f64,
 }
 
 impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
@@ -1235,7 +1238,8 @@ impl dfo_ui_desk::wyrd::WyrdState for Wyrd {
         dfo_trades::festival::words::last_day_text(dfo_trades::festival::festival_next(self.wall))
     }
     fn night(&self) -> bool {
-        dfo_trades::festival::festival_eve(self.wall)
+        // witchesHost.js night: deadWalk(dayOfYearFromMinutes(floor(skyMinutes())), nowMs()) // pkg-panels-open
+        dfo_trades::festival::dead_walk(dfo_magic::prices::day_of_year_from_minutes(self.sky.floor()), self.wall)
     }
     fn today(&self) -> Option<dfo_ui_desk::wyrd::Today> {
         let day = dfo_trades::festival::rest::utc_day(self.wall / 1000.0);
