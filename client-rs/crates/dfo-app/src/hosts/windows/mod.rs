@@ -270,6 +270,13 @@ impl WindowHosts {
         out.take(self.lockpick.frame(f.now_ms));
         // pkg-winrows-legacy
         out.take(self.legacy.frame(rows));
+        // pkg-winrows-rulesp: the death's moment, then the law's birth and slow tick
+        out.take(self.legacy.health(f.view.hud.health.0));
+        if rows.legacy_on() {
+            let said = out.says.clone();
+            out.take(self.legacy.law_tick(&said));
+        }
+        // pkg-winrows-rulesp
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
