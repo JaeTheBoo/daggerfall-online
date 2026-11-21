@@ -4,7 +4,8 @@
 //! joinery's workbench reach (dfo-hosts `land::yards`). A press names the trade the window opens; the stock, the
 //! prices and the mend are the server's (CLIENT-DECIDES none: the trade is asked).
 //!
-//! Seams: the timber, keepers and horses are not drawn (no yard pass in dfo-render); the wagons on show are not
+//! The timber is drawn by world/yard_draw.rs and the keepers by the sprites ([`YardsHost::keeper_mobiles`]).
+//! Seams: the horses are not drawn (Horse Cart and Cargo's `hcc` pictures are not in the app's assets); the wagons on show are not
 //! tended (no wagon model boxes), and only the place drawn stands its yards, not every streamed town.
 
 use dfo_hosts::land::yards::{
@@ -184,6 +185,36 @@ fn ray_box(o: [f64; 3], d: [f64; 3], min: [f64; 3], max: [f64; 3]) -> Option<f64
     (t0 <= t1).then_some(t0)
 }
 
+impl YardsHost {
+    /// pkg-worldhosts: the yards' keepers as townspeople for the sprites' flat pass (merchantYardsHost.js draws each keeper
+    /// as a person's idle picture at poseKeeper's place). The PersonSprite's own idle clock picks the frame.
+    /// shortcut: a keeper is a Breton by the yard's key (site.keeper's race, sex and variant are the town's people,
+    /// which dfo-app does not hand the yards).
+    pub fn keeper_mobiles(&self) -> Vec<dfo_intent::Mobile> {
+        self.yards
+            .iter()
+            .filter_map(|y| {
+                let (feet, _) = y.keeper?;
+                let h = y
+                    .key
+                    .bytes()
+                    .fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
+                let archive = dfo_mobiles::person::person_archive("Breton", h & 1 == 1, (h >> 1) as usize % 4);
+                Some(dfo_intent::Mobile {
+                    id: KEEPER_ID | (h >> 2),
+                    kind: dfo_intent::MobileKind::Person { archive },
+                    anim: dfo_intent::MobileAnim::Idle,
+                    feet: feet.map(|v| v as f32),
+                    yaw: y.site.yaw.to_radians() as f32,
+                })
+            })
+            .collect()
+    }
+}
+
+/// The keepers' mobile ids: a lane of their own, clear of the world's.
+const KEEPER_ID: u64 = 0xc000_0000_0000_0000;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,6 +232,8 @@ mod tests {
         let y = &h.yards[0];
         assert_eq!(y.at, Some([10.0, 2.0, 20.0]));
         assert!(!y.targets.is_empty() && y.keeper.is_some());
+        let k = h.keeper_mobiles();
+        assert!(!k.is_empty() && k[0].id & KEEPER_ID == KEEPER_ID);
         let keeper = y.targets.iter().find(|t| t.key.ends_with("|keeper")).unwrap().key.clone();
         assert_eq!(h.trade_of(&keeper, Some("sell")).map(|t| t.1), Some("Sell"));
         assert_eq!(h.trade_of(&keeper, None).map(|t| t.1), Some("Buy"));
