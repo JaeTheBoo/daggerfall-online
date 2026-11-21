@@ -69,6 +69,15 @@ impl MagicHosts {
         self.feed.silenced || dfo_sysa::mysticism::is_silenced(Some(&self.worn))
     }
 
+    /// The served markers as the PvP rules' strip reads them (pvpRules.js stripPvpBuffs): kinds the server holds, none
+    /// of them my own cast.
+    pub fn worn_effects(&self) -> Vec<Option<dfo_arena::pvp::rules::ActiveEffect>> {
+        let list = self.worn.get("activeEffects").and_then(Value::as_array);
+        let kind = |a: &Value| a.get("kind").and_then(Value::as_str).map(str::to_string);
+        let effect = |k| dfo_arena::pvp::rules::ActiveEffect { kind: k, ..Default::default() };
+        list.map(|l| l.iter().map(|a| kind(a).map(effect)).collect()).unwrap_or_default()
+    }
+
     /// The `fx` rounds and welcomes heard this frame set the served markers (servedSpell.js setServedLingering).
     fn wear(&mut self, told: &[HostEvent]) {
         for e in told {

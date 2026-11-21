@@ -56,6 +56,8 @@ pub mod poi_solids;
 pub mod sites;
 pub mod stream;
 pub mod tamriel_trace;
+// pkg-dungeon
+pub mod cyrodiil_zone;
 pub mod telegraph;
 pub mod theatres;
 // shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not

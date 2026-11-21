@@ -239,6 +239,8 @@ pub struct Driver {
     /// The picked character's save entity (the purse, the bank's accounts, the items), which the windows read.
     // shortcut: the save as it was entered; the server's later changes to the entity are not carried onto it yet.
     pub entity: Option<Value>,
+    /// pkg-dungeon: each minted token's identity since the last take, for the aura host (world.js adoptIssued).
+    pub issued: Vec<Value>,
 }
 
 /// SPELLS.STD's records from ARENA2, empty without it.
@@ -419,6 +421,7 @@ impl Driver {
             bodies: Default::default(),
             casts: Default::default(),
             entity: None,
+            issued: Vec::new(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -623,7 +626,10 @@ impl Driver {
                     g.on_minted_by(&room, tok, &ctx, now);
                 }
             }
-            Done::Issued(who) => world.adopt_issued(&who),
+            Done::Issued(who) => {
+                world.adopt_issued(&who);
+                self.issued.push(who);
+            }
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }

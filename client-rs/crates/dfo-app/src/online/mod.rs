@@ -184,6 +184,10 @@ impl OnlineWorld {
     pub fn motor_state(&self) -> (bool, bool, bool) {
         self.motor.as_ref().map_or((true, false, false), |m| (m.grounded, m.levitating(), m.riding()))
     }
+    /// pkg-dungeon: the relay referees the open zone (online.js `wildOk`).
+    pub fn wild_ok(&self) -> bool {
+        self.driver.relay.as_ref().is_some_and(|r| r.wild_ok())
+    }
     /// The body swims (the net's water, fishHost.js `inWater`).
     pub fn swimming(&self) -> bool {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
