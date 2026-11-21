@@ -19,8 +19,8 @@ use dfo_sysa::class_questions as cq;
 use dfo_ui::msgbox::BoxRow;
 use dfo_ui_cards::scrollbar::VerticalScrollBar;
 use dfo_ui_social::chargen::{
-    ChargenRequest, ChargenState, ChargenView, CustomSub, CustomView, PickView, QuestionView, SkillGroupView, StatsView,
-    Step,
+    ChargenRequest, ChargenState, ChargenView, CustomSub, CustomView, PickView, QuestionView, SkillGroupView,
+    StatsView, Step,
 };
 use dfo_ui_social::chargen_art::{
     ADV_PICKER_ITEM_COUNT, CLASS_LIST_ROWS, FACES_PER_RACE, PICK_SCROLL_RECT, QSCROLL_H, QSCROLL_TEXT_OFFSET,
@@ -125,7 +125,9 @@ pub enum Hit {
     SetClass(i64),
     ConfirmClass,
     CancelClass,
-    ClassMethod { questions: bool },
+    ClassMethod {
+        questions: bool,
+    },
     AnswerClass(usize),
     QScroll(i64),
     ConfirmQClass,
@@ -149,7 +151,9 @@ pub enum Hit {
     CustomStatCursor(usize),
     CustomStatStep(i64),
     CustomBox,
-    BioMethod { questions: bool },
+    BioMethod {
+        questions: bool,
+    },
     AnswerBiography(usize),
     SetReflexes(i64),
     Restart,
@@ -682,7 +686,8 @@ impl<'a> ChargenFlow<'a> {
             self.q_scroll_frame = (self.q_scroll_frame + 1) % QSCROLL_FRAMES;
             self.q_label_y -= 1.0;
         } else if dir < 0 && self.q_label_y < QSCROLL_TEXT_OFFSET {
-            self.q_scroll_frame = if self.q_scroll_frame - 1 < 0 { QSCROLL_FRAMES - 1 } else { self.q_scroll_frame - 1 };
+            self.q_scroll_frame =
+                if self.q_scroll_frame - 1 < 0 { QSCROLL_FRAMES - 1 } else { self.q_scroll_frame - 1 };
             self.q_label_y += 1.0;
         }
     }
@@ -998,7 +1003,8 @@ impl<'a> ChargenFlow<'a> {
                 return;
             }
             let Some(secondary) = cc::secondary_list_for(key) else {
-                let item = Pick { primary: key.into(), secondary: String::new(), difficulty: cc::adv_dis_adjustment(key, "") };
+                let item =
+                    Pick { primary: key.into(), secondary: String::new(), difficulty: cc::adv_dis_adjustment(key, "") };
                 c.pick_list = None;
                 Self::adv_push(c, item);
                 return;
@@ -1134,7 +1140,11 @@ impl<'a> ChargenFlow<'a> {
     /// `_openPickList()`: the list the picker's bar drives (total, rows, its scroll), None when none is open.
     fn open_pick_list(&self) -> Option<(i64, i64, i64)> {
         if self.state == State::Class {
-            return self.class_confirm.is_none().then_some((self.class_row_count(), CLASS_LIST_ROWS as i64, self.class_scroll));
+            return self.class_confirm.is_none().then_some((
+                self.class_row_count(),
+                CLASS_LIST_ROWS as i64,
+                self.class_scroll,
+            ));
         }
         let c = self.custom.as_ref().filter(|c| self.state == State::CustomClass && c.boxed.is_none())?;
         let open = matches!(c.sub, Some(Sub::SkillPick | Sub::Help))
@@ -1304,7 +1314,8 @@ impl<'a> ChargenFlow<'a> {
 
     /// `skillBonuses()`: what the biography adds to each skill, None with no effects.
     pub fn skill_bonuses(&self) -> Option<Vec<f64>> {
-        (!self.biography_effects.is_empty()).then(|| dfo_sysa::biography::biography_skill_bonuses(&self.biography_effects))
+        (!self.biography_effects.is_empty())
+            .then(|| dfo_sysa::biography::biography_skill_bonuses(&self.biography_effects))
     }
 
     /// `biogQuestion()`.
@@ -2019,9 +2030,9 @@ impl<'a> ChargenFlow<'a> {
     /// `result()`: what finishChargen takes (the faction dictionary is the host's to attach).
     pub fn result(&self) -> Value {
         let race = self.race();
-        let stats = self.stats.map(|s| {
-            Value::Object(STAT_KEYS.iter().zip(s).map(|(k, v)| ((*k).to_string(), js_num(v))).collect())
-        });
+        let stats = self
+            .stats
+            .map(|s| Value::Object(STAT_KEYS.iter().zip(s).map(|(k, v)| ((*k).to_string(), js_num(v))).collect()));
         json!({
             "name": self.name,
             "gender": if self.female { "female" } else { "male" },
@@ -2101,7 +2112,9 @@ impl ChargenState for ChargenFlow<'_> {
         };
         let custom = self.custom.as_ref().map(|c| {
             let picker = || {
-                c.pick_list.as_ref().map(|l| pick(l.iter().map(|s| (*s).to_string()).collect(), c.pick_scroll, c.pick_cursor))
+                c.pick_list
+                    .as_ref()
+                    .map(|l| pick(l.iter().map(|s| (*s).to_string()).collect(), c.pick_scroll, c.pick_cursor))
             };
             let picks = |l: &Vec<Pick>| {
                 l.iter().map(|p| (p.primary.clone(), (!p.secondary.is_empty()).then(|| p.secondary.clone()))).collect()
@@ -2121,11 +2134,7 @@ impl ChargenState for ChargenFlow<'_> {
                 sub: match c.sub {
                     None => CustomSub::None,
                     Some(Sub::SkillPick) => CustomSub::SkillPick(pick(
-                        c.pick_items
-                            .iter()
-                            .flatten()
-                            .map(|id| skill_name(*id))
-                            .collect(),
+                        c.pick_items.iter().flatten().map(|id| skill_name(*id)).collect(),
                         c.pick_scroll,
                         c.pick_cursor,
                     )),
@@ -2134,10 +2143,9 @@ impl ChargenState for ChargenFlow<'_> {
                         c.pick_scroll,
                         c.pick_cursor,
                     )),
-                    Some(Sub::Rep) => CustomSub::Rep {
-                        reps: c.reps.map(|r| r as i32),
-                        points: c.rep_points.unwrap_or(0) as i32,
-                    },
+                    Some(Sub::Rep) => {
+                        CustomSub::Rep { reps: c.reps.map(|r| r as i32), points: c.rep_points.unwrap_or(0) as i32 }
+                    }
                     Some(s) => CustomSub::Advantages {
                         advantage: s == Sub::Advantage,
                         items: picks(if s == Sub::Advantage { &c.advantages } else { &c.disadvantages }),
@@ -2171,7 +2179,8 @@ impl ChargenState for ChargenFlow<'_> {
             question_box: self.q_confirm.clone(),
             custom,
             name: if summary { self.sum_name.clone() } else { self.name.clone() },
-            face: usize::try_from(if self.state == State::Face { self.face_pick } else { self.face_index }).unwrap_or(0),
+            face: usize::try_from(if self.state == State::Face { self.face_pick } else { self.face_index })
+                .unwrap_or(0),
             stats: if summary {
                 stats_view(self.sum_stat_cursor, self.sum_stat_pool)
             } else {
@@ -2181,9 +2190,7 @@ impl ChargenState for ChargenFlow<'_> {
             skills,
             reflexes: usize::try_from(if summary { self.sum_reflexes } else { self.reflexes }).unwrap_or(0),
             reflex_info: vec![],
-            biog: self.biog_question().map(|q| {
-                (q.text.to_vec(), q.answers.iter().map(|a| a.text.clone()).collect())
-            }),
+            biog: self.biog_question().map(|q| (q.text.to_vec(), q.answers.iter().map(|a| a.text.clone()).collect())),
             biog_cursor: usize::try_from(self.cursor).unwrap_or(0),
             rep_box: self.biog_rep_box.clone(),
             pool_box: self.pool_box.clone(),

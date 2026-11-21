@@ -75,7 +75,9 @@ fn diff(a: &Value, b: &Value, at: &str) -> Option<String> {
 fn headless_chargen() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/dfo-ruless");
     if !dir.join("b_host.arena2.json").exists() {
-        eprintln!("b_headless: no ARENA2 fixtures (sh tools/fetch-data.sh, then node conformance/run-all.mjs dfo-ruless)");
+        eprintln!(
+            "b_headless: no ARENA2 fixtures (sh tools/fetch-data.sh, then node conformance/run-all.mjs dfo-ruless)"
+        );
         return;
     }
     let host = common::cases("b_host.arena2.json")[0][2].clone();

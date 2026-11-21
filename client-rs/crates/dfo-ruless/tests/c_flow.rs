@@ -88,7 +88,10 @@ fn stats(s: Option<[f64; 8]>) -> Value {
 }
 
 fn picks(l: &[dfo_ruless::flow::Pick]) -> Value {
-    json!(l.iter().map(|p| json!({"primary": p.primary, "secondary": p.secondary, "difficulty": p.difficulty})).collect::<Vec<_>>())
+    json!(l
+        .iter()
+        .map(|p| json!({"primary": p.primary, "secondary": p.secondary, "difficulty": p.difficulty}))
+        .collect::<Vec<_>>())
 }
 
 /// The fixture's `snap(f)`, from the Rust flow.
@@ -142,7 +145,13 @@ fn hit(h: &Value, clock: f64) -> Hit {
     let o = h.as_object().unwrap();
     let (k, v) = o.iter().next().unwrap();
     let i = || v.as_i64().unwrap();
-    let rows = |r: &Value| r.as_array().map(|a| a.iter().map(|x| BoxRow { text: x["text"].as_str().unwrap().into(), center: false, highlight: false }).collect());
+    let rows = |r: &Value| {
+        r.as_array().map(|a| {
+            a.iter()
+                .map(|x| BoxRow { text: x["text"].as_str().unwrap().into(), center: false, highlight: false })
+                .collect()
+        })
+    };
     match k.as_str() {
         "setRace" => Hit::SetRace(v.as_str().unwrap().into(), rows(&h["describe"])),
         "confirmRace" => Hit::ConfirmRace,
@@ -220,14 +229,11 @@ fn diff(a: &Value, b: &Value, at: &str) -> Option<String> {
         return None;
     }
     match (a, b) {
-        (Value::Object(x), Value::Object(y)) => x
-            .keys()
-            .chain(y.keys())
-            .find_map(|k| match (x.get(k), y.get(k)) {
-                (Some(p), Some(q)) => diff(p, q, &format!("{at}.{k}")),
-                (p, q) if p.is_none_or(Value::is_null) && q.is_none_or(Value::is_null) => None,
-                (p, q) => Some(format!("{at}.{k}: js {p:?} rust {q:?}")),
-            }),
+        (Value::Object(x), Value::Object(y)) => x.keys().chain(y.keys()).find_map(|k| match (x.get(k), y.get(k)) {
+            (Some(p), Some(q)) => diff(p, q, &format!("{at}.{k}")),
+            (p, q) if p.is_none_or(Value::is_null) && q.is_none_or(Value::is_null) => None,
+            (p, q) => Some(format!("{at}.{k}: js {p:?} rust {q:?}")),
+        }),
         (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
             x.iter().zip(y).enumerate().find_map(|(i, (p, q))| diff(p, q, &format!("{at}[{i}]")))
         }
@@ -276,7 +282,9 @@ fn chargen_flow() {
     let (mut walks, mut steps, mut done) = (0, 0, 0);
     for part in 0.. {
         let file = format!("c_flow{part}.json");
-        let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/dfo-ruless").join(&file);
+        let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../conformance/fixtures/dfo-ruless")
+            .join(&file);
         if !p.exists() {
             break;
         }
@@ -291,7 +299,11 @@ fn chargen_flow() {
                 seeds: 0.0,
                 clock: 1000.0,
             };
-            let mut f = ChargenFlow::new(careers.clone(), mulberry32(cfg["seed"].as_u64().unwrap() as u32), cfg["online"] == true);
+            let mut f = ChargenFlow::new(
+                careers.clone(),
+                mulberry32(cfg["seed"].as_u64().unwrap() as u32),
+                cfg["online"] == true,
+            );
             f.biogs = biogs.clone();
             f.question_library = library.clone();
             f.classes_data = Some(classes.clone());

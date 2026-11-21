@@ -65,7 +65,8 @@ pub fn boot_way(a: &BootAsk) -> BootWay {
 /// `legacyBirthFailed(why)`'s notice: what the title menu (offline) or the Online page (`realm_new`) says when the
 /// heir could not be born.
 pub fn heir_failed_notice(why: &str, realm_new: bool) -> String {
-    let next = if realm_new { "Choose who carries it on from the Online page" } else { "Load the fallen's save to try again" };
+    let next =
+        if realm_new { "Choose who carries it on from the Online page" } else { "Load the fallen's save to try again" };
     format!("The heir could not be born: {why}. The house waits. {next}.")
 }
 

@@ -17,8 +17,8 @@ use dfo_realm::region::conditions::{create_region_conditions, REGION_COUNT};
 use dfo_realm::region::power::{bootstrap_region_power, Walk};
 use dfo_realm::region::relations::{Faction as PowerFaction, FactionDict as PowerDict};
 use dfo_rulesd::systems::chargen_apply::{
-    apply_character, attach_faction_rep, create_faction_rep, rri_skill_spellbook, starting_spells, Built,
-    ChargenHost, NUMBER_BODY_PARTS, SKILL_COUNT,
+    apply_character, attach_faction_rep, create_faction_rep, rri_skill_spellbook, starting_spells, Built, ChargenHost,
+    NUMBER_BODY_PARTS, SKILL_COUNT,
 };
 use serde_json::{json, Map, Value};
 
@@ -82,9 +82,10 @@ fn num(v: Option<&Value>) -> f64 {
 
 /// A career's skill list (`primarySkills`, `majorSkills`, `minorSkills`) as indices.
 pub fn skill_ids(career: &Value, key: &str) -> Vec<usize> {
-    career.get(key).and_then(Value::as_array).map_or(vec![], |a| {
-        a.iter().filter_map(Value::as_f64).filter(|x| *x >= 0.0).map(|x| x as usize).collect()
-    })
+    career
+        .get(key)
+        .and_then(Value::as_array)
+        .map_or(vec![], |a| a.iter().filter_map(Value::as_f64).filter(|x| *x >= 0.0).map(|x| x as usize).collect())
 }
 
 /// `rollStats(career, rolls)`: each attribute the career's floor plus 0..10, then the bonus pool 6..14. The stats in
@@ -103,7 +104,8 @@ pub fn roll_stats(career: &Value, rolls: &mut dyn FnMut() -> f64) -> ([f64; 8], 
 /// shortcut: a skill id past the 35 is dropped (the JS grows the array with holes); CLASS*.CFG never names one.
 pub fn roll_skills(career: &Value, rolls: &mut dyn FnMut() -> f64) -> Vec<f64> {
     let mut skills: Vec<f64> = (0..SKILL_COUNT).map(|_| range(SKILL_DEFAULT_MIN, SKILL_DEFAULT_MAX, rolls)).collect();
-    for (key, min) in [("primarySkills", PRIMARY_SKILL_MIN), ("majorSkills", MAJOR_SKILL_MIN), ("minorSkills", MINOR_SKILL_MIN)]
+    for (key, min) in
+        [("primarySkills", PRIMARY_SKILL_MIN), ("majorSkills", MAJOR_SKILL_MIN), ("minorSkills", MINOR_SKILL_MIN)]
     {
         for id in skill_ids(career, key) {
             let v = min + range(0.0, SKILL_BONUS_ROLL_MAX, rolls);
@@ -197,9 +199,8 @@ pub fn apply_headless_chargen(
     o.insert("armorValues".into(), json!(vec![100; NUMBER_BODY_PARTS]));
     (host.kit)(entity, index, false, &mut *host.rolls);
     give_binder(entity, &host.gen.rules);
-    let dict = factions.map(|base| {
-        attach_faction_rep(entity, create_faction_rep(base, host.province_factions, host.custom_factions))
-    });
+    let dict = factions
+        .map(|base| attach_faction_rep(entity, create_faction_rep(base, host.province_factions, host.custom_factions)));
     let mut regions = create_region_conditions(REGION_COUNT);
     // no FACTION.TXT: no store, so the power walk has nothing to walk (regionPowerUpdate's `if (!dict)`)
     let factions = dict.map(|dict| {
