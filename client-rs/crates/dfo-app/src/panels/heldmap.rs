@@ -13,8 +13,8 @@ use dfo_ui_world::heldmap::{
     extend_cuffs, key_thumb_pixels, FindEntry, HeldMap, HeldMapState, HeldPick, HeldRequest, TravelOpts, CUFF_BAND,
     HAND_CHROMA, PAPER, THUMB_GROW, THUMB_ZONES,
 };
-use dfo_ui_world::ink::Limits;
 use dfo_ui_world::ink::{ink_names, paint_caret, paint_ink_static, pen, to_paper, InkOpts};
+use dfo_ui_world::ink::{Limits, View};
 use dfo_ui_world::inkplan::{draw_floor_strip, floor_strip_layout, paint_plan, FloorMarks};
 use dfo_ui_world::kit::upload_image;
 use dfo_ui_world::mapui::{draw_strip, font_measure, strip_layout, MapContext, MapScale, SheetSlot};
@@ -30,7 +30,17 @@ pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
         _ => NoWorld([0.0, 0.0, 1.0, 1.0], None),
     };
     ok.then(|| {
-        Box::new(Held { id, win: None, art: None, tried: false, sheet: None, plain, amap: None }) as Box<dyn Panel>
+        Box::new(Held {
+            id,
+            win: None,
+            art: None,
+            tried: false,
+            sheet: None,
+            plain,
+            amap: None,
+            amap_down: None,
+            amap_laid: false,
+        }) as Box<dyn Panel>
     })
 }
 
@@ -163,6 +173,10 @@ struct Held {
     plain: NoWorld,
     /// The dungeon's automap sheet, framed once from the feed's rows.
     amap: Option<AutomapSheet>,
+    /// Where a press on the dungeon sheet went down (window pixels): a release near it is a pick, not a pan.
+    amap_down: Option<(f64, f64)>,
+    /// The dungeon sheet's view has been stood at its home view once.
+    amap_laid: bool,
 }
 
 /// The sheet's state: the world's for the world sheet, else the plain frame.
@@ -181,6 +195,42 @@ impl Panel for Held {
         let plain = self.plain;
         let s = state(self.id, c.feed, &plain);
         let Some(win) = self.win.as_mut() else { return Out::None };
+        // the dungeon sheet's presses (automapSheet.js pickAt and control): a button or a strip row at once, a
+        // short click on release; the window pans and zooms the view between
+        if let (Some(sheet), Some(feed)) = (self.amap.as_mut(), c.feed.automap.as_ref()) {
+            let paper = |wx: f64, wy: f64| {
+                let p = win.stage().paper();
+                (wx - p.x, wy - p.y)
+            };
+            match ev {
+                PEv::Down { x, y, right: false, .. } if win.paper_point(x, y).is_some() => {
+                    let (px, py) = paper(x, y);
+                    if sheet.control(px, py) {
+                        sheet.pick_at(&feed.world, px, py);
+                        return Out::None;
+                    }
+                    self.amap_down = Some((x, y));
+                }
+                PEv::Down { x, y, right: true, .. } if win.paper_point(x, y).is_some() => {
+                    let (px, py) = paper(x, y);
+                    sheet.mark(&feed.world, px, py);
+                    return Out::None;
+                }
+                PEv::Up { x, y, .. } => {
+                    if let Some(d) = self.amap_down.take() {
+                        if (x - d.0).hypot(y - d.1) <= 6.0 {
+                            let (px, py) = paper(x, y);
+                            sheet.pick_at(&feed.world, px, py);
+                        }
+                    }
+                }
+                PEv::Move { x, y, .. } => {
+                    let (px, py) = paper(x, y);
+                    sheet.hover(&feed.world, px, py);
+                }
+                _ => {}
+            }
+        }
         let r = match ev {
             PEv::Key { code, ch, own } => {
                 // the dungeon sheet's own keys first (floors, Home, the orbit's Q/E/R/F/P), as automapSheet.js key
@@ -294,12 +344,9 @@ impl Panel for Held {
             _ if c.feed.automap.is_some() => {
                 let feed = c.feed.automap.as_ref().expect("checked above");
                 let feet = feed.world.player.map(|(f, _)| f[1]);
-                let sheet = self.amap.get_or_insert_with(|| {
-                    // mapSkin.js dungeonMap3dOn: the solid map is on unless the player turned it off
-                    let mut s = AutomapSheet::new(feed.rows.clone(), feet);
-                    s.set_solid(true);
-                    s
-                });
+                let sheet = self.amap.get_or_insert_with(|| AutomapSheet::new(feed.rows.clone(), feet));
+                // mapSkin.js dungeonMap3dOn: the solid map is on unless the player turned it off
+                sheet.set_solid(!c.feed.dungeon_map_flat);
                 let limits = Limits {
                     map_w: sheet.size().0,
                     map_h: sheet.size().1,
@@ -308,9 +355,23 @@ impl Panel for Held {
                     map_x0: 0.0,
                     map_y0: 0.0,
                 };
-                // shortcut: the sheet stands at its home view (the player centred); the held map's pan and zoom do
-                // not reach it yet. Upgrade with the sheet's own drag and wheel.
-                let view = sheet.home_view(&feed.world, &limits);
+                // the window pans and zooms over the sheet's own space (the turned sheet's, when solid); it first
+                // stands at the sheet's home view, and the Home key or button stands it there again
+                // shortcut: a turn does not pivot about the player (automapSheet.js meLock); the view keeps its origin
+                let (mw, mh) = sheet.size();
+                let me = sheet.player_here(&feed.world).map(|(x, z, yaw)| {
+                    let (u, v) =
+                        sheet.paper_of(View { ox: 0.0, oy: 0.0, scale: 1.0 }, x, z, feed.world.player.map(|p| p.0[1]));
+                    (u, v, yaw)
+                });
+                self.plain = NoWorld([0.0, 0.0, mw, mh], me);
+                let plain = self.plain;
+                if !self.amap_laid || sheet.take_home() {
+                    self.amap_laid = true;
+                    let home = sheet.home_view(&feed.world, &limits);
+                    win.set_view(home, &plain);
+                }
+                let view = win.view;
                 let measure = font_measure(c.font);
                 let mut labels = sheet.paint_static(&mut canvas, &feed.world, view, 30.0, &[], Some(&measure));
                 labels.extend(sheet.paint_overlay(&mut canvas, &feed.world, view, (c.now * 0.8).fract()));

@@ -309,7 +309,15 @@ pub struct AutomapSheet {
     /// The solid map on (mapSkin.js dungeonMap3dOn), its orbit, and each sheet's models per cut bucket.
     solid: bool,
     pub orbit: Orbit,
+    last_paper_h: f64,
+    /// The gauntlets' spans across the paper ([x0, x1]), where the orbit buttons keep clear of.
+    last_hands: Vec<[f64; 2]>,
+    hover_button: Option<&'static str>,
     solids: HashMap<usize, Solids>,
+    /// The solid drawing kept while nothing it shows has changed (paintSolid's kept image), and what it was for.
+    solid_image: Option<(String, Canvas)>,
+    /// Home was asked (the key or the button): the window stands its view at [`AutomapSheet::home_view`] again.
+    want_home: bool,
 }
 
 /// One sheet's kept solid models (solidOf's `kept`): the reveal they were made for, its classification, and a model
@@ -382,6 +390,11 @@ impl AutomapSheet {
             note_boxes: Vec::new(),
             solid: false,
             orbit: Orbit::default(),
+            last_paper_h: 0.0,
+            last_hands: Vec::new(),
+            hover_button: None,
+            solid_image: None,
+            want_home: false,
             solids: HashMap::new(),
         };
         if let Some(i) = feet_y.and_then(|y| s.sheet_at(y)) {
@@ -554,6 +567,25 @@ impl AutomapSheet {
                 }
             }
         }
+        let seen: Vec<&str> = (0..n).filter_map(|i| self.solids.get(&i)).map(|k| k.seen_key.as_str()).collect();
+        let key = format!(
+            "{:.5}|{:.5}|{}|{}|{}|{}|{}x{}|{}",
+            self.orbit.yaw,
+            self.orbit.pitch,
+            view.ox,
+            view.oy,
+            view.scale,
+            self.index,
+            c.width,
+            c.height,
+            seen.join(",")
+        );
+        if let Some((k, img)) = &self.solid_image {
+            if *k == key {
+                c.draw_over(img);
+                return;
+            }
+        }
         let cam = inksolid::Camera::new(
             self.orbit_now(),
             inksolid::View { ox: view.ox, oy: view.oy, scale: view.scale },
@@ -569,6 +601,8 @@ impl AutomapSheet {
         let mut layer = Canvas::new(c.width, c.height);
         inksolid::paint_solid_static(&mut layer, &layers, &cam, opts);
         c.draw_over(&layer);
+        // shortcut: a pan draws afresh (the JS keeps a margin round the paper and blits it); upgrade if pans stutter
+        self.solid_image = (!opts.draft).then_some((key, layer));
     }
 
     /// headingOnPaper: the caret's heading on the turned sheet (the plan heading on the flat plan).
@@ -585,6 +619,31 @@ impl AutomapSheet {
             z,
             yaw,
         )
+    }
+
+    /// Was Home asked since the last call? (backToMe: the window re-centres on the player.)
+    pub fn take_home(&mut self) -> bool {
+        std::mem::take(&mut self.want_home)
+    }
+
+    /// The orbit button under a paper point, on the solid sheet.
+    fn button_at(&self, px: f64, py: f64) -> Option<inksolid::OrbitButton> {
+        if !self.solid {
+            return None;
+        }
+        let layout = inksolid::orbit_buttons_layout(self.last_paper, self.last_paper_h, &self.last_hands);
+        inksolid::orbit_button_hit(&layout, px, py).copied()
+    }
+
+    /// pressButton: the orbit's turn, tilt and flat, a floor up or down, or back to the player.
+    fn press_button(&mut self, w: &SheetWorld, id: &str) -> SheetAct {
+        match id {
+            "floorUp" => self.key(w, "PageUp"),
+            "floorDown" => self.key(w, "PageDown"),
+            "home" => self.key(w, "Home"),
+            _ if self.orbit.press(id) => SheetAct::Turn,
+            _ => SheetAct::None,
+        }
     }
 
     /// The orbit eases toward its goal; answers whether it moved (the sheet repaints).
@@ -971,6 +1030,7 @@ impl AutomapSheet {
                 if let Some(s) = self.you_sheet(w) {
                     self.set_floor(s);
                 }
+                self.want_home = true;
                 return SheetAct::Home;
             }
             _ => false,
@@ -1086,12 +1146,16 @@ impl AutomapSheet {
 
     /// Is this paper point one of the sheet's buttons (a strip row or a note's pin)? A press there never starts a pan.
     pub fn control(&self, px: f64, py: f64) -> bool {
-        self.strip_at(px, py).is_some()
+        self.button_at(px, py).is_some()
+            || self.strip_at(px, py).is_some()
             || self.note_boxes.iter().any(|(_, b)| px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3])
     }
 
     /// pickAt: a strip row turns the page; a note's pin opens it to rename; a stair onto a known floor turns to it.
     pub fn pick_at(&mut self, w: &SheetWorld, px: f64, py: f64) -> SheetAct {
+        if let Some(b) = self.button_at(px, py) {
+            return self.press_button(w, b.id);
+        }
         if let Some(row) = self.strip_at(px, py) {
             return if self.set_floor(row.max(0) as usize) { SheetAct::Floor(self.index) } else { SheetAct::None };
         }
@@ -1158,6 +1222,11 @@ impl AutomapSheet {
     pub fn hover(&mut self, w: &SheetWorld, px: f64, py: f64) -> Hover {
         self.hover_row = None;
         self.hover_note = None;
+        self.hover_button = None;
+        if let Some(b) = self.button_at(px, py) {
+            self.hover_button = Some(b.id);
+            return Hover { label: b.tip.to_string(), pointer: true };
+        }
         if let Some(row) = self.strip_at(px, py) {
             self.hover_row = Some(row);
             let label =
@@ -1218,6 +1287,8 @@ impl AutomapSheet {
         let paper_w = c.width as f64;
         self.last_view = Some(view);
         self.last_paper = paper_w;
+        self.last_paper_h = c.height as f64;
+        self.last_hands = hands.iter().map(|h| [h[0], h[2]]).collect();
         self.ensure(w);
         let labels = if self.solid {
             self.paint_solid(c, w, view);
@@ -1359,6 +1430,20 @@ impl AutomapSheet {
         if let (Some(st), Some(row)) = (&self.strip, self.hover_row) {
             if let Some(b) = row_band(st, self.last_paper, row) {
                 c.fill_rect(b[0], b[1], b[2] - b[0], b[3] - b[1], [60.0 / 255.0, 44.0 / 255.0, 24.0 / 255.0, 0.16]);
+            }
+        }
+        if self.solid {
+            let layout = inksolid::orbit_buttons_layout(self.last_paper, self.last_paper_h, &self.last_hands);
+            if let Some((x, y, size)) = inksolid::paint_orbit_buttons(c, &layout, self.orbit.flat(), self.hover_button)
+            {
+                labels.push(InkLabel {
+                    text: "3D".into(),
+                    x,
+                    y,
+                    size,
+                    align: (Anchor::Middle, Anchor::Middle),
+                    color: crate::ink::pen::LINE,
+                });
             }
         }
         if let Some(st) = &self.strip {
@@ -1702,6 +1787,21 @@ mod tests {
         assert_eq!(sheet.key(&w, "KeyQ"), SheetAct::Turn);
         assert!(sheet.orbit.goal_yaw < yaw);
         assert!(sheet.tick(0.05));
+        while sheet.tick(0.05) {}
+        let labels = sheet.paint_overlay(&mut c, &w, v, 0.0);
+        assert!(labels.iter().all(|l| l.text != "3D"));
+        let b = inksolid::orbit_buttons_layout(400.0, 300.0, &[])[1];
+        assert!(sheet.control(b.x, b.y));
+        assert_eq!(sheet.hover(&w, b.x, b.y).label, "Turn right (E)");
+        let yaw = sheet.orbit.goal_yaw;
+        assert_eq!(sheet.pick_at(&w, b.x, b.y), SheetAct::Turn);
+        assert!(sheet.orbit.goal_yaw > yaw);
+        while sheet.tick(0.05) {}
+        sheet.paint_static(&mut c, &w, v, 0.0, &[], None);
+        assert!(sheet.solid_image.is_some(), "the drawing at rest is kept");
+        let home = inksolid::orbit_buttons_layout(400.0, 300.0, &[])[7];
+        sheet.pick_at(&w, home.x, home.y);
+        assert!(sheet.take_home() && !sheet.take_home());
         sheet.set_solid(false);
         assert_eq!(sheet.key(&w, "KeyQ"), SheetAct::None);
     }
