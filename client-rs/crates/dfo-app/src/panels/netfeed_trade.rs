@@ -189,6 +189,7 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // CLIENT-DECIDES: the desktop layout (egFormFactor reads the window; the feed has no size here)
     let here = world.here;
     let yaw = f64::from(world.view().pose.yaw);
+    let (mut spire_feet, mut spire_witness) = (None, false);
     feed.spire = t.eg.as_ref().and_then(|e| {
         let mine = (!me.is_empty()).then_some(me.as_str());
         let in_spire = dfo_events::elite::link::eg_live_held(e)
@@ -197,7 +198,11 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             // egClient.js hands in my feet in the hall and the camera's yaw (the door's marker), the potions' waits
             // (pvpPotions.js potionWaits: the Spire times them), the rest's heal share and whether my Spirebridge may
             // be asked (bridgeGap() >= 0)
-            let at = here.map(|p| (p[0], p[2], yaw));
+            let at = here.and_then(|p| feet_in_hall(e, p)).map(|(x, z)| (x, z, yaw));
+            let witness = mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["wit"] == Value::Bool(true));
+            let watch =
+                if witness { watched_of(e, mine.unwrap_or(""), t.watch_idx, &world.social.picture) } else { None };
+            let wall = now_ms;
             let rest_p = match &t.rest_p {
                 Some((b, h, p))
                     if e.get("b").and_then(Value::as_str) == Some(b.as_str()) && e["h"].as_i64() == Some(*h) =>
@@ -210,13 +215,64 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
                 at,
                 potions: potion_waits(&t.potion_last, now_ms),
                 rest_p,
-                bridge: mine.is_some_and(|m| bridge_ready(e, m, at)),
+                // egClient.js bridgeGap: none within a second of an ask
+                bridge: wall - t.bridge_at >= dfo_net::ui::inbound_trade::EG_BRIDGE_HOLD_MS
+                    && mine.is_some_and(|m| bridge_ready(e, m, at)),
+                watch,
+                ping: if witness { t.ping_left(wall) } else { 0.0 },
+                // CLIENT-DECIDES: the touch buttons are drawn on every device: they are this client's press for
+                // the ping, the way home, forsaking and the Spirebridge (egTouchButtons; the JS shows them on touch).
+                touch: true,
             };
+            spire_feet = at.map(|(x, z, _)| (x, z));
+            spire_witness = witness;
             super::trade_rules::eg_spire::eg_spire_model_with(e, mine, now, "desktop", false, &hands)
         } else {
             None
         }
     });
+    world.trade.spire_feet = spire_feet;
+    world.trade.spire_witness = spire_witness;
+}
+
+/// egClient.js feetInHall: my feet in hall `h`'s frame (egLocalX of my slot), None off its slot.
+fn feet_in_hall(e: &Value, here: [f64; 3]) -> Option<(f64, f64)> {
+    use dfo_events::elite::law::{eg_local_x, eg_slot_at, eg_slot_of_hall, EG_HALL_PITCH};
+    let h = e.get("h").and_then(Value::as_f64).filter(|h| *h > 0.0)?;
+    let [sx, _, z] = dfo_events::super_dungeon::brain::dungeon_to_realm(here[0], here[1], here[2]);
+    let slot = eg_slot_of_hall(h);
+    (eg_slot_at(sx) == slot).then(|| (eg_local_x((slot - 1.0) * EG_HALL_PITCH, sx), z))
+}
+
+/// egClient.js watchedOf: the living member a witness watches (by its index, wrapped), its numeral, name and health's
+/// share off the party's pose.
+// shortcut: the watched one is chosen by index among the living, not kept by sub across a fall; upgrade with watchStep.
+fn watched_of(
+    e: &Value,
+    me: &str,
+    idx: i64,
+    social: &dfo_society::social::SocialState,
+) -> Option<(String, String, Option<f64>)> {
+    use dfo_events::elite::link::eg_member_of;
+    let living: Vec<Value> = e["co"]
+        .as_array()?
+        .iter()
+        .filter_map(|t| t.get(0).and_then(Value::as_str))
+        .filter(|s| *s != me)
+        .map(|s| eg_member_of(e, s))
+        .filter(|m| m["alive"] == Value::Bool(true))
+        .collect();
+    let m = living.get(idx.rem_euclid(living.len().max(1) as i64) as usize)?;
+    let sub = m["sub"].as_str().unwrap_or("");
+    let pose =
+        social.party.as_ref().and_then(|p| p.members.iter().find(|q| q.row.acct == sub)).and_then(|q| q.p.as_ref());
+    let pct = pose.and_then(|p| {
+        let (h, hm) = (p.get("h")?.as_f64()?, p.get("hm")?.as_f64()?);
+        (hm > 0.0).then(|| (h / hm * 100.0).clamp(0.0, 100.0))
+    });
+    let numeral =
+        dfo_hosts::elite::fight::EG_NUMERALS.get(m["n"].as_u64().unwrap_or(0) as usize).copied().unwrap_or("");
+    Some((numeral.to_string(), m["name"].as_str().unwrap_or("").to_string(), pct))
 }
 
 /// pvpPotions.js potionWaits: each kind still waiting and its whole seconds, in the kinds' order.
@@ -234,8 +290,6 @@ fn potion_waits(last: &[(String, f64)], now_ms: f64) -> Vec<(String, f64)> {
 
 /// egClient.js bridgeWhy/bridgeGap: my Spirebridge may be asked - my run's Mastery is it, the hall is in its trial or
 /// closing, mine is not spent this hall, and a gap lies ahead of my feet (egBridgeAhead over the laid hall).
-// shortcut: my feet are the net world's position read in the hall's frame (egLocalX of the slot not applied), and the
-// one-second hold after an ask is not kept; upgrade with the Spire's scene on the net world.
 fn bridge_ready(e: &Value, me: &str, at: Option<(f64, f64, f64)>) -> bool {
     use dfo_events::elite::link::eg_run_of_member;
     let h = e.get("h").and_then(Value::as_f64).unwrap_or(0.0);

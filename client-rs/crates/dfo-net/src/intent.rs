@@ -331,6 +331,12 @@ impl NetWorld {
             self.open.want_door(Some("broker")); // pkg-panels-trade: world.js openBroker
             return UiRoute::Window; // pkg-panels-trade
         }
+        if let Some(r) = self.trade.route_spire(ask, self.wall) {
+            for l in std::mem::take(&mut self.trade.said) {
+                self.events.push(Event::Notice(l)); // pkg-panels-trade
+            }
+            return r; // pkg-panels-trade
+        }
         if let Some(r) = self.trade.route_bounty(ask) {
             return r; // pkg-panels-trade
         }
