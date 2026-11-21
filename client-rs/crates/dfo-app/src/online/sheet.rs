@@ -77,6 +77,11 @@ fn line_of(i: usize, it: &dfo_items::Item, p: &Player) -> Item {
     }
 }
 
+/// pkg-worldhosts: a stock list's pieces (stockLists.js stockPile's `ls[0]`, each a save item) as a pile's loot lines.
+pub fn pile_lines(list: &[Value], p: &Player) -> Vec<Item> {
+    list.iter().filter_map(dfo_items::Item::from_value).enumerate().map(|(i, it)| line_of(i, &it, p)).collect()
+}
+
 /// The Enhanced pack's page (src/ui/packPages.js `pageOf`), as its index in `PACK_PAGES`.
 fn pack_page(v: &Value) -> u8 {
     use dfo_scenerules::ui::top::pack_pages::{page_of, PACK_PAGES};
