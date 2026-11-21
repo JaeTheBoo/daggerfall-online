@@ -54,7 +54,7 @@ pub struct Loaded {
     /// A dungeon's action-door meshes (`Built::door_meshes`), the automap reveal's door buckets.
     pub door_meshes: Vec<usize>,
     /// A graveyard's headstones (pixelBuild.js pixelGraves): each one's scene box, numbered in the build's order.
-    pub graves: Vec<([f64; 3], [f64; 3])>,
+    pub graves: Vec<StoneBox>,
     /// Each placed model's mesh and id (`Built::model_meshes`).
     pub model_meshes: Vec<(usize, u32)>,
 }
@@ -416,11 +416,14 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     Ok(town)
 }
 
+/// A headstone's box in the scene (min, max).
+pub type StoneBox = ([f64; 3], [f64; 3]);
+
 /// DFRegion.LocationTypes.Graveyard.
 pub const GRAVEYARD: u32 = 12;
 
 /// pixelBuild.js pixelGraves: each headstone model's box in the scene, in the build's order.
-pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<([f64; 3], [f64; 3])> {
+pub fn tombstone_boxes(scene: &SceneData, models: &[(usize, u32)]) -> Vec<StoneBox> {
     let mut out = Vec::new();
     for &(i, id) in models {
         if !dfo_rulesf::systems::searchables::is_tombstone_model(f64::from(id)) {

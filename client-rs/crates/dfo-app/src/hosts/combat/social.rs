@@ -384,6 +384,7 @@ impl SocialHosts {
                 super::grave_press::GravePress::TooFar => {
                     out.mid.push(crate::hosts::interior::doors::TOO_FAR_TEXT.into())
                 }
+                super::grave_press::GravePress::Epitaph(t) => out.talk.push(t.into()),
             }
         }
         self.graves_frame(now, feed, out);
