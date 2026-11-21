@@ -78,6 +78,13 @@ const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityP
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
 // the professions switch, on for every account here, so the run's gather step finds the book open
 svc.env.PROFESSIONS_OPEN = 'on';
+// the client's join is a tab's (it does not check out through the character home yet): the homes' door logs it
+// rather than refusing it (vault.js homeDoorOf) // pkg-panels-trade
+svc.env.HOME_DOOR = 'measure';
+// the market's switches (market.js marketOpenFor), on here so the trade steps read the market and its stalls
+// pkg-panels-trade
+svc.env.BOARD_OPEN = 'on';
+svc.env.MARKS_OPEN = 'on';
 const account = http.createServer(async (req, res) => {
   const chunks = [];
   for await (const c of req) chunks.push(c);
