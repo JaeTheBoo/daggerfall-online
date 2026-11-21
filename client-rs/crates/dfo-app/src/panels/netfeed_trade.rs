@@ -478,12 +478,76 @@ fn market_hubs() -> &'static Value {
                 super::arena2_read("POLITIC.PAK")?,
             );
             let maps = dfo_assets::maps::MapsFile::new(&m, &c, &p).ok()?;
-            let locs: Vec<Value> =
-                dfo_scene::build::all_locations(&maps).iter().filter_map(|l| serde_json::to_value(l).ok()).collect();
+            let rows = dfo_scene::build::all_locations(&maps);
+            let locs: Vec<Value> = rows.iter().filter_map(|l| serde_json::to_value(l).ok()).collect();
             let name = |r: i64| dfo_realm::region::hubs::region_name_of(r);
             let hubs = dfo_realm::region::hubs::pick_region_hubs(&locs, &name, &|_| true);
-            Some(dfo_realm::region::market::market_hubs_of(Some(&hubs), None, None))
+            // the provinces past the Bay: the seats' crowns and the registry's places, off the places bake
+            let bake = dfo_scene::places::PlacesBake::load_default().ok();
+            let (seats, places) = bake.map(|b| province_seats(&b, &rows)).unzip();
+            Some(dfo_realm::region::market::market_hubs_of(Some(&hubs), seats.as_ref(), places.as_deref()))
         };
         read().unwrap_or_else(|| serde_json::json!({}))
     })
+}
+
+/// src/world/tamrielCapitals.js CAPITALS' `province`, by the capital's key.
+const CAPITAL_PROVINCES: [(&str, &str); 7] = [
+    ("imperial-city", "Imperial"),
+    ("solitude", "Skyrim"),
+    ("mournhold", "Morrowind"),
+    ("alinor", "Sumurset"),
+    ("falinesti", "Valenwood"),
+    ("torval", "Elsweyr"),
+    ("helstrom", "BlackMarsh"),
+];
+
+/// A province key's region (tamrielPlacesHost.js regionOfProvince: its theatre's, PROVINCE_OF_ID's numbering).
+fn region_of_province(key: &str) -> Option<f64> {
+    let t = dfo_terrain::tamriel_land::PROVINCE_OF_ID.iter().position(|p| *p == key).filter(|t| *t > 0)?;
+    Some(dfo_travel::world::region_of_theatre(t as i64) as f64)
+}
+
+/// The seats' book and the registry's rows past the Bay as marketHubs.js provinceHubOf reads them: each standing
+/// capital a crown seat at its centre (townSeats.js tamrielSeatsOf + replaceSeats over tamrielPlacesHost.js
+/// seatPlaces), and each Arena place a row `{mapId, px, py, type, region, blocks}` (worldPlaces' row of
+/// pastBayRows.js pastBayPlaceRows, its blocks its template's grid).
+// shortcut: the seats are the crowns alone (a palace never outranks a crown, and provinceHubOf reads a crown only),
+// a place's region is its province's theatre, not the pixel's (maps.getRegionIndexAt), and the capitals' slices are not
+// rows (a crown answers first); upgrade when the client keeps the seats' book and the registry online.
+fn province_seats(
+    bake: &dfo_scene::places::PlacesBake,
+    rows: &[dfo_assets::maps::Location],
+) -> (dfo_realm::region::market::SeatsBook, Vec<Value>) {
+    let mut seats = dfo_realm::region::market::SeatsBook { version: Some(0.0), ..Default::default() };
+    for (k, pin) in bake.capitals.iter().enumerate() {
+        let Some(pin) = pin else { continue };
+        let province = CAPITAL_PROVINCES.iter().find(|c| c.0 == pin.key).map(|c| c.1);
+        let Some(region) = province.and_then(region_of_province) else { continue };
+        let key = f64::from(dfo_rulesg::past_bay_rows::capital_place_id(k as f64, 0.0));
+        if seats.powers.iter().any(|p| p.0 == region) {
+            continue;
+        }
+        seats.powers.push((region, key));
+        seats
+            .by_map_id
+            .push((key, serde_json::json!({ "tier": "crown", "region": region, "pixel": [pin.px, pin.py] })));
+    }
+    let templates = dfo_scene::places::Templates::new(rows);
+    let places = bake
+        .arena
+        .iter()
+        .filter_map(|p| {
+            let region = region_of_province(&p.province)?;
+            let kind = dfo_rulesg::past_bay_rows::arena_kind_type(&p.kind)?;
+            let t = templates.arena_template(p)?;
+            let e = &t.exterior.exterior_data;
+            Some(serde_json::json!({
+                "mapId": dfo_scene::places::arena_place_id(p),
+                "px": p.bx, "py": p.by, "type": kind, "region": region,
+                "blocks": f64::from(e.width) * f64::from(e.height),
+            }))
+        })
+        .collect();
+    (seats, places)
 }
