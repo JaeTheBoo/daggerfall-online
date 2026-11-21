@@ -61,6 +61,14 @@ impl WildSeizeHost {
         }
     }
 
+    /// The fall's answer by the receipt it was asked with.
+    pub fn answered_receipt(&mut self, receipt: &str, deposit: bool, error: Option<&str>, now: f64) {
+        let key = self.asked.iter().find(|(_, s)| s.receipt == receipt).map(|(k, _)| k.clone());
+        if let Some(k) = key {
+            self.answered(&k, deposit, error, now);
+        }
+    }
+
     /// The fall's answer: `deposit` true when it laid items (the deposit is the online driver's), else the error. A
     /// passing failure is owed again.
     pub fn answered(&mut self, key: &str, deposit: bool, error: Option<&str>, now: f64) {

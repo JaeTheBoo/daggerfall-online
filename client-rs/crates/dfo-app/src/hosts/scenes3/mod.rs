@@ -9,6 +9,7 @@
 // (NetWorld) that calls them; drop this allow when dfo-app drives a NetWorld.
 #![allow(dead_code)]
 
+pub mod answers;
 pub mod aurum;
 pub mod automap_toggle;
 pub mod caravan;

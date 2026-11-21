@@ -8,9 +8,6 @@
 
 pub mod foe;
 pub mod lens;
-// shortcut: the questlines' claim answers have no feed in dfo-app yet (the account's claim door); drop the allow when
-// it calls these.
-#[allow(dead_code)]
 pub mod questline;
 pub mod world;
 

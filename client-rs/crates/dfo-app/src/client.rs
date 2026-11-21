@@ -625,6 +625,24 @@ impl Client {
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
         self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
+        // hosts3-sends: the service's answers to the scene hosts' asks, each to the host that asked; online, the Delve's
+        // plan word and the questlines' claims due are sent
+        let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let (answers, signed) =
+            online.map_or((Vec::new(), None), |o| (o.world.take_host_answers(), Some(o.world.signed_in)));
+        for (route, body, a) in answers {
+            if route == "accountQuestlines.claim" {
+                host_out.says.extend(self.quest.claim_answered(&body, &a, wall_ms, self.source.player()));
+            } else {
+                self.scenes3.answered(route, &body, &a, wall_ms, &mut host_out);
+            }
+        }
+        if let Some(signed) = signed {
+            if let Some(w) = self.dungeon.delve.as_mut().and_then(|d| d.plan_word(wall_ms)) {
+                host_out.intents.push(crate::hosts::combat::ask("delve", "word", vec![w.to_string()]));
+            }
+            self.quest.ask_claims(crate::hosts::quest::questline::ready(true, signed), wall_ms);
+        }
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
