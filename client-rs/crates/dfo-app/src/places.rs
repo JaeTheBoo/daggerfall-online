@@ -562,6 +562,9 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
 fn live_arena(arena2: &Path, bake: PlacesBake) -> PlacesBake {
     match crate::world::tamriel_trace::TamrielTrace::load(arena2) {
         Ok(t) => {
+            // the capitals' pins first: the Arena places pin on them and keep off their spans
+            let mut bake = bake;
+            bake.capitals = crate::world::tamriel_places::capital_pins(&t, &bake);
             let live = crate::world::tamriel_places::arena_places(&t, &bake);
             bake.with_arena(live)
         }
