@@ -236,92 +236,6 @@ pub fn buy_chart(save: &mut Value, port_px: f64, port_py: f64) -> String {
     EtherHost::chart_bought(chart_isles(save, &keys).len())
 }
 
-/// etherHost.js `office(port)` over the save's ledger: the freeport at `at` (its isle's pixel), on the world's day.
-pub fn office_of(save: Option<&Value>, port: &str, at: (f64, f64), day: f64) -> dfo_ui_world::naval::yard::EtherOffice {
-    let host = crate::hosts::windows::ether::EtherHost { ledger: ledger_of(save) };
-    let purse = save.and_then(|s| s["goldPieces"].as_f64()).unwrap_or(0.0);
-    host.office(port, at, &isle_keys_near(at.0, at.1, CHART_BUY_PX), day, purse)
-}
-
-/// The office's `hear`: every legend's haunt heard on the quay, kept on the save's ledger (`heard`).
-pub fn hear_all(save: &mut Value) {
-    let heard = &mut save["modData"]["Captain"]["ether"]["heard"];
-    if !heard.is_array() {
-        *heard = serde_json::json!([]);
-    }
-    let Some(list) = heard.as_array_mut() else { return };
-    for l in &dfo_rulesc::systems::naval::ether_ships::LEGENDS {
-        if !list.iter().any(|h| h.as_str() == Some(l.id)) {
-            list.push(Value::String(l.id.into()));
-        }
-    }
-}
-
-/// A wild isle's strand within reach (etherHost.js `sites`): the naval host's site.
-#[derive(Clone, Debug, PartialEq)]
-pub struct StrandSite {
-    pub id: String,
-    pub px: f64,
-    pub py: f64,
-    pub seed: u32,
-    pub n: u32,
-}
-
-/// The day a strand was last gathered (captainLedger.js `gatheredDay`), off the save's `harvested`.
-fn gathered_day(save: &Value, key: &str) -> Option<f64> {
-    save.pointer("/modData/Captain/ether/harvested").and_then(|h| h.get(key)).and_then(Value::as_f64)
-}
-
-fn bare(save: &Value, key: &str, day: f64) -> bool {
-    gathered_day(save, key).is_some_and(|d| day - d < HARVEST_DAYS)
-}
-
-/// etherHost.js `sites(px, py)`: the strands within HARVEST_REACH_PX of the ship, each a wild isle's that is not bare.
-pub fn strand_sites(save: &Value, px: f64, py: f64, day: f64) -> Vec<StrandSite> {
-    if !dfo_terrain::ether::in_ether(px.floor() as i32, py.floor() as i32) {
-        return Vec::new();
-    }
-    (dfo_terrain::ether::isles_near(px, py, HARVEST_REACH_PX).into_iter())
-        .filter(|((cx, cy), i)| i.good.is_some() && !bare(save, &format!("{cx},{cy}"), day))
-        .map(|((cx, cy), i)| StrandSite {
-            id: format!("{STRAND_SITE}{cx},{cy}"),
-            px: f64::from(i.px),
-            py: f64::from(i.py),
-            seed: dfo_terrain::ether::ether_hash(&[cx, cy, 1]),
-            n: HARVEST_CASKS,
-        })
-        .collect()
-}
-
-/// etherHost.js `gather(siteId)`: a strand's cask hauled, its good minted (STRAND_YIELD by the isle's band) and the
-/// strand bare from its first cask (captainLedger.js `gathered` on the save). Answers the cask and its line.
-// CLIENT-DECIDES (etherHost.js gather, mintGood): the JS page mints the cask on its own save; done the same here.
-// shortcut: `harvested` is not trimmed to ETHER_HARVEST_KEEP.
-pub fn gather(save: &mut Value, site: &str, day: f64) -> Option<(Value, String)> {
-    let key = site.strip_prefix(STRAND_SITE)?;
-    let (a, b) = key.split_once(',')?;
-    let (cx, cy): (i32, i32) = (a.parse().ok()?, b.parse().ok()?);
-    let good = dfo_terrain::ether::ETHER_GOODS[dfo_terrain::ether::isle_of_cell(cx, cy)?.good?];
-    if !bare(save, key, day) {
-        save["modData"]["Captain"]["ether"]["harvested"][key] = serde_json::json!(day.floor());
-    }
-    let x0 = f64::from(dfo_terrain::ether::X0 + cx * dfo_terrain::ether::CELL_PX);
-    let band = dfo_arena::wild::ether::ether_band_index(x0 + f64::from(dfo_terrain::ether::CELL_PX) / 2.0);
-    let n = STRAND_YIELD[band.min(STRAND_YIELD.len() - 1)];
-    let g = dfo_sea::cargo::good_by_id(good)?;
-    let item = dfo_sea::cargo::mint_good(crate::itemart::rules(), good, f64::from(n))?;
-    let name = isle_by_key(key).map(|i| i.name).unwrap_or_default();
-    let unit = if n == 1 { g.unit } else { g.units };
-    Some((item.to_value(), format!("{n} {unit} of {} from the strand of {name}.", g.name.to_lowercase())))
-}
-
-/// etherHost.js `HARVEST_REACH_PX`, `HARVEST_CASKS`, `STRAND_YIELD`, `HARVEST_DAYS` and `STRAND_SITE`.
-pub const HARVEST_REACH_PX: f64 = 1.0;
-pub const HARVEST_CASKS: u32 = 3;
-pub const STRAND_YIELD: [u32; 4] = [2, 3, 4, 6];
-pub const HARVEST_DAYS: f64 = 7.0;
-pub const STRAND_SITE: &str = "strand:";
-
 /// etherHost.js `SIGHT_PX` and `CHART_BUY_PX`.
 pub const SIGHT_PX: f64 = 3.0;
 pub const CHART_BUY_PX: f64 = 40.0;
@@ -383,18 +297,6 @@ mod tests {
         assert!(sight(&mut fresh, 7140.0, -7304.0).is_empty(), "charted once");
         assert!(sight(&mut fresh, 300.0, 300.0).is_empty(), "the Bay");
         assert_eq!(isle_by_key("707,37").unwrap().good.as_deref(), Some("voidsilk"));
-        let o = office_of(Some(&save), "Veilhaven", (8068.0, -5185.0), 3.0);
-        assert_eq!((o.charted, o.chart.map(|c| c.can)), (20, Some(false)));
-        hear_all(&mut fresh);
-        // ethericSea.js: 707,37 is a wild isle of voidsilk, the strand worked from its centre
-        let sites = strand_sites(&fresh, 7140.0, -7304.0, 5.0);
-        assert_eq!(sites.iter().map(|s| (s.id.as_str(), s.n)).collect::<Vec<_>>(), vec![("strand:707,37", 3)]);
-        let (cask, line) = gather(&mut fresh, "strand:707,37", 5.0).expect("a cask");
-        assert!(line.ends_with("of voidsilk from the strand of the Drowned Isle."), "{line}");
-        assert_eq!(cask["stackCount"], json!(STRAND_YIELD[3]), "the Abyss's yield");
-        assert!(strand_sites(&fresh, 7140.0, -7304.0, 11.0).is_empty(), "bare for HARVEST_DAYS");
-        assert_eq!(strand_sites(&fresh, 7140.0, -7304.0, 12.0).len(), 1);
-        assert_eq!(ledger_of(Some(&fresh)).heard.len(), dfo_rulesc::systems::naval::ether_ships::LEGENDS.len());
     }
 
     #[test]
