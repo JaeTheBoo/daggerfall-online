@@ -73,16 +73,25 @@ pub struct Door<'a> {
     pub relay: Option<&'a mut RelaySession>,
     pub world: &'a NetWorld,
     pub now: f64,
+    /// The player's Climates & Calories setting (`pref:survival`), as stored.
+    pub survival: Option<Value>,
+    /// The eater (the save without its pack), the meal's record and sickness written on it.
+    pub entity: Value,
+    /// The character's own minute (`ownMinutes`).
+    pub minute: f64,
 }
 
 impl dfo_rulesac::dish_use::DishDoor for Door<'_> {
-    // shortcut: the JS runs the survival arc online (Casual by default), but this client keeps no survival record,
-    // needs or tier online yet; a dish is eaten as with the arc off until that arc is ported.
     fn survival_on(&self) -> bool {
-        false
+        dfo_rulesc::systems::survival::switch::survival_on(self.survival.as_ref())
     }
-    fn eat_food(&mut self, _item: &Value, _collection: &mut Vec<Value>) -> Option<Value> {
-        None
+    /// cookItems.js dishUse's `eatFood` at the tier's rules (Casual's when none).
+    fn eat_food(&mut self, item: &Value, collection: &mut Vec<Value>) -> Option<Value> {
+        let rules = dfo_rulesc::systems::survival::switch::survival_rules(self.survival.as_ref())
+            .or_else(|| dfo_travel::survival::rules_for_tier("casual"))?;
+        let at = collection.iter().position(|x| x == item);
+        let mut rolls = super::prof::dice;
+        super::survival_eat::eat_food(item, collection, at, Some(&mut self.entity), self.minute, &mut rolls, &rules)
     }
     fn food_name(&self, item: &Value) -> String {
         let it: dfo_travel::survival::CarriedItem = serde_json::from_value(item.clone()).unwrap_or_default();
@@ -116,6 +125,7 @@ pub fn take(
     w: &NetWorld,
     intents: Vec<dfo_intent::Intent>,
     now: f64,
+    survival: Option<Value>,
 ) -> Vec<dfo_intent::Intent> {
     let mut rest = Vec::new();
     for i in intents {
@@ -135,11 +145,26 @@ pub fn take(
         };
         let it = items[at].clone();
         let mut effects = save["activeEffects"].as_array().cloned().unwrap_or_default();
-        let mut door = Door { relay: d.relay.as_mut(), world: w, now };
+        let mut entity = save.clone();
+        if let Some(o) = entity.as_object_mut() {
+            o.remove("items");
+        }
+        let minute = dfo_sysa::guild_acts::own_minutes(save);
+        let had = effects.len();
+        let mut door = Door { relay: d.relay.as_mut(), world: w, now, survival: survival.clone(), entity, minute };
         let out = dfo_rulesac::dish_use::dish_use(&mut door, &it, &mut items, Some(at), Some(&mut effects));
+        let eater = door.entity;
+        // a meal's sickness lands on the eater before the dish's own effect, as the JS lays them on one list
+        let sick: Vec<Value> =
+            eater["activeEffects"].as_array().map_or(Vec::new(), |l| l.iter().skip(had).cloned().collect());
+        let first_new = effects.len().min(had);
+        effects.splice(first_new..first_new, sick);
         if let Some(save) = d.entity.as_mut() {
             save["items"] = Value::Array(items);
             save["activeEffects"] = Value::Array(effects);
+            if let Some(s) = eater.get("survival") {
+                save["survival"] = s.clone();
+            }
         }
         if let Some(t) = out.as_ref().and_then(|o| o["text"].as_str()).filter(|t| !t.is_empty()) {
             d.said.push(t.to_string());

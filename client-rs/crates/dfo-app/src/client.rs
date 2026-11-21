@@ -2259,6 +2259,14 @@ impl Client {
         self.panels.theme = store.get("UI/PlusTheme", "").to_string();
         // pkg-dungeon: the telegraph contrast, the player's own (systems/features.js telegraphContrast, off at first)
         self.world.telegraph_contrast = store.get("pref:telegraphContrast", "false").eq_ignore_ascii_case("true");
+        // pkg-dungeon-survival: online each player picks their own Climates & Calories tier
+        let survival = {
+            let v = store.get("pref:survival", "");
+            crate::online::survival_eat::stored_of((!v.is_empty()).then_some(v))
+        };
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.survival_pref = survival;
+        }
         // the solid dungeon map, on unless turned off (ui/map/mapSkin.js dungeonMap3dOn: `!== false`)
         self.panels.feed.dungeon_map_flat = store.get("pref:dungeonMap3d", "true").eq_ignore_ascii_case("false");
         // pkg-dungeon end

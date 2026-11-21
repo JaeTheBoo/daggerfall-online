@@ -62,6 +62,7 @@ dfo-rulesd = { path = "../dfo-rulesd" }
 # pkg-winrows-towntalk: the town talk engine (townTalk.js)
 dfo-rulestalk = { path = "../dfo-rulestalk" }
 dfo-rulesf = { path = "../dfo-rulesf" }
+dfo-rulese = { path = "../dfo-rulese" }
 sha2 = "0.10"
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
 dfo-rulesl = { path = "../dfo-rulesl" }

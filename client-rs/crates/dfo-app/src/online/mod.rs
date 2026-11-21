@@ -12,7 +12,8 @@ pub mod front;
 pub mod ground;
 pub mod prof;
 pub mod prof_craft; // pkg-dungeon-prof
-                    // pkg-winrows-profwords
+pub mod survival_eat; // pkg-dungeon-survival
+                      // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
 pub mod sea;
@@ -174,6 +175,8 @@ pub struct OnlineWorld {
     counter: counter::Counter,
     /// pkg-dungeon-prof: a craft pressed at a station and its answer (prof_craft.rs).
     crafts: prof_craft::Crafts,
+    /// The player's Climates & Calories setting as stored (`pref:survival`), set by the page each frame.
+    pub survival_pref: Option<serde_json::Value>,
     /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
     towns: Option<towns::Towns>,
     // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
@@ -249,6 +252,7 @@ impl OnlineWorld {
             sheet: None,
             counter: Default::default(),
             crafts: Default::default(), // pkg-dungeon-prof
+            survival_pref: None,
             towns: None,
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
@@ -716,7 +720,7 @@ impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         let at = self.now();
         let intents = self.crafts.take(&mut self.driver, &mut self.world, intents, at); // pkg-dungeon-prof
-        let intents = feast::take(&mut self.driver, &self.world, intents, at); // pkg-dungeon-prof
+        let intents = feast::take(&mut self.driver, &self.world, intents, at, self.survival_pref.clone()); // pkg-dungeon-prof
         let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
