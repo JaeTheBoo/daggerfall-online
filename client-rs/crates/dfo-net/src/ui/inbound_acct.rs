@@ -513,7 +513,8 @@ pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
 /// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
 /// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
 /// Each step's quest is read off the save's machine (runningStep).
-// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding, and the claims' refusals as none.
+// shortcut: the needs (Renown, the Starfall, the rule switches) read as not holding, and the claims' refusals as none
+// (the client makes no questline claims: questlineHost.js claim runs in the game layer).
 // Upgrade when the quest bridge's questLog reaches the client.
 pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
     use dfo_quest::questlines::layer::LineRecord;
@@ -595,12 +596,14 @@ pub struct QlQuestRow {
     pub objectives: Vec<(String, String, bool, Option<String>)>,
     pub choices: Vec<(String, String)>,
     pub outcome: Option<(String, bool)>,
+    /// qlLayer.js gearOf: the quest can still pay a choice of gear.
+    pub gear: bool,
 }
 
 /// qlLayer.js `rowOf` for each stamped quest the save's machine holds (`quest.machine.quests`, restored bare as
 /// restoreSaveData does): readObjectives, the choices taken, the outcome latched.
 // Each line is expanded through the quest's macros as questLens.js quietText does (a line that will not expand reads
-// as written). shortcut: `gear` reads as none; upgrade when the client runs the quest machine.
+// as written).
 pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
     use dfo_quest::questlines::{law, sheets::sheet_for};
     struct Still;
@@ -642,12 +645,13 @@ pub fn ql_quest_rows(record: &Value) -> Vec<QlQuestRow> {
             .collect();
         let outcome = law::outcome_of(&q, sheet).map(|o| (o.text.clone(), o.failure));
         let tier = st.tier;
+        let gear = dfo_quest::questlines::layer::Layer::gear_of(&q);
         let mut quiet = |t: String| quiet_text(&mut q, &t, &mut world);
         let objectives = objectives.into_iter().map(|(t, a, b, c)| (quiet(t), a, b, c)).collect();
         let choices = choices.into_iter().map(|(a, b)| (quiet(a), quiet(b))).collect();
         let outcome = outcome.map(|(t, f)| (quiet(t), f));
         let title = q.display_name.clone().unwrap_or_else(|| q.name.clone());
-        out.push(QlQuestRow { title, tier, objectives, choices, outcome });
+        out.push(QlQuestRow { title, tier, objectives, choices, outcome, gear });
     }
     out
 }

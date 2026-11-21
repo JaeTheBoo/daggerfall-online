@@ -859,8 +859,8 @@ impl QlOffers {
                             named: p.get("named").and_then(Value::as_bool).unwrap_or(false),
                             tier: s(p, "tier"),
                             kind: s(p, "kind"),
-                            stat: String::new(),
-                            lines: Vec::new(),
+                            stat: piece_stat_words(p.get("item")),
+                            lines: piece_affix_lines(p.get("item")),
                         })
                         .collect(),
                 })
@@ -897,7 +897,7 @@ fn ql_quests(e: &Value) -> Vec<dfo_ui_systems::questlines::QlEntry> {
                     .collect(),
                 choices: r.choices,
                 outcome: r.outcome,
-                gear: false,
+                gear: r.gear,
                 tier: r.tier as i32,
             },
         })
@@ -926,7 +926,7 @@ fn ql_line(r: &dfo_net::ui::inbound_acct::LineRow) -> dfo_ui_systems::questlines
                     seen: s.seen,
                     unseen: s.unseen,
                     outcome: text(&s.outcome),
-                    refused: s.refused.clone(),
+                    refused: s.refused.as_deref().map(|r| dfo_net::account::account_refusal_text(r).to_string()), // qlJournal.js: accountRefusalText
                 })
                 .collect(),
             outcome: text(&r.outcome),
@@ -1968,8 +1968,56 @@ impl dfo_ui_systems::revenant::RevenantsState for RevenantBook {
     }
 }
 
+/// qlJournal.js `pieceStatWords`: a piece's damage or armor, its armor family, its hands and its weight, in one line;
+/// '' for a piece with no template.
+fn piece_stat_words(item: Option<&Value>) -> String {
+    let Some(it) = item.filter(|v| v.get("templateIndex").is_some_and(|t| t.as_i64().is_some())) else {
+        return String::new();
+    };
+    let Some(it) = dfo_items::Item::from_value(it) else { return String::new() };
+    let rules = crate::itemart::rules();
+    let hands = rules.item_hands_line(&it, false).map(|_| {
+        if rules.item_hands(&it, false) == dfo_items::equip::Hands::Both { "Two-handed" } else { "One-handed" }
+    });
+    let family = match rules.item_armor_type_line(&it) {
+        Some("Leather") => Some("Leather armor"),
+        Some("Chain") => Some("Chain armor"),
+        Some("Plate") => Some("Plate armor"),
+        _ => None,
+    };
+    [
+        rules.item_damage_line(&it).map(|d| format!("Damage {d}")),
+        rules.item_armour_line(&it).map(|a| format!("Armor {a}")),
+        family.map(str::to_string),
+        hands.map(str::to_string),
+        Some(format!("{} kg", rules.weight_string(&it))),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(" \u{b7} ")
+}
+
+/// qlJournal.js `qlOfferDetail`'s lines: lootRarity.js `affixLine` for each of the piece's affixes, the empty left out.
+fn piece_affix_lines(item: Option<&Value>) -> Vec<String> {
+    let Some(v) = item else { return Vec::new() };
+    let n = v.get("affixes").and_then(Value::as_array).map_or(0, Vec::len);
+    let Some(it) = dfo_items::Item::from_value(v) else { return Vec::new() };
+    let ladder = dfo_loot::rarity::Ladder::new(crate::itemart::rules());
+    (0..n).map(|j| ladder.affix_line(&it, j)).filter(|l| !l.is_empty()).collect()
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_piece_says_what_it_is() {
+        use serde_json::json;
+        assert_eq!(super::piece_stat_words(Some(&json!({ "name": "x" }))), "");
+        let w = super::piece_stat_words(Some(&json!({ "itemGroup": "Weapons", "templateIndex": 113, "stackCount": 1 })));
+        assert!(w.ends_with(" kg"), "{w}");
+        assert!(super::piece_affix_lines(Some(&json!({ "affixes": [] }))).is_empty());
+    }
+
     use super::*;
 
     #[test]
@@ -2075,3 +2123,4 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
