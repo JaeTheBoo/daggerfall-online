@@ -845,6 +845,8 @@ impl Client {
         }
         // hosts3-jungle
         self.jungle_floor.step(&hf, self.arena2.as_deref(), &mut self.world.floor);
+        // pkg-winrows-wtworld: the Rocket's lines and made farts (rocketHost.js frame)
+        self.world.take_rocket_words(&mut host_out.says, &mut host_out.made);
         // pkg-worldhosts-passes
         self.world.hosted.feed(&mut host_out);
         if !host_out.made.is_empty() {
