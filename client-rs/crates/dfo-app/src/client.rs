@@ -1679,6 +1679,11 @@ impl Client {
         }
         // A classic screen the world opened while a twin was up (a talk over a shop) replaces that twin; the twin's
         // world screen, if it still stands, comes back through `watch` when this one ends.
+        // pkg-screens: under the Enhanced skins the coven's popup is enhancedPorts.js's ported window
+        if self.panels.shown() == Some(crate::panels::PanelId::Coven) {
+            self.panels.mount(Box::new(EnhPanel::coven()));
+            return;
+        }
         let busy = self.panels.shown().is_some_and(|id| id != crate::panels::PanelId::Enhanced);
         if busy {
             return;

@@ -455,6 +455,8 @@ enum Kind {
     /// A guild hall's service window as a ported window (src/ui/enhanced/enhancedPort.js over enhancedPorts.js's
     /// `guild` spec), its body scrolled.
     Port(f64),
+    /// The witches' coven popup as a ported window (enhancedPorts.js's `coven` spec).
+    Coven(f64),
     /// The list picker under Enhanced Plus (src/ui/enhanced/enhancedPicker.js).
     Pick(picker::PickerData),
     /// A book read under the Enhanced skins (src/ui/enhanced/enhancedBook.js), the classic reader's lines.
@@ -533,6 +535,11 @@ impl EnhPanel {
         EnhPanel::new(PanelId::Enhanced, Kind::Read(d))
     }
 
+    /// enhancedPort.js over enhancedPorts.js `coven`: the coven's popup under the Enhanced skins.
+    pub fn coven() -> EnhPanel {
+        EnhPanel::new(PanelId::Enhanced, Kind::Coven(0.0))
+    }
+
     /// enhancedPicker.js over the list picker's names: a pick goes back to the list's owner as a `listpicker` ask.
     pub fn pick(items: Vec<String>) -> EnhPanel {
         let d = picker::PickerData { items, selected: 0, allow_cancel: true, first: 0 };
@@ -582,6 +589,7 @@ impl EnhPanel {
             (Kind::Read(_), _) => "book".into(),
             (Kind::Pick(_), _) => LIST_PICKER.into(),
             (Kind::Port(_), _) => "hall".into(),
+            (Kind::Coven(_), _) => PanelId::Coven.name().into(),
             (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
@@ -652,6 +660,7 @@ impl EnhPanel {
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
             Kind::Read(d) => reader::sheet(v, d).map(Hit::Read),
             Kind::Pick(d) => picker::sheet(v, d).map(Hit::Pick),
+            Kind::Coven(at) => port::sheet_at(v, &ports::coven(), *at).map(Hit::Port),
             Kind::Port(at) => match hall_port(p) {
                 Some(view) => port::sheet_at(v, &view, *at).map(Hit::Port),
                 None => Sheet::new(),
@@ -860,6 +869,18 @@ impl EnhPanel {
                     None => Out::None,
                 },
             },
+            // the coven's acts are its classic popup's (CovenWindow's asks); Exit shuts it as the classic one does
+            (Kind::Coven(at), Hit::Port(r)) => match r {
+                port::PortRequest::Scroll(max) => {
+                    *at = at.clamp(0.0, max);
+                    Out::None
+                }
+                port::PortRequest::Act(a) => match a.as_str() {
+                    "exit" => Out::SendClose(super::ask(PanelId::Coven, "Close", Vec::new())),
+                    "talk" | "summon" | "quest" => Out::Send(super::ask(PanelId::Coven, &a, Vec::new())),
+                    _ => Out::None,
+                },
+            },
             (Kind::Pick(d), Hit::Pick(r)) => match r {
                 picker::PickerRequest::Select(i) => {
                     d.selected = i as i32;
@@ -926,6 +947,7 @@ impl EnhPanel {
             Kind::Talk(_) => Out::SendClose(Intent::Goodbye),
             Kind::Trade { .. } => Out::SendClose(Intent::Trade(TradeAsk::Close)),
             Kind::Shop | Kind::Port(_) => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
+            Kind::Coven(_) => Out::SendClose(super::ask(PanelId::Coven, "Close", Vec::new())),
             _ => Out::Close,
         }
     }
@@ -958,7 +980,7 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
-            Kind::Port(at) => {
+            Kind::Port(at) | Kind::Coven(at) => {
                 let max = self.last.hits().into_iter().find_map(|(_, h)| match h {
                     Hit::Port(port::PortRequest::Scroll(m)) => Some(m),
                     _ => None,
