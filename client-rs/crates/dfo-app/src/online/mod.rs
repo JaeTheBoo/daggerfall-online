@@ -31,6 +31,8 @@ pub mod legacy_feet;
 
 #[cfg(test)]
 mod local_play;
+// pkg-winrows-towntalk2
+pub mod talk_feed;
 
 use std::sync::Arc;
 use std::time::Instant;
