@@ -457,6 +457,7 @@ impl OnlineWorld {
             online: true,
             ..Default::default()
         };
+        self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
