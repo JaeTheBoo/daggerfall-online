@@ -283,6 +283,7 @@ pub struct MeetsKept {
 impl MeetsKept {
     /// townMeetsAbout: the meets of the towns of (px, py)'s 3 x 3. `shaped` whether the landforms are on; `own` this
     /// pixel's own samples `(s, c)`; `read(qx, qy)` a town's pixel's samples otherwise.
+    #[allow(clippy::too_many_arguments)]
     pub fn about(
         &mut self,
         about: &[TownAbout],

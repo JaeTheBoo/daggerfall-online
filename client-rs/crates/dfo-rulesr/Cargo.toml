@@ -18,6 +18,14 @@ dfo-scene = { path = "../dfo-scene" }
 dfo-rulesg = { path = "../dfo-rulesg" }
 # labelLand (tamrielLandPieces.js)
 dfo-rulesc = { path = "../dfo-rulesc" }
+# the door ladder's helpers: a home's door prompt and votes (dfo-realm), the greeting and locks (dfo-sysa), the lock
+# text (dfo-trades), the shared bash roll (dfo-rulesf), the guild words (dfo-society) and JS's number text (dfo-js)
+dfo-realm = { path = "../dfo-realm" }
+dfo-sysa = { path = "../dfo-sysa" }
+dfo-trades = { path = "../dfo-trades" }
+dfo-rulesf = { path = "../dfo-rulesf" }
+dfo-society = { path = "../dfo-society" }
+dfo-js = { path = "../dfo-js" }
 indexmap = "2"
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
