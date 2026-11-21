@@ -63,6 +63,8 @@ dfo-rulesl = { path = "../dfo-rulesl" }
 dfo-rulesi = { path = "../dfo-rulesi" }
 # pkg-dungeon: wire.js hitSpellFields for a body's spell hit
 dfo-rulesk = { path = "../dfo-rulesk" }
+# pkg-dungeon: bodyLootHost.js owner half
+dfo-rulesm = { path = "../dfo-rulesm" }
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
 dfo-netrest = { path = "../dfo-netrest" }
