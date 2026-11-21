@@ -82,7 +82,7 @@ impl FoeTraits {
     /// src/scenes/foeTraitsHost.js:traitsFrame: the traits' clock ticked (`dt` 0 holds it); on the client that steps
     /// the room's foes (`authority`), a wrath come due turns, said in the foe's name. `foes`: (name, dead, entity).
     pub fn frame(&mut self, foes: &mut [(String, bool, bt::BossFoe)], authority: bool, now_ms: f64, dt: f64) -> WinOut {
-        let s = self.clock.tick(now_ms, !(dt > 0.0));
+        let s = self.clock.tick(now_ms, dt.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater));
         let mut out = WinOut::default();
         if !authority {
             return out;

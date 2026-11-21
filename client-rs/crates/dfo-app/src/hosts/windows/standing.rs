@@ -62,7 +62,9 @@ pub fn guard_sees_player(
         let d = if dist == 0.0 { 1.0 } else { dist };
         let dir = [to[0] / d, (to[1] + 0.6) / d, to[2] / d];
         let hit = raycast(eye, dir, dist);
-        if (!hit.is_finite() || hit >= dist - 1e-3) && !(cover(eye, dir, dist) < dist - 1e-3) {
+        if (!hit.is_finite() || hit >= dist - 1e-3)
+            && cover(eye, dir, dist).partial_cmp(&(dist - 1e-3)) != Some(std::cmp::Ordering::Less)
+        {
             return Some(i);
         }
     }
