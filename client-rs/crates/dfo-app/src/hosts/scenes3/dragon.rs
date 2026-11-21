@@ -11,8 +11,10 @@
 
 use dfo_events::dragon::body::{DRAGON_BODY_H, DRAGON_BODY_R};
 use dfo_events::dragon::keep::{
-    dragon_keep_name, dragon_keep_text, keep_shown_at, DragonKeep, DRAGON_AWAY, DRAGON_RIDDEN, DRAGON_WAIT_BACK_M,
+    dragon_keep_name, dragon_keep_text, keep_flight_at, keep_shown_at, DragonKeep, DRAGON_AWAY, DRAGON_RIDDEN,
+    DRAGON_WAIT_BACK_M,
 };
+use dfo_events::dragon::words::dragon_name;
 use dfo_hosts::foes::dragon::{dragon_aura_lift, dragon_seat_over, DRAGON_MOVING_MPS};
 use dfo_intent::Intent;
 use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
@@ -46,6 +48,8 @@ pub struct DragonKeepHost {
     pub keep: Option<DragonKeep>,
     /// The held dragon's look (`dragonLookOfItem`: 1 the Aetherbright).
     pub look: f64,
+    /// The others' dragons as heard (`peers`), by owner.
+    pub peers: std::collections::BTreeMap<String, PeerKeep>,
     /// `openNamePrompt`: the name box asked for, with the name it holds, for the client to open.
     pub naming: Option<String>,
 }
@@ -191,6 +195,89 @@ impl DragonKeepHost {
         let mut args = vec![self.heading.to_string()];
         args.extend(name.map(str::to_owned));
         out.intents.push(ask("dragon", verb, args));
+    }
+}
+
+/// Another's dragon as their word said it (validDragonKeepRecord), its spot in my scene, heard at my clock (ms).
+#[derive(Clone, Debug, PartialEq)]
+pub struct PeerKeep {
+    pub spot: [f64; 3],
+    pub yaw: f64,
+    pub kind: Option<String>,
+    pub age: f64,
+    pub look: f64,
+    pub name: String,
+    pub heard_at: f64,
+}
+
+impl PeerKeep {
+    /// `peerShown`: its feet at `t` (its flight run on from the age it was heard at) and whether it flies; None
+    /// once it has flown off.
+    pub fn shown(&self, t: f64) -> Option<([f64; 3], bool)> {
+        let fl = self.kind.as_deref().and_then(|k| keep_flight_at(k, self.age + (t - self.heard_at)));
+        if self.kind.as_deref() == Some("out") && fl.is_none() {
+            return None;
+        }
+        let (back, up) = fl.map_or((0.0, 0.0), |f| (f.back, f.up));
+        let p = self.spot;
+        Some(([p[0] - self.yaw.sin() * back, p[1] + up, p[2] - self.yaw.cos() * back], fl.is_some()))
+    }
+}
+
+impl DragonKeepHost {
+    /// `peer(owner, raw, toScene)`: another's word kept (null or a bad record forgets theirs); `to_scene` turns the
+    /// wire's spot into mine, None where it cannot stand (indoors).
+    pub fn peer(&mut self, owner: &str, raw: &Value, to_scene: &dyn Fn([f64; 3]) -> Option<[f64; 3]>, now: f64) {
+        let r = dfo_events::dragon::keep_wire::valid_dragon_keep_record(raw);
+        let spot = r.as_ref().and_then(|r| {
+            let p = r["spot"].as_array()?;
+            to_scene([p[0].as_f64()?, p[1].as_f64()?, p[2].as_f64()?])
+        });
+        let (Some(r), Some(spot), false) = (r, spot, owner.is_empty()) else {
+            self.peers.remove(owner);
+            return;
+        };
+        let keep = PeerKeep {
+            spot,
+            yaw: r["yaw"].as_f64().unwrap_or(0.0),
+            kind: r["kind"].as_str().map(str::to_owned),
+            age: r["age"].as_f64().unwrap_or(0.0),
+            look: r["look"].as_f64().unwrap_or(0.0),
+            name: r["name"].as_str().unwrap_or("").to_owned(),
+            heard_at: now,
+        };
+        self.peers.insert(owner.to_owned(), keep);
+    }
+
+    /// `activate` on another's: a press within reach of its box on the ground says its name (theirs yield to the
+    /// rest, so only a ray that met nothing else asks). Answers whether it was pressed.
+    pub fn press_peer(
+        &self,
+        intents: &[Intent],
+        eye: [f64; 3],
+        fwd: [f64; 3],
+        now: f64,
+        wall: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+        out: &mut HostOut,
+    ) -> bool {
+        let l = (fwd[0] * fwd[0] + fwd[1] * fwd[1] + fwd[2] * fwd[2]).sqrt();
+        if l <= 0.0 || !intents.contains(&Intent::Activate) {
+            return false;
+        }
+        let dir = fwd.map(|v| v / l);
+        let hit = self.peers.values().filter_map(|p| {
+            let f = p.shown(now).filter(|s| !s.1)?.0;
+            let b = (
+                [f[0] - DRAGON_BODY_R, f[1], f[2] - DRAGON_BODY_R],
+                [f[0] + DRAGON_BODY_R, f[1] + DRAGON_BODY_H, f[2] + DRAGON_BODY_R],
+            );
+            let t = crate::hosts::interior::doors::ray_aabb(eye, dir, b)?;
+            (t <= DRAGON_KEEP_REACH && wall(eye, dir, t) >= t).then_some((t, p))
+        });
+        let Some((_, p)) = hit.min_by(|a, b| a.0.total_cmp(&b.0)) else { return false };
+        let name = if p.name.is_empty() { dragon_name(p.look == 1.0).to_owned() } else { p.name.clone() };
+        out.says.push(name);
+        true
     }
 }
 
@@ -430,6 +517,24 @@ mod tests {
         assert!((left["nx"].as_f64().unwrap() - cx).abs() < 1e-6, "behind me along my way");
         assert!((left["nz"].as_f64().unwrap() - (cz - 6.0 * SCENE_MAP_RATIO)).abs() < 1e-6);
         assert_eq!(k.mount_seen(false, true, None).unwrap()["last"], false, "a horse ridden: not the last");
+    }
+
+    #[test]
+    fn anothers_dragon_flies_in_from_its_heard_age_and_says_its_name_when_pressed() {
+        let mut k = DragonKeepHost::default();
+        let scene = |p: [f64; 3]| Some([p[0] - 100.0, p[1], p[2]]);
+        k.peer("p1", &json!({ "p": [110.0, 2.0, 0.0], "yw": 0.0, "fl": [1, 6000], "n": "Ash" }), &scene, 0.0);
+        let p = &k.peers["p1"];
+        assert_eq!(p.spot, [10.0, 2.0, 0.0]);
+        let (air, flying) = p.shown(500.0).unwrap();
+        assert!(flying && air[1] > 2.0, "still coming: {air:?}");
+        assert_eq!(p.shown(1500.0), Some(([10.0, 2.0, 0.0], false)), "landed");
+        let open = |_: [f64; 3], _: [f64; 3], _: f64| f64::INFINITY;
+        let mut out = HostOut::default();
+        assert!(k.press_peer(&[Intent::Activate], [10.0, 3.5, -5.0], [0.0, 0.0, 1.0], 1500.0, &open, &mut out));
+        assert_eq!(out.says, vec!["Ash".to_string()]);
+        k.peer("p1", &Value::Null, &scene, 2000.0);
+        assert!(k.peers.is_empty(), "null forgets it");
     }
 
     #[test]

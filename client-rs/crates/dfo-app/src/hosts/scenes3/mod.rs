@@ -465,8 +465,8 @@ impl Scenes3Hosts {
         self.raid_sites_frame(f, here);
     }
 
-    /// dragonViewHost.js `frame` and dragonKeepHost.js `frameBatches`: my dragon under me, then my keep's where it
-    /// waits or flies (outdoors, within DRAGON_KEEP_DRAW_R of the eye).
+    /// dragonViewHost.js `frame` and dragonKeepHost.js `frameBatches`: my dragon under me, then my keep's and the
+    /// others' where they wait or fly (outdoors, within DRAGON_KEEP_DRAW_R of the eye).
     fn stand_mounts(&mut self, f: &HostFrame) {
         use crate::world::sections::MountRow;
         let ridden = self.dragon_view.pose.map(|(feet, yaw, moving)| MountRow {
@@ -484,7 +484,11 @@ impl Scenes3Hosts {
         let waiting = origin.and_then(|o| k.shown_feet(o, &ground, f.wall_ms)).filter(|(p, _)| near(p));
         let yaw = k.keep.as_ref().map_or(0.0, |k| k.yaw);
         let waiting = waiting.map(|(feet, moving)| MountRow { feet, yaw, moving, aloft: moving, look });
-        self.mounts = ridden.into_iter().chain(waiting).collect();
+        let peers = k.peers.values().filter(|_| origin.is_some()).filter_map(|p| {
+            let (feet, moving) = p.shown(f.wall_ms).filter(|(q, _)| near(q))?;
+            Some(MountRow { feet, yaw: p.yaw, moving, aloft: moving, look: p.look })
+        });
+        self.mounts = ridden.into_iter().chain(waiting).chain(peers).collect();
     }
 
     /// The active raid's places in the town stood on my pixel, found once a raid.

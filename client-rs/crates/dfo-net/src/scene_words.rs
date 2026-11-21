@@ -23,6 +23,9 @@ pub struct SceneWords {
     /// The last region welcome's travellers, each `(id, frame, age seconds)`.
     room: Option<Vec<(String, Value, f64)>>,
     wires: Vec<FoeWire>,
+    /// The owners' tamed dragons said on their foes frames (`dk`, exteriorFoes.js onDragonKeep): owner and record
+    /// (null: none stands), oldest first.
+    keeps: Vec<(String, Value)>,
 }
 
 impl SceneWords {
@@ -58,6 +61,11 @@ impl SceneWords {
         if on != "onFoes" && on != "onOwnFoes" {
             return;
         }
+        if let (Some(owner), Some(dk)) = (args.first().and_then(Value::as_str), args.get(1).and_then(|d| d.get("dk"))) {
+            if on == "onFoes" {
+                self.keeps.push((owner.to_string(), dk.clone()));
+            }
+        }
         let (Some(owner), Some(list)) =
             (args.first().and_then(Value::as_str), args.get(1).and_then(|d| d.get("f")).and_then(Value::as_array))
         else {
@@ -82,6 +90,11 @@ impl SceneWords {
         self.room.take()
     }
 
+    /// The tamed dragons' words heard since the last take, oldest first.
+    pub fn take_keeps(&mut self) -> Vec<(String, Value)> {
+        std::mem::take(&mut self.keeps)
+    }
+
     /// The trait wires heard since the last take, oldest first.
     pub fn take_wires(&mut self) -> Vec<FoeWire> {
         std::mem::take(&mut self.wires)
@@ -97,6 +110,9 @@ mod tests {
     fn foe_wires_are_kept_only_with_trait_fields() {
         let mut s = SceneWords::default();
         s.foes("onFoes", &[json!("o1"), json!({ "f": [{ "i": 3, "t": 5, "bw": 1 }, { "i": 4, "h": 9 }] })]);
+        s.foes("onFoes", &[json!("o2"), json!({ "f": [], "dk": null })]);
+        assert_eq!(s.take_keeps(), vec![("o2".to_string(), Value::Null)], "a dragon's word, even none");
+        assert!(s.take_keeps().is_empty());
         s.foes("onChat", &[json!("o1"), json!({ "f": [{ "i": 5, "bw": 1 }] })]);
         let w = s.take_wires();
         assert_eq!(w.len(), 1);

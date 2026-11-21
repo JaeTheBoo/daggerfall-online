@@ -1254,7 +1254,17 @@ impl Client {
             }
             let at = self.scenes3.dragon_feet;
             let k = &mut self.scenes3.dragon_keep;
-            k.press(&frame_intents, mode, broker_eye, broker_fwd, at, &aurum_wall, &mut host_out);
+            let mine = k.press(&frame_intents, mode, broker_eye, broker_fwd, at, &aurum_wall, &mut host_out);
+            // the others' dragons off their foes frames (exteriorFoes.js onDragonKeep), in my scene outdoors
+            let origin = o.peer_origin();
+            let to_scene = |p: [f64; 3]| origin.map(|og| crate::world::online::camp_to_scene(p, og));
+            o.world.scene_words.take_keeps().iter().for_each(|(owner, raw)| k.peer(owner, raw, &to_scene, wall_ms));
+            if let Some(r) = o.driver.relay.as_ref() {
+                k.peers.retain(|owner, _| r.peers.contains_key(owner));
+            }
+            if !mine {
+                k.press_peer(&frame_intents, broker_eye, broker_fwd, wall_ms, &aurum_wall, &mut host_out);
+            }
             // dragonKeepHost.js openNamePrompt: Info's press opens the name box on the name it has
             if let Some(name) = k.naming.take() {
                 let label = dfo_events::dragon::keep::dragon_keep_text("nameLabel", "");
