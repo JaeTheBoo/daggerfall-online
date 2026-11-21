@@ -338,8 +338,7 @@ impl Over {
     }
 }
 
-/// The page's wall clock, ms.
-// shortcut: the wall clock stands for the relay's (`relayNow`); upgrade when the online feed hands its offset here.
+/// The page's wall clock, ms (the Timers window adds the relay's offset, `feed.relay_offset_ms`).
 fn wall_ms() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64)
 }
@@ -364,14 +363,16 @@ fn local_offset_min(_ms: f64) -> f64 {
     0.0
 }
 
-/// The schedule's doors the Timers window reads with no world source. shortcut: the kills' days, the boards' door and
-/// the ketch stations answer none and the provinces their fallback (as the event board's host); upgrade with
-/// src/scenes/world.js `timersSource` on the online feed.
-struct ClockOnly;
+/// The schedule's doors the Timers window reads off the feed: the Bay gate's kills heard (empty offline).
+/// shortcut: the serpent's kills, the boards' door and the ketch stations answer none and the provinces their fallback
+/// (as the event board's host); the serpent's word is the outdoor scene's and is not on the panels' feed.
+struct Heard<'a> {
+    gate_falls: &'a [(f64, f64)],
+}
 
-impl dfo_events::board::timers::TimerHost for ClockOnly {
-    fn gate_fell_at(&self, _day: f64) -> Option<f64> {
-        None
+impl dfo_events::board::timers::TimerHost for Heard<'_> {
+    fn gate_fell_at(&self, day: f64) -> Option<f64> {
+        self.gate_falls.iter().find(|(d, _)| *d == day).map(|(_, at)| *at)
     }
     fn serpent_fell_at(&self, _day: f64) -> Option<f64> {
         None
@@ -394,10 +395,11 @@ fn timers_at(
     t: &dfo_ui_enhanced::play::timers::TimersData,
     now: f64,
     fronts: bool,
+    host: &dyn dfo_events::board::timers::TimerHost,
 ) -> dfo_ui_enhanced::play::timers::TimersData {
     use dfo_events::board::timers::{event_timer_rows, local_when_text, timer_groups, timer_text};
     use dfo_ui_enhanced::play::timers::{TimerGroup, TimerRow, TimersData};
-    let rows = event_timer_rows(&serde_json::json!({ "now": now, "fronts": fronts }), &ClockOnly);
+    let rows = event_timer_rows(&serde_json::json!({ "now": now, "fronts": fronts }), host);
     let groups = timer_groups(&rows)
         .into_iter()
         .map(|g| TimerGroup {
@@ -549,7 +551,10 @@ impl EnhPanel {
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
                     Some(Over::Timers(t)) => {
-                        let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
+                        // pkg-winrows-relayfeeds: the relay's clock once heard, and the gate's kills
+                        let now = wall_ms() + c.feed.relay_offset_ms.unwrap_or(0.0);
+                        let host = Heard { gate_falls: &c.feed.gate_falls };
+                        let t = timers_at(t, now, c.feed.gate_lanes_ok, &host);
                         s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
                     }
                     Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
@@ -1872,5 +1877,20 @@ mod tests {
         let png = base64(cursor::GAUNTLET_POINT.split_once(',').unwrap().1).unwrap();
         assert_eq!(&png[1..4], b"PNG");
         assert_eq!(super::super::decode_png_bytes(&png).unwrap().width, 31);
+    }
+}
+
+#[cfg(test)]
+mod relayfeeds_tests {
+    // pkg-winrows-relayfeeds
+    use dfo_events::board::timers::TimerHost;
+
+    #[test]
+    fn the_timers_host_answers_the_gate_kill_heard_for_its_day() {
+        let falls = [(20_000.0, 1.5e12)];
+        let h = super::Heard { gate_falls: &falls };
+        assert_eq!(h.gate_fell_at(20_000.0), Some(1.5e12));
+        assert_eq!(h.gate_fell_at(20_001.0), None);
+        let _ = super::timers_at(&Default::default(), 1.5e12, false, &h);
     }
 }
