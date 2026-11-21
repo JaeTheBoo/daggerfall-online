@@ -907,6 +907,11 @@ impl Client {
         self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
+        // hosts3-deck
+        if let Some(b) = self.world.boats.as_mut() {
+            let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
+            b.fittings = crate::hosts::exterior2::deck_fittings::fittings_of(self.world.scene.boats.len(), offline);
+        }
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {
