@@ -600,6 +600,19 @@ mod realmrows_tests {
     use super::*;
     use serde_json::json;
 
+    // pkg-winrows-rulesx
+    #[test]
+    fn the_timers_source_reads_the_relays_clock_and_the_pixel_past_the_bay_too() {
+        let mut w = NetWorld::default();
+        for me in [(200.0, 150.0), (-40.0, 300.0)] {
+            let r = NetRows::default().with_timers(&mut w, 1000.0, Some(me));
+            let e = r.book2.event.expect("a source online");
+            assert_eq!(e["pixel"], serde_json::json!({ "x": me.0, "y": me.1 }));
+            assert_eq!(e["seatsOpen"], Value::Bool(false));
+            assert!(e["raids"].is_null() && e["sd"].is_null());
+        }
+    }
+
     #[test]
     fn sign_in_line_reads_as_it_stands() {
         let mut w = NetWorld::new();
@@ -705,15 +718,7 @@ impl NetRows {
         self.book2.market = tb.market_open(true);
         self.book2.seats = tb.seats.clone();
         self.book2.patrons = tb.patrons.iter().map(|(k, v)| (*k, v.clone())).collect();
-        // src/scenes/world.js timersSource, as far as the client knows it.
-        // shortcut: the relay's shared clock is not heard (wall clock read); gates, serpent, Super dungeon, stars,
-        // Elite and seats answer none until their books are kept online.
-        self.book2.event = self.town.as_ref().map(|t| t.px).or(Some(0)).map(|_| {
-            let px = self.town.as_ref().map_or(Value::Null, |t| serde_json::json!({ "x": t.px, "y": t.py }));
-            serde_json::json!({ "now": wall_ms, "pixel": px, "gate": { "place": null, "site": null },
-                "serpent": { "place": null, "site": null }, "sd": null, "stars": null, "elite": null,
-                "seatsOpen": false, "seats": null })
-        });
+        // the event board's source is with_timers' (pkg-winrows-rulesx)
         if let Some(t) = self.town.clone() {
             let lines = tb.econ.panel_lines_at(&self, t.map_id);
             self.book2.panel = vec![(t.map_id, lines)];
@@ -936,6 +941,28 @@ mod leftovers_tests {
 // pkg-winrows-lastrows
 impl NetRows {
     /// The frame's rows with the remains' feet and the census's towns.
+    /// pkg-winrows-rulesx: the event board's source (world.js timersSource, its law dfo-rulesx
+    /// `timers_source`) on the relay's clock, the player's pixel `me` its pixel.
+    // shortcut: no clockHeard flag is kept (the sky's offset is read as heard), the board never asks the seat list,
+    // and the gates, serpent, Super dungeon, stars, Elite, seats and raids answer none until their books are kept
+    // online.
+    pub fn with_timers(mut self, world: &NetWorld, wall_ms: f64, me: Option<(f64, f64)>) -> Self {
+        let now = world.relay_now(wall_ms);
+        let pixel = me.map_or(Value::Null, |(x, y)| serde_json::json!({ "x": x, "y": y }));
+        let t = dfo_rulesx::timers_source::TimersIn {
+            online: true,
+            clock_heard: now.is_finite(),
+            now,
+            pixel,
+            seat_open: Some(Value::Bool(false)),
+            ..Default::default()
+        };
+        let mut ask = dfo_rulesx::timers_source::SeatAsk::default();
+        self.book2.event =
+            dfo_rulesx::timers_source::timers_source(&t, false, &mut ask, || {}, |_| Value::Null, now - wall_ms);
+        self
+    }
+
     /// pkg-winrows-rulesx: the frame's rows with Arena's places bake for the port towns past the Bay.
     pub fn with_harbour(mut self, bake: Option<std::sync::Arc<dfo_scene::places::PlacesBake>>) -> Self {
         self.harbour.bake = bake;
