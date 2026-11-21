@@ -68,6 +68,8 @@ pub struct TownMap {
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
     /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
     pub ic_slice: Option<i32>, // pkg-panels-open
+    /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
+    pub folk: Option<crate::world::yards_host::TownFolk>,
 }
 
 impl TownMap {
@@ -118,7 +120,7 @@ impl TownMap {
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None }
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
     }
 }
 
@@ -130,7 +132,6 @@ const ARENA_BLOCK: &str = "ARENADAG.RMB";
 /// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
 /// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
 /// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
-/// shortcut: no windmills (the Enhanced windmills layout is not laid in dfo-app).
 fn measured_block(
     x: usize,
     y: usize,
@@ -170,9 +171,10 @@ fn measured_block(
 }
 
 /// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
-/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model.
-/// shortcut: no custom models' own positions (the town mods' registry is not in dfo-app), no flat fields
-/// (flatFields.js), no mills (none laid).
+/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model. The other three answer
+/// none, as the JS does for this client: `custom` and `fieldOf` are the town mods' registries (townStandIns.js
+/// registerCustomModel, registerFlatField), installed only with a town pack, which dfo-app does not load; `millBox`
+/// reads the Enhanced windmills' layout, which dfo-app does not lay (MeasuredBlock::windmills stays empty).
 struct ArchMeasures<'a> {
     arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
     sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
@@ -395,6 +397,10 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
     town.town = Some(TownMap::of(&blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref()));
+    // pkg-worldhosts: the town's folk for its keepers
+    if let Some(t) = town.town.as_mut() {
+        t.folk = Some(crate::world::yards_host::TownFolk::of(loc));
+    }
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
             Ok(g) => stand_on(&mut town, g),
@@ -499,6 +505,19 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         Some(_) => Ok(out),
         None => Err(format!("the ground at ({px}, {py}) did not build")),
     }
+}
+
+/// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
+/// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
+pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
+    let (bake, _) = PAST_THE_BAY.get()?.as_ref()?;
+    let p = bake.arena_on(px, py)?;
+    let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|k| *k == p.province)?;
+    Some(crate::world::yards_host::TownFolk {
+        map_id: f64::from(arena_place_id(p)),
+        region: (61 + t) as f64,
+        people: f64::from(people),
+    })
 }
 
 /// A town past the Bay laid: its build, its made-up row, its map, its own blocks and, for a capital's slice, the

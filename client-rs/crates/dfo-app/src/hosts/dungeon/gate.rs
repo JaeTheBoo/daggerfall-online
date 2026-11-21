@@ -1,17 +1,24 @@
 //! His host on the Burning Court (src/scenes/gate/gateHost.js `createGateHost`), as far as this screen shows it from
 //! the court's state (dfo-net gate_feed's fold, the relay's `lg`): a wave's rising said once, each one gone played out
 //! in words (drunk, felled, the Tithe-Imp caught or fled, the bearers crumbled), where each one stands for the
-//! target bar and the hit frames, and the ward's and the tithe's glow. The shapes on the floor are the gate feed's
-//! (`floor_of`); the sprites, the cues and the blows' verdicts on my feet are not stood here (see the report).
+//! target bar and the hit frames, the ward's and the tithe's glow, and each one heard (hostCue: rising, winding up,
+//! landing, hurt, falling, drunk). The shapes on the floor are the gate feed's (`floor_of`); the sprites and the blows'
+//! verdicts on my feet are not stood here (a verdict is the server's).
 
 use std::collections::{HashMap, HashSet};
 
-use dfo_events::gate::brain::{attack_by_id, host, host_at, profile_of, Move, COURT_CENTRE};
-use dfo_events::gate::law::{gate_boss_of, GATE_BOSSES};
-use dfo_hosts::events::gate_boss::WARD_COLOR;
-use dfo_hosts::gate::host::{
-    host_look_of, text, wave_line, HostLook, HOST_LATE_MS, HOST_LIGHT_RANGE, HOST_LIGHT_Y, TITHE_GOLD,
+use dfo_audio::cues::{Clip, Cue, Opts3d};
+use dfo_events::gate::brain::{
+    attack_by_id, host, host_at, host_blow, profile_of, Move, COURT_CENTRE, HOST_KINDS, HOST_RISE_MS,
 };
+use dfo_events::gate::law::{gate_boss_of, GATE_BOSSES};
+use dfo_events::gate::link::boss_at;
+use dfo_hosts::events::gate_boss::{BODY_FALL, BURNING, WARD_COLOR};
+use dfo_hosts::gate::host::{
+    host_look_of, text, wave_line, HostLook, BOSS_MOBILE, HOST_HURT_GAP_MS, HOST_LATE_MS, HOST_LIGHT_RANGE,
+    HOST_LIGHT_Y, TITHE_GOLD,
+};
+use dfo_intent::{Mobile, MobileAnim, MobileKind};
 use serde_json::Value;
 
 /// One of his host standing, as this screen sees it.
@@ -22,6 +29,42 @@ pub struct HostBody {
     /// Its feet in the dungeon's frame, and its health as the relay last said it.
     pub feet: [f64; 3],
     pub hp: f64,
+    /// What its picture shows (gateBoss.js hostAct), its facing, and how far under the floor it still stands rising.
+    pub anim: MobileAnim,
+    pub yaw: f64,
+    pub sink: f64,
+}
+
+/// gateBoss.js HOST_FLINCH_MS: how long a blow on one flinches it.
+const HOST_FLINCH_MS: f64 = 350.0;
+/// The court's host bodies' ids among the drawn mobiles (clear of the server's and peers' numbers).
+const HOST_MOBILE_ID: u64 = 0x6A7E_0000_0000;
+
+/// gateBoss.js hostAct as the mobile clock reads it: rising and idle stand, a wind-up and its strike attack, a hurt
+/// flinches, a walk moves; and how far under the floor a rising one still stands.
+// shortcut: the mobiles' own clock plays the table (its frame is not pinned to the relay's as hostAct's is).
+fn act_of(a: &Value, k: i64, t: f64, hurt_at: f64) -> (MobileAnim, f64) {
+    let ku = k.clamp(0, 7) as usize;
+    let since = t - f(a, "rose");
+    if since < HOST_RISE_MS[ku] {
+        return (MobileAnim::Idle, HOST_KINDS[ku].h * (1.0 - since.max(0.0) / HOST_RISE_MS[ku]));
+    }
+    if let Some(atk) = a.get("atk").filter(|v| v.is_object()) {
+        let at = f(atk, "at");
+        if t < at || t - at < 600.0 {
+            return (MobileAnim::Attack { roll: 1 }, 0.0);
+        }
+    }
+    if t - hurt_at >= 0.0 && t - hurt_at < HOST_FLINCH_MS {
+        return (MobileAnim::Hurt, 0.0);
+    }
+    if let Some(m) = move_of(a.get("mv")).filter(|m| m.v > 0.0) {
+        let [x, z] = host_at(f(a, "x"), f(a, "z"), Some(&m), t);
+        if (m.tx - x).hypot(m.tz - z) > 0.05 {
+            return (MobileAnim::Move, 0.0);
+        }
+    }
+    (MobileAnim::Idle, 0.0)
 }
 
 /// A glow one of them casts: where, how far, its colour.
@@ -32,11 +75,67 @@ pub struct HostLight {
     pub color: [f64; 3],
 }
 
+/// What a body has been heard doing: its health last seen, when its hurt was last heard, the blow (its landing's
+/// clock) whose wind-up and whose landing were cued.
+#[derive(Clone, Copy)]
+struct Heard {
+    hp: f64,
+    hurt_at: f64,
+    wound: f64,
+    landed: f64,
+}
+
+/// The host's mobiles' bark and attack sounds (src/characters/enemy/enemyBasics.js barkSound, attackSound).
+fn voice_of(mobile: u16) -> (u32, u32) {
+    match mobile {
+        25 => (190, 191),
+        26 => (193, 194),
+        27 => (196, 197),
+        29 => (202, 203),
+        31 => (208, 209),
+        32 => (211, 212),
+        35 => (220, 221),
+        36 => (223, 224),
+        37 => (226, 227),
+        38 => (229, 230),
+        _ => (119, 120),
+    }
+}
+
+/// gateBoss.js hostCue(kind, mobile) heard at `p`: audio.play3d with a linear fall over its reach, pitched.
+fn host_cue(kind: &str, mobile: u16, p: [f64; 3]) -> Option<Cue> {
+    let (bark, attack) = voice_of(mobile);
+    let (clip, pitch, volume, reach) = match kind {
+        "rise" => (bark, 0.92, 1.15, 55.0),
+        "windup" => (bark, 1.0, 1.0, 40.0),
+        "land" => (attack, 1.0, 1.1, 40.0),
+        "hurt" => (bark, 1.2, 0.8, 30.0),
+        "fall" => (BODY_FALL, 1.1, 1.0, 40.0),
+        "drunk" => (BURNING, 0.6, 1.6, 70.0),
+        _ => return None,
+    };
+    Some(play3d(clip, p, volume, reach, pitch))
+}
+
+fn play3d(clip: u32, p: [f64; 3], volume: f64, reach: f64, pitch: f64) -> Cue {
+    let opts =
+        Opts3d { max_distance: Some(reach), pitch: Some(pitch), distance_model: Some("linear"), ..Default::default() };
+    Cue::Play3d { clip: Clip::Index(clip), pos: p, volume, opts }
+}
+
+/// courtToDungeon: a point of the court's frame in the dungeon's.
+fn court(x: f64, y: f64, z: f64) -> [f64; 3] {
+    [COURT_CENTRE[0] + x, COURT_CENTRE[1] + y, COURT_CENTRE[2] + z]
+}
+
 /// The host's memory between frames: the fight's day, the waves said, the gone seen, the crumbles said.
 #[derive(Default)]
 pub struct GateHost {
     day: Option<f64>,
     seen: HashMap<i64, HostLook>,
+    heard: HashMap<i64, Heard>,
+    /// The sounds this frame, for the client's bus (drained each frame).
+    pub cues: Vec<Cue>,
     waves_said: HashSet<String>,
     gone_seen: HashSet<String>,
     crumble_said: HashSet<String>,
@@ -67,6 +166,21 @@ fn fight_of(s: &Value) -> (&'static str, &'static str) {
 }
 
 impl GateHost {
+    /// His host as the mobiles' billboards draw them (gateHost.js draw): each standing body's look at its feet.
+    // shortcut: the Tithe-Imp's scale, a body's fall and its sinking crumble are not drawn (the mobiles' pass has no
+    // scale or sink of its own); a gone body leaves at once.
+    pub fn mobiles(&self) -> Vec<Mobile> {
+        (self.bodies.iter())
+            .map(|b| Mobile {
+                id: HOST_MOBILE_ID + b.i as u64,
+                kind: MobileKind::Monster { mobile_type: b.look.mobile, female: false },
+                anim: b.anim,
+                feet: b.feet.map(|v| v as f32),
+                yaw: if b.yaw.is_finite() { b.yaw as f32 } else { 0.0 },
+            })
+            .collect()
+    }
+
     /// Out of the court: every body put away and the fight forgotten.
     pub fn leave(&mut self) {
         *self = GateHost::default();
@@ -92,9 +206,42 @@ impl GateHost {
         let (mut out, mut bodies, mut lights) = (Vec::new(), Vec::new(), Vec::new());
         for a in rows(s, "ads") {
             let (i, k) = (f(a, "i") as i64, f(a, "k") as i64);
+            let new = !self.seen.contains_key(&i);
             let look = self.seen.entry(i).or_insert_with(|| host_look_of(k, aspect)).clone();
             let rose = f(a, "rose");
-            if rose.is_finite() && t - rose <= HOST_LATE_MS && !fell && !wrath {
+            let [x, z] = host_at(f(a, "x"), f(a, "z"), move_of(a.get("mv")).as_ref(), t);
+            let hp = f(a, "h");
+            let fresh = rose.is_finite() && t - rose <= HOST_LATE_MS && !fell && !wrath;
+            let nan = f64::NAN;
+            let heard =
+                self.heard.entry(i).or_insert(Heard { hp, hurt_at: f64::NEG_INFINITY, wound: nan, landed: nan });
+            if new && fresh {
+                self.cues.extend(host_cue("rise", look.mobile, court(x, 1.0, z)));
+            }
+            if hp < heard.hp && t - heard.hurt_at >= HOST_HURT_GAP_MS {
+                heard.hurt_at = t;
+                self.cues.extend(host_cue("hurt", look.mobile, court(x, 1.2, z)));
+            }
+            heard.hp = hp;
+            let heard_hurt = heard.hurt_at;
+            // its blow: cued at its word, heard landing (its verdict on my feet is the server's)
+            if let Some(atk) = a.get("atk").filter(|v| v.is_object()) {
+                let (at, p) = (f(atk, "at"), court(f(atk, "x"), 1.0, f(atk, "z")));
+                let windup = host_blow(k as f64).map_or(0.0, |b| b.windup);
+                if heard.wound != at {
+                    heard.wound = at;
+                    if t < at && at - t <= windup + HOST_LATE_MS {
+                        self.cues.extend(host_cue("windup", look.mobile, p));
+                    }
+                }
+                if heard.landed != at && t >= at {
+                    heard.landed = at;
+                    if t - at <= HOST_LATE_MS {
+                        self.cues.extend(host_cue("land", look.mobile, p));
+                    }
+                }
+            }
+            if fresh && new {
                 let wave = format!("{k}@{rose}");
                 if self.waves_said.insert(wave) {
                     // the Vanguard's waves are said by the court's own words
@@ -102,7 +249,6 @@ impl GateHost {
                     out.extend(wave_line(vg, k, look.plural));
                 }
             }
-            let [x, z] = host_at(f(a, "x"), f(a, "z"), move_of(a.get("mv")).as_ref(), t);
             let at = [COURT_CENTRE[0] + x, COURT_CENTRE[1] + look.hover, COURT_CENTRE[2] + z];
             let (bearer, tithe) = (k == host::BEARER as i64, k == host::TITHE as i64);
             if (bearer && t < shield_until) || tithe {
@@ -113,7 +259,9 @@ impl GateHost {
                 let at = [at[0], COURT_CENTRE[1] + HOST_LIGHT_Y, at[2]];
                 lights.push(HostLight { at, range: HOST_LIGHT_RANGE, color: c.map(|v| v * g) });
             }
-            bodies.push(HostBody { i, look, feet: at, hp: f(a, "h") });
+            let (anim, sink) = act_of(a, k, t, heard_hurt);
+            let feet = [at[0], at[1] - sink, at[2]];
+            bodies.push(HostBody { i, look, feet, hp: f(a, "h"), anim, yaw: f(a, "yaw"), sink });
         }
         let bearer = host::BEARER as f64;
         let gone = rows(s, "gone");
@@ -139,6 +287,15 @@ impl GateHost {
                 continue;
             }
             let who = g.get("n").and_then(Value::as_str).unwrap_or("");
+            let p = court(f(g, "x"), 1.0, f(g, "z"));
+            if w == 1.0 {
+                self.cues.extend(host_cue("drunk", look.mobile, p));
+                // his growl over the fire (BOSS_CUES.growl: his bark low), where he walks
+                let [bx, bz] = boss_at(f(s, "x"), f(s, "z"), move_of(s.get("mv")).as_ref(), t);
+                self.cues.push(play3d(voice_of(BOSS_MOBILE).0, court(bx, 2.5, bz), 0.75, 60.0, 0.36));
+            } else {
+                self.cues.extend(host_cue("fall", look.mobile, p));
+            }
             if w == 1.0 {
                 out.push(text::drunk(boss, look.name));
             } else if k == bearer && w == 0.0 {
@@ -157,6 +314,7 @@ impl GateHost {
         }
         let live: HashSet<i64> = bodies.iter().map(|b| b.i).collect();
         self.seen.retain(|i, _| live.contains(i));
+        self.heard.retain(|i, _| live.contains(i));
         (self.bodies, self.lights) = (bodies, lights);
         out
     }
@@ -204,5 +362,26 @@ mod tests {
         h.frame(&court(json!([{ "i": 1, "k": 0, "x": 0, "z": 0 }]), json!([])), 0.0);
         assert!(h.frame(&json!({ "day": null }), 0.0).is_empty());
         assert!(h.bodies.is_empty());
+    }
+
+    #[test]
+    fn each_one_is_heard_rising_hurt_and_falling_and_drawn() {
+        let mut h = GateHost::default();
+        let ad = |hp: f64| json!([{ "i": 1, "k": 0, "h": hp, "x": 0, "z": 0, "rose": 900 }]);
+        h.frame(&court(ad(50.0), json!([])), 1000.0);
+        assert_eq!(h.cues.len(), 1, "its rising");
+        h.cues.clear();
+        h.frame(&court(ad(40.0), json!([])), 1100.0);
+        assert_eq!(h.cues.len(), 1, "its hurt");
+        h.cues.clear();
+        h.frame(&court(ad(30.0), json!([])), 1200.0);
+        assert!(h.cues.is_empty(), "a hurt is heard at most every HOST_HURT_GAP_MS");
+        let m = h.mobiles();
+        assert_eq!((m.len(), m[0].anim), (1, MobileAnim::Idle));
+        assert!(m[0].feet[1] < (COURT_CENTRE[1] + h.bodies[0].look.hover) as f32, "still rising out of the floor");
+        let gone = json!([{ "i": 1, "k": 0, "w": 0, "at": 1250, "x": 0, "z": 0 }]);
+        h.frame(&court(json!([]), gone), 1300.0);
+        assert_eq!(h.cues.len(), 1, "its fall");
+        assert!(h.mobiles().is_empty());
     }
 }

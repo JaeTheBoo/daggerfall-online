@@ -630,7 +630,11 @@ impl EnhPanel {
                     MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
                     _ => {}
                 }
-                menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
+                // psea: the Holdings tab's sea pages and their doors
+                match super::holdings::act(d, &r, c.feed) {
+                    Some(o) => o,
+                    None => menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r))),
+                }
             }
             (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
                 (sift.typing, sift.open) = (true, None);
