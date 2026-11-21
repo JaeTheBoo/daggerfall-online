@@ -166,6 +166,16 @@ impl ArenaBook {
     pub fn take_out(&mut self) -> Vec<Value> {
         std::mem::take(&mut self.out)
     }
+    /// A cheer (1) or a boo (-1) from the stands of the bout I watch, down its room (arenaOnline.js `send.cheer`,
+    /// `{ k: 'ch', c }`). Whether a bout stands to take it.
+    pub fn cheer(&mut self, c: i64) -> bool {
+        if self.bout.is_none() || (c != 1 && c != -1) {
+            return false;
+        }
+        self.relay_out.push(json!({ "k": "ch", "c": c }));
+        true
+    }
+
     pub fn take_relay_out(&mut self) -> Vec<Value> {
         std::mem::take(&mut self.relay_out)
     }

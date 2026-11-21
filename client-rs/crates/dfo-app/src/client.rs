@@ -321,6 +321,7 @@ impl Client {
     /// is reported and the demo shows in its stead (never the last place, whose ground and lights would follow on).
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
         let want = self.interior.want(self.source.view().place.clone());
+        let want = self.arena.want(want); // pkg-dungeon-arena: the floor's level while a bout stands
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
@@ -1726,11 +1727,34 @@ impl Client {
             let me = Some((f64::from(hud.0), f64::from(hud.1)));
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let (joined, words) = o.map_or((None, Vec::new()), |o| {
-                let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.kind != "watch"));
+                let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.casual));
+                self.arena.floor = o.world.arena.bout.as_ref().map(|b| crate::hosts::arena::floor_name(b.kind, b.side));
                 (j, o.world.take_arena_words())
             });
             let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);
             self.combat.feed.fight.hurt += a.struck;
+            let heard = self.arena.heard(&a.cues, &self.audio.engine);
+            self.audio.bus.post_all(heard);
+            if let Some(h) = &mut self.hud {
+                a.lines.iter().for_each(|l| h.text.say(l));
+            }
+            // arenaBouts.js relayWord `hp` -> myHealth: my shown health is the relay's share of my whole
+            if let Some((h, _)) = a.my_health {
+                if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                    let shown = dfo_intent::WorldSource::view(&o.world).hud;
+                    let p = |x: (f32, f32)| (f64::from(x.0), f64::from(x.1));
+                    let ((_, hm), (f, fm), (m, mm)) = (p(shown.health), p(shown.fatigue), p(shown.magicka));
+                    let v = dfo_net::gs_hosts::vitals::Vitals {
+                        health: h,
+                        max_health: hm,
+                        fatigue: f,
+                        max_fatigue: fm,
+                        magicka: m,
+                        max_magicka: mm,
+                    };
+                    o.world.heard_vitals(&v);
+                }
+            }
         }
         // pkg-dungeon-arena end
         self.combat.feed.fight.max_health = self.source.view().hud.health.1.into();
@@ -2470,6 +2494,17 @@ impl Client {
             self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], &scene);
         }
         self.staff_draw_gizmo(gpu, target, width, height); // pkg-staff input
+                                                           // pkg-dungeon-arena: the bout's HUD (arenaHud.js drawArenaHud), its stands' presses kept for the click
+        self.arena.hit = None;
+        if let (Some(m), Some(art)) = (self.arena.hud.as_ref(), self.screens.art.as_mut()) {
+            let mut q = dfo_ui::Quads::new();
+            let hud = dfo_ui_world::gate::Hud::new(f64::from(width), f64::from(height));
+            self.arena.hit = crate::hosts::arena::draw::draw_arena_hud(&mut q, &art.fonts[3], hud, m);
+            if !q.is_empty() {
+                art.ui.draw(gpu, target, width, height, &q, None);
+            }
+        }
+        // pkg-dungeon-arena end
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();
             if f.up() {
@@ -3473,6 +3508,19 @@ impl Client {
     /// A key went down or up: a screen's if one is up or the key opens one, else the game's. True when a screen took
     /// it.
     pub fn key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
+        // pkg-dungeon-arena: the stands' keys while I watch (arenaHud.js onStandsKey: `=` cheers, `-` boos)
+        if down && !repeat && self.arena.hit.is_some() && !self.screens.is_open() {
+            use winit::keyboard::KeyCode as K;
+            let dir = match code {
+                K::Equal => Some(1),
+                K::Minus => Some(-1),
+                _ => None,
+            };
+            if let Some(d) = dir {
+                self.arena_shout(d);
+                return true;
+            }
+        }
         // pkg-staff input: Shift+N's flat map, then the POI editor's keys while it is open
         if self.staff_key(code, down, repeat) {
             return true;
@@ -3512,6 +3560,16 @@ impl Client {
         }
         self.screens_up();
         taken
+    }
+
+    // pkg-dungeon-arena: my cheer or boo from the stands, asked of the relay down the bout's room
+    fn arena_shout(&mut self, dir: i64) {
+        let now = self.clock_ms;
+        let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        let Some(o) = o else { return };
+        let Some(cues) = self.arena.shout(dir, now, &mut |c| o.world.arena.cheer(c)) else { return };
+        let heard = self.arena.sound.cue(&cues, 1.0);
+        self.audio.bus.post_all(heard);
     }
 
     // pkg-staff draw: the staff layers' press, topmost first; true when they took it
@@ -3729,6 +3787,12 @@ impl Client {
             return true;
         }
         if !right && self.mounted.click(x, y) {
+            return true;
+        }
+        // pkg-dungeon-arena: a press on the stands' cheer or boo (arenaHud.js shout)
+        let shout = self.arena.hit.as_ref().and_then(|h| crate::hosts::arena::draw::stands_press(h, x, y));
+        if let (false, Some(dir)) = (right, shout) {
+            self.arena_shout(dir);
             return true;
         }
         // pkg-staff draw: a press on the staff layers (flat map, freeze Copy, tags) becomes the staff hosts' request

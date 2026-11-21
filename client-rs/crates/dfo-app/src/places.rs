@@ -538,6 +538,14 @@ pub fn exterior_lighting(ambient: [f32; 3]) -> Lighting {
 pub fn load(arena2: &Path, place: &Place, ground: bool) -> Result<Loaded, String> {
     match place {
         Place::Block { name } => {
+            // pkg-dungeon-arena: the arena floor's made level (hosts/arena floor_of)
+            if let Some((kind, banners)) = crate::hosts::arena::floor_of(name) {
+                return Ok(Loaded::from_built(
+                    dfo_scene::build::load_arena_floor(arena2, kind, banners)?,
+                    Kind::Dungeon,
+                ));
+            }
+            // pkg-dungeon-arena end
             let b = dfo_scene::load_block(arena2, name)?;
             let kind = if b.place == dfo_scene::Place::Dungeon { Kind::Dungeon } else { Kind::Exterior };
             Ok(Loaded::from_built(b, kind))
