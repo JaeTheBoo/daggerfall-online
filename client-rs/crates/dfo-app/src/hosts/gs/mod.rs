@@ -80,7 +80,6 @@ pub fn calm_line(m: u32, s: u32, text: &LocaleText) -> String {
 }
 
 /// The game server's display hosts of one page.
-#[derive(Default)]
 pub struct GsDisplay {
     pub blows: blow::Blows,
     pub mauls: maul::Mauls,
@@ -93,6 +92,23 @@ pub struct GsDisplay {
     pub last: GsOut,
     /// The hit sounds' roll.
     seed: u32,
+    /// The local player's weapon machine.
+    machine: dfo_combat::swing::WeaponMachine,
+}
+
+impl Default for GsDisplay {
+    fn default() -> Self {
+        GsDisplay {
+            blows: Default::default(),
+            mauls: Default::default(),
+            swings: Default::default(),
+            bodies: Default::default(),
+            text: Default::default(),
+            last: Default::default(),
+            seed: 0,
+            machine: dfo_combat::swing::WeaponMachine::new(false, false),
+        }
+    }
 }
 
 impl GsDisplay {
@@ -223,13 +239,32 @@ impl GsDisplay {
         (cues, harm)
     }
 
-    /// dungeonContext.js's melee hit frame on the foes the server holds: each held foe the press reaches from `eye`
-    /// looking `fwd` is kept for its verdict and its `hit` queued (gsLedHost.js `struck`). Answers how many.
-    // shortcut: fired at the press, not the strike's damage frame, and with no way or technique on the hand; read the
-    // weapon machine's blow schedule once the fight host steps it.
-    pub fn press(&mut self, now: f64, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3]) -> usize {
+    /// dungeonContext.js's melee hit frame on the foes the server holds: each held foe the swing reaches from `eye`
+    /// looking `fwd` is kept for its verdict and its `hit` queued (gsLedHost.js `struck`), with the strike as its way.
+    /// Answers how many.
+    pub fn press(&mut self, now: f64, pool: &FoePool, eye: [f64; 3], fwd: [f64; 3], way: Option<&str>) -> usize {
         let keys = self.swings.reached(pool, eye, fwd);
-        keys.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, blow::SwingHand::default())).count()
+        let hand = blow::SwingHand { way: way.map(str::to_owned), ..blow::SwingHand::default() };
+        keys.iter().filter(|k| self.swings.struck(&mut self.blows, **k, now, hand.clone())).count()
+    }
+
+    /// The local player's weapon machine (src/characters/weaponStates.js machineAttack, machineStep): a press starts a
+    /// click strike (src/combat/playerWeapon.js `_rollClickStrike`), and the blow goes to the held foes at the machine's
+    /// `hit` moment, not at the press. `speed` is the live Speed the swing's clock reads (classic timing, no ctx).
+    /// Answers the strike's name at its hit, for [`GsDisplay::press`].
+    // shortcut: an armed melee machine with no wielder ctx (no weight, strength or pace) stands for every hand; a bow,
+    // a gun or bare hands step their own machine once the fight host knows the hand.
+    pub fn swing_step(&mut self, dt_s: f64, pressed: bool, speed: f64) -> Option<&'static str> {
+        use dfo_combat::swing::{MachineEvent, WeaponState};
+        if pressed && self.machine.state == WeaponState::Idle {
+            self.seed = (self.seed | 1).wrapping_mul(0x2c1b_3c6d).rotate_left(13);
+            let roll = f64::from(self.seed) / (f64::from(u32::MAX) + 1.0);
+            if let Some(st) = WeaponState::from_name(dfo_combat::reach::roll_click_strike(roll)) {
+                self.machine.attack(st);
+            }
+        }
+        let state = self.machine.state;
+        self.machine.step(dt_s, speed, None).contains(&MachineEvent::Hit).then(|| state.name())
     }
 
     /// `--scene gs`: the offline sample, what a dungeon's server would say on its first frames (its welcome, a foe it
@@ -347,5 +382,13 @@ mod tests {
         assert!(g.bodies.of(key).is_some_and(|b| b.canon == "enc:9" && b.shut));
         g.step(1000.0, &[HostEvent::Led(LedEvent::Lives(key))], lane.lane_mut(), &mut d, &mut pool);
         assert_eq!(pool.get(key).unwrap().body, BodyWord::Refused, "a body let go holds nothing");
+    }
+
+    #[test]
+    fn a_press_strikes_at_the_machines_hit_not_at_once() {
+        let mut g = GsDisplay::default();
+        assert_eq!(g.swing_step(0.0, true, 50.0), None, "the press itself lands nothing");
+        let hit = (0..200).find_map(|_| g.swing_step(1.0 / 60.0, false, 50.0));
+        assert!(hit.is_some_and(|w| w.starts_with("Strike")), "{hit:?}");
     }
 }

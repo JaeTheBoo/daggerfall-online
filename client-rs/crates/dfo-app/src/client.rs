@@ -619,10 +619,11 @@ impl Client {
         self.audio.bus.post_all(combat.cues.iter().cloned());
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
         // pkg-dungeon
-        if pressed {
+        let speed = player.map_or(50.0, |p| f64::from(p.stats[6].0));
+        if let Some(way) = self.gs.swing_step(dt, pressed, speed) {
             let (eye, fwd) = (self.cam.eye, self.cam.forward());
             let f = |v: [f32; 3]| v.map(f64::from);
-            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd));
+            self.gs.press(self.clock_ms, &self.combat.gs.game.pool, f(eye), f(fwd), Some(way));
         }
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();
