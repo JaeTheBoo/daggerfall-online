@@ -478,11 +478,14 @@ fn fs_flat(v: FlatOut) -> @location(0) vec4<f32> {
 }
 "#;
 
+/// A vertex buffer and its vertex count.
+type Verts = Option<(wgpu::Buffer, u32)>;
+
 pub struct SerpentPass {
     layout: wgpu::BindGroupLayout,
     body: wgpu::RenderPipeline,
     flat: wgpu::RenderPipeline,
-    drawn: Option<(wgpu::BindGroup, Option<(wgpu::Buffer, u32)>, Option<(wgpu::Buffer, u32)>)>,
+    drawn: Option<(wgpu::BindGroup, Verts, Verts)>,
 }
 
 fn attrs(sizes: &[u32]) -> Vec<wgpu::VertexAttribute> {
@@ -633,7 +636,7 @@ mod tests {
         let disc = Tele { shape: "disc".into(), key: "slam".into(), r: 10.0, k: 0.5, ..Tele::default() };
         let f = SerpentFrame { tele: vec![disc], ..SerpentFrame::default() };
         let v = marks_mesh(&f);
-        assert!(!v.is_empty() && v.len() % FLAT_STRIDE == 0);
+        assert!(!v.is_empty() && v.len().is_multiple_of(FLAT_STRIDE));
         // premultiplied: rgb = colour x alpha
         assert!((v[3] - (mark::WARN[0] * f64::from(v[6])) as f32).abs() < 1e-6);
         let m = Mael { c: [0.0, 0.0], r: 120.0, at: 0.0, fade: 1.0 };
