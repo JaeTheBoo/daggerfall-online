@@ -47,6 +47,8 @@ pub struct FoeTell {
     pub phase: f64,
     /// `[r, g, b, strength]`: an honest wind-up's glint now.
     pub glint: Option<[f64; 4]>,
+    /// pkg-dungeon: the runner's word that the body is gone (`bg`: 1 taken away, 2 burnt to ash), else 0.
+    pub bg: u8,
 }
 
 /// A puppet's synthetic brain: the wind-up its owner's word stands, and the serial of the last one stood.
@@ -67,6 +69,7 @@ struct Foe {
     elite: bool,
     staff_boss: bool,
     brain: Option<Brain>,
+    bg: u8,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -449,6 +452,10 @@ impl FoeBook {
             if let Some(d) = r.d {
                 f.dead = d == 1;
             }
+            // pkg-dungeon: the body's fate (corpseMarker.js told's `bg`), validated 1 or 2 on a dead record
+            if let Some(bg) = r.raw.get("bg").and_then(Value::as_u64).filter(|b| (1..=2).contains(b)) {
+                f.bg = bg as u8;
+            }
             // a puppet stands as an elite, or as the event's mini boss, and stays one
             f.elite |= r.z;
             f.staff_boss |= bosses.contains(&r.i);
@@ -498,6 +505,7 @@ impl FoeBook {
                     staff_boss: f.staff_boss,
                     phase: (seq * 1.7) % 6.28,
                     glint,
+                    bg: f.bg,
                 });
             }
         }

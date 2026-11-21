@@ -274,24 +274,29 @@ impl CorpsePrefabs {
 
     /// The encounter pool's frame (exteriorFoes.js's runner wiring): a foe that fell is minted at its corpse, one that
     /// stands again forgets its body's fate, one gone from the pool lets its prefab go; then each body's frame.
-    // shortcut: the pool carries no corpse flat (archive, record), so no mod's prefab matches yet; pass it once the
-    // pool keeps the foe's corpse texture. The runner's `bg` word is not carried either; `told` waits on it.
-    pub fn pool_frame(&mut self, pool: &[(u64, bool)], dt: f64) {
+    /// Each pool foe is `(key, dead, mobile type, bg)`: its corpse flat is its MobileTypes row's (corpseTextureOf), and
+    /// `bg` the runner's word that its body is gone (`told`).
+    pub fn pool_frame(&mut self, pool: &[(u64, bool, u16, u8)], dt: f64) {
         let here: HashSet<u64> = pool.iter().map(|p| p.0).collect();
         let gone: Vec<u64> = self.fates.keys().filter(|k| !here.contains(k)).copied().collect();
         for k in gone {
             self.fates.remove(&k);
             self.release(k);
         }
-        for &(k, dead) in pool {
+        for &(k, dead, mobile, bg) in pool {
             let was = self.fates.get(&k).copied().unwrap_or_default();
             let mut f = was;
             if dead && !was.dead {
                 f = BodyFate { dead: true, corpse: true, ..was };
-                self.mint(k, &f, None);
+                let flat =
+                    dfo_hosts::marks::corpse_texture(mobile).map(|t| (i32::from(t.archive), i32::from(t.record)));
+                self.mint(k, &f, flat);
             } else if !dead && was.dead {
                 f = BodyFate::default();
                 self.forget(k, &mut f);
+            }
+            if bg != 0 {
+                self.told(k, &mut f, bg);
             }
             self.fates.insert(k, f);
         }
@@ -387,10 +392,13 @@ mod tests {
     #[test]
     fn the_pool_mints_a_fallen_foe_and_forgets_one_that_stands() {
         let mut c = CorpsePrefabs::default();
-        c.pool_frame(&[(1, false)], 0.016);
-        c.pool_frame(&[(1, true)], 0.016);
+        c.pool_frame(&[(1, false, 0, 0)], 0.016);
+        c.pool_frame(&[(1, true, 0, 0)], 0.016);
         assert_eq!(c.fates[&1], BodyFate { dead: true, corpse: true, ..Default::default() });
-        c.pool_frame(&[(1, false)], 0.016);
+        c.pool_frame(&[(1, true, 0, 2)], 0.016);
+        assert_eq!(c.fates[&1].destroyed, 1, "told gone: a copy with no prefab loses the body");
+        assert_eq!(c.vanished, vec![1]);
+        c.pool_frame(&[(1, false, 0, 0)], 0.016);
         assert_eq!(c.fates[&1], BodyFate::default());
         c.pool_frame(&[], 0.016);
         assert!(c.fates.is_empty());

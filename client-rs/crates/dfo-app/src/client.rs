@@ -623,8 +623,8 @@ impl Client {
             let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
             let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
             let pool = &self.combat.gs.game.pool;
-            let fates: Vec<(u64, bool)> =
-                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead))).collect();
+            let fates: Vec<(u64, bool, u16, u8)> =
+                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
             self.windows.corpse.pool_frame(&fates, dt);
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
