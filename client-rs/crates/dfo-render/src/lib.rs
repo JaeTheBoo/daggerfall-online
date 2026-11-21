@@ -3,6 +3,7 @@
 //!
 //! It draws what it is handed ([`SceneData`], textures by [`TexKey`]) from where the camera is; it decides nothing.
 
+pub mod armory_pass;
 pub mod armory_pose;
 pub mod aura_pixel;
 pub mod aura_ring;
@@ -47,6 +48,7 @@ pub mod sd_omen;
 pub mod sky;
 #[cfg(test)]
 mod sky_pass_test;
+pub mod spell_impact_fx;
 pub mod starfall;
 pub mod textures;
 pub mod vfx_gpu;
