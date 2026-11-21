@@ -15,6 +15,8 @@ Skyrim's and Morrowind's theatres, the places past the Bay, the Arena places on 
 | `capital_carriages` | src/world/capitalCarriages.js `capitalGatePoints`, `capitalCarriageSlices`, `isCarriageTown`; src/world/capitalApproaches.js `capitalGateSlice`, `capitalArrival` | `c_places` |
 | `map_places` | src/scenes/mapPlacesHost.js `tvPlaceSummary` (with `knownByKind`, `pendingSummary`'s fields), `carriageTown`, `townOfKey`; src/net/wire.js `spawnedHallMapId` | `c_places` |
 | `poi_models` | src/poi/poiRuntime.js `poiPartModels` / `poiPartModelSteps` | `d_models` |
+| `home_sweep` | src/systems/online/onlineHomes.js `homesGoneFrom` (over dfo-sysb's `SceneCache`) | `f_homes` |
+| `boot_guard` | src/scenes/bootStartHost.js `farStartOf`, `bayGuardOf` (proved through `createBootStart` over a made host) | `g_boot` |
 | `arena_places` | src/world/arenaPlaces.js `standArenaPixels`, `pastBayLakeAt`, `pictureSea`; src/world/arenaLocations.js `isArenaPlaceId`, `arenaTemplateOf`'s pick, `arenaRoadTowns`, `ARENA_TEMPLATE_KINDS` | `e_arena` |
 
 ## Flag-backs landed
@@ -33,6 +35,34 @@ Skyrim's and Morrowind's theatres, the places past the Bay, the Arena places on 
   `poi_bakes` (rules8). The part models were in no crate: `dfo_ruleso::poi_models::poi_part_models`.
 - The capitals' dungeons and Arena places: `dfo_ruleso::arena_places::{stand_arena_pixels, past_bay_lake_at,
   is_arena_place_id, arena_template_pick, arena_road_towns}`. The capitals' castles are dfo-scene `castles`.
+
+## Audit (d) gaps
+
+Ported here: onlineHomes.js `homesGoneFrom` (`home_sweep`); bootStartHost.js `farStartOf` and `bayGuardOf`
+(`boot_guard`, with dfo-rulesj `boot_start::far_pixel_of` and dfo-sysa `death_respawn::nearest_safe_place`).
+
+Already ported by another crate:
+- atlasServed.js `servedBlockOf`: dfo-assets `atlas_served`. homeListingLaw.js `homeListingsUnplaced`: dfo-seats
+  `home_listing`.
+- spawnGroundPlace.js `createSpawnGroundPlace`: dfo-rulesj `spawn_ground`. spawnedDungeons.js `spawnsDungeon`:
+  dfo-worldrules `spawned`. startsHost.js begin's decision: dfo-rulesk `starts_begin`.
+- capitalLane.js ids: dfo-society `lw_living_town`. townWalk.js `carveNav`, `gatePassage`, `townWayCells`: dfo-rulesc
+  `systems::travel::town_walk`. townWalkHost.js `townPace`: dfo-rulesj `town_walk_host`.
+- travelLairs.js: dfo-rulesc `systems::travel::lairs`. horseCart.js `adoptYeet`: dfo-trades `horse::cart`.
+- weatherFront.js `soundWeather`: dfo-travel `weather_front`. The Valenwood canopy (`zoneAt`): dfo-rulesg `biomes`.
+- roadNetwork.js's router: dfo-terrain `cyrodiil_roads` (in part). rocketHost.js's sounds: dfo-hosts
+  `events::rocket`; its show and lines dfo-scene `events::rocket`.
+
+WIRING (no rule of their own): travelMapDoor.js `travelMapDoorReady` (an OR of two loaded flags), instanceDoor.js
+`atDoor` (a wait over dfo-ui-systems `scene_doors`), snowCoverHost.js `markRebuild` (an injected callback),
+realmHomeHost.js `openRealmBoot`/`createRealmSession`, the rest of `createBootStart` (the random and classic picks,
+the move's waits), startsHost.js's waits, regionChaseHost.js `bandHear`/`seaRaidHear` (world.js closures over the
+wire laws dfo-rulesc `bands` and dfo-events `raid::sea`), townWalkHost.js `townWay` (a step budget over
+`town_walk`'s search), sdHost.js `hollowOf` (a memo over dfo-events `super_dungeon::site`), rocketHost.js `anchor`
+(the scene origin read off `worldCoords`).
+
+NOT PORTED (each a rule of its own, too large for this item): tamrielRoads.js `tamrielRegionSteps`, townMeet.js,
+jungleNature.js `jungleLayout`'s storeys, jungleRoadside.js `standPairs`, worldModes.js `activateStaticDoor`'s rest.
 
 ## Each JS file's end
 

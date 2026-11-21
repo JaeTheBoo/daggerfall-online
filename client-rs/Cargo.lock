@@ -1192,14 +1192,18 @@ dependencies = [
 name = "dfo-ruleso"
 version = "0.1.0"
 dependencies = [
+ "dfo-assets",
  "dfo-events",
  "dfo-items",
  "dfo-js",
  "dfo-motor",
+ "dfo-realm",
  "dfo-rulesc",
  "dfo-rulesj",
  "dfo-seats",
  "dfo-society",
+ "dfo-sysa",
+ "dfo-sysb",
  "dfo-terrain",
  "dfo-trades",
  "serde_json",
