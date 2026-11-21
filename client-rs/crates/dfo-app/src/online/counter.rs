@@ -23,6 +23,8 @@ pub struct Counter {
     met: Option<Met>,
     /// The hall whose spell maker just opened, for the driver to read its chapter's band.
     pub maker_hall: Option<dfo_society::guilds::GuildDef>,
+    /// The summoner whose hall's Summon was just pressed (its faction), for the driver to ask the prince.
+    pub summoner: Option<f64>,
 }
 
 impl Counter {
@@ -121,6 +123,7 @@ impl Counter {
         let banking = m.route == NpcRoute::Merchant { service: "banking" };
         let service = dfo_society::guild_services::npc_service_kind(m.npc_faction).unwrap_or("");
         let greeting = m.greeting.clone();
+        let npc_faction = m.npc_faction;
         let Some(p) = world.player_mut() else { return false };
         let trade = |mode| Some(Trade { mode, ..Trade::default() });
         match i {
@@ -143,6 +146,11 @@ impl Counter {
                         self.maker_hall =
                             dfo_society::guilds::create_guild_for_group(guild_group, building_faction_id, None);
                     }
+                }
+                // summonAsk.js: the summoning asks its question first (online/summon.rs), the film comes after
+                if door == Some(crate::screens::mounted::DAEDRA_DOOR) {
+                    self.summoner = Some(npc_faction as f64);
+                    return true;
                 }
                 world.set_door(door.map(str::to_string));
             }

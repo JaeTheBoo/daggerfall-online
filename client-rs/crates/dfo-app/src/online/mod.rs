@@ -17,6 +17,7 @@ pub mod save;
 pub mod sheet;
 pub mod staff_link;
 pub mod steps;
+pub mod summon;
 pub mod town;
 pub mod towns;
 
@@ -579,6 +580,9 @@ impl WorldSource for OnlineWorld {
         if let Some(g) = self.counter.maker_hall.take() {
             let now = self.now();
             self.driver.read_maker_band(&mut self.world, g, self.region, now);
+        }
+        if let Some(t) = self.counter.summoner.take() {
+            self.driver.summon_asked = Some(summon::ask(self.driver.entity.as_ref(), t, &mut self.world));
         }
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;

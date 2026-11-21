@@ -182,6 +182,8 @@ pub struct Driver {
     /// The character a play-as joins once the last one's lease is given up.
     switching: Option<String>,
     spells_made: u32,
+    /// The summoning's question standing (summoner, prince), for its Yes.
+    pub summon_asked: Option<(f64, usize)>,
     /// The guild logo asked for, and its file once read (the screens take it).
     logo_asked: Option<String>,
     pub logo: Option<(String, Vec<u8>)>,
@@ -397,6 +399,7 @@ impl Driver {
             rest: None,
             switching: None,
             spells_made: 0,
+            summon_asked: None,
             logo_asked: None,
             logo: None,
             front,
@@ -1056,6 +1059,13 @@ impl Driver {
                 Intent::UseItem { item } if self.book_use(*item) => continue,
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
+                // summonAsk.js summonOnline: the question's Yes asks the home's `summon`
+                Intent::Ui(ask) if ask.screen == super::summon::SUMMON_DOOR => {
+                    if let Some(Some((t, d))) = super::summon::pressed(ask, self.summon_asked.take(), world) {
+                        self.realm_act(world, "summon", super::summon::act_args(t, d), now);
+                    }
+                    continue;
+                }
                 // restWarning.js: the warning box's Yes opens the rest window, its No none
                 Intent::Ui(ask) if super::rest_warn::answered(ask, world) => continue,
                 // prisonScreen.js onEndPrisonTime: the days served, the door goes
@@ -1563,6 +1573,9 @@ impl Driver {
                     // realmActs.js answered: the moved fields reach the sheet the windows read (spells, notes)
                     if set.contains_key("spells") {
                         self.book = book_of(save, &std_spells());
+                    }
+                    if k == "summon" {
+                        super::summon::answered(save, world, &mut self.said);
                     }
                 }
                 self.sheet_rebuilt(world);

@@ -326,7 +326,8 @@ impl Mounted {
                 Some(
                     d @ (crate::online::court::COURT_DOOR
                     | crate::online::court::DEFENCE_DOOR
-                    | crate::online::rest_warn::REST_WARN_DOOR),
+                    | crate::online::rest_warn::REST_WARN_DOOR
+                    | crate::online::summon::SUMMON_DOOR),
                 ) => {
                     let rows = player.map(|p| p.door_rows.clone()).unwrap_or_default();
                     Some((d.into(), Modal::Decision(DecisionBox::new(rows, false))))
