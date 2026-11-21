@@ -8,6 +8,7 @@
 //! Nothing here decides an outcome, a price or a chance.
 
 pub mod goods;
+pub mod i18n;
 pub mod kit;
 pub mod menu;
 pub mod play;

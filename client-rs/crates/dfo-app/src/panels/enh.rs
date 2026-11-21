@@ -1401,7 +1401,8 @@ fn live_menu(d: &MenuData, p: &Player) -> MenuData {
     if d.pause_tab == PauseTab::Stats {
         for (id, label) in dfo_ui_enhanced::menu::enhanced_menu::VENDOR_PAGE_SECTIONS {
             if !d.journal.rail.iter().any(|r| r.id == id) {
-                d.journal.rail.push(JournalRow { id: id.into(), label: label.into(), ..JournalRow::default() });
+                let label = dfo_ui_enhanced::i18n::t(&format!("pause.stats.{id}"), label);
+                d.journal.rail.push(JournalRow { id: id.into(), label, ..JournalRow::default() });
             }
         }
     }
@@ -1879,6 +1880,37 @@ fn preset_prefs(at: usize) -> Vec<(&'static str, String)> {
     out
 }
 
+/// enhancedMenu.js's own word keys for its port rows' names (`t('menu.hud.scale', ...)`).
+fn port_word(item: &str) -> Option<&'static str> {
+    Some(match item {
+        "port:language" => "settings.language.name",
+        "port:hudScale" => "menu.hud.scale",
+        "port:monsterVolume" => "menu.audio.monsterVolume",
+        "port:companionVolume" => "menu.audio.companionVolume",
+        "port:horseVolume" => "menu.audio.horseVolume",
+        "port:animalVolume" => "menu.audio.animalVolume",
+        "port:foeBarStyle" => "menu.hud.foeBar",
+        "port:hudLock" => "menu.hud.lock",
+        "port:hudBars" => "menu.hud.splitBars",
+        "port:hudReset" => "menu.hud.reset",
+        "port:showFps" => "menu.hud.fps",
+        "port:shopHidden" => "menu.shop.hide",
+        "port:reducedMotion" => "menu.spire.motion.name",
+        "port:dangerPalette" => "menu.spire.palette.name",
+        "port:telegraphFill" => "menu.spire.fill.name",
+        "port:peerSpellShake" => "menu.motion.peerShake.name",
+        "port:graphicsBackend" => "menu.video.backend",
+        "port:touchLookSensitivity" => "menu.touch.look",
+        "port:touchAnalogStick" => "menu.touch.analog",
+        "port:touchStickAnchor" => "menu.touch.stick",
+        "port:touchGyroLook" => "menu.touch.gyro",
+        "port:touchGyroSensitivity" => "menu.touch.gyroSensitivity",
+        "port:touchHaptics" => "menu.touch.haptics",
+        "port:touchFullscreen" => "menu.touch.fullscreen",
+        _ => return None,
+    })
+}
+
 /// The rows an item stands for: a card's or the mods index's several, the preset's bar, else its own.
 fn setting_rows(item: &str, store: &Store) -> Vec<SettingRow> {
     let row = |key: &str, name: &str, value: RowValue, locked: bool| SettingRow {
@@ -2170,7 +2202,10 @@ fn setting_row(item: &str, store: &Store) -> Option<SettingRow> {
         (None, "open") => (RowValue::Action("Open".into()), false),
         _ => (RowValue::Value(if l.readout.is_empty() { "not here".into() } else { l.readout.clone() }), true),
     };
-    let name = store.label(item);
+    let name = match port_word(item) {
+        Some(k) => dfo_ui_enhanced::i18n::t(k, &store.label(item)),
+        None => store.label(item),
+    };
     Some(SettingRow { key: item.into(), name, note: None, kinds, value, locked, picked: false })
 }
 

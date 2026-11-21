@@ -41,6 +41,7 @@ mod itemart;
 mod junction;
 #[allow(dead_code)] // land_view_read waits on the world host reading the radius (outdoor.rs keeps DFU's 3)
 mod land_view;
+mod language;
 mod offline;
 mod online;
 mod outdoor;

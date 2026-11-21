@@ -192,6 +192,8 @@ impl Client {
             .as_deref()
             .and_then(|a| ScreenArt::load(gpu, format, a).map_err(|e| eprintln!("dfo-app: no screens ({e})")).ok());
         let roads = crate::junction::load_roads(&crate::junction::default_bag(), arena2.as_deref());
+        let screens = Screens::new(art, crate::store::config_dir().as_deref());
+        crate::language::apply(screens.store.get(crate::language::LANGUAGE_PREF, "en"));
         Client {
             front: None,
             source,
@@ -202,7 +204,7 @@ impl Client {
             audio: Audio::open(arena2.as_deref()),
             arena2: arena2.clone(),
             input: Input::new(0.0, 0.0),
-            screens: Screens::new(art, crate::store::config_dir().as_deref()),
+            screens,
             // pkg-screens
             mounted: crate::screens::mounted::Mounted::new(),
             cards: Default::default(),
@@ -1588,6 +1590,9 @@ impl Client {
             None => {}
         }
         for (key, value) in self.panels.prefs.drain(..) {
+            if key == crate::language::LANGUAGE_PREF && store.get(key, "en") != value {
+                crate::language::apply(&value);
+            }
             store.set(key, value);
             store.save();
             self.screens.settings_changed = true;
