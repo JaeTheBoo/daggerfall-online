@@ -700,7 +700,11 @@ fn ptrade(r: &mut Run) -> bool {
         r.until(20, |r| r.online().world.trade.market.is_some() || r.online().world.trade.market_fail.is_some());
     let t = r.online().world.trade.clone();
     let rows = t.market.as_ref().map(|(d, _)| dfo_net::ui::inbound_trade::market_rows(d).len());
-    let ok = opened && heard && t.market.is_some();
+    // the seeded listing (servers.mjs `pkg-panels-trade`) comes back as a row and the panel draws a frame on it
+    for _ in 0..10 {
+        r.frame();
+    }
+    let ok = opened && heard && rows.is_some_and(|n| n >= 1);
     let said = json!({"opened": opened, "rows": rows, "fail": t.market_fail, "data": t.market.map(|(d, _)| d)});
     all &= r.step("market", ok, said);
     r.c.panels.close();
@@ -733,7 +737,18 @@ fn ptrade(r: &mut Run) -> bool {
     r.c.input.push(ui("vendors", "Read", vec![]));
     let heard = r.until(20, |r| r.online().world.trade.vendors_heard > before);
     let answer = r.online().world.trade.vendors.clone();
-    all &= r.step("vendors", heard, json!({"heard": heard, "answer": answer}));
+    // the seeded stall's ware is a row of the region's traders
+    let rows = answer.as_ref().and_then(|a| a["data"]["rows"].as_array()).map_or(0, Vec::len);
+    let opened = r.c.panels.open(crate::panels::PanelId::Vendors, skin, &player);
+    for _ in 0..10 {
+        r.frame();
+    }
+    all &= r.step(
+        "vendors",
+        heard && opened && rows >= 1,
+        json!({"heard": heard, "opened": opened, "rows": rows, "answer": answer}),
+    );
+    r.c.panels.close();
     all
 }
 
@@ -1067,4 +1082,83 @@ fn local_level_up() {
     // the window closes, or offers the next level owed with a fresh pool (levelUpAct's checkForLevelUp)
     assert!(w.player().unwrap().level_up.as_ref().is_none_or(|l| l.pool == 5), "the rollout moved on");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
+}
+
+/// pkg-panels-trade: one Buy at the seeded hired trader (servers.mjs) through the character home's lease: the Vendors
+/// read, the Buy press lent by the home (`lend` -> `lent`), the account's buy under the lease, and the ware gone from
+/// the region's traders after. Headless: the online world alone, no GPU and no ARENA2.
+#[test]
+fn local_vendor_buy() {
+    use dfo_intent::WorldSource;
+    let Ok(run_file) = std::env::var("DFO_LOCAL_PLAY") else {
+        return eprintln!("skipped: DFO_LOCAL_PLAY names no local servers (client-rs/tools/local-play/run.sh)");
+    };
+    let servers: Value = serde_json::from_str(&std::fs::read_to_string(&run_file).unwrap()).unwrap();
+    for k in ["account", "relay"] {
+        assert!(servers[k].as_str().unwrap().contains("//127.0.0.1:"), "the run reaches local servers only");
+    }
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let front = Front::default();
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    driver.home_on = true;
+    let mut w = OnlineWorld::new(driver);
+    let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
+        let end = Instant::now() + Duration::from_secs(secs);
+        while Instant::now() < end {
+            w.tick(1.0 / 60.0, intents);
+            if done(w) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    {
+        let mut f = front.lock();
+        f.text(servers["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(servers["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut w, &[], 30, &|_| front.lock().stage == Stage::Pick), "the sign-in never reached the pick");
+    front.lock().key(Key::Enter);
+    assert!(
+        until(&mut w, &[], 30, &|w| w.player().is_some()),
+        "the home never handed over a save: {:?}",
+        front.lock().note
+    );
+    // the region the panels' feed sets from the player's pixel (netfeed_trade.rs): Daggerfall, the seed's
+    w.world.books.social.region = Some(17);
+    let ui = |verb: &str, args: Vec<String>| {
+        Intent::Ui(dfo_intent::UiAsk { screen: "vendors".into(), verb: verb.into(), args })
+    };
+    let rows = |w: &OnlineWorld| {
+        w.world.trade.vendors.as_ref().and_then(|a| a["data"]["rows"].as_array().cloned()).unwrap_or_default()
+    };
+    let read = |w: &mut OnlineWorld| {
+        let before = w.world.trade.vendors_heard;
+        w.tick(1.0 / 60.0, &[ui("Read", vec![])]);
+        until(w, &[], 20, &|w| w.world.trade.vendors_heard > before)
+    };
+    assert!(read(&mut w), "the traders' read was never answered");
+    let row = rows(&w).into_iter().find(|r| r["mine"] != json!(true)).expect("the seeded ware is a row");
+    let id = row["id"].as_str().map_or_else(|| row["id"].to_string(), String::from);
+    w.tick(1.0 / 60.0, &[ui("Buy", vec![id.clone()])]);
+    let lent = until(&mut w, &[], 20, &|_| sent.lock().unwrap().iter().any(|t| t.contains(r#""t":"lend""#)));
+    assert!(lent, "the lend never went to the home");
+    let gone = until(&mut w, &[], 30, &|w| !w.driver.trade_busy());
+    let said = w.driver.said.clone();
+    assert!(gone, "the lease never came back: {said:?}");
+    assert!(read(&mut w), "the traders' second read was never answered");
+    let left = rows(&w).iter().any(|r| r["id"].as_str().map_or_else(|| r["id"].to_string(), String::from) == id);
+    assert!(!left, "the ware is still for sale after the buy: {said:?} {:?}", w.world.trade.said);
+    eprintln!("local vendor buy: {id} bought, said {said:?}");
 }

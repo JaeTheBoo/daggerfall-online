@@ -30,4 +30,7 @@ DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-a
 # a spellbook's new name through the character's home: the spellEdit act's `do` and the home's `did`
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_spell_rename
+# pkg-panels-trade: one Buy at the seeded hired trader through the character home's lease
+DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
+  online::local_play::local_vendor_buy
 echo "local play: $OUT"

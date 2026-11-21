@@ -67,7 +67,7 @@ const ITEMS = [
   { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
 ];
 const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD } : { position: { mapPixel: PIXEL } };
-layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS });
+layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS, goldPieces: 1000 }); // pkg-panels-trade: gold for the Buy step
 // a second throwaway account whose character owes a level: its held skill sum past the start, so the home's act
 // channel can take one level-up end to end (levelUpAct.js levelOwed) without the first account's run changing
 const LEVELER = 'LocalLeveler';
@@ -85,6 +85,32 @@ svc.env.HOME_DOOR = 'measure';
 // pkg-panels-trade
 svc.env.BOARD_OPEN = 'on';
 svc.env.MARKS_OPEN = 'on';
+// pkg-panels-trade: one listing on the region's board and one at a home's hired trader, put up by a second
+// throwaway account through the service's own list route, so the market and vendors steps draw a row and Buy has one
+const SELLER = 'LocalSeller';
+const { validLootList, generateRandomLoot, LOOT_MATRICES } = await import(`${ROOT}src/systems/loot/loot.js`);
+const { ARROW_TEMPLATE } = await import(`${ROOT}src/systems/inventory.js`);
+const { seededRng } = await import(`${ROOT}src/systems/wind/wind.js`);
+const loot = generateRandomLoot({ ...LOOT_MATRICES['-'], MinGold: 5, MaxGold: 5, WP: 100, AM: 100 }, { level: 10, gender: 'male' }, seededRng(11));
+const wares = [loot.find((it) => it.group === 'Weapons' && it.templateIndex !== ARROW_TEMPLATE), loot.find((it) => it.group === 'Armor')]
+  .map((it) => JSON.parse(JSON.stringify(it)));
+const seller = await svc.seated(SELLER);
+layRecord(svc.env, seller.character, { ...recordOf(svc.env, seller.character), v: 1, position: { mapPixel: PIXEL }, items: wares });
+const MARKET_REGION = 17, VENDOR = { map: 1001, id: 'trader1' };
+const HUBS = { [MARKET_REGION]: [PIXEL.x, PIXEL.y] };
+const now = Math.floor(Date.now() / 1000);
+svc.env.DB._raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at) VALUES (?, 4242, ?, ?, ?, ?, 'public', 1000, ?)`)
+  .run(VENDOR.map, seller.id, seller.character, SELLER, MARKET_REGION, now);
+svc.env.DB._raw.prepare(`INSERT INTO home_decor (map_id, building_key, id, model, flat_archive, flat_record, place, placed_at, item, paid, yard) VALUES (?, 4242, ?, NULL, 182, 3, ?, ?, NULL, 0, 0)`)
+  .run(VENDOR.map, VENDOR.id, JSON.stringify({ pos: [1, 0, 1], rot: [0, 0, 0], scale: 1, light: null, storage: false, paid: 0, station: 'vendor' }), now);
+for (const vendor of [VENDOR, null]) {
+  const item = recordOf(svc.env, seller.character).items[0];
+  const r = await svc.call('/v1/market/list', {
+    character: seller.character, region: MARKET_REGION, kind: 'item', item: validLootList([item])?.[0] ?? null, pick: 0, price: 50,
+    hubs: HUBS, rid: crypto.randomUUID(), currency: 'gold', realm: seller.at(), ...(vendor ? { vendor } : {}),
+  }, seller.secret);
+  if (r.status !== 200) throw new Error(`seed listing refused: ${JSON.stringify(r.body)}`);
+}
 const account = http.createServer(async (req, res) => {
   const chunks = [];
   for await (const c of req) chunks.push(c);
