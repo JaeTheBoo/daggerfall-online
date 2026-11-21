@@ -30,6 +30,7 @@ pub mod homes;
 pub mod instance;
 pub mod npc_marks;
 pub mod people;
+pub mod quest_mount;
 pub mod swing;
 pub mod tables; // pkg-screens
 pub mod work;
@@ -250,7 +251,11 @@ pub struct InteriorHosts {
     pools: npc_marks::Pools,
     pools_changed: bool,
     /// The town's work pool (npcSession npcsWithWork), for the work mark.
-    work: work::Work,
+    pub work: work::Work,
+    /// The quest people stood in the room (quest_mount), by their quest and symbol.
+    quest_stood: Vec<quest_mount::Stood>,
+    /// The player's standing with the factions (the save's), for a greeting's reaction.
+    pub standing: people::Standing,
     /// The room's people lane: who stands in a body, and how tall.
     bodies: bodies::Bodies,
     /// The building key of the room shown (the decor list's answer is matched to it).
@@ -407,8 +412,14 @@ impl InteriorHosts {
         // the room left: each person's host is destroyed, unstood with the room
         self.people.iter_mut().for_each(|(_, h)| _ = h.destroy(true));
         (self.people, self.action_doors, self.building) = (Vec::new(), Vec::new(), None);
+        self.quest_stood.clear();
         self.marks.people.clear();
         let step = self.pending.take();
+        // the street's own people (pixelBuild.js pixelNpcs): its StaticNPCs, out of the town's billboards
+        if matches!(shown, Some(Place::Exterior { .. })) {
+            self.people = loaded.people.iter().map(|t| street_person(&t.person)).collect();
+            self.offer_marks();
+        }
         let Some(place) = shown else {
             self.inside = None;
             return;
@@ -747,6 +758,11 @@ impl InteriorHosts {
             .collect();
         self.action_doors = r.action_doors.iter().map(|d| (*d, false)).collect();
         self.shelves = r.shelves.clone();
+        self.offer_marks();
+    }
+
+    /// The people shown offered to the marks (markKindOf over each one's route, FACTION.TXT read once).
+    fn offer_marks(&mut self) {
         if self.people.is_empty() {
             return;
         }
@@ -1125,7 +1141,22 @@ impl InteriorHosts {
         let route = people::route_in(self.faction_file.as_ref()?, npc, room);
         let (building_type, quality) = (room.building_type, room.quality);
         let (region, climate) = self.street_keys(&a);
-        let greeting = people::greeting(&a);
+        // the reaction is the person's faction's (staticNpcFaction: none, the region's people) to the player
+        let file = self.faction_file.as_ref()?;
+        let faction = if npc == 0 {
+            let r = region as i64;
+            // getPeopleOfCurrentRegion: the region's one People faction (Commoners, General Populace), else none
+            let mut people =
+                file.factions.iter().filter(|f| f.kind == 15 && f.sgroup == 0 && f.ggroup == 4 && f.region == r);
+            match (people.next(), people.next()) {
+                (Some(f), None) => f.id,
+                _ => 0,
+            }
+        } else {
+            npc
+        };
+        let reaction = self.standing.reaction(file, faction);
+        let greeting = people::greeting(&a, reaction, rand01());
         Some((
             people::Met {
                 route,
@@ -1139,6 +1170,7 @@ impl InteriorHosts {
                 // to a street walker the census minted (target.person.living)
                 resident: None,
                 topics: Vec::new(),
+                building_key: self.inside.as_ref().and_then(|i| i.building).map(|(_, k)| k),
             },
             t,
         ))
@@ -1148,7 +1180,8 @@ impl InteriorHosts {
     /// host's regionIndex and climateIndex), or -1 and 232 where it is not known.
     fn street_keys(&mut self, a: &std::path::Path) -> (f64, f64) {
         const NONE: (f64, f64) = (-1.0, 232.0);
-        let Some(Place::Exterior { px, py, .. }) = self.inside.as_ref().map(|i| &i.street) else { return NONE };
+        let street = self.inside.as_ref().map(|i| &i.street).or(self.shown.as_ref());
+        let Some(Place::Exterior { px, py, .. }) = street else { return NONE };
         let (x, y) = (*px, *py);
         // BAY-OWN: MAPS.BSA and its PAKs hold the Bay's own pixels; past them the street keeps the defaults.
         if !dfo_travel::world::in_bay(f64::from(x), f64::from(y)) {
@@ -1229,6 +1262,43 @@ impl InteriorHosts {
         Some(BookHouse { home, deed, map_id, building_key: key as u32, landing, yaw: n[0].atan2(n[2]) })
     }
 
+    /// worldModes.js standQuestFlat and offerQuestStands: a person a quest stands in the place shown (its picture, its
+    /// placed feet, its faction and its marker's position, the identity's hash), offered to the people lane as a quest
+    /// person (personLook's `questPerson`) and marked with the quest's mark. Answers its index for
+    /// [`InteriorHosts::free_quest_person`].
+    pub fn stand_quest_person(
+        &mut self,
+        archive: u16,
+        record: u16,
+        feet: [f64; 3],
+        faction_id: f64,
+        marker: [i32; 3],
+    ) -> usize {
+        let person = doors::RoomPerson {
+            pos: feet,
+            archive,
+            record,
+            faction_id,
+            position: 0,
+            raw: marker,
+            flags: 0,
+            quest_person: true,
+        };
+        let mut host = context::InteriorPerson { faction_id, active: None };
+        host.set_active(true, false);
+        self.people.push((person, host));
+        self.offer_marks();
+        self.people.len() - 1
+    }
+
+    /// A quest's person gone (the stand's destroy): no body, no billboard, no mark.
+    pub fn free_quest_person(&mut self, i: usize) {
+        if let Some((_, h)) = self.people.get_mut(i).filter(|(p, _)| p.quest_person) {
+            h.set_active(false, false);
+            self.offer_marks();
+        }
+    }
+
     /// The standing bodies as the peers' dolls draw them.
     pub fn body_dolls(&self) -> Vec<(String, serde_json::Value, [f64; 3])> {
         let people: Vec<_> = self.people.iter().map(|(p, _)| p.clone()).collect();
@@ -1237,7 +1307,7 @@ impl InteriorHosts {
 
     /// The people lane's frame (worldModes.js the people's offer loop), and each mark's body height from it.
     fn step_bodies(&mut self, eye: [f64; 3]) {
-        if !matches!(self.shown, Some(Place::Interior { .. })) || self.people.is_empty() {
+        if self.shown.is_none() || self.people.is_empty() {
             self.bodies = bodies::Bodies::default();
             return;
         }
@@ -1443,6 +1513,23 @@ fn wyrd_spots(ways: &[WayDoor]) -> Vec<[f64; 3]> {
             [c[0] + a[0] * d + o[0] * out, c[1], c[2] + a[1] * d + o[1] * out]
         })
         .collect()
+}
+
+/// A street person as the room's people are kept: active, its feet where the town stands it.
+fn street_person(p: &dfo_scene::rmb::StreetPerson) -> (doors::RoomPerson, context::InteriorPerson) {
+    let person = doors::RoomPerson {
+        pos: p.pos,
+        archive: p.archive,
+        record: p.record,
+        faction_id: f64::from(p.faction_id),
+        position: p.position,
+        raw: p.raw,
+        flags: p.flags,
+        quest_person: false,
+    };
+    let mut host = context::InteriorPerson { faction_id: person.faction_id, active: None };
+    host.set_active(true, false);
+    (person, host)
 }
 
 #[cfg(test)]

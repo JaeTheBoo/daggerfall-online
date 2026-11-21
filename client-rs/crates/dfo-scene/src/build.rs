@@ -92,6 +92,17 @@ pub struct Built {
     pub door_meshes: Vec<usize>,
     /// Each placed model's mesh and its model id (a searcher's kinds, a graveyard's headstones).
     pub model_meshes: Vec<(usize, u32)>,
+    /// A town's street people, kept out of `scene.billboards` (their own lane draws them), feet in the scene's frame.
+    pub people: Vec<TownPerson>,
+    /// The same people as billboards, for a town whose people no lane takes (a ring neighbour's).
+    pub people_billboards: Vec<BillboardBatch>,
+}
+
+/// One of a town's street people and the grid cell of its block.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TownPerson {
+    pub person: crate::rmb::StreetPerson,
+    pub cell: [usize; 2],
 }
 
 /// ARENA2 files by name, case-insensitively (the data ships upper case).
@@ -183,6 +194,8 @@ struct Builder<'p> {
     /// The meshes placed as action doors.
     door_meshes: Vec<usize>,
     model_meshes: Vec<(usize, u32)>,
+    people: Vec<TownPerson>,
+    people_flats: BTreeMap<TexKey, (Vec<[f32; 3]>, [f32; 2])>,
 }
 
 impl<'p> Builder<'p> {
@@ -200,6 +213,8 @@ impl<'p> Builder<'p> {
             climate_free: HashSet::new(),
             door_meshes: Vec::new(),
             model_meshes: Vec::new(),
+            people: Vec::new(),
+            people_flats: BTreeMap::new(),
         })
     }
 
@@ -308,6 +323,15 @@ impl<'p> Builder<'p> {
         self.flats.entry(key).or_insert_with(|| (Vec::new(), size.map(|v| v as f32))).0.push(base);
     }
 
+    /// A street person's billboard, kept apart from the scene's flats.
+    fn person_flat(&mut self, p: &crate::rmb::StreetPerson) {
+        let Some(size) = self.textures.billboard_size(p.archive, p.record) else { return };
+        let key = TexKey::new(p.archive, p.record, 0);
+        self.wanted.entry(key).or_insert(true);
+        let base = p.pos.map(|v| v as f32);
+        self.people_flats.entry(key).or_insert_with(|| (Vec::new(), size.map(|v| v as f32))).0.push(base);
+    }
+
     /// A block's ground tiles as one mesh, one draw per ground record.
     fn ground(&mut self, tiles: &[[GroundTile; GROUND_TILE_DIM]], archive: u16, origin: [f64; 2]) {
         let side = RMB_SIDE / GROUND_TILE_DIM as f64;
@@ -376,6 +400,12 @@ impl<'p> Builder<'p> {
             ambient,
             door_meshes: self.door_meshes,
             model_meshes: self.model_meshes,
+            people: self.people,
+            people_billboards: self
+                .people_flats
+                .into_iter()
+                .map(|(texture, (bases, size))| BillboardBatch { texture, size, bases })
+                .collect(),
         }
     }
 }
@@ -434,6 +464,13 @@ fn town_block(
     }
     for f in &layout.flats {
         b.flat(f, origin, false);
+    }
+    let cell = [(origin[0] / RMB_SIDE) as usize, (origin[1] / RMB_SIDE) as usize];
+    for p in &layout.people {
+        let mut person = *p;
+        person.pos = [p.pos[0] + origin[0], p.pos[1], p.pos[2] + origin[1]];
+        b.people.push(TownPerson { person, cell });
+        b.person_flat(&person);
     }
     b.ground(&layout.ground, ground as u16, origin);
     Ok(())

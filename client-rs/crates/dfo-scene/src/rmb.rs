@@ -42,6 +42,21 @@ pub struct RmbLayout {
     /// `[y][x]`, y = 0 the block's south row (the JS's `groundTiles`).
     pub ground: Vec<[GroundTile; GROUND_TILE_DIM]>,
     pub flats: Vec<Flat>,
+    /// The street's people (RMBLayout's StaticNPCs: a flat with a faction), out of `flats`, block-local feet.
+    pub people: Vec<StreetPerson>,
+}
+
+/// One of a block's street people: the flat RMBLayout stands as a StaticNPC (a non-zero FactionID), its feet
+/// block-local as the flat's billboard stands, and the record's own fields its identity reads.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct StreetPerson {
+    pub archive: u16,
+    pub record: u16,
+    pub pos: [f64; 3],
+    pub faction_id: i16,
+    pub flags: u8,
+    pub position: u32,
+    pub raw: [i32; 3],
 }
 
 /// miscModelMatrix: a misc model's matrix where its block stands it.
@@ -89,7 +104,8 @@ pub fn layout_rmb_block(rmb: &RmbBlock, nature_archive: u16) -> RmbLayout {
     }
     let mut tiles = rmb.fld_header.ground_data.ground_tiles.clone();
     dry_puddles(&mut tiles);
-    RmbLayout { models, ground: ground_tilemap(&tiles), flats: block_flats(rmb, nature_archive) }
+    let (flats, people) = block_flats(rmb, nature_archive);
+    RmbLayout { models, ground: ground_tilemap(&tiles), flats, people }
 }
 
 /// The block's building doors (src/scenes/exterior.js's `buildingDoors`, block-local): every door face of each subrecord's
@@ -293,24 +309,42 @@ fn scenery_under_roof(auto_map: &[u8], x: usize, y: usize, held: &Option<(Vec<i3
 }
 
 /// collectBlockFlats less the editor flats: the flats the exterior draws, block-local, bottom-anchored.
-fn block_flats(rmb: &RmbBlock, nature_archive: u16) -> Vec<Flat> {
+fn block_flats(rmb: &RmbBlock, nature_archive: u16) -> (Vec<Flat>, Vec<StreetPerson>) {
     let mut flats = Vec::new();
+    let mut people = Vec::new();
+    // RMBLayout.cs AddMiscBlockFlats and AddExteriorBlockFlats: a flat with a non-zero FactionID is a StaticNPC; only a
+    // person's picture (RDBLayout.NPCFlatArchives) leaves the billboards, so a lamp with a faction keeps its own
+    let person = |obj: &dfo_assets::blocks::RmbBlockFlatObjectRecord, pos: [f64; 3]| StreetPerson {
+        archive: obj.texture_archive,
+        record: obj.texture_record,
+        pos,
+        faction_id: obj.faction_id,
+        flags: obj.flags,
+        position: obj.position as u32,
+        raw: [obj.x_pos, obj.y_pos, obj.z_pos],
+    };
     let flat_y = |y: i32| (-(y as f64) + BLOCK_FLATS_OFFSET_Y) * GLOBAL_SCALE;
     let flat_z = |z: i32| (z as f64 + RMB_DIMENSION as f64) * GLOBAL_SCALE;
     for obj in &rmb.misc_flat_object_records {
         if obj.texture_archive == EDITOR_FLATS_ARCHIVE {
             continue;
         }
-        flats.push(Flat {
-            archive: obj.texture_archive,
-            record: obj.texture_record,
-            pos: [obj.x_pos as f64 * GLOBAL_SCALE, flat_y(obj.y_pos), flat_z(obj.z_pos)],
-        });
+        let pos = [obj.x_pos as f64 * GLOBAL_SCALE, flat_y(obj.y_pos), flat_z(obj.z_pos)];
+        if obj.faction_id != 0 && crate::castles::is_npc_flat(obj.texture_archive) {
+            people.push(person(obj, pos));
+            continue;
+        }
+        flats.push(Flat { archive: obj.texture_archive, record: obj.texture_record, pos });
     }
     for sub in &rmb.sub_records {
         let (sub_x, sub_z) = (sub.x_pos as f64 * GLOBAL_SCALE, -(sub.z_pos as f64) * GLOBAL_SCALE);
         for obj in &sub.exterior.block_flat_object_records {
             if obj.texture_archive == EDITOR_FLATS_ARCHIVE {
+                continue;
+            }
+            if obj.faction_id != 0 && crate::castles::is_npc_flat(obj.texture_archive) {
+                let pos = [obj.x_pos as f64 * GLOBAL_SCALE + sub_x, flat_y(obj.y_pos), flat_z(obj.z_pos) + sub_z];
+                people.push(person(obj, pos));
                 continue;
             }
             let mut archive = obj.texture_archive;
@@ -347,5 +381,5 @@ fn block_flats(rmb: &RmbBlock, nature_archive: u16) -> Vec<Flat> {
             });
         }
     }
-    flats
+    (flats, people)
 }

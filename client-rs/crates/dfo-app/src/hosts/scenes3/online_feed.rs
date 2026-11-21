@@ -156,11 +156,12 @@ impl StarNights {
 
     /// The rite's site (riteHost.js `omen()`, world.js `gateOmen.nearCurrent()`): the Bay gate's of the day the
     /// clock is about at `t` (ms, the shared clock), while its omen stands, None before the scan is whole.
-    // shortcut: no fall is heard (gateLink fellAt) and only the Bay's lane; a felled gate's rite stands to its wrath.
-    pub fn rite_site(&self, t: f64) -> Option<super::rite::RiteSite> {
+    /// `fell_at(day)` the relay's word of that day's kill (gateLink.js `fellAt`).
+    // shortcut: only the Bay's lane.
+    pub fn rite_site(&self, t: f64, fell_at: &dyn Fn(f64) -> Option<f64>) -> Option<super::rite::RiteSite> {
         let (gate, _) = self.scan.as_ref()?;
         let g = gate_at(t, 0.0);
-        if matches!(gate_phase(Some(&g), t, None), "quiet" | "gone") {
+        if matches!(gate_phase(Some(&g), t, fell_at(g.day)), "quiet" | "gone") {
             return None;
         }
         let s = find_gate_site(g.day, gate, &REGION_NAMES)?;
@@ -303,8 +304,14 @@ mod tests {
         let n0 = star_night_at(t0) as i64;
         assert!((n0..n0 + 200).any(|n| !s.sites_of(n).is_empty()), "some night has stars");
         let g = gate_at(t0, 0.0);
-        let rite = s.rite_site(g.omen_at + 1000.0).expect("the omen stands its rite");
+        let unheard = |_: f64| None;
+        let rite = s.rite_site(g.omen_at + 1000.0, &unheard).expect("the omen stands its rite");
         assert_eq!(rite.day, g.day);
-        assert!(s.rite_site(g.omen_at - 1000.0).is_none(), "quiet before the omen");
+        assert!(s.rite_site(g.omen_at - 1000.0, &unheard).is_none(), "quiet before the omen");
+        // a kill heard ends the circle once the gate's collapse is over, before its wrath would
+        let fell = |d: f64| (d == g.day).then_some(g.open_at);
+        let after = g.open_at + dfo_events::gate::law::GATE_COLLAPSE_MS + 1.0;
+        assert!(after < g.wrath_at && s.rite_site(after, &unheard).is_some());
+        assert!(s.rite_site(after, &fell).is_none(), "a felled gate's rite is gone");
     }
 }

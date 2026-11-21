@@ -50,6 +50,8 @@ pub mod timers_rows;
 mod local_play;
 // pkg-winrows-towntalk2
 pub mod talk_feed;
+// pkg-winrows-pastbay
+pub mod past_places;
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -601,7 +603,8 @@ impl OnlineWorld {
         feed.live = self.driver.picked.is_some() && relay.is_some_and(|r| r.ok("wild"));
         feed.me = relay.map(|r| r.id.clone());
         feed.receipts.append(&mut self.driver.sea.receipts);
-        feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        let arms = self.world.player().and_then(|p| p.guild.as_ref()).and_then(|g| g.arms.as_ref());
+        feed.colours = self.driver.entity.as_ref().map(|s| sea::fleet_colours(s, arms)).unwrap_or_default();
         // seaBountyHost.js purseOf and deps.region: the save's gold (coin and paper) and the region its account banks in
         // shortcut: the region's bank account is not added to the purse; the service refuses a post it cannot pay.
         feed.purse = self.driver.entity.as_ref().map(|s| {
@@ -638,10 +641,10 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // shortcut: no home row reaches the online build yet; that pane stays closed (the guild view is trade.guild_view)
         // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
-        // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
-        // shipLocation, is not read); the server's answer to the boarding decides.
+        // The Ship row stands wherever a captain is, as the JS with Roleplay Realism's shipPorts off (its default,
+        // modSettings.js); no mod setting reaches the online build, so the port check never applies here.
         let ship = sea::save_ships(self.driver.entity.as_ref());
         if let Some(p) = self.world.player().filter(|p| (p.owned_ship, p.lent_ship) != ship) {
             let mut p = p.clone();
@@ -649,7 +652,9 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
+        let guild_view = self.world.trade.guild_view.clone(); // pkg-panels-trade
         let rows = crate::panels::netfeed::PaneRows {
+            guild: guild_view.as_ref().map(|v| (v, false)), // pkg-panels-trade
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
@@ -658,6 +663,18 @@ impl OnlineWorld {
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // bountyHost.js getSaveData: the ledger kept in the save's mod data (pkg-panels-trade)
+        if let (Some(b), Some(e)) = (self.world.trade.bounty_save.as_ref(), self.driver.entity.as_mut()) {
+            // pkg-panels-trade
+            if e.pointer("/modData/bountyBoard") != Some(b) && e.is_object() {
+                // pkg-panels-trade
+                if !e.get("modData").is_some_and(serde_json::Value::is_object) {
+                    // pkg-panels-trade
+                    e["modData"] = serde_json::json!({}); // pkg-panels-trade
+                } // pkg-panels-trade
+                e["modData"]["bountyBoard"] = b.clone(); // pkg-panels-trade
+            } // pkg-panels-trade
+        } // pkg-panels-trade
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
@@ -696,6 +713,7 @@ impl OnlineWorld {
         feed.captain_page = crate::hosts::windows::captain::CaptainPage::of_save(self.driver.entity.as_ref(), &|_| 0.0);
         // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
         feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
+        feed.fleet_carvings = self.driver.entity.as_ref().map(sea::fleet_carvings).unwrap_or_default();
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
@@ -931,6 +949,7 @@ mod tests {
             climate: 232.0,
             resident: None,
             topics: Vec::new(),
+            building_key: None,
         });
         let left = w.counter.answer(&mut w.world, &[Intent::TalkPick(0)]);
         assert!(left.is_empty());

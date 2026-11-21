@@ -38,6 +38,8 @@ fn bare(kind: Kind) -> Loaded {
         door_meshes: Vec::new(),
         graves: Vec::new(),
         model_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     }
 }
 
@@ -264,6 +266,7 @@ fn a_rooms_action_door_swings_with_its_sound_and_its_people_stand() {
         position: 0,
         raw: [0; 3],
         flags: 0,
+        quest_person: false,
     };
     let action = doors::ActionDoor { door: door_at(0.0), open_rotation: 512 };
     h.lay_room(&doors::Room {
@@ -439,4 +442,69 @@ fn no_house_is_kept_from_the_street_or_a_closed_room() {
     let h = InteriorHosts::new(None);
     assert_eq!(h.book_house([0.0; 3], true, false), None);
     assert_eq!(h.book_house([0.0; 3], true, true), None);
+}
+
+#[test]
+fn a_towns_street_people_leave_its_billboards_and_take_looks() {
+    let Some(a) = arena2() else { return };
+    let built = dfo_scene::build::load_block(&a, "WITCAA02.RMB").expect("a coven block");
+    assert!(!built.people.is_empty() && !built.people_billboards.is_empty());
+    let mut town = Loaded::from_built(built, Kind::Exterior);
+    let flats: usize = town.scene.billboards.iter().map(|b| b.bases.len()).sum();
+    town.people_back();
+    let back: usize = town.scene.billboards.iter().map(|b| b.bases.len()).sum();
+    assert!(back > flats && town.people.is_empty());
+    let built = dfo_scene::build::load_block(&a, "WITCAA02.RMB").expect("a coven block");
+    let people: Vec<_> = built.people.iter().map(|t| super::street_person(&t.person).0).collect();
+    let file = people::factions(&a).expect("FACTION.TXT");
+    let b = bodies::Bodies::of(&people, &file, bodies::RoomKeys { region_race: 1, ..Default::default() });
+    assert_eq!(b.looks.len(), people.len());
+}
+
+#[test]
+fn a_quest_person_stands_in_the_lane_with_the_quest_mark() {
+    let mut h = InteriorHosts::new(None);
+    h.factions = Some(Default::default());
+    let i = h.stand_quest_person(182, 2, [1.0, 0.0, 1.0], 0.0, [10, 0, 10]);
+    assert!(h.people[i].0.quest_person);
+    assert_eq!(h.marks.people.len(), 1);
+    h.free_quest_person(i);
+    assert!(!h.people[i].1.is_active());
+    let file = dfo_assets::faction::FactionFile::default();
+    let keys = bodies::RoomKeys { region_race: 1, ..Default::default() };
+    assert!(
+        bodies::look_of(&h.people[i].0, &file, keys).is_some(),
+        "a quest's person takes a body by the quest's word"
+    );
+}
+
+#[test]
+fn a_greeting_reads_the_players_standing_and_a_rolled_variant() {
+    let save =
+        serde_json::json!({ "factionRep": { "dict": { "40": { "id": 40, "rep": 35 } } }, "biographyReactionMod": 2 });
+    let s = people::Standing::of(&save);
+    let mut file = dfo_assets::faction::FactionFile::default();
+    let mut f = dfo_assets::faction::Faction::default();
+    (f.id, f.rep, f.sgroup) = (40, -50, 2);
+    file.factions.push(f);
+    assert_eq!(s.reaction(&file, 40), 37.0);
+    assert_eq!(s.reaction(&file, 41), 0.0);
+    let Some(a) = arena2() else { return };
+    let (lo, hi) = (people::greeting(&a, 37.0, 0.0), people::greeting(&a, 37.0, 0.999));
+    assert!(!lo.is_empty() && !hi.is_empty());
+    assert_ne!(people::greeting(&a, -30.0, 0.0), lo, "a refusal under the refuse band");
+}
+
+#[test]
+fn a_quest_person_whose_quest_is_gone_is_freed() {
+    let mut h = InteriorHosts::new(None);
+    h.factions = Some(Default::default());
+    let street = Place::Exterior { px: 1, py: 1, region: String::new(), location: String::new() };
+    let room = Place::Interior { block: "RESIAM01.RMB".into(), record: 2 };
+    h.shown = Some(room.clone());
+    h.inside = Some(Inside { street, place: room, door: door_at(0.0), siblings: Vec::new(), building: Some((7, 300)) });
+    let person = h.stand_quest_person(182, 2, [0.0; 3], 0.0, [0; 3]);
+    h.quest_stood.push(quest_mount::Stood { quest_uid: 9, symbol: "_npc_".into(), person });
+    h.mount_quests(&[]);
+    assert!(h.quest_stood.is_empty() && !h.people[person].1.is_active());
 }

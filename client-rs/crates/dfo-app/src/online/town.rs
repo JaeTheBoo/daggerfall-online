@@ -97,13 +97,19 @@ pub fn found_of(save: &Value, book: &str) -> Vec<Found> {
 
 /// The town under the player online: None off a town's streets or with no ARENA2.
 pub fn town_here(arena2: &Path, place: &Place, save: &Value) -> Option<OnlineTown> {
-    let Place::Exterior { region, location, .. } = place else { return None };
+    let Place::Exterior { px, py, region, location } = place else { return None };
     let read = |n: &str| dfo_scene::build::read_arena2(arena2, n).ok();
-    let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
-    let maps = MapsFile::new(&m, &c, &p).ok()?;
-    let r = maps.region_index(region)?;
-    let reg = maps.region(r).ok()?;
-    let loc = maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?;
+    let loc = if dfo_terrain::in_bay(*px, *py) {
+        // BAY-OWN: a Bay town's own MAPS.BSA row
+        let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
+        let maps = MapsFile::new(&m, &c, &p).ok()?;
+        let r = maps.region_index(region)?;
+        let reg = maps.region(r).ok()?;
+        maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?
+    } else {
+        // pkg-winrows-pastbay: past the Bay the place the world's registry holds there (TAMRIEL-WIDE)
+        crate::places::past_location(arena2, crate::places::past_trace(arena2), *px, *py).ok()??.0
+    };
     let b = read("BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&b).ok()?;
     let buildings = buildings_of(&loc, &blocks);
@@ -128,5 +134,17 @@ mod tests {
         let f = found_of(&s, "17:Daggerfall");
         assert_eq!((f[0].key, f[0].display_name.as_str(), f[0].custom_name.is_none()), (65793, "The Odd Blades", true));
         assert!(found_of(&s, "1:Other").is_empty());
+    }
+
+    // pkg-winrows-pastbay
+    #[test]
+    fn a_town_past_the_bay_has_its_sheet() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(bake) = dfo_scene::places::PlacesBake::load_default() else { return };
+        let p = bake.arena.iter().find(|p| p.kind == "city-state" && !dfo_terrain::in_bay(p.bx, p.by)).unwrap();
+        let place = Place::Exterior { px: p.bx, py: p.by, region: String::new(), location: String::new() };
+        let t = town_here(&a, &place, &Value::Null).expect("a sheet past the Bay");
+        assert_eq!(t.title, p.name);
+        assert!(!t.buildings.is_empty());
     }
 }

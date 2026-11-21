@@ -111,6 +111,18 @@ impl HomeDecor {
     }
 }
 
+impl HomeDecor {
+    /// One Activate, one stall: a stall word the interior host's own decor ray already made for this press (its placed
+    /// pieces, hosts/interior press_decor) stands for it, and the aim is not asked again; else `activate` runs.
+    pub fn press(&mut self, routed: Vec<HostWord>, eye: [f64; 3], dir: [f64; 3], pressed: bool) {
+        match routed.into_iter().next() {
+            Some(w) => self.words.push(w),
+            None if pressed => _ = self.activate(eye, dir),
+            None => {}
+        }
+    }
+}
+
 fn u32_of(v: &Value) -> Option<u32> {
     v.as_f64().filter(|n| n.is_finite() && *n > 0.0).map(|n| n as u32)
 }
@@ -177,6 +189,18 @@ mod tests {
         assert_eq!(serde_json::from_str::<Value>(vendor).unwrap(), json!({ "map": 7, "id": "dv1" }));
         assert!(!own);
         assert_eq!(owner, "Ana", "a visitor's stall names its owner");
+    }
+
+    #[test]
+    fn one_press_gives_one_stall_word() {
+        let mut h = stood();
+        h.pieces.retain(|p| p.id == "dv1");
+        let routed = HostWord::VendorHome { vendor: "{}".into(), own: false, owner: "Ana".into() };
+        h.press(vec![routed], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], true);
+        assert_eq!(h.words.len(), 1, "the host's word stands for the press");
+        h.words.clear();
+        h.press(Vec::new(), [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], true);
+        assert_eq!(h.words.len(), 1, "with none routed, the aim opens the stall once");
     }
 
     #[test]

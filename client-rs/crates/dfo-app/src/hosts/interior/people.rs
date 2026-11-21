@@ -56,6 +56,8 @@ pub struct Met {
     // rows the client lays on their talk.
     pub resident: Option<serde_json::Value>,
     pub topics: Vec<(String, String)>,
+    /// The building the person stands in (its town's building key), None on the street.
+    pub building_key: Option<i64>,
 }
 
 /// `block`'s subrecord `record`: its interior people records and its FLD building record.
@@ -115,18 +117,66 @@ pub fn hit(p: &Person, eye: [f64; 3], dir: [f64; 3]) -> Option<f64> {
 struct Stranger;
 impl dfo_society::talk_macros::TalkContext for Stranger {}
 
-/// The greeting a talk with a person opens on: TEXT.RSC's neutral greeting (talk_session greetingTextId at the
-/// neutral band), its first variant, its macros read with no source.
-// shortcut: the reaction is the neutral band and the variant the first; read the player's standing with the
-// person's faction and roll the variant once the client holds the talk session (src/systems/npcSession.js).
-pub fn greeting(arena2: &Path) -> Vec<String> {
-    let id = dfo_society::talk_session::greeting_text_id(0.0);
+/// The player's standing as a talk reads it (talk.js getReactionToPlayer's inputs): each faction's rep the save
+/// holds (`factionRep.dict`), the biography's mod and the per-group arrays.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Standing {
+    pub reps: std::collections::HashMap<i64, f64>,
+    pub player: dfo_society::talk_world::ReactionPlayer,
+}
+
+impl Standing {
+    /// The standing a character's save holds.
+    pub fn of(save: &serde_json::Value) -> Standing {
+        let list = |k: &str| save[k].as_array().map(|a| a.iter().map(|v| v.as_f64().unwrap_or(0.0)).collect());
+        let dict = save["factionRep"]["dict"].as_object();
+        let reps = dict
+            .into_iter()
+            .flatten()
+            .filter_map(|(k, f)| Some((k.parse::<i64>().ok()?, f["rep"].as_f64()?)))
+            .collect();
+        let player = dfo_society::talk_world::ReactionPlayer {
+            biography_reaction_mod: save["biographyReactionMod"].as_f64(),
+            reaction_mods: list("reactionMods"),
+            sgroup_reputations: list("sGroupReputations"),
+            dress_temple: None,
+        };
+        Standing { reps, player }
+    }
+
+    /// getReactionToPlayer for FACTION.TXT's faction `id` (the save's rep over the file's); 0 for a faction the file
+    /// has not.
+    // shortcut: the priestly robes' temple bonus (dressTempleBonus) is not read
+    pub fn reaction(&self, file: &FactionFile, id: i64) -> f64 {
+        let Some(f) = file.factions.iter().find(|f| f.id == id) else { return 0.0 };
+        let faction = dfo_society::talk_world::Faction {
+            id,
+            name: f.name.clone(),
+            kind: f.kind,
+            region: f.region,
+            sgroup: f.sgroup,
+            ggroup: f.ggroup,
+            rep: self.reps.get(&id).copied().unwrap_or(f.rep as f64),
+            children: Vec::new(),
+            ruler: f.ruler,
+            race: f.race,
+            ruler_name_seed: 0,
+        };
+        dfo_society::talk_world::reaction_to_player(&faction, &mut self.player.clone())
+    }
+}
+
+/// The greeting a talk with a person opens on (talkSession.js startMobileTalk): the refusal under
+/// REFUSE_TALK_REACTION, else TEXT.RSC's greeting for the reaction's band; a variant picked by `roll` (0..1, the JS's
+/// Math.random), its macros read with no source.
+pub fn greeting(arena2: &Path, reaction: f64, roll: f64) -> Vec<String> {
+    use dfo_society::talk_session::{greeting_text_id, NO_RESPONSE_TEXT_ID, REFUSE_TALK_REACTION};
+    let id = if reaction < REFUSE_TALK_REACTION { NO_RESPONSE_TEXT_ID } else { greeting_text_id(reaction) };
     let bytes = read_arena2(arena2, "TEXT.RSC").unwrap_or_default();
-    let first = dfo_assets::text_rsc::TextRsc::load(&bytes, true)
-        .ok()
-        .and_then(|t| t.plain_text(id as u32))
-        .and_then(|v| v.into_iter().next())
-        .unwrap_or_default();
+    let variants = dfo_assets::text_rsc::TextRsc::load(&bytes, true).ok().and_then(|t| t.plain_text(id as u32));
+    let variants = variants.unwrap_or_default();
+    let i = ((roll * variants.len() as f64).floor() as usize).min(variants.len().saturating_sub(1));
+    let first = variants.get(i).cloned().unwrap_or_default();
     let tokens: Vec<_> =
         first.lines().map(|l| dfo_society::talk_text::TextToken { text: Some(l.to_string()) }).collect();
     let said = dfo_society::talk_macros::expand_message_box_tokens(

@@ -231,6 +231,11 @@ pub trait FirmamentState {
     fn build_code(&self) -> Option<String> {
         None
     }
+    /// The last word the window said (firmamentWindow.js `say`: a loaded build, or why a code was refused), and
+    /// whether it is good news.
+    fn said(&self) -> Option<(String, bool)> {
+        None
+    }
 }
 
 /// What a press on the Firmament asks.
@@ -693,7 +698,7 @@ impl FirmamentWindow {
             // FIRM-STATUS, then Share's build code
             let code = s.build_code().map(|c| format!("Build code: {c}"));
             let status = s.status();
-            for (text, ok) in status.into_iter().chain(code.map(|c| (c, true))) {
+            for (text, ok) in status.into_iter().chain(code.map(|c| (c, true))).chain(s.said()) {
                 y += 4.0;
                 for l in dfo_ui::text::wrap_text(&font.fnt, &text, wrap) {
                     hud.text(out, font, &l, sx + 12.0, y, 0.85, if ok { sky::text() } else { sky::refuse() });

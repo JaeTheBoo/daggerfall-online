@@ -25,6 +25,7 @@ pub mod holdings;
 pub mod iliac_lines;
 pub mod loot_banner;
 pub mod market;
+pub mod market_list;
 pub mod names;
 pub mod notices;
 pub mod party;

@@ -57,6 +57,10 @@ pub struct Loaded {
     pub graves: Vec<StoneBox>,
     /// Each placed model's mesh and id (`Built::model_meshes`).
     pub model_meshes: Vec<(usize, u32)>,
+    /// pkg-worldhosts: a town's street people (`Built::people`), out of the scene's billboards.
+    pub people: Vec<dfo_scene::build::TownPerson>,
+    /// pkg-worldhosts: the same people as billboards, for a town no lane takes them from (`people_back`).
+    pub people_flats: Vec<dfo_render::BillboardBatch>,
 }
 
 /// A town's map: each grid cell's 64x64 automap bytes (row-major, empty where no block stands) and where block
@@ -432,7 +436,15 @@ impl Loaded {
             door_meshes: b.door_meshes,
             graves: Vec::new(),
             model_meshes: b.model_meshes,
+            people: b.people,
+            people_flats: b.people_billboards,
         }
+    }
+
+    /// pkg-worldhosts: a town whose street people no lane stands (a ring neighbour's) draws them as billboards.
+    pub fn people_back(&mut self) {
+        self.scene.billboards.append(&mut self.people_flats);
+        self.people.clear();
     }
 
     /// Move everything by `t` metres.
@@ -444,6 +456,12 @@ impl Loaded {
         }
         if let Some(m) = &mut self.town {
             m.origin = [m.origin[0] + t[0], m.origin[1] + t[2]];
+        }
+        for b in &mut self.people_flats {
+            b.bases.iter_mut().for_each(|v| add(v, t));
+        }
+        for p in &mut self.people {
+            p.person.pos = [0, 1, 2].map(|i| p.person.pos[i] + f64::from(t[i]));
         }
     }
 
@@ -689,13 +707,16 @@ fn bay_town(
 pub(crate) fn town_on(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<RingPlace>, String> {
     if !in_bay(px, py) {
         let past = town_past_the_bay(arena2, blocks, px, py)?;
-        return Ok(
-            past.map(|(built, loc, _, own, capital)| (Loaded::from_built(built, Kind::Exterior), loc, own, capital))
-        );
+        return Ok(past.map(|(built, loc, _, own, capital)| {
+            let mut town = Loaded::from_built(built, Kind::Exterior);
+            town.people_back();
+            (town, loc, own, capital)
+        }));
     }
     let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
     let Some(loc) = bay_row(arena2, &place)? else { return Ok(None) };
-    let (town, laid, _, own) = bay_town(arena2, blocks, &loc)?;
+    let (mut town, laid, _, own) = bay_town(arena2, blocks, &loc)?;
+    town.people_back();
     Ok(Some((town, laid, own, None)))
 }
 
@@ -771,6 +792,8 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
         door_meshes: Vec::new(),
         graves: Vec::new(),
         model_meshes: Vec::new(),
+        people: Vec::new(),
+        people_flats: Vec::new(),
     };
     stand_on(&mut out, g);
     match out.ground {
@@ -1189,6 +1212,56 @@ pub(crate) fn living_row_past_the_bay(
     Ok(Some(PastBayRow { loc, region, area, port }))
 }
 // pkg-winrows-livingwide end
+
+// pkg-winrows-pastbay
+/// The location a town past the Bay is read as (tamrielPlacesHost.js locationAt: arenaLocations.js
+/// synthesizeArenaLocation, synthesizeCountryLocation): the template it clones, its buildings with it, under the
+/// place's own name, map id and region (62..70). None on the Bay, where no town stands, or with no places bake.
+// shortcut: the template's own grid and buildings, not townOutline.js outlineTownLocation's cut; a capital's slice
+// keeps no buildings (tamrielCapitals.js plans not read). Upgrade when the outline is ported.
+pub(crate) fn past_location(
+    arena2: &Path,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+    px: i32,
+    py: i32,
+) -> Result<Option<(Location, i64)>, String> {
+    if in_bay(px, py) {
+        return Ok(None);
+    }
+    let [m, c, p] = maps_bytes(arena2)?;
+    let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let Some(row) = living_row_past_the_bay(&maps, &blocks, trace, px, py)? else { return Ok(None) };
+    let (Some(bake), Some(templates)) = (live_bake(arena2), place_templates(arena2)) else { return Ok(None) };
+    let live = LIVE_COUNTRY.get().and_then(Option::as_ref);
+    let country = |x: i32, y: i32| match live {
+        Some(l) => l.at(templates, x, y),
+        None => bake.country.get(&(x, y)).copied(),
+    };
+    let template = match place_at_with(bake, templates, &blocks, px, py, &country).map(|(s, _)| s) {
+        Some(Stand::Arena { place, .. }) => templates.arena_template(&bake.arena[place]),
+        Some(Stand::Country { kind, .. }) => templates.country_template(kind, px, py),
+        _ => None,
+    };
+    let mut loc = row.loc;
+    match template {
+        Some(t) => {
+            loc.exterior = t.exterior.clone();
+        }
+        None => loc.exterior.buildings.clear(),
+    }
+    loc.region_index = usize::try_from(row.region).unwrap_or(0);
+    Ok(Some((loc, row.region)))
+}
+
+/// The province trace, read once for the readers past the Bay that have none of their own (None when it will not read).
+pub(crate) fn past_trace(arena2: &Path) -> Option<&'static crate::world::tamriel_trace::TamrielTrace> {
+    static ONE: OnceLock<Option<crate::world::tamriel_trace::TamrielTrace>> = OnceLock::new();
+    ONE.get_or_init(|| crate::world::tamriel_trace::TamrielTrace::load(arena2).ok()).as_ref()
+}
+
+// pkg-winrows-pastbay end
 
 #[cfg(test)]
 mod tests {
