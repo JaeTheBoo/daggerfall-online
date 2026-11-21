@@ -23,4 +23,7 @@ done
 cd "$crate_root"
 DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
   online::local_play::local_play
+# the level-up through the character's home (headless): Ascend's `do` and the home's `did`
+DFO_LOCAL_PLAY="$OUT/run.json" cargo test -j "${JOBS:-2}" -p dfo-app --bin dfo-app -- --nocapture --exact \
+  online::local_play::local_level_up
 echo "local play: $OUT"

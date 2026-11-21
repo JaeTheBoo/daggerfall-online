@@ -15,6 +15,7 @@ use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSou
 use dfo_items::Item;
 use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
+use serde_json::Value;
 
 /// A world source fed by the sessions.
 #[derive(Debug, Default)]
@@ -30,6 +31,14 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    // pkg-winrows-realmrows: the Roll's lease, standing and memberships are the netrows3 fields below (one set, typed)
+    /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
+    pub sign_in_line: Option<Option<i64>>,
+    /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
+    pub pieces_locked: Option<Vec<String>>,
+    /// The trade hold a checkpoint told (realmSaves.js:onTradeHeld), and its `tradeHeldWhy`.
+    pub trade_held: Option<String>,
+    pub trade_held_why: Option<Value>,
     /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
     marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
@@ -365,6 +374,13 @@ impl NetWorld {
                     self.orders.push(o.to_string());
                 }
                 return true;
+            }
+            // src/net/guild/guildBook.js _refresh: the guild window reads the character's guild (None: in none)
+            "accountGuilds.mine" if ok => {
+                if let Some(mut p) = self.player.take() {
+                    p.guild = crate::guild_view::guild_of_mine(answer);
+                    self.player = Some(p);
+                }
             }
             _ => {}
         }

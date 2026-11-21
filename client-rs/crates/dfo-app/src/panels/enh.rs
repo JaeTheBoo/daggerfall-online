@@ -40,6 +40,7 @@ use dfo_ui_enhanced::play::hud::{self as ehud, HudData, Vital};
 use dfo_ui_enhanced::sheet::{Fonts, Pointer, Sheet, View};
 use dfo_ui_enhanced::skin::{Dress, Skin};
 use dfo_ui_enhanced::talk::cursor::{self, Gauntlet};
+use dfo_ui_enhanced::talk::level_up;
 use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, TalkUi};
 use dfo_ui_enhanced::webfont::WebFaces;
 
@@ -160,6 +161,18 @@ impl EnhArt {
     }
 
     /// The Enhanced HUD's quest card (src/ui/quest/questTracker.js, `.qtrack`).
+    /// deathScreen.js under Enhanced (enhancedDeath.js drawEnhancedDeath): the death's own sheet over the fade.
+    pub fn draw_death(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        d: &dfo_ui_enhanced::talk::death::DeathData,
+    ) {
+        let v = View::new(w, h, dress, self.fonts(dress));
+        dfo_ui_enhanced::talk::death::sheet(&v, d).draw(&self.kit(dress), self.fonts(dress), q);
+    }
+
     pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
         let v = View::new(w, h, dress, self.fonts(dress));
         tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);
@@ -265,6 +278,7 @@ pub fn twin_of(s: Screen) -> bool {
             | Screen::Trade
             | Screen::Merchant
             | Screen::Repair
+            | Screen::LevelUp
     )
 }
 
@@ -297,18 +311,69 @@ enum Hit {
     Trade(TradeRequest),
     Menu(MenuRequest),
     Shop(MerchantRequest),
+    Timers(dfo_ui_enhanced::play::timers::TimersRequest),
+    Level(level_up::LevelUpRequest),
+    Store(dfo_ui_enhanced::goods::shop::ShopRequest),
+}
+
+/// A window the pause face's doors open over it (src/ui/enhanced/enhancedMenu.js openTimers, openShop).
+enum Over {
+    Timers(dfo_ui_enhanced::play::timers::TimersData),
+    Shop(Box<dfo_ui_enhanced::goods::shop::ShopData>),
+}
+
+impl Over {
+    fn timers() -> Over {
+        // shortcut: the event rows (`eventTimerRows`) are not on the wire; the window opens with no groups. PARTLY.
+        Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
+    }
+
+    fn shop() -> Over {
+        use dfo_ui_enhanced::goods::shop::{shop_who_text, ShopData};
+        // shortcut: the Aurum balance and the wares (enhancedShop.js) are not on the wire; the window opens empty.
+        Over::Shop(Box::new(ShopData {
+            balance: None,
+            sections: Vec::new(),
+            section: 0,
+            carousel: Vec::new(),
+            slide: 0,
+            paused: false,
+            panels: Vec::new(),
+            deals: None,
+            say: None,
+            who: shop_who_text(None),
+            scroll: 0.0,
+        }))
+    }
 }
 
 /// Which screen, and what of it this window keeps between frames.
 enum Kind {
     Shot(String),
     Menu(Box<MenuData>),
-    Pack { tab: usize, picked: Option<u64>, scroll: [f64; 2], sift: Sift },
+    Pack {
+        tab: usize,
+        picked: Option<u64>,
+        scroll: [f64; 2],
+        sift: Sift,
+    },
     Sheet(SheetView),
-    Book { picked: usize },
+    Book {
+        picked: usize,
+    },
     Talk(TalkUi),
-    Trade { tab: usize, picked: Option<(u64, bool)>, scroll: [f64; 2] },
+    Trade {
+        tab: usize,
+        picked: Option<(u64, bool)>,
+        scroll: [f64; 2],
+    },
     Shop,
+    /// The level-up rollout (levelUpView.js under Enhanced): the focused attribute, the ribbon's skill, the blurb's scroll.
+    LevelUp {
+        focus: usize,
+        ribbon_at: usize,
+        scroll: f64,
+    },
 }
 
 /// The loot window's filter (src/ui/storeFilter.js): its choices, the menu open and whether the search has the caret.
@@ -325,11 +390,12 @@ pub struct EnhPanel {
     kind: Kind,
     last: Sheet<Hit>,
     pointer: Pointer,
+    over: Option<Over>,
 }
 
 impl EnhPanel {
     fn new(id: PanelId, kind: Kind) -> EnhPanel {
-        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default() }
+        EnhPanel { id, kind, last: Sheet::new(), pointer: Pointer::default(), over: None }
     }
 
     fn menu(id: PanelId, mode: Mode, section: Section) -> EnhPanel {
@@ -355,6 +421,7 @@ impl EnhPanel {
             Screen::Talk => Kind::Talk(TalkUi::default()),
             Screen::Trade => Kind::Trade { tab: 0, picked: None, scroll: [0.0; 2] },
             Screen::Merchant | Screen::Repair => Kind::Shop,
+            Screen::LevelUp => Kind::LevelUp { focus: 0, ribbon_at: 0, scroll: 0.0 },
             _ => return None,
         };
         Some(EnhPanel::new(PanelId::Enhanced, kind))
@@ -365,6 +432,7 @@ impl EnhPanel {
             Kind::Talk(_) => Some(Screen::Talk),
             Kind::Trade { .. } => Some(Screen::Trade),
             Kind::Shop => Some(Screen::Merchant),
+            Kind::LevelUp { .. } => Some(Screen::LevelUp),
             _ => None,
         }
     }
@@ -381,6 +449,7 @@ impl EnhPanel {
             (Kind::Talk(_), _) => "talk".into(),
             (Kind::Trade { .. }, _) => "trade".into(),
             (Kind::Shop, _) => "merchant".into(),
+            (Kind::LevelUp { .. }, _) => "levelup".into(),
         }
     }
 
@@ -400,7 +469,15 @@ impl EnhPanel {
         let icon = |i: &Item| c.icons.get(&crate::itemart::key(who, i)).copied().flatten();
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
-            Kind::Menu(d) => enhanced_menu::sheet(v, d).map(Hit::Menu),
+            Kind::Menu(d) => {
+                let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
+                match &self.over {
+                    Some(Over::Timers(t)) => s.extend(dfo_ui_enhanced::play::timers::sheet(v, t).map(Hit::Timers)),
+                    Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
+                    None => {}
+                }
+                s
+            }
             Kind::Pack { tab, picked, scroll, sift } => {
                 inventory::sheet(v, &InventoryData { doll: c.doll, ..pack(p, *tab, *picked, *scroll, sift, &icon) })
                     .map(Hit::Pack)
@@ -415,6 +492,10 @@ impl EnhPanel {
                 trade::sheet(v, &counter(p, *tab, *picked, *scroll, &icon)).map(Hit::Trade)
             }
             Kind::Shop => merchant_panel::sheet(v, &shop(p).0).map(Hit::Shop),
+            Kind::LevelUp { focus, ribbon_at, scroll } => match &p.level_up {
+                Some(l) => level_up::sheet(v, &level_frame(p, l, *focus, *ribbon_at, *scroll)).map(Hit::Level),
+                None => Sheet::new(),
+            },
         }
     }
 
@@ -441,7 +522,35 @@ impl EnhPanel {
                 Out::Send(Intent::Ui(a))
             }
             (_, Hit::Ask(i)) => Out::Send(i),
+            (Kind::Menu(d), Hit::Timers(r)) => {
+                use dfo_ui_enhanced::play::timers::TimersRequest as T;
+                match (r, &mut self.over) {
+                    (T::Close, _) | (T::Open, _) => (self.over, d.window) = (None, None),
+                    (T::Group(g), Some(Over::Timers(t))) => (t.showing, t.scroll) = (g, 0.0),
+                    (T::Scroll, _) => {}
+                    (r @ T::Door(_), _) => return Out::Send(self.ask(&r)),
+                    _ => {}
+                }
+                Out::None
+            }
+            (Kind::Menu(d), Hit::Store(r)) => {
+                use dfo_ui_enhanced::goods::shop::ShopRequest as S;
+                match (r, &mut self.over) {
+                    (S::Close | S::Outside, _) => (self.over, d.window) = (None, None),
+                    (S::Inside, _) => {}
+                    (S::Section(i), Some(Over::Shop(x))) => (x.section, x.scroll) = (i, 0.0),
+                    (S::Slide(i), Some(Over::Shop(x))) => x.slide = i,
+                    (S::Pause, Some(Over::Shop(x))) => x.paused = !x.paused,
+                    (r, _) => return Out::Send(self.ask(&r)),
+                }
+                Out::None
+            }
             (Kind::Menu(d), Hit::Menu(r)) => {
+                match r {
+                    MenuRequest::OpenTimers => self.over = Some(Over::timers()),
+                    MenuRequest::OpenShop => self.over = Some(Over::shop()),
+                    _ => {}
+                }
                 menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
             }
             (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
@@ -553,6 +662,24 @@ impl EnhPanel {
                 TradeRequest::Inside | TradeRequest::No => Out::None,
                 r => Out::Send(self.ask(&r)),
             },
+            (Kind::LevelUp { focus, ribbon_at, scroll }, Hit::Level(r)) => {
+                use dfo_intent::LevelAsk;
+                use level_up::LevelUpRequest as L;
+                let n = p.level_up.as_ref().map_or(0, |l| l.rows.len());
+                match r {
+                    L::Focus(i) => *focus = i,
+                    L::Raise(i) if i < n => return Out::Send(Intent::LevelUp(LevelAsk::Raise(i))),
+                    L::Lower(i) if i < n => return Out::Send(Intent::LevelUp(LevelAsk::Lower(i))),
+                    L::Step(d) if n > 0 => *focus = (*focus as i32 + d).rem_euclid(n as i32) as usize,
+                    L::Ribbon(i) => *ribbon_at = i,
+                    L::Ascend => return Out::Send(Intent::LevelUp(LevelAsk::Ascend)),
+                    // the level stays owed: the window leaves, and offers it again (levelUpView.js back)
+                    L::Back => return Out::Close,
+                    L::ScrollBlurb(max) => *scroll = scroll.clamp(0.0, max),
+                    _ => {}
+                }
+                Out::None
+            }
             (Kind::Shop, Hit::Shop(r)) => match r {
                 MerchantRequest::Exit => Out::SendClose(Intent::Shop(ShopAsk::Exit)),
                 MerchantRequest::Press(i) => match shop(p).1.get(i) {
@@ -569,6 +696,11 @@ impl EnhPanel {
     /// The window's way out: a talk says goodbye, a trade or a shop tells the world, the menu goes back a page.
     fn back(&mut self, c: &PCtx) -> Out {
         match &mut self.kind {
+            // Escape shuts the timers' or the shop's window back to the pause face (their own `key`).
+            Kind::Menu(d) if self.over.is_some() || d.window == Some(enhanced_menu::Window::Other) => {
+                (self.over, d.window) = (None, None);
+                Out::None
+            }
             Kind::Menu(d) => match enhanced_menu::key(d, MenuKey::Back) {
                 Some(r) => self.act(Hit::Menu(r), c),
                 None => Out::Close,
@@ -608,6 +740,7 @@ impl EnhPanel {
                 scroll[1] = (scroll[1] + dy).clamp(0.0, max[1]);
             }
             Kind::Talk(ui) => ui.topics_scroll = (ui.topics_scroll + dy).clamp(0.0, topics_max.unwrap_or(0.0)),
+            Kind::LevelUp { scroll, .. } => *scroll = (*scroll + dy).max(0.0),
             _ => {}
         }
     }
@@ -682,6 +815,23 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         | MenuRequest::PlusCursor(_)
         | MenuRequest::ItemHover(_)
         | MenuRequest::Crossbar(_) => return Ok(Out::Classic(Screen::Settings)),
+        // The pause face's doors put their window up at once (src/ui/enhanced/enhancedMenu.js openTimers, openShop,
+        // the post's envelope and the season's laurel) and still ask the world for its rows.
+        // shortcut: the timers' and shop's windows draw as the held face (Window::Other) until their rows are on the
+        // wire; the post shows once the world's rows come. PARTLY.
+        MenuRequest::OpenTimers | MenuRequest::OpenShop => {
+            d.window = Some(enhanced_menu::Window::Other);
+            return Err(r);
+        }
+        MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Open) => {
+            d.window = Some(enhanced_menu::Window::Season(Default::default()));
+            return Err(r);
+        }
+        MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Close)
+        | MenuRequest::Post(dfo_ui_enhanced::menu::enhanced_post::PostRequest::Close) => {
+            d.window = None;
+            return Err(r);
+        }
         r => return Err(r),
     }
     Ok(Out::None)
@@ -896,6 +1046,22 @@ impl Panel for EnhPanel {
                 return Out::None;
             }
         }
+        if let (Kind::LevelUp { focus, ribbon_at, scroll }, PEv::Key { code, .. }, Some(l)) =
+            (&self.kind, &ev, c.player.level_up.as_ref())
+        {
+            if let Some(r) = level_up::key(code, &level_frame(c.player, l, *focus, *ribbon_at, *scroll)) {
+                return self.act(Hit::Level(r), c);
+            }
+        }
+        // a right press on a star takes a point back (levelUpView.js)
+        if let (Kind::LevelUp { .. }, PEv::Down { x, y, right: true, .. }) = (&self.kind, &ev) {
+            if let Some(r) = self.last.hit_at(*x, *y).and_then(|h| match h {
+                Hit::Level(r) => level_up::right_press(&r),
+                _ => None,
+            }) {
+                return self.act(Hit::Level(r), c);
+            }
+        }
         match ev {
             PEv::Key { code: "Escape", .. } => self.back(c),
             PEv::Key { own: true, .. } => self.back(c),
@@ -933,6 +1099,56 @@ impl Panel for EnhPanel {
         let v = View { pointer: self.pointer, ..View::new(c.w, c.h, c.dress, art.fonts(c.dress)) };
         self.last = self.build(&v, c, art);
         self.last.draw(&art.kit(c.dress), art.fonts(c.dress), q);
+    }
+}
+
+/// levelUpView.js's model under Enhanced (`levelUpModel`) from the world's rollout: the crown, the rows as the rules
+/// placed them, the pool, the health line and the ribbon.
+fn level_frame(
+    p: &Player,
+    l: &dfo_intent::LevelUp,
+    focus: usize,
+    ribbon_at: usize,
+    scroll: f64,
+) -> level_up::LevelUpFrame {
+    let lv = |k: &str| l.vitals.iter().find(|v| v.0 == k).map(|v| v.1.clone());
+    let health = lv("Health").and_then(|h| h.split("(+").nth(1)?.trim_end_matches(')').parse().ok());
+    let rows = l
+        .rows
+        .iter()
+        .map(|r| level_up::StatRow {
+            label: r.label.clone(),
+            base: r.value - r.delta,
+            value: r.value,
+            live: r.live,
+            delta: r.delta,
+            cost: 1,
+            can_raise: r.can_raise,
+            can_lower: r.can_lower,
+            ..level_up::StatRow::default()
+        })
+        .collect();
+    level_up::LevelUpFrame {
+        lane: "classic".into(),
+        crown: level_up::Crown {
+            name: p.name.clone(),
+            race: p.race.clone(),
+            career: p.class.clone(),
+            lane: "classic".into(),
+            from: p.level.max(0) as u32,
+            to: p.level.max(0) as u32 + 1,
+            health,
+            view_only: false,
+        },
+        pool: l.pool,
+        pool_label: "Points to spend".into(),
+        rows,
+        focus,
+        can_ascend: l.pool == 0 || l.all_maxed,
+        ribbon: l.ribbon.iter().map(|n| level_up::RibbonSkill { name: n.clone(), ..Default::default() }).collect(),
+        ribbon_at,
+        blurb_scroll: scroll,
+        ..level_up::LevelUpFrame::default()
     }
 }
 
@@ -1400,6 +1616,66 @@ mod tests {
         assert_eq!(e.act(Hit::Pack(InventoryRequest::Close), &c), Out::Close);
     }
 
+    fn pause_with(c: &PCtx, r: MenuRequest) -> (EnhPanel, Out) {
+        let mut e = EnhPanel::twin(Screen::Pause).unwrap();
+        let out = e.act(Hit::Menu(r), c);
+        (e, out)
+    }
+
+    #[test]
+    fn the_hourglass_opens_the_timers_and_escape_shuts_them() {
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, out) = pause_with(&c, MenuRequest::OpenTimers);
+        assert!(matches!(out, Out::Send(_)), "the world is still asked for its rows");
+        assert!(matches!(e.over, Some(Over::Timers(_))));
+        assert_eq!(e.back(&c), Out::None, "escape shuts the window, not the menu");
+        assert!(e.over.is_none());
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+        assert_eq!(e.back(&c), Out::Close, "a second escape leaves the menu");
+    }
+
+    #[test]
+    fn the_shop_door_opens_the_shop_and_its_close_shuts_it() {
+        use dfo_ui_enhanced::goods::shop::ShopRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::OpenShop);
+        assert!(matches!(e.over, Some(Over::Shop(_))));
+        assert_eq!(e.act(Hit::Store(ShopRequest::Section(1)), &c), Out::None);
+        assert_eq!(e.act(Hit::Store(ShopRequest::Close), &c), Out::None);
+        assert!(e.over.is_none());
+    }
+
+    #[test]
+    fn the_laurel_opens_the_season_and_its_close_shuts_it() {
+        use dfo_ui_enhanced::menu::enhanced_season::SeasonRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, out) = pause_with(&c, MenuRequest::Season(SeasonRequest::Open));
+        assert!(matches!(out, Out::Send(_)));
+        assert!(matches!(&e.kind, Kind::Menu(d) if matches!(d.window, Some(enhanced_menu::Window::Season(_)))));
+        e.act(Hit::Menu(MenuRequest::Season(SeasonRequest::Close)), &c);
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+    }
+
+    #[test]
+    fn the_post_close_shuts_the_post() {
+        use dfo_ui_enhanced::menu::enhanced_post::PostRequest;
+        let p = crate::offline::sample_player();
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Inside);
+        if let Kind::Menu(d) = &mut e.kind {
+            d.window = Some(enhanced_menu::Window::Other);
+        }
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Close)), &c);
+        assert!(matches!(&e.kind, Kind::Menu(d) if d.window.is_none()));
+    }
+
     #[test]
     fn the_shoulders_turn_the_lit_tab_and_wrap() {
         let p = crate::offline::sample_player();
@@ -1471,6 +1747,41 @@ mod tests {
             }
             i => panic!("{i:?}"),
         }
+    }
+
+    #[test]
+    fn the_level_up_twin_places_points_and_ascends_through_the_world() {
+        use dfo_intent::LevelAsk;
+        use level_up::LevelUpRequest as L;
+        let mut p = crate::offline::sample_player();
+        let row = dfo_intent::LevelRow {
+            label: "Strength".into(),
+            value: 51,
+            live: 51,
+            delta: 1,
+            can_raise: true,
+            can_lower: true,
+            ..Default::default()
+        };
+        p.level_up = Some(dfo_intent::LevelUp {
+            rows: vec![row; 8],
+            pool: 3,
+            vitals: vec![("Health".into(), "70 (+9)".into())],
+            ..Default::default()
+        });
+        let (feed, icons) = (super::super::Feed::default(), Icons::new());
+        let c = ctx(&feed, &p, &icons);
+        assert!(twin_of(Screen::LevelUp));
+        let mut t = EnhPanel::twin(Screen::LevelUp).unwrap();
+        assert_eq!(t.act(Hit::Level(L::Raise(2)), &c), Out::Send(Intent::LevelUp(LevelAsk::Raise(2))));
+        assert_eq!(t.act(Hit::Level(L::Lower(0)), &c), Out::Send(Intent::LevelUp(LevelAsk::Lower(0))));
+        assert_eq!(t.act(Hit::Level(L::Step(-1)), &c), Out::None);
+        assert!(matches!(t.kind, Kind::LevelUp { focus: 7, .. }));
+        assert_eq!(t.act(Hit::Level(L::Ascend), &c), Out::Send(Intent::LevelUp(LevelAsk::Ascend)));
+        let f = level_frame(&p, p.level_up.as_ref().unwrap(), 0, 0, 0.0);
+        assert_eq!((f.crown.health, f.rows[0].base, f.pool), (Some(9), 50, 3));
+        let v = View::new(960.0, 600.0, Dress::new(Skin::EnhancedPlus, None), &MonoMeasure { glyph: 7.0 });
+        assert!(!level_up::sheet(&v, &f).hits().is_empty());
     }
 
     #[test]

@@ -7,8 +7,15 @@ use dfo_ui_social::scene_words::home_line_text;
 
 use super::WinOut;
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("realmHome", "src/scenes/realmHomeHost.js:openRealmBoot, createRealmSession (the boot and the home's session)")];
+pub const UNPORTED: &[(&str, &str)] = &[
+    ("realmHome", "src/scenes/realmHomeHost.js:openRealmBoot, createRealmSession (the boot and the home's session)"),
+    // the act channel (dfo_net::realm_session) carries the level-up; these parts of the home's session do not yet
+    (
+        "realmHome",
+        "src/systems/realmHome.js:createHomeSession comeBack, keepUnsent, mintHomeTokenInLine, askKept's retries",
+    ),
+    ("realmHome", "src/systems/realmHome.js:createHomeSession drain (the home's `ck` checkpoints: realm_saves.rs's)"),
+];
 
 #[derive(Default)]
 pub struct RealmHome {
