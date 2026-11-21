@@ -72,6 +72,8 @@ pub struct Client {
     opaque_drawn: bool,
     /// The sky shown: its SKY##.DAT index and the day frame (None, None: the fallback).
     sky_shown: Option<(Option<i32>, Option<i32>)>,
+    /// DaggerfallSky's one System.Random(0) for the stars: a second night continues the same sequence.
+    stars: dfo_render::NetRandom,
     /// The ground's water sheets (the sea's height reads them).
     water: Vec<WaterSheet>,
     /// The sea's height under the water sheets, if any.
@@ -183,6 +185,7 @@ impl Client {
             mobiles_drawn: false,
             opaque_drawn: false,
             sky_shown: None,
+            stars: dfo_render::NetRandom::new(0),
             water: Vec::new(),
             sea: None,
             outdoor: Outdoor::default(),
@@ -299,7 +302,7 @@ impl Client {
     }
 
     /// The classic sky for the world's minute, weather and season over an exterior, loaded when its pick changes; the
-    /// fallback sky where there is no classic one (the demo, a lone block, the night).
+    /// night sky when the clock gives no day frame; the fallback where there is no classic one (the demo, a lone block).
     fn update_sky(&mut self, gpu: &Gpu) {
         let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) else { return };
         let want = match l.sky_base {
@@ -314,6 +317,7 @@ impl Client {
         }
         let sky = match (self.arena2.as_deref(), want) {
             (Some(a), (Some(index), Some(frame))) => places::classic_sky(a, index, frame),
+            (Some(a), (Some(index), None)) => places::night_sky(a, index, &mut self.stars),
             _ => None,
         };
         let sky = sky.unwrap_or_else(SkyPanorama::fallback);
@@ -801,11 +805,28 @@ impl Client {
         self.renderer.set_fx(gpu, &FxFrame { kill: self.combat.fight.kill_fx.build(), ..FxFrame::default() });
         self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
-        self.renderer.render_with(gpu, target, width, height, &self.cam, &self.world.lighting, &passes);
+        // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
+        let carried = self.renderer.carried();
+        let candle = self.magic.candle_light(&self.cam);
+        let lighting = match candle {
+            Some(l) => {
+                self.renderer.set_carried(carried << 1 | 1);
+                let mut lit = self.world.lighting.clone();
+                lit.points.insert(0, l);
+                std::borrow::Cow::Owned(lit)
+            }
+            None => std::borrow::Cow::Borrowed(&self.world.lighting),
+        };
+        self.renderer.render_with(gpu, target, width, height, &self.cam, &lighting, &passes);
+        self.renderer.set_carried(carried);
         // The classic windows hide the HUD while they are up; under the Enhanced skins its bars are the enhanced HUD's.
+        // The sign-in and pick front hides it too: the JS shows the HUD only once the body is in the world.
+        let front_up = self.front.as_ref().is_some_and(|f| f.lock().up());
         let bars = !self.skin().is_enhanced();
         match &self.hud {
-            Some(h) if !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) => {
+            Some(h)
+                if !front_up && !self.screens.is_open() && self.panels.shown().is_none_or(|p| p == PanelId::Chat) =>
+            {
                 h.draw(gpu, target, width, height, bars)
             }
             _ => {}
@@ -813,7 +834,7 @@ impl Client {
         let ctx = Ctx::of(&*self.source);
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
         // The DFO windows and the HUD's layers stand over the world and its HUD; a classic window covers them.
-        if !self.screens.is_open() {
+        if !front_up && !self.screens.is_open() {
             let skin = self.skin();
             if let Some(art) = self.screens.art.as_mut() {
                 self.panels.draw(gpu, target, (width, height), ctx.player, art, skin, true, &self.screens.store);
