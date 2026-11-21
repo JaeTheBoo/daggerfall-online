@@ -1069,7 +1069,9 @@ impl Family {
 impl dfo_ui_social::family::FamilyState for Family {
     fn tree(&self) -> Result<dfo_ui_social::family::Tree, dfo_ui_social::family::NoFamily> {
         use dfo_ui_social::family::{NoFamily, Plate, Tree};
-        let Some(f) = &self.0 else { return Err(if self.1 { NoFamily::NoGame } else { NoFamily::NotYet }) };
+        // noFamilyLine: online, a character the realm's lines hold no house for has none (`prov.online()`); before the
+        // lines are read, the founding line
+        let Some(f) = &self.0 else { return Err(if self.1 { NoFamily::Online } else { NoFamily::NotYet }) };
         let current = f.get("currentId").and_then(Value::as_i64).unwrap_or(-1);
         let l = dfo_tail::legacy::tree::layout_tree(f);
         let id = |v: &Value| v.as_i64().unwrap_or(-1);
@@ -1112,9 +1114,12 @@ impl dfo_ui_social::family::FamilyState for Family {
         let f = self.0.as_ref()?;
         let mut h = family::house_view(f);
         h.seat_here = family::seat_here(f, &self.3).map(|t| t["loc"].as_str().unwrap_or_default().to_string());
-        // Family In World off: the family does not live in the world
+        // legacyHost.js inWorld: Family In World off hides the family, said so.
+        // shortcut: livingWorld reads as on (the client keeps no uiPrefs; online is the enhanced lane, whose
+        // default is on). Upgrade when the client keeps the player's prefs.
         if self.3.settings.get("familyInWorld") != Some(&Value::Bool(true)) {
-            h.world_note.clear();
+            h.world_note =
+                "Your family is hidden because \"Family In World\" is off in Project Legacy's settings.".into();
         }
         Some(h)
     }
@@ -1128,8 +1133,7 @@ impl dfo_ui_social::family::FamilyState for Family {
 }
 
 /// familyPages.js `drawHallPage`'s row: `houseTitle` (yours marked), the model, generations (the blood's), remembered
-/// and fallen (`fallenOfHouse`), then how it ended or who carries it (`currentOf`).
-// shortcut: an ended line's day is not said (the provider's `date`).
+/// and fallen (`fallenOfHouse`), then how it ended (on the provider's `date`) or who carries it (`currentOf`).
 fn hall_row(f: &Value, playing: Option<&Value>) -> dfo_ui_social::family::HallRow {
     use dfo_ui_social::family::{hall_line, HallRow, Model};
     let people: Vec<&Value> = f.get("people").and_then(Value::as_array).into_iter().flatten().collect();
@@ -1151,8 +1155,8 @@ fn hall_row(f: &Value, playing: Option<&Value>) -> dfo_ui_social::family::HallRo
     let word = dfo_tail::legacy::leaf::house_word(f.get("surname"));
     let title = if word.is_empty() { "The House".to_string() } else { format!("The House of {word}") };
     let yours = playing.is_some() && f.get("id") == playing;
-    let end = if f.get("ended").is_some_and(|e| !e.is_null()) {
-        "The line ended.".to_string()
+    let end = if let Some(at) = f.get("ended").filter(|e| !e.is_null()) {
+        at.as_f64().map_or("The line ended.".to_string(), |m| format!("The line ended on {}.", family::date_text(m)))
     } else {
         dfo_tail::legacy::family::current_of(f)
             .map(|h| format!("Carried by {}.", dfo_tail::legacy::family::person_name(h)))
