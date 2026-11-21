@@ -30,6 +30,9 @@ const THIEF_MOBILE_TYPE: u16 = 138;
 const WEREWOLF: u16 = 9;
 const WEREBOAR: u16 = 14;
 /// A peer's mobile id carries this bit: the server's foes never do.
+/// `src/net/wire.js` POSE_RIDE.Dragon.
+const POSE_RIDE_DRAGON: f64 = 3.0;
+
 const PEER_ID_BIT: u64 = 1 << 63;
 
 /// `classMobileType(name)`: a career's class-enemy MobileType (128 Mage .. 145 Knight); Thief for no class or one
@@ -70,6 +73,8 @@ pub struct PeerRow {
     pub an: i64,
     /// `wb`: 1 werewolf, 2 wereboar, 0 a person.
     pub beast: u8,
+    /// The look of the dragon it rides (`rd` POSE_RIDE.Dragon, `rc` 1 the Aetherbright), None off one.
+    pub dragon: Option<f64>,
     /// Its look, dressed with the server's kit; Null before an introduction says it.
     pub look: Value,
     /// Renown (`lv`) and guild tag (`gt`), the relay's stamps.
@@ -104,6 +109,7 @@ pub fn peer_rows<'a>(
                 moving: n("mv").is_some_and(|m| m != 0.0),
                 an: n("an").unwrap_or(0.0) as i64,
                 beast: n("wb").map_or(0, |b| b as u8),
+                dragon: (n("rd") == Some(POSE_RIDE_DRAGON)).then(|| n("rc").unwrap_or(0.0)),
                 look,
                 renown: p.lv.as_f64().filter(|v| *v >= 0.0).map(|v| v as u32),
                 guild_tag: p.gt.as_str().map(str::to_owned),
@@ -148,11 +154,13 @@ impl Peers {
         self.rows = rows;
     }
 
-    /// The peer standing as a class or beast sprite (`_syncMobilePeer`'s choice), or None for the doll.
+    /// The peer standing as a class or beast sprite (`_syncMobilePeer`'s choice), or None for the doll. A dragon's
+    /// rider stands as the dragon ([`Self::mounts`]), neither.
     fn mobile_type(&self, r: &PeerRow) -> Option<u16> {
         match r.beast {
             1 => Some(WEREWOLF),
             2 => Some(WEREBOAR),
+            _ if r.dragon.is_some() => None,
             // a peer with no look yet keeps the doll until its look lands (AUDIT CONTRIB S1)
             _ if self.sprites_on && r.look.is_object() => Some(class_mobile_type(r.look["class"].as_str())),
             _ => None,
@@ -184,10 +192,23 @@ impl Peers {
         out
     }
 
+    /// DRAGON1: each dragon's rider as the Dwarven Dragon's own sprite, its rider in the art, hovering at rest.
+    pub fn mounts(&self) -> Vec<crate::world::sections::MountRow> {
+        let rows = self.rows.iter().filter(|r| r.beast == 0).filter_map(|r| r.dragon.map(|look| (r, look)));
+        let row = |(r, look): (&PeerRow, f64)| crate::world::sections::MountRow {
+            feet: r.feet,
+            yaw: r.yaw,
+            moving: r.moving,
+            aloft: true,
+            look,
+        };
+        rows.map(row).collect()
+    }
+
     /// The doll peers for crate::sprites's dolls: id, dressed look and feet. A beast never stands as the person
     /// (BEAST-PEER): with no sprite it draws nothing.
     pub fn doll_peers(&self) -> Vec<(String, Value, [f64; 3])> {
-        let doll = |r: &&PeerRow| r.beast == 0 && self.mobile_type(r).is_none();
+        let doll = |r: &&PeerRow| r.beast == 0 && r.dragon.is_none() && self.mobile_type(r).is_none();
         self.rows.iter().filter(doll).map(|r| (r.id.clone(), r.look.clone(), r.feet)).collect()
     }
 
@@ -273,6 +294,20 @@ mod tests {
         assert_eq!(p.mobiles()[0].anim, MobileAnim::Attack { roll: 6 });
         p.set_rows(vec![row(5, true)]);
         assert_eq!(p.mobiles()[0].anim, MobileAnim::Move);
+    }
+
+    #[test]
+    fn a_dragons_rider_stands_as_the_dragon_never_its_class_or_doll() {
+        let mut p = Peers::default();
+        let rider =
+            PeerRow { id: "p1".into(), dragon: Some(1.0), look: json!({ "class": "Mage" }), ..PeerRow::default() };
+        let wolf = PeerRow { id: "p2".into(), dragon: Some(0.0), beast: 1, ..PeerRow::default() };
+        p.set_rows(vec![rider, wolf]);
+        let m = p.mounts();
+        assert_eq!(m.len(), 1, "a beast stands as the beast");
+        assert!(m[0].aloft && m[0].look == 1.0);
+        assert_eq!(p.mobiles().len(), 1, "only the werewolf's sprite");
+        assert!(p.doll_peers().is_empty());
     }
 
     #[test]

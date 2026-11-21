@@ -1187,8 +1187,16 @@ impl Client {
             dfo_trades::upkeep::horse_care_rules(enhanced, Some(&care)),
             dfo_trades::upkeep::wagon_upkeep_rules(enhanced, Some(&wagon)),
         ));
+        let staff_dragon = staff_dragon.then(|| self.combat.staff.dragon.look());
         self.panels.feed.saddle =
             self.scenes3.ride_frame(&hf, plus, staff_dragon, f64::from(self.cam.yaw), gallop, pref);
+        // the tamed dragons' bodies: mine (under me, waiting, flying) and the peers' riders; my seat reads mine drawn
+        let mounts = self.scenes3.mounts.iter().cloned().chain(self.peers.mounts());
+        self.world.scene.sections.mounts = mounts.collect();
+        if let Some((h, record)) = self.world.sections.first_mount.clone().filter(|_| self.scenes3.dragon_view.shown())
+        {
+            (self.scenes3.dragon_view.height, self.scenes3.dragon_view.record) = (h, record);
+        }
         // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);

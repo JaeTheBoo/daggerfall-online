@@ -6,8 +6,8 @@
 //! The keep is read off the save each frame ([`DragonKeepHost::read`]) and its doors pressed off the activation ray
 //! on the waiting dragon ([`DragonKeepHost::press`], by the interaction mode as HCC's horse is).
 //!
-//! Seams: the dragon's sprite (RemotePlayers' layer) is not drawn here; [`DragonView::pose`] is what a sprite pass
-//! would stand. The peers' dragons, the name prompt and the summon key are not stood yet.
+//! The dragons' bodies are drawn by crate::world::sections's mounts: [`DragonView::pose`] (mine under me) and
+//! [`DragonKeepHost::shown_feet`] (mine waiting or flying) are their rows.
 
 use dfo_events::dragon::body::{DRAGON_BODY_H, DRAGON_BODY_R};
 use dfo_events::dragon::keep::{dragon_keep_name, dragon_keep_text, keep_shown_at, DragonKeep};
@@ -38,6 +38,8 @@ pub struct DragonKeepHost {
     pub heading: f64,
     /// The keep as the save holds it (`entity.dragonKeep`), None with no dragon held.
     pub keep: Option<DragonKeep>,
+    /// The held dragon's look (`dragonLookOfItem`: 1 the Aetherbright).
+    pub look: f64,
 }
 
 impl DragonKeepHost {
@@ -58,7 +60,9 @@ impl DragonKeepHost {
     /// `keep()`: the save's keep (a fresh one for a dragon that has none), None with no dragon in the pack.
     pub fn read(&mut self, entity: Option<&Value>) {
         let items = entity.and_then(|e| e["items"].as_array());
-        let held = items.is_some_and(|i| dfo_events::dragon::mount::dragon_mount_of(i).is_some());
+        let mount = items.and_then(|i| dfo_events::dragon::mount::dragon_mount_of(i));
+        let held = mount.is_some();
+        self.look = mount.map_or(0.0, dfo_events::dragon::mount::dragon_look_of_item);
         self.keep = entity.filter(|_| held).map(|e| DragonKeep::restored(&e["dragonKeep"], &|it| it.clone()));
     }
 
@@ -70,11 +74,23 @@ impl DragonKeepHost {
         ground: &dyn Fn(f64, f64) -> Option<f64>,
         now: f64,
     ) -> Option<[f64; 3]> {
+        self.shown_feet(origin, ground, now).filter(|s| !s.1).map(|s| s.0)
+    }
+
+    /// `mineShown`: its feet as it shows at `now` (`back` metres behind its spot along its facing, `up` over the
+    /// ground while it flies) and whether it flies; None where nothing shows.
+    pub fn shown_feet(
+        &self,
+        origin: (i32, i32),
+        ground: &dyn Fn(f64, f64) -> Option<f64>,
+        now: f64,
+    ) -> Option<([f64; 3], bool)> {
         let k = self.keep.as_ref()?;
-        let shown = keep_shown_at(Some(k), now).filter(|s| !s.shape.moving)?;
+        let s = keep_shown_at(Some(k), now)?.shape;
         let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
-        let (x, z) = ((k.nx - cx) / SCENE_MAP_RATIO, (k.nz - cz) / SCENE_MAP_RATIO);
-        Some([x, ground(x, z).unwrap_or(0.0) + shown.shape.up, z])
+        let (x0, z0) = ((k.nx - cx) / SCENE_MAP_RATIO, (k.nz - cz) / SCENE_MAP_RATIO);
+        let (x, z) = (x0 - k.yaw.sin() * s.back, z0 - k.yaw.cos() * s.back);
+        Some(([x, ground(x, z).unwrap_or(0.0) + s.up, z], s.moving))
     }
 
     /// `targets` and `activate(key, distance, mode)`: an Activate on the waiting dragon's box. Out of reach says so;
@@ -134,6 +150,8 @@ impl DragonKeepHost {
 #[derive(Debug, Default)]
 pub struct DragonView {
     ridden: bool,
+    /// The ridden dragon's look (1 the Aetherbright).
+    pub look: f64,
     shown: bool,
     last_feet: Option<[f64; 3]>,
     /// The sprite's drawn height (m), kept from the last frame it stood.
@@ -145,10 +163,12 @@ pub struct DragonView {
 }
 
 impl DragonView {
-    /// `ride(player, items)`: whether I ride my dragon; answers the camera's seat over my feet (0 on none).
-    pub fn ride(&mut self, ridden: bool) -> f64 {
-        self.ridden = ridden;
-        if ridden {
+    /// `ride(player, items)`: the look of the dragon I ride (None on none); answers the camera's seat over my feet
+    /// (0 on none).
+    pub fn ride(&mut self, look: Option<f64>) -> f64 {
+        self.ridden = look.is_some();
+        self.look = look.unwrap_or(0.0);
+        if self.ridden {
             dragon_seat_over(self.height)
         } else {
             0.0
@@ -322,6 +342,12 @@ mod tests {
         k.read(Some(&json!({ "items": [{ "templateIndex": dragon }], "dragonKeep": keep })));
         let feet = k.waiting_feet((-40, 300), &|_, _| Some(2.0), 0.0);
         assert_eq!(feet, Some([20.0, 2.0, 0.0]), "past the Bay's west edge too");
+        let flight = dfo_events::dragon::keep::KeepFlight { kind: "in".into(), at: 0.0 };
+        k.keep.as_mut().unwrap().flight = Some(flight);
+        let (fly, moving) = k.shown_feet((-40, 300), &|_, _| Some(2.0), 100.0).unwrap();
+        assert!(moving && fly[1] > 2.0, "flying in, drawn in the air: {fly:?}");
+        assert_eq!(k.waiting_feet((-40, 300), &|_, _| Some(2.0), 100.0), None, "no press on it in the air");
+        k.keep.as_mut().unwrap().flight = None;
         let open = |_: [f64; 3], _: [f64; 3], _: f64| f64::INFINITY;
         let mut out = HostOut::default();
         let far = [20.0, 3.5, -10.0];
@@ -343,7 +369,7 @@ mod tests {
         k.door("call", None, &mut out);
         assert_eq!(out.intents.len(), 1);
         let mut v = DragonView::default();
-        assert!(v.ride(true) > 0.0);
+        assert!(v.ride(Some(0.0)) > 0.0);
         v.frame([0.0; 3], 0.0, false, 0.016);
         assert!(!v.shown() && v.aura_lift() == 0.0);
         v.frame([0.0; 3], 0.0, true, 0.016);

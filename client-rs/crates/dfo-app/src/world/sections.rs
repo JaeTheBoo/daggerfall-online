@@ -12,8 +12,10 @@ use dfo_actors::enemy::dragon::{DWARVEN_DRAGON_ARCHIVE, DWARVEN_DRAGON_FRAMES};
 use dfo_assets::baseimage::get_color32;
 use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
+use dfo_events::dragon::brain::DRAGON_MODE_GROUND;
+use dfo_events::dragon::mount::{dragon_archive_of, AETHERBRIGHT_ARCHIVE};
 use dfo_events::siege::link::{siege_npc_shown, SiegeNpc};
-use dfo_hosts::foes::dragon::{dragon_act, Blow, DRAGON_SCALE};
+use dfo_hosts::foes::dragon::{dragon_act, Blow, DragonShown, DRAGON_KEEP_SCALE, DRAGON_SCALE};
 use dfo_hosts::foes::siege::{siege_npc_act, siege_npc_look};
 use dfo_hosts::foes::{boss_frame, Act};
 use dfo_hosts::land::camps::{camp_lights, Fire};
@@ -41,6 +43,18 @@ pub struct DragonRow {
     pub hurt_at: f64,
 }
 
+/// A tamed dragon's body (src/scenes/dragonKeepHost.js `body`, dragonViewHost.js's puppet): its feet, facing,
+/// whether it walks, whether it rests in the air (a ridden one hovers, a waiting one stands), and its look (1 the
+/// Aetherbright).
+#[derive(Clone, Debug, PartialEq)]
+pub struct MountRow {
+    pub feet: [f64; 3],
+    pub yaw: f64,
+    pub moving: bool,
+    pub aloft: bool,
+    pub look: f64,
+}
+
 /// A camp's fire: its spot on the ground and whether it burns.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CampRow {
@@ -63,6 +77,8 @@ pub struct SectionRows {
     /// The siege's fighters (the relay's `sn` rows); the ground under them is the place's.
     pub siege: Vec<SiegeNpc>,
     pub dragon: Option<DragonRow>,
+    /// The tamed dragons: my ridden one first while the camera is out of my head, then my keep's and the peers'.
+    pub mounts: Vec<MountRow>,
     pub camps: Vec<CampRow>,
     pub lighthouses: Vec<LighthouseRow>,
     /// A burning ship's deck fires, in the scene.
@@ -79,6 +95,7 @@ impl SectionRows {
         broker
             || !self.siege.is_empty()
             || self.dragon.is_some()
+            || !self.mounts.is_empty()
             || !self.camps.is_empty()
             || !self.flames.is_empty()
             || !self.sisters.is_empty() // pkg-panels-open
@@ -102,6 +119,8 @@ pub struct Sections {
     /// The lighthouse's tower and its beacon's fire are up as keyed meshes (their pictures with them).
     towers_up: bool,
     pub broker_cage: crate::hosts::broker_trade::CageDraw, // pkg-panels-trade
+    /// The first mount's drawn height (m) and record ("record#frame"), for my dragon's seat and aura.
+    pub first_mount: Option<(f64, String)>,
 }
 
 /// Mover keys of the lighthouse's tower and fire (the boats' start at 0xB0A7_0000_0000).
@@ -221,8 +240,8 @@ impl Sections {
 
     fn art(&mut self, arena2: &Path, archive: u16, upload: &mut Vec<TextureData>) -> Option<&Art> {
         let art = self.art.entry(archive).or_insert_with(|| {
-            let art = if archive == DWARVEN_DRAGON_ARCHIVE as u16 {
-                read_dragon(upload)
+            let art = if archive == DWARVEN_DRAGON_ARCHIVE as u16 || archive == AETHERBRIGHT_ARCHIVE as u16 {
+                read_dragon(archive, upload)
             } else {
                 read(arena2, archive, upload)
             };
@@ -276,6 +295,21 @@ impl Sections {
             if let Some(mut f) = self.body(arena2, archive, &act, d.yaw, d.feet, eye, Behaviour::General, upload) {
                 f.size = f.size.map(|v| v * DRAGON_SCALE);
                 f.base = d.feet;
+                frames.push(f);
+            }
+        }
+        // The tamed dragons (dragonKeepHost.js body at DRAGON_KEEP_SCALE): walking, hovering, or on the ground.
+        self.first_mount = None;
+        for (i, m) in rows.mounts.iter().enumerate() {
+            let ground_mode = DragonShown { md: DRAGON_MODE_GROUND, ..Default::default() };
+            let act = dragon_act((!m.aloft).then_some(&ground_mode), now_ms, None, m.moving, f64::NEG_INFINITY);
+            let archive = dragon_archive_of(m.look) as u16;
+            if let Some(mut f) = self.body(arena2, archive, &act, m.yaw, m.feet, eye, Behaviour::General, upload) {
+                f.size = f.size.map(|v| v * DRAGON_KEEP_SCALE);
+                f.base = m.feet;
+                if i == 0 {
+                    self.first_mount = Some((f.size[1], format!("{}#{}", f.record, f.frame)));
+                }
                 frames.push(f);
             }
         }
@@ -386,13 +420,17 @@ fn read(arena2: &Path, archive: u16, upload: &mut Vec<TextureData>) -> Option<Ar
     Some(Art { sizes: RecordSizes::from_texture(&tex), frames, native })
 }
 
-/// The Dwarven Dragon's pictures (`1800_<record>-<frame>.png`), each record sized by its first frame.
-fn read_dragon(upload: &mut Vec<TextureData>) -> Option<Art> {
+/// The Dwarven Dragon's pictures (`1800_<record>-<frame>.png`), each record sized by its first frame; the
+/// Aetherbright's (`archive` 1801) are the same PNGs under the turned palette (dwarvenDragonShiny.js aetherbrightPng).
+fn read_dragon(archive: u16, upload: &mut Vec<TextureData>) -> Option<Art> {
     let dir = dragon_dir();
+    let shiny = archive == AETHERBRIGHT_ARCHIVE as u16;
     let (mut sizes, mut native) = (Vec::new(), Vec::new());
     for (r, &n) in DWARVEN_DRAGON_FRAMES.iter().enumerate() {
         for f in 0..n {
-            let img = crate::panels::decode_png(&dir.join(format!("{DWARVEN_DRAGON_ARCHIVE}_{r}-{f}.png"))).ok()?;
+            let bytes = std::fs::read(dir.join(format!("{DWARVEN_DRAGON_ARCHIVE}_{r}-{f}.png"))).ok()?;
+            let bytes = if shiny { dfo_mobiles::dragon_shiny::aetherbright_png(&bytes) } else { bytes };
+            let img = crate::panels::decode_png_bytes(&bytes).ok()?;
             if f == 0 {
                 native.push((img.width as i32, img.height as i32));
                 sizes.push(RecordSize {
@@ -404,12 +442,7 @@ fn read_dragon(upload: &mut Vec<TextureData>) -> Option<Art> {
             // TextureData's rows run bottom-up; a PNG's run top-down.
             let row = img.width as usize * 4;
             let rgba = img.rgba.chunks_exact(row).rev().flatten().copied().collect();
-            upload.push(TextureData::plain(
-                TexKey::new(DWARVEN_DRAGON_ARCHIVE as u16, r as u16, f as u16),
-                img.width,
-                img.height,
-                rgba,
-            ));
+            upload.push(TextureData::plain(TexKey::new(archive, r as u16, f as u16), img.width, img.height, rgba));
         }
     }
     let frames = DWARVEN_DRAGON_FRAMES.iter().map(|&n| n as u32).collect();

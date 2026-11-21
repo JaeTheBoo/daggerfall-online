@@ -86,6 +86,9 @@ pub struct Scenes3Hosts {
     pub dragon_cam: dragon::DragonCam,
     /// The waiting dragon's feet this frame, outdoors (None where it does not stand still).
     pub dragon_feet: Option<[f64; 3]>,
+    /// My tamed dragon's bodies this frame (crate::world::sections's mounts): under me out of my head, then waiting
+    /// or flying.
+    pub mounts: Vec<crate::world::sections::MountRow>,
     pub witches: witches::WitchesHost,
     pub monuments: monument::Monuments,
     pub aurum: aurum::AurumHost,
@@ -165,6 +168,7 @@ impl Scenes3Hosts {
             dragon_view: Default::default(),
             dragon_cam: Default::default(),
             dragon_feet: None,
+            mounts: Vec::new(),
             witches: Default::default(),
             broker: Default::default(), // pkg-panels-trade
             gate_card: None,            // pkg-panels-open
@@ -458,6 +462,28 @@ impl Scenes3Hosts {
         self.raid_sites_frame(f, here);
     }
 
+    /// dragonViewHost.js `frame` and dragonKeepHost.js `frameBatches`: my dragon under me, then my keep's where it
+    /// waits or flies (outdoors, within DRAGON_KEEP_DRAW_R of the eye).
+    fn stand_mounts(&mut self, f: &HostFrame) {
+        use crate::world::sections::MountRow;
+        let ridden = self.dragon_view.pose.map(|(feet, yaw, moving)| MountRow {
+            feet,
+            yaw,
+            moving,
+            aloft: true,
+            look: self.dragon_view.look,
+        });
+        let origin = f.loaded.and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| f.outside);
+        let ground = |x, z| f.ground_at(x, z);
+        let near =
+            |p: &[f64; 3]| (p[0] - f.eye[0]).hypot(p[2] - f.eye[2]) <= dfo_hosts::foes::dragon::DRAGON_KEEP_DRAW_R;
+        let (k, look) = (&self.dragon_keep, self.dragon_keep.look);
+        let waiting = origin.and_then(|o| k.shown_feet(o, &ground, f.wall_ms)).filter(|(p, _)| near(p));
+        let yaw = k.keep.as_ref().map_or(0.0, |k| k.yaw);
+        let waiting = waiting.map(|(feet, moving)| MountRow { feet, yaw, moving, aloft: moving, look });
+        self.mounts = ridden.into_iter().chain(waiting).collect();
+    }
+
     /// The active raid's places in the town stood on my pixel, found once a raid.
     fn raid_sites_frame(&mut self, f: &HostFrame, here: Option<(i32, i32)>) {
         let key = self.raid_word.as_ref().filter(|r| r.active).map(|r| r.key.as_str());
@@ -472,13 +498,13 @@ impl Scenes3Hosts {
 
     /// The ride's frame (exterior.js's saddle step, then the dragon's view): the rider put on foot indoors, the
     /// saddle's pace and read, and my dragon under me. `plus` the Enhanced Plus skin (the panel's gate), `staff_dragon`
-    /// an Admin's `/dragon`, `yaw` the camera's, `gallop` the run held, `pref` the panel's choice (`saddlePanel`).
-    /// Answers the panel's data, None out of the saddle.
+    /// an Admin's `/dragon` (its look), `yaw` the camera's, `gallop` the run held, `pref` the panel's choice
+    /// (`saddlePanel`). Answers the panel's data, None out of the saddle.
     pub fn ride_frame(
         &mut self,
         f: &HostFrame,
         plus: bool,
-        staff_dragon: bool,
+        staff_dragon: Option<f64>,
         yaw: f64,
         gallop: bool,
         pref: &str,
@@ -502,9 +528,11 @@ impl Scenes3Hosts {
             .frame(plus && f.outside, self.ride.word(), &ride, horse, wagon, supplies, f.paused, false)
             .cloned();
         self.saddle.mounted_ms = read.as_ref().map(|_| self.saddle.mounted_ms.unwrap_or(f.wall_ms));
-        self.dragon_cam.seat = self.dragon_view.ride(self.ride.mode == TransportMode::Dragon || staff_dragon);
+        let ridden = (self.ride.mode == TransportMode::Dragon).then_some(self.dragon_keep.look).or(staff_dragon);
+        self.dragon_cam.seat = self.dragon_view.ride(ridden);
         // DRAGON-POV: my dragon at my feet while the camera is out of the head
         self.dragon_view.frame(feet, yaw, self.dragon_cam.third(), f.dt);
+        self.stand_mounts(f);
         let saddle = read?;
         Some(dfo_ui_enhanced::play::saddle::SaddleData {
             saddle: Some(saddle),
@@ -627,18 +655,18 @@ pub(crate) mod tests {
     fn the_saddle_stands_only_astride_outdoors_and_a_door_puts_the_rider_on_foot() {
         let mut h = Scenes3Hosts::new(dfo_render::wgpu::TextureFormat::Rgba8Unorm, None);
         let f = frame_at(1000.0);
-        assert!(h.ride_frame(&f, true, false, 0.0, false, "auto").is_none(), "on foot");
+        assert!(h.ride_frame(&f, true, None, 0.0, false, "auto").is_none(), "on foot");
         h.ride.pick("Horse", false);
-        assert!(h.ride_frame(&f, false, false, 0.0, false, "auto").is_none(), "the panel is Enhanced Plus's");
-        let d = h.ride_frame(&f, true, false, 0.0, false, "auto").expect("astride");
+        assert!(h.ride_frame(&f, false, None, 0.0, false, "auto").is_none(), "the panel is Enhanced Plus's");
+        let d = h.ride_frame(&f, true, None, 0.0, false, "auto").expect("astride");
         assert_eq!((d.saddle.unwrap().mode.as_str(), d.since), ("Horse", Some(0.0)));
         let later = frame_at(3000.0);
-        assert_eq!(h.ride_frame(&later, true, false, 0.0, false, "auto").unwrap().since, Some(2000.0));
+        assert_eq!(h.ride_frame(&later, true, None, 0.0, false, "auto").unwrap().since, Some(2000.0));
         let indoors = HostFrame { outside: false, ..frame_at(4000.0) };
-        assert!(h.ride_frame(&indoors, true, false, 0.0, false, "auto").is_none());
+        assert!(h.ride_frame(&indoors, true, None, 0.0, false, "auto").is_none());
         assert_eq!(h.ride.word(), "Foot");
         h.ride.pick("Dragon", true);
-        h.ride_frame(&f, true, false, 0.0, false, "auto");
-        assert!(h.dragon_view.ride(true) > 0.0 && !h.dragon_view.shown(), "ridden, but only first person here");
+        h.ride_frame(&f, true, None, 0.0, false, "auto");
+        assert!(h.dragon_view.ride(Some(0.0)) > 0.0 && !h.dragon_view.shown(), "ridden, but only first person here");
     }
 }
