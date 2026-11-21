@@ -46,7 +46,7 @@ pub struct Sprites {
     seen: HashMap<u64, MobileAnim>,
     latched: HashMap<u64, MobileAnim>,
     /// pkg-dungeon: each peer's doll as drawn: its look's key, its texture record and its size.
-    dolls: HashMap<String, (String, u16, [f64; 2])>,
+    dolls: HashMap<String, (String, u16, [f64; 2], dfo_render::armory_pose::Figure)>,
     doll_seq: u16,
     /// pkg-dungeon: the dolls' textures replaced or left, for the client to let go.
     dolls_gone: Vec<TexKey>,
@@ -229,11 +229,12 @@ impl Sprites {
                     self.dolls_gone.push(TexKey::new(DOLL_ARCHIVE, old.1, 0));
                 }
                 self.doll_seq = self.doll_seq.wrapping_add(1);
-                upload.push(TextureData::plain(TexKey::new(DOLL_ARCHIVE, self.doll_seq, 0), w, h, rgba));
                 let size = [PEER_HEIGHT * f64::from(w) / f64::from(h), PEER_HEIGHT];
-                self.dolls.insert(id.clone(), (key, self.doll_seq, size));
+                let fig = doll_figure(&rgba, w as usize, h as usize, PEER_HEIGHT);
+                upload.push(TextureData::plain(TexKey::new(DOLL_ARCHIVE, self.doll_seq, 0), w, h, rgba));
+                self.dolls.insert(id.clone(), (key, self.doll_seq, size, fig));
             }
-            let (_, record, size) = self.dolls[id];
+            let (_, record, size, _) = self.dolls[id];
             frames.push((
                 None,
                 SpriteFrame { archive: DOLL_ARCHIVE, record, frame: 0, size, mirror: false, base: *feet },
@@ -248,9 +249,32 @@ impl Sprites {
         self.dolls.len()
     }
 
+    /// pkg-dungeon: peer `id`'s figure as its doll is drawn (peerRiders.js `figureOf`), None while none is.
+    pub fn figure_of(&self, id: &str) -> Option<&dfo_render::armory_pose::Figure> {
+        self.dolls.get(id).map(|d| &d.3)
+    }
+
     /// pkg-dungeon: the dolls' textures replaced or left since the last take.
     pub fn take_dolls_gone(&mut self) -> Vec<TexKey> {
         std::mem::take(&mut self.dolls_gone)
+    }
+}
+
+/// pkg-dungeon: peerRiders.js `figureOf` for a doll: its quad stands on the feet (base 0, no shift), `tall` metres over
+/// its `h` pixels, and the body's marks read off its picture (`rgba` top-down, as sprite_marks reads bottom-up).
+fn doll_figure(rgba: &[u8], w: usize, h: usize, tall: f64) -> dfo_render::armory_pose::Figure {
+    let colors: Vec<u32> = (0..h)
+        .rev()
+        .flat_map(|r| {
+            rgba[r * w * 4..(r + 1) * w * 4].chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+        })
+        .collect();
+    dfo_render::armory_pose::Figure {
+        base: 0.0,
+        mpp: tall / h.max(1) as f64,
+        beast: false,
+        marks: dfo_render::armory_pose::sprite_marks(&colors, w, h, true, 1.0),
+        shift: Some(0.0),
     }
 }
 
@@ -384,5 +408,22 @@ mod tests {
         s.update(&mobiles[..1], 0.1, [0.0, 1.7, -5.0], &mut up, &|_| false);
         assert_eq!(up.len(), n, "an archive is read once");
         assert_eq!(s.shown.len(), 1, "a mobile gone is forgotten");
+    }
+
+    #[test]
+    fn a_dolls_figure_stands_on_its_feet_and_poses_a_kit() {
+        // a solid body 20 px wide, 80 tall, in a 40 x 100 picture
+        let (w, h) = (40usize, 100usize);
+        let mut rgba = vec![0u8; w * h * 4];
+        for y in 10..90 {
+            for x in 10..30 {
+                rgba[(y * w + x) * 4 + 3] = 255;
+            }
+        }
+        let fig = doll_figure(&rgba, w, h, 1.8);
+        assert!(fig.base == 0.0 && (fig.mpp - 0.018).abs() < 1e-12 && !fig.beast);
+        let mut pose = dfo_render::armory_pose::Pose::default();
+        assert!(dfo_render::armory_pose::pose_from_figure(&fig, &mut pose));
+        assert!(pose.card, "a sprite's pose is a card's");
     }
 }

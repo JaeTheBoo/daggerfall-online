@@ -1414,6 +1414,14 @@ impl Client {
                     .and_then(|a| serde_json::to_value(a).ok()),
                 ..Default::default()
             };
+            // pkg-dungeon: each peer's doll as drawn, for its kit's pose (auraHost.js peerPose's figureOf)
+            let figs = &mut self.magic.aura.figures;
+            figs.clear();
+            for p in &self.magic.feed.aura.peers {
+                if let Some(f) = self.sprites.figure_of(&p.id) {
+                    figs.insert(p.id.clone(), f.clone());
+                }
+            }
         }
         let (view, player) = (self.source.view(), self.source.player());
         let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
