@@ -808,6 +808,23 @@ impl Client {
                     o.driver.body_peeks.extend(back);
                 }
                 o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
+                // pkg-dungeon: an equip pressed online lays the piece on the save and the pack; a refused wear lays
+                // the server's set back
+                let laid = self.combat.gs.game.laid.take();
+                if let (Some(save), Some(p)) = (o.driver.entity.as_mut(), o.world.player_mut()) {
+                    for i in &frame_intents {
+                        match i {
+                            dfo_intent::Intent::Equip { item } => crate::hosts::gs::wear::equip(save, p, *item, true),
+                            dfo_intent::Intent::Unequip { item } => {
+                                crate::hosts::gs::wear::equip(save, p, *item, false)
+                            }
+                            _ => {}
+                        }
+                    }
+                    if let Some(w) = laid {
+                        crate::hosts::gs::wear::lay_back(save, p, &w);
+                    }
+                }
                 // pkg-dungeon: the worn set live off the pack; a change tells the wear host (equip listener)
                 if let (Some(save), Some(p)) = (o.driver.entity.as_ref(), dfo_intent::WorldSource::player(&o.world)) {
                     let pack: Vec<(u64, Option<u8>)> = p.items.iter().map(|i| (i.id, i.worn)).collect();
