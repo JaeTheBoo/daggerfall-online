@@ -732,6 +732,17 @@ impl Client {
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
+        // hosts3-sends: the corpse window's presses over a dungeon layout body (`corpse:N`) go to the room's claims
+        let free = self.windows.corpse.window.open.is_none();
+        let mut claims = Vec::new();
+        for i in &frame_intents {
+            if let dfo_intent::Intent::Ui(a) = i {
+                if a.screen == crate::hosts::windows::corpse::SCREEN {
+                    self.dungeon.room.door(a, free, &mut claims);
+                }
+            }
+        }
+        claims.into_iter().for_each(|i| self.input.push(i));
         // pkg-dungeon: the corpse window's Activate and presses, as intents for the held bodies' claims and peeks
         {
             let e = self.source.view().pose.eye.map(f64::from);
@@ -739,8 +750,28 @@ impl Client {
             let bodies = &self.gs.bodies;
             let shut = |k: u64| bodies.of(k).is_some_and(|b| b.shut);
             let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
+            let pool = &self.combat.gs.game.pool;
+            let fates: Vec<(u64, bool, u16, u8)> =
+                pool.keys().into_iter().filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg))).collect();
+            self.windows.corpse.pool_frame(&fates, dt);
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                for (from, d) in o.driver.body_answers.drain(..) {
+                    if d.get("br").is_some() {
+                        self.dungeon.bodies.answer_frame(&from, &d);
+                        continue;
+                    }
+                    let asker = o.world.near.iter().find(|(id, _)| *id == from).map(|p| p.1);
+                    let back = self.dungeon.own_bodies.heard(&from, &d, asker, None, self.clock_ms);
+                    // a verdict frame is handed to the hit lane now: its flight is settled as sent
+                    if back.as_ref().is_some_and(|f| f.get("bv").is_some()) {
+                        self.dungeon.own_bodies.frame_settled();
+                    }
+                    o.driver.body_peeks.extend(back);
+                }
+                o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
+            }
         }
         // pkg-dungeon
         if pressed {
@@ -1138,6 +1169,19 @@ impl Client {
         // hosts3-scenes
         if let Some(art) = self.screens.art.as_mut() {
             self.scenes3.sheet.draw(gpu, target, (width, height), &self.combat.staff.flat, art);
+        }
+        // pkg-dungeon: the corpse window's plaque over the open body's composed list (classicLootPanel.js)
+        if let (Some(crate::hosts::windows::corpse::BodyRef::Held(k)), Some(art)) =
+            (self.windows.corpse.window.open.as_ref(), self.screens.art.as_mut())
+        {
+            if let Some(b) = self.gs.bodies.of(*k).filter(|b| b.filled) {
+                let f = crate::hosts::windows::corpse::plaque_of("Corpse", &b.list, &|_| false);
+                let mut q = dfo_ui::Quads::new();
+                let m = dfo_ui::native::native_metrics(f64::from(width), f64::from(height));
+                let reticle = Some(dfo_ui::native::NATIVE_H / 2.0);
+                dfo_ui_cards::loot_panel::draw_loot_panel(&mut q, m, &art.fonts[3], &f, None, None, reticle, None);
+                art.ui.draw(gpu, target, width, height, &q, None);
+            }
         }
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();

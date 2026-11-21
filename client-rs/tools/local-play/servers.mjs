@@ -29,6 +29,10 @@ const SPELLS = [7, 5];
 const MINIFLARE = '4.20260730.0';
 // The game server runs the open country and the towns too (src/net/gsReach.js), so a town's cell room is seated.
 const GS_REACH = 'all';
+// LOCAL_PLAY_START=dungeon (local test servers only): the save stands in Privateer's Hold, the start dungeon, so the
+// run can fight a foe the game server holds and claim its body's loot. Unset, the save is the town's, as before.
+const START = process.env.LOCAL_PLAY_START === 'dungeon' ? 'dungeon' : 'town';
+const HOLD = { pixel: { x: 109, y: 158 }, mapId: 187853213 };
 
 const out = process.argv[2];
 if (!out) throw new Error('usage: node servers.mjs <out.json>');
@@ -56,7 +60,8 @@ const ITEMS = [
   { id: 9001, group: 'Weapons', templateIndex: 120, material: 3, equipSlot: 19, stackCount: 1, currentCondition: 3000, maxCondition: 3200 },
   { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
 ];
-layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, position: { mapPixel: PIXEL }, spells: SPELLS, items: ITEMS });
+const place = START === 'dungeon' ? { locationKey: 'dungeon:5', position: [0, 0, 0], dungeon: HOLD } : { position: { mapPixel: PIXEL } };
+layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, ...place, spells: SPELLS, items: ITEMS });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;
@@ -120,7 +125,7 @@ const mf = new Miniflare({
 });
 const relayPort = Number(new URL(String(await mf.ready)).port);
 
-const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: PIXEL };
+const run = { account: accountUrl, relay: `ws://${HOST}:${relayPort}`, gs: `ws://${HOST}:${gsPort}`, handle: HANDLE, password: PASSWORD, character: who.character, pixel: START === 'dungeon' ? HOLD.pixel : PIXEL, start: START };
 fs.writeFileSync(out, JSON.stringify(run, null, 2));
 console.log(`local servers up: ${JSON.stringify(run)}`);
 

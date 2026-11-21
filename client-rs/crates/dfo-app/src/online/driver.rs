@@ -107,6 +107,9 @@ pub struct Driver {
     tx: Sender<Done>,
     rx: Receiver<Done>,
     pub relay: Option<RelaySession>,
+    // pkg-dungeon: a peer's body's peek answers heard (owner, frame), and the peeks to send as hit frames
+    pub body_answers: Vec<(String, Value)>,
+    pub body_peeks: Vec<Value>,
     pub gs: Option<GsSession>,
     relay_socks: Box<dyn Sockets>,
     gs_socks: Box<dyn Sockets>,
@@ -280,6 +283,8 @@ impl Driver {
             tx,
             rx,
             relay: None,
+            body_answers: Vec::new(),
+            body_peeks: Vec::new(),
             gs: None,
             relay_socks: cfg.relay_socks,
             gs_socks: cfg.gs_socks,
@@ -589,8 +594,20 @@ impl Driver {
             self.mint(false, sock, room);
         }
         let Some(r) = self.relay.as_mut() else { return };
+        // pkg-dungeon: the body reader's peeks ride the hit lane (bodyLootHost.js update's `hit(peekFrame)`)
+        for p in self.body_peeks.drain(..) {
+            r.send_hit(&p, now);
+        }
         for e in r.take_events() {
             world.heard_relay(&e);
+            // pkg-dungeon: a hit frame with records answers a peek (bodyLootHost.js onHit's `br`)
+            if let Event::Feature { on: "onHit", args } = &e {
+                if let (Some(from), Some(d)) = (args.first().and_then(Value::as_str), args.get(1)) {
+                    if ["br", "bp", "bq"].iter().any(|k| d.get(*k).is_some_and(Value::is_array)) {
+                        self.body_answers.push((from.to_owned(), d.clone()));
+                    }
+                }
+            }
             // gsout: the referee's word, for the PvP hosts
             if let Event::Feature { on: "onWildRef", args } = &e {
                 self.wref.extend(args.first().cloned());

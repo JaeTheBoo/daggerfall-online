@@ -31,6 +31,7 @@ pub fn lay_rows(scene: &mut WorldScene, mut rows: SceneRows, eg_hall: bool, orig
             staff_boss: f.staff_boss,
             phase: f.phase,
             glint: f.glint,
+            bg: f.bg,
         })
         .collect();
     // the court rows' own list (COURTS under the night's plan) is the floor's constant here
@@ -85,6 +86,7 @@ mod tests {
             staff_boss: false,
             phase: 1.0,
             glint: None,
+            bg: 0,
         };
         let rows = SceneRows {
             scene: Default::default(),

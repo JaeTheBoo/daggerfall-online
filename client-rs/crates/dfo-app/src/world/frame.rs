@@ -59,6 +59,8 @@ pub struct FoeTells {
     pub staff_boss: bool,
     pub phase: f64,
     pub glint: Option<[f64; 4]>,
+    /// pkg-dungeon: the body's fate the runner told (`bg`), 0 while it lies.
+    pub bg: u8,
 }
 
 /// What stands in the world beside the place, the mobiles and the weather.

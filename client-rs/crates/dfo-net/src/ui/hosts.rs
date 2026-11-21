@@ -73,9 +73,12 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &HostBooks) -> Option<Ui
             Some(word) if word.is_object() => UiRoute::RelaySend { send: "send_delve", arg: word },
             _ => UiRoute::Refused,
         },
+        // roomLootHost.js: a take on a room's container leaves in the claimer's word (roomLoot.js claimWord), which
+        // names the container's terms and base off its room state; the app holds no room state for a layout body yet
+        ("room", "claim") => UiRoute::Unported("roomLootHost.js: the claim word over the container's room state"),
         ("caravan", _) => UiRoute::Unported(CARAVAN),
         ("dragon", _) => UiRoute::Unported(DRAGON),
-        ("aurum" | "quest" | "delve", _) => UiRoute::Refused,
+        ("aurum" | "quest" | "delve" | "room", _) => UiRoute::Refused,
         _ => return None,
     };
     Some(r)
