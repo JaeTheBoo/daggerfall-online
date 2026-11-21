@@ -76,6 +76,11 @@ impl DungeonLed {
         self.door && self.held.contains(&dungeon_led_number(f.seq))
     }
 
+    /// Whether the server holds the foe of led number `n` (a maul's verdict names its foes so).
+    pub fn holds(&self, n: i64) -> bool {
+        self.door && self.held.contains(&n)
+    }
+
     /// `mine(f)`: my own foe the server holds, with no blow of the server's landing on it now.
     fn mine(&self, f: &LedFoe) -> bool {
         let n = dungeon_led_number(f.seq);

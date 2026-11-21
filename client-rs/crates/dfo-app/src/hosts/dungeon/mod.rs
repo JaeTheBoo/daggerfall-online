@@ -9,8 +9,9 @@
 //! The dungeon's collider is the motor's (dfo-motor `Collider`) over the place's meshes, as the JS host bakes its own.
 
 pub mod abyss;
-// shortcut: the hit frames' digests and answers, the game server's hold word and the room's verdicts have no feed
-// field in dfo-app yet, so these hosts' doors for them stand unread; drop the allows once the feed hands them in.
+// shortcut: hosts::gs feeds the game server's hold word, its told blows and its bodies' digests; the peeks' answers
+// (the relay's hit frames), the dungeon foe pool's own calls (kept, land, list: hostCombat's) and the room's verdicts
+// have no feed in dfo-app yet, so those doors stand unread; drop the allows once they are fed.
 #[allow(dead_code)]
 pub mod body_loot;
 pub mod bounty_pack;

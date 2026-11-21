@@ -7,5 +7,6 @@
 pub mod combat;
 pub mod dungeon;
 pub mod exterior;
+pub mod gs;
 pub mod living;
 pub mod quest;
