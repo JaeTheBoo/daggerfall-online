@@ -40,6 +40,8 @@ pub struct WayDoor {
     /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
     pub cell: [i32; 2],
     pub map_id: u32,
+    /// The building's record (its BuildingData: type, faction, quality), on a town's building door.
+    pub building: Option<super::context::Building>,
 }
 
 /// A static door at `matrix` moved by `by`, as enterExit.js reads one.
@@ -90,13 +92,23 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             let Some(rmb) = &block.rmb_block else { continue };
             // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
             let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
-            let way = |door, kind, record| WayDoor {
+            let fh = &rmb.fld_header;
+            let building_of = |record: u32| {
+                let n = fh.building_data_list.len().min(fh.num_block_data_records as usize);
+                fh.building_data_list[..n].get(record as usize).map(|b| super::context::Building {
+                    building_type: f64::from(b.building_type),
+                    faction_id: f64::from(b.faction_id),
+                    quality: f64::from(b.quality),
+                })
+            };
+            let way = |door, kind, record: u32| WayDoor {
                 door,
                 kind,
                 block: name.clone(),
                 record,
                 cell: [x as i32, y as i32],
                 map_id,
+                building: (kind == DoorType::Building).then(|| building_of(record)).flatten(),
             };
             for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {
                 let room = s.door_type == DoorType::Building && dfo_scene::interior::has_interior(rmb, s.record_index);
@@ -124,7 +136,12 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
 pub struct Room {
     pub doors: Vec<Door>,
     pub markers: Vec<[f64; 3]>,
+    /// The treasure markers (interiorContext.js treasureMarkers: INTERIOR_MARKER.TREASURE, 19).
+    pub treasure: Vec<[f64; 3]>,
 }
+
+/// interiorLayout.js INTERIOR_MARKER.TREASURE.
+const MARKER_TREASURE: u16 = 19;
 
 /// The room of `block`'s subrecord `record`, laid as dfo-scene's load_interior lays it.
 pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> {
@@ -140,7 +157,8 @@ pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> 
     let model_of = |id| kit.model(id).map(|m| InteriorModel { lowest_y: lowest_y(&m.positions), doors: doors.of(id) });
     let laid = layout_interior(rmb, index, record as usize, model_of)?;
     let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
-    Ok(Room { doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(), markers: markers.collect() })
+    let treasure = laid.markers.iter().filter(|m| m.record == MARKER_TREASURE).map(|m| m.pos).collect();
+    Ok(Room { doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(), markers: markers.collect(), treasure })
 }
 
 /// A Bay dungeon's exit doors in its frame, laid as places.rs lays it (the online world's size).
