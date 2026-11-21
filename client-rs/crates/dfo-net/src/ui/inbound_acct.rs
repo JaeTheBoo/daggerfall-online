@@ -386,6 +386,75 @@ impl AcctBook {
     }
 }
 
+pub use dfo_rulesd::systems::questlines::line_rows::LineRow;
+
+/// qlLineRunner.js `rows()` over the save's quest envelope (`quest.questlines.lines`, the runner's snapshot), read as
+/// the layer's `restore` reads it (dfo-quest layer.rs restore_lines), through dfo-rulesd line_rows::rows.
+// shortcut: no quest machine runs here, so a begun line's step stands as running (CLIENT-DECIDES); the needs (Renown,
+// the Starfall, the rule switches) read as not holding, and the claims' refusals as none. Upgrade when the quest
+// bridge's questLog reaches the client.
+pub fn ql_line_rows(record: &Value) -> Vec<LineRow> {
+    use dfo_quest::questlines::layer::LineRecord;
+    use dfo_quest::questlines::lines::{line_by_id, LineProbe, Need};
+    struct Probe<'a>(i64, &'a std::collections::BTreeMap<String, LineRecord>);
+    impl LineProbe for Probe<'_> {
+        fn level(&self) -> i64 {
+            self.0
+        }
+        fn line_done(&self, id: &str) -> bool {
+            self.1.get(id).is_some_and(|r| r.done)
+        }
+        fn online(&self) -> bool {
+            true
+        }
+        fn registered(&self) -> bool {
+            true
+        }
+        fn need(&self, _: Need) -> bool {
+            false
+        }
+    }
+    let mut lines = std::collections::BTreeMap::new();
+    for (id, r) in record.pointer("/quest/questlines/lines").and_then(Value::as_object).into_iter().flatten() {
+        let (Some(l), true) = (line_by_id(id), r.is_object()) else { continue };
+        let b = |k: &str| {
+            r.get(k).is_some_and(|v| !matches!(v, Value::Null | Value::Bool(false)) && v.as_f64() != Some(0.0))
+        };
+        let step = safe_int(r.get("step")).unwrap_or(0).clamp(0, l.steps.len() as i64) as usize;
+        let num = |k: &str| r.get(k).and_then(Value::as_f64).filter(|f| f.is_finite()).unwrap_or(0.0);
+        let map = |k: &str| r.get(k).and_then(Value::as_object);
+        lines.insert(
+            id.clone(),
+            LineRecord {
+                step,
+                done: b("done") || step >= l.steps.len(),
+                wait: num("wait"),
+                begun: num("begun"),
+                lettered: num("lettered"),
+                stalled: b("stalled"),
+                retry: b("retry"),
+                aside: b("aside"),
+                taken: true,
+                outcomes: map("outcomes")
+                    .map(|m| m.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
+                    .unwrap_or_default(),
+                claims: map("claims")
+                    .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect())
+                    .unwrap_or_default(),
+            },
+        );
+    }
+    let level = record.get("level").and_then(Value::as_f64).unwrap_or(1.0).max(1.0) as i64;
+    let probe = Probe(level, &lines);
+    // a begun line's step quest: running (see the shortcut above)
+    let running = |q: &str| {
+        lines
+            .iter()
+            .any(|(id, r)| !r.done && line_by_id(id).and_then(|l| l.steps.get(r.step)).is_some_and(|s| s.quest == q))
+    };
+    dfo_rulesd::systems::questlines::line_rows::rows(&lines, &probe, &|q| running(q).then_some(false), &|_, _| None)
+}
+
 /// A sky's Commit arguments: the ids, or one `["a", "b"]` list as the window's request prints it.
 fn sky_ids(args: &[String]) -> Vec<String> {
     match args {
@@ -859,5 +928,16 @@ mod tests {
         assert!(b.press(&ask("captain", "setTree", vec!["helm".into(), "x".into()])).is_some());
         assert_eq!(b.captain_tree.as_ref().map(Vec::len), Some(2));
         assert!(b.press(&ask("bank", "Close", vec![])).is_none());
+    }
+
+    #[test]
+    fn the_journal_reads_a_begun_line_from_the_save() {
+        let id = dfo_quest::questlines::lines::QL_LINES[0].id;
+        let rec = json!({ "level": 30, "quest": { "questlines": { "lines": { id: { "step": 1, "taken": true } } } } });
+        let rows = ql_line_rows(&rec);
+        let row = rows.iter().find(|r| r.id == id).expect("the begun line");
+        assert_eq!(row.state, "running");
+        assert_eq!(row.steps[0].state, "done");
+        assert_eq!(row.steps[1].state, "current");
     }
 }

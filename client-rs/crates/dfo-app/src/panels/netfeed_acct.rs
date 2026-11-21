@@ -617,10 +617,11 @@ fn skill_stand(sheet: &dfo_sheet::Character, e: &Value, id: usize) -> dfo_ui_sys
 
 /// src/ui/questlines/qlJournal.js's rewards waiting, from the save's quest envelope (src/scenes/quest/questBridge.js
 /// `snapshot().questlines`, systems/questlines/qlLayer.js `snapshot().offers`): each offer and its pieces.
-// shortcut: the quests' objectives, the lines and the ladders are the bridge's questLog, built by the quest machine on
-// this client (not on the wire, and the machine is not ported); only the offers show. A piece's stat and affix lines
+/// The lines from the save's runner snapshot (inbound_acct ql_line_rows).
+// shortcut: the quests' objectives and the ladders are the bridge's questLog, built by the quest machine on this client
+// (not on the wire, and the machine is not ported; qlLadders needs the quest lists' pools). A piece's stat and affix lines
 // (pieceStatWords, affixLine) are not read. Upgrade when the quest machine's questLog is ported.
-struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>);
+struct QlOffers(Vec<dfo_ui_systems::questlines::Offer>, Vec<dfo_ui_systems::questlines::QlEntry>);
 
 impl QlOffers {
     fn of(e: &Value) -> Self {
@@ -649,13 +650,47 @@ impl QlOffers {
                         .collect(),
                 })
                 .collect(),
+            dfo_net::ui::inbound_acct::ql_line_rows(e).iter().map(ql_line).collect(),
         )
     }
 }
 
 impl dfo_ui_systems::questlines::QlJournalState for QlOffers {
     fn entries(&self) -> Vec<dfo_ui_systems::questlines::QlEntry> {
-        self.0.iter().cloned().map(dfo_ui_systems::questlines::QlEntry::Offer).collect()
+        let mut v: Vec<_> = self.0.iter().cloned().map(dfo_ui_systems::questlines::QlEntry::Offer).collect();
+        v.extend(self.1.iter().cloned());
+        v
+    }
+}
+
+/// qlJournal.js `qlLineDetail`'s row: qlLineRunner.js `rows()` (inbound_acct ql_line_rows) as the journal's QlLine.
+fn ql_line(r: &dfo_net::ui::inbound_acct::LineRow) -> dfo_ui_systems::questlines::QlEntry {
+    use dfo_ui_systems::questlines::{QlEntry, QlLine, Step};
+    let text = |v: &Option<Value>| v.as_ref().and_then(Value::as_str).map(str::to_string);
+    QlEntry::Line {
+        title: r.title.into(),
+        line: QlLine {
+            lead: r.lead.into(),
+            giver: r.giver.into(),
+            state: r.state.into(),
+            opens: r.opens.clone(),
+            post: r.post.map(str::to_string),
+            steps: r
+                .steps
+                .iter()
+                .map(|s| Step {
+                    title: s.title.into(),
+                    state: s.state.into(),
+                    witnessed: s.witnessed,
+                    seen: s.seen,
+                    unseen: s.unseen,
+                    outcome: text(&s.outcome),
+                    refused: s.refused.clone(),
+                })
+                .collect(),
+            outcome: text(&r.outcome),
+            honour: r.honour.map(str::to_string),
+        },
     }
 }
 

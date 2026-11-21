@@ -831,6 +831,7 @@ dependencies = [
  "dfo-loot",
  "dfo-netrest",
  "dfo-powers",
+ "dfo-quest",
  "dfo-realm",
  "dfo-rulesc",
  "dfo-rulesd",
