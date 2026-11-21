@@ -590,6 +590,22 @@ impl Client {
             self.combat.gs.session = seat.and_then(|o| o.driver.gs.take());
             self.seat_lent = self.combat.gs.session.is_some();
         }
+        // hosts3-social: the party hosts' inputs online; nothing pings under a window or with no body
+        self.combat.feed.social.blocked = overlay || self.source.player().is_none();
+        let (place, at) = (self.source.view().place.clone(), self.source.view().pose.eye);
+        let me = self.source.player().map(|p| p.name.clone());
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let origin = match o.cast_frame() {
+                Some(crate::online::CastFrame::Cell(c)) => Some(c),
+                _ => None,
+            };
+            let feet = [f64::from(at[0]), f64::from(at[1]) - dfo_motor::motor::EYE_HEIGHT, f64::from(at[2])];
+            let wall = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0.0, |d| d.as_millis() as f64);
+            let f = &mut self.combat.feed.social;
+            crate::hosts::combat::social::fill_online(f, &o.world, place.as_ref(), feet, origin, me.as_deref(), wall);
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -875,6 +891,17 @@ impl Client {
                 h.draw(gpu, target, width, height, bars)
             }
             _ => {}
+        }
+        // hosts3-social: the party ping's pins, words and routes, under the windows
+        let shut = front_up || self.screens.is_open();
+        if let (Some(art), false) = (self.screens.art.as_mut(), shut) {
+            let (w, h, cam) = (f64::from(width), f64::from(height), &self.cam);
+            let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p);
+            let q =
+                crate::hosts::combat::social::ping_quads(&self.combat.social.ping_draw, &project, w, h, &art.fonts[3]);
+            if !q.is_empty() {
+                art.ui.draw(gpu, target, width, height, &q, None);
+            }
         }
         let ctx = Ctx::of(&*self.source);
         self.screens.draw(gpu, target, (width, height), &ctx, &self.scene);
@@ -1312,6 +1339,9 @@ impl Client {
                 self.input.walk = self.walk.press(&actions);
             }
             self.input.button(&self.screens.bindings, b, down);
+            // hosts3-social: the party ping's key
+            let ping = down && crate::hosts::combat::social::ping_key(&self.screens.bindings.actions(b), b);
+            self.combat.feed.social.ping_pressed |= ping;
         }
         self.screens_up();
         taken
@@ -1341,6 +1371,9 @@ impl Client {
     /// A mouse button for the game: its bound action.
     pub fn button(&mut self, b: crate::input::Button, down: bool) {
         self.input.button(&self.screens.bindings, b, down);
+        // hosts3-social: the party ping's key
+        let ping = down && crate::hosts::combat::social::ping_key(&self.screens.bindings.actions(b), b);
+        self.combat.feed.social.ping_pressed |= ping;
     }
 
     /// A press let go, for the screen that is up.
