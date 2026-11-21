@@ -22,8 +22,10 @@ pub mod eg_lamps;
 #[allow(dead_code)]
 pub mod fishing_fleet;
 pub mod frame;
+// pkg-worldhosts-passes
 #[allow(dead_code)]
 pub mod held_deliveries;
+pub mod hosted;
 #[allow(dead_code)]
 pub mod living_books;
 #[allow(dead_code)]
@@ -52,6 +54,7 @@ pub mod sections;
 #[allow(dead_code)]
 pub mod sites;
 pub mod stream;
+pub mod tamriel_trace;
 pub mod telegraph;
 #[allow(dead_code)]
 pub mod treasure_fleet;
@@ -203,6 +206,7 @@ pub fn demo() -> Loaded {
         sky_base: None,
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     }
 }
 

@@ -22,6 +22,7 @@ pub mod grant_law;
 pub mod gs;
 pub mod gs_feed;
 pub mod gs_hosts;
+pub mod guild_view;
 pub mod haul_cards;
 pub mod hud_events;
 pub mod identity;
@@ -42,6 +43,8 @@ pub mod social_book;
 pub mod step_say;
 pub mod ui;
 pub mod wave;
+// pkg-winrows-netrows
+pub mod win_feed;
 pub mod window_fields;
 pub mod wire_io;
 pub mod world_publish;

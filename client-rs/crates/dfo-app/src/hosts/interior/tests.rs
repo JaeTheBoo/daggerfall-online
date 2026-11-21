@@ -35,6 +35,7 @@ fn bare(kind: Kind) -> Loaded {
         sky_base: None,
         ground: None,
         town: None,
+        door_meshes: Vec::new(),
     }
 }
 
@@ -47,7 +48,15 @@ fn door_at(x: f64) -> Door {
 }
 
 fn way(kind: DoorType) -> WayDoor {
-    WayDoor { door: door_at(0.0), kind, block: "RESIAM01.RMB".into(), record: 2, cell: [1, 0], map_id: 7 }
+    WayDoor {
+        door: door_at(0.0),
+        kind,
+        block: "RESIAM01.RMB".into(),
+        record: 2,
+        cell: [1, 0],
+        map_id: 7,
+        building: None,
+    }
 }
 
 fn street() -> Place {
@@ -187,4 +196,29 @@ fn a_dungeons_exit_leads_out_in_front_of_its_entrance_and_the_entrance_back_in()
     // and in again through the entrance
     assert!(h.take_door(vec![Intent::Activate], Some(&street), out.entry.eye, at_door(e, &g)).is_empty());
     assert_eq!(h.want(Some(street.clone())), Some(hold));
+}
+
+#[test]
+fn a_shut_house_refuses_the_press_and_an_online_swing_does_not_give() {
+    let street = street();
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    // a house (18) at three in the morning: shut
+    let shop = Building { building_type: 18.0, faction_id: 0.0, quality: 10.0 };
+    h.doors = Some(vec![WayDoor { building: Some(shop), ..way(DoorType::Building) }]);
+    h.world = DoorWorld { minute: 180, level: 1.0, lockpick: 5.0, online: true };
+    let (eye, fwd) = ([0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
+    assert!(h.pending.is_none());
+    assert_eq!(h.take_door(vec![Intent::Attack], Some(&street), eye, fwd), vec![Intent::Attack], "the swing goes on");
+    assert!(h.pending.is_none());
+    let mut out = HostOut::default();
+    h.step(&frame(&dfo_intent::WorldView::default(), &Default::default(), [0.0; 3]), &mut out);
+    assert_eq!(out.says[0], dfo_sysa::building_locks::LOCKED_EXTERIOR_DOOR_TEXT);
+    assert_eq!(out.says.len(), 2);
+    assert_eq!(out.cues.len(), 1, "the bash sounds");
+    // at noon it stands open: the press walks in, and a swing at an open door walks in too
+    h.world.minute = 720;
+    assert_eq!(h.take_door(vec![Intent::Activate], Some(&street), eye, fwd), vec![]);
+    assert!(matches!(h.pending, Some(Step { how: Way::Room { building: Some(_), .. }, .. })));
 }

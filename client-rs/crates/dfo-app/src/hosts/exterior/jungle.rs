@@ -2,6 +2,7 @@
 //! dfo-hosts' JungleView each outdoor frame. The haze's and the canopy's laws are dfo-terrain's and dfo-scene's.
 
 use dfo_hosts::land::jungle::{HazeIn, JungleView, Where};
+use dfo_hosts::land::jungle_floor::Floor;
 use dfo_terrain::jungle::region::{jungle_depth_at, jungle_nine, JungleField};
 
 use super::{HostFrame, HostOut};
@@ -15,6 +16,8 @@ const BAY_H: i32 = 500;
 pub struct JungleHost {
     field: Option<JungleField>,
     pub view: Option<JungleView>,
+    /// The jungle's floor (src/scenes/jungleFloorHost.js): asked the first time the jungle comes near the eye.
+    pub floor: Floor,
 }
 
 impl JungleHost {
@@ -33,6 +36,12 @@ impl JungleHost {
         }
         let Some(at) = f.where_at(f.eye[0], f.eye[2]) else { return };
         let depth = self.depth(at);
+        // outhosts: jungleFloorHost.js update's gate, the eye within JUNGLE_FLOOR.near of the jungle's line
+        if self.floor.should_make(depth.unwrap_or(f64::NEG_INFINITY)) {
+            // shortcut: the grass pass (world/frame.rs) has no second field to pair, so the floor stands unpaired and
+            // claims nothing; its archive 500 art and field wait on that pass.
+            self.floor = Floor::Ready { paired: false };
+        }
         let ground = f.ground_at(f.eye[0], f.eye[2]).unwrap_or(f.eye[1]);
         // shortcut: no canopy field (Valenwood's zoneAt is the Tamriel biomes', not ported), so canopy off
         let view = self.view.get_or_insert_with(|| JungleView::new(true, false));

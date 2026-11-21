@@ -31,9 +31,11 @@ pub struct WildSeizeHost {
 }
 
 impl WildSeizeHost {
-    /// A fall heard whose drop this tab may seize once `due` (ms).
+    /// A fall heard whose drop this tab may seize once `due` (ms); one owed or asked already keeps its own.
     pub fn owe(&mut self, key: &str, s: Seize) {
-        self.owed.insert(key.to_owned(), s);
+        if !self.asked.contains_key(key) {
+            self.owed.entry(key.to_owned()).or_insert(s);
+        }
     }
 
     pub fn owed(&self) -> usize {
