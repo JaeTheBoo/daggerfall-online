@@ -113,6 +113,8 @@ pub struct Client {
     pub combat: crate::hosts::combat::CombatHosts,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
+    /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
+    pub gs: crate::hosts::gs::GsRows,
     /// The client-run quest machine (hosts/quest).
     pub quest: crate::hosts::quest::QuestHost,
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
@@ -185,6 +187,7 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
+            gs: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
@@ -454,12 +457,26 @@ impl Client {
             host_out.says.iter().for_each(|t| h.text.say(t));
         }
         let (view, player) = (self.source.view(), self.source.player());
+        self.combat.feed.gs.mode.get_or_insert(match view.place {
+            Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
+            Some(Place::Interior { .. }) => dfo_net::gs_hosts::Mode::Interior,
+            Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
+            _ => dfo_net::gs_hosts::Mode::Other,
+        });
         let combat = self.combat.step(self.clock_ms, dt, view, player, &self.cam, &frame_intents);
         if let Some(h) = &mut self.hud {
             combat.mid.iter().for_each(|l| h.text.say(l));
         }
         combat.intents.iter().cloned().for_each(|i| self.input.push(i));
         self.audio.bus.post_all(combat.cues.iter().cloned());
+        let gs_hosts = &mut self.combat.gs;
+        let gs = self.gs.step(self.clock_ms, &gs_hosts.told.events, gs_hosts.hosts.loot.lane(), &mut self.dungeon);
+        if let Some(session) = gs_hosts.session.as_mut() {
+            gs.up.iter().for_each(|f| _ = session.send_frame(f));
+        }
+        if let Some(h) = &mut self.hud {
+            gs.lines.iter().for_each(|l| h.text.say(l));
+        }
         let (view, player) = (self.source.view(), self.source.player());
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {

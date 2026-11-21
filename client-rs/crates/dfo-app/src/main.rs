@@ -108,7 +108,7 @@ struct Args {
     skin: Option<String>,
     /// `--dress grimoire|none`: the Plus dress for this run.
     dress: Option<String>,
-    /// `--scene town|dungeon|sea|elite|wilds`: a place with what the world frame's hosts show in it.
+    /// `--scene town|dungeon|sea|elite|wilds|gs`: a place with what the world frame's hosts show in it.
     scene: Option<String>,
     /// `--host newera`: an exterior host's offline sample (hosts/exterior; `combat` the combat hosts'), its word as the relay would give it.
     host: Option<String>,
@@ -164,8 +164,9 @@ fn parse(args: &[String]) -> Result<Args, String> {
         places += 1;
     }
     if let Some(v) = value("--scene")? {
-        let (place, ground) = world::scenes::place(v)
-            .ok_or_else(|| format!("--scene takes one of {}", world::scenes::NAMES.join(", ")))?;
+        // `--scene gs`: a dungeon, with the game server's first words routed through its hosts
+        let (place, ground) = world::scenes::place(if v == "gs" { "dungeon" } else { v })
+            .ok_or_else(|| format!("--scene takes one of {}, gs", world::scenes::NAMES.join(", ")))?;
         if v == "elite" {
             out.pose = Some(world::scenes::elite_entry());
         }
@@ -268,6 +269,13 @@ fn stage_hall(client: &mut Client, args: &Args) -> Result<(), String> {
     let wall_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
     client.dungeon.abyss_word = (args.scene.as_deref() == Some("abyss")).then(|| hosts::dungeon::sample_word(wall_ms));
+    if args.scene.as_deref() == Some("gs") {
+        client.combat.feed.gs = hosts::combat::gs::GsFeed {
+            mode: Some(dfo_net::gs_hosts::Mode::Dungeon),
+            events: hosts::gs::GsRows::sample(),
+            ..Default::default()
+        };
+    }
     if args.scene.as_deref() == Some("elite") {
         let arena2 = dfo_assets::arena2_path().ok_or("--scene elite needs ARENA2 (set ARENA2_PATH)")?;
         client.staged = Some(world::scenes::elite_hall(&arena2)?);
