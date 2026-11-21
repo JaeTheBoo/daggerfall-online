@@ -3,14 +3,14 @@
 //! the decrees, the objective and its progress, the stage's line, my marks.
 //!
 //! Partly ported (each gap a named JS rule):
-//! - egLordBars: needs the fight's bodies (egBodies.js foldFight), not kept: no lord bar.
 //! - egEclipseChip / egEclipseAt: needs egHallOf's laid hall and the blows; no eclipse chip.
 //! - spireRiddleLines / spireOrreryOf, egRestLine, egBridgeLine, egPotionPip, egDoorMarker, egTouchButtons: the client's
 //!   own hand-ins (the potions, the door's place, the touch layer) are not on the feed.
 
 use dfo_events::elite::law::{eg_count_text, EG_COUNT_START_MS, EG_LAST_WORD_MS};
 use dfo_events::elite::link::{eg_count_at, eg_living_count, eg_member_of, eg_run_of_member};
-use dfo_ui_world::elitegates::{eg_chip_tone, eg_layout, CountChip, SpireHud};
+use dfo_events::elite::lords::{eg_boss_name, EG_BOSS_KEYS, EG_ROLE_LORD};
+use dfo_ui_world::elitegates::{eg_chip_tone, eg_layout, CountChip, LordBar, SpireHud};
 use serde_json::Value;
 
 use super::eg_hud::{decrees, eg_next_circle_text, eg_progress_text, spec_of, stage_lines};
@@ -35,6 +35,44 @@ pub fn eg_count_chip(e: &Value, now: f64) -> Option<CountChip> {
     Some(CountChip { text: eg_count_text(shown), tone: eg_chip_tone(shown).into(), held: num(e, "ca") <= 0.0, seal })
 }
 
+/// egSpireHud.js egLordBars: every true lord standing awake in this hall's fight (folded by egLink.js foldFight), at
+/// most EG_LORD_BARS_MAX, each its name, health share, phase and ward.
+pub fn eg_lord_bars(e: &Value) -> Vec<(bool, LordBar)> {
+    const MIRROR: i64 = 64;
+    const FRIEND: i64 = 2;
+    const WARD: i64 = 16;
+    let h = num(e, "h");
+    if e["b"].is_null() || h <= 0.0 || e["fight"]["h"].as_f64() != Some(h) {
+        return Vec::new();
+    }
+    let court = spec_of(num(e, "seed"), h, num(e, "geo"), num(e, "egv")).is_some_and(|s| s.kind == "court");
+    let bodies = e["fight"]["bodies"].as_array().map_or(&[][..], Vec::as_slice);
+    bodies
+        .iter()
+        .filter(|b| {
+            let fl = b["fl"].as_i64().unwrap_or(0);
+            b["role"].as_f64() == Some(EG_ROLE_LORD)
+                && num(b, "ph") > 0.0
+                && fl & (MIRROR | FRIEND) == 0
+                && num(b, "hp") > 0.0
+        })
+        .take(2)
+        .map(|l| {
+            let key = l["k"].as_u64().and_then(|k| EG_BOSS_KEYS.get(k as usize)).copied().unwrap_or("");
+            let max = num(l, "max");
+            let frac = if max > 0.0 { ((num(l, "hp") / max).clamp(0.0, 1.0) * 1000.0).round() / 1000.0 } else { 0.0 };
+            let phase = ["", "I", "II", "III"].get(num(l, "ph") as usize).copied().unwrap_or("");
+            let bar = LordBar {
+                name: eg_boss_name(key, num(l, "pt")).into(),
+                frac,
+                phase: phase.into(),
+                ward: l["fl"].as_i64().unwrap_or(0) & WARD != 0,
+            };
+            (court, bar)
+        })
+        .collect()
+}
+
 /// egSpireHud.js egSpireHudModel, as far as the feed carries it (see the module's gaps). `ff` the form factor.
 pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: bool) -> Option<SpireHud> {
     let h = num(e, "h");
@@ -42,7 +80,7 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
         return None;
     }
     let l = eg_layout(ff);
-    let spec = spec_of(num(e, "seed"), h);
+    let spec = spec_of(num(e, "seed"), h, num(e, "geo"), num(e, "egv"));
     let run = me.map(|m| eg_run_of_member(e, m)).filter(Value::is_object);
     let mine = me.map(|m| eg_member_of(e, m)).filter(Value::is_object);
     let dec = decrees(&e["dc"]);
@@ -67,6 +105,7 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
                 .collect()
         })
         .unwrap_or_default();
+    let lords = eg_lord_bars(e);
     Some(SpireHud {
         ff: ff.into(),
         chip: eg_count_chip(e, now),
@@ -90,8 +129,8 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
         fold_open: false,
         objective: if trial {
             dfo_events::elite::law::eg_objective_of(
-                spec.as_ref().map(|s| s.kind),
-                spec.as_ref().and_then(|s| s.variant),
+                spec.as_ref().map(|s| s.kind.as_str()),
+                spec.as_ref().and_then(|s| s.variant.as_deref()),
             )
             .to_string()
         } else {
@@ -101,8 +140,9 @@ pub fn eg_spire_model(e: &Value, me: Option<&str>, now: f64, ff: &str, witness: 
         stage,
         marks_said: marks.join(" - "),
         eclipse: String::new(),
-        lord: None,
-        lord2: None,
+        // egLordBarsOf: in a Court alone
+        lord: lords.first().filter(|l| l.0).map(|l| l.1.clone()),
+        lord2: lords.first().filter(|l| l.0).and_then(|_| lords.get(1)).map(|l| l.1.clone()),
         gain: None,
         door: None,
         touch: Vec::new(),

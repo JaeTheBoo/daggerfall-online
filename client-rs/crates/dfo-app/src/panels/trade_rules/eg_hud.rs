@@ -42,24 +42,58 @@ fn truthy(v: &Value) -> bool {
 }
 
 /// A hall's spec as the tracker reads it (egLaw.js egHallOf's kind, variant, twist, name and band).
-// shortcut: the circle's plan under the first spec law (eg_circle_plan at EG_SPEC), not egHallOf's laid hall under the
-// breach's own law and geometry; upgrade when egHallOf is ported.
 pub(super) struct Spec {
-    pub kind: &'static str,
-    pub variant: Option<&'static str>,
-    twist: Option<&'static str>,
+    pub kind: String,
+    pub variant: Option<String>,
+    twist: Option<String>,
     name: String,
     band: usize,
 }
 
-pub(super) fn spec_of(seed: f64, h: f64) -> Option<Spec> {
+/// egLaw.js egHallOf(E.seed, E.h, E.geo): the hall laid (dfo-loot's port) under the breach's own law (`egv`, the
+/// relay's egSpecGive), EG_SPEC where none is said; laid once a hall (the JS keeps its last 48).
+pub(super) fn spec_of(seed: f64, h: f64, geo: f64, law: f64) -> Option<Spec> {
     if h <= 0.0 {
         return None;
     }
+    type Laid = Vec<((u32, i64, i32, i64), Option<Value>)>;
+    static KEPT: std::sync::Mutex<Laid> = std::sync::Mutex::new(Vec::new());
+    let law = if law > 0.0 { law } else { EG_SPEC };
+    let key = (seed as i64 as u32, h as i64, geo as i32, law as i64);
+    let laid = {
+        let mut k = KEPT.lock().unwrap_or_else(|e| e.into_inner());
+        match k.iter().find(|(x, _)| *x == key) {
+            Some((_, v)) => v.clone(),
+            None => {
+                let v = dfo_loot::left::eg_hall::hall_of::eg_hall_of(key.0, h, key.2, law);
+                if k.len() >= 48 {
+                    k.remove(0);
+                }
+                k.push((key, v.clone()));
+                v
+            }
+        }
+    };
+    if let Some(l) = laid {
+        let s = |k: &str| l.get(k).and_then(Value::as_str).map(str::to_string);
+        let kind = s("kind").unwrap_or_default();
+        let name = s("name")
+            .or_else(|| s("variant").and_then(|v| eg_hall_name(&v)).or_else(|| eg_hall_name(&kind)).map(str::to_string))
+            .unwrap_or_else(|| "The Hall".into());
+        let band = l.get("band").and_then(Value::as_u64).map_or_else(|| eg_band_of_hall(h), |b| b as usize);
+        return Some(Spec { kind, variant: s("variant"), twist: s("twist"), name, band });
+    }
+    // the ascent laid no way (the JS throws): the circle's plan stands in
     let plan = eg_circle_plan(seed, eg_circle_of_hall(h) as i64, EG_SPEC);
     let p = plan.get(eg_slot_of_hall(h) as usize - 1)?;
     let name = p.variant.and_then(eg_hall_name).or_else(|| eg_hall_name(p.kind)).unwrap_or("The Hall").to_string();
-    Some(Spec { kind: p.kind, variant: p.variant, twist: p.twist, name, band: eg_band_of_hall(h) })
+    Some(Spec {
+        kind: p.kind.into(),
+        variant: p.variant.map(Into::into),
+        twist: p.twist.map(Into::into),
+        name,
+        band: eg_band_of_hall(h),
+    })
 }
 
 pub(super) fn decrees(dc: &Value) -> Vec<String> {
@@ -114,10 +148,10 @@ pub(super) fn stage_lines(e: &Value, spec: Option<&Spec>, now: f64) -> (String, 
             if left > 0.0 { format!("The hall wakes in {}.", ms(left)) } else { String::new() },
         ),
         "trial" => {
-            let obj = if spec.and_then(|s| s.variant) == Some("gauntlet") {
+            let obj = if spec.and_then(|s| s.variant.as_deref()) == Some("gauntlet") {
                 "Silence each caster: stand on its plate, or slay it.".to_string()
             } else {
-                eg_objective_of(spec.map(|s| s.kind), spec.and_then(|s| s.variant)).to_string()
+                eg_objective_of(spec.map(|s| s.kind.as_str()), spec.and_then(|s| s.variant.as_deref())).to_string()
             };
             let prog = eg_progress_text(&e["fight"]["pg"]);
             let court = spec.is_some_and(|s| s.kind == "court");
@@ -130,7 +164,10 @@ pub(super) fn stage_lines(e: &Value, spec: Option<&Spec>, now: f64) -> (String, 
             } else if court && asleep && !woke {
                 "Step into the ring to wake its lord.".into()
             } else {
-                eg_twist_shown(spec.and_then(|s| s.twist), &dc).and_then(eg_twist_name).unwrap_or("").to_string()
+                eg_twist_shown(spec.and_then(|s| s.twist.as_deref()), &dc)
+                    .and_then(eg_twist_name)
+                    .unwrap_or("")
+                    .to_string()
             };
             (obj, sub)
         }
@@ -232,7 +269,7 @@ pub fn eg_hud_model(e: &Value, me: Option<&str>, now: f64, in_spire: bool, witne
     }
     if in_spire && truthy(&e["b"]) {
         let h = num(e, "h");
-        let spec = spec_of(num(e, "seed"), h);
+        let spec = spec_of(num(e, "seed"), h, num(e, "geo"), num(e, "egv"));
         let left = if num(e, "wk") > 0.0 { eg_count_at(e, now) } else { EG_COUNT_START_MS };
         let last_word = num(e, "op") + EG_LAST_WORD_MS - now;
         let (line, sub) = stage_lines(e, spec.as_ref(), now);
