@@ -102,9 +102,18 @@ pub fn heard_harvest(
     book.harvest(&mut h, req)
 }
 
+/// A rejoin (the save entered again): a new book, as the JS page makes one each load (`createProfBook`), so the next
+/// ground tick reads the state from the account service again and the harvests it kept stand taken. The asks in flight
+/// keep their tickets, so a late answer still lands on its own ask.
+pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option<String>) {
+    ground.book = ProfBook::new(0.0);
+    ground.character = character;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dfo_net::prof_ground::ProfGround;
 
     #[test]
     fn a_harvest_answered_is_taken_in_the_book() {
@@ -124,5 +133,22 @@ mod tests {
             heard_harvest(&mut book, (None, Some("c1".into())), &req, "r2", &json!({ "ok": false, "error": "x" }), 0.0);
         assert_eq!(r["ok"], false);
         assert!(!book.taken("herb:1:2:3:0", "herb"));
+    }
+
+    #[test]
+    fn a_rejoin_reads_the_book_again_and_the_harvest_stands_taken() {
+        let state = json!({ "ok": true, "data": { "character": "c1", "tracks": [], "taken": ["herb:1:2:3:0|herbs"] } });
+        let mut g = ProfGround::default();
+        g.character = Some("c1".into());
+        let [a] = g.take_asks(1000.0).try_into().unwrap();
+        g.heard(a.id, &state, 1000.0);
+        assert!(g.book.taken("herb:1:2:3:0", "herbs"));
+        assert!(g.take_asks(2000.0).is_empty(), "a fresh read is not asked again");
+        rejoined(&mut g, Some("c1".into()));
+        assert!(!g.book.taken("herb:1:2:3:0", "herbs"), "the book is the service's word, not this device's");
+        let [a] = g.take_asks(3000.0).try_into().unwrap();
+        assert!(a.ask.path.contains("prof"), "{}", a.ask.path);
+        g.heard(a.id, &state, 3000.0);
+        assert!(g.book.taken("herb:1:2:3:0", "herbs"), "the harvest the service kept stands taken again");
     }
 }

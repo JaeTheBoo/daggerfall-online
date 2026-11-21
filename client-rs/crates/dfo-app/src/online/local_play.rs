@@ -1,8 +1,8 @@
 //! The local play run: the whole client, headless, against local copies of the account service, the relay and the
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
-//! enters, walks ten seconds, goes through a town door and back out, casts one spell, gathers one thing and opens the
-//! inventory's paper doll, and writes each step's outcome and a frame after each step. It runs only when
-//! DFO_LOCAL_PLAY names the servers' run file.
+//! enters, walks ten seconds, goes through a town door and back out, casts one spell, gathers one thing, opens the
+//! inventory's paper doll and rejoins to see the harvest kept, and writes each step's outcome and a frame after each
+//! step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -161,15 +161,20 @@ fn local_play() {
     std::fs::create_dir_all(&shots).unwrap();
     let (relay_sent, gs_sent) = (Arc::default(), Arc::default());
     let front = Front::default();
-    let cfg = Config {
-        base: servers["account"].as_str().unwrap().into(),
-        relay: servers["relay"].as_str().unwrap().into(),
-        store: Arc::new(MemStorage::new()),
-        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
-        relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&relay_sent))),
-        gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&gs_sent))),
+    // the device's store, kept across the rejoin as a restarted client keeps its session
+    let store = Arc::new(MemStorage::new());
+    let online = |relay_sent: &Arc<Mutex<Vec<String>>>, gs_sent: &Arc<Mutex<Vec<String>>>| {
+        let cfg = Config {
+            base: servers["account"].as_str().unwrap().into(),
+            relay: servers["relay"].as_str().unwrap().into(),
+            store: store.clone(),
+            transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+            relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(relay_sent))),
+            gs_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(gs_sent))),
+        };
+        OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap())
     };
-    let world = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+    let world = online(&relay_sent, &gs_sent);
     let gpu = Gpu::headless().expect("a GPU adapter");
     let mut c = Client::new(&gpu, dfo_render::OFFSCREEN_FORMAT, Box::new(world), Some(a), true, W as f32 / H as f32);
     c.front = Some(front.clone());
@@ -267,7 +272,8 @@ fn local_play() {
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true));
-    let said = json!({"open": open, "nodes": nodes.len(), "node": pick.map(|n| n.key), "asked": asked,
+    let key = pick.map(|n| n.key).unwrap_or_default();
+    let said = json!({"open": open, "nodes": nodes.len(), "node": key, "asked": asked,
         "reply": reply, "character": r.online().world.prof.character.clone()});
     all &= r.step("gather", ok, said);
 
@@ -286,6 +292,23 @@ fn local_play() {
     r.c.key(KeyCode::Escape, true, false);
     r.c.key(KeyCode::Escape, false, false);
     r.until(5, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
+
+    // 8. rejoin: the connection made again from scratch (a new online world on the same store, so the kept session
+    // lists at once), the character entered once more, and the book read again from the account service stands the
+    // harvested node taken, as it stood before
+    let taken = |r: &mut Run| ["herbs", "food"].map(|h| r.online().world.prof.book.taken(&key, h));
+    let before = taken(&mut r);
+    r.c.source = Box::new(online(&r.relay_sent, &r.gs_sent));
+    let listed = r.until(30, |_| front.lock().stage == Stage::Pick);
+    front.lock().key(Key::Enter);
+    let entered =
+        listed && r.until(30, |_| front.lock().stage == Stage::Playing) && r.until(60, |r| at(r) && r.seat_open());
+    let read = entered && r.until(40, |r| r.online().world.prof.book.state.open == Some(true));
+    let after = taken(&mut r);
+    let ok = read && before.contains(&true) && after == before;
+    let said = json!({"listed": listed, "entered": entered, "read": read, "node": key, "before": before,
+        "after": after, "relay": r.relay_opened(), "note": front.lock().note.clone()});
+    all &= r.step("rejoin", ok, said);
 
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
