@@ -4,13 +4,13 @@
 //! landmarks are stood (dfo-rulesg `lands::lands_nine` on the biomes' zones, dfo-scene `lands::props::land_sites`) and
 //! its graht-oaks (dfo-rulesg `jungle_nature::jungle_tiles`, dfo-scene `jungle::graht::graht_sites`). The landmarks'
 //! meshes are dfo-scene's `lands::mesh` (landPropMesh.js), placed and coloured by their look; the graht-oaks' sets
-//! are kept and framed (dfo-hosts `land::instanced::graht_frame`) but not drawn.
+//! are kept, and both are framed and drawn each frame by land_draw.rs.
 //!
 //! Departures, named: the zones are read on the authored province rings (no traced land, no relief); no places pull
-//! the woods (FOREST1's pois), no tracks or road net; a town's clearing is its rect, not its outline; the Blended
-//! climates row's border owners are not read (every tile is the pixel's own zone's); a pixel's landmarks are baked
-//! into one mesh at one LOD (LAND_DRAW_LOD) with no per-frame cull, LOD, sway or shadow casters; a submesh is drawn
-//! in its look's flat colour. The graht-oak mesh (src/world/jungle/grahtOakMesh.js) is not ported, so no oak is drawn.
+//! the woods (FOREST1's pois); the road net's clearing is the painted road tiles (dfo-terrain path_tile_mask, no
+//! painter's mask kept); a town's clearing is its rect, not its outline; the Blended
+//! climates row's border owners are not read (every tile is the pixel's own zone's); a submesh is drawn in its look's flat
+//! colour.
 //! jungleLayout's own storeys (the canopy, the young trees and palms, the floor: jungleNature.js jungleLayout past
 //! its tile pass, canopySpecies) and the roadside pairs (src/world/jungle/jungleRoadside.js standPairs, which needs
 //! the road net) are rules not yet in dfo-rulesg, so none stands.
@@ -18,15 +18,14 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use dfo_hosts::land::instanced::{graht_frame, InstanceFrame, PixelSet};
-use dfo_render::{MeshData, MeshDraw, TexKey};
+use dfo_render::{MeshData, TexKey};
 use dfo_rulesg::biomes::{AuthoredLand, Biomes};
 use dfo_rulesg::jungle_nature::{jungle_tiles, JungleIn};
 use dfo_rulesg::lands::{forest_quantile, lands_nine, Frame, PropWhere};
 use dfo_scene::jungle::canopy::{canopy_share, FIELD_MAX};
-use dfo_scene::jungle::graht::{graht_sites, GrahtSites, GRAHT_TREE_FLOATS};
-use dfo_scene::lands::mesh::{land_prop_mesh, LandMesh, LAND_KINDS};
-use dfo_scene::lands::props::{land_sites, OwnerProp, Sites, Where, LAND_LOOKS, LAND_PROP_FLOATS};
+use dfo_scene::jungle::graht::{graht_sites, GrahtSites};
+use dfo_scene::lands::mesh::LAND_KINDS;
+use dfo_scene::lands::props::{land_sites, OwnerProp, Sites, Where, LAND_LOOKS};
 use dfo_terrain::floracover::{forest_cover, FOREST_EDGE};
 use dfo_terrain::jungle::bantha::bantha_area_has;
 use dfo_terrain::jungle::region::{
@@ -34,6 +33,7 @@ use dfo_terrain::jungle::region::{
 };
 use dfo_terrain::jungle::trails::{trail_clear, trails_reach};
 use dfo_terrain::nature::{tile_draw, walk_ground_at, NATURE_CLEARANCE};
+use dfo_terrain::road_verge::path_tile_mask;
 use dfo_terrain::sampler::{HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, SCALED_BEACH_ELEVATION, STREAMING_TERRAIN_SCALE};
 use dfo_terrain::TERRAIN_SIZE;
 
@@ -43,8 +43,6 @@ use crate::world::TextureData;
 
 /// The landmarks' colours' texture archive: record look * 3 + submesh.
 const LAND_ARCHIVE: u16 = 9104;
-/// The one LOD a pixel's landmarks are baked at (LAND_KIND_LAW's middle reach).
-pub const LAND_DRAW_LOD: usize = 1;
 /// WORLD_MAP_TILE_DIM: a pixel's side in tiles.
 const TILES: usize = 128;
 /// terrainNature.js FOREST.lattice: the forest field's lattice, in tiles.
@@ -55,7 +53,7 @@ const BAY_W: i32 = 1000;
 const BAY_H: i32 = 500;
 
 /// A built pixel's landmarks' mesh (None: it has none), its graht-oaks and its translation.
-type Held = (Option<MeshData>, Vec<f32>, [f64; 3]);
+type Held = (Vec<f32>, Vec<f32>, [f64; 3]);
 
 /// The landmarks and graht-oaks of the built pixels.
 pub struct Landmarks {
@@ -68,9 +66,9 @@ pub struct Landmarks {
     waiting: HashMap<u32, [f32; 2]>,
     /// By pixel key: its landmarks' mesh (None: it has none) and its graht-oaks with its translation.
     pixels: HashMap<u32, Held>,
-    /// Each kind's variant's mesh at LAND_DRAW_LOD, made once.
-    made: HashMap<(usize, u32), Option<LandMesh>>,
     sent: bool,
+    /// The draw each frame (land_draw.rs).
+    draw: super::land_draw::LandDraw,
     /// Something drawn changed since the last `take_changed`.
     changed: bool,
 }
@@ -82,8 +80,8 @@ impl Default for Landmarks {
             fields: None,
             waiting: HashMap::new(),
             pixels: HashMap::new(),
-            made: HashMap::new(),
             sent: false,
+            draw: Default::default(),
             changed: false,
         }
     }
@@ -92,11 +90,11 @@ impl Default for Landmarks {
 impl PixelHost for Landmarks {
     fn built(&mut self, b: &BuiltPixel) {
         self.waiting.insert(b.key, b.corner);
-        self.changed |= self.pixels.remove(&b.key).is_some_and(|h| h.0.is_some());
+        self.changed |= self.pixels.remove(&b.key).is_some_and(|h| !h.0.is_empty() || !h.1.is_empty());
     }
     fn unbuilt(&mut self, key: u32) {
         self.waiting.remove(&key);
-        self.changed |= self.pixels.remove(&key).is_some_and(|h| h.0.is_some());
+        self.changed |= self.pixels.remove(&key).is_some_and(|h| !h.0.is_empty() || !h.1.is_empty());
     }
 }
 
@@ -149,6 +147,7 @@ impl Landmarks {
         self.waiting.clear();
         self.pixels.clear();
         self.sent = false;
+        self.draw.new_place();
         self.changed = false;
     }
 
@@ -162,9 +161,8 @@ impl Landmarks {
             let corner = self.waiting.remove(&key).unwrap_or_default();
             let props = self.props(frame, p, &l);
             let graht = self.graht(p, &l);
-            let mesh = self.bake(&props, corner);
-            self.changed |= mesh.is_some();
-            self.pixels.insert(key, (mesh, graht, [corner[0] as f64, 0.0, corner[1] as f64]));
+            self.changed |= !props.is_empty() || !graht.is_empty();
+            self.pixels.insert(key, (props, graht, [corner[0] as f64, 0.0, corner[1] as f64]));
         }
     }
 
@@ -213,7 +211,12 @@ impl Landmarks {
             |x: usize, y: usize, _ti: usize| edge.map_or(0.5, |e| smoothstep(e[0], e[1], cover(x, y))).clamp(0.0, 1.0);
         let rect = l.rect;
         let c = NATURE_CLEARANCE;
+        // terrainNature.js layoutLandProps `clear`: the road painter's tiles (roads and tracks) and the town's rect
+        let paths = path_tile_mask(l.tiles, None);
         let clear = |ti: usize| {
+            if paths.get(ti).is_some_and(|&p| p != 0) {
+                return true;
+            }
             let (x, y) = ((ti % TILES) as i32, (ti / TILES) as i32);
             rect.is_some_and(|r| x >= r.x_min - c && x < r.x_max + 1 + c && y >= r.y_min - c && y < r.y_max + 1 + c)
         };
@@ -278,7 +281,7 @@ impl Landmarks {
             heightmap: l.samples,
             tilemap: l.tiles,
             beach: None,
-            paths: None,
+            paths: Some(&path_tile_mask(l.tiles, None)),
             share_at: &|x, z| jungle_share(jungle_depth_at(px, py, &jn, x, z)),
             forest_cover: &forest_cover,
             cleared: &cleared,
@@ -303,7 +306,14 @@ impl Landmarks {
 
     /// The landmarks' meshes standing now.
     pub fn meshes(&self) -> impl Iterator<Item = &MeshData> {
-        self.pixels.values().filter_map(|p| p.0.as_ref())
+        self.draw.meshes()
+    }
+
+    /// The frame about `eye` (landPropsHost.js and grahtHost.js `frame`): culled, at each one's LOD.
+    pub fn look(&mut self, eye: [f64; 3]) {
+        let held: Vec<_> =
+            self.pixels.values().map(|p| super::land_draw::HeldSets { props: &p.0, graht: &p.1, t: p.2 }).collect();
+        self.changed |= self.draw.look(&held, eye);
     }
 
     /// Whether a mesh came or went since the last call.
@@ -314,7 +324,7 @@ impl Landmarks {
     /// The looks' colours, once.
     pub fn textures(&mut self) -> Vec<TextureData> {
         if std::mem::replace(&mut self.sent, true) {
-            return Vec::new();
+            return self.draw.textures();
         }
         let rgb = |hex: &str| {
             let n = u32::from_str_radix(hex.trim_start_matches('#'), 16).unwrap_or(0xffffff);
@@ -327,59 +337,8 @@ impl Landmarks {
                 out.push(TextureData::plain(key_of(li, s), 1, 1, rgb(hex)));
             }
         }
+        out.extend(self.draw.textures());
         out
-    }
-
-    /// `grahtHost.frame`: the graht-oaks of every built pixel about `eye` within `reach`, bucketed.
-    // shortcut: nothing draws the buckets (no graht-oak mesh, no low-poly pass in dfo-render); call this from the
-    // stream's step once both are ported.
-    #[allow(dead_code)]
-    pub fn graht_frame(&self, eye: [f64; 3], reach: f64) -> InstanceFrame {
-        let sets: Vec<PixelSet> = self
-            .pixels
-            .values()
-            .filter(|p| p.1.len() >= GRAHT_TREE_FLOATS)
-            .map(|p| PixelSet { items: &p.1, lift: None, t: p.2 })
-            .collect();
-        graht_frame(&sets, eye, None, reach, None, None)
-    }
-
-    /// One pixel's landmarks as one mesh in the scene, each placed by its yaw and scale at the pixel's corner.
-    fn bake(&mut self, props: &[f32], corner: [f32; 2]) -> Option<MeshData> {
-        let mut m = MeshData {
-            positions: Vec::new(),
-            normals: Vec::new(),
-            uvs: Vec::new(),
-            indices: Vec::new(),
-            draws: Vec::new(),
-            model: dfo_render::IDENTITY,
-        };
-        for p in props.chunks_exact(LAND_PROP_FLOATS) {
-            let (kind, variant, look) = (p[5] as usize, p[6] as u32, p[7] as usize);
-            let made = self.made.entry((kind, variant)).or_insert_with(|| land_prop_mesh(kind, variant, LAND_DRAW_LOD));
-            let Some(lm) = made.as_ref() else { continue };
-            let (c, s, k) = (p[3].cos(), p[3].sin(), p[4]);
-            for (sub, &[first, count]) in lm.subs.iter().enumerate() {
-                if count == 0 {
-                    continue;
-                }
-                let at = m.indices.len() as u32;
-                for v in first as usize..(first + count) as usize {
-                    let (x, y, z) = (lm.positions[v * 3], lm.positions[v * 3 + 1], lm.positions[v * 3 + 2]);
-                    let (nx, ny, nz) = (lm.normals[v * 3], lm.normals[v * 3 + 1], lm.normals[v * 3 + 2]);
-                    m.indices.push(m.positions.len() as u32 / 3);
-                    m.positions.extend([
-                        corner[0] + p[0] + k * (x * c + z * s),
-                        p[1] + k * y,
-                        corner[1] + p[2] + k * (z * c - x * s),
-                    ]);
-                    m.normals.extend([nx * c + nz * s, ny, nz * c - nx * s]);
-                    m.uvs.extend([lm.uvs[v * 2], lm.uvs[v * 2 + 1]]);
-                }
-                m.draws.push(MeshDraw { first_index: at, index_count: count, texture: key_of(look, sub) });
-            }
-        }
-        (!m.indices.is_empty()).then_some(m)
     }
 }
 
@@ -391,6 +350,7 @@ fn key_of(look: usize, sub: usize) -> TexKey {
 mod tests {
     use super::*;
     use dfo_intent::world_pixel_key;
+    use dfo_scene::jungle::graht::GRAHT_TREE_FLOATS;
 
     /// A gentle grass pixel: every tile grass, the ground 60 % of the way to the top.
     fn flat() -> (Vec<f32>, Vec<u8>) {
@@ -415,6 +375,7 @@ mod tests {
                 let key = world_pixel_key(x, y);
                 h.built(&BuiltPixel { key, corner: [100.0, 200.0], pit: None });
                 h.frame(&WIDE, &land);
+                h.look([100.0, 0.0, 200.0]);
                 if h.take_changed() {
                     found = Some(key);
                     break 'scan;
@@ -428,9 +389,10 @@ mod tests {
         assert!(m[0].check().is_ok());
         let first = &m[0].positions[..3];
         assert!(first[0] > 0.0 && first[0] < 100.0 + TERRAIN_SIZE as f32 + 40.0, "{first:?}");
-        assert_eq!(h.textures().len(), LAND_LOOKS.len() * 3);
+        assert_eq!(h.textures().len(), LAND_LOOKS.len() * 3 + 4);
         assert!(h.textures().is_empty());
         h.unbuilt(key);
+        h.look([100.0, 0.0, 200.0]);
         assert!(h.take_changed());
         assert_eq!(h.meshes().count(), 0);
         // a Bay pixel's zone is the Bay's own: no lands, no landmarks

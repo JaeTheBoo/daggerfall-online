@@ -93,6 +93,8 @@ dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
 # also pkg-dungeon: the collapse from exhaustion (out_cold)
 dfo-rulesq = { path = "../dfo-rulesq" }
+# pkg-winrows-landprops: the road net's rules (road_network, tamriel_roads) and the jungle's roadside under the lands
+dfo-rulesr = { path = "../dfo-rulesr" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }
