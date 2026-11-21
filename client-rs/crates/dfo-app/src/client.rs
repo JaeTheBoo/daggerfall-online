@@ -145,6 +145,8 @@ pub struct Client {
     pub front: Option<crate::online::front::Front>,
     // hosts3-scenes
     pub scenes3: crate::hosts::scenes3::Scenes3Hosts,
+    // hosts3-feeds
+    pub staff3: crate::hosts::staff3::Staff3Hosts,
 }
 
 impl Client {
@@ -227,6 +229,8 @@ impl Client {
             stream: world::stream::Hosts::new(arena2),
             // hosts3-scenes
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
+            // hosts3-feeds
+            staff3: Default::default(),
         }
     }
 
@@ -541,6 +545,8 @@ impl Client {
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
+        // hosts3-feeds: the dev test room's ask, offline
+        self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
         self.interior.step(&hf, &mut host_out);
         // hosts3-sd
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
