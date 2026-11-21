@@ -611,7 +611,22 @@ impl Client {
         self.combat.staff.keep_dismissed(&mut self.screens.store);
         // hosts3-dungeon2: the vitals pump and its held report (gsShadowHost.js pump), and a cut's pools shown
         let gs_mode = self.combat.feed.gs.mode.unwrap_or(dfo_net::gs_hosts::Mode::Other);
-        crate::hosts::gs::vitals::pump(&mut self.combat.gs, self.clock_ms, gs_mode);
+        // gsout: the whole pump (vitals, led, wear), in the room's frame the cast door tells in, with the save's set
+        {
+            let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            let (cast, worn) = online.map_or((None, None), |o| (o.cast_frame(), o.driver.worn.clone()));
+            let to = |p: [f64; 3]| cast.as_ref().map_or(p, |c| c.tell(p, [0.0; 3]).0);
+            let room = dfo_net::gs_hosts::RoomAt::To(&to);
+            let e = self.source.view().pose.eye.map(f64::from);
+            let at = crate::hosts::gs::pump::PumpAt {
+                now: self.clock_ms,
+                mode: gs_mode,
+                frame: cast.is_some().then_some(&room),
+                body: Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]),
+                worn: worn.as_ref(),
+            };
+            crate::hosts::gs::pump::pump(&mut self.combat.gs, &at);
+        }
         if crate::hosts::gs::vitals::cut(&self.combat.gs.told.events) {
             if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
                 o.world.heard_vitals(&self.combat.gs.vitals());

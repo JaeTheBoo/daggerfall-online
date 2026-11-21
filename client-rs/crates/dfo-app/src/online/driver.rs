@@ -128,6 +128,9 @@ pub struct Driver {
     pub book: Vec<Value>,
     /// The pack's templates the gathering tools are found among (`foragingToolIn`).
     pub pack: Vec<i64>,
+    // gsout
+    /// The save's worn set and its unnamed slots, which the game server's wear host tells (`wornOf`).
+    pub worn: Option<(dfo_net::gs_hosts::wear::Worn, Vec<u32>)>,
     /// The harvests answered since the gathering hosts last read them, and the last reply, for the run's checks.
     pub harvested: Vec<crate::hosts::gather::feed::Harvested>,
     pub last_harvest: Option<Value>,
@@ -275,6 +278,7 @@ impl Driver {
             stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
             book: Vec::new(),
             pack: Vec::new(),
+            worn: None,
             harvested: Vec::new(),
             last_harvest: None,
         };
@@ -493,6 +497,8 @@ impl Driver {
         self.stats = motor_stats(&me);
         self.book = book_of(save, &std_spells());
         self.pack = super::sheet::pack_tools(save);
+        // gsout
+        self.worn = Some(crate::hosts::gs::pump::worn_of_save(save));
         // the profession book reads as the save's character (`characterIdOf(playerEntity)`), from a new book each entry
         let character = save["characterId"].as_str().filter(|c| !c.is_empty()).map(str::to_string);
         super::prof::rejoined(&mut world.prof, character);

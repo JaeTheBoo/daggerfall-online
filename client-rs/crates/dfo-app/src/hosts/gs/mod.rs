@@ -15,6 +15,7 @@
 pub mod blow;
 pub mod body;
 pub mod maul;
+pub mod pump;
 pub mod told;
 pub mod vitals;
 // shortcut: the room's peers are drawn from the relay's looks with no server kit applied; drop the allow when the
@@ -150,9 +151,8 @@ impl GsDisplay {
                 self.bodies.held(*key, i);
             }
             HostEvent::Led(LedEvent::LetGo(key)) => d.led.hold(*key as i64, false),
-            // shortcut: the led host calls the pool's `fell` from its pump, which the online driver runs with the
-            // session (GsSession::after_update_with); until it does, a held foe's death by the stream's record stands
-            // in for its body falling.
+            // the led host's pump (hosts::gs::pump) calls the pool's `fell` too, a report later; the stream's record
+            // lays the body at once, and a second fall of the same body is the same body
             HostEvent::Led(LedEvent::Sync { key, by_other, mine, .. }) if *by_other || *mine => pool.fell.push(*key),
             HostEvent::Led(LedEvent::Lives(key)) => self.bodies.lives(*key, now),
             HostEvent::Led(LedEvent::Away(key)) => self.bodies.away(*key),
