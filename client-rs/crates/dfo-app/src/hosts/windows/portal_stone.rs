@@ -14,10 +14,8 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "portalStone";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("portalStone", "src/ui/travel/travelMapDoor.js:travelMapDoorReady (the map's teleport pick from a host: no door)"),
-    ("portalStone", "src/scenes/pvpFlagHost.js:pvpFightLeft (the combat lock's seconds)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("portalStone", "src/scenes/pvpFlagHost.js:pvpFightLeft (the combat lock's seconds)")];
 
 /// Where the player stands, as the stone's door reads it.
 #[derive(Clone, Copy, Debug, Default)]
@@ -81,6 +79,13 @@ pub fn spend_or_line(list: &mut Vec<Item>, at: usize) -> Result<(), String> {
     } else {
         Err(text::gone())
     }
+}
+
+// pkg-winrows-smallports
+/// src/ui/travel/travelMapDoor.js:travelMapDoorReady: the held map chosen (ui/map/mapSkin.js heldMapChosen: it reads
+/// no ARENA2 art) or the classic window's art (TRAV0I00 and its pages) loaded. `open_stone`'s `map_ready`.
+pub fn travel_map_door_ready(held_map_chosen: bool, classic_art_loaded: bool) -> bool {
+    held_map_chosen || classic_art_loaded
 }
 
 #[derive(Default)]
@@ -182,5 +187,15 @@ mod tests {
         assert!(spend_or_line(&mut list, 0).is_ok());
         assert!(list.is_empty());
         assert_eq!(spend_or_line(&mut list, 0), Err(text::gone()));
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn the_map_door_is_ready_on_either_skin() {
+        assert!(travel_map_door_ready(true, false) && travel_map_door_ready(false, true));
+        let open = Here { open_sky: true, ..Default::default() };
+        let (ok, o) = PortalStoneHost::default().open_stone(&open, travel_map_door_ready(false, false));
+        assert!(!ok);
+        assert_eq!(o.says, vec![text::NO_MAP]);
     }
 }
