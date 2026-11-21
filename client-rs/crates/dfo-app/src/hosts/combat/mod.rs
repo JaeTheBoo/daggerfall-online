@@ -87,6 +87,15 @@ impl CombatHosts {
         let feed = self.sample.clone().unwrap_or_else(|| std::mem::take(&mut self.feed));
         let eye = cam.eye.map(f64::from);
         self.fight.step(now_ms, dt, &feed.fight, player, intents, eye, &mut out);
+        let (h, m, f) = (view.hud.health, view.hud.magicka, view.hud.fatigue);
+        self.gs.set_vitals(dfo_net::gs_hosts::vitals::Vitals {
+            health: h.0.into(),
+            max_health: h.1.into(),
+            magicka: m.0.into(),
+            max_magicka: m.1.into(),
+            fatigue: f.0.into(),
+            max_fatigue: f.1.into(),
+        });
         self.gs.step(now_ms, dt, &feed.gs, &mut out);
         self.pvp.step(now_ms, &feed.pvp, player, &mut out);
         let [w, h] = if self.screen[0] > 0.0 { self.screen } else { [1280.0, 720.0] };

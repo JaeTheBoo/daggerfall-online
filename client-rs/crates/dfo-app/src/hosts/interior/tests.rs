@@ -1,0 +1,190 @@
+use super::*;
+use crate::places::Kind;
+
+/// A host frame at `eye` with nothing loaded.
+pub(crate) fn frame<'a>(
+    view: &'a dfo_intent::WorldView,
+    store: &'a crate::store::Store,
+    eye: [f64; 3],
+) -> HostFrame<'a> {
+    HostFrame {
+        dt: 0.05,
+        wall_ms: 0.0,
+        view,
+        eye,
+        fwd: [0.0, 0.0, 1.0],
+        outside: false,
+        loaded: None,
+        sea: None,
+        enhanced: false,
+        own_sounds: false,
+        paused: false,
+        fog: [0.0; 3],
+        store,
+    }
+}
+
+fn bare(kind: Kind) -> Loaded {
+    Loaded {
+        textures: Vec::new(),
+        scene: Default::default(),
+        entry: Pose { eye: [1.0, 2.0, 3.0], yaw: 0.0, pitch: 0.0 },
+        kind,
+        ambient: [1.0; 3],
+        lights: Vec::new(),
+        sky_base: None,
+        ground: None,
+        town: None,
+    }
+}
+
+/// A door at `x`, its centre a metre up, facing -z.
+fn door_at(x: f64) -> Door {
+    let mut matrix = [0.0; 16];
+    (0..4).for_each(|i| matrix[i * 5] = 1.0);
+    matrix[12] = x;
+    Door { matrix, centre: [0.0, 1.0, 0.0], normal: [0.0, 0.0, -1.0], size: [0.1, 2.0, 1.0] }
+}
+
+fn way(kind: DoorType) -> WayDoor {
+    WayDoor { door: door_at(0.0), kind, block: "RESIAM01.RMB".into(), record: 2, cell: [1, 0], map_id: 7 }
+}
+
+fn street() -> Place {
+    Place::Exterior { px: 1, py: 2, region: "R".into(), location: "L".into() }
+}
+
+#[test]
+fn a_press_on_a_door_walks_in_and_another_walks_out() {
+    let (street, room) = (street(), Place::Interior { block: "RESIAM01.RMB".into(), record: 2 });
+    let mut h = InteriorHosts::new(None);
+    assert_eq!(h.want(Some(street.clone())), Some(street.clone()));
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    h.doors = Some(vec![way(DoorType::Building)]);
+    let keep = vec![Intent::Jump, Intent::Activate];
+    // too far: said, and the press is the door's
+    assert_eq!(h.take_door(keep.clone(), Some(&street), [0.0, 1.0, -10.0], [0.0, 0.0, 1.0]), vec![Intent::Jump]);
+    assert!(h.pending.is_none());
+    // looking away: the press goes on to the source
+    assert_eq!(h.take_door(keep.clone(), Some(&street), [0.0, 1.0, -2.0], [0.0, 0.0, -1.0]), keep);
+    assert_eq!(h.take_door(keep.clone(), Some(&street), [0.0, 1.0, -2.0], [0.0, 0.0, 1.0]), vec![Intent::Jump]);
+    assert_eq!(h.want(Some(street.clone())), Some(room.clone()), "the step's place shows");
+    let mut l = bare(Kind::Interior);
+    h.arrive(Some(&room), &mut l);
+    assert_eq!(l.entry.eye, [1.0, 2.0, 3.0], "no ARENA2: the room's own entry stands");
+    let mut out = HostOut::default();
+    h.step(&frame(&dfo_intent::WorldView::default(), &Default::default(), [0.0; 3]), &mut out);
+    assert_eq!(out.says, vec![doors::TOO_FAR_TEXT.to_string(), NOTHING_OF_VALUE_TEXT.to_string()]);
+    assert_eq!(h.want(Some(street.clone())), Some(room.clone()), "a source that names the street: the room stays");
+    assert_eq!(h.want(Some(room.clone())), Some(room.clone()), "a source that took the entry: its own");
+    // out through the room's door, onto the street the source named
+    h.doors = Some(vec![way(DoorType::Building)]);
+    assert!(h.take_door(vec![Intent::Activate], Some(&street), [0.0, 1.7, -1.0], [0.0, 0.0, 1.0]).is_empty());
+    assert!(matches!(h.pending, Some(Step { how: Way::Street { at: Some(_), .. }, .. })));
+    assert_eq!(h.want(Some(street.clone())), Some(street.clone()));
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    assert_eq!((h.want(Some(street.clone())), h.inside.as_ref()), (Some(street), None));
+}
+
+#[test]
+fn a_source_that_moves_elsewhere_ends_the_room() {
+    let (street, room) = (street(), Place::Interior { block: "RESIAM01.RMB".into(), record: 2 });
+    let mut h = InteriorHosts::new(None);
+    h.arrive(Some(&street), &mut bare(Kind::Exterior));
+    h.doors = Some(vec![way(DoorType::Building)]);
+    h.take_door(vec![Intent::Activate], Some(&street), [0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    let far = Place::Exterior { px: 9, py: 9, region: String::new(), location: String::new() };
+    assert_eq!(h.want(Some(far.clone())), Some(far.clone()), "a trip before the room showed");
+    assert!(h.pending.is_none() && h.inside.is_none());
+    h.take_door(vec![Intent::Activate], Some(&street), [0.0, 1.0, -2.0], [0.0, 0.0, 1.0]);
+    h.want(Some(street.clone()));
+    h.arrive(Some(&room), &mut bare(Kind::Interior));
+    assert_eq!(h.want(Some(far.clone())), Some(far));
+    assert!(h.inside.is_none());
+}
+
+fn arena2() -> Option<PathBuf> {
+    let a = dfo_assets::arena2_path();
+    if a.is_none() {
+        eprintln!("skipped: no ARENA2 (set ARENA2_PATH)");
+    }
+    a
+}
+
+/// From `eye`, the ray straight at door `d`'s centre.
+fn at_door(eye: [f64; 3], d: &Door) -> [f32; 3] {
+    let p = door_world_position(d);
+    let v = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
+    let l = dist2(p, eye).sqrt();
+    v.map(|c| (c / l) as f32)
+}
+
+#[test]
+fn a_town_door_leads_into_its_room_and_back_out_in_front_of_it() {
+    let Some(a) = arena2() else { return };
+    // BAY-OWN: the viewer's names alone, no world pixel.
+    let street = Place::Exterior { px: i32::MAX, py: 0, region: "Daggerfall".into(), location: "Arkbridge".into() };
+    let mut h = InteriorHosts::new(Some(a.clone()));
+    let mut town = crate::places::load(&a, &street, false).unwrap();
+    h.arrive(Some(&street), &mut town);
+    let ways = h.doors_here();
+    let w = ways.iter().find(|w| w.kind == DoorType::Building).expect("a building door with a room").clone();
+    let (p, n) = (door_world_position(&w.door), door_world_normal(&w.door));
+    let eye = [p[0] + n[0] * 2.0, p[1], p[2] + n[2] * 2.0];
+    let ev = eye.map(|v| v as f32);
+    assert!(h.take_door(vec![Intent::Activate], Some(&street), ev, at_door(eye, &w.door)).is_empty());
+    let room = h.want(Some(street.clone())).unwrap();
+    assert_eq!(room, Place::Interior { block: w.block.clone(), record: w.record });
+    let mut inside = crate::places::load(&a, &room, false).unwrap();
+    h.arrive(Some(&room), &mut inside);
+    let landed = inside.entry.eye.map(f64::from);
+    // the landing stands 0.75 m in front of one of the room's doors
+    let exits = h.doors_here();
+    let near = exits.iter().map(|x| dist2(door_world_position(&x.door), landed)).fold(f64::INFINITY, f64::min);
+    assert!(near.sqrt() < 1.5, "landed {:.2} m from the room's nearest door", near.sqrt());
+    // out through that door
+    let out = exits.iter().min_by(|x, y| {
+        dist2(door_world_position(&x.door), landed).total_cmp(&dist2(door_world_position(&y.door), landed))
+    });
+    let dir = at_door(landed, &out.unwrap().door);
+    assert!(h.take_door(vec![Intent::Activate], Some(&street), inside.entry.eye, dir).is_empty());
+    assert_eq!(h.want(Some(street.clone())), Some(street.clone()));
+    let mut back = crate::places::load(&a, &street, false).unwrap();
+    h.arrive(Some(&street), &mut back);
+    let e = back.entry.eye.map(f64::from);
+    let flat = ((e[0] - p[0]).powi(2) + (e[2] - p[2]).powi(2)).sqrt();
+    assert!(flat < 2.5, "out {flat:.2} m from the door walked in by");
+    assert!(h.inside.is_none());
+}
+
+#[test]
+fn a_dungeons_exit_leads_out_in_front_of_its_entrance_and_the_entrance_back_in() {
+    let Some(a) = arena2() else { return };
+    // BAY-OWN: the viewer's names alone, no world pixel.
+    let (region, location) = ("Daggerfall".to_string(), "Privateer's Hold".to_string());
+    let street = Place::Exterior { px: i32::MAX, py: 0, region: region.clone(), location: location.clone() };
+    let hold = doors::dungeon_place(&a, &street).expect("the hold's row has a dungeon");
+    let mut h = InteriorHosts::new(Some(a.clone()));
+    let mut inside = crate::places::load(&a, &hold, false).unwrap();
+    h.arrive(Some(&hold), &mut inside);
+    let exits = h.doors_here();
+    let x = exits.first().expect("an exit door").door;
+    let (p, n) = (door_world_position(&x), door_world_normal(&x));
+    let eye = [p[0] + n[0] * 1.5, p[1], p[2] + n[2] * 1.5];
+    assert!(h.take_door(vec![Intent::Activate], Some(&hold), eye.map(|v| v as f32), at_door(eye, &x)).is_empty());
+    assert_eq!(h.want(Some(hold.clone())), Some(street.clone()));
+    let mut out = crate::places::load(&a, &street, false).unwrap();
+    let town_entry = out.entry.eye;
+    h.arrive(Some(&street), &mut out);
+    assert_ne!(out.entry.eye, town_entry, "landed at the entrance, not the town's middle");
+    let gates: Vec<WayDoor> = h.doors_here().into_iter().filter(|w| w.kind == DoorType::DungeonEntrance).collect();
+    let e = out.entry.eye.map(f64::from);
+    let g = gates
+        .iter()
+        .min_by(|x, y| dist2(door_world_position(&x.door), e).total_cmp(&dist2(door_world_position(&y.door), e)));
+    let g = g.expect("the entrance").door;
+    assert!(dist2(door_world_position(&g), e).sqrt() < 2.5);
+    // and in again through the entrance
+    assert!(h.take_door(vec![Intent::Activate], Some(&street), out.entry.eye, at_door(e, &g)).is_empty());
+    assert_eq!(h.want(Some(street.clone())), Some(hold));
+}

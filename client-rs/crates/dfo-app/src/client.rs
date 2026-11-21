@@ -113,8 +113,17 @@ pub struct Client {
     pub combat: crate::hosts::combat::CombatHosts,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
+    /// The doors walked through into a building or a dungeon and back out (hosts/interior), and its two hosts.
+    pub interior: crate::hosts::interior::InteriorHosts,
+    // hosts3-sd
+    /// The Abyss Dungeon's hosts in the Shattered Hour (hosts/sd), stepped after the dungeon's.
+    pub sd: crate::hosts::sd::SdHosts,
+    /// The Sky-Ketch's deck drawn (hosts/ketch), posed by the combat list's fight host.
+    pub ketch: crate::hosts::ketch::deck_host::KetchDeckHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
+    /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
+    pub magic: crate::hosts::magic::MagicHosts,
     /// The client-run quest machine (hosts/quest).
     pub quest: crate::hosts::quest::QuestHost,
     /// The living world's towns (hosts/living), fed by the streamed world's pixel builds, and this frame's people.
@@ -123,6 +132,9 @@ pub struct Client {
     /// The window and town hosts (hosts/windows), stepped after the living world, fed what [`hosts::windows::feed`]
     /// reads (nothing yet: the online driver's seam).
     pub windows: crate::hosts::windows::WindowHosts,
+    /// The gathering and professions hosts (hosts/gather), stepped after the window hosts, fed what
+    /// [`hosts::gather::feed`] reads (nothing yet: the professions stay shut).
+    pub gather: crate::hosts::gather::GatherHosts,
     /// The streamed ground's frame: its slice's clock and its per-pixel hosts.
     stream: world::stream::Hosts,
     /// The online build's sign-in form and character pick (src/online), over everything while it is up.
@@ -195,11 +207,17 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             dungeon: Default::default(),
+            interior: crate::hosts::interior::InteriorHosts::new(arena2.clone()),
+            // hosts3-sd
+            sd: crate::hosts::sd::SdHosts::new(),
+            ketch: Default::default(),
             gs: Default::default(),
+            magic: Default::default(),
             quest: crate::hosts::quest::QuestHost::new(),
             living: crate::hosts::living::LivingWorld::new(),
             living_people: Vec::new(),
             windows: crate::hosts::windows::WindowHosts::new(),
+            gather: crate::hosts::gather::GatherHosts::new(),
             stream: world::stream::Hosts::new(arena2),
             // hosts3-scenes
             scenes3: crate::hosts::scenes3::Scenes3Hosts::new(format),
@@ -209,7 +227,7 @@ impl Client {
     /// Load the source's place when it is not the one drawn. The first place must load; a later one that will not
     /// is reported and the demo shows in its stead (never the last place, whose ground and lights would follow on).
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
-        let want = self.source.view().place.clone();
+        let want = self.interior.want(self.source.view().place.clone());
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
@@ -249,9 +267,16 @@ impl Client {
         self.renderer.set_fx(gpu, &FxFrame::default());
         self.mobiles_fresh = true;
         self.opaque_drawn = false;
+        // A step through a door lands where its door puts the player: the entry the source is handed.
+        self.interior.arrive(want.as_ref().filter(|_| !demo), &mut loaded);
         // A place shown as the demo was not loaded: the source is not told it was.
         if let Some(p) = want.as_ref().filter(|_| !demo) {
             self.source.arrived(p, loaded.entry);
+        }
+        // online, the door's step joins the new place's relay room (hosts/interior Walked)
+        let walked = self.interior.take_walked();
+        if let (Some(w), Some(o)) = (walked, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+            o.walked(w);
         }
         let Pose { eye, yaw, pitch } = self.source.view().pose;
         self.input.yaw = yaw;
@@ -262,6 +287,7 @@ impl Client {
         self.world.new_place();
         self.stream.new_place();
         self.loaded = Some(loaded);
+        self.online_floor();
         self.shown = Some(want);
         self.update_sky(gpu);
         self.sprites.observe(&self.source.view().mobiles);
@@ -342,12 +368,22 @@ impl Client {
                     eprintln!("dfo-app: the water about {eye:?} did not go up ({e})");
                 }
                 self.scene = scene;
+                self.online_floor();
                 // The mobiles rode on the old scene: draw them again at once.
                 self.mobiles_fresh = true;
                 self.opaque_drawn = false;
             }
             Ok(None) => {}
             Err(e) => eprintln!("dfo-app: the ground about {eye:?} did not build ({e})"),
+        }
+    }
+
+    /// The online motor's collider over the place shown (online/ground.rs): after an arrival and each ground rebuild.
+    fn online_floor(&mut self) {
+        let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() else { return };
+        let Some(l) = self.loaded.as_ref() else { return };
+        if let Some(c) = crate::online::ground::collider(l.ground.as_ref(), &self.scene, l.kind == Kind::Exterior) {
+            o.stand_on(c);
         }
     }
 
@@ -435,7 +471,8 @@ impl Client {
         while self.acc >= TICK {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
-            let intents = self.input.take_tick();
+            let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
+            let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
             self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
@@ -455,6 +492,13 @@ impl Client {
         let own_sounds = enhanced && store.get("pref:soundEnhancements", "true").eq_ignore_ascii_case("true");
         let wall_ms =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        // hosts3-dungeon: the court's state while its floor is shown (his host's words), and the breach's circle
+        // shortcut: the wall clock stands for the relay's (NetWorld keeps its offset private); read it once it is public.
+        let court = self.world.scene.gate.is_some().then(|| self.source.as_any_mut());
+        self.dungeon.court = court
+            .and_then(|o| o.downcast_mut::<crate::online::OnlineWorld>())
+            .map(|o| (o.world.gate.state().clone(), wall_ms));
+        self.dungeon.step_eg(self.world.scene.elite.as_ref());
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
         let (view, loaded, sea) = (self.source.view(), self.loaded.as_ref(), self.sea);
         let hf = crate::hosts::exterior::HostFrame {
@@ -481,6 +525,10 @@ impl Client {
         self.dungeon.step(&hf, self.cam.yaw as f64, &mut host_out);
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
+        self.interior.step(&hf, &mut host_out);
+        // hosts3-sd
+        // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
+        self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
         self.audio.bus.post_all(host_out.cues);
         host_out.intents.into_iter().for_each(|i| self.input.push(i));
         if let Some(h) = &mut self.hud {
@@ -518,6 +566,17 @@ impl Client {
         }
         self.combat.staff.keep_dismissed(&mut self.screens.store);
         let (view, player) = (self.source.view(), self.source.player());
+        let land = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        let ground = |x: f64, z: f64| land.and_then(|g| g.height_at(x, z));
+        let (asked, gs_hosts) = (&self.combat.out.intents, &mut self.combat.gs);
+        let magic = self.magic.step(self.clock_ms, dt, asked, view, player, &self.scene, &ground, &self.cam, gs_hosts);
+        if let Some(h) = &mut self.hud {
+            magic.mid.iter().for_each(|l| h.text.say(l));
+        }
+        magic.intents.iter().cloned().for_each(|i| self.input.push(i));
+        self.audio.bus.post_all(magic.cues.iter().cloned());
+        // hosts3-scenes: the aura ring's wearers (only Dagon's Fire is ported; the kits' armory pass is not).
+        self.scenes3.passes.auras = self.magic.aura.drawn.iter().map(crate::hosts::scenes3::draw::aura_draw).collect();
         let minute = view.minute;
         if self.quest.step(dt, minute, view.place.as_ref(), player) && !self.quest.looked.is_empty() {
             let f = &mut self.panels.feed;
@@ -538,6 +597,7 @@ impl Client {
         }
         self.living_people = self.living.frame(dt, minute, eye, self.cam.yaw as f64, name);
         self.windows_step(wall_ms, overlay, &frame_intents);
+        self.gather_step(dt, wall_ms, overlay, &frame_intents);
         self.screens.watch(&Ctx::of(&*self.source));
         self.screens.frame(dt, &Ctx::of(&*self.source));
         self.panels_frame(dt);
@@ -628,6 +688,7 @@ impl Client {
                 self.renderer.set_carried((self.source.view().torch > 0.0) as u16);
             }
         }
+        let mut spell_flats = self.magic.flights.draw(gpu, &mut self.renderer, self.arena2.as_deref());
         if let Some(l) = self.loaded.as_ref().filter(|l| l.kind == Kind::Exterior) {
             // A town's street: the light by the clock and the weather, what falls, the water's clock, the murk under
             // the sea. The demo and bare ground with no climate keep their own light.
@@ -637,9 +698,14 @@ impl Client {
                 self.lighting = look.lighting;
                 self.renderer.set_window_emission(look.window_emission);
                 self.renderer.set_carried(look.carried);
-                self.renderer.set_fx(gpu, &look.fx);
+                let mut fx = look.fx;
+                fx.flats.extend(spell_flats.take().unwrap_or_default());
+                self.renderer.set_fx(gpu, &fx);
                 self.renderer.set_water_frame(gpu, &look.water);
             }
+        }
+        if let Some(flats) = spell_flats {
+            self.renderer.set_fx(gpu, &FxFrame { flats, ..FxFrame::default() });
         }
         if let Some(h) = &mut self.hud {
             if self.hud_rate.due(now, false) {
@@ -668,11 +734,24 @@ impl Client {
         self.world.sea = self.sea;
         let mut lighting = self.lighting.clone();
         self.dungeon.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        // hosts3-sd
+        self.sd.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
+        self.ketch.light(&mut lighting, self.source.view().torch > 0.0, self.cam.eye);
         self.world.frame(gpu, layout, &lighting, &self.cam, self.clock_ms, &weather, (width, height), land);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {
             eprintln!("boats: {e}");
+        }
+        // hosts3-sd
+        if let Err(e) = self.sd.draw(gpu, &mut self.renderer, self.dungeon.hours.as_ref().map(|h| &h.fight)) {
+            eprintln!("abyss hosts: {e}");
+        }
+        let (fight, eye) = (&self.combat.fight, self.cam.eye.map(f64::from));
+        match self.ketch.views(gpu, &mut self.renderer, fight.deck.as_ref().map(|p| (p, fight.deck_look.as_ref())), eye)
+        {
+            Ok(views) => crate::hosts::sd::push_views(views),
+            Err(e) => eprintln!("ketch deck: {e}"),
         }
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");
@@ -818,6 +897,22 @@ impl Client {
                 self.panels.open(id, skin, Ctx::of(&*self.source).player);
             }
         }
+    }
+
+    /// The gathering hosts' frame: their toasts, banner, prompt and cards to the HUD, their harvests to the world.
+    fn gather_step(&mut self, dt: f64, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
+        use crate::hosts::gather::{feed::NoRows, professions};
+        let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));
+        let f = professions::frame_of(dt, (self.clock_ms, wall_ms), eye, fwd, eye, !covered);
+        let out = self.gather.step(&f, &NoRows, &professions::input_of(intents));
+        self.panels.feed.prof_toasts.extend(out.toasts);
+        self.panels.feed.prof_banner = out.banner.or(self.panels.feed.prof_banner.take());
+        self.panels.layers.prof.prompt = out.prompt;
+        self.panels.layers.prof.chip = out.chip.unwrap_or_default();
+        if !out.cards.is_empty() {
+            self.panels.layers.pickups.push(out.cards.into_iter().map(|c| c.entry).collect(), self.clock_ms);
+        }
+        out.intents.into_iter().for_each(|i| self.input.push(i));
     }
 
     fn panel_size(&self) -> (u32, u32) {

@@ -6,6 +6,7 @@
 
 pub mod driver;
 pub mod front;
+pub mod ground;
 pub mod save;
 
 use std::sync::Arc;
@@ -13,7 +14,7 @@ use std::time::Instant;
 
 use dfo_intent::{Event, Intent, Place, Player, Pose, WorldSource, WorldView};
 use dfo_motor::collider::Collider;
-use dfo_motor::motor::{Input, PlayerMotor, Stats, EYE_HEIGHT};
+use dfo_motor::motor::{Input, PlayerMotor, EYE_HEIGHT};
 use dfo_motor::terrain::HeightSource;
 use dfo_net::gs::{MotorReport, PumpContext, RoomFrame};
 use dfo_net::intent::NetWorld;
@@ -22,9 +23,8 @@ use dfo_terrain::stream::{map_pixel_to_world_coords, SCENE_MAP_RATIO};
 use driver::{Config, Driver, WireSockets};
 use front::Front;
 
-/// Ground at one height everywhere.
-// shortcut: the body stands on a flat floor at the place's entry, not on the streamed terrain or the town's
-// meshes; feed the collider the exterior's ground and blocks when the world host exposes them.
+/// Ground at one height everywhere: the entry's floor until the client hands the place's collider
+/// ([`OnlineWorld::stand_on`]), and for a place with none (the demo).
 struct Flat(f64);
 
 impl HeightSource for Flat {
@@ -38,6 +38,17 @@ impl HeightSource for Flat {
 fn scene_to_native(p: [f64; 3], origin: (i32, i32)) -> [f64; 3] {
     let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
     [p[0] * SCENE_MAP_RATIO + cx, p[1], p[2] * SCENE_MAP_RATIO + cz]
+}
+
+/// A room point in the street's scene: `m * p` (a rigid model matrix, column-major).
+fn room_to_street(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
+    [0, 1, 2].map(|r| m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r])
+}
+
+/// A street-scene point back in the room's own frame: the rigid matrix's inverse, `R^T (p - t)`.
+fn street_to_room(m: &[f64; 16], p: [f64; 3]) -> [f64; 3] {
+    let d = [p[0] - m[12], p[1] - m[13], p[2] - m[14]];
+    [0, 1, 2].map(|c| m[4 * c] * d[0] + m[4 * c + 1] * d[1] + m[4 * c + 2] * d[2])
 }
 
 /// The app's net store: the kept session (`SESSION_KEY`) and the service override, under the config folder.
@@ -70,6 +81,11 @@ pub struct OnlineWorld {
     motor: Option<PlayerMotor>,
     collider: Collider,
     origin: Option<(i32, i32)>,
+    /// The place is a dungeon (its own frame), not the open world.
+    inside: bool,
+    /// A building's room: the entered model's matrix, which stands the room's points in the street's scene
+    /// (worldModes.js parents the room at `hit.door.matrix`).
+    room_at: Option<[f64; 16]>,
     born: Instant,
     /// The stream's online calls (world/stream/online.rs) and their HTTP client.
     stream: crate::world::stream::online::StreamOnline,
@@ -102,10 +118,39 @@ impl OnlineWorld {
             motor: None,
             collider: Collider::new(),
             origin: None,
+            inside: false,
+            room_at: None,
             born: Instant::now(),
             stream: Default::default(),
             http: reqwest::Client::new(),
         }
+    }
+
+    /// The place's collider (online/ground.rs), handed by the client as the place and its ground are built.
+    pub fn stand_on(&mut self, collider: Collider) {
+        self.collider = collider;
+    }
+
+    /// A step through a door the client showed (hosts/interior): the relay room the new place meets in (the street's
+    /// cell room on the way out), joined as `online.join` joins it, and a building room's frame.
+    pub fn walked(&mut self, walked: crate::hosts::interior::Walked) {
+        use crate::hosts::interior::Walked;
+        let room = match walked {
+            Walked::Into { room, frame } => {
+                self.room_at = frame;
+                room
+            }
+            Walked::Street => {
+                self.room_at = None;
+                self.origin.map(|(x, y)| dfo_travel::world::world_room(f64::from(x), f64::from(y)))
+            }
+        };
+        let (Some(room), Some(r)) = (room, self.driver.relay.as_mut()) else { return };
+        let now = self.born.elapsed().as_secs_f64() * 1000.0;
+        r.join(&room, None, now);
+        self.world.set_room(Some(room.clone()), Vec::new());
+        self.driver.served.push(("setStoodRoom", serde_json::json!(room)));
+        self.driver.room = Some(room);
     }
 
     fn now(&self) -> f64 {
@@ -117,10 +162,15 @@ impl OnlineWorld {
         let (Some(motor), Some(origin)) = (self.motor.as_mut(), self.origin) else { return };
         let m = self.world.motor_input();
         let (yaw, pitch) = self.world.look();
-        // the open world's frame: the seat reads the body in the world's metres (gsShadowHost roomFrame's exterior arm)
-        let frame = RoomFrame { at: None, turn: None };
+        // gsShadowHost roomFrame: a dungeon is judged in its own frame, at zero; a building's room at its model's
+        // matrix (its origin and turn); the open world in the world's metres
+        let room_at = self.room_at;
+        let frame = match room_at {
+            Some(m) => RoomFrame { at: Some([m[12], m[13], m[14]]), turn: Some([m[0], m[2], m[8], m[10]]) },
+            None => RoomFrame { at: self.inside.then_some([0.0; 3]), turn: None },
+        };
         if let Some(fix) = self.driver.gs.as_mut().and_then(|g| g.before_update(Some(&frame))) {
-            motor.place(fix);
+            motor.place(room_at.map_or(fix, |m| street_to_room(&m, fix)));
         }
         let input = Input {
             forward: m.forward,
@@ -135,15 +185,18 @@ impl OnlineWorld {
             crouch: m.crouch,
         };
         motor.update(&self.collider, dt, &input, yaw, pitch);
-        let feet = motor.pos.map(f64::from);
-        let native = scene_to_native(feet, origin);
+        // a building's room tells its points in the street's scene, as the JS's parented room stands them
+        let feet = room_at.map_or(motor.pos.map(f64::from), |m| room_to_street(&m, motor.pos.map(f64::from)));
+        // a dungeon's room hears the body in the dungeon's own frame; a cell room in the wire's native one
+        let native = if self.inside { feet } else { scene_to_native(feet, origin) };
         let report = MotorReport {
             pos: feet,
             jumped: motor.jumped,
             acc: motor.acc,
             water: None,
             unmodelled: false,
-            world: Some([native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
+            world: (!self.inside && room_at.is_none())
+                .then(|| [native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
         };
         if let (Some(g), Some(r)) = (self.driver.gs.as_mut(), self.driver.relay.as_ref()) {
             let ctx = PumpContext::from_relay(r, Some(frame), false, driver_wall_s());
@@ -156,12 +209,10 @@ impl OnlineWorld {
             r.send_pose(pose, now);
         }
         // the window's camera stands at the eye; the seat and the relay were told the feet
+        // (the room's own frame: the window shows the room alone)
         self.world.heard_motor(&MotorReport { pos: motor.eye(), ..report });
     }
 }
-
-/// The longest the window waits on the stream's calls in one frame.
-const STREAM_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 impl OnlineWorld {
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows into
@@ -180,12 +231,13 @@ impl OnlineWorld {
         if self.driver.place.is_none() {
             return;
         }
-        let store = self.driver.store();
-        let session = dfo_net::identity::stored_session(store);
+        let store = self.driver.shared_store();
+        let session = dfo_net::identity::stored_session(&*store);
+        let rt = self.driver.handle();
         let on = crate::world::stream::online::Online {
+            rt: &rt,
             client: &self.http,
             account: self.driver.account(),
-            who: dfo_net::account_routes::Who::Stored(store),
             base: Some(&self.driver.account().base),
             store,
             character: self.driver.picked.as_ref().map(|r| r.id.clone()),
@@ -193,10 +245,7 @@ impl OnlineWorld {
             dungeon: None,
         };
         let wall = || driver_wall_s() * 1000.0;
-        // shortcut: the stream's calls are awaited in the frame (a POI feed read, a profession ask), so a slow service
-        // holds the window up to STREAM_WAIT; split world/stream/online.rs into asks and answers to run them beside it.
-        let pump = self.stream.pump(&mut self.world, hosts, &on, &wall);
-        let _ = self.driver.block_on(tokio::time::timeout(STREAM_WAIT, pump));
+        self.stream.pump(&mut self.world, hosts, &on, &wall);
     }
 }
 
@@ -219,18 +268,26 @@ impl WorldSource for OnlineWorld {
     }
 
     fn drain_events(&mut self) -> Vec<Event> {
-        self.world.drain_events()
+        let mut said: Vec<Event> = self.driver.said.drain(..).map(Event::Notice).collect();
+        said.extend(self.world.drain_events());
+        said
     }
 
     /// The place loaded: the body stood at its entry, on its floor, and the seat told it was placed.
     fn arrived(&mut self, place: &Place, entry: Pose) {
         let e = entry.eye.map(f64::from);
         let feet = [e[0], e[1] - EYE_HEIGHT, e[2]];
-        let mut motor = PlayerMotor::new(Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None });
+        let mut motor = PlayerMotor::new(self.driver.stats);
         motor.spawn(feet[0], feet[1], feet[2]);
         self.collider = Collider::with_ground(Box::new(Flat(feet[1])));
         self.motor = Some(motor);
-        self.origin = place.pixel();
+        // a building's room keeps its street's pixel: its points are told through the street's scene
+        let room = matches!(place, Place::Interior { .. });
+        self.origin = place.pixel().or(self.origin.filter(|_| room));
+        self.inside = matches!(place, Place::Dungeon { .. });
+        if !room {
+            self.room_at = None;
+        }
         self.world.tick(0.0, &[Intent::Look { yaw: entry.yaw, pitch: entry.pitch }]);
         if let Some(g) = self.driver.gs.as_mut() {
             g.anchor();
@@ -409,5 +466,228 @@ mod tests {
         let eye1 = w.view().pose.eye;
         assert!(eye1 != eye0 && (eye1[1] - 1.6).abs() < 0.2, "{eye0:?} -> {eye1:?}");
         assert!(w.drain_events().iter().all(|e| !format!("{e:?}").contains("good long")));
+    }
+
+    /// A sign-in run: the world, its two sockets, its front and its service.
+    struct Run {
+        w: OnlineWorld,
+        relay: Hand,
+        gs: Hand,
+        front: Front,
+    }
+
+    /// Signs in with the recording's answers and picks the one character, whose save is `save`, until it plays.
+    fn picked(recs: &[Value], save: Value) -> Run {
+        let t = Scripted::default();
+        let row = json!({"id": "char-14", "name": "Ada", "summary": {"level": 1, "className": "Mage", "race": "Breton",
+            "gender": "female", "face": 2}, "seq": 3, "bytes": 120, "playing": false, "customs": false, "createdAt": 1,
+            "updatedAt": 2, "lineage": null, "person": null, "house": null});
+        *t.answers.lock().unwrap() = vec![
+            ("/v1/auth/login".into(), 200, answer_of(recs, "/v1/auth/login")),
+            ("/v1/auth/token".into(), 200, answer_of(recs, "/v1/auth/token")),
+            ("/v1/realm".into(), 200, json!({"characters": [row], "max": 4})),
+            (
+                "/v1/realm/join".into(),
+                200,
+                json!({"id": "char-14", "lease": "l-1", "seq": 3, "bytes": 120, "gzip": false}),
+            ),
+            ("/v1/realm/char-14/data".into(), 200, save),
+        ];
+        let (relay, gs, front) = (Hand::default(), Hand::default(), Front::default());
+        let cfg = Config {
+            base: "https://accounts.replay.invalid".into(),
+            relay: "wss://relay.replay.invalid".into(),
+            store: Arc::new(MemStorage::new()),
+            transport: Arc::new(t),
+            relay_socks: Box::new(relay.clone()),
+            gs_socks: Box::new(gs.clone()),
+        };
+        let mut w = OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap());
+        {
+            let mut f = front.lock();
+            f.text("Ada");
+            f.key(Key::Tab);
+            f.text("a good long one");
+            f.key(Key::Enter);
+        }
+        until(&mut w, &[], |_| front.lock().stage == Stage::Pick);
+        front.lock().key(Key::Enter);
+        until(&mut w, &[], |_| front.lock().stage == Stage::Playing);
+        Run { w, relay, gs, front }
+    }
+
+    /// The place loaded as the client loads it (with ARENA2), the body stood at its entry on its collider, then the
+    /// relay's and the seat's hellos and welcomes in `room`.
+    fn entered(run: &mut Run, recs: &[Value], a: &std::path::Path, room: &str) -> crate::places::Loaded {
+        let place = run.w.view().place.clone().expect("a place");
+        let l = crate::places::load(a, &place, true).unwrap();
+        run.w.arrived(&place, l.entry);
+        let exterior = l.kind == crate::places::Kind::Exterior;
+        run.w.stand_on(ground::collider(l.ground.as_ref(), &l.scene, exterior).expect("a collider"));
+        run.relay.inbox.lock().unwrap().push_back(SockEvent::Open(1));
+        until(&mut run.w, &[], |_| !sent(&run.relay, "\"t\":\"hello\"").is_empty());
+        let welcome = relay_msg(recs, "welcome", "relay").replace(":PORT", ":7444");
+        run.relay.inbox.lock().unwrap().push_back(SockEvent::Text(1, welcome));
+        until(&mut run.w, &[], |w| w.driver.gs.is_some());
+        until(&mut run.w, &[], |_| run.gs.out.lock().unwrap().iter().any(|o| o["op"] == "open"));
+        run.gs.inbox.lock().unwrap().push_back(SockEvent::Open(1));
+        until(&mut run.w, &[], |_| !sent(&run.gs, "\"t\":\"hello\"").is_empty());
+        let welcome = relay_msg(recs, "welcome", "gs").replace("dungeon:m123", room);
+        run.gs.inbox.lock().unwrap().push_back(SockEvent::Text(1, welcome));
+        until(&mut run.w, &[], |w| w.driver.gs.as_ref().is_some_and(|g| g.is_open()));
+        l
+    }
+
+    /// The whole first play, recorded traffic only (ARENA2 and the continent's bake for the ground): sign in, pick a
+    /// character saved past the Bay, enter on its town's ground, walk five seconds on it with the seat and the relay
+    /// told; then a character saved in the start dungeon enters inside it, in its own room and frame.
+    #[test]
+    fn sign_in_pick_enter_walk_five_seconds_on_the_ground_and_go_inside() {
+        let Some(a) = dfo_assets::arena2_path() else { return eprintln!("skipped: no ARENA2 (set ARENA2_PATH)") };
+        if !dfo_terrain::continent::default_path().exists() {
+            return eprintln!("skipped: no continent bake (node conformance/run-all.mjs)");
+        }
+        let recs = recording();
+        let save = json!({"v": 1, "position": {"mapPixel": {"x": 1592, "y": -424}},
+            "stats": {"strength": 50, "intelligence": 50, "willpower": 50, "agility": 50, "endurance": 50,
+                "personality": 50, "speed": 60, "luck": 50}, "skills": vec![20; 35]});
+        let mut run = picked(&recs, save);
+        assert_eq!(run.front.lock().stage, Stage::Playing);
+        let room =
+            save::SavePlace::of(&json!({"position": {"mapPixel": {"x": 1592, "y": -424}}}), None).unwrap().room();
+        let l = entered(&mut run, &recs, &a, &room);
+        let hello = &sent(&run.gs, "\"t\":\"hello\"")[0];
+        assert!(
+            hello.contains(r#""stats":{"speed":60,"running":20,"swimming":20,"jump":1.1}"#),
+            "the save's stats: {hello}"
+        );
+        assert!(hello.contains(&format!("\"bt\":\"{}\"", driver::build_tag(None))), "the build's tag: {hello}");
+        run.relay.inbox.lock().unwrap().push_back(SockEvent::Text(1, relay_msg(&recs, "join", "relay")));
+
+        let floor = ground::Floor::of(l.ground.as_ref().unwrap());
+        let start = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+        let walk = [Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() })];
+        for i in 0..300 {
+            run.w.tick(1.0 / 60.0, &walk);
+            let p = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+            let g = floor.height_at(p[0], p[2]);
+            assert!(g.is_finite() && p[1] >= g - 0.05, "tick {i}: feet {p:?} under the ground {g}");
+        }
+        let end = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+        assert!(((end[0] - start[0]).powi(2) + (end[2] - start[2]).powi(2)).sqrt() > 1.0, "{start:?} -> {end:?}");
+        until(&mut run.w, &walk, |_| sent(&run.gs, "\"t\":\"in\"").iter().any(|f| f.contains(",1,0,")));
+        until(&mut run.w, &walk, |_| sent(&run.relay, "\"t\":\"pose\"").iter().any(|p| p.contains("\"mv\":1")));
+
+        // inside: the start dungeon's save enters it again, its room the dungeon's own
+        let hold = dfo_sysb::sw::start_dungeon::PRIVATEERS_HOLD_MAP_ID;
+        let below = json!({"v": 1, "locationKey": "dungeon:5", "position": [0.0, 0.0, 0.0],
+            "dungeon": {"pixel": {"x": 109, "y": 158}, "mapId": hold}});
+        let mut run = picked(&recs, below);
+        assert!(matches!(run.w.view().place, Some(Place::Dungeon { px: 109, py: 158, .. })));
+        let l = entered(&mut run, &recs, &a, &format!("dungeon:m{hold}"));
+        assert_eq!(l.kind, crate::places::Kind::Dungeon);
+        let opened = run.relay.out.lock().unwrap()[0]["url"].clone();
+        assert_eq!(opened, json!(format!("wss://relay.replay.invalid/room/dungeon:m{hold}")));
+        let y0 = run.w.motor.as_ref().unwrap().pos[1];
+        for _ in 0..120 {
+            run.w.tick(1.0 / 60.0, &walk);
+        }
+        let m = run.w.motor.as_ref().unwrap();
+        assert!(m.grounded && (m.pos[1] - y0).abs() < 3.0, "on the dungeon's floor: {y0} -> {:?}", m.pos);
+    }
+
+    /// One real door in and out, online: a character saved on a Bay town's pixel enters on its ground, walks into a
+    /// building through its door (the building's relay room joined, the body on the room's floor, its points told
+    /// in the street's scene), and back out onto the street, its cell room joined again.
+    #[test]
+    fn a_town_door_leads_in_and_out_with_the_rooms_joined() {
+        use crate::hosts::interior::{doors, InteriorHosts, Walked};
+        use dfo_actors::player::doors::{door_world_normal, door_world_position};
+        use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile};
+        let Some(a) = dfo_assets::arena2_path() else { return eprintln!("skipped: no ARENA2 (set ARENA2_PATH)") };
+        if !dfo_terrain::continent::default_path().exists() {
+            return eprintln!("skipped: no continent bake (node conformance/run-all.mjs)");
+        }
+        let [m, c, p] = crate::places::maps_bytes(&a).unwrap();
+        let maps = MapsFile::new(&m, &c, &p).unwrap();
+        let r = maps.region_index("Daggerfall").unwrap();
+        let reg = maps.region(r).unwrap();
+        let loc = maps.location_in(&reg, r, reg.location_by_name("Arkbridge").unwrap()).unwrap();
+        let t = loc.map_table_data;
+        let (px, py) = longitude_latitude_to_map_pixel(t.longitude as i32, t.latitude as i32);
+        let recs = recording();
+        let mut run = picked(&recs, json!({"v": 1, "position": {"mapPixel": {"x": px, "y": py}}}));
+        let cell = save::SavePlace::of(&json!({"position": {"mapPixel": {"x": px, "y": py}}}), None).unwrap().room();
+        let mut town = entered(&mut run, &recs, &a, &cell);
+        let street = run.w.view().place.clone().unwrap();
+        let mut h = InteriorHosts::new(Some(a.clone()));
+        h.arrive(Some(&street), &mut town);
+
+        // in: Activate at a building door, from two metres out along its normal
+        let w = h.doors_here().into_iter().find(|w| w.kind == dfo_scene::mesh::DoorType::Building).unwrap();
+        let (dp, n) = (door_world_position(&w.door), door_world_normal(&w.door));
+        let eye = [dp[0] + n[0] * 2.0, dp[1], dp[2] + n[2] * 2.0];
+        let dir = [dp[0] - eye[0], dp[1] - eye[1], dp[2] - eye[2]];
+        let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+        let dir = dir.map(|v| (v / l) as f32);
+        assert!(h.take_door(vec![Intent::Activate], Some(&street), eye.map(|v| v as f32), dir).is_empty());
+        let room = h.want(run.w.view().place.clone()).unwrap();
+        let mut inside = crate::places::load(&a, &room, false).unwrap();
+        h.arrive(Some(&room), &mut inside);
+        run.w.arrived(&room, inside.entry);
+        run.w.stand_on(ground::collider(None, &inside.scene, false).expect("the room's collider"));
+        let walked = h.take_walked().unwrap();
+        let Walked::Into { room: Some(key), frame: Some(_) } = &walked else { panic!("{walked:?}") };
+        assert!(key.starts_with(&format!("interior:m{}.", t.map_id as u32)), "{key}");
+        run.w.walked(walked.clone());
+        let urls = |h: &Hand| -> Vec<String> {
+            h.out
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|o| o["op"] == "open")
+                .map(|o| o["url"].as_str().unwrap().into())
+                .collect()
+        };
+        let want = format!("wss://relay.replay.invalid/room/{key}");
+        until(&mut run.w, &[], |_| urls(&run.relay).last() == Some(&want));
+        assert_eq!(run.w.view().place, Some(street.clone()), "the source still names the street");
+        // a second of walking on the room's floor, never through it
+        let y0 = run.w.motor.as_ref().unwrap().pos[1];
+        let walk = [Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() })];
+        for _ in 0..60 {
+            run.w.tick(1.0 / 60.0, &walk);
+        }
+        let mo = run.w.motor.as_ref().unwrap();
+        assert!(mo.grounded && (mo.pos[1] - y0).abs() < 1.5, "on the room's floor: {y0} -> {:?}", mo.pos);
+
+        // out: the room's door nearest the body
+        let feet = run.w.motor.as_ref().unwrap().pos.map(f64::from);
+        let eye = [feet[0], feet[1] + 1.7, feet[2]];
+        let exits = h.doors_here();
+        let d2 = |x: &doors::WayDoor| {
+            let q = door_world_position(&x.door);
+            (q[0] - eye[0]).powi(2) + (q[2] - eye[2]).powi(2)
+        };
+        let out = exits.iter().min_by(|x, y| d2(x).total_cmp(&d2(y))).unwrap();
+        let q = door_world_position(&out.door);
+        // walk back to it, then press
+        let e = inside.entry.eye.map(f64::from);
+        let dir = [q[0] - e[0], q[1] - e[1], q[2] - e[2]];
+        let l = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+        let dir = dir.map(|v| (v / l) as f32);
+        assert!(h.take_door(vec![Intent::Activate], Some(&street), inside.entry.eye, dir).is_empty());
+        assert_eq!(h.want(Some(street.clone())), Some(street.clone()));
+        let mut back = crate::places::load(&a, &street, true).unwrap();
+        h.arrive(Some(&street), &mut back);
+        run.w.arrived(&street, back.entry);
+        let exterior = back.kind == crate::places::Kind::Exterior;
+        run.w.stand_on(ground::collider(back.ground.as_ref(), &back.scene, exterior).expect("the street's collider"));
+        assert_eq!(h.take_walked(), Some(Walked::Street));
+        run.w.walked(Walked::Street);
+        let want = format!("wss://relay.replay.invalid/room/{cell}");
+        until(&mut run.w, &[], |_| urls(&run.relay).last() == Some(&want));
+        let b = back.entry.eye.map(f64::from);
+        assert!(((b[0] - dp[0]).powi(2) + (b[2] - dp[2]).powi(2)).sqrt() < 2.5, "out in front of the door");
     }
 }

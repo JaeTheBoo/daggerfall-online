@@ -6,6 +6,7 @@
 
 use std::collections::HashMap;
 
+use dfo_hosts::auras::aura_look;
 use dfo_hosts::sea::flags::FlagDraw;
 use dfo_hosts::wind_drive::wind_drive;
 use dfo_render::aura_ring::{AuraDraw, AuraRingPass};
@@ -18,6 +19,7 @@ use dfo_ui::hud::Art;
 use dfo_ui_cards::staff_flat_map::{draw_flat_map, flat_layout, land_image};
 
 use crate::hosts::combat::staff::FlatMap;
+use crate::hosts::magic::aura::Worn;
 
 /// A landmark the skyline stands: its mesh (reordered for the traveller by the feeder), its pixel's corner in the
 /// scene and its distance in map pixels.
@@ -142,5 +144,16 @@ impl FlatSheet {
         let land = self.land.filter(|l| Some(l.0) == bbox).map(|l| l.1);
         draw_flat_map(&mut q, font, v, &layout, land);
         art.ui.draw(gpu, target, size.0, size.1, &q, None);
+    }
+}
+
+/// A drawn wearer (the magic list's aura host) as the aura ring pass takes it.
+pub fn aura_draw(w: &Worn) -> AuraDraw {
+    let a = w.wearer.at;
+    AuraDraw {
+        at: [a[0] as f32, a[1] as f32, a[2] as f32],
+        seed: w.seed as f32,
+        kindle: w.kindle as f32,
+        look: aura_look(&w.wearer.aura).0,
     }
 }

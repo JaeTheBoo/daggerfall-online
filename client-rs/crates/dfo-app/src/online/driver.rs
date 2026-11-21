@@ -24,6 +24,11 @@ use dfo_wire::account::{RealmCharacter, RealmList};
 use futures_util::FutureExt;
 use serde_json::{json, Value};
 
+use dfo_motor::motor::Stats;
+use dfo_sheet::character::{Character, Stat};
+use dfo_sheet::skills::{id, is_enhanced_jumping, jump_speed_multiplier, skill_value, JUMP_SPELL_MULTIPLIER};
+use dfo_sheet::stats::live_stat;
+
 use super::front::{Front, FrontAsk, Stage};
 use super::save::SavePlace;
 
@@ -111,6 +116,10 @@ pub struct Driver {
     /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
     /// room stood in, whether the seat serves the open world.
     pub served: Vec<(&'static str, Value)>,
+    /// The motor's stats off the picked character's save (src/scenes/shared.js motorStats).
+    pub stats: Stats,
+    /// Lines for the player's notice (an underground save's wake), taken by the online source's events.
+    pub said: Vec<String>,
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
@@ -129,6 +138,39 @@ fn fresh(n: usize) -> String {
     }
     out.truncate(n);
     out
+}
+
+/// MAPS.BSA, CLIMATE.PAK and POLITIC.PAK from ARENA2, for an underground save's landing; None without ARENA2.
+fn maps_bytes() -> Option<[Vec<u8>; 3]> {
+    crate::places::maps_bytes(&dfo_assets::arena2_path()?).ok()
+}
+
+/// src/scenes/shared.js motorStats: live Speed (50 for a character with no Speed yet), the Running and Swimming
+/// skills, and the jump boost the motor reads (jumpSpeedMultiplier).
+// shortcut: read once at the pick; the JS reads them live every step, so a buff or a drain after the pick is not
+// seen until the effects reach this client's entity.
+pub fn motor_stats(me: &Character) -> Stats {
+    let speed = me.stats.as_ref().and_then(|s| s.get(Stat::Speed)).map_or(50.0, |_| live_stat(me, Stat::Speed));
+    Stats {
+        speed,
+        running: skill_value(me, id::RUNNING),
+        swimming: skill_value(me, id::SWIMMING),
+        jump: Some(jump_speed_multiplier(me)),
+    }
+}
+
+/// src/scenes/gsShadowHost.js jumpBase: the jump boost without a Jump spell's share.
+fn jump_base(me: &Character) -> f64 {
+    jump_speed_multiplier(me) - if is_enhanced_jumping(me) { JUMP_SPELL_MULTIPLIER } else { 0.0 }
+}
+
+/// The hello's build tag (src/buildTag.js BUILD_TAG): `over` (the run's `DFO_BUILD_TAG`, for a server deployed at
+/// another commit) when it is a tag (pageBuild.js buildTagOk), else the commit this client was built from
+/// (build.rs). A server with no GS_BUILD seats any tag; one with a build seats only a tag of its commit.
+pub fn build_tag(over: Option<String>) -> String {
+    let ok =
+        |t: &str| (7..=40).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+    over.filter(|t| ok(t)).or_else(|| option_env!("DFO_BUILD_TAG").map(str::to_string)).unwrap_or_default()
 }
 
 fn wall_ms() -> f64 {
@@ -178,6 +220,8 @@ impl Driver {
             room: None,
             front,
             served: Vec::new(),
+            said: Vec::new(),
+            stats: Stats { speed: 50.0, running: 30.0, swimming: 30.0, jump: None },
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -256,13 +300,14 @@ impl Driver {
         &self.account
     }
 
-    pub fn store(&self) -> &dyn Storage {
-        &*self.store
+    /// The store, shared with the calls the runtime runs.
+    pub fn shared_store(&self) -> Arc<dyn Storage> {
+        self.store.clone()
     }
 
-    /// Run `f` to its end on the runtime, the window's thread waiting.
-    pub fn block_on<F: std::future::Future>(&self, f: F) -> F::Output {
-        self.rt.block_on(f)
+    /// The runtime the calls run on, beside the window's thread.
+    pub fn handle(&self) -> tokio::runtime::Handle {
+        self.rt.handle().clone()
     }
 
     fn heard(&mut self, done: Done, world: &mut NetWorld, now: f64) {
@@ -293,14 +338,17 @@ impl Driver {
                     self.call(format!("/v1/realm/{id}/data"), None, Done::Fetched);
                 }
             },
-            Done::Fetched(v) => match Self::refusal(&v).or_else(|| {
+            Done::Fetched(v) => {
+                let maps = maps_bytes();
+                let maps = maps.as_ref().and_then(|[m, c, p]| dfo_assets::maps::MapsFile::new(m, c, p).ok());
                 // shortcut: a gzip-packed save (the join's `gzip`) does not read as JSON here; upgrade with a gunzip
                 // when the service packs saves for this client.
-                SavePlace::of(&v["data"]).is_none().then(|| account_refusal_text("no-data").to_string())
-            }) {
-                Some(why) => self.back_to_pick(&why),
-                None => self.enter(&v["data"], world, now),
-            },
+                match (Self::refusal(&v), SavePlace::of(&v["data"], maps.as_ref())) {
+                    (Some(why), _) => self.back_to_pick(&why),
+                    (None, None) => self.back_to_pick(account_refusal_text("no-data")),
+                    (None, Some(place)) => self.enter(place, &v["data"], world, now),
+                }
+            }
             Done::Minted { gs: false, sock, tok, why, .. } => {
                 if let Some(r) = self.relay.as_mut() {
                     r.on_minted(sock, tok, why, now);
@@ -330,11 +378,11 @@ impl Driver {
     }
 
     /// The save read: the place it names, then the relay room of that place joined (`online.join`).
-    fn enter(&mut self, save: &Value, world: &mut NetWorld, now: f64) {
-        let Some(place) = SavePlace::of(save) else { return };
+    fn enter(&mut self, place: SavePlace, save: &Value, world: &mut NetWorld, now: f64) {
         let row = self.picked.clone();
         let summary = row.as_ref().map_or(Value::Null, |r| r.summary.clone());
-        world.set_world_place(place.px, place.py, None, None);
+        world.set_world_place(place.px, place.py, place.inside.map(|i| i.0), None);
+        self.said.extend(place.woke.map(str::to_string));
         let room = place.room();
         world.set_room(Some(room.clone()), Vec::new());
         // the hello's look (`validLook`) from the realm row's tile
@@ -366,13 +414,17 @@ impl Driver {
         self.served.push(("setStoodRoom", json!(room)));
         self.relay = Some(relay);
         self.room = Some(room);
-        // shortcut: the hello's stats are the motor's defaults, not the save's live Speed, Running and Swimming
-        // (the server holds the body to its own); read them off the save's entity when the sheet is ported here.
+        // the save's entity: its stats, skills, career and effects as the sheet rules read them
+        let me: Character = serde_json::from_value(save.clone()).unwrap_or_default();
+        self.stats = motor_stats(&me);
+        // shortcut: no sheet is claimed (gsSheetOf), as the weapon in hand is not read off the save's items yet; the
+        // server then stands the seat on its own sheet. Claim it with the hand's template when the items are read.
         self.hello = HelloParts {
-            stats: json!({ "speed": 50, "running": 30, "swimming": 30 }),
+            stats: json!({ "speed": self.stats.speed, "running": self.stats.running, "swimming": self.stats.swimming,
+                "jump": jump_base(&me) }),
             sheet: None,
             vitals: VitalsHost::hello(),
-            bt: concat!("rs-", env!("CARGO_PKG_VERSION")).into(),
+            bt: build_tag(std::env::var("DFO_BUILD_TAG").ok()),
         };
         self.place = Some(place);
         self.front.lock().stage = Stage::Playing;
@@ -590,6 +642,28 @@ mod tests {
             std::thread::sleep(Duration::from_millis(2));
         }
         panic!("never came");
+    }
+
+    #[test]
+    fn the_build_tag_is_a_commits_and_a_run_may_name_another() {
+        assert_eq!(build_tag(Some("0123456789ab".into())), "0123456789ab");
+        let own = build_tag(None);
+        assert_eq!(build_tag(Some("rs-0.1.0".into())), own, "a word that is no tag is not sent");
+        assert!(own.is_empty() || (own.len() == 12 && own.bytes().all(|b| b.is_ascii_hexdigit())), "{own}");
+    }
+
+    #[test]
+    fn the_motor_and_the_hello_read_the_saves_speed_running_swimming_and_jumping() {
+        let mut skills = vec![10; 35];
+        (skills[id::RUNNING], skills[id::SWIMMING], skills[id::JUMPING]) = (40, 25, 60);
+        let save = json!({"stats": {"strength": 50, "intelligence": 50, "willpower": 50, "agility": 50,
+            "endurance": 50, "personality": 50, "speed": 72, "luck": 50}, "skills": skills, "activeEffects": []});
+        let me: Character = serde_json::from_value(save).unwrap();
+        let s = motor_stats(&me);
+        assert_eq!((s.speed, s.running, s.swimming), (72.0, 40.0, 25.0));
+        assert_eq!((s.jump, jump_base(&me)), (Some(1.3), 1.3));
+        let fresh = motor_stats(&Character::default());
+        assert_eq!(fresh.speed, 50.0, "a character with no Speed yet walks at the stand-in 50");
     }
 
     #[test]

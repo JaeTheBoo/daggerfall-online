@@ -6,7 +6,13 @@
 //! The machine's rules are dfo-quest's; the pack is dfo-rulesg's. CLIENT-DECIDES: the acts that pay or change the
 //! character go out as requests (world.rs).
 
+// shortcut: the party's kept-kill rows and the questlines' claim answers have no feed in dfo-app yet (the party
+// pose and the account's claim door); drop the allows when they call these.
+#[allow(dead_code)]
+pub mod foe;
 pub mod lens;
+#[allow(dead_code)]
+pub mod questline;
 pub mod world;
 
 use dfo_intent::{Player, Tracker};

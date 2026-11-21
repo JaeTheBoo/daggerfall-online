@@ -1,0 +1,252 @@
+//! Where the doors of the place shown lead, and which one the eye's ray presses: a town's building and dungeon-entrance
+//! doors (src/scenes/exterior.js `buildingDoors` over dfo-scene's `building_doors`), a room's doors and enter markers
+//! (src/scenes/interiorContext.js's `doors` and `enterMarkers`), a dungeon's exit doors (rdbLayout.js `exitDoors`), and
+//! the press itself (src/player/activate.js `rayAabb` over enterExit.js `doorWorldAabb`).
+//!
+//! A town's doors are kept in its grid's frame (block (0, 0)'s corner at the origin); the client's scene may stand the
+//! town elsewhere (on its ground), and the caller adds that shift. A room is in its own frame: the frame of the
+//! building model whose door was entered (worldModes.js parents the room at `hit.door.matrix`), so the street door's
+//! centre in the room's frame is the door's own model-local centre.
+
+use std::collections::HashMap;
+use std::path::Path;
+
+use dfo_actors::player::doors::{door_world_aabb, Door};
+use dfo_assets::arch3d::Arch3dFile;
+use dfo_assets::blocks::BlocksFile;
+use dfo_intent::Place;
+use dfo_scene::build::{read_arena2, Arena2Kit, RMB_SIDE};
+use dfo_scene::doors::StaticDoor;
+use dfo_scene::dungeon::{layout_dungeon, online_size, plan_dungeon, DungeonSite};
+use dfo_scene::interior::{layout_interior, lowest_y, InteriorModel, MARKER_ENTER, MARKER_REST};
+use dfo_scene::mesh::{model_doors, DoorType, ModelDoor};
+
+/// src/player/activate.js `DOOR_ACTIVATION_DISTANCE` (128 classic units): the farthest a static door is used from.
+pub const DOOR_REACH: f64 = dfo_actors::player::enemy::DOOR_ACTIVATION_DISTANCE;
+/// src/systems/talk/talk.js `RAY_DISTANCE` (3072 classic units): the farthest the ray meets a door at all.
+pub const RAY_DISTANCE: f64 = 3072.0 * dfo_scene::GLOBAL_SCALE;
+/// TextManager `youAreTooFarAway` (activate.js TOO_FAR_AWAY_TEXT).
+pub const TOO_FAR_TEXT: &str = "You are too far away...";
+
+/// One door of the place shown, in the place's frame, and where it leads.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WayDoor {
+    pub door: Door,
+    pub kind: DoorType,
+    /// The BLOCKS.BSA name of the town block it stands in ("" in a room or a dungeon).
+    pub block: String,
+    /// The block's subrecord whose room it opens.
+    pub record: u32,
+    /// The block's cell in its town's grid (x, row), and the town's MAPS map id (0 in a room or a dungeon).
+    pub cell: [i32; 2],
+    pub map_id: u32,
+}
+
+/// A static door at `matrix` moved by `by`, as enterExit.js reads one.
+pub fn door_of(s: &StaticDoor, by: [f64; 3]) -> Door {
+    let mut matrix = s.matrix.map(f64::from);
+    (0..3).for_each(|i| matrix[12 + i] += by[i]);
+    Door { matrix, centre: s.centre, normal: s.normal, size: s.size }
+}
+
+/// ARCH3D's door faces of each model, read once a model.
+struct Doors<'a> {
+    arch: Arch3dFile<'a>,
+    cache: HashMap<u32, Vec<ModelDoor>>,
+}
+
+impl Doors<'_> {
+    /// The build's `doors` (dfo-scene build.rs Builder::doors): none where ARCH3D has no such model.
+    fn of(&mut self, id: u32) -> Vec<ModelDoor> {
+        let arch = &mut self.arch;
+        let read = || arch.record_index(id).and_then(|i| arch.mesh(i).ok()).map_or_else(Vec::new, |m| model_doors(&m));
+        self.cache.entry(id).or_insert_with(read).clone()
+    }
+}
+
+/// A Bay town's doors in its grid's frame, and its grid's width and height (blocks). Only a building door whose
+/// subrecord has a room, and a dungeon entrance, are kept.
+// shortcut: a block the port makes itself (dfo-scene own.rs) and a town past the Bay give no doors, since neither has
+// a BLOCKS.BSA room load_interior can lay; read their rooms once dfo-scene lays an own block's interior.
+pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize; 2]), String> {
+    let loc = crate::places::bay_row(arena2, place)?.ok_or("no Bay town stands there")?;
+    let grid = dfo_scene::build::bay_town_grid(&loc);
+    let own = dfo_scene::own::own_for(&grid.block_names);
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let arch_bytes = read_arena2(arena2, "ARCH3D.BSA")?;
+    let mut doors = Doors { arch: Arch3dFile::new(&arch_bytes).map_err(|e| e.0)?, cache: HashMap::new() };
+    let map_id = loc.map_table_data.map_id as u32;
+    let mut out = Vec::new();
+    for y in 0..grid.height {
+        for x in 0..grid.width {
+            let Some(raw) = grid.block_names.get(y * grid.width + x) else { continue };
+            if own.blocks.contains_key(raw) {
+                continue;
+            }
+            let name = blocks.check_name(raw);
+            let Some(index) = (!name.is_empty()).then(|| blocks.block_index(&name)).flatten() else { continue };
+            let Ok(block) = blocks.block(index) else { continue };
+            let Some(rmb) = &block.rmb_block else { continue };
+            // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
+            let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
+            let way = |door, kind, record| WayDoor {
+                door,
+                kind,
+                block: name.clone(),
+                record,
+                cell: [x as i32, y as i32],
+                map_id,
+            };
+            for s in dfo_scene::rmb::building_doors(rmb, index, |id| doors.of(id)) {
+                let room = s.door_type == DoorType::Building && dfo_scene::interior::has_interior(rmb, s.record_index);
+                if room || s.door_type == DoorType::DungeonEntrance {
+                    let record = s.record_index as u32;
+                    out.push(way(door_of(&s, at), s.door_type, record));
+                }
+            }
+            // exterior.js reads the doors of every placed model: a dungeon's entrance is often a block's own (misc)
+            // model, laid after the subrecords' (layout_rmb_block's order)
+            let subs: usize = rmb.sub_records.iter().map(|s| s.exterior.block3d_object_records.len()).sum();
+            for p in dfo_scene::rmb::layout_rmb_block(rmb, 0).models.iter().skip(subs) {
+                for s in dfo_scene::doors::static_doors(&doors.of(p.model_id), index, 0, &p.matrix) {
+                    if s.door_type == DoorType::DungeonEntrance {
+                        out.push(way(door_of(&s, at), s.door_type, 0));
+                    }
+                }
+            }
+        }
+    }
+    Ok((out, [grid.width, grid.height]))
+}
+
+/// A room as its landing reads it: its doors and its enter (or rest) markers, in the room's frame.
+pub struct Room {
+    pub doors: Vec<Door>,
+    pub markers: Vec<[f64; 3]>,
+}
+
+/// The room of `block`'s subrecord `record`, laid as dfo-scene's load_interior lays it.
+pub fn room_of(arena2: &Path, block: &str, record: u32) -> Result<Room, String> {
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let upper = block.to_ascii_uppercase();
+    let index = blocks.block_index(&upper).ok_or_else(|| format!("no block {upper}"))?;
+    let df = blocks.block(index).map_err(|e| e.0)?;
+    let rmb = df.rmb_block.as_ref().ok_or_else(|| format!("{upper} is no RMB block"))?;
+    let arch_bytes = read_arena2(arena2, "ARCH3D.BSA")?;
+    let mut doors = Doors { arch: Arch3dFile::new(&arch_bytes).map_err(|e| e.0)?, cache: HashMap::new() };
+    let mut kit = Arena2Kit::new(arena2)?;
+    let model_of = |id| kit.model(id).map(|m| InteriorModel { lowest_y: lowest_y(&m.positions), doors: doors.of(id) });
+    let laid = layout_interior(rmb, index, record as usize, model_of)?;
+    let markers = laid.markers.iter().filter(|m| m.record == MARKER_ENTER || m.record == MARKER_REST).map(|m| m.pos);
+    Ok(Room { doors: laid.doors.iter().map(|d| door_of(d, [0.0; 3])).collect(), markers: markers.collect() })
+}
+
+/// A Bay dungeon's exit doors in its frame, laid as places.rs lays it (the online world's size).
+pub fn dungeon_exits(arena2: &Path, place: &Place) -> Result<Vec<Door>, String> {
+    let loc = crate::places::bay_row(arena2, place)?.ok_or("no Bay dungeon stands there")?;
+    let site = DungeonSite::of_location(&loc).ok_or("that place has no dungeon")?;
+    let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
+    let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
+    let arch_bytes = read_arena2(arena2, "ARCH3D.BSA")?;
+    let mut doors = Doors { arch: Arch3dFile::new(&arch_bytes).map_err(|e| e.0)?, cache: HashMap::new() };
+    let plan = plan_dungeon(&site, online_size(&site, false), false);
+    let laid = layout_dungeon(&blocks, &site, &plan.blocks, |id| doors.of(id))?;
+    let exits = laid.blocks.iter().flat_map(|b| {
+        let at = [b.origin[0], 0.0, b.origin[1]];
+        b.layout.exit_doors.iter().filter(|d| d.door_type == DoorType::DungeonExit).map(move |d| door_of(d, at))
+    });
+    Ok(exits.collect())
+}
+
+/// The dungeon of a Bay town's place, by the town's own MAPS row (None where the row has no dungeon).
+pub fn dungeon_place(arena2: &Path, street: &Place) -> Option<Place> {
+    let Place::Exterior { px, py, region, location } = street else { return None };
+    let loc = crate::places::bay_row(arena2, street).ok()??;
+    DungeonSite::of_location(&loc)?;
+    let kind = loc.map_table_data.location_type as u8;
+    Some(Place::Dungeon { px: *px, py: *py, kind, region: region.clone(), location: location.clone() })
+}
+
+/// The relay room of a Bay town's dungeon (net/online.js roomKeyFor's dungeon arm): `dungeon:m<mapId>` and the tag of
+/// the size it is built at online (wire.js dungeonRoomTag).
+// shortcut: a curated block's `.c<n>` tag is not added (dungeonRoomSize); add it with the curated slot's word.
+pub fn dungeon_room(arena2: &Path, street: &Place) -> Option<String> {
+    let loc = crate::places::bay_row(arena2, street).ok()??;
+    let site = DungeonSite::of_location(&loc)?;
+    let tag = match online_size(&site, false) {
+        dfo_scene::dungeon::DungeonSize::Medium => ".m",
+        dfo_scene::dungeon::DungeonSize::Small => ".s",
+        dfo_scene::dungeon::DungeonSize::Full => "",
+    };
+    let id = loc.map_table_data.map_id as u32;
+    (id > 0).then(|| format!("dungeon:m{id}{tag}"))
+}
+
+/// activate.js `rayAabb`: the ray's distance to the box, 0 from inside it, or None when it misses.
+pub fn ray_aabb(origin: [f64; 3], dir: [f64; 3], (min, max): ([f64; 3], [f64; 3])) -> Option<f64> {
+    let (mut t_min, mut t_max) = (0.0f64, f64::INFINITY);
+    for a in 0..3 {
+        if dir[a].abs() < 1e-9 {
+            if origin[a] < min[a] || origin[a] > max[a] {
+                return None;
+            }
+            continue;
+        }
+        let inv = 1.0 / dir[a];
+        let (mut t0, mut t1) = ((min[a] - origin[a]) * inv, (max[a] - origin[a]) * inv);
+        if t0 > t1 {
+            std::mem::swap(&mut t0, &mut t1);
+        }
+        t_min = t_min.max(t0);
+        t_max = t_max.min(t1);
+        if t_min > t_max {
+            return None;
+        }
+    }
+    Some(t_min)
+}
+
+/// The door the ray from `eye` along `dir` meets first within RAY_DISTANCE (worldModes.js's static-door targets), and
+/// its distance; the first listed wins a tie, as pickActivatableHit's strict `<` keeps it.
+// shortcut: the ray is not stopped by a wall (pickActivatableHit's collider) nor met by a nearer person or foe first;
+// read the place's collider and the shown mobiles here when a press can name them.
+pub fn pick(eye: [f64; 3], dir: [f64; 3], doors: &[Door]) -> Option<(usize, f64)> {
+    let hits = doors.iter().enumerate().filter_map(|(i, d)| Some((i, ray_aabb(eye, dir, door_world_aabb(d))?)));
+    hits.filter(|&(_, t)| t <= RAY_DISTANCE).fold(None, |best, (i, t)| match best {
+        Some((_, b)) if b <= t => best,
+        _ => Some((i, t)),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn door_at(x: f64) -> Door {
+        let mut matrix = [0.0; 16];
+        (0..4).for_each(|i| matrix[i * 5] = 1.0);
+        matrix[12] = x;
+        Door { matrix, centre: [0.0, 1.0, 0.0], normal: [0.0, 0.0, -1.0], size: [0.1, 2.0, 1.0] }
+    }
+
+    #[test]
+    fn the_ray_meets_the_box_where_activate_js_does() {
+        let b = ([-1.0, -1.0, 4.0], [1.0, 1.0, 6.0]);
+        assert_eq!(ray_aabb([0.0; 3], [0.0, 0.0, 1.0], b), Some(4.0));
+        assert_eq!(ray_aabb([0.0, 0.0, 5.0], [0.0, 0.0, 1.0], b), Some(0.0), "inside: 0");
+        assert_eq!(ray_aabb([0.0; 3], [0.0, 0.0, -1.0], b), None, "behind");
+        assert_eq!(ray_aabb([2.0, 0.0, 0.0], [0.0, 0.0, 1.0], b), None, "beside, along an axis");
+    }
+
+    #[test]
+    fn the_nearest_door_on_the_ray_is_pressed() {
+        let doors = [door_at(0.0), door_at(0.2)];
+        let (i, t) = pick([0.0, 1.0, -3.0], [0.0, 0.0, 1.0], &doors).unwrap();
+        assert_eq!(i, 0, "a tie keeps the first");
+        assert!((t - (3.0 - 0.75)).abs() < 1e-9, "the box is padded square to the door's width: {t}");
+        assert_eq!(pick([0.0, 1.0, -3.0], [0.0, 0.0, -1.0], &doors), None);
+        assert_eq!(pick([0.0, 1.0, -100.0], [0.0, 0.0, 1.0], &doors), None, "past the ray's reach");
+    }
+}
