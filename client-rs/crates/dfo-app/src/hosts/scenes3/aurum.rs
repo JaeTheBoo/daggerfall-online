@@ -6,7 +6,8 @@
 //!
 //! The client stands it on each dungeon arrival ([`piles_of`] the level's treasure piles on its collider), presses it
 //! off the activation ray ([`AurumHost::press_ray`]) and writes the week's note on the device ([`AurumHost::keep`]).
-//! Seam: the coffer's model or picture is not drawn here.
+//! Its gold-bound chest model (dfo-scene makers::chest) is drawn among the dungeon host's views
+//! ([`AurumHost::views`]), its lid open once emptied.
 
 use std::path::Path;
 
@@ -104,7 +105,12 @@ pub struct AurumHost {
     closed: bool,
     /// The ids to keep in this week's note on the device (`keepId`), written by [`AurumHost::keep`].
     keeps: Vec<String>,
+    /// Its two models and their pictures are on the renderer.
+    models_up: bool,
 }
+
+/// The coffer's mover keys, shut and open.
+const COFFER_KEYS: [u64; 2] = [0xA0C0_FFE0_0001, 0xA0C0_FFE0_0002];
 
 impl AurumHost {
     /// `standAurumCache(ctx, loc, piles)`: `id` the dungeon's place key, `kept` this week's opened ids; online and
@@ -119,6 +125,7 @@ impl AurumHost {
         out: &mut HostOut,
     ) -> bool {
         self.leave();
+        self.models_up = false; // a new level's renderer may not hold them
         let Some(id) = id.filter(|_| signed_in && !self.closed) else { return false };
         let Some(foot) = aurum_cache_foot(piles, aurum_cache_spot_of(&id), collider) else { return false };
         let at: Vec<[f64; 3]> = piles.iter().map(|p| p.pos).collect();
@@ -126,6 +133,40 @@ impl AurumHost {
         out.says.extend(c.stood_line());
         self.coffer = Some(c);
         true
+    }
+
+    /// CHEST3D: the standing coffer as a mover view (aurumCacheHost.js `stand`'s model under `trs(foot, yaw)`); its
+    /// two models and their pictures (TEXTURE.067's oak, TEXTURE.000's iron and gold) go up the first time.
+    pub fn views(
+        &mut self,
+        gpu: &dfo_render::Gpu,
+        renderer: &mut dfo_render::Renderer,
+        arena2: Option<&Path>,
+    ) -> Result<Vec<dfo_render::movers::MeshView>, String> {
+        use dfo_render::movers::{MeshView, ViewOf};
+        use dfo_scene::makers::chest::{model, AURUM_COFFER_OPEN, AURUM_COFFER_SHUT};
+        let Some(c) = self.coffer.as_ref().filter(|c| c.targeted()) else { return Ok(Vec::new()) };
+        if !self.models_up {
+            let Some(mut kit) = arena2.and_then(|a| dfo_scene::build::Arena2Kit::new(a).ok()) else {
+                return Ok(Vec::new());
+            };
+            for (key, id) in COFFER_KEYS.into_iter().zip([AURUM_COFFER_SHUT, AURUM_COFFER_OPEN]) {
+                let mesh = crate::world::sections::yard_mesh(model(id).ok_or("no coffer model")?.into_mesh());
+                for d in &mesh.draws {
+                    if renderer.has_texture(d.texture) {
+                        continue;
+                    }
+                    if let Some(t) = kit.texture(d.texture, false) {
+                        renderer.add_texture(gpu, d.texture, t.width, t.height, &t.rgba, None);
+                    }
+                }
+                renderer.put_mesh(gpu, key, &mesh)?;
+            }
+            self.models_up = true;
+        }
+        let (id, matrix) = dfo_hosts::halls::aurum_coffer::aurum_coffer_draw(c.foot, c.yaw, c.open);
+        let key = COFFER_KEYS[usize::from(id == dfo_scene::makers::chest::AURUM_COFFER_OPEN)];
+        Ok(vec![MeshView { mesh: ViewOf::Keyed(key), model: Some(matrix), ranges: None, keep: 1.0 }])
     }
 
     /// The level torn down: the coffer goes, an answer to its ask still said.

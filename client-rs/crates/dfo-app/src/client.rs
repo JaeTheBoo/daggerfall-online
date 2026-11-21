@@ -2356,6 +2356,11 @@ impl Client {
             self.interior.swings.apply(o.collider_mut(), &self.scene.meshes);
         }
         // pkg-worldhosts end
+        // hosts3-uncalled: the Aurum coffer's chest among the dungeon host's views
+        match self.scenes3.aurum.views(gpu, &mut self.renderer, self.arena2.as_deref()) {
+            Ok(views) => crate::hosts::sd::push_views(views),
+            Err(e) => eprintln!("aurum coffer: {e}"),
+        }
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");
         }
