@@ -190,6 +190,8 @@ impl Doors {
                     }
                     ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
                     ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
+                    // marketTab.js listForm: List opens packPicker.js packPickerNode over the market
+                    ("market", "List") => open.push(PanelId::PackPick),
                     // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
                     // CLIENT-DECIDES: Holdings opens its first section the feed has (stable, revenants, collections)
                     ("pause", "PauseTab") => match a.args.first().map(String::as_str) {
@@ -235,6 +237,7 @@ pub fn opens_over(id: PanelId) -> bool {
             | PanelId::Firmament
             | PanelId::PvpMenu
             | PanelId::IconPicker
+            | PanelId::PackPick
     )
 }
 

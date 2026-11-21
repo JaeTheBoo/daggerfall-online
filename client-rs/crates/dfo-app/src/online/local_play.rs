@@ -280,6 +280,7 @@ fn local_play() {
                 .is_ok_and(|room| room.people.iter().any(|p| want(&people::route_in(&dict, p.faction_id, &room))))
         }
     };
+    let halls: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { .. }); // pkg-panels-open
     let talks: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::Talk { .. });
     let smiths: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "repair" };
     let lines = |r: &Run| r.c.source.player().and_then(|p| p.talk.clone()).map(|t| t.lines).unwrap_or_default();
@@ -533,6 +534,9 @@ fn local_play() {
     // 14. the world and town rows: the town panel, the held town sheet, the transport window and the Portal Book
     all &= pworld(&mut r);
 
+    // 14b. the open package's windows, each by the JS's own door // pkg-panels-open
+    all &= popen(&mut r, &kind(halls), &dict); // pkg-panels-open
+
     // 15. fell: the nearest common tree's chop is played (the test save carries no Wood-Axe, so one is said to be in
     // the pack, as the hunt's knife is); once the service counts its logs taken, the tree leaves the nodes (no mark,
     // no prompt) and its own flat sinks from the ground, its stump stood where it grew
@@ -681,6 +685,96 @@ fn pworld(r: &mut Run) -> bool {
     }
     all
 }
+
+// pkg-panels-open: begin
+/// A window pressed open waits up to five seconds, stands a second, and leaves a frame.
+fn up(r: &mut Run, id: crate::panels::PanelId, name: &str) -> (bool, String) {
+    let shown = r.until(5, |r| r.c.panels.shown() == Some(id));
+    for _ in 0..60 {
+        r.frame();
+    }
+    (shown, r.shot(name))
+}
+
+fn shut(r: &mut Run) {
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(3, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
+    r.c.panels.close();
+}
+
+/// The open package's rows: each window opened the way the JS opens it, reading what the services sent.
+fn popen(r: &mut Run, hall: &dyn Fn(&WayDoor) -> bool, dict: &dfo_assets::faction::FactionFile) -> bool {
+    use crate::panels::{ask_named, PanelId};
+    let mut all = true;
+    let ask = |s: &str, v: &str, a: &[&str]| ask_named(s, v, a.iter().map(|x| x.to_string()).collect());
+    // world.js keydown Rest -> toggleRest: the Rest window over the world's own vitals
+    r.c.key(KeyCode::KeyR, true, false);
+    r.c.key(KeyCode::KeyR, false, false);
+    let (shown, shot) = up(r, PanelId::Rest, "rest");
+    let vitals = r.c.panels.feed.rest.as_ref().and_then(|s| s.vitals());
+    let ok = shown && vitals.as_ref().is_some_and(|v| v.max_health > 0.0);
+    all &= r.step("rest", ok, json!({"shown": shown, "vitals": format!("{vitals:?}"), "shot": shot}));
+    shut(r);
+    // world.js openNoticeBoard: the town panel's Notice press, the board read from the hub
+    r.c.panels.layers.town_presses.push(dfo_ui_hud::town_panel::TownPress::Notice);
+    let (shown, _) = up(r, PanelId::Notice, "notice_first");
+    for _ in 0..120 {
+        r.frame();
+    }
+    let shot = r.shot("notice");
+    let board = r.c.panels.feed.notice.as_ref().map(|n| n.board());
+    let ok = shown && board.as_ref().is_some_and(|b| !b.town.is_empty());
+    let said = json!({"shown": shown, "town": board.as_ref().map(|b| b.town.clone()),
+        "notices": board.as_ref().map(|b| b.notices.len()), "rumour": board.as_ref().map(|b| b.rumour.clone()), "shot": shot});
+    all &= r.step("notice", ok, said);
+    shut(r);
+    // wardrobeDoor.js: the counter's Wardrobe row, the save's worn pieces
+    r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Wardrobe));
+    let (shown, shot) = up(r, PanelId::Wardrobe, "wardrobe");
+    let pieces = r.c.panels.feed.wardrobe.as_ref().map(|w| w.pieces().len()).unwrap_or_default();
+    all &= r.step("wardrobe", shown && pieces > 0, json!({"shown": shown, "pieces": pieces, "shot": shot}));
+    shut(r);
+    // enhancedMenu.js PAUSE_TABS growth: the level from the account
+    r.c.input.push(ask("pause", "PauseTab", &["growth"]));
+    let (shown, shot) = up(r, PanelId::Growth, "growth");
+    let level = r.c.panels.feed.growth.as_ref().map(|g| g.level());
+    let ok = shown && level.as_ref().is_some_and(|l| !l.none && l.level > 0);
+    let said = json!({"shown": shown, "level": level.as_ref().map(|l| l.level), "shot": shot});
+    all &= r.step("growth", ok, said);
+    // growthTab.js openFirmament: over the Growth page, the account's sky record
+    r.c.input.push(ask("growth", "OpenFirmament", &[]));
+    let (shown, shot) = up(r, PanelId::Firmament, "firmament");
+    let nodes = r.c.panels.feed.firmament.as_ref().map(|f| (f.nodes().len(), f.purse()));
+    let ok = shown && nodes.is_some_and(|(n, _)| n > 0);
+    all &= r.step("firmament", ok, json!({"shown": shown, "nodes_purse": nodes, "shot": shot}));
+    shut(r);
+    // enhancedMenu.js PAUSE_TABS family: the tree
+    r.c.input.push(ask("pause", "PauseTab", &["family"]));
+    let (shown, shot) = up(r, PanelId::Family, "family");
+    let tree = r.c.panels.feed.family.as_ref().map(|f| f.tree().map(|t| t.plates.len()).map_err(|e| format!("{e:?}")));
+    let ok = shown && tree.as_ref().is_some_and(|t| t.as_ref().is_ok_and(|n| *n > 0));
+    all &= r.step("family", ok, json!({"shown": shown, "tree": format!("{tree:?}"), "shot": shot}));
+    shut(r);
+    // marketTab.js listForm: the market's List press opens the pack picker
+    r.c.input.push(ask("market", "List", &[]));
+    let (shown, shot) = up(r, PanelId::PackPick, "packpick");
+    all &= r.step("pack_picker", shown, json!({"shown": shown, "shot": shot}));
+    shut(r);
+    // guildServices.js guildServiceSpellMaker: a hall's service row, where the town holds a hall
+    let wants: fn(&NpcRoute) -> bool = |r| matches!(r, NpcRoute::GuildService { .. });
+    let (met, said) = visit(r, hall, dict, wants, Screen::Hall);
+    if met {
+        r.c.input.push(Intent::Shop(dfo_intent::ShopAsk::Service));
+        let (shown, shot) = up(r, PanelId::SpellMaker, "spellmaker");
+        all &= r.step("spell_maker", shown, json!({"visit": said, "shown": shown, "shot": shot}));
+    } else {
+        r.step("spell_maker", true, json!({"skipped": "no guild hall reached in the save's town", "visit": said}));
+    }
+    leave(r);
+    all
+}
+// pkg-panels-open: end
 
 /// The dungeon loot claim, run with LOCAL_PLAY_START=dungeon (tools/local-play/run.sh): the save stands in the start
 /// dungeon, the run walks to a foe the game server holds and fights it down, Activates its body, takes the first row
