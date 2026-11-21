@@ -239,7 +239,41 @@ enum Job {
     Work(String, &'static str),
     Brew,
     /// The piece's provenance and its name.
-    Disenchant(String, String),
+    Disenchant(String, String, Option<Reserved>),
+}
+
+/// A realm character's piece out of the pack while its disenchant is asked (realmGoldAct's `reserve`): the piece and
+/// where it stood.
+pub struct Reserved(Value, usize);
+
+/// realmSaves.js `REALM_ACT_TRIES`, `REALM_ACT_RETRY_MS`, `REALM_ACT_TRANSIENT`.
+const REALM_ACT_TRIES: usize = 4;
+const REALM_ACT_RETRY_MS: u64 = 1_000;
+const REALM_ACT_TRANSIENT: [&str; 3] = ["offline", "server", "rate"];
+
+/// realmSaves.js `realmGoldAct`'s transaction: the act asked where the record stands, again on a transient word, a
+/// record one on after a lost answer taken as this act landed.
+fn realm_act(at: &(String, String, f64), mut call: impl FnMut(&Value) -> Value) -> Value {
+    let unanswered = json!({ "ok": false, "error": "offline", "unknown": true });
+    let place = json!({ "id": at.0, "lease": at.1, "seq": at.2 });
+    for i in 0..REALM_ACT_TRIES {
+        let mut r = call(&place);
+        if r.get("ok") == Some(&Value::Bool(true)) {
+            let seq = r.pointer("/data/realm/seq").and_then(Value::as_f64).unwrap_or(at.2);
+            r["seq"] = json!(seq);
+            return r;
+        }
+        let error = r.get("error").and_then(Value::as_str).unwrap_or("");
+        if error == "seq" {
+            let one_on = r.get("seq").and_then(Value::as_f64) == Some(at.2 + 1.0);
+            return if i > 0 && one_on { json!({ "ok": true, "landed": true, "seq": at.2 + 1.0 }) } else { unanswered };
+        }
+        if !REALM_ACT_TRANSIENT.contains(&error) {
+            return r;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(REALM_ACT_RETRY_MS * (i as u64 + 1)));
+    }
+    unanswered
 }
 
 type Rng = Box<dyn FnMut() -> f64 + Send>;
@@ -259,6 +293,8 @@ pub struct Chisel {
 pub struct Crafts {
     running: Option<(JoinHandle<Done>, Job, f64)>,
     chisel: Option<Chisel>,
+    /// The relay's clock this frame, for a realm act's checkpoints.
+    now: f64,
 }
 
 fn arg<'a>(args: &'a [String], k: &str) -> Option<&'a str> {
@@ -268,7 +304,8 @@ fn arg<'a>(args: &'a [String], k: &str) -> Option<&'a str> {
 
 impl Crafts {
     /// The frame's intents: a Craft press taken here (the rest handed on), and a craft's answer when it is in.
-    pub fn take(&mut self, d: &mut Driver, w: &mut NetWorld, intents: &[Intent]) -> Vec<Intent> {
+    pub fn take(&mut self, d: &mut Driver, w: &mut NetWorld, intents: &[Intent], now: f64) -> Vec<Intent> {
+        self.now = now;
         self.answered(d, w);
         let mut rest = Vec::new();
         for i in intents {
@@ -480,10 +517,32 @@ impl Crafts {
                 .and_then(|v| Some(dfo_items::Item(v.as_object()?.clone())))
                 .map_or("the piece".into(), |it| crate::itemart::rules().item_long_name(&it, Default::default()));
             let p = json!(prov);
-            // shortcut: the realm's batch (realmGoldAct: the save checkpointed, the piece out inside the hold) is not
-            // run; the piece leaves the pack on the service's answer, as a session with no realm does.
-            self.spawn(d, w, Job::Disenchant(prov.to_string(), name), fee, move |book, h| {
-                book.disenchant(h, &p, &Value::Null, false)
+            let Some(at) = w.acct.realm.clone() else {
+                self.spawn(d, w, Job::Disenchant(prov.to_string(), name, None), fee, move |book, h| {
+                    book.disenchant(h, &p, &Value::Null, false)
+                });
+                return None;
+            };
+            // realmGoldAct: the save checkpointed, the piece out of the pack inside the hold as the service is asked
+            // (the JS takes it on the first asking, which follows at once), back on a refusal.
+            d.checkpoint(self.now);
+            let reserved = d.entity_mut().and_then(|save| {
+                let l = save["items"].as_array_mut()?;
+                let i = l.iter().position(|x| x["provenance"].as_str() == Some(prov))?;
+                Some(Reserved(l.remove(i), i))
+            });
+            if reserved.is_none() {
+                return Some(crate::hosts::windows::station_fee::work_refusal_text(
+                    &json!({ "error": "prof-piece-gone" }),
+                ));
+            }
+            self.spawn(d, w, Job::Disenchant(prov.to_string(), name, reserved), fee, move |book, h| {
+                let r = realm_act(&at, |place| book.disenchant(h, &p, place, false));
+                if r.get("landed") == Some(&Value::Bool(true)) {
+                    // the act landed with its answer lost: the state read again, so the Essence and the XP show now
+                    book.refresh(h, true);
+                }
+                r
             });
             return None;
         }
@@ -528,7 +587,36 @@ impl Crafts {
                 d.said.push(work_line(&id, &r, fee, who));
                 return;
             }
-            Job::Disenchant(prov, name) => {
+            Job::Disenchant(_, name, Some(Reserved(piece, at))) => {
+                let ok = r.get("ok") == Some(&Value::Bool(true));
+                let unknown = r.get("unknown") == Some(&Value::Bool(true));
+                let gone = r.get("error").and_then(Value::as_str) == Some("prof-no-piece")
+                    && r.get("why").and_then(Value::as_str) == Some("disenchanted");
+                if let (true, Some(seq), Some(realm)) =
+                    (ok, r.get("seq").and_then(Value::as_f64), w.acct.realm.as_mut())
+                {
+                    realm.2 = seq;
+                }
+                // a refusal gives the hold back; a piece the service took already stays out, its fee paid
+                let out = ok || gone || unknown;
+                if let Some(save) = d.entity_mut() {
+                    if !out {
+                        if let Some(l) = save["items"].as_array_mut() {
+                            l.insert(at.min(l.len()), piece);
+                        }
+                    } else if fee > 0.0 && !unknown {
+                        let gold = save["goldPieces"].as_f64().unwrap_or(0.0);
+                        save["goldPieces"] = json!(gold - fee.min(gold));
+                    }
+                }
+                if !unknown {
+                    d.checkpoint(self.now);
+                }
+                let paid = if out && !unknown { fee } else { 0.0 };
+                d.said.push(disenchant_line(&name, &r, paid, out && !unknown));
+                return;
+            }
+            Job::Disenchant(prov, name, None) => {
                 let ok = r.get("ok") == Some(&Value::Bool(true));
                 let gone = r.get("error").and_then(Value::as_str) == Some("prof-no-piece")
                     && r.get("why").and_then(Value::as_str) == Some("disenchanted");
@@ -818,5 +906,19 @@ mod tests {
         assert_eq!(p.aims.len(), 5);
         assert_eq!(p.aims[2], "[3]", "the chisel starts on the middle line");
         assert_eq!(p.bar.expect("its bar").strikes, vec![None; 4]);
+    }
+
+    #[test]
+    fn a_realm_act_is_asked_where_the_record_stands_and_a_lost_answer_one_on_is_landed() {
+        let at = ("r1".to_string(), "l1".to_string(), 7.0);
+        let r = realm_act(&at, |p| {
+            assert_eq!(p["seq"], json!(7.0));
+            json!({ "ok": true, "data": { "realm": { "seq": 8 } } })
+        });
+        assert_eq!(r["seq"], json!(8.0));
+        let refused = realm_act(&at, |_| json!({ "ok": false, "error": "prof-no-piece" }));
+        assert_eq!(refused["error"], "prof-no-piece");
+        let first_seq = realm_act(&at, |_| json!({ "ok": false, "error": "seq", "seq": 8 }));
+        assert_eq!(first_seq["unknown"], true, "on its first asking a move is not this act's");
     }
 }
