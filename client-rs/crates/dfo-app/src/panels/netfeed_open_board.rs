@@ -62,6 +62,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
     if world.open.town.as_ref().map(|t| &t.names) != Some(&(region.clone(), location.clone())) {
         world.open.town = Some(town_of(&region, &location));
         (world.open.board, world.open.writs, world.open.standings, world.open.word) = (None, None, None, None);
+        world.open.seen_open = None;
     }
     let Some(town) = world.open.town.clone() else { return };
     let b = &mut world.books.social;
@@ -82,7 +83,17 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
         feed.seat = None;
         return;
     }
-    // the boards' times are the service's wall clock, seconds
+    // noticeWindow.js load: `seenAtOpen = book.seenAt(map)`, then `book.markSeen(map)` (noticeBook.js: the newest `at`)
+    // shortcut: the marks live for the session, not in the page's storage; keep them in the app's store to upgrade
+    let map = town.map_id.unwrap_or(0);
+    let data = world.open.board.as_ref().and_then(|r| r.as_ref().ok());
+    if let (Some(d), None) = (data, world.open.seen_open) {
+        world.open.seen_open = Some(world.open.seen_at.get(&map).copied());
+        let ats = ["notices", "notes"].into_iter().filter_map(|k| d[k].as_array()).flatten();
+        let newest = ats.filter_map(|x| x["at"].as_f64()).fold(0.0, f64::max);
+        world.open.seen_at.insert(map, newest);
+    }
+        // the boards' times are the service's wall clock, seconds
     let now_s = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
     feed.notice = Some(Box::new(NetNotice {
         town: location.clone(),
@@ -92,6 +103,7 @@ pub fn fill_board(feed: &mut Feed, world: &mut NetWorld) {
         word: world.open.word.clone(),
         seat: town.seat.is_some(),
         now_s,
+        seen_at: world.open.seen_open.flatten(),
     }));
     feed.seat = town
         .seat
@@ -104,7 +116,8 @@ fn s(v: &Value) -> String {
 }
 
 /// noticeWindow.js noticeCards: a note's or a notice's card.
-fn card(n: &Value, notice: bool) -> Card {
+/// `seen`: the board's seen mark when the window opened (noticeWindow.js seenAtOpen).
+fn card(n: &Value, notice: bool, seen: Option<f64>) -> Card {
     let id = s(&n["id"]);
     let guild = n["guild"].as_object().map(|g| (s(&g["tag"].clone()), s(&g["name"].clone())));
     let note = (!notice).then(|| Note {
@@ -129,8 +142,8 @@ fn card(n: &Value, notice: bool) -> Card {
         body: s(&n["body"]),
         from: n["from"].as_str().map(str::to_string),
         expires_at: n["expiresAt"].as_f64(),
-        // shortcut: `isNew` needs the board's seen mark (book.markSeen); upgrade when it is kept
-        is_new: false,
+        // boardLaw.js noteIsNew
+        is_new: n["at"].as_f64().is_some_and(|at| seen.is_none_or(|s| at > s)),
         note,
         notice,
         line: false,
@@ -146,6 +159,8 @@ struct NetNotice {
     word: Option<(bool, String)>,
     seat: bool,
     now_s: f64,
+    /// The seen mark the board had when it was read this visit (noticeWindow.js seenAtOpen).
+    seen_at: Option<f64>,
 }
 
 impl NetNotice {
@@ -162,7 +177,7 @@ impl NoticeState for NetNotice {
         let list = |k: &str, notice: bool| -> Vec<Card> {
             self.data()
                 .and_then(|d| d[k].as_array())
-                .map(|a| a.iter().map(|n| card(n, notice)).collect())
+                .map(|a| a.iter().map(|n| card(n, notice, self.seen_at)).collect())
                 .unwrap_or_default()
         };
         BoardRead {
@@ -399,14 +414,19 @@ mod tests {
             word: None,
             seat: false,
             now_s: 0.0,
+            seen_at: Some(5.0),
         };
         assert_eq!(n.notes_read(), NotesRead::Reading);
         n.board =
             Some(Ok(json!({"notes": [{"id": "a", "subject": "Hi", "body": "x"}], "me": {"canPin": true, "live": 1}})));
         let b = n.board();
         assert_eq!(b.notes.as_ref().map(Vec::len), Some(1));
-        assert_eq!(b.notes.unwrap()[0].key, "note:a");
+        assert_eq!(b.notes.as_ref().unwrap()[0].key, "note:a");
+        assert!(!b.notes.unwrap()[0].is_new, "a note with no `at` is never new");
         assert_eq!((n.me().can_pin, n.me().live, n.me().max), (true, 1, 3));
+        n.board = Some(Ok(json!({"notes": [{"id": "b", "at": 9.0}, {"id": "c", "at": 4.0}]})));
+        let news: Vec<bool> = n.board().notes.unwrap().iter().map(|c| c.is_new).collect();
+        assert_eq!(news, [true, false], "new past the seen mark (boardLaw.js noteIsNew)");
         n.board = Some(Err("board-closed".into()));
         assert_eq!(n.notes_read(), NotesRead::Closed);
         n.writs =
