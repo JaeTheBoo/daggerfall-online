@@ -157,6 +157,11 @@ impl Puppets {
             .collect()
     }
 
+    /// A fighter's feet on the sand, about `centre` (throwAt's `C.fighters.get(id)?.ai?.feet`).
+    pub fn feet_of(&self, id: &str, centre: [f64; 3]) -> Option<[f64; 2]> {
+        self.pups.get(id).map(|p| [p.feet[0] - centre[0], p.feet[2] - centre[2]])
+    }
+
     /// The champions' ids, grown by eliteSize and glowing as elites.
     pub fn elites(&self) -> impl Iterator<Item = u64> + '_ {
         self.pups.values().filter(|p| p.elite).map(|p| p.id)

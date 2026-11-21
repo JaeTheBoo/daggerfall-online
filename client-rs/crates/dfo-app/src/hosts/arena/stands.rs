@@ -33,7 +33,7 @@ pub struct Stands {
 
 /// sizeOf(tex, record, scale): the record's size with its own scale or the crowd's override, metres; the JS's
 /// 1.1 by 1.95 when the texture will not read.
-fn size_of(tex: Option<&TextureFile>, record: u16, scale: Option<i64>) -> ([f64; 2], i32) {
+pub(super) fn size_of(tex: Option<&TextureFile>, record: u16, scale: Option<i64>) -> ([f64; 2], i32) {
     let Some(t) = tex else { return ([1.1, 1.95], 1) };
     let r = i32::from(record);
     let (w, h) = t.size(r);
@@ -107,6 +107,69 @@ impl Stands {
     }
 }
 
+/// arenaBouts.js THROW_MS: a throw's flight.
+pub const THROW_MS: f64 = 900.0;
+
+/// One flat thrown from the stands (throwAt): from the tiers to the sand about a fighter, in the floor's frame.
+pub struct Throw {
+    archive: u16,
+    record: u16,
+    size: [f64; 2],
+    from: [f64; 3],
+    to: [f64; 3],
+    at: f64,
+}
+
+/// throwAt(C, ids, count, kinds): `count` flats of `kinds` thrown at the fighters standing at `at` (the sand's frame),
+/// on the bout's dice (seed 0, as startRelay's), told at `now`.
+pub fn throw_at(arena2: &Path, at: &[[f64; 2]], count: i64, kinds: &[[i64; 2]], now: f64) -> Vec<Throw> {
+    let mut out = Vec::new();
+    if count <= 0 {
+        return out;
+    }
+    let mut rng = SeededRng::new(arena_hash(0.0, (9 + count) as f64));
+    let mut dice = || rng.next();
+    let mut bytes: HashMap<u16, Option<Vec<u8>>> = HashMap::new();
+    for _ in 0..count {
+        let [archive, record] = kinds[(dice() * kinds.len() as f64).floor() as usize];
+        let (archive, record) = (archive as u16, record as u16);
+        let name = tex_name(u32::from(archive));
+        let b = bytes.entry(archive).or_insert_with(|| dfo_scene::build::read_arena2(arena2, &name).ok());
+        let tex = b.as_deref().and_then(|b| TextureFile::load(b, &name, None).ok());
+        let (size, _) = size_of(tex.as_ref(), record, None);
+        let a = dice() * std::f64::consts::PI * 2.0;
+        let r0 = 22.0 + dice() * 6.0;
+        let target = if at.is_empty() { [0.0, 0.0] } else { at[(dice() * at.len() as f64).floor() as usize] };
+        let to = [target[0] + (dice() - 0.5) * 5.0, 0.0, target[1] + (dice() - 0.5) * 5.0];
+        out.push(Throw {
+            archive,
+            record,
+            size: [size[0] * 0.6, size[1] * 0.6],
+            from: [a.cos() * r0, 8.0, a.sin() * r0],
+            to,
+            at: now + dice() * 600.0,
+        });
+    }
+    out
+}
+
+impl Throw {
+    /// crowdFrame's throw: its arc at `now` (k unclamped below 0, as the JS's), about the sand's `centre`.
+    pub fn frame(&self, now: f64, centre: [f64; 3]) -> SpriteFrame {
+        let k = ((now - self.at) / THROW_MS).min(1.0);
+        let y = self.from[1] + (self.to[1] - self.from[1]) * k + (std::f64::consts::PI * k).sin() * 3.0;
+        let lerp = |i: usize| self.from[i] + (self.to[i] - self.from[i]) * k;
+        SpriteFrame {
+            archive: self.archive,
+            record: self.record,
+            frame: 0,
+            size: self.size,
+            mirror: false,
+            base: [centre[0] + lerp(0), centre[1] + y, centre[2] + lerp(2)],
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -119,5 +182,16 @@ mod tests {
         assert_eq!(s.len(), crowd_count("exhibition", 0.0, false, false) as usize);
         let f = s.frames(None, 0.0, [1.0, 2.0, 3.0]);
         assert!(f.iter().all(|f| f.size == [1.1, 1.95] && (f.base[1] - 10.0).abs() < 1e-9));
+    }
+
+    #[test]
+    fn a_throw_flies_from_the_tiers_to_the_sand_in_throw_ms() {
+        let t = throw_at(Path::new("/nowhere"), &[[2.0, 3.0]], 3, &dfo_arena::arena::crowd::THROWN_FLOWERS, 0.0);
+        assert_eq!(t.len(), 3);
+        let th = &t[0];
+        let land = th.frame(th.at + THROW_MS + 5.0, [0.0; 3]);
+        assert!((land.base[0] - th.to[0]).abs() < 1e-9 && land.base[1].abs() < 1e-9, "on the sand at its end");
+        assert!((th.to[0] - 2.0).abs() <= 2.5 && (th.to[2] - 3.0).abs() <= 2.5, "about its fighter");
+        assert!(th.frame(th.at, [0.0; 3]).base[1] == 8.0, "from the tiers");
     }
 }

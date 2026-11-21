@@ -108,6 +108,10 @@ pub struct ArenaHost {
     pub sound: sound::CrowdSound,
     /// The relay's AI fighters on the floor.
     pub puppets: puppets::Puppets,
+    /// The flats thrown at the verdict, the bout's (gone with it).
+    pub throws: Vec<stands::Throw>,
+    /// ARENA2, for the thrown flats' sizes.
+    pub arena2: Option<std::path::PathBuf>,
     /// The stands filled for the bout, and the bout they were filled for.
     pub stands: Option<(String, stands::Stands)>,
     last: Option<f64>,
@@ -186,7 +190,10 @@ impl ArenaHost {
         use dfo_scene::arena::floor as fl;
         let Some((_, s)) = &self.stands else { return Vec::new() };
         let crowd = self.bout.as_ref().and_then(|b| b.crowd.as_ref());
-        s.frames(crowd, now, fl::floor_centre(fl::arena_block_json()))
+        let c = fl::floor_centre(fl::arena_block_json());
+        let mut out = s.frames(crowd, now, c);
+        out.extend(self.throws.iter().map(|t| t.frame(now, c)));
+        out
     }
 
     /// The frame's cues heard and the bed set at the crowd's mood, `near` 1 in the floor's level (relayFrame `C.near ?? 1`),
@@ -227,10 +234,12 @@ impl ArenaHost {
         };
         let Some(b) = self.bout.as_mut() else {
             self.hud = None;
+            self.throws.clear();
             self.puppets.frame(None, &[], now, centre, &|_, _| false);
             return out;
         };
         let mut atk = Vec::new();
+        let mut thrown = Vec::new();
         let seed = f64::from(dfo_arena::duel::arena_brain::arena_bout_seed(&b.ask.o));
         let names = |i: i64, mob: i64| Some(bill(seed, i, mob));
         for w in words {
@@ -244,6 +253,9 @@ impl ArenaHost {
             out.cues.extend(said.cues.into_iter().map(|c| (c.s, c.v)));
             out.lines.extend(said.lines);
             out.notice.extend(said.notice);
+            if let Some((winners, losers, t)) = said.throws {
+                thrown.push((winners, losers, t));
+            }
         }
         // relayFrame: the crowd settles each frame
         if let Some(c) = b.crowd.as_mut() {
@@ -254,6 +266,17 @@ impl ArenaHost {
             dfo_arena::arena::fighters::fighter_identity(seed, i, mob, &mut draw_name).gender == "female"
         };
         self.puppets.frame(self.bout.as_ref(), &atk, now, centre, &female);
+        // relayVerdict: flowers at the winners, refuse at everyone, from the stands (only where they stand filled)
+        for (winners, losers, t) in thrown {
+            let (Some(a2), true) = (self.arena2.as_deref(), self.stands.is_some()) else { continue };
+            let at = |ids: &[String]| -> Vec<[f64; 2]> {
+                ids.iter().filter_map(|id| self.puppets.feet_of(id, centre)).collect()
+            };
+            use dfo_arena::arena::crowd::{THROWN_FLOWERS, THROWN_REFUSE};
+            self.throws.extend(stands::throw_at(a2, &at(&winners), t.flowers, &THROWN_FLOWERS, now));
+            let all: Vec<String> = losers.iter().chain(&winners).cloned().collect();
+            self.throws.extend(stands::throw_at(a2, &at(&all), t.refuse, &THROWN_REFUSE, now));
+        }
         out
     }
 }

@@ -1299,6 +1299,9 @@ impl Client {
                 self.arena.book(floor.as_ref().map(|(o, n)| (o.as_str(), n.clone())));
                 (j, o.world.take_arena_words())
             });
+            if self.arena.arena2.is_none() {
+                self.arena.arena2 = self.arena2.clone();
+            }
             let a = self.arena.step(self.clock_ms, joined, &words, me);
             // buildCrowd: the stands filled on the floor's tiers (worldModes.js arenaFloorStage heightAt: a ray down
             // from 24 m over the sand)

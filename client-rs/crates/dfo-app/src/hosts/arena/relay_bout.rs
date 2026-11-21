@@ -37,6 +37,8 @@ pub struct Said {
     pub lines: Vec<String>,
     /// The verdict's notice to me (deps.notice: the town talk).
     pub notice: Vec<String>,
+    /// The verdict's throws: winners, losers, and how many flowers and how much refuse.
+    pub throws: Option<(Vec<String>, Vec<String>, dfo_arena::arena::crowd::Throws)>,
 }
 
 /// What a word does on this screen.
@@ -182,7 +184,6 @@ impl RelayBout {
 
     /// `hear(C, e, t, near)` for a relay's bout, the floor's level near (1): the crowd hears each event and may bark, and
     /// the Herald calls it. `rng` is the bout screen's Math.random.
-    // shortcut: the crowd's thrown flowers and refuse are not thrown here.
     pub fn hear(&mut self, events: &[ArenaEv], now: f64, rng: &mut dyn FnMut() -> f64) -> Said {
         use dfo_arena::arena::bout::{bout_fighter, fighter_share};
         use dfo_arena::arena::crowd::{crowd_bark, crowd_hear};
@@ -201,10 +202,14 @@ impl RelayBout {
                 side: ev.side,
                 how: ev.how.clone(),
             };
+            // startRelay's C.ladder is `!!p.me`: a fighter's bout cheers a won champion's title
+            let mine = self.you().and_then(|y| bout_fighter(&b, y)).map(|f| f.side);
+            let title = mine.is_some()
+                && self.ask.next.as_ref().is_some_and(|n| n.champion)
+                && b.result.as_ref().is_some_and(|r| r.side == mine);
             if let Some(c) = self.crowd.as_mut() {
                 let share = |id: &str| bout_fighter(&b, id).map_or(1.0, fighter_share);
-                // a relay's bout is no ladder of this screen's (C.ladder unset): never the title's cue
-                out.cues.extend(crowd_hear(c, &e, &share, false, now));
+                out.cues.extend(crowd_hear(c, &e, &share, title, now));
                 if let Some(line) = crowd_bark(c, &e, now, rng) {
                     (self.bark, self.bark_at) = (line, now);
                 }
@@ -229,7 +234,13 @@ impl RelayBout {
                 "walk" => Some(text::call::MARKS.to_string()),
                 "count" => text::COUNT.get((3 - e.n.unwrap_or(3)).clamp(0, 3) as usize).map(|s| s.to_string()),
                 "fight" => Some(text::COUNT[3].to_string()),
-                "verdict" => self.verdict(&b, now, &mut out.notice),
+                "verdict" => {
+                    if let (Some(r), Some(c)) = (b.result.as_ref(), self.crowd.as_ref()) {
+                        let t = dfo_arena::arena::crowd::verdict_throws(c, &r.winners, &r.losers);
+                        out.throws = Some((r.winners.clone(), r.losers.clone(), t));
+                    }
+                    self.verdict(&b, now, &mut out.notice)
+                }
                 _ => None,
             };
             out.lines.extend(line);
