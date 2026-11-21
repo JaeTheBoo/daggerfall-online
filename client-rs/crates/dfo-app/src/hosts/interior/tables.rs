@@ -143,7 +143,7 @@ mod tests {
         loaded.scene = dfo_render::SceneData {
             meshes: vec![MeshData {
                 positions: vec![-h, 0.0, -h, h, 0.0, -h, h, 0.0, h, -h, 0.0, h],
-                normals: vec![0.0, 1.0, 0.0].repeat(4),
+                normals: [0.0, 1.0, 0.0].repeat(4),
                 uvs: vec![0.0; 8],
                 indices: vec![0, 2, 1, 0, 3, 2],
                 draws: vec![MeshDraw { first_index: 0, index_count: 6, texture: key }],
