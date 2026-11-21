@@ -183,7 +183,15 @@ mod tests {
         let mut h = CombatHosts::default();
         h.feed.sea.pixel = Some((40.0, 210.0));
         let captain = Player { owned_ship: Some(1.0), ..Player::default() };
-        let out = h.step(0.0, 0.016, &WorldView::default(), Some(&captain), None, &Camera::new(1.0), &[pick.clone()]);
+        let out = h.step(
+            0.0,
+            0.016,
+            &WorldView::default(),
+            Some(&captain),
+            None,
+            &Camera::new(1.0),
+            std::slice::from_ref(&pick),
+        );
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.screen == "ship" && a.verb == "board")));
         h.feed.sea.pixel = Some((40.0, 210.0));
         let out = h.step(0.0, 0.016, &WorldView::default(), Some(&Player::default()), None, &Camera::new(1.0), &[pick]);
