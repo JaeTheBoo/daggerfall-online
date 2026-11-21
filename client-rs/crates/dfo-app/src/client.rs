@@ -122,6 +122,9 @@ pub struct Client {
     pub sd: crate::hosts::sd::SdHosts,
     /// The Sky-Ketch's deck drawn (hosts/ketch), posed by the combat list's fight host.
     pub ketch: crate::hosts::ketch::deck_host::KetchDeckHost,
+    // hosts3-sd2
+    /// The Ghostfence stood on the streamed ground (hosts/exterior2).
+    pub ghostfence: crate::hosts::exterior2::ghostfence::GhostfenceHost,
     /// The game server's rows on the display side (hosts/gs), read after the combat list's session routed them.
     pub gs: crate::hosts::gs::GsDisplay,
     /// The magic list's hosts (hosts/magic): a cast's flight and landing, the server's cast door, the auras worn.
@@ -216,6 +219,8 @@ impl Client {
             // hosts3-sd
             sd: crate::hosts::sd::SdHosts::new(),
             ketch: Default::default(),
+            // hosts3-sd2
+            ghostfence: Default::default(),
             gs: Default::default(),
             magic: Default::default(),
             seat_lent: false,
@@ -366,7 +371,9 @@ impl Client {
         }
         let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) else { return };
         match self.stream.step(g, eye, settle) {
-            Ok(Some((scene, textures))) => {
+            Ok(Some((mut scene, mut textures))) => {
+                // hosts3-sd2: the Ghostfence's pylons and Ghostgate on the built pixels
+                textures.extend(self.ghostfence.dress(g, &mut scene));
                 let water = g.water();
                 // A neighbour's town brings pictures already up (a capital's slices share them): sent once.
                 let fresh = textures.into_iter().filter(|t| !self.renderer.has_texture(t.key)).collect();
@@ -480,12 +487,20 @@ impl Client {
         self.input.frame(dt as f32);
         self.acc += dt;
         let mut frame_intents = Vec::new();
+        // hosts3-sd2: offline a window over the dungeon holds its world (DFU's pause); online only over the dead
+        let shared = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+        let v = self.source.view();
+        let dungeon = matches!(v.place, Some(Place::Dungeon { .. }));
+        let held = dungeon
+            && crate::hosts::exterior2::window_world::window_holds_dungeon(overlay, v.hud.health.0 > 0.0, shared);
         while self.acc >= TICK {
             self.acc -= TICK;
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
-            self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
+            if !held {
+                self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
+            }
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
             self.arrive(gpu)?;
@@ -812,7 +827,10 @@ impl Client {
             self.renderer.set_batch_fx(gpu, i, self.world.foe_fx.get(&id).copied().unwrap_or_default());
         }
         // hosts3-scenes
-        self.renderer.set_fx(gpu, &FxFrame { kill: self.combat.fight.kill_fx.build(), ..FxFrame::default() });
+        let mut kill = self.combat.fight.kill_fx.build();
+        // hosts3-sd2: the Hour's blow sparks and beams join the kill pass's added layer
+        kill.add.extend(self.sd.sparks());
+        self.renderer.set_fx(gpu, &FxFrame { kill, ..FxFrame::default() });
         self.scenes3.passes.set(gpu, self.renderer.frame_layout(), &self.combat.sea.flags, self.clock_ms / 1000.0);
         let passes = crate::hosts::scenes3::draw::Chain(&self.world, &self.scenes3.passes);
         // The Light effect's candle comes first among the lights and is carried (magicCandle.js withPlayerLights).
