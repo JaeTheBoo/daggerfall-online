@@ -22,6 +22,8 @@ pub const HOME_LAW_V: i64 = 2;
 pub const HOME_STAMP_FIELD: &str = "realmCk";
 /// `HOME_ANSWER_MS`: the wait for a hello's answer.
 pub const HOME_ANSWER_MS: f64 = 15_000.0;
+/// charHome.js HOME_LEND_MS: how long a lend may go unanswered before it is off.
+pub const HOME_LEND_MS: f64 = 60_000.0;
 /// `ACT_ANSWER_MS`: the wait for an act's `did` once its frame is on the way.
 pub const ACT_ANSWER_MS: f64 = 8_000.0;
 /// `ACT_RETRY_MS`: the first wait before `last` is asked again.
@@ -213,6 +215,12 @@ pub enum HomeEvent {
     Missed { n: i64, why: String },
     /// The session ended for good, in the door's word.
     Lost(String),
+    /// Lend `n` given: the record's lease and sequence for one act (`lent`).
+    Lent { n: i64, lease: String, seq: i64 },
+    /// Lend `n` refused (`no`), in the home's word.
+    LendRefused { n: i64, why: String },
+    /// Lend `n`'s lease taken back (`back`), the record at `seq`.
+    Back { n: i64, seq: Option<i64> },
 }
 
 /// One act asked and not yet answered.
@@ -258,6 +266,11 @@ pub struct HomeSession {
     pub stamp: Option<(String, i64)>,
     /// A checkpoint not kept since the last one that was (`missed`).
     pub missed: bool,
+    /// The lends asked (realmHome.js lendOnce `lendN`), and the one out, if any.
+    pub lend_n: i64,
+    pub lending: Option<i64>,
+    /// When the lend out is given up unanswered (the page clock, ms); set by [`HomeSession::lend_at`].
+    pub lend_until: Option<f64>,
 }
 
 /// One checkpoint: its stamped text, its summary, its number and the change it was told up to.
@@ -289,7 +302,32 @@ impl HomeSession {
             landed_n: 0,
             stamp: None,
             missed: false,
+            lend_n: 0,
+            lending: None,
+            lend_until: None,
         }
+    }
+
+    /// realmHome.js lendOnce: ask the home for its lease for one act. The frame to send, with the lend's number; None
+    /// while a lend is out or the home is not ready.
+    pub fn lend(&mut self) -> Option<(i64, String)> {
+        if !self.ready || self.lost.is_some() || self.lending.is_some() {
+            return None;
+        }
+        self.lend_n += 1;
+        self.lending = Some(self.lend_n);
+        self.lend_until = None;
+        Some((self.lend_n, stringify(&json!({ "t": "lend", "n": self.lend_n }))))
+    }
+
+    /// The lend's clock starts at `now`: unanswered by HOME_LEND_MS, [`HomeSession::tick`] answers it refused.
+    pub fn lend_at(&mut self, now: f64) {
+        self.lend_until = Some(now + HOME_LEND_MS);
+    }
+
+    /// The act under lend `n` is done, the record at `seq`: the lease given back (`acted`).
+    pub fn acted(&mut self, n: i64, seq: i64) -> String {
+        stringify(&json!({ "t": "acted", "n": n, "seq": seq }))
     }
 
     /// The hello once the socket opened (helloHome `onopen`); the home has HOME_ANSWER_MS to say `ready`.
@@ -419,6 +457,36 @@ impl HomeSession {
             }));
             return (ev, out);
         }
+        let lend = self.lending.filter(|l| f["n"].as_i64() == Some(*l));
+        match (t, lend) {
+            ("lent", Some(n)) => match (f["lease"].as_str(), f["seq"].as_i64()) {
+                (Some(lease), Some(seq)) => {
+                    self.lend_until = None;
+                    ev.push(HomeEvent::Lent { n, lease: lease.into(), seq });
+                    return (ev, out);
+                }
+                _ => {
+                    self.lending = None;
+                    ev.push(HomeEvent::LendRefused { n, why: "server".into() });
+                    return (ev, out);
+                }
+            },
+            ("no", Some(n)) if self.running.as_ref().is_none_or(|r| r.0 != n) => {
+                self.lending = None;
+                ev.push(HomeEvent::LendRefused { n, why: home_word(f["why"].as_str()) });
+                return (ev, out);
+            }
+            ("back", Some(n)) => {
+                self.lending = None;
+                let seq = f["seq"].as_i64();
+                if let Some(s) = seq.filter(|s| *s > self.seq) {
+                    self.seq = s;
+                }
+                ev.push(HomeEvent::Back { n, seq });
+                return (ev, out);
+            }
+            _ => {}
+        }
         // a change the home told, alone or carried on an answer (takeChange: in order, the caller places it)
         if t == "own" && f["n"].is_i64() {
             self.change(&f, &mut ev);
@@ -492,6 +560,10 @@ impl HomeSession {
     /// asked on a backoff until its late `did`).
     pub fn tick(&mut self, now: f64) -> (Vec<HomeEvent>, Vec<String>) {
         let (mut ev, mut out): (Vec<HomeEvent>, Vec<String>) = (Vec::new(), Vec::new());
+        if let (Some(n), Some(_)) = (self.lending, self.lend_until.filter(|u| now >= *u)) {
+            (self.lending, self.lend_until) = (None, None);
+            ev.push(HomeEvent::LendRefused { n, why: "offline".into() });
+        }
         if self.hello_until.is_some_and(|u| now >= u) {
             self.hello_until = None;
             self.lose("offline".into(), &mut ev);
@@ -615,5 +687,22 @@ mod tests {
         let mut s = HomeSession::new("0123456789abcdef".into());
         ready(&mut s);
         assert_eq!(s.closed(HOME_CLOSE_LOST, None), vec![HomeEvent::Lost("lease".into())]);
+    }
+
+    #[test]
+    fn a_lend_is_asked_given_and_taken_back() {
+        let mut h = HomeSession::new("m".into());
+        assert!(h.lend().is_none(), "no lend before ready");
+        h.ready = true;
+        let (n, frame) = h.lend().unwrap();
+        assert!(frame.contains("\"lend\""));
+        assert!(h.lend().is_none(), "one lend at a time");
+        let (ev, _) = h.heard(&format!("{{\"t\":\"lent\",\"n\":{n},\"lease\":\"L\",\"seq\":4}}"), 0.0);
+        assert!(matches!(&ev[..], [HomeEvent::Lent { lease, seq: 4, .. }] if lease == "L"));
+        assert!(h.acted(n, 5).contains("\"acted\""));
+        let (ev, _) = h.heard(&format!("{{\"t\":\"back\",\"n\":{n},\"seq\":5}}"), 0.0);
+        assert!(matches!(&ev[..], [HomeEvent::Back { seq: Some(5), .. }]));
+        assert_eq!(h.seq, 5);
+        assert!(h.lend().is_some(), "the next lend may go");
     }
 }

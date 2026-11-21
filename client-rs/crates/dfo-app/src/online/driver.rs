@@ -101,6 +101,8 @@ enum Done {
     Prof(u64, Value),
     /// A harvest's answer: the gathering host's request, the id it was sent under, the reply.
     Harvest(Box<(Value, String, Value)>),
+    /// A post claim's answer (`/v1/post/claim`), asked under lend `n` at record `seq`.
+    Claimed(i64, i64, Value),
 }
 
 /// The online driver.
@@ -184,6 +186,8 @@ pub struct Driver {
     home_tok: Option<String>,
     /// The level-up act asked of the home and not yet answered, by its number.
     level_asked: Option<i64>,
+    /// serverPost.js claim: the piece asked for under the home's lend, by the lend's number.
+    claim: Option<(i64, String)>,
     /// pkg-screens: the classic screens' acts asked of the home and not yet answered (number, kind).
     pub(crate) acts_asked: Vec<(i64, &'static str)>,
     /// The screen acts sent to the home, in order (what a run reads back).
@@ -375,6 +379,7 @@ impl Driver {
             home: None,
             home_tok: None,
             level_asked: None,
+            claim: None,
             acts_asked: Vec::new(),
             acts_sent: Vec::new(),
             ckd_at: 0.0,
@@ -580,6 +585,7 @@ impl Driver {
                 }
             }
             Done::Issued(who) => world.adopt_issued(&who),
+            Done::Claimed(n, seq, v) => self.claimed(n, seq, v, world),
             Done::Prof(id, v) => {
                 world.prof.heard(id, &v, wall_ms());
             }
@@ -874,6 +880,7 @@ impl Driver {
                 Intent::UseItem { item } if self.book_use(*item) => continue,
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.virtue_commit(ask, world) => continue,
+                Intent::Ui(ask) if self.post_claim(ask, world) => continue,
                 Intent::Ui(ask) => {
                     let links: Vec<&RelaySession> = self.relay.iter().collect();
                     let route = world.route_ui(ask, &links);
@@ -1032,8 +1039,32 @@ impl Driver {
                     }
                 }
                 HomeEvent::Did { .. } | HomeEvent::Change(_) | HomeEvent::Missed { .. } => {}
+                HomeEvent::Lent { n, lease, seq } => {
+                    let Some((_, id)) = self.claim.as_ref().filter(|c| c.0 == n) else { continue };
+                    let character = self.character.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                    let realm = json!({ "id": character, "lease": lease, "seq": seq });
+                    let opts = json!({ "id": id, "character": character, "realm": realm });
+                    match dfo_net::account_routes::post_claim_call(&opts) {
+                        Ok(a) => {
+                            let (account, tx, secret) = (self.account.clone(), self.tx.clone(), self.secret());
+                            self.rt.spawn(async move {
+                                let v = account.call(secret.as_deref(), &a.path, a.body.as_ref(), false).await;
+                                let _ = tx.send(Done::Claimed(n, seq, v));
+                            });
+                        }
+                        Err(_) => self.claimed(n, seq, json!({ "ok": false, "error": "server" }), world),
+                    }
+                }
+                HomeEvent::LendRefused { n, why } => {
+                    if self.claim.as_ref().is_some_and(|c| c.0 == n) {
+                        self.claim = None;
+                        self.said.push(format!("The item could not be claimed ({why})."));
+                    }
+                }
+                HomeEvent::Back { .. } => {}
                 HomeEvent::Lost(why) => {
                     self.level_asked = None;
+                    self.claim = None;
                     if self.place.is_none() {
                         self.back_to_pick(account_refusal_text(&why));
                     }
@@ -1251,6 +1282,82 @@ impl Driver {
             None => self.said.push("This book cannot be read.".into()),
         }
         true
+    }
+
+    /// serverPost.js claim: the post window's Claim borrows the home's lease (lend), then asks the service to claim
+    /// under it. One claim at a time; ClaimAll takes the first piece still waiting.
+    fn post_claim(&mut self, ask: &dfo_intent::UiAsk, world: &NetWorld) -> bool {
+        if ask.screen != "pause" || ask.verb != "Post" {
+            return false;
+        }
+        let Some((verb, fields)) = ask.args.first().map(|a| dfo_net::ui::args::nested(a)) else { return false };
+        let id = match verb {
+            "Claim" => fields.first().cloned(),
+            "ClaimAll" => None,
+            _ => return false,
+        };
+        let waiting = || {
+            let heads = world.post_box.as_ref()?.get("data")?.get("post")?.as_array()?;
+            let h = heads.iter().find(|h| h["item"].is_object() && h["claimed"] != json!(true))?;
+            h["id"].as_str().map(str::to_string)
+        };
+        let id = id.or_else(waiting);
+        let Some(id) = id else { return true };
+        if self.claim.is_some() {
+            self.said.push("Wait for the last claim to finish.".into());
+            return true;
+        }
+        let now = self.clock;
+        match self.home.as_mut().and_then(|h| h.lend().inspect(|_| h.lend_at(now))) {
+            Some((n, frame)) => {
+                self.claim = Some((n, id));
+                self.relay_socks.send(HOME_SOCK, frame);
+            }
+            None => self.said.push("Items can be claimed only by a realm character in play.".into()),
+        }
+        true
+    }
+
+    /// The claim's answer: the item into the save's pack (validLootItem's checks are the service's), the lease given back
+    /// at the record's new sequence, the box told the piece is claimed.
+    fn claimed(&mut self, n: i64, seq: i64, v: Value, world: &mut NetWorld) {
+        let Some((_, id)) = self.claim.take().filter(|c| c.0 == n) else { return };
+        let ok = v["ok"] == json!(true);
+        let data = v.get("data").unwrap_or(&v);
+        let item = data.get("item").filter(|i| i.is_object()).cloned();
+        let now_seq = data["realm"]["seq"].as_i64().unwrap_or(seq);
+        if let Some(h) = self.home.as_mut() {
+            let frame = h.acted(n, now_seq);
+            self.relay_socks.send(HOME_SOCK, frame);
+        }
+        if !ok {
+            let why = v["error"].as_str().unwrap_or("server");
+            self.said.push(account_refusal_text(why).to_string());
+            return;
+        }
+        if let (Some(item), Some(save)) = (item, self.entity.as_mut()) {
+            if let Some(items) = save["items"].as_array_mut() {
+                items.push(item.clone());
+            }
+            let name = item["name"].as_str().unwrap_or("The item").to_string();
+            self.said.push(format!("{name} is in your pack."));
+        }
+        // the pack the windows read, from the save as it stands now
+        if let (Some(me), Some(save), Some(mut p)) =
+            (self.me(), self.entity.as_ref(), dfo_intent::WorldSource::player(world).cloned())
+        {
+            let fresh = super::sheet::player_of(save, &me, String::new(), String::new(), false, 0);
+            (p.items, p.encumbrance) = (fresh.items, fresh.encumbrance);
+            world.set_player(Some(p));
+        }
+        if let Some(b) = world.post_box.as_mut() {
+            let heads = b.get_mut("data").and_then(|d| d.get_mut("post")).and_then(Value::as_array_mut);
+            for h in heads.into_iter().flatten().filter(|h| h["id"] == json!(id)) {
+                h["claimed"] = json!(true);
+                h["read"] = json!(true);
+            }
+        }
+        world.post_heard += 1;
     }
 
     /// pkg-screens: the virtue window's Commit (virtueLevelUp.js commit: oblivionLeveling.js commitVirtueLevelUp on

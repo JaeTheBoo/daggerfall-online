@@ -81,6 +81,7 @@ impl Counter {
     }
 
     /// The tick's presses this answers taken out; the rest for the world.
+    #[cfg(test)]
     pub fn answer(&mut self, world: &mut NetWorld, intents: &[Intent]) -> Vec<Intent> {
         self.answer_on(world, intents, None)
     }

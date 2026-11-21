@@ -54,6 +54,8 @@ pub struct NetWorld {
     pub post_heard: u64,
     /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
     pub post_read: Vec<serde_json::Value>,
+    /// A claim's answer (`/v1/post/claim`), for the game layer that asked it under the home's lend.
+    pub post_claimed: Option<serde_json::Value>,
     /// The season window's boards (src/scenes/seasonBookHost.js): each row's `{ state, data }`, by row id.
     pub season_boards: serde_json::Map<String, serde_json::Value>,
     /// The wall instant the boards were last asked (asked at a window's opening, no oftener than a minute).
@@ -452,6 +454,10 @@ impl NetWorld {
                     .collect();
                 self.post_box = Some(answer.clone());
                 self.post_heard += 1;
+                true
+            }
+            "/v1/post/claim" => {
+                self.post_claimed = Some(answer.clone());
                 true
             }
             "/v1/post/read" => {
