@@ -183,6 +183,59 @@ test('made goods, played under claims on: a brew, a crafted piece and a withdraw
   assert.equal(c.asks.filter((a) => a.k === 'made').length, 3);
 });
 
+/** The crafter's next pack frame heard by the home, and its answer lost on the way back, as a dropped socket loses it. */
+const loseNextAnswer = (c) => {
+  const pack = c.session.pack;
+  c.session.pack = async (frame) => {
+    c.session.pack = pack;
+    await pack(frame);
+    return { ok: false, why: 'offline' };
+  };
+};
+
+test('made goods, an answer lost under claims on: a crafted piece asked for again is the piece the home took, under its id, held once by the page and the home and never flagged; a save between keeps it (mutants: the lost answer refused as spent; the lost answer dropped at the save)', async (t) => {
+  const c = await crafter(t);
+  // the goods of two Steel Longswords
+  c.give(STEEL, 6);
+  c.give('metal:copper', 2);
+  c.give('leather:cured', 2);
+  assert.equal((await c.book.refresh()).ok, true);
+  const craftBlade = async () => {
+    const crafted = await c.book.craft('longsword:steel', { name: 'Aldric', pay: c.pay('forge') }, c.mintCraft);
+    assert.equal(crafted.ok, true, JSON.stringify(crafted));
+    const provenance = crafted.data.pieces[0].provenance;
+    return { provenance, blade: c.pieceOf((it) => it.provenance === provenance) };
+  };
+  const keptBlades = (provenance) => c.keptOf((it) => it.provenance === provenance);
+  // asked again before any save: the home took it, and answers the id it took it under
+  const first = await craftBlade();
+  loseNextAnswer(c);
+  await c.read();
+  assert.equal(first.blade.uid, undefined, 'the answer never came');
+  assert.equal(keptBlades(first.provenance).length, 1, 'the home took it');
+  const again = await c.read();
+  const asked = c.frames.at(-1).as.find((a) => a.it.provenance === first.provenance);
+  const firstUid = keptBlades(first.provenance)[0].uid;
+  assert.deepEqual(again.rs.find((r) => r.i === asked.i), { i: asked.i, uid: firstUid }, JSON.stringify(again));
+  assert.equal(first.blade.uid, firstUid, "the page holds it under the home's id");
+  // a save between the lost answer and the next ask: it keeps the piece under the id the home took it by
+  const second = await craftBlade();
+  loseNextAnswer(c);
+  await c.read();
+  const secondUid = keptBlades(second.provenance)[0]?.uid;
+  assert.equal(typeof secondUid, 'string', 'the home took it');
+  const saved = await c.H.checkpoint({ ...c.H.kept(), items: c.entity.items });
+  assert.deepEqual(saved.items.filter((it) => it.provenance === second.provenance).map((it) => it.uid), [secondUid], 'the save keeps it once');
+  await c.read();
+  assert.equal(second.blade.uid, secondUid, "the page holds it under the home's id");
+  for (const { provenance } of [first, second]) {
+    assert.equal(c.entity.items.filter((it) => it.provenance === provenance).length, 1, 'the page holds it once');
+    assert.equal(keptBlades(provenance).length, 1, 'and the home once');
+  }
+  const flags = c.H.home.held.flags ?? {};
+  assert.deepEqual([flags['item-spent'], flags['item-piece']], [undefined, undefined], 'nothing honest flagged');
+});
+
 test('made goods, played under claims on: a temper and a reforge are the service\'s changes, kept with the wear the temper leaves (mutants: no made prover; the temper\'s wear refused)', async (t) => {
   const c = await crafter(t);
   const sword = c.pieceOf((it) => it.uid && it.rarity === undefined && it.quality === undefined && printOf(it) === printOf({ ...c.sword, uid: it.uid }));
@@ -240,7 +293,7 @@ const forged = (word, edit) => {
   return `${v}.${Buffer.from(JSON.stringify(c)).toString('base64url')}.${sig}`;
 };
 
-test('made goods, a cheating bot under claims on: a forged word, a word spent twice, its own count, another character\'s word, a piece better than its record and a change with no word or a spent one are refused, and nothing is kept for them (mutants: a word spent twice; the count the page names; a word of another character)', async (t) => {
+test('made goods, a cheating bot under claims on: a forged word, a word spent twice, its own count, another character\'s word, a piece better than its record and a change with no word or a spent one are refused, and nothing is kept for them (mutants: a word spent twice; the count the page names; a word of another character; a copy of a heard piece taken)', async (t) => {
   const c = await crafter(t, { beside: true });
   const B = c.B;
   // what the home says of each refusal, read as its log
@@ -318,9 +371,16 @@ test('made goods, a cheating bot under claims on: a forged word, a word spent tw
   const blade = mintPieces({ ...crafted.data, pieces: [p] })[0];
   r = await frame({ as: [{ i: id(), k: 'made', it: { ...blade, maxDamage: blade.maxDamage + 20 }, pf: { mg: [p.record] } }] });
   assert.equal(r.rs[0].no, 'unlike', JSON.stringify(r));
-  // the same piece as made arrives; then its record a second time, on a copy of it: spent
+  // the same piece as made arrives; then its record a second time, on a copy of it. Until a save holds the blade's id,
+  // the copy may be the page asking again after a lost answer: it is answered the blade's own id, never a second blade
   r = await frame({ as: [{ i: id(), k: 'made', it: blade, pf: { mg: [p.record] } }] });
-  assert.ok(typeof r.rs[0].uid === 'string', JSON.stringify(r));
+  const bladeUid = r.rs[0].uid;
+  assert.ok(typeof bladeUid === 'string', JSON.stringify(r));
+  r = await frame({ as: [{ i: id(), k: 'made', it: { ...blade }, pf: { mg: [p.record] } }] });
+  assert.deepEqual(r.rs[0], { i: r.rs[0].i, uid: bladeUid }, JSON.stringify(r));
+  assert.equal(c.keptOf((it) => it.provenance === p.provenance).length, 1, 'one blade kept');
+  // a save holds the blade under its id, a copy beside it: the copy is no piece, and asked for after it is spent
+  await c.H.checkpoint({ ...c.H.kept(), items: [...c.H.kept().items, { ...blade }] });
   r = await frame({ as: [{ i: id(), k: 'made', it: { ...blade }, pf: { mg: [p.record] } }] });
   assert.equal(r.rs[0].no, 'spent', JSON.stringify(r));
   assert.equal(c.keptOf((it) => it.provenance === p.provenance).length, 1, 'one blade kept');

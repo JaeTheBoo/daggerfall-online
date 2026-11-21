@@ -1256,6 +1256,14 @@ One let go raises a floor to its word's time, and a work asked again answers the
 change the prover proved goes in the next frame, with the wear it left: a temper keeps the share of wear the piece
 had (`madeWorn`), so that rise is no mend.
 
+**An answer the page never heard.** A pack frame's answer can be lost on its way back, by a dropped socket or a
+frame past the page's wait. The page then holds the crafted piece with no id and asks for it again, its record spent
+already. A crafted piece is its own by its provenance, so the home answers that ask with the id it took the piece
+under, and nothing is flagged (`unheardPieceOf`, `src/net/realm/pieceBook.js`). That is a piece with no id, the print
+of one taken since the last save, which the home still holds. A save that comes first keeps the piece under that id,
+and it stays taken so until a save holds the id. A copy is no second piece, since an id is kept once. Once a save
+holds the id, a copy's ask is `spent`.
+
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
