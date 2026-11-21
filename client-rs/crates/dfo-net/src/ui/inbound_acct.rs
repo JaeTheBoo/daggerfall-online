@@ -417,10 +417,19 @@ impl AcctBook {
                             Some("firm-points") => (false, points_line(&tree.keys, stars, craft)),
                             Some(fault) => (false, build_refusal(fault).to_string()),
                             None => {
-                                let same = self.firmament.as_ref().is_some_and(|f| f.tree == tree);
+                                // changes(): only the committed sky's stars left out cost silver (refundSilver)
+                                let d = law::tree_diff(&f.tree, &tree);
+                                let removed = if f.tree.start.is_some() { d.removed.len() as f64 } else { 0.0 };
+                                let silver = law::refund_silver(removed, Some(f.renown));
                                 self.firm_pending = Some(tree);
-                                // shortcut: the silver the left-out stars cost (loadedCost) is not said
-                                (true, if same { "You already have that build." } else { BUILD_LOADED }.to_string())
+                                let words = if d.added.is_empty() && removed == 0.0 {
+                                    "You already have that build.".to_string()
+                                } else if silver > 0.0 {
+                                    format!("{BUILD_LOADED} Removing the stars it leaves out costs {silver} silver.")
+                                } else {
+                                    BUILD_LOADED.to_string()
+                                };
+                                (true, words)
                             }
                         }
                     }

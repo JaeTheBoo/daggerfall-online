@@ -5,8 +5,8 @@
 //! The presses (legacyHost.js switchTo, passMantle, moveFamilySeat, markHome) are taken by [`take_press`]: the line
 //! written through the realm (realmLineagePut), the switch a join of the member's own realm character, the mantle the
 //! elder's tombstone (realmDie 'retired').
-// CLIENT-DECIDES: the dials (legacySettings) are the room's online value, else the declared default: this client
-// keeps no stored mod switches.
+// The dials (legacySettings) are the room's online value, else the player's saved switch (modSettings.js
+// `dfjs-mod-settings` in the app's storage), else the declared default.
 
 use dfo_tail::legacy::{age, family as fam, household};
 use dfo_ui_social::family::{CardAct, HouseView, Model};
@@ -37,10 +37,25 @@ pub fn ctx_of(world: &dfo_net::intent::NetWorld) -> Ctx {
         matches!(m.kind, MobileKind::Monster { .. }) && (m.feet[0] - eye[0]).hypot(m.feet[2] - eye[2]) < FIGHT_NEAR
     });
     let page = dfo_realm::settings::mods::Page { online: true, room_roll: 0 };
-    let store = dfo_realm::settings::mods::ModStore::default();
+    let store = saved_switches();
     let dial = |k: &str| store.get(fam::LEGACY_MOD, k, page).unwrap_or(Value::Null);
     let settings = dfo_tail::legacy::leaf::legacy_settings(&dial);
     Ctx { in_fight, settings, here: v.place.as_ref().and_then(town_here) }
+}
+
+/// modSettings.js `load()`: the player's saved switches, from the app's net storage (appStorage's seam).
+// shortcut: read once a run; a switch changed while playing is read at the next start. Upgrade when the client
+// writes the switches itself.
+fn saved_switches() -> &'static dfo_realm::settings::mods::ModStore {
+    use dfo_net::identity::Storage;
+    static STORE: std::sync::OnceLock<dfo_realm::settings::mods::ModStore> = std::sync::OnceLock::new();
+    STORE.get_or_init(|| {
+        let dir = crate::store::config_dir().map(|d| d.join("net"));
+        let raw = dir.and_then(|d| {
+            dfo_net::identity::FileStorage::new(d).get(dfo_realm::settings::mods::STORE_KEY)
+        });
+        dfo_realm::settings::mods::ModStore::load(raw.as_deref()).0
+    })
 }
 
 /// placeHere's town: an exterior stood on a town's pixel (`isTownEntry`), named as the map names it.
