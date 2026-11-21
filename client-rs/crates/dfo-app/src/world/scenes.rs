@@ -71,8 +71,8 @@ pub fn place(name: &str) -> Option<(Option<Place>, bool)> {
 }
 
 /// What the scene's hosts show, `now_ms` the clock the frame starts at: a fallen star over the town, the Rocket and a
-/// storm's test strike in the wilds, a strike over the sea, the Spire's circle in the hall. A dungeon shows only the
-/// place.
+/// storm's test strike in the wilds, a strike over the sea, the Spire's circle in the hall, a foe's blow in the
+/// dungeon.
 pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
     let mut s = WorldScene::default();
     match name {
@@ -123,6 +123,20 @@ pub fn stage(name: &str, eye: [f64; 3], now_ms: f64) -> WorldScene {
             let at = [eye[0] - 20.0, eye[1] - EYE_HEIGHT, eye[2] + 70.0];
             sections::stage_sea(&mut s.sections, eye, at);
             s.boats = vec![super::boats::SeaBoat { hull: HULL, variant: 0, at, yaw: std::f64::consts::FRAC_PI_2 }];
+        }
+        "dungeon" => {
+            // a foe's iron sweep on the floor five metres ahead, two-thirds wound up (foeTelegraph.js's mark)
+            let made = dfo_actors::ai::foe_blows::make_blow(
+                "sweep",
+                [eye[0], eye[1] - EYE_HEIGHT, eye[2] + 5.0],
+                0.0,
+                0.0,
+                None,
+                "iron",
+                None,
+            );
+            let held = dfo_actors::ai::foe_blows::Phase { t: 0.66, ..Default::default() };
+            s.blows = made.map(|blow| super::telegraph::SceneBlow { blow, held: Some(held) }).into_iter().collect();
         }
         "elite" => s.elite = Some(sample_circle()),
         _ => {}
