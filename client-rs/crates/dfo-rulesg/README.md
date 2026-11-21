@@ -28,6 +28,8 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
 | `naval_pvp` | scenes/naval/navalPvp.js: helm, struck, wreck, takeHold, captainNear | `c_naval` |
 | `peer_hulls` | scenes/comeSailAway/peerHulls.js: hullPlan, hullsPassing, hullsStood, deckPressed, peerHullSweep | `c_naval` |
 | `eg_hero_frags` | net/eliteGates/egHeroFrags.js egHeroFragLaws over dfo-loot's registry of the eleven egfrags law halves | `d_hero` |
+| `lands` | world/tamriel/tamrielLands.js: LANDS (`tools/lands_table.mjs` writes `lands/table.rs`), forestQuantile, DEAD_TREES, landOf, landKeyAt, landsNine, landGroundSet; tamrielGround.js climateNeighbourIn | `f_lands_jungle` |
+| `jungle_nature` | world/terrain/jungleNature.js: JUNGLE, JUNGLE_PALMS, JUNGLE_COVER, jungleStandNoise, canopySite, jungleWhole, pick, fromPool, canopySpecies, gladeField, pairTile, and jungleLayout's tile pass (`jungle_tiles`) | `f_lands_jungle` |
 
 ## What stays the host's (display and wiring)
 
@@ -52,6 +54,20 @@ cases sit on the Bay and past it: negative and far pixels, the seven capitals, s
   galley reads them. The host does the rest of its strike (provoking, the state change's words) from the answers.
 - The helm's stem reads the mod's own build while it stands (`MyBoat.mod_build`, the models' `setShipStanding`).
 - `peer_hulls` takes a boat outside both lists in `others`, with its own peer key.
+
+## The stream hosts' lands and jungle
+
+- landPropsHost and groundSets: `lands::land_of(key)` gives a zone's `Land` (its `props` for landSites' owners, its
+  `ground` for the dress); `lands_nine(zone_at, frame, px, py)` the pixel's 3x3; `land_ground_set(...)` a climate
+  set's `GroundSet` (format `Lands { zone, archive }` with dfo-hosts' `ground_set_key`). `LandProp.kind` and `.looks`
+  are names: map them with dfo-scene's `LAND_KINDS` and `look_index`. `PropWhere` mirrors dfo-scene's `Where`.
+- grahtHost's stand: `jungle_nature::jungle_tiles(&JungleIn { .. })`, then dfo-scene `graht_sites` with
+  `grows_on`/`steep_at` from the tiles, as `tests/f_lands_jungle.rs` `tile_case` wires it. The trails' gate is
+  `tiles.whole || dfo_terrain::jungle::trails::trails_reach(&nine)`.
+- Gaps (not ported anywhere yet): tamrielBiomes.js tamrielBiomeAt (the zone under a pixel; the host hands it in as
+  `ZoneAt`), tamrielFrame.js tamrielFrameInBay (a `Frame`), terrainNature.js placesPull and natureCleared (closures in
+  `JungleIn`), jungleLayout's flats (canopy, understorey, floor) and jungleRoadside.js standPairs. dfo-terrain's
+  `eco_noise` is `pub(crate)`, so `jungle_nature` keeps its own copy; it could be made `pub` there.
 
 ## Could move to dfo-sea
 

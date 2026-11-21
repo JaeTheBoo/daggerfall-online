@@ -44,3 +44,7 @@ serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-items = { path = "../dfo-items" }
+# the tests only: the jungle field, the forest field, the trails and the walk law (dfo-terrain), and the graht-oaks
+# and the canopy's share (dfo-scene) that the hosts wire over jungle_nature's tiles
+dfo-terrain = { path = "../dfo-terrain" }
+dfo-scene = { path = "../dfo-scene" }

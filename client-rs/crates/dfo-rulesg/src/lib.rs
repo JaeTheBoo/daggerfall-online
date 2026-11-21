@@ -9,6 +9,8 @@ pub mod eg_hero_frags;
 pub mod foe_handover;
 pub mod forage_fix;
 pub mod haul_species;
+pub mod jungle_nature;
+pub mod lands;
 pub mod living_watch;
 pub mod naval_pvp;
 pub mod naval_rams;
