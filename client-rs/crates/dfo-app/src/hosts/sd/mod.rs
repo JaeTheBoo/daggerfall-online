@@ -19,6 +19,7 @@ pub mod blows;
 #[allow(dead_code)]
 pub mod copy;
 pub mod hall;
+pub mod host;
 pub mod remnant;
 pub mod remnant_voice;
 pub mod spoils;
@@ -115,6 +116,10 @@ pub struct SdHosts {
     read: arena_read::ArenaRead,
     voice: voice::Voice,
     spoils: spoils::SpoilsHost,
+    /// The hub's word on the Hollows (fed by the online driver's social link) and the lines it owes.
+    pub hub: host::HubHost,
+    /// The Hour-Hand's beams this frame, held for the beam's pass (src/render/superDungeon/sdBeam.js) dfo-render lacks.
+    pub beams: Vec<dfo_hosts::halls::remnant_rig::BeamDraw>,
     keys: Keys,
     /// The realm's latest word on the hall (the online driver's; offline none).
     pub hall_word: Option<Value>,
@@ -143,6 +148,7 @@ impl SdHosts {
 
     /// One frame: `hour` the Hour's host while its place is shown (its fight and readings), `slot` the Hollow's.
     pub fn step(&mut self, hour: Option<&Hour>, slot: f64, f: &HostFrame, out: &mut HostOut) {
+        out.says.extend(self.hub.frame(f.wall_ms));
         let Some(h) = hour else {
             if std::mem::take(&mut self.on) {
                 out.cues.extend(air::stop());
@@ -187,6 +193,7 @@ impl SdHosts {
         out.cues.extend(h.air_frame.as_ref().map(air::cues_of).unwrap_or_default());
         self.hands = arena_watch::hands_at(s, t);
         self.marks = arena_watch::marks_at(s, t);
+        self.beams = dfo_hosts::halls::remnant_rig::sd_beam_draws(s, t);
         self.dim = h.dim;
         out.says.extend(self.voice.frame(t, covered));
     }
