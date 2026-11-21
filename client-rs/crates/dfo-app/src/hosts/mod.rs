@@ -1,8 +1,9 @@
 //! The scene hosts the JS stands every frame beside the place (src/scenes/*Host.js), stood in the client: each is
 //! made once, stepped from the client's frame in the JS hosts' order, and hands back what it shows and asks.
 
-// shortcut: the combat hosts' answer and command doors wait for the online driver (NetWorld) that calls them;
-// drop this allow when dfo-app drives a NetWorld.
+// shortcut: the combat hosts' answer and command doors left wait for a window's press or a service's answer the
+// online driver does not route to them yet (the sea's board and wrecks, the staff map, the grave and grant owes);
+// drop this allow when those are routed.
 #[allow(dead_code)]
 pub mod combat;
 pub mod dungeon;

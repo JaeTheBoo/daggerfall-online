@@ -352,6 +352,12 @@ pub struct Player {
     /// A container the player opened (a body, a chest, a pile): its loot window.
     #[serde(default)]
     pub loot: Option<Loot>,
+    /// The ship the player owns (`ownedShip`) and one a quest lends (`lentShip`), by the bank's ship numbers; None for
+    /// none (src/systems/banking.js SHIP_NONE).
+    #[serde(default)]
+    pub owned_ship: Option<f64>,
+    #[serde(default)]
+    pub lent_ship: Option<f64>,
 }
 
 /// An open container's side of the pack: its window title and what it holds.
