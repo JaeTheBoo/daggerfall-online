@@ -507,7 +507,9 @@ impl EnhPanel {
         match &self.kind {
             Kind::Shot(name) => samples::shot(name, v, &art.shots).unwrap_or_default().map(Hit::Ask),
             Kind::Menu(d) => {
-                let d = &live_menu(d, p);
+                let mut d = live_menu(d, p);
+                live_post(&mut d, c.feed);
+                let d = &d;
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
                     Some(Over::Timers(t)) => {
@@ -945,6 +947,59 @@ fn utc_words(ms: f64) -> String {
     format!("{wd} {day} {} {:02}:{:02}", MONTHS[(month - 1) as usize], rest / 3600, (rest % 3600) / 60)
 }
 
+/// The post window from the service's answers (serverPost.js look, enhancedPost.js draw): the box's state and its
+/// pieces, a piece read showing its body. Before the first answer the window keeps looking.
+fn live_post(d: &mut MenuData, feed: &super::Feed) {
+    use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostItem, PostPiece};
+    use serde_json::Value;
+    let (Some(enhanced_menu::Window::Post(p)), Some(ans)) = (&mut d.window, &feed.post_box) else { return };
+    let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    if ans.get("ok") != Some(&Value::Bool(true)) {
+        p.state = match ans.get("error").and_then(Value::as_str) {
+            Some("post-needs-account") => PostBoxState::Guest,
+            Some("signed-out" | "no-session" | "unauthorized") => PostBoxState::SignedOut,
+            _ => PostBoxState::Error,
+        };
+        return;
+    }
+    let data = ans.get("data").unwrap_or(ans);
+    p.state = PostBoxState::Ready;
+    let heads = data.get("post").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
+    p.post = heads
+        .iter()
+        .filter(|h| h.get("id").and_then(Value::as_str).is_some())
+        .map(|h| PostPiece {
+            id: text(h, "id"),
+            subject: text(h, "subject"),
+            from: text(h, "from"),
+            day: h.get("sentAt").and_then(Value::as_f64).map(|s| day_words(s * 1000.0)).unwrap_or_default(),
+            read: h.get("read") == Some(&Value::Bool(true))
+                || feed.post_read.iter().any(|r| r.get("id") == h.get("id")),
+            claimed: h.get("claimed") == Some(&Value::Bool(true)),
+            item: h.get("item").filter(|i| i.is_object()).map(|i| PostItem {
+                name: text(i, "name"),
+                rarity: i.get("rarity").and_then(Value::as_str).map(str::to_string),
+            }),
+            ware: h.get("ware").and_then(Value::as_str).map(str::to_string),
+            gift: h.get("gift").and_then(Value::as_str).map(|g| vec![g.to_string()]).unwrap_or_default(),
+        })
+        .collect();
+    if let Some(r) = data.get("reports").filter(|r| r.is_object()) {
+        p.reports = Some(Some(r.get("unread").and_then(Value::as_u64).unwrap_or(0) as u32));
+    }
+    if let Some(o) = &mut p.opened {
+        if let Some(whole) = feed.post_read.iter().find(|r| r.get("id").and_then(Value::as_str) == Some(&o.id)) {
+            o.body = whole.get("body").and_then(Value::as_str).map(str::to_string);
+        }
+    }
+}
+
+/// A day as "21 Nov" in the player's own zone (postDayText).
+fn day_words(ms: f64) -> String {
+    let w = utc_words(ms + local_offset_min(ms) * 60_000.0);
+    w.split(' ').skip(1).take(2).collect::<Vec<_>>().join(" ")
+}
+
 /// A report door or a report pane's own press, carried out on the post window; false for any other press.
 fn report_pane(d: &mut MenuData, q: &dfo_ui_enhanced::menu::enhanced_post::PostRequest) -> bool {
     use dfo_ui_enhanced::menu::enhanced_post::PostRequest as P;
@@ -967,6 +1022,12 @@ fn report_pane(d: &mut MenuData, q: &dfo_ui_enhanced::menu::enhanced_post::PostR
                 mine_error: false,
             }));
         }
+        // a piece opened shows its body once read (the read itself goes to the service)
+        P::Open(id) => {
+            use dfo_ui_enhanced::menu::enhanced_post::Opened;
+            p.opened = Some(Opened { id: id.clone(), body: None, failed: false });
+        }
+        P::Back if p.report.is_none() && p.opened.is_some() => p.opened = None,
         P::InboxDoor => {
             let inbox = InboxData { which: Which::Open, open_count: 0, rows: None, error: None, more: false };
             p.report = Some(ReportView::Inbox(inbox));
@@ -1857,6 +1918,35 @@ mod tests {
         assert_eq!(all[0].id, "realm");
         assert!(all[0].rows.iter().any(|r| r.id == "arena"));
         assert!(all[0].left_ms > 0.0);
+    }
+
+    #[test]
+    fn the_post_reads_the_box_answer() {
+        use dfo_ui_enhanced::menu::enhanced_post::{PostBoxState, PostRequest};
+        let p = crate::offline::sample_player();
+        let mut feed = super::super::Feed::default();
+        feed.post_box = Some(serde_json::json!({"ok": true, "data": {"post": [
+            {"id": "p1", "from": "The Realm", "subject": "A gift", "sentAt": 1_795_284_000, "read": false,
+             "item": {"name": "Ebony Dagger", "rarity": "rare"}, "claimed": false}
+        ], "reports": {"unread": 2, "open": 3}}}));
+        feed.post_read = vec![serde_json::json!({"id": "p1", "body": "For you."})];
+        let icons = Icons::new();
+        let c = ctx(&feed, &p, &icons);
+        let (mut e, _) = pause_with(&c, MenuRequest::Post(PostRequest::OpenWindow));
+        e.act(Hit::Menu(MenuRequest::Post(PostRequest::Open("p1".into()))), &c);
+        let Kind::Menu(d) = &e.kind else { panic!() };
+        let mut d = d.clone();
+        super::live_post(&mut d, &feed);
+        let Some(enhanced_menu::Window::Post(w)) = &d.window else { panic!() };
+        assert_eq!(w.state, PostBoxState::Ready);
+        assert_eq!(w.post[0].item.as_ref().unwrap().name, "Ebony Dagger");
+        assert!(w.post[0].read);
+        assert_eq!(w.reports, Some(Some(2)));
+        assert_eq!(w.opened.as_ref().unwrap().body.as_deref(), Some("For you."));
+        let mut refused = d.clone();
+        feed.post_box = Some(serde_json::json!({"ok": false, "error": "post-needs-account"}));
+        super::live_post(&mut refused, &feed);
+        assert!(matches!(&refused.window, Some(enhanced_menu::Window::Post(w)) if w.state == PostBoxState::Guest));
     }
 
     #[test]

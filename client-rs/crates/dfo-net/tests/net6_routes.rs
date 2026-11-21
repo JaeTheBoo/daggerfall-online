@@ -357,7 +357,6 @@ fn the_enhanced_screens_presses_route_as_the_js_hands_them() {
         ask("spire", "Touch", &["next"]),
         ask("pause", "JournalPage", &["quests"]),
         ask("pause", "Season", &["Open"]),
-        ask("pause", "Post", &["OpenWindow"]),
         ask("pause", "Post", &["Back"]),
         ask("pause", "Account", &["Go(Login)"]),
         ask("inventory", "PileTab", &["1"]),
@@ -367,6 +366,10 @@ fn the_enhanced_screens_presses_route_as_the_js_hands_them() {
     for a in window {
         assert_eq!(route(&a, &mut books), UiRoute::Window, "{a:?}");
     }
+    let Some(UiRoute::Account(look)) = Some(route(&ask("pause", "Post", &["OpenWindow"]), &mut books)) else {
+        panic!("the envelope looks at the box")
+    };
+    assert_eq!(look.path, "/v1/post/box");
     let local = [
         ask("hotbar", "Crossbar", &["6"]),
         ask("spire", "Touch", &["ping"]),

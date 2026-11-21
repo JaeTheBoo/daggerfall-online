@@ -35,6 +35,11 @@ pub struct NetWorld {
     watch: AcquireWatch,
     /// The rows the DFO windows were shown, which a press's route reads.
     pub books: UiBooks,
+    /// The post box's last answer (`/v1/post/box`, src/net/serverPost.js look) and how many were heard.
+    pub post_box: Option<serde_json::Value>,
+    pub post_heard: u64,
+    /// The pieces read this sitting (`/v1/post/read` answers' `data.post`), by id.
+    pub post_read: Vec<serde_json::Value>,
     /// The trade panels' heard rows (market read, breach word). // pkg-panels-trade
     pub trade: ui::inbound_trade::TradeInbound, // pkg-panels-trade
     /// The chat's book: the chat window's state (`Feed::chat`).
@@ -357,6 +362,43 @@ impl NetWorld {
         asks
     }
 
+    /// src/net/serverPost.js: the box's look and a piece's read, kept for the post window; the route's books learn the
+    /// heads (a gift still waiting is never thrown) and the pieces read (opened once a sitting).
+    fn heard_post(&mut self, path: &str, answer: &serde_json::Value) -> bool {
+        let data = answer.get("data").unwrap_or(answer);
+        match path {
+            "/v1/post/box" => {
+                let e = &mut self.books.enh;
+                e.post_looking = false;
+                let heads = data.get("post").and_then(|p| p.as_array()).map(Vec::as_slice).unwrap_or(&[]);
+                e.post = heads
+                    .iter()
+                    .filter_map(|h| {
+                        Some(ui::enh::PostHead {
+                            id: h.get("id")?.as_str()?.to_string(),
+                            item: h.get("item").is_some_and(|i| !i.is_null()),
+                            claimed: h.get("claimed") == Some(&serde_json::Value::Bool(true)),
+                        })
+                    })
+                    .collect();
+                self.post_box = Some(answer.clone());
+                self.post_heard += 1;
+                true
+            }
+            "/v1/post/read" => {
+                if let Some(p) = data.get("post").filter(|p| p.get("id").is_some()) {
+                    let id = p.get("id").cloned();
+                    self.books.enh.post_opened.extend(id.as_ref().and_then(|i| i.as_str()).map(str::to_string));
+                    self.post_read.retain(|q| q.get("id") != id.as_ref());
+                    self.post_read.push(p.clone());
+                    self.post_heard += 1;
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
     /// box reads its messages or takes its OK, and the Staff tab gets its copies. Whether the request was one of those.
     pub fn heard_account(&mut self, ask: &ui::Ask, answer: &serde_json::Value) -> bool {
@@ -365,7 +407,10 @@ impl NetWorld {
         let ok = answer.get("ok") == Some(&serde_json::Value::Bool(true));
         let data = answer.get("data").unwrap_or(&serde_json::Value::Null);
         self.open.heard_account(ask.route, answer); // pkg-panels-open
-                                                    // pkg-worldhosts
+        if self.heard_post(&ask.path, answer) {
+            return true;
+        }
+        // pkg-worldhosts
         if self.seats.heard(ask, answer, self.wall) {
             return true;
         }
