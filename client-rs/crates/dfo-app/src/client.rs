@@ -1634,7 +1634,7 @@ impl Client {
     }
 
     // pkg-staff input: a press of the free cursor for the open editor, `button` 0 left, 1 middle, 2 right
-    pub fn staff_press(&mut self, button: u8, down: bool) {
+    pub fn staff_button(&mut self, button: u8, down: bool) {
         let (x, y) = self.pointer_at;
         self.staff3.middle = Some(button);
         self.staff_pointer(if down { 0 } else { 2 }, x, y, button == 2);
