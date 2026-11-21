@@ -8,6 +8,8 @@
 
 pub mod atlas;
 pub mod boot_start;
+pub mod curated_people;
+pub mod family_bodies;
 pub mod ghostfence;
 pub mod graht_oak;
 pub mod living_roads;
@@ -18,3 +20,4 @@ pub mod road_teams;
 pub mod spawn_stand;
 pub mod town_walk_host;
 pub mod warden_town;
+pub mod windmills;
