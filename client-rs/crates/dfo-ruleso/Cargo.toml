@@ -1,0 +1,31 @@
+[package]
+name = "dfo-ruleso"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The world places the world hosts wait on: an omen's site and the season's fissures over the theatres past the Bay, a place's summary and its carriage, a POI's baked pictures and models, and where the Arena places and the capitals' castles stand."
+
+[dependencies]
+# an omen's site over the ground its cell holds (dragon::site)
+dfo-events = { path = "../dfo-events" }
+# the season's scans and fissures (pass::world)
+dfo-trades = { path = "../dfo-trades" }
+# JS number printing, Math.round, a stable sort, hash32
+dfo-js = { path = "../dfo-js" }
+# V8's Math (hypot, sin, cos) so numbers match the JS bit for bit
+dfo-motor = { path = "../dfo-motor" }
+# discoveryKeyOf, isHallMapId and BAKED_KNOWN_TYPES (systems/discovery.js)
+dfo-rulesc = { path = "../dfo-rulesc" }
+# isCapitalPlaceId (world/capitalLane.js)
+dfo-society = { path = "../dfo-society" }
+# hasCarriageGate (world/immersiveTravelGates.js)
+dfo-rulesj = { path = "../dfo-rulesj" }
+# the trace, the fit and the land's smooth law (world/tamriel/tamrielLand.js)
+dfo-terrain = { path = "../dfo-terrain" }
+# seaBears (net/fortLaw.js)
+dfo-seats = { path = "../dfo-seats" }
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+dfo-items = { path = "../dfo-items" }
