@@ -785,7 +785,22 @@ impl Client {
             // a spell's missile meets a body's prefab trigger (corpseMarker.js corpsePrefabStruck) and is spent on it
             let flying: Vec<([f64; 3], u8)> = self.magic.flights.missiles.iter().map(|m| (m.pos, m.element)).collect();
             let reach = crate::hosts::magic::flight::MISSILE_COLLIDER_RADIUS;
-            let spent: Vec<usize> = self.windows.corpse.missiles(&flying, reach).into_iter().map(|h| h.0).collect();
+            let hits = self.windows.corpse.missiles(&flying, reach);
+            let spells: Vec<(Option<&serde_json::Value>, f64)> =
+                self.magic.flights.missiles.iter().map(|m| (m.spell.as_ref(), m.level)).collect();
+            // a body the server holds is its copy here: the bundle goes up as the held foe's hit (corpsePrefabHost.js
+            // send, `{ i, xs: 1, ... }` for a shared encounter's foe)
+            let sends = crate::hosts::windows::corpse::CorpsePrefabs::sends(&hits, &spells);
+            for (k, mut hit) in sends {
+                if let Some(f) = self.combat.gs.game.pool.get(k) {
+                    hit["i"] = serde_json::json!(f.id);
+                    hit["xs"] = serde_json::json!(1);
+                    if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                        o.driver.body_peeks.push(hit);
+                    }
+                }
+            }
+            let spent: Vec<usize> = hits.into_iter().map(|h| h.0).collect();
             let mut i = 0;
             self.magic.flights.missiles.retain(|_| {
                 i += 1;

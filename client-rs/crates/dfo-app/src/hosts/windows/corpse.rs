@@ -422,8 +422,7 @@ impl CorpsePrefabs {
 
     /// The missiles in flight against the pool's bodies (DEX5b): one that meets a body's prefab trigger is spent on it
     /// (its `struck`), and answers the body's key; the others fly on. `missiles` is each one's place and element.
-    // shortcut: a copy's missile (a body another page runs) only strikes the local prefab; its bundle to the runner
-    // (`send`, wire.js hitSpellFields) waits on the missile carrying its spell record and the caster's level.
+    /// A body this page does not run is a copy: its bundle goes to the runner through [`Self::sends`].
     pub fn missiles(&mut self, missiles: &[([f64; 3], u8)], reach: f64) -> Vec<(usize, u64)> {
         let foes: Vec<(u64, BodyFate)> = self.fates.iter().map(|(k, f)| (*k, *f)).collect();
         let mut hit = Vec::new();
@@ -436,6 +435,17 @@ impl CorpsePrefabs {
             }
         }
         hit
+    }
+
+    /// The struck missiles' bundles for the bodies' runners (DEX5b `send`): each `(missile, body)` hit with its spell
+    /// record and level, as the hit the runner applies.
+    pub fn sends(hits: &[(usize, u64)], spells: &[(Option<&Value>, f64)]) -> Vec<(u64, Value)> {
+        hits.iter()
+            .filter_map(|(i, k)| {
+                let (spell, level) = spells.get(*i)?;
+                Some((*k, Self::send(spell.as_ref()?, *level)?))
+            })
+            .collect()
     }
 
     /// The bodies with a prefab standing.
@@ -534,6 +544,12 @@ mod tests {
         c.fates.insert(7, lying);
         c.pool_frame(&[(7, true, 0, 0, [10.0, 0.0, 0.0])], 0.016);
         assert_eq!(c.missiles(&[([10.0, 1.5, 0.0], 0)], 0.45), vec![(0, 7)]);
+    }
+
+    #[test]
+    fn a_struck_copy_sends_no_hit_without_a_record() {
+        assert!(CorpsePrefabs::sends(&[(0, 4)], &[(None, 3.0)]).is_empty());
+        assert!(CorpsePrefabs::sends(&[(1, 4)], &[(None, 3.0)]).is_empty(), "no such missile");
     }
 
     #[test]
