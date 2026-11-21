@@ -9,6 +9,7 @@
 //! draw over the world every frame no window covers it ([`hud`]). Gamepads and touch feed the same requests
 //! ([`pads`]).
 
+pub mod arena; // pkg-dungeon-windows
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
@@ -195,6 +196,8 @@ panel_ids! {
     PackPick = "packpick", // pkg-panels-open
     // pkg-winrows-reach2
     StartChoice = "startchoice",
+    // pkg-dungeon-windows
+    Arena = "arena",
 }
 
 /// What a window reads while it answers or draws.
@@ -727,6 +730,8 @@ impl Panels {
             .or_else(|| widgets_open::make(id, &self.feed, player)) // pkg-panels-open
             // pkg-winrows-reach2
             .or_else(|| start_choice::make(id, &self.feed, player))
+            // pkg-dungeon-windows
+            .or_else(|| arena::make(id, &self.feed, player))
     }
 
     pub fn close(&mut self) {

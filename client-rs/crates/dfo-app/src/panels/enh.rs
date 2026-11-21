@@ -624,6 +624,14 @@ impl EnhPanel {
                 }
                 Out::None
             }
+            // pkg-dungeon-windows: enhancedSeason.js seasonSource doors.arena: the Arena window on its team page, once a
+            // banner is worn (arenaJoined)
+            (
+                Kind::Menu(_),
+                Hit::Menu(MenuRequest::Season(dfo_ui_enhanced::menu::enhanced_season::SeasonRequest::Door(
+                    dfo_ui_enhanced::menu::enhanced_season::SeasonDoor::Arena,
+                ))),
+            ) if c.feed.arena.as_ref().is_some_and(|a| a.joined) => Out::Open(PanelId::Arena),
             (Kind::Menu(d), Hit::Menu(r)) => {
                 match r {
                     MenuRequest::OpenTimers => self.over = Some(Over::timers()),

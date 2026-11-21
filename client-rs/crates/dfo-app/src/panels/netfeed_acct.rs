@@ -41,6 +41,10 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         feed.captain = Some(c);
     }
     feed.revenants = Some(Box::new(book));
+    // pkg-dungeon-windows: the Arena window's board from the save (arenaGate.js board), on the team page its doors name
+    let gm = rows.own_minutes.or_else(|| e.get("classicMinutes").and_then(Value::as_f64)).unwrap_or(0.0);
+    let page = feed.arena.as_ref().map_or("team", |d| dfo_ui_panes::arena::PAGES[d.page]);
+    feed.arena = Some(Box::new(super::arena::door_of(e, gm, world.sky_clock().0 / 1000.0, page)));
     feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model(e))));
     // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
     // it lands (asked on opening, AcctBook::shown)

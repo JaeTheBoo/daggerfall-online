@@ -210,6 +210,8 @@ pub struct Feed {
     pub pvp_kit: Option<PvpMenuView>,
     /// A witch's door is open: the coven's popup shows.
     pub coven: bool,
+    /// pkg-dungeon-windows: the Arena window's board and the page its door names (arenaWindow.js).
+    pub arena: Option<Box<super::arena::ArenaDoor>>,
     // dfo-ui-panes (the classic doors)
     /// The bank's ledger: the account, the purse and the loan as the window prints them.
     pub bank_ledger: Option<dfo_ui_panes::classic::bank::BankView>,
