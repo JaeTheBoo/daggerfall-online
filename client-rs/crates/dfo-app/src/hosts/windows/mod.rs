@@ -306,6 +306,9 @@ impl WindowHosts {
             let said = out.says.clone();
             out.take(self.legacy.law_tick(&said));
         }
+        // pkg-winrows-ether2: etherHost.js's frame doors (legendHere, sight) at my pixel on the world's day, my purse
+        // and the freeport stood at (its office's port)
+        out.take(self.ether_frame(f));
         // pkg-winrows-rulesp
         for i in intents {
             if let Intent::Ui(a) = i {
@@ -347,6 +350,14 @@ impl WindowHosts {
                 };
                 WinOut { says: mentor::MentorHost::said(&w), ..Default::default() }
             }
+            // pkg-winrows-ether2: the yard's Buy Chart (etherHost.js buyChart), the chart's Overworld door (ETHER-OW)
+            (yard_screen, "BuyChart") if yard_screen == PanelId::Yard.name() => self.ether.buy_chart_here(),
+            (chart_screen, "Overworld") if chart_screen == PanelId::EtherChart.name() => {
+                // shortcut: no overworld view is lifted online; the travel map stands in until one is.
+                self.open_map = true;
+                WinOut::default()
+            }
+            // pkg-winrows-ether2
             (captain::SCREEN, "openStars") => self.captain.open_stars(),
             (potion::SCREEN, "Mix") => {
                 let gold = f.player.map_or(0.0, |p| p.gold as f64);
@@ -588,6 +599,8 @@ impl WindowHosts {
                     if self.boot_start.far.is_some() && self.drive.far_px.is_none() {
                         out.take(self.boot_start.unreached());
                     }
+                    // pkg-winrows-ether2: bootStartHost.js `reach`: the far start's pixel found, the move asked
+                    out.take(self.boot_start.reach(self.drive.far_px));
                 }
                 D::WardenAt { built, origins, size, x, z } => {
                     let at = |px, py| origins.iter().find(|(k, _)| *k == (px, py)).map_or([0.0; 3], |(_, o)| *o);
@@ -637,6 +650,20 @@ impl WindowHosts {
             }
         }
         out
+    }
+
+    // pkg-winrows-ether2
+    fn ether_frame(&mut self, f: &WinFrame) -> WinOut {
+        let at = f.view.place.as_ref().and_then(dfo_intent::Place::pixel);
+        self.ether.day = (dfo_travel::clock::shared_classic_minutes(f.wall_ms) / 1440.0).floor();
+        self.ether.purse = f.player.map_or(0.0, |p| p.gold as f64);
+        self.ether.port = at.and_then(|(x, y)| {
+            let i = crate::online::ether::isles_near(x, y, 1).into_iter().find(|i| i.kind == "port")?;
+            Some((i.name, i.px as i32, i.py as i32))
+        });
+        // shortcut: night is the clock's 18:00-06:00, not world.js isNight's sun; read the sky's when it is fed.
+        let night = !(360..1080).contains(&f.view.minute);
+        self.ether.frame(at, night)
     }
 
     /// The world's answer to a host's request, by its screen: the atlas's check, the mentor's word, the order

@@ -109,9 +109,38 @@ pub fn chart_word(save: Option<&Value>, at: (f64, f64, f64), day: f64) -> ChartW
         legends: log.and_then(|l| l.get("legends")).and_then(Value::as_array).map_or(0, |a| a.len() as i64),
     };
     let home = isle_by_key(&format!("{},{}", HAVEN_CELL.0, HAVEN_CELL.1)).unwrap_or_default();
-    // shortcut: the open sea's marks (vaults, the storm, the treasure fleet) are seaVenturesHost.js chartWord's, not
-    // fed online yet; the open sea's peace ring stands while the session is live, as `live()` reads.
     ChartWord { px: at.0, py: at.1, yaw: at.2, charted, home, legends, stats, pvp: true, ..Default::default() }
+}
+
+/// seaVenturesHost.js `chartWord(now)` (with `eventsWord`): the open sea's marks on the chart at the shared clock
+/// `now_ms` while the sea is `live` - the day's vaults (seaVaults.js seaVaultPicks over the relay's day), the Aether storm
+/// blowing and the treasure fleet under way (seaEvents.js stormAt/stormEye, fleetAt/fleetPlace), `down` the hub's word
+/// on a sailing whose flagship is sunk.
+// shortcut: a vault's padlock and crows (the hub's `_wdunLocks`, `_wdunCrows`) read none; feed them when the hub's
+// hall words reach the chart.
+pub fn sea_marks(mut w: ChartWord, now_ms: f64, live: bool, down: impl Fn(f64) -> bool) -> ChartWord {
+    use dfo_rulesc::systems::sea::events::{fleet_at, fleet_place, storm_at, storm_eye};
+    use dfo_rulesc::systems::sea::vaults::{sea_vault_picks, Ruin};
+    use dfo_ui_world::etherchart::{Fleet, Storm, Vault};
+    w.pvp = live;
+    let ruin_of = |cx: i32, cy: i32| {
+        let i = isle_of_cell(cx, cy).filter(|i| i.kind == Kind::Ruin)?;
+        Some(Ruin { px: f64::from(i.px), py: f64::from(i.py), name: isle_name(cx, cy, i.kind) })
+    };
+    let day = (now_ms / dfo_wire::relay::limits::WDUN_DAY_MS as f64).floor();
+    w.vaults = if live { sea_vault_picks(day, &ruin_of) } else { Vec::new() }
+        .into_iter()
+        .map(|v| Vault { name: v.name, x: v.x, y: v.y, locked: false, crows: false })
+        .collect();
+    w.storm = storm_at(now_ms).map(|s| {
+        let (x, y) = storm_eye(&s, now_ms);
+        Storm { x, y, r: s.r }
+    });
+    w.fleet = fleet_at(now_ms).map(|f| {
+        let (x, y, yaw) = fleet_place(&f, now_ms);
+        Fleet { x, y, yaw, sunk: down(f.n), name: f.name.clone(), from: f.from, to: f.to }
+    });
+    w
 }
 
 /// ethericSea.js `isleByKey`: the isle of a `"cx,cy"` key, as the chart draws it.
@@ -164,9 +193,10 @@ impl EtherChartState for Chart {
     fn word(&self) -> ChartWord {
         self.0.clone()
     }
-    // shortcut: the online build has no overworld view to lift into, so the chart's Overworld door stays down.
+    /// etherChartWindow.js ETHER-OW: the Overworld door stands (travelView.js TRAVEL_VIEW_BUTTON); its press is the
+    /// windows' (`hosts/windows/ether.rs` overworld).
     fn overworld_shown(&self) -> bool {
-        false
+        true
     }
 }
 
@@ -219,5 +249,21 @@ mod tests {
         assert!(!w.legends[0].sails, "ended yesterday: she has not risen");
         let empty = chart_word(None, (1.0, 2.0, 0.0), 0.0);
         assert!(empty.charted.is_empty() && empty.legends.is_empty() && empty.home.key == "800,249");
+        assert!(Chart(empty).overworld_shown());
+    }
+
+    #[test]
+    fn the_open_sea_marks_its_vaults_storm_and_fleet() {
+        use dfo_rulesc::systems::sea::events::{fleet_at, storm_at};
+        // seaVenturesHost.js chartWord: live, the day's vaults; the storm and the fleet by the clock
+        let now =
+            (0..400).map(|h| 1.8e12 + f64::from(h) * 9e5).find(|t| storm_at(*t).is_some() && fleet_at(*t).is_some());
+        let now = now.expect("a moment with a storm and a fleet");
+        let w = sea_marks(chart_word(None, (0.0, 0.0, 0.0), 0.0), now, true, |_| true);
+        assert!(w.pvp && !w.vaults.is_empty() && w.storm.is_some());
+        assert!(w.vaults.iter().all(|v| v.x < 8000.0 && v.y < 0.0), "the vaults lie past the Bay");
+        assert!(w.fleet.as_ref().is_some_and(|f| f.sunk && !f.name.is_empty()));
+        let off = sea_marks(chart_word(None, (0.0, 0.0, 0.0), 0.0), now, false, |_| false);
+        assert!(!off.pvp && off.vaults.is_empty());
     }
 }

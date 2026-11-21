@@ -622,7 +622,11 @@ impl OnlineWorld {
         let yaw = f64::from(self.world.view().pose.yaw);
         feed.chart = self.origin.map(|(x, y)| {
             let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
-            Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
+            // pkg-winrows-ether2: seaVenturesHost.js chartWord's marks at the shared clock (the wall's, as the day)
+            // shortcut: a sunk flagship reads the hub's word only in the sea hosts; the chart's fleet reads afloat.
+            let w = ether::chart_word(self.driver.entity.as_ref(), at, day);
+            let w = ether::sea_marks(w, driver_wall_s() * 1000.0, true, |_| false);
+            Box::new(ether::Chart(w)) as Box<_>
         });
         // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
         feed.captain = sea::captain_sky(self.driver.entity.as_ref());

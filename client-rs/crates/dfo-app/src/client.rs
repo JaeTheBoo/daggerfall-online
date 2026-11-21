@@ -2321,6 +2321,8 @@ impl Client {
             let rows = NetRows::of(&mut o.world, session, stands, me).with_town(town).with_entity(entity);
             // pkg-winrows-ether: etherHost.js `ledger`: the captain's ledger the doors read, from the save
             self.windows.ether.ledger = crate::hosts::windows::ether::EtherHost::ledger_of(rows.entity.as_ref());
+            // pkg-winrows-ether2: the charts the travel map's isles read
+            crate::map_places::feed_charted(rows.entity.as_ref());
             // pkg-winrows-wsbook: the rows the online world book keeps
             let region = o.region_index();
             let rows = rows.with_book(&mut o.book, region);
