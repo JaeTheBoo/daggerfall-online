@@ -7,12 +7,14 @@ crates. `conformance/rulesv.fixture.mjs` runs each `conformance/rulesv/<part>.mj
 | Module | Ports | Conformance part |
 |---|---|---|
 | `market_goods` | src/systems/tradePack.js: the pack's wire, take, restore, give; goodItemOf; createMarketGoods (goods, good, goodName, receive) | `a_market_goods` |
+| `death_screen` | src/ui/deathScreen.js: fallCurve, riseHint, DeathScreen (drop, tiltView, tick, restoreView, holdSeconds, canRise, respawnIn, input, the classic hint) | `b_death_screen` |
 
 ## DONE
 
 - src/systems/tradePack.js: `market_goods` (with `dfo_economy::trade_modes`, which already held tradeRefusal,
   packTradeRefusal, wagonLoadedHeld, wholeLot, unwire, offerWeight and fits). `take` lifts whole stacks only (shortcut:
   splitStack's fresh mint is not ported; the market always takes whole stacks).
+- src/ui/deathScreen.js: `death_screen`. Its `draw` is DRAWING (the enhanced face is dfo-ui-enhanced `talk::death`).
 
 ## PORTED ELSEWHERE
 

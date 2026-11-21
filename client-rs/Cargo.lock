@@ -1192,8 +1192,13 @@ dependencies = [
 name = "dfo-rulesv"
 version = "0.1.0"
 dependencies = [
+ "dfo-arena",
  "dfo-economy",
  "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesd",
+ "dfo-sysa",
  "serde_json",
 ]
 

@@ -10,6 +10,13 @@ description = "The rule gaps parity audit (d) left after the rules8..16 crates: 
 dfo-items = { path = "../dfo-items" }
 # the pack's refusals and whole-lot clamp (trade_modes), the market's refusal and its words (market, market_book)
 dfo-economy = { path = "../dfo-economy" }
+# V8's Math (sin, pow, min, max) so the fall matches the JS bit for bit; JS number printing
+dfo-motor = { path = "../dfo-motor" }
+dfo-js = { path = "../dfo-js" }
+# the classic sink (PlayerDeathSequence), the toll's figure (deathGoldLoss), the wild zone's hold
+dfo-rulesd = { path = "../dfo-rulesd" }
+dfo-sysa = { path = "../dfo-sysa" }
+dfo-arena = { path = "../dfo-arena" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
