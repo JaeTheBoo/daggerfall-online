@@ -39,7 +39,8 @@ impl Lanes {
 
     /// One frame of every lane's host: the lines owed and due at `t`, the Bay's first.
     pub fn frame(&mut self, t: f64) -> Vec<String> {
-        self.lanes.values_mut().flat_map(|h| h.frame(t)).collect()
+        let province = |lane: u32| lane.checked_sub(1).and_then(|i| PROVINCE_REGION_NAMES.get(i as usize)).copied();
+        self.lanes.iter_mut().flat_map(|(&lane, h)| h.frame(t, province(lane).unwrap_or(""))).collect()
     }
 
     /// The hub's last record of `lane`'s Hollow (the Bay's is lane 0), read-only: the notice board's Super dungeon
