@@ -295,6 +295,7 @@ impl Client {
     /// is reported and the demo shows in its stead (never the last place, whose ground and lights would follow on).
     fn arrive(&mut self, gpu: &Gpu) -> Result<(), String> {
         let want = self.interior.want(self.source.view().place.clone());
+        let want = self.arena.want(want); // pkg-dungeon-arena: the floor's level while a bout stands
         if self.shown.as_ref() == Some(&want) {
             return Ok(());
         }
@@ -1266,6 +1267,7 @@ impl Client {
             let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
             let (joined, words) = o.map_or((None, Vec::new()), |o| {
                 let j = o.world.arena.bout.as_ref().map(|b| (b.o.clone(), b.kind != "watch"));
+                self.arena.floor = o.world.arena.bout.as_ref().map(|b| crate::hosts::arena::floor_name(b.kind, b.side));
                 (j, o.world.take_arena_words())
             });
             let a = self.arena.step(self.clock_ms, joined.as_ref().map(|(o, f)| (o.as_str(), *f)), &words, me);
