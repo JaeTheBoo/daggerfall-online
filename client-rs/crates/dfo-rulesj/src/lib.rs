@@ -6,6 +6,11 @@
 // `!(a < b)` keeps the JS's answer for NaN, which `a >= b` would not.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub mod atlas;
+pub mod boot_start;
 pub mod ghostfence;
 pub mod graht_oak;
 pub mod red_mountain;
+pub mod spawn_stand;
+pub mod town_walk_host;
+pub mod warden_town;

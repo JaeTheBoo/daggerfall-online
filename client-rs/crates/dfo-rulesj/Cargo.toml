@@ -16,6 +16,14 @@ dfo-rulesg = { path = "../dfo-rulesg" }
 dfo-motor = { path = "../dfo-motor" }
 # the graht-oak's seed and skeleton (jungle::graht)
 dfo-scene = { path = "../dfo-scene" }
+# the town walk's grid rules (dfo-rulesc systems::travel::town_walk) and its NavGrid (dfo-society)
+dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-society = { path = "../dfo-society" }
+# inBay (dfo-travel) and REGION_NAMES (dfo-events starfall::sites)
+dfo-travel = { path = "../dfo-travel" }
+dfo-events = { path = "../dfo-events" }
+# the atlas reads the JS's plain records
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 # the fence's pixel sets keep the JS Set's and Map's insertion order
 indexmap = "2"
 
