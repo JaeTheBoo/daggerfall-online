@@ -63,7 +63,7 @@ dfo-rulesl = { path = "../dfo-rulesl" }
 dfo-rulesi = { path = "../dfo-rulesi" }
 # pkg-dungeon: wire.js hitSpellFields for a body's spell hit
 dfo-rulesk = { path = "../dfo-rulesk" }
-# pkg-dungeon: bodyLootHost.js owner half
+# pkg-dungeon: bodyLootHost.js owner half and the served swing's damage-frame pass (served_swings)
 dfo-rulesm = { path = "../dfo-rulesm" }
 # pkg-dungeon: the wear host's kits map
 indexmap = "2"

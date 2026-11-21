@@ -961,6 +961,9 @@ impl Client {
         // gsout: the whole pump (vitals, led, wear), in the room's frame the cast door tells in, with the save's set
         {
             let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            // pkg-dungeon: the frame's item uses the game server hears of (gsItemUses.js itemUsed)
+            let used = online.as_ref().and_then(|o| o.driver.entity.as_ref());
+            let used = used.map(|e| crate::hosts::gs::vitals::items_used(e, &frame_intents)).unwrap_or_default();
             let (cast, worn) = online.map_or((None, None), |o| (o.cast_frame(), o.driver.worn.clone()));
             let to = |p: [f64; 3]| cast.as_ref().map_or(p, |c| c.tell(p, [0.0; 3]).0);
             let room = dfo_net::gs_hosts::RoomAt::To(&to);
@@ -972,6 +975,14 @@ impl Client {
                 body: Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]),
                 worn: worn.as_ref(),
             };
+            // pkg-dungeon
+            let gs = &mut self.combat.gs;
+            let ctx = dfo_net::gs_hosts::vitals::VitalsCtx {
+                live: gs.hosts.foes.live(),
+                mode: gs_mode,
+                cast_seen: gs.hosts.magic.seen(),
+            };
+            used.into_iter().for_each(|t| gs.hosts.vitals.item_used(t, &ctx));
             crate::hosts::gs::pump::pump(&mut self.combat.gs, &at);
         }
         if crate::hosts::gs::vitals::cut(&self.combat.gs.told.events) {
