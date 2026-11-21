@@ -1,10 +1,11 @@
 //! The window hosts' rows online (pkg-winrows-netrows): a frame's snapshot of what the sessions heard ([`NetWorld`]
 //! and the online driver's relay session), read through [`WindowRows`]. Offline the client keeps [`super::feed::NoRows`].
 //!
-//! Filled: `online`, `session`, `party`, `near`, `character_stands`, `park_yeets`, `host_words` (ChaseFrame). Every other method stays the
+//! Filled: `online`, `session`, `party`, `near`, `character_stands`, `park_yeets`, `host_words` (ChaseFrame), `answers`,
+//! `town_here`, `town_name` (the town stood in), `econ_town` (the trait's, off `town_here`). Every other method stays the
 //! trait's default: dfo-net hears no wire word for it yet (see the package report's gaps).
 
-use super::feed::{HostWord, Mate, Near, RoomSession, WindowRows};
+use super::feed::{Answer, HostWord, Mate, Near, RoomSession, TownHere, WindowRows};
 use dfo_net::intent::NetWorld;
 use serde_json::Value;
 
@@ -17,6 +18,8 @@ pub struct NetRows {
     pub stands: bool,
     pub yeets: Vec<Value>,
     pub words: Vec<HostWord>,
+    pub town: Option<TownHere>,
+    pub answers: Vec<Answer>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -44,6 +47,13 @@ impl NetRows {
                 hidden: false,
             })
             .collect();
+        // the service's answers to the windows' presses (dfo-net win_answers), taken
+        let answers = world
+            .answers
+            .take()
+            .into_iter()
+            .map(|a| Answer { screen: a.screen, verb: a.verb, args: a.args, reply: a.reply })
+            .collect();
         let p = &world.social.picture;
         // src/scenes/mentorHost.js social.others(): the party's members but me, each level off its pose's `cl`
         let party = p.party.as_ref().map(|_| {
@@ -63,11 +73,63 @@ impl NetRows {
             terminal: s.terminal,
             superseded: s.superseded,
         });
-        Self { session, party, near, stands, yeets: world.win.take_park_yeets(), words }
+        Self { session, party, near, stands, yeets: world.win.take_park_yeets(), words, town: None, answers }
+    }
+}
+
+/// The town at the player's place: MAPS.BSA's row on its pixel ([`crate::places::bay_row`], the offline client's own
+/// place lookup), read once per pixel. Only towns (location types 0..=7, src/scenes/townPanelHost.js
+/// PANEL_TOWN_TYPES' range) are towns here.
+// shortcut: capital left None (capitalCentrePixel not ported); fill it when the capitals' book is read in Rust.
+pub fn town_at(arena2: Option<&std::path::Path>, place: Option<&dfo_intent::Place>) -> Option<TownHere> {
+    use std::sync::Mutex;
+    static LAST: Mutex<Option<((i32, i32), Option<TownHere>)>> = Mutex::new(None);
+    let (arena2, place) = (arena2?, place?);
+    if !matches!(place, dfo_intent::Place::Exterior { .. }) {
+        return None;
+    }
+    let px = place.pixel()?;
+    let mut last = LAST.lock().ok()?;
+    if let Some((at, t)) = last.as_ref() {
+        if *at == px {
+            return t.clone();
+        }
+    }
+    let t = crate::places::bay_row(arena2, place).ok().flatten().and_then(|loc| {
+        let e = &loc.map_table_data;
+        (e.location_type <= 7).then(|| TownHere {
+            map_id: f64::from(e.map_id),
+            location_type: i64::from(e.location_type),
+            name: loc.name.clone(),
+            px: px.0,
+            py: px.1,
+            capital: None,
+        })
+    });
+    *last = Some((px, t.clone()));
+    t
+}
+
+impl NetRows {
+    /// The frame's rows with the town the player stands in.
+    pub fn with_town(mut self, town: Option<TownHere>) -> Self {
+        self.town = town;
+        self
     }
 }
 
 impl WindowRows for NetRows {
+    fn answers(&self) -> Vec<Answer> {
+        self.answers.clone()
+    }
+    fn town_here(&self) -> Option<TownHere> {
+        self.town.clone()
+    }
+    // shortcut: only the town stood in is named (MAPS's name, no town-book renames); read every MAPS row when a
+    // host asks names of towns away.
+    fn town_name(&self, map_id: f64) -> Option<String> {
+        self.town.as_ref().filter(|t| t.map_id == map_id).map(|t| t.name.clone())
+    }
     fn online(&self) -> bool {
         true
     }
@@ -128,5 +190,21 @@ mod tests {
         assert!(matches!(&words[..], [HostWord::ChaseFrame { from, .. }] if from == "p2"));
         // taken: the next frame hears none
         assert!(NetRows::of(&mut w, None, false, None).park_yeets().is_empty());
+    }
+
+    #[test]
+    fn town_rows_and_answers_are_read() {
+        let mut w = NetWorld::new();
+        let ask = dfo_intent::UiAsk { screen: "mentor".into(), verb: "word".into(), args: vec![] };
+        w.answers.sent("/v1/x", &ask);
+        w.answers.heard("/v1/x", &json!({ "ok": true }));
+        let t = TownHere { map_id: 9.0, location_type: 0, name: "T".into(), px: 3, py: 4, capital: None };
+        let r = NetRows::of(&mut w, None, false, Some((3.0, 4.0))).with_town(Some(t));
+        assert_eq!(r.answers().len(), 1);
+        assert_eq!(r.answers()[0].reply, json!({ "ok": true }));
+        assert_eq!(r.town_name(9.0).as_deref(), Some("T"));
+        assert_eq!(r.town_name(8.0), None);
+        assert_eq!(r.econ_town(), Some((9.0, 0.0, 3, 4)));
+        assert!(town_at(None, None).is_none());
     }
 }

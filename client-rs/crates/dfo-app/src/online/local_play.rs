@@ -14,10 +14,10 @@ use dfo_intent::{Intent, Place};
 use dfo_net::identity::MemStorage;
 use dfo_net::wire_io::{SockEvent, Wire};
 use dfo_render::Gpu;
+use dfo_society::guild_service_flow::NpcRoute;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
-use dfo_society::guild_service_flow::NpcRoute;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 
@@ -225,6 +225,13 @@ fn local_play() {
         write_report(&Path::new(&run_file).with_file_name("local-play.json"), &r);
     }
     assert!(ok, "the pick never stood the body in its town with a seat");
+
+    // pkg-winrows-netrows2: two window hosts read the live rows end to end: the town panel names the town at the
+    // player's map pixel (NetRows town_here from MAPS) and the town economy witnesses it (econ_town)
+    let ok = r.until(10, |r| r.c.windows.town_panel.view.is_some() && r.c.windows.econ_witnessed.is_some());
+    let said = json!({"town_panel": r.c.windows.town_panel.view.as_ref().map(|v| v.name.clone()),
+        "econ_witnessed": r.c.windows.econ_witnessed});
+    all &= r.step("window_rows", ok, said);
 
     // 3. walk forward ten seconds
     let start = r.feet();
