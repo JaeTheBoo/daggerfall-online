@@ -339,6 +339,8 @@ impl OnlineWorld {
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
         feed.account_read = self.world.account_read().cloned();
+        // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
+        feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
         self.town_feed(feed);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.

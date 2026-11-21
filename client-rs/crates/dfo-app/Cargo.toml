@@ -104,6 +104,10 @@ gilrs = { version = "0.11", optional = true }
 # The walk conformance test encodes the motor frame as the game server reads it.
 dfo-wire = { path = "../dfo-wire" }
 
+# the page's own zone for the Enhanced timers' local times (localtime_r)
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [features]
 # Sound on the default output device (dfo-audio's cpal output); without it the engine is fed but silent.
 audio = ["dfo-audio/device"]

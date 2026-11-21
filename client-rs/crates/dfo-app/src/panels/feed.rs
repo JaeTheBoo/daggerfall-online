@@ -214,6 +214,8 @@ pub struct Feed {
     pub home_door: Option<super::cards::HomeDoor>,
     /// The account read's answer (src/ui/accountFlow.js `readAccount`'s data): the shop's and the Aurum's cards.
     pub account_read: Option<serde_json::Value>,
+    /// The relay keeps the gate lanes past the Bay (src/scenes/world.js `gateOmen.lanesOk()`).
+    pub gate_lanes_ok: bool,
     // dfo-ui-cards
     /// The transport window: what the player owns (and whether a ship is near).
     pub transport: Option<dfo_ui_cards::transport::Owned>,

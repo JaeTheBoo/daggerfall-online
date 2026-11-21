@@ -313,84 +313,9 @@ impl Over {
         Over::Timers(dfo_ui_enhanced::play::timers::TimersData { showing: "all".into(), ..Default::default() })
     }
 
-    /// src/ui/enhanced/enhancedShop.js over the account read (`readAccount`'s data): the Aurum's balance and the
-    /// card's wares by section, each panel worded and priced as `shopWareState` says. The prices are the service's.
-    // shortcut: no carousel, deals head, art or look line (enhancedShop.js's builders past the panels' words);
-    // upgrade with the pictures (wareArt.js) and the day's deals (aurumLaw.js AURUM_DEEDS).
+    /// src/ui/enhanced/enhancedShop.js over the account read ([`super::enh_shop`]).
     fn shop(read: Option<&serde_json::Value>) -> Over {
-        use dfo_netrest::laws::shop::{shop_card_of, shop_ware_by_id, SHOP_WARE_NAME};
-        use dfo_ui_enhanced::goods::shop::{
-            category_text, kind_text, num, shop_who_text, ware_state, Flow, Press, ShopData, Stage, Ware, WarePanel,
-            WareRow, WareStateKind,
-        };
-        let card = read.and_then(|d| shop_card_of(&d["shop"]));
-        let aurum = read.and_then(|d| dfo_netrest::side::aurum::aurum_card_of(Some(&d["aurum"])));
-        let account = read.map(|d| &d["account"]);
-        let flow = read.map(|_| Flow {
-            stage: Stage::In,
-            // shopWhoText reads `flow.account.handle` (accountFlow.js: `self.account = r.data.account`)
-            handle: account.and_then(|a| a["handle"].as_str()).filter(|h| !h.is_empty()).map(str::to_string),
-            shop: card.as_ref().map(|c| c.on),
-            aurum: aurum.as_ref().map(|a| (a["open"] == true, a["balance"].as_i64().unwrap_or(0))),
-        });
-        let mut sections: Vec<(String, Vec<WarePanel>)> = Vec::new();
-        for r in card.iter().flat_map(|c| &c.wares) {
-            let Some(w) = shop_ware_by_id(Some(r.id)) else { continue };
-            let in_aurum = w.kind != "aurum";
-            let ware = Ware { aurum: in_aurum, price: w.price as i64, cents: w.cents as i64 };
-            let row = WareRow {
-                held: r.held,
-                sale: r.sale,
-                price: Some(r.price as i64),
-                deal: r.deal,
-                cents: Some(r.cents as i64),
-                buy: r.buy.is_some(),
-            };
-            let st = ware_state(flow.as_ref(), ware, Some(row), false, false);
-            let press = match st.state {
-                WareStateKind::Afford => Some((format!("Buy for {} Aurum", num(st.price)), Press::BuyAurum)),
-                WareStateKind::Short => Some(("Get Aurum".to_string(), Press::GetAurum)),
-                WareStateKind::Buy => Some(("Buy".to_string(), Press::Buy)),
-                WareStateKind::Held if w.kind != "aurum" && w.kind != "bundle" => {
-                    Some(("Wear".to_string(), Press::Wear))
-                }
-                _ => None,
-            };
-            let name = SHOP_WARE_NAME.iter().find(|(id, _)| *id == r.id).map_or(w.key, |(_, n)| *n);
-            let panel = WarePanel {
-                id: r.id.to_string(),
-                name: name.to_string(),
-                kind: kind_text(w.kind).unwrap_or(w.kind).to_string(),
-                look: String::new(),
-                tier: w.tier.map(str::to_string),
-                pre_alpha: w.pre_alpha,
-                window: None,
-                art: None,
-                state: st,
-                in_aurum,
-                money: (!in_aurum).then(|| format!("${}.{:02}", st.cents / 100, st.cents % 100)),
-                press,
-                armed: false,
-            };
-            let sec = category_text(w.category).unwrap_or(w.category).to_string();
-            match sections.iter_mut().find(|(s, _)| *s == sec) {
-                Some((_, l)) => l.push(panel),
-                None => sections.push((sec, vec![panel])),
-            }
-        }
-        Over::Shop(Box::new(ShopData {
-            balance: aurum.as_ref().filter(|a| a["open"] == true).and_then(|a| a["balance"].as_i64()),
-            sections: sections.iter().map(|(s, l)| (s.clone(), l.len())).collect(),
-            section: 0,
-            carousel: Vec::new(),
-            slide: 0,
-            paused: false,
-            panels: sections.into_iter().flat_map(|(_, l)| l).collect(),
-            deals: None,
-            say: None,
-            who: shop_who_text(flow.as_ref()),
-            scroll: 0.0,
-        }))
+        Over::Shop(Box::new(super::enh_shop::shop_data(read, wall_ms())))
     }
 }
 
@@ -398,6 +323,26 @@ impl Over {
 // shortcut: the wall clock stands for the relay's (`relayNow`); upgrade when the online feed hands its offset here.
 fn wall_ms() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64)
+}
+
+/// The page's zone at wall `ms`: minutes east of UTC (the JS's Date reads the page's own zone).
+#[cfg(unix)]
+fn local_offset_min(ms: f64) -> f64 {
+    let t = (ms / 1000.0) as libc::time_t;
+    // SAFETY: localtime_r writes only the `tm` handed to it; a zeroed tm is a valid value to overwrite.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    let ok = unsafe { !libc::localtime_r(&t, &mut tm).is_null() };
+    if ok {
+        tm.tm_gmtoff as f64 / 60.0
+    } else {
+        0.0
+    }
+}
+
+/// shortcut: off unix the local times are said in UTC; upgrade with the platform's zone call.
+#[cfg(not(unix))]
+fn local_offset_min(_ms: f64) -> f64 {
+    0.0
 }
 
 /// The schedule's doors the Timers window reads with no world source. shortcut: the kills' days, the boards' door and
@@ -425,12 +370,15 @@ impl dfo_events::board::timers::TimerHost for ClockOnly {
 
 /// The Timers window at `now` (src/ui/enhanced/enhancedTimers.js over src/systems/eventTimers.js `eventTimerRows`,
 /// `timerGroups`, `timerText`, `localWhenText`): the schedule's rows by group, the chip and the scroll kept.
-// shortcut: the local times are said in UTC and the provinces' fronts (`fronts`, gateOmen.lanesOk) are left out;
-// upgrade when the client reads the page's zone and the omen's lanes.
-fn timers_at(t: &dfo_ui_enhanced::play::timers::TimersData, now: f64) -> dfo_ui_enhanced::play::timers::TimersData {
+/// `fronts`: the provinces' turns stand (world.js timersSource: `!!gateOmen?.lanesOk()`).
+fn timers_at(
+    t: &dfo_ui_enhanced::play::timers::TimersData,
+    now: f64,
+    fronts: bool,
+) -> dfo_ui_enhanced::play::timers::TimersData {
     use dfo_events::board::timers::{event_timer_rows, local_when_text, timer_groups, timer_text};
     use dfo_ui_enhanced::play::timers::{TimerGroup, TimerRow, TimersData};
-    let rows = event_timer_rows(&serde_json::json!({ "now": now }), &ClockOnly);
+    let rows = event_timer_rows(&serde_json::json!({ "now": now, "fronts": fronts }), &ClockOnly);
     let groups = timer_groups(&rows)
         .into_iter()
         .map(|g| TimerGroup {
@@ -441,7 +389,7 @@ fn timers_at(t: &dfo_ui_enhanced::play::timers::TimersData, now: f64) -> dfo_ui_
                 .into_iter()
                 .map(|r| TimerRow {
                     count: timer_text(r.at - now),
-                    when: local_when_text(r.at, now, 0.0),
+                    when: local_when_text(r.at, now, local_offset_min(r.at)),
                     id: r.id,
                     kind: r.kind,
                     title: r.title,
@@ -562,7 +510,7 @@ impl EnhPanel {
                 let mut s = enhanced_menu::sheet(v, d).map(Hit::Menu);
                 match &self.over {
                     Some(Over::Timers(t)) => {
-                        let t = timers_at(t, wall_ms());
+                        let t = timers_at(t, wall_ms(), c.feed.gate_lanes_ok);
                         s.extend(dfo_ui_enhanced::play::timers::sheet(v, &t).map(Hit::Timers))
                     }
                     Some(Over::Shop(x)) => s.extend(dfo_ui_enhanced::goods::shop::sheet(v, x).map(Hit::Store)),
