@@ -374,7 +374,8 @@ fn local_play() {
     let answered = asked && r.until(20, |r| r.online().driver.last_harvest.is_some());
     let reply = r.online().driver.last_harvest.clone();
     let ok = answered && reply.as_ref().is_some_and(|v| v["ok"] == json!(true) && v["data"]["kind"] == json!("fish"));
-    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply});
+    let schools = r.c.gather_schools();
+    let said = json!({"pixel": here, "node": cast.map(|n| n.key), "asked": asked, "reply": reply, "schools": schools});
     all &= r.step("fish", ok, said);
 
     // 11. fell: the nearest common tree's chop is played (the test save carries no Wood-Axe, so one is said to be in
@@ -401,6 +402,8 @@ fn local_play() {
             tired: false,
             cards: false,
             collider: None,
+            schools: Vec::new(),
+            look: ([0.0; 3], [0.0, 0.0, 1.0]),
         };
         let p = crate::hosts::gather::tree::plan(n, &rows);
         format!("{} ({}, ready {})", p.verb, p.rest, p.ready)
@@ -462,6 +465,8 @@ fn gather(r: &mut Run, n: &Node, gentle: bool, strike: bool) -> bool {
         tired: false,
         cards: false,
         collider: None,
+        schools: Vec::new(),
+        look: ([0.0; 3], [0.0, 0.0, 1.0]),
     };
     let mut intents = Vec::new();
     // a net's wait runs to half a minute of the act's own clock

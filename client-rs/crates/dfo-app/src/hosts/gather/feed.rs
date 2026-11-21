@@ -146,6 +146,10 @@ pub trait GatherRows {
     fn school_words(&self) -> String {
         String::new()
     }
+    /// `schoolAt`: which of the day's schools a cast of `m` metres along the look lands in, or None for no schools.
+    fn school_at(&self) -> Option<Box<dyn Fn(f64) -> Option<u8>>> {
+        None
+    }
     /// The answers to this page's harvests since the last frame, oldest first (the act's own and the pump's).
     fn harvested(&self) -> Vec<Harvested> {
         Vec::new()
@@ -189,6 +193,9 @@ pub struct BookRows<'a> {
     pub cards: bool,
     /// The place's collider the clear-sight ray is cast through.
     pub collider: Option<&'a dfo_motor::collider::Collider>,
+    /// The day's schools standing on the streamed water, and the look (eye, direction) a cast is thrown along.
+    pub schools: Vec<dfo_seats::fish::SchoolPlace>,
+    pub look: ([f64; 3], [f64; 3]),
 }
 
 impl BookRows<'_> {
@@ -231,6 +238,14 @@ impl GatherRows for BookRows<'_> {
     }
     fn cards(&self) -> bool {
         self.cards
+    }
+    fn school_words(&self) -> String {
+        dfo_seats::fish::school_words(self.look.0, &self.schools)
+    }
+    fn school_at(&self) -> Option<Box<dyn Fn(f64) -> Option<u8>>> {
+        let (schools, (eye, fwd)) = (self.schools.clone(), self.look);
+        // shortcut: the look at the act's start, where the JS reads it as the net leaves the hand (a second later)
+        Some(Box::new(move |m| dfo_seats::fish::school_at(eye, fwd, m, &schools)))
     }
     fn clear(&self, from: [f64; 3], to: [f64; 3]) -> bool {
         let Some(c) = self.collider else { return true };

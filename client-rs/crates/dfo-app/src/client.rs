@@ -1044,6 +1044,8 @@ impl Client {
                     tired: dfo_seats::fish::too_tired_for_the_water(o.swimming(), fatigue.0.into(), fatigue.1.into()),
                     cards,
                     collider: Some(&o.collider),
+                    schools: self.stream.gather.schools(),
+                    look: (eye, fwd),
                 };
                 self.gather.step(&f, &rows, &input)
             }
@@ -1063,6 +1065,12 @@ impl Client {
     #[cfg(test)]
     pub(crate) fn gather_nodes(&self) -> Vec<crate::hosts::gather::feed::Node> {
         self.stream.gather.nodes()
+    }
+
+    /// The day's fish schools on the streamed water now (the run's fish step reads them).
+    #[cfg(test)]
+    pub(crate) fn gather_schools(&self) -> usize {
+        self.stream.gather.schools().len()
     }
 
     /// The felled trees sunk from the streamed ground now (the run's fell step reads them).

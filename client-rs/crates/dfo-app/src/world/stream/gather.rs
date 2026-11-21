@@ -19,6 +19,7 @@
 
 use std::collections::HashMap;
 
+use dfo_hosts::land::gather::stump_record;
 use dfo_hosts::land::gather_host::{node_marks, MarkCandidate, NODE_MARK_MAX, NODE_MARK_SIZE};
 use dfo_net::prof_ground::{GatherGround, StoodPixel};
 use dfo_render::{BillboardBatch, TexKey};
@@ -32,11 +33,6 @@ use crate::world::TextureData;
 /// The marks' glow (gatherHost.js NODE_MARK's warm gold).
 const MARK_KEY: TexKey = TexKey::new(9105, 0, 0);
 const MARK_RGBA: [u8; 4] = [255, 214, 110, 200];
-
-/// treeHost.js STUMP_RECORD / STUMP_ARCHIVES: the stump a felled tree leaves, the archive's Tree Trunk, in the
-/// temperate, swamp, desert and mountain sets (their base archives; each one's winter set beside it).
-const STUMP_RECORD: u32 = 19;
-const STUMP_ARCHIVES: [u16; 4] = [504, 506, 508, 510];
 
 /// The kinds' `gone` (herbHost.js, mineHost.js, treeHost.js, fishHost.js): the book's `taken` names a node by the
 /// harvest it gave (`"<node>|<harvest>"`), so a patch is gone once both its herbs and its food are.
@@ -170,6 +166,21 @@ impl GatherStand {
             .collect()
     }
 
+    /// The day's fish schools standing now, in the scene (fishHost.js `schoolPlaces`).
+    pub fn schools(&self) -> Vec<dfo_seats::fish::SchoolPlace> {
+        let c = |s: &Stood| (f64::from(s.corner[0]), f64::from(s.corner[1]));
+        self.pixels
+            .values()
+            .flat_map(|s| s.nodes.iter().map(move |n| (c(s), n)))
+            .filter(|(_, n)| n.school == Some(true))
+            .map(|((cx, cz), n)| dfo_seats::fish::SchoolPlace {
+                k: n.k.unwrap_or(0.0) as u8,
+                x: n.local[0] + cx,
+                z: n.local[2] + cz,
+            })
+            .collect()
+    }
+
     /// The frame: each new pixel's climate read through `climate`, the node tables stood again on `land` when the
     /// book's word or the pixels moved, and the marks about `eye` laid. Whether the marks drawn or the felled trees changed.
     pub fn frame<'a>(
@@ -280,15 +291,16 @@ impl GatherStand {
                 !self.felled.iter().any(|(a, r, f)| TexKey::new(*a, *r as u16, 0) == b.texture && f == at)
             });
         }
-        let mut stumps: HashMap<u16, Vec<[f32; 3]>> = HashMap::new();
+        // a set's winter archive (odd) wears its base's stump record
+        let mut stumps: HashMap<(u16, u16), Vec<[f32; 3]>> = HashMap::new();
         for (a, _, at) in &self.felled {
-            if STUMP_ARCHIVES.contains(&(a & !1)) {
-                stumps.entry(*a).or_default().push(*at);
+            if let Some(r) = stump_record(a & !1) {
+                stumps.entry((*a, r)).or_default().push(*at);
             }
         }
-        for (a, bases) in stumps {
-            let Some(size) = size(a, STUMP_RECORD) else { continue };
-            scene.billboards.push(BillboardBatch { texture: TexKey::new(a, STUMP_RECORD as u16, 0), size, bases });
+        for ((a, r), bases) in stumps {
+            let Some(size) = size(a, u32::from(r)) else { continue };
+            scene.billboards.push(BillboardBatch { texture: TexKey::new(a, r, 0), size, bases });
         }
     }
 
@@ -411,6 +423,29 @@ mod tests {
     }
 
     #[test]
+    fn the_days_schools_stand_on_open_water_and_a_cast_finds_the_one_it_lands_in() {
+        // TAMRIEL-WIDE: a pixel of open water past the Bay, its corner off the origin
+        let px = (1200, 300);
+        let (samples, tiles) = (vec![0.1; 129 * 129], vec![0u8; 128 * 128]);
+        let land =
+            |p: (i32, i32)| (p == px).then(|| PixelLand { samples: &samples, tiles: &tiles, rect: None, flats: &[] });
+        let climate = |p: (i32, i32)| (p == px).then_some((231, None));
+        let mut h = GatherStand::default();
+        h.built(&BuiltPixel { key: world_pixel_key(px.0, px.1), corner: [1000.0, -500.0], pit: None });
+        h.ground = Some(ground(px, true, 1));
+        h.frame(&climate, &land, [0.0; 3]);
+        let schools = h.schools();
+        assert!(!schools.is_empty() && schools.iter().all(|s| s.k <= 1), "{schools:?}");
+        assert!(schools.iter().all(|s| (1000.0..1000.0 + 819.2).contains(&s.x) && (-500.0..319.2).contains(&s.z)));
+        assert!(h.nodes().is_empty(), "a school is never a target");
+        // a cast of 6 m along the look from 6 m short of a school lands in it
+        let s = schools[0];
+        let eye = [s.x, 0.0, s.z - 6.0];
+        assert_eq!(dfo_seats::fish::school_at(eye, [0.0, 0.0, 1.0], 6.0, &schools), Some(s.k));
+        assert!(!dfo_seats::fish::school_words([s.x, 0.0, s.z - 6.0], &schools).is_empty());
+    }
+
+    #[test]
     fn a_felled_tree_sinks_from_the_ground_and_leaves_its_stump() {
         // TAMRIEL-WIDE: past the Bay; a temperate scatter's trees (504, record 12)
         let px = (1100, 260);
@@ -436,7 +471,7 @@ mod tests {
                 bases: flats.iter().map(|f| f.2).collect(),
             }],
         };
-        let size = |a: u16, r: u32| (a == 504 && r == STUMP_RECORD).then_some([1.0, 1.0]);
+        let size = |a: u16, r: u32| (a == 504 && r == 19).then_some([1.0, 1.0]);
         // the herb's or the vein's word fells no tree
         let mut g = ground(px, true, 2);
         g.taken = vec![format!("{}|ore", tree.key)];
@@ -457,7 +492,7 @@ mod tests {
         assert_eq!(scene.billboards[0].bases.len(), flats.len() - 1);
         assert!(!scene.billboards[0].bases.contains(&at));
         let stump = &scene.billboards[1];
-        assert_eq!((stump.texture, stump.bases.as_slice()), (TexKey::new(504, STUMP_RECORD as u16, 0), &[at][..]));
+        assert_eq!((stump.texture, stump.bases.as_slice()), (TexKey::new(504, 19, 0), &[at][..]));
         // the day's turn: the book's taken empties and the tree stands again
         h.ground = Some(ground(px, true, 4));
         assert!(h.frame(&climate, &land, [400.0, 0.0, 400.0]));
