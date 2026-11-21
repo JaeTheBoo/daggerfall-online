@@ -14,6 +14,8 @@ dfo-motor = { path = "../dfo-motor" }
 dfo-rulese = { path = "../dfo-rulese" }
 # a building's keys, withoutCarried and the record's day (interiorShared.js)
 dfo-worldrules = { path = "../dfo-worldrules" }
+# the Spire's and the Hour's platform clock (egSpanLaw.js) and the realm's origin (sdBrain.js)
+dfo-events = { path = "../dfo-events" }
 # clearStolen (stolenGoods.js)
 dfo-sysb = { path = "../dfo-sysb" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }

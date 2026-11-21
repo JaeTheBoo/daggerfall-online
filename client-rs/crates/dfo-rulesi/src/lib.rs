@@ -4,4 +4,5 @@
 
 pub mod interior_shelf;
 pub mod room_claims;
+pub mod sd_steps_ride;
 pub mod spawned_location;
