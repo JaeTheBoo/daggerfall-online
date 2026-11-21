@@ -7,8 +7,10 @@
 //! location's named buildings over them first); no doors (the JS reads the built town's door matrices); the grid is
 //! not carved round walls, yards, the monument or a capital's works (townWalls.js, carveYards, carveLefay,
 //! carveCapitalWalks); the classic lane's water records. Past the Bay the town is the world host's place on the pixel
-//! (crate::places::living_row_past_the_bay); its own blocks (dfo_scene::own) are not in BLOCKS.BSA, so their cells
-//! stay unwalked.
+//! (crate::places::living_row_past_the_bay), its region, area and port the world registry's (worldPlaces.js
+//! placeOfRow); its own blocks (dfo_scene::own) are not in BLOCKS.BSA, so their cells stay unwalked.
+//! shortcut: dfo_scene::own blocks' nav cells and buildings are not read; upgrade when OwnBake keeps their automap,
+//! ground tiles and building records.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -101,6 +103,8 @@ struct Files {
     blocks: Vec<u8>,
     /// BAY-OWN: the Bay's towns by their world pixel key: (region, location).
     towns: HashMap<u32, (usize, usize)>,
+    /// The land trace past the Bay (its provinces), loaded at the first town past the Bay; None if it would not load.
+    trace: Option<Option<crate::world::tamriel_trace::TamrielTrace>>,
 }
 
 /// The stream's host that hands the living world its towns.
@@ -150,7 +154,7 @@ impl LivingFeed {
                             }
                         }
                     }
-                    Ok(Files { maps, blocks, towns })
+                    Ok(Files { maps, blocks, towns, trace: None })
                 };
                 read().map_err(|e| eprintln!("dfo-app: the living world stands no towns ({e})")).ok()
             })
@@ -161,31 +165,40 @@ impl LivingFeed {
     /// MAPS.BSA row, a pixel past it the world host's place (TAMRIEL-WIDE; livingIndex.js townAt reads both off the
     /// world's registry).
     fn town(&mut self, key: u32, corner: [f32; 2]) -> Option<TownBuilt> {
-        let f = self.files()?;
+        let arena2 = self.arena2.clone();
+        self.files()?;
+        let Some(Some(f)) = self.files.as_mut() else { return None };
+        let (x, y) = dfo_travel::world::world_pixel_of_key(key as i64);
+        if !in_bay(x as i32, y as i32) && f.trace.is_none() {
+            let t = arena2.as_deref().map(crate::world::tamriel_trace::TamrielTrace::load);
+            f.trace = Some(t.and_then(|r| r.map_err(|e| eprintln!("dfo-app: no provinces past the Bay ({e})")).ok()));
+        }
         let [m, c, p] = &f.maps;
         let maps = MapsFile::new(m, c, p).ok()?;
         let blocks = BlocksFile::new(&f.blocks).ok()?;
-        let (x, y) = dfo_travel::world::world_pixel_of_key(key as i64);
         if !in_bay(x as i32, y as i32) {
-            let loc = crate::places::living_row_past_the_bay(&maps, &blocks, x as i32, y as i32)
+            let trace = f.trace.as_ref().and_then(|t| t.as_ref());
+            let row = crate::places::living_row_past_the_bay(&maps, &blocks, trace, x as i32, y as i32)
                 .map_err(|e| eprintln!("dfo-app: no town past the Bay at ({x}, {y}) ({e})"))
                 .ok()??;
             // pixelBuild.js `populated`: shared.js POPULATED_LOCATION_TYPES, past the Bay too.
-            if !POPULATED_LOCATION_TYPES.contains(&(loc.map_table_data.location_type as u8)) {
+            if !POPULATED_LOCATION_TYPES.contains(&(row.loc.map_table_data.location_type as u8)) {
                 return None;
             }
-            return Some(town_built(key, corner, &loc, &blocks, false));
+            return Some(town_built(key, corner, &row.loc, &blocks, (row.region, row.area, row.port)));
         }
-        // BAY-OWN: the Bay's MAPS.BSA rows.
+        // BAY-OWN: the Bay's MAPS.BSA rows; bayPlaces.js: its area its region, its port Travel Options' list.
         let &(r, l) = f.towns.get(&key)?;
         let loc = maps.location_in(&maps.region(r).ok()?, r, l).ok()?;
-        Some(town_built(key, corner, &loc, &blocks, true))
+        let port = dfo_rulesc::systems::travel::ports::has_port(Some(f64::from(loc.map_table_data.map_id as u32)));
+        let region = loc.region_index as i64;
+        Some(town_built(key, corner, &loc, &blocks, (region, region, port)))
     }
 }
 
 /// pixelBuild.js's walkers' grid and the town's record for location `loc` on pixel `key` at `corner`.
-/// `bay` false: a place past the Bay, its region -1 as LwTown keeps one.
-fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile, bay: bool) -> TownBuilt {
+/// `(region, area, port)` the registry's (livingIndex.js townOf); `people` the climate's under it (the host's peopleAt).
+fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile, at: (i64, i64, bool)) -> TownBuilt {
     let e = &loc.exterior.exterior_data;
     let (w, h) = (e.width as usize, e.height as usize);
     let mut nav = CityNav::new(w, h);
@@ -219,9 +232,11 @@ fn town_built(key: u32, corner: [f32; 2], loc: &Location, blocks: &BlocksFile, b
         px: Some(px as f64),
         py: Some(py as f64),
         kind: Some(mt.location_type as f64),
-        region: Some(if bay { loc.region_index as f64 } else { -1.0 }),
+        region: Some(at.0 as f64),
+        area: Some(at.1 as f64),
+        people: Some(f64::from(loc.climate.people)),
         blocks: (w * h) as f64,
-        ..LwTown::default()
+        port: at.2,
     };
     let (ox, oy) = tile_origin(loc);
     TownBuilt {
@@ -293,6 +308,8 @@ mod tests {
         let TownEvent::Built(t) = &ev[0] else { panic!("the Bay town first") };
         assert_eq!(t.key, bay as i64);
         assert!(t.town.region.unwrap() >= 0.0 && t.town.region.unwrap() < 62.0);
+        assert_eq!(t.town.area, t.town.region, "a Bay town's area is its region");
+        assert!(t.town.people.is_some());
         assert!(t.grid.width() >= 64 && t.origin[0] >= 100.0 && t.origin[1] >= 200.0);
         if !baked {
             eprintln!("skipped past the Bay: no places bake (node conformance/run-all.mjs)");
@@ -302,8 +319,13 @@ mod tests {
         assert_eq!(ev.len(), 4, "two towns stood, two dropped");
         let TownEvent::Built(p) = &ev[1] else { panic!("the town past the Bay next") };
         assert_eq!(p.key, past as i64);
-        assert_eq!((p.town.px, p.town.py, p.town.region), (Some(1569.0), Some(-430.0), Some(-1.0)));
-        assert_eq!(p.town.name.as_deref(), Some("solitude"));
+        assert_eq!((p.town.px, p.town.py), (Some(1569.0), Some(-430.0)));
+        // TAMRIEL-WIDE: Skyrim's region (62..70) and an area of its district past the Bay's.
+        let region = p.town.region.unwrap();
+        assert!((62.0..=70.0).contains(&region), "region {region}");
+        assert!(p.town.area.unwrap() >= 62.0, "area {:?}", p.town.area);
+        assert_eq!(p.town.name.as_deref(), Some("Solitude"));
+        assert!(p.town.people.is_some());
         assert_eq!(p.town.map_id as u32, dfo_rulesg::past_bay_rows::capital_place_id(1.0, 0.0));
         assert!(p.grid.width() >= 64 && p.town.blocks >= 1.0);
         let walked = (0..p.grid.height() as i64)

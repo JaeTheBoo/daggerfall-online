@@ -15,6 +15,9 @@ pub mod midring;
 pub mod ocean_holes;
 pub mod online;
 pub mod poi;
+// pkg-winrows-livingidx
+pub mod living_names;
+// pkg-winrows-livingidx end
 
 use std::time::Instant;
 
