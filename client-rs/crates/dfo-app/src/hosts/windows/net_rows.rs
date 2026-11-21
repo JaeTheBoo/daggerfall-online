@@ -50,6 +50,8 @@ pub struct NetRows {
     pub census: Vec<dfo_society::lw_census::LwTown>,
     // pkg-winrows-rulesx: what the port towns are read over (online/harbour_rows.rs)
     pub harbour: crate::online::harbour_rows::Harbour,
+    // pkg-winrows-rulesx: the realm's locked ledger keys (session.onPiecesLocked, all of them, not just the fresh)
+    pub locked_keys: Vec<String>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -514,6 +516,8 @@ impl NetRows {
                 self.locked = Some((pieces.into_iter().map(piece_name).collect(), unfound));
             }
         }
+        // pkg-winrows-rulesx: every key the realm has locked, for the trade refusal's ledger (itemBound.js setRealmLocked)
+        self.locked_keys.clone_from(&world.pieces_told);
         let until = world.trade_held_why.as_ref().and_then(|w| w.get("until")).and_then(Value::as_i64);
         let now = (world.trade_held.clone(), until);
         let prev = world.trade_told.replace(now.clone());
@@ -525,10 +529,19 @@ impl NetRows {
     }
 }
 
-/// `itemLongName(it)` for a locked piece's notice.
-// shortcut: the piece's own `name` (dfo-items naming needs the item tables); upgrade when the rows hold the namer
+/// `itemLongName(it)` for a locked piece's notice (pkg-winrows-rulesx: dfo-items naming over the client's rules),
+/// the piece's own `name` where the record is no item.
 fn piece_name(it: &Value) -> String {
-    it.get("name").and_then(Value::as_str).unwrap_or("").to_string()
+    match dfo_items::Item::from_value(it) {
+        Some(item) => crate::itemart::rules().item_long_name(&item, dfo_items::naming::NameOpts::default()),
+        None => it.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
+    }
+}
+
+/// pkg-winrows-rulesx: itemLaw.js lawTemplate(t)'s name, the piece a law hold is over (dfo-items TemplateBook::law).
+fn law_piece_name(why: Option<&Value>) -> Option<String> {
+    let t = why?.get("t").and_then(Value::as_f64);
+    crate::itemart::rules().book.law(t)?.name.clone().filter(|n| !n.is_empty())
 }
 
 const TRADE_HELD_STRIKES: &str =
@@ -543,6 +556,21 @@ const TRADE_OPEN_NOTICE: &str = "This character's trading, gathering and craftin
 pub fn trade_held_notice(prev: Option<&str>, now: Option<&str>, why: Option<&Value>) -> Option<String> {
     let Some(now) = now else { return prev.map(|_| TRADE_OPEN_NOTICE.to_string()) };
     let until = why.filter(|w| w["code"] == "until").and_then(|w| w["until"].as_i64());
+    // pkg-winrows-rulesx: the law's piece named (lawTemplate(why.t).name)
+    let name = if now == "law" { law_piece_name(why) } else { None };
+    if let (Some(until), "law", Some(name)) = (until, now, name.as_deref()) {
+        return Some(format!(
+            "This character has been held 3 times, the last over a {name} it carries. Its trading, gathering and \
+             crafting are frozen until {}, and after that until the {name} is gone.",
+            held_until_text(until)
+        ));
+    }
+    if let (None, Some(name)) = (until, name.as_deref()) {
+        return Some(format!(
+            "The realm is reviewing this character: it carries a {name} the game could not have made. Its trading, \
+             gathering and crafting are frozen until it is gone.{TRADE_HELD_STRIKES}"
+        ));
+    }
     if let (Some(until), "law") = (until, now) {
         return Some(format!(
             "This character has been held 3 times. Its trading, gathering and crafting are frozen until {}, then \
@@ -601,6 +629,22 @@ mod realmrows_tests {
     use serde_json::json;
 
     // pkg-winrows-rulesx
+    // pkg-winrows-rulesx
+    #[test]
+    fn a_law_hold_names_its_piece_and_a_locked_piece_its_long_name() {
+        let t =
+            (0..400).find(|&i| crate::itemart::rules().book.law(Some(f64::from(i))).is_some_and(|t| t.name.is_some()));
+        let t = t.expect("a template with a name");
+        let name = crate::itemart::rules().book.law(Some(f64::from(t))).unwrap().name.clone().unwrap();
+        let why = serde_json::json!({ "code": "law", "t": t });
+        let s = trade_held_notice(None, Some("law"), Some(&why)).unwrap();
+        assert!(s.contains(&format!("carries a {name} ")), "{s}");
+        let why = serde_json::json!({ "code": "until", "t": t, "until": 0 });
+        let s = trade_held_notice(None, Some("law"), Some(&why)).unwrap();
+        assert!(s.contains(&format!("until the {name} is gone")), "{s}");
+        assert_eq!(piece_name(&serde_json::json!("x")), "");
+    }
+
     #[test]
     fn the_timers_source_reads_the_relays_clock_and_the_pixel_past_the_bay_too() {
         let mut w = NetWorld::default();
