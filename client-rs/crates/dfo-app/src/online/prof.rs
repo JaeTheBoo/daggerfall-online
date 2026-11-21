@@ -120,17 +120,27 @@ pub fn rejoined(ground: &mut dfo_net::prof_ground::ProfGround, character: Option
 
 /// The Professions window's rows online (src/ui/professions/profPages.js and craftHall.js over the book the service
 /// answered): each track's rank, bar and XP line, and the Stores' counts. A snapshot of the book, made each frame.
-// shortcut: no station is worked from this window online (stationHere is false): each station's page lists its
-// recipes and what the Stores hold for them, away; the works (smelts, saws, cures) and the first-time standings are not
-// listed yet.
+// shortcut: the works (smelts, saws, cures) and the first-time standings are not listed yet.
 pub struct Hall {
     tracks: serde_json::Map<String, Value>,
     stores: serde_json::Map<String, Value>,
+    /// The building the player stands in (its DFU type), whose stations are worked here.
+    building: Option<i64>,
 }
 
 impl Hall {
     pub fn of(book: &ProfBook) -> Hall {
-        Hall { tracks: book.state.tracks.clone(), stores: book.state.stores.clone() }
+        Hall { tracks: book.state.tracks.clone(), stores: book.state.stores.clone(), building: None }
+    }
+
+    /// The Hall where the player stands in building `b` (prof_craft.rs `here`).
+    pub fn at(self, building: Option<i64>) -> Hall {
+        Hall { building, ..self }
+    }
+
+    /// A station's craft is worked here.
+    fn works_here(&self, prof: &str) -> bool {
+        !prof.is_empty() && super::prof_craft::here(&super::prof_craft::station_of(prof), self.building).is_some()
     }
 
     /// A track's row (`trackHeader`): `trackBar`, `xpLine` and `toNextWords` under the crafter's limit.
@@ -314,7 +324,7 @@ impl dfo_ui_systems::professions::ProfState for Hall {
         dfo_scenerules::ui::top::craft_xp_words::limit_rule_line(&past)
     }
     fn station_here(&self) -> bool {
-        false
+        STATIONS.iter().any(|(_, _, p)| self.works_here(p))
     }
     fn stations(&self) -> Vec<dfo_ui_systems::professions::StationView> {
         use dfo_rulesd::net::recipe_law::recipes;
@@ -349,11 +359,16 @@ impl dfo_ui_systems::professions::ProfState for Hall {
                         first: None,
                     })
                     .collect();
+                let here = self.works_here(prof);
                 StationView {
                     id: (*id).into(),
-                    here: false,
+                    here,
                     head: format!("The {head}"),
-                    notes: vec![format!("Go to a {} to work here.", head.to_lowercase())],
+                    notes: if here {
+                        Vec::new()
+                    } else {
+                        vec![format!("Go to a {} to work here.", head.to_lowercase())]
+                    },
                     families,
                     recipes,
                     ..Default::default()
@@ -363,12 +378,14 @@ impl dfo_ui_systems::professions::ProfState for Hall {
     }
     fn recipe(&self, _station: &str, recipe: &str) -> Option<dfo_ui_systems::professions::RecipeDetail> {
         let r = dfo_rulesd::net::recipe_law::recipe_by_id(Some(&json!(recipe)))?;
+        let inputs = self.inputs(r);
+        let ready = self.works_here(str_of(r, "profession")) && self.open(r) && inputs.iter().all(|(_, short)| !short);
         Some(dfo_ui_systems::professions::RecipeDetail {
             name: str_of(r, "name").into(),
             rank: r.get("rank").and_then(Value::as_i64).unwrap_or(0),
-            inputs: self.inputs(r),
-            ready: false,
-            most: 0,
+            inputs,
+            ready,
+            most: i64::from(ready),
             ..Default::default()
         })
     }

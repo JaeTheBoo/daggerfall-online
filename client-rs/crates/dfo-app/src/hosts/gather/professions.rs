@@ -9,9 +9,6 @@ use super::haul::label;
 use super::{GatherFrame, GatherInput};
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("professions", "src/systems/smithItems.js:craftedText / mintPieces (a craft's made pieces: the pack's mint)"),
-    ("professions", "src/net/chainLaw.js:refinedText / chainStopText (a craft's chain of works said)"),
-    ("professions", "src/ui/craftXpWords.js:craftXpText (a craft's XP line)"),
     ("professions", "src/scenes/stationFeeHost.js:createStationFees (a station's fee through the home)"),
     ("professions", "src/systems/cookItems.js:shareFeastWith (a feast shared with the party: the relay's)"),
 ];

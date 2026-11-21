@@ -559,6 +559,12 @@ impl Driver {
         self.pump_gs(world, now);
     }
 
+    /// pkg-dungeon-prof: what a craft's own door calls the service with (online/prof_craft.rs): the account, the
+    /// sign-in's secret and the runtime.
+    pub(crate) fn craft_parts(&self) -> (Account, Option<String>, tokio::runtime::Handle) {
+        (self.account.clone(), self.secret(), self.rt.handle().clone())
+    }
+
     pub fn account(&self) -> &Account {
         &self.account
     }

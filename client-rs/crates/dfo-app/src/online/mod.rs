@@ -10,7 +10,8 @@ pub mod ether;
 pub mod front;
 pub mod ground;
 pub mod prof;
-// pkg-winrows-profwords
+pub mod prof_craft; // pkg-dungeon-prof
+                    // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
 pub mod sea;
@@ -170,6 +171,8 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    /// pkg-dungeon-prof: a craft pressed at a station and its answer (prof_craft.rs).
+    crafts: prof_craft::Crafts,
     /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
     towns: Option<towns::Towns>,
     // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
@@ -244,6 +247,7 @@ impl OnlineWorld {
             prof_rows: Default::default(),
             sheet: None,
             counter: Default::default(),
+            crafts: Default::default(), // pkg-dungeon-prof
             towns: None,
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
@@ -645,7 +649,8 @@ impl OnlineWorld {
             self.world.set_player(Some(p));
         }
         // ptrades: the Professions window reads the book the service answered, not the samples
-        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
+        let building = prof_craft::building_here(self.world.view().place.as_ref());
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book).at(building)));
         if self.driver.place.is_none() {
             return;
         }
@@ -702,7 +707,8 @@ fn driver_wall_s() -> f64 {
 
 impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
-        let mut intents = self.counter.answer_on(&mut self.world, intents, self.driver.entity.as_mut());
+        let intents = self.crafts.take(&mut self.driver, &mut self.world, intents); // pkg-dungeon-prof
+        let mut intents = self.counter.answer_on(&mut self.world, &intents, self.driver.entity.as_mut());
         // pkg-screens: the Hall of Records' page is the client's own; its Close shuts the door
         let hall = crate::screens::mounted::doors::HALL_OF_RECORDS_DOOR;
         if let Some(at) = intents.iter().position(|i| matches!(i, Intent::Ui(u) if u.screen == hall)) {
