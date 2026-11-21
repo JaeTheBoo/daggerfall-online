@@ -1612,6 +1612,31 @@ impl Client {
         }
         self.view_shake.step(dt, overlay);
         self.gs.bodies.self_id.clone_from(&self.combat.feed.gs.self_id);
+        // the Fleet page's Deck opens the plan of her deck (deckPlanDoor.js openDeck)
+        for i in &frame_intents {
+            let dfo_intent::Intent::Ui(a) = i else { continue };
+            let [uid, verb] = a.args.as_slice() else { continue };
+            if a.screen != crate::panels::PanelId::Fleet.name() || a.verb != "Act" || verb != "deckPlan" {
+                continue;
+            }
+            let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+            let rec = online.and_then(|o| crate::online::sea::fleet_ship_deck(o.driver.entity.as_ref()?, uid));
+            let plan = rec.and_then(|(hull, name, fittings)| {
+                let a2 = self.arena2.clone()?;
+                let boats = self.world.boats.get_or_insert_with(|| crate::world::boats::Boats::new(a2));
+                let (deck, foot) = boats.deck_plan(hull).map_err(|e| eprintln!("deck plan: {e}")).ok()?;
+                let uid = uid.clone();
+                (deck.count > 0).then_some(crate::panels::deckplan::DeckPlanFeed { uid, name, deck, fittings, foot })
+            });
+            self.panels.feed.deck_plan = plan;
+            let player = self.source.player().cloned().unwrap_or_default();
+            let skin = self.skin();
+            let opened = self.panels.feed.deck_plan.is_some()
+                && self.panels.open(crate::panels::PanelId::DeckPlan, skin, &player);
+            if let Some(h) = self.hud.as_mut().filter(|_| !opened) {
+                h.text.say("The deck isn't loaded yet. Place the ship in the world first.");
+            }
+        }
         // hosts3-sends: the corpse window's presses over a dungeon layout body (`corpse:N`) go to the room's claims
         let free = self.windows.corpse.window.open.is_none();
         let mut claims = Vec::new();

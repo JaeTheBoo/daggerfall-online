@@ -3,17 +3,19 @@
 //! board, start, panel and recap, the Firmament, and the builder's POI editor, library, review, history and UV pages.
 //! Every window here takes window pixels and DOM key codes, as the JS's do.
 
-use dfo_intent::Player;
+use dfo_intent::{Intent, Player};
 use dfo_ui::image::UiImage;
 use dfo_ui::native::native_metrics;
 use dfo_ui::page::{Page, PageHit, PageView};
 use dfo_ui::{Quads, TexId};
+use dfo_ui_panes::refit::FigureheadPanel;
 use dfo_ui_world::elitegates::{EgBoardWindow, EgPanel, EgRecap, EgStartWindow, StartRequest};
 use dfo_ui_world::etherchart::{ChartRequest, EtherChartWindow};
 use dfo_ui_world::firmament::{FirmamentRequest, FirmamentWindow};
-use dfo_ui_world::fleet::FleetPage;
+use dfo_ui_world::fleet::{FleetPage, FleetPress, FleetRequest};
 use dfo_ui_world::naval::plunder::{PlunderRequest, PlunderWindow};
 use dfo_ui_world::naval::yard::{YardRequest, YardWindow};
+use dfo_ui_world::naval::ActPage;
 use dfo_ui_world::poi::editor::{PoiEditor, PoiRequest};
 use dfo_ui_world::poi::library::{library_hit, library_page, LibraryRequest};
 use dfo_ui_world::poi::review::{history_page, review_hit, review_page, HistoryRequest, ReviewRequest};
@@ -38,7 +40,7 @@ pub fn make(id: PanelId, f: &Feed, p: &Player) -> Option<Box<dyn Panel>> {
         PanelId::WildZone if f.wild.is_some() => Box::new(Wild(Page::default())),
         PanelId::Plunder if f.plunder.is_some() => Box::new(Plunder(PlunderWindow::default())),
         PanelId::Yard if f.yard.is_some() => Box::new(Yard(YardWindow::default())),
-        PanelId::Fleet if f.fleet.is_some() => Box::new(Fleet(FleetPage::default())),
+        PanelId::Fleet if f.fleet.is_some() => Box::new(Fleet(FleetPage::default(), FigureheadPanel::default(), None)),
         PanelId::EgBoard if f.eg_board.is_some() => Box::new(Board(EgBoardWindow::default())),
         PanelId::EgStart if f.eg_start.is_some() => Box::new(Start(EgStartWindow::default())),
         PanelId::EgPanel if f.eg_panel.is_some() => Box::new(Breach(EgPanel::default())),
@@ -323,7 +325,50 @@ impl Panel for Yard {
     }
 }
 
-struct Fleet(FleetPage);
+/// The Fleet page and her carving's panel (src/ui/fleetPage.js with src/ui/figureheadPanel.js): the panel's rows
+/// stand under the card's acts, as the page's own panels, her carving's picture on the rows left blank above them.
+struct Fleet(FleetPage, FigureheadPanel, Option<((usize, i64), UiImage)>);
+
+/// The blank rows the carving's picture stands on, and its width (virtual pixels; the JS draws it 120 CSS px wide).
+const CARVING_PIC_ROWS: usize = 5;
+const CARVING_PIC_W: f64 = 60.0;
+
+impl Fleet {
+    /// The page built, the carving's rows put under the Figurehead button's row: the page and, while the panel is
+    /// open, the ship's uid, the carving she wears, the first carving row and how many rows it holds.
+    fn built(&self, s: &dyn dfo_ui_world::fleet::FleetState, c: &PCtx) -> (ActPage<FleetPress>, Option<Carving>) {
+        let mut built = self.0.build(s, c.font);
+        let Some(uid) = self.1.open.clone() else { return (built, None) };
+        let is_button = |r: &Option<FleetPress>| matches!(r, Some(FleetPress::Ask(FleetRequest::Figurehead { uid: u })) if *u == uid);
+        let Some(at) = built.acts.iter().position(|row| row.iter().any(is_button)) else { return (built, None) };
+        let (worn, paint) = c.feed.fleet_carvings.get(&uid).copied().unwrap_or((0, 0));
+        let rows = self.1.rows(worn).rows;
+        let n = rows.len();
+        let blank = std::iter::repeat_with(dfo_ui::page::Row::default).take(CARVING_PIC_ROWS);
+        built.view.rows.splice(at + 1..at + 1, blank.chain(rows));
+        built.acts.splice(at + 1..at + 1, std::iter::repeat_with(Vec::new).take(CARVING_PIC_ROWS + n));
+        let pic = at + 1;
+        (built, Some(Carving { uid, worn, paint, pic, first: pic + CARVING_PIC_ROWS, n }))
+    }
+}
+
+/// The carving panel's place in the built page.
+struct Carving {
+    uid: String,
+    worn: usize,
+    paint: i64,
+    /// The picture's first blank row.
+    pic: usize,
+    first: usize,
+    n: usize,
+}
+
+/// `carvingSvg(chosen, paint)`: the carving in the ship paints (shipLivery.js SHIP_PAINTS past none), None for none.
+fn carving_image(n: usize, paint: i64) -> Option<UiImage> {
+    use dfo_scene::ships::ship_livery_art::SHIP_PAINTS;
+    let paints: Vec<[f64; 3]> = SHIP_PAINTS[1..].iter().flatten().map(|c| c.map(f64::from)).collect();
+    Some(dfo_ui_panes::refit::carving_picture(n, paint, &paints, 240)?.image())
+}
 
 impl Panel for Fleet {
     fn id(&self) -> PanelId {
@@ -331,23 +376,64 @@ impl Panel for Fleet {
     }
     fn input(&mut self, ev: PEv, c: &PCtx) -> Out {
         let Some(s) = c.feed.fleet.as_deref() else { return Out::Close };
-        let built = self.0.build(s, c.font);
+        let (built, carving) = self.built(s, c);
         if let PEv::Key { code: "Escape", .. } = ev {
             return Out::Close;
         }
-        let r = match ev {
-            PEv::Key { code, ch, .. } => self.0.type_key(code, ch).or_else(|| {
-                let hit = self.0.page.key(&built.view, code)?;
-                self.0.press(s, &built, hit)
-            }),
-            e => page_hit(&mut self.0.page, &built.view, e).and_then(|hit| self.0.press(s, &built, hit)),
+        let hit = match ev {
+            PEv::Key { code, ch, .. } => match self.0.type_key(code, ch) {
+                Some(r) => return send_or_close(PanelId::Fleet, Some(r), |_| false),
+                None => self.0.page.key(&built.view, code),
+            },
+            e => page_hit(&mut self.0.page, &built.view, e),
         };
+        // a press on the carving's rows is its panel's; the page's own rows sit past them
+        if let (Some(PageHit::Cell { row, cell, .. }), Some(k)) = (hit, carving.as_ref()) {
+            if (k.first..k.first + k.n).contains(&row) {
+                return match self.1.press(&k.uid, k.worn, row - k.first, cell) {
+                    Some(r) => Out::Send(Intent::Ui(r.ask())),
+                    None => Out::None,
+                };
+            }
+        }
+        let r = hit.and_then(|hit| self.0.press(s, &built, hit));
+        if let Some(FleetRequest::Figurehead { uid }) = &r {
+            self.1.toggle(uid);
+            return Out::None;
+        }
+        // a panel the page opened shuts the carving's (fleetPage.js carvingShut)
+        if self.0.open.is_some() {
+            self.1.shut();
+        }
         send_or_close(PanelId::Fleet, r, |_| false)
     }
-    fn draw(&mut self, q: &mut Quads, c: &PCtx, _up: &mut dyn FnMut(&UiImage) -> TexId) {
+    fn draw(&mut self, q: &mut Quads, c: &PCtx, up: &mut dyn FnMut(&UiImage) -> TexId) {
         if let Some(s) = c.feed.fleet.as_deref() {
-            let built = self.0.build(s, c.font);
-            self.0.page.draw(q, &built.view, c.w, c.h, c.font);
+            let (built, carving) = self.built(s, c);
+            let m = self.0.page.draw(q, &built.view, c.w, c.h, c.font);
+            let Some(k) = carving else { return };
+            let chosen = (self.1.chosen(k.worn), k.paint);
+            if self.2.as_ref().is_none_or(|(key, _)| *key != chosen) {
+                self.2 = carving_image(chosen.0, chosen.1).map(|img| (chosen, img));
+            }
+            let Some((_, img)) = self.2.as_ref() else { return };
+            use dfo_ui::page::{CONTENT, RAIL, ROW_H};
+            let left = if built.view.tabs.is_empty() { RAIL[0] + 2.0 } else { CONTENT[0] };
+            let y = CONTENT[1] + (k.pic as f64 - self.0.page.scroll as f64) * ROW_H;
+            let h = (CARVING_PIC_W * f64::from(img.height) / f64::from(img.width).max(1.0))
+                .min(CARVING_PIC_ROWS as f64 * ROW_H);
+            let w = h * f64::from(img.width) / f64::from(img.height).max(1.0);
+            let quad = dfo_ui::Quad {
+                tex: Some(up(img)),
+                x: m.ox + (left + 4.0) * m.s,
+                y: m.oy + y * m.s,
+                w: w * m.s,
+                h: h * m.s,
+                uv: dfo_ui::FULL_UV,
+                color: dfo_ui::WHITE,
+            };
+            let clip = [m.ox + left * m.s, m.oy + CONTENT[1] * m.s, CONTENT[2] * m.s, CONTENT[3] * m.s];
+            q.extend(dfo_ui::clip_quad(quad.soft(), clip));
         }
     }
 }
@@ -632,5 +718,19 @@ impl Panel for Pages {
         if let Some(v) = self.view(c.feed) {
             self.1.draw(q, &v, c.w, c.h, c.font);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_carving_is_drawn_in_her_paint_and_none_draws_nothing() {
+        let gilt = carving_image(1, 0).expect("a dragon");
+        let red = carving_image(1, 1).expect("a dragon");
+        assert!(gilt.width > 0 && gilt.height > 0);
+        assert_ne!(gilt.rgba, red.rgba, "her accent paints it");
+        assert!(carving_image(0, 0).is_none());
     }
 }

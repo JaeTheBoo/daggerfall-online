@@ -1038,6 +1038,52 @@ impl Driver {
         true
     }
 
+    /// src/scenes/shipBoardHost.js boardOrDisembark: the Ship row's press is this client's own teleport, never a
+    /// server ask. Aboard (on the ship's pixel with a boarding kept) it goes back where the boarding was; else to the
+    /// ship's pixel, the boarding remembered on the save (`boardShipPosition`, a save owner field). Args: the pixel
+    /// "x,y", the feet "x,y,z" and the yaw, as hosts/combat/sea.rs board_or_disembark sends them.
+    // shortcut: the arrival stands at the pixel's entry, not the remembered spot (no pose hook in the online arrival),
+    // and the bank's linked cabin (enterLinkedBankCabin) is not offered first. Upgrade with an arrival pose.
+    fn ship_board(&mut self, ask: &dfo_intent::UiAsk, world: &mut NetWorld, now: f64) {
+        use dfo_sysb::sw::ship::{ship_memory, ship_transition, Boarding};
+        let nums = |i: usize| -> Vec<f64> {
+            ask.args.get(i).map_or(Vec::new(), |a| a.split(',').filter_map(|n| n.trim().parse().ok()).collect())
+        };
+        let (pixel, feet) = (nums(0), nums(1));
+        let (&[px, py], &[fx, fy, fz]) = (pixel.as_slice(), feet.as_slice()) else { return };
+        let yaw = ask.args.get(2).and_then(|y| y.parse::<f64>().ok()).unwrap_or(0.0);
+        let Some(save) = self.entity.as_mut() else { return };
+        let (owned_ship, lent_ship) = super::sea::save_ships(Some(save));
+        let holder = dfo_economy::bank::ShipHolder { owned_ship, lent_ship, ..Default::default() };
+        let kept = &save["boardShipPosition"];
+        let board = kept["pos"].as_array().filter(|p| p.len() == 3).map(|p| Boarding {
+            map_pixel: (kept["mapPixel"]["x"].as_f64().unwrap_or(0.0), kept["mapPixel"]["y"].as_f64().unwrap_or(0.0)),
+            pos: [0, 1, 2].map(|i| p[i].as_f64().unwrap_or(0.0)),
+            compensation_free: kept["compensationFree"].as_bool().unwrap_or(false),
+        });
+        let Some(t) = ship_transition(&holder, board.as_ref(), Some((px, py))) else { return };
+        // world.js veilRefused: no boarding across the Veil; leaving the ship always goes back where it was boarded
+        let ether = |x: f64, y: f64| dfo_travel::route::in_ether(x as i64, y as i64);
+        if board.is_none() && ether(px, py) != ether(t.go.0, t.go.1) {
+            self.said.push("The Bay's magic does not reach across the Veil. Only the crossing does.".into());
+            return;
+        }
+        save["boardShipPosition"] = if t.remember_position {
+            let b = ship_memory((px, py), [fx, fy, fz], 0.0);
+            json!({ "mapPixel": { "x": px, "y": py }, "pos": b.pos, "yaw": yaw, "compensationFree": true })
+        } else {
+            Value::Null
+        };
+        let (gx, gy) = (t.go.0 as i32, t.go.1 as i32);
+        world.set_world_place(gx, gy, None, None);
+        world.set_transport("Foot");
+        let room = dfo_travel::world::world_room(f64::from(gx), f64::from(gy));
+        if let Some(r) = self.relay.as_mut() {
+            r.join(&room, None, now);
+            self.room = Some(room);
+        }
+    }
+
     /// pkg-staff feed: a follow token answered for `room` (None: refused), handed to the link waiting on it.
     // shortcut: nothing answers the `staff`/`token` intent yet - the JS asks the Staff Panel (staffHook.js askToken),
     // which mints on a live staff session (server-account/src/staffFollow.js /v1/staff/follow). Wire it when the
@@ -1182,6 +1228,25 @@ impl Driver {
                     Some(r) => r,
                     None => continue,
                 },
+                Intent::Ui(ask) if ask.screen == "ship" && ask.verb == "board" => {
+                    self.ship_board(ask, world, now);
+                    continue;
+                }
+                // fleetHost.js act `deck` (the deck plan's Save layout): the save's Fleet ledger keeps her fittings
+                Intent::Ui(ask) if ask.screen == "fleet" && ask.verb == "deck" => {
+                    if let (Some(save), Some((uid, list))) = (self.entity.as_mut(), ask.args.split_first()) {
+                        self.said.push(super::sea::set_ship_deck(save, uid, list).1);
+                    }
+                    continue;
+                }
+                // fleetHost.js act `figurehead` (the carving panel's Carve/Remove): the save's Fleet ledger keeps it
+                Intent::Ui(ask) if ask.screen == "fleet" && ask.verb == "figurehead" => {
+                    let n = ask.args.get(1).and_then(|n| n.parse().ok()).unwrap_or(usize::MAX);
+                    if let (Some(save), Some(uid)) = (self.entity.as_mut(), ask.args.first()) {
+                        self.said.push(super::sea::carve_figurehead(save, uid, n).1.into());
+                    }
+                    continue;
+                }
                 Intent::Ui(ask) if self.screen_act(ask) => continue,
                 Intent::Ui(ask) if self.trade_act(ask, world) => continue, // pkg-panels-trade
                 // pkg-worldhosts: a treasure pile's stock, asked of the character home (realmHome.js roll)
@@ -2534,6 +2599,49 @@ mod tests {
         d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
         assert_eq!(d.said, vec![dfo_realm::online::lane::ONLINE_LAND_TRAVEL_REFUSAL.to_string()]);
         assert!(w.take_acts().is_empty(), "the act was taken, not left for another send");
+    }
+
+    #[test]
+    fn the_ship_row_boards_the_ship_and_brings_the_captain_back_where_she_boarded() {
+        let front = Front::default();
+        let mut d = driver(Vec::new(), Arc::new(MemStorage::new()), &front);
+        d.entity = Some(json!({ "ownedShip": 1 }));
+        let mut w = NetWorld::new();
+        let press = |at: &str| {
+            Intent::Ui(dfo_intent::UiAsk {
+                screen: "ship".into(),
+                verb: "board".into(),
+                args: vec![at.into(), "1,2,3".into(), "0.5".into()],
+            })
+        };
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[press("120,40")]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert!(
+            matches!(dfo_intent::WorldSource::view(&w).place, Some(dfo_intent::Place::Exterior { px: 5, py: 5, .. })),
+            "the large ship's pixel"
+        );
+        let kept = &d.entity.as_ref().unwrap()["boardShipPosition"];
+        assert_eq!(kept["mapPixel"], json!({ "x": 120.0, "y": 40.0 }));
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[press("5,5")]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert!(
+            matches!(
+                dfo_intent::WorldSource::view(&w).place,
+                Some(dfo_intent::Place::Exterior { px: 120, py: 40, .. })
+            ),
+            "back where she boarded"
+        );
+        assert!(d.entity.as_ref().unwrap()["boardShipPosition"].is_null(), "the boarding forgotten");
+        d.entity = Some(json!({}));
+        dfo_intent::WorldSource::tick(&mut w, 0.0, &[press("120,40")]);
+        d.send_acts(&mut w, &mut dfo_net::acts::ActBooks::default(), 0.0);
+        assert!(
+            matches!(
+                dfo_intent::WorldSource::view(&w).place,
+                Some(dfo_intent::Place::Exterior { px: 120, py: 40, .. })
+            ),
+            "no ship, no move"
+        );
     }
 
     #[test]
