@@ -614,10 +614,20 @@ fn local_level_up() {
         f.key(Key::Enter);
     }
     assert!(until(&mut again, &[], 30, &|_| front.lock().stage == Stage::Pick), "the second sign-in");
-    front.lock().key(Key::Enter);
-    let held = until(&mut again, &[], 30, &|w| {
-        w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
-    });
+    // the home still holds the character while its linger runs after the first page left: the account mints a
+    // token with no idle character in it, and the home refuses it (`token`); the player picks again, as here
+    let mut held = false;
+    for _ in 0..10 {
+        front.lock().note = None;
+        front.lock().key(Key::Enter);
+        held = until(&mut again, &[], 8, &|w| {
+            w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
+                || front.lock().note.is_some()
+        }) && again.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x));
+        if held {
+            break;
+        }
+    }
     let (stage, note) = {
         let f = front.lock();
         (f.stage.clone(), f.note.clone())

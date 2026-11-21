@@ -367,6 +367,8 @@ impl Driver {
         if v["error"] == json!("auth") {
             forget_session(&*self.store, Some(&self.account));
         }
+        // the answer the player is shown a line for, on the log: a code alone does not say what failed
+        eprintln!("dfo-app: the account service refused: {}", dfo_net::js::stringify(v));
         self.front.lock().refused(&why);
     }
 
@@ -456,7 +458,10 @@ impl Driver {
                         world.signed_in = true;
                         self.front.lock().list(l.characters);
                     }
-                    Err(_) => self.front.lock().refused(account_refusal_text("server")),
+                    Err(e) => {
+                        eprintln!("dfo-app: the realm list did not read ({e}): {}", dfo_net::js::stringify(&v["data"]));
+                        self.front.lock().refused(account_refusal_text("server"))
+                    }
                 },
             },
             // mintHomeTokenInLine: told `queue`, the boot waits in the sign-in line and asks again
@@ -495,7 +500,10 @@ impl Driver {
                         let url = dfo_net::realm_session::home_url(&self.relay_url, &id);
                         self.relay_socks.open(HOME_SOCK, url);
                     }
-                    (why, _) => self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string())),
+                    (why, _) => {
+                        eprintln!("dfo-app: the home's token was refused: {}", dfo_net::js::stringify(&v));
+                        self.back_to_pick(&why.unwrap_or_else(|| account_refusal_text("token").to_string()))
+                    }
                 }
             }
             Done::Joined(v) => match Self::refusal(&v) {
@@ -550,6 +558,7 @@ impl Driver {
     }
 
     fn back_to_pick(&self, why: &str) {
+        eprintln!("dfo-app: back to the pick: {why}");
         let mut f = self.front.lock();
         f.stage = Stage::Pick;
         f.note = Some(why.to_string());
@@ -793,6 +802,9 @@ impl Driver {
                 return;
             }
             SockEvent::Text(_, text) => {
+                if !h.ready && !text.starts_with(r#"{"t":"ready""#) {
+                    eprintln!("dfo-app: the home before its ready: {}", text.chars().take(300).collect::<String>());
+                }
                 let (events, out) = h.heard(&text, now);
                 for f in out {
                     self.relay_socks.send(HOME_SOCK, f);
@@ -800,6 +812,7 @@ impl Driver {
                 events
             }
             SockEvent::Closed(_, code, why) => {
+                eprintln!("dfo-app: the home's socket closed: {code} {why}");
                 h.jitter = rand01();
                 let rejoin = h.away;
                 let ev = h.closed_at(code, (!why.is_empty()).then_some(why.as_str()), now);
