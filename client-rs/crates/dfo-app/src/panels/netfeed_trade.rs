@@ -120,9 +120,6 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     let now_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
     // sigilBroker.js brokerStock: the day's six wares, each with brokerOfferState over the pack's stones.
-    // CLIENT-DECIDES: today's bought list (world.js brokerBought, the page's own save under its SigilBroker record) rides
-    // on no account, hub or relay message, so the client keeps none and passes `[]`.
-    // shortcut: a ware bought today shows Buy until the sale refuses it; upgrade once the save's mod data is on NetWorld.
     // pvpPotions.js pvpPotionDrunk: a bottle used starts each kind it lands (whole where potions are timed, the
     // Spire's way) on its wait
     for id in std::mem::take(&mut world.trade.used) {
@@ -139,10 +136,13 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
         }
     }
     let day = sb::broker_day(now_ms);
+    // world.js brokerBought(day): the save's `modData.SigilBroker` record, the day's ids (makeBrokerSale marks them)
+    let (rday, bought) = sb::valid_broker_record(rows.entity.and_then(|e| e.pointer("/modData/SigilBroker")));
+    let bought = if rday == day { bought } else { Vec::new() };
     let offers = super::trade_rules::broker::stock_of_day(day)
         .iter()
         .map(|w| {
-            let st = sb::broker_offer_state(Some(&w.offer()), &items, &[], Some(day));
+            let st = sb::broker_offer_state(Some(&w.offer()), &items, &bought, Some(day));
             BrokerOffer {
                 name: w.item.get("name").and_then(Value::as_str).unwrap_or("A ware").to_string(),
                 set_line: super::trade_rules::broker::set_line(w),

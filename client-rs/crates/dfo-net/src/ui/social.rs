@@ -1119,7 +1119,9 @@ fn seat_line(l: &SeatLine, c: &Value, key: i64, b: &mut SocialBooks) -> UiRoute 
 fn broker(verb: &str, a: &Args, b: &mut SocialBooks) -> UiRoute {
     let ins = a.usize("", 0).and_then(|i| b.insignia.get(i)).cloned();
     match verb {
-        "BuyOffer" => UiRoute::Local("the Broker's sale (sigilBroker.js makeBrokerSale)"),
+        "BuyOffer" => {
+            UiRoute::Local("the Broker's sale on the save's pack (sigilBroker.js makeBrokerSale; online/steps.rs)")
+        }
         // src/systems/sigil/sigilBroker.js insigniaSale, both halves on this client: refused while OWED_MAX sales are owed, the embers
         // taken from the pack first, then the service's sale under a fresh `mintBrokerRid()`, settled if unheard
         "BuyInsignia" => ins.map_or(UiRoute::Refused, |_| {
