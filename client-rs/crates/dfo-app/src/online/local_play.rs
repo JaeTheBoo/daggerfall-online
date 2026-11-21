@@ -16,6 +16,7 @@ use dfo_render::Gpu;
 use dfo_trades::professions::law::SKINNING_KNIFE;
 use dfo_trades::professions::materials::hide_of_foe;
 use dfo_travel::forage_loot::ft;
+use dfo_ui_systems::professions::ProfState as _;
 use serde_json::{json, Value};
 use winit::keyboard::KeyCode;
 
@@ -282,6 +283,22 @@ fn local_play() {
         "reply": reply, "character": r.online().world.prof.character.clone()});
     all &= r.step("gather", ok, said);
 
+    // 6b. the Professions window opened by its key reads the book the service answered: the herb's XP stands on the
+    // Herbalism row (not the offline samples)
+    r.c.key(KeyCode::ArrowDown, true, false);
+    r.c.key(KeyCode::ArrowDown, false, false);
+    let shown = r.until(5, |r| r.c.panels.shown() == Some(crate::panels::PanelId::Professions));
+    for _ in 0..30 {
+        r.frame();
+    }
+    let rows = r.c.panels.feed.professions.as_ref().map(|s| s.professions()).unwrap_or_default();
+    let herb = rows.iter().find(|p| p.id == "herbalism").map(|p| p.xp_line.clone()).unwrap_or_default();
+    let ok = shown && ok && !herb.is_empty() && !herb.starts_with("0 /");
+    all &= r.step("professions", ok, json!({"shown": shown, "herbalism": herb, "rows": rows.len()}));
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(5, |r| !r.c.panels.is_open());
+
     // 7. the paper doll: the inventory opened by its key (the classic screen, or its Enhanced twin window) draws the
     // save's worn longsword and cuirass
     r.c.key(KeyCode::F6, true, false);
@@ -406,6 +423,8 @@ fn gather(r: &mut Run, n: &Node, gentle: bool) -> bool {
         pack: o.driver.pack.clone(),
         harvested: Default::default(),
         gentle,
+        tired: false,
+        cards: false,
     };
     let mut intents = Vec::new();
     // a net's wait runs to half a minute of the act's own clock

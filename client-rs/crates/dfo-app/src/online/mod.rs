@@ -293,6 +293,8 @@ impl OnlineWorld {
         }
         // shortcut: no served entity, guild view or home row reaches the online build yet, so only the ask box fills
         crate::panels::netfeed::fill(feed, &mut self.world, &crate::panels::netfeed::PaneRows::default());
+        // ptrades: the Professions window reads the book the service answered, not the samples
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
         if self.driver.place.is_none() {
             return;
         }
