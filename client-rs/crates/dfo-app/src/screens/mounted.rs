@@ -113,8 +113,12 @@ pub struct Mounted {
     /// The place a move is bound for is a building's inside: its load is the hotbar's ring (interiorLoadMark.js).
     pub interior_door: bool,
     interior: dfo_ui_hud::interior_load::InteriorLoad,
+    /// The place stood in, once loaded, was a building's inside.
+    inside: bool,
     /// The pile row the activate key took (the quick door's take), for the client to ask of the body.
     pub pile_take: Option<(u64, usize)>,
+    /// The pile's lit row and the body it was lit on (quickLoot.js's selection, moved by the wheel).
+    pile_lit: (u64, usize),
 }
 
 impl Mounted {
@@ -179,7 +183,10 @@ impl Mounted {
         let at_prison = player.and_then(|p| p.door.as_deref()) == Some(PRISON_DOOR);
         match (&self.prison, at_prison) {
             // shortcut: the sentence's days are not on the wire; one day shows until the world says them. PARTLY.
-            (None, true) => self.prison = Some(PrisonScreen::new(1, None)),
+            (None, true) => {
+                let days = player.and_then(|p| p.prison_days).unwrap_or(1).max(1);
+                self.prison = Some(PrisonScreen::new(days, None));
+            }
             (Some(_), false) => self.prison = None,
             _ => {}
         }
@@ -216,8 +223,12 @@ impl Mounted {
         }
         let now_ms = self.clock * 1000.0;
         // interiorLoadMark.js: a building's door loads under a ring over the hotbar, the full screen aside
-        if busy && self.interior_door && !self.interior.on() {
+        // ...going in or coming out: the place stood in before the move was a building's inside too
+        if busy && (self.interior_door || self.inside) && !self.interior.on() {
             self.interior.mark(true, now_ms);
+        }
+        if !busy {
+            self.inside = self.interior_door;
         }
         self.interior.sync(busy);
         let busy = busy && !self.interior.aside();
@@ -324,7 +335,7 @@ impl Mounted {
         // the quick door: the activate key takes the pile's lit row (the first), one piece of its stack
         if down && self.modal.is_none() && actions.contains(&"ActivateCenterObject") {
             if let Some((key, _)) = &self.pile {
-                self.pile_take = Some((*key, 0));
+                self.pile_take = Some((*key, self.lit_row()));
                 return true;
             }
         }
@@ -426,6 +437,25 @@ impl Mounted {
     }
 
     /// The death screen as the enhanced face reads it (deathScreen.js's DeathScreen fields), while one is up.
+    /// The pile's lit row, on the body under the crosshair now (a new body lights its first).
+    fn lit_row(&self) -> usize {
+        match &self.pile {
+            Some((key, f)) if *key == self.pile_lit.0 => self.pile_lit.1.min(f.rows.len().saturating_sub(1)),
+            _ => 0,
+        }
+    }
+
+    /// The wheel over a pile (quickLoot.js `scroll`): the lit row moves one a notch, held to the rows. True when
+    /// a pile took it.
+    pub fn pile_wheel(&mut self, dy: f64) -> bool {
+        let Some((key, f)) = &self.pile else { return false };
+        let (key, n) = (*key, f.rows.len());
+        let at = self.lit_row();
+        let next = if dy > 0.0 { (at + 1).min(n.saturating_sub(1)) } else { at.saturating_sub(1) };
+        self.pile_lit = (key, next);
+        true
+    }
+
     pub fn death_data(&self) -> Option<dfo_ui_enhanced::talk::death::DeathData> {
         let d = self.death.as_ref().filter(|d| !d.is_reset())?;
         Some(dfo_ui_enhanced::talk::death::DeathData {
@@ -466,7 +496,7 @@ impl Mounted {
             self.blood.draw(q, t, blood_art::BLOOD_BASE, w, h);
         }
         if let Some((_, f)) = &self.pile {
-            draw_loot_panel(q, m, font, f, Some(0), None, None, None);
+            draw_loot_panel(q, m, font, f, Some(self.lit_row()), None, None, None);
         } else if let Some((f, _)) = &self.loot {
             draw_loot_panel(q, m, font, f, None, None, None, None);
         }
@@ -697,5 +727,20 @@ mod tests {
         assert!(m.interior.on() && m.interior.aside());
         m.watch(&Hud::default(), None, false);
         assert!(!m.interior.on());
+        // coming out: the move's place is outside, the one left a building's
+        m.interior_door = false;
+        m.watch(&Hud::default(), None, true);
+        assert!(m.interior.on(), "the ring on the way out too");
+        m.watch(&Hud::default(), None, false);
+        m.watch(&Hud::default(), None, true);
+        assert!(!m.interior.aside(), "outside to outside: the full screen");
+    }
+
+    #[test]
+    fn the_prison_door_counts_the_courts_days() {
+        let mut m = Mounted::default();
+        let p = Player { door: Some(PRISON_DOOR.into()), prison_days: Some(5), ..Player::default() };
+        m.watch(&Hud::default(), Some(&p), false);
+        assert_eq!(m.prison.as_ref().map(|p| p.days), Some(5));
     }
 }

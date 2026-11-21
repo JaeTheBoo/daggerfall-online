@@ -5,6 +5,7 @@
 // online driver does not route to them yet (the sea's board and wrecks, the staff map, the grave and grant owes);
 // drop this allow when those are routed.
 pub mod broker_trade; // pkg-panels-trade
+pub mod card_table; // pkg-screens
 #[allow(dead_code)]
 pub mod combat;
 pub mod dungeon;

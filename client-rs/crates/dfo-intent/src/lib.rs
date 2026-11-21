@@ -250,6 +250,9 @@ pub struct Item {
     /// A ware's price as the trader states it (the server prices; the window only shows it).
     #[serde(default)]
     pub price: Option<i64>,
+    /// useMagicItemWindow.js usableMagicItems: an enchanted piece with a CastWhenUsed power, or a potion.
+    #[serde(default)]
+    pub usable: bool,
     /// src/systems/loot/lootRarity.js `rarityOf`'s tier id ("common" .. "gilded"); empty when the world has not said.
     #[serde(default)]
     pub rarity: String,
@@ -363,6 +366,9 @@ pub struct Player {
     /// rows are the screens' feed; this only says it is open. None offline.
     #[serde(default)]
     pub door: Option<String>,
+    /// The days a court sentenced the player to, while the prison door stands (prisonScreen.js `daysInPrison`).
+    #[serde(default)]
+    pub prison_days: Option<i64>,
     /// The rows the client itself read for the door's window (a Hall of Records' page); the prompt's rows otherwise.
     #[serde(default)]
     pub door_rows: Vec<String>,
@@ -496,6 +502,9 @@ pub struct GuildWare {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Guild {
     pub name: String,
+    /// The guild's tag (the view's `tag`), as heraldry lookups key a guild.
+    #[serde(default)]
+    pub tag: String,
     /// The approved logo's id (the view's `logo`), its picture served at `/v1/guilds/logo/:id`.
     #[serde(default)]
     pub logo: Option<String>,

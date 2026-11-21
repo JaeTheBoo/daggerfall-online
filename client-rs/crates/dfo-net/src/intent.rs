@@ -32,6 +32,8 @@ pub struct NetWorld {
     player: Option<Player>,
     door: Option<String>,
     // pkg-winrows-realmrows: the Roll's lease, standing and memberships are the netrows3 fields below (one set, typed)
+    /// The sentence's days a court's answer told, shown at the prison door (courtActs.js `answered`'s `d`).
+    pub prison_days: Option<i64>,
     /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
     pub sign_in_line: Option<Option<i64>>,
     /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
@@ -96,6 +98,9 @@ pub struct NetWorld {
     /// The cell's grave rows heard since the last take (`ow` `gr`, src/scenes/searchPartyHost.js `heard`):
     /// `[px, py, n, minute, acct, name]` each ([`NetWorld::take_graves`]).
     graves: Vec<serde_json::Value>,
+    /// The room's Hold'em frames heard (src/scenes/world.js online.onHoldem), for the card table host
+    /// ([`NetWorld::take_holdem`]).
+    holdem: Vec<serde_json::Value>,
     /// The room this page joined (`online.room`) and the halos' rooms it holds across the seam (`inRoom`)
     /// ([`NetWorld::set_room`]).
     room: Option<String>,
@@ -336,6 +341,7 @@ impl NetWorld {
     pub fn set_player(&mut self, player: Option<Player>) {
         self.player = player.map(|mut p| {
             p.door = self.door.clone();
+            p.prison_days = self.prison_days;
             p.map_marks = self.marks.clone();
             crate::item_icons::fill_icons(&mut p);
             p
@@ -357,6 +363,7 @@ impl NetWorld {
     pub fn set_door(&mut self, door: Option<String>) {
         if let Some(p) = self.player.as_mut() {
             p.door = door.clone();
+            p.prison_days = self.prison_days;
         }
         self.door = door;
     }
@@ -436,6 +443,10 @@ impl NetWorld {
     }
 
     /// The cell's grave rows heard since the last take, oldest first (the search party's `heard`).
+    pub fn take_holdem(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.holdem)
+    }
+
     pub fn take_graves(&mut self) -> Vec<serde_json::Value> {
         std::mem::take(&mut self.graves)
     }
@@ -944,6 +955,7 @@ impl NetWorld {
                     self.chat.push("local", &Said::of_relay(line), false);
                 }
             }
+            relay::Event::Feature { on: "onHoldem", args } => self.holdem.extend(args.first().cloned()),
             relay::Event::Feature { on: "onStaffMessage", args } => {
                 self.staff.heard(args.first().unwrap_or(&serde_json::Value::Null), self.signed_in, self.wall);
                 self.staff_copies();

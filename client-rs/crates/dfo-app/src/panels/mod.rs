@@ -13,6 +13,7 @@ pub mod arena; // pkg-dungeon-windows
 pub mod arena_gate; // pkg-dungeon-windows
 pub mod arena_model; // pkg-screens
 pub mod automap;
+pub mod card_table; // pkg-screens
 pub mod cards;
 pub mod controls_pop;
 pub mod decor_catalogue; // pkg-panels-open
@@ -203,6 +204,7 @@ panel_ids! {
     StartChoice = "startchoice",
     // pkg-dungeon-windows
     Arena = "arena",
+    CardTable = "cardtable", // pkg-screens
 }
 
 /// What a window reads while it answers or draws.
@@ -737,6 +739,7 @@ impl Panels {
             .or_else(|| start_choice::make(id, &self.feed, player))
             // pkg-dungeon-windows
             .or_else(|| arena::make(id, &self.feed, player))
+            .or_else(|| card_table::make(id, &self.feed, player)) // pkg-screens
     }
 
     pub fn close(&mut self) {
