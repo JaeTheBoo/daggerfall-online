@@ -141,6 +141,9 @@ pub struct WorldView {
     /// The travel view (the overworld map): no snow lies and no creatures stand.
     #[serde(default)]
     pub overworld: bool,
+    /// How the player travels (TransportManager's mode: `Foot`, `Horse`, `Cart`, `Ship`, `Dragon`); empty is on foot.
+    #[serde(default)]
+    pub transport: String,
 }
 
 /// Something that happened once, for the window to play or show.
@@ -306,6 +309,9 @@ pub struct Player {
     pub quests: Vec<Vec<String>>,
     /// The notebook's entries.
     pub notes: Vec<Vec<String>>,
+    /// The finished quests' entries (the notebook's `finishedQuestEntries`).
+    #[serde(default)]
+    pub finished: Vec<Vec<String>>,
     pub spells: Vec<Spell>,
     /// The conversation the server has open, if any.
     pub talk: Option<Talk>,
@@ -358,6 +364,10 @@ pub struct Player {
     pub owned_ship: Option<f64>,
     #[serde(default)]
     pub lent_ship: Option<f64>,
+    /// The places the character has discovered, by their discovery keys (src/systems/discovery.js `discoveryKeyOf`:
+    /// a Bay place's map id's low 20 bits); None where the world keeps no set (every place shows).
+    #[serde(default)]
+    pub discovered: Option<Vec<u32>>,
 }
 
 /// An open container's side of the pack: its window title and what it holds.
@@ -803,6 +813,7 @@ mod tests {
             climate: Some(231),
             weather_style: Some(5),
             overworld: false,
+            transport: "Horse".into(),
         };
         let back: WorldView = serde_json::from_str(&serde_json::to_string(&view).unwrap()).unwrap();
         assert_eq!(back, view);

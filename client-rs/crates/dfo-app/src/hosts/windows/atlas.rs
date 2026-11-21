@@ -17,7 +17,7 @@ pub const ATLAS_SAID: usize = 8;
 pub const SCREEN: &str = "atlas";
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("atlas", "src/world/atlas/atlas.js:createAtlas, fillAtlas (the places' block bundles)"),
+    ("atlas", "src/world/atlas/atlasServed.js:servedBlockOf (the blocks this client serves: the caller's resolver)"),
     ("atlas", "src/net/homeListingLaw.js:homeListingsUnplaced (a property row that names nothing)"),
 ];
 
@@ -28,6 +28,40 @@ pub struct AtlasHost {
 }
 
 impl AtlasHost {
+    // pkg-winrows-drive
+    /// src/scenes/atlasHost.js `check`: every listed place filled on a scratch atlas (dfo-rulesj's createAtlas,
+    /// fillAtlas), ATLAS_RUN places a run, and the report kept: the places checked, those no location stands for, and
+    /// the block references that resolve nothing.
+    // shortcut: one pass, not idle slices of ATLAS_SLICE / ATLAS_SLICE_MS, and `unplaced` (homeListingsUnplaced)
+    // left empty; upgrade when the check runs on a worker or the listings law is ported.
+    pub fn check(
+        &mut self,
+        places: &[Value],
+        resolve_block: impl Fn(&str) -> Option<String>,
+        mut peek: impl FnMut(&Value) -> Value,
+    ) -> Vec<String> {
+        let mut scratch = dfo_rulesj::atlas::Atlas::new(resolve_block);
+        let mut unlocated = 0;
+        for run in places.chunks(ATLAS_RUN) {
+            unlocated += dfo_rulesj::atlas::fill_atlas(&mut scratch, run, &mut peek).1.len();
+        }
+        let problems: Vec<Value> = scratch
+            .problems()
+            .iter()
+            .filter(|q| q.why == "unresolved")
+            .map(|q| {
+                let kind = dfo_rulesj::atlas::block_kind_of(&q.name);
+                serde_json::json!({ "place": q.place, "part": q.part, "name": q.name, "why": q.why, "kind": kind })
+            })
+            .collect();
+        let report = serde_json::json!({
+            "checked": places.len(), "unlocated": unlocated, "problems": problems, "unplaced": [],
+        });
+        let said = Self::warnings(&report);
+        self.report = Some(report);
+        said
+    }
+
     /// The report's warnings, as the JS logs them: the block references that serve nothing, then the property rows.
     pub fn warnings(report: &Value) -> Vec<String> {
         let rows = |k: &str| report.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
@@ -70,6 +104,30 @@ impl AtlasHost {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    // pkg-winrows-drive
+    #[test]
+    fn a_check_fills_a_scratch_atlas_and_names_what_serves_nothing() {
+        let mut h = AtlasHost::default();
+        let places = [json!({ "mapId": 7 }), json!({ "mapId": 8 })];
+        let loc = json!({ "exterior": { "exteriorData": { "blockNames": ["GOOD.RMB", "GONE.RMB"], "width": 2, "height": 1 } } });
+        let said = h.check(
+            &places,
+            |n| (n == "GOOD.RMB").then(|| n.to_string()),
+            |p| {
+                if p["mapId"] == 7 {
+                    loc.clone()
+                } else {
+                    Value::Null
+                }
+            },
+        );
+        let r = h.report.as_ref().unwrap();
+        assert_eq!((r["checked"].as_u64(), r["unlocated"].as_u64()), (Some(2), Some(1)));
+        assert_eq!(r["problems"][0]["name"], "GONE.RMB");
+        assert_eq!(r["problems"][0]["kind"], "rmb");
+        assert!(said[0].starts_with("[atlas] 1 block reference"), "{said:?}");
+    }
 
     #[test]
     fn a_report_names_its_problems() {

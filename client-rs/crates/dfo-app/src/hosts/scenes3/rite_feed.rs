@@ -126,6 +126,11 @@ impl BayGate {
         })
     }
 
+    // pkg-worldhosts: the Bay's scan, once whole (src/scenes/dragonHost.js reads the same `_gateScan` for its sites)
+    pub fn scan(&self) -> Option<&GateScan> {
+        self.scan.as_ref()
+    }
+
     /// One frame at the relay's clock `now` (ms): a slice of the scan, the omen's frame (its lines into `says`), and
     /// the rite's site while its circle stands. `broken(day, px, py)` the hub's word of a broken rite.
     pub fn frame(

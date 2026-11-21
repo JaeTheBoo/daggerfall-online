@@ -62,8 +62,17 @@ dfo-rulesf = { path = "../dfo-rulesf" }
 dfo-rulesl = { path = "../dfo-rulesl" }
 # the Steps' breath band (sd_steps_ride::sd_breath_band)
 dfo-rulesi = { path = "../dfo-rulesi" }
+# pkg-dungeon: wire.js hitSpellFields for a body's spell hit
+dfo-rulesk = { path = "../dfo-rulesk" }
+# pkg-dungeon: bodyLootHost.js owner half and the served swing's damage-frame pass (served_swings)
+dfo-rulesm = { path = "../dfo-rulesm" }
+# pkg-dungeon: the wear host's kits map
+indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
+# a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
+dfo-rulesh = { path = "../dfo-rulesh" }
+dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the front door: the intro film, its gate and its overlay
 dfo-ui-intro = { path = "../dfo-ui-intro" }
@@ -80,8 +89,6 @@ dfo-combat = { path = "../dfo-combat" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
 dfo-seats = { path = "../dfo-seats" }
-dfo-rulesd = { path = "../dfo-rulesd" } # pkg-panels-open
-dfo-rulesk = { path = "../dfo-rulesk" } # pkg-panels-trade
 dfo-sysa = { path = "../dfo-sysa" }
 # the shipyard's laws (shipSpec, shipBuyPrice, SHIPYARD_TEXT) under the shipmaster's window model
 dfo-tail = { path = "../dfo-tail" }
@@ -102,6 +109,13 @@ tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The platform gamepad backend (feature `gamepad`); on Linux it needs libudev (libudev-dev to build).
 gilrs = { version = "0.11", optional = true }
+
+# pkg-staff draw: the freeze's end in the host's own time zone (localtime_r), as the JS's toLocaleString; and the
+# page's own zone for the Enhanced timers' local times
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Time"] }
 
 [dev-dependencies]
 # The walk conformance test encodes the motor frame as the game server reads it.

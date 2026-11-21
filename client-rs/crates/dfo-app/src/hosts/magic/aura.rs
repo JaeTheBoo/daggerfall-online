@@ -3,8 +3,8 @@
 //! AURA_FORGET_S, and the drawn ones are picked by dfo-hosts' laws (nearest first, in range, at most the cap). What a
 //! body wears is the account service's word and the relay's; nothing is decided here.
 //!
-//! The looks' passes (src/render/auraRing.js, armoryPass.js) are dfo-render's when they are ported: [`AuraHost::drawn`]
-//! and [`AuraHost::kits`] are what they would draw.
+//! The looks' passes are dfo-render's: the aura ring draws [`AuraHost::drawn`], the armory pass [`AuraHost::armory`]
+//! (the picked [`AuraHost::kits`], each with its facing, kindling and walk).
 
 use std::collections::HashMap;
 
@@ -13,6 +13,8 @@ use dfo_hosts::auras::{
     AURA_FORGET_S,
 };
 use dfo_intent::Intent;
+use dfo_render::armory_pass::{armory_motion_step, ArmoryMotion, ArmoryWearer};
+use dfo_render::armory_pose::pose_at_rest;
 
 use crate::hosts::combat::ask;
 
@@ -76,10 +78,16 @@ pub struct AuraHost {
     /// This frame's auras to draw, nearest first, and the kits.
     pub drawn: Vec<Worn>,
     pub kits: Vec<KitWearer>,
+    /// The picked kits as the armory pass takes them, and each wearer's own between frames (its walk's embers).
+    pub armory: Vec<ArmoryWearer>,
+    worn: HashMap<String, (ArmoryWearer, ArmoryMotion)>,
 }
 
 impl AuraHost {
     /// `issued`: a token minted, with the aura and kit it said.
+    // shortcut: the online driver's minted token (driver.rs Done::Issued) does not reach the magic hosts yet; drop this
+    // allow when it calls here.
+    #[allow(dead_code)]
     pub fn issued(&mut self, aura: Option<String>, kit: Option<String>) {
         self.heard = Some((aura, kit));
     }
@@ -89,6 +97,7 @@ impl AuraHost {
     pub fn step(&mut self, now: f64, feed: &AuraFeed, eye: [f64; 3], intents: &mut Vec<Intent>) {
         self.drawn.clear();
         self.kits.clear();
+        self.armory.clear();
         if !feed.online || feed.travel || feed.quiet {
             return;
         }
@@ -101,6 +110,8 @@ impl AuraHost {
         let mut kindles = Vec::new();
         let mut seeds = Vec::new();
         let mut kits = Vec::new();
+        // each kit's facing, fold, kindling and seed, beside `kits`
+        let mut kit_looks = Vec::new();
         let wearer = |id: &str, at, yaw, mounted, aura: &str| AuraWearer {
             id: id.into(),
             at,
@@ -122,8 +133,9 @@ impl AuraHost {
             Some((w, since)) if w == *k => (w, since),
             _ => (k.clone(), now),
         });
-        if let Some((k, _)) = &self.own_kit {
+        if let Some((k, since)) = &self.own_kit {
             kits.push(KitWearer { id: SELF_ID.into(), at: feed.feet, kit: k.clone(), posed: true });
+            kit_looks.push((feed.yaw, feed.mounted, kindle(now, *since), SELF_SEED));
         }
         let others = feed.others.unwrap_or(ArmoryOthers::All);
         for p in feed.peers.iter().filter(|p| !p.veiled) {
@@ -151,6 +163,7 @@ impl AuraHost {
                 e.2 = now;
                 if armory_others_shown(others, p.feet, eye) {
                     kits.push(KitWearer { id: p.id.clone(), at: p.feet, kit: k.clone(), posed: true });
+                    kit_looks.push((p.yaw, p.mounted, kindle(now, e.1), aura_seed_of(&p.id)));
                 }
             }
         }
@@ -160,7 +173,22 @@ impl AuraHost {
         for i in aura_wearers(&auras, eye) {
             self.drawn.push(Worn { wearer: auras[i].clone(), seed: seeds[i], kindle: kindles[i] });
         }
-        self.kits = armory_wearers(&kits, eye).into_iter().map(|i| kits[i].clone()).collect();
+        let picked = armory_wearers(&kits, eye);
+        self.worn.retain(|id, _| picked.iter().any(|&i| kits[i].id == *id));
+        for &i in &picked {
+            let (k, (yaw, mounted, kindled, seed)) = (&kits[i], kit_looks[i]);
+            let (w, m) = self.worn.entry(k.id.clone()).or_default();
+            if w.kit != k.kit {
+                (*w, *m) = Default::default();
+            }
+            (w.at, w.yaw, w.mounted, w.kindle, w.seed, w.kit) = (k.at, yaw, mounted, kindled, seed, k.kit.clone());
+            // shortcut: every wearer stands at rest (no bones or sprite figure read here); pose them once a body's
+            // bones reach this host.
+            pose_at_rest(&mut w.pose, 1.0, mounted);
+            armory_motion_step(w, m, now, None);
+            self.armory.push(w.clone());
+        }
+        self.kits = picked.into_iter().map(|i| kits[i].clone()).collect();
     }
 }
 
@@ -245,5 +273,33 @@ mod tests {
         h.step(0.0, &f, [0.0; 3], &mut asks);
         let ids: Vec<&str> = h.kits.iter().map(|k| k.id.as_str()).collect();
         assert_eq!(ids, ["self", "near"]);
+    }
+}
+
+#[cfg(test)]
+mod armory_tests {
+    use super::*;
+
+    #[test]
+    fn a_walking_peers_kit_reaches_the_armory_pass_faced_kindled_and_trailing_embers() {
+        let mut h = AuraHost::default();
+        let mut asks = Vec::new();
+        let walker = |x: f64| AuraPeer {
+            id: "a".into(),
+            feet: [x, 0.0, 5.0],
+            yaw: 1.0,
+            kit: Some("abaa0".into()),
+            ..AuraPeer::default()
+        };
+        let f = |x| AuraFeed { online: true, spawned: true, peers: vec![walker(x)], ..AuraFeed::default() };
+        for i in 0..=20 {
+            h.step(f64::from(i) * 0.1, &f(f64::from(i) * 0.15), [0.0, 1.6, 0.0], &mut asks);
+        }
+        let w = &h.armory[0];
+        assert_eq!((w.kit.as_str(), w.yaw, w.kindle), ("abaa0", 1.0, 1.0));
+        assert!(w.vel[0] > 1.0, "the walk's velocity: {:?}", w.vel);
+        assert!(w.trail.iter().any(|e| e[3] > 0.0), "an ember at a footfall");
+        h.step(2.1, &AuraFeed { peers: vec![], ..f(0.0) }, [0.0; 3], &mut asks);
+        assert!(h.armory.is_empty() && h.worn.is_empty(), "gone: no pieces, no walk kept");
     }
 }

@@ -11,6 +11,10 @@ pub mod ground;
 pub mod prof;
 pub mod save;
 pub mod sheet;
+pub mod staff_link;
+pub mod steps;
+pub mod town;
+pub mod towns;
 
 #[cfg(test)]
 mod local_play;
@@ -128,7 +132,7 @@ pub struct OnlineWorld {
     pub driver: Driver,
     books: dfo_net::acts::ActBooks,
     motor: Option<PlayerMotor>,
-    collider: Collider,
+    pub(crate) collider: Collider,
     origin: Option<(i32, i32)>,
     /// The place is a dungeon (its own frame), not the open world.
     inside: bool,
@@ -145,6 +149,10 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
+    towns: Option<towns::Towns>,
+    /// The town sheet's state for the place it was read at (town.rs), read once a place.
+    town: Option<(Place, Option<town::OnlineTown>)>,
 }
 
 impl OnlineWorld {
@@ -186,6 +194,8 @@ impl OnlineWorld {
             region: -1,
             sheet: None,
             counter: Default::default(),
+            towns: None,
+            town: None,
         }
     }
 
@@ -236,6 +246,95 @@ impl OnlineWorld {
     pub fn pvp_rows(&mut self) -> (Option<String>, Vec<serde_json::Value>) {
         let me = self.driver.relay.as_ref().map(|r| r.id.clone()).filter(|id| !id.is_empty());
         (me, std::mem::take(&mut self.driver.wref))
+    }
+
+    // pkg-staff feed
+    /// The staff hosts' online rows (src/scenes/world.js's staff wiring): the hub's staff words since the last take, my
+    /// glyphs as the service stated them (src/systems/ownGlyphs.js `ownGlyphs`: the stored session's `glyphs`, strings
+    /// alone), and the hub's last search answer (src/net/online.js `hubFound`, `{ q, l }`).
+    pub fn staff_rows(&mut self) -> (driver::StaffWords, Vec<String>, Option<serde_json::Value>) {
+        let hidden = self.driver.staff.hidden;
+        let words = std::mem::replace(&mut self.driver.staff, driver::StaffWords { hidden, ..Default::default() });
+        let glyphs = dfo_net::identity::stored_session(&*self.driver.shared_store())
+            .and_then(|s| s.get("glyphs").and_then(|g| g.as_array()).cloned())
+            .map(|g| g.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
+            .unwrap_or_default();
+        let found = self
+            .driver
+            .relay
+            .as_ref()
+            .and_then(|r| r.orders.hub_found.as_ref())
+            .map(|(q, l, _)| serde_json::json!({ "q": q, "l": l }));
+        (words, glyphs, found)
+    }
+
+    // pkg-staff feed
+    /// The follow's target as my relay shows them (net/staffHook.js `peer`: by account, or by socket id): its pose and
+    /// whether it rides (`rd`).
+    /// The eye's own link answers while the follow's links stand (staff_link.rs); before, the page's own peers.
+    pub fn staff_seen(
+        &self,
+        target: Option<&str>,
+        pid: Option<&str>,
+    ) -> Option<(dfo_powers::staff::hook::HookPose, bool)> {
+        if let Some(l) = self.driver.staff_links.as_ref() {
+            return l.seen(pid);
+        }
+        let r = self.driver.relay.as_ref()?;
+        let p = r
+            .peers
+            .values()
+            .find(|p| p.sub.as_deref().is_some_and(|s| Some(s) == target) || Some(p.id.as_str()) == pid)?;
+        let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+        let pose = dfo_powers::staff::hook::HookPose {
+            x: n("x")?,
+            y: n("y")?,
+            z: n("z")?,
+            yaw: n("yaw").unwrap_or(0.0),
+            pitch: n("pitch").unwrap_or(0.0),
+            mv: n("mv").unwrap_or(0.0),
+        };
+        Some((pose, n("rd").is_some_and(|r| r != 0.0)))
+    }
+
+    // pkg-staff feed
+    /// The players the staff view may tag (src/scenes/staffViewHost.js's peers): my relay's peers with a pose, at their
+    /// feet; a pose's `cv` conceals (staffViewHost.js `concealedPose`).
+    /// `origin`: the open air's scene origin pixel (src/scenes/world.js onlineToScene: a cell's pose is the native
+    /// world's, put in the scene as world.rs camp_to_scene puts a camp); None indoors, where the pose is the scene's.
+    /// `monsters`: the foes that player's game stands here (staffViewHost.js `monstersBy`).
+    // shortcut: indoors the JS lifts y by the interior's compensation (world.js indoorSceneY); the native scene has none.
+    pub fn staff_tagged(&self, origin: Option<(i32, i32)>) -> Vec<crate::hosts::combat::staff::Tagged> {
+        let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
+        r.peers
+            .values()
+            .filter_map(|p| {
+                let n = |k: &str| p.pose.get(k).and_then(serde_json::Value::as_f64);
+                Some(crate::hosts::combat::staff::Tagged {
+                    id: p.id.clone(),
+                    name: p.name.as_str().unwrap_or("").to_owned(),
+                    sub: p.sub.clone(),
+                    feet: {
+                        let p = [n("x")?, n("y")?, n("z")?];
+                        origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o))
+                    },
+                    concealed: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
+                    monsters: self.world.foes.threats_of(&p.id),
+                })
+            })
+            .collect()
+    }
+
+    // naval
+    /// The hub's sea words since the last take (the treasure fleets' `st` and `fd`).
+    pub fn sea_words(&mut self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut self.driver.wdun)
+    }
+
+    /// Tell the hub a sailing's flagship went down (seaVenturesHost.js `tellHub`, `{ k: 'fk', n }`): whether it left.
+    pub fn tell_fleet_down(&mut self, n: f64) -> bool {
+        let w = serde_json::json!({ "k": "fk", "n": n });
+        self.driver.relay.as_mut().is_some_and(|r| r.send_wdun(&w, driver_wall_s() * 1000.0))
     }
 
     /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,
@@ -295,7 +394,8 @@ impl OnlineWorld {
             jumped: motor.jumped,
             acc: motor.acc,
             water: None,
-            unmodelled: false,
+            // gsShadowHost.js unmodelled: the server does not replay a ride
+            unmodelled: dfo_motor::ride::is_riding(motor.ride.mode),
             world: (!self.inside && room_at.is_none())
                 .then(|| [native[0] / SCENE_MAP_RATIO, native[1], native[2] / SCENE_MAP_RATIO]),
         };
@@ -316,6 +416,16 @@ impl OnlineWorld {
 }
 
 impl OnlineWorld {
+    /// The window hosts' rows this frame: the town on the player's pixel (a building's room keeps its street's).
+    pub fn window_rows(&mut self) -> towns::OnlineRows {
+        let stands = self.driver.place.is_some() && self.motor.is_some();
+        let town = match self.origin.filter(|_| stands && !self.inside) {
+            Some((x, y)) => self.towns.get_or_insert_with(towns::Towns::read).at(x, y).cloned(),
+            None => None,
+        };
+        towns::OnlineRows { town, stands }
+    }
+
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).
@@ -343,6 +453,19 @@ impl OnlineWorld {
             ..Default::default()
         };
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // the held town sheet: the town on the player's pixel and the body in it
+        let title = self.window_rows().town.map(|t| t.name);
+        let pose = self.world.view().pose;
+        crate::panels::netfeed::town(feed, title, pose.eye, pose.yaw);
+        // the town sheet read from the place's blocks and the save's discovery book, when it reads; else the bare sheet
+        let bare = feed.town.take();
+        feed.account_read = self.world.account_read().cloned();
+        // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
+        feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());
+        self.town_feed(feed);
+        if feed.town.is_none() {
+            feed.town = bare;
+        }
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
@@ -350,6 +473,8 @@ impl OnlineWorld {
             p.quests = journal;
             self.world.set_player(Some(p));
         }
+        // ptrades: the Professions window reads the book the service answered, not the samples
+        feed.professions = Some(Box::new(prof::Hall::of(&self.world.prof.book)));
         if self.driver.place.is_none() {
             return;
         }
@@ -378,6 +503,28 @@ impl OnlineWorld {
     }
 }
 
+impl OnlineWorld {
+    /// feed.town from the place under the player (town.rs): read once a place, the player's feet put on it each frame.
+    fn town_feed(&mut self, feed: &mut crate::panels::feed::Feed) {
+        let place = self.world.view().place.clone();
+        if self.town.as_ref().map(|t| &t.0) != place.as_ref() {
+            let read = || {
+                let (p, save) = (place.as_ref()?, self.driver.entity.as_ref()?);
+                town::town_here(&dfo_assets::arena2_path()?, p, save)
+            };
+            self.town = place.clone().map(|p| (p, read()));
+        }
+        // shortcut: the feet are read in the town's frame as the world's (TownMap's origin, the world origin); upgrade
+        // when a town is laid off the origin online
+        let pose = &self.world.view().pose;
+        let me = (f64::from(pose.eye[0]), f64::from(pose.eye[2]), f64::from(pose.yaw));
+        feed.town = match self.town.as_ref().and_then(|t| t.1.clone()) {
+            Some(t) => Some(Box::new(town::OnlineTown { me: Some(me), ..t })),
+            None => None,
+        };
+    }
+}
+
 fn driver_wall_s() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
 }
@@ -386,6 +533,13 @@ impl WorldSource for OnlineWorld {
     fn tick(&mut self, dt: f64, intents: &[Intent]) {
         let intents = self.counter.answer(&mut self.world, intents);
         self.world.tick(dt, &intents);
+        // src/systems/transport.js toggleMount: on foot the horse, then the cart; mounted, down again
+        if let Some(m) = self.motor.as_mut().filter(|_| intents.contains(&Intent::Transport)) {
+            let o = &self.driver.owned;
+            let mode = dfo_motor::ride::toggle_mount(m.ride.mode, o.horse, o.cart, false);
+            m.set_transport_mode(mode);
+            self.world.set_transport(&format!("{mode:?}"));
+        }
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);
@@ -806,6 +960,8 @@ mod tests {
         let mut town = entered(&mut run, &recs, &a, &cell);
         let street = run.w.view().place.clone().unwrap();
         let mut h = InteriorHosts::new(Some(a.clone()));
+        // noon: the street's houses stand unlocked (building_is_unlocked's hours)
+        h.world.minute = 720;
         h.arrive(Some(&street), &mut town);
 
         // in: Activate at a building door, from two metres out along its normal

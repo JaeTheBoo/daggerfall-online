@@ -61,7 +61,7 @@ Left out of the ported programs, for later work:
 | src/render/airPass.js | QUAD_VS + volFs(glsl, maxLights, linear) | volumetric point-light glow in the air | no |
 | src/render/airPass.js | QUAD_VS + volToneFs(glsl) | tonemap of the linear volumetric glow | no |
 | src/render/ambientLifePass.js | VS + FS (AMBIENT_LIFE_PROGRAMS) | birds, bats, butterflies, runners, instanced | no |
-| src/render/armoryPass.js | ARMORY_VS + ARMORY_FS via armoryPrograms(piece) (ARMORY_PROGRAMS) | aura armory pieces worn on the body, one program per piece | no |
+| src/render/armoryPass.js | ARMORY_VS + ARMORY_FS via armoryPrograms(piece) (ARMORY_PROGRAMS) | aura armory pieces worn on the body, one program per piece | **yes**: `armory.wgsl`, one pipeline per piece (the Insignia Armlet without a guild crest, in its default colours) |
 | src/render/auraPreview.js | VS + FS | shop aura preview stage: floor and stand-in figure | no |
 | src/render/auraRing.js | AURA_VS + AURA_FS via auraPrograms(kind) (AURA_PROGRAMS) | ground auras, cloaks, wings; one program per aura look | **yes**: `aura_ring.wgsl` (Dagon's Fire's ground and flame only; the other looks, the cloaks and wings not) |
 | src/render/auroraPass.js | VS + AURORA_FS | aurora curtains over the enhanced sky | no |
@@ -187,7 +187,7 @@ Left out of the ported programs, for later work:
 | src/render/shipFlagPass.js | FLAG_VS + FLAG_FS (FLAG_PROGRAMS) | ship flag at the masthead | **yes**: `flag_cloth.wgsl` |
 | src/render/skyRenderer.js | SKY_VS + SKY_FS (SKY_PROGRAMS) | classic Daggerfall sky backdrop | **yes**: `sky.wgsl` (no grades; SKY##.DAT day and NITE night panoramas in `sky.rs`) |
 | src/render/snowfallGlsl.js | SNOW_VS + snowTerrainFs(fs) (built in renderer.js) | DynamicSnow snow surface over terrain | no |
-| src/render/spellImpactFx.js | SPELL_FX_VS + SPELL_FX_FS (SPELL_IMPACT_PROGRAMS) | spell impact effects by element | no |
+| src/render/spellImpactFx.js | SPELL_FX_VS + SPELL_FX_FS (SPELL_IMPACT_PROGRAMS) | spell impact effects by element | **yes**: `spell_impact.wgsl` (no focus or jungle haze; the weapon techniques' recipes not ported) |
 | src/render/spoilsGlow.js | SPOILS_GLOW_VS + SPOILS_GLOW_FS (SPOILS_GLOW_PROGRAMS) | rarity glow on boss loot | no |
 | src/render/starfall/starfallPass.js | BEACON_DRAW_VS + BEACON_DRAW_FS (from gatePass.js) | Starfall star beacon | no |
 | src/render/starfall/starfallPass.js | STAR_SKY_VS + STAR_SKY_FS | Starfall star, streak and flash in the sky | no |

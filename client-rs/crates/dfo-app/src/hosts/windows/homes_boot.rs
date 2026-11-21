@@ -7,10 +7,10 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "homes";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("homesBoot", "src/systems/online/onlineHomes.js:holdRealmDeeds, homesGoneFrom (the deeds held, the homes swept)"),
-    ("homesBoot", "src/systems/online/onlineHomes.js:ownBackLines (the things named one by one)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[(
+    "homesBoot",
+    "src/systems/online/onlineHomes.js:homesGoneFrom (the scene cache swept: the world's, answered as sweepGone)",
+)];
 
 /// `homesGoneLine`'s count line: `n` of the character's things came back from a home the account holds no more.
 pub fn homes_gone_line(n: u64) -> String {
@@ -35,13 +35,31 @@ impl HomesBoot {
             out.intents.push(ask(SCREEN, "sweepGone", &[]));
         }
         for a in r.answers().into_iter().filter(|a| a.screen == SCREEN && a.verb == "sweepGone") {
-            let own = a.reply.pointer("/data/own").and_then(|v| v.as_array()).map_or(0, Vec::len);
-            if own > 0 {
-                out.says.push(homes_gone_line(own as u64));
+            // onlineHomes.js:homesGoneLine -> furnish.js:ownBackLines (the pack's line, then the furniture's)
+            let own = a.reply.pointer("/data/own").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let line = dfo_tail::decor::furnish::own_back_lines(&own, &|n| homes_gone_line(n as u64));
+            if !line.is_empty() {
+                out.says.push(line);
             }
         }
         out
     }
+}
+
+/// onlineHomes.js:holdRealmDeeds (dfo-rulesk's): each standing deed the realm gave, asked held with its town's layout.
+pub fn hold_deeds(
+    houses: &serde_json::Value,
+    stands: &dyn Fn(&serde_json::Value) -> bool,
+    layout_of: &dyn Fn(f64) -> Option<String>,
+) -> WinOut {
+    let mut out = WinOut::default();
+    dfo_rulesk::realm_deeds::hold_realm_deeds(houses, stands, layout_of, |d| {
+        let arg = |k: &str| d.get(k).map(|v| v.to_string().trim_matches('"').to_string()).unwrap_or_default();
+        let (r, m, b, l) = (arg("region"), arg("mapId"), arg("buildingKey"), arg("layout"));
+        out.intents.push(ask(SCREEN, "holdDeed", &[&r, &m, &b, &l]));
+        serde_json::Value::Null
+    });
+    out
 }
 
 #[cfg(test)]
@@ -75,6 +93,7 @@ mod tests {
         assert_eq!(out.intents.len(), 2);
         assert_eq!(out.says, vec![homes_gone_line(2)]);
         assert!(h.frame(&Stood).intents.is_empty(), "asked once");
+        assert!(hold_deeds(&json!([]), &|_| true, &|_| None).intents.is_empty());
         assert!(HomesBoot::default().frame(&super::super::feed::NoRows).intents.is_empty(), "offline: none");
     }
 }

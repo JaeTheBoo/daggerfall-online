@@ -12,7 +12,6 @@ use super::{ask, WinFrame, WinOut};
 pub const SCREEN: &str = "wagonWarden";
 
 pub const UNPORTED: &[(&str, &str)] = &[
-    ("warden", "src/scenes/wagon/wagonWardenHost.js:wardenTownIn (the built town under a scene point: no seam)"),
     ("warden", "src/scenes/wagon/wagonWardenShow.js:createWardenShow (the throw played: the guard and the lift)"),
     ("warden", "src/scenes/wagon/wagonWardenHost.js:keptWord (another's team thrown: the HCC pool's kept rows)"),
     ("warden", "src/systems/horse/horseCart.js:adoptYeet (the save moved to the landing: the world's)"),
@@ -83,10 +82,26 @@ impl WagonWarden {
     }
 }
 
+/// wagonWardenHost.js:wardenTownIn (dfo-rulesj's): the town a watch keeps under scene point (`x`, `z`).
+pub fn warden_town_in(
+    built: &[dfo_rulesj::warden_town::BuiltPixel],
+    translate: impl Fn(i64, i64) -> [f64; 3],
+    size: f64,
+    x: f64,
+    z: f64,
+) -> dfo_rulesj::warden_town::WardenTown {
+    dfo_rulesj::warden_town::warden_town_in(built, translate, size, x, z)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn no_built_pixel_is_unbuilt() {
+        assert_eq!(warden_town_in(&[], |_, _| [0.0; 3], 10.0, 1.0, 1.0), dfo_rulesj::warden_town::WardenTown::Unbuilt);
+    }
 
     struct Thrown;
     impl WindowRows for Thrown {
