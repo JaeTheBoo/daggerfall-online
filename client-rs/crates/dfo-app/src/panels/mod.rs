@@ -12,6 +12,7 @@
 pub mod automap;
 pub mod cards;
 pub mod controls_pop;
+pub mod decor_catalogue; // pkg-panels-open
 pub mod desk;
 pub mod dial;
 pub mod enh;

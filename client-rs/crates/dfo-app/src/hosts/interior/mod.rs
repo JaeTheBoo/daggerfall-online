@@ -21,6 +21,7 @@
 //! (src/scenes/interiorNav.js: the game server moves a room's foes).
 
 pub mod context;
+pub mod decor;
 pub mod doors;
 pub mod draw;
 pub mod ground_frame;
@@ -200,6 +201,12 @@ pub struct InteriorHosts {
     /// instanceDoor.js: the door's feed and choice, and the step waiting on the choice's answer.
     pub instance: instance::InstanceDoor,
     instance_wait: Option<Step>,
+    /// The room's placed pieces (id, the piece's record, its place in the room's frame), and the room as
+    /// activateDecor reads it; a trader's VendorHome words for the window hosts, taken by the client.
+    pub placed: Vec<(String, serde_json::Value, [f64; 3])>,
+    pub decor_room: decor::Room,
+    pub vendor_words: Vec<decor::Act>,
+    next_room: decor::Room,
 }
 
 /// dfo-scene build.rs town_eye: 46% across and halfway up the town, on the ground, at eye height (grid frame).
@@ -259,6 +266,32 @@ impl InteriorHosts {
         }
     }
 
+    /// A placed piece on the ray, in reach and before any wall: activateDecor's answer acted on. True: the press was
+    /// the piece's.
+    // shortcut: a bed, a hearth, a music box, a station and a chest are found but not opened here: the rest window,
+    // the braziers, the music box and the station makers are not stood by this host
+    fn press_decor(&mut self, eye: [f64; 3], dir: [f64; 3]) -> bool {
+        let cat = crate::panels::decor_catalogue::catalogue();
+        let size = |p: &serde_json::Value| {
+            let key = p["key"].as_str().unwrap_or_default();
+            let r = cat.as_ref().and_then(|c| c.iter().find(|e| e["key"] == key)).and_then(|e| e["radius"].as_f64());
+            r.unwrap_or(0.5).clamp(0.25, 2.0)
+        };
+        let boxes: Vec<Door> = self.placed.iter().map(|(_, p, at)| piece_box(*at, size(p))).collect();
+        let Some((i, t)) = doors::pick(eye, dir, &boxes) else { return false };
+        if t > doors::DOOR_REACH || self.walls.raycast(eye, dir, t) < t - WALL_SLACK {
+            return false;
+        }
+        let (id, piece, _) = &self.placed[i];
+        match decor::activate_decor(piece, id, &self.decor_room) {
+            decor::Act::Say(line) => self.says.push(line),
+            v @ decor::Act::Vendor { .. } => self.vendor_words.push(v),
+            decor::Act::None => return false,
+            _ => {}
+        }
+        true
+    }
+
     /// The place's scene as the client keeps it: the walls the activation ray stops at, and the room's action doors'
     /// meshes (`Loaded::door_meshes`) to swing.
     pub fn lay_scene(&mut self, meshes: &[dfo_render::MeshData], door_meshes: &[usize]) {
@@ -274,6 +307,7 @@ impl InteriorHosts {
         (self.shown, self.doors, self.shift, self.room_read) = (shown.cloned(), None, [0.0; 3], None);
         self.entry = loaded.entry.eye.map(f64::from);
         self.swings = swing::Swings::default();
+        (self.placed, self.decor_room) = (Vec::new(), decor::Room::default());
         self.piles.0.clear();
         (self.pick, self.picking) = (None, None);
         // the room left: each person's host is destroyed, unstood with the room
@@ -295,6 +329,7 @@ impl InteriorHosts {
                     Place::Interior { block, record } => doors::room_of(a, block, *record),
                     _ => Err("not a room".into()),
                 });
+                self.decor_room = std::mem::take(&mut self.next_room);
                 if let Some(Ok(r)) = &room {
                     // the location's type is not read by the client: the stock's source goes without it
                     context::seed_interior_treasure(&r.treasure, building, None, &mut self.piles);
@@ -385,6 +420,10 @@ impl InteriorHosts {
         let (eye, dir) = (eye.map(f64::from), dir.map(f64::from));
         let ways = self.doors_here();
         let list: Vec<Door> = ways.iter().map(|w| w.door).collect();
+        if !is_bash && self.press_decor(eye, dir) {
+            intents.remove(at);
+            return intents;
+        }
         if !is_bash {
             if let Some(ask) = self.press_pile(eye, dir) {
                 intents[at] = ask;
@@ -488,6 +527,12 @@ impl InteriorHosts {
         let step = Step { to, from: source.cloned(), how };
         if !is_bash {
             intents.remove(at);
+        }
+        if street && matches!(step.how, Way::Room { .. }) {
+            // the room as activateDecor will read it: its town, the online home it is, whether it is mine
+            let home = self.homes.home_at(ways[i].map_id, home_key(&ways[i]));
+            let owner_here = home.as_ref().is_some_and(|h| h["own"] == true);
+            self.next_room = decor::Room { map_id: ways[i].map_id, home, owner_here };
         }
         if street {
             // atDoor: a choice where the instance law offers one, else the public room
@@ -949,6 +994,14 @@ fn layout_stamp(map_id: u32) -> String {
 }
 
 /// The front door's lock key (`front:<town>:<building key>`).
+/// A placed piece's press box: a cube of `size` metres standing on `at`.
+fn piece_box(at: [f64; 3], size: f64) -> Door {
+    let mut matrix = [0.0; 16];
+    (matrix[0], matrix[5], matrix[10], matrix[15]) = (1.0, 1.0, 1.0, 1.0);
+    (matrix[12], matrix[13], matrix[14]) = (at[0], at[1], at[2]);
+    Door { matrix, centre: [0.0, size / 2.0, 0.0], normal: [0.0, 0.0, 1.0], size: [size; 3] }
+}
+
 /// A step whose relay room is the instance `room` in its place's public room's stead.
 fn in_room(mut s: Step, r: String) -> Step {
     match &mut s.how {
