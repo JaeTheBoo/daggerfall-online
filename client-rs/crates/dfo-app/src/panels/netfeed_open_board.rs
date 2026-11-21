@@ -639,6 +639,30 @@ impl SeatState for NetSeat {
     }
 }
 
+/// MAPS.BSA's region and place names on world pixel `(px, py)`, read once from ARENA2.
+// BAY-OWN: MAPS.BSA's rows are the Bay's own data; a town past the Bay names none here, as the town panel's index
+fn maps_names(px: i32, py: i32) -> Option<(String, String)> {
+    use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile, REGION_NAMES};
+    use dfo_travel::world::world_pixel_key;
+    use std::collections::HashMap;
+    static AT: std::sync::OnceLock<HashMap<i64, (String, String)>> = std::sync::OnceLock::new();
+    let at = AT.get_or_init(|| {
+        let mut at = HashMap::new();
+        let Some(bytes) = dfo_assets::arena2_path().and_then(|a| crate::places::maps_bytes(&a).ok()) else { return at };
+        let [m, c, p] = &bytes;
+        let Ok(maps) = MapsFile::new(m, c, p) else { return at };
+        for r in 0..maps.region_count() {
+            let (Ok(reg), Some(rn)) = (maps.region(r), REGION_NAMES.get(r)) else { continue };
+            for (e, name) in reg.map_table.iter().zip(&reg.map_names) {
+                let (x, y) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
+                at.entry(world_pixel_key(i64::from(x), i64::from(y))).or_insert_with(|| (rn.to_string(), name.clone()));
+            }
+        }
+        at
+    });
+    at.get(&world_pixel_key(i64::from(px), i64::from(py))).cloned()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -709,28 +733,4 @@ mod tests {
         assert!(matches!(t.read(), SeatRead::Data(d) if d.mine.as_ref().is_some_and(|m| m.may_pledge)));
         assert!(t.standings()[0].mine);
     }
-}
-
-/// MAPS.BSA's region and place names on world pixel `(px, py)`, read once from ARENA2.
-// BAY-OWN: MAPS.BSA's rows are the Bay's own data; a town past the Bay names none here, as the town panel's index
-fn maps_names(px: i32, py: i32) -> Option<(String, String)> {
-    use dfo_assets::maps::{longitude_latitude_to_map_pixel, MapsFile, REGION_NAMES};
-    use dfo_travel::world::world_pixel_key;
-    use std::collections::HashMap;
-    static AT: std::sync::OnceLock<HashMap<i64, (String, String)>> = std::sync::OnceLock::new();
-    let at = AT.get_or_init(|| {
-        let mut at = HashMap::new();
-        let Some(bytes) = dfo_assets::arena2_path().and_then(|a| crate::places::maps_bytes(&a).ok()) else { return at };
-        let [m, c, p] = &bytes;
-        let Ok(maps) = MapsFile::new(m, c, p) else { return at };
-        for r in 0..maps.region_count() {
-            let (Ok(reg), Some(rn)) = (maps.region(r), REGION_NAMES.get(r)) else { continue };
-            for (e, name) in reg.map_table.iter().zip(&reg.map_names) {
-                let (x, y) = longitude_latitude_to_map_pixel(e.longitude as i32, e.latitude as i32);
-                at.entry(world_pixel_key(i64::from(x), i64::from(y))).or_insert_with(|| (rn.to_string(), name.clone()));
-            }
-        }
-        at
-    });
-    at.get(&world_pixel_key(i64::from(px), i64::from(py))).cloned()
 }
