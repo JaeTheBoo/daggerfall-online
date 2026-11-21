@@ -158,7 +158,7 @@ impl NetRows {
 /// The town at the player's place: MAPS.BSA's row on its pixel ([`crate::places::bay_row`], the offline client's own
 /// place lookup), read once per pixel. Only towns (location types 0..=7, src/scenes/townPanelHost.js
 /// PANEL_TOWN_TYPES' range) are towns here.
-// shortcut: capital left None (capitalCentrePixel not ported); fill it when the capitals' book is read in Rust.
+// A Bay town has no capital; past the Bay a capital's slice names its capital (crate::places::past_town).
 pub fn town_at(arena2: Option<&std::path::Path>, place: Option<&dfo_intent::Place>) -> Option<TownHere> {
     use std::sync::Mutex;
     type Seen = Option<((i32, i32), Option<TownHere>)>;
@@ -184,6 +184,13 @@ pub fn town_at(arena2: Option<&std::path::Path>, place: Option<&dfo_intent::Plac
             py: px.1,
             capital: None,
         })
+    });
+    // pkg-winrows-pastbay: past the Bay the town the world's registry holds there (TAMRIEL-WIDE)
+    let t = t.or_else(|| {
+        let a = arena2;
+        let (map_id, location_type, name, capital) =
+            crate::places::past_town(a, crate::places::past_trace(a), px.0, px.1)?;
+        (location_type <= 7).then_some(TownHere { map_id, location_type, name, px: px.0, py: px.1, capital })
     });
     *last = Some((px, t.clone()));
     t
@@ -1118,5 +1125,29 @@ impl NetRows {
         self.feet = feet;
         self.census = census;
         self
+    }
+}
+
+// pkg-winrows-pastbay
+#[cfg(test)]
+mod pastbay_tests {
+    use super::*;
+
+    #[test]
+    fn a_town_past_the_bay_is_a_town_here() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(bake) = dfo_scene::places::PlacesBake::load_default() else { return };
+        let p = bake.arena.iter().find(|p| p.kind == "town" && !dfo_terrain::in_bay(p.bx, p.by)).unwrap();
+        let place = dfo_intent::Place::Exterior { px: p.bx, py: p.by, region: String::new(), location: String::new() };
+        let t = town_at(Some(&a), Some(&place)).expect("a town past the Bay");
+        assert_eq!((t.name.as_str(), t.map_id), (p.name.as_str(), f64::from(dfo_scene::places::arena_place_id(p))));
+        assert!(t.capital.is_none());
+        // a capital's slice names its capital and centre
+        if let Some(pin) = bake.capitals.iter().flatten().next() {
+            let place =
+                dfo_intent::Place::Exterior { px: pin.px, py: pin.py, region: String::new(), location: String::new() };
+            let t = town_at(Some(&a), Some(&place)).expect("a capital");
+            assert_eq!(t.capital.map(|c| (c.2, c.3)), Some((pin.px, pin.py)));
+        }
     }
 }

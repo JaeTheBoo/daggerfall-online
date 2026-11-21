@@ -39,6 +39,8 @@ pub mod timers_rows;
 mod local_play;
 // pkg-winrows-towntalk2
 pub mod talk_feed;
+// pkg-winrows-pastbay
+pub mod past_places;
 
 use std::sync::Arc;
 use std::time::Instant;

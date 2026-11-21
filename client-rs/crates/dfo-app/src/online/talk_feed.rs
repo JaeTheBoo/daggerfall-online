@@ -71,14 +71,28 @@ pub struct TownFacts {
 }
 
 /// `buildBuildingDirectory(exteriorBuildings, blocks)` for the town at `place`, and its name.
-pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(String, Vec<Building>, TownFacts)> {
-    let Place::Exterior { region, location, .. } = place else { return None };
+/// Past the Bay the town is the place the world's registry holds there (crate::places::past_location, read on
+/// `trace`'s province), not a MAPS row (TAMRIEL-WIDE).
+pub fn directory_at(
+    arena2: &Path,
+    place: &Place,
+    save: &Value,
+    trace: Option<&crate::world::tamriel_trace::TamrielTrace>,
+) -> Option<(String, Vec<Building>, TownFacts)> {
+    let Place::Exterior { px, py, region, location } = place else { return None };
     let read = |n: &str| dfo_scene::build::read_arena2(arena2, n).ok();
-    let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
-    let maps = MapsFile::new(&m, &c, &p).ok()?;
-    let r = maps.region_index(region)?;
-    let reg = maps.region(r).ok()?;
-    let loc = maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?;
+    let (loc, region_name) = if dfo_terrain::in_bay(*px, *py) {
+        // BAY-OWN: a Bay town's own MAPS.BSA row
+        let (m, c, p) = (read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?);
+        let maps = MapsFile::new(&m, &c, &p).ok()?;
+        let r = maps.region_index(region)?;
+        let reg = maps.region(r).ok()?;
+        (maps.location_in(&reg, r, reg.location_by_name(location)?).ok()?, reg.name.clone())
+    } else {
+        let (loc, r) = crate::places::past_location(arena2, trace, *px, *py).ok()??;
+        let name = usize::try_from(r).ok().and_then(|i| dfo_assets::maps::REGION_NAMES.get(i)).map_or("", |n| *n);
+        (loc, name.to_string())
+    };
     let bb = read("BLOCKS.BSA")?;
     let file = BlocksFile::new(&bb).ok()?;
     let data = |d: &dfo_assets::blocks::BuildingData| tb::BuildingData {
@@ -141,7 +155,7 @@ pub fn directory_here(arena2: &Path, place: &Place, save: &Value) -> Option<(Str
         .iter()
         .map(|id| factions.as_ref().and_then(|f| f.faction(i64::from(*id))).map(|x| x.name.clone()).unwrap_or_default())
         .collect();
-    let facts = TownFacts { region_name: reg.name.clone(), region, bank: i64::from(bank), orgs, book: book.clone() };
+    let facts = TownFacts { region_name, region, bank: i64::from(bank), orgs, book: book.clone() };
     let mut namer = TownNamer {
         town: loc.name.clone(),
         bank: bank.max(0) as usize,
@@ -244,8 +258,12 @@ impl OnlineWorld {
         let save = self.driver.entity.clone().unwrap_or(Value::Null);
         let arena2 = dfo_assets::arena2_path();
         if dir.at != place {
+            if let Some(a) = arena2.as_ref() {
+                dir.trace.get_or_insert_with(|| crate::world::tamriel_trace::TamrielTrace::load(a).ok());
+            }
+            let t = dir.trace.as_ref().and_then(Option::as_ref);
             dir.town = match (&arena2, &place) {
-                (Some(a), Some(p)) => directory_here(a, p, &save),
+                (Some(a), Some(p)) => directory_at(a, p, &save, t),
                 _ => None,
             };
             dir.at = place.clone();
@@ -367,5 +385,25 @@ mod tests {
         // Skyrim's people are Nords; a Bay pixel keeps its region's bank
         assert_eq!(bank_here(Some(&t), 1600, -300, 0), 2);
         assert_eq!(bank_here(Some(&t), 207, 213, 1), 1);
+    }
+
+    // pkg-winrows-pastbay
+    #[test]
+    fn a_town_past_the_bay_has_its_directory() {
+        let Some(a) = dfo_assets::arena2_path() else { return };
+        let Ok(bake) = dfo_scene::places::PlacesBake::load_default() else { return };
+        let t = crate::world::tamriel_trace::TamrielTrace::load(&a).ok();
+        // an Arena city-state past the Bay: its template's buildings named under its own name and province
+        let p = bake.arena.iter().find(|p| p.kind == "city-state" && !dfo_terrain::in_bay(p.bx, p.by)).unwrap();
+        let place = Place::Exterior { px: p.bx, py: p.by, region: String::new(), location: p.name.clone() };
+        let (name, dir, facts) = directory_at(&a, &place, &Value::Null, t.as_ref()).expect("a directory");
+        assert_eq!(name, p.name);
+        assert!(!dir.is_empty(), "buildings listed");
+        if t.is_some() {
+            assert!((62..=70).contains(&facts.region), "a province's region, not the Bay's: {}", facts.region);
+        }
+        // a Bay town still reads its MAPS.BSA row
+        let bay = Place::Exterior { px: 207, py: 213, region: "Daggerfall".into(), location: "Daggerfall".into() };
+        assert!(directory_at(&a, &bay, &Value::Null, None).is_some_and(|d| !d.1.is_empty()));
     }
 }

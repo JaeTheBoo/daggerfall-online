@@ -88,29 +88,69 @@ pub struct FlatMap {
     pub view: Option<FlatView>,
 }
 
+// pkg-winrows-pastbay
+/// staffFlatMapHost.js COARSE: past the Bay a sample every this many pixels.
+const FLAT_COARSE: i32 = 8;
+
+/// tamrielFrame.js tamrielFrameInBay over the continent bake's fit: the picture's corners in Bay pixels
+/// (`[x0, y0, x1, y1]`, inclusive); None when the bake will not read.
+fn continent_frame() -> Option<[i32; 4]> {
+    use dfo_terrain::tamriel_land::{PICTURE_H, PICTURE_W};
+    static ONE: std::sync::OnceLock<Option<(f64, f64, f64)>> = std::sync::OnceLock::new();
+    let (ox, oy, ppu) = (*ONE.get_or_init(|| dfo_terrain::continent::Continent::load_default().ok().map(|c| c.fit)))?;
+    let (x0, y0) = (-ox, -oy);
+    let (w, h) = (PICTURE_W as f64 * ppu, PICTURE_H as f64 * ppu);
+    Some([x0.floor() as i32, y0.floor() as i32, (x0 + w).ceil() as i32 - 1, (y0 + h).ceil() as i32 - 1])
+}
+
+/// tamrielGround.js groundPoliticIndex: on the Bay POLITIC.PAK (MapsFile politic_index, +1 X), past it a province's
+/// land `128 +` its region (mapsTables.js regionOfTheatre), the sea about it the PAK's own answer.
+fn ground_politic(pak: &dfo_assets::pak::PakFile, x: i32, y: i32) -> i32 {
+    if dfo_terrain::in_bay(x, y) {
+        return pak.value(x + 1, y);
+    }
+    let t = dfo_assets::arena2_path().and_then(|a| crate::places::past_trace(&a));
+    let r = t.map_or(-1, |t| {
+        dfo_travel::world::region_of_theatre(crate::world::theatres::theatre_at(t, i64::from(x), i64::from(y)))
+    });
+    if r >= 0 {
+        128 + r as i32
+    } else {
+        pak.value(x + 1, y)
+    }
+}
+// pkg-winrows-pastbay end
+
 impl FlatMap {
-    /// `boxOf`: a region's own box on the politic map, grown by the margin, found once.
-    // shortcut: a province's land lies past the Bay's map and is looked for over the continent's frame in the JS
-    // (src/world/tamriel/tamrielFrame.js tamrielFrameInBay), not ported; a province has no box, so no land shows.
+    /// `boxOf`: a region's own box on the politic map, grown by the margin, found once. A province's land lies past
+    /// the Bay's map, so it is looked for over the continent's frame (tamrielFrame.js tamrielFrameInBay), a coarse
+    /// step apart; `politic_at` answers past the Bay (tamrielGround.js groundPoliticIndex).
     fn box_of(&mut self, r: i32, politic_at: &dyn Fn(i32, i32) -> i32) -> Option<[i32; 4]> {
         if let Some(b) = self.boxes.get(&r) {
             return *b;
         }
+        let province = dfo_assets::maps::is_province_region(r);
+        let [fx0, fy0, fx1, fy1] = if province {
+            let Some(f) = continent_frame() else {
+                self.boxes.insert(r, None);
+                return None;
+            };
+            f
+        } else {
+            [0, 0, FLAT_MAP_W - 1, FLAT_MAP_H - 1]
+        };
+        let (step, grow) = if province { (FLAT_COARSE, FLAT_MARGIN + FLAT_COARSE) } else { (1, FLAT_MARGIN) };
         let mut b: Option<[i32; 4]> = None;
-        if !dfo_assets::maps::is_province_region(r) {
-            for y in 0..FLAT_MAP_H {
-                for x in 0..FLAT_MAP_W {
-                    if politic_at(x, y) - 128 == r {
-                        let k = b.get_or_insert([x, y, x, y]);
-                        *k = [k[0].min(x), k[1].min(y), k[2].max(x), k[3].max(y)];
-                    }
+        for y in (fy0..=fy1).step_by(step as usize) {
+            for x in (fx0..=fx1).step_by(step as usize) {
+                if politic_at(x, y) - 128 == r {
+                    let k = b.get_or_insert([x, y, x, y]);
+                    *k = [k[0].min(x), k[1].min(y), k[2].max(x), k[3].max(y)];
                 }
             }
         }
-        let b = b.map(|k| {
-            let m = FLAT_MARGIN;
-            [(k[0] - m).max(0), (k[1] - m).max(0), (k[2] + m).min(FLAT_MAP_W - 1), (k[3] + m).min(FLAT_MAP_H - 1)]
-        });
+        let b =
+            b.map(|k| [(k[0] - grow).max(fx0), (k[1] - grow).max(fy0), (k[2] + grow).min(fx1), (k[3] + grow).min(fy1)]);
         self.boxes.insert(r, b);
         b
     }
@@ -644,8 +684,7 @@ impl StaffHosts {
             .collect();
         self.draw.tags = crowded(tagged);
         if let Some(Some(m)) = &self.politic {
-            // MapsFile politic_index: POLITIC.PAK at +1 X
-            let politic = |x: i32, y: i32| m.value(x + 1, y);
+            let politic = |x: i32, y: i32| ground_politic(m, x, y);
             let mut flat = std::mem::take(&mut self.flat);
             flat.frame(feed.flat_answer.as_ref(), &|sub| self.flag_of(feed, sub), feed.pixel, &politic);
             self.flat = flat;
@@ -663,7 +702,7 @@ impl StaffHosts {
             dfo_assets::maps::MapsFile::new(&bytes[0], &bytes[1], &bytes[2]).ok().map(|m| m.politic_pak)
         });
         let Some(m) = pak else { return false };
-        self.flat.toggle(feed.pixel, &|x, y| m.value(x + 1, y), out)
+        self.flat.toggle(feed.pixel, &|x, y| ground_politic(m, x, y), out)
     }
 
     /// A dot's or a row's press on the flat map (`choose`): the tag menu for that traveller.
@@ -957,6 +996,30 @@ mod tests {
         h.step(0.0, &feed, &|_| None, &mut Out::default());
         let v = h.flat.view.clone().unwrap();
         assert_eq!(v.name, "Daggerfall");
+        assert!(v.bbox.is_some() && v.me.is_some(), "{v:?}");
+    }
+
+    // pkg-winrows-pastbay
+    #[test]
+    fn a_provinces_box_is_found_past_the_bay() {
+        let Some(f0) = continent_frame() else { return };
+        // a made province: Skyrim's region (62) a block of land past the Bay
+        let (cx, cy) = (1600, -300);
+        let politic = |x: i32, y: i32| if (x - cx).abs() <= 40 && (y - cy).abs() <= 24 { 128 + 62 } else { 0 };
+        let mut f = FlatMap::default();
+        let b = f.box_of(62, &politic).expect("a box past the Bay");
+        assert!(b[0] <= cx - 40 && b[2] >= cx + 40 && b[1] <= cy - 24 && b[3] >= cy + 24, "{b:?}");
+        assert!(b[0] >= f0[0] && b[3] <= f0[3], "within the continent's frame");
+        // and through the client's own politic map, the trace's Skyrim
+        if dfo_assets::arena2_path().is_none_or(|a| !a.join("MAPS.BSA").exists()) {
+            return;
+        }
+        let mut h = StaffHosts::default();
+        let feed = StaffFeed { pixel: Some((cx, cy)), ..flagged() };
+        assert!(h.toggle_flat_map(&feed, &mut Out::default()));
+        h.step(0.0, &feed, &|_| None, &mut Out::default());
+        let v = h.flat.view.clone().unwrap();
+        assert_eq!(v.name, dfo_assets::maps::REGION_NAMES[62]);
         assert!(v.bbox.is_some() && v.me.is_some(), "{v:?}");
     }
 
