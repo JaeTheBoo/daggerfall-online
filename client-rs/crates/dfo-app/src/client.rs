@@ -2924,6 +2924,10 @@ impl Client {
         }
         // the legacy host's waiting fall is the Succession window's feed (legacyHost.js -> world.js openLegacySuccession);
         // offline the feed keeps its samples
+        // shipyardHost.js: the shipmaster's counter where a port town stands online (offline the feed keeps its sample)
+        if fare_online {
+            self.panels.feed.shipyard = self.windows.yard.clone().map(|y| Box::new(y) as Box<_>);
+        }
         if fare_online && self.panels.feed.succession != self.windows.legacy.succession {
             self.panels.feed.succession = self.windows.legacy.succession.clone();
         }

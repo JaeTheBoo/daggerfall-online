@@ -83,36 +83,34 @@ impl SaveFleet {
         use dfo_sea::tables::HULL_NAMES;
         use dfo_ui_world::fleet::{Ship, Where, UPGRADE_LINES};
         const VARIANTS: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-        let ships = save?.pointer("/modData/Fleet/ships").and_then(Value::as_array);
-        let ship = |s: &Value| -> Option<Ship> {
-            let uid = s.get("uid")?.as_str()?.to_string();
-            let hull = HULL_NAMES.get(usize::try_from(s.get("hull")?.as_u64()?).ok()?)?;
-            let variant = s.get("variant").and_then(Value::as_u64).unwrap_or(0) as usize;
-            let name = s.get("name").and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from);
-            let label = name.clone().unwrap_or_else(|| format!("{hull} '{}'", VARIANTS.get(variant).unwrap_or(&"I")));
-            let upgrades = UPGRADE_LINES
-                .iter()
-                .filter_map(|(id, _)| {
-                    let t = s.pointer(&format!("/upgrades/{id}")).and_then(Value::as_u64).unwrap_or(0);
-                    (t > 0).then(|| ((*id).to_string(), t as usize))
-                })
+        // fleet.js restoreFleetSaveData: the ledger read as it may be (a ship's number is a number)
+        let mut fleet = dfo_rulesn::fleet::Fleet::default();
+        fleet.restore(save?.pointer("/modData/Fleet").unwrap_or(&Value::Null));
+        let ship = |r: &dfo_rulesn::fleet::ShipRecord| -> Option<Ship> {
+            let hull = HULL_NAMES.get(r.hull as usize)?;
+            let name = Some(r.name.clone()).filter(|n| !n.is_empty());
+            let label = name
+                .clone()
+                .unwrap_or_else(|| format!("{hull} '{}'", VARIANTS.get(r.variant as usize).unwrap_or(&"I")));
+            let upgrades = (UPGRADE_LINES.iter().zip(r.upgrades))
+                .filter(|(_, t)| *t > 0.0)
+                .map(|((id, _), t)| ((*id).to_string(), t as usize))
                 .collect();
-            let titled = s.get("title").and_then(Value::as_bool).unwrap_or(false);
             Some(Ship {
-                uid,
+                uid: (r.uid as u64).to_string(),
                 label,
                 named: name.is_some(),
                 name,
                 hull_name: (*hull).into(),
-                value: s.get("value").and_then(Value::as_f64).unwrap_or(0.0),
-                place: if titled { Where::LaidUp } else { Where::Lost },
-                port: s.pointer("/port/name").and_then(Value::as_str).map(String::from),
+                value: if r.value.is_finite() { r.value } else { 0.0 },
+                place: if fleet.book().contains(&r.uid) { Where::LaidUp } else { Where::Lost },
+                port: r.port.as_ref().map(|p| p.name.clone()),
                 upgrades,
-                plaque: s.get("plaque").and_then(Value::as_bool).unwrap_or(false),
+                plaque: r.plaque,
                 ..Default::default()
             })
         };
-        Some(SaveFleet(ships.into_iter().flatten().filter_map(ship).collect()))
+        Some(SaveFleet(fleet.fleet_ships().iter().filter_map(ship).collect()))
     }
 }
 

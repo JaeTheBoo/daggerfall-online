@@ -178,6 +178,50 @@ pub fn refusals(c: &Ctx) -> Refusals {
 #[derive(Default)]
 pub struct FleetHost;
 
+/// A Fleet page press (dfo-ui-world `FleetRequest` by its name, its fields `key=value`) as the host's verb and argument
+/// (`act(uid, verb, arg)`), or None for a press that is not an act.
+pub fn verb_of(verb: &str, args: &[String]) -> Option<(String, &'static str, String)> {
+    let field = |k: &str| args.iter().find_map(|a| a.strip_prefix(k)?.strip_prefix('=')).unwrap_or("").to_string();
+    let (v, arg) = match verb {
+        "Act" => (
+            match field("verb").as_str() {
+                "summon" => "summon",
+                "away" => "away",
+                "repair" => "repair",
+                "yard" => "yard",
+                "hold" => "hold",
+                "deckPlan" => "deckPlan",
+                _ => return None,
+            },
+            String::new(),
+        ),
+        "Refit" => ("refit", field("line")),
+        "Rename" => ("rename", field("name")),
+        "Plaque" => ("plaque", field("show")),
+        "Role" => ("role", field("role")),
+        "Colours" => ("colours", field("design")),
+        "Paint" => ("livery", field("livery")),
+        "Figurehead" => ("figurehead", String::new()),
+        _ => return None,
+    };
+    Some((field("uid"), v, arg))
+}
+
+impl Ctx {
+    /// Her rows in a save's fleet ledger (`modData.Fleet`, src/systems/fleet.js restoreFleetSaveData): her hull, and
+    /// laid up while her title is in the book (fleetHost.js `whereIs`), else away. None for no ship of that number.
+    // shortcut: Come Sail Away and the sea fight run on no online build, so `csa` and `naval` read off, a ship afloat
+    // or packed reads away, and a loan is not read (loanOwed wants the bank's accounts); read them when they run.
+    pub fn of_save(save: &serde_json::Value, uid: &str) -> Option<Ctx> {
+        let mut fleet = dfo_rulesn::fleet::Fleet::default();
+        fleet.restore(save.pointer("/modData/Fleet")?);
+        let uid: f64 = uid.parse().ok()?;
+        let rec = fleet.fleet_ship(uid)?;
+        let at = if fleet.book().contains(&uid) { Where::Laidup } else { Where::Away };
+        Some(Ctx { at, hull: rec.hull as u32, ..Ctx::default() })
+    }
+}
+
 impl FleetHost {
     /// The Fleet page opened.
     pub fn open(&self) -> WinOut {
@@ -200,6 +244,12 @@ impl FleetHost {
         };
         match held {
             Some(line) => WinOut { says: vec![line], ..Default::default() },
+            // `n.openYard(boat)`: the shipwright's window (navalYardWindow.js) over the world
+            None if verb == "yard" => WinOut {
+                says: vec!["The shipwright inspects the ship.".into()],
+                opens: vec![PanelId::Yard],
+                ..Default::default()
+            },
             None => WinOut { intents: vec![ask(SCREEN, verb, &[uid, arg])], ..Default::default() },
         }
     }
@@ -213,6 +263,24 @@ impl FleetHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_press_reads_as_the_hosts_verb_and_a_saves_ship_as_her_rows() {
+        let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let r = |v: &str, a: &[&str]| verb_of(v, &args(a));
+        assert_eq!(r("Act", &["uid=7", "verb=summon"]), Some(("7".into(), "summon", String::new())));
+        assert_eq!(r("Refit", &["uid=7", "line=hull"]), Some(("7".into(), "refit", "hull".into())));
+        assert_eq!(r("Paint", &["uid=7", "livery=None"]), Some(("7".into(), "livery", "None".into())));
+        assert_eq!(r("Act", &["uid=7", "verb=fly"]), None);
+        assert_eq!(r("summon", &["7", ""]), None, "the host's own ask is not pressed again");
+        let save = serde_json::json!({ "modData": { "Fleet": { "ships": [
+            { "uid": 7, "hull": 2, "title": true }, { "uid": 8, "hull": 0 } ] } } });
+        let c = Ctx::of_save(&save, "7").expect("ship 7");
+        assert_eq!((c.at, c.hull, c.csa), (Where::Laidup, 2, false));
+        assert_eq!(Ctx::of_save(&save, "8").map(|c| c.at), Some(Where::Away));
+        assert!(Ctx::of_save(&save, "9").is_none());
+        assert_eq!(refusals(&c).summon.as_deref(), Some("Come Sail Away is not running."));
+    }
 
     #[test]
     fn the_compass_eighths_read_map_y_south() {
@@ -236,6 +304,8 @@ mod tests {
             FleetHost.act("u1", "refit", "hull", &c).says,
             vec!["This ship was bought on credit. Pay the 300 gold owed to Wayrest first.".to_string()]
         );
+        let yard = FleetHost.act("u1", "yard", "", &Ctx { naval: true, ..c.clone() });
+        assert_eq!((yard.says.len(), yard.opens.clone()), (1, vec![PanelId::Yard]));
         assert_eq!(
             FleetHost.act("u1", "hold", "", &Ctx { hull: 0, ..c }).says,
             vec!["Rowboats have no hold.".to_string()]
