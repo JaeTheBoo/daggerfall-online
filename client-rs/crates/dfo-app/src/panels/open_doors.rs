@@ -184,6 +184,8 @@ pub struct Doors {
     /// frame; and the record whose page already opened, so it opens once.
     pub forage: Option<(f64, Option<String>)>,
     forage_shown: Option<(f64, Option<String>)>,
+    /// tradeSession.js open(session): the session whose window already opened, so it opens once.
+    trade_shown: Option<String>,
 }
 
 impl Doors {
@@ -200,6 +202,7 @@ impl Doors {
             asked: None,
             forage: None,
             forage_shown: None,
+            trade_shown: None,
         }
     }
 
@@ -213,6 +216,12 @@ impl Doors {
             open.push(PanelId::AskBox);
         }
         self.asked = rows;
+        // world.js createTradeManager open: a new session puts the trade window up (townTalk.pushOverlay)
+        let sid = feed.player_trade.as_ref().map(|t| t.0.clone());
+        if sid.is_some() && sid != self.trade_shown {
+            open.push(PanelId::PlayerTrade);
+        }
+        self.trade_shown = sid;
         // foragingWait.js tick -> open: a pending wait (the foraging tool's, or one a save brought) opens its page
         // shortcut: the client cannot write the record back (intents only), so a record opens its page once; upgrade
         // when the wait's end reaches the entity.
@@ -338,6 +347,7 @@ pub fn opens_over(id: PanelId) -> bool {
             | PanelId::PvpMenu
             | PanelId::IconPicker
             | PanelId::PackPick
+            | PanelId::PlayerTrade
     )
 }
 

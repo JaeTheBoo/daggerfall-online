@@ -815,8 +815,8 @@ mod tests {
         b.settled(&rb, "A");
         let pa = a.pack.as_ref().unwrap();
         let pb = b.pack.as_ref().unwrap();
-        let n = |p: &Box<dyn TradePack + Send>| p.have(7).unwrap_or(0);
-        assert_eq!((n(pa), n(pb)), (0, 1), "one copy in all, with the receiver");
+        let n = |p: &dyn TradePack| p.have(7).unwrap_or(0);
+        assert_eq!((n(pa.as_ref()), n(pb.as_ref())), (0, 1), "one copy in all, with the receiver");
         assert_eq!((pa.gold(), pb.gold()), (20, 30));
         assert_eq!(a.session.as_ref().unwrap().phase, "done");
     }

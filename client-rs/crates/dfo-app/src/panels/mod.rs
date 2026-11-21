@@ -37,6 +37,7 @@ pub mod openers;
 pub mod packpick_open; // pkg-panels-open
 pub mod pads;
 pub mod panes;
+pub mod player_trade_open; // pkg-panels-open
 pub mod rest_open; // pkg-panels-open
 pub mod revenant_rows; // pkg-dungeon-windows
 pub mod rumour_open; // pkg-panels-open
@@ -200,6 +201,7 @@ panel_ids! {
     MagicItem = "magicitem", // pkg-panels-open
     SpellMaker = "spellmaker", // pkg-panels-open
     PackPick = "packpick", // pkg-panels-open
+    PlayerTrade = "playertrade", // pkg-panels-open
     // pkg-winrows-reach2
     StartChoice = "startchoice",
     // pkg-dungeon-windows

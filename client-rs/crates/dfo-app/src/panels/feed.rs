@@ -214,6 +214,8 @@ pub struct Feed {
     pub shipyard: S<dyn ShipyardState>,
     /// A peer's profile card: their socket id and what the world answered.
     pub profile_card: Option<(String, ProfileView)>,
+    /// The player trade window (enhancedPlayerTrade.js): the session id and the frame it draws. // pkg-panels-open
+    pub player_trade: Option<(String, Box<dfo_ui_enhanced::goods::player_trade::PlayerTradeData>)>, // pkg-panels-open
     pub stats_card: Option<StatsView>,
     pub sky: S<dyn SkyState>,
     /// arenaGate.js atGate: outdoors near the Arena's Herald.

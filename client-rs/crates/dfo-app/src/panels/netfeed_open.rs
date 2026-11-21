@@ -53,6 +53,7 @@ pub fn fill_open(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     if let Some(e) = rows.entity.filter(|_| world.open.trade.session.is_some()) {
         world.open.trade.pack = Some(Box::new(dfo_net::ui::trade_pack_open::EntityPack::new(e.clone())));
     }
+    feed.player_trade = trade_window(world, rows.entity);
     feed.peer_menu = peer_in_front(world).map(|peer| {
         let trade = world.open.trade.actions_for(&peer);
         // world.js peerActsFor: the social picture's actionsFor, Inspect always
@@ -233,4 +234,68 @@ mod duel_wall_tests {
         wall_duel(&mut a, None);
         assert!(a.is_none());
     }
+}
+
+/// playerTradeDoor.js createPlayerTradeWindow's frame: the live session (or the one just over, for its last word),
+/// my pack less what I offer, my offer, theirs and the footer's status line.
+fn trade_window(
+    world: &NetWorld,
+    entity: Option<&serde_json::Value>,
+) -> Option<(String, Box<dfo_ui_enhanced::goods::player_trade::PlayerTradeData>)> {
+    use dfo_net::ui::trade_pack_open::key_of;
+    use dfo_ui_enhanced::goods::common::ItemLine;
+    use dfo_ui_enhanced::goods::player_trade::{status_text, Phase, PlayerTradeData};
+    use serde_json::Value;
+    let s = world.open.trade.session.as_ref()?;
+    let line = |id: u64, it: &Value, n: Option<i64>| ItemLine {
+        id,
+        name: it["shortName"].as_str().or(it["name"].as_str()).unwrap_or("Item").to_string(),
+        stack: n.or(it["stackCount"].as_i64()).filter(|n| *n > 1).map(|n| n as u32),
+        weight: it["weightKg"].as_f64().unwrap_or(0.0),
+        ..ItemLine::default()
+    };
+    let items = entity.and_then(|e| e["items"].as_array()).cloned().unwrap_or_default();
+    let keyed: Vec<(u64, &Value)> = items.iter().enumerate().map(|(i, it)| (key_of(i, it), it)).collect();
+    // the window hides offered pieces from my pack column (stagedItems)
+    let pack = keyed
+        .iter()
+        .filter(|(k, it)| !s.mine.iter().any(|m| m.0 == *k) && it["equipSlot"].is_null())
+        .map(|(k, it)| line(*k, it, None))
+        .collect();
+    let offer = s
+        .mine
+        .iter()
+        .filter_map(|(k, n)| keyed.iter().find(|e| e.0 == *k).map(|(_, it)| line(*k, it, Some(*n))))
+        .collect();
+    let theirs = s.their_items.iter().enumerate().map(|(i, it)| line(i as u64, it, None)).collect();
+    let phase = match s.phase {
+        "committing" => Phase::Committing,
+        "done" => Phase::Done,
+        "cancelled" => Phase::Cancelled,
+        _ => Phase::Open,
+    };
+    let peer = world.open.name_of(&s.peer);
+    let range = dfo_economy::trade::TRADE_RANGE_M as u32;
+    let status = status_text(phase, &s.last, s.withdrawing(), s.both_locked(), s.my_lock, &peer, range);
+    let purse = entity.and_then(|e| e["goldPieces"].as_f64()).unwrap_or(0.0).max(0.0) as u64;
+    let d = PlayerTradeData {
+        peer,
+        tab: 0,
+        pack,
+        offer,
+        theirs,
+        my_gold: s.my_gold.to_string(),
+        purse,
+        their_gold: s.their_gold.max(0) as u64,
+        my_lock: s.my_lock,
+        their_lock: s.their_lock,
+        my_confirm: s.my_confirm,
+        both_locked: s.both_locked(),
+        has_content: s.has_content(),
+        withdrawing: s.withdrawing(),
+        phase,
+        status,
+        selected: None,
+    };
+    Some((s.sid.clone(), Box::new(d)))
 }

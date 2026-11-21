@@ -22,6 +22,7 @@ use super::{arena2_palette, arena2_read, ask, req, Feed, Out, PCtx, PEv, Panel, 
 pub fn make(id: PanelId, f: &Feed, _p: &Player) -> Option<Box<dyn Panel>> {
     Some(match id {
         PanelId::PackPick => Box::new(super::packpick_open::make()), // pkg-panels-open
+        PanelId::PlayerTrade if f.player_trade.is_some() => Box::new(super::player_trade_open::make()), // pkg-panels-open
         PanelId::Professions if f.professions.is_some() => {
             // At a station the key lands on the Crafting page (src/ui/professions/profPages.js professionsKeyAt).
             let at_station = f.professions.as_deref().is_some_and(|s| s.station_here());

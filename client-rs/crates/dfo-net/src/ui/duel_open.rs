@@ -207,7 +207,7 @@ impl DuelBook {
         if !self.mgr.fighting(&self.env) {
             return false;
         }
-        let miss = !(dmg > 0.0);
+        let miss = dmg.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater);
         let mut body = extra;
         body.insert("by".into(), by.into());
         body.insert("p".into(), serde_json::json!(p));
@@ -223,7 +223,10 @@ impl DuelBook {
     /// pvpCastFrame's body). False when it is not my opponent or did no harm.
     pub fn spell_out(&mut self, peer: &str, harm: f64, frame: serde_json::Map<String, Value>, now: f64) -> bool {
         self.env.now = now;
-        if !self.mgr.fighting(&self.env) || self.mgr.opponent() != Some(peer) || !(harm > 0.0) {
+        if !self.mgr.fighting(&self.env)
+            || self.mgr.opponent() != Some(peer)
+            || harm.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
+        {
             return false;
         }
         let n = self.mgr.blow(&mut self.env, "spell", &frame);
