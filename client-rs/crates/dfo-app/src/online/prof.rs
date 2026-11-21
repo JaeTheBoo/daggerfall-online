@@ -145,14 +145,14 @@ impl Hall {
         }
     }
 
-    /// The Hall over the pack `items` (profPages.js `disenchantableOf`).
-    pub fn pack(self, items: &[Value]) -> Hall {
+    /// The Hall over the pack `items` (profPages.js `disenchantableOf`), none a kept act holds (`pieceKept`).
+    pub fn pack(self, items: &[Value], kept: &dyn Fn(&str) -> bool) -> Hall {
         let disenchanter = self
             .tracks
             .get("enchanting")
             .map(|t| dfo_trades::professions::law::specs_at(t).0)
             .is_some_and(|s| s.as_str() == Some(dfo_magic::alchemy::DISENCHANTER));
-        Hall { disenchantable: disenchantable_of(items, disenchanter), ..self }
+        Hall { disenchantable: disenchantable_of(items, disenchanter, kept), ..self }
     }
 
     /// The Hall with a work's act in the hand (prof_craft.rs `chisel_panel`).
@@ -372,14 +372,17 @@ pub fn piece_points(recipe: &str) -> f64 {
 }
 
 /// profPages.js `disenchantableOf`: the pack's crafted pieces (a provenance and a recipe), none the table refuses or
-/// a lock holds, each with its points' Essence; a piece of none left out.
-// shortcut: a piece a kept act holds (`pieceKept`) is not read; the service refuses it.
-pub fn disenchantable_of(items: &[Value], disenchanter: bool) -> Vec<(String, String, f64)> {
+/// a lock holds and no kept act holds (`kept`), each with its points' Essence; a piece of none left out.
+pub fn disenchantable_of(
+    items: &[Value],
+    disenchanter: bool,
+    kept: &dyn Fn(&str) -> bool,
+) -> Vec<(String, String, f64)> {
     let rules = crate::itemart::rules();
     items
         .iter()
         .filter_map(|v| {
-            let prov = v.get("provenance").and_then(Value::as_str).filter(|p| !p.is_empty())?;
+            let prov = v.get("provenance").and_then(Value::as_str).filter(|p| !p.is_empty() && !kept(p))?;
             let recipe = v.get("recipe").and_then(Value::as_str)?;
             let it = dfo_items::Item(v.as_object()?.clone());
             if dfo_economy::trade_modes::trade_refusal(rules, Some(&it), &[]).is_some()

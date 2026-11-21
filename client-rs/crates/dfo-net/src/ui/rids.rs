@@ -85,6 +85,14 @@ impl RidKeep {
         Some(body)
     }
 
+    /// marketBook.js and writBook.js `holdsPiece`: a kept act's request names the piece `provenance` (a listing or a
+    /// fulfilment not yet answered).
+    pub fn holds_piece(&self, provenance: &str) -> bool {
+        self.kept
+            .values()
+            .any(|k| k.body.as_ref().and_then(|b| b.get("provenance")).and_then(Value::as_str) == Some(provenance))
+    }
+
     /// A fresh id the book does not keep (src/scenes/world.js's patron bid, `mintMarksRid()` a press). None when no id can be
     /// drawn.
     pub fn fresh(&mut self, kind: RidKind) -> Option<String> {
@@ -184,5 +192,13 @@ mod tests {
         let a = k.once_within('k', "c|bid", 1000.0, 600_000.0).unwrap();
         assert_eq!(k.once_within('k', "c|bid", 601_000.0, 600_000.0).unwrap(), a);
         assert_ne!(k.once_within('k', "c|bid", 601_001.0, 600_000.0).unwrap(), a);
+    }
+
+    #[test]
+    fn a_kept_act_holds_the_piece_its_request_names() {
+        let mut k = RidKeep { fixed: Some([1; 15]), ..RidKeep::default() };
+        assert!(!k.holds_piece("p1"));
+        k.kept_body('k', "list|p1", |rid| serde_json::json!({ "rid": rid, "provenance": "p1" }));
+        assert!(k.holds_piece("p1") && !k.holds_piece("p2"));
     }
 }
