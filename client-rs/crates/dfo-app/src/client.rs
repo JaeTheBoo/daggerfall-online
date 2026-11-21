@@ -1265,10 +1265,14 @@ impl Client {
         let here = ground.map(|g| g.pixel_at(self.cam.eye)).map(|(x, y)| i64::from(dfo_intent::world_pixel_key(x, y)));
         self.scenes3.town_map_id = here.and_then(|k| self.scenes3.towns.get(&k).copied());
         // hosts3-gaps3: blockAhead's worker reads the neighbour towns' outlines about the player's pixel; the roads'
-        // worker is pumped, and the pixels a landing sweeps wait on a rebuild queue the stream does not have yet
+        // worker is pumped, and the pixels a landing sweeps go through the ground's rebuild door
         let at3 = ground.map(|g| g.pixel_at(self.cam.eye));
         self.scenes3.town_meets.step(at3);
-        let _rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        let rebuild3 = self.scenes3.land_step(at3, ground.into_iter().flat_map(|g| g.held_pixels().map(|(p, _)| p)));
+        if let Some(g) = self.loaded.as_mut().and_then(|l| l.ground.as_mut()) {
+            g.rebuild_pixels(&rebuild3.near.iter().chain(&rebuild3.far).map(|&[x, y]| (x, y)).collect::<Vec<_>>());
+        }
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
         let trees3 = ground
             .zip(at3)
             .filter(|_| self.scenes3.trees.door)
@@ -1676,6 +1680,8 @@ impl Client {
         self.panels.watch(player, skin, free);
         self.panels.frame(dt, player, self.screens.art.as_ref(), skin, &self.screens.store);
         let covered = !free || self.panels.is_open();
+        // hosts3-gaps5: the forecast line to the travel view's sky slot
+        self.panels.layers.forecast.clone_from(&self.scenes3.forecast_line);
         self.panels.layers.frame(dt, &mut self.panels.feed, covered);
         let store = &mut self.screens.store;
         for (key, value) in self.panels.prefs.drain(..) {

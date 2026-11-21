@@ -131,8 +131,8 @@ pub struct NetWorld {
     pub roll_members: Option<Vec<crate::roll_tracker::Member>>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`).
-pub const SCENE3_WORDS: [&str; 2] = ["onWildRef", "onWildRoom"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`).
+pub const SCENE3_WORDS: [&str; 3] = ["onWildRef", "onWildRoom", "onSerpent"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
@@ -871,7 +871,13 @@ impl WorldSource for NetWorld {
                     if let Intent::UseItem { item } = act {
                         self.trade.used.push(*item); // pkg-panels-trade
                     }
-                    self.acts.push(act.clone());
+                    // mountRig.js onMode: the mode is set on this client; the saddle panel reads it off the view
+                    if let Intent::Ui(a) = act {
+                        if (a.screen.as_str(), a.verb.as_str()) == ("transport", "Mode") {
+                            self.view.transport = a.args.first().cloned().unwrap_or_default();
+                        }
+                    }
+                    self.acts.push(act.clone())
                 }
             }
         }
@@ -961,6 +967,20 @@ mod tests {
         let m = w.motor_input();
         assert_eq!((m.forward, m.jump), (-1.0, false), "keys hold, a jump is one tick");
         assert_eq!(w.view().pose.yaw, 0.5, "a look that is not a number is no look");
+    }
+
+    #[test]
+    fn the_transport_windows_mode_stands_in_the_view() {
+        let mut w = NetWorld::new();
+        assert_eq!(w.view().transport, "", "on foot");
+        let mode =
+            |m: &str| Intent::Ui(UiAsk { screen: "transport".into(), verb: "Mode".into(), args: vec![m.into()] });
+        w.tick(1.0 / 60.0, &[mode("Cart")]);
+        assert_eq!(w.view().transport, "Cart");
+        assert_eq!(w.take_acts(), vec![mode("Cart")], "the ask still goes its way");
+        let other = Intent::Ui(UiAsk { screen: "bank".into(), verb: "Mode".into(), args: vec!["Horse".into()] });
+        w.tick(1.0 / 60.0, &[other]);
+        assert_eq!(w.view().transport, "Cart", "another window's Mode is not the transport's");
     }
 
     #[test]
