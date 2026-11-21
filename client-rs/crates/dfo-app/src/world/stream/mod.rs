@@ -7,6 +7,7 @@
 //! there and stands it afresh, as the JS's destroyPixel and buildPixel do for a rebuild.
 
 pub mod budget;
+pub mod living;
 pub mod midring;
 pub mod ocean_holes;
 pub mod poi;
@@ -20,6 +21,7 @@ use dfo_render::SceneData;
 use crate::exterior::Ground;
 use crate::world::TextureData;
 use budget::FrameFit;
+use living::{LivingFeed, TownEvent};
 use ocean_holes::OceanHoles;
 use poi::PoiStand;
 
@@ -64,6 +66,8 @@ pub trait PixelHost {
 pub struct Hosts {
     pub ocean_holes: OceanHoles,
     pub poi: PoiStand,
+    /// The living world's towns, handed on through [`Hosts::towns`].
+    pub living: LivingFeed,
     frame_start: Option<Instant>,
     frame_ms: f64,
     /// The ground's last scene with the mid ring, before the hosts' meshes: a host that changes alone (a POI's bytes
@@ -74,6 +78,16 @@ pub struct Hosts {
 }
 
 impl Hosts {
+    /// The stream's hosts; `arena2` serves the living world's town reads.
+    pub fn new(arena2: Option<std::path::PathBuf>) -> Hosts {
+        Hosts { living: LivingFeed::new(arena2), ..Hosts::default() }
+    }
+
+    /// The towns stood and dropped on the stream's pixels since the last call (for crate::hosts::living).
+    pub fn towns(&mut self) -> Vec<TownEvent> {
+        self.living.take()
+    }
+
     /// A frame starts (`dt` seconds since the last): the slice is sized against it.
     pub fn frame(&mut self, dt: f64) {
         self.frame_start = Some(Instant::now());
@@ -84,6 +98,7 @@ impl Hosts {
     pub fn new_place(&mut self) {
         self.ocean_holes = OceanHoles::default();
         self.poi.new_place();
+        self.living.new_place();
         self.base = None;
     }
 
@@ -96,7 +111,7 @@ impl Hosts {
         let fit = FrameFit { interval_ms: self.frame_ms, busy_ms, ..Default::default() };
         let fresh = if settle { g.settle() } else { g.follow(eye, fit)? };
         let events = g.take_events();
-        dispatch(&events, |p| g.built(p), &mut [&mut self.ocean_holes, &mut self.poi]);
+        dispatch(&events, |p| g.built(p), &mut [&mut self.ocean_holes, &mut self.poi, &mut self.living]);
         let mut textures = Vec::new();
         let ground_moved = fresh.is_some();
         if let Some((mut scene, t)) = fresh {
