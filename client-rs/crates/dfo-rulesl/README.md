@@ -14,6 +14,7 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 | `caravan` | src/scenes/caravanHost.js createCaravanHost `offers` (the door's choices), `nextStop`, `travel`'s contract minute; src/scenes/world.js `travelWith` (the offline journey's clock and set-down) | `d_caravan` (the real host driven); `travel_with` unit tests (a world.js closure) |
 | `lefay` | src/world/lefayMonument.js LEFAY_TEXT, STEWART_TEXT, LEFAY_ROWS, the keys, isLefayTown, isStewartSlice, discCells, lefaySpot, northEntrance, lefaySpotOf (over the built walk grid), STEWART_AT, stewartSpot, monumentSpotOf, carveLefay | `e_lefay` (grids laid by the real CityNavigation) |
 | `raid_sites` | src/scenes/raidSitesHost.js gridStreets, streetCellAt, streetEdgeCell, createRaidSites `reachable` | `f_raid` (`reachable` on the real host) |
+| `route_ahead` | src/scenes/overworldForecastHost.js wayAhead, `begin`'s stretch minutes, `changeAt`, the route pass of `line` | `g_forecast` (wayAhead); unit tests for the pass, `changeAt` and the stretch minutes (closures of the host) |
 
 ## PORTED ELSEWHERE
 
@@ -34,6 +35,9 @@ The rules the scene hosts handed back in the hosts3 round. `conformance/dfo-rule
 
 - src/world/lefayMonument.js's stone and flowers: the pictures `dfo_scene::lefay`; the boxes, steps and the flowers'
   rest (tossRest, flowerPlace, tossPoint) `dfo_hosts::land::monument`.
+
+- src/systems/weather/owForecast.js (samples, minutes along, the verdict and its lines, the pace meter):
+  `dfo_travel::ow_forecast`; src/systems/travel/travelRoute.js wayStillToWalk: `dfo_travel::route::way_still_to_walk`.
 
 ## CLIENT-DECIDES
 
