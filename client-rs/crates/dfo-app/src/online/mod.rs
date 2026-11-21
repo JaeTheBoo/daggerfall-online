@@ -51,6 +51,17 @@ pub fn kept_session() -> bool {
     dfo_net::identity::stored_session(&*store()).is_some()
 }
 
+/// A source the client can also reach as itself (the online one's frame hooks): any [`WorldSource`].
+pub trait AppSource: WorldSource + std::any::Any {
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any;
+}
+
+impl<T: WorldSource + 'static> AppSource for T {
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
+    }
+}
+
 /// The client's source while online.
 pub struct OnlineWorld {
     pub world: NetWorld,
@@ -60,8 +71,9 @@ pub struct OnlineWorld {
     collider: Collider,
     origin: Option<(i32, i32)>,
     born: Instant,
-    /// The panes' rows the net world fills (panels/netfeed.rs), handed to the window through the front.
-    panes: crate::panels::feed::Feed,
+    /// The stream's online calls (world/stream/online.rs) and their HTTP client.
+    stream: crate::world::stream::online::StreamOnline,
+    http: reqwest::Client,
 }
 
 impl OnlineWorld {
@@ -91,7 +103,8 @@ impl OnlineWorld {
             collider: Collider::new(),
             origin: None,
             born: Instant::now(),
-            panes: crate::panels::feed::Feed::default(),
+            stream: Default::default(),
+            http: reqwest::Client::new(),
         }
     }
 
@@ -147,6 +160,46 @@ impl OnlineWorld {
     }
 }
 
+/// The longest the window waits on the stream's calls in one frame.
+const STREAM_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
+
+impl OnlineWorld {
+    /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows into
+    /// its feed (panels/netfeed.rs) and the stream's online calls over its hosts (world/stream/online.rs).
+    pub fn frame_hooks(
+        &mut self,
+        doors: &mut crate::host::doors::Doors,
+        feed: &mut crate::panels::feed::Feed,
+        hosts: &mut crate::world::stream::Hosts,
+    ) {
+        for (setter, v) in self.driver.served.drain(..) {
+            doors.serve(setter, &v);
+        }
+        // shortcut: no served entity, guild view or home row reaches the online build yet, so only the ask box fills
+        crate::panels::netfeed::fill(feed, &mut self.world, &crate::panels::netfeed::PaneRows::default());
+        if self.driver.place.is_none() {
+            return;
+        }
+        let store = self.driver.store();
+        let session = dfo_net::identity::stored_session(store);
+        let on = crate::world::stream::online::Online {
+            client: &self.http,
+            account: self.driver.account(),
+            who: dfo_net::account_routes::Who::Stored(store),
+            base: Some(&self.driver.account().base),
+            store,
+            character: self.driver.picked.as_ref().map(|r| r.id.clone()),
+            account_id: session.and_then(|s| s["id"].as_str().map(str::to_string)),
+            dungeon: None,
+        };
+        let wall = || driver_wall_s() * 1000.0;
+        // shortcut: the stream's calls are awaited in the frame (a POI feed read, a profession ask), so a slow service
+        // holds the window up to STREAM_WAIT; split world/stream/online.rs into asks and answers to run them beside it.
+        let pump = self.stream.pump(&mut self.world, hosts, &on, &wall);
+        let _ = self.driver.block_on(tokio::time::timeout(STREAM_WAIT, pump));
+    }
+}
+
 fn driver_wall_s() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
 }
@@ -159,9 +212,6 @@ impl WorldSource for OnlineWorld {
         self.driver.pump(&mut self.world, now);
         self.driver.send_acts(&mut self.world, &mut self.books, now);
         self.step(dt, now);
-        // shortcut: no served entity, guild view or home row reaches the online build yet, so only the ask box fills
-        crate::panels::netfeed::fill(&mut self.panes, &mut self.world, &crate::panels::netfeed::PaneRows::default());
-        self.driver.front().lock().ask_box = self.panes.ask_box.take();
     }
 
     fn view(&self) -> &WorldView {
@@ -324,7 +374,11 @@ mod tests {
         assert_eq!(w.view().place, Some(place.clone()));
         let opened = relay.out.lock().unwrap()[0].clone();
         assert_eq!(opened, json!({"op": "open", "sock": 1, "url": "wss://relay.replay.invalid/room/world:13,21"}));
-        assert!(w.driver.doors.server_holds_foes_here(), "the doors stand in the cell room, which the seat serves");
+        let mut doors = crate::host::doors::Doors::default();
+        for (setter, v) in w.driver.served.drain(..) {
+            doors.serve(setter, &v);
+        }
+        assert!(doors.server_holds_foes_here(), "the doors stand in the cell room, which the seat serves");
 
         // 3. enter: the relay's hello with the minted token, its welcome naming the game server, the seat's hello
         w.arrived(&place, Pose { eye: [0.0, 1.6, 0.0], yaw: 0.0, pitch: 0.0 });

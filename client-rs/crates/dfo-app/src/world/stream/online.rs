@@ -30,15 +30,11 @@ pub struct Online<'a> {
 }
 
 /// The driver's own memory: when each asset that failed was last asked.
-// shortcut: the app drives no NetWorld yet (dfo-app runs the offline viewer); the online driver owns one of these
-// and calls `pump` once a frame. Drop the allow when it does.
-#[allow(dead_code)]
 #[derive(Default)]
 pub struct StreamOnline {
     tried: HashMap<String, f64>,
 }
 
-#[allow(dead_code)]
 impl StreamOnline {
     /// One frame's calls at `now()` (ms, the wall clock).
     pub async fn pump(&mut self, world: &mut NetWorld, hosts: &mut Hosts, on: &Online<'_>, now: &dyn Fn() -> f64) {

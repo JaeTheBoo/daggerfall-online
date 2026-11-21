@@ -108,9 +108,9 @@ pub struct Driver {
     /// The relay room joined.
     pub room: Option<String>,
     front: Front,
-    /// The served doors (host/doors.rs): the room stood in, whether the seat serves the open world, the curse book's
-    /// ask again.
-    pub doors: crate::host::doors::Doors,
+    /// The rows the sessions serve the client's doors (host/doors.rs `Doors::serve`, by the JS setter's name): the
+    /// room stood in, whether the seat serves the open world.
+    pub served: Vec<(&'static str, Value)>,
 }
 
 /// A fresh token of `n` characters from [A-Za-z0-9] (`peerId`, `peerSecret`: minted once a run, the tab's life).
@@ -177,7 +177,7 @@ impl Driver {
             place: None,
             room: None,
             front,
-            doors: crate::host::doors::Doors::default(),
+            served: Vec::new(),
         };
         // a session kept from an earlier run is tried first (storedSession): the list says whether it still holds
         if d.secret().is_some() {
@@ -250,15 +250,19 @@ impl Driver {
         }
         self.pump_relay(world, now);
         self.pump_gs(world, now);
-        if let Some(Intent::Ui(ask)) = self.doors.frame(wall_ms()) {
-            let links: Vec<&RelaySession> = self.relay.iter().collect();
-            let route = world.route_ui(&ask, &links);
-            self.send_route(route, now);
-        }
     }
 
-    pub fn front(&self) -> &Front {
-        &self.front
+    pub fn account(&self) -> &Account {
+        &self.account
+    }
+
+    pub fn store(&self) -> &dyn Storage {
+        &*self.store
+    }
+
+    /// Run `f` to its end on the runtime, the window's thread waiting.
+    pub fn block_on<F: std::future::Future>(&self, f: F) -> F::Output {
+        self.rt.block_on(f)
     }
 
     fn heard(&mut self, done: Done, world: &mut NetWorld, now: f64) {
@@ -359,7 +363,7 @@ impl Driver {
             Some(Box::new(self.minter.clone())),
         );
         relay.join(&room, None, now);
-        self.doors.serve("setStoodRoom", &json!(room));
+        self.served.push(("setStoodRoom", json!(room)));
         self.relay = Some(relay);
         self.room = Some(room);
         // shortcut: the hello's stats are the motor's defaults, not the save's live Speed, Running and Swimming
@@ -442,7 +446,7 @@ impl Driver {
         let room = g.room().map(str::to_string);
         for ev in g.take_events() {
             if let GsEvent::CellsServed(on) = &ev {
-                self.doors.serve("setCellsServed", &json!(on));
+                self.served.push(("setCellsServed", json!(on)));
             }
             world.heard_gs(room.as_deref(), ev);
         }

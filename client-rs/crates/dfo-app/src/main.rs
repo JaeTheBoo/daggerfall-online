@@ -514,7 +514,7 @@ impl App {
         let a = &self.args;
         let online = !a.offline && a.snapshot.is_none() && (a.online || (a.place.is_none() && online::kept_session()));
         let front = online.then(online::front::Front::default);
-        let world: Box<dyn dfo_intent::WorldSource> = match &front {
+        let world: Box<dyn online::AppSource> = match &front {
             Some(f) => Box::new(online::OnlineWorld::live(f.clone()).map_err(|e| format!("online: {e}"))?),
             None => Box::new(source(&self.args)),
         };

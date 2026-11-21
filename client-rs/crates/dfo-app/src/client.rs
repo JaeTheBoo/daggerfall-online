@@ -10,7 +10,7 @@
 
 use std::path::PathBuf;
 
-use dfo_intent::{Event, Place, Pose, WorldSource};
+use dfo_intent::{Event, Place, Pose};
 use dfo_render::{
     wgpu, BlendedBatch, Camera, FlatBlend, FxFrame, Gpu, Lighting, Renderer, SceneData, SkyPanorama, WaterSheet,
 };
@@ -41,7 +41,7 @@ const SOUND_ARENA_FANFARE_LEVEL_UP: u32 = 32;
 const SOUND_LEVEL_UP: u32 = 96;
 
 pub struct Client {
-    pub source: Box<dyn WorldSource>,
+    pub source: Box<dyn crate::online::AppSource>,
     arena2: Option<PathBuf>,
     /// An exterior stands on its map pixel's ground (`--place`), or alone (`--town`).
     ground: bool,
@@ -130,7 +130,7 @@ impl Client {
     pub fn new(
         gpu: &Gpu,
         format: wgpu::TextureFormat,
-        source: Box<dyn WorldSource>,
+        source: Box<dyn crate::online::AppSource>,
         arena2: Option<PathBuf>,
         ground: bool,
         aspect: f32,
@@ -400,6 +400,9 @@ impl Client {
         let dt = if dt.is_finite() { dt.clamp(0.0, MAX_DT) } else { 0.0 };
         self.clock_ms += dt * 1000.0;
         self.stream.frame(dt);
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            o.frame_hooks(&mut self.doors, &mut self.panels.feed, &mut self.stream);
+        }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
         for i in self.screens.intents.drain(..).chain(self.panels.intents.drain(..)) {
@@ -698,9 +701,6 @@ impl Client {
             let (sy, cy) = (pose.yaw as f64).sin_cos();
             let (sp, cp) = (pose.pitch as f64).sin_cos();
             a.reveal.tick(&mut a.world, dt, pose.eye.map(f64::from), [sy * cp, sp, cy * cp]);
-        }
-        if let Some(f) = &self.front {
-            self.panels.feed.ask_box = f.lock().ask_box.clone();
         }
         let player = Ctx::of(&*self.source).player;
         let free = !self.screens.is_open();
@@ -1126,7 +1126,7 @@ fn swap_twin(up: Option<Screen>, key: Option<Screen>) -> Option<Screen> {
 mod tests {
     use super::*;
     use crate::input::Button;
-    use dfo_intent::{Intent, WorldView};
+    use dfo_intent::{Intent, WorldSource, WorldView};
     use std::sync::{Arc, Mutex};
 
     /// A source that keeps every tick's intents and walks its eye a metre a tick.
