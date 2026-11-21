@@ -228,6 +228,25 @@ impl OnlineWorld {
         (me, std::mem::take(&mut self.driver.wref))
     }
 
+    // pkg-staff feed
+    /// The staff hosts' online rows (src/scenes/world.js's staff wiring): the hub's staff words since the last take, my
+    /// glyphs as the service stated them (src/systems/ownGlyphs.js `ownGlyphs`: the stored session's `glyphs`, strings
+    /// alone), and the hub's last search answer (src/net/online.js `hubFound`, `{ q, l }`).
+    pub fn staff_rows(&mut self) -> (driver::StaffWords, Vec<String>, Option<serde_json::Value>) {
+        let words = std::mem::take(&mut self.driver.staff);
+        let glyphs = dfo_net::identity::stored_session(&*self.driver.shared_store())
+            .and_then(|s| s.get("glyphs").and_then(|g| g.as_array()).cloned())
+            .map(|g| g.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
+            .unwrap_or_default();
+        let found = self
+            .driver
+            .relay
+            .as_ref()
+            .and_then(|r| r.orders.hub_found.as_ref())
+            .map(|(q, l, _)| serde_json::json!({ "q": q, "l": l }));
+        (words, glyphs, found)
+    }
+
     /// The aura and the Aura Armory kit the service last stated this player wears (src/systems/ownGlyphs.js `ownAura`,
     /// `ownArmory`): the stored session's word, each one that exists or none.
     pub fn own_aura(&self) -> (Option<String>, Option<String>) {

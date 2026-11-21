@@ -598,6 +598,14 @@ impl Client {
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
         }
+        // pkg-staff feed: the hub's staff words, my glyphs, the hub's search answer and where I stand, for the staff
+        // hosts (src/scenes/world.js's staff wiring). The relay and the hub decide who is staff; this only carries words.
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let (words, glyphs, found) = o.staff_rows();
+            let st = &mut self.combat.feed.staff;
+            (st.frozen, st.nudged, st.follow_words) = (words.frozen, words.nudged, words.follow);
+            (st.glyphs, st.hub_found) = (glyphs, found);
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,
@@ -605,6 +613,23 @@ impl Client {
             Some(Place::Exterior { .. }) => dfo_net::gs_hosts::Mode::Exterior,
             _ => dfo_net::gs_hosts::Mode::Other,
         });
+        // pkg-staff feed: the page's mode and my map pixel, and the place key of the two (src/scenes/staffFollowHost.js
+        // staffFollowOnPage `where`: `${mode()}|${pixel().x},${pixel().y}`)
+        {
+            let v = self.source.view();
+            let mode = match v.place {
+                Some(Place::Exterior { .. }) => "exterior",
+                Some(Place::Dungeon { .. }) => "dungeon",
+                Some(_) => "interior",
+                None => "",
+            };
+            let pixel = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.pixel_at(v.pose.eye));
+            let st = &mut self.combat.feed.staff;
+            st.pixel = pixel.or(st.pixel);
+            let (x, y) = st.pixel.unwrap_or((0, 0));
+            st.where_key = format!("{mode}|{x},{y}");
+            st.mode = mode.into();
+        }
         self.combat.feed.fight.held = overlay;
         self.combat.feed.sea.flag_boats = self.world.boats.as_ref().map(|b| b.flag_boats()).unwrap_or_default();
         self.combat.feed.sea.flags_shown = outside;
