@@ -36,6 +36,9 @@ pub struct Bout {
     pub casual: bool,
     /// My `in` said in its room.
     pub sent: bool,
+    /// A ladder bout: its ticket asked, and my level and banner for its `in`.
+    pub asked: bool,
+    pub lv: i64,
 }
 
 /// A private session I stand in (`sess`).
@@ -250,6 +253,8 @@ impl ArenaBook {
                     ticket: None,
                     casual: false,
                     sent: false,
+                    asked: false,
+                    lv: 1,
                 };
                 self.go_to(b);
                 self.say_back(true, "")
@@ -265,6 +270,7 @@ impl ArenaBook {
                 self.watch_hour(h);
                 self.say_back(true, "")
             }
+            "fight" => self.fight_ladder(c),
             _ => UiRoute::Unported("arenaOnline.js act: this press is not the hall's"),
         }
     }
@@ -360,6 +366,44 @@ impl ArenaBook {
         self.bout = Some(b);
     }
 
+    /// `fightLadder`: the account's climb's next bout, fought in its own room once the service's ticket is in.
+    fn fight_ladder(&mut self, c: &Ctx) -> UiRoute {
+        use dfo_arena::arena::ladder::{arena_ladder_restore, next_ladder_bout};
+        if self.bout.is_some() {
+            return self.say_back(false, o::WHY_BUSY);
+        }
+        let Some(board) = self.board.as_ref() else {
+            self.ask_board(c.now);
+            return self.say_back(false, o::CLIMB_WAIT);
+        };
+        let climb = arena_ladder_restore(board.pointer("/me/ladder").unwrap_or(&Value::Null));
+        let Some(next) = next_ladder_bout(&climb) else {
+            return self.say_back(false, dfo_arena::arena::text::herald::LADDER_DONE);
+        };
+        if c.guest {
+            return self.say_back(false, o::GUEST_LADDER);
+        }
+        let mut id = [0u8; 8];
+        id.copy_from_slice(&rand_bytes(8));
+        let o = dfo_arena::arena::scenes::new_bout_id(id);
+        let room = arena_bout_room(&o);
+        let b = Bout {
+            o,
+            room,
+            kind: "pve",
+            side: None,
+            tier: Some(next.tier),
+            bout: Some(next.bout),
+            ticket: None,
+            casual: false,
+            sent: false,
+            asked: false,
+            lv: c.level.max(1),
+        };
+        self.go_to(b);
+        self.say_back(true, "")
+    }
+
     /// The hour's exhibition watched from the stands: its room (`x<hour>`), entered as a watcher.
     fn watch_hour(&mut self, hour: f64) {
         let room = dfo_arena::duel::arena_law::arena_exhibition_room(hour);
@@ -374,6 +418,8 @@ impl ArenaBook {
             ticket: None,
             casual: false,
             sent: false,
+            asked: false,
+            lv: 1,
         };
         self.go_to(b);
     }
@@ -412,6 +458,8 @@ impl ArenaBook {
                     ticket: None,
                     casual,
                     sent: false,
+                    asked: false,
+                    lv: 1,
                 };
                 self.go_to(bout);
             }
@@ -487,11 +535,28 @@ impl ArenaBook {
             b.sent = false;
             return;
         }
+        // askTicket: asked once the floor is entered and the bout still mine
+        if b.kind == "pve" && !b.asked {
+            b.asked = true;
+            let (t, n, o) = (json!(b.tier), json!(b.bout), json!(b.o));
+            if let Ok(a) = crate::account_routes::account_arena_attempt(&t, &n, &o) {
+                self.asks.push(a);
+            }
+        }
         if b.sent || (b.kind == "pve" && b.ticket.is_none()) {
             return;
         }
         let w = match b.kind {
             "watch" => json!({ "k": "in", "r": "s" }),
+            "pve" => {
+                let mut w = json!({ "k": "in", "r": "f", "tier": b.tier, "bout": b.bout, "lv": b.lv, "z": b.ticket });
+                if let Some(bn) = self.board.as_ref().and_then(|x| x.pointer("/me/banner")).and_then(Value::as_str) {
+                    if matches!(bn, "red" | "blue") {
+                        w["b"] = json!(bn);
+                    }
+                }
+                w
+            }
             _ => json!({ "k": "in", "r": "f" }),
         };
         self.relay_out.push(w);
@@ -500,6 +565,31 @@ impl ArenaBook {
 
     /// The service's answer to one of the book's asks. Whether it was one.
     pub fn heard_account(&mut self, route: &str, answer: &Value) -> bool {
+        if route == "accountArena.attempt" {
+            let tk = answer
+                .pointer("/data/ticket")
+                .and_then(Value::as_str)
+                .filter(|_| answer.get("ok") == Some(&Value::Bool(true)));
+            match (tk, self.bout.as_mut().filter(|b| b.kind == "pve")) {
+                (Some(t), Some(b)) => b.ticket = Some(t.to_string()),
+                (None, Some(_)) => {
+                    let err = answer.get("error").and_then(Value::as_str).unwrap_or("");
+                    if err == "order" {
+                        let now = self.board_at + BOARD_STALE_MS;
+                        self.ask_board(now);
+                    }
+                    let line = if matches!(err, "order" | "ladder-needs-account") {
+                        crate::account::account_refusal_text(err)
+                    } else {
+                        dfo_arena::arena::text::online::TICKET_FAIL
+                    };
+                    self.said.push(line.to_string());
+                    self.end_bout();
+                }
+                _ => {}
+            }
+            return true;
+        }
         if route != "accountArena.board" {
             return false;
         }
@@ -544,7 +634,6 @@ impl ArenaBook {
 /// The route of an arena press the book does not take (dfo-app panels::arena_gate sends the rest to the book).
 pub fn route(kind: &str) -> UiRoute {
     UiRoute::Unported(match kind {
-        "fight" => "arenaOnline.js fightLadder: goTo the ladder floor, then accountArena.attempt's ticket",
         "wager" => "arenaGate.js wager: the book's stake has no realm act (the save's arenaBook)",
         _ => return UiRoute::Refused,
     })
@@ -595,6 +684,27 @@ mod tests {
         b.bout = None;
         b.press("spectate", &["abc123def456".into()], &ctx());
         assert_eq!(b.take_moves(), vec![Move::Join(arena_bout_room("abc123def456"))]);
+    }
+
+    #[test]
+    fn a_ladder_bout_asks_its_ticket_in_its_room_and_says_in_with_it() {
+        let mut b = ArenaBook::default();
+        b.press("fight", &[], &ctx());
+        assert_eq!(b.answer().2, o::CLIMB_WAIT);
+        assert_eq!(b.take_asks().len(), 1, "the board asked");
+        b.heard_account("accountArena.board", &json!({ "ok": true, "data": { "me": { "banner": "red" } } }));
+        b.press("fight", &[], &ctx());
+        let Some(Move::Join(room)) = b.take_moves().pop() else { panic!("the ladder floor") };
+        b.frame(Some(&room), true);
+        assert_eq!(b.take_asks()[0].route, "accountArena.attempt");
+        assert!(b.take_relay_out().is_empty(), "no in before the ticket");
+        b.heard_account("accountArena.attempt", &json!({ "ok": true, "data": { "ticket": "tk1" } }));
+        b.frame(Some(&room), true);
+        let w = b.take_relay_out().pop().expect("the in");
+        assert_eq!(
+            (w["z"].as_str(), w["tier"].as_i64(), w["b"].as_str(), w["lv"].as_i64()),
+            (Some("tk1"), Some(0), Some("red"), Some(7))
+        );
     }
 
     #[test]
