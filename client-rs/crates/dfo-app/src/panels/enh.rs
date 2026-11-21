@@ -51,7 +51,7 @@ use dfo_ui_enhanced::talk::talk_panel::{self, TalkLine, TalkRequest, TalkState, 
 use dfo_ui_enhanced::webfont::WebFaces;
 
 use super::samples::enh::{self as samples, ShotArt};
-use super::{req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
+use super::{hudedit, req, Out, PCtx, PEv, Panel, PanelId, SkinHook};
 use crate::screens::Screen;
 use crate::store::{format_value, law, step_value, LawItem, Store};
 use dfo_ui_enhanced::menu::overhauls::{
@@ -138,11 +138,12 @@ impl EnhArt {
         heading: f64,
         hotbar: Option<Shape>,
         arrange: &mut super::hudedit::HudArrange,
+        scale: f64,
     ) {
         let v = View::new(w, h, dress, self.fonts(dress));
         let vital = |(now, max): (f32, f32)| Vital { now: now as f64, max: max as f64, ghost: None };
         let d = HudData {
-            scale: 1.0,
+            scale,
             heading,
             vitals: [vital(vitals.magicka), vital(vitals.health), vital(vitals.fatigue)],
             cross: true,
@@ -1716,13 +1717,10 @@ fn port_row(item: &str) -> Option<PortRow> {
         "port:foeBarStyle" => {
             Choice { key: "Prefs/foeBarStyle", default: "bar", choices: &[("bar", "Bar"), ("blade", "Blade")] }
         }
-        "port:hudLock" => {
-            Choice { key: "Prefs/hudLocked", default: "true", choices: &[("false", "Off"), ("true", "On")] }
-        }
-        "port:hudBars" => {
-            Choice { key: "Prefs/hudBarsSplit", default: "false", choices: &[("false", "Off"), ("true", "On")] }
-        }
-        "port:hudReset" => Act { label: "Reset", key: "Prefs/hudLayout", value: "" },
+        // the HUD editor's own keys (hudedit.rs), so the rows move what it reads
+        "port:hudLock" => Choice { key: hudedit::LOCKED, default: "True", choices: &[("False", "Off"), ("True", "On")] },
+        "port:hudBars" => Choice { key: hudedit::SPLIT, default: "False", choices: &[("False", "Off"), ("True", "On")] },
+        "port:hudReset" => Act { label: "Reset", key: hudedit::LAYOUT, value: "{}" },
         "port:graphicsBackend" => Choice {
             key: "Prefs/graphicsBackend",
             default: "default",
@@ -1753,6 +1751,16 @@ fn port_row(item: &str) -> Option<PortRow> {
         "port:touchButton3" => Choice { key: "Prefs/touchButton3", default: "Interact", choices: &TOUCH_ACTIONS },
         _ => return None,
     })
+}
+
+/// enhancedHud.js enhancedHudScale: the HUD's scale off the store, 0.5 to 2, 1 for anything else.
+pub fn hud_scale_of(store: &Store) -> f64 {
+    number_now(1.0, 0.5, 2.0, "Prefs/hudScale", store)
+}
+
+/// A 0..1 volume row off the store (monsterVolume.js and kin): 1 when unset.
+pub fn volume_of(store: &Store, key: &str) -> f64 {
+    dfo_audio::ears::shelf_volume(store.get(key, "").parse::<f64>().ok())
 }
 
 /// Where a choice row stands: the stored value's place, the default's for anything else.
@@ -2935,6 +2943,12 @@ mod tests {
         store.set("Prefs/telegraphFill", "0.50".into());
         assert_eq!(v("port:telegraphFill", &store), RowValue::Bar { labels: vec!["100%".into(), "85%".into(), "70%".into(), "50%".into()], at: 3 });
         assert!(matches!(setting_row("port:hudReset", &store).unwrap().value, RowValue::Action(_)));
+        // what the systems read: the HUD's scale, a volume, and the HUD editor's lock under its own key
+        store.set("Prefs/hudScale", "9".into());
+        store.set("Prefs/monsterVolume", "0.4".into());
+        assert_eq!((super::hud_scale_of(&store), super::volume_of(&store, "Prefs/monsterVolume")), (2.0, 0.4));
+        let unlock = port_row_press(&port_row("port:hudLock").unwrap(), Some(0), 0, &store);
+        assert!(matches!(unlock, Some(Out::Pref(super::hudedit::LOCKED, ref v)) if v == "False"));
     }
 
     #[test]
