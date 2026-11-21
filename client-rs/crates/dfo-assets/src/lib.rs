@@ -19,6 +19,7 @@ pub mod class;
 pub mod crunch;
 pub mod cstr;
 pub mod derived_texture;
+pub mod dfmod;
 pub mod dxt;
 pub mod faction;
 pub mod flats;
