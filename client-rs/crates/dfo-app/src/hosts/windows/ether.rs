@@ -16,13 +16,11 @@ use crate::panels::PanelId;
 
 pub const SCREEN: &str = "ether";
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    (
-        "ether",
-        "src/world/ethericSea.js:islesNear, isleByKey (the sea's isles: the office's chart counts the isles handed it)",
-    ),
-    ("ether", "src/systems/naval/tradeGoods.js:mintGood (a strand's cask: the world's gather answers it)"),
-];
+pub const UNPORTED: &[(&str, &str)] =
+    &[("ether", "src/systems/naval/tradeGoods.js:mintGood (a strand's cask: the world's gather answers it)")];
+
+/// A chart of a port's waters: every isle within this many pixels of it (`CHART_BUY_PX`).
+pub const CHART_BUY_PX: i32 = 40;
 
 pub const ETHER_SEA_TITLE: &str = "The Eltheric Ocean";
 /// A map pixel's metres over a league's (`LEAGUE_PX`'s inverse).
@@ -133,6 +131,28 @@ impl EtherHost {
         ChartOffer { price, fresh, can: fresh > 0 && purse >= price, why }
     }
 
+    /// `chartOffer(port)` over the sea's own isles: those within CHART_BUY_PX of the port's pixel.
+    pub fn chart_offer_at(&self, port: (i32, i32), purse: f64) -> ChartOffer {
+        let keys: Vec<String> =
+            crate::online::ether::isles_near(port.0, port.1, CHART_BUY_PX).into_iter().map(|i| i.key).collect();
+        self.chart_offer(f64::from(port.0), &keys, purse)
+    }
+
+    /// The captain's ledger as the save holds it (`modData.Captain.ether`: charted, heard, legends' days).
+    pub fn ledger_of(save: Option<&serde_json::Value>) -> Ledger {
+        let e = save.and_then(|s| s.pointer("/modData/Captain/ether"));
+        let strs = |k: &str| -> Vec<String> {
+            let a = e.and_then(|e| e.get(k)).and_then(serde_json::Value::as_array);
+            a.into_iter().flatten().filter_map(serde_json::Value::as_str).map(String::from).collect()
+        };
+        let days = e.and_then(|e| e.get("legends")).and_then(serde_json::Value::as_object);
+        Ledger {
+            charted: strs("charted").into_iter().collect(),
+            heard: strs("heard"),
+            legend_days: days.into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_f64()?))).collect(),
+        }
+    }
+
     /// `buyChart(port)`: refused with the offer's why, else asked of the world.
     pub fn buy_chart(&self, port: &str, offer: &ChartOffer) -> WinOut {
         if !offer.can {
@@ -209,6 +229,16 @@ mod tests {
             EtherHost::chart_bought(1),
             "The harbormaster unrolls a chart of these waters: 1 isle marked on yours."
         );
+    }
+
+    #[test]
+    fn veilhavens_offer_counts_the_seas_own_isles() {
+        let save = serde_json::json!({ "modData": { "Captain": { "ether": { "charted": ["800,249"], "legends": { "wake": 3 } } } } });
+        let h = EtherHost { ledger: EtherHost::ledger_of(Some(&save)) };
+        assert_eq!(h.ledger.legend_days.get("wake"), Some(&3.0));
+        let near = crate::online::ether::isles_near(8068, -5185, CHART_BUY_PX).len();
+        let o = h.chart_offer_at((8068, -5185), 1e6);
+        assert_eq!(o.fresh, near - 1, "Veilhaven is charted already");
     }
 
     #[test]

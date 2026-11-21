@@ -256,7 +256,10 @@ pub struct Driven {
 
 impl WindowHosts {
     pub fn new() -> WindowHosts {
-        WindowHosts::default()
+        // pkg-winrows-ether: bootStartHost.js `far`: the boot's start past the Bay, from the page's words
+        let mut h = WindowHosts::default();
+        h.boot_start.far = boot_start::far_start_from_env();
+        h
     }
 
     /// One frame: the hosts that watch every frame (the standing's look, the door token, the town panel, the mentor,
