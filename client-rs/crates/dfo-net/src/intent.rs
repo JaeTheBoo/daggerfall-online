@@ -15,6 +15,7 @@ use dfo_intent::{Event, Intent, Mobile, MoveKeys, Place, Player, UiAsk, WorldSou
 use dfo_items::Item;
 use dfo_loot::rarity::Ladder;
 use dfo_wire::gs::pure::MotorInput;
+use serde_json::Value;
 
 /// A world source fed by the sessions.
 #[derive(Debug, Default)]
@@ -30,6 +31,19 @@ pub struct NetWorld {
     sky: Sky,
     player: Option<Player>,
     door: Option<String>,
+    /// The roll tracker's lease (npcRollTracker.js): `home.<mark>` on a home, the join's lease otherwise.
+    pub roll_lease: Option<String>,
+    /// The character's standing the tracker reads: the save's `factionRep`.
+    pub roll_values: Option<Value>,
+    /// The save's `guildMemberships`, for the tracker.
+    pub roll_members: Option<Value>,
+    /// The boot's place in the sign-in line (realmHomeHost.js:onLine): `Some(None)` in line with no place told.
+    pub sign_in_line: Option<Option<i64>>,
+    /// The locked pieces' keys a landed checkpoint named (realmSaves.js:onLockedKeys).
+    pub pieces_locked: Option<Vec<String>>,
+    /// The trade hold a checkpoint told (realmSaves.js:onTradeHeld), and its `tradeHeldWhy`.
+    pub trade_held: Option<String>,
+    pub trade_held_why: Option<Value>,
     /// The travel map's circles ([`NetWorld::set_map_marks`]), kept across sheets as the door is.
     marks: Vec<dfo_intent::MapMark>,
     watch: AcquireWatch,
@@ -253,6 +267,11 @@ impl NetWorld {
     /// classic lane only).
     pub fn sky_clock(&self) -> (f64, f64) {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
+    }
+
+    /// The sky's clock held `offset_ms` off the wall, as a relay's clock word sets it: a local run's own hour.
+    pub fn hold_clock(&mut self, offset_ms: f64) {
+        self.sky.heard_clock(offset_ms);
     }
 
     /// A chat line heard on one of the chat links (the world's, the region's, a channel's) at local clock `now`, ms:
@@ -983,7 +1002,8 @@ mod tests {
         w.signed_in = true;
         w.tick_sky(10_000.0);
         w.heard_relay(&relay::Event::Feature { on: "onStaffMessage", args: vec![json!("m1")] });
-        let asks = w.take_account_asks();
+        // the seats list is also asked on a signed-in tick; this test reads only the staff ask
+        let asks: Vec<_> = w.take_account_asks().into_iter().filter(|a| a.path != "/v1/seats/list").collect();
         assert!(matches!(asks.as_slice(), [a] if a.path == "/v1/safety/staff-messages"), "asked with no press");
         let answer = json!({"ok": true, "data": {"messages": [{"id": "m1", "from": "Asynian", "text": "Hi"}]}});
         assert!(w.heard_account(&asks[0], &answer));

@@ -138,8 +138,30 @@ fn press_door(r: &mut Run, building: bool) -> bool {
     press_door_to(r, building, &|_| true)
 }
 
+/// The town's doors keep their hours (building_locks): before a press the run holds the shared clock at the day's
+/// noon, so a house's door opens whatever hour the run starts at. The local relay's clock is the wall's, and its next
+/// room's welcome sets the clock back.
+fn hold_noon(r: &mut Run) {
+    let law = dfo_travel::clock::SkyLaw::default();
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64() * 1000.0;
+    // the sky's law has its own stretches: step a real minute at a time to the next sky hour past ten
+    let off = (0..60 * 24 * 7)
+        .map(|m| f64::from(m) * 60_000.0)
+        .find(|off| (600.0..800.0).contains(&law.minutes_at(wall + off).rem_euclid(1440.0)))
+        .unwrap_or(0.0);
+    // a room's welcome can set the relay's clock back between frames: hold again until the doors read the hour
+    for _ in 0..120 {
+        r.online().world.hold_clock(off);
+        r.frame();
+        if (600..800).contains(&r.c.interior.world.minute) {
+            break;
+        }
+    }
+}
+
 /// As [`press_door`], at the nearest building door whose room `room` takes.
 fn press_door_to(r: &mut Run, building: bool, room: &dyn Fn(&WayDoor) -> bool) -> bool {
+    hold_noon(r);
     let place = r.c.source.view().place.clone();
     let ways = r.c.interior.doors_here();
     let feet = r.feet();
@@ -987,9 +1009,12 @@ fn local_level_up() {
         relay_socks: Box::new(Spy(WireSockets(Wire::new()), Arc::clone(&sent))),
         gs_socks: Box::new(WireSockets(Wire::new())),
     };
-    let mut driver = Driver::new(cfg, front.clone()).unwrap();
-    driver.home_on = true;
-    let mut w = OnlineWorld::new(driver);
+    let boot = |cfg: Config, front: &Front| {
+        let mut driver = Driver::new(cfg, front.clone()).unwrap();
+        driver.home_on = true;
+        OnlineWorld::new(driver)
+    };
+    let mut w = boot(cfg, &front);
     let until = |w: &mut OnlineWorld, intents: &[Intent], secs: u64, done: &dyn Fn(&mut OnlineWorld) -> bool| {
         let end = Instant::now() + Duration::from_secs(secs);
         while Instant::now() < end {
@@ -1027,5 +1052,50 @@ fn local_level_up() {
     assert!(ok, "the home's did never took the level: {said:?}");
     // the window closes, or offers the next level owed with a fresh pool (levelUpAct's checkForLevelUp)
     assert!(w.player().unwrap().level_up.as_ref().is_none_or(|l| l.pool == 5), "the rollout moved on");
+    // a checkpoint through the home (realmHome.js drain): a page field set, sent, kept (`ckd`); then a second boot's
+    // ready hands back the save with it, so the home holds what the page checkpointed
+    let landed = w.driver.home_landed();
+    let e = w.driver.entity_mut().unwrap();
+    let x = e["position"]["mapPixel"]["x"].as_i64().unwrap() + 1;
+    e["position"]["mapPixel"]["x"] = json!(x);
+    let now = w.driver.clock();
+    w.driver.checkpoint(now);
+    assert!(sent
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|t| t.starts_with(r#"{"t":"ck","n":"#) && t.contains(&format!(r#"\"mapPixel\":{{\"x\":{x},"#))));
+    assert!(until(&mut w, &[], 20, &|w| w.driver.home_landed() > landed), "the home never kept the checkpoint");
+    w.driver.leave_home();
+    w.tick(1.0 / 60.0, &[]);
+    std::thread::sleep(Duration::from_millis(500));
+    let cfg = Config {
+        base: servers["account"].as_str().unwrap().into(),
+        relay: servers["relay"].as_str().unwrap().into(),
+        store: Arc::new(MemStorage::new()),
+        transport: Arc::new(dfo_net::account_io::HttpTransport::new(Duration::from_secs(20))),
+        relay_socks: Box::new(WireSockets(Wire::new())),
+        gs_socks: Box::new(WireSockets(Wire::new())),
+    };
+    let front = Front::default();
+    let mut again = boot(cfg, &front);
+    {
+        let mut f = front.lock();
+        f.text(lv["handle"].as_str().unwrap());
+        f.key(Key::Tab);
+        f.text(lv["password"].as_str().unwrap());
+        f.key(Key::Enter);
+    }
+    assert!(until(&mut again, &[], 30, &|_| front.lock().stage == Stage::Pick), "the second sign-in");
+    front.lock().key(Key::Enter);
+    let held = until(&mut again, &[], 30, &|w| {
+        w.driver.entity_mut().is_some_and(|e| e["position"]["mapPixel"]["x"] == json!(x))
+    });
+    let (stage, note) = {
+        let f = front.lock();
+        (f.stage.clone(), f.note.clone())
+    };
+    let pos = again.driver.entity_mut().map(|e| e["position"].clone());
+    assert!(held, "the second boot's save lacks the checkpoint: {stage:?} {note:?} {pos:?} want x {x}");
     eprintln!("local level up: {level} -> {}, said {said:?}", level + 1);
 }
