@@ -602,6 +602,22 @@ impl Client {
             p.feet = Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]);
             p.yaw = v.pose.yaw.into();
         }
+        // pkg-worldhosts: the social hosts' grant and season rows (src/scenes/grantHost.js session(), seasonHost.js
+        // maulProof): my cell's room while its grant law is on, the grants the relay signed, the Colossus proofs heard,
+        // the relay's version word, my feet and the scene's origin.
+        let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin());
+        let e = self.cam.eye.map(f64::from);
+        let s = &mut self.combat.feed.social;
+        (s.origin, s.feet) = (origin, Some([e[0], e[1] - dfo_scene::build::EYE_HEIGHT, e[2]]));
+        if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            s.online = true;
+            s.grants_signed = std::mem::take(&mut o.world.grants_signed);
+            s.maul_proofs = std::mem::take(&mut o.world.maul_proofs);
+            s.relay.clone_from(&o.world.relay_v);
+            let r = o.driver.relay.as_ref();
+            let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
+            s.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
+        }
         let (view, player) = (self.source.view(), self.source.player());
         self.combat.feed.gs.mode.get_or_insert(match view.place {
             Some(Place::Dungeon { .. }) => dfo_net::gs_hosts::Mode::Dungeon,

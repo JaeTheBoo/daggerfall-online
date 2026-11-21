@@ -90,6 +90,12 @@ pub struct NetWorld {
     /// `prof.character` and `prof.account`, hands it the stood pixels and dungeon, sends `prof.take_asks(now)` and hands
     /// each answer to `prof.heard`.
     pub prof: crate::prof_ground::ProfGround,
+    /// pkg-worldhosts: the grants the relay signed for my asks (`onGrant`'s `ok` answers' `gr`, src/net/online.js:4103),
+    /// the Colossus proofs heard (`hearMaulProof`, src/net/maulProof.js) and the relay's version word, for the
+    /// combat list's social hosts to drain (src/scenes/grantHost.js, src/scenes/seasonHost.js).
+    pub grants_signed: Vec<serde_json::Value>,
+    pub maul_proofs: Vec<serde_json::Value>,
+    pub relay_v: Option<String>,
 }
 
 fn axis(plus: bool, minus: bool) -> f64 {
@@ -399,6 +405,19 @@ impl NetWorld {
     fn heard_place(&mut self, on: &str, args: &[serde_json::Value]) {
         let data = args.get(1).unwrap_or(&serde_json::Value::Null);
         let relay = self.sky.relay_now(self.wall);
+        // pkg-worldhosts: src/scenes/grantHost.js's session answers and src/net/maulProof.js's proofs
+        match on {
+            "onGrant" => {
+                let g = args.first().unwrap_or(&serde_json::Value::Null);
+                if let Some(gr) =
+                    g.get("gr").filter(|gr| gr.is_object() && g.get("k").and_then(|k| k.as_str()) == Some("ok"))
+                {
+                    self.grants_signed.push(gr.clone());
+                }
+            }
+            "hearMaulProof" => self.maul_proofs.extend(args.first().cloned()),
+            _ => {}
+        }
         match on {
             "onFoes" if self.foes_here(data) => {
                 self.foes.heard(on, args, self.wall / 1000.0);
@@ -599,7 +618,11 @@ impl NetWorld {
                     self.chat.set_shown("party", self.social.picture.party.is_some());
                 }
             }
-            relay::Event::Relay(v) => self.social.lead_ok = relay_supports_party_lead(v),
+            relay::Event::Relay(v) => {
+                self.social.lead_ok = relay_supports_party_lead(v);
+                // pkg-worldhosts
+                self.relay_v = Some(v.clone());
+            }
             relay::Event::World(shared) => self.sections.room_memory(shared),
             relay::Event::Clock(offset) => {
                 self.sky.heard_clock(*offset);
@@ -664,6 +687,20 @@ impl WorldSource for NetWorld {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_signed_grant_and_a_maul_proof_are_kept_for_the_social_hosts() {
+        let mut w = NetWorld::new();
+        let ok = serde_json::json!({ "k": "ok", "id": "a1", "gr": { "g": "g1", "q": "c1", "x": 5 } });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![ok] });
+        w.heard_relay(&relay::Event::Feature { on: "onGrant", args: vec![serde_json::json!({ "k": "no" })] });
+        w.heard_relay(&relay::Event::Feature { on: "hearMaulProof", args: vec![serde_json::json!({ "p": 1 })] });
+        w.heard_relay(&relay::Event::Relay("world300".into()));
+        assert_eq!(w.grants_signed.len(), 1);
+        assert_eq!(w.grants_signed[0]["g"], "g1");
+        assert_eq!(w.maul_proofs.len(), 1);
+        assert_eq!(w.relay_v.as_deref(), Some("world300"));
+    }
     use serde_json::json;
 
     #[test]

@@ -63,7 +63,10 @@ impl DragonSky {
         let (cx, cz) = map_pixel_to_world_coords(origin.0, origin.1);
         // dragonHost.js toScene / toSite: the site's frame is metres about its native point
         let to_scene = |s: &MySite, x: f64, z: f64| {
-            [(s.sx + x * DRAGON_NATIVE_PER_M - cx) / SCENE_MAP_RATIO, (s.sz + z * DRAGON_NATIVE_PER_M - cz) / SCENE_MAP_RATIO]
+            [
+                (s.sx + x * DRAGON_NATIVE_PER_M - cx) / SCENE_MAP_RATIO,
+                (s.sz + z * DRAGON_NATIVE_PER_M - cz) / SCENE_MAP_RATIO,
+            ]
         };
         let far = site.map_or(f64::INFINITY, |s| {
             let n = [feet[0] * SCENE_MAP_RATIO + cx, feet[2] * SCENE_MAP_RATIO + cz];
