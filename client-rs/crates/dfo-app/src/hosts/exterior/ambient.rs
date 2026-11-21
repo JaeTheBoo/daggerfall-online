@@ -58,6 +58,9 @@ pub struct AmbientHost {
     clock_s: f64,
     /// The sky's wind model (shared.js windModel, seed 7), for the front's arrival.
     wind: dfo_rulesl::wind_model::WindModel,
+    /// The land's weather map (set by the client with the aurora's), and its intensity here at a whole minute.
+    pub weather: Option<crate::hosts::scenes3::snow_feed::LandWeather>,
+    peak: Option<(f64, f64)>,
     /// The place's collider, baked again when the place changes (the roofs and perches).
     collider: Option<dfo_motor::collider::Collider>,
     baked: Option<Option<dfo_intent::Place>>,
@@ -73,6 +76,8 @@ impl Default for AmbientHost {
             front: dfo_travel::weather_front::WeatherFront::new(7.0),
             clock_s: 0.0,
             wind: dfo_rulesl::wind_model::WindModel::new(7.0),
+            weather: None,
+            peak: None,
             collider: None,
             baked: None,
         }
@@ -100,10 +105,24 @@ impl AmbientHost {
         self.life.survey(feet, &e);
         // exterior.js: fx = weatherFront.tick(...), ambientWord = enhancedFront ? soundWeather(fx, weather) : weather.
         // The arrival is the sky's (shared.js frontArrival: windModel.arrival()) on the shared clock's minutes.
-        // shortcut: no weather law runs here (law off, the word its own system, no map peak).
         self.clock_s += f.dt.max(0.0);
         let sky_minutes = dfo_events::starfall::night::sky_classic_minutes(f.wall_ms);
         self.wind.tick(sky_minutes, &f.view.weather, None, 0.0);
+        // The peak is the weather map's intensity at the player on its lane (weatherSim.js currentWeatherIntensity),
+        // read once a whole minute. The front runs off the law's lane (law off, the word its own system).
+        let on_map = f.pref("enhancedEnvironments", true) && f.pref("weatherEvents", true);
+        let minute = sky_minutes.floor();
+        let peak = match (self.weather.filter(|_| on_map), f.where_at(f.eye[0], f.eye[2])) {
+            (Some(lw), Some(w)) => {
+                if self.peak.is_none_or(|(m, _)| m != minute) {
+                    let (x, z) =
+                        dfo_travel::weather_field::field_of_pixel_local(f64::from(w.px), f64::from(w.py), w.lx, w.lz);
+                    self.peak = Some((minute, lw.map.weather_at(x, z, minute, None, None).intensity));
+                }
+                self.peak.map(|p| p.1)
+            }
+            _ => None,
+        };
         let sample = self.front.tick(&dfo_travel::weather_front::FrontTick {
             dt: f.dt.max(0.0),
             weather: &f.view.weather,
@@ -112,7 +131,7 @@ impl AmbientHost {
             now_minutes: sky_minutes,
             tsec: self.clock_s,
             jump: false,
-            peak: None,
+            peak,
             law: false,
             share: 0.0,
         });

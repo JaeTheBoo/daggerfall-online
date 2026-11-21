@@ -620,6 +620,7 @@ impl Client {
         // loaded when the aurora needs it (the Enhanced sky outdoors), not only for the forecast or the snow
         if enhanced && outside && self.hosts.aurora.weather.is_none() {
             self.hosts.aurora.weather = self.scenes3.land_weather();
+            self.hosts.ambient.weather = self.hosts.aurora.weather;
         }
         // pkg-worldhosts-passes end
         let mut host_out = self.hosts.step(&hf);
