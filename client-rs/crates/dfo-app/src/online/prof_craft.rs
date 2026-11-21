@@ -28,6 +28,9 @@ const PAWN_SHOP: i64 = 12;
 const WEAPON_SMITH: i64 = 13;
 const ALCHEMIST: i64 = 0;
 const GUILD_HALL: i64 = 11;
+/// A guild hall whose faction is the Mages Guild's (worldModes.js `alchemyHere`, `enchantHere`), told apart from the
+/// other guilds' halls; no DFU building type is negative.
+pub const MAGES_HALL: i64 = -GUILD_HALL;
 
 /// world.js craftStation: a craft's station by its recipe's profession - its building, article, keeper, noun, the
 /// kept word, and the track its experience is said under.
@@ -50,8 +53,7 @@ pub fn station_of(profession: &str) -> Station {
         "masonry" => Station { a: "a mason's bench", who: "mason", noun: "mason's bench", kept: kept("The chisel rang, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Masonry", fee: l::MASON_FEE, builds: &[GENERAL_STORE] },
         "jewelcrafting" => Station { a: "a jeweller's bench", who: "jeweller", noun: "jeweller's bench", kept: kept("The bench's wheel turned, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Jewelcrafting", fee: l::JEWEL_FEE, builds: &[PAWN_SHOP, GEM_STORE] },
         "cooking" => Station { a: "a fire", who: "cook", noun: "fire", kept: kept("The pan hissed, but the realm has not answered yet. Your work is kept and will be made when it does."), xp: "Cooking", fee: 0.0, builds: &[] },
-        // shortcut: any guild hall stands for the Mages Guild's; the hall's own guild is not read here.
-        "alchemy" => Station { a: "an alchemy station", who: "alchemist", noun: "station", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Alchemy", fee: l::ALCHEMY_FEE, builds: &[ALCHEMIST, GUILD_HALL] },
+        "alchemy" => Station { a: "an alchemy station", who: "alchemist", noun: "station", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Alchemy", fee: l::ALCHEMY_FEE, builds: &[ALCHEMIST, MAGES_HALL] },
         _ => Station { a: "an anvil", who: "smith", noun: "anvil", kept: dfo_rulesd::systems::smith_items::CRAFT_KEPT_TEXT, xp: "Smithing", fee: l::FORGE_FEE, builds: &[WEAPON_SMITH, ARMORER] },
     }
 }
@@ -81,9 +83,33 @@ pub fn building_here(place: Option<&Place>) -> Option<i64> {
         return *t;
     }
     let a2 = dfo_assets::arena2_path()?;
-    let t = crate::hosts::interior::people::room_people(&a2, block, *record).ok().map(|r| r.building_type);
+    let t = crate::hosts::interior::people::room_people(&a2, block, *record).ok().map(|r| {
+        if r.building_type == GUILD_HALL && is_mages_guild(&a2, r.building_faction) {
+            MAGES_HALL
+        } else {
+            r.building_type
+        }
+    });
     *last = Some((block.clone(), *record, t));
     t
+}
+
+/// guilds.js `guildGroupOfFaction(dict, id) === GUILD_GROUPS.MagesGuild` over FACTION.TXT, read once.
+fn is_mages_guild(a2: &std::path::Path, faction: i64) -> bool {
+    use dfo_society::guilds::{FACTION_TYPE_GOD, GUILD_GROUP_MAGES_GUILD, GUILD_GROUP_NONE, MERCHANTS_FACTION_ID};
+    use std::sync::OnceLock;
+    static DICT: OnceLock<Option<dfo_assets::faction::FactionFile>> = OnceLock::new();
+    let Some(dict) = DICT.get_or_init(|| crate::hosts::interior::people::factions(a2).ok()) else { return false };
+    if faction == 0 || faction == MERCHANTS_FACTION_ID {
+        return false;
+    }
+    let by_id = |id: i64| dict.factions.iter().find(|f| f.id == id);
+    let Some(f) = by_id(faction) else { return false };
+    let group = match f.children.as_ref().and_then(|c| c.first()).and_then(|c| by_id(*c)) {
+        Some(child) if f.kind == FACTION_TYPE_GOD && f.ggroup == GUILD_GROUP_NONE => child.ggroup,
+        _ => f.ggroup,
+    };
+    group == GUILD_GROUP_MAGES_GUILD
 }
 
 /// `st.here()`: the station stands here (its fee), or not.
@@ -560,7 +586,8 @@ mod tests {
     fn a_work_and_a_brew_say_what_they_made_and_the_fee() {
         let st = station_at("alchemy").expect("the alchemy station");
         assert_eq!(here(&st, Some(ALCHEMIST)), Some(dfo_trades::professions::law::ALCHEMY_FEE));
-        assert!(station_at("enchant").is_none());
+        assert_eq!(here(&st, Some(GUILD_HALL)), None, "a hall of another guild brews nothing");
+        assert!(here(&st, Some(MAGES_HALL)).is_some());
         let id = dfo_trades::professions::works::works().smelt[0].id.clone();
         let r = json!({ "ok": true, "data": { "own": 2, "xp": 4 } });
         let line = work_line(&id, &r, 10.0, "smith");
