@@ -251,7 +251,8 @@ impl OnlineWorld {
     /// glyphs as the service stated them (src/systems/ownGlyphs.js `ownGlyphs`: the stored session's `glyphs`, strings
     /// alone), and the hub's last search answer (src/net/online.js `hubFound`, `{ q, l }`).
     pub fn staff_rows(&mut self) -> (driver::StaffWords, Vec<String>, Option<serde_json::Value>) {
-        let words = std::mem::take(&mut self.driver.staff);
+        let hidden = self.driver.staff.hidden;
+        let words = std::mem::replace(&mut self.driver.staff, driver::StaffWords { hidden, ..Default::default() });
         let glyphs = dfo_net::identity::stored_session(&*self.driver.shared_store())
             .and_then(|s| s.get("glyphs").and_then(|g| g.as_array()).cloned())
             .map(|g| g.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
@@ -295,9 +296,11 @@ impl OnlineWorld {
     // pkg-staff feed
     /// The players the staff view may tag (src/scenes/staffViewHost.js's peers): my relay's peers with a pose, at their
     /// feet; a pose's `cv` conceals (staffViewHost.js `concealedPose`).
-    // shortcut: the wire's frame is taken as the scene's (staffFollowHost.js `toScene` is the identity outside an
-    // origin-shifted place) and the foes' count (`monsters`) stands 0. Upgrade when the peers' draw places bodies.
-    pub fn staff_tagged(&self) -> Vec<crate::hosts::combat::staff::Tagged> {
+    /// `origin`: the open air's scene origin pixel (src/scenes/world.js onlineToScene: a cell's pose is the native
+    /// world's, put in the scene as world.rs camp_to_scene puts a camp); None indoors, where the pose is the scene's.
+    /// `monsters`: the foes that player's game stands here (staffViewHost.js `monstersBy`).
+    // shortcut: indoors the JS lifts y by the interior's compensation (world.js indoorSceneY); the native scene has none.
+    pub fn staff_tagged(&self, origin: Option<(i32, i32)>) -> Vec<crate::hosts::combat::staff::Tagged> {
         let Some(r) = self.driver.relay.as_ref() else { return Vec::new() };
         r.peers
             .values()
@@ -307,9 +310,12 @@ impl OnlineWorld {
                     id: p.id.clone(),
                     name: p.name.as_str().unwrap_or("").to_owned(),
                     sub: p.sub.clone(),
-                    feet: [n("x")?, n("y")?, n("z")?],
+                    feet: {
+                        let p = [n("x")?, n("y")?, n("z")?];
+                        origin.map_or(p, |o| crate::world::online::camp_to_scene(p, o))
+                    },
                     concealed: (n("cv").unwrap_or(0.0) as i64) & 7 != 0,
-                    monsters: 0,
+                    monsters: self.world.foes.threats_of(&p.id),
                 })
             })
             .collect()

@@ -701,9 +701,13 @@ impl Client {
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             let (words, glyphs, found) = o.staff_rows();
             let st = &mut self.combat.feed.staff;
-            (st.frozen, st.nudged, st.follow_words) = (words.frozen, words.nudged, words.follow);
+            (st.frozen, st.nudged) = (words.frozen, words.nudged);
+            st.follow_words = words.follow;
             (st.glyphs, st.hub_found) = (glyphs, found);
-            st.tagged = o.staff_tagged();
+            let outdoors = matches!(dfo_intent::WorldSource::view(&o.world).place, Some(Place::Exterior { .. }));
+            let origin = self.loaded.as_ref().and_then(|l| l.ground.as_ref()).map(|g| g.origin()).filter(|_| outdoors);
+            st.tagged = o.staff_tagged(origin);
+            st.hidden = words.hidden;
             let h = &self.combat.staff.hook;
             let seen = o.staff_seen(h.target(), h.pid());
             (st.seen, st.seen_rides) = (seen.map(|s| s.0), seen.is_some_and(|s| s.1));
@@ -1206,9 +1210,24 @@ impl Client {
         }
         // pkg-staff draw: saddle, tags, pilot bar and freeze over the view (src/scenes/staff*Host.js).
         let covered = self.screens.is_open() || self.panels.shown().is_some_and(|p| p != PanelId::Chat);
+        // shortcut: the Rust HUD draws no large bar yet, so its lift is 0; pass its height once it does.
+        let lift = crate::hosts::staff3::staff_draw::horse_offset_height(
+            None,
+            self.screens.store.get("GUI/LargeHUD", "False") == "True",
+            self.screens.store.get("GUI/LargeHUDOffsetHorse", "False") == "True",
+        );
         if let (false, Some(art)) = (front_up, self.screens.art.as_mut()) {
-            let (draw, feed) = (&self.combat.staff.draw, &self.combat.feed.staff);
-            self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], draw, feed, covered);
+            let (cam, (w, h)) = (&self.cam, (f64::from(width), f64::from(height)));
+            let project = |p: [f64; 3]| crate::hosts::combat::project(cam, p).map(|[x, y]| [x * w, y * h]);
+            let scene = crate::hosts::staff3::staff_draw::StaffScene {
+                draw: &self.combat.staff.draw,
+                feed: &self.combat.feed.staff,
+                look: self.combat.staff.dragon.look(),
+                lift,
+                covered,
+                project: &project,
+            };
+            self.staff_paint.draw_to(gpu, target, (width, height), &mut art.ui, &art.fonts[3], &scene);
         }
         if let (Some(f), Some(art)) = (self.front.as_ref(), self.screens.art.as_mut()) {
             let f = f.lock();
@@ -1813,6 +1832,31 @@ impl Client {
         taken
     }
 
+    // pkg-staff draw: the staff layers' press, topmost first; true when they took it
+    fn staff_press(&mut self, x: f64, y: f64) -> bool {
+        use crate::hosts::staff3::staff_draw::{copy_to_clipboard, StaffPress};
+        let Some(art) = self.screens.art.as_ref() else { return false };
+        let [w, h] = self.combat.screen;
+        let flat = self.combat.staff.flat.view.as_ref();
+        let Some(p) = self.staff_paint.press(x, y, flat, &art.fonts[3], (w, h)) else { return false };
+        let mut out = crate::hosts::combat::Out::default();
+        match p {
+            StaffPress::Ask(i) => self.input.push(i),
+            StaffPress::Region(by) => self.combat.staff.flat.step_region(by, &mut out),
+            StaffPress::CloseFlat => {
+                self.combat.staff.toggle_flat_map(&self.combat.feed.staff, &mut out);
+            }
+            StaffPress::Copy(t) => {
+                if !copy_to_clipboard(&t) {
+                    out.mid.push(t);
+                }
+            }
+            StaffPress::Taken => {}
+        }
+        self.staff_said(out);
+        true
+    }
+
     // pkg-staff input
     fn staff_key(&mut self, code: winit::keyboard::KeyCode, down: bool, repeat: bool) -> bool {
         if self.screens.is_open() {
@@ -1854,6 +1898,10 @@ impl Client {
         if !right && self.mounted.click(x, y) {
             return true;
         }
+        // pkg-staff draw: a press on the staff layers (flat map, freeze Copy, tags) becomes the staff hosts' request
+        if !right && !self.screens.is_open() && self.staff_press(x, y) {
+            return true;
+        }
         if self.panel_pointer(|v| PEv::Down { v, x, y, right }, x, y) {
             return true;
         }
@@ -1881,6 +1929,8 @@ impl Client {
     /// The pointer moved, for the screen that is up.
     pub fn pointer(&mut self, x: f64, y: f64) {
         self.pointer_at = (x, y);
+        // pkg-staff draw: a crowd under the pointer opens its list
+        self.staff_paint.hover(x, y);
         if self.panel_pointer(|v| PEv::Move { v, x, y }, x, y) {
             return;
         }
