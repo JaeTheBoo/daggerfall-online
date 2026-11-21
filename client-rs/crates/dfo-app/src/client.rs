@@ -768,9 +768,18 @@ impl Client {
                 .into_iter()
                 .filter_map(|k| pool.get(k).map(|f| (k, f.dead, f.mobile, f.bg, f.feet)))
                 .collect();
+            // dexInstall.js installEnemyExpansion: the troll's prefab only while the mod is on, read as the JS reads it
+            // (modSetting(DEX_VENDOR, 'Enabled') === true: the room's value online, else the stored, else the default)
             if !self.windows.corpse.installed {
                 self.windows.corpse.installed = true;
-                self.windows.corpse.install_dex_troll();
+                let raw = self.screens.store.get(dfo_realm::settings::mods::STORE_KEY, "").to_string();
+                let (store, _) = dfo_realm::settings::mods::ModStore::load(Some(&raw));
+                let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
+                let page = dfo_realm::settings::mods::Page { online, room_roll: 0 };
+                let on = store.get("daggerfall-enemy-expansion", "Enabled", page) == Ok(serde_json::Value::Bool(true));
+                if on {
+                    self.windows.corpse.install_dex_troll();
+                }
             }
             self.windows.corpse.pool_frame(&fates, dt);
             // a spell's missile meets a body's prefab trigger (corpseMarker.js corpsePrefabStruck) and is spent on it
