@@ -34,10 +34,8 @@ impl BountyDeps for NetDeps<'_> {
         }
     }
     fn site_ok(&self, x: i64, y: i64) -> bool {
-        // shortcut: world.js siteOk also refuses quest places and dungeon pixels (provinceQuestPlaces, spawnsDungeon),
-        // which the client does not hold; only the world's pixel bound is read (TAMRIEL-WIDE). Upgrade when those
-        // tables are on the client.
-        dfo_trades::bounty::board::world_pixel_ok(x) && dfo_trades::bounty::board::world_pixel_ok(y)
+        use dfo_trades::bounty::board::world_pixel_ok;
+        world_pixel_ok(x) && world_pixel_ok(y) && site_ok(x, y)
     }
     fn player_pixel(&self) -> Option<Pixel> {
         Some(Pixel { x: self.0.px, y: self.0.py })
@@ -208,4 +206,56 @@ mod tests {
         let (save, _) = b2.apply(&[("Drop".into(), id.clone())]);
         assert!(LiveBounty::with(b.at.clone(), Some(&save), None).held().is_empty());
     }
+}
+
+/// The map files world.js siteOk reads: the game's own location pixels, the climate and the height bytes.
+struct SiteWorld {
+    locs: std::collections::HashSet<(i32, i32)>,
+    maps: dfo_assets::maps::MapsFile<'static>,
+    woods: dfo_assets::woods::WoodsFile<'static>,
+}
+
+fn site_world() -> Option<&'static SiteWorld> {
+    static W: std::sync::OnceLock<Option<SiteWorld>> = std::sync::OnceLock::new();
+    W.get_or_init(|| {
+        let keep = |v: Vec<u8>| -> &'static [u8] { Box::leak(v.into_boxed_slice()) };
+        let read = |n: &str| super::super::arena2_read(n).map(keep);
+        let maps =
+            dfo_assets::maps::MapsFile::new(read("MAPS.BSA")?, read("CLIMATE.PAK")?, read("POLITIC.PAK")?).ok()?;
+        let woods = dfo_assets::woods::WoodsFile::new(read("WOODS.WLD")?).ok()?;
+        let locs = dfo_scene::build::all_locations(&maps)
+            .iter()
+            .map(|l| {
+                let t = &l.map_table_data;
+                dfo_assets::maps::longitude_latitude_to_map_pixel(t.longitude as i32, t.latitude as i32)
+            })
+            .collect();
+        Some(SiteWorld { locs, maps, woods })
+    })
+    .as_ref()
+}
+
+/// world.js bountyHost `siteOk`: may a pack stand on map pixel (x, y). In the Bay: inside its edge, on no location of
+/// the game's own, on no spawned dungeon; past it: on no spawned dungeon. Then never sea (gateSeaPixel) nor mountain.
+// shortcut: past the Bay, provinceQuestPlaces.placeOnPixel is not held and the Bay's climate and height stand for the
+// province's (none: the pixel passes); upgrade when the province places and Tamriel heights reach dfo-app.
+// shortcut: without the map files nothing is refused but the bound.
+pub fn site_ok(x: i64, y: i64) -> bool {
+    use dfo_worldrules::spawned::{spawns_dungeon, ANY_SPAWN_CHANCE, WORLD_SALT};
+    if spawns_dungeon(WORLD_SALT, x as f64, y as f64, ANY_SPAWN_CHANCE) {
+        return false;
+    }
+    // BAY-OWN: the Bay's own map (onTheBay), its edge and its location pixels
+    let bay = (0..1000).contains(&x) && (0..500).contains(&y);
+    let Some(w) = site_world() else { return !bay || (x > 0 && y > 0 && x < 999 && y < 499) };
+    if !bay {
+        return true;
+    }
+    let (xi, yi) = (x as i32, y as i32);
+    if !(x > 0 && y > 0 && x < 999 && y < 499) || w.locs.contains(&(xi, yi)) {
+        return false;
+    }
+    let climate = w.maps.climate_index(xi, yi);
+    !dfo_events::gate::site::gate_sea_pixel(f64::from(climate), f64::from(w.woods.height_map_value(xi, yi)))
+        && i64::from(climate) != dfo_travel::route::TV_MOUNTAIN_CLIMATE
 }

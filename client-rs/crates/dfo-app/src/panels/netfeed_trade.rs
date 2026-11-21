@@ -203,6 +203,11 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             .map(|m| serde_json::json!({ "acct": m.row.acct, "name": m.row.name, "p": m.p, "online": m.row.online }))
             .collect(),
     });
+    // bountyHost.js restoreSaveData: the ledger is the save's `modData.bountyBoard` record (BOUNTY_VENDOR) until a press
+    // changes it; the changed record is written back to the save (online/mod.rs)
+    if world.trade.bounty_save.is_none() {
+        world.trade.bounty_save = rows.entity.and_then(|e| e.pointer("/modData/bountyBoard")).cloned();
+    }
     let presses = std::mem::take(&mut world.trade.bounty_presses);
     feed.bounty = bounty_at(world, rows).map(|at| {
         let b = super::trade_rules::bounty::LiveBounty::with(at, world.trade.bounty_save.as_ref(), social);

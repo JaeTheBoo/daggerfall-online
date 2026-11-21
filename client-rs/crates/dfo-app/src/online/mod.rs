@@ -628,6 +628,18 @@ impl OnlineWorld {
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
         crate::panels::netfeed::fill(feed, &mut self.world, &rows);
+        // bountyHost.js getSaveData: the ledger kept in the save's mod data (pkg-panels-trade)
+        if let (Some(b), Some(e)) = (self.world.trade.bounty_save.as_ref(), self.driver.entity.as_mut()) {
+            // pkg-panels-trade
+            if e.pointer("/modData/bountyBoard") != Some(b) && e.is_object() {
+                // pkg-panels-trade
+                if !e.get("modData").is_some_and(serde_json::Value::is_object) {
+                    // pkg-panels-trade
+                    e["modData"] = serde_json::json!({}); // pkg-panels-trade
+                } // pkg-panels-trade
+                e["modData"]["bountyBoard"] = b.clone(); // pkg-panels-trade
+            } // pkg-panels-trade
+        } // pkg-panels-trade
         feed.account_read = self.world.account_read().cloned();
         // shortcut: the one relay session stands for both world.js reads (`online` and `socialLink()`)
         feed.gate_lanes_ok = self.driver.relay.as_ref().is_some_and(|r| r.gate_lanes_ok());

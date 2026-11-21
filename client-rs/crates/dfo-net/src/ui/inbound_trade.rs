@@ -123,9 +123,8 @@ pub struct TradeInbound {
     /// The last writ act's answer (`{ ok, data, error }`), and how many were heard (workTab.js act's word).
     pub work_said: Option<Value>,
     pub work_said_n: u64,
-    /// The bounty ledger's save record (bountyHost.js getSaveData: held, paid, dropped, paidIds), kept for the session.
-    // shortcut: the JS keeps it in the save's mod data (registerModSaveData BOUNTY_VENDOR), which rides no account, hub
-    // or relay message, so a session starts with an empty ledger; upgrade when the save's mod data is on NetWorld.
+    /// The bounty ledger's save record (bountyHost.js getSaveData: held, paid, dropped, paidIds), read from the save's
+    /// `modData.bountyBoard` and written back to it.
     pub bounty_save: Option<Value>,
     /// The board's Take, Drop and Share presses (verb, bounty id) since the feed last applied them.
     pub bounty_presses: Vec<(String, String)>,
