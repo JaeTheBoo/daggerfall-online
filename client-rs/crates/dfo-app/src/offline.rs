@@ -378,6 +378,11 @@ impl OfflineViewer {
         self
     }
 
+    /// csa: the eye set over `feet` (a helm taken or left, a deck carrying its helmsman; the look turns with the input's).
+    pub fn pin_feet(&mut self, feet: [f64; 3]) {
+        self.view.pose.eye = [feet[0] as f32, (feet[1] + f64::from(EYE_HEIGHT)) as f32, feet[2] as f32];
+    }
+
     /// Open `screen`'s sample state at once, as the server would (for `--screen` snapshots).
     pub fn stage(&mut self, screen: Screen) {
         let p = &mut self.player;

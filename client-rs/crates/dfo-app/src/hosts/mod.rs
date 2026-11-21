@@ -9,6 +9,8 @@ pub mod broker_trade; // pkg-panels-trade
 pub mod card_table; // pkg-screens
 #[allow(dead_code)]
 pub mod combat;
+// csa: Come Sail Away's runtime, the player's own boats
+pub mod csa;
 pub mod dungeon;
 pub mod exterior;
 // hosts3-sd2

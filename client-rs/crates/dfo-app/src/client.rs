@@ -128,6 +128,8 @@ pub struct Client {
     // naval
     /// The naval host (hosts/naval): the sea's ships stood about the captain, the storm's strikes.
     pub naval: crate::hosts::naval::NavalHost,
+    /// csa: Come Sail Away's runtime (hosts/csa): my own boats, their helm and the save's record of them.
+    pub csa: crate::hosts::csa::CsaHost,
     /// The dungeon's scene hosts (hosts/dungeon), stepped after the exterior's.
     pub dungeon: crate::hosts::dungeon::DungeonHosts,
     /// The doors walked through into a building or a dungeon and back out (hosts/interior), and its two hosts.
@@ -272,6 +274,7 @@ impl Client {
             hosts: crate::hosts::exterior::ExteriorHosts::new(),
             combat: Default::default(),
             naval: Default::default(),
+            csa: Default::default(),
             dungeon: Default::default(),
             interior: crate::hosts::interior::InteriorHosts::new(arena2.clone()),
             // hosts3-sd
@@ -934,6 +937,7 @@ impl Client {
                 crate::hosts::windows::trip_popup::route(intents, &mut w.trip, from, w.fare.as_ref())
             };
             // pkg-winrows-popup end
+            let intents = self.csa_press(intents);
             if !held {
                 self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             }
@@ -1521,7 +1525,8 @@ impl Client {
         } else {
             self.naval.stand_down();
         }
-        if let Some(boats) = self.naval.boats() {
+        self.csa_frame(dt);
+        if let Some(boats) = self.csa.boats(self.naval.boats()) {
             self.world.scene.boats = boats;
         }
         // naval: a sailing's flagship down by my hand told to the hub until it says so
@@ -2245,7 +2250,11 @@ impl Client {
         // hosts3-deck
         if let Some(b) = self.world.boats.as_mut() {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
-            b.fittings = crate::hosts::exterior2::deck_fittings::fittings_of(self.world.scene.boats.len(), offline);
+            b.fittings = match self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                // csa: my boats wear their Fleet records' fittings
+                Some(o) => self.csa.fittings(o.driver.entity.as_ref()),
+                None => crate::hosts::exterior2::deck_fittings::fittings_of(self.world.scene.boats.len(), offline),
+            };
         }
         // pkg-worldhosts-passes: the jungle's haze in every world program's fog (hazeGlsl.js, fogFactorAt)
         self.renderer.set_haze(self.world.hosted.draws.haze_law);
@@ -2987,6 +2996,55 @@ impl Client {
     }
 
     /// The gathering hosts' frame: their toasts, banner, prompt and cards to the HUD, their harvests to the world.
+    /// csa: a press at my boat's rudder takes or leaves her helm, her helmsman set down at it facing her bow; at her
+    /// helm the move keys are hers (hosts/csa).
+    fn csa_press(&mut self, intents: Vec<dfo_intent::Intent>) -> Vec<dfo_intent::Intent> {
+        let eye = self.source.view().pose.eye.map(f64::from);
+        let mut said = Vec::new();
+        let (intents, placed) = self.csa.rt.take_press(intents, eye, &mut said);
+        if let Some(p) = placed {
+            if let Some(yaw) = p.face {
+                self.input.yaw = yaw as f32;
+            }
+            self.csa_pin(p.feet, 0.0);
+        }
+        if let Some(h) = &mut self.hud {
+            said.iter().for_each(|l| h.text.say(l));
+        }
+        intents
+    }
+
+    /// csa: the body set down at `feet`, turned by `turn` radians (the motor counts a carried turn online).
+    fn csa_pin(&mut self, feet: [f64; 3], turn: f64) {
+        let any = self.source.as_any_mut();
+        if let Some(o) = any.downcast_mut::<crate::online::OnlineWorld>() {
+            o.pin_feet(feet, turn);
+        } else if let Some(v) = any.downcast_mut::<crate::offline::OfflineViewer>() {
+            v.pin_feet(feet);
+        }
+    }
+
+    /// csa: my boats' frame - the save's record kept and, at her helm, her step on the water with her helmsman
+    /// carried and turned with her deck.
+    // shortcut: her oars' fatigue is not spent (the server keeps fatigue; no act carries it yet).
+    fn csa_frame(&mut self, dt: f64) {
+        let o = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
+        self.csa.keep(o.and_then(|o| o.driver.entity.as_mut()));
+        let sea_y = self.sea.map_or(0.0, f64::from);
+        let ground = self.loaded.as_ref().and_then(|l| l.ground.as_ref());
+        // the naval host's shortcut: water where the ground lies under the sea's level, or past the streamed ground
+        let water = |x: f64, z: f64| ground.and_then(|g| g.height_at(x, z)).is_none_or(|h| h < sea_y);
+        let Some(out) = self.csa.rt.frame(dt, self.clock_ms / 1000.0, &water) else { return };
+        let turn = out.turn_deg.to_radians();
+        self.input.yaw += turn as f32;
+        if let Some(f) = out.feet {
+            self.csa_pin(f, turn);
+        }
+        if let Some(h) = &mut self.hud {
+            out.said.iter().for_each(|l| h.text.say(l));
+        }
+    }
+
     fn gather_step(&mut self, dt: f64, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
         use crate::hosts::gather::{feed::BookRows, feed::NoRows, professions};
         let (eye, fwd) = (self.cam.eye.map(f64::from), self.cam.forward().map(f64::from));

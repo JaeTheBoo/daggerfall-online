@@ -221,6 +221,15 @@ impl OnlineWorld {
         self.motor.as_ref().is_some_and(PlayerMotor::swimming)
     }
 
+    /// csa: the body set down at `feet` and turned by `turn` radians (comeSailAway.js setPlayerPosition and
+    /// turnPlayer: a helm taken or left, a deck carrying its helmsman).
+    pub fn pin_feet(&mut self, feet: [f64; 3], turn: f64) {
+        if let Some(m) = self.motor.as_mut() {
+            m.pin_feet(feet[0], feet[1], feet[2]);
+            m.carry_turn(turn);
+        }
+    }
+
     /// The live build: the account service (`DFO_ACCOUNT`, see [`account_base`], else `serviceBase` of the stored
     /// override), the relay (`DFO_RELAY`, else its default address) and the app's store under its config folder.
     pub fn live(front: Front) -> std::io::Result<Self> {
