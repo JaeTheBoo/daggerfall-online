@@ -891,6 +891,8 @@ impl Client {
             (o.world.take_scene3_words(), me, o.world.signed_in)
         });
         self.scenes3.wild_session = session3;
+        // seawireC2: the serpent's fighter key, the account's id (an attack laid for me telegraphs as mine)
+        self.scenes3.serpent.me.clone_from(&me3);
         // hosts3-gaps7: the owed seizures' rooms whose relay signs the collect (online.js wildCollectAt)
         let online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>();
         let relay = online.and_then(|o| o.driver.relay.as_ref());

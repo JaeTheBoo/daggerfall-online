@@ -610,7 +610,7 @@ impl SeaHosts {
 
     /// The Wanted section's presses (the yard window's `Post`, `Collect`, `CollectPrizes`, `Reclaim`): seaBountyHost.js
     /// `post`, `collect` and `prizesAct`, one at a time. Each act of gold or of the prizes is asked of the service.
-    pub fn yard_press(&mut self, now: f64, intents: &[dfo_intent::Intent], feed: &SeaFeed, out: &mut Out) {
+    pub fn yard_press(&mut self, intents: &[dfo_intent::Intent], feed: &SeaFeed, out: &mut Out) {
         for a in intents.iter().filter_map(|i| match i {
             dfo_intent::Intent::Ui(a) if a.screen == "yard" => Some(a),
             _ => None,
@@ -813,15 +813,10 @@ mod tests {
         assert_eq!(w.posts, vec![500.0, 2000.0, 10_000.0]);
         let feed = SeaFeed { live: true, purse: Some(600.0), region: Some(17), ..SeaFeed::default() };
         let mut out = Out::default();
-        h.yard_press(5.0, &[press("Post", &["id=k9", "name=Vess", "gold=2000"])], &feed, &mut out);
+        h.yard_press(&[press("Post", &["id=k9", "name=Vess", "gold=2000"])], &feed, &mut out);
         assert!(out.intents.is_empty(), "a post the purse cannot pay is never asked");
         assert_eq!(h.wanted(true, None).unwrap().line, Some(("You do not have 2,000 gold to post.".into(), true)));
-        h.yard_press(
-            5.0,
-            &[press("Post", &["id=k9", "name=Vess", "gold=500"]), press("Collect", &[])],
-            &feed,
-            &mut out,
-        );
+        h.yard_press(&[press("Post", &["id=k9", "name=Vess", "gold=500"]), press("Collect", &[])], &feed, &mut out);
         let [dfo_intent::Intent::Ui(a)] = &out.intents[..] else { panic!("one act at a time: {:?}", out.intents) };
         assert_eq!(
             (a.verb.as_str(), &a.args[0], &a.args[1], &a.args[3], &a.args[4]),

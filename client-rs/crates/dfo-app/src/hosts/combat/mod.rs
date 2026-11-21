@@ -109,7 +109,7 @@ impl CombatHosts {
         self.social.step(now_ms, &feed.social, view, loaded, cam, &mut out);
         self.sea.step(feed.sea.clock.unwrap_or(now_ms), &feed.sea, &mut out);
         // seawireC: the harbourmaster's Wanted section's presses (seaBountyHost.js post, collect, prizes)
-        self.sea.yard_press(now_ms, intents, &feed.sea, &mut out);
+        self.sea.yard_press(intents, &feed.sea, &mut out);
         // psea: the transport picker's Ship row (mountRig.js onMode, TRANSPORT_MODES.Ship: `onShip`)
         let ship_pick = |i: &Intent| matches!(i, Intent::Ui(a) if a.screen == "transport" && a.verb == "Mode" && a.args.first().is_some_and(|m| m == "Ship"));
         if let Some(px) = feed.sea.pixel.filter(|_| intents.iter().any(ship_pick)) {

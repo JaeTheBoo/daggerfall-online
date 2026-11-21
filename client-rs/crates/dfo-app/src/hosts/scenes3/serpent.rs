@@ -17,6 +17,7 @@ use dfo_audio::cues::{Clip, Cue, Opts3d};
 use dfo_events::serpent::brain::{attack_by_id, SERPENT_PHASE_NAMES};
 use dfo_events::serpent::law::{serpent_boss_by_id, serpent_day_at, SERPENT_NATIVE_PER_M};
 use dfo_events::serpent::link::{LinkWorld, SerpentLink};
+use dfo_events::serpent::strike::{shape_meets, Boat};
 use dfo_hosts::naval_fx::NavalFx;
 use dfo_hosts::sea::serpent::{bar_attack, begun_cue, landed_cue, phase_line, BarAttack, Spray};
 use dfo_render::particles_pass::{quad, ParticleBlend, ParticleEffect};
@@ -37,7 +38,7 @@ pub struct SerpentWord {
     /// The head (scene x, z) and the sea's top.
     pub head: [f64; 2],
     pub sea_y: f64,
-    /// Whether the attack is laid on my ship (the shape's meet, the server's).
+    /// Whether the attack is laid on my ship (its shape over her at the frame's clock, a coil on the ship it names).
     pub aimed: bool,
 }
 
@@ -71,8 +72,7 @@ pub fn site_to_scene(site: [f64; 2], x: f64, z: f64, origin: (i32, i32)) -> [f64
 }
 
 /// The link's fold (`link.state()`) as the frame reads it: its points in the scene of `origin`, `sea_y` the sea's
-/// top. None before the cell's first word and once the serpent is gone.
-// shortcut: `aimed` (the attack's shape over my ship) needs the naval host's boat, not in the app; never aimed here.
+/// top. None before the cell's first word and once the serpent is gone. `aimed` is the frame's ([`SerpentHost::frame`]).
 pub fn word_of(s: &Value, origin: (i32, i32), sea_y: f64) -> Option<SerpentWord> {
     let num = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64);
     let day = num(s, "day")?;
@@ -132,6 +132,11 @@ pub struct SerpentHost {
     /// The scene this frame's fold was placed in (its origin pixel and the sea's top), and the venom on the water.
     placed: Option<((i32, i32), f64)>,
     pools: Vec<dfo_events::serpent::strike::Pool>,
+    /// My account (world.js `_accountSerpents.me()`, the relay's fighter key): an attack it names is mine.
+    pub me: Option<String>,
+    /// My ship (serpentHost.js `myShip`: her helm, heading and half sizes in the site's frame), None with none.
+    // shortcut: nothing sets it: my own boat is Come Sail Away's runtime (navalHost.js serpentBoat), not in dfo-app.
+    pub ship: Option<Boat>,
 }
 
 /// The fold's attack in flight as the strike law reads it (`a`, `at`, `x`, `z`, `yw`, `tg`), in the site's frame.
@@ -198,6 +203,8 @@ impl Default for SerpentHost {
             scatter: Scatter(0xD1B5_4A32_D192_ED03),
             placed: None,
             pools: Vec::new(),
+            me: None,
+            ship: None,
         }
     }
 }
@@ -254,10 +261,32 @@ impl SerpentHost {
         [over, added].into_iter().filter(|e| !e.verts.is_empty()).collect()
     }
 
+    /// The attack in flight names my account (`a.s === mine()`).
+    fn mine_attack(&self) -> bool {
+        let s = self.link.state().pointer("/atk/s").and_then(Value::as_str);
+        s.is_some_and(|s| !s.is_empty() && self.me.as_deref() == Some(s))
+    }
+
+    /// `bar()`'s `aimed` at `t`: the attack's shape over my ship (the ram's lane laid whole, so a ship anywhere down
+    /// its run), a coil's ring on the ship it names; never with no ship of mine.
+    fn aimed_at(&self, t: f64) -> bool {
+        let (Some(ship), Some(k)) = (self.ship.as_ref(), atk_of(self.link.state())) else { return false };
+        let Some(a) = attack_by_id(k.a) else { return false };
+        match a.key {
+            "coil" => self.mine_attack(),
+            "ram" => shape_meets(&k, ship, k.at + a.active),
+            _ => shape_meets(&k, ship, t.max(k.at)),
+        }
+    }
+
     /// `frame()` at the fight's clock (the shared clock).
     pub fn frame(&mut self, f: &HostFrame, out: &mut HostOut) {
         self.sprays.clear();
         self.fx.step(f.dt);
+        let aimed = self.aimed_at(f.wall_ms);
+        if let Some(w) = self.word.as_mut() {
+            w.aimed = aimed;
+        }
         let Some(w) = &self.word else {
             self.seen.clear();
             self.landed.clear();
@@ -303,8 +332,8 @@ impl SerpentHost {
     /// serpentHost.js `drawFrame` at `t` (the fight's clock): the body over the sea, the attack's shape as it winds up
     /// (or the maelstrom's waters as they gather), the maelstrom, the glob in flight and the venom; None while no
     /// serpent swims here.
-    // shortcut: no telegraph reads `mine` (my ship is the naval host's, not in the app), and the body is gone with
-    // the cell's `gone` word rather than diving SERPENT_DIVE_MS (word_of drops the fold at once).
+    // shortcut: the body is gone with the cell's `gone` word rather than diving SERPENT_DIVE_MS (word_of drops the
+    // fold at once).
     pub fn draw_frame(&self, t: f64) -> Option<dfo_render::serpent_pass::SerpentFrame> {
         use dfo_events::serpent::brain::MAEL_R;
         use dfo_events::serpent::law::SERPENT_DIVE_MS;
@@ -347,7 +376,7 @@ impl SerpentHost {
                     yw: k.yw,
                     k: wind,
                     landed: t >= k.at,
-                    mine: false,
+                    mine: self.mine_attack(),
                 });
             } else if mael_forming {
                 // the maelstrom's waters laid on the sea as it winds up, its eye where its word says it forms
@@ -408,13 +437,13 @@ mod tests {
             attack: Some((breach as f64, 7.0, 5000.0, [10.0, 20.0])),
             head: [0.0, 0.0],
             sea_y: 1.0,
-            aimed: true,
+            aimed: false,
         });
         h.frame(&frame_at(1000.0), &mut out);
         h.frame(&frame_at(2000.0), &mut out);
         assert_eq!(out.says, vec![phase_line("Sethrakul", "Wrath")]);
         assert_eq!(out.cues.len(), 1, "the bubbles once");
-        assert!(h.bar_attack(2000.0).is_some_and(|b| b.aimed && b.t > 0.0));
+        assert!(h.bar_attack(2000.0).is_some_and(|b| !b.aimed && b.t > 0.0), "no ship of mine");
         h.frame(&frame_at(5000.0), &mut out);
         h.frame(&frame_at(5100.0), &mut out);
         assert_eq!(out.cues.len(), 2, "the breach's landing once");
@@ -486,5 +515,33 @@ mod tests {
         let f = h.draw_frame(3100.0).expect("a serpent swims");
         assert_eq!(f.venom.len(), 1, "its venom on the water once it landed");
         assert!(!dfo_render::serpent_pass::body_mesh(&f, 7.0).is_empty());
+    }
+
+    #[test]
+    fn an_attack_is_aimed_at_my_ship_under_its_shape_and_mine_when_it_names_me() {
+        use dfo_events::serpent::brain::SERPENT_ATTACK_BY_ID;
+        let mut h = SerpentHost::default();
+        let mut out = HostOut::default();
+        let breach = SERPENT_ATTACK_BY_ID.iter().position(|a| a.key == "breach").unwrap();
+        let day = serpent_day_at(100.0);
+        let told = serde_json::json!({ "k": "at", "d": day, "sx": 8000, "sz": 4000, "pl": "the Abecean" });
+        h.heard(&told, 100.0, &mut out);
+        let st = serde_json::json!({ "k": "st", "d": day, "b": "", "sx": 8000, "sz": 4000, "ph": 1, "h": 9, "m": 9 });
+        h.heard(&st, 100.0, &mut out);
+        let atk = serde_json::json!({ "k": "atk", "sx": 8000, "sz": 4000, "i": 5, "a": breach, "at": 3000, "x": 0,
+            "z": 0, "tg": [[3, 4]], "s": "acct-1" });
+        h.heard(&atk, 200.0, &mut out);
+        h.place(Some((207, 213)), Some(1.0));
+        h.frame(&frame_at(1000.0), &mut out);
+        assert!(h.bar_attack(1000.0).is_some_and(|b| !b.aimed), "no ship of mine");
+        h.ship = Some(Boat { x: 3.0, z: 4.0, yw: 0.0, hl: 10.0, hw: 3.0 });
+        h.frame(&frame_at(1100.0), &mut out);
+        assert!(h.bar_attack(1100.0).is_some_and(|b| b.aimed), "her helm under the maw");
+        h.ship = Some(Boat { x: 3000.0, z: 4000.0, yw: 0.0, hl: 10.0, hw: 3.0 });
+        h.frame(&frame_at(1200.0), &mut out);
+        assert!(h.bar_attack(1200.0).is_some_and(|b| !b.aimed), "far off its shape");
+        assert!(!h.draw_frame(1200.0).expect("a serpent swims").tele[0].mine);
+        h.me = Some("acct-1".into());
+        assert!(h.draw_frame(1200.0).expect("a serpent swims").tele[0].mine, "the attack names my account");
     }
 }
