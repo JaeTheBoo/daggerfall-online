@@ -313,6 +313,8 @@ impl Panel for Notice {
             NoticeIntent::Tab(NoticeTab::Vendors) => Out::Open(PanelId::Vendors), // pkg-panels-trade
             NoticeIntent::GuildWork => Out::Open(PanelId::GuildWork),             // pkg-panels-trade
             NoticeIntent::Tab(_) | NoticeIntent::View => Out::None,
+            // noticeWindow.js deliverCraft -> craftWritHost.js deliver: the craftWrit host's Deliver // pkg-panels-open
+            NoticeIntent::DeliverCraft(id) => Out::Send(super::ask_named("craftWrit", "Deliver", vec![id])), // pkg-panels-open
             NoticeIntent::Edit(Field::NoticeDays) => {
                 let value = self.0.notice_draft.days.to_string();
                 Out::Field { tag: "days", label: "Days".into(), value }

@@ -159,6 +159,11 @@ impl TextureStore {
         self.entries.insert(key, bg);
     }
 
+    /// The key's texture let go (its bind group dropped, and the GPU texture with it).
+    pub(crate) fn remove(&mut self, key: TexKey) {
+        self.entries.remove(&key);
+    }
+
     pub(crate) fn contains(&self, key: TexKey) -> bool {
         self.entries.contains_key(&key)
     }

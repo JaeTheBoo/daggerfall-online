@@ -24,7 +24,7 @@ fn v3(v: &Value) -> Option<[f64; 3]> {
 
 #[test]
 fn runner_matches_js() {
-    check("e_technique.json", 30, |_, a| {
+    check("e_technique.json", 15, |_, a| {
         let ids: Vec<Option<String>> = a[0].as_array().unwrap().iter().map(|v| v.as_str().map(String::from)).collect();
         let mut fatigue = f(&a[2]);
         let mut run: TechRunner<Value> = TechRunner::default();

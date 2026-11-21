@@ -68,12 +68,14 @@ pub struct TownMap {
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
     /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
     pub ic_slice: Option<i32>, // pkg-panels-open
+    /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
+    pub folk: Option<crate::world::yards_host::TownFolk>,
 }
 
 impl TownMap {
     /// The town map of `grid`: each cell's block as `lay_grid_with` resolves it (the port's own first, then
     /// BLOCKS.BSA), at the world origin.
-    pub fn of(blocks: &BlocksFile, grid: &TownGrid, own: Option<&OwnBake>) -> TownMap {
+    pub fn of(blocks: &BlocksFile, grid: &TownGrid, own: Option<&OwnBake>, arch3d: Option<&[u8]>) -> TownMap {
         let cell = |raw: &String| {
             if let Some(rmb) = own.and_then(|o| o.blocks.get(raw)) {
                 return rmb.fld_header.auto_map_data.clone();
@@ -83,9 +85,8 @@ impl TownMap {
             block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
         };
         let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
-        // pkg-worldhosts: the yards' law over the town's blocks (merchantYardSites.js yardSitesOf)
-        // shortcut: no measures (the blocks' buildings, props and flats kept clear: yardMeasuresOf needs the models'
-        // boxes); JS's `measures = {}` default.
+        // pkg-worldhosts: the yards' law over the town's blocks (merchantYardSites.js yardSitesOf), measured as
+        // world.js townPlacesFor measures them (merchantYardSites.js yardMeasuresOf).
         let rmb = |raw: &String| -> Option<dfo_assets::blocks::RmbBlock> {
             if let Some(r) = own.and_then(|o| o.blocks.get(raw)) {
                 return Some(r.clone());
@@ -109,8 +110,100 @@ impl TownMap {
         });
         let layout =
             dfo_rulesj::town_yards_law::TownLayout { width: grid.width, height: grid.height, blocks: laid.collect() };
-        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &Default::default());
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None }
+        let measured: Vec<_> = grid
+            .block_names
+            .iter()
+            .take(grid.width * grid.height)
+            .enumerate()
+            .map(|(i, raw)| measured_block(i % grid.width.max(1), i / grid.width.max(1), raw, rmb(raw).as_ref()))
+            .collect();
+        let mut host = ArchMeasures::new(arch3d);
+        let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
+        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
+    }
+}
+
+/// DFLocation.BuildingTypes.Palace (world.js palaceIn).
+const PALACE_BUILDING: u8 = 0x18;
+/// world/arena/arenaCity.js ARENA_BLOCK.
+const ARENA_BLOCK: &str = "ARENADAG.RMB";
+
+/// pkg-worldhosts: a town block as world.js townPlacesFor hands it to yardMeasuresOf - its models (a building's, by its
+/// subrecord, `recordIndex`), its flats (collectBlockFlats) and whether it is left whole (`closedBlock`: the Arena's
+/// block or a palace's, world.js palaceIn). Origin (x, y) * RMB_SIDE (locationLayout.js).
+fn measured_block(
+    x: usize,
+    y: usize,
+    raw: &str,
+    rmb: Option<&dfo_assets::blocks::RmbBlock>,
+) -> dfo_rulesj::town_yards_law::MeasuredBlock {
+    use dfo_rulesj::town_yards_law::{LayoutModel, MeasuredBlock};
+    let side = dfo_scene::build::RMB_SIDE;
+    let mut b = MeasuredBlock {
+        x: x as f64,
+        y: y as f64,
+        origin_x: x as f64 * side,
+        origin_z: y as f64 * side,
+        ..Default::default()
+    };
+    let Some(rmb) = rmb else { return b };
+    let laid = dfo_scene::rmb::layout_rmb_block(rmb, 0);
+    let mut owner = Vec::new();
+    for (i, sub) in rmb.sub_records.iter().enumerate() {
+        owner.extend(std::iter::repeat_n(Some(i as u32), sub.exterior.block3d_object_records.len()));
+    }
+    b.models = laid
+        .models
+        .iter()
+        .enumerate()
+        .map(|(k, m)| LayoutModel {
+            model_id: m.model_id,
+            matrix: m.matrix.map(f64::from),
+            record_index: owner.get(k).copied().flatten(),
+        })
+        .collect();
+    b.flats = laid.flats.iter().map(|f| [f.pos[0], f.pos[2]]).collect();
+    let list = &rmb.fld_header.building_data_list;
+    let n = list.len().min(rmb.sub_records.len());
+    b.closed = raw.eq_ignore_ascii_case(ARENA_BLOCK) || list[..n].iter().any(|d| d.building_type == PALACE_BUILDING);
+    b
+}
+
+/// pkg-worldhosts: yardMeasuresOf's measures (world.js townPlacesFor): a model's box its ARCH3D size's
+/// (merchantYardSites.js placedModelBox `classic`, world.js dfMeshSize), read once a model. The other three answer
+/// none, as the JS does for this client: `custom` and `fieldOf` are the town mods' registries (townStandIns.js
+/// registerCustomModel, registerFlatField), installed only with a town pack, which dfo-app does not load; `millBox`
+/// reads the Enhanced windmills' layout, which dfo-app does not lay (MeasuredBlock::windmills stays empty).
+struct ArchMeasures<'a> {
+    arch: Option<dfo_assets::arch3d::Arch3dFile<'a>>,
+    sizes: std::collections::HashMap<u32, Option<[f64; 3]>>,
+}
+
+impl<'a> ArchMeasures<'a> {
+    fn new(bytes: Option<&'a [u8]>) -> Self {
+        ArchMeasures {
+            arch: bytes.and_then(|b| dfo_assets::arch3d::Arch3dFile::new(b).ok()),
+            sizes: Default::default(),
+        }
+    }
+}
+
+impl dfo_rulesj::town_yards_law::MeasureHost for ArchMeasures<'_> {
+    fn box_of(&mut self, id: u32, at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        let arch = &mut self.arch;
+        let size = *self.sizes.entry(id).or_insert_with(|| {
+            let a = arch.as_mut()?;
+            let i = a.record_index(id)?;
+            a.mesh(i).ok().map(|m| m.size.map(f64::from))
+        });
+        dfo_rulesj::town_yards_law::placed_model_box(None, size, &at.map(f64::from))
+    }
+    fn field_of(&self, _id: u32) -> Option<dfo_rulesj::town_yards_law::FieldSpec> {
+        None
+    }
+    fn mill_box(&mut self, _at: &dfo_scene::mat::Mat4) -> Option<[f64; 4]> {
+        None
     }
 }
 
@@ -303,7 +396,11 @@ fn load_bay(arena2: &Path, loc: &Location, place: &Place, ground: bool) -> Resul
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
     let (mut town, laid, grid, own) = bay_town(arena2, &blocks, loc)?;
-    town.town = Some(TownMap::of(&blocks, &grid, Some(&own)));
+    town.town = Some(TownMap::of(&blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref()));
+    // pkg-worldhosts: the town's folk for its keepers
+    if let Some(t) = town.town.as_mut() {
+        t.folk = Some(crate::world::yards_host::TownFolk::of(loc));
+    }
     if ground {
         match Ground::new(arena2, &laid, &blocks, Some(&own), &mut town) {
             Ok(g) => stand_on(&mut town, g),
@@ -410,26 +507,55 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     }
 }
 
+/// pkg-worldhosts: an Arena place's town folk past the Bay (world.js townPlacesFor: its map id, its province's region
+/// - worldGrid.js, the Bay's 62 regions then a province's, BAY_AREA_COUNT - 1 + theatre - and its climate's people).
+pub(crate) fn past_folk(px: i32, py: i32, people: i32) -> Option<crate::world::yards_host::TownFolk> {
+    let bake = places_bake()?;
+    let p = bake.arena_on(px, py)?;
+    let t = dfo_society::town_tables::THEATRE_KEYS.iter().position(|k| *k == p.province)?;
+    Some(crate::world::yards_host::TownFolk {
+        map_id: f64::from(arena_place_id(p)),
+        region: (61 + t) as f64,
+        people: f64::from(people),
+    })
+}
+
 /// A town past the Bay laid: its build, its made-up row, its map, its own blocks and, for a capital's slice, the
 /// capital's centre pixel.
 type PastTheBay = (Built, Location, TownMap, OwnBake, Option<(i32, i32)>);
 
-/// The world's roll past the Bay and the templates its places clone, read once (seconds); None without the bake.
-static PAST_THE_BAY: OnceLock<Option<(PlacesBake, Templates)>> = OnceLock::new();
+/// The places bake (dfo-scene `PlacesBake`: the world's roll past the Bay, the JS's `arenaPlaceOnPixel`,
+/// `countryPlaceOnPixel` and the capitals' pins), read once for the whole client (seconds) and shared read-only by
+/// every host that asks, from any thread. None without the bake, said once.
+pub fn places_bake() -> Option<&'static PlacesBake> {
+    static BAKE: OnceLock<Option<PlacesBake>> = OnceLock::new();
+    BAKE.get_or_init(|| {
+        PlacesBake::load_default()
+            .map_err(|e| eprintln!("dfo-app: no places bake, only ground past the Bay ({e})"))
+            .ok()
+    })
+    .as_ref()
+}
+
+/// MAPS.BSA's templates the bake's places clone (dfo-scene `Templates`), read once under the game's data and shared
+/// as [`places_bake`] is. None while MAPS.BSA will not read (asked again next time: a bad path is not kept).
+pub fn place_templates(arena2: &Path) -> Option<&'static Templates> {
+    static TEMPLATES: OnceLock<Templates> = OnceLock::new();
+    if let Some(t) = TEMPLATES.get() {
+        return Some(t);
+    }
+    let [m, c, p] = maps_bytes(arena2).ok()?;
+    let maps = MapsFile::new(&m, &c, &p).ok()?;
+    let t = Templates::new(&all_locations(&maps));
+    Some(TEMPLATES.get_or_init(|| t))
+}
 /// The town the world host stands on pixel (px, py) past the Bay, laid out, and a row standing for it as the JS makes
 /// one up (its blocks, climate and type), for its ground's stamp. None where no town stands or with no places bake.
 /// Also answers the grid's own blocks and a capital slice's centre pixel, for the stamp.
 fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Result<Option<PastTheBay>, String> {
     let [m, c, p] = maps_bytes(arena2)?;
     let maps = MapsFile::new(&m, &c, &p).map_err(|e| e.0)?;
-    let rolled = PAST_THE_BAY.get_or_init(|| match PlacesBake::load_default() {
-        Ok(bake) => Some((bake, Templates::new(&all_locations(&maps)))),
-        Err(e) => {
-            eprintln!("dfo-app: no towns past the Bay, only their ground ({e})");
-            None
-        }
-    });
-    let Some((bake, templates)) = rolled else { return Ok(None) };
+    let (Some(bake), Some(templates)) = (places_bake(), place_templates(arena2)) else { return Ok(None) };
     let Some((stand, grid)) = place_at(bake, templates, blocks, px, py) else { return Ok(None) };
     // load_place's own-block step, kept here so the bake and templates above are read once, not per town.
     let mut own = own_for(&grid.block_names);
@@ -440,7 +566,7 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         }
     }
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
-    let mut map = TownMap::of(blocks, &grid, Some(&own));
+    let mut map = TownMap::of(blocks, &grid, Some(&own), read_arena2(arena2, "ARCH3D.BSA").ok().as_deref());
     map.ic_slice = crate::panels::imperial_open::slice_of(&stand); // pkg-panels-open
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
@@ -503,6 +629,17 @@ mod tests {
         assert_eq!(&scene.meshes[0].model[12..15], &[11.0, 5.0, -3.0]);
         assert_eq!(scene.meshes[0].model[0], 1.0, "the rotation stays");
         assert_eq!(scene.billboards[0].bases[0], [10.0, 5.0, -1.0]);
+    }
+
+    #[test]
+    fn the_places_bake_and_templates_are_read_once_and_shared() {
+        let Some(bake) = places_bake() else { return };
+        assert!(std::ptr::eq(bake, places_bake().unwrap()), "one bake for every asker");
+        let Some(a) = arena2() else { return };
+        let t = place_templates(&a).expect("the templates");
+        assert!(std::ptr::eq(t, place_templates(&a).unwrap()));
+        let ports = bake.arena.iter().filter(|p| p.port && t.arena_template(p).is_some()).count();
+        assert!(ports > 0, "the bake's ports clone MAPS templates");
     }
 
     fn arena2() -> Option<std::path::PathBuf> {
@@ -653,10 +790,10 @@ mod tests {
             eprintln!("skipped: no continent or places bake (node conformance/run-all.mjs)");
             return;
         }
-        let bake = PlacesBake::load_default().unwrap();
+        let bake = places_bake().unwrap();
         // Mournhold's slice, Solitude's, and a countryside town.
         for (px, py) in [(3293, 550), (1569, -430), (1592, -424)] {
-            let want = dfo_scene::load_place(&a, &bake, px, py).unwrap().expect("a town stands there");
+            let want = dfo_scene::load_place(&a, bake, px, py).unwrap().expect("a town stands there");
             let place = Place::Exterior { px, py, region: String::new(), location: String::new() };
             let alone = load(&a, &place, false).unwrap();
             assert_eq!((alone.kind, alone.entry.eye), (Kind::Exterior, want.eye), "({px}, {py})");

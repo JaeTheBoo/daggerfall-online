@@ -145,6 +145,12 @@ pub struct TradeInbound {
     pub ping_at: f64,
     /// Lines the Spire's presses say, said as HUD notices by NetWorld.
     pub said: Vec<String>,
+    /// marketBook.js keptAct's `mint(r.data.piece)`: crafted pieces a cancel gave back, for the driver's mint.
+    pub minted: Vec<Value>,
+    /// vendorHost.js collectedAtPress: deliveries a cancel put on the road, for the driver's collect under the lease.
+    pub collects: Vec<String>,
+    /// marketBook.js / writBook.js holdsPiece: the provenances a realm act holds under its lease (the driver's hold).
+    pub kept: Vec<String>,
 }
 
 /// `EG_PING_MS` (egBrain.js): a ping's cooldown.
@@ -199,8 +205,14 @@ pub fn route(
         },
         "Pick" | "Search" | "Close" => UiRoute::Window,
         // Buy and Put go through the realm act over the home's lease (ui/lend_trade.rs); without a home they stay here.
-        // shortcut: TakeBack (vendorTake, marketBook cancel + collectGood) needs the market's item mint; upgrade with it.
-        "Buy" | "Put" | "TakeBack" => UiRoute::Local("vendorHost.js vendorBuy/vendorTake: marketBook's buy and cancel"),
+        "Buy" | "Put" => UiRoute::Local("vendorHost.js vendorBuy/vendorPut: marketBook's buy and list"),
+        // vendorHost.js vendorTake: marketBook.js cancel(listing, mint), its piece minted or its delivery collected
+        "TakeBack" => match (a.at(0), b.character.clone(), b.rids.fresh('k')) {
+            (Some(id), Some(c), Some(rid)) => {
+                acct(ar::account_market_cancel(&Value::String(c), &Value::String(id.into()), &Value::String(rid)))
+            }
+            _ => UiRoute::Refused,
+        },
         "Waypoint" => UiRoute::Local("vendorHost.js vendorWaypointOn: the waypoint on the trader's house"),
         _ => UiRoute::Refused,
     })
@@ -291,6 +303,22 @@ impl TradeInbound {
         if WRIT_ACT_PATHS.contains(&ask.path.as_str()) {
             self.work_said = Some(answer.clone());
             self.work_said_n += 1;
+            return true;
+        }
+        if ask.path == "/v1/market/cancel" {
+            // vendorTake: the piece minted at once, or its delivery collected; a refusal in the service's words
+            let data = &answer["data"];
+            if answer["ok"] == Value::Bool(true) {
+                if data["piece"].is_object() {
+                    self.minted.push(data["piece"].clone());
+                }
+                if let Some(d) = data["delivery"]["id"].as_str() {
+                    self.collects.push(d.to_string());
+                }
+            } else {
+                let why = answer["error"].as_str().unwrap_or("server");
+                self.said.push(crate::account::account_refusal_text(why).to_string());
+            }
             return true;
         }
         if VENDOR_PATHS.contains(&ask.path.as_str()) {

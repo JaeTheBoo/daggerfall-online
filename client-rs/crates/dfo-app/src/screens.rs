@@ -1545,6 +1545,12 @@ impl Screens {
                 match a {
                     SpellIntent::Close => Act::Close,
                     SpellIntent::Use(i) => Act::SendClose(Intent::ReadySpell { spell: i as u32 }),
+                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
+                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
+                    SpellIntent::PickIcon(i) => {
+                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
+                        // pkg-panels-open
+                    }
                     // spellbookWindow.js:deleteSpell, _swap, sortSpells: the server keeps the book.
                     SpellIntent::Delete(i) => Act::Send(ui_ask("spellbook", "delete", vec![i.to_string()])),
                     SpellIntent::Swap { i, dir } => {
@@ -1568,12 +1574,6 @@ impl Screens {
                         Act::None
                     }
                     SpellIntent::BuyConfirmed(i) => Act::SendClose(ui_ask("spellbook", "buy", vec![i.to_string()])),
-                    // spellbookWindow.js _openIconPicker: the picker opens for the spell // pkg-panels-open
-                    // shortcut: the book closes under the picker (the JS keeps it); upgrade when a panel stacks on a screen.
-                    SpellIntent::PickIcon(i) => {
-                        Act::SendClose(crate::panels::ask_named("spellbook", "Icon", vec![i.to_string()]))
-                        // pkg-panels-open
-                    }
                     _ => Act::None,
                 }
             }
@@ -2264,9 +2264,9 @@ mod tests {
 
     #[test]
     fn a_talk_has_its_window_and_answers_by_number() {
-        let one = Talk { lines: vec!["Well met.".into()], options: vec![] };
+        let one = Talk { lines: vec!["Well met.".into()], options: vec![], ..Talk::default() };
         assert!(matches!(talk_window(&one), Window::Talk(_)));
-        let asked = Talk { lines: vec!["Well?".into()], options: vec!["Yes".into(), "No".into()] };
+        let asked = Talk { lines: vec!["Well?".into()], options: vec!["Yes".into(), "No".into()], ..Talk::default() };
         let Window::Choice(c) = talk_window(&asked) else { panic!("options take the choice window") };
         assert_eq!(c.options[1].label, "2 - No");
         assert_eq!(c.key("Digit2"), ChoiceIntent::Pick("Digit2".into()));

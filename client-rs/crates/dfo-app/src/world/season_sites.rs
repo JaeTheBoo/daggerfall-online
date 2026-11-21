@@ -2,8 +2,10 @@
 //! drawn once a stage over the Bay's gate scan and the room's roads (seasonWorld.js stageFissures, kept off Basic
 //! Roads' bands), each heart laid in the scene for the combat list's season frame (hosts/combat/social.rs).
 //!
-//! Seams: only the Bay's lane is drawn (the theatres' lanes past it, `laneSites`, need their scans), and a fissure
-//! beside its gate of the day is not given way (`fissureUnderGate`: the gate's site of the day is not asked here).
+//! The lanes past the Bay follow the Bay's (`laneSites`, dfo-ruleso `lane_sites`, over crate::world::theatres' scans).
+//! shortcuts: past the Bay no roads are laid in the app, so a theatre's areas count as landed and its fissures keep
+//! off no road (`R` none); a fissure beside its gate of the day is not given way (`fissureUnderGate`: the gate's
+//! site of the day is not asked here).
 
 use dfo_events::gate::site::GateScan;
 use dfo_terrain::pathdata::Paths;
@@ -38,12 +40,31 @@ pub struct SeasonSites {
     roads: Option<Option<RoadNet>>,
     key: Option<(i64, i64)>,
     list: Vec<Fissure>,
+    lanes: dfo_ruleso::lane_sites::LaneSites,
+}
+
+/// The roads past the Bay as laneSites reads them while none are laid: one build, every box landed.
+struct NoPastRoads;
+
+impl dfo_ruleso::lane_sites::PastRoads for NoPastRoads {
+    fn build(&self) -> f64 {
+        1.0
+    }
+    fn landed_in(&self, _: i64, _: i64, _: i64, _: i64) -> bool {
+        true
+    }
 }
 
 impl SeasonSites {
     /// The Bay's fissures at the relay's clock `now` (ms), each with its heart's spot in the scene laid about pixel
     /// `origin` (seasonHost.js placeOf: the pixel's corner plus its spot). None before the scan is whole.
-    pub fn frame(&mut self, now: f64, scan: Option<&GateScan>, origin: (i32, i32)) -> Vec<Fissure> {
+    pub fn frame(
+        &mut self,
+        now: f64,
+        scan: Option<&GateScan>,
+        th: Option<&super::theatres::Theatres>,
+        origin: (i32, i32),
+    ) -> Vec<Fissure> {
         let Some(at) = season_stage_at(now) else {
             self.list.clear();
             self.key = None;
@@ -74,9 +95,23 @@ impl SeasonSites {
             let rn: Option<OnRoad> = paths.is_some().then_some(&on_road);
             self.list = stage_fissures(at.n, at.stage, &bay_scan_of(scan), rn);
         }
+        let mut all = self.list.clone();
+        for (i, sc) in th.map_or(&[][..], |t| &t.scans[..]).iter().enumerate() {
+            let ask = dfo_ruleso::lane_sites::LaneAsk {
+                n: at.n,
+                stage: at.stage,
+                scan: sc,
+                scan_id: i as u64 + 1,
+                roads: None,
+                roads_id: 0,
+                past: Some(&NoPastRoads),
+                roads_version: 1.0,
+                now,
+            };
+            all.extend(self.lanes.sites(sc.theatre, &ask).iter().cloned());
+        }
         let (ox, oy) = (i64::from(origin.0), i64::from(origin.1));
-        self.list
-            .iter()
+        all.iter()
             .map(|f| {
                 let mut f = f.clone();
                 f.spot =
@@ -105,6 +140,6 @@ mod tests {
         assert_eq!(b.by_region, vec![(3, vec![1205, 1206])]);
         assert_eq!(b.town_at.get(&1205), Some(&0));
         assert_eq!(b.towns[0]["name"], "Ash");
-        assert!(SeasonSites::default().frame(0.0, None, (0, 0)).is_empty());
+        assert!(SeasonSites::default().frame(0.0, None, None, (0, 0)).is_empty());
     }
 }

@@ -6,12 +6,14 @@
 
 pub mod counter;
 pub mod driver;
+pub mod ether;
 pub mod front;
 pub mod ground;
 pub mod prof;
 // pkg-winrows-profwords
 pub mod prof_rows;
 pub mod save;
+pub mod sea;
 pub mod sheet;
 pub mod staff_link;
 pub mod steps;
@@ -23,6 +25,11 @@ pub mod world_book;
 pub mod world_state;
 // pkg-winrows-wsbook2
 pub mod town_book;
+// pkg-winrows-spawnsrc
+mod trade_hold; // pkg-panels-trade
+pub mod wild_book;
+// pkg-winrows-lastrows
+pub mod legacy_feet;
 
 #[cfg(test)]
 mod local_play;
@@ -243,6 +250,12 @@ impl OnlineWorld {
         &self.collider
     }
 
+    // pkg-winrows-lastrows
+    /// The place's collider as handed (`stand_on`), and the pixel whose corner is the scene's origin.
+    pub fn floor(&self) -> (&Collider, Option<(i32, i32)>) {
+        (&self.collider, self.origin)
+    }
+
     /// A step through a door the client showed (hosts/interior): the relay room the new place meets in (the street's
     /// cell room on the way out), joined as `online.join` joins it, and a building room's frame.
     pub fn walked(&mut self, walked: crate::hosts::interior::Walked) {
@@ -268,6 +281,9 @@ impl OnlineWorld {
 
     /// A press on a room's person the client showed (hosts/interior people): the person's window opens.
     pub fn met(&mut self, met: crate::hosts::interior::people::Met) {
+        // pkg-dungeon: the save's memberships, reputation and date for onPushEffects
+        self.counter.held = self.driver.entity.clone();
+        // pkg-dungeon end
         self.counter.met(&mut self.world, met);
     }
 
@@ -362,6 +378,12 @@ impl OnlineWorld {
                 })
             })
             .collect()
+    }
+
+    /// pkg-dungeon: the peers at their feet in this page's scene, the frame its own pose is told from: the open
+    /// air's (and a building's street's) origin, a dungeon's own frame.
+    pub fn peers_here(&self) -> Vec<crate::hosts::combat::staff::Tagged> {
+        self.staff_tagged(self.origin.filter(|_| !self.inside))
     }
 
     // naval
@@ -465,6 +487,19 @@ impl OnlineWorld {
         towns::OnlineRows { town, stands }
     }
 
+    /// The sea hosts' online rows (hosts/combat/sea.rs `SeaFeed`): live with a realm character in a room, my peer id,
+    /// the wreck receipts the referee signed since the last frame; and the account's answers to their asks.
+    pub fn sea_feed(&mut self, feed: &mut crate::hosts::combat::sea::SeaFeed) -> Vec<sea::SeaAnswer> {
+        let relay = self.driver.relay.as_ref();
+        feed.live = self.driver.picked.is_some() && relay.is_some();
+        feed.me = relay.map(|r| r.id.clone());
+        feed.receipts.append(&mut self.driver.sea.receipts);
+        feed.colours = self.driver.entity.as_ref().map(sea::fleet_colours).unwrap_or_default();
+        std::mem::take(&mut self.driver.sea.answers)
+    }
+}
+
+impl OnlineWorld {
     /// Once a client frame, the parts the client owns: the sessions' rows served to its doors, the panes' rows and the
     /// held map into its feed (panels/netfeed.rs), the journal's quests (`journal`, the quest host's entries) on the
     /// player, and the stream's online calls over its hosts (world/stream/online.rs).
@@ -484,11 +519,22 @@ impl OnlineWorld {
                 self.region = r as i64;
             }
         }
-        // shortcut: no guild view, ship or home row reaches the online build yet; those panes stay closed
+        // shortcut: no guild view or home row reaches the online build yet; those panes stay closed
+        // psea: the save's ship (`ownedShip`, `lentShip`) on the player, and the picker's Ship row for a captain
+        // shortcut: the Ship row stands wherever a captain is (the delegate's port check, isShipAvailable's
+        // shipLocation, is not read); the server's answer to the boarding decides.
+        let ship = sea::save_ships(self.driver.entity.as_ref());
+        if let Some(p) = self.world.player().filter(|p| (p.owned_ship, p.lent_ship) != ship) {
+            let mut p = p.clone();
+            (p.owned_ship, p.lent_ship) = ship;
+            self.world.set_player(Some(p));
+        }
+        let holder = dfo_economy::bank::ShipHolder { owned_ship: ship.0, lent_ship: ship.1, ..Default::default() };
         let rows = crate::panels::netfeed::PaneRows {
             entity: self.driver.entity.as_ref(),
             bank_region: self.region,
             online: true,
+            ship: dfo_economy::bank::sails_ship(&holder),
             ..Default::default()
         };
         self.world.acct.stood(self.driver.room.as_deref()); // pkg-panels-acct
@@ -506,6 +552,20 @@ impl OnlineWorld {
         if feed.town.is_none() {
             feed.town = bare;
         }
+        // psea: the Eltheric chart's word from the save's captain ledger, at the place's pixel (the map keys open it
+        // past the Veil)
+        // shortcut: the world's day is the shared clock at the wall's instant, not through the relay's offset; a day's
+        // edge may read a few seconds off. Read the relay's clock when the sea's hosts take it.
+        let day = (dfo_travel::clock::shared_classic_minutes(driver_wall_s() * 1000.0) / 1440.0).floor();
+        let yaw = f64::from(self.world.view().pose.yaw);
+        feed.chart = self.origin.map(|(x, y)| {
+            let at = (x as f64 + 0.5, y as f64 + 0.5, yaw);
+            Box::new(ether::Chart(ether::chart_word(self.driver.entity.as_ref(), at, day))) as Box<_>
+        });
+        // psea: the captain's stars from the save's captain ledger (the Holdings tab's Captain door opens them)
+        feed.captain = sea::captain_sky(self.driver.entity.as_ref());
+        // psea: the Fleet page's ships from the save's fleet ledger (the Holdings tab's Fleet door opens it)
+        feed.fleet = sea::SaveFleet::of(self.driver.entity.as_ref()).map(|f| Box::new(f) as Box<_>);
         // shortcut: each quest shows its latest entry (the lens's look), not every logged message as the JS's
         // getAllQuestLogMessages does; carry the whole log when the quest host keeps it.
         if let Some(p) = self.world.player().filter(|p| p.quests != journal) {
@@ -678,6 +738,52 @@ mod tests {
         let (eye, dir) = CastFrame::Cell((1592, -424)).tell([3.0, 4.0, 5.0], [0.0, 0.0, 1.0]);
         let (cx, cz) = map_pixel_to_world_coords(1592, -424);
         assert_eq!((eye, dir), ([3.0 + cx / SCENE_MAP_RATIO, 4.0, 5.0 + cz / SCENE_MAP_RATIO], [0.0, 0.0, 1.0]));
+    }
+
+    #[test]
+    fn a_tavern_drink_reaches_the_vitals_report_as_a_place_used() {
+        use dfo_net::gs_hosts::vitals::{Vitals, VitalsCtx};
+        use dfo_net::gs_hosts::Mode;
+        use dfo_society::guild_service_flow::NpcRoute;
+        let cfg = Config {
+            base: "https://accounts.replay.invalid".into(),
+            relay: "wss://relay.replay.invalid".into(),
+            store: Arc::new(MemStorage::new()),
+            transport: Arc::new(Scripted::default()),
+            relay_socks: Box::new(Hand::default()),
+            gs_socks: Box::new(Hand::default()),
+            hub_socks: Box::new(Hand::default()),
+        };
+        let mut w = OnlineWorld::new(Driver::new(cfg, Front::default()).unwrap());
+        w.world.set_player(Some(dfo_intent::Player { gold: 100, ..Default::default() }));
+        w.met(crate::hosts::interior::people::Met {
+            route: NpcRoute::Merchant { service: "tavern" },
+            greeting: Vec::new(),
+            npc_faction: 0,
+            building_type: 15,
+            quality: 10.0,
+            region: -1.0,
+            climate: 232.0,
+            resident: None,
+            topics: Vec::new(),
+        });
+        let left = w.counter.answer(&mut w.world, &[Intent::TalkPick(0)]);
+        assert!(left.is_empty());
+        let used = w.take_places_used();
+        assert_eq!(used, vec![2.0], "gsPlaceUses.js GS_VIT_PLACES.drink");
+        // the client hands each to the vitals host (client.rs pkg-dungeon), whose next report carries it as `pl`
+        let mut host = dfo_net::gs_hosts::vitals::VitalsHost::new();
+        host.welcome(true);
+        let ctx = VitalsCtx { live: true, mode: Mode::Interior, cast_seen: 0 };
+        used.into_iter().for_each(|c| host.place_used(c, &ctx));
+        let vit =
+            Vitals { health: 10.0, max_health: 10.0, magicka: 5.0, max_magicka: 5.0, fatigue: 5.0, max_fatigue: 5.0 };
+        let mut sent = Vec::new();
+        host.pump(0.0, &ctx, &vit, &mut |f: &Value| {
+            sent.push(f.clone());
+            true
+        });
+        assert_eq!(sent.last().map(|f| f["pl"].clone()), Some(json!([2])));
     }
 
     #[test]

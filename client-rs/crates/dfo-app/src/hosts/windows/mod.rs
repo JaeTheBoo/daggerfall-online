@@ -35,8 +35,10 @@ pub mod lockpick;
 pub mod lock_meet;
 // pkg-winrows-legacy
 pub mod legacy;
+// pkg-winrows-talk: the online talk's legacy topic rows, reached through client.rs's tick (lay, route)
 pub mod market_pieces;
 pub mod mentor;
+pub mod talk_topics;
 // pkg-winrows-netrows
 pub mod net_rows;
 pub mod order_house;
@@ -268,10 +270,24 @@ impl WindowHosts {
         out.take(self.step_events(rows));
         // pkg-winrows-drive
         out.take(self.step_drive(f, rows));
+        // pkg-winrows-rulesp
+        for w in self.mentor.take_words() {
+            if let feed::DriveWord::MentorProfile(next) = w {
+                out.says.extend(mentor::apply_profile(&mut self.drive.mentor, next));
+            }
+        }
+        // pkg-winrows-rulesp
         // pkg-winrows-callers
         out.take(self.lockpick.frame(f.now_ms));
         // pkg-winrows-legacy
         out.take(self.legacy.frame(rows));
+        // pkg-winrows-rulesp: the death's moment, then the law's birth and slow tick
+        out.take(self.legacy.health(f.view.hud.health.0));
+        if rows.legacy_on() {
+            let said = out.says.clone();
+            out.take(self.legacy.law_tick(&said));
+        }
+        // pkg-winrows-rulesp
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
@@ -281,6 +297,8 @@ impl WindowHosts {
         for a in std::mem::take(&mut self.lockpick.heard) {
             out.cues.extend(self.lock_meet.cue(&a, self.lock_plus));
         }
+        // pkg-winrows-lockmode: a locked door's lookAtLockText outside Steal mode
+        out.says.extend(std::mem::take(&mut self.lock_meet.said));
         self.last = out;
         &self.last
     }
@@ -294,6 +312,22 @@ impl WindowHosts {
         match (a.screen.as_str(), a.verb.as_str()) {
             (portal_book::SCREEN, v) => self.portal_book.pick(v, f, rows),
             (standing::SCREEN, v) => self.standing.pick(v),
+            // pkg-winrows-econroute: mentorHost.js frame's word, said on this client (the JS sends nothing; dfo-net
+            // routes it Local). args: `on` / `off` / `` for the mentor's turn, then `pupil` when the pupil's turned on.
+            (mentor::SCREEN, "word") => {
+                let entity =
+                    serde_json::json!({ "_mentor": self.drive.mentor, "_pupil": { "mentor": self.drive.pupil } });
+                let w = mentor::MentorWord {
+                    mentor: match arg(0) {
+                        "on" => Some(true),
+                        "off" => Some(false),
+                        _ => None,
+                    },
+                    pupil: arg(1) == "pupil",
+                    entity,
+                };
+                WinOut { says: mentor::MentorHost::said(&w), ..Default::default() }
+            }
             (captain::SCREEN, "openStars") => self.captain.open_stars(),
             (potion::SCREEN, "Mix") => {
                 let gold = f.player.map_or(0.0, |p| p.gold as f64);
@@ -377,6 +411,16 @@ impl WindowHosts {
             (legacy::SUCCESSION, v @ ("Choose" | "End")) => self.legacy.press(v, arg(0)),
             // pkg-winrows-legacy2
             (legacy::SCREEN, v @ ("Rest" | "Wed" | "WedName" | "Mantle")) => self.legacy.press(v, arg(0)),
+            // pkg-winrows-econroute: legacyHost.js topicRows' row pressed in the talk (answerTopic / answerDeed for a
+            // `deed:` topic). args: topic, the resident's `res` JSON, the tone's taste, the talk's ctx JSON.
+            (legacy::SCREEN, "Topic") => {
+                let js = |i: usize| serde_json::from_str(arg(i)).unwrap_or(serde_json::Value::Null);
+                let (line, mut out) = self.legacy.answer(arg(0), &js(1), num(2), &js(3));
+                if !line.is_empty() {
+                    out.says.insert(0, line);
+                }
+                out
+            }
             _ => WinOut::default(),
         }
     }
@@ -392,6 +436,8 @@ impl WindowHosts {
         if here.map(|t| t.0) != self.econ_witnessed {
             self.econ_witnessed = here.map(|t| t.0);
             if let Some((map, ty, px, py)) = here {
+                // pkg-winrows-econroute: the town's region and location for the book's report
+                self.town_econ.place = rows.econ_place(map);
                 // pkg-winrows-drive: once a town day (townEconBook.js table)
                 out.take(
                     self.town_econ.witness_day(rows.online(), map, ty, px, py, self.drive.wall_ms).unwrap_or_default(),
@@ -480,7 +526,10 @@ impl WindowHosts {
                 }
                 D::SpawnAt { locations, main, salt, px, py, place } => {
                     let is_main = |l: &serde_json::Value| {
-                        l.get("mapId").and_then(serde_json::Value::as_f64).is_some_and(|id| main.contains(&id))
+                        // spawn_templates hands the bare map id; a location row carries it under `mapId`.
+                        l.as_f64()
+                            .or_else(|| l.get("mapId").and_then(serde_json::Value::as_f64))
+                            .is_some_and(|id| main.contains(&id))
                     };
                     self.drive.stood = spawn::SpawnHosts::clone_at(&locations, &is_main, salt, px, py, &place);
                 }
@@ -516,6 +565,10 @@ impl WindowHosts {
                     self.drive.far_px = self.boot_start.far.as_ref().and_then(|far| {
                         boot_start::far_pixel(far, places.as_deref(), |i| find(&countries, i), |i| find(&isles, i))
                     });
+                    // pkg-winrows-leftovers: bootStartHost.js `reach`: no pixel past the Bay, the boot's place stands
+                    if self.boot_start.far.is_some() && self.drive.far_px.is_none() {
+                        out.take(self.boot_start.unreached());
+                    }
                 }
                 D::WardenAt { built, origins, size, x, z } => {
                     let at = |px, py| origins.iter().find(|(k, _)| *k == (px, py)).map_or([0.0; 3], |(_, o)| *o);
@@ -545,6 +598,9 @@ impl WindowHosts {
             self.vendor.arrivals.start();
         }
         out.take(self.vendor.arrivals_frame(f.now_ms, rows.online() && rows.market_open()));
+        // pkg-winrows-econroute: the book's account and relay clock
+        self.town_econ.page().me = rows.econ_me();
+        self.town_econ.page().relay_now_s = rows.econ_relay_now_s();
         out.take(self.town_econ.claim_frame(rows.online(), f.now_ms));
         // mentorHost.js frame: refreshPupil over the near partners' levels, at my level.
         if let Some(p) = f.player {
@@ -576,6 +632,18 @@ impl WindowHosts {
             // shortcut: whether the deed is the record's (`lent`) is the hold's caller's; the answer is read as a
             // plain hold until the realm's rows say so.
             (order_house::SCREEN, "hold") => order_house::OrderHouseHold::held(&a.reply, false).into_iter().collect(),
+            // pkg-winrows-rulesp
+            (town_econ::SCREEN, v @ ("econ" | "witness" | "watch")) => {
+                let r = (!a.reply.is_null()).then_some(&a.reply);
+                self.town_econ.book_answered(v, r);
+                Vec::new()
+            }
+            // shortcut: the sweep's clock reads the last frame's wall time; upgrade when answers carry their frame.
+            (vendor::SCREEN, "sweep") => {
+                self.vendor.sweep_answered(&data, self.drive.wall_ms);
+                Vec::new()
+            }
+            // pkg-winrows-rulesp
             _ => Vec::new(),
         };
         WinOut { says, ..Default::default() }
@@ -769,6 +837,51 @@ mod tests {
         let _ = first; // the location type decides whether it is an economy town (town_econ's own test)
     }
 
+    // pkg-winrows-econroute
+    #[test]
+    fn a_mentor_word_pressed_is_said_here() {
+        let mut h = WindowHosts::new();
+        let out = press(&mut h, &NoRows, mentor::SCREEN, "word", &["off"]);
+        assert_eq!(out.says, vec![dfo_sysa::mentor_text::mentor_ended_text()]);
+        assert!(press(&mut h, &NoRows, mentor::SCREEN, "word", &[""]).says.is_empty());
+    }
+
+    #[test]
+    fn a_legacy_topic_pressed_reaches_the_law() {
+        let mut h = WindowHosts::new();
+        // no line adopted: the law answers nothing, and the press is the host's own (no intent sent)
+        let out = press(&mut h, &NoRows, legacy::SCREEN, "Topic", &["family", "{}", "0", "{}"]);
+        assert!(out.intents.is_empty() && out.says.is_empty());
+    }
+
+    struct EconRows;
+    impl WindowRows for EconRows {
+        fn econ_town(&self) -> Option<(f64, f64, i32, i32)> {
+            Some((70.0, 0.0, 10, 20))
+        }
+        fn econ_place(&self, map_id: f64) -> Option<(f64, f64)> {
+            (map_id == 70.0).then_some((17.0, 4.0))
+        }
+        fn econ_me(&self) -> Option<String> {
+            Some("a1".into())
+        }
+        fn econ_relay_now_s(&self) -> Option<f64> {
+            Some(1000.0)
+        }
+        fn online(&self) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn the_town_book_is_fed_its_place_account_and_clock() {
+        let mut h = WindowHosts::new();
+        press(&mut h, &EconRows, "none", "none", &[]);
+        assert_eq!(h.town_econ.place, Some((17.0, 4.0)));
+        assert_eq!(h.town_econ.page().me.as_deref(), Some("a1"));
+        assert_eq!(h.town_econ.page().relay_now_s, Some(1000.0));
+    }
+
     #[test]
     fn a_start_pressed_is_chosen() {
         let mut h = WindowHosts::new();
@@ -829,6 +942,12 @@ mod tests {
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "claimHouse")));
         assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "begin")));
         assert!(out.says.iter().any(|s| s.starts_with("Mentoring")), "{:?}", out.says);
+        // pkg-winrows-leftovers: a far start with no pixel says it and lets the start go
+        h.boot_start.far = Some(boot_start::FarStart { id: Some(99), region: "X".into(), loc: "Y".into() });
+        let rows = Drive(vec![D::FarPixel { places: None, countries: Vec::new(), isles: Vec::new() }]);
+        let unr = press(&mut h, &rows, "none", "none", &[]);
+        assert!(h.boot_start.far.is_none());
+        assert!(unr.says.iter().any(|s| s == starts::NO_SITE_TEXT));
         let off = press(&mut h, &Drive(vec![D::MentorProfile(None)]), "none", "none", &[]);
         assert!(off.says.iter().any(|s| s.starts_with("Mentoring ended")), "{:?}", off.says);
     }

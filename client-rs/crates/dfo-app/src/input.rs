@@ -66,6 +66,17 @@ impl Mode {
         };
         format!("Interaction is now in {word} mode.")
     }
+
+    /// The motor's PlayerActivate mode (src/player/interactionMode.js) for the hosts that read it.
+    pub fn motor(self) -> dfo_motor::camera::interaction::Mode {
+        use dfo_motor::camera::interaction::Mode as M;
+        match self {
+            Mode::Steal => M::Steal,
+            Mode::Grab => M::Grab,
+            Mode::Info => M::Info,
+            Mode::Talk => M::Dialogue,
+        }
+    }
 }
 
 /// What each of this client's actions does, by its src/systems/inputActions.js name; the keys are [`Bindings`]'. The actions

@@ -13,7 +13,6 @@ pub const SCREEN: &str = "wagonWarden";
 
 pub const UNPORTED: &[(&str, &str)] = &[
     ("warden", "src/scenes/wagon/wagonWardenShow.js:createWardenShow (the throw played: the guard and the lift)"),
-    ("warden", "src/scenes/wagon/wagonWardenHost.js:keptWord (another's team thrown: the HCC pool's kept rows)"),
     ("warden", "src/systems/horse/horseCart.js:adoptYeet (the save moved to the landing: the world's)"),
 ];
 
@@ -82,6 +81,18 @@ impl WagonWarden {
     }
 }
 
+impl WagonWarden {
+    /// wagonWardenHost.js:keptWord, called with the cell's word about another's team before the pool moves the record:
+    /// the throw to play (dfo-rulesp's law), or none. Playing it is the show's (DRAWING).
+    pub fn kept_word(
+        &self,
+        host: &dyn dfo_rulesp::kept_word::KeptWordHost,
+        e: &Value,
+    ) -> Option<dfo_rulesp::kept_word::KeptShow> {
+        dfo_rulesp::kept_word::kept_word(host, e)
+    }
+}
+
 /// wagonWardenHost.js:wardenTownIn (dfo-rulesj's): the town a watch keeps under scene point (`x`, `z`).
 pub fn warden_town_in(
     built: &[dfo_rulesj::warden_town::BuiltPixel],
@@ -97,6 +108,37 @@ pub fn warden_town_in(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_word_without_a_team_record_plays_no_throw() {
+        struct Pool;
+        impl dfo_rulesp::kept_word::KeptWordHost for Pool {
+            fn kept(&self) -> Vec<(Value, Value)> {
+                Vec::new()
+            }
+            fn playing(&self, _key: &str) -> bool {
+                false
+            }
+            fn street(&self) -> bool {
+                true
+            }
+            fn kept_owner(&self, _k: &str) -> Value {
+                Value::Null
+            }
+            fn team_snapshot(&self, _o: &Value, _h: bool) -> Option<[f64; 3]> {
+                None
+            }
+            fn eye(&self) -> Option<[f64; 3]> {
+                None
+            }
+            fn to_wire(&self, at: [f64; 3]) -> [f64; 3] {
+                at
+            }
+        }
+        let w = WagonWarden::default();
+        assert!(w.kept_word(&Pool, &json!({ "k": "p1", "y": 3 })).is_none());
+        assert!(w.kept_word(&Pool, &json!({ "k": "p1", "y": 3, "r": { "ly": [], "w": [] } })).is_none());
+    }
 
     #[test]
     fn no_built_pixel_is_unbuilt() {

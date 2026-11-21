@@ -277,8 +277,6 @@ pub struct HomeSession {
     /// The word the session ended on, once it did.
     pub lost: Option<String>,
     hello_until: Option<f64>,
-    /// The home's other asks' number (realmHome.js gainN: `gain` and `roll`).
-    gain_n: i64,
     ck_n: i64,
     /// The checkpoint on its way: its number, when its answer is late, its job.
     running: Option<(i64, f64, CkJob)>,
@@ -289,6 +287,8 @@ pub struct HomeSession {
     pub stamp: Option<(String, i64)>,
     /// A checkpoint not kept since the last one that was (`missed`).
     pub missed: bool,
+    /// The home's other asks' number (realmHome.js gainN: `gain` and `roll`).
+    gain_n: i64,
 }
 
 /// One checkpoint: its stamped text, its summary, its number and the change it was told up to.
@@ -314,13 +314,13 @@ impl HomeSession {
             unresolved: None,
             lost: None,
             hello_until: None,
-            gain_n: 0,
             ck_n: 0,
             running: None,
             pending: None,
             landed_n: 0,
             stamp: None,
             missed: false,
+            gain_n: 0,
         }
     }
 

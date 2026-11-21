@@ -16,6 +16,7 @@ dfo-ui = { path = "../dfo-ui" }
 dfo-audio = { path = "../dfo-audio" }
 dfo-video = { path = "../dfo-video" }
 dfo-hosts = { path = "../dfo-hosts" }
+dfo-mw = { path = "../dfo-mw" }
 dfo-actors = { path = "../dfo-actors" }
 dfo-ui-social = { path = "../dfo-ui-social" }
 dfo-ui-systems = { path = "../dfo-ui-systems" }
@@ -57,6 +58,7 @@ dfo-trades = { path = "../dfo-trades" }
 # the recipes table (src/net/recipeLaw.js RECIPES): a recipe key's name on the work and market rows (pkg-panels-trade)
 # the host doors and the rules side's hosts: the doors' checks, the laws they wrap
 dfo-rulesc = { path = "../dfo-rulesc" }
+dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-rulesf = { path = "../dfo-rulesf" }
 sha2 = "0.10"
 # the rules the hosts3 hosts handed back (wind, rite, snow, caravan, monuments, raids, forecast, sd shapes ...)
@@ -71,9 +73,11 @@ dfo-rulesm = { path = "../dfo-rulesm" }
 indexmap = "2"
 # the Ghostfence's frame and pylon places (ghostfence, red_mountain)
 dfo-rulesj = { path = "../dfo-rulesj" }
+dfo-rulesn = { path = "../dfo-rulesn" }
+dfo-ruleso = { path = "../dfo-ruleso" }
+dfo-rulest = { path = "../dfo-rulest" }
 # a hull's walkable deck, baked off her probe (sail_deck::DeckBook), and the deck it gives (naval::deck)
 dfo-rulesh = { path = "../dfo-rulesh" }
-dfo-rulesd = { path = "../dfo-rulesd" }
 dfo-netrest = { path = "../dfo-netrest" }
 # the front door: the intro film, its gate and its overlay
 dfo-ui-intro = { path = "../dfo-ui-intro" }
@@ -88,7 +92,6 @@ dfo-quest = { path = "../dfo-quest" }
 dfo-powers = { path = "../dfo-powers" }
 dfo-combat = { path = "../dfo-combat" }
 # also pkg-dungeon: the collapse from exhaustion (out_cold)
-dfo-rulesn = { path = "../dfo-rulesn" }
 dfo-rulesq = { path = "../dfo-rulesq" }
 dfo-magic = { path = "../dfo-magic" }
 dfo-sheet = { path = "../dfo-sheet" }
@@ -98,6 +101,8 @@ dfo-sysa = { path = "../dfo-sysa" }
 dfo-tail = { path = "../dfo-tail" }
 # the window hosts' market words (goldText) and the craft writ's goods
 dfo-economy = { path = "../dfo-economy" }
+# pkg-winrows-rulesp: the window rows' flag-backs, second batch (legacy, town book, mentor, traits, warden, starts)
+dfo-rulesp = { path = "../dfo-rulesp" }
 winit = "0.30"
 # the online driver's POI asks (dfo-net's poi_feed takes its client)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

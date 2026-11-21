@@ -3,13 +3,15 @@
 //! src/net/guild/guildBook.js's `mine` (the guild as its member reads it, fresh GUILD_FRESH_MS). The game layer sends
 //! [`SeatFeed::take_asks`] and hands each answer to [`SeatFeed::heard`].
 //!
-//! Shortcut: townSeatBook.js `dressed(seatAtMapId(townSeats, mapId))` dresses the client's own derived seat
-//! (deriveTownSeats over the hub rows); this reads the list's own row for the key (the service's row is the derived
-//! seat it was reported as, `...s`, dressed in its holder), so an unlisted seat is none here.
+//! Shortcut: the Turning's spread re-read (redTick's `seatWeekOf(nowMs() - turnSpreadMs)`) is the plain week turn here.
+//! The seat itself is the client's (dfo-app derives the seat of the place it stands in, seatOfLocation); this dresses
+//! it as townSeatBook.js `dressed` does.
 
 use std::collections::HashMap;
 
 use serde_json::Value;
+
+use dfo_seats::seat_law::seat_week_of;
 
 use crate::account_routes::{account_guilds_mine, account_seats_list, Ask};
 
@@ -46,7 +48,9 @@ impl SeatFeed {
     /// The reads due at `now` (ms) for `character` (None: no guild read).
     pub fn take_asks(&mut self, now: f64, character: Option<&str>) -> Vec<Ask> {
         let mut out = Vec::new();
-        if !self.list_busy && self.list_at.is_none_or(|at| now - at >= SEAT_LIST_CACHE_MS) {
+        // townSeatBook.js read: held its minutes and only within its seat week (a list before the Turning is last week's)
+        let stale = |at: f64| now - at >= SEAT_LIST_CACHE_MS || seat_week_of(at) != seat_week_of(now);
+        if !self.list_busy && self.list_at.is_none_or(stale) {
             if let Ok(a) = account_seats_list() {
                 self.list_busy = true;
                 out.push(a);
@@ -99,6 +103,27 @@ impl SeatFeed {
         }
     }
 
+    /// townSeatBook.js `dressed(seat)`: a seat this client derived, dressed in what the list last said of it - its
+    /// holder, this week's battle and its works (each null for a seat not listed), while the seats are open to me.
+    pub fn dressed(&self, seat: &Value) -> Option<Value> {
+        if self.open != Some(true) {
+            return None;
+        }
+        let d = seat.get("key").and_then(|k| self.seats.get(&key_of(k)));
+        let mut out = seat.as_object().cloned().unwrap_or_default();
+        for k in ["holder", "battle", "forts"] {
+            out.insert(k.into(), d.and_then(|d| d.get(k)).cloned().unwrap_or(Value::Null));
+        }
+        if d.and_then(|d| d.get("domain")).is_some_and(|v| v.as_bool() == Some(true)) {
+            out.insert("domain".into(), Value::Bool(true));
+        }
+        let charter = d.and_then(|d| d.get("charter")).filter(|c| !c.is_null());
+        if let Some(c) = charter.and_then(|c| self.seats.get(&key_of(c))) {
+            out.insert("charterSeat".into(), c.clone());
+        }
+        Some(Value::Object(out))
+    }
+
     /// `seatHere(mapId)`: the seat on the map id I stand in, while the seats are open to me.
     pub fn seat_here(&self, map_id: &Value) -> Option<&Value> {
         (self.open == Some(true)).then(|| self.seats.get(&key_of(map_id))).flatten()
@@ -120,10 +145,20 @@ mod tests {
         assert!(f.heard(&asks[0], &list, 10.0));
         assert!(f.heard(&asks[1], &json!({ "ok": true, "data": { "guild": { "id": "g1" } } }), 10.0));
         assert_eq!(f.seat_here(&json!(7)).unwrap()["tier"], "palace");
+        let mine = f.dressed(&json!({ "key": 7, "tier": "crown" })).unwrap();
+        assert_eq!((mine["tier"].as_str(), mine["holder"].is_null()), (Some("crown"), true));
+        assert!(f.dressed(&json!({ "key": 8 })).unwrap()["battle"].is_null());
         assert_eq!(f.guild.as_ref().unwrap()["id"], "g1");
         assert_eq!(f.take_asks(10.0 + GUILD_FRESH_MS, Some("c1")).len(), 1, "the guild is fresh sooner");
         let closed = json!({ "ok": false, "error": "seats-closed" });
         f.heard(&asks[0], &closed, 20.0);
         assert!(f.seat_here(&json!(7)).is_none());
+        // a list read just before the Turning is asked again just after it, inside its minutes
+        let turn = dfo_seats::seat_law::SEAT_WEEK0_MS + 3.0 * dfo_seats::seat_law::SEAT_WEEK_MS;
+        let mut g = SeatFeed::default();
+        let a = g.take_asks(turn - 1000.0, None);
+        g.heard(&a[0], &list, turn - 1000.0);
+        assert!(g.take_asks(turn - 10.0, None).is_empty());
+        assert_eq!(g.take_asks(turn + 10.0, None).len(), 1, "the week turned");
     }
 }

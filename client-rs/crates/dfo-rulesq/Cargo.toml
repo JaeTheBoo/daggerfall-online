@@ -18,8 +18,22 @@ dfo-combat = { path = "../dfo-combat" }
 dfo-trades = { path = "../dfo-trades" }
 # ToInt32 (lockCeiling's `| 0`)
 dfo-js = { path = "../dfo-js" }
+# fishHost.js: castAt, castOverWater, haulId, haulKey (dfo-seats); speciesOfHaul (dfo-rulesg); the species (dfo-worldrules)
+dfo-seats = { path = "../dfo-seats" }
+dfo-rulesg = { path = "../dfo-rulesg" }
+dfo-worldrules = { path = "../dfo-worldrules" }
+# qlActs.js ACT_KINDS
+dfo-quest = { path = "../dfo-quest" }
+# foeTraitsHost.js over bossTraits.js (dfo-rulesf) and the weapon's skill read (dfo-items Rri)
+dfo-rulesf = { path = "../dfo-rulesf" }
+dfo-items = { path = "../dfo-items" }
+# peerGather.js createGatherPose over gatherSounds.js actBeats (dfo-audio) and the pose's tables (dfo-netrest)
+dfo-audio = { path = "../dfo-audio" }
+dfo-netrest = { path = "../dfo-netrest" }
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
 dfo-items = { path = "../dfo-items" }
+# enemyDisplayName (the search row's foe)
+dfo-arena = { path = "../dfo-arena" }

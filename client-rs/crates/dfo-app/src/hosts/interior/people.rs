@@ -35,6 +35,8 @@ pub struct RoomPeople {
     pub people: Vec<Person>,
     pub building_faction: i64,
     pub building_type: i64,
+    /// pkg-dungeon: the building's quality (BuildingSummary.Quality), for the tavern's menu tier.
+    pub quality: f64,
 }
 
 /// A press on a person: where the click's route goes, and what it read.
@@ -45,6 +47,15 @@ pub struct Met {
     pub greeting: Vec<String>,
     pub npc_faction: i64,
     pub building_type: i64,
+    /// pkg-dungeon: the building's quality and the street's region and climate (tavernMenu.js's keys); the region -1
+    /// and the climate 232 where the street is not known.
+    pub quality: f64,
+    pub region: f64,
+    pub climate: f64,
+    // pkg-winrows-talk: the Living World resident behind this person, and legacyHost.js topicRows' (topic, label)
+    // rows the client lays on their talk.
+    pub resident: Option<serde_json::Value>,
+    pub topics: Vec<(String, String)>,
 }
 
 /// `block`'s subrecord `record`: its interior people records and its FLD building record.
@@ -65,6 +76,7 @@ pub fn room_people(arena2: &Path, block: &str, record: u32) -> Result<RoomPeople
         people: people.collect(),
         building_faction: building.map_or(0, |b| i64::from(b.faction_id)),
         building_type: building.map_or(-1, |b| i64::from(b.building_type)),
+        quality: building.map_or(0.0, |b| f64::from(b.quality)),
     })
 }
 
@@ -169,7 +181,8 @@ mod tests {
     fn a_merchant_in_a_shop_sells_a_smith_repairs_a_teller_banks_and_a_stranger_talks() {
         // FACTION.TXT's shape: a merchants' social group (sgroup 1), and a commoner
         let dict = FactionFile::parse("#2000\nname: Merchant\ntype: 4\nsgroup: 1\nggroup: 4\n#2001\nname: Commoner\ntype: 4\nsgroup: 0\nggroup: 4\n").unwrap();
-        let room = |t: f64| RoomPeople { people: Vec::new(), building_faction: 0, building_type: t as i64 };
+        let room =
+            |t: f64| RoomPeople { people: Vec::new(), building_faction: 0, building_type: t as i64, quality: 0.0 };
         assert_eq!(route_in(&dict, 2000, &room(bt::ALCHEMIST)), NpcRoute::Merchant { service: "sell" });
         assert_eq!(route_in(&dict, 2000, &room(bt::ARMORER)), NpcRoute::Merchant { service: "repair" });
         assert_eq!(route_in(&dict, 2000, &room(bt::BANK)), NpcRoute::Merchant { service: "banking" });

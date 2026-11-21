@@ -42,6 +42,12 @@ pub struct NetRows {
     pub sign_in: Option<i64>,
     pub locked: Option<(Vec<String>, usize)>,
     pub held: Option<String>,
+    // pkg-winrows-econroute: the town book's account and relay clock (townEconHost.js `towns.me`, `relayNowS`)
+    pub econ_me: Option<String>,
+    pub econ_relay_s: Option<f64>,
+    // pkg-winrows-lastrows: the remains' feet this frame (online/legacy_feet.rs) and the towns standing (the census)
+    pub feet: Vec<(Value, [f64; 3])>,
+    pub census: Vec<dfo_society::lw_census::LwTown>,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -260,6 +266,15 @@ impl NetRows {
 
 // pkg-winrows-legrows
 impl NetRows {
+    // pkg-winrows-econroute
+    /// The frame's rows with the town book's account (the signed-in `acct`) and the relay's clock (the sky's).
+    // shortcut: the relay clock reads the sky's offset whether or not one was heard (no clockHeard flag); upgrade
+    // when NetWorld keeps it.
+    pub fn with_econ(mut self, world: &NetWorld) -> Self {
+        self.econ_me = world.social.picture.acct.clone().filter(|a| !a.is_empty());
+        self.econ_relay_s = Some((world.sky_clock().0 / 1000.0).floor()).filter(|s| s.is_finite());
+        self
+    }
     /// The frame's rows with the legacy host's reads.
     pub fn with_legacy(mut self, legacy: crate::online::world_book::LegacyRows) -> Self {
         self.legacy = legacy;
@@ -401,6 +416,46 @@ impl WindowRows for NetRows {
     }
     fn town_here(&self) -> Option<TownHere> {
         self.town.clone()
+    }
+    // pkg-winrows-econroute
+    fn econ_place(&self, map_id: f64) -> Option<(f64, f64)> {
+        let t = self.book2.reg.as_ref()?.town(map_id as u32)?;
+        Some((t.region as f64, t.location as f64))
+    }
+    fn econ_me(&self) -> Option<String> {
+        self.econ_me.clone()
+    }
+    fn econ_relay_now_s(&self) -> Option<f64> {
+        self.econ_relay_s
+    }
+    fn legacy_here(&self) -> Option<Value> {
+        let (x, y) = self.legacy.pixel?;
+        let t = self.legacy.town.as_ref();
+        let g = |k: &str| t.and_then(|t| t.get(k)).cloned().unwrap_or(Value::Null);
+        // shortcut: read as outdoors (the scene's mode is not in the rows); upgrade when world_state gives it.
+        let mode = "exterior";
+        Some(serde_json::json!({
+            "pixel": { "x": x, "y": y }, "region": g("region"), "mode": mode, "loc": g("loc"), "mapId": g("mapId"),
+        }))
+    }
+    fn legacy_gold(&self) -> Option<f64> {
+        self.entity.as_ref()?.get("gold").and_then(Value::as_f64)
+    }
+    // shortcut: online no harm mark is heard (playerHarmMark), so the killer is none; upgrade when the foe feed keeps it.
+    fn legacy_killer(&self) -> Option<String> {
+        None
+    }
+    // pkg-winrows-lastrows
+    fn legacy_feet(&self, place: &Value) -> Option<[f64; 3]> {
+        self.feet.iter().find(|(p, _)| p == place).map(|(_, f)| *f)
+    }
+    /// world.js `residentNow: (id) => residentOfId(id, livingTownOfId)`: the census's resident as minted now.
+    // shortcut: livingTownOfId reads the towns standing (built about the player), not the whole index; the wedding
+    // is asked at the betrothed's own temple, whose town stands. Read the index when the client keeps it online.
+    fn legacy_resident_now(&self, rid: &str) -> Option<Value> {
+        let town_of = |id: f64| self.census.iter().find(|t| t.map_id == id).cloned();
+        let r = dfo_society::lw_people::resident_of_id(&crate::hosts::living::AppCensus, rid, &town_of)?;
+        Some(serde_json::json!({ "race": r.race, "face": r.face }))
     }
     fn online(&self) -> bool {
         true
@@ -692,6 +747,21 @@ fn book_region(t: &TownHere, reg: Option<&crate::online::town_book::Registry>) -
         .to_string()
 }
 
+// pkg-winrows-spawnsrc
+impl NetRows {
+    /// The open zone's drive words (online/wild_book.rs): the halls' day, a hall entered, a spawn's pixel built.
+    pub fn with_wild(
+        mut self,
+        book: &mut crate::online::wild_book::WildBook,
+        arena2: Option<&std::path::Path>,
+        me: Option<(f64, f64)>,
+        wall_ms: f64,
+    ) -> Self {
+        self.drive.extend(book.drive(arena2, me, wall_ms));
+        self
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -757,5 +827,114 @@ mod tests {
         assert_eq!(le["chargenDone"], json!(true));
         assert!(le.get("gold").is_none());
         assert!(NetRows::of(&mut w, None, false, None).legacy_carried().is_empty());
+    }
+
+    // pkg-winrows-econroute
+    #[test]
+    fn the_legacy_and_econ_rows_read_the_frame() {
+        let mut r = NetRows::default();
+        assert_eq!(r.legacy_here(), None);
+        r.legacy.pixel = Some((3, 4));
+        r.legacy.town = Some(json!({ "region": "R", "loc": "T", "mapId": 9 }));
+        r.entity = Some(json!({ "gold": 120 }));
+        let h = r.legacy_here().unwrap();
+        assert_eq!((h["pixel"]["x"].clone(), h["loc"].clone(), h["mapId"].clone()), (json!(3), json!("T"), json!(9)));
+        assert_eq!(r.legacy_gold(), Some(120.0));
+        assert_eq!(r.econ_place(9.0), None, "no registry read");
+        r.econ_me = Some("a1".into());
+        assert_eq!(r.econ_me().as_deref(), Some("a1"));
+    }
+}
+
+// pkg-winrows-leftovers
+impl NetRows {
+    /// The host words the account's answers say: vendorHost.js openHomeVendorWindow `read`'s answer (the stall's
+    /// stock read).
+    pub fn with_leftovers(mut self) -> Self {
+        let stocked: Vec<HostWord> = self
+            .answers
+            .iter()
+            .filter(|a| a.screen == super::vendor::SCREEN && a.verb == "stock")
+            .map(|a| HostWord::VendorStocked(a.reply.clone()))
+            .collect();
+        self.words.extend(stocked);
+        self
+    }
+}
+
+// pkg-winrows-leftovers
+impl NetRows {
+    /// src/ui/startChoice.js `_onAnswer` -> startsHost.js `choose` then `begin(then, key)`: the page's answer begins
+    /// the story, once a character, with the world's report.
+    // shortcut: the world's report online is the boot's (no landing heard: `site_found`, `moved` false), so a province
+    // start falls back to the Bay's as the JS does when no site is found; upgrade when the server reports the move.
+    pub fn with_start_begin(mut self, begun_for: &mut Option<String>, intents: &[dfo_intent::Intent]) -> Self {
+        use super::starts;
+        let Some(cid) = self.entity.as_ref().and_then(|e| e.get("characterId")).map(Value::to_string) else {
+            return self;
+        };
+        for i in intents {
+            let dfo_intent::Intent::Ui(a) = i else { continue };
+            let ok = matches!(a.screen.as_str(), starts::SCREEN | "startChoice")
+                && matches!(a.verb.as_str(), "Press" | "Pick" | "choose" | "Answer");
+            if !ok || begun_for.as_deref() == Some(cid.as_str()) {
+                continue;
+            }
+            let arg = a.args.first().map_or("", String::as_str);
+            let key = match arg.parse::<usize>() {
+                Ok(n) => starts::StartsHost::default().options("").get(n).map(|o| o.key.clone()),
+                Err(_) => Some(arg.to_string()),
+            };
+            *begun_for = Some(cid.clone());
+            let world = dfo_rulesk::starts_begin::BeginWorld {
+                online: true,
+                classic: false,
+                past_bay: false,
+                site_found: false,
+                moved: false,
+            };
+            self.drive.push(super::feed::DriveWord::StartBegin { chosen: key, param: None, world });
+        }
+        self
+    }
+}
+
+#[cfg(test)]
+mod leftovers_tests {
+    use super::*;
+
+    #[test]
+    fn a_stock_answer_is_the_vendor_host_s_word() {
+        let mut r = NetRows::default();
+        r.answers.push(Answer {
+            screen: "vendor".into(),
+            verb: "stock".into(),
+            args: vec![],
+            reply: serde_json::json!({ "ok": true }),
+        });
+        let r = r.with_leftovers();
+        assert!(matches!(r.words.last(), Some(HostWord::VendorStocked(_))));
+    }
+
+    #[test]
+    fn the_start_s_answer_begins_the_story_once() {
+        use dfo_intent::{Intent, UiAsk};
+        let pick = Intent::Ui(UiAsk { screen: "startChoice".into(), verb: "Pick".into(), args: vec!["0".into()] });
+        let mut begun = None;
+        let r = NetRows { entity: Some(serde_json::json!({ "characterId": "c1" })), ..Default::default() };
+        let r = r.with_start_begin(&mut begun, std::slice::from_ref(&pick));
+        assert!(matches!(r.drive.last(), Some(super::super::feed::DriveWord::StartBegin { chosen: Some(_), .. })));
+        let r = r.with_start_begin(&mut begun, &[pick]);
+        assert_eq!(r.drive.len(), 1, "begun once a character");
+    }
+}
+
+// pkg-winrows-lastrows
+impl NetRows {
+    /// The frame's rows with the remains' feet and the census's towns.
+    pub fn with_remains(mut self, feet: Vec<(Value, [f64; 3])>, census: Vec<dfo_society::lw_census::LwTown>) -> Self {
+        self.feet = feet;
+        self.census = census;
+        self
     }
 }

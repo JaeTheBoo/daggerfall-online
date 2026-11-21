@@ -43,6 +43,7 @@ pub mod low_poly_trees;
 pub mod meadow_art;
 pub mod mesh_alpha;
 pub mod movers;
+pub mod new_era_canvas;
 pub mod new_era_pass;
 pub mod npc_mark;
 pub mod particles_pass;

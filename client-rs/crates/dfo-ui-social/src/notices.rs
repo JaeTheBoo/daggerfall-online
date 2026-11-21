@@ -304,9 +304,30 @@ pub struct WorkRead {
     pub stale: bool,
     /// `None` while reading; `Err(shut)` when refused (true: closed to this account).
     pub writs: Option<Result<Vec<Writ>, bool>>,
+    /// noticeWindow.js craftNode: the character's own crafting writs (writs.crafts.writs), over the Court's, and their
+    /// own day (`crafts.today`: filled, max).
+    pub crafts: Vec<CraftCard>,
+    pub crafts_today: (u32, u32),
     pub chapters: Vec<ChapterCard>,
     /// `chapterGuide`'s `[name, words]`, worded off the chapter law.
     pub guide: Vec<(String, String)>,
+}
+
+/// A crafting writ's card (noticeWindow.js craftNode), worded by the feed (craftWritLaw.js).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CraftCard {
+    pub id: String,
+    pub need: String,
+    pub made: String,
+    pub pay: String,
+    /// "Filled by you", or the time left.
+    pub left: String,
+    /// The writ is `open`: its Deliver stands.
+    pub open: bool,
+    /// craftHeldText, once the pack is read.
+    pub held: Option<String>,
+    /// Why Deliver waits (craftShortText, or the day's three filled).
+    pub why: Option<String>,
 }
 
 /// A recruiting poster on the Guilds tab.
@@ -451,6 +472,8 @@ pub enum NoticeIntent {
     TakeLine(String),
     /// Take writ `i` of the Work tab.
     TakeWrit(usize),
+    /// A crafting writ's Deliver, by the writ's id (noticeWindow.js deliverCraft).
+    DeliverCraft(String),
     /// A chapter card's act.
     ChapterAct {
         chapter: usize,
@@ -790,8 +813,39 @@ impl NoticeWindow {
                 push(Row::note(words::WRITS_SLOW), Act::None);
                 push(press("Try again", true), Act::Intent(NoticeIntent::Retry));
             }
-            Some(Ok(list)) if list.is_empty() => push(Row::note(words::writs_none(&w.region)), Act::None),
+            Some(Ok(list)) if list.is_empty() && w.crafts.is_empty() => {
+                push(Row::note(words::writs_none(&w.region)), Act::None)
+            }
             Some(Ok(list)) => {
+                // CRAFT-WRITS: the character's own three over the Court's, never sifted
+                if !w.crafts.is_empty() {
+                    let (filled, max) = w.crafts_today;
+                    push(Row::title(format!("Crafting writs - {filled} of {max} today")), Act::None);
+                    for c in &w.crafts {
+                        push(Row::title("Crafting writ"), Act::None);
+                        push(Row::plain(c.need.clone(), vec![]), Act::None);
+                        push(Row::note(c.made.clone()), Act::None);
+                        push(Row::note(c.pay.clone()), Act::None);
+                        let cells = if c.open {
+                            vec![Cell::Button { label: "Deliver".into(), enabled: c.why.is_none() && !s.busy() }]
+                        } else {
+                            vec![]
+                        };
+                        let act = if c.open && c.why.is_none() {
+                            Act::Intent(NoticeIntent::DeliverCraft(c.id.clone()))
+                        } else {
+                            Act::None
+                        };
+                        push(Row::plain(c.left.clone(), cells), act);
+                        if let Some(h) = &c.held {
+                            push(Row::note(h.clone()), Act::None);
+                        }
+                        if let Some(why) = &c.why {
+                            push(Row::note(why.clone()), Act::None);
+                        }
+                    }
+                    push(Row::title("Court and guild writs"), Act::None);
+                }
                 for (i, x) in list.iter().enumerate() {
                     push(Row::title(writ_kind_text(&x.kind)), Act::None);
                     push(Row::plain(writ_need_text(x, &w.region), vec![]), Act::None);

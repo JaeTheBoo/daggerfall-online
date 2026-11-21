@@ -224,6 +224,8 @@ pub struct Standing {
 pub struct SeatLine {
     pub text: String,
     pub button: Option<(String, bool)>,
+    /// A typed field's value, stepped left and right (seatTab.js's number box and select).
+    pub step: Option<String>,
 }
 
 /// What the standings answer, as the tab shows it.
@@ -290,6 +292,8 @@ pub enum SeatIntent {
     Mine(usize),
     /// An order line's press.
     Order(usize),
+    /// An order line's typed field stepped: the line, and -1 or +1.
+    OrderStep(usize, i32),
     ReadRecords,
 }
 
@@ -458,11 +462,11 @@ impl SeatTab {
     pub fn click(&mut self, s: &dyn SeatState, vx: f64, vy: f64) -> SeatIntent {
         let (v, acts) = self.view(s);
         let hit = self.kit.hit(&v, vx, vy);
-        let (row, dir) = match hit {
+        let (row, col, dir) = match hit {
             Some(PageHit::Close) => return SeatIntent::Close,
-            Some(PageHit::Cell { row, dir, .. }) => (row, dir),
+            Some(PageHit::Cell { row, cell, dir }) => (row, cell, dir),
             // a fold's title opens or closes it
-            Some(PageHit::Row(row)) if matches!(acts[row], Act::Fold(_)) => (row, 0),
+            Some(PageHit::Row(row)) if matches!(acts[row], Act::Fold(_)) => (row, 0, 0),
             _ => return SeatIntent::None,
         };
         let room = match s.read() {
@@ -508,6 +512,7 @@ impl SeatTab {
             }
             Act::Battle(i) => SeatIntent::Battle(i),
             Act::Mine(i) => SeatIntent::Mine(i),
+            Act::Order(i) if cell_of(&v, row, col) == Some(true) => SeatIntent::OrderStep(i, dir),
             Act::Order(i) => SeatIntent::Order(i),
             Act::Records => SeatIntent::ReadRecords,
             Act::None => SeatIntent::None,
@@ -541,11 +546,19 @@ fn fold(l: &mut Lines<Act>, title: &str, open: bool, which: u8) {
     l.push(r, Act::Fold(which));
 }
 
+/// Whether a row's cell is a stepper.
+fn cell_of(v: &PageView, row: usize, cell: usize) -> Option<bool> {
+    v.rows.get(row)?.cells.get(cell).map(|c| matches!(c, Cell::Step(_)))
+}
+
 fn lines(l: &mut Lines<Act>, from: Vec<SeatLine>, act: fn(usize) -> Act) {
     for (i, line) in from.into_iter().enumerate() {
-        match line.button {
-            Some((label, enabled)) => l.push(Row::plain(line.text, vec![Cell::Button { label, enabled }]), act(i)),
-            None => l.note(&line.text, Act::None),
+        let mut cells: Vec<Cell> = line.step.into_iter().map(Cell::Step).collect();
+        cells.extend(line.button.map(|(label, enabled)| Cell::Button { label, enabled }));
+        if cells.is_empty() {
+            l.note(&line.text, Act::None);
+        } else {
+            l.push(Row::plain(line.text, cells), act(i));
         }
     }
 }

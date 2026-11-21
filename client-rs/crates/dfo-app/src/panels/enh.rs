@@ -132,7 +132,8 @@ impl EnhArt {
         heading: f64,
         hotbar: Option<Shape>,
         arrange: &mut super::hudedit::HudArrange,
-    ) {
+        pvp: Option<String>, // pkg-panels-open
+    ) -> Option<dfo_ui_enhanced::sheet::Sheet<dfo_ui_enhanced::play::hotbar::HotbarRequest>> {
         let v = View::new(w, h, dress, self.fonts(dress));
         let vital = |(now, max): (f32, f32)| Vital { now: now as f64, max: max as f64, ghost: None };
         let d = HudData {
@@ -149,15 +150,18 @@ impl EnhArt {
         let spans = sheet.draw_spans(&self.kit(dress), self.fonts(dress), q);
         let spans: Vec<_> = spans.into_iter().map(|r| r.start - from..r.end - from).collect();
         arrange.apply(&mut q[from..], &spans, &pieces);
-        let Some(shape) = hotbar else { return };
+        let shape = hotbar?;
         let (foot, diamond) = ehud::docks(&v, &d);
         // shortcut: the sockets stand empty (their keys only); upgrade when the feed carries the hotbar's slots.
         let slots = (0..hotbar_size(shape)).map(|i| Slot { key: ((i + 1) % 10).to_string(), ..Slot::default() });
-        let bar = HotbarData { shape, slots: slots.collect(), foot, diamond: Some(diamond), ..HotbarData::default() };
+        let bar =
+            HotbarData { shape, slots: slots.collect(), foot, diamond: Some(diamond), pvp, ..HotbarData::default() };
         let from = q.len();
-        hotbar_sheet(&v, &bar).draw(&self.kit(dress), self.fonts(dress), q);
+        let sheet = hotbar_sheet(&v, &bar); // pkg-panels-open
+        sheet.draw(&self.kit(dress), self.fonts(dress), q);
         let n = q.len() - from;
         arrange.apply(&mut q[from..], std::slice::from_ref(&(0..n)), &[("hotbar", 0..1)]);
+        Some(sheet) // pkg-panels-open
     }
 
     /// The Enhanced HUD's quest card (src/ui/quest/questTracker.js, `.qtrack`).
@@ -176,6 +180,34 @@ impl EnhArt {
     pub fn draw_tracker(&self, q: &mut Quads, dress: Dress, (w, h): (f64, f64), t: &dfo_intent::Tracker) {
         let v = View::new(w, h, dress, self.fonts(dress));
         tracker_sheet(&v, t).draw(&self.kit(dress), self.fonts(dress), q);
+    }
+
+    /// The saddle panel (src/ui/enhanced/enhancedSaddle.js) in the bottom-right corner, its foot 10 px over whichever
+    /// of the HUD's lower boxes in `hud` it would meet (placeBar).
+    pub fn draw_saddle(
+        &self,
+        q: &mut Quads,
+        dress: Dress,
+        (w, h): (f64, f64),
+        d: &dfo_ui_enhanced::play::saddle::SaddleData,
+        hud: std::ops::Range<usize>,
+    ) {
+        use dfo_ui_enhanced::play::saddle::sheet;
+        let v = View::new(w, h, dress, self.fonts(dress));
+        let mut probe = Quads::new();
+        self.paint(&mut probe, dress, &sheet(&v, d));
+        let left = probe.iter().map(|k| k.x).fold(f64::INFINITY, f64::min);
+        let right = probe.iter().map(|k| k.x + k.w).fold(f64::NEG_INFINITY, f64::max);
+        let top = (q[hud].iter())
+            .filter(|k| k.y > h / 2.0 && k.x + k.w > left - 8.0 && k.x < right + 8.0)
+            .map(|k| k.y)
+            .fold(f64::INFINITY, f64::min);
+        if !top.is_finite() {
+            q.extend(probe);
+            return;
+        }
+        let placed = dfo_ui_enhanced::play::saddle::SaddleData { bottom: (top - 10.0).min(h - 12.0), ..d.clone() };
+        self.paint(q, dress, &sheet(&v, &placed));
     }
 }
 
@@ -626,7 +658,11 @@ impl EnhPanel {
                     MenuRequest::OpenShop => self.over = Some(Over::shop(c.feed.account_read.as_ref())),
                     _ => {}
                 }
-                menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r)))
+                // psea: the Holdings tab's sea pages and their doors
+                match super::holdings::act(d, &r, c.feed) {
+                    Some(o) => o,
+                    None => menu_act(d, r, c.dress.skin, c.store).unwrap_or_else(|r| Out::Send(self.ask(&r))),
+                }
             }
             (Kind::Pack { sift, .. }, Hit::Pack(InventoryRequest::FilterFocus)) => {
                 (sift.typing, sift.open) = (true, None);
@@ -1794,7 +1830,11 @@ mod tests {
     #[test]
     fn the_twins_answer_the_world_as_the_classic_screens_do() {
         let mut p = crate::offline::sample_player();
-        p.talk = Some(dfo_intent::Talk { lines: vec!["Hail.".into()], options: vec!["Rumors".into(), "Work".into()] });
+        p.talk = Some(dfo_intent::Talk {
+            lines: vec!["Hail.".into()],
+            options: vec!["Rumors".into(), "Work".into()],
+            ..Default::default()
+        });
         let (feed, icons) = (super::super::Feed::default(), Icons::new());
         let c = ctx(&feed, &p, &icons);
         let mut t = EnhPanel::twin(Screen::Talk).unwrap();

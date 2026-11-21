@@ -226,6 +226,32 @@ impl QuestHost {
             ..Tracker::default()
         })
     }
+
+    /// pkg-panels-open: questlineOffers.js board: the lines posted at the notice board and on offer, `(id, title)`.
+    pub fn board_lines(&self, player: Option<&Player>) -> Vec<(String, String)> {
+        let Some(m) = self.machine.as_ref() else { return Vec::new() };
+        let mut acts = QuestActs::default();
+        let world = ClientWorld { now: self.now, player, acts: &mut acts, places: None };
+        dfo_quest::questlines::lines::QL_LINES
+            .iter()
+            .filter(|l| l.post == Some("board") && m.questlines_on_offer(l.id, &world))
+            .map(|l| (l.id.to_string(), l.title.to_string()))
+            .collect()
+    }
+
+    /// pkg-panels-open: questlineOffers.js take: the line begun, and the HUD's words (takeWords).
+    pub fn take_board_line(&mut self, id: &str, player: Option<&Player>) -> String {
+        let title = dfo_quest::questlines::lines::line_by_id(id).map_or(id, |l| l.title).to_string();
+        let Some(m) = self.machine.as_mut() else {
+            return dfo_ui_systems::scene_doors::take_words(false, None, &title);
+        };
+        let places = Some(&mut *self.where_);
+        let mut world = ClientWorld { now: self.now, player, acts: &mut self.acts, places };
+        match m.questlines_take_line(id, None, &mut world) {
+            Ok(()) => dfo_ui_systems::scene_doors::take_words(true, None, &title),
+            Err(why) => dfo_ui_systems::scene_doors::take_words(false, Some(why), &title),
+        }
+    }
 }
 
 /// A quest the journal shows: running, not set aside.

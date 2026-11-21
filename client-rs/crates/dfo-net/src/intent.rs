@@ -146,8 +146,8 @@ pub struct NetWorld {
     pub trade_told: Option<(Option<String>, Option<i64>)>,
 }
 
-/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`).
-pub const SCENE3_WORDS: [&str; 3] = ["onWildRef", "onWildRoom", "onSerpent"];
+/// The relay words the outdoor scene hosts read (src/scenes/world.js `online.onWildRef`, `onWildRoom`, `onSerpent`, `onRaid`).
+pub const SCENE3_WORDS: [&str; 4] = ["onWildRef", "onWildRoom", "onSerpent", "onRaid"];
 
 /// How many words are kept for a game layer that has not taken them (a frame never hears this many).
 const SCENE3_WORDS_KEPT: usize = 256;
@@ -287,6 +287,11 @@ impl NetWorld {
         (self.sky.relay_now(self.wall), self.sky.wind_approach())
     }
 
+    /// The sky's classic minutes at the last [`NetWorld::tick_sky`] (world.js skyMinutes).
+    pub fn sky_minutes(&self) -> f64 {
+        self.sky.minutes_at(self.wall)
+    }
+
     /// The relay's clock at the local wall instant `wall_ms` (`Date.now() + _sharedOffsetMs`).
     pub fn relay_now(&self, wall_ms: f64) -> f64 {
         self.sky.relay_now(wall_ms)
@@ -370,9 +375,8 @@ impl NetWorld {
             self.staff_copies();
             return UiRoute::Local("staffMessages.js onOk: the OK said through NetWorld::take_account_asks");
         }
-        // pkg-panels-acct
         if let Some(r) = self.acct.press(ask) {
-            return r;
+            return r; // pkg-panels-acct
         }
         if let Some(r) = self.open.route(ask) {
             return r; // pkg-panels-open
@@ -442,6 +446,7 @@ impl NetWorld {
         ) {
             asks.push(a);
         }
+        asks.extend(self.open.decor_again(&self.acct, self.wall)); // pkg-panels-open
         asks
     }
 
