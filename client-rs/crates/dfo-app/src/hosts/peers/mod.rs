@@ -168,6 +168,21 @@ pub fn stub_doll(look: &Value) -> (String, bool, u8, Vec<Look>) {
     (race, female, face, worn)
 }
 
+/// `composeLook(entity).items` from a save: each worn piece (an `equipSlot`) with the doll's fields
+/// (`LOOK_ITEM_FIELDS`) it carries, for the relay hello's look.
+// shortcut: a weapon's glow (`glow`) and a worn appearance (`ap`) are left off, and a hidden cloak is not left out;
+// add them when the client reads the glow and the appearances.
+pub fn look_items(save: &Value) -> Value {
+    const FIELDS: [&str; 6] = ["templateIndex", "group", "material", "dye", "variant", "equipSlot"];
+    let worn = save["items"].as_array().into_iter().flatten().filter(|it| it["equipSlot"].is_number());
+    let item = |it: &Value| {
+        let o: serde_json::Map<String, Value> =
+            FIELDS.iter().filter(|k| !it[**k].is_null()).map(|k| ((*k).to_owned(), it[*k].clone())).collect();
+        Value::Object(o)
+    };
+    Value::Array(worn.map(item).collect())
+}
+
 /// The doll of a stub with no backdrop (`_composeDoll`'s `background: false`): the race's body, face and worn layers.
 fn compose_stub(
     read: &dyn Fn(&str) -> Option<Vec<u8>>,
@@ -461,6 +476,17 @@ mod tests {
         assert_eq!(worn.len(), 1);
         assert_eq!((worn[0].template, worn[0].slot, worn[0].material, worn[0].group), (102, 9, 512, 2));
         assert_eq!(stub_doll(&Value::Null).0, "Breton");
+    }
+
+    #[test]
+    fn the_hellos_look_carries_the_worn_pieces_doll_fields() {
+        let save = json!({ "items": [
+            { "id": 1, "group": "Armor", "templateIndex": 102, "material": 513, "equipSlot": 18, "stackCount": 1 },
+            { "id": 2, "group": "Weapons", "templateIndex": 120 }
+        ]});
+        let want = json!([{ "group": "Armor", "templateIndex": 102, "material": 513, "equipSlot": 18 }]);
+        assert_eq!(look_items(&save), want);
+        assert_eq!(look_items(&Value::Null), json!([]));
     }
 
     #[test]

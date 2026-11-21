@@ -595,7 +595,7 @@ impl Driver {
             "race": summary["race"].as_str().unwrap_or("Breton"),
             "gender": if summary["gender"] == json!("female") { "female" } else { "male" },
             "faceIndex": summary["face"].as_i64().unwrap_or(0),
-            "items": [],
+            "items": crate::hosts::peers::look_items(save), // hosts3-peers
         });
         let config = RelayConfig {
             url: self.relay_url.clone(),

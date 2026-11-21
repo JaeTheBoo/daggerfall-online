@@ -1,17 +1,17 @@
-//! The peers' local run: two clients on the local servers (client-rs/tools/local-play/run.sh) in one town. The run's
-//! first account (a longsword and a steel cuirass worn) plays headless and walks off; the second, drawn, turns to it
-//! and shoots it as the class sprite and as the dressed doll. It runs only when DFO_LOCAL_PLAY names the servers' run
-//! file, and refuses any server that is not on 127.0.0.1.
-
+//! The peers' local run: two whole clients on the local servers (client-rs/tools/local-play/run.sh) in one town, both
+//! wearing a longsword and a steel cuirass. The second account's client is framed, never drawn; the first backs off,
+//! turns to it and shoots it as the class sprite and as the dressed doll, its name over it. It runs only when
+//! DFO_LOCAL_PLAY names the servers' run file, and refuses any server that is not on 127.0.0.1.
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dfo_intent::{Intent, MoveKeys, Place, WorldSource};
+use dfo_intent::{Place, WorldSource};
 use dfo_net::identity::MemStorage;
 use dfo_net::wire_io::Wire;
 use dfo_render::Gpu;
 use serde_json::Value;
+use winit::keyboard::KeyCode;
 
 use crate::client::Client;
 use crate::online::driver::{Config, Driver, WireSockets};
@@ -30,7 +30,10 @@ fn world(servers: &Value, front: &Front) -> OnlineWorld {
         relay_socks: Box::new(WireSockets(Wire::new())),
         gs_socks: Box::new(WireSockets(Wire::new())),
     };
-    OnlineWorld::new(Driver::new(cfg, front.clone()).unwrap())
+    let mut driver = Driver::new(cfg, front.clone()).unwrap();
+    // the local relay stands character homes (CHAR_HOME on): a pick enters through the home, as local_level_up's
+    driver.home_on = true;
+    OnlineWorld::new(driver)
 }
 
 fn sign_in(front: &Front, who: &Value) {
@@ -67,57 +70,75 @@ fn local_peers() {
         .unwrap_or_else(|_| Path::new(&run_file).parent().unwrap().join("shots"));
     std::fs::create_dir_all(&shots).unwrap();
 
-    // the dressed peer, headless
-    let peer_front = Front::default();
-    let mut peer = world(&servers, &peer_front);
-    // the viewer, drawn
-    let front = Front::default();
+    // two whole clients on one GPU: the dressed peer (framed, never drawn, so its motor walks and poses) and the viewer
     let gpu = Gpu::headless().expect("a GPU adapter");
     let a = dfo_assets::arena2_path().expect("ARENA2 (set ARENA2_PATH)");
-    let mut c = Client::new(
-        &gpu,
-        dfo_render::OFFSCREEN_FORMAT,
-        Box::new(world(&servers, &front)),
-        Some(a),
-        true,
-        W as f32 / H as f32,
-    );
-    c.front = Some(front.clone());
+    let client = |front: &Front| {
+        let mut c = Client::new(
+            &gpu,
+            dfo_render::OFFSCREEN_FORMAT,
+            Box::new(world(&servers, front)),
+            Some(a.clone()),
+            true,
+            W as f32 / H as f32,
+        );
+        c.front = Some(front.clone());
+        c
+    };
+    let (peer_front, front) = (Front::default(), Front::default());
+    let mut peer = client(&peer_front);
+    let mut c = client(&front);
 
-    let both =
-        |c: &mut Client, peer: &mut OnlineWorld, intents: &[Intent], secs: f64, done: &dyn Fn(&Client) -> bool| {
-            let end = Instant::now() + Duration::from_secs_f64(secs);
-            while Instant::now() < end {
-                peer.tick(1.0 / 60.0, intents);
-                c.frame(&gpu, 1.0 / 60.0).expect("a frame");
-                if done(c) {
-                    return true;
-                }
-                std::thread::sleep(Duration::from_millis(5));
+    let both = |c: &mut Client, peer: &mut Client, secs: f64, done: &dyn Fn(&Client, &Client) -> bool| {
+        let end = Instant::now() + Duration::from_secs_f64(secs);
+        while Instant::now() < end {
+            peer.frame(&gpu, 1.0 / 60.0).expect("a frame");
+            c.frame(&gpu, 1.0 / 60.0).expect("a frame");
+            // nothing is drawn between shots: a submit lets the uploads' staging go, as a drawn frame's would
+            gpu.queue.submit([]);
+            _ = gpu.device.poll(dfo_render::wgpu::PollType::Poll);
+            if done(c, peer) {
+                return true;
             }
-            false
-        };
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        false
+    };
+    let stage = |c: &Client| c.front.as_ref().map(|f| f.lock().stage.clone());
 
-    sign_in(&peer_front, &servers);
-    sign_in(&front, &servers["leveler"]);
-    let picked = |c: &Client| c.front.as_ref().is_some_and(|f| f.lock().stage == Stage::Pick);
-    assert!(both(&mut c, &mut peer, &[], 30.0, &|c| picked(c) && peer_front.lock().stage == Stage::Pick));
+    sign_in(&peer_front, &servers["leveler"]);
+    sign_in(&front, &servers);
+    assert!(both(&mut c, &mut peer, 30.0, &|c, p| stage(c) == Some(Stage::Pick) && stage(p) == Some(Stage::Pick)));
     peer_front.lock().key(Key::Enter);
     front.lock().key(Key::Enter);
     let outdoors = |c: &Client| matches!(c.source.view().place, Some(Place::Exterior { .. }));
-    let entered = both(&mut c, &mut peer, &[], 60.0, &|c| outdoors(c) && peer_front.lock().stage == Stage::Playing);
-    let (vs, ps) = (
-        format!("{:?} {:?}", front.lock().stage, front.lock().note),
-        format!("{:?} {:?}", peer_front.lock().stage, peer_front.lock().note),
-    );
-    assert!(entered, "both enter the town: viewer {vs} {:?}, peer {ps} {:?}", c.source.view().place, peer.view().place);
+    let entered = both(&mut c, &mut peer, 60.0, &|c, p| outdoors(c) && outdoors(p));
+    assert!(entered, "both enter the town: viewer {:?}, peer {:?}", stage(&c), stage(&peer));
 
-    // the peer walks off a few seconds, so it stands apart from the viewer
-    let walk = [Intent::Move(MoveKeys { forward: true, ..MoveKeys::default() })];
-    both(&mut c, &mut peer, &walk, 2.5, &|_| false);
-    let seen = both(&mut c, &mut peer, &[], 20.0, &|c| !c.peers.rows.is_empty());
-    assert!(seen, "the viewer never drew the peer");
-    both(&mut c, &mut peer, &[], 1.5, &|_| false);
+    let seen = both(&mut c, &mut peer, 20.0, &|c, _| !c.peers.rows.is_empty());
+    let room = |c: &mut Client| {
+        let w = c.source.as_any_mut().downcast_mut::<OnlineWorld>()?;
+        let eye = w.view().pose.eye;
+        w.driver.relay.as_ref().map(|r| {
+            let peers: Vec<String> =
+                r.peers.values().map(|p| format!("{} pose {} shown {}", p.id, p.pose, p.play.shown)).collect();
+            format!("room {:?} status {:?} eye {eye:?} peers {peers:?}", r.room, r.status)
+        })
+    };
+    assert!(seen, "the viewer never drew the peer: viewer {:?}, peer {:?}", room(&mut c), room(&mut peer));
+    both(&mut c, &mut peer, 1.5, &|_, _| false);
+
+    // the viewer walks off a few seconds, so the peer (under its level-up window) stands apart
+    let start = c.source.view().pose.eye;
+    c.key(KeyCode::KeyW, true, false);
+    // by distance, not time: a software adapter draws few frames a second
+    let off = |c: &Client| {
+        let e = c.source.view().pose.eye;
+        (e[0] - start[0]).hypot(e[2] - start[2]) > 5.0
+    };
+    both(&mut c, &mut peer, 90.0, &|c, _| off(c));
+    c.key(KeyCode::KeyW, false, false);
+    eprintln!("local peers: the viewer walked {start:?} -> {:?}", c.source.view().pose.eye);
 
     // face it
     let row = c.peers.rows[0].clone();
@@ -125,12 +146,13 @@ fn local_peers() {
     let e = c.source.view().pose.eye.map(f64::from);
     let d = [row.feet[0] - e[0], row.feet[1] + 1.0 - e[1], row.feet[2] - e[2]];
     let flat = d[0].hypot(d[2]);
-    c.input.push(Intent::Look { yaw: d[0].atan2(d[2]) as f32, pitch: d[1].atan2(flat) as f32 });
-    both(&mut c, &mut peer, &[], 1.0, &|_| false);
-    shot(&mut c, &gpu, &shots.join("v1_peer_sprite.png"));
+    // the input's own look is said each tick: turn it
+    (c.input.yaw, c.input.pitch) = (d[0].atan2(d[2]) as f32, d[1].atan2(flat) as f32);
+    both(&mut c, &mut peer, 1.0, &|_, _| false);
+    shot(&mut c, &gpu, &shots.join("v11_peer_sprite.png"));
     c.peers.sprites_on = false;
-    both(&mut c, &mut peer, &[], 1.0, &|_| false);
-    shot(&mut c, &gpu, &shots.join("v2_peer_doll.png"));
+    both(&mut c, &mut peer, 1.0, &|_, _| false);
+    shot(&mut c, &gpu, &shots.join("v12_peer_doll.png"));
     let worn = row.look["items"].as_array().map_or(0, Vec::len);
     assert!(worn >= 2, "the peer is drawn dressed: {}", row.look);
     assert!(!c.panels.feed.names.is_empty(), "its name stands over it");
