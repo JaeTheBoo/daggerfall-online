@@ -851,6 +851,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.3.4",
  "indexmap",
+ "miniz_oxide 0.8.9",
  "regex",
  "reqwest",
  "serde_json",
