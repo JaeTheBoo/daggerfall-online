@@ -316,6 +316,11 @@ impl Landmarks {
         self.changed |= self.draw.look(&held, eye);
     }
 
+    /// The frame's fog and wind (land_draw.rs LandDraw::sky).
+    pub fn sky(&mut self, fog: &dfo_render::Fog, wind: Option<[f64; 4]>) {
+        self.draw.sky(fog, wind);
+    }
+
     /// Whether a mesh came or went since the last call.
     pub fn take_changed(&mut self) -> bool {
         std::mem::take(&mut self.changed)

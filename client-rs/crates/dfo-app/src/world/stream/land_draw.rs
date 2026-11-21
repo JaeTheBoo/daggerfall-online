@@ -3,21 +3,25 @@
 //! the buckets are baked into one mesh, rebuilt only when what is drawn changes. The graht-oaks wear their pictures
 //! (dfo-render `graht_oak_art`, src/render/grahtOakArt.js): the bark, and the leaves tinted by variant (GRAHT_TINTS).
 //!
-//! Departures, named: the renderer has no instanced low-poly pass here, so the instances are baked on the CPU; no
-//! sway and no shadow casters are drawn; the graht-oak is a proxy of its skeleton (its trunk on trunkRadius and
+//! The reach is the fog's (grahtHost.js fogReach) and the wind leans each tree up its height as BB_VS's low-poly
+//! branch does (src/render/renderer.js, WIND3), by its run's sway (GRAHT_DRAW.sway, LAND_KIND_LAW's sway).
+//!
+//! Departures, named: the renderer has no instanced low-poly pass here, so the instances are baked on the CPU and the
+//! lean is moved on the CPU too; no shadow casters are drawn; the graht-oak is a proxy of its skeleton (its trunk on trunkRadius and
 //! trunkAxis, its crown one mass), not grahtOakMesh.js's mesh.
 
 use std::collections::HashMap;
 
 use dfo_hosts::land::instanced::{
-    graht_frame, land_frame, InstanceFrame, PixelSet, GRAHT_LODS, GRAHT_TINTS, LPT_INSTANCE_FLOATS,
+    fog_reach, graht_frame, land_frame, InstanceFrame, PixelSet, GRAHT_DRAW, GRAHT_LODS, GRAHT_TINTS,
+    LPT_INSTANCE_FLOATS,
 };
 use dfo_render::graht_oak_art::{bark_picture, leaves_picture, Picture};
-use dfo_render::{MeshData, MeshDraw, TexKey};
+use dfo_render::{Fog, MeshData, MeshDraw, TexKey};
 use dfo_rulesj::graht_oak::{trunk_axis, trunk_radius, GRAHT_DETAIL};
-use dfo_scene::jungle::graht::{graht_skeleton, GRAHT_TREE_FLOATS, GRAHT_VARIANTS};
+use dfo_scene::jungle::graht::{graht_measures, graht_skeleton, GRAHT_TREE_FLOATS, GRAHT_VARIANTS};
 use dfo_scene::lands::mesh::{land_prop_mesh, LandMesh, LAND_LODS};
-use dfo_scene::lands::props::{LAND_LOOKS, LAND_PROP_FLOATS};
+use dfo_scene::lands::props::{land_measures, LAND_KIND_LAW, LAND_LOOKS, LAND_PROP_FLOATS};
 
 use crate::world::TextureData;
 
@@ -25,8 +29,29 @@ use crate::world::TextureData;
 const LAND_ARCHIVE: u16 = 9104;
 /// The graht-oaks' pictures' archive: record 0 the bark, 1 + variant its leaves.
 const GRAHT_ARCHIVE: u16 = 9107;
-// shortcut: a fixed reach, not the renderer's fog (instanced.rs fog_reach); read the sky's fog once the app holds it.
-pub const DRAW_REACH: f64 = 2400.0;
+
+/// grahtHost.js fogReach over the frame's fog: where it leaves 1/256 of a tree's light (none: no end).
+pub fn reach_of(fog: &Fog) -> f64 {
+    match *fog {
+        Fog::Off => fog_reach(0, 0.0, 0.0),
+        Fog::Linear { end, .. } => fog_reach(1, 0.0, f64::from(end)),
+        Fog::Exp { density } => fog_reach(2, f64::from(density), 0.0),
+        Fog::Exp2 { density } => fog_reach(3, f64::from(density), 0.0),
+    }
+}
+
+/// BB_VS's low-poly lean (src/render/renderer.js, WIND3's `uMesh` branch): the xz a vertex moves by under `wind`
+/// (uFlatWind: rate x, z, the clock, the gust), its tree's root at `root` and `share` its uSway * uSize.y * aScale *
+/// lean * lean (lean its height up the tree, clamped to 0..1).
+pub fn sway_offset(wind: [f64; 4], root: [f64; 2], share: f64) -> [f64; 2] {
+    let wl = wind[0].hypot(wind[1]);
+    let wdir = if wl > 1e-4 { [wind[0] / wl, wind[1] / wl] } else { [1.0, 0.0] };
+    let along = root[0] * wdir[0] + root[1] * wdir[1];
+    let ph = (root[0] * 0.37 + root[1] * 0.91).rem_euclid(1.0) * std::f64::consts::TAU;
+    let gust = (wind[2] * 1.7 - along * 0.35 + ph).sin() * 0.5 + 0.5;
+    let push = wl * (0.55 + gust * 0.75) * 0.0015 * share;
+    [wdir[0] * push, wdir[1] * push]
+}
 
 /// A held pixel's sets: its landmarks, its graht-oaks and its translation.
 pub struct HeldSets<'a> {
@@ -41,6 +66,9 @@ struct Stamp {
     normals: Vec<f32>,
     uvs: Vec<f32>,
     subs: Vec<([u32; 2], TexKey)>,
+    /// Its run's uSway and uSize.y: the share of the wind's lean, and the height the lean is measured up.
+    sway: f64,
+    size_y: f64,
 }
 
 /// What a frame drew: the landmarks' instances and counts, then the graht-oaks'.
@@ -54,6 +82,14 @@ pub struct LandDraw {
     land: HashMap<(usize, u32, usize), Option<LandMesh>>,
     oaks: HashMap<(usize, usize), Stamp>,
     sent: bool,
+    /// The fog's reach and the wind (None: still) this frame.
+    reach: Option<f64>,
+    wind: Option<[f64; 4]>,
+    /// The baked positions before the lean, and each vertex's root x, z and lean share (sway_offset's).
+    still: Vec<f32>,
+    leans: Vec<[f32; 3]>,
+    /// The mesh leans now (its positions are not `still`).
+    leaning: bool,
 }
 
 impl LandDraw {
@@ -62,6 +98,12 @@ impl LandDraw {
         self.last = None;
         self.mesh = None;
         self.sent = false;
+    }
+
+    /// The frame's fog and wind (uFlatWind's [rate x, rate z, clock, gust]; None where the flora stands still).
+    pub fn sky(&mut self, fog: &Fog, wind: Option<[f64; 4]>) {
+        self.reach = Some(reach_of(fog));
+        self.wind = wind;
     }
 
     /// The frame about `eye`: the landmarks (landPropsHost.js frame) and the graht-oaks (grahtHost.js frame) culled
@@ -77,16 +119,40 @@ impl LandDraw {
             .filter(|h| h.graht.len() >= GRAHT_TREE_FLOATS)
             .map(|h| PixelSet { items: h.graht, lift: None, t: h.t })
             .collect();
-        let lf = land_frame(&land_sets, eye, None, DRAW_REACH, |_| true);
-        let gf = graht_frame(&oak_sets, eye, None, DRAW_REACH, None, None);
+        // fogReach(null) is Infinity: a frame with no sky handed draws every held one
+        let reach = self.reach.unwrap_or(f64::INFINITY);
+        let lf = land_frame(&land_sets, eye, None, reach, |_| true);
+        let gf = graht_frame(&oak_sets, eye, None, reach, None, None);
         let sig = (lf.instances.clone(), lf.counts.clone(), gf.instances.clone(), gf.counts.clone());
-        if self.last.as_ref() == Some(&sig) {
+        let moved = if self.last.as_ref() == Some(&sig) {
+            false
+        } else {
+            self.last = Some(sig);
+            let had = self.mesh.is_some();
+            self.mesh = self.bake(&lf, &gf);
+            self.leaning = false;
+            had || self.mesh.is_some()
+        };
+        self.lean() || moved
+    }
+
+    /// The wind's lean on the baked mesh (or the still mesh back once the wind drops). True when it moved.
+    fn lean(&mut self) -> bool {
+        let Some(m) = self.mesh.as_mut() else { return false };
+        let Some(wind) = self.wind.filter(|_| self.leans.iter().any(|l| l[2] > 0.0)) else {
+            if std::mem::take(&mut self.leaning) {
+                m.positions.clone_from(&self.still);
+                return true;
+            }
             return false;
+        };
+        for (i, l) in self.leans.iter().enumerate() {
+            let d = sway_offset(wind, [f64::from(l[0]), f64::from(l[1])], f64::from(l[2]));
+            m.positions[i * 3] = self.still[i * 3] + d[0] as f32;
+            m.positions[i * 3 + 2] = self.still[i * 3 + 2] + d[1] as f32;
         }
-        self.last = Some(sig);
-        let had = self.mesh.is_some();
-        self.mesh = self.bake(&lf, &gf);
-        had || self.mesh.is_some()
+        self.leaning = true;
+        true
     }
 
     /// The mesh drawn now.
@@ -125,6 +191,7 @@ impl LandDraw {
             draws: Vec::new(),
             model: dfo_render::IDENTITY,
         };
+        let mut leans = Vec::new();
         let maxv = dfo_hosts::land::instanced::land_max_variants();
         let lods = LAND_LODS as usize;
         for (b, (&start, &count)) in lf.starts.iter().zip(&lf.counts).enumerate() {
@@ -140,9 +207,12 @@ impl LandDraw {
                 normals: lm.normals.clone(),
                 uvs: lm.uvs.clone(),
                 subs: (0..3).map(|s| (lm.subs[s], TexKey::new(LAND_ARCHIVE, (li * 3 + s) as u16, 0))).collect(),
+                sway: LAND_KIND_LAW[kind].sway,
+                size_y: land_measures(kind, v).map_or(0.0, |ms| ms.top),
             };
             stamp_all(
                 &mut m,
+                &mut leans,
                 &stamp,
                 &lf.instances[start * LPT_INSTANCE_FLOATS..(start + count) * LPT_INSTANCE_FLOATS],
             );
@@ -153,14 +223,22 @@ impl LandDraw {
             }
             let (v, lod) = (b / GRAHT_LODS, b % GRAHT_LODS);
             let stamp = self.oaks.entry((v, lod)).or_insert_with(|| oak_proxy(v, lod));
-            stamp_all(&mut m, stamp, &gf.instances[start * LPT_INSTANCE_FLOATS..(start + count) * LPT_INSTANCE_FLOATS]);
+            stamp_all(
+                &mut m,
+                &mut leans,
+                stamp,
+                &gf.instances[start * LPT_INSTANCE_FLOATS..(start + count) * LPT_INSTANCE_FLOATS],
+            );
         }
+        self.still.clone_from(&m.positions);
+        self.leans = leans;
         (!m.indices.is_empty()).then_some(m)
     }
 }
 
 /// Every instance ([x, y, z, yaw, scale] in the scene) of one mesh, turned by its yaw and scaled, into `m`.
-fn stamp_all(m: &mut MeshData, s: &Stamp, rows: &[f32]) {
+/// Each vertex's lean goes into `leans`: its root's x, z and its share (BB_VS's uSway * uSize.y * aScale * lean²).
+fn stamp_all(m: &mut MeshData, leans: &mut Vec<[f32; 3]>, s: &Stamp, rows: &[f32]) {
     for r in rows.chunks_exact(LPT_INSTANCE_FLOATS) {
         let (c, sn, k) = (r[3].cos(), r[3].sin(), r[4]);
         for &([first, count], tex) in &s.subs {
@@ -175,6 +253,9 @@ fn stamp_all(m: &mut MeshData, s: &Stamp, rows: &[f32]) {
                 m.positions.extend([r[0] + k * (x * c + z * sn), r[1] + k * y, r[2] + k * (z * c - x * sn)]);
                 m.normals.extend([nx * c + nz * sn, ny, nz * c - nx * sn]);
                 m.uvs.extend([s.uvs[v * 2], s.uvs[v * 2 + 1]]);
+                let tall = (s.size_y * f64::from(k)).max(1e-3);
+                let lean = (f64::from(k * y) / tall).clamp(0.0, 1.0);
+                leans.push([r[0], r[2], (s.sway * s.size_y * f64::from(k) * lean * lean) as f32]);
             }
             m.draws.push(MeshDraw { first_index: at, index_count: count, texture: tex });
         }
@@ -246,6 +327,8 @@ fn oak_proxy(v: usize, lod: usize) -> Stamp {
             ([0, bark], TexKey::new(GRAHT_ARCHIVE, 0, 0)),
             ([bark, all - bark], TexKey::new(GRAHT_ARCHIVE, 1 + v as u16, 0)),
         ],
+        sway: GRAHT_DRAW.sway,
+        size_y: graht_measures()[v.min(GRAHT_VARIANTS - 1)].height,
     }
 }
 
@@ -269,5 +352,39 @@ mod tests {
         assert!(!d.look(&held, [0.0, 2.0, 0.0]), "nothing changed, nothing rebuilt");
         assert_eq!(d.textures().len(), 1 + GRAHT_VARIANTS);
         assert!(d.textures().is_empty());
+    }
+
+    #[test]
+    fn the_fog_sets_the_reach_and_the_wind_leans_the_crown_not_the_root() {
+        assert_eq!(reach_of(&Fog::Linear { start: 10.0, end: 900.0 }), 900.0);
+        assert!((reach_of(&Fog::Exp { density: 0.01 }) - 256f64.ln() / f64::from(0.01f32)).abs() < 1e-6);
+        assert!(reach_of(&Fog::Off).is_infinite());
+        let trees = [10.0f32, 0.0, 10.0, 0.0, 1.0, 1.0, 3000.0, 0.0, 3000.0, 0.0, 1.0, 2.0];
+        let held = [HeldSets { props: &[], graht: &trees, t: [0.0; 3] }];
+        let mut d = LandDraw::default();
+        d.sky(&Fog::Linear { start: 0.0, end: 5000.0 }, None);
+        assert!(d.look(&held, [0.0, 2.0, 0.0]));
+        let far = d.meshes().next().unwrap().positions.len();
+        d.sky(&Fog::Linear { start: 0.0, end: 500.0 }, None);
+        assert!(d.look(&held, [0.0, 2.0, 0.0]));
+        assert!(d.meshes().next().unwrap().positions.len() < far, "the far oak is past the nearer fog");
+        let still = d.meshes().next().unwrap().positions.clone();
+        d.sky(&Fog::Linear { start: 0.0, end: 500.0 }, Some([3.0, 0.0, 1.0, 1.0]));
+        assert!(d.look(&held, [0.0, 2.0, 0.0]), "the wind moves it every frame");
+        let blown = &d.meshes().next().unwrap().positions;
+        let (mut root, mut top) = (0.0f32, 0.0f32);
+        for i in 0..still.len() / 3 {
+            let dx = (blown[i * 3] - still[i * 3]).abs();
+            if still[i * 3 + 1] < 0.5 {
+                root = root.max(dx);
+            } else {
+                top = top.max(dx);
+            }
+        }
+        assert!(root < 1e-3 && top > 0.0, "root {root} top {top}");
+        d.sky(&Fog::Linear { start: 0.0, end: 500.0 }, None);
+        assert!(d.look(&held, [0.0, 2.0, 0.0]));
+        assert_eq!(d.meshes().next().unwrap().positions, still, "the wind dropped, the tree stands");
+        assert!(!d.look(&held, [0.0, 2.0, 0.0]));
     }
 }
