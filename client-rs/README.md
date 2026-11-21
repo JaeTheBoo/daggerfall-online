@@ -356,3 +356,4 @@ wire, the foes' handover, the world's ports and places past the Bay, the living 
 remains, the sea's rams, PvP seams and passing hulls, and the hero fragments' registry. `conformance/rulesg.fixture.mjs`
 runs each `conformance/rulesg/<part>.mjs` against the real JS; `cargo test -p dfo-rulesg` holds every case to it.
 `crates/dfo-rulesg/README.md` lists what stays the host's and CLIENT-DECIDES.
+- `dfo-rulesk`: the net, realm and trade flag-backs (hit spell fields, commissions, realm deeds and refusals, stowed keys, where a story begins, who the open zone hides); `conformance/dfo-rulesk.fixture.mjs`, `crates/dfo-rulesk/README.md`.

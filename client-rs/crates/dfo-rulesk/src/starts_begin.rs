@@ -23,7 +23,7 @@ pub fn zone_shut(start: &Start, online: bool) -> bool {
 /// `open(start)`: the Bay's always; a province's where the land past the Bay stands its lairs, never in the open zone.
 pub fn start_open(start: Option<&Start>, online: bool, past_bay: bool) -> bool {
     match start {
-        Some(s) if std::ptr::eq(s, BAY_START) => true,
+        Some(s) if s.key == BAY_START.key => true,
         Some(s) => past_bay && s.province.is_some() && !zone_shut(s, online),
         None => false,
     }
@@ -32,7 +32,11 @@ pub fn start_open(start: Option<&Start>, online: bool, past_bay: bool) -> bool {
 /// `bayQuest()`: the Bay's start is Privateer's Hold's (`?classic`); anyone the boot stood elsewhere is handed the
 /// commission.
 pub fn bay_quest(classic: bool) -> &'static str {
-    if classic { BAY_START_QUEST } else { HAND_START_QUEST }
+    if classic {
+        BAY_START_QUEST
+    } else {
+        HAND_START_QUEST
+    }
 }
 
 /// What the world reported while the start was on its way.

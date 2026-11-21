@@ -4,7 +4,9 @@
 
 use dfo_items::js::template_string;
 use dfo_trades::horse::wire::sanitize_label;
-use dfo_wire::relay::limits::{CAST_EFFECTS_MAX, CAST_ICON_MAX, CAST_LEVEL_MAX, CAST_NAME_MAX, CAST_SETTING_MAX, PARTY_LOC_MAX};
+use dfo_wire::relay::limits::{
+    CAST_EFFECTS_MAX, CAST_ICON_MAX, CAST_LEVEL_MAX, CAST_NAME_MAX, CAST_SETTING_MAX, PARTY_LOC_MAX,
+};
 use serde_json::{json, Map, Value};
 
 /// `HIT_SPELL_RANGE_TYPES`: a hit carries a spell of any of the five range types.
@@ -78,7 +80,9 @@ pub fn cast_spell_of(sp: &Value, range_types: &[f64]) -> Option<Value> {
         }
         None => String::new(),
     };
-    Some(json!({ "name": name, "element": sp["element"], "rangeType": sp["rangeType"], "icon": icon, "effects": effects }))
+    Some(
+        json!({ "name": name, "element": sp["element"], "rangeType": sp["rangeType"], "icon": icon, "effects": effects }),
+    )
 }
 
 /// `hitSpellFields(record, level)`: the hit's `sp` (the record through the cast projection, its icon 0 and its empty or
