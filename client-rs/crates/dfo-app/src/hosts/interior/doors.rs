@@ -95,12 +95,32 @@ pub fn town_doors(arena2: &Path, place: &Place) -> Result<(Vec<WayDoor>, [usize;
             // lay_grid_with's origin: block (x, y) at x and z of x and y block sides
             let at = [x as f64 * RMB_SIDE, 0.0, y as f64 * RMB_SIDE];
             let fh = &rmb.fld_header;
+            let mut sizes: HashMap<u32, [f32; 3]> = HashMap::new();
+            for sub in &rmb.sub_records {
+                let Some(id) = sub.exterior.block3d_object_records.first().map(|m| m.model_id_num as u32) else {
+                    continue;
+                };
+                let arch = &mut doors.arch;
+                if let Some(m) = arch.record_index(id).and_then(|i| arch.mesh(i).ok()) {
+                    sizes.insert(id, m.size);
+                }
+            }
+            // houseFootprintM2: the building's model (its subrecord's first exterior model), its box's width by depth
+            let ground_of = |record: u32| {
+                let sub = rmb.sub_records.get(record as usize);
+                let id = sub.and_then(|s| s.exterior.block3d_object_records.first()).map(|m| m.model_id_num as u32);
+                let size = id.and_then(|id| sizes.get(&id).copied()).unwrap_or([0.0; 3]);
+                let size = serde_json::json!({ "x": size[0], "y": size[1], "z": size[2] });
+                dfo_realm::online::homes::home_footprint_m2(&size, dfo_scene::GLOBAL_SCALE)
+            };
             let building_of = |record: u32| {
                 let n = fh.building_data_list.len().min(fh.num_block_data_records as usize);
                 fh.building_data_list[..n].get(record as usize).map(|b| super::context::Building {
                     building_type: f64::from(b.building_type),
                     faction_id: f64::from(b.faction_id),
                     quality: f64::from(b.quality),
+                    ground: ground_of(record),
+                    town_blocks: (grid.width * grid.height) as f64,
                 })
             };
             let way = |door, kind, record: u32| WayDoor {
