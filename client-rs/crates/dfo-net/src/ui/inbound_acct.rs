@@ -122,6 +122,11 @@ pub struct AcctBook {
     pub house: Option<(Value, Value)>,
     /// The Firmament window's edits not yet accepted (firmamentWindow.js `pending`): `None` is the record's tree.
     pub firm_pending: Option<dfo_powers::firmament::Tree>,
+    /// worldModes.js openHomeTransfer: the owner's menu's T pressed at (map id, building key), for the client to
+    /// take with the door's home row and open the transfer window.
+    pub transfer_asked: Option<(i64, i64)>,
+    /// The door the transfer window stands for, with the town's homes row for it (the feed's `rows.home`).
+    pub transfer_home: Option<(i64, i64, Value)>,
     /// The character played, as the last [`AcctBook::shown`] named it.
     character: Option<String>,
     /// The window shown now ([`AcctBook::shown`]).
@@ -357,6 +362,13 @@ impl AcctBook {
                     ("MakeHome", Some(i)) => Some(FamilyAsk::Home(i.max(0) as usize)),
                     _ => return None,
                 };
+                return Some(UiRoute::Window);
+            }
+            // worldModes.js menu KeyT -> homeTransferWindow.js openHomeTransfer: the name box opens first; nothing
+            // is asked of the service until a name is typed
+            ("homes", "transfer") => {
+                let n = |i: usize| ask.args.get(i).and_then(|a| a.trim().parse::<i64>().ok());
+                self.transfer_asked = n(0).zip(n(1));
                 return Some(UiRoute::Window);
             }
             ("captain", "setTree") => {
@@ -1604,5 +1616,23 @@ mod ql_take_tests {
         assert_eq!(save["quest"]["questlines"]["offers"], json!([]));
         assert_eq!(save["quest"]["questlines"]["history"]["named:Q1"], "Blade");
         assert!(!ql_take(&args, &mut save), "gone");
+    }
+}
+
+#[cfg(test)]
+mod transfer_tests {
+    use super::*;
+
+    #[test]
+    fn the_owners_t_press_asks_the_window_and_sends_nothing() {
+        let mut b = AcctBook::default();
+        let ask = dfo_intent::UiAsk {
+            screen: "homes".into(),
+            verb: "transfer".into(),
+            args: vec!["1500123".into(), "77".into()],
+        };
+        assert!(matches!(b.press(&ask), Some(super::super::UiRoute::Window)));
+        assert_eq!(b.transfer_asked, Some((1_500_123, 77)));
+        assert!(b.take_asks().is_empty());
     }
 }

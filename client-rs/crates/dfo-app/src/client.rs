@@ -618,8 +618,15 @@ impl Client {
         self.stream.frame(dt);
         self.seat_back();
         let mut heir_open = false; // pkg-panels-acct
+        let mut transfer_open = false; // pkg-panels-acct
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
             heir_open = std::mem::take(&mut o.world.acct.open_succession); // pkg-panels-acct
+            if let Some((m, k)) = o.world.acct.transfer_asked.take() {
+                // pkg-panels-acct: the T press's door, with its home as the town last answered (onlineHomes.js homeAt)
+                let home = self.interior.homes.home_at(m as u32, k as u64).unwrap_or_default(); // pkg-panels-acct
+                o.world.acct.transfer_home = Some((m, k, home)); // pkg-panels-acct
+                transfer_open = true; // pkg-panels-acct
+            } // pkg-panels-acct
             let journal = self.quest.looked.iter().map(|l| l.lines.clone()).collect();
             o.world.acct.shown(self.panels.shown().map(PanelId::name), o.world.books.social.character.as_deref()); // pkg-panels-acct
             o.world.acct.ql_pending = self.quest.questlines().map(|l| l.pending.clone()).unwrap_or_default(); // pkg-panels-acct
@@ -637,6 +644,10 @@ impl Client {
             let skin = self.skin(); // pkg-panels-acct
             let player = Ctx::of(&*self.source).player; // pkg-panels-acct
             self.panels.open(PanelId::Succession, skin, player); // pkg-panels-acct
+        }
+        if transfer_open && self.panels.feed.home_door.is_some() {
+            let (skin, player) = (self.skin(), Ctx::of(&*self.source).player); // pkg-panels-acct
+            self.panels.open(PanelId::HomeTransfer, skin, player); // pkg-panels-acct
         }
         let knocks = [self.play_clock.frame(self.clock_ms, true), self.doors.frame(self.clock_ms)];
         knocks.into_iter().flatten().for_each(|i| self.input.push(i));
