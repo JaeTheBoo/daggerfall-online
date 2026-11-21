@@ -13,6 +13,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, OnceLock};
+use std::time::Instant;
 
 use dfo_assets::baseimage::{get_color32, get_color32_default};
 use dfo_assets::blocks::BlocksFile;
@@ -21,6 +22,8 @@ use dfo_assets::palette::DfPalette;
 use dfo_assets::texture::{tex_name, TextureFile};
 use dfo_assets::woods::WoodsFile;
 use dfo_hosts::sea::deep_host::DeepBuild;
+use dfo_hosts::sea::ocean_holes::Pit;
+use dfo_intent::world_pixel_key;
 use dfo_render::lab_grass::{grass_records_of, tile_mean_colour, Tile};
 use dfo_render::{BillboardBatch, MeshData, PuddleMask, SceneData, TexKey, WaterSheet};
 use dfo_scene::build::read_arena2;
@@ -43,6 +46,9 @@ use dfo_terrain::{
 };
 
 use crate::places::{town_on, Loaded};
+use crate::world::stream::budget::{frame_fit_budget, FrameFit};
+use crate::world::stream::midring::MidRing;
+use crate::world::stream::{BuiltPixel, PixelEvent};
 use crate::world::TextureData;
 
 /// Metres an RMB ground tile (a pixel is 128 of them).
@@ -63,6 +69,8 @@ struct Pixel {
     tiles: Vec<u8>,
     /// Deep Waters' bake of the pixel (its floor and surface), where it has sea.
     deep: Option<DeepBuild>,
+    /// The ocean hole its floor opens, where it opens one.
+    pit: Option<Pit>,
 }
 
 /// A ring neighbour asked of the town builder: its pixel, the scene origin's pixel and its ground archive's water.
@@ -137,6 +145,13 @@ pub struct Ground {
     /// The neighbour the builder is on: one at a time, as src/scenes/world.js's pump builds one pixel at a time.
     in_flight: Option<(i32, i32)>,
     builder: Option<Builder>,
+    /// The ring's pixels still to build, nearest the centre first, and since when some have been owed.
+    owed: Vec<(i32, i32)>,
+    owed_since: Option<Instant>,
+    /// The pixels built and let go since the hosts last took them.
+    events: Vec<PixelEvent>,
+    /// The middle ring past the near ring, once the screen starts it.
+    mid: Option<MidRing>,
 }
 
 /// Whether pixel-local point (x, z) metres lies in `rect`'s tiles.
@@ -229,7 +244,8 @@ fn pixel_ground(
     let drawn = bed.as_ref().map_or(&grid, |b| &b.ground);
     // Deep Waters' cap: a pure ocean pixel's ground hidden, a coast's clipped water tiles cut (their byte drops out of
     // every ground record), so the seafloor shows under the sea.
-    let deep = crate::world::deep::bake_pixel(ground, woods_bytes, maps, (x, y), &t);
+    let (deep, pit) = crate::world::deep::bake_pixel(ground, woods_bytes, maps, (x, y), &t, stamp.is_some()).unzip();
+    let pit = pit.flatten();
     let hidden = deep.as_ref().is_some_and(|d| d.cap_hide).then(|| vec![CLIP_SENTINEL; t.tilemap_bytes.len()]);
     let cut = hidden.as_ref().or(deep.as_ref().and_then(|d| d.cap_tilemap.as_ref()));
     let mut mesh = pixel_mesh(drawn, cut.unwrap_or(&t.tilemap_bytes), archive);
@@ -245,7 +261,7 @@ fn pixel_ground(
     let water = water.and_then(|(body, puddles)| {
         water_sheet(&grid, bed.as_ref(), &t.tilemap_bytes, 1, mesh.model, *body, puddles.clone())
     });
-    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep })
+    Ok(Pixel { mesh, flats, water, archive, normals, tiles: t.tilemap_bytes, samples: t.samples, deep, pit })
 }
 
 impl Builder {
@@ -373,6 +389,10 @@ impl Ground {
             queue: Vec::new(),
             in_flight: None,
             builder: None,
+            owed: Vec::new(),
+            owed_since: None,
+            events: Vec::new(),
+            mid: None,
         })
     }
 
@@ -471,24 +491,70 @@ impl Ground {
         means.get((byte >> 2) as usize).copied()
     }
 
-    /// When `eye` stands in another pixel than the last call's, or a neighbour's town has landed since: the scene about
-    /// it and the textures not yet sent.
-    pub fn follow(&mut self, eye: [f32; 3]) -> Result<Option<(SceneData, Vec<TextureData>)>, String> {
+    /// One frame of the stream about `eye` (the frame `fit`): a crossing into another pixel lets go of the pixels that
+    /// left the ring and owes the new ones, nearest first; the pixels owed build a frame's slice at a time
+    /// (src/systems/buildBreather.js), the first follow's (a boot, a teleport) whole. When anything was built, let go or
+    /// landed: the scene about it and the textures not yet sent.
+    pub fn follow(&mut self, eye: [f32; 3], fit: FrameFit) -> Result<Option<(SceneData, Vec<TextureData>)>, String> {
         let at = self.pixel_at(eye);
-        if self.centre == Some(at) {
-            return Ok(self.land(false).map(|textures| (self.scene(), textures)));
-        }
+        let mut changed = false;
+        let mut textures = Vec::new();
         // A centre that will not build is tried again only from another pixel, not at every tick.
-        self.centre = Some(at);
-        let out = self.around(at)?;
+        if self.centre != Some(at) {
+            let first = self.centre.is_none();
+            self.centre = Some(at);
+            self.retarget(at);
+            changed = true;
+            if first {
+                textures.extend(self.build_owed(None)?);
+            }
+        }
+        if !self.owed.is_empty() {
+            let since = *self.owed_since.get_or_insert_with(Instant::now);
+            let streaming_ms = since.elapsed().as_secs_f64() * 1000.0;
+            let n = self.pixels.len();
+            textures.extend(self.build_owed(Some(frame_fit_budget(FrameFit { streaming_ms, ..fit })))?);
+            changed |= self.pixels.len() != n;
+        }
+        if self.owed.is_empty() {
+            self.owed_since = None;
+        }
         self.ask();
-        Ok(Some(out))
+        if let Some(t) = self.land(false) {
+            textures.extend(t);
+            changed = true;
+        }
+        if let Some(m) = self.mid.as_mut() {
+            if m.follow(at, false) {
+                textures.extend(m.take_texture());
+                changed = true;
+            }
+        }
+        // Pixels built or let go the hosts have not heard of yet (a boot's first ring) change their scene too.
+        changed |= !self.events.is_empty();
+        Ok(changed.then(|| (self.scene(), textures)))
     }
 
-    /// Wait for every neighbour's town still owed to land (a still picture's ground); the scene and the textures not
-    /// yet sent, or None when none landed.
+    /// Build every pixel still owed and wait for every neighbour's town still owed to land (a still picture's ground);
+    /// the scene and the textures not yet sent, or None when nothing was owed.
     pub fn settle(&mut self) -> Option<(SceneData, Vec<TextureData>)> {
-        self.land(true).map(|textures| (self.scene(), textures))
+        let owed = !self.owed.is_empty();
+        let mut textures = self.build_owed(None).unwrap_or_else(|e| {
+            eprintln!("dfo-app: the ground owed did not build ({e})");
+            Vec::new()
+        });
+        self.owed_since = None;
+        let landed = self.land(true);
+        let ring = match (self.mid.as_mut(), self.centre) {
+            (Some(m), Some(c)) => m.follow(c, true).then(|| m.take_texture()).flatten(),
+            _ => None,
+        };
+        if !owed && landed.is_none() && ring.is_none() {
+            return None;
+        }
+        textures.extend(landed.unwrap_or_default());
+        textures.extend(ring);
+        Some((self.scene(), textures))
     }
 
     /// The towns the builder has finished, each put on its pixel unless the pixel left the ring while it was built,
@@ -518,6 +584,8 @@ impl Ground {
                 Ok(Some(t)) if self.pixels.contains_key(&p) => {
                     self.pixels.insert(p, t.ground);
                     self.towns.insert(p, t.scene);
+                    // The pixel stands again with its town on it: its hosts stand theirs afresh.
+                    self.events.push(PixelEvent::Built(p));
                     landed.get_or_insert_with(Vec::new).extend(t.textures);
                 }
                 Ok(_) => {}
@@ -550,70 +618,140 @@ impl Ground {
         }
     }
 
-    /// The town and the near ring of pixels about `centre`; the neighbours' towns not yet asked are queued nearest
-    /// first (StreamState's load order), and those that left the ring are dropped, built or still queued.
+    /// The near ring about `centre` built whole (the stream's retarget and every pixel it owes).
+    #[cfg(test)]
+    fn around(&mut self, centre: (i32, i32)) -> Result<Vec<TextureData>, String> {
+        self.retarget(centre);
+        self.build_owed(None)
+    }
+
+    /// The near ring of pixels about `centre` (src/scenes/world.js's crossing): those that left it are let go, with
+    /// their towns built or still queued, and those it lacks are owed nearest first (StreamState's load order).
     // shortcut: only the near ring (stride 1) is built, as pixel_mesh takes stride-1 grids; the far ring's LOD
-    // meshes and towns come with dfo-terrain's. The bare ground is built on the frame's thread at a crossing (a hitch).
-    fn around(&mut self, centre: (i32, i32)) -> Result<(SceneData, Vec<TextureData>), String> {
-        let wanted: Vec<(i32, i32)> = (self.stream.init(centre.0, centre.1).into_iter())
+    // meshes and towns come with dfo-terrain's.
+    fn retarget(&mut self, centre: (i32, i32)) {
+        let mut wanted: Vec<(i32, i32)> = (self.stream.init(centre.0, centre.1).into_iter())
             .filter(|&(x, y)| self.stream.stride_for(x, y) == 1)
             .collect();
-        self.pixels.retain(|p, _| wanted.contains(p));
+        let gone: Vec<(i32, i32)> = self.pixels.keys().filter(|p| !wanted.contains(p)).copied().collect();
+        for p in gone {
+            self.pixels.remove(&p);
+            self.events.push(PixelEvent::Unbuilt(p));
+        }
         self.towns.retain(|p, _| wanted.contains(p));
         self.asked.retain(|p| wanted.contains(p));
-        let woods = WoodsFile::new(&self.woods).map_err(|e| e.0)?;
-        let [m, c, p] = &*self.maps;
+        // A neighbour that left the ring while it waited is never built.
+        self.queue.retain(|p| wanted.contains(p));
+        // The eye's own pixel first: it stands on it.
+        let d = |&(x, y): &(i32, i32)| (x - centre.0).abs().max((y - centre.1).abs());
+        wanted.sort_by_key(d);
+        self.owed = wanted.into_iter().filter(|p| !self.pixels.contains_key(p)).collect();
+    }
+
+    /// Build the pixels owed, nearest first: all of them (`slice` None), or at least one and more while the slice's
+    /// milliseconds last. The textures their archives sent up.
+    fn build_owed(&mut self, slice: Option<f64>) -> Result<Vec<TextureData>, String> {
+        let start = Instant::now();
+        let woods_bytes = self.woods.clone();
+        let woods = WoodsFile::new(&woods_bytes).map_err(|e| e.0)?;
+        let maps_bytes = self.maps.clone();
+        let [m, c, p] = &*maps_bytes;
         let maps = MapsFile::new(m, c, p).map_err(|e| e.0)?;
-        let ground = GroundWoods { bay: &woods, continent: &self.continent };
+        let continent = self.continent.clone();
+        let ground = GroundWoods { bay: &woods, continent: &continent };
         let mut textures = Vec::new();
-        for &(x, y) in &wanted {
-            if self.pixels.contains_key(&(x, y)) {
-                continue;
-            }
-            let climate = world_climate_settings(ground.climate(&maps, x, y));
-            let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
-            // Its textures first: a pixel is built only once its ground's went up. An archive that will not load
-            // leaves a hole (its ground) or no flats (its nature), as a pixel that will not build does.
-            let mut ground_up = true;
-            for (a, flat) in [(archive, false), (nature, true)] {
-                let up = match self.archives.get(&a) {
-                    Some(sizes) => sizes.is_some(),
-                    None => match archive_textures(&self.arena2, &self.palette, a, flat) {
-                        Ok((sizes, tex, looks)) => {
-                            textures.extend(tex);
-                            if let Some((water, grass)) = looks {
-                                self.waters.insert(a, water);
-                                self.grass.insert(a, grass);
-                            }
-                            self.archives.insert(a, Some(sizes));
-                            true
-                        }
-                        Err(e) => {
-                            eprintln!("dfo-app: texture archive {a} did not load ({e})");
-                            self.archives.insert(a, None);
-                            false
-                        }
-                    },
-                };
-                ground_up &= up || flat;
-            }
-            if !ground_up {
-                continue;
-            }
-            let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
-            // One pixel that will not build leaves a hole, not the last ring.
-            match pixel_ground(&ground, &self.woods, &maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
-                Ok(px) => {
-                    self.pixels.insert((x, y), px);
-                }
-                Err(e) => eprintln!("dfo-app: pixel ({x}, {y}) did not build ({e})"),
+        while !self.owed.is_empty() {
+            let p = self.owed.remove(0);
+            self.build_one(&ground, &maps, p, &mut textures);
+            if slice.is_some_and(|ms| start.elapsed().as_secs_f64() * 1000.0 >= ms) {
+                break;
             }
         }
-        // A neighbour that left the ring while it waited is never built; one with no ground is not asked.
-        self.queue = (wanted.iter().copied())
-            .filter(|p| *p != self.town_pixel && self.pixels.contains_key(p) && !self.asked.contains(p))
-            .collect();
-        Ok((self.scene(), textures))
+        Ok(textures)
+    }
+
+    /// Pixel `(x, y)` built on its ground (its archives' textures first, into `textures`) and published; its town, if
+    /// it is a neighbour's, asked of the builder.
+    fn build_one(
+        &mut self,
+        ground: &GroundWoods,
+        maps: &MapsFile,
+        (x, y): (i32, i32),
+        textures: &mut Vec<TextureData>,
+    ) {
+        let climate = world_climate_settings(ground.climate(maps, x, y));
+        let (archive, nature) = (climate.ground_archive as u16, climate.nature_archive as u16);
+        // Its textures first: a pixel is built only once its ground's went up. An archive that will not load
+        // leaves a hole (its ground) or no flats (its nature), as a pixel that will not build does.
+        let mut ground_up = true;
+        for (a, flat) in [(archive, false), (nature, true)] {
+            let up = match self.archives.get(&a) {
+                Some(sizes) => sizes.is_some(),
+                None => match archive_textures(&self.arena2, &self.palette, a, flat) {
+                    Ok((sizes, tex, looks)) => {
+                        textures.extend(tex);
+                        if let Some((water, grass)) = looks {
+                            self.waters.insert(a, water);
+                            self.grass.insert(a, grass);
+                        }
+                        self.archives.insert(a, Some(sizes));
+                        true
+                    }
+                    Err(e) => {
+                        eprintln!("dfo-app: texture archive {a} did not load ({e})");
+                        self.archives.insert(a, None);
+                        false
+                    }
+                },
+            };
+            ground_up &= up || flat;
+        }
+        if !ground_up {
+            return;
+        }
+        let stamp = self.stamp.as_ref().filter(|_| (x, y) == self.town_pixel);
+        // One pixel that will not build leaves a hole, not the last ring.
+        match pixel_ground(ground, &self.woods, maps, (x, y), self.town_pixel, stamp, self.waters.get(&archive)) {
+            Ok(px) => {
+                self.pixels.insert((x, y), px);
+                self.events.push(PixelEvent::Built((x, y)));
+                // One with no ground is not asked.
+                if (x, y) != self.town_pixel && !self.asked.contains(&(x, y)) && !self.queue.contains(&(x, y)) {
+                    self.queue.push((x, y));
+                }
+            }
+            Err(e) => eprintln!("dfo-app: pixel ({x}, {y}) did not build ({e})"),
+        }
+    }
+
+    /// The pixels built and let go since the last call, in order.
+    pub fn take_events(&mut self) -> Vec<PixelEvent> {
+        std::mem::take(&mut self.events)
+    }
+
+    /// What the hosts read of built pixel `p`, None while it is not held.
+    pub fn built(&self, p: (i32, i32)) -> Option<BuiltPixel<'_>> {
+        let px = self.pixels.get(&p)?;
+        Some(BuiltPixel { key: world_pixel_key(p.0, p.1), corner: corner(p, self.town_pixel), pit: px.pit.as_ref() })
+    }
+
+    /// Start the middle ring past the near ring: built off the frame's thread from the next follow on.
+    pub fn start_mid_ring(&mut self) {
+        if self.mid.is_none() {
+            self.mid = Some(MidRing::new(self.woods.clone(), self.maps.clone(), self.continent.clone()));
+        }
+    }
+
+    /// The middle ring's mesh with the near ring's built pixels cut out, None before its first build landed.
+    pub fn mid_ring(&mut self) -> Option<MeshData> {
+        use std::hash::{Hash, Hasher};
+        let centre = self.centre?;
+        let mut held: Vec<(i32, i32)> = self.pixels.keys().copied().collect();
+        held.sort_unstable();
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        held.hash(&mut h);
+        let pixels = &self.pixels;
+        self.mid.as_mut()?.mesh(self.town_pixel, centre, |x, y| pixels.contains_key(&(x, y)), h.finish())
     }
 
     /// Deep Waters' bakes of the pixels held, each with its corner in the scene.
@@ -710,7 +848,7 @@ mod tests {
     /// Arkbridge on its ground, its first `follow` made.
     fn arkbridge() -> Option<(Ground, SceneData, Vec<TextureData>)> {
         let (mut g, _) = arkbridge_ground()?;
-        let (scene, tex) = g.follow([400.0, 0.0, 400.0]).unwrap().expect("the first call builds");
+        let (scene, tex) = g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().expect("the first call builds");
         Some((g, scene, tex))
     }
 
@@ -736,11 +874,20 @@ mod tests {
     fn a_step_east_moves_the_ring_and_past_the_bay_builds_too() {
         let Some((mut g, _, _)) = arkbridge() else { return };
         g.settle();
-        assert!(g.follow([400.0, 0.0, 400.0]).unwrap().is_none(), "the same pixel: nothing new");
+        g.take_events();
+        assert!(g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().is_none(), "the same pixel: nothing new");
         let east = [400.0 + TERRAIN_SIZE as f32, 0.0, 400.0];
-        let (scene, _) = g.follow(east).unwrap().expect("a crossing rebuilds");
+        g.follow(east, FrameFit::default()).unwrap().expect("a crossing rebuilds");
         let (tx, ty) = g.town_pixel;
         assert_eq!(g.stream.current, (tx + 1, ty));
+        // The crossing let the west column go at once and owes the east one, the eye's own pixel built first.
+        let ev = g.take_events();
+        assert_eq!(ev.iter().filter(|e| matches!(e, PixelEvent::Unbuilt((x, _)) if *x == tx - 2)).count(), 5);
+        assert!(g.owed.len() < 5 && !g.owed.contains(&(tx + 1, ty)), "a slice built, not the whole column");
+        let (scene, _) = g.settle().expect("the rest owed builds");
+        let later = g.take_events();
+        let on_east = |e: &&PixelEvent| matches!(e, PixelEvent::Built((x, _)) if *x == tx + 3);
+        assert!(ev.iter().chain(&later).filter(on_east).count() >= 5, "the east column stands: {later:?}");
         assert!(g.pixels.contains_key(&(tx + 3, ty)) && !g.pixels.contains_key(&(tx - 2, ty)));
         assert!(g.towns.keys().chain(&g.asked).chain(&g.queue).all(|&(x, _)| x > tx - 2), "the west column let go");
         let ring: usize = g.towns.values().map(|t| t.meshes.len()).sum();
@@ -755,11 +902,15 @@ mod tests {
     fn a_texture_archive_that_will_not_load_leaves_holes_and_is_not_read_every_tick() {
         let Some((mut g, _)) = arkbridge_ground() else { return };
         g.arena2 = std::env::temp_dir().join("dfo-app-no-such-arena2");
-        let (scene, tex) = g.follow([400.0, 0.0, 400.0]).unwrap().expect("the town, with holes about it");
+        let (scene, tex) =
+            g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().expect("the town, with holes about it");
         assert!(tex.is_empty() && g.pixels.is_empty(), "no ground without its textures");
         assert_eq!(scene.meshes.len(), g.town.meshes.len());
         assert!(!g.archives.is_empty() && g.archives.values().all(Option::is_none), "each tried once");
-        assert!(g.follow([401.0, 0.0, 401.0]).unwrap().is_none(), "the same pixel is not built again");
+        assert!(
+            g.follow([401.0, 0.0, 401.0], FrameFit::default()).unwrap().is_none(),
+            "the same pixel is not built again"
+        );
     }
 
     #[test]
@@ -777,7 +928,7 @@ mod tests {
         let Some((g, _)) = arkbridge_ground() else { return };
         for coast in [(659, 206), (1335, -412)] {
             let mut g = Ground::open(&g.arena2, coast).unwrap();
-            g.follow([400.0, 0.0, 400.0]).unwrap().unwrap();
+            g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().unwrap();
             let sheets = g.water();
             assert!(!sheets.is_empty(), "{coast:?} has water");
             // Each sheet lies where its pixel's ground mesh does.
@@ -794,7 +945,7 @@ mod tests {
         let Some((g, _)) = arkbridge_ground() else { return };
         let mut g = Ground::open(&g.arena2, (-300, 250)).unwrap();
         assert!(g.middle_height().unwrap() >= 0.0 && g.climate().is_ok());
-        let (scene, tex) = g.follow([400.0, 0.0, 400.0]).unwrap().unwrap();
+        let (scene, tex) = g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().unwrap();
         assert_eq!(scene.meshes.len(), 25, "the near ring and no town");
         assert!(!tex.is_empty());
     }
@@ -827,6 +978,75 @@ mod tests {
             // Past the Bay this ring is high rock, which grows none.
             assert!(grass > 0 || centre != g.town_pixel, "{centre:?}: some dry land is grass");
         }
+    }
+
+    #[test]
+    fn a_deep_sea_pixel_the_hash_picks_opens_its_pit_in_the_floor_and_a_town_never_does() {
+        use dfo_terrain::ocean_holes::is_pit_pixel;
+        use dfo_terrain::seafloor::sample_mesh_local_y;
+        let Some((g, _)) = arkbridge_ground() else { return };
+        let rate = crate::world::stream::ocean_holes::default_settings().pit_spawn_rate;
+        // BAY-OWN: the Bay's open sea west of Daggerfall (Deep Waters' bake is the Bay's own).
+        let picked =
+            (330..400).flat_map(|x| (280..340).map(move |y| (x, y))).filter(|&(x, y)| is_pit_pixel(x, y, rate));
+        let mut opened = 0;
+        for p in picked.take(12) {
+            let mut sea = Ground::open(&g.arena2, p).unwrap();
+            sea.owed = vec![p];
+            sea.build_owed(None).unwrap();
+            let Some(b) = sea.built(p) else { continue };
+            let Some(pit) = b.pit else { continue };
+            opened += 1;
+            let deep = sea.pixels[&p].deep.as_ref();
+            let floor = deep.and_then(|d| d.floor.as_ref()).expect("a pit is cut in a floor");
+            let y = sample_mesh_local_y(&floor.heights, pit.local_x, pit.local_z).unwrap();
+            assert!(
+                pit.core.y > y && (pit.opening_y - y).abs() < 30.0,
+                "{p:?}: the core on the sea, the opening at its floor"
+            );
+            assert!(pit.black.y < pit.core.y - 60.0, "{p:?}: the pit's black lies deep under its core");
+        }
+        assert!(opened > 0, "some deep pixel opens a pit");
+        // Arkbridge's own pixel stands its town: never a pit.
+        let (mut g, _, _) = arkbridge().unwrap();
+        g.settle();
+        assert!(g.built(g.town_pixel).unwrap().pit.is_none());
+    }
+
+    #[test]
+    fn the_ring_says_each_pixel_built_once_with_its_world_key_past_the_bay_too() {
+        let Some((g, _)) = arkbridge_ground() else { return };
+        // TAMRIEL-WIDE: past the Bay's west edge.
+        let mut g = Ground::open(&g.arena2, (-5, 250)).unwrap();
+        g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().expect("the first ring");
+        let ev = g.take_events();
+        assert_eq!(ev.len(), 25);
+        let keys: HashSet<u32> = ev.iter().map(|e| e.key()).collect();
+        assert_eq!(keys.len(), 25, "every pixel its own key");
+        assert!(ev.iter().all(|e| matches!(e, PixelEvent::Built(_)) && g.built(e.pixel()).is_some()));
+        assert!(g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap().is_none(), "told once");
+    }
+
+    #[test]
+    fn the_mid_ring_lands_off_the_thread_with_the_near_ring_cut_out_of_it() {
+        use dfo_terrain::midring::{mid_ring_side, MID_RADIUS, MID_SUB};
+        let Some((g, _)) = arkbridge_ground() else { return };
+        // TAMRIEL-WIDE: past the Bay's west edge, the continent's ground.
+        let mut g = Ground::open(&g.arena2, (-5, 250)).unwrap();
+        g.start_mid_ring();
+        assert!(g.mid_ring().is_none(), "nothing before the first follow");
+        g.follow([400.0, 0.0, 400.0], FrameFit::default()).unwrap();
+        let (_, tex) = g.settle().expect("the ring lands");
+        let ring = g.mid_ring().expect("a mesh");
+        let side = mid_ring_side(MID_RADIUS, MID_SUB);
+        assert_eq!(ring.positions.len(), side * side * 3);
+        assert!(tex.iter().any(|t| t.key == ring.draws[0].texture && t.width as usize == side), "its colours went up");
+        // Every cell drawn lies off the near ring's 5 x 5 pixels about the base, and the rest are drawn.
+        let drawn: usize = ring.draws.iter().map(|d| d.index_count as usize).sum();
+        let cells = |pixels: usize| pixels * (MID_SUB * MID_SUB) as usize * 6;
+        let all = (2 * MID_RADIUS + 1) as usize;
+        assert_eq!(drawn, cells(all * all - 25));
+        assert_eq!([ring.model[12], ring.model[14]], [0.0, 0.0], "its base is the origin's pixel");
     }
 
     /// Whether the continent's and the places' bakes are there (and why not).
