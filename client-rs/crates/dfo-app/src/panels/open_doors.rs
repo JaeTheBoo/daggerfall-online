@@ -5,13 +5,21 @@
 //! - bank purchase: the bank window's Buy Ship / Buy House (ui/bankWindow.js, scenes/worldModes.js BankPurchaseWindow)
 //! - icon picker: the spellbook's icon press (ui/spell/spellbookWindow.js _openIconPicker)
 //! - PvP menu: the hot bar's PvP door (ui/pvpSpellMenu.js openMenu, ui/enhanced/enhancedHotbar.js openHotbarSecondSet)
+//! - spell maker, item maker: the guild hall's service row (guildServiceFlow.js SERVICE_DESTINATION MakeSpells,
+//!   MakeMagicItems; worldModes.js guildServiceSpellMaker, guildServiceItemMaker)
+//! - reforge, lift: the hall's Reforge and Lift Curse rows (scenes/shopRows.js, ui/reforgeWindow.js)
+//! - growth, holdings (stable, revenants, collections), family, questlines: the Enhanced pause tabs
+//!   (enhancedMenu.js PAUSE_TABS, holdingsSections, qlJournal.js on the Quests tab)
+//! - firmament: the Growth page's Firmament press (growthTab.js openFirmament)
+//! - PvP menu: the spellbook's second-set press too (enhancedSpellbook.js openHotbarSecondSet)
 //! - wait: the quest's `raise time by` online (scenes/foragingWait.js add, waitRealSeconds, waitLine)
 
 use std::path::PathBuf;
 
 use dfo_arena::pvp::kit::KitSlot;
 use dfo_arena::pvp::set::{make_kit, pvp_store_of, unmake_kit};
-use dfo_intent::{Intent, ShopAsk, UiAsk};
+use dfo_intent::{Intent, Player, ShopAsk, ShopKind, UiAsk};
+use dfo_ui_enhanced::menu::enhanced_menu::PauseTab;
 use dfo_ui_desk::pvpmenu::PvpMenuView;
 use serde_json::{json, Value};
 
@@ -112,11 +120,16 @@ impl Doors {
     }
 
     /// The frame's intents: the windows they open, and the intents to send on.
-    pub fn step(&mut self, intents: &[Intent], feed: &mut Feed) -> (Vec<PanelId>, Vec<Intent>) {
+    pub fn step(&mut self, intents: &[Intent], feed: &mut Feed, player: &Player) -> (Vec<PanelId>, Vec<Intent>) {
         let (mut open, mut send) = (Vec::new(), Vec::new());
         feed.pvp_kit = Some(self.pvp.view());
         for i in intents {
             match i {
+                // guildServiceFlow.js SERVICE_DESTINATION: the hall's service opens its maker
+                Intent::Shop(ShopAsk::Service) => open.extend(hall_maker(player)),
+                // shopRows.js: the hall's Reforge row, the temple's Lift Curse row
+                Intent::Shop(ShopAsk::Reforge) => open.push(PanelId::Reforge),
+                Intent::Shop(ShopAsk::Lift) => open.push(PanelId::Lift),
                 // wardrobeCounter.js: the shop popup's Wardrobe row opens the wardrobe overlay
                 Intent::Shop(ShopAsk::Wardrobe) => open.push(PanelId::Wardrobe),
                 Intent::Ui(a) => match (a.screen.as_str(), a.verb.as_str()) {
@@ -150,7 +163,20 @@ impl Doors {
                             _ => {}
                         }
                     }
-                    ("hotbar", "PvpSet") => open.push(PanelId::PvpMenu),
+                    ("hotbar", "PvpSet") | ("spellbook", "SecondSet") => open.push(PanelId::PvpMenu),
+                    ("growth", "OpenFirmament") => open.push(PanelId::Firmament),
+                    // enhancedMenu.js PAUSE_TABS: the tab's own window, over the menu; the first that opens is up
+                    // CLIENT-DECIDES: Holdings opens its first section the feed has (stable, revenants, collections)
+                    ("pause", "PauseTab") => match a.args.first().map(String::as_str) {
+                        Some("growth") => open.push(PanelId::Growth),
+                        Some("family") => open.push(PanelId::Family),
+                        // shortcut: the Quests tab's questline cards stand as their own window over the journal
+                        Some("quests") => open.push(PanelId::Questlines),
+                        Some("holdings") => {
+                            open.extend([PanelId::Stable, PanelId::Revenants, PanelId::Collections]);
+                        }
+                        _ => {}
+                    },
                     ("pvpmenu", _) => self.pvp.answer(a),
                     // foragingWait.js add: the quest's raised time online, a wait of real seconds
                     ("quest", "RaiseTime") => {
@@ -170,6 +196,43 @@ impl Doors {
     }
 }
 
+/// The windows a door here opens over another window (the pause menu, the Growth page): the rest open only while
+/// nothing is up. Of several in one step, the first that opens stands.
+pub fn opens_over(id: PanelId) -> bool {
+    matches!(
+        id,
+        PanelId::Growth
+            | PanelId::Family
+            | PanelId::Questlines
+            | PanelId::Stable
+            | PanelId::Revenants
+            | PanelId::Collections
+            | PanelId::Firmament
+            | PanelId::PvpMenu
+            | PanelId::IconPicker
+    )
+}
+
+/// enhancedMenu.js pause tab press: the tab is shown, and its window asked for (open_doors' `pause PauseTab`).
+pub fn pause_tab(shown: &mut PauseTab, t: PauseTab) -> Intent {
+    *shown = t;
+    ask_named("pause", "PauseTab", vec![t.id().into()])
+}
+
+/// guildServiceFlow.js SERVICE_DESTINATION: MakeSpells -> guildServiceSpellMaker, MakeMagicItems ->
+/// guildServiceItemMaker, by the hall's service label.
+fn hall_maker(p: &Player) -> Option<PanelId> {
+    use dfo_society::guild_service_flow::service_label;
+    let Some(ShopKind::Hall { service, .. }) = p.shop.as_ref().map(|s| &s.kind) else { return None };
+    struct English;
+    impl dfo_society::guild_words::Words for English {}
+    let w = English;
+    [("MakeSpells", PanelId::SpellMaker), ("MakeMagicItems", PanelId::ItemMaker)]
+        .into_iter()
+        .find(|(k, _)| *service == service_label(k, &w))
+        .map(|(_, id)| id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -182,13 +245,15 @@ mod tests {
     fn the_presses_open_their_windows() {
         let mut d = Doors::default();
         let mut f = Feed::default();
-        let (o, _) = d.step(&[Intent::Shop(ShopAsk::Wardrobe), ui("bankledger", "Button", &["BuyShip"])], &mut f);
+        let (o, _) = d.step(&[Intent::Shop(ShopAsk::Wardrobe), ui("bankledger", "Button", &["BuyShip"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wardrobe, PanelId::Bank]);
-        let (o, _) = d.step(&[ui("spellbook", "Icon", &["3"])], &mut f);
+        let (o, _) = d.step(&[ui("spellbook", "Icon", &["3"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::IconPicker]);
-        let (_, s) = d.step(&[ui("iconpicker", "Pick", &["12"])], &mut f);
+        let (_, s) = d.step(&[ui("iconpicker", "Pick", &["12"])], &mut f, &Player::default());
         assert_eq!(s, [ui("spellbook", "SetIcon", &["3", "12"])]);
-        let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f);
+        let (o, _) = d.step(&[ui("pause", "PauseTab", &["holdings"]), ui("growth", "OpenFirmament", &[])], &mut f, &Player::default());
+        assert_eq!(o, [PanelId::Stable, PanelId::Revenants, PanelId::Collections, PanelId::Firmament]);
+        let (o, _) = d.step(&[ui("quest", "RaiseTime", &["10800"])], &mut f, &Player::default());
         assert_eq!(o, [PanelId::Wait]);
         assert_eq!(f.wait, Some(("Time passes...".to_string(), 24.0)));
     }
@@ -198,10 +263,10 @@ mod tests {
         let mut d = Doors::default();
         let mut f = Feed::default();
         let slot = format!("{:?}", KitSlot { id: "heal".into(), pick: None, icon: 3 });
-        d.step(&[ui("pvpmenu", "Make", &[&slot])], &mut f);
+        d.step(&[ui("pvpmenu", "Make", &[&slot])], &mut f, &Player::default());
         assert_eq!(d.pvp.made.len(), 1);
         assert_eq!(d.pvp.raw["v"], 2);
-        d.step(&[ui("pvpmenu", "Remove", &["0"])], &mut f);
+        d.step(&[ui("pvpmenu", "Remove", &["0"])], &mut f, &Player::default());
         assert!(d.pvp.made.is_empty());
     }
 }
