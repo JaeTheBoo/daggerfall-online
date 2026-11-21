@@ -1086,6 +1086,7 @@ dependencies = [
  "dfo-items",
  "dfo-js",
  "dfo-motor",
+ "dfo-netrest",
  "dfo-powers",
  "dfo-rulesc",
  "dfo-rulesg",
