@@ -4,7 +4,8 @@
 //!
 //! shortcut: no zone halls of the day (`hall`), no isles past the Veil (`ether`), no discovery book offline (a Bay
 //! place is known by its row's own flag) and no capital plans (a capital's slices read as plain blocks).
-//! not reachable: no travel view or Overworld in dfo-app asks a summary yet.
+//! The travel map window (screenart.rs TravelWorld::place_at) asks its summary; nothing asks `carriageTown` yet
+//! (no Immersive Travel carriages in dfo-app).
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -19,6 +20,8 @@ struct BayPlace {
     region: usize,
     location: usize,
     row: BayRow,
+    name: String,
+    location_type: u32,
 }
 
 /// The stores, read once.
@@ -55,7 +58,12 @@ impl MapPlaces {
                             discovered: e.discovered,
                         };
                         m.by_id.insert(e.map_id as u32, (f64::from(x), f64::from(y)));
-                        m.bay.insert((x as i64, y as i64), BayPlace { region: r, location: l, row });
+                        let (name, location_type) =
+                            (reg.map_names.get(l).cloned().unwrap_or_default(), e.location_type);
+                        m.bay.insert(
+                            (x as i64, y as i64),
+                            BayPlace { region: r, location: l, row, name, location_type },
+                        );
                     }
                 }
             }
@@ -101,12 +109,82 @@ impl MapPlaces {
         tv_place_summary(self, px, py, named)
     }
 
+    /// `tvPlaceSummary` with the character's discovered set (`known`, discovery keys); None: every place revealed.
+    pub fn summary_known(&self, px: f64, py: f64, named: bool, known: Option<&HashSet<u32>>) -> Option<PlaceSummary> {
+        tv_place_summary(&Known { m: self, known }, px, py, named)
+    }
+
     /// `carriageTown(mapId)` while Immersive Travel is `loaded`.
     pub fn carriage_town(&mut self, loaded: bool, map_id: f64) -> bool {
         let mut c = std::mem::take(&mut self.carriages);
-        let on = c.carriage_town(self, &[], loaded, 0.0, map_id);
+        let on = c.carriage_town(&Full(self), &[], loaded, 0.0, map_id);
         self.carriages = c;
         on
+    }
+}
+
+/// The stores with each Bay place's blocks read from MAPS.BSA (carriageTown reads them; the summaries need none).
+struct Full<'a>(&'a MapPlaces);
+
+impl MapPlacesHost for Full<'_> {
+    fn ether(&self, x: f64, y: f64) -> Option<Option<PlaceSummary>> {
+        self.0.ether(x, y)
+    }
+    fn hall(&self, x: f64, y: f64) -> Option<(String, f64)> {
+        self.0.hall(x, y)
+    }
+    fn location_at(&self, px: f64, py: f64) -> Option<Loc> {
+        let mut l = self.0.location_at(px, py)?;
+        let p = self.0.bay.get(&(px as i64, py as i64))?;
+        let [m, c, o] = self.0.maps.as_ref()?;
+        let loc = MapsFile::new(m, c, o).ok()?.location(p.region, p.location).ok()?;
+        l.block_names = loc.exterior.exterior_data.block_names.into_iter().map(Some).collect();
+        Some(l)
+    }
+    fn province_row(&self, x: f64, y: f64) -> Option<ProvinceRow> {
+        self.0.province_row(x, y)
+    }
+    fn bay_row(&self, x: f64, y: f64) -> Option<BayRow> {
+        self.0.bay_row(x, y)
+    }
+    fn place_pixel(&self, id: f64) -> Option<(f64, f64)> {
+        self.0.place_pixel(id)
+    }
+    fn discovered_key(&self, key: f64) -> bool {
+        self.0.discovered_key(key)
+    }
+}
+
+/// The stores with the character's discovered set in place of the host's own.
+struct Known<'a> {
+    m: &'a MapPlaces,
+    known: Option<&'a HashSet<u32>>,
+}
+
+impl MapPlacesHost for Known<'_> {
+    fn ether(&self, x: f64, y: f64) -> Option<Option<PlaceSummary>> {
+        self.m.ether(x, y)
+    }
+    fn hall(&self, x: f64, y: f64) -> Option<(String, f64)> {
+        self.m.hall(x, y)
+    }
+    fn location_at(&self, x: f64, y: f64) -> Option<Loc> {
+        self.m.location_at(x, y)
+    }
+    fn province_row(&self, x: f64, y: f64) -> Option<ProvinceRow> {
+        self.m.province_row(x, y)
+    }
+    fn bay_row(&self, x: f64, y: f64) -> Option<BayRow> {
+        self.m.bay_row(x, y)
+    }
+    fn place_pixel(&self, id: f64) -> Option<(f64, f64)> {
+        self.m.place_pixel(id)
+    }
+    fn discovered_key(&self, key: f64) -> bool {
+        self.known.is_some_and(|k| k.contains(&(key as u32)))
+    }
+    fn reveal_all(&self) -> bool {
+        self.known.is_none()
     }
 }
 
@@ -119,16 +197,14 @@ impl MapPlacesHost for MapPlaces {
     }
     fn location_at(&self, px: f64, py: f64) -> Option<Loc> {
         let p = self.bay.get(&(px as i64, py as i64))?;
-        let [m, c, o] = self.maps.as_ref()?;
-        let loc = MapsFile::new(m, c, o).ok()?.location(p.region, p.location).ok()?;
         Some(Loc {
-            name: loc.name,
-            map_id: Some(f64::from(loc.map_table_data.map_id)),
+            name: p.name.clone(),
+            map_id: Some(p.row.map_id),
             region_index: p.region as f64,
             location_index: p.location as f64,
-            location_type: Some(f64::from(loc.map_table_data.location_type)),
+            location_type: Some(f64::from(p.location_type)),
             capital: None,
-            block_names: loc.exterior.exterior_data.block_names.into_iter().map(Some).collect(),
+            block_names: Vec::new(),
         })
     }
     fn province_row(&self, px: f64, py: f64) -> Option<ProvinceRow> {
