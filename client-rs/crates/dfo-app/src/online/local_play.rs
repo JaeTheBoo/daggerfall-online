@@ -276,6 +276,10 @@ fn local_play() {
     r.c.key(KeyCode::F6, true, false);
     r.c.key(KeyCode::F6, false, false);
     let shown = r.until(5, |r| r.c.screens.shown() == Some(Screen::Inventory) || r.c.panels.is_open());
+    // a second for the window to stand up before its frame is taken
+    for _ in 0..60 {
+        r.frame();
+    }
     let worn = r.c.source.player().map(|p| crate::doll::doll_key(p).3).unwrap_or_default();
     let ok = shown && worn.len() == 2;
     all &= r.step("paper_doll", ok, json!({"shown": shown, "worn": format!("{worn:?}")}));
