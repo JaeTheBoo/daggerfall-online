@@ -132,6 +132,9 @@ impl SnowTile for PixelTile {
     }
 }
 
+/// A pixel's vanilla location for the snow: its rectangle (global metres) and its tiles'.
+type SnowPlace = (Rect, TileRect);
+
 /// The streamed ground as the snow reads it: the held pixels' tiles, the town pixel (the scene's origin) and the
 /// player's pixel.
 #[derive(Default)]
@@ -139,7 +142,7 @@ struct StreamedSnow {
     /// ARENA2, where the Bay's locations are read (None: no settlements).
     arena2: Option<std::path::PathBuf>,
     /// Each map pixel's vanilla location: its rectangle (global metres) and its tiles' (None: no location there).
-    places: RefCell<HashMap<(i32, i32), Option<(Rect, TileRect)>>>,
+    places: RefCell<HashMap<(i32, i32), Option<SnowPlace>>>,
     tiles: RefCell<HashMap<(i32, i32), Tile>>,
     origin: RefCell<(i32, i32)>,
     player: RefCell<(i32, i32)>,
@@ -203,7 +206,7 @@ impl SnowWorld for StreamedSnow {
 
 impl StreamedSnow {
     /// The vanilla location on a Bay pixel (ContentReader.HasLocation + GetLocation), read once a pixel.
-    fn place_of(&self, x: i32, y: i32) -> Option<(Rect, TileRect)> {
+    fn place_of(&self, x: i32, y: i32) -> Option<SnowPlace> {
         if let Some(p) = self.places.borrow().get(&(x, y)) {
             return *p;
         }
