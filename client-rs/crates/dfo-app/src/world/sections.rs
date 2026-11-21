@@ -67,12 +67,14 @@ pub struct SectionRows {
     pub lighthouses: Vec<LighthouseRow>,
     /// A burning ship's deck fires, in the scene.
     pub flames: Vec<[f64; 3]>,
+    pub broker: Option<crate::hosts::broker_trade::BrokerRow>, // pkg-panels-trade
 }
 
 impl SectionRows {
     /// Whether any row draws a picture.
     pub fn has_flats(&self) -> bool {
-        !self.siege.is_empty() || self.dragon.is_some() || !self.camps.is_empty() || !self.flames.is_empty()
+        let broker = self.broker.is_some(); // pkg-panels-trade
+        broker || !self.siege.is_empty() || self.dragon.is_some() || !self.camps.is_empty() || !self.flames.is_empty()
     }
 }
 
@@ -92,6 +94,7 @@ pub struct Sections {
     glows_drawn: usize,
     /// The lighthouse's tower and its beacon's fire are up as keyed meshes (their pictures with them).
     towers_up: bool,
+    pub broker_cage: crate::hosts::broker_trade::CageDraw, // pkg-panels-trade
 }
 
 /// Mover keys of the lighthouse's tower and fire (the boats' start at 0xB0A7_0000_0000).
@@ -253,6 +256,11 @@ impl Sections {
                 f.size = f.size.map(|v| v * look.scale);
                 frames.push(f);
             }
+        }
+        // pkg-panels-trade: the Sigil Broker (sigilBrokerPool.js drawBody): her idle frame, a walker on her feet
+        if let (Some(r), Some((archive, behaviour))) = (&rows.broker, crate::hosts::broker_trade::body_archive()) {
+            let act = crate::hosts::broker_trade::idle_act(r.now_ms);
+            frames.extend(self.body(arena2, archive, &act, r.yaw, r.feet, eye, behaviour, upload));
         }
         // The Dwarven Dragon (src/scenes/dragonHost.js draw): its act's frame at DRAGON_SCALE.
         if let Some(d) = &rows.dragon {

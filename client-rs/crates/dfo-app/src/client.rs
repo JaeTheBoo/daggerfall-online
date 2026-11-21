@@ -671,7 +671,8 @@ impl Client {
         words3.iter().for_each(|(on, args)| self.scenes3.heard(on, args, me3.as_deref(), wall_ms, &mut host_out));
         // hosts3-scenes
         self.scenes3.step(&hf, &mut host_out);
-        self.scenes3.broker.press(&frame_intents, hf.eye, hf.fwd, wall_ms, &mut host_out); // pkg-panels-trade
+        let (broker_eye, broker_fwd) = (hf.eye, hf.fwd); // pkg-panels-trade
+        self.world.scene.sections.broker = self.scenes3.broker.row(wall_ms); // pkg-panels-trade
         let broker_feet = [hf.eye[0], hf.eye[1] - dfo_scene::build::EYE_HEIGHT, hf.eye[2]]; // pkg-panels-trade
                                                                                             // hosts3-feeds: the dev test room's ask, offline
         self.staff3.step(self.scenes3.sky.is_some(), self.source.player().is_some(), &mut host_out.intents);
@@ -680,6 +681,9 @@ impl Client {
         // shortcut: the Hour stands slot 1 (hour_hosts' own); take the Hollow's slot once the feed names the realm.
         self.sd.step(self.dungeon.hours.as_ref(), 1.0, &hf, &mut host_out);
         if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+            let broker_wall = |e, d, m| crate::hosts::broker_trade::wall_along(&o.collider, e, d, m); // pkg-panels-trade
+            let b = &self.scenes3.broker; // pkg-panels-trade
+            b.press(&frame_intents, broker_eye, broker_fwd, wall_ms, &broker_wall, &mut host_out); // pkg-panels-trade
             self.scenes3.broker.stand(&mut o.collider, Some(broker_feet)); // pkg-panels-trade
         } // pkg-panels-trade
         self.audio.bus.post_all(host_out.cues);

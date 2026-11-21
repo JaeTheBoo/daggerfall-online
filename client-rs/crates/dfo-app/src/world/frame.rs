@@ -457,7 +457,8 @@ impl WorldFrame {
     ) -> Result<usize, String> {
         let Some(arena2) = arena2 else { return Ok(0) };
         // the lighthouses' towers share the renderer's view list with the boats
-        let towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
+        let mut towers = self.sections.towers(gpu, renderer, &self.scene.sections.lighthouses)?;
+        towers.extend(self.sections.broker_cage.views(gpu, renderer, self.scene.sections.broker.as_ref())?); // pkg-panels-trade
         if self.scene.boats.is_empty() && self.boats.is_none() {
             if !towers.is_empty() || std::mem::take(&mut self.towers_shown) {
                 renderer.set_views(gpu, &towers);
