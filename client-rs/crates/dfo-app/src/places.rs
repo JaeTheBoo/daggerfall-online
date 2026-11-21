@@ -70,6 +70,8 @@ pub struct TownMap {
     /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
     /// yardSitesOf), in the location's frame about `origin`.
     pub yards: Vec<dfo_worldrules::yards::YardSite>,
+    /// The Arena's block's corner (world/arena/arenaCity.js ARENA_BLOCK), in the location's frame about `origin`.
+    pub arena: Option<[f64; 2]>,
     /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
     pub ic_slice: Option<i32>, // pkg-panels-open
     /// pkg-worldhosts: whose town it is, for its keepers' looks (None: a town with no MAPS.BSA row).
@@ -124,7 +126,22 @@ impl TownMap {
         let mut host = ArchMeasures::new(arch3d);
         let measures = dfo_rulesj::town_yards_law::yard_measures(&measured, &mut host);
         let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &measures);
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None, folk: None }
+        // pixelBuild.js arenaOrigin: the colosseum's block's corner, in the town's frame about `origin`
+        let side = dfo_scene::build::RMB_SIDE;
+        let w = grid.width.max(1);
+        let arena =
+            grid.block_names.iter().take(grid.width * grid.height).position(|b| b.eq_ignore_ascii_case(ARENA_BLOCK));
+        let arena = arena.map(|i| [(i % w) as f64 * side, (i / w) as f64 * side]);
+        TownMap {
+            width: grid.width,
+            height: grid.height,
+            cells,
+            origin: [0.0; 2],
+            yards,
+            ic_slice: None,
+            folk: None,
+            arena,
+        }
     }
 }
 

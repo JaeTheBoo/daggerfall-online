@@ -11,7 +11,6 @@
 
 pub mod arena; // pkg-dungeon-windows
 pub mod arena_gate; // pkg-dungeon-windows
-pub mod arena_model; // pkg-screens
 pub mod automap;
 pub mod card_table; // pkg-screens
 pub mod cards;

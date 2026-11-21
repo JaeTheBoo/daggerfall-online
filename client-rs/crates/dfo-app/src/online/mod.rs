@@ -4,6 +4,7 @@
 //! src/player/motor.js does; the game server replays the same inputs and corrects it. The window's sign-in and pick
 //! screens are the [`front::Front`]. Nothing here decides an outcome: the keys become motor inputs, every act a request.
 
+pub mod arena; // pkg-dungeon-windows
 pub mod counter;
 pub mod driver;
 pub mod ether;
@@ -170,6 +171,8 @@ pub struct OnlineWorld {
     sheet: Option<Option<crate::panels::netfeed::SheetRows>>,
     /// The windows a press on a room's person opened.
     counter: counter::Counter,
+    /// pkg-dungeon-windows: the arena hall's link and the floor rooms (arena.rs).
+    arena: arena::ArenaLinks,
     /// MAPS.BSA's places by pixel, read at the first frame a window host asks.
     towns: Option<towns::Towns>,
     // pkg-winrows-wsbook: the window rows' book (online/world_book.rs)
@@ -244,6 +247,7 @@ impl OnlineWorld {
             prof_rows: Default::default(),
             sheet: None,
             counter: Default::default(),
+            arena: Default::default(), // pkg-dungeon-windows
             towns: None,
             book: Default::default(), // pkg-winrows-wsbook
             scene: Default::default(),
@@ -731,7 +735,8 @@ impl WorldSource for OnlineWorld {
         let now = self.now();
         self.world.tick_sky(driver_wall_s() * 1000.0);
         self.driver.pump(&mut self.world, now);
-        // verbs: the level-up act asks for the level after the one the world says
+        self.arena.frame(&mut self.driver, &mut self.world, now); // pkg-dungeon-windows
+                                                                  // verbs: the level-up act asks for the level after the one the world says
         self.books.level = self.world.player().map(|p| i64::from(p.level));
         self.driver.send_acts(&mut self.world, &mut self.books, now);
         self.step(dt, now);
