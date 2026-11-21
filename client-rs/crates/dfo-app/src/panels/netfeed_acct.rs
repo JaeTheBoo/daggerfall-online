@@ -960,8 +960,8 @@ impl dfo_ui_world::firmament::FirmamentState for Firm {
 
 /// src/ui/reforgeWindow.js `mountReforgeWindow` over inbound_acct's `reforge_model`: the Reforge's rows and the
 /// picked piece's card, the Salvage's rows with SALVAGE EVERY MAGIC, the Imbue's rows.
-// shortcut: Codex, Imprint, Scry, Sockets and Lift list nothing (the codex is the account's, the scry the map's); see
-// inbound_acct::reforge_model. Upgrade when those pages are driven online.
+/// renderCodex/renderImprint/renderScry and renderSockets' card (Set, Unset asked first, Extract).
+// shortcut: see inbound_acct::reforge_model (Codex is the Legendaries only; Scry knows no map rows).
 struct Reforge(dfo_net::ui::inbound_acct::ReforgeModel);
 
 fn price_of(p: Option<(f64, f64)>) -> Option<dfo_ui_systems::reforge::Price> {
@@ -1022,7 +1022,47 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
                     }
                 })
                 .collect(),
-            // renderSockets' list (shortcut: no card, so no Set, Unset or Extract)
+            ReforgePage::Codex => self
+                .0
+                .codex
+                .iter()
+                .map(|r| Offer {
+                    name: r.name.clone().unwrap_or_else(|| "Unfound".into()),
+                    sub: match r.day {
+                        Some(d) => format!("{} · found on day {d}", r.group),
+                        None => format!("{} · {}", r.group, r.hint),
+                    },
+                    ..Offer::default()
+                })
+                .collect(),
+            ReforgePage::Imprint => self
+                .0
+                .imprint
+                .iter()
+                .map(|r| Offer {
+                    name: r.name.clone(),
+                    sub: if r.now.is_empty() { r.tier.clone() } else { "Imprinted".into() },
+                    price: reforge_price_text(Some(IMPRINT_PRICE)),
+                    press: None,
+                })
+                .collect(),
+            ReforgePage::Scry => self
+                .0
+                .scry
+                .iter()
+                .map(|r| Offer {
+                    name: r.words.clone(),
+                    sub: r.places.clone(),
+                    price: reforge_price_text(Some(SCRY_PRICE)),
+                    press: Some(Press {
+                        verb: "Scry".into(),
+                        why: r.why.map(str::to_string),
+                        price: Some(SCRY_PRICE),
+                        ask: None,
+                    }),
+                })
+                .collect(),
+            // renderSockets' list; the card holds Set, Unset and Extract
             ReforgePage::Sockets => self
                 .0
                 .sockets
@@ -1049,7 +1089,6 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
                     }
                 })
                 .collect(),
-            _ => Vec::new(),
         }
     }
     fn card(
@@ -1058,6 +1097,12 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
         i: usize,
     ) -> Option<dfo_ui_systems::reforge::ReforgeCard> {
         use dfo_ui_systems::reforge::{hone_note, reforge_note, reforge_refusal, Press, ReforgeCard, ReforgePage};
+        match page {
+            ReforgePage::Sockets => return self.0.sockets.get(i).map(socket_card),
+            ReforgePage::Imprint => return self.0.imprint.get(i).map(imprint_card),
+            ReforgePage::Codex => return self.0.codex.get(i).map(codex_card),
+            _ => {}
+        }
         let r = self.0.reforge.get(i).filter(|_| page == ReforgePage::Reforge)?;
         if !r.identified {
             return Some(ReforgeCard {
@@ -1094,6 +1139,91 @@ impl dfo_ui_systems::reforge::ReforgeState for Reforge {
     fn every_magic(&self) -> Option<(i64, i64)> {
         self.0.every_magic.map(|(n, s)| (n as i64, s as i64))
     }
+}
+
+const IMPRINT_PRICE: dfo_ui_systems::reforge::Price = dfo_ui_systems::reforge::Price {
+    shards: dfo_loot::imprint::IMPRINT_PRICE_SHARDS as i64,
+    gold: dfo_loot::imprint::IMPRINT_PRICE_GOLD as i64,
+};
+const SCRY_PRICE: dfo_ui_systems::reforge::Price = dfo_ui_systems::reforge::Price {
+    shards: dfo_loot::scry::SCRY_PRICE_SHARDS as i64,
+    gold: dfo_loot::scry::SCRY_PRICE_GOLD as i64,
+};
+
+/// reforgeWindow.js renderSockets' card: each set gem with Extract (its grade's gold) and Unset (asked first, it
+/// shatters), then the empty sockets and the pack's gems with Set, and SOCKETS_NOTE.
+fn socket_card(r: &dfo_net::ui::inbound_acct::ForgeRow) -> dfo_ui_systems::reforge::ReforgeCard {
+    use dfo_ui_systems::reforge::{ask, Press, ReforgeCard, GEMS_NONE, SOCKETS_NOTE};
+    let mut lines = vec![(r.tier.clone(), None)];
+    for g in &r.gems {
+        let gold = g.extract as i64;
+        lines.push((
+            g.line.clone(),
+            Some(Press {
+                verb: format!("Extract · {gold} gold"),
+                why: g.extract_why.map(str::to_string),
+                price: Some(dfo_ui_systems::reforge::Price { shards: 0, gold }),
+                ask: None,
+            }),
+        ));
+        lines.push((
+            format!("Unset the {}", g.gem),
+            Some(Press {
+                verb: "Unset".into(),
+                why: g.unset_why.map(str::to_string),
+                price: None,
+                ask: Some((ask::unset(&g.gem), "Shatter it".into())),
+            }),
+        ));
+    }
+    if r.empty > 0 {
+        let said = if r.empty == 1 { "Socket: empty".to_string() } else { format!("Sockets: {} empty", r.empty) };
+        lines.push((said, None));
+        if r.choices.is_empty() {
+            lines.push((GEMS_NONE.into(), None));
+        }
+        for (text, why) in &r.choices {
+            let p = Press { verb: "Set".into(), why: why.map(str::to_string), price: None, ask: None };
+            lines.push((text.clone(), Some(p)));
+        }
+    }
+    ReforgeCard { title: r.name.clone(), lines, notes: vec![SOCKETS_NOTE.into()] }
+}
+
+/// reforgeWindow.js renderImprint's card: the imprint held (IMPRINT_ONCE), else the tier and each choice's Imprint.
+fn imprint_card(r: &dfo_net::ui::inbound_acct::ImprintRow) -> dfo_ui_systems::reforge::ReforgeCard {
+    use dfo_ui_systems::reforge::{reforge_price_text, Press, ReforgeCard, IMPRINT_NONE, IMPRINT_ONCE};
+    if !r.now.is_empty() {
+        return ReforgeCard {
+            title: r.name.clone(),
+            lines: vec![(r.now.clone(), None)],
+            notes: vec![IMPRINT_ONCE.into()],
+        };
+    }
+    let mut lines = vec![(r.tier.clone(), None)];
+    if r.choices.is_empty() {
+        lines.push((IMPRINT_NONE.into(), None));
+    }
+    for (text, why) in &r.choices {
+        let p = Press { verb: "Imprint".into(), why: why.map(str::to_string), price: Some(IMPRINT_PRICE), ask: None };
+        lines.push((text.clone(), Some(p)));
+    }
+    let note = format!("An imprint costs {}. {IMPRINT_ONCE}", reforge_price_text(Some(IMPRINT_PRICE)));
+    ReforgeCard { title: r.name.clone(), lines, notes: vec![note] }
+}
+
+/// reforgeWindow.js renderCodex's card: the record's label and group, a found one's lines and its day, the hint.
+fn codex_card(r: &dfo_net::ui::inbound_acct::CodexRow) -> dfo_ui_systems::reforge::ReforgeCard {
+    let mut lines = vec![(format!("Legendary · {}", r.group), None)];
+    match r.day {
+        Some(d) => {
+            lines.extend(r.lines.iter().map(|l| (l.clone(), None)));
+            lines.push((format!("First found on day {d}"), None));
+        }
+        None => lines.push(("Not yet found".into(), None)),
+    }
+    let title = r.name.clone().unwrap_or_else(|| "Unfound".into());
+    dfo_ui_systems::reforge::ReforgeCard { title, lines, notes: vec![r.hint.clone()] }
 }
 
 /// The client's revenant book: src/systems/revenant/revenant.js's app-storage mirror (`dagger.revenant.<characterId>`,
