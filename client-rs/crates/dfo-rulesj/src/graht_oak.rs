@@ -457,8 +457,8 @@ fn merged_blobs(g: &GrahtTree) -> Vec<Blob> {
             let n = list.len() as f64;
             let mut c = [0.0; 3];
             for b in &list {
-                for i in 0..3 {
-                    c[i] += b.c[i] / n;
+                for (ci, bi) in c.iter_mut().zip(b.c) {
+                    *ci += bi / n;
                 }
             }
             let (mut reach, mut squash) = (0f64, 0.0);
@@ -480,6 +480,7 @@ struct Builder {
 type Uv = [f64; 2];
 
 impl Builder {
+    #[allow(clippy::too_many_arguments)]
     fn tri(&mut self, s: usize, a: V3, b: V3, c: V3, ua: Uv, ub: Uv, uc: Uv) {
         let (u, v) = (sub3(b, a), sub3(c, a));
         let n = cross(u, v);
@@ -498,7 +499,6 @@ impl Builder {
         self.tri(s, a, b, c, ua, ub, uc);
         self.tri(s, a, c, d, ua, uc, ud);
     }
-    #[allow(clippy::too_many_arguments)]
     fn quad_out(&mut self, s: usize, p: [V3; 4], u: [Uv; 4], out: V3) {
         let [a, b, c, d] = p;
         if dot(cross(sub3(b, a), sub3(c, a)), out) >= 0.0 {
@@ -509,7 +509,6 @@ impl Builder {
     }
 
     /// tube: `sides` round a cubic path, radius r0 to r1, `segs` segments, capped at its end (12 m a picture).
-    #[allow(clippy::too_many_arguments)]
     fn tube(&mut self, s: usize, path: &[V3; 4], r0: f64, r1: f64, sides: u32, segs: u32) {
         let mut rings: Vec<(Vec<V3>, f64, V3)> = Vec::new();
         let (mut len, mut last): (f64, Option<V3>) = (0.0, None);
