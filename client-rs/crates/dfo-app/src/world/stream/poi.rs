@@ -7,7 +7,7 @@
 //! a part's picture is its material's colour over its texture with no emission bake, no sampler and no blend sort
 //! (src/poi/poiRuntime.js bakeAlbedoSteps' rows and bleedClearSteps, bakeEmissionSteps are not applied); the part's
 //! scale rides in its model matrix; no collider, lights or shadow. The bytes come in through [`PoiStand::assets`]:
-//! the online loop that asks the service for the feed and the assets (`missing`) is not in the app yet.
+//! the online driver (super::online) fetches the shas in `missing` through dfo-net's PoiBook.
 
 use std::collections::HashMap;
 
@@ -36,7 +36,8 @@ struct Stood {
 /// The POI host on the stream.
 #[derive(Default)]
 pub struct PoiStand {
-    pub feed: PoiFeed,
+    /// The approved set (dfo-net `poi_feed::PoiRows`, the source's `poi_rows`), a snapshot made when it moves.
+    pub feed: std::sync::Arc<PoiFeed>,
     /// The meshes and pictures held, by sha256.
     pub assets: AssetMemory,
     /// The built pixels: key to (pixel, its corner in the scene).
@@ -282,7 +283,7 @@ mod tests {
     fn a_poi_stands_on_its_built_pixel_past_the_bay_on_the_ground_and_leaves_with_it() {
         // TAMRIEL-WIDE: a pixel past the Bay's west edge.
         let (px, py) = (-40, 260);
-        let mut h = PoiStand { feed: feed_at(px, py, 0.5), ..PoiStand::default() };
+        let mut h = PoiStand { feed: std::sync::Arc::new(feed_at(px, py, 0.5)), ..PoiStand::default() };
         let corner = [-819.2, 409.6];
         let key = world_pixel_key(px, py);
         h.built(&BuiltPixel { key, corner, pit: None });
@@ -309,14 +310,14 @@ mod tests {
 
     #[test]
     fn a_pixel_not_built_stands_nothing_and_a_new_look_rebuilds() {
-        let mut h = PoiStand { feed: feed_at(500, 200, 1.0), ..PoiStand::default() };
+        let mut h = PoiStand { feed: std::sync::Arc::new(feed_at(500, 200, 1.0)), ..PoiStand::default() };
         h.assets.remember(MESH_SHA, tri());
         h.built(&BuiltPixel { key: world_pixel_key(501, 200), corner: [0.0; 2], pit: None });
         assert!(!h.frame(&|_, _| Some(0.0), 0.0));
         assert_eq!(h.meshes().count(), 0);
         h.built(&BuiltPixel { key: world_pixel_key(500, 200), corner: [0.0; 2], pit: None });
         assert!(h.frame(&|_, _| Some(0.0), 0.0));
-        h.feed = feed_at(500, 200, 0.0);
+        h.feed = std::sync::Arc::new(feed_at(500, 200, 0.0));
         assert!(h.frame(&|_, _| Some(0.0), 0.0), "the same build in a new colour stands again");
         assert_eq!(h.textures().len(), 2);
     }
