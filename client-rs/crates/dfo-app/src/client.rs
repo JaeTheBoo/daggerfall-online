@@ -931,7 +931,11 @@ impl Client {
         for i in &frame_intents {
             if let dfo_intent::Intent::Ui(a) = i {
                 if a.screen == crate::hosts::windows::corpse::SCREEN {
-                    self.dungeon.room.door(a, free, &mut claims);
+                    // hosts3-gaps6: on the wall clock the room's claims run on, named by my relay id
+                    self.dungeon.room.self_id.clone_from(&self.combat.feed.gs.self_id);
+                    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+                    let wall = wall.map_or(0.0, |d| d.as_millis() as f64);
+                    self.dungeon.room.door(a, free, wall, &mut claims);
                 }
             }
         }
@@ -1475,8 +1479,9 @@ impl Client {
                     let title = if st == dfo_loot::body_loot::BodyState::Born { "Corpse" } else { "Corpse (reading)" };
                     plaque_of(title, &self.dungeon.bodies.rows(from, *seq), &|_| false)
                 }),
-                // shortcut: a layout body's list is the room's state, which the app does not hold yet (room_loot)
-                Some(BodyRef::Layout(_)) | None => None,
+                // hosts3-gaps6: a layout body's list is the room's state (room_loot `list`)
+                Some(BodyRef::Layout(k)) => self.dungeon.room.list(k).map(|(l, _)| plaque_of("Corpse", &l, &|_| false)),
+                None => None,
             };
             if let Some(f) = shown {
                 let mut q = dfo_ui::Quads::new();

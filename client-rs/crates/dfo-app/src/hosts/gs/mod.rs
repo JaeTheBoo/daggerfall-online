@@ -174,6 +174,7 @@ impl GsDisplay {
         self.bodies.pump(now, lane.as_deref(), &mut out);
         // the room's words on containers the server judges carry its verdicts on this player's room claims
         for (_, l) in &out.words {
+            dungeon.room.hear(l, lane.as_deref()); // hosts3-gaps6: a layout body's state
             for y in l.iter().filter_map(|w| w.get("y")).filter_map(Value::as_array).flatten() {
                 let (Some(id), Some(g)) = (y.get(0).and_then(Value::as_str), y.get(1).and_then(Value::as_f64)) else {
                     continue;
