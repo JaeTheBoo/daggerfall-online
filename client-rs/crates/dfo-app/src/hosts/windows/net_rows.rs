@@ -29,6 +29,8 @@ pub struct NetRows {
     pub challenge: Option<super::standing::Challenge>,
     pub wagon: Option<[f64; 2]>,
     pub drive: Vec<super::feed::DriveWord>,
+    // pkg-winrows-legrows: the legacy host's rows (online/world_book.rs legacy_rows)
+    pub legacy: crate::online::world_book::LegacyRows,
 }
 
 /// The relay session's state as the door token watches it (src/scenes/doorTokenHost.js `session()`).
@@ -110,6 +112,7 @@ impl NetRows {
             challenge: None,
             wagon: None,
             drive: Vec::new(),
+            legacy: Default::default(),
         }
     }
 }
@@ -182,7 +185,41 @@ impl NetRows {
     }
 }
 
+// pkg-winrows-legrows
+impl NetRows {
+    /// The frame's rows with the legacy host's reads.
+    pub fn with_legacy(mut self, legacy: crate::online::world_book::LegacyRows) -> Self {
+        self.legacy = legacy;
+        self
+    }
+}
+
 impl WindowRows for NetRows {
+    // pkg-winrows-legrows
+    fn legacy_on(&self) -> bool {
+        self.legacy.on
+    }
+    fn legacy_line(&self) -> Option<super::feed::LegacyLine> {
+        self.legacy.line.clone()
+    }
+    fn legacy_settings(&self) -> Option<Value> {
+        self.legacy.settings.clone()
+    }
+    fn legacy_town(&self) -> Option<Value> {
+        self.legacy.town.clone()
+    }
+    fn legacy_clock(&self) -> Option<super::feed::LegacyClock> {
+        self.legacy.clock
+    }
+    fn legacy_at_place(&self, place: &Value) -> bool {
+        crate::online::world_book::legacy_at_place(self.legacy.pixel, place)
+    }
+    fn legacy_at_rest(&self) -> bool {
+        self.legacy.at_rest
+    }
+    fn legacy_temple(&self) -> Option<f64> {
+        self.legacy.temple
+    }
     // pkg-winrows-wsbook
     fn challenge(&self) -> Option<super::standing::Challenge> {
         self.challenge.clone()
