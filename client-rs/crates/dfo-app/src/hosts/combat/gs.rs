@@ -116,6 +116,8 @@ pub struct GsHostsHere {
     last_ms: Option<f64>,
     /// When the room was first told where the body stands (gsShadowHost.js `bodyAt`); None since the welcome.
     pub(crate) body_at: Option<f64>,
+    /// The fatigue last seen, for the drain to nothing (the collapse).
+    pub(crate) fatigue_was: Option<f64>,
 }
 
 /// The name the struct is wired under in the host list.
@@ -162,6 +164,7 @@ impl GsHostsHere {
             readout_text: None,
             last_ms: None,
             body_at: None,
+            fatigue_was: None,
         }
     }
 

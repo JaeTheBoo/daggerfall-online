@@ -63,6 +63,10 @@ impl World for ClientWorld<'_> {
     fn quest_source(&mut self, name: &str) -> Option<Vec<String>> {
         crate::world::sites::quest_pack().get_quest_source_lines(name, true, "")
     }
+    // foragingWait.js add: online, the quest's raised time is a wait the client shows // pkg-panels-open
+    fn raise_time(&mut self, seconds: i64) {
+        self.acts.ask("RaiseTime", vec![seconds.to_string()]); // pkg-panels-open
+    }
     fn add_hud_text(&mut self, text: &str) {
         self.acts.says.push(text.to_string());
     }

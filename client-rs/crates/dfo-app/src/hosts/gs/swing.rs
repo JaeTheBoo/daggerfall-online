@@ -153,7 +153,7 @@ mod tests {
         assert!(!h.struck(&mut b, 4, 0.0, SwingHand::default()), "not held");
         h.hold(4, Some(9));
         assert!(h.struck(&mut b, 4, 0.0, SwingHand::default()));
-        assert_eq!(h.queued, vec![json!({ "t": "hit", "i": 9, "xs": 1, "kind": "melee", "dmg": 0, "q": 1 })]);
+        assert_eq!(h.queued, vec![json!({ "t": "hit", "i": 9, "xs": 1, "kind": "melee", "dmg": 0, "bh": 1, "q": 1 })]);
         let v = b.verdict(&json!({ "t": "blow", "i": 9, "xs": 1, "d": 4, "q": 1 }), 1.0);
         assert!(matches!(v, Some(super::super::blow::Verdict::Played(_))));
         h.hold(4, None);

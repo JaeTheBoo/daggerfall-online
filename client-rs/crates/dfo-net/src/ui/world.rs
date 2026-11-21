@@ -41,9 +41,36 @@ const POI_DOC: &str = "poiEditorPanel.js: the open POI document";
 const POI_STORE: &str = "poiEditorPanel.js: the store act on the POI selected (saved first where it changed)";
 
 /// The route for `screen`'s `verb`, or None when `screen` is not one of dfo-ui-world's windows.
+/// What a pile's stock ask waits on: the character home's link, which dfo-net does not hold yet.
+pub const STOCK_ROLL: &str = "realmHome.js roll: { t: 'roll', q, s: [source] } on the character home's link";
+
+/// A stock ask's source (`[key, source JSON]`): a treasure pile's `{ k: 'treasure', i, bt, lt?, f? }`
+/// (stockBook.js stockSourceOk's treasure arm: only those fields, whole `i` 0..31, `bt` 0..255, `lt` 0..18, `f`
+/// 0..1000000).
+pub fn stock_source(a: &Args) -> Option<serde_json::Value> {
+    let key = a.at(0)?;
+    let s: serde_json::Value = serde_json::from_str(a.at(1)?).ok()?;
+    let whole = |v: &serde_json::Value, lo: i64, hi: i64| v.as_i64().is_some_and(|n| (lo..=hi).contains(&n));
+    let only = s.as_object()?.keys().all(|k| ["k", "i", "bt", "lt", "f"].contains(&k.as_str()));
+    let ok = only
+        && s["k"] == "treasure"
+        && key.starts_with("treasure:")
+        && whole(&s["i"], 0, 31)
+        && whole(&s["bt"], 0, 255)
+        && (s.get("lt").is_none() || whole(&s["lt"], 0, 18))
+        && (s.get("f").is_none() || whole(&s["f"], 0, 1_000_000));
+    ok.then_some(s)
+}
+
 pub fn route(screen: &str, verb: &str, a: &Args, books: &WorldBooks) -> Option<UiRoute> {
     use UiRoute::{Local, Window};
     let r = match (screen, verb) {
+        // a treasure pile's stock (net/realm/stockBook.js): the page asks its character home `{ t: 'roll', q, s }`
+        // (systems/realmHome.js roll), and the home asks the judge's /v1/stock; a source that does not read is no ask
+        ("stock", "open") => match stock_source(a) {
+            Some(_) => UiRoute::Unported(STOCK_ROLL),
+            None => UiRoute::Refused,
+        },
         ("heldmap" | "heldtown" | "helddungeon", "Closed" | "Help" | "Close") => Window,
         ("heldmap" | "heldtown" | "helddungeon", "Travel" | "Teleport" | "LocationInfo") => match press_pixel(a) {
             None => UiRoute::Refused,
@@ -78,7 +105,7 @@ pub fn route(screen: &str, verb: &str, a: &Args, books: &WorldBooks) -> Option<U
             None => UiRoute::Refused,
         },
         ("egstart", "Rehearse") => eg_open(books, true, 0, &[]),
-        ("egstart", "Boards") => Local("egBoardWindow.js: the boards window"),
+        ("egstart", "Boards") => account(ar::account_eg_board()), // pkg-panels-trade: egBoardWindow.js openEgBoard asks accountEg.board
         ("egpanel", "Take") => match a.i64("", 0) {
             Some(v) => eg("pick", json!({ "v": v })),
             None => UiRoute::Refused,

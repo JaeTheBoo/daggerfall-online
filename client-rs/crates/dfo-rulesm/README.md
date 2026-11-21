@@ -43,6 +43,14 @@ DONE
   `tipAt`, `panelLinesAt`, `tipFnAt`: townEconLaw.js `townTipOf` and `townPanelLinesOf` are in no crate yet (dfo-netrest
   `laws::town_econ` left them to the seat port).
 
+PORTED ELSEWHERE
+- src/characters/weaponStates.js, the wielder's ctx (`{ entity, weaponType, usingRightHand }`: the hand's type, its
+  weapon's weight against Strength, the pace powers): dfo-combat `swing` (`SwingCtx`, `Wielder`, `HandWeapon`,
+  `read_swing`, `melee_weapon_anim_time`, `bow_reload_seconds`, `swing_pace_pct`), checked by reading it and its
+  fixture conformance/combat_swing.fixture.mjs, which builds each ctx from a real fighter in either hand
+  (`usingRightHand`) under all three laws. The machine's frame clock is also dfo-fpview `machine`. The host fills
+  `Wielder::item` from the hand the swing is in (src/combat/swingLaw.js's equip slot pick).
+
 ## CLIENT-DECIDES
 
 - `body_owner::BodyOwner::claims` (src/scenes/bodyLootHost.js:231 `ownerClaims`): the body's owner, a client, grants

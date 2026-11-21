@@ -527,10 +527,13 @@ impl App {
             config.width as f32 / config.height as f32,
         );
         client.front = front;
-        // the online build's front is its sign-in form: no splash, film or title before it
+        // the online build's front is its sign-in form: no film or title before it. The splash plays before the
+        // first online sign-in only (src/ui/intro/introScreen.js shows it until a session is kept), the form under it.
+        // CLIENT-DECIDES: "first sign-in" is no kept session on this machine.
         let no_intro = self.args.no_intro || online;
+        let first_online = online && !self.args.no_intro && !online::kept_session();
         let intro = match dfo_assets::arena2_path() {
-            Some(a) if !no_intro => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
+            Some(a) if !no_intro || first_online => Intro::open(&gpu, config.format, &a, client.audio.engine.clone()),
             _ => None,
         };
         let door = match dfo_assets::arena2_path() {
@@ -548,7 +551,7 @@ impl App {
         if intro.is_none() && door.is_none() {
             client.frame(&gpu, 0.0)?;
             stage_scene(&mut client, &self.args);
-        } else if door.is_none() {
+        } else if door.is_none() && !online {
             // The title and the start menu follow the splash, as in the JS.
             client.screens.open(Screen::Title, &Ctx::of(&*client.source));
         }
@@ -769,6 +772,19 @@ impl ApplicationHandler for App {
                     MouseScrollDelta::PixelDelta(p) => -p.y / 40.0,
                 };
                 s.client.wheel(dy);
+            }
+            // pkg-staff input: the open POI editor frees the cursor; its left, middle and right presses are the editor's
+            WindowEvent::MouseInput { state, button, .. } if !was_open && s.client.staff_editor_open() => {
+                if s.grabbed {
+                    s.grab(false);
+                }
+                let b = match button {
+                    MouseButton::Left => 0,
+                    MouseButton::Middle => 1,
+                    MouseButton::Right => 2,
+                    _ => return,
+                };
+                s.client.staff_button(b, state == ElementState::Pressed);
             }
             WindowEvent::MouseInput { state, button, .. } if was_open => {
                 // A screen takes the presses; the game sees only the releases, so no button stays down.

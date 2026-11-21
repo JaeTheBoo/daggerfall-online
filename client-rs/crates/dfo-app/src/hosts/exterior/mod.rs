@@ -91,6 +91,13 @@ pub struct HostOut {
     // pkg-worldhosts-passes
     /// The New Era's show for dfo-render's pass (newEraHost.js draw).
     pub new_era: Option<dfo_render::new_era_pass::NewEraShow>,
+    // pkg-worldhosts-interior: the people lane
+    /// The room's people standing this frame (held: no people pass draws them yet).
+    pub room_people: Vec<crate::hosts::interior::doors::RoomPerson>,
+    /// The ambient the aurora lends the land (auroraHost.js light, withAuroraLight).
+    pub aurora_light: Option<[f64; 3]>,
+    /// The snow's tiers for dfo-render's snow surface pass (snowfallHost.js draw).
+    pub snow: Vec<dfo_render::snow_surface::SnowTier>,
 }
 
 /// The exterior's hosts, each made at the client's start.
@@ -116,6 +123,8 @@ impl ExteriorHosts {
         self.bounty.tick(f, &mut out);
         self.soundscape.frame(f, &mut out);
         self.snowfall.frame(f);
+        // pkg-worldhosts-passes
+        self.snowfall.stand(f, &mut out);
         self.new_era.frame(f, &mut out);
         self.jungle.frame(f, &mut out);
         self.ambient.frame(f, &mut out);

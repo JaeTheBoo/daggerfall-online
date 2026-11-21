@@ -11,10 +11,65 @@ pub const SCREEN: &str = "standing";
 /// The watch looks this often, ms.
 pub const STANDING_LOOK_MS: f64 = 1000.0;
 
-pub const UNPORTED: &[(&str, &str)] = &[
-    ("standing", "src/systems/standing.js:challengeDue, challengeFine (the stop and its fine: the world's)"),
-    ("standing", "src/scenes/cityGuards.js:guardSeesPlayer (a guard's sight of the player)"),
-];
+pub const UNPORTED: &[(&str, &str)] = &[];
+
+// pkg-winrows-smallports
+/// src/scenes/cityGuards.js GUARD_NPC_SPAWN_RANGE, GUARD_SEEN_ANGLE.
+pub const GUARD_NPC_SPAWN_RANGE: f64 = 77.5;
+pub const GUARD_SEEN_ANGLE: f64 = 95.0;
+
+/// A wandering NPC of the pool as the watch's eye reads it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Watcher {
+    pub guard: bool,
+    pub pos: [f64; 3],
+    pub fwd_yaw: f64,
+}
+
+fn angle_deg(v: [f64; 3], fwd: [f64; 3]) -> f64 {
+    let l = v[0].hypot(v[2]);
+    let l = if l == 0.0 { 1e-9 } else { l };
+    let f = fwd[0].hypot(fwd[2]);
+    let f = if f == 0.0 { 1e-9 } else { f };
+    let cos = (v[0] * fwd[0] + v[2] * fwd[2]) / (l * f);
+    cos.clamp(-1.0, 1.0).acos() * 180.0 / std::f64::consts::PI
+}
+
+// pkg-winrows-smallports
+/// src/scenes/cityGuards.js:guardSeesPlayer: the first guard of the pool within GUARD_NPC_SPAWN_RANGE, facing the player
+/// within GUARD_SEEN_ANGLE, whose eye (0.7 up) reaches the player's chest (0.6 up) unblocked (`raycast`, the collider's
+/// hit distance, NaN/inf none) and uncovered (`cover`, ai/cover.js coverDistance with sight). Its index, or None.
+/// CLIENT-DECIDES: the watch's stop is asked of the world only when a guard sees.
+pub fn guard_sees_player(
+    feet: [f64; 3],
+    pool: &[Watcher],
+    raycast: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+    cover: &dyn Fn([f64; 3], [f64; 3], f64) -> f64,
+) -> Option<usize> {
+    for (i, p) in pool.iter().enumerate() {
+        if !p.guard {
+            continue;
+        }
+        let to = [feet[0] - p.pos[0], feet[1] - p.pos[1], feet[2] - p.pos[2]];
+        let dist = (to[0] * to[0] + to[1] * to[1] + to[2] * to[2]).sqrt();
+        if dist > GUARD_NPC_SPAWN_RANGE {
+            continue;
+        }
+        if angle_deg(to, [p.fwd_yaw.sin(), 0.0, p.fwd_yaw.cos()]) > GUARD_SEEN_ANGLE {
+            continue;
+        }
+        let eye = [p.pos[0], p.pos[1] + 0.7, p.pos[2]];
+        let d = if dist == 0.0 { 1.0 } else { dist };
+        let dir = [to[0] / d, (to[1] + 0.6) / d, to[2] / d];
+        let hit = raycast(eye, dir, dist);
+        if (!hit.is_finite() || hit >= dist - 1e-3)
+            && cover(eye, dir, dist).partial_cmp(&(dist - 1e-3)) != Some(std::cmp::Ordering::Less)
+        {
+            return Some(i);
+        }
+    }
+    None
+}
 
 /// A stop the world says (`open(region, clocks)`'s reads).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -24,6 +79,33 @@ pub struct Challenge {
     pub banished: bool,
     pub fine: f64,
     pub can_pay: bool,
+}
+
+/// What the stop reads of the character in one region (`frame`/`open`'s reads).
+pub struct LawRead<'a> {
+    pub book: &'a dfo_sysb::sw::standing::Standing,
+    pub rep: f64,
+    pub condition: Option<dfo_sysb::sw::standing::RegionCondition>,
+    pub region: i64,
+    pub region_name: String,
+    pub own_now: f64,
+    pub world_now: f64,
+    pub gold: f64,
+}
+
+/// `frame`'s `challengeDue` and `open`'s reads (src/systems/standing.js `challengeDue`, `challengeFine`, `isBanished`):
+/// the stop a known criminal is due, with its fine; None where none is due. CLIENT-DECIDES: offline only; online the
+/// world hands the stop through [`WindowRows::challenge`].
+pub fn challenge_of(l: &LawRead) -> Option<Challenge> {
+    use dfo_sysb::sw::standing::{challenge_fine, is_banished};
+    let region = l.region as f64;
+    let mut rc = l.condition;
+    if !l.book.challenge_due(l.rep, rc.as_mut(), region, l.own_now, l.world_now, None) {
+        return None;
+    }
+    let banished = is_banished(rc.as_mut(), l.world_now, None);
+    let fine = challenge_fine(l.rep, rc.as_mut(), l.world_now, None);
+    Some(Challenge { region: l.region, region_name: l.region_name.clone(), banished, fine, can_pay: l.gold >= fine })
 }
 
 #[derive(Default)]
@@ -161,6 +243,33 @@ mod tests {
     }
 
     #[test]
+    fn a_known_criminal_is_stopped_with_the_conspiracy_fine() {
+        use dfo_sysb::sw::standing::Standing;
+        let book = Standing::default();
+        let read = |rep: f64, gold: f64| LawRead {
+            book: &book,
+            rep,
+            condition: None,
+            region: 17,
+            region_name: "Daggerfall".into(),
+            own_now: 1000.0,
+            world_now: 1000.0,
+            gold,
+        };
+        // standing.js knownCriminal: rep < -10.
+        assert!(challenge_of(&read(-10.0, 0.0)).is_none());
+        let c = challenge_of(&read(-50.0, 10_000.0)).unwrap();
+        assert!(!c.banished && c.can_pay);
+        // court.js Criminal_Conspiracy: 500 - 5 * -50 = 750, to the 40 below: 720.
+        assert_eq!(c.fine, 720.0);
+        assert!(!challenge_of(&read(-50.0, 0.0)).unwrap().can_pay);
+        let mut stopped = Standing::default();
+        stopped.note_challenge(17.0, 950.0);
+        // CHALLENGE_COOLDOWN_MINUTES 120: a stop at 950 holds until 1070.
+        assert!(challenge_of(&LawRead { book: &stopped, ..read(-50.0, 0.0) }).is_none());
+    }
+
+    #[test]
     fn the_law_s_moves_are_said_by_cause() {
         assert_eq!(
             legal_notice_line("Wayrest", 5, 3, "raid", None),
@@ -174,5 +283,19 @@ mod tests {
             legal_notice_line("X", 0, -1, "", None),
             "Your standing with the law of X falls (-1). You are a common citizen."
         );
+    }
+
+    // pkg-winrows-smallports
+    #[test]
+    fn a_guard_sees_in_his_cone_and_range_past_no_wall() {
+        let none = |_: [f64; 3], _: [f64; 3], _: f64| f64::INFINITY;
+        let g = |guard| Watcher { guard, pos: [0.0, 0.0, 0.0], fwd_yaw: 0.0 };
+        assert_eq!(guard_sees_player([0.0, 0.0, 10.0], &[g(false), g(true)], &none, &none), Some(1));
+        assert_eq!(guard_sees_player([10.0, 0.0, 0.0], &[g(true)], &none, &none), Some(0)); // 90 deg <= 95
+        assert_eq!(guard_sees_player([0.0, 0.0, -10.0], &[g(true)], &none, &none), None); // behind
+        assert_eq!(guard_sees_player([0.0, 0.0, 78.0], &[g(true)], &none, &none), None); // past 77.5
+        let wall = |_: [f64; 3], _: [f64; 3], _: f64| 5.0;
+        assert_eq!(guard_sees_player([0.0, 0.0, 10.0], &[g(true)], &wall, &none), None);
+        assert_eq!(guard_sees_player([0.0, 0.0, 10.0], &[g(true)], &none, &wall), None);
     }
 }

@@ -1,8 +1,7 @@
 // Port of src/render/hazeGlsl.js HAZE_SKY_GLSL (hazeSkyMix, hazeSky): the jungle's haze over the sky, a full-screen
 // triangle at the far plane blended over what the sky drew (mix(c, uHazeSky.rgb, hazeSkyMix(dir.y)) is SRC_ALPHA,
 // ONE_MINUS_SRC_ALPHA with the mix as alpha), depth tested LEQUAL so only the sky's pixels take it.
-// HAZE_LAW_GLSL's hazeAt is here too, for the passes that take it into their fog; this pass's world half is not drawn
-// (it needs the depth the frame does not hand a host pass).
+// HAZE_LAW_GLSL's hazeAt is here too (the uniform's own copy); the world half is fog.wgsl's jungle_haze_at.
 struct Haze {
   sky: vec4<f32>,      // uHazeSky: rgb the haze's colour, w its optical depth straight up (0 none)
   law0: vec4<f32>,     // uJungleHaze[0]

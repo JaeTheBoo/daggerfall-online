@@ -41,6 +41,20 @@ pub fn treasure_source(i: usize, b: Building, location_type: Option<f64>) -> Tre
     TreasureSource { i, bt: b.building_type, lt, f: hall.then_some(b.faction_id) }
 }
 
+impl TreasureSource {
+    /// The source as the stock reads it (net/realm/stockBook.js: `k`, `i`, `bt`, and `lt` and `f` where known).
+    pub fn json(&self) -> String {
+        let mut o = format!("{{\"k\":\"treasure\",\"i\":{},\"bt\":{}", self.i, self.bt);
+        if let Some(lt) = self.lt {
+            o += &format!(",\"lt\":{lt}");
+        }
+        if let Some(f) = self.f {
+            o += &format!(",\"f\":{f}");
+        }
+        o + "}"
+    }
+}
+
 /// The host's dropped-loot pool as seedInteriorTreasure reads it.
 pub trait TreasurePool {
     /// pool.containerSeeded(key)
@@ -77,29 +91,23 @@ pub fn seed_interior_treasure(
     minted
 }
 
-// shortcut: the client lays no room's action doors yet; play these from their open and bash once it does.
-#[cfg_attr(not(test), allow(dead_code))]
 /// attachInteriorDoorSounds onDoorState: a building's action door opens or shuts at its matrix's origin.
 pub fn door_state_cue(matrix: &[f64; 16], opening: bool) -> Cue {
     let clip = if opening { NORMAL_DOOR_OPEN } else { NORMAL_DOOR_CLOSE };
     play3d(clip, matrix)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 /// attachInteriorDoorSounds onDoorBash.
 pub fn door_bash_cue(matrix: &[f64; 16]) -> Cue {
     play3d(PLAYER_DOOR_BASH, matrix)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn play3d(clip: i32, m: &[f64; 16]) -> Cue {
     Cue::Play3d { clip: Clip::Index(clip as u32), pos: [m[12], m[13], m[14]], volume: 1.0, opts: Opts3d::default() }
 }
 
-// shortcut: the client stands no room's people yet (the game server's); hold each in one once it does.
 /// makeInteriorPersonHost: a room's person whose activation is live once the room is built. Before then a flip is
 /// the flag alone; after it the host is told to stand or unstand the person.
-#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InteriorPerson {
     pub faction_id: f64,
@@ -108,7 +116,6 @@ pub struct InteriorPerson {
 }
 
 /// What the host must do after a flip.
-#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Standing {
     Nothing,
@@ -116,7 +123,6 @@ pub enum Standing {
     Unstand,
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl InteriorPerson {
     /// isActive: `pn.active !== false`.
     pub fn is_active(&self) -> bool {

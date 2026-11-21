@@ -11,14 +11,13 @@
 // town, the sea, the vendor, the ether, the starts); each keeps its allow until a source feeds it and a window presses
 // it.
 pub mod atlas;
-#[allow(dead_code)]
 pub mod boot_start;
 pub mod captain;
 pub mod corpse;
 pub mod craft_writ;
 #[allow(dead_code)]
 pub mod csa_map;
-#[allow(dead_code)]
+// pkg-winrows-reach2: door_token reached from client.rs arrive
 pub mod door_token;
 #[allow(dead_code)]
 pub mod enchant;
@@ -28,32 +27,31 @@ pub mod event_board;
 pub mod feed;
 #[allow(dead_code)]
 pub mod fleet;
-#[allow(dead_code)]
 pub mod foe_traits;
 pub mod harbour;
 pub mod homes_boot;
 pub mod lockpick;
+// pkg-winrows-legacy
+pub mod legacy;
 pub mod market_pieces;
 pub mod mentor;
+// pkg-winrows-netrows
+pub mod net_rows;
 pub mod order_house;
 pub mod portal_book;
-#[allow(dead_code)]
+// pkg-winrows-reach2: portal_stone reached through client.rs's tick (route) and the presses below
 pub mod portal_stone;
 pub mod potion;
 pub mod realm_hold;
 pub mod realm_home;
-#[allow(dead_code)]
 pub mod region_chase;
 #[allow(dead_code)]
 pub mod roll_notice;
 #[allow(dead_code)]
 pub mod spawn;
 pub mod standing;
-#[allow(dead_code)]
 pub mod starts;
-#[allow(dead_code)]
 pub mod station_fee;
-#[allow(dead_code)]
 pub mod town_econ;
 #[allow(dead_code)]
 pub mod town_panel;
@@ -61,11 +59,9 @@ pub mod town_panel;
 pub mod town_walk;
 #[allow(dead_code)]
 pub mod travel_fare;
-#[allow(dead_code)]
 pub mod vendor;
 #[allow(dead_code)]
 pub mod warden;
-#[allow(dead_code)]
 pub mod zone_halls;
 
 use dfo_intent::{Intent, Player, UiAsk, WorldView};
@@ -169,12 +165,16 @@ pub struct WindowHosts {
     pub portal_stone: portal_stone::PortalStoneHost,
     pub lockpick: lockpick::LockpickDoor,
     pub warden: warden::WagonWarden,
-    #[allow(dead_code)]
+    // pkg-winrows-reach2: read by the start's question (StartAsk)
     pub starts: starts::StartsHost,
     #[allow(dead_code)]
     pub boot_start: boot_start::BootStart,
     #[allow(dead_code)]
     pub spawn: spawn::SpawnHosts,
+    // pkg-winrows-callers
+    /// The travel map's fare reads (src/scenes/travelFareHost.js `travelFareDeps`), gathered as the map opens and
+    /// let go as it shuts.
+    pub fare: Option<travel_fare::FareDeps>,
     /// A unit host: its doors are its type's functions.
     #[allow(dead_code)]
     pub corpse: corpse::CorpsePrefabs,
@@ -189,6 +189,42 @@ pub struct WindowHosts {
     pub csa_map: csa_map::CsaMap,
     /// The last frame's rows, for the draw and the tests.
     pub last: WinOut,
+    // pkg-winrows-step
+    /// The town the economy last witnessed (its map id), so a town walked into is witnessed once per entry.
+    pub econ_witnessed: Option<f64>,
+    // pkg-winrows-legacy
+    pub legacy: legacy::LegacyHost,
+    // pkg-winrows-reach2
+    /// The start's question's rows, for the panels' feed (`feed.start_choice`) as [`crate::panels::PanelId::StartChoice`]
+    /// opens.
+    pub start_options: Option<Vec<dfo_ui_frame::start_choice::StartOption>>,
+    /// A host asked the travel map up this frame (a Portal Stone's teleport mode); the client opens it.
+    pub open_map: bool,
+    // pkg-winrows-drive
+    /// What the drive words stood, for the world to take: a hall's or a spawn's location, the starts' quest reads,
+    /// the far start's pixel, the warden's town, the mentor and pupil as they stand.
+    pub drive: Driven,
+}
+
+// pkg-winrows-drive
+/// What the driven rules answered, kept for the world to read.
+#[derive(Clone, Debug, Default)]
+pub struct Driven {
+    pub stood: Option<serde_json::Value>,
+    pub house_flags: Option<f64>,
+    /// starts.rs writ, resumes_at, lair_open, restored.
+    pub writ: bool,
+    pub resumes: bool,
+    pub lair: bool,
+    pub restored: Vec<String>,
+    pub begun: Option<dfo_rulesk::starts_begin::Begun>,
+    pub far_px: Option<(i64, i64)>,
+    pub warden_town: Option<dfo_rulesj::warden_town::WardenTown>,
+    pub mentor: Option<serde_json::Value>,
+    pub pupil: Option<f64>,
+    /// This frame's wall clock, for the town economy's day.
+    pub wall_ms: f64,
+    pub arrivals_started: bool,
 }
 
 impl WindowHosts {
@@ -214,6 +250,16 @@ impl WindowHosts {
         for a in rows.answers() {
             out.take(self.answer(&a));
         }
+        // pkg-winrows-step
+        // pkg-winrows-drive
+        self.drive.wall_ms = f.wall_ms;
+        out.take(self.step_events(rows));
+        // pkg-winrows-drive
+        out.take(self.step_drive(f, rows));
+        // pkg-winrows-callers
+        out.take(self.lockpick.frame(f.now_ms));
+        // pkg-winrows-legacy
+        out.take(self.legacy.frame(rows));
         for i in intents {
             if let Intent::Ui(a) = i {
                 out.take(self.press(a, f, rows));
@@ -235,7 +281,10 @@ impl WindowHosts {
             (captain::SCREEN, "openStars") => self.captain.open_stars(),
             (potion::SCREEN, "Mix") => {
                 let gold = f.player.map_or(0.0, |p| p.gold as f64);
-                let mixed = rows.potion_mix();
+                // pkg-winrows-drive: potions.js mixCauldron through potion::mixed_of when the window handed none
+                let mixed = rows
+                    .potion_mix()
+                    .or_else(|| potion::mixed_of(&rows.cauldron().iter().map(|u| u.template).collect::<Vec<_>>()));
                 match self.potion.brew(rows.potion_door().as_ref(), mixed.as_deref(), &rows.cauldron(), gold) {
                     potion::Brew::Classic | potion::Brew::Refused(None) => WinOut::default(),
                     potion::Brew::Said(s) | potion::Brew::Refused(Some(s)) => said(s),
@@ -246,6 +295,8 @@ impl WindowHosts {
                 }
             }
             (lockpick::SCREEN, "Leave") => self.lockpick.close(true, true),
+            // pkg-winrows-callers
+            (lockpick::SCREEN, v @ ("Move" | "Aim" | "Press" | "Auto")) => self.lockpick.act(v, num(0)),
             (craft_writ::SCREEN, "Deliver") => match rows.writ(arg(0)) {
                 Some((book, items, w)) => self
                     .craft_writ
@@ -275,12 +326,217 @@ impl WindowHosts {
                 let hit = corpse::CorpsePrefabs::spell_hit(&spell).to_string();
                 WinOut { intents: vec![ask(corpse::SCREEN, "hit", &[&key, &hit])], ..Default::default() }
             }
+            // pkg-winrows-step: src/ui/startChoice.js `_onAnswer(id)` -> src/scenes/startsHost.js `choose`; the Plus
+            // page's Press/Pick carry the option's index, the classic page's answer its key.
+            (starts::SCREEN | "startChoice", "Press" | "Pick" | "choose" | "Answer") => {
+                let key = match arg(0).parse::<usize>() {
+                    Ok(i) => self.starts.options("").get(i).map(|o| o.key.clone()).unwrap_or_default(),
+                    Err(_) => arg(0).to_string(),
+                };
+                self.starts.choose(&key)
+            }
             (harbour::SCREEN, "Near") => {
                 self.harbour.near((num(0) as i32, num(1) as i32), &|x, y| rows.port_towns(x, y));
                 WinOut::default()
             }
+            // pkg-winrows-reach2: the window's `deps.onAnswer` (src/scenes/lockpickHost.js `answer`); the world spends
+            // the pick and keeps the pack, so no local list is spent here
+            (lockpick::SCREEN, v @ ("Break" | "Open")) => {
+                self.lockpick.answer(&mut Vec::new(), &v.to_ascii_lowercase())
+            }
+            // pkg-winrows-reach2: src/scenes/portalStoneHost.js openPortalStone / standPortal
+            (portal_stone::SCREEN, "Use") => {
+                let (ok, out) = self.portal_stone.used(&portal_stone::here_of(f.view.place.as_ref()));
+                self.open_map |= ok;
+                out
+            }
+            (portal_stone::SCREEN, "Pick") => {
+                self.portal_stone.picked(&portal_stone::here_of(f.view.place.as_ref()), num(0) as i32, num(1) as i32)
+            }
+            // pkg-winrows-legacy
+            (legacy::SUCCESSION, v @ ("Choose" | "End")) => self.legacy.press(v, arg(0)),
+            // pkg-winrows-legacy2
+            (legacy::SCREEN, v @ ("Rest" | "Wed" | "WedName" | "Mantle")) => self.legacy.press(v, arg(0)),
             _ => WinOut::default(),
         }
+    }
+
+    // pkg-winrows-step
+    /// The event-wired hosts (src/scenes/*Host.js hooks, one per [`feed::HostWord`]) and the town economy's witness
+    /// (src/scenes/townEconHost.js `witness`, called by the world as a town is walked into).
+    fn step_events(&mut self, rows: &dyn WindowRows) -> WinOut {
+        use feed::HostWord as W;
+        let said = |s: String| WinOut { says: vec![s], ..Default::default() };
+        let mut out = WinOut::default();
+        let here = rows.econ_town();
+        if here.map(|t| t.0) != self.econ_witnessed {
+            self.econ_witnessed = here.map(|t| t.0);
+            if let Some((map, ty, px, py)) = here {
+                // pkg-winrows-drive: once a town day (townEconBook.js table)
+                out.take(
+                    self.town_econ.witness_day(rows.online(), map, ty, px, py, self.drive.wall_ms).unwrap_or_default(),
+                );
+            }
+        }
+        for w in rows.host_words() {
+            out.take(match w {
+                W::BootUnreached => self.boot_start.unreached(),
+                W::LockMet { mut items, level, skill, agility, ask, gentle } => {
+                    let p = dfo_trades::lockpick::host::Picker { items: &mut items, level, skill, agility };
+                    self.lockpick.begin(&p, ask, gentle)
+                }
+                W::LockAnswer { mut items, answer } => self.lockpick.answer(&mut items, &answer),
+                W::PieceArrived { name, home } => said(market_pieces::MarketPieces::arrived_line(&name, home)),
+                W::OrderHeld { reply, lent } => WinOut {
+                    says: order_house::OrderHouseHold::held(&reply, lent).into_iter().collect(),
+                    ..Default::default()
+                },
+                W::VendorHome { vendor, own, owner } => {
+                    self.vendor.open_home_vendor(rows.market_open(), &vendor, own, &owner)
+                }
+                W::VendorStocked(r) => {
+                    self.vendor.stocked(&r);
+                    WinOut::default()
+                }
+                W::PotionOpen => self.potion.open(),
+                W::StationWork { through_home, station, fee, free_room } => {
+                    self.station_fee.press(through_home, &station, fee, free_room)
+                }
+                W::FoeWire { key, name, wire } => self.foe_traits.read(&key, &name, &wire),
+                W::LordMet { name, words } => foe_traits::FoeTraits::lord_met(&name, &words),
+                W::FoeGone(key) => {
+                    self.foe_traits.forget(&key);
+                    WinOut::default()
+                }
+                W::HallsHeard { day, halls } => {
+                    self.zone_halls.heard(day, halls);
+                    WinOut::default()
+                }
+                W::ChaseFrame { from, frame, me, hidden } => {
+                    self.region_chase.hear(&from, &frame, me, hidden);
+                    WinOut::default()
+                }
+                W::ChaseRoom { list, me } => {
+                    self.region_chase.room(&list, me);
+                    WinOut::default()
+                }
+                W::TownCommand { text, region } => {
+                    self.town_econ.command(&text, rows.online(), region).unwrap_or_default()
+                }
+            });
+        }
+        out
+    }
+
+    // pkg-winrows-drive
+    /// The rules the JS hosts call at a moment of their own, driven by the world's [`feed::DriveWord`]s, and the
+    /// mentor's and pupil's turns each frame (src/scenes/mentorHost.js `frame`).
+    fn step_drive(&mut self, f: &WinFrame, rows: &dyn WindowRows) -> WinOut {
+        use feed::DriveWord as D;
+        let mut out = WinOut::default();
+        for w in rows.drive_words() {
+            match w {
+                D::AtlasCheck { places, served, locations } => {
+                    let resolve = |n: &str| served.iter().find(|s| s.eq_ignore_ascii_case(n)).cloned();
+                    let peek = |p: &serde_json::Value| {
+                        let id = p.get("mapId").and_then(serde_json::Value::as_f64);
+                        locations
+                            .iter()
+                            .find(|(m, _)| Some(*m) == id)
+                            .map_or(serde_json::Value::Null, |(_, l)| l.clone())
+                    };
+                    out.says.extend(self.atlas.check(&places, resolve, peek));
+                }
+                D::ClaimHouse(m) => {
+                    let (flags, o) = self.order_house.claim(&m);
+                    self.drive.house_flags = Some(flags);
+                    out.take(o);
+                }
+                D::HallsPick { mask, taken, day, pool_max } => {
+                    self.zone_halls.pick(&mask, &|x, y| !taken.contains(&(x, y)), day, pool_max)
+                }
+                D::HallStand { template, salt, px, py, place, map_id } => {
+                    self.drive.stood = zone_halls::ZoneHalls::stand(&template, salt, px, py, &place, map_id)
+                }
+                D::SpawnAt { locations, main, salt, px, py, place } => {
+                    let is_main = |l: &serde_json::Value| {
+                        l.get("mapId").and_then(serde_json::Value::as_f64).is_some_and(|id| main.contains(&id))
+                    };
+                    self.drive.stood = spawn::SpawnHosts::clone_at(&locations, &is_main, salt, px, py, &place);
+                }
+                D::StartBegin { chosen, param, world } => {
+                    let b = starts::begin(chosen.as_deref(), param.as_deref(), world);
+                    if b.no_site_said {
+                        out.says.push(starts::NO_SITE_TEXT.into());
+                    }
+                    out.intents.push(ask(starts::SCREEN, "begin", &[b.quest, &b.moved_into.to_string()]));
+                    self.drive.begun = Some(b);
+                }
+                // pkg-winrows-reach2
+                D::StartAsk { race } => {
+                    self.start_options = Some(self.starts.options(&race));
+                    out.opens.push(crate::panels::PanelId::StartChoice);
+                }
+                D::StartQuests { town, px, map_id, quests, story, game_start } => {
+                    self.drive.writ = starts::writ(&town.0, &town.1, &quests);
+                    self.drive.resumes = starts::resumes_at(px, &quests);
+                    self.drive.lair = starts::lair_open(map_id, &quests);
+                    let gs: Vec<&str> = game_start.iter().map(String::as_str).collect();
+                    self.drive.restored = starts::restored(story.0, story.1, &quests, &gs);
+                }
+                D::HoldDeeds { houses, stood, layouts } => {
+                    let layout_of = |m: f64| layouts.iter().find(|(k, _)| *k == m).map(|(_, l)| l.clone());
+                    out.take(homes_boot::hold_deeds(&houses, &|d| stood.contains(d), &layout_of));
+                }
+                D::FoeMask { name, mask, leader, colossus } => {
+                    out.take(foe_traits::FoeTraits::met_mask(&name, mask, leader, colossus))
+                }
+                D::FarPixel { places, countries, isles } => {
+                    let find = |l: &[(i64, (i64, i64))], i| l.iter().find(|(k, _)| *k == i).map(|(_, p)| *p);
+                    self.drive.far_px = self.boot_start.far.as_ref().and_then(|far| {
+                        boot_start::far_pixel(far, places.as_deref(), |i| find(&countries, i), |i| find(&isles, i))
+                    });
+                }
+                D::WardenAt { built, origins, size, x, z } => {
+                    let at = |px, py| origins.iter().find(|(k, _)| *k == (px, py)).map_or([0.0; 3], |(_, o)| *o);
+                    self.drive.warden_town = Some(warden::warden_town_in(&built, at, size, x, z));
+                }
+                D::MentorProfile(next) => {
+                    let lv = |v: &Option<serde_json::Value>| {
+                        v.as_ref().map(|m| {
+                            let n = |k| m.get(k).and_then(serde_json::Value::as_f64).unwrap_or(f64::NAN);
+                            (n("level"), n("worldLevel"))
+                        })
+                    };
+                    let turn = mentor::refresh_mentor(lv(&self.drive.mentor), lv(&next));
+                    self.drive.mentor = next;
+                    let me = serde_json::json!({ "_mentor": self.drive.mentor });
+                    match turn {
+                        Some(mentor::Turn::On) => out.says.push(dfo_sysa::mentor_text::mentor_status_text(Some(&me))),
+                        Some(mentor::Turn::Off) => out.says.push(dfo_sysa::mentor_text::mentor_ended_text()),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        // vendorHost.js: the arrivals started once online, their timer run; townEconBook.js: the Watch's claim.
+        if rows.online() && !self.drive.arrivals_started {
+            self.drive.arrivals_started = true;
+            self.vendor.arrivals.start();
+        }
+        out.take(self.vendor.arrivals_frame(f.now_ms, rows.online() && rows.market_open()));
+        out.take(self.town_econ.claim_frame(rows.online(), f.now_ms));
+        // mentorHost.js frame: refreshPupil over the near partners' levels, at my level.
+        if let Some(p) = f.player {
+            let levels: Vec<f64> = self.mentor.partners.iter().map(|(_, l)| *l as f64).collect();
+            let (lv, turn) = mentor::refresh_pupil(self.drive.pupil, f64::from(p.level), &levels);
+            self.drive.pupil = lv;
+            if turn == Some(mentor::Turn::On) {
+                let me = serde_json::json!({ "_pupil": { "mentor": lv } });
+                out.says.extend(dfo_sysa::mentor_text::pupil_status_text(Some(&me)));
+            }
+        }
+        out
     }
 
     /// The world's answer to a host's request, by its screen: the atlas's check, the mentor's word, the order
@@ -345,6 +601,8 @@ impl WindowHosts {
             zone_halls::UNPORTED,
             harbour::UNPORTED,
             csa_map::UNPORTED,
+            // pkg-winrows-legacy
+            legacy::UNPORTED,
         ]
         .into_iter()
         .flatten()
@@ -415,5 +673,143 @@ mod tests {
         assert_eq!(out.says.len(), 3, "{:?}", out.says);
         assert!(out.says[0].starts_with("[atlas] 1 block reference"));
         assert!(h.atlas.report.is_some());
+    }
+
+    // pkg-winrows-step
+    struct Words(Vec<feed::HostWord>, Option<(f64, f64, i32, i32)>);
+    impl WindowRows for Words {
+        fn host_words(&self) -> Vec<feed::HostWord> {
+            self.0.clone()
+        }
+        fn econ_town(&self) -> Option<(f64, f64, i32, i32)> {
+            self.1
+        }
+        fn online(&self) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn the_event_hosts_are_stepped_by_their_words() {
+        use feed::HostWord as W;
+        use serde_json::json;
+        let mut h = WindowHosts::new();
+        let rows = Words(
+            vec![
+                W::BootUnreached,
+                W::PieceArrived { name: "Sword".into(), home: true },
+                W::PotionOpen,
+                W::LordMet { name: "Lord".into(), words: vec!["Wrathful".into()] },
+                W::HallsHeard { day: 3.0, halls: Vec::new() },
+                W::ChaseRoom { list: Vec::new(), me: None },
+                W::FoeGone("f1".into()),
+                W::VendorStocked(json!({})),
+                W::TownCommand { text: "/town audit".into(), region: Some(1) },
+                W::StationWork { through_home: false, station: "anvil".into(), fee: 5.0, free_room: None },
+            ],
+            None,
+        );
+        let out = press(&mut h, &rows, "none", "none", &[]);
+        assert_eq!(out.opens, vec![PanelId::Potion], "the potion maker opened");
+        assert!(out.says.len() >= 3, "boot, piece and lord said: {:?}", out.says);
+        assert_eq!(h.zone_halls.day, Some(3.0));
+        assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.screen == town_econ::SCREEN)), "/town sent");
+    }
+
+    #[test]
+    fn a_lock_met_reaches_the_lockpick_door() {
+        let mut h = WindowHosts::new();
+        let ask_ = dfo_trades::lockpick::host::LockAsk {
+            lock: 5.0,
+            chance: 50.0,
+            key: "k".into(),
+            what: None,
+            exterior: true,
+            tail: dfo_trades::lockpick::host::Tail::Plain,
+        };
+        let w = feed::HostWord::LockMet {
+            items: Vec::new(),
+            level: 1.0,
+            skill: 30.0,
+            agility: 50.0,
+            ask: ask_,
+            gentle: false,
+        };
+        let out = press(&mut h, &Words(vec![w], None), "none", "none", &[]);
+        assert_eq!(out.says.len(), 1, "no pick carried: {out:?}");
+    }
+
+    #[test]
+    fn a_town_walked_into_is_witnessed_once() {
+        let mut h = WindowHosts::new();
+        let rows = Words(Vec::new(), Some((70.0, 0.0, 10, 20)));
+        let first = press(&mut h, &rows, "none", "none", &[]);
+        let again = press(&mut h, &rows, "none", "none", &[]);
+        assert!(again.intents.is_empty(), "once per entry");
+        let _ = first; // the location type decides whether it is an economy town (town_econ's own test)
+    }
+
+    #[test]
+    fn a_start_pressed_is_chosen() {
+        let mut h = WindowHosts::new();
+        let key = h.starts.options("")[0].key.clone();
+        let out = press(&mut h, &NoRows, "startChoice", "Pick", &["0"]);
+        assert_eq!(out.intents, vec![ask(starts::SCREEN, "choose", &[&key])]);
+        let out = press(&mut h, &NoRows, starts::SCREEN, "choose", &[&key]);
+        assert_eq!(out.intents.len(), 1);
+    }
+
+    // pkg-winrows-drive
+    struct Drive(Vec<feed::DriveWord>);
+    impl WindowRows for Drive {
+        fn drive_words(&self) -> Vec<feed::DriveWord> {
+            self.0.clone()
+        }
+    }
+
+    #[test]
+    fn the_drive_words_reach_their_rules() {
+        use feed::DriveWord as D;
+        let mut h = WindowHosts::new();
+        h.boot_start.far = Some(boot_start::FarStart { id: Some(12), region: "X".into(), loc: "Y".into() });
+        let world = dfo_rulesk::starts_begin::BeginWorld {
+            online: false,
+            classic: false,
+            past_bay: false,
+            site_found: false,
+            moved: false,
+        };
+        let rows = Drive(vec![
+            D::AtlasCheck { places: vec![json!({ "mapId": 1 })], served: Vec::new(), locations: Vec::new() },
+            D::ClaimHouse(Default::default()),
+            D::HallStand { template: json!({}), salt: f64::NAN, px: 0.0, py: 0.0, place: json!({}), map_id: None },
+            D::StartBegin { chosen: None, param: None, world },
+            D::StartQuests {
+                town: ("A".into(), "B".into()),
+                px: (1.0, 2.0),
+                map_id: 3,
+                quests: Vec::new(),
+                story: (false, 0),
+                game_start: vec!["Q".into()],
+            },
+            D::HoldDeeds { houses: json!([]), stood: Vec::new(), layouts: Vec::new() },
+            D::FoeMask { name: "Lord".into(), mask: 0.0, leader: true, colossus: false },
+            D::FarPixel { places: None, countries: Vec::new(), isles: vec![(12, (12, 1))] },
+            D::WardenAt { built: Vec::new(), origins: Vec::new(), size: 10.0, x: 1.0, z: 1.0 },
+            D::MentorProfile(Some(json!({ "level": 5, "worldLevel": 3 }))),
+        ]);
+        let out = press(&mut h, &rows, "none", "none", &[]);
+        assert_eq!(h.atlas.report.as_ref().unwrap()["checked"], 1);
+        assert!(h.drive.house_flags.is_some());
+        assert!(h.drive.stood.is_none());
+        assert!(h.drive.begun.is_some());
+        assert_eq!(h.drive.restored, vec!["Q".to_string()]);
+        assert_eq!(h.drive.far_px, Some((12, 1)));
+        assert_eq!(h.drive.warden_town, Some(dfo_rulesj::warden_town::WardenTown::Unbuilt));
+        assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "claimHouse")));
+        assert!(out.intents.iter().any(|i| matches!(i, Intent::Ui(a) if a.verb == "begin")));
+        assert!(out.says.iter().any(|s| s.starts_with("Mentoring")), "{:?}", out.says);
+        let off = press(&mut h, &Drive(vec![D::MentorProfile(None)]), "none", "none", &[]);
+        assert!(off.says.iter().any(|s| s.starts_with("Mentoring ended")), "{:?}", off.says);
     }
 }

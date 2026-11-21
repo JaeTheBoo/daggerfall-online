@@ -181,7 +181,7 @@ fn every_world_press_has_its_route() {
         ("egstart", "Open", &["ew=2"], R),
         ("egstart", "ToggleDecree", &["4"], W),
         ("egstart", "Rehearse", &[], R),
-        ("egstart", "Boards", &[], L),
+        ("egstart", "Boards", &[], A), // pkg-panels-trade
         ("egstart", "Cancel", &[], W),
         ("egpanel", "Take", &["5"], S),
         ("egpanel", "Vote", &["q=respite", "opt=0"], S),
@@ -301,4 +301,22 @@ fn an_armed_press_waits_for_its_second() {
     assert_eq!(route(&ask("poihistory", "PutBack", &["3"]), &mut books), UiRoute::Window);
     books.world.poi_open = vec!["poi-3".into()];
     assert_eq!(route(&ask("poieditor", "Open", &["poi-3"]), &mut books), UiRoute::Window, "already open: selected");
+}
+
+#[test]
+fn a_treasure_piles_stock_ask_reads_its_source() {
+    let mut books = UiBooks::default();
+    let mut r = |args: &[&str]| route(&ask("stock", "open", args), &mut books);
+    let ok = r(&["treasure:0", r#"{"k":"treasure","i":0,"bt":15,"lt":6,"f":42}"#]);
+    assert_eq!(ok, UiRoute::Unported(dfo_net::ui::world::STOCK_ROLL));
+    for bad in [
+        r#"{"k":"shelf","i":0,"bt":15}"#,
+        r#"{"k":"treasure","i":32,"bt":15}"#,
+        r#"{"k":"treasure","i":0,"bt":15,"lt":19}"#,
+        r#"{"k":"treasure","i":0,"bt":15,"ql":3}"#,
+        "not json",
+    ] {
+        assert_eq!(r(&["treasure:0", bad]), UiRoute::Refused, "{bad}");
+    }
+    assert_eq!(r(&["shelf:0", r#"{"k":"treasure","i":0,"bt":15}"#]), UiRoute::Refused);
 }

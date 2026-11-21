@@ -48,12 +48,15 @@ pub mod scenes;
 #[allow(dead_code)]
 pub mod sea_decks;
 pub mod seams;
+pub mod season_sites;
 pub mod sections;
 // shortcut: the living world host that lays sites and runs quests is not in dfo-app yet.
 #[allow(dead_code)]
 pub mod sites;
 pub mod stream;
 pub mod telegraph;
+// shortcut: hosts/naval stands and steers the fleet; its flagship's end (`ended`) waits on the sea fight, which is not
+// stood in dfo-app. Drop the allow once a sinking or a boarding calls it.
 #[allow(dead_code)]
 pub mod treasure_fleet;
 #[allow(dead_code)]
@@ -62,6 +65,7 @@ pub mod veil_party;
 #[allow(dead_code)]
 pub mod travel_dungeons;
 pub mod wind;
+pub mod yards_host;
 
 /// A texture to upload: RGBA8, rows bottom-up (the JS's layout), with its window mask if it is a window (its glass
 /// wears the window style), or its own emission map (`glow`, drawn as it is).

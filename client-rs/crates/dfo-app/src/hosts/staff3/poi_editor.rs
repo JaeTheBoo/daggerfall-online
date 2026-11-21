@@ -12,8 +12,8 @@
 
 use dfo_intent::Intent;
 use dfo_scene::poi::edit::{
-    move_part, move_place, part_world_quat, quat_rotate, rotate_part, rotate_place, scale_part, scale_place, At,
-    PoiEdit, PoiSel, POI_UNDO_DEPTH, V3,
+    move_part, move_place, new_light, new_part, part_world_quat, quat_rotate, rotate_part, rotate_place, scale_part,
+    scale_place, world_to_place, At, PartSpec, PoiEdit, PoiSel, POI_UNDO_DEPTH, V3,
 };
 use dfo_scene::poi::editor_eye::{
     camera_frame, eye_speed, handle_color, look_by, look_dir, wheel_speed, EyeCam, EyeDrag, Line, EYE_SPEED,
@@ -44,6 +44,17 @@ pub struct PoiWorld<'a> {
     pub scene_to_pixel: &'a dyn Fn(V3) -> Option<(i64, i64, f64, f64)>,
     /// The ground (or a model) a ray meets.
     pub ground_hit: &'a dyn Fn(V3, V3) -> Option<V3>,
+    /// `host.partOf(id, key).box`: a standing part's world box `[x0, y0, z0, x1, y1, z1]`.
+    pub part_box: &'a dyn Fn(&str, &str) -> Option<[f64; 6]>,
+}
+
+/// What waits for the next click: a new POI by its name, or a library asset (`placeAsset`: a model's `{ name, parts,
+/// lights }` or one part) with the name a new POI round it takes.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Placing {
+    Poi(String),
+    #[allow(dead_code)] // shortcut: see place_asset
+    Asset(Value, String),
 }
 
 /// The frame the world last drew: the eye, the vertical field of view and the canvas height.
@@ -99,7 +110,7 @@ pub struct PoiEditorHost {
     drag: Option<Drag>,
     press: Option<(f64, f64, bool)>,
     /// A new POI's name while it waits for its click.
-    pub placing: Option<String>,
+    pub placing: Option<Placing>,
     /// A live POI clicked that is not open (the UI's word: open it for editing?).
     pub wants_open: Option<String>,
 }
@@ -276,9 +287,71 @@ impl PoiEditorHost {
 
     /// `place`: a new POI where the click stands on the ground.
     fn place(&mut self, at: V3, w: &PoiWorld) {
-        let (Some(name), Some((px, py, x, z))) = (self.placing.take(), (w.scene_to_pixel)(at)) else { return };
-        let lift = (w.surface_at)(at[0], at[2]).map_or(0.0, |g| (at[1] - g).max(0.0));
-        self.edit.create(&At { px, py, x, z, y: lift, name }, None, None);
+        let (Some(placing), Some((px, py, x, z))) = (self.placing.take(), (w.scene_to_pixel)(at)) else { return };
+        let ground = (w.surface_at)(at[0], at[2]);
+        let lift = ground.map_or(0.0, |g| (at[1] - g).max(0.0));
+        let (asset, fallback) = match placing {
+            Placing::Poi(name) => {
+                self.edit.create(&At { px, py, x, z, y: lift, name }, None, None);
+                return;
+            }
+            Placing::Asset(a, f) => (a, f),
+        };
+        // `place`'s part arm: every piece of the model at once, one step, each from the model's origin in the POI's frame
+        let sel = self.edit.selection().map(|s| s.id.clone());
+        let ok = match &sel {
+            Some(id) => self.edit.doc_of(id).and_then(|d| Self::origin_of(d, w)).is_some(),
+            None => ground.is_some(),
+        };
+        if !ok {
+            return;
+        }
+        let origin = |doc: &Value| Self::origin_of(doc, w);
+        let mut fill = |doc: &mut Value| {
+            let Some(o) = origin(doc) else { return };
+            let local = world_to_place(&doc["place"], [at[0] - o[0], at[1] - o[1], at[2] - o[2]]);
+            let one = [asset.clone()];
+            let pieces = asset["parts"].as_array().map_or(&one[..], Vec::as_slice);
+            for piece in pieces {
+                let off = v3_of(&piece["t"]);
+                let mats = piece["materials"].as_array().cloned().unwrap_or_default();
+                let spec = PartSpec {
+                    mesh: piece["mesh"].as_str().unwrap_or("").into(),
+                    submeshes: piece["submeshes"].as_u64().map_or(mats.len().max(1), |n| n as usize),
+                    name: piece["name"].as_str().unwrap_or("").into(),
+                    materials: mats,
+                    t: [local[0] + off[0], local[1] + off[1], local[2] + off[2]],
+                    r: if piece["r"].is_array() { quat_of(&piece["r"]) } else { [0.0, 0.0, 0.0, 1.0] },
+                    s: if piece["s"].is_array() { v3_of(&piece["s"]) } else { [1.0; 3] },
+                };
+                let mut part = new_part(doc, &spec);
+                if let Some(c) = piece.get("collide") {
+                    part["collide"] = c.clone();
+                }
+                if let Some(b) = piece.get("shadow").filter(|b| b.is_boolean()) {
+                    part["shadow"] = b.clone();
+                }
+                if let Some(ps) = doc["parts"].as_array_mut() {
+                    ps.push(part);
+                }
+            }
+            for l in asset["lights"].as_array().map_or(&[][..], Vec::as_slice) {
+                let t = v3_of(&l["t"]);
+                let mut l = l.clone();
+                l["t"] = new_light([local[0] + t[0], local[1] + t[1], local[2] + t[2]])["t"].clone();
+                if !doc["lights"].is_array() {
+                    doc["lights"] = Value::Array(Vec::new());
+                }
+                doc["lights"].as_array_mut().expect("just made").push(l);
+            }
+        };
+        match sel {
+            Some(id) => drop(self.edit.edit(&id, "place", |d| fill(d), None)),
+            None => {
+                let name = asset["name"].as_str().filter(|n| !n.is_empty()).map_or(fallback, str::to_owned);
+                self.edit.create(&At { px, py, x, z, y: lift, name }, Some(&mut fill), None);
+            }
+        }
     }
 
     /// `pointerDown`: `button` 0 left, 1 middle, 2 right; `(x, y)` CSS px. Answers whether the editor took it.
@@ -457,8 +530,13 @@ impl PoiEditorHost {
             (_, "Escape") => {
                 if self.drag.take().is_some() {
                     self.edit.cancel();
-                } else if self.placing.take().is_none() {
+                } else if self.placing.take().is_some() {
+                } else if self.edit.selection().is_some() {
                     self.edit.select(None);
+                } else {
+                    // CLIENT-DECIDES: with nothing to let go, Escape leaves (back to the body) as the panel's Exit
+                    // does (poiEditorMount.js exit 'back'); the JS's Escape stops at the selection.
+                    self.exit();
                 }
             }
             _ => return false,
@@ -481,7 +559,7 @@ impl PoiEditorHost {
 
     /// `lineSets`' gizmo: each handle shown, in its colour (the hovered one yellow).
     pub fn lines(&self, w: &PoiWorld, v: &View) -> Vec<Line> {
-        let Some((g, _)) = self.gizmo(w, v) else { return Vec::new() };
+        let Some((g, _)) = self.gizmo(w, v) else { return self.box_lines(w) };
         gizmo_shape(g.mode, g.c, &g.axes, g.l, g.view_dir)
             .into_iter()
             .filter(|s| !s.hidden)
@@ -491,7 +569,70 @@ impl PoiEditorHost {
                 let color = handle_color(if hot { "hover" } else { s.handle.name() }).unwrap_or([1.0; 4]);
                 s.segs.into_iter().map(move |[a, b]| Line { a, b, color })
             })
+            .chain(self.box_lines(w))
             .collect()
+    }
+
+    /// `placeNew`: a new POI where the next click is.
+    pub fn place_new(&mut self, name: &str) {
+        self.placing = Some(Placing::Poi(name.into()));
+    }
+
+    // shortcut: the library's Place asks the store for the asset (poiLibraryPanel.js place -> poiStore), which no
+    // offline service answers yet; drop this allow when that answer calls it.
+    #[allow(dead_code)]
+    /// `placeAsset`: a library asset into the selected POI (none: a new POI round it) where the next click is.
+    pub fn place_asset(&mut self, asset: Value, fallback: &str) {
+        self.placing = Some(Placing::Asset(asset, fallback.into()));
+    }
+
+    /// `frameSelection`: the eye backed off along its look until the selection's box fills a third of the view.
+    pub fn frame_selection(&mut self, w: &PoiWorld) -> bool {
+        let Some(tg) = self.target(w) else { return false };
+        let Some(sel) = self.edit.selection().cloned() else { return false };
+        let half = |b: [f64; 6]| ((b[3] - b[0]).powi(2) + (b[4] - b[1]).powi(2) + (b[5] - b[2]).powi(2)).sqrt() / 2.0;
+        let r = match &sel.part {
+            Some(k) => (w.part_box)(&sel.id, k).map_or(4.0, half),
+            None => self.doc_box(&sel.id, w).map_or(4.0, half),
+        };
+        let f = look_dir(self.cam.yaw, self.cam.pitch);
+        let d = (r * 3.0).max(2.0);
+        self.cam.pos = std::array::from_fn(|i| tg.c[i] - f[i] * d);
+        true
+    }
+
+    /// A document's parts' boxes as one.
+    fn doc_box(&self, id: &str, w: &PoiWorld) -> Option<[f64; 6]> {
+        let doc = self.edit.doc_of(id)?;
+        let mut b: Option<[f64; 6]> = None;
+        for p in doc["parts"].as_array()? {
+            let Some(pb) = p["key"].as_str().and_then(|k| (w.part_box)(id, k)) else { continue };
+            b = Some(match b {
+                None => pb,
+                Some(b) => std::array::from_fn(|i| if i < 3 { b[i].min(pb[i]) } else { b[i].max(pb[i]) }),
+            });
+        }
+        b
+    }
+
+    /// `host.boxOf`'s lines: the selection's box (the part held, else its whole POI), white.
+    pub fn box_lines(&self, w: &PoiWorld) -> Vec<Line> {
+        let Some(sel) = self.edit.selection() else { return Vec::new() };
+        let b = match &sel.part {
+            Some(k) => (w.part_box)(&sel.id, k),
+            None => self.doc_box(&sel.id, w),
+        };
+        let Some(b) = b else { return Vec::new() };
+        let c = |i: usize| {
+            [b[if i & 1 == 0 { 0 } else { 3 }], b[if i & 2 == 0 { 1 } else { 4 }], b[if i & 4 == 0 { 2 } else { 5 }]]
+        };
+        let edges = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)];
+        edges.iter().map(|&(a, z)| Line { a: c(a), b: c(z), color: [1.0, 1.0, 1.0, 0.8] }).collect()
+    }
+
+    /// `frame`: the working set laid over the live POIs (poiFeed.js setOverlay), each draft by id (None: hidden).
+    pub fn overlay(&self) -> Vec<(String, Option<(Value, i64)>)> {
+        self.edit.overlay()
     }
 
     /// `setEyeSpeed`.
@@ -519,12 +660,19 @@ mod tests {
         let surf = |_: f64, _: f64| Some(0.0);
         let s2p = |p: V3| Some((2600, 150, p[0], p[2]));
         let gh = |o: V3, d: V3| (d[1] < 0.0).then(|| std::array::from_fn(|i| o[i] + d[i] * (-o[1] / d[1])));
-        let w = PoiWorld { pick: &pick, translation: &tr, surface_at: &surf, scene_to_pixel: &s2p, ground_hit: &gh };
+        let w = PoiWorld {
+            pick: &pick,
+            translation: &tr,
+            surface_at: &surf,
+            scene_to_pixel: &s2p,
+            ground_hit: &gh,
+            part_box: &|_, _| None,
+        };
         let v = View { eye: [0.0, 10.0, -20.0], fov_y: 1.0, h: 800.0 };
         let mut h = PoiEditorHost::default();
         assert!(!h.enter(false, EyeCam::default()), "the gate refuses");
         assert!(h.enter(true, EyeCam::default()));
-        h.placing = Some("Camp".into());
+        h.placing = Some(Placing::Poi("Camp".into()));
         let down = |o: V3, at: V3| {
             (o, {
                 let d = std::array::from_fn::<f64, 3, _>(|i| at[i] - o[i]);
@@ -552,5 +700,11 @@ mod tests {
         assert!((x - 5.0).abs() < 0.01, "one undo takes the drag back: {x}");
         h.key_down("KeyS", None, true, false, &mut out);
         assert_eq!(out.len(), 1, "a save is the service's request");
+        // placeAsset: a model's two parts into the POI held, one undo step
+        let asset = serde_json::json!({ "name": "Hut", "parts": [
+            { "mesh": "a", "name": "Wall", "t": [0, 0, 0] }, { "mesh": "b", "name": "Roof", "t": [0, 2, 0] } ] });
+        h.place_asset(asset, "Hut");
+        h.pointer_down(0, (0.0, 0.0), false, Some(down(v.eye, [5.0, 0.0, 5.0])), &w, &v);
+        assert_eq!(h.edit.doc_of(&id).unwrap()["parts"].as_array().map(Vec::len), Some(2));
     }
 }

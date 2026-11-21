@@ -63,6 +63,11 @@ pub struct TownMap {
     pub height: usize,
     pub cells: Vec<Vec<u8>>,
     pub origin: [f32; 2],
+    /// pkg-worldhosts: the town's Stable and Wagon Yard (src/scenes/pixelBuild.js `merchantYards`, merchantYardSites.js
+    /// yardSitesOf), in the location's frame about `origin`.
+    pub yards: Vec<dfo_worldrules::yards::YardSite>,
+    /// The Imperial City's slice this town is (exteriorAutomapToggle.js `imperialSlice`), else None. // pkg-panels-open
+    pub ic_slice: Option<i32>, // pkg-panels-open
 }
 
 impl TownMap {
@@ -78,7 +83,34 @@ impl TownMap {
             block.and_then(|b| b.rmb_block.map(|r| r.fld_header.auto_map_data)).unwrap_or_default()
         };
         let cells = grid.block_names.iter().take(grid.width * grid.height).map(cell).collect();
-        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2] }
+        // pkg-worldhosts: the yards' law over the town's blocks (merchantYardSites.js yardSitesOf)
+        // shortcut: no measures (the blocks' buildings, props and flats kept clear: yardMeasuresOf needs the models'
+        // boxes); JS's `measures = {}` default.
+        let rmb = |raw: &String| -> Option<dfo_assets::blocks::RmbBlock> {
+            if let Some(r) = own.and_then(|o| o.blocks.get(raw)) {
+                return Some(r.clone());
+            }
+            let name = blocks.check_name(raw);
+            (!name.is_empty()).then(|| blocks.block_by_name(&name).ok()).flatten().and_then(|b| b.rmb_block)
+        };
+        let laid = grid.block_names.iter().take(grid.width * grid.height).enumerate().map(|(i, raw)| {
+            let r = rmb(raw);
+            let f = r.as_ref().map(|r| &r.fld_header);
+            dfo_rulesj::town_yards_law::TownBlock {
+                x: i % grid.width.max(1),
+                y: i / grid.width.max(1),
+                name: Some(raw.clone()),
+                auto_map: f.map(|f| f.auto_map_data.clone()).filter(|a| !a.is_empty()),
+                tiles: f.map(|f| {
+                    let g = &f.ground_data.ground_tiles;
+                    g.iter().map(|col| col.iter().map(|t| u32::from(t.texture_record)).collect()).collect()
+                }),
+            }
+        });
+        let layout =
+            dfo_rulesj::town_yards_law::TownLayout { width: grid.width, height: grid.height, blocks: laid.collect() };
+        let yards = dfo_rulesj::town_yards_law::yard_sites_of(&layout, &Default::default());
+        TownMap { width: grid.width, height: grid.height, cells, origin: [0.0; 2], yards, ic_slice: None }
     }
 }
 
@@ -333,7 +365,16 @@ fn load_off_row(arena2: &Path, place: &Place, (px, py): (i32, i32), ground: bool
     // townsPastTheBay is asked only off the Bay, as the JS's _locationToBuild checks !onTheBay first.
     let blocks_bytes = read_arena2(arena2, "BLOCKS.BSA")?;
     let blocks = BlocksFile::new(&blocks_bytes).map_err(|e| e.0)?;
-    let past = if in_bay(px, py) { None } else { town_past_the_bay(arena2, &blocks, px, py)? };
+    // src/scenes/spawnStandHost.js _locationToBuild: the order a pixel's place is asked in. A capital, an Arena place or
+    // the countryside are asked past the Bay only.
+    // shortcut: offline order only (no Hollow, zone hall or spawned dungeon stands here); upgrade when the world sends
+    // those places' rows.
+    let order = crate::hosts::windows::spawn::SpawnHosts::build_order(false, !in_bay(px, py), false);
+    let past = if order.contains(&crate::hosts::windows::spawn::Source::Capital) {
+        town_past_the_bay(arena2, &blocks, px, py)?
+    } else {
+        None
+    };
     if let Some((built, loc, map, own, capital)) = past {
         let mut town = Loaded::from_built(built, Kind::Exterior);
         town.sky_base = Some(loc.climate.sky_base);
@@ -399,7 +440,8 @@ fn town_past_the_bay(arena2: &Path, blocks: &BlocksFile, px: i32, py: i32) -> Re
         }
     }
     let built = lay_grid_with(arena2, blocks, &grid, Some(&own))?;
-    let map = TownMap::of(blocks, &grid, Some(&own));
+    let mut map = TownMap::of(blocks, &grid, Some(&own));
+    map.ic_slice = crate::panels::imperial_open::slice_of(&stand); // pkg-panels-open
     let mut loc = maps.location(0, 0).map_err(|e| e.0)?;
     let ext = &mut loc.exterior.exterior_data;
     (ext.width, ext.height, ext.block_names) = (grid.width as u8, grid.height as u8, grid.block_names);

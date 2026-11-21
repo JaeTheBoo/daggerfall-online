@@ -589,6 +589,7 @@ dependencies = [
  "dfo-rulesk",
  "dfo-rulesl",
  "dfo-rulesm",
+ "dfo-rulesn",
  "dfo-scene",
  "dfo-scenerules",
  "dfo-sea",
@@ -621,11 +622,13 @@ dependencies = [
  "image-webp",
  "indexmap",
  "jpeg-decoder",
+ "libc",
  "png",
  "reqwest",
  "serde",
  "serde_json",
  "tokio",
+ "windows-sys 0.59.0",
  "winit",
 ]
 
@@ -837,6 +840,7 @@ dependencies = [
  "dfo-netrest",
  "dfo-powers",
  "dfo-realm",
+ "dfo-rulesc",
  "dfo-rulesd",
  "dfo-rulesg",
  "dfo-scene",
@@ -848,6 +852,7 @@ dependencies = [
  "dfo-trades",
  "dfo-travel",
  "dfo-ui-cards",
+ "dfo-ui-desk",
  "dfo-ui-panes",
  "dfo-ui-social",
  "dfo-wire",
@@ -1193,6 +1198,24 @@ dependencies = [
  "dfo-netrest",
  "dfo-rulese",
  "dfo-rulesi",
+ "serde_json",
+]
+
+[[package]]
+name = "dfo-rulesn"
+version = "0.1.0"
+dependencies = [
+ "dfo-combat",
+ "dfo-items",
+ "dfo-js",
+ "dfo-motor",
+ "dfo-rulesc",
+ "dfo-rulesj",
+ "dfo-sea",
+ "dfo-seats",
+ "dfo-sysb",
+ "dfo-travel",
+ "dfo-worldrules",
  "serde_json",
 ]
 

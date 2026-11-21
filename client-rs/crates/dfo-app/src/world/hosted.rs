@@ -7,7 +7,8 @@
 //! - the aurora (src/scenes/auroraHost.js draw through scenes/shared.js createSkyController: over the sky);
 //! - the jungle's haze (src/scenes/jungleHost.js: the sky's half, over the sky after the aurora);
 //! - the New Era (src/scenes/newEraHost.js draw: after the world, the Rocket's place);
-//! - the snow's surface and world particles: passes stood, no host hands them a frame yet.
+//! - the snow's surface (src/scenes/snowfallHost.js draw: with the opaque world, after the ground);
+//! - world particles (renderer.js drawWorldParticleEffects): the running effects' streams, none run yet.
 
 use dfo_hosts::ambient::{Kind, AL_INSTANCE_FLOATS};
 use dfo_hosts::land::aurora::AuroraDraw;
@@ -60,8 +61,12 @@ pub struct HostedDraws {
     pub haze_sky: Option<[f32; 4]>,
     pub haze_law: Option<[f32; 8]>,
     pub new_era: Option<NewEraShow>,
+    pub aurora_light: Option<[f64; 3]>,
     pub snow: Vec<SnowTier>,
     pub particles: Vec<ParticleEffect>,
+    /// The running Morrowind effects' streams (vfxGpu.js; mwMagicFx.js drawWorldParticleEffects), fed to the
+    /// particles pass each frame. shortcut: no app host runs dfo-hosts `events::mw_magic_fx` yet, so none is set.
+    pub vfx: Vec<dfo_render::vfx_gpu::VfxGpu>,
 }
 
 #[derive(Default)]
@@ -93,6 +98,16 @@ impl HostedPasses {
         d.haze_sky = haze.and_then(|h| h.sky_haze);
         d.haze_law = haze.and_then(|h| h.haze);
         d.new_era = out.new_era.take();
+        d.aurora_light = out.aurora_light.take();
+        d.snow = std::mem::take(&mut out.snow);
+    }
+
+    /// auroraHost.js withAuroraLight: the aurora's light added to the night's ambient (the moon's term's, which every
+    /// reader of the moonlight takes; here the one ambient the frame lights with).
+    pub fn light(&self, lighting: &mut Lighting) {
+        if let Some(l) = self.draws.aurora_light {
+            (0..3).for_each(|i| lighting.ambient[i] += l[i] as f32);
+        }
     }
 
     /// The passes set for the frame: made the first frame each has something to draw. Answers the draws made.
@@ -146,6 +161,7 @@ impl HostedPasses {
                 Some(p) => p.set(dev, &d.snow),
                 None => 0,
             };
+        d.particles = d.vfx.iter().flat_map(dfo_render::particles_pass::effects_of).collect();
         self.drawn[5] = match pass_for(&mut self.particles, !d.particles.is_empty(), || {
             ParticlesPass::new(dev, format, frame_layout)
         }) {
