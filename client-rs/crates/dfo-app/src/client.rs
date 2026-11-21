@@ -618,7 +618,8 @@ impl Client {
             ["MoveForwards", "MoveLeft", "MoveBackwards", "MoveRight"].iter().map(|a| key(a)).collect();
         let walk = if mv.iter().all(|k| k.chars().count() == 1) { mv.concat() } else { "the movement keys".into() };
         let out = Some(key("Escape")).filter(|k| !k.is_empty()).unwrap_or_else(|| "the pause key".into());
-        let hint = dfo_ui_world::travel::view::travel_view_mouse_hint(&walk, &out);
+        // the classic font has no middle dot: it drew as '?', so the hint's separators are dashes here
+        let hint = dfo_ui_world::travel::view::travel_view_mouse_hint(&walk, &out).replace('\u{b7}', "-");
         let reach = crate::land_view::land_view_read(&self.screens.store, self.skin().is_enhanced()).max(1);
         let known = self.source.player().and_then(|p| p.discovered.clone());
         let at = g.pixel_at([feet[0] as f32, feet[1] as f32, feet[2] as f32]);
