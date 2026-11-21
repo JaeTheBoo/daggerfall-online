@@ -1049,10 +1049,22 @@ impl Client {
 
     /// The window hosts' frame: their lines to the HUD, their requests to the world, their windows opened.
     fn windows_step(&mut self, wall_ms: f64, covered: bool, intents: &[dfo_intent::Intent]) {
+        // pkg-winrows-callers
+        let fare_online = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>().is_some();
         let rows = crate::hosts::windows::feed::NoRows;
         let (view, player) = (self.source.view(), self.source.player());
         let f = crate::hosts::windows::WinFrame { now_ms: self.clock_ms, wall_ms, view, player, covered };
         let out = self.windows.step(&f, &rows, intents).clone();
+        // pkg-winrows-callers
+        // src/scenes/world.js buildTravelMapWindow: the map's popup reads `...travelFareDeps()` as the map opens.
+        // shortcut: no horse or cart row reaches the client and the map's popup shows no fare yet; feed both when they do.
+        if (self.screens.shown() == Some(crate::screens::Screen::Travel)) != self.windows.fare.is_some() {
+            let ship = player.is_some_and(|p| p.owned_ship.is_some());
+            self.windows.fare = self.windows.fare.is_none().then(|| {
+                crate::hosts::windows::travel_fare::TravelFare::deps(player, (false, false, ship), fare_online, None)
+            });
+        }
+        // pkg-winrows-callers end
         // notrows: the event board, its switches off the prefs shelf, its plate for the HUD's draw
         let store = &self.screens.store;
         let piece_off = dfo_ui_hud::layout::hidden(&self.panels.arrange.prefs, &self.panels.arrange.layout, "events");
