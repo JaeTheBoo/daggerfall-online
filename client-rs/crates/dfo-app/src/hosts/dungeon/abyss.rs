@@ -9,6 +9,7 @@
 
 use dfo_hosts::halls::sd_end::{EndOptions, EndSound, SdEnd, Step};
 use dfo_hosts::halls::sd_host::{sd_collapse_due, sd_collapse_line, sd_fade_due, sd_fade_readout};
+use dfo_hosts::halls::sd_voice::{SdVoice, READOUT, TURN};
 use dfo_hosts::sd::through::{EndWord, SdThrough, ThroughStep, SD_THROUGH_KEY, TEXT_OPENS, TEXT_TITLE, TEXT_TO};
 use dfo_motor::collider::Collider;
 use dfo_render::movers::{MeshView, ViewOf};
@@ -281,6 +282,7 @@ pub struct Abyss {
     through: SdThrough,
     through_end: SdEnd,
     through_drawn: Drawn,
+    voice: SdVoice,
 }
 
 impl Abyss {
@@ -308,6 +310,7 @@ impl Abyss {
                 ..EndOptions::default()
             }),
             through_drawn: Drawn { base: THROUGH_KEY_BASE, ..Default::default() },
+            voice: SdVoice::default(),
         }
     }
 
@@ -341,7 +344,7 @@ impl Abyss {
 
     /// One frame at `now` (ms) with the feet and the eye: the lines owed and what the client is asked.
     pub fn frame(&mut self, now: f64, feet: Option<V3>, yaw: f64, eye: Option<V3>) -> (Vec<String>, Option<AbyssAsk>) {
-        let mut lines = Vec::new();
+        let mut lines: Vec<(String, usize)> = Vec::new();
         if feet.is_some() && !std::mem::replace(&mut self.asked, true) {
             self.stand(now);
         }
@@ -369,7 +372,7 @@ impl Abyss {
             match self.through.frame(now, feet, yaw, Some(word), end.rift.as_ref().map(|r| r.at), Some(&probe)) {
                 Some(ThroughStep::Stand(ring)) => {
                     if self.through_end.stand(now, ring.at, ring.size, Some(ring.face), None, &ray, false) {
-                        lines.push(TEXT_OPENS.to_owned());
+                        lines.push((TEXT_OPENS.to_owned(), TURN));
                     }
                 }
                 Some(ThroughStep::Clear) => self.through_end.clear(),
@@ -385,7 +388,7 @@ impl Abyss {
                 let r = self.word.rec.as_ref();
                 match sd_rift_word(r, self.word.slot, now, self.word.entered, self.word.fallen) {
                     None => ask = Some(AbyssAsk::Enter),
-                    Some(no) => lines.push(no.to_owned()),
+                    Some(no) => lines.push((no.to_owned(), TURN)),
                 }
                 self.end.answer_rift(Some(true), &look, now);
             }
@@ -413,7 +416,7 @@ impl Abyss {
                     if let Some(due) = sd_collapse_due(left, said) {
                         let first = self.warned.is_none_or(|w| w.0 != rec.s);
                         self.warned = Some((rec.s, due));
-                        lines.push(sd_collapse_line(left, false, first));
+                        lines.push((sd_collapse_line(left, false, first), READOUT));
                     }
                 }
             } else if (phase == "risen" || phase == "found") && rec.until.is_finite() {
@@ -421,11 +424,16 @@ impl Abyss {
                 let said = self.fade_warned.filter(|w| w.0 == rec.s).map_or(f64::INFINITY, |w| w.1);
                 if let Some(due) = sd_fade_due(left, said) {
                     self.fade_warned = Some((rec.s, due));
-                    lines.push(sd_fade_readout(left, false));
+                    lines.push((sd_fade_readout(left, false), READOUT));
                 }
             }
         }
-        (lines, ask)
+        // world.js sdSay: every line through the Hour's voice, paced by its rank (the readouts wait for the turns)
+        for (text, rank) in lines {
+            self.voice.say(&text, rank, None, now, false);
+        }
+        self.voice.frame(now, false);
+        (self.voice.take_shown().into_iter().map(|s| s.text).collect(), ask)
     }
 
     /// The end's lights this frame (sdEnd.js `lights`, the mode machine's list).
@@ -454,6 +462,7 @@ impl Abyss {
     pub fn leave(&mut self, r: &mut Renderer) {
         self.end.clear();
         self.through_end.clear();
+        self.voice.leave();
         self.drawn.drop_all(r);
         self.through_drawn.drop_all(r);
     }
@@ -525,7 +534,9 @@ mod tests {
         assert_eq!((lines, ask), (vec!["The Rift will not take you yet.".to_string()], None));
         // its boss falls: the collapse's first readout, the Return taken out
         a.word = word("found", 9e9, Some(1000.0));
-        let (lines, _) = a.frame(2000.0, None, 0.0, None);
+        // the Hour's voice holds the readout while the refusal stands its 2 s
+        assert!(a.frame(2000.0, None, 0.0, None).0.is_empty());
+        let (lines, _) = a.frame(2300.0, None, 0.0, None);
         assert_eq!(lines, vec!["The Hour is broken. The Abyss Dungeon collapses in 2:59.".to_string()]);
         assert!(a.end.ret.is_none());
     }
