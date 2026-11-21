@@ -1084,8 +1084,7 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         | MenuRequest::Crossbar(_) => return Ok(Out::Classic(Screen::Settings)),
         // The pause face's doors put their window up at once (src/ui/enhanced/enhancedMenu.js openTimers, openShop,
         // the post's envelope and the season's laurel) and still ask the world for its rows.
-        // shortcut: the timers' and shop's windows draw as the held face (Window::Other) until their rows are on the
-        // wire; the post looks in the mailbox until rows come, and no post rows are on the wire yet. PARTLY.
+        // The timers' and shop's windows stand as Window::Other, drawn over it from their own rows.
         MenuRequest::OpenTimers | MenuRequest::OpenShop => {
             d.window = Some(enhanced_menu::Window::Other);
             return Err(r);

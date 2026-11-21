@@ -25,9 +25,7 @@ use dfo_ui_frame::blood::{screen_drops, BloodScreen};
 use dfo_ui_frame::loading::{tip_at, Loading};
 use dfo_ui_frame::prison::{PrisonOut, PrisonScreen};
 
-/// How long a loot arrival's panel stays up, s.
-// shortcut: the JS panel follows the pile under the crosshair; here it shows each arrival for this long. Upgrade when
-// the pile under the crosshair is on the wire.
+/// How long a loot arrival's panel stays up, s, where no pile is under the crosshair.
 const LOOT_HOLD: f64 = 4.0;
 /// The door name the world opens the prison at (`Player::door`).
 pub const PRISON_DOOR: &str = "prison";
@@ -290,7 +288,7 @@ impl Mounted {
         self.last_health = Some(now);
         let at_prison = player.and_then(|p| p.door.as_deref()) == Some(PRISON_DOOR);
         match (&self.prison, at_prison) {
-            // shortcut: the sentence's days are not on the wire; one day shows until the world says them. PARTLY.
+            // the verdict's days (prison_days); a door with none shows one day
             (None, true) => {
                 let days = player.and_then(|p| p.prison_days).unwrap_or(1).max(1);
                 self.prison = Some(PrisonScreen::new(days, None));
