@@ -308,7 +308,7 @@ fn a_treasure_piles_stock_ask_reads_its_source() {
     let mut books = UiBooks::default();
     let mut r = |args: &[&str]| route(&ask("stock", "open", args), &mut books);
     let ok = r(&["treasure:0", r#"{"k":"treasure","i":0,"bt":15,"lt":6,"f":42}"#]);
-    assert_eq!(ok, UiRoute::Unported(dfo_net::ui::world::STOCK_ROLL));
+    assert_eq!(ok, UiRoute::Local(dfo_net::ui::world::STOCK_ROLL));
     for bad in [
         r#"{"k":"shelf","i":0,"bt":15}"#,
         r#"{"k":"treasure","i":32,"bt":15}"#,
