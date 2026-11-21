@@ -42,6 +42,7 @@ pub mod poi;
 pub mod poi_import;
 pub mod season_reskin;
 pub mod skyline;
+pub mod skyrim_aurora;
 pub mod snow_cover;
 pub mod swap_behind;
 pub mod sweeps;

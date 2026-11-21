@@ -407,6 +407,7 @@ impl WorldFrame {
         let rows = &self.scene.sections;
         lights.extend(self.sections.frame(gpu, self.format, frame_layout, rows, eye, feet, now_ms));
         // pkg-worldhosts-passes
+        self.hosted.light(&mut lighting);
         self.hosted.frame(gpu, self.format, frame_layout, &lighting, cam, size.1);
         // The place's lights first (the hand's torch rides first), then the hosts' nearest the eye.
         let room = MAX_POINT_LIGHTS.saturating_sub(lighting.points.len());

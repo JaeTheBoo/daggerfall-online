@@ -1225,6 +1225,8 @@ impl Client {
             let offline = !self.source.as_any_mut().is::<crate::online::OnlineWorld>();
             b.fittings = crate::hosts::exterior2::deck_fittings::fittings_of(self.world.scene.boats.len(), offline);
         }
+        // pkg-worldhosts-passes: the jungle's haze in every world program's fog (hazeGlsl.js, fogFactorAt)
+        self.renderer.set_haze(self.world.hosted.draws.haze_law);
         if let Err(e) =
             self.world.step_boats(gpu, &mut self.renderer, self.arena2.as_deref(), &self.cam, self.clock_ms, height)
         {

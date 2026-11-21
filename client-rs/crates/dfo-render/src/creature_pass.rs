@@ -5,7 +5,7 @@
 //! floats each (ambientBody.js AL_INSTANCE_FLOATS), the solid ones first; the kinds' tables are its (kindTables).
 //!
 //! DEPARTURE: the flats' light at the player (renderer.flatLightAt) is handed in by the caller; the Deep Waters fog
-//! and the jungle's haze inside the fog are not applied (fog.wgsl has neither).
+//! is not applied (fog.wgsl does not hold it).
 
 use crate::renderer::{buffer, pipeline, shader, uniform_group, uniform_layout, PipeDesc};
 
