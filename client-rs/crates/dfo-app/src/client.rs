@@ -1407,6 +1407,8 @@ impl Client {
                 mounted,
                 peers,
                 // the travel view up draws none (auraHost.js travelActive: world.js travelView.active)
+                // shortcut: the app opens no travel view mode yet, so nothing sets travel_view and this reads false; set
+                // it where the view opens.
                 travel: self.panels.feed.travel_view.is_some(),
                 // pkg-dungeon
                 own_arms: dfo_intent::WorldSource::player(&o.world)
