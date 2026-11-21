@@ -485,6 +485,11 @@ impl Client {
             self.prev_eye = self.source.view().pose.eye;
             let (place, eye, fwd) = (self.source.view().place.clone(), self.cam.eye, self.cam.forward());
             let intents = self.interior.take_door(self.input.take_tick(), place.as_ref(), eye, fwd);
+            // online, a press on a room's person opens their window (hosts/interior people)
+            let met = self.interior.take_met();
+            if let (Some(m), Some(o)) = (met, self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>()) {
+                o.met(m);
+            }
             self.source.tick(TICK, &self.combat.fight.swing_of(&intents));
             frame_intents.extend(intents);
             self.sprites.observe(&self.source.view().mobiles);
