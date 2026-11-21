@@ -27,6 +27,7 @@ pub mod panes;
 pub mod samples;
 pub mod social;
 pub mod systems;
+pub mod trade_rules; // pkg-panels-trade
 pub mod uicards;
 pub mod worldui;
 

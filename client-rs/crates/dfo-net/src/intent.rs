@@ -296,7 +296,9 @@ impl NetWorld {
     /// The account requests the net thread owes the service now, oldest first (the staff box's ask and its OKs, which
     /// src/net/staffMessages.js sends at once, no press needed): send each, and hand its answer to [`NetWorld::heard_account`].
     pub fn take_account_asks(&mut self) -> Vec<ui::Ask> {
-        self.staff.take_asks()
+        let mut asks = self.staff.take_asks();
+        asks.extend(self.trade.take_asks()); // pkg-panels-trade
+        asks
     }
 
     /// The service's answer (`call`'s `{ ok, data }`) to one of [`NetWorld::take_account_asks`]' requests: the staff
@@ -590,7 +592,8 @@ impl NetWorld {
             }
             // src/scenes/world.js link.onAmap: a party mate's rows, merged only into the dungeon I stand in (mergePartyAutomap)
             relay::Event::Feature { on: on @ "onEg", args } => {
-                self.trade.heard_relay(on, args); // pkg-panels-trade
+                self.trade.heard_relay(on, args, self.sky.relay_now(self.wall));
+                // pkg-panels-trade
             }
             relay::Event::Feature { on: "onAmap", args } => {
                 let acct = args.first().and_then(|a| a.as_str()).unwrap_or("");

@@ -4,10 +4,14 @@
 
 use dfo_intent::WorldSource;
 use dfo_net::intent::NetWorld;
-use dfo_net::ui::inbound_trade::{eg_run, market_rows, market_total, MarketRowIn};
+use dfo_net::ui::inbound_trade::{market_rows, market_total, MarketRowIn};
 use dfo_ui_social::broker::{BrokerOffer, BrokerPick, BrokerState};
 use dfo_ui_social::market::{MarketQuery, MarketRead, MarketRow, MarketSection, MarketState, MarketView};
-use dfo_ui_world::elitegates::{board_text, BoardState, BoardView, EgHud, StartModel, StartState, StartTile};
+use dfo_ui_world::elitegates::{BoardState, BoardView, StartModel, StartState};
+
+use super::trade_rules::eg::{eg_board_view, eg_start_model};
+use super::trade_rules::eg_hud::eg_hud_model;
+use super::trade_rules::market::{arrival_text, road_lines, sections_of};
 use serde_json::Value;
 
 use super::netfeed::PaneRows;
@@ -29,8 +33,8 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
             next: r.next,
             price: r.price,
             region: r.region,
-            // shortcut: the courier's road is not in the read's row; a Buy goes without it until the hubs' roads are read
-            road: None,
+            // marketTab.js courierOf: the row's own road (`row.road.road`), as the service sent it
+            road: r.road,
             mine: r.mine,
         })
         .collect();
@@ -43,7 +47,11 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     };
     let items = rows.entity.and_then(|e| e.get("items")).cloned().unwrap_or(Value::Null);
     let silver = rows.entity.and_then(|e| e.get("marks")).and_then(Value::as_i64).unwrap_or(0);
-    feed.market = Some(Box::new(LiveMarket { read, total, silver }));
+    let now_s = world.sky_clock().0 / 1000.0;
+    let data = t.market.as_ref().map(|(d, _)| d.clone());
+    let region = world.books.social.region.unwrap_or(-1);
+    let road = data.as_ref().map(|d| road_lines(d, world.books.social.character.as_deref(), now_s)).unwrap_or_default();
+    feed.market = Some(Box::new(LiveMarket { read, total, silver, data, region, now_s, road }));
     // the Broker (src/ui/brokerWindow.js): the purse is the pack's Sigil Stones, spendable and locked
     use dfo_tail::sigil::broker as sb;
     let count = |locked| sb::stone_count_of(&items, &sb::stones_locked(&items, locked)) as i64;
@@ -54,27 +62,32 @@ pub fn fill_trade(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     // the Elite Breach's windows open from the start's door word (NetWorld::set_door)
     let door = world.player().and_then(|p| p.door.clone());
     let eg_door = matches!(door.as_deref(), Some("egstart" | "egboard"));
-    feed.eg_start =
-        eg_door.then(|| Box::new(LiveStart { wager: world.books.world.eg_wager.clone() }) as Box<dyn StartState>);
-    feed.eg_board = eg_door.then(|| Box::new(LiveBoards) as Box<dyn BoardState>);
-    // the tracker card (egHud.js egHudModel's head) while a breach's word stands
-    feed.eg_hud = t.eg.as_ref().map(|v| {
-        let r = eg_run(v);
-        let clock = r.left_s.map(|s| format!("{}:{:02}", (s.max(0.0) / 60.0) as i64, (s.max(0.0) as i64) % 60));
-        EgHud {
-            kicker: "Elite Breach".into(),
-            title: if r.halls > 0 {
-                format!("Hall {} of {}", r.hall + 1, r.halls)
-            } else {
-                format!("Hall {}", r.hall + 1)
-            },
-            count: clock.unwrap_or_default(),
-            count_cls: dfo_ui_world::elitegates::eg_hud_count_class(r.ended, false, r.left_s.unwrap_or(0.0) * 1000.0)
-                .into(),
-            line: r.state,
-            company: r.company.join(", "),
-            ..EgHud::default()
-        }
+    // src/scenes/eliteGates/egClient.js askStart: the preflight asked as the door opens (keys, starts, Rehearsal)
+    let me = world.prof.account.clone().unwrap_or_default();
+    match door.as_deref() {
+        Some(d @ ("egstart" | "egboard")) => world.trade.ask_eg_start(d, std::slice::from_ref(&me)),
+        _ => world.trade.eg_door_shut(),
+    }
+    let t = world.trade.clone();
+    feed.eg_start = eg_door.then(|| {
+        Box::new(LiveStart(eg_start_model(
+            t.eg_starts.as_ref(),
+            &me,
+            &[(me.clone(), String::new())],
+            &world.books.world.eg_wager,
+            true,
+        ))) as Box<dyn StartState>
+    });
+    feed.eg_board = eg_door.then(|| Box::new(LiveBoards(t.eg_board.clone())) as Box<dyn BoardState>);
+    // the tracker card (egHud.js egHudModel) over the breach's folded words (egLink.js foldEg, dfo-net)
+    // shortcut: "in the Spire" is my company row's `in` mark on a live breach (the JS reads the scene standing in the
+    // breach's rooms); upgrade when the Spire's scene is on the net world.
+    let now = world.sky_clock().0;
+    feed.eg_hud = t.eg.as_ref().and_then(|e| {
+        let mine = (!me.is_empty()).then_some(me.as_str());
+        let in_spire = dfo_events::elite::link::eg_live_held(e)
+            && mine.is_some_and(|m| dfo_events::elite::link::eg_member_of(e, m)["in"] == Value::Bool(true));
+        eg_hud_model(e, mine, now, in_spire, false)
     });
     // shortcut: the Spire's HUD needs egSpireHud.js's model (1340 lines), unported; feed.spire stays None online
     feed.spire = None;
@@ -89,7 +102,15 @@ fn row_of(r: &MarketRowIn) -> MarketRow {
     let where_ = dfo_assets::maps::REGION_NAMES.get(r.region.max(0) as usize).map_or("", |n| n).to_string();
     MarketRow {
         name: if r.units > 1 { format!("{} x{}", r.name, r.units) } else { r.name.clone() },
-        cols: vec![format!("{price} each"), where_],
+        // marketTab.js: the courier's time on the row's road, or that none knows it (its fee is the pick's, in `ask`)
+        cols: vec![
+            format!("{price} each"),
+            where_,
+            match r.road_s {
+                Some(sec) => format!("courier {}", arrival_text(sec, 0.0)),
+                None => String::new(),
+            },
+        ],
         mine: r.mine,
         reports: r.reports,
         units: r.units.clamp(1, u32::MAX as i64) as u32,
@@ -101,16 +122,19 @@ struct LiveMarket {
     read: MarketRead,
     total: Option<u64>,
     silver: i64,
+    data: Option<Value>,
+    region: i64,
+    now_s: f64,
+    road: Vec<String>,
 }
 
 impl MarketState for LiveMarket {
     fn wallet(&self) -> String {
         format!("Your silver: {}", dfo_economy::market::marks_text(self.silver as f64))
     }
-    // shortcut: the courier list and My listings/Orders/History sections are not read yet (marketTab.js roadNode,
-    // sectionsOf); upgrade when marketBook's kept lists are ported.
+    // marketTab.js roadNode: what is on its way to this account (the read's `road`)
     fn road(&self) -> Vec<String> {
-        Vec::new()
+        self.road.clone()
     }
     fn read(&self, _q: &MarketQuery) -> MarketRead {
         self.read.clone()
@@ -137,8 +161,9 @@ impl MarketState for LiveMarket {
             _ => (String::new(), false),
         }
     }
-    fn sections(&self, _view: MarketView) -> Vec<MarketSection> {
-        Vec::new()
+    // marketTab.js mineNode, the orders view and historyNode over the read's answer
+    fn sections(&self, view: MarketView) -> Vec<MarketSection> {
+        sections_of(view, self.data.as_ref(), self.region, self.now_s)
     }
 }
 
@@ -166,30 +191,21 @@ impl BrokerState for LiveBroker {
     }
 }
 
-struct LiveStart {
-    wager: Vec<i64>,
-}
+// shortcut: the start window's members are me alone (egClient.js askStart reads the party's subs); upgrade when the
+// party's subs are on the net world.
+struct LiveStart(StartModel);
 
 impl StartState for LiveStart {
-    // egStartWindow.js egStartRows: Hall 1 always; shortcut: the keys and the deeper starts are the service's
-    // (accountEg keys/starts), not yet asked, so the window shows no keys
     fn model(&self) -> StartModel {
-        StartModel {
-            keys: 0,
-            rehearsal: true,
-            board: true,
-            starts: vec![StartTile { ew: 0, name: "Hall 1".into(), ..StartTile::default() }],
-            wager: self.wager.clone(),
-            ..StartModel::default()
-        }
+        self.0.clone()
     }
 }
 
-struct LiveBoards;
+struct LiveBoards(Option<Value>);
 
 impl BoardState for LiveBoards {
-    // shortcut: accountEg.board is not asked yet; the window reads as loading (egBoardWindow.js openEgBoard)
-    fn view(&self, _tab: &str) -> BoardView {
-        BoardView { note: board_text::READING.into(), ..BoardView::default() }
+    // egBoardWindow.js egBoardView over accountEg.board's answer (asked by the Boards press)
+    fn view(&self, tab: &str) -> BoardView {
+        eg_board_view(self.0.as_ref(), tab)
     }
 }

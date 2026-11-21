@@ -21,6 +21,14 @@ pub struct TradeInbound {
     pub market_busy: bool,
     /// The breach room's last projection (`onEg`'s first argument), None outside a breach.
     pub eg: Option<Value>,
+    /// The Elite Breach start's preflight answer (`/v1/eg/starts` `data`: keys, starts, rehearsal).
+    pub eg_starts: Option<Value>,
+    /// The boards' answer (`/v1/eg/board` `data`, or `{ error }`), None while read.
+    pub eg_board: Option<Value>,
+    /// The door word the preflight was last asked for (one ask a door's opening).
+    pub eg_asked_for: Option<String>,
+    /// The asks owed the service with no press (the preflight), sent through NetWorld::take_account_asks.
+    pub asks: Vec<Ask>,
 }
 
 impl TradeInbound {
@@ -36,6 +44,9 @@ impl TradeInbound {
     /// The service's answer (`{ ok, data }`) to an ask; whether it was one the trade panels read.
     // src/ui/marketTab.js load: `r.ok` keeps the data, else its words (and Retry)
     pub fn heard_account(&mut self, ask: &Ask, answer: &Value) -> bool {
+        if self.heard_eg(ask, answer) {
+            return true;
+        }
         if ask.path != MARKET_READ_PATH {
             return false;
         }
@@ -54,19 +65,289 @@ impl TradeInbound {
         true
     }
 
-    /// A relay word; whether it was the breach's. src/scenes/world.js online.onEg: the breach's room alone (the relay
-    /// already holds it to the room this page stands in, relay/frames.rs).
-    pub fn heard_relay(&mut self, on: &str, args: &[Value]) -> bool {
+    /// src/scenes/eliteGates/egClient.js askStart: the start window's preflight, asked once as its door opens, for me
+    /// and my party (`members`, me first, eight at most). // shortcut: egClient asks for the party's subs too; here the
+    /// caller passes what it knows (me alone until the party's subs are on the net world).
+    pub fn ask_eg_start(&mut self, door: &str, members: &[String]) {
+        if self.eg_asked_for.as_deref() == Some(door) {
+            return;
+        }
+        self.eg_asked_for = Some(door.to_string());
+        let subs: Vec<Value> = members.iter().take(8).map(|m| Value::String(m.clone())).collect();
+        if let Ok(a) = crate::account_routes::account_eg_starts(&Value::Array(subs)) {
+            self.asks.push(a);
+        }
+    }
+
+    /// The door shut: the next opening asks again.
+    pub fn eg_door_shut(&mut self) {
+        self.eg_asked_for = None;
+    }
+
+    /// The asks owed the service, oldest first.
+    pub fn take_asks(&mut self) -> Vec<Ask> {
+        std::mem::take(&mut self.asks)
+    }
+
+    // src/scenes/eliteGates/egClient.js askStart (the preflight's answer) and egBoardWindow.js openEgBoard (the boards'
+    // answer, or its refusal as `{ error }`)
+    fn heard_eg(&mut self, ask: &Ask, answer: &Value) -> bool {
+        let ok = answer.get("ok") == Some(&Value::Bool(true));
+        let data = answer.get("data").cloned().unwrap_or(Value::Null);
+        match ask.path.as_str() {
+            "/v1/eg/starts" | "/v1/eg/keys" => {
+                if ok {
+                    let mut kept = self.eg_starts.take().unwrap_or_else(|| serde_json::json!({}));
+                    if let (Some(k), Some(o)) = (data.as_object(), kept.as_object_mut()) {
+                        for (key, v) in k {
+                            o.insert(key.clone(), v.clone());
+                        }
+                    }
+                    self.eg_starts = Some(kept);
+                }
+                // the open, the claim and the find take their keys elsewhere; this only keeps the balance shown
+                false
+            }
+            "/v1/eg/board" => {
+                self.eg_board = Some(if ok {
+                    data
+                } else {
+                    serde_json::json!({ "error": answer.get("error").and_then(Value::as_str).unwrap_or("server") })
+                });
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// A relay word; whether it was the breach's. src/scenes/world.js online.onEg: each word folded into the breach's
+    /// state (src/net/eliteGates/egLink.js foldEg) at the relay's clock `now`.
+    pub fn heard_relay(&mut self, on: &str, args: &[Value], now: f64) -> bool {
         if on != "onEg" {
             return false;
         }
-        match args.first() {
-            Some(v) if v.is_object() => self.eg = Some(v.clone()),
-            _ => self.eg = None,
+        if let Some(w) = args.first().filter(|v| v.is_object()) {
+            let s = self.eg.take().unwrap_or_else(eg_state_empty);
+            self.eg = Some(fold_eg(s, w, now));
         }
         true
     }
 }
+
+/// egLink.js EG_STATE_EMPTY (the fight's own lists aside: see [`fold_eg`]).
+pub fn eg_state_empty() -> Value {
+    serde_json::from_str(EG_STATE_EMPTY).unwrap_or_default()
+}
+
+const EG_STATE_EMPTY: &str = r#"{
+        "call": null, "b": null, "seed": 0, "egv": 0, "op": 0, "wk": 0, "h": 0, "sg": "wait", "sa": 0, "su": 0, "cl": 0,
+        "ca": 0, "hw": 0, "dn": 0, "tm": 0, "co": [], "rd": 0, "rh": 0, "dg": 0, "end": null, "dc": [], "nx": [], "pr": "",
+        "wg": [], "td": "", "sr": [], "geo": 0, "ms": [], "ca2": "", "mm": [], "rp": 0, "sp": 0, "as": [],
+        "fight": {"h": 0, "wk": 0, "mk": [], "pg": {}, "says": [], "bodies": []},
+        "offer": null, "tally": {}, "asked": {}, "got": [], "rises": [], "pings": [], "heals": [], "pz": null,
+        "falls": [], "redoubt": null, "no": null, "heardAt": 0, "site": null, "ds": [], "chart": null
+    }"#;
+
+// egLink.js FIGHT_WORDS
+const FIGHT_WORDS: [&str; 13] =
+    ["efs", "ead", "emv", "ehp", "edie", "efl", "eb", "ecut", "etx", "emk", "eph", "efell", "esay"];
+
+fn keep_last(list: &Value, item: Value, n: usize) -> Value {
+    let mut v = list.as_array().cloned().unwrap_or_default();
+    v.push(item);
+    let skip = v.len().saturating_sub(n);
+    Value::Array(v.into_iter().skip(skip).collect())
+}
+
+/// egLink.js foldEg: one word folded into the breach's state. // shortcut: the fight's words (egLink.js foldFight, the
+/// bodies' wire) keep only the hall, its wake, its marks (`emk`) and its progress (`efs`'s `pg`); upgrade when egBodies.js
+/// is ported for the Spire's own HUD.
+pub fn fold_eg(mut s: Value, w: &Value, now: f64) -> Value {
+    use serde_json::json;
+    let k = w.get("k").and_then(Value::as_str).unwrap_or("");
+    let g = |f: &str| w.get(f).cloned().unwrap_or(Value::Null);
+    let set = |s: &mut Value, f: &str, v: Value| {
+        if let Some(o) = s.as_object_mut() {
+            o.insert(f.to_string(), v);
+        }
+    };
+    let stage = |s: &mut Value| {
+        for f in ["h", "sg", "sa", "su", "cl", "ca", "hw", "dn"] {
+            set(s, f, g(f));
+        }
+        set(s, "tm", w.get("tm").cloned().filter(|v| !v.is_null()).unwrap_or(json!(0)));
+    };
+    let empty_fight = || json!({"h": 0, "wk": 0, "mk": [], "pg": {}, "says": [], "bodies": []});
+    if FIGHT_WORDS.contains(&k) {
+        let mut f = s["fight"].clone();
+        if k != "efs" && k != "esay" && f["h"].as_f64().unwrap_or(0.0) != 0.0 && f["h"] != s["h"] {
+            f = empty_fight();
+        }
+        match k {
+            "efs" => {
+                f = empty_fight();
+                set(&mut f, "h", g("h"));
+                set(&mut f, "wk", g("wk"));
+                set(&mut f, "pg", w.get("pg").cloned().filter(Value::is_object).unwrap_or(json!({})));
+            }
+            "emk" => set(&mut f, "mk", w.get("mk").cloned().filter(Value::is_array).unwrap_or(json!([]))),
+            "esay" => {
+                let says = keep_last(&f["says"], json!({"w": g("w"), "at": now}), EG_SAYS_KEPT);
+                set(&mut f, "says", says);
+            }
+            _ => {}
+        }
+        set(&mut s, "fight", f);
+        set(&mut s, "heardAt", json!(now));
+        return s;
+    }
+    let live_held = dfo_events::elite::link::eg_live_held(&s);
+    match k {
+        "call" => {
+            if s["b"] == w["b"] || live_held {
+                set(&mut s, "call", w.clone());
+            } else {
+                s = eg_state_empty();
+                set(&mut s, "call", w.clone());
+                for f in ["b", "seed", "op", "rh"] {
+                    set(&mut s, f, g(f));
+                }
+            }
+        }
+        "st" => {
+            let same = s["b"] == w["b"];
+            let mut n = if same { s.clone() } else { eg_state_empty() };
+            if !same {
+                set(&mut n, "call", Value::Null);
+            }
+            for f in [
+                "b", "seed", "egv", "op", "wk", "co", "rd", "rh", "dg", "end", "dc", "pr", "wg", "td", "sr", "geo",
+                "ms", "ca2", "mm", "rp", "sp", "as",
+            ] {
+                set(&mut n, f, g(f));
+            }
+            stage(&mut n);
+            set(&mut n, "nx", w.get("nx").cloned().filter(|v| !v.is_null()).unwrap_or(json!([])));
+            set(&mut n, "ds", w.get("ds").cloned().filter(|v| !v.is_null()).unwrap_or(json!([])));
+            let site = w.get("site").cloned().filter(|v| !v.is_null());
+            set(&mut n, "site", site.unwrap_or(if same { s["site"].clone() } else { Value::Null }));
+            if !(same && s["fight"]["h"] == w["h"]) {
+                set(&mut n, "fight", empty_fight());
+            }
+            s = n;
+        }
+        "sg" => {
+            if w["h"] != s["h"] {
+                set(&mut s, "dg", json!(0));
+            }
+            if w["h"] != s["fight"]["h"] {
+                set(&mut s, "fight", empty_fight());
+            }
+            stage(&mut s);
+            if w["sg"] != "rest" {
+                set(&mut s, "offer", Value::Null);
+            }
+        }
+        "co" => set(&mut s, "co", g("co")),
+        "fall" => {
+            let f = keep_last(
+                &s["falls"],
+                json!({"s": g("s"), "n": g("n"), "at": g("at"), "fin": g("fin")}),
+                EG_FALLS_KEPT,
+            );
+            set(&mut s, "falls", f);
+        }
+        "rd" => {
+            set(&mut s, "rd", g("w"));
+            let r = json!({"w": g("w"), "h": g("h"), "at": g("at"), "cl": g("cl"), "g": g("g"), "v": g("v"), "cov": g("cov")});
+            set(&mut s, "redoubt", r);
+            if !g("dm").is_null() {
+                set(&mut s, "chart", json!({"at": g("at"), "h": g("h"), "dm": g("dm")}));
+            }
+        }
+        "end" => {
+            set(&mut s, "end", g("why"));
+            set(&mut s, "sg", json!("end"));
+            set(&mut s, "offer", Value::Null);
+            set(&mut s, "as", json!([]));
+            if w["ds"].as_array().is_some_and(|d| !d.is_empty()) {
+                set(&mut s, "ds", g("ds"));
+            }
+            if !g("dm").is_null() {
+                let h = s["h"].clone();
+                set(&mut s, "chart", json!({"at": g("at"), "h": h, "dm": g("dm")}));
+            }
+        }
+        "no" => set(&mut s, "no", g("m")),
+        "offer" => {
+            let ok = w["v"].as_array().is_some_and(|v| !v.is_empty()) && w["n"].as_f64().is_some_and(|n| n > 0.0);
+            set(&mut s, "offer", if ok { json!({"v": g("v"), "n": g("n"), "at": now}) } else { Value::Null });
+        }
+        "ask" => {
+            let mut a: Vec<Value> = s["as"].as_array().cloned().unwrap_or_default();
+            a.retain(|x| x[0] != w["q"]);
+            a.push(json!([g("q"), g("o"), g("until")]));
+            set(&mut s, "as", Value::Array(a));
+        }
+        "asked" => {
+            let mut a: Vec<Value> = s["as"].as_array().cloned().unwrap_or_default();
+            a.retain(|x| x[0] != w["q"]);
+            set(&mut s, "as", Value::Array(a));
+            if let (Some(q), Some(o)) = (w["q"].as_str(), s.get_mut("asked").and_then(Value::as_object_mut)) {
+                o.insert(q.to_string(), g("r"));
+            }
+        }
+        "tally" => {
+            if let (Some(q), Some(o)) = (w["q"].as_str(), s.get_mut("tally").and_then(Value::as_object_mut)) {
+                o.insert(q.to_string(), g("v"));
+            }
+        }
+        "egot" => {
+            let got = keep_last(&s["got"], json!({"w": g("w"), "at": now}), 8);
+            set(&mut s, "got", got);
+        }
+        "run" => {
+            let mut ms: Vec<Value> = s["ms"].as_array().cloned().unwrap_or_default();
+            ms.retain(|r| r[0] != w["r"][0]);
+            ms.push(g("r"));
+            set(&mut s, "ms", Value::Array(ms));
+        }
+        "rise" | "eping" | "eheal" | "pz" => {
+            // the screen's flashes (rises, pings, heals) and the orrery's stones: kept for the Spire's HUD
+            let mut item = w.clone();
+            set(&mut item, "at", json!(now));
+            let (list, n) = match k {
+                "rise" => ("rises", 4),
+                "eping" => ("pings", 16),
+                "eheal" => ("heals", 6),
+                _ => ("", 0),
+            };
+            if n > 0 {
+                let kept = keep_last(&s[list], item, n);
+                set(&mut s, list, kept);
+            } else {
+                set(&mut s, "pz", item);
+                let mut pg = s["fight"]["pg"].clone();
+                if !pg.is_object() {
+                    pg = json!({});
+                }
+                for f in ["st", "f", "lit"] {
+                    set(&mut pg, f, g(f));
+                }
+                if let Some(f) = s.get_mut("fight") {
+                    set(f, "pg", pg);
+                }
+            }
+        }
+        _ => return s,
+    }
+    set(&mut s, "heardAt", json!(now));
+    s
+}
+
+/// egLink.js EG_FALLS_KEPT and EG_SAYS_KEPT.
+pub const EG_FALLS_KEPT: usize = 8;
+pub const EG_SAYS_KEPT: usize = 12;
 
 /// One market row as the service sends it (src/ui/marketTab.js materialRow, pieceRow, goodRow).
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -82,6 +363,9 @@ pub struct MarketRowIn {
     pub reports: Option<u64>,
     /// An auction's next bid (`a.next`).
     pub next: Option<i64>,
+    /// The courier's road from the board's hub, map pixels (`row.road.road`; marketTab.js courierOf), and its seconds.
+    pub road: Option<f64>,
+    pub road_s: Option<f64>,
 }
 
 /// The rows of a market read's answer (`data.rows`, an auction view's `data.auctions`).
@@ -110,47 +394,14 @@ fn market_row(r: &Value) -> Option<MarketRowIn> {
         mine: r.get("mine") == Some(&Value::Bool(true)),
         reports: r.get("reports").and_then(Value::as_u64),
         next: n("next"),
+        road: r.get("road").and_then(|x| x.get("road")).and_then(Value::as_f64),
+        road_s: r.get("road").and_then(|x| x.get("seconds")).and_then(Value::as_f64),
     })
 }
 
 /// A paged view's total (`data.total`).
 pub fn market_total(data: &Value) -> Option<u64> {
     data.get("total").and_then(Value::as_u64)
-}
-
-/// The breach's projection as the tracker card reads it: (the hall, the halls' count, the state word, the members'
-/// names, the seconds the breach still stands). src/ui/eliteGates/egHud.js egHudModel's head.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct EgRun {
-    pub hall: i64,
-    pub halls: i64,
-    pub state: String,
-    pub company: Vec<String>,
-    pub left_s: Option<f64>,
-    pub ended: bool,
-}
-
-/// The projection's head. // shortcut: the head of egLink.js's fold only (hall, state, company, clock); the stage
-/// lines, objective and decrees wait on the fold's port (egLink.js fold, egHud.js stageLines).
-pub fn eg_run(v: &Value) -> EgRun {
-    let n = |k: &str| v.get(k).and_then(Value::as_i64);
-    let state = v.get("state").or_else(|| v.get("phase")).and_then(Value::as_str).unwrap_or("").to_string();
-    let company = v
-        .get("company")
-        .or_else(|| v.get("members"))
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|m| m.get("name").and_then(Value::as_str).or_else(|| m.as_str()).map(str::to_string))
-        .collect();
-    EgRun {
-        hall: n("hall").unwrap_or(0),
-        halls: n("halls").unwrap_or(0),
-        ended: v.get("end").is_some_and(|e| !e.is_null()) || state == "ended",
-        state,
-        company,
-        left_s: v.get("left").and_then(Value::as_f64),
-    }
 }
 
 #[cfg(test)]
@@ -186,10 +437,32 @@ mod tests {
     #[test]
     fn the_breach_word_is_kept_until_it_ends() {
         let mut t = TradeInbound::default();
-        assert!(t.heard_relay("onEg", &[json!({"hall": 2, "halls": 5, "state": "fight", "company": [{"name": "A"}]})]));
-        let r = eg_run(t.eg.as_ref().unwrap());
-        assert_eq!((r.hall, r.halls, r.company.len(), r.ended), (2, 5, 1, false));
-        assert!(t.heard_relay("onEg", &[Value::Null]) && t.eg.is_none());
-        assert!(!t.heard_relay("onChat", &[]));
+        let st = json!({"k": "st", "b": "B1", "h": 3, "sg": "trial", "co": [["me", "A", 1, 1, 0, 1]], "cl": 60000});
+        assert!(t.heard_relay("onEg", &[st], 5.0));
+        let e = t.eg.clone().unwrap();
+        assert_eq!((e["h"].as_i64(), e["sg"].as_str(), e["heardAt"].as_f64()), (Some(3), Some("trial"), Some(5.0)));
+        t.heard_relay("onEg", &[json!({"k": "sg", "h": 4, "sg": "closing", "su": 9})], 6.0);
+        assert_eq!(t.eg.as_ref().unwrap()["h"], 4);
+        t.heard_relay("onEg", &[json!({"k": "end", "why": "cleared"})], 7.0);
+        assert_eq!(t.eg.as_ref().unwrap()["sg"], "end");
+        // a call of another breach while this one ended starts the state over
+        t.heard_relay("onEg", &[json!({"k": "call", "b": "B2", "op": 1})], 8.0);
+        assert_eq!(t.eg.as_ref().unwrap()["b"], "B2");
+        assert!(!t.heard_relay("onChat", &[], 0.0));
+    }
+
+    #[test]
+    fn the_breach_preflight_is_asked_once_a_door_and_kept() {
+        let mut t = TradeInbound::default();
+        t.ask_eg_start("egstart", &["me".into()]);
+        t.ask_eg_start("egstart", &["me".into()]);
+        let asks = t.take_asks();
+        assert_eq!(asks.len(), 1);
+        assert_eq!(asks[0].path, "/v1/eg/starts");
+        t.heard_account(&asks[0], &json!({"ok": true, "data": {"keys": 3, "starts": {"me": [0, 2]}}}));
+        assert_eq!(t.eg_starts.as_ref().unwrap()["keys"], 3);
+        let b = crate::account_routes::account_eg_board().unwrap();
+        assert!(t.heard_account(&b, &json!({"ok": false, "error": "busy"})));
+        assert_eq!(t.eg_board.as_ref().unwrap()["error"], "busy");
     }
 }
