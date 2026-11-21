@@ -326,6 +326,8 @@ pub struct GatherHost {
     acts_started: u64,
     /// The Marks book's balance and day's counts as the harvests' finds and strikes told them (marksBook.js).
     marks: dfo_rulesp::marks_lines::MarksState,
+    /// The Motherlodes as the strikes' answers told them (motherlodeBook.js heard / refused).
+    pub lodes: mine::Lodes,
 }
 
 impl Default for GatherHost {
@@ -345,6 +347,7 @@ impl Default for GatherHost {
             pose: GatherPose::new(),
             acts_started: 0,
             marks: dfo_rulesp::marks_lines::MarksState { balance: Value::Null, open: Value::Null, today: Value::Null },
+            lodes: mine::Lodes::default(),
         }
     }
 }
@@ -363,8 +366,8 @@ impl GatherHost {
     }
 
     /// `findTarget`: the node in the aim cone nearest the look.
-    fn find_target(f: &GatherFrame, rows: &dyn GatherRows) -> Option<(Node, f64)> {
-        let nodes = rows.nodes();
+    fn find_target(f: &GatherFrame, rows: &dyn GatherRows, lodes: &mine::Lodes) -> Option<(Node, f64)> {
+        let nodes: Vec<Node> = rows.nodes().into_iter().filter(|n| lodes.stands(n)).collect();
         let aim: Vec<Aimable> = nodes
             .iter()
             .map(|n| Aimable {
@@ -508,6 +511,9 @@ impl GatherHost {
                 _ if r["error"].as_str() == Some("lapsed") => Answer::Lapsed,
                 _ => Answer::Refused(r["error"].as_str().map(str::to_string)),
             };
+            if let Some(e) = r["error"].as_str() {
+                self.lodes.refused(&h.node, e);
+            }
             let events = p.fall.answered(&answer, &Self::node_now(rows, &h.node, p.harvest));
             self.fallen(&events);
         }
@@ -602,6 +608,7 @@ impl GatherHost {
             // gatherHost.js SILVER-FINDS: a find's line where no card stands (the balance kept either way); a
             // Motherlode's `marks` is its strike (mineHost.js answered, marksBook.js strikeLine)
             let lode = dfo_trades::bounty::js::truthy(d.get("motherlode"));
+            self.lodes.heard(d);
             if let Some(m) = d.get("marks").filter(|m| !m.is_null()) {
                 let line = if lode { self.marks.strike_line(m, "lode") } else { self.marks.find_line(m, "gather") };
                 if let Some(line) = line.filter(|l| !l.is_empty() && !hauled) {
@@ -700,7 +707,7 @@ impl GatherHost {
         }
         self.pose.frame(None);
         out.pose = self.pose.fields(None);
-        self.target = if f.live { Self::find_target(f, rows) } else { None };
+        self.target = if f.live { Self::find_target(f, rows, &self.lodes) } else { None };
         if let Some((t, pitch)) = &self.target {
             let plans = rows_for(t, rows, Some(*pitch));
             let ready: Vec<&Plan> = plans.iter().filter(|p| p.ready).collect();
@@ -845,8 +852,8 @@ mod tests {
         aside.key = "herb:1:2:3:1".into();
         let f = GatherFrame { eye: [0.0, 0.3, 0.0], fwd: [0.0, 0.0, 1.0], live: true, ..Default::default() };
         let rows = Walled(vec![ahead.clone(), aside.clone()]);
-        let (t, _) = GatherHost::find_target(&f, &rows).expect("the one seen");
+        let (t, _) = GatherHost::find_target(&f, &rows, &Default::default()).expect("the one seen");
         assert_eq!(t.key, aside.key, "the nearer the look is behind the wall");
-        assert!(GatherHost::find_target(&f, &Walled(vec![ahead])).is_none());
+        assert!(GatherHost::find_target(&f, &Walled(vec![ahead]), &Default::default()).is_none());
     }
 }
