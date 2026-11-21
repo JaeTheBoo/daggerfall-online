@@ -624,6 +624,12 @@ impl Client {
             let targets = self.combat.gs.game.pool.loot_targets(feet, &shut);
             self.windows.corpse.window.hear(&frame_intents, &targets);
             self.gs.asks.extend(self.windows.corpse.window.drain());
+            if let Some(o) = self.source.as_any_mut().downcast_mut::<crate::online::OnlineWorld>() {
+                for (from, d) in o.driver.body_answers.drain(..) {
+                    self.dungeon.bodies.answer_frame(&from, &d);
+                }
+                o.driver.body_peeks.append(&mut self.dungeon.last.peeks);
+            }
         }
         let gs_hosts = &mut self.combat.gs;
         let lane = gs_hosts.hosts.loot.lane_mut();
