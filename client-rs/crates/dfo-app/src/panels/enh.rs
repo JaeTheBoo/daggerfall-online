@@ -833,6 +833,8 @@ fn menu_act(d: &mut MenuData, r: MenuRequest, skin: Skin, store: &Store) -> Resu
         // shortcut: All off with its Restore, a row's own door (an open row) and the bindings are the classic settings
         // screen's; upgrade with the Features tiles' classic segments.
         MenuRequest::Search => s.searching = true,
+        // a row's own door: the Overhauls link is the menu's own page (settingsPane.js openRow 'link:overhauls')
+        MenuRequest::RowAct(ref k) if k == "link:overhauls" => d.section = Section::Overhauls,
         MenuRequest::CategoryCard
         | MenuRequest::RowAct(_)
         | MenuRequest::AllOff
