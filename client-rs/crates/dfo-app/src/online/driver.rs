@@ -767,6 +767,9 @@ impl Driver {
             // shortcut: the relay session's named sends (send_social, send_eg ...) are not dispatched by name yet;
             // wire each when its window is driven online.
             UiRoute::RelaySend { .. } => {}
+            // verbs: shortcut: the realm home's act socket (realmHome.js `act`, a `{t:'do'}` frame) is not ported, so
+            // a realm act goes nowhere yet; upgrade when the home's link is.
+            UiRoute::Act { .. } => {}
             UiRoute::Window | UiRoute::Local(_) | UiRoute::Unported(_) | UiRoute::Refused => {}
         }
     }
