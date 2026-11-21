@@ -205,17 +205,22 @@ impl GsHostsHere {
             };
             self.hosts.route(ev, &ctx, &mut self.game, send);
         }
+        let mut said = Vec::new();
         if let Some(s) = self.session.as_mut() {
             for f in &sent {
                 s.send_frame(f);
             }
+            said = s.take_said();
         }
         self.told.events = std::mem::take(&mut self.game.told);
-        self.feel_frame(now, feed, out);
+        // the feel notes the frames this step said and heard on the session (combatFeelHost.js `said`, `heard`)
+        let heard: Vec<Value> =
+            events.iter().filter_map(|e| if let GsEvent::Frame(f) = e { Some(f.clone()) } else { None }).collect();
+        self.feel_frame(now, feed, &said, &heard, out);
     }
 
     /// src/scenes/combatFeelHost.js: the feel's frame time, the frames it notes, its round trip asked, its readout.
-    fn feel_frame(&mut self, now: f64, feed: &GsFeed, out: &mut Out) {
+    fn feel_frame(&mut self, now: f64, feed: &GsFeed, said: &[Value], heard: &[Value], out: &mut Out) {
         if !self.feel_asked {
             return;
         }
@@ -224,10 +229,10 @@ impl GsHostsHere {
             feel.frame(now - t, now);
         }
         self.last_ms = Some(now);
-        for f in &feed.said {
+        for f in feed.said.iter().chain(said) {
             feel.said(f, now);
         }
-        for f in &feed.heard {
+        for f in feed.heard.iter().chain(heard) {
             feel.heard(f, now);
         }
         if let Some(a) = feel.due(now) {
