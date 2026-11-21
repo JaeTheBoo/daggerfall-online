@@ -58,13 +58,14 @@ fn saved_switches() -> &'static dfo_realm::settings::mods::ModStore {
     })
 }
 
-/// placeHere's town: an exterior stood on a town's pixel (`isTownEntry`), named as the map names it.
-// shortcut: inside a building, and past the Bay (MAPS.BSA holds no row there), no town is read.
+/// placeHere's town (world.js `town: (h) => ...`): an exterior stood on a town's pixel (`isTownEntry`). On the Bay the
+/// map names it; past the Bay the world's own places do (a capital's slice, an Arena city, town or village).
+// shortcut: inside a building no town is read.
 /// The pixel last read and its town.
 type TownAt = ((i32, i32), Option<Value>);
 
 fn town_here(place: &dfo_intent::Place) -> Option<Value> {
-    let dfo_intent::Place::Exterior { px, py, .. } = place else { return None };
+    let dfo_intent::Place::Exterior { px, py, region, location } = place else { return None };
     // read once a pixel: the map file is not read again while the player stands on it
     thread_local! {
         static AT: std::cell::RefCell<Option<TownAt>> = const { std::cell::RefCell::new(None) };
@@ -74,12 +75,45 @@ fn town_here(place: &dfo_intent::Place) -> Option<Value> {
         match &*c {
             Some((k, v)) if *k == (*px, *py) => v.clone(),
             _ => {
-                let v = town_at_pixel(*px, *py);
+                let v = if dfo_travel::world::in_bay(f64::from(*px), f64::from(*py)) {
+                    town_at_pixel(*px, *py)
+                } else {
+                    town_past_the_bay(*px, *py, region, location)
+                };
                 *c = Some(((*px, *py), v.clone()));
                 v
             }
         }
     })
+}
+
+/// The world's places past the Bay (dfo-scene's bake, as worldPlaces' `tesa` rows stand them), read once.
+fn past_bay() -> Option<&'static dfo_scene::places::PlacesBake> {
+    static BAKE: std::sync::OnceLock<Option<dfo_scene::places::PlacesBake>> = std::sync::OnceLock::new();
+    BAKE.get_or_init(|| dfo_scene::places::PlacesBake::load_default().ok()).as_ref()
+}
+
+/// pastBayRows.js's row on (px, py) as placeHere's town: a capital's slice (a TownCity, its map id capitalPlaceId)
+/// or an Arena place (arenaPlaceId; every kind a town). The region is the province; the name the place's, else the
+/// name the server gave the place stood.
+fn town_past_the_bay(px: i32, py: i32, region: &str, location: &str) -> Option<Value> {
+    town_in(past_bay()?, px, py, region, location)
+}
+
+fn town_in(bake: &dfo_scene::places::PlacesBake, px: i32, py: i32, region: &str, location: &str) -> Option<Value> {
+    use dfo_rulesg::past_bay_rows::capital_place_id;
+    let or = |a: &str, b: &str| if a.is_empty() { b.to_string() } else { a.to_string() };
+    if let Some((k, s, _, _)) = bake.capital_on(px, py) {
+        let d = &dfo_scene::places::CAPITALS[k].dims;
+        let centre = (d.my * d.w + d.mx) as usize;
+        let so = if s == centre { 0 } else { 1 + if s < centre { s } else { s - 1 } };
+        let key = dfo_scene::places::CAPITALS[k].key;
+        return Some(serde_json::json!({ "region": or(region, key), "loc": or(location, key),
+            "mapId": capital_place_id(k as f64, so as f64) }));
+    }
+    let p = bake.arena_on(px, py)?;
+    Some(serde_json::json!({ "region": or(region, &p.province), "loc": or(location, &p.name),
+        "mapId": dfo_scene::places::arena_place_id(p) }))
 }
 
 fn town_at_pixel(px: i32, py: i32) -> Option<Value> {
@@ -730,6 +764,21 @@ pub fn family_guide(model: Option<Model>, toll_share: f64) -> Vec<(String, Strin
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_seat_past_the_bay_is_the_world_place_stood() {
+        let bake = dfo_scene::places::PlacesBake::from_json(
+            r#"{"version":1,"capitals":[],"country":[],"arena":[{"bx":-862,"by":300,"province":"Skyrim",
+            "provinceIndex":3,"id":12,"kind":"town","name":"Riverwood","port":false,"climate":0,"look":0}]}"#,
+        )
+        .unwrap();
+        let t = town_in(&bake, -862, 300, "", "").expect("a town past the Bay");
+        assert_eq!((t["region"].as_str(), t["loc"].as_str()), (Some("Skyrim"), Some("Riverwood")));
+        assert!(t["mapId"].as_u64().is_some());
+        assert!(town_in(&bake, -861, 300, "", "").is_none());
+        // the server's names stand over the bake's
+        assert_eq!(town_in(&bake, -862, 300, "Skyrim", "Riverwood Hold").unwrap()["loc"], "Riverwood Hold");
+    }
 
     #[test]
     fn guide_numbers_are_the_laws() {
