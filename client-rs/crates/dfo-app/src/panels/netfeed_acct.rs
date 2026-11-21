@@ -6,7 +6,9 @@ use dfo_economy::bank::{ship_model_id, ship_price};
 use dfo_net::intent::NetWorld;
 use dfo_sysa::appearances as ap;
 use dfo_ui::hud::Art;
+use dfo_ui::inventory::ItemCell;
 use dfo_ui_desk::bank::{price_row, PurchaseRow};
+use dfo_ui_desk::itemmaker::{EnchantRow, ItemMakerState, MakerLabels, MakerTab, TAB_PAGES};
 use dfo_ui_systems::collections::{
     AccountStage, CollectionsState, Gathered, GatheredRow, LookGroup, LookRow, WardrobeEntry, WardrobeKind,
 };
@@ -25,6 +27,45 @@ pub fn fill_acct(feed: &mut Feed, _world: &mut NetWorld, rows: &PaneRows) {
     feed.collections = Some(Box::new(Looks::of(e)));
     feed.growth = Some(Box::new(Growth::of(e)));
     feed.bank = Some((true, ship_rows()));
+    feed.item_maker = Some(Box::new(Maker::of(e)));
+}
+
+/// src/ui/item/itemMakerWindow.js over the record: the pack through `itemMakerFilter` (inbound_acct), the gold label.
+// shortcut: no icons (the item art is the inventory screen's, not the feed's) and nothing selected; the window's own
+// pick, lists and costs are the app's once it holds the maker. Upgrade when the feed carries the item art.
+struct Maker {
+    tabs: [Vec<u32>; 4],
+    gold: f64,
+}
+
+impl Maker {
+    fn of(e: &Value) -> Self {
+        use dfo_net::ui::inbound_acct as ia;
+        let tab = |t: &str| ia::pack_items(e).filter(|i| ia::item_maker_filter(i, t)).map(ia::stack_count).collect();
+        Maker {
+            tabs: [tab("WeaponsAndArmor"), tab("MagicItems"), tab("ClothingAndMisc"), tab("Ingredients")],
+            gold: dfo_net::ui::inbound_acct::total_gold(e),
+        }
+    }
+}
+
+impl ItemMakerState for Maker {
+    fn items(&self, tab: MakerTab) -> Vec<ItemCell> {
+        let i = TAB_PAGES.iter().position(|t| *t == tab).unwrap_or(0);
+        self.tabs[i].iter().map(|&stack| ItemCell { icon: None, background: None, stack }).collect()
+    }
+    fn selected(&self) -> Option<ItemCell> {
+        None
+    }
+    fn powers(&self) -> Vec<EnchantRow> {
+        Vec::new()
+    }
+    fn side_effects(&self) -> Vec<EnchantRow> {
+        Vec::new()
+    }
+    fn labels(&self) -> MakerLabels {
+        MakerLabels { available_gold: (self.gold.max(0.0).trunc() as i64).to_string(), ..MakerLabels::default() }
+    }
 }
 
 /// src/ui/bankPurchaseWindow.js `rows` over SHIP_LIST (PopulatePriceList's ships arm): each ship type at its flat price.
@@ -55,13 +96,6 @@ fn name_of(it: &Value) -> String {
     it.get("name").and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
-/// src/systems/court.js `totalGoldAmount`, the purse alone.
-// shortcut: letters of credit are not counted (dfo-rulesd's total_gold_amount is not a dfo-app dependency). Upgrade
-// when dfo-app takes dfo-rulesd.
-fn total_gold_amount(e: &Value) -> f64 {
-    e.get("goldPieces").and_then(Value::as_f64).unwrap_or(0.0)
-}
-
 /// src/ui/wardrobe/wardrobeWindow.js `draw` and `card` over the record.
 struct Wardrobe {
     e: Value,
@@ -73,7 +107,7 @@ impl Wardrobe {
     fn of(e: &Value) -> Self {
         let table = equip_table(e);
         let pieces = ap::wardrobe_pieces(&table).into_iter().map(|(s, k)| (s, k, table[s].clone())).collect();
-        Wardrobe { e: e.clone(), gold: total_gold_amount(e), pieces }
+        Wardrobe { e: e.clone(), gold: dfo_net::ui::inbound_acct::total_gold(e), pieces }
     }
 }
 
