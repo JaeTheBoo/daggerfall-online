@@ -8,3 +8,4 @@ pub mod fish_cast;
 pub mod foe_traits;
 pub mod gather_pose;
 pub mod hunt_bodies;
+pub mod tree_fall;
