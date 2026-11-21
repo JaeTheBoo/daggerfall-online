@@ -323,6 +323,29 @@ fn local_play() {
     }
     leave(&mut r);
 
+    // pkg-screens: a tavern keeper's press stands the tavern's window at its door (worldModes.js openTavern)
+    let keepers: fn(&NpcRoute) -> bool = |r| *r == NpcRoute::Merchant { service: "tavern" };
+    let opened = r.relay_opened().len();
+    let pressed = press_door_to(&mut r, true, &kind(keepers));
+    let inside =
+        pressed && r.until(30, |r| r.online().room_at.is_some() && r.relay_opened().len() > opened && r.seat_open());
+    let door = |r: &Run| r.c.source.player().and_then(|p| p.door.clone());
+    let met = inside
+        && press_person(&mut r, &dict, keepers)
+        && r.until(5, |r| door(r).as_deref() == Some("tavern") && r.c.mounted.veiled());
+    for _ in 0..30 {
+        r.frame();
+    }
+    let shot = r.shot("tavern_open");
+    r.c.input.push(crate::panels::ask_named("tavern", "exit", Vec::new()));
+    let gone = met && r.until(5, |r| door(r).is_none());
+    all &= r.step(
+        "tavern_keeper",
+        met && gone,
+        json!({"pressed": pressed, "inside": inside, "met": met, "exit": gone, "shot": shot}),
+    );
+    leave(&mut r);
+
     // 6. spells from the book, readied and released by the attack press. Wizard's Fire flies as a missile; the town
     // holds no foe the server runs, so the JS sends it nowhere either (gsMagicHost.js cast: not counted here). Light
     // lands on the caster, so its release goes up as a `cast` frame.
