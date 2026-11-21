@@ -21,6 +21,29 @@ pub struct OpenBook {
     names: HashMap<String, String>,
     /// The profile being asked for, and its card once answered (`_profileAsk`, `onCard`'s `d.card`).
     asked: Option<(String, Option<Value>)>,
+    /// A door word a press asked for (`Some(None)`: the door shut), applied by the feed's fill through `set_door`.
+    door: Option<Option<String>>,
+    /// The town the board stands in: (region, location) names, its map id, its region index and its seat.
+    pub town: Option<Town>,
+    /// The board's last read (`accountBoard.read`): its data, or its refusal; None while unread.
+    pub board: Option<Result<Value, String>>,
+    /// The writs' last read (`accountProf.writs`), as the board's.
+    pub writs: Option<Result<Value, String>>,
+    /// The seat's standings (`accountSeats.standings`), as the board's.
+    pub standings: Option<Result<Value, String>>,
+    /// The last act's word (noticeWindow.js `word`): whether it went well, and the refusal named.
+    pub word: Option<(bool, String)>,
+    /// An act answered well: the board is read again (noticeWindow.js act: `deps.book.cached(map)`).
+    pub reread: bool,
+}
+
+/// The town a board stands in (world.js openNoticeBoard's `town`, `region`, `seatHere(town.mapId)`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Town {
+    pub names: (String, String),
+    pub map_id: Option<i64>,
+    pub region: Option<i64>,
+    pub seat: Option<Value>,
 }
 
 impl OpenBook {
@@ -53,8 +76,63 @@ impl OpenBook {
         self.names.get(peer).cloned().unwrap_or_else(|| "another player".into())
     }
 
+    /// A door word to open (`want_door(Some("broker"))`) or shut (None); the next feed fill sets it.
+    pub fn want_door(&mut self, door: Option<&str>) {
+        self.door = Some(door.map(str::to_string));
+    }
+
+    /// The door word asked since the last call, if any.
+    pub fn take_door(&mut self) -> Option<Option<String>> {
+        self.door.take()
+    }
+
+    /// An account answer this package reads: the board's, the writs' and the standings' reads, and the board's acts.
+    pub fn heard_account(&mut self, route: &str, answer: &Value) {
+        let ok = answer.get("ok") == Some(&Value::Bool(true));
+        let got = || match answer.get("data") {
+            Some(d) if ok => Ok(d.clone()),
+            _ => Err(answer.get("error").and_then(Value::as_str).unwrap_or("offline").to_string()),
+        };
+        match route {
+            "accountBoard.read" => self.board = Some(got()),
+            "accountProf.writs" => self.writs = Some(got()),
+            "accountSeats.standings" => self.standings = Some(got()),
+            // noticeWindow.js act: the act's word, the board read afresh after one that went well
+            r if r.starts_with("accountBoard.") => {
+                let why = answer.get("error").and_then(Value::as_str).unwrap_or("offline");
+                self.word = Some((ok, if ok { "Done.".into() } else { why.to_string() }));
+                self.reread |= ok;
+            }
+            _ => {}
+        }
+    }
+
     /// The presses of the peer menu and the profile card. None: not this package's screen.
     pub fn route(&mut self, ask: &UiAsk) -> Option<UiRoute> {
+        match (ask.screen.as_str(), ask.verb.as_str()) {
+            // egClient.js command: `/breach` opens the start window (askStart), `/breach board` the boards
+            ("chat", "Send") => {
+                let a = super::args::Args::new(&ask.args);
+                let text = a.field("text", 1).unwrap_or_default().trim().to_lowercase();
+                let mut words = text.split_whitespace();
+                if words.next() == Some("/breach") {
+                    match words.next() {
+                        None => self.want_door(Some("egstart")),
+                        Some("board" | "boards") => self.want_door(Some("egboard")),
+                        // the in-Spire words (pick, vote, home, ...) are the breach's own
+                        _ => return None,
+                    }
+                    return Some(UiRoute::Local("egClient.js command: the start window (askStart) or the boards"));
+                }
+                return None;
+            }
+            // the start window and the boards shut: the door ends, so the next `/breach` opens it again
+            ("egstart", "Close" | "Cancel") | ("egboard", "Close") => {
+                self.want_door(None);
+                return None;
+            }
+            _ => {}
+        }
         let peer = ask.args.first().cloned().unwrap_or_default();
         Some(match (ask.screen.as_str(), ask.verb.as_str()) {
             // world.js inspectPeer: the card asked of the peer (`online.sendCard({ to, ask: true })`)
