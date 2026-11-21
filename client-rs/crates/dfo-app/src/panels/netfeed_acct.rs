@@ -28,7 +28,17 @@ pub fn fill_acct(feed: &mut Feed, world: &mut NetWorld, rows: &PaneRows) {
     feed.item_maker = Some(Box::new(Maker::of(e)));
     feed.stable = Some(Box::new(Stable(dfo_net::ui::inbound_acct::stable_owned(e))));
     feed.questlines = Some(Box::new(QlOffers::of(e)));
-    feed.revenants = Some(Box::new(revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref())));
+    let book = revenant_book(e, rows.own_minutes, crate::store::config_dir().as_deref());
+    // revenantStarsWindow.js: the sworn revenant's sky; captainTreeWindow.js: the captain's (shortcut: a commit from
+    // either goes to the routes as a press and is not written to the book or the ledger; upgrade when the ledger and the
+    // revenant book take setTree here)
+    if let Some(sky) = sky::RvnSky::of(&book.list) {
+        feed.sky = Some(Box::new(sky));
+    }
+    if let Some(c) = sky::captain_of(e) {
+        feed.captain = Some(c);
+    }
+    feed.revenants = Some(Box::new(book));
     feed.reforge = Some(Box::new(Reforge(dfo_net::ui::inbound_acct::reforge_model(e))));
     // the account answers dfo-net keeps (inbound_acct::AcctBook): each window opens at once and reads its answer once
     // it lands (asked on opening, AcctBook::shown)
@@ -258,6 +268,9 @@ impl CollectionsState for Looks {
         Vec::new()
     }
 }
+
+#[path = "netfeed_acct_sky.rs"]
+mod sky;
 
 #[path = "netfeed_acct_wardrobe.rs"]
 mod catalogue;
