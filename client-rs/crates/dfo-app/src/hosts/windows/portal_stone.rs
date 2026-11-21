@@ -16,8 +16,7 @@ use super::{ask, WinOut};
 
 pub const SCREEN: &str = "portalStone";
 
-pub const UNPORTED: &[(&str, &str)] =
-    &[("portalStone", "src/scenes/pvpFlagHost.js:pvpFightLeft (the combat lock's seconds)")];
+pub const UNPORTED: &[(&str, &str)] = &[];
 
 /// Where the player stands, as the stone's door reads it.
 #[derive(Clone, Copy, Debug, Default)]
@@ -96,6 +95,9 @@ pub struct PortalStoneHost {
     asked: Option<String>,
     /// A stone used and its map up: the map's next pick is the stone's (`onTeleport`), not a journey.
     armed: bool,
+    // pkg-winrows-econday
+    /// pvpFlagHost.js `pvpFightLeft()`: the combat lock left on me, ms, fed each tick off the flag host.
+    pub fight_left_ms: f64,
 }
 
 /// The tick's presses as the stone host takes them: a Portal Stone used becomes the stone's `Use`
@@ -153,6 +155,9 @@ impl PortalStoneHost {
     /// `openPortalStone`: a stone used. False (with the line said) where no portal opens or no map shows.
     pub fn open_stone(&self, h: &Here, map_ready: bool) -> (bool, WinOut) {
         let mut out = WinOut::default();
+        if self.lock_refused(&mut out) {
+            return (false, out);
+        }
         match door_refusal(h) {
             Some(why) => out.says.push(why.into()),
             None if !map_ready => out.says.push(text::NO_MAP.into()),
@@ -164,6 +169,9 @@ impl PortalStoneHost {
     /// `standPortal`: the map's pick (or a kept spot) at map pixel (`px`, `py`), named `name`, asked of the world.
     pub fn stand(&mut self, h: &Here, px: i32, py: i32, name: &str) -> WinOut {
         let mut out = WinOut::default();
+        if self.lock_refused(&mut out) {
+            return out;
+        }
         if let Some(why) = door_refusal(h) {
             out.says.push(why.into());
             return out;
@@ -171,6 +179,15 @@ impl PortalStoneHost {
         self.asked = Some(name.into());
         out.intents.push(ask(SCREEN, "open", &[&px.to_string(), &py.to_string(), name]));
         out
+    }
+
+    /// `lockRefused()`: the combat lock holds the stone, its seconds said (`pvpLockSay(pvpPortalLockText(s))`).
+    fn lock_refused(&self, out: &mut WinOut) -> bool {
+        let s = dfo_arena::pvp::hud::pvp_lock_secs(self.fight_left_ms);
+        if s > 0.0 {
+            out.says.push(dfo_arena::pvp::hud::pvp_portal_lock_text(s).english());
+        }
+        s > 0.0
     }
 
     /// The world's answer to a stand: the portal opened, or the line why not.
@@ -252,5 +269,18 @@ mod tests {
         let (ok, o) = PortalStoneHost::default().open_stone(&open, travel_map_door_ready(false, false));
         assert!(!ok);
         assert_eq!(o.says, vec![text::NO_MAP]);
+    }
+
+    // pkg-winrows-econday
+    #[test]
+    fn the_combat_lock_holds_the_stone_and_says_its_seconds() {
+        let mut h = PortalStoneHost { fight_left_ms: 4_200.0, ..Default::default() };
+        let here = Here { open_sky: true, ..Default::default() };
+        let (ok, out) = h.open_stone(&here, true);
+        assert!(!ok);
+        assert_eq!(out.says, vec!["You are in combat. Wait 5 s to use a Portal Stone.".to_string()]);
+        assert!(h.stand(&here, 1, 2, "x").intents.is_empty(), "the step held too");
+        h.fight_left_ms = 0.0;
+        assert!(h.open_stone(&here, true).0);
     }
 }
