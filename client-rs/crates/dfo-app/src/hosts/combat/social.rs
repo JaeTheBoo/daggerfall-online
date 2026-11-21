@@ -91,6 +91,28 @@ pub struct SocialFeed {
     /// The seats where I stand: the seat by its map id, and my guild (`{ id, rank, powers, castles }`).
     pub seat: Option<Value>,
     pub guild: Option<Value>,
+    /// The other players drawn here: name and feet in the scene.
+    pub peers: Vec<(String, [f64; 3])>,
+}
+
+/// world.js's crowd picks for a ping: no walking persons are fed, the peers through `pickPeerInFront` on
+/// `rayPersonDistance`.
+struct PeerPicks<'a>(&'a [(String, [f64; 3])]);
+
+impl dfo_society::party_ping_caption::CaptionPicks for PeerPicks<'_> {
+    fn nearest_person(&mut self, _eye: [f64; 3], _dir: [f64; 3]) -> Option<(f64, Option<String>)> {
+        None
+    }
+    fn peer_in_front(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<(f64, Option<String>)> {
+        let mut best: Option<(f64, &String)> = None;
+        for (name, feet) in self.0 {
+            let d = dfo_rulesg::road_strike::ray_person_distance(eye, dir, *feet);
+            if d < best.map_or(f64::INFINITY, |b| b.0) {
+                best = Some((d, name));
+            }
+        }
+        best.filter(|b| b.0 <= reach).map(|(d, n)| (d, Some(n.clone())))
+    }
 }
 
 /// The place's collider as the ping asks it (the motor's, over the place's meshes).
@@ -164,8 +186,14 @@ impl PingWorld for PingHere<'_> {
     fn nav_route(&mut self, _place: &str, _from: [f64; 3], _to: [f64; 3]) -> Option<Option<Vec<[f64; 3]>>> {
         Some(None)
     }
-    fn subject(&mut self, _eye: [f64; 3], _dir: [f64; 3], _reach: f64) -> Option<PingSubject> {
-        None
+    /// world.js's `pingSubject` with only its crowd's peers fed. shortcut: no foes, objects or walking persons are
+    /// fed yet; feed them when the combat host's picks reach this world.
+    fn subject(&mut self, eye: [f64; 3], dir: [f64; 3], reach: f64) -> Option<PingSubject> {
+        use dfo_society::party_ping_caption::{ping_crowd, ping_subject};
+        let has = self.col.is_some();
+        let col = self.col.as_mut().map(|c| c as &mut dyn RayCollider);
+        let crowd = ping_crowd(eye, dir, reach, &mut PeerPicks(&self.feed.peers), col);
+        ping_subject(has, None, None, &crowd).map(|s| PingSubject { name: s.name, elite: s.elite, dist: s.dist })
     }
     fn buildings(&self) -> Vec<Aabb> {
         Vec::new()
@@ -795,6 +823,17 @@ fn dist2(a: &[f64; 3], b: &[f64; 3]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ping_names_the_nearest_peer_under_the_look_within_reach() {
+        use dfo_society::party_ping_caption::CaptionPicks;
+        let peers = vec![("Far".to_string(), [0.0, 0.0, 9.0]), ("Near".to_string(), [0.0, 0.0, 4.0])];
+        let mut p = PeerPicks(&peers);
+        let (eye, fwd) = ([0.0, 1.6, 0.0], [0.0, 0.0, 1.0]);
+        assert_eq!(p.peer_in_front(eye, fwd, 64.0).map(|h| h.1), Some(Some("Near".into())));
+        assert!(p.peer_in_front(eye, fwd, 3.0).is_none(), "past the reach is nothing");
+        assert!(p.peer_in_front(eye, [0.0, 0.0, -1.0], 64.0).is_none(), "behind is nothing");
+    }
 
     #[test]
     fn a_turns_stands_of_one_kind_are_one_mint_split_at_its_most() {

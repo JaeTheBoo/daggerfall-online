@@ -814,6 +814,8 @@ impl Client {
             f.grants_signed = std::mem::take(&mut o.world.grants_signed);
             f.maul_proofs = std::mem::take(&mut o.world.maul_proofs);
             f.relay.clone_from(&o.world.relay_v);
+            // hosts3-peers: the players drawn here, which a ping's look can name (world.js pingCrowd's peers)
+            f.peers = self.peers.rows.iter().map(|p| (p.name.clone(), p.feet)).collect();
             let r = o.driver.relay.as_ref();
             let law_on = r.and_then(|r| r.grant_mode.as_deref()).is_some_and(|m| m != "off");
             f.grant_room = r.and_then(|r| r.room.clone()).filter(|_| law_on);
