@@ -51,7 +51,12 @@ const freePort = () =>
 const svc = await standService();
 const who = await svc.seated(HANDLE);
 // `v: 1` is the save format's version, which the game server's record read checks (save.js)
-layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, position: { mapPixel: PIXEL }, spells: SPELLS });
+// The pack: a longsword in the right hand and a steel cuirass on the chest, which the paper doll step draws.
+const ITEMS = [
+  { id: 9001, group: 'Weapons', templateIndex: 120, material: 3, equipSlot: 19, stackCount: 1, currentCondition: 3000, maxCondition: 3200 },
+  { id: 9002, group: 'Armor', templateIndex: 102, material: 0x0201, variant: 1, equipSlot: 18, stackCount: 1, currentCondition: 1000, maxCondition: 1000 },
+];
+layRecord(svc.env, who.character, { ...recordOf(svc.env, who.character), v: 1, position: { mapPixel: PIXEL }, spells: SPELLS, items: ITEMS });
 const publicB64 = Buffer.from(await crypto.subtle.exportKey('raw', svc.identityPublic)).toString('base64url');
 // the service checks the seat's token on the game server's record read (/v1/gs/seat) with its own public half
 svc.env.IDENTITY_PUBLIC_KEY = publicB64;

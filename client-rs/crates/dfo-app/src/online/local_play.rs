@@ -1,7 +1,8 @@
 //! The local play run: the whole client, headless, against local copies of the account service, the relay and the
 //! game server (client-rs/tools/local-play/servers.mjs, started by tools/local-play/run.sh). It signs in, picks,
-//! enters, walks ten seconds, goes through a town door and back out, casts one spell and gathers one thing, and writes
-//! each step's outcome and a frame after each step. It runs only when DFO_LOCAL_PLAY names the servers' run file.
+//! enters, walks ten seconds, goes through a town door and back out, casts one spell, gathers one thing and opens the
+//! inventory's paper doll, and writes each step's outcome and a frame after each step. It runs only when
+//! DFO_LOCAL_PLAY names the servers' run file.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -22,6 +23,7 @@ use crate::client::Client;
 use crate::hosts::gather::feed::{BookRows, Kind, Node};
 use crate::hosts::gather::{GatherFrame, GatherHosts, GatherInput};
 use crate::hosts::interior::Walked;
+use crate::screens::Screen;
 
 const W: u32 = 960;
 const H: u32 = 540;
@@ -268,6 +270,22 @@ fn local_play() {
     let said = json!({"open": open, "nodes": nodes.len(), "node": pick.map(|n| n.key), "asked": asked,
         "reply": reply, "character": r.online().world.prof.character.clone()});
     all &= r.step("gather", ok, said);
+
+    // 7. the paper doll: the inventory opened by its key (the classic screen, or its Enhanced twin window) draws the
+    // save's worn longsword and cuirass
+    r.c.key(KeyCode::F6, true, false);
+    r.c.key(KeyCode::F6, false, false);
+    let shown = r.until(5, |r| r.c.screens.shown() == Some(Screen::Inventory) || r.c.panels.is_open());
+    // a second for the window to stand up before its frame is taken
+    for _ in 0..60 {
+        r.frame();
+    }
+    let worn = r.c.source.player().map(|p| crate::doll::doll_key(p).3).unwrap_or_default();
+    let ok = shown && worn.len() == 2;
+    all &= r.step("paper_doll", ok, json!({"shown": shown, "worn": format!("{worn:?}")}));
+    r.c.key(KeyCode::Escape, true, false);
+    r.c.key(KeyCode::Escape, false, false);
+    r.until(5, |r| r.c.screens.shown().is_none() && !r.c.panels.is_open());
 
     let report = Path::new(&run_file).with_file_name("local-play.json");
     write_report(&report, &r);
