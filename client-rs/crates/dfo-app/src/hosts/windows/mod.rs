@@ -335,6 +335,8 @@ impl WindowHosts {
             }
             // pkg-winrows-legacy
             (legacy::SUCCESSION, v @ ("Choose" | "End")) => self.legacy.press(v, arg(0)),
+            // pkg-winrows-legacy2
+            (legacy::SCREEN, v @ ("Rest" | "Wed" | "WedName" | "Mantle")) => self.legacy.press(v, arg(0)),
             _ => WinOut::default(),
         }
     }

@@ -209,6 +209,50 @@ pub trait WindowRows {
     fn drive_words(&self) -> Vec<DriveWord> {
         Vec::new()
     }
+    // pkg-winrows-legacy2
+    /// src/scenes/legacyHost.js `deps.town(deps.here())`: the town stood in as a seat row (`{ loc, region, mapId }`).
+    fn legacy_town(&self) -> Option<Value> {
+        None
+    }
+    /// src/scenes/legacyHost.js `deps.own()`, `deps.now()`, `deps.sky?.() ?? deps.now()`: the one played's own minutes,
+    /// the world's, the town's.
+    fn legacy_clock(&self) -> Option<LegacyClock> {
+        None
+    }
+    /// src/scenes/legacyHost.js `deps.entity`: the one played as the save holds them (`chargenDone`, `characterId`,
+    /// `items`, `legacyChoice`, `legacyBlessings`).
+    fn legacy_entity(&self) -> Option<Value> {
+        None
+    }
+    /// src/scenes/legacyHost.js `carriedNow()`: every item in the one played's keeping (pack, wagon, bag).
+    fn legacy_carried(&self) -> Vec<Value> {
+        Vec::new()
+    }
+    /// src/scenes/legacyHost.js `deps.atPlace(place)`: the one played stands where a remains row lies.
+    fn legacy_at_place(&self, _place: &Value) -> bool {
+        false
+    }
+    /// src/scenes/legacyHost.js `deps.atRest()`: the one played stands in a temple or a graveyard.
+    fn legacy_at_rest(&self) -> bool {
+        false
+    }
+    /// src/scenes/legacyHost.js `deps.templeOf()`: the map id of the temple stood in, None out of one.
+    fn legacy_temple(&self) -> Option<f64> {
+        None
+    }
+    /// src/scenes/legacyHost.js `deps.residentNow(rid)`: the census's resident today (`{ race, face }`).
+    fn legacy_resident_now(&self, _rid: &str) -> Option<Value> {
+        None
+    }
+}
+
+// pkg-winrows-legacy2
+/// The legacy host's three clocks (src/scenes/legacyHost.js `deps.own`, `deps.now`, `deps.sky`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct LegacyClock {
+    pub own: f64,
+    pub now: f64,
+    pub sky: f64,
 }
 
 // shortcut: the Roll's words are read by the waiting roll notice host; drop it when that host is fed.
