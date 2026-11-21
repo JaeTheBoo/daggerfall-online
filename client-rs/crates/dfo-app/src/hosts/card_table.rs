@@ -14,6 +14,8 @@ use serde_json::{json, Value};
 const SIT_AGAIN_MS: f64 = 1500.0;
 /// CARD_LOOK_AGAIN_MS: a table's whole asked again after this.
 const LOOK_AGAIN_MS: f64 = 2000.0;
+/// CARD_CLOTH_REST_MS: the settled cloth's beat before the next deal.
+const CLOTH_REST_MS: f64 = 1200.0;
 /// FRIENDLY_CHIPS_BB: a friendly game's chips, in big blinds.
 const FRIENDLY_CHIPS_BB: i64 = 100;
 /// The log's last lines kept (`g.log.slice(-12)`).
@@ -56,6 +58,9 @@ pub struct Seated {
     seeds: Vec<(u32, u32, u32)>,
     /// cardBark: a regular's line over his head, `(session seat, text, said at)`.
     barks: Vec<(usize, String, f64)>,
+    /// The table's frame, and the regulars' game on its cloth (cardScene.js).
+    frame: Option<dfo_scene::cards::tables::Frame>,
+    cloth: Option<dfo_scene::cards::scene::CardScene>,
 }
 
 /// The tavern the regulars belong to: its building key, its town's map id and the region stood in (-1 unknown).
@@ -178,6 +183,7 @@ pub struct CardTable {
     stake_asks_amount: Option<i64>,
     /// The clock at the last frame, for a press's act.
     now: f64,
+    cloth_draw: super::card_cloth::ClothDraw,
 }
 
 impl CardTable {
@@ -224,6 +230,8 @@ impl CardTable {
             folk: Folk::default(),
             seeds: Vec::new(),
             barks: Vec::new(),
+            frame: None,
+            cloth: None,
         };
         if !gold {
             self.out.push(sit_word(&mut s, now));
@@ -244,8 +252,15 @@ impl CardTable {
     }
 
     /// The chairs at the seat's table (`seats`), those free for the regulars, and whose tavern it is.
-    pub fn chairs(&mut self, seats: &[dfo_scene::cards::tables::Seat], free: Vec<usize>, folk: Folk) {
+    pub fn chairs(
+        &mut self,
+        seats: &[dfo_scene::cards::tables::Seat],
+        free: Vec<usize>,
+        folk: Folk,
+        frame: Option<dfo_scene::cards::tables::Frame>,
+    ) {
         let Some(g) = self.seat.as_mut() else { return };
+        g.frame = frame;
         (g.names, g.seeds) = tavern_regulars(folk, free.len());
         (g.chair_seats, g.free, g.folk) = (seats.to_vec(), free, folk);
     }
@@ -281,6 +296,21 @@ impl CardTable {
         out
     }
 
+    /// The cloth's bodies now, as views on the renderer.
+    // shortcut: the relay's table draws no cloth (cardSceneForTable over RemoteCardTable); upgrade with its frames.
+    pub fn cloth_views(
+        &mut self,
+        gpu: &dfo_render::Gpu,
+        r: &mut dfo_render::Renderer,
+        now: f64,
+    ) -> Result<Vec<dfo_render::movers::MeshView>, String> {
+        let Some(g) = self.seat.as_mut() else { return Ok(Vec::new()) };
+        let (Some(c), Some(s)) = (g.cloth.as_mut(), g.local.as_ref()) else { return Ok(Vec::new()) };
+        let view = super::card_cloth::view_of(&s.view());
+        let p = c.poses(now / 1000.0, Some(&view), None);
+        self.cloth_draw.views(gpu, r, &p)
+    }
+
     /// The regulars' lines over their heads now (BARK_MS each), at the head over each one's chair.
     pub fn barks_now(&self, now: f64) -> Vec<([f64; 3], &str)> {
         let Some(g) = self.seat.as_ref() else { return Vec::new() };
@@ -300,8 +330,18 @@ impl CardTable {
         self.now = now;
         let Some(g) = self.seat.as_mut() else { return };
         let Some(s) = g.local.as_mut() else { return };
+        // the next hand waits for the cloth to settle (CARD_CLOTH_REST_MS)
+        if let (None, Some(c)) = (s.hand.as_ref(), g.cloth.as_ref()) {
+            s.next_deal_at = s.next_deal_at.max(c.settled_at() * 1000.0 + CLOTH_REST_MS);
+        }
         s.tick(now);
         let events = s.drain();
+        if let Some(c) = g.cloth.as_mut().filter(|_| !events.is_empty()) {
+            let v = s.view();
+            for e in events.iter().filter_map(super::card_cloth::event_of) {
+                c.on_event(&e, |seat, r| super::card_cloth::hole_of(&v, seat, r));
+            }
+        }
         let names: Vec<String> = s.seats.iter().map(|x| x.name.clone()).collect();
         let you = s.player_seat() as i64;
         for e in events.iter().filter_map(|e| serde_json::to_value(e).ok()) {
@@ -477,7 +517,17 @@ impl CardTable {
             let mut r: fn() -> u32 = rand32;
             let patrons = seat_patrons(&g.names, g.stakes.bb, &mut r, g.free.len() + 1);
             let you = PlayerIn { id: "you".into(), name: "You".into(), stack: amount };
-            g.local = Some(CardTableSession::new(you, &patrons, g.stakes, rand32 as fn() -> u32, now));
+            let session = CardTableSession::new(you, &patrons, g.stakes, rand32 as fn() -> u32, now);
+            // cardSceneFor: the player in his chair, the regulars round the free ones in order
+            let seat_of: Vec<usize> = (0..session.seats.len())
+                .map(|i| if i == 0 { g.chair as usize } else { g.free.get(i - 1).copied().unwrap_or(usize::MAX) })
+                .collect();
+            let seed = dfo_scene::cards::motion::hash_seed(&[i64::from(g.folk.town), g.folk.key, g.table]);
+            g.cloth = g
+                .frame
+                .as_ref()
+                .and_then(|f| super::card_cloth::scene_for(f, &g.chair_seats, &seat_of, session.player_seat(), seed));
+            g.local = Some(session);
             g.phase = "playing".into();
             self.said.push(format!("You sit in for {amount} chips."));
         } else if let Some(s) = g.local.as_mut().filter(|_| matches!(id, "fold" | "check" | "call" | "raise")) {
@@ -570,7 +620,7 @@ pub fn sit_at(
         };
         let stakes = dfo_arena::card::session::stakes_for(quality);
         ct.sit_regulars((i as i64, k as i64, t.seats.len() as i64), stakes, now);
-        ct.chairs(&t.seats, free_of(k, taken), folk);
+        ct.chairs(&t.seats, free_of(k, taken), folk, Some(t.frame));
         let st = t.seats[k];
         ct.view = Some(SeatView {
             eye: st.eye.map(|v| v as f32),
@@ -612,7 +662,7 @@ pub fn sit_at(
     let st = seats[k];
     let stakes = dfo_arena::card::session::stakes_for(quality);
     ct.sit((i as i64, k as i64, seats.len() as i64), stakes, &r.id, r.welcomes, t.gold, now);
-    ct.chairs(seats, free_of(k, &taken), folk);
+    ct.chairs(seats, free_of(k, &taken), folk, Some(t.frame));
     let eye = st.eye.map(|v| v as f32);
     ct.view = Some(SeatView { eye, yaw: st.yaw as f32, pitch: st.pitch as f32, body, seat: st });
 }
@@ -764,7 +814,9 @@ mod tests {
             yaw: 0.0,
             pitch: 0.0,
         };
-        c.chairs(&[seat; 4], vec![1, 2, 3], Folk { key: 5, town: 9, region: 17 });
+        let frame =
+            dfo_scene::cards::tables::Frame { centre: [0.0, 0.8, 0.0], axis_yaw: 0.0, half_long: 0.6, half_short: 0.4 };
+        c.chairs(&[seat; 4], vec![1, 2, 3], Folk { key: 5, town: 9, region: 17 }, Some(frame));
         assert!(c.out.is_empty(), "no word goes to a relay");
         assert_eq!(c.model(0.0).map(|_| ()), Some(()));
         c.press("deal", Some(200));
@@ -774,6 +826,10 @@ mod tests {
         }
         assert!(!c.seat.as_ref().unwrap().log.is_empty(), "the hands are told");
         assert!(!c.regulars_now().is_empty(), "the regulars sit in their chairs");
+        let g = c.seat.as_mut().unwrap();
+        let (cl, s) = (g.cloth.as_mut().expect("a cloth"), g.local.as_ref().unwrap());
+        let p = cl.poses(40.0, Some(&super::super::card_cloth::view_of(&s.view())), None);
+        assert!(!super::super::card_cloth::draws_of(&p).is_empty(), "cards and chips lie on the cloth");
         c.stand();
         assert!(c.said.iter().any(|l| l == "You leave the friendly game."));
         assert!(c.out.is_empty());

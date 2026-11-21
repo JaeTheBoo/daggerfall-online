@@ -1423,6 +1423,11 @@ impl Client {
             Ok(views) => crate::hosts::sd::push_views(views),
             Err(e) => eprintln!("ketch deck: {e}"),
         }
+        // pkg-screens: the regulars' game's cards and chips on the cloth
+        match self.cards.cloth_views(gpu, &mut self.renderer, self.clock_ms) {
+            Ok(v) => crate::hosts::sd::push_views(v),
+            Err(e) => eprintln!("card cloth: {e}"),
+        }
         if let Err(e) = self.dungeon.draw(gpu, &mut self.renderer) {
             eprintln!("dungeon hosts: {e}");
         }

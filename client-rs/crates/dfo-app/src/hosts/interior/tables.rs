@@ -32,6 +32,8 @@ pub struct RoomTable {
     pub seats: Vec<Seat>,
     /// The building's key and its town's map id (worldModes.js cardTableKey, regularSeeds); zero where unknown.
     pub keyed: (i64, u32),
+    /// The table's frame (cardTables.js tableFrame): where the cloth's places are laid.
+    pub frame: dfo_scene::cards::tables::Frame,
 }
 
 struct Probe<'a>(&'a Collider);
@@ -128,7 +130,8 @@ pub fn stand_tables(room: &Room, loaded: &mut Loaded) -> Vec<RoomTable> {
             seat_floor_ok(collider.raycast(to, [0.0, -1.0, 0.0], SEAT_FLOOR_PROBE, false))
         });
         avoid.push(Avoid::Boxed { at: [spot.cx, spot.y, spot.cz], rx: spot.hx, rz: spot.hz });
-        out.push(RoomTable { press, gold, seats, keyed: (0, 0) });
+        let frame = dfo_scene::cards::tables::table_frame(&table);
+        out.push(RoomTable { press, gold, seats, keyed: (0, 0), frame });
     }
     out
 }
