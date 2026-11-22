@@ -203,8 +203,17 @@
   {
     "name": "SET-EVT-room-unstamped",
     "file": "game-server/src/restEncounters.js",
-    "old": "    if (ask.event) record.evtRoom = this.room.key;",
+    "old": "    if (ask.event) record.evtRoom = seat?.roomKey ?? this.room.key;",
     "new": "    if (ask.event) void record;",
+    "tests": [
+      "test/server/settings_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVT-room-the-foes-key",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (ask.event) record.evtRoom = seat?.roomKey ?? this.room.key;",
+    "new": "    if (ask.event) record.evtRoom = this.room.key;",
     "tests": [
       "test/server/settings_eventkills.test.js"
     ]
