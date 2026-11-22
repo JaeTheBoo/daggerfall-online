@@ -14,6 +14,7 @@ import { madeProver } from './homeMade.js';
 import { giftProver } from './homeGifts.js';
 import { estateProver } from './homeEstate.js';
 import { escortProver, counterProver } from './homeWatched.js';
+import { brokerProver } from './homeBroker.js';
 
 /**
  * What a prover is given: `rooms` the newest last, `save` read once, `book` its own (a word's `b` replaces it).
@@ -31,6 +32,7 @@ export const PROVERS = Object.freeze({
   // the watched words (claimBook.js CLAIM_WATCHED): the page's alone, each logged by its own name
   escort: escortProver,
   counter: counterProver,
+  broker: brokerProver,
 });
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);

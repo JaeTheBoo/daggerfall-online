@@ -33,8 +33,8 @@
 // travel with the pack it describes, so a save loaded from before a
 // sale holds its stones AND its unmarked offer, and nothing is made
 // twice; a cloud save carries it to another device. A new day's stock
-// is a new list, so yesterday's marks buy nothing. Client-side, as
-// every shop's law here is: no server checks a sale.
+// is a new list, so yesterday's marks buy nothing. A character's home
+// proves each ware by its day, slot and embers (server/src/homeBroker.js).
 // ═══════════════════════════════════════════════════════════════════
 
 import { seededRng } from '../wind/wind.js';
@@ -188,6 +188,13 @@ export function brokerSale(offer, state) {
   return { ok: true, take: stonesToTake(state.items, offer.price), give };
 }
 
+/** The kind a ware is asked of a character's home under, with its day and slot as the proof (server/src/homeBroker.js). */
+export const BROKER_PROOF_KIND = 'broker';
+/** @type {((sale: { item: any, day: number, slot: number, take: { item: any, count: number }[] }) => void) | null} */
+let _soldTeller = null;
+/** Who hears each sale made: the pack watch, which asks the home for the ware and tells it the embers paid. @param {unknown} fn */
+export const setBrokerSoldTeller = (fn) => { _soldTeller = typeof fn === 'function' ? /** @type {any} */ (fn) : null; };
+
 /**
  * THE SALE, MADE, on a pack (`items`, the list itself): the spendable stones out, the piece in, the offer marked for its
  * day - in that order, and all of it or none of it. Refused (`{ ok: false, reason }`, nothing moved) as the law refuses
@@ -210,6 +217,7 @@ export function makeBrokerSale(offer, { items, day, canCarry = () => true }) {
   takeFromPack(items, sale.take);
   addItem(items, sale.give);
   markBrokerBought(offer);
+  _soldTeller?.({ item: sale.give, day: offer.day, slot: offer.slot, take: sale.take });
   return { ok: true, item: sale.give };
 }
 

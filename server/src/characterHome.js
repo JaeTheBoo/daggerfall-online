@@ -86,6 +86,7 @@ import { estateStamped, estateKeptDue } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { errandSent } from './homeErrand.js';
 import { watchedFlags, watchedArrived } from './homeWatched.js';
+import { brokerPaid } from './homeBroker.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
 import { identifiedHeld } from './homeIdentified.js';
@@ -1233,8 +1234,11 @@ export class Character {
           // a piece used up to mend others: gone for nowhere, and each it mended may rise once (mendLaw.js)
           const mend = offered.ok && !used ? mendCaused(book, o, hands) : null;
           if (mend) book = mend;
+          // the embers a Broker's ware cost: gone for nowhere, and her prover's credit for the ware (homeBroker.js)
+          const paid = offered.ok && !used && !mend ? brokerPaid(book, h.heldClock, o) : null;
+          if (paid) ({ book, held: h.heldClock } = paid);
           const sold = offered.ok && o.sold === 1 ? soldPiece(o, hands, lawfulItem) : null;
-          seen.note('out', !offered.ok ? 'refused, the home does not hold it' : sold ? 'sold' : used ? 'used, a bandage' : mend ? 'used to mend' : 'put down or used up', offerNamed(o, hands.by), { server: typeof o.uid === 'string' ? hands.by.get(o.uid) : undefined });
+          seen.note('out', !offered.ok ? 'refused, the home does not hold it' : sold ? 'sold' : used ? 'used, a bandage' : mend ? 'used to mend' : paid ? 'paid to the Broker' : 'put down or used up', offerNamed(o, hands.by), { server: typeof o.uid === 'string' ? hands.by.get(o.uid) : undefined });
           if (!sold || !giveVerdict(book, sold.give).ok) continue;
           book = giveVerdict(book, sold.give).book;
           // a piece bought at a counter fetches no more than the home took for it
@@ -1680,8 +1684,9 @@ export class Character {
       return { cut };
     }
     if ((mode !== 'on' && !keep) || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
+    // `xs`: a save's settle dropped them, so the page names them to the player (packWatch.js packChanged)
     const cut = this._change(h.owned, {
-      ...(s.dropped.length ? { x: s.dropped.slice(0, 32) } : {}),
+      ...(s.dropped.length ? { x: s.dropped.slice(0, 32), xs: 1 } : {}),
       ...(s.back.length ? { b: s.back.slice(0, 32) } : {}),
     });
     h.heldClock = clockOf(h.heldClock, h.owned);

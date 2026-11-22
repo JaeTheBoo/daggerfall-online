@@ -24,10 +24,12 @@ import { yardCounterNow } from './stockOrigin.js';
 import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
 import { tellRefused, tellUnsold } from './packRefusals.js';
-import { proofOf, proofDone } from './proofTold.js';
+import { proofOf, proofDone, proofTold } from './proofTold.js';
+import { BROKER_PROOF_KIND, setBrokerSoldTeller } from './sigil/sigilBroker.js';
 import { madeSeen, MADE_KIND } from './madeWords.js';
 import { setMendTeller } from './mendTold.js';
 import { MEND_ON_MAX } from '../net/realm/mendLaw.js';
+import { unequipItem } from './equip.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -139,6 +141,26 @@ export function packMended(item, on) {
   void packRead();
 }
 setMendTeller(packMended);
+
+/**
+ * A Broker's sale made (sigilBroker.js makeBrokerSale): the ware is asked for under its day's proof, and the embers it
+ * cost go in the same read as her payment (`br`), so the home lets them go for nowhere and proves the ware
+ * (server/src/homeBroker.js). Answers the read, or null with no home.
+ * @param {{ item: any, day: number, slot: number, take: { item: any, count: number }[] }} sale
+ */
+export function packBrokerSold({ item, day, slot, take }) {
+  if (!watch || watch.off || !item || typeof item !== 'object') return null;
+  proofTold(item, BROKER_PROOF_KIND, { d: day, s: slot });
+  /** @type {Map<string, { n: number, it: any }>} the embers paid, by their kind */
+  const paid = new Map();
+  for (const { item: stone, count } of take) {
+    const k = stackKeyOf(stone);
+    paid.set(k, { n: (paid.get(k)?.n ?? 0) + count, it: paid.get(k)?.it ?? { ...stone, stackCount: 1 } });
+  }
+  for (const [key, { n, it }] of paid) offers.push(/** @type {any} */ ({ key, n, used: 1, br: 1, it }));
+  return packRead();
+}
+setBrokerSoldTeller(packBrokerSold);
 
 /**
  * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's
@@ -296,6 +318,32 @@ export function packLeft(session) {
 /** A change the home told took pieces out or put them back (pieceBook.js placePieces): the watch reads the lists anew. */
 export function packTold() {
   if (watch) rebase(watch);
+}
+
+/**
+ * A piece leaving the lists on the home's word comes off the doll first, as DFU's RemoveItem unequips it. A save
+ * writes the lists alone, so a worn piece left on the doll is drawn and counted until the next load, then gone.
+ * @param {any} entity @param {any} it
+ */
+function offDoll(entity, it) {
+  if (it && typeof it === 'object' && it.equipSlot != null) unequipItem(entity, it);
+}
+
+/**
+ * A change the home told (`x` the ids it dropped, `b` the pieces it put back), placed on the live character. A piece
+ * dropped comes off the doll. The ones a save's settle dropped (`xs`) are named in one line, so none goes with no word.
+ * Answers how many pieces it found. @param {any} entity @param {any} ch
+ */
+export function packChanged(entity, ch) {
+  /** @type {{ it: any, n: number, no: string }[]} */
+  const gone = [];
+  const n = placePieces(entity, ch, (it) => {
+    offDoll(entity, it);
+    gone.push({ it, n: countOf(it), no: 'save' });
+  });
+  if (ch?.xs === 1) tellRefused(gone);
+  if (n) packTold();
+  return n;
 }
 
 /** A stack kind held to `most` across the lists, from the last record back. @param {any} e @param {string} key @param {number} most */
@@ -527,6 +575,7 @@ export async function packRead() {
       for (const list of listsOf(w.entity)) {
         const at = list.indexOf(obj);
         if (at >= 0) {
+          offDoll(w.entity, obj);
           list.splice(at, 1);
           gone++;
         }

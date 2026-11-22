@@ -1151,6 +1151,13 @@ page asks for each piece under the kind `gift`, by the gift's name (`src/systems
 the gifts the checked-out save's marks owe into the prover's own book. The home takes in an owed gift's piece once,
 and a stack by the gift's own count. A newborn's save carries every mark, so it is owed nothing.
 
+**The Sigil Broker's wares** (`server/src/homeBroker.js`). The page asks for a ware under the kind `broker`, with its
+day and slot as the proof (`sigilBroker.js` `makeBrokerSale`, `packWatch.js` `packBrokerSold`). Her stock is minted
+from the day alone, so the prover mints the same ware and holds the page's to its print (`broker`). It takes
+today's ware, or the day before's for `BROKER_LATE_MS` past midnight. The embers it costs go in the same read as her
+payment (`br`): a used stack the home holds, let go for nowhere so they never come back, and kept as the prover's
+credit. A ware spends its price of the credit (`embers` where it holds less), and each offer of a day is taken once.
+
 **An heir's estate** (`server/src/homeEstate.js`, `server-account/src/estateServed.js`). The estate paid at an heir's
 birth is in its first save. One the line pays later (the mantle passing to a member already played) is a letter of
 credit, claimed of the home as `estate`. The account service answers the estate the line's record holds for the
@@ -1340,6 +1347,13 @@ Under `log` nothing is taken, and each rule that would have spoken is counted as
 line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,
 and gives the reason: the item law (`law`), gold the character did not have (`gold`), a piece that had left the pack
 (`gone`), one changed after it was put down (`changed`), one its giver never let go (`wait`), or no known source.
+A save's settle that drops pieces marks its change `xs`, and the page names those pieces too (`save`: the server has
+no record of them in the pack). A court's seizure is told by the court.
+
+**A worn piece taken back comes off.** Every piece the home takes back leaves the doll as it leaves the lists
+(`src/systems/packWatch.js` `packChanged`), as DFU's `RemoveItem` unequips it, and its armour is given back. A save
+writes the lists alone, so a worn piece left on the doll would be drawn and counted all session, then gone at the next
+load with no word.
 
 **A round loosed is told.** Each real round a shot spends is out in the world, as a thing put down is. The game's
 one door for a shot's round (`inventory.js` `spendAmmoFor`) tells the pack watch (`shotTally.js` `noteLoosed`,
@@ -2281,6 +2295,11 @@ alone, and a stack carries no id, so its mark is the page's word.
   carry, the mark, a ship from before at the yard and the Admiralty's carrack. Mutants: `tools/mutants/fleetbefore.json`.
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
 - `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
+- `test/systems/packwatch_worn.test.js` - a worn piece the home takes back comes off the doll, and a save's take-back
+  is named.
+- `server/src/homeBroker.js` - the Sigil Broker's prover and her payment. `test/server/homebroker.test.js` - an honest
+  sale through the page's watch, and a ware unpaid, bought twice, forged or of another day refused. Mutants:
+  `tools/mutants/brokerproof.json`.
   `server/src/homeEnchant.js` and `server-account/src/enchantServed.js` - an enchant's share and minute, the home's.
   `test/server/homeenchantshare.test.js` - each rank's share paid, a forged share or minute not read, the service away.
   `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
@@ -2570,6 +2589,9 @@ alone, and a stack carries no id, so its mark is the page's word.
 - **A Marks sale kept unanswered from before this law** settles as a repeat: the record never took its gold, and the
   page's credit through a home is overwritten.
 - **A yard's purchase** has no act yet.
+- **The Broker's proof does not ask where the character stands.** The home cannot tell whether her cage is open, so
+  a ware is held to its day, its slot and its embers alone. Her weekly Panoply piece and the embers a dismantle gives
+  back carry no proof yet, so a home that holds the rules refuses them.
 - **A piece's price is the page's word** within the decor law's bounds, since the judge cannot measure a model. A
   piece paid low gives back as little, so no gold is made.
 - **A cell seat trails by up to 2 seconds.** A page that crosses two cells faster is seated in the first until its

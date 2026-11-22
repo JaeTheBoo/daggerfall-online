@@ -1,0 +1,146 @@
+[
+  {
+    "name": "BROKER-PROOF-the-print-unread",
+    "file": "server/src/homeBroker.js",
+    "old": "if (!offer || printOf(a.it) !== printOf(offer.item)) return { no: 'broker' };",
+    "new": "if (!offer) return { no: 'broker' };",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-price-unread",
+    "file": "server/src/homeBroker.js",
+    "old": "if (paid < offer.price) return { no: 'embers' };",
+    "new": "if (paid < 0) return { no: 'embers' };",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-credit-unspent",
+    "file": "server/src/homeBroker.js",
+    "old": "return { id: offer.id, b: { p: paid - offer.price } };",
+    "new": "return { id: offer.id, b: { p: paid } };",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-any-day",
+    "file": "server/src/homeBroker.js",
+    "old": "if (d !== day && !(d === day - 1 && now - day * BROKER_DAY_MS < BROKER_LATE_MS))",
+    "new": "if (false && d !== day && !(d === day - 1 && now - day * BROKER_DAY_MS < BROKER_LATE_MS))",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-late-edge",
+    "file": "server/src/homeBroker.js",
+    "old": "now - day * BROKER_DAY_MS < BROKER_LATE_MS",
+    "new": "now - day * BROKER_DAY_MS <= BROKER_LATE_MS",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-embers-come-back",
+    "file": "server/src/homeBroker.js",
+    "old": "const v = giveVerdict(book, { key: o.key, n: o.n });",
+    "new": "const v = { ok: true, book };",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-her-mark-unread",
+    "file": "server/src/homeBroker.js",
+    "old": "if (o?.br !== 1 || o.used !== 1 ||",
+    "new": "if (o.used !== 1 ||",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-payment-unheard",
+    "file": "server/src/characterHome.js",
+    "old": "const paid = offered.ok && !used && !mend ? brokerPaid(book, h.heldClock, o) : null;",
+    "new": "const paid = null;",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-payment-unmarked",
+    "file": "src/systems/packWatch.js",
+    "old": "offers.push(/** @type {any} */ ({ key, n, used: 1, br: 1, it }));",
+    "new": "offers.push(/** @type {any} */ ({ key, n, used: 1, it }));",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-proof-untold",
+    "file": "src/systems/packWatch.js",
+    "old": "proofTold(item, BROKER_PROOF_KIND, { d: day, s: slot });",
+    "new": "",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PROOF-the-sale-untold",
+    "file": "src/systems/sigil/sigilBroker.js",
+    "old": "_soldTeller?.({ item: sale.give, day: offer.day, slot: offer.slot, take: sale.take });",
+    "new": "",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "WORN-OFF-a-home-drop-left-worn",
+    "file": "src/systems/packWatch.js",
+    "old": "    offDoll(entity, it);\n    gone.push",
+    "new": "    gone.push",
+    "tests": [
+      "test/systems/packwatch_worn.test.js"
+    ]
+  },
+  {
+    "name": "WORN-OFF-a-refusal-left-worn",
+    "file": "src/systems/packWatch.js",
+    "old": "          offDoll(w.entity, obj);\n",
+    "new": "",
+    "tests": [
+      "test/systems/packwatch_worn.test.js"
+    ]
+  },
+  {
+    "name": "WORN-OFF-a-save-drop-unsaid",
+    "file": "src/systems/packWatch.js",
+    "old": "if (ch?.xs === 1) tellRefused(gone);",
+    "new": "if (ch?.xs === 2) tellRefused(gone);",
+    "tests": [
+      "test/systems/packwatch_worn.test.js"
+    ]
+  },
+  {
+    "name": "WORN-OFF-every-drop-said",
+    "file": "src/systems/packWatch.js",
+    "old": "if (ch?.xs === 1) tellRefused(gone);",
+    "new": "tellRefused(gone);",
+    "tests": [
+      "test/systems/packwatch_worn.test.js"
+    ]
+  },
+  {
+    "name": "WORN-OFF-the-home-names-no-save",
+    "file": "server/src/characterHome.js",
+    "old": "x: s.dropped.slice(0, 32), xs: 1 }",
+    "new": "x: s.dropped.slice(0, 32) }",
+    "tests": [
+      "test/systems/packwatch_worn.test.js"
+    ]
+  }
+]

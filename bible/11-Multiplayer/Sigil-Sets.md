@@ -65,7 +65,7 @@ rides the save. Prices (`BROKER_PRICES`) in Deadlands Embers: a world-set piece 
 Regalia piece 12. Every piece is known, of a finer make, fresh at Faint. Once an account an arena week she sells a
 Panoply piece for 20 embers, recorded by the account service (`server-account/src/egEconomy.js`). Embers and her wares
 are bound: never traded, dropped or sold to a counter. A ware can be dismantled in the pack for `BROKER_DISMANTLE_SHARE`
-of its price.
+of its price. A character's home proves each daily ware (`Server-Character.md`).
 
 **Destroy** (`src/systems/item/itemDiscard.js` `discardRefusal`). A bound piece that Dismantle does not pay for can be
 destroyed: the Wyrd's Raiment, an unpriced ware, or a copy the realm locked, which the Broker refuses. Both packs offer

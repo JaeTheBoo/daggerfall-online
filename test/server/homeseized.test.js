@@ -71,7 +71,7 @@ test("a guilty plea under law:server and claims on takes the stolen goods at the
   assert.equal(pled?.ok, true, JSON.stringify(pled));
   assert.deepEqual(X.kept().items.map((/** @type {any} */ it) => it.uid), [mine.uid], 'the stolen piece is the court\'s');
   const told = X.ws.all('own').filter((/** @type {any} */ f) => f.x);
-  assert.deepEqual(told.map((/** @type {any} */ f) => f.x), [[hot.uid]], 'told as a numbered change');
+  assert.deepEqual(told.map((/** @type {any} */ f) => [f.x, f.xs]), [[[hot.uid], undefined]], 'told as a numbered change, no save\'s settle');
   // the cheating page that kept it: dropped at its checkpoint
   const kept = await X.checkpoint({ ...X.kept(), items: [hot, mine] });
   assert.deepEqual(kept.items.map((/** @type {any} */ it) => it.uid), [mine.uid]);

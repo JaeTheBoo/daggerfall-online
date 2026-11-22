@@ -23,7 +23,7 @@ import { setActHome } from '../systems/realmActs.js';
 import { setCraftDoor } from '../systems/item/craftDoor.js';
 import { craftServed, craftPresses } from '../systems/item/craftAsk.js';
 import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
-import { setPackHome, packTold, packLeft } from '../systems/packWatch.js';
+import { setPackHome, packTold, packLeft, packChanged } from '../systems/packWatch.js';
 import { setLoiterHome, loiterLeft } from '../systems/loiterHome.js';
 import { setSheetsServed } from '../systems/sheetServed.js';
 import { sheetTold } from '../systems/musicBox.js';
@@ -33,7 +33,6 @@ import { setQuestHome, questLeft } from '../systems/questHome.js';
 import { setSpoilHome, spoilLeft } from '../systems/spoilHome.js';
 import { lootTributeTold } from '../systems/loot/lootPowers.js';
 import { setStockHome, stockLeft } from '../systems/stockLists.js';
-import { placePieces } from '../net/realm/pieceBook.js';
 import { piecesLaidIn } from '../net/realm/questKeptPieces.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
@@ -183,7 +182,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     placed(ch);
     // gold the home's change moved is no payment of the page's (gainGate.js goldRead)
     goldPlaced((Number.isSafeInteger(ch?.c) ? ch.c : 0) + (Number.isSafeInteger(ch?.p) ? ch.p : 0));
-    if ((ch?.x || ch?.b) && placePieces(entity, ch)) packTold();
+    if (ch?.x || ch?.b) packChanged(entity, ch);
     // a quest's piece the home kept for its steps, laid now they are on its record
     if (ch?.a && piecesLaidIn(entity, ch)) packTold();
     // a piece the server made, a conjured one: the home minted it, and the page adds it (servedPieceLaw.js)

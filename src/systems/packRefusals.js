@@ -14,6 +14,10 @@ export const REFUSED_WHY = Object.freeze({
   source: 'The server does not know where it came from.',
   wait: 'Its owner never let it go.',
   kept: 'It comes back when the quest step that gives it is done.',
+  save: 'The server has no record of it in your pack.',
+  broker: 'The Broker does not sell it today.',
+  embers: 'The server holds no record of the embers it cost.',
+  spent: 'The server gave it once already.',
 });
 
 /** A piece's name as the inventory shows it, or its own field's. @param {any} it */
