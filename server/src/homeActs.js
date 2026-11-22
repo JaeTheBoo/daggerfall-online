@@ -145,7 +145,7 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
     if (mentor > 0) own.u = mentor;
   }
   // a ship bought gets her number from the home, as Come Sail Away mints one, never the page's
-  if (k === 'shipyardBuy') own.u = shipNumberNow();
+  if (k === 'shipyardBuy' || k === 'admiraltyCarrack') own.u = shipNumberNow();
   // a craft rolls on a seed the home draws for it alone, so no page knows its roll ahead or rolls it again
   if (craftKind(k)) own.r = craftSeed();
   // an enchant's share and minute are the home's: the account service's Enchanting and the save's sky

@@ -2109,6 +2109,18 @@ ship loses at sea, so a buy fills her up to her whole and no further. Men the ya
 the record, so their sale is claimed as `sea`. A port of the Eltheric isles trades its goods and its men by the same
 acts: the judge knows an isle's port by its pixel (`src/world/ethericSea.js`).
 
+**The fleet from before.** A held fleet's record starts with none of the ships a character already had. So the first
+boot of a checkout's whole save carries them in, where the home holds the fleet (`src/systems/fleetCarried.js`,
+`server/src/homeFleet.js`). Each ship the record lacks enters at her hull's price, with her refits and her hull's whole
+crew, marked `b` 1. The home then marks the held clock (`fx`), even for a fleet of none, so a ship the page writes in
+later is never carried. A boot asked again on the server's fields alone carries none and marks none. A ship from
+before fights and is refitted by the record. Her sale leaves the record for none of its gold, and the page pays it as
+the sea's gain. The page deals her men.
+
+**The Admiralty's carrack.** Under `fleet` the harbour office sells her by `admiraltyCarrack`. Her number is the
+home's, and her price and her value in the record are the Admiralty's (`ADMIRALTY_PRICE`). A Commodore's rank is the
+captain's ledger's, the page's word.
+
 **The guilds held.** Under `guilds:server` the memberships and the regard of the twenty-two factions a rank reads
 (the guilds, the Divines and the orders: `src/net/realm/guildReps.js`) are the server's. The rest of the faction store
 stays the page's, so a checkpoint takes the page's store with the home's twenty-two laid over it. The judge answers on
@@ -2264,6 +2276,9 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup and bank at its first save, which the first save's law asks.
 - `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
   relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).
+- `src/systems/fleetCarried.js` - the fleet from before carried into the record. `server/src/homeFleet.js` - the
+  boot's ask for it and its mark. `test/server/homefleet.test.js` and `test/server/charhome_fields.test.js` - the
+  carry, the mark, a ship from before at the yard and the Admiralty's carrack. Mutants: `tools/mutants/fleetbefore.json`.
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
 - `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
   `server/src/homeEnchant.js` and `server-account/src/enchantServed.js` - an enchant's share and minute, the home's.

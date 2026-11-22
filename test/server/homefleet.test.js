@@ -18,7 +18,10 @@ import { YARD_RULES, yardSkills, yardRecOf, portOfPlace } from '../../src/system
 import { shipBuyPrice, shipSalePrice, shipWorth, shipSpec } from '../../src/systems/shipyards.js';
 import { upgradeCost, UPGRADE_TIERS, fleetShip, fleetShips, shipLabel, titleDeed, _resetFleetForTests } from '../../src/systems/fleet.js';
 import { UPGRADE_LINES } from '../../src/systems/fleet.js';
-import { yardBuy } from '../../src/scenes/yardHeld.js';
+import { yardBuy, yardRecorded, yardCrewRecorded, yardCrewHeld } from '../../src/scenes/yardHeld.js';
+import { fleetCarried } from '../../src/systems/fleetCarried.js';
+import { FIELD_LAWS, YARD_SHIPS_MOST } from '../../src/net/realm/saveOwners.js';
+import { ADMIRALTY_PRICE, CARRACK_HULL } from '../../src/systems/naval/harbourBoard.js';
 import { mintDeed } from '../../src/systems/comeSailAway/comeSailAwayItems.js';
 import { HULL_PRICES } from '../../src/systems/comeSailAway/comeSailAwayHulls.js';
 import { exchangeOf, TRADE_MOST } from '../../src/systems/naval/tradeGoods.js';
@@ -53,9 +56,10 @@ const rowAt = (/** @type {any} */ port, /** @type {string} */ g, edge = 0) => ex
 const told = (/** @type {any} */ X, /** @type {number} */ i) => X.ws.all('own').reduce((n, /** @type {any} */ f) => n + (f.u?.[i] ?? 0), 0);
 const goldOf = (/** @type {any} */ f) => (f?.own?.c ?? 0) + (f?.own?.p ?? 0);
 
-/** A home under claims `claims` and `mode`, holding `gold`, seated at `room`, the real judge behind it. */
-async function homeIn(/** @type {string} */ claims, /** @type {string | undefined} */ mode, gold = 500_000, room = TOWN) {
-  const A = await standHome(claims, snapshotPlayer(sheetOf(gold)));
+/** A home under claims `claims` and `mode`, holding `gold` and the record's ships `ships`, seated at `room`, the real
+ *  judge behind it. */
+async function homeIn(/** @type {string} */ claims, /** @type {string | undefined} */ mode, gold = 500_000, room = TOWN, ships = /** @type {any[] | null} */ (null)) {
+  const A = await standHome(claims, snapshotPlayer(Object.assign(sheetOf(gold), ships ? { yardShips: ships } : {})));
   if (mode) A.env.OWN_MODE = mode;
   claimModeNow(A.env);
   A.env.GS_JUDGE_KEY = 'k'.repeat(40);
@@ -111,6 +115,62 @@ test("the yard's rules: a ship bought at the counter's haggle enters the record 
   assert.equal(YARD_RULES.shipyardSell(e, { u: 77, s: 800 }).ok, true);
   assert.deepEqual([totalGoldAmount(e), e.yardShips], [left + offer, []]);
   assert.equal(YARD_RULES.shipyardSell(e, { u: 77, s: 1000 }).ok, false, 'sold once');
+});
+
+test("the fleet from before carried into the record once: each ship of the save's fleet the record lacks, at her hull's price with her refits to the last tier and her hull's whole crew, marked from before; a ship the record holds, a hull it has none of and a bad number left out; none past the record's room (mutants: a ship the record holds carried again; the refits dropped; the mark left off; the room unread)", () => {
+  const save = {
+    yardShips: [{ u: 5, h: 1, v: HULL_PRICES[1] }],
+    modData: {
+      Fleet: {
+        ships: [
+          { uid: 5, hull: 1, upgrades: { guns: 2 } },
+          { uid: 6, hull: 4, value: 9_999_999, upgrades: { guns: 2, hull: 99, hold: 0 } },
+          { uid: 7, hull: 9 },
+          { uid: -1, hull: 2 },
+          { uid: 8, hull: 0 },
+        ],
+      },
+    },
+  };
+  assert.equal(fleetCarried(save), 2);
+  assert.deepEqual(save.yardShips, [
+    { u: 5, h: 1, v: HULL_PRICES[1] },
+    { u: 6, h: 4, v: HULL_PRICES[4], r: { guns: 2, hull: UPGRADE_TIERS }, b: 1 },
+    { u: 8, h: 0, v: HULL_PRICES[0], b: 1 },
+  ]);
+  assert.equal(FIELD_LAWS.yardShips(save.yardShips), true, "the record's law takes them");
+  assert.equal(FIELD_LAWS.yardShips([{ u: 9, h: 1, v: 1, b: 2 }]), false, 'a mark that is none');
+  assert.equal(fleetCarried(save), 0, "carried once: each is the record's now");
+  assert.equal(fleetCarried({ yardShips: [] }), 0, 'a save with no fleet');
+  const full = { yardShips: Array.from({ length: YARD_SHIPS_MOST }, (_, i) => ({ u: i + 1, h: 1, v: 1 })), modData: { Fleet: { ships: [{ uid: 9999, hull: 1 }] } } };
+  assert.equal(fleetCarried(full), 0, "no room past the record's most");
+});
+
+test("a ship from before in the yard's rules: refitted at the shipwright's gold, sold back for none of the record's gold and gone from it, her men dealt by no act; the Admiralty's carrack bought at her price and value, never short or in a dungeon (mutants: the sale paid; the men sold by the act; the men bought by the act; the carrack's price unread; the carrack's value the yard's)", () => {
+  const entity = sheetOf(500_000);
+  entity.yardShips = [{ u: 6, h: 2, v: HULL_PRICES[2], b: 1 }];
+  assert.equal(YARD_RULES.shipRefit(entity, { u: 6, l: 'guns' }).ok, true, 'refitted by the act');
+  const refit = /** @type {any} */ (upgradeCost(2, 'guns', 0)).gold;
+  assert.equal(totalGoldAmount(entity), 500_000 - refit);
+  assert.equal(YARD_RULES.crewBuy(entity, { u: 6, n: 1, p: 50, k: '1,1' }).ok, false, 'her men are signed on as the page did');
+  assert.equal(YARD_RULES.crewSell(entity, { u: 6, n: 1, p: 50, k: '1,1' }).ok, false, 'and signed off so');
+  assert.equal(YARD_RULES.shipyardSell(entity, { u: 6, s: 1000 }).ok, true);
+  assert.deepEqual([totalGoldAmount(entity), entity.yardShips], [500_000 - refit, []], "none of the record's gold");
+  const commodore = sheetOf(ADMIRALTY_PRICE + 10);
+  assert.equal(YARD_RULES.admiraltyCarrack(commodore, { u: 40 }).ok, true);
+  assert.deepEqual([totalGoldAmount(commodore), commodore.yardShips], [10, [{ u: 40, h: CARRACK_HULL, v: ADMIRALTY_PRICE }]]);
+  assert.equal(YARD_RULES.admiraltyCarrack(commodore, { u: 41 }).ok, false, 'a purse short');
+  assert.equal(YARD_RULES.admiraltyCarrack(sheetOf(1_000_000), { u: 40, at: 'dungeon:m233992630' }).ok, false, 'never in a dungeon');
+});
+
+test("the judge's boot carries the fleet in where the home asks it (`fx`), and counts it; asked nothing, it carries none (mutants: the ask unread)", { skip }, () => {
+  const save = { ...snapshotPlayer(sheetOf(100)), modData: { Fleet: { v: 1, ships: [{ uid: 6, hull: 2, upgrades: { guns: 1 } }], crossed: [] } } };
+  const boot = (/** @type {any} */ a) => judgeBody(new TextEncoder().encode(JSON.stringify({ id: 'c1', k: 'boot', a, save })), /** @type {any} */ (judgeCtx)).body;
+  const asked = boot({ fx: 1 });
+  assert.equal(asked.ok, true, JSON.stringify(asked));
+  assert.deepEqual([asked.set.yardShips, asked.report.fleet], [[{ u: 6, h: 2, v: HULL_PRICES[2], r: { guns: 1 }, b: 1 }], 1]);
+  const unasked = boot({});
+  assert.deepEqual([unasked.set.yardShips ?? [], 'fleet' in unasked.report], [[], false]);
 });
 
 test("the exchange's rules: a good bought enters the record, a sale needs the record's count, and at a port the price keeps within the day's least and most, past the Bay too (mutants: the count not read; the least price not read; the most not read; the port's ring not read)", { skip }, () => {
@@ -348,4 +408,56 @@ test("the fleet shown from the home's record: a ship bought has her deed whateve
   const s = await host.act({ townName: 'Gothway' }, 'sell', bought.uid);
   assert.equal(s.ok, true, s.text);
   assert.deepEqual([fleetShip(bought.uid), entity.yardShips], [null, []], 'sold by the home, gone here');
+});
+
+test("a ship from before played where the fleet is held: her men are the page's to deal; the yard sells her by the act for none of the record's gold and pays her sale here as the sea's, once; the Admiralty's carrack is the record's by its act, at the home's number and change (mutants: the men dealt by the act; the sea's gain unpaid; the carrack paid on the page)", { skip }, async (t) => {
+  t.after(() => {
+    free();
+    _resetFleetForTests();
+  });
+  _resetFleetForTests();
+  const before = { u: 4243, h: 1, v: HULL_PRICES[1], b: 1 };
+  const X = await homeIn('on', 'fleet:server', 500_000, TOWN, [before]);
+  const entity = Object.assign(sheetOf(500_000), { yardShips: [before] });
+  pageOn(X, entity);
+  titleDeed(mintDeed(1, 0, before.u, HULL_PRICES[1]));
+  assert.deepEqual([yardRecorded(before.u), yardCrewRecorded(before.u), yardCrewHeld(before.u)], [true, false, 0], 'the record holds her, never her men');
+  const credited = /** @type {number[]} */ ([]);
+  const host = createShipyardHost({
+    fleet: () => ({
+      model: () => ({ ships: fleetShips().map((rec) => ({ uid: rec.uid, hull: rec.hull, label: shipLabel(rec), status: { hull: 100, maxHull: 100 }, can: {} })) }),
+      whereIs: () => ({ where: 'laidup', boat: null }),
+      act: () => ({ ok: true, text: '' }),
+    }),
+    naval: () => null,
+    csa: () => ({ state: { PackedCargoes: new Map() } }),
+    gold: () => totalGoldAmount(entity),
+    pay: () => assert.fail('the home pays'),
+    credit: (/** @type {number} */ n) => credited.push(n),
+    skills: () => yardSkills(entity),
+    mintUid: () => 3,
+    cabinBack: () => null,
+    pack: () => [],
+  });
+  const gold = totalGoldAmount(entity);
+  const sold = await host.act({ townName: 'Gothway' }, 'sell', before.u);
+  assert.equal(sold.ok, true, sold.text);
+  assert.ok(sold.gold > 0);
+  assert.equal(goldOf(X.ws.all('did').at(-1)), 0, "the home pays none of it");
+  assert.deepEqual([fleetShip(before.u), entity.yardShips, X.kept().yardShips], [null, [], []], 'gone here and from the record');
+  assert.deepEqual([credited, totalGoldAmount(entity)], [[], gold + sold.gold], "paid here once, as the sea's");
+  const office = createHarbourOffice({
+    ledger: { dealtAt: () => ({}), stats: () => ({ trade: 0 }), deal: () => {}, note: () => {}, rank: () => ({ rank: 3 }) },
+    day: today,
+    gold: () => totalGoldAmount(entity),
+    pay: () => assert.fail('the home pays the carrack'),
+    port: () => ({ key: TOWN_KEY, name: 'Gothway', px: 182, py: 160, region: 17, crown: 'Daggerfall' }),
+    carrack: (/** @type {number} */ price, /** @type {any} */ port, /** @type {number} */ uid) => !!titleDeed(mintDeed(CARRACK_HULL, 0, uid, price), { port: { name: port.name } }),
+  });
+  const carrack = await /** @type {any} */ (office).buyCarrack();
+  assert.equal(carrack.ok, true, carrack.text);
+  const [ship] = entity.yardShips;
+  assert.deepEqual([ship?.h, ship?.v, fleetShip(ship?.u)?.value, goldOf(X.ws.all('did').at(-1))], [CARRACK_HULL, ADMIRALTY_PRICE, ADMIRALTY_PRICE, -ADMIRALTY_PRICE]);
+  assert.ok(ship.u > 1e15, "her number the home's");
+  assert.deepEqual(X.kept().yardShips, [ship]);
 });

@@ -47,8 +47,8 @@
   {
     "name": "BANKACTS-the-boot-asked-twice",
     "file": "server/src/characterHome.js",
-    "old": "    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));",
-    "new": "    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));\n    r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));",
+    "old": "    let r = await askJudge(this.env, id, BOOT_KIND, carry, /** @type {string} */ (text));",
+    "new": "    let r = await askJudge(this.env, id, BOOT_KIND, carry, /** @type {string} */ (text));\n    r = await askJudge(this.env, id, BOOT_KIND, carry, /** @type {string} */ (text));",
     "tests": [
       "test/server/charhome_changes.test.js"
     ]

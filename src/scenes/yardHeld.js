@@ -3,12 +3,14 @@
 // answer: net/realm/heldGroups.js). A ship bought at the yard is the home's act, her number the home's; a ship of that
 // record is sold back and refitted by its act, at the record's worth; a good bought at an exchange goes into the record
 // and is sold out of it by its act, and so are the men aboard a ship of the record. Their gold is the home's numbered
-// change, so the page pays and credits none of it. A sale the record does not hold (a ship or goods from before, men
-// the yard or a press put aboard, plunder) is paid as the sea's gain (claimBook.js `sea`), a prize ship's as the sea
-// fight's prize (`prize`), which the home caps. The shipyard's host and the harbour office ask here.
+// change, so the page pays and credits none of it. A sale the record does not price (a ship from before, goods from
+// before, men the yard or a press put aboard, plunder) is paid as the sea's gain (claimBook.js `sea`), a prize ship's
+// as the sea fight's prize (`prize`), which the home caps. The shipyard's host and the harbour office ask here.
 import { doAct, actThroughHome, actEntity } from '../systems/realmActs.js';
 import { groupHeld } from '../net/realm/heldGroups.js';
 import { yardShipsOf, yardShipOf, yardCargoOf, yardCrewOf } from '../systems/yardActs.js';
+import { shipFromBefore } from '../systems/fleetCarried.js';
+import { CARRACK_HULL } from '../systems/naval/harbourBoard.js';
 import { addGold } from '../systems/court.js';
 import { goldEarned, carriedWeight } from '../systems/inventory.js';
 import { entityMaxEncumbrance } from '../combat/formulas.js';
@@ -24,13 +26,17 @@ const noHalf = () => ({ ok: true, text: '' });
 
 /** Whether the yard and the exchange go by the home's acts now. */
 export const yardHeld = () => groupHeld('fleet') && actThroughHome() && !!actEntity();
-/** Whether ship `uid` is one the server sold the character. @param {unknown} uid */
+/** Whether ship `uid` is one of the server's record: one it sold the character, or one from before it carried in. @param {unknown} uid */
 export const yardRecorded = (uid) => yardHeld() && !!yardShipOf(actEntity(), uid);
+/** Whether ship `uid` of the record is one from before, whose sale the record pays none of. @param {unknown} uid */
+export const yardFromBefore = (uid) => yardHeld() && shipFromBefore(yardShipOf(actEntity(), uid));
+/** Whether the men aboard ship `uid` are dealt by the record's acts: a ship it sold, never one from before. @param {unknown} uid */
+export const yardCrewRecorded = (uid) => yardRecorded(uid) && !yardFromBefore(uid);
 /** How many of good `id` the server's record holds. @param {string} id */
 export const yardGoodHeld = (id) => (yardHeld() ? (yardCargoOf(actEntity())[id] ?? 0) : 0);
-/** How many men the server's record holds aboard ship `uid`: none for a ship it never sold. @param {unknown} uid */
+/** How many men the server's record holds aboard ship `uid` for sale: none for a ship it never sold. @param {unknown} uid */
 export function yardCrewHeld(uid) {
-  const s = yardHeld() ? yardShipOf(actEntity(), uid) : null;
+  const s = yardCrewRecorded(uid) ? yardShipOf(actEntity(), uid) : null;
   return s ? yardCrewOf(s) : 0;
 }
 
@@ -53,6 +59,15 @@ export async function yardBuy(hull) {
   if (!r.ok) return { ok: false, text: r.text };
   yardShown();
   const s = yardShipsOf(entity).find((x) => !had.has(x.u) && x.h === hull);
+  return s ? { ok: true, uid: s.u } : { ok: false, text: r.text || t('realm.act.partly', 'The realm made this change, but part of it could not be applied.') };
+}
+/** The Admiralty's carrack bought by the act: `{ ok, uid }`, her number the home's, or `{ ok: false, text }`. */
+export async function yardCarrack() {
+  const entity = actEntity();
+  const had = new Set(yardShipsOf(entity).map((s) => s.u));
+  const r = await doAct(entity, 'admiraltyCarrack', {}, { half: noHalf });
+  if (!r.ok) return { ok: false, text: r.text };
+  const s = yardShipsOf(entity).find((x) => !had.has(x.u) && x.h === CARRACK_HULL);
   return s ? { ok: true, uid: s.u } : { ok: false, text: r.text || t('realm.act.partly', 'The realm made this change, but part of it could not be applied.') };
 }
 /** Ship `uid` of the record sold back by the act, `share` her hull against its whole (0 to 1). @param {number} uid @param {number} share */

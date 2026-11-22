@@ -766,9 +766,13 @@ export function mountNavalYardWindow(host, deps) {
     for (const x of ot.letters)
       lettersList.append(
         officeRow(x.title, x.words, null, x.press, x.can, () => {
-          const r = x.id === 'marque' ? o.buyMarque() : x.id === 'chart' ? o.buyChart() : o.buyCarrack();
-          note = r?.text ? { text: r.text, warn: !r.ok } : null;
-          render();
+          const said = (/** @type {any} */ r) => {
+            // a letter the realm sells answers later: its words when they come
+            if (typeof r?.then === 'function') return void r.then(said);
+            note = r?.text ? { text: r.text, warn: !r.ok } : null;
+            render();
+          };
+          said(x.id === 'marque' ? o.buyMarque() : x.id === 'chart' ? o.buyChart() : o.buyCarrack());
         }),
       ); // ETHER-SEA: a chart of these waters
     lettersSec.style.display = ot.letters.length ? '' : 'none';

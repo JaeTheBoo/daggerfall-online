@@ -82,6 +82,7 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     shipyardBuy: () => null,
     shipRefit: () => null,
     shipyardSell: () => null,
+    admiraltyCarrack: () => null,
     cargoBuy: () => null,
     cargoSell: () => null,
     crewBuy: () => null,

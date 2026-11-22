@@ -785,8 +785,8 @@
   {
     "name": "US-yard-record-worth-not-read",
     "file": "src/systems/yardActs.js",
-    "old": "    const offer = shipSalePrice(shipWorth(yardRecOf(s), a.s / 1000), yardSkills(entity));",
-    "new": "    const offer = shipSalePrice(shipWorth({ hull: s.h, value: HULL_PRICES[s.h], upgrades: {} }, a.s / 1000), yardSkills(entity));",
+    "old": "    const offer = shipFromBefore(s) ? 0 : shipSalePrice(shipWorth(yardRecOf(s), a.s / 1000), yardSkills(entity));",
+    "new": "    const offer = shipFromBefore(s) ? 0 : shipSalePrice(shipWorth({ hull: s.h, value: HULL_PRICES[s.h], upgrades: {} }, a.s / 1000), yardSkills(entity));",
     "tests": [
       "test/server/homefleet.test.js"
     ]
@@ -857,8 +857,8 @@
   {
     "name": "US-yard-number-the-pages",
     "file": "server/src/homeActs.js",
-    "old": "  if (k === 'shipyardBuy') own.u = shipNumberNow();",
-    "new": "  if (k === 'shipyardBuy') own.u = own.u ?? shipNumberNow();",
+    "old": "  if (k === 'shipyardBuy' || k === 'admiraltyCarrack') own.u = shipNumberNow();",
+    "new": "  if (k === 'shipyardBuy' || k === 'admiraltyCarrack') own.u = own.u ?? shipNumberNow();",
     "tests": [
       "test/server/homefleet.test.js"
     ]
@@ -921,7 +921,7 @@
   {
     "name": "US-yard-sale-paid-twice",
     "file": "src/scenes/shipyardHost.js",
-    "old": "      const paidHere = !yardSold.has(uid);",
+    "old": "      const paidHere = !yardSold.has(uid) || yardSold.get(uid) === true;",
     "new": "      const paidHere = true;",
     "tests": [
       "test/server/homefleet.test.js"

@@ -24,6 +24,7 @@ import { JUDGE_KEY_HEADER, JUDGE_PATH, ACTS_PER_MINUTE } from '../../src/net/rea
 import { ownerOf } from '../../src/net/realm/saveOwners.js';
 import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { HULL_PRICES } from '../../src/systems/comeSailAway/comeSailAwayHulls.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave, recordOf, layRecord, realmAt } from '../realmSeat.mjs';
 
@@ -470,6 +471,34 @@ test("home boot: a record the judge refuses twice is never played: the checkout 
     assert.equal(JSON.parse(home.held.save).level, 9, `${answers}: the record as the vault holds it`);
     assert.equal(ws.last('ready')?.t, 'ready', `${answers}: played`);
   }
+});
+test("home boot: where the fleet is held, the first boot of the whole save carries the fleet from before into the record and the held clock marks it, with none to carry too; a marked clock, a fleet the page holds, a judge that did not count it, or a boot asked again on the server's fields carries none and marks none (mutants: the fleet never asked; asked again once marked; never marked; the mark on an empty fleet lost; marked on a judge that did not count it)", async () => {
+  const fleet = { Fleet: { v: 1, ships: [{ uid: 6, hull: 2, upgrades: {} }], crossed: [] } };
+  const crossedClock = { ...newHeld(), dx: 1 };
+  /** A checkout of a record `record` under `ownMode`, the judge answering by `answer`: its asks, held save and clock. */
+  const checkout = async (/** @type {string | undefined} */ ownMode, /** @type {any} */ record, /** @type {(body: any) => any} */ answer) => {
+    const { S, env, judge, asks, player, seat } = await stood();
+    if (ownMode) /** @type {any} */ (env).OWN_MODE = ownMode;
+    judge.answer = answer;
+    const a = await player('Aldric', makeup());
+    layRecord(S.env, a.character, record);
+    const { home } = await seat(a);
+    return { asks: asks.map((x) => x.body.a), save: JSON.parse(home.held.save), clock: home.held.heldClock };
+  };
+  const carried = await checkout('fleet:server', makeup({ modData: fleet }), realJudge);
+  assert.deepEqual(carried.asks, [{ fx: 1 }]);
+  assert.deepEqual(carried.save.yardShips, [{ u: 6, h: 2, v: HULL_PRICES[2], b: 1 }], 'her record, from before');
+  assert.equal(carried.clock.fx, 1, 'and marked once');
+  const none = await checkout('fleet:server', makeup({ held: crossedClock }), (b) => (b.k === 'boot' ? { ok: true, set: {}, report: { fleet: 0 } } : { ok: false, why: 'x' }));
+  assert.equal(none.clock.fx, 1, 'a fleet of none is carried too, so no ship written in after is');
+  const marked = await checkout('fleet:server', makeup({ modData: fleet, held: { ...crossedClock, fx: 1 } }), realJudge);
+  assert.deepEqual([marked.asks, marked.save.yardShips ?? []], [[{}], []], 'carried once');
+  const paged = await checkout(undefined, makeup({ modData: fleet }), realJudge);
+  assert.deepEqual([paged.asks, paged.save.yardShips ?? [], paged.clock.fx], [[{}], [], undefined], "the fleet the page's");
+  const uncounted = await checkout('fleet:server', makeup({ modData: fleet, held: crossedClock }), (b) => (b.k === 'boot' ? { ok: true, set: {} } : { ok: false, why: 'x' }));
+  assert.equal(uncounted.clock.fx, undefined, 'a judge that did not count the fleet marks none');
+  const again = await checkout('fleet:server', makeup({ modData: fleet }), (b) => (Object.hasOwn(b.save, 'items') ? { ok: false, why: 'save' } : realJudge(b)));
+  assert.deepEqual([again.asks, again.save.yardShips ?? [], again.clock.fx], [[{ fx: 1 }, {}], [], undefined], "the server's fields alone carry none");
 });
 /** The character's own clock a test starts from: the realm's minute at the start of play. */
 const OWN = 600_000;
