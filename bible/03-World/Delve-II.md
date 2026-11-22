@@ -44,11 +44,12 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   refuse from where it stood is never asked. The site's word says `bb`, and the page then sends a miss and the blow's
   terms. Under `log` the page's number lands and the roll is asked beside it.
 - **The game server's kills** (`server/src/delveKills.js`). Each foe the machine stands carries its plan, site, wave
-  and layer (`delveKillTag`); the captain is named. The game server tells each kill, and the Worker calls that
-  dungeon room's layer by name. Under the relay setting `eventKills` at `server`, a kill of the standing wave counts
-  one of its deaths, and the captain's kill wins the site once it has stood `HOLD_CAPTAIN_MIN_MS`; one killed sooner
-  wins at the machine's next word past that floor (`foldDelveKill`). The machine's word then says neither
-  (`delveWordUnderServer`), but still the wave's clear. Under `log` its word counts, with the kills counted beside it.
+  and layer (`delveKillTag`); the captain is named. The game server tells each kill with the relay's dungeon room its
+  asker stood in, not its own key for the dungeon's foes, and the Worker calls that room's layer by name. Under the
+  relay setting `eventKills` at `server`, a kill of the standing wave counts one of its deaths, and the captain's kill
+  wins the site once it has stood `HOLD_CAPTAIN_MIN_MS`; one killed sooner wins at the machine's next word past that
+  floor (`foldDelveKill`). The machine's word then says neither (`delveWordUnderServer`), but still the wave's clear.
+  Under `log` its word counts, with the kills counted beside it.
 - **Curated blocks** (`src/world/dungeon/curatedBlocks.js`, `src/world/dungeon/curatedSplice.js`). A real BLOCKS.BSA
   interior block as base, with objects dropped by name, Daggerfall's models, flats, markers and lights added, and one
   encounter's anchor. The records are `src/assets/delve/`: `crypt-hall`, `desecrated-chapel`, `mine-gallery`,

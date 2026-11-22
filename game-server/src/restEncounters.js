@@ -441,8 +441,9 @@ export class RestEncounters {
     // a world event's foe: its kill is told with the event's tag, and with the chief's role where the server
     // itself holds the mark that makes it one (seatEvents.js tellKill)
     if (ask.event) foe.evt = record.evt = { k: ask.event.k, r: ask.boss || ask.leader ? EVENT_ROLE_CHIEF : ask.event.r };
-    // and the room it was stood in, which holds its event's ledger: what it was built from goes with it over an edge
-    if (ask.event) record.evtRoom = this.room.key;
+    // and the room it was stood in, which holds its event's ledger: what it was built from goes with it over an edge.
+    // That is the relay's room its asker stands in: a dungeon's foes are keyed by its location id, which no room is.
+    if (ask.event) record.evtRoom = seat?.roomKey ?? this.room.key;
     // What it wears is what its body's list is rolled by (loot.js), and a quest's foe's body is its asker's alone.
     const { eliteFoe, champion } = foe.entity;
     // a hunter's mark is an elite whose body carries its kind's own drop, never an elite's pieces
