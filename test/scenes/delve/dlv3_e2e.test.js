@@ -7,7 +7,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validDelveOut } from '../../../src/net/wire.js';
-import { DP, DELVE_KIND_NAMES, sealSpots, VIGIL_REST_MS, HOLD_GATHER_MS, litanyPlates, litanyShowMs } from '../../../src/net/delve/delveLaw.js';
+import { DP, DELVE_KIND_NAMES, sealSpots, VIGIL_REST_MS, HOLD_GATHER_MS, litanyPlates, litanyShowMs, DELVE_ORPHAN_MS, DELVE_WARD_PAD_M } from '../../../src/net/delve/delveLaw.js';
 import { HIT_KINDS } from '../../../src/net/gate/gateBrain.js';
 import { Room } from '../../../server/src/index.js';
 import { fakeRooms } from '../../fakeRoom.mjs';
@@ -109,6 +109,27 @@ test('DLV3 E2E THE VIGIL TWICE: its relic struck dark, rested, woken again - the
     await go(HOLD_GATHER_MS + 20_000, [s.x, s.y, s.z]);
     assert.notEqual(D.host.state()[0].p, DP.idle, 'woken again');
     assert.equal(ends(), 1, 'twenty seconds and no blow: not dark');
+  });
+});
+
+/** Every living foe of the site that is (or is not) its captain, killed. */
+const killFoes = (D, captain) => { for (const foe of D.pool) if (!foe.dead && !!foe._delve?.cap === captain) { foe.dead = true; foe.entity.health = 0; } };
+
+test('DLV3 E2E THE HOLD WON ONLINE, ITS CAPTAIN FELLED OUT OF THE WARD: the waves killed in the circle, the captain chased out of it past the orphan time and killed there - the room counts its fall, no second captain stands, the vault my share (mutants: the machine\'s word out of the ward unread)', async () => {
+  await e2e('hold', async ({ D, s, go }) => {
+    const heart = [s.x, s.y, s.z], outside = [s.x + s.r + DELVE_WARD_PAD_M + 1, s.y, s.z];
+    for (let n = 0; n < 400 && D.host.state()[0].p !== DP.captain; n++) { killFoes(D, false); await go(1_000, heart); }
+    assert.equal(D.host.state()[0].p, DP.captain, 'three waves, then the captain');
+    await go(2_000, heart);
+    await go(DELVE_ORPHAN_MS + 2_000, outside);
+    killFoes(D, true);
+    await go(1_000, outside);
+    assert.equal(D.host.state()[0].won, true, 'won online, from outside the ward');
+    await go(2_000, heart);
+    assert.equal(D.pool.filter((foe) => foe._delve?.cap).length, 1, 'one captain stood');
+    D.host.press('delve:vault:0');
+    await go(200, heart);
+    assert.ok(D.host.contents('delve:vault:0').length > 0, 'my share');
   });
 });
 

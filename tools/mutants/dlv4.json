@@ -964,8 +964,8 @@
   {
     "name": "DLV4-word-out-of-the-ward-unread",
     "file": "src/net/delve/delveLaw.js",
-    "old": "  if (!ctx.inWard) {\n    if (led.p === DP.work) carriedOut(led, acct, ev);\n    return ev;\n  } // heard, never counted: a word from outside the ward moves nothing but what its speaker carries",
-    "new": "  if (!ctx.inWard) return ev; // heard, never counted: a word from outside the ward moves nothing but what its speaker carries",
+    "old": "    if (led.p === DP.work) carriedOut(led, acct, ev);\n    if (led.p === DP.idle || led.fo !== acct) return ev;",
+    "new": "    if (led.p === DP.idle || led.fo !== acct) return ev;",
     "tests": [
       "test/net/delve/dlv4_law.test.js"
     ]

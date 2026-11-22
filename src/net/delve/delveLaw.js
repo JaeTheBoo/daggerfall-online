@@ -634,10 +634,14 @@ export function foldDelveWord(led, acct, name, w, ctx) {
   rec.nm = typeof name === 'string' ? name : '';
   rec.lv = rec.lv > 0 ? Math.min(rec.lv, lv) : lv;
   rec.last = Math.max(rec.last, nowMs); // the level the record was made at, never raised while it stands (AUDIT DLV4 F4)
+  // A word from outside the ward counts no presence and wakes nothing. It moves what its speaker carries, and the
+  // count of the foes' machine: those foes chase their player out of the ward, and their deaths there still count.
   if (!ctx.inWard) {
     if (led.p === DP.work) carriedOut(led, acct, ev);
-    return ev;
-  } // heard, never counted: a word from outside the ward moves nothing but what its speaker carries
+    if (led.p === DP.idle || led.fo !== acct) return ev;
+    foeMachine(led, acct, w, nowMs);
+    return countsFoeDeaths(led.kind) ? holdWord(led, acct, w, nowMs, ev) : ev;
+  }
   rec.inAt = Math.max(rec.inAt, nowMs);
   led.inAt = Math.max(led.inAt, nowMs);
   led.nearAt = Math.max(led.nearAt, nowMs); // a word heard late moves no time back
@@ -657,8 +661,7 @@ export function foldDelveWord(led, acct, name, w, ctx) {
     }
   }
   foeMachine(led, acct, w, nowMs);
-  if (led.kind === 'hold' || led.kind === 'vigil' || led.kind === 'wellsprings')
-    return holdWord(led, acct, w, nowMs, ev);
+  if (countsFoeDeaths(led.kind)) return holdWord(led, acct, w, nowMs, ev);
   if (led.kind === 'litany') return litanyWord(led, rec, w, ctx.plate ?? -1, nowMs, ev);
   if (led.kind === 'weighing') {
     const p = Number.isInteger(ctx.plate) ? ctx.plate : -1;
@@ -670,6 +673,8 @@ export function foldDelveWord(led, acct, name, w, ctx) {
   }
   return ev;
 }
+/** Whether a kind is won or moved on by its foes' deaths, which its foes' machine counts in its word. */
+const countsFoeDeaths = (kind) => kind === 'hold' || kind === 'vigil' || kind === 'wellsprings';
 /** THE FOES' MACHINE: the first member to say it stands the site's foes keeps them while heard, then another may. */
 function foeMachine(led, acct, w, nowMs) {
   if (w.o === 1 && (!delveFoeOwner(led, nowMs) || led.fo === acct)) {

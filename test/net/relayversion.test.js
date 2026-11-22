@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world311: '906f684b64ab5d4e3712de5a2318f094dd4626457ccf43eb69c6fa36f8e095a4',   // the Discord journal's two doors and the herald's bot door leave the bundle; every vocabulary word stays
+  world312: 'c42ef41896b13d650a35aa874383a7059878a7ff1fc2bd87fb38247ed9841565',   // a Delve's foes' machine is heard outside its ward, so a Hold's captain killed there wins
+  world311:'906f684b64ab5d4e3712de5a2318f094dd4626457ccf43eb69c6fa36f8e095a4',   // the Discord journal's two doors and the herald's bot door leave the bundle; every vocabulary word stays
   world309: '415e6cc6313c86a402c8b0e331f78565cb63a253c22e015abdc7d15c2181bc79',   // the Courier's Cabinet's title, two auras, glyph, two icons and Tidebound pieces join TITLES, AURAS, GLYPHS, ICONS (net/identityToken.js) and ARMORY_PIECES (net/armoryLaw.js); a look's weapon may say `tide2` (wire.js LOOK_GLOW_RE), kept only while the token's kit wears the Tidebound Edge (wire.js lookGlowWorn)
   world310: '09d3ad136904c9ac078bb04ef8cea2d9175f6a685f0cc87a99d0c977e2dbd482',   // the ranks' six titles and six glyphs join TITLES and GLYPHS (net/identityToken.js); the herald hands each card to the bot's door first (server/src/heraldRelay.js, heraldBotLaw.js)
   world308: '82011b32a2171177264280054a2bdb420c377c83c6b2263cb51841bfc2a16cde',   // the Discord PDA's two relay doors: the live events' public facts, and a signed ask of the hub for a player's friends (server/src/pdaRelay.js)

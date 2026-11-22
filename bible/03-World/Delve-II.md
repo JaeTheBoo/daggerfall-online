@@ -20,7 +20,8 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   a wave giving way after 90 s, then a captain with a boss trait (two in an Elite dungeon). The Wellsprings: two to four
   sources each pouring a foe every 12 s, three alive at most; break them all, then the captain. The Vigil: a relic with
   the Starfall's light that foes go for first; three waves end in a win. Every member out of the ward for 30 s ends the
-  attempt and its foes crumble.
+  attempt and its foes crumble. The foes' machine counts its foes' deaths wherever its player stands, so a captain
+  chased out of the ward and killed there wins.
 - **Puzzles.** The Litany: four plates (five in an Elite dungeon) light in order, then the party steps them in that
   order; a wrong plate darkens all and replays (in an Elite dungeon it also wakes two foes). The Brazier Rite: carry the
   flame, slowed, to three or four braziers before it gutters (20 s off the heart). The Weighing: hold three plates for

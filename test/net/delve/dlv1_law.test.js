@@ -237,7 +237,45 @@ test('DLV1 THE ENCOUNTER CLOCK: it runs while a member was heard in the ward wit
   assert.deepEqual(stepDelve(led, out + 40_000 + HOLD_GATHER_MS), [{ k: 'wave', w: 1, wz: 3 }], 'from the first wave');
 });
 
-test('DLV1 THE LITANY, WHOLE: the order shown, then worked - a plate stood on and said lights in turn, a lit plate is free, a wrong one shows the order again; every plate in order wins (mutants: the show skipped; a plate said but not stood on; a lit plate punished; the order\'s last plate not winning)', () => {
+/** A lone member's Hold driven to its captain, every word from the ward: answers the moment the captain stood. */
+function holdToCaptain(ledger) {
+  let time = T0;
+  say(ledger, 'A', word({ o: 1 }), time);
+  time += HOLD_GATHER_MS;
+  for (let wave = 1; wave <= HOLD_WAVES; wave++) {
+    say(ledger, 'A', word({ o: 1 }), time);
+    time += starClearFloorMs(ledger.wz, 1);
+    say(ledger, 'A', word({ o: 1, kw: wave, kn: ledger.wz, wc: wave }), time);
+    time += HOLD_BREATH_MS;
+  }
+  assert.deepEqual(say(ledger, 'A', word({ o: 1 }), time), [{ k: 'captain', traits: 1 }]);
+  return time;
+}
+
+test('DLV1 THE CAPTAIN FELLED OUT OF THE WARD: its foes chase their machine out of the circle, and the machine\'s word there keeps them past the orphan time and counts their deaths - the captain\'s fall wins, and its player earns (mutants: the machine\'s word out of the ward unread)', () => {
+  const ledger = newDelveLedger(site(), 'A', 7, T0);
+  const captainAt = holdToCaptain(ledger);
+  const outside = { inWard: false };
+  assert.deepEqual(say(ledger, 'A', word({ o: 1 }), captainAt + DELVE_ORPHAN_MS + 2_000, outside), []);
+  assert.equal(delveFoeOwner(ledger, captainAt + DELVE_ORPHAN_MS + 2_000), 'A', 'the machine kept from outside the ward');
+  assert.deepEqual(say(ledger, 'A', word({ o: 1, cf: 1 }), captainAt + DELVE_ORPHAN_MS + 3_000, outside), [{ k: 'won', earned: ['A'] }], 'the captain felled out of the ward: won');
+});
+
+test('DLV1 ANOTHER MEMBER OUT OF THE WARD: a word from outside claims no machine left unheard and counts no death - only the machine\'s own word is heard there (mutants: any member\'s word out of the ward counted)', () => {
+  const ledger = newDelveLedger(site(), 'A', 7, T0);
+  say(ledger, 'A', word({ o: 1 }), T0);
+  say(ledger, 'B', word(), T0);
+  const waveAt = T0 + HOLD_GATHER_MS;
+  assert.deepEqual(say(ledger, 'A', word({ o: 1 }), waveAt), [{ k: 'wave', w: 1, wz: 5 }]);
+  say(ledger, 'B', word(), waveAt + 5_000);
+  const orphaned = waveAt + DELVE_ORPHAN_MS + 1_000;
+  assert.equal(delveFoeOwner(ledger, orphaned), '', 'A silent: its machine let go');
+  assert.deepEqual(say(ledger, 'B', word({ o: 1, kw: 1, kn: 5, wc: 1 }), orphaned, { inWard: false }), []);
+  assert.equal(delveFoeOwner(ledger, orphaned), '', 'B out of the ward takes no machine');
+  assert.equal(ledger.kn, 0, 'and counts no death');
+});
+
+test('DLV1 THE LITANY, WHOLE:the order shown, then worked - a plate stood on and said lights in turn, a lit plate is free, a wrong one shows the order again; every plate in order wins (mutants: the show skipped; a plate said but not stood on; a lit plate punished; the order\'s last plate not winning)', () => {
   const led = newDelveLedger(site({ kind: 'litany' }), 'A', 1, T0);
   const order = litanyOrder(1, 0, 4);
   assert.deepEqual(order, [0, 1, 3, 2]);

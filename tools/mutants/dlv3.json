@@ -1396,5 +1396,24 @@
     "tests": [
       "test/scenes/delve/dlv3_online.test.js"
     ]
+  },
+  {
+    "name": "DLV3-machine-out-of-the-ward-unread",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "    if (led.p === DP.idle || led.fo !== acct) return ev;\n    foeMachine(led, acct, w, nowMs);",
+    "new": "    return ev;\n    foeMachine(led, acct, w, nowMs);",
+    "tests": [
+      "test/net/delve/dlv1_law.test.js",
+      "test/scenes/delve/dlv3_e2e.test.js"
+    ]
+  },
+  {
+    "name": "DLV3-any-member-out-of-the-ward-counted",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "    if (led.p === DP.idle || led.fo !== acct) return ev;",
+    "new": "    if (led.p === DP.idle) return ev;",
+    "tests": [
+      "test/net/delve/dlv1_law.test.js"
+    ]
   }
 ]

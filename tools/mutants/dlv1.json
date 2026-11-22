@@ -326,8 +326,8 @@
   {
     "name": "DLV1-the-corridor-counted",
     "file": "src/net/delve/delveLaw.js",
-    "old": "  rec.last = Math.max(rec.last, nowMs); // the level the record was made at, never raised while it stands (AUDIT DLV4 F4)\n  if (!ctx.inWard) {",
-    "new": "  rec.last = Math.max(rec.last, nowMs); // the level the record was made at, never raised while it stands (AUDIT DLV4 F4)\n  if (false) {",
+    "old": "  if (!ctx.inWard) {\n    if (led.p === DP.work) carriedOut(led, acct, ev);\n    if (led.p === DP.idle || led.fo !== acct) return ev;",
+    "new": "  if (false) {\n    if (led.p === DP.work) carriedOut(led, acct, ev);\n    if (led.p === DP.idle || led.fo !== acct) return ev;",
     "tests": [
       "test/net/delve/dlv1_law.test.js"
     ]
