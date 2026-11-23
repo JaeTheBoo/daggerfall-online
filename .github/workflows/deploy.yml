@@ -88,6 +88,7 @@ jobs:
           # REL8: the whole history - the build stamps the player's update number (scripts/updateNumber.mjs), counted
           # along main's first parents from the merge that set the line; a depth-1 clone cannot count it
           fetch-depth: 0
+          filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
 
       # AUDIT PRE-MERGE 0929 T2: the account service this build's forms
       # ask, and the version it must serve before they may (the deploy
