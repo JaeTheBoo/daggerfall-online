@@ -250,9 +250,10 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
   // THE ADDRESSES OTHER PEOPLE HOLD. The Patreon page and the Discord
   // invite are accounts outside the tree, as the domain was for BR1: the
   // tree follows them and never leads. The Patreon page keeps the old
-  // spelling.
+  // spelling. The Discord invite is one setting on the account service,
+  // and every Discord link goes through it (server-account/src/discordLink.js).
   assert.ok(read('index.html').includes('https://www.patreon.com/c/dfenhanced'), 'the Patreon page is where it is');
-  assert.ok(read('index.html').includes('https://discord.com/invite/dfo-online'), 'and so is the Discord');
+  assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.com\/invite\/dfo-online"$/m, 'and so is the Discord');
   // The desktop shell's install identity and storage root, as BR1 left them.
   assert.match(read('app/package.json'), /"appId": "dev\.daggerfalljs\.app"/, 'an update installs over the copy that is there');
   assert.match(read('app/main.cjs'), /app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), 'Daggerfall JavaScript'\)\)/,

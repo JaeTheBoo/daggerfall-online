@@ -439,7 +439,7 @@ export const saveKey = (playerId, characterId, saveName, part) =>
 export const SAVE_MAX_BYTES = 4 * 1024 * 1024;
 
 /** RESTORE (2026-09-29): the switch the history restore throws for its minute - MAINTENANCE = "1", a var only its own
- *  deploy sets (.github/workflows/realm-restore.yml); every call but /v1/health and /v1/pubkey is then refused 503. */
+ *  deploy sets (.github/workflows/realm-restore.yml); every call but the open reads (health, keys, the Discord link) is then refused 503. */
 export const maintaining = (/** @type {any} */ env) => env?.MAINTENANCE === '1';
 export const SHOT_MAX_BYTES = 256 * 1024;
 /** Slots per ACCOUNT. An account at this bound is refused; its oldest
@@ -453,6 +453,8 @@ export const ROUTES = new Set([
   '/v1/health',
   '/v1/pubkey',
   '/v1/relaykey',
+  '/v1/discord',
+  '/v1/discord/url',
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',

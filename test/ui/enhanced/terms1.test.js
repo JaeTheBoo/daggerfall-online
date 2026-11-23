@@ -81,8 +81,8 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
     // game too, the reporters' automatic mute named, the names a line's own words carry, the second review before a
     // mute, a letter from a blocked player undelivered, every retention said and the Discord copies deleted with the
     // case's; the Terms' agreement the game asks for, never one it enforces
-    terms: '27d0d9b2c78d3810b118d1141174cf9e78ba29d19cf0d2d27479bfc6fd760a32',
-    privacy: '872b2fc2c61f9cd608211e423e338bc6092459ac62d9db4fb542068586ee1569',
+    terms: 'ae726b67e40b0eb0fe4a8fd3e3887cd87252b7e7a899f175b6a3a76aff444675',
+    privacy: '5d8e1649e09cda44b3bf18bbd26dff84084ce933c32892349eb820aa5cbfcb0a',
   };
   for (const [name, d] of Object.entries(DOCS)) {
     const words = wordsOf(read(d.file));
@@ -94,9 +94,10 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
 test('TERMS1: nothing of the draft is left unfilled - no placeholder, no old name, and the contact is the Discord the site links', () => {
   // The draft carried [DATE] and three [... EMAIL] placeholders, and the
   // project's name from before BR4. The answer to all three contacts was
-  // the Discord server, so each is THE LANDING PAGE'S OWN INVITE - read
-  // from it, so a new invite moves the documents with it or reddens here.
-  const invite = /<a class="plaque" href="(https:\/\/discord\.com\/invite\/[\w-]+)" rel="noopener">Discord<\/a>/.exec(read('index.html'))?.[1];
+  // the Discord server, so each is THE LANDING PAGE'S OWN DISCORD LINK - read
+  // from it. That link is the account service's, which redirects to the
+  // invite it holds, so the documents name the server, never an invite.
+  const invite = /<a class="plaque" href="(https:\/\/[\w.-]+\/v1\/discord)" rel="noopener">Discord<\/a>/.exec(read('index.html'))?.[1];
   assert.ok(invite, 'the landing page no longer carries its Discord plaque');
   const counts = { terms: 2, privacy: 2 };   // the IP contact and the contact block; the requests line and the contact block
   for (const [name, d] of Object.entries(DOCS)) {
@@ -108,12 +109,10 @@ test('TERMS1: nothing of the draft is left unfilled - no placeholder, no old nam
     // sweep is case-sensitive and the draft's titles were all capitals.
     assert.doesNotMatch(html, /DAGGERFALLJS/, `${name}: the old name survives in a title`);
     assert.equal((words.match(/Daggerfall Online/g) ?? []).length > 10, true, `${name}: the documents speak of the project by its name`);
-    const contacts = [...html.matchAll(/<a href="(https:\/\/discord\.com\/invite\/[\w-]+)" rel="noopener">(discord\.com\/invite\/[\w-]+)<\/a>/g)];
+    assert.doesNotMatch(html, /discord\.(?:gg|com\/invite)\//, `${name}: a document carries an invite of its own`);
+    const contacts = [...html.matchAll(/<a href="([^"]+)" rel="noopener">Daggerfall Online Discord server<\/a>/g)];
     assert.equal(contacts.length, counts[name], `${name}: every contact is the Discord`);
-    for (const [, href, text] of contacts) {
-      assert.equal(href, invite, `${name}: a contact is not the invite the site links`);
-      assert.equal(`https://${text}`, href, `${name}: the link says one invite and goes to another`);
-    }
+    for (const [, href] of contacts) assert.equal(href, invite, `${name}: a contact is not the Discord link the site links`);
   }
 });
 
