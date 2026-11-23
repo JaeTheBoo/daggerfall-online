@@ -25,7 +25,8 @@ import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
 import { tellRefused, tellUnsold } from './packRefusals.js';
 import { proofOf, proofDone, proofTold } from './proofTold.js';
-import { BROKER_PROOF_KIND, setBrokerSoldTeller } from './sigil/sigilBroker.js';
+import { BROKER_PROOF_KIND, PANOPLY_PROOF_KIND, setBrokerTeller } from './sigil/sigilBroker.js';
+import { SIGIL_PROOF_KIND, setSigilDrankTeller } from './sigil/sigil.js';
 import { madeSeen, MADE_KIND } from './madeWords.js';
 import { setMendTeller } from './mendTold.js';
 import { MEND_ON_MAX } from '../net/realm/mendLaw.js';
@@ -160,7 +161,43 @@ export function packBrokerSold({ item, day, slot, take }) {
   for (const [key, { n, it }] of paid) offers.push(/** @type {any} */ ({ key, n, used: 1, br: 1, it }));
   return packRead();
 }
-setBrokerSoldTeller(packBrokerSold);
+
+/**
+ * Her weekly Panoply piece handed over (sigilBroker.js panoplySale): asked for under its id, which the home claims of
+ * the account service (server/src/homeBroker.js). Answers the read, or null with no home.
+ * @param {{ item: any, piece: string }} got
+ */
+export function packPanoplyGot({ item, piece }) {
+  if (!watch || watch.off || !item || typeof item !== 'object') return null;
+  proofTold(item, PANOPLY_PROOF_KIND, { p: piece });
+  return packRead();
+}
+
+/**
+ * A ware dismantled (sigilBroker.js dismantleWare): it goes for nowhere (`dm`), in the read that asks for its embers,
+ * so the home gives them room by its own copy of the ware. Answers the read, or null with no home.
+ * @param {{ item: any }} d
+ */
+export function packDismantled({ item }) {
+  const uid = uidOf(item);
+  if (!watch || watch.off || !uid) return null;
+  offers.push(/** @type {any} */ ({ uid, it: item, used: 1, dm: 1 }));
+  watch.released.add(uid);
+  return packRead();
+}
+setBrokerTeller({ sold: packBrokerSold, panoply: packPanoplyGot, dismantled: packDismantled });
+
+/**
+ * A held piece whose sigil drank (sigil.js drinkSigil): its rise goes to the home with the next read, under the kind
+ * the home proves it by (server/src/homeSigil.js). A proof of another kind it waits for is left as it is.
+ * @param {any} item
+ */
+export function packDrank(item) {
+  if (!watch || watch.off || !uidOf(item)) return;
+  const had = proofOf(item);
+  if (!had || had.k === SIGIL_PROOF_KIND) proofTold(item, SIGIL_PROOF_KIND, 'xp');
+}
+setSigilDrankTeller(packDrank);
 
 /**
  * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's
@@ -388,7 +425,7 @@ export async function packRead() {
   const as = [];
   /** @type {{ i: string, it: any, k?: string, pf?: unknown }[]} */
   const us = [];
-  /** @type {Map<string, { obj?: any, key?: string, n?: number, pay?: number }>} */
+  /** @type {Map<string, { obj?: any, key?: string, n?: number, pay?: number, print?: string }>} */
   const asks = new Map();
   /** @type {Map<string, { n: number, it: any }>} */
   const now = new Map();
@@ -436,7 +473,7 @@ export async function packRead() {
       } else if ((power || proofOf(it) !== null) && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
         // a change the server proved goes at once, in the frame that tells the wear it left
         const i = idOf(w.rand);
-        asks.set(i, { obj: it });
+        asks.set(i, { obj: it, print: printOf(it) });
         const proof = proofOf(it);
         us.push({ i, it, ...(proof ? { k: proof.k, pf: proof.pf } : {}) });
       }
@@ -600,8 +637,10 @@ export async function packRead() {
     const ask = asks.get(u?.i);
     const uid = uidOf(ask?.obj);
     if (!ask || !uid) continue;
-    proofDone(ask.obj);
-    if (u.ok) w.prints.set(uid, printOf(ask.obj));
+    // the home holds the piece as it was asked: one changed since, a sigil drinking again, is asked again with its proof
+    const asked = ask.print ?? printOf(ask.obj);
+    if (!u.ok || asked === printOf(ask.obj)) proofDone(ask.obj);
+    if (u.ok) w.prints.set(uid, asked);
     else if (u.it && uidOf(u.it) === uid) {
       taken += placePieces(w.entity, { b: [u.it] });
       w.prints.set(uid, printOf(ask.obj));

@@ -1,13 +1,18 @@
 // @ts-check
-// The Broker's prover (homeProofs.js PROVERS): a ware of the Sigil Broker's day (src/systems/sigil/sigilBroker.js)
-// arrives under the kind `broker` with its day and slot as its proof. Her stock is minted from the day alone, so the
-// home mints the same ware and holds the page's to its print. The embers a ware costs come as her payment (`br`), in
-// the same frame or before it: let go for nowhere, so they never come back, and kept as the prover's credit. Each
-// ware spends its price of that credit, and each offer of a day is taken once, spent by its id.
-import { brokerStock, brokerDay, BROKER_DAY_MS, BROKER_PROOF_KIND } from '../../src/systems/sigil/sigilBroker.js';
-import { isSigilStone } from '../../src/systems/gate/gateSpoils.js';
-import { printOf, stacks, stackKeyOf, giveVerdict } from '../../src/net/realm/pieceBook.js';
+// What the Sigil Broker (src/systems/sigil/sigilBroker.js) hands over, as the home proves it. A ware of her day arrives
+// under the kind `broker` with its day and slot as its proof: her stock is minted from the day alone, so the home
+// mints the same ware and holds the page's to its print. The embers a ware costs come as her payment (`br`): let go
+// for nowhere and kept as the prover's credit, each ware spending its price, each offer of a day taken once. Her
+// weekly Panoply piece arrives as `panoply`, claimed of the account service. A ware dismantled (`dm`) goes for
+// nowhere, and its embers come in as the room the home's own copy of it gives.
+import { brokerStock, brokerDay, dismantleStones, BROKER_DAY_MS, BROKER_PROOF_KIND } from '../../src/systems/sigil/sigilBroker.js';
+import { isSigilStone, sigilStone } from '../../src/systems/gate/gateSpoils.js';
+import { panoplyPieceById } from '../../src/systems/aetheric.js';
+import { EG_PANOPLY_IDS } from '../../src/net/eliteGates/egPay.js';
+import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js';
+import { printOf, stacks, stackKeyOf, giveVerdict, pieceBookOf } from '../../src/net/realm/pieceBook.js';
 import { proofBookOf, proverBookOf, proverBookSet } from '../../src/net/realm/proofBook.js';
+import { vaultAsk } from './homeVault.js';
 
 /** How long after midnight a ware of the day before is still taken: a sale made just before the stock turned over. */
 export const BROKER_LATE_MS = 5 * 60_000;
@@ -53,3 +58,52 @@ function brokerPiece(at, a) {
 }
 
 export const brokerProver = Object.freeze({ piece: brokerPiece });
+
+/**
+ * An offer the home took (`o`) that is a ware dismantled: a single piece by its id, used up, marked `dm`, whose home
+ * copy (`hands`) carries the Broker's price. It goes for nowhere, and its share of the price in embers is room in the
+ * piece book, so the stack's rise is taken. The home's copy prices it, never the page's. Null for any other offer.
+ * @param {any} book the piece book @param {{ by: Map<string, any> }} hands @param {any} o
+ * @returns {{ book: any, n: number } | null}
+ */
+export function dismantlePaid(book, hands, o) {
+  if (o?.dm !== 1 || o.used !== 1 || typeof o.uid !== 'string') return null;
+  const n = dismantleStones(hands.by.get(o.uid));
+  const offered = n > 0 ? (book?.of ?? []).find((/** @type {[string, string]} */ [u]) => u === o.uid) : null;
+  const v = offered ? giveVerdict(book, { uid: o.uid, print: offered[1] }) : null;
+  if (!v?.ok) return null;
+  const b = pieceBookOf(v.book) ?? {};
+  const k = stackKeyOf(sigilStone());
+  return { book: pieceBookOf({ ...b, sk: { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + n } }), n };
+}
+
+/**
+ * The Broker's word on an offer the home took: her payment for a ware (brokerPaid) or a ware dismantled
+ * (dismantlePaid), with the log's note. Null for any other offer.
+ * @param {any} book the piece book @param {any} held the held clock @param {{ by: Map<string, any> }} hands @param {any} o
+ * @returns {{ book: any, held: any, note: string } | null}
+ */
+export function brokerOffered(book, held, hands, o) {
+  const paid = brokerPaid(book, held, o);
+  if (paid) return { book: paid.book, held: paid.held, note: 'paid to the Broker' };
+  const dm = dismantlePaid(book, hands, o);
+  return dm ? { book: dm.book, held, note: `dismantled for ${dm.n} embers` } : null;
+}
+
+/**
+ * An arrival of kind `panoply`: the piece named by `pf.p`, held to the print the home mints for that id (`panoply`).
+ * The account service answers the week whose sale of it this character holds the claim to, so the week's piece is
+ * proved once, into one character. A service that did not answer is asked again (`wait`).
+ * @param {import('./homeProofs.js').ProofAt} at @param {any} a
+ */
+async function panoplyPiece(at, a) {
+  const p = a?.pf?.p;
+  if (typeof p !== 'string' || !EG_PANOPLY_IDS.includes(p) || stacks(a.it)) return { no: 'panoply' };
+  const piece = panoplyPieceById(p);
+  if (!piece || printOf(a.it) !== printOf(piece)) return { no: 'panoply' };
+  const r = await vaultAsk(at.env, VAULT_PANOPLY_PATH, { id: at.id, lease: at.lease, epoch: at.epoch, p });
+  if (Number.isSafeInteger(r?.wk)) return { id: `${p}:${r.wk}` };
+  return r?.none === true ? { no: 'panoply' } : { no: 'wait' };
+}
+
+export const panoplyProver = Object.freeze({ piece: panoplyPiece });

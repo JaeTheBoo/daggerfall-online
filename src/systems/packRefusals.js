@@ -18,6 +18,7 @@ export const REFUSED_WHY = Object.freeze({
   broker: 'The Broker does not sell it today.',
   embers: 'The server holds no record of the embers it cost.',
   spent: 'The server gave it once already.',
+  panoply: 'The server holds no record that this character bought it this week.',
 });
 
 /** A piece's name as the inventory shows it, or its own field's. @param {any} it */

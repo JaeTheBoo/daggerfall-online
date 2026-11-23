@@ -188,12 +188,20 @@ export function brokerSale(offer, state) {
   return { ok: true, take: stonesToTake(state.items, offer.price), give };
 }
 
-/** The kind a ware is asked of a character's home under, with its day and slot as the proof (server/src/homeBroker.js). */
+/** The kinds her pieces are asked of a character's home under: a ware by its day and slot, the Panoply piece by its id
+ *  (server/src/homeBroker.js). */
 export const BROKER_PROOF_KIND = 'broker';
-/** @type {((sale: { item: any, day: number, slot: number, take: { item: any, count: number }[] }) => void) | null} */
-let _soldTeller = null;
-/** Who hears each sale made: the pack watch, which asks the home for the ware and tells it the embers paid. @param {unknown} fn */
-export const setBrokerSoldTeller = (fn) => { _soldTeller = typeof fn === 'function' ? /** @type {any} */ (fn) : null; };
+export const PANOPLY_PROOF_KIND = 'panoply';
+/**
+ * Who hears what she hands over: the pack watch, which tells the home of each sale and the embers it took, each Panoply
+ * piece and each ware dismantled.
+ * @typedef {{ sold?: (sale: { item: any, day: number, slot: number, take: { item: any, count: number }[] }) => void,
+ *   panoply?: (got: { item: any, piece: string }) => void, dismantled?: (d: { item: any, stones: number }) => void }} BrokerTeller
+ */
+/** @type {BrokerTeller | null} */
+let _teller = null;
+/** @param {unknown} t */
+export const setBrokerTeller = (t) => { _teller = t && typeof t === 'object' ? /** @type {BrokerTeller} */ (t) : null; };
 
 /**
  * THE SALE, MADE, on a pack (`items`, the list itself): the spendable stones out, the piece in, the offer marked for its
@@ -217,7 +225,7 @@ export function makeBrokerSale(offer, { items, day, canCarry = () => true }) {
   takeFromPack(items, sale.take);
   addItem(items, sale.give);
   markBrokerBought(offer);
-  _soldTeller?.({ item: sale.give, day: offer.day, slot: offer.slot, take: sale.take });
+  _teller?.sold?.({ item: sale.give, day: offer.day, slot: offer.slot, take: sale.take });
   return { ok: true, item: sale.give };
 }
 
@@ -331,6 +339,7 @@ export async function panoplySale(piece, { items, buy, settle, mint, save, accou
   }
   delete item.stonesPaid;
   addItem(items, item);
+  _teller?.panoply?.({ item, piece });
   save();
   return { ok: true, data: r.data, item };
 }
@@ -431,6 +440,7 @@ export async function settleOwedSales({ settle, account, items, save, mint }) {
         if (!it) { lostAsk(row.rid, s.by); continue; }   // the piece still owed to this page's first ask
         delete it.stonesPaid;
         addItem(items(), it);
+        _teller?.panoply?.({ item: it, piece: live.id });
       } else if (!s.held && live) addItem(items(), Object.assign(sigilStone(), { stackCount: live.embers }));
       if (!live) continue;
       _owed = _owed.filter((o) => o.rid !== row.rid);
@@ -524,6 +534,7 @@ export function dismantleWare(item, { items }) {
   const stones = dismantleStones(item);
   items.splice(items.indexOf(item), 1);
   addItem(items, Object.assign(sigilStone(), { stackCount: stones }));
+  _teller?.dismantled?.({ item, stones });
   return { ok: true, stones };
 }
 /** The dismantle's words: the question (the enhanced pack's), the classic pack's offer where its drop was refused, the

@@ -24,7 +24,17 @@ export const VAULT_ENCHANT_PATH = '/v1/vault/enchant';
 export const VAULT_EG_PATH = '/v1/vault/eg';
 /** An heir's estate as the line's record holds it for the character a home holds (server-account/src/estateServed.js). */
 export const VAULT_ESTATE_PATH = '/v1/vault/estate';
-export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH, VAULT_RENOWN_PATH, VAULT_ROLL_PATH, VAULT_LOST_PATH]);
+/** The Broker's weekly Panoply piece the account bought, claimed by the character a home holds (server-account/src/panoplyServed.js). */
+export const VAULT_PANOPLY_PATH = '/v1/vault/panoply';
+export const VAULT_PATHS = Object.freeze([
+  VAULT_CHECKOUT_PATH,
+  VAULT_COMMIT_PATH,
+  VAULT_RELEASE_PATH,
+  VAULT_PEEK_PATH,
+  VAULT_RENOWN_PATH,
+  VAULT_ROLL_PATH,
+  VAULT_LOST_PATH,
+]);
 
 /** The homes' door, as the account service's HOME_DOOR sets it where homes run. `refuse`, the default, refuses what
  *  goes around a home: a tab's join of a character with a save, a tab's save past the first, and a device's copy that

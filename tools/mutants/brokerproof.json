@@ -65,7 +65,7 @@
   {
     "name": "BROKER-PROOF-the-payment-unheard",
     "file": "server/src/characterHome.js",
-    "old": "const paid = offered.ok && !used && !mend ? brokerPaid(book, h.heldClock, o) : null;",
+    "old": "const paid = offered.ok && !used && !mend ? brokerOffered(book, h.heldClock, hands, o) : null;",
     "new": "const paid = null;",
     "tests": [
       "test/server/homebroker.test.js"
@@ -92,7 +92,7 @@
   {
     "name": "BROKER-PROOF-the-sale-untold",
     "file": "src/systems/sigil/sigilBroker.js",
-    "old": "_soldTeller?.({ item: sale.give, day: offer.day, slot: offer.slot, take: sale.take });",
+    "old": "_teller?.sold?.({ item: sale.give, day: offer.day, slot: offer.slot, take: sale.take });",
     "new": "",
     "tests": [
       "test/server/homebroker.test.js"
@@ -141,6 +141,186 @@
     "new": "x: s.dropped.slice(0, 32) }",
     "tests": [
       "test/systems/packwatch_worn.test.js"
+    ]
+  },
+  {
+    "name": "DISMANTLE-untold",
+    "file": "src/systems/sigil/sigilBroker.js",
+    "old": "  _teller?.dismantled?.({ item, stones });\n",
+    "new": "",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "DISMANTLE-the-page-prices-it",
+    "file": "server/src/homeBroker.js",
+    "old": "const n = dismantleStones(hands.by.get(o.uid));",
+    "new": "const n = dismantleStones(o.it);",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "DISMANTLE-unmarked",
+    "file": "src/systems/packWatch.js",
+    "old": "offers.push(/** @type {any} */ ({ uid, it: item, used: 1, dm: 1 }));",
+    "new": "offers.push(/** @type {any} */ ({ uid, it: item }));",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "DISMANTLE-any-offer",
+    "file": "server/src/homeBroker.js",
+    "old": "if (o?.dm !== 1 || o.used !== 1 || typeof o.uid !== 'string') return null;",
+    "new": "if (typeof o?.uid !== 'string') return null;",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "DISMANTLE-no-room",
+    "file": "server/src/homeBroker.js",
+    "old": "return { book: pieceBookOf({ ...b, sk: { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + n } }), n };",
+    "new": "return { book: v.book, n };",
+    "tests": [
+      "test/server/homebroker.test.js"
+    ]
+  },
+  {
+    "name": "PANOPLY-untold",
+    "file": "src/systems/sigil/sigilBroker.js",
+    "old": "  _teller?.panoply?.({ item, piece });\n",
+    "new": "",
+    "tests": [
+      "test/server/homepanoply.test.js"
+    ]
+  },
+  {
+    "name": "PANOPLY-the-print-unread",
+    "file": "server/src/homeBroker.js",
+    "old": "if (!piece || printOf(a.it) !== printOf(piece)) return { no: 'panoply' };",
+    "new": "if (!piece) return { no: 'panoply' };",
+    "tests": [
+      "test/server/homepanoply.test.js"
+    ]
+  },
+  {
+    "name": "PANOPLY-the-sale-unasked",
+    "file": "server/src/homeBroker.js",
+    "old": "const r = await vaultAsk(at.env, VAULT_PANOPLY_PATH, { id: at.id, lease: at.lease, epoch: at.epoch, p });",
+    "new": "const r = { wk: 0 };",
+    "tests": [
+      "test/server/homepanoply.test.js"
+    ]
+  },
+  {
+    "name": "PANOPLY-any-character",
+    "file": "server-account/src/panoplyServed.js",
+    "old": "' AND piece = ?4 AND (ci IS NULL OR ci = ?1) ORDER BY wk DESC LIMIT 1) RETURNING wk',",
+    "new": "' AND piece = ?4 ORDER BY wk DESC LIMIT 1) RETURNING wk',",
+    "tests": [
+      "test/server/homepanoply.test.js"
+    ]
+  },
+  {
+    "name": "PANOPLY-any-week",
+    "file": "server-account/src/panoplyServed.js",
+    "old": ".bind(id, me.player, arenaWeekOf(ctx.nowS) - 1, p)",
+    "new": ".bind(id, me.player, 0, p)",
+    "tests": [
+      "test/server/homepanoply.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-untold",
+    "file": "src/systems/sigil/sigil.js",
+    "old": "  if (item.sigil.xp !== had) _drank?.(item);\n",
+    "new": "",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-unbounded",
+    "file": "server/src/homeSigil.js",
+    "old": "  if (mark + spend > now) return { no: 'sigil' };\n",
+    "new": "",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-no-catch-up",
+    "file": "server/src/homeSigil.js",
+    "old": "const spend = Math.ceil((u.it.sigil.xp - was.sigil.xp) / CATCH_UP_MULT);",
+    "new": "const spend = u.it.sigil.xp - was.sigil.xp;",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-the-bank-unbounded",
+    "file": "server/src/homeSigil.js",
+    "old": "const mark = Math.max(marks.find(([id]) => id === uid)?.[1] ?? -Infinity, now - RENOWN_XP_REPORT_MAX);",
+    "new": "const mark = marks.find(([id]) => id === uid)?.[1] ?? now - RENOWN_XP_REPORT_MAX;",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-any-change",
+    "file": "server/src/homeSigil.js",
+    "old": "if (typeof uid !== 'string' || !PIECE_UID_RE.test(uid) || !onlyDrank(was, u.it)) return null;",
+    "new": "if (typeof uid !== 'string' || !PIECE_UID_RE.test(uid) || !validSigil(was?.sigil)) return null;",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-the-print-as-it-is",
+    "file": "src/systems/packWatch.js",
+    "old": "    if (u.ok) w.prints.set(uid, asked);\n",
+    "new": "    if (u.ok) w.prints.set(uid, printOf(ask.obj));\n",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-the-proof-let-go",
+    "file": "src/systems/packWatch.js",
+    "old": "    if (!u.ok || asked === printOf(ask.obj)) proofDone(ask.obj);\n",
+    "new": "    proofDone(ask.obj);\n",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "COPY-the-save-first-put-back",
+    "file": "server/src/characterHome.js",
+    "old": "        const mine = this.arrived.get(u.it.uid) ?? held.by.get(u.it.uid) ?? null;",
+    "new": "        const mine = held.by.get(u.it.uid) ?? this.arrived.get(u.it.uid) ?? null;",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "COPY-the-save-first-proved",
+    "file": "server/src/characterHome.js",
+    "old": "(u) => this.arrived.get(u) ?? held.by.get(u), atOf,",
+    "new": "(u) => held.by.get(u) ?? this.arrived.get(u), atOf,",
+    "tests": [
+      "test/server/homesigil.test.js"
+    ]
+  },
+  {
+    "name": "SIGIL-the-clock-unrun",
+    "file": "server/src/characterHome.js",
+    "old": "parsed, this._heldNow(h).clock);",
+    "new": "parsed);",
+    "tests": [
+      "test/server/homesigil.test.js"
     ]
   }
 ]

@@ -1,17 +1,18 @@
 // The Sigil Broker's wares, proved by a character's home (server/src/homeBroker.js): the page's own sale
 // (systems/sigil/sigilBroker.js makeBrokerSale) through its pack watch (systems/packWatch.js packBrokerSold) over the
 // real home, under claims `on`. The day's ware is the server's by its day and slot, the embers it cost go for
-// nowhere, and a piece the day never sold, a ware with no embers paid and a second of one offer are refused.
+// nowhere, and a piece the day never sold, a ware with no embers paid and a second of one offer are refused. A ware
+// dismantled goes for nowhere, and its embers are taken as the home's copy of the ware prices them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sigilStone } from '../../src/systems/gate/gateSpoils.js';
-import { brokerStock, brokerDay, makeBrokerSale, _resetBrokerForTests, BROKER_DAY_MS } from '../../src/systems/sigil/sigilBroker.js';
+import { brokerStock, brokerDay, makeBrokerSale, dismantleWare, dismantleStones, _resetBrokerForTests, BROKER_DAY_MS } from '../../src/systems/sigil/sigilBroker.js';
 import { setPackHome, packRead, packBrokerSold, packChanged } from '../../src/systems/packWatch.js';
 import { proofTold } from '../../src/systems/proofTold.js';
 import { REFUSED_WHY } from '../../src/systems/packRefusals.js';
 import { registerPresenter, _resetNotifyForTests } from '../../src/systems/notify.js';
 import { stackKeyOf, printOf } from '../../src/net/realm/pieceBook.js';
-import { brokerProver, brokerPaid, BROKER_LATE_MS } from '../../server/src/homeBroker.js';
+import { brokerProver, brokerPaid, dismantlePaid, brokerOffered, BROKER_LATE_MS } from '../../server/src/homeBroker.js';
 import { PROVERS } from '../../server/src/homeProofs.js';
 import { standHome } from '../homeHarness.mjs';
 
@@ -93,8 +94,9 @@ test('broker: a ware no embers paid for is refused, and so is a second of one of
   await packBrokerSold({ item: again, day: offer.day, slot: offer.slot, take: [{ item: entity.items.find((it) => stackKeyOf(it) === STONE_KEY), count: offer.price }] });
   assert.equal(entity.items.includes(again), false, 'one of each offer a day');
   assert.ok(lines.splice(0)[0]?.endsWith(REFUSED_WHY.spent));
-  // a piece the day never sold: today's ware made stronger
-  const forged = { ...structuredClone(brokerStock(offer.day)[0].item), material: 0x0209 };
+  // a piece the day never sold: today's ware of another make, whatever make the day gave it
+  const real = brokerStock(offer.day)[0].item;
+  const forged = { ...structuredClone(real), material: real.material === 0x0209 ? 0x0208 : 0x0209 };
   entity.items.push(forged);
   await packBrokerSold({ item: forged, day: offer.day, slot: 0, take: [{ item: entity.items.find((it) => stackKeyOf(it) === STONE_KEY), count: 6 }] });
   assert.equal(entity.items.includes(forged), false);
@@ -141,4 +143,54 @@ test('broker: the prover\'s law - the day\'s ware to its print, the credit spent
   for (const o of [{ ...pay, br: undefined }, { ...pay, used: undefined }, { ...pay, it: { group: 'Gems', templateIndex: 1, stackCount: 1 } }, { ...pay, key: 'abc' }, { ...pay, n: 13 }])
     assert.equal(brokerPaid(book, {}, o), null, JSON.stringify(o).slice(0, 60));
   assert.equal(printOf(offer.item), printOf(brokerStock(day)[2].item), 'the day mints the same ware every time');
+});
+
+test("broker: a ware dismantled goes for nowhere and its embers are kept; a share the page raised is held to the home's copy", async () => {
+  const { entity, lines, home, checkpoint, settle } = await stood(20);
+  const offer = regalia();
+  const sale = makeBrokerSale(offer, { items: entity.items, day: offer.day });
+  assert.equal(sale.ok, true);
+  await settle();
+  const ware = sale.item;
+  const back = dismantleStones(ware);
+  assert.ok(back > 0);
+  assert.deepEqual(dismantleWare(ware, { items: entity.items }), { ok: true, stones: back });
+  await settle();
+  assert.deepEqual([lines, home.held.flags ?? null], [[], null], 'nothing taken back, nothing counted');
+  assert.equal(embersIn(entity.items), 20 - offer.price + back);
+  const saved = await checkpoint();
+  assert.deepEqual([saved.items.some((/** @type {any} */ it) => it.uid === ware.uid), embersIn(saved.items)], [false, 20 - offer.price + back], 'a save holds the embers and not the ware');
+  // another of her wares, its price raised on the page before it is dismantled: the home pays the share it holds
+  const armour = brokerStock(offer.day)[0];
+  const bought = makeBrokerSale(armour, { items: entity.items, day: offer.day });
+  assert.equal(bought.ok, true);
+  await settle();
+  const share = dismantleStones(bought.item);
+  bought.item.stonesPaid = 200;
+  const have = embersIn(entity.items);
+  assert.equal(dismantleWare(bought.item, { items: entity.items }).ok, true);
+  await settle();
+  assert.equal(embersIn(entity.items), have + share, "held to the home's share");
+  assert.match(lines.splice(0)[0] ?? '', /^The server took back .+ \(\d+\)\. /);
+});
+
+test("broker: a dismantle's law - a ware the home holds, offered, used and marked, its share from the home's copy; any other offer is none of hers", () => {
+  const ware = { ...structuredClone(regalia().item), uid: '0000000000000abc' };
+  const hands = { by: new Map([[ware.uid, ware]]) };
+  const book = { of: [[ware.uid, printOf(ware)]] };
+  const o = { uid: ware.uid, it: ware, used: 1, dm: 1 };
+  const n = dismantleStones(ware);
+  const got = dismantlePaid(book, hands, o);
+  assert.deepEqual([got?.n, got?.book.sk?.[STONE_KEY], got?.book.of ?? [], got?.book.gv], [n, n, [], [ware.uid]]);
+  assert.equal(brokerOffered(book, {}, hands, o)?.note, `dismantled for ${n} embers`);
+  const plain = { ...ware, stonesPaid: undefined };
+  for (const [b, h, x] of /** @type {any[]} */ ([
+    [book, hands, { ...o, dm: undefined }],
+    [book, hands, { ...o, used: undefined }],
+    [{}, hands, o],
+    [book, { by: new Map() }, o],
+    [book, { by: new Map([[ware.uid, plain]]) }, o],
+  ]))
+    assert.equal(dismantlePaid(b, h, x), null);
+  assert.equal(brokerOffered(book, {}, hands, { ...o, dm: undefined }), null);
 });

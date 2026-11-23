@@ -1158,6 +1158,20 @@ today's ware, or the day before's for `BROKER_LATE_MS` past midnight. The embers
 payment (`br`): a used stack the home holds, let go for nowhere so they never come back, and kept as the prover's
 credit. A ware spends its price of the credit (`embers` where it holds less), and each offer of a day is taken once.
 
+**Her Panoply piece and a ware dismantled** (`homeBroker.js`, `server-account/src/panoplyServed.js`). The weekly
+Panoply piece arrives as `panoply`, with its id as the proof (`packPanoplyGot`). The home mints the piece by that id and
+holds the page's to its print. The account service then claims the account's sale of it, this week's or last week's, for
+this character (`VAULT_PANOPLY_PATH`, `eg_sink.ci`). So one week's piece is proved into one character, once. A ware
+dismantled is offered as used, marked `dm`, in the read that asks for its embers (`packDismantled`). The home lets
+its own copy go for nowhere and gives the embers room by that copy's price, never the page's.
+
+**A sigil's growth** (`server/src/homeSigil.js`). A held piece whose sigil drank Renown XP is told as a change of
+the kind `sigil` (`sigil.js` `drinkSigil`, `packWatch.js` `packDrank`). The prover takes a rise of the sigil's XP
+alone. The page earns that XP, and the account service bounds it at `RENOWN_XP_REPORT_MAX` a report and
+`RENOWN_XP_HOUR_MAX` an hour. Each piece's rise is held to those bounds of held time, times `CATCH_UP_MULT`: a
+report's worth banked, an hour's worth an hour. A rise past it is refused (`sigil`) and put back. Any other change
+told with it is judged as before.
+
 **An heir's estate** (`server/src/homeEstate.js`, `server-account/src/estateServed.js`). The estate paid at an heir's
 birth is in its first save. One the line pays later (the mantle passing to a member already played) is a letter of
 credit, claimed of the home as `estate`. The account service answers the estate the line's record holds for the
@@ -1288,6 +1302,10 @@ gains.
 id is kept once, and a stack is cut to the home's count. A piece whose power changed with no word is put back as the
 home holds it. A piece the home holds no copy of must carry the print the home recorded for it, or it is dropped. A
 piece set out in a room is held to the same rules.
+
+**A change taken is the home's copy.** Until the next checkpoint, a change of power the home took is its copy of the
+piece, ahead of the save's. A later change is judged against it, and a refused one is put back to it. The page keeps
+the print it asked, so a piece that changed again while its frame was on the wire is asked again, with its proof.
 
 **A stack's power is the home's** (`stackPowersKept`). Beyond its kind and count, a stack has a power
 (`stackPowerOf`): a Potent brew's share and a conjured stack's end, which merges and splits keep. At a checkpoint,
@@ -2297,9 +2315,13 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
 - `test/systems/packwatch_worn.test.js` - a worn piece the home takes back comes off the doll, and a save's take-back
   is named.
-- `server/src/homeBroker.js` - the Sigil Broker's prover and her payment. `test/server/homebroker.test.js` - an honest
-  sale through the page's watch, and a ware unpaid, bought twice, forged or of another day refused. Mutants:
-  `tools/mutants/brokerproof.json`.
+- `server/src/homeBroker.js` - the Sigil Broker's prover, her payment, her Panoply piece and a ware dismantled.
+  `test/server/homebroker.test.js` - an honest sale and a dismantle through the page's watch, and a ware unpaid,
+  bought twice, forged or of another day refused. `server-account/src/panoplyServed.js`,
+  `test/server/homepanoply.test.js` - the week's piece claimed once, a forged piece, a copy and another's week
+  refused. Mutants: `tools/mutants/brokerproof.json`.
+- `server/src/homeSigil.js` - a sigil's rise. `test/server/homesigil.test.js` - a drink kept, a rise past the bank
+  put back, a drink on the wire asked again, a save keeping it. `server/src/homeVault.js` - the vault's door.
   `server/src/homeEnchant.js` and `server-account/src/enchantServed.js` - an enchant's share and minute, the home's.
   `test/server/homeenchantshare.test.js` - each rank's share paid, a forged share or minute not read, the service away.
   `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
@@ -2590,8 +2612,9 @@ alone, and a stack carries no id, so its mark is the page's word.
   page's credit through a home is overwritten.
 - **A yard's purchase** has no act yet.
 - **The Broker's proof does not ask where the character stands.** The home cannot tell whether her cage is open, so
-  a ware is held to its day, its slot and its embers alone. Her weekly Panoply piece and the embers a dismantle gives
-  back carry no proof yet, so a home that holds the rules refuses them.
+  a ware is held to its day, its slot and its embers alone.
+- **A sigil's rise is held to time, not to kills.** The home sees neither the kills nor a set's reach, so any piece
+  may grow at the catch-up's pace of the account's hourly Renown bound.
 - **A piece's price is the page's word** within the decor law's bounds, since the judge cannot measure a model. A
   piece paid low gives back as little, so no gold is made.
 - **A cell seat trails by up to 2 seconds.** A page that crosses two cells faster is seated in the first until its

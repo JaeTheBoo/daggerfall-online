@@ -30,6 +30,7 @@ import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js'; // and a flo
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js'; // and the guild share an enchant is priced with
 import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js'; // and an Elite Breach claim's rows its spoils roll by
 import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js'; // and an heir's estate
+import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js'; // and the Broker's Panoply piece it claims
 import { GS_METRICS_PATH, VAULT_METRICS_PATH } from '../../src/net/gsMetricsLaw.js'; // the staff's measure: the doors its two tellers post at
 import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a fall's snapshot at
 
@@ -38,7 +39,8 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct244'; // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
+export const ACCOUNT_VERSION = 'acct247'; // acct247: a character home claims the week's Panoply piece the account bought for the character it proves it into (panoplyServed.js, /v1/vault/panoply). Migration 0226. Deploy in either order with the relay: a relay that meets an older service refuses the piece as before.
+// acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
 // acct241: AUDIT FB1031 W1 W3 W4 (acct236 then acct238 on its branch, renumbered past MUSIC-BOX acct231, PORTAL-BOOK acct232, DRAGON-EACH acct233, EG-MIGHT acct234 and CACHE-SPREAD acct235 at the merges of main; 2026-10-31, WITNESS-MAP's audit; bible/06-Systems/Professions-Arc.md section 61, bible/11-Multiplayer/Scale-Arc.md WITNESS-TILES) - the held map's witnessed ground laid once a UTC day as 64-pixel tiles keyed by the world pixel (witnessTiles.js; migration 0207, witness_tiles and witness_tile_days), by the Motherlodes pick's own scan, or by the minute's job on a day picked before them; POST /v1/prof/ground { character, tiles } answers up to 64 tiles by their keys - two primary-key reads, a replica route and a busy read, never a scan of world_witness - or `laid: false` before the day is laid. The writ board's kept ground is as it was before acct240. Deploy the account service before the site: an older one answers the site's ask 404 or `bad-region`, and the map waits and asks again.
@@ -463,6 +465,7 @@ export const ROUTES = new Set([
   VAULT_ENCHANT_PATH,
   VAULT_EG_PATH,
   VAULT_ESTATE_PATH,
+  VAULT_PANOPLY_PATH,
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',

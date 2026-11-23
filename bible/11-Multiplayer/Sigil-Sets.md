@@ -24,7 +24,8 @@ at Faint and at Ascendant, and a stage between takes its place on the line.
 
 **Growth.** Every worn set piece drinks the Renown XP of every online kill and quest, with the party's bonus, up to
 `SIGIL_XP_MAX`. A rise is said once for the set. A set's reach is the highest stage it has stood at for this character
-(`src/systems/sigil/setReach.js`); a piece below it drinks `CATCH_UP_MULT` (3x) XP until it gets there.
+(`src/systems/sigil/setReach.js`); a piece below it drinks `CATCH_UP_MULT` (3x) XP until it gets there. A character's
+home keeps each rise within the account's Renown bounds (`Server-Character.md`).
 
 **Asleep.** Offline, before the page knows its Renown, and in a duel or a live arena bout between players
 (`setSetsDueling`), every set sleeps: no tier, no growth. The card still shows what it would do.
@@ -65,7 +66,7 @@ rides the save. Prices (`BROKER_PRICES`) in Deadlands Embers: a world-set piece 
 Regalia piece 12. Every piece is known, of a finer make, fresh at Faint. Once an account an arena week she sells a
 Panoply piece for 20 embers, recorded by the account service (`server-account/src/egEconomy.js`). Embers and her wares
 are bound: never traded, dropped or sold to a counter. A ware can be dismantled in the pack for `BROKER_DISMANTLE_SHARE`
-of its price. A character's home proves each daily ware (`Server-Character.md`).
+of its price. A character's home proves her wares, her Panoply piece and a dismantle's embers (`Server-Character.md`).
 
 **Destroy** (`src/systems/item/itemDiscard.js` `discardRefusal`). A bound piece that Dismantle does not pay for can be
 destroyed: the Wyrd's Raiment, an unpriced ware, or a copy the realm locked, which the Broker refuses. Both packs offer
