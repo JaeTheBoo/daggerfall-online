@@ -34,6 +34,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const landing = read('index.html');
 const game = read('play/index.html');
+/** The account service's Discord link (server-account/src/discordLink.js), held to its parts in test/server/discordlink.test.js. */
+const DISCORD_LINK = 'https://daggerfall-accounts.mackcothran.workers.dev/v1/discord';
 
 // ── THE TWO DOCUMENTS ─────────────────────────────────────────────
 test('U60: the root document is a page about the game, and the game is at /play/', () => {
@@ -442,7 +444,7 @@ test('U63: the page is the pixel face\'s own idioms, not the shell it replaced',
     // REL5 (2026-09-29): Install lands on the desktop app's own entry, where each platform's file is
     // one click - it used to open a GitHub release page of eleven files, updater manifests among them
     ['Install', '#desktop'],
-    ['Discord', 'https://discord.gg/jM2JdwSM8w'],
+    ['Discord', DISCORD_LINK],
   ], 'the door carries Play, Install and Discord, and nothing else wears the plaque');
   assert.match(skin, /\.px-about \{[\s\S]{0,400}border: 2px solid #7d7460/, '...which is the About plaque\'s own shape');
   // The foot is the home face's three zones.
@@ -552,16 +554,19 @@ test('DISC1: the Discord is front and centre - a plaque in the door\u2019s own r
   // shape is an ASK - so the invite joins the plaque row rather
   // than inventing a third shape or a second corner.
   const css = landing.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
-  const invites = [...landing.matchAll(/href="(https:\/\/discord\.gg\/[\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(invites, ['https://discord.gg/jM2JdwSM8w'],
+  // The plaque opens the account service's Discord link, which redirects to the invite the service holds
+  // (DISCORD_INVITE_URL), so the page never carries an invite of its own.
+  assert.doesNotMatch(landing, /discord\.(?:gg|com\/invite)\//, 'the page carries an invite of its own');
+  const invites = [...landing.matchAll(/href="([^"]*\/v1\/discord)"/g)].map((m) => m[1]);
+  assert.deepEqual(invites, [DISCORD_LINK],
     'ONE home for the invite - HK1\u2019s own law, and a link repeated in four places is how this page got to 973 words once');
   // It is IN the door - above the fold, in the row with Play - and not
   // in a section, the nav or the foot.
   const door = landing.slice(landing.indexOf('<header class="door">'), landing.indexOf('<main id="main">'));
-  assert.ok(door.includes('https://discord.gg/jM2JdwSM8w'), 'the invite is not in the door at all');
+  assert.ok(door.includes(DISCORD_LINK), 'the invite is not in the door at all');
   const row = door.slice(door.indexOf('<div class="doorplaques">'), door.indexOf('</div>', door.indexOf('<div class="doorplaques">')));
-  assert.ok(row.includes('https://discord.gg/jM2JdwSM8w'), 'the invite is in the door but not in the plaque row');
-  assert.ok(row.indexOf('./play/') < row.indexOf('discord.gg'), 'Play is still first and still leftmost');
+  assert.ok(row.includes(DISCORD_LINK), 'the invite is in the door but not in the plaque row');
+  assert.ok(row.indexOf('./play/') < row.indexOf(DISCORD_LINK), 'Play is still first and still leftmost');
   // NO NEW SHAPE, NO NEW COLOUR, NO RASTER. The U63 pin above counts
   // the page's box rules and this is why the count did not move: the
   // invite wears the plaque that was already there.
@@ -570,7 +575,7 @@ test('DISC1: the Discord is front and centre - a plaque in the door\u2019s own r
   assert.doesNotMatch(css, /\.discord \{|\.dsc \{/, 'the invite grew its own rule');
   assert.doesNotMatch(landing, /<img[^>]*discord/i, 'no badge image - the logo is this page\'s one raster');
   // An external link opened from a page that is not ours to trust.
-  assert.match(landing, /href="https:\/\/discord\.gg\/jM2JdwSM8w" rel="noopener"/, 'the invite carries rel=noopener, as the asks do');
+  assert.ok(landing.includes(`href="${DISCORD_LINK}" rel="noopener"`), 'the invite carries rel=noopener, as the asks do');
 });
 
 test('U64: the live site is the custom domain, and the build does not care which', () => {

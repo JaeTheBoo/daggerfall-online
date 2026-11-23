@@ -147,6 +147,7 @@ const CONFIG_FILE = () => path.join(app.getPath('userData'), 'config.json');
 const { GAME_ENTRY, parseManifestFile, routeFor, gameAssetsOf, versionOfTag } = require('./lib/gameChannel.cjs');
 const { openGameStore, loadSeed } = require('./lib/gameStore.cjs');
 const { switchesReadyGame } = require('./lib/readyGameSwitch.cjs');
+const { liveDiscordInvite } = require('./lib/discordInvite.cjs');   // the service's invite, the built-in one if it gives none
 const { turnGpuCache } = require('./lib/gpuCacheTurn.cjs');
 const GAME_SEED = path.join(__dirname, 'game-seed.json');
 const GAME_ROOT = () => path.join(app.getPath('userData'), 'Game');
@@ -1594,7 +1595,8 @@ const LAUNCHER_LINKS = Object.freeze({
   steam: 'https://store.steampowered.com/app/1812390/',
   gog: 'https://www.gog.com/game/the_elder_scrolls_chapter_ii_daggerfall',
   site: 'https://daggerfalljs.dev/',
-  discord: 'https://discord.gg/jM2JdwSM8w',
+  // the invite opened when the account service gives none (lib/discordInvite.cjs)
+  discord: 'https://discord.com/invite/dfo-online',
   // the landing page's own link for the game files a Mac player can get (L5-3)
   zip: 'https://forums.dfworkshop.net/viewtopic.php?t=2360',
 });
@@ -2005,7 +2007,7 @@ ipcMain.on('launcher:act', async (e, msg) => {
     case 'reinstall': await reinstallFromLauncher(); break;
     case 'set-backend': setBackendFromLauncher(arg); break;
     case 'restart': restartFromLauncher(); break;
-    case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(LAUNCHER_LINKS[arg]); break;
+    case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(arg === 'discord' ? await liveDiscordInvite(net.fetch, LAUNCHER_LINKS.discord) : LAUNCHER_LINKS[arg]); break;
     case 'private-host': case 'private-join': case 'private-stop': await privateAct(action, arg); break;
     default: break;
   }

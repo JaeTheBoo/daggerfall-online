@@ -212,7 +212,7 @@ test('DA8: the shell - a sandboxed window on its own origin, two words of bridge
   assert.match(main, /ipcMain\.on\('launcher:act', async \(e, msg\) => \{\s*if \(!fromLauncher\(e\)\) return;/);
   // AUDIT INSTALL L1-2: its window, and its own page in that window - a launcher navigated anywhere else says nothing
   assert.match(main, /const fromLauncher = \(e\) => !!launcher && e\.sender === launcher\.win\.webContents && !!e\.senderFrame\?\.url\?\.startsWith\(LAUNCHER_ORIGIN\);/);
-  assert.match(main, /case 'open': if \(Object\.hasOwn\(LAUNCHER_LINKS, arg\)\) shell\.openExternal\(LAUNCHER_LINKS\[arg\]\); break;/);
+  assert.match(main, /case 'open': if \(Object\.hasOwn\(LAUNCHER_LINKS, arg\)\) shell\.openExternal\(arg === 'discord' \? await liveDiscordInvite\(net\.fetch, LAUNCHER_LINKS\.discord\) : LAUNCHER_LINKS\[arg\]\); break;/);
   assert.match(main, /steam: 'https:\/\/store\.steampowered\.com\/app\/1812390\/',/);
   assert.match(main, /case 'download': if \(st\.update\.download\) shell\.openExternal\(st\.update\.download\); break;/, 'the download URL is the shell\'s own, never the page\'s');
   // REL5: and it is THIS copy's own file by the name that never moves - the dmg, the portable exe

@@ -371,6 +371,7 @@ import { runCron } from './cron.js';   // SCALE4b: the service's own clock
 import { blocksOf, blockAccount, unblockAccount, fileReport, agreeConduct, conductAgreed, takeFeed, bannedAnswer, modCases, modCase, modDismiss, modAct, REPORT_BODY_MAX } from './safety.js';   // SAFE1-SAFE7: the chat's safety
 import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, the ladder and the ban
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
+import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
 import { staffRoute, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
@@ -872,11 +873,13 @@ const service = {
       const rk = String(env.GATE_PUBLIC_KEY ?? '');
       return rk ? json({ rk }, 200, origin) : no('no-relay-key', 503, origin);
     }
+    const discordLink = discordLinkAnswer(path, request.method, env, origin);
+    if (discordLink) return discordLink;
 
     // RESTORE (2026-09-29, Mac: "I want people to get their stuff back"): HELD FOR MAINTENANCE. The history restore
     // (.github/workflows/realm-restore.yml) rewinds the database for a minute to read what was lost, and puts it back;
     // anything written in between would vanish with the rewind. So the job deploys this Worker with MAINTENANCE = "1"
-    // first, and every call but the two above is refused for that minute - 503, which a playing tab's checkpoint waits
+    // first, and every call but those above is refused for that minute - 503, which a playing tab's checkpoint waits
     // out and sends again (systems/realmSaves.js), never a write that is silently lost. The job's own last step deploys
     // it again without the switch; any deploy does.
     if (maintaining(env)) return no('maintenance', 503, origin);

@@ -31,7 +31,7 @@ import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE:
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct251'; // acct251: the Discord journal, its Activity, the Eltheric Ocean and the Courier's Cabinet's counter, the ranks and the herald's bot door are gone, and the Discord link with them. Wares bought from the Cabinet still count as held (titles.js cabinetKeys); the ranks' titles and glyphs are granted no longer. Their tables stay in the database, unread. No migration. Deploy the relay (world311) first, then this.
+export const ACCOUNT_VERSION = 'acct252'; // acct252: /v1/discord and /v1/discord/url, the one Discord link the site, the legal pages and the launcher open (discordLink.js). The site deploy waits for this version, so its Discord button never meets a missing route. No migration.
 // acct250: the ranks' titles and glyphs granted off the row's tiers (titles.js, migration 0222) - the relay must serve world310 first; acct249: the Courier's Cabinet's wares bought with Seals count as held - a title, two auras, a glyph, two icons and the Tidebound pieces, read off the row's `discord_wares` (migration 0219; titles.js cabinetKeys); an Admin holds the Courier's Seal. Deploy the relay (world309) first, then this.
 // acct248: the Discord PDA - the account link, the PDA's screens and game routes, its outbox, polls, feedback, boards and expeditions (migrations 0215-0218), and the Terminal kept by the clock. Deploy the relay (world308) first, then this.
 // acct247: Eterna holds the World Turtle title, its glyph and the Worldshell aura by name (titles.js WORLD_TURTLE_HANDLES). No migration. Deploy the relay first, then this.
@@ -439,7 +439,7 @@ export const saveKey = (playerId, characterId, saveName, part) =>
 export const SAVE_MAX_BYTES = 4 * 1024 * 1024;
 
 /** RESTORE (2026-09-29): the switch the history restore throws for its minute - MAINTENANCE = "1", a var only its own
- *  deploy sets (.github/workflows/realm-restore.yml); every call but /v1/health and /v1/pubkey is then refused 503. */
+ *  deploy sets (.github/workflows/realm-restore.yml); every call but the open reads (health, keys, the Discord link) is then refused 503. */
 export const maintaining = (/** @type {any} */ env) => env?.MAINTENANCE === '1';
 export const SHOT_MAX_BYTES = 256 * 1024;
 /** Slots per ACCOUNT. An account at this bound is refused; its oldest
@@ -453,6 +453,8 @@ export const ROUTES = new Set([
   '/v1/health',
   '/v1/pubkey',
   '/v1/relaykey',
+  '/v1/discord',
+  '/v1/discord/url',
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',

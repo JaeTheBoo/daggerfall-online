@@ -75,7 +75,7 @@
   {
     "name": "DA8-14-the-page-names-any-url-to-open",
     "file": "app/main.cjs",
-    "old": "    case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(LAUNCHER_LINKS[arg]); break;\n",
+    "old": "    case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(arg === 'discord' ? await liveDiscordInvite(net.fetch, LAUNCHER_LINKS.discord) : LAUNCHER_LINKS[arg]); break;\n",
     "new": "    case 'open': shell.openExternal(String(arg)); break;\n",
     "tests": [
       "test/tooling/da8_launcher.test.js"
