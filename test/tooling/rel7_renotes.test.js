@@ -123,7 +123,7 @@ test('REL7: the workflow - by hand with a tag, or ON ITS OWN when a merged pull 
     'an open pull request, a title edited, a merge into another branch: nothing');
   assert.match(wf, /\npermissions:\n {2}contents: read\n/, 'the workflow reads; only its job writes');
   assert.match(wf, /\n {4}permissions:\n {6}contents: write {8}# the release's body\n {6}pull-requests: read {4}# /);
-  assert.match(wf, /- uses: actions\/checkout@v4\n {8}with:\n {10}ref: \$\{\{ github\.event\.repository\.default_branch \}\}\n {10}fetch-depth: 0 .*\n {10}persist-credentials: false /, 'main, every tag, no token left behind');
+  assert.match(wf, /- uses: actions\/checkout@v4\n {8}with:\n {10}ref: \$\{\{ github\.event\.repository\.default_branch \}\}\n {10}fetch-depth: 0 .*\n {10}filter: blob:none .*\n {10}persist-credentials: false /, 'main, every tag, no token left behind');
   assert.doesNotMatch(wf, /pull_request\.head|head_ref|refs\/pull/, 'a pull request\'s code is never checked out under this token');
   for (const step of ['The release to write', 'Write the notes again']) assert.doesNotMatch(runBlock(wf, step), /\$\{\{/, `${step}: nothing from the event is pasted into a script - only the environment carries it`);
   // "The release to write", run as the runner runs it, in a repository with releases

@@ -105,6 +105,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # REL3: the version is the commit count, which needs the whole history
+          filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
           persist-credentials: false   # AUDIT INSTALL L1-1: nothing here pushes; no token is left in .git/config
 
       - name: Resolve release version
@@ -299,6 +300,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # the notes read the merges since the previous release's tag
+          filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
           # AUDIT INSTALL L1-1: this job holds contents: write, and checkout writes its token into .git/config.
           # Nothing in this job uses git auth, and nothing it publishes is read from the working tree.
           persist-credentials: false
