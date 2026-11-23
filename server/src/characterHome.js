@@ -86,6 +86,8 @@ import { estateStamped, estateKeptDue } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { errandSent } from './homeErrand.js';
 import { watchedFlags, watchedArrived } from './homeWatched.js';
+import { brokerOffered } from './homeBroker.js';
+import { vaultAsk } from './homeVault.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
 import { identifiedHeld } from './homeIdentified.js';
@@ -274,30 +276,8 @@ export function charHomeDoor(request, env) {
   return env.CHARACTERS.get(env.CHARACTERS.idFromName(id)).fetch(request);
 }
 
-/**
- * A request to the vault: through the ACCOUNTS binding where the Worker has it, else to VAULT_URL. Answers the vault's
- * JSON, or `{ error }`: 'offline' for no answer, 'server' for a 5xx that said nothing.
- * @param {any} env @param {string} path @param {unknown} body an object, or the JSON text already made
- */
-export async function vaultAsk(env, path, body) {
-  const init = {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: String(env.VAULT_KEY ?? '') },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  };
-  try {
-    const svc = env.ACCOUNTS;
-    const res =
-      typeof svc?.fetch === 'function'
-        ? await svc.fetch(new Request(`https://vault${path}`, init))
-        : await fetch(`${env.VAULT_URL}${path}`, init);
-    const out = await res.json().catch(() => null);
-    if (!out || typeof out !== 'object') return { error: 'server' };
-    return res.status >= 500 && !out.error ? { error: 'server' } : out;
-  } catch {
-    return { error: 'offline' };
-  }
-}
+// a request to the vault, its own module so a prover imports it without this one (homeVault.js)
+export { vaultAsk };
 
 let verifyFor = { raw: '', key: /** @type {any} */ (null) };
 
@@ -1233,8 +1213,11 @@ export class Character {
           // a piece used up to mend others: gone for nowhere, and each it mended may rise once (mendLaw.js)
           const mend = offered.ok && !used ? mendCaused(book, o, hands) : null;
           if (mend) book = mend;
+          // what the Broker takes: a ware's embers, kept as her prover's credit, or a ware dismantled for its embers (homeBroker.js)
+          const paid = offered.ok && !used && !mend ? brokerOffered(book, h.heldClock, hands, o) : null;
+          if (paid) ({ book, held: h.heldClock } = paid);
           const sold = offered.ok && o.sold === 1 ? soldPiece(o, hands, lawfulItem) : null;
-          seen.note('out', !offered.ok ? 'refused, the home does not hold it' : sold ? 'sold' : used ? 'used, a bandage' : mend ? 'used to mend' : 'put down or used up', offerNamed(o, hands.by), { server: typeof o.uid === 'string' ? hands.by.get(o.uid) : undefined });
+          seen.note('out', !offered.ok ? 'refused, the home does not hold it' : sold ? 'sold' : used ? 'used, a bandage' : mend ? 'used to mend' : paid ? paid.note : 'put down or used up', offerNamed(o, hands.by), { server: typeof o.uid === 'string' ? hands.by.get(o.uid) : undefined });
           if (!sold || !giveVerdict(book, sold.give).ok) continue;
           book = giveVerdict(book, sold.give).book;
           // a piece bought at a counter fetches no more than the home took for it
@@ -1281,8 +1264,9 @@ export class Character {
       const lv = this._fieldsOf(h).level;
       /** @type {Record<string, number>} the room each kind had before a proof gave any */
       const unproved = { ...(book?.sk ?? {}) };
-      const atOf = proofAtOf(h, this.env, mode, Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, parsed);
-      const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => held.by.get(u) ?? this.arrived.get(u), atOf, { log, again: this.proofWaits });
+      const atOf = proofAtOf(h, this.env, mode, Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, parsed, this._heldNow(h).clock);
+      // a held piece is the home's copy as it stands: a change taken since the save, else the save's
+      const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => this.arrived.get(u) ?? held.by.get(u), atOf, { log, again: this.proofWaits });
       ({ book, flags } = proofs);
       flags = watchedArrived(flags, m.as ?? [], proofs);
       h.heldClock = proofs.held;
@@ -1437,7 +1421,7 @@ export class Character {
       this.proofWaits = proofsWaited(this.proofWaits, proofs.spends, rs);
       const us = [];
       for (const u of m.us ?? []) {
-        const mine = held.by.get(u.it.uid) ?? this.arrived.get(u.it.uid) ?? null;
+        const mine = this.arrived.get(u.it.uid) ?? held.by.get(u.it.uid) ?? null;
         // a change its prover proved is the server's own; one it refused stands refused
         const nay = proofs.no.get(u.i);
         const proved = proofs.powered.has(u.i);
@@ -1680,8 +1664,9 @@ export class Character {
       return { cut };
     }
     if ((mode !== 'on' && !keep) || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
+    // `xs`: a save's settle dropped them, so the page names them to the player (packWatch.js packChanged)
     const cut = this._change(h.owned, {
-      ...(s.dropped.length ? { x: s.dropped.slice(0, 32) } : {}),
+      ...(s.dropped.length ? { x: s.dropped.slice(0, 32), xs: 1 } : {}),
       ...(s.back.length ? { b: s.back.slice(0, 32) } : {}),
     });
     h.heldClock = clockOf(h.heldClock, h.owned);

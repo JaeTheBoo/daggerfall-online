@@ -102,7 +102,7 @@ test('home pieces: a save is kept to what the home holds: a forged piece, a copy
   assert.deepEqual(save.items.map((it) => [it.uid ?? it.stackCount, it.material ?? 0]), [[mine.uid, 6], [20, 0]], 'the edited piece put back, the rest gone');
   assert.deepEqual(home.held.flags, { 'item-power': 1, 'item-copy': 1, 'item-piece': 1, 'item-stack': 1 });
   const told = ws.frames.filter((f) => f.t === 'own' && (f.x || f.b)).at(-1);
-  assert.deepEqual([told.x, told.b.map((it) => [it.uid, it.material])], [[U(66)], [[mine.uid, 6]]], 'the page is told what to give up');
+  assert.deepEqual([told.x, told.xs, told.b.map((it) => [it.uid, it.material])], [[U(66)], 1, [[mine.uid, 6]]], 'the page is told what to give up, and that a save\'s settle did it');
   // an honest save after it: the piece worn down and used, the arrows spent
   const next = await checkpoint({ ...save, items: [{ ...save.items[0], currentCondition: 12, equipSlot: 3 }, arrows(4)] });
   assert.deepEqual(next.items.map((it) => it.uid ?? it.stackCount), [mine.uid, 4]);

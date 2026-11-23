@@ -241,10 +241,21 @@ export const renownOpens = (min, { online = _online, renown = _renown } = {}) =>
 export function drinkSigil(item, xp) {
   if (_renown == null || !item || !validSigil(item.sigil) || !(xp > 0)) return null;
   const was = sigilRank(item.sigil);
+  const had = item.sigil.xp;
   item.sigil = { ...item.sigil, xp: Math.min(SIGIL_XP_MAX, item.sigil.xp + Math.floor(xp)) };
+  if (item.sigil.xp !== had) _drank?.(item);
   const now = sigilRank(item.sigil);
   return now > was ? now : null;
 }
+
+/** The kind a sigil's rise is told to a character's home under (server/src/homeSigil.js). */
+export const SIGIL_PROOF_KIND = 'sigil';
+/** @type {((item: any) => void) | null} */
+let _drank = null;
+/** Who hears each sigil that drank: the pack watch, which asks the home to keep the rise. @param {unknown} fn */
+export const setSigilDrankTeller = (fn) => {
+  _drank = typeof fn === 'function' ? /** @type {any} */ (fn) : null;
+};
 
 /** What the page says when a sigil in my hand rises to `rank`: its stage, and what my Renown holds it at when that is
  *  lower. `name` is the weapon's, as its tooltip reads it. */

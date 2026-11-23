@@ -409,6 +409,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js';   // and price an enchant's guild share
 import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js';   // and read an Elite Breach claim's rows
 import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js';   // and read an heir's estate
+import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js';   // and claim the Broker's Panoply piece
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
@@ -1139,8 +1140,8 @@ const service = {
         const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
         return json(r.body, r.status, origin);
       }
-      // and an heir's estate a home pays (estateServed.js vaultEstate)
-      if (path === VAULT_ESTATE_PATH) {
+      // and an heir's estate a home pays (estateServed.js vaultEstate), and the Panoply piece it claims (panoplyServed.js)
+      if (path === VAULT_ESTATE_PATH || path === VAULT_PANOPLY_PATH) {
         const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
         return json(r.body, r.status, origin);
       }

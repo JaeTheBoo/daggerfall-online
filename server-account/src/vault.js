@@ -36,6 +36,8 @@ import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js';
 import { vaultEg } from './egServed.js';
 import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js';
 import { vaultEstate } from './estateServed.js';
+import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js';
+import { vaultPanoply } from './panoplyServed.js';
 import { VAULT_METRICS_PATH } from '../../src/net/gsMetricsLaw.js';
 import { takeHomeMetrics } from './staffMetrics.js';
 import {
@@ -147,6 +149,11 @@ export async function vaultDoor(ctx, env, path, request, read) {
   // and an heir's estate as its line's record holds it (estateServed.js)
   if (path === VAULT_ESTATE_PATH) {
     const k = await vaultEstate(ctx, env, body);
+    return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
+  }
+  // and the Broker's weekly Panoply piece, claimed by the character it is proved into (panoplyServed.js)
+  if (path === VAULT_PANOPLY_PATH) {
+    const k = await vaultPanoply(ctx, env, body);
     return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
   }
   const r =

@@ -1131,10 +1131,11 @@ export function stampedPieces(save, mint) {
 
 /**
  * The pieces a home told a page to give up, taken out of `target` (a save or a live character) in place: `x` the ids
- * dropped, `b` the pieces put back as the home holds them. Answers how many it found.
- * @param {any} target @param {{ x?: unknown, b?: unknown }} ch
+ * dropped, `b` the pieces put back as the home holds them. `off` hears each dropped piece before it leaves its list, so
+ * a live character takes a worn one off (packWatch.js packChanged). Answers how many it found.
+ * @param {any} target @param {{ x?: unknown, b?: unknown }} ch @param {((it: any) => void) | null} [off]
  */
-export function placePieces(target, ch) {
+export function placePieces(target, ch, off = null) {
   const x = new Set(Array.isArray(ch?.x) ? ch.x.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)) : []);
   const b = new Map((Array.isArray(ch?.b) ? ch.b : []).filter((it) => uidOf(it)).map((it) => [it.uid, it]));
   if (!x.size && !b.size) return 0;
@@ -1152,6 +1153,7 @@ export function placePieces(target, ch) {
       const uid = uidOf(list[i]);
       if (!uid) continue;
       if (x.has(uid)) {
+        off?.(list[i]);
         list.splice(i--, 1);
         n++;
       } else if (b.has(uid)) {
