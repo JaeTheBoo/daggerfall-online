@@ -244,7 +244,7 @@ DISCORD_MODERATORS = "128705730965536768:Lattymoy"
 # STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze player): DISCORD_INVITE_URL - the
 # server's Discord invite the frozen player's Staff tab shows beside its Copy button (server-account/src/staffFreeze.js
 # discordInvite), so it changes without a game update. An https address; empty, the tab shows none.
-DISCORD_INVITE_URL = "https://discord.gg/QADbZYQ73j"
+DISCORD_INVITE_URL = "https://discord.com/invite/dfo-online"
 # FOUNDER5 (2026-10-07, Mac: "Can we grant every account before sept 25th
 # the founder title"): THE FOUNDERS BY NAME. Founder is held by every
 # registered account that first played by the end of 24 September on any

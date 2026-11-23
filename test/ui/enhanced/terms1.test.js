@@ -81,8 +81,8 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
     // game too, the reporters' automatic mute named, the names a line's own words carry, the second review before a
     // mute, a letter from a blocked player undelivered, every retention said and the Discord copies deleted with the
     // case's; the Terms' agreement the game asks for, never one it enforces
-    terms: '479ef4a08adba5d2e9ef770db07eb357ebdbf18aba6600c8292a0a8ee7770be4',
-    privacy: '39274386fd3ca11a402707769b06a11fbb5221b70ae7d626490d7c3bf86cb4a1',
+    terms: '27d0d9b2c78d3810b118d1141174cf9e78ba29d19cf0d2d27479bfc6fd760a32',
+    privacy: '872b2fc2c61f9cd608211e423e338bc6092459ac62d9db4fb542068586ee1569',
   };
   for (const [name, d] of Object.entries(DOCS)) {
     const words = wordsOf(read(d.file));
@@ -96,7 +96,7 @@ test('TERMS1: nothing of the draft is left unfilled - no placeholder, no old nam
   // project's name from before BR4. The answer to all three contacts was
   // the Discord server, so each is THE LANDING PAGE'S OWN INVITE - read
   // from it, so a new invite moves the documents with it or reddens here.
-  const invite = /<a class="plaque" href="(https:\/\/discord\.gg\/[\w-]+)" rel="noopener">Discord<\/a>/.exec(read('index.html'))?.[1];
+  const invite = /<a class="plaque" href="(https:\/\/discord\.com\/invite\/[\w-]+)" rel="noopener">Discord<\/a>/.exec(read('index.html'))?.[1];
   assert.ok(invite, 'the landing page no longer carries its Discord plaque');
   const counts = { terms: 2, privacy: 2 };   // the IP contact and the contact block; the requests line and the contact block
   for (const [name, d] of Object.entries(DOCS)) {
@@ -108,11 +108,11 @@ test('TERMS1: nothing of the draft is left unfilled - no placeholder, no old nam
     // sweep is case-sensitive and the draft's titles were all capitals.
     assert.doesNotMatch(html, /DAGGERFALLJS/, `${name}: the old name survives in a title`);
     assert.equal((words.match(/Daggerfall Online/g) ?? []).length > 10, true, `${name}: the documents speak of the project by its name`);
-    const contacts = [...html.matchAll(/<a href="(https:\/\/discord\.gg\/[\w-]+)" rel="noopener">discord\.gg\/([\w-]+)<\/a>/g)];
+    const contacts = [...html.matchAll(/<a href="(https:\/\/discord\.com\/invite\/[\w-]+)" rel="noopener">(discord\.com\/invite\/[\w-]+)<\/a>/g)];
     assert.equal(contacts.length, counts[name], `${name}: every contact is the Discord`);
     for (const [, href, text] of contacts) {
       assert.equal(href, invite, `${name}: a contact is not the invite the site links`);
-      assert.equal(`https://discord.gg/${text}`, href, `${name}: the link says one invite and goes to another`);
+      assert.equal(`https://${text}`, href, `${name}: the link says one invite and goes to another`);
     }
   }
 });

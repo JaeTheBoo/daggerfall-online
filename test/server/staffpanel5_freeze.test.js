@@ -31,7 +31,7 @@ test.after(() => { Date.now = realNow; });
 const nowS = () => _now;
 const PASSWORD = 'a good long one';
 const RELAY = 'https://relay.example' + SAFE_LAW_PATH;
-const INVITE = 'https://discord.gg/QADbZYQ73j';
+const INVITE = 'https://discord.com/invite/dfo-online';
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');
 const DF = 17;
 const HUBS = { [DF]: [207, 212] };

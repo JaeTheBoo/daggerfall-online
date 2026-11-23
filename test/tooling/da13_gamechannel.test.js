@@ -501,7 +501,7 @@ test('DA13: a readied version is switched to only by a navigation that can commi
   assert.equal(switchesReadyGame(navigation('dagger://game/play/index.html')), true, 'a reload or the game\'s own navigation');
   assert.equal(switchesReadyGame(navigation('dagger://game/play/index.html?load=2')), true, 'a load that carries its search');
   // Electron raises did-start-navigation for these before will-navigate cancels them (seen on Electron 42.11.8)
-  assert.equal(switchesReadyGame(navigation('https://discord.gg/jM2JdwSM8w')), false, 'a web link the fence hands to the browser');
+  assert.equal(switchesReadyGame(navigation('https://discord.com/invite/dfo-online')), false, 'a web link the fence hands to the browser');
   assert.equal(switchesReadyGame(navigation('file:///C:/Users/x/save.zip')), false, 'a file the fence refuses');
   assert.equal(switchesReadyGame(navigation('dagger://launcher/index.html')), false, 'the launcher\'s pages are not the game\'s');
   assert.equal(switchesReadyGame(navigation('dagger://game/play/index.html', { isSameDocument: true })), false, 'a hash or history step keeps the document');
