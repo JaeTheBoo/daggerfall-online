@@ -2,10 +2,9 @@
 // SHOP (2026-10-28, bible/06-Systems/Shop.md; STOREFRONT 2026-10-29, Storefront.md): THE SHOP'S LAW, read by the account
 // service (server-account/src/shop.js), the pause face's window (ui/enhanced/enhancedShop.js) and the Collections page. A
 // ware is a cosmetic the ACCOUNT keeps, bought once: the service records the sale on the row, so what is held is read
-// off the row at every ask (server-account/src/titles.js), and the relay sees it only in the signed token. AURUM-ONLY
-// (2026-10-30, the owner: "nothing should cost money money anymore ... Aurem purchase itself should be the only thing"):
-// every ware is bought with Aurum, and money buys the Aurum packs alone.
-// Pure. Not a DFU member - Daggerfall Unity has no accounts. Ledger A (SHOP, STOREFRONT).
+// off the row at every ask (server-account/src/titles.js), and the relay sees it only in the signed token. Every ware
+// is bought with Aurum and nothing is sold for money: the Aurum packs stay listed only so that orders paid before their
+// sale ended still read, refund and go back. Pure. Not a DFU member - Daggerfall Unity has no accounts.
 import { TITLES, AURAS, GLYPHS, ICONS } from './identityToken.js';
 import { ARMORY_PIECES, ARMORY_NAME, ARMORY_SETS, armoryLinePieces } from './armoryLaw.js'; // ARMORY: the Aura Armory's shop pieces and its set - armoryLaw.js imports nothing
 import { EFFECTS, effectOf } from './effectLaw.js'; // STOREFRONT: the kill effects, portal skins and mount looks - a leaf
@@ -16,9 +15,8 @@ export const SHOP_CURRENCY = 'usd';
 export const SHOP_MIN_CENTS = 50;
 /** How long Stripe's page stays up (ms): its own floor is thirty minutes, and a minute more covers the clocks' skew. */
 export const SHOP_CHECKOUT_MS = 31 * 60_000;
-/** The shop's sections, in the window's order (STOREFRONT: the sheet's rows; the titles and glyphs one section, the
- *  name visuals). AURUM (bible/06-Systems/Aurum.md): the profile icons, and the Aurum's packs last. PASS-PANELS: the
- *  Battle Pass a section of its own tracks, bought with Aurum - no ware of it is sold for money. */
+/** The shop's sections, in the window's order: the titles and glyphs one section, the name visuals; the profile
+ *  icons; the Battle Pass a section of its own tracks, bought with Aurum. The Aurum packs have none: they are not sold. */
 export const SHOP_CATEGORIES = Object.freeze([
   'pass',
   'kills',
@@ -29,7 +27,6 @@ export const SHOP_CATEGORIES = Object.freeze([
   'auras',
   'armory',
   'bundles',
-  'aurum',
 ]);
 /** The section each kind of ware is sold in. */
 export const SHOP_KIND_CATEGORY = Object.freeze({
@@ -388,16 +385,16 @@ export function shopFeaturedNow(
     }
   return out;
 }
-/** WHETHER A WARE IS SOLD AT `nowMs` (AURUM-ONLY: a pack for money, any other for Aurum): sold alone, named on sale,
- *  and - for a ware the schedule marks limited - inside one of its limited windows. OPEN-ALL (2026-10-31, the owner): a
- *  window that is not limited only features a ware, it never holds its sale back. Pure. */
+/** WHETHER A WARE IS SOLD FOR AURUM AT `nowMs`: sold alone, named on sale, and - for a ware the schedule marks limited -
+ *  inside one of its limited windows. A window that is not limited only features a ware, it never holds its sale back.
+ *  An Aurum pack is never sold: Aurum is not bought with money. Pure. */
 export function shopSellable(
   /** @type {any} */ w,
   /** @type {ReadonlyArray<string>} */ onSale,
   /** @type {ReadonlyArray<any>} */ featured,
   /** @type {number} */ nowMs,
 ) {
-  if (!w?.alone || !onSale.includes(w.id)) return false;
+  if (!w?.alone || w.cash || !onSale.includes(w.id)) return false;
   const mine = featured.filter((e) => e.id === w.id);
   if (mine.some((e) => e.bad)) return false;
   const limits = mine.filter((e) => e.limited);
@@ -412,7 +409,7 @@ export function shopDropped(
   /** @type {ReadonlyArray<any>} */ featured,
   /** @type {number} */ nowMs,
 ) {
-  if (!w?.alone) return false;
+  if (!w?.alone || w.cash) return false; // an Aurum pack is never told: it is not sold
   const mine = featured.filter((e) => e.id === w.id),
     limits = mine.filter((e) => e.limited);
   return !mine.some((e) => e.bad) && (!limits.length || nowMs >= Math.min(...limits.map((e) => e.fromMs)));
@@ -436,9 +433,9 @@ export const shopReceiptBatch = (/** @type {string} */ orderId) => `shop-${order
 /**
  * THE SHOP'S CARD as the account read carries it (`/v1/account`'s `shop`), checked on the way in: `{ on, wares, featured }`
  * - `on` whether the service takes payments, each ware `{ id, sale, held, buy, cents, price, deal, until, limited }`
- * (AURUM-ONLY: a pack's `buy` the service's own https link or null and `cents` its money price; any other ware's `price`
- * this account's in Aurum - a giver's share, or `deal` today's (net/aurumLaw.js aurumDealOf); `until` the end of its
- * featured window now, or null), `featured` the carousel's ware ids in order. Null for anything else. Pure.
+ * (a ware's `price` this account's in Aurum - a giver's share, or `deal` today's (net/aurumLaw.js aurumDealOf); `until`
+ * the end of its featured window now, or null), `featured` the carousel's ware ids in order. An Aurum pack's row is
+ * dropped: Aurum is not sold. Null for anything else. Pure.
  * @param {any} card
  */
 export function shopCardOf(card) {
@@ -447,7 +444,7 @@ export function shopCardOf(card) {
   const wares = [];
   for (const r of rows) {
     const w = shopWareById(r?.id);
-    if (!w || wares.some((x) => x.id === w.id)) continue;
+    if (!w || w.cash || wares.some((x) => x.id === w.id)) continue; // an Aurum pack, from a service that still sold one
     const buy =
       w.cash && typeof r.buy === 'string' && r.buy.startsWith('https://') && r.buy.length <= 2048 ? r.buy : null;
     const cents =

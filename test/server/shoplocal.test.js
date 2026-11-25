@@ -16,8 +16,9 @@ import { checkoutFields, stripeCheckout, shopConfirmPage, STRIPE_API, STRIPE_PMC
 import { stripeMethods, accountDefault, methodState, PAY_METHOD_NAME } from '../../tools/stripeMethods.mjs';
 import { shopWareById } from '../../src/net/shopLaw.js';
 import { graph } from '../importGraph.mjs';
+import { legacyPack } from './legacyOrders.mjs';
 
-// AURUM-ONLY (PIN MOVED): money buys the Aurum packs alone, so the checkout is a pack's - the 2,400, $19.99
+// The checkout's fields are a pack's - the 2,400, $19.99 - the last ware sold for money
 const ON = { STRIPE_SECRET_KEY: 'sk_test_shop', STRIPE_WEBHOOK_SECRET: 'whsec_shop', SHOP_ON_SALE: 'title:genesis,glyph:origin,aura:eternal,aurum:2400', AURUM_OPEN: 'on' };
 const KEY = 'sk_live_never_said';
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -60,16 +61,10 @@ test('SHOP-LOCAL a session Stripe refuses (400) with Adaptive Pricing is asked a
   assert.equal(down.asked.length, 1, 'Stripe down is not asked twice');
 });
 
-test('SHOP-LOCAL, end to end: a payment the buyer made in euros reads USD and the order\'s amount to the webhook (Stripe\'s Adaptive Pricing), so it grants as any other (mutants: the presentment read as the amount)', async () => {
+test('SHOP-LOCAL, end to end: a payment the buyer made in euros reads USD and the order\'s amount to the webhook (Stripe\'s Adaptive Pricing), so an order opened before packs stopped selling grants as any other (mutants: the presentment read as the amount)', async () => {
   const s = await standService(ON);
   const me = await s.registered('Buyer');
-  const ticket = new URL((await (await s.fetch('https://accounts.invalid/v1/account', { headers: { authorization: `Bearer ${me.secret}` } })).json()).shop.wares.find((w) => w.id === 'aurum:2400').buy).searchParams.get('t');
-  const real = globalThis.fetch;
-  globalThis.fetch = async (url) => { if (String(url) === STRIPE_API) return Response.json({ id: 'cs_test_1', url: 'https://checkout.stripe.com/c/pay/cs_test_1' }); throw new Error(`no stand-in for ${url}`); };
-  try {
-    await s.fetch('https://accounts.invalid/v1/shop/checkout', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ticket }).toString() });
-  } finally { globalThis.fetch = real; }
-  const o = s.env.DB._raw.prepare('SELECT * FROM shop_orders WHERE player = ?').get(me.id);
+  const o = legacyPack(s.env.DB._raw, me, 'aurum:2400');
   // Stripe's own example (docs.stripe.com, Adaptive Pricing, "Event destinations and reporting"): the integration's
   // currency and amount on the session, the buyer's in presentment_details
   const paid = { id: 'cs_test_1', client_reference_id: o.id, metadata: { order: o.id }, payment_status: 'paid', payment_intent: 'pi_eur', currency: 'usd', amount_subtotal: 1999, amount_total: 1999, presentment_details: { presentment_amount: 1876, presentment_currency: 'eur' } };

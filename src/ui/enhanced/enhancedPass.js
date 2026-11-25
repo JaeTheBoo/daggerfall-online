@@ -121,7 +121,7 @@ function folioCover(/** @type {Document} */ doc, /** @type {string} */ track) {
  * @param {Document} doc
  * @param {{ flow: () => any, now: () => number, el: (tag: string, cls: string|null, text?: string|null) => any, button: (cls: string, text: string, fn: () => void) => any,
  *   num: (n: number) => string, dayText: (ms: number) => string, armed: (id: string) => boolean, arm: (id: string|null) => void, redraw: () => void,
- *   canGetAurum: () => boolean, toAurum: () => void, wearPress: (w: { kind: string, key: string }, worn: boolean) => any,
+ *   wearPress: (w: { kind: string, key: string }, worn: boolean) => any,
  *   worn: (w: { kind: string, key: string }) => boolean, keep: { folio?: string|null, page?: number }, reduced: boolean }} o */
 export function passSection(doc, o) {
   const { el, keep } = o;
@@ -201,7 +201,6 @@ export function passSection(doc, o) {
     if (busyNow(fl)) b.setAttribute('aria-disabled', 'true');
     return b;
   };
-  const shortOf = (/** @type {string} */ id) => said?.id === id && said.error === 'pass-short';
   /** A price's number as it is seen, and its words with the currency for a screen reader (AUDIT-STOREFRONT III C9: a
    *  span's aria-label is dropped from the tree). */
   const priceWords = (/** @type {number} */ n) => {
@@ -228,10 +227,10 @@ export function passSection(doc, o) {
     const words = bad || (st.state === 'short' ? W.short(st.need) : reasonOf(st.state));
     if (u.state.textContent !== words) u.state.textContent = words;
     u.state.className = `sh-state sh-state-${bad ? 'bad' : st.state}`;
-    const getA = (st.state === 'short' || shortOf(id)) && o.canGetAurum(), nm = passFolioName(sid, 'premium');
-    swap(u, u.row, `${st.state}:${o.armed(id) ? 1 : 0}:${busyNow(fl) ? 1 : 0}:${getA ? 1 : 0}`, () => {
+    const nm = passFolioName(sid, 'premium');
+    swap(u, u.row, `${st.state}:${o.armed(id) ? 1 : 0}:${busyNow(fl) ? 1 : 0}`, () => {
       if (st.state === 'afford') return spendPress('sh-punlockb', id, [W.unlock(st.price), W.unlockConfirm(st.price), W.unlocking()], [W.unlockLabel(nm, st.price), W.unlockConfirmLabel(nm, st.price)], (f) => f.passUnlock?.(sid), fl);
-      return getA ? o.button('sh-getaurum', W.getAurum(), () => o.toAurum()) : null;
+      return null;
     }, home);   // AUDIT-STOREFRONT III C1: unlocked, its row goes - the focus to what stays
   };
 
@@ -398,12 +397,12 @@ export function passSection(doc, o) {
     d.state.className = `sh-state sh-state-${bad ? 'bad' : st.state}`;
     const cls = `sh-pitem sh-pitem-${d.kind} fx-${d.kind}-${d.key} sh-pitem-${st.state}${shut ? ' sh-pitemlocked' : ''}`;
     if (d.card.className !== cls) d.card.className = cls;
-    const worn = st.state === 'held' && o.worn(d), getA = (st.state === 'short' || shortOf(id)) && o.canGetAurum();
-    swap(d, d.buy, `${st.state}:${worn ? 1 : 0}:${o.armed(id) ? 1 : 0}:${busyNow(fl) ? 1 : 0}:${getA ? 1 : 0}`, () => {
+    const worn = st.state === 'held' && o.worn(d);
+    swap(d, d.buy, `${st.state}:${worn ? 1 : 0}:${o.armed(id) ? 1 : 0}:${busyNow(fl) ? 1 : 0}`, () => {
       if (st.state === 'held') return o.wearPress({ kind: d.kind, key: d.key }, worn);
       const nm = passGrantName(grant);
       if (st.state === 'afford') return spendPress('sh-pbuy', id, [W.buy(), W.confirm(), W.buying()], [W.buyLabel(nm, st.price), W.confirmLabel(nm, st.price)], (f) => f.passBuy?.(sid, grant), fl);
-      return getA ? o.button('sh-getaurum', W.getAurum(), () => o.toAurum()) : null;
+      return null;
     });
   };
   /** A page's words: what of it is owned, or what opens it. */
@@ -602,7 +601,7 @@ export const PASS_CSS = `
 .px-shopwin .sh-pitem-held .sh-price { font-size: 13px; opacity: 0.8; }
 .px-shopwin .sh-pitem .sh-state { font-size: 12px; }
 .px-shopwin .sh-pitem .sh-state:empty { display: none; }
-.px-shopwin .sh-pitem :is(.sh-buy, .sh-wear, .sh-getaurum) { flex: 1 1 100%; min-height: 38px; padding: 0 10px; justify-content: center; }
+.px-shopwin .sh-pitem :is(.sh-buy, .sh-wear) { flex: 1 1 100%; min-height: 38px; padding: 0 10px; justify-content: center; }
 .px-shopwin .sh-state-bad { color: #e8a49c; }
 .px-shopwin .sh-caurum { font-size: 12px; color: #ffe29a; text-align: right; white-space: nowrap; }
 /* THE TURN: a cover opening, a page turning - none for less motion */
@@ -632,6 +631,6 @@ export const PASS_CSS = `
   .px-shopwin .sh-pitempic { height: 66px; }
   .px-shopwin .sh-pitemart { width: 50px; height: 50px; }
   .px-shopwin .sh-pitems { --card: 136px; }
-  .px-shopwin .sh-pitem :is(.sh-buy, .sh-wear, .sh-getaurum) { min-height: 34px; }
+  .px-shopwin .sh-pitem :is(.sh-buy, .sh-wear) { min-height: 34px; }
 }
 `;

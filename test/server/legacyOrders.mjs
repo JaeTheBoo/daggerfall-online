@@ -3,7 +3,8 @@
 // opens the order as one made before the switch: the row and its Stripe session as shopCheckout wrote them
 // (server-account/src/shop.js), with no page pressed. Live orders of the pre-alpha wares are such orders.
 import { randomBytes } from 'node:crypto';
-import { SHOP_CHECKOUT_S } from '../../server-account/src/shop.js';
+import { SHOP_CHECKOUT_S, SHOP_TICKET_S } from '../../server-account/src/shop.js';
+import { sealWith } from '../../server-account/src/sealed.js';
 import { shopWareById, shopHeldIds, shopCreditOf, SHOP_MIN_CENTS } from '../../src/net/shopLaw.js';
 
 /** Each item's price in US cents before AURUM-ONLY (AUDIT-STOREFRONT II's sheet) - what a page opened then charged. */
@@ -29,6 +30,31 @@ export function legacyCentsFor(/** @type {unknown} */ row, /** @type {string} */
 /** A page for an item opened before AURUM-ONLY by a row as it stands: its legacy price and the credit that price took off. */
 export const legacyPageFor = (/** @type {any} */ raw, /** @type {{ id: string }} */ who, /** @type {string} */ ware, /** @type {any} */ row) =>
   legacyOrder(raw, who, ware, { cents: /** @type {number} */ (legacyCentsFor(row, ware)), credit: shopCreditOf(row, ware).join(' ') });
+
+/**
+ * A Buy ticket for `ware`, sealed as the account card sealed one while the ware was sold for money - an Aurum pack's
+ * link a player may still hold. The salt is the shop's own (server-account/src/shop.js SEAL_SALT).
+ * @param {any} env the stand's env (its STRIPE_SECRET_KEY) @param {{ id: string }} who @param {string} ware
+ */
+export const legacyTicket = (env, who, ware, nowS = Math.floor(Date.now() / 1000)) =>
+  sealWith(String(env.STRIPE_SECRET_KEY), 'daggerfall-accounts shop', 'buy', { p: who.id, w: ware, x: nowS + SHOP_TICKET_S }, {
+    subtle: globalThis.crypto.subtle,
+    rand: (bytes) => globalThis.crypto.getRandomValues(bytes),
+  });
+
+/**
+ * An Aurum pack's order made before packs stopped selling, paid: `ware` for `who`, its Aurum the order's own. Answers
+ * the row. The balance counts it while it stands paid; its payment's refund or dispute takes it back.
+ * @param {any} raw the stand's SQLite (`s.env.DB._raw`) @param {{ id: string }} who @param {string} ware
+ * @param {{ status?: string, intent?: string, nowS?: number }} [o]
+ */
+export function legacyPack(raw, who, ware, { status = 'open', intent = null, nowS = Math.floor(Date.now() / 1000) } = {}) {
+  const pack = /** @type {any} */ (shopWareById(ware));
+  const order = legacyOrder(raw, who, ware, { cents: pack.cents, nowS });
+  raw.prepare('UPDATE shop_orders SET aurum = ?, status = ?, payment_intent = ?, paid_at = ? WHERE id = ?')
+    .run(pack.aurum, status, intent, status === 'open' ? null : nowS, order.id);
+  return raw.prepare('SELECT * FROM shop_orders WHERE id = ?').get(order.id);
+}
 
 let made = 0;
 /**

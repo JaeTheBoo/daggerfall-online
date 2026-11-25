@@ -1,7 +1,7 @@
 // SHOP (bible/06-Systems/Shop.md) - THE SHOP, SEEN in a real browser.
 //
 // The pause face through its real painter, with the hourglass, the envelope and the laurel handed it (stand-ins: the
-// clock, the box), and the gem at the end of their row. Opened: the disclaimer first, a tab a category, a panel a ware -
+// clock, the box), and the gem at the end of their row. Opened: the cosmetic note first, a tab a category, a panel a ware -
 // its price, its live picture (the title's flame, the glyph's dragon, the aura on its stage) - and Buy, the service's
 // own link. Its /v1/account answered here (the service is never reached): Buy followed, the account read again on the
 // window's focus, the ware held, Owned and Wear. Signed out and on a 390 phone too. Frames go to SHOP_OUT, never the tree.
@@ -137,19 +137,19 @@ for (const [label, opts] of [
           timeout: 10000,
         })
         .catch(() => {});
-    // THE DISCLAIMER FIRST, before any ware
+    // THE COSMETIC NOTE FIRST, before any ware
     const order = await page.evaluate(() =>
       [...document.querySelector('.px-shopwin .px-body').children].map((n) => n.className),
     );
     check(
-      `${tag}: the disclaimer stands above the wares`,
-      order.indexOf('sh-proceeds') >= 0 && order.indexOf('sh-proceeds') < order.indexOf('sh-panels'),
+      `${tag}: the cosmetic note stands above the wares`,
+      order.indexOf('sh-cosmetic') >= 0 && order.indexOf('sh-cosmetic') < order.indexOf('sh-scroll'),
       order.join(' > '),
     );
-    const said = await page.locator('.sh-proceeds').textContent();
+    const said = await page.locator('.sh-cosmetic').textContent();
     check(
-      `${tag}: it says the proceeds' use`,
-      /All proceeds go to the costs of developing Daggerfall Online\./.test(said ?? ''),
+      `${tag}: it says every ware is cosmetic, and nothing of proceeds`,
+      /Every item is cosmetic\./.test(said ?? '') && !/proceeds/i.test(said ?? ''),
       said ?? '',
     );
     const tabs = await page.$$eval('.sh-tab', (ns) => ns.map((n) => n.textContent));

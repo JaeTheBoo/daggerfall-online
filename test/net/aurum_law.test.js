@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  AURUM_DAILY, AURUM_DAILY_SLOTS, AURUM_DAILY_FROM, AURUM_PACKS, AURUM_DEEDS, AURUM_MAX, aurumDailyOf, aurumDailyById, aurumPriceOf,
-  aurumBonusOf, aurumWeekOf, aurumWeekEndMs, aurumDayEndMs, aurumCardOf, aurumSwitchOf, AURUM_DEAL, aurumDealOf,
+  AURUM_DAILY, AURUM_DAILY_SLOTS, AURUM_DAILY_FROM, AURUM_DEEDS, AURUM_MAX, aurumDailyOf, aurumDailyById, aurumPriceOf,
+  aurumWeekOf, aurumWeekEndMs, aurumDayEndMs, aurumCardOf, aurumSwitchOf, AURUM_DEAL, aurumDealOf,
 } from '../../src/net/aurumLaw.js';
-import { SHOP_WARES, shopWareById } from '../../src/net/shopLaw.js';
+import { SHOP_WARES, shopWareById, shopSellable, shopDropped } from '../../src/net/shopLaw.js';
 import { PASS_ALL_GRANTS } from '../../src/net/battlePassLaw.js';
 
 const all = () => true;
@@ -62,15 +62,20 @@ test('AURUM what the daily deals sell (PIN MOVED, AURUM-ONLY: the daily wares ar
   assert.equal(aurumPriceOf('glyph:gearcrown'), 0, 'a track\'s item has no deal price');
   assert.equal(aurumPriceOf('kill:pyre'), aurumDealOf(shopWareById('kill:pyre').price));
   assert.ok(PASS_ALL_GRANTS.every((g) => !shopWareById(g)), 'nor is it a shop ware');
-  // PIN MOVED (AURUM-ONLY): every ware but a pack is bought with Aurum, the packs alone with money
-  assert.deepEqual(SHOP_WARES.filter((w) => w.cash).map((w) => w.id), AURUM_PACKS.map((w) => w.id), 'money buys the packs alone');
+  // every ware is bought with Aurum; the only wares ever sold for money are the packs, and they are sold no more
+  assert.deepEqual(SHOP_WARES.filter((w) => w.cash).map((w) => w.id), SHOP_WARES.filter((w) => w.kind === 'aurum').map((w) => w.id), 'the packs alone were money\'s');
 });
 
-test('AURUM the packs: four, sold for money and never held, each a larger share than the smallest - 10, 20 and 30 more in a hundred (mutants: a bonus off the wrong base; a pack held)', () => {
-  assert.deepEqual(AURUM_PACKS.map((w) => [w.id, w.aurum, w.cents]), [['aurum:500', 500, 499], ['aurum:1100', 1100, 999], ['aurum:2400', 2400, 1999], ['aurum:3900', 3900, 2999]]);
-  assert.deepEqual(AURUM_PACKS.map((w) => aurumBonusOf(w.id)), [0, 10, 20, 30]);
-  assert.equal(aurumBonusOf('kill:pyre'), 0);
-  assert.ok(AURUM_PACKS.every((w) => w.cash && w.alone && !w.bit));
+test('AURUM is never sold for money: a pack is neither sold nor told, named on sale or not, and is kept only so its old orders read (mutants: a pack sold again)', () => {
+  const packs = SHOP_WARES.filter((w) => w.kind === 'aurum');
+  assert.deepEqual(packs.map((w) => [w.id, w.aurum, w.cents]), [['aurum:500', 500, 499], ['aurum:1100', 1100, 999], ['aurum:2400', 2400, 1999], ['aurum:3900', 3900, 2999]], 'an old order names its pack');
+  const everyId = SHOP_WARES.map((w) => w.id);
+  const now = Date.UTC(2026, 10, 24);
+  for (const pack of packs) {
+    assert.equal(shopSellable(pack, everyId, [], now), false, `${pack.id} is not sold`);
+    assert.equal(shopDropped(pack, [], now), false, `${pack.id} is not told`);
+  }
+  assert.equal(shopSellable(shopWareById('kill:pyre'), everyId, [], now), true, 'a ware for Aurum still is');
 });
 
 test('AURUM the weeks and days: a week from Monday 00:00 UTC to the next; a day\'s wares until its midnight (mutants: a Thursday week)', () => {
