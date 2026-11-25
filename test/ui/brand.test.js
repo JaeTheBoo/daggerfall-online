@@ -247,11 +247,13 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
   // each of those files is refused on import.
   assert.match(read('src/systems/customClass.js'), /export const CLASS_FILE_FORMAT = 'daggerfall-enhanced\/custom-class';/,
     'exported class files keep importing');
-  // THE ADDRESSES OTHER PEOPLE HOLD. The Discord invite is an account
-  // outside the tree, as the domain was for BR1: the tree follows it and
-  // never leads. It is one setting on the account service, and every
-  // Discord link goes through it (server-account/src/discordLink.js).
-  assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.com\/invite\/dfo-online"$/m, 'the Discord is where it is');
+  // THE ADDRESSES OTHER PEOPLE HOLD. The Patreon page and the Discord
+  // invite are accounts outside the tree, as the domain was for BR1: the
+  // tree follows them and never leads. The Patreon page keeps the old
+  // spelling. The Discord invite is one setting on the account service,
+  // and every Discord link goes through it (server-account/src/discordLink.js).
+  assert.ok(read('index.html').includes('https://www.patreon.com/c/dfenhanced'), 'the Patreon page is where it is');
+  assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.com\/invite\/dfo-online"$/m, 'and so is the Discord');
   // The desktop shell's install identity and storage root, as BR1 left them.
   assert.match(read('app/package.json'), /"appId": "dev\.daggerfalljs\.app"/, 'an update installs over the copy that is there');
   assert.match(read('app/main.cjs'), /app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), 'Daggerfall JavaScript'\)\)/,
@@ -419,6 +421,8 @@ test('BR5: the keys other systems hold keep their spelling, and what moving each
   assert.match(read('server-account/src/patreon.js'), /const PATREON_SEAL_SALT = 'daggerfall-accounts patreon-link';/,
     'a key-derivation salt - change it and every linked Patreon\'s stored secret stops opening');
   assert.match(read('.github/workflows/account-deploy.yml'), /DB_NAME: daggerfall-accounts/, 'the D1 database, by its name');
+  assert.ok(read('.github/FUNDING.yml').includes('ko_fi: daggerfallonline'), 'the Ko-fi page is where it is - an account outside the tree, as the Patreon is');
+  assert.ok(read('src/ui/supportAsks.js').includes("url: 'https://ko-fi.com/daggerfallonline'"), 'and the game links it there');
   assert.equal(JSON.parse(read('app/package.json')).name, 'daggerfall-js-app', 'the shell\'s package, and the User-Agent GitHub\'s API sees');
   assert.match(read('src/systems/modSettings.js'), /const STORE_KEY = 'dfjs-mod-settings';/, 'a live localStorage key, as BR1 pinned it');
   // AUDIT BR5: the names a copy built before the rename downloads by - it asks releases/latest/download/<name> for

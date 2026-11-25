@@ -292,6 +292,16 @@
     "note": "BR5: the rebrand to DFO Online (2026-10-11) SHOP (re-aimed by content): the line it quotes grew with the shop."
   },
   {
+    "name": "BR5-kofi-moved",
+    "file": "src/ui/supportAsks.js",
+    "old": "url: 'https://ko-fi.com/daggerfallonline'",
+    "new": "url: 'https://ko-fi.com/dfoonline'",
+    "tests": [
+      "test/ui/brand.test.js"
+    ],
+    "note": "BR5: the rebrand to DFO Online (2026-10-11)"
+  },
+  {
     "name": "BR5-screenshot-old-name",
     "file": "src/ui/screenshot.js",
     "old": "return `daggerfall-online-${d.getFullYear()}",

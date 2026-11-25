@@ -61,7 +61,7 @@ ${P} .px-menu[data-level="offline"] .px-page-games .px-pagenote { color: ${CALM_
    wrapping to two rows before they would run under the doors */
 .px-footright { flex-wrap: wrap; justify-content: flex-end; max-width: min(640px, 60vw); }
 /* AUDIT UICALM-FIRM1 L3 H1: THE STAGE ENDS WHERE THE FOOT BEGINS (--px-foot-h, measured: appendPxFoot) - its fixed
-   reserve (PX8, DOOR-FIT, the corner's band) was the one-row foot's, the two-question door's foot is taller, and a door that ran
+   reserve (PX8, DOOR-FIT, SUPPORT1) was the one-row foot's, the two-question door's foot is taller, and a door that ran
    on under it took no tap (Settings did). The stage scrolls above the foot instead; unmeasured, the fixed reserve
    stands. A phone's plaques wrap in a row rather than stand four high. */
 .px-home:not(.px-over)[style*="--px-foot-h"] > .px-stage:not(.px-acctstage) { height: calc(100% - var(--px-foot-h)); padding-bottom: 12px; }

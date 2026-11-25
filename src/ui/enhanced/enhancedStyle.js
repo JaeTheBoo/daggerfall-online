@@ -48,6 +48,7 @@ import { STAR_VIOLET_CSS } from '../starfall/starMapMark.js';   // STAR6: a fall
 import { EG_ARCH_RING_CSS } from '../eliteGates/egArchMapMark.js';   // TIMERS2: an Elite Breach's row in its arch's gold
 import { heraldCss } from '../../net/herald/heraldCard.js';   // TIMERS2 / HERALD-CARDS: the gate's red, the one its Discord card wears
 import { TIER_MARKS, tierMarkCss } from '../lootTierMarks.js';   // LOOT-MARKS: the quick loot's tier gem and wash
+import { SUPPORT_MARKS_CSS } from '../supportAsks.js';   // SUPPORT1: the asks' marks - the door's icons and the website's corner, one drawing
 
 /**
  * QUICK-LOOT-STATS: THE PLAQUE'S LAYOUT NUMBERS LIVE WITH THE DRESS.
@@ -2559,9 +2560,10 @@ ${badgeCss()}
 }
 .px-profile:focus-visible { outline: none; }
 /* L10N1b: THE FIRST-RUN LANGUAGE OFFER - the top-left corner, the About box's plate, the question in the language it
-   offers. Gone for good once answered. It stands at the profile mark's offsets, mirrored. */
+   offers. Gone for good once answered. It stands under SUPPORT1's asks, which hold the corner itself (their box is
+   52px tall: a 44px mark, its padding and its border), and above them should the two ever meet. */
 .px-langoffer {
-  position: absolute; top: 16px; left: 18px; z-index: 5; max-width: min(360px, calc(100vw - 36px));
+  position: absolute; top: 76px; left: 18px; z-index: 5; max-width: min(360px, calc(100vw - 36px));
   padding: 12px 14px; background: rgba(10,12,17,0.95); border: 2px solid var(--brass);
   box-shadow: 0 0 0 2px var(--iron), 0 3px 10px rgba(0,0,0,0.65); color: #d8cfae;
 }
@@ -2571,7 +2573,7 @@ ${badgeCss()}
 .px-langoffer-note { font-size: 0.85em; opacity: 0.8; margin-bottom: 8px; }
 @media (max-width: 480px) {
   /* a phone's mark is a 48px portrait 10px from the right: the offer stands beside it, never over it */
-  .px-langoffer { top: 10px; left: 10px; max-width: calc(100vw - 88px); }
+  .px-langoffer { top: 70px; left: 10px; max-width: calc(100vw - 88px); }
 }
 /* THE PORTRAIT: a round well rimmed in brass over the iron ring, the
    face inside at its own pixels. */
@@ -2616,15 +2618,31 @@ ${badgeCss()}
   max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 12px; letter-spacing: 0.04em; color: #9d957f;
 }
-/* ON THE FRONT DOOR THE CAPTION IS BOUNDED IN PIXELS. Its two lines' 14ch and 22ch are the font's - up to 158px in
-   Pixelify Sans - and a reach that is the font's cannot be the band's (THE CORNER'S BAND, below). 140px keeps
-   "No character yet" whole (123px) and holds the mark's reach to 234px, so the band ends at 836 under the 369px
-   wordmark and a 1024x768 door fits without a scroll; a character's longer line ends in its ellipsis three letters
-   sooner. */
+/* SUPPORT1: ON THE FRONT DOOR THE CAPTION IS BOUNDED IN PIXELS. Its two lines' 14ch and 22ch are the font's - up to
+   158px in Pixelify Sans - and a reach that is the font's cannot be the band's (THE CORNERS' BAND, below). 140px keeps
+   "No character yet" whole (123px) and holds the mark's reach to 234px, so the band ended at 1007 under BR4's 540px
+   mark and a 1024x768 door still fit without a scroll (BR5's 321px mark ended it at 788, BR6's 234px at 701); a character's longer line
+   ends in its ellipsis three letters sooner. */
 .px-home:not(.px-over) .px-profilename { max-width: min(14ch, 140px); }
 .px-home:not(.px-over) .px-profilesub { max-width: min(22ch, 140px); }
 .px-profile:hover .px-profilename, .px-profile:focus-visible .px-profilename {
   color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
+
+/* ── SUPPORT1: THE ASKS (Mac, 2026-10-05: "add the patron/kofi ingame on the main menu as 2 icons") ──────────────────
+   The door's TOP-LEFT corner, the one it had free - and the only home a pair of icons has at every size without
+   standing on something a player presses: the foot's centre runs under the last row of the menu on a 768px screen (the
+   PX8 shape), and a phone's foot is full (the build, and Screenshots over About). Patreon's mark and Ko-fi's mug,
+   drawn by ui/supportAsks.js exactly as the website's corner draws them, a 44px target each, in a plaque wearing the
+   About box's own face (ACC1f: two corner marks that look unrelated read as two kinds of thing) - the kit's carved
+   frame under Plus (ui/enhanced/enhancedFrame.js, the window role). A mark lights in the classic pair's gold under the pointer
+   and the keyboard (the marks' own rule). */
+${SUPPORT_MARKS_CSS}
+.px-support { position: absolute; top: 16px; left: 18px; z-index: 4; display: flex; gap: 2px; padding: 2px;
+  background: rgba(10,12,17,0.55); border: 2px solid #7d7460; }
+/* Each mark stands on its feet 12px up, so the two five-row bodies (MARK_BODY_ROWS) centre in the 44px cell side by
+   side and the mug's steam rises into the room above its own. */
+.px-supportlink { display: flex; align-items: flex-end; justify-content: center; width: 44px; height: 44px;
+  padding-bottom: 12px; border: 0; outline: none; }
 
 /* THE WINDOW is the pause window's frame with the account card inside
    it, so the door has ONE kind of modal rather than two. It is
@@ -3028,6 +3046,7 @@ ${badgeCss()}
   .px-profile { top: 10px; right: 10px; }
   .px-portrait { width: 48px; height: 48px; }
   .px-profiletext { display: none; }
+  .px-support { top: 10px; left: 10px; }   /* SUPPORT1: the asks mirror it, the opposite corner */
 }
 @media (max-width: 480px) {
   .px-wordmark { font-size: 60px; }
@@ -3056,7 +3075,7 @@ ${badgeCss()}
   /* Keep the ordinary pause panel above the clock; its body remains the scroller. */
   .px-over > .px-stage:not(.px-acctstage):not(.px-timersstage) > .px-win { max-height: calc(100dvh - max(7dvh, 64px) - 64px); }
 }
-/* DOOR-FIT (2026-10-05, Mac: "Fix these now"): THE FRONT DOOR NEVER CUTS ITSELF OFF. Its stage
+/* DOOR-FIT (2026-10-05, Mac: "Fix these now", of SUPPORT1's finding): THE FRONT DOOR NEVER CUTS ITSELF OFF. Its stage
    centred by justify-content and scrolled only under PX8's 560px, a threshold set before the door grew to eight rows,
    so a desktop window from 561 to about 690px tall (the eight-row door's own height) ran off BOTH ends of the screen
    with nothing to scroll - the wordmark's top, and under about 620px the whole last row (1366x568, 1280x568). At every width the phone rule does not
@@ -3067,13 +3086,14 @@ ${badgeCss()}
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) > :first-child { margin-top: auto; }
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) > :last-child { margin-bottom: auto; }
 }
-/* THE CORNER'S BAND - the front door's twin of AUDIT TIMERS1 UI-2 (below), which stands the pause window clear of the
-   corner marks over a game. The door's stage starts below the profile mark wherever the wordmark is wide enough to
-   reach under it: the mark reaches 234px in (18, its 58px portrait, the 12px gap, its caption's 140px bound, the Plus
-   frame's 6), and (vw - min(369px, 57.4vw)) / 2 is less than 234 at every width under 837 - and on a phone, where the
-   mark stands 10px in and the caption is hidden, always. The band costs height, and where the door no longer fits it
-   scrolls (DOOR-FIT, above); its foot keeps the one-row foot's 68px, so the last row can be scrolled clear of About
-   and Screenshots. */
+/* SUPPORT1: THE CORNERS' BAND - the front door's twin of AUDIT TIMERS1 UI-2 (below), which stands the pause window
+   clear of the corner marks over a game. With a mark in each top corner, the door's stage starts below them wherever
+   the wordmark is wide enough to reach under either: the asks reach 122px in (18, their 98, the Plus frame's 6), the
+   profile 234 (18, its 58px portrait, the 12px gap, its caption's 140px bound, the frame's 6), and
+   (vw - min(369px, 57.4vw)) / 2 is less than 234 at every width under 837 - and on a phone, where the marks stand 10px in and the caption is hidden, always. Measured rather than argued: tools/supportAsksProbe.mjs maps the logo's own
+   opaque pixels onto the screen across 192 sizes, a caption at its bound among them. The band costs height, and where
+   the door no longer fits it scrolls (DOOR-FIT, above); its foot keeps the one-row foot's 68px, so the last row can be
+   scrolled clear of About and Screenshots. */
 @media (min-width: 481px) and (max-width: 836px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding: 84px 24px 76px; }
 }

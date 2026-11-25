@@ -2325,6 +2325,7 @@
 /src/ui/superDungeon/*
 !/src/ui/superDungeon/*.js
 !/src/ui/superDungeon/*.mjs
+!/src/ui/supportAsks.js
 !/src/ui/talkDoor.js
 !/src/ui/talkWindow.js
 !/src/ui/tamrielTiles.js
@@ -3215,6 +3216,7 @@
 !/tools/start1Probe.mjs
 !/tools/stripeMethods.mjs
 !/tools/studioArt.mjs
+!/tools/supportAsksProbe.mjs
 !/tools/survTierProbe.mjs
 !/tools/talkProbe.mjs
 !/tools/tamrielFitProbe.mjs
