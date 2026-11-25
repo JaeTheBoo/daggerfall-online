@@ -1,11 +1,9 @@
 // @ts-check
-// SHOP (2026-10-28, the owner: "A new glyph panel alongside the timer and mailbox that will be used for our monetization
-// shop ... with a strict disclaimer that all proceeds go towards development costs"; bible/06-Systems/Shop.md): THE
-// SHOP'S SIDE OF THE SERVICE. What a ware is lives in src/net/shopLaw.js; this file sells one. Stripe takes the money on
-// its own hosted page, so no card number ever reaches this service, and Stripe's signed word on a payment is the one
-// thing that grants: the ware's bit on the row and a receipt in the mailbox, in one batch. AURUM-ONLY (2026-10-30): money
-// buys the Aurum packs alone (aurum.js buyWare sells the rest); an older order still lands and goes back as before.
-// Off until the deploy puts both Stripe secrets (shopOn) - the window then shows the wares with nothing to buy.
+// THE SHOP'S SIDE OF THE SERVICE. What a ware is lives in src/net/shopLaw.js. Nothing is sold for money: every ware is
+// bought with Aurum (aurum.js buyWare) and Aurum is never sold (shopLaw.js shopSellable), so a Buy link still held opens
+// the "Not on sale" page. An order paid before the money sales ended still lands, refunds and goes back through Stripe's
+// signed webhook, the one thing that grants: the ware's bit on the row and a receipt in the mailbox, in one batch.
+// Off until the deploy puts both Stripe secrets (shopOn).
 import {
   SHOP_WARES,
   SHOP_CURRENCY,
@@ -52,10 +50,8 @@ export const SHOP_OPEN_ROUTES = new Set([
   SHOP_CANCEL_PATH,
 ]);
 
-/** THE DISCLAIMER, in English: the service's pages, Stripe's product line and the receipt say it in these words, and
- *  the window says the same through the text core (a pin holds the two equal). */
-export const SHOP_PROCEEDS = 'All proceeds go to the costs of developing Daggerfall Online.';
-/** And what a ware is - and is not. */
+/** WHAT A WARE IS, and is not, in English: the service's pages, Stripe's product line and the receipt say it in these
+ *  words, and the window says the same through the text core (a pin holds the two equal). */
 export const SHOP_COSMETIC = 'Every item is cosmetic. It gives no power in the game.';
 
 /** How long a Buy link in the account read may be followed (s) - the window is not open longer. */
@@ -107,7 +103,7 @@ const aurumShut = (/** @type {any} */ env, /** @type {any} */ w) =>
 /** STOREFRONT: whether a ware is sold at `nowS` (shopLaw.js shopSellable: on sale, inside a limited window). */
 export const shopSoldNow = (/** @type {any} */ env, /** @type {any} */ w, /** @type {number} */ nowS) =>
   shopSellable(w, shopOnSale(env), shopFeatured(env), nowS * 1000) && !aurumShut(env, w);
-/** AURUM-ONLY: whether a ware is sold for MONEY at `nowS` - an Aurum pack sold now, and nothing else. */
+/** Whether a ware is sold for MONEY at `nowS` - never: an Aurum pack is the one ware that was, and it is no longer sold. */
 export const shopSoldForMoney = (/** @type {any} */ env, /** @type {any} */ w, /** @type {number} */ nowS) =>
   shopRepeatable(w) && shopSoldNow(env, w, nowS);
 /** STOREFRONT: THE CAROUSEL'S WARES at `nowS`, in order: the schedule's featured wares in its order - each sold now (a
@@ -214,7 +210,7 @@ export const SHOP_PAGES = Object.freeze({
 export const shopHtml = (/** @type {any} */ page, status = 200) =>
   patreonHtml(patreonPage(page), status, STRIPE_CHECKOUT_ORIGIN);
 
-/** THE CONFIRM PAGE: which ware, its price, onto which game account - and the disclaimer - with the one button that goes
+/** THE CONFIRM PAGE: which ware, its price, onto which game account - and the cosmetic line - with the one button that goes
  *  on to pay. The account is named so a link somebody else sent is read before anything is paid (Patreon's law). */
 export function shopConfirmPage({ handle, ware, ticket, cents = ware.cents, holds = 0, part = false }) {
   return {
@@ -235,7 +231,6 @@ export function shopConfirmPage({ handle, ware, ticket, cents = ware.cents, hold
       "Stripe can show the price in your own currency, with your country's ways to pay.",
       ...(ware.preAlpha ? ['A pre-alpha item: it is sold only during the pre-alpha.'] : []),
       SHOP_COSMETIC,
-      SHOP_PROCEEDS,
       'Not your game account? Close this page. Nothing is charged.',
     ],
     form: { action: SHOP_CHECKOUT_PATH, ticket, label: `Pay ${shopPriceText(cents)} on Stripe` },
@@ -253,7 +248,6 @@ export function shopDonePage(/** @type {any} */ order) {
         shopRepeatable(w)
           ? 'Go back to the game: spend it in the shop. A receipt is in your mailbox.'
           : 'Go back to the game: wear it from your profile. A receipt is in your mailbox.',
-        SHOP_PROCEEDS,
       ],
     }; // AUDIT-STOREFRONT III A7: Aurum is spent, not worn
   if (order.status === 'open')
@@ -262,7 +256,6 @@ export function shopDonePage(/** @type {any} */ order) {
       lines: [
         'Your payment is being confirmed.',
         `${wareLine(w)} arrives on your account in a minute or two, with a receipt in your mailbox.`,
-        SHOP_PROCEEDS,
       ],
     };
   if (order.status === 'expired')
@@ -287,7 +280,7 @@ export function stripeForm(/** @type {Record<string, string|number>} */ fields) 
     .join('&');
 }
 /** THE CHECKOUT SESSION's fields for an order: one line, priced by this service (never the client), the order on its
- *  metadata and the payment's, and the disclaimer on the line the buyer reads. Pure. */
+ *  metadata and the payment's, and the cosmetic line on the line the buyer reads. Pure. */
 export function checkoutFields(
   /** @type {{ id: string, player: string, handle: string, ware: any, cents?: number, origin: string, expiresAt: number }} */ o,
 ) {
@@ -297,7 +290,7 @@ export function checkoutFields(
     'line_items[0][price_data][currency]': SHOP_CURRENCY,
     'line_items[0][price_data][unit_amount]': o.cents ?? o.ware.cents, // STOREFRONT: the account's price - a bundle's share
     'line_items[0][price_data][product_data][name]': `${wareLine(o.ware)} - Daggerfall Online`,
-    'line_items[0][price_data][product_data][description]': `For the game account ${o.handle}. ${SHOP_COSMETIC} ${SHOP_PROCEEDS}`,
+    'line_items[0][price_data][product_data][description]': `For the game account ${o.handle}. ${SHOP_COSMETIC}`,
     client_reference_id: o.id,
     'metadata[order]': o.id,
     'metadata[player]': o.player,
@@ -497,7 +490,7 @@ export function receiptPost(/** @type {any} */ order, /** @type {number} */ nowS
       receiptUse(w),
       '',
       `Paid: ${shopPriceText(order.cents)} (USD) on ${day}. Order ${order.id}.`,
-      `${SHOP_PROCEEDS} ${SHOP_COSMETIC}`,
+      SHOP_COSMETIC,
       '',
       `- ${POST_SENDER}`,
     ].join('\n'),

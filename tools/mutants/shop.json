@@ -158,10 +158,10 @@
     ]
   },
   {
-    "name": "SHOP-disclaimer-after-panels",
+    "name": "SHOP-cosmetic-note-after-panels",
     "file": "src/ui/enhanced/enhancedShop.js",
-    "old": "  body.append(head, proceeds, tabs, scroll);",
-    "new": "  body.append(head, tabs, scroll, proceeds);",
+    "old": "  body.append(head, cosmeticNote, tabs, scroll);",
+    "new": "  body.append(head, tabs, scroll, cosmeticNote);",
     "tests": [
       "test/ui/shop_window.test.js"
     ]
@@ -331,8 +331,8 @@
   {
     "name": "SHOP-every-order-being-confirmed",
     "file": "server-account/src/shop.js",
-    "old": "  if (order.status === 'open')\n    return {\n      heading: 'Thank you',\n      lines: [\n        'Your payment is being confirmed.',\n        `${wareLine(w)} arrives on your account in a minute or two, with a receipt in your mailbox.`,\n        SHOP_PROCEEDS,\n      ],\n    };",
-    "new": "  return {\n    heading: 'Thank you',\n    lines: [\n      'Your payment is being confirmed.',\n      `${wareLine(w)} arrives on your account in a minute or two, with a receipt in your mailbox.`,\n      SHOP_PROCEEDS,\n    ],\n  };",
+    "old": "  if (order.status === 'open')\n    return {\n      heading: 'Thank you',\n      lines: [\n        'Your payment is being confirmed.',\n        `${wareLine(w)} arrives on your account in a minute or two, with a receipt in your mailbox.`,\n      ],\n    };",
+    "new": "  return {\n    heading: 'Thank you',\n    lines: [\n      'Your payment is being confirmed.',\n      `${wareLine(w)} arrives on your account in a minute or two, with a receipt in your mailbox.`,\n    ],\n  };",
     "tests": [
       "test/server/shop_service.test.js"
     ]

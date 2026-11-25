@@ -42769,31 +42769,6 @@
   "tr": "5e46b5c8799c",
   "by": "claude-in-session"
  },
- "shop.aurum.bonus": {
-  "en": "c7d745c349fd",
-  "tr": "57fd37e8becf",
-  "by": "claude-in-session"
- },
- "shop.aurum.count": {
-  "en": "63690dec55d3",
-  "tr": "63690dec55d3",
-  "by": "claude-in-session"
- },
- "shop.aurum.hold": {
-  "en": "b062dd04313b",
-  "tr": "ae60a6a04d7a",
-  "by": "claude-in-session"
- },
- "shop.aurum.lineAll": {
-  "en": "a788a437c346",
-  "tr": "dd5c5aae265e",
-  "by": "claude-in-session"
- },
- "shop.aurum.rules": {
-  "en": "39d3641df107",
-  "tr": "1e1cd2f43d3b",
-  "by": "claude-in-session"
- },
  "shop.bundle.held": {
   "en": "f5ae61d68108",
   "tr": "013231b52799",
@@ -42889,11 +42864,6 @@
   "tr": "600f1ddc0453",
   "by": "claude-in-session"
  },
- "shop.cat.aurum": {
-  "en": "b66575378229",
-  "tr": "b66575378229",
-  "by": "claude-in-session"
- },
  "shop.cat.bundles": {
   "en": "9a033a116a34",
   "tr": "7db0ca63af26",
@@ -42972,11 +42942,6 @@
  "shop.daily.confirmLabel": {
   "en": "28342fd594e6",
   "tr": "8ae6bd038f63",
-  "by": "claude-in-session"
- },
- "shop.daily.get": {
-  "en": "1a17f0346492",
-  "tr": "5ea973228645",
   "by": "claude-in-session"
  },
  "shop.daily.priceLabel": {
@@ -43074,11 +43039,6 @@
   "tr": "af0854de67de",
   "by": "claude-in-session"
  },
- "shop.kind.aurum": {
-  "en": "2b1eed92fced",
-  "tr": "36e5e37a3fe3",
-  "by": "claude-in-session"
- },
  "shop.kind.bundle": {
   "en": "23ed731baa70",
   "tr": "2c45aaa89afb",
@@ -43112,11 +43072,6 @@
  "shop.look.aurbis": {
   "en": "9545e940ae1a",
   "tr": "aac04f2bc03a",
-  "by": "claude-in-session"
- },
- "shop.look.aurumAll": {
-  "en": "33aa109e33bd",
-  "tr": "975d5b2d7bbe",
   "by": "claude-in-session"
  },
  "shop.look.azurastar": {
@@ -43474,11 +43429,6 @@
   "tr": "b167b73d15d3",
   "by": "claude-in-session"
  },
- "shop.proceeds": {
-  "en": "370525c5ef9a",
-  "tr": "f8efb820906d",
-  "by": "claude-in-session"
- },
  "shop.show": {
   "en": "d97d1ee339e4",
   "tr": "ded224a8ab80",
@@ -43512,11 +43462,6 @@
  "shop.state.out": {
   "en": "8b8633b4af7f",
   "tr": "dbc4cdc0dafb",
-  "by": "claude-in-session"
- },
- "shop.stripe": {
-  "en": "09584ccf7948",
-  "tr": "dc00ebb32b47",
   "by": "claude-in-session"
  },
  "shop.tag.account": {

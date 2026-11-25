@@ -1,11 +1,7 @@
 // @ts-check
-// SHOP (2026-10-28, the owner: "A new glyph panel alongside the timer and mailbox that will be used for our monetization
-// shop. This needs to be detailed and panel based when open showing the purchasable items organized in categories with a
-// strict disclaimer that all proceeds go towards development costs"; bible/06-Systems/Shop.md): THE SHOP. A gem at the
-// end of the pause face's row of marks opens a window in the pause window's frame: the proceeds' disclaimer first, then
-// STOREFRONT's carousel of the featured wares (2026-10-29, the owner: "a rotating panel carousel with limited featured
-// items"; bible/06-Systems/Storefront.md section 9), then a tab a section and in each a panel a ware - seen live - its
-// tier, the price it costs this account, and Buy, which opens Stripe's page. PASS-PANELS: the Folios (enhancedPass.js).
+// THE SHOP. A gem at the end of the pause face's row of marks opens a window in the pause window's frame: the note that
+// every ware is cosmetic first, then the carousel of the featured wares, then a tab a section and in each a panel a
+// ware - seen live - its tier, the price it costs this account in Aurum, and Buy. The Folios are enhancedPass.js.
 import {
   SHOP_WARES,
   SHOP_CATEGORIES,
@@ -44,7 +40,7 @@ import { wareArtNode } from '../wareArt.js'; // AUDIT-STOREFRONT: a piece's, a r
 import { mountPreview } from '../mountPreview.js';
 import { playPreviewSound } from '../effectPreviewSound.js';
 import { passSection, passItemsIn, passShownSeason, PASS_CSS } from './enhancedPass.js'; // PASS-PANELS: the Folios' section
-import { AURUM_DEEDS, aurumBonusOf } from '../../net/aurumLaw.js'; // AURUM: the packs and the week's deeds
+import { AURUM_DEEDS } from '../../net/aurumLaw.js'; // the week's deeds
 import { aurumArtNode } from '../aurumArt.js';
 import { sharedClockOn, worldMinutes } from '../../systems/worldTick.js'; // AUDIT-STOREFRONT III B8: the shared clock's now
 import { wallMsForClassicMinutes } from '../../net/wire.js';
@@ -61,7 +57,6 @@ export const SHOP_CATEGORY_TEXT = Object.freeze({
   bundles: () => t('shop.cat.bundles', 'Bundles'),
   daily: () => t('shop.cat.deals', 'Daily Deals'), // AURUM; AURUM-ONLY: the day's deals
   icons: () => t('shop.cat.icons', 'Profile Icons'),
-  aurum: () => t('shop.cat.aurum', 'Aurum'),
 });
 /** STOREFRONT: each tier's mark. */
 export const SHOP_TIER_TEXT = Object.freeze({
@@ -80,7 +75,6 @@ const KIND_TEXT = Object.freeze({
   mount: () => t('shop.kind.mount', 'Mount look'),
   bundle: () => t('shop.kind.bundle', 'Bundle'),
   icon: () => t('shop.kind.icon', 'Profile icon'),
-  aurum: () => t('shop.kind.aurum', 'Aurum pack'), // AURUM
 });
 /** ARMORY: the line a set ware gives whole, or null for any other ware. */
 const setOf = (/** @type {{ kind: string, key: string }} */ w) =>
@@ -149,7 +143,7 @@ export const SHOP_LOOK = Object.freeze({
       'shop.look.lordofoblivion',
       'The Daedric Warhorse, the Daedric Stone, Daedric Dominion and the Daedric Pyre, together.',
     ),
-  // AURUM (bible/06-Systems/Aurum.md): the daily wares' icons, and the packs
+  // the daily wares' icons
   'icon:gatefire': () =>
     t('shop.look.gatefire', "Dagon's Breach between black spires, its fire turning, embers rising. It moves."),
   'icon:aurbis': () =>
@@ -166,16 +160,6 @@ export const SHOP_LOOK = Object.freeze({
     t('shop.look.sanguinerose', 'A black-red rose in full bloom, dew on its petals, thorns along its stem.'),
   'icon:whitegold': () =>
     t('shop.look.whitegold', 'The White-Gold Tower over the Imperial City and Lake Rumare at dusk.'),
-  ...Object.fromEntries(
-    SHOP_WARES.filter((w) => w.kind === 'aurum').map((w) => [
-      w.id,
-      () =>
-        t(
-          'shop.look.aurumAll',
-          'Aurum for every item in the shop and in the Folios. It has no cash value and cannot be traded.',
-        ),
-    ]),
-  ),
 });
 /** STOREFRONT: the names of the wares no other face names - the bundles'. */
 const OWN_NAME = Object.freeze({
@@ -483,17 +467,13 @@ export function shopWindow(
   balance.append(balanceN, balanceSay);
   const close = button('sh-close', t('shop.close', 'Close'), () => onClose());
   head.append(title, phase, balance, close);
-  // THE DISCLAIMER, first and whole, before any ware - the owner's "strict disclaimer"
-  const proceeds = el('aside', 'sh-proceeds');
-  proceeds.setAttribute('role', 'note');
-  proceeds.append(
-    el(
-      'strong',
-      'sh-proceeds-main',
-      t('shop.proceeds', 'All proceeds go to the costs of developing Daggerfall Online.'),
-    ),
-    el('span', 'sh-proceeds-sub', t('shop.cosmetic', 'Every item is cosmetic. It gives no power in the game.')),
-  ); // net/shopLaw.js SHOP_PROCEEDS, SHOP_COSMETIC - a pin holds them equal
+  // THE COSMETIC NOTE, first, before any ware: the service's SHOP_COSMETIC, word for word (a pin holds them equal)
+  const cosmeticNote = el(
+    'aside',
+    'sh-cosmetic',
+    t('shop.cosmetic', 'Every item is cosmetic. It gives no power in the game.'),
+  );
+  cosmeticNote.setAttribute('role', 'note');
   // STOREFRONT: THE CAROUSEL - a region of slides (the WAI-ARIA carousel pattern), its controls before its panel
   const carousel = el('section', 'sh-carousel');
   carousel.setAttribute('aria-roledescription', t('shop.carousel.role', 'carousel'));
@@ -547,20 +527,12 @@ export function shopWindow(
   terms.href = TERMS_URL;
   terms.target = '_blank';
   terms.rel = 'noopener';
-  const paid = el(
-    'span',
-    'sh-stripe',
-    t(
-      'shop.stripe',
-      'Payments are taken by Stripe. Prices are in US dollars, and Stripe can show your own currency and ways to pay. No card details reach the game.',
-    ),
-  );
-  foot.append(who, paid, terms);
-  // AUDIT-STOREFRONT II (lane E 6): the head, the disclaimer and the tabs stand; the featured wares and the section's
+  foot.append(who, terms);
+  // AUDIT-STOREFRONT II (lane E 6): the head, the cosmetic note and the tabs stand; the featured wares and the section's
   // panels scroll under them
   const scroll = el('div', 'sh-scroll');
   scroll.append(carousel, panels, say, foot);
-  body.append(head, proceeds, tabs, scroll);
+  body.append(head, cosmeticNote, tabs, scroll);
   win.append(body);
 
   const f = () => flow();
@@ -729,14 +701,6 @@ export function shopWindow(
       tag.append(nameEl());
       if (art) stage.append(art);
       stage.append(tag);
-    } else if (w.kind === 'aurum') {
-      // AURUM: a pack's coins, its count, and its share past the smallest pack's rate
-      const n = w.aurum,
-        art = aurumArtNode(doc, n, 132, 'sh-aurumpic'),
-        bonus = aurumBonusOf(w.id);
-      if (art) stage.append(art);
-      stage.append(el('div', 'sh-aurumn', t('shop.aurum.count', '{n, number} Aurum', { n })));
-      if (bonus) stage.append(el('div', 'sh-bonus', t('shop.aurum.bonus', '{pct}% more Aurum', { pct: bonus })));
     } else if (w.kind === 'mount') {
       const m = mountPreview(doc);
       m.set(w.key);
@@ -767,14 +731,14 @@ export function shopWindow(
   /** A ware's tags: its tier, the account line, a pre-alpha ware's mark, a featured window's. */
   const tagsOf = (/** @type {any} */ w) => {
     const tags = el('ul', 'sh-tags');
-    if (w.tier && w.kind !== 'aurum')
+    if (w.tier)
       tags.append(
         el(
           'li',
           `sh-tag sh-tier sh-tier-${w.tier}`,
           SHOP_TIER_TEXT[/** @type {keyof typeof SHOP_TIER_TEXT} */ (w.tier)](),
         ),
-      ); // AURUM: a pack's size is its own mark
+      );
     if (w.preAlpha) tags.append(el('li', 'sh-tag sh-tag-pre', t('shop.tag.preAlpha', 'Pre-alpha only')));
     tags.append(el('li', 'sh-tag', t('shop.tag.account', 'Every character on your account')));
     return tags; // a featured window's tag is drawPanel's, as the card moves
@@ -865,8 +829,6 @@ export function shopWindow(
       draw();
     },
     redraw: () => draw(),
-    canGetAurum: () => shopSections(f()).includes('aurum'),
-    toAurum: () => pick('aurum'),
     wearPress: (/** @type {{ kind: string, key: string }} */ w, /** @type {boolean} */ worn) =>
       actFor(w, { state: 'held', worn }),
     worn: (/** @type {{ kind: string, key: string }} */ w) => shopWorn(f(), w),
@@ -874,7 +836,7 @@ export function shopWindow(
     reduced,
   });
 
-  // ── AURUM: THE DAILY WARES' AND THE AURUM'S SECTIONS ──
+  // ── AURUM: THE DAILY WARES' SECTION ──
   /** The day's wares' head: when they turn, and the week's deeds - each its Aurum, struck or still to do. */
   let turnsEl = /** @type {HTMLElement|null} */ (null);
   const dailySection = () => {
@@ -913,44 +875,13 @@ export function shopWindow(
     );
     return box;
   };
-  /** The Aurum's head: the balance, what Aurum is for and where it comes from, and what it never is. */
-  const aurumSection = () => {
-    const a = f()?.aurum;
-    const box = el('section', 'sh-aurumhead');
-    const art = aurumArtNode(doc, 0, 56, 'sh-aurumcoin');
-    if (art) box.append(art);
-    const words = el('div', 'sh-aurumwords');
-    words.append(
-      el(
-        'h4',
-        'sh-secname',
-        a ? t('shop.aurum.hold', 'Your balance: {n, number} Aurum', { n: a.balance }) : SHOP_CATEGORY_TEXT.aurum(),
-      ),
-      el(
-        'p',
-        'sh-secline',
-        t(
-          'shop.aurum.lineAll',
-          "Aurum buys every item in the shop and in the Folios. Your deeds find it, the week's deeds pay it, and you can buy it here.",
-        ),
-      ),
-      el(
-        'p',
-        'sh-secline',
-        t('shop.aurum.rules', 'Aurum has no cash value. It cannot be traded, and it buys no power.'),
-      ),
-    );
-    box.append(words);
-    return box;
-  };
   /** The day's wares the card lists, in its order (each a daily ware once). */
   const dailyWares = (/** @type {any} */ fl) =>
     (fl?.aurum?.daily?.wares ?? []).map((/** @type {any} */ r) => shopWareById(r.id)).filter(Boolean);
-  /** A section's head (the day's wares', the Aurum's) and what it is drawn from - drawn again when the account read brings
+  /** A section's head (the day's wares') and what it is drawn from - drawn again when the account read brings
    *  another. */
   const HEADS = /** @type {Record<string, { build: () => HTMLElement, key: (fl: any) => string }>} */ ({
     daily: { build: () => dailySection(), key: (fl) => JSON.stringify([fl?.aurum?.daily?.until, fl?.aurum?.week]) },
-    aurum: { build: () => aurumSection(), key: (fl) => JSON.stringify([fl?.aurum?.balance]) },
   });
   let headNode = /** @type {HTMLElement|null} */ (null),
     headKey = '',
@@ -1167,9 +1098,9 @@ export function shopWindow(
       fl.wearIcon?.(w.key); // AURUM: in the portrait well
     else fl.toggleGlyph?.(w.key);
   };
-  /** AURUM: A WARE'S PRESS FOR AURUM (AURUM-ONLY: any ware but a pack). Spending is pressed twice - Buy arms it, saying
-   *  the price again, and the second press buys at that price; left alone it goes back to Buy. Short of the price, Get
-   *  Aurum (while the packs are sold). Held, Wear. */
+  /** A WARE'S PRESS FOR AURUM. Spending is pressed twice - Buy arms it, saying the price again, and the second press
+   *  buys at that price; left alone it goes back to Buy. Short of the price, no press: the state says what is needed.
+   *  Held, Wear. */
   let armed = /** @type {{ id: string, at: number }|null} */ (null);
   let buying = /** @type {string|null} */ (null); // AUDIT-STOREFRONT III C12: the ware whose buy is out, its press saying so
   const aurumActFor = (/** @type {any} */ w, /** @type {any} */ st) => {
@@ -1215,8 +1146,6 @@ export function shopWindow(
       if (f()?.busy) b.setAttribute('aria-disabled', 'true');
       return b;
     }
-    if (st.state === 'short' && shopSections(f()).includes('aurum'))
-      return button('sh-getaurum', t('shop.daily.get', 'Get Aurum'), () => pick('aurum'));
     return null;
   };
   /** A wear press's full words: what it does and to which item. */
@@ -1345,7 +1274,7 @@ export function shopWindow(
         d.contentsKey = key;
       }
     }
-    const key = `${st.state}:${st.worn ? 1 : 0}:${st.buy ?? ''}:${st.price}:${armed?.id === w.id ? 1 : 0}:${fl?.busy ? 1 : 0}:${shopSections(fl).includes('aurum') ? 1 : 0}:${buying === w.id ? 1 : 0}`;
+    const key = `${st.state}:${st.worn ? 1 : 0}:${st.buy ?? ''}:${st.price}:${armed?.id === w.id ? 1 : 0}:${fl?.busy ? 1 : 0}:${buying === w.id ? 1 : 0}`;
     if (d.actKey !== key) {
       const had = d.act && doc.activeElement === d.act;
       d.act?.remove?.();
@@ -1544,7 +1473,7 @@ export const SHOP_CSS = `
 @keyframes sh-glint { 0%, 70%, 100% { opacity: 0; transform: scale(.4); } 80% { opacity: 1; transform: scale(1); } 90% { opacity: .6; transform: scale(.7); } }
 .px-shopmark:hover .px-shopgem, .px-shopmark:focus-visible .px-shopgem { transform: translateY(-2px); transition: transform 160ms steps(2); }
 @media (prefers-reduced-motion: reduce) { .px-shopgem::after { animation: none; } }
-/* THE WINDOW: one height for every section (a tab never moves its frame); the head, the disclaimer and the tabs stand,
+/* THE WINDOW: one height for every section (a tab never moves its frame); the head, the cosmetic note and the tabs stand,
    the featured wares and the section scroll under them */
 .px-win.px-shopwin { height: min(820px, 92dvh); width: min(840px, 95vw); }
 .px-home > .px-stage:has(~ .px-shopstage) { visibility: hidden; }   /* AUDIT-STOREFRONT III C14: the inert pause window under it, unseen */
@@ -1560,9 +1489,7 @@ export const SHOP_CSS = `
 .px-shopwin .sh-balance.sh-owing { color: #ff9a7a; }
 .px-shopwin .sh-coin { width: 20px; height: 20px; flex: none; }
 .px-shopwin .sh-close { min-height: 40px; padding: 0 16px; }
-.px-shopwin .sh-proceeds { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 14px; border-width: 1px 1px 1px 4px; border-style: solid; }
-.px-shopwin .sh-proceeds-main { font-size: 14.5px; color: #fff4e0; letter-spacing: 0.02em; }
-.px-shopwin .sh-proceeds-sub { font-size: 12.5px; color: #e2dccd; }
+.px-shopwin .sh-cosmetic { padding: 8px 14px; border-width: 1px 1px 1px 4px; border-style: solid; font-size: 14.5px; color: #fff4e0; letter-spacing: 0.02em; }
 /* THE TABS: the kit's tab, its word the strip's own (ui/enhanced/enhancedStyle.js .px-tabs) */
 .px-shopwin .sh-tabs { display: flex; gap: 2px 4px; flex-wrap: wrap; justify-content: center; }
 .px-shopwin .sh-tab { font: inherit; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 10px; font-size: 14px; letter-spacing: 0.1em;
@@ -1589,9 +1516,6 @@ export const SHOP_CSS = `
 .px-shopwin .sh-smallglyph { width: 15px; height: 15px; }
 .px-shopwin .sh-bigicon { width: 148px; height: 148px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.7)); }
 .px-shopwin .sh-smallicon { width: 24px; height: 24px; }
-.px-shopwin .sh-aurumpic { width: 132px; height: 132px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.7)); }
-.px-shopwin .sh-aurumn { font-size: 28px; color: #ffe29a; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,190,80,0.45), 0 2px 0 #000; margin-top: -8px; }
-.px-shopwin .sh-bonus { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #9fe8b4; }
 .px-shopwin .sh-auracanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .px-shopwin .sh-stage-aura, .px-shopwin .sh-stage-armory, .px-shopwin .sh-stage-kill, .px-shopwin .sh-stage-portal { min-height: 300px; }
 .px-shopwin .sh-stage-mount canvas.mountpreview { width: min(100%, 330px); height: auto; image-rendering: pixelated; }
@@ -1625,7 +1549,7 @@ export const SHOP_CSS = `
 .px-shopwin .sh-state { font-size: 12.5px; color: var(--dim); }
 .px-shopwin .sh-state-held { color: #9fe8b4; font-size: 14px; }
 .px-shopwin .sh-state-short { color: #ffb08f; }
-.px-shopwin .sh-buy, .px-shopwin .sh-wear, .px-shopwin .sh-getaurum { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; text-decoration: none; }
+.px-shopwin .sh-buy, .px-shopwin .sh-wear { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; text-decoration: none; }
 .px-shopwin .sh-buy { color: #ffe9b8; border-width: 2px; border-style: solid; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; }
 .px-shopwin .sh-buy:hover, .px-shopwin .sh-buy:focus-visible { color: #fff6dc; }
 .px-shopwin .sh-buy[data-armed="true"] { color: rgb(243,239,44); }
@@ -1676,7 +1600,7 @@ export const SHOP_CSS = `
 .px-shopwin .sh-contentheld { font-size: 11.5px; color: #9fe8b4; }
 .px-shopwin .sh-worth { margin: 0; font-size: 12.5px; color: #e2dccd; }
 /* A SECTION'S HEAD: the Folios' season; the day's wares' turn and the week's deeds; the Aurum */
-.px-shopwin :is(.sh-pass, .sh-dailyhead, .sh-aurumhead) { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-width: 2px; border-style: solid; }
+.px-shopwin :is(.sh-pass, .sh-dailyhead) { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-width: 2px; border-style: solid; }
 .px-shopwin .sh-passname, .px-shopwin .sh-secname { margin: 0; font-size: 22px; color: #ffe2a8; letter-spacing: 0.05em; }
 .px-shopwin .sh-passlook, .px-shopwin .sh-secline { margin: 0; font-size: 13.5px; line-height: 1.45; color: #e2dccd; }
 .px-shopwin .sh-sectop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
@@ -1686,9 +1610,6 @@ export const SHOP_CSS = `
 .px-shopwin .sh-deedpay { font-size: 12.5px; color: #ffe29a; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .px-shopwin .sh-deed-done .sh-deedname { opacity: 0.7; }
 .px-shopwin .sh-deed-done .sh-deedpay { color: #9fe8b4; }
-.px-shopwin .sh-aurumhead { flex-direction: row; align-items: center; gap: 14px; }
-.px-shopwin .sh-aurumcoin { width: 56px; height: 56px; flex: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6)); }
-.px-shopwin .sh-aurumwords { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .px-shopwin .sh-stages { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .px-shopwin .sh-stagechip { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px 8px; border-width: 1px; border-style: solid; font-size: 12px; color: #e2dccd; }
 .px-shopwin .sh-stagechip.sh-stage-open::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #9fdcff; }   /* the open stage's bar, under the chip's own ring */
@@ -1727,7 +1648,7 @@ ${PASS_CSS}
   .px-shopwin .sh-tab { flex: none; }
 }
 /* SHORT (AUDIT-STOREFRONT II, lane E 6): the standing part tighter and the featured stage lower, so a section's tabs and
-   its first panel are in sight at 600 px; on a phone on its side, the disclaimer on one line and the stages lower still */
+   its first panel are in sight at 600 px; on a phone on its side, the cosmetic note on one line and the stages lower still */
 @media (max-height: 760px) {
   .px-win.px-shopwin { height: 94dvh; }
   .px-win.px-shopwin .px-body { padding-top: 10px; gap: 8px; }
@@ -1741,9 +1662,7 @@ ${PASS_CSS}
   .px-shopwin .sh-title { font-size: 17px; }
   .px-shopwin .sh-head { padding-bottom: 4px; }
   .px-shopwin .sh-close { min-height: 34px; }
-  .px-shopwin .sh-proceeds { padding: 4px 10px; }
-  .px-shopwin .sh-proceeds-main { font-size: 12.5px; }
-  .px-shopwin .sh-proceeds-sub { font-size: 11.5px; }
+  .px-shopwin .sh-cosmetic { padding: 4px 10px; font-size: 12.5px; }
   .px-shopwin .sh-tab { min-height: 32px; padding: 2px 6px; font-size: 12px; }
   .px-shopwin .sh-tabcount { display: none; }
   .px-shopwin .sh-ware { grid-template-columns: minmax(180px, 0.9fr) 1fr; gap: 10px; }
@@ -1757,7 +1676,7 @@ ${PASS_CSS}
 @media (min-width: 1440px) and (min-height: 820px) {
   .px-win.px-shopwin { width: min(1180px, 90vw); height: min(900px, 90dvh); }
   .px-shopwin .sh-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  .px-shopwin .sh-panels > :is(.sh-pass, .sh-dailyhead, .sh-aurumhead, .sh-folios, .sh-pchal) { grid-column: 1 / -1; }
+  .px-shopwin .sh-panels > :is(.sh-pass, .sh-dailyhead, .sh-folios, .sh-pchal) { grid-column: 1 / -1; }
   .px-shopwin .sh-pitems { --card: 164px; }
   .px-shopwin .sh-pitempic { height: 104px; }
   .px-shopwin .sh-pitemart { width: 76px; height: 76px; }
@@ -1773,7 +1692,7 @@ ${PASS_CSS}
 /* AUDIT-STOREFRONT III C15: a finger's press is 44 pixels at the least */
 @media (pointer: coarse) {
   .px-shopwin :is(.sh-close, .sh-tab, .sh-cprev, .sh-cnext, .sh-cpause, .sh-pageprev, .sh-pagenext, .sh-pagetab, .sh-fback) { min-height: 44px; }
-  .px-shopwin .sh-pitem :is(.sh-buy, .sh-wear, .sh-getaurum) { min-height: 44px; }
+  .px-shopwin .sh-pitem :is(.sh-buy, .sh-wear) { min-height: 44px; }
   .px-shopwin .sh-cdot { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   .px-shopwin .sh-pagetab { min-width: 44px; justify-content: center; }
   .px-shopwin .sh-terms { display: inline-flex; align-items: center; min-height: 44px; }

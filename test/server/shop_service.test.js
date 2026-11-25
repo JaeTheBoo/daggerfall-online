@@ -10,12 +10,12 @@ import { createHmac } from 'node:crypto';
 import { standService } from '../accountDb.mjs';
 import {
   shopOn, shopOnSale, shopCardOf, stripeSignatureOf, stripeSignatureOk, checkoutFields, stripeForm, receiptPost, revokePost,
-  shopConfirmPage, shopDonePage, mintOrderId, SHOP_CHECKOUT_S, SHOP_HOOK_TOLERANCE_S, STRIPE_API, SHOP_OPEN_ROUTES, fulfilOrder, SHOP_PROCEEDS, SHOP_COSMETIC,
+  shopConfirmPage, shopDonePage, mintOrderId, SHOP_CHECKOUT_S, SHOP_HOOK_TOLERANCE_S, STRIPE_API, SHOP_OPEN_ROUTES, fulfilOrder, SHOP_COSMETIC,
   shopCheckout, SHOP_PAGES,
 } from '../../server-account/src/shop.js';
 import { dailyWaresAt } from '../../server-account/src/aurum.js';   // AURUM-ONLY: today's deals on the card
 import { aurumDealOf } from '../../src/net/aurumLaw.js';
-import { legacyOrder } from './legacyOrders.mjs';   // AURUM-ONLY: an item's order made before the switch
+import { legacyOrder, legacyTicket } from './legacyOrders.mjs';   // an item's order made before the switch; a pack's old ticket
 import { titlesHeld, aurasHeld, glyphsOf, equipRefusal, auraRefusal } from '../../server-account/src/titles.js';
 import { ROUTES } from '../../server-account/src/service.js';
 import { SHOP_PRICE_CAP, SHOP_AURUM_CAP, SHOP_AURUM_PER_DOLLAR, SHOP_WARES, shopWareById, shopHeldOf, shopKeysOf, shopOnSaleOf, shopCardOf as clientCard, shopPriceText, SHOP_BITS_ALL, shopVocabularyOk, shopOwns } from '../../src/net/shopLaw.js';
@@ -27,7 +27,7 @@ const ON = { STRIPE_SECRET_KEY: 'sk_test_shop', STRIPE_WEBHOOK_SECRET: 'whsec_sh
 /** STOREFRONT: inside Season One's days - its passes and boosters on sale (bible/06-Systems/Battle-Pass.md), a clock the
  *  season's windows never make a test depend on. */
 const IN_SEASON = Date.UTC(2026, 10, 20, 12);
-const SOLD = SHOP_WARES.filter((w) => w.alone && w.cash);   // AURUM-ONLY (PIN MOVED): the money card's - the Aurum packs alone
+const SOLD = SHOP_WARES.filter((w) => w.alone && w.cash);   // the Aurum packs: the wares once sold for money, sold no more
 const ITEMS = SHOP_WARES.filter((w) => w.alone && !w.cash);   // AURUM-ONLY: every other ware sold alone, for Aurum
 const AFTER = 1_900_000_000;
 const row = (o = {}) => ({ id: 'acct-buyer', handle: 'Buyer', created_at: AFTER, registered_at: AFTER, ...o });
@@ -138,13 +138,15 @@ test('SHOP: Stripe\'s signature is read off its header and checked over `t.body`
   assert.equal(await stripeSignatureOk(ON.STRIPE_WEBHOOK_SECRET, body, `t=${t},v0=${v1}`, { subtle, nowS: t }), false, 'only v1 is Stripe\'s HMAC-SHA256');
 });
 
-test('SHOP: the checkout is priced by the service, names the account, and carries the disclaimer on the line the buyer reads (PIN MOVED, AURUM-ONLY: a pack, the one thing sold for money) (mutants: the client\'s price; the order off the metadata)', () => {
+test('SHOP: the checkout is priced by the service, names the account, and carries the cosmetic line, and no proceeds line, on the line the buyer reads (PIN MOVED, AURUM-ONLY: a pack, the one thing sold for money) (mutants: the client\'s price; the order off the metadata)', () => {
   const ware = shopWareById('aurum:500');
   const f = checkoutFields({ id: 'a'.repeat(24), player: 'p1', handle: 'Buyer', ware, origin: 'https://accounts.invalid', expiresAt: 123 });
   assert.equal(f['line_items[0][price_data][unit_amount]'], 499);
   assert.equal(f['line_items[0][price_data][currency]'], 'usd');
   assert.equal(f['line_items[0][price_data][product_data][name]'], '500 Aurum - Daggerfall Online');
-  assert.ok(f['line_items[0][price_data][product_data][description]'].includes('Buyer') && f['line_items[0][price_data][product_data][description]'].includes(SHOP_PROCEEDS));
+  const said = f['line_items[0][price_data][product_data][description]'];
+  assert.ok(said.includes('Buyer') && said.includes(SHOP_COSMETIC));
+  assert.doesNotMatch(said, /proceeds/i);
   assert.equal(f['metadata[order]'], 'a'.repeat(24));
   assert.equal(f['payment_intent_data[metadata][order]'], 'a'.repeat(24), 'a refund on the payment finds its order');
   assert.equal(f.success_url, `https://accounts.invalid/v1/shop/done?o=${'a'.repeat(24)}`);
@@ -152,26 +154,29 @@ test('SHOP: the checkout is priced by the service, names the account, and carrie
   assert.match(mintOrderId((b) => b.fill(171)), /^(ab){12}$/);
 });
 
-test('SHOP: the confirm page names the account, the price, the cosmetic line and the proceeds - and its one form posts to the checkout (PIN MOVED, AURUM-ONLY: a pack\'s page - an item has none, so no pre-alpha line) (mutants: the account unnamed; the disclaimer dropped)', () => {
+test('SHOP: the confirm page names the account, the price, and the cosmetic line, with no proceeds line - and its one form posts to the checkout (PIN MOVED, AURUM-ONLY: a pack\'s page - an item has none, so no pre-alpha line) (mutants: the account unnamed; the cosmetic line dropped)', () => {
   const p = shopConfirmPage({ handle: 'Buyer', ware: shopWareById('aurum:500'), ticket: 't1' });
   assert.equal(p.heading, 'Buy 500 Aurum');
   assert.ok(p.lines.includes('Game account: Buyer'));
   assert.ok(p.lines.includes('Price: $4.99 (USD), paid once.'));
-  assert.ok(p.lines.includes(SHOP_PROCEEDS) && p.lines.includes(SHOP_COSMETIC));
+  assert.ok(p.lines.includes(SHOP_COSMETIC));
+  assert.ok(!p.lines.some((l) => /proceeds/i.test(l)), 'no proceeds line');
   assert.ok(!p.lines.some((l) => /pre-alpha/.test(l)), 'a pack is no pre-alpha item');
   assert.deepEqual(p.form, { action: '/v1/shop/checkout', ticket: 't1', label: 'Pay $4.99 on Stripe' });
   assert.match(shopDonePage({ ware: 'title:genesis', status: 'paid' }).lines[0], /Genesis \(title\) is on your account now\./);
   assert.match(shopDonePage({ ware: 'title:genesis', status: 'open' }).lines[0], /being confirmed/);
+  for (const status of ['paid', 'open']) assert.ok(!shopDonePage({ ware: 'title:genesis', status }).lines.some((l) => /proceeds/i.test(l)), status);
 });
 
-test('SHOP: the receipt and the refund letter fit the post\'s own bounds and batch (mutants: a body past POST_BODY_MAX; a batch the post refuses)', () => {
+test('SHOP: the receipt and the refund letter fit the post\'s own bounds and batch - and a receipt says the cosmetic line and no proceeds line (mutants: a body past POST_BODY_MAX; a batch the post refuses)', () => {
   for (const w of SHOP_WARES) {
     const o = { id: 'f'.repeat(24), ware: w.id, cents: w.cents };
     for (const p of [receiptPost(o, AFTER), revokePost(o, 'refunded'), revokePost(o, 'disputed')]) {
       assert.ok(p.body.length <= POST_BODY_MAX && p.subject.length <= POST_SUBJECT_MAX, `${w.id}: within the post's bounds`);
       assert.match(p.batch, POST_BATCH_RE);
     }
-    assert.ok(receiptPost(o, AFTER).body.includes(SHOP_PROCEEDS));
+    assert.ok(receiptPost(o, AFTER).body.includes(SHOP_COSMETIC));
+    assert.doesNotMatch(receiptPost(o, AFTER).body, /proceeds/i);
   }
 });
 
@@ -207,26 +212,22 @@ async function stand(extra = ON) {
   return { ...s, get, account, press, hook, bits, orders, post, ticketOf, legacy };
 }
 
-test('SHOP, end to end: the account read carries the card - every ware sold alone, on sale, not held, a Buy link to the service\'s own page; a guest none, and no link at all while the shop is off (mutants: a guest given a link; the card told on while off)', async (t) => {
+test('SHOP, end to end: the account read carries the card - every ware sold alone for Aurum, on sale, not held, at its Aurum price and with no money link; no Aurum pack, though the sale list names them; a guest none, and nothing on sale while the shop is off (mutants: a pack sold; the card told on while off)', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: IN_SEASON });
   const { account, registered, guest } = await stand();
   const me = await registered('Buyer');
   const card = (await account(me)).shop;
   assert.equal(card.on, true);
-  // ARMORY (PIN MOVED): every ware, the Eternal line's five with the three; STOREFRONT (PIN MOVED): every ware sold alone, at its price.
-  // AURUM-ONLY (PIN MOVED): an item at its Aurum price - today's deals a quarter off - with no money link; a pack at its cents with one
+  // an item at its Aurum price - today's deals a quarter off - with no money link
   const deals = dailyWaresAt(ON, IN_SEASON / 1000);
   assert.equal(deals.length, 5, 'the day\'s five deals');
-  assert.deepEqual(card.wares.map((w) => w.id), SHOP_WARES.filter((w) => w.alone).map((w) => w.id), 'every ware sold alone, in the wares\' order');
-  assert.deepEqual(card.wares.filter((w) => !w.id.startsWith('aurum:')).map((w) => [w.id, w.sale, w.held, w.buy ?? null, w.price, w.deal === true]),
+  assert.ok(SOLD.every((w) => ON.SHOP_ON_SALE.split(',').includes(w.id)), 'the sale list names every pack');
+  assert.deepEqual(card.wares.map((w) => w.id), ITEMS.map((w) => w.id), 'every ware sold alone but a pack, in the wares\' order');
+  assert.deepEqual(card.wares.map((w) => [w.id, w.sale, w.held, w.buy ?? null, w.price, w.deal === true]),
     ITEMS.map((w) => [w.id, true, false, null, deals.includes(w.id) ? aurumDealOf(w.price) : w.price, deals.includes(w.id)]));
-  const packs = card.wares.filter((w) => w.id.startsWith('aurum:'));
-  assert.deepEqual(packs.map((w) => [w.id, w.sale, w.held, typeof w.buy, w.cents]), SOLD.map((w) => [w.id, true, false, 'string', w.cents]));
-  assert.deepEqual(card.featured, [], 'PASS-PANELS (PIN MOVED): no window open, nothing featured - the pass leads it no more');
-  assert.match(packs[0].buy, /^https:\/\/accounts\.invalid\/v1\/shop\/buy\?t=/);
-  assert.ok(!packs[0].buy.includes(me.id) && !packs[0].buy.includes(ON.STRIPE_SECRET_KEY), 'the ticket names nobody in clear');
-  assert.deepEqual(clientCard(card).wares.map((w) => !!w.buy), card.wares.map((w) => w.id.startsWith('aurum:')), 'and the client reads it back whole - a link a pack\'s alone');
-  assert.deepEqual(clientCard(card).wares.filter((w) => !w.id.startsWith('aurum:')).map((w) => [w.price, w.deal]), card.wares.filter((w) => !w.id.startsWith('aurum:')).map((w) => [w.price, w.deal === true]));
+  assert.deepEqual(card.featured, [], 'no window open, nothing featured');
+  assert.ok(clientCard(card).wares.every((w) => w.buy === null), 'and the client reads no money link');
+  assert.deepEqual(clientCard(card).wares.map((w) => [w.price, w.deal]), card.wares.map((w) => [w.price, w.deal === true]));
   assert.ok((await account(await guest())).shop.wares.every((w) => (w.buy ?? null) === null), 'a guest cannot buy');
   const off = await stand({});
   const someone = await off.registered('Someone');
@@ -235,39 +236,19 @@ test('SHOP, end to end: the account read carries the card - every ware sold alon
   assert.ok(closed.wares.every((w) => (w.buy ?? null) === null && w.sale === false), 'off, and nothing on sale with no list');
 });
 
-test('SHOP, end to end: the Buy link opens a page naming the ware, the price and the account, writing nothing; its press opens ONE Stripe checkout, priced by the service; a second press goes back to it (mutants: the GET writes; a second order; the price off the client)', async () => {
-  const { get, press, registered, orders, ticketOf } = await stand();
+test('SHOP, end to end: Aurum is not sold for money - a pack\'s Buy link, sealed while packs were sold, opens the "Not on sale" page, and its press opens no checkout and writes no order (mutants: a pack sold again)', async () => {
+  const { get, press, registered, orders, env } = await stand();
   const me = await registered('Buyer');
-  const t = await ticketOf(me, 'aurum:500');   // PIN MOVED (AURUM-ONLY): a pack, the one thing sold for money
-  const page = await get(`/v1/shop/buy?t=${encodeURIComponent(t)}`);
-  assert.equal(page.status, 200);
-  const html = await page.text();
-  assert.match(html, /Buy 500 Aurum/);
-  assert.match(html, /Game account: Buyer/);
-  assert.match(html, /Price: \$4\.99 \(USD\), paid once\./);
-  assert.ok(html.includes(SHOP_PROCEEDS));
-  assert.match(html, /<form method="post" action="\/v1\/shop\/checkout">/);
-  assert.match(page.headers.get('content-security-policy'), /form-action 'self' https:\/\/checkout\.stripe\.com;/, 'the press may go on to Stripe\'s page, and nowhere else');
-  assert.equal(orders(me).length, 0, 'NOTHING is written by the page');
-  const st = stripe();
-  let first, second;
-  try {
-    first = await press(t);
-    second = await press(t);
-  } finally { st.restore(); }
-  assert.equal(first.status, 303);
-  assert.equal(first.headers.get('location'), 'https://checkout.stripe.com/c/pay/cs_test_1');
-  assert.equal(second.headers.get('location'), 'https://checkout.stripe.com/c/pay/cs_test_1', 'a second press goes back to the same page');
-  assert.equal(st.asked.length, 1, 'Stripe asked once');
-  const sent = new URLSearchParams(st.asked[0].init.body);
-  assert.equal(sent.get('line_items[0][price_data][unit_amount]'), '499');
-  assert.equal(st.asked[0].init.headers.authorization, `Bearer ${ON.STRIPE_SECRET_KEY}`);
-  const [o] = orders(me);
-  assert.equal(o.status, 'open');
-  assert.equal(o.stripe_session, 'cs_test_1');
-  assert.equal(sent.get('metadata[order]'), o.id);
-  assert.equal(o.expires_at - o.created_at, SHOP_CHECKOUT_S);
-  assert.equal(o.aurum, 500, 'the order keeps the pack\'s Aurum');
+  for (const pack of SOLD) {
+    const t = await legacyTicket(env, me, pack.id);
+    const page = await get(`/v1/shop/buy?t=${encodeURIComponent(t)}`);
+    assert.equal(page.status, 410, `${pack.id}: no confirm page`);
+    assert.match(await page.text(), /Not on sale/);
+    const st = stripe();
+    try { assert.equal((await press(t)).status, 400, `${pack.id}: no checkout`); } finally { st.restore(); }
+    assert.equal(st.asked.length, 0, 'Stripe never asked');
+  }
+  assert.equal(orders(me).length, 0, 'no order written');
 });
 
 test('SHOP, end to end: Stripe\'s signed word that the checkout is paid grants the ware and sends ONE receipt to the mailbox; told twice it grants once; an unsigned or wrong-amount word grants nothing (mutants: the signature skipped; the amount unchecked; the guard dropped; a failed grant told done)', async () => {
@@ -358,17 +339,11 @@ test('SHOP, end to end: the receipt reaches the mailbox with its ware; a full re
   assert.equal(bits(me), 2, 'an inquiry closed gives it back');
 });
 
-test('SHOP, end to end: a ware taken off sale is not sold - its page says so and its press opens nothing; an item is no money ware - its ticket, sealed before the switch, opens the Aurum page and its press nothing; the doors answer a closed shop (PIN MOVED, AURUM-ONLY: a pack the ware sold, an item\'s held refusal now its Aurum page) (mutants: the sale list read only at the card; an item sold for money)', async () => {
+test('SHOP, end to end: an item is no money ware - its ticket, sealed before the switch, opens the Aurum page and its press nothing; the doors answer a closed shop (mutants: an item sold for money)', async () => {
   const s = await stand();
   const me = await s.registered('Buyer');
-  const t = await s.ticketOf(me, 'aurum:500');
-  s.env.SHOP_ON_SALE = 'aurum:1100';
-  assert.equal((await s.get(`/v1/shop/buy?t=${encodeURIComponent(t)}`)).status, 410);
-  const st = stripe();
-  try { assert.equal((await s.press(t)).status, 400); } finally { st.restore(); }
-  assert.equal(st.asked.length, 0);
-  s.env.SHOP_ON_SALE = ON.SHOP_ON_SALE;
-  // AURUM-ONLY: a ticket for an item (sealed while items were sold for money) checks out to the Aurum page, Stripe never asked
+  const t = await legacyTicket(s.env, me, 'aurum:500');
+  // a ticket for an item (sealed while items were sold for money) checks out to the Aurum page, Stripe never asked
   const st2 = stripe();
   try {
     const ctx = { db: s.env.DB, nowS: Math.floor(Date.now() / 1000), rand: (b) => globalThis.crypto.getRandomValues(b) };
@@ -386,42 +361,33 @@ test('SHOP, end to end: a ware taken off sale is not sold - its page says so and
   assert.equal((await off.hook('checkout.session.completed', {})).status, 503);
 });
 
-test('SHOP: the card the client reads keeps only the shop\'s own wares and https links, and offers no Buy for a ware held or off sale; AURUM-ONLY, a link a pack\'s alone and an item\'s price in Aurum, never past its own (PIN MOVED: the packs the linked wares) (mutants: a link kept off sale; an http link; an item linked)', () => {
+test('SHOP: the card the client reads keeps only the shop\'s own wares, a ware once, an item\'s price in Aurum never past its own, and no money link; an Aurum pack\'s row, from a service that still sold one, is dropped (mutants: a pack kept; an item linked)', () => {
   assert.equal(clientCard(null), null);
   const c = clientCard({ on: true, wares: [
     { id: 'aurum:500', sale: true, held: false, buy: 'https://x/v1/shop/buy?t=1', cents: 499 },
     { id: 'aurum:1100', sale: false, held: false, buy: 'https://x/2' },
-    { id: 'aurum:2400', sale: true, held: false, buy: 'http://x/3' },
     { id: 'title:founder', sale: true, held: false, buy: 'https://x/4' },
-    { id: 'aurum:500', sale: true, held: false, buy: 'https://x/5' },
     { id: 'title:genesis', sale: true, held: false, buy: 'https://x/6', price: 500 },
+    { id: 'title:genesis', sale: true, held: false, price: 1 },
     { id: 'kill:pyre', sale: true, held: false, price: 1125, deal: true },
     { id: 'kill:ashen', sale: true, held: false, price: 9999, deal: 'yes' },
   ] });
-  assert.deepEqual(c.wares.map((w) => [w.id, w.buy]), [['aurum:500', 'https://x/v1/shop/buy?t=1'], ['aurum:1100', null], ['aurum:2400', null], ['title:genesis', null], ['kill:pyre', null], ['kill:ashen', null]], 'one row a ware, off sale no link, an http link none, an item none');
-  assert.deepEqual(c.wares.filter((w) => !w.id.startsWith('aurum:')).map((w) => [w.id, w.price, w.deal]), [['title:genesis', 500, false], ['kill:pyre', 1125, true], ['kill:ashen', 500, false]], 'an item\'s price never past its own, a deal only so said');
-  assert.equal(clientCard({ on: true, wares: [{ id: 'aurum:500', sale: true, held: true, buy: 'https://x/3' }] }).wares[0].buy, null, 'held, no Buy');
-  assert.equal(clientCard({ on: false, wares: [{ id: 'aurum:500', sale: true, held: false, buy: 'https://x/1' }] }).wares[0].buy, null);
+  assert.deepEqual(c.wares.map((w) => [w.id, w.buy]), [['title:genesis', null], ['kill:pyre', null], ['kill:ashen', null]], 'no pack, no ware not the shop\'s, a ware once, no link');
+  assert.deepEqual(c.wares.map((w) => [w.id, w.price, w.deal]), [['title:genesis', 500, false], ['kill:pyre', 1125, true], ['kill:ashen', 500, false]], 'an item\'s price never past its own, a deal only so said');
 });
 
-test('SHOP: the account card is answered for every row, even one the service read before the migration (no shop_wares); its Buy key derived once a read, its three tickets sealed under it (mutants: a key a ticket)', async () => {
+test('SHOP: the account card is answered for every row, even one the service read before the migration (no shop_wares); nothing is sold for money, so no Buy key is derived and no ticket sealed (mutants: a pack\'s ticket sealed)', async () => {
   let derived = 0;
   const counted = new Proxy(subtle, { get: (o, k) => (k === 'deriveKey' ? (...a) => { derived++; return o.deriveKey(...a); } : o[k].bind(o)) });
-  const nowS = IN_SEASON / 1000;   // STOREFRONT: inside the season, its wares on sale
+  const nowS = IN_SEASON / 1000;   // inside the season, its wares on sale
   const card = await shopCardOf({ id: 'p', handle: 'Old' }, ON, { subtle: counted, rand: (b) => globalThis.crypto.getRandomValues(b), nowS, origin: 'https://a.invalid' });
-  assert.equal(card.wares.length, SOLD.length + ITEMS.length);   // ARMORY (PIN MOVED): nine wares, the Eternal set and its five with them; STOREFRONT (PIN MOVED): every ware sold alone
-  assert.ok(card.wares.every((w) => w.held === false));
-  assert.deepEqual(card.wares.filter((w) => typeof w.buy === 'string').map((w) => w.id), SOLD.map((w) => w.id), 'AURUM-ONLY (PIN MOVED): a ticket a pack\'s alone');
-  assert.equal(derived, 1);
-  assert.equal(new Set(card.wares.filter((w) => w.buy).map((w) => w.buy)).size, SOLD.length, 'a ticket each, each its own');
-  derived = 0;
+  assert.equal(card.wares.length, ITEMS.length, 'every ware sold alone for Aurum, and no pack');
+  assert.ok(card.wares.every((w) => w.held === false && w.buy === undefined));
+  assert.equal(derived, 0, 'no ticket, no key');
   const everything = { id: 'p', handle: 'Old', shop_wares: SHOP_BITS_ALL, shop_held: ITEMS.filter((w) => !w.bit).map((w) => w.id).join(' ') };
   const all = await shopCardOf(everything, ON, { subtle: counted, rand: (b) => globalThis.crypto.getRandomValues(b), nowS, origin: 'https://a.invalid' });
-  assert.ok(all.wares.every((w) => w.held === !w.id.startsWith('aurum:')), 'every item held, a pack never');
-  assert.equal(derived, 1, 'AURUM-ONLY (PIN MOVED): a pack is always for sale, so its key is still derived');
-  derived = 0;
-  await shopCardOf(everything, { ...ON, AURUM_OPEN: 'off' }, { subtle: counted, rand: (b) => globalThis.crypto.getRandomValues(b), nowS, origin: 'https://a.invalid' });
-  assert.equal(derived, 0, 'nothing to buy for money (Aurum shut, no pack), nothing derived');
+  assert.ok(all.wares.length === ITEMS.length && all.wares.every((w) => w.held === true), 'every item held');
+  assert.equal(derived, 0);
 });
 
 test('SHOP: the page Stripe sends the buyer back to tells the order as it stands - paid, being confirmed, ended unpaid, or taken back - and never promises what will not come (mutants: every order "being confirmed")', () => {

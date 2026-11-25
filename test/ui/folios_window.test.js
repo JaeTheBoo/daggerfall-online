@@ -58,9 +58,8 @@ const face = (w, track) => all(w.root, 'sh-fcover').find((f) => f.attrs['data-fo
 const text = (n, cls) => all(n, cls)[0]?.textContent;
 const itemCard = (w, grant) => all(w.root, 'sh-pitem').find((c) => c.attrs['data-grant'] === grant);
 const selected = (w) => all(w.root, 'sh-pagetab').findIndex((t) => t.attrs['aria-selected'] === 'true');
-const tabOn = (w, id) => all(w.root, 'sh-tab').find((t) => t.id === `sh-tab-${id}`)?.attrs['aria-selected'] === 'true';
 
-test('FOLIOS the covers: the tab named Folios with every item counted; a cover a folio, its name, what it holds and owns, its state in its label - the Brass Folio Free, the Gilded Folio Locked with its unlock and Get Aurum short of it, or Unlocked (mutants: the Gilded Folio drawn open while locked; Get Aurum never offered)', () => {
+test('FOLIOS the covers: the tab named Folios with every item counted; a cover a folio, its name, what it holds and owns, its state in its label - the Brass Folio Free, the Gilded Folio Locked with its unlock, no press short of it, or Unlocked (mutants: the Gilded Folio drawn open while locked; a way to buy Aurum offered)', () => {
   const w = open(flowIn({ balance: 450, bought: FREE_I }));
   assert.equal(all(w.root, 'sh-tab')[0].textContent, `Folios${passItemsIn('s1').length}`);
   assert.deepEqual(all(w.root, 'sh-fcover').map((f) => f.attrs['data-folio']), ['free', 'premium']);
@@ -76,8 +75,7 @@ test('FOLIOS the covers: the tab named Folios with every item counted; a cover a
   assert.equal(text(unlock, 'sh-pricen'), '1,000');
   assert.equal(text(unlock, 'sh-state'), `You need ${(PASS_PREMIUM_AURUM.s1 - 450).toLocaleString('en-US')} more Aurum`);
   assert.equal(all(unlock, 'sh-punlockb').length, 0, 'short: no unlock press');
-  all(unlock, 'sh-getaurum')[0].click();
-  assert.ok(tabOn(w, 'aurum'), 'Get Aurum opens the packs');
+  assert.equal(all(unlock, 'sh-getaurum').length, 0, 'and no Get Aurum: Aurum is not sold');
   w.stop();
   const u = open(flowIn({ premium: true }));
   assert.equal(text(face(u, 'premium'), 'sh-fstate'), 'Unlocked');
@@ -166,7 +164,7 @@ test('FOLIOS a locked page previews its items greyed and padlocked, offering no 
   u.stop();
 });
 
-test('FOLIOS an item bought with two presses - Buy arms it, the second buys through the flow, left alone it goes back; a refusal is said on its card; an owned item says Owned and wears; short of Aurum it says how much more and offers Get Aurum (mutants: one press spends; no Get Aurum when short)', async (t) => {
+test('FOLIOS an item bought with two presses - Buy arms it, the second buys through the flow, left alone it goes back; a refusal is said on its card; an owned item says Owned and wears; short of Aurum it says how much more and offers no press (mutants: one press spends; a way to buy Aurum offered)', async (t) => {
   t.mock.timers.enable({ apis: ['setInterval'] });
   const calls = [], fl = flowIn({ bought: FREE_I });
   fl.passBuy = (s, g) => { calls.push([s, g]); return Promise.resolve({ ok: false, error: 'pass-panel' }); };
@@ -199,8 +197,7 @@ test('FOLIOS an item bought with two presses - Buy arms it, the second buys thro
   const card = itemCard(s, dear.grant);
   assert.equal(text(card, 'sh-state'), `You need ${dear.aurum - 450} more Aurum`);
   assert.equal(all(card, 'sh-pbuy').length, 0);
-  all(card, 'sh-getaurum')[0].click();
-  assert.ok(tabOn(s, 'aurum'), 'Get Aurum opens the packs');
+  assert.equal(all(card, 'sh-getaurum').length, 0, 'no Get Aurum: Aurum is not sold');
   s.stop();
   assert.equal(passItemState(flowIn({ balance: 450, bought: FREE_I }), 's1', dear.grant, NOW).need, dear.aurum - 450);
 });

@@ -31,11 +31,10 @@ export const MOTION_WINDOWS = [
   '.loot-win',
   '.px-about',
   '.px-profile',
-  '.px-support',
   '.hmbox',
   '.inputbox',
   '.dlg-win',
-]; // SUPPORT1: the door's asks unfold with its other two corner marks
+];
 export const MOTION_IN_MS = 240;
 export const MOTION_OUT_MS = 180;
 const SEL = MOTION_WINDOWS.join(', ');

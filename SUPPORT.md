@@ -31,11 +31,7 @@ These are suggested support levels, not access tiers. No gameplay, source code, 
 
 ## Support
 
-**Patreon:** https://www.patreon.com/c/dfenhanced
-
-**Ko-fi:** https://ko-fi.com/daggerfallonline
-
-If you want to support the project but cannot contribute financially, testing builds, reporting reproducible bugs, contributing code, documenting behavior, and helping other players are all useful.
+Testing builds, reporting reproducible bugs, contributing code, documenting behavior, and helping other players are all useful ways to support the project.
 
 ## Why $600?
 

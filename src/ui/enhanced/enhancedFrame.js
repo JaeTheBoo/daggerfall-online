@@ -79,7 +79,6 @@ export const FRAME_ROLES = {
     '.px-about',
     '.px-profile',
     '.hmbox',
-    '.px-support', // SUPPORT1: the door's asks - the About plaque's and the profile mark's carved frame
     // PLUS8: the journey's bar (ui/enhanced/enhancedTravelControl.js) - carved stone, brass fittings, the theme's ground
     '.travelpanel-bar',
     // OW-THEME (2026-09-28, Mac: "The overworld ui needs to follow enhanced ui theme"): the Overworld's bar - the
@@ -221,8 +220,7 @@ export const FRAME_ROLES = {
     '.px-shopwin .sh-carousel',
     '.px-shopwin .sh-pass',
     '.px-shopwin .sh-dailyhead',
-    '.px-shopwin .sh-aurumhead',
-    '.px-shopwin .sh-proceeds',
+    '.px-shopwin .sh-cosmetic',
     '.px-shopwin .sh-folio',
     '.px-shopwin .sh-spread',
     '.px-shopwin .sh-pchal',
@@ -234,8 +232,8 @@ export const FRAME_ROLES = {
     '.inputbox',
     'body .dfsocial-toast',
     'body .dfdecor-bar', // PLUS-DRESS: the two that wore a brass line
-    '.px-shopwin .sh-proceeds',
-  ], // AUDIT-STOREFRONT II: the shop's disclaimer, first and marked
+    '.px-shopwin .sh-cosmetic',
+  ], // AUDIT-STOREFRONT II: the shop's cosmetic note, first and marked
   button: [
     '.port-host .port-btn',
     '.pack-shell .statflip-btn',
@@ -340,8 +338,7 @@ export const FRAME_ROLES = {
     'body .dftown-panel .dftown-btn',
   ], // NOTICE-PANEL: the town panel's Notice Board and Bounty Board
   primary: [
-    '.px-shopwin .sh-buy',
-    '.px-shopwin .sh-getaurum', // AUDIT-STOREFRONT II: Buy - what the shop is for; PASS-PANELS: Get Aurum, its way when short
+    '.px-shopwin .sh-buy', // Buy - what the shop is for
     'body .dftown-panel .dftown-btn.primary', // NOTICE-PANEL: the Notice Board - what the panel is for
     '.lv-ok',
     '.hmroot .act:not(.hmtool)',

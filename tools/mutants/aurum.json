@@ -45,16 +45,6 @@
     ]
   },
   {
-    "name": "AURUM-bonus-wrong-base",
-    "file": "src/net/aurumLaw.js",
-    "old": "const w = shopWareById(id), base = AURUM_PACKS[0];",
-    "new": "const w = shopWareById(id), base = AURUM_PACKS[1];",
-    "tests": [
-      "test/net/aurum_law.test.js",
-      "test/ui/aurum_shop.test.js"
-    ]
-  },
-  {
     "name": "AURUM-week-from-thursday",
     "file": "src/net/aurumLaw.js",
     "old": "Math.floor((Math.floor(nowS / 86_400) + 3) / 7)",
@@ -221,28 +211,10 @@
     ]
   },
   {
-    "name": "AURUM-window-get-aurum-nowhere",
-    "file": "src/ui/enhanced/enhancedShop.js",
-    "old": "      return button('sh-getaurum', t('shop.daily.get', 'Get Aurum'), () => pick('aurum'));",
-    "new": "      return button('sh-getaurum', t('shop.daily.get', 'Get Aurum'), () => {});",
-    "tests": [
-      "test/ui/aurum_shop.test.js"
-    ]
-  },
-  {
     "name": "AURUM-window-icon-worn-as-glyph",
     "file": "src/ui/enhanced/enhancedShop.js",
     "old": "    else if (w.kind === 'icon')\n      fl.wearIcon?.(w.key); // AURUM: in the portrait well\n    else fl.toggleGlyph?.(w.key);",
     "new": "    else fl.toggleGlyph?.(w.key);",
-    "tests": [
-      "test/ui/aurum_shop.test.js"
-    ]
-  },
-  {
-    "name": "AURUM-window-pack-share-unsaid",
-    "file": "src/ui/enhanced/enhancedShop.js",
-    "old": "      if (bonus) stage.append(el('div', 'sh-bonus', t('shop.aurum.bonus', '{pct}% more Aurum', { pct: bonus })));\n    } else if (w.kind === 'mount') {",
-    "new": "    } else if (w.kind === 'mount') {",
     "tests": [
       "test/ui/aurum_shop.test.js"
     ]
@@ -364,5 +336,27 @@
       "test/net/aurum_law.test.js"
     ],
     "note": "Re-aimed by content (AURUM-ONLY, 2026-10-30: every ware but a pack bought for Aurum, money buys the packs alone)."
+  },
+  {
+    "name": "AURUM-pack-sold-again",
+    "file": "src/net/shopLaw.js",
+    "old": "  if (!w?.alone || w.cash || !onSale.includes(w.id)) return false;",
+    "new": "  if (!w?.alone || !onSale.includes(w.id)) return false;",
+    "tests": [
+      "test/net/aurum_law.test.js",
+      "test/server/shop_service.test.js"
+    ],
+    "note": "Aurum is never sold for money: a pack named on sale is still not sold."
+  },
+  {
+    "name": "AURUM-pack-told-again",
+    "file": "src/net/shopLaw.js",
+    "old": "  if (!w?.alone || w.cash) return false; // an Aurum pack is never told: it is not sold",
+    "new": "  if (!w?.alone) return false; // an Aurum pack is never told: it is not sold",
+    "tests": [
+      "test/net/aurum_law.test.js",
+      "test/server/aurumonly.test.js"
+    ],
+    "note": "A pack off sale must not be told on the card as \"no longer sold\"."
   }
 ]

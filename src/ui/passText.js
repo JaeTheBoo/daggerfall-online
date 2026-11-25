@@ -113,7 +113,6 @@ export const PASS_PANEL_TEXT = Object.freeze({
   unlocking: () => t('shop.pass.unlocking', 'Unlocking...'),
   itemOwned: () => t('shop.state.held', 'Owned'),
   short: (/** @type {number} */ n) => t('shop.daily.short', 'You need {n, number} more Aurum', { n }),
-  getAurum: () => t('shop.daily.get', 'Get Aurum'),
   signIn: () => t('shop.pass.signInFolios', 'Sign in with a username to buy from the Folios.'),
   guest: () => t('shop.who.guest', 'A guest account cannot buy. Add a username from your profile first.'),
   reading: () => t('shop.who.reading', 'Reading your account...'),
