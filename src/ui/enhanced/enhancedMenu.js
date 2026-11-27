@@ -1287,9 +1287,8 @@ function profileMark() {
   });
 }
 
-/** SUPPORT1 (Mac, 2026-10-05: "add the patron/kofi ingame on the main menu as 2 icons"): THE ASKS, top-left of the
- *  door - the one corner it had free. An icon a platform, its mark drawn by ui/supportAsks.js exactly as the website's
- *  corner draws it, its name on the pointer's tooltip and in what a screen reader says. Each is a LINK out of the game,
+/** THE ASKS, top-left of the door - the one corner it had free. An icon a platform, its mark drawn by
+ *  ui/supportAsks.js exactly as the website's corner draws it, its name on the pointer's tooltip and in what a screen reader says. Each is a LINK out of the game,
  *  never a press the door acts on: a new tab on the web, the system browser from the desktop app (app/main.cjs hands
  *  http(s) there), as the credits' links and TERMS1's documents open. */
 function supportMarks() {
