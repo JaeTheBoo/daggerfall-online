@@ -22,14 +22,15 @@ Caddy at `10.66.0.2:8787` spreads the account service's workers. The dedicated b
 its relay processes. The relay and the game server still reach the account service at `127.0.0.1:8787`, which the
 dedicated box's Caddy sends across the line. Caddy starts after the line, since it binds sites to it.
 
-**Setup** is seven scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
+**Setup** is eight scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
 the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
 thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run on each box. `vault-stack.sh` makes
 the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
 services: keys, the beta's configs, the relay's rooms laid out for its count, the units and Caddy. With
 `VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
 a new build at the beta, swaps it in and serves it from the VPS. `grant-key.sh` gives the VPS the game server's grant
-key. Both boxes write their configs with `betaConfigs.mjs`.
+key. `secret-door.sh` lets a workflow send the box the Discord client secret. Both boxes write their configs with
+`betaConfigs.mjs`.
 
 **The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
@@ -185,6 +186,14 @@ the caller says `on` (`BETA_SIGN_IN_MODES`). Under `only` Discord is the one way
 refuses a guest, a password and a recovery code (`server-account/src/discordLogin.js`). Under `on` a guest may
 sign in beside Discord. That is for the hours of a load test, whose bots are guests, on the owner's word. No
 file keeps it: the next run that does not name it writes `only` again, and the run says which it wrote.
+
+**The Discord client secret.** The beta's Discord application keeps a secret, and the account service reads it as
+`DISCORD_CLIENT_SECRET` from `secrets/account.env`. Without it, or with a wrong one, Discord refuses every sign-in.
+The repository's secret of the same name is the one copy. The `beta-discord-secret` workflow, run by hand, sends it
+to the box over SSH as `dfodoor`, the account `secret-door.sh` makes. That account's key runs one root command, which
+writes the secret into the file and restarts the account service. The workflow finds the box by the repository's
+variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `BETA_DOOR_SSH_KEY`. Run it after the
+application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too.
 
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run

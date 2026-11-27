@@ -37,8 +37,8 @@ export function tideEnv(toml) {
 /**
  * The beta's sign-in through Discord (server-account/src/discordLogin.js): the Discord application, the server, and
  * the roles that get in. None of these is a secret, and a public application has none. While no application is
- * named here, the beta signs in as it did. The application must be a public client, since no secret goes with it,
- * and must list BETA_DISCORD_REDIRECT among its redirects.
+ * named here, the beta signs in as it did. The application keeps a secret, which the account service reads as
+ * DISCORD_CLIENT_SECRET from its secrets file, and must list BETA_DISCORD_REDIRECT among its redirects.
  */
 export const BETA_DISCORD = Object.freeze({
   clientId: '1575983851778342912',

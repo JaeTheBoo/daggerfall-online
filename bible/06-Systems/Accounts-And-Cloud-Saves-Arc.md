@@ -146,5 +146,5 @@ card's sign-in replaces it, so the next token mint goes on with the new one.
 
 The account is an ordinary one, named after its Discord name, with no password. A new one is made only after the
 documents are ticked. `discord_links` holds each account's Discord account. The beta's values are in
-`infra/beta/betaConfigs.mjs`. Its application is a public client, so the service sends Discord no secret. An
-application that is not one needs `DISCORD_CLIENT_SECRET` in the secrets file, and a wrong one refuses every sign-in.
+`infra/beta/betaConfigs.mjs`. Its application keeps a secret, `DISCORD_CLIENT_SECRET` in the secrets file
+(`Hosting.md`, The Discord client secret). Without it, or with a wrong one, Discord refuses every sign-in.
