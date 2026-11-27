@@ -1,6 +1,6 @@
 // SUPPORT1 - THE DOOR'S ASKS AND THE CORNERS' BAND, in a real browser, WITH NO ARENA2.
 //
-// First the asks themselves: two icons top-left of the front door, Patreon then Ko-fi at SUPPORT_ASKS' addresses,
+// First the asks themselves: the icons top-left of the front door, in SUPPORT_ASKS' order and at its addresses,
 // and a PRESS on one opens its page in a new one - the door's outside-tap and key handling must not swallow a link
 // (the desktop app hands that new window to the system browser, app/main.cjs setWindowOpenHandler). That the pause
 // face draws none (PX4: no foot, no corner asks over a game) is pinned in node, where it mounts without a world
@@ -72,7 +72,7 @@ const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await ctx.newPage();
   // the pages the asks open are another site's: answered here, so the check is the press and not the network
-  await ctx.route(/patreon\.com|ko-fi\.com/, (route) =>
+  await ctx.route(/patreon\.com/, (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: '<title>ask</title>' }),
   );
   await page.goto(`${BASE}/play/?nointro`, { waitUntil: 'domcontentloaded' });
@@ -85,7 +85,7 @@ const browser = await chromium.launch();
     .locator('.px-support a.px-supportlink')
     .evaluateAll((els) => els.map((a) => ({ href: a.href, target: a.target, label: a.getAttribute('aria-label') })));
   check(
-    "the door carries the asks, Patreon then Ko-fi, at SUPPORT_ASKS' addresses, each opening a new page",
+    "the door carries the asks, in SUPPORT_ASKS' order and at its addresses, each opening a new page",
     JSON.stringify(links) ===
       JSON.stringify(SUPPORT_ASKS.map((a) => ({ href: a.url, target: '_blank', label: a.label }))),
     JSON.stringify(links),
@@ -99,7 +99,7 @@ const browser = await chromium.launch();
     await opened?.close();
   }
   check(
-    'the door is still the door after both presses',
+    'the door is still the door after the presses',
     (await page.locator('.px-menu button').count()) > 0 && (await page.locator('.px-support').count()) === 1,
   );
   await ctx.close();

@@ -2628,19 +2628,19 @@ ${badgeCss()}
 .px-profile:hover .px-profilename, .px-profile:focus-visible .px-profilename {
   color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 
-/* ── SUPPORT1: THE ASKS (Mac, 2026-10-05: "add the patron/kofi ingame on the main menu as 2 icons") ──────────────────
-   The door's TOP-LEFT corner, the one it had free - and the only home a pair of icons has at every size without
+/* ── THE ASKS ─────────────────────────────────────────────────────────────────────────────────────────────────────
+   The door's TOP-LEFT corner, the one it had free - and the only home its icons have at every size without
    standing on something a player presses: the foot's centre runs under the last row of the menu on a 768px screen (the
-   PX8 shape), and a phone's foot is full (the build, and Screenshots over About). Patreon's mark and Ko-fi's mug,
-   drawn by ui/supportAsks.js exactly as the website's corner draws them, a 44px target each, in a plaque wearing the
+   PX8 shape), and a phone's foot is full (the build, and Screenshots over About). Patreon's mark,
+   drawn by ui/supportAsks.js exactly as the website's corner draws it, a 44px target each, in a plaque wearing the
    About box's own face (ACC1f: two corner marks that look unrelated read as two kinds of thing) - the kit's carved
    frame under Plus (ui/enhanced/enhancedFrame.js, the window role). A mark lights in the classic pair's gold under the pointer
    and the keyboard (the marks' own rule). */
 ${SUPPORT_MARKS_CSS}
 .px-support { position: absolute; top: 16px; left: 18px; z-index: 4; display: flex; gap: 2px; padding: 2px;
   background: rgba(10,12,17,0.55); border: 2px solid #7d7460; }
-/* Each mark stands on its feet 12px up, so the two five-row bodies (MARK_BODY_ROWS) centre in the 44px cell side by
-   side and the mug's steam rises into the room above its own. */
+/* Each mark stands on its feet 12px up, so its five-row body (MARK_BODY_ROWS) centres in the 44px cell and anything
+   drawn above a body rises into the room over it. */
 .px-supportlink { display: flex; align-items: flex-end; justify-content: center; width: 44px; height: 44px;
   padding-bottom: 12px; border: 0; outline: none; }
 
@@ -3088,7 +3088,7 @@ ${SUPPORT_MARKS_CSS}
 }
 /* SUPPORT1: THE CORNERS' BAND - the front door's twin of AUDIT TIMERS1 UI-2 (below), which stands the pause window
    clear of the corner marks over a game. With a mark in each top corner, the door's stage starts below them wherever
-   the wordmark is wide enough to reach under either: the asks reach 122px in (18, their 98, the Plus frame's 6), the
+   the wordmark is wide enough to reach under either: the asks reach 76px in (18, their 52, the Plus frame's 6), the
    profile 234 (18, its 58px portrait, the 12px gap, its caption's 140px bound, the frame's 6), and
    (vw - min(369px, 57.4vw)) / 2 is less than 234 at every width under 837 - and on a phone, where the marks stand 10px in and the caption is hidden, always. Measured rather than argued: tools/supportAsksProbe.mjs maps the logo's own
    opaque pixels onto the screen across 192 sizes, a caption at its bound among them. The band costs height, and where
