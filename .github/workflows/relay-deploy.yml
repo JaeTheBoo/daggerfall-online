@@ -79,7 +79,7 @@ jobs:
   # already current), so the checks run only when the version in source differs from the live one; the deploy job
   # below asks the same question again and decides as it always did.
   drift:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       deploying: ${{ steps.d.outputs.deploying }}
     steps:
@@ -123,7 +123,7 @@ jobs:
     needs: [drift, verified, verify, sweep]
     # nothing deploys (the checks skipped), or the suite and the 500-seed sweep both passed
     if: ${{ !cancelled() && needs.drift.result == 'success' && (needs.drift.outputs.deploying != 'true' || (needs.verified.result == 'success' && needs.sweep.result == 'success' && (needs.verify.result == 'success' || needs.verify.result == 'skipped'))) }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 

@@ -40,8 +40,8 @@
   {
     "name": "ONE-VERIFY-before-the-verify-passed",
     "file": ".github/workflows/deploy.yml",
-    "old": "    needs: [main, verify]\n    runs-on: ubuntu-latest\n",
-    "new": "    needs: [main]\n    runs-on: ubuntu-latest\n",
+    "old": "    needs: [main, verify]\n    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
+    "new": "    needs: [main]\n    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
     "tests": [
       "test/tooling/oneverify.test.js"
     ]

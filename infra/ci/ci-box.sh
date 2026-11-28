@@ -1,7 +1,7 @@
 #!/bin/bash
 # Sets up the CI box: GitHub Actions runners for this repository, and the append-only store the game server backs up
 # into. Run it as root on Ubuntu 24.04, from a copy of this folder. Safe to run again: what is in place is kept, and a
-# runner restarts only when its limits change.
+# runner restarts only when its limits change, which ends the job it is running.
 #   scp -r infra/ci ubuntu@CI_BOX:
 #   ssh ubuntu@CI_BOX "sudo GAME_SERVER_IP=<ip> RUNNER_TOKEN=<token> bash ci/ci-box.sh"
 # RUNNER_TOKEN is a registration token, needed only while a runner is unregistered:
@@ -12,6 +12,8 @@ export DEBIAN_FRONTEND=noninteractive
 REPOSITORY=${REPOSITORY:-JaeTheBoo/dfo-online-source}
 RUNNER_COUNT=${RUNNER_COUNT:-4}
 RUNNER_LABEL=${RUNNER_LABEL:-dfo-ci}
+DEPLOY_RUNNER_COUNT=${DEPLOY_RUNNER_COUNT:-6}
+DEPLOY_RUNNER_LABEL=${DEPLOY_RUNNER_LABEL:-dfo-deploy}
 RUNNER_VERSION=2.338.2
 RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
 REST_SERVER_VERSION=0.15.0
@@ -83,10 +85,12 @@ memory_per_runner_mb=$((memory_for_runners_mb / RUNNER_COUNT))
 # A runner may take twice its share: one heavy job (the build) at a time fits, as the others use far less.
 memory_limit_mb=$((memory_per_runner_mb * 2))
 [ "$memory_limit_mb" -le "$memory_for_runners_mb" ] || memory_limit_mb=$memory_for_runners_mb
-for runner_number in $(seq 1 "$RUNNER_COUNT"); do
-  runner_user=runner$runner_number
-  runner_home=/srv/runners/$runner_user
-  runner_directory=$runner_home/actions-runner
+# Registers one runner as its own user and systemd service, then writes the service's limits. The arguments are the
+# user, the runner's label, the CPUs it may use (empty: all of them) and its memory limit in MB.
+set_up_runner() {
+  local runner_user=$1 runner_label=$2 cpu_list=$3 runner_memory_limit_mb=$4
+  local runner_home=/srv/runners/$runner_user
+  local runner_directory=$runner_home/actions-runner
   id "$runner_user" >/dev/null 2>&1 || useradd --create-home --home-dir "$runner_home" --shell /bin/bash "$runner_user"
   chmod 700 "$runner_home"
   if [ ! -f "$runner_directory/.runner" ]; then
@@ -95,27 +99,28 @@ for runner_number in $(seq 1 "$RUNNER_COUNT"); do
     sudo -u "$runner_user" -H tar -xzf "$runner_archive" -C "$runner_directory"
     sudo -u "$runner_user" -H env RUNNER_TOKEN="$RUNNER_TOKEN" bash -c 'cd "$1" && ./config.sh --unattended \
       --url "https://github.com/$2" --token "$RUNNER_TOKEN" --name "$3" --labels "$4" --work _work --replace' \
-      register "$runner_directory" "$REPOSITORY" "$(hostname -s)-$runner_user" "$RUNNER_LABEL"
+      register "$runner_directory" "$REPOSITORY" "$(hostname -s)-$runner_user" "$runner_label"
   fi
   [ -f "$runner_directory/.service" ] || (cd "$runner_directory" && ./svc.sh install "$runner_user" >/dev/null)
+  local service_name limits_directory limits_next
   service_name=$(cat "$runner_directory/.service")
-  first_cpu=$(((runner_number - 1) * cpus_per_runner))
-  last_cpu=$((first_cpu + cpus_per_runner - 1))
   limits_directory=/etc/systemd/system/$service_name.d
   limits_next=$(mktemp)
-  # Node sizes its test pool from the CPUs a process may run on, so each runner's shard keeps to its own share.
   # A job that runs out of memory fails on its own: the runner stays up, and comes back if it ever exits.
   # Each runner has its own /tmp, as each GitHub job has its own machine: workflow steps and the tests that run them
   # write fixed names such as /tmp/insights.err, and the box refuses a write to another user's file there.
-  cat > "$limits_next" <<EOF
-[Service]
-CPUAffinity=$first_cpu-$last_cpu
-MemoryMax=${memory_limit_mb}M
-OOMPolicy=continue
-Restart=always
-RestartSec=10
-PrivateTmp=yes
-EOF
+  # Each runner sees only its own processes. Every user may read a process's command line in /proc, and a deploy
+  # hands curl the Cloudflare token on one, where a pull request's code on a check runner could read it.
+  {
+    echo "[Service]"
+    [ -z "$cpu_list" ] || echo "CPUAffinity=$cpu_list"
+    echo "MemoryMax=${runner_memory_limit_mb}M"
+    echo "OOMPolicy=continue"
+    echo "Restart=always"
+    echo "RestartSec=10"
+    echo "PrivateTmp=yes"
+    echo "ProtectProc=invisible"
+  } > "$limits_next"
   mkdir -p "$limits_directory"
   if cmp -s "$limits_next" "$limits_directory/limits.conf"; then
     rm -f "$limits_next"
@@ -127,7 +132,21 @@ EOF
     systemctl enable "$service_name" >/dev/null 2>&1
     systemctl restart "$service_name"
   fi
-  echo "$runner_user: CPUs $first_cpu-$last_cpu, up to ${memory_limit_mb} MB, $(systemctl is-active "$service_name")"
+  echo "$runner_user ($runner_label): CPUs ${cpu_list:-all}, up to ${runner_memory_limit_mb} MB, $(systemctl is-active "$service_name")"
+}
+
+# The check runners run pull requests' code. Node sizes its test pool from the CPUs a process may run on, so each
+# runner is pinned to its own share and a test shard keeps to it.
+for runner_number in $(seq 1 "$RUNNER_COUNT"); do
+  first_cpu=$(((runner_number - 1) * cpus_per_runner))
+  set_up_runner "runner$runner_number" "$RUNNER_LABEL" "$first_cpu-$((first_cpu + cpus_per_runner - 1))" "$memory_limit_mb"
+done
+# The deploy runners take the jobs that hold secrets or build what ships, and never a pull request's code, so nothing
+# a pull request leaves on a runner meets a secret. Many of their jobs wait on another job, as the site's deploy waits
+# on the account service's, which needs a runner of its own. So there are many. The site's build is the check
+# runners' build, so a deploy runner may take as much memory as a check runner.
+for runner_number in $(seq 1 "$DEPLOY_RUNNER_COUNT"); do
+  set_up_runner "deploy$runner_number" "$DEPLOY_RUNNER_LABEL" "" "$memory_limit_mb"
 done
 
 echo "== backup store"

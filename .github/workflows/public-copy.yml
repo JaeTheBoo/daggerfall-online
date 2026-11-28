@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   copy:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     env:
       # read from the environment, never pasted into a script
       TO: ${{ inputs.to }}

@@ -74,9 +74,9 @@ on:
 permissions:
   contents: read
 
-# Every job here runs where the repository variable CI_RUNNER says: the CI box's runners (label dfo-ci), or
+# Every job here runs where the repository variable CI_RUNNER says: the CI box's check runners (label dfo-ci), or
 # GitHub's own when the variable is unset. Deleting the variable moves CI back to GitHub at once if the box is down.
-# These jobs hold no secrets, which is why they may run on a box of our own.
+# These jobs hold no secrets, which is why they may run where pull requests' code runs.
 jobs:
   static:
     name: lint and types

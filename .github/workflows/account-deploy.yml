@@ -520,7 +520,7 @@ jobs:
   deploy:
     needs: [verified, verify]
     if: ${{ !cancelled() && needs.verified.result == 'success' && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     defaults:
       run:
         shell: bash

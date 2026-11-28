@@ -111,7 +111,7 @@ test('ONE-VERIFY A DEPLOY REUSES ONLY A PASSED VERIFY OF ITS OWN COMMIT: deploy.
 
 test('ONE-VERIFY ONE WAITING STEP, TWO DEPLOYS: reuse-verify.yml is called by the account deploy and the relay deploy, each granting it the actions read it needs, and answers the step\'s own `verified` as `reused`; the account deploy verifies the commit itself exactly when nothing was reused (mutants: the output read from another step; the account deploy never verifying)', () => {
   assert.match(REUSE_VERIFY, /\non:\n {2}workflow_call:\n {4}outputs:\n {6}reused:\n {8}description: [^\n]+\n {8}value: \$\{\{ jobs\.wait\.outputs\.verified \}\}\n/);
-  assert.match(REUSE_VERIFY, /\n {2}wait:\n {4}name: [^\n]+\n {4}runs-on: ubuntu-latest\n {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}outputs:\n {6}verified: \$\{\{ steps\.wait\.outputs\.verified \}\}\n {4}steps:\n {6}- name: Reuse deploy\.yml's verify of this commit\n {8}id: wait\n/);
+  assert.match(REUSE_VERIFY, /\n {2}wait:\n {4}name: [^\n]+\n {4}runs-on: \$\{\{ vars\.DEPLOY_RUNNER \|\| 'ubuntu-latest' \}\}\n {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}outputs:\n {6}verified: \$\{\{ steps\.wait\.outputs\.verified \}\}\n {4}steps:\n {6}- name: Reuse deploy\.yml's verify of this commit\n {8}id: wait\n/);
   for (const [name, workflow] of [['account-deploy.yml', ACCOUNT_DEPLOY], ['relay-deploy.yml', RELAY_DEPLOY]]) {
     assert.match(workflow, /\n {2}verified:\n(?: {4}(?:needs|if): [^\n]+\n)* {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}uses: \.\/\.github\/workflows\/reuse-verify\.yml\n/, `${name} calls it`);
     assert.doesNotMatch(workflow, /Reuse deploy\.yml's verify of this commit/, `${name} keeps no copy of the step`);
@@ -157,7 +157,7 @@ test('ONE-VERIFY THE RELAY REUSES THE VERIFY AND SWEEPS 500 BESIDE IT: when it w
 });
 
 test('ONE-VERIFY deploy.yml names the commit its verify passed on: `verified <commit>`, after verify, on the pinned commit (mutants: the job named without its commit; before the verify passed)', () => {
-  assert.match(DEPLOY, /\n {2}verified:\n {4}name: verified \$\{\{ needs\.main\.outputs\.sha \}\}\n {4}needs: \[main, verify\]\n {4}runs-on: ubuntu-latest\n/);
+  assert.match(DEPLOY, /\n {2}verified:\n {4}name: verified \$\{\{ needs\.main\.outputs\.sha \}\}\n {4}needs: \[main, verify\]\n {4}runs-on: \$\{\{ vars\.DEPLOY_RUNNER \|\| 'ubuntu-latest' \}\}\n/);
 });
 
 test('ONE-VERIFY A MAIN RELEASE COMES AFTER THE DEPLOY AND BUILDS ITS COMMIT: started by deploy.yml\'s run on main, only a pushed merge whose deploy passed; no gate of its own; every job checks out and tags the version job\'s commit, never main\'s newest; a tag or a dispatch keeps the gate (mutants: a failed deploy released; the newest commit built; the gate dropped for a tag)', () => {
