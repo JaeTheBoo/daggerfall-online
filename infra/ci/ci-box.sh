@@ -105,6 +105,8 @@ for runner_number in $(seq 1 "$RUNNER_COUNT"); do
   limits_next=$(mktemp)
   # Node sizes its test pool from the CPUs a process may run on, so each runner's shard keeps to its own share.
   # A job that runs out of memory fails on its own: the runner stays up, and comes back if it ever exits.
+  # Each runner has its own /tmp, as each GitHub job has its own machine: workflow steps and the tests that run them
+  # write fixed names such as /tmp/insights.err, and the box refuses a write to another user's file there.
   cat > "$limits_next" <<EOF
 [Service]
 CPUAffinity=$first_cpu-$last_cpu
@@ -112,6 +114,7 @@ MemoryMax=${memory_limit_mb}M
 OOMPolicy=continue
 Restart=always
 RestartSec=10
+PrivateTmp=yes
 EOF
   mkdir -p "$limits_directory"
   if cmp -s "$limits_next" "$limits_directory/limits.conf"; then

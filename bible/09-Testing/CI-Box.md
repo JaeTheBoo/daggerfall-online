@@ -21,6 +21,9 @@ the beta's characters safe if the game server is lost.
   because it installs `ffmpeg` with sudo.
 - **What a runner keeps.** A runner keeps its checkout between jobs, so a checkout fetches only the new commit. Runners
   update themselves. With four runners, a verify run's eight shards go in two rounds, and two runs at once queue.
+- **Its own `/tmp`.** Each runner's service has `PrivateTmp=yes`, so it sees its own `/tmp` and `/var/tmp`. Workflow
+  steps, and the tests that run them, write fixed names such as `/tmp/insights.err`. With one shared `/tmp`, the
+  first runner to write a name owns the file, and the box refuses the others' writes to it.
 
 ## Backups
 
