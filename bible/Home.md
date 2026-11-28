@@ -124,7 +124,7 @@ number.
 - `06-Systems/` - quests, items, magic, guilds, professions, accounts, the online world's systems
 - `07-Rendering/` - the WebGL2 renderer, sky, water, lighting, performance
 - `08-Audio/` - music and sound
-- `09-Testing/` - how the suite runs and what a test must do
+- `09-Testing/` - how the suite runs, what a test must do, and the CI box (its runners and the beta's backups)
 - `10-UI/` - HUD, menus, windows, controls
 - `11-Multiplayer/` - the relay, rooms, Elite Gates, world bosses, scale
 - `12-Enhanced-AI/` - NPC and foe behaviour beyond DFU

@@ -262,8 +262,8 @@
   {
     "name": "CI-TIMES-shards-ahead-of-lookup",
     "file": ".github/workflows/verify.yml",
-    "old": "    needs: times\n    runs-on: ubuntu-latest\n",
-    "new": "    runs-on: ubuntu-latest\n",
+    "old": "    needs: times\n    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
+    "new": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
     "tests": [
       "test/tooling/citimes.test.js"
     ],

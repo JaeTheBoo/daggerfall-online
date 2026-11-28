@@ -1,0 +1,244 @@
+#!/bin/bash
+# Sets up the CI box: GitHub Actions runners for this repository, and the append-only store the game server backs up
+# into. Run it as root on Ubuntu 24.04, from a copy of this folder. Safe to run again: what is in place is kept, and a
+# runner restarts only when its limits change.
+#   scp -r infra/ci ubuntu@CI_BOX:
+#   ssh ubuntu@CI_BOX "sudo GAME_SERVER_IP=<ip> RUNNER_TOKEN=<token> bash ci/ci-box.sh"
+# RUNNER_TOKEN is a registration token, needed only while a runner is unregistered:
+#   gh api -X POST repos/OWNER/REPO/actions/runners/registration-token -q .token
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+REPOSITORY=${REPOSITORY:-JaeTheBoo/dfo-online-source}
+RUNNER_COUNT=${RUNNER_COUNT:-4}
+RUNNER_LABEL=${RUNNER_LABEL:-dfo-ci}
+RUNNER_VERSION=2.338.2
+RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+REST_SERVER_VERSION=0.15.0
+REST_SERVER_SHA256=822e3d7211077305ec358a8c6548ef46307ae53f71bc6a4a6da72ac53e35e007
+BACKUP_USER=dfo-backup
+BACKUP_ROOT=/srv/backup
+BACKUP_PORT=8000
+BACKUP_CLIENT=${BACKUP_CLIENT:-dfo-beta}
+SYSTEM_MEMORY_MB=4096
+SWAP_SIZE_GB=8
+: "${GAME_SERVER_IP:?set GAME_SERVER_IP: only the game server may reach the backup store}"
+[ "$(id -u)" = 0 ] || { echo "run it as root"; exit 1; }
+script_dir=$(dirname "$(readlink -f "$0")")
+public_ip=$(ip -4 route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1) }')
+
+echo "== packages"
+apt-get update -qq
+apt-get -y -qq upgrade
+apt-get -y -qq install git curl ca-certificates jq zstd unzip xz-utils build-essential ufw fail2ban \
+  unattended-upgrades restic apache2-utils sqlite3 openssl
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+
+echo "== firewall"
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+ufw allow 22/tcp >/dev/null
+ufw allow from "$GAME_SERVER_IP" to any port "$BACKUP_PORT" proto tcp >/dev/null
+ufw --force enable >/dev/null
+ufw status | head -12
+
+echo "== fail2ban"
+systemctl enable --now fail2ban >/dev/null 2>&1
+systemctl is-active fail2ban
+
+echo "== swap"
+# GitHub's runners have swap, and the build's bundler leans on it at its peak; without it the build is killed.
+if [ ! -f /swapfile ]; then
+  fallocate -l "${SWAP_SIZE_GB}G" /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon --show=NAME --noheadings | grep -qx /swapfile || swapon /swapfile
+swapon --show
+
+echo "== runners"
+runner_archive=/opt/actions-runner/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
+if [ ! -f "$runner_archive" ]; then
+  mkdir -p /opt/actions-runner
+  curl -fsSL -o "$runner_archive.part" \
+    "https://github.com/actions/runner/releases/download/v$RUNNER_VERSION/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz"
+  echo "$RUNNER_SHA256  $runner_archive.part" | sha256sum -c -
+  mv "$runner_archive.part" "$runner_archive"
+fi
+# The runner's own installer for the libraries it needs; it tries each libicu version in turn, so its misses are noise.
+dependency_directory=$(mktemp -d)
+tar -xzf "$runner_archive" -C "$dependency_directory" ./bin/installdependencies.sh
+"$dependency_directory/bin/installdependencies.sh" >/dev/null 2>&1 || { echo "the runner's libraries did not install"; exit 1; }
+rm -rf "$dependency_directory"
+cpu_count=$(nproc)
+cpus_per_runner=$((cpu_count / RUNNER_COUNT))
+memory_total_mb=$(($(awk '/^MemTotal:/ { print $2 }' /proc/meminfo) / 1024))
+memory_for_runners_mb=$((memory_total_mb - SYSTEM_MEMORY_MB))
+memory_per_runner_mb=$((memory_for_runners_mb / RUNNER_COUNT))
+[ "$cpus_per_runner" -ge 1 ] && [ "$memory_per_runner_mb" -ge 2048 ] || { echo "too small for $RUNNER_COUNT runners"; exit 1; }
+# A runner may take twice its share: one heavy job (the build) at a time fits, as the others use far less.
+memory_limit_mb=$((memory_per_runner_mb * 2))
+[ "$memory_limit_mb" -le "$memory_for_runners_mb" ] || memory_limit_mb=$memory_for_runners_mb
+for runner_number in $(seq 1 "$RUNNER_COUNT"); do
+  runner_user=runner$runner_number
+  runner_home=/srv/runners/$runner_user
+  runner_directory=$runner_home/actions-runner
+  id "$runner_user" >/dev/null 2>&1 || useradd --create-home --home-dir "$runner_home" --shell /bin/bash "$runner_user"
+  chmod 700 "$runner_home"
+  if [ ! -f "$runner_directory/.runner" ]; then
+    : "${RUNNER_TOKEN:?set RUNNER_TOKEN: $runner_user is not registered yet}"
+    sudo -u "$runner_user" -H mkdir -p "$runner_directory"
+    sudo -u "$runner_user" -H tar -xzf "$runner_archive" -C "$runner_directory"
+    sudo -u "$runner_user" -H env RUNNER_TOKEN="$RUNNER_TOKEN" bash -c 'cd "$1" && ./config.sh --unattended \
+      --url "https://github.com/$2" --token "$RUNNER_TOKEN" --name "$3" --labels "$4" --work _work --replace' \
+      register "$runner_directory" "$REPOSITORY" "$(hostname -s)-$runner_user" "$RUNNER_LABEL"
+  fi
+  [ -f "$runner_directory/.service" ] || (cd "$runner_directory" && ./svc.sh install "$runner_user" >/dev/null)
+  service_name=$(cat "$runner_directory/.service")
+  first_cpu=$(((runner_number - 1) * cpus_per_runner))
+  last_cpu=$((first_cpu + cpus_per_runner - 1))
+  limits_directory=/etc/systemd/system/$service_name.d
+  limits_next=$(mktemp)
+  # Node sizes its test pool from the CPUs a process may run on, so each runner's shard keeps to its own share.
+  # A job that runs out of memory fails on its own: the runner stays up, and comes back if it ever exits.
+  # Each runner has its own /tmp, as each GitHub job has its own machine: workflow steps and the tests that run them
+  # write fixed names such as /tmp/insights.err, and the box refuses a write to another user's file there.
+  cat > "$limits_next" <<EOF
+[Service]
+CPUAffinity=$first_cpu-$last_cpu
+MemoryMax=${memory_limit_mb}M
+OOMPolicy=continue
+Restart=always
+RestartSec=10
+PrivateTmp=yes
+EOF
+  mkdir -p "$limits_directory"
+  if cmp -s "$limits_next" "$limits_directory/limits.conf"; then
+    rm -f "$limits_next"
+    systemctl enable --now "$service_name" >/dev/null 2>&1
+  else
+    mv "$limits_next" "$limits_directory/limits.conf"
+    chmod 644 "$limits_directory/limits.conf"
+    systemctl daemon-reload
+    systemctl enable "$service_name" >/dev/null 2>&1
+    systemctl restart "$service_name"
+  fi
+  echo "$runner_user: CPUs $first_cpu-$last_cpu, up to ${memory_limit_mb} MB, $(systemctl is-active "$service_name")"
+done
+
+echo "== backup store"
+id "$BACKUP_USER" >/dev/null 2>&1 || useradd --system --home-dir "$BACKUP_ROOT" --shell /usr/sbin/nologin "$BACKUP_USER"
+install -d -m 700 -o "$BACKUP_USER" -g "$BACKUP_USER" "$BACKUP_ROOT" "$BACKUP_ROOT/repos" "$BACKUP_ROOT/tls" \
+  "$BACKUP_ROOT/secrets"
+installed_rest_server=$(/usr/local/bin/rest-server --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)
+if [ "$installed_rest_server" != "$REST_SERVER_VERSION" ]; then
+  download_directory=$(mktemp -d)
+  archive_name=rest-server_${REST_SERVER_VERSION}_linux_amd64
+  curl -fsSL -o "$download_directory/$archive_name.tar.gz" \
+    "https://github.com/restic/rest-server/releases/download/v$REST_SERVER_VERSION/$archive_name.tar.gz"
+  echo "$REST_SERVER_SHA256  $download_directory/$archive_name.tar.gz" | sha256sum -c -
+  tar -xzf "$download_directory/$archive_name.tar.gz" -C "$download_directory"
+  install -m 755 "$download_directory/$archive_name/rest-server" /usr/local/bin/rest-server
+  rm -rf "$download_directory"
+fi
+/usr/local/bin/rest-server --version
+if [ ! -s "$BACKUP_ROOT/tls/cert.pem" ]; then
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/CN=$(hostname -f)" \
+    -addext "subjectAltName=IP:$public_ip" -keyout "$BACKUP_ROOT/tls/key.pem" -out "$BACKUP_ROOT/tls/cert.pem" 2>/dev/null
+  chown "$BACKUP_USER:$BACKUP_USER" "$BACKUP_ROOT/tls/key.pem" "$BACKUP_ROOT/tls/cert.pem"
+  chmod 600 "$BACKUP_ROOT/tls/key.pem"
+fi
+restic_password_file=$BACKUP_ROOT/secrets/restic-password
+client_password_file=$BACKUP_ROOT/secrets/$BACKUP_CLIENT.store-password
+for secret_file in "$restic_password_file" "$client_password_file"; do
+  if [ ! -s "$secret_file" ]; then
+    (umask 077 && openssl rand -hex 32 | tr -d '\n' > "$secret_file")
+    chown "$BACKUP_USER:$BACKUP_USER" "$secret_file"
+  fi
+done
+password_list=$BACKUP_ROOT/repos/.htpasswd
+[ -f "$password_list" ] || install -m 600 -o "$BACKUP_USER" -g "$BACKUP_USER" /dev/null "$password_list"
+htpasswd -iB "$password_list" "$BACKUP_CLIENT" < "$client_password_file" 2>/dev/null
+client_repository=$BACKUP_ROOT/repos/$BACKUP_CLIENT
+if [ ! -f "$client_repository/config" ]; then
+  sudo -u "$BACKUP_USER" restic init --repo "$client_repository" --password-file "$restic_password_file"
+fi
+# The game server's own credentials may add snapshots but never remove one, so a taken-over game server cannot
+# erase its own history. Thinning old snapshots happens here, as the store's user.
+cat > /etc/systemd/system/dfo-backup-store.service <<EOF
+[Unit]
+Description=Daggerfall Online backup store: the game server's restic repository, append-only
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=$BACKUP_USER
+Group=$BACKUP_USER
+ExecStart=/usr/local/bin/rest-server --path $BACKUP_ROOT/repos --listen :$BACKUP_PORT --append-only --private-repos \
+  --tls --tls-cert $BACKUP_ROOT/tls/cert.pem --tls-key $BACKUP_ROOT/tls/key.pem
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=$BACKUP_ROOT/repos
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+echo "== backup upkeep"
+install -m 755 "$script_dir/backup-upkeep.sh" /usr/local/sbin/dfo-backup-upkeep
+cat > /etc/systemd/system/dfo-backup-upkeep.service <<EOF
+[Unit]
+Description=Daggerfall Online backup upkeep: thin old snapshots, read some back, restore the newest
+
+[Service]
+Type=oneshot
+User=$BACKUP_USER
+Group=$BACKUP_USER
+Environment=RESTIC_REPOSITORY=$client_repository
+Environment=RESTIC_PASSWORD_FILE=$restic_password_file
+Environment=RESTIC_CACHE_DIR=$BACKUP_ROOT/cache
+ExecStart=/usr/local/sbin/dfo-backup-upkeep
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+EOF
+# the game's quietest hours, night across the Americas
+cat > /etc/systemd/system/dfo-backup-upkeep.timer <<'EOF'
+[Unit]
+Description=Daggerfall Online backup upkeep, once a day
+
+[Timer]
+OnCalendar=*-*-* 10:00:00 UTC
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable dfo-backup-store.service dfo-backup-upkeep.timer >/dev/null 2>&1
+systemctl restart dfo-backup-store.service
+systemctl start dfo-backup-upkeep.timer
+systemctl is-active dfo-backup-store.service
+
+echo "== the game server's bundle"
+bundle_file=$BACKUP_ROOT/secrets/$BACKUP_CLIENT.bundle
+(
+  umask 077
+  {
+    echo "BACKUP_REPOSITORY=rest:https://$public_ip:$BACKUP_PORT/$BACKUP_CLIENT/"
+    echo "BACKUP_STORE_USER=$BACKUP_CLIENT"
+    echo "BACKUP_STORE_PASSWORD=$(cat "$client_password_file")"
+    echo "BACKUP_RESTIC_PASSWORD=$(cat "$restic_password_file")"
+    echo "BACKUP_CERTIFICATE=$(base64 -w0 "$BACKUP_ROOT/tls/cert.pem")"
+  } > "$bundle_file"
+)
+echo "$bundle_file: pipe it into backup-client.sh install on the game server, never onto a screen"
+echo "== done"
