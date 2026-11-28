@@ -31,6 +31,9 @@ next job on that runner meets.
 - **The rule is tested.** `test/tooling/cirunners.test.js` fails when a job that holds a secret is on a check runner. It
   also fails when a workflow that can run code from outside main has a job on a deploy runner. Only main, a release
   tag, a run by hand, or `pull_request_target` running main's own code may reach a deploy runner.
+- **Tools as GitHub's runners have them.** The box installs `gh` and Node 22 for every runner. Some jobs call them
+  without installing them first: the desktop release's `version` and `publish`, and `reuse-verify.yml`'s wait. The
+  test fails when such a job is on the box and `ci-box.sh` does not install the tool.
 - **What stays on GitHub.** `intro-quality.yml` installs `ffmpeg` and Chromium's libraries with sudo. The desktop
   release's Windows and macOS legs need those systems. Its Linux leg runs on a deploy runner.
 - **Each runner sees only its own processes.** Every runner's service has `ProtectProc=invisible`. Every user can read
