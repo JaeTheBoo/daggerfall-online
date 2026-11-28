@@ -25,6 +25,10 @@ a change from reaching them broken.
   runs `always()` and fails unless verify passed, because a skipped required check would count as a pass. `deploy.yml`
   verifies main's head before it publishes the site, and `release-desktop.yml`'s `gate` verifies the release's commit.
   A pull request that conflicts with its base runs no workflow: merge the base in before the push meant to be verified.
+- **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, and `check.yml`'s `check`, run
+  where the repository variable `CI_RUNNER` says: the CI box's four runners (`dfo-ci`), or GitHub's own when it is
+  unset. Jobs that hold secrets stay on GitHub. `bible/09-Testing/CI-Box.md` says how the box is set up, how to move
+  CI back to GitHub, and the game server's backups it keeps.
 - **`npm run test:changed`** (`tools/testChanged.mjs`) runs the tests a change can move: files that changed, files that
   import a changed file at any depth, and files whose text names it. Changes are taken against the merge base with
   `origin/main`, plus staged, unstaged and untracked files. A change to `package.json`, the lockfile or `tsconfig.json`

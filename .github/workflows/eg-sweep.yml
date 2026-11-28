@@ -57,7 +57,7 @@ permissions:
 jobs:
   sweep:
     name: span sweep, band ${{ matrix.band }}${{ matrix.parts > 1 && format(' part {0}/{1}', matrix.part, matrix.parts) || '' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     strategy:
       # every band reports, so one red run names every failing course
       fail-fast: false

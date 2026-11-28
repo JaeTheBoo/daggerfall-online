@@ -70,10 +70,13 @@ on:
 permissions:
   contents: read
 
+# Every job here runs where the repository variable CI_RUNNER says: the CI box's runners (label dfo-ci), or
+# GitHub's own when the variable is unset. Deleting the variable moves CI back to GitHub at once if the box is down.
+# These jobs hold no secrets, which is why they may run on a box of our own.
 jobs:
   static:
     name: lint and types
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,7 +105,7 @@ jobs:
 
   times:
     name: the shards' times
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     outputs:
       key: ${{ steps.find.outputs.cache-matched-key }}
     steps:
@@ -119,7 +122,7 @@ jobs:
   test:
     name: tests ${{ matrix.shard }}/8
     needs: times
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     strategy:
       # every shard reports, so one red run shows every failing file
       fail-fast: false
@@ -174,7 +177,7 @@ jobs:
 
   build:
     if: ${{ inputs.build }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
