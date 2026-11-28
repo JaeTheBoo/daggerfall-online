@@ -14,7 +14,7 @@ reports are listed under the form, so you can see whether a developer has read o
 reports need a registered account (a username and a password).
 
 **On GitHub (for security vulnerabilities in the code or the servers).** If this repository's
-[Security tab](https://github.com/Lattymoy/daggerfall-js-source/security) shows a **Report a vulnerability** button, use
+[Security tab](https://github.com/JaeTheBoo/dfo-online-releases/security) shows a **Report a vulnerability** button, use
 it: it creates a private advisory that only you and the maintainers can see, and it needs no game account. If the button
 is not there, private reporting on GitHub is not switched on yet, so report in the game with `/bug` from a registered
 account.
