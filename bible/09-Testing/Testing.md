@@ -22,12 +22,17 @@ a change from reaching them broken.
 - **CI's verify.** `.github/workflows/verify.yml` is the one check, as parallel jobs: lint and types, the suite in
   eight shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Every job restores
   `node_modules` from a cache keyed by `package-lock.json`. `check.yml` calls it on a pull request; its `check` job
-  runs `always()` and fails unless verify passed, because a skipped required check would count as a pass. `deploy.yml`
-  verifies main's head before it publishes the site, and that is a merge's only verify. `release-desktop.yml` releases
-  the commit once that run passed, and `account-deploy.yml` waits for its verify and reuses it
-  (`test/tooling/oneverify.test.js`). A release from a tag or a dispatch, an account deploy run by hand, and one whose
-  deploy run ended without verifying its commit each verify their own commit.
+  runs `always()` and fails unless verify passed, because a skipped required check would count as a pass.
   A pull request that conflicts with its base runs no workflow: merge the base in before the push meant to be verified.
+- **One verify a merge.** `deploy.yml` verifies main's head before it publishes the site, and that is a merge's only
+  verify. `release-desktop.yml` releases the commit once that run passed. `account-deploy.yml` and `relay-deploy.yml`
+  wait for its verify through `.github/workflows/reuse-verify.yml` and reuse it (`test/tooling/oneverify.test.js`). The
+  relay also sweeps 500 seeds a band, beside the wait. A release from a tag or a dispatch, a deploy run by hand, and a
+  deploy whose `deploy.yml` run ended without verifying its commit each verify their own commit.
+- **The nightly sweep.** `eg-sweep.yml` sweeps main's head at 500 seeds a band every night. The seeds are fixed, so a
+  commit that passed them passes again. A sweep of 500 seeds or more that passes marks its commit in the Actions cache,
+  and the nightly skips a marked commit (`test/tooling/sweepmark.test.js`). A red sweep leaves no mark, so a red commit
+  is swept again the next night.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check takes only the
   sample: `check.yml` asks verify for `sample`, and the shards get `TEST_SWEEP=sample`. Main's verify, which gates
@@ -104,6 +109,7 @@ reach its first check is as silent as one nobody ran, so a probe fails when a ch
 - `tools/testTimes.mjs`, `tools/fileTimes.mjs` - recorded times; `tools/failSummary.mjs` - the failure summary
 - `tools/mutate.mjs`, `tools/mutants/` - mutation records and their judge
 - `test/dfuRoot.mjs`, `test/allocChild.mjs`, `test/allocSettle.mjs` - shared test helpers
+- `test/workflowIf.mjs` - runs a workflow job's `if:` on a case, so a pin tries a deploy's gate rather than reading it
 - `test/tooling/flow1_ci.test.js` - every file in exactly one shard, the workflows' shard counts agree
 - `test/tooling/fastsuite.test.js`, `test/tooling/citimes.test.js`, `test/tooling/cifast_failsummary.test.js` - the
   runner, the recorded times, the failure summary

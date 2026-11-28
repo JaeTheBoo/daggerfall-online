@@ -9,8 +9,8 @@
 # HOW MANY SEEDS A BAND - one home, the `seeds` each caller asks:
 #   - 25 on every pull request and before every deploy: verify.yml calls this with its own `sweep` input, 25 by default,
 #     and the law pin's four golden seeds beside them;
-#   - 500 nightly (the schedule below, or a dispatch);
-#   - 500 before every relay deploy: relay-deploy.yml asks verify.yml for 500.
+#   - 500 nightly (the schedule below, or a dispatch), skipped when main's head already passed 500 (`swept`);
+#   - 500 before every relay deploy: relay-deploy.yml calls this beside its verify.
 # The four bands run at once beside the test shards - so the sweep adds no time to verify's longest leg.
 #
 # SWEEP-FAST (2026-10-19, Mac: "Yes"): A BAND IN PARTS. Measured on CI on 2026-10-19 (about a second of motor a course -
@@ -55,7 +55,27 @@ permissions:
   contents: read
 
 jobs:
+  # The seeds are fixed, so a commit that passed 500 seeds a band passes them again. The nightly skips a commit marked
+  # by `mark` below, and sweeps it again only once main moves. A red sweep leaves no mark, so a red commit stays red.
+  swept:
+    name: already swept at 500 seeds
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      already: ${{ steps.mark.outputs.cache-hit }}
+    steps:
+      - name: Look for this commit's mark
+        id: mark
+        continue-on-error: true   # no cache service: sweep, as before
+        uses: actions/cache/restore@v4
+        with:
+          path: .eg-swept
+          key: eg-swept-${{ inputs.ref || github.sha }}
+          lookup-only: true
+
   sweep:
+    needs: swept
+    if: ${{ !cancelled() && needs.swept.outputs.already != 'true' }}
     name: span sweep, band ${{ matrix.band }}${{ matrix.parts > 1 && format(' part {0}/{1}', matrix.part, matrix.parts) || '' }}
     runs-on: ubuntu-latest
     strategy:
@@ -89,3 +109,21 @@ jobs:
       - name: Walk every synthetic LAW 9 hall's route of band ${{ matrix.band }} with the real motor
         if: ${{ !cancelled() }}
         run: node tools/egSpanSolve.mjs --sweep --law9 --band ${{ matrix.band }} --seeds 25 --golden --part ${{ matrix.part }}/${{ matrix.parts }}
+
+  # Every band passed 500 seeds or more on this commit: the mark the nightly looks for. A pull request's 25 leave none.
+  mark:
+    name: mark this commit swept at 500 seeds
+    needs: sweep
+    if: (inputs.seeds || 500) >= 500
+    runs-on: ubuntu-latest
+    steps:
+      - name: The mark
+        env:
+          COMMIT: ${{ inputs.ref || github.sha }}
+        run: echo "$COMMIT" > .eg-swept
+      - name: Keep it
+        continue-on-error: true   # a mark kept already, or no cache service: the nightly sweeps once more
+        uses: actions/cache/save@v4
+        with:
+          path: .eg-swept
+          key: eg-swept-${{ inputs.ref || github.sha }}

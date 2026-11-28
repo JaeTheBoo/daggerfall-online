@@ -213,10 +213,12 @@ test('SCALE1 E: the account service deploys only after the suite passes; the rel
   const bookmark = acct.indexOf("time-travel info \"$DB_NAME\" --json");
   const apply = acct.indexOf('d1 migrations apply "$DB_NAME" --remote');
   assert.ok(bookmark > 0 && apply > bookmark, 'the bookmark before the migrations');
+  // the relay's suite is deploy.yml's verify of the same commit when it passed, else its own (oneverify.test.js runs
+  // these gates case by case)
   const relay = src('.github/workflows/relay-deploy.yml');
-  assert.match(relay, /\n {2}verify:\n {4}needs: drift\n {4}if: needs\.drift\.outputs\.deploying == 'true'\n {4}uses: \.\/\.github\/workflows\/verify\.yml/);
-  assert.match(relay, /\n {2}deploy:\n {4}needs: \[drift, verify\]\n/);
-  assert.match(relay, /if: \$\{\{ !cancelled\(\) && needs\.drift\.result == 'success' && \(needs\.verify\.result == 'success' \|\| needs\.verify\.result == 'skipped'\) \}\}/);
+  assert.match(relay, /\n {2}verify:\n {4}needs: \[drift, verified\]\n {4}if: needs\.drift\.outputs\.deploying == 'true' && needs\.verified\.outputs\.reused != 'true'\n {4}uses: \.\/\.github\/workflows\/verify\.yml/);
+  assert.match(relay, /\n {2}deploy:\n {4}needs: \[drift, verified, verify, sweep\]\n/);
+  assert.match(relay, /if: \$\{\{ !cancelled\(\) && needs\.drift\.result == 'success' && \(needs\.drift\.outputs\.deploying != 'true' \|\| \(needs\.verified\.result == 'success' && needs\.sweep\.result == 'success' && \(needs\.verify\.result == 'success' \|\| needs\.verify\.result == 'skipped'\)\)\) \}\}/);
 });
 
 // ═══ F. HOW A TAB ASKS AGAIN ═════════════════════════════════════════════════════════════════════════════════════════

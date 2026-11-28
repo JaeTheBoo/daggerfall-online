@@ -1,17 +1,21 @@
-// A merge to main is verified once, by deploy.yml. account-deploy.yml reuses that verify when it passed on the same
-// commit and verifies the commit itself in every other case; release-desktop.yml releases a merge only after deploy.yml
-// passed on it, and builds and tags that same commit. The account deploy's waiting step runs here under a stub gh, as
-// the runner runs it; the wiring is read from the workflows' text.
+// A merge to main is verified once, by deploy.yml. account-deploy.yml and relay-deploy.yml reuse that verify through
+// reuse-verify.yml when it passed on the same commit, and verify the commit themselves in every other case; the relay
+// also runs its 500-seed sweep beside the wait. release-desktop.yml releases a merge only after deploy.yml passed on
+// it, and builds and tags that same commit. The waiting step runs here under a stub gh, as the runner runs it; the
+// relay's gates run through test/workflowIf.mjs; the rest of the wiring is read from the workflows' text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync, rmSync, chmodSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { jobIf, jobNeeds, runsIf } from '../workflowIf.mjs';
 
 const readRepositoryFile = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const DEPLOY = readRepositoryFile('.github/workflows/deploy.yml');
 const ACCOUNT_DEPLOY = readRepositoryFile('.github/workflows/account-deploy.yml');
+const RELAY_DEPLOY = readRepositoryFile('.github/workflows/relay-deploy.yml');
+const REUSE_VERIFY = readRepositoryFile('.github/workflows/reuse-verify.yml');
 const RELEASE = readRepositoryFile('.github/workflows/release-desktop.yml');
 const WAIT_STEP = "Reuse deploy.yml's verify of this commit";
 const COMMIT = 'c'.repeat(40);
@@ -59,7 +63,7 @@ function runWaitStep({ event = 'push', answers = {}, failing = false, waitSecond
   const workDirectory = mkdtempSync(join(tmpdir(), 'oneverify-run-'));
   const outputFile = join(workDirectory, 'out');
   writeFileSync(outputFile, '');
-  const result = spawnSync('bash', ['-c', runBlock(ACCOUNT_DEPLOY, WAIT_STEP)], {
+  const result = spawnSync('bash', ['-c', runBlock(REUSE_VERIFY, WAIT_STEP)], {
     cwd: workDirectory,
     encoding: 'utf8',
     env: {
@@ -75,7 +79,7 @@ function runWaitStep({ event = 'push', answers = {}, failing = false, waitSecond
   return { status: result.status, stdout: result.stdout, stderr: result.stderr, outputs, calls };
 }
 
-test('ONE-VERIFY THE ACCOUNT DEPLOY REUSES ONLY A PASSED VERIFY OF ITS OWN COMMIT: deploy.yml\'s run for this push, its `verified` job for this commit passed - reused; the run ended without it, never came, or the API is down - verified here; a run by hand - verified here, nothing asked (mutants: any verified job; an ended run reused; a hand run reusing)', () => {
+test('ONE-VERIFY A DEPLOY REUSES ONLY A PASSED VERIFY OF ITS OWN COMMIT: deploy.yml\'s run for this push, its `verified` job for this commit passed - reused; the run ended without it, never came, or the API is down - verified here; a run by hand - verified here, nothing asked (mutants: any verified job; an ended run reused; a hand run reusing)', () => {
   const reused = runWaitStep({ answers: { run: 42, passed: 1, status: 'in_progress' } });
   assert.equal(reused.status, 0, reused.stderr);
   assert.deepEqual(reused.outputs, { verified: 'true' }, 'the same push\'s deploy verified this commit');
@@ -101,9 +105,55 @@ test('ONE-VERIFY THE ACCOUNT DEPLOY REUSES ONLY A PASSED VERIFY OF ITS OWN COMMI
   assert.deepEqual(byHand.calls, [], 'and asks nothing');
 
   // the stub answers the count itself, so the filter that makes it is held here: this commit's job, and a pass
-  const step = stepText(ACCOUNT_DEPLOY, WAIT_STEP);
+  const step = stepText(REUSE_VERIFY, WAIT_STEP);
   assert.ok(step.includes('select(.name == \\"verified $GITHUB_SHA\\" and .conclusion == \\"success\\")'), 'only a passed `verified` job named for this commit');
-  assert.match(ACCOUNT_DEPLOY, /\n {2}verified:\n {4}runs-on: ubuntu-latest\n {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}outputs:\n {6}reused: \$\{\{ steps\.wait\.outputs\.verified \}\}\n/);
+});
+
+test('ONE-VERIFY ONE WAITING STEP, TWO DEPLOYS: reuse-verify.yml is called by the account deploy and the relay deploy, each granting it the actions read it needs, and answers the step\'s own `verified` as `reused`; the account deploy verifies the commit itself exactly when nothing was reused (mutants: the output read from another step; the account deploy never verifying)', () => {
+  assert.match(REUSE_VERIFY, /\non:\n {2}workflow_call:\n {4}outputs:\n {6}reused:\n {8}description: [^\n]+\n {8}value: \$\{\{ jobs\.wait\.outputs\.verified \}\}\n/);
+  assert.match(REUSE_VERIFY, /\n {2}wait:\n {4}name: [^\n]+\n {4}runs-on: ubuntu-latest\n {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}outputs:\n {6}verified: \$\{\{ steps\.wait\.outputs\.verified \}\}\n {4}steps:\n {6}- name: Reuse deploy\.yml's verify of this commit\n {8}id: wait\n/);
+  for (const [name, workflow] of [['account-deploy.yml', ACCOUNT_DEPLOY], ['relay-deploy.yml', RELAY_DEPLOY]]) {
+    assert.match(workflow, /\n {2}verified:\n(?: {4}(?:needs|if): [^\n]+\n)* {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}uses: \.\/\.github\/workflows\/reuse-verify\.yml\n/, `${name} calls it`);
+    assert.doesNotMatch(workflow, /Reuse deploy\.yml's verify of this commit/, `${name} keeps no copy of the step`);
+  }
+  const accountVerify = jobIf(ACCOUNT_DEPLOY, 'verify');
+  const reusedAs = (reused) => ({ needs: { verified: { result: 'success', outputs: { reused } } } });
+  assert.equal(runsIf(accountVerify, reusedAs('true')), false, 'reused: not verified again');
+  assert.equal(runsIf(accountVerify, reusedAs('false')), true, 'nothing to reuse: verified here');
+});
+
+test('ONE-VERIFY THE RELAY REUSES THE VERIFY AND SWEEPS 500 BESIDE IT: when it would deploy, it waits for deploy.yml\'s verify and runs the 500-seed sweep at once, and verifies the commit itself only when nothing was reused; it deploys only when the sweep passed and the suite passed one way or the other, and a push that deploys nothing still reaches the deploy job (mutants: the wait on a push that deploys nothing; the own verify never run; the sweep waiting for the wait; a deploy over a failed wait; a deploy over a red sweep)', () => {
+  const drift = (deploying) => ({ result: 'success', outputs: { deploying } });
+  const ok = { result: 'success' }, skipped = { result: 'skipped' }, failed = { result: 'failure' };
+
+  assert.deepEqual(jobNeeds(RELAY_DEPLOY, 'verified'), ['drift']);
+  assert.equal(runsIf(jobIf(RELAY_DEPLOY, 'verified'), { needs: { drift: drift('true') } }), true, 'a deploy waits');
+  assert.equal(runsIf(jobIf(RELAY_DEPLOY, 'verified'), { needs: { drift: drift('false') } }), false, 'no deploy, no wait');
+
+  const verify = jobIf(RELAY_DEPLOY, 'verify');
+  assert.deepEqual(jobNeeds(RELAY_DEPLOY, 'verify'), ['drift', 'verified']);
+  assert.equal(runsIf(verify, { needs: { drift: drift('true'), verified: { result: 'success', outputs: { reused: 'true' } } } }), false, 'reused');
+  assert.equal(runsIf(verify, { needs: { drift: drift('true'), verified: { result: 'success', outputs: { reused: 'false' } } } }), true, 'nothing to reuse');
+  assert.equal(runsIf(verify, { needs: { drift: drift('false'), verified: skipped } }), false, 'no deploy');
+  assert.match(RELAY_DEPLOY, /\n {2}verify:\n {4}needs: \[drift, verified\]\n {4}if: [^\n]+\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}build: false\n\n/, 'the suite, as deploy.yml verifies it');
+
+  assert.deepEqual(jobNeeds(RELAY_DEPLOY, 'sweep'), ['drift'], 'the sweep starts beside the wait, not after it');
+  assert.equal(runsIf(jobIf(RELAY_DEPLOY, 'sweep'), { needs: { drift: drift('true') } }), true);
+  assert.equal(runsIf(jobIf(RELAY_DEPLOY, 'sweep'), { needs: { drift: drift('false') } }), false);
+  assert.match(RELAY_DEPLOY, /\n {2}sweep:\n {4}needs: drift\n {4}if: [^\n]+\n {4}uses: \.\/\.github\/workflows\/eg-sweep\.yml\n {4}with:\n {6}seeds: 500\n/);
+
+  const deploy = jobIf(RELAY_DEPLOY, 'deploy');
+  assert.deepEqual(jobNeeds(RELAY_DEPLOY, 'deploy'), ['drift', 'verified', 'verify', 'sweep']);
+  const deploys = (needs, cancelled = false) => runsIf(deploy, { needs, cancelled });
+  const reused = { result: 'success', outputs: { reused: 'true' } }, notReused = { result: 'success', outputs: { reused: 'false' } };
+  assert.equal(deploys({ drift: drift('false'), verified: skipped, verify: skipped, sweep: skipped }), true, 'nothing to deploy: the job only says so');
+  assert.equal(deploys({ drift: drift('true'), verified: reused, verify: skipped, sweep: ok }), true, 'deploy.yml\'s verify reused, the sweep passed');
+  assert.equal(deploys({ drift: drift('true'), verified: notReused, verify: ok, sweep: ok }), true, 'verified here, the sweep passed');
+  assert.equal(deploys({ drift: drift('true'), verified: reused, verify: skipped, sweep: failed }), false, 'a red sweep');
+  assert.equal(deploys({ drift: drift('true'), verified: notReused, verify: failed, sweep: ok }), false, 'a red suite');
+  assert.equal(deploys({ drift: drift('true'), verified: failed, verify: skipped, sweep: ok }), false, 'the wait itself failed, so nothing verified the commit');
+  assert.equal(deploys({ drift: drift('true'), verified: reused, verify: skipped, sweep: ok }, true), false, 'a cancelled run');
+  assert.equal(deploys({ drift: failed, verified: skipped, verify: skipped, sweep: skipped }), false, 'no drift answer');
 });
 
 test('ONE-VERIFY deploy.yml names the commit its verify passed on: `verified <commit>`, after verify, on the pinned commit (mutants: the job named without its commit; before the verify passed)', () => {
