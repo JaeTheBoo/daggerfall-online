@@ -54,7 +54,7 @@ test('DA6/REL1/REL3: the release\'s number is ONE variable - the tag and the sta
   assert.doesNotMatch(on, /paths:/, 'every merge, not a marker');
   // a release half uploaded is worse than one late - and AUDIT INSTALL L3-6: main pushes share one group (the newest
   // waiting merge is cut next), while a manual door is a group of its own that no merge cancels
-  assert.match(wf, /concurrency:\n  group: \$\{\{ github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' && 'release-desktop-main' \|\| format\('release-desktop-\{0\}', github\.run_id\) \}\}\n  cancel-in-progress: false/,
+  assert.match(wf, /concurrency:\n  group: \$\{\{ github\.event_name == 'workflow_run' && 'release-desktop-main' \|\| format\('release-desktop-\{0\}', github\.run_id\) \}\}\n  cancel-in-progress: false/,
     'a release half uploaded is worse than one late');
 });
 

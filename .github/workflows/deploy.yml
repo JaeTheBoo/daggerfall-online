@@ -55,6 +55,18 @@ jobs:
       ref: ${{ needs.main.outputs.sha }}
       build: false
 
+  # This merge's one verify. account-deploy.yml, started by the same push, finds this job by its name, which carries the
+  # commit verify checked, and deploys on it rather than verifying the commit again.
+  verified:
+    name: verified ${{ needs.main.outputs.sha }}
+    needs: [main, verify]
+    runs-on: ubuntu-latest
+    steps:
+      - name: The commit verify passed on
+        env:
+          COMMIT: ${{ needs.main.outputs.sha }}
+        run: echo "verify passed on $COMMIT"
+
   # CI-TIMES (2026-10-19): the shards' times this green run recorded, saved
   # for every later run's split (test-times.yml) - beside the publish, which
   # never waits on it

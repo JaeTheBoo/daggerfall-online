@@ -22,7 +22,7 @@
     "name": "RELHOST-the-host-tag-at-a-commit-it-lacks",
     "file": ".github/workflows/release-desktop.yml",
     "old": "          echo \"target=$BRANCH\" >> \"$GITHUB_OUTPUT\"\n",
-    "new": "          echo \"target=$GITHUB_SHA\" >> \"$GITHUB_OUTPUT\"\n",
+    "new": "          echo \"target=$RELEASE_COMMIT\" >> \"$GITHUB_OUTPUT\"\n",
     "tests": [
       "test/tooling/releasehost.test.js"
     ],

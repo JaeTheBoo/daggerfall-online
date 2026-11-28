@@ -108,20 +108,20 @@ test('release host: here, the tag is cut at the built commit; elsewhere, at its 
   const { bin, log } = stubGh();
   try {
     for (const repo of ['o/priv', 'O/Priv']) {
-      const here = runStep(script, bin, { RELEASE_REPO: repo, GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: 'mine' });
+      const here = runStep(script, bin, { RELEASE_REPO: repo, GITHUB_REPOSITORY: 'o/priv', RELEASE_COMMIT: sha, GH_TOKEN: 'mine' });
       assert.equal(here.status, 0, here.stderr);
       assert.deepEqual(here.outputs, { target: sha }, `${repo}: the commit the files were built from`);
     }
     assert.deepEqual(log(), [], 'here, nothing is asked');
-    const away = runStep(script, bin, { RELEASE_REPO: 'o/pub', GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: 'pat' });
+    const away = runStep(script, bin, { RELEASE_REPO: 'o/pub', GITHUB_REPOSITORY: 'o/priv', RELEASE_COMMIT: sha, GH_TOKEN: 'pat' });
     assert.equal(away.status, 0, away.stderr);
     assert.deepEqual(away.outputs, { target: 'trunk', elsewhere: 'true' }, 'the host\'s own default branch: this commit is not there');
     assert.deepEqual(log(), ['pat|api repos/o/pub --jq .default_branch']);
-    const bare = runStep(script, bin, { RELEASE_REPO: 'o/pub', GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: '' });
+    const bare = runStep(script, bin, { RELEASE_REPO: 'o/pub', GITHUB_REPOSITORY: 'o/priv', RELEASE_COMMIT: sha, GH_TOKEN: '' });
     assert.equal(bare.status, 1);
     assert.match(bare.stdout, /secrets\.RELEASE_TOKEN is not set/);
     for (const bad of ['pub', 'o/pub/x', 'o/pub";x', '']) {
-      assert.equal(runStep(script, bin, { RELEASE_REPO: bad, GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: 'pat' }).status, 1, JSON.stringify(bad));
+      assert.equal(runStep(script, bin, { RELEASE_REPO: bad, GITHUB_REPOSITORY: 'o/priv', RELEASE_COMMIT: sha, GH_TOKEN: 'pat' }).status, 1, JSON.stringify(bad));
     }
   } finally { rmSync(bin, { recursive: true, force: true }); }
 });
@@ -133,7 +133,7 @@ test('release host: a release published elsewhere leaves its tag here, at the bu
   const publish = RELEASE.indexOf('- name: Publish it whole'), tagHere = RELEASE.indexOf('- name: The tag here too');
   assert.ok(tagHere > publish, 'after the release is out');
   const script = runBlock(RELEASE, 'The tag here too, when the release went elsewhere');
-  const env = { GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: 'b'.repeat(40), TAG: 'app-v0.1.9', GH_TOKEN: 'mine' };
+  const env = { GITHUB_REPOSITORY: 'o/priv', RELEASE_COMMIT: 'b'.repeat(40), TAG: 'app-v0.1.9', GH_TOKEN: 'mine' };
   const { bin, log } = stubGh();
   try {
     const cut = runStep(script, bin, env);

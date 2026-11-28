@@ -42,12 +42,15 @@ build.
 
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release on every push to main, a pushed `app-v*` tag, or a dispatch
-with `release_tag`. A dispatch with no tag builds artifacts only, with `publish: null` and no update metadata.
+`.github/workflows/release-desktop.yml` cuts a release for every merge to main once `deploy.yml` has passed on it, for
+a pushed `app-v*` tag, or for a dispatch with `release_tag`. A dispatch with no tag builds artifacts only, with
+`publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
-   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id.
-2. `gate` runs `.github/workflows/verify.yml` on the release's commit.
+   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id,
+   and names the commit every job builds and tags: for a main release, the one the deploy verified and published.
+2. `gate` runs `.github/workflows/verify.yml` on the commit of a tag or a dispatch. A main release skips it, because
+   the deploy's run verified that commit already.
 3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
    game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
 4. `publish` runs only when every leg passed. It adds each download under its two older names (`alias`) and checks

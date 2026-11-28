@@ -1,0 +1,48 @@
+[
+  {
+    "name": "SWEEP-SAMPLE-always-the-sample",
+    "file": "test/sweepSample.mjs",
+    "old": "  return sampled ? sample : every;\n",
+    "new": "  return sample;\n",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ],
+    "note": "Main's verify would check only the sample, and nothing would check the rest."
+  },
+  {
+    "name": "SWEEP-SAMPLE-a-sample-the-sweep-lacks",
+    "file": "test/sweepSample.mjs",
+    "old": "    if (!every.includes(item)) throw",
+    "new": "    if (false) throw",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
+  },
+  {
+    "name": "SWEEP-SAMPLE-any-value-samples",
+    "file": "test/sweepSample.mjs",
+    "old": "process.env.TEST_SWEEP === 'sample'",
+    "new": "Boolean(process.env.TEST_SWEEP)",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
+  },
+  {
+    "name": "SWEEP-SAMPLE-the-shard-never-told",
+    "file": ".github/workflows/verify.yml",
+    "old": "          TEST_SWEEP: ${{ inputs.sample && 'sample' || '' }}\n",
+    "new": "          TEST_SWEEP: ''\n",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
+  },
+  {
+    "name": "SWEEP-SAMPLE-the-check-not-sampling",
+    "file": ".github/workflows/check.yml",
+    "old": "      sample: true\n",
+    "new": "      sample: false\n",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
+  }
+]
