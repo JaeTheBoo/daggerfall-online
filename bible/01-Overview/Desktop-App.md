@@ -78,11 +78,17 @@ by the owner, a member or a collaborator (`NOTES_AUTHORS`). A read that fails pu
 release whose tag holds the merge, and rewrites that release's notes (`renotes`). GitHub's generated list stays below.
 No patch-notes file may be committed (`PATCH_NOTES_PATH_RE`).
 
-**The release host.** Installed copies read their releases from `Lattymoy/daggerfall-js-source` by name
-(`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`). That repository must stay public.
-Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there with
-`secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because the
-built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
+**The release host.** Installed copies read their releases from `JaeTheBoo/dfo-online-releases` by name
+(`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,
+which the updater reads). The website's downloads link there too. That repository must stay public, and its Actions
+stay off. Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there
+with `secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because
+the built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
+
+**The old host.** Copies installed before the move ask `Lattymoy/daggerfall-js-source` for updates. Its newest release
+is the first one built to read the new host, so an old copy that updates moves across. No release is published there
+again, and that release stays its newest. The new host also carries the private servers' pinned release
+(`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag.
 
 **The public copy.** `.github/workflows/public-copy.yml` fills a new public repository by hand, and its Actions must
 be off. `seed` pushes main's tree as one commit with no history and no tags. It leaves out the bible, every
@@ -215,8 +221,9 @@ All Chromium switches go on before the app is ready.
 - DevTools stay in the installed app (Mac). `test/tooling/anticheat_devtools.test.js` holds this.
 - ARENA2 never enters the repo, the build or the installer. The shell reads the player's folder.
 - The appId `dev.daggerfalljs.app` never changes, or installed copies stop seeing updates.
-- The repository named `Lattymoy/daggerfall-js-source` stays public, keeps that name and is never archived. Installed
+- The repository named `JaeTheBoo/dfo-online-releases` stays public, keeps that name and is never archived. Installed
   copies ask it for every update, and accept downloads from it alone.
+- `Lattymoy/daggerfall-js-source` keeps the release that moves old copies to the new host as its newest.
 
 ## Daggerfall Unity
 

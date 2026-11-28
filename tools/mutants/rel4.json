@@ -129,7 +129,7 @@
     "name": "REL5-4-install-opens-the-page-of-eleven-files-again",
     "file": "index.html",
     "old": "<a class=\"plaque\" href=\"#desktop\">Install</a>",
-    "new": "<a class=\"plaque\" href=\"https://github.com/Lattymoy/daggerfall-js-source/releases/latest\">Install</a>",
+    "new": "<a class=\"plaque\" href=\"https://github.com/JaeTheBoo/dfo-online-releases/releases/latest\">Install</a>",
     "tests": [
       "test/tooling/rel4_release.test.js",
       "test/ui/enhanced/landing.test.js"
