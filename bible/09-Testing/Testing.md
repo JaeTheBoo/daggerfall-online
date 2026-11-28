@@ -33,11 +33,11 @@ a change from reaching them broken.
   commit that passed them passes again. A sweep of 500 seeds or more that passes marks its commit in the Actions cache,
   and the nightly skips a marked commit (`test/tooling/sweepmark.test.js`). A red sweep leaves no mark, so a red commit
   is swept again the next night.
-- **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, and `check.yml`'s `check`, run
-  where the repository variable `CI_RUNNER` says: the CI box's four runners (`dfo-ci`), or GitHub's own when it is
-  unset. Jobs that hold secrets stay on GitHub, and so does `reuse-verify.yml`'s wait, which would hold a box runner
-  idle while `deploy.yml` verifies. `bible/09-Testing/CI-Box.md` says how the box is set up, how to move CI back to
-  GitHub, and the game server's backups it keeps.
+- **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, `check.yml`'s `check` and the
+  patch-notes check run where the repository variable `CI_RUNNER` says: the CI box's four check runners (`dfo-ci`), or
+  GitHub's own when it is unset. Every job that holds a secret or builds what ships runs where `DEPLOY_RUNNER` says: the
+  box's six deploy runners (`dfo-deploy`), which never take a pull request's code. `bible/09-Testing/CI-Box.md` says
+  how the box is set up, how to move CI back to GitHub, and the game server's backups it keeps.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check takes only the
   sample: `check.yml` asks verify for `sample`, and the shards get `TEST_SWEEP=sample`. Main's verify, which gates

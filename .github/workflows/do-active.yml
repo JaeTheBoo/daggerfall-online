@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   read:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     # some twenty questions of a minute's bound each - a hung call never holds a runner for six hours
     timeout-minutes: 15
     defaults:

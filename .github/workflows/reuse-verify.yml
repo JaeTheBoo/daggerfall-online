@@ -2,7 +2,8 @@
 # by the same push calls this to reuse that verify rather than run the suite again: `reused` is true only when that job
 # passed for this commit. When deploy.yml's run ends without it (a newer push cancelled it, or the commit is red), never
 # comes, or takes more than 3 hours, `reused` is false and the caller verifies the commit itself. So does a run by hand.
-# The caller grants `actions: read`, which reading the run's jobs needs.
+# The caller grants `actions: read`, which reading the run's jobs needs. The wait holds a deploy runner, and the job it
+# waits for needs another, so the CI box keeps more deploy runners than jobs that wait (infra/ci/ci-box.sh).
 name: reuse verify
 
 on:
@@ -18,7 +19,7 @@ permissions:
 jobs:
   wait:
     name: deploy.yml's verify of this commit
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     permissions:
       actions: read
       contents: read

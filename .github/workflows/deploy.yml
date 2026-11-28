@@ -34,11 +34,14 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Every job here runs where the repository variable DEPLOY_RUNNER says: the CI box's deploy runners (label dfo-deploy),
+# which never run a pull request's code, or GitHub's own when the variable is unset. verify.yml's jobs run on the box's
+# check runners.
 jobs:
   # the one commit every job below verifies, builds and publishes: main's
   # head as this run began
   main:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
@@ -60,7 +63,7 @@ jobs:
   verified:
     name: verified ${{ needs.main.outputs.sha }}
     needs: [main, verify]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: The commit verify passed on
         env:
@@ -79,14 +82,16 @@ jobs:
 
   site:
     needs: main
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       account_version: ${{ steps.account.outputs.version }}
       account_base: ${{ steps.account.outputs.base }}
     steps:
       # Three checkouts, four builds and the 1.5 GB tar Pages uploads outgrow a hosted runner's free disk, and a runner
       # out of disk dies mid-upload without an error. The toolchains this job never uses go first; the room is logged.
+      # The CI box has the room, and no toolchains to clear.
       - name: Make room on the runner
+        if: runner.environment == 'github-hosted'
         run: |
           df -h / | tail -1
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
@@ -241,7 +246,7 @@ jobs:
 
   deploy:
     needs: [verify, site]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
