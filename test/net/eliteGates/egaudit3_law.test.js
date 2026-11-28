@@ -11,6 +11,7 @@ import { egHallOf, egCirclePlan, egFirstHallOf, egSpecDigest, EG_SPEC, EG_DECREE
 import { EG_LAWS, EG_LAW_KEEP_DAYS, egLawKnown } from '../../../src/net/eliteGates/egDurable.js';
 import { egSpanProof } from '../../../src/net/eliteGates/egSpanLaw.js';
 import { egBreachNew, egStateOf } from '../../../src/net/eliteGates/egBrain.js';
+import { sweepOver } from '../../sweepSample.mjs';
 
 /** The 800 halls THE LAW PIN hashes (test/net/eliteGates/egz_frag.test.js, test/net/eliteGates/eg6a_span.test.js): four seeds, two grounds, a hundred halls. */
 const hash = (law) => {
@@ -147,7 +148,8 @@ test('AUDIT EG III LAW 6 - INSIDE THE WIRE\'S BOUND, PROVEN (sections 9, 10.5): 
   let n = 0, longest = 0;
   // PIN MOVED (THE ASCENT - THE ROOMS, LAW 9 - 2026-10-16): spec law 8's halls, laid by the solver inside EG_RELAY_MAX; a LAW 9
   // hall's bound (x, z and y) and its tries are test/net/eliteGates/law9_rooms.test.js's
-  for (const { seed, h } of spans([1, 4, 5, 7, 21, 123, 190], 1, 20)) for (let geo = 0; geo <= 8; geo++) {
+  const seeds = sweepOver([1, 4, 5, 7, 21, 123, 190], [1, 190]);
+  for (const { seed, h } of spans(seeds, 1, 20)) for (let geo = 0; geo <= 8; geo++) {
     const spec = egHallOf(seed, h, geo, 8);
 
     n++;
@@ -156,5 +158,6 @@ test('AUDIT EG III LAW 6 - INSIDE THE WIRE\'S BOUND, PROVEN (sections 9, 10.5): 
     assert.ok(spec.laid <= EG_RELAY_MAX, `seed ${seed} hall ${h} ground ${geo}: laid by the solver (${spec.laid} tries)`);
     if (geo % 4 === 0) assert.ok(egSpanProof(spec).ok, `seed ${seed} hall ${h} ground ${geo}: proven`);
   }
-  assert.ok(n > 1000 && longest > 140, `${n} halls, the longest ${longest} m`);
+  // a seed's spans of its first twenty halls, under nine grounds, come to some 280 halls: the floor follows the seeds swept
+  assert.ok(n > 150 * seeds.length && longest > 140, `${n} halls over ${seeds.length} seeds, the longest ${longest} m`);
 });

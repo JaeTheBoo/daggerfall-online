@@ -15,6 +15,7 @@ import { EG_HAZARDS, EG_ECLIPSE_REACH_CM, EG_SET_PIECES, egEclipseShafts, egEcli
 import { EG_HERO_FRAGS } from '../../../src/net/eliteGates/egHeroFrags.js';
 import { egFightView, egWalkGraph } from '../../../src/net/eliteGates/egWalkGraph.js';
 import { egBreachNew } from '../../../src/net/eliteGates/egBrain.js';
+import { numbersFrom, sweepOver } from '../../sweepSample.mjs';
 
 /** THE LAW PIN's 800 halls (test/net/eliteGates/eghero_lay.test.js's own): four seeds, two grounds, a hundred halls. */
 const LAW_HALLS = [];
@@ -169,7 +170,7 @@ test('AUDIT EG V L5-5 THE SINKING STAIR\'S ISLAND (sections 8.9, 11.3: "Its cour
 
 test('AUDIT EG V L5-11 A SPAN\'S PASSAGES BY CIRCLE (section 11.4: "in circles 1-2 every span carries one passage; in circles 3-10, one or two; deeper, up to three"): from law 8 a forked span\'s way to the fork runs through a passage one span in two from circle 3 and every span from circle 11 (never under three ranks of the span decrees, whose sections take its room) - both roads pass through it - and deeper the Low Road\'s still ground is a second passage where the hall has room; every hall inside EG_HALL_LEN_MAX; law 7 laid one (mutants: no passage on the way to the fork; a trunk passage under three ranks of the span decrees; the deep spans\' way a passage one in two; the third never)', () => {
   const seen = {};
-  for (let seed = 1; seed <= 20; seed++) for (let c = 1; c <= 24; c++) for (const geo of c <= 1 ? [0] : [0, 1, 3, 8]) {
+  for (const seed of sweepOver(numbersFrom(1, 20), [1, 2])) for (let c = 1; c <= 24; c++) for (const geo of c <= 1 ? [0] : [0, 1, 3, 8]) {
     const h = 5 * (c - 1) + 2, s = egHallOf(seed, h, geo, 8);
     if (s.kind !== 'span') continue;
     const n = s.frags.filter((f) => f.cls === 'passage').length, extra = (geo % 3) + Math.floor(geo / 3);

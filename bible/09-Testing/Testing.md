@@ -28,6 +28,12 @@ a change from reaching them broken.
   (`test/tooling/oneverify.test.js`). A release from a tag or a dispatch, an account deploy run by hand, and one whose
   deploy run ended without verifying its commit each verify their own commit.
   A pull request that conflicts with its base runs no workflow: merge the base in before the push meant to be verified.
+- **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
+  (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check takes only the
+  sample: `check.yml` asks verify for `sample`, and the shards get `TEST_SWEEP=sample`. Main's verify, which gates
+  every deploy and release, and a contributor's machine take the whole list. A law pin never samples, because it
+  hashes every hall it lays (`test/tooling/sweepsample.test.js`). So a sweep that fails only outside its sample turns
+  main red, not its pull request.
 - **`npm run test:changed`** (`tools/testChanged.mjs`) runs the tests a change can move: files that changed, files that
   import a changed file at any depth, and files whose text names it. Changes are taken against the merge base with
   `origin/main`, plus staged, unstaged and untracked files. A change to `package.json`, the lockfile or `tsconfig.json`
@@ -104,6 +110,8 @@ reach its first check is as silent as one nobody ran, so a probe fails when a ch
 
 ## Open
 
+- Shard times are recorded from sampled and whole runs alike, so a file with a sampled sweep weighs less than it runs
+  on main, and main's shards come out less even than a pull request's.
 - The real-data pins encode the English retail data by value. A German install fails them on its own data, and they
   read file names literally, so a mixed-case install fails them too.
 - On a non-English install `src/systems/chargenSession.js` falls back to `CLASS_CAREERS` only for an empty class name,
