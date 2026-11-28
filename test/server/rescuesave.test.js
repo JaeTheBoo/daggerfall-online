@@ -927,7 +927,8 @@ test('STRANDED: a join that cannot read the realm\'s save keeps the copy behind 
   await sessionOf(other, c.id, theirs).checkpoint(JSON.stringify(save(13, 9)));
   const saves = acct.env.SAVES;
   acct.env.SAVES = null;   // the service's storage away: the save cannot be read
-  const failed = await openRealmBoot({ io: dev.io, id: c.id });
+  // no budget to wait the failure out: the boot would ask again for its whole five minutes on a real clock
+  const failed = await openRealmBoot({ io: dev.io, id: c.id, busyMaxMs: 0 });
   acct.env.SAVES = saves;
   assert.equal(failed.ok, false);
   assert.equal(readUnsent(dev.storage, c.id)?.missed, true, 'not dropped before the realm\'s save was read');

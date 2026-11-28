@@ -26,6 +26,7 @@ import { EG_FIGHT_EMPTY } from '../../../src/net/eliteGates/egLink.js';
 import { realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 import { registerSpireObjs } from '../../../src/systems/eliteGates/spireKit.js';
 import { EG_DRESS } from '../../../src/world/eliteGates/egBandArt.js';
+import { sweepOver } from '../../sweepSample.mjs';
 
 const SEEDS = [77, 0xbeef, 3, 0x51ee, 12345];
 /** Every hall over the seeds and twenty circles (the plain ground and one of each span decree), in law `law`. PIN MOVED (THE
@@ -186,7 +187,7 @@ test('EG-ZC THE FORGE KIT LAYS IT (section 11.2, spec law 5): every Forge Gut pa
 test('EG-ZC THE SHAFTS (sections 11.1-11.2): every Deepway of law 5 goes down by a shaft of its band\'s kit in place of its three bare ledges - the Caverns\' throat, the Mist Stair\'s pit, the Hollow Trunk\'s moon-bound branches, the Slag Chute onto its crusts; its rim and foot traversal ground (blows land on none), its flights each under a metre, its Drop at most 4.5 m onto its walled landing, its own crossing inside 15 s, marked a shaft for the walls; law 4\'s Deepway keeps its ledges (mutants: a shaft of another band\'s kit; a flight past the envelope; the shaft a fight floor)', () => {
   assert.deepEqual(EG_SHAFT_KITS.map((k) => [...k]), [['caverns'], ['mist'], ['gloam'], ['forge', 'deep']]);
   assert.deepEqual({ ...EG_SHAFT_NAMES }, { gloam: 'the Hollow Trunk', forge: 'the Slag Chute' });
-  for (const kit of ['caverns', 'mist', 'gloam', 'forge', 'deep']) for (const seed of [1, 5, 9]) {
+  for (const kit of ['caverns', 'mist', 'gloam', 'forge', 'deep']) for (const seed of sweepOver([1, 5, 9], [1])) {
     let st = seed;
     const r = () => { st = (Math.imul(st, 1103515245) + 12345) >>> 0; return st / 4294967296; };
     const Q = egFragShaft(kit, r);

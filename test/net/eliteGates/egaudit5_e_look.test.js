@@ -27,6 +27,7 @@ import { egRuinColumns } from '../../../src/world/eliteGates/egRuin.js';   // PI
 import { egFightFloors, egFloorPlan, EG_AURA_RING } from '../../../src/world/eliteGates/egTelegraph.js';
 import { realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 import { lookAt, perspective } from '../../../src/world/mat4.js';
+import { sweepOver } from '../../sweepSample.mjs';
 import {
   GateTelegraphRenderer, TELEGRAPH_FS_SPIRE, TELEGRAPH_KIND, TELEGRAPH_POOL_SPIRE, TELEGRAPH_POINTS_MAX, TELEGRAPH_REACH, TELEGRAPH_RING_REACH, TELEGRAPH_TICK_REACH, TELEGRAPH_TIGHT_PAD,
   telegraphBounds, telegraphStrip, telegraphQuadOver,
@@ -232,7 +233,7 @@ test('AUDIT EG V L5-16 THE LAMPS\' BUDGET (section 11.9: "At most 12 lamps stand
   // places and a ring's spread order over law 8's (given - test/egGive8.mjs), as this audit counted them - a LAW 9 circle's rooms
   // carry lamps of their own (a fragment's, kept first), so a court's ring beside a room is thinned where the room's stand
   // PIN MOVED (EG-PERFECT, spec law 10 - 2026-10-18): and over law 10's (the build's), law 9's drawn through THE SEAM
-  for (const law of [10, 9, 8]) for (const seed of [1, 2]) for (let c = 1; c <= 20; c++) {
+  for (const law of sweepOver([10, 9, 8], [10, 8])) for (const seed of sweepOver([1, 2], [1])) for (let c = 1; c <= 20; c++) {
     const geo = c <= 1 ? 0 : seed % 9;
     if (law === 8) egGive8(seed, [c], geo);
     egLawSeam(law === 9 ? 9 : EG_SPEC);

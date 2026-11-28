@@ -1,0 +1,77 @@
+[
+  {
+    "name": "ONE-VERIFY-any-verified-job",
+    "file": ".github/workflows/account-deploy.yml",
+    "old": "select(.name == \\\"verified $GITHUB_SHA\\\" and .conclusion == \\\"success\\\")",
+    "new": "select(.conclusion == \\\"success\\\")",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ],
+    "note": "A passed verify of another commit would stand in for this one."
+  },
+  {
+    "name": "ONE-VERIFY-an-ended-run-reused",
+    "file": ".github/workflows/account-deploy.yml",
+    "old": "[ \"$status\" != completed ] || answer false",
+    "new": "[ \"$status\" != completed ] || answer true",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ],
+    "note": "A deploy run cancelled before its verify finished would let the service deploy unverified."
+  },
+  {
+    "name": "ONE-VERIFY-a-hand-run-reusing",
+    "file": ".github/workflows/account-deploy.yml",
+    "old": "[ \"$GITHUB_EVENT_NAME\" = push ] || answer false \"a run by hand verifies its own commit\"",
+    "new": ":",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ]
+  },
+  {
+    "name": "ONE-VERIFY-the-job-named-without-its-commit",
+    "file": ".github/workflows/deploy.yml",
+    "old": "    name: verified ${{ needs.main.outputs.sha }}\n",
+    "new": "    name: verified\n",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ]
+  },
+  {
+    "name": "ONE-VERIFY-before-the-verify-passed",
+    "file": ".github/workflows/deploy.yml",
+    "old": "    needs: [main, verify]\n    runs-on: ubuntu-latest\n",
+    "new": "    needs: [main]\n    runs-on: ubuntu-latest\n",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ]
+  },
+  {
+    "name": "ONE-VERIFY-a-failed-deploy-released",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "(github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')",
+    "new": "(github.event.workflow_run.event == 'push')",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ]
+  },
+  {
+    "name": "ONE-VERIFY-the-newest-commit-built",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "          ref: ${{ github.event.workflow_run.head_sha || github.sha }}\n",
+    "new": "          ref: ${{ github.sha }}\n",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ],
+    "note": "For a workflow_run, github.sha is main's newest commit, which may be a later merge than the one deployed."
+  },
+  {
+    "name": "ONE-VERIFY-the-gate-dropped-for-a-tag",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "  gate:\n    if: github.event_name != 'workflow_run'\n",
+    "new": "  gate:\n    if: false\n",
+    "tests": [
+      "test/tooling/oneverify.test.js"
+    ]
+  }
+]

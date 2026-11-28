@@ -205,8 +205,8 @@
   {
     "name": "SCALE1-E-the-service-deploys-unverified",
     "file": ".github/workflows/account-deploy.yml",
-    "old": "  deploy:\n    needs: verify\n",
-    "new": "  deploy:\n",
+    "old": "    needs: [verified, verify]\n    if: ${{ !cancelled() && needs.verified.result == 'success' && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}\n",
+    "new": "    needs: [verified, verify]\n    if: ${{ !cancelled() }}\n",
     "tests": [
       "test/net/scale1.test.js"
     ]

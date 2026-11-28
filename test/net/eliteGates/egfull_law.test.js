@@ -15,6 +15,7 @@ import { egUnionHolds } from '../../../src/net/eliteGates/egFloor.js';   // PIN 
 import { runSpeed } from '../../../src/player/motor.js';
 import { GATE_COURT_BOUND } from '../../../src/net/wire.js';
 import { EG_FRAG_PIECES } from '../../../src/net/eliteGates/egFragLaw.js';
+import { sweepOver } from '../../sweepSample.mjs';
 
 const SEEDS = [77, 5, 0xbeef, 0x7fffffff, 12345];
 
@@ -119,7 +120,8 @@ test('EG-FULL THE DECREES (section 12): twenty, numbered 0-19 once each, five fa
 
 test('EG-FULL EVERY GROUND, EVERY GEO (sections 11 and 13.3): over seeds, twenty circles and the span decrees\' grounds, every hall runs no longer than EG_HALL_LEN_MAX inside the gate\'s bound, has its arrival plate, its door (a Court none), its foe on its fight floor, every spot inside the bound; a span\'s pieces its band\'s (Gale-Swept adding gusts); the same bytes asked twice (mutants: a lord\'s ground off its floor; a gale with no gust)', () => {
   let n = 0;
-  for (const seed of [77, 0xbeef, 3]) {
+  const seeds = sweepOver([77, 0xbeef, 3], [77]);
+  for (const seed of seeds) {
     for (let c = 1; c <= 20; c++) {
       for (const geo of [0, 1, 2, 4, 8]) {
         for (const s of egCircleSpecs(seed, c, geo)) {
@@ -139,7 +141,7 @@ test('EG-FULL EVERY GROUND, EVERY GEO (sections 11 and 13.3): over seeds, twenty
       }
     }
   }
-  assert.equal(n, 3 * 20 * 5 * 5);
+  assert.equal(n, seeds.length * 20 * 5 * 5);
   assert.equal(egHallOf(77, 12, 4), egHallOf(77, 12, 4));
   assert.notEqual(JSON.stringify(egHallOf(77, 2, 0)), JSON.stringify(egHallOf(77, 2, 1)), 'a decree changes the ground');
 });
