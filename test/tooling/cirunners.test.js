@@ -148,6 +148,28 @@ test('the trust rule itself: main, a release tag and a run by hand are trusted; 
   assert.equal(runsOnlyTrustedCode(workflowNamed('ste-notes.yml')), false, 'a pull request\'s own check');
 });
 
+test('the CI box carries what GitHub\'s runners carry and a job on the box calls without installing it: gh, and node for a job with no setup-node', () => {
+  const setup = readFileSync(CI_BOX_SETUP, 'utf8');
+  const jobsNeeding = { gh: [], node: [] };
+  for (const { file, text } of workflows) {
+    for (const job of jobsOf(text)) {
+      if (![...CHECK_RUNNERS, DEPLOY_RUNNER, RELEASE_BUILD_RUNNER].includes(job.runsOn)) continue;
+      const body = withoutComments(job.body);
+      if (/(^|[\s(;|&=$"])gh (api|release|run|pr|workflow)\b/m.test(body)) jobsNeeding.gh.push(`${file} ${job.name}`);
+      if (!/uses: actions\/setup-node@/.test(body) && /(^|[\s(;|&=$"])(node|npm|npx) /m.test(body)) {
+        jobsNeeding.node.push(`${file} ${job.name}`);
+      }
+    }
+  }
+  assert.ok(jobsNeeding.gh.includes('release-desktop.yml publish'), 'the release publishes with gh');
+  assert.ok(jobsNeeding.node.includes('release-desktop.yml version'), 'and reads its version with node');
+  assert.match(setup, /^GH_VERSION=\d+\.\d+\.\d+$/m);
+  assert.match(setup, /^ {2}dpkg -i "\$download_directory\/gh\.deb" >\/dev\/null$/m, `gh, for ${jobsNeeding.gh.join(', ')}`);
+  assert.match(setup, /^NODE_VERSION=\d+\.\d+\.\d+$/m);
+  assert.match(setup, /^for tool in node npm npx; do ln -sfn "\$node_directory\/bin\/\$tool" "\/usr\/local\/bin\/\$tool"; done$/m,
+    `node, for ${jobsNeeding.node.join(', ')}`);
+});
+
 test('the CI box sets up both kinds of runner under the labels the workflows name, each seeing only its own processes, with more deploy runners than jobs that wait', () => {
   const setup = readFileSync(CI_BOX_SETUP, 'utf8');
   assert.match(setup, /^RUNNER_LABEL=\$\{RUNNER_LABEL:-dfo-ci\}$/m);

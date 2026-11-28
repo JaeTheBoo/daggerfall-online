@@ -18,6 +18,10 @@ DEPLOY_RUNNER_COUNT=${DEPLOY_RUNNER_COUNT:-6}
 DEPLOY_RUNNER_LABEL=${DEPLOY_RUNNER_LABEL:-dfo-deploy}
 RUNNER_VERSION=2.338.2
 RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+GH_VERSION=2.106.0
+GH_SHA256=d76d387b8fe7619b9b7bfdf40883fa2b38f6e80cf773a3f4b1fcd5e8070ab346
+NODE_VERSION=22.23.5
+NODE_SHA256=cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
 SYSTEM_MEMORY_MB=4096
 SWAP_SIZE_GB=8
 [ "$(id -u)" = 0 ] || { echo "run it as root"; exit 1; }
@@ -31,6 +35,31 @@ cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
+
+echo "== gh and node"
+# GitHub's own runners carry both, and some jobs call them without installing them first: the desktop release's
+# version and publish jobs, and reuse-verify's wait. Without gh, that wait fails quietly and verifies again.
+installed_gh=$(gh --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)
+if [ "$installed_gh" != "$GH_VERSION" ]; then
+  download_directory=$(mktemp -d)
+  curl -fsSL -o "$download_directory/gh.deb" \
+    "https://github.com/cli/cli/releases/download/v$GH_VERSION/gh_${GH_VERSION}_linux_amd64.deb"
+  echo "$GH_SHA256  $download_directory/gh.deb" | sha256sum -c -
+  dpkg -i "$download_directory/gh.deb" >/dev/null
+  rm -rf "$download_directory"
+fi
+node_directory=/opt/node-v$NODE_VERSION
+if [ ! -x "$node_directory/bin/node" ]; then
+  download_directory=$(mktemp -d)
+  curl -fsSL -o "$download_directory/node.tar.xz" \
+    "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz"
+  echo "$NODE_SHA256  $download_directory/node.tar.xz" | sha256sum -c -
+  mkdir -p "$node_directory"
+  tar -xJf "$download_directory/node.tar.xz" -C "$node_directory" --strip-components=1 --no-same-owner
+  rm -rf "$download_directory"
+fi
+for tool in node npm npx; do ln -sfn "$node_directory/bin/$tool" "/usr/local/bin/$tool"; done
+echo "$(gh --version | head -n 1), node $(node --version)"
 
 echo "== firewall"
 ufw default deny incoming >/dev/null
