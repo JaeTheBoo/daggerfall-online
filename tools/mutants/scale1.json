@@ -223,8 +223,8 @@
   {
     "name": "SCALE1-E-the-relay-deploys-unverified",
     "file": ".github/workflows/relay-deploy.yml",
-    "old": "    needs: [drift, verify]\n",
-    "new": "    needs: [drift]\n",
+    "old": "    needs: [drift, verified, verify, sweep]\n",
+    "new": "    needs: [drift, verified, sweep]\n",
     "tests": [
       "test/net/scale1.test.js"
     ]

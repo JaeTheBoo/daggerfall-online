@@ -497,8 +497,8 @@
   {
     "name": "EG6A-the-relay-deployed-on-25",
     "file": ".github/workflows/relay-deploy.yml",
-    "old": "      build: false\n      sweep: 500\n",
-    "new": "      build: false\n      sweep: 25\n",
+    "old": "    uses: ./.github/workflows/eg-sweep.yml\n    with:\n      seeds: 500\n",
+    "new": "    uses: ./.github/workflows/eg-sweep.yml\n    with:\n      seeds: 25\n",
     "tests": [
       "test/tooling/eg6a_sweep.test.js"
     ]

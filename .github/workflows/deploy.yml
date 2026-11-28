@@ -55,8 +55,8 @@ jobs:
       ref: ${{ needs.main.outputs.sha }}
       build: false
 
-  # This merge's one verify. account-deploy.yml, started by the same push, finds this job by its name, which carries the
-  # commit verify checked, and deploys on it rather than verifying the commit again.
+  # This merge's one verify. account-deploy.yml and relay-deploy.yml, started by the same push, find this job by its
+  # name, which carries the commit verify checked (reuse-verify.yml), and deploy on it rather than verifying again.
   verified:
     name: verified ${{ needs.main.outputs.sha }}
     needs: [main, verify]
