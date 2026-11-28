@@ -8,8 +8,11 @@ the beta's characters safe if the game server is lost.
 ## Runners
 
 - **Four runners.** `runner1` to `runner4` are GitHub Actions runners for this repository, with the label `dfo-ci`.
-  Each is its own user without sudo and its own systemd service, pinned to 3 of the 12 CPUs with about 7 GB of memory.
-  `tools/testShards.mjs` sets `--test-concurrency` from the CPUs a process may use, so a shard keeps to its share.
+  Each is its own user without sudo and its own systemd service, pinned to 3 of the 12 CPUs. `tools/testShards.mjs`
+  sets `--test-concurrency` from the CPUs a process may use, so a shard keeps to its share.
+- **Memory.** A runner may use twice its share, about 14 GB, and the box has an 8 GB swap file as GitHub's runners do:
+  the build's bundler needs both at its peak. A job that runs out of memory fails on its own. Its runner stays up, and
+  a runner that exits comes back by itself.
 - **Which jobs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, and `check.yml`'s `check`, run on
   `${{ vars.CI_RUNNER || 'ubuntu-latest' }}`. The repository variable `CI_RUNNER=dfo-ci` sends them to the box. When
   the box is down, `gh variable delete CI_RUNNER` sends them back to GitHub at once.
