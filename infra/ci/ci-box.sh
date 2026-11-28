@@ -21,6 +21,7 @@ BACKUP_ROOT=/srv/backup
 BACKUP_PORT=8000
 BACKUP_CLIENT=${BACKUP_CLIENT:-dfo-beta}
 SYSTEM_MEMORY_MB=4096
+SWAP_SIZE_GB=8
 : "${GAME_SERVER_IP:?set GAME_SERVER_IP: only the game server may reach the backup store}"
 [ "$(id -u)" = 0 ] || { echo "run it as root"; exit 1; }
 script_dir=$(dirname "$(readlink -f "$0")")
@@ -48,6 +49,17 @@ echo "== fail2ban"
 systemctl enable --now fail2ban >/dev/null 2>&1
 systemctl is-active fail2ban
 
+echo "== swap"
+# GitHub's runners have swap, and the build's bundler leans on it at its peak; without it the build is killed.
+if [ ! -f /swapfile ]; then
+  fallocate -l "${SWAP_SIZE_GB}G" /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon --show=NAME --noheadings | grep -qx /swapfile || swapon /swapfile
+swapon --show
+
 echo "== runners"
 runner_archive=/opt/actions-runner/actions-runner-linux-x64-$RUNNER_VERSION.tar.gz
 if [ ! -f "$runner_archive" ]; then
@@ -65,8 +77,12 @@ rm -rf "$dependency_directory"
 cpu_count=$(nproc)
 cpus_per_runner=$((cpu_count / RUNNER_COUNT))
 memory_total_mb=$(($(awk '/^MemTotal:/ { print $2 }' /proc/meminfo) / 1024))
-memory_per_runner_mb=$(((memory_total_mb - SYSTEM_MEMORY_MB) / RUNNER_COUNT))
+memory_for_runners_mb=$((memory_total_mb - SYSTEM_MEMORY_MB))
+memory_per_runner_mb=$((memory_for_runners_mb / RUNNER_COUNT))
 [ "$cpus_per_runner" -ge 1 ] && [ "$memory_per_runner_mb" -ge 2048 ] || { echo "too small for $RUNNER_COUNT runners"; exit 1; }
+# A runner may take twice its share: one heavy job (the build) at a time fits, as the others use far less.
+memory_limit_mb=$((memory_per_runner_mb * 2))
+[ "$memory_limit_mb" -le "$memory_for_runners_mb" ] || memory_limit_mb=$memory_for_runners_mb
 for runner_number in $(seq 1 "$RUNNER_COUNT"); do
   runner_user=runner$runner_number
   runner_home=/srv/runners/$runner_user
@@ -88,11 +104,14 @@ for runner_number in $(seq 1 "$RUNNER_COUNT"); do
   limits_directory=/etc/systemd/system/$service_name.d
   limits_next=$(mktemp)
   # Node sizes its test pool from the CPUs a process may run on, so each runner's shard keeps to its own share.
+  # A job that runs out of memory fails on its own: the runner stays up, and comes back if it ever exits.
   cat > "$limits_next" <<EOF
 [Service]
 CPUAffinity=$first_cpu-$last_cpu
-MemoryMax=${memory_per_runner_mb}M
-MemorySwapMax=0
+MemoryMax=${memory_limit_mb}M
+OOMPolicy=continue
+Restart=always
+RestartSec=10
 EOF
   mkdir -p "$limits_directory"
   if cmp -s "$limits_next" "$limits_directory/limits.conf"; then
@@ -105,7 +124,7 @@ EOF
     systemctl enable "$service_name" >/dev/null 2>&1
     systemctl restart "$service_name"
   fi
-  echo "$runner_user: CPUs $first_cpu-$last_cpu, ${memory_per_runner_mb} MB, $(systemctl is-active "$service_name")"
+  echo "$runner_user: CPUs $first_cpu-$last_cpu, up to ${memory_limit_mb} MB, $(systemctl is-active "$service_name")"
 done
 
 echo "== backup store"
