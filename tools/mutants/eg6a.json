@@ -479,8 +479,8 @@
   {
     "name": "EG6A-the-sweep-left-out-of-verify",
     "file": ".github/workflows/verify.yml",
-    "old": "  sweep:\n    uses: ./.github/workflows/eg-sweep.yml\n",
-    "new": "  nosweep:\n    uses: ./.github/workflows/eg-sweep.yml\n",
+    "old": "  sweep:\n    needs: plan\n",
+    "new": "  nosweep:\n    needs: plan\n",
     "tests": [
       "test/tooling/eg6a_sweep.test.js"
     ]

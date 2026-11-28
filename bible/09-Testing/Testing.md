@@ -1,9 +1,9 @@
 # Testing
 
-The suite is Node's own test runner over every `*.test.js` under `test/`, each file in its own process. It runs on
-every pull request and before every deploy and release, split into shards that run at once. A test file says what it
-covers in its own titles and header comment; the suite counts itself. Players never meet it directly: it is what keeps
-a change from reaching them broken.
+The suite is Node's own test runner over every `*.test.js` under `test/`, each file in its own process. It runs whole
+before every deploy and release, split into shards that run at once; a pull request's check runs the part its change
+can move. A test file says what it covers in its own titles and header comment; the suite counts itself. Players never
+meet it directly: it is what keeps a change from reaching them broken.
 
 ## How the suite runs
 
@@ -13,17 +13,25 @@ a change from reaching them broken.
   names each failing test's file, line and reason at the end of the log, and on GitHub as an annotation and a summary.
 - **Shards.** `shardsOf` splits the files by recorded time, the longest first, each onto the lightest shard. Every file
   is in exactly one shard; a file with no recorded time weighs the median. `node tools/testShards.mjs 2/8` runs one
-  shard, `--list` prints it, `--plan 8` shows the split.
+  shard, `--list` prints it, `--plan 8` shows the split. `--affected` narrows any of them to the files a pull request
+  can move, and `--outputs 8` prints the plan a CI run reads.
 - **Times.** Each CI shard records its files' wall times (`--record`, `tools/fileTimes.mjs`). After a green run
   `.github/workflows/test-times.yml` merges them (`tools/testTimes.mjs --merge`) and saves them in the Actions cache.
-  The next run's `times` job finds the newest key and every shard restores that one key, so all eight split alike.
+  The next run's `times` job finds the newest key, and the plan and every shard restore that one key, so all split alike.
   With none saved the committed `tools/testTimes.json` is used. `npm run test:times` retakes it by hand on a quiet
   machine. Stale times only balance shards worse; they never leave a file out.
 - **CI's verify.** `.github/workflows/verify.yml` is the one check, as parallel jobs: lint and types, the suite in
-  eight shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Every job restores
-  `node_modules` from a cache keyed by `package-lock.json`. `check.yml` calls it on a pull request; its `check` job
-  runs `always()` and fails unless verify passed, because a skipped required check would count as a pass.
-  A pull request that conflicts with its base runs no workflow: merge the base in before the push meant to be verified.
+  shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Its `plan` job says how
+  many shards run and whether the sweep runs. Every job restores `node_modules` from a cache keyed by
+  `package-lock.json`. `check.yml` calls it on a pull request; its `check` job runs `always()` and fails unless verify
+  passed, because a skipped required check would count as a pass. A pull request that conflicts with its base runs no
+  workflow: merge the base in before the push meant to be verified.
+- **A pull request's tests.** `check.yml` asks verify for `affected`. The plan reads what the pull request's test merge
+  commit changes on its base and runs only the test files that change can move, the same choice as `test:changed`.
+  They run in as many shards as their recorded time fills, at most eight, and none when the change moves no test file.
+  The course sweep runs only when the change touches a file it imports or its workflows. A change to a file every test
+  leans on runs everything. Main's verify, which gates every deploy and release, runs every test file and the sweep.
+  So a test the choice misses turns main red, not its pull request (`test/tooling/prcheck.test.js`).
 - **One verify a merge.** `deploy.yml` verifies main's head before it publishes the site, and that is a merge's only
   verify. `release-desktop.yml` releases the commit once that run passed. `account-deploy.yml` and `relay-deploy.yml`
   wait for its verify through `.github/workflows/reuse-verify.yml` and reuse it (`test/tooling/oneverify.test.js`). The
@@ -45,13 +53,15 @@ a change from reaching them broken.
   hashes every hall it lays (`test/tooling/sweepsample.test.js`). So a sweep that fails only outside its sample turns
   main red, not its pull request.
 - **`npm run test:changed`** (`tools/testChanged.mjs`) runs the tests a change can move: files that changed, files that
-  import a changed file at any depth, and files whose text names it. Changes are taken against the merge base with
-  `origin/main`, plus staged, unstaged and untracked files. A change to `package.json`, the lockfile or `tsconfig.json`
-  runs everything. `--list` prints the choice.
+  import a changed file at any depth, files whose text names it, files that read a changed file's folder whole (they
+  quote its path, as `'tools/mutants'` or `'src'`), files that ask git for every tracked file (`git ls-files`), and the
+  gates. Changes are taken against the merge base with `origin/main`, plus staged, unstaged and untracked files; a
+  moved file counts as both its paths. A change to `package.json`, the lockfile, `tsconfig.json`, the selector or the
+  shard runner runs everything. `--list` prints the choice.
 - **`npm run gates`** runs the bible's gates: `test/bible/manifest.test.js`, `test/tooling/citeanchor.test.js`,
   `test/scenes/citedrift.test.js`, `test/tooling/mutantdrift.test.js`, `test/bible/audit18_bible_docs.test.js`,
-  `test/tooling/plaintext.test.js` and `test/tooling/tamrielwide.test.js`. They catch a cite or a mutant record a change
-  moved, which `test:changed` does not pick.
+  `test/tooling/plaintext.test.js`, `test/tooling/tamrielwide.test.js` and `test/tooling/commenttags.test.js`. They
+  read the whole tree against its references, a cite or a mutant record a change moved, so any change runs them.
 - **Before a push** (FAST-SUITE): `npm run lint`, `npm run types`, the gates, and `npm run test:changed`. When that is
   most of the suite, run the change's own test files and leave the rest to CI. `npm run check` (lint, types, the suite
   and the build, in series) is for when CI cannot run. `npm run lint` keeps a content-keyed cache.

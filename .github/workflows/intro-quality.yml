@@ -50,7 +50,7 @@ jobs:
       # 25 minutes in `apt-get update` and was cancelled before a probe ran)
       - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       # INTRO3 (2026-10-23, the owner): the intro's own tests, not `npm run check` in series - the whole suite had outgrown
-      # this job's 25 minutes and cancelled every run before its probes; verify.yml runs the whole gate on every PR
+      # this job's 25 minutes and cancelled every run before its probes; verify.yml runs the rest of the gate
       - name: The intro's own tests
         run: node --test test/ui/intro.test.js test/ui/intro4_film.test.js test/systems/intro3_score.test.js
       # INTRO-REVERT (2026-10-25): the theme is the recording again (src/assets/intro/theme.mp3), its landmarks decoded
