@@ -1,0 +1,3 @@
+# The owner reviews every change. With the "Protect main" ruleset's code owner
+# review on, a pull request to main merges only after the owner approves it.
+* @JaeTheBoo
