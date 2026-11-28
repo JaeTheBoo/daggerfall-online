@@ -28,6 +28,10 @@ a change from reaching them broken.
   (`test/tooling/oneverify.test.js`). A release from a tag or a dispatch, an account deploy run by hand, and one whose
   deploy run ended without verifying its commit each verify their own commit.
   A pull request that conflicts with its base runs no workflow: merge the base in before the push meant to be verified.
+- **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, and `check.yml`'s `check`, run
+  where the repository variable `CI_RUNNER` says: the CI box's four runners (`dfo-ci`), or GitHub's own when it is
+  unset. Jobs that hold secrets stay on GitHub. `bible/09-Testing/CI-Box.md` says how the box is set up, how to move
+  CI back to GitHub, and the game server's backups it keeps.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check takes only the
   sample: `check.yml` asks verify for `sample`, and the shards get `TEST_SWEEP=sample`. Main's verify, which gates
