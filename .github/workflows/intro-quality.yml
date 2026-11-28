@@ -32,9 +32,10 @@ concurrency:
 
 jobs:
   cinematic:
-    # INTRO3b: pinned, not `ubuntu-latest` - that label began handing out Ubuntu 26.04 on 2026-10-23, and Playwright 1.56
-    # refuses to install Chromium there ("does not support chromium on ubuntu26.04-x64"); the probes need its browser
-    runs-on: ubuntu-24.04
+    # A check runner on the CI box, since it runs a pull request's code; the box carries ffmpeg and Chromium's system
+    # libraries (infra/ci/ci-box.sh). Without the box, GitHub's Ubuntu 24.04: Playwright 1.56 has no Chromium for the
+    # 26.04 that `ubuntu-latest` hands out.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     # INTRO4: the film is twice INTRO2's length - the live probe plays it through in real time and the review render
     # draws it frame by frame on a software GPU
     timeout-minutes: 45
@@ -45,7 +46,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Only GitHub's own runners may use sudo, which installing Chromium's system libraries needs.
+      - run: npx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
       # INTRO3b: the runner image carries ffmpeg; apt is asked only where it does not (one run spent 15 of the job's
       # 25 minutes in `apt-get update` and was cancelled before a probe ran)
       - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)

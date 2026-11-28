@@ -37,7 +37,7 @@ a change from reaching them broken.
   patch-notes check run where the repository variable `CI_RUNNER` says: the CI box's four check runners (`dfo-ci`), or
   GitHub's own when it is unset. Every job that holds a secret or builds what ships runs where `DEPLOY_RUNNER` says: the
   box's six deploy runners (`dfo-deploy`), which never take a pull request's code. `bible/09-Testing/CI-Box.md` says
-  how the box is set up, how to move CI back to GitHub, and the game server's backups it keeps.
+  how the box is set up and how to move CI back to GitHub.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check takes only the
   sample: `check.yml` asks verify for `sample`, and the shards get `TEST_SWEEP=sample`. Main's verify, which gates
