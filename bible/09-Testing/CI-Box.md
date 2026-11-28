@@ -17,7 +17,7 @@ next job on that runner meets.
   runners do: the build's bundler needs both at its peak.
 - **Six deploy runners.** `deploy1` to `deploy6`, with the label `dfo-deploy`, take every job that holds a secret or
   builds what ships. They never take a pull request's code, so nothing a pull request leaves on a runner meets a
-  secret. Each may use any CPU and one share of memory, about 7 GB.
+  secret. Each may use any CPU, and as much memory as a check runner: the site's build is the check runners' build.
 - **Why six.** Many deploy jobs hold a runner while they wait for another job. Both `reuse-verify.yml` waits wait for
   `deploy.yml`'s `verified` job. The site's deploy waits for the account service's deploy, which waits for the relay's.
   The job being waited for needs a runner too. So there are more deploy runners than jobs that can wait at once.

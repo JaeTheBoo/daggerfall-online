@@ -143,9 +143,10 @@ for runner_number in $(seq 1 "$RUNNER_COUNT"); do
 done
 # The deploy runners take the jobs that hold secrets or build what ships, and never a pull request's code, so nothing
 # a pull request leaves on a runner meets a secret. Many of their jobs wait on another job, as the site's deploy waits
-# on the account service's, which needs a runner of its own. So there are many, each with one runner's memory.
+# on the account service's, which needs a runner of its own. So there are many. The site's build is the check
+# runners' build, so a deploy runner may take as much memory as a check runner.
 for runner_number in $(seq 1 "$DEPLOY_RUNNER_COUNT"); do
-  set_up_runner "deploy$runner_number" "$DEPLOY_RUNNER_LABEL" "" "$memory_per_runner_mb"
+  set_up_runner "deploy$runner_number" "$DEPLOY_RUNNER_LABEL" "" "$memory_limit_mb"
 done
 
 echo "== backup store"
