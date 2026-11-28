@@ -23,7 +23,10 @@ a change from reaching them broken.
   eight shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Every job restores
   `node_modules` from a cache keyed by `package-lock.json`. `check.yml` calls it on a pull request; its `check` job
   runs `always()` and fails unless verify passed, because a skipped required check would count as a pass. `deploy.yml`
-  verifies main's head before it publishes the site, and `release-desktop.yml`'s `gate` verifies the release's commit.
+  verifies main's head before it publishes the site, and that is a merge's only verify. `release-desktop.yml` releases
+  the commit once that run passed, and `account-deploy.yml` waits for its verify and reuses it
+  (`test/tooling/oneverify.test.js`). A release from a tag or a dispatch, an account deploy run by hand, and one whose
+  deploy run ended without verifying its commit each verify their own commit.
   A pull request that conflicts with its base runs no workflow: merge the base in before the push meant to be verified.
 - **`npm run test:changed`** (`tools/testChanged.mjs`) runs the tests a change can move: files that changed, files that
   import a changed file at any depth, and files whose text names it. Changes are taken against the merge base with

@@ -54,6 +54,11 @@ on:
   push:
     tags:
       - 'app-v*'
+  # A merge to main is released once deploy.yml has passed on it. That run verified the commit and published the site
+  # from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
     branches:
       - main
   workflow_dispatch:
@@ -76,7 +81,7 @@ permissions:
 # waiting run only, and a dispatch waiting behind a release was cancelled
 # by the next merge without a word.
 concurrency:
-  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release-desktop-main' || format('release-desktop-{0}', github.run_id) }}
+  group: ${{ github.event_name == 'workflow_run' && 'release-desktop-main' || format('release-desktop-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -94,16 +99,21 @@ jobs:
   # fails here. A tag name may carry quotes and `$` (git accepts
   # app-v1.2.3";touch${IFS}x;"), and the number is written into scripts
   # below - read from the environment there, and never anything but digits.
+  # A main release starts only from a pushed merge whose deploy passed. Every job below builds and tags `commit`: the
+  # one that deploy verified, which a later merge may already have passed on main by the time this runs.
   version:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.reltag.outputs.tag }}
       version: ${{ steps.reltag.outputs.version }}
       update: ${{ steps.reltag.outputs.update }}
       shell: ${{ steps.reltag.outputs.shell }}
+      commit: ${{ steps.reltag.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0   # REL3: the version is the commit count, which needs the whole history
           filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
           persist-credentials: false   # AUDIT INSTALL L1-1: nothing here pushes; no token is left in .git/config
@@ -116,7 +126,7 @@ jobs:
         run: |
           TAG="$RELEASE_TAG"
           if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then TAG="$GITHUB_REF_NAME"; fi
-          if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+          if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
             BASE=$(node -p "require('./app/package.json').version.split('.').slice(0,2).join('.')")
             TAG="app-v${BASE}.$(git rev-list --count HEAD)"
           fi
@@ -143,17 +153,21 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "update=$UPDATE" >> "$GITHUB_OUTPUT"
           echo "shell=$SHELL_ID" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "release tag: '${TAG:-<none - artifacts only>}'"
 
   # REL-FAST: the whole check before any leg packages - verify.yml's
-  # parallel jobs, pinned to the commit the legs build
+  # parallel jobs, pinned to the commit the legs build. A main release
+  # skips it: deploy.yml's run verified that commit already.
   gate:
+    if: github.event_name != 'workflow_run'
     uses: ./.github/workflows/verify.yml
     with:
       ref: ${{ github.sha }}
 
   build:
     needs: [version, gate]
+    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
@@ -174,6 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.version.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -296,9 +311,12 @@ jobs:
       # Set (vars.RELEASE_REPO), releases go there with secrets.RELEASE_TOKEN, so this repository
       # can be private while every copy players hold still finds its updates.
       RELEASE_REPO: ${{ vars.RELEASE_REPO || github.repository }}
+      # The commit the legs built. For a main release that is not GITHUB_SHA, which names main's newest commit.
+      RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.version.outputs.commit }}
           fetch-depth: 0   # the notes read the merges since the previous release's tag
           filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
           # AUDIT INSTALL L1-1: this job holds contents: write, and checkout writes its token into .git/config.
@@ -315,7 +333,7 @@ jobs:
         run: |
           [[ "$RELEASE_REPO" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::vars.RELEASE_REPO must be owner/name"; exit 1; }
           if [ "${RELEASE_REPO,,}" = "${GITHUB_REPOSITORY,,}" ]; then
-            echo "target=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            echo "target=$RELEASE_COMMIT" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           [ -n "$GH_TOKEN" ] || { echo "::error::releases go to $RELEASE_REPO, and secrets.RELEASE_TOKEN is not set"; exit 1; }
@@ -323,7 +341,7 @@ jobs:
           [ -n "$BRANCH" ] || { echo "::error::$RELEASE_REPO named no default branch"; exit 1; }
           echo "target=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "elsewhere=true" >> "$GITHUB_OUTPUT"
-          echo "releases go to $RELEASE_REPO, tagged at its $BRANCH; this repository keeps the tag at $GITHUB_SHA"
+          echo "releases go to $RELEASE_REPO, tagged at its $BRANCH; this repository keeps the tag at $RELEASE_COMMIT"
 
       - uses: actions/setup-node@v4
         with:
@@ -466,5 +484,5 @@ jobs:
             exit 0
           fi
           grep -q 'HTTP 404' here-error.txt || { cat here-error.txt >&2; exit 1; }
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
-          echo "tagged $TAG here at $GITHUB_SHA"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$RELEASE_COMMIT" --silent
+          echo "tagged $TAG here at $RELEASE_COMMIT"

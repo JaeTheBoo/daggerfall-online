@@ -77,7 +77,8 @@ test('FLOW1 the workflows: verify.yml is the one check - lint and the types, eve
   // REL-FAST (2026-10-15, Mac: "Yes, thats insanely slow" - a release spent 27.4 of its 33 minutes on `npm run check` in
   // series): the desktop release's gate is the same check, in parallel, on the commit its legs build
   const r = read('.github/workflows/release-desktop.yml');
-  assert.match(r, /\n {2}gate:\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}ref: \$\{\{ github\.sha \}\}\n/);
+  // a main release builds the commit deploy.yml's run verified, so only a tag or a dispatch runs the gate (oneverify)
+  assert.match(r, /\n {2}gate:\n {4}if: github\.event_name != 'workflow_run'\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}ref: \$\{\{ github\.sha \}\}\n/);
   assert.doesNotMatch(r, /run: npm run check/, 'never the serial check again');
   // INTRO3 (2026-10-23, the owner): the intro's workflow runs the intro's own tests before its probes - the serial check
   // had outgrown its 25 minutes and cancelled every run before a probe ran; verify.yml is the whole gate
