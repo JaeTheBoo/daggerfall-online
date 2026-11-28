@@ -12,10 +12,11 @@
   {
     "name": "REL4-2-publish-runs-when-a-leg-failed",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "    needs: [version, build]\n    if: needs.version.outputs.tag != ''\n",
-    "new": "    needs: [version, build]\n    if: always() && needs.version.outputs.tag != ''\n",
+    "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}\n",
+    "new": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' }}\n",
     "tests": [
-      "test/tooling/rel4_release.test.js"
+      "test/tooling/rel4_release.test.js",
+      "test/tooling/skipchain.test.js"
     ],
     "note": "always() drops the implicit success(): a dead Windows leg would publish a release with no Windows installer."
   },

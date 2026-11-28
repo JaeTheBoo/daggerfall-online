@@ -124,7 +124,9 @@ reach its first check is as silent as one nobody ran, so a probe fails when a ch
 - `tools/testTimes.mjs`, `tools/fileTimes.mjs` - recorded times; `tools/failSummary.mjs` - the failure summary
 - `tools/mutate.mjs`, `tools/mutants/` - mutation records and their judge
 - `test/dfuRoot.mjs`, `test/allocChild.mjs`, `test/allocSettle.mjs` - shared test helpers
-- `test/workflowIf.mjs` - runs a workflow job's `if:` on a case, so a pin tries a deploy's gate rather than reading it
+- `test/workflowIf.mjs` - runs a workflow job's `if:` on a case, so a pin tries a deploy's gate rather than reading it.
+  As on GitHub, an `if:` with no status function is skipped by a job skipped anywhere up its chain
+  (`test/tooling/skipchain.test.js`)
 - `test/tooling/flow1_ci.test.js` - every file in exactly one shard, the workflows' shard counts agree
 - `test/tooling/fastsuite.test.js`, `test/tooling/citimes.test.js`, `test/tooling/cifast_failsummary.test.js` - the
   runner, the recorded times, the failure summary

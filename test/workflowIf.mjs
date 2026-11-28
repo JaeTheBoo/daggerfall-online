@@ -30,13 +30,15 @@ export function jobNeeds(workflow, job) {
 
 /**
  * Whether a job with this `if:` runs. `needs` maps each job it needs to `{ result, outputs }`; a skipped job's outputs
- * read as ''. An `if:` with no status function runs only when every need passed and the run was not cancelled, as on
- * GitHub. An empty `if:` is that alone.
+ * read as ''. `ancestors` maps the jobs further up its chain, which its needs need, to `{ result }`. An `if:` with no
+ * status function runs only when every need and every ancestor passed and the run was not cancelled, as on GitHub:
+ * a job skipped anywhere up the chain skips it, even past a need that ran. An empty `if:` is that alone.
  * @param {string} expression
- * @param {{needs?: Record<string, {result: string, outputs?: Record<string, string>}>, inputs?: Record<string, unknown>,
- *   event?: string, cancelled?: boolean}} context
+ * @param {{needs?: Record<string, {result: string, outputs?: Record<string, string>}>,
+ *   ancestors?: Record<string, {result: string}>, inputs?: Record<string, unknown>, event?: string,
+ *   cancelled?: boolean}} context
  */
-export function runsIf(expression, { needs = {}, inputs = {}, event = 'push', cancelled = false } = {}) {
+export function runsIf(expression, { needs = {}, ancestors = {}, inputs = {}, event = 'push', cancelled = false } = {}) {
   const bare = expression.replace(/^\$\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const need = (name) => {
     if (!(name in needs)) throw new Error(`the case gives no result for needs.${name}`);
@@ -65,5 +67,6 @@ export function runsIf(expression, { needs = {}, inputs = {}, event = 'push', ca
   }
   const passed = Boolean(source.trim() ? new Function(`return (${source});`)() : true);
   if (STATUS_FUNCTION.test(bare)) return passed;
-  return !cancelled && Object.values(needs).every((n) => n.result === 'success') && passed;
+  const chainPassed = [...Object.values(needs), ...Object.values(ancestors)].every((job) => job.result === 'success');
+  return !cancelled && chainPassed && passed;
 }

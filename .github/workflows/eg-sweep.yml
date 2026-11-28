@@ -111,10 +111,11 @@ jobs:
         run: node tools/egSpanSolve.mjs --sweep --law9 --band ${{ matrix.band }} --seeds 25 --golden --part ${{ matrix.part }}/${{ matrix.parts }}
 
   # Every band passed 500 seeds or more on this commit: the mark the nightly looks for. A pull request's 25 leave none.
+  # A relay deploy's sweep skips `swept`, which would skip this job too unless its `if:` names the status itself.
   mark:
     name: mark this commit swept at 500 seeds
     needs: sweep
-    if: (inputs.seeds || 500) >= 500
+    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: The mark

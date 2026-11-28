@@ -78,5 +78,25 @@
       "test/tooling/cirunners.test.js"
     ],
     "why": "a pull_request_target that checks out the pull request trusted to run on a deploy runner"
+  },
+  {
+    "name": "CI-RUNNERS-no-gh-on-the-box",
+    "file": "infra/ci/ci-box.sh",
+    "old": "  dpkg -i \"$download_directory/gh.deb\" >/dev/null\n",
+    "new": "",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the release publish job and reuse-verify wait calling a gh the box does not have"
+  },
+  {
+    "name": "CI-RUNNERS-no-node-on-the-box",
+    "file": "infra/ci/ci-box.sh",
+    "old": "for tool in node npm npx; do ln -sfn \"$node_directory/bin/$tool\" \"/usr/local/bin/$tool\"; done\n",
+    "new": "",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the release version job calling a node the box does not have"
   }
 ]

@@ -165,8 +165,9 @@ test('REL4: the workflow - one number, legs that only build, one publish gated o
   assert.doesNotMatch(build, /action-gh-release|gh release|releases\//, 'a leg publishes NOTHING');
   assert.match(build, /uses: actions\/upload-artifact@v4[\s\S]*name: desktop-\$\{\{ matrix\.os \}\}/, 'it hands its files on');
   assert.match(publish, /needs: \[version, build\]/, 'publish waits for the WHOLE matrix');
-  assert.match(publish, /if: needs\.version\.outputs\.tag != ''/, 'and only when there is a release to cut (no always(): a failed leg skips it)');
-  assert.doesNotMatch(publish, /always\(\)|failure\(\)|cancelled\(\)/);
+  assert.match(publish, /if: \$\{\{ !cancelled\(\) && needs\.version\.outputs\.tag != '' && needs\.build\.result == 'success' \}\}/,
+    'only when there is a release to cut and every leg passed (a failed leg skips it, a skipped gate does not)');
+  assert.doesNotMatch(publish, /always\(\)|failure\(\)/);
   assert.match(publish, /uses: actions\/download-artifact@v4[\s\S]*pattern: desktop-\*[\s\S]*merge-multiple: true/);
   const check = publish.indexOf('desktopRelease.mjs check release'), stage = publish.indexOf('uses: softprops/action-gh-release@');
   assert.ok(check > 0 && stage > check, 'the set is checked before anything is staged');
