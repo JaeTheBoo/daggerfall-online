@@ -21,8 +21,8 @@
   {
     "name": "SWEEP-MARK-a-pull-requests-25-marked",
     "file": ".github/workflows/eg-sweep.yml",
-    "old": "    if: (inputs.seeds || 500) >= 500\n",
-    "new": "    if: (inputs.seeds || 500) >= 25\n",
+    "old": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}\n",
+    "new": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 25 }}\n",
     "tests": [
       "test/tooling/sweepmark.test.js"
     ],
@@ -31,7 +31,7 @@
   {
     "name": "SWEEP-MARK-a-red-sweep-marked",
     "file": ".github/workflows/eg-sweep.yml",
-    "old": "    if: (inputs.seeds || 500) >= 500\n",
+    "old": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}\n",
     "new": "    if: ${{ !cancelled() && (inputs.seeds || 500) >= 500 }}\n",
     "tests": [
       "test/tooling/sweepmark.test.js"
