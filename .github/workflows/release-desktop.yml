@@ -301,7 +301,9 @@ jobs:
   # partial release is ever cut.
   publish:
     needs: [version, build]
-    if: needs.version.outputs.tag != ''
+    # A main release skips `gate`, and GitHub skips a job whose `if:` names no status when any job up its chain was
+    # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
+    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: write
