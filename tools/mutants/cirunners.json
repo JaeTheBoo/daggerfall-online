@@ -78,5 +78,35 @@
       "test/tooling/cirunners.test.js"
     ],
     "why": "a pull_request_target that checks out the pull request trusted to run on a deploy runner"
+  },
+  {
+    "name": "CI-RUNNERS-chromium-package-missing",
+    "file": "infra/ci/ci-box.sh",
+    "old": " libnss3 ",
+    "new": " ",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "a package Playwright installs for Chromium missing from the CI box, so the intro's probes cannot start the browser"
+  },
+  {
+    "name": "CI-RUNNERS-intro-sudo-on-the-box",
+    "file": ".github/workflows/intro-quality.yml",
+    "old": "npx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium",
+    "new": "npx playwright install --with-deps chromium",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the intro's workflow asks for sudo on a check runner, which has none"
+  },
+  {
+    "name": "CI-RUNNERS-intro-left-on-github",
+    "file": ".github/workflows/intro-quality.yml",
+    "old": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}\n",
+    "new": "    runs-on: ubuntu-24.04\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the intro's probes back on GitHub's runners, which the box no longer needs"
   }
 ]
