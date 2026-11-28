@@ -1,0 +1,95 @@
+# The watch's alerts. Both boxes evaluate the same rules over both boxes, so either one shows an alert about the
+# other. Nothing sends them anywhere yet: they show on Grafana's "Boxes" dashboard and in its alert list.
+groups:
+  - name: boxes
+    rules:
+      - alert: BoxUnreachable
+        expr: up{job=~"node-.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }} answers no metrics: the box, its exporter or the line to it is down."
+
+      - alert: WatchStalled
+        expr: time() - dfo_units_written_seconds > 120
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: dfo-ops-units has not written its services and ports for over two minutes."
+
+      - alert: ServiceFailed
+        expr: node_systemd_unit_state{state="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.name }} failed. journalctl -u {{ $labels.name }} says why."
+
+      - alert: ServiceStopped
+        # A oneshot service ends by design, and a disabled one is meant to be off.
+        expr: dfo_unit_active == 0 and on(box, unit) dfo_unit_info{enabled="enabled", kind!="oneshot"}
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.unit }} starts at boot but is not running."
+
+      - alert: ServiceRestarting
+        expr: increase(dfo_unit_restarts_total[15m]) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: systemd restarted {{ $labels.unit }} more than 3 times in 15 minutes."
+
+      - alert: EndpointDown
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} at {{ $labels.instance }} does not answer, seen from {{ $labels.probed_from }}."
+
+      - alert: DiskFilling
+        expr: >
+          node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"} < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.mountpoint }} has under 10% free."
+
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }} has under 10% of its memory free."
+
+      - alert: RaidDegraded
+        # Each box mirrors its two disks. One lost disk leaves the box running, with nothing left to lose.
+        expr: node_md_disks_required - ignoring(state) node_md_disks{state="active"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.device }} is missing a disk. Ask OVH to replace it."
+
+      - alert: BackupLate
+        expr: time() - node_systemd_timer_last_trigger_seconds{name="dfo-backup.timer"} > 2 * 3600
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: the hourly backup has not run for over two hours."
+
+      - alert: BackupUpkeepLate
+        expr: time() - node_systemd_timer_last_trigger_seconds{name="dfo-backup-upkeep.timer"} > 27 * 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: the backup upkeep has not run for over a day."

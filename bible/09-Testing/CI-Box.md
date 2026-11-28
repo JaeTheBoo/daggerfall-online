@@ -79,7 +79,8 @@ from `backup-client.sh install` first (see below). Its first backup waits until 
 
 ## Open
 
-- A failed backup or upkeep sends no alert yet. `systemctl --failed` on either box shows it.
+- A failed or late backup or upkeep is an alert on both boxes' dashboards (`Box-Watch.md`), but nothing sends
+  it anywhere yet.
 - Deploys to the beta game server are still made by hand. A deploy that waits for green CI needs the beta's branch
   green first.
 - All the backups live with one provider. A copy off OVH, such as an R2 bucket, would survive the loss of the account.
