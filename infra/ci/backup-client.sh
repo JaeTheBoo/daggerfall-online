@@ -103,7 +103,7 @@ EOF
   echo "== timer"
   cat > /etc/systemd/system/dfo-backup.service <<'EOF'
 [Unit]
-Description=DFO backup: the game server's state to the CI box's store
+Description=Daggerfall Online backup: the game server's state to the CI box's store
 Wants=network-online.target
 After=network-online.target
 
@@ -115,7 +115,7 @@ IOSchedulingClass=idle
 EOF
   cat > /etc/systemd/system/dfo-backup.timer <<'EOF'
 [Unit]
-Description=DFO backup, every hour
+Description=Daggerfall Online backup, every hour
 
 [Timer]
 OnCalendar=hourly

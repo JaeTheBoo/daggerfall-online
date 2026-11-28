@@ -168,7 +168,7 @@ fi
 # erase its own history. Thinning old snapshots happens here, as the store's user.
 cat > /etc/systemd/system/dfo-backup-store.service <<EOF
 [Unit]
-Description=DFO backup store: the game server's restic repository, append-only
+Description=Daggerfall Online backup store: the game server's restic repository, append-only
 Wants=network-online.target
 After=network-online.target
 
@@ -192,7 +192,7 @@ echo "== backup upkeep"
 install -m 755 "$script_dir/backup-upkeep.sh" /usr/local/sbin/dfo-backup-upkeep
 cat > /etc/systemd/system/dfo-backup-upkeep.service <<EOF
 [Unit]
-Description=DFO backup upkeep: thin old snapshots, read some back, restore the newest
+Description=Daggerfall Online backup upkeep: thin old snapshots, read some back, restore the newest
 
 [Service]
 Type=oneshot
@@ -209,7 +209,7 @@ EOF
 # the game's quietest hours, night across the Americas
 cat > /etc/systemd/system/dfo-backup-upkeep.timer <<'EOF'
 [Unit]
-Description=DFO backup upkeep, once a day
+Description=Daggerfall Online backup upkeep, once a day
 
 [Timer]
 OnCalendar=*-*-* 10:00:00 UTC
