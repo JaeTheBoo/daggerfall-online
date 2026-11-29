@@ -3,7 +3,8 @@
 // game is opened here. With none it draws the Bay's authored shape instead, which is a sketch and says so.
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 import { PakFile } from '../../src/formats/pakFile.js';
-import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT, regionOfPolitic } from '../../src/formats/mapsTables.js';
+import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+import { regionOfPolitic } from '../../src/formats/politicRegion.js';
 import { borderChains, regionCentroids } from '../../src/ui/ink/mapLines.js';
 import { seaDistance } from '../../src/ui/intro/introMap.js';
 import { isLocalHost } from './session.js';

@@ -13,6 +13,8 @@ import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
 import { PakFile, PAK_WIDTH, PAK_HEIGHT } from '../../src/formats/pakFile.js';
 import { REGION_NAMES } from '../../src/formats/mapsTables.js';
+import { regionOfPolitic } from '../../src/formats/politicRegion.js';
+import { MapsFile } from '../../src/formats/mapsFile.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK', 'MAPS.BSA'].every((name) => existsSync(join(ARENA2, name)));
@@ -208,4 +210,12 @@ test('on the player\'s own pictures the page draws the game\'s own lines and han
   assert.ok(shared / pageBorderPoints.length > 0.8, `the borders are the held map's own (${shared} of ${pageBorderPoints.length})`);
   const [worldX, worldY] = pictureToWorld(...ink.provinces.find((province) => province.name === provinceByKey('Morrowind').name).at);
   assert.equal(placeWords(worldX, worldY), provinceByKey('Morrowind').name);
+});
+
+test("the page's region rule is MapsFile's, for every value POLITIC.PAK can hold", () => {
+  const regionOfMapsFile = (politicIndex) => MapsFile.prototype.getRegionIndexAt.call({ getPoliticIndex: () => politicIndex }, 0, 0);
+  for (let politicIndex = 0; politicIndex < 256; politicIndex++) {
+    assert.equal(regionOfPolitic(politicIndex), regionOfMapsFile(politicIndex), `politic value ${politicIndex}`);
+  }
+  assert.deepEqual([regionOfPolitic(64), regionOfPolitic(233), regionOfPolitic(3)], [31, 16, 0], 'the sea coast, the bad value, out of range');
 });

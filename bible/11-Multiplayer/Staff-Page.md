@@ -32,7 +32,8 @@ draws the coast, the province borders and the names with the held map's own func
 and names a place past the Bay from the trace. Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK`
 from the game's store (`bayLand.js`): the game's water rule, and each region's dashed border and name. A browser that
 never opened the game draws the authored shape, and the map says it is a sketch. Dots and rooms stand under the
-servers' own fit either way.
+servers' own fit either way. The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
+`MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
 **The Actions tab** (`staff/app/actionsTab.js`) lists, each row with the acts it offers (`actionsModel.js`):
 

@@ -46,7 +46,7 @@
   },
   {
     "name": "WWR-the-clamp-the-bays",
-    "file": "src/formats/mapsTables.js",
+    "file": "src/formats/mapsFile.js",
     "old": "if (result < 0 || result >= REGION_NAMES.length) result = 0;",
     "new": "if (result < 0 || result >= 62) result = 0;",
     "tests": [

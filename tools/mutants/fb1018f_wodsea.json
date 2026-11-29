@@ -31,9 +31,9 @@
   },
   {
     "name": "WOD-SEA-TEST-the-sea-is-no-region",
-    "file": "src/formats/mapsTables.js",
-    "old": "  let result = politicIndex === 64 ? 31 : politicIndex - 128;",
-    "new": "  let result = politicIndex === 64 ? 0 : politicIndex - 128;",
+    "file": "src/formats/mapsFile.js",
+    "old": "    let result = politicIndex === 64 ? 31 : politicIndex - 128;",
+    "new": "    let result = politicIndex === 64 ? 0 : politicIndex - 128;",
     "tests": [
       "test/world/worldOfDaggerfall/fb1018f_wodsea.test.js"
     ],

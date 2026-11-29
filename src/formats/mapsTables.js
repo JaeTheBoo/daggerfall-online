@@ -119,19 +119,6 @@ export const REGION_NAMES = Object.freeze([
   ...PROVINCE_REGION_NAMES,
 ]);
 
-/**
- * The region a POLITIC.PAK value names. High Rock's sea coast (64) is the one value below the +128 band, 105 is a
- * known bad value for the Wrothgarian Mountains, and anything out of range reads as region 0. A province's region
- * past the Bay is in range.
- * @param {number} politicIndex
- */
-export function regionOfPolitic(politicIndex) {
-  let result = politicIndex === 64 ? 31 : politicIndex - 128;
-  if (result === 105) result = 16;
-  if (result < 0 || result >= REGION_NAMES.length) result = 0;
-  return result;
-}
-
 /** Region races from FALL.EXE (0 = Breton, 1 = Redguard). Used for townsfolk names. The value is DFU's Races less one
  *  (PlayerGPS.GetRaceOfCurrentRegion: `(Races)(race + 1)`) and, for these two, its name bank (MapsFile.GetNameBankOfRegion).
  *  WW-R: a province's people after them - Breton, Redguard, Nord, Dark Elf, High Elf, Wood Elf, Khajiit, Argonian - and
