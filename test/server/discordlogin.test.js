@@ -246,7 +246,9 @@ function cardOn(/** @type {any} */ S) {
   const waits = [];
   const flow = AccountFlow({ io: { fetch: (/** @type {any} */ u, /** @type {any} */ i) => S.fetch(u, i), base: 'https://accounts.invalid' }, storage, wait: () => new Promise((done) => waits.push(() => done(undefined))) });
   const until = async (/** @type {() => boolean} */ so) => {
-    for (let i = 0; i < 500 && !so(); i++) await new Promise((r) => setImmediate(r));
+    // bounded by time, not by turns: WebCrypto works off the loop, and a busy machine needs more turns than a quiet one
+    const end = Date.now() + 10_000;
+    while (!so() && Date.now() < end) await new Promise((r) => setImmediate(r));
     assert.ok(so(), 'the card got there');
   };
   const followed = (/** @type {string} */ code) => {
@@ -389,4 +391,69 @@ test("the beta's config names Aedra as the role whose holders are admins, among 
   assert.deepEqual(discordLoginOf(vars)?.admins, [...BETA_DISCORD.admins]);
   // a Discord application with no admins named writes no such line
   assert.equal(betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA] }).some((l) => l.startsWith('DISCORD_ADMIN_ROLES')), false);
+});
+
+test('signed in through Discord, a player takes an account that has a password, and the account they leave closes', async () => {
+  const S = await standService();
+  const old = await S.registered('Livehand');
+  Object.assign(S.env, ON);
+  discord.people.taker = { id: '800000000000000041', username: 'taker', name: 'Taker', roles: [QA] };
+  const fresh = (await signIn(S, 'taker', { ticked: true })).finished.body;
+  const claim = (/** @type {any} */ body, /** @type {string} */ secret) => S.call('/v1/account/claim', body, secret);
+
+  for (const body of [{ handle: 'Livehand', password: 'not the one at all' }, { handle: 'Nobodyhere', password: 'a good long one' }, { handle: 'Taker', password: 'a good long one' }]) {
+    const r = await claim(body, fresh.secret);
+    assert.deepEqual([r.status, r.body.error], [401, 'bad-login'], `${body.handle}: a wrong password, a name nobody holds and an account with no password are one answer`);
+  }
+  assert.equal((await claim({ handle: 'Livehand', password: 'a good long one' }, old.secret)).status, 403, 'an account no Discord account stands behind takes nothing');
+
+  const took = await claim({ handle: 'Livehand', password: 'a good long one', label: 'test' }, fresh.secret);
+  assert.deepEqual([took.status, took.body.id, took.body.name], [200, old.id, 'Livehand']);
+  assert.equal((await account(S, took.body.secret)).status, 200, 'the account taken acts on its new session');
+  assert.equal((await account(S, fresh.secret)).status, 401, 'the account left is signed out');
+  assert.equal((await account(S, old.secret)).status, 401, 'and so is every session the account taken had');
+  const again = await signIn(S, 'taker');
+  assert.deepEqual([again.finished.status, again.finished.body.id], [200, old.id], 'Discord opens the account taken from then on');
+
+  discord.people.second = { id: '800000000000000042', username: 'second', name: 'Second', roles: [QA] };
+  const second = (await signIn(S, 'second', { ticked: true })).finished.body;
+  const taken = await claim({ handle: 'Livehand', password: 'a good long one' }, second.secret);
+  assert.deepEqual([taken.status, taken.body.error], [409, 'claim-taken'], 'another Discord account cannot take it');
+  assert.equal(S.env.DB._raw.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').get('800000000000000042').player, second.id);
+});
+
+test('with Discord sign-in off, there is no account to take', async () => {
+  const S = await standService();
+  const g = await S.guest();
+  const r = await S.call('/v1/account/claim', { handle: 'Anyone', password: 'a good long one' }, g.secret);
+  assert.deepEqual([r.status, r.body.error], [404, 'not-found']);
+});
+
+test("the game's card: signed in through Discord, a player uses a live account by its name and password", async () => {
+  const S = await standService();
+  await S.registered('Cardhand');
+  Object.assign(S.env, ON);
+  discord.people.cara = { id: '800000000000000043', username: 'cara', name: 'Cara', roles: [QA] };
+  const { flow, storage, until, followed, ask } = cardOn(S);
+  await flow.start();
+  flow.learnWays();
+  await until(() => flow.discord.only);
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  assert.equal(await flow.discordSignIn(), true);
+  await followed('cara');
+  ask();
+  await until(() => flow.stage === 'in');
+  assert.equal(flow.account.handle, 'Cara');
+
+  flow.go('claim');
+  flow.set('handle', 'Cardhand');
+  flow.set('password', 'not the one at all');
+  assert.equal(await flow.submit(), false);
+  assert.equal(flow.stage, 'claim', 'a wrong password stays on the card, and says so');
+  assert.ok(flow.error);
+  flow.set('password', 'a good long one');
+  assert.equal(await flow.submit(), true);
+  assert.deepEqual([flow.stage, flow.account.handle, flow.note], ['in', 'Cardhand', 'Discord now opens this account.']);
+  assert.equal((await account(S, storedSession(storage).secret)).status, 200, 'the session kept is the account taken');
 });

@@ -153,3 +153,10 @@ The account is an ordinary one, named after its Discord name, with no password. 
 documents are ticked. `discord_signins` holds each account's Discord account. The beta's values are in
 `infra/beta/betaConfigs.mjs`. Its application keeps a secret, `DISCORD_CLIENT_SECRET` in the secrets file
 (`Hosting.md`, The Discord client secret). Without it, or with a wrong one, Discord refuses every sign-in.
+
+**Taking an account that has a password.** A player signed in through Discord may take an account by its name and
+password at `/v1/account/claim` (`claimAccount`), such as their account copied from live to the beta. Their row in
+`discord_signins` moves onto that account, and both accounts are signed out everywhere. The account they leave keeps
+its rows but has no way in. The password spends sign-in's own allowance. An account another Discord account already
+opens is refused `claim-taken`. Where Discord is the only way in, the signed-in card offers it as "Use a live account"
+(the `claim` stage of `ui/accountFlow.js`).

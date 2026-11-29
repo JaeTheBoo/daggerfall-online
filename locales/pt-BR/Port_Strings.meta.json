@@ -64,6 +64,11 @@
   "tr": "a64bcebd319a",
   "by": "claude-in-session"
  },
+ "account.card.act.claim": {
+  "en": "7e0c16df74c5",
+  "tr": "95659d684d5e",
+  "by": "claude-in-session"
+ },
  "account.card.act.close": {
   "en": "bbfa773e5a63",
   "tr": "7b2006fd7af8",
@@ -147,6 +152,11 @@
  "account.card.agree": {
   "en": "fc77c05b40e0",
   "tr": "17118bef0533",
+  "by": "claude-in-session"
+ },
+ "account.card.blurb.claim": {
+  "en": "3e475db97bb7",
+  "tr": "8679c7cc8baf",
   "by": "claude-in-session"
  },
  "account.card.blurb.code": {
@@ -472,6 +482,11 @@
  "account.flow.aurumPack": {
   "en": "63690dec55d3",
   "tr": "63690dec55d3",
+  "by": "claude-in-session"
+ },
+ "account.flow.claimed": {
+  "en": "45249f9632ca",
+  "tr": "858983f0b823",
   "by": "claude-in-session"
  },
  "account.flow.effectRemoved": {
@@ -1547,6 +1562,11 @@
  "account.refusal.chaptersClosed": {
   "en": "94444e3460c5",
   "tr": "2d842b48bbb4",
+  "by": "claude-in-session"
+ },
+ "account.refusal.claimTaken": {
+  "en": "bc12f1938026",
+  "tr": "f2a0a0d60bc7",
   "by": "claude-in-session"
  },
  "account.refusal.clientUpdate": {

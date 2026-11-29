@@ -181,6 +181,11 @@ export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, rea
     get blurb() { return t('account.card.blurb.discord', 'Open Discord and say yes there. Then come back: this card signs you in by itself.'); },
   },
   discordNew: { get tag() { return accountTag(); }, get title() { return t('account.card.act.createAccount', 'Create account'); }, blurb: '' },
+  claim: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.card.act.claim', 'Use a live account'); },
+    get blurb() { return t('account.card.blurb.claim', 'Type the name and password of your live account. Discord then opens that account here, and the account you are in now closes.'); },
+  },
 });
 
 /** The button each stage submits with, and what the card offers beside
@@ -193,6 +198,7 @@ export const STAGE_ACTS = Object.freeze({   // L10N4: the button's word a getter
   password: { get submit() { return t('account.card.act.changePassword', 'Change password'); }, back: 'in' },
   codes: { get submit() { return t('account.card.act.makeCodes', 'Make new codes'); }, back: 'in' },   // RECOVERY-SET
   discordNew: { get submit() { return t('account.card.act.discord', 'Sign in with Discord'); }, back: 'out' },
+  claim: { get submit() { return t('account.card.act.claim', 'Use a live account'); }, back: 'in' },
 });
 
 /**
@@ -302,7 +308,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     // `current-password` offers the stored one. Left unset, browsers
     // guess - and a guess that fills the CURRENT password into the NEW
     // password box is a player locked out by their own manager.
-    if (key === 'password') input.autocomplete = flow.stage === 'login' ? 'current-password' : 'new-password';
+    if (key === 'password') input.autocomplete = flow.stage === 'login' || flow.stage === 'claim' ? 'current-password' : 'new-password';
     else if (key === 'confirm') input.autocomplete = 'new-password';
     else if (key === 'oldPassword') input.autocomplete = 'current-password';
     else if (key === 'handle') input.autocomplete = 'username';
@@ -379,7 +385,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
 
   function paint() {
     const stage = STAGES.includes(flow.stage) ? flow.stage : 'out';
-    if (stage === 'out' && !waysAsked) {
+    // signed in too: where Discord is the only way in, the signed-in card offers a live account
+    if ((stage === 'out' || stage === 'in') && !waysAsked) {
       waysAsked = true;
       flow.learnWays?.(); // never waited on: the card is drawn now, and again if the answer differs
     }
@@ -730,6 +737,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       } else {
         acts.append(act(t('account.card.act.giveUsername', 'Give it a username'), () => flow.go('register'), { primary: true, disabled: busy, key: 'username' }));
       }
+      // where Discord is the only way in, a player brings the account they hold on the live realm
+      if (flow.discord?.only) acts.append(act(t('account.card.act.claim', 'Use a live account'), () => flow.go('claim'), { disabled: busy, key: 'claim' }));
       acts.append(act(busy ? t('account.card.act.signingOut', 'Signing out…') : t('account.card.act.signOut', 'Sign out'), () => flow.signOut(false), { disabled: busy, key: 'signout' }));
       acts.append(act(t('account.card.act.signOutAll', 'Sign out everywhere'), () => flow.signOut(true), { disabled: busy, key: 'signout-all' }));
     } else if (stage === 'code') {

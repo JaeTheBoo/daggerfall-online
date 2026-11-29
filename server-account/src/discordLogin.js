@@ -5,7 +5,8 @@
 // holds one of the roles the config names: every other way is refused, and an account acts only while Discord's
 // word on its role is fresh. Gone stale, the service asks Discord again itself with the refresh token Discord gave,
 // kept sealed under the service's own key; Discord's access token is used once and never kept.
-import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate } from './accounts.js';
+import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate, clearRate } from './accounts.js';
+import { verifyPassword } from './password.js';
 import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
 import { bannedAnswer } from './safety.js';
@@ -329,6 +330,47 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
   if (path === DISCORD_FINISH_PATH) return finish(ctx, body);
   if (await overRate(ctx, `ip:${ip}`, 60)) return { status: 429, body: { error: 'rate' } };
   return start(ctx, cfg, body);
+}
+
+/** The path a player signed in through Discord brings an account of their own to, by its name and password. */
+export const DISCORD_CLAIM_PATH = '/v1/account/claim';
+
+/**
+ * A player signed in through Discord takes an account that has a password, such as one copied from another realm:
+ * their Discord sign-in moves onto it, both are signed out everywhere, and the one left keeps its rows but has no way
+ * in. The password spends sign-in's own allowance. `claim-taken` where another Discord account already opens it.
+ * Answers `{ status, body }`, the body a session for the account taken.
+ * @param {{ db: any, subtle: SubtleCrypto, rand: any, nowS: number }} ctx @param {any} env
+ * @param {{ id: string }} player the account signed in now @param {any} body `{ handle, password, label }`
+ */
+export async function claimAccount(ctx, env, player, body) {
+  if (!discordLoginOf(env)) return { status: 404, body: { error: 'not-found' } };
+  const { db, subtle, nowS } = ctx;
+  const lc = String(body?.handle ?? '').toLowerCase();
+  if (!lc || typeof body?.password !== 'string') return { status: 400, body: { error: 'body' } };
+  if (await overRate(ctx, `login:${lc}`)) return { status: 429, body: { error: 'rate' } };
+  if (!(await db.prepare('SELECT 1 FROM discord_signins WHERE player = ?').bind(player.id).first())) return { status: 403, body: { error: 'discord-only' } };
+  const target = await db.prepare('SELECT * FROM players WHERE handle_lc = ?').bind(lc).first();
+  // the derivation runs for a name nobody holds too, so the clock does not tell which names exist
+  const ok = await verifyPassword(body.password, target?.password ?? null, { subtle });
+  if (!target || !ok) return { status: 401, body: { error: 'bad-login' } };
+  await clearRate(ctx, `login:${lc}`);
+  if (isBanned(target, nowS)) return { status: 403, body: bannedAnswer(target) };
+  if (target.id !== player.id) {
+    let moved = null;
+    try {
+      moved = await db.prepare('UPDATE discord_signins SET player = ? WHERE player = ? AND NOT EXISTS (SELECT 1 FROM discord_signins WHERE player = ?)').bind(target.id, player.id, target.id).run();
+    } catch (e) {
+      if (!/UNIQUE|constraint/i.test(String(/** @type {any} */ (e)?.message ?? e))) throw e;
+    }
+    if (!moved?.meta?.changes) return { status: 409, body: { error: 'claim-taken' } };
+    await db.batch([
+      db.prepare('UPDATE players SET discord_admin = (SELECT discord_admin FROM players WHERE id = ?) WHERE id = ?').bind(player.id, target.id),
+      db.prepare('DELETE FROM sessions WHERE player_id IN (?, ?)').bind(player.id, target.id),
+    ]);
+  }
+  const session = await openSession(ctx, target.id, typeof body.label === 'string' ? body.label : null);
+  return { status: 200, body: { id: target.id, name: displayName(target), kind: accountKind(target), ...session } };
 }
 
 /**

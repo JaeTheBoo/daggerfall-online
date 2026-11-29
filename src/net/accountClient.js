@@ -1032,6 +1032,7 @@ const REFUSAL_WORDS = {
   'discord-role': () => t('account.refusal.discordRole', 'That Discord account has no role that opens this realm.'),
   'discord-down': () => t('account.refusal.discordDown', 'Discord did not answer. Try again in a moment.'),
   'discord-state': () => t('account.refusal.discordState', 'That sign-in ran out. Start again.'),
+  'claim-taken': () => t('account.refusal.claimTaken', 'Another Discord account already opens that account.'),
   'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`
@@ -1171,7 +1172,7 @@ export function forgetSessionPass() { _pass = { secret: null, pass: null }; }
 /** AUDIT PLAN-1000 E2: the calls whose answer moves what a pass says - a guest registered under the same secret is a pass's
  *  handle changed (a guest's pass answered `mail-needs-account` for four minutes), and a sign-in, a recovery, a new guest,
  *  a sign-out or a password changed move the session itself. */
-const PASS_MOVES = new Set(['/v1/auth/register', '/v1/auth/login', '/v1/auth/recover', '/v1/auth/guest', '/v1/auth/logout', '/v1/account/password', '/v1/auth/discord/finish']);
+const PASS_MOVES = new Set(['/v1/auth/register', '/v1/auth/login', '/v1/auth/recover', '/v1/auth/guest', '/v1/auth/logout', '/v1/account/password', '/v1/auth/discord/finish', '/v1/account/claim']);
 /** AUDIT PLAN-1000 E7: a call that timed out or was aborted reached a service that let its header through - the pass stays
  *  (the heartbeat's own timeout, under the very overload the pass is for, would otherwise cost the next call its lookup). */
 export const passKeptThrough = (/** @type {any} */ e) => e?.name === 'TimeoutError' || e?.name === 'AbortError';
@@ -1398,6 +1399,10 @@ export const readAccount = (io) => call(io, '/v1/account');
  *  device; this one stays. */
 export const changePassword = (io, oldPassword, password) =>
   call(io, '/v1/account/password', { oldPassword, password });
+
+/** `{ id, name, kind, sessionId, secret }`: the account this name and password open, now opened by the Discord sign-in
+ *  this device is in, and a session for it. */
+export const claimAccount = (io, handle, password, label = null) => call(io, '/v1/account/claim', { handle, password, label });
 
 /** RECOVERY-SET: a NEW set of recovery codes, behind the password and
  *  one current code (AUDIT RECOVERY-SET A1) - `{ recoveryCodes,
