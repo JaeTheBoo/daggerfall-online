@@ -2,8 +2,8 @@
   {
     "name": "HELD-OUT-save-reads-the-pack-alone",
     "file": "src/systems/save/save.js",
-    "old": "  snap.items = [...(entity.items ?? []), ...heldOutOf(entity)].map((it) => ({ ...it }));",
-    "new": "  snap.items = (entity.items ?? []).map((it) => ({ ...it }));",
+    "old": "  snap.items = [...(entity.items ?? []), ...heldOutOf(entity)].map(savedPackItem);",
+    "new": "  snap.items = (entity.items ?? []).map(savedPackItem);",
     "tests": [
       "test/systems/rpt1026_items.test.js"
     ]

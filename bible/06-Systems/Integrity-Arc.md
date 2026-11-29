@@ -21,6 +21,9 @@ impossible piece, or a copy that keeps its id, to another player through the ser
   The account service asks it of every item in a realm checkpoint, a listing, a trade and a vault deposit
   (`server-account/src/judge.js`); the client asks it of every item a peer hands it, through
   `src/systems/loot/loot.js` `validLootItem`. A finding is a proof: the law holds only rules every producer keeps.
+- **A worn mark names a real slot.** A save never writes a worn mark outside the equip table, such as -1
+  (`src/systems/save/save.js` `savedPackItem`), and a load drops one (`src/systems/equip.js` `fillEquipTable`). The game
+  reads any mark as worn, so such a piece was in no slot: hidden from the pack and the doll, and refused by the law.
 - **Ids and the ledger** (`src/systems/item/itemIds.js`, `server-account/src/ledger.js`): each piece has an id. A copy
   locks the copied piece, never the character.
 - **The verdict** (`server-account/src/verdict.js`) is written in the same batch as the checkpoint. A held character
@@ -102,6 +105,7 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - `test/server/autohold.test.js` - timed holds and locked pieces
 - `test/scenes/foeforge.test.js` - a forged foe frame against an honest one
 - `test/systems/hackedgold.test.js` - letters and prices on a peer's word
+- `test/systems/strayequipslot.test.js` - a worn mark outside the equip table, on load and on save
 
 ## Open
 
@@ -109,4 +113,6 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - A magic item whose bounds live in ARENA2 data (MAGIC.DEF, SPELLS.STD) is bounded by the budget and ids, not proven by
   the law.
 - A forged sender can still stand a frame's worth of plain foes; each sender is counted apart.
+- Something in play writes a worn mark of -1 on a two-handed weapon. The save and the load drop it, but the writer is
+  not found.
 - A class foe's level and weapon, and which foe is a champion, are the owner's word.
