@@ -168,5 +168,15 @@
     "tests": [
       "test/staff/staffcharacters_page.test.js"
     ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-trail-asked-again",
+    "file": "staff/app/actionsModel.js",
+    "old": "copy?.char_id === characterId && copy?.trail_at == null",
+    "new": "copy?.char_id === characterId",
+    "why": "a revoke asks for a trail the service already holds",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
   }
 ]

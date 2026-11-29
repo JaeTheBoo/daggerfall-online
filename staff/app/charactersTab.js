@@ -6,7 +6,7 @@ import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
 import { trendCard } from './trendChart.js';
 import {
-  MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
+  MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs,
 } from './actionsModel.js';
 
@@ -279,13 +279,26 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
     const warning = h('p', { class: 'warning', text: 'Revoke removes this piece from the player for good. It can never be put back.' });
     const seen = h('p', { class: 'dim', text: `${look.data.piece?.name ?? item.name}, worth ${wholeWords(look.data.worth)} gold${look.data.contested ? ', and the ledger contests it' : ''}.` });
     const note = textField('Note', 'Why it goes for good');
-    openForm(slot, [note], 'Revoke for good', async (values) =>
-      acted(
+    // a copy mark of this character's own needs its trail written before the service takes the revoke
+    const needsTrail = trailNeeded(look.data, id);
+    const trail = choiceField('Trail found', TRAIL_FINDINGS, 'copier');
+    openForm(slot, needsTrail ? [trail, note] : [note], 'Revoke for good', async (values) => {
+      if (!values.Note) {
+        setStatus(refusalWords('staff-note'), true);
+        return false;
+      }
+      if (needsTrail) {
+        const checked = await staff.call('/v1/staff/contested/trail', { uid: look.data.key, char: id, found: values['Trail found'], note: values.Note });
+        if (!checked.ok) {
+          setStatus(refusalWords(checked.error), true);
+          return false;
+        }
+      }
+      return acted(
         await staff.call('/v1/staff/item/revoke', { id, at: [item.li, item.i], seq: look.data.seq ?? seq, confirm: true, note: values.Note, ...(look.data.contested ? { trail: true } : {}) }),
         `${item.name} is gone for good.`,
-      ),
-      [warning, seen],
-    );
+      );
+    }, needsTrail ? [warning, seen, h('p', { class: 'dim', text: 'The ledger marks this character with a copy of it. Say what its trail showed.' })] : [warning, seen]);
   }
 
   // ═══ ACTS ON THE CHARACTER AND ITS ACCOUNT ═══

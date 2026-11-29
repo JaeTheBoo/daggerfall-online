@@ -10,6 +10,20 @@ export const BAN_DAYS = Object.freeze([1, 3, 7, 30, 0]);
 export const TREND_DAYS = Object.freeze([1, 7, 30]);
 /** The most characters a Message may hold (server-account/src/staffMessage.js). */
 export const MESSAGE_MAX = 200;
+/** What a trail check found (server-account/src/staffCensus.js /v1/staff/contested/trail). */
+export const TRAIL_FINDINGS = Object.freeze([
+  { key: 'copier', words: 'They copied it' },
+  { key: 'innocent', words: 'They did nothing wrong' },
+  { key: 'unclear', words: 'Not clear' },
+]);
+
+/**
+ * Whether revoking a piece first needs its trail written: the service refuses the revoke while this character holds
+ * a copy mark of its own on the piece with no trail check (staffRealm.js trailRefused). `look` is the revoke preview.
+ * @param {any} look @param {string} characterId
+ */
+export const trailNeeded = (look, characterId) =>
+  !!look?.contested && typeof look?.key === 'string' && Array.isArray(look?.trail?.copies) && look.trail.copies.some((copy) => copy?.char_id === characterId && copy?.trail_at == null);
 
 /** The service's refusals, in plain words. A word not here is shown as the service said it. */
 const REFUSALS = Object.freeze({
@@ -24,7 +38,7 @@ const REFUSALS = Object.freeze({
   protected: 'This account is protected from that act.',
   'admin-sanction': 'An Admin laid this. Only an Admin can lift it.',
   'not-banned': 'This account is not banned.',
-  'staff-trail': "Check this piece's trail in the staff panel first.",
+  'staff-trail': "Write what this piece's trail showed first.",
   'staff-reason': 'Pick a reason.',
   'staff-note': 'Write a note.',
   'staff-no-piece': 'That piece is no longer on the character.',

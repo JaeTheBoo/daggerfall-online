@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   refusalWords, doorGate, standingWords, holdWords, clickId, countWords, characterLine, locationWords, characterActs,
   itemCardLines, trendGraphs, MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX,
+  TRAIL_FINDINGS, trailNeeded,
 } from '../../staff/app/actionsModel.js';
 import { createStaffDoor, keptSession, GAME_DOOR_PATH, STAFF_SESSION_HEADER, STAFF_TOKEN_KEY } from '../../staff/app/staffDoor.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
@@ -192,4 +193,15 @@ test('made-up answers stand in for the list, a record, its trends and pieces, an
   assert.equal((await door.call('/v1/staff/item/revoke', { id: resting[0].id, at: [0, 1] })).data.piece.name, 'Steel Cuirass', 'a revoke shows its piece first');
   assert.deepEqual((await door.call('/v1/staff/item/hold', { id: resting[0].id, at: [0, 0] })).data, { ok: true });
   assert.equal(nobody.asked.length, 0);
+});
+
+test("a revoke asks for the trail only where this character's own copy mark has none, as the service refuses it", () => {
+  const look = (copies, more = {}) => ({ contested: true, key: 'piece-key', trail: { copies }, ...more });
+  assert.equal(trailNeeded(look([{ char_id: 'r1', at: 1, trail_at: null }]), 'r1'), true, 'its own mark, unchecked');
+  assert.equal(trailNeeded(look([{ char_id: 'r1', at: 1, trail_at: 5 }]), 'r1'), false, 'its own mark, checked');
+  assert.equal(trailNeeded(look([{ char_id: 'r2', at: 1, trail_at: null }]), 'r1'), false, "another character's mark");
+  assert.equal(trailNeeded(look([{ char_id: 'r1', trail_at: null }], { contested: false }), 'r1'), false, 'not contested');
+  assert.equal(trailNeeded(look([{ char_id: 'r1', trail_at: null }], { key: null }), 'r1'), false, 'no ledger key to check');
+  assert.equal(trailNeeded(null, 'r1'), false);
+  assert.deepEqual(TRAIL_FINDINGS.map((finding) => finding.key), ['copier', 'innocent', 'unclear']);
 });
