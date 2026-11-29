@@ -385,8 +385,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
 
   function paint() {
     const stage = STAGES.includes(flow.stage) ? flow.stage : 'out';
-    // signed in too: where Discord is the only way in, the signed-in card offers a live account
-    if ((stage === 'out' || stage === 'in') && !waysAsked) {
+    // signed in through Discord on this device too: where Discord is the only way in, that card offers a live account
+    if ((stage === 'out' || (stage === 'in' && flow.discordFirst === false)) && !waysAsked) {
       waysAsked = true;
       flow.learnWays?.(); // never waited on: the card is drawn now, and again if the answer differs
     }
