@@ -34,6 +34,14 @@ const memStorage = () => {
 const ticks = async (n = 30) => {
   for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r));
 };
+/** Until `so` holds, bounded by time and not by turns: the home's WebCrypto works off the loop, and a busy machine
+ *  needs more turns than a quiet one. It waits on the home's answers, not on what they pay, so a wrong payment
+ *  still fails. */
+const until = async (/** @type {() => boolean} */ so, ms = 10_000) => {
+  const end = Date.now() + ms;
+  while (!so() && Date.now() < end) await new Promise((r) => setImmediate(r));
+  assert.ok(so(), 'the home answered');
+};
 
 /** A realm character's page entity with `gold` coins and the pack's `items`. */
 function entityOf({ gold = 0, items = [], id = CI } = {}) {
@@ -43,7 +51,7 @@ function entityOf({ gold = 0, items = [], id = CI } = {}) {
 }
 
 /** A home that works the station acts out by the home's own rule on the page's save, places its numbered change as a
- *  session places it, and keeps what it took by id. `asked` holds each act asked. */
+ *  session places it, and keeps what it took by id. `asked` holds each act asked, `answered` counts those it answered. */
 function stationHome(entity, ci = CI) {
   let n = 0;
   /** @type {unknown} */
@@ -54,20 +62,28 @@ function stationHome(entity, ci = CI) {
     lost: null,
     ca: 0,
     /** @type {string[]} */ asked: [],
+    answered: 0,
     async act(/** @type {string} */ k, /** @type {any} */ a, settle = (/** @type {any} */ r) => r) {
-      home.asked.push(k);
-      if (byId.has(a.i)) return settle({ ...byId.get(a.i), ...(await stationKeptVoucher({ VAULT_KEY: KEY }, ci, clock, k, a.i)) }, false);
-      const save = JSON.parse(JSON.stringify(snapshotPlayer(entity)));
-      const r = await stationAnswer({ VAULT_KEY: KEY }, ci, k, a, save, clock);
-      if (!r.ok) return settle({ ok: false, why: r.why }, false);
-      const own = { ...r.own, n: ++n };
-      placeChange(entity, own);
-      home.ca = n;
-      clock = stationKeptMark(clock, k, a, a.i, r.own);
-      byId.set(a.i, { ok: true, set: {}, own });
-      return settle({ ok: true, set: {}, own, ...(r.v ? { v: r.v } : {}) }, false);
+      try {
+        return await answer(k, a, settle);
+      } finally {
+        home.answered++;
+      }
     },
   };
+  async function answer(/** @type {string} */ k, /** @type {any} */ a, /** @type {(r: any, x: boolean) => any} */ settle) {
+    home.asked.push(k);
+    if (byId.has(a.i)) return settle({ ...byId.get(a.i), ...(await stationKeptVoucher({ VAULT_KEY: KEY }, ci, clock, k, a.i)) }, false);
+    const save = JSON.parse(JSON.stringify(snapshotPlayer(entity)));
+    const r = await stationAnswer({ VAULT_KEY: KEY }, ci, k, a, save, clock);
+    if (!r.ok) return settle({ ok: false, why: r.why }, false);
+    const own = { ...r.own, n: ++n };
+    placeChange(entity, own);
+    home.ca = n;
+    clock = stationKeptMark(clock, k, a, a.i, r.own);
+    byId.set(a.i, { ok: true, set: {}, own });
+    return settle({ ok: true, set: {}, own, ...(r.v ? { v: r.v } : {}) }, false);
+  }
   return home;
 }
 
@@ -189,9 +205,11 @@ test('station fees: a refusal gives the fee back once, and says so once (mutants
   const { refusalSig } = await import('../../src/net/stationLaw.js');
   const rs = await refusalSig(KEY, CI, st.v.split('.')[0]);
   book.refund(st.v, rs);
+  await until(() => home.answered === 2);
   await ticks();
   assert.equal(e.goldPieces, 100);
   book.refund(st.v, rs);
+  await until(() => home.answered === 3);
   await ticks();
   assert.equal(e.goldPieces, 100, 'once');
   assert.deepEqual(said, ['The work was not made, so the station fee was given back.']);
@@ -241,7 +259,8 @@ test('station fees: new page, new service: the work carries its voucher, a refus
   const refused = await t.book.temper(SWORD, 1, null, { pay: press.pay });
   assert.equal(refused.ok, false);
   assert.equal(typeof t.bodies.at(-1).v, 'string', 'the work carried its voucher');
-  await ticks(200);
+  await until(() => t.home.answered === 2);
+  await ticks();
   assert.equal(t.e.goldPieces, 100, 'given back');
   assert.deepEqual(t.home.asked, ['stationFee', 'stationRefund']);
   assert.equal(t.said.length, 1);
@@ -249,7 +268,8 @@ test('station fees: new page, new service: the work carries its voucher, a refus
   t.give(8);
   const made = await t.book.temper(SWORD, 1, null, { pay: t.fees.press('forge', FORGE_FEE).pay });
   assert.equal(made.ok, true, JSON.stringify(made));
-  await ticks(50);
+  await until(() => t.home.answered === 3);
+  await ticks();
   assert.equal(t.e.goldPieces, 100 - FORGE_FEE);
   assert.equal(t.held(), 8 - 2);
   assert.deepEqual(t.home.asked, ['stationFee', 'stationRefund', 'stationFee']);
