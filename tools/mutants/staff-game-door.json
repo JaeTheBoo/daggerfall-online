@@ -20,6 +20,26 @@
     ]
   },
   {
+    "name": "STAFF-GAME-DOOR-moderator-in",
+    "file": "server-account/src/staffGameDoor.js",
+    "old": "  if (role !== 'admin') return { error: 'staff-admin' };",
+    "new": "  if (false) return { error: 'staff-admin' };",
+    "why": "a Moderator, no Aedra, opens a staff session at the game door",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-GAME-DOOR-session-never-asked",
+    "file": "server-account/src/staff.js",
+    "old": "if (!role || (gameDoorSession(row) && role !== 'admin') || row.s_expires",
+    "new": "if (!role || row.s_expires",
+    "why": "an Admin made a Moderator keeps acting through the page until the session ends",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
     "name": "STAFF-GAME-DOOR-forgotten-key-back",
     "file": "server-account/src/staffGameDoor.js",
     "old": " AND handle_lc = ?3 AND revoked_at IS NULL')",

@@ -68,6 +68,10 @@ import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
+/** The `pub` of a key row the staff page's game door made (staffGameDoor.js): no key, so no signature opens it. */
+export const GAME_DOOR_KEY_PREFIX = 'game-door:';
+/** Whether a session rides the game door's key row: such a session is an Admin's alone, asked on every request. */
+const gameDoorSession = (/** @type {any} */ row) => typeof row?.k_pub === 'string' && row.k_pub.startsWith(GAME_DOOR_KEY_PREFIX);
 /** A session dies after this long without a staff member's own act (a poll does not count - `poll: true`). */
 export const STAFF_IDLE_S = 30 * 60;
 /** ...and this long after it opened, acts or not. */
@@ -366,7 +370,7 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
       .bind(nowS, hash, nowS - STAFF_TOUCH_S, nowS - STAFF_IDLE_S).run()]);
   if (!row) return null;
   const role = staffRole(row, env);
-  if (!role || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
+  if (!role || (gameDoorSession(row) && role !== 'admin') || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
     // STAFF-PANEL5-HIDDEN-R2: its hidden sockets stay hidden, its game is minted nothing (staffHidden.js LAPSED_SQL), and
     // a cut or a removal finds them in the audit log (cutPush) - every other delete of a session row is the same
     await db.prepare('DELETE FROM staff_sessions WHERE token_hash = ?').bind(hash).run();

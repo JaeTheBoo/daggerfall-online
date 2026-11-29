@@ -1,21 +1,23 @@
 // The staff page's entry: ask the service once, show its refusal as one plain line or the page behind it, and
 // hold the tabs. The service decides who may read; the page only shows what it was told. Staff the metrics
-// refuse (a Moderator, or a service keeping none) still get the Actions tab, which asks its own door.
+// refuse (a Moderator, or a service keeping none) still get the other tabs, which ask their own door.
 import { h, fill } from './dom.js';
 import { createData, gateOf } from './data.js';
 import { sessionOf } from './session.js';
 import { createMetricsTab } from './metricsTab.js';
-import { createActionsTab } from './actionsTab.js';
+import { createEventsTab } from './eventsTab.js';
+import { createCharactersTab } from './charactersTab.js';
 import { createStaffDoor } from './staffDoor.js';
 import { actionsMockAnswer } from './actionsMock.js';
 
 /** The tabs, in order. A tab is a name and a maker; another staff tool is one more row here. */
 const TABS = [
   { key: 'metrics', words: 'Metrics', make: createMetricsTab },
-  { key: 'actions', words: 'Actions', make: createActionsTab },
+  { key: 'events', words: 'Events', make: createEventsTab },
+  { key: 'characters', words: 'Characters', make: createCharactersTab },
 ];
-/** The metrics' refusals that still leave the Actions tab to try. */
-const ACTIONS_STILL_OPEN = new Set(['staff', 'none']);
+/** The metrics' refusals that still leave the staff tabs to try. */
+const STAFF_TABS_STILL_OPEN = new Set(['staff', 'none']);
 
 /** The one line a refusal shows, and nothing else. */
 function gateLine(gate) {
@@ -44,11 +46,11 @@ async function boot() {
     fill(root, gateLine(gate));
   };
   const gate = gateOf(await data.get('/v1/metrics/now'));
-  if (gate !== 'open' && !ACTIONS_STILL_OPEN.has(gate)) {
+  if (gate !== 'open' && !STAFF_TABS_STILL_OPEN.has(gate)) {
     shut(gate);
     return;
   }
-  const tabs = gate === 'open' ? TABS : TABS.filter((tab) => tab.key === 'actions');
+  const tabs = gate === 'open' ? TABS : TABS.filter((tab) => tab.key !== 'metrics');
   let tabStorage = null;
   try {
     tabStorage = globalThis.sessionStorage;

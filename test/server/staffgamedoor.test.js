@@ -22,11 +22,11 @@ import { readFileSync } from 'node:fs';
 const PASSWORD = 'a good long one';
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-/** The Worker with the door open: Chief an Admin, Asynian a Moderator, Plain on no list. */
+/** The Worker with the door open: Chief and Second Admins, Asynian a Moderator, Plain on no list. */
 async function stand(extra = {}) {
   const service = await standService({
     STAFF_GAME_DOOR: 'on',
-    DEVELOPER_HANDLES: 'Chief',
+    DEVELOPER_HANDLES: 'Chief,Second',
     MODERATOR_HANDLES: 'Asynian',
     ...extra,
   });
@@ -44,10 +44,11 @@ async function stand(extra = {}) {
   };
   const door = (secret) => service.call(STAFF_GAME_DOOR_PATH, {}, secret);
   const chief = await service.registered('Chief');
+  const second = await service.registered('Second');
   const moderator = await service.registered('Asynian');
   const plain = await service.registered('Plain');
   const database = service.env.DB._raw;
-  return { ...service, staff, door, chief, moderator, plain, database };
+  return { ...service, staff, door, chief, second, moderator, plain, database };
 }
 
 test('the game door is shut unless STAFF_GAME_DOOR is on, and shut it is as unknown as any other path', async () => {
@@ -62,7 +63,7 @@ test('the game door is shut unless STAFF_GAME_DOOR is on, and shut it is as unkn
   assert.ok(!ROUTES.has(STAFF_GAME_DOOR_PATH) && !STAFF_ROUTES.has(STAFF_GAME_DOOR_PATH), 'a path only while it is open, answered inside the ladder');
 });
 
-test("open, the door turns a listed account's game sign-in into an ordinary staff session, and refuses every other", async () => {
+test("open, the door turns an Admin's game sign-in into an ordinary staff session, and refuses every other", async () => {
   const service = await stand();
   assert.deepEqual([(await service.door(null)).status, (await service.door(null)).body], [401, { error: 'auth' }], 'no game session');
   const plainAnswer = await service.door(service.plain.secret);
@@ -82,7 +83,7 @@ test("open, the door turns a listed account's game sign-in into an ordinary staf
   assert.deepEqual([gameSecretAsStaff.status, gameSecretAsStaff.body], [401, { error: 'staff-session' }], 'a game secret opens no staff door');
 
   const moderatorOpened = await service.door(service.moderator.secret);
-  assert.deepEqual([moderatorOpened.status, moderatorOpened.body.role], [200, 'moderator']);
+  assert.deepEqual([moderatorOpened.status, moderatorOpened.body], [403, { error: 'staff-admin' }], 'a Moderator is no Aedra: the door opens for Admins alone');
 
   const again = await service.door(service.chief.secret);
   assert.equal(again.status, 200);
@@ -91,7 +92,7 @@ test("open, the door turns a listed account's game sign-in into an ordinary staf
   const keyRows = service.database.prepare('SELECT pub, label, cfg, revoked_at FROM staff_keys WHERE player_id = ?').all(service.chief.id).map((row) => ({ ...row }));
   assert.deepEqual(keyRows, [{ pub: gameDoorKeyOf(service.chief.id, 'chief'), label: GAME_DOOR_KEY_LABEL, cfg: 0, revoked_at: null }]);
   const logins = service.database.prepare("SELECT detail, role FROM staff_audit WHERE act = 'login' ORDER BY id").all().map((row) => ({ ...row }));
-  assert.equal(logins.length, 3);
+  assert.equal(logins.length, 2);
   assert.ok(logins.every((row) => JSON.parse(row.detail).door === 'game'), 'each written down as the game door');
 
   // the key row's word is no Ed25519 key: the extension's sign-in finds it and refuses it
@@ -105,7 +106,7 @@ test("open, the door turns a listed account's game sign-in into an ordinary staf
   assert.deepEqual([extensionLogin.status, extensionLogin.body], [401, { error: 'staff-login' }]);
 });
 
-test('a forgotten door key stays shut, a name taken off its list is off at its next request, and a ban is refused first', async () => {
+test('a forgotten door key stays shut, an Admin made a Moderator is off at the next request, and a ban is refused first', async () => {
   const service = await stand();
   const opened = (await service.door(service.chief.secret)).body;
   const forgotten = await service.staff('/v1/staff/key/forget', { id: opened.keyId }, opened.session);
@@ -114,20 +115,25 @@ test('a forgotten door key stays shut, a name taken off its list is off at its n
   const after = await service.door(service.chief.secret);
   assert.deepEqual([after.status, after.body], [401, { error: 'staff-login' }], 'the door does not make the key again');
 
-  const moderatorSession = (await service.door(service.moderator.secret)).body.session;
-  service.env.MODERATOR_HANDLES = '';
-  const offList = await service.staff('/v1/staff/me', {}, moderatorSession);
-  assert.deepEqual([offList.status, offList.body], [401, { error: 'staff-session' }]);
-  assert.deepEqual((await service.door(service.moderator.secret)).body, { error: 'staff-login' });
-
+  // a Moderator keeps a staff role, but a session the game door opened is an Admin's alone, asked on every request
+  const secondSession = (await service.door(service.second.secret)).body.session;
+  assert.equal((await service.staff('/v1/staff/me', {}, secondSession)).status, 200);
+  service.env.DEVELOPER_HANDLES = 'Chief';
+  service.env.MODERATOR_HANDLES = 'Asynian,Second';
+  const demoted = await service.staff('/v1/staff/me', {}, secondSession);
+  assert.deepEqual([demoted.status, demoted.body], [401, { error: 'staff-session' }]);
+  assert.deepEqual((await service.door(service.second.secret)).body, { error: 'staff-admin' });
   service.env.MODERATOR_HANDLES = 'Asynian';
-  service.database.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowSeconds() + 3600, service.moderator.id);
-  assert.equal((await service.door(service.moderator.secret)).status, 403, 'the ladder answers a banned account before any door');
+  assert.deepEqual((await service.door(service.second.secret)).body, { error: 'staff-login' }, 'off every list');
+
+  service.env.DEVELOPER_HANDLES = 'Chief,Second';
+  service.database.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowSeconds() + 3600, service.second.id);
+  assert.equal((await service.door(service.second.secret)).status, 403, 'the ladder answers a banned account before any door');
 });
 
 test('the struck list: every account with a strike standing, struck most lately first, the voided and the lapsed left out, paged', async () => {
   const service = await stand();
-  const session = (await service.door(service.moderator.secret)).body.session;
+  const session = (await service.door(service.chief.secret)).body.session;
   const now = nowSeconds();
   let made = 0;
   const account = (handle) => {

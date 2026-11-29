@@ -1,12 +1,12 @@
 // @ts-check
-// The staff page's way in on the beta: an account the staff lists already make staff opens a staff session from its
-// own game sign-in, so the page can read and act on strikes, bans and copied pieces. The panel's own sign-in asks a
+// The staff page's way in on the beta: an Admin (on the beta, the Discord role Aedra) opens a staff session from its
+// own game sign-in, so the page can read characters and act on them and on events. The panel's own sign-in asks a
 // password and a key its extension holds, because a game session lives a year in a browser. This door trades that lock
-// for the beta's Discord-only sign-in, so it is shut unless STAFF_GAME_DOOR is `on`, and live never sets it.
-// What it opens is an ordinary staff session: the role asked fresh on every request, 30 minutes idle, 8 hours at most,
-// every act in the audit log. It rides a key row of its own that holds no public key, so no signature ever opens it,
-// and an owner who forgets that key shuts this door for the account as a forgotten extension key stays shut.
-import { staffRole, openStaff } from './staff.js';
+// for the beta's Discord-only sign-in, so it is shut unless STAFF_GAME_DOOR is `on`, live never sets it, and it opens
+// for Admins alone: staff.js staffSession refuses its session the moment the account is no Admin, on every request.
+// It rides a key row of its own that holds no public key, so no signature ever opens it, and an owner who forgets that
+// key shuts this door for the account as a forgotten extension key stays shut.
+import { staffRole, openStaff, GAME_DOOR_KEY_PREFIX } from './staff.js';
 import { claudeHandle } from './claudeStaff.js';
 import { mintId } from './accounts.js';
 
@@ -27,13 +27,13 @@ export const gameDoorOpen = (env) =>
  * signature check reads it as no key at all, and a rename makes a new row as a new handle needs a new key.
  * @param {string} playerId @param {string} handleLowercase
  */
-export const gameDoorKeyOf = (playerId, handleLowercase) => `game-door:${playerId}:${handleLowercase}`;
+export const gameDoorKeyOf = (playerId, handleLowercase) => `${GAME_DOOR_KEY_PREFIX}${playerId}:${handleLowercase}`;
 
 /**
  * POST /v1/staff/game-door -> /v1/staff/login's answer: `{ session, role, handle, owner, idleS, expiresAt, keyId }`.
  * `player` is the account the game session names, past the ladder's ban, freeze and Discord gates. Refusals:
- * `not-found` while the door is shut, and `staff-login` for an account no list makes staff, for Claude's own
- * account, and for one whose door key was forgotten.
+ * `not-found` while the door is shut, `staff-admin` for a Moderator, and `staff-login` for an account no list makes
+ * staff, for Claude's own account, and for one whose door key was forgotten.
  * @param {any} ctx @param {any} env @param {any} player
  */
 export async function staffGameDoor(ctx, env, player) {
@@ -44,6 +44,7 @@ export async function staffGameDoor(ctx, env, player) {
   if (handleLowercase === claudeHandle(env).toLowerCase()) return { error: 'staff-login' };
   const role = staffRole(player, env);
   if (!role) return { error: 'staff-login' };
+  if (role !== 'admin') return { error: 'staff-admin' };
   const { db, rand, nowS } = ctx;
   const pub = gameDoorKeyOf(player.id, handleLowercase);
   await db

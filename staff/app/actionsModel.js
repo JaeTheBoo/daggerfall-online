@@ -27,7 +27,7 @@ const REFUSALS = Object.freeze({
   'staff-login': 'Your account is on no staff list.',
   'staff-session': 'Your staff session ended. Open the tab again.',
   'not-found': 'This service has no staff door for this page.',
-  'staff-admin': 'Only an Admin can do this.',
+  'staff-admin': 'Only an Aedra can do this.',
   'not-moderator': 'Only staff can do this.',
   'no-player': 'No account has that name.',
   ambiguous: 'More than one guest has that name. Use the account id.',
@@ -57,14 +57,24 @@ export function refusalWords(error) {
   return REFUSALS[word] ?? `The service refused: ${word}.`;
 }
 
-/** What opening the staff door said: `open`, `signin`, `not-staff`, `no-door`, `offline` or `error`. */
+/** What opening the staff door said: `open`, `signin`, `not-staff`, `not-aedra`, `no-door`, `offline` or `error`. */
 export function doorGate(answer) {
   if (answer?.ok) return 'open';
   if (answer?.error === 'auth') return 'signin';
   if (answer?.error === 'staff-login') return 'not-staff';
+  if (answer?.error === 'staff-admin') return 'not-aedra';
   if (answer?.status === 404) return 'no-door';
   return answer?.error === 'offline' ? 'offline' : 'error';
 }
+
+/** The one line each door refusal shows in place of a staff tab. The service opens the door for an Aedra alone. */
+export const GATE_WORDS = Object.freeze({
+  'not-staff': 'Your account is on no staff list, so this tab is shut.',
+  'not-aedra': 'Only an Aedra can use this tab.',
+  'no-door': 'This service opens no staff door for this page.',
+  offline: 'The account service did not answer. Try again in a moment.',
+  error: 'The account service refused the staff door. Try again in a moment.',
+});
 
 /** A time the service gave in seconds, in this device's own words, or '' when there is none. */
 export function whenWords(seconds, locale = undefined) {

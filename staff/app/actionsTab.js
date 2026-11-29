@@ -4,7 +4,7 @@
 import { h, fill } from './dom.js';
 import {
   MUTE_MINUTES, BAN_DAYS, TAKE_REASONS, TRAIL_FINDINGS, refusalWords, doorGate, whenWords, countWords, standingWords,
-  accountActs, pieceActs, pieceView, holdWords, clickId,
+  accountActs, pieceActs, pieceView, holdWords, clickId, GATE_WORDS,
 } from './actionsModel.js';
 
 /** The words on each act's button. */
@@ -18,13 +18,6 @@ const ACT_WORDS = Object.freeze({
   unhold: 'Lift hold',
 });
 
-/** The one line each door refusal shows in place of the tab. */
-const GATE_WORDS = Object.freeze({
-  'not-staff': 'Your account is on no staff list, so this tab is shut.',
-  'no-door': 'This service opens no staff door for this page.',
-  offline: 'The account service did not answer. Try again in a moment.',
-  error: 'The account service refused the staff door. Try again in a moment.',
-});
 
 const randomBytes = () => globalThis.crypto.getRandomValues(new Uint8Array(16));
 
