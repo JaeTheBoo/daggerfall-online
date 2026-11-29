@@ -1,12 +1,10 @@
 name: check
 
-# FLOW1 (2026-09-26): the PR's check is verify.yml's parallel jobs - lint
-# and the types, the balanced test shards (eight - CI-FAST), the build - and then `check`,
-# which passes only when every one of them did. `check` keeps the name the
-# single job had, so a branch rule that requires it still means the whole
-# verification. It runs whatever happened above it (`always()`): a required
-# check that is SKIPPED because a job it needs failed would count as a
-# pass, so this one reads the result and fails itself.
+# The pull request's check is verify.yml's parallel jobs - lint and the types, the test shards, the course sweep, the
+# build - and then `check`, which passes only when every one of them did. `check` keeps the name the single job had, so
+# a branch rule that requires it still means the whole verification. It runs whatever happened above it (`always()`):
+# a required check that is skipped because a job it needs failed would count as a pass, so this one reads the result
+# and fails itself.
 
 on:
   pull_request:
@@ -20,17 +18,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # a pull request's check takes each long sweep's sample; main's verify takes every seed before anything ships
+  # A pull request's check runs the test files and the sweep its merge can move, and each long sweep's sample; main's
+  # verify runs every test file and every seed before anything ships. A run by hand checks a branch, not a merge: all.
   verify:
     uses: ./.github/workflows/verify.yml
     with:
       sample: true
+      affected: ${{ github.event_name == 'pull_request' }}
 
-  # CI-TIMES (2026-10-19): the shards' times this green run recorded, saved
-  # for the next run's split (test-times.yml) - beside `check`, which never
-  # waits on it
+  # the shards' times this green run recorded, saved for the next run's split (test-times.yml) - beside `check`, which
+  # never waits on it; a change that moves no test file ran no shard and recorded nothing
   times:
     needs: [verify]
+    if: needs.verify.outputs.shards != '0'
     uses: ./.github/workflows/test-times.yml
     with:
       planned: ${{ needs.verify.outputs.times }}
@@ -46,4 +46,4 @@ jobs:
             echo "::error::the check did not pass (verify: ${{ needs.verify.result }}) - see its lint, test and build jobs"
             exit 1
           fi
-          echo "lint, types, every test shard and the build passed"
+          echo "lint, types, the tests this change can move and the build passed"

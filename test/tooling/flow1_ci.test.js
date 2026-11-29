@@ -5,8 +5,8 @@
 // (tools/testShards.mjs), the build - which the PR's check and the deploy both call, the deploy publishing only once
 // every one passed, on one pinned commit. FLOW3: `npm run test:changed` runs the tests a change can move
 // (tools/testChanged.mjs), and ESLint keeps a cache. FLOW4: `node tools/mutate.mjs --jobs N` judges N mutants at once in
-// workspaces, the same verdicts. Nothing here removes or weakens a test: every file still runs on every PR and before
-// every deploy. Design: bible/09-Testing/Testing.md "How the suite runs".
+// workspaces, the same verdicts. Every file runs before every deploy; a pull request's check runs the files its merge can
+// move (test/tooling/prcheck.test.js). Design: bible/09-Testing/Testing.md "How the suite runs".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -54,15 +54,14 @@ test('FLOW1 the split: every file in exactly one shard, whatever the count; the 
 test('FLOW1 the workflows: verify.yml is the one check - lint and the types, every shard of the suite, the build; the PR\'s `check` passes only when all of it did (a skipped required check would pass, so it runs always and reads the result); the deploy verifies, builds and publishes ONE pinned commit, and publishes only after every part passed (mutants: a shard left out of the matrix; the aggregate skipped on failure; the deploy before the verification)', () => {
   const v = read('.github/workflows/verify.yml');
   assert.match(v, /on:\n {2}workflow_call:/);
-  const matrix = /shard: \[([\d, ]+)\]/.exec(v);
-  assert.ok(matrix, 'a shard matrix');
-  const shards = matrix[1].split(',').map((x) => Number(x.trim()));
-  const total = Number(/node tools\/testShards\.mjs \$\{\{ matrix\.shard \}\}\/(\d+)/.exec(v)?.[1]);
-  assert.deepEqual(shards, Array.from({ length: total }, (_, i) => i + 1), 'the matrix holds every shard of the count it runs');
+  // the plan names the shards, one to its count, eight for the whole suite (planOutputs: test/tooling/prcheck.test.js)
+  assert.match(v, /\n {8}shard: \$\{\{ fromJSON\(needs\.plan\.outputs\.shards\) \}\}\n/, 'the matrix holds every shard the plan names');
+  assert.match(v, /run: node tools\/testShards\.mjs \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.plan\.outputs\.count \}\}/, 'each shard its number of the plan\'s count');
+  assert.match(v, /run: node tools\/testShards\.mjs --outputs 8/, 'the whole suite in eight');
   assert.match(v, /fail-fast: false/);
   assert.match(v, /run: npm run lint\n[\s\S]*?run: npm run types/);
   assert.match(v, /build:\n {4}if: \$\{\{ inputs\.build \}\}[\s\S]*?run: npm run build/);
-  for (const job of ['static', 'test', 'build']) assert.match(v, new RegExp(`\\n  ${job}:[\\s\\S]*?ref: \\$\\{\\{ inputs\\.ref \\}\\}`), `${job} checks out the ref it is asked`);
+  for (const job of ['static', 'plan', 'test', 'build']) assert.match(v, new RegExp(`\\n  ${job}:[\\s\\S]*?ref: \\$\\{\\{ inputs\\.ref \\}\\}`), `${job} checks out the ref it is asked`);
   const c = read('.github/workflows/check.yml');
   assert.match(c, /verify:\n {4}uses: \.\/\.github\/workflows\/verify\.yml/);
   assert.match(c, /\n {2}check:\n {4}if: \$\{\{ always\(\) \}\}\n {4}needs: \[verify\]/);

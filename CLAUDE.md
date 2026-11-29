@@ -9,8 +9,9 @@ framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` befo
   any work that reads the map, the game's files or the running game. Never report it missing.
 - Before a push: `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. If `test:changed` picks
   most of the suite, run the change's own test files and leave the rest to CI.
-- CI's `verify` runs everything. A PR is done when it is green on its head. A PR that conflicts with its base runs
-  no workflow: merge the base in first.
+- A PR's check runs the tests its change can move; main's `verify` runs everything before each deploy, so a red main
+  after a merge is the next fix. A PR is done when it is green on its head. A PR that conflicts with its base runs no
+  workflow: merge the base in first.
 - `npm run cites -- --apply` turns a `file.js:123` cite in the bible into an anchor (`file.js:"the line's text"`).
   After a merge, take main's side of a cite-only conflict, then `-- --apply` and `-- --check`.
 

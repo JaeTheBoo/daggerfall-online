@@ -1,50 +1,22 @@
-# FLOW1 (2026-09-26, Mac: "is there a way to really ensure we have a faster workflow with the same standards?"):
-# THE ONE VERIFICATION, IN PARALLEL.
+# THE ONE VERIFICATION, IN PARALLEL: lint and the types, the test suite in shards balanced by recorded times
+# (tools/testShards.mjs), the Elite Breach course sweep (eg-sweep.yml) and the build, as jobs that run at once. The pull
+# request's check (check.yml), the site's deploy (deploy.yml), the account and relay deploys and the desktop release's
+# gate all call it, so they cannot drift apart.
 #
-# `npm run check` ran lint, the types, the whole suite and the build one
-# after another in one job - ~7 minutes - and it ran twice for every
-# change: the PR's check, then again on main before the site deployed.
-# This is the same check, split into jobs that run at once: lint and the
-# types, the suite in shards balanced by recorded times (eight - CI-FAST)
-# (tools/testShards.mjs - every test file in exactly one shard), and the
-# build. Nothing is skipped and nothing is weaker: every file still runs,
-# every part must pass. The PR's check (check.yml) and the deploy
-# (deploy.yml) both call it, so they cannot drift apart.
+# HOW MUCH IT RUNS. Main's verify, before every deploy and release, runs every test file in eight shards and sweeps the
+# courses. A pull request's check asks for `affected`: `plan` reads what the test merge commit changes and runs only the
+# test files that change can move (tools/testChanged.mjs), in as many shards as their recorded time fills, and the sweep
+# only when the change can move it. A change to a file every test leans on, or a checkout that is no merge, runs it all.
+# A test the selection misses turns main red, not the pull request: the price of a check that runs a fraction of them.
 #
-# REL-FAST (2026-10-15): the desktop release's gate calls it too
-# (release-desktop.yml), so the release waits on the same parallel check
-# rather than `npm run check` in series - and no checkout here keeps a
-# token in .git/config (AUDIT INSTALL L1-1's law for that workflow).
+# THE TIMES. Every shard records each of its files' wall time (`--record`, tools/fileTimes.mjs) and keeps it as an
+# artifact; after a green run test-times.yml merges them onto the times the run was split by and saves them in the
+# Actions cache. `times` finds the newest saved key (a lookup, nothing downloaded), and the plan and every shard restore
+# that one key, so all of them split alike and every chosen file is in exactly one shard. None saved: the committed file.
 #
-# The shard count is in two places that must agree - the matrix and the
-# `/8` - and test/tooling/flow1_ci.test.js holds them together.
-#
-# CI-FAST (2026-10-19, Mac: "Do both and whatever else could speed up
-# everything"): EIGHT SHARDS, not four - a run was the slowest of four
-# ~12-minute shards; the suite (30,606 tests, 3,557 files) splits into
-# eight of about half that (CI-TIMES keeps their times current). Every job restores
-# node_modules from the cache keyed by package-lock.json and runs `npm ci`
-# only on a miss. And a red shard names its failing tests at the end of its
-# log, on the check's page and in its summary (tools/failSummary.mjs).
-#
-# CI-TIMES (2026-10-19, Mac: "Do it"): THE SHARDS' TIMES, RECORDED BY CI.
-# The split's times were tools/testTimes.json, re-taken by hand
-# (`npm run test:times`, hours) and so rarely that 1,327 files stood at the
-# median. Now every shard records each of its files' wall time (`--record`,
-# tools/fileTimes.mjs) and keeps it as an artifact; after a green run
-# test-times.yml (check.yml and deploy.yml call it, beside the result, so
-# no check waits on it) merges the eight onto the times the run was split
-# by and saves them in the Actions cache. `times` finds the newest saved
-# times (a lookup, nothing downloaded) and every shard restores THAT ONE
-# key - all eight split by the same times, so every file is still in
-# exactly one shard; a key gone between the two fails the shard, never
-# splits it apart. No saved times yet: the committed file, as before.
-#
-# EG6a (2026-10-12): and THE COURSE SWEEP - every Elite Breach course crossed
-# step by step by the real player motor, `sweep` seeds a band (25 here;
-# relay-deploy.yml asks 500), in eg-sweep.yml's four band jobs beside the
-# shards (six parts a band past a hundred seeds - SWEEP-FAST).
-# test/tooling/eg6a_sweep.test.js holds the wiring.
+# Every job restores node_modules from the cache keyed by package-lock.json and runs `npm ci` only on a miss, a red shard
+# names its failing tests at the end of its log and in its summary (tools/failSummary.mjs), and no checkout here keeps a
+# token in .git/config. test/tooling/flow1_ci.test.js, citimes.test.js and prcheck.test.js hold the wiring.
 name: verify
 
 on:
@@ -66,10 +38,17 @@ on:
         description: Check only a sample of each long sweep's seeds and circles (test/sweepSample.mjs) - a pull request's check. Main's verify, before every deploy and release, checks all of them.
         type: boolean
         default: false
+      affected:
+        description: Run only the test files and the course sweep the pull request's merge can move (tools/testChanged.mjs) - a pull request's check. Main's verify, before every deploy and release, runs all of them.
+        type: boolean
+        default: false
     outputs:
       times:
         description: The cache key of the times the shards were split by (empty - the committed tools/testTimes.json); test-times.yml merges this run's records onto them.
         value: ${{ jobs.times.outputs.key }}
+      shards:
+        description: How many test shards ran (0 - the change moves no test file, so there are no times to save).
+        value: ${{ jobs.plan.outputs.count }}
 
 permissions:
   contents: read
@@ -85,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
-          persist-credentials: false   # REL-FAST: nothing here pushes - the release's gate too (AUDIT INSTALL L1-1)
+          persist-credentials: false   # nothing here pushes, the release's gate included
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -123,20 +102,53 @@ jobs:
           restore-keys: test-times-
           lookup-only: true
 
-  test:
-    name: tests ${{ matrix.shard }}/8
+  # What this run tests: every test file in eight shards and the sweep, or on a pull request's check what its change
+  # can move. It needs no dependencies: the selection reads only the repository's own files.
+  plan:
+    name: the tests to run
     needs: times
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+      sweep: ${{ steps.plan.outputs.sweep }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 2   # the test merge commit and the base it merges into, whose difference is the change
+          persist-credentials: false   # nothing here pushes, the release's gate included
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The times the shards split by
+        if: needs.times.outputs.key != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/testTimes.json
+          key: ${{ needs.times.outputs.key }}
+          fail-on-cache-miss: true
+      - name: The test files, the shards and the sweep this run needs
+        id: plan
+        run: node tools/testShards.mjs --outputs 8${{ inputs.affected && ' --affected' || '' }} >> "$GITHUB_OUTPUT"
+
+  test:
+    name: tests ${{ matrix.shard }}/${{ needs.plan.outputs.count }}
+    needs: [times, plan]
+    if: needs.plan.outputs.count != '0'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     strategy:
       # every shard reports, so one red run shows every failing file
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        # one to the plan's count: eight for every test file, fewer for a pull request that moves fewer
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
-          persist-credentials: false   # REL-FAST: nothing here pushes - the release's gate too (AUDIT INSTALL L1-1)
+          fetch-depth: 2   # the plan's choice again, from the same two commits
+          persist-credentials: false   # nothing here pushes, the release's gate included
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -160,10 +172,10 @@ jobs:
           path: tools/testTimes.json
           key: ${{ needs.times.outputs.key }}
           fail-on-cache-miss: true
-      - name: Test shard ${{ matrix.shard }} of 8
+      - name: Test shard ${{ matrix.shard }} of ${{ needs.plan.outputs.count }}
         env:
           TEST_SWEEP: ${{ inputs.sample && 'sample' || '' }}
-        run: node tools/testShards.mjs ${{ matrix.shard }}/8 --record "$RUNNER_TEMP/test-times.json"
+        run: node tools/testShards.mjs ${{ matrix.shard }}/${{ needs.plan.outputs.count }}${{ inputs.affected && ' --affected' || '' }} --record "$RUNNER_TEMP/test-times.json"
       - name: Keep this shard's times
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -175,7 +187,11 @@ jobs:
           if-no-files-found: ignore
           overwrite: true   # a re-run of the shard replaces its own record
 
+  # Every Elite Breach course crossed step by step by the real player motor, in eg-sweep.yml's four band jobs beside the
+  # shards; on a pull request's check only when the change can move it.
   sweep:
+    needs: plan
+    if: needs.plan.outputs.sweep == 'true'
     uses: ./.github/workflows/eg-sweep.yml
     with:
       ref: ${{ inputs.ref }}
@@ -188,7 +204,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
-          persist-credentials: false   # REL-FAST: nothing here pushes - the release's gate too (AUDIT INSTALL L1-1)
+          persist-credentials: false   # nothing here pushes, the release's gate included
       - uses: actions/setup-node@v4
         with:
           node-version: 22

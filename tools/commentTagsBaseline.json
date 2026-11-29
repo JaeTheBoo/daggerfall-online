@@ -8362,7 +8362,6 @@
  "tools/tesa14RoadsProbe.mjs": 1,
  "tools/tesa15MapProbe.mjs": 1,
  "tools/tesaRoadsAtlas.mjs": 10,
- "tools/testChanged.mjs": 2,
  "tools/testShards.mjs": 8,
  "tools/testTimes.mjs": 3,
  "tools/titleProbe.mjs": 1,

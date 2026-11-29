@@ -7,8 +7,8 @@
 # the motor does not cross fails the run, and the log names its seed, hall, road and step.
 #
 # HOW MANY SEEDS A BAND - one home, the `seeds` each caller asks:
-#   - 25 on every pull request and before every deploy: verify.yml calls this with its own `sweep` input, 25 by default,
-#     and the law pin's four golden seeds beside them;
+#   - 25 before every deploy, and on a pull request whose change can move the sweep: verify.yml calls this with its own
+#     `sweep` input, 25 by default, and the law pin's four golden seeds beside them;
 #   - 500 nightly (the schedule below, or a dispatch), skipped when main's head already passed 500 (`swept`);
 #   - 500 before every relay deploy: relay-deploy.yml calls this beside its verify.
 # The four bands run at once beside the test shards - so the sweep adds no time to verify's longest leg.

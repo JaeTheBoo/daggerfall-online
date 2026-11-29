@@ -111,8 +111,8 @@ number.
   large diff away. A draw entry point binds its own program.
 - **Do not fix while a verifier reads.** An adversarial review reads the working tree. Let its verify pass finish, or
   give it a snapshot, before you change the code it quotes.
-- **Before a push:** `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. CI's `verify` runs the
-  whole gate on every PR.
+- **Before a push:** `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. A PR's check runs the
+  tests its change can move; main's `verify` runs them all before each deploy.
 
 ## Sections
 

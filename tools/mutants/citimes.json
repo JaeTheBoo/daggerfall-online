@@ -212,8 +212,8 @@
   {
     "name": "CI-TIMES-shards-newest-each",
     "file": ".github/workflows/verify.yml",
-    "old": "          key: ${{ needs.times.outputs.key }}\n          fail-on-cache-miss: true\n",
-    "new": "          key: ${{ needs.times.outputs.key }}\n          restore-keys: test-times-\n          fail-on-cache-miss: true\n",
+    "old": "          key: ${{ needs.times.outputs.key }}\n          fail-on-cache-miss: true\n      - name: Test shard",
+    "new": "          key: ${{ needs.times.outputs.key }}\n          restore-keys: test-times-\n          fail-on-cache-miss: true\n      - name: Test shard",
     "tests": [
       "test/tooling/citimes.test.js"
     ],
@@ -222,8 +222,8 @@
   {
     "name": "CI-TIMES-miss-runs-on",
     "file": ".github/workflows/verify.yml",
-    "old": "          fail-on-cache-miss: true\n",
-    "new": "",
+    "old": "          fail-on-cache-miss: true\n      - name: Test shard",
+    "new": "      - name: Test shard",
     "tests": [
       "test/tooling/citimes.test.js"
     ],
@@ -262,8 +262,8 @@
   {
     "name": "CI-TIMES-shards-ahead-of-lookup",
     "file": ".github/workflows/verify.yml",
-    "old": "    needs: times\n    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
-    "new": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
+    "old": "    needs: [times, plan]\n",
+    "new": "    needs: [plan]\n",
     "tests": [
       "test/tooling/citimes.test.js"
     ],

@@ -37,7 +37,7 @@ test('SWEEP-SAMPLE THE HELPER: every item unless the run samples, then the sampl
 test('SWEEP-SAMPLE THE WIRING: verify.yml takes `sample`, false unless asked, and hands it to every shard as TEST_SWEEP; only the pull request\'s check asks it; no deploy or release does (mutants: the shard never told; the check not sampling)', () => {
   const verify = readRepositoryFile('.github/workflows/verify.yml');
   assert.match(verify, /\n {6}sample:\n {8}description: [^\n]+\n {8}type: boolean\n {8}default: false\n/);
-  assert.match(verify, /- name: Test shard \$\{\{ matrix\.shard \}\} of 8\n {8}env:\n {10}TEST_SWEEP: \$\{\{ inputs\.sample && 'sample' \|\| '' \}\}\n {8}run: node tools\/testShards\.mjs/);
+  assert.match(verify, /- name: Test shard \$\{\{ matrix\.shard \}\} of \$\{\{ needs\.plan\.outputs\.count \}\}\n {8}env:\n {10}TEST_SWEEP: \$\{\{ inputs\.sample && 'sample' \|\| '' \}\}\n {8}run: node tools\/testShards\.mjs/);
   assert.match(readRepositoryFile('.github/workflows/check.yml'), /\n {2}verify:\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}sample: true\n/);
   for (const workflow of ['deploy.yml', 'account-deploy.yml', 'relay-deploy.yml', 'release-desktop.yml', 'eg-sweep.yml', 'test-times.yml']) {
     assert.doesNotMatch(readRepositoryFile(`.github/workflows/${workflow}`), /\bsample:/, `${workflow}: every seed`);
