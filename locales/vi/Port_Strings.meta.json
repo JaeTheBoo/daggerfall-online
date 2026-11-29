@@ -1,4 +1,9 @@
 {
+ "account.card.act.claim": {
+  "en": "7e0c16df74c5",
+  "tr": "b551c2dc5fa8",
+  "by": "claude-in-session"
+ },
  "account.card.act.discord": {
   "en": "f53d128960b0",
   "tr": "8ec25812a8a1",
@@ -7,6 +12,11 @@
  "account.card.act.discordOpen": {
   "en": "d65402e8a0f4",
   "tr": "ca9842c66fac",
+  "by": "claude-in-session"
+ },
+ "account.card.blurb.claim": {
+  "en": "3e475db97bb7",
+  "tr": "e278f114e910",
   "by": "claude-in-session"
  },
  "account.card.blurb.discord": {
@@ -22,6 +32,11 @@
  "account.card.voyages": {
   "en": "da69ab938d86",
   "tr": "b466fc37274b",
+  "by": "claude-in-session"
+ },
+ "account.flow.claimed": {
+  "en": "45249f9632ca",
+  "tr": "eb8ba2caa0ac",
   "by": "claude-in-session"
  },
  "account.glyph.waxseal": {
@@ -47,6 +62,11 @@
  "account.refusal.badTown": {
   "en": "42bfe2c04ab8",
   "tr": "2b4ec6eb538f",
+  "by": "claude-in-session"
+ },
+ "account.refusal.claimTaken": {
+  "en": "bc12f1938026",
+  "tr": "8f01488f3929",
   "by": "claude-in-session"
  },
  "account.refusal.customsClosed": {

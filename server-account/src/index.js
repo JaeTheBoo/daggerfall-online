@@ -387,7 +387,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
-import { discordLoginOf, discordLoginDoor, discordGate, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
+import { discordLoginOf, discordLoginDoor, discordGate, claimAccount, DISCORD_CLAIM_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
 export { AdmitGate } from './admit.js';   // ADMIT-LINE: the line's Durable Object (wrangler.toml binds it from this module)
@@ -2770,6 +2770,11 @@ const service = {
       if (path === '/v1/account/password' && request.method === 'POST') {
         const r = await changePassword(ctx, who.player, who.session, { oldPassword: body.oldPassword, password: body.password });
         return r.error ? no(r.error, r.error === 'rate' ? 429 : r.error === 'bad-login' ? 401 : 400, origin) : json(r, 200, origin);
+      }
+
+      if (path === DISCORD_CLAIM_PATH && request.method === 'POST') {
+        const r = await claimAccount(ctx, env, who.player, body);
+        return json(r.body, r.status, origin);
       }
 
       if (path === '/v1/account/recovery-codes' && request.method === 'POST') {

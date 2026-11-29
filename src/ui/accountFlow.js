@@ -47,6 +47,7 @@ import {
   discordWays,
   discordStart,
   discordFinish,
+  claimAccount,
   register,
   login,
   recover,
@@ -114,6 +115,7 @@ export const STAGES = Object.freeze([
   'password', // changing the password from inside a session
   'discord', // Discord has been asked: its link is up, and its answer is waited for
   'discordNew', // a Discord account new here: the documents to tick before its game account is made
+  'claim', // signed in through Discord: an account that has a password, taken by its name and password
   'codes', // RECOVERY-SET: a new set of recovery codes, behind the password
 ]);
 
@@ -131,6 +133,7 @@ export const FIELDS = Object.freeze({
   login: ['handle', 'password'],
   recover: ['handle', 'code', 'password', 'confirm'],
   password: ['oldPassword', 'password', 'confirm'],
+  claim: ['handle', 'password'],
   codes: ['oldPassword', 'code'], // RECOVERY-SET: the password, as changing it asks - AUDIT RECOVERY-SET A1: and a code the new set replaces
 });
 
@@ -1232,6 +1235,7 @@ export function AccountFlow({
       if (self.stage === 'password') return await doPassword();
       if (self.stage === 'codes') return await doNewCodes();
       if (self.stage === 'discordNew') return await doDiscordNew();
+      if (self.stage === 'claim') return await doClaim();
       return refuse('');
     } finally {
       // Whatever happened, the card is pressable again. A `busy` left
@@ -1306,6 +1310,20 @@ export function AccountFlow({
     self.values = {};
     self.agreed = {};
     self.error = '';
+    changed();
+    return true;
+  }
+
+  /** The Discord sign-in this device is in moves onto the account the name and password open, which opens here. */
+  async function doClaim() {
+    const bad = localRefusal(FIELDS.claim);
+    if (bad) return refuse(bad);
+    const r = await ask(() => claimAccount(door(), v('handle'), pw('password')));
+    if (!r) return false;
+    if (!r.ok) return refuse(accountRefusalText(r.error));
+    keepSession(storage, r.data);
+    await self.start();
+    self.note = t('account.flow.claimed', 'Discord now opens this account.');
     changed();
     return true;
   }
