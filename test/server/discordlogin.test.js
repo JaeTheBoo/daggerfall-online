@@ -396,6 +396,8 @@ test("the beta's config names Aedra as the role whose holders are admins, among 
 test('signed in through Discord, a player takes an account that has a password, and the account they leave closes', async () => {
   const S = await standService();
   const old = await S.registered('Livehand');
+  await S.registered('Otherhand');
+  const tied = await S.registered('Tiedhand');
   Object.assign(S.env, ON);
   discord.people.taker = { id: '800000000000000041', username: 'taker', name: 'Taker', roles: [QA] };
   const fresh = (await signIn(S, 'taker', { ticked: true })).finished.body;
@@ -417,9 +419,22 @@ test('signed in through Discord, a player takes an account that has a password, 
 
   discord.people.second = { id: '800000000000000042', username: 'second', name: 'Second', roles: [QA] };
   const second = (await signIn(S, 'second', { ticked: true })).finished.body;
+  const linked = await claim({ handle: 'Otherhand', password: 'a good long one' }, again.finished.body.secret);
+  assert.deepEqual([linked.status, linked.body.error], [409, 'claim-linked'], 'a linked account links no other: the Discord sign-in stays tied to it');
   const taken = await claim({ handle: 'Livehand', password: 'a good long one' }, second.secret);
   assert.deepEqual([taken.status, taken.body.error], [409, 'claim-taken'], 'another Discord account cannot take it');
   assert.equal(S.env.DB._raw.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').get('800000000000000042').player, second.id);
+
+  // live tied an account to a Discord account: that Discord account links it, and no other
+  S.env.DB._raw.prepare('INSERT INTO discord_links (discord_id, player_id, linked_at) VALUES (?, ?, ?)').run('800000000000000044', tied.id, T0);
+  const wrong = await claim({ handle: 'Tiedhand', password: 'not the one at all' }, second.secret);
+  assert.deepEqual([wrong.status, wrong.body.error], [401, 'bad-login'], 'a wrong password hears nothing of the tie');
+  const other = await claim({ handle: 'Tiedhand', password: 'a good long one' }, second.secret);
+  assert.deepEqual([other.status, other.body.error], [409, 'claim-taken'], 'another Discord account cannot link an account live tied');
+  discord.people.owner = { id: '800000000000000044', username: 'owner', name: 'Owner', roles: [QA] };
+  const owner = (await signIn(S, 'owner', { ticked: true })).finished.body;
+  const own = await claim({ handle: 'Tiedhand', password: 'a good long one' }, owner.secret);
+  assert.deepEqual([own.status, own.body.id], [200, tied.id], 'the Discord account live tied links it');
 });
 
 test('with Discord sign-in off, there is no account to take', async () => {
@@ -454,6 +469,6 @@ test("the game's card: signed in through Discord, a player uses a live account b
   assert.ok(flow.error);
   flow.set('password', 'a good long one');
   assert.equal(await flow.submit(), true);
-  assert.deepEqual([flow.stage, flow.account.handle, flow.note], ['in', 'Cardhand', 'Discord now opens this account.']);
+  assert.deepEqual([flow.stage, flow.account.handle, flow.note], ['in', 'Cardhand', 'Your live account is linked. Discord signs you in to it from now on.']);
   assert.equal((await account(S, storedSession(storage).secret)).status, 200, 'the session kept is the account taken');
 });

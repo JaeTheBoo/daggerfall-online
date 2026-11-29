@@ -286,3 +286,22 @@ test('ACC1e: the card brings no design language of its own', () => {
   // ...and every stage's copy and actions are tables, not call sites
   for (const stage of Object.keys(STAGE_ACTS)) assert.ok(STAGES.includes(stage));
 });
+
+test('LINK-LIVE: where Discord is the only way in, an account made through Discord offers Link live account, and a linked one does not', () => {
+  for (const [why, account, only, shows] of [
+    ['made through Discord, no password', { name: 'Cara', handle: 'Cara', kind: 'linked', recoveryLeft: null }, true, true],
+    ['linked: a password, so recovery codes', { name: 'Cardhand', handle: 'Cardhand', kind: 'linked', recoveryLeft: 8 }, true, false],
+    ['a realm with other ways in', { name: 'Cara', handle: 'Cara', kind: 'linked', recoveryLeft: null }, false, false],
+  ]) {
+    const { flow, card } = build();
+    flow.discord = { on: true, only };
+    flow.stage = 'in';
+    flow.account = account;
+    card.paint();
+    assert.equal(card.root.text.includes('Link live account'), shows, why);
+  }
+  const { flow, card } = build();
+  flow.stage = 'claim';
+  card.paint();
+  assert.ok(['Username', 'Password', 'Sign in'].every((w) => card.root.text.includes(w)), 'it asks as signing in does');
+});

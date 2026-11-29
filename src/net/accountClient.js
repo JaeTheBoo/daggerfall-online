@@ -1032,7 +1032,8 @@ const REFUSAL_WORDS = {
   'discord-role': () => t('account.refusal.discordRole', 'That Discord account has no role that opens this realm.'),
   'discord-down': () => t('account.refusal.discordDown', 'Discord did not answer. Try again in a moment.'),
   'discord-state': () => t('account.refusal.discordState', 'That sign-in ran out. Start again.'),
-  'claim-taken': () => t('account.refusal.claimTaken', 'Another Discord account already opens that account.'),
+  'claim-taken': () => t('account.refusal.claimTaken', 'That live account is tied to another Discord account already.'),
+  'claim-linked': () => t('account.refusal.claimLinked', 'This account is linked to its live account already.'),
   'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`

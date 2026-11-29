@@ -154,9 +154,14 @@ documents are ticked. `discord_signins` holds each account's Discord account. Th
 `infra/beta/betaConfigs.mjs`. Its application keeps a secret, `DISCORD_CLIENT_SECRET` in the secrets file
 (`Hosting.md`, The Discord client secret). Without it, or with a wrong one, Discord refuses every sign-in.
 
-**Taking an account that has a password.** A player signed in through Discord may take an account by its name and
-password at `/v1/account/claim` (`claimAccount`), such as their account copied from live to the beta. Their row in
-`discord_signins` moves onto that account, and both accounts are signed out everywhere. The account they leave keeps
-its rows but has no way in. The password spends sign-in's own allowance. An account another Discord account already
-opens is refused `claim-taken`. Where Discord is the only way in, the signed-in card offers it as "Use a live account"
-(the `claim` stage of `ui/accountFlow.js`).
+**Linking a live account.** An account made through Discord has no password. It may link an account that has one by
+its name and password at `/v1/account/claim` (`claimAccount`), such as the player's account copied from live to the
+beta. Its row in `discord_signins` moves onto that account for good, and both accounts are signed out everywhere. The
+account left behind keeps its rows but has no way in. An account with a password is linked already and is refused
+`claim-linked`. One tied to another Discord account already is refused `claim-taken`: one that account signs in to
+here, or one live tied to it (main's `discord_links`, copied with live's data). The password spends sign-in's own
+allowance, and both refusals come only after it is right.
+
+Where Discord is the only way in, the signed-in card of an account made through Discord offers "Link live account"
+(the `claim` stage of `ui/accountFlow.js`). It asks for the name and password as signing in does. A linked account has
+a password, so its card no longer offers it.

@@ -1323,7 +1323,7 @@ export function AccountFlow({
     if (!r.ok) return refuse(accountRefusalText(r.error));
     keepSession(storage, r.data);
     await self.start();
-    self.note = t('account.flow.claimed', 'Discord now opens this account.');
+    self.note = t('account.flow.claimed', 'Your live account is linked. Discord signs you in to it from now on.');
     changed();
     return true;
   }
