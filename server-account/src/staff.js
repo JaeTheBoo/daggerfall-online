@@ -66,6 +66,7 @@ import { staffClaude, CLAUDE_ROUTES } from './staffClaude.js';   // Claude's sug
 import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staffOrder.js';   // an order signed outside the panel, and the keys that sign it
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
+import { discordLoginOf, discordGate } from './discordLogin.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
@@ -153,7 +154,20 @@ export const STAFF_STATUS = Object.freeze({
   'no-suggestion': 404, 'suggestion-decided': 409, 'order-keys-full': 409, 'order-key-bad': 400,
   ...EVENT_STATUS,   // STAFF-EVENT (staffEvents.js): an event the law refuses, a full book, one ended, a relay that did not answer
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
+  // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
+  'discord-only': 403, 'discord-again': 403,
 });
+
+/**
+ * Where Discord is the only way in (discordLogin.js), whether this staff member's own account may act: null, or the
+ * game's own refusal (`discord-only`, `discord-again`). The staff doors take no game session, so the game's door never
+ * asks this for them: each staff door asks it here.
+ * @param {any} ctx @param {any} env @param {{ id: string }} player
+ */
+export async function staffDiscordRefusal(ctx, env, player) {
+  const discord = discordLoginOf(env);
+  return discord?.only ? discordGate(ctx, discord, player.id) : null;
+}
 
 const enc = new TextEncoder();
 const unb64 = (/** @type {unknown} */ s) => {
@@ -268,6 +282,9 @@ export async function staffLogin(ctx, env, /** @type {any} */ body, /** @type {s
   const keyOk = (!!row || fromConfig) && await signed(ctx.subtle, body, 'login', lc, nowS);
   if (!ok || !keyOk) return refused(ctx, player, role, ok === keyOk ? null : ok ? 'key' : 'password');
   if (isBanned(player, nowS)) return refused(ctx, player, role, 'banned');
+  // asked only once the password and the key are right, so this refusal tells a stranger nothing
+  const discordNo = await staffDiscordRefusal(ctx, env, player);
+  if (discordNo) return discordNo;
   if (fromConfig) {
     // the owner's config key gets its row the first time it is used, so its signatures are spent as every key's are
     await db.prepare(`INSERT INTO staff_keys (id, player_id, handle_lc, pub, label, created_at, last_ts, cfg) VALUES (?, ?, ?, ?, 'owner key (config)', ?, 0, 1)
@@ -299,6 +316,9 @@ export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {
   const keyOk = await signed(subtle, body, 'enroll', lc, nowS);
   if (!ok || !invite || !keyOk) return refused(ctx, player, role, ok && invite ? 'key' : ok ? 'invite' : invite ? 'password' : null);
   if (isBanned(player, nowS)) return refused(ctx, player, role, 'banned');
+  // asked before the invite is spent, so a member who signs in through Discord first can still use it
+  const discordNo = await staffDiscordRefusal(ctx, env, player);
+  if (discordNo) return discordNo;
   const held = await db.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE player_id = ? AND revoked_at IS NULL').bind(player.id).first();
   if ((held?.n ?? 0) >= STAFF_KEYS_MAX) return { error: 'staff-keys-full' };
   // the invite spent FIRST, and only one spend wins - two enrolments racing on one invite register one key, not two
@@ -384,7 +404,8 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
 }
 
 /**
- * THE STAFF DOORS, one entry: the two open ones by password and key, the rest behind a live staff session.
+ * THE STAFF DOORS, one entry: the two open ones by password and key, the rest behind a live staff session. Where
+ * Discord is the only way in, every door but signing out also asks staffDiscordRefusal.
  * Answers the route's body, or `{ error }` (STAFF_STATUS its status).
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {{ ip: string, token: string|null }} req
  */
@@ -394,6 +415,11 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
   if (path === ORDER_PATH) return staffOrder(ctx, env, body, ip, (/** @type {any} */ who, /** @type {string} */ doorPath, /** @type {any} */ b) => staffDispatch(ctx, env, doorPath, b, who));
   const who = await staffSession(ctx, env, token, { act: body.poll !== true });
   if (!who) return { error: 'staff-session' };
+  // as the game's sign-out does, the panel's stays open to a member Discord refuses
+  if (path !== '/v1/staff/logout') {
+    const discordNo = await staffDiscordRefusal(ctx, env, who.player);
+    if (discordNo) return discordNo;
+  }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
   return staffDispatch(ctx, env, path, body, who);
 }

@@ -9,7 +9,7 @@ import { mintId, overRate, clearRate } from './accounts.js';
 import { handleList } from './titles.js';
 import { isBanned } from './sanctions.js';
 import { STAFF_ROUTES } from './service.js';
-import { staffRole, refused, auditStatement, STAFF_IP_MAX, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S, STAFF_SIG_S } from './staff.js';
+import { staffRole, refused, auditStatement, staffDiscordRefusal, STAFF_IP_MAX, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S, STAFF_SIG_S } from './staff.js';
 import { HIDDEN_ROUTES } from './staffHidden.js';
 import { FOLLOW_ROUTES } from './staffFollow.js';
 
@@ -73,6 +73,8 @@ export async function staffOrder(ctx, env, body, address, dispatch) {
   if (!key) return refused(ctx, player, role, null);
   // a valid signature: from here a refusal is written down
   if (!role || !onList(env, player) || isBanned(player, nowS)) return refused(ctx, player, role, 'order-role');
+  // where Discord is the only way in, an order runs only for a member a panel sign-in would let in
+  if (await staffDiscordRefusal(ctx, env, player)) return refused(ctx, player, role, 'order-discord');
   if (FORBIDDEN.has(body.path) || !STAFF_ROUTES.has(body.path)) return refused(ctx, player, role, 'order-path');
   // the second taken in the statement that checks it is newer - a signature replayed, or two racing, one gets in
   const took = await db.prepare('UPDATE staff_order_keys SET last_ts = ?, last_used = ? WHERE id = ? AND last_ts < ? AND revoked_at IS NULL').bind(body.ts, nowS, key.id, body.ts).run();
