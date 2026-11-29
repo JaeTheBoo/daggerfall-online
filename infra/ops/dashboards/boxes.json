@@ -1,7 +1,7 @@
 {
   "uid": "dfo-boxes",
   "title": "Boxes",
-  "description": "Both boxes at a glance, then one box's services, ports, timers and disks.",
+  "description": "Both boxes at a glance, then one box's services, ports, timers, drives and logs.",
   "tags": [
     "dfo"
   ],
@@ -1250,6 +1250,181 @@
           "fields": "",
           "values": false
         }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Drives",
+      "description": "Each drive's own health check, how much of its rated writes it has used, its temperature, and the reads or writes it failed. A drive near 100% used is near the end its maker promises.",
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 68
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dfo-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (drive) (label_replace(smartmon_device_smart_healthy{box=\"$box\"}, \"drive\", \"$1\", \"disk\", \"/dev/(nvme[0-9]+)\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (drive) (label_replace(nvme_percentage_used_ratio{box=\"$box\"}, \"drive\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (drive) (label_replace(nvme_temperature_celsius{box=\"$box\"}, \"drive\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "max by (drive) (label_replace(nvme_media_errors_total{box=\"$box\"}, \"drive\", \"$1\", \"device\", \"(nvme[0-9]+)n[0-9]+\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "drive": "Drive",
+              "Value #A": "Healthy",
+              "Value #B": "Rated writes used",
+              "Value #C": "Temperature",
+              "Value #D": "Failed reads and writes"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No drive figures",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Healthy"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "No",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "1": {
+                        "text": "Yes",
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rated writes used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Temperature"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Warnings and errors",
+      "description": "The box's journal lines at warning or worse, newest first. Grafana's Explore, with Loki, searches every line of both boxes.",
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 74
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "dfo-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{box=\"$box\", level=~\"emerg|alert|crit|error|warning\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "dedupStrategy": "none"
       }
     }
   ]

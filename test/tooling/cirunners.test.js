@@ -5,15 +5,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const WORKFLOW_DIRECTORY = new URL('../../.github/workflows/', import.meta.url);
-const CHECK_RUNNER = "${{ vars.CI_RUNNER || 'ubuntu-latest' }}";
+// The intro's probes need Chromium, which Playwright 1.56 has no build of for the Ubuntu 26.04 that `ubuntu-latest`
+// hands out. So without the box, they fall back to GitHub's Ubuntu 24.04.
+const CHECK_RUNNERS = ["${{ vars.CI_RUNNER || 'ubuntu-latest' }}", "${{ vars.CI_RUNNER || 'ubuntu-24.04' }}"];
 const DEPLOY_RUNNER = "${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}";
 // The desktop release builds on three systems; only its Linux leg can run on the box.
 const RELEASE_BUILD_RUNNER = "${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}";
-const ON_GITHUB = new Map([
-  ['intro-quality.yml cinematic', "it installs ffmpeg and Chromium's libraries with sudo, which no runner on the box has"],
-]);
+const CI_BOX_SETUP = new URL('../../infra/ci/ci-box.sh', import.meta.url);
 
 const workflows = readdirSync(WORKFLOW_DIRECTORY)
   .filter((file) => file.endsWith('.yml'))
@@ -89,30 +91,25 @@ function runsOnlyTrustedCode({ file, text }, callersSeen = new Set()) {
   return true;
 }
 
-test('every job runs on the check runners, the deploy runners, or one of GitHub\'s own named here with its reason', () => {
+test('every job runs on the check runners or the deploy runners, except the desktop release\'s Windows and macOS legs', () => {
   for (const { file, text } of workflows) {
     for (const job of jobsOf(text)) {
       if (job.runsOn === null) continue;
       const where = `${file} ${job.name}`;
-      if (ON_GITHUB.has(where)) continue;
       if (where === 'release-desktop.yml build') {
         assert.equal(job.runsOn, RELEASE_BUILD_RUNNER, 'its Linux leg on the deploy runners, the others on GitHub');
         assert.match(job.body, /\n {8}os: \[ubuntu-latest, windows-latest, macos-latest\]\n/);
         continue;
       }
-      assert.ok([CHECK_RUNNER, DEPLOY_RUNNER].includes(job.runsOn), `${where} runs on ${job.runsOn}`);
+      assert.ok([...CHECK_RUNNERS, DEPLOY_RUNNER].includes(job.runsOn), `${where} runs on ${job.runsOn}`);
     }
-  }
-  for (const where of ON_GITHUB.keys()) {
-    const [file, name] = where.split(' ');
-    assert.ok(jobsOf(workflowNamed(file)?.text ?? '').some((job) => job.name === name), `${where} still exists`);
   }
 });
 
 test('a job that holds a secret never runs on the check runners, where pull requests\' code has run', () => {
   let checkJobs = 0;
   for (const { file, text } of workflows) {
-    const checkJobsHere = jobsOf(text).filter((job) => job.runsOn === CHECK_RUNNER);
+    const checkJobsHere = jobsOf(text).filter((job) => CHECK_RUNNERS.includes(job.runsOn));
     if (checkJobsHere.length === 0) continue;
     assert.doesNotMatch(withoutComments(headerOf(text)), /secrets\./, `${file} hands every job a secret`);
     for (const job of checkJobsHere) {
@@ -152,11 +149,11 @@ test('the trust rule itself: main, a release tag and a run by hand are trusted; 
 });
 
 test('the CI box carries what GitHub\'s runners carry and a job on the box calls without installing it: gh, and node for a job with no setup-node', () => {
-  const setup = readFileSync(new URL('../../infra/ci/ci-box.sh', import.meta.url), 'utf8');
+  const setup = readFileSync(CI_BOX_SETUP, 'utf8');
   const jobsNeeding = { gh: [], node: [] };
   for (const { file, text } of workflows) {
     for (const job of jobsOf(text)) {
-      if (![CHECK_RUNNER, DEPLOY_RUNNER, RELEASE_BUILD_RUNNER].includes(job.runsOn)) continue;
+      if (![...CHECK_RUNNERS, DEPLOY_RUNNER, RELEASE_BUILD_RUNNER].includes(job.runsOn)) continue;
       const body = withoutComments(job.body);
       if (/(^|[\s(;|&=$"])gh (api|release|run|pr|workflow)\b/m.test(body)) jobsNeeding.gh.push(`${file} ${job.name}`);
       if (!/uses: actions\/setup-node@/.test(body) && /(^|[\s(;|&=$"])(node|npm|npx) /m.test(body)) {
@@ -174,7 +171,7 @@ test('the CI box carries what GitHub\'s runners carry and a job on the box calls
 });
 
 test('the CI box sets up both kinds of runner under the labels the workflows name, each seeing only its own processes, with more deploy runners than jobs that wait', () => {
-  const setup = readFileSync(new URL('../../infra/ci/ci-box.sh', import.meta.url), 'utf8');
+  const setup = readFileSync(CI_BOX_SETUP, 'utf8');
   assert.match(setup, /^RUNNER_LABEL=\$\{RUNNER_LABEL:-dfo-ci\}$/m);
   assert.match(setup, /^DEPLOY_RUNNER_LABEL=\$\{DEPLOY_RUNNER_LABEL:-dfo-deploy\}$/m);
   assert.match(setup, /set_up_runner "runner\$runner_number" "\$RUNNER_LABEL" /);
@@ -184,4 +181,22 @@ test('the CI box sets up both kinds of runner under the labels the workflows nam
   // service can all hold a deploy runner at once; the jobs they wait for still need one free.
   const deployRunnerCount = Number(setup.match(/^DEPLOY_RUNNER_COUNT=\$\{DEPLOY_RUNNER_COUNT:-(\d+)\}$/m)?.[1]);
   assert.ok(deployRunnerCount >= 4, `${deployRunnerCount} deploy runners`);
+});
+
+test('the CI box carries what the intro\'s probes need, as no runner may use sudo: ffmpeg, and every package Playwright installs for Chromium on Ubuntu 24.04', () => {
+  const setup = readFileSync(CI_BOX_SETUP, 'utf8');
+  const boxPackages = setup.match(/^CHROMIUM_PACKAGES=\(([^)]*)\)$/m)?.[1].split(/\s+/).filter(Boolean) ?? [];
+  // Playwright's package does not export its list, so the test reads the file by its path.
+  const playwrightList = fileURLToPath(
+    new URL('../../node_modules/playwright-core/lib/server/registry/nativeDeps.js', import.meta.url),
+  );
+  const { tools, chromium } = createRequire(import.meta.url)(playwrightList).deps['ubuntu24.04-x64'];
+  assert.deepEqual(boxPackages.toSorted(), [...new Set([...tools, ...chromium])].toSorted(),
+    'ci-box.sh lists the packages the Playwright the repository locks installs for Chromium');
+  assert.match(setup, /^apt-get -y -qq install --no-install-recommends ffmpeg "\$\{CHROMIUM_PACKAGES\[@\]\}"/m);
+  const introWorkflow = workflowNamed('intro-quality.yml')?.text ?? '';
+  assert.match(introWorkflow, /^ {4}runs-on: \$\{\{ vars\.CI_RUNNER \|\| 'ubuntu-24\.04' \}\}$/m, 'on a check runner');
+  assert.match(introWorkflow,
+    /run: npx playwright install \$\{\{ runner\.environment == 'github-hosted' && '--with-deps' \|\| '' \}\} chromium\n/,
+    'sudo only on GitHub\'s own runners');
 });

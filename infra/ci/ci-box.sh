@@ -1,13 +1,15 @@
 #!/bin/bash
-# Sets up the CI box: GitHub Actions runners for this repository, and the append-only store the game server backs up
-# into. Run it as root on Ubuntu 24.04, from a copy of this folder. Safe to run again: what is in place is kept, and a
-# runner restarts only when its limits change, which ends the job it is running.
+# Sets up the CI box: GitHub Actions runners for this repository, and what their jobs need that a runner without sudo
+# cannot install. Run it as root on Ubuntu 24.04, from a copy of this folder. Safe to run again: what is in place is
+# kept, and a runner restarts only when its limits change, which ends the job it is running.
 #   scp -r infra/ci ubuntu@CI_BOX:
-#   ssh ubuntu@CI_BOX "sudo GAME_SERVER_IP=<ip> RUNNER_TOKEN=<token> bash ci/ci-box.sh"
+#   ssh ubuntu@CI_BOX "sudo RUNNER_TOKEN=<token> bash ci/ci-box.sh"
 # RUNNER_TOKEN is a registration token, needed only while a runner is unregistered:
 #   gh api -X POST repos/OWNER/REPO/actions/runners/registration-token -q .token
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
+# needrestart would restart services whose libraries an upgrade touched, and a restarted runner loses its job.
+export NEEDRESTART_SUSPEND=1
 
 REPOSITORY=${REPOSITORY:-JaeTheBoo/dfo-online-source}
 RUNNER_COUNT=${RUNNER_COUNT:-4}
@@ -20,24 +22,15 @@ GH_VERSION=2.106.0
 GH_SHA256=d76d387b8fe7619b9b7bfdf40883fa2b38f6e80cf773a3f4b1fcd5e8070ab346
 NODE_VERSION=22.23.5
 NODE_SHA256=cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
-REST_SERVER_VERSION=0.15.0
-REST_SERVER_SHA256=822e3d7211077305ec358a8c6548ef46307ae53f71bc6a4a6da72ac53e35e007
-BACKUP_USER=dfo-backup
-BACKUP_ROOT=/srv/backup
-BACKUP_PORT=8000
-BACKUP_CLIENT=${BACKUP_CLIENT:-dfo-beta}
 SYSTEM_MEMORY_MB=4096
 SWAP_SIZE_GB=8
-: "${GAME_SERVER_IP:?set GAME_SERVER_IP: only the game server may reach the backup store}"
 [ "$(id -u)" = 0 ] || { echo "run it as root"; exit 1; }
-script_dir=$(dirname "$(readlink -f "$0")")
-public_ip=$(ip -4 route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1) }')
 
 echo "== packages"
 apt-get update -qq
 apt-get -y -qq upgrade
 apt-get -y -qq install git curl ca-certificates jq zstd unzip xz-utils build-essential ufw fail2ban \
-  unattended-upgrades restic apache2-utils sqlite3 openssl
+  unattended-upgrades sqlite3 openssl
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
@@ -72,7 +65,6 @@ echo "== firewall"
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw allow 22/tcp >/dev/null
-ufw allow from "$GAME_SERVER_IP" to any port "$BACKUP_PORT" proto tcp >/dev/null
 ufw --force enable >/dev/null
 ufw status | head -12
 
@@ -178,115 +170,16 @@ for runner_number in $(seq 1 "$DEPLOY_RUNNER_COUNT"); do
   set_up_runner "deploy$runner_number" "$DEPLOY_RUNNER_LABEL" "" "$memory_limit_mb"
 done
 
-echo "== backup store"
-id "$BACKUP_USER" >/dev/null 2>&1 || useradd --system --home-dir "$BACKUP_ROOT" --shell /usr/sbin/nologin "$BACKUP_USER"
-install -d -m 700 -o "$BACKUP_USER" -g "$BACKUP_USER" "$BACKUP_ROOT" "$BACKUP_ROOT/repos" "$BACKUP_ROOT/tls" \
-  "$BACKUP_ROOT/secrets"
-installed_rest_server=$(/usr/local/bin/rest-server --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)
-if [ "$installed_rest_server" != "$REST_SERVER_VERSION" ]; then
-  download_directory=$(mktemp -d)
-  archive_name=rest-server_${REST_SERVER_VERSION}_linux_amd64
-  curl -fsSL -o "$download_directory/$archive_name.tar.gz" \
-    "https://github.com/restic/rest-server/releases/download/v$REST_SERVER_VERSION/$archive_name.tar.gz"
-  echo "$REST_SERVER_SHA256  $download_directory/$archive_name.tar.gz" | sha256sum -c -
-  tar -xzf "$download_directory/$archive_name.tar.gz" -C "$download_directory"
-  install -m 755 "$download_directory/$archive_name/rest-server" /usr/local/bin/rest-server
-  rm -rf "$download_directory"
-fi
-/usr/local/bin/rest-server --version
-if [ ! -s "$BACKUP_ROOT/tls/cert.pem" ]; then
-  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/CN=$(hostname -f)" \
-    -addext "subjectAltName=IP:$public_ip" -keyout "$BACKUP_ROOT/tls/key.pem" -out "$BACKUP_ROOT/tls/cert.pem" 2>/dev/null
-  chown "$BACKUP_USER:$BACKUP_USER" "$BACKUP_ROOT/tls/key.pem" "$BACKUP_ROOT/tls/cert.pem"
-  chmod 600 "$BACKUP_ROOT/tls/key.pem"
-fi
-restic_password_file=$BACKUP_ROOT/secrets/restic-password
-client_password_file=$BACKUP_ROOT/secrets/$BACKUP_CLIENT.store-password
-for secret_file in "$restic_password_file" "$client_password_file"; do
-  if [ ! -s "$secret_file" ]; then
-    (umask 077 && openssl rand -hex 32 | tr -d '\n' > "$secret_file")
-    chown "$BACKUP_USER:$BACKUP_USER" "$secret_file"
-  fi
-done
-password_list=$BACKUP_ROOT/repos/.htpasswd
-[ -f "$password_list" ] || install -m 600 -o "$BACKUP_USER" -g "$BACKUP_USER" /dev/null "$password_list"
-htpasswd -iB "$password_list" "$BACKUP_CLIENT" < "$client_password_file" 2>/dev/null
-client_repository=$BACKUP_ROOT/repos/$BACKUP_CLIENT
-if [ ! -f "$client_repository/config" ]; then
-  sudo -u "$BACKUP_USER" restic init --repo "$client_repository" --password-file "$restic_password_file"
-fi
-# The game server's own credentials may add snapshots but never remove one, so a taken-over game server cannot
-# erase its own history. Thinning old snapshots happens here, as the store's user.
-cat > /etc/systemd/system/dfo-backup-store.service <<EOF
-[Unit]
-Description=Daggerfall Online backup store: the game server's restic repository, append-only
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-User=$BACKUP_USER
-Group=$BACKUP_USER
-ExecStart=/usr/local/bin/rest-server --path $BACKUP_ROOT/repos --listen :$BACKUP_PORT --append-only --private-repos \
-  --tls --tls-cert $BACKUP_ROOT/tls/cert.pem --tls-key $BACKUP_ROOT/tls/key.pem
-Restart=on-failure
-NoNewPrivileges=yes
-PrivateTmp=yes
-ProtectHome=yes
-ProtectSystem=strict
-ReadWritePaths=$BACKUP_ROOT/repos
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-echo "== backup upkeep"
-install -m 755 "$script_dir/backup-upkeep.sh" /usr/local/sbin/dfo-backup-upkeep
-cat > /etc/systemd/system/dfo-backup-upkeep.service <<EOF
-[Unit]
-Description=Daggerfall Online backup upkeep: thin old snapshots, read some back, restore the newest
-
-[Service]
-Type=oneshot
-User=$BACKUP_USER
-Group=$BACKUP_USER
-Environment=RESTIC_REPOSITORY=$client_repository
-Environment=RESTIC_PASSWORD_FILE=$restic_password_file
-Environment=RESTIC_CACHE_DIR=$BACKUP_ROOT/cache
-ExecStart=/usr/local/sbin/dfo-backup-upkeep
-Nice=10
-IOSchedulingClass=idle
-PrivateTmp=yes
-EOF
-# the game's quietest hours, night across the Americas
-cat > /etc/systemd/system/dfo-backup-upkeep.timer <<'EOF'
-[Unit]
-Description=Daggerfall Online backup upkeep, once a day
-
-[Timer]
-OnCalendar=*-*-* 10:00:00 UTC
-RandomizedDelaySec=15min
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-EOF
-systemctl daemon-reload
-systemctl enable dfo-backup-store.service dfo-backup-upkeep.timer >/dev/null 2>&1
-systemctl restart dfo-backup-store.service
-systemctl start dfo-backup-upkeep.timer
-systemctl is-active dfo-backup-store.service
-
-echo "== the game server's bundle"
-bundle_file=$BACKUP_ROOT/secrets/$BACKUP_CLIENT.bundle
-(
-  umask 077
-  {
-    echo "BACKUP_REPOSITORY=rest:https://$public_ip:$BACKUP_PORT/$BACKUP_CLIENT/"
-    echo "BACKUP_STORE_USER=$BACKUP_CLIENT"
-    echo "BACKUP_STORE_PASSWORD=$(cat "$client_password_file")"
-    echo "BACKUP_RESTIC_PASSWORD=$(cat "$restic_password_file")"
-    echo "BACKUP_CERTIFICATE=$(base64 -w0 "$BACKUP_ROOT/tls/cert.pem")"
-  } > "$bundle_file"
-)
-echo "$bundle_file: pipe it into backup-client.sh install on the game server, never onto a screen"
+echo "== the intro's probes"
+# intro-quality.yml plays the intro in Chromium and checks its sound and video with ffmpeg. Playwright installs
+# Chromium's system libraries with sudo, which no runner has, so the box carries them: the packages Playwright names
+# for Chromium on Ubuntu 24.04, its tools and fonts included. test/tooling/cirunners.test.js checks the list against
+# the Playwright the repository locks. Each runner downloads the browser itself.
+CHROMIUM_PACKAGES=(xvfb fonts-noto-color-emoji fonts-unifont libfontconfig1 libfreetype6 xfonts-cyrillic xfonts-scalable
+  fonts-liberation fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf fonts-freefont-ttf libasound2t64
+  libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1
+  libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3
+  libxkbcommon0 libxrandr2)
+apt-get -y -qq install --no-install-recommends ffmpeg "${CHROMIUM_PACKAGES[@]}" >/dev/null
+ffmpeg -version | head -n 1
 echo "== done"

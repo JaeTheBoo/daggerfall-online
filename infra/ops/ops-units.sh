@@ -10,7 +10,8 @@ OUTPUT_DIRECTORY=${OUTPUT_DIRECTORY:-/var/lib/prometheus/node-exporter}
 OUTPUT_FILE=$OUTPUT_DIRECTORY/dfo_units.prom
 INTERVAL_SECONDS=${INTERVAL_SECONDS:-15}
 # The services the dashboards show, as systemctl patterns: the game's, the CI runners, and the watch itself.
-UNIT_PATTERNS=('dfo-*' 'actions.runner.*' 'caddy.service' 'prometheus*' 'grafana-server.service' 'fail2ban.service')
+UNIT_PATTERNS=('dfo-*' 'actions.runner.*' 'caddy.service' 'prometheus*' 'grafana-server.service' 'loki.service'
+  'alloy.service' 'fail2ban.service')
 
 # Prints a label value with its backslashes and double quotes escaped, as the text format asks.
 escape_label() {

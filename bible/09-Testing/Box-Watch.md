@@ -1,14 +1,17 @@
 # Watching the boxes
 
-Both boxes, the game server and the CI box, run the same watch: Prometheus keeps their figures and Grafana shows
-them. Each box reads itself and the other, so when one box is down the other still shows it. Each box's Grafana is a
-web page behind GitHub sign-in: `watch.daggerfalljs.dev` on the game server and `ci-watch.daggerfalljs.dev` on the CI
-box. The scripts in `infra/ops/` set it up and are safe to run again. Players never meet it.
+Both boxes, the game server and the CI box, run the same watch. Prometheus keeps their figures, Loki keeps their logs,
+Grafana shows both, and Alertmanager sends the alerts to Discord. Each box keeps itself and the other, so when one box
+is down the other still shows it. Each box's Grafana is a web page behind GitHub sign-in: `watch.daggerfalljs.dev` on
+the game server and `ci-watch.daggerfalljs.dev` on the CI box. The scripts in `infra/ops/` set it up and are safe to
+run again. Players never meet it.
 
 ## What runs on each box
 
 - **node_exporter** gives the box's CPU, memory, disks, network and RAID, and systemd's view of each service and
   timer. It answers on port 9100 over TLS, and the firewall opens that port to the other box alone.
+- **The collectors** (`prometheus-node-exporter-collectors`) add each drive's own health check, its wear, temperature
+  and failed reads and writes, and whether the box waits for a reboot. Their timers write files for node_exporter.
 - **dfo-ops-units** (`infra/ops/ops-units.sh`) adds what node_exporter lacks: each watched service's CPU time, memory
   and restarts, and every listening socket with the program and the service that own it. It writes them for
   node_exporter's textfile collector every 15 seconds. It runs as root, since only root may see who owns a socket.
@@ -17,15 +20,20 @@ box. The scripts in `infra/ops/` set it up and are safe to run again. Players ne
   service and the game server on the box itself.
 - **Prometheus** reads all of it every 15 seconds, keeps 90 days or 10 GB, and evaluates the alerts in
   `infra/ops/rules.yml`.
-- **Grafana** shows the Boxes dashboard (`infra/ops/dashboards/boxes.json`) as its home page.
+- **Alertmanager** gets the alerts and posts them to a Discord channel.
+- **Alloy** reads the box's systemd journal and sends each line to both boxes' Loki.
+- **Loki** keeps the logs of both boxes for 30 days.
+- **Grafana** shows the Boxes dashboard (`infra/ops/dashboards/boxes.json`) as its home page, and both boxes' logs.
 - **Caddy** serves Grafana at the box's public name, with a certificate from Let's Encrypt.
 
-Prometheus, the blackbox exporter and Grafana answer on 127.0.0.1 alone. The packages' own files are untouched:
-systemd drop-ins named `dfo-ops.conf` set each service's flags, and the configs are in `/etc/dfo-ops/`.
+Prometheus, the blackbox exporter, Alertmanager's page, Loki, Alloy and Grafana answer on 127.0.0.1 alone. The
+packages' own files are untouched: systemd drop-ins named `dfo-ops.conf` set each service's flags, and the configs
+are in `/etc/dfo-ops/`. The firewall opens three ports to the other box alone: 9100 for its metrics, 9094 for the
+Alertmanager cluster and 3101 for its logs.
 
 **Caddy's config.** The beta's deploy writes `/etc/caddy/Caddyfile` whole. So Caddy starts from
-`/etc/caddy/main.caddy`, which imports the Caddyfile and the watch's site in `/etc/caddy/dfo-ops/`. The deploy needs
-no change, and its reload keeps the watch's site. On the CI box the Caddyfile holds only a comment.
+`/etc/caddy/main.caddy`, which imports the Caddyfile and the watch's sites in `/etc/caddy/dfo-ops/`. The deploy needs
+no change, and its reload keeps the watch's sites. On the CI box the Caddyfile holds only a comment.
 
 ## The dashboard
 
@@ -33,18 +41,55 @@ no change, and its reload keeps the watch's site. On the CI box the Caddyfile ho
   endpoint, up or down, with its answer time.
 - **One box**, picked in the Box menu. CPU, memory and network over time. The watched services with their state,
   CPU, memory, restarts and time running. The listening ports. Each service's CPU and memory over time. The game's
-  timers, the RAID arrays and the disks.
+  timers, the RAID arrays and the disks. Each drive's health, wear and temperature. The box's log lines at warning or
+  worse, newest first.
 
 The watched services are the game's (`dfo-*`), the CI runners, Caddy, fail2ban and the watch itself. A oneshot
-service, such as the hourly backup, shows as stopped between its runs.
+service, such as a collector's, shows as stopped between its runs.
 
 ## Alerts
 
 The rules fire for a box whose metrics cannot be read, a stalled `dfo-ops-units`, a failed service, and a service
 that starts at boot but is not running. They fire for more than 3 restarts in 15 minutes, and an endpoint that does
-not answer. They fire for a disk or memory under 10% free, and a RAID array missing a disk. They fire when the hourly
-backup has not run for two hours, or the backup upkeep for a day. They show on the dashboard and in Grafana's alert
-list. Nothing sends them anywhere yet.
+not answer. They fire for a disk or memory under 10% free, a RAID array missing a disk, and a drive that says it is
+failing. They fire for a drive past 80% of its rated writes, or one that failed a read or a write. They fire for a box
+that has waited 6 hours for a reboot, and an alert Alertmanager could not send.
+
+- **Sent once.** Both boxes raise every alert, since each reads both. The two Alertmanagers form one cluster over
+  mutual TLS, with the boxes' own certificates, and the cluster sends each alert once. That needs the same labels
+  from both boxes, so Prometheus takes from each alert which box read the figure and which box probed the endpoint.
+- **In Discord.** Each message names the alert and the box, with one line for each alert in it. A message comes when
+  an alert starts and when it ends. One still firing comes again every 12 hours, or every day for a reboot to make.
+- **The webhook.** Its URL is in `/etc/dfo-ops/discord-webhook` on each box, readable by root and Alertmanager alone.
+  Anyone with the URL can post to the channel. Without the file, the alerts show on the dashboard and in Grafana's
+  alert list only.
+
+## Logs
+
+Alloy reads the journal twice, once for each box's Loki. Each line carries the box, the systemd unit, the program
+and the level. Grafana's Explore, with the Loki source, searches every line of both boxes. For example,
+`{box="game-server", unit="caddy.service"} |= "error"`.
+
+- **The other box's logs.** Loki answers on 127.0.0.1 alone. The other box sends its lines to Caddy on port 3101,
+  which lets in only a client holding that box's own key, and passes on only a push. A Caddy that asks for a client
+  certificate also refuses a request whose TLS name differs from its Host. A box that connects by IP always differs,
+  so `main.caddy` turns that check off for port 3101 alone, where every request needs the certificate.
+- **When a box is down.** Each Loki has its own reader, so the other box's Loki keeps its lines. The reader for the
+  box that is down waits where it stopped, for up to a day, and sends what it missed when the box is back.
+
+## Upkeep
+
+`infra/ops/box-upkeep.sh` keeps each box easy to look after. Run it as root, with sudo from an account that signs in
+by key.
+
+- **Tools for an incident**: `lsof`, `strace`, `sar`, `tmux`, `mtr`, `iotop` and `ncdu`.
+- **Upgrades that take effect.** Upgrades install on their own each day. needrestart then restarts each service still
+  running an old library. The game's services and the CI runners wait for a deploy or a reboot, since a restart would
+  drop the players or end the job. A new kernel waits for a reboot, and the reboot alert says so.
+- **A record of load.** sysstat keeps the CPU, memory, disk and network every 10 minutes. `sar` reads it back.
+- **SSH by key alone.** `/etc/ssh/sshd_config.d/10-dfo-keys-only.conf` turns passwords off. It sorts before
+  cloud-init's file, which turns them on, and sshd keeps the first value it reads. The script stops before the change
+  if the account that ran sudo has no key. OVH's rescue mode is the way in when every key is lost.
 
 ## Signing in
 
@@ -68,9 +113,13 @@ away. GitHub's two-factor login guards the page.
    `https://<public name>` and its callback URL `https://<public name>/login/github`. Generate a client secret.
 3. Copy the folder to each box and run it as root, naming the box, the other box, the public name and the logins.
 4. Give each box the other's certificate. A certificate is public, so it may pass through a screen. Until a box trusts
-   its peer, it reads only itself.
+   its peer, it keeps only itself, and its Alertmanager works alone.
 5. On each box, run `github` in a terminal and type the app's client ID and secret. They go into the root-only file,
    never a command line or a shell history.
+6. Make a webhook in the Discord channel for the alerts: the channel's settings, then Integrations. Run `discord` on
+   one box and type its URL. Then pipe that box's copy into the other box, so the URL never passes through a screen.
+   Each box posts a test message.
+7. Run `box-upkeep.sh` on each box.
 
 ```
 scp -r infra/ops debian@GAME_SERVER:
@@ -83,19 +132,23 @@ ssh debian@GAME_SERVER cat /etc/dfo-ops/tls/cert.pem | ssh ubuntu@CI_BOX sudo ba
 ssh ubuntu@CI_BOX cat /etc/dfo-ops/tls/cert.pem | ssh debian@GAME_SERVER sudo bash ops/ops-box.sh trust
 ssh -t debian@GAME_SERVER sudo bash ops/ops-box.sh github
 ssh -t ubuntu@CI_BOX sudo bash ops/ops-box.sh github
+ssh -t debian@GAME_SERVER sudo bash ops/ops-box.sh discord
+ssh debian@GAME_SERVER sudo cat /etc/dfo-ops/discord-webhook | ssh ubuntu@CI_BOX sudo bash ops/ops-box.sh discord
+ssh debian@GAME_SERVER sudo bash ops/box-upkeep.sh
+ssh ubuntu@CI_BOX sudo bash ops/box-upkeep.sh
 ```
 
 - **A name added after the setup.** Caddy retries its certificate less often the longer it fails. Once the A record
   is in place, `sudo systemctl reload caddy` asks again at once.
 - **The relay count.** The game server's own probes follow its relay count, read from `relay.conf` when the setup
   runs. After a new count, run the setup again.
-- **Versions.** Prometheus and the exporters come from each system's own archive. Grafana comes from Grafana Labs'
-  archive, held to one major version (`GRAFANA_MAJOR` in `ops-box.sh`), and the boxes' automatic upgrades take its
-  updates, since it faces the world. A Caddy already on a box is left as it is: an upgrade restarts it.
+- **Versions.** Prometheus, Alertmanager and the exporters come from each system's own archive. Grafana, Loki and
+  Alloy come from Grafana Labs' archive, each held to one major version (`GRAFANA_MAJOR`, `LOKI_MAJOR` and
+  `ALLOY_MAJOR` in `ops-box.sh`). The boxes' automatic upgrades take their updates, since Grafana faces the world. A
+  Caddy already on a box is left as it is: an upgrade restarts it.
 
 ## Open
 
-- Nothing sends an alert yet. Alertmanager posting to a Discord channel would.
 - The game's own figures are not in it: players online, rooms, tick times. The relay's `/__dfo/metrics` and the game
   server's 10-second report need a small adapter.
 - When both boxes are down, nothing tells anyone. A check off OVH that expects a heartbeat would.

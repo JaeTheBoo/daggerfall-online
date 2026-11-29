@@ -1,5 +1,6 @@
-# The watch's alerts. Both boxes evaluate the same rules over both boxes, so either one shows an alert about the
-# other. Nothing sends them anywhere yet: they show on Grafana's "Boxes" dashboard and in its alert list.
+# The watch's alerts. Both boxes evaluate the same rules over both boxes, so either one raises an alert about the
+# other. The two Alertmanagers form one cluster, which sends each alert to Discord once. Every alert also shows on
+# Grafana's "Boxes" dashboard and in its alert list.
 groups:
   - name: boxes
     rules:
@@ -78,18 +79,43 @@ groups:
         annotations:
           summary: "{{ $labels.box }}: {{ $labels.device }} is missing a disk. Ask OVH to replace it."
 
-      - alert: BackupLate
-        expr: time() - node_systemd_timer_last_trigger_seconds{name="dfo-backup.timer"} > 2 * 3600
-        for: 10m
+      - alert: DriveFailing
+        # The drive's own health check, and the NVMe warnings: spare blocks nearly gone, too hot, or read-only.
+        expr: smartmon_device_smart_healthy == 0 or nvme_critical_warning > 0
+        for: 5m
         labels:
           severity: critical
         annotations:
-          summary: "{{ $labels.box }}: the hourly backup has not run for over two hours."
+          summary: "{{ $labels.box }}: a drive says it is failing. Ask OVH to replace it before its mirror fails too."
 
-      - alert: BackupUpkeepLate
-        expr: time() - node_systemd_timer_last_trigger_seconds{name="dfo-backup-upkeep.timer"} > 27 * 3600
-        for: 10m
+      - alert: DriveWornOut
+        # NVMe drives are rated for a number of writes. Past 100% they may still work, but the maker no longer says so.
+        expr: nvme_percentage_used_ratio > 0.8
+        for: 1h
         labels:
           severity: warning
         annotations:
-          summary: "{{ $labels.box }}: the backup upkeep has not run for over a day."
+          summary: "{{ $labels.box }}: {{ $labels.device }} has used {{ $value | humanizePercentage }} of its rated writes."
+
+      - alert: DriveErrors
+        expr: increase(nvme_media_errors_total[1h]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.device }} could not read or write some data in the last hour."
+
+      - alert: RebootPending
+        # Upgrades install each day on their own; a new kernel or libc waits for a reboot to take effect.
+        expr: node_reboot_required > 0
+        for: 6h
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.box }} needs a reboot to finish an upgrade, such as a new kernel."
+
+      - alert: AlertsNotSent
+        expr: increase(alertmanager_notifications_failed_total[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: Alertmanager could not send to {{ $labels.integration }}. Check the webhook."
