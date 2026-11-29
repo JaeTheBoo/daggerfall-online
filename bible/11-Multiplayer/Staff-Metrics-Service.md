@@ -96,4 +96,5 @@ node tools/metricsFake.mjs --stand --history 48
 ## Open
 
 - Live has no `STAFF_METRICS` line. It is the beta's until the owner says so.
-- The Cloudflare deploy of the service was not run with these tables; the beta's service is plain Node.
+- The Cloudflare deploy of the service was not run with these tables. The beta's service is plain Node on the VPS,
+  or `workerd` on one box (`Hosting.md`, One box).

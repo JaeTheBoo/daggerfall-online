@@ -1,10 +1,47 @@
 #!/bin/bash
-# Runs on the VPS: points a new build at the beta, puts it where the page is served, and serves it.
-# Its one argument is the new build's directory. With none, it points the page already served at the beta again.
+# Points a build of the page at the beta, puts it where the page is served, and serves it. It runs on the box that
+# serves the page: the VPS, or the one box that runs the whole beta (beta-stack.sh with no VAULT_AT).
+#   beta-page.sh <directory>   serves the build in that directory
+#   beta-page.sh --build       builds this box's checkout first, so the page is the commit its services run
+#   beta-page.sh               points the page already served at the beta again
 # The page never points at live, since the build is changed before it is served.
 set -euo pipefail
 WWW=/var/www/dfo-beta
+APP=/srv/dfo/app
+BUILD=/srv/dfo/page-build
+CADDYFILE=/etc/caddy/Caddyfile
 NEW=${1:-$WWW}
+
+# On one box the Caddyfile is beta-stack.sh's. One that does not gather sites/ yet is never replaced, since that
+# would drop the beta's services, so the run stops before it changes anything.
+if ! grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null && grep -q '^beta-relay\.daggerfalljs\.dev ' "$CADDYFILE" 2>/dev/null; then
+  echo "$CADDYFILE is beta-stack.sh's and gathers no sites yet: run beta-stack.sh again first"
+  exit 1
+fi
+
+if [ "$NEW" = --build ]; then
+  echo "== the page, built"
+  # The build has a worktree and packages of its own, so the services' checkout and its packages stay as they are.
+  # Its packages are installed again only when their lock changed.
+  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" bash -euo pipefail <<'AS_DFO'
+commit=$(git -C "$APP" rev-parse HEAD)
+[ -e "$BUILD/.git" ] || git -C "$APP" worktree add --quiet --detach "$BUILD" "$commit"
+cd "$BUILD"
+git checkout -q --force --detach "$commit"
+lock=$(sha256sum package-lock.json | cut -c1-16)
+if [ "$(cat node_modules/.dfo-lock 2>/dev/null)" != "$lock" ]; then
+  npm ci --no-audit --no-fund --loglevel=error
+  echo "$lock" > node_modules/.dfo-lock
+fi
+rm -rf dist
+npm run build 2>&1 | tail -n 15
+echo "built $(git rev-parse --short=12 HEAD)"
+AS_DFO
+  NEW=$WWW.next
+  mkdir -p /var/www
+  rm -rf "$NEW"
+  cp -a "$BUILD/dist" "$NEW"
+fi
 
 cat > /tmp/beta-inject.mjs <<'NODE'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -49,7 +86,7 @@ fi
 CLIENT=/var/www/dfo-beta-client
 mkdir -p "$CLIENT"
 
-# Each part of the VPS writes its own site; the Caddyfile only gathers them.
+# Each part writes its own site, and the Caddyfile gathers them: on the VPS it does nothing else.
 mkdir -p /etc/caddy/sites
 cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
@@ -65,7 +102,7 @@ beta.daggerfalljs.dev {
 	}
 }
 EOF
-grep -qx 'import sites/\*.caddy' /etc/caddy/Caddyfile 2>/dev/null || echo 'import sites/*.caddy' > /etc/caddy/Caddyfile
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1
+grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null || echo 'import sites/*.caddy' > "$CADDYFILE"
+caddy validate --config "$CADDYFILE" --adapter caddyfile 2>&1 | tail -1
 systemctl reload caddy
 systemctl is-active caddy
