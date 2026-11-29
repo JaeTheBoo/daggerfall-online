@@ -132,6 +132,13 @@ it the one way in, for a Discord account that holds one of `DISCORD_LOGIN_ROLES`
 guest, password and recovery sign-ins are refused, and an account acts only while Discord's word on its role is under
 a day old (`discord-again` sends it to ask again). Unset, the service is as it was.
 
+**The Staff Panel.** The panel's doors (`server-account/src/staff.js`) take no game session, so each one asks the
+same check itself (`staffDiscordRefusal`). Where Discord is the only way in, a staff member signs in to the panel,
+enrols a key and acts there only while their own account passes it. The refusal is `discord-only` or
+`discord-again`, and it comes only after the password and the key are right. Signing out stays open. An order from
+outside the panel (`staffOrder.js`) is refused with its usual one word, `staff-login`. A staff role alone opens
+nothing without Discord, such as `staff_mod` copied with live's data.
+
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
 sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where
 a role decides, their roles. The page then collects its session at `/v1/auth/discord/finish` with the word. A state
