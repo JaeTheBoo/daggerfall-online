@@ -1,0 +1,172 @@
+[
+  {
+    "name": "STAFF-CHARACTERS-any-role",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "  if (who.role !== 'admin') {",
+    "new": "  if (false) {",
+    "why": "a Moderator reads and acts on characters, no Aedra",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-page-repeats",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "(${sortColumn}, c.id) < (?",
+    "new": "(${sortColumn}, c.id) <= (?",
+    "why": "a page begins with the row the last one ended on",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-gold-not-carried-in",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "let gold = parse(before?.results?.[0]?.tally)?.g ?? null;",
+    "new": "let gold = null;",
+    "why": "the gold before the window is lost, so its first hours draw none",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-purse-below-nothing",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "now = Math.max(0, was - asked);",
+    "new": "now = was - asked;",
+    "why": "Remove gold leaves a purse below nothing",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-empty-purse-taken",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "if (was <= 0) return 'no-gold';",
+    "new": "if (false) return 'no-gold';",
+    "why": "Remove gold acts on a purse with none",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-gold-seq-unread",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "if (body.seq !== character.seq) return said('gold-remove'",
+    "new": "if (false) return said('gold-remove'",
+    "why": "Remove gold acts on a record staff did not look at",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-silver-past-balance",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "MIN(?3, balance)",
+    "new": "?3",
+    "why": "Remove silver takes more than the account holds",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-silver-note-unread",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "if (!note) return said('marks-remove'",
+    "new": "if (false) return said('marks-remove'",
+    "why": "Remove silver acts with no note",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-hold-lapses",
+    "file": "server-account/src/staffRealm.js",
+    "old": "const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
+    "new": "const until = mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
+    "why": "a hold is swept after 30 days and its piece lost",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-revoke-kept",
+    "file": "server-account/src/staffRealm.js",
+    "old": "const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
+    "new": "const until = mode === 'hold' ? HOLD_KEPT_UNTIL : nowS + EVIDENCE_KEEP_S;",
+    "why": "a revoked piece can be put back",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-revoke-unpreviewed",
+    "file": "server-account/src/staffRealm.js",
+    "old": "const acting = mode === 'hold' || body.confirm === true;",
+    "new": "const acting = mode !== 'take' || body.confirm === true;",
+    "why": "a revoke acts before staff saw the piece",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-release-equipped",
+    "file": "server-account/src/staffRealm.js",
+    "old": "if (releasing && piece && typeof piece === 'object') delete piece.equipSlot;",
+    "new": "",
+    "why": "a released piece comes back equipped",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-release-any-removal",
+    "file": "server-account/src/staffRealm.js",
+    "old": "if (!ev || (releasing && parse(ev.detail)?.hold !== true)) return { error: 'staff-evidence' };",
+    "new": "if (!ev) return { error: 'staff-evidence' };",
+    "why": "Release puts back a piece no hold kept",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-held-list-any-removal",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "AND json_extract(detail, '$.hold') = 1",
+    "new": "",
+    "why": "a plain removal shows as a hold",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-unban-never-offered",
+    "file": "staff/app/actionsModel.js",
+    "old": "const acts = [banned ? 'unban' : 'ban'];",
+    "new": "const acts = ['ban'];",
+    "why": "a banned account offers no Unban",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-trade-hold-never-lifted",
+    "file": "staff/app/actionsModel.js",
+    "old": "acts.push(record?.character?.held ? 'unhold' : 'tradehold');",
+    "new": "acts.push('tradehold');",
+    "why": "a held character offers no Lift trade hold",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-graphs-all-the-characters",
+    "file": "staff/app/actionsModel.js",
+    "old": "const of = (part) => (part?.of === 'account' ? \"the account's\" : \"this character's\");",
+    "new": "const of = () => \"this character's\";",
+    "why": "the account's silver and renown read as the character's",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  }
+]

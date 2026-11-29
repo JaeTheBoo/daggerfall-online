@@ -180,28 +180,35 @@ button { cursor: pointer; user-select: none; }
   .tile .value { font-size: 16px; }
   .spans { margin-left: 0; width: 100%; }
 }
-/* The Actions tab: lists of accounts, pieces and characters, each row with its acts and a form beneath. */
-.actions .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.actions .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; align-items: start; }
+/* The Characters tab: the list, then one character's record, trends, pieces and acts, each act's form beneath it. */
+.characters .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.characters .detail { position: relative; display: grid; gap: 12px; }
+.characters .detail > .head { display: flex; align-items: center; gap: 12px; }
+.characters .detail .title { margin: 0; font-size: 16px; font-weight: 600; }
+.characters .card > header .dim { font-size: 12px; }
+.characters .card h3 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
 .items { display: grid; }
 .item { display: grid; gap: 5px; padding: 8px 0; border-top: 1px solid var(--line); min-width: 0; }
 .item:first-child { border-top: 0; }
 .item .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
-.item .why { color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+.item .line .acts { margin-left: auto; }
+.item.pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; padding: 8px 4px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+.item.pick:first-child { border-top: 0; }
+.item.pick:hover { background: var(--card-2); }
 .actform { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--card-2); }
 .actform label { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); }
+.actform p { flex-basis: 100%; margin: 0; }
 .actform input, .actform select, .lookup input { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; color: var(--text); }
 .actform input[type="text"] { min-width: 14em; }
+.actform input[type="number"] { width: 9em; }
 .lookup { display: flex; gap: 6px; margin-left: auto; }
 .lookup input { min-width: 16em; }
+.warning { color: #ffb4b4; font-weight: 600; }
 .btn.danger { border-color: #6a2a2a; color: #ffb4b4; }
 .btn.danger:hover { border-color: var(--bad); }
 .btn:disabled { opacity: 0.5; cursor: default; }
-.level-high { color: var(--bad); }
-.level-medium { color: var(--late); }
-.level-low { color: var(--dim); }
 .history { margin: 2px 0 0; padding-left: 18px; color: var(--dim); font-size: 12px; }
-@media (max-width: 520px) { .actions .grid { grid-template-columns: minmax(0, 1fr); } .lookup input { min-width: 0; } }
+@media (max-width: 520px) { .lookup input { min-width: 0; } .item .line .acts { margin-left: 0; } }
 /* The Events tab: the map and its events beside the start form; a map that places things shows a crosshair. */
 .events .eventsgrid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; align-items: start; }
 .events .map { aspect-ratio: 16 / 10; border-radius: 0; }

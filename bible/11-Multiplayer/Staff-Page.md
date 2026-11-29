@@ -1,14 +1,14 @@
 # The staff page
 
 The staff page is `/staff/` on the game's site (`staff/index.html`, `staff/app/`). It reads the account service the
-game's page reads, with this browser's game sign-in. It has two tabs, Metrics and Actions. It is staff work: no
+game's page reads, with this browser's game sign-in. It has three tabs: Metrics, Events and Characters. It is staff work: no
 player patch notes describe it. The service's side of the metrics is `Staff-Metrics-Service.md`.
 
 ## How it works
 
 **Who gets in.** The page asks `GET /v1/metrics/now` first. A developer (`titles.js` `isDeveloper`; on the beta, the
-Discord role Aedra) gets both tabs. An account the metrics refuse with `staff-admin`, or a service that keeps no
-metrics, gets the Actions tab alone, which asks its own door. With no game sign-in the page shows one line and a
+Discord role Aedra) gets every tab. An account the metrics refuse with `staff-admin`, or a service that keeps no
+metrics, gets the other tabs alone, which ask their own door. With no game sign-in the page shows one line and a
 link to sign in.
 
 **The Metrics tab's tiles.** Each tile reads the newest settled minute (`staff/app/metricsTab.js`, `model.js`).
@@ -35,19 +35,27 @@ never opened the game draws the authored shape, and the map says it is a sketch.
 servers' own fit either way. The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
 `MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
-**The Actions tab** (`staff/app/actionsTab.js`) lists, each row with the acts it offers (`actionsModel.js`):
+**The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) lists the characters in play now,
+and every other one behind its toggle, with a search by character or account name. A character's page reads:
 
-| Card | Route | Acts | Who |
-|---|---|---|---|
-| Find a player | `/v1/staff/strikes` | Mute, Ban, Unban, Lift mute | staff |
-| Players with strikes | `/v1/staff/struck` | Mute, Ban, Unban, Lift mute | staff |
-| Banned | `/v1/staff/banned` | Unban | staff |
-| Copied items | `/v1/staff/contested` | Check trail, Remove | Admins |
-| Characters on hold | `/v1/staff/trade-holds` | Lift hold | Admins |
+| Part | Route | What it holds |
+|---|---|---|
+| Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
+| Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
+| Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold, Remove silver |
 
-Each act is the staff panel's own route, so the service checks it and writes it in the staff audit log. Remove
-shows the piece first, then takes it with a reason and a note. The service keeps it 30 days. Remove is offered only
-after a trail check is written, as the service asks.
+The list is `/v1/staff/characters { inactive?, q?, from? }`, 50 a page, on migration 0228's two indexes: the seated by
+their seat, the rest by their last save. Silver is the account's Marks, so its graph and its removal are the account's.
+
+**Hold, Release and Revoke** are Remove's own walk (`staffRealm.js`). Hold takes the piece out of the save, so it is
+unequipped, and keeps it until Release (`HOLD_KEPT_UNTIL`, which no sweep reaches). Release puts it back unequipped,
+and only a hold. Revoke shows the piece, then removes it for good: its row lapses at once, so no Put back finds it, and
+its ledger row stays taken by staff. Revoke asks the trail Remove asks.
+
+**Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
+never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger, never more
+than the balance. Every door here is an Admin's, asked on each request, and writes its audit row.
 
 **The struck list.** `POST /v1/staff/struck { from? }` answers `{ players: [{ id, name, handle, strikes, lastAt,
 lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every account with a strike standing, as
@@ -59,9 +67,9 @@ lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moder
 **The tab's staff session.** The tab opens a staff session at `POST /v1/staff/game-door`, with the game session in
 `Authorization: Bearer` (`server-account/src/staffGameDoor.js`). The door is a path only while `STAFF_GAME_DOOR` is
 `on`. Shut, it answers 404 as any unknown path does. The service answers it inside the game's ladder, so the ban,
-freeze and Discord gates come first. An account the staff lists name (`staff.js` `staffRole`) gets an ordinary staff
-session: the role asked again on every request, 30 minutes idle, 8 hours at most. Every other account gets
-`staff-login`, and so does Claude's own account.
+freeze and Discord gates come first. An Admin (`staff.js` `staffRole`; on the beta, the Discord role Aedra) gets an
+ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets `staff-admin`, every other account and
+Claude's own get `staff-login`, and `staffSession` refuses a door session the moment its account is no Admin.
 
 **Its key row.** The session rides a `staff_keys` row labelled `game sign-in (staff page)`. Its `pub` is
 `game-door:<account>:<handle>`, which is no key, so no extension signature ever opens it. An owner who forgets that
@@ -103,7 +111,8 @@ records `tools/mutants/staff-events-tab.json`.
 
 ## Tests
 
-`staffgamedoor.test.js` holds the door and the struck list. `staffactions.test.js` holds the tab's view models, its
-door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
-holds the map's reads, its lines and its names. The mutant records are
-`tools/mutants/staff-game-door.json`.
+`staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,
+Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
+its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
+holds the map's reads, its lines and its names. The mutant records are `tools/mutants/staff-game-door.json` and
+`tools/mutants/staff-characters.json`.

@@ -1,7 +1,371 @@
-// The Characters tab: the realm's characters, each one's record, trends and items, and the acts an Aedra can take.
-import { h } from './dom.js';
+// The Characters tab: the realm's characters in play now (the rest behind a toggle), and one character's page - its
+// record, its trends, every piece it owns with Hold, Release and Revoke, and the acts an Aedra can take on it and its
+// account. It reads and acts through the tab's staff session (staffDoor.js); the service checks each act for an Aedra
+// and writes it in the staff audit log, and the page shows its answer.
+import { h, fill } from './dom.js';
+import { placeWords } from './worldFrame.js';
+import { trendCard } from './trendChart.js';
+import {
+  MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
+  wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs,
+} from './actionsModel.js';
 
-/** The tab, empty until it is built. */
-export function createCharactersTab() {
-  return { el: h('p', { class: 'quiet', text: 'Characters are on their way.' }), start() {}, stop() {}, refresh() {} };
+/** The words on each act's button. */
+const ACT_WORDS = Object.freeze({
+  ban: 'Ban',
+  unban: 'Unban',
+  mute: 'Mute',
+  unmute: 'Lift mute',
+  freeze: 'Freeze',
+  unfreeze: 'Unfreeze',
+  message: 'Message',
+  signout: 'Sign out',
+  tradehold: 'Trade hold',
+  unhold: 'Lift trade hold',
+  gold: 'Remove gold',
+  silver: 'Remove silver',
+});
+/** The acts that take something from a player, drawn red. */
+const HEAVY_ACTS = new Set(['ban', 'freeze', 'gold', 'silver']);
+
+const randomBytes = () => globalThis.crypto.getRandomValues(new Uint8Array(16));
+const quiet = (words) => h('p', { class: 'quiet', text: words });
+const minuteWords = (minutes) => (minutes < 60 ? `${minutes} min` : minutes < 1440 ? `${minutes / 60} h` : countWords(minutes / 1440, 'day'));
+
+/**
+ * @param {{ staff: ReturnType<typeof import('./staffDoor.js').createStaffDoor>, setStatus: (words: string, warn?: boolean) => void, now?: () => number }} deps
+ */
+export function createCharactersTab({ staff, setStatus, now = () => Date.now() }) {
+  const el = h('div', { class: 'page characters' }, quiet('Opening your staff session.'));
+  const nowSeconds = () => Math.floor(now() / 1000);
+  let opened = false;
+  /** The character the page shows, or null while the list does. */
+  let shownId = null;
+  let trendDays = TREND_DAYS[1];
+
+  const card = (title, besideTitle, ...body) =>
+    h('section', { class: 'card' }, h('header', null, h('h2', { text: title }), ...besideTitle), h('div', { class: 'body' }, ...body));
+
+  /**
+   * A small form: its fields, then Confirm and Cancel. `send` gets the fields' values and answers whether the act was
+   * done; the form closes when it was. @param {HTMLElement} slot @param {{ label: string, input: HTMLElement, read: () => any }[]} fields
+   * @param {string} confirmWords @param {(values: Record<string, any>) => Promise<boolean>} send @param {HTMLElement[]} [before]
+   */
+  function openForm(slot, fields, confirmWords, send, before = []) {
+    const confirm = h('button', { class: 'btn danger', type: 'submit' }, confirmWords);
+    const form = h(
+      'form',
+      { class: 'actform' },
+      ...before,
+      ...fields.map((field) => h('label', null, field.label, ' ', field.input)),
+      confirm,
+      h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel'),
+    );
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      confirm.disabled = true;
+      const done = await send(Object.fromEntries(fields.map((field) => [field.label, field.read()])));
+      if (done) fill(slot);
+      else confirm.disabled = false;
+    });
+    fill(slot, form);
+    fields[0]?.input?.focus?.();
+  }
+  const textField = (label, placeholder = '', most = 500) => {
+    const input = h('input', { type: 'text', maxlength: String(most), placeholder });
+    return { label, input, read: () => input.value.trim() };
+  };
+  const numberField = (label) => {
+    const input = h('input', { type: 'number', min: '1', step: '1', inputmode: 'numeric' });
+    return { label, input, read: () => Number(input.value) };
+  };
+  const choiceField = (label, choices, picked) => {
+    const input = h('select', null, ...choices.map((choice) => h('option', { value: String(choice.key), selected: choice.key === picked }, choice.words)));
+    return { label, input, read: () => input.value };
+  };
+
+  /** An act's answer: told on the bar, and the character read again when it was done. */
+  async function acted(answer, doneWords) {
+    if (!answer.ok) {
+      setStatus(refusalWords(answer.error), true);
+      return false;
+    }
+    setStatus(doneWords);
+    if (shownId) await showCharacter(shownId, { quietly: true });
+    return true;
+  }
+
+  // ═══ THE LIST ═══
+
+  const searchBox = h('input', { type: 'search', placeholder: 'A character or account name', maxlength: '32' });
+  const inactiveToggle = h('input', { type: 'checkbox', onchange: () => loadList() });
+  const listRows = h('div', { class: 'items' });
+  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => loadList(false) }, 'More');
+  const searchForm = h('form', { class: 'lookup' }, searchBox, h('button', { class: 'btn', type: 'submit' }, 'Search'));
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    loadList();
+  });
+  const listCard = card('Characters', [h('label', { class: 'dim' }, inactiveToggle, ' Show inactive characters'), searchForm], listRows, moreButton);
+  let nextPage = null;
+
+  async function loadList(reset = true) {
+    if (reset) {
+      nextPage = null;
+      fill(listRows, quiet('Loading.'));
+    }
+    const answer = await staff.call('/v1/staff/characters', {
+      inactive: inactiveToggle.checked,
+      ...(searchBox.value.trim() ? { q: searchBox.value.trim() } : {}),
+      ...(!reset && nextPage ? { from: nextPage } : {}),
+    });
+    if (reset) fill(listRows);
+    if (!answer.ok) {
+      listRows.append(quiet(refusalWords(answer.error)));
+      moreButton.hidden = true;
+      return;
+    }
+    const found = answer.data.characters ?? [];
+    if (reset && !found.length) listRows.append(quiet(inactiveToggle.checked ? 'No other character matches.' : 'No character is in play right now.'));
+    for (const row of found) {
+      const line = characterLine(row);
+      listRows.append(
+        h('button', { class: 'item pick', type: 'button', onclick: () => showCharacter(row.id) }, h('b', { text: line.title }), h('span', { class: 'dim', text: line.facts })),
+      );
+    }
+    nextPage = answer.data.next ?? null;
+    moreButton.hidden = !nextPage;
+  }
+
+  // ═══ ONE CHARACTER ═══
+
+  const detailView = h('div', { class: 'detail' });
+  const tip = h('div', { class: 'tip', hidden: true });
+
+  function showList() {
+    shownId = null;
+    fill(el, notice(), listCard);
+  }
+
+  async function showCharacter(id, { quietly = false } = {}) {
+    shownId = id;
+    if (!quietly) fill(el, notice(), h('p', { class: 'quiet', text: 'Reading the character.' }));
+    const [record, items, trends] = await Promise.all([
+      staff.call('/v1/staff/character', { id }),
+      staff.call('/v1/staff/character/items', { id }),
+      staff.call('/v1/staff/character/trends', { id, days: trendDays }),
+    ]);
+    if (shownId !== id) return;
+    if (!record.ok) {
+      fill(el, notice(), backButton(), quiet(refusalWords(record.error)));
+      return;
+    }
+    fill(
+      detailView,
+      h('div', { class: 'head' }, backButton(), h('h2', { class: 'title', text: record.data.character.name })),
+      factsCard(record.data),
+      trendsCard(id, trends),
+      itemsCard(id, items),
+      actionsCard(id, record.data),
+      tip,
+    );
+    fill(el, notice(), detailView);
+  }
+
+  const backButton = () => h('button', { class: 'btn', type: 'button', onclick: () => showList() }, 'Back to characters');
+
+  function factsCard(record) {
+    const character = record.character;
+    const fact = (term, ...value) => [h('dt', { text: term }), h('dd', null, ...value)];
+    const levels = [character.claimedLevel != null ? `${character.claimedLevel} by its save` : null, character.trustedLevel != null ? `${character.trustedLevel} as the judge trusts` : null]
+      .filter(Boolean).join(', ');
+    const standing = standingWords(record.standing, nowSeconds());
+    return card(
+      'Record',
+      [],
+      h(
+        'dl',
+        { class: 'facts' },
+        ...fact('Owner', `${record.account.name}`, h('small', { text: ` ${record.account.id}` })),
+        ...fact('Last online', record.account.online ? 'online now' : whenWords(record.account.lastOnline) || 'never'),
+        ...fact('Playing', character.playing ? 'yes, in play now' : 'no'),
+        ...fact('Location', locationWords(record.location, placeWords), record.location?.key ? h('small', { text: ` ${record.location.key}` }) : ''),
+        ...fact('Level', levels || '-'),
+        ...fact('Class and race', [character.className, character.race].filter(Boolean).join(', ') || '-'),
+        ...fact('Created', whenWords(character.createdAt) || '-'),
+        ...fact('Last saved', whenWords(character.savedAt) || '-'),
+        ...fact('Gold', record.gold ? `${wholeWords(record.gold.purse)} in the purse, ${wholeWords(record.gold.banks)} in banks` : 'no save to read'),
+        ...fact('Wealth', `${wholeWords(character.wealth)} gold, as the judge counts it`),
+        ...fact('Renown', `level ${record.renown.level}, ${wholeWords(record.renown.xp)} xp`),
+        ...fact('Silver', `${wholeWords(record.silver.balance)}, the account's`),
+        ...fact('Strikes', `${countWords(record.standing.strikes, 'strike')} on the account, ${countWords(character.lawStrikes ?? 0, 'law strike')} on the character`),
+        ...fact('Standing', standing || 'in good standing'),
+        ...fact('Trade', character.held ? holdWords(character.held) : 'free to trade'),
+        ...(character.dead ? fact('Dead', whenWords(character.deadAt) || 'yes', character.deadWhy ? ` (${character.deadWhy})` : '') : []),
+      ),
+    );
+  }
+
+  function trendsCard(id, trends) {
+    const dayButtons = TREND_DAYS.map((days) =>
+      h('button', { class: 'btn', type: 'button', 'aria-pressed': String(days === trendDays), onclick: () => { trendDays = days; showCharacter(id, { quietly: true }); } }, `${days} d`),
+    );
+    if (!trends.ok) return card('Trends', dayButtons, quiet(refusalWords(trends.error)));
+    const window = { from: trends.data.from * 1000, to: now() };
+    return card('Trends', [h('span', { class: 'spans' }, ...dayButtons)], h('div', { class: 'graphs' }, ...trendGraphs(trends.data).map((graph) => trendCard(graph, window))));
+  }
+
+  // ═══ PIECES: Hold, Release, Revoke ═══
+
+  function itemsCard(id, items) {
+    if (!items.ok) return card('Items', [], quiet(refusalWords(items.error)));
+    const { seq } = items.data;
+    const rows = items.data.items.map((item) => {
+      const slot = h('div');
+      const hold = h('button', {
+        class: 'btn', type: 'button',
+        onclick: () => {
+          const note = textField('Note', 'Why it is held');
+          openForm(slot, [note], `Hold ${item.name}`, async (values) =>
+            acted(await staff.call('/v1/staff/item/hold', { id, at: [item.li, item.i], seq, note: values.Note }), `${item.name} is on hold.`),
+          );
+        },
+      }, 'Hold');
+      const revoke = h('button', { class: 'btn danger', type: 'button', onclick: () => revokeForm(id, item, seq, slot) }, 'Revoke');
+      const facts = [item.where, item.slot != null ? 'equipped' : null, item.count > 1 ? `x${wholeWords(item.count)}` : null, `${wholeWords(item.worth)} gold`, item.locked ? 'marked a copy' : null]
+        .filter(Boolean).join(' · ');
+      const row = h('div', { class: 'item' }, h('div', { class: 'line' }, h('b', { text: item.name ?? 'A nameless piece' }), h('span', { class: 'dim', text: facts }), h('span', { class: 'acts' }, hold, revoke)), slot);
+      row.addEventListener('pointermove', (event) => showTip(event, item));
+      row.addEventListener('pointerleave', () => { tip.hidden = true; });
+      return row;
+    });
+    const heldRows = items.data.held.map((held) => {
+      const slot = h('div');
+      const release = h('button', {
+        class: 'btn', type: 'button',
+        onclick: () => {
+          const note = textField('Note', 'Why it comes back');
+          openForm(slot, [note], `Release ${held.name}`, async (values) =>
+            acted(await staff.call('/v1/staff/item/release', { evidence: held.evidence, note: values.Note }), `${held.name} is back, unequipped.`),
+          );
+        },
+      }, 'Release');
+      return h('div', { class: 'item' }, h('div', { class: 'line' }, h('b', { text: held.name ?? 'A nameless piece' }), h('span', { class: 'dim', text: `held ${whenWords(held.at)} by ${held.by ?? '?'}: ${held.note}` }), h('span', { class: 'acts' }, release)), slot);
+    });
+    return card(
+      `Items (${items.data.items.length})`,
+      [items.data.playing ? h('span', { class: 'dim', text: 'In play now: an act ends their session.' }) : null],
+      rows.length ? h('div', { class: 'items' }, ...rows) : quiet(items.data.saved ? 'The character owns no piece.' : 'No save to read.'),
+      h('h3', { text: 'On hold' }),
+      heldRows.length ? h('div', { class: 'items' }, ...heldRows) : quiet('No piece is on hold.'),
+    );
+  }
+
+  function showTip(event, item) {
+    const box = detailView.getBoundingClientRect();
+    tip.replaceChildren(h('b', { text: item.name ?? 'A nameless piece' }), ...itemCardLines(item).map((line) => h('div', { text: line })));
+    tip.hidden = false;
+    tip.style.left = `${Math.min(event.clientX - box.left + 14, box.width - 270)}px`;
+    tip.style.top = `${event.clientY - box.top + 12}px`;
+  }
+
+  async function revokeForm(id, item, seq, slot) {
+    fill(slot, quiet('Reading the piece on the character.'));
+    const look = await staff.call('/v1/staff/item/revoke', { id, at: [item.li, item.i] });
+    if (!look.ok) {
+      fill(slot, quiet(refusalWords(look.error)));
+      return;
+    }
+    const warning = h('p', { class: 'warning', text: 'Revoke removes this piece from the player for good. It can never be put back.' });
+    const seen = h('p', { class: 'dim', text: `${look.data.piece?.name ?? item.name}, worth ${wholeWords(look.data.worth)} gold${look.data.contested ? ', and the ledger contests it' : ''}.` });
+    const note = textField('Note', 'Why it goes for good');
+    openForm(slot, [note], 'Revoke for good', async (values) =>
+      acted(
+        await staff.call('/v1/staff/item/revoke', { id, at: [item.li, item.i], seq: look.data.seq ?? seq, confirm: true, note: values.Note, ...(look.data.contested ? { trail: true } : {}) }),
+        `${item.name} is gone for good.`,
+      ),
+      [warning, seen],
+    );
+  }
+
+  // ═══ ACTS ON THE CHARACTER AND ITS ACCOUNT ═══
+
+  function actionsCard(id, record) {
+    const slot = h('div');
+    const target = record.account.id;
+    const name = record.character.name;
+    const reasonField = () => textField('Reason', 'What they did');
+    const noteField = () => textField('Note', 'Why');
+    const forms = {
+      ban: () => openForm(slot, [choiceField('For', BAN_DAYS.map((days) => ({ key: days, words: days === 0 ? 'for good' : countWords(days, 'day') })), BAN_DAYS[0]), reasonField()], `Ban ${record.account.name}`,
+        async (values) => acted(await staff.call('/v1/staff/ban', { target, click: clickId(randomBytes()), days: Number(values.For), reason: values.Reason || undefined }), `Banned ${record.account.name}.`)),
+      unban: () => openForm(slot, [], `Unban ${record.account.name}`, async () => acted(await staff.call('/v1/staff/unban', { target }), `Unbanned ${record.account.name}.`)),
+      mute: () => openForm(slot, [choiceField('For', MUTE_MINUTES.map((minutes) => ({ key: minutes, words: minuteWords(minutes) })), MUTE_MINUTES[1]), reasonField()], `Mute ${record.account.name}`,
+        async (values) => acted(await staff.call('/v1/staff/mute', { target, click: clickId(randomBytes()), minutes: Number(values.For), reason: values.Reason || undefined }), `Muted ${record.account.name}.`)),
+      unmute: () => openForm(slot, [reasonField()], `Lift the mute`,
+        async (values) => acted(await staff.call('/v1/staff/mute', { target, click: clickId(randomBytes()), minutes: 0, reason: values.Reason || undefined }), 'The mute is lifted.')),
+      freeze: () => openForm(slot, [choiceField('For', FREEZE_MINUTES.map((minutes) => ({ key: minutes, words: minuteWords(minutes) })), FREEZE_MINUTES[1]), reasonField()], `Freeze ${record.account.name}`,
+        async (values) => acted(await staff.call('/v1/staff/freeze', { target, minutes: Number(values.For), reason: values.Reason }), `Froze ${record.account.name}.`)),
+      unfreeze: () => openForm(slot, [], `Unfreeze ${record.account.name}`, async () => acted(await staff.call('/v1/staff/unfreeze', { target }), `Unfroze ${record.account.name}.`)),
+      message: () => openForm(slot, [textField('Message', 'What they read on screen', MESSAGE_MAX)], 'Send',
+        async (values) => acted(await staff.call('/v1/staff/message', { target, text: values.Message }), 'The message is on its way.')),
+      signout: () => openForm(slot, [], `Sign ${record.account.name} out everywhere`, async () => acted(await staff.call('/v1/staff/player/signout', { target }), `Signed ${record.account.name} out.`)),
+      tradehold: () => openForm(slot, [noteField()], `Hold ${name} from trading`, async (values) => acted(await staff.call('/v1/staff/trade-hold', { id, note: values.Note || undefined }), `${name} is held from trading.`)),
+      unhold: () => openForm(slot, [noteField()], `Lift ${name}'s trade hold`, async (values) => acted(await staff.call('/v1/staff/trade-unhold', { id, note: values.Note || undefined }), `${name} may trade again.`)),
+      gold: () => openForm(slot, [numberField('Gold'), noteField()], `Remove gold from ${name}`, async (values) => {
+        const answer = await staff.call('/v1/staff/character/gold', { id, amount: values.Gold, seq: record.character.seq, note: values.Note });
+        return acted(answer, `Removed ${wholeWords(answer.data?.removed ?? values.Gold)} gold. The purse holds ${wholeWords(answer.data?.purse)}.`);
+      }, [h('p', { class: 'dim', text: 'From the purse, never below nothing.' })]),
+      silver: () => openForm(slot, [numberField('Silver'), noteField()], `Remove silver from ${record.account.name}`, async (values) => {
+        const answer = await staff.call('/v1/staff/marks/remove', { target, amount: values.Silver, note: values.Note });
+        return acted(answer, `Removed ${wholeWords(answer.data?.removed ?? values.Silver)} silver. The account holds ${wholeWords(answer.data?.balance)}.`);
+      }, [h('p', { class: 'dim', text: "From the account's silver, never below nothing." })]),
+    };
+    const buttons = characterActs(record, nowSeconds()).map((act) =>
+      h('button', { class: `btn${HEAVY_ACTS.has(act) ? ' danger' : ''}`, type: 'button', onclick: () => forms[act]() }, ACT_WORDS[act]),
+    );
+    return card('Actions', [h('span', { class: 'dim', text: 'Each one is checked by the service and written in the audit log.' })], h('div', { class: 'acts' }, ...buttons), slot);
+  }
+
+  // ═══ THE TAB ═══
+
+  function notice() {
+    const who = staff.who();
+    const signOut = h('button', {
+      class: 'btn', type: 'button',
+      onclick: async () => {
+        await staff.signOut();
+        opened = false;
+        fill(el, h('p', { class: 'gate-line', role: 'status', text: 'Signed out of staff. Open this tab again to sign back in.' }));
+      },
+    }, 'Sign out of staff');
+    return h('div', { class: 'notice' }, h('span', { text: `Staff: ${who?.handle ?? '?'}, Aedra. Every act here is written in the staff audit log. ` }), signOut);
+  }
+
+  function shut(gate) {
+    const line = gate === 'signin'
+      ? h('p', { class: 'gate-line', role: 'status' }, 'Sign in to the game in this browser first. ', h('a', { href: '../enter/' }, 'Sign in'))
+      : h('p', { class: 'gate-line', role: 'status', text: GATE_WORDS[gate] ?? GATE_WORDS.error });
+    fill(el, line);
+  }
+
+  async function start() {
+    if (opened) return;
+    const door = await staff.open();
+    const gate = doorGate(door);
+    if (gate !== 'open') {
+      shut(gate);
+      return;
+    }
+    opened = true;
+    showList();
+    await loadList();
+  }
+
+  return {
+    el,
+    start,
+    refresh: () => (!opened ? start() : shownId ? showCharacter(shownId, { quietly: true }) : loadList()),
+    stop() {},
+  };
 }

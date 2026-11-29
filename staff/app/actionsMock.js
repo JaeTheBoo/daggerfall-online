@@ -1,7 +1,8 @@
-// Made-up answers for the Actions tab, in the shapes the staff routes answer, for a page asked to show made-up
-// numbers (`?mock=1`, or a developer's own machine with no service). An act answers as done and changes nothing.
+// Made-up answers for the staff tabs, in the shapes the staff routes answer, for a page asked to show made-up numbers
+// (`?mock=1`, or a developer's own machine with no service). An act answers as done and changes nothing.
 
 const HOUR = 3600;
+const DAY = 24 * HOUR;
 
 /** The answer a staff route would give. @param {string} path @param {any} body @param {number} nowMs */
 export function actionsMockAnswer(path, body = {}, nowMs = Date.now()) {
@@ -10,62 +11,81 @@ export function actionsMockAnswer(path, body = {}, nowMs = Date.now()) {
   return data ? { ok: true, data, status: 200 } : { ok: false, error: 'not-found', status: 404 };
 }
 
+/** The made-up characters: two in play, three resting. */
+function characters(nowSeconds) {
+  const account = (id, name) => ({ id, name });
+  const row = (id, name, level, className, race, owner, playing, savedAgo, more = {}) => ({
+    id, name, level, className, race, playing, dead: false, held: null, heldUntil: null, lawStrikes: 0, wealth: level * 900, review: null, seq: 12,
+    savedAt: nowSeconds - savedAgo, seatedAt: playing ? nowSeconds - 120 : null, createdAt: nowSeconds - 40 * DAY, account: owner, ...more,
+  });
+  return [
+    row('r00000000000000000001', 'Copyhand', 14, 'Nightblade', 'Dark Elf', account('mock000004', 'Copyhand'), true, 60, { held: 'law', lawStrikes: 2, wealth: 90_000 }),
+    row('r00000000000000000002', 'Sela the Quick', 9, 'Bard', 'Breton', account('mock000002', 'Sela'), true, 300),
+    row('r00000000000000000003', 'Orvald', 21, 'Knight', 'Nord', account('mock000003', 'Orvald'), false, 5 * HOUR),
+    row('r00000000000000000004', 'Brenna', 4, 'Healer', 'Redguard', account('mock000005', 'Brenna'), false, 3 * DAY),
+    row('r00000000000000000005', 'Talis', 30, 'Spellsword', 'High Elf', account('mock000006', 'Talis'), false, 12 * DAY, { dead: true }),
+  ];
+}
+
+/** A made-up character's pieces: two worn, three carried. */
+const pieces = () => [
+  { where: 'carried', li: 0, i: 0, name: 'Ebony Longsword', t: 120, group: 'Weapons', material: 6, materialName: 'Ebony', quality: 5, count: 1, worth: 4200, slot: 'RightHand', key: 'mock-key-1', cond: [880, 1000], enchantments: [{ type: 2, param: 0, name: 'Cast When Strikes', setting: 'Shock' }], locked: true, flags: ['provenance'] },
+  { where: 'carried', li: 0, i: 1, name: 'Steel Cuirass', t: 102, group: 'Armor', material: 1, materialName: 'Steel', quality: 3, count: 1, worth: 900, slot: 'ChestArmor', key: 'mock-key-2', cond: [400, 500] },
+  { where: 'carried', li: 0, i: 2, name: 'Potion of Healing', t: 78, group: 'UselessItems2', material: null, materialName: null, quality: 1, count: 6, worth: 180, slot: null, key: null },
+  { where: 'bag', li: 1, i: 0, name: 'Letter of Credit', t: 205, group: 'MiscItems', material: null, materialName: null, quality: 1, count: 1, worth: 5000, slot: null, key: 'mock-key-3', value: 5000 },
+  { where: 'wagon', li: 2, i: 0, name: 'Silver Dagger', t: 113, group: 'Weapons', material: 2, materialName: 'Silver', quality: 2, count: 1, worth: 350, slot: null, key: 'mock-key-4' },
+];
+
 function mockData(path, body, nowSeconds) {
   if (path === '/v1/staff/game-door') {
-    return { session: 'mock-staff-session', role: 'admin', handle: 'Mock Admin', owner: false, expiresAt: nowSeconds + 8 * HOUR };
+    return { session: 'mock-staff-session', role: 'admin', handle: 'Mock Aedra', owner: false, expiresAt: nowSeconds + 8 * HOUR };
   }
-  if (path === '/v1/staff/struck') {
+  if (path === '/v1/staff/characters') {
+    const word = typeof body.q === 'string' ? body.q.trim().toLowerCase() : '';
+    const shown = characters(nowSeconds)
+      .filter((row) => (body.inactive === true ? !row.playing : row.playing))
+      .filter((row) => !word || row.name.toLowerCase().startsWith(word) || row.account.name.toLowerCase().startsWith(word));
+    return { characters: shown, inactive: body.inactive === true, next: null };
+  }
+  const character = characters(nowSeconds).find((row) => row.id === body.id) ?? characters(nowSeconds)[0];
+  if (path === '/v1/staff/character') {
     return {
-      players: [
-        { id: 'mock000001', name: 'Grimbold', strikes: 3, lastAt: nowSeconds - HOUR, lastKind: 'ban', mutedUntil: 0, bannedUntil: nowSeconds + 48 * HOUR, banForever: false, next: 'ban' },
-        { id: 'mock000002', name: 'Sela the Quick', strikes: 1, lastAt: nowSeconds - 5 * HOUR, lastKind: 'mute', mutedUntil: nowSeconds + HOUR, bannedUntil: 0, banForever: false, next: 'mute' },
-        { id: 'mock000003', name: 'Orvald', strikes: 2, lastAt: nowSeconds - 30 * HOUR, lastKind: 'mute', mutedUntil: 0, bannedUntil: 0, banForever: false, next: 'mute' },
-      ],
-      next: null,
+      character: { ...character, claimedLevel: character.level, trustedLevel: character.level - (character.held ? 2 : 0), deadAt: character.dead ? nowSeconds - DAY : null, deadWhy: character.dead ? 'fell' : null },
+      account: { id: character.account.id, name: character.account.name, handle: character.account.name, lastOnline: character.savedAt, online: character.playing, registeredAt: nowSeconds - 60 * DAY },
+      location: { pixel: { x: 207, y: 213 }, key: 'world', indoors: false, dungeon: false },
+      gold: { purse: 12_400, banks: 30_000 },
+      renown: { xp: 5200, level: 6 },
+      silver: { balance: 340, of: 'account' },
+      standing: { strikes: character.held ? 2 : 0, mutedUntil: 0, bannedUntil: 0, banForever: false, banReason: null, frozenUntil: 0 },
+      saved: true,
     };
   }
-  if (path === '/v1/staff/banned') {
+  if (path === '/v1/staff/character/trends') {
+    const days = [1, 7, 30].includes(body.days) ? body.days : 7;
+    const from = Math.floor((nowSeconds - days * DAY) / HOUR) * HOUR;
+    const hours = Array.from({ length: Math.min(days * 24, 200) }, (_, index) => from + Math.floor((index * days * DAY) / Math.min(days * 24, 200)));
     return {
-      banned: [
-        { id: 'mock000001', name: 'Grimbold', handle: 'Grimbold', bannedUntil: nowSeconds + 48 * HOUR, banForever: false, banReason: 'Spam in trade chat', bannedBy: { id: 'mock000009', name: 'Mock Admin' }, bannedAt: nowSeconds - HOUR, banAdmin: false },
-        { id: 'mock000004', name: 'Copyhand', handle: 'Copyhand', bannedUntil: 4102444800, banForever: true, banReason: 'Copied items for sale', bannedBy: null, bannedAt: nowSeconds - 72 * HOUR, banAdmin: true },
-      ],
-      next: null,
-      sort: 'urgent',
+      days,
+      from,
+      gold: { of: 'character', points: hours.map((hour, index) => [hour, 2000 + index * 40 + (index > hours.length * 0.7 ? 6000 : 0)]) },
+      level: { of: 'character', points: hours.map((hour, index) => [hour, 8 + Math.floor(index / 30)]) },
+      renown: { of: 'account', points: hours.filter((_, index) => index % 5 === 0).map((hour, index) => [hour, 40 + (index % 4) * 25]) },
+      silver: { of: 'account', points: Array.from({ length: days }, (_, index) => [(Math.floor(from / DAY) + index) * DAY, 20 + index * 3, index % 3 === 0 ? 15 : 0]) },
     };
   }
-  if (path === '/v1/staff/strikes') {
-    const name = typeof body.name === 'string' && body.name ? body.name : 'Orvald';
+  if (path === '/v1/staff/character/items') {
     return {
-      record: {
-        ok: true, target: 'mock000003', name, strikes: 2, next: 60, mutedUntil: 0, bannedUntil: 0, banReason: null,
-        history: [
-          { kind: 'mute', until: nowSeconds - 20 * HOUR, reason: 'Insults', by: 'Mock Admin', case: null, at: nowSeconds - 30 * HOUR },
-          { kind: 'mute', until: nowSeconds - 50 * HOUR, reason: 'Spam', by: 'Mock Admin', case: null, at: nowSeconds - 60 * HOUR },
-        ],
-      },
+      character: { id: character.id, name: character.name, account: character.account },
+      seq: 12,
+      saved: true,
+      playing: character.playing,
+      items: pieces(),
+      held: [{ evidence: 'mock-evidence-1', name: 'Daedric Helm', key: 'mock-key-9', note: 'Seen copied in the trade log', by: 'Mock Aedra', at: nowSeconds - 2 * HOUR }],
     };
   }
-  if (path === '/v1/staff/contested') {
-    const record = (char, name, handle) => ({ char, name, player: `p-${char}`, handle, at: nowSeconds - 6 * HOUR });
-    const pieces = [
-      { uid: 'mock-piece-1', item: { t: 120, m: 3, name: 'Ebony Longsword' }, kind: null, foundAt: nowSeconds - 2 * HOUR, level: 'high', why: ['no trail check', '4 contested pieces on this character'], copy: record('rmock0000000000000001', 'Copyhand', 'Copyhand'), first: record('rmock0000000000000002', 'Brenna', 'Brenna'), claimant: null, trail: null, now: { state: 'held', char: 'rmock0000000000000001' } },
-      { uid: 'mock-piece-2', item: { t: 130, m: 5, name: 'Daedric Cuirass' }, kind: null, foundAt: nowSeconds - 9 * HOUR, level: 'low', why: ['trail checked: copier'], copy: record('rmock0000000000000001', 'Copyhand', 'Copyhand'), first: record('rmock0000000000000003', 'Talis', 'Talis'), claimant: null, trail: { at: nowSeconds - 8 * HOUR, by: 'mock000009', byName: 'Mock Admin', found: 'copier', note: 'Seen in the trade log' }, now: { state: 'held', char: 'rmock0000000000000001' } },
-    ];
-    // as the service does: `open` keeps only the pieces no trail check has reached
-    return { pieces: body.open === true ? pieces.filter((piece) => !piece.trail) : pieces, next: null };
-  }
-  if (path === '/v1/staff/trade-holds') {
-    return {
-      characters: [
-        { id: 'rmock0000000000000001', name: 'Copyhand', account: { id: 'mock000004', name: 'Copyhand' }, held: 'law', since: nowSeconds - 3 * HOUR, until: null, strikes: 0, lawHolds: 1, copies: 4, wealth: 90_000, allowance: 20_000, review: null, finding: null, staffNote: null, level: 'high', why: ['judge finding: item-unmade', '4 copies found'], playing: false, dead: false },
-      ],
-      next: null,
-      total: 1,
-    };
-  }
-  if (path === '/v1/staff/item/take' && body.confirm !== true) {
-    return { character: { id: body.id, name: 'Copyhand', account: { id: 'mock000004', name: 'Copyhand' } }, seq: 7, at: [0, 2], piece: { name: body.key === 'mock-piece-2' ? 'Daedric Cuirass' : 'Ebony Longsword' }, key: body.key, worth: 4200, contested: true, trail: null, playing: false };
+  if (path === '/v1/staff/item/revoke' && body.confirm !== true) {
+    const piece = pieces().find((item) => item.li === body.at?.[0] && item.i === body.at?.[1]) ?? pieces()[0];
+    return { character: { id: body.id, name: character.name, account: character.account }, seq: 12, at: body.at, piece: { name: piece.name }, key: piece.key, worth: piece.worth, contested: !!piece.locked, trail: null, playing: character.playing };
   }
   if (path.startsWith('/v1/staff/')) return { ok: true };
   return null;
