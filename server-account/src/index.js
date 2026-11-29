@@ -379,6 +379,7 @@ import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, 
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
 import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
 import { staffRoute, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
+import { staffGameDoor, gameDoorOpen, STAFF_GAME_DOOR_PATH } from './staffGameDoor.js';
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
@@ -928,8 +929,11 @@ const service = {
     const logoPath = guildLogoPathOf(path);   // GUILD-LOGO: a guild's logo, by its id
     // the staff's measure is a set of paths only while it is on: off, each is as unknown as any other
     const metricPath = METRIC_ROUTES.has(path) && metricsOn(env);
-    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !metricPath) return no('not-found', 404, origin);
+    // and the staff page's game door (staffGameDoor.js) is one only while it is open
+    const gameDoorPath = path === STAFF_GAME_DOOR_PATH && gameDoorOpen(env);
+    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !metricPath && !gameDoorPath) return no('not-found', 404, origin);
     if (metricPath && METRIC_READ_ROUTES.has(path) && request.method !== 'GET') return no('method', 405, origin);
+    if (gameDoorPath && request.method !== 'POST') return no('method', 405, origin);
 
     if (!env.DB) return no('no-database', 503, origin);
     // ADMIT-LINE (admit.js): A SIGN-IN TAKES ITS PLACE IN THE LINE before it costs the database a statement - the open
@@ -1330,6 +1334,13 @@ const service = {
       // ACCT-RATE-MEM: counted in the isolate's memory - a D1 upsert here made every read a write (accounts.js).
       if (overAccountRate(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S)) {
         return no('rate', 429, origin);
+      }
+
+      // The staff page's door on the beta (staffGameDoor.js): this account's own session, past every gate above, opens a
+      // staff session for an account the staff lists already name
+      if (gameDoorPath) {
+        const r = await staffGameDoor(ctx, env, who.player);
+        return 'error' in r ? no(r.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // The staff's measure, read (staffMetrics.js): an admin's alone, asked of the account's own session on every
