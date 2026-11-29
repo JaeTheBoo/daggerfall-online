@@ -76,6 +76,8 @@ export const GAINS_HIGH = 3;
 export const GAINS_MEDIUM = 1;
 /** How long a removal is kept for Put back, and then deleted (cron.js staff-evidence). */
 export const EVIDENCE_KEEP_S = 30 * 24 * 60 * 60;
+/** A held piece's keep: an `until` that never comes, so no sweep deletes it and only Release (or a Put back) ends it. */
+export const HOLD_KEPT_UNTIL = 253_402_300_799;
 /** A removal's reasons (design doc "Remove items": duplicated item, bought with duped gold, bug reward, other). */
 export const REMOVE_REASONS = Object.freeze(['duplicated', 'duped-gold', 'bug-reward', 'other']);
 /** A read of one view is written once in this, a member and a view (staff.js STAFF_READ_ROW_S's reason). */
@@ -100,6 +102,10 @@ export const REALM_ROUTES = Object.freeze([
   '/v1/staff/evidence/return',
   '/v1/staff/item/catalogue',
   '/v1/staff/item/give',
+  // the staff page's Characters tab: a piece hidden until Release, put back unequipped, and one removed for good
+  '/v1/staff/item/hold',
+  '/v1/staff/item/release',
+  '/v1/staff/item/revoke',
 ]);
 
 const LEVELS = Object.freeze(['low', 'medium', 'high']);
@@ -669,17 +675,21 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     return r.error ? r : { ok: true, evidence: eid, until: nowS + EVIDENCE_KEEP_S };
   }
 
-  if (path === '/v1/staff/evidence/return') {
+  if (path === '/v1/staff/evidence/return' || path === '/v1/staff/item/release') {
+    // Release is Put back for a held piece alone, and the piece comes back unequipped, as Hold took it off
+    const releasing = path === '/v1/staff/item/release';
+    const act = releasing ? 'item-release' : 'evidence-return';
+    const evidenceId = releasing ? body.evidence : body.id;
     const note = noteOf(body.note);
     const ev =
-      typeof body.id === 'string'
-        ? await db.prepare('SELECT * FROM staff_evidence WHERE id = ?1').bind(body.id).first()
+      typeof evidenceId === 'string'
+        ? await db.prepare('SELECT * FROM staff_evidence WHERE id = ?1').bind(evidenceId).first()
         : null;
-    if (!ev) return { error: 'staff-evidence' };
+    if (!ev || (releasing && parse(ev.detail)?.hold !== true)) return { error: 'staff-evidence' };
     const detail = { evidence: ev.id, kind: ev.kind, char: ev.char_id, note };
-    if (!note) return said('evidence-return', ev.player, detail, { error: 'staff-note' });
+    if (!note) return said(act, ev.player, detail, { error: 'staff-note' });
     if (ev.state !== 'kept' || ev.until <= nowS)
-      return said('evidence-return', ev.player, detail, { error: 'staff-evidence-gone' });
+      return said(act, ev.player, detail, { error: 'staff-evidence-gone' });
     const back = db
       .prepare(
         "UPDATE staff_evidence SET state = 'returned', returned_at = ?2, returned_by = ?3 WHERE id = ?1 AND state = 'kept' AND until > ?2",
@@ -707,9 +717,9 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
             : []),
         ]);
       } catch {
-        return said('evidence-return', ev.player, detail, { error: 'staff-evidence-gone' });
+        return said(act, ev.player, detail, { error: 'staff-evidence-gone' });
       }
-      return said('evidence-return', ev.player, detail, { ok: true, evidence: ev.id, kind: ev.kind });
+      return said(act, ev.player, detail, { ok: true, evidence: ev.id, kind: ev.kind });
     }
     // a player's: the piece back into the pack of the record as it stands, one save on (the take's way, run back) - a
     // record that already shows the piece again gets no second one (`shown`) - and THE LEDGER AS THE REMOVAL FOUND IT
@@ -719,8 +729,8 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     // the record's own copy mark kept where the removal found one (`copy`), else cleared - a save that showed the taken
     // piece again was written a copy of a row staff held. The batch is refused if that row moves meanwhile.
     const row = await charRow(db, ev.char_id);
-    if (!row) return said('evidence-return', ev.player, detail, { error: 'no-realm-character' });
-    if (row.dead_at != null) return said('evidence-return', ev.player, detail, { error: 'dead' });
+    if (!row) return said(act, ev.player, detail, { error: 'no-realm-character' });
+    if (row.dead_at != null) return said(act, ev.player, detail, { error: 'dead' });
     const took = parse(ev.detail) ?? {};
     const [uidNow, copyNow] = ev.key
       ? await Promise.all([
@@ -735,6 +745,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     const uidVals = uidNow ? UID_COLS.map((k) => uidNow[k]) : [];
     const copyCols = copyNow && (!mine || took.copy === true) ? Object.keys(copyNow) : [];
     const piece = parse(ev.item);
+    if (releasing && piece && typeof piece === 'object') delete piece.equipSlot;
     let shown = false;
     const prep = await seizeRealmRecord(
       c,
@@ -750,7 +761,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       },
       { escrow: false },
     );
-    if ('error' in prep) return said('evidence-return', ev.player, detail, { error: prep.error });
+    if ('error' in prep) return said(act, ev.player, detail, { error: prep.error });
     try {
       await db.batch([
         back,
@@ -799,7 +810,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
             ]
           : []),
         staffFinding(db, row, nowS, {
-          act: 'put-back',
+          act: releasing ? 'release' : 'put-back',
           by,
           note,
           evidence: ev.id,
@@ -811,11 +822,11 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       ]);
     } catch {
       await dropIfUnnamed(db, c.bucket, row.player, row.id, prep.key);
-      return said('evidence-return', ev.player, detail, { error: 'seq' });
+      return said(act, ev.player, detail, { error: 'seq' });
     }
     await dropObjects(c.bucket, [prep.prev]);
     return said(
-      'evidence-return',
+      act,
       ev.player,
       { ...detail, shown },
       { ok: true, evidence: ev.id, kind: ev.kind, seq: prep.seq, shown, playing: playing(row) },
@@ -1039,6 +1050,8 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
 
   if (path === '/v1/staff/item/purge-dupes') return purgeDupes();
   if (path === '/v1/staff/item/take') return takeAct();
+  if (path === '/v1/staff/item/hold') return takeAct('hold');
+  if (path === '/v1/staff/item/revoke') return takeAct('revoke');
   if (path === '/v1/staff/item/give') return giveAct();
   return { error: 'not-found' };
 
@@ -1311,17 +1324,20 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
    * possessedItemLists at `seq`, or its ledger `key` - shown first (no `confirm`: the piece, its worth, the ledger's trail,
    * whether they are playing), then, `confirm: true` with a reason and a note, taken: the record one save on with its seat
    * taken (realm.js seizeRealmRecord `take`), the piece kept 30 days, its ledger row marked taken (SEIZED), all in one batch.
+   * `hold` keeps it until Release, no preview, reason or trail; `revoke` keeps none and asks the trail. @param {string} [mode]
    */
-  async function takeAct() {
+  async function takeAct(mode = 'take') {
+    const act = mode === 'take' ? 'item-take' : `item-${mode}`;
+    const acting = mode === 'hold' || body.confirm === true;
     let at =
       Array.isArray(body.at) && body.at.length === 2 && body.at.every(Number.isSafeInteger)
         ? /** @type {[number, number]} */ (body.at)
         : null;
     // a confirmed removal refused before its piece is read is written down failed as any other (FLAW REVIEW: it left no row)
     const early = (/** @type {string} */ error) =>
-      body.confirm === true
+      acting
         ? said(
-            'item-take',
+            act,
             row.player,
             { ...ch, key: typeof body.key === 'string' ? body.key.slice(0, 40) : null, at },
             { error },
@@ -1370,7 +1386,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
           twiceHere: twice,
         }
       : null;
-    if (body.confirm !== true) {
+    if (!acting) {
       await audit('take-check', row.player, { ...ch, key }, { onceIn: READ_ROW_S }).run();
       let worth = null;
       try {
@@ -1390,13 +1406,13 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
         playing: playing(row),
       };
     }
-    const reason = REMOVE_REASONS.includes(body.reason) ? body.reason : null;
+    const reason = REMOVE_REASONS.includes(body.reason) ? body.reason : mode === 'take' ? null : 'other';
     const note = noteOf(body.note);
     const detail = { ...ch, key, reason, note, at };
-    if (!reason) return said('item-take', row.player, detail, { error: 'staff-reason' });
-    if (!note) return said('item-take', row.player, detail, { error: 'staff-note' });
-    if (body.seq !== row.seq) return said('item-take', row.player, detail, { error: 'seq' }); // the record moved since staff looked
-    if (trailRefused(contested, dupes, row.id)) return said('item-take', row.player, detail, { error: 'staff-trail' });
+    if (!reason) return said(act, row.player, detail, { error: 'staff-reason' });
+    if (!note) return said(act, row.player, detail, { error: 'staff-note' });
+    if (body.seq !== row.seq) return said(act, row.player, detail, { error: 'seq' }); // the record moved since staff looked
+    if (mode !== 'hold' && trailRefused(contested, dupes, row.id)) return said(act, row.player, detail, { error: 'staff-trail' });
     const want = JSON.stringify(piece);
     const where = /** @type {[number, number]} */ (at);
     const prep = await seizeRealmRecord(
@@ -1410,8 +1426,9 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       },
       { escrow: false, take: true },
     );
-    if ('error' in prep) return said('item-take', row.player, detail, { error: prep.error });
+    if ('error' in prep) return said(act, row.player, detail, { error: prep.error });
     const eid = mintId(rand);
+    const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;
     try {
       await db.batch([
         ...prep.steps,
@@ -1445,26 +1462,33 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
             row.id,
             want,
             key,
-            JSON.stringify({ at, from: row.seq, to: prep.seq, seized: !uid || uid.char_id === row.id, copy: !!own }),
+            JSON.stringify({
+              at,
+              from: row.seq,
+              to: prep.seq,
+              seized: !uid || uid.char_id === row.id,
+              copy: !!own,
+              ...(mode === 'hold' ? { hold: true } : mode === 'revoke' ? { revoked: true } : {}),
+            }),
             reason,
             note,
             me.id,
             displayName(me),
             nowS,
-            nowS + EVIDENCE_KEEP_S,
+            until,
           ),
-        staffFinding(db, row, nowS, { act: 'take', by, note, reason, evidence: eid, key, from: row.seq, to: prep.seq }),
+        staffFinding(db, row, nowS, { act: mode === 'take' ? 'take' : mode, by, note, reason, evidence: eid, key, from: row.seq, to: prep.seq }),
       ]);
     } catch {
       await dropIfUnnamed(db, c.bucket, row.player, row.id, prep.key);
-      return said('item-take', row.player, detail, { error: 'seq' });
+      return said(act, row.player, detail, { error: 'seq' });
     }
     await dropObjects(c.bucket, [prep.prev]);
     return said(
-      'item-take',
+      act,
       row.player,
       { ...detail, evidence: eid },
-      { ok: true, evidence: eid, until: nowS + EVIDENCE_KEEP_S, seq: prep.seq, playing: playing(row) },
+      { ok: true, evidence: eid, until: mode === 'take' ? until : null, seq: prep.seq, playing: playing(row) },
     );
   }
 }

@@ -261,7 +261,7 @@ async function viewOf(bucket, c) {
 
 /** The law finding standing on a character - the last the judge wrote (one is written as its signature comes or changes,
  *  verdict.js) - as `{ seq, findings }`, or null. @param {any} db @param {any} c */
-async function lawOf(db, c) {
+export async function lawOf(db, c) {
   if (!lawStands(c)) return null;
   const f = await db.prepare("SELECT seq, detail FROM realm_findings WHERE char_id = ?1 AND kind = 'law' ORDER BY at DESC, id DESC LIMIT 1").bind(c.id).first();
   const d = parse(f?.detail);
@@ -270,7 +270,7 @@ async function lawOf(db, c) {
 
 /** The judge's piece findings laid on the rows they name - only when the finding was made of this very save (its list and
  *  place are that save's), never by a guess. And the pieces the ledger locked as copies, by their key. */
-function flagged(/** @type {any[]} */ rows, /** @type {{ seq: number, findings: any[] } | null} */ law, /** @type {number} */ seq, /** @type {Set<string>} */ locked) {
+export function flagged(/** @type {any[]} */ rows, /** @type {{ seq: number, findings: any[] } | null} */ law, /** @type {number} */ seq, /** @type {Set<string>} */ locked) {
   const at = new Map();
   if (law && law.seq === seq) for (const f of law.findings) if (f?.list != null) at.set(`${f.list}:${f.at}`, [...(at.get(`${f.list}:${f.at}`) ?? []), f.code]);
   return rows.map((r) => {
@@ -280,7 +280,7 @@ function flagged(/** @type {any[]} */ rows, /** @type {{ seq: number, findings: 
 }
 
 /** A character as a profile lists it. @param {any} c @param {number} nowS */
-function charView(c, nowS) {
+export function charView(c, nowS) {
   const s = parse(c.summary ?? 'null');
   return {
     id: c.id, name: c.name, level: num(s?.level) ?? c.level_seen ?? null, className: str(s?.className, 40), race: str(s?.race, 24),

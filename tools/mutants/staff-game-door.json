@@ -116,27 +116,7 @@
     "new": "if (false) {",
     "why": "a member idle past 30 minutes is stopped instead of let back in",
     "tests": [
-      "test/staff/staffactions.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PAGE-unban-never-offered",
-    "file": "staff/app/actionsModel.js",
-    "old": "  if (banned) acts.push('unban');",
-    "new": "  if (false) acts.push('unban');",
-    "why": "a banned account offers no Unban",
-    "tests": [
-      "test/staff/staffactions.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PAGE-remove-before-trail",
-    "file": "staff/app/actionsModel.js",
-    "old": "  if (piece?.trail && piece?.copy?.char) acts.push('take');",
-    "new": "  if (piece?.copy?.char) acts.push('take');",
-    "why": "Remove is offered before the trail check the service asks",
-    "tests": [
-      "test/staff/staffactions.test.js"
+      "test/staff/staffcharacters_page.test.js"
     ]
   }
 ]

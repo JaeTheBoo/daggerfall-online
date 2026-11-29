@@ -909,6 +909,17 @@ export const ROUTES = new Set([
   // STAFF-GIVE: Add an item - the item list, and one piece minted and given (staffGive.js)
   '/v1/staff/item/catalogue',
   '/v1/staff/item/give',
+  // the staff page's Characters tab: a piece held until Release, released, revoked for good (staffRealm.js); the
+  // characters, one's record, trends and pieces, its purse lowered and its account's silver taken (staffCharacters.js)
+  '/v1/staff/item/hold',
+  '/v1/staff/item/release',
+  '/v1/staff/item/revoke',
+  '/v1/staff/characters',
+  '/v1/staff/character',
+  '/v1/staff/character/trends',
+  '/v1/staff/character/items',
+  '/v1/staff/character/gold',
+  '/v1/staff/marks/remove',
   // STAFF-PANEL4-CENSUS: the item and gold census (a kind found, its count and holders, its jumps) and the contested pieces
   // (the list, one piece's trail, a trail check recorded) - Admin only (staffCensus.js)
   '/v1/staff/census/find',
