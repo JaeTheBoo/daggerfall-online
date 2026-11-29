@@ -72,8 +72,9 @@ test('a copied piece is removed only after its trail is checked, as the service 
   assert.deepEqual(pieceActs({ ...unchecked, trail: { found: 'copier' }, copy: null }), ['trail'], 'no copy holder, nothing to remove from');
   const view = pieceView(unchecked);
   assert.equal(view.title, 'Ebony Longsword');
-  assert.equal(view.copyHolder, 'Copyhand (Copyhand)');
+  assert.equal(view.copyHolder, 'Copyhand', 'an account named as its character is said once');
   assert.equal(view.firstHolder, 'Brenna');
+  assert.equal(pieceView({ ...unchecked, copy: { char: 'r1', name: 'Sela', handle: 'Copyhand' } }).copyHolder, 'Sela (Copyhand)');
   assert.equal(view.trail, 'Not checked');
   assert.equal(pieceView({ item: { t: 7 } }).title, 'Item 7');
   assert.equal(holdWords('law'), 'held: the server found something no honest game makes');
@@ -163,8 +164,10 @@ test('made-up answers stand in for every list and act, in the shapes the tab rea
   assert.ok(struck.length && struck.every((row) => row.id && row.name && Number.isFinite(row.strikes)));
   const banned = (await door.call('/v1/staff/banned')).data.banned;
   assert.ok(banned.some((row) => row.banForever) && banned.every((row) => row.bannedUntil > NOW_SECONDS));
-  const pieces = (await door.call('/v1/staff/contested', { open: true })).data.pieces;
+  const pieces = (await door.call('/v1/staff/contested', {})).data.pieces;
   assert.ok(pieces.some((piece) => pieceActs(piece).includes('take')) && pieces.some((piece) => !pieceActs(piece).includes('take')));
+  const unchecked = (await door.call('/v1/staff/contested', { open: true })).data.pieces;
+  assert.ok(unchecked.length && unchecked.every((piece) => !piece.trail), 'unchecked only, as the service filters');
   assert.ok((await door.call('/v1/staff/trade-holds')).data.characters.length);
   assert.equal((await door.call('/v1/staff/strikes', { name: 'Orvald' })).data.record.name, 'Orvald');
   assert.equal((await door.call('/v1/staff/item/take', { id: 'r1', key: 'k' })).data.seq, 7, 'a removal shows its piece first');

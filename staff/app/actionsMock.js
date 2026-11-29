@@ -48,13 +48,12 @@ function mockData(path, body, nowSeconds) {
   }
   if (path === '/v1/staff/contested') {
     const record = (char, name, handle) => ({ char, name, player: `p-${char}`, handle, at: nowSeconds - 6 * HOUR });
-    return {
-      pieces: [
-        { uid: 'mock-piece-1', item: { t: 120, m: 3, name: 'Ebony Longsword' }, kind: null, foundAt: nowSeconds - 2 * HOUR, level: 'high', why: ['no trail check', '4 contested pieces on this character'], copy: record('rmock0000000000000001', 'Copyhand', 'Copyhand'), first: record('rmock0000000000000002', 'Brenna', 'Brenna'), claimant: null, trail: null, now: { state: 'held', char: 'rmock0000000000000001' } },
-        { uid: 'mock-piece-2', item: { t: 130, m: 5, name: 'Daedric Cuirass' }, kind: null, foundAt: nowSeconds - 9 * HOUR, level: 'low', why: ['trail checked: copier'], copy: record('rmock0000000000000001', 'Copyhand', 'Copyhand'), first: record('rmock0000000000000003', 'Talis', 'Talis'), claimant: null, trail: { at: nowSeconds - 8 * HOUR, by: 'mock000009', byName: 'Mock Admin', found: 'copier', note: 'Seen in the trade log' }, now: { state: 'held', char: 'rmock0000000000000001' } },
-      ],
-      next: null,
-    };
+    const pieces = [
+      { uid: 'mock-piece-1', item: { t: 120, m: 3, name: 'Ebony Longsword' }, kind: null, foundAt: nowSeconds - 2 * HOUR, level: 'high', why: ['no trail check', '4 contested pieces on this character'], copy: record('rmock0000000000000001', 'Copyhand', 'Copyhand'), first: record('rmock0000000000000002', 'Brenna', 'Brenna'), claimant: null, trail: null, now: { state: 'held', char: 'rmock0000000000000001' } },
+      { uid: 'mock-piece-2', item: { t: 130, m: 5, name: 'Daedric Cuirass' }, kind: null, foundAt: nowSeconds - 9 * HOUR, level: 'low', why: ['trail checked: copier'], copy: record('rmock0000000000000001', 'Copyhand', 'Copyhand'), first: record('rmock0000000000000003', 'Talis', 'Talis'), claimant: null, trail: { at: nowSeconds - 8 * HOUR, by: 'mock000009', byName: 'Mock Admin', found: 'copier', note: 'Seen in the trade log' }, now: { state: 'held', char: 'rmock0000000000000001' } },
+    ];
+    // as the service does: `open` keeps only the pieces no trail check has reached
+    return { pieces: body.open === true ? pieces.filter((piece) => !piece.trail) : pieces, next: null };
   }
   if (path === '/v1/staff/trade-holds') {
     return {
@@ -66,7 +65,7 @@ function mockData(path, body, nowSeconds) {
     };
   }
   if (path === '/v1/staff/item/take' && body.confirm !== true) {
-    return { character: { id: body.id, name: 'Copyhand', account: { id: 'mock000004', name: 'Copyhand' } }, seq: 7, at: [0, 2], piece: { name: 'Ebony Longsword' }, key: body.key, worth: 4200, contested: true, trail: null, playing: false };
+    return { character: { id: body.id, name: 'Copyhand', account: { id: 'mock000004', name: 'Copyhand' } }, seq: 7, at: [0, 2], piece: { name: body.key === 'mock-piece-2' ? 'Daedric Cuirass' : 'Ebony Longsword' }, key: body.key, worth: 4200, contested: true, trail: null, playing: false };
   }
   if (path.startsWith('/v1/staff/')) return { ok: true };
   return null;

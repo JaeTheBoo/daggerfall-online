@@ -116,7 +116,12 @@ export function pieceActs(piece) {
 /** A copied piece's row in words. @param {any} piece */
 export function pieceView(piece, locale = undefined) {
   const itemName = piece?.item?.name ?? (piece?.item?.t != null ? `Item ${piece.item.t}` : 'An unknown piece');
-  const holder = (record) => (record ? `${record.name ?? record.char ?? '?'}${record.handle ? ` (${record.handle})` : ''}` : 'nobody');
+  // the account's name only where it says more than the character's own
+  const holder = (record) => {
+    if (!record) return 'nobody';
+    const characterName = record.name ?? record.char ?? '?';
+    return record.handle && record.handle !== characterName ? `${characterName} (${record.handle})` : characterName;
+  };
   return {
     title: itemName,
     level: piece?.level ?? 'medium',
