@@ -180,6 +180,7 @@ test('everything told is drawn: each key belongs to a graph, and a family with a
   assert.equal(net.rows[0].total, net.beside[0].total - net.beside[1].total);
   assert.deepEqual(net.beside.map((r) => r.label), ['in', 'out']);
   assert.deepEqual(by.tick.rows.map((r) => r.key).sort(), ['main.loop99', 'tick.late99', 'tick.p50', 'tick.p99']);
+  assert.deepEqual(by.people.rows.map((r) => r.label), ['players online', 'in dungeons', 'dungeon rooms'], 'the people graph names its lines');
   assert.ok(by.acts.rows.every((r) => r.key !== 'acts.ok') && by.acts.beside[0].key === 'acts.ok');
   assert.ok(!by.loot.rows.some((r) => r.key === 'loot.gold') && by['loot-gold'].rows[0].key === 'loot.gold');
   assert.deepEqual(graphData(GRAPHS.find((g) => g.id === 'gold-net'), {}, win), { rows: [], beside: [] });

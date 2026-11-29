@@ -6,12 +6,18 @@ import { rowsOf, rowsOfKeys, largestRows, netOf, TICK_BUDGET_MS } from './model.
 /**
  * `draw` is `lines` (one line a key), `stack` (parts piled, the largest eight and the rest) or `net` (`plus` less
  * `minus`). `keys` are named outright, `prefix` takes all under it but `except`, `beside` are read out but not
- * drawn, and `limit` is a line the readings should stay under.
+ * drawn, `limit` is a line the readings should stay under, and `names` gives a key's line its own words.
  */
 export const GRAPHS = Object.freeze([
   { id: 'busy', title: 'Main thread busy', unit: '%', draw: 'lines', keys: ['main.busy'], most: true, limit: 85 },
   { id: 'tick', title: 'Tick time', unit: 'ms', draw: 'lines', prefix: 'tick', keys: ['main.loop99'], limit: TICK_BUDGET_MS },
-  { id: 'people', title: 'Players, rooms, homes', draw: 'lines', keys: ['seats', 'rooms', 'homes'] },
+  {
+    id: 'people',
+    title: 'Players online and in dungeons',
+    draw: 'lines',
+    keys: ['homes', 'seats', 'rooms'],
+    names: { homes: 'players online', seats: 'in dungeons', rooms: 'dungeon rooms' },
+  },
   { id: 'gold-in', title: 'Gold in, by source', draw: 'stack', prefix: 'gold.in' },
   { id: 'gold-out', title: 'Gold out, by source', draw: 'stack', prefix: 'gold.out' },
   { id: 'gold-net', title: 'Gold, in less out', draw: 'net', plus: 'gold.in', minus: 'gold.out' },
@@ -54,7 +60,7 @@ export function otherGraphs(keys, graphs = GRAPHS) {
  */
 export function graphData(graph, keys, win) {
   const count = Math.max(0, Math.round((win.to - win.from) / win.stepMs));
-  const named = (rows) => rows.map((r) => ({ ...r, label: r.tail }));
+  const named = (rows) => rows.map((r) => ({ ...r, label: graph.names?.[r.key] ?? r.tail }));
   if (graph.draw === 'net') {
     const plus = rowsOf(keys, graph.plus, win);
     const minus = rowsOf(keys, graph.minus, win);

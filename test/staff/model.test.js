@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   SPANS, spanOf, spanWindow, seriesKeysQueries, bucketStarts, alignPoints, rowsOf, rowsOfKeys, largestRows, netOf, bucketEvents, eventShown,
   clusterPoints, fanOffsets, eventRadius, roomRadius, tickHeat, roomMean, roomView, roomLate, TICK_BUDGET_MS, freshness, fmtCount, fmtAge, fmtKeyValue, detailRows, whoWords, roomParts, hasPlace,
+  playersOnline, PLAYERS_FRESH_MS,
 } from '../../staff/app/model.js';
 import { KIND_ORDER, kindColour, kindWords } from '../../staff/app/kinds.js';
 import { METRIC_FAMILIES, METRIC_EVENT_KINDS } from '../../src/net/metricsLaw.js';
@@ -175,6 +176,16 @@ test('how fresh a server\'s last word is', () => {
   assert.equal(freshness(now - 60_000, now), 'ok');
   assert.equal(freshness(now - 200_000, now), 'late');
   assert.equal(freshness(now - 3_600_000, now), 'stale');
+});
+
+test('players online are the homes held while the homes still tell, and the dungeon seats are no part of it', () => {
+  const now = 10_000_000;
+  assert.equal(playersOnline({ homes: 3, seats: 0 }, now - MIN, now), 3, 'three characters in play, none in a dungeon');
+  assert.equal(playersOnline({ seats: 2 }, now - MIN, now), 0, 'a minute with no home held');
+  assert.equal(playersOnline({ homes: 3 }, now - PLAYERS_FRESH_MS - 1, now), 0, 'the homes gone quiet: no one is on');
+  assert.equal(playersOnline({ homes: 3 }, now - PLAYERS_FRESH_MS, now), 3);
+  assert.equal(playersOnline({ homes: 3 }, null, now), null, 'homes that never told say nothing');
+  assert.equal(fmtCount(playersOnline({}, null, now)), '-');
 });
 
 test('numbers and words', () => {

@@ -226,6 +226,23 @@ export function freshness(lastMs, nowMs) {
   return age <= 600_000 ? 'late' : 'stale';
 }
 
+/**
+ * How long the homes' last batch still counts its characters as on, ms. A playing character's home tells every
+ * minute or few, and a relay with no one playing tells nothing, so a longer quiet means no one is on.
+ */
+export const PLAYERS_FRESH_MS = 5 * 60_000;
+
+/**
+ * Players online: the characters the relays' homes hold (`homes`, one a player in play), 0 once the homes have
+ * been quiet past PLAYERS_FRESH_MS, or null when they never told. The game server's `seats` count only players
+ * inside a dungeon, so they are no count of who is on.
+ */
+export function playersOnline(head, lastHomeMs, nowMs) {
+  if (!Number.isFinite(lastHomeMs) || lastHomeMs <= 0) return null;
+  if (nowMs - lastHomeMs > PLAYERS_FRESH_MS) return 0;
+  return Number.isFinite(head?.homes) ? head.homes : 0;
+}
+
 /** A count in few characters: 950, 12.3k, 4.5M. */
 export function fmtCount(v) {
   if (v == null || !Number.isFinite(v)) return '-';
