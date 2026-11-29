@@ -306,7 +306,7 @@ export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {
 }
 
 /** A session opened, with its audit row, in one batch. */
-async function openStaff(/** @type {any} */ ctx, /** @type {any} */ env, /** @type {any} */ player, /** @type {string} */ role,
+export async function openStaff(/** @type {any} */ ctx, /** @type {any} */ env, /** @type {any} */ player, /** @type {string} */ role,
   /** @type {{ keyId: string, act: string, detail?: object|null }} */ { keyId, act, detail = null }) {
   const { db, subtle, rand, nowS } = ctx;
   const token = mintSecret(rand);

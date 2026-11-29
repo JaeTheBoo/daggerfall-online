@@ -1,11 +1,21 @@
 // The staff page's entry: ask the service once, show its refusal as one plain line or the page behind it, and
-// hold the tabs. The service decides who may read; the page only shows what it was told.
+// hold the tabs. The service decides who may read; the page only shows what it was told. Staff the metrics
+// refuse (a Moderator, or a service keeping none) still get the Actions tab, which asks its own door.
 import { h, fill } from './dom.js';
 import { createData, gateOf } from './data.js';
+import { sessionOf } from './session.js';
 import { createMetricsTab } from './metricsTab.js';
+import { createActionsTab } from './actionsTab.js';
+import { createStaffDoor } from './staffDoor.js';
+import { actionsMockAnswer } from './actionsMock.js';
 
 /** The tabs, in order. A tab is a name and a maker; another staff tool is one more row here. */
-const TABS = [{ key: 'metrics', words: 'Metrics', make: createMetricsTab }];
+const TABS = [
+  { key: 'metrics', words: 'Metrics', make: createMetricsTab },
+  { key: 'actions', words: 'Actions', make: createActionsTab },
+];
+/** The metrics' refusals that still leave the Actions tab to try. */
+const ACTIONS_STILL_OPEN = new Set(['staff', 'none']);
 
 /** The one line a refusal shows, and nothing else. */
 function gateLine(gate) {
@@ -34,10 +44,24 @@ async function boot() {
     fill(root, gateLine(gate));
   };
   const gate = gateOf(await data.get('/v1/metrics/now'));
-  if (gate !== 'open') {
+  if (gate !== 'open' && !ACTIONS_STILL_OPEN.has(gate)) {
     shut(gate);
     return;
   }
+  const tabs = gate === 'open' ? TABS : TABS.filter((tab) => tab.key === 'actions');
+  let tabStorage = null;
+  try {
+    tabStorage = globalThis.sessionStorage;
+  } catch {
+    tabStorage = null;
+  }
+  const staff = createStaffDoor({
+    fetch: (...args) => globalThis.fetch(...args),
+    base: data.base,
+    tabStorage,
+    gameSession: () => sessionOf(storage),
+    mockAnswer: (path, body) => (data.mock() ? actionsMockAnswer(path, body) : null),
+  });
 
   const status = h('span', { class: 'status', role: 'status' });
   const setStatus = (words, warn = false) => {
@@ -48,15 +72,15 @@ async function boot() {
   const made = new Map();
   const buttons = new Map();
   function select(key) {
-    const tab = TABS.find((t) => t.key === key) ?? TABS[0];
+    const tab = tabs.find((t) => t.key === key) ?? tabs[0];
     live?.stop?.();
-    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, onGate: shut, setStatus }));
+    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus }));
     live = made.get(tab.key);
     for (const [k, b] of buttons) b.setAttribute('aria-selected', String(k === tab.key));
     fill(view, live.el);
     live.start?.();
   }
-  for (const tab of TABS) buttons.set(tab.key, h('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => select(tab.key) }, tab.words));
+  for (const tab of tabs) buttons.set(tab.key, h('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => select(tab.key) }, tab.words));
   fill(
     root,
     h(
@@ -71,7 +95,7 @@ async function boot() {
     ),
     view,
   );
-  select(TABS[0].key);
+  select(tabs[0].key);
 }
 
 boot();
