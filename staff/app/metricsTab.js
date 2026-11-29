@@ -3,7 +3,7 @@
 // shown, a slice of time, one character or room), and hands each view the part it draws.
 import { h, fill } from './dom.js';
 import { loadWindow, gateOf } from './data.js';
-import { SPANS, DEFAULT_SPAN, spanOf, spanWindow, eventShown, hasPlace, freshness, fmtAge, fmtClock, fmtCount, roomMean, TICK_BUDGET_MS } from './model.js';
+import { SPANS, DEFAULT_SPAN, spanOf, spanWindow, eventShown, hasPlace, freshness, fmtAge, fmtClock, fmtCount, roomMean, playersOnline, TICK_BUDGET_MS } from './model.js';
 import { KIND_ORDER, kindColour, kindWords } from './kinds.js';
 import { createMap } from './mapView.js';
 import { createTimeline } from './timeline.js';
@@ -163,16 +163,22 @@ export function createMetricsTab({ data, onGate, setStatus, now = () => Date.now
     const g = (k) => (Number.isFinite(state.head?.[k]) ? state.head[k] : null);
     const busy = g('main.busy');
     const p99 = g('tick.p99');
+    const rooms = g('rooms');
+    // a worker with no room steps nothing, so its tick time is no reading
+    const idle = rooms === 0;
     const told = (name, at) => {
       const fresh = freshness(at, t);
       return tile(name, fresh === 'never' ? 'never' : fmtAge(t - at), fresh === 'never' ? '' : 'ago', fresh);
     };
     fill(
       tiles,
-      tile('Players on', fmtCount(g('seats'))),
-      tile('Rooms open', fmtCount(g('rooms'))),
+      tile('Players online', fmtCount(playersOnline(state.head, state.last?.home, t))),
+      tile('In dungeons', fmtCount(g('seats'))),
+      tile('Dungeon rooms', fmtCount(rooms)),
       tile('Main thread busy', fmtCount(busy), busy == null ? '' : '%', busy == null ? '' : busy >= 95 ? 'stale' : busy >= 85 ? 'late' : ''),
-      tile('Tick p99', fmtCount(p99), p99 == null ? '' : 'ms', p99 == null ? '' : p99 >= TICK_BUDGET_MS ? 'stale' : p99 >= TICK_BUDGET_MS * 0.7 ? 'late' : ''),
+      idle
+        ? tile('Tick p99', 'idle', 'no rooms')
+        : tile('Tick p99', fmtCount(p99), p99 == null ? '' : 'ms', p99 == null ? '' : p99 >= TICK_BUDGET_MS ? 'stale' : p99 >= TICK_BUDGET_MS * 0.7 ? 'late' : ''),
       told('Game server told', state.last?.gs),
       told('Homes told', state.last?.home),
     );

@@ -54,11 +54,13 @@ import { PEN, NAME_FACE, HALO_PEN, FAR_TRACK_PEN, penOf, pathPen, PATH_KINDS, pe
 import { HUB_CAPITALS } from '../systems/region/regionHubs.js';   // REGION-LINES: the Bay's three kingdoms' capitals, with every province's
 import { simplifyChain } from './overworldModel.js';   // TAMRIEL3: the coast's chain thinned as the overworld's are
 import { stampSquare, coveragePixels, clearCoverage, penRgb } from './inkRaster.js';   // MAP-WHOLE: the continent's dots rasterised by hand
-import { labelPoint } from './provinceMap.js';   // TAMRIEL3: a province's name hangs where the chargen's map hangs it
 import { cyrodiilMask, cyrodiilMaskSteps, zoneLineSteps } from '../systems/wild/cyrodiilZone.js';   // ZONE-LINE: Cyrodiil's outline is the zone's law's to draw
 import { watersInk, watersInkVersion } from '../world/tamriel/watersInk.js';   // MAP-WATERS: stream G's rivers and lakes past the Bay (the worker's copy), inked
 import { bridgesOf, inkBridgeLaw } from '../world/road/roadBridges.js';   // ROAD-LOOK: the bridges where the roads cross those rivers, marked
-import { lawLines, linkSteps, segKey, drain } from '../world/tamriel/tamrielLines.js';   // SMOOTH-LAND: the land's own lines
+import { drain } from '../world/tamriel/tamrielLines.js';   // SMOOTH-LAND: the land's own lines
+import { clipOutsideRect, dropEdgeRuns, EDGE_RUN_PX, CITY_SNAP_PX, INK_THIN, placeCity, lerpPt, tracedLineSteps } from './tamrielTracedLines.js';
+
+export { clipOutsideRect, dropEdgeRuns, EDGE_RUN_PX, CITY_SNAP_PX, INK_THIN, placeCity };
 import { discoveryGeneration } from '../systems/discovery.js';   // AUDIT TAMRIEL-WIDE D2: a find moves the tiles' stamp
 import { t } from '../systems/textManager.js';   // AUDIT TAMRIEL-WIDE D3: the hover in the player's language
 
@@ -113,99 +115,6 @@ export const TAMRIEL_TEXT = Object.freeze({
 
 // ── THE MODEL ───────────────────────────────────────────────────
 
-/** The Bay's rectangle in the sheet's coordinates. */
-const BAY_RECT = Object.freeze({ x0: 0, y0: 0, x1: BAY_W, y1: BAY_H });
-
-/** Where a segment a-b crosses the rectangle's boundary, as the parameter t along a-b (0..1) - the first crossing
- *  from a; or null when it never does. Liang-Barsky's clip, kept to the entry/exit parameters. */
-function rectCrossings(a, b, r) {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  let t0 = 0, t1 = 1;
-  const edges = [[-dx, a.x - r.x0], [dx, r.x1 - a.x], [-dy, a.y - r.y0], [dy, r.y1 - a.y]];
-  for (const [p, q] of edges) {
-    if (p === 0) { if (q < 0) return null; continue; }
-    const t = q / p;
-    if (p < 0) { if (t > t1) return null; if (t > t0) t0 = t; } else { if (t < t0) return null; if (t < t1) t1 = t; }
-  }
-  return [t0, t1];
-}
-const lerpPt = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-const insideRect = (p, r) => p.x > r.x0 && p.x < r.x1 && p.y > r.y0 && p.y < r.y1;
-
-/**
- * A chain cut to the OUTSIDE of a rectangle: the runs that lie outside it, each ending exactly on its edge where
- * it went in. A closed chain (first point repeated last) whose first point is inside is rotated first so no run
- * wraps; one whose first point is outside has its wrapping run joined.
- * @param {Pt[]} chain @param {{x0:number,y0:number,x1:number,y1:number}} r
- * @returns {Pt[][]}
- */
-export function clipOutsideRect(chain, r = BAY_RECT) {
-  if (chain.length < 2) return chain.length && !insideRect(chain[0], r) ? [chain.slice()] : [];
-  const closed = chain[0].x === chain[chain.length - 1].x && chain[0].y === chain[chain.length - 1].y;
-  let pts0 = chain;
-  if (closed) {
-    const open = chain.slice(0, -1);
-    let k = open.findIndex((p) => insideRect(p, r));
-    if (k < 0) k = 0;
-    pts0 = [...open.slice(k), ...open.slice(0, k), open[k]];
-  }
-  /** @type {Pt[][]} */
-  const out = [];
-  /** @type {Pt[]} */
-  let run = [];
-  const flush = () => { if (run.length > 1) out.push(run); run = []; };
-  let prevIn = insideRect(pts0[0], r);
-  if (!prevIn) run.push(pts0[0]);
-  for (let i = 1; i < pts0.length; i++) {
-    const a = pts0[i - 1], b = pts0[i];
-    const nowIn = insideRect(b, r);
-    const cross = rectCrossings(a, b, r);
-    if (!prevIn && !nowIn) {
-      // both outside: the segment may still pass through the box (a corner clip)
-      if (cross && cross[0] > 0 && cross[1] < 1 && cross[0] < cross[1]) {
-        run.push(lerpPt(a, b, cross[0])); flush(); run.push(lerpPt(a, b, cross[1]));
-      }
-      run.push(b);
-    } else if (!prevIn && nowIn) {
-      run.push(lerpPt(a, b, cross ? cross[0] : 0)); flush();
-    } else if (prevIn && !nowIn) {
-      run.push(lerpPt(a, b, cross ? cross[1] : 1), b);
-    }
-    prevIn = nowIn;
-  }
-  flush();
-  // a closed chain that never touched the box is still one closed chain
-  if (closed && out.length === 1 && !insideRect(pts0[0], r) && out[0].length === pts0.length) return [out[0]];
-  // a closed chain whose first point was outside: the last run and the first are one run
-  if (closed && out.length > 1 && !insideRect(pts0[0], r)) {
-    const first = out[0], last = out[out.length - 1];
-    if (last[last.length - 1].x === pts0[pts0.length - 1].x && last[last.length - 1].y === pts0[pts0.length - 1].y) {
-      out.pop(); out[0] = [...last, ...first.slice(1)];
-    }
-  }
-  return out;
-}
-
-/** TAMRIEL4: a clipped chain without the runs that lie ALONG the rectangle's edge - where the picture's own coast
- *  happens to fall on the Bay's frame (the trace's land just outside it, the picture's sea just inside), the line is
- *  the frame's, not a shore's, and the Bay's own data says what is inside. The chain is cut there; a piece of one
- *  point is dropped. */
-/** EDGE-RUN: how far (map pixels) off the frame a run still lies along it. SMOOTH-LAND's lines cross between two pixel
- *  centres, so the frame's own line lies up to half a pixel off the edge, never on it: at -0.109 it stood as a hard
- *  line in the sea down the Bay's west edge. */
-export const EDGE_RUN_PX = 0.5;
-/** @param {Pt[]} chain @param {{x0:number,y0:number,x1:number,y1:number}} [r] */
-export function dropEdgeRuns(chain, r = BAY_RECT) {
-  const near = (u, v, edge) => Math.abs(u - edge) <= EDGE_RUN_PX && Math.abs(v - edge) <= EDGE_RUN_PX;
-  const onEdge = (a, b) => near(a.x, b.x, r.x0) || near(a.x, b.x, r.x1) || near(a.y, b.y, r.y0) || near(a.y, b.y, r.y1);
-  const out = [];
-  let run = [chain[0]];
-  for (let i = 1; i < chain.length; i++) {
-    if (onEdge(chain[i - 1], chain[i])) { if (run.length > 1) out.push(run); run = [chain[i]]; } else run.push(chain[i]);
-  }
-  if (run.length > 1) out.push(run);
-  return out;
-}
 
 /** Distance from a point to the rectangle's boundary (0 inside the band, positive outside), picture units. */
 function distToRectEdge(x, y, r) {
@@ -315,9 +224,6 @@ function rangeCarets(range, noise) {
   return out;
 }
 
-/** How far (picture pixels) an authored city is moved to stand on its own province's traced land. Past it the city
- *  is left off the sheet: a town the picture puts in the sea is not drawn in the sea. */
-export const CITY_SNAP_PX = 10;
 
 /** TAMRIEL4: the smoothing's passes - Chaikin's corner cut, each quartering every corner - so the contour's steps round
  *  to the painted shore they quantise. */
@@ -420,30 +326,7 @@ export function* tracedSteps(trace) {
   const f = tamrielFit(), key = `${f.ox}:${f.oy}:${f.ppu}:${tamrielLandVersion()}`, zoneMask = cyrodiilMask();
   const kept = _traced.get(trace);
   if (kept && kept.key === key && kept.mask === zoneMask) return kept.value;
-  const { w, h, land, province } = trace;
-  const lines = lawLines(trace);
-  yield* lines.steps();
-  const zone = zoneMask ? yield* zoneLineSteps(trace, zoneMask) : null;
-  const { segs } = lines.all();
-  /** @param {'coast'|'border'} kind */
-  const own = function* (kind) {
-    const chains = yield* linkSteps(segs.filter((s) => s.kind === kind && !zone?.keys.has(segKey(s))), lines.points);
-    const out = [];
-    for (const c of chains) { out.push(simplifyChain(c, INK_THIN)); if (c.length > 256) yield; }
-    return out;
-  };
-  const coast = yield* own('coast'), borders = yield* own('border');
-  const labels = [];
-  for (const [id, pkey] of Object.entries(PROVINCE_OF_ID)) {
-    const mask = new Uint8Array(w * h);
-    let n = 0;
-    for (let i = 0; i < mask.length; i++) if (land[i] && province[i] === Number(id)) { mask[i] = 1; n++; }
-    if (!n) continue;
-    const [lx, ly] = labelPoint(mask, w, h);
-    labels.push({ key: pkey, px: lx, py: ly });
-    yield;
-  }
-  const value = { coast: zone ? coast.concat(zone.coast) : coast, borders: zone ? borders.concat(zone.borders) : borders, labels };
+  const value = yield* tracedLineSteps(trace, zoneMask ? () => zoneLineSteps(trace, zoneMask) : null);
   _traced.set(trace, { key, mask: zoneMask, value });
   return value;
 }
@@ -485,25 +368,7 @@ export function startTracedJob(trace) {
   return job;
 }
 onTamrielTrace((trace) => { if (trace) startTracedJob(trace); });
-/** SMOOTH-LAND: how far (map pixels) the ink's own lines are thinned - a quarter of a pixel, so a line stands on the law. */
-export const INK_THIN = 0.25;
 
-/** TAMRIEL3: an authored city on the traced land of its own province - where it stands, or the nearest such pixel
- *  within CITY_SNAP_PX, or null (left off). On the authored shape every city already stands in its province. */
-export function placeCity(city) {
-  const [x, y] = city.at;
-  if (provinceKeyAt(x, y) === city.province) return [x, y];
-  if (!tamrielTrace()) return null;
-  let best = null, bd = CITY_SNAP_PX + 1e-9;
-  for (let dy = -CITY_SNAP_PX; dy <= CITY_SNAP_PX; dy++) {
-    for (let dx = -CITY_SNAP_PX; dx <= CITY_SNAP_PX; dx++) {
-      const d = Math.hypot(dx, dy);
-      if (d >= bd) continue;
-      if (provinceKeyAt(Math.floor(x) + dx + 0.5, Math.floor(y) + dy + 0.5) === city.province) { bd = d; best = [Math.floor(x) + dx + 0.5, Math.floor(y) + dy + 0.5]; }
-    }
-  }
-  return best;
-}
 
 /** TESA1: the ink's cities off the places past the Bay (TESA12: the port's own) - every named place beyond the Bay's
  *  rectangle (the Bay's own are Daggerfall's, inked by the Bay's painter), each a capital where TAMRIEL1 named it one, by

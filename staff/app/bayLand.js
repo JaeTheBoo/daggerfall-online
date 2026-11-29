@@ -2,23 +2,76 @@
 // so the page reads it where the game keeps a player's own copy: this browser's store, filled the first time the
 // game is opened here. With none it draws the Bay's authored shape instead, which is a sketch and says so.
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
+import { PakFile } from '../../src/formats/pakFile.js';
+import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+import { regionOfPolitic } from '../../src/formats/politicRegion.js';
+import { borderChains, regionCentroids } from '../../src/ui/ink/mapLines.js';
 import { seaDistance } from '../../src/ui/intro/introMap.js';
 import { isLocalHost } from './session.js';
 
-/** Where the game keeps a player's files in the browser (scenes/dataSource.js), and the file that holds the land. */
+/** Where the game keeps a player's files in the browser (scenes/dataSource.js), and the files that hold the land. */
 export const GAME_DB = 'project-dagger';
 export const GAME_STORE = 'arena2';
 export const LAND_FILE = 'WOODS.WLD';
+export const CLIMATE_FILE = 'CLIMATE.PAK';
+export const POLITIC_FILE = 'POLITIC.PAK';
 /** A height at or under this is sea: the terrain's ocean line in the file's own bytes. */
 export const SEA_BYTE_MOST = 3;
 
-/** The Bay's land from the file's bytes, a cell a map pixel (1 land, 0 sea), or null when the bytes are no such file. */
-export function landOfWoods(bytes) {
+/** A PAK file's reader, or null when the bytes are no such file. @param {Uint8Array|null} bytes */
+function pakOf(bytes) {
+  if (!bytes) return null;
+  const pak = new PakFile();
+  try {
+    return pak.load(bytes) ? pak : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The Bay's land from the files' bytes, a cell a map pixel (1 land, 0 sea), or null when the height bytes are no
+ * such file. Water is the game's one rule (overworldModel.js isWaterPixel): a height at the ocean line, or a pixel
+ * CLIMATE.PAK calls ocean where that file is here. The PAK files are read one column on, as MapsFile reads them.
+ * @param {Uint8Array|null} bytes @param {Uint8Array|null} [climateBytes]
+ */
+export function landOfWoods(bytes, climateBytes = null) {
   const woods = new WoodsFile();
   if (!bytes || !woods.load(bytes) || woods.heightMapBuffer?.length !== MAP_WIDTH * MAP_HEIGHT) return null;
+  const climate = pakOf(climateBytes);
   const land = new Uint8Array(MAP_WIDTH * MAP_HEIGHT);
-  for (let i = 0; i < land.length; i++) land[i] = woods.heightMapBuffer[i] > SEA_BYTE_MOST ? 1 : 0;
-  return { w: MAP_WIDTH, h: MAP_HEIGHT, land, real: true };
+  // BAY-OWN: WOODS.WLD and CLIMATE.PAK are the Bay's own grid, a cell a map pixel
+  for (let y = 0; y < MAP_HEIGHT; y++) {
+    // BAY-OWN: the same grid
+    for (let x = 0; x < MAP_WIDTH; x++) {
+      // BAY-OWN: a cell of that grid
+      const i = y * MAP_WIDTH + x;
+      const ocean = climate ? climate.getValue(x + 1, y) === CLIMATES.Ocean : false;
+      land[i] = woods.heightMapBuffer[i] > SEA_BYTE_MOST && !ocean ? 1 : 0;
+    }
+  }
+  return { w: MAP_WIDTH, h: MAP_HEIGHT, land, real: true, oceanFromClimate: !!climate };
+}
+
+/**
+ * The Bay's regions as the held map draws them: a border wherever two land pixels' regions differ (POLITIC.PAK, read
+ * as MapsFile.getRegionIndexAt reads it), and each region's name at the mean of its land. Map pixels; null with no file.
+ * @param {{ w: number, h: number, land: Uint8Array }} bay @param {Uint8Array|null} politicBytes
+ */
+export function bayRegions(bay, politicBytes) {
+  const politic = pakOf(politicBytes);
+  if (!politic) return null;
+  const { w: width, h: height, land } = bay;
+  const isLand = (x, y) => land[y * width + x] === 1;
+  const regionAt = (x, y) => {
+    const region = regionOfPolitic(politic.getValue(x + 1, y));
+    return region >= 0 && region < BAY_REGION_COUNT ? region : -1;
+  };
+  const borders = borderChains({ width, height, regionAt, isLand });
+  const names = regionCentroids({ width, height, regionAt, isLand, regionCount: BAY_REGION_COUNT })
+    .map((centre) => ({ name: REGION_NAMES[centre.region], x: centre.x, y: centre.y }))
+    .filter((region) => region.name);
+  return { borders, names };
 }
 
 /** The Bay's authored shape on a coarse grid: an evocation of its coast, not its data. */
@@ -29,54 +82,72 @@ export function sketchLand(w = 250, h = 125) {
 }
 
 /**
- * The land file's bytes from the game's store in this browser, or null. Nothing is made: a store that is not there
- * is left not there, and the store is let go at once so the game's own opening is never kept waiting.
+ * The named files' bytes from the game's store in this browser, each null where it is not there. Nothing is made: a
+ * store that is not there is left not there, and the store is let go at once so the game's own opening never waits.
+ * @param {IDBFactory} idb @param {string[]} names @returns {Promise<Map<string, Uint8Array|null>>}
  */
-function keptBytes(idb) {
+export function keptFiles(idb, names) {
+  const none = () => new Map(names.map((name) => [name, null]));
   return new Promise((resolve) => {
-    let req;
+    let request;
     try {
-      req = idb.open(GAME_DB);
+      request = idb.open(GAME_DB);
     } catch {
-      resolve(null);
+      resolve(none());
       return;
     }
-    req.onupgradeneeded = () => req.transaction?.abort();
-    req.onerror = () => resolve(null);
-    req.onblocked = () => resolve(null);
-    req.onsuccess = () => {
-      const db = req.result;
+    request.onupgradeneeded = () => request.transaction?.abort();
+    request.onerror = () => resolve(none());
+    request.onblocked = () => resolve(none());
+    request.onsuccess = () => {
+      const db = request.result;
       db.onversionchange = () => db.close();
+      const found = none();
       try {
-        const get = db.transaction(GAME_STORE).objectStore(GAME_STORE).get(LAND_FILE);
-        get.onsuccess = () => {
+        const store = db.transaction(GAME_STORE).objectStore(GAME_STORE);
+        let waiting = names.length;
+        const settle = () => {
+          waiting -= 1;
+          if (waiting > 0) return;
           db.close();
-          resolve(get.result ? new Uint8Array(get.result) : null);
+          resolve(found);
         };
-        get.onerror = () => {
-          db.close();
-          resolve(null);
-        };
+        for (const name of names) {
+          const get = store.get(name);
+          get.onsuccess = () => {
+            if (get.result) found.set(name, new Uint8Array(get.result));
+            settle();
+          };
+          get.onerror = settle;
+        }
       } catch {
         db.close();
-        resolve(null);
+        resolve(none());
       }
     };
   });
 }
 
-/** The Bay's land: the player's own data where this browser holds it (a local page may ask its own server), else the sketch. */
+/**
+ * The Bay's land and regions: the player's own data where this browser holds it (a local page may ask its own
+ * server), else the sketch with no regions.
+ */
 export async function loadBayLand({ idb = globalThis.indexedDB, fetch = globalThis.fetch, location = globalThis.location } = {}) {
-  let bytes = idb ? await keptBytes(idb) : null;
-  if (!bytes && isLocalHost(location?.hostname)) {
-    try {
-      const res = await fetch(`/arena2/${LAND_FILE}`);
-      if (res.ok) bytes = new Uint8Array(await res.arrayBuffer());
-    } catch {
-      bytes = null;
+  const names = [LAND_FILE, CLIMATE_FILE, POLITIC_FILE];
+  const files = idb ? await keptFiles(idb, names) : new Map(names.map((name) => [name, null]));
+  if (!files.get(LAND_FILE) && isLocalHost(location?.hostname)) {
+    for (const name of names) {
+      try {
+        const response = await fetch(`/arena2/${name}`);
+        if (response.ok) files.set(name, new Uint8Array(await response.arrayBuffer()));
+      } catch {
+        files.set(name, null);
+      }
     }
   }
-  return landOfWoods(bytes) ?? sketchLand();
+  const real = landOfWoods(files.get(LAND_FILE), files.get(CLIMATE_FILE));
+  if (!real) return { ...sketchLand(), regions: null };
+  return { ...real, regions: bayRegions(real, files.get(POLITIC_FILE)) };
 }
 
 /**
@@ -88,20 +159,20 @@ export function landPicture(bay, fill, shore, doc = globalThis.document) {
   const canvas = doc.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  const img = ctx.createImageData(w, h);
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(w, h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       if (!land[i]) continue;
       const edge = (x > 0 && !land[i - 1]) || (x < w - 1 && !land[i + 1]) || (y > 0 && !land[i - w]) || (y < h - 1 && !land[i + w]);
       const [r, g, b] = edge ? shore : fill;
-      img.data[i * 4] = r;
-      img.data[i * 4 + 1] = g;
-      img.data[i * 4 + 2] = b;
-      img.data[i * 4 + 3] = 255;
+      image.data[i * 4] = r;
+      image.data[i * 4 + 1] = g;
+      image.data[i * 4 + 2] = b;
+      image.data[i * 4 + 3] = 255;
     }
   }
-  ctx.putImageData(img, 0, 0);
+  context.putImageData(image, 0, 0);
   return canvas.toDataURL('image/png');
 }

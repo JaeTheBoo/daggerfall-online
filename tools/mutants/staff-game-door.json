@@ -1,0 +1,122 @@
+[
+  {
+    "name": "STAFF-GAME-DOOR-open-unless-off",
+    "file": "server-account/src/staffGameDoor.js",
+    "old": "    .toLowerCase() === 'on';",
+    "new": "    .toLowerCase() !== 'off';",
+    "why": "a service that names no door has one open",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-GAME-DOOR-any-account",
+    "file": "server-account/src/staffGameDoor.js",
+    "old": "  if (!role) return { error: 'staff-login' };",
+    "new": "  if (false) return { error: 'staff-login' };",
+    "why": "an account no staff list names opens a staff session",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-GAME-DOOR-forgotten-key-back",
+    "file": "server-account/src/staffGameDoor.js",
+    "old": " AND handle_lc = ?3 AND revoked_at IS NULL')",
+    "new": " AND handle_lc = ?3')",
+    "why": "a door key an owner forgot opens the door again",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-GAME-DOOR-beta-shut",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "STAFF_GAME_DOOR_LINE, ...betaDiscordVars(BETA_DISCORD, signIn)",
+    "new": "...betaDiscordVars(BETA_DISCORD, signIn)",
+    "why": "the beta's own config leaves the staff page's door shut",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-GAME-DOOR-live-copied",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "=/m.test(a)) throw new Error(\"the live account config sets STAFF_GAME_DOOR",
+    "new": "=/m.test(a) && false) throw new Error(\"the live account config sets STAFF_GAME_DOOR",
+    "why": "a live config naming the door is copied to the beta without a word",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-STRUCK-voided-counted",
+    "file": "server-account/src/staffCases.js",
+    "old": "AND at > ?1 AND void_at IS NULL GROUP BY target",
+    "new": "AND at > ?1 GROUP BY target",
+    "why": "a voided strike lists its account",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-STRUCK-window-ignored",
+    "file": "server-account/src/staffCases.js",
+    "old": ".bind(nowS - STRIKE_WINDOW_S, CASES_PAGE + 1, ...(after",
+    "new": ".bind(0, CASES_PAGE + 1, ...(after",
+    "why": "a strike past its window still lists its account",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-STRUCK-page-repeats",
+    "file": "server-account/src/staffCases.js",
+    "old": "${after ? 'WHERE (s.last_at, s.target) < (?3, ?4)' : ''}",
+    "new": "${after ? '' : ''}",
+    "why": "every page of the struck list is the first",
+    "tests": [
+      "test/server/staffgamedoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-players-never-quiet",
+    "file": "staff/app/model.js",
+    "old": "  if (nowMs - lastHomeMs > PLAYERS_FRESH_MS) return 0;",
+    "new": "  if (false) return 0;",
+    "why": "players stay online on the page for half an hour after the homes went quiet",
+    "tests": [
+      "test/staff/model.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-door-no-second-try",
+    "file": "staff/app/staffDoor.js",
+    "old": "if (!answer.ok && answer.error === 'staff-session') {",
+    "new": "if (false) {",
+    "why": "a member idle past 30 minutes is stopped instead of let back in",
+    "tests": [
+      "test/staff/staffactions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-unban-never-offered",
+    "file": "staff/app/actionsModel.js",
+    "old": "  if (banned) acts.push('unban');",
+    "new": "  if (false) acts.push('unban');",
+    "why": "a banned account offers no Unban",
+    "tests": [
+      "test/staff/staffactions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-remove-before-trail",
+    "file": "staff/app/actionsModel.js",
+    "old": "  if (piece?.trail && piece?.copy?.char) acts.push('take');",
+    "new": "  if (piece?.copy?.char) acts.push('take');",
+    "why": "Remove is offered before the trail check the service asks",
+    "tests": [
+      "test/staff/staffactions.test.js"
+    ]
+  }
+]

@@ -1,8 +1,8 @@
 [
   {
     "name": "BOOT-CACHE-the-checksum-unread",
-    "file": "src/world/tamriel/tamrielBootCache.js",
-    "old": "  if (sumOf(v) !== v.sum) return null;",
+    "file": "src/world/tamriel/tamrielBootRecord.js",
+    "old": "  if (traceSum(record) !== record.sum) return null;",
     "new": "  if (false) return null;",
     "tests": [
       "test/world/bootcache.test.js"
@@ -10,8 +10,8 @@
   },
   {
     "name": "BOOT-CACHE-the-sizes-unread",
-    "file": "src/world/tamriel/tamrielBootCache.js",
-    "old": "  if (v.w * v.h !== v.land.length || v.land.length !== v.province.length) return null;",
+    "file": "src/world/tamriel/tamrielBootRecord.js",
+    "old": "  if (record.w * record.h !== record.land.length || record.land.length !== record.province.length) return null;",
     "new": "  if (false) return null;",
     "tests": [
       "test/world/bootcache.test.js"
@@ -19,16 +19,16 @@
   },
   {
     "name": "BOOT-CACHE-the-key-unread",
-    "file": "src/world/tamriel/tamrielBootCache.js",
-    "old": "  if (!v || v.key !== key || !(v.land instanceof Uint8Array) || !(v.province instanceof Uint8Array)) return null;",
-    "new": "  if (!v || !(v.land instanceof Uint8Array) || !(v.province instanceof Uint8Array)) return null;",
+    "file": "src/world/tamriel/tamrielBootRecord.js",
+    "old": "  if (!record || record.key !== key || !(record.land instanceof Uint8Array) || !(record.province instanceof Uint8Array)) return null;",
+    "new": "  if (!record || !(record.land instanceof Uint8Array) || !(record.province instanceof Uint8Array)) return null;",
     "tests": [
       "test/world/bootcache.test.js"
     ]
   },
   {
     "name": "BOOT-CACHE-the-picker-out-of-the-print",
-    "file": "src/world/tamriel/tamrielBootCache.js",
+    "file": "src/world/tamriel/tamrielBootRecord.js",
     "old": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;",
     "new": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;",
     "tests": [
@@ -37,7 +37,7 @@
   },
   {
     "name": "BOOT-CACHE-the-relief-out-of-the-print",
-    "file": "src/world/tamriel/tamrielBootCache.js",
+    "file": "src/world/tamriel/tamrielBootRecord.js",
     "old": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;",
     "new": "  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}`;",
     "tests": [

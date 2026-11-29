@@ -30,12 +30,39 @@ test('the page loads one script and one style, both its own, and nothing from an
 });
 
 test('the page\'s modules reach the game\'s code only for small, pure things', () => {
-  const allowed = new Set(['net/metricsLaw.js', 'world/tamriel/tamrielFrame.js', 'world/tamriel/tamrielGeography.js', 'formats/woodsFile.js', 'ui/intro/introMap.js']);
+  const allowed = new Set([
+    'net/metricsLaw.js', 'world/tamriel/tamrielFrame.js', 'world/tamriel/tamrielGeography.js', 'formats/woodsFile.js', 'ui/intro/introMap.js',
+    'formats/pakFile.js', 'formats/mapsTables.js', 'ui/ink/mapLines.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielLand.js',
+    'ui/tamrielTracedLines.js', 'formats/politicRegion.js',
+  ]);
   for (const file of APP.filter((f) => f.endsWith('.js'))) {
     for (const [, from] of read(`staff/app/${file}`).matchAll(/from\s+'([^']+)'/g)) {
       if (from.startsWith('./')) continue;
       if (from === '../lib/d3/d3.min.js') continue;
       assert.ok(from.startsWith('../../src/') && allowed.has(from.slice('../../src/'.length)), `${file} imports ${from}`);
+    }
+  }
+});
+
+test('and every game module the page reaches stays light: the map\'s shared modules import only each other', () => {
+  const reachable = new Set([
+    'formats/mapsTables.js', 'formats/politicRegion.js', 'formats/pakFile.js', 'formats/woodsFile.js', 'net/metricsLaw.js', 'ui/ink/mapLines.js', 'ui/intro/introMap.js',
+    'ui/tamrielTracedLines.js', 'world/segment.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielFrame.js',
+    'world/tamriel/tamrielGeography.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js',
+  ]);
+  const seen = new Set();
+  const waiting = APP.filter((f) => f.endsWith('.js')).map((f) => new URL(`../../staff/app/${f}`, import.meta.url));
+  while (waiting.length) {
+    const url = waiting.pop();
+    if (seen.has(url.href)) continue;
+    seen.add(url.href);
+    const text = readFileSync(url, 'utf8');
+    for (const [, from] of text.matchAll(/(?:from|import)\s+'(\.[^']+)'/g)) {
+      if (from === '../lib/d3/d3.min.js') continue;
+      const next = new URL(from, url);
+      const inGame = next.pathname.split('/src/')[1];
+      if (inGame) assert.ok(reachable.has(inGame), `the page reaches src/${inGame}`);
+      waiting.push(next);
     }
   }
 });

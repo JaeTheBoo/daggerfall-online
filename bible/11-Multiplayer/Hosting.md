@@ -47,7 +47,8 @@ and the bots.
 
 **The beta is apart from live** by generated `wrangler.beta.toml` files, kept out of git. They hold the beta's own
 identity keys and addresses. Every staff and title list is blank, and Discord and Patreon are off. A live staff list
-left in would make whoever registers that name first staff.
+left in would make whoever registers that name first staff. The beta's account config alone sets `STAFF_GAME_DOOR`
+to `on`, so its staff page can act through the game's sign-in (`Staff-Page.md`).
 
 ### The relay
 

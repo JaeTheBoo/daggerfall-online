@@ -100,8 +100,13 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn
     if (!/^DEVELOPER_HANDLES = ""$/m.test(a)) throw new Error('the account config has no DEVELOPER_HANDLES line to name the beta\'s developers on');
     a = a.replace(/^DEVELOPER_HANDLES = ""$/m, `DEVELOPER_HANDLES = "${developers.join(',')}"`);
   }
-  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, `EVENT_KILLS = "${eventKills}"`, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
+  // the staff page's game door is the beta's alone: a live config that names it is a mistake to stop on, never to copy
+  if (/^STAFF_GAME_DOOR\s*=/m.test(a)) throw new Error("the live account config sets STAFF_GAME_DOOR: the staff page's game door is the beta's alone");
+  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, `EVENT_KILLS = "${eventKills}"`, STAFF_GAME_DOOR_LINE, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
 }
+/** The staff page's game door, open on the beta (server-account/src/staffGameDoor.js): an account the staff lists
+ *  name opens a staff session from its game sign-in, so the page can act on strikes, bans and copied pieces. */
+export const STAFF_GAME_DOOR_LINE = 'STAFF_GAME_DOOR = "on"';
 /** An own mode's text, as the deploy's settings allow it (deploy-beta.sh): the service reads it as the homes do. */
 const OWN_MODE_TEXT = /^[a-z0-9:,_.-]{1,96}$/;
 /** The world events' kill modes, as the relay reads them (src/net/eventKillLaw.js eventKillsModeOf). */
