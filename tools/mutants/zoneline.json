@@ -128,7 +128,7 @@
   },
   {
     "name": "ZONELINE-the-ink-keeps-cyrodiils-border",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "s.kind === kind && !zone?.keys.has(segKey(s))",
     "new": "s.kind === kind && !(kind === 'coast' && zone?.keys.has(segKey(s)))",
     "tests": [
@@ -137,7 +137,7 @@
   },
   {
     "name": "ZONELINE-the-coast-left-whole",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "s.kind === kind && !zone?.keys.has(segKey(s))",
     "new": "s.kind === kind && !(kind === 'border' && zone?.keys.has(segKey(s)))",
     "tests": [
@@ -211,15 +211,15 @@
   {
     "name": "ZONELINE-the-inks-coast-uncut",
     "file": "src/ui/tamrielInk.js",
-    "old": "const zone = zoneMask ? yield* zoneLineSteps(trace, zoneMask) : null;",
-    "new": "const zone = null;",
+    "old": "yield* tracedLineSteps(trace, zoneMask ? () => zoneLineSteps(trace, zoneMask) : null);",
+    "new": "yield* tracedLineSteps(trace, null);",
     "tests": [
       "test/systems/wild/zoneline.test.js"
     ]
   },
   {
     "name": "ZONELINE-the-inks-coast-without-the-outlines",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "coast: zone ? coast.concat(zone.coast) : coast,",
     "new": "coast,",
     "tests": [
@@ -228,7 +228,7 @@
   },
   {
     "name": "ZONELINE-the-inks-borders-without-the-outlines",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "borders: zone ? borders.concat(zone.borders) : borders,",
     "new": "borders,",
     "tests": [

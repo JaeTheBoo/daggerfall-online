@@ -2247,7 +2247,7 @@
   "src/ui/ink/inkAutomap.js": 75,
   "src/ui/ink/inkDungeonGL.js": 22,
   "src/ui/ink/inkDungeonSolid.js": 48,
-  "src/ui/ink/inkMap.js": 171,
+  "src/ui/ink/inkMap.js": 163,
   "src/ui/ink/inkTown.js": 152,
   "src/ui/inkRaster.js": 9,
   "src/ui/input.js": 332,

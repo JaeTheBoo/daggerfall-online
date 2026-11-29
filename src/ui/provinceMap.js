@@ -47,6 +47,7 @@
 // an artefact - which is the right register for a map of Tamriel
 // anyway. Any smoothing here would be an invented geography.
 import { RACE_TEMPLATES } from '../systems/races.js';
+import { labelPoint } from './ink/mapLines.js';
 import { raceDisplayName } from '../systems/talk/talkSession.js'; // L10N3d: RaceTemplate.Name, read in the player's language
 
 /** The picker's own dimensions. Named MAP_ and not PICKER_: the
@@ -178,51 +179,7 @@ function traceMask(inside, w, h) {
   return d.join('');
 }
 
-/** The point a region's NAME is hung on: the inside pixel furthest
- *  from any outside pixel, which is the one place a label sits clear
- *  of every coastline. A centroid would land in the Iliac Bay for
- *  High Rock, whose provinces wrap around it. */
-export function labelPoint(inside, w, h) {
-  // TAMRIEL3: the continent's province names hang on the same point
-  // one chebyshev pass out from the edge, then one back - cheap, and
-  // exact enough for a label
-  const dist = new Int32Array(w * h);
-  const BIG = 1 << 20;
-  for (let i = 0; i < dist.length; i++) dist[i] = inside[i] ? BIG : 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (!dist[i]) continue;
-      let best = dist[i];
-      if (y > 0) best = Math.min(best, dist[i - w] + 1);
-      if (x > 0) best = Math.min(best, dist[i - 1] + 1);
-      if (y > 0 && x > 0) best = Math.min(best, dist[i - w - 1] + 1);
-      if (y > 0 && x < w - 1) best = Math.min(best, dist[i - w + 1] + 1);
-      dist[i] = best;
-    }
-  }
-  let bx = 0;
-  let by = 0;
-  let bd = -1;
-  for (let y = h - 1; y >= 0; y--) {
-    for (let x = w - 1; x >= 0; x--) {
-      const i = y * w + x;
-      if (!dist[i]) continue;
-      let best = dist[i];
-      if (y < h - 1) best = Math.min(best, dist[i + w] + 1);
-      if (x < w - 1) best = Math.min(best, dist[i + 1] + 1);
-      if (y < h - 1 && x < w - 1) best = Math.min(best, dist[i + w + 1] + 1);
-      if (y < h - 1 && x > 0) best = Math.min(best, dist[i + w - 1] + 1);
-      dist[i] = best;
-      if (best > bd) {
-        bd = best;
-        bx = x;
-        by = y;
-      }
-    }
-  }
-  return [bx + 0.5, by + 0.5, bd];
-}
+export { labelPoint };
 
 /** Which palette entries the painting uses for water. Blue-dominant
  *  by a clear margin, so a brown river bank does not qualify - the

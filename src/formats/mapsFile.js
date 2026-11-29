@@ -72,7 +72,7 @@ import { PakFile } from './pakFile.js';
 import { readBuildingData, BUILDING_DATA_SIZE } from './blocksFile.js';
 // PROF1: the three FALL.EXE / MapsFile tables and the map's bounds the account service reads too, in a module that reads no file (mapsTables.js) -
 // one home, re-exported here so every importer stands where it stood.
-import { REGION_NAMES, REGION_RACES, CLIMATES, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y, BAY_REGION_COUNT, isProvinceRegion } from './mapsTables.js';
+import { REGION_NAMES, REGION_RACES, CLIMATES, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y, BAY_REGION_COUNT, isProvinceRegion, regionOfPolitic } from './mapsTables.js';
 export { REGION_NAMES, REGION_RACES, CLIMATES, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y };
 
 // World metrics.
@@ -571,12 +571,7 @@ export class MapsFile {
    *  collision was found by the audit's own bug hunt, not by a test,
    *  and the pin below closes that hole too. */
   getRegionIndexAt(mapPixelX, mapPixelY) {
-    const politicIndex = this.getPoliticIndex(mapPixelX, mapPixelY);
-    // High Rock sea coast is the one politic value below the +128 band
-    let result = politicIndex === 64 ? 31 : politicIndex - 128;
-    if (result === 105) result = 16;   // known bad value -> Wrothgarian Mountains
-    if (result < 0 || result >= REGION_NAMES.length) result = 0;   // clamp out of range - WW-R: a province's region past the Bay is in range (its politic world/tamriel/tamrielGround.js groundPoliticIndex's)
-    return result;
+    return regionOfPolitic(this.getPoliticIndex(mapPixelX, mapPixelY));
   }
 
   /** LocationId with minimal overhead. Region must be loaded.

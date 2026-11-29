@@ -41,10 +41,10 @@ import {
   isWaterPixel,
   buildMarkerModel,
   traceChains,
-  simplifyChain,
   TREELINE_BYTE,
   SNOWLINE_BYTE,
 } from '../overworldModel.js';
+import { simplifyChain, boundarySegments, linkSegments, roundCorners, inkChain, borderChains, regionCentroids } from './mapLines.js';
 import { getPixelColorIndex, FILTER_SRC } from '../travel/travelMapWindow.js'; // MAP-KEY: the classic's filter law and its four buttons, asked of - never copied
 import { GATE_RING_CSS, GATE_FILL_CSS } from '../gate/gateMapMark.js'; // WB1: the Oblivion Gate's ring, in the omen's own colours
 import { SERPENT_MAP_INK } from '../serpentMapMark.js'; // SERPENT1: the sea serpent's ring, in the sea's colours
@@ -372,153 +372,7 @@ export const CARET_STEP = Object.freeze({ continent: 12, far: 6, mid: 3, near: 2
 
 // ── THE CHAINS ───────────────────────────────────────────────────
 
-/**
- * The boundary of a pixel set as unit segments along pixel EDGES:
- * pixel (x, y) owns the square [x, x+1] x [y, y+1], and an edge is
- * emitted wherever `inside` differs across it. THE EDGE OF THE DATA IS
- * NOT A SHORE: no segment is emitted along the map's outer edge, so a
- * coast that runs off the sheet is an open chain ending at the edge
- * rather than a box drawn round the whole bay (AUDIT-MAP A1 - the
- * browser probe's first screenshot had the bay framed in a coastline
- * and its corners chamfered).
- * @param {(x: number, y: number) => boolean} inside
- * @returns {number[][]} [x0, y0, x1, y1] per segment
- */
-export function boundarySegments(inside, width, height) {
-  const segs = [];
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const here = inside(x, y);
-      if (x + 1 < width && here !== inside(x + 1, y)) segs.push([x + 1, y, x + 1, y + 1]);
-      if (y + 1 < height && here !== inside(x, y + 1)) segs.push([x, y + 1, x + 1, y + 1]);
-    }
-  }
-  return segs;
-}
-
-/**
- * Join unit segments that share endpoints into polylines. Every segment
- * is walked once; a closed loop comes back with its first point
- * repeated at the end, so a stroke closes without a special case.
- * @param {number[][]} segs
- * @returns {{x: number, y: number}[][]}
- */
-export function linkSegments(segs) {
-  const key = (x, y) => `${x},${y}`;
-  const at = new Map(); // endpoint -> [segment index...]
-  segs.forEach((s, i) => {
-    for (const [x, y] of [
-      [s[0], s[1]],
-      [s[2], s[3]],
-    ]) {
-      const k = key(x, y);
-      const l = at.get(k);
-      if (l) l.push(i);
-      else at.set(k, [i]);
-    }
-  });
-  const used = new Uint8Array(segs.length);
-  const chains = [];
-  const degree = (x, y) => at.get(key(x, y))?.length ?? 0;
-  const step = (x, y) => {
-    const l = at.get(key(x, y));
-    if (!l) return -1;
-    for (const i of l) if (!used[i]) return i;
-    return -1;
-  };
-  // AUDIT-MAP A7: a chain ENDS at a junction vertex (degree other than
-  // two - three provinces meeting, or two loops touching at a corner),
-  // as traceChains ends a road at one. Walked through, the junction was
-  // a corner of whichever chain got there first, and roundCorners cut
-  // that corner away from the third arm's end: a visible gap in the
-  // dashed border at every three-province point.
-  // walk on from (x, y) through vertices of degree two, until a junction
-  // or a loose end; the points reached, in order
-  const walk = (x, y) => {
-    const out = [];
-    while (degree(x, y) === 2) {
-      const i = step(x, y);
-      if (i < 0) break;
-      used[i] = 1;
-      const s = segs[i];
-      const nx = s[0] === x && s[1] === y ? s[2] : s[0];
-      const ny = s[0] === x && s[1] === y ? s[3] : s[1];
-      out.push({ x: nx, y: ny });
-      x = nx;
-      y = ny;
-    }
-    return out;
-  };
-  const from = (i) => {
-    used[i] = 1;
-    const s = segs[i];
-    const a = { x: s[0], y: s[1] },
-      b = { x: s[2], y: s[3] };
-    // THIS segment first, then on from both its ends - so an open chain
-    // comes back whole, and a chain starting at a junction starts THERE
-    const forward = walk(b.x, b.y);
-    const backward = walk(a.x, a.y);
-    chains.push([...backward.reverse(), a, b, ...forward]);
-  };
-  // the junction-touching segments first, so every arm starts AT its
-  // junction; then whatever is left (loops of degree-2 vertices)
-  for (let i = 0; i < segs.length; i++) {
-    if (used[i]) continue;
-    const s = segs[i];
-    if (degree(s[0], s[1]) !== 2 || degree(s[2], s[3]) !== 2) from(i);
-  }
-  for (let i = 0; i < segs.length; i++) if (!used[i]) from(i);
-  return chains;
-}
-
-/**
- * Chaikin's corner cut with a BOUND: each corner is replaced by two
- * points a quarter of the way along its legs, but never more than
- * `maxCut` map pixels from the corner. A pixel staircase (legs of a
- * pixel or two) rounds exactly as Chaikin rounds it; a long straight
- * run keeps its corner sharp instead of losing a quarter of its length
- * to a chamfer (AUDIT-MAP A1: the map's edge and the border along a
- * province line were drawn as diagonals). A closed chain (first point
- * repeated last) is cut at that shared corner too, so the loop closes
- * round rather than with a notch.
- */
-export function roundCorners(line, maxCut = 1.5) {
-  if (line.length < 3) return line.slice();
-  const closed = line[0].x === line[line.length - 1].x && line[0].y === line[line.length - 1].y;
-  const pts = closed ? line.slice(0, -1) : line;
-  const n = pts.length;
-  const cut = (a, b) => {
-    const dx = b.x - a.x,
-      dy = b.y - a.y,
-      len = Math.hypot(dx, dy);
-    const t = len === 0 ? 0 : Math.min(0.25, maxCut / len);
-    return [
-      { x: a.x + dx * t, y: a.y + dy * t },
-      { x: b.x - dx * t, y: b.y - dy * t },
-    ];
-  };
-  const out = [];
-  if (!closed) out.push(pts[0]);
-  const first = closed ? 0 : 0,
-    last = closed ? n : n - 1;
-  for (let i = first; i < last; i++) {
-    const a = pts[i],
-      b = pts[(i + 1) % n];
-    const [p, q] = cut(a, b);
-    if (closed || i > 0) out.push(p);
-    if (closed || i < n - 2) out.push(q);
-  }
-  if (!closed) out.push(pts[n - 1]);
-  else out.push(out[0]);
-  return out;
-}
-
-/** A chain softened for the pen: the pixel staircase simplified, then
- *  the bounded corner cut so a coast reads as a shore and not a
- *  sawtooth - and a straight run stays straight. */
-export function inkChain(chain, eps = 0.7) {
-  return roundCorners(simplifyChain(chain, eps));
-}
+export { boundarySegments, linkSegments, roundCorners, inkChain, borderChains, regionCentroids };
 
 /** Water, the ONE law: isWaterPixel over the climate and height byte;
  *  -1 (the edge of the data) is not water, it is the edge. */
@@ -536,32 +390,6 @@ export function coastChains(ctx) {
   return linkSegments(boundarySegments(land, ctx.width, ctx.height)).map((c) => inkChain(c));
 }
 
-/**
- * The province borders: every edge between two LAND pixels whose region
- * differs. Sea-facing edges are the coast's, not a border's - a region
- * that meets the sea is bounded by the shore, as the province page draws
- * it. `regionAt` answers the region index or -1 where the politic byte
- * names none.
- */
-export function borderChains({ width, height, regionAt, isLand }) {
-  const segs = [];
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (!isLand(x, y)) continue;
-      const r = regionAt(x, y);
-      if (r < 0) continue;
-      if (x + 1 < width && isLand(x + 1, y)) {
-        const q = regionAt(x + 1, y);
-        if (q >= 0 && q !== r) segs.push([x + 1, y, x + 1, y + 1]);
-      }
-      if (y + 1 < height && isLand(x, y + 1)) {
-        const q = regionAt(x, y + 1);
-        if (q >= 0 && q !== r) segs.push([x, y + 1, x + 1, y + 1]);
-      }
-    }
-  }
-  return linkSegments(segs).map((c) => inkChain(c, 0.9));
-}
 /**
  * The roads and tracks - ONLY the mod's arrays. The network object the
  * host hands carries `source: 'basic-roads'` when it was read off
@@ -615,26 +443,6 @@ export function penSolid(style) {
   return m ? { solid: `rgb(${m[1]}, ${m[2]}, ${m[3]})`, alpha: Number(m[4]) } : { solid: style, alpha: 1 };
 }
 
-/** Where each province's name sits: the mean of its land pixels. */
-export function regionCentroids({ width, height, regionAt, isLand, regionCount }) {
-  const sx = new Float64Array(regionCount),
-    sy = new Float64Array(regionCount),
-    n = new Uint32Array(regionCount);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (!isLand(x, y)) continue;
-      const r = regionAt(x, y);
-      if (r < 0 || r >= regionCount) continue;
-      sx[r] += x + 0.5;
-      sy[r] += y + 0.5;
-      n[r]++;
-    }
-  }
-  const out = [];
-  for (let r = 0; r < regionCount; r++)
-    if (n[r] > 0) out.push({ region: r, x: sx[r] / n[r], y: sy[r] / n[r], n: n[r] });
-  return out;
-}
 
 /** The high ground: every land pixel over the treeline, and whether
  *  it is over the snowline - the painter thins these by band. */

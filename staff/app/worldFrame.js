@@ -2,7 +2,8 @@
 // (world/tamriel/tamrielFrame.js: 320 by 200), and a server's pixel is a pixel of the world's map: the Bay's own
 // 1000 by 500, and the same grid carried on past it. The frame's own conversion turns one into the other.
 import { setTamrielFit, bayToPicture, pictureToBay, inBay, PICTURE_W, PICTURE_H, BAY_W, BAY_H } from '../../src/world/tamriel/tamrielFrame.js';
-import { PROVINCES, BORDERS, CITIES, SEAS, pts, provinceAt, seaAt } from '../../src/world/tamriel/tamrielGeography.js';
+import { PROVINCES, BORDERS, CITIES, SEAS, pts, seaAt, provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
+import { provinceKeyAt } from '../../src/world/tamriel/tamrielLand.js';
 
 /**
  * Where the Bay stands on the picture, as the servers' own game files fit it: the picture's point under the Bay's
@@ -30,12 +31,17 @@ export function bayRect() {
   return { x0, y0, x1, y1 };
 }
 
-/** A few words for where a pixel lies: the Bay, a province past it, or a sea. */
+/**
+ * A few words for where a pixel lies: the Bay, a province past it, or a sea. The province is the game's own answer
+ * (provinceKeyAt): the player's trace where the map installed one, the authored shape until then.
+ */
 export function placeWords(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return 'No place';
   if (inBay(x, y)) return 'Iliac Bay';
   const [px, py] = worldToPicture(x, y);
-  return provinceAt(px, py)?.name ?? seaAt(px, py)?.name ?? 'Open sea';
+  const key = provinceKeyAt(px, py);
+  if (key) return provinceByKey(key)?.name ?? key;
+  return seaAt(px, py)?.name ?? 'Open sea';
 }
 
 /** The land past the Bay: each province's rings as picture points. */
